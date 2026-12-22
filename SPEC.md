@@ -4799,8 +4799,13 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
   `"hiddenDetails": ["place"]` beside `"hiddenParts"` through the one `PartsJsonConverter`. Both contracts are an
   `IPartSet<T>` (`LeftOut`, `Offers`), the one shape `PartRules` (Initial, Shows, Shown, Set, Repair), `PartLines.Add` and
   the guards read: no second rules class or card builder. The details are the parts' cards under the looks
-  (`menu.StyleLines`, [S-19003]); the base's reorderable checklist holds the base's slots alone (`ItemMenuLines` takes no
-  kind's own lines). Copied in `Clone`, repaired in `Repair`; a retired `show*` key is an unknown key, dropped ([S-1050]).
+  (`menu.StyleLines`, [S-19003]), or rows of the base's reorderable checklist ([S-20115]: Mail). Copied in `Clone`, repaired in `Repair`; a retired `show*` key is an unknown key, dropped ([S-1050]).
+- **[S-20115]** **A detail as a row of Each item shows** (owner, 2026-12-22, WR-139, of Mail's preview: "should go into the each
+  item shows section."): a kind may hand its details to the parts' checklist in place of their card
+  (`ItemMenuLines.Details<TDetail, TTable>`, each with the part whose slot its words stand in, to `ListLayoutLines.Add`): a row
+  with its box like a part's, right under that part wherever the user puts it, only while the look offers it. It has no
+  order of its own; a part moved over it goes to the next part (`ItemOrder.PartMove`). What is stored stays
+  `hiddenDetails`. Tests `ItemBaseTests.S20115_`, `EmailMenuTests.S20116_`.
 - **[S-19011]** **Which way a piece goes.** A piece that is exactly one base slot and nothing else fills that slot for the
   kind is that slot's part (its switch the base's), never a detail; a piece that shares a slot with others (a meeting's
   place in its note beside the organiser, a device's connection word in its line beside its kind, a message's preview

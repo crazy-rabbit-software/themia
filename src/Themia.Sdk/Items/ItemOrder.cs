@@ -66,6 +66,32 @@ public static class ItemOrder
     }
 
     /// <summary>
+    /// [S-20115] A move between two rows of the parts' checklist as a move between two parts, where some rows are a part's own
+    /// details, which have no place: a row that is none is passed in the move's direction (Ctrl+Down over a detail reaches the
+    /// next part), the last part or the first where none stands beyond it.
+    /// </summary>
+    /// <param name="parts">Each row in turn: whether it is a part's.</param>
+    /// <returns>The two places among the parts; the same one twice where nothing moves.</returns>
+    public static (int From, int To) PartMove(IReadOnlyList<bool> parts, int from, int to)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        if (from < 0 || from >= parts.Count || to < 0 || to >= parts.Count || !parts[from])
+        {
+            return (0, 0);
+        }
+
+        var step = to > from ? 1 : -1;
+        while (to >= 0 && to < parts.Count && !parts[to])
+        {
+            to += step;
+        }
+
+        var places = parts.Count(p => p);
+        int Place(int row) => Math.Clamp(parts.Take(Math.Max(0, row)).Count(p => p), 0, places - 1);
+        return (Place(from), Place(to));
+    }
+
+    /// <summary>
     /// [S-16950] [S-16945] The parts shown, in the user's order: a table's columns. Never none: with every part left out, the title.
     /// </summary>
     public static IReadOnlyList<ItemPart> Shown(IReadOnlyList<ItemPart> offered, IItemParts config)

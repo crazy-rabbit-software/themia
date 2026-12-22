@@ -18,7 +18,8 @@ public static class ListLayoutLines
     /// </summary>
     /// <param name="parts">The parts the kind's items have, in its own order; null: a list without the item base's parts (<see cref="IItemParts"/>).</param>
     /// <param name="partName">The kind's word for a part; null for the base's.</param>
-    public static void Add(WidgetMenuLines menu, IListLayout config, IReadOnlyList<ItemPart>? parts = null, Func<ItemPart, string>? partName = null)
+    /// <param name="details">[S-20115] The kind's own details that stand among the parts (<see cref="ItemMenuLines.Details"/>); null: none, or on a card of their own.</param>
+    public static void Add(WidgetMenuLines menu, IListLayout config, IReadOnlyList<ItemPart>? parts = null, Func<ItemPart, string>? partName = null, IReadOnlyList<ItemDetailRow>? details = null)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
@@ -34,7 +35,7 @@ public static class ListLayoutLines
         {
             if (shows is not null)
             {
-                lines.Add(ItemMenuLines.Columns(menu, shows, parts!, partName));
+                lines.Add(ItemMenuLines.Columns(menu, shows, parts!, partName, details));
             }
 
             if (config is IListTitles titles)
@@ -51,7 +52,7 @@ public static class ListLayoutLines
 
             if (shows is not null)
             {
-                lines.Add(ItemMenuLines.Parts(menu, shows, parts!, partName));
+                lines.Add(ItemMenuLines.Parts(menu, shows, parts!, partName, details: details));
             }
         }
     }
