@@ -6,6 +6,7 @@ using Themia.App.Services;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
@@ -38,10 +39,13 @@ namespace Themia.App.Widgets;
 /// in the base's own view (<see cref="ItemFace"/>), which lays it out.
 /// </para>
 /// </summary>
-public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetAligned, IWidgetCorners
+public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetAligned, IWidgetCorners, IWidgetInset
 {
     /// <inheritdoc />
     public CardOpen? Opens => ClockModule.Opens;
+
+    /// <summary>[S-20058] Its fill reaches the card's edges, its face stands inside it: that padding goes when it is transparent.</summary>
+    public ContentInset Inset => ContentInset.Of(_config);
 
     /// <summary>
     /// [S-15803] The card's one item, edge to edge: a click opens Windows' Clock app ([S-2028]), so it lights under the
