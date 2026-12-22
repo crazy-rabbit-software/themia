@@ -1,6 +1,6 @@
 # Fence (fence)
 
-The module `fence` ([S-6911]). Its tags are [S-10900]..[S-10999], [S-19955] and [S-19956], this file's alone; the root `SPEC.md` holds the
+The module `fence` ([S-6911]). Its tags are [S-10900]..[S-10999], [S-19955], [S-19956], [S-19959] and [S-19960], this file's alone; the root `SPEC.md` holds the
 host's sections, the desktop's rules for fences among them (FENCES, [S-13000]..[S-13014]).
 
 Stardock Fences' feature, not its look (the owner, 2026-11-19: "think about how we could integrate something like fences
@@ -19,12 +19,13 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   up (`RolledUp`, [S-13012]: no height, each layout keeps its open box), the first row its body shows (`Scroll`, [S-13043]),
   its standing sort (`Sort`, null for as placed, [S-13013]), its rules for new items (`Rules`, [S-13004]) and how its title
   bar rolls it up (`RollUpOnClick`, `HoverPeek`, both on in a new fence), what it shows (`Source`, [S-13022]) and a search's
-  query (`Query`: folder, recency, count, [S-13023]), and its own item style and size (`IconLayout`, `IconSize`, root
+  query (`Query`: folder, recency, count, [S-13023]), its kind of list (`Style`) with a List's row density (`Density`,
+  [S-19960]), and its own item style and size (`IconLayout`, `IconSize`, root
   [S-19950]: the name below and Medium in a new fence and in a stored one that names none). A clone copies all of it, the lists anew. Tests `FenceTests.S10900_`.
 - **[S-10901]** **Its size is the user's** (the kind's sizing, relaxed, [S-12411]): at least two icon boxes across and one
   under its title bar, naturally the size that shows six items without scrolling (`FenceGrid.Around`), both its title bar
   and its boxes on the grid's whole cells as a picture lays them (`FenceGrid.OnGrid`, [S-14500]: 160 x 130 and 240 x 230
-  at Medium with the name below; its own item size and style, never the desktop's, root [S-19950]), as large as the work area holds, every cell between ([S-14501]); on the desktop the host lays
+  at Medium with the name below; its own item size and style, never the desktop's, root [S-19950]; a List's and a Horizontal list's own, [S-19960]), as large as the work area holds, every cell between ([S-14501]); on the desktop the host lays
   it to whole boxes ([S-13040]). Rolled up its sizing is the same (its
   layouts keep its open box, [S-13012]); the host stands it in that box's title bar rows (`FenceGrid.TitleCells`, three on
   every display) and a gesture on it takes those rows' height alone, its width as it was. It joins no widget it touches (`WidgetTraits.NeverJoins`): its title bar is its own edge. The title bar
@@ -33,10 +34,11 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
 - **[S-10902]** **Its body is cells on the desktop's grid** (`FenceGrid.Layout`, the SDK's one layout, tested in
   `FenceRulesTests`): under the title bar (`IDesktopFences.Cells`: whole grid rows, and the icon box of the fence's own item
   size and style on the widget grid of its display, root [S-19950], [S-11875]) the items stand in reading order, as many to a row as the body holds,
-  box against box from the body's corner, with nothing round them ([S-13019]). On the desktop they are the desktop's icons,
+  box against box from the body's corner, with nothing round them ([S-13019]); a List one row under another, a Horizontal
+  list one line of them ([S-19960]). On the desktop they are the desktop's icons,
   laid there by the host ([S-13040]); the view draws only what is no desktop icon (a search's files, a picture's items) in
   the same cells. More items than it shows: whole rows from its scroll, the mouse wheel a row a notch, a thin thumb at the
-  body's right edge ([S-13043]); "Drag desktop icons here" stands in an empty one.
+  body's right edge ([S-13043]; a Horizontal list by an item, its thumb along the foot, root [S-19958]); "Drag desktop icons here" stands in an empty one.
 - **[S-14264]** **An empty fence's sentence is its first row** (owner, 2026-11-19, WR-1: "there should not be a space at
   the top"; WR-5). "Drag desktop icons here" stands centred in the body's first row of boxes, edge to edge (one of its
   items, `ItemMark`), so the room of an empty fence stands under it as whole rows, as a list's empty sentence is its first
@@ -64,7 +66,7 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   folder icons the drop is that icon's own ([S-5587]). The caption names the fence ("Move to Work"). Never in edit mode,
   never on a search fence.
 - **[S-10910]** **The title bar**: the fence's name (its title, else "Fence"), cut with an ellipsis, then how many items
-  it holds ("6 items") and a chevron (up while open, down while rolled up), a hairline under it while open. A
+  it holds ("6 items", giving way before the name, [S-19959]) and a chevron (up while open, down while rolled up), a hairline under it while open. A
   double-click on it, F2 with no item focused, or the menu's Rename fence turns the name into a box: Enter or a click
   elsewhere keeps it (trimmed, no control character, at most 80 characters; the kind's own word or nothing clears it),
   Escape takes it back. It is the fence's own title, never the Header widget ([S-12480]). The bar is the head base (root
@@ -105,9 +107,19 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   by name (`iconLayout`, `iconSize`), copied by a clone, a number that names none a new fence's, said. Its sizing, the cells it
   draws and the icons it holds are of the cell they make (`DesktopLook.Of`), whatever the desktop's icons are. Tests
   `FenceTests.S19956_`.
-- **[S-19955]** **Its Style tab** is every list's (owner, 2026-12-22: "fences should also get this structure"): Item style (Icon
-  and name, Name beside icon, Icon only) and under it the items' size (Small, Medium, Large), the shared lines
-  (`ItemMenuLines.IconLayout`, `ItemMenuLines.IconSize`). Tests `FenceTests.S19955_`.
+- **[S-19955]** **Its Layout tab** is every list's (owner, 2026-12-22: "fences should also get this structure"): List type (the
+  page's, [S-19960]), under it the kind's own lines (`ListLayoutLines`): a Grid's and a Horizontal list's Item style (Icon and
+  name, Name beside icon, Icon only) and Item size (Small, Medium, Large), a List's Density. None of it on the Content tab. Tests
+  `FenceTests.S19955_`.
+- **[S-19960]** **Its kinds of list** (`FenceConfig`, `IListLayout`): **Grid** (a new fence's, and a stored one's that names
+  none), **List** and **Horizontal list**, in the item base's words and glyphs; no Table (its items are widgets of their own:
+  columns would have to be the host's). How the desktop's icons stand in each is root [S-19957] and [S-19958]. A List's rows
+  have the density every list has (Compact in a new fence), its sizing the item base's widths (220, 300 naturally) and one to
+  six rows under the title bar; a Horizontal list is one line of the Grid's cells, its height that line's alone
+  (`KeepsHeight`), six across naturally. Tests `FenceTests.S19960_`, `ListDensityKindsTests.S17470_`.
+- **[S-19959]** **The count gives way before the name**: the title bar's count and chevron are parts of the line fitted by the
+  tool line's one rule (`LineParts`: the label first), so at the least width the name stands whole while it can and the count
+  goes; before, the name was cut beside a count that stayed.
 - **[S-10915]** **Pictures** ([S-11850]): the sample is a fence named "Work" with six of the sample desk's items (names on
   no disk, so the shell draws their type's icons, the same on every machine), drawn in its cells as the desktop's icons are.
   Debug renders' states (`--render widget Fence --state …`): `sample`, `empty`, `selected`, `inactive`, `title`, `rolledUp`,

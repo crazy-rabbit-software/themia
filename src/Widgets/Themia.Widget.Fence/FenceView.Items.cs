@@ -20,11 +20,11 @@ namespace Themia.Widget.Fence;
 /// and a picture's items (the sample, a render's states). Each is drawn as a desktop icon is (the shell's icon with its
 /// overlay and its name, the desktop icon's highlight, a cut item faded), in the body's cells of the desktop icon grid
 /// (<see cref="FenceGrid"/>, the one layout), in the fence's own item style ([S-19950]: the name below, beside, or in icon
-/// only its tip). A fence's desktop items are never drawn here: they are the desktop's icons.
+/// only its tip) or as a List's rows ([S-19957]). A fence's desktop items are never drawn here: they are the desktop's icons.
 /// </summary>
 internal sealed partial class FenceView
 {
-    /// <summary>[S-19950] The fence's own item size and style, never the desktop's: what its cells are made of.</summary>
+    /// <summary>[S-19950] [S-19957] The fence's own kind of list, item size and style, never the desktop's: what its cells are made of.</summary>
     private DesktopLook ItemLook => DesktopLook.Of(_config);
 
     /// <summary>The cells by key, and the keys in the order they are shown.</summary>
@@ -93,7 +93,7 @@ internal sealed partial class FenceView
             var first = cell.Item is null;
             cell.Item = item;
             cell.Name.Text = item.Name;
-            LayCell(cell, ItemLook, Cells.Box.Width);
+            LayCell(cell, ItemLook);
             if (first || renamed || cell.IconPixels != IconPixels())
             {
                 _loads.Add(LoadIconAsync(cell));
@@ -108,12 +108,11 @@ internal sealed partial class FenceView
         var name = Family.Text(FamilyType.Caption, ColourRole.TextPrimary);
         name.TextWrapping = TextWrapping.WrapWholeWords;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
-        name.MaxLines = 2;
         var root = new Grid { Background = Fluent.Clear() };
 
         // [S-14263] A cell of the body is one of the fence's items (its box on the icon grid), reported as one.
         ItemMark.Mark(root);
-        var tile = new FileIconCell(root, Look, DesktopCell.Icon(ItemLook.Size));
+        var tile = new FileIconCell(root, Look, ItemLook.IconSide);
         tile.Stack.Children.Add(name);
         var cell = new Cell { Key = key, Tile = tile, Name = name };
 
@@ -131,18 +130,19 @@ internal sealed partial class FenceView
 
     /// <summary>
     /// [S-13976] [S-19950] A cell in the fence's item style, laid as a desktop icon of that style is: the name under the icon or
-    /// beside it; in icon only no name in the cell, the tip says it (a fence's own cells have no name on hover).
+    /// beside it; in icon only no name in the cell, the tip says it (a fence's own cells have no name on hover);
+    /// [S-19957] in a List a row. The name's width is its box's as laid (<c>Layout</c>).
     /// </summary>
-    private static void LayCell(Cell cell, DesktopLook look, double boxWidth)
+    private static void LayCell(Cell cell, DesktopLook look)
     {
-        var (size, layout) = look;
-        DesktopCellLayout.Arrange(cell.Tile.Stack, layout);
+        var layout = look.Drawn;
+        DesktopCellLayout.Arrange(cell.Tile.Stack, look);
+        Family.Step(cell.Name, look.NameType);
+        cell.Name.MaxLines = look.NameLines(2);
         var beside = layout == DesktopIconLayout.Beside;
         cell.Name.TextAlignment = DesktopCellLayout.NameAlignment(layout);
         cell.Name.HorizontalAlignment = beside ? HorizontalAlignment.Left : HorizontalAlignment.Center;
         cell.Name.VerticalAlignment = beside ? VerticalAlignment.Center : VerticalAlignment.Top;
-        // [S-5614] As the desktop's own icons: the name wraps in the box as drawn, two neighbours' names a step apart.
-        cell.Name.MaxWidth = DesktopCell.NameWidth(size, layout, boxWidth);
         var overhangs = DesktopCell.NameOverhangs(layout);
         cell.Name.Visibility = overhangs ? Visibility.Collapsed : Visibility.Visible;
         ToolTipService.SetToolTip(cell.Root, overhangs ? cell.Item?.Name : null);
@@ -169,7 +169,7 @@ internal sealed partial class FenceView
     }
 
     /// <summary>[S-5563] [S-5593] The icon's pixels on this display at the fence's item size.</summary>
-    private int IconPixels() => DesktopIconPixels.For(DesktopCell.Icon(ItemLook.Size), XamlRoot?.RasterizationScale ?? 1.0);
+    private int IconPixels() => DesktopIconPixels.For(ItemLook.IconSide, XamlRoot?.RasterizationScale ?? 1.0);
 
     /// <summary>[S-5512] [S-6631] The shell's icon with its overlay, the cached one at once, else asked.</summary>
     private Task LoadIconAsync(Cell cell)
@@ -177,7 +177,7 @@ internal sealed partial class FenceView
         var pixels = IconPixels();
         cell.IconPixels = pixels;
         var icon = cell.Tile.Icon;
-        icon.Side = DesktopCell.Icon(ItemLook.Size);
+        icon.Side = ItemLook.IconSide;
         if (_host.DesktopItems.TryIcon(cell.Item, pixels, out var cached) && cached is not null)
         {
             icon.Cancel();

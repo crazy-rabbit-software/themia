@@ -6,6 +6,7 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Storage;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Xunit;
 
@@ -28,6 +29,8 @@ public sealed class FenceTests
         Sort = DesktopSortBy.DateModified,
         RollUpOnClick = false,
         HoverPeek = false,
+        Style = ItemStyle.List,
+        Density = ItemDensity.Regular,
         IconLayout = DesktopIconLayout.Beside,
         IconSize = DesktopIconSize.Large,
     };
@@ -43,7 +46,7 @@ public sealed class FenceTests
         Assert.NotSame(config.Rules, copy.Rules);
         Assert.Equal(config.Items, copy.Items);
         Assert.Equal((config.Name, config.RolledUp, config.Scroll, config.Sort, config.RollUpOnClick, config.HoverPeek), (copy.Name, copy.RolledUp, copy.Scroll, copy.Sort, copy.RollUpOnClick, copy.HoverPeek));
-        Assert.Equal((config.IconLayout, config.IconSize), (copy.IconLayout, copy.IconSize));
+        Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize));
         Assert.Equal(config.Rules.Types, copy.Rules.Types);
         Assert.Equal(config.Rules.Extensions, copy.Rules.Extensions);
         Assert.Equal(config.Rules.NameContains, copy.Rules.NameContains);
@@ -181,19 +184,62 @@ public sealed class FenceTests
         Assert.Null(((IDesktopItemConfig)icon.Config.Clone()).HeldLook);
     }
 
-    [Fact]
-    public void S19955_its_style_tab_is_the_item_style_then_the_item_size_and_a_pick_is_the_fences()
+    [Theory]
+    [InlineData(ItemStyle.Grid, true)]
+    [InlineData(ItemStyle.RowList, true)]
+    [InlineData(ItemStyle.List, false)]
+    public void S19955_its_layout_tab_has_the_lines_of_the_kind_of_list_held(ItemStyle kind, bool icons)
     {
         var saves = 0;
-        var config = new FenceConfig();
+        var config = new FenceConfig { Style = kind };
         var menu = new WidgetMenuLines(() => saves++);
         new FenceModule().MenuLines(menu, config);
 
-        Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()], menu.StyleLines.Select(l => l.Text));
-        Assert.DoesNotContain(menu.Lines, l => l.Text == Str.Items_ItemStyle.Text() || l.Text == Str.Items_ItemSize.Text());
-        Assert.IsType<SettingsChoice>(menu.StyleLines[0]).Options.Single(o => o.Text == Str.Items_ItemStyle_Beside.Text()).Pick();
-        Assert.IsType<SettingsChoice>(menu.StyleLines[1]).Options.Single(o => o.Text == Str.Items_ItemSize_Large.Text()).Pick();
-        Assert.Equal((DesktopIconLayout.Beside, DesktopIconSize.Large, 2), (config.IconLayout, config.IconSize, saves));
+        string[] all = [Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text(), Str.Kit_Density.Text()];
+        Assert.Equal(icons ? all[..2] : all[2..], menu.StyleLines.Select(l => l.Text));
+        Assert.DoesNotContain(menu.Lines, l => all.Contains(l.Text));
+        if (icons)
+        {
+            Assert.IsType<SettingsChoice>(menu.StyleLines[0]).Options.Single(o => o.Text == Str.Items_ItemStyle_Beside.Text()).Pick();
+            Assert.IsType<SettingsChoice>(menu.StyleLines[1]).Options.Single(o => o.Text == Str.Items_ItemSize_Large.Text()).Pick();
+            Assert.Equal((DesktopIconLayout.Beside, DesktopIconSize.Large, 2), (config.IconLayout, config.IconSize, saves));
+        }
+    }
+
+    [Fact]
+    public void S19960_its_kinds_are_grid_list_and_horizontal_list_a_grid_where_none_is_stored()
+    {
+        Assert.Equal(["grid", "list", "rowList"], Themia.Core.Widgets.WidgetStyles.For(new WidgetId("fence")).Select(s => s.Name));
+        var json = JsonSerializer.Serialize<WidgetConfig>(new FenceConfig { Style = ItemStyle.List, Density = ItemDensity.Dense }, StateJson.WidgetConfig);
+        var back = Assert.IsType<FenceConfig>(JsonSerializer.Deserialize<WidgetConfig>(json, StateJson.WidgetConfig));
+        Assert.Equal((ItemStyle.List, ItemDensity.Dense), (back.Style, back.Density));
+
+        // A fence stored before it had kinds.
+        var old = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        Assert.True(old.Remove("style") && old.Remove("density"));
+        back = Assert.IsType<FenceConfig>(JsonSerializer.Deserialize<WidgetConfig>(old.ToJsonString(), StateJson.WidgetConfig));
+        Assert.Equal((ItemStyle.Grid, ItemDensity.Compact), (back.Style, back.Density));
+
+        var edited = new FenceConfig { Density = (ItemDensity)9 };
+        Assert.Single(edited.Repair());
+        Assert.Equal(ItemDensity.Compact, edited.Density);
+    }
+
+    [Fact]
+    public void S19960_a_list_is_as_wide_as_every_list_and_a_horizontal_list_one_line_tall()
+    {
+        var list = Kind.SizingOf(new FenceConfig { Style = ItemStyle.List });
+        Assert.Equal((new SizeDip(ItemLayout.LeastWidth, 60), new SizeDip(ItemLayout.NaturalWidth, 30 + (6 * 30))), (list.Min, list.Natural));
+
+        var line = Kind.SizingOf(new FenceConfig { Style = ItemStyle.RowList });
+        Assert.Equal((new SizeDip(160, 130), new SizeDip(480, 130)), (line.Min, line.Natural));
+        Assert.True(line.KeepsHeight);
+        Assert.Equal(line.Min.Height, line.Max.Height);
+
+        // [S-19951] The icon it holds is a row of the list, one line whatever its own name lines are.
+        var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0, 0));
+        ((IDesktopItemConfig)icon.Config).HeldLook = DesktopLook.Of(new FenceConfig { Style = ItemStyle.List, Density = ItemDensity.Dense });
+        Assert.Equal(new SizeDip(ItemLayout.LeastWidth, 40), ModuleCatalog.Of(icon.Config.Kind).SizingOf(icon.Config).Natural);
     }
 
     [Fact]

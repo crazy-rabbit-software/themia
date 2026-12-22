@@ -40,8 +40,8 @@ internal sealed partial class FenceView
     /// <summary>Draw <paramref name="config"/> holding <paramref name="items"/>, and wait for their icons.</summary>
     private async Task ShowFixtureAsync(FenceConfig config, IEnumerable<DesktopItem> items, Action<PreviewFixture>? set = null)
     {
-        // [S-19950] In the card's own item style and size, so a picture can be asked in each.
-        (config.IconLayout, config.IconSize) = (_config.IconLayout, _config.IconSize);
+        // [S-19950] [S-19957] In the card's own kind of list, density, item style and size, so a picture can be asked in each.
+        (config.Style, config.Density, config.IconLayout, config.IconSize) = (_config.Style, _config.Density, _config.IconLayout, _config.IconSize);
         _fixture.Rest(items);
         set?.Invoke(_fixture);
         _config = config;

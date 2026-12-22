@@ -59,8 +59,8 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// </summary>
     private readonly Border _emptyRow = new() { VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
 
-    /// <summary>[S-13043] Where the body stands in its rows when it has more than it shows: a thin thumb at its right edge.</summary>
-    private readonly Border _thumb = new() { Width = FamilySpace.S1, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
+    /// <summary>[S-13043] Where the body stands in its rows when it has more than it shows: a thin thumb at its right edge ([S-19958] a Horizontal list's along its foot).</summary>
+    private readonly Border _thumb = new() { IsHitTestVisible = false };
 
     private IWidgetSurface? _surface;
     private FenceConfig _config = new();
@@ -86,10 +86,15 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
         _count.VerticalAlignment = VerticalAlignment.Center;
-        _count.Margin = new Thickness(HeadLayout.PartGap, 0, 0, 0);
         _chevron.VerticalAlignment = VerticalAlignment.Center;
-        _chevron.Margin = new Thickness(HeadLayout.PartGap, 0, 0, 0);
-        _titleBar.Trail = new StackPanel { Orientation = Orientation.Horizontal, Children = { _count, _chevron } };
+
+        // [S-19959] The head's own rule for what follows the title ([S-18800], a tool line's fold): the count, an informing
+        // label, gives way before the title is cut, then the chevron, in a line button's box.
+        _chevron.Width = FamilyShape.LineButton;
+        var trail = new LineParts();
+        trail.Add(LinePartKind.Label, _count);
+        trail.Add(LinePartKind.Button, _chevron);
+        _titleBar.Trail = trail;
 
         // [S-10921] The search icon searches the fence's items: the host lays the icons it finds ([S-18810]); a search
         // fence's files and a picture's items are the view's own.
@@ -553,6 +558,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         var count = Searches || _fixture.On ? items.Count : FoundCount();
         _titleBar.Title = HeadLayout.Title(_config.Name, FenceStr.Fence_Label.Text());
         _count.Text = FenceStr.Fence_Count.Plural(total);
+        _titleBar.InvalidateMeasure();
         _chevron.Glyph = _config.RolledUp ? Glyphs.ChevronDown : Glyphs.ChevronUp;
         _titleBar.Divided = !_config.RolledUp;
         _titleBar.Band = TitleHeight();
@@ -578,7 +584,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     private FenceGrid.Layout CellLayout(int count, int scroll = 0)
     {
         var cells = Cells;
-        return new FenceGrid.Layout(0, 0, Math.Max(0, ActualWidth), _config.RolledUp ? 0 : Math.Max(0, ActualHeight - cells.Title), cells.Box.Width, cells.Box.Height, scroll)
+        return FenceGrid.Body(ItemLook.Kind, 0, 0, Math.Max(0, ActualWidth), _config.RolledUp ? 0 : Math.Max(0, ActualHeight - cells.Title), cells.Box.Width, cells.Box.Height, scroll)
             .Clamped(count);
     }
 
@@ -605,6 +611,9 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
                 Canvas.SetTop(view.Root, y);
                 view.Root.Width = w;
                 view.Root.Height = h;
+
+                // [S-5614] As the desktop's own icons: the name wraps in the box as drawn, two neighbours' names a step apart.
+                view.Name.MaxWidth = ItemLook.NameWidth(w);
             }
         }
 
@@ -613,12 +622,17 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         _canvas.Height = Math.Max(0, layout.Height);
         _canvas.Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, _canvas.Width, _canvas.Height) };
 
-        var rows = FenceGrid.RowsOf(count, layout.Columns);
-        if (layout.Rows > 0 && rows > layout.Rows)
+        var steps = layout.Steps(count);
+        if (layout.Rows > 0 && steps > layout.Page)
         {
-            var track = layout.Rows * layout.CellHeight;
-            _thumb.Height = Math.Max(FamilySpace.S3, track * layout.Rows / rows);
-            _thumb.Margin = new Thickness(0, (track - _thumb.Height) * layout.Scroll / Math.Max(1, rows - layout.Rows), 0, 0);
+            // [S-19958] Down the right edge over the rows it shows; a Horizontal list's along the foot of its line.
+            var track = layout.Line ? layout.Columns * layout.CellWidth : layout.Rows * layout.CellHeight;
+            var length = Math.Max(FamilySpace.S3, track * layout.Page / steps);
+            var at = (track - length) * layout.Scroll / Math.Max(1, steps - layout.Page);
+            (_thumb.Width, _thumb.Height) = layout.Line ? (length, FamilySpace.S1) : (FamilySpace.S1, length);
+            _thumb.HorizontalAlignment = layout.Line ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            _thumb.VerticalAlignment = VerticalAlignment.Top;
+            _thumb.Margin = layout.Line ? new Thickness(at, layout.CellHeight - FamilySpace.S1, 0, 0) : new Thickness(0, at, 0, 0);
             _thumb.Visibility = Visibility.Visible;
         }
         else
