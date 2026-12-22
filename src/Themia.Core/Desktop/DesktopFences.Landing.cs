@@ -92,22 +92,21 @@ public static partial class DesktopFences
             }
         }
 
-        return new Landing(icons, target?.Fence, target is not { } cell ? default : cell.AtHead ? OverHead(cell.Fence, landed[lead!.Id], screen) : FenceCells.Cell(cell.Layout, cell.Slot), items, boxes, target?.AtHead == true);
+        return new Landing(icons, target?.Fence, target is not { } cell ? default : cell.AtHead ? OverHead(cell.Fence, landed[lead!.Id], screen, pointer) : FenceCells.Cell(cell.Layout, cell.Slot), items, boxes, target?.AtHead == true);
     }
 
     /// <summary>
-    /// [S-20461] Where the held icon at <paramref name="landing"/> is drawn over the title bar of the rolled-up fence
-    /// <paramref name="on"/>: in the box of the fence's own item size round the same middle, on the grid's lines; a List's row
-    /// across the fence.
+    /// [S-20461] [S-20463] Where the held icon at <paramref name="landing"/> is drawn over the title bar of the rolled-up fence
+    /// <paramref name="on"/>: in the box of the icon alone (<see cref="DesktopLook.OnTitle"/>), on the grid's lines, with the part of it
+    /// under the pointer (none: its middle) that the pointer holds the icon by, so a smaller box is never beside the pointer.
     /// </summary>
-    private static FracRect OverHead(FenceOn on, FracRect landing, ScreenMetrics screen)
+    private static FracRect OverHead(FenceOn on, FracRect landing, ScreenMetrics screen, (double X, double Y)? pointer)
     {
         var grid = GridGeometry.GridDims(screen);
-        var (w, h) = FenceCells.Box(on.Fence, screen);
-        var y = Math.Round((landing.Y + ((landing.H - h) / 2)) * grid.Rows) / grid.Rows;
-        return DesktopLook.Of(on.Fence).IsRow
-            ? new FracRect(on.Widget.Rect.X, y, on.Widget.Rect.W, h)
-            : new FracRect(Math.Round((landing.X + ((landing.W - w) / 2)) * grid.Cols) / grid.Cols, y, w, h);
+        var (w, h) = DesktopGrid.IconSize(DesktopLook.OnTitle(on.Fence).Cell, screen);
+        var (x, y) = pointer ?? (landing.X + (landing.W / 2), landing.Y + (landing.H / 2));
+        var (across, down) = (Math.Clamp((x - landing.X) / landing.W, 0, 1), Math.Clamp((y - landing.Y) / landing.H, 0, 1));
+        return new FracRect(Math.Round((x - (across * w)) * grid.Cols) / grid.Cols, Math.Round((y - (down * h)) * grid.Rows) / grid.Rows, w, h);
     }
 
     /// <summary>
@@ -151,8 +150,8 @@ public static partial class DesktopFences
         }
 
         // The held icon never goes from under the pointer: where its place is one the fence scrolls to, it stands on the cell it is over,
-        // [S-20461] over the title bar of a rolled-up fence where it is held.
-        if (held is not null && hidden.Contains(held) && landed.ContainsKey(held))
+        // [S-20461] over the title bar of a rolled-up fence where it is held, one open for now too.
+        if (held is not null && (decided.AtHead || hidden.Contains(held)) && landed.ContainsKey(held))
         {
             hidden.Remove(held);
             rects[held] = decided.Cell;

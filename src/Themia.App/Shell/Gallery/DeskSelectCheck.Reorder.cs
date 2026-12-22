@@ -175,32 +175,39 @@ internal static partial class DeskSelectCheck
             await Task.Delay(500).ConfigureAwait(true);
 
             // [S-20461] Rolled up, its title bar takes an icon at the end; [S-20462] with Open on hover it opens under it first.
-            foreach (var hover in new[] { false, true })
+            foreach (var (hover, place) in new[] { (false, HeadPlace.Top), (true, HeadPlace.Top), (false, HeadPlace.Bottom) })
             {
                 held.Items.RemoveAll(key => DesktopItemKeys.Comparer.Equals(key, Key(6)));
                 host.Mutate(_ => surface.Layout.Find(icons[6].Id)!.Rect = LayoutGrids.OnLines(icons[6].Rect, surface.Layout.Grid), undo: null);
                 held.Head.HoverPeek = hover;
+                held.Head.Place = place;
                 host.RollUp(fence.Id, rolledUp: true);
                 await stand.ReadyAsync($"the fence rolled up ({name})").ConfigureAwait(true);
                 await Task.Delay(500).ConfigureAwait(true);
                 stored = [.. held.Items];
                 home = Shown();
                 var bar = FenceCells.Standing(surface.Layout.Find(fence.Id)!, surface.Layout.Grid);
+                var stands = Same(bar, surface.CardFor(fence.Id)!.LiveRect);
                 Hold(6);
                 To(6, home[6], bar);
                 var worn = Side(6);
+                var alone = DesktopLook.OnTitle(held);
+                var box = Card(6).LiveRect;
+                var (wide, high) = DesktopGrid.IconSize(alone.Cell, metrics);
+                var fitted = Math.Abs(box.W - wide) < 1e-6 && Math.Abs(box.H - high) < 1e-6;
                 var lit = string.Equals(surface.DebugLit, fence.Id, StringComparison.Ordinal);
                 var open = !RollUps.IsUp(held);
                 await Task.Delay(500).ConfigureAwait(true);
-                await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, $".rolled-{name}{(hover ? "-hover" : string.Empty)}.png"), Scope).ConfigureAwait(true);
+                await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, $".rolled-{name}{(hover ? "-hover" : string.Empty)}{(place == HeadPlace.Bottom ? "-bottom" : string.Empty)}.png"), Scope).ConfigureAwait(true);
                 var untouched = held.Items.SequenceEqual(stored);
                 To(6, home[6], home[6]);
                 var shut = RollUps.IsUp(held) && Side(6) == desktop && surface.DebugLit is null;
                 To(6, home[6], bar);
                 surface.CommitMove(Card(6));
                 var taken = held.Items.SequenceEqual([.. stored, Key(6)]);
-                report.Expect(worn == look.IconSide && lit && open == hover && untouched && shut && taken && !Card(6).IsFaulted,
-                    $"an icon held on the rolled-up fence's title bar ({name}, open on hover {hover}): icon {worn:0} (the fence's {look.IconSide:0}), its light {lit}, the fence open {open}, nothing stored {untouched}, off it again as before {shut}, let go in the fence at its end {taken}");
+                report.Expect(worn == alone.IconSide && fitted && stands && lit && open == hover && untouched && shut && taken && !Card(6).IsFaulted,
+                    $"an icon held on the rolled-up fence's title bar ({name}, {place}, open on hover {hover}): icon {worn:0} (icon only {alone.IconSide:0}), in an icon's box {fitted}, the bar where it is hit {stands}, its light {lit}, the fence open {open}, nothing stored {untouched}, off it again as before {shut}, let go in the fence at its end {taken}");
+                held.Head.Place = HeadPlace.Top;
                 host.RollUp(fence.Id, rolledUp: false);
                 await Task.Delay(500).ConfigureAwait(true);
             }

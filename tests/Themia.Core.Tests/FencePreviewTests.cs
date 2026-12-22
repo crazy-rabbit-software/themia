@@ -237,6 +237,57 @@ public sealed class FencePreviewTests
             new HashSet<string>(["fence"], StringComparer.Ordinal))!.Target);
     }
 
+    [Theory]
+    [InlineData(ItemStyle.Grid, DesktopIconSize.Large, HeadPlace.Top, false)]
+    [InlineData(ItemStyle.Grid, DesktopIconSize.Medium, HeadPlace.Bottom, true)]
+    [InlineData(ItemStyle.List, DesktopIconSize.Large, HeadPlace.Top, false)]
+    [InlineData(ItemStyle.List, DesktopIconSize.Medium, HeadPlace.Bottom, true)]
+    [InlineData(ItemStyle.RowList, DesktopIconSize.Small, HeadPlace.Top, true)]
+    public void S20463_on_a_rolled_up_title_bar_the_held_icon_is_an_icon_under_the_pointer(ItemStyle kind, DesktopIconSize size, HeadPlace head, bool open)
+    {
+        var (layout, fence, config) = Made(kind, false, 3, size: size, head: head);
+        Assert.True(RollUps.Roll(config.Head, up: true));
+        config.Head.Peeking = open;
+        DesktopFences.Lay(layout, Screen);
+        var title = FenceCells.TitleHeight(config, Screen);
+        var middle = (head == HeadPlace.Bottom ? fence.Rect.Bottom - title : fence.Y) + (title / 2);
+        var icon = DesktopGrid.IconSize(DesktopLook.OnTitle(config).Cell, Screen);
+        Assert.Equal(DesktopIconLayout.IconOnly, DesktopLook.OnTitle(config).Drawn);
+
+        // Held by its middle, its corners and by its name's end: the same part of the icon stays under the pointer.
+        foreach (var (gx, gy) in new[] { (0.5, 0.5), (0.02, 0.02), (0.98, 0.98) })
+        {
+            (double X, double Y) pointer = (fence.X + (fence.W / 2), middle);
+            var held = new FracRect(pointer.X - (gx * Box.W), pointer.Y - (gy * Box.H), Box.W, Box.H);
+            var preview = DesktopFences.Preview(FenceIndex.Of(layout), new Dictionary<string, FracRect>(StringComparer.Ordinal) { [Id("x")] = held }, Id("x"), Screen, Box, pointer: pointer)!;
+            var at = preview.Rects[Id("x")];
+            Assert.True(preview.AtHead);
+            Assert.DoesNotContain(Id("x"), preview.Hidden);
+            Assert.Equal((icon.W, icon.H), (at.W, at.H));
+            Assert.InRange(pointer.X, at.X - (0.5 / Grid.Cols), at.Right + (0.5 / Grid.Cols));
+            Assert.InRange(pointer.Y, at.Y - (0.5 / Grid.Rows), at.Bottom + (0.5 / Grid.Rows));
+        }
+    }
+
+    [Fact]
+    public void S20464_a_sorted_fence_open_for_now_puts_them_by_its_sort_and_keeps_the_held_one_under_the_pointer()
+    {
+        var (layout, fence, config) = Made(ItemStyle.Grid, false, 3);
+        Assert.True(RollUps.Roll(config.Head, up: true));
+        config.Head.Peeking = true;
+        DesktopFences.Lay(layout, Screen);
+        var bar = new FracRect(fence.X + (fence.W / 2) - (Box.W / 2), fence.Y + (FenceCells.TitleHeight(config, Screen) / 2) - (Box.H / 2), Box.W, Box.H);
+        var preview = DesktopFences.Preview(FenceIndex.Of(layout), new Dictionary<string, FracRect>(StringComparer.Ordinal) { [Id("x")] = bar, [Id("y")] = bar with { Y = bar.Y + Box.H } }, Id("x"), Screen, Box,
+            order: (_, items) => [.. items.OrderDescending(StringComparer.Ordinal)])!;
+        var cells = FenceCells.Of(fence, config, Screen);
+
+        // z to a: y first, x's own place beside it empty while it is held on the bar, a last.
+        Assert.True(preview.AtHead);
+        Assert.True(Lattice.Same(FenceCells.Cell(cells, 0), preview.Rects[Id("y")]));
+        Assert.True(Lattice.Same(FenceCells.Cell(cells, 4), preview.Rects[Id("a")]));
+        Assert.True(preview.Rects[Id("x")].Y < cells.Top);
+    }
+
     [Fact]
     public void S20221_a_held_move_writes_nothing()
     {

@@ -122,10 +122,10 @@ internal sealed partial class AppHost : IDesktopFences
             && !(held is not null && FencesOf(surface.Layout).Members.TryGetValue(held, out var home) && string.Equals(home.Fence.Widget.Id, on.Widget.Id, StringComparison.Ordinal))
             ? on.Widget.Id : null;
 
-    /// <summary>[S-20222] What an icon held over <paramref name="fence"/> is drawn in: the fence's look on what its items stand on; over none the desktop's.</summary>
-    internal HeldIconLook HeldLook(FenceOn? fence)
+    /// <summary>[S-20222] What an icon held over <paramref name="fence"/> is drawn in: the fence's look on what its items stand on, [S-20463] <paramref name="onTitle"/> of it rolled up the icon alone; over none the desktop's.</summary>
+    internal HeldIconLook HeldLook(FenceOn? fence, bool onTitle)
         => fence is { } on
-            ? new HeldIconLook(DesktopLook.Of(on.Fence), HostDesktopItems.SurfaceOf(ItemLook.OnFence(State.Design, on.Widget)))
+            ? new HeldIconLook(onTitle ? DesktopLook.OnTitle(on.Fence) : DesktopLook.Of(on.Fence), HostDesktopItems.SurfaceOf(ItemLook.OnFence(State.Design, on.Widget)))
             : new HeldIconLook(DesktopLook.Desktop, null);
 
     /// <summary>[S-13013] A fence's standing sort: its items in the order of <paramref name="by"/>, by Core's one sort (<see cref="DesktopSort.Order"/>).</summary>
