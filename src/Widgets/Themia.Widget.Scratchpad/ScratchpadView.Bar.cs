@@ -89,9 +89,9 @@ internal sealed partial class ScratchpadView
         _barRow.Visibility = Visibility.Collapsed;
         _barRow.Children.Add(_bar);
 
-        _body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         SetRow(_barRow, 1);
-        _body.Children.Add(_barRow);
+        Body.Children.Add(_barRow);
     }
 
     private static string NibTip(double width)

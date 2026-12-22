@@ -1,5 +1,6 @@
 {
   "$englishOnly": [
+    "notes.head.count",
     "widgetsC.notes.moreOptions"
   ],
   "common.cut": "Cut",
@@ -37,5 +38,9 @@
   "widgetsC.notes.settings.note": "Note",
   "widgetsC.notes.settings.shownDeleted": "The note this widget showed was deleted. Pick another one, or make a new one.",
   "widgetsC.notes.unavailable": "Notes are not available.",
-  "widgetsC.notes.unreadable": "This note could not be read."
+  "widgetsC.notes.unreadable": "This note could not be read.",
+  "notes.head.count": {
+    "one": "{count} note",
+    "other": "{count} notes"
+  }
 }

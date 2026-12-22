@@ -29,10 +29,11 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   eraser. An empty pad says "Draw here" in the Status row at its top ([S-6714]), never taking the
   pointer. Not ported: export as PNG.
 - **[S-20240]** **The scratchpad's head** (owner, 2026-12-22: "scratchpad should also get the header"): the head base (root
-  [S-18800]) on the card's top edge, the pad right under it. Its title is the widget's name, "Scratchpad"; its tools stay on
+  [S-18800]) on the card's top edge, the pad right under it. Its title is the widget's name, "Scratchpad", until
+  the user gives the pad one of its own **[S-20299]** (a double-click on it or the card menu's Rename, root [S-20300]); its tools stay on
   the ink bar at the foot. **It has no search** (owner, the same day: "not all of the headers have to implement search."): a
-  drawing is strokes, there are no words in it to find. Counted in the sizing by the head's 30 (`HeadLayout.Over`); placed in
-  one method (`ScratchpadView.PlaceHead`). A card placed before keeps its size: its pad is 30 shorter and the drawing, kept in
+  drawing is strokes, there are no words in it to find. Counted in the sizing by the head's 30 (`HeadLayout.Over`); laid by
+  the head base's container (`HeadFrame`, root [S-20290]). Rolled up it shows no overview: a drawing has nothing to count. A card placed before keeps its size: its pad is 30 shorter and the drawing, kept in
   the pad's own units, that much flatter. Full screen shows the pad and its toolbar without the head. Tests
   `ScratchpadTests.S11205_`.
 - **[S-14267]** *(The pad stands under the head since [S-20240]; the bar as said.)* **The pad from the top edge, the bar across** (owner, 2026-11-19, WR-1: "there should not be a space at

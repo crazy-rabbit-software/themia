@@ -41,7 +41,7 @@ namespace Themia.App.Widgets;
 /// Polls every five minutes; a context-menu Refresh asks past every cache.
 /// </para>
 /// </summary>
-internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys
+internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetGroundAware, IWidgetSizeAware, IWidgetKeys
 {
     private const string Scope = "calendar-widget";
 
@@ -52,17 +52,16 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
     private readonly Grid _content = new();
 
-    /// <summary>All of the card but the head: the style's drawing, its rows, the state's message.</summary>
-    private readonly Grid _body = new();
-
     /// <summary>[S-12832] [S-18670] Its state (no account, a problem with nothing held): the message in place of the face, under the head.</summary>
     private readonly KitStatePanel _state;
 
     /// <summary>[S-12481] The problem glyph and the ring, in the head before its search icon (root [S-18800]).</summary>
     private readonly KitStatus _status;
 
-    /// <summary>[S-20230] The head on the card's top edge (root [S-18800]): the period, back and forward, the search icon.</summary>
-    private readonly HeadView _head = new();
+    /// <summary>[S-20230] The head and the body beside it (root [S-18800], [S-20290]): the period, back and forward, the search icon.</summary>
+    private readonly HeadFrame _frame = new();
+
+    private HeadView Head => _frame.Head;
 
     /// <summary>[S-20231] Back and forward in the head, giving way together and after the title is cut ([S-16232]).</summary>
     private readonly LineParts _paging = new() { ButtonsPaired = true, NameGivesWayFirst = true };
@@ -110,37 +109,27 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
         _days = FollowLinks();
         _agenda = NewAgenda(host);
-        _body.Children.Add(_content);
-        _body.Children.Add(RowsHost());
-        _body.Children.Add(_state);
-        PlaceHead();
+        FillHead();
     }
 
-    /// <summary>
-    /// [S-20230] The head and the body under it, the one place that says where the head stands: the head on the card's top edge
-    /// (root [S-18800]), the body from its foot. What the head takes of the card is <see cref="HeadBand"/> alone.
-    /// </summary>
-    private void PlaceHead()
+    /// <summary>[S-20230] The head's parts and search, and the body beside it: where the head stands is the frame's (root [S-20290]).</summary>
+    private void FillHead()
     {
-        _head.Trail = _paging;
-        _head.Searched += OnSearch;
-        _head.PickFirst = PickFound;
-        _head.Keys = on => _surface?.RequestTextInput(on);
+        Head.Trail = _paging;
+        Head.Searched += OnSearch;
+        Head.PickFirst = PickFound;
 
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        ListEdge.Apply(_head);
-        HeadView.Under(_state);
-        SetRow(_body, 1);
-        Children.Add(_head);
-        Children.Add(_body);
+        _frame.Add(_content);
+        _frame.Add(RowsHost());
+        _frame.Message(_state);
+        Children.Add(_frame);
 
         // [S-12481] The problem glyph and the ring, in the head before its search icon.
         _status.Place(this);
     }
 
-    /// <summary>[S-20230] What the head takes of the card's height at this size.</summary>
-    private double HeadBand => HeadLayout.Height(_area.Grid(XamlRoot?.RasterizationScale ?? 1));
+    /// <summary>[S-20167] The head's hairline follows what the calendar stands on.</summary>
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     /// <summary>[S-7077] The screen the last load calls for, worded now ([S-1109]).</summary>
     /// <summary>[S-3567] The named accounts signed in with calendars switched off say so, not that they are signed out.</summary>
@@ -179,6 +168,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _detached = false;
         _feed.Start();
         _config = config as CalendarKindConfig ?? new CalendarWidgetConfig();
+        _frame.Attach(_surface);
+        ShowHead();
         UseData(_widgetHost.Office is { } source ? new OfficeCalendarData(source) : null);
 
         Strings.Changed += OnLanguage;
@@ -210,7 +201,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>[S-1109] Names, dates and states are worded again from what is in hand; nothing is refetched.</summary>
     private void OnLanguage(Locale locale)
     {
-        _head.Relabel();
+        _frame.Relabel();
         ToolLine.Retip(_back, CalendarStr.WidgetsA_Calendar_Previous.Text());
         ToolLine.Retip(_forward, CalendarStr.Common_Next.Text());
         Render();
@@ -220,6 +211,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     {
         var before = Layout;
         _config = config as CalendarKindConfig ?? new CalendarWidgetConfig();
+
+        ShowHead();
 
         if (Layout != before)
         {
@@ -270,7 +263,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     {
         get
         {
-            var actions = new List<WidgetAction>(2);
+            var actions = new List<WidgetAction>(_frame.Actions);
             if (Ready && AwayFromToday)
             {
                 actions.Add(new(Glyphs.Calendar, CalendarStr.Calendar_Today.Text(), GoToday));
@@ -298,7 +291,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         UseData(null);
         LeaveLinks();
 
-        _head.CloseSearch();
+        _frame.Detach();
         _surface?.RequestTextInput(false);
         _state.Detach();
         _status.Detach();
@@ -425,7 +418,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// </summary>
     public bool HandleKey(WidgetKey key)
     {
-        if (_detached || !Ready)
+        if (_detached || _frame.TakesNoKeys || !Ready)
         {
             return false;
         }
@@ -528,7 +521,13 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <inheritdoc />
     public void ApplySize(WidgetArea area)
     {
-        _area = area;
+        // [S-20160] Rolled up the body is not drawn: what it drew stays as it is, for the size it opens to again.
+        var body = _frame.Size(area);
+        if (!RollUps.IsUp(_config.Head))
+        {
+            _area = body;
+        }
+
         Render();
     }
 
@@ -555,11 +554,11 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
         // [S-20230] The head is part of the face: it stands in every state, the state's message under it. [S-568] It says the
         // period; the agenda, which always starts today, its name.
-        _head.Band = HeadBand;
-        _head.Title = Layout == CalendarStyle.Agenda
+        Head.Title = Layout == CalendarStyle.Agenda
             ? CalendarStr.Styles_Calendar_Agenda.Text()
             : CalendarRules.Title(Layout, _anchor, Today, Shown, Strings.Current);
         UpdateState();
+        UpdateOverview();
 
         // [S-12832] [S-18672] No account, an account gone or a problem with nothing held is the message in place of the face
         // (owner, 2026-12-10, WR-44); events held and a sync that failed keep the face with the head's glyph (WR-54);
@@ -587,9 +586,9 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return;
         }
 
-        // [S-20230] The head takes its band off the top of the box the style is drawn in: every style is laid from its foot.
+        // [S-20230] The box the style is drawn in: what the head leaves of the card.
         var width = _area.Width;
-        var height = _area.Height + FamilySpace.ContentTop - HeadBand;
+        var height = _area.Height + FamilySpace.ContentTop;
 
         if (Finding)
         {
@@ -621,8 +620,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
                 break;
 
             default:
-                // [S-569] [S-12832] The month's weekday line right under the head.
-                DrawMonth(width, height, HeadBand);
+                DrawMonth(width, height);
                 break;
         }
 
@@ -639,6 +637,27 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         var pages = ready && (Finding ? _foundPages > 1 : Layout != CalendarStyle.Agenda || _agendaPages > 1);
         _paging.Want(_back, pages);
         _paging.Want(_forward, pages);
+    }
+
+    /// <summary>The head as the config has it now; [S-20294] with it hidden the rows' list takes the status.</summary>
+    private void ShowHead()
+    {
+        _frame.Show(_config.Head);
+        _agenda.TakesStatus = _config.Head.Place == HeadPlace.Hidden;
+        KitStatus.Ask(_agenda);
+    }
+
+    /// <summary>
+    /// [S-20298] Rolled up: how many events today has, birthdays not among them. Paged to days without today, today's are not
+    /// loaded: it says nothing rather than a number that is not today's.
+    /// </summary>
+    private void UpdateOverview()
+    {
+        var (first, last) = Range();
+        int? today = Ready && Today >= first && Today <= last
+            ? CalendarRules.DayItems(Events, [], Today, TimeZoneInfo.Local).Count
+            : null;
+        Head.Overview(Glyphs.Calendar, today, static n => CalendarStr.Calendar_Head_Today.Plural(n));
     }
 
     private void ClearDrawing()

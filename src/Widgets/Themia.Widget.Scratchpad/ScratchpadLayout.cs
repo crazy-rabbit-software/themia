@@ -51,6 +51,6 @@ public static class ScratchpadLayout
     {
         ArgumentNullException.ThrowIfNull(config);
         var least = PartRules.Shows(config, ScratchpadPart.Tools) ? Math.Max(Least.Width, BarWidth(inks, nibs) + (2 * FamilySpace.Inset)) : Least.Width;
-        return HeadLayout.Over(WidgetSizing.Range(new(least, Least.Height), new(Math.Max(least, 320), 260), Largest));
+        return HeadLayout.Over(WidgetSizing.Range(new(least, Least.Height), new(Math.Max(least, 320), 260), Largest), config.Head);
     }
 }

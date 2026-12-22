@@ -47,7 +47,14 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "notes"
+            "kind": "notes",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         }
       ],

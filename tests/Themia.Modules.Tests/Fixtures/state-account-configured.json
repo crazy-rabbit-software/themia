@@ -163,7 +163,14 @@
               "google:1234|primary": "#0f6cbd",
               "google:1234|team@group.calendar.example": "#c239b3"
             },
-            "showBirthdays": false
+            "showBirthdays": false,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -186,7 +193,14 @@
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},
-            "showBirthdays": true
+            "showBirthdays": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -211,7 +225,14 @@
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},
-            "showBirthdays": true
+            "showBirthdays": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -234,7 +255,14 @@
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},
-            "showBirthdays": true
+            "showBirthdays": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -401,7 +429,14 @@
             ],
             "calendars": {},
             "calendarColors": {},
-            "showBirthdays": true
+            "showBirthdays": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -424,7 +459,14 @@
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},
-            "showBirthdays": true
+            "showBirthdays": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

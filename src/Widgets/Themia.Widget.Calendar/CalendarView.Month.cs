@@ -29,7 +29,7 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class CalendarView
 {
-    private void DrawMonth(double width, double height, double top)
+    private void DrawMonth(double width, double height)
     {
         var start = _config.EffectiveWeekStart;
         var today = Today;
@@ -49,9 +49,9 @@ internal sealed partial class CalendarView
             }
         }
 
-        var layout = MonthLayouts.Plan(width, height + top, top, _area.Grid(XamlRoot?.RasterizationScale ?? 1), anchorRow, most, _config is Themia.Core.Model.CalendarWidgetConfig { ListsEvents: true });
+        var layout = MonthLayouts.Plan(width, height, 0, _area.Grid(XamlRoot?.RasterizationScale ?? 1), anchorRow, most, _config is Themia.Core.Model.CalendarWidgetConfig { ListsEvents: true });
 
-        // [S-12832] The month stands <paramref name="top"/> under the card's top edge, right under the head.
+        // [S-12832] The month's weekday line stands on the body's top edge, whole grid cells under the card's.
         var grid = new Grid { VerticalAlignment = VerticalAlignment.Top };
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(layout.HeaderHeight) });
 

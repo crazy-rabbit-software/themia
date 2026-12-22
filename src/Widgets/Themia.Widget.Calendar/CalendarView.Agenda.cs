@@ -124,7 +124,7 @@ internal sealed partial class CalendarView
     private int _foundPages = 1;
 
     /// <summary>[S-20232] Whether the head's search has words in it: what it found stands in the face's place.</summary>
-    private bool Finding => !string.IsNullOrWhiteSpace(_head.Query);
+    private bool Finding => !string.IsNullOrWhiteSpace(Head.Query);
 
     private void OnSearch(string query)
     {
@@ -148,7 +148,7 @@ internal sealed partial class CalendarView
     private void DrawFound(double width, double height)
     {
         var (first, last) = Range();
-        var found = CalendarFind.Of(_head.Query, Events, Birthdays, first, last, Today, TimeZoneInfo.Local);
+        var found = CalendarFind.Of(Head.Query, Events, Birthdays, first, last, Today, TimeZoneInfo.Local);
         if (found.Count == 0)
         {
             HideAgenda();

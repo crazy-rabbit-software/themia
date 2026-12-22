@@ -33,11 +33,15 @@ internal sealed partial class NotesView
     private void UpdateTitle()
     {
         var title = ShownName;
-        _head.Title = NoteMenus.Title(title, title is not null, NotesStr.Notes_NamePlaceholder.Text(), NotesStr.WidgetsC_Notes_ChooseNote.Text());
+        Head.Title = NoteMenus.Title(title, title is not null, NotesStr.Notes_NamePlaceholder.Text(), NotesStr.WidgetsC_Notes_ChooseNote.Text());
 
         // [S-14268] A picture of the note shows the head as it stands on the desktop; its buttons open nothing.
         _tools.Want(_picker, _pool is not null || _state == NoteState.Unbound);
     }
+
+    /// <summary>[S-20297] Rolled up: how many notes this PC keeps (a picture's, its own).</summary>
+    private void UpdateOverview()
+        => Head.Overview(Glyphs.Note, _state == NoteState.Unbound ? PictureNotes.Length : _pool?.Notes.Count, static n => NotesStr.Notes_Head_Count.Plural(n));
 
     /// <summary>The shown note's name as it is kept; null while none is shown.</summary>
     private string? ShownName => _state switch
@@ -94,7 +98,7 @@ internal sealed partial class NotesView
         }
 
         var id = _shownId;
-        _head.Rename(name, kept =>
+        Head.Rename(name, kept =>
         {
             if (kept is not null && !_detached && id is not null && _pool?.Find(id) is not null)
             {
@@ -125,7 +129,7 @@ internal sealed partial class NotesView
     };
 
     /// <summary>Whether the head's search has words in it: what it found stands in the note's place.</summary>
-    private bool Finding => !string.IsNullOrWhiteSpace(_head.Query);
+    private bool Finding => !string.IsNullOrWhiteSpace(Head.Query);
 
     private void OnSearch(string query)
     {
@@ -151,7 +155,7 @@ internal sealed partial class NotesView
     {
         // A picture of the note looks through its own notes, never through those on this PC.
         var pool = _state == NoteState.Unbound ? null : _pool;
-        var found = NoteSearch.Find(pool?.Notes ?? PictureNotes, id => pool is null ? PictureText(id) : TextOf(pool.Read(id)), _head.Query, NotesStr.Notes_NamePlaceholder.Text());
+        var found = NoteSearch.Find(pool?.Notes ?? PictureNotes, id => pool is null ? PictureText(id) : TextOf(pool.Read(id)), Head.Query, NotesStr.Notes_NamePlaceholder.Text());
         if (found.Count == 0)
         {
             _found.ShowState(new ItemListState(StatusKind.Empty, Glyphs.Note, Str.Kit_HeadNoMatch.Text()));
@@ -167,7 +171,7 @@ internal sealed partial class NotesView
     private void OpenFound(string id)
     {
         Pick(id);
-        _head.CloseSearch();
+        Head.CloseSearch();
     }
 
     /// <summary>Enter or Down in the search: the first note found takes the cursor.</summary>
@@ -180,7 +184,7 @@ internal sealed partial class NotesView
     }
 
     /// <summary>[S-20237] The keys are the found notes' list's alone: a note itself takes them through its text.</summary>
-    public bool WantsKeys => !_detached && Finding && _found.WantsKeys;
+    public bool WantsKeys => !_detached && !_frame.TakesNoKeys && Finding && _found.WantsKeys;
 
     public bool HandleKey(WidgetKey key) => WantsKeys && _found.HandleKey(key);
 

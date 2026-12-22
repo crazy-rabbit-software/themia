@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 
 namespace Themia.Core.Model;
 
@@ -10,13 +11,19 @@ namespace Themia.Core.Model;
 /// (<c>Themia.Core.Notes.NoteStore</c>), not here: a note outlives the widget, the view and the
 /// layout it was written in, and two widgets can show one note.
 /// </summary>
-public sealed class NotesConfig : WidgetConfig
+public sealed class NotesConfig : WidgetConfig, IHeaded
 {
     /// <summary>
     /// The note shown, or null for none yet — a new widget gets a new note of its own on first show.
     /// Validated by the store before it ever reaches a path ([S-1342]).
     /// </summary>
     public string? NoteId { get; set; }
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up. Its title is the note's own.</summary>
+    public HeadConfig Head { get; set; } = new();
+
+    /// <summary>[S-20160] The head repaired.</summary>
+    public override IReadOnlyList<string> Repair() => [.. RollUps.Repair(this, "notes")];
 
     /// <summary>
     /// A copy shows the same note: copy and paste duplicates the window onto the note, not the note
@@ -25,5 +32,6 @@ public sealed class NotesConfig : WidgetConfig
     public override WidgetConfig Clone() => new NotesConfig
     {
         NoteId = NoteId,
+        Head = Head.Clone(),
     };
 }

@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using System.Text.Json.Serialization;
 using Themia.App.Shell;
 using Themia.Core.Accounts;
@@ -20,8 +21,23 @@ namespace Themia.Core.Model;
 /// settings: <see cref="CalendarWidgetConfig"/> (the month, kind <c>calendar</c>), <see cref="CalendarWeekConfig"/>, <see cref="CalendarStripConfig"/>,
 /// <see cref="CalendarDayConfig"/>, <see cref="CalendarYearConfig"/> and <see cref="CalendarAgendaConfig"/>.
 /// </summary>
-public abstract class CalendarKindConfig : CalendarConfig, IShownSettings<CalendarSetting>
+public abstract class CalendarKindConfig : CalendarConfig, IHeaded, IShownSettings<CalendarSetting>
 {
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up. Its title is the period's.</summary>
+    public HeadConfig Head { get; set; } = new();
+
+    /// <summary>[S-20160] The head repaired, then the kind's own fields.</summary>
+    protected override void RepairOwn(List<string> repairs) => repairs.AddRange(RollUps.Repair(this, $"{Kind}"));
+
+    /// <summary>What every calendar and every kind of them shares onto <paramref name="copy"/>.</summary>
+    protected T CopyKindTo<T>(T copy)
+        where T : CalendarKindConfig
+    {
+        CopySharedTo(copy);
+        copy.Head = Head.Clone();
+        return copy;
+    }
+
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     [JsonIgnore]
     public override string? SetupSentence => CalendarStr.Calendar_Setup_Sentence.Text();
@@ -89,7 +105,7 @@ public sealed class CalendarWidgetConfig : CalendarKindConfig, IStyled
 
     public override WidgetConfig Clone()
     {
-        var copy = CopySharedTo(new CalendarWidgetConfig());
+        var copy = CopyKindTo(new CalendarWidgetConfig());
         copy.Style = Style;
         return copy;
     }
@@ -117,6 +133,7 @@ public abstract class CalendarWeekDaysConfig : CalendarKindConfig
 
     protected override void RepairOwn(List<string> repairs)
     {
+        base.RepairOwn(repairs);
         if (!Enum.IsDefined(WeekFrom))
         {
             repairs.Add("calendar week first day was not a known one");
@@ -128,7 +145,7 @@ public abstract class CalendarWeekDaysConfig : CalendarKindConfig
     protected T CopyWeekTo<T>(T copy)
         where T : CalendarWeekDaysConfig
     {
-        CopySharedTo(copy);
+        CopyKindTo(copy);
         copy.WeekFrom = WeekFrom;
         return copy;
     }
@@ -186,7 +203,7 @@ public sealed class CalendarDayConfig : CalendarKindConfig, IStyled
 
     public override WidgetConfig Clone()
     {
-        var copy = CopySharedTo(new CalendarDayConfig());
+        var copy = CopyKindTo(new CalendarDayConfig());
         copy.Style = Style;
         return copy;
     }
@@ -229,11 +246,15 @@ public sealed class CalendarYearConfig : CalendarKindConfig, IHasParts<CalendarY
     [JsonIgnore]
     public bool DrawsNumbers => PartRules.Shows(this, CalendarYearPart.DayNumbers);
 
-    protected override void RepairOwn(List<string> repairs) => repairs.AddRange(PartRules.Repair<CalendarYearPart, CalendarYearParts>(this, "calendar year"));
+    protected override void RepairOwn(List<string> repairs)
+    {
+        base.RepairOwn(repairs);
+        repairs.AddRange(PartRules.Repair<CalendarYearPart, CalendarYearParts>(this, "calendar year"));
+    }
 
     public override WidgetConfig Clone()
     {
-        var copy = CopySharedTo(new CalendarYearConfig());
+        var copy = CopyKindTo(new CalendarYearConfig());
         copy.HiddenParts = [.. HiddenParts ?? []];
         return copy;
     }
@@ -275,6 +296,7 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
 
     protected override void RepairOwn(List<string> repairs)
     {
+        base.RepairOwn(repairs);
         if (AgendaCount != EffectiveAgendaCount)
         {
             repairs.Add($"calendar agenda count {AgendaCount} was out of range");
@@ -296,7 +318,7 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
 
     public override WidgetConfig Clone()
     {
-        var copy = CopySharedTo(new CalendarAgendaConfig());
+        var copy = CopyKindTo(new CalendarAgendaConfig());
         copy.AgendaCount = AgendaCount;
         copy.AgendaDays = AgendaDays;
         copy.Lines = Lines;

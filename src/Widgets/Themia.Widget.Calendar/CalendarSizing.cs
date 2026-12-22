@@ -21,12 +21,6 @@ public static class CalendarSizing
     /// <summary>[S-20045] The agenda: the rows a new card stands.</summary>
     public const int NaturalAgendaRows = 6;
 
-    /// <summary>
-    /// [S-20230] The head's band from the card's top edge, whole grid cells (30): every style lays its items from its foot as
-    /// from a card's top edge.
-    /// </summary>
-    public static double HeadBand => HeadLayout.NaturalBand;
-
     /// <summary>[S-20045] The week strip: the chosen day's rows a new card stands.</summary>
     public const int NaturalStripRows = 3;
 
@@ -62,11 +56,11 @@ public static class CalendarSizing
         var shown = AgendaShown(config);
         var kit = KitSizing.Sizing(shown, addFooter: false, AgendaWidths);
         var least = KitSizing.Parts(shown, addFooter: false) + (2 * ItemSize.Optimal(shown.RowNatural, ItemGrid.Default()));
-        return HeadLayout.Over(kit with
+        return kit with
         {
             Min = new SizeDip(kit.Min.Width, least),
             Natural = new SizeDip(kit.Natural.Width, Math.Max(kit.Natural.Height, least)),
-        });
+        };
     }
 
     // ---- [S-11542] year ------------------------------------------------------------------------
@@ -255,11 +249,11 @@ public static class CalendarSizing
     public const double MonthWidestColumn = 180;
 
     /// <summary>
-    /// [S-12832] [S-14101] [S-14500] What stands over a month's weeks, each part whole grid cells from the card's top edge
-    /// as the month lays it (<see cref="MonthLayouts.Plan"/>): the head, the weekday line.
+    /// [S-12832] [S-14101] [S-14500] What stands over a month's weeks beside the head, whole grid cells as the month lays it
+    /// (<see cref="MonthLayouts.Plan"/>): the weekday line.
     /// </summary>
     public static double MonthOver
-        => HeadBand + ItemSize.Optimal(FamilyType.Caption.LineHeight, ItemGrid.Default());
+        => ItemSize.Optimal(FamilyType.Caption.LineHeight, ItemGrid.Default());
 
     /// <summary>
     /// [S-11544] The month with dots: seven columns of 260 / 7 at least (a new one the least), its weekday letters and six
@@ -318,10 +312,10 @@ public static class CalendarSizing
     public static double WeekRowsOver => StripBand(ItemGrid.Default());
 
     /// <summary>
-    /// [S-11546] [S-17793] The week with titles' height over its hours: the head, the days' heads, the
+    /// [S-11546] [S-17793] The week with titles' height over its hours beside the head: the days' heads, the
     /// band's one line (whole cells on the default grid: the hours under it stand on grid lines and run to the card's foot).
     /// </summary>
-    public static double WeekHoursOver => ItemGrid.Default().Whole(HeadBand + WeekHead + CalendarFit.ChipLine);
+    public static double WeekHoursOver => ItemGrid.Default().Whole(WeekHead + CalendarFit.ChipLine);
 
     /// <summary>[S-17793] The week's hour labels' column: the card's inset and the labels, the hour rows' own padding.</summary>
     public const double WeekGutter = FamilySpace.Inset + HourLabels;
@@ -378,10 +372,10 @@ public static class CalendarSizing
         var grid = ItemGrid.Default();
         var row = ItemSize.Optimal(FamilyShape.Row1, grid);
         var column = ItemSize.Optimal(StripColumn, grid);
-        return HeadLayout.Over(WidgetSizing.Range(
+        return WidgetSizing.Range(
             new(WeekWidth(column, strip: true), WeekRowsOver + row),
             new(WeekWidth(column, strip: true), WeekRowsOver + (NaturalStripRows * row)),
-            new(WeekWidth(StripWidestColumn, strip: true), WeekRowsOver + (MostDayRows * row))));
+            new(WeekWidth(StripWidestColumn, strip: true), WeekRowsOver + (MostDayRows * row)));
     }
 
     // ---- [S-17686] the day's list ------------------------------------------------------------------
@@ -398,23 +392,33 @@ public static class CalendarSizing
     {
         ArgumentNullException.ThrowIfNull(config);
         var row = ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default());
-        return HeadLayout.Over(WidgetSizing.Range(
+        return WidgetSizing.Range(
             new(AgendaWidths.Min, row),
             new(AgendaWidths.Natural, NaturalDayRows * row),
-            new(AgendaWidths.Max, MostDayRows * row)));
+            new(AgendaWidths.Max, MostDayRows * row));
     }
 
     // ---- the kind ---------------------------------------------------------------------------------
 
-    /// <summary>[S-11540]..[S-11546] [S-17683] [S-19200] The sizing of <paramref name="config"/>'s kind and style.</summary>
-    public static WidgetSizing Sizing(CalendarKindConfig config) => config switch
+    /// <summary>
+    /// [S-11540]..[S-11546] [S-17683] [S-19200] The sizing of <paramref name="config"/>'s kind and style, [S-20230] with its head's
+    /// band where it shows one: every style lays its items beside the head as from a card's top edge.
+    /// </summary>
+    public static WidgetSizing Sizing(CalendarKindConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return HeadLayout.Over(Body(config), config.Head);
+    }
+
+    /// <summary>The kind's own sizing, its head aside.</summary>
+    private static WidgetSizing Body(CalendarKindConfig config) => config switch
     {
         CalendarAgendaConfig agenda => AgendaSizing(agenda),
-        CalendarYearConfig year => HeadLayout.Over(YearSizing(year.DrawsNumbers)),
-        CalendarDayConfig day => day.Lists ? DayListSizing(day) : HeadLayout.Over(DaySizing()),
+        CalendarYearConfig year => YearSizing(year.DrawsNumbers),
+        CalendarDayConfig day => day.Lists ? DayListSizing(day) : DaySizing(),
         CalendarWeekConfig week => WeekSizing(week),
         CalendarStripConfig strip => StripSizing(strip),
         CalendarWidgetConfig month => MonthSizing(month.ListsEvents),
-        _ => throw new ArgumentOutOfRangeException(nameof(config), config?.GetType().Name, "not a calendar kind"),
+        _ => throw new ArgumentOutOfRangeException(nameof(config), config.GetType().Name, "not a calendar kind"),
     };
 }
