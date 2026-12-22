@@ -1,3 +1,4 @@
+using Themia.Core.Settings;
 using Themia.App.Shell.Config;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -21,20 +22,21 @@ public sealed class AirQualityMenuTests
     {
         var lines = Build(new AirQualityConfig());
 
-        Assert.Equal(["-", Str.Shell_Place_UseDevice.Text(), Str.Shell_Place_Location.Text(), "-", AirQualityStr.Online_Air_Settings_Index_Label.Text()], lines.Lines.Select(l => l.IsSeparator ? "-" : l.Text));
+        Assert.Equal(["-", Str.Shell_Place_UseDevice.Text(), Str.Shell_Place_Location.Text(), "-", AirQualityStr.Online_Air_Settings_Index_Label.Text(), lines.Lines[^1].Text], lines.Lines.Select(l => l.IsSeparator ? "-" : l.Text));
     }
 
     [Fact]
-    public void S5108_the_index_is_a_choice_and_ends_with_the_source_greyed()
+    public void S5108_S20384_the_index_is_a_choice_and_the_source_is_credited_under_it()
     {
         var config = new AirQualityConfig { Scale = AirQualityScale.Auto };
-        var index = Build(config).Lines.Single(l => l.Text == AirQualityStr.Online_Air_Settings_Index_Label.Text()).Children!;
+        var lines = Build(config).Lines;
+        var index = Assert.IsType<SettingsChoice>(lines.Single(l => l.Text == AirQualityStr.Online_Air_Settings_Index_Label.Text())).Options;
 
-        Assert.Equal([true, false, false], index.Take(3).Select(o => o.Checked == true));
-        Assert.True(index[^1].Note);
-        Assert.Contains("CAMS", index[^1].Text, StringComparison.Ordinal);
+        Assert.Equal([true, false, false], index.Select(o => o.Holds));
+        Assert.True(lines[^1].Note);
+        Assert.Contains("CAMS", lines[^1].Text, StringComparison.Ordinal);
 
-        index[2].Action!();
+        index[2].Pick();
         Assert.Equal(AirQualityScale.Us, config.Scale);
     }
 }
