@@ -219,6 +219,9 @@
             "rows": 5,
             "count": 20,
             "style": "list",
+            "density": "Dense",
+            "iconLayout": "Below",
+            "iconSize": "Medium",
             "gap": 0,
             "columnTitles": true
           }

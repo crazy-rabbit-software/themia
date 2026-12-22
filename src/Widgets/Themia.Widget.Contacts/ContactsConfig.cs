@@ -80,7 +80,8 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
 
 /// <summary>
 /// [S-580] [S-16972] The Contacts list on the item base: which accounts, how many people, the head's title ([S-18830]), the
-/// item base's arrangement, gap, rows and parts.
+/// kind of list ([S-19910]: List, Grid, Table) and what an item of that kind looks like (a list's density, a grid's item style
+/// and icon size, a table's columns), the gap, rows and parts.
 /// </summary>
 public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, IListDensity
 {
@@ -99,8 +100,23 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, ILi
     /// <summary>[S-583] How many people to list: at least five, in steps of five, no upper bound.</summary>
     public int Count { get; set; } = 20;
 
-    /// <summary>[S-16940] [S-17470] The item base's arrangement, the Dense list first.</summary>
-    public ItemStyle Style { get; set; } = ItemStyle.DenseList;
+    /// <summary>
+    /// [S-19910] The kind of list (owner, 2026-12-22, WR-117: "first you should select what kind of list: e.g. List, Grid,
+    /// Table"): the Style picker's three, List first. How compact a List is is <see cref="Density"/>, never a style of its own.
+    /// </summary>
+    public ItemStyle Style { get; set; } = ItemStyle.List;
+
+    /// <summary>
+    /// [S-19911] A List's density, its own line under the style (WR-114: "how compact a style is should be its own menu under
+    /// the style if applicable"): Dense on a new list, as the Dense list was its first style.
+    /// </summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Dense;
+
+    /// <summary>[S-19912] A Grid's item style, the desktop's icon layouts (WR-117: "the item style, like Icon only"): the name below the icon on a new one.</summary>
+    public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
+
+    /// <summary>[S-19913] A Grid's icon size, the desktop's choice (WR-116: "including the size selector"): Medium on a new one.</summary>
+    public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 
     /// <summary>[S-16673] The grid blocks between two people.</summary>
     public int Gap { get; set; }
@@ -111,22 +127,28 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, ILi
     [JsonIgnore]
     public int EffectiveCount => Math.Max(5, Count);
 
+    /// <summary>[S-19910] The kinds of list the Style picker offers, the default first.</summary>
+    internal static IReadOnlyList<StyleOption> Kinds { get; } = ItemStyles.Of(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table);
+
+    /// <summary>[S-19911] The item base's arrangement drawn: a List's is its density's (Regular the List, Dense, Compact), a Grid and a Table their own.</summary>
     [JsonIgnore]
-    ItemStyle IItemList.Arrangement => Style;
+    ItemStyle IItemList.Arrangement => Style == ItemStyle.List ? ItemDensities.Style(Density) : Style;
 
-    /// <summary>[S-17330] Its density is its arrangement: List Regular, Dense list Dense, Column list Compact; offered in those three only.</summary>
-    ItemDensity IListDensity.Density
-    {
-        get => ItemDensities.Of(Style);
-        set => Style = ItemDensities.Style(value);
-    }
+    /// <summary>[S-19911] The density is a List's alone: a Grid has its icon size, a Table its one row.</summary>
+    bool IListDensity.OffersDensity => Style == ItemStyle.List;
 
-    bool IListDensity.OffersDensity => ItemDensities.IsRow(Style);
+    /// <summary>[S-19912] [S-19913] The cells its items stand in: a Grid's the desktop's icon cell at its size and item style, else the base's own.</summary>
+    [JsonIgnore]
+    internal ItemCells Cells => Style == ItemStyle.Grid ? ItemCells.Icons(IconSize, IconLayout) : ItemCells.Base;
 
-    /// <summary>[S-3590] The style picker sets it (Dense list, List, Compact list): no Density line.</summary>
-    bool IListDensity.HeldByStyle => true;
+    /// <summary>
+    /// [S-19915] Whether the people stand apart as cards of their own (the gap on, in a kind that takes it): the head over
+    /// them then runs edge to edge (WR-118, root [S-19904]).
+    /// </summary>
+    [JsonIgnore]
+    internal bool HeadApart => Gap > 0 && ItemLayout.TakesGap(Style);
 
-    IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.Lists;
+    IReadOnlyList<StyleOption> IStyled.Styles => Kinds;
 
     int IStyled.StyleValue
     {
@@ -158,6 +180,25 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, ILi
             Count = EffectiveCount;
         }
 
+        // [S-19911]..[S-19913] A density, item style or icon size this build does not know is the new list's.
+        if (!Enum.IsDefined(Density))
+        {
+            repairs.Add($"contacts widget density {(int)Density} is not a density");
+            Density = ItemDensity.Dense;
+        }
+
+        if (!Enum.IsDefined(IconLayout))
+        {
+            repairs.Add($"contacts widget item style {(int)IconLayout} is not an item style");
+            IconLayout = DesktopIconLayout.Below;
+        }
+
+        if (!Enum.IsDefined(IconSize))
+        {
+            repairs.Add($"contacts widget icon size {(int)IconSize} is not an icon size");
+            IconSize = DesktopIconSize.Medium;
+        }
+
         repairs.AddRange(ItemOrder.Repair(this, "contacts"));
         var title = Themia.Sdk.Bases.Head.HeadLayout.CleanTitle(Title, string.Empty);
         if (title != Title)
@@ -175,6 +216,9 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, ILi
         copy.Title = Title;
         copy.Count = Count;
         copy.Style = Style;
+        copy.Density = Density;
+        copy.IconLayout = IconLayout;
+        copy.IconSize = IconSize;
         copy.Gap = Gap;
         copy.ColumnTitles = ColumnTitles;
         return copy;

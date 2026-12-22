@@ -42,16 +42,28 @@ public sealed class SharedRowLinesTests
     {
         // Mail's List and Compact list are its density: its own page has the style picker and no Density line.
         var email = new WidgetId("email");
+        var notifications = new WidgetId("notifications");
         var contacts = new WidgetId("contacts");
         Assert.DoesNotContain(Build(email, WidgetConfig.CreateDefault(email), () => { })!.Lines, l => l.Shares == SharedSettings.ListDensity.Key);
 
         // Two kinds apart have no style picker: the page of several sets the density with the one Density line.
         var spread = new List<WidgetConfig>();
-        var lines = SharedRowLines.Of(SharedSettings.ListDensity, false, [(email, WidgetConfig.CreateDefault(email)), (contacts, WidgetConfig.CreateDefault(contacts))], Build, spread.Add);
+        var lines = SharedRowLines.Of(SharedSettings.ListDensity, false, [(email, WidgetConfig.CreateDefault(email)), (notifications, WidgetConfig.CreateDefault(notifications))], Build, spread.Add);
         var line = Assert.IsType<Themia.Core.Settings.SettingsChoice>(Assert.Single(lines));
         Assert.Equal(SharedSettings.ListDensity.Key, line.Shares);
         line.Options.Single(o => o.Text == Str.Kit_DensityCompact.Text()).Pick();
         Assert.Equal(Themia.Sdk.Items.ItemStyle.ColumnList, Assert.IsType<EmailConfig>(spread[^1]).Style);
+
+        // [S-19903] A kind whose Density stands under its Style picker (contacts) has the line of its own: the page of several
+        // takes that one, and what it sets reaches a holder whose style holds it.
+        var under = new List<WidgetConfig>();
+        var own = Assert.IsType<Themia.Core.Settings.SettingsChoice>(Assert.Single(SharedRowLines.Of(SharedSettings.ListDensity, false, [(email, WidgetConfig.CreateDefault(email)), (contacts, WidgetConfig.CreateDefault(contacts))], Build, under.Add)));
+        Assert.Equal(SharedSettings.ListDensity.Key, own.Shares);
+        own.Options.Single(o => o.Text == Str.Kit_DensityRegular.Text()).Pick();
+        Assert.Equal(Themia.Sdk.Items.ItemDensity.Regular, ((Themia.Sdk.Items.IListDensity)under[^1]).Density);
+        var mail = (EmailConfig)WidgetConfig.CreateDefault(email);
+        SharedSettings.ListDensity.Copy(under[^1], mail);
+        Assert.Equal(Themia.Sdk.Items.ItemStyle.List, mail.Style);
 
         // With a kit list among them its own Density line stands, as for every shared setting.
         var rss = new WidgetId("rss");

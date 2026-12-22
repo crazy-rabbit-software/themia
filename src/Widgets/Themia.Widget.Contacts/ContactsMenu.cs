@@ -7,6 +7,8 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
@@ -15,8 +17,8 @@ namespace Themia.Widget.Contacts;
 
 /// <summary>
 /// [S-7511] [S-16972] [S-16973] The contacts widgets' options, all on their page ([S-3719]): the accounts they read (the SDK's
-/// account lines, [S-580]); the list's item base lines (its parts in order, the gap or a table's column titles, its rows),
-/// how many people ([S-583]); the Contact's person and its parts.
+/// account lines, [S-580]); the gap between people, the list's rows and how many people ([S-583]); under the Style picker's
+/// kinds of list what an item of the kind chosen looks like ([S-19914]); the Contact's person and its parts.
 /// </summary>
 internal static class ContactsMenu
 {
@@ -32,10 +34,37 @@ internal static class ContactsMenu
 
         AccountLine(menu, config, accounts);
 
-        // [S-16972] How they are listed: the item base's lines, then how many (the search is the head's, [S-18830]).
-        menu.Lines.Add(SettingsLine.Separator);
+        // [S-19914] Under the kind of list, what an item of that kind looks like (WR-117: "and then you should be able to
+        // select the item style, like Icon only, etc... (or the columns that are shown for example)"; WR-114: the density
+        // "its own menu under the style"): a List's density and parts, a Grid's item style and icon size, a Table's columns
+        // and their titles. Nothing of another kind is offered.
         var locale = Strings.Current;
-        ItemMenuLines.List(menu, config, ContactItems.Parts, name: part => ContactItems.PartName(part, locale));
+        string Name(ItemPart part) => ContactItems.PartName(part, locale);
+        switch (config.Style)
+        {
+            case ItemStyle.Grid:
+                menu.StyleLines.Add(ItemMenuLines.IconLayout(menu, config.IconLayout, value => config.IconLayout = value));
+                menu.StyleLines.Add(ItemMenuLines.IconSize(menu, config.IconSize, value => config.IconSize = value));
+                break;
+            case ItemStyle.Table:
+                menu.StyleLines.Add(ItemMenuLines.Columns(menu, config, ContactItems.Parts, Name));
+                menu.StyleLines.Add(menu.Toggle(Glyphs.View, Str.Items_ColumnTitles.Text(), config.ColumnTitles, on => config.ColumnTitles = on));
+                break;
+            default:
+                menu.StyleLines.Add(KitMenuLines.Density(menu, config));
+                menu.StyleLines.Add(ItemMenuLines.Parts(menu, config, ContactItems.Parts, Name));
+                break;
+        }
+
+        // [S-16972] How they are listed: the gap between people (a table has none), the rows a new card stands, then how
+        // many (the search is the head's, [S-18830]).
+        menu.Lines.Add(SettingsLine.Separator);
+        if (ItemLayout.TakesGap(config.Style))
+        {
+            menu.Lines.Add(ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value));
+        }
+
+        menu.Lines.AddRange(KitMenuLines.Rows(menu, config, density: false));
 
         // [S-583] / [S-1276] At least five, in steps of five.
         menu.Lines.Add(KitMenuLines.Count(menu, Glyphs.Count, ContactsStr.WidgetsA_Contacts_Settings_Count_Label.Text(), config.EffectiveCount, 5, MaxCount, 5, value => config.Count = value));

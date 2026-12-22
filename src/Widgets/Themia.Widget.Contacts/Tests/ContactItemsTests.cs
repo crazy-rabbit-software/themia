@@ -29,14 +29,14 @@ public sealed class ContactItemsTests
         Assert.Equal([ItemPart.End], config.HiddenParts);
         var sizing = new ContactsModule().Descriptor.Sizing(config);
 
-        // [S-17470] The Dense list: the 24 monogram beside two lines, 40 a person, five, under the head's band of 30 (root
-        // [S-18801]: least, natural and most); the List 60.
-        Assert.Equal(ItemStyle.DenseList, config.Style);
+        // [S-17470] [S-19911] A new List is Dense: the 24 monogram beside two lines, 40 a person, five, under the head's band
+        // of 30 (root [S-18801]: least, natural and most); Regular 60.
+        Assert.Equal((ItemStyle.List, ItemStyle.DenseList), (config.Style, ((IItemList)config).Arrangement));
         var body = ItemLayout.Sizing(config, ContactItems.Parts);
         Assert.Equal(30 + (5 * 40), sizing.Natural.Height);
         Assert.Equal((body.Min.Height + 30, body.Natural.Height + 30), (sizing.Min.Height, sizing.Natural.Height));
         Assert.True(sizing.Max.Height >= body.Max.Height);
-        Assert.Equal(30 + (5 * 60), new ContactsModule().Descriptor.Sizing(new ContactsConfig { Style = ItemStyle.List }).Natural.Height);
+        Assert.Equal(30 + (5 * 60), new ContactsModule().Descriptor.Sizing(new ContactsConfig { Density = ItemDensity.Regular }).Natural.Height);
 
         // [S-18830] The title: the user's, cleaned; a copy keeps it.
         var named = new ContactsConfig { Title = "  Team\n " };
