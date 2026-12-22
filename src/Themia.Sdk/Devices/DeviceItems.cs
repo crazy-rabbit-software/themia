@@ -26,11 +26,11 @@ public static class DeviceItems
     /// </summary>
     public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(Parts, hidden, reading: true, barAt: ItemBarAt.Value, even: true);
 
-    /// <summary>[S-16634] [S-17180] A device list's sizing in its arrangement, its items drawn as <see cref="Shape"/> says.</summary>
-    public static WidgetSizing Sizing(IItemList config)
+    /// <summary>[S-16634] [S-17180] A device list's sizing in its arrangement, its items drawn as <see cref="Shape"/> says, a Grid's and a Horizontal list's in <paramref name="cells"/> ([S-19900]; null: the base's).</summary>
+    public static WidgetSizing Sizing(IItemList config, ItemCells? cells = null)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ItemLayout.Sizing(config.Arrangement, config.Rows, config.Gap, Shape(config.HiddenParts), titles: config.ColumnTitles);
+        return ItemLayout.Sizing(config.Arrangement, config.Rows, config.Gap, Shape(config.HiddenParts), cells, config.ColumnTitles);
     }
 
     /// <summary>
@@ -67,11 +67,11 @@ public static class DeviceItems
     /// <summary>[S-17472] What an adapter list draws with <paramref name="hidden"/> left out: the device item's shape on the adapter's parts.</summary>
     public static ItemShape AdapterShape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(AdapterParts, hidden, reading: true, barAt: ItemBarAt.Value, even: true);
 
-    /// <summary>[S-17472] An adapter list's sizing in its arrangement, its items drawn as <see cref="AdapterShape"/> says.</summary>
-    public static WidgetSizing AdapterSizing(IItemList config)
+    /// <summary>[S-17472] An adapter list's sizing in its arrangement, its items drawn as <see cref="AdapterShape"/> says, in <paramref name="cells"/> as <see cref="Sizing"/>.</summary>
+    public static WidgetSizing AdapterSizing(IItemList config, ItemCells? cells = null)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ItemLayout.Sizing(config.Arrangement, config.Rows, config.Gap, AdapterShape(config.HiddenParts), titles: config.ColumnTitles);
+        return ItemLayout.Sizing(config.Arrangement, config.Rows, config.Gap, AdapterShape(config.HiddenParts), cells, config.ColumnTitles);
     }
 
     /// <summary>
