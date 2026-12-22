@@ -104,7 +104,7 @@ public static partial class DesktopFences
             for (var i = 0; i < on.Fence.Items.Count; i++)
             {
                 var icon = icons[on.Fence.Items[i]];
-                var rect = slots[i] >= 0 && cells.Shows(slots[i]) ? FenceCells.Cell(cells, slots[i]) : Tucked(on.Widget.Rect, box);
+                var rect = slots[i] >= 0 && cells.Shows(slots[i]) ? FenceCells.Cell(cells, slots[i]) : Tucked(on.Widget.Rect, (cells.CellWidth, cells.CellHeight));
                 if (!Lattice.Same(rect, icon.Rect))
                 {
                     icon.Rect = rect;
@@ -294,7 +294,7 @@ public static partial class DesktopFences
             }
 
             var staying = on.Fence.Items.Count(key => !(fences.Icon(key) is { } icon && moving.Contains(icon.Id)));
-            var first = cells.Scroll * cells.Columns;
+            var first = cells.First;
             var last = first + Math.Max(0, cells.Shown - 1);
             return (on, cells, Math.Clamp(Math.Min(slot, staying), first, last));
         }
@@ -357,7 +357,7 @@ public static partial class DesktopFences
         {
             // The block in reading order, the held icon on its cell where the fence's order allows it.
             var ahead = lead is null ? 0 : keyed.Count(w => icons.IndexOf(w) < icons.IndexOf(lead));
-            var first = at.Layout.Scroll * at.Layout.Columns;
+            var first = at.Layout.First;
             var items = at.Fence.Fence.Items;
             var start = Math.Clamp(Math.Max(first, at.Slot - ahead), 0, items.Count);
             items.InsertRange(start, keyed.Select(KeyOf));

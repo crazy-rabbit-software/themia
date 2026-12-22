@@ -15,7 +15,7 @@ namespace Themia.Core.Model;
 /// places. Null for every other widget.
 /// </param>
 /// <param name="HeldLook">
-/// [S-19954] A fence's own item size and style as they were: the boxes it and its icons have are made of them, so the undo
+/// [S-19954] A fence's own kind of list, density, item size and style as they were: the boxes it and its icons have are made of them, so the undo
 /// of a change of them puts both back. Null for every other widget.
 /// </param>
 public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held, DesktopLook? HeldLook = null)
@@ -235,13 +235,17 @@ public sealed class LayoutShape
                     : new ViewWidget { Id = w.Id, Config = w.Look.Config };
                 widget.CopyLookFrom(w.Look);
 
-                // [S-13010] A fence's items come back with the arrangement, [S-19954] and the item size and style its boxes were made of.
+                // [S-13010] A fence's items come back with the arrangement, [S-19954] and the kind of list, item size and style its boxes were made of.
                 if (w.Held is { } held && widget.Config is IHoldsDesktopItems fence)
                 {
                     fence.Items = [.. held];
                     if (w.HeldLook is { } look)
                     {
-                        (fence.IconSize, fence.IconLayout) = (look.Size, look.Layout);
+                        (fence.IconSize, fence.IconLayout, fence.Style) = (look.Size, look.Layout, look.Kind);
+                        if (look.IsRow)
+                        {
+                            fence.Density = look.Density;
+                        }
                     }
                 }
 

@@ -135,7 +135,7 @@ internal sealed partial class DesktopItemView
     }
 
     /// <summary>[S-5563] [S-5593] The icon's pixels on this display at the desktop's icon size: a medium icon is 48 at 100 %, 72 at 150 %, 96 at 200 %.</summary>
-    private int IconPixels() => DesktopIconPixels.For(DesktopCell.Icon(_size), XamlRoot?.RasterizationScale ?? 1.0);
+    private int IconPixels() => DesktopIconPixels.For(_look.IconSide, XamlRoot?.RasterizationScale ?? 1.0);
 
     private string BinVariant() => _host.RecycleBin.Current is not { } bin ? "unknown" : bin.IsEmpty ? "empty" : "full";
 
@@ -164,7 +164,7 @@ internal sealed partial class DesktopItemView
         }
         else
         {
-            var glyph = Family.Glyph(GlyphNow(), DesktopCell.Icon(_size), Refused ? ColourRole.Critical : ColourRole.OnWallpaper);
+            var glyph = Family.Glyph(GlyphNow(), _look.IconSide, Refused ? ColourRole.Critical : ColourRole.OnWallpaper);
             glyph.HorizontalAlignment = HorizontalAlignment.Center;
             _cell.Icon.Reset(glyph);
         }
@@ -190,8 +190,8 @@ internal sealed partial class DesktopItemView
     /// </summary>
     private Viewbox EmojiIcon(string emoji) => new()
     {
-        Width = DesktopCell.Icon(_size),
-        Height = DesktopCell.Icon(_size),
+        Width = _look.IconSide,
+        Height = _look.IconSide,
         Stretch = Stretch.Uniform,
         Child = new TextBlock
         {
@@ -415,7 +415,7 @@ internal sealed partial class DesktopItemView
             return;
         }
 
-        var whole = DesktopCell.Icon(_size);
+        var whole = _look.IconSide;
         var each = sources.Count == 1 ? whole : Math.Round(whole * 0.66);
         var step = sources.Count == 1 ? 0 : (whole - each) / (sources.Count - 1);
 

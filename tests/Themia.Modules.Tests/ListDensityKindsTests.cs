@@ -40,6 +40,14 @@ public sealed class ListDensityKindsTests
             return kind.Sizing(config).Natural.Height / WeatherForecastConfig.DefaultDays;
         }
 
+        if (config is IHoldsDesktopItems fence)
+        {
+            // [S-19960] A fence's List: six rows naturally, one at its least.
+            fence.Style = ItemStyle.List;
+            var held = kind.Sizing(config);
+            return (held.Natural.Height - held.Min.Height) / 5;
+        }
+
         Assert.True(((IListDensity)config).OffersDensity, $"{kind.Id} in {density} offers no density");
         if (config is FolderConfig folder)
         {
@@ -65,7 +73,7 @@ public sealed class ListDensityKindsTests
     {
         var kinds = Kinds();
         Assert.Equal(
-            ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "folder", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses", "weatherForecast"],
+            ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fence", "folder", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses", "weatherForecast"],
             kinds.Select(k => k.Id.Value));
 
         foreach (var density in Enum.GetValues<ItemDensity>())
@@ -99,6 +107,7 @@ public sealed class ListDensityKindsTests
     [InlineData("drives", ItemDensity.Regular)]
     [InlineData("networkAdapters", ItemDensity.Regular)]
     [InlineData("topProcesses", ItemDensity.Regular)]
+    [InlineData("fence", ItemDensity.Compact)]
     public void S17470_a_list_starts_in_its_kinds_density_and_a_stored_one_stays(string kindId, ItemDensity starts)
     {
         var kind = new WidgetId(kindId);

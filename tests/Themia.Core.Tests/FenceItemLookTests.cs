@@ -2,6 +2,7 @@ using Themia.Core.Desktop;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -217,6 +218,103 @@ public sealed class FenceItemLookTests
 
         AssertFreeBoxes([.. names.Select(n => RectOf(view.OnlyLayout(), n))]);
         Assert.Equal((first.X, first.Y), (RectOf(view.OnlyLayout(), "f0").X, RectOf(view.OnlyLayout(), "f0").Y));
+    }
+
+    /// <summary>A fence of <paramref name="kind"/> at (20, 10), 40 x 40 grid cells, laid with <paramref name="names"/> in it.</summary>
+    private static (WidgetInstance Fence, ViewState View) Kind(ItemStyle kind, ItemDensity density, params string[] names)
+    {
+        var fence = Fence("fence", 20, 10, DesktopIconSize.Medium, DesktopIconLayout.Below, names);
+        (((FenceFake)fence.Config).Style, ((FenceFake)fence.Config).Density) = (kind, density);
+        fence.Rect = Grid.Frac(new Themia.Core.Widgets.CellBox(20, 10, 40, 40));
+        var view = View(fence);
+        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        return (fence, view);
+    }
+
+    private static (int Col, int Row, int W, int H) OnGrid(FracRect r)
+        => ((int)Math.Round(r.X * Grid.Cols), (int)Math.Round(r.Y * Grid.Rows), (int)Math.Round(r.W * Grid.Cols), (int)Math.Round(r.H * Grid.Rows));
+
+    [Theory]
+    [InlineData(ItemDensity.Regular, 6)]
+    [InlineData(ItemDensity.Dense, 4)]
+    [InlineData(ItemDensity.Compact, 3)]
+    public void S19957_a_lists_icons_are_rows_across_the_fence_at_the_item_bases_heights(ItemDensity density, int cells)
+    {
+        var (fence, view) = Kind(ItemStyle.List, density, "a", "b", "c");
+
+        Assert.Equal(40, OnGrid(fence.Rect).W);
+        foreach (var (name, i) in new[] { "a", "b", "c" }.Select((n, i) => (n, i)))
+        {
+            Assert.Equal((20, 10 + FenceGrid.TitleCells + (i * cells), 40, cells), OnGrid(RectOf(view.OnlyLayout(), name)));
+        }
+
+        // Any whole grid cells are a width of it, and its rows follow.
+        fence.Rect = fence.Rect with { W = 33.0 / Grid.Cols };
+        Assert.True(DesktopFences.Lay(view.OnlyLayout(), Screen));
+        Assert.Equal(33, OnGrid(fence.Rect).W);
+        Assert.Equal(33, OnGrid(RectOf(view.OnlyLayout(), "c")).W);
+
+        // Its icons wear the row; a Grid's no density, so two Grids look alike whatever density they store.
+        Assert.True(DesktopFences.Dress(view));
+        var look = ((IDesktopItemConfig)view.Find("icon-a")!.Config).HeldLook!.Value;
+        Assert.Equal((true, ItemLayout.LeadSide(density), DesktopIconLayout.Beside, 1), (look.IsRow, look.IconSide, look.Drawn, look.NameLines(2)));
+        ((FenceFake)fence.Config).Style = ItemStyle.Grid;
+        Assert.Equal(new DesktopLook(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopLook.Of((FenceFake)fence.Config));
+    }
+
+    [Theory]
+    [InlineData(ItemStyle.List)]
+    [InlineData(ItemStyle.RowList)]
+    public void S19957_S19958_a_free_icon_lands_on_the_place_the_move_showed_and_out_again_takes_the_desktops_box(ItemStyle kind)
+    {
+        var (fence, view) = Kind(kind, ItemDensity.Compact, "a", "b", "c");
+        var layout = view.OnlyLayout();
+        var x = Icon("x", new FracRect(0, 0, FreeBox.W, FreeBox.H));
+        view.Add(x);
+        var moving = new HashSet<string>([x.Id], StringComparer.Ordinal);
+        var cell = FenceCells.Cell(CellsOf(fence), 1);
+        var landing = DesktopFences.DropCell(layout, new FracRect(cell.X, cell.Y + ((cell.H - FreeBox.H) / 2), FreeBox.W, FreeBox.H), Screen, moving);
+        Assert.Equal(cell, landing);
+
+        x.Rect = new FracRect(landing.X, landing.Y, FreeBox.W, FreeBox.H);
+        Assert.Equal(1, DesktopFences.Land(layout, [x.Id], x.Id, Screen, FreeBox));
+        Assert.Equal([Desk + "a", Desk + "x", Desk + "b", Desk + "c"], ((FenceFake)fence.Config).Items);
+        DesktopFences.Lay(layout, Screen);
+        Assert.Equal(cell, x.Rect);
+
+        x.Rect = x.Rect with { X = Grid.X(100), Y = Grid.Y(70) };
+        Assert.Equal(1, DesktopFences.Land(layout, [x.Id], x.Id, Screen, FreeBox));
+        AssertFreeBoxes([x.Rect]);
+
+        Assert.Equal(0, DesktopFences.PutBack(view, fence.Id, _ => Screen, FreeCell));
+        AssertFreeBoxes([.. new[] { "a", "b", "c", "x" }.Select(n => RectOf(layout, n))]);
+    }
+
+    [Fact]
+    public void S19958_a_horizontal_list_is_one_line_that_scrolls_sideways_by_an_item()
+    {
+        // 40 grid cells hold five boxes of 8; its body is tall enough for more lines than one.
+        var names = Enumerable.Range(0, 9).Select(i => $"f{i}").ToArray();
+        var (fence, view) = Kind(ItemStyle.RowList, ItemDensity.Compact, names);
+        var layout = view.OnlyLayout();
+        var cells = CellsOf(fence);
+        Assert.Equal((5, 1, 4), (cells.Columns, cells.Rows, cells.MaxScroll(9)));
+        Assert.Equal(names.Skip(5).Select(n => "icon-" + n), DesktopFences.Hidden(layout, Screen).Order(StringComparer.Ordinal));
+        Assert.Single(names.Take(5).Select(n => OnGrid(RectOf(layout, n)).Row).Distinct());
+
+        // One notch: the second item is the first shown, and a drop on the first place lands before it.
+        ((FenceFake)fence.Config).Scroll = 1;
+        DesktopFences.Lay(layout, Screen);
+        Assert.Equal((20, 10 + FenceGrid.TitleCells), (OnGrid(RectOf(layout, "f1")).Col, OnGrid(RectOf(layout, "f1")).Row));
+        Assert.Contains("icon-f0", DesktopFences.Hidden(layout, Screen));
+        var x = Icon("x", FenceCells.Cell(CellsOf(fence), 1));
+        view.Add(x);
+        DesktopFences.Land(layout, [x.Id], x.Id, Screen, FreeBox);
+        Assert.Equal(1, ((FenceFake)fence.Config).Items.IndexOf(Desk + "x"));
+
+        // Past its last item it stops with the line full.
+        ((FenceFake)fence.Config).Scroll = 99;
+        Assert.Equal(5, CellsOf(fence).Clamped(10).Scroll);
     }
 
     private sealed class Near : IEqualityComparer<(double W, double H)>

@@ -1,4 +1,5 @@
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 
 namespace Themia.Sdk;
 
@@ -9,8 +10,9 @@ namespace Themia.Sdk;
 /// 2026-11-19: "the fence should basically just be a helper to align the icon on the underlying engine"): its title bar is
 /// <see cref="TitleCells"/> rows of the widget grid, and under it its body is whole icon boxes (its cell in whole cells of
 /// that grid), its items in reading order, as many to a row as the body holds, box against box from the body's top-left. A body
-/// with more items than it holds shows whole rows from <see cref="Layout.Scroll"/>; rolled up it has none. There is no
-/// other layout of a fence's items.
+/// with more items than it holds shows whole rows from <see cref="Layout.Scroll"/>; rolled up it has none. [S-19957] The kinds
+/// of list are this one layout too (<see cref="Body"/>): a List one box across, as wide as the body; [S-19958] a Horizontal list
+/// one line of boxes that scrolls sideways. There is no other layout of a fence's items.
 /// </summary>
 public static class FenceGrid
 {
@@ -34,19 +36,29 @@ public static class FenceGrid
     /// One fence's body as cells, in one unit: its top-left (<see cref="Left"/>, <see cref="Top"/>, under the title bar),
     /// its size, one icon box (<see cref="CellWidth"/> × <see cref="CellHeight"/>) and the first row it shows.
     /// </summary>
-    public readonly record struct Layout(double Left, double Top, double Width, double Height, double CellWidth, double CellHeight, int Scroll)
+    /// <param name="Line">[S-19958] One line of boxes, never a second (a Horizontal list): its scroll counts boxes, not rows.</param>
+    public readonly record struct Layout(double Left, double Top, double Width, double Height, double CellWidth, double CellHeight, int Scroll, bool Line = false)
     {
         /// <summary>How many boxes a row holds: at least one.</summary>
         public int Columns => Fit(Width, CellWidth, atLeastOne: true);
 
-        /// <summary>How many whole rows the body shows: none while rolled up (no height).</summary>
-        public int Rows => Fit(Height, CellHeight, atLeastOne: false);
+        /// <summary>How many whole rows the body shows: none while rolled up (no height); [S-19958] a line at most one.</summary>
+        public int Rows => Line ? Math.Min(1, Fit(Height, CellHeight, atLeastOne: false)) : Fit(Height, CellHeight, atLeastOne: false);
 
         /// <summary>How many boxes the body shows at once.</summary>
         public int Shown => Columns * Rows;
 
-        /// <summary>The furthest the body scrolls with <paramref name="count"/> items: the rows past what it shows.</summary>
-        public int MaxScroll(int count) => Math.Max(0, RowsOf(count, Columns) - Rows);
+        /// <summary>[S-19958] What the scroll counts over <paramref name="count"/> items: rows, a line's items.</summary>
+        public int Steps(int count) => Line ? Math.Max(0, count) : RowsOf(count, Columns);
+
+        /// <summary>[S-19958] How many of those the body shows at once.</summary>
+        public int Page => Line ? Columns * Rows : Rows;
+
+        /// <summary>The first item the body shows.</summary>
+        public int First => Line ? Scroll : Scroll * Columns;
+
+        /// <summary>The furthest the body scrolls with <paramref name="count"/> items: the rows (a line's items) past what it shows.</summary>
+        public int MaxScroll(int count) => Math.Max(0, Steps(count) - Page);
 
         /// <summary>This layout with its scroll kept between none and <see cref="MaxScroll"/> for <paramref name="count"/> items.</summary>
         public Layout Clamped(int count) => this with { Scroll = Math.Clamp(Scroll, 0, MaxScroll(count)) };
@@ -59,8 +71,8 @@ public static class FenceGrid
                 return false;
             }
 
-            var row = (index / Columns) - Scroll;
-            return row >= 0 && row < Rows;
+            var at = Line ? index - Scroll : (index / Columns) - Scroll;
+            return at >= 0 && at < Page;
         }
 
         /// <summary>
@@ -70,6 +82,11 @@ public static class FenceGrid
         public (double X, double Y, double W, double H) Cell(int index)
         {
             var i = Math.Max(0, index);
+            if (Line)
+            {
+                return (Left + ((i - Scroll) * CellWidth), Top, CellWidth, CellHeight);
+            }
+
             var columns = Columns;
             return (Left + (i % columns * CellWidth), Top + (((i / columns) - Scroll) * CellHeight), CellWidth, CellHeight);
         }
@@ -87,12 +104,20 @@ public static class FenceGrid
 
             var column = (int)Math.Floor((x - Left) / CellWidth);
             var row = (int)Math.Floor((y - Top) / CellHeight);
-            return column < 0 || column >= Columns || row < 0 || row >= Rows ? -1 : ((row + Scroll) * Columns) + column;
+            return column < 0 || column >= Columns || row < 0 || row >= Rows ? -1 : First + (row * Columns) + column;
         }
 
         /// <summary>Whether (<paramref name="x"/>, <paramref name="y"/>) is inside the body's whole boxes.</summary>
         public bool Contains(double x, double y) => SlotAt(x, y) >= 0;
     }
+
+    /// <summary>
+    /// [S-19957] [S-19958] A fence's body in the kind of list <paramref name="kind"/>, in one unit: a Grid's boxes at
+    /// <paramref name="boxWidth"/> × <paramref name="boxHeight"/>; a List's as wide as the body, one to a row; a Horizontal
+    /// list's in one line.
+    /// </summary>
+    public static Layout Body(ItemStyle kind, double left, double top, double width, double height, double boxWidth, double boxHeight, int scroll)
+        => new(left, top, width, height, kind == ItemStyle.List && width > 0 ? width : boxWidth, boxHeight, scroll, kind == ItemStyle.RowList);
 
     /// <summary>How many rows <paramref name="count"/> items take in <paramref name="columns"/>.</summary>
     public static int RowsOf(int count, int columns) => count <= 0 ? 0 : ((count - 1) / Math.Max(1, columns)) + 1;

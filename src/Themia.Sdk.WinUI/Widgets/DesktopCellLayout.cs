@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.WinUI;
 
@@ -41,6 +42,20 @@ public static class DesktopCellLayout
                 stack.VerticalAlignment = VerticalAlignment.Top;
                 stack.Margin = new Thickness(DesktopCell.SideInset, DesktopCell.HighlightTop + DesktopCell.IconTop, DesktopCell.SideInset, 0);
                 break;
+        }
+    }
+
+    /// <summary>
+    /// [S-19957] Lay <paramref name="stack"/> for <paramref name="look"/>: a fence's List a row of the item base (the icon and the
+    /// name on one line, 12 from the sides, the glyph gap between), any other its icon layout's cell.
+    /// </summary>
+    public static void Arrange(StackPanel stack, DesktopLook look)
+    {
+        Arrange(stack, look.Drawn);
+        if (look.IsRow)
+        {
+            stack.Spacing = FamilySpace.GlyphGap;
+            stack.Margin = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0);
         }
     }
 

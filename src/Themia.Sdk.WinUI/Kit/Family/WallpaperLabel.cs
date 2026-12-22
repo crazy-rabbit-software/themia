@@ -42,6 +42,13 @@ public sealed partial class WallpaperLabel : Grid
         }
     }
 
+    /// <summary>[S-19957] Draw the name in <paramref name="step"/> from now on: a row of a fence's List has every item's Body.</summary>
+    public void Step(TypeStep step)
+    {
+        Family.Step(_text, step);
+        Family.Step(_shadow, step);
+    }
+
     /// <summary>At most this many lines (the last cut with an ellipsis).</summary>
     public int MaxLines
     {
