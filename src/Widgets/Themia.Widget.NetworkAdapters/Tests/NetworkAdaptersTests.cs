@@ -92,6 +92,13 @@ public sealed class NetworkAdaptersTests
         var face = Assert.Single(items);
         Assert.Equal((string.Empty, "No connection", Glyphs.Network), (face.Title, face.Subtitle, face.Lead!.Glyph));
         Assert.True(face.Absent);
+
+        // [S-19973] An icon cell has no line under the name: why is the name.
+        foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
+        {
+            face = Assert.Single(NetworkAdaptersRules.Items(Locale.En, Sample with { Interfaces = [] }, Addresses, new NetworkAdaptersConfig { Style = style }));
+            Assert.Equal(("No connection", string.Empty), (face.Title, face.Subtitle));
+        }
     }
 
     [Fact]
@@ -111,18 +118,24 @@ public sealed class NetworkAdaptersTests
         items[1].Tools[0].Run!();
         Assert.Equal(["{E}"], config.Hidden);
         Assert.Equal(1, saves);
+
+        // [S-19927] The gap stays with the adapters; the list's own lines are the Layout tab's.
+        Assert.Equal([Str.Items_Shown.Text(), Str.Items_Gap.Text()], menu.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
+        Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], menu.StyleLines.Select(l => l.Text));
     }
 
     [Fact]
     public void S17473_its_config_is_repaired_and_copied_whole()
     {
-        var config = new NetworkAdaptersConfig { Hidden = ["{A}", "", "{a}"], Order = ["{B}"], Rows = 40, Gap = 1, Style = ItemStyle.Table, ColumnTitles = false, HiddenParts = [ItemPart.Subtitle] };
+        var config = new NetworkAdaptersConfig { Hidden = ["{A}", "", "{a}"], Order = ["{B}"], Density = (ItemDensity)9, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, Gap = 1, Style = ItemStyle.Grid, ColumnTitles = false, HiddenParts = [ItemPart.Subtitle] };
         Assert.Equal(3, config.Repair().Count);
         Assert.Equal(["{A}"], config.Hidden);
-        Assert.Equal(20, config.Rows);
+        Assert.Equal(ItemDensity.Regular, config.Density);
+        config.Density = ItemDensity.Compact;
 
         var copy = Assert.IsType<NetworkAdaptersConfig>(config.Clone());
-        Assert.Equal((config.Gap, config.Rows, config.Style, config.ColumnTitles), (copy.Gap, copy.Rows, copy.Style, copy.ColumnTitles));
+        Assert.Equal((config.Gap, config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles), (copy.Gap, copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles));
+        Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: true), copy.Cells());
         Assert.Equal(config.Hidden, copy.Hidden);
         Assert.Equal(config.Order, copy.Order);
         Assert.Equal(config.HiddenParts, copy.HiddenParts);
@@ -130,20 +143,15 @@ public sealed class NetworkAdaptersTests
     }
 
     [Fact]
-    public void S17472_WR19_its_sizing_is_the_usb_sticks_lists_in_every_arrangement_with_its_rows()
+    public void S17472_WR19_its_sizing_is_the_usb_sticks_lists_in_every_kind_of_list()
     {
         var drives = ModuleCatalog.Of(new WidgetId("drives"));
-        // Every arrangement but the Row list, a kind's own columns alone (WR-40).
-        foreach (var style in Enum.GetValues<ItemStyle>().Where(s => s != ItemStyle.RowList))
+        foreach (var style in ItemStyles.Kinds.Select(k => (ItemStyle)k.Value))
         {
             var adapters = Kind.SizingOf(new NetworkAdaptersConfig { Style = style });
             var sticks = drives.SizingOf(new DrivesConfig { Shows = DrivesShows.UsbSticks, Style = style });
-            Assert.Equal(sticks.Natural.Width, adapters.Natural.Width);
-            if (style is ItemStyle.List or ItemStyle.ColumnList or ItemStyle.Table)
-            {
-                // A stick's bar stands under its lead, in the item's own room; a row list's or a grid's card is taller by it.
-                Assert.Equal(sticks.Natural.Height, adapters.Natural.Height);
-            }
+            Assert.Equal(sticks.Natural, adapters.Natural);
+            Assert.Equal(sticks.Min, adapters.Min);
         }
 
         Assert.Equal((300.0, 180.0), (Kind.SizingOf().Natural.Width, Kind.SizingOf().Natural.Height));

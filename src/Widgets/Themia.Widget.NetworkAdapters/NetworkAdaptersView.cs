@@ -108,7 +108,8 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         var addresses = _addresses.HasValue ? _addresses.Value : new Dictionary<string, string>();
         IReadOnlyList<Item> items = _throughput.Value is { } sample
             ? NetworkAdaptersRules.Items(locale, sample, addresses, _config)
-            : [NetworkAdaptersRules.Nothing(locale)];
+            : [NetworkAdaptersRules.Nothing(locale, _config.StandsIcons())];
+        _list.Cells = _config.Cells();
         _list.Show(items, _config, DeviceItems.AdapterParts, DeviceItems.AdapterShape(_config.HiddenParts), stock: _host.IsPreview);
     }
 
