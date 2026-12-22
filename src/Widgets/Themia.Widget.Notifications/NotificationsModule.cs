@@ -38,21 +38,29 @@ public sealed class NotificationsModule : IWidgetModule
         Label = NotificationsStr.Panels_Notifications_Label.Local(),
         Description = NotificationsStr.Panels_Notifications_Desc.Local(),
         Glyph = Glyph,
-        Sizing = c => ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts),
+        Sizing = c => ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, cells: ((NotificationsConfig)c).Cells()),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.None,
         Add = new(AddFolderId.CalendarMail, 2, 0),
     };
 
-    /// <summary>[S-16970] Grouped by app, then the item base's lines: its parts, the gap, the rows.</summary>
+    /// <summary>[S-16970] Grouped by app and the gap; [S-19997] on the Layout tab every list's lines.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);
         var notifications = (NotificationsConfig)config;
         var locale = Strings.Current;
         menu.Lines.Add(menu.Toggle(Glyphs.Sort, NotificationsStr.Notifications_ByApp.Text(), notifications.ByApp, on => notifications.ByApp = on));
-        menu.Lines.Add(SettingsLine.Separator);
-        ItemMenuLines.List(menu, notifications, NotificationsSpec.Parts, name: part => NotificationsSpec.PartName(part, locale));
+
+        // [S-19997] The Layout tab: every list's (root [S-19927]).
+        ListLayoutLines.Add(menu, notifications, NotificationsSpec.Parts, part => NotificationsSpec.PartName(part, locale));
+
+        // [S-16673] The gap between notifications; a table has none.
+        if (ItemLayout.TakesGap(notifications.Style))
+        {
+            menu.Lines.Add(SettingsLine.Separator);
+            menu.Lines.Add(ItemMenuLines.Gap(menu, notifications.Gap, value => notifications.Gap = value));
+        }
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new NotificationsView(host);

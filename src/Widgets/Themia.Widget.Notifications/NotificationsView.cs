@@ -88,6 +88,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _config = config as NotificationsConfig ?? new NotificationsConfig();
+        _binding.Arranged!.List.Cells = _config.Cells();
         _attached = true;
 
         // [S-1251] A debug render never reads the person's notifications.
@@ -108,6 +109,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as NotificationsConfig ?? new NotificationsConfig();
+        _binding.Arranged!.List.Cells = _config.Cells();
         if (_attached)
         {
             _binding.Apply(_source, _config, Minute, show: false);

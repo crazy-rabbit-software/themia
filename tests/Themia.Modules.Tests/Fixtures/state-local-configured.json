@@ -295,9 +295,11 @@
           "scale": 1,
           "config": {
             "kind": "notifications",
-            "rows": 4,
             "byApp": false,
             "style": "list",
+            "density": "Regular",
+            "iconLayout": "Below",
+            "iconSize": "Medium",
             "gap": 0,
             "columnTitles": true,
             "hiddenParts": [
