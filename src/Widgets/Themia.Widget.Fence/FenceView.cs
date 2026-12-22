@@ -109,7 +109,8 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         _empty.VerticalAlignment = VerticalAlignment.Center;
         _empty.TextAlignment = TextAlignment.Center;
         _empty.TextWrapping = TextWrapping.Wrap;
-        _empty.Margin = new Thickness(FamilySpace.S3);
+        _empty.TextTrimming = TextTrimming.CharacterEllipsis;
+        _empty.Margin = new Thickness(FamilySpace.S3, 0, FamilySpace.S3, 0);
         _empty.IsHitTestVisible = false;
         _thumb.Background = Family.Brush(ColourRole.TextTertiary);
         _body.Children.Add(_canvas);
@@ -617,6 +618,8 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
             }
         }
 
+        // [S-14264] In a List's row, 30 at its lowest, the sentence is one line; in a taller box it wraps.
+        _empty.MaxLines = ItemLook.IsRow ? 1 : 0;
         _emptyRow.Height = layout.CellHeight;
         _canvas.Width = Math.Max(0, ActualWidth);
         _canvas.Height = Math.Max(0, layout.Height);
