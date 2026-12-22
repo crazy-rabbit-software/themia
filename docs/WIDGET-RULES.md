@@ -694,6 +694,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Meaning: a card keeps the size it has when one of its settings changes. My reading, not his words: "generally" leaves
   the case where the new content cannot stand in that size at all (below its least, or an axis the content fixes): there
   the card goes to the nearest size that holds it, and no further.
+- **WR-145 An icon-only fence shows no name on hover.** 2026-12-22: "when showing only the icon in the fence it should not
+  show its name when hovering over."
+  Meaning: in a fence whose items are icons alone, pointing at an icon brings up no tip with its name.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
