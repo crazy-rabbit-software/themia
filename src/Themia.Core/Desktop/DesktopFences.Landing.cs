@@ -11,19 +11,21 @@ namespace Themia.Core.Desktop;
 /// <param name="Rects">Where each moving icon and each icon of a fence the move changes stands, by widget id.</param>
 /// <param name="Hidden">Those of them the fence does not show there.</param>
 /// <param name="Landed">The moving icons the fence takes; the other moving icons are free.</param>
+/// <param name="AtHead">[S-20461] Whether they land on its title bar, rolled up: at the end of its items.</param>
 /// <param name="Counts">How many items each fence the move changes shows, by the fence's widget id.</param>
 public sealed record FencePreview(
     FenceOn? Target,
     IReadOnlyDictionary<string, FracRect> Rects,
     IReadOnlySet<string> Hidden,
     IReadOnlySet<string> Landed,
-    IReadOnlyDictionary<string, int> Counts);
+    IReadOnlyDictionary<string, int> Counts,
+    bool AtHead = false);
 
 /// <summary>[S-13041] [S-16461] [S-20220] Where a move of icons lands, decided and not written: the one rule of the drop and of what is shown before it.</summary>
 public static partial class DesktopFences
 {
     /// <summary>A landing decided: the icons that land in reading order, the fence that takes them, the new order of every fence it changes, the boxes of the free ones.</summary>
-    private sealed record Landing(List<WidgetInstance> Icons, FenceOn? Target, FracRect Cell, Dictionary<string, List<string>> Items, Dictionary<string, FracRect> Free);
+    private sealed record Landing(List<WidgetInstance> Icons, FenceOn? Target, FracRect Cell, Dictionary<string, List<string>> Items, Dictionary<string, FracRect> Free, bool AtHead);
 
     private static string KeyOf(WidgetInstance icon) => ((IDesktopItemConfig)icon.Config).Item;
 
@@ -32,7 +34,7 @@ public static partial class DesktopFences
     /// <see cref="Land"/> says it; null where no icon lands. Reads the layout, writes nothing.
     /// </summary>
     /// <param name="clear">[S-16463] Whether a free icon steps off a fence it stands on: the drop's; a move still held keeps it under the pointer.</param>
-    private static Landing? Decide(FenceIndex fences, IReadOnlyDictionary<string, FracRect> landed, string? held, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string>? searched, bool clear = true)
+    private static Landing? Decide(FenceIndex fences, IReadOnlyDictionary<string, FracRect> landed, string? held, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string>? searched, bool clear = true, (double X, double Y)? pointer = null)
     {
         var layout = fences.Layout;
         var set = new HashSet<string>(landed.Keys, StringComparer.Ordinal);
@@ -50,7 +52,7 @@ public static partial class DesktopFences
 
         // [S-16461] The one decision: the held icon's landing (a card or a fence held: no fence takes the icons).
         var lead = held is null ? icons[0] : icons.Find(w => string.Equals(w.Id, held, StringComparison.Ordinal));
-        var target = lead is null ? null : Under(fences, landed[lead.Id], screen, set, searched);
+        var target = lead is null ? null : Under(fences, landed[lead.Id], screen, set, searched, pointer);
 
         var keyed = icons.Where(w => KeyOf(w).Length > 0).ToList();
         var keys = new HashSet<string>(keyed.Select(KeyOf), DesktopItemKeys.Comparer);
@@ -70,7 +72,7 @@ public static partial class DesktopFences
                 items[at.Fence.Widget.Id] = into = [.. at.Fence.Fence.Items];
             }
 
-            into.InsertRange(Math.Clamp(Math.Max(at.Layout.First, at.Slot - ahead), 0, into.Count), keyed.Select(KeyOf));
+            into.InsertRange(at.AtHead ? into.Count : Math.Clamp(Math.Max(at.Layout.First, at.Slot - ahead), 0, into.Count), keyed.Select(KeyOf));
             free = [.. icons.Except(keyed)];
         }
 
@@ -90,7 +92,22 @@ public static partial class DesktopFences
             }
         }
 
-        return new Landing(icons, target?.Fence, target is { } cell ? FenceCells.Cell(cell.Layout, cell.Slot) : default, items, boxes);
+        return new Landing(icons, target?.Fence, target is not { } cell ? default : cell.AtHead ? OverHead(cell.Fence, landed[lead!.Id], screen) : FenceCells.Cell(cell.Layout, cell.Slot), items, boxes, target?.AtHead == true);
+    }
+
+    /// <summary>
+    /// [S-20461] Where the held icon at <paramref name="landing"/> is drawn over the title bar of the rolled-up fence
+    /// <paramref name="on"/>: in the box of the fence's own item size round the same middle, on the grid's lines; a List's row
+    /// across the fence.
+    /// </summary>
+    private static FracRect OverHead(FenceOn on, FracRect landing, ScreenMetrics screen)
+    {
+        var grid = GridGeometry.GridDims(screen);
+        var (w, h) = FenceCells.Box(on.Fence, screen);
+        var y = Math.Round((landing.Y + ((landing.H - h) / 2)) * grid.Rows) / grid.Rows;
+        return DesktopLook.Of(on.Fence).IsRow
+            ? new FracRect(on.Widget.Rect.X, y, on.Widget.Rect.W, h)
+            : new FracRect(Math.Round((landing.X + ((landing.W - w) / 2)) * grid.Cols) / grid.Cols, y, w, h);
     }
 
     /// <summary>
@@ -98,13 +115,14 @@ public static partial class DesktopFences
     /// give, by the drop's own decision and the fences' own lay: the fence that takes the icons with room made for them, a fence
     /// they left closed up. Null where the move carries no icon that lands. [S-20221] Nothing is written.
     /// </summary>
+    /// <param name="pointer">[S-20461] Where the pointer holds it, as a fraction of the screen.</param>
     /// <param name="order">[S-13013] A fence's items as its standing sort orders them (what the host does with every change); null: as given.</param>
     public static FencePreview? Preview(FenceIndex fences, IReadOnlyDictionary<string, FracRect> landed, string? held, ScreenMetrics screen, (double W, double H) box,
-        IReadOnlySet<string>? searched = null, Func<string, string, bool>? shows = null, Func<IHoldsDesktopItems, IReadOnlyList<string>, IReadOnlyList<string>>? order = null)
+        IReadOnlySet<string>? searched = null, Func<string, string, bool>? shows = null, Func<IHoldsDesktopItems, IReadOnlyList<string>, IReadOnlyList<string>>? order = null, (double X, double Y)? pointer = null)
     {
         ArgumentNullException.ThrowIfNull(fences);
         ArgumentNullException.ThrowIfNull(landed);
-        if (!screen.IsUsable || Decide(fences, landed, held, screen, box, searched, clear: false) is not { } decided)
+        if (!screen.IsUsable || Decide(fences, landed, held, screen, box, searched, clear: false, pointer) is not { } decided)
         {
             return null;
         }
@@ -132,7 +150,8 @@ public static partial class DesktopFences
             }
         }
 
-        // The held icon never goes from under the pointer: where its place is one the fence scrolls to, it stands on the cell it is over.
+        // The held icon never goes from under the pointer: where its place is one the fence scrolls to, it stands on the cell it is over,
+        // [S-20461] over the title bar of a rolled-up fence where it is held.
         if (held is not null && hidden.Contains(held) && landed.ContainsKey(held))
         {
             hidden.Remove(held);
@@ -140,7 +159,7 @@ public static partial class DesktopFences
         }
 
         var into = decided.Target is null ? [] : decided.Icons.Where(w => !decided.Free.ContainsKey(w.Id)).Select(w => w.Id);
-        return new FencePreview(decided.Target, rects, hidden, into.ToHashSet(StringComparer.Ordinal), counts);
+        return new FencePreview(decided.Target, rects, hidden, into.ToHashSet(StringComparer.Ordinal), counts, decided.AtHead);
     }
 
     /// <summary>

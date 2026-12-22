@@ -1089,6 +1089,7 @@ internal sealed partial class AppHost : IDesktopDesk
         var (sourceView, targetView, moving, held, spots) = at;
         var to = target.Metrics;
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
+        var pointer = GridGeometry.FractionAt(new DipPoint(dip.X, dip.Y), to);
 
         Mutate(state =>
         {
@@ -1124,7 +1125,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
             // [S-13041] [S-16461] Into a fence or out of one, all of them by where the held icon lands; one that left its view
             // leaves its fence there.
-            DesktopFences.Land(layout, ids, moving[held].Id, to, DeskIconSize(to), searched: SearchedFences);
+            DesktopFences.Land(layout, ids, moving[held].Id, to, DeskIconSize(to), searched: SearchedFences, pointer: pointer);
         }, undo: UndoAction.Move);
     }
 

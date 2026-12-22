@@ -1087,7 +1087,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// <summary>[S-20221] Escape while the move is held: everything back where it was, the pointer let go, and its release does nothing.</summary>
     internal void GiveUpMove()
     {
-        if (!_dragging || _activeHandle is not null)
+        if (_activeHandle is not null)
         {
             return;
         }

@@ -31,9 +31,9 @@ internal sealed partial class DesktopWindow
     /// takes it back: every icon of a fence glides to its own cell, the moving ones are drawn as they are again (their caller
     /// places them). True when the moving icons were placed here.
     /// </summary>
-    private bool PreviewFences(IReadOnlyList<WidgetCard> moving, IReadOnlyDictionary<string, FracRect>? landed, string? held)
+    private bool PreviewFences(IReadOnlyList<WidgetCard> moving, IReadOnlyDictionary<string, FracRect>? landed, string? held, (double X, double Y)? pointer = null)
     {
-        var next = landed is null ? null : _host.FencePreview(this, landed, held);
+        var next = landed is null ? null : _host.FencePreview(this, landed, held, pointer);
         ShowFencing(next, moving.Select(c => c.Model.Id).ToHashSet(StringComparer.Ordinal));
         if (next is null)
         {
@@ -75,6 +75,8 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        Light(next is { AtHead: true, Target: { } taker } ? taker.Widget.Id : null);
+
         var ids = (_fencing?.Rects.Keys ?? []).Concat(next?.Rects.Keys ?? []).Where(id => !moving.Contains(id)).ToHashSet(StringComparer.Ordinal);
         var cards = _cards.Where(c => ids.Contains(c.Model.Id)).ToList();
         var from = cards.ConvertAll(c => (Rect: Standing(c), Shown: c.Visibility == Visibility.Visible));
@@ -104,6 +106,65 @@ internal sealed partial class DesktopWindow
 
         _counted.Clear();
         _counted.UnionWith(next?.Counts.Keys ?? []);
+    }
+
+    /// <summary>[S-20461] The rolled-up fence lit as a drop target, by its id.</summary>
+    private string? _lit;
+
+    /// <summary>[S-20461] Light the title bar of the fence <paramref name="fence"/> alone; null puts the light out.</summary>
+    private void Light(string? fence)
+    {
+        if (string.Equals(fence, _lit, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (_lit is { } was)
+        {
+            (CardFor(was)?.View as IWidgetHoldsIcons)?.PreviewTaken(false);
+        }
+
+        _lit = fence;
+        if (fence is not null)
+        {
+            (CardFor(fence)?.View as IWidgetHoldsIcons)?.PreviewTaken(true);
+        }
+    }
+
+    /// <summary>[S-20462] The rolled-up fence the held icon is over and whether on its title bar, as last told.</summary>
+    private (string? Fence, bool Lit) _over;
+
+    /// <summary>
+    /// [S-20462] The held icon <paramref name="held"/> is at <paramref name="pointer"/> (null: held no more): a rolled-up fence there hears
+    /// it as the pointer over it, which opens it where Open on hover is on, and rolls up again when the icon leaves it. True when what
+    /// the icon would land in may be another than at the last step.
+    /// </summary>
+    private bool HoldOver((double X, double Y)? pointer, string? held)
+    {
+        var at = pointer is { } p ? _host.RolledUnder(this, p) : null;
+        var fence = at is not null && pointer is { } on ? _host.RolledFenceUnder(this, on, held) : null;
+        var (was, had) = _over;
+        var now = (fence, at?.OnHead ?? false);
+        if (now == (was, had))
+        {
+            return false;
+        }
+
+        _over = now;
+        if (!string.Equals(was, fence, StringComparison.Ordinal))
+        {
+            if (was is not null)
+            {
+                (CardFor(was)?.View as IWidgetHoldsIcons)?.HoverHeld(false);
+            }
+
+            if (fence is not null)
+            {
+                (CardFor(fence)?.View as IWidgetHoldsIcons)?.HoverHeld(true);
+            }
+        }
+
+        return true;
     }
 
     /// <summary>[S-13042] The icons no card draws now: the ones their fences do not show, [S-20220] as a held move would leave them.</summary>
@@ -154,12 +215,14 @@ internal sealed partial class DesktopWindow
         }
 
         var landing = at is { } point ? _host.DeskDragLanding(this, point) : null;
-        if (landing is { } same && _dragged.Count > 0 && same.Landed[same.Held] == _draggedAt)
+        (double X, double Y)? pointer = at is { } dip && landing is not null ? GridGeometry.FractionAt(new DipPoint(dip.X, dip.Y), Metrics) : null;
+        var elsewhere = HoldOver(pointer, landing?.Held);
+        if (!elsewhere && landing is { } same && _dragged.Count > 0 && same.Landed[same.Held] == _draggedAt)
         {
             return;
         }
 
-        if (landing is { } over && _host.FencePreview(this, over.Landed, over.Held)?.Target is not null)
+        if (landing is { } over && _host.FencePreview(this, over.Landed, over.Held, pointer)?.Target is not null)
         {
             var cards = _cards.Where(c => over.Landed.ContainsKey(c.Model.Id)).ToList();
             _draggedAt = over.Landed[over.Held];
@@ -172,7 +235,7 @@ internal sealed partial class DesktopWindow
                 _dragged.Add(card.Model.Id);
             }
 
-            PreviewFences(cards, over.Landed, over.Held);
+            PreviewFences(cards, over.Landed, over.Held, pointer);
             return;
         }
 
@@ -219,6 +282,9 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-20223] The drop is written and drawn: the fences count their own items and the icons wear their own look, the same as while held.</summary>
     private void EndFencing()
     {
+        // Let go over a fence open for now: the pointer is over it still, and its own hover goes on from there.
+        _over = default;
+        Light(null);
         EndHeldLooks();
         foreach (var fence in _counted)
         {

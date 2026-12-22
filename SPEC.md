@@ -15208,7 +15208,7 @@ module's `FenceTests`.
 - **[S-20221]** **Nothing is stored before the drop**: the preview is drawn alone; membership, order and places change in the
   drop's one change of the state, one undo step. Off the fence, over a place that takes the icons elsewhere, or with the move
   given up (Escape, which before let the move run on and land), every item glides back and nothing is left of it
-  (`WidgetCard.GiveUpMove`). Tests `FencePreviewTests.S20221_`; `--check desk-select`.
+  (`WidgetCard.GiveUpMove`). Tests `FencePreviewTests.S20221_`; `--check desk-select` (which posts the key to its own window).
 - **[S-20222]** **A held icon wears what it is over** (owner, 2026-12-22, WR-155: "when dragging an item into it it should
   properly change the style to match the one of the fence"): over a fence it is drawn in the fence's item size, item style,
   kind, item background and text and stands in the fence's box, as soon as it is over it and still held; off it again, in the
@@ -15223,6 +15223,15 @@ module's `FenceTests`.
   beside a row's last box that box's (`FenceGrid.Layout.PlaceAt`). Before, only the boxes took it, and a Horizontal list taller than its
   line let it fall on the free desktop. The title bar at the top, at the bottom or hidden changes nothing of it. Tests
   `FencePreviewTests.S20460_`; `--check desk-select --fence horizontal`.
+- **[S-20461]** **A rolled-up fence takes an icon on its title bar**: held on it and let go it is the fence's, at the end of its items or
+  where its standing sort puts it, by the one decision ([S-13041]) and in one undo step, nothing stored before. The pointer decides there,
+  not the icon's middle (the bar is lower than an icon; with no pointer the middle does). While held the icon wears the fence's
+  look and the title bar has the drop target's light; several go in together, the held one alone drawn. A
+  searched or a search fence takes none. A fence open for now takes it on its title bar still. Tests `FencePreviewTests.S20461_`; `--check desk-select`.
+- **[S-20462]** **Open on hover opens for a held icon too**: the card under the pointer hears no pointer while an icon is dragged,
+  so the surface tells the fence (`IWidgetHoldsIcons.HoverHeld`, `HeadRoll.Hover`), whose hover rule ([S-20163]) does the rest: open, it
+  makes room as any open fence; the icon carried off it, it rolls up again. The fence the icon was taken from stays open, as
+  for any drag begun in it. Not in edit mode, as the hover itself. `--check desk-select`.
 - **[S-20224]** **A row of a List is carried by where it is grabbed**: taken by the pointer it is as wide as a free icon, the
   part of the row under the pointer (`DesktopFences.Grip`), so it lands under the pointer; before, a row grabbed at its right end
   landed a fence's width to the left. Tests `FencePreviewTests.S20224_`.

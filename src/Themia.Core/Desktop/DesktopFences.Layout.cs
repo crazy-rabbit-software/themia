@@ -242,9 +242,10 @@ public static partial class DesktopFences
     /// <summary>
     /// [S-13041] The one drop computation for the free desktop and a fence: where an icon moved to
     /// <paramref name="landing"/> (already on the widget grid, the move's) lands. On a fence's body (its centre on one of the
-    /// body's cells; a fence <paramref name="moving"/> carries, a rolled-up or a search fence aside) the cell of the place it
+    /// body; a fence <paramref name="moving"/> carries, a rolled-up or a search fence aside) the cell of the place it
     /// takes there: the cell under it, never past the items that stay (a fence fills its cells in order) nor a row the body
-    /// does not show. Anywhere else the landing itself. Both are cells of the one grid.
+    /// does not show; [S-20460] in the empty room under its items the end's, along a line by where it is. Anywhere else, [S-20461]
+    /// the title bar of a rolled-up fence included, the landing itself. Both are cells of the one grid.
     /// </summary>
     public static FracRect DropCell(ViewLayout layout, FracRect landing, ScreenMetrics screen, IReadOnlySet<string> moving)
         => DropCell(FenceIndex.Of(layout), landing, screen, moving);
@@ -256,16 +257,18 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(fences);
         ArgumentNullException.ThrowIfNull(moving);
-        return Under(fences, landing, screen, moving, searched) is { } at ? FenceCells.Cell(at.Layout, at.Slot) : landing;
+        return Under(fences, landing, screen, moving, searched) is { AtHead: false } at ? FenceCells.Cell(at.Layout, at.Slot) : landing;
     }
 
     /// <summary>
     /// [S-13041] The fence whose body <paramref name="landing"/>'s centre is on (the topmost), its layout and the place a drop
     /// there takes; null for none. [S-19952] A landing whose corner is on a cell's corner stands for that cell whatever its own
     /// box is: a move puts the held icon there (<see cref="DropCell(FenceIndex, FracRect, ScreenMetrics, IReadOnlySet{string}, IReadOnlySet{string}?)"/>)
-    /// still at its own size, and the centre of a large icon on a small cell is over another one.
+    /// still at its own size, and the centre of a large icon on a small cell is over another one. [S-20461] A rolled-up fence takes
+    /// it on its title bar, at the end of its items (<c>AtHead</c>): by the pointer (<paramref name="pointer"/>) where a pointer
+    /// holds the icon, else by the landing's centre; open for now, its title bar takes it still.
     /// </summary>
-    private static (FenceOn Fence, FenceGrid.Layout Layout, int Slot)? Under(FenceIndex fences, FracRect landing, ScreenMetrics screen, IReadOnlySet<string> moving, IReadOnlySet<string>? searched = null)
+    private static (FenceOn Fence, FenceGrid.Layout Layout, int Slot, bool AtHead)? Under(FenceIndex fences, FracRect landing, ScreenMetrics screen, IReadOnlySet<string> moving, IReadOnlySet<string>? searched = null, (double X, double Y)? pointer = null)
     {
         if (!screen.IsUsable || !landing.IsFinite)
         {
@@ -276,22 +279,66 @@ public static partial class DesktopFences
         for (var f = fences.Fences.Count - 1; f >= 0; f--)
         {
             var on = fences.Fences[f];
-            if (moving.Contains(on.Widget.Id) || RollUps.IsUp(on.Fence) || on.Fence.Source == FenceSource.Search || searched?.Contains(on.Widget.Id) == true)
+            if (moving.Contains(on.Widget.Id) || on.Fence.Source == FenceSource.Search || searched?.Contains(on.Widget.Id) == true)
             {
                 continue;
             }
 
             var cells = FenceCells.Of(on.Widget, on.Fence, screen).Clamped(on.Fence.Items.Count);
-            var slot = OnCorner(cells, landing) is var corner and >= 0 ? corner : cells.PlaceAt(cx, cy);
+            var staying = on.Fence.Items.Count(key => !(fences.Icon(key) is { } icon && moving.Contains(icon.Id)));
+            var (px, py) = pointer ?? (cx, cy);
+            if (on.Fence.Head is { RolledUp: true } && RollUps.Rolls(on.Fence.Head) && OnHead(on, px, py, screen))
+            {
+                return (on, cells, staying, true);
+            }
+
+            var slot = RollUps.IsUp(on.Fence) ? -1 : OnCorner(cells, landing) is var corner and >= 0 ? corner : cells.PlaceAt(cx, cy);
             if (slot < 0)
             {
                 continue;
             }
 
-            var staying = on.Fence.Items.Count(key => !(fences.Icon(key) is { } icon && moving.Contains(icon.Id)));
             var first = cells.First;
             var last = first + Math.Max(0, cells.Shown - 1);
-            return (on, cells, Math.Clamp(Math.Min(slot, staying), first, last));
+            return (on, cells, Math.Clamp(Math.Min(slot, staying), first, last), false);
+        }
+
+        return null;
+    }
+
+    /// <summary>[S-20461] Whether (<paramref name="x"/>, <paramref name="y"/>) is on the title bar of <paramref name="on"/>, at whichever edge it stands.</summary>
+    private static bool OnHead(FenceOn on, double x, double y, ScreenMetrics screen)
+    {
+        var (box, title) = (on.Widget.Rect, FenceCells.TitleHeight(on.Fence, screen));
+        var top = on.Fence.Head.Place == HeadPlace.Bottom ? box.Y + box.H - title : box.Y;
+        return x >= box.X && x < box.X + box.W && y >= top && y < top + title;
+    }
+
+    /// <summary>
+    /// [S-20461] [S-20462] The rolled-up fence, or one open for now, the pointer at (<paramref name="x"/>, <paramref name="y"/>) is on as
+    /// it stands, and whether it is on its title bar: what a held icon there lights and, with Open on hover, opens. The topmost;
+    /// null for none, for one <paramref name="moving"/> carries and for one that takes no icon now.
+    /// </summary>
+    public static (FenceOn Fence, bool OnHead)? RolledUnder(FenceIndex fences, double x, double y, ScreenMetrics screen, IReadOnlySet<string> moving, IReadOnlySet<string>? searched = null)
+    {
+        ArgumentNullException.ThrowIfNull(fences);
+        ArgumentNullException.ThrowIfNull(moving);
+        if (!screen.IsUsable)
+        {
+            return null;
+        }
+
+        for (var f = fences.Fences.Count - 1; f >= 0; f--)
+        {
+            var on = fences.Fences[f];
+            var at = FenceCells.Standing(on.Widget.Rect, on.Widget.Config, screen);
+            if (x < at.X || x >= at.X + at.W || y < at.Y || y >= at.Y + at.H || moving.Contains(on.Widget.Id))
+            {
+                continue;
+            }
+
+            return on.Fence.Head is { RolledUp: true } && RollUps.Rolls(on.Fence.Head) && on.Fence.Source != FenceSource.Search && searched?.Contains(on.Widget.Id) != true
+                ? (on, OnHead(on, x, y, screen)) : null;
         }
 
         return null;
@@ -321,13 +368,14 @@ public static partial class DesktopFences
     /// one, or stepped off a fence. [S-20220] What it writes is decided by <see cref="Decide"/>, which a move still held asks too.
     /// </summary>
     /// <param name="searched">[S-18810] The fences whose head's search holds words: they take no drop while it does.</param>
-    public static int Land(ViewLayout layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, Func<ViewLayout, LayoutMetrics>? metricsOf = null, IReadOnlySet<string>? searched = null)
+    /// <param name="pointer">[S-20461] Where the pointer let go, as a fraction of the screen; null where none holds the icon.</param>
+    public static int Land(ViewLayout layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, Func<ViewLayout, LayoutMetrics>? metricsOf = null, IReadOnlySet<string>? searched = null, (double X, double Y)? pointer = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(moved);
         var set = new HashSet<string>(moved, StringComparer.Ordinal);
         var rects = layout.Widgets.Where(w => set.Contains(w.Id)).ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
-        if (Decide(FenceIndex.Of(layout), rects, held, screen, box, searched) is not { } decided)
+        if (Decide(FenceIndex.Of(layout), rects, held, screen, box, searched, pointer: pointer) is not { } decided)
         {
             return 0;
         }

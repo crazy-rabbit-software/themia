@@ -28,6 +28,12 @@ internal sealed partial class DesktopWindow
         Relayout();
     }
 
+    /// <summary>[S-20221] Whether a move is held now.</summary>
+    internal bool DebugMoving => _move is not null;
+
+    /// <summary>[S-20461] The rolled-up fence lit as a drop target now, by its id.</summary>
+    internal string? DebugLit => _lit;
+
     /// <summary>[S-2445] A grip's drag of <paramref name="dxDip"/>, <paramref name="dyDip"/> on <paramref name="card"/>, let go: the pointer's steps.</summary>
     internal void GripForCheck(WidgetCard card, ResizeHandle handle, double dxDip, double dyDip)
     {

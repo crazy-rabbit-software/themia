@@ -103,10 +103,24 @@ internal sealed partial class AppHost : IDesktopFences
     /// it) would give its fences, <paramref name="held"/> the one the pointer holds: the drop's own decision
     /// (<see cref="DesktopFences.Preview"/>), read and never written. Null with no fence there or no icon moving.
     /// </summary>
-    internal FencePreview? FencePreview(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> landed, string? held)
+    internal FencePreview? FencePreview(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> landed, string? held, (double X, double Y)? pointer)
         => FencesOf(surface.Layout) is { HasFences: true } fences && surface.Metrics is { IsUsable: true } screen
-            ? DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(screen), SearchedFences, FenceShows, Sorted)
+            ? DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(screen), SearchedFences, FenceShows, Sorted, pointer)
             : null;
+
+    /// <summary>[S-20461] The rolled-up fence of <paramref name="surface"/>, or one open for now, at <paramref name="pointer"/> that takes icons, and whether on its title bar.</summary>
+    internal (FenceOn Fence, bool OnHead)? RolledUnder(DesktopWindow surface, (double X, double Y) pointer)
+        => FencesOf(surface.Layout) is { HasFences: true } fences
+            ? DesktopFences.RolledUnder(fences, pointer.X, pointer.Y, surface.Metrics, new HashSet<string>(StringComparer.Ordinal), SearchedFences) : null;
+
+    /// <summary>
+    /// [S-20462] The fence on <paramref name="surface"/>, rolled up or open for now, an icon held at <paramref name="pointer"/> is over,
+    /// by its id: the one Open on hover opens. Null too for the one the held icon was taken from: a drag begun in it holds it open.
+    /// </summary>
+    internal string? RolledFenceUnder(DesktopWindow surface, (double X, double Y) pointer, string? held)
+        => RolledUnder(surface, pointer) is { Fence: var on }
+            && !(held is not null && FencesOf(surface.Layout).Members.TryGetValue(held, out var home) && string.Equals(home.Fence.Widget.Id, on.Widget.Id, StringComparison.Ordinal))
+            ? on.Widget.Id : null;
 
     /// <summary>[S-20222] What an icon held over <paramref name="fence"/> is drawn in: the fence's look on what its items stand on; over none the desktop's.</summary>
     internal HeldIconLook HeldLook(FenceOn? fence)
