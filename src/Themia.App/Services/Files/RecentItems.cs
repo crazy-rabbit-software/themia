@@ -163,19 +163,21 @@ internal static class RecentItems
             .Select(l => new RecentLink(l.LinkPath, l.Written, ShellFileOps.ResolveShortcut(l.LinkPath)))
             .ToList();
 
-        return RecentFileRules.Select(resolved, IsFile);
+        return RecentFileRules.Select(resolved, Facts);
     }
 
-    private static bool IsFile(string path)
+    /// <summary>[S-20251] The target's size and attributes in the one look that says it is there; null for a folder and for one that is gone.</summary>
+    private static RecentFacts? Facts(string path)
     {
         try
         {
-            return File.Exists(path);
+            var info = new FileInfo(path);
+            return info.Exists ? new RecentFacts(info.Length, (int)info.Attributes) : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            Log.Debug(Scope, $"could not look at a recent target: {ex.Message}");
-            return false;
+            Log.Debug(Scope, $"could not look at a recent target: {ex.GetType().Name}");
+            return null;
         }
     }
 

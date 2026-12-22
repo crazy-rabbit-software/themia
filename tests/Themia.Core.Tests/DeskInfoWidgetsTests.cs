@@ -235,7 +235,7 @@ public class DeskInfoWidgetsTests
         };
         var there = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { @"C:\Docs\a.docx", @"C:\Docs\b.pdf" };
 
-        var files = RecentFileRules.Select(links, there.Contains);
+        var files = RecentFileRules.Select(links, path => there.Contains(path) ? new RecentFacts(12, 0) : null);
 
         Assert.Equal([@"C:\Docs\b.pdf", @"c:\docs\A.DOCX"], files.Select(f => f.Path));
         Assert.Equal("Docs", files[0].Folder);
@@ -247,7 +247,7 @@ public class DeskInfoWidgetsTests
     public void S4841_stops_at_the_cap_and_names_a_drive_root()
     {
         var links = Enumerable.Range(0, 100).Select(i => new RecentLink($@"R:\{i}.lnk", T.AddMinutes(-i), $@"D:\f{i}.txt"));
-        var files = RecentFileRules.Select(links, _ => true, max: 5);
+        var files = RecentFileRules.Select(links, _ => new RecentFacts(0, 0), max: 5);
 
         Assert.Equal(5, files.Count);
         Assert.Equal(@"D:\f0.txt", files[0].Path);
