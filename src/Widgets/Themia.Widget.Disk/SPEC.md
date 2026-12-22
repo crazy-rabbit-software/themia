@@ -32,6 +32,9 @@ I/O meters' are `IoStylesHostTests`.
   value, what `disk` reads) and its writes (its second, `MeterReading.Second`;
   `DiskRules.Reading`), so the reads are the one less the other and one series serves all three widgets. A reading
   without a rate has no second value.
+- **[S-20104]** `disk`'s graph draws the two in two shades (WR-134, root [S-20103]): the reads in full, the writes lighter on
+  them, their top the total the item says (`DiskMeter.GraphSecond`); `diskRead` and `diskWrite` stay one reading each.
+  Tests `DiskSideTests`.
 - **[S-1165]** **Reads and writes apart** (owner, 2026-12-08: "i like how base 1 looks, i like how base 2 looks, but for both
   the up and download should be combined like the read and write of the disk is, not that there are two header lines for
   them. there should be separate widgets as well for upload, download, read and write, and the combined ones that are

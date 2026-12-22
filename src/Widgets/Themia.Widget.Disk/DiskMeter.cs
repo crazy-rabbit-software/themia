@@ -2,6 +2,7 @@ using Themia.App.Services;
 using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
@@ -30,6 +31,9 @@ internal sealed class DiskMeter(IWidgetHost host) : DiskPart(host)
         DiskStyle.GraphBelow => MeterLook.GraphUnder,
         _ => MeterLook.Item,
     };
+
+    /// <summary>[S-20104] The writes' part of the total: its graph draws the reads and the writes in two shades.</summary>
+    public override double GraphSecond(SeriesPoint point) => point.Second;
 
     /// <summary>
     /// [S-17190] [S-18902] Its reads and writes apart ("R 1.2 MB/s · W 340 KB/s", short so both rates stand in an item of the gallery's 270),

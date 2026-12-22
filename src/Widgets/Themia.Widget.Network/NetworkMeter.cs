@@ -79,6 +79,9 @@ internal sealed class NetworkMeter : NetworkPart
     /// <summary>[S-1195] Its graph draws download and upload together.</summary>
     public override double GraphValue(SeriesPoint point) => Total(point.First, point.Second);
 
+    /// <summary>[S-20104] The upload's part of the total: its graph draws the two directions in two shades.</summary>
+    public override double GraphSecond(SeriesPoint point) => point.Second;
+
     /// <summary>[S-1193] Download and upload apart, from the reading itself (the chosen adapter's, as the series is).</summary>
     public override string Detail(MeterReading reading)
         => reading.Value is { } down && double.IsFinite(down)
