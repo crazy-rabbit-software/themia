@@ -676,6 +676,24 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   "Each item shows" and under it a card "Details" holding "Preview"): "for the mail the Details preview should go into
   the each item shows section."
   Meaning: the Preview switch stands in "Each item shows" with the item's other parts; Mail has no Details card for it.
+- **WR-140 The Background setting comes first.** 2026-12-22: "the background setting should the the first."
+  Meaning: Card or Transparent (WR-127) is the first line of the Layout tab, not the last.
+- **WR-141 A head on a transparent widget has no underline.** 2026-12-22: "the header in transparent mode should not have
+  the underline."
+- **WR-142 Every list widget can roll up, and a rolled-up one shows an overview in its head.** 2026-12-22: "rolling up
+  fences should be extended to other widgets as well, you should have the option to make all the list kind widgets
+  rolluppable. make sure this feature works properly for the fence as well. (right now i cannot disable it, always
+  enabled.)" and "when it is rolled up there should also be a little overview in the header that is shown, e.g. some of the
+  icons of the contents, number of unread email, number of contacts. etc. number of due tasks."
+  Meaning: rolling up is an option of every list widget, the fence's included, and it can be switched off. Rolled up, the
+  head says in short what the widget holds: some of the icons inside, how many unread mails, contacts, due tasks.
+- **WR-143 An open fence shows no count.** 2026-12-22: "the fence should not show the 1item in expanded state."
+  Meaning: the count of items in a fence's head ("1 item") is not shown while the fence is open.
+- **WR-144 Changing a setting keeps the widget's size.** 2026-12-22: "when changing settings the size of the widget should
+  generally be kept the same. right now it changes and relayouts."
+  Meaning: a card keeps the size it has when one of its settings changes. My reading, not his words: "generally" leaves
+  the case where the new content cannot stand in that size at all (below its least, or an axis the content fixes): there
+  the card goes to the nearest size that holds it, and no further.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
