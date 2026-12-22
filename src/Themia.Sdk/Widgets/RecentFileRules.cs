@@ -12,7 +12,12 @@ public readonly record struct RecentLink(string LinkPath, DateTimeOffset Opened,
 /// <param name="Folder">The folder holding it, as a name ("Reports"), or the drive ("C:\").</param>
 /// <param name="Opened">When it was last opened.</param>
 /// <param name="LinkPath">The Recent Items shortcut behind it, which "Remove from list" deletes.</param>
-public sealed record RecentFile(string Path, string Name, string Folder, DateTimeOffset Opened, string LinkPath);
+/// <param name="Size">[S-20251] Its length in bytes, for the table's Size column.</param>
+/// <param name="Attributes">[S-20251] Its raw Win32 attributes, for its cloud state ([S-1324]).</param>
+public sealed record RecentFile(string Path, string Name, string Folder, DateTimeOffset Opened, string LinkPath, long Size = 0, int Attributes = 0);
+
+/// <summary>[S-20251] What the disk says of a recent target that is a file.</summary>
+public readonly record struct RecentFacts(long Size, int Attributes);
 
 /// <summary>
 /// [S-4841] The Recent files list, from Windows' Recent Items folder (<c>shell:Recent</c>, the
@@ -46,11 +51,11 @@ public static class RecentFileRules
 
     /// <summary>[S-4841] The list: files that are there, newest first, each once, at most <paramref name="max"/>.</summary>
     /// <param name="links">The resolved shortcuts.</param>
-    /// <param name="isFile">Whether a path is a file that exists now (not a folder).</param>
-    public static IReadOnlyList<RecentFile> Select(IEnumerable<RecentLink> links, Func<string, bool> isFile, int max = MaxItems)
+    /// <param name="file">What the disk says of a path that is a file now; null for a folder and for one that is gone.</param>
+    public static IReadOnlyList<RecentFile> Select(IEnumerable<RecentLink> links, Func<string, RecentFacts?> file, int max = MaxItems)
     {
         ArgumentNullException.ThrowIfNull(links);
-        ArgumentNullException.ThrowIfNull(isFile);
+        ArgumentNullException.ThrowIfNull(file);
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var files = new List<RecentFile>();
@@ -62,12 +67,12 @@ public static class RecentFileRules
                 break;
             }
 
-            if (Usable(link.Target) is not { } target || !seen.Add(target) || !isFile(target))
+            if (Usable(link.Target) is not { } target || !seen.Add(target) || file(target) is not { } facts)
             {
                 continue;
             }
 
-            files.Add(new RecentFile(target, System.IO.Path.GetFileName(target), FolderName(target), link.Opened, link.LinkPath));
+            files.Add(new RecentFile(target, System.IO.Path.GetFileName(target), FolderName(target), link.Opened, link.LinkPath, facts.Size, facts.Attributes));
         }
 
         return files;
