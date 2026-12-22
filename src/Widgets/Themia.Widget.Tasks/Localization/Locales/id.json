@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Themia masih dimulai.",
   "widgetsC.tasks.addTask": "Tambah tugas",
   "widgetsC.tasks.allDone": "Tidak ada yang terbuka. Semua selesai.",
-  "widgetsC.tasks.chooseList": "Pilih daftar",
   "widgetsC.tasks.completedHeading": "Selesai · {count}",
   "widgetsC.tasks.dueOn": "Jatuh tempo {date}",
   "widgetsC.tasks.dueOnOverdue": "Jatuh tempo {date} (terlambat)",

@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Themia hâlâ başlatılıyor.",
   "widgetsC.tasks.addTask": "Görev ekle",
   "widgetsC.tasks.allDone": "Açık görev yok. Hepsi tamamlandı.",
-  "widgetsC.tasks.chooseList": "Liste seç",
   "widgetsC.tasks.completedHeading": "Tamamlanan · {count}",
   "widgetsC.tasks.dueOn": "Son tarih: {date}",
   "widgetsC.tasks.dueOnOverdue": "Son tarih: {date} (gecikmiş)",

@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Themia ഇപ്പോഴും ആരംഭിക്കുന്നു.",
   "widgetsC.tasks.addTask": "ഒരു ടാസ്‌ക് ചേർക്കുക",
   "widgetsC.tasks.allDone": "തുറന്നതൊന്നുമില്ല. എല്ലാം പൂർത്തിയായി.",
-  "widgetsC.tasks.chooseList": "ഒരു ലിസ്റ്റ് തിരഞ്ഞെടുക്കുക",
   "widgetsC.tasks.completedHeading": "പൂർത്തിയായവ · {count}",
   "widgetsC.tasks.dueOn": "അവസാന തീയതി {date}",
   "widgetsC.tasks.dueOnOverdue": "അവസാന തീയതി {date} (കഴിഞ്ഞു)",

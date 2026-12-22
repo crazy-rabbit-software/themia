@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Themia est encore en cours de démarrage.",
   "widgetsC.tasks.addTask": "Ajouter une tâche",
   "widgetsC.tasks.allDone": "Rien en cours. Tout est fait.",
-  "widgetsC.tasks.chooseList": "Choisir une liste",
   "widgetsC.tasks.completedHeading": "Terminées · {count}",
   "widgetsC.tasks.dueOn": "Échéance : {date}",
   "widgetsC.tasks.dueOnOverdue": "Échéance : {date} (en retard)",

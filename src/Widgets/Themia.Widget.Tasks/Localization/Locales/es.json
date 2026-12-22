@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Themia todavía se está iniciando.",
   "widgetsC.tasks.addTask": "Añadir una tarea",
   "widgetsC.tasks.allDone": "Nada pendiente. Todo listo.",
-  "widgetsC.tasks.chooseList": "Elegir una lista",
   "widgetsC.tasks.completedHeading": "Completadas · {count}",
   "widgetsC.tasks.dueOn": "Vence: {date}",
   "widgetsC.tasks.dueOnOverdue": "Vence: {date} (vencida)",

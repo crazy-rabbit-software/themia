@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "O Themia ainda está iniciando.",
   "widgetsC.tasks.addTask": "Adicionar uma tarefa",
   "widgetsC.tasks.allDone": "Nada pendente. Tudo pronto.",
-  "widgetsC.tasks.chooseList": "Escolher uma lista",
   "widgetsC.tasks.completedHeading": "Concluídas · {count}",
   "widgetsC.tasks.dueOn": "Vence: {date}",
   "widgetsC.tasks.dueOnOverdue": "Vence: {date} (atrasada)",

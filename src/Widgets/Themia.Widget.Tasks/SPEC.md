@@ -151,6 +151,11 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
 - **[S-20043]** **One list has its own order**: exactly one account and at most one list of it, or one list on this PC, is
   shown as itself (the hand order [S-598], New tasks at the top, its name in the head, renamed there, and the card menu's
   other lists); everything else is merged (`TasksConfig.Merges`), All accounts always, one signed in or five.
+- **[S-20399]** **New tasks at the top is asked only where it does something** (owner, 2026-12-22, WR-136: "settings that do
+  nothing"): not over several lists ([S-18855]: sorted by due date), and not over one list of a read-only account that stands
+  as its account gives it. Dragged, that list has an order of the widget's own ([S-598]) which the setting places new tasks in,
+  so the line is back. A greyed line of the Accounts block says why: the last list shown "At least one has to stay", this PC's
+  lists what is wrong with their file. Test `TasksMenuTests.S20399_`.
 - **[S-20044]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122, WR-124: "the amount visible is always
   just dictated by the size of the container/widget."): an `IListLayout` of one kind, its rows, so its Layout tab has no
   "List type" (root [S-19926]) but **Density** and its Details card (`ListLayoutLines`, `PartLines`), and the Accounts block is

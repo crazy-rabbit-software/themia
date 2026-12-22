@@ -352,6 +352,15 @@ public sealed class TasksMenuTests
     }
 
     [Fact]
+    public void S20399_a_read_only_list_offers_no_place_for_new_tasks_until_it_is_dragged()
+    {
+        var newOnTop = TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text();
+
+        Assert.DoesNotContain(newOnTop, Build(new TasksConfig { AccountIds = ["d"] }, Several()).Lines.Select(l => l.Text));
+        Assert.Contains(newOnTop, Build(new TasksConfig { AccountIds = ["d"], TaskOrder = ["t2", "t1"] }, Several()).Lines.Select(l => l.Text));
+    }
+
+    [Fact]
     public void S18859_every_account_says_each_read_only_account_and_offers_important_only_when_one_has_importance()
     {
         var texts = Block(new TasksConfig(), Several()).Select(l => l.Text).ToList();
