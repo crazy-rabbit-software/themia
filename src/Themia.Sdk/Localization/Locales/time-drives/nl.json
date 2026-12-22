@@ -19,5 +19,8 @@
   "drives.noMedia": "Geen medium",
   "drives.pending": "Verbinden…",
   "drives.disconnected": "Niet verbonden",
-  "drives.eject": "Uitwerpen"
+  "drives.eject": "Uitwerpen",
+  "items.openWith.single": "Enkele klik",
+  "items.openWith.double": "Dubbelklikken",
+  "items.openWith": "Items openen met"
 }

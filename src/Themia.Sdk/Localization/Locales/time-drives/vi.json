@@ -19,5 +19,8 @@
   "drives.noMedia": "Không có phương tiện",
   "drives.pending": "Đang kết nối…",
   "drives.disconnected": "Đã ngắt kết nối",
-  "drives.eject": "Đẩy ra"
+  "drives.eject": "Đẩy ra",
+  "items.openWith.single": "Nhấp một lần",
+  "items.openWith.double": "Nhấp đúp",
+  "items.openWith": "Mở mục bằng"
 }

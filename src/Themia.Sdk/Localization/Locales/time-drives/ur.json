@@ -19,5 +19,8 @@
   "drives.noMedia": "کوئی میڈیا نہیں",
   "drives.pending": "منسلک ہو رہا ہے…",
   "drives.disconnected": "منقطع",
-  "drives.eject": "باہر نکالیں"
+  "drives.eject": "باہر نکالیں",
+  "items.openWith.single": "سنگل کلک",
+  "items.openWith.double": "ڈبل کلک",
+  "items.openWith": "آئٹمز کھولیں"
 }

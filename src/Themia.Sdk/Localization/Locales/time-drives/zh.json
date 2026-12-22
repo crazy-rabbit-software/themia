@@ -19,5 +19,8 @@
   "drives.noMedia": "无介质",
   "drives.pending": "正在连接…",
   "drives.disconnected": "已断开连接",
-  "drives.eject": "弹出"
+  "drives.eject": "弹出",
+  "items.openWith.single": "单击",
+  "items.openWith.double": "双击",
+  "items.openWith": "打开项目的方式"
 }

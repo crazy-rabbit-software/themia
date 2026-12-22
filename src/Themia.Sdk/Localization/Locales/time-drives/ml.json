@@ -19,5 +19,8 @@
   "drives.noMedia": "മീഡിയയില്ല",
   "drives.pending": "കണക്റ്റ് ചെയ്യുന്നു…",
   "drives.disconnected": "വിച്ഛേദിച്ചു",
-  "drives.eject": "പുറത്തെടുക്കുക"
+  "drives.eject": "പുറത്തെടുക്കുക",
+  "items.openWith.single": "സിംഗിൾ ക്ലിക്ക്",
+  "items.openWith.double": "ഡബിൾ ക്ലിക്ക്",
+  "items.openWith": "ഇനങ്ങൾ ഇത് ഉപയോഗിച്ച് തുറക്കുക"
 }

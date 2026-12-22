@@ -19,5 +19,8 @@
   "drives.noMedia": "Ortam yok",
   "drives.pending": "Bağlanıyor…",
   "drives.disconnected": "Bağlantı kesildi",
-  "drives.eject": "Çıkar"
+  "drives.eject": "Çıkar",
+  "items.openWith.single": "Tek tıklama",
+  "items.openWith.double": "Çift tıklama",
+  "items.openWith": "Öğeleri açma şekli"
 }

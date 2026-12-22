@@ -19,5 +19,8 @@
   "drives.noMedia": "لا توجد وسائط",
   "drives.pending": "جارٍ الاتصال…",
   "drives.disconnected": "غير متصل",
-  "drives.eject": "إخراج"
+  "drives.eject": "إخراج",
+  "items.openWith.single": "نقرة واحدة",
+  "items.openWith.double": "نقرة مزدوجة",
+  "items.openWith": "فتح العناصر بـ"
 }

@@ -19,5 +19,8 @@
   "drives.noMedia": "மீடியா இல்லை",
   "drives.pending": "இணைக்கிறது…",
   "drives.disconnected": "துண்டிக்கப்பட்டது",
-  "drives.eject": "வெளியேற்று"
+  "drives.eject": "வெளியேற்று",
+  "items.openWith.single": "ஒருமுறை கிளிக்",
+  "items.openWith.double": "இருமுறை கிளிக்",
+  "items.openWith": "உருப்படிகளைத் திறக்க"
 }

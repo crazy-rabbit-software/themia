@@ -2012,6 +2012,11 @@ The shared parts a list widget is built from, and the rules they keep (design an
 - **[S-20037]** What an account holds (its calendars with their colours, [S-567]; its task lists) stands under its switch, a
   step in (`SettingsLine.Inset`), while the account is chosen and works: a line per kind ("Calendars", "Lists") saying the
   one shown or "2 of 5", opening on a switch each; what is still read says so ([S-3746]).
+- **[S-20373]** **Nothing to choose from no account** (WR-136): while no signed-in account that offers the category is chosen
+  (`AccountMenuLines.Feeds`), the Content lines that pick among what accounts bring are not there: Email's Folder, a Contact's
+  Person, a Meeting's Which meeting, the Meetings' Show, Order, Time span and Leave out the next meeting. The look (Layout,
+  what an item shows) stays. Tests `EmailMenuTests.S7512_S20373_`,
+  `ContactsMenuTests.S20385_S20373_`, `MeetingsTests.S20383_S20373_`.
 - **[S-7042]** `KitFreshness`- **[S-7042]** `KitFreshness`, the one stale rule's words: one line per source and problem, folded,
   stamped with the oldest copy among them ("Work: No network · updated Mon 10:42", [S-2664]); the
   Refresh line with the age of the oldest copy on screen ("Refresh · updated 4 min ago").
@@ -2419,6 +2424,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   whole minutes or seconds, reading "45", "45 min" and "1h 30m" (`DurationEntry`).
 - **[S-20126]** **A path or an address** (`SettingsAsk.Browse`; `WidgetMenuLines.Path`) is the text box with its check and, where one can
   point at it, a Browse button in the box (`PathField`); what is picked is checked and kept as if typed.
+- **[S-20374]** **A folder or a file is one row** (WR-128; `FolderBrowse.Folder`, `.File` over [S-20126]): the path in the box, typed or
+  picked with Browse, checked by `FolderPath` either way and refused with the reason. The Folder's folder (empty: the user
+  folder), the Gallery's folder and picture, a fence's Look in, a file search's folders. No Browse… and Type a path… in a card.
 - **[S-20127]** **A greyed row is greyed whole**: its value's words, its switch's word and its swatch or picture at the end are dimmed
   with its name, icon and chevron; it says why ([S-2375]), and one greyed while open shuts.
 - **[S-20130]** **The guard of [S-20121]** (WR-128: "if possible create a test that ensures that all of them use reusable
@@ -4890,7 +4898,7 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
 - **[S-20115]** **A detail as a row of Each item shows** (owner, 2026-12-22, WR-139, of Mail's preview: "should go into the each
   item shows section."): a kind may hand its details to the parts' checklist in place of their card
   (`ItemMenuLines.Details<TDetail, TTable>`, each with the part whose slot its words stand in, to `ListLayoutLines.Add`): a row
-  with its box like a part's, right under that part wherever the user puts it, only while the look offers it. It has no
+  with its box like a part's, right under that part (in a table wherever the user puts it), only while the look offers it. It has no
   order of its own; a part moved over it goes to the next part (`ItemOrder.PartMove`). What is stored stays
   `hiddenDetails`. Tests `ItemBaseTests.S20115_`, `EmailMenuTests.S20116_`.
 - **[S-19011]** **Which way a piece goes.** A piece that is exactly one base slot and nothing else fills that slot for the
@@ -7519,8 +7527,8 @@ for the links), one set of menu lines, the SDK's `OfficeMenuLines`. Tests `Offic
   a desktop ask the same shared source and store, never their own.
 - **[S-3636]** The agenda's date range (`CalendarAgendaConfig.AgendaDays`, 1–365, 30): how many days it
   covers from today, today included; it replaces the fixed 30 days in the one range path
-  (`CalendarRules.ViewRange`). The menu offers Today, Today and tomorrow, 3, 7 and 30 days, and
-  Custom…, which asks for a number of days of its own; the length (`agendaCount`) still caps the entries within
+  (`CalendarRules.ViewRange`). It is set by a slider with nine stops, Today to
+  365 days ([S-20387]); the length (`agendaCount`) still caps the entries within
   it. A value out of range is brought inside it at load and logged.
 - **[S-3637]** The week's own days (`CalendarWeekDaysConfig`: the week's, `calendarWeek`, and the week strip's, `calendarStrip`, [S-19200]): `weekFrom` (`week`, the regional first day of the week,
   or `today`); always seven ([S-17685]; [S-14502]: no `weekDays` stored, a state file's is dropped loudly). Setting:
@@ -17043,7 +17051,7 @@ view (current bluetooth))". The device items below became the item base; their r
   `ItemBaseTests.S17181_`.
 - **[S-16950]** **Each item shows, its parts in order** (owner, 2026-11-23: "Table columns: You pick and order"): the parts
   section on every item widget's page is one checklist of the kind's parts in their order (`ItemMenuLines.Parts`; ticked
-  shown, dragged or Ctrl+Up/Down to order them, `IItemParts.PartOrder`), then the kind's own lines; in the table each part
+  shown; a table's dragged or Ctrl+Up/Down to order them, `IItemParts.PartOrder`, [S-20371]), then the kind's own lines; in the table each part
   shown is a column in that order (`ItemOrder.Shown`; never none: with every part left out, the title). Tests
   `ItemBaseTests.S16950_`.
 - **[S-16951]** **One list config shape** (`IItemList`): its style, rows, parts and their order and its column titles,
@@ -17186,6 +17194,13 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   `ItemPart`, `IItemParts.HiddenParts`, in their order, [S-16950]) and the kind's own (a Bluetooth item's connection word and signal), on every
   device widget's page, the one-device ones too. A Bluetooth widget reads no battery while both its percentage and bar are
   off ([S-3252]).
+- **[S-20370]** **A part is offered where it is drawn** (WR-136): the one-line row (a list's Compact density, a single item's Thin
+  row) draws no bar ([S-18642]), so Each item shows has no Bar there (`ItemParts.Drawn`); what is stored of it stays for the
+  looks that draw it. Tests `ListLayoutTests.S20370_`.
+- **[S-20371]** **Only a table's columns have an order** (WR-136): Columns is dragged ([S-16950]); Each item shows, whose arrangement
+  places the parts itself, stands in the kind's own order with a box a row and no grip. Tests `ListLayoutTests.S20370_S20371_`.
+- **[S-20372]** **Open items with** (`ItemMenuLines.OpenWith`: Double click, Single click) is one line and one wording for every widget
+  that asks: the file lists ([S-1327]) and a desktop icon ([S-9505]).
 - **[S-16673]** *(Retired 2026-12-22, WR-126: Transparent takes its place, [S-20054]; there is no gap setting.)* **The gap in blocks** (owner, 2026-11-23: "gap between items should be settable as blocks, from 0 to x
   blocks."): **Gap between items** is a choice of None, 1, 2, 3 or 4 grid blocks (`ItemLayout.MostGap`); 0 touching, 1+
   that many cells of desktop between two items, each item its own ground ([S-16640]).

@@ -19,5 +19,8 @@
   "drives.noMedia": "Nessun supporto",
   "drives.pending": "Connessione…",
   "drives.disconnected": "Disconnessa",
-  "drives.eject": "Espelli"
+  "drives.eject": "Espelli",
+  "items.openWith.single": "Clic singolo",
+  "items.openWith.double": "Doppio clic",
+  "items.openWith": "Apri gli elementi con"
 }

@@ -19,5 +19,8 @@
   "drives.noMedia": "Sem mídia",
   "drives.pending": "Conectando…",
   "drives.disconnected": "Desconectado",
-  "drives.eject": "Ejetar"
+  "drives.eject": "Ejetar",
+  "items.openWith.single": "Clique simples",
+  "items.openWith.double": "Clique duplo",
+  "items.openWith": "Abrir itens com"
 }

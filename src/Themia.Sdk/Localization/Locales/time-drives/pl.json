@@ -19,5 +19,8 @@
   "drives.noMedia": "Brak nośnika",
   "drives.pending": "Łączenie…",
   "drives.disconnected": "Odłączono",
-  "drives.eject": "Wysuń"
+  "drives.eject": "Wysuń",
+  "items.openWith.single": "Pojedyncze kliknięcie",
+  "items.openWith.double": "Dwukrotne kliknięcie",
+  "items.openWith": "Otwieraj elementy"
 }

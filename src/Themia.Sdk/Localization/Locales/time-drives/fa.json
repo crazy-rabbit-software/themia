@@ -19,5 +19,8 @@
   "drives.noMedia": "رسانه‌ای نیست",
   "drives.pending": "در حال اتصال…",
   "drives.disconnected": "قطع‌شده",
-  "drives.eject": "بیرون دادن"
+  "drives.eject": "بیرون دادن",
+  "items.openWith.single": "یک کلیک",
+  "items.openWith.double": "دوبار کلیک",
+  "items.openWith": "باز کردن موارد با"
 }

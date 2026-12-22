@@ -19,5 +19,8 @@
   "drives.noMedia": "ሚዲያ የለም",
   "drives.pending": "በማገናኘት ላይ…",
   "drives.disconnected": "ተቋርጧል",
-  "drives.eject": "አስወጣ"
+  "drives.eject": "አስወጣ",
+  "items.openWith.single": "አንድ ጠቅታ",
+  "items.openWith.double": "ሁለቴ ጠቅታ",
+  "items.openWith": "ንጥሎችን በዚህ ክፈት"
 }

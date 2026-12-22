@@ -19,5 +19,8 @@
   "drives.noMedia": "Fără suport",
   "drives.pending": "Se conectează…",
   "drives.disconnected": "Deconectat",
-  "drives.eject": "Scoate"
+  "drives.eject": "Scoate",
+  "items.openWith.single": "Un singur clic",
+  "items.openWith.double": "Dublu clic",
+  "items.openWith": "Deschide elementele cu"
 }

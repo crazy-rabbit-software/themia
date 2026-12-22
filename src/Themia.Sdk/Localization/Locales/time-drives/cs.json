@@ -19,5 +19,8 @@
   "drives.noMedia": "Žádné médium",
   "drives.pending": "Připojování…",
   "drives.disconnected": "Odpojeno",
-  "drives.eject": "Vysunout"
+  "drives.eject": "Vysunout",
+  "items.openWith.single": "Jedno kliknutí",
+  "items.openWith.double": "Dvojklik",
+  "items.openWith": "Otevírat položky"
 }

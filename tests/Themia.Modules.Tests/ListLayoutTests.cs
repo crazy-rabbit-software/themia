@@ -123,6 +123,53 @@ public sealed class ListLayoutTests
     }
 
     [Fact]
+    public void S20370_S20371_the_bar_is_offered_where_it_is_drawn_and_only_a_tables_columns_have_an_order()
+    {
+        ItemPart[] offered = [ItemPart.Lead, ItemPart.Title, ItemPart.Bar];
+        SettingsItem[] Rows(OnTheBase config)
+        {
+            var menu = new WidgetMenuLines(() => _saves++);
+            ListLayoutLines.Add(menu, config, offered);
+            return [.. menu.StyleLines.SelectMany(l => l.Children ?? []).OfType<SettingsItem>()];
+        }
+
+        string[] Names(OnTheBase config) => [.. Rows(config).Select(r => r.Text)];
+        var bar = ItemParts.Name(ItemPart.Bar);
+
+        // The order is a table's: a List keeps the kind's own, with nothing to drag.
+        var config = new OnTheBase { PartOrder = [ItemPart.Bar] };
+        Assert.Equal([.. offered.Select(ItemParts.Name)], Names(config));
+        Assert.All(Rows(config), r => Assert.Null(r.Order));
+
+        // The one-line row draws no bar.
+        config.Density = ItemDensity.Compact;
+        Assert.DoesNotContain(bar, Names(config));
+
+        config.Style = ItemStyle.Table;
+        Assert.Equal(bar, Names(config)[0]);
+        Assert.All(Rows(config), r => Assert.NotNull(r.Order));
+    }
+
+    [Fact]
+    public void S20370_a_single_items_thin_row_offers_no_bar()
+    {
+        Assert.DoesNotContain(ItemPart.Bar, ItemParts.Drawn([ItemPart.Title, ItemPart.Bar], new OneItem { Base = Themia.Sdk.Bases.ItemBase.Thin }));
+        Assert.Contains(ItemPart.Bar, ItemParts.Drawn([ItemPart.Title, ItemPart.Bar], new OneItem()));
+    }
+
+    /// <summary>A single item on a base.</summary>
+    private sealed class OneItem : IItemParts, Themia.Sdk.Bases.IItemBase
+    {
+        public Themia.Sdk.Bases.ItemBase Base { get; set; }
+
+        public List<ItemPart> HiddenParts { get; set; } = [];
+
+        public List<ItemPart> PartOrder { get; set; } = [];
+
+        public ReadoutText? TileWidest(Locale locale) => null;
+    }
+
+    [Fact]
     public void S19925_the_arrangement_and_the_cells_follow_the_kind()
     {
         var config = new OnTheBase { IconSize = DesktopIconSize.Large, IconLayout = DesktopIconLayout.Beside };

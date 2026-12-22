@@ -19,5 +19,8 @@
   "drives.noMedia": "কোনো মিডিয়া নেই",
   "drives.pending": "সংযোগ হচ্ছে…",
   "drives.disconnected": "সংযোগ বিচ্ছিন্ন",
-  "drives.eject": "বের করুন"
+  "drives.eject": "বের করুন",
+  "items.openWith.single": "এক ক্লিকে",
+  "items.openWith.double": "ডাবল ক্লিকে",
+  "items.openWith": "আইটেম খুলুন"
 }

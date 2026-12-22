@@ -19,5 +19,8 @@
   "drives.noMedia": "メディアなし",
   "drives.pending": "接続しています…",
   "drives.disconnected": "切断",
-  "drives.eject": "取り出し"
+  "drives.eject": "取り出し",
+  "items.openWith.single": "シングルクリック",
+  "items.openWith.double": "ダブルクリック",
+  "items.openWith": "項目を開く方法"
 }

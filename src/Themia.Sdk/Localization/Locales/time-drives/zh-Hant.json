@@ -19,5 +19,8 @@
   "drives.noMedia": "沒有媒體",
   "drives.pending": "正在連線…",
   "drives.disconnected": "已中斷連線",
-  "drives.eject": "退出"
+  "drives.eject": "退出",
+  "items.openWith.single": "按一下",
+  "items.openWith.double": "按兩下",
+  "items.openWith": "開啟項目的方式"
 }

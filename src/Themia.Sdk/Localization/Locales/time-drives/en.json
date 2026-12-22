@@ -85,5 +85,8 @@
   "items.itemSize": "Item size",
   "items.itemSize.small": "Small",
   "items.itemSize.medium": "Medium",
-  "items.itemSize.large": "Large"
+  "items.itemSize.large": "Large",
+  "items.openWith": "Open items with",
+  "items.openWith.double": "Double click",
+  "items.openWith.single": "Single click"
 }

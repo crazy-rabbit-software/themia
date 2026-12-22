@@ -19,5 +19,8 @@
   "drives.noMedia": "ಮೀಡಿಯಾ ಇಲ್ಲ",
   "drives.pending": "ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…",
   "drives.disconnected": "ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ",
-  "drives.eject": "ಹೊರತೆಗೆ"
+  "drives.eject": "ಹೊರತೆಗೆ",
+  "items.openWith.single": "ಒಂದೇ ಕ್ಲಿಕ್",
+  "items.openWith.double": "ಡಬಲ್ ಕ್ಲಿಕ್",
+  "items.openWith": "ಐಟಂಗಳನ್ನು ಇದರಲ್ಲಿ ತೆರೆ"
 }

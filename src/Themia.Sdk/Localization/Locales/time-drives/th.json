@@ -19,5 +19,8 @@
   "drives.noMedia": "ไม่มีสื่อ",
   "drives.pending": "กำลังเชื่อมต่อ…",
   "drives.disconnected": "ตัดการเชื่อมต่อแล้ว",
-  "drives.eject": "นำออก"
+  "drives.eject": "นำออก",
+  "items.openWith.single": "คลิกครั้งเดียว",
+  "items.openWith.double": "ดับเบิลคลิก",
+  "items.openWith": "เปิดรายการด้วย"
 }

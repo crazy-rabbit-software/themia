@@ -19,5 +19,8 @@
   "drives.noMedia": "మీడియా లేదు",
   "drives.pending": "కనెక్ట్ అవుతోంది…",
   "drives.disconnected": "డిస్‌కనెక్ట్ అయింది",
-  "drives.eject": "ఎజెక్ట్"
+  "drives.eject": "ఎజెక్ట్",
+  "items.openWith.single": "సింగిల్ క్లిక్",
+  "items.openWith.double": "డబుల్ క్లిక్",
+  "items.openWith": "అంశాలను దీనితో తెరువు"
 }
