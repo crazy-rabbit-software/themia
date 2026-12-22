@@ -64,15 +64,21 @@ public sealed class ClipboardTests
     }
 
     [Fact]
-    public void S11405_its_rows_are_its_natural_height_and_out_of_range_is_repaired_and_copied()
+    public void S20010_the_card_takes_one_entry_and_up_no_rows_are_stored_and_an_unknown_density_is_repaired()
     {
-        var sizing = new ClipboardModule().Descriptor.Sizing(new ClipboardConfig { Rows = 8 });
-        Assert.Equal((30d, 8 * 30d), (sizing.Min.Height, sizing.Natural.Height));
+        var sizing = new ClipboardModule().Descriptor.Sizing(new ClipboardConfig());
+        Assert.Equal((30d, 7 * 30d), (sizing.Min.Height, sizing.Natural.Height));
 
-        var wild = new ClipboardConfig { Rows = 50, Density = (Themia.Sdk.Items.ItemDensity)5 };
-        Assert.NotEmpty(wild.Repair());
-        var copy = (ClipboardConfig)wild.Clone();
-        Assert.Equal((20, Themia.Sdk.Items.ItemDensity.Compact), (copy.Rows, copy.Density));
+        // [S-19929] The rows are the card's: writing them changes nothing, and none are in the file.
+        Themia.Sdk.Kit.IKitRows rows = new ClipboardConfig();
+        rows.Rows = 12;
+        Assert.Equal((7, false), (rows.Rows, rows.OffersRows));
+        Assert.DoesNotContain("\"rows\"", System.Text.Json.JsonSerializer.Serialize((ClipboardConfig)rows, ClipboardJsonContext.Default.ClipboardConfig), StringComparison.Ordinal);
+
+        var wild = new ClipboardConfig { Density = (Themia.Sdk.Items.ItemDensity)5 };
+        Assert.Single(wild.Repair());
+        Assert.Equal(Themia.Sdk.Items.ItemDensity.Compact, ((ClipboardConfig)wild.Clone()).Density);
+        Assert.Equal(Themia.Sdk.Items.ItemDensity.Regular, ((ClipboardConfig)new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }.Clone()).Density);
     }
 
     [Fact]

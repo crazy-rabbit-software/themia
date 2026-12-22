@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Clipboard;
@@ -11,9 +12,9 @@ using Themia.Sdk.Parts;
 namespace Themia.App.Shell.Config;
 
 /// <summary>
-/// [S-1450] The Clipboard widget's options, all on its page ([S-3719]): Appearance
-/// ([S-3723]), the timestamps switch (how it reads), then apart from it how many entries are kept
-/// and the privacy sentence (what is kept).
+/// [S-1450] [S-20010] The Clipboard widget's options, all on its page ([S-3719]): on the Layout tab the
+/// density and the timestamps switch (how it reads), on the Content tab how many entries are kept and
+/// the privacy sentence (what is kept).
 /// <para>
 /// The most important line is a sentence rather than a control: the history is kept in memory and
 /// never written to disk. There is deliberately no switch to change that. A clipboard history
@@ -29,15 +30,12 @@ internal static class ClipboardMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        // [S-19003] Its parts: when each entry was copied.
+        // [S-20010] The Layout tab: every list's lines (root [S-19927]), then its parts ([S-19003]): when each entry was copied.
+        ListLayoutLines.Add(menu, config);
         PartLines.Add<ClipboardPart, ClipboardParts>(menu, config);
 
-        // [S-11405] How many entries show and their lines (the preview; how much it is).
-        menu.Lines.AddRange(Themia.Sdk.WinUI.Kit.KitMenuLines.Rows(menu, config));
-
-        // [S-1440] What is kept, apart from how it reads: the one setting that changes exposure (fewer
-        // entries kept is less in memory), and the privacy sentence with it.
-        menu.Lines.Add(SettingsLine.Separator);
+        // [S-1440] What is kept: the one setting that changes exposure (fewer entries kept is less in
+        // memory), and the privacy sentence with it.
         menu.Lines.Add(menu.Number(Glyphs.Count, ClipboardStr.WidgetsA_Clipboard_Settings_Entries_Label.Text(),
             config.EffectiveCapacity, ClipboardHistory.MinCapacity, ClipboardHistory.MaxCapacity, 1,
             KitMenuLines.Items, value => config.Capacity = value));

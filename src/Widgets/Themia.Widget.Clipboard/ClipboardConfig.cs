@@ -22,13 +22,12 @@ namespace Themia.Core.Model;
 /// the one control that genuinely reduces exposure.
 /// </para>
 /// </summary>
-public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows, Themia.Sdk.Items.IListDensity, IHasParts<ClipboardPart>
+public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.ICardRows, Themia.Sdk.Items.IListLayout, Themia.Sdk.Items.IListDensity, IHasParts<ClipboardPart>
 {
-    /// <summary>[S-11405] A new clipboard list's rows: the compact lists' seven (WR-19).</summary>
-    public const int DefaultRows = 7;
+    /// <summary>[S-20010] The entries a new card stands, the compact lists' seven (WR-19); its size alone decides how many are seen (root [S-19929]).</summary>
+    public const int NaturalItems = 7;
 
-    /// <summary>[S-11405] How many entries show; the rest of what is kept scrolls inside them.</summary>
-    public int Rows { get; set; } = DefaultRows;
+    int Themia.Sdk.Kit.ICardRows.NaturalItems => NaturalItems;
 
     /// <summary>
     /// [S-11405] [S-17330] The entries' density: Compact (one line: the preview, how much it is after it, the time) by default,
@@ -47,18 +46,12 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
 
     /// <summary>[S-11405] The rows as drawn, in their density.</summary>
     [JsonIgnore]
-    public Themia.Sdk.Kit.KitRowsChoice RowsShown => Themia.Sdk.Kit.KitRowsChoice.Of(Rows, Density);
+    public Themia.Sdk.Kit.KitRowsChoice RowsShown => Themia.Sdk.Kit.KitRowsChoice.Of(NaturalItems, Density);
 
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>(PartRules.Repair<ClipboardPart, ClipboardParts>(this, "clipboard"));
-        if (Rows == Themia.Sdk.Kit.KitSizing.ClampRows(Rows) && Enum.IsDefined(Density))
-        {
-            return notes;
-        }
-
-        (Rows, Density) = (Themia.Sdk.Kit.KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : Themia.Sdk.Items.ItemDensity.Compact);
-        notes.Add("clipboard: rows or density out of range");
+        notes.AddRange(Themia.Sdk.Items.ListLayouts.Repair(this, "clipboard", Themia.Sdk.Items.ItemDensity.Compact));
         return notes;
     }
 
@@ -91,7 +84,6 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
     {
         Capacity = Capacity,
         HiddenParts = [.. HiddenParts ?? []],
-        Rows = Rows,
         Density = Density,
     };
 }

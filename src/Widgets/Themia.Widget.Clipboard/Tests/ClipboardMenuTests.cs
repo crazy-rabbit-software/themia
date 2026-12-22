@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Themia.Widget.Clipboard.Tests;
 
-/// <summary>[S-1450] The Clipboard's options on its page: timestamps, entries typed, the privacy note.</summary>
+/// <summary>[S-1450] [S-20010] The Clipboard's options on its page: density and timestamps on the Layout tab, entries typed and the privacy note on Content.</summary>
 public sealed class ClipboardMenuTests
 {
     private int _saves;
@@ -20,20 +20,17 @@ public sealed class ClipboardMenuTests
     }
 
     [Fact]
-    public void S1450_appearance_then_timestamps_apart_from_entries_and_the_privacy_note_last()
+    public void S1450_S20010_layout_is_density_and_timestamps_content_the_entries_kept_and_the_privacy_note_last()
     {
         var lines = Build(new ClipboardConfig());
 
-        Assert.Equal(Str.Kit_Rows.Text(), lines.Lines[0].Text);
-        Assert.Equal(Str.Kit_Density.Text(), lines.Lines[1].Text);
-        Assert.True(lines.Lines[2].IsSeparator);
-        Assert.Equal(ClipboardStr.WidgetsA_Clipboard_Settings_Entries_Label.Text(), lines.Lines[3].Text);
-        Assert.Equal("50 items", lines.Lines[3].Value);
-        Assert.Equal(5, lines.Lines.Count);
+        Assert.Equal(ClipboardStr.WidgetsA_Clipboard_Settings_Entries_Label.Text(), lines.Lines[0].Text);
+        Assert.Equal("50 items", lines.Lines[0].Value);
+        Assert.Equal(2, lines.Lines.Count);
 
-        // [S-19003] When each entry was copied is its part, in the Details card at the top.
-        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), lines.StyleLines[0].Text);
-        Assert.Equal([ClipboardStr.WidgetsA_Clipboard_Settings_Timestamp_Label.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
+        // [S-20010] No Rows line (WR-124); [S-19003] when each entry was copied is its part, in the Details card.
+        Assert.Equal([Str.Kit_Density.Text(), Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details)], lines.StyleLines.Select(l => l.Text));
+        Assert.Equal([ClipboardStr.WidgetsA_Clipboard_Settings_Timestamp_Label.Text()], lines.StyleLines[1].Children!.Select(l => l.Text));
         var note = lines.Lines[^1];
         Assert.True(note.Note);
         Assert.Equal(ClipboardStr.WidgetsA_Clipboard_Settings_PrivacyNote.Text(), note.Text);
@@ -72,7 +69,7 @@ public sealed class ClipboardMenuTests
     public void S1450_the_timestamp_switch_turns_them_off_and_saves_once()
     {
         var config = new ClipboardConfig { HiddenParts = [] };
-        Build(config).StyleLines[0].Children![0].Action!();
+        Build(config).StyleLines[1].Children![0].Action!();
 
         Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.ClipboardPart.Timestamp));
         Assert.Equal(1, _saves);
