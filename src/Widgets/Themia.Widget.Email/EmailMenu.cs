@@ -16,7 +16,7 @@ namespace Themia.Widget.Email;
 
 /// <summary>
 /// [S-7512] [S-16971] The Mail widget's options, all on its page ([S-3719]): the accounts it reads ([S-541], the Accounts block every account widget has, [S-20030]),
-/// and the folder; on the Layout tab every list's lines and the preview ([S-19992]). It has no settings page.
+/// and the folder; on the Layout tab every list's lines, the preview among what each item shows ([S-19992]). It has no settings page.
 /// <para>
 /// Accounts are signed in from settings › Accounts, not here: the menu lists what is already signed in
 /// and opens that page, so there is exactly one place an account comes into being.
@@ -34,9 +34,10 @@ internal static class EmailMenu
         menu.Lines.Add(AccountMenuLines.Of(menu, email, accounts));
         menu.Lines.Add(SettingsLine.Separator);
 
-        // [S-19992] The Layout tab: every list's lines (root [S-19927]), then the preview, its detail ([S-19015]), in the Details card.
-        ListLayoutLines.Add(menu, email, MailSpec.Parts, MailSpec.PartName);
-        Themia.Sdk.WinUI.Parts.PartLines.Add<EmailDetail, EmailDetails>(menu, email);
+        // [S-19992] The Layout tab: every list's lines (root [S-19927]), [S-20116] the preview right under the
+        // subject, whose line it ends.
+        ListLayoutLines.Add(menu, email, MailSpec.Parts, MailSpec.PartName,
+            ItemMenuLines.Details<EmailDetail, EmailDetails>(menu, email, static _ => ItemPart.Subtitle));
 
         menu.Lines.Add(menu.Choice(Glyphs.Folder, EmailStr.Email_Folder_Label.Text(),
             [.. EmailFolders.Listable.Select(f => (f, f.Label()))], email.Folder, value => email.Folder = value));
