@@ -444,6 +444,9 @@ internal static class InlineCheckRender
     private static string? KeyOf(FrameworkElement element) => element switch
     {
         TextBlock { Text.Length: > 0 } text => TextKey + text.Text,
+
+        // The head's button, magnifier or cross: the same part in the same place.
+        FontIcon { Name: InlineFit.SearchName } => InlineFit.SearchKey,
         FontIcon { Glyph.Length: > 0 } glyph => $"glyph {(int)glyph.Glyph[0]:X4}",
         Image => "picture",
         RowBlock => InlineFit.RowKey,

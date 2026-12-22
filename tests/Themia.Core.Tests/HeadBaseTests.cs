@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -112,6 +113,49 @@ public sealed class HeadBaseTests
         search.Press();
         Assert.True(search.Left(string.Empty));
         Assert.False(search.Open);
+    }
+
+    [Fact]
+    public void S20110_the_button_is_the_cross_while_the_search_is_open_and_the_magnifier_after_every_way_out()
+    {
+        Func<HeadSearch, bool>[] waysOut =
+        [
+            search => search.Press(),
+            search => search.Escape(),
+            search => search.Close(),
+            search => search.Typed(string.Empty) && search.Left(string.Empty),
+        ];
+        foreach (var end in waysOut)
+        {
+            var search = new HeadSearch();
+            Assert.Equal(Glyphs.Search, search.Glyph);
+            search.OpenIt();
+            Assert.Equal(Glyphs.Dismiss, search.Glyph);
+            search.Typed("ana");
+            Assert.False(search.Left("ana"));
+            Assert.Equal(Glyphs.Dismiss, search.Glyph);
+            Assert.True(end(search));
+            Assert.Equal(Glyphs.Search, search.Glyph);
+        }
+    }
+
+    [Fact]
+    public void S20111_the_cross_pressed_on_an_empty_input_ends_the_search_and_the_next_press_opens_it()
+    {
+        var search = new HeadSearch();
+        search.Down();
+        search.Press();
+        Assert.True(search.Open);
+
+        // The press takes the keys from the empty input, which closes before the tap.
+        search.Down();
+        Assert.True(search.Left(string.Empty));
+        search.Press();
+        Assert.False(search.Open);
+
+        search.Down();
+        Assert.True(search.Press());
+        Assert.True(search.Open);
     }
 
     [Theory]

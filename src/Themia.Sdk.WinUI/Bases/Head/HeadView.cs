@@ -19,7 +19,7 @@ namespace Themia.Sdk.WinUI.Bases.Head;
 /// an ellipsis, the kind's own parts after it (<see cref="Trail"/>: a fence's count and chevron, a folder's ring, git badge
 /// and buttons), the search icon at its right end with its glyph on the inset, a hairline at its foot. The icon turns the
 /// head into the search input: the one inline box (<see cref="InlineBox"/>) stands in the title's own box, in its type, so the
-/// row keeps its height and nothing under it moves ([S-13950]); Escape, the icon again or a box left empty closes it and
+/// row keeps its height and nothing under it moves ([S-13950]), and the icon into the cross that ends it ([S-20110]); Escape, the cross or a box left empty closes it and
 /// empties the search (<see cref="HeadSearch"/>). The same box renames the title where the kind lets it (<see cref="Rename"/>).
 /// The sources' state (the kit's problem glyph and ring) stands in the row before the search icon (<see cref="KitStatus"/>),
 /// the title ending before it.
@@ -29,6 +29,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     private readonly TextBlock _title = Family.Text(FamilyType.BodyStrong);
     private readonly Border _trail = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _search;
+    private readonly FontIcon _glyph;
     private readonly Rectangle _divider = new() { Height = FamilyShape.Hairline, VerticalAlignment = VerticalAlignment.Bottom };
     private readonly HeadSearch _state = new();
 
@@ -61,7 +62,10 @@ public sealed partial class HeadView : Grid, IStatusRoom
         SetColumn(_trail, 1);
         Children.Add(_trail);
 
-        _search = ToolLine.Button(Glyphs.Search, Str.Kit_HeadSearch.Text(), Press);
+        _search = ToolLine.Button(_state.Glyph, Str.Kit_HeadSearch.Text(), Press);
+        _search.PointerPressed += (_, _) => _state.Down();
+        _glyph = (FontIcon)_search.Child;
+        _glyph.Name = InlineFit.SearchName;
         _search.VerticalAlignment = VerticalAlignment.Center;
         _search.Margin = new Thickness(0, 0, -HeadLayout.ButtonOverhang, 0);
         SetColumn(_search, 2);
@@ -195,21 +199,22 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>The text input the surface must hand over while a box has the keys (<c>IWidgetSurface.RequestTextInput</c>).</summary>
     public Action<bool>? Keys { get; set; }
 
-    /// <summary>[S-18803] The icon: open the search (the keys in it), or close an open one.</summary>
+    /// <summary>[S-18803] [S-20111] The button: the magnifier opens the search (the keys in it), the cross ends it.</summary>
     private void Press()
     {
-        if (_renamed is not null)
+        // The state's own say on what the tap means; the box follows it.
+        if (_renamed is not null || !_state.Press())
         {
             return;
         }
 
         if (_state.Open)
         {
-            CloseSearch();
+            ShowSearch(string.Empty, takeKeys: true);
         }
         else
         {
-            OpenSearch(string.Empty, takeKeys: true);
+            SearchClosed();
         }
     }
 
@@ -219,12 +224,15 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// </summary>
     public void OpenSearch(string text, bool takeKeys)
     {
-        if (_renamed is not null || _state.Open)
+        if (_renamed is null && _state.OpenIt())
         {
-            return;
+            ShowSearch(text, takeKeys);
         }
+    }
 
-        _state.OpenIt();
+    /// <summary>The search just opened: its box in the title's place, the cross on the button.</summary>
+    private void ShowSearch(string text, bool takeKeys)
+    {
         var box = Box(string.Empty);
         box.PlaceholderText = Str.Kit_HeadSearch.Text();
         box.TextChanged += (_, _) =>
@@ -254,13 +262,12 @@ public sealed partial class HeadView : Grid, IStatusRoom
             Keys?.Invoke(false);
             if (_state.Left(box.Text))
             {
-                StandOut();
-                Searched?.Invoke(string.Empty);
+                SearchClosed();
             }
         };
 
         Show(box, takeKeys);
-        ToolLine.Retip(_search, Str.Kit_HeadCloseSearch.Text());
+        SaySearch();
 
         if (text.Length > 0)
         {
@@ -271,11 +278,15 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-18803] Close the search: the title back where it stood, the search emptied.</summary>
     public void CloseSearch()
     {
-        if (!_state.Close())
+        if (_state.Close())
         {
-            return;
+            SearchClosed();
         }
+    }
 
+    /// <summary>The search just closed: the title back, the magnifier on the button, every item shown again.</summary>
+    private void SearchClosed()
+    {
         StandOut();
         Searched?.Invoke(string.Empty);
     }
@@ -354,10 +365,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
     }
 
-    /// <summary>
-    /// The title back in its place, the keys let go. The icon stays the search glyph open or closed (only its tip says Close
-    /// search): a glyph swapped would be a part gone from the head ([S-13950]).
-    /// </summary>
+    /// <summary>The title back in its place, the keys let go.</summary>
     private void StandOut()
     {
         if (_box is { } box)
@@ -367,13 +375,24 @@ public sealed partial class HeadView : Grid, IStatusRoom
             Keys?.Invoke(false);
         }
 
-        ToolLine.Retip(_search, Str.Kit_HeadSearch.Text());
+        SaySearch();
+    }
+
+    /// <summary>
+    /// [S-20110] The button says what a tap does now, from the search's state alone: the magnifier and "Search", or the cross
+    /// and "Close search". The glyph changes in its own box, so the button keeps its size, place and fills (WR-12).
+    /// </summary>
+    private void SaySearch()
+    {
+        _glyph.Glyph = _state.Glyph;
+        UiLanguage.Mirrored(_glyph);
+        ToolLine.Retip(_search, (_state.Open ? Str.Kit_HeadCloseSearch : Str.Kit_HeadSearch).Text());
     }
 
     /// <summary>The words again in the language now current.</summary>
     public void Relabel()
     {
-        ToolLine.Retip(_search, (_state.Open ? Str.Kit_HeadCloseSearch : Str.Kit_HeadSearch).Text());
+        SaySearch();
         if (_box is { } box && _renamed is null)
         {
             box.PlaceholderText = Str.Kit_HeadSearch.Text();
