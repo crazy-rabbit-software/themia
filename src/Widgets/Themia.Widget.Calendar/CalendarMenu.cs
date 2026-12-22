@@ -42,7 +42,7 @@ internal static class CalendarMenu
             PartLines.Add<CalendarYearPart, CalendarYearParts>(menu, year);
         }
 
-        menu.Lines.AddRange(OfficeMenuLines.CalendarAccounts(menu, calendar, office));
+        menu.Lines.Add(OfficeMenuLines.CalendarAccounts(menu, calendar, office));
 
         // [S-575] What the view shows besides the events, apart from where they come from; only
         // while a chosen account has the contacts the birthdays are read from.

@@ -106,9 +106,10 @@ internal static class MeetingsSeen
 }
 
 /// <summary>
-/// [S-16960]..[S-16962] The meeting widgets' lines: a Meeting's which meeting, a list's show, order, how far and the next one
-/// left out, and on its Layout tab every list's lines ([S-20002]); the item base's parts, the place and the organiser its details' card ([S-19012]); then the calendar accounts and calendars every
-/// calendar widget chooses, without their colours ([S-4826]).
+/// [S-16960]..[S-16962] The meeting widgets' lines: the calendar accounts and calendars every calendar widget chooses,
+/// without their colours ([S-4826]); a Meeting's which meeting, a list's show, order, how far and the next one left out, and
+/// on its Layout tab every list's lines ([S-20002]); the item base's parts, the place and the organiser its details' card
+/// ([S-19012]).
 /// </summary>
 internal static class MeetingsMenu
 {
@@ -117,6 +118,8 @@ internal static class MeetingsMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
         var locale = Strings.Current;
+        menu.Lines.Add(OfficeMenuLines.CalendarAccounts(menu, config, office, colours: false));
+        menu.Lines.Add(SettingsLine.Separator);
         var now = DateTimeOffset.Now;
         var zone = TimeZoneInfo.Local;
         var options = new List<(string Value, string Text)> { (string.Empty, MeetingsStr.Meetings_Which_Next.Text()) };
@@ -136,8 +139,6 @@ internal static class MeetingsMenu
         menu.Lines.Add(ItemMenuLines.Parts(menu, config, MeetingItems.Parts, p => MeetingItems.PartName(p, locale)));
         Themia.Sdk.WinUI.Parts.PartLines.Add<MeetingDetail, MeetingDetails>(menu, config);
         menu.Lines.Add(ItemMenuLines.Base(menu, config));
-        menu.Lines.Add(SettingsLine.Separator);
-        menu.Lines.AddRange(OfficeMenuLines.CalendarAccounts(menu, config, office, colours: false));
     }
 
     public static void Lines(WidgetMenuLines menu, MeetingsConfig config, IOfficeSource? office)
@@ -145,6 +146,8 @@ internal static class MeetingsMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
         var locale = Strings.Current;
+        menu.Lines.Add(OfficeMenuLines.CalendarAccounts(menu, config, office, colours: false));
+        menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.Add(menu.Choice(Glyphs.Calendar, MeetingsStr.Meetings_When.Text(),
         [
             (MeetingWhen.Future, MeetingsStr.Meetings_When_Future.Text()),
@@ -174,8 +177,6 @@ internal static class MeetingsMenu
         // [S-20002] The Layout tab: every list's (root [S-19927]), then the meeting's own Details card.
         ListLayoutLines.Add(menu, config, MeetingItems.Parts, p => MeetingItems.PartName(p, locale));
         Themia.Sdk.WinUI.Parts.PartLines.Add<MeetingDetail, MeetingDetails>(menu, config);
-        menu.Lines.Add(SettingsLine.Separator);
-        menu.Lines.AddRange(OfficeMenuLines.CalendarAccounts(menu, config, office, colours: false));
     }
 }
 

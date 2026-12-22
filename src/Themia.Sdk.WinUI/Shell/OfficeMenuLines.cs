@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Themia.App.Services.Accounts;
 using Themia.App.Services.Office;
 using Themia.App.Widgets;
+using Themia.Core.Accounts;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Office;
@@ -14,11 +15,9 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.App.Shell.Config;
 
 /// <summary>
-/// [S-561] [S-580] The properties-menu lines ([S-3719]) the account widgets share, in the SDK so each
-/// widget's menu in its own project builds from them: the accounts a widget reads (the kit's
-/// Accounts submenu over the signed-in accounts offering its need) and, for every calendar widget
-/// (the calendar, Next meeting, the week planner), each chosen account's calendars, shown or hidden,
-/// with a colour each, and the birthdays switch.
+/// [S-561] The properties-menu lines ([S-3719]) every calendar widget shares (the calendar, the meetings, the week
+/// planner), in the SDK so each widget's menu in its own project builds from them: the Accounts block
+/// (<see cref="AccountMenuLines"/>) with each chosen account's calendars and their colours, and the birthdays switch.
 /// <para>
 /// Accounts are signed in from settings › Accounts, not here ([S-537] of the classic widgets): this lists
 /// the accounts already signed in that can feed the widget, and opens that page, so there is one place
@@ -38,51 +37,27 @@ public static class OfficeMenuLines
                 && (a.Calendars ?? []).SequenceEqual(b.Calendars ?? []);
     }
 
-    /// <summary>[S-7063] The signed-in accounts as the kit's account lines: the label, then the problem or the provider.</summary>
-    public static IReadOnlyList<KitAccountLine> Lines(IReadOnlyList<AccountInfo> accounts)
-    {
-        ArgumentNullException.ThrowIfNull(accounts);
-        return [.. accounts.Select(a => new KitAccountLine(a.Id, a.Label, a.Problem ?? ProviderCatalog.Of(a.Provider).Label.Text()))];
-    }
-
-    /// <summary>[S-561] [S-580] The Accounts submenu of an account widget over the accounts offering <paramref name="feature"/>.</summary>
-    public static SettingsLine Accounts(
-        WidgetMenuLines menu,
-        IReadOnlyList<AccountInfo> accounts,
-        string? glyph,
-        KitAccountWords words,
-        IReadOnlyList<string> chosenIds,
-        Action<List<string>> setIds)
-        => KitMenuLines.Accounts(menu, glyph, Lines(accounts), words, chosenIds, setIds);
-
     /// <summary>
-    /// [S-561] A calendar widget's Accounts submenu ([S-562]: "Every calendar account" or a choice),
-    /// then its Calendars ([S-567]: each chosen account's calendars, a switch each when there are
-    /// several, and a colour each, [S-566]), read through <paramref name="source"/> (the host's office
-    /// source, <see cref="SettingsHost.Office"/>). No Calendars line while no account is chosen.
+    /// [S-561] A calendar widget's Accounts block ([S-20030]), read through <paramref name="source"/> (the host's office
+    /// source, <see cref="SettingsHost.Office"/>): under each chosen account its calendars ([S-567]) and, [S-566], their
+    /// colours. One setting every calendar widget holds ([S-11753]): a group sets it once.
     /// </summary>
     /// <param name="colours">
-    /// [S-566] Whether the widget draws its events in their calendar's colour. Without (Next meeting)
-    /// there are no colour lines, and an account with one calendar has nothing to choose, so it is
-    /// left out, and the Calendars line with it when no chosen account has two ([S-6070]).
+    /// [S-566] Whether the widget draws its events in their calendar's colour. Without (the meetings) there are no colour
+    /// lines, and an account with one calendar has nothing under it ([S-6070]).
     /// </param>
-    public static IEnumerable<SettingsLine> CalendarAccounts(WidgetMenuLines menu, CalendarConfig config, IOfficeSource? source, bool colours = true)
+    public static SettingsLine CalendarAccounts(WidgetMenuLines menu, CalendarConfig config, IOfficeSource? source, bool colours = true)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        // [S-11753] The accounts and their calendars are one setting every calendar widget holds: a group sets them once.
         var accounts = source?.Accounts(HostFeatures.Calendar) ?? [];
-        yield return WidgetMenuLines.Shared(SharedSettings.CalendarAccounts, Accounts(menu, accounts, Glyphs.Contact,
-            new KitAccountWords(Str.WidgetsA_Calendar_NoAccount.Text(), Str.WidgetsA_Calendar_Settings_Every.Text()),
-            config.AccountIds, ids => config.AccountIds = ids));
-
-        if (source is null || CalendarsLine(menu, config, source, accounts, colours) is not { } calendars)
-        {
-            yield break;
-        }
-
-        yield return WidgetMenuLines.Shared(SharedSettings.CalendarAccounts, calendars);
+        var targets = CalendarRules.Targets(CalendarRules.SelectAccounts(config.AccountIds, [.. accounts.Select(a => a.Id)]), config.Calendars);
+        return WidgetMenuLines.Shared(SharedSettings.CalendarAccounts, AccountMenuLines.Block(menu,
+            new AccountBlock(HostFeatures.Calendar, [.. accounts.Select(AccountPick.Of)], AccountChoice.Of(config.AccountIds), choice => config.AccountIds = [.. choice.Ids])
+            {
+                Under = source is null ? null : account => Calendars(menu, config, source, account.Id, targets, colours),
+            }));
     }
 
     /// <summary>
@@ -113,54 +88,28 @@ public static class OfficeMenuLines
     }
 
     /// <summary>
-    /// [S-567] The Calendars submenu: the one chosen account's calendars straight in it, or a submenu
-    /// per chosen account. Each list is read through the source's cache ([S-3746]); until it has come
-    /// the account says it is looking, and a list that could not be read says why (the default
-    /// calendar is shown meanwhile).
+    /// [S-567] What stands under an account: its calendars, read through the source's cache ([S-3746]). Until they have come
+    /// it says it is looking, and a list that could not be read says why (the default calendar is shown meanwhile).
     /// </summary>
-    private static SettingsLine? CalendarsLine(WidgetMenuLines menu, CalendarConfig config, IOfficeSource source, IReadOnlyList<AccountInfo> accounts, bool colours)
+    private static IReadOnlyList<SettingsLine> Calendars(WidgetMenuLines menu, CalendarConfig config, IOfficeSource source, string accountId, IReadOnlyList<CalendarTarget> targets, bool colours)
     {
-        var selected = CalendarRules.SelectAccounts(config.AccountIds, [.. accounts.Select(a => a.Id)]);
-        if (selected.Count == 0)
-        {
-            return null;
-        }
-
-        var targets = CalendarRules.Targets(selected, config.Calendars);
         var loads = Listings.GetValue(source, _ => new MenuLoads<CalendarListing>(CalendarListing.Same));
-        var label = Str.WidgetsA_Calendar_Settings_Calendars.Text();
-
-        List<SettingsLine> Of(AccountInfo account)
+        var listing = loads.Read(accountId, menu, () => ListAsync(source, accountId));
+        if (listing.Value is { Calendars: { } calendars })
         {
-            var listing = loads.Read(account.Id, menu, () => ListAsync(source, account.Id));
-            if (listing.Value is not { Calendars: { } calendars })
-            {
-                var note = listing.Value?.Problem ?? (listing.Failed ? Str.WidgetsA_Calendar_Settings_ListFailed.Text() : Str.WidgetsA_Calendar_Settings_Listing.Text());
-                return [WidgetMenuLines.Note(note)];
-            }
-
-            return CalendarLines(menu, config, account.Id, calendars, targets, colours);
+            return CalendarLines(menu, config, accountId, calendars, targets, colours);
         }
 
-        // An account with nothing to choose (one calendar and no colours) has no line of its own.
-        var chosen = accounts.Where(a => selected.Contains(a.Id)).ToList();
-        var lines = chosen.Count == 1
-            ? Of(chosen[0])
-            : [.. chosen.Select(a => (Account: a, Lines: Of(a))).Where(a => a.Lines.Count > 0).Select(a => WidgetMenuLines.Submenu(null, a.Account.Label, a.Lines))];
-        return lines.Count == 0 ? null : WidgetMenuLines.Submenu(Glyphs.Calendar, label, lines);
+        return [WidgetMenuLines.Note(listing.Value?.Problem ?? (listing.Failed ? Str.WidgetsA_Calendar_Settings_ListFailed : Str.WidgetsA_Calendar_Settings_Listing).Text())];
     }
 
     /// <summary>
-    /// [S-567] One account's calendars: a switch each when there are several, then their colours
-    /// where the widget draws them (<paramref name="withColours"/>); nothing when there is nothing to choose.
+    /// [S-567] One account's calendars: where there are several, a Calendars line with a switch each and the shown ones'
+    /// colours where the widget draws them (<paramref name="withColours"/>); the only one's colour alone; nothing where there
+    /// is nothing to choose.
     /// </summary>
     private static List<SettingsLine> CalendarLines(WidgetMenuLines menu, CalendarConfig config, string accountId, IReadOnlyList<CalendarInfo> calendars, IReadOnlyList<CalendarTarget> targets, bool withColours)
     {
-        if (calendars.Count == 0)
-        {
-            return withColours ? [WidgetMenuLines.Note(Str.WidgetsA_Calendar_Settings_DefaultCalendar.Text())] : [];
-        }
-
         var colours = new List<SettingsLine>();
         IReadOnlyList<CalendarInfo> coloured = withColours ? calendars : [];
         foreach (var calendar in coloured)
@@ -185,7 +134,7 @@ public static class OfficeMenuLines
             }
         }
 
-        if (calendars.Count == 1)
+        if (calendars.Count < 2)
         {
             return colours;
         }
@@ -196,16 +145,20 @@ public static class OfficeMenuLines
             var calendarId = calendar.Id;
             lines.Add(menu.Toggle(null, calendar.Name, CalendarRules.IsCalendarShown(config.Calendars, accountId, calendar),
                 _ => config.Calendars = CalendarRules.ToggleCalendar(config.Calendars, accountId, calendarId, calendars))
-                with { Value = calendar.IsDefault ? Str.WidgetsA_Calendar_Settings_DefaultCalendar.Text() : null });
+                with { Key = calendarId, Value = calendar.IsDefault ? Str.WidgetsA_Calendar_Settings_DefaultCalendar.Text() : null });
         }
 
         if (colours.Count > 0)
         {
+            var heading = Str.WidgetsA_Calendar_Settings_Colors.Text();
             lines.Add(SettingsLine.Separator);
-            lines.Add(WidgetMenuLines.Submenu(null, Str.WidgetsA_Calendar_Settings_Colors.Text(), colours));
+            lines.Add(new SettingsHeading(heading, heading));
+
+            lines.AddRange(colours);
         }
 
-        return lines;
+        List<string> shown = [.. calendars.Where(c => CalendarRules.IsCalendarShown(config.Calendars, accountId, c)).Select(c => c.Name)];
+        return [WidgetMenuLines.Submenu(null, Str.WidgetsA_Calendar_Settings_Calendars.Text(), lines, value: AccountMenuLines.Part(shown, calendars.Count))];
     }
 
     /// <summary>
@@ -223,7 +176,7 @@ public static class OfficeMenuLines
 
         var chosen = config.CalendarColors.TryGetValue(key, out var hex) && CalendarRules.IsHexColor(hex) ? hex : string.Empty;
         return menu.Colour(text, chosen, value => config.CalendarColors = SetColour(config.CalendarColors, key, value), presets,
-            Str.WidgetsA_Calendar_Settings_ColorAuto.Text(), HexColor.TryParse(automatic, out _, out _, out _) ? automatic : null);
+            Str.WidgetsA_Calendar_Settings_ColorAuto.Text(), HexColor.TryParse(automatic, out _, out _, out _) ? automatic : null) with { Key = "colour/" + key };
     }
 
     /// <summary>[S-566] The colours after one is picked: a colour stored lower-case, Automatic (empty) taken out.</summary>

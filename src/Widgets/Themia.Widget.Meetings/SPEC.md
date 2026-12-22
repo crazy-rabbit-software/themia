@@ -77,8 +77,8 @@ What Next meeting and After this said that still holds, and what went:
 - **[S-4825]** On a view ([S-3300]), pointing at a meeting publishes `HoveredEvent`: the same event lights in the calendar
   widgets there; when another widget points at the Meeting's meeting its whole card takes the item layer's hover fill
   ([S-11903], [S-11962], [S-11963]), a list's item that meeting's item alone.
-- **[S-4826]** The calendar lines: the calendar widgets' **Accounts** and **Calendars** (`OfficeMenuLines.CalendarAccounts`,
-  [S-561]) without their colours (`colours: false`, [S-6070]); no birthdays line (never a meeting: `Repair` puts
+- **[S-4826]** First the calendar widgets' **Accounts** block, each account's **Calendars** under it (`OfficeMenuLines.CalendarAccounts`,
+  [S-561], [S-20030]) without their colours (`colours: false`, [S-6070]); no birthdays line (never a meeting: `Repair` puts
   `showBirthdays` back to false).
 - **[S-2041]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]):
   neither the Meeting nor the Meetings view is an `IWidgetOpens`. A meeting opens from its own click ([S-1268]) and Join

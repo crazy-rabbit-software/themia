@@ -226,8 +226,8 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
   **Agenda events** (1 to 100, asked for as text, [S-3726]), Rows and Lines ([S-11540]); the month's Events as
   ([S-11544]); the year's Day numbers ([S-11542]); the week strip's Rows ([S-11545], [S-19200]); the week and the week strip
   their **Starts on**. A day's and a week's hours, a week's days and a month day's events are the card's
-  ([S-14410]): no line. Then Appearance, the calendar widgets'
-  **Accounts** and **Calendars** (`OfficeMenuLines.CalendarAccounts`, [S-561]) and, after a divider,
+  ([S-14410]): no line. Then the calendar widgets'
+  **Accounts** block, each account's **Calendars** under it (`OfficeMenuLines.CalendarAccounts`, [S-561], [S-20030]) and, after a divider,
   **Show contact birthdays**, offered only while a chosen account has contacts to read them from
   (`OfficeMenuLines.OffersBirthdays`, [S-575], [S-6070]: a CalDAV calendar has no address book, and
   with no account there is nothing to read). A style laid out in weeks (month, week, year) follows
