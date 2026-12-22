@@ -526,7 +526,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   one row height).
 - **WR-115 Style and Appearance want better names in the settings.** 2026-12-22, the second point: "-how could we rename
   style and appearance to be more fitting in settings?"
-  Open the day it was said: a question to me, not an order. Names are proposed to him; no tab is renamed until he picks.
+  Answered the same day, of the names proposed: "content layout appearance is better. use this." and, asked whether the
+  three tabs are then Content, Layout and Appearance: "2. yes"
+  Meaning: the selection's page has the tabs **Content** (was Settings), **Layout** (was Style) and **Appearance**, for
+  every widget. WR-74's Style tab is the Layout tab.
 - **WR-116 A grid's items are the size of desktop icons, with their size selector.** 2026-12-22, the third point: "-the
   grid items should be redesigned, the should have the same size as the desktop icons (including the size selector that
   the ones on the desktop have as well)"
@@ -537,14 +540,47 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   select the item style, like Icon only, etc... (or the columns that are shown for example)" and, for all four: "implement
   this for the contacts only first. so that i can take a look and see how it is."
   Meaning: the first choice is the kind of list; what an item of that kind looks like is chosen after it (a grid's Icon
-  only, a table's columns). Built for Contacts alone until he has looked. Open: what "Vertical List" is beside "List";
-  asked, nothing is built for it until he says.
+  only, a table's columns). Asked what "Vertical List" is beside "List", he said the same day: "1. i meant horizontal
+  list." So the kinds are List, Horizontal list, Grid and Table. He has looked at Contacts; every list follows (WR-122).
+  My reading, not his words: a Horizontal list is one line of the grid's icon cells, left to right, with the grid's item
+  style and item size.
 - **WR-118 A header over items with a gap runs edge to edge.** 2026-12-22, while the four points were being built: "the
   header is also off when there is a space in the items. then the header should go edge to edge without any padding"
   Meaning: where a list's items stand apart (the gap between items is on, each item a card of its own), the header has
   no side padding: its title begins on the card's left edge, its search icon ends on the right edge and its line runs
   from edge to edge, in line with the items' cards. My reading, not his words: without the gap the header keeps its
-  inset, as the fence's has.
+  inset, as the fence's has. Confirmed as built the same day, asked whether the header should be a card instead: "3. no it
+  looks good how it is now in the contacts widget"
+- **WR-119 "Icon size" is called "Item size".** 2026-12-22, of the Contacts page: "the style tab: Icon size should be Item
+  Size."
+  Meaning: the line that sets how large a grid's (and a horizontal list's) items are reads "Item size", in every widget.
+- **WR-120 The kind of list is chosen from a dropdown.** 2026-12-22: "the list type should also be in a dropdown
+  selectable."
+  Meaning: a list widget's kind (WR-117) is a dropdown line, "List type". My reading, not his words: it takes the place of
+  the picture cards for list widgets, one path and not two, and is the first line of the Layout tab; a list with one kind
+  has no such line; a widget that is no list keeps its picture cards.
+- **WR-121 The gap is set on the Layout tab.** 2026-12-22: "the gap configuration should also go into the style tab."
+  Meaning: "Gap between items" stands on the Layout tab, not on Content. My reading, not his words: last there, after the
+  lines of the kind of list chosen.
+- **WR-122 Every list widget has this structure.** 2026-12-22: "now go ahead and apply this to all the other list widgets
+  as well." and, asked whether mail, notifications and tasks get the same: "4. yes"
+  Meaning: WR-114 and WR-117..WR-121 hold for every widget that lists items, not for Contacts alone. My reading, not his
+  words: a widget offers the kinds and lines its items can be drawn in, through one shared path.
+- **WR-123 Fences have this structure and their own item size and style.** 2026-12-22: "fences should also get this
+  structure." and "fences themselves should not follow the desktop icon size or style anymore. they should have their own."
+  Meaning: a fence's Layout tab is a list's (WR-122), and a fence keeps its own item size and item style; the desktop's
+  icon size and layout no longer reach into it.
+- **WR-124 No setting for how many rows or items a list shows.** 2026-12-22, looking at Contacts: "the settings like Rows
+  and People in contacts > settings, should be removed. people should always all be shown, the amount visible is always
+  just dictated by the size of the container/widget."
+  Meaning: a list holds all its items, and its size alone decides how many are visible. My reading, not his words: this
+  holds for every list widget, not only for Contacts, which he named; a new widget starts at a fixed size of its kind.
+- **WR-125 Choosing the accounts is the same everywhere.** 2026-12-22, the second paragraph: "to select from which accounts
+  to show what you should do that similarly everywhere. mail, contacts, tasks, etc. think of a system to do it and
+  implement it in one component to reuse for all of the account related widgets. right now they look too different from
+  each other."
+  Meaning: one shared accounts component, in the same place with the same look, in every account widget: mail, contacts,
+  tasks, calendar, meetings.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
