@@ -226,16 +226,15 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S20120_a_level_is_one_step_under_a_section_a_groups_head_and_the_row_it_belongs_to()
+    public void S20120_a_level_is_one_step_under_a_section_and_the_row_it_belongs_to()
     {
         static SettingsToggle Row(string key, bool inset = false) => new(key, key, null, true, _ => { }) { Inset = inset };
         SettingsLine[] rows =
         [
-            Row("a"), Row("a/of", inset: true), new SettingsHeading("h", "H") { Glyph = "g" }, Row("b"), Row("b/of", inset: true),
-            new SettingsSeparator("-"), Row("c"), new SettingsHeading("p", "P"), Row("d"),
+            Row("a"), Row("a/of", inset: true), new SettingsSeparator("-"), Row("b"), new SettingsHeading("p", "P"), Row("c"),
         ];
 
-        Assert.Equal([1, 2, 1, 2, 3, 1, 1, 1, 1], SettingsRows.Levels(rows, 1, SettingsRows.KindOf, l => l is SettingsHeading { Glyph: not null }, l => l.Inset));
+        Assert.Equal([1, 2, 1, 1, 1, 1], SettingsRows.Levels(rows, 1, l => l.Inset));
 
         // One step a level, from the words of a row on the page.
         Assert.Equal(ShellMetrics.Page.NameAt, ShellMetrics.Page.WordsAt(0));

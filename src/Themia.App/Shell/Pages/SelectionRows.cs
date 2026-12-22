@@ -54,8 +54,8 @@ internal sealed record SelectionCommands(
     public StyleGround? Looks { get; init; }
 }
 
-/// <summary>[S-3731] What the selected cards show while a value is tried: a scale or a fill not yet kept.</summary>
-internal sealed record CardPreview(double? Scale = null, FillChoice? Background = null, FillChoice? Items = null);
+/// <summary>[S-3731] What the selected cards show while a fill is tried, not yet kept.</summary>
+internal sealed record CardPreview(FillChoice? Background = null, FillChoice? Items = null);
 
 /// <summary>
 /// [S-2340]..[S-2343] [S-11754] [S-11755] The selection's page as rows, after Karpo's widget page

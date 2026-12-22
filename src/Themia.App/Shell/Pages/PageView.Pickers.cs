@@ -159,11 +159,11 @@ internal sealed partial class PageView
         var level = row.Level + 1;
         if (row.Kind == SettingsRowKind.Expander)
         {
-            // [S-2303] An expander's rows on its own card, one level in. [S-2349] Under a group's head (a heading with a glyph)
-            // its rows one more; [S-20037] a row belonging to the one before it (an account's calendars) one more too.
+            // [S-2303] An expander's rows on its own card, one level in; [S-20037] a row belonging to the one before it (an account's
+            // calendars) one more.
             var rows = new StackPanel();
             var inner = row.Rows ?? [];
-            var levels = SettingsRows.Levels(inner, level, r => r.Kind, r => r.Icon is not null, r => r.Inset);
+            var levels = SettingsRows.Levels(inner, level, r => r.Inset);
             for (var i = 0; i < inner.Count; i++)
             {
                 if (inner[i].Kind == SettingsRowKind.Break)

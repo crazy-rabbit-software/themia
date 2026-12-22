@@ -72,15 +72,9 @@ public abstract record SettingsLine(string Key)
 public sealed record SettingsSeparator(string Key) : SettingsLine(Key);
 
 /// <summary>
-/// [S-3740] A heading over a group (Karpo's): its words in the 12-DIP semibold, never picked. [S-2349] Inside a card one
-/// with a <see cref="Glyph"/> heads a group (Karpo's §685): its glyph and words a line of their own, the rows under it to
-/// the next heading or divider a step in.
+/// [S-3740] A heading over a group (Karpo's): its words semibold, never picked.
 /// </summary>
-public sealed record SettingsHeading(string Key, string Text) : SettingsLine(Key)
-{
-    /// <summary>[S-2349] The glyph of a group's head inside a card; null for a plain heading.</summary>
-    public string? Glyph { get; init; }
-}
+public sealed record SettingsHeading(string Key, string Text) : SettingsLine(Key);
 
 /// <summary>[S-3728] Words only, greyed, never clickable; nothing at all while <see cref="Text"/> is empty.</summary>
 public sealed record SettingsNote(string Key, string Text) : SettingsLine(Key)
@@ -151,9 +145,6 @@ public sealed record SettingsRadio(string Key, string Text, bool Holds, Action P
 /// <summary>[S-3718] A choice of one: a line whose submenu is its options, the one that holds at its end.</summary>
 public sealed record SettingsChoice(string Key, string Text, string? Glyph, IReadOnlyList<SettingsRadio> Options) : SettingsLine(Key)
 {
-    /// <summary>[S-3636] Lines its picker holds after its options (Custom…, asking for a value of its own).</summary>
-    public IReadOnlyList<SettingsLine> More { get; init; } = [];
-
     private readonly string? _value;
 
     /// <summary>

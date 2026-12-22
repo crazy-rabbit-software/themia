@@ -125,7 +125,6 @@ internal sealed partial class DesktopWindow
         foreach (var card in _cards.Where(c => ids.Contains(c.Model.Id, StringComparer.Ordinal)))
         {
             card.Preview(preview);
-            card.ApplyContentScale(ContentScale(card.Model, preview?.Scale));
         }
 
         _host.PreviewFenceItems(ids, preview?.Items);

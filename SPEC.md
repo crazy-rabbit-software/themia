@@ -2780,8 +2780,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   opens its card and unfolds it. A card's own lines carry no glyph of their setting (Karpo's §644), their names where
   their level's stand ([S-20120]); a mark of their own (a view's, `SettingsLine.Marked`, a colour, a picture, a file's icon) stays.
 - **[S-2349]** *(Retired by [S-20330]..[S-20333] (2026-12-22): a display's view bar is a switch with its rows a step in under it,
-  and the views on it a list of their own, no headings with a glyph and nothing greyed under them. A heading with a glyph
-  (`SettingsHeading.Glyph`) still sets the rows under it a step in, `ShellMetrics.Page.IndentStep`.)*
+  and the views on it a list of their own, no headings with a glyph and nothing greyed under them. A heading has no glyph any more.)*
 - **[S-20330]** **The Displays page by levels** (owner, 2026-12-22, WR-138): a display's card is named by the display, its resolution
   alone under it (with "Themia is off here" while it is), **This display** at its end on the page's own; neither its scale nor
   its view is said there again, both stand in the card. Test `DisplayMenuTests.S20330_`.

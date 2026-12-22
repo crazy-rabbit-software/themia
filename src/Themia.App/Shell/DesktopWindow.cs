@@ -304,10 +304,10 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     /// scale times the widget's own; a desktop icon none ([S-5593]: <see cref="WidgetScale.For"/>). Content only —
     /// a widget's cell stays where it is and the same size.
     /// </summary>
-    private double ContentScale(WidgetInstance widget, double? previewed = null)
+    private double ContentScale(WidgetInstance widget)
     {
         var display = _host.State.MonitorScales.TryGetValue(_monitor.Id, out var own) ? own : 1.0;
-        return WidgetScale.For(widget, display, previewed);
+        return WidgetScale.For(widget, display);
     }
 
     /// <summary>[S-2444] The content scale a widget of this display is drawn at: what its sizing is multiplied by.</summary>

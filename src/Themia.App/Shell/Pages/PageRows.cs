@@ -115,7 +115,6 @@ internal static class PageRows
     /// <summary>The glyph a line's icon is drawn from; null for none.</summary>
     private static string? GlyphOf(SettingsLine line) => line switch
     {
-        SettingsHeading l => l.Glyph,
         SettingsReading l => l.Glyph,
         SettingsToggle l => l.Glyph,
         SettingsRadio l => l.Glyph,
@@ -156,7 +155,7 @@ internal static class PageRows
         return line switch
         {
             SettingsSeparator => row,
-            SettingsHeading heading => row with { Text = heading.Text, Icon = IconOf(heading.Glyph, null) },
+            SettingsHeading heading => row with { Text = heading.Text },
             SettingsNote note => row with { Text = note.Text, Danger = note.Critical, Busy = note.Busy },
             SettingsReading reading => row with
             {
@@ -194,9 +193,7 @@ internal static class PageRows
                 Text = choice.Text,
                 Value = choice.Value,
                 Icon = Icon(choice.Glyph),
-
-                // [S-3636] What its picker holds after its options (Custom…) follows them.
-                Rows = Under([.. choice.Options, .. choice.More], key),
+                Rows = Under(choice.Options, key),
                 Filter = choice.Filter,
             },
             SettingsSlider slider => row with

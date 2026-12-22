@@ -87,7 +87,7 @@ internal static class LineReads
         public IReadOnlyList<SettingsLine>? Children => line switch
         {
             SettingsSubmenu l => l.Lines,
-            SettingsChoice l => [.. l.Options, .. l.More],
+            SettingsChoice l => l.Options,
             SettingsTicks l => l.Lines,
             _ => null,
         };
