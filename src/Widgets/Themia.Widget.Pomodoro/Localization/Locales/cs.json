@@ -9,6 +9,5 @@
   "widgetsC.pomodoro.next": "Další: {phase} {time}",
   "widgetsC.pomodoro.pause": "Pozastavit",
   "widgetsC.pomodoro.skip": "Přeskočit na další fázi",
-  "widgetsC.pomodoro.start": "Spustit",
-  "widgetsC.pomodoro.minutesUnit": " min"
+  "widgetsC.pomodoro.start": "Spustit"
 }

@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "Susunod: {phase} {time}",
   "widgetsC.pomodoro.pause": "I-pause",
   "widgetsC.pomodoro.skip": "Lumaktaw sa susunod na yugto",
-  "widgetsC.pomodoro.start": "Simulan",
-  "widgetsC.pomodoro.minutesUnit": " min"
+  "widgetsC.pomodoro.start": "Simulan"
 }

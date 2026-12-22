@@ -27,7 +27,6 @@
   "widgetsC.pomodoro.pause": "Pause",
   "widgetsC.pomodoro.skip": "Skip to the next phase",
   "widgetsC.pomodoro.start": "Start",
-  "widgetsC.pomodoro.minutesUnit": " min",
   "pomodoro.phases.label": "Phases",
   "pomodoro.phases.empty": "No phases",
   "pomodoro.phases.item": "{phase} · {length}",

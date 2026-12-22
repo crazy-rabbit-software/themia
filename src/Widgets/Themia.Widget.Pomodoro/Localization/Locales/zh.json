@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "下一个：{phase} {time}",
   "widgetsC.pomodoro.pause": "暂停",
   "widgetsC.pomodoro.skip": "跳到下一阶段",
-  "widgetsC.pomodoro.start": "开始",
-  "widgetsC.pomodoro.minutesUnit": " 分钟"
+  "widgetsC.pomodoro.start": "开始"
 }

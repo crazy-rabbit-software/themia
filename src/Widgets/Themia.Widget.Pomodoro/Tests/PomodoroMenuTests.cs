@@ -45,6 +45,31 @@ public sealed class PomodoroMenuTests
         => Assert.DoesNotContain(Build(new PomodoroConfig { Sound = AlarmSound.Off }).Lines, l => l.Text == PomodoroStr.Pomodoro_AlarmVolume_Label.Text());
 
     [Fact]
+    public void S20395_a_phase_keeps_its_line_as_its_length_is_stepped()
+    {
+        // Known by its words, every "Focus · 25 min" opened at once, and the one open closed at the first step.
+        var config = new PomodoroConfig();
+        IReadOnlyList<SettingsLine> Lines() => [.. PomodoroMenu.Phases(new WidgetMenuLines(() => { }), config).Children!.OfType<SettingsSubmenu>()];
+        var before = Lines();
+        Assert.Equal(before.Count, before.Select(l => l.Key).Distinct().Count());
+
+        before[0].Children!.OfType<SettingsDuration>().Single().Set(26);
+
+        Assert.NotEqual(before[0].Text, Lines()[0].Text);
+        Assert.Equal(before.Select(l => l.Key), Lines().Select(l => l.Key));
+    }
+
+    [Fact]
+    public void S20395_the_alarms_volume_is_a_slider_in_tens()
+    {
+        var config = new PomodoroConfig();
+        var volume = Assert.IsType<SettingsSlider>(Build(config).Lines.Single(l => l.Text == PomodoroStr.Pomodoro_AlarmVolume_Label.Text()));
+
+        Assert.False(volume.Free);
+        Assert.Equal((0, 100, 10), (volume.Min, volume.Max, volume.Step));
+    }
+
+    [Fact]
     public void S8112_each_phase_is_a_line_of_its_name_and_length_in_order_and_reorders()
     {
         var items = Items(PhasesLine(new PomodoroConfig()));
@@ -91,10 +116,11 @@ public sealed class PomodoroMenuTests
         Assert.Equal(1, _saves);
 
         var length = item.Children!.Single(l => l.Text == PomodoroStr.Pomodoro_Phase_Duration.Text());
-        Assert.Equal(PomodoroMenu.Minutes(5), length.Value);
-        var ask = Typed.Ask(length);
-        Assert.NotNull(ask.Refuse("short"));
-        ask.Done("12");
+        // [S-20395] A length of time: a number and its unit in one box.
+        var duration = Assert.IsType<SettingsDuration>(length);
+        Assert.Equal(PomodoroMenu.Minutes(5), duration.Shown);
+        Assert.Equal((1, 180, DurationUnit.Minutes), (duration.Min, duration.Max, duration.Unit));
+        duration.Set(12);
         Assert.Equal(12, config.Phases[1].Minutes);
         Assert.Equal(2, _saves);
     }
@@ -103,7 +129,7 @@ public sealed class PomodoroMenuTests
     public void S8112_a_length_out_of_range_on_disk_shows_the_one_in_use()
     {
         var config = new PomodoroConfig { Phases = [new() { Kind = PomodoroPhaseKind.Focus, Minutes = 900 }] };
-        Assert.Equal("Focus · 180 min", Items(PhasesLine(config))[0].Text);
+        Assert.Equal("Focus · 3h 0m", Items(PhasesLine(config))[0].Text);
     }
 
     [Fact]

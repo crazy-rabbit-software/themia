@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "পরবর্তী: {phase} {time}",
   "widgetsC.pomodoro.pause": "বিরতি",
   "widgetsC.pomodoro.skip": "পরের ধাপে যান",
-  "widgetsC.pomodoro.start": "শুরু",
-  "widgetsC.pomodoro.minutesUnit": " মি"
+  "widgetsC.pomodoro.start": "শুরু"
 }

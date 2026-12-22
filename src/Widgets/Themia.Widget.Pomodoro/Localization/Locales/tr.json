@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "Sıradaki: {phase} {time}",
   "widgetsC.pomodoro.pause": "Duraklat",
   "widgetsC.pomodoro.skip": "Sonraki aşamaya geç",
-  "widgetsC.pomodoro.start": "Başlat",
-  "widgetsC.pomodoro.minutesUnit": " dk"
+  "widgetsC.pomodoro.start": "Başlat"
 }

@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "അടുത്തത്: {phase} {time}",
   "widgetsC.pomodoro.pause": "താൽക്കാലികമായി നിർത്തുക",
   "widgetsC.pomodoro.skip": "അടുത്ത ഘട്ടത്തിലേക്ക് പോകുക",
-  "widgetsC.pomodoro.start": "ആരംഭിക്കുക",
-  "widgetsC.pomodoro.minutesUnit": " മി"
+  "widgetsC.pomodoro.start": "ആരംഭിക്കുക"
 }

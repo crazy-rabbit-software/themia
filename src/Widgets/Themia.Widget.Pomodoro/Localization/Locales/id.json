@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "Berikutnya: {phase} {time}",
   "widgetsC.pomodoro.pause": "Jeda",
   "widgetsC.pomodoro.skip": "Lewati ke fase berikutnya",
-  "widgetsC.pomodoro.start": "Mulai",
-  "widgetsC.pomodoro.minutesUnit": " mnt"
+  "widgetsC.pomodoro.start": "Mulai"
 }
