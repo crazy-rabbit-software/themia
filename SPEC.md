@@ -576,7 +576,7 @@ Owning files: `Themia.Core/Widgets/WidgetLiveness.cs`, `Themia.Core/Widgets/Fold
   ([S-2854]) is **parked**: built, never attached, so it polls nothing, ticks nothing and logs nothing, and a fresh view
   is attached once the location comes; a parked view hears no config, no size, no keys and offers no context
   actions. A widget whose view draws its own Set up line or waiting look (`ISetupRule.SetsUpInPlace`: the calendar's
-  in its period line's place, [S-12832]; an own desktop icon that opens nothing yet and takes the drop that sets it
+  under its head, [S-12832]; an own desktop icon that opens nothing yet and takes the drop that sets it
   up, [S-9511]) gets **no line from the card**. A view acquires nothing in its
   constructor that only Detach releases (a timer's Tick roots the view from the native side): such
   subscriptions are made in Attach. A routed handler (`AddHandler`) is removed with the delegate object it was added
@@ -1275,10 +1275,10 @@ module author's guide is docs/WIDGET-KIT.md 16.
   (`LineRules`). Parts stand 4 apart, buttons side by side, a last button's glyph on the inset. A part
   with nothing to say now is not wanted and takes no room (`LineParts.Want`); a line with no label and
   no part wanted is collapsed.
-- **[S-16232]** **A pair of line buttons gives way together.** Back and forward on a line (the calendar's period line)
+- **[S-16232]** **A pair of line buttons gives way together.** Back and forward on a line (the calendar's head, [S-20231])
   are a pair (`LinePart.Paired`, `LineParts.ButtonsPaired`): on a card too narrow for both, both give way, never one arrow
   alone that pages one way only (found at the calendar's least width, 2026-11-22). Unpaired buttons still give way the last
-  first. The calendar's line also cuts its name with the ellipsis before the pair goes (`LineParts.NameGivesWayFirst`):
+  first. The calendar's head also cuts its title with the ellipsis before the pair goes (`LineParts.NameGivesWayFirst`):
   "Nov…" with both arrows, the arrows giving way only where they alone do not fit. Test `FamilyBlockRulesTests.S16232_`.
 - **[S-2260]** *(Retired by [S-12480]: no header names the widget; the place is the group's Header widget's, [S-12801], [S-9604].)* **A header names the widget; the place or the device trails.** The name is what the
   widget is (its module's name: "Sun", "Moon", "Weather", "Forecast", "Rain next hour", "Air quality",
@@ -1328,7 +1328,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   Debug) draws every such box open over its rest state at the kind's min, natural and max and judges every text, glyph,
   picture, row and list viewport (`InlineFit.Judge`). **A search opened on demand** (coordinator, the same day, on the
   owner's rule: "opening a search must not push the list") is the head's ([S-18803]): on the fence, the folder, contacts,
-  email and tasks the search icon opens the one inline box in the head's title's box (the head keeps its height and its
+  email, tasks, notes and the calendar the search icon opens the one inline box in the head's title's box (the head keeps its height and its
   parts, the items their places). Typing filters the rows in place (what they say changes, never where they stand),
   closing gives the title back; the check judges each open, typed in and closed again (filtered rows: each row drawn on a
   row's place; a list's foot, its add row, stays drawn while rows are shown, where it stood on the card's foot ([S-3850]),
@@ -10401,7 +10401,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   natural share of it), the seven columns with its width, and the type grows with the cells: each week and the
   weekday line is laid out in its row shrunk by the lesser of the two growths and drawn larger by as much
   (`ScaleBox`), so the day numbers, the dots and the chips grow with the cells and never past them. At the natural
-  box nothing grows. The period line over the month is a tool line ([S-12481]) and keeps its size. Renders
+  box nothing grows. The head over the month (root [S-18800]) keeps its size. Renders
   `--render widget calendar --state sample --sizes range` and `--sizes 300x400,520x600,900x300`.
 - **[S-12810]** **The drive widget shows the drive's own icon** (owner, 2026-11-19: "the drive widget should show the
   windows drive icon. also add one for network drives / bake it into the same if possible"). The share leads with
@@ -10787,7 +10787,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   bar in its calendar's colour, a meeting its dot, start and title; "+k" on the number's line), its dots where it has
   not, its number alone on a day of nothing; the number grows with the cell (as large as what the chips or dots leave of
   its height and half its width allow). Without an account it keeps its face (WR-10): the month with today marked under
-  its own compact Set up row in the period line's place (`CalendarConfig.SetsUpInPlace`); an account gone or a problem
+  its own Set up row under its head (`CalendarConfig.SetsUpInPlace`); an account gone or a problem
   the same row. Tests `MonthLayoutTests.S11544_`.
 - **[S-12833]** **A face that scales scales down too** (owner, 2026-11-19: "you should be able to make the clock even
   smaller than it is right now. for the widgets that can scale there should basically be no lower limit except for one
@@ -10989,7 +10989,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
 - **[S-17941]** **The state's rows are the list's own rows** *(retired 2026-12-10)*: the message stands in place of the rows
   (WR-44); no placeholder rows are drawn under it.
 - **[S-14260]** **A list's state stands in place of the list** ([S-18670]): the message in the list's box, under a tool line
-  from its foot (the folder's, the calendar's day under its period line). Before 2026-12-10 it stood inside a row of the list
+  from its foot (the folder's, the calendar's day under its head). Before 2026-12-10 it stood inside a row of the list
   (owner, 2026-11-19, WR-3), retired by WR-44.
 - **[S-12816]** **The pointer never changes a widget's layout** (owner, 2026-11-19: "some widgets like the now playing
   scrubber changes text sizes when hovering over it with the mouse … this should not be"). Hover and press are paint:
@@ -17456,10 +17456,12 @@ item base's machinery above draws them; what each base is stands in one place, t
 
 The owner, 2026-12-17 (WR-108): "the contacts should have the same design as the fences, they should have a header as the
 fences do, then there should be the search icon on the right which turns the header into the search input. same with search
-for fences and folder portals. implement the same for the email and task as well." His exception, for these five kinds, to
+for fences and folder portals. implement the same for the email and task as well."; 2026-12-22: "notes and calendar should get
+the same header as the list widgets."; "scratchpad should also get the header". His exception, for these kinds, to
 "no card header" ([S-12480]); every other kind keeps none. The rules are the SDK's `Themia.Sdk/Bases/Head` (`HeadLayout`,
 `HeadSearch`, pure), the view `Themia.Sdk.WinUI/Bases/Head/HeadView`; the kinds that have it: the fence, the folder, contacts,
-email and tasks.
+email, tasks, notes, the calendar's six kinds and the scratchpad (its title alone: owner, 2026-12-22: "not all of the headers have
+to implement search.", `HeadView.Searchable`).
 
 - **[S-18800]** **The head is the fence's title bar**: one row on the card's top edge, the fence's 28 grown to whole grid
   cells (`HeadLayout.Height`: 30 on the default grid; a fence's its display's title rows, [S-13040]), the title in Body Strong

@@ -371,7 +371,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   carried besides a name lives in the widget's own content: the sources' state as `KitStatus` over the
   content's top end, tools as a `ToolLine` (the content's first row, counted in the sizing), whole-widget
   commands on the card menu. Never add a header-like row, title or `SetHeaderTitle`-style hook back. The one exception (owner
-  2026-12-17, WR-108): the fence, the folder, contacts, email and tasks draw the head base (`Bases/Head`, SPEC [S-18800]..[S-18805]),
+  2026-12-17, WR-108): the fence, the folder, contacts, email, tasks, notes, the calendar and the scratchpad draw the head base (`Bases/Head`, SPEC [S-18800]..[S-18805]),
   the fence's title bar with the search icon at its end, and no other kind gets it.
   **No context in a widget, no extra band** ([S-12800]..[S-12803]; owner 2026-11-17): a widget never names
   what a Header over its group says once (place, account, device or host, a list's or feed's name, its own kind's

@@ -74,6 +74,13 @@ internal static class InlineCheckRender
         ("email", null, "sample", "title", Judged.Open),
         ("tasks", null, "sample", "title", Judged.Open),
 
+        // [S-20232] [S-20237] The calendar and a note: typed in, their body is another list, so it is not judged as a filter.
+        ("calendar", null, "sample", "search", Judged.Open),
+        ("calendar", null, "sample", "searchClosed", Judged.Closed),
+        ("notes", null, "sample", "search", Judged.Open),
+        ("notes", null, "sample", "searchClosed", Judged.Closed),
+        ("notes", null, "sample", "title", Judged.Open),
+
         // [S-3850] The add row on the card's foot with none, a few and more rows than fit, and under a section (WR-110).
         ("tasks", null, "few", "few", Judged.Rests),
         ("tasks", null, "empty", "empty", Judged.Rests),
