@@ -103,12 +103,12 @@ public sealed class CalendarMenuTests
     }
 
     [Fact]
-    public void S7513_the_first_level_is_appearance_the_accounts_and_calendars_then_after_a_divider_birthdays()
+    public void S7513_the_first_level_is_the_accounts_with_their_calendars_then_after_a_divider_birthdays()
     {
         var lines = Build(new CalendarWidgetConfig());
 
         Assert.Equal(
-            [Str.WidgetUi_AccountsLabel.Text(), Str.WidgetsA_Calendar_Settings_Calendars.Text(), string.Empty, Str.Calendar_ShowBirthdays_Label.Text()],
+            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, Str.Calendar_ShowBirthdays_Label.Text()],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
     }
 
