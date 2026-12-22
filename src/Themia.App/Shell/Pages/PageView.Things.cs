@@ -107,7 +107,7 @@ internal sealed partial class PageView
             {
                 _preview = row.Picker?.Invoke();
 
-                // [S-2380] [S-2361] The Style tab's pictures pick through this drawing's rows, bound late: never a model's before.
+                // [S-2380] [S-2361] The Layout tab's pictures pick through this drawing's rows, bound late: never a model's before.
                 if (row.Looks is not null && _preview is IPagePreview built)
                 {
                     built.Show(row);

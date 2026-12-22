@@ -46,7 +46,7 @@ internal sealed partial class DesktopWindow
     {
         SharedLines = SharedLinesOf,
 
-        // [S-2380] The Style tab pictures the first selected widget as it is now, on this display's grid, in the design as it stands.
+        // [S-2380] The Layout tab pictures the first selected widget as it is now, on this display's grid, in the design as it stands.
         Subject = () => Layout.Widgets.FirstOrDefault(w => ids.Contains(w.Id, StringComparer.Ordinal)),
         // [S-19302] On the display's own grid, at no view's zoom: a picture on a page.
         Looks = new StyleGround(Metrics.Local(), () => _host.State.Design),

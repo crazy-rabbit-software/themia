@@ -2789,11 +2789,14 @@ Since 2026-11-12 (SPEC "EDITBAR-PAGES", [S-2300]..[S-2343]) the selection is an 
 Karpo's command bar, and its options its **page**: a flyout hung from that entry, drawn as Windows'
 settings cards by the one page view (`src/Themia.App/Shell/Pages/`) that draws the app's own pages
 (General, Accounts, Display, Views, Appearance). The page is a header card (the kind's tile, the name,
-Cut / Copy / Remove), then three tabs: **Content** (What it shows: the widget's `Lines`), **Layout**, second
-(since 2026-12-11, WR-74, [S-2378]..[S-2380]: only where the kind has looks to choose, an `IStyled` config with two
-styles or more or a single item's base, `ItemMenuLines.Base`; every look pictured as this widget's own card in it,
-the held one marked, a click picks it; under the pictures the widget's `StyleLines`) and **Appearance** (the card's
-own look). The host draws the Layout tab from the config alone: a module adds no style line, and its base line
+Cut / Copy / Remove), then three tabs ([S-19920]): **Content** (What it shows: the widget's `Lines`), **Layout**, second and on every page
+([S-2378]..[S-2380], [S-20051]), and **Appearance** (the card's
+own look). The Layout tab, from its top: a list config (`IListLayout`) with two kinds of list or more has the dropdown
+**List type** (`SelectionPage.ListType`, [S-19926]); any other kind with looks to choose (an `IStyled` config with two styles
+or more, or a single item's base, `ItemMenuLines.Base`) has every look pictured as this widget's own card in it, the held
+one marked, a click picks it; then the widget's `StyleLines` (a list's from `ListLayoutLines.Add`, [S-19927], its own layout
+lines after them); last **Background**, Card or Transparent ([S-20051]). The host draws List type, the pictures and
+Background from the config alone: a module adds no style line, and its base line
 (marked `SharedSettings.ItemBase`) is taken out of its `Lines` onto the Layout tab. A row is 48 tall (60 with a caption); a
 card opens one level inside it (a choice, a colour, a lookup, a group of lines), never a third; a line
 of text asked or an "are you sure?" opens in place in its own card, never a page of its own ([S-2351]). A
@@ -2829,8 +2832,8 @@ change, so a closure may keep the value it was built with.
 | a group | `WidgetMenuLines.Submenu(glyph, text, lines)`, `ItemMenuEntry.Separator` | an expander card (its lines inside it); a separator ends a card |
 | the accounts it reads (add or manage one) | `menu.AccountsLine(glyph, text)` | a link row: its icon and words, "open in new window" after it, no chevron; a pick closes the menu and opens ⚙ › Accounts ([S-3749]); it changes and saves nothing. A setting the widget merely follows (the time format, the start of the week, the temperature unit, an update interval) gets no line and no link: the widget just follows it ([S-3590]) |
 
-Where lines go: `menu.StyleLines` (on the Layout tab, under the looks' pictures; a kind of one look shows
-them first on Content) for what only the current look draws, `menu.Lines` for the
+Where lines go: `menu.StyleLines` (on the Layout tab, under the looks' pictures or a list's List type; a kind of one look has
+them first there) for what only the current look draws, `menu.Lines` for the
 rest, in groups the widget marks with `ItemMenuEntry.Separator` (the host parts the cards there).
 The host draws the Header section (title and positions) for every widget that can have a header and
 the card's Appearance section ([S-2342]): a widget never places them. Something the vocabulary lacks is an SDK change first, in its own commit, with tests
@@ -2839,7 +2842,7 @@ in `tests/Themia.Modules.Tests/WidgetMenuLinesTests.cs`, rendered in `--render e
 
 ### 15.2 The rules
 
-- **StyleLines for what the look draws.** An option only some styles draw goes under Style, guarded
+- **StyleLines for what the look draws.** An option only some styles draw goes on the Layout tab, guarded
   by the config's `Offers(setting)` ([S-6070], `IShownSettings<T>`), so a style that does not draw it
   never shows it (Folder: its columns in Details). A piece of the face shown or left out is a part (15.3), never a
   switch of its own.
@@ -2864,7 +2867,7 @@ in `tests/Themia.Modules.Tests/WidgetMenuLinesTests.cs`, rendered in `--render e
 - **Dead strings go.** A locale key nothing reads any more is removed from all 30 locale files of
   its area. New words go into `en.json` and its `$englishOnly` list.
 - **Tests in the module's `Tests/`**, named after its own SPEC tags (`S9509_…`, see
-  `OwnIconMenuTests`, `ClockMenuTests`): what each style offers under Style, the first level's
+  `OwnIconMenuTests`, `ClockMenuTests`): what each style offers on the Layout tab, the Content tab's
   order, what a click sets and that it saves once, that picking the current value saves nothing, and
   the `refuse` checks of every typed value.
 - **The module's `SPEC.md`** says its options are on the properties menu ([S-3719], with the date of
@@ -2894,7 +2897,7 @@ that is compile save". SPEC PARTS, [S-19000]..[S-19018].
   from the config's `Repair` (unknown or repeated names dropped with a note), `Initial<T, TTable>()` a new card's list;
   `Clone` copies the list (`[.. HiddenParts ?? []]`).
 - **The menu is one call.** `PartLines.Add<TPart, TTable>(menu, config)` adds one card per group with an offered part to
-  `menu.StyleLines` (on the Layout tab for a styled kind, at the top of Content otherwise), each part a switch in it. An
+  `menu.StyleLines` (on the Layout tab), each part a switch in it. An
   item list keeps its reorderable checklist (`ItemMenuLines.Parts`) over the same contract and `ItemParts`' words.
 - **A kit list derives its fields.** Its `IKitConfig.Shows` (`KitShow`) is computed from `PartRules.Shows`; the kit has no
   switch line of its own (RSS is the reference).

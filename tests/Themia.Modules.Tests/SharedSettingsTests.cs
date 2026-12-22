@@ -281,13 +281,13 @@ public sealed class SharedSettingsTests
         ((Themia.Sdk.Bases.IItemBase)view.Find("b2")!.Config).Base = Themia.Sdk.Bases.ItemBase.Tile;
         var state = new AppState { Views = [view] };
 
-        // One widget whose item base is its look: the Style tab holds it, read as the widget holds it.
+        // One widget whose item base is its look: the Layout tab holds it, read as the widget holds it.
         var one = SelectionPage.Of(state, Selecting(view, "b1"), view.OnlyLayout())!;
         Assert.Equal(new WidgetId("battery"), one.Offer.BaseKind);
         Assert.Equal(Themia.Sdk.Bases.ItemBase.Row, one.Offer.Base);
         Assert.Contains(SelectionSection.Style, SelectionPage.Sections(one, ownLines: true));
 
-        // Several of that kind: the base on the Style tab (Mixed while they differ), not under For all of them.
+        // Several of that kind: the base on the Layout tab (Mixed while they differ), not under For all of them.
         var two = SelectionPage.Of(state, Selecting(view, "b1", "b2"), view.OnlyLayout())!;
         Assert.Null(two.Offer.Base);
         Assert.Equal(SharedSettings.ItemBase, two.BaseRow?.Setting);
@@ -295,7 +295,7 @@ public sealed class SharedSettingsTests
         Assert.DoesNotContain(two.Shared, r => r.Setting == SharedSettings.ItemBase);
         Assert.Contains(SelectionSection.Style, SelectionPage.Sections(two, ownLines: true));
 
-        // Several kinds that share it: the base one of what they share, never a look on the Style tab.
+        // Several kinds that share it: the base one of what they share, never a look on the Layout tab.
         var kinds = SelectionPage.Of(state, Selecting(view, "b1", "bin"), view.OnlyLayout())!;
         Assert.Null(kinds.Offer.BaseKind);
         Assert.Null(kinds.BaseRow);

@@ -99,7 +99,7 @@ internal static partial class UiBench
             host.Select(clock);
             await probe.Settle().ConfigureAwait(true);
             await probe.Pair("selection page (1): close by entry", "selection page (1): open by entry", () => Click(root, "selection"), () => Click(root, "selection"), repeat, Say).ConfigureAwait(true);
-            await probe.Pair("selection page (1): Appearance tab", "selection page (1): Settings tab", () => Tab(root, 1), () => Tab(root, 0), repeat, Say).ConfigureAwait(true);
+            await probe.Pair("selection page (1): second tab", "selection page (1): first tab", () => Tab(root, 1), () => Tab(root, 0), repeat, Say).ConfigureAwait(true);
 
             // Several widgets: the page of several.
             host.Select(null);
@@ -111,7 +111,7 @@ internal static partial class UiBench
             await probe.Pair("selection page (3): close by entry", "selection page (3): open by entry", () => Click(root, "selection"), () => Click(root, "selection"), repeat, Say).ConfigureAwait(true);
             if (All<PageTabButton>(root).Count() > 1)
             {
-                await probe.Pair("selection page (3): Appearance tab", "selection page (3): Settings tab", () => Tab(root, 1), () => Tab(root, 0), repeat, Say).ConfigureAwait(true);
+                await probe.Pair("selection page (3): second tab", "selection page (3): first tab", () => Tab(root, 1), () => Tab(root, 0), repeat, Say).ConfigureAwait(true);
             }
 
             host.Select(null);

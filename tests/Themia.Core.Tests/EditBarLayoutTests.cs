@@ -325,16 +325,16 @@ public sealed class EditBarLayoutTests
         var styled = new QuickSetOffer(1, null, "w", Clock, StyleKind: Clock, Style: 0);
         var one = new SelectionModel(SelectionKind.One, styled, []);
 
-        // The style and what that look draws stand on the Style tab; Settings holds the widget's own lines alone.
+        // The style and what that look draws stand on the Layout tab; Content holds the widget's own lines alone.
         Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(one, ownLines: true));
         var tabs = SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: true));
         Assert.Equal([SelectionTab.Settings, SelectionTab.Style, SelectionTab.Appearance], tabs.Select(t => t.Tab));
         Assert.Equal([SelectionSection.Style], tabs[1].Sections);
 
-        // No lines of its own: no Settings tab, the Style tab first.
+        // No lines of its own: no Content tab, the Layout tab first.
         Assert.Equal([SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: false)).Select(t => t.Tab));
 
-        // A single item's base is its look to choose ([S-18645]): a Style tab too.
+        // A single item's base is its look to choose ([S-18645]): a Layout tab too.
         var based = new SelectionModel(SelectionKind.One, new QuickSetOffer(1, null, "w", Clock) { BaseKind = Clock }, []);
         Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(based, ownLines: true));
 
@@ -377,18 +377,18 @@ public sealed class EditBarLayoutTests
         var group = new SelectionModel(SelectionKind.Several, new QuickSetOffer(2, null, null, null), place);
         var bare = new SelectionModel(SelectionKind.Several, new QuickSetOffer(2, null, null, null), []);
 
-        // One widget: what it shows on Settings, what it stands on on Style, its dress on Appearance.
+        // One widget: what it shows on Content, what it stands on on Layout, its dress on Appearance.
         var tabs = SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: true));
         Assert.Equal([SelectionTab.Settings, SelectionTab.Style, SelectionTab.Appearance], tabs.Select(t => t.Tab));
         Assert.Equal([SelectionSection.Shows], tabs[0].Sections);
         Assert.Equal([SelectionSection.Appearance], tabs[2].Sections);
 
-        // Several: For all of them on Settings, the look on Appearance.
+        // Several: For all of them on Content, the look on Appearance.
         var grouped = SelectionPage.Tabs(SelectionPage.Sections(group, ownLines: true));
         Assert.Equal([SelectionSection.Shared], grouped[0].Sections);
         Assert.Equal(SelectionTab.Appearance, grouped[2].Tab);
 
-        // Nothing of their own to set: Style and Appearance.
+        // Nothing of their own to set: Layout and Appearance.
         Assert.Equal([SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(bare, ownLines: true)).Select(t => t.Tab));
         Assert.All(Enum.GetValues<SelectionSection>(), s => Assert.Equal(
             s switch { SelectionSection.Appearance => SelectionTab.Appearance, SelectionSection.Style => SelectionTab.Style, _ => SelectionTab.Settings },

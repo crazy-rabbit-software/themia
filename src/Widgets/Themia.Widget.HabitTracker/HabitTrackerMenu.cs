@@ -13,7 +13,7 @@ using Themia.Sdk.Parts;
 namespace Themia.App.Shell.Config;
 
 /// <summary>
-/// [S-1429] The Habits widget's options, all on its page ([S-3719]): under Style its parts (the run and the history dots,
+/// [S-1429] The Habits widget's options, all on its page ([S-3719]): on the Layout tab its parts (the run and the history dots,
 /// [S-11531]), the run's words while the run shows and the lines; then Appearance ([S-3723]), and in groups apart which
 /// list it shows (and the lists themselves, the habit widgets' one <see cref="HabitMenuLines"/>), how often its boxes
 /// clear, and the data folder where the lists have a file. It has no settings page.

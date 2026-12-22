@@ -54,7 +54,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-11203]** Converted to the sizing ([S-2438]), not split: a file browser keeps a **free size**, 220..800
   wide and 160..640 high (`FolderLayout.Sizing`; the list and the table step by a row of whole cells, [S-14102]), and is the one kind where more room shows more of the user's
   own entries, as a window does (more rows, more columns of cells; the rest scrolls). What stood or fell with
-  the box is a setting under Style, each on or off: **Path** (its part `path`, off) and in List **Date modified** (its part `date`, on; the other
+  the box is a setting on the Layout tab, each on or off: **Path** (its part `path`, off) and in List **Date modified** (its part `date`, on; the other
   kinds do not offer it), both in the Details card over it ([S-19017]), and in Details **Column
   titles** (on). Each style states its own natural size and least: the
   list and the grid 300 wide (a grid of wider cells its one cell at least), Details its least width and 60 more, its least the insets, the 16
@@ -152,7 +152,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   widget), Show hidden items. List: file extensions, Sort by + Reverse. Table: columns, file extensions; no sort
   row (its column titles sort, saved). Grid: file extensions, Sort by + Reverse; with icons alone no
   extensions (it draws no names; a rename there edits the stem). Over these stand the kind's own lines, every list's ([S-19961]). Picking
-  another style builds the menu again ([S-6071]); these lines stand under Style ([S-1337]). Retired for every style: the stored keyword filter (the
+  another style builds the menu again ([S-6071]); these lines stand on the Layout tab ([S-1337]). Retired for every style: the stored keyword filter (the
   head's search covers it), Folders first (always on), Stretch tiles (tiles keep their height), and with group G6 the
   Row size and the Tile size (the family's rows and cells, [S-1320]).
 - **[S-19017]** **The folder:** not on the item base (its own `FolderPart`), so its path row and the list's date modified

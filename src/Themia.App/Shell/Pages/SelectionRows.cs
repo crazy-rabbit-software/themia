@@ -47,10 +47,10 @@ internal sealed record SelectionCommands(
     /// <summary>[S-11751] A shared setting's lines, wired to every widget that holds it (<see cref="SharedRowLines"/>); null: none.</summary>
     public Func<SharedRow, IReadOnlyList<SettingsLine>>? SharedLines { get; init; }
 
-    /// <summary>[S-2380] The widget the Style tab pictures (the first selected, as it is now); null: the looks are named alone.</summary>
+    /// <summary>[S-2380] The widget the Layout tab pictures (the first selected, as it is now); null: the looks are named alone.</summary>
     public Func<WidgetInstance?>? Subject { get; init; }
 
-    /// <summary>[S-2380] What the Style tab's pictures are drawn on; null: the looks are named alone.</summary>
+    /// <summary>[S-2380] What the Layout tab's pictures are drawn on; null: the looks are named alone.</summary>
     public StyleGround? Looks { get; init; }
 }
 
@@ -83,7 +83,7 @@ internal static class SelectionRows
         var offer = model.Offer;
         var widget = offer.TitleWidgetId is { } one ? commands.WidgetLines?.Invoke(one) : null;
 
-        // [S-2378] [S-3590] The base line, where the item's base is the look, is the Style tab's alone: out of the widget's lines.
+        // [S-2378] [S-3590] The base line, where the item's base is the look, is the Layout tab's alone: out of the widget's lines.
         var baseLine = offer.BaseKind is null ? null : widget?.Lines.OfType<SettingsChoice>().FirstOrDefault(l => l.Shares == SharedSettings.ItemBase.Key);
         var own = widget is null ? [] : Without(widget.Lines, baseLine);
         var sections = new List<PageSection>();
