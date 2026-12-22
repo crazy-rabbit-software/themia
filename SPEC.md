@@ -16722,9 +16722,12 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-20070]** **No list sets how many it shows** (WR-124: "the settings like Rows and People in contacts > settings, should
   be removed."): the shared Rows setting, its line and its contract's setter are gone. No list's page has a number line for
   how many of its items are seen, and no list's config stores one; the numbers left are how many events the agenda loads
-  ([S-571]) and how many entries the clipboard keeps ([S-1440]). A "Rows" line is left on the gallery's grid alone, the
-  picture grid's natural lines ([S-11207]), and on the habit history's grid per habit ([S-19226]): neither is a list
-  (`IListLayout`). Tests `SizeFollowsCardTests.S20070_`.
+  ([S-571]) and how many entries the clipboard keeps ([S-1440]). Tests `SizeFollowsCardTests.S20070_`.
+- **[S-20190]** **No widget has a Rows setting** (WR-124; WR-136: a setting never does nothing): the gallery's grid of pictures and
+  the habit history's grid per habit had one, which set the card's natural height alone and put the card there. Since a changed
+  setting keeps the card's size ([S-20068]) it did nothing on a placed card, so the lines and the stored numbers are gone: a new one stands two rows of
+  pictures, four habits, then as many as its card holds. A stored `rows` is a key no longer known and is dropped. Tests
+  `SizeFollowsCardTests.S20070_`, `GalleryMenuTests.S20190_`.
 - **[S-16945]** **Table** (owner: "a base style where this data is shown as a table"; the forecast's Rows view is its model):
   the items as rows of 28 (30 on the default grid) from the card's top edge, their parts as columns ([S-16956]), under the
   column titles (Caption, secondary, a band one row tall) where **Column titles** is on (the default); a table's rows touch

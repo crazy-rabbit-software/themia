@@ -43,8 +43,7 @@
             "listId": "list-weekly",
             "period": "Weekly",
             "customMinutes": 30,
-            "perHabit": false,
-            "rows": 4
+            "perHabit": false
           }
         },
         {
@@ -237,7 +236,6 @@
             "shuffle": false,
             "slideshowSeconds": 30,
             "maxImages": 12,
-            "rows": 2,
             "rotation": 0,
             "outline": false,
             "outlineColor": "#FFFFFF",
@@ -269,7 +267,6 @@
             "shuffle": true,
             "slideshowSeconds": 10,
             "maxImages": 24,
-            "rows": 2,
             "rotation": -12,
             "outline": true,
             "outlineColor": "#FFCC00",

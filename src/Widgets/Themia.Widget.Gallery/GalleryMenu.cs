@@ -45,13 +45,8 @@ internal static class GalleryMenu
                 config.Fit, value => config.Fit = value));
         }
 
-        // [S-11207] The grid's rows are set (they decide its natural height). [S-14410] Its columns, the scatter's and the
-        // mosaic's pictures and its cells' size are the card's ([S-2449] retired): no line sets them.
-        if (config.Offers(GallerySetting.Cells))
-        {
-            menu.StyleLines.Add(menu.Number(null, Str.Kit_Rows.Text(), config.EffectiveRows, GalleryConfig.MinCells, GalleryConfig.MaxCells, 1, KitMenuLines.Rows, v => config.Rows = v));
-        }
-
+        // [S-14410] [S-20190] The grid's columns and rows, the scatter's and the mosaic's pictures and its cells' size are the
+        // card's ([S-2449] retired): no line sets them.
         var lines = menu.Lines;
 
         // [S-778] After the look, each group behind a divider: where the pictures come from (the

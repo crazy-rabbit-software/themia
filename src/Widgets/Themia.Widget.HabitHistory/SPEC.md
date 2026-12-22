@@ -31,8 +31,8 @@ Tests: `Tests/HabitHistoryTests.cs` (run by `tests/Themia.Modules.Tests`).
   footer and no keys. Tests `HabitHistoryTests.S19221_`.
 - **[S-19222]** **Its sizes** (the tracker's [S-11532] before): one grid for the list is one height, its seven rows of
   boxes (140 on the default grid), 200..520 wide stated (relaxed, [S-12411]), a new one 300; **A grid per habit** (off by
-  default, the first line of its page) draws the habits each under its name row over its own grid, **Rows** of them
-  (1..12, a new one 4, offered only with it) a new card's height and as many as the card reaches after ([S-14500]). A
+  default, the first line of its page) draws the habits each under its name row over its own grid, four of them
+  a new card's height and as many as the card reaches after ([S-14500]; no setting, root [S-20190]). A
   wider card is a longer calendar. Never under the message base's least ([S-18674], `MessageLayout.Holding`). Tests
   `HabitHistoryTests.S19222_`.
 - **[S-19223]** **The cells are items of one fixed size** (WR-1..WR-6; the tracker's [S-15770] before): a cell's box is its
@@ -49,7 +49,7 @@ Tests: `Tests/HabitHistoryTests.cs` (run by `tests/Themia.Modules.Tests`).
 - **[S-19225]** **View links** (`HoveredDate`, published and followed): under a daily cadence the cells of the list's one
   grid publish their day and stay whole for the day pointed at, the others at 0.6; a habit's own grid takes no part
   ([S-11924], [S-11926], [S-11965]).
-- **[S-19226]** **Its page** (`HabitHistoryMenu`, [S-3719]): **A grid per habit**, then **Rows** while it is on, then the
+- **[S-19226]** **Its page** (`HabitHistoryMenu`, [S-3719]): **A grid per habit**, then the
   habit widgets' one **Habit list** submenu and, under a divider, **Resets** and the custom period's **Interval**
   (`HabitMenuLines`, the tracker's too: the lists on this PC, Rename, Add a list, Delete this list always asked). Tests
   `HabitHistoryTests.S19226_`.
