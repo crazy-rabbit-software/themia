@@ -9,6 +9,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.HabitTracker;
 using Themia.Sdk.Parts;
@@ -27,13 +28,19 @@ namespace Themia.App.Widgets;
 /// back as its <see cref="IHabitLists.Changed"/>, so this view draws only what the pool holds.
 /// </para>
 /// </summary>
-internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetKeys, IWidgetOwnsDrags
+internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetKeys, IWidgetOwnsDrags, IWidgetContextActions, IWidgetGroundAware
 {
     private const string Scope = "habits";
 
     private readonly KitList _list;
     private readonly KitCheckLook _look;
     private readonly KitStatePanel _state;
+
+    /// <summary>[S-20439] The head (its title, no search) and the habits beside it.</summary>
+    private readonly HeadFrame _frame = new();
+
+    /// <summary>The head's rename box has the keys.</summary>
+    private bool _heading;
 
     private IWidgetSurface? _surface;
     private Ticker? _ticker;
@@ -68,9 +75,26 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
         // [S-6714] No list, no pool or no habits: the kit's state row where the first habit would be, over the list's slot.
         _state = new KitStatePanel(HabitTrackerModule.Glyph, host) { Visibility = Visibility.Collapsed };
-        Children.Add(_list);
+        _frame.Head.Searchable = false;
+        _frame.Head.Keys = on =>
+        {
+            _heading = on;
+            UpdateKeyboard();
+        };
+        _frame.Titled(static () => HabitTrackerStr.WidgetsA_Catalog_Habits_Label.Text());
+        _frame.Over(_list);
+        Children.Add(_frame);
         _list.Overlay(_state);
+
+        // [S-18801] The state stands in the list's slot beside the head, never in the head's band.
+        HeadView.Under(_state);
     }
+
+    /// <summary>[S-20164] The head's own: Rename, Roll up.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => _frame.Actions;
+
+    /// <inheritdoc />
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     /// <inheritdoc />
     public void Bind(IWidgetSurface surface) => _surface = surface;
@@ -80,6 +104,8 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _ticker = ticker;
         _pool = _host.Habits;
         _list.Attach();
+        _frame.Attach(_surface);
+        Strings.Changed += OnLanguage;
 
         if (_pool is not null)
         {
@@ -92,6 +118,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as HabitTrackerConfig ?? new HabitTrackerConfig();
+        _frame.Show(_config.Head);
         ResolveList();
 
         if (Resubscribe())
@@ -104,7 +131,13 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
     public void ApplySize(WidgetArea area)
     {
-        _area = area;
+        _area = _frame.Size(area);
+        Render();
+    }
+
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Relabel();
         Render();
     }
 
@@ -194,6 +227,11 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _current = Bucket(DateTimeOffset.Now);
 
         var habits = Habits;
+
+        // [S-20440] Rolled up, the head says how many are still to do in the period the boxes show, by the task list's glyph: a tick would read as done.
+        var period = _config.Cadence.Period;
+        _frame.Head.Overview(Glyphs.Task, _habitList is null ? null : HabitSpec.Open(habits, _current),
+            n => HabitTrackerStr.HabitTracker_Head_Open.Format(("count", LocaleFormat.Integer(n)), ("when", HabitPeriods.CurrentNoun(period))));
 
         // [S-11531] What each row shows is the config's: its parts, its lines, the run's words.
         var plan = HabitLayout.Plan(new HabitLayoutInput(habits.Count, Writable, PartRules.Shows(_config, HabitTrackerPart.Streak), HistoryDots,
@@ -342,11 +380,11 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
     // ---- the keyboard ([S-1428]) --------------------------------------------------------------------
 
-    /// <summary>[S-809] Whether an editor is being typed into: the text box's share of the shell's keyboard lease.</summary>
-    private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && _list.Editing);
+    /// <summary>[S-809] Whether an editor (a habit's, or the head's title) is being typed into: the text box's share of the shell's keyboard lease.</summary>
+    private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && (_list.Editing || _heading));
 
     /// <summary>[S-1428] The kit's one key map over the rows.</summary>
-    public bool HandleKey(WidgetKey key) => !_detached && _list.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => !_detached && !_frame.TakesNoKeys && _list.HandleKey(key);
 
     public void Detach()
     {
@@ -362,7 +400,9 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
             _pool.Changed -= OnPoolChanged;
         }
 
+        Strings.Changed -= OnLanguage;
         _tick.Dispose();
+        _frame.Detach();
         _list.Detach();
         _state.Detach();
         _ticker = null;

@@ -31,6 +31,13 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   no dialog). A habit is moved by dragging ([S-1621]) or with Alt+Shift+Up / Down on the focused row
   ([S-3802]); no menu has Move up / Move down.
   The properties menu holds no habit editor (original S-23).
+- **[S-20439]** **The head** (owner, 2026-12-22, WR-149: "all the lists like bluetooth devices, device batteries, drives, etc. should
+  get the header"; root [S-18800], [S-20290]): "Habits" its title until the user renames it, without a search
+  ("not all of the headers have to implement search"): a handful of habits needs none. At the foot it stands under the add
+  row. A new card is 30 taller with it, 90 at least; a stored one keeps its box and shows a row less. Tests `HabitSizingTests.S20439_`, `S11530_`.
+- **[S-20440]** **Rolled up, the head says how many habits are still to do** in the period the boxes show (`HabitSpec.Open`; "3 to do
+  today"), as the task list says what is due and by its glyph (a tick before the number would read as done); all done says nothing, and so does a list that is gone. Tests
+  `HabitSizingTests.S20440_`.
 - **[S-1427]** A habit is the family's Row block ([S-6711], G6 2026-10-29): its check the lead
   ([S-1421]), the name primary, the history dots its inline meter ([S-1426]), the current run its
   value (Body, secondary), the rate ("Done 5 of the last 7 days", Caption secondary) and, with Show
@@ -70,7 +77,7 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   key; a stored heatmap tracker is the rows.
 - **[S-11530]** **The tracker states its sizes** (owner decision 2026-11-12, [S-2438]): a new one
   stands four habits ([S-20015]; more scroll inside them); its natural height is their rows (28, or 40 with two lines) and the add footer (28,
-  always there where a habit can be added, [S-3850]) at their optimal; the card shows the rows it holds at their one size, and a resize stores none ([S-14500], [S-14502]);
+  always there where a habit can be added, [S-3850]) at their optimal, under its head ([S-20439]); the card shows the rows it holds at their one size, and a resize stores none ([S-14500], [S-14502]);
   fewer habits leave their rows empty. 300 wide new, at most 520.
   No ladder, no tiers: what a row shows is the config's at every size (`HabitLayout.Plan`).
 - **[S-20015]** **No Rows** (owner, 2026-12-22, WR-124: "the amount visible is always just dictated by the size of the

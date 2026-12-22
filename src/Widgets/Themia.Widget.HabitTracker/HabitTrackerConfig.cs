@@ -29,8 +29,11 @@ public enum HabitsSetting
 /// copying a widget copies the pointer, never a second diverging copy of the history.
 /// </para>
 /// </summary>
-public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>, IKitRows, IListLayout
+public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>, IKitRows, IListLayout, IHeaded
 {
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
+
     /// <summary>
     /// The list in the pool, or empty for "not chosen yet" — the widget then takes the device's
     /// first list, creating one only if there is none. A list that was deleted is not replaced:
@@ -98,12 +101,14 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
         HiddenParts = [.. HiddenParts ?? []],
         Lines = Lines,
         RunWords = RunWords,
+        Head = Head.Clone(),
     };
 
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
         repairs.AddRange(PartRules.Repair<HabitTrackerPart, HabitTrackerParts>(this, "habit tracker"));
+        repairs.AddRange(Themia.Sdk.Bases.Head.RollUps.Repair(this, "habit tracker"));
 
         if (!Enum.IsDefined(Period))
         {
