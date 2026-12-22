@@ -12,27 +12,31 @@ namespace Themia.Widget.DeviceBatteries;
 /// [S-10000] [S-10004] What one Device batteries widget remembers: where a battery counts as low, and
 /// whether a device on its charger is listed. Every property is stored; copy each in <see cref="Clone"/>.
 /// </summary>
-public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IItemChoice, IStyled
+public sealed class DeviceBatteriesConfig : WidgetConfig, IItemListLayout, IItemChoice
 {
     /// <summary>[S-18649] Its tiles' widest value (WR-51): a battery, "100 %".</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
 
-    /// <summary>[S-11028] [S-16665] How many devices a new card stands (its natural height), 1..20; a new list three.</summary>
-    public int Rows { get; set; } = ItemLayout.DefaultRows;
+    /// <summary>[S-19929] How many devices a new card stands; its size alone decides how many are seen (WR-124).</summary>
+    int ICardRows.NaturalItems => ItemLayout.DefaultRows;
 
-    /// <summary>[S-16940] How its devices are arranged: the item base's styles, the device list first.</summary>
+    /// <summary>
+    /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four, List first. How compact a List is is
+    /// <see cref="Density"/>, never a style of its own.
+    /// </summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
 
-    [JsonIgnore]
-    ItemStyle IItemList.Arrangement => Style;
+    /// <summary>[S-19903] A List's density (WR-114): Regular on a new list, the device item it always drew.</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Regular;
 
-    IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.All;
+    /// <summary>[S-19902] A Grid's and a Horizontal list's item style (WR-117): the name below the icon on a new one.</summary>
+    public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (ItemStyle)value;
-    }
+    /// <summary>[S-19901] Their item size (WR-116, WR-119): Medium on a new one.</summary>
+    public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
+
+    /// <summary>[S-19941] A device's icon cell says its battery under the name.</summary>
+    bool IListIcons.ShowsValue => true;
 
     /// <summary>[S-16952] A table's column titles over its rows.</summary>
     public bool ColumnTitles { get; set; } = true;
@@ -40,20 +44,6 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IItemChoice
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
-
-    /// <summary>[S-16665] A device item has its one face: the menu offers no lines.</summary>
-    [JsonIgnore]
-    bool IKitRows.OffersLines => false;
-
-    [JsonIgnore]
-    public int Lines
-    {
-        get => 1;
-        set
-        {
-            // ignore: a device item has its one face.
-        }
-    }
 
     /// <summary>[S-16666] One grid cell between two devices, so each stands as a card of its own.</summary>
     public int Gap { get; set; }
@@ -74,9 +64,6 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IItemChoice
     /// <summary>[S-10003] The default threshold: 20 %, where Windows calls a battery low.</summary>
     public const int DefaultThreshold = 20;
 
-    /// <summary>[S-10001] The most rows the list holds: a ceiling, not a setting.</summary>
-    public const int MaxDevices = 30;
-
     /// <summary>[S-10003] At or below this percentage a battery is low (its number in the Critical role).</summary>
     public int LowThreshold { get; set; } = DefaultThreshold;
 
@@ -87,7 +74,7 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IItemChoice
     [JsonIgnore]
     public int EffectiveThreshold => Thresholds.Contains(LowThreshold) ? LowThreshold : DefaultThreshold;
 
-    /// <summary>[S-10003] A threshold off the offered steps is put back to the default, loudly.</summary>
+    /// <summary>[S-10003] A threshold off the offered steps is put back to the default, its layout ([S-19928]) and its choice repaired, loudly.</summary>
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>();
@@ -97,7 +84,7 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IItemChoice
             LowThreshold = DefaultThreshold;
         }
 
-        notes.AddRange(ItemOrder.Repair(this, "deviceBatteries"));
+        notes.AddRange(ListLayouts.Repair(this, "deviceBatteries", ItemDensity.Regular));
         Hidden = ItemOrder.Repaired(Hidden, "deviceBatteries", "hidden", notes);
         Order = ItemOrder.Repaired(Order, "deviceBatteries", "order", notes);
         return notes;
@@ -112,8 +99,10 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IItemChoice
         PartOrder = [.. PartOrder],
         Hidden = [.. Hidden],
         Order = [.. Order],
-        Rows = Rows,
         Style = Style,
+        Density = Density,
+        IconLayout = IconLayout,
+        IconSize = IconSize,
         ColumnTitles = ColumnTitles,
     };
 }

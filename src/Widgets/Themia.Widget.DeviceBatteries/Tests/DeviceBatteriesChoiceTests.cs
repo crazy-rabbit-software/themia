@@ -25,7 +25,7 @@ public sealed class DeviceBatteriesChoiceTests
     ];
 
     private static List<string> Names(DeviceBatteriesConfig config, IEnumerable<DeviceBatteryReading>? readings = null)
-        => [.. DeviceBatteriesRules.Arrange(readings ?? Readings, config.ShowCharging, DeviceBatteriesConfig.MaxDevices, config).Select(r => r.Name)];
+        => [.. DeviceBatteriesRules.Arrange(readings ?? Readings, config.ShowCharging, config).Select(r => r.Name)];
 
     [Fact]
     public void S17622_a_hidden_device_is_left_out_ignoring_case()
@@ -57,15 +57,15 @@ public sealed class DeviceBatteriesChoiceTests
     }
 
     [Fact]
-    public void S17622_the_ceiling_counts_the_shown_devices()
+    public void S17622_S19971_every_device_not_hidden_is_held_however_many()
     {
-        var many = Enumerable.Range(0, 40)
+        var many = Enumerable.Range(0, 60)
             .Select(i => new DeviceBatteryReading($"d{i:D2}", $"Device {i:D2}", DeviceKind.Unknown, 50, DeviceBatterySource.DeviceContainer, Guid.NewGuid()))
             .ToList();
         var config = new DeviceBatteriesConfig { Hidden = [.. Enumerable.Range(0, 15).Select(i => $"d{i:D2}")] };
 
-        var rows = DeviceBatteriesRules.Arrange(many, true, DeviceBatteriesConfig.MaxDevices, config);
-        Assert.Equal(25, rows.Count);
+        var rows = DeviceBatteriesRules.Arrange(many, true, config);
+        Assert.Equal(45, rows.Count);
         Assert.Equal("d15", rows[0].Id);
     }
 
