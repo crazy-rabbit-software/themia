@@ -11,7 +11,7 @@ using Themia.Widget.Folder;
 
 namespace Themia.App.Shell.Config;
 
-/// <summary>[S-20250] The lines every file list's page has, the same for each: its Layout tab, and the click that opens a file.</summary>
+/// <summary>[S-20250] The lines every file list's page has, the same for each: its Layout tab and its order.</summary>
 internal static class FileListMenu
 {
     /// <summary>[S-4121] Only what the style draws ([S-6074]); another style builds the menu again without the rest.</summary>
@@ -40,27 +40,16 @@ internal static class FileListMenu
     }
 
     /// <summary>
-    /// [S-20218] Sort by and Reverse, a line of the Content tab, where every list that sorts says it; null where the look sorts
+    /// [S-20218] Sort by and Reverse, lines of the Content tab, where every list that sorts says it; none where the look sorts
     /// from its column headers (a sort line would say the same thing twice).
     /// </summary>
-    public static SettingsLine? Sort(WidgetMenuLines menu, FileListConfig config)
-    {
-        if (!config.Offers(FolderSetting.Sort))
-        {
-            return null;
-        }
-
-        // [S-3795] The order folds under its key.
-        var sort = menu.Choice(Glyphs.Sort, FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(),
-            [(FolderSort.Name, Str.Folder_ColName.Text()), (FolderSort.Modified, (config.DatesOpening ? FolderStr.FileList_DateOpened : FolderStr.WidgetsB_Settings_Folder_DateModified).Text()), (FolderSort.Size, FolderStr.Folder_ColSize.Text())],
-            config.Sort, value => config.Sort = value);
-        return WidgetMenuLines.Submenu(sort.Glyph, sort.Text,
-            [.. sort.Options, SettingsLine.Separator, menu.Toggle(null, FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(), config.Descending, on => config.Descending = on)]);
-    }
-
-    /// <summary>[S-1327] Whether one click or two open a file.</summary>
-    public static SettingsLine OpenWith(WidgetMenuLines menu, FileListConfig config)
-        => menu.Choice(Glyphs.Open, FolderStr.WidgetsB_Settings_Folder_OpenWith_Label.Text(),
-            [(ItemClickMode.Double, FolderStr.WidgetsB_Settings_Folder_DoubleClick.Text()), (ItemClickMode.Single, FolderStr.WidgetsB_Settings_Folder_SingleClick.Text())],
-            config.ClickMode, value => config.ClickMode = value);
+    public static IReadOnlyList<SettingsLine> Sort(WidgetMenuLines menu, FileListConfig config) => !config.Offers(FolderSetting.Sort)
+        ? []
+        :
+        [
+            menu.Choice(Glyphs.Sort, FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(),
+                [(FolderSort.Name, Str.Folder_ColName.Text()), (FolderSort.Modified, (config.DatesOpening ? FolderStr.FileList_DateOpened : FolderStr.WidgetsB_Settings_Folder_DateModified).Text()), (FolderSort.Size, FolderStr.Folder_ColSize.Text())],
+                config.Sort, value => config.Sort = value),
+            menu.Toggle(Glyphs.MoveDown, FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(), config.Descending, on => config.Descending = on),
+        ];
 }

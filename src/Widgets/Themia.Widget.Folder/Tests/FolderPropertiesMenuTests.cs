@@ -15,8 +15,6 @@ public sealed class FolderPropertiesMenuTests
 {
     private int _saves;
 
-    private WidgetTextAsk? _asked;
-
     private WidgetMenuLines Build(FolderConfig config)
     {
         var lines = new WidgetMenuLines(() => _saves++);
@@ -74,8 +72,9 @@ public sealed class FolderPropertiesMenuTests
                 FolderStr.Folder_Label_Label.Text(),
                 FolderStr.WidgetsB_Folder_ShowHiddenItems.Text(),
                 FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(),
+                FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(),
                 "-",
-                FolderStr.WidgetsB_Settings_Folder_OpenWith_Label.Text(),
+                Str.Items_OpenWith.Text(),
                 FolderStr.WidgetsB_Settings_Folder_OpenFolders_Label.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? "-" : l.Text));
@@ -87,49 +86,32 @@ public sealed class FolderPropertiesMenuTests
     private static SettingsLine FolderOf(WidgetMenuLines lines) => lines.Lines.First(l => !l.IsSeparator);
 
     [Fact]
-    public void S1337_the_folder_line_shows_its_name_and_offers_browse_and_a_typed_path()
-    {
-        var folder = FolderOf(Build(new FolderConfig { Path = @"C:\Users\Me\Downloads" }));
-
-        Assert.Equal("Downloads", folder.Value);
-        Assert.Equal([Str.WidgetsB_Settings_Folder_Browse.Text(), FolderStr.Folder_Menu_TypePath.Text()], folder.Children!.Select(c => c.Text));
-    }
-
-    [Fact]
-    public void S1337_a_typed_path_is_refused_with_the_reason_unless_it_is_full_or_empty()
-    {
-        Assert.Equal(FolderFormatting.PathMessage(FolderPathProblem.NotRooted), FolderPropertiesMenu.PathRefusal(@"Documents\Work"));
-        Assert.Equal(FolderFormatting.PathMessage(FolderPathProblem.InvalidCharacters), FolderPropertiesMenu.PathRefusal(@"C:\Work\*"));
-        Assert.Null(FolderPropertiesMenu.PathRefusal(@"C:\Work"));
-        Assert.Null(FolderPropertiesMenu.PathRefusal("   "));
-    }
-
-    [Fact]
-    public void S1337_a_typed_path_is_stored_once_and_empty_means_the_user_folder()
+    public void S1337_S20374_the_folder_is_one_row_typed_or_browsed_and_empty_is_the_user_folder()
     {
         var config = new FolderConfig { Path = @"C:\Old" };
-        _asked = Typed.Ask(FolderOf(Build(config)).Children![1]);
+        var folder = Assert.IsType<SettingsAsk>(FolderOf(Build(config)));
+        Assert.NotNull(folder.Browse);
+        Assert.Equal(@"C:\Old", folder.Value);
 
-        var ask = Assert.IsType<WidgetTextAsk>(_asked);
-        Assert.True(ask.AllowEmpty);
-        Assert.Equal(@"C:\Old", ask.Initial);
-
+        var ask = Typed.Ask(folder);
+        Assert.Equal(FolderFormatting.PathMessage(FolderPathProblem.NotRooted), ask.Refuse(@"Documents\Work"));
+        Assert.Equal(FolderFormatting.PathMessage(FolderPathProblem.InvalidCharacters), ask.Refuse(@"C:\Work\*"));
+        Assert.Null(ask.Refuse("   "));
         ask.Done(@"  C:\Work  ");
-        Assert.Equal(@"C:\Work", config.Path);
-        Assert.Equal(1, _saves);
+        Assert.Equal((@"C:\Work", 1), (config.Path, _saves));
 
-        _asked = Typed.Ask(FolderOf(Build(config)).Children![1]);
-        _asked!.Done(string.Empty);
-        Assert.Equal(string.Empty, config.Path);
-        Assert.Equal(2, _saves);
+        // Emptied, it is the user folder, which the empty box says.
+        Typed.Ask(FolderOf(Build(config))).Done(string.Empty);
+        Assert.Equal((string.Empty, 2), (config.Path, _saves));
+        Assert.True(Path.IsPathRooted(Assert.IsType<SettingsAsk>(FolderOf(Build(config))).Placeholder));
     }
 
     [Fact]
-    public void S1337_sort_holds_reverse_under_its_keys_and_a_column_switch_toggles_it()
+    public void S1337_S20377_reverse_is_a_switch_of_its_own_beside_the_sort_and_a_column_switch_toggles_it()
     {
         var config = new FolderConfig { Style = FolderStyle.List, Descending = false };
-        var sort = Build(config).Lines.Single(l => l.Text == FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text());
-        sort.Children![^1].Action!();
+        Assert.IsType<SettingsChoice>(Build(config).Lines.Single(l => l.Text == FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text()));
+        Build(config).Lines.Single(l => l.Text == FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text()).Action!();
         Assert.True(config.Descending);
 
         var details = new FolderConfig { Style = FolderStyle.Details };

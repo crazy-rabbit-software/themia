@@ -53,7 +53,7 @@ public sealed class FileQueryListTests
         => Assert.Equal(
             [
                 FolderStr.FileQuery_LookIn.Text(), FolderStr.FileQuery_Subfolders.Text(), FolderStr.FileQuery_Files.Text(), FolderStr.WidgetsB_Folder_ShowHiddenItems.Text(),
-                FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(), FolderStr.WidgetsB_Settings_Folder_OpenWith_Label.Text(),
+                FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(), FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(), Str.Items_OpenWith.Text(),
             ],
             Lines(Set).Lines.Where(l => l is not SettingsSeparator).Select(l => l.Text));
 

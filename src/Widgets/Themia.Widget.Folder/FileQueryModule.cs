@@ -1,3 +1,4 @@
+using Themia.Sdk.WinUI.Items;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
 using Themia.App.Shell.Config;
@@ -60,13 +61,10 @@ public sealed class FileQueryModule : IWidgetModule
         lines.Add(menu.Toggle(Glyphs.Hidden, FolderStr.WidgetsB_Folder_ShowHiddenItems.Text(), query.ShowHidden, on => query.ShowHidden = on));
 
         // [S-20218] The order, on Content as in every list that sorts.
-        if (FileListMenu.Sort(menu, query) is { } sort)
-        {
-            lines.Add(sort);
-        }
+        lines.AddRange(FileListMenu.Sort(menu, query));
 
         lines.Add(SettingsLine.Separator);
-        lines.Add(FileListMenu.OpenWith(menu, query));
+        lines.Add(ItemMenuLines.OpenWith(menu, query.ClickMode, mode => query.ClickMode = mode));
     }
 
     /// <summary>The folders, each picked in Windows' folder picker as the Folder's own is; their order says nothing.</summary>
@@ -79,7 +77,7 @@ public sealed class FileQueryModule : IWidgetModule
                 Max = FileQuery.MostRoots,
                 Extra = folder =>
                 [
-                    menu.PickFolder(Glyphs.Edit, FolderStr.FileQuery_LookIn_Change.Text(), folder, picked => Take(config, folder, picked)) with { Value = null },
+                    FolderBrowse.Folder(menu, Glyphs.Edit, FolderStr.Folder_Label_Label.Text(), folder, picked => Take(config, folder, picked), allowEmpty: false),
                 ],
                 AddLines = [menu.PickFolder(Glyphs.Add, FolderStr.FileQuery_LookIn_Add.Text(), string.Empty, picked => Take(config, null, picked)) with { Value = null }],
             });
