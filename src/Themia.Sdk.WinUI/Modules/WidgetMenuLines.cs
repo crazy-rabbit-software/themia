@@ -575,10 +575,13 @@ public sealed class WidgetMenuLines
                 {
                     items.RemoveAt(found);
                 }
-            }, disabled: items.Count <= list.Min));
+            }, disabled: items.Count <= list.Min) with
+            {
+                Why = items.Count <= list.Min ? Str.SettingsPages_Why_OneStays.Text() : null,
+            });
 
             var name = list.Name(item);
-            lines.Add(new SettingsSubmenu(name, name, list.Glyph?.Invoke(item), actions)
+            lines.Add(new SettingsSubmenu(list.ByPlace ? string.Create(CultureInfo.InvariantCulture, $"at{i}") : name, name, list.Glyph?.Invoke(item), actions)
             {
                 Inline = true,
                 IconFile = list.IconFile?.Invoke(item),
@@ -586,7 +589,9 @@ public sealed class WidgetMenuLines
             });
         }
 
+        // [S-2375] A greyed line says why.
         var full = list.Max is { } max && items.Count >= max;
+        var why = full ? Str.SettingsPages_Why_ListFull.Text() : null;
         if (list.Add is { } add)
         {
             lines.Add(SettingsLine.Separator);
@@ -599,13 +604,16 @@ public sealed class WidgetMenuLines
                 {
                     items.Add(add.Create(typed));
                     _save();
-                }), disabled: full));
+                }), disabled: full) with
+            {
+                Why = why,
+            });
         }
 
         if (list.AddLines is { Count: > 0 } addLines)
         {
             lines.Add(SettingsLine.Separator);
-            lines.AddRange(full ? addLines.Select(l => l with { Disabled = true }) : addLines);
+            lines.AddRange(full ? addLines.Select(l => l with { Disabled = true, Why = why }) : addLines);
         }
 
         return Submenu(glyph, text, lines);
@@ -701,6 +709,12 @@ public sealed record MenuList<T>(Func<T, string> Name, string Empty)
 
     /// <summary>[S-3729] The fewest items the list keeps (a table's last column): Remove is greyed at it.</summary>
     public int Min { get; init; }
+
+    /// <summary>
+    /// An item's line is known by its place, not its name: where two items may read the same, or a name says what its own
+    /// lines set. Known by its name, one opened would open its namesake, and close as its setting is stepped.
+    /// </summary>
+    public bool ByPlace { get; init; }
 
     /// <summary>[S-3732] Whether the order means something (the item lines are dragged to reorder). On by default.</summary>
     public bool Reorder { get; init; } = true;
