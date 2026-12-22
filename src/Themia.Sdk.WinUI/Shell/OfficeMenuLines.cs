@@ -60,6 +60,13 @@ public static class OfficeMenuLines
             }));
     }
 
+    /// <summary>[S-20373] Whether a signed-in calendar account is chosen: while none is, what picks among its events does nothing.</summary>
+    public static bool Feeds(CalendarConfig config, IOfficeSource? source)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return AccountMenuLines.Feeds(config.AccountIds, source?.Accounts(HostFeatures.Calendar));
+    }
+
     /// <summary>
     /// [S-575] Whether the calendar shows the accounts' contacts' birthdays: offered only while a
     /// chosen calendar account has an address book (<see cref="OffersBirthdays"/>), null otherwise.
