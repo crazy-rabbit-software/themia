@@ -5,7 +5,7 @@
   "online.rates.menu.find": "Find a currency",
   "online.rates.missing": "Not published",
   "online.rates.settings.base.label": "Base currency",
-  "online.rates.settings.base.region": "Windows region ({code})",
+  "online.rates.settings.base.region": "Windows ({code})",
   "online.rates.settings.quote.default": "Default ({code})",
   "online.rates.settings.quote.label": "Currency"
 }

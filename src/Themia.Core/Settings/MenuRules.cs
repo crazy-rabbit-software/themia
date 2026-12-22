@@ -88,9 +88,9 @@ public sealed record RuleOffence(string Rule, string Path, string What)
 /// <item>R11: a reset is called Reset all and stands last on its level.</item>
 /// <item>R12: nothing destructive mid-level.</item>
 /// <item>R13: no icon twice on one level (two rows of different words).</item>
-/// <item>R14: a value at most 24 characters (a default's inside its "Default (…)"), a title never cut (37 with its control).</item>
-/// <item>R18 (§518): what is left to follow says "Default (…)" with what it comes to: never "Windows setting (…)",
-/// "Follow Windows", "… (default)" or a bare "Default".</item>
+/// <item>R14: a value at most 24 characters (what follows Windows inside its "Windows (…)"), a title never cut (37 with its control).</item>
+/// <item>R18 (owner, 2026-12-22, WR-130): what follows Windows says "Windows (…)" with what Windows gives now: never "Default (…)" of
+/// Windows, "Windows setting (…)", "Follow Windows", "System default", "… (default)" or a bare "Default".</item>
 /// <item>R20 (§309): a greyed row says why under its name.</item>
 /// <item>R21 (§302): every number says its unit ("12 rows", "30 min"), never bare digits.</item>
 /// </list>
@@ -129,7 +129,7 @@ public static class MenuRules
     private static readonly Regex Digits = new(@"^[\d\s.,  −-]+$", RegexOptions.Compiled);
 
     /// <summary>R18: the old ways of saying a value left to follow.</summary>
-    private static readonly string[] OldDefaults = ["Windows setting (", "Follow Windows", "Windows default", "As in Windows", "Inherited"];
+    private static readonly string[] OldDefaults = ["Default (Windows", "Windows setting", "Windows region (", "Windows accent", "Follow Windows", "Windows default", "As in Windows", "System default", "Use system", "Inherited"];
 
     /// <summary>Every rule broken on <paramref name="rows"/> (a page's sections, a widget's page), each with where.</summary>
     public static IReadOnlyList<RuleOffence> Check(IReadOnlyList<RuleRow> rows)
@@ -140,11 +140,11 @@ public static class MenuRules
         return found;
     }
 
-    /// <summary>R18: what a value says inside its "Default (…)", else whole.</summary>
+    /// <summary>R18: what a value says inside its "Windows (…)", else whole.</summary>
     public static string Measured(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        var form = Str.Common_DefaultOf.Format(("value", "\u0001")).Split('\u0001');
+        var form = Str.LanguageRegion_FollowWindows.Format(("value", "\u0001")).Split('\u0001');
         return form.Length == 2 && value.Length > form[0].Length + form[1].Length && value.StartsWith(form[0], StringComparison.Ordinal) && value.EndsWith(form[1], StringComparison.Ordinal)
             ? value[form[0].Length..^form[1].Length]
             : value;
@@ -302,7 +302,7 @@ public static class MenuRules
         {
             if (OldDefaults.Any(old => said.StartsWith(old, StringComparison.Ordinal)) || said.EndsWith("(default)", StringComparison.OrdinalIgnoreCase))
             {
-                add("R18", here, $"\"{said}\", not \"Default (…)\"");
+                add("R18", here, $"\"{said}\", not \"Windows (…)\"");
             }
         }
 

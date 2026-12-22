@@ -3,5 +3,5 @@
   "languageRegion.clock": "Saat biçimi",
   "languageRegion.clock12": "{hours} saat",
   "languageRegion.clock24": "{hours} saat",
-  "languageRegion.followWindows": "Windows ayarı ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

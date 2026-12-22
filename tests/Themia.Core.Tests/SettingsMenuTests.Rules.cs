@@ -148,15 +148,17 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(["R13"], Rules(new RuleRow("Rows", RuleKind.Toggle) { Glyph = "a" }, new RuleRow("Lines", RuleKind.Toggle) { Glyph = "a" }));
         Assert.Equal(["R14"], Rules(new RuleRow("Place", RuleKind.Value) { Value = "A value far longer than twenty-four letters" }));
         Assert.Equal(["R18"], Rules(new RuleRow("Clock", RuleKind.Choice) { Value = "Windows setting (12h)" }));
+        Assert.Equal(["R18"], Rules(new RuleRow("Formats", RuleKind.Value) { Value = "Default (Windows)" }));
+        Assert.Equal(["R18"], Rules(new RuleRow("Font", RuleKind.Choice) { Value = "System default" }));
         Assert.Equal(["R18"], Rules(new RuleRow("Colour", RuleKind.Value) { Value = Str.Common_Default.Text() }));
         Assert.Equal(["R20"], Rules(new RuleRow("Delete view", RuleKind.Action) { Disabled = true }));
         Assert.Equal(["R21"], Rules(new RuleRow("Rows", RuleKind.Number) { Value = "12" }));
 
         // What keeps them: a default said with what it comes to (measured inside it), a greyed row saying why, a unit.
         Assert.Empty(Rules(
-            new RuleRow("Clock", RuleKind.Choice) { Value = Str.Common_DefaultOf.Format(("value", "24-hour")) },
+            new RuleRow("Clock", RuleKind.Choice) { Value = Str.LanguageRegion_FollowWindows.Format(("value", "24-hour")) },
             new RuleRow("Delete view", RuleKind.Action) { Disabled = true, Why = "Themia keeps one view" },
             new RuleRow("Rows", RuleKind.Number) { Value = "12 rows" }));
-        Assert.Equal("24-hour", MenuRules.Measured(Str.Common_DefaultOf.Format(("value", "24-hour"))));
+        Assert.Equal("24-hour", MenuRules.Measured(Str.LanguageRegion_FollowWindows.Format(("value", "24-hour"))));
     }
 }

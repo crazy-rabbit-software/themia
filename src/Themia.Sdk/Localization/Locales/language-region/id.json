@@ -3,5 +3,5 @@
   "languageRegion.clock": "Format waktu",
   "languageRegion.clock12": "{hours} jam",
   "languageRegion.clock24": "{hours} jam",
-  "languageRegion.followWindows": "Pengaturan Windows ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

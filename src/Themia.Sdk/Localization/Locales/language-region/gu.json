@@ -3,5 +3,5 @@
   "languageRegion.clock": "સમય ફૉર્મેટ",
   "languageRegion.clock12": "{hours}-કલાક",
   "languageRegion.clock24": "{hours}-કલાક",
-  "languageRegion.followWindows": "Windows સેટિંગ ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

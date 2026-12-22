@@ -2585,10 +2585,10 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   under it in Caption. A reading may carry a button in its line (`SettingsReading.Beside`: a site). A row that asks
   first is no action row: it is an ask, its card opening in place on its question ([S-2351]).
 - **[S-2319]** **Formats** (Karpo's Formats card, `Karpo.Core/KarpoMenu.Formats.cs`): a card under the language,
-  Windows' date-and-time glyph, saying at its end "Default (Windows)" while every format follows Windows, else
-  "Custom"; opened, Time format, First day of week and Temperature (each Windows' first, [S-3771]), **Windows region
-  settings** (opens `ms-settings:regionformatting`), then under a rule **Reset all** (every format back to Windows'
-  in one change; greyed while they all follow), the last two buttons alone ([S-2318]).
+  Windows' date-and-time glyph, saying at its end "Windows" while every format follows Windows, else
+  "Custom"; opened, Time format, First day of week and Temperature (each Windows' first, [S-3771]), then under a rule **Reset all** (every format back to Windows'
+  in one change; greyed while they all follow), its button alone ([S-2318]). No link to Windows' regional settings (owner, 2026-12-22, WR-130:
+  "dont show the link to windows regional settings").
 - **[S-2316]** **Appearance**: the preview ([S-2311]), the **Style** ([S-2122]), Theme and colours, Item background,
   Cards (its **Material** first: Solid or Liquid glass, [S-2123]), Text and size, and **Motion** (Karpo's
   Animations, the Appearance's since its §682).
@@ -2745,10 +2745,11 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   view's Show on this display "This display shows it now", a countdown's Time "Set its day first", a gallery's Open in
   Explorer "Choose a folder first". The rules hold it ([S-2374] R20); an account form's Test and Add are said by the
   form's own note over them.
-- **[S-2372]** **What follows Windows says "Default (…)"** (owner, 2026-11-19, as [S-2370]; Karpo's §518, "Default
-  (Value) if it is the default value"): the Language's and each format's first option reads "Default (English)",
-  "Default (24-hour)" (until 2026-11-19 "Windows setting (…)"), and while it holds, the line says the same words at its
-  end (the Language line said "English"; the formats their bare value). A value set says itself. The rules hold it
+- **[S-2372]** **What follows Windows says "Windows (…)"** (owner, 2026-12-22, WR-130: "default should be named Windows or
+  similar"; until then "Default (…)", Karpo's §518): the name, then what Windows gives now in brackets, one wording
+  everywhere: the Language's and each format's first option reads "Windows (English)", "Windows (24-hour)", the theme's
+  "Windows (Dark)", an exchange pair's base "Windows (CHF)"; plain "Windows" where a swatch or
+  the row itself shows it (the accent's, the font drawn in itself and found by its name alone, the item surfaces, Formats while all follow). While it holds, the line says the same words at its end. A value set says itself. The rules hold it
   ([S-2374] R18). Tests `SettingsMenuTests.S3536_`.
 - **[S-2373]** **Online updates says what it holds** (owner, 2026-11-19, as [S-2370]; Karpo's Online card "15 min",
   its R4): shut, its card says at its end the one interval every kind of source is asked at ("Every 15 minutes"), or
@@ -2766,7 +2767,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   settings says it at its end; **R7** one word per concept (Place, never Location; Update interval; Reset all; Duration)
   and a title no sentence; **R8** "and" never "&", "Add a …", sentence case; **R10** a heading over rows of its own;
   **R11** a reset is Reset all and last; **R12** nothing destructive mid-level; **R13** no icon twice on a level; **R14**
-  a value at most 24 characters (inside "Default (…)"), a title never cut; **R18** "Default (…)" ([S-2372]); **R20** a
+  a value at most 24 characters (inside "Windows (…)"), a title never cut; **R18** "Windows (…)" ([S-2372]); **R20** a
   greyed row says why ([S-2375]); **R21** a number says its unit ([S-2371]). `SettingsMenuTests.S2374_` holds every page
   of the edit bar, `WidgetMenuRulesTests.S2374_` every widget kind's page; what still breaks a rule is a shrink-only
   allowance (a line kept now fails too), the rules' own exceptions a list with why. Mended with them: "Back up and
@@ -3945,8 +3946,8 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   stand on the widget grid, [S-5500], [S-11875]; Auto arrange is the menu's one-shot, [S-5594]). Pause during full-screen apps is game mode ([S-920]; "Paused now" at its end
   while it holds the widgets).
 - **[S-3526]** **Appearance ›**, the look every widget shares ([S-3830]), behind dividers: **Style ›**
-  ([S-3527]); **Theme and colours ›** (Theme › Use system setting, Light, Dark; Accent, a colour whose
-  Default is the Windows accent and whose swatches are Windows' palette; Background, the widgets'
+  ([S-3527]); **Theme and colours ›** (Theme › Windows (…), Light, Dark; Accent, a colour whose
+  first option, Windows, is the Windows accent and whose swatches are Windows' palette; Background, the widgets'
   fill, [S-6568]; Blur behind widgets, a switch, [S-2110]; Header, the header strip's colour, Same
   as the widget by default, [S-828]; Header opacity, a slider 0–100 % in fives); **Item background ›** (Background, the items' fill; Item text
   colour, [S-6545]); **Widget cards ›**, its value the border's style (Corner radius 0–32 px; Gap
@@ -4001,12 +4002,12 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
 - **[S-3536]** **Language & region ›**, every localisation choice in one place, as the settings
   window's Language & region page held them ([S-3797]; the page is gone, with its navigation entry,
   search entries and globe icon): **Language ›** ([S-1109]), its value the language Themia speaks in
-  its own words; its options **Windows setting (…)** first, naming the language Windows gives Themia
-  ("Windows setting (Deutsch)"), then the forty, each in its own words in every language; a pick is
+  its own words; its options **Windows (…)** first, naming the language Windows gives Themia
+  ("Windows (Deutsch)"), then the forty, each in its own words in every language; a pick is
   stored and the whole app speaks it at once ([S-1110]), the menu staying open at the same level in
   the new language ([S-3531]). Under a divider the regional formats every widget shares ([S-3770]):
   **Time format ›**, **Start of week ›** and **Temperature unit ›**, each offering what Windows says
-  first ([S-3771]: "Windows setting (12-hour)") and writing its field of `Preferences.Region` with
+  first ([S-3771]: "Windows (12-hour)") and writing its field of `Preferences.Region` with
   no relayout. Each line's value is what is in force ("12-hour", "Sunday", "°C", "English"), short
   enough to stand beside its words; its level says where it comes from. The line's own value is
   the language spoken. There is no link to Windows' region settings: the page had none.
@@ -4027,7 +4028,7 @@ the widget; Start with Windows against Task Manager's switch and in the packaged
 task); the icon size followed while the desktop's own menu sets it; game mode's "Paused now"
 on a second display; the font picker's search and the installed fonts; the colour dialog and the
 eyedropper from a colour level; every Appearance line applying live; a language switch with a
-level open; Windows region settings opened from Formats.
+level open.
 
 ### The edit bar's View and Display menus (BAR-MENUS)
 
@@ -9682,7 +9683,7 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   overflows. Live: before a card's view re-lays out on the state change, text already on the card
   whose size was set on the element is rescaled by the ratio; text built afterwards comes from the
   scaled ramp. Icons keep their size (widget scale, [S-850], scales everything).
-- **[S-822]** Theme. "Use system setting" is resolved by the engine (Windows background colour) and
+- **[S-822]** Theme. "Windows (…)" is resolved by the engine (Windows background colour) and
   every window root gets the explicit Light/Dark. `ThemeBrush.Of` hands out one engine-owned
   brush per key, coloured from the effective theme's dictionary and recoloured in place on a theme
   or accent change — a brush looked up from code used to be the app's start-up theme, so code-made
@@ -16407,9 +16408,9 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   `weekStart` any more, and a stored one is ignored like any unknown JSON. `RegionFormat.Current` is
   what is in force; a change raises `Strings.Changed`, so every widget redraws its text as it does for
   a language change (the weather widgets ask again under the new scale).
-- **[S-3771]** Each format offers "Windows setting (…)" first, naming the value Windows has, then the
+- **[S-3771]** Each format offers "Windows (…)" first, naming the value Windows has, then the
   fixed choices: 12-hour / 24-hour; Monday / Sunday / Saturday; Celsius (°C) / Fahrenheit (°F).
-- **[S-3772]** "Windows setting" reads the user's regional format through `GetLocaleInfoEx`
+- **[S-3772]** "Windows (…)" reads the user's regional format through `GetLocaleInfoEx`
   (`LOCALE_SSHORTTIME`: an `H` is the 24-hour clock; `LOCALE_IFIRSTDAYOFWEEK`: 6 is Sunday, 5 Saturday, any
   other day Monday; `LOCALE_IMEASURE`: 1 is Fahrenheit), never `CultureInfo` (`InvariantGlobalization`). It
   is read again on every state change. An unreadable value falls back to the app language's habit

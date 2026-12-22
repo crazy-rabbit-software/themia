@@ -4,5 +4,5 @@
   "languageRegion.clock": "Format masa",
   "languageRegion.clock12": "{hours} jam",
   "languageRegion.clock24": "{hours} jam",
-  "languageRegion.followWindows": "Seting Windows ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

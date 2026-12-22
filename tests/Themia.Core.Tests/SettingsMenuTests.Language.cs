@@ -17,7 +17,7 @@ public sealed partial class SettingsMenuTests
 
         Assert.Equal(["language/display", "language/formats"], keys);
         Assert.Equal(
-            ["language/clock", "language/weekStart", "language/temperature", SettingsMenu.Keys.FormatsRegion, "-", SettingsMenu.Keys.FormatsReset],
+            ["language/clock", "language/weekStart", "language/temperature", "-", SettingsMenu.Keys.FormatsReset],
             At<SettingsSubmenu>(new FakeHost(), "language", "language/formats").Lines.Select(l => l is SettingsSeparator ? "-" : l.Key));
         Assert.Equal("Language & region", language.Text);
         Assert.All(language.Lines.OfType<SettingsChoice>(), c => Assert.Contains(c.Options, o => o.Holds));
@@ -25,20 +25,17 @@ public sealed partial class SettingsMenuTests
 
     /// <summary>
     /// [S-2319] Karpo's Formats card (KarpoMenu.Formats): its head says whether the formats follow Windows or are
-    /// the user's; Windows' region settings open from it; Reset all, greyed while everything follows, puts every
+    /// the user's; no link to Windows' region settings (owner, 2026-12-22, WR-130); Reset all, greyed while everything follows, puts every
     /// format back to Windows' in one change.
     /// </summary>
     [Fact]
-    public void S2319_formats_say_whether_they_follow_windows_open_its_region_settings_and_reset_all()
+    public void S2319_formats_say_whether_they_follow_windows_and_reset_all()
     {
         var host = new FakeHost();
         var formats = At<SettingsSubmenu>(host, "language", SettingsMenu.Keys.Formats);
-        Assert.Equal("Default (Windows)", formats.Value);
+        Assert.Equal("Windows", formats.Value);
         Assert.Equal(Glyphs.DateAndTime, formats.Glyph);
         Assert.True(At<SettingsCommand>(host, "language", SettingsMenu.Keys.Formats, SettingsMenu.Keys.FormatsReset).Disabled);
-
-        At<SettingsCommand>(host, "language", SettingsMenu.Keys.Formats, SettingsMenu.Keys.FormatsRegion).Run();
-        Assert.Equal([SettingsMenu.RegionSettings], host.FakeAbout.Opened);
 
         At<SettingsChoice>(host, "language", SettingsMenu.Keys.Formats, "language/clock").Options.Single(o => o.Key == "language/clock/TwentyFour").Pick();
         Assert.Equal("Custom", At<SettingsSubmenu>(host, "language", SettingsMenu.Keys.Formats).Value);
@@ -49,7 +46,7 @@ public sealed partial class SettingsMenuTests
         reset.Run();
         Assert.Equal(before + 1, host.Mutations);
         Assert.Equal(ClockHours.System, host.State.Preferences.Region.Clock);
-        Assert.Equal("Default (Windows)", At<SettingsSubmenu>(host, "language", SettingsMenu.Keys.Formats).Value);
+        Assert.Equal("Windows", At<SettingsSubmenu>(host, "language", SettingsMenu.Keys.Formats).Value);
     }
 
     [Fact]
@@ -59,12 +56,12 @@ public sealed partial class SettingsMenuTests
         var display = At<SettingsChoice>(host, "language", "language/display");
 
         Assert.Equal(41, display.Options.Count);
-        Assert.Equal("Default (Deutsch)", display.Options[0].Text);
+        Assert.Equal("Windows (Deutsch)", display.Options[0].Text);
         Assert.True(display.Options[0].Holds);
 
-        // [S-2372] Following Windows, the line says so in Karpo's one form, with what it comes to (its §518).
-        Assert.Equal("Default (Deutsch)", display.Value);
-        Assert.Equal("Default (Deutsch)", At<SettingsSubmenu>(host, "language").Value);
+        // [S-2372] Following Windows, the line says so in the one form, with what it comes to.
+        Assert.Equal("Windows (Deutsch)", display.Value);
+        Assert.Equal("Windows (Deutsch)", At<SettingsSubmenu>(host, "language").Value);
         Assert.Contains(display.Options, o => o.Text == "日本語");
         Assert.Contains(display.Options, o => o.Text == "العربية");
         Assert.Equal(display.Options.Count, display.Options.Select(o => o.Key).Distinct(StringComparer.Ordinal).Count());
@@ -116,10 +113,10 @@ public sealed partial class SettingsMenuTests
         var host = new FakeHost();
         foreach (var format in At<SettingsSubmenu>(host, "language", "language/formats").Lines.OfType<SettingsChoice>())
         {
-            Assert.StartsWith("Default (", format.Options[0].Text, StringComparison.Ordinal);
+            Assert.StartsWith("Windows (", format.Options[0].Text, StringComparison.Ordinal);
             Assert.True(format.Options[0].Holds);
 
-            // [S-2372] While it follows Windows the line says the very words of its option, "Default (…)" (Karpo's §518).
+            // [S-2372] While it follows Windows the line says the very words of its option, "Windows (…)".
             Assert.Equal(format.Options[0].Text, format.Value);
         }
 

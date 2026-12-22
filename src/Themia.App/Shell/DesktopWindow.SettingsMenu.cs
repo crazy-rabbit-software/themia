@@ -167,6 +167,8 @@ internal sealed partial class DesktopWindow
 
         public Core.Localization.Locale WindowsLanguage => Host.WindowsLanguage;
 
+        public bool WindowsDark => DesignApplier.SystemIsDark();
+
         public void SetLanguage(AppLanguage language) => Host.SetLanguage(language);
 
         public void Confirm(string at, SettingsConfirm confirm) => surface.ConfirmOnFlyout(at, confirm);

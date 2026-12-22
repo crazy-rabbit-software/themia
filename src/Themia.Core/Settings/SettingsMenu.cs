@@ -36,8 +36,11 @@ public interface ISettingsMenuHost
     /// <summary>[S-1014] Play a moment's intro on the desktop.</summary>
     void ReplayIntro(IntroMode mode);
 
-    /// <summary>[S-3536] The language Windows gives Themia: what "Windows setting" means for the display language.</summary>
+    /// <summary>[S-3536] The language Windows gives Themia: what "Windows (…)" means for the display language.</summary>
     Locale WindowsLanguage { get; }
+
+    /// <summary>[S-2372] Windows' app mode is dark: what "Windows (…)" means for the theme.</summary>
+    bool WindowsDark { get; }
 
     /// <summary>[S-1109] [S-1110] Speak <paramref name="language"/>: stored, and the whole app switches at once.</summary>
     void SetLanguage(AppLanguage language);
@@ -136,8 +139,6 @@ public static partial class SettingsMenu
         /// <summary>[S-2315] The regional formats' card under the language.</summary>
         public const string Formats = "language/formats";
 
-        /// <summary>[S-2319] The Formats card's Windows region settings, and its Reset all.</summary>
-        public const string FormatsRegion = "language/formats/region";
         public const string FormatsReset = "language/formats/reset";
 
         /// <summary>[S-2311] The Appearance page's live preview.</summary>

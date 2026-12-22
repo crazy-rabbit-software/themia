@@ -271,7 +271,7 @@ internal static class DesignApplier
     // -----------------------------------------------------------------------------------------
 
     /// <summary>Windows' app mode: a dark background colour means dark mode. The documented test.</summary>
-    private static bool SystemIsDark()
+    public static bool SystemIsDark()
     {
         var background = Ui.GetColorValue(UIColorType.Background);
         return background.R + background.G + background.B < 3 * 128;

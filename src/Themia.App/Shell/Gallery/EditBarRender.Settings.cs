@@ -183,6 +183,8 @@ internal static partial class EditBarRender
 
         public Core.Localization.Locale WindowsLanguage => Core.Localization.Locale.En;
 
+        public bool WindowsDark => true;
+
         public void SetLanguage(AppLanguage language) => Mutate(s => s.Preferences.Language = language);
 
         public void Confirm(string at, SettingsConfirm confirm) => Page?.ConfirmAt(at, PageRows.QuestionOf(confirm));

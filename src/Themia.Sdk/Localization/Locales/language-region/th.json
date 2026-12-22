@@ -3,5 +3,5 @@
   "languageRegion.clock": "รูปแบบเวลา",
   "languageRegion.clock12": "{hours} ชั่วโมง",
   "languageRegion.clock24": "{hours} ชั่วโมง",
-  "languageRegion.followWindows": "การตั้งค่าของ Windows ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

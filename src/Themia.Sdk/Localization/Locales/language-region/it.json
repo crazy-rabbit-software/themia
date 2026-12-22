@@ -3,5 +3,5 @@
   "languageRegion.clock": "Formato ora",
   "languageRegion.clock12": "{hours} ore",
   "languageRegion.clock24": "{hours} ore",
-  "languageRegion.followWindows": "Impostazione di Windows ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

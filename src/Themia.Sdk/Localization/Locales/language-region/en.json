@@ -5,5 +5,5 @@
   "languageRegion.clock": "Time format",
   "languageRegion.clock12": "{hours}-hour",
   "languageRegion.clock24": "{hours}-hour",
-  "languageRegion.followWindows": "Default ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }
