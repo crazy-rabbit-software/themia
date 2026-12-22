@@ -10,8 +10,6 @@
   "panels.notifications.none": "Žádná nová oznámení",
   "panels.notifications.open": "Otevřít {app}",
   "panels.notifications.openSettings": "Otevřít nastavení",
-  "panels.notifications.seeFewer": "Zobrazit méně",
-  "panels.notifications.seeMore": "Zobrazit další ({count})",
   "panels.notifications.unspecified": "Povol, ať Themia čte tvoje oznámení",
   "panels.notifications.unsupported": "Tato verze Windows nemá seznam oznámení, který by šel číst"
 }

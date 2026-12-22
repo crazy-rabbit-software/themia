@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "हलका पाऊस",
   "online.rain.intensity.moderate": "मध्यम पाऊस",
   "online.rain.intensity.heavy": "जोरदार पाऊस",
-  "online.rain.chance": "{percent} शक्यता",
-  "online.rain.total": "2 तासांत {amount} mm",
-  "online.rain.now": "आता"
+  "online.rain.chance": "{percent} शक्यता"
 }

@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} አይገኝም",
   "widgetsB.network.noConnection": "ግንኙነት የለም",
   "widgetsB.settings.meters.chartSpan.label": "የገበታ ጊዜ",
-  "widgetsB.settings.meters.showHistory.label": "ታሪክ አሳይ",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (አልተገናኘም)",
   "widgetsB.settings.ping.notAHost": "የአስተናጋጅ ስም ወይም አድራሻ አይደለም",
   "widgetsB.settings.ping.host.label": "አስተናጋጅ",

@@ -110,7 +110,6 @@
   "widgetsB.disk.unavailable": "{drive} není dostupná",
   "widgetsB.network.noConnection": "bez připojení",
   "widgetsB.settings.meters.chartSpan.label": "Rozsah grafu",
-  "widgetsB.settings.meters.showHistory.label": "Zobrazit historii",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (nepřipojeno)",
   "widgetsB.settings.ping.notAHost": "Není název hostitele ani adresa",
   "widgetsB.settings.ping.host.label": "Hostitel",

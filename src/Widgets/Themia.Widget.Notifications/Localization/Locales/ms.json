@@ -10,8 +10,6 @@
   "panels.notifications.none": "Tiada pemberitahuan baharu",
   "panels.notifications.open": "Buka {app}",
   "panels.notifications.openSettings": "Buka seting",
-  "panels.notifications.seeFewer": "Lihat lebih sedikit",
-  "panels.notifications.seeMore": "Lihat lagi ({count})",
   "panels.notifications.unspecified": "Benarkan Themia membaca pemberitahuan kamu",
   "panels.notifications.unsupported": "Versi Windows ini tiada senarai pemberitahuan untuk dibaca"
 }

@@ -131,7 +131,6 @@
   "widgetsB.disk.unavailable": "{drive} غير متاح",
   "widgetsB.network.noConnection": "لا يوجد اتصال",
   "widgetsB.settings.meters.chartSpan.label": "نطاق المخطط",
-  "widgetsB.settings.meters.showHistory.label": "إظهار السجل",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (غير متصل)",
   "widgetsB.settings.ping.notAHost": "ليس اسم مضيف أو عنوانًا",
   "widgetsB.settings.ping.host.label": "المضيف",

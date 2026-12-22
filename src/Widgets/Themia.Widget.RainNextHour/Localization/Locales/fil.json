@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Mahinang ulan",
   "online.rain.intensity.moderate": "Katamtamang ulan",
   "online.rain.intensity.heavy": "Malakas na ulan",
-  "online.rain.chance": "{percent} na tsansa",
-  "online.rain.total": "{amount} mm sa 2 oras",
-  "online.rain.now": "Ngayon"
+  "online.rain.chance": "{percent} na tsansa"
 }

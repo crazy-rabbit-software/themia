@@ -9,8 +9,6 @@
   "panels.notifications.none": "Không có thông báo mới",
   "panels.notifications.open": "Mở {app}",
   "panels.notifications.openSettings": "Mở cài đặt",
-  "panels.notifications.seeFewer": "Thu gọn",
-  "panels.notifications.seeMore": "Xem thêm ({count})",
   "panels.notifications.unspecified": "Cho phép Themia đọc thông báo của bạn",
   "panels.notifications.unsupported": "Phiên bản Windows này không có danh sách thông báo để đọc"
 }

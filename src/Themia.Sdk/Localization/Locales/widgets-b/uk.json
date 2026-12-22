@@ -117,7 +117,6 @@
   "widgetsB.disk.unavailable": "{drive} недоступний",
   "widgetsB.network.noConnection": "немає з’єднання",
   "widgetsB.settings.meters.chartSpan.label": "Проміжок графіка",
-  "widgetsB.settings.meters.showHistory.label": "Показувати історію",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (не підключено)",
   "widgetsB.settings.ping.notAHost": "Це не ім’я вузла й не адреса",
   "widgetsB.settings.ping.host.label": "Вузол",

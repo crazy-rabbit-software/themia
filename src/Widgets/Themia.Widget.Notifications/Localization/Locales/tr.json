@@ -9,8 +9,6 @@
   "panels.notifications.none": "Yeni bildirim yok",
   "panels.notifications.open": "{app} uygulamasını aç",
   "panels.notifications.openSettings": "Ayarları aç",
-  "panels.notifications.seeFewer": "Daha az göster",
-  "panels.notifications.seeMore": "Daha fazla göster ({count})",
   "panels.notifications.unspecified": "Themia'nın bildirimlerinizi okumasına izin verin",
   "panels.notifications.unsupported": "Bu Windows sürümünde okunacak bir bildirim listesi yok"
 }

@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "ቀላል ዝናብ",
   "online.rain.intensity.moderate": "መካከለኛ ዝናብ",
   "online.rain.intensity.heavy": "ከባድ ዝናብ",
-  "online.rain.chance": "{percent} ዕድል",
-  "online.rain.total": "በ2 ሰዓታት ውስጥ {amount} ሚሜ",
-  "online.rain.now": "አሁን"
+  "online.rain.chance": "{percent} ዕድል"
 }

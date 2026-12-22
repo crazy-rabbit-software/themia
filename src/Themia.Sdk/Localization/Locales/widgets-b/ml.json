@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} ലഭ്യമല്ല",
   "widgetsB.network.noConnection": "കണക്ഷനില്ല",
   "widgetsB.settings.meters.chartSpan.label": "ചാർട്ട് കാലയളവ്",
-  "widgetsB.settings.meters.showHistory.label": "ചരിത്രം കാണിക്കുക",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (കണക്റ്റ് ചെയ്തിട്ടില്ല)",
   "widgetsB.settings.ping.notAHost": "ഒരു ഹോസ്റ്റ് നാമമോ വിലാസമോ അല്ല",
   "widgetsB.settings.ping.host.label": "ഹോസ്റ്റ്",

@@ -9,8 +9,6 @@
   "panels.notifications.none": "Keine neuen Benachrichtigungen",
   "panels.notifications.open": "{app} öffnen",
   "panels.notifications.openSettings": "Einstellungen öffnen",
-  "panels.notifications.seeFewer": "Weniger anzeigen",
-  "panels.notifications.seeMore": "Mehr anzeigen ({count})",
   "panels.notifications.unspecified": "Themia deine Benachrichtigungen lesen lassen",
   "panels.notifications.unsupported": "Diese Windows-Version hat keine Benachrichtigungsliste zum Lesen"
 }

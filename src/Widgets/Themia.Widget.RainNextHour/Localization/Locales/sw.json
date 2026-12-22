@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Mvua nyepesi",
   "online.rain.intensity.moderate": "Mvua ya wastani",
   "online.rain.intensity.heavy": "Mvua kubwa",
-  "online.rain.chance": "Uwezekano {percent}",
-  "online.rain.total": "{amount} mm ndani ya saa 2",
-  "online.rain.now": "Sasa"
+  "online.rain.chance": "Uwezekano {percent}"
 }

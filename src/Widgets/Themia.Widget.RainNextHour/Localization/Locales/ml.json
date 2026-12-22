@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "നേരിയ മഴ",
   "online.rain.intensity.moderate": "മിതമായ മഴ",
   "online.rain.intensity.heavy": "കനത്ത മഴ",
-  "online.rain.chance": "{percent} സാധ്യത",
-  "online.rain.total": "2 മണിക്കൂറിൽ {amount} മി.മീ",
-  "online.rain.now": "ഇപ്പോൾ"
+  "online.rain.chance": "{percent} സാധ്യത"
 }

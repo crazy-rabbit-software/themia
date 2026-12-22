@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "小雨",
   "online.rain.intensity.moderate": "中雨",
   "online.rain.intensity.heavy": "大雨",
-  "online.rain.chance": "降水概率 {percent}",
-  "online.rain.total": "2 小时 {amount} 毫米",
-  "online.rain.now": "现在"
+  "online.rain.chance": "降水概率 {percent}"
 }

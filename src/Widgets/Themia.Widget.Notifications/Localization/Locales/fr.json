@@ -9,8 +9,6 @@
   "panels.notifications.none": "Aucune nouvelle notification",
   "panels.notifications.open": "Ouvrir {app}",
   "panels.notifications.openSettings": "Ouvrir les paramètres",
-  "panels.notifications.seeFewer": "Afficher moins",
-  "panels.notifications.seeMore": "Afficher plus ({count})",
   "panels.notifications.unspecified": "Autoriser Themia à lire vos notifications",
   "panels.notifications.unsupported": "Cette version de Windows n'a pas de liste de notifications à lire"
 }

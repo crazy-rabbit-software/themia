@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Cât de plin e Coșul de reciclare, cu Golire",
-  "recycleBin.empty": "Golește",
   "recycleBin.isEmpty": "Niciun element",
   "recycleBin.items": {
     "one": "{count} element",

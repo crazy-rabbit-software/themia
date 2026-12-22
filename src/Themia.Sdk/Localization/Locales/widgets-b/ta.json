@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} கிடைக்கவில்லை",
   "widgetsB.network.noConnection": "இணைப்பு இல்லை",
   "widgetsB.settings.meters.chartSpan.label": "விளக்கப்பட வரம்பு",
-  "widgetsB.settings.meters.showHistory.label": "வரலாற்றைக் காட்டு",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (இணைக்கப்படவில்லை)",
   "widgetsB.settings.ping.notAHost": "ஹோஸ்ட் பெயரோ முகவரியோ அல்ல",
   "widgetsB.settings.ping.host.label": "ஹோஸ்ட்",

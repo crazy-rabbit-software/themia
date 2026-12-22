@@ -1,7 +1,6 @@
 {
   "$englishOnly": [],
   "recycleBin.desc": "How full the Recycle Bin is, with Empty",
-  "recycleBin.empty": "Empty",
   "recycleBin.isEmpty": "No items",
   "recycleBin.items": {
     "one": "{count} item",

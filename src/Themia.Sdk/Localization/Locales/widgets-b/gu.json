@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} અનુપલબ્ધ",
   "widgetsB.network.noConnection": "કોઈ કનેક્શન નથી",
   "widgetsB.settings.meters.chartSpan.label": "ચાર્ટનો સમયગાળો",
-  "widgetsB.settings.meters.showHistory.label": "ઇતિહાસ બતાવો",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (કનેક્ટ નથી)",
   "widgetsB.settings.ping.notAHost": "હોસ્ટ નામ કે સરનામું નથી",
   "widgetsB.settings.ping.host.label": "હોસ્ટ",

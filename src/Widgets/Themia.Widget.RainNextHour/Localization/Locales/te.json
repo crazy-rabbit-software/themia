@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "తేలికపాటి వర్షం",
   "online.rain.intensity.moderate": "మోస్తరు వర్షం",
   "online.rain.intensity.heavy": "భారీ వర్షం",
-  "online.rain.chance": "{percent} అవకాశం",
-  "online.rain.total": "2 గంటల్లో {amount} mm",
-  "online.rain.now": "ఇప్పుడు"
+  "online.rain.chance": "{percent} అవకాశం"
 }

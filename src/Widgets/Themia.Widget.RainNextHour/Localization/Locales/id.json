@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Hujan ringan",
   "online.rain.intensity.moderate": "Hujan sedang",
   "online.rain.intensity.heavy": "Hujan lebat",
-  "online.rain.chance": "Peluang {percent}",
-  "online.rain.total": "{amount} mm dalam 2 jam",
-  "online.rain.now": "Sekarang"
+  "online.rain.chance": "Peluang {percent}"
 }

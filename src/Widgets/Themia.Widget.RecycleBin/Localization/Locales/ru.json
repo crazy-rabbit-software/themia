@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Заполненность корзины, с кнопкой «Очистить»",
-  "recycleBin.empty": "Очистить",
   "recycleBin.isEmpty": "Нет элементов",
   "recycleBin.items": {
     "one": "{count} элемент",

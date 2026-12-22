@@ -9,8 +9,6 @@
   "panels.notifications.none": "새 알림 없음",
   "panels.notifications.open": "{app} 열기",
   "panels.notifications.openSettings": "설정 열기",
-  "panels.notifications.seeFewer": "간단히 보기",
-  "panels.notifications.seeMore": "더 보기 ({count})",
   "panels.notifications.unspecified": "Themia가 알림을 읽도록 허용",
   "panels.notifications.unsupported": "이 Windows 버전에는 읽을 알림 목록이 없습니다"
 }

@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "မိုးအနည်းငယ်",
   "online.rain.intensity.moderate": "မိုး အလယ်အလတ်",
   "online.rain.intensity.heavy": "မိုးသည်း",
-  "online.rain.chance": "ဖြစ်နိုင်ခြေ {percent}",
-  "online.rain.total": "2 နာရီအတွင်း {amount} mm",
-  "online.rain.now": "ယခု"
+  "online.rain.chance": "ဖြစ်နိုင်ခြေ {percent}"
 }

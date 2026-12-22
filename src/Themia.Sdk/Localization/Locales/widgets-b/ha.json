@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} babu shi",
   "widgetsB.network.noConnection": "babu haɗi",
   "widgetsB.settings.meters.chartSpan.label": "Tsawon jadawali",
-  "widgetsB.settings.meters.showHistory.label": "Nuna tarihi",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (ba a haɗa ba)",
   "widgetsB.settings.ping.notAHost": "Ba sunan mai masauki ko adireshi ba ne",
   "widgetsB.settings.ping.host.label": "Mai masauki",

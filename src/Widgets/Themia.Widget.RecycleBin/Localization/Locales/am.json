@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "ሪሳይክል ቢን ምን ያህል እንደሞላ፣ ከባዶ አድርግ ጋር",
-  "recycleBin.empty": "ባዶ አድርግ",
   "recycleBin.isEmpty": "ንጥሎች የሉም",
   "recycleBin.items": {
     "one": "{count} ንጥል",

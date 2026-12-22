@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Seberapa penuh Recycle Bin, dengan Kosongkan",
-  "recycleBin.empty": "Kosongkan",
   "recycleBin.isEmpty": "Tidak ada item",
   "recycleBin.items": {
     "other": "{count} item"

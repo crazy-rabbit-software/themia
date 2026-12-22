@@ -102,7 +102,6 @@
   "widgetsB.disk.unavailable": "{drive} unavailable",
   "widgetsB.network.noConnection": "no connection",
   "widgetsB.settings.meters.chartSpan.label": "Chart span",
-  "widgetsB.settings.meters.showHistory.label": "Show history",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (not connected)",
   "widgetsB.settings.ping.notAHost": "Not a host name or address",
   "widgetsB.settings.ping.host.label": "Host",

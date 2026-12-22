@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Òjò díẹ̀",
   "online.rain.intensity.moderate": "Òjò àárín",
   "online.rain.intensity.heavy": "Òjò ńlá",
-  "online.rain.chance": "Àǹfààní {percent}",
-  "online.rain.total": "{amount} mm ní wákàtí 2",
-  "online.rain.now": "Nísinsìnyí"
+  "online.rain.chance": "Àǹfààní {percent}"
 }

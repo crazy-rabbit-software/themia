@@ -9,8 +9,6 @@
   "panels.notifications.none": "പുതിയ അറിയിപ്പുകളില്ല",
   "panels.notifications.open": "{app} തുറക്കുക",
   "panels.notifications.openSettings": "ക്രമീകരണങ്ങൾ തുറക്കുക",
-  "panels.notifications.seeFewer": "കുറച്ച് കാണുക",
-  "panels.notifications.seeMore": "കൂടുതൽ കാണുക ({count})",
   "panels.notifications.unspecified": "നിങ്ങളുടെ അറിയിപ്പുകൾ വായിക്കാൻ Themia-യെ അനുവദിക്കുക",
   "panels.notifications.unsupported": "Windows-ന്റെ ഈ പതിപ്പിൽ വായിക്കാൻ അറിയിപ്പ് ലിസ്റ്റില്ല"
 }

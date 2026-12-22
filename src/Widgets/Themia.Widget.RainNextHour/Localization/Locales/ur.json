@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "ہلکی بارش",
   "online.rain.intensity.moderate": "درمیانی بارش",
   "online.rain.intensity.heavy": "تیز بارش",
-  "online.rain.chance": "{percent} امکان",
-  "online.rain.total": "2 گھنٹوں میں {amount} mm",
-  "online.rain.now": "ابھی"
+  "online.rain.chance": "{percent} امکان"
 }

@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "ฝนเล็กน้อย",
   "online.rain.intensity.moderate": "ฝนปานกลาง",
   "online.rain.intensity.heavy": "ฝนตกหนัก",
-  "online.rain.chance": "โอกาส {percent}",
-  "online.rain.total": "{amount} มม. ใน 2 ชั่วโมง",
-  "online.rain.now": "ตอนนี้"
+  "online.rain.chance": "โอกาส {percent}"
 }

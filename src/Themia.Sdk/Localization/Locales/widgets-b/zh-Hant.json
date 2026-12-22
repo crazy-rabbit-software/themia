@@ -96,7 +96,6 @@
   "widgetsB.disk.unavailable": "{drive} 無法使用",
   "widgetsB.network.noConnection": "沒有連線",
   "widgetsB.settings.meters.chartSpan.label": "圖表時間範圍",
-  "widgetsB.settings.meters.showHistory.label": "顯示歷程記錄",
   "widgetsB.settings.disk.notConnectedDrive": "{drive}（未連接）",
   "widgetsB.settings.ping.notAHost": "不是主機名稱或位址",
   "widgetsB.settings.ping.host.label": "主機",

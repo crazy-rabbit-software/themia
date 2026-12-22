@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "ਹਲਕਾ ਮੀਂਹ",
   "online.rain.intensity.moderate": "ਦਰਮਿਆਨਾ ਮੀਂਹ",
   "online.rain.intensity.heavy": "ਭਾਰੀ ਮੀਂਹ",
-  "online.rain.chance": "{percent} ਸੰਭਾਵਨਾ",
-  "online.rain.total": "2 ਘੰਟਿਆਂ ਵਿੱਚ {amount} mm",
-  "online.rain.now": "ਹੁਣ"
+  "online.rain.chance": "{percent} ਸੰਭਾਵਨਾ"
 }
