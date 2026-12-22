@@ -5,6 +5,7 @@ using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Model;
@@ -101,8 +102,8 @@ public static class ReadyMadeGroups
         new("clock", new(0, 0, 320, 84)),
         new("date", new(0, 84, 320, 52)),
         new("meeting", new(0, 136, 320, 60)),
-        new("meetings", new(0, 196, 320, 120), Config: AfterNext),
-        new("tasks", new(0, 316, 320, 210)),
+        new("meetings", new(0, 196, 320, HeadLayout.NaturalBand + 120), Config: AfterNext),
+        new("tasks", new(0, 346, 320, 210)),
     ]) { Starter = 1 });
 
     /// <summary>
@@ -114,8 +115,8 @@ public static class ReadyMadeGroups
         // [S-19850] 330 wide: the rain's sentence held whole on its item (its least, [S-19845]).
         new("weatherNow", new(0, 0, 330, 60)),
         .. Metrics(60, 330, "weatherHighLow", "weatherWind"),
-        new("weatherForecast", new(0, 60 + (2 * Row), 330, 150)),
-        new("rainNextHour", new(0, 210 + (2 * Row), 330, 120)),
+        new("weatherForecast", new(0, 60 + (2 * Row), 330, HeadLayout.NaturalBand + 150)),
+        new("rainNextHour", new(0, 240 + (2 * Row), 330, 120)),
     ]) { Starter = 3 }, Str.Groups_Recipe_Weather);
 
     /// <summary>
@@ -124,8 +125,8 @@ public static class ReadyMadeGroups
     /// </summary>
     public static ReadyMadeGroup MyFiles { get; } = Headed(new("myFiles", Str.Groups_Recipe_MyFiles, Str.Groups_Recipe_MyFilesAbout, Glyphs.Folder, AddFolderId.Files,
     [
-        new("folder", new(0, 0, 300, 280), Config: """{ "style": "list", "path": "%USERPROFILE%\\Documents" }"""),
-        new("recentFiles", new(300, 0, 316, 280)),
+        new("folder", new(0, 0, 300, 270), Config: """{ "style": "list", "path": "%USERPROFILE%\\Documents" }"""),
+        new("recentFiles", new(300, 0, 316, 270)),
     ]) { Starter = 5 });
 
     // ---- [S-11090] The system readings' groups: each old card's look, made of its atoms ----------------
@@ -187,7 +188,7 @@ public static class ReadyMadeGroups
     [
         new("network", new(0, 0, 500, 60)),
         .. Metrics(60, 500, "networkLocalAddress", "networkReceived", "networkSent", "networkLinkSpeed"),
-        new("networkAdapters", new(0, 60 + (4 * Row), 500, 120)),
+        new("networkAdapters", new(0, 60 + (4 * Row), 500, HeadLayout.NaturalBand + 120)),
     ]), Str.Groups_Recipe_Network);
 
     /// <summary>[S-11090] [S-14713] Ping: the latency over its graph (its metric in the Graph below style, [S-19400]).</summary>
@@ -310,7 +311,7 @@ public static class ReadyMadeGroups
     public static ReadyMadeGroup Sound { get; } = Headed(new("sound", Str.Groups_Recipe_Sound, Str.Groups_Recipe_SoundAbout, Glyphs.Volume3, AddFolderId.Media,
     [
         new("volume", new(0, 0, 300, 30)),
-        new("mixer", new(0, 30, 300, 120)),
+        new("mixer", new(0, 30, 300, HeadLayout.NaturalBand + 120)),
     ]));
 
     /// <summary>[S-11342] Quick settings: Wi-Fi, Bluetooth, Do not disturb and Night light in a row.</summary>
@@ -335,14 +336,14 @@ public static class ReadyMadeGroups
     public static ReadyMadeGroup NextMeetings { get; } = Headed(new("nextMeetings", Str.Groups_Recipe_NextMeeting, Str.Groups_Recipe_NextMeetingAbout, Glyphs.Meeting, AddFolderId.CalendarMail,
     [
         new("meeting", new(0, 0, 320, 60)),
-        new("meetings", new(0, 60, 320, 120), Config: AfterNext),
+        new("meetings", new(0, 60, 320, HeadLayout.NaturalBand + 120), Config: AfterNext),
     ]));
 
     /// <summary>[S-11409] The inbox beside the task list.</summary>
     public static ReadyMadeGroup InboxAndTasks { get; } = Headed(new("inboxAndTasks", Str.Groups_Recipe_InboxAndTasks, Str.Groups_Recipe_InboxAndTasksAbout, Glyphs.Mail, AddFolderId.CalendarMail,
     [
-        new("email", new(0, 0, 300, 240)),
-        new("tasks", new(300, 0, 300, 240)),
+        new("email", new(0, 0, 300, 270)),
+        new("tasks", new(300, 0, 300, 270)),
     ]) { Starter = 7 });
 
     /// <summary>[S-11520] Screen time: the week's total, the total with its days below, its apps (their own kind, WR-85), one panel.</summary>
@@ -350,7 +351,7 @@ public static class ReadyMadeGroups
     [
         new("screenTime", new(0, 0, 300, 60)),
         new("screenTime", new(0, 60, 300, 120), Config: """{ "style": "graphBelow" }"""),
-        new("screenTimeApps", new(0, 180, 300, 300), Config: """{ "period": "Week" }"""),
+        new("screenTimeApps", new(0, 180, 300, HeadLayout.NaturalBand + 300), Config: """{ "period": "Week" }"""),
     ]) { Starter = 6 });
 
     /// <summary>[S-19403] A single metric's height in a group: its default base's, the thin row item (30).</summary>
