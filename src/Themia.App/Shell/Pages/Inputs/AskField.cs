@@ -49,7 +49,7 @@ internal static class AskField
             VerticalAlignment = VerticalAlignment.Top,
             Tag = key + "#accept",
         };
-        FluentLayout.ApplyStyle(accept, "AccentButtonStyle");
+        Fluent.ApplyStyle(accept, "AccentButtonStyle");
         AutomationProperties.SetName(accept, words);
         Grid.SetColumn(accept, 1);
 
@@ -128,7 +128,7 @@ internal static class AskField
             Padding = new Thickness(P.Label, 0, P.Label, 0),
             Tag = key + "#accept",
         };
-        FluentLayout.ApplyStyle(accept, "AccentButtonStyle");
+        Fluent.ApplyStyle(accept, "AccentButtonStyle");
         if (question.Danger)
         {
             var critical = ThemeBrush.Of("SystemFillColorCriticalBrush", Colors.IndianRed);
