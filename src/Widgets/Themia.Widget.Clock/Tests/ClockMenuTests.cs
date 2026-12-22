@@ -1,3 +1,4 @@
+using Themia.Core.Settings;
 using Themia.App.Shell.Config;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -61,6 +62,22 @@ public sealed class ClockMenuTests
         var look = Build(new ClockConfig { Style = ClockStyle.Digital, TimeZoneId = "Asia/Tokyo" }).StyleLines;
         Assert.Equal([PartGroups.Name(PartGroup.Details)], look.Select(l => l.Text));
         Assert.Equal([ClockStr.Clock_SecondsLabel.Text()], look[0].Children!.Select(l => l.Text));
+    }
+
+    [Fact]
+    public async Task S20386_the_offset_from_local_time_is_offered_only_beside_another_zone()
+    {
+        static string[] Offsets(WidgetMenuLines menu) => [.. menu.Lines.OfType<SettingsChoice>().Single().Options.Select(o => o.Text)];
+        var local = ClockStr.WidgetsA_Clock_Settings_Offset_Local.Text();
+        Assert.DoesNotContain(local, Offsets(Build(new ClockConfig())));
+
+        var config = new ClockConfig { TimeZoneId = "Asia/Tokyo", OffsetMode = ClockOffsetMode.Local };
+        var menu = Build(config);
+        Assert.Contains(local, Offsets(menu));
+
+        // Back to this PC's zone: its offset from itself goes with the zone.
+        (await menu.Lines.Single(l => l.Search is not null).Search!.Find(string.Empty, CancellationToken.None)).Lines[0].Action!();
+        Assert.Equal((null, ClockOffsetMode.None, 1), (config.TimeZoneId, config.OffsetMode, _saves));
     }
 
     [Fact]

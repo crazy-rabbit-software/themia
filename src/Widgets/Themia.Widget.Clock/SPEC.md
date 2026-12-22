@@ -174,6 +174,9 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   on the same level Offset (None / From UTC / From local; user request 2026-10-19: what is shown is
   chosen on the first level, never inside a search). The 12- or 24-hour clock every widget tells time
   on is ⚙ › Language & region's alone: the clock follows it, no link row ([S-3590], [S-3749]). (Tests `ClockMenuTests`.)
+- **[S-20386]** **From local time only beside another zone** (WR-136): this PC's own zone is always "same as local", so the offset is
+  offered while a zone is chosen (`ClockConfig.OffersLocalOffset`), and going back to this PC's zone sets it to None
+  (`ShowZone`). Test `ClockMenuTests.S20386_`.
 
 - **[S-6741]** **The digital, stacked and minimal readout** (`ClockFace.Readout`, group G5): the
   Readout block on the largest Hero or Readout step ([S-6737]) on which the value ("88:88", ":88" more

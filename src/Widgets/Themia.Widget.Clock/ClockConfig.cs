@@ -179,6 +179,23 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     public bool IsWorldClock => ZoneCatalog.Resolve(TimeZoneId) is not null;
 
     /// <summary>
+    /// [S-20386] Whether the offset from the machine's own zone is offered: only while another zone is chosen (its own zone is
+    /// always "same as local"), or while it is held.
+    /// </summary>
+    [JsonIgnore]
+    public bool OffersLocalOffset => IsWorldClock || OffsetMode == ClockOffsetMode.Local;
+
+    /// <summary>[S-1481] [S-20386] Shows <paramref name="ianaId"/>'s time, null the machine's own, whose offset from itself then goes.</summary>
+    public void ShowZone(string? ianaId)
+    {
+        TimeZoneId = ianaId;
+        if (ianaId is null && OffsetMode == ClockOffsetMode.Local)
+        {
+            OffsetMode = ClockOffsetMode.None;
+        }
+    }
+
+    /// <summary>
     /// [S-15802] A zone is chosen but does not resolve on this Windows (or is unknown): the clock tells local time and its
     /// line under says so (WR-10: it keeps its face and says why in a compact line).
     /// </summary>
