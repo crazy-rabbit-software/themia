@@ -925,7 +925,7 @@ internal sealed class MailService : IMailSource, IDisposable
                 ?? (pending > 0 ? Str.Sync_Pending.Plural(pending, ("count", pending)) : null);
 
             Snapshot = new MailFeedSnapshot(
-                MailList.Merge(boxes.Select(b => b.Messages(Query.Folder)), Query.Count, MailSortOrder.NewestFirst),
+                MailList.Merge(boxes.Select(b => b.Messages(Query.Folder)), Query.Count),
                 [.. targets.Select(a => service._boxes.TryGetValue(a.Id, out var box)
                     ? box.Outcome(Query.Folder)
                     : new MailAccountOutcome(a.Id, MailAccountState.Pending, FetchStatus.Loading, null))],

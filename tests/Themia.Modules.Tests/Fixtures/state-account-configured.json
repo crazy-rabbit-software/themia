@@ -32,7 +32,6 @@
             "density": "Dense",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "sortOrder": "desc",
             "hiddenDetails": [
               "preview"
             ],
@@ -73,7 +72,6 @@
             "density": "Compact",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "sortOrder": "desc",
             "hiddenDetails": [
               "preview"
             ],
@@ -114,7 +112,6 @@
             "density": "Regular",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "sortOrder": "desc",
             "hiddenDetails": [
               "preview"
             ],

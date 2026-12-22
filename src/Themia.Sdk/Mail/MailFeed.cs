@@ -42,31 +42,21 @@ public sealed record MailFeedSnapshot(IReadOnlyList<MailMessage> Messages, IRead
 public static class MailList
 {
     /// <summary>
-    /// The newest <paramref name="count"/> messages across every account, then in the order asked.
-    /// "Oldest first" is the same newest N turned round — not the N oldest messages in the mailbox,
-    /// which nobody asking for a mail widget means. A message with no date sorts after every dated
+    /// The newest <paramref name="count"/> messages across every account, newest first. A message with no date sorts after every dated
     /// one; ties keep the accounts' order.
     /// </summary>
-    public static IReadOnlyList<MailMessage> Merge(IEnumerable<IReadOnlyList<MailMessage>> perAccount, int count, MailSortOrder order)
+    public static IReadOnlyList<MailMessage> Merge(IEnumerable<IReadOnlyList<MailMessage>> perAccount, int count)
     {
         ArgumentNullException.ThrowIfNull(perAccount);
 
-        var newest = perAccount
+        return [.. perAccount
             .SelectMany(list => list)
             .Select((message, index) => (message, index))
             .OrderByDescending(x => x.message.Received.HasValue)
             .ThenByDescending(x => x.message.Received ?? DateTimeOffset.MinValue)
             .ThenBy(x => x.index)
             .Take(Math.Max(0, count))
-            .Select(x => x.message)
-            .ToList();
-
-        if (order == MailSortOrder.OldestFirst)
-        {
-            newest.Reverse();
-        }
-
-        return newest;
+            .Select(x => x.message)];
     }
 
     /// <summary>The header badge: unread messages among those shown.</summary>

@@ -114,8 +114,6 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
 
     public MailFolder Folder { get; set; } = MailFolder.Inbox;
 
-    public MailSortOrder SortOrder { get; set; } = MailSortOrder.NewestFirst;
-
     /// <summary>
     /// [S-1286] How many messages a widget asks for: the whole shelf the sync keeps per folder
     /// (<see cref="MailLimits.PerFolder"/>), newest first. The list scrolls past what fits, so
@@ -145,12 +143,6 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
             Folder = MailFolder.Inbox;
         }
 
-        if (!Enum.IsDefined(SortOrder))
-        {
-            repairs.Add("mail widget had an unknown sort order");
-            SortOrder = MailSortOrder.NewestFirst;
-        }
-
         repairs.AddRange(ListLayouts.Repair(this, "mail widget"));
         repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<EmailDetail, EmailDetails>(this, "mail widget"));
         var title = Themia.Sdk.Bases.Head.HeadLayout.CleanTitle(Title, string.Empty);
@@ -177,7 +169,6 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
         PartOrder = [.. PartOrder],
         AccountIds = AccountIds is null ? null : [.. AccountIds],
         Folder = Folder,
-        SortOrder = SortOrder,
     };
 }
 

@@ -25,14 +25,6 @@ public enum MailFolder
     Archive,
 }
 
-/// <summary>[S-542] Newest first or oldest first, over the same newest N messages.</summary>
-[JsonConverter(typeof(MailSortOrderConverter))]
-public enum MailSortOrder
-{
-    NewestFirst,
-    OldestFirst,
-}
-
 /// <summary>
 /// One message, as every provider is reduced to it.
 /// <para>
@@ -128,15 +120,6 @@ public static class MailNames
         _ => Str.Email_FolderInbox,
     });
 
-    public static string Wire(this MailSortOrder order) => order == MailSortOrder.OldestFirst ? "asc" : "desc";
-
-    public static MailSortOrder? ParseSortOrder(string? wire) => wire?.Trim().ToLowerInvariant() switch
-    {
-        "desc" => MailSortOrder.NewestFirst,
-        "asc" => MailSortOrder.OldestFirst,
-        _ => null,
-    };
-
 
     /// <summary>
     /// A value this build does not know, read from a hand-edited or newer state file. Logged and
@@ -199,17 +182,6 @@ public sealed class MailFolderConverter : LenientWireConverter<MailFolder>
     protected override MailFolder? Parse(string? wire) => MailNames.ParseFolder(wire);
 
     protected override string Write(MailFolder value) => value.Wire();
-}
-
-public sealed class MailSortOrderConverter : LenientWireConverter<MailSortOrder>
-{
-    protected override string What => "sort order";
-
-    protected override MailSortOrder Fallback => MailSortOrder.NewestFirst;
-
-    protected override MailSortOrder? Parse(string? wire) => MailNames.ParseSortOrder(wire);
-
-    protected override string Write(MailSortOrder value) => value.Wire();
 }
 
 /// <summary>
