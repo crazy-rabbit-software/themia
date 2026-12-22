@@ -40,7 +40,7 @@ internal static class ScratchpadMenu
 
         // The width is in pixels and stays in pixels however the widget is resized: a pen has a nib,
         // so a bigger pad shows more drawing rather than a fatter line.
-        menu.Lines.Add(menu.Number(ScratchpadModule.Glyph, ScratchpadStr.Scratchpad_PenSizeLabel.Text(),
+        menu.Lines.Add(menu.Slider(ScratchpadModule.Glyph, ScratchpadStr.Scratchpad_PenSizeLabel.Text(),
             config.EffectivePenWidth, InkGeometry.ThinnestPen, InkGeometry.WidestPen, 1d, Pixels, value => config.PenWidth = value));
 
         // [S-19003] The pad's tools, apart from the pen: its part.

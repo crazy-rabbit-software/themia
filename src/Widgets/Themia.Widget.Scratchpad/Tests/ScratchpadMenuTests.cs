@@ -63,7 +63,7 @@ public sealed class ScratchpadMenuTests
 
         _asked = Typed.Ask(size);
         var ask = Assert.IsType<WidgetTextAsk>(_asked);
-        // [S-2370] A number box: "8 px" read in its unit, a number held to 1..24 px.
+        // [S-20123] A slider with its box: "8 px" read in its unit, a number held to 1..24 px.
         Assert.NotNull(ask.Refuse("thick"));
 
         ask.Done("8 px");
