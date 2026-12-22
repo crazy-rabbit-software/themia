@@ -95,6 +95,7 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - A fence's Name contains box shows an example.
 - Long paths in the settings show the file or folder name, with the full path as a tooltip.
 - Colour settings have an icon like the settings around them.
+- An item held over a rolled-up fence's title bar is shown as an icon under the pointer, so the title stays readable.
 
 ### Fixed
 
@@ -118,6 +119,7 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Searching notifications reads the whole text of each one.
 - Sliders with steps show a tick for every step, and the thumb stands on one.
 - Buttons inside an opened setting line up with the names around them.
+- A rolled-up widget with its title bar at the bottom stands at the bottom of its place, where it can be clicked. Before, it was drawn at the top.
 
 ### Removed
 
