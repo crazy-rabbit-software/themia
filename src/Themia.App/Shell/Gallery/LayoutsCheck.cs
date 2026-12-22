@@ -13,7 +13,7 @@ using Themia.Core.Shell;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Items;
 using Windows.Foundation;
 
 namespace Themia.App.Shell.Gallery;
@@ -561,21 +561,33 @@ internal static partial class LayoutsCheck
             await ReadyAsync("clockB back").ConfigureAwait(true);
         }
 
-        /// <summary>[S-2447] [S-14503] [S-19605] A list's Rows changed: refitted on every layout; no preview saved by it, nor by a delete on a preview's display.</summary>
+        /// <summary>[S-2447] [S-14503] [S-19605] A list at its least given the Regular density, whose least is taller: refitted on every layout; no preview saved by it, nor by a delete on a preview's display.</summary>
         private async Task RefitAsync()
         {
             Say("a refit, and a config change and a delete on a display showing a preview (the 1366x768 one)");
             var id = Ids["tasks"];
             var layouts = View.Layouts.Select(l => l.Grid).ToList();
+
+
+            // [S-20044] A list has no rows to set: its density changes its sizing, and moves a card that stands at its least
+            // (its head, one row and the add row, 90 DIPs; the Regular row's is 120).
+            var compact = SizeFit.Of(View.FirstLayout.Find(id)!)!.Min.Height;
+            Host.Mutate(_ =>
+            {
+                foreach (var card in View.Layouts.Select(l => (Card: l.Find(id)!, l.Grid)))
+                {
+                    card.Card.Rect = card.Card.Rect with { H = compact / ItemGrid.Default().Cell / card.Grid.Rows };
+                }
+            });
+            await ReadyAsync("the list at its least").ConfigureAwait(true);
             var heights = View.Layouts.ToDictionary(l => l.Grid, l => Box(l, id).H);
             var widget = View.FirstLayout.Find(id)!;
             var config = widget.Config.Clone();
-            var rows = (IKitRows)config;
-            rows.Rows = rows.Rows >= 6 ? 3 : rows.Rows + 3;
+            ((IListDensity)config).Density = ItemDensity.Regular;
             Host.Land(null, [new Landing(id, Config: config)], UndoAction.Change);
-            await ReadyAsync("the Rows changed").ConfigureAwait(true);
+            await ReadyAsync("the density changed").ConfigureAwait(true);
             var same = View.Layouts.Where(l => Math.Abs(Box(l, id).H - heights.GetValueOrDefault(l.Grid)) < 1e-9).Select(l => Grid(l.Grid)).ToList();
-            Expect(same.Count == 0, $"Rows {rows.Rows}: tasks refitted on every layout ({string.Join(", ", View.Layouts.Select(l => $"{Grid(l.Grid)} {Cells(Box(l, id), l.Grid)}"))})" + Details(same, "not refitted"));
+            Expect(same.Count == 0, $"the Regular density: tasks refitted on every layout ({string.Join(", ", View.Layouts.Select(l => $"{Grid(l.Grid)} {Cells(Box(l, id), l.Grid)}"))})" + Details(same, "not refitted"));
             Expect(View.Layouts.Select(l => l.Grid).SequenceEqual(layouts) && Host.HoldsPreviewForCheck(Shown(Small)), "the config change saved no layout: the 1366x768 display still shows a preview");
             Locked("the refit");
 

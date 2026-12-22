@@ -24,9 +24,9 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
 - **[S-602]** Density (root [S-17330], [S-17333]; what were its List and Compact styles and its Lines per
   row): Compact by default, one line (the check circle at 16, the title, the list's name after it under
   Today, the due date at the end, 30 a row); Regular the item base's List item (the check at 28, the
-  list's name under the title, 60 a row). An important task's title is BodyStrong. Tasks is converted to
-  the sizing ([S-2438]): it states its rows (`Rows`, 1..20, default 6, and its `Density`), its height
-  follows them with the add footer, 220..520 wide, a new one 300 (the kit's [S-2440]); Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); more tasks scroll inside the rows.
+  list's name under the title, 60 a row). An important task's title is BodyStrong. Its sizing
+  ([S-2438]) is the kit's ([S-2440]): 220..520 wide, a new one 300, six tasks and the add row under the head ([S-20044]);
+  each row keeps its one size and a resize stores none ([S-14500], [S-14502], [S-14810]); more tasks scroll inside the rows.
   Nothing appears or disappears with its size: no ladder ([S-780] is retired, root [S-11800]).
 - **[S-6400]** Retired (2026-12-08): Tasks has no styles; its List and Compact are the list's Density ([S-602]).
 - **[S-605]** Retired (the app is unreleased: no hearth-era config is read). Nulls a hand edit leaves in
@@ -59,10 +59,9 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
 - **[S-7516]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
   settings page is gone): first the **Accounts** block
   every account widget has (root [S-20030]), with each account's Lists ([S-20040]) and This PC ([S-20041]) in it, and
-  **Add to** under it ([S-18857]); another choice starts a fresh order. Its part `dueDate`,
-  Show due date, stands in the Details card at the top (not for this PC's lists alone, [S-6074], [S-19003]). Then,
-  after a divider, how each task reads: Title
-  lines (1 to 6, dots); after another, which tasks the list keeps: Show completed, **Filter** (Due
+  **Add to** under it ([S-18857]); another choice starts a fresh order. On the Layout tab
+  ([S-20044]) the Density and its part `dueDate`, Show due date, in the Details card (not for this PC's lists alone,
+  [S-6074], [S-19003]). After a divider, which tasks the list keeps: Show completed, **Filter** (Due
   and Important only for an account's tasks, Title contains…, asked for as text, at most 100
   characters, an empty box clears it, [S-611]) and New tasks at the top. **Important only** is
   offered only where tasks can be important (Microsoft To Do's star, a CalDAV task's PRIORITY 1 to 4
@@ -152,3 +151,9 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
 - **[S-20043]** **One list has its own order**: exactly one account and at most one list of it, or one list on this PC, is
   shown as itself (the hand order [S-598], New tasks at the top, its name in the head, renamed there, and the card menu's
   other lists); everything else is merged (`TasksConfig.Merges`), All accounts always, one signed in or five.
+- **[S-20044]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122, WR-124: "the amount visible is always
+  just dictated by the size of the container/widget."): an `IListLayout` of one kind, its rows, so its Layout tab has no
+  "List type" (root [S-19926]) but **Density** and its Details card (`ListLayoutLines`, `PartLines`), and the Accounts block is
+  the first card of its Content tab. It stores no rows (`ICardRows`, root [S-19929]): a new card stands six tasks, and its
+  size decides how many are seen; the add row stays on its foot and the rest scroll in. A stored `rows` is an unknown key,
+  dropped on load; the card keeps its size. Tests `TasksMenuTests.S602_S20044_`, `WidgetSizingTests.S20044_`.

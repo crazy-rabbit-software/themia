@@ -11,6 +11,7 @@ using Themia.Core.Tasks;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.Parts;
@@ -20,8 +21,9 @@ namespace Themia.Widget.Tasks;
 /// <summary>
 /// [S-7516] The Tasks widget's options, all on its page ([S-3719]): first the Accounts block every account widget has
 /// ([S-20030]), with each account's lists under it ([S-20040]) and This PC as its last source ([S-20041]), whose lists are
-/// made, renamed and deleted here, the only place they exist; where a typed task goes ([S-18857]) under it; then, each group
-/// after a divider, what each task shows and which tasks the list keeps ([S-611]). It has no settings page.
+/// made, renamed and deleted here, the only place they exist; where a typed task goes ([S-18857]) under it; then, after a
+/// divider, which tasks the list keeps ([S-611]). On the Layout tab the density and what each task shows ([S-20044]). It has no
+/// settings page.
 /// </summary>
 internal static class TasksMenu
 {
@@ -56,11 +58,9 @@ internal static class TasksMenu
             }
         }
 
-        // [S-7516] What each task shows. [S-2440] How many tasks, and their lines where a task has a second.
-        menu.Lines.Add(SettingsLine.Separator);
-        menu.Lines.AddRange(KitMenuLines.Rows(menu, config));
-
-        // [S-6074] [S-19003] Its part, the due date: an account's tasks only.
+        // [S-20044] The Layout tab: every list's lines (root [S-19927]), then its part ([S-19003]), the due date: an account's
+        // tasks only ([S-6074]).
+        ListLayoutLines.Add(menu, config);
         PartLines.Add<TasksPart, TasksParts>(menu, config);
 
         // [S-7516] Which tasks the list keeps, and where a new one lands.

@@ -33,10 +33,12 @@ public enum TasksSetting
 /// quietly swapped for another: a widget that names no other says so instead.
 /// </para>
 /// </summary>
-public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListDensity, IHasParts<TasksPart>
+public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, ICardRows, IListLayout, IListDensity, IHasParts<TasksPart>
 {
-    /// <summary>[S-2440] How many tasks the list shows; more scroll. Its height follows.</summary>
-    public int Rows { get; set; } = KitSizing.DefaultRows;
+    /// <summary>[S-20044] The tasks a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
+    public const int NaturalItems = 6;
+
+    int ICardRows.NaturalItems => NaturalItems;
 
     /// <summary>
     /// [S-602] [S-17330] The tasks' density: Compact (one line: the check, the title, the list's name after it under Today, the
@@ -54,9 +56,9 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
 
     bool IKitRows.OffersLines => false;
 
-    /// <summary>[S-2440] The rows as drawn: the chosen count in its density.</summary>
+    /// <summary>[S-20044] The rows as drawn, in their density.</summary>
     [JsonIgnore]
-    public KitRowsChoice RowsShown => KitRowsChoice.Of(Rows, Density);
+    public KitRowsChoice RowsShown => KitRowsChoice.Of(NaturalItems, Density);
 
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     string? ISetupRule.SetupSentence => TasksStr.Tasks_Setup_Sentence.Text();
@@ -285,11 +287,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
             }
         }
 
-        if (Rows != KitSizing.ClampRows(Rows) || !Enum.IsDefined(Density))
-        {
-            (Rows, Density) = (KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : ItemDensity.Compact);
-            repairs.Add("a Tasks widget's rows or density were out of range");
-        }
+        repairs.AddRange(ListLayouts.Repair(this, "tasks", ItemDensity.Compact));
 
         var order = TaskRules.CleanOrder(TaskOrder);
         if (order.Count != TaskOrder.Count)
@@ -316,7 +314,6 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
         ImportantOnly = ImportantOnly,
         TextFilter = TextFilter,
         TaskOrder = [.. TaskOrder],
-        Rows = Rows,
         Density = Density,
     };
 }

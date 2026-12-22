@@ -342,7 +342,7 @@ public static class ReadyMadeGroups
     public static ReadyMadeGroup InboxAndTasks { get; } = Headed(new("inboxAndTasks", Str.Groups_Recipe_InboxAndTasks, Str.Groups_Recipe_InboxAndTasksAbout, Glyphs.Mail, AddFolderId.CalendarMail,
     [
         new("email", new(0, 0, 300, 240)),
-        new("tasks", new(300, 0, 300, 240), Config: """{ "rows": 7 }"""),
+        new("tasks", new(300, 0, 300, 240)),
     ]) { Starter = 7 });
 
     /// <summary>[S-11520] Screen time: the week's total, the total with its days below, its apps (their own kind, WR-85), one panel.</summary>

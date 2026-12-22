@@ -15,17 +15,16 @@ public sealed class OffTheGridRefitTests
     private static readonly ScreenMetrics DockRight = GridGeometry.DisplayScreen(new DeviceRect(0, 0, 3840, 2160), new DeviceRect(0, 0, 3781, 2088), 1.5);
 
     [Fact]
-    public void S19620_a_list_that_grows_by_its_rows_by_the_taskbar_stays_on_the_grid()
+    public void S19620_a_list_that_grows_to_its_natural_by_the_taskbar_stays_on_the_grid()
     {
-        // A Tasks list at 1000,1200 300 x 180 DIPs (on the lines, clear of the taskbar) given 6 rows grows past 1392 and is
+        // A Tasks list at 1000,1200 300 x 180 DIPs (on the lines, clear of the taskbar) put at its new natural (240, [S-14503]) grows past 1392 and is
         // kept clear of it: its foot on 1392, its top 2 DIPs (3 pixels) off the row lines.
         var widget = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(1000.0 / 2560, 1200.0 / 1440, 300.0 / 2560, 180.0 / 1440));
-        ((TasksConfig)widget.Config).Rows = 3;
-        var was = SizeFit.Of(widget);
-        ((TasksConfig)widget.Config).Rows = 6;
+        var now = SizeFit.Of(widget)!;
+        var was = now with { Natural = now.Natural with { Height = 180 } };
 
         Assert.True(SizeFit.Refit(widget, DockRight, 1, was));
-        Assert.True(widget.Rect.Bottom * 1440 > 1300, "the list grew");
+        Assert.True(widget.Rect.H * 1440 > 200, "the list grew");
 
         var (cols, rows) = GridGeometry.GridDims(DockRight);
         static bool OnLine(double frac, int lines) => Math.Abs((frac * lines) - Math.Round(frac * lines)) < 1e-6;

@@ -84,13 +84,13 @@ public sealed class WidgetSizingTests
     [Fact]
     public void S13018_a_widget_added_into_a_lassoed_area_takes_the_box_its_kind_allows_there()
     {
-        // A tall area: a task list as tall as the area (its rows the card holds, [S-14502]), as wide as it allows, anchored
+        // A tall area: a task list as tall as the area (its card decides its rows, [S-14502]), as wide as it allows, anchored
         // at its corner; its config as it was.
         var area = Themia.Core.Desktop.LassoArea.Offered(new FracRect(0.2, 0.1, 0.3, 0.5), caught: 0, Screen)!.Value;
         var tasks = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0, 0, 0.1, 0.1));
         Themia.Core.Desktop.LassoArea.Fill(tasks, area, Screen, 1);
 
-        Assert.Equal(6, Assert.IsType<TasksConfig>(tasks.Config).Rows);
+        Assert.Equal(Themia.Sdk.Items.ItemDensity.Compact, Assert.IsType<TasksConfig>(tasks.Config).Density);
         Assert.Equal(area.H, tasks.Rect.H, 9);
         Assert.Equal(area.X, tasks.Rect.X, 9);
         Assert.Equal(area.Y, tasks.Rect.Y, 9);
@@ -104,18 +104,19 @@ public sealed class WidgetSizingTests
     }
 
     [Fact]
-    public void S2447_S14503_a_config_change_of_rows_puts_the_card_at_its_new_natural_at_its_top_left()
+    public void S2447_S14503_a_change_of_the_natural_alone_puts_the_card_at_its_new_natural_at_its_top_left()
     {
-        // [S-14503] Rows decide a list's natural height: set to three, a card of any height stands at the head, three rows and
-        // the add row (30 + (3 * 30) + 30, [S-18850]), its top-left kept; a second refit with nothing changed leaves it.
+        // [S-14503] The sizing before with another natural height and the same least and most: a card of any height stands at the
+        // natural now (the head, six rows and the add row: 30 + (6 * 30) + 30, [S-18850]), its top-left kept; a second refit
+        // with nothing changed leaves it.
         var widget = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.3, 0.27));
-        var was = SizeFit.Of(widget);
-        ((TasksConfig)widget.Config).Rows = 3;
+        var now = SizeFit.Of(widget)!;
+        var was = now with { Natural = now.Natural with { Height = 150 } };
 
         Assert.True(SizeFit.Refit(widget, Screen, 1, was));
         Assert.Equal(0.2, widget.Rect.X, 9);
         Assert.Equal(0.2, widget.Rect.Y, 9);
-        Assert.Equal(0.15, widget.Rect.H, 9);
+        Assert.Equal(0.24, widget.Rect.H, 9);
         Assert.False(SizeFit.Refit(widget, Screen, 1, SizeFit.Of(widget)));
 
         // A change that moved the least too (the Regular row) only fits the card into its new range: a taller one stays.
@@ -129,22 +130,20 @@ public sealed class WidgetSizingTests
     [Fact]
     public void S2447_S855_a_card_that_grows_stays_clear_of_a_taskbar_it_was_clear_of_and_one_hung_over_it_stays()
     {
-        // A taskbar from 0.9 down. A list flush on its edge that grows by its Rows is pushed up clear of it; one the user
+        // A taskbar from 0.9 down. A list flush on its edge put at a taller natural ([S-14503]) is pushed up clear of it; one the user
         // hung over it ([S-6608], owner 2026-11-21: "the widgets should be able to go over the screen") stays where it is.
         var screen = Screen with { Allowed = new FracRect(0, 0, 1, 0.9), Bars = new EdgeHolds(false, false, false, true) };
         WidgetInstance List(double y)
         {
-            var widget = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, y, 0.3, 0.12));
-            ((TasksConfig)widget.Config).Rows = 3;
-            return widget;
+            return WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, y, 0.3, 0.12));
         }
 
         var flush = List(0.78);
         var hung = List(0.85);
         foreach (var widget in new[] { flush, hung })
         {
-            var was = SizeFit.Of(widget);
-            ((TasksConfig)widget.Config).Rows = 6;
+            var now = SizeFit.Of(widget)!;
+            var was = now with { Natural = now.Natural with { Height = 150 } };
             Assert.True(SizeFit.Refit(widget, screen, 1, was));
             Assert.True(widget.Rect.H > 0.12 + 1e-9);
         }
@@ -165,20 +164,25 @@ public sealed class WidgetSizingTests
         Assert.Equal(2, regular.RowsShown.Lines);
         var tasks = ModuleCatalog.Of(new WidgetId("tasks"));
         // [S-18850] Under the head's band of 30, the add row of 30 under the rows.
-        Assert.Equal(30 + (compact.Rows * 30) + 30, tasks.Sizing(compact).Natural.Height);
-        Assert.Equal(30 + (regular.Rows * 60) + 30, tasks.Sizing(regular).Natural.Height);
+        Assert.Equal(30 + (TasksConfig.NaturalItems * 30) + 30, tasks.Sizing(compact).Natural.Height);
+        Assert.Equal(30 + (TasksConfig.NaturalItems * 60) + 30, tasks.Sizing(regular).Natural.Height);
     }
 
     [Fact]
-    public void S2440_rows_out_of_range_are_repaired_and_a_copy_keeps_them()
+    public void S20044_an_unknown_density_is_repaired_a_copy_keeps_it_and_no_rows_are_stored()
     {
-        var config = new TasksConfig { Rows = 99, Density = (Themia.Sdk.Items.ItemDensity)7 };
+        var config = new TasksConfig { Density = (Themia.Sdk.Items.ItemDensity)7 };
         Assert.NotEmpty(config.Repair());
-        Assert.Equal((20, Themia.Sdk.Items.ItemDensity.Compact), (config.Rows, config.Density));
+        Assert.Equal(Themia.Sdk.Items.ItemDensity.Compact, config.Density);
 
         config.Density = Themia.Sdk.Items.ItemDensity.Regular;
         var copy = (TasksConfig)config.Clone();
-        Assert.Equal((20, Themia.Sdk.Items.ItemDensity.Regular), (copy.Rows, copy.Density));
+        Assert.Equal(Themia.Sdk.Items.ItemDensity.Regular, copy.Density);
+
+        // Its size alone decides how many tasks are seen: setting the contract's rows changes nothing.
+        var rows = (Themia.Sdk.Kit.IKitRows)config;
+        rows.Rows = 12;
+        Assert.Equal((TasksConfig.NaturalItems, false), (rows.Rows, rows.OffersRows));
     }
 
     [Fact]

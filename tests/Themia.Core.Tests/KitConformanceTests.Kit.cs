@@ -101,7 +101,7 @@ public sealed partial class KitConformanceTests
     public void S7069_a_kit_widgets_view_builds_no_list_of_its_own()
     {
         var kitModules = RepoFiles.WidgetModules()
-            .Where(dir => RepoFiles.CSharp(dir).Any(f => Regex.IsMatch(Code(f), @"class \w+Config\b[^{]*\b(Themia\.Sdk\.Kit\.)?(IKitConfig|IKitLocalConfig|IKitRows)\b")))
+            .Where(dir => RepoFiles.CSharp(dir).Any(f => Regex.IsMatch(Code(f), @"class \w+Config\b[^{]*\b(Themia\.Sdk\.Kit\.)?(IKitConfig|IKitLocalConfig|IKitRows|ICardRows)\b")))
             .ToList();
         Assert.Contains(kitModules, d => Path.GetFileName(d) == "Themia.Widget.Rss");
         Assert.Contains(kitModules, d => Path.GetFileName(d) == "Themia.Widget.Clipboard");

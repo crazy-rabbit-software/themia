@@ -11,6 +11,7 @@ using Themia.Core.Office;
 using Themia.Core.Tasks;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
 
 namespace Themia.App.Shell.Gallery;
@@ -39,6 +40,8 @@ internal static partial class EditBarRender
             (Card("calendar", """{"accountIds":["work"],"calendars":{"work":["c1","c2"]}}"""), "accounts-calendar-some", open, true),
             (Card("tasks", """{"source":"Both","accountIds":["work","dav"],"lists":{"work":["w1","w2"]}}"""), "accounts-tasks-some", open, true),
             (Card("calendar", """{"accountIds":["work"],"calendars":{"work":["c1","c2"]}}"""), "accounts-calendar-lists", open + "/" + Str.WidgetsA_Calendar_Settings_Calendars.Text(), true),
+            (Card("tasks"), "accounts-tasks-layout", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), true),
+            (Card("contact"), "accounts-contact", open, true),
             (Card("email"), "accounts-email-none", open, false),
             (Card("tasks"), "accounts-tasks-none", open, false),
         ];
