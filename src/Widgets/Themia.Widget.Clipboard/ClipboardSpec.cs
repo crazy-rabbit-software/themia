@@ -34,7 +34,7 @@ public static class ClipboardSpec
     /// <summary>
     /// [S-1441] [S-1442] An entry as a kit item: its text's fingerprint is its id (the history holds each text once, and a
     /// text may be far longer than an id), its preview the title, how much it is the subtitle and the tooltip, the first
-    /// one emphasised, its marker's key the lead.
+    /// one emphasised, its marker's key the lead. [S-20431] The search reads the whole copied text, not how much it is.
     /// </summary>
     public static KitItem Item(ClipboardEntry entry, bool current, Locale locale)
     {
@@ -46,7 +46,8 @@ public static class ClipboardSpec
             Lead: new KitLead(KitLeadKind.Icon, LeadKey(entry.Text, current)),
             When: KitWhen.Instant(entry.CapturedAt),
             Emphasis: current,
-            Tooltip: describe);
+            Tooltip: describe,
+            Search: entry.Text);
     }
 
     /// <summary>[S-1441] An entry's id: its text's fingerprint (<see cref="KitItems.Fingerprint"/>), never the text itself.</summary>

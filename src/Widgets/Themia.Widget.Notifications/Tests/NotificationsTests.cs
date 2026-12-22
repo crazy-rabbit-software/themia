@@ -62,6 +62,14 @@ public sealed class NotificationsTests
     }
 
     [Fact]
+    public void S20437_the_search_reads_a_long_text_to_its_end()
+    {
+        // Failed first: the app's name and the text were cut at 200 characters together.
+        var item = At(5, "chat", "Chat", "Ana", 1, string.Concat(Enumerable.Repeat("filler ", 60)) + "signature");
+        Assert.Single(KitSearch.Found(KitItems.Clean(NotificationsSpec.Items([item], byApp: false)), "signature"));
+    }
+
+    [Fact]
     public void S16970_a_new_list_is_five_items_and_leaves_the_apps_name_out()
     {
         var config = new NotificationsConfig();

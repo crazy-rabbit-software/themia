@@ -30,8 +30,8 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   user renames it, its search, and rolled up how many notifications there are (nothing with none, nor while Windows does not
   let them be read), whatever a search finds. A new card is 30 taller with it; a stored one keeps its box and
   shows a part less.
-- **[S-20437]** **Its search** finds a notification whose title, app or text holds every word typed (the app's name and the
-  first 200 characters of both together), whether the app's name is shown or not. Tests `NotificationsTests.S20437_`.
+- **[S-20437]** **Its search** finds a notification whose title, app or text holds every word typed, the whole text
+  however much of it is drawn (`KitItem.Search`, root [S-20452]), whether the app's name is shown or not. Tests `NotificationsTests.S20437_`.
 - **[S-19995]** **The kind of list first** (WR-117, WR-122: "now go ahead and apply this to all the other list widgets as
   well."): **List type** (root [S-19926]) offers **List** (a new one), **Grid** and **Table** (`NotificationsConfig` is an
   `IItemListLayout`, root [S-19925]). No Horizontal list: it stands desktop icons with a name, and a notification is text; for

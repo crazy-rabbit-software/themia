@@ -27,9 +27,9 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   get the header"; asked about the clipboard too: "yes"; root [S-18800], [S-20290]): "Clipboard" its title until the user
   renames it, its search, and rolled up how many entries it keeps ([S-1440]; nothing with none), whatever a search finds.
   A new card is 30 taller with it, 60 at least; a stored one keeps its box and shows a row less. Tests `ClipboardTests.S20430_`.
-- **[S-20431]** **Its search** finds an entry by every word typed in its preview (its first 120 characters on one line,
-  [S-1441]) or in how much it is; it reads what the rows show, and neither the words typed nor an entry is ever logged or
-  stored. Tests `ClipboardTests.S20431_`.
+- **[S-20431]** **Its search** finds an entry by every word typed anywhere in the copied text, past the 120 characters its row
+  shows ([S-1441]), and not by how much it is ("32 characters"; `KitItem.Search`, root [S-20452]); neither the words typed nor an entry
+  is ever logged or stored by it. Tests `ClipboardTests.S20431_`.
 - **[S-20010]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the
   other list widgets as well."; WR-124: "the amount visible is always just dictated by the size of the container/widget."): an
   `IListLayout` of one kind, its rows, so its Layout tab has no "List type" (root [S-19926]) but **Density** and its Details

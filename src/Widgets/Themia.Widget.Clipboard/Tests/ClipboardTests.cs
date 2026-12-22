@@ -78,6 +78,17 @@ public sealed class ClipboardTests
     }
 
     [Fact]
+    public void S20431_the_search_reads_the_whole_entry_and_not_its_caption()
+    {
+        // Failed first: a word past the row's 120 characters found nothing, and "characters" found every entry.
+        var text = string.Concat(Enumerable.Repeat("lorem ipsum ", 80)) + "signature";
+        var items = KitItems.Clean([ClipboardSpec.Item(new ClipboardEntry(text, DateTimeOffset.UnixEpoch), current: true, Locale.En)]);
+        Assert.Contains("characters", items[0].Subtitle, StringComparison.Ordinal);
+        Assert.Single(KitSearch.Found(items, "signature"));
+        Assert.Empty(KitSearch.Found(items, "characters"));
+    }
+
+    [Fact]
     public void S20430_a_hidden_head_takes_no_room()
     {
         var hidden = new ClipboardConfig { Head = new HeadConfig { Place = HeadPlace.Hidden } };
