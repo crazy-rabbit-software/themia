@@ -79,7 +79,7 @@ Themia.exe --check first-drag <out.txt> [--locked] [--kinds a,b]   # every kind'
            # a thumb, a text box, a chart, an empty spot, dragged through the card's own steps off-screen, PASS or FAIL [S-13060]
 Themia.exe --check drag-bench <out.txt> [--frames n] [--events n]   # what each stage of a move's pointer step costs on a real
            # surface of 21 widgets, locked and edit mode, solid and Liquid glass [S-11890]
-Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|appearance|select|marks|follow]   # the edit bar (editbar-*: nothing,
+Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow]   # the edit bar (editbar-*: nothing,
            # one, several selected, problems, an entry open, Add widget lit (-gallery), a preview's words (-preview), the layout's
            # words gone first (-layout-narrow), narrow), placing; a view's layouts (page-*-views-layouts, -remake, -layout-delete); every page's flyout with
            # its pickers open (page-*-general*, -accounts*, -display*, -views*, -appearance*); the selection's page
@@ -599,7 +599,9 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   `DesktopFences.Lay` in every `Mutate` (`AppHost.LayFences`). It draws no item of its own (only a search's files and a
   picture's items, in the same cells, `FenceGrid.Layout`). An icon moved into, inside or out of a fence is the desktop's one
   move; where it lands is `DesktopFences.DropCell` for the free desktop and a fence alike, and `DesktopFences.Land` makes it
-  the fence's or free on the drop: no hand-off, preview or glide of a fence's own. Never write a second layout or drag for
+  the fence's or free on the drop. While it is held the fence shows what the drop would give (`DesktopFences.Preview`: the drop's own
+  decision, read and never written, [S-20220], WR-154), the items that give way glide (`CardGlide`), and the held icon wears the look of
+  what it is over ([S-20222], WR-155); no hand-off and no second drag. Never write a second layout, drop rule or drag for
   fence items. On its view its items are never free icons (`DesktopViews.Free` leaves them out; `Shown` = `Free` +
   `DesktopFences.Held`); a view's All/Chosen/None is the free desktop's alone; auto arrange, Sort by and the settle lay the
   free icons only (`DesktopFences.FreeIcons`). Rolling up is the head base's, the same on every kind with a head ([S-20160]..[S-20164], `AppHost.Roll`;
