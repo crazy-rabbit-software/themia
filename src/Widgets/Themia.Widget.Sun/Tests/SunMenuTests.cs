@@ -115,7 +115,7 @@ public sealed class SunMenuTests
         _asked = Typed.Ask(Fixed(Location(config), Str.SunMoon_Longitude_Label.Text()));
         var ask = Assert.IsType<WidgetTextAsk>(_asked);
 
-        Assert.Equal("8.54", ask.Initial);
+        Assert.Equal("8.54°", ask.Initial);
         Assert.Null(ask.Refuse("-179.5"));
         ask.Done("8.54");
         Assert.Equal(0, _saves);
