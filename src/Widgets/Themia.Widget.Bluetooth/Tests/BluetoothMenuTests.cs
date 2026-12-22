@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.App.Shell.Config;
 using Themia.Core.Model;
 using Themia.Core.Settings;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Xunit;
 
@@ -20,7 +21,7 @@ public sealed class BluetoothMenuTests
     }
 
     [Fact]
-    public void S3255_appearance_then_connected_only_then_what_a_row_shows()
+    public void S3255_S19970_which_devices_and_the_gap_on_content_the_lists_lines_and_the_details_on_layout()
     {
         var lines = Build(new BluetoothConfig());
 
@@ -28,11 +29,21 @@ public sealed class BluetoothMenuTests
             [
                 BluetoothStr.WidgetsA_Bluetooth_Settings_ConnectedOnly_Label.Text(),
                 Str.Items_Shown.Text(),
-                Str.Items_Parts.Text(),
                 Str.Items_Gap.Text(),
-                Str.Kit_Rows.Text(),
             ],
             lines.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
+
+        var details = Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details);
+        Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text(), details], lines.StyleLines.Select(l => l.Text));
+        foreach (var kind in new[] { ItemStyle.RowList, ItemStyle.Grid })
+        {
+            Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text(), details], Build(new BluetoothConfig { Style = kind }).StyleLines.Select(l => l.Text));
+        }
+
+        // A table: its columns, and no gap.
+        var table = Build(new BluetoothConfig { Style = ItemStyle.Table });
+        Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text(), details], table.StyleLines.Select(l => l.Text));
+        Assert.DoesNotContain(Str.Items_Gap.Text(), table.Lines.Select(l => l.Text));
     }
 
     /// <summary>[S-16672] The lines and the lines inside their sections (what an item shows is one section).</summary>
@@ -46,8 +57,8 @@ public sealed class BluetoothMenuTests
         Assert.Equal([BluetoothDetail.Signal], config.HiddenDetails);
         var lines = Build(config);
 
-        // The details' card under the looks, the base's checklist left as it is.
-        var card = Assert.Single(lines.StyleLines);
+        // The details' card under the list's own lines, the base's checklist left as it is.
+        var card = lines.StyleLines[^1];
         Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), card.Text);
         Assert.Equal(
             [BluetoothStr.WidgetsA_Bluetooth_Settings_Connection_Label.Text(), BluetoothStr.WidgetsA_Bluetooth_Settings_Signal_Label.Text()],

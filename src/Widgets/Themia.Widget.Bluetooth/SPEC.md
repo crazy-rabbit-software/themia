@@ -25,7 +25,7 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
 - **[S-243]** The same device seen by both radios (Classic and LE, one name) is one row keeping the
   richer answer of each (the connection of one, the battery of the other); nameless devices are never
   folded into each other. Connected devices come first, the rest alphabetical, the same order on two
-  identical polls; Connected only drops the rest; every device is listed (more than the rows scroll inside them, [S-11310]).
+  identical polls; Connected only drops the rest; every device is listed (more than the card holds scroll inside it, [S-19929]).
 - **[S-244]** Every empty list says which it is: no radio, the radio off, no paired devices,
   reading, no access to the radios, or a failed read, as the Status row at the top ([S-6714]): the
   Bluetooth glyph and the sentence; no access and a failed read are problems (the warning), a failed
@@ -40,12 +40,8 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   columns: a row has one value, the battery; the connection and the signal are its second line.
 - **[S-1255]** Where Lines is two ([S-11310]): name, then kind · connection · signal (each only when
   enabled and reported).
-- **[S-11310]** **A list atom.** **Rows** (1 to 20, a new one 4) and **Lines** (one or two a row, a
-  new one one) are settings on its menu (`IKitRows`, `KitMenuLines.Rows`, after what a row shows); the
-  card follows (`KitSizing`): its rows at their optimal from the card's top edge to its foot edge, 220 to 520 wide;
-  Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]). The device cap (`MaxDevices`) is gone:
-  every device is listed and more than the rows scroll. No tier ladder is left (the lines by the
-  tier, the two columns at the Huge width). Tests `BluetoothLadderTests.S11310_`, `BluetoothMenuTests`.
+- **[S-11310]** *(Retired: Lines with the device items, [S-16660]; Rows on 2026-12-22, WR-124: the card decides how many devices
+  are seen, [S-19970].)* No device cap: every device is listed and more than the card holds scroll.
 - **[S-1256]** The signal, its detail `BluetoothDetail.Signal` (left out on a new card, [S-19013]): RSSI from the association endpoint's
   `System.Devices.Aep.SignalStrength`, plus a passive 3 s LE advertisement scan per refresh matched by
   device address. Shown as "-67 dBm"; no reading or an implausible one (≥ 0, < -127) is no column
@@ -57,7 +53,8 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   has no settings page. Appearance ([S-3723]), then **Connected only** (paired but not connected
   left out), a divider, and what a row shows (the item base's parts: the icon, the name, **Battery** ([S-3252]: slower, it
   connects to each device) and its bar); under its looks the Details card ([S-19013]): **Connection** ([S-1257]; not with
-  Connected only, [S-3256]) and **Signal strength** ([S-1256]: a short scan), switches. (Tests `BluetoothMenuTests`.)
+  Connected only, [S-3256]) and **Signal strength** ([S-1256]: a short scan), switches. The gap stays with the devices on the Content tab; what an item
+  shows is on the Layout tab ([S-19970]). (Tests `BluetoothMenuTests`.)
 - **[S-3256]** With **Connected only** on, every row is a connected device, so the connection word
   of the second line would say "Connected" on every row: it is not drawn
   (the detail is not offered, `IHasDetails.Offers`, [S-19002]; the icon's colour still says it, [S-3961]) and the
@@ -98,11 +95,17 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
 - **[S-16660]** **On the device design** ([S-16630], owner, 2026-11-23): the list is every paired device as a device
   item (`BluetoothItems`): the kind's glyph (primary connected, secondary paired), the name, the battery the reading with
   its bar (Critical at or below 20 %; a device that reports none has neither, [S-16670]; none read with both left out, [S-16672]), the kind,
-  connection and signal its line. Its rows are device items (three by default; [S-1254]'s rows, the Lines choice and the
+  connection and signal its line. Its rows are device items (three on a new card; [S-1254]'s rows, the Lines choice and the
   Device icon and Battery switches went with them: the parts are the section's, [S-16672]). Every empty list keeps the face: the devices as "--" placeholders to the card's foot, the first saying which
   empty list it is inside it at every size ([S-244], WR-10, WR-41, root [S-16959]). Read-only: its menu is Refresh. Tests `BluetoothLadderTests.S16660_`.
-- **[S-16661]** Its page after what an item shows: the device list's lines ([S-16636]): Shown and order (one checklist, [S-16671]), Each item
-  shows (its connection word and signal with the parts, [S-16672]), Gap between items in blocks ([S-16673]), Rows; the paired devices it lists are the host's last pass (`BluetoothList`, installed at start).
+- **[S-16661]** Its Content tab after Connected only: Shown and order (one checklist, [S-16671]) and Gap between items in blocks
+  ([S-16673]; not in a table); the paired devices it lists are the host's last pass (`BluetoothList`, installed at start).
+- **[S-19970]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]): `BluetoothConfig`
+  is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a List's Density (Regular, the
+  device item, on a new one) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's Columns
+  and Column titles, and last the Details card ([S-19013]). In the icon cells the battery stands under the name
+  (`IListIcons.ShowsValue`, root [S-19941]). No Rows: every device is in the list, its card decides how many are seen, a new
+  one stands three. Tests `BluetoothLadderTests.S19970_`, `BluetoothMenuTests.S3255_`.
 - **[S-16662]** **Bluetooth device** (`bluetoothDevice`; owner, 2026-11-23: "there should be individual widgets for the
   drive, bluetooth device, usb stick, network drive"): one paired device on the device family's face ([S-16637]): its glyph
   and its battery over the bar, its kind, connection and signal as the line; the device named, else the first (a connected

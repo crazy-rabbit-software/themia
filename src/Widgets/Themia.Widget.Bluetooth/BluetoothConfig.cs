@@ -43,27 +43,31 @@ public sealed class BluetoothDetails : Themia.Sdk.Parts.IPartTable<BluetoothDeta
 /// <summary>
 /// Paired Bluetooth devices, their connection state, and their battery where they report one, as device items ([S-16660]).
 /// </summary>
-public sealed class BluetoothConfig : WidgetConfig, IItemList, IItemChoice, IStyled, Themia.Sdk.Parts.IHasDetails<BluetoothDetail>
+public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IItemChoice, Themia.Sdk.Parts.IHasDetails<BluetoothDetail>
 {
     /// <summary>[S-18649] Its tiles' widest value (WR-51): a device's battery, "100 %".</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
 
-    /// <summary>[S-11310] [S-16660] How many devices a new card stands (its natural height), 1 to 20; a new list three.</summary>
-    public int Rows { get; set; } = ItemLayout.DefaultRows;
+    /// <summary>[S-19929] How many devices a new card stands; its size alone decides how many are seen (WR-124).</summary>
+    int ICardRows.NaturalItems => ItemLayout.DefaultRows;
 
-    /// <summary>[S-16940] How its devices are arranged: the item base's styles, the device list first.</summary>
+    /// <summary>
+    /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four, List first. How compact a List is is
+    /// <see cref="Density"/>, never a style of its own.
+    /// </summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
 
-    [JsonIgnore]
-    ItemStyle IItemList.Arrangement => Style;
+    /// <summary>[S-19903] A List's density (WR-114): Regular on a new list, the device item it always drew.</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Regular;
 
-    IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.All;
+    /// <summary>[S-19902] A Grid's and a Horizontal list's item style (WR-117): the name below the icon on a new one.</summary>
+    public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (ItemStyle)value;
-    }
+    /// <summary>[S-19901] Their item size (WR-116, WR-119): Medium on a new one.</summary>
+    public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
+
+    /// <summary>[S-19941] A device's icon cell says its battery under the name.</summary>
+    bool IListIcons.ShowsValue => true;
 
     /// <summary>[S-16952] A table's column titles over its rows.</summary>
     public bool ColumnTitles { get; set; } = true;
@@ -71,20 +75,6 @@ public sealed class BluetoothConfig : WidgetConfig, IItemList, IItemChoice, ISty
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
-
-    /// <summary>[S-16660] A device item has its one face: no lines to choose.</summary>
-    [JsonIgnore]
-    bool IKitRows.OffersLines => false;
-
-    [JsonIgnore]
-    public int Lines
-    {
-        get => 1;
-        set
-        {
-            // ignore: a device item has its one face; the menu offers no lines.
-        }
-    }
 
     /// <summary>
     /// [S-1257] [S-1256] [S-19013] The details left out of an item's line: its connection word, its signal (RSSI where the
@@ -142,15 +132,17 @@ public sealed class BluetoothConfig : WidgetConfig, IItemList, IItemChoice, ISty
         PartOrder = [.. PartOrder],
         Hidden = [.. Hidden],
         Order = [.. Order],
-        Rows = Rows,
         Style = Style,
+        Density = Density,
+        IconLayout = IconLayout,
+        IconSize = IconSize,
         ColumnTitles = ColumnTitles,
     };
 
-    /// <summary>[S-11310] Rows out of range are held to them; ids empty or twice dropped.</summary>
+    /// <summary>[S-19928] Its layout (density, item style and size, gap, parts) and details repaired; ids empty or twice dropped.</summary>
     public override IReadOnlyList<string> Repair()
     {
-        var notes = ItemOrder.Repair(this, "bluetooth");
+        var notes = new List<string>(ListLayouts.Repair(this, "bluetooth", ItemDensity.Regular));
         notes.AddRange(Themia.Sdk.Parts.PartRules.Repair<BluetoothDetail, BluetoothDetails>(this, "bluetooth"));
         Hidden = ItemOrder.Repaired(Hidden, "bluetooth", "hidden", notes);
         Order = ItemOrder.Repaired(Order, "bluetooth", "order", notes);

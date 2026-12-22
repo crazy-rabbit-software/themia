@@ -434,8 +434,10 @@
           "scale": 1,
           "config": {
             "kind": "bluetooth",
-            "rows": 3,
             "style": "list",
+            "density": "Regular",
+            "iconLayout": "Below",
+            "iconSize": "Medium",
             "columnTitles": true,
             "partOrder": [],
             "hiddenDetails": [
