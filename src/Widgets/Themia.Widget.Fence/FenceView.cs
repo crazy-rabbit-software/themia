@@ -474,6 +474,37 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// <summary>[S-10921] How many items the body lays now: what the search finds (all while nothing is typed), [S-20220] what a move held over it would leave.</summary>
     private int LaidCount() => Searches || _fixture.On ? _shown.Count : _previewed ?? FoundCount();
 
+    /// <summary>[S-20461] The light of a drop target over the title bar: made when an icon is first held on it.</summary>
+    private Border? _taken;
+
+    /// <inheritdoc />
+    public void PreviewTaken(bool taken)
+    {
+        if (taken && _taken is null)
+        {
+            _taken = new Border { IsHitTestVisible = false, BorderThickness = new Thickness(SelectionLook.Rows.Border) };
+            SelectionChrome.Paint(_taken, new SelectionCue(Selected: false, Hovered: false, DropTarget: true));
+            Children.Add(_taken);
+        }
+
+        if (_taken is { } light)
+        {
+            light.Height = Cells.Title;
+            light.VerticalAlignment = _config.Head.Place == HeadPlace.Bottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+            light.CornerRadius = _corners;
+            light.Visibility = taken ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    /// <inheritdoc />
+    public void HoverHeld(bool inside)
+    {
+        if (_attached)
+        {
+            _frame.Hover(inside);
+        }
+    }
+
     /// <summary>[S-20220] How many items a move still held would leave in the fence; null while none does.</summary>
     private int? _previewed;
 
