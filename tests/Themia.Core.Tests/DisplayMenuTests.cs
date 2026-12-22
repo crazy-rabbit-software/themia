@@ -7,9 +7,9 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-2314] [S-3543]..[S-3545] The edit bar's Display page as data: every display its own card (its name, resolution,
-/// scale and view under it), opened the view it shows, Show Themia here, its scale and its view bar; then what every
-/// display shares. Each line names its display and writes through the host.
+/// [S-2314] [S-3543]..[S-3545] The edit bar's Display page as data: every display its own card (its name, its resolution
+/// under it), opened Show Themia here first, then the view it shows, its scale and its view bar; then what every display
+/// shares. Each line names its display and writes through the host.
 /// </summary>
 [Collection(GlobalLocaleCollection.Name)]
 public sealed class DisplayMenuTests
@@ -74,6 +74,10 @@ public sealed class DisplayMenuTests
         where T : SettingsLine
         => Assert.IsType<T>(Card(host, id).Lines.Single(l => l.Key == key));
 
+    /// <summary>A line of the list "Views on the bar" of the display's card.</summary>
+    private static SettingsToggle OnBar(FakeHost host, string id, string view)
+        => Assert.IsType<SettingsToggle>(In<SettingsSubmenu>(host, id, Bar(id) + "/views").Lines.Single(l => l.Key == Bar(id) + "/views/" + view));
+
     private static string Bar(string id) => DisplayMenu.Keys.ViewBar(id);
 
     [Fact]
@@ -94,7 +98,7 @@ public sealed class DisplayMenuTests
     }
 
     [Fact]
-    public void S2314_a_displays_head_is_its_name_resolution_scale_and_view_and_this_display_at_its_end()
+    public void S20330_a_displays_head_is_its_name_its_resolution_and_this_display_at_its_end()
     {
         var host = new FakeHost();
         host.State.MonitorScales["b"] = 1.25;
@@ -102,10 +106,13 @@ public sealed class DisplayMenuTests
 
         var a = Card(host, "a");
         Assert.Equal(("Screen a", Str.BarMenus_Display_This.Text()), (a.Text, a.Value));
-        Assert.Equal(Str.SettingsPages_Display_Caption.Format(("width", "1,920"), ("height", "1,080"), ("scale", SettingsMenu.Percent(1))) + " · Home", a.Caption);
+
+        // Neither its scale nor its view: both stand in the card.
+        var size = Str.Shell_Display_Size.Format(("width", "1,920"), ("height", "1,080"));
+        Assert.Equal(size, a.Caption);
         Assert.Null(Card(host, "b").Value);
-        Assert.Contains(SettingsMenu.Percent(1.25), Card(host, "b").Caption, StringComparison.Ordinal);
-        Assert.EndsWith(Str.SettingsPages_Display_Off.Text(), Card(host, "c").Caption, StringComparison.Ordinal);
+        Assert.Equal(size, Card(host, "b").Caption);
+        Assert.Equal(size + " · " + Str.SettingsPages_Display_Off.Text(), Card(host, "c").Caption);
     }
 
     [Fact]
@@ -115,7 +122,9 @@ public sealed class DisplayMenuTests
         foreach (var card in DisplayMenu.Root(host).OfType<SettingsSubmenu>())
         {
             Assert.All(card.Lines.Where(l => l is not SettingsSeparator), l => Assert.StartsWith(card.Key + "/", l.Key, StringComparison.Ordinal));
-            Assert.DoesNotContain(card.Lines, l => l is SettingsSubmenu);
+
+            // [S-20332] One list opens in it, the views on its bar; it is no page of its own.
+            Assert.False(Assert.Single(card.Lines.OfType<SettingsSubmenu>()).Page);
         }
     }
 
@@ -176,14 +185,15 @@ public sealed class DisplayMenuTests
         var b = Bar("b");
 
         Assert.Equal(
-            [b + "/-", b, b + "/show", b + "/type", b + "/labels", b + "/position", b + "/size", b + "/views/-", b + "/views", b + "/views/all", b + "/views/home", b + "/views/work"],
-            Card(host, "b").Lines.SkipWhile(l => l.Key != b + "/-").Select(l => l.Key));
+            [b, b + "/type", b + "/labels", b + "/position", b + "/size", b + "/views"],
+            Card(host, "b").Lines.SkipWhile(l => l.Key != b).Select(l => l.Key));
+        Assert.Equal([b + "/views/all", b + "/views/-", b + "/views/home", b + "/views/work"], In<SettingsSubmenu>(host, "b", b + "/views").Lines.Select(l => l.Key));
 
         In<SettingsChoice>(host, "b", b + "/position").Options.Single(o => o.Key.EndsWith("/" + ViewBarAnchor.TopRight, StringComparison.Ordinal)).Pick();
         In<SettingsChoice>(host, "b", b + "/type").Options.Single(o => o.Key.EndsWith("/" + ViewBarType.Select, StringComparison.Ordinal)).Pick();
         In<SettingsChoice>(host, "b", b + "/size").Options.Single(o => o.Key.EndsWith("/" + ViewBarSize.Large, StringComparison.Ordinal)).Pick();
         In<SettingsChoice>(host, "b", b + "/labels").Options.Single(o => o.Key.EndsWith("/" + ViewBarLabels.TextOnly, StringComparison.Ordinal)).Pick();
-        In<SettingsToggle>(host, "b", b + "/show").Set(false);
+        In<SettingsToggle>(host, "b", b).Set(false);
 
         var stored = ViewBarRules.For(host.State, "b");
         Assert.Equal((ViewBarAnchor.TopRight, ViewBarType.Select, ViewBarSize.Large, ViewBarLabels.TextOnly, true), (stored.Anchor, stored.Type, stored.Size, stored.Labels, stored.Hidden));
@@ -191,36 +201,57 @@ public sealed class DisplayMenuTests
     }
 
     [Fact]
-    public void S2349_a_displays_card_is_its_own_lines_then_the_bar_and_its_views_each_a_group_under_a_glyphs_head()
+    public void S20331_show_themia_here_is_first_and_off_nothing_else_is_shown()
     {
         var host = new FakeHost();
-        var lines = Card(host, "a").Lines;
-        var b = Bar("a");
-
-        // Its own lines first, no divider nor heading between them: the view, Show Themia here (and why not), the scale.
         Assert.Equal(
-            [DisplayMenu.Keys.View("a"), DisplayMenu.Keys.On("a"), DisplayMenu.Keys.On("a") + "/last", DisplayMenu.Keys.Scale("a")],
-            lines.TakeWhile(l => l is not SettingsSeparator).Select(l => l.Key));
+            [DisplayMenu.Keys.On("a"), DisplayMenu.Keys.View("a"), DisplayMenu.Keys.Scale("a"), Bar("a")],
+            Card(host, "a").Lines.Where(l => !l.Inset).Select(l => l.Key));
 
-        // Then two groups, each a divider and a heading with a glyph (Karpo's §685).
-        var heads = lines.OfType<SettingsHeading>().ToList();
-        Assert.Equal([b, b + "/views"], heads.Select(h => h.Key));
-        Assert.All(heads, h => Assert.NotNull(h.Glyph));
-        Assert.All(lines.OfType<SettingsToggle>().Where(t => t.Key.StartsWith(b + "/views/", StringComparison.Ordinal) && t.Key != b + "/views/all"), t => Assert.True(t.Marked));
+        host.State.DisabledMonitors.Add("a");
+        Assert.Equal([DisplayMenu.Keys.On("a")], Card(host, "a").Lines.Select(l => l.Key));
     }
 
     [Fact]
-    public void S2349_what_only_a_shown_bar_draws_stands_greyed_while_it_is_hidden()
+    public void S20332_the_view_bars_rows_stand_a_step_in_under_its_switch_and_only_while_it_is_on()
     {
         var host = new FakeHost();
         var b = Bar("a");
-        string[] keys = [b + "/type", b + "/labels", b + "/position", b + "/size", b + "/views/all", b + "/views/home", b + "/views/work"];
-        Assert.All(keys, k => Assert.False(Card(host, "a").Lines.Single(l => l.Key == k).Disabled));
+        var lines = Card(host, "a").Lines;
+        Assert.DoesNotContain(lines, l => l is SettingsHeading or SettingsSeparator);
+        Assert.All(lines.Where(l => l.Key.StartsWith(b + "/", StringComparison.Ordinal)), l => Assert.True(l.Inset, l.Key));
+        Assert.All(In<SettingsSubmenu>(host, "a", b + "/views").Lines.OfType<SettingsToggle>().Skip(1), t => Assert.True(t.Marked));
 
-        In<SettingsToggle>(host, "a", b + "/show").Set(false);
+        In<SettingsToggle>(host, "a", b).Set(false);
 
-        Assert.All(keys, k => Assert.True(Card(host, "a").Lines.Single(l => l.Key == k).Disabled));
-        Assert.False(In<SettingsToggle>(host, "a", b + "/show").Disabled);
+        lines = Card(host, "a").Lines;
+        Assert.DoesNotContain(lines, l => l.Key.StartsWith(b + "/", StringComparison.Ordinal));
+        Assert.False(In<SettingsToggle>(host, "a", b).On);
+        In<SettingsToggle>(host, "a", b).Set(true);
+        Assert.Contains(Card(host, "a").Lines, l => l.Key == b + "/type");
+    }
+
+    [Fact]
+    public void S20332_views_on_the_bar_says_all_views_or_how_many_of_them()
+    {
+        var host = new FakeHost();
+        var key = Bar("a") + "/views";
+        Assert.Equal(Str.Shell_ViewBar_AllViews.Text(), In<SettingsSubmenu>(host, "a", key).Value);
+
+        OnBar(host, "a", "work").Set(false);
+        Assert.Equal(Str.Shell_ViewBar_SomeViews.Format(("count", "1"), ("total", "2")), In<SettingsSubmenu>(host, "a", key).Value);
+    }
+
+    [Fact]
+    public void S20333_with_one_view_nothing_asks_which_view()
+    {
+        var host = new FakeHost();
+        host.State.Views.RemoveAt(1);
+
+        Assert.Equal(
+            [DisplayMenu.Keys.On("a"), DisplayMenu.Keys.Scale("a"), Bar("a"), Bar("a") + "/type", Bar("a") + "/labels", Bar("a") + "/position", Bar("a") + "/size"],
+            Card(host, "a").Lines.Select(l => l.Key));
+        Assert.DoesNotContain(DisplayMenu.Root(host), l => l.Key == DisplayMenu.Keys.All || l.Key == DisplayMenu.Keys.NewDisplays);
     }
 
     [Fact]
@@ -240,15 +271,15 @@ public sealed class DisplayMenuTests
     }
 
     [Fact]
-    public void S13401_labels_stand_greyed_while_the_bar_is_dots()
+    public void S13401_labels_are_not_shown_while_the_bar_is_dots()
     {
         var host = new FakeHost();
-        Assert.False(In<SettingsChoice>(host, "b", Bar("b") + "/labels").Disabled);
+        Assert.Contains(Card(host, "b").Lines, l => l.Key == Bar("b") + "/labels");
 
         In<SettingsChoice>(host, "b", Bar("b") + "/type").Options.Single(o => o.Key.EndsWith("/" + ViewBarType.Dots, StringComparison.Ordinal)).Pick();
 
-        Assert.True(In<SettingsChoice>(host, "b", Bar("b") + "/labels").Disabled);
-        Assert.False(In<SettingsChoice>(host, "a", Bar("a") + "/labels").Disabled);
+        Assert.DoesNotContain(Card(host, "b").Lines, l => l.Key == Bar("b") + "/labels");
+        Assert.Contains(Card(host, "a").Lines, l => l.Key == Bar("a") + "/labels");
     }
 
     [Fact]
@@ -264,18 +295,16 @@ public sealed class DisplayMenuTests
     public void S3544_views_on_the_bar_switch_views_off_but_never_the_last_and_all_brings_every_view_back()
     {
         var host = new FakeHost();
-        var views = Bar("a") + "/views";
-
-        In<SettingsToggle>(host, "a", views + "/work").Set(false);
+        OnBar(host, "a", "work").Set(false);
         Assert.Equal(["home"], ViewBarRules.VisibleViews(host.State.Views, ViewBarRules.For(host.State, "a")).Select(v => v.Id));
-        Assert.False(In<SettingsToggle>(host, "a", views + "/all").On);
+        Assert.False(OnBar(host, "a", "all").On);
 
         // [S-908] The last view on the bar stays on.
-        In<SettingsToggle>(host, "a", views + "/home").Set(false);
+        OnBar(host, "a", "home").Set(false);
         Assert.Equal(["home"], ViewBarRules.VisibleViews(host.State.Views, ViewBarRules.For(host.State, "a")).Select(v => v.Id));
 
-        In<SettingsToggle>(host, "a", views + "/all").Set(true);
-        Assert.True(In<SettingsToggle>(host, "a", views + "/all").On);
+        OnBar(host, "a", "all").Set(true);
+        Assert.True(OnBar(host, "a", "all").On);
     }
 
     [Fact]
@@ -307,13 +336,13 @@ public sealed class DisplayMenuTests
     }
 
     [Fact]
-    public void S845_the_last_display_on_is_greyed_with_why_under_it()
+    public void S845_the_last_display_on_is_greyed_with_why()
     {
         var host = new FakeHost();
         host.State.DisabledMonitors.AddRange(["b", "c"]);
 
-        Assert.True(In<SettingsToggle>(host, "a", DisplayMenu.Keys.On("a")).Disabled);
-        Assert.Equal(Str.Shell_Display_ShowLast.Text(), In<SettingsNote>(host, "a", DisplayMenu.Keys.On("a") + "/last").Text);
-        Assert.Equal(string.Empty, In<SettingsNote>(host, "b", DisplayMenu.Keys.On("b") + "/last").Text);
+        var last = In<SettingsToggle>(host, "a", DisplayMenu.Keys.On("a"));
+        Assert.Equal((true, Str.Shell_Display_ShowLast.Text()), (last.Disabled, last.Why));
+        Assert.Null(In<SettingsToggle>(host, "b", DisplayMenu.Keys.On("b")).Why);
     }
 }

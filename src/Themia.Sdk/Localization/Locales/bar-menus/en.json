@@ -1,5 +1,8 @@
 {
   "$comment": "[S-3540]..[S-3548] The edit bar's View and Display menus: their own words; the rest are the words of the pages they replace.",
+  "$englishOnly": [
+    "barMenus.viewBar.onBar"
+  ],
   "barMenus.display": "Display",
   "barMenus.display.all": "All displays",
   "barMenus.display.showOn": "Show Themia on",
@@ -7,6 +10,7 @@
   "barMenus.viewBar": "View bar",
   "barMenus.viewBar.position": "Position",
   "barMenus.viewBar.size": "Size",
+  "barMenus.viewBar.onBar": "Views on the bar",
   "barMenus.viewBar.hidden": "Hidden",
   "barMenus.viewBar.views": "Views",
   "barMenus.view.deleteQuestion": "Delete “{name}”?",
