@@ -29,7 +29,8 @@ internal static class DeviceBatteriesMenu
         ArgumentNullException.ThrowIfNull(batteries);
         ArgumentNullException.ThrowIfNull(watch);
 
-        menu.Lines.Add(menu.Choice(
+        // [S-20382] An amount from an ordered row of them: the slider with the steps ([S-20122]).
+        menu.Lines.Add(menu.Steps(
             Glyphs.Battery,
             DeviceBatteriesStr.DeviceBatteries_Settings_Low.Text(),
             [.. DeviceBatteriesConfig.Thresholds.Select(t => (t, LocaleFormat.Percent(Strings.Current, t)))],
