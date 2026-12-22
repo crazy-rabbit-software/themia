@@ -601,6 +601,41 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Transparent there is what a gap of one block is today: each item its own card, one block apart. My reading, not his
   words: "card or with the background" means with the card's background or without it. The words Card and Transparent are
   provisional: he said "transparent or however we want to call it".
+- **WR-128 Every settings input is one reusable component, and a rich one.** 2026-12-22, with two pictures of the General
+  page: "some of the inputs are just different or have different indentations even though they are the same.
+  also the inputs are not always rich and well designed. for example in Countdown widget the time and date have to be
+  entered manually without having the option of a date selector or time selector. this should not be." and "also these
+  inputs should then be reused everywhere properly. right now many of the inputs look different. you should combati this by
+  creating reusable components and use them instead of implementing it new everywhere. do this for all the settings inputs.
+  all of them. the widget ones, but also the ones that appear in appearance, views, accounts, etc. if possible create a
+  test that ensures that all of them use reusable components."
+  Meaning: one set of input components draws every setting, a widget's and the app's pages' alike (General, Accounts,
+  Display, Views, Appearance); the same kind of input looks the same and stands at the same indent wherever it is. A date
+  is picked in a date selector and a time in a time selector. A test fails on a settings input built outside the set.
+  One sentence of that message broke off, "when a dropdown component": nothing is read into it; he was asked.
+- **WR-129 A value you change is a slider with steps; a child section is indented.** 2026-12-22, of the first picture
+  (General, Online updates: Weather and Stocks, each a list of options from "Every minute" to "Every 2 hours", standing at
+  the card's left edge): "the first image i added there these should be sliders with the steps, for example with the
+  different values, because it is a value that you change. they should also be properly indented because they are in a
+  child section."
+  Meaning: such a setting is a slider whose stops are its values, and what stands inside a section is indented under it.
+  My reading, not his words: this holds for every setting that picks one of an ordered row of amounts (how often, how
+  long, how many, how large), not for a choice among things that have no order (a folder, a format, a kind of list).
+- **WR-130 "Windows", not "Default", and no link to Windows' regional settings.** 2026-12-22, of the second picture
+  (General, Time format: "Default (24-hour)", "12-hour", "24-hour"): "default should be named Windows or similar. dont show
+  the link to windows regional settings."
+  Meaning: the option that follows Windows says so by name. My reading, not his words: on every setting that has such an
+  option (time format, start of week, the units), and it keeps saying what Windows gives now, "Windows (24-hour)".
+- **WR-131 The General page has tabs, open sections and a Versions tab.** 2026-12-22: "the general settings should get tabs
+  as well and expand the individual sections more then."; "remove texts like these: How often widgets ask online services.
+  Refresh on a widget asks at once"; "dont show weather source in general settings."; "support and privacy policy should be
+  their own two entries"; "there should also be a versions tab which has all the version notes and changelog."
+  Meaning: the General page is split into tabs as a widget's page is, its sections stand open on their tab and not folded
+  into one another; a text that only explains a section goes; the weather's source is not shown there; Support and Privacy
+  policy are two entries; one tab, Versions, holds every version's notes.
+- **WR-132 The settings are cleaned up.** 2026-12-22: "generally if i look at the settings it is a little bit of a mess. can
+  you generally clean it up, mostly in terms of structure and standardized components. remove the clutter and the unused
+  settings items."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
