@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Windows.System;
+using static Themia.App.Shell.RowFrame;
 using P = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.App.Shell;

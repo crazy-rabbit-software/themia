@@ -10,6 +10,7 @@ using Themia.Core.Shell;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
+using static Themia.App.Shell.RowFrame;
 using P = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.App.Shell;
@@ -36,7 +37,7 @@ namespace Themia.App.Shell;
 /// (a click, a release) that took that row out of the panel while XAML was still handing the event through made XAML throw.
 /// </para>
 /// </summary>
-internal sealed partial class PageView : ContentControl
+internal sealed partial class PageView : ContentControl, IInputPage
 {
     private const string Scope = "pages";
 
@@ -59,14 +60,8 @@ internal sealed partial class PageView : ContentControl
     /// <summary>[S-2308] What is typed in a lookup's box, by its row's key; [S-2351] in an open section's field, by its key and "#ask".</summary>
     private readonly Dictionary<string, string> _typed = new(StringComparer.Ordinal);
 
-    /// <summary>[S-2308] A lookup's last answer, by its row's key, with what it was asked for.</summary>
-    private readonly LookupAnswers<SettingsSearchAnswer> _found = new();
-
-    /// <summary>[S-16409] Each lookup's search box shown now, by its row's key: a box drawn over types nothing.</summary>
-    private readonly Dictionary<string, SearchBox> _boxes = new(StringComparer.Ordinal);
-
-    /// <summary>[S-16409] Each lookup's question out, by its row's key.</summary>
-    private readonly Dictionary<string, CancellationTokenSource> _finding = new(StringComparer.Ordinal);
+    /// <summary>[S-2308] The page's lookups: what they found, their boxes, their questions out.</summary>
+    private readonly LookupField _lookups;
 
     private PageModel? _model;
 
@@ -111,9 +106,6 @@ internal sealed partial class PageView : ContentControl
     /// <summary>[S-2361] A drawing of new rows is posted (<see cref="Rebuild"/>).</summary>
     private bool _rebuildPosted;
 
-    /// <summary>[S-2361] How many answers each lookup has had, by its row's key: an answer draws its card anew.</summary>
-    private readonly Dictionary<string, int> _answered = new(StringComparer.Ordinal);
-
     /// <summary>[S-2361] This drawing's marks (<see cref="KeptCards"/>).</summary>
     private PageMarks? _marks;
 
@@ -123,13 +115,14 @@ internal sealed partial class PageView : ContentControl
     public PageView(Func<PageModel> build)
     {
         _build = build ?? throw new ArgumentNullException(nameof(build));
+        _lookups = new LookupField(this);
         IsTabStop = false;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Top;
         Content = _body;
         Unloaded += (_, _) =>
         {
-            Cancel();
+            _lookups.Cancel();
             DropPreview();
         };
 
@@ -137,6 +130,27 @@ internal sealed partial class PageView : ContentControl
         AddHandler(PointerPressedEvent, new PointerEventHandler(PressedOnPage), handledEventsToo: true);
         AddHandler(PointerReleasedEvent, new PointerEventHandler(ReleasedOnPage), handledEventsToo: true);
     }
+
+    /// <inheritdoc/>
+    UIElement IInputPage.Ground => this;
+
+    /// <inheritdoc/>
+    Dictionary<string, string> IInputPage.Refused => _refused;
+
+    /// <inheritdoc/>
+    Dictionary<string, string> IInputPage.Typed => _typed;
+
+    /// <inheritdoc/>
+    void IInputPage.Redraw(Action? after) => Redraw(after);
+
+    /// <inheritdoc/>
+    FrameworkElement IInputPage.RowOf(PageRow row, int level, bool first) => RowOf(row, level, first);
+
+    /// <inheritdoc/>
+    void IInputPage.UseTool(PageRow row, PageTool tool, bool inside) => UseTool(row, tool, inside);
+
+    /// <inheritdoc/>
+    void IInputPage.FocusHead(string key) => Refocus(new FocusTag(key + "#head", 0));
 
     /// <summary>The page's key (its id, or the selection's).</summary>
     public string Key => _model?.Key ?? string.Empty;
@@ -262,7 +276,7 @@ internal sealed partial class PageView : ContentControl
 
         // [S-2361] [S-2351] What this drawing's cards are drawn with: the section asked in place is its card's.
         var asked = _nav.Asks.Open is { } open ? new PageAsked(open, _question?.Question, _typed.GetValueOrDefault(open + "#ask")) : null;
-        _marks = new PageMarks(_nav.Open, _nav.Unfolded, _typed, _refused, _answered, asked);
+        _marks = new PageMarks(_nav.Open, _nav.Unfolded, _typed, _refused, _lookups.Answered, asked);
 
         try
         {
@@ -286,7 +300,7 @@ internal sealed partial class PageView : ContentControl
             // [S-2361] What stays stays where it is, what changed is put in. [S-2346] Never inside an event in the panel: a
             // drawing the page's own events ask for is posted (Redraw, Rebuild), and a change of the state reaches the page
             // posted too (the bar's redraws, never under a press held on it).
-            Lay(_body.Children, _drawn);
+            Place(_body.Children, _drawn);
             foreach (var gone in _kept.Keys.Where(k => !_drawnKeys.Contains(k)).ToList())
             {
                 _kept.Remove(gone);
@@ -394,26 +408,14 @@ internal sealed partial class PageView : ContentControl
         }
 
         _kept.Clear();
-        _boxes.Clear();
         _closed = true;
         _afterRedraw.Clear();
-        Cancel();
+        _lookups.Close();
         DropPreview();
     }
 
     /// <summary>The keyboard on the page's first control; false where it has none.</summary>
     public bool FocusFirst() => FocusManager.FindFirstFocusableElement(this) is Control first && first.Focus(FocusState.Keyboard);
-
-    private void Cancel()
-    {
-        foreach (var source in _finding.Values)
-        {
-            source.Cancel();
-            source.Dispose();
-        }
-
-        _finding.Clear();
-    }
 
     /// <summary>
     /// [S-2305] The page's own level: its header card, then its sections; [S-2345] where it has tabs, their
@@ -477,7 +479,7 @@ internal sealed partial class PageView : ContentControl
         StackPanel? feet = null;
         foreach (var card in SettingsRows.Cards(rows, r => r.Kind))
         {
-            if (card[0] is var lead && Foot(lead) && AskOf(lead) is null && card.Skip(1).All(r => r.Kind == SettingsRowKind.Note))
+            if (card[0] is var lead && CommandField.Foot(lead) && AskOf(lead) is null && card.Skip(1).All(r => r.Kind == SettingsRowKind.Note))
             {
                 if (feet is null)
                 {
@@ -490,7 +492,7 @@ internal sealed partial class PageView : ContentControl
                     Children.Add(feet);
                 }
 
-                feet.Children.Add(new Border { Child = FootButton(lead), Tag = lead.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) });
+                feet.Children.Add(new Border { Child = CommandField.FootButton(lead), Tag = lead.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) });
                 foreach (var note in card.Skip(1).Where(n => n.Text.Length > 0))
                 {
                     var words = CaptionText(note.Text, note.Danger);
@@ -552,7 +554,7 @@ internal sealed partial class PageView : ContentControl
     /// new put in, and what stays is left where it stands (never taken out and put back: it is not laid out again). A kept
     /// card is in this panel or in none.
     /// </summary>
-    private static void Lay(UIElementCollection children, List<UIElement> wanted)
+    private static void Place(UIElementCollection children, List<UIElement> wanted)
     {
         var keep = new HashSet<UIElement>(wanted, ReferenceEqualityComparer.Instance);
         for (var i = children.Count - 1; i >= 0; i--)
@@ -626,7 +628,7 @@ internal sealed partial class PageView : ContentControl
         // [S-2310] A thing put in order is dragged by its grip, the whole card with it.
         if (rows is [{ Kind: SettingsRowKind.Expander, Order: { } order } thing] && _grips.TryGetValue(thing.Key, out var grip))
         {
-            Draggable(card, grip, order, P.CardGap);
+            PartField.Draggable(this, card, grip, order, P.CardGap);
         }
 
         return card;
@@ -891,6 +893,15 @@ internal sealed partial class PageView : ContentControl
         }
     }
 
+    /// <summary>[S-16720] Debug renders: the open lookup's result at <paramref name="index"/> picked as a click on it picks it.</summary>
+    internal bool DebugPickFound(int index) => _nav.Open is { } open && _lookups.DebugPick(open, index);
+
+    /// <summary>[S-15900] Debug renders: a lookup's search still running, which a render's settle waits for; null when none.</summary>
+    internal string? DebugSearching => _lookups.DebugSearching;
+
+    /// <summary>[S-15900] Debug renders: a lookup's search not asked yet (the typing settling); null once it is asked.</summary>
+    internal string? DebugTyping => _lookups.DebugTyping;
+
     /// <summary>[S-2328] A render's click on an item's tool.</summary>
     internal bool DebugTool(string key, int index)
     {
@@ -904,27 +915,4 @@ internal sealed partial class PageView : ContentControl
         return true;
     }
 #endif
-
-    /// <summary>The words a row is said by (a tooltip, a screen reader).</summary>
-    private static string Said(PageRow row) => row.Value is { Length: > 0 } value ? row.Text + ", " + value : row.Text;
-
-    /// <summary>A Caption line in the secondary colour (a row's second line, a lookup's status).</summary>
-    private static TextBlock CaptionText(string text, bool critical = false)
-    {
-        var words = Fluent.Text(FamilyType.Caption, critical ? "SystemFillColorCriticalBrush" : "TextFillColorSecondaryBrush");
-        words.Text = text;
-        words.TextWrapping = TextWrapping.Wrap;
-        return words;
-    }
-
-    /// <summary>A Body line, trimmed with an ellipsis.</summary>
-    private static TextBlock BodyText(string text, bool danger = false)
-    {
-        var words = Fluent.Text(FamilyType.Body, danger ? "SystemFillColorCriticalBrush" : "TextFillColorPrimaryBrush");
-        words.Text = text;
-        words.TextTrimming = TextTrimming.CharacterEllipsis;
-        words.TextWrapping = TextWrapping.NoWrap;
-        words.VerticalAlignment = VerticalAlignment.Center;
-        return words;
-    }
 }
