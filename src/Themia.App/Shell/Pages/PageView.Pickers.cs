@@ -87,7 +87,7 @@ internal sealed partial class PageView
         if (open)
         {
             card.Children.Add(Hairline());
-            card.Children.Add(asked is { } section ? AskSection(section, row.Text, inside) : Body(row, inside));
+            card.Children.Add(asked is { } section ? AskSection(section, row) : Body(row, inside));
         }
 
         return card;
@@ -150,50 +150,38 @@ internal sealed partial class PageView
         Fill = ShellBrush.Of(ShellRole.CardStroke),
     };
 
-    /// <summary>[S-2308] What an opened card holds; <paramref name="inside"/> a card, a picker's body square at its foot (more rows follow).</summary>
+    /// <summary>
+    /// [S-2308] What an opened card holds, one level further in than the row it opened under ([S-20120]);
+    /// <paramref name="inside"/> a card, a picker's body square at its foot (more rows follow).
+    /// </summary>
     private FrameworkElement Body(PageRow row, bool inside = false)
     {
+        var level = row.Level + 1;
         if (row.Kind == SettingsRowKind.Expander)
         {
-            // [S-2303] An expander's rows on its own card, one level in, no deeper.
+            // [S-2303] An expander's rows on its own card, one level in. [S-2349] Under a group's head (a heading with a glyph)
+            // its rows one more; [S-20037] a row belonging to the one before it (an account's calendars) one more too.
             var rows = new StackPanel();
             var inner = row.Rows ?? [];
-
-            // [S-2349] Under a group's head (a heading with a glyph) its rows a step in, to the next heading or divider.
-            var step = 0.0;
-
-            // [S-20037] A row belonging to the one before it (an account's calendars) a step in too, wherever it stands.
-            double In(PageRow at) => (at.Kind == SettingsRowKind.Heading ? 0 : step) + (at.Inset ? P.IndentStep : 0);
+            var levels = SettingsRows.Levels(inner, level, r => r.Kind, r => r.Icon is not null, r => r.Inset);
             for (var i = 0; i < inner.Count; i++)
             {
                 if (inner[i].Kind == SettingsRowKind.Break)
                 {
                     rows.Children.Add(Hairline());
-                    step = 0;
                     continue;
-                }
-
-                if (inner[i].Kind == SettingsRowKind.Heading)
-                {
-                    step = inner[i].Icon is null ? 0 : P.IndentStep;
                 }
 
                 // [S-2308] Options standing open in the card: radio rows, more than six in columns.
                 if (inner[i].Kind == SettingsRowKind.Radio)
                 {
                     var run = inner.Skip(i).TakeWhile(r => r.Kind == SettingsRowKind.Radio).ToList();
-                    rows.Children.Add(new Border { Padding = new Thickness(P.IconAt + In(inner[i]), 0, P.EndInset, 0), Child = Options(run, row.Key + "#" + i) });
+                    rows.Children.Add(Options(run, row.Key + "#" + i, levels[i]));
                     i += run.Count - 1;
                     continue;
                 }
 
-                var shown = RowOf(inner[i], inside: true, first: i == 0 || inner[i - 1].Kind == SettingsRowKind.Break);
-                if (In(inner[i]) is > 0 and var at)
-                {
-                    shown.Margin = new Thickness(at, 0, 0, 0);
-                }
-
-                rows.Children.Add(shown);
+                rows.Children.Add(RowOf(inner[i], levels[i], first: i == 0 || inner[i - 1].Kind == SettingsRowKind.Break));
             }
 
             return rows;
@@ -201,19 +189,33 @@ internal sealed partial class PageView
 
         FrameworkElement picker = row.Kind switch
         {
-            SettingsRowKind.Choice => Options(row.Rows ?? [], row.Key),
-            SettingsRowKind.Lookup => Lookup(row),
-            SettingsRowKind.Colour => ColourPicker(row),
-            _ => Picked(row),
+            SettingsRowKind.Choice => Options(row.Rows ?? [], row.Key, level),
+            SettingsRowKind.Lookup => Lookup(row, level),
+            SettingsRowKind.Colour => Within(ColourPicker(row, P.WordsRoom(level)), level),
+            _ => Picked(row, level),
         };
 
-        return new Border
-        {
-            Background = ShellBrush.Of(ShellRole.CardSecondary),
-            Padding = new Thickness(I.Pad),
-            CornerRadius = inside ? new CornerRadius(0) : new CornerRadius(0, 0, P.CardRadius, P.CardRadius),
-            Child = picker,
-        };
+        return Opened(picker, inside);
+    }
+
+    /// <summary>
+    /// [S-2308] The ground of what a row opened: the secondary card fill across the card, 12 over and under what stands on it;
+    /// what stands on it takes its own level's x ([S-20120]). Square at its foot <paramref name="inside"/> a card.
+    /// </summary>
+    private static Border Opened(FrameworkElement body, bool inside) => new()
+    {
+        Background = ShellBrush.Of(ShellRole.CardSecondary),
+        Padding = new Thickness(0, I.Pad, 0, I.Pad),
+        CornerRadius = inside ? new CornerRadius(0) : new CornerRadius(0, 0, P.CardRadius, P.CardRadius),
+        Child = body,
+    };
+
+    /// <summary>[S-20120] What is no row of its own (a box, swatches, a list) from where <paramref name="level"/>'s words start to where the card's controls end.</summary>
+    private static T Within<T>(T part, int level)
+        where T : FrameworkElement
+    {
+        part.Margin = new Thickness(P.WordsAt(level), part.Margin.Top, P.EndInset, part.Margin.Bottom);
+        return part;
     }
 
     /// <summary>
@@ -221,14 +223,14 @@ internal sealed partial class PageView
     /// Their radio group is the choice's own (<paramref name="group"/>, its row's key): one name shared by every
     /// choice on the page made them one group, so the page showed one option of all its choices checked.
     /// </summary>
-    private FrameworkElement Options(IReadOnlyList<PageRow> options, string group)
+    private FrameworkElement Options(IReadOnlyList<PageRow> options, string group, int level)
     {
         var radios = options.Where(o => o.Kind == SettingsRowKind.Radio).ToList();
-        var columns = radios.Count <= I.InColumn ? 1 : Math.Min(I.Columns, (int)Math.Floor((ShellMetrics.Flyout.Cards - (2 * I.Pad)) / I.OptionLeast));
+        var columns = radios.Count <= I.InColumn ? 1 : Math.Min(I.Columns, (int)Math.Floor(P.WordsRoom(level) / I.OptionLeast));
         columns = Math.Max(1, Math.Min(columns, (radios.Count + I.InColumn - 1) / I.InColumn));
         var perColumn = (radios.Count + columns - 1) / Math.Max(1, columns);
 
-        var grid = new Grid();
+        var grid = Within(new Grid(), level);
         for (var c = 0; c < columns; c++)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -258,7 +260,7 @@ internal sealed partial class PageView
         var stack = new StackPanel { Children = { grid } };
         foreach (var other in rest)
         {
-            stack.Children.Add(RowOf(other, inside: true, first: false));
+            stack.Children.Add(RowOf(other, level, first: false));
         }
 
         return stack;
@@ -271,7 +273,7 @@ internal sealed partial class PageView
     /// as typing settles, its fixed lines after the answers. Every result is the same option row, whatever the
     /// search: a radio row 36 tall, its words alone, the one in force dotted; the keys are <see cref="SearchKeys"/>'.
     /// </summary>
-    private FrameworkElement Lookup(PageRow row)
+    private FrameworkElement Lookup(PageRow row, int level)
     {
         var typed = _typed.GetValueOrDefault(row.Key) ?? string.Empty;
         var box = new SearchBox(row.Search?.Placeholder ?? row.Filter ?? Str.Menu_Filter.Text())
@@ -340,10 +342,9 @@ internal sealed partial class PageView
         var list = new StackPanel { Height = (row.Ticks ? Math.Max(1, row.Rows?.Count ?? 0) : I.Found) * I.Option };
         foreach (var result in shown)
         {
-            var found = Found(result);
+            var found = Found(result with { Level = level });
             if (found is RadioButton r)
             {
-                r.Margin = new Thickness(0);
                 r.GroupName = row.Key + "#found";
             }
 
@@ -367,12 +368,12 @@ internal sealed partial class PageView
         box.ToFirst = () => list.Children.OfType<Control>().FirstOrDefault()?.Focus(FocusState.Keyboard);
         box.Results(list, source => source is DependencyObject node && Ancestor(node, list) is { } child ? list.Children.IndexOf(child) : null);
 
-        var stack = new StackPanel { Spacing = Fluent.Space2, Children = { box, list, status } };
+        var stack = new StackPanel { Spacing = Fluent.Space2, Children = { Within(box, level), list, Within(status, level) } };
         if (row.Search is not null)
         {
             foreach (var fixedRow in row.Rows ?? [])
             {
-                stack.Children.Add(RowOf(fixedRow, inside: true, first: false));
+                stack.Children.Add(RowOf(fixedRow, level, first: false));
             }
         }
 
@@ -388,7 +389,7 @@ internal sealed partial class PageView
         SettingsRowKind.Radio => RadioRow(result with { Icon = null }),
         SettingsRowKind.Toggle => TickRow(result),
         SettingsRowKind.Action or SettingsRowKind.Item => RadioRow(result with { Kind = SettingsRowKind.Radio, Icon = null, Holds = false }),
-        _ => RowOf(result, inside: true, first: false),
+        _ => RowOf(result, result.Level, first: false),
     };
 
     /// <summary>
@@ -411,7 +412,7 @@ internal sealed partial class PageView
             Content = content,
             MinHeight = I.Option,
             Padding = new Thickness(Fluent.Space2, 0, 0, 0),
-            Margin = new Thickness(P.IconAt, 0, P.EndInset, 0),
+            Margin = OptionMargin(row),
             IsEnabled = !row.Disabled,
             Tag = row.Key + "#head",
         });
@@ -539,14 +540,14 @@ internal sealed partial class PageView
 #endif
 
     /// <summary>A font's or an icon's picker, with the rows that go with it (Add fonts).</summary>
-    private FrameworkElement Picked(PageRow row)
+    private FrameworkElement Picked(PageRow row, int level)
     {
         var stack = new StackPanel { Spacing = Fluent.Space2 };
         if (row.Picker is { } build)
         {
             try
             {
-                stack.Children.Add(build());
+                stack.Children.Add(Within(build(), level));
             }
             catch (Exception ex)
             {
@@ -556,7 +557,7 @@ internal sealed partial class PageView
 
         foreach (var more in row.Rows ?? [])
         {
-            stack.Children.Add(RowOf(more, inside: true, first: false));
+            stack.Children.Add(RowOf(more, level, first: false));
         }
 
         return stack;
@@ -571,7 +572,7 @@ internal sealed partial class PageView
     /// <see cref="Themia.Core.Settings.ColourPicker.Lay"/>'s. A drag on the mixer moves it; letting go keeps the colour, as a
     /// hex typed and kept (Enter, or leaving the box) does; Escape in the box puts back what holds.
     /// </summary>
-    private FrameworkElement ColourPicker(PageRow row)
+    private FrameworkElement ColourPicker(PageRow row, double width)
     {
         var colour = row.Colour!;
         var options = colour.Options;
@@ -644,7 +645,6 @@ internal sealed partial class PageView
             presets.Add(Pick(Framed(paint), preset.Label.Text(), holding == hex, () => colour.Choose(hex)));
         }
 
-        var width = ShellMetrics.Flyout.Cards - P.NameAt - P.EndInset;
         var sliders = options.AllowCustom ? (colour.IsFill ? 2 : 1) : 0;
         var plan = CP.Lay(width, first.Count, presets.Count, sliders);
         var body = new Canvas { Width = width, Height = options.AllowCustom ? plan.Height : plan.Swatches.Count == 0 ? 0 : plan.Swatches.Max(s => s.Y) + CP.Swatch };
@@ -656,7 +656,7 @@ internal sealed partial class PageView
             body.Children.Add(buttons[spot.Index]);
         }
 
-        var stack = new StackPanel { Spacing = CP.Pad, Margin = new Thickness(P.NameAt - I.Pad, 0, P.EndInset - I.Pad, 0), Children = { body } };
+        var stack = new StackPanel { Spacing = CP.Pad, Children = { body } };
         if (options.AllowCustom)
         {
             var mixer = Mixer(row.Key, colour, plan.MixerWidth, out var hexRow);

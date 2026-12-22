@@ -11,7 +11,6 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Windows.System;
-using I = Themia.Sdk.Kit.ShellMetrics.Inline;
 using P = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.App.Shell;
@@ -253,21 +252,15 @@ internal sealed partial class PageView
     }
 
     /// <summary>
-    /// [S-2351] The section as its card's inner level: under the card's hairline on the secondary card fill, 12 in, its
-    /// parts from where the rows' names start to 16 from the card's end; square at its foot <paramref name="inside"/> a card.
+    /// [S-2351] The section as its card's inner level: under the card's hairline on the secondary card fill, its parts one
+    /// level further in than the row that asks ([S-20120]), to 16 from the card's end; square at its foot inside a card.
     /// </summary>
-    private Border AskSection(Asked asked, string said, bool inside)
+    private Border AskSection(Asked asked, PageRow row)
     {
-        FrameworkElement part = asked.Question is { } question ? QuestionPart(asked.Key, question) : FieldPart(asked.Key, asked.Edit!, said);
-        part.Margin = new Thickness(P.NameAt - I.Pad, 0, P.EndInset - I.Pad, 0);
-        return new Border
-        {
-            Background = ShellBrush.Of(ShellRole.CardSecondary),
-            Padding = new Thickness(I.Pad),
-            CornerRadius = inside ? new CornerRadius(0) : new CornerRadius(0, 0, P.CardRadius, P.CardRadius),
-            Child = part,
-            Tag = asked.Key + "#ask",
-        };
+        FrameworkElement part = asked.Question is { } question ? QuestionPart(asked.Key, question) : FieldPart(asked.Key, asked.Edit!, row.Text);
+        var section = Opened(Within(part, row.Level + 1), inside: row.Level > 0);
+        section.Tag = asked.Key + "#ask";
+        return section;
     }
 
     /// <summary>

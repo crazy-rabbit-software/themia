@@ -40,6 +40,12 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// <summary>[S-20037] Inside a card it stands a step in, under the row before it that it belongs to.</summary>
     public bool Inset { get; init; }
 
+    /// <summary>
+    /// [S-20120] How far in it stands, given as it is drawn: 0 on the page, one more for each row it is opened under
+    /// (<see cref="SettingsRows.Levels"/>). Everything it draws stands at its level's x, what it opens at the next one's.
+    /// </summary>
+    public int Level { get; init; }
+
     /// <summary>A toggle's state.</summary>
     public bool On { get; init; }
 

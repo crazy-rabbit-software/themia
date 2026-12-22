@@ -26,8 +26,11 @@ internal sealed partial class PageView
     private const double Chevron = ShellMetrics.Chevron;
 
     /// <summary>A row: its body in a border that carries its key (a deep link lights it).</summary>
-    private FrameworkElement RowOf(PageRow row, bool inside, bool first)
+    private FrameworkElement RowOf(PageRow row, int level, bool first)
     {
+        var inside = level > 0;
+        row = row with { Level = level };
+
         // [S-2317] A card's own lines carry no glyph of their setting, as Karpo's (§644): their names stand where every
         // row's does; a mark or a picture of their own stays, and a group's head keeps its glyph.
         if (inside && !row.Marked && row.Kind is not (SettingsRowKind.Heading or SettingsRowKind.Radio) && !Foot(row))
@@ -40,7 +43,7 @@ internal sealed partial class PageView
             SettingsRowKind.Toggle => ToggleRow(row),
             SettingsRowKind.Number => Lay(row, NumberBox(row), row.Caption),
             SettingsRowKind.Text => Lay(row, TextBox(row), _refused.GetValueOrDefault(row.Key) ?? row.Caption, critical: _refused.ContainsKey(row.Key)),
-            SettingsRowKind.Action => Foot(row) ? FootButton(row, inside) : ActionRow(row),
+            SettingsRowKind.Action => Foot(row) ? FootButton(row) : ActionRow(row),
             SettingsRowKind.Link => LinkRow(row),
             SettingsRowKind.Item => ItemRow(row),
             SettingsRowKind.Note => NoteRow(row, first),
@@ -57,7 +60,7 @@ internal sealed partial class PageView
         // a step of its own, one of its tools') under it, in place: its hairline, then the section.
         if (row.Kind != SettingsRowKind.Ask && !Opens(row.Kind) && AskOf(row) is { } asked)
         {
-            body = new StackPanel { Children = { body, Hairline(), AskSection(asked, row.Text, inside) } };
+            body = new StackPanel { Children = { body, Hairline(), AskSection(asked, row) } };
         }
 
         return new Border { Child = body, Tag = row.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) };
@@ -137,7 +140,7 @@ internal sealed partial class PageView
         var grid = new Grid
         {
             MinHeight = SettingsRows.Height(caption is { Length: > 0 }),
-            Padding = new Thickness(P.IconAt + further, 0, P.EndInset, 0),
+            Padding = new Thickness(P.IconAt + further + P.Indent(row.Level), 0, P.EndInset, 0),
             ColumnSpacing = 0,
             ColumnDefinitions =
             {
@@ -396,7 +399,7 @@ internal sealed partial class PageView
     /// for a danger); on a page from the cards' start, in a card's opened level its glyph where its rows' names
     /// start. Its value is its tooltip.
     /// </summary>
-    private Button FootButton(PageRow row, bool inside)
+    private Button FootButton(PageRow row)
     {
         var ink = row.Danger ? ThemeBrush.Of("SystemFillColorCriticalBrush", Colors.IndianRed) : ShellBrush.Of(ShellRole.AccentText);
         var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space2 };
@@ -427,7 +430,7 @@ internal sealed partial class PageView
         button.HorizontalAlignment = HorizontalAlignment.Left;
         button.HorizontalContentAlignment = HorizontalAlignment.Left;
         button.VerticalContentAlignment = VerticalAlignment.Center;
-        button.Margin = inside ? new Thickness(P.NameAt - P.Label, Fluent.Space1, 0, Fluent.Space1) : new Thickness(0);
+        button.Margin = row.Level > 0 ? new Thickness(P.WordsAt(row.Level) - P.Label, Fluent.Space1, 0, Fluent.Space1) : new Thickness(0);
         button.Resources["ButtonForegroundDisabled"] = ThemeBrush.Of("TextFillColorDisabledBrush", Colors.Gray);
         AutomationProperties.SetName(button, Said(row));
         if (row.Value is { Length: > 0 } value)
@@ -750,7 +753,7 @@ internal sealed partial class PageView
         {
             Orientation = Orientation.Horizontal,
             Spacing = Fluent.Space2,
-            Padding = first ? new Thickness(P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space3) : new Thickness(P.NameAt, 0, P.EndInset, Fluent.Space3),
+            Padding = first ? new Thickness(row.Level > 0 ? P.WordsAt(row.Level) : P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space3) : new Thickness(P.WordsAt(row.Level), 0, P.EndInset, Fluent.Space3),
         };
         if (row.Busy)
         {
@@ -758,7 +761,7 @@ internal sealed partial class PageView
         }
 
         panel.Children.Add(words);
-        words.MaxWidth = ShellMetrics.Flyout.Cards - P.NameAt - P.EndInset - (row.Inset ? P.IndentStep : 0);
+        words.MaxWidth = P.WordsRoom(row.Level);
         return panel;
     }
 
@@ -772,7 +775,7 @@ internal sealed partial class PageView
         words.Text = row.Text;
         if (row.Icon is null)
         {
-            words.Margin = new Thickness(P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space1);
+            words.Margin = new Thickness(row.Level > 0 ? P.WordsAt(row.Level) : P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space1);
             return words;
         }
 
@@ -784,6 +787,9 @@ internal sealed partial class PageView
 
         return head;
     }
+
+    /// <summary>[S-20120] An option's sides: its dot in the icon column on the page, where its level's words start in what a row opened.</summary>
+    private static Thickness OptionMargin(PageRow row) => new(row.Level > 0 ? P.WordsAt(row.Level) : P.IconAt, 0, P.EndInset, 0);
 
     /// <summary>[S-2308] An option standing open: a radio row 36 tall, its icon (a view's mark) before its words.</summary>
     private RadioButton RadioRow(PageRow row)
@@ -803,7 +809,7 @@ internal sealed partial class PageView
             MinHeight = ShellMetrics.Inline.Option,
             MinWidth = 0,
             Padding = new Thickness(Fluent.Space2, 0, 0, 0),
-            Margin = new Thickness(P.IconAt, 0, P.EndInset, 0),
+            Margin = OptionMargin(row),
             VerticalContentAlignment = VerticalAlignment.Center,
             Tag = row.Key + "#head",
 

@@ -187,6 +187,38 @@ public static class SettingsRows
     }
 
     /// <summary>
+    /// [S-20120] The level of each of <paramref name="rows"/>, the rows a row of the level above opened: <paramref name="level"/>,
+    /// one further in under a group's head (<paramref name="heads"/>: a heading with a glyph, [S-2349]) up to the next heading
+    /// or divider, and one further in where a row belongs to the one before it (<paramref name="inset"/>, [S-20037]).
+    /// </summary>
+    public static IReadOnlyList<int> Levels<T>(IReadOnlyList<T> rows, int level, Func<T, SettingsRowKind> kind, Func<T, bool> heads, Func<T, bool> inset)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(kind);
+        ArgumentNullException.ThrowIfNull(heads);
+        ArgumentNullException.ThrowIfNull(inset);
+
+        var levels = new int[rows.Count];
+        var under = 0;
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var now = kind(rows[i]);
+            if (now is SettingsRowKind.Break or SettingsRowKind.Heading)
+            {
+                under = 0;
+            }
+
+            levels[i] = level + under + (inset(rows[i]) ? 1 : 0);
+            if (now == SettingsRowKind.Heading && heads(rows[i]))
+            {
+                under = 1;
+            }
+        }
+
+        return levels;
+    }
+
+    /// <summary>
     /// [S-2305] A row is 60 DIPs tall where it has a caption under its name, else 48 (Karpo's one line
     /// and two). A note is as tall as its words; that is the page's to measure.
     /// </summary>
