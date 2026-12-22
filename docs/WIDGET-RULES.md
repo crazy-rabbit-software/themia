@@ -672,6 +672,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Meaning: the page is laid out anew with the shared components of WR-128, one indent for one level, its parts told apart
   clearly. My reading, not his words: what he points at is the three indents in one card, the headings that look like
   rows, and the views standing in another column than their neighbours.
+- **WR-139 Mail's preview is one of the things each item shows.** 2026-12-22, of the Mail widget's Layout tab (a card
+  "Each item shows" and under it a card "Details" holding "Preview"): "for the mail the Details preview should go into
+  the each item shows section."
+  Meaning: the Preview switch stands in "Each item shows" with the item's other parts; Mail has no Details card for it.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
