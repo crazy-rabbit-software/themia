@@ -133,7 +133,7 @@ internal static class NoticeRender
             new(NoticeKind.Success, "Settings reset") { Message = "Your previous settings are kept next to the settings file." },
             new(NoticeKind.Warning, "Widgets are paused")
             {
-                Message = "Themia didn't finish starting the last few times. Start your widgets here, or reset your settings in Settings › Back up & reset.",
+                Message = "Themia didn't finish starting the last few times. Start your widgets here, or reset your settings in Settings › Data.",
                 Action = new NoticeAction("Start widgets", () => { }),
                 Sticky = true,
             },
