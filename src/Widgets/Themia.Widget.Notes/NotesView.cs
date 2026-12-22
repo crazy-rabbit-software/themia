@@ -5,16 +5,19 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Services;
 using Themia.App.Shell;
-using Themia.App.Shell.Motion;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Notes;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Notes;
 
@@ -31,16 +34,16 @@ namespace Themia.App.Widgets;
 /// </para>
 /// <para>
 /// The editing itself is <see cref="MarkdownEditor"/> (its formats are the text's own menus, [S-14772]); this view binds it to
-/// the pool, saves on a debounce and on blur and detach, and draws the text alone from the card's top inset
-/// (<see cref="NotesLayout"/>, [S-14770]) with the pill over its top end ([S-14771]: the note's name with the picker, its
-/// "…", the problem glyph while a write failed), shown while the pointer is over the card. A note it cannot show is the
-/// Status row. It shows the one note at every size; another note is picked from the pill, never from a list beside the text.
+/// the pool, saves on a debounce and on blur and detach, and draws the head ([S-20235]: the note's name,
+/// its picker and "…", the search icon, the problem glyph while a write failed) over the text alone (<see cref="NotesLayout"/>).
+/// A note it cannot show is a message under the head. It shows the one note at every size; another is picked or searched for in
+/// the head, never from a list beside the text.
 /// </para>
 /// </summary>
-internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset
+internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetKeys
 {
     /// <summary>[S-20055] The editor pads all four sides itself ([S-14770]).</summary>
-    public ContentInset Inset => ContentInset.Face;
+    public ContentInset Inset => ContentInset.Face with { Top = 0 };
 
     private const string Scope = "notes";
 
@@ -72,15 +75,22 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private readonly MarkdownEditor _editor = new();
 
-    /// <summary>[S-1347] [S-6714] What the widget says instead of the note it cannot show: the Status row at the top.</summary>
-    private readonly MessageView _message = new();
+    /// <summary>[S-1347] [S-6714] What the widget says instead of the note it cannot show, under the head.</summary>
+    private readonly MessageView _message = new() { Margin = default, Visibility = Visibility.Collapsed };
 
-    /// <summary>[S-1362] The pill's problem glyph while the note's last write failed.</summary>
-    private readonly FontIcon _notSavedGlyph;
+    /// <summary>[S-20235] The head on the card's top edge (root [S-18800]): the note's name, its picker and "…", the search icon.</summary>
+    private readonly HeadView _head = new();
 
-    /// <summary>[S-14771] Over the text's top end: the problem glyph, the picker (the note's name and its chevron) and "…".</summary>
-    private readonly Border _pill;
+    /// <summary>All of the card but the head: the text, what a search found, a message.</summary>
+    private readonly Grid _body = new();
+
+    /// <summary>[S-20236] The head's own buttons: the name is cut before they go (they are the way to another note).</summary>
+    private readonly LineParts _tools = new() { NameGivesWayFirst = true };
+    private readonly Border _picker;
     private readonly Border _more;
+
+    /// <summary>[S-1362] The problem glyph while the note's last write failed, in the head before its search icon.</summary>
+    private readonly KitStatus _status;
     private readonly DispatcherQueueTimer? _saveTimer;
 
     private IWidgetSurface? _surface;
@@ -94,59 +104,33 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     private bool _resolving;
     private bool _editorFocused;
 
-    /// <summary>[S-14771] When the pill shows: the pointer over the card, typing, its menus, a failed write.</summary>
-    private NotesPill _shows;
+    /// <summary>A box in the head (the search's, the name's) has the keys.</summary>
+    private bool _headFocused;
 
     private bool _detached;
-
-    /// <summary>[S-1881] Held: <c>RemoveHandler</c> removes only the delegate object that was added.</summary>
-    private readonly PointerEventHandler _moved;
-    private readonly PointerEventHandler _exited;
 
     public NotesView(IWidgetHost host)
     {
         _host = host;
-        _moved = OnPointerMoved;
-        _exited = OnPointerExited;
-
         BuildEditor();
 
-        // [S-14770] The text from the card's top edge, the inset its own padding on all four sides (the view owns the
-        // edge, IWidgetTopEdge); [S-12815] without a note the Status row stands on the card's top edge in its place.
-        _message.Visibility = Visibility.Collapsed;
-        _message.Margin = default;
-        Children.Add(_editor.Box);
-        Children.Add(_message);
+        _status = new KitStatus(host);
+        _picker = _tools.Add(LinePartKind.Button, ToolLine.Button(Glyphs.ChevronDown, NotesStr.WidgetsC_Notes_ChooseNote.Text(), OnPickerClick));
+        _more = _tools.Add(LinePartKind.Button, ToolLine.Button(Glyphs.More, NotesStr.WidgetsC_Notes_MoreOptions.Text(), OnMoreClick));
+        _found = NewFound(host);
 
-        // [S-14771] Pointer anywhere over the card: the view takes it over its whole box (a clear fill), however the text
-        // and the pill handle it.
-        Background = Family.Brush(ColourRole.Clear);
-
-        _notSavedGlyph = ToolLine.Problem(NotesStr.WidgetsC_Notes_NotSaved.Text());
-        _notSavedGlyph.Margin = new Thickness(FamilySpace.S1, 0, FamilySpace.S1, 0);
-        _notSavedGlyph.Visibility = Visibility.Collapsed;
-
-        BuildPicker();
-
-        _more = ToolLine.Button(Glyphs.More, NotesStr.WidgetsC_Notes_MoreOptions.Text(), OnMoreClick);
-
-        _pill = BuildPill();
-        Children.Add(_pill);
+        _body.Children.Add(_editor.Box);
+        _body.Children.Add(_found);
+        _body.Children.Add(_message);
+        PlaceHead();
 
         _editor.TextEdited += OnTextEdited;
-        _editor.TextEdited += OnFirstLine;
 
         // [S-14773] Whole lines at the foot: measured once the text or the box is laid out again.
         _editor.Box.TextChanged += (_, _) => FitLinesSoon();
         _editor.Box.SizeChanged += (_, _) => FitLinesSoon();
-        _editor.Keyed += OnKeyed;
         _editor.Box.GotFocus += OnEditorGotFocus;
         _editor.Box.LostFocus += OnEditorLostFocus;
-        AddHandler(PointerMovedEvent, _moved, handledEventsToo: true);
-        AddHandler(PointerExitedEvent, _exited, handledEventsToo: true);
-
-        // [S-12831] A render's --hover over the note stands for the pointer over the card: the pill shows.
-        PointerPreview.Register(_editor.Box, _ => Pill(_shows.Moved()));
 
         // The dispatcher timer is the debounce. Where there is no dispatcher queue (a design-time or
         // test host) the note is still handed over on blur and on detach; only save-as-you-type is lost.
@@ -166,7 +150,35 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         Lay();
     }
 
-    /// <summary>[S-14770] The editor pads all four sides itself: the card gives its top no inset.</summary>
+    /// <summary>
+    /// [S-20235] The head and the body under it, the one place that says where the head stands: the head on the card's top edge
+    /// (root [S-18800]; the view owns the edge), the body from its foot. What the head takes of the card is <see cref="HeadBand"/>
+    /// alone.
+    /// </summary>
+    private void PlaceHead()
+    {
+        _head.Trail = _tools;
+        _head.Searched += OnSearch;
+        _head.PickFirst = PickFound;
+        _head.Renames = Rename;
+        _head.Keys = on =>
+        {
+            _headFocused = on;
+            UpdateKeyboard();
+        };
+
+        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        SetRow(_body, 1);
+        Children.Add(_head);
+        Children.Add(_body);
+        _status.Place(this);
+    }
+
+    /// <summary>[S-20235] What the head takes of the card's height at this size.</summary>
+    private double HeadBand => HeadLayout.Height(_area.Grid(XamlRoot?.RasterizationScale ?? 1));
+
+    /// <summary>[S-14770] The head stands on the card's top edge, the editor pads itself: the card gives its top no inset.</summary>
     public bool OwnsTopEdge => true;
 
     /// <summary>
@@ -205,9 +217,9 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         box.BorderThickness = new Thickness(0);
         box.CornerRadius = Family.Radius;
 
-        // [S-14770] [S-14303] The field is the card's whole box, edge to edge and top to foot (WR-3: "the inset is padding
+        // [S-14770] [S-14303] The field is the card's whole box under the head, edge to edge and to its foot (WR-3: "the inset is padding
         // inside the item, never a margin round the items"); the words stand in the inset on all four sides, so the
-        // text starts at the card's top inset with no row over it (WR-1).
+        // text starts the inset under the head.
         box.Padding = new Thickness(FamilySpace.Inset);
         box.Margin = default;
         box.MinHeight = 0;
@@ -218,38 +230,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Auto);
         ScrollViewer.SetHorizontalScrollBarVisibility(box, ScrollBarVisibility.Disabled);
-    }
-
-    /// <summary>
-    /// [S-14771] The pill over the text's top end (owner, 2026-11-20: "the edit row should bascially be overlayed on the
-    /// topright with the text"): the first line's box at the line's end, its buttons standing 2 over and under it as a tool
-    /// line's do, its last glyph on the inset, in the card's own opaque base so the text under it is hidden and it reads as
-    /// the card, the one radius. The parts are the tool line's (the problem glyph, the choice, a line button); it is shown
-    /// by <see cref="NotesPill"/> and fades, taking no pointer while gone.
-    /// </summary>
-    private Border BuildPill()
-    {
-        var pill = new Border
-        {
-            Child = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                VerticalAlignment = VerticalAlignment.Center,
-                Children = { _notSavedGlyph, _picker, _more },
-            },
-            Height = FamilySpace.HeaderLine,
-            Padding = new Thickness(FamilySpace.S1, 0, 0, 0),
-            CornerRadius = Family.Radius,
-            Background = ThemeBrush.Of(ColourRoles.CardBase, default),
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, NotesLayout.PillTop, NotesLayout.PillEnd, 0),
-            Opacity = 0,
-            IsHitTestVisible = false,
-        };
-
-        Canvas.SetZIndex(pill, 1);
-        return pill;
     }
 
     /// <inheritdoc />
@@ -274,11 +254,10 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     private void OnLanguage(Locale locale)
     {
         _editor.RefreshTexts();
-        ApplyPickerTexts();
-        ToolTipService.SetToolTip(_more, NotesStr.WidgetsC_Notes_MoreOptions.Text());
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_more, NotesStr.WidgetsC_Notes_MoreOptions.Text());
-        UpdateMessage();
-        UpdateStatus();
+        _head.Relabel();
+        ToolLine.Retip(_picker, NotesStr.WidgetsC_Notes_ChooseNote.Text());
+        ToolLine.Retip(_more, NotesStr.WidgetsC_Notes_MoreOptions.Text());
+        Lay();
     }
 
     public void ApplyConfig(WidgetConfig config)
@@ -295,6 +274,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     public void ApplySize(WidgetArea area)
     {
         _area = area;
+        _head.Band = HeadBand;
+        _found.Size(area with { Height = Math.Max(0, area.Height - HeadBand) });
         Lay();
     }
 
@@ -402,20 +383,27 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             _editor.Load(text);
         }
 
-        UpdateMessage();
-        UpdateStatus();
     }
 
     /// <summary>The note can be typed in: a real note, or a preview's draft that is never saved.</summary>
     private bool Editable => _state is NoteState.Ready or NoteState.Unbound;
 
     /// <summary>
-    /// [S-1347] [S-6714] What the widget says instead of the note, when it cannot show one: the Status
-    /// row at the top, the note's glyph for a note that is gone or a PC with no notes, the warning for
-    /// a note whose file could not be read.
+    /// The body under the head: what the search found while it has words in it ([S-20237]), else the note, or [S-1347] [S-6714]
+    /// what the widget says when it cannot show one: the note's glyph for a note that is gone or a PC with no notes, the
+    /// warning for a note whose file could not be read.
     /// </summary>
-    private void UpdateMessage()
+    private void UpdateBody()
     {
+        _found.Visibility = Finding ? Visibility.Visible : Visibility.Collapsed;
+        if (Finding)
+        {
+            _message.Hide();
+            _editor.Box.Visibility = Visibility.Collapsed;
+            ShowFound();
+            return;
+        }
+
         var sentence = _state switch
         {
             NoteState.Deleted => NotesStr.Notes_NoteGone.Text(),
@@ -447,6 +435,11 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             Show(newDocument: false);
             Lay();
         }
+        else if (Finding)
+        {
+            // [S-20237] Another note's text changed while its words are searched.
+            UpdateBody();
+        }
     }
 
     // -----------------------------------------------------------------------------------------
@@ -464,9 +457,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _dirty = true;
         _saveTimer?.Start(); // restarts the countdown, so a run of keystrokes is one write
     }
-
-    /// <summary>[S-14771] The first line may have become a title or stopped being one: the pill covers it whole.</summary>
-    private void OnFirstLine(string text) => _pill.Height = NotesLayout.PillHeight(_editor.FirstLine);
 
     /// <summary>[S-14773] A fit of the foot is asked: one, after the layout the change asks for.</summary>
     private bool _fitPosted;
@@ -521,8 +511,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         UpdateKeyboard();
     }
 
-    /// <summary>Typing asks for the keyboard: the editor, and the pill's rename box.</summary>
-    private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && (_editorFocused || _renaming));
+    /// <summary>Typing asks for the keyboard: the editor, and the head's boxes.</summary>
+    private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && (_editorFocused || _headFocused));
 
     private void OnSaveTick(DispatcherQueueTimer sender, object args) => Flush();
 
@@ -558,24 +548,17 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     }
 
     /// <summary>
-    /// [S-1362] "Not saved" while the note's last write failed, as the pill's problem glyph (its tooltip says it; the pill
-    /// stands while it does, [S-14771]), and nothing at all otherwise: no word or character count, no "Saved" (user
-    /// requirement). The text keeps all its room.
+    /// [S-1362] "Not saved" while the note's last write failed, as the head's problem glyph (its tooltip says it), and nothing
+    /// at all otherwise: no word or character count, no "Saved" (user requirement).
     /// </summary>
     private void UpdateStatus()
-    {
-        var failed = _state == NoteState.Ready && _pool?.WriteFailed == true;
-        _notSavedGlyph.Visibility = failed ? Visibility.Visible : Visibility.Collapsed;
-        ToolTipService.SetToolTip(_notSavedGlyph, NotesStr.WidgetsC_Notes_NotSaved.Text());
-        UpdatePicker();
-        Pill(_shows.WithProblem(failed));
-    }
+        => _status.Show(_state == NoteState.Ready && _pool?.WriteFailed == true ? [NotesStr.WidgetsC_Notes_NotSaved.Text()] : [], busy: false, false);
 
     // -----------------------------------------------------------------------------------------
-    // The pill
+    // The head
     // -----------------------------------------------------------------------------------------
 
-    /// <summary>[S-14771] The pill's parts and its name's room for the card's width. Cheap: nothing is rebuilt here.</summary>
+    /// <summary>[S-20235] The head's name and buttons and the body for what is shown now. Cheap: nothing is rebuilt here.</summary>
     private void Lay()
     {
         if (_detached)
@@ -583,74 +566,13 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             return;
         }
 
-        UpdatePicker();
-        _more.Visibility = NoteMenus.More(_state is NoteState.Ready or NoteState.Unbound).Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _pill.Height = NotesLayout.PillHeight(_editor.FirstLine);
-        Pill(_shows);
+        UpdateTitle();
+        _tools.Want(_more, NoteMenus.More(_state is NoteState.Ready or NoteState.Unbound).Count > 0);
+        UpdateBody();
+        UpdateStatus();
     }
 
-    /// <summary>[S-14771] The pointer moved over the card (or came onto it): the pill shows again, if a key had sent it away.</summary>
-    private void OnPointerMoved(object sender, PointerRoutedEventArgs args)
-    {
-        if (!_shows.Pointer || _shows.Typing)
-        {
-            Pill(_shows.Moved());
-        }
-    }
-
-    /// <summary>
-    /// [S-14771] The pointer left the card. Read by where it is, not by which part it left: the exits of the text and of the
-    /// pill's buttons bubble here too while the pointer is still over the card.
-    /// </summary>
-    private void OnPointerExited(object sender, PointerRoutedEventArgs args)
-    {
-        var at = args.GetCurrentPoint(this).Position;
-        if (at.X < 0 || at.Y < 0 || at.X >= ActualWidth || at.Y >= ActualHeight)
-        {
-            Pill(_shows.Left());
-        }
-    }
-
-    /// <summary>[S-14771] A key in the text: the pill leaves the text to the keys until the pointer moves again.</summary>
-    private void OnKeyed()
-    {
-        if (!_shows.Typing)
-        {
-            Pill(_shows.Typed());
-        }
-    }
-
-    /// <summary>[S-14771] The pill as <paramref name="shows"/> says: faded in or out (opacity alone, WR-12), taking the pointer only while shown.</summary>
-    private void Pill(NotesPill shows)
-    {
-        _shows = shows;
-        if (_detached)
-        {
-            return;
-        }
-
-        var parts = _picker.Visibility == Visibility.Visible || _more.Visibility == Visibility.Visible || _notSavedGlyph.Visibility == Visibility.Visible;
-        var shown = shows.Shown && parts;
-        if (shown == _pill.IsHitTestVisible && _pill.Visibility == (parts ? Visibility.Visible : Visibility.Collapsed))
-        {
-            return;
-        }
-
-        var fades = SystemMotion.AnimationsEnabled;
-        if ((_pill.OpacityTransition is not null) != fades)
-        {
-            _pill.OpacityTransition = fades ? new ScalarTransition { Duration = NotesLayout.Fade } : null;
-        }
-
-        _pill.Opacity = shown ? 1 : 0;
-        _pill.IsHitTestVisible = shown;
-        _pill.Visibility = parts ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    /// <summary>A menu of the pill opened or closed: it stands while one is open (its anchor stays).</summary>
-    private void PillMenu(bool open) => Pill(_shows.WithMenu(open));
-
-    /// <summary>[S-14771] "…": what acts on the note shown (<see cref="NoteMenus.More"/>), as a menu under it.</summary>
+    /// <summary>[S-20236] "…": what acts on the note shown (<see cref="NoteMenus.More"/>), as a menu under it.</summary>
     private void OnMoreClick()
     {
         if (_detached || _state != NoteState.Ready || _shownId is not { } shown)
@@ -666,15 +588,11 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     {
         var entries = NoteMenus.More(noteShown: true).Select(item => item switch
         {
-            NoteMenuItem.Rename => new ItemMenuEntry(Glyphs.Rename, NotesStr.WidgetsC_Notes_RenameEllipsis.Text(), () => RenameInFlyout(shown)),
+            NoteMenuItem.Rename => new ItemMenuEntry(Glyphs.Rename, NotesStr.WidgetsC_Notes_RenameEllipsis.Text(), Rename),
             _ => new ItemMenuEntry(Glyphs.Delete, NotesStr.WidgetsC_Notes_DeleteNoteEllipsis.Text(), () => _ = DeleteAsync(shown), Danger: true),
         });
 
-        PillMenu(true);
-        if (!ItemMenu.Open(_more, entries, () => PillMenu(false)))
-        {
-            PillMenu(false);
-        }
+        ItemMenu.Open(_more, entries);
     }
 
     public void Detach()
@@ -686,7 +604,10 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         // Before anything is unhooked: this is the last chance the last sentence has.
         Flush();
+        _head.EndRename(null);
         _detached = true;
+        _head.CloseSearch();
+        _status.Detach();
         Strings.Changed -= OnLanguage;
 
         if (_saveTimer is not null)
@@ -702,13 +623,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         }
 
         _editor.TextEdited -= OnTextEdited;
-        _editor.TextEdited -= OnFirstLine;
-        _editor.Keyed -= OnKeyed;
         _editor.Box.GotFocus -= OnEditorGotFocus;
         _editor.Box.LostFocus -= OnEditorLostFocus;
-        RemoveHandler(PointerMovedEvent, _moved);
-        RemoveHandler(PointerExitedEvent, _exited);
-        PointerPreview.Forget(_editor.Box);
         _editor.Detach();
         _surface?.RequestTextInput(false);
     }

@@ -161,14 +161,8 @@ internal sealed class MarkdownEditor
         return bottoms;
     }
 
-    /// <summary>[S-14771] How tall the note's first line stands (a title's 28, a body line's 20): the pill stands over it.</summary>
-    public double FirstLine => LineOf(_lines.Count > 0 ? _lines[0] : NoteMarkdown.Parse(string.Empty)[0]);
-
     /// <summary>Raised after every edit the user made (typing, a command, undo, paste) — never for <see cref="Load"/>.</summary>
     public event Action<string>? TextEdited;
-
-    /// <summary>[S-14771] A key was pressed in the text (a modifier alone excepted): the user is at the keyboard.</summary>
-    public event Action? Keyed;
 
     /// <summary>Base text size in DIPs; headings are drawn larger than this.</summary>
     public double FontSize
@@ -601,8 +595,7 @@ internal sealed class MarkdownEditor
 
         if (!IsModifier(args.Key))
         {
-            // [S-14772] Back at the keyboard: the selection's bar goes (Escape closes it and nothing else), [S-14771] and the
-            // view hears it (the pill leaves the text to the keys).
+            // [S-14772] Back at the keyboard: the selection's bar goes (Escape closes it and nothing else).
             if (_bar is not null && args.Key == VirtualKey.Escape)
             {
                 args.Handled = true;
@@ -611,7 +604,6 @@ internal sealed class MarkdownEditor
             }
 
             CloseBar();
-            Keyed?.Invoke();
         }
 
         if (_composing || _readOnly || (int)args.Key == ImeProcessKey)

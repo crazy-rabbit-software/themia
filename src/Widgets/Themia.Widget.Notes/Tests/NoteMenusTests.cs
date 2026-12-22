@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Themia.Widget.Notes.Tests;
 
-/// <summary>[S-14771] [S-14772] Which of the note's actions stand where: the selection's menu, the text's menu, the pill's "…" and picker.</summary>
+/// <summary>[S-20236] [S-14772] Which of the note's actions stand where: the selection's menu, the text's menu, the head's "…" and picker.</summary>
 public sealed class NoteMenusTests
 {
     private static readonly NoteMarks None = new(false, false, false, false, 0, null);
@@ -117,14 +117,14 @@ public sealed class NoteMenusTests
         => Assert.Equal(opens, NoteMenus.OpensOnRelease(left, start, end, readOnly));
 
     [Fact]
-    public void S14771_the_pills_more_holds_the_notes_own_commands_alone()
+    public void S20236_the_heads_more_holds_the_notes_own_commands_alone()
     {
         Assert.Equal([NoteMenuItem.Rename, NoteMenuItem.Delete], NoteMenus.More(noteShown: true));
         Assert.Empty(NoteMenus.More(noteShown: false));
     }
 
     [Fact]
-    public void S14771_the_picker_lists_every_note_the_shown_one_checked_then_new_note()
+    public void S20236_the_picker_lists_every_note_the_shown_one_checked_then_new_note()
     {
         NoteMeta[] notes =
         [
@@ -152,6 +152,6 @@ public sealed class NoteMenusTests
     [InlineData(null, true, "Note title")]
     [InlineData(null, false, "Choose a note")]
     [InlineData("Groceries", false, "Choose a note")]
-    public void S14771_the_picker_says_the_shown_notes_name_or_asks_for_one(string? title, bool shown, string said)
-        => Assert.Equal(said, NoteMenus.PickerName(title, shown, "Note title", "Choose a note"));
+    public void S20235_the_title_is_the_shown_notes_name_or_asks_for_one(string? title, bool shown, string said)
+        => Assert.Equal(said, NoteMenus.Title(title, shown, "Note title", "Choose a note"));
 }

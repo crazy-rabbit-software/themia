@@ -32,10 +32,10 @@ public enum NoteMenuItem
     Redo,
     SelectAll,
 
-    /// <summary>[S-14771] The pill's "…": rename the note shown.</summary>
+    /// <summary>[S-20236] The head's "…": rename the note shown.</summary>
     Rename,
 
-    /// <summary>[S-14771] The pill's "…": delete the note shown, asked first.</summary>
+    /// <summary>[S-20236] The head's "…": delete the note shown, asked first.</summary>
     Delete,
 }
 
@@ -71,15 +71,15 @@ public readonly record struct NoteMenuLine(
     public bool Divider => Item == NoteMenuItem.Divider;
 }
 
-/// <summary>[S-1364] [S-14771] A line of the note picker: a note (checked while it is the one shown), or New note (no id).</summary>
+/// <summary>[S-1364] [S-20236] A line of the note picker: a note (checked while it is the one shown), or New note (no id).</summary>
 public readonly record struct NotePick(string? Id, string Title, bool Shown);
 
 /// <summary>
-/// [S-14771] [S-14772] Which of the note's actions stand where (owner, 2026-11-20: "actions that can be inlined into a menu
+/// [S-20236] [S-14772] Which of the note's actions stand where (owner, 2026-11-20: "actions that can be inlined into a menu
 /// that opens at the mouse location after selecting text should be"): every format acts on the selection or its lines, so
 /// all of them are the selection's menu (the toolbar's buttons were nine: Bold, Italic, Strikethrough, Code, Heading, the
-/// bulleted, numbered and task lists, Quote); what acts on the note itself (Rename…, Delete note…) is the pill's "…"; which
-/// note shows, and a new one, is the pill's picker. Clear note stays the widget's page's ([S-130]); undo and redo are the
+/// bulleted, numbered and task lists, Quote); what acts on the note itself (Rename…, Delete note…) is the head's "…"; which
+/// note shows, and a new one, is the head's picker. Clear note stays the widget's page's ([S-130]); undo and redo are the
 /// text's menu's and its keys', as in every Windows text.
 /// </summary>
 public static class NoteMenus
@@ -172,14 +172,14 @@ public static class NoteMenus
     }
 
     /// <summary>
-    /// [S-14771] The pill's "…": what acts on the note shown, Rename… and Delete note… (asked first), while a note is
+    /// [S-20236] The head's "…": what acts on the note shown, Rename… and Delete note… (asked first), while a note is
     /// shown; a picture of the widget shows the button as the desktop does, opening nothing. Nothing else: the formats are
     /// the selection's, Clear note is the widget's page's.
     /// </summary>
     public static IReadOnlyList<NoteMenuItem> More(bool noteShown) => noteShown ? [NoteMenuItem.Rename, NoteMenuItem.Delete] : [];
 
     /// <summary>
-    /// [S-1364] [S-14771] The pill's picker: every note on this PC by its title (untitled ones by
+    /// [S-1364] [S-20236] The head's picker: every note on this PC by its title (untitled ones by
     /// <paramref name="untitled"/>), the one shown checked, then New note.
     /// </summary>
     public static IReadOnlyList<NotePick> Picker(IReadOnlyList<NoteMeta> notes, string? shownId, string untitled, string newNote)
@@ -197,10 +197,10 @@ public static class NoteMenus
     }
 
     /// <summary>
-    /// [S-14771] The name the pill's picker says: the shown note's title (<paramref name="untitled"/> for a blank one), or
-    /// <paramref name="none"/> while no note is shown (it was deleted: the picker is how another is chosen).
+    /// [S-20235] The head's title: the shown note's title (<paramref name="untitled"/> for a blank one), or
+    /// <paramref name="none"/> while no note is shown (it was deleted: the picker beside it is how another is chosen).
     /// </summary>
-    public static string PickerName(string? shownTitle, bool noteShown, string untitled, string none)
+    public static string Title(string? shownTitle, bool noteShown, string untitled, string none)
         => !noteShown ? none : Name(shownTitle, untitled);
 
     private static string Name(string? title, string untitled) => string.IsNullOrWhiteSpace(title) ? untitled : title;
