@@ -25,9 +25,9 @@ public sealed class FolderPropertiesMenuTests
     }
 
     [Theory]
-    [InlineData(FolderStyle.List, new[] { "density", "details", "ext", "sort" })]
+    [InlineData(FolderStyle.List, new[] { "density", "details", "ext" })]
     [InlineData(FolderStyle.Details, new[] { "titles", "details", "columns", "ext" })]
-    [InlineData(FolderStyle.Grid, new[] { "itemStyle", "itemSize", "details", "ext", "sort" })]
+    [InlineData(FolderStyle.Grid, new[] { "itemStyle", "itemSize", "details", "ext" })]
     public void S11203_S19017_S18820_S19961_each_kind_offers_its_own_lines_then_what_it_draws_and_the_path_always_no_search_box(FolderStyle style, string[] expected)
     {
         var names = new Dictionary<string, string>
@@ -40,7 +40,6 @@ public sealed class FolderPropertiesMenuTests
             [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Controls)] = "controls",
             [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details)] = "details",
             [Str.Folder_ShowExtMenu.Text()] = "ext",
-            [FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text()] = "sort",
         };
 
         var lines = Build(new FolderConfig { Style = style }).StyleLines;
@@ -66,20 +65,23 @@ public sealed class FolderPropertiesMenuTests
     }
 
     [Fact]
-    public void S1337_appearance_then_the_folder_and_hidden_items_then_opening_each_behind_a_divider()
+    public void S1337_S20218_the_folder_hidden_items_and_the_order_then_opening_behind_a_divider()
     {
         var lines = Build(new FolderConfig());
 
         Assert.Equal(
             [
-                "-",
                 FolderStr.Folder_Label_Label.Text(),
                 FolderStr.WidgetsB_Folder_ShowHiddenItems.Text(),
+                FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(),
                 "-",
                 FolderStr.WidgetsB_Settings_Folder_OpenWith_Label.Text(),
                 FolderStr.WidgetsB_Settings_Folder_OpenFolders_Label.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? "-" : l.Text));
+
+        // A Table sorts from its column titles.
+        Assert.DoesNotContain(Build(new FolderConfig { Style = FolderStyle.Details }).Lines, l => l.Text == FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text());
     }
 
     private static SettingsLine FolderOf(WidgetMenuLines lines) => lines.Lines.First(l => !l.IsSeparator);
@@ -126,7 +128,7 @@ public sealed class FolderPropertiesMenuTests
     public void S1337_sort_holds_reverse_under_its_keys_and_a_column_switch_toggles_it()
     {
         var config = new FolderConfig { Style = FolderStyle.List, Descending = false };
-        var sort = Build(config).StyleLines.Single(l => l.Text == FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text());
+        var sort = Build(config).Lines.Single(l => l.Text == FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text());
         sort.Children![^1].Action!();
         Assert.True(config.Descending);
 
