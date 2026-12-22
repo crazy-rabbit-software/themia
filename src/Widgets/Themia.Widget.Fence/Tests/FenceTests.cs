@@ -189,10 +189,10 @@ public sealed class FenceTests
         var menu = new WidgetMenuLines(() => saves++);
         new FenceModule().MenuLines(menu, config);
 
-        Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_IconSize.Text()], menu.StyleLines.Select(l => l.Text));
-        Assert.DoesNotContain(menu.Lines, l => l.Text == Str.Items_ItemStyle.Text() || l.Text == Str.Items_IconSize.Text());
+        Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()], menu.StyleLines.Select(l => l.Text));
+        Assert.DoesNotContain(menu.Lines, l => l.Text == Str.Items_ItemStyle.Text() || l.Text == Str.Items_ItemSize.Text());
         Assert.IsType<SettingsChoice>(menu.StyleLines[0]).Options.Single(o => o.Text == Str.Items_ItemStyle_Beside.Text()).Pick();
-        Assert.IsType<SettingsChoice>(menu.StyleLines[1]).Options.Single(o => o.Text == Str.Items_IconSize_Large.Text()).Pick();
+        Assert.IsType<SettingsChoice>(menu.StyleLines[1]).Options.Single(o => o.Text == Str.Items_ItemSize_Large.Text()).Pick();
         Assert.Equal((DesktopIconLayout.Beside, DesktopIconSize.Large, 2), (config.IconLayout, config.IconSize, saves));
     }
 
