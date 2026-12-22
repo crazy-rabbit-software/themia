@@ -141,14 +141,9 @@
   "shell.setup.button": "Instellen",
   "shell.setup.hint": "Instellen wat deze widget nodig heeft",
   "shell.toolbar.addWidget": "Widget toevoegen",
-  "shell.editBar.selected": {
-    "one": "{count} geselecteerd",
-    "other": "{count} geselecteerd"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Alles selecteren",
   "shell.picker.search": "Widgets zoeken",
-  "shell.picker.noMatch": "Geen widget komt overeen met “{query}”",
   "shell.place.hint": "{action}  ·  Klik met rechts of druk op Esc om te annuleren",
   "shell.place.placeOne": "Klik om {name} te plaatsen",
   "shell.place.copyOne": "Klik om een kopie van {name} te plaatsen",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "Adresboek van {address} verbonden.",
   "shell.accounts.checking": "Controleren…",
   "shell.accounts.didNotWork": "Dat is niet gelukt: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "Om de {count} minuut",
     "other": "Om de {count} minuten"

@@ -27,10 +27,8 @@
     "one": "Mstari {count}",
     "other": "Mistari {count}"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Ongeza akaunti",
   "widgetsA.office.manageAccounts": "Dhibiti akaunti",
-  "widgetsA.office.openAccounts": "Fungua mipangilio ya Akaunti",
   "widgetsA.office.problem.badResponse": "Huduma ilituma kitu kisichotarajiwa",
   "widgetsA.office.problem.forbiddenCalendar": "Ufikiaji wa kalenda haukutolewa.",
   "widgetsA.office.problem.forbiddenContacts": "Ufikiaji wa anwani haukutolewa.",

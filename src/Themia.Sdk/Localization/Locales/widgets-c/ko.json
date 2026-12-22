@@ -1,6 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "widgetsC.pomodoro.minutesUnit": "분",
   "widgetsC.power.verb.shutdown": "시스템 종료",
   "widgetsC.power.verb.restart": "다시 시작",
   "widgetsC.power.verb.sleep": "절전",

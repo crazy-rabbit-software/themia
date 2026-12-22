@@ -138,13 +138,9 @@
   "shell.setup.button": "セットアップ",
   "shell.setup.hint": "このウィジェットに必要なものを設定",
   "shell.toolbar.addWidget": "ウィジェットを追加",
-  "shell.editBar.selected": {
-    "other": "{count} 個を選択中"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "すべて選択",
   "shell.picker.search": "ウィジェットを検索",
-  "shell.picker.noMatch": "「{query}」に一致するウィジェットはありません",
   "shell.place.hint": "{action}  ·  右クリックまたは Esc でキャンセル",
   "shell.place.placeOne": "クリックして {name} を配置",
   "shell.place.copyOne": "クリックして {name} のコピーを配置",
@@ -264,7 +260,6 @@
   "shell.accounts.connectedContacts": "{address} のアドレス帳に接続しました。",
   "shell.accounts.checking": "確認しています…",
   "shell.accounts.didNotWork": "うまくいきませんでした: {reason}",
-  "shell.refresh.secondsUnit": "秒",
   "shell.refresh.everyMinutes": {
     "other": "{count} 分ごと"
   },

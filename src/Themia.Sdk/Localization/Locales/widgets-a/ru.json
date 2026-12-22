@@ -31,10 +31,8 @@
     "many": "{count} строк",
     "other": "{count} строки"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Добавить учетную запись",
   "widgetsA.office.manageAccounts": "Управление учетными записями",
-  "widgetsA.office.openAccounts": "Открыть параметры учетных записей",
   "widgetsA.office.problem.badResponse": "Служба вернула неожиданный ответ",
   "widgetsA.office.problem.forbiddenCalendar": "Доступ к календарю не предоставлен.",
   "widgetsA.office.problem.forbiddenContacts": "Доступ к контактам не предоставлен.",

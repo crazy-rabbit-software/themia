@@ -27,10 +27,8 @@
     "one": "{count} riga",
     "other": "{count} righe"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Aggiungi un account",
   "widgetsA.office.manageAccounts": "Gestisci account",
-  "widgetsA.office.openAccounts": "Apri impostazioni account",
   "widgetsA.office.problem.badResponse": "Il servizio ha inviato una risposta inattesa",
   "widgetsA.office.problem.forbiddenCalendar": "L’accesso al calendario non è stato concesso.",
   "widgetsA.office.problem.forbiddenContacts": "L’accesso ai contatti non è stato concesso.",

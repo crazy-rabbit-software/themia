@@ -141,14 +141,9 @@
   "shell.setup.button": "Ρύθμιση",
   "shell.setup.hint": "Ρύθμισε ό,τι χρειάζεται αυτό το γραφικό στοιχείο",
   "shell.toolbar.addWidget": "Προσθήκη γραφικού στοιχείου",
-  "shell.editBar.selected": {
-    "one": "{count} επιλεγμένο",
-    "other": "{count} επιλεγμένα"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Επιλογή όλων",
   "shell.picker.search": "Αναζήτηση γραφικών στοιχείων",
-  "shell.picker.noMatch": "Κανένα γραφικό στοιχείο δεν ταιριάζει με «{query}»",
   "shell.place.hint": "{action}  ·  Δεξί κλικ ή Esc για ακύρωση",
   "shell.place.placeOne": "Κάνε κλικ για να τοποθετήσεις το {name}",
   "shell.place.copyOne": "Κάνε κλικ για να τοποθετήσεις αντίγραφο του {name}",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "Συνδέθηκε το βιβλίο διευθύνσεων του {address}.",
   "shell.accounts.checking": "Έλεγχος…",
   "shell.accounts.didNotWork": "Δεν λειτούργησε: {reason}",
-  "shell.refresh.secondsUnit": "δευτ.",
   "shell.refresh.everyMinutes": {
     "one": "Κάθε {count} λεπτό",
     "other": "Κάθε {count} λεπτά"

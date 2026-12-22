@@ -1795,7 +1795,7 @@ registration path: when a table becomes a descriptor member, the table is delete
   details 2, memory details 2, top processes 11, network details 4, battery details 2, ping details
   12, GPU details 3, Drive 10, Removable drives 4, Brightness 9, Mixer 22, Volume 11, Music 20, the
   visualizer 9 (style areas emptied went: `styles-cpu`, `-memory`, `-gpu`); what two of them read (the
-  meters' and details' shared words, `styles-io`'s Graph and Ring, the drive and device rows' words)
+  meters' and details' shared words, the drive and device rows' words)
   stays the SDK's table. Tags: a tag whose tests test SDK rules stayed in the root under its tests,
   the config's tests under it moved into the module test host (`MeterHostTests`, `IoStylesHostTests`,
   `DiskHostTests`, `PingHostTests`, `DetailHostTests`, `DriveHostTests`, `WindowsPanelsHostTests`,

@@ -25,10 +25,8 @@
   "widgetsA.clipboard.lines": {
     "other": "ìlà {count}"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Ṣàfikún àkáǹtì kan",
   "widgetsA.office.manageAccounts": "Ṣàkóso àwọn àkáǹtì",
-  "widgetsA.office.openAccounts": "Ṣí ètò Àwọn àkáǹtì",
   "widgetsA.office.problem.badResponse": "Iṣẹ́ náà fi nǹkan àìròtẹ́lẹ̀ ránṣẹ́",
   "widgetsA.office.problem.forbiddenCalendar": "A kò fúnni ní ààyè sí kàlẹ́ńdà.",
   "widgetsA.office.problem.forbiddenContacts": "A kò fúnni ní ààyè sí àwọn olùbásọ̀rọ̀.",

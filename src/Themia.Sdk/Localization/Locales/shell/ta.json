@@ -141,14 +141,9 @@
   "shell.setup.button": "அமை",
   "shell.setup.hint": "இந்த விட்ஜெட்டுக்குத் தேவையானதை அமை",
   "shell.toolbar.addWidget": "விட்ஜெட்டைச் சேர்",
-  "shell.editBar.selected": {
-    "one": "{count} தேர்ந்தெடுக்கப்பட்டது",
-    "other": "{count} தேர்ந்தெடுக்கப்பட்டன"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "அனைத்தையும் தேர்ந்தெடு",
   "shell.picker.search": "விட்ஜெட்களைத் தேடு",
-  "shell.picker.noMatch": "“{query}” உடன் எந்த விட்ஜெட்டும் பொருந்தவில்லை",
   "shell.place.hint": "{action}  ·  ரத்துசெய்ய வலது கிளிக் அல்லது Esc",
   "shell.place.placeOne": "{name} ஐ வைக்க கிளிக் செய்யவும்",
   "shell.place.copyOne": "{name} இன் நகலை வைக்க கிளிக் செய்யவும்",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "{address} இன் முகவரிப் புத்தகம் இணைக்கப்பட்டது.",
   "shell.accounts.checking": "சரிபார்க்கிறது…",
   "shell.accounts.didNotWork": "அது வேலை செய்யவில்லை: {reason}",
-  "shell.refresh.secondsUnit": "வி",
   "shell.refresh.everyMinutes": {
     "one": "ஒவ்வொரு {count} நிமிடமும்",
     "other": "ஒவ்வொரு {count} நிமிடங்களுக்கும்"

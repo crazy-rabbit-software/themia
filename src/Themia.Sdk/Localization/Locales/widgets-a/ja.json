@@ -25,10 +25,8 @@
   "widgetsA.clipboard.lines": {
     "other": "{count} 行"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "アカウントを追加",
   "widgetsA.office.manageAccounts": "アカウントの管理",
-  "widgetsA.office.openAccounts": "アカウントの設定を開く",
   "widgetsA.office.problem.badResponse": "サービスから予期しない応答がありました",
   "widgetsA.office.problem.forbiddenCalendar": "カレンダーへのアクセスが許可されていません。",
   "widgetsA.office.problem.forbiddenContacts": "連絡先へのアクセスが許可されていません。",

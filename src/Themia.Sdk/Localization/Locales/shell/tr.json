@@ -141,14 +141,9 @@
   "shell.setup.button": "Ayarla",
   "shell.setup.hint": "Bu pencere öğesinin ihtiyacını ayarla",
   "shell.toolbar.addWidget": "Pencere öğesi ekle",
-  "shell.editBar.selected": {
-    "one": "{count} seçili",
-    "other": "{count} seçili"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Tümünü seç",
   "shell.picker.search": "Pencere öğelerinde ara",
-  "shell.picker.noMatch": "“{query}” ile eşleşen pencere öğesi yok",
   "shell.place.hint": "{action}  ·  İptal için sağ tıklayın veya Esc'e basın",
   "shell.place.placeOne": "Yerleştirmek için tıklayın: {name}",
   "shell.place.copyOne": "Kopyasını yerleştirmek için tıklayın: {name}",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "Adres defteri bağlandı: {address}.",
   "shell.accounts.checking": "Denetleniyor…",
   "shell.accounts.didNotWork": "Bu işe yaramadı: {reason}",
-  "shell.refresh.secondsUnit": "sn",
   "shell.refresh.everyMinutes": {
     "one": "{count} dakikada bir",
     "other": "{count} dakikada bir"

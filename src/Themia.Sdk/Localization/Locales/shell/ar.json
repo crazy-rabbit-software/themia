@@ -153,18 +153,9 @@
   "shell.setup.button": "إعداد",
   "shell.setup.hint": "إعداد ما تحتاجه هذه الأداة",
   "shell.toolbar.addWidget": "إضافة أداة",
-  "shell.editBar.selected": {
-    "zero": "{count} محدد",
-    "one": "{count} محدد",
-    "two": "{count} محددان",
-    "few": "{count} محددة",
-    "many": "{count} محددًا",
-    "other": "{count} محدد"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "تحديد الكل",
   "shell.picker.search": "البحث عن أدوات",
-  "shell.picker.noMatch": "لا توجد أداة تطابق «{query}»",
   "shell.place.hint": "{action}  ·  انقر بزر الماوس الأيمن أو اضغط Esc للإلغاء",
   "shell.place.placeOne": "انقر لوضع {name}",
   "shell.place.copyOne": "انقر لوضع نسخة من {name}",
@@ -304,7 +295,6 @@
   "shell.accounts.connectedContacts": "تم توصيل دفتر عناوين {address}.",
   "shell.accounts.checking": "جارٍ التحقق…",
   "shell.accounts.didNotWork": "لم ينجح ذلك: {reason}",
-  "shell.refresh.secondsUnit": "ث",
   "shell.refresh.everyMinutes": {
     "zero": "كل {count} دقيقة",
     "one": "كل {count} دقيقة",

@@ -147,16 +147,9 @@
   "shell.setup.button": "Skonfiguruj",
   "shell.setup.hint": "Skonfiguruj to, czego potrzebuje ten widżet",
   "shell.toolbar.addWidget": "Dodaj widżet",
-  "shell.editBar.selected": {
-    "one": "Zaznaczono {count}",
-    "few": "Zaznaczono {count}",
-    "many": "Zaznaczono {count}",
-    "other": "Zaznaczono {count}"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Zaznacz wszystko",
   "shell.picker.search": "Wyszukaj widżety",
-  "shell.picker.noMatch": "Żaden widżet nie pasuje do „{query}”",
   "shell.place.hint": "{action}  ·  Kliknij prawym przyciskiem lub naciśnij Esc, aby anulować",
   "shell.place.placeOne": "Kliknij, aby umieścić: {name}",
   "shell.place.copyOne": "Kliknij, aby umieścić kopię: {name}",
@@ -288,7 +281,6 @@
   "shell.accounts.connectedContacts": "Połączono książkę adresową konta {address}.",
   "shell.accounts.checking": "Sprawdzanie…",
   "shell.accounts.didNotWork": "To nie zadziałało: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "Co {count} minutę",
     "few": "Co {count} minuty",

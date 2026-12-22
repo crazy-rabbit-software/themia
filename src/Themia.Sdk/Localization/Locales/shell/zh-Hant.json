@@ -138,13 +138,9 @@
   "shell.setup.button": "設定",
   "shell.setup.hint": "設定此小工具所需的項目",
   "shell.toolbar.addWidget": "新增小工具",
-  "shell.editBar.selected": {
-    "other": "已選取 {count} 個"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "全選",
   "shell.picker.search": "搜尋小工具",
-  "shell.picker.noMatch": "沒有符合「{query}」的小工具",
   "shell.place.hint": "{action}  ·  按滑鼠右鍵或 Esc 取消",
   "shell.place.placeOne": "按一下以放置 {name}",
   "shell.place.copyOne": "按一下以放置 {name} 的複本",
@@ -264,7 +260,6 @@
   "shell.accounts.connectedContacts": "已連線 {address} 的通訊錄。",
   "shell.accounts.checking": "正在檢查…",
   "shell.accounts.didNotWork": "未成功：{reason}",
-  "shell.refresh.secondsUnit": "秒",
   "shell.refresh.everyMinutes": {
     "other": "每 {count} 分鐘"
   },

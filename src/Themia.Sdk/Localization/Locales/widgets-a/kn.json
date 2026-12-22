@@ -27,10 +27,8 @@
     "one": "{count} ಸಾಲು",
     "other": "{count} ಸಾಲುಗಳು"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "ಖಾತೆ ಸೇರಿಸು",
   "widgetsA.office.manageAccounts": "ಖಾತೆಗಳನ್ನು ನಿರ್ವಹಿಸು",
-  "widgetsA.office.openAccounts": "ಖಾತೆಗಳ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆ",
   "widgetsA.office.problem.badResponse": "ಸೇವೆ ಅನಿರೀಕ್ಷಿತವಾದದ್ದನ್ನು ಕಳುಹಿಸಿದೆ",
   "widgetsA.office.problem.forbiddenCalendar": "ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಪ್ರವೇಶ ನೀಡಲಾಗಿಲ್ಲ.",
   "widgetsA.office.problem.forbiddenContacts": "ಸಂಪರ್ಕಗಳಿಗೆ ಪ್ರವೇಶ ನೀಡಲಾಗಿಲ್ಲ.",

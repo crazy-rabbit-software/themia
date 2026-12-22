@@ -27,10 +27,8 @@
     "one": "{count} വരി",
     "other": "{count} വരികൾ"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "ഒരു അക്കൗണ്ട് ചേർക്കുക",
   "widgetsA.office.manageAccounts": "അക്കൗണ്ടുകൾ നിയന്ത്രിക്കുക",
-  "widgetsA.office.openAccounts": "അക്കൗണ്ട് ക്രമീകരണങ്ങൾ തുറക്കുക",
   "widgetsA.office.problem.badResponse": "സേവനം അപ്രതീക്ഷിതമായ എന്തോ അയച്ചു",
   "widgetsA.office.problem.forbiddenCalendar": "കലണ്ടറിലേക്കുള്ള ആക്സസ് അനുവദിച്ചില്ല.",
   "widgetsA.office.problem.forbiddenContacts": "കോൺടാക്റ്റുകളിലേക്കുള്ള ആക്സസ് അനുവദിച്ചില്ല.",

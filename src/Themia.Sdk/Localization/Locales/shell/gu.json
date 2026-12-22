@@ -141,14 +141,9 @@
   "shell.setup.button": "સેટ અપ કરો",
   "shell.setup.hint": "આ વિજેટને જે જોઈએ તે સેટ કરો",
   "shell.toolbar.addWidget": "વિજેટ ઉમેરો",
-  "shell.editBar.selected": {
-    "one": "{count} પસંદ કરેલ",
-    "other": "{count} પસંદ કરેલ"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "બધું પસંદ કરો",
   "shell.picker.search": "વિજેટ શોધો",
-  "shell.picker.noMatch": "“{query}” સાથે કોઈ વિજેટ મેળ ખાતું નથી",
   "shell.place.hint": "{action}  ·  રદ કરવા રાઇટ-ક્લિક અથવા Esc",
   "shell.place.placeOne": "{name} મૂકવા ક્લિક કરો",
   "shell.place.copyOne": "{name} ની કૉપિ મૂકવા ક્લિક કરો",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "{address} ની સરનામા પુસ્તિકા કનેક્ટ થઈ.",
   "shell.accounts.checking": "તપાસી રહ્યાં છીએ…",
   "shell.accounts.didNotWork": "તે કામ કર્યું નહીં: {reason}",
-  "shell.refresh.secondsUnit": "સે",
   "shell.refresh.everyMinutes": {
     "one": "દર {count} મિનિટે",
     "other": "દર {count} મિનિટે"

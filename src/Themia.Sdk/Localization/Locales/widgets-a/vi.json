@@ -25,10 +25,8 @@
   "widgetsA.clipboard.lines": {
     "other": "{count} dòng"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Thêm tài khoản",
   "widgetsA.office.manageAccounts": "Quản lý tài khoản",
-  "widgetsA.office.openAccounts": "Mở cài đặt Tài khoản",
   "widgetsA.office.problem.badResponse": "Dịch vụ gửi về dữ liệu không mong đợi",
   "widgetsA.office.problem.forbiddenCalendar": "Chưa được cấp quyền truy cập lịch.",
   "widgetsA.office.problem.forbiddenContacts": "Chưa được cấp quyền truy cập danh bạ.",

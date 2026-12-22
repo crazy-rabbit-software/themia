@@ -25,10 +25,8 @@
   "widgetsA.clipboard.lines": {
     "other": "စာကြောင်း {count} ကြောင်း"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "အကောင့်တစ်ခု ထည့်ရန်",
   "widgetsA.office.manageAccounts": "အကောင့်များ စီမံရန်",
-  "widgetsA.office.openAccounts": "အကောင့်များ ဆက်တင်များ ဖွင့်ရန်",
   "widgetsA.office.problem.badResponse": "ဝန်ဆောင်မှုက မမျှော်လင့်သည့်အရာ ပို့ခဲ့သည်",
   "widgetsA.office.problem.forbiddenCalendar": "ပြက္ခဒိန်သို့ ဝင်ရောက်ခွင့် မပေးခဲ့ပါ။",
   "widgetsA.office.problem.forbiddenContacts": "အဆက်အသွယ်များသို့ ဝင်ရောက်ခွင့် မပေးခဲ့ပါ။",

@@ -27,10 +27,8 @@
     "one": "{count} লাইন",
     "other": "{count} লাইন"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "একটি অ্যাকাউন্ট যোগ করুন",
   "widgetsA.office.manageAccounts": "অ্যাকাউন্ট পরিচালনা",
-  "widgetsA.office.openAccounts": "অ্যাকাউন্ট সেটিংস খুলুন",
   "widgetsA.office.problem.badResponse": "সার্ভিস অপ্রত্যাশিত কিছু পাঠিয়েছে",
   "widgetsA.office.problem.forbiddenCalendar": "ক্যালেন্ডারে অ্যাক্সেস দেওয়া হয়নি।",
   "widgetsA.office.problem.forbiddenContacts": "পরিচিতিতে অ্যাক্সেস দেওয়া হয়নি।",

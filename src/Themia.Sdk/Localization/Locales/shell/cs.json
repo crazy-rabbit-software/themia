@@ -144,15 +144,9 @@
   "shell.setup.button": "Nastavit",
   "shell.setup.hint": "Nastav, co tento widget potřebuje",
   "shell.toolbar.addWidget": "Přidat widget",
-  "shell.editBar.selected": {
-    "one": "{count} vybraný",
-    "few": "{count} vybrané",
-    "other": "{count} vybraných"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Vybrat vše",
   "shell.picker.search": "Hledat widgety",
-  "shell.picker.noMatch": "Žádný widget neodpovídá „{query}“",
   "shell.place.hint": "{action}  ·  Pravým kliknutím nebo klávesou Esc zrušíš",
   "shell.place.placeOne": "Kliknutím umístíš {name}",
   "shell.place.copyOne": "Kliknutím umístíš kopii {name}",
@@ -280,7 +274,6 @@
   "shell.accounts.connectedContacts": "Připojen adresář účtu {address}.",
   "shell.accounts.checking": "Kontroluje se…",
   "shell.accounts.didNotWork": "Nepovedlo se: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "Každou {count} minutu",
     "few": "Každé {count} minuty",

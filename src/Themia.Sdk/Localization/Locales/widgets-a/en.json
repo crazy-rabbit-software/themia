@@ -28,10 +28,8 @@
     "one": "{count} line",
     "other": "{count} lines"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Add an account",
   "widgetsA.office.manageAccounts": "Manage accounts",
-  "widgetsA.office.openAccounts": "Open Accounts settings",
   "widgetsA.office.problem.badResponse": "The service sent something unexpected",
   "widgetsA.office.problem.forbiddenCalendar": "Access to the calendar was not granted.",
   "widgetsA.office.problem.forbiddenContacts": "Access to the contacts was not granted.",

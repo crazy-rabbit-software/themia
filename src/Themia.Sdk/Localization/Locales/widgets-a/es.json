@@ -27,10 +27,8 @@
     "one": "{count} línea",
     "other": "{count} líneas"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Añadir una cuenta",
   "widgetsA.office.manageAccounts": "Administrar cuentas",
-  "widgetsA.office.openAccounts": "Abrir la configuración de cuentas",
   "widgetsA.office.problem.badResponse": "El servicio envió una respuesta inesperada",
   "widgetsA.office.problem.forbiddenCalendar": "No se concedió acceso al calendario.",
   "widgetsA.office.problem.forbiddenContacts": "No se concedió acceso a los contactos.",

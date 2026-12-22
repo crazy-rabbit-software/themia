@@ -141,14 +141,9 @@
   "shell.setup.button": "Saita",
   "shell.setup.hint": "Saita abin da wannan widget ke bukata",
   "shell.toolbar.addWidget": "Ƙara widget",
-  "shell.editBar.selected": {
-    "one": "An zaɓi {count}",
-    "other": "An zaɓi {count}"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Zaɓi duka",
   "shell.picker.search": "Bincika widget",
-  "shell.picker.noMatch": "Babu widget da ya dace da “{query}”",
   "shell.place.hint": "{action}  ·  Danna-dama ko Esc don sokewa",
   "shell.place.placeOne": "Danna don sanya {name}",
   "shell.place.copyOne": "Danna don sanya kwafin {name}",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "An haɗa littafin adireshin {address}.",
   "shell.accounts.checking": "Ana dubawa…",
   "shell.accounts.didNotWork": "Hakan bai yi aiki ba: {reason}",
-  "shell.refresh.secondsUnit": "d",
   "shell.refresh.everyMinutes": {
     "one": "Kowane minti {count}",
     "other": "Kowane minti {count}"

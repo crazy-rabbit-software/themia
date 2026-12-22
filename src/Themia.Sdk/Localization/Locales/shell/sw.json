@@ -141,14 +141,9 @@
   "shell.setup.button": "Weka",
   "shell.setup.hint": "Weka kile ambacho wijeti hii inahitaji",
   "shell.toolbar.addWidget": "Ongeza wijeti",
-  "shell.editBar.selected": {
-    "one": "{count} imechaguliwa",
-    "other": "{count} zimechaguliwa"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Chagua zote",
   "shell.picker.search": "Tafuta wijeti",
-  "shell.picker.noMatch": "Hakuna wijeti inayolingana na “{query}”",
   "shell.place.hint": "{action}  ·  Bofya kulia au Esc ili kughairi",
   "shell.place.placeOne": "Bofya ili kuweka {name}",
   "shell.place.copyOne": "Bofya ili kuweka nakala ya {name}",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "Imeunganisha kitabu cha anwani cha {address}.",
   "shell.accounts.checking": "Inakagua…",
   "shell.accounts.didNotWork": "Hilo halikufanya kazi: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "Kila dakika {count}",
     "other": "Kila dakika {count}"

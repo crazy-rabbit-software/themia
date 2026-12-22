@@ -141,14 +141,9 @@
   "shell.setup.button": "സജ്ജമാക്കുക",
   "shell.setup.hint": "ഈ വിജറ്റിന് ആവശ്യമുള്ളത് സജ്ജമാക്കുക",
   "shell.toolbar.addWidget": "വിജറ്റ് ചേർക്കുക",
-  "shell.editBar.selected": {
-    "one": "{count} തിരഞ്ഞെടുത്തു",
-    "other": "{count} തിരഞ്ഞെടുത്തു"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "എല്ലാം തിരഞ്ഞെടുക്കുക",
   "shell.picker.search": "വിജറ്റുകൾ തിരയുക",
-  "shell.picker.noMatch": "“{query}” എന്നതുമായി ഒരു വിജറ്റും പൊരുത്തപ്പെടുന്നില്ല",
   "shell.place.hint": "{action}  ·  റദ്ദാക്കാൻ വലത്-ക്ലിക്ക് അല്ലെങ്കിൽ Esc",
   "shell.place.placeOne": "{name} വയ്ക്കാൻ ക്ലിക്ക് ചെയ്യുക",
   "shell.place.copyOne": "{name}-ന്റെ ഒരു പകർപ്പ് വയ്ക്കാൻ ക്ലിക്ക് ചെയ്യുക",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "{address}-ന്റെ വിലാസ പുസ്തകം കണക്റ്റ് ചെയ്തു.",
   "shell.accounts.checking": "പരിശോധിക്കുന്നു…",
   "shell.accounts.didNotWork": "അത് പ്രവർത്തിച്ചില്ല: {reason}",
-  "shell.refresh.secondsUnit": "സെ",
   "shell.refresh.everyMinutes": {
     "one": "ഓരോ {count} മിനിറ്റിലും",
     "other": "ഓരോ {count} മിനിറ്റിലും"

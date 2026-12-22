@@ -25,10 +25,8 @@
   "widgetsA.clipboard.lines": {
     "other": "{count} บรรทัด"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "เพิ่มบัญชี",
   "widgetsA.office.manageAccounts": "จัดการบัญชี",
-  "widgetsA.office.openAccounts": "เปิดการตั้งค่าบัญชี",
   "widgetsA.office.problem.badResponse": "บริการส่งข้อมูลที่ไม่คาดคิด",
   "widgetsA.office.problem.forbiddenCalendar": "ไม่ได้รับสิทธิ์เข้าถึงปฏิทิน",
   "widgetsA.office.problem.forbiddenContacts": "ไม่ได้รับสิทธิ์เข้าถึงผู้ติดต่อ",

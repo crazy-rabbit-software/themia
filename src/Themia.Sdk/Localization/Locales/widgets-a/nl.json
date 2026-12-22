@@ -27,10 +27,8 @@
     "one": "{count} regel",
     "other": "{count} regels"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Een account toevoegen",
   "widgetsA.office.manageAccounts": "Accounts beheren",
-  "widgetsA.office.openAccounts": "Accountinstellingen openen",
   "widgetsA.office.problem.badResponse": "De service stuurde iets onverwachts",
   "widgetsA.office.problem.forbiddenCalendar": "Er is geen toegang tot de agenda verleend.",
   "widgetsA.office.problem.forbiddenContacts": "Er is geen toegang tot de contactpersonen verleend.",
