@@ -90,7 +90,7 @@ internal static class SelectionRows
         {
             var rows = section switch
             {
-                SelectionSection.Shows => Shows(own, widget, offer.HasLooks),
+                SelectionSection.Shows => Shows(own, widget, shown.Contains(SelectionSection.Style)),
                 SelectionSection.Shared => Shared(model, commands),
                 SelectionSection.Style => Style(model, commands, widget, baseLine),
                 _ => Appearance(offer, commands),
@@ -206,12 +206,12 @@ internal static class SelectionRows
 
     /// <summary>
     /// [S-2342] What it shows: the widget's own lines in its order ([S-3719]); [S-2378] what its look draws first where it
-    /// has one look alone (no Style tab to stand under).
+    /// has no Style tab to stand under.
     /// </summary>
-    private static List<PageRow> Shows(IReadOnlyList<SettingsLine> own, WidgetMenuLines? widget, bool looks)
+    private static List<PageRow> Shows(IReadOnlyList<SettingsLine> own, WidgetMenuLines? widget, bool styleTab)
     {
         var rows = new List<PageRow>();
-        if (!looks && widget is { StyleLines.Count: > 0 })
+        if (!styleTab && widget is { StyleLines.Count: > 0 })
         {
             rows.AddRange(PageRows.Of(widget.StyleLines, "style/w"));
             rows.Add(new PageRow("-own", SettingsRowKind.Break));
@@ -225,10 +225,22 @@ internal static class SelectionRows
     /// [S-2378] [S-2379] [S-2380] Style: every look as a picture of the widget in it (<see cref="StyleGallery"/>), its option
     /// row picking it as the Style picker did (the style through <see cref="SelectionCommands.SetStyle"/>; the base through
     /// the module's own base line, or the shared one setting every holder); under them what the look held draws ([S-3719]).
+    /// [S-19926] A list widget's looks are its kinds of list: the dropdown "List type" in place of the pictures.
     /// </summary>
     private static List<PageRow> Style(SelectionModel model, SelectionCommands commands, WidgetMenuLines? widget, SettingsChoice? baseLine)
     {
         var offer = model.Offer;
+        if (offer.IsList)
+        {
+            List<SettingsLine> lines = [.. widget?.StyleLines ?? []];
+            if (SelectionPage.ListType(offer, commands.SetStyle) is { } type)
+            {
+                lines.Insert(0, type);
+            }
+
+            return PageRows.Of(lines, "style/w");
+        }
+
         var subject = commands.Subject?.Invoke();
         var options = new List<PageRow>();
         var looks = new List<StyleLook>();

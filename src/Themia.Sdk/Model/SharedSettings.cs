@@ -234,8 +234,8 @@ public static class SharedSettings
             to.ShowExtendedHours = from.ShowExtendedHours;
         });
 
-    /// <summary>[S-2440] How many rows a list shows.</summary>
-    public static SharedSetting<IKitRows> ListRows { get; } = new("listRows", (a, b) => a.Rows == b.Rows, (from, to) => to.Rows = from.Rows);
+    /// <summary>[S-2440] How many rows a list shows, held only by a list that has them as a setting ([S-19929]).</summary>
+    public static SharedSetting<IKitRows> ListRows { get; } = new("listRows", (a, b) => a.Rows == b.Rows, (from, to) => to.Rows = from.Rows, rows => rows.OffersRows);
 
     /// <summary>[S-2440] How many lines each row of a list has.</summary>
     public static SharedSetting<IKitRows> ListLines { get; } = new("listLines", (a, b) => a.Lines == b.Lines, (from, to) => to.Lines = from.Lines, rows => rows.OffersLines);

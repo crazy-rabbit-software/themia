@@ -2726,7 +2726,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   the base through the module's own base line, `ItemMenuLines.Base`). Under the pictures the lines that stood under the
   Style picker (`StyleLines`: what the look held draws), unchanged. The Style picker and its lines are on the Layout tab
   alone, never on Content as well ([S-3590]): Content holds the widget's own lines, the base line taken out of them.
-  Tests `EditBarLayoutTests.S2378_`.
+  Tests `EditBarLayoutTests.S2378_`. A list widget has a dropdown in place of the pictures ([S-19926]).
 - **[S-2379]** **Style on the page of several** ([S-11754]): the Layout tab stands where every widget selected is of one
   kind with looks (`QuickSetOffer.StyleKind`, `.BaseKind`), and a pick sets every one of them; several kinds have none (a
   look means one thing for one kind only, [S-6007]). The pictures are the first selected widget's; none is marked while
@@ -5728,8 +5728,8 @@ hub. Pure rules in `Themia.Core/Office` (tested), one shared source in `Services
   ([S-7064]).
 - **[S-582]** Details columns stay in canonical order (Name, Email, Phone, Company, Title); the last
   one cannot be turned off.
-- **[S-583]** `count` is at least 5 (steps of 5, no upper bound); each account is asked for
-  clamp(count, 500, 1000) so a search spans the address book; search filters before the cap.
+- **[S-583]** The list holds every person of the chosen accounts (owner, 2026-12-22, WR-124: "people should always all be
+  shown"; the `count` setting is gone): each account is asked for the 1000 its shelf holds (`ContactRules.MostAsked`, [S-2640]).
 - **[S-585]** Search matches name, email, company or job title, case-insensitively.
 - **[S-586]** Monograms: one or two initials (the first and last word) in the secondary role on the
   subtle fill, round, 32 (48 in a grid on an expanded width); a person is not a data colour, so no
@@ -5783,7 +5783,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   at every size in its range (`KitChoices.Rows`: one column, its lines, every field it has on, the text cut with its
   ellipsis; a check list's add row and done heading always, its due in the short words). Its menu has Rows and, where
   its rows can have a second line (`IKitRows.OffersLines`: the config says so, its look's way or never for fixed
-  lines), Lines per row (`KitMenuLines.Rows`). Tests `KitRowsTests`, `FixedItemTests.S14500_`.
+  lines), Lines per row (`KitMenuLines.Rows`); a list whose card decides its rows has no Rows line ([S-19929]). Tests `KitRowsTests`, `FixedItemTests.S14500_`.
 - **[S-11580]** **The kit has one path** (2026-11-12, once the calendar's agenda stated its rows): every
   kit plan is the rows a list states (`KitChoices.Rows`, never null; a list naming none is planned as
   the kit's default six rows of one line), in every look (rich, lined, table, schedule, check). The
@@ -16382,7 +16382,8 @@ view (current bluetooth))". The device items below became the item base; their r
   card's top edge. Only a kind with its own column offers it (the forecast's 60, `ItemCells.AcrossWidth`; the owner,
   2026-12-09, of the column items: "remove the column design as they dont look good. both narrow and normal", WR-40: the
   device lists, the meetings, mail, contacts and the notifications no longer offer it, and a row list without its kind's
-  column width is refused, `ItemLayout.Size`). Its column is the stack of its parts: its title, its 32 lead, its end's slot (the value
+  column width is refused, `ItemLayout.Size`; since 2026-12-22 the same arrangement over icon cells is the user's
+  Horizontal list, [S-19926]). Its column is the stack of its parts: its title, its 32 lead, its end's slot (the value
   block, [S-17740]), a bar under the row standing up in the room the parts leave, its subtitle (Body, secondary) and its note
   (Caption), 4 apart from the column's top, each centred across it ([S-17742]), its parts' height and the insets (the
   forecast's 184 with the rain); the last column cut by the card's right edge. Tests `ItemBaseTests.S16942_`.
@@ -16460,18 +16461,48 @@ view (current bluetooth))". The device items below became the item base; their r
   cell. It is at least as many across as a fence's body (two; one of text beside's wide cells, `FenceGrid.MinAcross`), a
   new one its Rows in lines of three (of one for the wide cell). The tile ([S-18646]) stays every other grid's. Tests
   `ItemIconCellTests.S19900_`.
-- **[S-19901]** **A grid's icon size** (`ItemMenuLines.IconSize`): the desktop's choice as a kind's own setting, Small,
-  Medium, Large, smallest first; a value that is none of them is Medium. Tests `ContactsMenuTests.S19914_`.
+- **[S-19901]** **A grid's item size** (`ItemMenuLines.IconSize`, the line "Item size": owner, 2026-12-22, WR-119: "Icon size
+  should be Item Size"): the desktop's choice as a kind's own setting, Small, Medium, Large, smallest first; a value that is
+  none of them is Medium. Tests `ContactsMenuTests.S19914_`.
 - **[S-19902]** **A grid's item style and a table's columns** (owner, 2026-12-22, WR-117: "then you should be able to select
   the item style, like Icon only, etc... (or the columns that are shown for example)"): `ItemMenuLines.IconLayout`, the
   line "Item style" with the desktop's three icon layouts under the kind's words (Icon and name, Name beside icon, Icon
   only); `ItemMenuLines.Columns`, the parts' checklist ([S-16950]) under the table's word, "Columns". Tests
   `ContactsMenuTests.S19914_`.
-- **[S-19903]** **Density under the style** (owner, 2026-12-22, WR-114: "how compact a style is should be its own menu
-  under the style if applicable"): a kind whose Style picker chooses the kind of list adds the shared Density line
-  (`KitMenuLines.Density`, [S-17330]) to its style lines and asks the rows' lines without it (`KitMenuLines.Rows(…,
-  density: false)`): one setting in one place ([S-3590]). Contacts alone until the owner has looked (WR-117); mail and
-  notifications keep their densities as styles till then. Tests `ContactsMenuTests.S19914_`.
+- **[S-19903]** **Density under the kind of list** (owner, 2026-12-22, WR-114: "how compact a style is should be its own menu
+  under the style if applicable"): a list whose styles are the kinds of list has the shared Density line
+  (`KitMenuLines.Density`, [S-17330]) on its Layout tab ([S-19927]) and none among the rows' lines (`KitMenuLines.Rows(…,
+  density: false)`): one setting in one place ([S-3590]). A list not moved yet keeps its densities as styles (mail,
+  notifications) or its line under Rows. Tests `ContactsMenuTests.S19914_`.
+- **[S-19925]** **Every list's layout, one contract** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the other
+  list widgets as well."; the SDK's `Items/ListLayout.cs`): a config that lists items is an `IListLayout` and says which kind of
+  list it draws now (`ListKind`: List, `RowList` the Horizontal list, Grid, Table; none for a style that is no list, the
+  forecast's curve). What a list can be set to it says by the contract it holds: `IListDensity`, `IListIcons` (item style
+  and item size), `IItemParts`, `IListTitles`. A list on the item base is an `IItemListLayout`, which holds them all, with
+  its `Style` one of `Kinds`: its arrangement (a List's its density's), its cells (`ListLayouts.Cells`: a Grid's and a
+  Horizontal list's the desktop's icon cells, [S-19900]; its own `BaseCells` where it offers no icons) and the style
+  registry's members follow from what it stores. Contacts is the first ([S-19910]). Tests `ListLayoutTests.S19925_`.
+- **[S-19926]** **List type** (WR-117, WR-120: "the list type should also be in a dropdown selectable."): the kinds of list
+  are List, Horizontal list ("i meant horizontal list."), Grid and Table (`ItemStyles.Kinds`; a widget offers the ones it
+  can draw). On a list widget's Layout tab the first line is the dropdown "List type" (`SelectionPage.ListType`,
+  `QuickSetOffer.IsList`) in place of the pictures of [S-2378]; a pick is written as a picture's is
+  (`SelectionCommands.SetStyle`, one undo step, the same refit), on several of one kind too, Mixed while they differ. A list
+  of one kind has no such line, but its layout lines stand on the Layout tab all the same. The kinds stay the widget's
+  styles everywhere else ([S-6001]: the gallery, `--style`, the repair of [S-6004]). Renders
+  `select-<theme>-style-contacts-*`. Tests `ListLayoutTests.S19926_`.
+- **[S-19927]** **The Layout tab's lines, the same for every list** (`ListLayoutLines.Add`): under List type a List's Density
+  and Each item shows; a Horizontal list's and a Grid's Item style and Item size (Each item shows where the kind stands no
+  icon cells); a Table's Columns and Column titles; each only where the config holds its contract. A widget adds its own
+  layout lines after them. Tests `ListLayoutTests.S19927_`, `ContactsMenuTests.S19914_`.
+- **[S-19928]** **A stored layout repaired** (`ListLayouts.Repair`): a density, item style or item size this build does not
+  know is a new widget's, a note each; on the item base its shared keys with it (`ItemOrder.Repair`). Tests
+  `ListLayoutTests.S19928_`.
+- **[S-19929]** **The card decides how many are seen** (owner, 2026-12-22, WR-124: "people should always all be shown, the
+  amount visible is always just dictated by the size of the container/widget."): a list that is an `ICardRows` stores no
+  rows and offers no Rows line, shared or its own (`IKitRows.OffersRows`); a new card stands its `NaturalItems` (five on
+  the item base unless the kind says otherwise). It holds every item: the last the card reaches is cut by its edge
+  ([S-16633]) and the rest scroll in as before. Every `IItemListLayout` is one; the lists not moved yet keep
+  their Rows. Tests `ListLayoutTests.S19929_`.
 - **[S-16945]** **Table** (owner: "a base style where this data is shown as a table"; the forecast's Rows view is its model):
   the items as rows of 28 (30 on the default grid) from the card's top edge, their parts as columns ([S-16956]), under the
   column titles (Caption, secondary, a band one row tall) where **Column titles** is on (the default); a table's rows touch:

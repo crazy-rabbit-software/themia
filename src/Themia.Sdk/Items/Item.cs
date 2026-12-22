@@ -17,7 +17,10 @@ public enum ItemStyle
     /// <summary>[S-16941] Each item its own block, stacked (the device list: icon, name over details, value, bar under).</summary>
     List = 0,
 
-    /// <summary>[S-16942] The items side by side across, each a column of its parts on its kind's own column (the forecast's days, <see cref="ItemCells.AcrossWidth"/>): no base's arrangement.</summary>
+    /// <summary>
+    /// [S-16942] The items side by side across, one line: each a column of its parts on its kind's own column (the forecast's
+    /// days, <see cref="ItemCells.AcrossWidth"/>) or, [S-19926], the user's Horizontal list, a desktop icon cell (<see cref="ItemCells.Icons"/>).
+    /// </summary>
     RowList = 1,
 
     /// <summary>[S-16943] [S-17331] The items stacked in one column of compact rows: the Compact density.</summary>
@@ -364,16 +367,13 @@ public interface IItemParts : Themia.Sdk.Parts.IHasParts<ItemPart>
 /// <summary>
 /// [S-16951] An item list's shared shape: its style, the grid blocks between two items, its rows and a table's column titles.
 /// </summary>
-public interface IItemList : IItemParts, IKitRows, Themia.Sdk.Bases.ITileValue
+public interface IItemList : IItemParts, IKitRows, IListTitles, Themia.Sdk.Bases.ITileValue
 {
     /// <summary>The arrangement it draws now.</summary>
     ItemStyle Arrangement { get; }
 
     /// <summary>[S-16673] The grid blocks between two items, 0..<see cref="ItemLayout.MostGap"/>: each then a card of its own.</summary>
     int Gap { get; set; }
-
-    /// <summary>[S-16952] A table's column titles over its rows.</summary>
-    bool ColumnTitles { get; set; }
 }
 
 /// <summary>
@@ -398,7 +398,7 @@ public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = n
     /// <summary>The base's own.</summary>
     public static ItemCells Base { get; } = new();
 
-    /// <summary>[S-19900] The grid's cell is the desktop's icon cell: its item draws the icon face, not the stack of its parts; null for any other cell.</summary>
+    /// <summary>[S-19900] The grid's cell (and the Horizontal list's) is the desktop's icon cell: its item draws the icon face, not the stack of its parts; null for any other cell.</summary>
     public ItemIconCell? Icon { get; init; }
 
     /// <summary>
@@ -409,7 +409,7 @@ public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = n
     public static ItemCells Icons(DesktopIconSize size, DesktopIconLayout layout)
     {
         var icon = new ItemIconCell(size, layout);
-        return new ItemCells(CellWidth: icon.Cell.Width, CellHeight: icon.Cell.Height) { Icon = icon };
+        return new ItemCells(AcrossWidth: icon.Cell.Width, CellWidth: icon.Cell.Width, CellHeight: icon.Cell.Height) { Icon = icon };
     }
 }
 

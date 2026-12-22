@@ -1,6 +1,8 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Settings;
+using Themia.Core.Widgets;
 using Themia.Sdk;
 
 namespace Themia.Core.Shell;
@@ -178,6 +180,7 @@ public static class SelectionPage
     /// (<paramref name="ownLines"/>); [S-2378] Style where it has looks to choose (a style, its item's base), what its look draws
     /// with (<paramref name="styleLines"/>) under them, or with its own lines where there is one look alone; Appearance.
     /// Several: For all of them where they share a setting, [S-2379] Style for one kind with looks, Appearance ([S-3702]).
+    /// [S-19926] A list widget of one kind of list has that section too, for what its list draws with: every list's layout stands on one tab.
     /// [S-12480] No Header section: no card has a header; a title is a Header widget of its own.
     /// </summary>
     public static IReadOnlyList<SelectionSection> Sections(SelectionModel model, bool ownLines, bool styleLines)
@@ -185,8 +188,9 @@ public static class SelectionPage
         ArgumentNullException.ThrowIfNull(model);
 
         var offer = model.Offer;
+        var layout = offer.HasLooks || (offer.IsList && offer.HasTitle && styleLines);
         var sections = new List<SelectionSection>(4);
-        if (offer.HasTitle && (ownLines || (styleLines && !offer.HasLooks)))
+        if (offer.HasTitle && (ownLines || (styleLines && !layout)))
         {
             sections.Add(SelectionSection.Shows);
         }
@@ -196,13 +200,41 @@ public static class SelectionPage
             sections.Add(SelectionSection.Shared);
         }
 
-        if (offer.HasLooks)
+        if (layout)
         {
             sections.Add(SelectionSection.Style);
         }
 
         sections.Add(SelectionSection.Appearance);
         return sections;
+    }
+
+    /// <summary>
+    /// [S-19926] A list widget's "List type" (owner, 2026-12-22, WR-120: "the list type should also be in a dropdown
+    /// selectable."), the first line of its Layout tab in place of the pictures: the kinds of list it offers, each with its
+    /// glyph, picked as a picture is (<paramref name="pick"/> takes the style's value). Null for a widget that is no list, or a
+    /// list of one kind. Several that differ hold none and read Mixed ([S-2376]).
+    /// </summary>
+    public static SettingsChoice? ListType(QuickSetOffer offer, Action<int> pick)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        ArgumentNullException.ThrowIfNull(pick);
+        if (offer is not { IsList: true, StyleKind: { } kind })
+        {
+            return null;
+        }
+
+        var kinds = WidgetStyles.For(kind).Select(style => new SettingsRadio(style.Name, style.Label.Text(), offer.Style == style.Value, () =>
+        {
+            if (offer.Style != style.Value)
+            {
+                pick(style.Value);
+            }
+        })
+        {
+            Glyph = char.ConvertFromUtf32(style.Glyph),
+        });
+        return new SettingsChoice("listType", Str.Items_ListType.Text(), Glyphs.ListLayout, [.. kinds]) { Value = offer.Style is null ? Str.Groups_Page_Mixed.Text() : null };
     }
 
     /// <summary>[S-2345] [S-2378] The tab a section stands on: Appearance and Style their own, every other Settings.</summary>

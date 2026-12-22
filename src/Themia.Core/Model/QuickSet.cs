@@ -57,6 +57,12 @@ public sealed record QuickSetOffer(
     /// <summary>[S-2378] The base <see cref="BaseKind"/>'s widgets are drawn in, or null when they differ.</summary>
     public Themia.Sdk.Bases.ItemBase? Base { get; init; }
 
+    /// <summary>
+    /// [S-19926] Every selected widget is of one kind and lists items (<see cref="Themia.Sdk.Items.IListLayout"/>): its Layout
+    /// tab is a list's, the kinds of list a dropdown in place of the pictures.
+    /// </summary>
+    public bool IsList { get; init; }
+
     public static readonly QuickSetOffer None = new(0, null, null, null);
 
     /// <summary>[S-6007] The Style choice shows.</summary>
@@ -124,6 +130,9 @@ public static class QuickSet
         var baseKind = bases is null ? (WidgetId?)null : kind;
         var itemBase = bases is null ? null : Common(bases);
 
+        // [S-19926] A list widget's looks are its kinds of list, chosen from a dropdown.
+        var isList = widgets.TrueForAll(w => w.Kind == kind && w.Config is Themia.Sdk.Items.IListLayout);
+
         // [S-6571] [S-6573] The item background of the widgets that draw items now: the others have none to show.
         var withItems = widgets.Where(ItemKinds.Draws).ToList();
         var hasItems = withItems.Count > 0;
@@ -149,10 +158,10 @@ public static class QuickSet
         if (widgets.Count == 1)
         {
             var only = widgets[0];
-            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, kind, canScale) { CommonPick = pick, BaseKind = baseKind, Base = itemBase };
+            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, kind, canScale) { CommonPick = pick, BaseKind = baseKind, Base = itemBase, IsList = isList };
         }
 
-        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, samePick is not null ? kind : null, canScale) { CommonPick = samePick, BaseKind = baseKind, Base = itemBase };
+        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, samePick is not null ? kind : null, canScale) { CommonPick = samePick, BaseKind = baseKind, Base = itemBase, IsList = isList };
     }
 
     /// <summary>

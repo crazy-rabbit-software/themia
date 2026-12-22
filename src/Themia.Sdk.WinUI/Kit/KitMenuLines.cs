@@ -132,7 +132,7 @@ public static class KitMenuLines
     /// <summary>
     /// [S-2440] A list that states its rows ([S-2440]): how many rows it shows (1 to 20; dragging its
     /// bottom edge sets the same) and, where its rows can have a second line (<see cref="IKitRows.OffersLines"/>),
-    /// how many lines each has.
+    /// how many lines each has. [S-19929] A list whose card decides its rows (<see cref="ICardRows"/>) has no Rows line.
     /// </summary>
     /// <param name="mostLines">[S-11400] The most lines its rows have (3 where a row has a preview).</param>
     /// <param name="density">
@@ -144,7 +144,11 @@ public static class KitMenuLines
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        yield return WidgetMenuLines.Shared(SharedSettings.ListRows, Count(menu, null, Str.Kit_Rows.Text(), KitSizing.ClampRows(config.Rows), KitSizing.MinRows, KitSizing.MaxRows, 1, v => config.Rows = v));
+        if (config.OffersRows)
+        {
+            yield return WidgetMenuLines.Shared(SharedSettings.ListRows, Count(menu, null, Str.Kit_Rows.Text(), KitSizing.ClampRows(config.Rows), KitSizing.MinRows, KitSizing.MaxRows, 1, v => config.Rows = v));
+        }
+
         if (config.OffersLines)
         {
             (int, string)[] words = [(1, Str.Kit_LinesOne.Text()), (2, Str.Kit_LinesTwo.Text()), (3, Str.Kit_LinesThree.Text())];
