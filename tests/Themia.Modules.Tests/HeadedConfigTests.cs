@@ -1,3 +1,4 @@
+using Themia.Modules.Tests.Modules;
 using System.Text.Json;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -72,6 +73,34 @@ public sealed class HeadedConfigTests
     [Fact]
     public void S20161_only_a_new_fence_rolls_up_by_itself()
         => Assert.Equal(["fence"], ModuleCatalog.Widgets.Where(w => w.CreateDefault() is IHeaded { Head.RollUp: true }).Select(w => w.Id.Value));
+
+    [Fact]
+    public void S20293_a_lists_layout_tab_reads_the_lists_lines_then_the_kinds_own_then_the_heads()
+    {
+        static string[] Layout(string kind, string style)
+        {
+            var config = WidgetConfig.CreateDefault(new WidgetId(kind));
+            _ = WidgetStyles.Set(config, WidgetStyles.Find(new WidgetId(kind), style)!.Value.Value);
+
+            // As the host builds them: the module's, then the head's.
+            var menu = new WidgetMenuLines(() => { });
+            ModuleRegistry.Widgets.Single(m => m.Descriptor.Id.Value == kind).MenuLines(menu, config);
+            ListLayoutLines.Head(menu, (IHeaded)config);
+            return [.. menu.StyleLines.Select(l => l.Text)];
+        }
+
+        string[] head = [Str.Kit_HeadPlace.Text(), Str.Kit_HeadRollUpOnClick.Text()];
+        string[] icons = [Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()];
+        Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text(), .. head], Layout("contacts", "list"));
+        Assert.Equal([.. icons, .. head], Layout("contacts", "grid"));
+        Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text(), .. head], Layout("contacts", "table"));
+
+        // A Folder: under the list's lines its details, a Table's columns and the extensions.
+        string[] own = [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Str.Folder_ShowExtMenu.Text()];
+        Assert.Equal([Str.Kit_Density.Text(), .. own, .. head], Layout("folder", "list"));
+        Assert.Equal([.. icons, .. own, .. head], Layout("folder", "grid"));
+        Assert.Equal([Str.Items_ColumnTitles.Text(), own[0], "Details columns", own[1], .. head], Layout("folder", "details"));
+    }
 
     [Fact]
     public void S20293_its_lines_say_where_it_stands_and_grey_what_a_hidden_head_cannot_do()
