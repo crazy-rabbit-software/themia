@@ -91,6 +91,26 @@ public class InlineFitTests
     }
 
     [Fact]
+    public void S20455_a_captions_box_is_set_in_the_family_drawn_closer_and_any_other_in_its_words_face()
+    {
+        // Failed first: named "Segoe UI Variable Text", the box drew plain Segoe UI, and a tile's name went thinner as it opened.
+        Assert.Equal(("Segoe UI Variable", -12), InlineFit.BoxFace(InkMeter.FaceOf("Segoe UI Variable", FamilyType.Caption.FontSize), FamilyType.Caption.FontSize));
+        Assert.Equal(("Segoe UI Variable Text", 0), InlineFit.BoxFace(InkMeter.FaceOf("Segoe UI Variable", FamilyType.Body.FontSize), FamilyType.Body.FontSize));
+        Assert.Equal(("Georgia", 0), InlineFit.BoxFace(InkMeter.FaceOf("Georgia", FamilyType.Caption.FontSize), FamilyType.Caption.FontSize));
+
+        // The check still reads it as its words' face.
+        Assert.Equal(InkMeter.FaceOf("Segoe UI Variable", 12), InkMeter.FaceOf(InlineFit.BoxFace("Segoe UI Variable Text", 12).Face, 12));
+    }
+
+    [Fact]
+    public void S20456_a_row_built_ahead_under_the_cards_foot_is_not_judged_and_one_cut_by_the_foot_is()
+    {
+        var under = new InlinePart("text Receipts", 36, Card.Item2, 51, 20);
+        Assert.Empty(InlineFit.Judge(Card, Card, null, [under], []));
+        Assert.Single(InlineFit.Judge(Card, Card, null, [under with { Y = Card.Item2 - 5 }], []));
+    }
+
+    [Fact]
     public void S13950_a_part_that_is_no_longer_drawn_is_a_finding()
     {
         var box = new InlinePart("box", 36, 196, 252, 20);

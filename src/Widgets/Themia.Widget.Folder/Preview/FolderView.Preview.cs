@@ -79,7 +79,9 @@ internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
             if (state == "renaming" && _visuals.Count > 0)
             {
                 // Without the keys: every card of a render shows its box, where one taking the focus closed the others'.
-                BeginRename(_visuals[0], takeKeys: false);
+                // The first name drawn whole: a cut one shows other letters in its box, so the check has no ink to compare ([S-15793]).
+                UpdateLayout();
+                BeginRename(_visuals.FirstOrDefault(v => v.Name is { ActualWidth: > 0, IsTextTrimmed: false }) ?? _visuals[0], takeKeys: false);
             }
             else if (state != "renaming")
             {
