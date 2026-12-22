@@ -56,12 +56,12 @@ public sealed class HabitTrackerMenuTests
         pool.FilePath = @"C:\Data\habits.json";
         var lines = Build(new HabitTrackerConfig(), pool);
         Assert.Equal(
-            [Str.Kit_Rows.Text(), ListTitle, "|", Str.WidgetsB_Settings_Habits_Resets_Label.Text(), "|", HabitTrackerStr.WidgetsB_Settings_Habits_DataFolder_Label.Text()],
+            [ListTitle, "|", Str.WidgetsB_Settings_Habits_Resets_Label.Text(), "|", HabitTrackerStr.WidgetsB_Settings_Habits_DataFolder_Label.Text()],
             lines.Lines.Select(l => l.IsSeparator ? "|" : l.Text));
 
         var custom = Build(new HabitTrackerConfig { Period = HabitPeriod.Custom }, pool);
         Assert.Equal(
-            [Str.Kit_Rows.Text(), ListTitle, "|", Str.WidgetsB_Settings_Habits_Resets_Label.Text(), Str.WidgetsB_Settings_Habits_IntervalLabel.Text(), "|", HabitTrackerStr.WidgetsB_Settings_Habits_DataFolder_Label.Text()],
+            [ListTitle, "|", Str.WidgetsB_Settings_Habits_Resets_Label.Text(), Str.WidgetsB_Settings_Habits_IntervalLabel.Text(), "|", HabitTrackerStr.WidgetsB_Settings_Habits_DataFolder_Label.Text()],
             custom.Lines.Select(l => l.IsSeparator ? "|" : l.Text));
     }
 

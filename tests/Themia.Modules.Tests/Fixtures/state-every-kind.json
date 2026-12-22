@@ -794,7 +794,6 @@
             "period": "Daily",
             "customMinutes": 30,
             "hiddenParts": [],
-            "rows": 4,
             "lines": 1,
             "runWords": false
           }

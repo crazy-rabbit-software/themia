@@ -8,16 +8,13 @@ namespace Themia.Core.Habits;
 
 /// <summary>
 /// [S-11530] [S-11531] The habit tracker's sizes, from its config alone, on the family's tokens: the habits' rows and the
-/// add row (28) at their optimal (whole grid cells), the config's rows a new one's height, the least width what its shown
+/// add row (28) at their optimal (whole grid cells), four habits a new one's height ([S-20015]), the least width what its shown
 /// parts need. [S-14500] Every cell between. Pure.
 /// </summary>
 public static class HabitSizing
 {
-    public const int MinRows = 1;
-
-    public const int MaxRows = 12;
-
-    public const int DefaultRows = 4;
+    /// <summary>The habits the tallest stated card stands.</summary>
+    private const int MostRows = 12;
 
     /// <summary>The narrowest a rows' card reads at: the check, a name worth reading.</summary>
     public const double Narrowest = 220;
@@ -27,8 +24,6 @@ public static class HabitSizing
 
     /// <summary>The widest a card grows: past it a row is a sentence across a room.</summary>
     public const double Widest = 520;
-
-    public static int ClampRows(int rows) => Math.Clamp(rows, MinRows, MaxRows);
 
     /// <summary>[S-11531] The lines a row draws: the config's (1 or 2).</summary>
     public static int Lines(HabitTrackerConfig config)
@@ -74,8 +69,6 @@ public static class HabitSizing
     public static WidgetSizing Sizing(HabitTrackerConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var rows = ClampRows(config.Rows);
-
         // [S-11531] The least holds the shown parts but the dots (the check, the name's room and the run), at least the narrowest a row reads at.
         var least = Math.Max(Narrowest, Math.Ceiling(DotsChrome(config) / FamilySpace.S1) * FamilySpace.S1);
 
@@ -83,6 +76,6 @@ public static class HabitSizing
         var grid = ItemGrid.Default();
         var row = ItemSize.Optimal(FamilyShape.RowHeight(Lines(config)), grid);
         var add = ItemSize.Optimal(FamilyShape.Row1, grid);
-        return WidgetSizing.Range(new(least, add + row), new(Math.Max(least, NaturalWidth), add + (rows * row)), new(Math.Max(least, Widest), add + (MaxRows * row)));
+        return WidgetSizing.Range(new(least, add + row), new(Math.Max(least, NaturalWidth), add + (HabitTrackerConfig.NaturalItems * row)), new(Math.Max(least, Widest), add + (MostRows * row)));
     }
 }

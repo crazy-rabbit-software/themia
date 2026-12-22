@@ -3,6 +3,8 @@ using Themia.Core.Habits;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Widget.HabitTracker;
 using Themia.Sdk.Parts;
 
@@ -27,7 +29,7 @@ public enum HabitsSetting
 /// copying a widget copies the pointer, never a second diverging copy of the history.
 /// </para>
 /// </summary>
-public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>
+public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>, ICardRows, IListLayout
 {
     /// <summary>
     /// The list in the pool, or empty for "not chosen yet" — the widget then takes the device's
@@ -70,8 +72,13 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
     [JsonConverter(typeof(PartsJsonConverter<HabitTrackerPart>))]
     public List<HabitTrackerPart> HiddenParts { get; set; } = [];
 
-    /// <summary>[S-11530] The habits shown, 1..12 (a new one 4); more scroll inside them. The height follows.</summary>
-    public int Rows { get; set; } = HabitSizing.DefaultRows;
+    /// <summary>[S-20015] The habits a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
+    public const int NaturalItems = 4;
+
+    int ICardRows.NaturalItems => NaturalItems;
+
+    /// <summary>[S-20015] Its second line is its own (the rate, the best run): its own Lines line, shared with no other list.</summary>
+    bool IKitRows.OffersLines => false;
 
     /// <summary>[S-11531] One line a row, or two (the rate, and the best run with the streaks).</summary>
     public int Lines { get; set; } = 1;
@@ -92,7 +99,6 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
         Period = Period,
         CustomMinutes = CustomMinutes,
         HiddenParts = [.. HiddenParts ?? []],
-        Rows = Rows,
         Lines = Lines,
         RunWords = RunWords,
     };
@@ -112,12 +118,6 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
         {
             repairs.Add($"habit interval {CustomMinutes} min is out of range; clamped to {Cadence.Minutes}");
             CustomMinutes = Cadence.Minutes;
-        }
-
-        if (Rows != HabitSizing.ClampRows(Rows))
-        {
-            repairs.Add($"habit rows {Rows} are out of range; clamped to {HabitSizing.ClampRows(Rows)}");
-            Rows = HabitSizing.ClampRows(Rows);
         }
 
         if (Lines != Math.Clamp(Lines, 1, 2))

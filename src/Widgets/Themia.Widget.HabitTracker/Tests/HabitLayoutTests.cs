@@ -12,16 +12,14 @@ namespace Themia.Widget.HabitTracker.Tests;
 /// </summary>
 public class HabitLayoutTests
 {
-    private static HabitLayoutPlan Plan(int count = 3, bool writable = true, bool streak = true, int dots = 7, int rows = 4, int lines = 1, bool words = false)
-        => HabitLayout.Plan(new HabitLayoutInput(count, writable, streak, dots, Rows: rows, Lines: lines, RunWords: words));
+    private static HabitLayoutPlan Plan(int count = 3, bool writable = true, bool streak = true, int dots = 7, int lines = 1, bool words = false)
+        => HabitLayout.Plan(new HabitLayoutInput(count, writable, streak, dots, Lines: lines, RunWords: words));
 
     [Fact]
-    public void S11530_the_rows_are_the_configs_and_the_add_footer_is_always_there()
+    public void S11530_the_add_footer_is_always_there()
     {
         var plan = Plan(count: 9);
-        Assert.Equal((4, 1, FamilyShape.Row1, true), (plan.Rows, plan.Lines, plan.RowHeight, plan.AddRow));
-        Assert.Equal(12, Plan(rows: 40).Rows);
-        Assert.Equal(1, Plan(rows: 0).Rows);
+        Assert.Equal((1, FamilyShape.Row1, true), (plan.Lines, plan.RowHeight, plan.AddRow));
         Assert.True(Plan(count: 0).AddRow);
         Assert.False(Plan(writable: false).AddRow);
     }

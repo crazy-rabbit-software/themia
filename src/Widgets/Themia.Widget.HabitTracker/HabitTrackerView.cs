@@ -197,7 +197,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
         // [S-11531] What each row shows is the config's: its parts, its lines, the run's words.
         var plan = HabitLayout.Plan(new HabitLayoutInput(habits.Count, Writable, PartRules.Shows(_config, HabitTrackerPart.Streak), HistoryDots,
-            Rows: _config.Rows, Lines: _config.Lines, RunWords: _config.RunWords));
+            Lines: _config.Lines, RunWords: _config.RunWords));
         _plan = plan;
 
         // [S-15771] The run's column kept in every row, so the dots of a row without a run stand where the others' do.
@@ -207,7 +207,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         {
             Count = habits.Count,
             CanAdd = plan.AddRow,
-            Rows = new KitRowsChoice(plan.Rows, plan.Lines),
+            Rows = new KitRowsChoice(HabitTrackerConfig.NaturalItems, plan.Lines),
         });
 
         if (_habitList is null)

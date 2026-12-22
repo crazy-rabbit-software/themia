@@ -6,7 +6,7 @@ using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Parts;
-using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Widget.HabitTracker;
 using Themia.Sdk.Parts;
 
@@ -34,6 +34,9 @@ internal static class HabitTrackerMenu
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(openFolder);
 
+        // [S-20015] The Layout tab: every list's lines (root [S-19927]), none here as its rows have no density.
+        ListLayoutLines.Add(menu, config);
+
         // [S-19003] [S-11531] Its parts, the run and the history dots, in the Details card.
         PartLines.Add<HabitTrackerPart, HabitTrackerParts>(menu, config);
 
@@ -46,8 +49,6 @@ internal static class HabitTrackerMenu
         // [S-11531] The rate (and the best run) as each row's second line.
         menu.StyleLines.Add(menu.Choice(null, Str.Kit_Lines.Text(), [(1, Str.Kit_LinesOne.Text()), (2, Str.Kit_LinesTwo.Text())], Math.Clamp(config.Lines, 1, 2), v => config.Lines = v));
 
-        // [S-11530] The habits shown (the height follows).
-        menu.Lines.Add(KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), HabitSizing.ClampRows(config.Rows), HabitSizing.MinRows, HabitSizing.MaxRows, 1, v => config.Rows = v));
         menu.Lines.Add(HabitMenuLines.Lists(menu, config.ListId, id => config.ListId = id, pool));
 
         // How often the boxes clear, apart from which list they are ([S-1422], [S-6074]).
