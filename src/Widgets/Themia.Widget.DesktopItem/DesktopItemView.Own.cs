@@ -225,6 +225,8 @@ internal sealed partial class DesktopItemView
             tip = DesktopTip.Own(Strings.Current, name, _target, cut);
         }
 
-        ToolTipService.SetToolTip(this, tip);
+        // [S-20169] In a fence of icons alone a tip says only that the icon does not work: never its name, nor facts beside none.
+        var fails = Own && !_config.IsLayout && !string.IsNullOrWhiteSpace(_config.Target) && (!_target.IsValid || (!IsBin && _health == TargetHealth.Missing));
+        ToolTipService.SetToolTip(this, DesktopCell.Silent(NamePlace, _config.HeldLook is not null) && !fails ? null : tip);
     }
 }

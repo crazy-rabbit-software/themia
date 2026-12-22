@@ -174,6 +174,24 @@ public sealed class DesktopIconLayoutTests
     }
 
     [Fact]
+    public void S20169_an_icon_only_icon_in_a_fence_says_nothing_when_pointed_at()
+    {
+        // Failed first: the plate and the tip showed the name in a fence as on the desktop.
+        Assert.False(DesktopCell.ShowsName(DesktopIconLayout.IconOnly, hovered: true, focused: false, renaming: false, held: true));
+        Assert.True(DesktopCell.Silent(DesktopIconLayout.IconOnly, held: true));
+
+        // The keyboard's focus and a rename still say whose icon it is; the free desktop's icon keeps both.
+        Assert.True(DesktopCell.ShowsName(DesktopIconLayout.IconOnly, hovered: false, focused: true, renaming: false, held: true));
+        Assert.True(DesktopCell.ShowsName(DesktopIconLayout.IconOnly, hovered: false, focused: false, renaming: true, held: true));
+        Assert.True(DesktopCell.ShowsName(DesktopIconLayout.IconOnly, hovered: true, focused: false, renaming: false, held: false));
+        Assert.False(DesktopCell.Silent(DesktopIconLayout.IconOnly, held: false));
+
+        // A fence that draws the names keeps its tips.
+        Assert.False(DesktopCell.Silent(DesktopIconLayout.Below, held: true));
+        Assert.False(DesktopCell.Silent(DesktopIconLayout.Beside, held: true));
+    }
+
+    [Fact]
     public void S13974_icon_onlys_name_stands_past_the_cell_under_the_icon_and_the_tip_always_carries_it()
     {
         // Only icon only's name is drawn past its cell, over the neighbours.
