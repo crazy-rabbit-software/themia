@@ -33,12 +33,15 @@ public sealed class RssFeed
 /// link and summary that comes back is attacker-controlled text, displayed and never interpreted.
 /// </para>
 /// </summary>
-public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, IListLayout, IListDensity, IHasParts<RssPart>
+public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, IListLayout, IListDensity, IHasParts<RssPart>, IHeaded
 {
     /// <summary>[S-20012] The headlines a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
     public const int NaturalItems = 5;
 
     int IKitRows.Rows => NaturalItems;
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>
     /// [S-11403] [S-17330] [S-17470] The headlines' density: Dense by default or Regular (the site's icon, the headline over its
@@ -177,6 +180,7 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
         Feeds = [.. Feeds.Select(feed => feed.Clone())],
         HiddenParts = [.. HiddenParts ?? []],
         Density = Density,
+        Head = Head.Clone(),
     };
 }
 

@@ -12,6 +12,7 @@ using Themia.Core.Widgets;
 using Themia.Widget.Rss;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
@@ -31,10 +32,14 @@ namespace Themia.App.Widgets;
 /// hazard.
 /// </para>
 /// </summary>
-internal sealed partial class RssView : Grid, IWidgetView,
-    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys
+internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
+    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetGroundAware
 {
     private readonly KitBinding _binding;
+
+    /// <summary>[S-20303] The head (the feed's own name, the search over the headlines) and the list beside it.</summary>
+    private readonly HeadFrame _frame = new();
+    private IWidgetSurface? _surface;
     private readonly FeedSource _source;
 
     private RssConfig _config = new();
@@ -52,28 +57,50 @@ internal sealed partial class RssView : Grid, IWidgetView,
         _source = new FeedSource(host.Feeds);
         _binding = new KitBinding(host, RssSpec.Spec, Glyphs.Rss, RssSpec.Actions);
 
-        Children.Add(_binding.List);
-        Children.Add(_binding.State);
+        // [S-20303] The title is the one feed's own name until the user gives the widget another; several feeds are "Feed".
+        _frame.Head.Searched += query => _binding.Query = query;
+        _frame.Head.PickFirst = () => _binding.List.Focus(0);
+        _frame.Titled(() => _binding.Last.Title is { Length: > 0 } own ? own : RssStr.WidgetsA_Catalog_Feed_Label.Text());
+        _frame.Over(_binding.List);
+        _frame.Message(_binding.State);
+        Children.Add(_frame);
+
+        // Rolled up, the head says how many headlines the feeds hold.
+        _binding.Drawn += () =>
+        {
+            _frame.Retitle();
+            _frame.Head.Overview(Glyphs.Rss, _binding.Last.Items.Count, static n => RssStr.Rss_Head_Headlines.Plural(n));
+        };
 
         // [S-12481] The problem glyph while a feed failed under the articles on screen ([S-7042]) and the
         // ring while a refresh is out ([S-1303]), over the content's top end.
         _binding.Status.Place(this);
     }
 
-    /// <summary>[S-1303] Refresh: the network now, past the cache and any back-off.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => _binding.CardActions;
+    public void Bind(IWidgetSurface surface) => _surface = surface;
+
+    /// <inheritdoc />
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+
+    /// <summary>[S-1303] The head's own, and Refresh: the network now, past the cache and any back-off.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. _binding.CardActions];
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _ticker = ticker;
         Configure(config);
+        Strings.Changed += OnLanguage;
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
 
         // [S-1300] What the sync service holds is drawn at once: a feed restored at launch, or one
         // another widget already reads, is not "Loading" until its next fetch.
         _binding.Attach(ticker, _source, _config, _config.TickInterval);
     }
 
-    public void ApplySize(WidgetArea area) => _binding.Size(area);
+    public void ApplySize(WidgetArea area) => _binding.Size(_frame.Size(area));
+
+    private void OnLanguage(Locale locale) => _frame.Relabel();
 
     public void ApplyConfig(WidgetConfig config)
     {
@@ -86,6 +113,7 @@ internal sealed partial class RssView : Grid, IWidgetView,
         // Only the addresses change what comes back. Toggling the preview or the source
         // line redraws what is already in hand — it must not fetch the feeds again.
         var needsFetch = Configure(config);
+        _frame.Show(_config.Head);
         if (needsFetch)
         {
             _binding.ReleaseCursor();
@@ -112,10 +140,12 @@ internal sealed partial class RssView : Grid, IWidgetView,
     /// [S-1306] [S-1568] A key from the shell's keyboard lease ([S-800], a click in the widget takes
     /// it). Returns whether the key was used.
     /// </summary>
-    public bool HandleKey(WidgetKey key) => _binding.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _binding.HandleKey(key);
 
     public void Detach()
     {
+        Strings.Changed -= OnLanguage;
+        _frame.Detach();
         _binding.Dispose();
         _source.Detach();
         _ticker = null;

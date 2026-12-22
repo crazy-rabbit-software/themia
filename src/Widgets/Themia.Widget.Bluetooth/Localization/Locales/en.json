@@ -1,5 +1,6 @@
 {
   "$englishOnly": [
+    "bluetooth.head.connected",
     "bluetooth.list.label",
     "bluetooth.device.label",
     "bluetooth.device.desc",
@@ -32,5 +33,6 @@
   "bluetooth.device.label": "Bluetooth device",
   "bluetooth.device.desc": "One paired Bluetooth device: its battery and whether it is connected",
   "bluetooth.device.which": "Device",
-  "bluetooth.device.first": "The first connected"
+  "bluetooth.device.first": "The first connected",
+  "bluetooth.head.connected": "{count} connected"
 }

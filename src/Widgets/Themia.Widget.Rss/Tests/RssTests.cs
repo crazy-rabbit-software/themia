@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Sync;
@@ -144,7 +145,7 @@ public sealed class RssTests
         Assert.Equal((1, 2), (wide.Columns, wide.Lines));
         Assert.True(wide.Lead && wide.Subtitle && wide.When);
         Assert.False(wide.Preview);
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 5 * 40), new RssModule().Descriptor.Sizing(config).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, HeadLayout.NaturalBand + (5 * 40)), new RssModule().Descriptor.Sizing(config).Natural);
         Assert.Equal((Themia.Sdk.Items.ItemDensity?)Themia.Sdk.Items.ItemDensity.Dense, wide.Density);
         Assert.Equal(40d, wide.RowHeight);
     }
@@ -159,7 +160,7 @@ public sealed class RssTests
         Assert.Equal((1, 30d), (plan.Lines, plan.RowHeight));
         Assert.True(plan.Subtitle && plan.Lead && plan.When);
         Assert.False(plan.Preview);
-        Assert.Equal(5 * 30, sizing.Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (5 * 30), sizing.Natural.Height);
         Assert.Equal(1, plan.Columns);
 
         // [S-17330] The summary is off by default; on, Regular holds it on its second line (after the site, or alone), Compact

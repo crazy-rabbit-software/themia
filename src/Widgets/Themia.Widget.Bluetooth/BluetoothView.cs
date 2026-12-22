@@ -8,6 +8,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.Items;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Bluetooth;
 using Themia.Core.Geometry;
@@ -34,6 +35,9 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
 
     private readonly IWidgetHost _host;
     private readonly ItemList _list;
+
+    /// <summary>[S-20302] The head and the devices beside it; a short list searches nothing.</summary>
+    private readonly HeadFrame _frame = new();
     private BluetoothConfig _config = new();
     private IDisposable? _watch;
     private Ticker? _ticker;
@@ -55,26 +59,32 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
             Redrawing = ForgetItems,
         };
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
-        Children.Add(_list);
+        _frame.Head.Searchable = false;
+        _frame.Titled(static () => BluetoothStr.Bluetooth_List_Label.Text());
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.Over(_list);
+        Children.Add(_frame);
     }
 
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
-    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
-    /// <summary>[S-16661] While they stand apart, every device's box (the list stands the inset over the view's top).</summary>
-    public IReadOnlyList<DipRect>? Grounds => _list.ViewGrounds;
+    /// <summary>[S-16661] While they stand apart, every device's box.</summary>
+    public IReadOnlyList<DipRect>? Grounds => _frame.Grounds(_list.Grounds);
 
-    /// <summary>[S-1259] Refresh: read the radios again now.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => [new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh)];
+    /// <summary>[S-1259] The head's own and Refresh: read the radios again now.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh)];
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _config = config as BluetoothConfig ?? new BluetoothConfig();
         _attached = true;
         _ticker = ticker;
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _links.Join(_surface?.Links);
@@ -86,6 +96,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as BluetoothConfig ?? new BluetoothConfig();
+        _frame.Show(_config.Head);
         if (_attached)
         {
             Watch(_config.Shows.Signal);
@@ -93,20 +104,25 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         }
     }
 
-    public void ApplySize(WidgetArea area) => _list.Size(area);
+    public void ApplySize(WidgetArea area) => _list.Size(_frame.Size(area));
 
-    public bool HandleKey(WidgetKey key) => _list.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _list.HandleKey(key);
 
     public void Detach()
     {
         _attached = false;
+        _frame.Detach();
         Strings.Changed -= OnLanguage;
         _watch?.Dispose();
         _watch = null;
         _links.Leave();
     }
 
-    private void OnLanguage(Locale locale) => Show();
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Relabel();
+        Show();
+    }
 
     /// <summary>[S-4474] Watch the radios (again where the signal wanted changed); a sample watches nothing.</summary>
     private void Watch(bool signal)
@@ -138,6 +154,9 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         var devices = snapshot.Status == BluetoothStatus.Ok
             ? BluetoothRules.Shown(snapshot.Devices, _config.ConnectedOnly, _config, locale)
             : [];
+
+        // [S-20302] Rolled up, the head says how many of them are connected.
+        _frame.Head.Overview(Glyphs.Bluetooth, snapshot.Status == BluetoothStatus.Ok ? devices.Count(d => d.Connected) : null, static n => BluetoothStr.Bluetooth_Head_Connected.Format(("count", LocaleFormat.Integer(n))));
         _list.PartTitle = ItemMenuLines.DevicePartName;
         var shape = DeviceItems.Shape(_config.HiddenParts);
         if (devices.Count > 0)
