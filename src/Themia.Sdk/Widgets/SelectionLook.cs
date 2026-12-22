@@ -170,6 +170,9 @@ public static class SelectionLook
     /// <summary>[S-13019] The desktop icon's look for a ground: white over a dark one (the wallpaper, a dark card), black over a light one.</summary>
     public static SelectionPalette DesktopIconOver(bool lightGround) => lightGround ? DesktopIconOnLight : DesktopIcon;
 
+    /// <summary>[S-20216] The least opacity a fill hides enough of what is under it at to be the ground a highlight and a name are seen on.</summary>
+    public const double CoversFrom = 0.5;
+
     /// <summary>[S-13019] Whether a ground whose text is <paramref name="text"/> is light: its text is dark (relative luminance under a half).</summary>
     public static bool LightGround(RgbColor text) => ((0.2126 * text.R) + (0.7152 * text.G) + (0.0722 * text.B)) / 255.0 < 0.5;
 

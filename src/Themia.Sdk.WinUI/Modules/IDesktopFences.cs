@@ -4,9 +4,10 @@ namespace Themia.Sdk.WinUI;
 
 /// <summary>
 /// [S-13040] A fence's cells on its display, in its own DIPs: the title bar's height (whole rows of the widget grid) and
-/// one icon box under it (a desktop icon's box on that grid), so what the fence draws stands on the desktop icon grid.
+/// one icon box under it (a desktop icon's box on that grid), so what the fence draws stands on the desktop icon grid;
+/// [S-20210] <paramref name="Gap"/> the room between two boxes, a cell of that grid both ways on a Transparent fence, else none.
 /// </summary>
-public readonly record struct FenceCellsDip(double Title, SizeDip Box);
+public readonly record struct FenceCellsDip(double Title, SizeDip Box, SizeDip Gap = default);
 
 /// <summary>
 /// [S-13000]..[S-13014] [S-13040]..[S-13043] What a fence widget asks of the host's desktop (<see cref="IDesktopItems.Fences"/>).
