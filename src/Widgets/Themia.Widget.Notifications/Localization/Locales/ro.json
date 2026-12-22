@@ -9,8 +9,6 @@
   "panels.notifications.none": "Nicio notificare nouă",
   "panels.notifications.open": "Deschide {app}",
   "panels.notifications.openSettings": "Deschide setările",
-  "panels.notifications.seeFewer": "Arată mai puține",
-  "panels.notifications.seeMore": "Arată mai multe ({count})",
   "panels.notifications.unspecified": "Permite-i Themia să-ți citească notificările",
   "panels.notifications.unsupported": "Această versiune de Windows nu are o listă de notificări de citit"
 }

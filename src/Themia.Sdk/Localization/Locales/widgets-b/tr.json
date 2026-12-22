@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} kullanılamıyor",
   "widgetsB.network.noConnection": "bağlantı yok",
   "widgetsB.settings.meters.chartSpan.label": "Grafik süresi",
-  "widgetsB.settings.meters.showHistory.label": "Geçmişi göster",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (bağlı değil)",
   "widgetsB.settings.ping.notAHost": "Ana bilgisayar adı veya adresi değil",
   "widgetsB.settings.ping.host.label": "Ana bilgisayar",

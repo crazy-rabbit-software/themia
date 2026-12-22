@@ -96,7 +96,6 @@
   "widgetsB.disk.unavailable": "{drive} မရနိုင်ပါ",
   "widgetsB.network.noConnection": "ချိတ်ဆက်မှု မရှိ",
   "widgetsB.settings.meters.chartSpan.label": "ဇယား ကာလ",
-  "widgetsB.settings.meters.showHistory.label": "မှတ်တမ်း ပြရန်",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (ချိတ်ဆက်မထား)",
   "widgetsB.settings.ping.notAHost": "host အမည် သို့မဟုတ် လိပ်စာ မဟုတ်ပါ",
   "widgetsB.settings.ping.host.label": "Host အမည်",

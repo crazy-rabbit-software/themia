@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "약한 비",
   "online.rain.intensity.moderate": "보통 비",
   "online.rain.intensity.heavy": "강한 비",
-  "online.rain.chance": "강수 확률 {percent}",
-  "online.rain.total": "2시간 동안 {amount}mm",
-  "online.rain.now": "지금"
+  "online.rain.chance": "강수 확률 {percent}"
 }

@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Ασθενής βροχή",
   "online.rain.intensity.moderate": "Μέτρια βροχή",
   "online.rain.intensity.heavy": "Ισχυρή βροχή",
-  "online.rain.chance": "Πιθανότητα {percent}",
-  "online.rain.total": "{amount} mm σε 2 ώρες",
-  "online.rain.now": "Τώρα"
+  "online.rain.chance": "Πιθανότητα {percent}"
 }

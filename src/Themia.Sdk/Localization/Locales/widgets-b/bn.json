@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} অনুপলব্ধ",
   "widgetsB.network.noConnection": "সংযোগ নেই",
   "widgetsB.settings.meters.chartSpan.label": "চার্টের পরিসর",
-  "widgetsB.settings.meters.showHistory.label": "ইতিহাস দেখান",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (সংযুক্ত নয়)",
   "widgetsB.settings.ping.notAHost": "হোস্টের নাম বা ঠিকানা নয়",
   "widgetsB.settings.ping.host.label": "হোস্ট",

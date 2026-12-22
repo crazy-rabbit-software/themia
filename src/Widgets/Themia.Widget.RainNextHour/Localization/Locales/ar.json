@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "مطر خفيف",
   "online.rain.intensity.moderate": "مطر معتدل",
   "online.rain.intensity.heavy": "مطر غزير",
-  "online.rain.chance": "احتمال {percent}",
-  "online.rain.total": "{amount} مم خلال ساعتين",
-  "online.rain.now": "الآن"
+  "online.rain.chance": "احتمال {percent}"
 }

@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "Το {drive} δεν είναι διαθέσιμο",
   "widgetsB.network.noConnection": "χωρίς σύνδεση",
   "widgetsB.settings.meters.chartSpan.label": "Εύρος γραφήματος",
-  "widgetsB.settings.meters.showHistory.label": "Εμφάνιση ιστορικού",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (δεν είναι συνδεδεμένο)",
   "widgetsB.settings.ping.notAHost": "Δεν είναι όνομα ή διεύθυνση κεντρικού υπολογιστή",
   "widgetsB.settings.ping.host.label": "Κεντρικός υπολογιστής",

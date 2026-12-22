@@ -9,8 +9,6 @@
   "panels.notifications.none": "Nessuna nuova notifica",
   "panels.notifications.open": "Apri {app}",
   "panels.notifications.openSettings": "Apri impostazioni",
-  "panels.notifications.seeFewer": "Mostra meno",
-  "panels.notifications.seeMore": "Mostra altro ({count})",
   "panels.notifications.unspecified": "Consenti a Themia di leggere le notifiche",
   "panels.notifications.unsupported": "Questa versione di Windows non ha un elenco di notifiche da leggere"
 }

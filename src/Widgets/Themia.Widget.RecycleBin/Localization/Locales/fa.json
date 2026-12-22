@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "میزان پر بودن سطل بازیافت، با خالی کردن",
-  "recycleBin.empty": "خالی کردن",
   "recycleBin.isEmpty": "موردی نیست",
   "recycleBin.items": {
     "one": "{count} مورد",

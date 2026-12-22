@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} ਉਪਲਬਧ ਨਹੀਂ",
   "widgetsB.network.noConnection": "ਕੋਈ ਕਨੈਕਸ਼ਨ ਨਹੀਂ",
   "widgetsB.settings.meters.chartSpan.label": "ਚਾਰਟ ਦੀ ਮਿਆਦ",
-  "widgetsB.settings.meters.showHistory.label": "ਇਤਿਹਾਸ ਦਿਖਾਓ",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (ਕਨੈਕਟ ਨਹੀਂ)",
   "widgetsB.settings.ping.notAHost": "ਹੋਸਟ ਨਾਮ ਜਾਂ ਪਤਾ ਨਹੀਂ ਹੈ",
   "widgetsB.settings.ping.host.label": "ਹੋਸਟ",

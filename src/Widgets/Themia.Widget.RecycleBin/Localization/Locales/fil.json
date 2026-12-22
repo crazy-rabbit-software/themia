@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Gaano kapuno ang Recycle Bin, may Alisan ng laman",
-  "recycleBin.empty": "Alisan ng laman",
   "recycleBin.isEmpty": "Walang item",
   "recycleBin.items": {
     "one": "{count} item",

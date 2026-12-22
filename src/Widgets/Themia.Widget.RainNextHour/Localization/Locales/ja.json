@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "弱い雨",
   "online.rain.intensity.moderate": "雨",
   "online.rain.intensity.heavy": "強い雨",
-  "online.rain.chance": "降水確率 {percent}",
-  "online.rain.total": "2 時間で {amount} mm",
-  "online.rain.now": "現在"
+  "online.rain.chance": "降水確率 {percent}"
 }

@@ -3,7 +3,6 @@
   "online.rates.desc": "Kadar rujukan daripada Bank Pusat Eropah",
   "online.rates.fix": "ECB, {date}",
   "online.rates.fixTooltip": "Kadar rujukan {date} daripada Bank Pusat Eropah",
-  "online.rates.label": "Kadar pertukaran",
   "online.rates.perBase": "bagi setiap {code}",
   "widget.stocks.label": "Saham",
   "widgetsA.catalog.stocks.description": "Kaunter dan kripto, dengan garis mini",

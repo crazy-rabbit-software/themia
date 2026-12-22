@@ -9,8 +9,6 @@
   "panels.notifications.none": "Walang bagong notification",
   "panels.notifications.open": "Buksan ang {app}",
   "panels.notifications.openSettings": "Buksan ang Mga Setting",
-  "panels.notifications.seeFewer": "Tingnan ang mas kaunti",
-  "panels.notifications.seeMore": "Tingnan pa ({count})",
   "panels.notifications.unspecified": "Hayaang basahin ng Themia ang iyong mga notification",
   "panels.notifications.unsupported": "Walang listahan ng notification na mababasa sa bersyong ito ng Windows"
 }

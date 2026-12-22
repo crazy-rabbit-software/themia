@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Leichter Regen",
   "online.rain.intensity.moderate": "Mäßiger Regen",
   "online.rain.intensity.heavy": "Starker Regen",
-  "online.rain.chance": "{percent} Wahrscheinlichkeit",
-  "online.rain.total": "{amount} mm in 2 Stunden",
-  "online.rain.now": "Jetzt"
+  "online.rain.chance": "{percent} Wahrscheinlichkeit"
 }

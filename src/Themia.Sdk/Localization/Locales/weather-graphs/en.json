@@ -1,18 +1,14 @@
 {
   "$englishOnly": [
-    "weatherGraph.now",
     "weatherGraph.window",
     "weatherGraph.windowHours",
     "weatherGraph.windowDays",
-    "weatherGraph.empty",
     "groups.recipe.weatherGraphs",
     "groups.recipe.weatherGraphsAbout"
   ],
-  "weatherGraph.now": "Now",
   "weatherGraph.window": "Time span",
   "weatherGraph.windowHours": "{count} hours",
   "weatherGraph.windowDays": "{count} days",
-  "weatherGraph.empty": "No forecast for the next hours",
   "groups.recipe.weatherGraphs": "Weather graphs",
   "groups.recipe.weatherGraphsAbout": "Temperature, rain and UV hour by hour"
 }

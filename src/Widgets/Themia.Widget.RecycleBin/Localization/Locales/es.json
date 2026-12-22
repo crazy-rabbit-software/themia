@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Cuánto ocupa la papelera de reciclaje, con Vaciar",
-  "recycleBin.empty": "Vaciar",
   "recycleBin.isEmpty": "Sin elementos",
   "recycleBin.items": {
     "one": "{count} elemento",

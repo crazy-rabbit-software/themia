@@ -96,7 +96,6 @@
   "widgetsB.disk.unavailable": "{drive} không khả dụng",
   "widgetsB.network.noConnection": "không có kết nối",
   "widgetsB.settings.meters.chartSpan.label": "Khoảng biểu đồ",
-  "widgetsB.settings.meters.showHistory.label": "Hiện lịch sử",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (chưa kết nối)",
   "widgetsB.settings.ping.notAHost": "Không phải tên máy chủ hay địa chỉ",
   "widgetsB.settings.ping.host.label": "Máy chủ",

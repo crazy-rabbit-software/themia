@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} indisponible",
   "widgetsB.network.noConnection": "aucune connexion",
   "widgetsB.settings.meters.chartSpan.label": "Période du graphique",
-  "widgetsB.settings.meters.showHistory.label": "Afficher l’historique",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (non connecté)",
   "widgetsB.settings.ping.notAHost": "Ni un nom d’hôte ni une adresse",
   "widgetsB.settings.ping.host.label": "Hôte",

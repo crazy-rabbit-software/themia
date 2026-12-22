@@ -9,8 +9,6 @@
   "panels.notifications.none": "ምንም አዲስ ማሳወቂያ የለም",
   "panels.notifications.open": "{app}ን ክፈት",
   "panels.notifications.openSettings": "ቅንብሮችን ክፈት",
-  "panels.notifications.seeFewer": "ያነሰ ይመልከቱ",
-  "panels.notifications.seeMore": "ተጨማሪ ይመልከቱ ({count})",
   "panels.notifications.unspecified": "Themia ማሳወቂያዎችዎን እንዲያነብ ይፍቀዱ",
   "panels.notifications.unsupported": "ይህ የWindows ስሪት የሚነበብ የማሳወቂያ ዝርዝር የለውም"
 }

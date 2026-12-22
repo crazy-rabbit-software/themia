@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} ಲಭ್ಯವಿಲ್ಲ",
   "widgetsB.network.noConnection": "ಸಂಪರ್ಕವಿಲ್ಲ",
   "widgetsB.settings.meters.chartSpan.label": "ಚಾರ್ಟ್ ಅವಧಿ",
-  "widgetsB.settings.meters.showHistory.label": "ಇತಿಹಾಸ ತೋರಿಸು",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ)",
   "widgetsB.settings.ping.notAHost": "ಹೋಸ್ಟ್ ಹೆಸರು ಅಥವಾ ವಿಳಾಸ ಅಲ್ಲ",
   "widgetsB.settings.ping.host.label": "ಹೋಸ್ಟ್",

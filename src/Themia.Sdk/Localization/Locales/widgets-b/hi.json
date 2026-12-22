@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} अनुपलब्ध",
   "widgetsB.network.noConnection": "कोई कनेक्शन नहीं",
   "widgetsB.settings.meters.chartSpan.label": "चार्ट अवधि",
-  "widgetsB.settings.meters.showHistory.label": "इतिहास दिखाएँ",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (कनेक्ट नहीं)",
   "widgetsB.settings.ping.notAHost": "होस्ट नाम या पता नहीं है",
   "widgetsB.settings.ping.host.label": "होस्ट",

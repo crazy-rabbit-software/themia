@@ -10,7 +10,5 @@
   "online.rain.intensity.light": "Slabý déšť",
   "online.rain.intensity.moderate": "Mírný déšť",
   "online.rain.intensity.heavy": "Silný déšť",
-  "online.rain.chance": "Pravděpodobnost {percent}",
-  "online.rain.total": "{amount} mm za 2 hodiny",
-  "online.rain.now": "Teď"
+  "online.rain.chance": "Pravděpodobnost {percent}"
 }

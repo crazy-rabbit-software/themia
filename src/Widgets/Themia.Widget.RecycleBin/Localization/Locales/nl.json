@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Hoe vol de Prullenbak is, met Leegmaken",
-  "recycleBin.empty": "Leegmaken",
   "recycleBin.isEmpty": "Geen items",
   "recycleBin.items": {
     "one": "{count} item",

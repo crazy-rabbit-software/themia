@@ -9,8 +9,6 @@
   "panels.notifications.none": "કોઈ નવી સૂચના નથી",
   "panels.notifications.open": "{app} ખોલો",
   "panels.notifications.openSettings": "સેટિંગ્સ ખોલો",
-  "panels.notifications.seeFewer": "ઓછું જુઓ",
-  "panels.notifications.seeMore": "વધુ જુઓ ({count})",
   "panels.notifications.unspecified": "Themia ને તમારી સૂચનાઓ વાંચવા દો",
   "panels.notifications.unsupported": "Windows ના આ સંસ્કરણમાં વાંચવા માટે કોઈ સૂચના સૂચિ નથી"
 }

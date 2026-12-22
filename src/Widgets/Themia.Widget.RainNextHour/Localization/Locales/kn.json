@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "ಸಾಧಾರಣ ಮಳೆ",
   "online.rain.intensity.moderate": "ಮಧ್ಯಮ ಮಳೆ",
   "online.rain.intensity.heavy": "ಭಾರೀ ಮಳೆ",
-  "online.rain.chance": "{percent} ಸಾಧ್ಯತೆ",
-  "online.rain.total": "2 ಗಂಟೆಗಳಲ್ಲಿ {amount} mm",
-  "online.rain.now": "ಈಗ"
+  "online.rain.chance": "{percent} ಸಾಧ್ಯತೆ"
 }

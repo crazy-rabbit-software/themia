@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Zapełnienie Kosza, z przyciskiem Opróżnij",
-  "recycleBin.empty": "Opróżnij",
   "recycleBin.isEmpty": "Brak elementów",
   "recycleBin.items": {
     "one": "{count} element",

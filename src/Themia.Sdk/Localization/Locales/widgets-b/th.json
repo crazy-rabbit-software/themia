@@ -96,7 +96,6 @@
   "widgetsB.disk.unavailable": "{drive} ไม่พร้อมใช้งาน",
   "widgetsB.network.noConnection": "ไม่มีการเชื่อมต่อ",
   "widgetsB.settings.meters.chartSpan.label": "ช่วงของแผนภูมิ",
-  "widgetsB.settings.meters.showHistory.label": "แสดงประวัติ",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (ไม่ได้เชื่อมต่อ)",
   "widgetsB.settings.ping.notAHost": "ไม่ใช่ชื่อโฮสต์หรือที่อยู่",
   "widgetsB.settings.ping.host.label": "โฮสต์",

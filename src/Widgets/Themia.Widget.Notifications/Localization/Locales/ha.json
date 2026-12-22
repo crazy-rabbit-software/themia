@@ -9,8 +9,6 @@
   "panels.notifications.none": "Babu sabbin sanarwa",
   "panels.notifications.open": "Buɗe {app}",
   "panels.notifications.openSettings": "Buɗe saituna",
-  "panels.notifications.seeFewer": "Duba kaɗan",
-  "panels.notifications.seeMore": "Duba ƙari ({count})",
   "panels.notifications.unspecified": "Bari Themia ta karanta sanarwarka",
   "panels.notifications.unsupported": "Wannan sigar Windows ba ta da jerin sanarwa da za a karanta"
 }

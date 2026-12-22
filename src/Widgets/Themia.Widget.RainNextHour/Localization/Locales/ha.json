@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Ruwan sama kaɗan",
   "online.rain.intensity.moderate": "Ruwan sama matsakaici",
   "online.rain.intensity.heavy": "Ruwan sama mai ƙarfi",
-  "online.rain.chance": "Yiwuwar {percent}",
-  "online.rain.total": "{amount} mm cikin awa 2",
-  "online.rain.now": "Yanzu"
+  "online.rain.chance": "Yiwuwar {percent}"
 }

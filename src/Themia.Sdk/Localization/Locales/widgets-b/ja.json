@@ -96,7 +96,6 @@
   "widgetsB.disk.unavailable": "{drive} は使用できません",
   "widgetsB.network.noConnection": "接続なし",
   "widgetsB.settings.meters.chartSpan.label": "グラフの期間",
-  "widgetsB.settings.meters.showHistory.label": "履歴を表示",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (未接続)",
   "widgetsB.settings.ping.notAHost": "ホスト名またはアドレスではありません",
   "widgetsB.settings.ping.host.label": "ホスト",

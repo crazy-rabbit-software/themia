@@ -17,7 +17,5 @@
   "online.rain.intensity.light": "Light rain",
   "online.rain.intensity.moderate": "Moderate rain",
   "online.rain.intensity.heavy": "Heavy rain",
-  "online.rain.chance": "{percent} chance",
-  "online.rain.total": "{amount} mm in 2 hours",
-  "online.rain.now": "Now"
+  "online.rain.chance": "{percent} chance"
 }

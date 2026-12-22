@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Chuva fraca",
   "online.rain.intensity.moderate": "Chuva moderada",
   "online.rain.intensity.heavy": "Chuva forte",
-  "online.rain.chance": "{percent} de probabilidade",
-  "online.rain.total": "{amount} mm em 2 horas",
-  "online.rain.now": "Agora"
+  "online.rain.chance": "{percent} de probabilidade"
 }

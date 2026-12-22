@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} అందుబాటులో లేదు",
   "widgetsB.network.noConnection": "కనెక్షన్ లేదు",
   "widgetsB.settings.meters.chartSpan.label": "చార్ట్ వ్యవధి",
-  "widgetsB.settings.meters.showHistory.label": "చరిత్రను చూపించు",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (కనెక్ట్ చేయబడలేదు)",
   "widgetsB.settings.ping.notAHost": "హోస్ట్ పేరు లేదా చిరునామా కాదు",
   "widgetsB.settings.ping.host.label": "హోస్ట్",

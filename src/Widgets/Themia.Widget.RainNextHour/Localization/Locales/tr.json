@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Hafif yağmur",
   "online.rain.intensity.moderate": "Orta yağmur",
   "online.rain.intensity.heavy": "Şiddetli yağmur",
-  "online.rain.chance": "{percent} olasılık",
-  "online.rain.total": "2 saatte {amount} mm",
-  "online.rain.now": "Şimdi"
+  "online.rain.chance": "{percent} olasılık"
 }

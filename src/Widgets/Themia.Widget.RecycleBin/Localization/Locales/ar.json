@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "مقدار امتلاء سلة المحذوفات، مع زر الإفراغ",
-  "recycleBin.empty": "إفراغ",
   "recycleBin.isEmpty": "لا توجد عناصر",
   "recycleBin.items": {
     "zero": "{count} عنصر",

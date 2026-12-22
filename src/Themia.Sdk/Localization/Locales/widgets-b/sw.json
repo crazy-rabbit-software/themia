@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} haipatikani",
   "widgetsB.network.noConnection": "hakuna muunganisho",
   "widgetsB.settings.meters.chartSpan.label": "Muda wa chati",
-  "widgetsB.settings.meters.showHistory.label": "Onyesha historia",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (haijaunganishwa)",
   "widgetsB.settings.ping.notAHost": "Si jina la seva pangishi wala anwani",
   "widgetsB.settings.ping.host.label": "Seva pangishi",

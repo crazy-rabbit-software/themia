@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "રિસાયકલ બિન કેટલું ભરેલું છે, ખાલી કરો બટન સાથે",
-  "recycleBin.empty": "ખાલી કરો",
   "recycleBin.isEmpty": "કોઈ આઇટમ નથી",
   "recycleBin.items": {
     "one": "{count} આઇટમ",

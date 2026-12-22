@@ -9,8 +9,6 @@
   "panels.notifications.none": "కొత్త నోటిఫికేషన్‌లు లేవు",
   "panels.notifications.open": "{app}ను తెరువు",
   "panels.notifications.openSettings": "సెట్టింగ్‌లను తెరువు",
-  "panels.notifications.seeFewer": "తక్కువ చూడండి",
-  "panels.notifications.seeMore": "మరిన్ని చూడండి ({count})",
   "panels.notifications.unspecified": "మీ నోటిఫికేషన్‌లను చదవడానికి Themiaను అనుమతించండి",
   "panels.notifications.unsupported": "Windows యొక్క ఈ వెర్షన్‌లో చదవడానికి నోటిఫికేషన్ జాబితా లేదు"
 }

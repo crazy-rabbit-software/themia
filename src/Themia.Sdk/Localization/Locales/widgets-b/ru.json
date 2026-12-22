@@ -117,7 +117,6 @@
   "widgetsB.disk.unavailable": "{drive} недоступен",
   "widgetsB.network.noConnection": "нет подключения",
   "widgetsB.settings.meters.chartSpan.label": "Период графика",
-  "widgetsB.settings.meters.showHistory.label": "Показывать историю",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (не подключен)",
   "widgetsB.settings.ping.notAHost": "Это не имя узла и не адрес",
   "widgetsB.settings.ping.host.label": "Узел",

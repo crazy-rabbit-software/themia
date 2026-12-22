@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} دستیاب نہیں",
   "widgetsB.network.noConnection": "کوئی کنکشن نہیں",
   "widgetsB.settings.meters.chartSpan.label": "چارٹ کی مدت",
-  "widgetsB.settings.meters.showHistory.label": "سرگزشت دکھائیں",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (منسلک نہیں)",
   "widgetsB.settings.ping.notAHost": "ہوسٹ نام یا پتہ نہیں",
   "widgetsB.settings.ping.host.label": "ہوسٹ",

@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Słaby deszcz",
   "online.rain.intensity.moderate": "Umiarkowany deszcz",
   "online.rain.intensity.heavy": "Silny deszcz",
-  "online.rain.chance": "Szansa {percent}",
-  "online.rain.total": "{amount} mm w 2 godziny",
-  "online.rain.now": "Teraz"
+  "online.rain.chance": "Szansa {percent}"
 }

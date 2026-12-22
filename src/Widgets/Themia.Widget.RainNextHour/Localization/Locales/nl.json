@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Lichte regen",
   "online.rain.intensity.moderate": "Matige regen",
   "online.rain.intensity.heavy": "Zware regen",
-  "online.rain.chance": "{percent} kans",
-  "online.rain.total": "{amount} mm in 2 uur",
-  "online.rain.now": "Nu"
+  "online.rain.chance": "{percent} kans"
 }

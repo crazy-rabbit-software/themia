@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Невеликий дощ",
   "online.rain.intensity.moderate": "Помірний дощ",
   "online.rain.intensity.heavy": "Сильний дощ",
-  "online.rain.chance": "Імовірність {percent}",
-  "online.rain.total": "{amount} мм за 2 години",
-  "online.rain.now": "Зараз"
+  "online.rain.chance": "Імовірність {percent}"
 }

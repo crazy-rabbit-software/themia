@@ -103,7 +103,6 @@
   "widgetsB.disk.unavailable": "{drive} niet beschikbaar",
   "widgetsB.network.noConnection": "geen verbinding",
   "widgetsB.settings.meters.chartSpan.label": "Grafiekbereik",
-  "widgetsB.settings.meters.showHistory.label": "Geschiedenis weergeven",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (niet verbonden)",
   "widgetsB.settings.ping.notAHost": "Geen hostnaam of adres",
   "widgetsB.settings.ping.host.label": "Host",

@@ -96,7 +96,6 @@
   "widgetsB.disk.unavailable": "{drive} tidak tersedia",
   "widgetsB.network.noConnection": "tiada sambungan",
   "widgetsB.settings.meters.chartSpan.label": "Rentang carta",
-  "widgetsB.settings.meters.showHistory.label": "Tunjukkan sejarah",
   "widgetsB.settings.disk.notConnectedDrive": "{drive} (tidak disambungkan)",
   "widgetsB.settings.ping.notAHost": "Bukan nama hos atau alamat",
   "widgetsB.settings.ping.host.label": "Hos",

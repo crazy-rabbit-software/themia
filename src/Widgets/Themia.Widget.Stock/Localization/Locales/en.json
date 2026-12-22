@@ -9,7 +9,6 @@
   "online.rates.desc": "Reference rates from the European Central Bank",
   "online.rates.fix": "ECB, {date}",
   "online.rates.fixTooltip": "Reference rates of {date} from the European Central Bank",
-  "online.rates.label": "Exchange rates",
   "online.rates.perBase": "per {code}",
   "stocks.marketHours": "Market hours",
   "stocks.preset.stock.desc": "A stock's or a coin's price and its history",

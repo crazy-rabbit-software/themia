@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "हल्की बारिश",
   "online.rain.intensity.moderate": "मध्यम बारिश",
   "online.rain.intensity.heavy": "तेज़ बारिश",
-  "online.rain.chance": "{percent} संभावना",
-  "online.rain.total": "2 घंटे में {amount} mm",
-  "online.rain.now": "अभी"
+  "online.rain.chance": "{percent} संभावना"
 }

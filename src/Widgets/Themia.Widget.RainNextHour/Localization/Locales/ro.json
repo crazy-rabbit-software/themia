@@ -9,7 +9,5 @@
   "online.rain.intensity.light": "Ploaie slabă",
   "online.rain.intensity.moderate": "Ploaie moderată",
   "online.rain.intensity.heavy": "Ploaie puternică",
-  "online.rain.chance": "Șanse {percent}",
-  "online.rain.total": "{amount} mm în 2 ore",
-  "online.rain.now": "Acum"
+  "online.rain.chance": "Șanse {percent}"
 }

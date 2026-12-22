@@ -9,8 +9,6 @@
   "panels.notifications.none": "新しい通知はありません",
   "panels.notifications.open": "{app} を開く",
   "panels.notifications.openSettings": "設定を開く",
-  "panels.notifications.seeFewer": "表示を減らす",
-  "panels.notifications.seeMore": "さらに表示 ({count})",
   "panels.notifications.unspecified": "Themia が通知を読み取ることを許可する",
   "panels.notifications.unsupported": "このバージョンの Windows には読み取れる通知一覧がありません"
 }
