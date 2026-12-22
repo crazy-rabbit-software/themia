@@ -7,6 +7,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Widget.TopProcesses;
 
@@ -34,7 +35,7 @@ public sealed class TopProcessesModule : IWidgetModule
         Label = TopProcessesStr.Details_Catalog_Processes_Label.Local(),
         Description = TopProcessesStr.Details_Catalog_Processes_Desc.Local(),
         Glyph = Glyphs.ListLayout,
-        Sizing = c => DeviceItems.Sizing((TopProcessesConfig)c),
+        Sizing = c => DeviceItems.Sizing((TopProcessesConfig)c, ((TopProcessesConfig)c).Cells()),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredApp], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp]),
         Add = new(AddFolderId.System, 1, 0),

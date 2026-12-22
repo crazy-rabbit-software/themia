@@ -75,7 +75,7 @@ public sealed class SystemStateFixtureTests
         Assert.Equal(("9.9.9.9", 120), (Assert.IsType<Themia.Widget.PingFacts.PingLossConfig>(configs[15]).Host, Assert.IsType<Themia.Widget.PingFacts.PingLossConfig>(configs[15]).Window));
         Assert.Equal(1, Assert.IsType<Themia.Widget.GpuFacts.GpuTemperatureConfig>(configs[17]).Adapter);
         var processes = Assert.IsType<TopProcessesConfig>(configs[11]);
-        Assert.Equal((ProcessSort.Memory, 10, false), (processes.SortBy, processes.Rows, processes.GroupByName));
+        Assert.Equal((ProcessSort.Memory, false), (processes.SortBy, processes.GroupByName));
         Assert.True(Assert.IsType<Themia.Widget.NetworkFacts.NetworkPublicAddressConfig>(configs[12]).ShowsPublicAddress);
 
         var drive = Assert.IsType<DriveConfig>(configs[18]);

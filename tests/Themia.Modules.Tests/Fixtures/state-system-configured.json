@@ -238,7 +238,6 @@
           "config": {
             "kind": "topProcesses",
             "sortBy": "Memory",
-            "rows": 10,
             "groupByName": false
           }
         },

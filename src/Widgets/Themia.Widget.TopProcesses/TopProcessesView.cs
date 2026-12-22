@@ -151,6 +151,7 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         var ranked = ProcessTable.Rank(samples, _config.SortBy, _config.GroupByName);
         var items = TopProcessesRules.Items(locale, ranked, _config.SortBy, _config.GroupByName, s => s.Image ?? Paths.PathOf(s.Process) ?? SystemImage(s.Name));
         _apps = items.ToDictionary(i => i.Item.Id, i => i.App, StringComparer.Ordinal);
+        _list.Cells = _config.Cells();
         _list.Show([.. items.Select(i => i.Item)], _config, TopProcessesRules.Parts, TopProcessesRules.Shape(_config.HiddenParts), stock: _host.IsPreview);
     }
 

@@ -4,7 +4,7 @@ The module `topProcesses` ([S-6911]): the busiest processes, by processor or by 
 this file's alone; the root `SPEC.md` holds the host's sections and what the lists share (the item bases
 [S-18640]..[S-18646], the item list [S-16940]..[S-16955], the message base [S-18670]..[S-18675], the system hub
 [S-2500]..[S-2513]); the process rules are the SDK's `ProcessTable` with their root tags ([S-2410] the snapshot,
-[S-2411] the ranking, [S-2412] the rows, [S-2413] grouping, [S-2414] the share, [S-2433] the icons, [S-2437] End task).
+[S-2411] the ranking, [S-2413] grouping, [S-2414] the share, [S-2433] the icons, [S-2437] End task).
 
 Owning files: everything in this folder: `TopProcessesModule.cs` (descriptor, view factory, menu
 lines, JSON context), `TopProcessesConfig.cs` (the item list's config, the ranking, the grouping, what it asks the
@@ -15,20 +15,23 @@ properties menu), `Preview/` (its render states, Debug), `Localization/Locales/`
 languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
 - **[S-9700]** Top processes as a module: it reads the hub's process snapshot
-  (`SystemSource.Processes`) and charts nothing; it ranks by processor, shows five items and groups a
+  (`SystemSource.Processes`) and charts nothing; it ranks by processor, shows five items on a new card and groups a
   program's processes into one item by default, and a clone keeps every setting. Its options are on the
-  properties menu ([S-3719]), no settings page: Rank by, Group by app, then the item list's (the parts, the gap or
-  a table's column titles, Rows, `ItemMenuLines.List`).
+  properties menu ([S-3719]), no settings page: Rank by, Group by app and the gap between items (not in a table), then
+  the Layout tab's ([S-19974]).
 - **[S-9701]** **On the item base, in its styles** (owner, 2026-12-11, WR-57: "the top processes dont have our
   standardized looks yet. they just have a density selector which does not do anything. they should also have the
-  different styles as well. possibly not even a density selector"): its config is an item list (`IItemList`,
-  `IStyled` over `ItemStyle`) as the other system lists' (`networkAdapters`, `drives`): List (the default), Compact
-  list (the thin row), Grid and Table (`ItemStyles.All`), the parts hidden and ordered, the block gap, a table's
-  column titles, Rows (1..20). No density and no density line (the coordinator's call on the owner's "possibly not
-  even a density selector": the standard lists have none; the thin row is a style); a stored `density` is an
-  unknown key the load drops. Its sizing is the device list's (`DeviceItems.Sizing`: Rows of the style's item, a
-  grid's tiles), every process in the list and the ones past the card scrolling inside it ([S-14810]). Its tiles'
+  different styles as well. possibly not even a density selector"): its config is an item list as the other system
+  lists' (`networkAdapters`, `drives`), its layout every list's ([S-19974]), the parts hidden and ordered, the block gap.
+  Its sizing is the device list's (`DeviceItems.Sizing`), every process in the list and the ones past the card scrolling inside it ([S-14810]). Its tiles'
   value is one size per kind (WR-51): the widest whole percentage by processor, the widest size by memory.
+- **[S-19974]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]):
+  `TopProcessesConfig` is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a
+  List's Density (Regular, the item of [S-9702], on a new one) and Each item shows, a Horizontal list's and a Grid's Item
+  style and Item size, a table's Columns and Column titles. The Density is WR-122's, the later word than WR-57's "possibly
+  not even a density selector", and it stands under a List, where it changes the row, alone. In the icon cells the ranked
+  figure stands under the name (`IListIcons.ShowsValue`, root [S-19941]). No Rows: the list holds every process, heaviest
+  first, and its card decides how many are seen, a new one five. Tests `TopProcessesTests.S9701_`, `.S19974_`, `TopProcessesMenuTests.S9701_`.
 - **[S-9702]** **A process as an item** (`TopProcessesRules.Items`): its id the row key
   (`ProcessTable.RowKey`); its lead its program's own icon (`ItemLead.Key` the executable's path, the view drawing it
   through `AppIconLead`, [S-2433]), the program glyph without one; its title its name (a group of several with its
