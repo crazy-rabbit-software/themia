@@ -11,7 +11,7 @@ using Xunit;
 namespace Themia.Widget.ScreenTimeApps.Tests;
 
 /// <summary>
-/// [S-3350] [S-11510] The apps are row items on the item base: the list states its rows, each item one fixed size, its figures
+/// [S-3350] [S-11510] The apps are row items on the item base: the card holds what it reaches, each item one fixed size, its figures
 /// under its name as far as they are on.
 /// </summary>
 public sealed class ScreenTimeAppsTests
@@ -21,7 +21,7 @@ public sealed class ScreenTimeAppsTests
     private static double Row(ScreenTimeAppsConfig config) => ItemBases.Size(ItemBase.Row, ScreenTimeAppItems.Shape(config), ItemGrid.Default()).Height;
 
     [Fact]
-    public void S11510_five_row_items_300_wide_the_height_following_the_rows()
+    public void S11510_S20013_a_new_card_is_five_row_items_300_wide()
     {
         var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week };
         var sizing = ScreenTimeAppItems.Sizing(config, ScreenTimeAppsModule.DayLine(config.Period));
@@ -31,27 +31,31 @@ public sealed class ScreenTimeAppsTests
         Assert.Empty(Kind.Sizing(config).Problems());
 
         // A day stands its day's line over the items.
-        var day = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day, Rows = 12 };
-        Assert.Equal(ScreenTimeAppsModule.DayLine(ScreenTimePeriod.Day) + (12 * Row(day)), ScreenTimeAppItems.Sizing(day, ScreenTimeAppsModule.DayLine(ScreenTimePeriod.Day)).Natural.Height);
+        var day = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day };
+        Assert.Equal(ScreenTimeAppsModule.DayLine(ScreenTimePeriod.Day) + (5 * Row(day)), ScreenTimeAppItems.Sizing(day, ScreenTimeAppsModule.DayLine(ScreenTimePeriod.Day)).Natural.Height);
     }
 
     [Fact]
     public void S11510_S14810_the_card_holds_whole_items_of_one_size()
     {
-        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week, Rows = 5 };
+        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week };
         var grid = ItemGrid.Default();
         Assert.Equal(5, ScreenTimeAppItems.Held(double.NaN, config, grid));
         Assert.Equal(2, ScreenTimeAppItems.Held(150, config, grid));
         Assert.Equal(3, ScreenTimeAppItems.Held(180, config, grid));
         Assert.Equal(1, ScreenTimeAppItems.Held(20, config, grid));
+
+        // [S-20013] No most: a card of thirty items holds thirty, where the retired rows stopped at twenty.
+        Assert.Equal(30, ScreenTimeAppItems.Held(30 * 60, config, grid));
     }
 
     [Fact]
-    public void S11510_rows_out_of_range_are_repaired()
+    public void S20013_the_rows_are_the_cards_and_no_setting()
     {
-        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day, Rows = 40 };
-        Assert.Single(config.Repair());
-        Assert.Equal(20, config.Rows);
+        IKitRows rows = new ScreenTimeAppsConfig();
+        rows.Rows = 12;
+        Assert.Equal((5, false, false), (rows.Rows, rows.OffersRows, rows.OffersLines));
+        Assert.Empty(new ScreenTimeAppsConfig().Repair());
     }
 
     private static ScreenTimeData Week() => ScreenTimeData.Build(new SampleScreenTime(), ScreenTimePeriod.Week, null);

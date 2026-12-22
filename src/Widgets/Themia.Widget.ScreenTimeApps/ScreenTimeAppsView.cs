@@ -135,7 +135,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
 
     /// <summary>
     /// [S-11510] The items the card holds whole: the room under the day's line down to the card's foot (the area stands one inset
-    /// under the card's top, which the list's items take too); its rows' natural before it is measured.
+    /// under the card's top, which the list's items take too); a new card's before it is measured.
     /// </summary>
     private int Held() => ScreenTimeAppItems.Held(_area.IsMeasured ? _area.Height + FamilySpace.Inset - Over() : double.NaN, _config, _area.Grid());
 

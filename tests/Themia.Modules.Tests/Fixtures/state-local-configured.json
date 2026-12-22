@@ -208,7 +208,6 @@
           "config": {
             "kind": "screenTimeApps",
             "period": "Month",
-            "rows": 8,
             "hiddenParts": [
               "average"
             ]
