@@ -15,7 +15,7 @@ page offers, the JSON context), `MeetingsConfig.cs` (`MeetingConfig`, `MeetingsC
 `MeetingsBaseConfig`, a `CalendarConfig`), `MeetingItems.cs` (pure: which meetings, which one, a meeting as an item),
 `MeetingView.cs` (one meeting on `ItemFace`), `MeetingsView.cs` and `.Links.cs` (the list, a kit view on `ItemKit`),
 `Samples/`, `Preview/` (Debug renders: Meeting `--state sample|running|none|nolink`, Meetings `--state
-sample|running|none`), `Localization/Locales/` (its own `MeetingsStr`; Next meeting's and After this's strings moved here).
+sample|search|searching|searchClosed|running|none`), `Localization/Locales/` (its own `MeetingsStr`; Next meeting's and After this's strings moved here).
 Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
 
 - **[S-16960]** **Meeting** (`meeting`): one meeting on the item base's face ([S-16957]): the next one (`Pick` Next: the one
@@ -33,6 +33,13 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   listed and the card decides how many are seen, a new one three (root [S-19929], WR-124: the Rows setting is gone); a click opens a
   meeting in its calendar, its menu Open and Join, Join on its end joins it. Nothing in its time says which: "Nothing coming
   up", "Nothing after this" with the next one left out, "No meetings in this time" for the past.
+- **[S-20433]** **The Meetings' head** (owner, 2026-12-22, WR-149: "all the lists like bluetooth devices, device batteries, drives, etc.
+  should get the header"; asked about the meetings too: "yes"; root [S-18800], [S-20290]): "Meetings" its title until the user
+  renames it, and a search over the meetings' subjects. A new card is 30 taller with it, 90 at least; a stored one keeps its
+  box and shows a part less. The Meeting is one meeting, no list, and has none. Tests `MeetingsTests.S16961_`.
+- **[S-20434]** **Rolled up, the head says how many of its meetings are left today** (`MeetingItems.LeftToday`): those it lists that
+  are not over, one under way too, and begin by the end of the viewer's day; the next one left out ([S-11408]) is not counted,
+  and a list of the past says nothing. Followed every minute. Tests `MeetingsTests.S20434_`.
 - **[S-16962]** **What the list shows** (`MeetingItems.Select`): the timed meetings not declined: **Coming up** (not over: one
   under way too) to the end of the last day of its reach, **Past** (over) back to the start of the first day of it, or
   **Both**; its reach **Time span** (Today, 2 days, 7 days, 14 days, a new one 14); **Order** soonest or latest first (a tie as

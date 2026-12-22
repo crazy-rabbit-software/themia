@@ -77,6 +77,18 @@ public static class MeetingItems
     }
 
     /// <summary>
+    /// [S-20434] How many of the meetings a list shows (<paramref name="shown"/>, <see cref="Select"/>'s) are left today at
+    /// <paramref name="now"/>: not over (one under way counts, as in Coming up) and begun by the end of the viewer's day.
+    /// </summary>
+    public static int LeftToday(IEnumerable<CalendarEvent> shown, DateTimeOffset now, TimeZoneInfo zone)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        ArgumentNullException.ThrowIfNull(zone);
+        var until = Midnight(DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime).AddDays(1), zone);
+        return shown.Count(e => e.End > now && e.Start < until);
+    }
+
+    /// <summary>
     /// [S-16960] The meeting a Meeting shows at <paramref name="now"/>: the one picked while it is not over, else the next one
     /// (<see cref="NextMeetingRules.Pick"/>); null with nothing coming.
     /// </summary>

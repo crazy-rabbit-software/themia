@@ -14,6 +14,7 @@ using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
@@ -38,6 +39,10 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
 
     private readonly IWidgetHost _host;
     private readonly KitBinding _binding;
+
+    /// <summary>[S-20433] The head (its title, the search over the meetings' subjects) and the list beside it.</summary>
+    private readonly HeadFrame _frame = new();
+
     private readonly MeetingSource _source;
     private readonly MeetingFeed _feed;
     private IWidgetSurface? _surface;
@@ -67,8 +72,16 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
             Redrawing = ForgetRows,
         };
 
-        Children.Add(_binding.Face);
-        Children.Add(_binding.State);
+        _frame.Head.Searched += query => _binding.Query = query;
+        _frame.Head.PickFirst = () => kit.List.Point(0);
+        _frame.Titled(static () => MeetingsStr.Meetings_List_Label.Text());
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.Over(kit.List);
+        _frame.Message(_binding.State);
+        Children.Add(_frame);
+
+        // [S-20434] Rolled up, the head says how many of its meetings are left today.
+        _binding.Drawn += () => _frame.Head.Overview(Glyphs.Calendar, _source.LeftToday, static n => MeetingsStr.Meetings_Head_Today.Format(("count", LocaleFormat.Integer(n))));
         _binding.Status.Place(this);
     }
 
@@ -76,13 +89,13 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
     public event Action? GroundsChanged;
 
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
-    public void ApplyGround(WidgetGround ground) => _binding.Arranged!.List.Ground = ground;
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
-    /// <summary>[S-16640] While they stand apart, every meeting's box.</summary>
-    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _binding.Arranged!.List.ViewGrounds;
+    /// <summary>[S-16640] While they stand apart, every meeting's box (beside the head).</summary>
+    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_binding.Arranged!.List.Grounds);
 
-    /// <summary>Refresh, with the age of what is on screen, as every calendar widget has.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => _binding.CardActions;
+    /// <summary>The head's own, and Refresh, with the age of what is on screen, as every calendar widget has.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. _binding.CardActions];
 
     public bool WantsKeys => _binding.WantsKeys;
 
@@ -93,6 +106,10 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
         _config = config as MeetingsConfig ?? new MeetingsConfig();
         _binding.Arranged!.List.Cells = _config.Cells();
         _attached = true;
+        Strings.Changed -= OnLanguage;
+        Strings.Changed += OnLanguage;
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
         _feed.Start();
         if (_surface is not { IsPreview: true })
         {
@@ -110,6 +127,7 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
     {
         _config = config as MeetingsConfig ?? new MeetingsConfig();
         _binding.Arranged!.List.Cells = _config.Cells();
+        _frame.Show(_config.Head);
         if (_attached)
         {
             _binding.Apply(_source, _config, Minute, show: false);
@@ -117,9 +135,11 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
         }
     }
 
-    public void ApplySize(WidgetArea area) => _binding.Size(area);
+    public void ApplySize(WidgetArea area) => _binding.Size(_frame.Size(area));
 
-    public bool HandleKey(WidgetKey key) => _binding.HandleKey(key);
+    private void OnLanguage(Locale locale) => _frame.Relabel();
+
+    public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _binding.HandleKey(key);
 
     public void Detach()
     {
@@ -129,6 +149,8 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
         }
 
         _attached = false;
+        Strings.Changed -= OnLanguage;
+        _frame.Detach();
         _links.Leave();
         _poll?.Dispose();
         _poll = null;
@@ -257,6 +279,9 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
             KitOutcome[] outcomes = _shown.Count > 0 ? [.. feed.Outcomes, new KitOutcome(null, FetchStatus.Ok)] : [new KitOutcome(null, FetchStatus.Ok)];
             return new KitRead([.. _shown.Select(m => new KitItem(MeetingItems.Id(m), m.Subject))], outcomes);
         }
+
+        /// <summary>[S-20434] How many of the meetings listed are left today; null while the list is not what is shown.</summary>
+        public int? LeftToday => _view._binding.Last.Items.Count == 0 ? null : MeetingItems.LeftToday(_shown, _view._clock(), TimeZoneInfo.Local);
 
         public CalendarEvent? MeetingOf(string id) => _shown.FirstOrDefault(m => MeetingItems.Id(m) == id);
     }
