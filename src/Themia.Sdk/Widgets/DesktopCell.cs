@@ -326,10 +326,18 @@ public static class DesktopCell
     /// <summary>
     /// [S-13974] Whether a cell in <paramref name="layout"/> draws its name now: always below or beside the icon; in icon
     /// only while the icon is pointed at (<paramref name="hovered"/>), has the keyboard's focus (<paramref name="focused"/>,
-    /// after keyboard use) or is being renamed (<paramref name="renaming"/>: the box stands where the name would).
+    /// after keyboard use) or is being renamed (<paramref name="renaming"/>: the box stands where the name would). [S-20169] An
+    /// icon a fence holds (<paramref name="held"/>) shows none while pointed at.
     /// </summary>
-    public static bool ShowsName(DesktopIconLayout layout, bool hovered, bool focused, bool renaming)
-        => layout != DesktopIconLayout.IconOnly || hovered || focused || renaming;
+    public static bool ShowsName(DesktopIconLayout layout, bool hovered, bool focused, bool renaming, bool held = false)
+        => layout != DesktopIconLayout.IconOnly || (hovered && !held) || focused || renaming;
+
+    /// <summary>
+    /// [S-20169] Whether pointing at an icon says nothing (owner, 2026-12-22, WR-145: "when showing only the icon in the fence it
+    /// should not show its name when hovering over"): one a fence holds in icon only, neither a name nor a tip. The free
+    /// desktop's icons keep both, and in a fence whose names are drawn the tip keeps what the cell does not say.
+    /// </summary>
+    public static bool Silent(DesktopIconLayout layout, bool held) => held && layout == DesktopIconLayout.IconOnly;
 
     /// <summary>
     /// [S-13974] [S-13975] Whether the name (and its rename box) is drawn past the cell, over the neighbours and above every

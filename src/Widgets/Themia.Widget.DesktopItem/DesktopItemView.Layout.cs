@@ -122,7 +122,7 @@ internal sealed partial class DesktopItemView : IWidgetOverhang
     {
         var renaming = _box is not null;
         var overhangs = DesktopCell.NameOverhangs(NamePlace);
-        var shows = DesktopCell.ShowsName(NamePlace, _hovered || LinkedElsewhere, focused, renaming);
+        var shows = DesktopCell.ShowsName(NamePlace, _hovered || LinkedElsewhere, focused, renaming, held: _config.HeldLook is not null);
         _name.Visibility = renaming ? Visibility.Collapsed : Visibility.Visible;
         _plate.Visibility = renaming ? Visibility.Collapsed : Visibility.Visible;
         _hang.Visibility = overhangs && shows ? Visibility.Visible : Visibility.Collapsed;
