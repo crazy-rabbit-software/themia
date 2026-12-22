@@ -16457,7 +16457,7 @@ view (current bluetooth))". The device items below became the item base; their r
   as the icon face (`ItemView.BuildIcon`, laid by `DesktopCellLayout`): the lead as the icon at the icon size (32, 48, 96;
   a person's monogram round in it, its initials Body Strong, Title and the 40 step; a glyph at the slot's side up to 48),
   the title as its name in Caption on up to two lines, centred below the icon or from its start beside it; icon only draws
-  no name. No other part is drawn; the item's tooltip (else its title) says the rest. The status mark takes no room in a
+  no name. No other part is drawn (but a value where the kind asks, [S-19941]); the item's tooltip (else its title) says the rest. The status mark takes no room in a
   cell. It is at least as many across as a fence's body (two; one of text beside's wide cells, `FenceGrid.MinAcross`), a
   new one its Rows in lines of three (of one for the wide cell). The tile ([S-18646]) stays every other grid's. Tests
   `ItemIconCellTests.S19900_`.
@@ -16470,6 +16470,13 @@ view (current bluetooth))". The device items below became the item base; their r
   taller box the line stays at the top, one cell high. At its least it is as many across as the grid (two; one of text
   beside's wide cells), a new one its Rows' count across. A row list without icon cells stays the kind's own columns (the
   forecast's). Tests `HorizontalListTests.S19940_`.
+- **[S-19941]** **A value in an icon cell**: a kind whose items carry a value (a drive's share, a battery, a process's) asks
+  its icon cells for it (`ItemCells.Icons(size, layout, value: true)`, `ItemIconCell.Value`; off by default: Contacts has
+  none), in the grid and the horizontal list alike. The item's end, a reading's figure and unit or a text and its second,
+  then stands under the name as the cell's second line (Caption, secondary, the name's width and alignment, below the
+  icon or beside it), the name cut on its one line; the cell keeps its size. An item without a value, with a button at its
+  end or with its value left out ([S-16946]) keeps two lines for its name. Icon only draws no value. The tooltip says it on a
+  line after the item's words wherever those do not already. Tests `ItemIconCellTests.S19941_`.
 - **[S-19901]** **A grid's item size** (`ItemMenuLines.IconSize`, the line "Item size": owner, 2026-12-22, WR-119: "Icon size
   should be Item Size"): the desktop's choice as a kind's own setting, Small, Medium, Large, smallest first; a value that is
   none of them is Medium. Tests `ContactsMenuTests.S19914_`.

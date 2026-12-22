@@ -558,9 +558,9 @@ public sealed partial class ItemView : Grid
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(draw);
         Item = item;
-        if (_icon is not null)
+        if (_icon is { } cell)
         {
-            ShowIcon(item, draw);
+            ShowIcon(cell, item, draw);
             return;
         }
 
