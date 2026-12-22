@@ -3,5 +3,5 @@
   "languageRegion.clock": "Muundo wa saa",
   "languageRegion.clock12": "Saa {hours}",
   "languageRegion.clock24": "Saa {hours}",
-  "languageRegion.followWindows": "Mpangilio wa Windows ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

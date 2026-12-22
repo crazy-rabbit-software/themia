@@ -3,5 +3,5 @@
   "languageRegion.clock": "Định dạng giờ",
   "languageRegion.clock12": "{hours} giờ",
   "languageRegion.clock24": "{hours} giờ",
-  "languageRegion.followWindows": "Cài đặt Windows ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

@@ -3,5 +3,5 @@
   "languageRegion.clock": "Формат времени",
   "languageRegion.clock12": "{hours}-часовой",
   "languageRegion.clock24": "{hours}-часовой",
-  "languageRegion.followWindows": "Как в Windows ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

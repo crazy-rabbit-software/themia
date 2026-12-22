@@ -53,6 +53,8 @@ public sealed class SettingOwnershipTests
 
         public Locale WindowsLanguage => Locale.En;
 
+        public bool WindowsDark => false;
+
         public void SetLanguage(AppLanguage language) => State.Preferences.Language = language;
 
         public IAccountsMenuHost? Accounts => null;

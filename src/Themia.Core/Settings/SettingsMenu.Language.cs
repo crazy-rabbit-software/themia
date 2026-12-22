@@ -62,9 +62,6 @@ public static partial class SettingsMenu
         (AppLanguage.Burmese, Str.Settings_Language_Burmese, "Burmese Myanmar my"),
     ];
 
-    /// <summary>[S-2319] Windows' own regional format page, which the formats follow by default (Karpo's <c>RegionSettings</c>).</summary>
-    public static readonly Uri RegionSettings = new("ms-settings:regionformatting");
-
     /// <summary>[S-3536] The Language &amp; region line and its submenu, its value the language that holds.</summary>
     public static SettingsSubmenu Language(ISettingsMenuHost host)
     {
@@ -75,7 +72,7 @@ public static partial class SettingsMenu
         var windows = RegionFormat.Windows ?? RegionFormat.Language(Strings.Current);
         var display = DisplayLanguage(host);
 
-        // [S-3771] [S-2372] Each format offers "Default (…)" first, naming what Windows says (Karpo's §518).
+        // [S-3771] [S-2372] Each format offers "Windows (…)" first, naming what Windows says.
         string Hours(bool use24) => use24 ? Str.LanguageRegion_Clock24.Format(("hours", 24)) : Str.LanguageRegion_Clock12.Format(("hours", 12));
         string Day(WeekStartDay day) => day switch
         {
@@ -88,7 +85,7 @@ public static partial class SettingsMenu
             : $"{Str.WidgetsC_Weather_Settings_Celsius.Text()} (°C)";
 
         // [S-3536] [S-2372] The line says what is in force ("12-hour"), short enough to stand beside its words; while it
-        // follows Windows it says so in Karpo's one form, the very words of its option ("Default (12-hour)", §518).
+        // follows Windows it says so in the one form, the very words of its option ("Windows (12-hour)").
         SettingsChoice Format<T>(string key, Str text, string glyph, T current, string inForce, IReadOnlyList<(T Value, string Text)> options, Action<RegionPreferences, T> set)
             where T : struct, Enum
             => new(key, text.Text(), glyph, [.. options.Select(o =>
@@ -150,10 +147,8 @@ public static partial class SettingsMenu
                 (r, v) => r.Temperature = v),
         };
 
-        // [S-2319] Karpo's Formats card (KarpoMenu.Formats): the formats, Windows' region settings, then under a rule
-        // Reset all, greyed while every format follows Windows; at its head whether they follow Windows or are the user's.
+        // [S-2319] Karpo's Formats card (KarpoMenu.Formats): the formats, then under a rule Reset all, greyed while every format follows Windows; at its head whether they follow Windows or are the user's.
         var follows = region is { Clock: ClockHours.System, WeekStart: FirstWeekday.System, Temperature: TemperatureScale.System };
-        formats.Add(new SettingsCommand(Keys.FormatsRegion, Str.SettingsPages_General_FormatsRegion.Text(), Glyphs.OpenExternal, () => host.About.Open(RegionSettings)));
         formats.Add(new SettingsSeparator(Keys.FormatsReset + "-"));
         formats.Add(new SettingsCommand(Keys.FormatsReset, Str.SettingsPages_General_FormatsReset.Text(), Glyphs.Undo, () =>
         {
@@ -175,7 +170,7 @@ public static partial class SettingsMenu
             new SettingsSubmenu(Keys.Formats, Str.SettingsPages_General_Formats.Text(), Glyphs.DateAndTime, formats)
             {
                 Card = true,
-                Value = follows ? Str.SettingsPages_General_FormatsWindows.Text() : Str.SettingsPages_General_FormatsCustom.Text(),
+                Value = follows ? Str.Common_Windows.Text() : Str.SettingsPages_General_FormatsCustom.Text(),
             },
         };
 
@@ -183,7 +178,7 @@ public static partial class SettingsMenu
     }
 
     /// <summary>
-    /// [S-1109] [S-3536] The app's display language: Windows' own first ("Windows setting (Deutsch)",
+    /// [S-1109] [S-3536] The app's display language: Windows' own first ("Windows (Deutsch)",
     /// naming the language Windows gives Themia), then the thirty in their own words; its submenu has
     /// a box on top that keeps the languages whose name, English name or code holds what is typed. A
     /// pick switches the whole app at once ([S-1110]).
@@ -209,7 +204,7 @@ public static partial class SettingsMenu
         }
 
         var windows = LanguageName(LanguageResolver.Setting(host.WindowsLanguage));
-        // [S-2372] Following Windows it says so, with what that comes to ("Default (English)", Karpo's §518).
+        // [S-2372] Following Windows it says so, with what that comes to ("Windows (English)").
         var spoken = current == AppLanguage.System ? FollowWindows(windows) : LanguageName(current);
         var options = new List<SettingsRadio>(Languages.Length + 1)
         {
@@ -244,8 +239,8 @@ public static partial class SettingsMenu
         return Str.Settings_Language_English.Text();
     }
 
-    /// <summary>[S-3771] [S-2372] "Default (…)", naming what Windows says (Karpo's §518).</summary>
-    private static string FollowWindows(string value) => Str.LanguageRegion_FollowWindows.Format(("value", value));
+    /// <summary>[S-3771] [S-2372] "Windows (…)", naming what Windows gives now: the one wording of what follows Windows.</summary>
+    internal static string FollowWindows(string value) => Str.LanguageRegion_FollowWindows.Format(("value", value));
 
     /// <summary>
     /// [S-3536] Whether a choice's option is kept by what is typed in its submenu's box: its words or

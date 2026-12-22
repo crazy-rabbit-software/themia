@@ -3,5 +3,5 @@
   "languageRegion.clock": "時刻の形式",
   "languageRegion.clock12": "{hours} 時間",
   "languageRegion.clock24": "{hours} 時間",
-  "languageRegion.followWindows": "Windows の設定 ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

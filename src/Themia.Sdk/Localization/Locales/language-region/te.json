@@ -3,5 +3,5 @@
   "languageRegion.clock": "సమయ ఫార్మాట్",
   "languageRegion.clock12": "{hours}-గంటలు",
   "languageRegion.clock24": "{hours}-గంటలు",
-  "languageRegion.followWindows": "Windows సెట్టింగ్ ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

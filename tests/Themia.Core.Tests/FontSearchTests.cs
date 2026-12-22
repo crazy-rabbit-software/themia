@@ -8,7 +8,7 @@ public sealed class FontSearchTests
 {
     private static readonly FontOption[] Presets =
     [
-        new(DesignLook.SystemFont, "System default"),
+        new(DesignLook.SystemFont, "Windows"),
         new(DesignLook.SansFont, "Sans serif"),
         new(DesignLook.SerifFont, "Serif"),
         new(DesignLook.MonoFont, "Monospace"),
@@ -30,7 +30,7 @@ public sealed class FontSearchTests
     public void S6440_lists_the_presets_then_the_installed_families_in_order()
     {
         Assert.Equal(
-            ["System default", "Sans serif", "Serif", "Monospace", .. Installed],
+            ["Windows", "Sans serif", "Serif", "Monospace", .. Installed],
             Labels(All));
     }
 
@@ -67,7 +67,7 @@ public sealed class FontSearchTests
     {
         var options = FontSearch.Options(Presets, Fonts("Arial", "arial", "", "bad;name"), null);
 
-        Assert.Equal(["System default", "Sans serif", "Serif", "Monospace", "Arial"], Labels(options));
+        Assert.Equal(["Windows", "Sans serif", "Serif", "Monospace", "Arial"], Labels(options));
     }
 
     [Theory]
@@ -95,23 +95,23 @@ public sealed class FontSearchTests
     {
         var hits = Labels(FontSearch.Filter(All, "SEG"));
 
-        Assert.Equal(["System default", "Segoe Print", "Segoe UI", "Segoe UI Variable"], hits);
+        Assert.Equal(["Windows", "Segoe Print", "Segoe UI", "Segoe UI Variable"], hits);
     }
 
     [Fact]
     public void S6442_name_prefix_ranks_above_word_prefix_above_anywhere()
     {
-        Assert.Equal(["System default", "Consolas"], Labels(FontSearch.Filter(All, "cons")));
+        Assert.Equal(["Windows", "Consolas"], Labels(FontSearch.Filter(All, "cons")));
 
         // "Consolas" starts with it, "Fira Sans Condensed" has a word starting with it, "Iconic" just contains it.
         var con = Labels(FontSearch.Filter([.. All, new("Iconic", "Iconic")], "con"));
-        Assert.Equal(["System default", "Consolas", "Fira Sans Condensed", "Iconic"], con);
+        Assert.Equal(["Windows", "Consolas", "Fira Sans Condensed", "Iconic"], con);
 
         var mono = Labels(FontSearch.Filter(All, "mono"));
-        Assert.Equal(["System default", "Monospace", "Cascadia Mono", "Noto Sans Mono"], mono);
+        Assert.Equal(["Windows", "Monospace", "Cascadia Mono", "Noto Sans Mono"], mono);
 
         var ans = Labels(FontSearch.Filter(All, "ans"));
-        Assert.Equal(["System default", "Sans serif", "Fira Sans Condensed", "Noto Sans Mono", "Señor Sans"], ans);
+        Assert.Equal(["Windows", "Sans serif", "Fira Sans Condensed", "Noto Sans Mono", "Señor Sans"], ans);
     }
 
     [Fact]
@@ -133,27 +133,27 @@ public sealed class FontSearchTests
     [Fact]
     public void S6442_spaces_may_be_left_out()
     {
-        Assert.Equal(["System default", "Segoe UI", "Segoe UI Variable"], Labels(FontSearch.Filter(All, "segoeui")));
-        Assert.Equal(["System default", "Cascadia Code"], Labels(FontSearch.Filter(All, "cascadiac")));
+        Assert.Equal(["Windows", "Segoe UI", "Segoe UI Variable"], Labels(FontSearch.Filter(All, "segoeui")));
+        Assert.Equal(["Windows", "Cascadia Code"], Labels(FontSearch.Filter(All, "cascadiac")));
     }
 
     [Fact]
     public void S6442_the_system_entry_stays_on_top_when_nothing_else_matches()
     {
-        Assert.Equal(["System default"], Labels(FontSearch.Filter(All, "zzz")));
+        Assert.Equal(["Windows"], Labels(FontSearch.Filter(All, "zzz")));
     }
 
     [Fact]
     public void S6442_the_system_entry_is_not_duplicated_when_it_matches()
     {
-        Assert.Equal(["System default"], Labels(FontSearch.Filter(All, "system")));
+        Assert.Equal(["Windows"], Labels(FontSearch.Filter(All, "windows")));
     }
 
     [Theory]
     [InlineData("cons", "Consolas")]
     [InlineData("seg", "Segoe Print")]
-    [InlineData("system", DesignLook.SystemFont)]
-    [InlineData("SYST", DesignLook.SystemFont)]
+    [InlineData("windows", DesignLook.SystemFont)]
+    [InlineData("WIND", DesignLook.SystemFont)]
     public void S6442_enter_picks_the_best_match_not_the_pinned_default(string query, string value)
         => Assert.Equal(value, FontSearch.Best(All, query)?.Value);
 

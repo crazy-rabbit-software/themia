@@ -3,5 +3,5 @@
   "languageRegion.clock": "সময়ের ফরম্যাট",
   "languageRegion.clock12": "{hours}-ঘণ্টা",
   "languageRegion.clock24": "{hours}-ঘণ্টা",
-  "languageRegion.followWindows": "Windows সেটিং ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

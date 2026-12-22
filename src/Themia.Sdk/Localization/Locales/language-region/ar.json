@@ -3,5 +3,5 @@
   "languageRegion.clock": "تنسيق الوقت",
   "languageRegion.clock12": "{hours} ساعة",
   "languageRegion.clock24": "{hours} ساعة",
-  "languageRegion.followWindows": "إعداد Windows ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

@@ -389,7 +389,7 @@ public static class SettingsTransfer
         string Px(double value) => Strings.Format(locale, Str.Shell_Transfer_Px, ("value", LocaleFormat.Number(locale, value, value % 1 == 0 ? 0 : 1)));
         string Percent(double value) => LocaleFormat.Percent(locale, Math.Round(value * 100));
         string Ms(double ms) => Strings.Format(locale, Str.Shell_Transfer_Ms, ("value", LocaleFormat.Integer(locale, (long)Math.Round(ms))));
-        string Font(string family) => family == "system" ? Strings.Get(locale, Str.Shell_Appearance_SystemFont) : family;
+        string Font(string family) => family == "system" ? Strings.Get(locale, Str.Common_Windows) : family;
         string OnOff(bool on) => Strings.Get(locale, on ? Str.Toggle_On : Str.Toggle_Off);
 
         // [S-6560] A fill choice in words: the theme's, transparent, or its colour and opacity.

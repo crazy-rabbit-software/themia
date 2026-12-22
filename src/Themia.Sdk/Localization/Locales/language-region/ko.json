@@ -3,5 +3,5 @@
   "languageRegion.clock": "시간 형식",
   "languageRegion.clock12": "{hours}시간",
   "languageRegion.clock24": "{hours}시간",
-  "languageRegion.followWindows": "Windows 설정({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

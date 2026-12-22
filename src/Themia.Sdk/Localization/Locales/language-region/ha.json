@@ -3,5 +3,5 @@
   "languageRegion.clock": "Tsarin lokaci",
   "languageRegion.clock12": "Awa {hours}",
   "languageRegion.clock24": "Awa {hours}",
-  "languageRegion.followWindows": "Saitin Windows ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

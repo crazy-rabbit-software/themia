@@ -65,6 +65,8 @@ public sealed partial class SettingsMenuTests
 
         public Locale WindowsLanguage { get; set; } = Locale.De;
 
+        public bool WindowsDark { get; set; }
+
         public IAccountsMenuHost? Accounts { get; set; } = new FakeAccounts();
 
         public List<AppLanguage> LanguagesSet { get; } = [];
@@ -403,7 +405,13 @@ public sealed partial class SettingsMenuTests
 
         var accent = At<SettingsColour>(host, "appearance", "appearance/theme", "appearance/theme/accent");
         Assert.True(accent.DefaultIsWindowsAccent);
-        Assert.Equal(Str.Shell_Appearance_WindowsAccent.Text(), accent.DefaultText);
+        Assert.Equal("Windows", accent.DefaultText);
+
+        // [S-2372] What follows Windows is named so, with what Windows gives now.
+        host.State.Design.Theme = AppTheme.System;
+        host.WindowsDark = true;
+        Assert.Equal("Windows (Dark)", At<SettingsChoice>(host, "appearance", "appearance/theme", "appearance/theme/theme").Value);
+        Assert.Equal("Windows", SettingsMenu.FontName(Widgets.DesignLook.SystemFont));
     }
 
     [Fact]

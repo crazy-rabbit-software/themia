@@ -113,7 +113,7 @@ public static partial class SettingsMenu
         => new(key, Str.SettingsPages_Look_Surfaces.Text(), Glyphs.Surface,
         [
             TokenChoice(host, key + "/innerSurface", Str.SettingsPages_Look_InnerSurface, Glyphs.Surface,
-                [(InnerSurface.Theme, Str.SettingsPages_Look_SurfaceWindows), (InnerSurface.Vibrant, Str.SettingsPages_Look_SurfaceVibrant)],
+                [(InnerSurface.Theme, Str.Common_Windows), (InnerSurface.Vibrant, Str.SettingsPages_Look_SurfaceVibrant)],
                 t => t.InnerSurface, (t, v) => t.InnerSurface = v),
             TokenSlider(host, key, "innerFill", Str.SettingsPages_Look_InnerFill, Glyphs.Opacity, Percent),
             TokenSlider(host, key, "innerHover", Str.SettingsPages_Look_InnerHover, Glyphs.Opacity, Percent),
@@ -190,7 +190,7 @@ public static partial class SettingsMenu
     {
         var design = host.State.Design;
         var theme = Choice(host, key + "/theme", Str.Settings_Theme_Label.Text(), Glyphs.Theme,
-            [(AppTheme.System, Str.Shell_Appearance_UseSystem.Text()), (AppTheme.Light, Str.Settings_Theme_Light.Text()), (AppTheme.Dark, Str.Settings_Theme_Dark.Text())],
+            [(AppTheme.System, FollowWindows((host.WindowsDark ? Str.Settings_Theme_Dark : Str.Settings_Theme_Light).Text())), (AppTheme.Light, Str.Settings_Theme_Light.Text()), (AppTheme.Dark, Str.Settings_Theme_Dark.Text())],
             design.Theme, (s, v) => s.Design.Theme = v);
 
         List<SettingsLine> lines =
@@ -198,7 +198,7 @@ public static partial class SettingsMenu
             theme,
             new SettingsSeparator(key + "/-colours"),
             new SettingsColour(key + "/accent", Str.Shell_Appearance_Accent.Text(), design.PrimaryColor,
-                v => host.Mutate(s => s.Design.PrimaryColor = v), Str.Shell_Appearance_WindowsAccent.Text(), ColorPresets.Windows) { DefaultIsWindowsAccent = true },
+                v => host.Mutate(s => s.Design.PrimaryColor = v), Str.Common_Windows.Text(), ColorPresets.Windows) { DefaultIsWindowsAccent = true },
 
             // [S-6568] The widget background: the Windows card, none, or a colour at an opacity. Its
             // group says whose: "Background" here, as on the page's group, so the words fit the menu.
@@ -298,7 +298,7 @@ public static partial class SettingsMenu
     /// <summary>[S-826] The four font presets, under their names in the UI's language, before the installed families.</summary>
     public static IReadOnlyList<FontOption> FontPresets() =>
     [
-        new(DesignLook.SystemFont, Str.Shell_Appearance_SystemFont.Text()),
+        new(DesignLook.SystemFont, Str.Common_Windows.Text()),
         new(DesignLook.SansFont, Str.Shell_Appearance_SansFont.Text()),
         new(DesignLook.SerifFont, Str.Settings_Font_Serif.Text()),
         new(DesignLook.MonoFont, Str.Settings_Font_Mono.Text()),

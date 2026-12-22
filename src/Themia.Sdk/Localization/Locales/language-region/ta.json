@@ -3,5 +3,5 @@
   "languageRegion.clock": "நேர வடிவம்",
   "languageRegion.clock12": "{hours}-மணிநேரம்",
   "languageRegion.clock24": "{hours}-மணிநேரம்",
-  "languageRegion.followWindows": "Windows அமைப்பு ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }

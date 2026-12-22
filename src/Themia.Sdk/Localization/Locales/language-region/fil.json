@@ -3,5 +3,5 @@
   "languageRegion.clock": "Format ng oras",
   "languageRegion.clock12": "{hours}-oras",
   "languageRegion.clock24": "{hours}-oras",
-  "languageRegion.followWindows": "Setting ng Windows ({value})"
+  "languageRegion.followWindows": "Windows ({value})"
 }
