@@ -36,4 +36,13 @@ public interface IDesktopIconView
     /// ([S-5549]: <see cref="ItemDrag.StartAsync"/>).
     /// </summary>
     void DragOut(PointerPoint point);
+
+    /// <summary>
+    /// [S-20222] While a move carries the icon it is drawn in <paramref name="held"/>, the look of what it is over now (a fence's
+    /// own, or the desktop's on the free desktop), in place of the look its config and the host say; null ends it.
+    /// </summary>
+    void PreviewLook(HeldIconLook? held);
 }
+
+/// <summary>[S-20222] What an icon a move carries is drawn in: the look, and the surface of Themia's it is over (null: the wallpaper).</summary>
+public sealed record HeldIconLook(Themia.Sdk.DesktopLook Look, IconSurface? Ground);
