@@ -127,7 +127,6 @@
           "scale": 1,
           "config": {
             "kind": "recentFiles",
-            "rows": 6,
             "density": "Regular"
           }
         },
