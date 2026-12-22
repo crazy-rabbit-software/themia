@@ -17885,6 +17885,9 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   it (`FenceCells.InContent`, `Snap`). With no bar a fence is moved in edit mode: a press in its body begins the lasso. Tests `FenceGridTests.S20291_`.
 - **[S-20292]** **Rolled up at the foot** the head stays where it was: the card keeps its bottom edge and lets down upwards. Tests
   `FenceGridTests.S20292_`.
+- **[S-20510]** **Rolled up, a card is painted where it is hit**: its head's rows of its stored box, at the foot with the head at the bottom
+  (`FenceCells.Painted`). Before, the desktop fitted the box to the head's height first and drew such a card at the top of its box, while
+  clicks and drops found it at the foot. Tests `RollUpsTests.S20510_`; `--check desk-select`.
 - **[S-20293]** **Its settings**, last of the kind's own on the Layout tab, once for the page of several (`ListLayoutLines.Head`, added by
   the host to every `IHeaded` kind; `SharedSettings.HeadPlacement`, `HeadRollUp`, `HeadPeek`): **Title bar** (Top, Bottom, Hidden; never "Header",
   a widget's name), **Roll up on click** (greyed while hidden: "The title bar is hidden.") and, while that is on, **Open on hover**. Tests `HeadedConfigTests.S20293_`, `RollUpsTests.S20293_`, `SharedSettingsTests.S11752_`, `S11753_`.
