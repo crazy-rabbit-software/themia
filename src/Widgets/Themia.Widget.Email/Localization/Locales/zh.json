@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "复制主题",
   "ctxMenu.reply": "回复",
   "email.folder.label": "文件夹",
-  "styles.email.compact": "紧凑列表",
-  "styles.email.list": "带预览的列表",
-  "styles.email.table": "表格",
   "widgetsA.catalog.mail.description": "来自 Outlook、Gmail 或任意邮件服务器的最新邮件",
   "widgetsA.catalog.mail.label": "邮件",
   "widgetsB.email.compose": "写邮件",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "标记为未读",
   "widgetsB.email.moveToJunk": "移到垃圾邮件",
   "widgetsB.email.noReplyAddress": "没有可答复的地址。",
-  "widgetsB.email.sortNewestTip": "最新的在前。单击以最早的在前显示",
-  "widgetsB.email.sortOldestTip": "最早的在前。单击以最新的在前显示",
-  "widgetsB.settings.email.columnsNote": "窄小组件会先省略预览、帐户和日期。",
-  "widgetsB.settings.email.showAccount.label": "显示帐户",
-  "widgetsB.settings.email.showSubject": "显示主题",
   "widgetsB.time.dateTime": "{date} {time}",
   "email.setup.sentence": "添加帐户以显示你的邮件"
 }

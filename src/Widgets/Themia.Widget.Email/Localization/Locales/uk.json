@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Копіювати тему",
   "ctxMenu.reply": "Відповісти",
   "email.folder.label": "Папка",
-  "styles.email.compact": "Компактний список",
-  "styles.email.list": "Список із попереднім переглядом",
-  "styles.email.table": "Таблиця",
   "widgetsA.catalog.mail.description": "Останні листи з Outlook, Gmail або будь-якого поштового сервера",
   "widgetsA.catalog.mail.label": "Пошта",
   "widgetsB.email.compose": "Написати лист",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Позначити як непрочитане",
   "widgetsB.email.moveToJunk": "Перемістити до спаму",
   "widgetsB.email.noReplyAddress": "Немає адреси для відповіді.",
-  "widgetsB.email.sortNewestTip": "Спершу нові. Клацни, щоб спершу показати старі",
-  "widgetsB.email.sortOldestTip": "Спершу старі. Клацни, щоб спершу показати нові",
-  "widgetsB.settings.email.columnsNote": "Вузький віджет спершу прибирає попередній перегляд, обліковий запис і дату.",
-  "widgetsB.settings.email.showAccount.label": "Показувати обліковий запис",
-  "widgetsB.settings.email.showSubject": "Показувати тему",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Додай обліковий запис, щоб показати свою пошту"
 }

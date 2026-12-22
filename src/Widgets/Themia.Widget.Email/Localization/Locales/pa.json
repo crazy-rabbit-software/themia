@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "ਵਿਸ਼ਾ ਕਾਪੀ ਕਰੋ",
   "ctxMenu.reply": "ਜਵਾਬ ਦਿਓ",
   "email.folder.label": "ਫੋਲਡਰ",
-  "styles.email.compact": "ਸੰਖੇਪ ਸੂਚੀ",
-  "styles.email.list": "ਝਲਕ ਵਾਲੀ ਸੂਚੀ",
-  "styles.email.table": "ਸਾਰਣੀ",
   "widgetsA.catalog.mail.description": "Outlook, Gmail ਜਾਂ ਕਿਸੇ ਵੀ ਮੇਲ ਸਰਵਰ ਤੋਂ ਹਾਲੀਆ ਸੁਨੇਹੇ",
   "widgetsA.catalog.mail.label": "ਮੇਲ",
   "widgetsB.email.compose": "ਈਮੇਲ ਲਿਖੋ",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "ਨਾ-ਪੜ੍ਹਿਆ ਵਜੋਂ ਨਿਸ਼ਾਨ ਲਾਓ",
   "widgetsB.email.moveToJunk": "ਜੰਕ ਵਿੱਚ ਭੇਜੋ",
   "widgetsB.email.noReplyAddress": "ਜਵਾਬ ਦੇਣ ਲਈ ਕੋਈ ਪਤਾ ਨਹੀਂ ਹੈ।",
-  "widgetsB.email.sortNewestTip": "ਨਵੇਂ ਪਹਿਲਾਂ। ਪੁਰਾਣੇ ਪਹਿਲਾਂ ਦਿਖਾਉਣ ਲਈ ਕਲਿੱਕ ਕਰੋ",
-  "widgetsB.email.sortOldestTip": "ਪੁਰਾਣੇ ਪਹਿਲਾਂ। ਨਵੇਂ ਪਹਿਲਾਂ ਦਿਖਾਉਣ ਲਈ ਕਲਿੱਕ ਕਰੋ",
-  "widgetsB.settings.email.columnsNote": "ਤੰਗ ਵਿਜੇਟ ਪਹਿਲਾਂ ਝਲਕ, ਖਾਤਾ ਅਤੇ ਮਿਤੀ ਹਟਾਉਂਦਾ ਹੈ।",
-  "widgetsB.settings.email.showAccount.label": "ਖਾਤਾ ਦਿਖਾਓ",
-  "widgetsB.settings.email.showSubject": "ਵਿਸ਼ਾ ਦਿਖਾਓ",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "ਆਪਣੀ ਮੇਲ ਦਿਖਾਉਣ ਲਈ ਖਾਤਾ ਜੋੜੋ"
 }

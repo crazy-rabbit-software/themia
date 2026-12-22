@@ -64,8 +64,8 @@ public sealed class EmailMenuTests
         Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text()], Build(table).StyleLines.Select(l => l.Text));
         Assert.Equal(all, Shows(table, Build(table)));
 
-        // It goes where the subject goes.
-        var moved = new EmailConfig { PartOrder = [ItemPart.End, ItemPart.Subtitle] };
+        // It goes where the subject goes: a table's columns, whose order is the user's ([S-20371]).
+        var moved = new EmailConfig { Style = ItemStyle.Table, PartOrder = [ItemPart.End, ItemPart.Subtitle] };
         Assert.Equal(["Date", "Subject", "Preview", "Icon", "From", "Account"], Shows(moved, Build(moved)));
     }
 
@@ -89,8 +89,8 @@ public sealed class EmailMenuTests
     [Fact]
     public void S20116_a_press_on_the_previews_box_sets_the_one_stored_value_and_the_parts_move_past_it()
     {
-        var config = new EmailConfig();
-        SettingsItem Row(string text) => Assert.IsType<SettingsItem>(Line(Line(Build(config).StyleLines, Str.Items_Parts.Text()).Children!, text));
+        var config = new EmailConfig { Style = ItemStyle.Table };
+        SettingsItem Row(string text) => Assert.IsType<SettingsItem>(Line(Line(Build(config).StyleLines, Str.Items_Columns.Text()).Children!, text));
 
         // [S-19015] Off on a new card.
         Assert.False(PartRules.Shows(config, EmailDetail.Preview));
@@ -125,6 +125,18 @@ public sealed class EmailMenuTests
         Assert.Equal(ItemStyle.ColumnList, ((IItemList)config).Arrangement);
         config.Style = ItemStyle.Grid;
         Assert.Equal((ItemStyle.Grid, ItemCells.Base), (((IItemList)config).Arrangement, config.Cells()));
+    }
+
+    [Fact]
+    public void S7512_S20373_with_no_account_chosen_there_is_no_folder_to_pick()
+    {
+        foreach (var (config, accounts) in new[] { (new EmailConfig(), []), (new EmailConfig { AccountIds = ["gone"] }, Mail) })
+        {
+            var lines = new WidgetMenuLines(() => { });
+            EmailMenu.Lines(lines, config, accounts);
+            Assert.Equal([Str.WidgetUi_AccountsLabel.Text()], lines.Lines.Select(l => l.Text));
+            Assert.NotEmpty(lines.StyleLines);
+        }
     }
 
     [Fact]

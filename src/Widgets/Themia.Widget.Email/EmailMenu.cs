@@ -32,14 +32,18 @@ internal static class EmailMenu
         ArgumentNullException.ThrowIfNull(accounts);
 
         menu.Lines.Add(AccountMenuLines.Of(menu, email, accounts));
-        menu.Lines.Add(SettingsLine.Separator);
 
         // [S-19992] The Layout tab: every list's lines (root [S-19927]), [S-20116] the preview right under the
         // subject, whose line it ends.
         ListLayoutLines.Add(menu, email, MailSpec.Parts, MailSpec.PartName,
             ItemMenuLines.Details<EmailDetail, EmailDetails>(menu, email, static _ => ItemPart.Subtitle));
 
-        menu.Lines.Add(menu.Choice(Glyphs.Folder, EmailStr.Email_Folder_Label.Text(),
-            [.. EmailFolders.Listable.Select(f => (f, f.Label()))], email.Folder, value => email.Folder = value));
+        // [S-20373] A folder of nothing is nothing to choose.
+        if (AccountMenuLines.Feeds(email.EffectiveAccountIds, accounts))
+        {
+            menu.Lines.Add(SettingsLine.Separator);
+            menu.Lines.Add(menu.Choice(Glyphs.Folder, EmailStr.Email_Folder_Label.Text(),
+                [.. EmailFolders.Listable.Select(f => (f, f.Label()))], email.Folder, value => email.Folder = value));
+        }
     }
 }

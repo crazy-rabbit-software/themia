@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "വിഷയം പകർത്തുക",
   "ctxMenu.reply": "മറുപടി",
   "email.folder.label": "ഫോൾഡർ",
-  "styles.email.compact": "ഒതുക്കമുള്ള ലിസ്റ്റ്",
-  "styles.email.list": "പ്രിവ്യൂ ഉള്ള ലിസ്റ്റ്",
-  "styles.email.table": "പട്ടിക",
   "widgetsA.catalog.mail.description": "Outlook, Gmail അല്ലെങ്കിൽ ഏത് മെയിൽ സെർവറിൽ നിന്നുമുള്ള സമീപകാല സന്ദേശങ്ങൾ",
   "widgetsA.catalog.mail.label": "മെയിൽ",
   "widgetsB.email.compose": "ഇമെയിൽ എഴുതുക",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "വായിക്കാത്തതായി അടയാളപ്പെടുത്തുക",
   "widgetsB.email.moveToJunk": "ജങ്കിലേക്ക് നീക്കുക",
   "widgetsB.email.noReplyAddress": "മറുപടി നൽകാൻ വിലാസമില്ല.",
-  "widgetsB.email.sortNewestTip": "ഏറ്റവും പുതിയത് ആദ്യം. പഴയത് ആദ്യം കാണിക്കാൻ ക്ലിക്ക് ചെയ്യുക",
-  "widgetsB.email.sortOldestTip": "ഏറ്റവും പഴയത് ആദ്യം. പുതിയത് ആദ്യം കാണിക്കാൻ ക്ലിക്ക് ചെയ്യുക",
-  "widgetsB.settings.email.columnsNote": "ഇടുങ്ങിയ വിജറ്റ് ആദ്യം പ്രിവ്യൂ, അക്കൗണ്ട്, തീയതി എന്നിവ ഒഴിവാക്കുന്നു.",
-  "widgetsB.settings.email.showAccount.label": "അക്കൗണ്ട് കാണിക്കുക",
-  "widgetsB.settings.email.showSubject": "വിഷയം കാണിക്കുക",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "നിങ്ങളുടെ മെയിൽ കാണിക്കാൻ ഒരു അക്കൗണ്ട് ചേർക്കുക"
 }

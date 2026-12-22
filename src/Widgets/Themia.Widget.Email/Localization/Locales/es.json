@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Copiar asunto",
   "ctxMenu.reply": "Responder",
   "email.folder.label": "Carpeta",
-  "styles.email.compact": "Lista compacta",
-  "styles.email.list": "Lista con vista previa",
-  "styles.email.table": "Tabla",
   "widgetsA.catalog.mail.description": "Mensajes recientes de Outlook, Gmail o cualquier servidor de correo",
   "widgetsA.catalog.mail.label": "Correo",
   "widgetsB.email.compose": "Escribir correo",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Marcar como no leído",
   "widgetsB.email.moveToJunk": "Mover a correo no deseado",
   "widgetsB.email.noReplyAddress": "No hay ninguna dirección a la que responder.",
-  "widgetsB.email.sortNewestTip": "Más recientes primero. Haz clic para ver los más antiguos primero",
-  "widgetsB.email.sortOldestTip": "Más antiguos primero. Haz clic para ver los más recientes primero",
-  "widgetsB.settings.email.columnsNote": "Un widget estrecho quita primero la vista previa, la cuenta y la fecha.",
-  "widgetsB.settings.email.showAccount.label": "Mostrar cuenta",
-  "widgetsB.settings.email.showSubject": "Mostrar asunto",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Añade una cuenta para ver tu correo"
 }

@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Kopyahin ang subject",
   "ctxMenu.reply": "Sumagot",
   "email.folder.label": "Folder",
-  "styles.email.compact": "Siksik na listahan",
-  "styles.email.list": "Listahan na may preview",
-  "styles.email.table": "Talahanayan",
   "widgetsA.catalog.mail.description": "Mga kamakailang mensahe mula sa Outlook, Gmail o anumang mail server",
   "widgetsA.catalog.mail.label": "Mail",
   "widgetsB.email.compose": "Sumulat ng email",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Markahan bilang hindi pa nabasa",
   "widgetsB.email.moveToJunk": "Ilipat sa Junk",
   "widgetsB.email.noReplyAddress": "Walang address na masasagot.",
-  "widgetsB.email.sortNewestTip": "Pinakabago muna. I-click para ipakita ang pinakaluma muna",
-  "widgetsB.email.sortOldestTip": "Pinakaluma muna. I-click para ipakita ang pinakabago muna",
-  "widgetsB.settings.email.columnsNote": "Unang inaalis ng makitid na widget ang preview, account at petsa.",
-  "widgetsB.settings.email.showAccount.label": "Ipakita ang account",
-  "widgetsB.settings.email.showSubject": "Ipakita ang subject",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Magdagdag ng account para ipakita ang iyong mail"
 }

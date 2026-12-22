@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Copia oggetto",
   "ctxMenu.reply": "Rispondi",
   "email.folder.label": "Cartella",
-  "styles.email.compact": "Elenco compatto",
-  "styles.email.list": "Elenco con anteprima",
-  "styles.email.table": "Tabella",
   "widgetsA.catalog.mail.description": "Messaggi recenti da Outlook, Gmail o qualsiasi server di posta",
   "widgetsA.catalog.mail.label": "Posta",
   "widgetsB.email.compose": "Scrivi email",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Segna come da leggere",
   "widgetsB.email.moveToJunk": "Sposta in Posta indesiderata",
   "widgetsB.email.noReplyAddress": "Non c’è un indirizzo a cui rispondere.",
-  "widgetsB.email.sortNewestTip": "Prima i più recenti. Fai clic per mostrare prima i meno recenti",
-  "widgetsB.email.sortOldestTip": "Prima i meno recenti. Fai clic per mostrare prima i più recenti",
-  "widgetsB.settings.email.columnsNote": "Un widget stretto toglie prima anteprima, account e data.",
-  "widgetsB.settings.email.showAccount.label": "Mostra account",
-  "widgetsB.settings.email.showSubject": "Mostra oggetto",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Aggiungi un account per vedere la tua posta"
 }

@@ -1,16 +1,8 @@
 {
-  "$englishOnly": [
-    "widgetsB.email.menu.columns",
-    "email.columnTitles"
-  ],
   "ctxMenu.archive": "Archive",
   "ctxMenu.copySubject": "Copy subject",
   "ctxMenu.reply": "Reply",
-  "email.columnTitles": "Column titles",
   "email.folder.label": "Folder",
-  "styles.email.compact": "Compact list",
-  "styles.email.list": "List with preview",
-  "styles.email.table": "Table",
   "widgetsA.catalog.mail.description": "Recent messages from Outlook, Gmail or any mail server",
   "widgetsA.catalog.mail.label": "Mail",
   "widgetsB.email.compose": "Write email",
@@ -23,12 +15,6 @@
   "widgetsB.email.markUnread": "Mark as unread",
   "widgetsB.email.moveToJunk": "Move to Junk",
   "widgetsB.email.noReplyAddress": "There is no address to reply to.",
-  "widgetsB.email.sortNewestTip": "Newest first. Click to show oldest first",
-  "widgetsB.email.sortOldestTip": "Oldest first. Click to show newest first",
-  "widgetsB.settings.email.columnsNote": "A narrow widget drops preview, account and date first.",
-  "widgetsB.settings.email.showAccount.label": "Show account",
-  "widgetsB.settings.email.showSubject": "Show subject",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "widgetsB.email.menu.columns": "Columns",
   "email.setup.sentence": "Add an account to show your mail"
 }

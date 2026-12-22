@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "نسخ الموضوع",
   "ctxMenu.reply": "رد",
   "email.folder.label": "المجلد",
-  "styles.email.compact": "قائمة مضغوطة",
-  "styles.email.list": "قائمة مع معاينة",
-  "styles.email.table": "جدول",
   "widgetsA.catalog.mail.description": "أحدث الرسائل من Outlook أو Gmail أو أي خادم بريد",
   "widgetsA.catalog.mail.label": "البريد",
   "widgetsB.email.compose": "كتابة بريد إلكتروني",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "وضع علامة كغير مقروءة",
   "widgetsB.email.moveToJunk": "نقل إلى البريد العشوائي",
   "widgetsB.email.noReplyAddress": "لا يوجد عنوان للرد عليه.",
-  "widgetsB.email.sortNewestTip": "الأحدث أولًا. انقر لعرض الأقدم أولًا",
-  "widgetsB.email.sortOldestTip": "الأقدم أولًا. انقر لعرض الأحدث أولًا",
-  "widgetsB.settings.email.columnsNote": "الأداة الضيقة تحذف المعاينة والحساب والتاريخ أولًا.",
-  "widgetsB.settings.email.showAccount.label": "إظهار الحساب",
-  "widgetsB.settings.email.showSubject": "إظهار الموضوع",
   "widgetsB.time.dateTime": "{date}، {time}",
   "email.setup.sentence": "أضف حسابًا لعرض بريدك"
 }

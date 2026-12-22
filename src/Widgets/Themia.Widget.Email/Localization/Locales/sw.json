@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Nakili mada",
   "ctxMenu.reply": "Jibu",
   "email.folder.label": "Folda",
-  "styles.email.compact": "Orodha fupi",
-  "styles.email.list": "Orodha yenye onyesho la kukagua",
-  "styles.email.table": "Jedwali",
   "widgetsA.catalog.mail.description": "Jumbe za hivi karibuni kutoka Outlook, Gmail au seva yoyote ya barua",
   "widgetsA.catalog.mail.label": "Barua",
   "widgetsB.email.compose": "Andika barua pepe",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Weka alama kuwa haijasomwa",
   "widgetsB.email.moveToJunk": "Hamishia kwenye Taka",
   "widgetsB.email.noReplyAddress": "Hakuna anwani ya kujibu.",
-  "widgetsB.email.sortNewestTip": "Mpya kwanza. Bofya ili kuonyesha za zamani kwanza",
-  "widgetsB.email.sortOldestTip": "Za zamani kwanza. Bofya ili kuonyesha mpya kwanza",
-  "widgetsB.settings.email.columnsNote": "Wijeti nyembamba huondoa onyesho la kuchungulia, akaunti na tarehe kwanza.",
-  "widgetsB.settings.email.showAccount.label": "Onyesha akaunti",
-  "widgetsB.settings.email.showSubject": "Onyesha mada",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Ongeza akaunti ili kuonyesha barua pepe zako"
 }

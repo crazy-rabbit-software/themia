@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Copier l’objet",
   "ctxMenu.reply": "Répondre",
   "email.folder.label": "Dossier",
-  "styles.email.compact": "Liste compacte",
-  "styles.email.list": "Liste avec aperçu",
-  "styles.email.table": "Tableau",
   "widgetsA.catalog.mail.description": "Messages récents d’Outlook, de Gmail ou de tout serveur de courrier",
   "widgetsA.catalog.mail.label": "Courrier",
   "widgetsB.email.compose": "Écrire un e-mail",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Marquer comme non lu",
   "widgetsB.email.moveToJunk": "Déplacer vers Courrier indésirable",
   "widgetsB.email.noReplyAddress": "Il n’y a pas d’adresse à laquelle répondre.",
-  "widgetsB.email.sortNewestTip": "Plus récents d’abord. Cliquez pour afficher les plus anciens d’abord",
-  "widgetsB.email.sortOldestTip": "Plus anciens d’abord. Cliquez pour afficher les plus récents d’abord",
-  "widgetsB.settings.email.columnsNote": "Un widget étroit masque d'abord l'aperçu, le compte et la date.",
-  "widgetsB.settings.email.showAccount.label": "Afficher le compte",
-  "widgetsB.settings.email.showSubject": "Afficher l’objet",
   "widgetsB.time.dateTime": "{date} à {time}",
   "email.setup.sentence": "Ajoutez un compte pour afficher vos e-mails"
 }

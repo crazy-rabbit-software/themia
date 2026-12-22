@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "複製主旨",
   "ctxMenu.reply": "回覆",
   "email.folder.label": "資料夾",
-  "styles.email.compact": "精簡清單",
-  "styles.email.list": "含預覽的清單",
-  "styles.email.table": "表格",
   "widgetsA.catalog.mail.description": "來自 Outlook、Gmail 或任何郵件伺服器的最新郵件",
   "widgetsA.catalog.mail.label": "郵件",
   "widgetsB.email.compose": "撰寫郵件",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "標示為未讀取",
   "widgetsB.email.moveToJunk": "移至垃圾郵件",
   "widgetsB.email.noReplyAddress": "沒有可回覆的位址。",
-  "widgetsB.email.sortNewestTip": "最新的在前。按一下改為最舊的在前",
-  "widgetsB.email.sortOldestTip": "最舊的在前。按一下改為最新的在前",
-  "widgetsB.settings.email.columnsNote": "窄的小工具會先省略預覽、帳戶和日期。",
-  "widgetsB.settings.email.showAccount.label": "顯示帳戶",
-  "widgetsB.settings.email.showSubject": "顯示主旨",
   "widgetsB.time.dateTime": "{date} {time}",
   "email.setup.sentence": "新增帳戶以顯示你的郵件"
 }

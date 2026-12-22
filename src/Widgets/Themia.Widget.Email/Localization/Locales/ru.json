@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Копировать тему",
   "ctxMenu.reply": "Ответить",
   "email.folder.label": "Папка",
-  "styles.email.compact": "Компактный список",
-  "styles.email.list": "Список с предпросмотром",
-  "styles.email.table": "Таблица",
   "widgetsA.catalog.mail.description": "Последние письма из Outlook, Gmail или любого почтового сервера",
   "widgetsA.catalog.mail.label": "Почта",
   "widgetsB.email.compose": "Написать письмо",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Пометить как непрочитанное",
   "widgetsB.email.moveToJunk": "В нежелательную почту",
   "widgetsB.email.noReplyAddress": "Нет адреса для ответа.",
-  "widgetsB.email.sortNewestTip": "Сначала новые. Щелкните, чтобы показать сначала старые",
-  "widgetsB.email.sortOldestTip": "Сначала старые. Щелкните, чтобы показать сначала новые",
-  "widgetsB.settings.email.columnsNote": "Узкий виджет сначала скрывает предпросмотр, учетную запись и дату.",
-  "widgetsB.settings.email.showAccount.label": "Показывать учетную запись",
-  "widgetsB.settings.email.showSubject": "Показывать тему",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Добавьте учётную запись, чтобы видеть почту"
 }
