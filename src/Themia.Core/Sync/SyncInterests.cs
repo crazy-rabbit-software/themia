@@ -85,7 +85,7 @@ public sealed record SyncInterests(
 
         foreach (var f in Feeds)
         {
-            text.Append("f|").Append(f.Url).Append('|').Append(f.MaxItems).Append('|').Append(f.Interval.Ticks).Append('#');
+            text.Append("f|").Append(f.Url).Append('|').Append(f.Interval.Ticks).Append('#');
         }
 
         foreach (var w in Weather)

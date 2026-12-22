@@ -8,7 +8,7 @@ the SDK's `SiteIcons`), the feed sync ([S-2661], `IWidgetHost.Feeds`) and the pa
 `FeedParser`).
 
 Owning files: everything in this folder: `RssModule.cs` (descriptor, view factory, JSON context),
-`RssConfig.cs` (the feeds, the cap, the fields; an `IKitConfig`), `RssSpec.cs` (the kit spec, a feed
+`RssConfig.cs` (the feeds, the fields; an `IKitConfig`), `RssSpec.cs` (the kit spec, a feed
 entry as a kit item, a headline's actions), `FeedAggregate.cs` (the merge, the outcomes,
 the title), `RssView.cs` (a kit view over its `FeedSource` on `IWidgetHost.Feeds`, and its status's
 stale rule), `RssMenu.cs` (its properties-menu lines, from `KitMenuLines`), `Preview/` (Debug renders: `--state
@@ -18,8 +18,8 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
 
 - **[S-1302]** Rss reads several feeds (`RssConfig.Feeds`, up to 12, the menu's list ([S-7510]), each
   address checked as it is typed), fetched in parallel through the shared cache and merged
-  (`FeedAggregate.Merge`, classic S-30): newest first, undated last in arrival order, capped at
-  `MaxItems` across all feeds. Repeated and blank addresses fold; refused ones are not fetched. A
+  (`FeedAggregate.Merge`, classic S-30): newest first, undated last in arrival order, none cut
+  ([S-20014]). Repeated and blank addresses fold; refused ones are not fetched. A
   feed that fails while others answer is a partial refresh: the status's problem glyph ([S-12481]), one tooltip
   line per failed feed ("Tech Daily: Couldn't connect · updated 10:42", [S-7042]; classic S-34/S-35); all failing shows every reason; every feed answering with
   no items is "This feed has no articles" once, not that reason per feed ([S-7040]). Header title (S-04): the
@@ -35,9 +35,15 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   other list widgets as well."; WR-124: "the amount visible is always just dictated by the size of the container/widget."): an
   `IListLayout` of one kind, its rows, so its Layout tab has no "List type" (root [S-19926]) but **Density** and its Details
   card (`ListLayoutLines`, `PartLines`). It stores no rows (`ICardRows`, root [S-19929]): a new card stands five headlines and
-  its size decides how many are seen; the last it reaches is cut by its foot and the rest scroll in. **Articles**
-  ([S-1302]) is how many the feeds are read for and kept, not how many the card shows, and stays. Tests
+  its size decides how many are seen; the last it reaches is cut by its foot and the rest scroll in. Tests
   `RssTests.S20012_`, `RssMenuTests`.
+- **[S-20014]** **No Articles setting: the list holds all its feeds hold** (owner, 2026-12-22: "could we also remove the article
+  setting and then do infinite scroll by fetching more? if not reliably possible keep the articles."): every entry of every
+  feed's document, merged, a scroll away. Older articles are not fetched, as the format has no reliable paging: a feed is one
+  document, and the next-page link of RFC 5005 is an extension few feeds carry. A bound stays in code, `FeedParser.MaxEntries`,
+  100 a feed (parsed and saved alike), for a site that serves its whole archive. A feed is asked for and cached by its address
+  alone, so every widget on it shares one answer. A stored `maxItems` is an unknown key and is ignored. Tests
+  `RssTests.S20014_`, `RssMenuTests`, `FeedParserTests.S20014_`.
 - **[S-11403]** **Its rows** ([S-2440]): headlines in its
   **Density** ([S-17330], the shared line; it took the Lines per headline's place): **Dense** by default (40), or **Regular**, the item row (60):
   the site's icon at 28 (a feed glyph for a headline without a link), the headline over its site, with its summary after it on
@@ -71,8 +77,8 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   Remove; Add… asks for an address; both are checked by `WebInput` as they are typed (the trust
   boundary: refused with the reason, never repaired, trimmed when given), and Add… is greyed at 12.
   Its parts `source`, `preview` (hidden on a new card) and `date` stand in the Layout tab's Details card under its Density ([S-19003], [S-20012]: Show
-  source, Show preview, Show date; `RssConfig.Shows`, the kit's fields, follows from them). Under the feeds
-  **Articles**, 5 to 50 in steps of 5 (`KitMenuLines.Count`, a choice of dots, [S-3726]). How often the
+  source, Show preview, Show date; `RssConfig.Shows`, the kit's fields, follows from them). Nothing
+  else stands under the feeds ([S-20014]). How often the
   feeds are asked is ⚙ › Online updates › Feeds', followed, no link row ([S-3590], [S-3749]).
 
 Needs a manual pass: real feeds (RSS and Atom, one on the local network, one failing beside two that

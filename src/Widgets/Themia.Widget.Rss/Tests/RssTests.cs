@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -17,32 +18,41 @@ public sealed class RssTests
         => new(title, link, at, string.Empty);
 
     [Fact]
-    public void S1302_FeedsMergeNewestFirst_UndatedLast_Capped()
+    public void S1302_FeedsMergeNewestFirst_UndatedLast()
     {
         var a = new FeedDocument("A", [Entry("a1", Now.AddHours(-1)), Entry("a-undated", null), Entry("a2", Now.AddHours(-5))]);
         var b = new FeedDocument("B", [Entry("b1", Now.AddMinutes(-10)), Entry("b-undated", null), Entry("b2", Now.AddHours(-3))]);
 
         var merged = FeedAggregate.Merge(
-            [new FeedPart("https://a.example/f", a, FetchStatus.Ok, null), new FeedPart("https://b.example/f", b, FetchStatus.Ok, null)],
-            cap: 5);
+            [new FeedPart("https://a.example/f", a, FetchStatus.Ok, null), new FeedPart("https://b.example/f", b, FetchStatus.Ok, null)]);
 
-        Assert.Equal(["b1", "a1", "b2", "a2", "a-undated"], merged.Entries.Select(e => e.Title));
+        Assert.Equal(["b1", "a1", "b2", "a2", "a-undated", "b-undated"], merged.Entries.Select(e => e.Title));
     }
 
     [Fact]
-    public void S1302_issue_81_a_widget_set_to_50_items_keeps_50_of_a_longer_feed()
+    public void S20014_the_list_holds_every_item_of_every_feed()
     {
-        // Classic issue #81: 50 items configured, 20 shown. Neither the parser nor the merge caps
-        // below the setting; the configured maximum itself is clamped to 5..50.
-        var xml = "<rss version=\"2.0\"><channel><title>Long</title>"
-            + string.Concat(Enumerable.Range(0, 60).Select(i => $"<item><title>i{i}</title><link>https://a.example/{i}</link></item>"))
-            + "</channel></rss>";
-        var document = FeedParser.Parse(xml, 50).Document;
-        Assert.Equal(50, document.Entries.Count);
+        // Classic issue #81, 50 items asked and 20 shown: no number stands between the feeds and the list any more.
+        FeedPart[] parts = [.. Enumerable.Range(0, 3).Select(f => new FeedPart(
+            $"https://{f}.example/f",
+            new FeedDocument($"F{f}", [.. Enumerable.Range(0, FeedParser.MaxEntries).Select(i => Entry($"{f}-{i}", Now.AddMinutes(-(i * 3) - f)))]),
+            FetchStatus.Ok,
+            null))];
 
-        var config = new Themia.Core.Model.RssConfig { MaxItems = 50 };
-        var merged = FeedAggregate.Merge([new FeedPart("https://a.example/f", document, FetchStatus.Ok, null)], config.EffectiveMaxItems);
-        Assert.Equal(50, merged.Entries.Count);
+        var merged = FeedAggregate.Merge(parts);
+
+        Assert.Equal(3 * FeedParser.MaxEntries, merged.Entries.Count);
+        Assert.Equal(["0-0", "1-0", "2-0", "0-1"], merged.Entries.Take(4).Select(e => e.Title));
+    }
+
+    [Fact]
+    public void S20014_a_feed_is_asked_for_by_its_address_alone()
+    {
+        var one = new InterestsBuilder(new RefreshPreferences(), TemperatureUnit.Celsius);
+        new RssConfig { Feeds = [new RssFeed { Url = "https://a.example/feed" }] }.AddInterests(one);
+
+        Assert.Equal(new FeedInterest("https://a.example/feed", one.FeedInterval), Assert.Single(one.Of<FeedInterest>()));
+        Assert.DoesNotContain("maxItems", System.Text.Json.JsonSerializer.Serialize(new RssConfig(), RssJsonContext.Default.RssConfig), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -55,7 +65,7 @@ public sealed class RssTests
             new FeedPart("https://a.example/f", a, FetchStatus.Ok, null),
             new FeedPart("https://www.broken.example/rss", null, FetchStatus.BadResponse, "HTTP 403 Forbidden"),
         ];
-        var merged = FeedAggregate.Merge(parts, cap: 20);
+        var merged = FeedAggregate.Merge(parts);
 
         Assert.Single(merged.Entries);
         Assert.Equal(["broken.example: HTTP 403 Forbidden"], KitScreens.Decide(Locale.En, null, [], FeedAggregate.Outcomes(parts), merged.Entries.Count, "none").HeaderProblems);

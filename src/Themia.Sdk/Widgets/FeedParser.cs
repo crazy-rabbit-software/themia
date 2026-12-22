@@ -79,8 +79,14 @@ public static class FeedParser
     /// <summary>How long a title is allowed to be before it is trimmed. Defensive, not cosmetic.</summary>
     private const int MaxTitle = 400;
 
-    /// <summary>Parse a feed document and keep at most <paramref name="maxItems"/> entries.</summary>
-    public static FeedParseResult Parse(string? xml, int maxItems)
+    /// <summary>
+    /// [S-20014] The most entries kept of one feed, parsed and saved alike: a memory bound, not a setting. A feed serves its
+    /// newest ten to fifty as a rule; a whole archive in one document is cut here, as a list draws every row it is given.
+    /// </summary>
+    public const int MaxEntries = 100;
+
+    /// <summary>Parse a feed document and keep every entry it holds, up to <see cref="MaxEntries"/>.</summary>
+    public static FeedParseResult Parse(string? xml)
     {
         if (string.IsNullOrWhiteSpace(xml))
         {
@@ -128,8 +134,6 @@ public static class FeedParser
             return new FeedParseResult(FeedParseStatus.Malformed, FeedDocument.Empty);
         }
 
-        var cap = Math.Clamp(maxItems, 1, 200);
-
         // Namespaces are ignored throughout and elements are matched on local name. Feeds in the
         // wild put RSS elements in a dozen namespaces, declare none at all, or mix Atom links into
         // an RSS channel; matching the namespace as well would reject most of the internet.
@@ -140,8 +144,7 @@ public static class FeedParser
             return Build(
                 ChildText(channel, "title"),
                 Children(channel, "item"),
-                ReadRssItem,
-                cap);
+                ReadRssItem);
         }
 
         if (Local(root) == "feed")
@@ -149,8 +152,7 @@ public static class FeedParser
             return Build(
                 ChildText(root, "title"),
                 Children(root, "entry"),
-                ReadAtomEntry,
-                cap);
+                ReadAtomEntry);
         }
 
         // Well-formed XML that is not a feed. Almost always an HTML page, a login wall or an error
@@ -161,14 +163,13 @@ public static class FeedParser
     private static FeedParseResult Build(
         string title,
         IEnumerable<XElement> items,
-        Func<XElement, FeedEntry?> read,
-        int cap)
+        Func<XElement, FeedEntry?> read)
     {
-        var entries = new List<FeedEntry>(Math.Min(cap, 32));
+        var entries = new List<FeedEntry>(32);
 
         foreach (var item in items)
         {
-            if (entries.Count >= cap)
+            if (entries.Count >= MaxEntries)
             {
                 break;
             }

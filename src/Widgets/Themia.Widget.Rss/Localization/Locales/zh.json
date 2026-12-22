@@ -7,7 +7,6 @@
   "widgetsC.rss.settings.feeds": "订阅源",
   "widgetsC.rss.settings.empty": "还没有订阅源。请添加 RSS 或 Atom 订阅源的地址。",
   "widgetsC.rss.settings.add.title": "添加订阅源",
-  "widgetsC.rss.settings.articles": "文章",
   "widgetsC.rss.settings.source.label": "显示来源",
   "widgetsC.rss.settings.preview.label": "显示预览",
   "widgetsC.rss.settings.date.label": "显示日期"

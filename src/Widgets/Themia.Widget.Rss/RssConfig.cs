@@ -73,7 +73,7 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, ICardRows,
     {
         foreach (var url in FeedUrls)
         {
-            interests.Of<FeedInterest>().Add(new FeedInterest(url, EffectiveMaxItems, interests.FeedInterval));
+            interests.Of<FeedInterest>().Add(new FeedInterest(url, interests.FeedInterval));
         }
     }
 
@@ -98,22 +98,9 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, ICardRows,
     /// <summary>The feeds, in the order the user listed them.</summary>
     public List<RssFeed> Feeds { get; set; } = [];
 
-    /// <summary>
-    /// How many items to show, 5 to 50, across all the feeds together.
-    /// <para>
-    /// A display cap, not a fetch count. Themia asks each address for whatever it serves and then
-    /// trims; a host that publishes ten items can never fill a setting of fifty, and raising the
-    /// number changes nothing.
-    /// </para>
-    /// </summary>
-    public int MaxItems { get; set; } = 20;
-
     /// <summary>[S-19000] The parts left out; a new card leaves out Preview.</summary>
     [JsonConverter(typeof(PartsJsonConverter<RssPart>))]
     public List<RssPart> HiddenParts { get; set; } = PartRules.Initial<RssPart, RssParts>();
-
-    [JsonIgnore]
-    public int EffectiveMaxItems => Math.Clamp(MaxItems, 5, 50);
 
     /// <summary>
     /// Every listed address with its verdict, in order, blanks dropped and repeats folded. Read on
@@ -188,7 +175,6 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, ICardRows,
     public override WidgetConfig Clone() => new RssConfig
     {
         Feeds = [.. Feeds.Select(feed => feed.Clone())],
-        MaxItems = MaxItems,
         HiddenParts = [.. HiddenParts ?? []],
         Density = Density,
     };

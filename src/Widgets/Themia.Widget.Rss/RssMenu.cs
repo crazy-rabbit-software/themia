@@ -9,14 +9,13 @@ using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Parts;
-using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.Parts;
 
 namespace Themia.Widget.Rss;
 
 /// <summary>
 /// [S-7510] The Rss widget's options, all on its page ([S-3719]): on the Content tab the feeds as the
-/// menu's editable list ([S-3729]) and how many articles are kept ([S-7063]), on the Layout tab the
+/// menu's editable list ([S-3729]) and nothing else ([S-20014]), on the Layout tab the
 /// density and the switches for the optional fields ([S-20012]). It has no settings page.
 /// <para>
 /// The typed address is the trust boundary here: whatever is given is fetched on every tick, so it is
@@ -39,8 +38,6 @@ internal static class RssMenu
         ListLayoutLines.Add(menu, config);
         PartLines.Add<RssPart, RssParts>(menu, config);
         menu.Lines.Add(WidgetMenuLines.SetsUp(Feeds(menu, config)));
-        menu.Lines.Add(SettingsLine.Separator);
-        menu.Lines.Add(KitMenuLines.Count(menu, Glyphs.Count, RssStr.WidgetsC_Rss_Settings_Articles.Text(), config.EffectiveMaxItems, 5, 50, 5, value => config.MaxItems = value));
     }
 
     /// <summary>

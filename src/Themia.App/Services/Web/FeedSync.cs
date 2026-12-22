@@ -28,53 +28,50 @@ internal sealed class FeedSync : IDisposable
         Reconcile();
     }
 
-    /// <summary>Raised on the UI thread with the <see cref="Key"/> of a feed whose answer or state changed.</summary>
+    /// <summary>Raised on the UI thread with the address of a feed whose answer or state changed.</summary>
     public event Action<string>? Updated
     {
         add => _answers.Updated += value;
         remove => _answers.Updated -= value;
     }
 
-    /// <summary>The key a feed at a cap is synced under, as <see cref="Updated"/> names it.</summary>
-    public static string Key(string url, int maxItems) => FeedService.Key(url, maxItems);
-
-    /// <summary>The last good answer for a feed at a cap, regardless of age; never asks.</summary>
-    public static Fetched<FeedDocument>? Peek(string url, int maxItems) => FeedService.Peek(url, maxItems);
+    /// <summary>The last good answer for a feed, regardless of age; never asks.</summary>
+    public static Fetched<FeedDocument>? Peek(string url) => FeedService.Peek(url);
 
     /// <summary>How the last attempt for a feed went (its value may be null: a failure with nothing held).</summary>
-    public Fetched<FeedDocument>? Last(string url, int maxItems) => _answers.Last(Key(url, maxItems));
+    public Fetched<FeedDocument>? Last(string url) => _answers.Last(url);
 
-    public bool Busy(string url, int maxItems) => _answers.Busy(Key(url, maxItems));
+    public bool Busy(string url) => _answers.Busy(url);
 
     /// <summary>
     /// A shown widget's feeds. Nothing is asked for a feed already held; one never fetched (a feed
     /// just typed in) is asked now.
     /// </summary>
-    public void Show(IReadOnlyList<string> urls, int maxItems, TimeSpan interval)
+    public void Show(IReadOnlyList<string> urls, TimeSpan interval)
     {
         ArgumentNullException.ThrowIfNull(urls);
-        _answers.Show(urls.Select(url => Want(url, maxItems, interval)));
+        _answers.Show(urls.Select(url => Want(url, interval)));
     }
 
     /// <summary>[S-1303] The user's Refresh: these feeds now, past freshness and back-off.</summary>
-    public void Refresh(IReadOnlyList<string> urls, int maxItems, TimeSpan interval)
+    public void Refresh(IReadOnlyList<string> urls, TimeSpan interval)
     {
         ArgumentNullException.ThrowIfNull(urls);
-        _answers.Refresh(urls.Select(url => Want(url, maxItems, interval)));
+        _answers.Refresh(urls.Select(url => Want(url, interval)));
     }
 
-    private static AnswerWant<FeedDocument> Want(string url, int maxItems, TimeSpan interval)
+    private static AnswerWant<FeedDocument> Want(string url, TimeSpan interval)
         => new(
-            Key(url, maxItems),
+            url,
             interval,
-            (freshFor, force) => FeedService.LoadAsync(url, maxItems, freshFor, CancellationToken.None, force),
-            () => Peek(url, maxItems));
+            (freshFor, force) => FeedService.LoadAsync(url, freshFor, CancellationToken.None, force),
+            () => Peek(url));
 
     private void Reconcile()
     {
         if (!_disposed)
         {
-            _answers.Reconcile(_sync.Interests.Feeds.Select(f => Want(f.Url, f.MaxItems, f.Interval)));
+            _answers.Reconcile(_sync.Interests.Feeds.Select(f => Want(f.Url, f.Interval)));
         }
     }
 

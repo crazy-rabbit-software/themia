@@ -12,21 +12,21 @@ public sealed record FeedPart(string Url, FeedDocument? Document, FetchStatus St
 
 /// <summary>The merged list a feed widget draws.</summary>
 /// <param name="Title">The header title the feeds themselves suggest, or empty for the catalogue name.</param>
-/// <param name="Entries">Every item, newest first, undated last, capped.</param>
+/// <param name="Entries">Every item, newest first, undated last.</param>
 public sealed record MergedFeed(string Title, IReadOnlyList<FeedEntry> Entries);
 
 /// <summary>
 /// [S-1302] Several feeds into one list, as the original's <c>aggregateFeeds</c> (S-30/S-33/S-34).
 /// <para>
 /// Newest first across all feeds; an undated item sinks below every dated one (and undated items
-/// keep their feeds' own order); the combined list is capped. A feed that failed while others
-/// answered is a <i>partial</i> refresh: its outcome (<see cref="Outcomes"/>) is named after the
+/// keep their feeds' own order). Nothing is cut ([S-20014]): the list holds what the
+/// feeds hold. A feed that failed while others answered is a <i>partial</i> refresh: its outcome (<see cref="Outcomes"/>) is named after the
 /// feed, so the header can say which one is broken instead of presenting a short list as complete.
 /// </para>
 /// </summary>
 public static class FeedAggregate
 {
-    public static MergedFeed Merge(IReadOnlyList<FeedPart> parts, int cap)
+    public static MergedFeed Merge(IReadOnlyList<FeedPart> parts)
     {
         ArgumentNullException.ThrowIfNull(parts);
 
@@ -55,8 +55,7 @@ public static class FeedAggregate
             return byDate != 0 ? byDate : a.Order.CompareTo(b.Order);
         });
 
-        var entries = merged.Take(Math.Max(1, cap)).Select(pair => pair.Entry).ToList();
-        return new MergedFeed(Title(parts), entries);
+        return new MergedFeed(Title(parts), [.. merged.Select(pair => pair.Entry)]);
     }
 
     /// <summary>[S-1302] [S-7040] How each feed last went, named after it, in the order the user listed them.</summary>
