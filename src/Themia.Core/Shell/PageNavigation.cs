@@ -337,6 +337,14 @@ public sealed class PageNavigation
         ArgumentNullException.ThrowIfNull(at);
         Asks.Show(at);
         var path = page.PathTo(at);
+
+        // [S-20312] On the tab its row stands on, whichever was shown while the step before the question was made.
+        if (path.Count > 0 && page.Sections.FirstOrDefault(s => s.Rows.Any(r => r.Key == path[0])) is { } section
+            && page.Tabs.FirstOrDefault(t => t.Sections.Contains(section.Key)) is { } tab)
+        {
+            Tab = tab.Key;
+        }
+
         if (path.Count > 1)
         {
             if (Open != path[0])
