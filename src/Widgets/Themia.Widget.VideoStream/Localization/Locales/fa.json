@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "پخش ناموفق بود ({error})",
   "widgetsC.videoStream.playlistFailed": "فهرست پخش باز نشد ({status})",
   "widgetsC.videoStream.removeCredentials": "نام کاربری و گذرواژه را بردارید",
-  "widgetsC.videoStream.settings.address.desc": "جریان MJPEG، عکس لحظه‌ای، MP4 یا HLS، از طریق http یا https",
   "widgetsC.videoStream.settings.address.label": "نشانی",
   "widgetsC.videoStream.settings.chip.label": "برچسب وضعیت",
   "widgetsC.videoStream.settings.fit.crop": "پر کردن و برش",

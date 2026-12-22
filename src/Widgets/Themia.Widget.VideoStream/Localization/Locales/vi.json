@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Phát thất bại ({error})",
   "widgetsC.videoStream.playlistFailed": "Không mở được danh sách phát ({status})",
   "widgetsC.videoStream.removeCredentials": "Hãy bỏ tên người dùng và mật khẩu",
-  "widgetsC.videoStream.settings.address.desc": "Luồng MJPEG, ảnh chụp nhanh, MP4 hoặc HLS, qua http hoặc https",
   "widgetsC.videoStream.settings.address.label": "Địa chỉ",
   "widgetsC.videoStream.settings.chip.label": "Nhãn trạng thái",
   "widgetsC.videoStream.settings.fit.crop": "Lấp đầy và cắt",

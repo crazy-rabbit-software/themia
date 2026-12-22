@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Riproduzione non riuscita ({error})",
   "widgetsC.videoStream.playlistFailed": "Impossibile aprire la playlist ({status})",
   "widgetsC.videoStream.removeCredentials": "Rimuovi nome utente e password",
-  "widgetsC.videoStream.settings.address.desc": "Uno stream MJPEG, un'istantanea, MP4 o HLS, tramite http o https",
   "widgetsC.videoStream.settings.address.label": "Indirizzo",
   "widgetsC.videoStream.settings.chip.label": "Indicatore di stato",
   "widgetsC.videoStream.settings.fit.crop": "Riempi e ritaglia",

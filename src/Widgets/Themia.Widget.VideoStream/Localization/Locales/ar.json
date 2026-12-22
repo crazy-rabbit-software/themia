@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "فشل التشغيل ({error})",
   "widgetsC.videoStream.playlistFailed": "تعذر فتح قائمة التشغيل ({status})",
   "widgetsC.videoStream.removeCredentials": "أزل اسم المستخدم وكلمة المرور",
-  "widgetsC.videoStream.settings.address.desc": "بث MJPEG أو لقطة أو MP4 أو HLS، عبر http أو https",
   "widgetsC.videoStream.settings.address.label": "العنوان",
   "widgetsC.videoStream.settings.chip.label": "شريحة الحالة",
   "widgetsC.videoStream.settings.fit.crop": "ملء وقص",

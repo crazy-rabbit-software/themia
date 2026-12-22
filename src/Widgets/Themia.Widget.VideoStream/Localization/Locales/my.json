@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "ဖွင့်ခြင်း မအောင်မြင်ပါ ({error})",
   "widgetsC.videoStream.playlistFailed": "playlist ကို မဖွင့်နိုင်ခဲ့ပါ ({status})",
   "widgetsC.videoStream.removeCredentials": "အသုံးပြုသူအမည်နှင့် စကားဝှက်ကို ဖယ်ရှားပါ",
-  "widgetsC.videoStream.settings.address.desc": "http သို့မဟုတ် https ဖြင့် MJPEG stream၊ snapshot၊ MP4 သို့မဟုတ် HLS",
   "widgetsC.videoStream.settings.address.label": "လိပ်စာ",
   "widgetsC.videoStream.settings.chip.label": "အခြေအနေ chip",
   "widgetsC.videoStream.settings.fit.crop": "ဖြည့်ပြီး ဖြတ်ရန်",

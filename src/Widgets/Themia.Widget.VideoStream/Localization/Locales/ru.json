@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Ошибка воспроизведения ({error})",
   "widgetsC.videoStream.playlistFailed": "Не удалось открыть плейлист ({status})",
   "widgetsC.videoStream.removeCredentials": "Уберите имя пользователя и пароль",
-  "widgetsC.videoStream.settings.address.desc": "Поток MJPEG, снимок, MP4 или HLS по http или https",
   "widgetsC.videoStream.settings.address.label": "Адрес",
   "widgetsC.videoStream.settings.chip.label": "Метка состояния",
   "widgetsC.videoStream.settings.fit.crop": "Заполнить с обрезкой",

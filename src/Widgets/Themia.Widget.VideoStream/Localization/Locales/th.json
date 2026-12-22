@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "การเล่นล้มเหลว ({error})",
   "widgetsC.videoStream.playlistFailed": "ไม่สามารถเปิดเพลย์ลิสต์ได้ ({status})",
   "widgetsC.videoStream.removeCredentials": "เอาชื่อผู้ใช้และรหัสผ่านออก",
-  "widgetsC.videoStream.settings.address.desc": "สตรีม MJPEG ภาพนิ่ง MP4 หรือ HLS ผ่าน http หรือ https",
   "widgetsC.videoStream.settings.address.label": "ที่อยู่",
   "widgetsC.videoStream.settings.chip.label": "ป้ายสถานะ",
   "widgetsC.videoStream.settings.fit.crop": "เติมเต็มและครอบตัด",

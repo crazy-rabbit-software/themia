@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Wiedergabe fehlgeschlagen ({error})",
   "widgetsC.videoStream.playlistFailed": "Die Wiedergabeliste konnte nicht geöffnet werden ({status})",
   "widgetsC.videoStream.removeCredentials": "Entferne Benutzername und Kennwort",
-  "widgetsC.videoStream.settings.address.desc": "Ein MJPEG-Stream, ein Einzelbild, MP4 oder HLS, über http oder https",
   "widgetsC.videoStream.settings.address.label": "Adresse",
   "widgetsC.videoStream.settings.chip.label": "Statusanzeige",
   "widgetsC.videoStream.settings.fit.crop": "Füllen und zuschneiden",

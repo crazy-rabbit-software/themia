@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "播放失败（{error}）",
   "widgetsC.videoStream.playlistFailed": "无法打开播放列表（{status}）",
   "widgetsC.videoStream.removeCredentials": "请删除用户名和密码",
-  "widgetsC.videoStream.settings.address.desc": "MJPEG 流、快照、MP4 或 HLS（http 或 https）",
   "widgetsC.videoStream.settings.address.label": "地址",
   "widgetsC.videoStream.settings.chip.label": "状态标签",
   "widgetsC.videoStream.settings.fit.crop": "填充并裁剪",

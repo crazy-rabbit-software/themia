@@ -20,6 +20,9 @@ internal static class VideoStreamMenu
     /// <summary>What an address looks like, in the box that asks for one.</summary>
     private const string Example = "http://192.168.1.50:8080/?action=stream";
 
+    /// <summary>[S-20397] The intervals offered, in seconds: live, then ever further apart. One between two stands at the last it reaches.</summary>
+    internal static readonly int[] Intervals = [VideoStreamRules.LiveRefreshSeconds, 1, 2, 5, 10, 30, 60, 120, VideoStreamRules.MaxRefreshSeconds];
+
     public static void Lines(WidgetMenuLines menu, VideoStreamConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);
@@ -31,9 +34,9 @@ internal static class VideoStreamMenu
         var lines = menu.Lines;
         lines.Add(WidgetMenuLines.SetsUp(AddressLine(menu, config)));
 
-        // Zero keeps the stream live; otherwise one frame per interval: how the address is read.
-        lines.Add(menu.Number(Glyphs.Timer, Str.Common_Refresh.Text(), config.EffectiveRefreshSeconds,
-            VideoStreamRules.LiveRefreshSeconds, VideoStreamRules.MaxRefreshSeconds, 1, Interval, value => config.RefreshSeconds = value));
+        // [S-20397] Zero keeps the stream live; otherwise one frame per interval: how the address is read.
+        lines.Add(menu.Steps(Glyphs.Timer, Str.Common_Refresh.Text(), [.. Intervals.Select(seconds => (seconds, Interval(seconds)))],
+            config.EffectiveRefreshSeconds, value => config.RefreshSeconds = value));
 
         // [S-466] Whole picture, fill and crop, or stretch.
         lines.Add(SettingsLine.Separator);
@@ -41,13 +44,13 @@ internal static class VideoStreamMenu
             [(StreamFit.Contain, VideoStreamStr.WidgetsC_VideoStream_Settings_Fit_Whole.Text()), (StreamFit.Cover, VideoStreamStr.WidgetsC_VideoStream_Settings_Fit_Crop.Text()), (StreamFit.Stretch, VideoStreamStr.VideoStream_FitStretch.Text())],
             config.EffectiveFit, value => config.Fit = value));
 
-        // [S-468] For a camera mounted sideways or upside down.
-        lines.Add(menu.Choice(Glyphs.Rotate, VideoStreamStr.VideoStream_RotationLabel.Text(),
-            [(StreamRotation.None, Str.Common_None.Text()), (StreamRotation.Quarter, "90°"), (StreamRotation.Half, "180°"), (StreamRotation.ThreeQuarter, "270°")],
+        // [S-468] [S-20397] For a camera mounted sideways or upside down.
+        lines.Add(menu.Steps(Glyphs.Rotate, VideoStreamStr.VideoStream_RotationLabel.Text(),
+            [(StreamRotation.None, "0°"), (StreamRotation.Quarter, "90°"), (StreamRotation.Half, "180°"), (StreamRotation.ThreeQuarter, "270°")],
             config.EffectiveRotation, value => config.Rotation = value));
 
         // [S-11208] The shape the card keeps; its height follows its width.
-        lines.Add(menu.Choice(null, VideoStreamStr.VideoStream_Aspect.Text(),
+        lines.Add(menu.Choice(Glyphs.FullScreen, VideoStreamStr.VideoStream_Aspect.Text(),
             [(StreamAspect.Wide, "16:9"), (StreamAspect.Standard, "4:3"), (StreamAspect.Square, "1:1"), (StreamAspect.Free, VideoStreamStr.VideoStream_AspectFree.Text())],
             config.EffectiveAspect, value => config.Aspect = value));
 
@@ -63,7 +66,7 @@ internal static class VideoStreamMenu
     /// </summary>
     private static SettingsLine AddressLine(WidgetMenuLines menu, VideoStreamConfig config)
     {
-        return menu.Text(Glyphs.Link, VideoStreamStr.WidgetsC_VideoStream_Settings_Address_Label.Text(), config.Url,
+        return menu.Path(Glyphs.Link, VideoStreamStr.WidgetsC_VideoStream_Settings_Address_Label.Text(), config.Url,
             typed => config.Url = typed.Trim(), Example, AddressRefusal);
     }
 
@@ -87,7 +90,7 @@ internal static class VideoStreamMenu
             : WebInput.Explain(checkedUrl.Problem);
     }
 
-    /// <summary>"Live" for zero, else the interval in seconds.</summary>
+    /// <summary>"Live" for zero, else the interval with its unit ("10 s", "5 min").</summary>
     private static string Interval(int seconds)
-        => seconds == VideoStreamRules.LiveRefreshSeconds ? VideoStreamStr.VideoStream_Menu_Live.Text() : LocaleFormat.Number(seconds, 0) + " " + Str.Shell_Refresh_SecondsUnit.Text();
+        => seconds == VideoStreamRules.LiveRefreshSeconds ? VideoStreamStr.VideoStream_Menu_Live.Text() : DurationEntry.Format(seconds, DurationUnit.Seconds);
 }

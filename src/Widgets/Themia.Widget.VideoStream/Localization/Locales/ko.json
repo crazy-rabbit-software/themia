@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "재생하지 못했습니다({error})",
   "widgetsC.videoStream.playlistFailed": "재생 목록을 열 수 없습니다({status})",
   "widgetsC.videoStream.removeCredentials": "사용자 이름과 암호를 제거하세요",
-  "widgetsC.videoStream.settings.address.desc": "http 또는 https를 통한 MJPEG 스트림, 스냅샷, MP4 또는 HLS",
   "widgetsC.videoStream.settings.address.label": "주소",
   "widgetsC.videoStream.settings.chip.label": "상태 칩",
   "widgetsC.videoStream.settings.fit.crop": "채우고 자르기",

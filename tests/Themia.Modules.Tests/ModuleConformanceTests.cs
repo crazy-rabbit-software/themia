@@ -157,7 +157,6 @@ public sealed partial class ModuleConformanceTests
         ("notes", "widgetsC.notes.editor.headingTip"),   // H1, H2, H3
         ("tasks", "widgetsC.tasks.rowHint"),   // the F2 key
         ("videoStream", "widgetsA.catalog.videoStream.description"),   // MP4
-        ("videoStream", "widgetsC.videoStream.settings.address.desc"),   // MP4
     ];
 
     [Theory]

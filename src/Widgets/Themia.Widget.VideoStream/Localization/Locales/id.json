@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Pemutaran gagal ({error})",
   "widgetsC.videoStream.playlistFailed": "Daftar putar tidak dapat dibuka ({status})",
   "widgetsC.videoStream.removeCredentials": "Hapus nama pengguna dan kata sandi",
-  "widgetsC.videoStream.settings.address.desc": "Streaming MJPEG, snapshot, MP4, atau HLS, melalui http atau https",
   "widgetsC.videoStream.settings.address.label": "Alamat",
   "widgetsC.videoStream.settings.chip.label": "Label status",
   "widgetsC.videoStream.settings.fit.crop": "Isi dan potong",

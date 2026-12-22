@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Помилка відтворення ({error})",
   "widgetsC.videoStream.playlistFailed": "Не вдалося відкрити список відтворення ({status})",
   "widgetsC.videoStream.removeCredentials": "Прибери ім’я користувача й пароль",
-  "widgetsC.videoStream.settings.address.desc": "Потік MJPEG, знімок, MP4 або HLS через http чи https",
   "widgetsC.videoStream.settings.address.label": "Адреса",
   "widgetsC.videoStream.settings.chip.label": "Позначка стану",
   "widgetsC.videoStream.settings.fit.crop": "Заповнити з обрізанням",

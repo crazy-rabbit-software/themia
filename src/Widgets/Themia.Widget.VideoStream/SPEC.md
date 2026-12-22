@@ -35,14 +35,18 @@ releases everything.
   empty one is the Set up button, its sentence "Add a stream" ([S-1862], was [S-02]).
 - **[S-469]** Paused is persisted, so a parked camera stays parked across restarts and uses no network;
   it shows "Paused" (was [S-07]).
+- **[S-20397]** **Refresh is a slider with its steps**, as every other widget's (WR-129, WR-130): Live, 1, 2, 5, 10 and 30
+  seconds, 1, 2 and 5 minutes (`VideoStreamMenu.Intervals`). A stored interval between two is kept and stands at the last it
+  reaches. It is offered for every address: whether one plays as a video, which has no interval, is known only from the
+  server's answer, not from the address. Test `VideoStreamMenuTests.S20397_`.
 - **[S-473]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. First its parts' cards ([S-19003]: Details holding **Status chip**, Controls holding **Controls
-  on hover**, [S-1312]); Appearance ([S-3723]), then **Address** (asked beside the menu, [S-3721],
+  on hover**, [S-1312]); Appearance ([S-3723]), then **Address** (the address box, root [S-20126],
   starting from what is there; its host at the line's end; checked as typed, [S-467]: "Only http and
   https addresses" for another scheme, `WebInput`'s reason otherwise; stored trimmed; empty clears it
-  and the widget waits for setup) and how it is read, **Refresh** (0 to 300 s, asked for as a
-  number, [S-3726]; 0 reads "Live" and keeps the stream open); after a divider the picture,
-  **Fit** ([S-466]) and **Rotation** (None / 90° / 180° / 270°, [S-468]); and a note: pause, rotate and reconnect are on the
+  and the widget waits for setup) and how it is read, **Refresh** (0 to 300 s, a slider
+  with its steps, [S-20397]; 0 reads "Live" and keeps the stream open); after a divider the picture,
+  **Fit** ([S-466]) and **Rotation** (0° / 90° / 180° / 270°, a slider with its steps, [S-468]); and a note: pause, rotate and reconnect are on the
   right-click menu, cameras that need a password are not supported.
   (Tests `VideoStreamMenuTests`.)
 - **[S-1312]** Video stream chrome (`StreamChromeRules.Chrome`), the same at every size

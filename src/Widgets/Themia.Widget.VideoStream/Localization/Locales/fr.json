@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Échec de la lecture ({error})",
   "widgetsC.videoStream.playlistFailed": "Impossible d’ouvrir la playlist ({status})",
   "widgetsC.videoStream.removeCredentials": "Supprimez le nom d’utilisateur et le mot de passe",
-  "widgetsC.videoStream.settings.address.desc": "Un flux MJPEG, un instantané, du MP4 ou du HLS, en http ou https",
   "widgetsC.videoStream.settings.address.label": "Adresse",
   "widgetsC.videoStream.settings.chip.label": "Pastille d’état",
   "widgetsC.videoStream.settings.fit.crop": "Remplir et rogner",

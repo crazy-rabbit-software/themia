@@ -21,7 +21,6 @@
   "widgetsC.videoStream.playbackFailed": "Přehrávání selhalo ({error})",
   "widgetsC.videoStream.playlistFailed": "Playlist se nepodařilo otevřít ({status})",
   "widgetsC.videoStream.removeCredentials": "Odeber uživatelské jméno a heslo",
-  "widgetsC.videoStream.settings.address.desc": "Stream MJPEG, snímek, MP4 nebo HLS přes http nebo https",
   "widgetsC.videoStream.settings.address.label": "Adresa",
   "widgetsC.videoStream.settings.chip.label": "Štítek stavu",
   "widgetsC.videoStream.settings.fit.crop": "Vyplnit a oříznout",

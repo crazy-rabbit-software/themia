@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "પ્લેબૅક નિષ્ફળ ({error})",
   "widgetsC.videoStream.playlistFailed": "પ્લેલિસ્ટ ખોલી શકાયું નહીં ({status})",
   "widgetsC.videoStream.removeCredentials": "યુઝર નામ અને પાસવર્ડ દૂર કરો",
-  "widgetsC.videoStream.settings.address.desc": "MJPEG સ્ટ્રીમ, સ્નૅપશૉટ, MP4 અથવા HLS, http કે https પર",
   "widgetsC.videoStream.settings.address.label": "સરનામું",
   "widgetsC.videoStream.settings.chip.label": "સ્થિતિ ચિપ",
   "widgetsC.videoStream.settings.fit.crop": "ભરો અને કાપો",

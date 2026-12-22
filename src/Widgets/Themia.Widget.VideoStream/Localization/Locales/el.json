@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Η αναπαραγωγή απέτυχε ({error})",
   "widgetsC.videoStream.playlistFailed": "Δεν ήταν δυνατό το άνοιγμα της λίστας αναπαραγωγής ({status})",
   "widgetsC.videoStream.removeCredentials": "Αφαίρεσε το όνομα χρήστη και τον κωδικό πρόσβασης",
-  "widgetsC.videoStream.settings.address.desc": "Ροή MJPEG, στιγμιότυπο, MP4 ή HLS, μέσω http ή https",
   "widgetsC.videoStream.settings.address.label": "Διεύθυνση",
   "widgetsC.videoStream.settings.chip.label": "Ένδειξη κατάστασης",
   "widgetsC.videoStream.settings.fit.crop": "Γέμισμα και περικοπή",

@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Uchezaji umeshindwa ({error})",
   "widgetsC.videoStream.playlistFailed": "Orodha ya kucheza haikuweza kufunguliwa ({status})",
   "widgetsC.videoStream.removeCredentials": "Ondoa jina la mtumiaji na nenosiri",
-  "widgetsC.videoStream.settings.address.desc": "Mtiririko wa MJPEG, picha, MP4 au HLS, kupitia http au https",
   "widgetsC.videoStream.settings.address.label": "Anwani",
   "widgetsC.videoStream.settings.chip.label": "Kibandiko cha hali",
   "widgetsC.videoStream.settings.fit.crop": "Jaza na kata",

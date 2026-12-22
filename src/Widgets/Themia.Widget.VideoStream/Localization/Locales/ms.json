@@ -21,7 +21,6 @@
   "widgetsC.videoStream.playbackFailed": "Main balik gagal ({error})",
   "widgetsC.videoStream.playlistFailed": "Senarai main tidak dapat dibuka ({status})",
   "widgetsC.videoStream.removeCredentials": "Alih keluar nama pengguna dan kata laluan",
-  "widgetsC.videoStream.settings.address.desc": "Strim MJPEG, petikan gambar, MP4 atau HLS, melalui http atau https",
   "widgetsC.videoStream.settings.address.label": "Alamat",
   "widgetsC.videoStream.settings.chip.label": "Cip status",
   "widgetsC.videoStream.settings.fit.crop": "Isi dan pangkas",

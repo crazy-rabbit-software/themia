@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "ప్లేబ్యాక్ విఫలమైంది ({error})",
   "widgetsC.videoStream.playlistFailed": "ప్లేజాబితాను తెరవడం సాధ్యం కాలేదు ({status})",
   "widgetsC.videoStream.removeCredentials": "వినియోగదారు పేరు మరియు పాస్‌వర్డ్‌ను తీసివేయండి",
-  "widgetsC.videoStream.settings.address.desc": "http లేదా https ద్వారా MJPEG స్ట్రీమ్, స్నాప్‌షాట్, MP4 లేదా HLS",
   "widgetsC.videoStream.settings.address.label": "చిరునామా",
   "widgetsC.videoStream.settings.chip.label": "స్థితి చిప్",
   "widgetsC.videoStream.settings.fit.crop": "నింపి కత్తిరించు",

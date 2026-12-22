@@ -1,6 +1,7 @@
 using Themia.App.Shell.Config;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
@@ -50,6 +51,24 @@ public sealed class VideoStreamMenuTests
     [Fact]
     public void S473_the_refresh_reads_live_at_zero()
         => Assert.Equal(VideoStreamStr.VideoStream_Menu_Live.Text(), Build(new VideoStreamConfig { RefreshSeconds = 0 }).Lines[1].Value);
+
+    [Fact]
+    public void S20397_refresh_and_rotation_are_sliders_with_their_steps()
+    {
+        var config = new VideoStreamConfig { RefreshSeconds = 45 };
+        var refresh = Assert.IsType<SettingsSteps>(Build(config).Lines[1]);
+
+        Assert.Equal(["Live", "1 s", "2 s", "5 s", "10 s", "30 s", "1 min", "2 min", "5 min"], refresh.Stops.Select(s => s.Text));
+        Assert.Equal("30 s", refresh.Value);
+        refresh.Stops[^1].Pick();
+        Assert.Equal(VideoStreamRules.MaxRefreshSeconds, config.RefreshSeconds);
+
+        var rotation = Assert.IsType<SettingsSteps>(Build(config).Lines.Single(l => l.Text == VideoStreamStr.VideoStream_RotationLabel.Text()));
+        Assert.Equal(["0°", "90°", "180°", "270°"], rotation.Stops.Select(s => s.Text));
+        rotation.Stops[1].Pick();
+        Assert.Equal(StreamRotation.Quarter, config.Rotation);
+        Assert.Equal(2, _saves);
+    }
 
     [Theory]
     [InlineData("ftp://cam.local/stream")]

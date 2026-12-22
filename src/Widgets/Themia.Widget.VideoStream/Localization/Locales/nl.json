@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Afspelen mislukt ({error})",
   "widgetsC.videoStream.playlistFailed": "De afspeellijst kan niet worden geopend ({status})",
   "widgetsC.videoStream.removeCredentials": "Verwijder de gebruikersnaam en het wachtwoord",
-  "widgetsC.videoStream.settings.address.desc": "Een MJPEG-stream, een momentopname, MP4 of HLS, via http of https",
   "widgetsC.videoStream.settings.address.label": "Adres",
   "widgetsC.videoStream.settings.chip.label": "Statuslabel",
   "widgetsC.videoStream.settings.fit.crop": "Vullen en bijsnijden",

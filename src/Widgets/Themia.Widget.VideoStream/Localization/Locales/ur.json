@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "پلے بیک ناکام ({error})",
   "widgetsC.videoStream.playlistFailed": "پلے لسٹ کھولی نہیں جا سکی ({status})",
   "widgetsC.videoStream.removeCredentials": "صارف نام اور پاس ورڈ ہٹائیں",
-  "widgetsC.videoStream.settings.address.desc": "http یا https پر MJPEG اسٹریم، اسنیپ شاٹ، MP4 یا HLS",
   "widgetsC.videoStream.settings.address.label": "پتہ",
   "widgetsC.videoStream.settings.chip.label": "حالت کی چپ",
   "widgetsC.videoStream.settings.fit.crop": "بھریں اور کاٹیں",

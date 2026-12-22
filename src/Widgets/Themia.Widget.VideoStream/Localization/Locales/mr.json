@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "प्लेबॅक अयशस्वी ({error})",
   "widgetsC.videoStream.playlistFailed": "प्लेलिस्ट उघडता आली नाही ({status})",
   "widgetsC.videoStream.removeCredentials": "वापरकर्ता नाव आणि पासवर्ड काढा",
-  "widgetsC.videoStream.settings.address.desc": "http किंवा https वरून MJPEG स्ट्रीम, स्नॅपशॉट, MP4 किंवा HLS",
   "widgetsC.videoStream.settings.address.label": "पत्ता",
   "widgetsC.videoStream.settings.chip.label": "स्थिती चिप",
   "widgetsC.videoStream.settings.fit.crop": "भरा आणि कापा",
