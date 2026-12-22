@@ -724,6 +724,16 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-152 A widget that shows a query of files, experimental.** 2026-12-22: "add a widget with which you can show a query
   of files. like all pptx files for example. mark this as experimental. (should be shown in the gallery as
   experimental)"
+- **WR-153 A Horizontal list keeps the card's size; a widget's height is never forced.** 2026-12-22, answering "Should a
+  Horizontal list instead keep the card's height, with empty room under the line?": "yeah it should keep the size and
+  just have the empty space beneath it. you should not try to force the widget height, worst case you have empty space
+  which is fine."
+  Meaning: switching a list to Horizontal list leaves the card as large as it is; the line of items stands at the top
+  and the room under it stays empty. No setting change brings a card's height down to what the new content needs. This
+  overrules the part of my reading under WR-144 that let a card come down on an axis the content fixes, for the height.
+  My reading, not his words: a card still grows when the new content cannot stand in it at all (below its least); the
+  width is left as built; a one-readout face that scales with its card (WR-17) is not meant, it has no empty room to
+  leave.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
