@@ -4,11 +4,9 @@
   "panels.focus.label": "เซสชันโฟกัส",
   "panels.focus.left": "เหลือ {time}",
   "panels.focus.lengthLabel": "ระยะเวลา",
-  "panels.focus.longer": "นานขึ้น",
   "panels.focus.quietLabel": "เปิดห้ามรบกวน",
   "panels.focus.quietOn": "ห้ามรบกวนเปิดอยู่",
   "panels.focus.quietUnavailable": "ไม่สามารถเปิดห้ามรบกวนที่นี่ได้",
-  "panels.focus.shorter": "สั้นลง",
   "panels.focus.start": "เริ่ม",
   "panels.focus.willQuiet": "เปิดห้ามรบกวน",
   "panels.focus.windows": "เซสชันโฟกัสของ Windows เปิดอยู่"

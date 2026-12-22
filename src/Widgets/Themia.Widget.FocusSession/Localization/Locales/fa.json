@@ -4,11 +4,9 @@
   "panels.focus.label": "جلسه تمرکز",
   "panels.focus.left": "{time} مانده",
   "panels.focus.lengthLabel": "مدت",
-  "panels.focus.longer": "طولانی‌تر",
   "panels.focus.quietLabel": "روشن کردن مزاحم نشوید",
   "panels.focus.quietOn": "مزاحم نشوید روشن است",
   "panels.focus.quietUnavailable": "مزاحم نشوید اینجا روشن نمی‌شود",
-  "panels.focus.shorter": "کوتاه‌تر",
   "panels.focus.start": "شروع",
   "panels.focus.willQuiet": "مزاحم نشوید را روشن می‌کند",
   "panels.focus.windows": "یک جلسه تمرکز Windows در جریان است"
