@@ -19,8 +19,6 @@ public sealed class WidgetMenuRulesTests
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal)
     {
         "R14 clock › Timezone", // its value "Current: Amsterdam, Berlin, …" is 57 characters
-        "R14 fence › Roll up with a click on the title", // its title is cut (33 characters)
-        "R14 fence › Open while the pointer is over it", // its title is cut (33 characters)
     };
 
     /// <summary>The kinds whose lines read a list only the running host installs (as <c>SettingOwnershipTests</c>).</summary>
@@ -75,7 +73,13 @@ public sealed class WidgetMenuRulesTests
             }
 
             var menu = new WidgetMenuLines(() => { }) { OpenSetting = _ => { } };
-            module.MenuLines(menu, module.Descriptor.CreateDefault());
+            var config = module.Descriptor.CreateDefault();
+            module.MenuLines(menu, config);
+            if (config is Themia.Core.Model.IHeaded headed)
+            {
+                Themia.Sdk.WinUI.Items.ListLayoutLines.Head(menu, headed); // [S-20293] the host's, after the kind's own
+            }
+
             var rows = menu.StyleLines.Concat(menu.Lines).Select(RowOf).ToList();
             found.AddRange(MenuRules.Check(rows).Select(o => o with { Path = kind + " › " + o.Path }));
         }

@@ -17669,14 +17669,13 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   (`HoverPeek`), where the head stands and a title of its own; never a height ([S-13012]). `RollUps` alone says what they mean
   together: rolled up is a head shown, the option on, rolled up and not open for now. A new object per clone; a hand-edited one
   is made whole by every list's repair. Tests `RollUpsTests.S20160_`, `HeadedConfigTests.S20160_`.
-- **[S-20161]** **The option** "Roll up with a click on the title bar": on in a new fence, off in every other new list. Off, nothing
+- **[S-20161]** **The option** "Roll up on click": on in a new fence, off in every other new list. Off, nothing
   rolls the widget up (no click, chevron, menu line, or opening under the pointer) and a rolled-up one stands open, at once and when
   loaded. Tests `RollUpsTests.S20161_`, `HeadedConfigTests.S20161_`.
 - **[S-20162]** **Rolled up, the card is its head**: as high as the head on the grid, the open box kept in every layout and back when
   it is let down ([S-13012]; `FenceCells.Standing`, `Landed`); the body is not drawn once the glide is done ([S-13028]) and takes no
   keys. The kind's sizing is its open box's: rolling is no settings change and never goes through the refit of one.
-- **[S-20163]** **Open for now** (`HeadPeek`): the pointer over a rolled-up widget opens it while it is there ("Open while the
-  pointer is over it"), its search opens it until it closes; a rename or a drag begun in it holds it open; whichever ends, it rolls up again. Open
+- **[S-20163]** **Open for now** (`HeadPeek`): the pointer over a rolled-up widget opens it while it is there ("Open on hover"), its search opens it until it closes; a rename or a drag begun in it holds it open; whichever ends, it rolls up again. Open
   for now is memory only (`HeadConfig.Peeking`): never stored, copied or an undo step; edit mode ends it. Tests
   `RollUpsTests.S20163_`, `RollUpsTests.S20164_`.
 - **[S-20164]** **The gestures, the same on every kind** (`HeadRoll`, `IWidgetSurface.RollUp`, `.Peek`): a click on the head outside its
@@ -17713,8 +17712,7 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   `FenceGridTests.S20292_`.
 - **[S-20293]** **Its settings**, last of the kind's own on the Layout tab, once for the page of several (`ListLayoutLines.Head`, added by
   the host to every `IHeaded` kind; `SharedSettings.HeadPlacement`, `HeadRollUp`, `HeadPeek`): **Title bar** (Top, Bottom, Hidden; never "Header",
-  a widget's name), **Roll up with a click on the title bar** (greyed while hidden: "The title bar is hidden.") and, while that is on, **Open while the pointer is
-  over it**. Tests `HeadedConfigTests.S20293_`, `RollUpsTests.S20293_`, `SharedSettingsTests.S11752_`, `S11753_`.
+  a widget's name), **Roll up on click** (greyed while hidden: "The title bar is hidden.") and, while that is on, **Open on hover**. Tests `HeadedConfigTests.S20293_`, `RollUpsTests.S20293_`, `SharedSettingsTests.S11752_`, `S11753_`.
 - **[S-20294]** **The status** (problem glyph, ring) stands in the head; with it hidden, at the list's top end as in a list without one.
 - **[S-20295]** **A search is the kind's choice** (owner, 2026-12-22: "not all of the headers have to implement search"):
   `Head.Searchable = false` and there is no icon, no Search in the menu and no gap for it; the last part ends the row. Tests `HeadGuardTests.S20295_`.

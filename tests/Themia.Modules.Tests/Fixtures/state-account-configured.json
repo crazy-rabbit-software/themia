@@ -39,7 +39,14 @@
             "hiddenParts": [
               "note"
             ],
-            "partOrder": []
+            "partOrder": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -73,7 +80,14 @@
             "hiddenParts": [
               "note"
             ],
-            "partOrder": []
+            "partOrder": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -107,7 +121,14 @@
             "hiddenParts": [
               "note"
             ],
-            "partOrder": []
+            "partOrder": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -244,7 +265,14 @@
             "density": "Dense",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "columnTitles": true
+            "columnTitles": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -273,7 +301,14 @@
             "density": "Dense",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "columnTitles": true
+            "columnTitles": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -429,7 +464,14 @@
             "dueFilter": "ThisWeek",
             "importantOnly": true,
             "textFilter": "milk",
-            "taskOrder": []
+            "taskOrder": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -463,7 +505,14 @@
             "dueFilter": "Any",
             "importantOnly": false,
             "textFilter": "",
-            "taskOrder": []
+            "taskOrder": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -495,7 +544,14 @@
             "dueFilter": "Any",
             "importantOnly": false,
             "textFilter": "",
-            "taskOrder": []
+            "taskOrder": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         }
       ],

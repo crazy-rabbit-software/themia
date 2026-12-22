@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["widgetsC.rss.menu.changeAddress"],
+  "$englishOnly": ["rss.head.headlines", "widgetsC.rss.menu.changeAddress"],
   "widgetsA.catalog.feed.label": "Feed",
   "widgetsA.catalog.feed.description": "Headlines from the feeds you choose",
   "widgetsC.rss.untitled": "(untitled)",
