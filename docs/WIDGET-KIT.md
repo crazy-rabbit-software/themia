@@ -263,7 +263,7 @@ public sealed record WidgetDescriptor(
     AddPlacement Add,                          // the add menu shelf (closed SDK enum) and an order key
     IReadOnlyList<LocalText> Keywords,         // search ([S-943])
     IReadOnlyList<ProviderId> Providers,       // search by service name, the provider-gone screen
-    WidgetTraits Traits,                       // HasItems, OneReadout, StartsTransparent, NeverJoins (flags)
+    WidgetTraits Traits,                       // HasItems, OneReadout, StartsTransparent, NeverJoins, Experimental (flags)
     StringTable Strings);                      // its own table: completeness tests, settings search
 
 public interface IProviderModule
