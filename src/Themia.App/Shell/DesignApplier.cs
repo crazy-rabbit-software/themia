@@ -159,7 +159,7 @@ internal static class DesignApplier
                 if (FamilyLook.Set(_tokens.Type(), _tokens.RowDividers))
                 {
                     Family.Restyle();
-                    Themia.Sdk.WinUI.Kit.RowBlock.RestyleRows();
+                    Themia.Sdk.WinUI.Kit.RowRule.Restyle();
                 }
 
                 // [S-2131] The frost: the backdrops are made again only when it changed.

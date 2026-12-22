@@ -59,7 +59,7 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// (WR-21); a table's bar is its column. A part the user left out ([S-16670]) takes no room and is not drawn: the others close
 /// up. The item is its box edge to edge (WR-3): the list lights it under the pointer.
 /// </summary>
-public sealed partial class ItemView : Grid
+public sealed partial class ItemView : Grid, IRuledRow
 {
     private readonly ItemStyle _style;
     private readonly ItemLeadSlot _lead;
@@ -241,6 +241,7 @@ public sealed partial class ItemView : Grid
         _padding ??= Padding;
         var basis = _padding.Value;
         Padding = new Thickness(basis.Left, basis.Top, basis.Right + _right, basis.Bottom);
+        Rule();
     }
 
     /// <summary>
@@ -298,6 +299,43 @@ public sealed partial class ItemView : Grid
 
         return end;
     }
+
+    /// <summary>[S-2139] The hairline over it; null until one is drawn.</summary>
+    private Microsoft.UI.Xaml.Shapes.Rectangle? _divider;
+    private bool _divided;
+
+    /// <summary>
+    /// [S-20495] Whether it follows another row of its list, so the design's divider (<see cref="RowRule"/>) stands over it: its list
+    /// says so (<see cref="RowDividers.Over"/>). Never set for an item that is a kit row's face, whose row draws it.
+    /// </summary>
+    public bool Divided
+    {
+        get => _divided;
+        set
+        {
+            if (value == _divided)
+            {
+                return;
+            }
+
+            if (value)
+            {
+                RowRule.Track(this);
+            }
+
+            _divided = value;
+            Rule();
+        }
+    }
+
+    /// <summary>[S-20495] Where its text starts, from its start edge: its title's column in a table, else past its lead.</summary>
+    internal double TextStart => _style == ItemStyle.Table
+        ? FamilySpace.Inset + (_columns?.FirstOrDefault(c => c.Part == ItemPart.Title && c.Cell < 0).X ?? 0)
+        : RowDividers.TextStart(_lead.Visibility == Visibility.Visible ? ItemLayout.LeadSide(ItemDensities.Of(_style)) : 0);
+
+    void IRuledRow.Rule() => Rule();
+
+    private void Rule() => RowRule.Draw(this, ref _divider, _divided, _divided ? TextStart : 0);
 
     /// <summary>[S-18676] A table row's columns as the list laid them, before the mark's room (null: no table).</summary>
     private IReadOnlyList<ItemColumn>? _columns;
@@ -676,6 +714,9 @@ public sealed partial class ItemView : Grid
         ShowLeadPress(item);
 
         ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
+
+        // [S-20495] The divider starts at the text, which a lead that came or went, or other columns, moved.
+        Rule();
     }
 
     /// <summary>[S-16948] [S-17740] The end slot: a reading (the value block's line in every arrangement), a text, or the action's button.</summary>

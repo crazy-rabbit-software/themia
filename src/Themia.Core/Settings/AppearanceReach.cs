@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 
 namespace Themia.Core.Settings;
 
@@ -48,7 +49,11 @@ internal sealed class AppearanceReach
         List<FillChoice> items = [ItemLook.Effective(_design, null), .. widgets.Where(ItemKinds.Draws).Select(w => ItemLook.Effective(_design, w))];
         ThemeItems = items.Exists(f => f.Kind == FillKind.Default);
         LitItems = items.Exists(f => f.Kind != FillKind.Colour);
+        Rows = appWide.Kind != FillKind.Transparent || widgets.Exists(w => RowDividers.Lists(w.Config, WidgetGrounds.ItemsApart(appWide, w)));
     }
+
+    /// <summary>[S-20496] Some list draws rows that touch: the next one added does on a card, or one already does (<see cref="RowDividers"/>).</summary>
+    public bool Rows { get; }
 
     /// <summary>[S-20066] Some widget paints a card, or the next one will.</summary>
     public bool Cards { get; }
@@ -112,6 +117,9 @@ internal sealed class AppearanceReach
 
     /// <summary>[S-2138] A vibrant item's fill under the pointer or selected.</summary>
     public string? ItemLit => LitItems ? null : NeedsThemeColour(Str.Shell_Items_Background);
+
+    /// <summary>[S-2139] The rows' dividers.</summary>
+    public string? RowLines => Rows ? null : Str.SettingsPages_Look_WhyRows.Text();
 
     private string? NeedsBlur => _design.BlurBehind ? null : Str.SettingsPages_Look_WhyBlurOff.Text();
 

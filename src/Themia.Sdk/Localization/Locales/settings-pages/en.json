@@ -122,7 +122,8 @@
     "settingsPages.look.whyBlurOff",
     "settingsPages.look.whyZero",
     "settingsPages.look.whyLight",
-    "settingsPages.look.whyDark"
+    "settingsPages.look.whyDark",
+    "settingsPages.look.whyRows"
   ],
   "settingsPages.views.yours": "Your views",
   "settingsPages.views.add": "Add a view",
@@ -234,6 +235,7 @@
   "settingsPages.look.whyZero": "{setting} is at 0",
   "settingsPages.look.whyLight": "Needs the light theme",
   "settingsPages.look.whyDark": "Needs the dark theme",
+  "settingsPages.look.whyRows": "Needs a list on a card, or a table",
   "settingsPages.layouts.heading": "Layouts",
   "settingsPages.layouts.size": "{width} × {height}",
   "settingsPages.layouts.previewFrom": "Preview from {size}",

@@ -1,9 +1,10 @@
-using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Widgets;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Items;
 
 namespace Themia.Sdk.WinUI.Kit;
 
@@ -17,7 +18,7 @@ namespace Themia.Sdk.WinUI.Kit;
 /// 16 lead, 16 without). No divider. Hover and selection are the item layer's (<see cref="ItemFill"/>)
 /// when the row is <see cref="Interactive"/>.
 /// </summary>
-public sealed partial class RowBlock : Grid, IInked
+public sealed partial class RowBlock : Grid, IInked, IRuledRow
 {
     private readonly Border _lead;
     private readonly ContentPresenter _meter;
@@ -73,11 +74,11 @@ public sealed partial class RowBlock : Grid, IInked
         Apply();
 
         // [S-2139] Whether it follows another row is known once it stands in its list (a change of the design's
-        // dividers reaches the rows already standing through RestyleRows).
-        Live.Add(this, this);
+        // dividers reaches the rows already standing through RowRule).
+        RowRule.Track(this);
         if (FamilyLook.Rows != RowDivider.None)
         {
-            Loaded += (_, _) => ApplyDivider();
+            Loaded += (_, _) => ((IRuledRow)this).Rule();
         }
     }
 
@@ -360,48 +361,12 @@ public sealed partial class RowBlock : Grid, IInked
     /// <summary>Unhook the hover, if any.</summary>
     public void Detach() => Interactive = false;
 
-    /// <summary>[S-2139] Every live row, so a change of the design's dividers reaches the rows already drawn (<see cref="RestyleRows"/>).</summary>
-    private static readonly ConditionalWeakTable<RowBlock, object> Live = [];
-
     /// <summary>[S-2139] The hairline over a row that follows another in its list; null while the design draws none.</summary>
     private Microsoft.UI.Xaml.Shapes.Rectangle? _divider;
 
-    /// <summary>
-    /// [S-2139] The design's dividers between a list's rows (<see cref="FamilyLook.Rows"/>): none (the family's own), a
-    /// hairline over the row from inset to inset, or one from the text edge (iOS's and macOS's inset separator), in the
-    /// track's role, over every row but the first of its list. A hairline at the row's top edge, inside its height: the
-    /// row's size never changes.
-    /// </summary>
-    private void ApplyDivider()
-    {
-        var mode = FamilyLook.Rows;
-        var show = mode != RowDivider.None && !FirstInList();
-        if (!show)
-        {
-            if (_divider is not null)
-            {
-                _divider.Visibility = Visibility.Collapsed;
-            }
-
-            return;
-        }
-
-        if (_divider is null)
-        {
-            _divider = new Microsoft.UI.Xaml.Shapes.Rectangle
-            {
-                Height = FamilyShape.Hairline,
-                VerticalAlignment = VerticalAlignment.Top,
-                IsHitTestVisible = false,
-                Fill = Family.Brush(ColourRole.Track),
-            };
-            Children.Add(_divider);
-        }
-
-        SetColumn(_divider, mode == RowDivider.Inset ? 1 : 0);
-        SetColumnSpan(_divider, mode == RowDivider.Inset ? 3 : 4);
-        _divider.Visibility = Visibility.Visible;
-    }
+    /// <summary>[S-2139] The design's divider over every row but the first of its list (<see cref="RowRule"/>), from this row's own text or its face's.</summary>
+    void IRuledRow.Rule() => RowRule.Draw(this, ref _divider, !FirstInList(),
+        _face is ItemView item ? item.TextStart : RowDividers.TextStart(_lead.Visibility == Visibility.Visible ? _lead.Width : 0));
 
     /// <summary>Whether this row (or the one element holding it, a row's border) is the first of the panel listing it; a row in no panel counts as first.</summary>
     private bool FirstInList()
@@ -422,15 +387,6 @@ public sealed partial class RowBlock : Grid, IInked
         }
 
         return true;
-    }
-
-    /// <summary>[S-2139] Bring every live row to the dividers now in force: the host calls it once when they change. UI thread only.</summary>
-    internal static void RestyleRows()
-    {
-        foreach (var (row, _) in Live)
-        {
-            row.ApplyDivider();
-        }
     }
 
     private void Apply()
