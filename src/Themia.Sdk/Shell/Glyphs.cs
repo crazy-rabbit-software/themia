@@ -234,6 +234,10 @@ public static class Glyphs
     public static readonly string Wind = From(0xE7BC);
     public static readonly string ListLayout = From(0xE8FD);
     public static readonly string ColumnsLayout = From(0xE8C0);
+
+    /// <summary>[S-20071] A list's density: lines close under each other, the Dense list's picture.</summary>
+    public static readonly string Density = From(0xE8E4);
+
     public static readonly string GridLayout = From(0xE8A9);
 
     /// <summary>[S-19220] The habit history: a grid of weeks (the habit tracker's heatmap style wore it before, WR-85).</summary>

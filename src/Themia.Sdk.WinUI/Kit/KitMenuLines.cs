@@ -70,7 +70,7 @@ public static class KitMenuLines
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
         return WidgetMenuLines.Shared(SharedSettings.ListDensity, menu.Choice(
-            null,
+            Glyphs.Density,
             Str.Kit_Density.Text(),
             [((int)ItemDensity.Compact, Str.Kit_DensityCompact.Text()), ((int)ItemDensity.Dense, Str.Kit_DensityDense.Text()), ((int)ItemDensity.Regular, Str.Kit_DensityRegular.Text())],
             (int)config.Density,

@@ -16598,6 +16598,9 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-19928]** **A stored layout repaired** (`ListLayouts.Repair`): a density, item style or item size this build does not
   know is a new widget's, a note each; on the item base its shared keys with it (`ItemOrder.Repair`). Tests
   `ListLayoutTests.S19928_`.
+- **[S-20071]** **Every line of a list's layout has its icon** as List type, Item style and Item size have: Density is
+  `Glyphs.Density`, set where the line is built (`KitMenuLines.Density`), so for every list and on the page of several. Tests
+  `ListLayoutTests.S20071_`.
 - **[S-19929]** **The card decides how many are seen** (owner, 2026-12-22, WR-124: "people should always all be shown, the
   amount visible is always just dictated by the size of the container/widget."): a list stores no rows and
   offers no Rows line, shared or its own ([S-20070]); a new card stands its `IKitRows.Rows`, the kind's own number (five on

@@ -171,6 +171,18 @@ public sealed class ListLayoutTests
     }
 
     [Fact]
+    public void S20071_every_line_of_a_lists_layout_has_an_icon()
+    {
+        foreach (var kind in ItemStyles.Kinds)
+        {
+            var menu = new WidgetMenuLines(() => { });
+            ListLayoutLines.Add(menu, new OnTheBase { Style = (ItemStyle)kind.Value }, Offered);
+            Assert.NotEmpty(menu.StyleLines);
+            Assert.All(menu.StyleLines, l => Assert.False(string.IsNullOrEmpty(l.Glyph), $"{kind.Name}: {l.Text} has no icon"));
+        }
+    }
+
+    [Fact]
     public void S19929_a_list_whose_card_decides_its_rows_has_no_rows_setting()
     {
         // The rows are the kind's own number, set by nothing: five on the item base unless the kind says otherwise.
