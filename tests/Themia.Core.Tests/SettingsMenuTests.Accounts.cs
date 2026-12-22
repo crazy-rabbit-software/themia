@@ -310,42 +310,45 @@ public sealed partial class SettingsMenuTests
     {
         var (host, _) = WithAccounts();
         var add = AddAnAccount(host);
-        var kinds = add.Lines.Where(l => l is SettingsCommand or SettingsSubmenu).Select(l => l.Key).ToArray();
+        var kinds = add.Lines.OfType<SettingsSubmenu>().Select(l => l.Key).ToArray();
 
         // [S-3562] Google is held back: no line of its own.
         Assert.Equal(["accounts/add/microsoft", "accounts/add/imap", "accounts/add/caldav", "accounts/add/carddav"], kinds);
-        Assert.All(add.Lines.OfType<SettingsSubmenu>(), s => Assert.Contains(s.Lines, l => l is SettingsField { Masked: true }));
+
+        // [S-20337] Every way in is one kind of row: a card that opens on it, what it brings under its name.
+        Assert.All(add.Lines, l => Assert.True(l is SettingsSubmenu { Card: true, Caption.Length: > 0 }, l.Key));
+        Assert.All(add.Lines.OfType<SettingsSubmenu>().Skip(1), s => Assert.Contains(s.Lines, l => l is SettingsField { Masked: true }));
     }
 
     [Fact]
     public void S3553_a_sign_in_starts_from_its_line_and_while_it_waits_says_so_with_cancel()
     {
         var (host, fake) = WithAccounts();
-        At<SettingsCommand>(host, "accounts", "accounts/add/microsoft").Run();
-        Assert.Equal("accounts/add/microsoft", Assert.Single(fake.SignIns).Row);
+        At<SettingsCommand>(host, "accounts", "accounts/add/microsoft", "accounts/add/microsoft/browser").Run();
+        Assert.Equal("accounts/add/microsoft/browser", Assert.Single(fake.SignIns).Row);
 
-        fake.Menu.Say("accounts/add/microsoft", new AccountStatus("Waiting for the browser.", Busy: true));
-        var add = AddAnAccount(host);
+        fake.Menu.Say("accounts/add/microsoft/browser", new AccountStatus("Waiting for the browser.", Busy: true));
+        var add = At<SettingsSubmenu>(host, "accounts", "accounts/add/microsoft");
 
-        Assert.True(Assert.IsType<SettingsCommand>(add.Lines.Single(l => l.Key == "accounts/add/microsoft")).Disabled);
-        var status = Assert.IsType<SettingsNote>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/status"));
+        Assert.True(Assert.IsType<SettingsCommand>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser")).Disabled);
+        var status = Assert.IsType<SettingsNote>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser/status"));
         Assert.True(status.Busy);
         Assert.Equal("Waiting for the browser.", status.Text);
 
-        At<SettingsCommand>(host, "accounts", "accounts/add/microsoft/cancel").Run();
-        Assert.Equal(["accounts/add/microsoft"], fake.Cancelled);
+        At<SettingsCommand>(host, "accounts", "accounts/add/microsoft", "accounts/add/microsoft/browser/cancel").Run();
+        Assert.Equal(["accounts/add/microsoft/browser"], fake.Cancelled);
     }
 
     [Fact]
     public void S3553_a_device_code_stands_under_its_line_with_copy_and_its_page()
     {
         var (host, fake) = WithAccounts();
-        fake.Menu.Say("accounts/add/microsoft", new AccountStatus("Enter this code", Busy: true) { Code = "WDJB-MJHT", Page = new Uri("https://example.com/device") });
-        var add = AddAnAccount(host);
+        fake.Menu.Say("accounts/add/microsoft/browser", new AccountStatus("Enter this code", Busy: true) { Code = "WDJB-MJHT", Page = new Uri("https://example.com/device") });
+        var add = At<SettingsSubmenu>(host, "accounts", "accounts/add/microsoft");
 
-        Assert.Equal("WDJB-MJHT", Assert.IsType<SettingsReading>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/code")).Value);
-        Assert.Contains(add.Lines, l => l.Key == "accounts/add/microsoft/copy");
-        Assert.Contains(add.Lines, l => l.Key == "accounts/add/microsoft/page");
+        Assert.Equal("WDJB-MJHT", Assert.IsType<SettingsReading>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser/code")).Value);
+        Assert.Contains(add.Lines, l => l.Key == "accounts/add/microsoft/browser/copy");
+        Assert.Contains(add.Lines, l => l.Key == "accounts/add/microsoft/browser/page");
     }
 
     [Fact]
@@ -353,10 +356,10 @@ public sealed partial class SettingsMenuTests
     {
         var (host, fake) = WithAccounts();
         fake.Refusing[HostProviders.Microsoft] = "Microsoft sign-in is not set up in this build of Themia.";
-        var add = AddAnAccount(host);
+        var add = At<SettingsSubmenu>(host, "accounts", "accounts/add/microsoft");
 
-        Assert.True(Assert.IsType<SettingsCommand>(add.Lines.Single(l => l.Key == "accounts/add/microsoft")).Disabled);
-        Assert.Equal(fake.Refusing[HostProviders.Microsoft], Assert.IsType<SettingsNote>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/why")).Text);
+        var signIn = Assert.IsType<SettingsCommand>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser"));
+        Assert.Equal((true, fake.Refusing[HostProviders.Microsoft]), (signIn.Disabled, signIn.Why));
         Assert.Empty(fake.SignIns);
     }
 
@@ -420,7 +423,7 @@ public sealed partial class SettingsMenuTests
     public void S3554_the_mail_form_has_its_fields_and_set_the_server_myself_brings_the_servers()
     {
         var (host, fake) = WithAccounts();
-        string[] Fields() => [.. ImapForm(host).Lines.OfType<SettingsField>().Select(f => f.Key["accounts/add/imap/".Length..])];
+        string[] Fields() => [.. ImapForm(host).Lines.Where(l => l is SettingsField or SettingsSlider).Select(l => l.Key["accounts/add/imap/".Length..])];
 
         Assert.Equal(["address", "password", "nickname"], Fields());
         Assert.True(ImapForm(host).Lines.OfType<SettingsField>().Single(f => f.Key.EndsWith("/password", StringComparison.Ordinal)).Masked);
@@ -428,7 +431,25 @@ public sealed partial class SettingsMenuTests
         At<SettingsToggle>(host, "accounts", "accounts/add/imap", "accounts/add/imap/own").Set(true);
         Assert.True(fake.Menu.Imap.OwnServer);
         Assert.Equal(["address", "password", "server", "port", "user", "nickname"], Fields());
-        Assert.True(ImapForm(host).Lines.OfType<SettingsField>().Single(f => f.Key.EndsWith("/port", StringComparison.Ordinal)).Numeric);
+
+        // [S-20338] What the switch brings stands a step in under it; the port is a number.
+        string[] under = [.. ImapForm(host).Lines.Where(l => l.Inset).Select(l => l.Key["accounts/add/imap/".Length..])];
+        Assert.Equal(["server", "port", "user", "tls"], under);
+    }
+
+    [Fact]
+    public void S20338_the_port_is_a_number_the_usual_one_until_another_is_given()
+    {
+        var (host, fake) = WithAccounts();
+        fake.Menu.Imap.SetOwnServer(true);
+        SettingsSlider Port() => ImapForm(host).Lines.OfType<SettingsSlider>().Single();
+
+        Assert.Equal((993d, 1d, 65535d, true), (Port().Value, Port().Min, Port().Max, Port().Free));
+        Assert.Equal("1143", Port().Format(1143));
+
+        Port().Set(1143);
+        Assert.Equal((1143, 1143d), (fake.Menu.Imap.PortTried, Port().Value));
+        Assert.Equal(0, host.Mutations);
     }
 
     [Fact]
