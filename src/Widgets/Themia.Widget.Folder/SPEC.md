@@ -184,9 +184,13 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   checked by `FolderPath` as it is typed and refused with the reason, never repaired; empty means the user folder) and **Show hidden items**, then **Sort by** (Name / Date
   modified / Size) and **Reverse order** ([S-20377]); behind a divider **Open items with** (Double / Single click) and **Open folders** (In Explorer / Inside the widget).
   (Tests `FolderPropertiesMenuTests`.)
-- **[S-4122]** Debug renders: `--render widget Folder <out> --style list|details|grid --state web|wallpapers`
-  lists `%WINDIR%\Web` or its Windows wallpapers (read-only) instead of the profile; its menu's
+- **[S-4122]** Debug renders: `--render widget Folder <out> --style list|details|grid --state sample|pictures`
+  lists the sample day's folders (`sample`, `pictures`, …; root [S-2056]), written under the temp folder; its menu's
   lines are drawn by `--render editbar` (`props-*-folder-*.png`).
+- **[S-20480]** **A picture of the widget lists the sample's folders alone** (`FileListSource.Preview`, from the host): the gallery, a
+  render or a preview never reads, watches or names a folder of this PC. A path that is not one of the sample's own
+  (`SampleFiles.Holds`) is an empty list, an empty setting is the sample day's user folder. Before, a Folder read the profile
+  folder until its sample came, and a render without a sample drew it. Tests `FolderRulesTests.S20480_`, `SampleDayTests.S20480_`.
 - **[S-4123]** One kind, **Folder** (`Folder`, 17, `FolderConfig`, `folder`, 300×280, glyph E8B7), with
   three kinds of list as its styles ([S-6000], [S-19961]; `FolderStyle`, stored as `"style"`, menu order): **List** (the
   default), **Table** (stored `details`, its name until 2026-12-22) and **Grid**. The **Icons** style is a Grid whose item style is

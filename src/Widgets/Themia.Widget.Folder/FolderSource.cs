@@ -6,6 +6,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Samples;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Folder;
 
@@ -92,7 +93,10 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
     public override bool Apply(FileListConfig config)
     {
         _config = config as FolderConfig ?? new FolderConfig();
-        var resolved = FolderPath.Resolve(_config.Path, ProfileFolder, Environment.ExpandEnvironmentVariables);
+        // [S-20480] A preview names the sample day's user folder, never this PC's.
+        var resolved = Preview
+            ? FolderPath.Resolve(_config.Path, SampleFiles.UserFolder, FolderRules.SampleExpand)
+            : FolderPath.Resolve(_config.Path, ProfileFolder, Environment.ExpandEnvironmentVariables);
         _fresh = !_everLoaded || resolved.Path != _resolved.Path || resolved.Problem != _resolved.Problem || _navigation != _config.Navigation;
         _resolved = resolved;
         _navigation = _config.Navigation;
@@ -247,6 +251,14 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
         if (!_resolved.IsValid || path.Length == 0)
         {
             _snapshot = FolderSnapshot.Of(FolderListingStatus.InvalidPath);
+            RaiseChanged();
+            return;
+        }
+
+        // [S-20480] A preview lists the sample's folders alone; any other is drawn empty and never read, watched or asked for git.
+        if (Preview && !SampleFiles.Holds(path))
+        {
+            _snapshot = FolderSnapshot.Of(FolderListingStatus.Ok);
             RaiseChanged();
             return;
         }

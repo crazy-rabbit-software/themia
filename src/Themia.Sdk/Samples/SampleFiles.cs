@@ -111,6 +111,21 @@ public static class SampleFiles
         }
     }
 
+    /// <summary>[S-20480] Whether <paramref name="path"/> is one of this process's sample folders or inside one: what a preview may list.</summary>
+    public static bool Holds(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
+        var own = Path.Combine(Root, Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture)) + Path.DirectorySeparatorChar;
+        return Path.GetFullPath(path).StartsWith(Path.GetFullPath(own), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>[S-20480] The sample day's user folder: a name to show in a preview, nothing on the disk.</summary>
+    public const string UserFolder = @"C:\Users\Robin";
+
     /// <summary>Where every process's sample folders stand: <c>%TEMP%\themia-sample</c>.</summary>
     private static string Root => Path.Combine(Path.GetTempPath(), "themia-sample");
 
