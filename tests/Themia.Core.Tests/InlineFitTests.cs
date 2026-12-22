@@ -284,19 +284,29 @@ public class InlineFitTests
     public void S13950_a_search_closed_again_leaves_everything_where_it_was()
         => Assert.Empty(InlineFit.Judge(Card, Card, null, Folder, Folder));
 
+    [Theory]
+    // What the words' and the box's baselines measured, in DIPs, and the device pixels between them on the window's composed picture (150 %)
+    // and the render's (100 %).
+    [InlineData(12.981, 12.95, 1.5, 1)]
+    [InlineData(12.981, 12.95, 1.0, 1)]
+    [InlineData(16.226, 15.11, 1.5, 1)]
+    [InlineData(16.226, 15.11, 1.0, 1)]
+    [InlineData(22.717, 21.58, 1.5, 2)]
+    [InlineData(22.717, 21.58, 1.0, 2)]
+    [InlineData(12.913, 11.00, 1.5, 2)]
+    [InlineData(12.913, 11.00, 1.0, 2)]
+    [InlineData(16.141, 12.84, 1.5, 6)]
+    [InlineData(16.141, 12.84, 1.0, 4)]
+    [InlineData(22.597, 18.34, 1.5, 7)]
+    [InlineData(22.597, 18.34, 1.0, 5)]
+    public void S20457_the_boxs_text_moves_onto_its_words_baseline_by_whole_device_pixels(double words, double ascent, double scale, int pixels)
+        => Assert.Equal(pixels / scale, InlineFit.BaselineShift(words, ascent, scale), 6);
+
     [Fact]
-    public void S15793_the_boxs_text_moves_down_onto_its_words_baseline_never_up()
+    public void S20457_nothing_measured_moves_nothing()
     {
-        // Segoe UI Variable's capital on a Body line of 20 (as the meter measures it) and in its own line: 0.97 down.
-        Assert.Equal(1.12 - (InlineFit.BoxDrop * 14), InlineFit.BaselineShift(new LineInk(6.42, 3.77), new LineInk(5.30, 3.51), 14), 6);
-        Assert.True(InlineFit.BaselineShift(new LineInk(6.42, 3.77), new LineInk(5.30, 3.51), 14) is > 0.9 and < 1.0);
-
-        // A serif (Georgia) stands its ink much higher in its own line: 3.15 down, not Segoe's number.
-        Assert.True(InlineFit.BaselineShift(new LineInk(6.44, 3.86), new LineInk(3.14, 3.07), 14) is > 3.1 and < 3.2);
-
-        // Words whose box would stand lower than their line: no shift up; nonsense: none.
-        Assert.Equal(0, InlineFit.BaselineShift(new LineInk(1, 9), new LineInk(3, 4), 14));
-        Assert.Equal(0, InlineFit.BaselineShift(new LineInk(double.NaN, 9), new LineInk(3, 4), 14));
+        Assert.Equal(0, InlineFit.BaselineShift(double.NaN, 12, 1.5));
+        Assert.Equal(0, InlineFit.BaselineShift(12, 0, 1.5));
     }
 
     private static readonly InlineType Body = new("Segoe UI Variable Text", 14, 400);

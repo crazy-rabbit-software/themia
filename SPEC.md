@@ -1337,16 +1337,20 @@ module author's guide is docs/WIDGET-KIT.md 16.
   drawings); a kind whose preview lists no such state has its head driven by the check itself.
 - **[S-20455]** **A Caption's box draws its words' face** (a folder tile's name renamed in place): the platform's box does not know the
   variable font's optical sizes by their names and drew plain Segoe UI, thinner and narrower than the name; it is set to the family itself, 12
-  thousandths closer (`InlineFit.BoxFace`), and its box is the name's (at 150 % its letters still stand a pixel high). A name cut in its tile opens whole from its start, in the room the
+  thousandths closer (`InlineFit.BoxFace`), and its box is the name's. A name cut in its tile opens whole from its start, in the room the
   tile gives a name, the rest a scroll away. The check renames the first name drawn whole. Tests `InlineFitTests.S20455_`.
 - **[S-20456]** What a list has built ahead under the card's foot is not judged: nobody sees it. Tests
   `InlineFitTests.S20456_`.
+- **[S-20457]** **An inline box's letters stand on the device pixels of the words they replace, at every display scale.** The words draw
+  their baseline on the nearest pixel; the platform's box draws its own at the face's ascent cut to whole DIPs, then on the nearest pixel.
+  The box's text is moved by the whole pixels between (`InlineFit.BaselineShift`), never by a fixed length of DIPs, and as a drawing, so its
+  line keeps its room. Tests `InlineFitTests.S20457_`; `--check inline`, with `--raster 100` too. A render at 150 % smears a box's letters
+  that stand on an odd pixel over half a pixel (`RenderTargetBitmap` puts a text box's text on whole DIPs); the screen does not.
 - **[S-15793]** **The box's words stand on their words' baseline, in their type** (WR-12: "An inline input stands in
   exactly the box of what it replaces"; owner, 2026-12-17, WR-111: "the add task button input field changes the font type
   when clicked"): the platform's text box stands its baseline at its face's ascent under its top, higher than the words'
-  line puts theirs, so the box's text moves down by the difference measured on the face itself (`InlineFit.BaselineShift`
-  over the ink meter: a capital's ink top in the words' line less in the face's own line, less the 0.011 of the size the
-  platform's box stands lower than that line, `InlineFit.BoxDrop`; its top padding). Until
+  line puts theirs, so the box's text is drawn moved by the difference, measured on the face
+  itself (`InlineFit.BaselineShift`, [S-20457]). Until
   2026-12-17 the difference was Segoe UI Variable's number (1.09 of the size) for every face, so in a design font of its
   own (the Paper look's serif) the box's text jumped 3.3 DIP up when the row was clicked. With the words' face ([S-15778])
   a renamed item's words ink every pixel row where they did at rest. The inline check judges the box's face, size and
@@ -1355,8 +1359,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   as its words are** (measured 2026-12-18 on the compositor's own pixels of the installed build, in the default font at
   150 %: the face, size and colour were the words' already, but a click on "Add a task" showed "Task name" 2 DIP over
   the line the words stood on, and the first typed letter dropped back onto it, which reads as another type): the
-  platform's hint text takes the words' family, line height and stacking and their place in the box, with none of the
-  padding that moves the typed text (`InlineBox.OnApplyTemplate`), and **an add row's empty box says the row's own
+  platform's hint text takes the words' family, line height and stacking and their place in the box, not moved as
+  the typed text is (`InlineBox.OnApplyTemplate`), and **an add row's empty box says the row's own
   words** (`KitSpec.AddLabel`; "Task name" and "Habit name" are gone, there is no second wording), so a click changes
   nothing but the caret and the row's ring. The inline check holds both: the words in a list's foot (`InlineFit.Hinted`)
   and the hint's ink where the words inked, the caret's columns left out of both. Not met: a variable design font

@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 
@@ -66,9 +67,7 @@ public sealed partial class InlineBox : TextBox
             Height = fit.Height;
         }
 
-        // [S-15793] The box's text on its words' baseline: the platform's box stands it at its face's ascent, higher in a line
-        // of the same height; how much higher is the face's own (WR-111: a design's serif stood 3.3 DIP high).
-        Padding = new Thickness(0, BaselineShift(words, line), 0, 0);
+        Padding = new Thickness(0);
         BorderThickness = new Thickness(0);
         Background = Family.Brush(ColourRole.Clear);
 
@@ -89,24 +88,36 @@ public sealed partial class InlineBox : TextBox
         // row they are in has brought into sight (its ring, [S-1288]); the platform's request on focus and on every key
         // scrolled a folder's tiles by 2.
         BringIntoViewRequested += OnBringIntoViewRequested;
+
+        // The display's scale is known once it stands in its words' place.
+        Loaded += (_, _) => StandOnBaseline();
     }
+
+    /// <summary>[S-20457] What moves the box's text onto its words' baseline: drawn moved, so its line keeps its room and never scrolls in it.</summary>
+    private readonly TranslateTransform _onBaseline = new();
 
     /// <summary>
-    /// [S-15793] How far <paramref name="words"/>' text stands lower in their line of <paramref name="line"/> than in their
-    /// face's own line, measured on a capital in their face, size and weight (the meter's DirectWrite; none: no shift).
+    /// [S-15793] [S-20457] The box's text on its words' baseline, by whole pixels of the display it stands on
+    /// (<see cref="InlineFit.BaselineShift"/>): the platform's box stands it at its face's ascent, higher in a line of the same height; how much
+    /// higher is the face's own (WR-111: a design's serif stood 3.3 DIP high).
     /// </summary>
-    private static double BaselineShift(TextBlock words, double line)
-    {
-        var font = Themia.App.Widgets.Ink.FontOf(words.FontFamily);
-        var weight = words.FontWeight.Weight;
-        return InkMeter.Measure(new InkText(Capital, font, words.FontSize, weight, line)) is { } inLine
-            && InkMeter.Measure(new InkText(Capital, font, words.FontSize, weight, 0)) is { } natural
-            ? InlineFit.BaselineShift(inLine, natural, words.FontSize)
-            : 0;
-    }
+    private void StandOnBaseline()
+        => _onBaseline.Y = InlineFit.BaselineShift(BaselineOf(_words, inLine: true), BaselineOf(_words, inLine: false), (XamlRoot ?? _words.XamlRoot)?.RasterizationScale ?? 1);
 
-    /// <summary>The letter the baseline is measured on: any text gives the same difference, a capital never sits on nothing.</summary>
-    private const string Capital = "H";
+    /// <summary>How far under its top a text in <paramref name="words"/>' type draws its baseline: in their line, or in the face's own (its ascent).</summary>
+    private static double BaselineOf(TextBlock words, bool inLine)
+    {
+        var probe = new TextBlock { Text = "H", FontSize = words.FontSize, FontWeight = words.FontWeight, FontStretch = words.FontStretch, FontFamily = words.FontFamily };
+        if (inLine)
+        {
+            probe.LineHeight = words.LineHeight;
+            probe.LineStackingStrategy = words.LineStackingStrategy;
+            probe.TextLineBounds = words.TextLineBounds;
+        }
+
+        probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return probe.BaselineOffset;
+    }
 
     private static void OnBringIntoViewRequested(UIElement sender, BringIntoViewRequestedEventArgs args) => args.Handled = true;
 
@@ -174,11 +185,17 @@ public sealed partial class InlineBox : TextBox
     /// The clear button out of the template: it is 30 wide and as tall as its glyph's room, more than a line of Caption.
     /// [S-15793] The hint (what the box says while it is empty) drawn as the words are: the template's own stood 2 DIP over
     /// the words' line (WR-111: "the add task button input field changes the font type when clicked"), so it is a text of
-    /// the words' family, line and place in the box, with none of the padding that moves the box's typed text.
+    /// the words' family, line and place in the box, not moved as the box's typed text is.
     /// </summary>
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
+        if (GetTemplateChild("ContentElement") is UIElement typed)
+        {
+            typed.RenderTransform = _onBaseline;
+            StandOnBaseline();
+        }
+
         if (GetTemplateChild("DeleteButton") is ButtonBase clear)
         {
             clear.MaxWidth = 0;
