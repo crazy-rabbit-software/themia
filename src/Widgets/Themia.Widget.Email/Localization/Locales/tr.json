@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Konuyu kopyala",
   "ctxMenu.reply": "Yanıtla",
   "email.folder.label": "Klasör",
-  "styles.email.compact": "Sıkışık liste",
-  "styles.email.list": "Önizlemeli liste",
-  "styles.email.table": "Tablo",
   "widgetsA.catalog.mail.description": "Outlook, Gmail veya herhangi bir posta sunucusundan son iletiler",
   "widgetsA.catalog.mail.label": "Posta",
   "widgetsB.email.compose": "E-posta yaz",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Okunmadı olarak işaretle",
   "widgetsB.email.moveToJunk": "Gereksiz'e taşı",
   "widgetsB.email.noReplyAddress": "Yanıtlanacak adres yok.",
-  "widgetsB.email.sortNewestTip": "Önce en yeni. Önce en eskiyi göstermek için tıklayın",
-  "widgetsB.email.sortOldestTip": "Önce en eski. Önce en yeniyi göstermek için tıklayın",
-  "widgetsB.settings.email.columnsNote": "Dar bir pencere öğesi önce önizlemeyi, hesabı ve tarihi bırakır.",
-  "widgetsB.settings.email.showAccount.label": "Hesabı göster",
-  "widgetsB.settings.email.showSubject": "Konuyu göster",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Postanızı görmek için bir hesap ekleyin"
 }

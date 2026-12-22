@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "คัดลอกเรื่อง",
   "ctxMenu.reply": "ตอบกลับ",
   "email.folder.label": "โฟลเดอร์",
-  "styles.email.compact": "รายการแบบกะทัดรัด",
-  "styles.email.list": "รายการพร้อมตัวอย่าง",
-  "styles.email.table": "ตาราง",
   "widgetsA.catalog.mail.description": "ข้อความล่าสุดจาก Outlook, Gmail หรือเซิร์ฟเวอร์อีเมลใดก็ได้",
   "widgetsA.catalog.mail.label": "อีเมล",
   "widgetsB.email.compose": "เขียนอีเมล",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "ทำเครื่องหมายว่ายังไม่ได้อ่าน",
   "widgetsB.email.moveToJunk": "ย้ายไปที่อีเมลขยะ",
   "widgetsB.email.noReplyAddress": "ไม่มีที่อยู่ให้ตอบกลับ",
-  "widgetsB.email.sortNewestTip": "ใหม่สุดก่อน คลิกเพื่อแสดงเก่าสุดก่อน",
-  "widgetsB.email.sortOldestTip": "เก่าสุดก่อน คลิกเพื่อแสดงใหม่สุดก่อน",
-  "widgetsB.settings.email.columnsNote": "วิดเจ็ตที่แคบจะตัดตัวอย่าง บัญชี และวันที่ออกก่อน",
-  "widgetsB.settings.email.showAccount.label": "แสดงบัญชี",
-  "widgetsB.settings.email.showSubject": "แสดงเรื่อง",
   "widgetsB.time.dateTime": "{date} {time}",
   "email.setup.sentence": "เพิ่มบัญชีเพื่อแสดงอีเมลของคุณ"
 }

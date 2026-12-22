@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Αντιγραφή θέματος",
   "ctxMenu.reply": "Απάντηση",
   "email.folder.label": "Φάκελος",
-  "styles.email.compact": "Συμπαγής λίστα",
-  "styles.email.list": "Λίστα με προεπισκόπηση",
-  "styles.email.table": "Πίνακας",
   "widgetsA.catalog.mail.description": "Πρόσφατα μηνύματα από Outlook, Gmail ή οποιονδήποτε διακομιστή αλληλογραφίας",
   "widgetsA.catalog.mail.label": "Αλληλογραφία",
   "widgetsB.email.compose": "Σύνταξη email",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Σήμανση ως μη αναγνωσμένου",
   "widgetsB.email.moveToJunk": "Μετακίνηση στα Ανεπιθύμητα",
   "widgetsB.email.noReplyAddress": "Δεν υπάρχει διεύθυνση για απάντηση.",
-  "widgetsB.email.sortNewestTip": "Πρώτα τα νεότερα. Κάνε κλικ για να εμφανιστούν πρώτα τα παλαιότερα",
-  "widgetsB.email.sortOldestTip": "Πρώτα τα παλαιότερα. Κάνε κλικ για να εμφανιστούν πρώτα τα νεότερα",
-  "widgetsB.settings.email.columnsNote": "Ένα στενό γραφικό στοιχείο παραλείπει πρώτα την προεπισκόπηση, τον λογαριασμό και την ημερομηνία.",
-  "widgetsB.settings.email.showAccount.label": "Εμφάνιση λογαριασμού",
-  "widgetsB.settings.email.showSubject": "Εμφάνιση θέματος",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Πρόσθεσε έναν λογαριασμό για να εμφανιστεί η αλληλογραφία σου"
 }

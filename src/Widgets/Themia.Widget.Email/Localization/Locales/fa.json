@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "کپی موضوع",
   "ctxMenu.reply": "پاسخ",
   "email.folder.label": "پوشه",
-  "styles.email.compact": "فهرست فشرده",
-  "styles.email.list": "فهرست با پیش‌نمایش",
-  "styles.email.table": "جدول",
   "widgetsA.catalog.mail.description": "پیام‌های اخیر از Outlook، Gmail یا هر سرور ایمیل",
   "widgetsA.catalog.mail.label": "ایمیل",
   "widgetsB.email.compose": "نوشتن ایمیل",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "علامت‌گذاری به‌عنوان خوانده‌نشده",
   "widgetsB.email.moveToJunk": "انتقال به هرزنامه",
   "widgetsB.email.noReplyAddress": "نشانی‌ای برای پاسخ نیست.",
-  "widgetsB.email.sortNewestTip": "جدیدترین اول. برای نمایش قدیمی‌ترین اول کلیک کنید",
-  "widgetsB.email.sortOldestTip": "قدیمی‌ترین اول. برای نمایش جدیدترین اول کلیک کنید",
-  "widgetsB.settings.email.columnsNote": "ویجت باریک ابتدا پیش‌نمایش، حساب و تاریخ را کنار می‌گذارد.",
-  "widgetsB.settings.email.showAccount.label": "نمایش حساب",
-  "widgetsB.settings.email.showSubject": "نمایش موضوع",
   "widgetsB.time.dateTime": "{date}، {time}",
   "email.setup.sentence": "برای نمایش ایمیل‌هایتان یک حساب اضافه کنید"
 }

@@ -4,9 +4,6 @@
   "ctxMenu.copySubject": "Salin subjek",
   "ctxMenu.reply": "Balas",
   "email.folder.label": "Folder",
-  "styles.email.compact": "Senarai padat",
-  "styles.email.list": "Senarai dengan pratonton",
-  "styles.email.table": "Jadual",
   "widgetsA.catalog.mail.description": "Mesej terkini daripada Outlook, Gmail atau mana-mana pelayan mel",
   "widgetsA.catalog.mail.label": "Mel",
   "widgetsB.email.compose": "Tulis e-mel",
@@ -19,11 +16,6 @@
   "widgetsB.email.markUnread": "Tandakan sebagai belum dibaca",
   "widgetsB.email.moveToJunk": "Alihkan ke Sarap",
   "widgetsB.email.noReplyAddress": "Tiada alamat untuk dibalas.",
-  "widgetsB.email.sortNewestTip": "Terbaharu dahulu. Klik untuk menunjukkan yang terlama dahulu",
-  "widgetsB.email.sortOldestTip": "Terlama dahulu. Klik untuk menunjukkan yang terbaharu dahulu",
-  "widgetsB.settings.email.columnsNote": "Widget yang sempit membuang pratonton, akaun dan tarikh dahulu.",
-  "widgetsB.settings.email.showAccount.label": "Tunjukkan akaun",
-  "widgetsB.settings.email.showSubject": "Tunjukkan subjek",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Tambah akaun untuk menunjukkan mel kamu"
 }

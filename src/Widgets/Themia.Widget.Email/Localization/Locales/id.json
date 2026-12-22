@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Salin subjek",
   "ctxMenu.reply": "Balas",
   "email.folder.label": "Folder",
-  "styles.email.compact": "Daftar ringkas",
-  "styles.email.list": "Daftar dengan pratinjau",
-  "styles.email.table": "Tabel",
   "widgetsA.catalog.mail.description": "Pesan terbaru dari Outlook, Gmail, atau server email mana pun",
   "widgetsA.catalog.mail.label": "Email",
   "widgetsB.email.compose": "Tulis email",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Tandai belum dibaca",
   "widgetsB.email.moveToJunk": "Pindahkan ke Sampah",
   "widgetsB.email.noReplyAddress": "Tidak ada alamat untuk dibalas.",
-  "widgetsB.email.sortNewestTip": "Terbaru dulu. Klik untuk menampilkan terlama dulu",
-  "widgetsB.email.sortOldestTip": "Terlama dulu. Klik untuk menampilkan terbaru dulu",
-  "widgetsB.settings.email.columnsNote": "Widget sempit menghilangkan pratinjau, akun, dan tanggal lebih dulu.",
-  "widgetsB.settings.email.showAccount.label": "Tampilkan akun",
-  "widgetsB.settings.email.showSubject": "Tampilkan subjek",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Tambahkan akun untuk menampilkan email Anda"
 }

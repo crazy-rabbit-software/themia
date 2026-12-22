@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "အကြောင်းအရာ ကူးရန်",
   "ctxMenu.reply": "ပြန်စာ ရေးရန်",
   "email.folder.label": "ဖိုဒါ",
-  "styles.email.compact": "ကျစ်လျစ်သော စာရင်း",
-  "styles.email.list": "အစမ်းကြည့်ပါ စာရင်း",
-  "styles.email.table": "ဇယား",
   "widgetsA.catalog.mail.description": "Outlook၊ Gmail သို့မဟုတ် မည်သည့် မေးလ်ဆာဗာမှမဆို မကြာသေးမီ စာများ",
   "widgetsA.catalog.mail.label": "မေးလ်",
   "widgetsB.email.compose": "အီးမေးလ် ရေးရန်",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "မဖတ်ရသေးအဖြစ် မှတ်ရန်",
   "widgetsB.email.moveToJunk": "အမှိုက်စာသို့ ရွှေ့ရန်",
   "widgetsB.email.noReplyAddress": "ပြန်စာ ပို့ရန် လိပ်စာ မရှိပါ။",
-  "widgetsB.email.sortNewestTip": "အသစ်ဆုံး ပထမ။ အဟောင်းဆုံး ပထမ ပြရန် နှိပ်ပါ",
-  "widgetsB.email.sortOldestTip": "အဟောင်းဆုံး ပထမ။ အသစ်ဆုံး ပထမ ပြရန် နှိပ်ပါ",
-  "widgetsB.settings.email.columnsNote": "ကျဉ်းသော ဝစ်ဂျက်သည် အစမ်းကြည့်၊ အကောင့်နှင့် ရက်စွဲကို အရင် ချန်လှပ်သည်။",
-  "widgetsB.settings.email.showAccount.label": "အကောင့် ပြရန်",
-  "widgetsB.settings.email.showSubject": "အကြောင်းအရာ ပြရန်",
   "widgetsB.time.dateTime": "{date}၊ {time}",
   "email.setup.sentence": "သင့်မေးလ်ကို ပြရန် အကောင့်တစ်ခု ထည့်ပါ"
 }

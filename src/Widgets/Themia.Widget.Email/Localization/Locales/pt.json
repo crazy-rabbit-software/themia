@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Copiar assunto",
   "ctxMenu.reply": "Responder",
   "email.folder.label": "Pasta",
-  "styles.email.compact": "Lista compacta",
-  "styles.email.list": "Lista com pré-visualização",
-  "styles.email.table": "Tabela",
   "widgetsA.catalog.mail.description": "Mensagens recentes do Outlook, Gmail ou qualquer servidor de e-mail",
   "widgetsA.catalog.mail.label": "E-mail",
   "widgetsB.email.compose": "Escrever e-mail",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Marcar como não lida",
   "widgetsB.email.moveToJunk": "Mover para Lixo Eletrônico",
   "widgetsB.email.noReplyAddress": "Não há endereço para responder.",
-  "widgetsB.email.sortNewestTip": "Mais recentes primeiro. Clique para mostrar as mais antigas primeiro",
-  "widgetsB.email.sortOldestTip": "Mais antigas primeiro. Clique para mostrar as mais recentes primeiro",
-  "widgetsB.settings.email.columnsNote": "Um widget estreito retira primeiro a pré-visualização, a conta e a data.",
-  "widgetsB.settings.email.showAccount.label": "Mostrar conta",
-  "widgetsB.settings.email.showSubject": "Mostrar assunto",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Adicione uma conta para ver seu e-mail"
 }

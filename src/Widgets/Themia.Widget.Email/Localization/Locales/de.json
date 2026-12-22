@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "Betreff kopieren",
   "ctxMenu.reply": "Antworten",
   "email.folder.label": "Ordner",
-  "styles.email.compact": "Kompakte Liste",
-  "styles.email.list": "Liste mit Vorschau",
-  "styles.email.table": "Tabelle",
   "widgetsA.catalog.mail.description": "Neueste Nachrichten aus Outlook, Gmail oder einem beliebigen Mailserver",
   "widgetsA.catalog.mail.label": "E-Mail",
   "widgetsB.email.compose": "E-Mail schreiben",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "Als ungelesen markieren",
   "widgetsB.email.moveToJunk": "In Spam verschieben",
   "widgetsB.email.noReplyAddress": "Es gibt keine Adresse zum Antworten.",
-  "widgetsB.email.sortNewestTip": "Neueste zuerst. Klicken für älteste zuerst",
-  "widgetsB.email.sortOldestTip": "Älteste zuerst. Klicken für neueste zuerst",
-  "widgetsB.settings.email.columnsNote": "Ein schmales Widget lässt zuerst Vorschau, Konto und Datum weg.",
-  "widgetsB.settings.email.showAccount.label": "Konto anzeigen",
-  "widgetsB.settings.email.showSubject": "Betreff anzeigen",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Füge ein Konto hinzu, um deine E-Mails zu sehen"
 }

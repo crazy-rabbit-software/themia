@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "বিষয় কপি করুন",
   "ctxMenu.reply": "উত্তর দিন",
   "email.folder.label": "ফোল্ডার",
-  "styles.email.compact": "সংক্ষিপ্ত তালিকা",
-  "styles.email.list": "প্রিভিউসহ তালিকা",
-  "styles.email.table": "সারণি",
   "widgetsA.catalog.mail.description": "Outlook, Gmail বা যেকোনো মেইল সার্ভারের সাম্প্রতিক বার্তা",
   "widgetsA.catalog.mail.label": "মেইল",
   "widgetsB.email.compose": "ইমেল লিখুন",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "অপঠিত হিসেবে চিহ্নিত করুন",
   "widgetsB.email.moveToJunk": "জাঙ্কে সরান",
   "widgetsB.email.noReplyAddress": "উত্তর দেওয়ার মতো কোনো ঠিকানা নেই।",
-  "widgetsB.email.sortNewestTip": "নতুনগুলো আগে। পুরোনোগুলো আগে দেখাতে ক্লিক করুন",
-  "widgetsB.email.sortOldestTip": "পুরোনোগুলো আগে। নতুনগুলো আগে দেখাতে ক্লিক করুন",
-  "widgetsB.settings.email.columnsNote": "সরু উইজেট প্রথমে প্রিভিউ, অ্যাকাউন্ট ও তারিখ বাদ দেয়।",
-  "widgetsB.settings.email.showAccount.label": "অ্যাকাউন্ট দেখান",
-  "widgetsB.settings.email.showSubject": "বিষয় দেখান",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "আপনার মেল দেখাতে একটি অ্যাকাউন্ট যোগ করুন"
 }

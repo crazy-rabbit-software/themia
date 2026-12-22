@@ -3,9 +3,6 @@
   "ctxMenu.copySubject": "विषय कॉपी करा",
   "ctxMenu.reply": "उत्तर द्या",
   "email.folder.label": "फोल्डर",
-  "styles.email.compact": "संक्षिप्त यादी",
-  "styles.email.list": "पूर्वावलोकनासह यादी",
-  "styles.email.table": "तक्ता",
   "widgetsA.catalog.mail.description": "Outlook, Gmail किंवा कोणत्याही मेल सर्व्हरवरील अलीकडील संदेश",
   "widgetsA.catalog.mail.label": "मेल",
   "widgetsB.email.compose": "ईमेल लिहा",
@@ -18,11 +15,6 @@
   "widgetsB.email.markUnread": "न वाचलेले म्हणून चिन्हांकित करा",
   "widgetsB.email.moveToJunk": "जंकमध्ये हलवा",
   "widgetsB.email.noReplyAddress": "उत्तर देण्यासाठी पत्ता नाही.",
-  "widgetsB.email.sortNewestTip": "नवीन आधी. जुने आधी दाखवण्यासाठी क्लिक करा",
-  "widgetsB.email.sortOldestTip": "जुने आधी. नवीन आधी दाखवण्यासाठी क्लिक करा",
-  "widgetsB.settings.email.columnsNote": "अरुंद विजेट आधी पूर्वावलोकन, खाते आणि तारीख वगळते.",
-  "widgetsB.settings.email.showAccount.label": "खाते दाखवा",
-  "widgetsB.settings.email.showSubject": "विषय दाखवा",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "तुमचा मेल दाखवण्यासाठी खाते जोडा"
 }
