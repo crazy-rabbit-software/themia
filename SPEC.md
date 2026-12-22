@@ -15001,12 +15001,12 @@ module's `FenceTests`.
   selects them, every command is a desktop icon's (open, menus, delete, the clipboard, F2's box on the icon, properties). An
   icon its fence does not show now (scrolled away, rolled up) is drawn by no card and in no selection's layout
   (`DesktopFences.Hidden`).
-- **[S-13012]** **Roll up** (`IDesktopFences.RollUp`, `DesktopFences.RollUp`): the fence stands in its title bar's rows
-  ([S-13040]: whole grid rows) on every layout of its view; its config says it is rolled up (`RolledUp`) and nothing else, and
+- **[S-13012]** **Roll up** (every kind with a head, [S-20160]; `AppHost.Roll`): the widget (a fence here) stands in its title bar's rows
+  ([S-13040]: whole grid rows) on every layout of its view; its config's head says it is rolled up (`HeadConfig.RolledUp`) and nothing else, and
   each layout keeps its open box ([S-19610], WR-94: a layout holds boxes, a config no height), so unrolled it is the height it
   had on each. One rule says where a widget stands now (`FenceCells.Standing`: a rolled-up fence the title rows of its box,
   every other widget its box): the card is drawn there, hit there, the lasso and a move's drop see it there and it takes that
-  room of the free desktop (`DesktopGrid.Occupied`). A gesture on a rolled-up fence works on its title rows (its card's limits
+  room of the free desktop (`DesktopGrid.Occupied`). A head at the foot keeps the foot edge ([S-20292]). A gesture on a rolled-up fence works on its title rows (its card's limits
   those rows' height, `FenceCells.Standing` on the limits): a move moves its box, a resize of its frame makes it wider or
   narrower, never taller, and the open height is kept (`FenceCells.Landed`, in the one landing, `AppHost.Land`, and a move
   between views). The kind's sizing is its open box's, rolled up or not. Not an undo step: a look, as Fences' own; an undo
@@ -15074,8 +15074,8 @@ module's `FenceTests`.
   a band that touches a fence and catches any of its items selects those items and leaves the fence out; a fence it
   touches with none of its items caught is selected as any card. Tests `FenceSelectionTests.S13045_`.
 - **[S-13028]** **Rolling up glides** (the owner, 2026-11-19: "rolling up a fence should be nicely animated"): rolled up or
-  let down (its chevron, a click on the title, hover peek, the menu), a fence's card glides from the box it had to the
-  new one over the shell's one glide (`CardGlide`: [S-2347]'s cubic ease-out over 250 ms), its top-left still; its icons go
+  let down (its chevron, a click on the title, hover peek, its search, the menu), the card of a fence or any widget with a head glides from the box it had to the
+  new one over the shell's one glide (`CardGlide`: [S-2347]'s cubic ease-out over 250 ms), the edge its head stands on still; its icons go
   from the surface as it rolls up and stand on their cells as it lets down; a layout pass meanwhile draws the card where the
   glide stands; its joins come back when it lands (`DesktopWindow.GlideCard`). At once while Windows' animations are off.
   The stored rect changes at once, as before. Tests `DeskFixesTests.S13028_`.
@@ -17607,24 +17607,26 @@ item base's machinery above draws them; what each base is stands in one place, t
 The owner, 2026-12-17 (WR-108): "the contacts should have the same design as the fences, they should have a header as the
 fences do, then there should be the search icon on the right which turns the header into the search input. same with search
 for fences and folder portals. implement the same for the email and task as well."; 2026-12-22: "notes and calendar should get
-the same header as the list widgets."; "scratchpad should also get the header". His exception, for these kinds, to
-"no card header" ([S-12480]); every other kind keeps none. The rules are the SDK's `Themia.Sdk/Bases/Head` (`HeadLayout`,
-`HeadSearch`, pure), the view `Themia.Sdk.WinUI/Bases/Head/HeadView`; the kinds that have it: the fence, the folder, contacts,
-email, tasks, notes, the calendar's six kinds and the scratchpad (its title alone: owner, 2026-12-22: "not all of the headers have
-to implement search.", `HeadView.Searchable`).
+the same header as the list widgets."; "scratchpad should also get the header"; "all the lists like bluetooth devices, device
+batteries, drives, etc. should get the header." The head is every list kind's, and the notes', the calendar's and the
+scratchpad's: his exception to "no card header" ([S-12480]); every other kind keeps none. The rules are the SDK's
+`Themia.Sdk/Bases/Head` (`HeadLayout`, `HeadSearch`, `RollUps`, `HeadPeek`, `HeadOverview`, pure), the views
+`Themia.Sdk.WinUI/Bases/Head` (`HeadFrame`, the one container a kind holds; `HeadView`; `HeadRoll`). The kinds that have it now:
+the fence, the folder, recent files, the file query, contacts, email, tasks, the Bluetooth devices, the feed, notes, the
+calendar's six kinds and the scratchpad (`IHeaded` on the config; the other lists are being moved).
 
 - **[S-18800]** **The head is the fence's title bar**: one row on the card's top edge, the fence's 28 grown to whole grid
   cells (`HeadLayout.Height`: 30 on the default grid; a fence's its display's title rows, [S-13040]), the title in Body Strong
-  at the 12 side inset cut with an ellipsis, the kind's own parts after it (`HeadView.Trail`: a fence's count and chevron, a
+  at the 12 side inset cut with an ellipsis, the kind's own parts after it (`HeadView.Trail`: a
   folder's ring, git badge and buttons, folded as a tool line's, [S-6710]), the search icon at its right end (a line button,
   its glyph on the inset; right beside a button before it, the parts' gap after anything else, `HeadLayout.GapBeforeSearch`)
-  and a hairline at its foot. The kit's status (problem glyph, ring) stands in the row before the icon and the title ends
+  and a hairline between it and the body ([S-20167]). The kit's status (problem glyph, ring) stands in the row before the icon and the title ends
   before it ([S-12813]); the list under it leaves its top row whole (`ItemList.TakesStatus`, `KitList.TakesStatus` off). No
   other control is in it. Tests `HeadBaseTests.S18800_`.
 - **[S-18801]** **The head is counted in the kind's sizing**: its band over the body's least, natural and most height
   (`HeadLayout.Over`; a relaxed most stays the ceiling), the body standing right under it. A kind's message (its state
   panel, the message base in place of its list) stands in the body too, beginning at the head's foot: the message base
-  lifts itself onto a card's top edge, which under a head is the head's band, so the panel is placed by `HeadView.Under`
+  lifts itself onto a card's top edge, which under a head is the head's band, so the panel is placed by `HeadFrame.Message`
   (WR-20: nothing of it over the head's line; the task list's "Nothing open. All done." stood 12 DIP up in its head, the
   widget audit of 2026-12-17). Tests `HeadBaseTests.S18801_`, `HeadGuardTests.S18801_` (every kind with a head and a
   message places it so).
@@ -17657,10 +17659,71 @@ to implement search.", `HeadView.Searchable`).
   space in the items. then the header should go edge to edge without any padding"): where a kind's items are cards of
   their own (a Transparent List, Horizontal list or Grid, [S-20054]) the head has no card under it and runs edge to edge (`HeadView.EdgeToEdge`,
   `HeadLayout.SideInset`, `HeadLayout.Overhang`): no side inset, its title from the card's left edge, its search icon's
-  button ending on the right edge (never past it), its hairline from edge to edge, in line with the items' cards. On its
+  button ending on the right edge (never past it), its hairline from edge to edge, in line with the items' cards (no hairline on a Transparent widget, [S-20167]). On its
   card it keeps the 12 inset ([S-18800]). Tests `HeadBaseTests.S19904_`.
-- **[S-20061]** **One rule for every item list with a head** (`HeadView.Over`): the head follows the list under it, edge to edge while its
-  items stand apart; Contacts and Email hand it their list and say nothing of their own. A kit list's head (Tasks) is as it was.
+- **[S-20061]** **One rule for every item list with a head** (`HeadFrame.Over`): the head follows the list under it, edge to edge while its
+  items stand apart; a kind hands it its list and says nothing of its own. A kit list's head (Tasks, the feed) keeps its inset.
+- **[S-20160]** **Every widget with a head rolls up** (owner, 2026-12-22, WR-142: "rolling up fences should be extended to other
+  widgets as well, you should have the option to make all the list kind widgets rolluppable"): the head's config
+  (`HeadConfig` on `IHeaded`) says the option (`RollUp`), whether it is rolled up (`RolledUp`), whether it opens under the pointer
+  (`HoverPeek`), where the head stands and a title of its own; never a height ([S-13012]). `RollUps` alone says what they mean
+  together: rolled up is a head shown, the option on, rolled up and not open for now. A new object per clone; a hand-edited one
+  is made whole by every list's repair. Tests `RollUpsTests.S20160_`, `HeadedConfigTests.S20160_`.
+- **[S-20161]** **The option** "Roll up with a click on the title bar": on in a new fence, off in every other new list. Off, nothing
+  rolls the widget up (no click, chevron, menu line, or opening under the pointer) and a rolled-up one stands open, at once and when
+  loaded. Tests `RollUpsTests.S20161_`, `HeadedConfigTests.S20161_`.
+- **[S-20162]** **Rolled up, the card is its head**: as high as the head on the grid, the open box kept in every layout and back when
+  it is let down ([S-13012]; `FenceCells.Standing`, `Landed`); the body is not drawn once the glide is done ([S-13028]) and takes no
+  keys. The kind's sizing is its open box's: rolling is no settings change and never goes through the refit of one.
+- **[S-20163]** **Open for now** (`HeadPeek`): the pointer over a rolled-up widget opens it while it is there ("Open while the
+  pointer is over it"), its search opens it until it closes; a rename or a drag begun in it holds it open; whichever ends, it rolls up again. Open
+  for now is memory only (`HeadConfig.Peeking`): never stored, copied or an undo step; edit mode ends it. Tests
+  `RollUpsTests.S20163_`, `RollUpsTests.S20164_`.
+- **[S-20164]** **The gestures, the same on every kind** (`HeadRoll`, `IWidgetSurface.RollUp`, `.Peek`): a click on the head outside its
+  buttons, its chevron, and the card menu's Roll up / Unroll. Not in edit mode, nor while a search or a rename has the head. A click while it is open for now keeps it open. A
+  double-click renames where the title can be renamed, its first click taken back. The menu's Roll up ends a search first.
+- **[S-20165]** **The overview** (owner, 2026-12-22, WR-142: "there should also be a little overview in the header that is shown,
+  e.g. some of the icons of the contents, number of unread email, number of contacts. etc. number of due tasks"): rolled up, the head
+  shows at its end, before the chevron and the search icon and in place of its other parts, either icons of what it holds (16
+  small, 4 apart, at most 32, no names) or a glyph and a number, the words its tip; nothing at zero or while unknown.
+  In a narrow head the title is cut first, to 48, then the overview gives way: icons one by one, always whole, three kept as long as the
+  title can be cut for them; a number as a whole. Tests `RollUpsTests.S20165_`.
+- **[S-20166]** **What each says**: a fence and a folder the icons of what they hold, in their order; mail the unread messages of its
+  list; contacts the people it lists; tasks those due (not completed, due today or overdue on the viewer's day, `TaskRules.DueCount`; a local list
+  has no due days and says nothing); Bluetooth how many of its devices are connected; the feed how many headlines it holds. Tests
+  `TaskRulesTests.S20166_`.
+- **[S-20167]** **The hairline** (owner, 2026-12-22, WR-141: "the header in transparent mode should not have the underline"): between
+  the head and an open body on a card alone; none on a Transparent widget, none rolled up (`HeadLayout.Divided`). Tests
+  `HeadBaseTests.S20167_`.
+- **[S-20168]** **An open fence says no count** (owner, 2026-12-22, WR-143: "the fence should not show the 1item in expanded
+  state"), and a rolled-up one none either: its icons are its overview.
+- **[S-20169]** **An icon-only fence says no name on hover** (owner, 2026-12-22, WR-145): pointing at one of its icons shows neither
+  the name in the cell nor a tip, but for an icon that does not work (a missing or refused target), whose tip says so
+  (`DesktopCell.Silent`, `ShowsName`); the keyboard's focus and a rename still show the name. Free desktop icons in Icon only keep
+  theirs: nothing else names them; so do the fence's other two item styles, whose tip holds facts, the name only where it is cut. Tests
+  `DesktopIconLayoutTests.S20169_`.
+- **[S-20290]** **Where the head stands** (owner, 2026-12-22: "the position of the header should be changeable. options are top like
+  now, or bottom. it should also be hideable"): Top (new), Bottom or Hidden (`HeadPlace`), laid by the one container `HeadFrame`; no kind
+  places a head (guard). Bottom, it stands on the card's foot edge, its hairline over it, and a foot row of the body (Tasks' add row) directly above it.
+  Hidden, it takes no band in the sizing, there is no search and no rolling up, and a rolled-up widget stands open. The sizing reads the band from one rule
+  (`HeadLayout.Over`). Tests `HeadBaseTests.S20290_`, `HeadedConfigTests.S20290_`, `HeadGuardTests.S20290_`.
+- **[S-20291]** **A fence's icons follow its bar**: their cells start at the top with the bar at the foot or hidden, whole boxes over
+  it (`FenceCells.InContent`, `Snap`). With no bar a fence is moved in edit mode: a press in its body begins the lasso. Tests `FenceGridTests.S20291_`.
+- **[S-20292]** **Rolled up at the foot** the head stays where it was: the card keeps its bottom edge and lets down upwards. Tests
+  `FenceGridTests.S20292_`.
+- **[S-20293]** **Its settings**, last of the kind's own on the Layout tab, once for the page of several (`ListLayoutLines.Head`, added by
+  the host to every `IHeaded` kind; `SharedSettings.HeadPlacement`, `HeadRollUp`, `HeadPeek`): **Title bar** (Top, Bottom, Hidden; never "Header",
+  a widget's name), **Roll up with a click on the title bar** (greyed while hidden: "The title bar is hidden.") and, while that is on, **Open while the pointer is
+  over it**. Tests `HeadedConfigTests.S20293_`, `RollUpsTests.S20293_`, `SharedSettingsTests.S11752_`, `S11753_`.
+- **[S-20294]** **The status** (problem glyph, ring) stands in the head; with it hidden, at the list's top end as in a list without one.
+- **[S-20295]** **A search is the kind's choice** (owner, 2026-12-22: "not all of the headers have to implement search"):
+  `Head.Searchable = false` and there is no icon, no Search in the menu and no gap for it; the last part ends the row. Tests `HeadGuardTests.S20295_`.
+- **[S-20300]** **A list with no name of its own** (`HeadFrame.Titled`) is titled with its kind's label, or what its source calls
+  itself (the feed's), until the user renames it (`HeadConfig.Title`); clearing it brings that word back. The label in a head is no breach of [S-12800]:
+  the head names the list, its body still names nothing. A click on such a head does not open what the card opens.
+- **[S-20302]** **The Bluetooth devices** have the head without a search, "Bluetooth devices" its title; **[S-20303]** the feed has it with one,
+  over its headlines and their sites. A stored card of either keeps its box: the head takes 30 of it, so the list shows a row less;
+  one under the new least (90 for Bluetooth) is grown to it as any is.
 
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick

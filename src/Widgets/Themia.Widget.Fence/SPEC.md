@@ -15,10 +15,9 @@ the icon on the underlying engine without this transition in between", root [S-1
 desktop's own icons, laid by the host on the cells of its body; the view draws its title bar and what is no desktop icon.
 
 - **[S-10900]** **What it remembers** (`FenceConfig`, the SDK's `IHoldsDesktopItems`): its title (`Name`, empty for the
-  kind's word "Fence"), the desktop items it holds by their keys in its order (`Items`, [S-13000]), whether it is rolled
-  up (`RolledUp`, [S-13012]: no height, each layout keeps its open box), the first row its body shows (`Scroll`, [S-13043]),
-  its standing sort (`Sort`, null for as placed, [S-13013]), its rules for new items (`Rules`, [S-13004]) and how its title
-  bar rolls it up (`RollUpOnClick`, `HoverPeek`, both on in a new fence), what it shows (`Source`, [S-13022]) and a search's
+  kind's word "Fence"), the desktop items it holds by their keys in its order (`Items`, [S-13000]), its title bar's settings
+  and whether it is rolled up (`Head`, root [S-20160]: rolling up on in a new one, no height, each layout keeps its open box), the first row its body shows (`Scroll`, [S-13043]),
+  its standing sort (`Sort`, null for as placed, [S-13013]), its rules for new items (`Rules`, [S-13004]), what it shows (`Source`, [S-13022]) and a search's
   query (`Query`: folder, recency, count, [S-13023]), its kind of list (`Style`) with a List's row density (`Density`,
   [S-19960]), and its own item style and size (`IconLayout`, `IconSize`, root
   [S-19950]: the name below and Medium in a new fence and in a stored one that names none). A clone copies all of it, the lists anew. Tests `FenceTests.S10900_`.
@@ -66,8 +65,8 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   through it; files from outside go through the shell into the desktop folder and arrive in the fence; over one of its
   folder icons the drop is that icon's own ([S-5587]). The caption names the fence ("Move to Work"). Never in edit mode,
   never on a search fence.
-- **[S-10910]** **The title bar**: the fence's name (its title, else "Fence"), cut with an ellipsis, then how many items
-  it holds ("6 items", giving way before the name, [S-19959]) and a chevron (up while open, down while rolled up), a hairline under it while open. A
+- **[S-10910]** **The title bar**: the fence's name (its title, else "Fence"), cut with an ellipsis, then, while it may roll
+  up, a chevron (up while open, down while rolled up), before it rolled up some of its icons (root [S-20165]); no count ([S-20168]); a hairline as root [S-20167]. A
   double-click on it, F2 with no item focused, or the menu's Rename fence turns the name into a box: Enter or a click
   elsewhere keeps it (trimmed, no control character, at most 80 characters; the kind's own word or nothing clears it),
   Escape takes it back. It is the fence's own title, never the Header widget ([S-12480]). The bar is the head base (root
@@ -76,7 +75,7 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
 - **[S-10921]** **The search icon searches the fence** (owner, 2026-12-17, WR-108: "same with search for fences and folder
   portals"): the head's search (root [S-18803]) stands in the title's place; a fence of desktop icons asks the host to lay the
   icons whose name holds every word on its first cells and hide the rest ([S-18810]), a search fence's files and a
-  picture's items are filtered in the view in the same cells; the count still says how many it holds; nothing found, its
+  picture's items are filtered in the view in the same cells; a rolled-up fence stands open while searched (root [S-20163]); nothing found, its
   first row says "Nothing matches.". While a search or a rename has the keys the fence's own keys and a click on the title
   (the roll-up) wait. Renders `--state search`, `--state searching`, `--state searchClosed`.
 - **[S-18810]** **A fence searched from its head** (root [S-18803]): the host keeps each fence's search in memory
@@ -86,19 +85,20 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   (`DesktopFences.DropCell`'s `searched`): what it shows is not its order. A search fence's files and a picture's items are
   searched in the view. Tests `FenceTests.S18810_`.
 - **[S-10911]** **The card's menu** (its context actions, [S-1746]): Paste and New folder into the fence ([S-13005]),
-  Rename fence, Roll up or Unroll, Remove fence. Remove fence never deletes a file: a fence with items asks first, beside
+  Rename fence, Roll up or Unroll (while the option is on), Remove fence. Remove fence never deletes a file: a fence with items asks first, beside
   its title bar, "Put the 3 items back on the desktop?" with Put back (the default) and Cancel; Put back removes it and
   its items stay where it showed them ([S-13009]), one undo step that brings it back with them. An empty fence goes at once.
 - **[S-10912]** **A click on the title rolls it up**, as Fences' roll-up ([S-13012]): the fence shrinks to its title bar, gliding ([S-13028]);
   a click again unrolls it to the height it had (its layouts keep its open box; an undo after it leaves it rolled up on the
-  box the undo restores). The page's switch "Roll up with a click on the title" turns that off. A double-click renames
-  instead: its first click's roll-up is taken back. Tests `FenceTests.S10912_`.
+  box the undo restores). The Layout tab's "Roll up with a click on the title bar" turns that off, and then nothing rolls it up (root [S-20161]). A double-click renames
+  instead: its first click's roll-up is taken back. Every kind's with a head since 2026-12-22 (root [S-20160]..[S-20164]).
 - **[S-10913]** **Hover peek**: while the pointer rests on a rolled-up fence it opens, and rolls up again when the pointer
   leaves the fence (its icons are the fence's: the pointer over one has not left; not while its rename box or a drag holds
-  it); a click while it peeks keeps it open. The page's switch "Open while the pointer is over it" turns that off.
+  it); a click while it peeks keeps it open. The Layout tab's "Open while the pointer is over it" turns that off (root [S-20163]). A rolled-up fence takes no desktop icon
+  dragged onto it (files dropped on it are taken).
 - **[S-10914]** **Its page** ([S-2340]): Fence name (typed in its box), Shows (What I put in it, Desktop items that match, Files
   that match from a folder or drive, [S-13022], [S-13023]; for a search: Look in, Changed, At most), Sort by (As placed, Name, Item type, Date modified, Size:
-  the fence's standing order, the desktop's own sort rule, [S-13013]), the two roll-up switches, and New items › its rules
+  the fence's standing order, the desktop's own sort rule, [S-13013]), and New items › its rules
   ([S-13004]): a switch per file type (Images, Documents, Installers, Archives, Videos, Music, Shortcuts, Folders), Other
   extensions ("pdf, docx") and Name contains (typed in their boxes), under a note saying new desktop items that match arrive here (a
   collecting fence: that every match stands here; a search fence: that every matching file of its place is shown, the
@@ -113,7 +113,7 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   `FenceTests.S19956_`.
 - **[S-19955]** **Its Layout tab** is every list's (owner, 2026-12-22: "fences should also get this structure"): List type (the
   page's, [S-19960]), under it the kind's own lines (`ListLayoutLines`): a Grid's and a Horizontal list's Item style (Icon and
-  name, Name beside icon, Icon only) and Item size (Small, Medium, Large), a List's Density. None of it on the Content tab. Tests
+  name, Name beside icon, Icon only) and Item size (Small, Medium, Large), a List's Density, then the title bar's lines (root [S-20293]). None of it on the Content tab. Tests
   `FenceTests.S19955_`.
 - **[S-19960]** **Its kinds of list** (`FenceConfig`, `IListLayout`): **Grid** (a new fence's, and a stored one's that names
   none), **List** and **Horizontal list**, in the item base's words and glyphs; no Table (its items are widgets of their own:
@@ -130,9 +130,7 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
 - **[S-20217]** **Its title bar over items standing apart** runs edge to edge, as every list's head (root [S-19904]): the name from the
   fence's edge, the search button ending on it; the cards the items stand on are the shared grounds (`IWidgetGrounds`, root
   [S-16640]), so the inset a card with no ground takes back ([S-20062]) is not taken here. Rolled up, there is no card.
-- **[S-19959]** **The count gives way before the name**: the title bar's count and chevron are parts of the line fitted by the
-  tool line's one rule (`LineParts`: the label first), so at the least width the name stands whole while it can and the count
-  goes; before, the name was cut beside a count that stayed.
+- **[S-19959]** *(retired 2026-12-22: the title bar has no count, root [S-20168]; what gives way in a rolled-up one is root [S-20165].)*
 - **[S-10915]** **Pictures** ([S-11850]): the sample is a fence named "Work" with six of the sample desk's items (names on
   no disk, so the shell draws their type's icons, the same on every machine), drawn in its cells as the desktop's icons are.
   Debug renders' states (`--render widget Fence --state …`): `sample`, `empty`, `selected`, `inactive`, `title`, `rolledUp`,

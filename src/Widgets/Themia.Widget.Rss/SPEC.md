@@ -50,7 +50,7 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   the same line where Show preview is on (" · "; the summary alone where Source is off; what Lines 3 drew as a third line,
   never a third height again; Show preview off by default, as a new feed's two lines never drew it), its age at the end; **Compact** one line (30): the site's 16 icon, the headline, the site after it, the age. One
   **column** at every width ([S-17943], WR-18; until 2026-12-09 a card from 440 wide flowed its headlines into two columns,
-  so they moved on a resize), 220 wide at least, a new one 300 × 200 ([S-20012]). Each headline keeps its one size and a resize stores
+  so they moved on a resize), 220 wide at least, a new one 300 × 230, its head's 30 with it ([S-20012], root [S-20303]). Each headline keeps its one size and a resize stores
   none ([S-14500], [S-14502], [S-14810]). Nothing appears or disappears with the size:
   [S-1305]'s ladder is gone. Tests `RssTests.S11403_`, `RssMenuTests`.
 - **[S-1305]** *(Retired by [S-11403]: the lines, the columns and the fields are the config's.)* Rss ladder (the kit's rich look, `KitLadder.Plan` over `RssSpec.Spec` ([S-7031]) on the

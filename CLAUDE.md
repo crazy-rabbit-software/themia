@@ -375,11 +375,14 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   carried besides a name lives in the widget's own content: the sources' state as `KitStatus` over the
   content's top end, tools as a `ToolLine` (the content's first row, counted in the sizing), whole-widget
   commands on the card menu. Never add a header-like row, title or `SetHeaderTitle`-style hook back. The one exception (owner
-  2026-12-17, WR-108): the fence, the folder, contacts, email, tasks, notes, the calendar and the scratchpad draw the head base (`Bases/Head`, SPEC [S-18800]..[S-18805]),
-  the fence's title bar with the search icon at its end, and no other kind gets it.
+  2026-12-17, WR-108; 2026-12-22: "all the lists … should get the header"): the **head base** (`Bases/Head`, SPEC [S-18800]..[S-20303]) is every list
+  kind's, and Notes, Calendar and Scratchpad draw it too; no other kind gets it. A kind's config is `IHeaded`, its view hands its body to the one container
+  `HeadFrame` and never places a head; the three settings are the head's own, on the Layout tab, for every kind alike: Title bar (Top, Bottom,
+  Hidden), Roll up with a click on the title bar (off but for a fence), Open while the pointer is over it. Rolled up it shows an overview (icons or a number); its search is the kind's choice
+  (`Head.Searchable`).
   **No context in a widget, no extra band** ([S-12800]..[S-12803]; owner 2026-11-17): a widget never names
   what a Header over its group says once (place, account, device or host, a list's or feed's name, its own kind's
-  name, "Last 7 days"; the Header holds the shared place, `showsPlace`); what a reading is, its kind's glyph
+  name, "Last 7 days"; a list's head alone names the list, its body never again; the Header holds the shared place, `showsPlace`); what a reading is, its kind's glyph
   leading it says (meters, graphs). Content stands one inset from every edge and reaches it: the card gives
   the top, the view the sides and foot. **A join is chrome, never layout** ([S-12483]; owner, 2026-11-17): a
   widget's content is laid out the same joined or alone; no view hears of its joins (no join hook, `CardContent`).
@@ -599,7 +602,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   the fence's or free on the drop: no hand-off, preview or glide of a fence's own. Never write a second layout or drag for
   fence items. On its view its items are never free icons (`DesktopViews.Free` leaves them out; `Shown` = `Free` +
   `DesktopFences.Held`); a view's All/Chosen/None is the free desktop's alone; auto arrange, Sort by and the settle lay the
-  free icons only (`DesktopFences.FreeIcons`). What is the fence's (roll up, scroll by whole rows, remove, drops of files,
+  free icons only (`DesktopFences.FreeIcons`). Rolling up is the head base's, the same on every kind with a head ([S-20160]..[S-20164], `AppHost.Roll`;
+  a rolled-up widget stands by `FenceCells.Standing`, its open box kept). What is the fence's (scroll by whole rows, remove, drops of files,
   paste, new folder) is asked of `IDesktopItems.Fences`, carried out by Core's `DesktopFences` through `Mutate`;
   `AppHost.PlaceInFence` puts items into one from elsewhere. Membership is the arrangement: the undo snapshot copies it
   (`WidgetShape.Held`). Removing a fence never deletes a file (its icons stay where it showed them). Made by a right-drag rectangle on empty
