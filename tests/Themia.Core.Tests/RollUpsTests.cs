@@ -126,7 +126,7 @@ public sealed class RollUpsTests
     // ---- the overview ([S-20165]) ------------------------------------------------------------------
 
     [Fact]
-    public void S20165_as_many_whole_icons_as_fit_and_the_title_is_cut_before_three_go()
+    public void S20453_the_title_stands_whole_and_the_icons_go_one_by_one()
     {
         // A wide head: beside the whole title.
         Assert.Equal(5, HeadOverview.Icons(400, 60, 5));
@@ -134,12 +134,25 @@ public sealed class RollUpsTests
         Assert.InRange(HeadOverview.Width(many), 0, 400 - 60 - HeadLayout.PartGap);
         Assert.True(HeadOverview.Width(many + 1) > 400 - 60 - HeadLayout.PartGap || many == HeadOverview.Most);
 
-        // A long title keeps three beside it, cut; then fewer; none where not one is whole.
-        Assert.Equal(3, HeadOverview.Icons(200, 500, 10));
-        var least = HeadOverview.LeastTitle + HeadLayout.PartGap;
-        Assert.Equal(1, HeadOverview.Icons(least + HeadOverview.Icon, 500, 10));
-        Assert.Equal(0, HeadOverview.Icons(least + HeadOverview.Icon - 1, 500, 10));
+        // Failed first: Screen time apps at its least width was cut to "Screen time ap…" for three icons.
+        var title = 100 + HeadLayout.PartGap;
+        Assert.Equal(3, HeadOverview.Icons(title + HeadOverview.Width(3), 100, 5));
+        Assert.Equal(2, HeadOverview.Icons(title + HeadOverview.Width(3) - 1, 100, 5));
+        Assert.Equal(1, HeadOverview.Icons(title + HeadOverview.Icon, 100, 5));
+        Assert.Equal(0, HeadOverview.Icons(title + HeadOverview.Icon - 1, 100, 5));
+
+        // A title that is cut anyway leaves none.
+        Assert.Equal(0, HeadOverview.Icons(200, 500, 10));
         Assert.Equal(0, HeadOverview.Icons(400, 60, 0));
+    }
+
+    [Fact]
+    public void S20453_a_number_stands_beside_the_whole_title_or_not_at_all()
+    {
+        var room = 100 + HeadLayout.PartGap + 30;
+        Assert.True(HeadOverview.Fits(room, 100, 30));
+        Assert.False(HeadOverview.Fits(room - 1, 100, 30));
+        Assert.False(HeadOverview.Fits(200, 500, 30));
     }
 
     [Fact]

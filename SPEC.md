@@ -17837,8 +17837,10 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   e.g. some of the icons of the contents, number of unread email, number of contacts. etc. number of due tasks"): rolled up, the head
   shows at its end, before the chevron and the search icon and in place of its other parts, either icons of what it holds (16
   small, 4 apart, at most 32, no names) or a glyph and a number, the words its tip; nothing at zero or while unknown.
-  In a narrow head the title is cut first, to 48, then the overview gives way: icons one by one, always whole, three kept as long as the
-  title can be cut for them; a number as a whole. Tests `RollUpsTests.S20165_`.
+  Tests `RollUpsTests.S20453_`.
+- **[S-20453]** **The title wins**: on every kind the overview only takes the room the whole title leaves. In a narrow head the
+  icons go one by one, always whole, and a number goes as a whole; the title is cut only once the overview is gone.
+  (Until 2026-12-22 it was cut to 48 to keep three icons: "Screen time ap…".) Tests `RollUpsTests.S20453_`.
 - **[S-20166]** **What each says**: a fence, a folder, the recent files and a file query the icons of what they hold, in their order; notes how many this PC keeps; a calendar how many events today has; the scratchpad nothing; mail the unread messages of its
   list; contacts the people it lists; tasks those due (not completed, due today or overdue on the viewer's day, `TaskRules.DueCount`; a local list
   has no due days and says nothing); Bluetooth how many of its devices are connected; the feed how many headlines it holds; Device

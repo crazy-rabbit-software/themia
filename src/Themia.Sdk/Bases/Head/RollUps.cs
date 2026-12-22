@@ -128,7 +128,8 @@ public sealed class HeadPeek
 /// <summary>
 /// [S-20165] The overview a rolled-up head shows at its end, before the chevron and the search icon (owner, 2026-12-22,
 /// WR-142: "there should also be a little overview in the header that is shown"): a row of small icons, or a number led by
-/// its glyph. In a narrow head the title is cut before the overview gives way; the icons go one by one, always whole.
+/// its glyph. [S-20453] The title wins: the overview only takes the room the whole title leaves, the icons
+/// going one by one, always whole, a number as a whole.
 /// </summary>
 public static class HeadOverview
 {
@@ -138,12 +139,6 @@ public static class HeadOverview
     /// <summary>The gap between two icons, and between a number and its glyph.</summary>
     public const double Gap = FamilySpace.S1;
 
-    /// <summary>How many icons stand while the title is cut for them; more only take the room the title leaves.</summary>
-    public const int Kept = 3;
-
-    /// <summary>The least of a title that is cut: under it the overview gives way.</summary>
-    public const double LeastTitle = 48;
-
     /// <summary>The most icons a head is handed: more than any head's room is not loaded.</summary>
     public const int Most = 32;
 
@@ -151,20 +146,17 @@ public static class HeadOverview
     public static double Width(int count) => count <= 0 ? 0 : (count * Icon) + ((count - 1) * Gap);
 
     /// <summary>
-    /// How many of <paramref name="count"/> icons stand in <paramref name="room"/>, what the title (<paramref name="title"/>
-    /// wide in full) and the overview share: as many whole ones as fit beside the whole title, at least
-    /// <see cref="Kept"/> with the title cut for them, fewer where even its least does not fit.
+    /// [S-20453] How many of <paramref name="count"/> icons stand in <paramref name="room"/>, what the title
+    /// (<paramref name="title"/> wide in full) and the overview share: as many whole ones as fit beside the whole title.
     /// </summary>
     public static int Icons(double room, double title, int count)
     {
-        var most = Math.Min(Math.Max(0, count), Most);
-        var beside = Fit(room - title - HeadLayout.PartGap);
-        return Math.Min(most, Math.Max(beside, Math.Min(Kept, Fit(room - Math.Min(title, LeastTitle) - HeadLayout.PartGap))));
+        return Math.Min(Math.Min(Math.Max(0, count), Most), Fit(room - title - HeadLayout.PartGap));
     }
 
-    /// <summary>Whether a number <paramref name="width"/> wide stands in <paramref name="room"/>, the title cut to its least for it.</summary>
+    /// <summary>Whether a number <paramref name="width"/> wide stands in <paramref name="room"/> beside the whole title.</summary>
     public static bool Fits(double room, double title, double width)
-        => width <= room - Math.Min(title, LeastTitle) - HeadLayout.PartGap;
+        => width <= room - title - HeadLayout.PartGap;
 
     private static int Fit(double width) => width < Icon ? 0 : (int)Math.Floor((width + Gap) / (Icon + Gap) + 1e-6);
 }
