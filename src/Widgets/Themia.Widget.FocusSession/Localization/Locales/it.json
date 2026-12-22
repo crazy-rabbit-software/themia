@@ -4,11 +4,9 @@
   "panels.focus.label": "Sessione di concentrazione",
   "panels.focus.left": "{time} rimanenti",
   "panels.focus.lengthLabel": "Durata",
-  "panels.focus.longer": "Più lunga",
   "panels.focus.quietLabel": "Attiva Non disturbare",
   "panels.focus.quietOn": "Non disturbare è attivo",
   "panels.focus.quietUnavailable": "Non disturbare non può essere attivato qui",
-  "panels.focus.shorter": "Più corta",
   "panels.focus.start": "Avvia",
   "panels.focus.willQuiet": "Attiva Non disturbare",
   "panels.focus.windows": "È in corso una sessione di concentrazione di Windows"

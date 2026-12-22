@@ -4,11 +4,9 @@
   "panels.focus.label": "Sesja skupienia",
   "panels.focus.left": "Pozostało {time}",
   "panels.focus.lengthLabel": "Długość",
-  "panels.focus.longer": "Dłużej",
   "panels.focus.quietLabel": "Włącz Nie przeszkadzać",
   "panels.focus.quietOn": "Nie przeszkadzać jest włączone",
   "panels.focus.quietUnavailable": "Nie można tu włączyć trybu Nie przeszkadzać",
-  "panels.focus.shorter": "Krócej",
   "panels.focus.start": "Rozpocznij",
   "panels.focus.willQuiet": "Włącza Nie przeszkadzać",
   "panels.focus.windows": "Trwa sesja skupienia systemu Windows"

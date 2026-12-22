@@ -33,9 +33,10 @@ gauge, control, status and sizing), `FocusSessionMenu.cs` (its properties-menu l
   progress, the status under the time. Tests `FocusSessionTests.S18706_`.
 - **[S-4427]** Keys: Space/Enter start or end; Up/Right/+ and Down/Left/− change the length while idle.
 - **[S-4428]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
-  has no settings page. Appearance ([S-3723]), then **Length** (typed in minutes, 5–240, rounded to
-  5-minute steps, [S-3726]; the length at the end of its line) and **Turn on do not disturb** (a
+  has no settings page. Appearance ([S-3723]), then **Length** ([S-20381]) and **Turn on do not disturb** (a
   switch). (Tests `FocusSessionMenuTests`.)
+- **[S-20381]** **Length** is a length with its unit (root [S-20125], "1h 30m"), 5 minutes to 4 hours in 5-minute steps. Test
+  `FocusSessionMenuTests.S4428_S20381_`.
 
 Needs a manual pass: the widget on a live desktop ([S-4420], [S-4427], [S-4428]: a session started and
 ended from two focus widgets, do not disturb turned on and handed back, Windows' own focus shown, the
