@@ -46,7 +46,7 @@ public sealed record LookNumber(string Key, double Min, double Max, double Step,
 /// <item><b>Shape</b> ([S-2132]): the glass's rim (width, strength) and lift (radius, drop, strength);</item>
 /// <item><b>Text</b> ([S-2134]..[S-2137]): the text levels' vibrancy and each level's opacity, the weight per role, the tracking at large and small sizes, tabular figures;</item>
 /// <item><b>Surfaces</b> ([S-2138]): the items' fills inside a card (theme or vibrant) at rest, lit and selected, and a meter's track;</item>
-/// <item><b>Layout</b> ([S-2139]): the list rows' dividers and a divider's opacity.</item>
+/// <item><b>Layout</b> ([S-2139]): the list rows' dividers; the line between glass cards that meet ([S-20352]).</item>
 /// </list>
 /// A fresh one draws every style but Liquid glass exactly as before: the frost, text, type, surfaces and rows are
 /// Windows' and the family's own; the glass's tokens only matter on glass and their defaults are Liquid glass's.
@@ -165,7 +165,7 @@ public sealed class LookTokens
     /// <summary>[S-2139] The list rows' dividers.</summary>
     public RowDivider RowDividers { get; set; } = RowDivider.None;
 
-    /// <summary>[S-2139] A divider's ink opacity: the rows' and a glass body's between its cards (0 to 0.4).</summary>
+    /// <summary>[S-2123] [S-20352] The ink opacity of the line where glass cards meet as one body (0 to 0.4); the rows' dividers wear the track's colour.</summary>
     public double DividerOpacity { get; set; } = 0.1;
 
     /// <summary>[S-2130] Every number token, in the page's order: the one table the settings, the parser, load validation and the tests read.</summary>
