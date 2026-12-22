@@ -75,8 +75,7 @@ public sealed class CalendarKindsTests
         var strip = Assert.IsType<CalendarStripConfig>(descriptor.CreateDefault());
         Assert.Equal(CalendarStyle.Week, strip.Layout);
         Assert.Equal(7, strip.Period.Days);
-        Assert.Equal(CalendarSizing.DefaultWeekRows, strip.WeekRows);
-        Assert.Equal([CalendarSetting.WeekFrom, CalendarSetting.WeekRows], strip.ShownSettings);
+        Assert.Equal([CalendarSetting.WeekFrom], strip.ShownSettings);
         Assert.Equal(new CalendarWeekModule().Descriptor.Links.Publishes, descriptor.Links.Publishes);
         Assert.Equal(new CalendarWeekModule().Descriptor.Links.Follows, descriptor.Links.Follows);
         Assert.Contains(Themia.Core.Links.LinkTopicId.SelectedDate, descriptor.Links.Publishes);

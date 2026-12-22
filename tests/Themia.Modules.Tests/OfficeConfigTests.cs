@@ -136,10 +136,10 @@ public sealed class OfficeConfigTests
     {
         { "calendar", ["style"] },
         { "calendarWeek", ["weekFrom"] },
-        { "calendarStrip", ["weekFrom", "weekRows"] },
-        { "calendarDay", ["style", "rows"] },
+        { "calendarStrip", ["weekFrom"] },
+        { "calendarDay", ["style"] },
         { "calendarYear", ["hiddenParts"] },
-        { "calendarAgenda", ["agendaCount", "agendaDays", "rows", "lines"] },
+        { "calendarAgenda", ["agendaCount", "agendaDays", "lines"] },
     };
 
     [Theory]
@@ -158,12 +158,12 @@ public sealed class OfficeConfigTests
     {
         { new CalendarWidgetConfig(), [] },
         { new CalendarWidgetConfig { Style = MonthStyle.Events }, [] },
-        { new CalendarDayConfig(), [CalendarSetting.DayRows] },
+        { new CalendarDayConfig(), [] },
         { new CalendarDayConfig { Style = DayStyle.Timeline }, [] },
         { new CalendarYearConfig(), [] },
         { new CalendarWeekConfig(), [CalendarSetting.WeekFrom] },
-        { new CalendarStripConfig(), [CalendarSetting.WeekFrom, CalendarSetting.WeekRows] },
-        { new CalendarAgendaConfig(), [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaRows] },
+        { new CalendarStripConfig(), [CalendarSetting.WeekFrom] },
+        { new CalendarAgendaConfig(), [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaLines] },
     };
 
     [Theory]

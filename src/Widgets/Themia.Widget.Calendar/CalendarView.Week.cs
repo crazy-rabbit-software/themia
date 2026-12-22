@@ -173,9 +173,9 @@ internal sealed partial class CalendarView
         var band = CalendarSizing.StripBand(cells);
 
         // [S-11545] [S-14502] [S-14810] The chosen day's rows under the strip at their one size, as many as the card reaches,
-        // the last cut by its foot (its WeekRows a new card's).
+        // the last cut by its foot ([S-20045]).
         var under = Math.Max(0, height + lift - band);
-        var rowsWanted = CalendarSizing.ClampWeekRows((_config as CalendarStripConfig)?.WeekRows ?? CalendarSizing.DefaultWeekRows);
+        var rowsWanted = CalendarSizing.NaturalStripRows;
         var rowsArea = _area.IsMeasured
             ? _area with { Width = width, Height = Math.Max(0, under - FamilySpace.Inset), Scale = XamlRoot?.RasterizationScale ?? 1 }
             : new WidgetArea(width, rowsWanted * FamilyShape.Row1);
@@ -297,7 +297,7 @@ internal sealed partial class CalendarView
         }
 
         var lift = _stated ? 0 : FamilySpace.ContentTop;
-        var rowsWanted = CalendarSizing.ClampWeekRows((_config as CalendarDayConfig)?.Rows ?? CalendarSizing.DefaultDayRows);
+        var rowsWanted = CalendarSizing.NaturalDayRows;
         var area = _area.IsMeasured
             ? _area with { Width = width, Height = Math.Max(0, height + lift - FamilySpace.Inset), Scale = XamlRoot?.RasterizationScale ?? 1 }
             : new WidgetArea(width, rowsWanted * FamilyShape.Row1);

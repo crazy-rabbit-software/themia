@@ -149,28 +149,9 @@ public sealed class CalendarWeekConfig : CalendarWeekDaysConfig
 /// </summary>
 public sealed class CalendarStripConfig : CalendarWeekDaysConfig
 {
-    /// <summary>[S-11545] [S-14500] The chosen day's rows a new card stands (its natural height), 1..12.</summary>
-    public int WeekRows { get; set; } = CalendarSizing.DefaultWeekRows;
-
-    [JsonIgnore]
-    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.WeekFrom, CalendarSetting.WeekRows];
-
-    protected override void RepairOwn(List<string> repairs)
-    {
-        base.RepairOwn(repairs);
-        if (WeekRows != CalendarSizing.ClampWeekRows(WeekRows))
-        {
-            repairs.Add($"calendar week strip rows {WeekRows} were out of range");
-            WeekRows = CalendarSizing.ClampWeekRows(WeekRows);
-        }
-    }
-
+    // [S-20045] The chosen day's rows are its card's: none stored.
     public override WidgetConfig Clone()
-    {
-        var copy = CopyWeekTo(new CalendarStripConfig());
-        copy.WeekRows = WeekRows;
-        return copy;
-    }
+        => CopyWeekTo(new CalendarStripConfig());
 }
 
 /// <summary>
@@ -199,30 +180,14 @@ public sealed class CalendarDayConfig : CalendarKindConfig, IStyled
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Day;
 
-    /// <summary>[S-17686] The list: the rows a new card stands (its natural height), 1..12; the card shows what it holds.</summary>
-    public int Rows { get; set; } = CalendarSizing.DefaultDayRows;
-
     /// <summary>[S-17686] Whether it lists the day's events.</summary>
     [JsonIgnore]
     public bool Lists => Style == DayStyle.List;
-
-    [JsonIgnore]
-    public override IReadOnlyList<CalendarSetting> ShownSettings => Lists ? [CalendarSetting.DayRows] : [];
-
-    protected override void RepairOwn(List<string> repairs)
-    {
-        if (Rows != CalendarSizing.ClampWeekRows(Rows))
-        {
-            repairs.Add($"calendar day rows {Rows} were out of range");
-            Rows = CalendarSizing.ClampWeekRows(Rows);
-        }
-    }
 
     public override WidgetConfig Clone()
     {
         var copy = CopySharedTo(new CalendarDayConfig());
         copy.Style = Style;
-        copy.Rows = Rows;
         return copy;
     }
 }
@@ -276,10 +241,10 @@ public sealed class CalendarYearConfig : CalendarKindConfig, IHasParts<CalendarY
 
 /// <summary>
 /// [S-17688] The agenda (kind <c>calendarAgenda</c>): what is coming up, grouped by day, over its range ([S-3636]), its
-/// count ([S-571]), its rows and their lines ([S-11540]). The calendar's agenda style it was; not a timespan, so a widget of
+/// count ([S-571]) and its rows' lines ([S-11540]); its card decides how many rows are seen ([S-20045]). The calendar's agenda style it was; not a timespan, so a widget of
 /// its own beside the four.
 /// </summary>
-public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
+public sealed class CalendarAgendaConfig : CalendarKindConfig, ICardRows
 {
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Agenda;
@@ -290,8 +255,8 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
     /// <summary>[S-3636] How many days it covers, today first, 1 to 365.</summary>
     public int AgendaDays { get; set; } = CalendarPeriod.AgendaDefaultDays;
 
-    /// <summary>[S-11540] The rows a page shows, 1..20 (a new one 6); the height follows them.</summary>
-    public int Rows { get; set; } = CalendarSizing.DefaultAgendaRows;
+    /// <summary>[S-20045] The rows a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
+    int ICardRows.NaturalItems => CalendarSizing.NaturalAgendaRows;
 
     /// <summary>[S-11540] One line a row, or two (the span, where and who on the second).</summary>
     public int Lines { get; set; } = 1;
@@ -306,7 +271,7 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
     public override CalendarPeriod Period => new(EffectiveWeekStart, AgendaDays: EffectiveAgendaDays);
 
     [JsonIgnore]
-    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaRows];
+    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaLines];
 
     protected override void RepairOwn(List<string> repairs)
     {
@@ -322,10 +287,9 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
             AgendaDays = EffectiveAgendaDays;
         }
 
-        if (Rows != KitSizing.ClampRows(Rows) || Lines != KitSizing.ClampLines(Lines))
+        if (Lines != KitSizing.ClampLines(Lines))
         {
-            repairs.Add($"calendar agenda rows {Rows} or lines {Lines} were out of range");
-            Rows = KitSizing.ClampRows(Rows);
+            repairs.Add($"calendar agenda lines {Lines} were out of range");
             Lines = KitSizing.ClampLines(Lines);
         }
     }
@@ -335,7 +299,6 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
         var copy = CopySharedTo(new CalendarAgendaConfig());
         copy.AgendaCount = AgendaCount;
         copy.AgendaDays = AgendaDays;
-        copy.Rows = Rows;
         copy.Lines = Lines;
         return copy;
     }

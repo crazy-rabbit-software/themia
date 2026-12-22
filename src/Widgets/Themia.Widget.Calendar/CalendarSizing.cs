@@ -17,7 +17,8 @@ public readonly record struct YearDay(double Cell, double Side, double Gap);
 /// </summary>
 public static class CalendarSizing
 {
-    public const int DefaultAgendaRows = 6;
+    /// <summary>[S-20045] The agenda: the rows a new card stands.</summary>
+    public const int NaturalAgendaRows = 6;
 
     /// <summary>[S-569] [S-12481] [S-12834] The period's line (a tool line) and the gap under it, over every style but the agenda: its whole-cell band.</summary>
     public static double NavLine => LineRules.NaturalBand;
@@ -39,7 +40,8 @@ public static class CalendarSizing
         return face with { Min = Taller(face.Min), Natural = Taller(face.Natural), Max = Taller(face.Max) };
     }
 
-    public const int DefaultWeekRows = 3;
+    /// <summary>[S-20045] The week strip: the chosen day's rows a new card stands.</summary>
+    public const int NaturalStripRows = 3;
 
     public const int DefaultHours = 8;
 
@@ -47,20 +49,19 @@ public static class CalendarSizing
 
     public const int MaxHours = 16;
 
-    public const int MaxWeekRows = 12;
+    /// <summary>[S-14810] The rows a day's list and the week strip are made for at their largest.</summary>
+    public const int MostDayRows = 12;
 
     /// <summary>[S-11540] The agenda's widths: a row's start, title and colour bar read from 260.</summary>
     public static KitWidths AgendaWidths { get; } = new(260, 300, 520);
 
     public static int ClampHours(int hours) => Math.Clamp(hours, MinHours, MaxHours);
 
-    public static int ClampWeekRows(int rows) => Math.Clamp(rows, 1, MaxWeekRows);
-
-    /// <summary>[S-11540] The agenda's rows as drawn: the config's rows and lines.</summary>
+    /// <summary>[S-11540] The agenda's rows as drawn, in their lines.</summary>
     public static KitRowsChoice AgendaShown(CalendarAgendaConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return new KitRowsChoice(KitSizing.ClampRows(config.Rows), KitSizing.ClampLines(config.Lines));
+        return new KitRowsChoice(NaturalAgendaRows, KitSizing.ClampLines(config.Lines));
     }
 
     /// <summary>
@@ -389,7 +390,7 @@ public static class CalendarSizing
 
     /// <summary>
     /// [S-11545] [S-19200] The week strip: its seven days at every size, 40 a column new and least (280), its height its chosen
-    /// day's rows (its WeekRows a new one's), as many as the card reaches.
+    /// day's rows (three in a new one), as many as the card reaches.
     /// </summary>
     public static WidgetSizing StripSizing(CalendarStripConfig config)
     {
@@ -399,18 +400,18 @@ public static class CalendarSizing
         var column = ItemSize.Optimal(StripColumn, grid);
         return Lined(WidgetSizing.Range(
             new(WeekWidth(column, strip: true), WeekRowsOver + row),
-            new(WeekWidth(column, strip: true), WeekRowsOver + (ClampWeekRows(config.WeekRows) * row)),
-            new(WeekWidth(StripWidestColumn, strip: true), WeekRowsOver + (MaxWeekRows * row))));
+            new(WeekWidth(column, strip: true), WeekRowsOver + (NaturalStripRows * row)),
+            new(WeekWidth(StripWidestColumn, strip: true), WeekRowsOver + (MostDayRows * row))));
     }
 
     // ---- [S-17686] the day's list ------------------------------------------------------------------
 
     /// <summary>[S-17686] The day's list: the rows a new card stands.</summary>
-    public const int DefaultDayRows = 5;
+    public const int NaturalDayRows = 5;
 
     /// <summary>
     /// [S-17686] The day's list under the period's line: its rows (the agenda's one-line rows, [S-2285]) at their one size
-    /// from the line's foot, the config's rows a new card's height (1..12), the agenda's widths (260..520, a new one 300);
+    /// from the line's foot, five of them a new card's height, the agenda's widths (260..520, a new one 300);
     /// as many rows as the card reaches show, the last cut by its foot.
     /// </summary>
     public static WidgetSizing DayListSizing(CalendarDayConfig config)
@@ -419,8 +420,8 @@ public static class CalendarSizing
         var row = ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default());
         return Lined(WidgetSizing.Range(
             new(AgendaWidths.Min, row),
-            new(AgendaWidths.Natural, ClampWeekRows(config.Rows) * row),
-            new(AgendaWidths.Max, MaxWeekRows * row)));
+            new(AgendaWidths.Natural, NaturalDayRows * row),
+            new(AgendaWidths.Max, MostDayRows * row)));
     }
 
     // ---- the kind ---------------------------------------------------------------------------------
