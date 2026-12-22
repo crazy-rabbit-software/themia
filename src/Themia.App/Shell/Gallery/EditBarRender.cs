@@ -569,6 +569,8 @@ internal static partial class EditBarRender
             (header, "header", null, null, null),
             (alarm, "alarm", null, null, null),
             (countdown, "countdown", null, null, null),
+            (countdown, "countdown-date", "w/Date", null, null),
+            ([new(new WidgetId("countdown"), 140, 160, 280, 180, true, Config: """{"target":"2026-12-24T18:30:00Z"}""")], "countdown-time", "w/Time", null, null),
             (countdown, "vocabulary", null, null, Vocabulary),
             (countdown, "vocabulary-colour", "w/Accent", null, Vocabulary),
             (countdown, "vocabulary-moment", "w/Starts", null, Vocabulary),

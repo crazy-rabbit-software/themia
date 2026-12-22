@@ -45,7 +45,7 @@ internal static partial class EditBarRender
             ("appearance-border", a + "/cards/border"),
             ("appearance-font", a + "/text/font"),
             ("appearance-motion", SettingsMenu.Keys.Motion + "/startup"),
-            ("general-online-weather", SettingsMenu.Keys.Online + "/weather"),
+            ("general-online", SettingsMenu.Keys.Online + "/accounts"),
             ("general-language", SettingsMenu.Keys.Language + "/display"),
             ("general-clock", SettingsMenu.Keys.Language + "/clock"),
             ("general-formats", SettingsMenu.Keys.Formats),

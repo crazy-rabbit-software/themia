@@ -38,6 +38,7 @@ public sealed partial class SettingsMenuTests
     private static readonly Dictionary<string, string> PagesExceptions = new(StringComparer.Ordinal)
     {
         ["R4 General › Uninstall Themia"] = "a card of acts: its switch is a choice of the uninstall, no setting kept",
+        ["R14 General › Online updates › Mail, calendars and tasks"] = "whole beside its slider: the rule counts characters (--render editbar, page-*-general-online)",
         ["R20 Accounts › Mail server (IMAP) › Test connection"] = "the form's note above its buttons says what is missing",
         ["R20 Accounts › Mail server (IMAP) › Add"] = "the form's note above its buttons says what is missing",
         ["R20 Accounts › Calendar server (CalDAV) › Test connection"] = "the form's note above its buttons says what is missing",

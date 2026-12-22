@@ -3977,9 +3977,10 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   never move ([S-6330]; the old Smooth value changes switch is gone).
   A new style or length is stored and played on the desktop at once.
 - **[S-3530]** **Online updates ›** ([S-3780]): one line per cadence row (the host's, then any
-  provider's own, [S-6910]), its value the interval that holds ("Every 30 minutes") and its level
-  the row's intervals with the tick, then a note of what the intervals mean. A pick is stored with no
-  relayout.
+  provider's own, [S-6910]), a slider whose steps are the
+  row's intervals, the one that holds said at its end ("Every 30 minutes", [S-20122]), one level in under the card's head; no
+  note (owner, 2026-12-22: "remove texts like these: How often widgets ask online services. Refresh on a widget asks at
+  once"). An interval picked is stored with no relayout.
 - **[S-3531]** The menu follows the state: every change (its own, an undo, an import, another
   display's) is written into its rows in place, so the open level, a slider and the focus stay
   where they are; what Windows reports (start with Windows, the desktop icons, game mode holding the

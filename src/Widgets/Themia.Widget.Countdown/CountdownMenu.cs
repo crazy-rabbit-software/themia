@@ -11,7 +11,7 @@ namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-6037] The Countdown's options, all on its page ([S-3719]): Appearance ([S-3723]),
-/// the one target's name, its date and its time (typed, [S-3738]), and its format. Every line writes
+/// the one target's name, its date and its time (typed or picked, [S-20124]), and its format. Every line writes
 /// the live config and saves; nothing keeps a copy of a value. It has no settings page.
 /// </summary>
 internal static class CountdownMenu
@@ -62,32 +62,26 @@ internal static class CountdownMenu
             menu.Save();
         }
 
-        // [S-1862] A countdown waits for its day: Set up asks for it.
-        menu.Lines.Add(WidgetMenuLines.SetsUp(new SettingsAsk(CountdownStr.WidgetsA_Countdown_Menu_Date.Text(), CountdownStr.WidgetsA_Countdown_Menu_Date.Text(), Glyphs.Calendar, "2026-12-24", day is { } shown ? TypedTime.DateText(shown) : string.Empty, typed => TypedTime.Date(typed) is null ? CountdownStr.WidgetsA_Countdown_Menu_DateRefused.Text() : null, typed =>
-                {
-                    if (TypedTime.Date(typed) is { } picked)
-                    {
-                        Retarget(picked, time);
-                    }
-                })
-        {
-            AllowEmpty = false,
-            Value = day is { } d ? LocaleFormat.Date(locale, d, DateStyle.Medium) : null,
-        }));
+        // [S-1862] A countdown waits for its day: Set up opens its line. [S-20124] Typed, or picked from the month and the clock.
+        menu.Lines.Add(WidgetMenuLines.SetsUp(SettingsMoment.Day(
+            CountdownStr.WidgetsA_Countdown_Menu_Date.Text(), CountdownStr.WidgetsA_Countdown_Menu_Date.Text(), Glyphs.Calendar, day, picked => Retarget(picked, time))));
 
         // The time needs a day to fall on: greyed until there is one.
-        menu.Lines.Add(new SettingsAsk(CountdownStr.WidgetsA_Countdown_Menu_Time.Text(), CountdownStr.WidgetsA_Countdown_Menu_Time.Text(), Glyphs.Clock, "18:00", AlarmTimes.Text((int)time.TotalMinutes), typed => TypedTime.TimeOfDay(typed) is null ? CountdownStr.WidgetsA_Countdown_Menu_TimeRefused.Text() : null, typed =>
+        menu.Lines.Add(SettingsMoment.TimeOfDay(
+            CountdownStr.WidgetsA_Countdown_Menu_Time.Text(),
+            CountdownStr.WidgetsA_Countdown_Menu_Time.Text(),
+            Glyphs.Clock,
+            day is null ? null : TimeOnly.FromTimeSpan(time),
+            picked =>
+            {
+                if (day is { } onDay)
                 {
-                    if (day is { } onDay && TypedTime.TimeOfDay(typed) is { } minutes)
-                    {
-                        Retarget(onDay, TimeSpan.FromMinutes(minutes));
-                    }
-                })
+                    Retarget(onDay, picked.ToTimeSpan());
+                }
+            }) with
         {
-            AllowEmpty = false,
             Disabled = day is null,
             Why = day is null ? Str.SettingsPages_Why_DayFirst.Text() : null,
-            Value = day is null ? null : LocaleFormat.Time(locale, TimeOnly.FromTimeSpan(time)),
         });
 
         menu.Lines.Add(SettingsLine.Separator);

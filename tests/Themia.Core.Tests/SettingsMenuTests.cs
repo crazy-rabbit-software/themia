@@ -566,34 +566,35 @@ public sealed partial class SettingsMenuTests
     // ---- [S-3530] Online updates -------------------------------------------------------------------
 
     [Fact]
-    public void S3530_online_updates_has_one_line_per_cadence_with_its_intervals()
+    public void S3530_online_updates_has_one_slider_per_cadence_with_its_intervals_as_steps_and_no_note()
     {
         var host = new FakeHost();
         var online = At<SettingsSubmenu>(host, "online");
-        var rows = online.Lines.OfType<SettingsChoice>().ToList();
+        var rows = online.Lines.OfType<SettingsSteps>().ToList();
 
         Assert.Equal(UpdateCadence.Rows.Select(r => "online/" + r.Id.Value), rows.Select(r => r.Key));
         foreach (var (row, line) in UpdateCadence.Rows.Zip(rows))
         {
             Assert.Equal(row.Label.Text(), line.Text);
-            Assert.Equal(row.Choices.Select(UpdateCadence.Every), line.Options.Select(o => o.Text));
+            Assert.Equal(row.Choices.Select(UpdateCadence.Every), line.Stops.Select(o => o.Text));
             Assert.Equal(UpdateCadence.Every(UpdateCadence.Minutes(host.State.Preferences.Refresh, row)), line.Value);
         }
 
-        Assert.Equal(Str.WidgetPrefs_Updates_Note.Text(), Assert.Single(online.Lines.OfType<SettingsNote>()).Text);
+        Assert.Equal(rows.Count, online.Lines.Count);
     }
 
     [Fact]
     public void S3530_an_interval_picked_is_stored_without_a_relayout()
     {
         var host = new FakeHost();
-        var weather = At<SettingsChoice>(host, "online", "online/weather");
-        weather.Options.Single(o => o.Key == "online/weather/120").Pick();
+        var weather = At<SettingsSteps>(host, "online", "online/weather");
+        weather.Stops.Single(o => o.Text == UpdateCadence.Every(120)).Pick();
 
         Assert.Equal(120, UpdateCadence.Minutes(host.State.Preferences.Refresh, HostCadences.Weather));
         Assert.Equal([false], host.RelayoutFlags);
 
-        At<SettingsChoice>(host, "online", "online/weather").Options.Single(o => o.Holds).Pick();
+        weather = At<SettingsSteps>(host, "online", "online/weather");
+        weather.Stops[weather.At].Pick();
         Assert.Equal(1, host.Mutations);
     }
 
