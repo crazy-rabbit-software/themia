@@ -302,8 +302,8 @@ how the host searches (FILE-QUERY, [S-20260]..[S-20264]). Tests `Tests/FileQuery
   Set up opens the first of the two rows that is.
 - **[S-20267]** Its Content tab: **Look in**, the folders as the menu's list (Add a folder and Change folder with the Folder's
   picker, at most 12, their names at the line's end; no order); **Include subfolders**, on in a new one; **Files**, the patterns
-  in a box ("*.pptx; *.pdf"), refused with its reason under it ([S-20260]); **Show hidden items**; Open items with. The order is
-  every file list's, on the Layout tab. A stored folder that is no full path, or stands twice, is dropped and said in the log by
+  in a box ("*.pptx; *.pdf"), refused with its reason under it ([S-20260]); **Show hidden items**; **Sort by** ([S-20218]); Open items with. The order is
+  every file list's line, on Content. A stored folder that is no full path, or stands twice, is dropped and said in the log by
   number; a stored pattern that cannot match stays for its row to explain.
 - **[S-20268]** What the list lacks is said. A search that reached its bound ([S-20262]): the count with a plus beside the head's
   title, its tooltip what the bounds are, and a last row "The search reached its limit: there may be more". A folder that is not
