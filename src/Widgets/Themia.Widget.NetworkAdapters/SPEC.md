@@ -36,3 +36,6 @@ adapter as an item is the SDK's `DeviceItems.Adapter`. Tests: `Tests/NetworkAdap
   `.S17473_`.
 
 Needs a manual pass: a machine with Wi-Fi, Ethernet and a VPN adapter; a Transparent list with a frosted design.
+- **[S-20412]** The list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, "Network adapters" its
+  title until renamed. Rolled up, its overview is how many of the adapters shown are connected (they have an address,
+  `NetworkAdaptersRules.Connected`). The head's band is counted in every size. Tests `NetworkAdaptersTests.S20412_`.

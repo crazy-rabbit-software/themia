@@ -6,6 +6,7 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
@@ -37,11 +38,15 @@ public sealed class NetworkAdaptersModule : IWidgetModule
         Label = NetworkAdaptersStr.NetworkAdapters_Label.Local(),
         Description = NetworkAdaptersStr.NetworkAdapters_Desc.Local(),
         Glyph = Glyphs.Network,
-        Sizing = c => DeviceItems.AdapterSizing((NetworkAdaptersConfig)c, ((NetworkAdaptersConfig)c).Cells()),
-        TransparentSizing = c => DeviceItems.AdapterSizing((NetworkAdaptersConfig)c, ((NetworkAdaptersConfig)c).Cells(), WidgetGround.Transparent),
+        Sizing = c => Sizing((NetworkAdaptersConfig)c),
+        TransparentSizing = c => Sizing((NetworkAdaptersConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.System, 1, 3),
     };
+
+    /// <summary>[S-20412] The adapters under the head.</summary>
+    private static WidgetSizing Sizing(NetworkAdaptersConfig config, WidgetGround ground = WidgetGround.Card)
+        => HeadLayout.Over(DeviceItems.AdapterSizing(config, config.Cells(), ground), config.Head);
 
     /// <summary>
     /// [S-17473] Its options, all on its page ([S-3719]): the adapters Windows has, shown and in order; on the

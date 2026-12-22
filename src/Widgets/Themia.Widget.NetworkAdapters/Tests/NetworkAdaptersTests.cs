@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -154,8 +155,20 @@ public sealed class NetworkAdaptersTests
             Assert.Equal(sticks.Min, adapters.Min);
         }
 
-        Assert.Equal((300.0, 180.0), (Kind.SizingOf().Natural.Width, Kind.SizingOf().Natural.Height));
-        Assert.Equal(60, Kind.SizingOf().Min.Height);
+        Assert.Equal((300.0, HeadLayout.NaturalBand + 180), (Kind.SizingOf().Natural.Width, Kind.SizingOf().Natural.Height));
+        Assert.Equal(HeadLayout.NaturalBand + 60, Kind.SizingOf().Min.Height);
+    }
+
+    [Fact]
+    public void S20412_the_rolled_up_head_counts_the_shown_adapters_with_an_address()
+    {
+        static InterfaceRate Rate(string id, long down = 0) => new(id, id, 0, 0, down, 0);
+        var sample = new ThroughputSample(0, 0, [Rate("{A}"), Rate("{B}"), Rate("{C}", 10), Rate("{D}")], 10, 0);
+        var addresses = new Dictionary<string, string> { ["{A}"] = "10.0.0.2", ["{B}"] = "10.0.0.3" };
+
+        // {C} is listed for its traffic but has no address now; {D} is not listed.
+        Assert.Equal(2, NetworkAdaptersRules.Connected(sample, addresses, new NetworkAdaptersConfig()));
+        Assert.Equal(1, NetworkAdaptersRules.Connected(sample, addresses, new NetworkAdaptersConfig { Hidden = ["{B}"] }));
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 {
-  "$englishOnly": ["networkAdapters.label", "networkAdapters.desc"],
+  "$englishOnly": ["networkAdapters.head.connected", "networkAdapters.label", "networkAdapters.desc"],
+  "networkAdapters.head.connected": "{count} connected",
   "networkAdapters.label": "Network adapters",
   "networkAdapters.desc": "Each adapter's rate, address and link speed"
 }
