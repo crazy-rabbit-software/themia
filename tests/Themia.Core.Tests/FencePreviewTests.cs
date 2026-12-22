@@ -204,6 +204,39 @@ public sealed class FencePreviewTests
         }
     }
 
+    [Theory]
+    [InlineData(ItemStyle.Grid, HeadPlace.Top)]
+    [InlineData(ItemStyle.List, HeadPlace.Top)]
+    [InlineData(ItemStyle.RowList, HeadPlace.Top)]
+    [InlineData(ItemStyle.Grid, HeadPlace.Bottom)]
+    public void S20461_a_rolled_up_fence_takes_an_icon_let_go_on_its_head(ItemStyle kind, HeadPlace head)
+    {
+        var (layout, fence, config) = Made(kind, false, 3, head: head);
+        Assert.True(RollUps.Roll(config.Head, up: true));
+        DesktopFences.Lay(layout, Screen);
+        var stands = FenceCells.Standing(fence, layout.Grid);
+        var stored = config.Items.ToList();
+        var preview = Drop(layout, stands.X + (stands.W / 2), stands.Y + (stands.H / 2));
+
+        // At its end; while it is held only the held icon is drawn, over the head; the box the fence unrolls to is untouched.
+        Assert.Same(fence, preview.Target?.Widget);
+        Assert.Contains(Id("x"), preview.Landed);
+        Assert.Equal(["icon-a", "icon-b", "icon-c"], preview.Hidden.Order());
+        Assert.Equal([.. stored, Desk + "x"], config.Items);
+        Assert.Contains(Id("x"), DesktopFences.Hidden(layout, Screen));
+
+        // Where its open body would be there is the free desktop: an icon let go there is free.
+        var (other, _, free) = Made(kind, false, 3, head: head);
+        Assert.True(RollUps.Roll(free.Head, up: true));
+        DesktopFences.Lay(other, Screen);
+        Assert.Null(Drop(other, fence.X + (fence.W / 2), fence.Y + (fence.H / 2)).Target);
+        Assert.Equal(3, free.Items.Count);
+
+        // Searched, it takes none ([S-18810]).
+        Assert.Null(DesktopFences.Preview(FenceIndex.Of(other), new Dictionary<string, FracRect>(StringComparer.Ordinal) { [Id("y")] = stands with { W = Box.W } }, Id("y"), Screen, Box,
+            new HashSet<string>(["fence"], StringComparer.Ordinal))!.Target);
+    }
+
     [Fact]
     public void S20221_a_held_move_writes_nothing()
     {

@@ -94,8 +94,8 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   instead: its first click's roll-up is taken back. Every kind's with a head since 2026-12-22 (root [S-20160]..[S-20164]).
 - **[S-10913]** **Hover peek**: while the pointer rests on a rolled-up fence it opens, and rolls up again when the pointer
   leaves the fence (its icons are the fence's: the pointer over one has not left; not while its rename box or a drag holds
-  it); a click while it peeks keeps it open. The Layout tab's "Open on hover" turns that off (root [S-20163]). A rolled-up fence takes no desktop icon
-  dragged onto it (files dropped on it are taken).
+  it); a click while it peeks keeps it open. The Layout tab's "Open on hover" turns that off (root [S-20163]). A rolled-up fence takes a desktop icon
+  dragged onto its title bar, at its end (root [S-20461]), and with Open on hover opens under it first (root [S-20462]); files dropped on it are taken too.
 - **[S-10914]** **Its page** ([S-2340]): Fence name (typed in its box), Shows (What I put in it, Desktop items that match, Files
   that match from a folder or drive, [S-13022], [S-13023]; for a search: Look in, Changed, At most), Sort by (As placed, Name, Item type, Date modified, Size:
   the fence's standing order, the desktop's own sort rule, [S-13013]), and New items › its rules

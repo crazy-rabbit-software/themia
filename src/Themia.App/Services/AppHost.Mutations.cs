@@ -110,9 +110,10 @@ internal sealed partial class AppHost
     /// moved cards laid again, a config applied again only where it changed). A card shows its gesture in its live rect alone
     /// until here; nothing writes the state outside this. A null <paramref name="surface"/> (a widget's page): the widgets
     /// wherever they are, no fence landing. [S-16461] <paramref name="held"/> is the widget the pointer held: its landing
-    /// decides for every icon of the gesture whether they land in a fence (none: the first icon in reading order, the keys').
+    /// decides for every icon of the gesture whether they land in a fence (none: the first icon in reading order, the keys');
+    /// [S-20461] <paramref name="pointer"/> is where the pointer let it go, a fraction of the display.
     /// </summary>
-    internal bool Land(DesktopWindow? surface, IReadOnlyList<Landing> landings, UndoAction undo, string? held = null)
+    internal bool Land(DesktopWindow? surface, IReadOnlyList<Landing> landings, UndoAction undo, string? held = null, (double X, double Y)? pointer = null)
     {
         ArgumentNullException.ThrowIfNull(landings);
         var viewId = surface?.CurrentViewId;
@@ -150,7 +151,7 @@ internal sealed partial class AppHost
 
                 if (layout is not null && metrics is { } screen && layout.Widgets.Any(w => w.Config is IHoldsDesktopItems))
                 {
-                    DesktopFences.Land(layout, [.. landings.Select(l => l.Id)], held, screen, DeskIconSize(screen), searched: SearchedFences);
+                    DesktopFences.Land(layout, [.. landings.Select(l => l.Id)], held, screen, DeskIconSize(screen), searched: SearchedFences, pointer: pointer);
                 }
             },
             undo: undo);

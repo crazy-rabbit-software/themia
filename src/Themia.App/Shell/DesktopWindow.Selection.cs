@@ -61,11 +61,17 @@ internal sealed partial class DesktopWindow
         /// <summary>[S-13046] Where the pointer pressed, in the root's DIPs: the pointer is there plus the move's translation.</summary>
         public Point Press { get; init; }
 
+        /// <summary>[S-20461] The same point in the widget layer's DIPs, which the layout's fractions are of.</summary>
+        public Point PressOnLayer { get; init; }
+
         /// <summary>
         /// [S-13713] The desktop items the move takes off the view if let go over the open Unplaced icons page
         /// (<see cref="Themia.Core.Desktop.UnplacedItems.Taken"/>); none for a move a desktop icon does not hold.
         /// </summary>
         public IReadOnlyList<string> Takes { get; init; } = [];
+
+        /// <summary>[S-20461] Where the pointer is now, a fraction of the display, while a desktop icon holds the move; null before its first step.</summary>
+        public (double X, double Y)? Pointer { get; set; }
 
         /// <summary>[S-13713] Whether the last step had the pointer over the open Unplaced icons page with icons it takes.</summary>
         public bool OverPage { get; set; }
@@ -178,12 +184,13 @@ internal sealed partial class DesktopWindow
         HandedMove = null;
         var heldByIcon = card.View is IDesktopIconView;
         var pressAt = _widgetLayer.TransformToVisual(_root).TransformPoint(press);
-        GripRows(cards, card, pressAt);
+        GripRows(cards, card, press);
         _move = new MoveSession(card, cards, PlacementPayload.FromView(layout, ids, PlacementMode.Move, card.Model.Id), Block(cards, cards.FindIndex(c => ReferenceEquals(c.Card, card)), cell))
         {
             HeldByIcon = heldByIcon,
             Picture = heldByIcon ? DeskDragPicture(card, cards.Count(c => c.Card.View is IDesktopIconView), pressAt) : null,
             Press = pressAt,
+            PressOnLayer = press,
             Takes = heldByIcon && EditMode ? Themia.Core.Desktop.UnplacedItems.Taken(layout, cards.Select(c => c.Card.Model.Id)) : [],
         };
     }
@@ -283,6 +290,14 @@ internal sealed partial class DesktopWindow
         DragProfile.Start();
         var first = !move.Moved;
         var landed = move.Block.Step(dxFrac, dyFrac);
+        if (move.HeldByIcon)
+        {
+            // [S-20461] [S-20462] On or off the title bar of a rolled-up fence it lands elsewhere without another cell, and may open the fence.
+            var (fromX, fromY) = GridGeometry.FractionAt(new DipPoint(move.PressOnLayer.X, move.PressOnLayer.Y), metrics);
+            move.Pointer = (fromX + dxFrac, fromY + dyFrac);
+            landed |= HoldOver(move.Pointer, move.Anchor.Model.Id);
+        }
+
         DragProfile.Lap(DragStage.Geometry);
 
         if (first || landed)
@@ -385,7 +400,7 @@ internal sealed partial class DesktopWindow
             at[moving.Model.Id] = move.Block.At(start, move.Block.Landing);
         }
 
-        if (PreviewFences([.. move.Cards.Select(c => c.Card)], away ? null : at, move.Anchor.Model.Id))
+        if (PreviewFences([.. move.Cards.Select(c => c.Card)], away ? null : at, move.Anchor.Model.Id, move.Pointer))
         {
             return;
         }
@@ -522,6 +537,7 @@ internal sealed partial class DesktopWindow
         ShowUnplacedDrop(false);
         ShowLocalGrid(null);
         ShowMoveBorders(null, move);
+        HoldOver(null, null);
         PreviewFences([.. move.Cards.Select(c => c.Card)], null, null);
         foreach (var (moving, _) in move.Cards)
         {
@@ -605,7 +621,7 @@ internal sealed partial class DesktopWindow
 
         // [S-884] [S-15662] The whole drag, every selected widget, is one undo step; [S-13041] its icons land in a fence or out of one in it,
         // [S-16461] all of them where the held icon lands.
-        _host.Land(this, landings, UndoAction.Move, move.Anchor.Model.Id);
+        _host.Land(this, landings, UndoAction.Move, move.Anchor.Model.Id, move.Pointer);
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 #if DEBUG
+using Themia.App.Interop;
 using Themia.App.Services;
 using Themia.Core.Desktop;
 using Themia.Core.Geometry;
@@ -6,6 +7,7 @@ using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
@@ -19,6 +21,32 @@ namespace Themia.App.Shell.Gallery;
 /// </summary>
 internal static partial class DeskSelectCheck
 {
+    /// <summary>
+    /// [S-20221] <paramref name="key"/> down and up as Windows posts it, to the surface's own windows alone: WinUI's input window among
+    /// them makes the key event of it, off the screen too. Nothing goes to another program and no real key is pressed.
+    /// </summary>
+    private static void PressKey(DesktopWindow surface, Windows.System.VirtualKey key)
+    {
+        const uint wmKeyDown = 0x0100, wmKeyUp = 0x0101;
+        surface.DebugRoot.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
+        var windows = new List<nint> { surface.Hwnd };
+        for (var i = 0; i < windows.Count; i++)
+        {
+            for (var child = Win32.FindWindowEx(windows[i], 0, null, null); child != 0; child = Win32.FindWindowEx(windows[i], child, null, null))
+            {
+                windows.Add(child);
+            }
+        }
+
+        foreach (var window in windows)
+        {
+            if (!Win32.PostMessage(window, wmKeyDown, (nint)key, 1) || !Win32.PostMessage(window, wmKeyUp, (nint)key, unchecked((nint)0xC0000001)))
+            {
+                throw new System.ComponentModel.Win32Exception();
+            }
+        }
+    }
+
     private static async Task CheckReorderAsync(AppHost host, DesktopWindow surface, StandInDesktop stand, WidgetInstance fence, CheckReport report, string outPath)
     {
         var folder = Path.Combine(Path.GetTempPath(), "themia-desk-select-check");
@@ -120,10 +148,62 @@ internal static partial class DeskSelectCheck
             var outside = Side(0);
             await Task.Delay(500).ConfigureAwait(true);
             var closed = Same(home[0], Card(next).LiveRect);
-            surface.CancelMove(Card(0));
+
+            // The key as Windows hands it to the surface, through the tree to its own handler; another key leaves the move held.
+            PressKey(surface, Windows.System.VirtualKey.F24);
+            await Task.Delay(300).ConfigureAwait(true);
+            var stillHeld = surface.DebugMoving;
+            PressKey(surface, Windows.System.VirtualKey.Escape);
+            for (var waited = 0; surface.DebugMoving && waited < 60; waited++)
+            {
+                await Task.Delay(50).ConfigureAwait(true);
+            }
+
+            var gave = stillHeld && !surface.DebugMoving;
             await Task.Delay(500).ConfigureAwait(true);
-            var back = Shown().Zip(home).All(p => Same(p.First, p.Second)) && held.Items.SequenceEqual(stored) && Side(0) == look.IconSide;
-            report.Expect(outside == desktop && closed && back, $"an item dragged out of the fence ({name}): icon {outside:0} off it (the desktop's {desktop:0}), its place closed up {closed}; given up, everything as it was {back}");
+            var back = Shown().Zip(home).All(p => Same(p.First, p.Second)) && held.Items.SequenceEqual(stored) && Side(0) == look.IconSide && gave;
+            report.Expect(outside == desktop && closed && back, $"an item dragged out of the fence ({name}): icon {outside:0} off it (the desktop's {desktop:0}), its place closed up {closed}; given up with Escape, everything as it was {back}");
+
+            // [S-20460] The empty room under its items is the fence's: held there it stands at their end, where the drop leaves it.
+            var body = surface.Layout.Find(fence.Id)!.Rect;
+            Hold(8);
+            To(8, home[8], new FracRect(body.X + body.W - 0.02, body.Bottom - 0.02, 0.01, 0.01));
+            var room = Card(8).LiveRect;
+            surface.CommitMove(Card(8));
+            var inRoom = held.Items.Contains(Key(8), DesktopItemKeys.Comparer) && Same(room, Card(8).LiveRect);
+            report.Expect(inRoom, $"an icon let go in the empty room under the fence's items ({name}): in the fence, where it was shown {inRoom}");
+            await Task.Delay(500).ConfigureAwait(true);
+
+            // [S-20461] Rolled up, its title bar takes an icon at the end; [S-20462] with Open on hover it opens under it first.
+            foreach (var hover in new[] { false, true })
+            {
+                held.Items.RemoveAll(key => DesktopItemKeys.Comparer.Equals(key, Key(6)));
+                host.Mutate(_ => surface.Layout.Find(icons[6].Id)!.Rect = LayoutGrids.OnLines(icons[6].Rect, surface.Layout.Grid), undo: null);
+                held.Head.HoverPeek = hover;
+                host.RollUp(fence.Id, rolledUp: true);
+                await stand.ReadyAsync($"the fence rolled up ({name})").ConfigureAwait(true);
+                await Task.Delay(500).ConfigureAwait(true);
+                stored = [.. held.Items];
+                home = Shown();
+                var bar = FenceCells.Standing(surface.Layout.Find(fence.Id)!, surface.Layout.Grid);
+                Hold(6);
+                To(6, home[6], bar);
+                var worn = Side(6);
+                var lit = string.Equals(surface.DebugLit, fence.Id, StringComparison.Ordinal);
+                var open = !RollUps.IsUp(held);
+                await Task.Delay(500).ConfigureAwait(true);
+                await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, $".rolled-{name}{(hover ? "-hover" : string.Empty)}.png"), Scope).ConfigureAwait(true);
+                var untouched = held.Items.SequenceEqual(stored);
+                To(6, home[6], home[6]);
+                var shut = RollUps.IsUp(held) && Side(6) == desktop && surface.DebugLit is null;
+                To(6, home[6], bar);
+                surface.CommitMove(Card(6));
+                var taken = held.Items.SequenceEqual([.. stored, Key(6)]);
+                report.Expect(worn == look.IconSide && lit && open == hover && untouched && shut && taken && !Card(6).IsFaulted,
+                    $"an icon held on the rolled-up fence's title bar ({name}, open on hover {hover}): icon {worn:0} (the fence's {look.IconSide:0}), its light {lit}, the fence open {open}, nothing stored {untouched}, off it again as before {shut}, let go in the fence at its end {taken}");
+                host.RollUp(fence.Id, rolledUp: false);
+                await Task.Delay(500).ConfigureAwait(true);
+            }
         }
 
         void HostListing(IReadOnlyList<DesktopItem> items) => Services.Files.HostDesktopItems.Instance.AdoptForCheck(items);
