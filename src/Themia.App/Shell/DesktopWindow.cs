@@ -169,6 +169,9 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         _root.SizeChanged += (_, _) => Relayout();
         _root.Loaded += OnRootLoaded;
         _root.Loaded += OnRootLoadedForDrops;
+
+        // [S-20080] Last: this display's cards are laid out by now.
+        _root.Loaded += (_, _) => _host.NoteSurfaces();
         _host.StateChanged += OnStateChanged;
         _host.EditModeChanged += OnEditModeChanged;
         _host.SelectionChanged += OnSelectionChanged;

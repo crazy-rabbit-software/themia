@@ -163,6 +163,54 @@ public sealed class NoticesBootTests : IDisposable
     }
 
     [Fact]
+    public void S20080_a_surface_closed_before_it_was_drawn_does_not_leave_the_start_unfinished()
+    {
+        // Regression (owner, 2026-12-22: "sometimes themia pauses regardless"): two surfaces were counted at the start; a
+        // display change closed one before it had laid out, the count never reached zero, and after two such starts the
+        // next paused every widget.
+        var start = new StartWatch(Guard());
+
+        start.Surfaces([false, false]);
+        start.Surfaces([true, false]);
+        Assert.Equal(1, Guard().Read());
+
+        start.Surfaces([true]);
+        Assert.Equal(0, Guard().Read());
+    }
+
+    [Fact]
+    public void S20080_a_start_that_never_lays_out_still_counts_against_the_next()
+    {
+        new StartWatch(Guard()).Surfaces([false]);
+        new StartWatch(Guard()).Surfaces([true, false]);
+
+        var third = new StartWatch(Guard());
+
+        Assert.True(third.Safe);
+        third.Surfaces([true, true]);
+        Assert.True(third.Safe);
+        Assert.Equal(3, Guard().Read());
+    }
+
+    [Fact]
+    public void S20081_starting_the_last_paused_widget_by_hand_ends_safe_mode_for_the_next_start_too()
+    {
+        // Regression: only the notice's "Start widgets" ended safe mode. Widgets started one by one left it on, so the next
+        // view switched to, and every later start of the app, came up paused again.
+        Guard().Begin();
+        Guard().Begin();
+        var start = new StartWatch(Guard());
+        Assert.True(start.Safe);
+
+        Assert.False(start.Started(stillPaused: 1));
+        Assert.True(start.Safe);
+
+        Assert.True(start.Started(stillPaused: 0));
+        Assert.False(start.Safe);
+        Assert.False(new StartWatch(Guard()).Safe);
+    }
+
+    [Fact]
     public void S892_a_reset_keeps_the_current_settings_under_their_own_name()
     {
         var path = SettingsTransfer.BackupPath(

@@ -174,25 +174,15 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    /// <summary>Run <paramref name="then"/> once this display's root has loaded and laid out its cards.</summary>
-    internal void WhenLaidOut(Action then)
-    {
-        ArgumentNullException.ThrowIfNull(then);
+    /// <summary>[S-20081] How many cards on this display safe mode still pauses.</summary>
+    internal int PausedCards => _cards.Count(c => c.IsPaused);
 
-        // A surface held hidden (game mode, [S-928]) builds no cards and may never load: there is
-        // nothing on it that could take the start down.
-        if (_root.IsLoaded || _suspended)
-        {
-            then();
-            return;
-        }
+    /// <summary>
+    /// [S-20080] This display's root has loaded and laid out its cards. A surface held hidden (game mode, [S-928])
+    /// builds no cards and may never load: there is nothing on it that could take the start down.
+    /// </summary>
+    internal bool HasLaidOut => _root.IsLoaded || _suspended;
 
-        void OnLoaded(object sender, RoutedEventArgs args)
-        {
-            _root.Loaded -= OnLoaded;
-            then();
-        }
-
-        _root.Loaded += OnLoaded;
-    }
+    /// <summary>[S-20081] A card safe mode paused was started by its own Start.</summary>
+    public void OnPausedCardStarted() => _host.EndSafeModeIfStarted();
 }

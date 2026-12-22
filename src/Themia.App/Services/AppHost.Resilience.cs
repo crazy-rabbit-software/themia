@@ -25,7 +25,10 @@ internal sealed partial class AppHost
 
     /// <summary>[S-884] The one undo history, the writer's (<see cref="StateWriter.History"/>).</summary>
     private LayoutHistory? _history => _writer.History;
-    private BootGuard? _bootGuard;
+    private StartWatch? _start;
+
+    /// <summary>[S-890] Safe mode's notice while it stands, so it goes when the last paused widget is started ([S-20081]).</summary>
+    private Notice? _safeNotice;
 
     /// <summary>[S-3509] There is a step to undo: the edit bar's Undo is live.</summary>
     public bool CanUndo => _history?.CanUndo ?? false;
@@ -34,7 +37,7 @@ internal sealed partial class AppHost
     public bool CanRedo => _history?.CanRedo ?? false;
 
     /// <summary>[S-890] This start is a safe one: widgets are paused until the user starts them.</summary>
-    public bool SafeMode { get; private set; }
+    public bool SafeMode => _start?.Safe ?? false;
 
     // -----------------------------------------------------------------------------------------
     // Start-up
@@ -45,8 +48,7 @@ internal sealed partial class AppHost
     {
         Notices.Connect(_dispatcher, RouteNotice);
 
-        _bootGuard = new BootGuard(Path.Combine(Path.GetDirectoryName(_store.Path) ?? string.Empty, BootGuard.FileName));
-        SafeMode = _bootGuard.Begin();
+        _start = new StartWatch(new BootGuard(Path.Combine(Path.GetDirectoryName(_store.Path) ?? string.Empty, BootGuard.FileName)));
         WidgetCard.StartPaused = SafeMode;
     }
 
@@ -61,39 +63,25 @@ internal sealed partial class AppHost
 
         if (SafeMode)
         {
-            Notices.Show(new Notice(NoticeKind.Warning, Str.Shell_Notice_PausedTitle.Text())
+            PauseLog.Shared.Began(PauseReason.SafeMode, "the last starts never finished; every widget waits for Start");
+            _safeNotice = new Notice(NoticeKind.Warning, Str.Shell_Notice_PausedTitle.Text())
             {
                 Message = Str.Shell_Notice_PausedBody.Text(),
                 Action = new NoticeAction(Str.Shell_Notice_StartWidgets.Text(), StartPausedWidgets),
                 Sticky = true,
-            });
+            };
+            Notices.Show(_safeNotice);
             return;
         }
 
-        WhenSurfacesLaidOut(() => _bootGuard?.MarkStable());
+        NoteSurfaces();
     }
 
-    /// <summary>[S-890] Run <paramref name="then"/> once every surface has loaded and laid out its cards.</summary>
-    private void WhenSurfacesLaidOut(Action then)
-    {
-        var waiting = _windows.Count;
-        if (waiting == 0)
-        {
-            then();
-            return;
-        }
-
-        foreach (var window in _windows)
-        {
-            window.WhenLaidOut(() =>
-            {
-                if (--waiting == 0)
-                {
-                    then();
-                }
-            });
-        }
-    }
+    /// <summary>
+    /// [S-20080] A surface laid out, closed or was held: the start is good once none of the surfaces up now still
+    /// waits. Read fresh, so one that closed before it was drawn (a display change at sign-in) is simply not asked.
+    /// </summary>
+    internal void NoteSurfaces() => _start?.Surfaces(_windows.Select(w => w.HasLaidOut));
 
     /// <summary>[S-890] The user asked: start every paused widget, and count the start as good if they come up.</summary>
     private void StartPausedWidgets()
@@ -106,9 +94,31 @@ internal sealed partial class AppHost
 
         // Attach runs synchronously in StartPausedCards: reaching here means none of them took the
         // process down, so the next start is an ordinary one.
-        _bootGuard?.MarkStable();
-        SafeMode = false;
-        Log.Info(Scope, "safe mode ended: widgets started");
+        EndSafeModeIfStarted();
+    }
+
+    /// <summary>
+    /// [S-20081] A paused widget was started, by its own Start or with all the others: with none left paused safe mode
+    /// is over, so no view switched to and no widget added comes up paused, and nor does the next start.
+    /// </summary>
+    internal void EndSafeModeIfStarted()
+    {
+        if (_start?.Started(_windows.Sum(w => w.PausedCards)) != true)
+        {
+            return;
+        }
+
+        WidgetCard.StartPaused = false;
+        PauseLog.Shared.Ended(PauseReason.SafeMode, "every widget here was started");
+
+        if (_safeNotice is { } notice)
+        {
+            _safeNotice = null;
+            foreach (var window in _windows)
+            {
+                window.DismissNotice(notice.Id);
+            }
+        }
     }
 
     // -----------------------------------------------------------------------------------------
