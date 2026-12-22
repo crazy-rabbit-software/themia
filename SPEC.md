@@ -2454,6 +2454,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   second tick once they come close, so the track draws its own (`SlideTrack.Ticked`), placed by the thumb
   (`ShellMetrics.Page.StopAt`). Nine stops are the most any widget has (the agenda's Date range, Timeframe, a stream's
   Refresh). Tests `SettingsInputTests.S20500_`, `WidgetMenuRulesTests.S20500_`.
+- **[S-20501]** **A button that stands alone in an opened card starts its words where the names of the rows round it start**
+  ([S-20121], `ShellMetrics.Page.FootAt`, `FootPad`), its glyph where it has one. Test `SettingsInputTests.S20501_`.
 - **[S-20485]** **The app-layout editor asks with the settings pages' inputs** (WR-128: "do this for all the settings inputs. all of
   them."): its window ([S-1411]) is one `PageView` whose rows are settings lines: Name; the picture of the panes; and for the
   pane chosen in it (`AppLayoutPane.Lines`, Core) Opens (App, Web address, File, Folder, an inline choice), then the thing itself:

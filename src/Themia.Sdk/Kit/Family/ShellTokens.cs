@@ -310,6 +310,15 @@ public static class ShellMetrics
         public static double WordsAt(int level) => NameAt + Indent(level);
 
         /// <summary>
+        /// [S-20501] Inside a button that stands alone, before and after its words: 12 in an opened card, none on a page, where its
+        /// words start at the cards' edge.
+        /// </summary>
+        public static double FootPad(int level) => level > 0 ? Label : 0;
+
+        /// <summary>[S-20501] Where that button starts, so that its words start where the names of its level's rows do (on a page at the cards' edge).</summary>
+        public static double FootAt(int level) => level > 0 ? WordsAt(level) - FootPad(level) : 0;
+
+        /// <summary>
         /// [S-20500] Where the middle of a slider's thumb stands at stop <paramref name="stop"/> of <paramref name="stops"/>: the thumb
         /// stays whole on the track, so the first stop is half a thumb in and the last half a thumb before its end.
         /// </summary>
