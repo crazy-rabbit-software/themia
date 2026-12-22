@@ -76,7 +76,7 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 /// lead's 36 line, 12, the bar's track, the inset: 80 on the default grid), down from the card's top edge the card's whole
 /// width, or across where the card holds one item's height and two items' width; <b>Column list</b> the Compact row (28 of
 /// one line, the bar's 8 under it); <b>Row list</b> a kind's own column of the parts (the forecast's day) side by side from
-/// the card's left edge; <b>Grid</b> tiles of one size ([S-18646], <see cref="TileLayout"/>) from the card's left and top edges, the whole
+/// the card's left edge, or one line of the desktop's icon cells ([S-19940], the Horizontal list); <b>Grid</b> tiles of one size ([S-18646], <see cref="TileLayout"/>) from the card's left and top edges, the whole
 /// columns the width holds; <b>Table</b>
 /// rows of 28 under the column titles. The block gap is grid cells between two items (not in a table). The first line
 /// shown is the scroll's (<see cref="ItemScroll"/>). Pure.
@@ -354,6 +354,8 @@ public static class ItemLayout
         ArgumentNullException.ThrowIfNull(cells);
         return style switch
         {
+            // [S-19940] The Horizontal list: the desktop's icon cell, the grid's own.
+            ItemStyle.RowList when cells.Icon is { } icon => (ItemSize.Optimal(icon.Cell.Width, grid), ItemSize.Optimal(icon.Cell.Height, grid)),
             // [S-16942] A kind's own column (the forecast's 60), the stack of its parts' height: the row list has no base's cells.
             ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? throw new ArgumentException("A row list is a kind's own columns: it states their width.", nameof(cells)), grid), ItemSize.Optimal(ColumnNatural(shape), grid)),
             ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
@@ -456,7 +458,7 @@ public static class ItemLayout
 
                 if (across)
                 {
-                    boxes.Add(new ItemPlace(index, start, 0, length, style == ItemStyle.RowList ? Math.Max(height, 0) : h));
+                    boxes.Add(new ItemPlace(index, start, 0, length, style == ItemStyle.RowList && cells.Icon is null ? Math.Max(height, 0) : h));
                 }
                 else if (style == ItemStyle.Grid)
                 {
@@ -488,6 +490,14 @@ public static class ItemLayout
         double Run(int n, double each) => (n * each) + (Math.Max(0, n - 1) * g);
         switch (style)
         {
+            case ItemStyle.RowList when cells.Icon is not null:
+            {
+                // [S-19940] One line of desktop icon cells, never a second: one cell high whatever its rows, at least as many
+                // across as the grid of them, a new one its rows' count.
+                var least = FenceGrid.MinAcross(new SizeDip(w, h));
+                return WidgetSizing.Range(new(Run(least, w), h), new(Run(Math.Max(rows, least), w), h), new(Run(KitSizing.MaxRows, w), h)) with { KeepsHeight = true };
+            }
+
             case ItemStyle.RowList:
                 // [S-16942] Its columns from the card's left edge, one height: its parts' column. [S-17101] A taller card would
                 // only stand room under them: the height is the column's.

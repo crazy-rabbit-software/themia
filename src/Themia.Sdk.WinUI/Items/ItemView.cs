@@ -92,13 +92,14 @@ public sealed partial class ItemView : Grid
     /// An item in <paramref name="style"/>, its bar under the row or (<paramref name="barAt"/> Value) under its value. [S-18646] A
     /// Grid's item is the tile, or, where its kind states its own cell (<paramref name="ownCell"/>: the forecast's day), the
     /// stack of its parts in that cell. [S-16942] A Row list's item is always that stack, in its kind's own column. [S-19900] A
-    /// Grid's item in the desktop's icon cell (<paramref name="icon"/>) is the icon face: its lead and its name.
+    /// Grid's item, and [S-19940] a Row list's, in the desktop's icon cell (<paramref name="icon"/>) is the icon face: its lead
+    /// and its name.
     /// </summary>
     public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under, bool ownCell = false, ItemIconCell? icon = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _style = style;
-        _icon = style == ItemStyle.Grid ? icon : null;
+        _icon = style is ItemStyle.Grid or ItemStyle.RowList ? icon : null;
         _tile = style == ItemStyle.Grid && !ownCell && _icon is null;
 
         // [S-17740] A bar at the value lies under the value's line in every arrangement but a table, whose bar is its column, and
