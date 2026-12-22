@@ -32,8 +32,9 @@ internal sealed partial class DesktopWindow
     /// </summary>
     private readonly Dictionary<string, FracRect> _nudged = new(StringComparer.Ordinal);
 
-    /// <summary>[S-1972] Where <paramref name="card"/> stands: where the run of arrows put it, else its stored rect.</summary>
-    private FracRect Standing(WidgetCard card) => _nudged.TryGetValue(card.Model.Id, out var nudged) ? nudged : card.Model.Rect;
+    /// <summary>[S-1972] Where <paramref name="card"/> stands: where the run of arrows put it, [S-20220] where a move held over its fence makes it stand, else its stored rect.</summary>
+    private FracRect Standing(WidgetCard card)
+        => _nudged.TryGetValue(card.Model.Id, out var at) || _fencing?.Rects.TryGetValue(card.Model.Id, out at) == true ? at : card.Model.Rect;
 
     /// <summary>Carry out one edit-mode key. False when it is not one, so it carries on.</summary>
     private bool RunEditKey(EditKeyAction action)

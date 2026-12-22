@@ -4,6 +4,21 @@ using Themia.Sdk;
 
 namespace Themia.Core.Desktop;
 
+/// <summary>
+/// [S-20220] What a move of icons let go where it is now would give, for a move still held: nothing of it is stored.
+/// </summary>
+/// <param name="Target">The fence they land in; null: the free desktop.</param>
+/// <param name="Rects">Where each moving icon and each icon of a fence the move changes stands, by widget id.</param>
+/// <param name="Hidden">Those of them the fence does not show there.</param>
+/// <param name="Landed">The moving icons the fence takes; the other moving icons are free.</param>
+/// <param name="Counts">How many items each fence the move changes shows, by the fence's widget id.</param>
+public sealed record FencePreview(
+    FenceOn? Target,
+    IReadOnlyDictionary<string, FracRect> Rects,
+    IReadOnlySet<string> Hidden,
+    IReadOnlySet<string> Landed,
+    IReadOnlyDictionary<string, int> Counts);
+
 /// <summary>[S-13041] [S-16461] [S-20220] Where a move of icons lands, decided and not written: the one rule of the drop and of what is shown before it.</summary>
 public static partial class DesktopFences
 {
@@ -79,6 +94,56 @@ public static partial class DesktopFences
     }
 
     /// <summary>
+    /// [S-20220] What letting go of the widgets of <paramref name="landed"/> (widget id to the rect the move has it at now) would
+    /// give, by the drop's own decision and the fences' own lay: the fence that takes the icons with room made for them, a fence
+    /// they left closed up. Null where the move carries no icon that lands. [S-20221] Nothing is written.
+    /// </summary>
+    /// <param name="order">[S-13013] A fence's items as its standing sort orders them (what the host does with every change); null: as given.</param>
+    public static FencePreview? Preview(FenceIndex fences, IReadOnlyDictionary<string, FracRect> landed, string? held, ScreenMetrics screen, (double W, double H) box,
+        IReadOnlySet<string>? searched = null, Func<string, string, bool>? shows = null, Func<IHoldsDesktopItems, IReadOnlyList<string>, IReadOnlyList<string>>? order = null)
+    {
+        ArgumentNullException.ThrowIfNull(fences);
+        ArgumentNullException.ThrowIfNull(landed);
+        if (!screen.IsUsable || Decide(fences, landed, held, screen, box, searched, clear: false) is not { } decided)
+        {
+            return null;
+        }
+
+        var rects = new Dictionary<string, FracRect>(decided.Free, StringComparer.Ordinal);
+        var hidden = new HashSet<string>(StringComparer.Ordinal);
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var on in fences.Fences.Where(on => decided.Items.ContainsKey(on.Widget.Id)))
+        {
+            var items = (IReadOnlyList<string>)decided.Items[on.Widget.Id];
+            items = order?.Invoke(on.Fence, items) ?? items;
+            counts[on.Widget.Id] = shows is null ? items.Count : items.Count(key => shows(on.Widget.Id, key));
+            foreach (var (key, rect, shown) in Stand(on, items, screen, shows))
+            {
+                if (fences.Icon(key) is not { } icon)
+                {
+                    continue;
+                }
+
+                rects[icon.Id] = rect;
+                if (!shown)
+                {
+                    hidden.Add(icon.Id);
+                }
+            }
+        }
+
+        // The held icon never goes from under the pointer: where its place is one the fence scrolls to, it stands on the cell it is over.
+        if (held is not null && hidden.Contains(held) && landed.ContainsKey(held))
+        {
+            hidden.Remove(held);
+            rects[held] = decided.Cell;
+        }
+
+        var into = decided.Target is null ? [] : decided.Icons.Where(w => !decided.Free.ContainsKey(w.Id)).Select(w => w.Id);
+        return new FencePreview(decided.Target, rects, hidden, into.ToHashSet(StringComparer.Ordinal), counts);
+    }
+
+    /// <summary>
     /// [S-19953] The icons <paramref name="ids"/> of <paramref name="boxes"/>, free where they stand, in the desktop's icon box
     /// <paramref name="box"/>: one of another box (it left a fence with an item size of its own) keeps its corner and takes the
     /// desktop's size; several keep their arrangement at it (<see cref="DesktopGrid.Rescale"/>), so none covers another. An icon
@@ -105,5 +170,23 @@ public static partial class DesktopFences
                 boxes[from[i]] = sized[i];
             }
         }
+    }
+
+    /// <summary>
+    /// [S-20224] The part of a List's row <paramref name="row"/> its move carries: as wide as a free icon
+    /// (<paramref name="width"/>), on the grid's lines, round the place it was grabbed at (<paramref name="grabX"/>, a fraction of
+    /// the screen as the row is). A row is as wide as its fence, so moved whole it stood a fence's width off the pointer as soon
+    /// as it was an icon, and landed by a middle the pointer was nowhere near.
+    /// </summary>
+    public static FracRect Grip(FracRect row, double grabX, double width, ScreenMetrics screen)
+    {
+        if (!screen.IsUsable || !(width > 0) || width >= row.W)
+        {
+            return row;
+        }
+
+        var grid = GridGeometry.GridDims(screen);
+        var left = Math.Round((grabX - (width / 2) - row.X) * grid.Cols) / grid.Cols;
+        return row with { X = row.X + Math.Clamp(left, 0, row.W - width), W = width };
     }
 }

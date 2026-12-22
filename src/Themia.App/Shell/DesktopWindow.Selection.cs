@@ -178,6 +178,7 @@ internal sealed partial class DesktopWindow
         HandedMove = null;
         var heldByIcon = card.View is IDesktopIconView;
         var pressAt = _widgetLayer.TransformToVisual(_root).TransformPoint(press);
+        GripRows(cards, card, pressAt);
         _move = new MoveSession(card, cards, PlacementPayload.FromView(layout, ids, PlacementMode.Move, card.Model.Id), Block(cards, cards.FindIndex(c => ReferenceEquals(c.Card, card)), cell))
         {
             HeldByIcon = heldByIcon,
@@ -185,6 +186,30 @@ internal sealed partial class DesktopWindow
             Press = pressAt,
             Takes = heldByIcon && EditMode ? Themia.Core.Desktop.UnplacedItems.Taken(layout, cards.Select(c => c.Card.Model.Id)) : [],
         };
+    }
+
+    /// <summary>
+    /// [S-20224] The rows of a List among <paramref name="cards"/> are carried by the part the pointer holds the held one by, as
+    /// wide as a free icon (<see cref="Themia.Core.Desktop.DesktopFences.Grip"/>).
+    /// </summary>
+    private void GripRows(List<(WidgetCard Card, FracRect Start)> cards, WidgetCard held, Point press)
+    {
+        static bool IsRow(WidgetCard card) => card.Model.Config is Themia.Core.Model.IDesktopItemConfig { HeldLook.IsRow: true };
+        if (!IsRow(held) || !Metrics.IsUsable)
+        {
+            return;
+        }
+
+        var row = held.LiveRect;
+        var (x, _) = GridGeometry.FractionAt(new DipPoint(press.X, press.Y), Metrics);
+        var grip = Themia.Core.Desktop.DesktopFences.Grip(row, x, _host.DeskIconBox(Metrics).W, Metrics);
+        for (var i = 0; i < cards.Count; i++)
+        {
+            if (IsRow(cards[i].Card) && Lattice.Same(cards[i].Start.W, row.W))
+            {
+                cards[i] = (cards[i].Card, cards[i].Start with { X = cards[i].Start.X + (grip.X - row.X), W = grip.W });
+            }
+        }
     }
 
     /// <summary>[S-11890] The two translations of a move of <paramref name="cards"/>, on this display as it is now; [S-13041] the held card's landing on the cell of what it lands on.</summary>
@@ -262,12 +287,7 @@ internal sealed partial class DesktopWindow
 
         if (first || landed)
         {
-            foreach (var (moving, start) in move.Cards)
-            {
-                var at = move.Block.At(start, move.Block.Landing);
-                moving.SetLiveRect(at);
-                moving.FollowMove(GridGeometry.PaintedCell(at, metrics, RasterScale));
-            }
+            StandMove(move, away: move.Leaving || move.OverPage);
 
             // [S-2460] The selection's frame goes with the block ([S-14310]: on the locked desktop its corners).
             SyncFrame();
@@ -317,6 +337,9 @@ internal sealed partial class DesktopWindow
             {
                 moving.SetLeaving(away);
             }
+
+            // [S-20220] Going elsewhere, no fence here makes room for them; back, it does.
+            StandMove(move, away);
         }
 
         // [S-16460] On the desktop the icons themselves move: nothing else under the pointer (owner, 2026-11-23: "when moving a
@@ -342,11 +365,46 @@ internal sealed partial class DesktopWindow
             // [S-11874] The local grid round where the block lands (edit mode: its box lit over the whole grid), not
             // while the block is going to another display or onto the Unplaced icons page. [S-11881] On the locked desktop the
             // borders near it with it.
-            var target = !away ? move.Block.LandingBounds() : (FracRect?)null;
+            var target = !away ? BlockGeometry.Bounds([.. move.Cards.Where(c => _fencing?.Hidden.Contains(c.Card.Model.Id) != true).Select(c => c.Card.LiveRect)]) : (FracRect?)null;
             ShowLocalGrid(target);
             DragProfile.Lap(DragStage.LocalGrid);
             ShowMoveBorders(EditMode ? null : target, move);
             DragProfile.Lap(DragStage.Marks);
+        }
+    }
+
+    /// <summary>
+    /// [S-11890] The moving cards where the block lands; [S-20220] where a fence is in it, as letting go now would leave them, the
+    /// fence's items making room. <paramref name="away"/>: they would land elsewhere, so no fence of this display takes them.
+    /// </summary>
+    private void StandMove(MoveSession move, bool away)
+    {
+        var at = new Dictionary<string, FracRect>(StringComparer.Ordinal);
+        foreach (var (moving, start) in move.Cards)
+        {
+            at[moving.Model.Id] = move.Block.At(start, move.Block.Landing);
+        }
+
+        if (PreviewFences([.. move.Cards.Select(c => c.Card)], away ? null : at, move.Anchor.Model.Id))
+        {
+            return;
+        }
+
+        foreach (var (moving, _) in move.Cards)
+        {
+            var rect = at[moving.Model.Id];
+            moving.SetLiveRect(rect);
+            moving.FollowMove(GridGeometry.PaintedCell(rect, Metrics, RasterScale));
+        }
+    }
+
+    /// <summary>[S-20220] A layout pass put every card where the state has it: the held move's cards and the fences under it stand as the move has them.</summary>
+    private void RestandMove()
+    {
+        if (_move is { Moved: true } move && Metrics.IsUsable)
+        {
+            StandMove(move, move.Leaving || move.OverPage);
+            LiftMoving(move);
         }
     }
 
@@ -464,10 +522,11 @@ internal sealed partial class DesktopWindow
         ShowUnplacedDrop(false);
         ShowLocalGrid(null);
         ShowMoveBorders(null, move);
-        foreach (var (moving, start) in move.Cards)
+        PreviewFences([.. move.Cards.Select(c => c.Card)], null, null);
+        foreach (var (moving, _) in move.Cards)
         {
             moving.SetLeaving(false);
-            PositionCard(moving, start);
+            PositionCard(moving, Standing(moving));
         }
 
         EndMoveLook(move);
@@ -488,7 +547,20 @@ internal sealed partial class DesktopWindow
             ? session
             : new MoveSession(card, [(card, card.LiveRect)], null, Block([(card, card.LiveRect)]));
         _move = null;
+        LetGoFencing();
+        try
+        {
+            LandMove(card, move);
+        }
+        finally
+        {
+            EndFencing();
+        }
+    }
 
+    /// <summary>[S-1584] What <see cref="CommitMove"/> does with the move let go.</summary>
+    private void LandMove(WidgetCard card, MoveSession move)
+    {
         _host.EndHandOffPreview();
         ShowUnplacedDrop(false);
         ShowLocalGrid(null);
@@ -504,9 +576,9 @@ internal sealed partial class DesktopWindow
         // them; whatever else the move carried stays where it was.
         if (move.Moved && move.OverPage && move.Takes.Count > 0)
         {
-            foreach (var (moving, start) in move.Cards)
+            foreach (var (moving, _) in move.Cards)
             {
-                PositionCard(moving, start);
+                PositionCard(moving, Standing(moving));
             }
 
             JoinCards();

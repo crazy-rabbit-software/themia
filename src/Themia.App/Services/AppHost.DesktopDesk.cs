@@ -1076,62 +1076,19 @@ internal sealed partial class AppHost : IDesktopDesk
     /// </summary>
     public void MoveDeskDrag(DesktopWindow target, Point dip)
     {
-        if (_deskDrag is not { } drag || ItemKind is null)
+        if (_deskDrag is { } drag)
+        {
+            drag.Dropped = true;
+        }
+
+        if (DeskDragSpots(target, dip) is not { } at)
         {
             return;
         }
 
-        drag.Dropped = true;
+        var (sourceView, targetView, moving, held, spots) = at;
         var to = target.Metrics;
-        var sourceSurface = drag.Source ?? target;
-        var from = sourceSurface.Metrics;
-        if (!to.IsUsable || !from.IsUsable)
-        {
-            return;
-        }
-
-        var sourceView = State.ViewForMonitor(sourceSurface.Monitor.Id);
-        var targetView = State.ViewForMonitor(target.Monitor.Id);
-        var moving = ShownLayout(sourceView, sourceSurface.Surface).Widgets.Where(w => DeskKey(w) is { } key && drag.Keys.Contains(key)).ToList();
-        var held = moving.FindIndex(w => DesktopItemKeys.Comparer.Equals(DeskKey(w), drag.Held));
-        if (moving.Count == 0 || held < 0)
-        {
-            return;
-        }
-
-        // The moved rects in the target display's fractions, through DIPs.
-        FracRect Into(FracRect r) => new(r.X * from.Width / to.Width, r.Y * from.Height / to.Height, r.W * from.Width / to.Width, r.H * from.Height / to.Height);
-        // A desktop item's own key (an own icon has none): the one a view holds once.
-        var movingKeys = new HashSet<string>(moving.Select(w => w.Config is IDesktopItemConfig c ? c.Item : string.Empty).Where(k => k.Length > 0), DesktopItemKeys.Comparer);
-
-        // Where the held icon's corner is now: the pointer less where the icon was grabbed, so it lands
-        // where its picture is. Without the press's place (a drag begun by the keys of a screen reader), its middle.
-        var heldRect = moving[held].Rect;
-        var (heldW, heldH) = (heldRect.W * from.Width, heldRect.H * from.Height);
-        var grabX = heldW / 2;
-        var grabY = heldH / 2;
-        if (drag.Pointer is { } pressed && sourceSurface.Monitor.Bounds.Width > 0)
-        {
-            var scale = sourceSurface.Monitor.Bounds.Width / from.Width;
-            var corner = sourceSurface.LayoutCorner;
-            grabX = Math.Clamp(((pressed.X - corner.X) / scale) - (heldRect.X * from.Width), 0, heldW);
-            grabY = Math.Clamp(((pressed.Y - corner.Y) / scale) - (heldRect.Y * from.Height), 0, heldH);
-        }
-
-        FracRect[] dragged = [.. moving.Select(w => Into(w.Rect))];
-        var (x, y) = Fraction(new Point(dip.X - grabX, dip.Y - grabY), to);
-
-        // [S-11878] The block lands as a move does: snapped to the grid, kept in reach; nothing is pushed aside.
-        var spots = DesktopGrid.Drop(dragged, held, x, y, to);
-
-        // [S-13041] The held icon on the cell of what it lands on (a fence's body), the block with it.
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
-        if (moving.TrueForAll(w => w.Config is IDesktopItemConfig))
-        {
-            var cell = DesktopFences.DropCell(FenceIndex.Of(ShownLayout(targetView, target.Surface)), spots[held], to, ids, SearchedFences);
-            var (dx, dy) = (cell.X - spots[held].X, cell.Y - spots[held].Y);
-            spots = [.. spots.Select(r => r with { X = r.X + dx, Y = r.Y + dy })];
-        }
 
         Mutate(state =>
         {
@@ -1167,8 +1124,86 @@ internal sealed partial class AppHost : IDesktopDesk
 
             // [S-13041] [S-16461] Into a fence or out of one, all of them by where the held icon lands; one that left its view
             // leaves its fence there.
-            DesktopFences.Land(layout, ids, moving[held].Id, to, DeskIconSize(to));
+            DesktopFences.Land(layout, ids, moving[held].Id, to, DeskIconSize(to), searched: SearchedFences);
         }, undo: UndoAction.Move);
+    }
+
+    /// <summary>
+    /// [S-20220] What letting the desktop's drag go at <paramref name="dip"/> of <paramref name="target"/> would give: the icons it
+    /// moves there by id, and the held one; null when it is another view's (its icons are not drawn there) or moves nothing.
+    /// </summary>
+    internal (IReadOnlyDictionary<string, FracRect> Landed, string Held)? DeskDragLanding(DesktopWindow target, Point dip)
+        => DeskDragSpots(target, dip) is { } at && ReferenceEquals(at.From, at.To)
+            ? (Enumerable.Range(0, at.Moving.Count).ToDictionary(i => at.Moving[i].Id, i => at.Spots[i], StringComparer.Ordinal), at.Moving[at.Held].Id)
+            : null;
+
+    /// <summary>[S-5546] [S-13041] Where the running drag's icons land at <paramref name="dip"/> of <paramref name="target"/>: one computation for the drop and what is shown before it.</summary>
+    private (ViewState From, ViewState To, List<WidgetInstance> Moving, int Held, IReadOnlyList<FracRect> Spots)? DeskDragSpots(DesktopWindow target, Point dip)
+    {
+        if (_deskDrag is not { } drag || ItemKind is null)
+        {
+            return null;
+        }
+
+        var to = target.Metrics;
+        var sourceSurface = drag.Source ?? target;
+        var from = sourceSurface.Metrics;
+        if (!to.IsUsable || !from.IsUsable)
+        {
+            return null;
+        }
+
+        var sourceView = State.ViewForMonitor(sourceSurface.Monitor.Id);
+        var targetView = State.ViewForMonitor(target.Monitor.Id);
+        var moving = ShownLayout(sourceView, sourceSurface.Surface).Widgets.Where(w => DeskKey(w) is { } key && drag.Keys.Contains(key)).ToList();
+        var held = moving.FindIndex(w => DesktopItemKeys.Comparer.Equals(DeskKey(w), drag.Held));
+        if (moving.Count == 0 || held < 0)
+        {
+            return null;
+        }
+
+        // The moved rects in the target display's fractions, through DIPs.
+        FracRect Into(FracRect r) => new(r.X * from.Width / to.Width, r.Y * from.Height / to.Height, r.W * from.Width / to.Width, r.H * from.Height / to.Height);
+        // Where the held icon's corner is now: the pointer less where the icon was grabbed, so it lands
+        // where its picture is. Without the press's place (a drag begun by the keys of a screen reader), its middle.
+        var heldRect = moving[held].Rect;
+        var (heldW, heldH) = (heldRect.W * from.Width, heldRect.H * from.Height);
+        var grabX = heldW / 2;
+        var grabY = heldH / 2;
+        if (drag.Pointer is { } pressed && sourceSurface.Monitor.Bounds.Width > 0)
+        {
+            var scale = sourceSurface.Monitor.Bounds.Width / from.Width;
+            var corner = sourceSurface.LayoutCorner;
+            grabX = Math.Clamp(((pressed.X - corner.X) / scale) - (heldRect.X * from.Width), 0, heldW);
+            grabY = Math.Clamp(((pressed.Y - corner.Y) / scale) - (heldRect.Y * from.Height), 0, heldH);
+        }
+
+        // [S-20224] Rows of a List are carried by the part the pointer holds the held one by, as in a move.
+        var carried = moving.ConvertAll(w => w.Rect);
+        if (moving[held].Config is IDesktopItemConfig { HeldLook.IsRow: true })
+        {
+            var grip = DesktopFences.Grip(heldRect, heldRect.X + (grabX / from.Width), DeskIconSize(from).W, from);
+            var by = grip.X - heldRect.X;
+            carried = moving.ConvertAll(w => w.Config is IDesktopItemConfig { HeldLook.IsRow: true } && Lattice.Same(w.Rect.W, heldRect.W) ? w.Rect with { X = w.Rect.X + by, W = grip.W } : w.Rect);
+            grabX -= by * from.Width;
+        }
+
+        FracRect[] dragged = [.. carried.Select(Into)];
+        var (x, y) = Fraction(new Point(dip.X - grabX, dip.Y - grabY), to);
+
+        // [S-11878] The block lands as a move does: snapped to the grid, kept in reach; nothing is pushed aside.
+        var spots = DesktopGrid.Drop(dragged, held, x, y, to);
+
+        // [S-13041] The held icon on the cell of what it lands on (a fence's body), the block with it.
+        var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
+        if (moving.TrueForAll(w => w.Config is IDesktopItemConfig))
+        {
+            var cell = DesktopFences.DropCell(FenceIndex.Of(ShownLayout(targetView, target.Surface)), spots[held], to, ids, SearchedFences);
+            var (dx, dy) = (cell.X - spots[held].X, cell.Y - spots[held].Y);
+            spots = [.. spots.Select(r => r with { X = r.X + dx, Y = r.Y + dy })];
+        }
+
+        return (sourceView, targetView, moving, held, spots);
     }
 
     /// <summary>

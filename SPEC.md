@@ -15036,8 +15036,9 @@ module's `FenceTests`.
   and offers no area at its release ([S-13018]).
 - **[S-13021]** *(Replaced by [S-13041], owner 2026-11-19: "there is some kind of transition when dragging an icon into the
   fence or out of it. this should not be.")* A drop into a fence had its own preview (ghosts at slots, the other items
-  stepping aside, a glide into place); there is none now: an icon moving over a fence is the desktop's one move, its landing
-  shown by the local grid as anywhere else, and the fence's other icons stand still until the drop.
+  stepping aside, a glide into place), decided and drawn by the fence; there is no such second drag: an icon moving over a
+  fence is the desktop's one move. Since 2026-12-22 the fence's other icons make room during it again, by the drop's own
+  decision ([S-20220]).
 - **[S-13022]** **A fence that collects** (the owner, 2026-11-19: "also allow to create fences that show items of some kind,
   also give the option to show items of some kind from anywhere from the drive. (query style)"): a fence's page chooses what
   it **Shows** (`FenceSource`, stored in its config and read through `IHoldsDesktopItems.Source`): **What I put in it**
@@ -15100,15 +15101,43 @@ module's `FenceTests`.
   as a band under its ink (456 square: 341); a picture drew the title bar 28 and boxes 76 × 100.
 - **[S-13041]** **One move, one drop computation** (the same quote): an icon moving over, into or out of a fence is the
   desktop's one move ([S-2008]: the card follows the pointer on the grid, the local grid lights where it lands; the icon's
-  picture under the pointer and its whole ghost where it lands, drawn over the fence, [S-13046]); crossing
-  the fence's edge changes nothing (no hand-off to the shell's drag, no preview of the fence's, no re-layout, no size
-  change, no glide). Where it lands is `DesktopFences.DropCell` for the free desktop and a fence alike: the grid's landing,
+  whole ghost where it lands, drawn over the fence, [S-13046]); crossing the fence's edge starts nothing of its own (no
+  hand-off to the shell's drag, no size change of the fence); what the fence shows meanwhile is [S-20220]. Where it lands is `DesktopFences.DropCell` for the free desktop and a fence alike: the grid's landing,
   and on a fence's body the cell under the icon's centre, never past the items that stay (a fence fills its cells in order)
   nor a row its body does not show; the move's block follows the held icon there (`BlockMove`'s cell). Let go,
   `DesktopFences.Land` makes the icons the fence's whose body the held icon landed on, all of them, from the place its cell
   stands for, or free icons where they stand ([S-16461]: decided once by the held icon, never by each icon's own box); the same for a shell drag of the desktop's icons dropped back on the desktop or over a fence
-  (`AppHost.MoveDeskDrag`) and for icons nudged with the keys. The desktop's own drop has no glide, so neither has a fence's.
-  Tests `FenceGridTests.S13041_`.
+  (`AppHost.MoveDeskDrag`) and for icons nudged with the keys. A fence whose head searches takes none of them. The decision is made once (`DesktopFences.Decide`)
+  and written by the drop, read by the preview. Tests `FenceGridTests.S13041_`.
+- **[S-20220]** **A fence makes room while an icon is held over it** (owner, 2026-12-22, WR-154: "reordering in the fences
+  widget is not that nicely implemented at the moment", "reordering should be smoothly and immeadiate preview when
+  dragging"; replaces "no preview, no glide" of 2026-11-19): while a move of icons is held, every fence of the view shows
+  exactly what letting go there would give: `DesktopFences.Preview` runs the drop's own decision ([S-13041]) and the one
+  layout (`DesktopFences.Stand`, what `Lay` writes) without writing. The items under and after the held icon step on, the
+  fence it came from closes up, a scrolled fence keeps its scroll, a standing sort shows where the sort puts it, several
+  icons stand on the cells they will take. An icon the fence would not show there is not drawn, except the held one, which
+  stays on the cell it is over. The arrangement is right at once; the items that give way glide to it (`CardGlide`, the shell's one
+  glide, 250 ms; none with Windows' animations off). The same in a Grid, a List and a Horizontal list, on a Card and
+  Transparent (the boxes and item backgrounds count the held icon too, `IWidgetHoldsIcons`), for an icon from the free desktop
+  or another fence, and for a shell drag of the view's icons that comes back over a fence ([S-11878]). Not shown before
+  the drop: what a collecting fence takes back by its rules ([S-13022]), and an icon another display's view holds. One place in
+  the app: `DesktopWindow.FencePreview.cs`. Tests `FencePreviewTests.S20220_`; `--check desk-select --fence ...`
+  (`<out>.reorder-<kind>-<ground>.png`, `.glide-…`, `.style-…`). Needs a live check: the glide under a real pointer.
+- **[S-20221]** **Nothing is stored before the drop**: the preview is drawn alone; membership, order and places change in the
+  drop's one change of the state, one undo step. Off the fence, over a place that takes the icons elsewhere, or with the move
+  given up (Escape, which before let the move run on and land), every item glides back and nothing is left of it
+  (`WidgetCard.GiveUpMove`). Tests `FencePreviewTests.S20221_`; `--check desk-select`.
+- **[S-20222]** **A held icon wears what it is over** (owner, 2026-12-22, WR-155: "when dragging an item into it it should
+  properly change the style to match the one of the fence"): over a fence it is drawn in the fence's item size, item style,
+  kind, item background and text and stands in the fence's box, as soon as it is over it and still held; off it again, in the
+  desktop's. The move tells the view (`IDesktopIconView.PreviewLook`), its config stays as it is until the drop.
+  `--check desk-select`.
+- **[S-20223]** **The drop changes nothing on screen**: the look and the counts of the preview are let go only after the drop is
+  written and drawn, so no frame between shows the old look or the old arrangement. `--check desk-select` (no item moves at
+  the drop, the look the same before and after).
+- **[S-20224]** **A row of a List is carried by where it is grabbed**: taken by the pointer it is as wide as a free icon, the
+  part of the row under the pointer (`DesktopFences.Grip`), so it lands under the pointer; before, a row grabbed at its right end
+  landed a fence's width to the left. Tests `FencePreviewTests.S20224_`.
 - **[S-13042]** **A fence's items are desktop icons**: each held item has its one item widget on the fence's view (made at
   the fence's corner when an item comes in with none there: a rule, a drop of files, a paste, `MoveIn`), drawn right over its
   fence (`DesktopFences.PaintOrder`), moved with the fence when the fence moves (the move carries them), and an item whose
@@ -15166,11 +15195,12 @@ module's `FenceTests`.
   icons' are made of them, so one never comes back without the other. Tests `LayoutsUndoTests.S19954_`.
 - **[S-19957]** **A fence stands its icons in a kind of list** (owner, 2026-12-22: "fences should also get this structure";
   `IHoldsDesktopItems.Style`): a **Grid** of its icon boxes, a **List** or a **Horizontal list** ([S-19958]). In a List each icon is
-  one row as wide as the fence, at the item base's row height for the fence's density (60, 40, 30 on the default grid,
+  one row as wide as the fence (the box the fence lays, on the surface too: until 2026-12-22 a card fitted it to the kind's least
+  row, so in a wide fence only the row's left part took the pointer), at the item base's row height for the fence's density (60, 40, 30 on the default grid,
   `IHoldsDesktopItems.Density`), its icon the density's lead and its name one line of Body beside it. It is still the desktop's
   one path: the icon's own view draws the row (`DesktopLook.IsRow`, worn as [S-19951]), `FenceCells` states the cells,
   `DesktopFences` lays, drops, scrolls and puts back as in a Grid. A List takes any whole grid cells as its width. The kind and
-  the density are undone with the boxes ([S-19954]). An icon dragged out keeps the row's look until it is let go. Tests
+  the density are undone with the boxes ([S-19954]). An icon dragged out is a free icon at once ([S-20222]), carried by where the row was grabbed ([S-20224]). Tests
   `FenceItemLookTests.S19957_`, `LayoutsUndoTests.S19954_`; `--check desk-select --fence list`.
 - **[S-19958]** **A fence's Horizontal list is one line** of its icon boxes, never a second whatever its height
   (`FenceGrid.Layout.Line`): more items than its width holds, the wheel walks it sideways an item a notch (`Scroll` counts
@@ -15212,8 +15242,8 @@ module's `FenceTests`.
   longer drawn while the move stays on the desktop; it is the shell's drag's when the move becomes one, [S-13047], and
   shows over the open Unplaced icons page, [S-13713]). **Where the block
   lands** (on the grid or a fence's cell, stepping cell by cell, [S-11891], [S-13041]) each moving icon whole, in the icon
-  size and layout it has where it comes from (its highlight, icon and name: the card itself, [S-13970]; one crossing between
-  the free desktop and a fence of another item size or style takes the new look on the drop, [S-19950]), at `SelectionLook.Landing` as its
+  size and layout of what it is over (its highlight, icon and name: the card itself, [S-13970]; one crossing between
+  the free desktop and a fence of another item size or style takes the new look at once, [S-20222]), at `SelectionLook.Landing` as its
   ghost, with its corner marks ([S-11889]) and the local grid ([S-11874]); cards a mixed block carries stay solid. Every
   moving card is drawn over every other card while it moves (`DesktopWindow.LiftMoving`) and back in the view's paint
   order ([S-874], [S-13042]) when it lands or the move is undone: before, a free icon moved onto a fence later in the
@@ -15272,7 +15302,7 @@ module's `FenceTests`.
   over another program's window or a free folder or app that takes the files, `DesktopDragOut`, [S-11878]) Windows' drag needs
   a picture and the moving icons go back home there: the drag carries the held icon alone, held where it was grabbed
   ([S-13047], [S-13048]), the first picture under the pointer in that move; a shell drag of the desktop's icons that comes back
-  over the desktop keeps it ([S-13026]: the icons do not move during a shell drag). Over the open Unplaced icons page in edit
+  over the desktop keeps it ([S-13026]: the icons do not move during a shell drag, but over a fence, [S-20220]). Over the open Unplaced icons page in edit
   mode, where the icons would leave the view and their cards fade, the picture is under the pointer too ([S-13713]). One
   place: `DesktopWindow.StepMove`. `--check desk-select` asks for no picture mid-move in every on-desktop move (one and
   several, into the fence, by its title bar, on the free desktop, out of the fence) and for the held icon's picture carried

@@ -77,6 +77,14 @@ internal sealed partial class DesktopWindow
     /// </summary>
     private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs args)
     {
+        // [S-20221] Escape while a move is held gives the move up, before it is anything else's.
+        if (args.Key == Windows.System.VirtualKey.Escape && _move is { Moved: true } move)
+        {
+            move.Anchor.GiveUpMove();
+            args.Handled = true;
+            return;
+        }
+
         if (!EditMode)
         {
             RouteLeaseKey(args, KeyPhase.Preview);

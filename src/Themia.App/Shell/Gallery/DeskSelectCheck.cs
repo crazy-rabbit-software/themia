@@ -63,7 +63,10 @@ internal static partial class DeskSelectCheck
         with one icon's box entering first (<out>.move-several-first.png / -first-via.png / -first-in.png) [S-16461] [S-16463],
         an icon placed from the Unplaced page
         (<out>.place-icon.png) [S-13708], icons moved onto the open Unplaced icons page and dragged back off it
-        (<out>.unplace-fence.png / .unplace-free.png) [S-13713] [S-13715]; <out>.png the surface at the end
+        (<out>.unplace-fence.png / .unplace-free.png) [S-13713] [S-13715]; <out>.png the surface at the end;
+        an item moved inside the fence, one held over it and one taken out and given up, on a Card and Transparent: the others make
+        room while it is held, it wears what it is over, the drop changes nothing on screen (<out>.glide-<kind>-<ground>.png /
+        .reorder-... / .style-...) [S-20220] [S-20222] [S-20223]
         --locked     Lock widgets on: the selection holds icons only [S-12953]
         --twice      a second display left of it, the user's twin on its view too [S-5540]
         --glass      Liquid glass
@@ -935,6 +938,11 @@ internal static partial class DeskSelectCheck
             }
 
             await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, ".png"), Scope).ConfigureAwait(true);
+            if (!live)
+            {
+                host.SetEditMode(false);
+                await CheckReorderAsync(host, surface, stand, fenceWidget, report, outPath).ConfigureAwait(true);
+            }
         }
         catch (Exception ex)
         {
