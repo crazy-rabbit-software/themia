@@ -665,6 +665,13 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Meaning: a head that is searching shows the cross where its search icon stands; pressing it clears the search and ends
   it, and the icon is the search icon again. My reading, not his words: said of the head's search (the fence, the folder,
   contacts, mail, tasks); one press ends the search whether or not something was typed.
+- **WR-138 The Displays page is restructured.** 2026-12-22, with a picture of the Displays page (one display's card open:
+  View, Show Themia here and Widget scale as plain rows; then a row "View bar" with an icon and five rows indented under it;
+  then a row "Views" with an icon, "All views" indented under it and the views Home and Work with icons at another
+  indent): "display settings are also very convoluted and not nicely structured:"
+  Meaning: the page is laid out anew with the shared components of WR-128, one indent for one level, its parts told apart
+  clearly. My reading, not his words: what he points at is the three indents in one card, the headings that look like
+  rows, and the views standing in another column than their neighbours.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
