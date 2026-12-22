@@ -27,19 +27,9 @@ public static class PingHostLine
         ArgumentNullException.ThrowIfNull(set);
         host ??= string.Empty;
 
-        // [S-2332] Typed in place in its box, the default resolver its hint.
-        var title = Str.WidgetsB_Settings_Ping_Host_Label.Text();
-        return new SettingsAsk(title, title, Glyphs.Link, HostAddress.DefaultPingHost, host, Refuse, typed =>
-            {
-                var value = (typed ?? string.Empty).Trim();
-                if (Refuse(value) is null && value != host)
-                {
-                    set(value);
-                    menu.Save();
-                }
-            })
+        // [S-20126] An address, typed in place in its box and checked, the default resolver its hint.
+        return menu.Path(Glyphs.Link, Str.WidgetsB_Settings_Ping_Host_Label.Text(), host, typed => set(typed.Trim()), HostAddress.DefaultPingHost, Refuse) with
         {
-            AllowEmpty = true,
             Value = host.Length == 0 ? HostAddress.DefaultPingHost : host,
             Shares = SharedSettings.PingHost.Key,
         };
