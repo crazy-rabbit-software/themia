@@ -58,6 +58,13 @@ internal sealed class WordsPlace(FrameworkElement stand, FrameworkElement words)
         }
 
         stand.MaxWidth = words.MaxWidth;
+        if (words.HorizontalAlignment == HorizontalAlignment.Center)
+        {
+            // [S-20458] Never narrower than the words were measured: a device pixel less, and what is centred with them (a folder tile's
+            // icon) stepped one aside.
+            stand.MinWidth = Math.Max(0, words.DesiredSize.Width - words.Margin.Left - words.Margin.Right);
+        }
+
         panel.Children.Insert(panel.Children.IndexOf(words), stand);
         words.Visibility = Visibility.Collapsed;
         _panel = panel;

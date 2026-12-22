@@ -1346,6 +1346,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   The box's text is moved by the whole pixels between (`InlineFit.BaselineShift`), never by a fixed length of DIPs, and as a drawing, so its
   line keeps its room. Tests `InlineFitTests.S20457_`; `--check inline`, with `--raster 100` too. A render at 150 % smears a box's letters
   that stand on an odd pixel over half a pixel (`RenderTargetBitmap` puts a text box's text on whole DIPs); the screen does not.
+- **[S-20458]** The box of centred words (a folder tile's name) is never narrower than the words were measured: at 100 % it was a pixel
+  narrower, and the icon centred over it stepped a pixel aside. `--check inline --raster 100`.
 - **[S-15793]** **The box's words stand on their words' baseline, in their type** (WR-12: "An inline input stands in
   exactly the box of what it replaces"; owner, 2026-12-17, WR-111: "the add task button input field changes the font type
   when clicked"): the platform's text box stands its baseline at its face's ascent under its top, higher than the words'
