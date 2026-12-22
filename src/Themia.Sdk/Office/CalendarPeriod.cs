@@ -43,8 +43,8 @@ public readonly record struct CalendarPeriod(
     /// <summary>[S-3636] A year: as far as the shared source keeps events ([S-588]).</summary>
     public const int AgendaMaxDays = 365;
 
-    /// <summary>[S-3636] The ranges settings offer by name: today, today and tomorrow, 3, 7 and 30 days; any other is custom.</summary>
-    public static IReadOnlyList<int> AgendaDayPresets { get; } = [1, 2, 3, 7, 30];
+    /// <summary>[S-3636] [S-20387] The ranges the settings offer, the slider's steps: today, today and tomorrow, then days up to the year.</summary>
+    public static IReadOnlyList<int> AgendaDayPresets { get; } = [1, 2, 3, 7, 14, 30, 90, 180, 365];
 
     /// <summary>The week calendar's columns, inside their range whatever was passed ([S-16452]: the strip's most).</summary>
     public int Days => Math.Clamp(WeekDays, WeekMinDays, StripMostDays);

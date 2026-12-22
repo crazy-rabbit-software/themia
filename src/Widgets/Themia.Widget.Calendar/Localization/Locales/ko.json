@@ -14,13 +14,11 @@
   "widgetsA.calendar.noEvents": "일정 없음",
   "widgetsA.calendar.now": "지금",
   "widgetsA.calendar.previous": "이전",
-  "widgetsA.calendar.settings.agendaRange.custom": "사용자 지정",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count}일"
   },
   "widgetsA.calendar.settings.agendaRange.label": "날짜 범위",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "오늘과 내일",
-  "widgetsA.calendar.settings.days.label": "표시할 일수",
   "widgetsA.calendar.settings.weekFrom.label": "시작일",
   "widgetsA.calendar.settings.weekFrom.weekStart": "주의 첫날({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to}({length})",

@@ -21,7 +21,7 @@ public sealed class CalendarHostTests
         var agenda = new CalendarAgendaConfig();
         Assert.Equal(30, agenda.AgendaDays);
         Assert.Equal(30, agenda.Period.AgendaLength);
-        Assert.Equal([1, 2, 3, 7, 30], CalendarPeriod.AgendaDayPresets);
+        Assert.Equal([1, 2, 3, 7, 14, 30, 90, 180, 365], CalendarPeriod.AgendaDayPresets);
 
         agenda.AgendaDays = 12;
         Assert.Equal(12, agenda.Period.AgendaLength);

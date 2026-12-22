@@ -14,13 +14,11 @@
   "widgetsA.calendar.noEvents": "ไม่มีกิจกรรม",
   "widgetsA.calendar.now": "ตอนนี้",
   "widgetsA.calendar.previous": "ก่อนหน้า",
-  "widgetsA.calendar.settings.agendaRange.custom": "กำหนดเอง",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count} วัน"
   },
   "widgetsA.calendar.settings.agendaRange.label": "ช่วงวันที่",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "วันนี้และพรุ่งนี้",
-  "widgetsA.calendar.settings.days.label": "จำนวนวันที่แสดง",
   "widgetsA.calendar.settings.weekFrom.label": "เริ่มที่",
   "widgetsA.calendar.settings.weekFrom.weekStart": "วันแรกของสัปดาห์ ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

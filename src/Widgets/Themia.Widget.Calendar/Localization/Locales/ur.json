@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "کوئی تقریب نہیں",
   "widgetsA.calendar.now": "ابھی",
   "widgetsA.calendar.previous": "پچھلا",
-  "widgetsA.calendar.settings.agendaRange.custom": "حسب ضرورت",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} دن",
     "other": "{count} دن"
   },
   "widgetsA.calendar.settings.agendaRange.label": "تاریخ کی حد",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "آج اور کل",
-  "widgetsA.calendar.settings.days.label": "دکھائے گئے دن",
   "widgetsA.calendar.settings.weekFrom.label": "آغاز",
   "widgetsA.calendar.settings.weekFrom.weekStart": "ہفتے کا پہلا دن ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

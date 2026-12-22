@@ -73,66 +73,15 @@ internal static class CalendarMenu
         (CalendarSetting.AgendaRange, CalendarAgendaConfig agenda) => [AgendaRange(menu, agenda)],
 
         // [S-571] How many entries the agenda lists.
-        (CalendarSetting.AgendaCount, CalendarAgendaConfig agenda) => [KitMenuLines.Count(menu, Glyphs.Count, CalendarStr.Calendar_AgendaEvents_Label.Text(), agenda.EffectiveAgendaCount, 1, 100, 1, value => agenda.AgendaCount = value)],
+        (CalendarSetting.AgendaCount, CalendarAgendaConfig agenda) => [KitMenuLines.Count(menu, Glyphs.DateAndTime, CalendarStr.Calendar_AgendaEvents_Label.Text(), agenda.EffectiveAgendaCount, 1, 100, 1, value => agenda.AgendaCount = value)],
 
         _ => [],
     };
 
-    /// <summary>
-    /// [S-3636] How far ahead the agenda looks: Today, Today and tomorrow, 3, 7 or 30 days, or
-    /// Custom…, which asks for a number of days of its own (1 to 365) and holds the dot while the
-    /// range is not one of the others.
-    /// </summary>
+    /// <summary>[S-3636] [S-20387] How far ahead the agenda looks, from today to a year: the slider with the steps ([S-20122]).</summary>
     private static SettingsLine AgendaRange(WidgetMenuLines menu, CalendarAgendaConfig agenda)
-    {
-        var text = CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Label.Text();
-        var days = agenda.EffectiveAgendaDays;
-        var preset = CalendarPeriod.AgendaDayPresets.Contains(days);
-
-        var lines = new List<SettingsLine>();
-        foreach (var option in CalendarPeriod.AgendaDayPresets)
-        {
-            lines.Add(new SettingsRadio(DaysText(option), DaysText(option), option == days, () =>
-            {
-                if (option != days)
-                {
-                    agenda.AgendaDays = option;
-                    menu.Save();
-                }
-            }));
-        }
-
-        var custom = CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Custom.Text();
-        // [S-3726] The box says the range in days, as a number line's does in its own unit.
-        var reason = Str.Menu_NumberRange.Format(
-            ("min", CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Days.Plural(CalendarPeriod.AgendaMinDays)),
-            ("max", CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Days.Plural(CalendarPeriod.AgendaMaxDays)));
-        var ask = WidgetMenuLines.Ask(null, custom + "…", new WidgetTextAsk(
-            CalendarStr.WidgetsA_Calendar_Settings_Days_Label.Text(),
-            reason,
-            Str.Common_Save.Text(),
-            typed => Days(typed, out _) ? null : reason,
-            typed =>
-            {
-                if (Days(typed, out var number) && number != days)
-                {
-                    agenda.AgendaDays = number;
-                    menu.Save();
-                }
-            },
-            Initial: LocaleFormat.Integer(days))) with { Holds = !preset, Value = preset ? null : DaysText(days) };
-
-        // [S-3636] Custom… after the presets, in the same picker.
-        return new SettingsChoice(text, text, Glyphs.Calendar, [.. lines.OfType<SettingsRadio>()])
-        {
-            Value = DaysText(days),
-            More = [SettingsLine.Separator, ask],
-        };
-    }
-
-    /// <summary>[S-3636] A typed number of days: 1 to 365, whole.</summary>
-    internal static bool Days(string typed, out int days)
-        => WidgetMenuLines.ParseNumber(typed, CalendarPeriod.AgendaMinDays, CalendarPeriod.AgendaMaxDays, 1, out days);
+        => menu.Steps(Glyphs.Calendar, CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Label.Text(),
+            [.. CalendarPeriod.AgendaDayPresets.Select(days => (days, DaysText(days)))], agenda.EffectiveAgendaDays, days => agenda.AgendaDays = days);
 
     private static string DaysText(int days) => days switch
     {

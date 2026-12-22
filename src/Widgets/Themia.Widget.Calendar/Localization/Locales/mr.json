@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "इव्हेंट नाहीत",
   "widgetsA.calendar.now": "आता",
   "widgetsA.calendar.previous": "मागील",
-  "widgetsA.calendar.settings.agendaRange.custom": "सानुकूल",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} दिवस",
     "other": "{count} दिवस"
   },
   "widgetsA.calendar.settings.agendaRange.label": "तारीख श्रेणी",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "आज आणि उद्या",
-  "widgetsA.calendar.settings.days.label": "दाखवलेले दिवस",
   "widgetsA.calendar.settings.weekFrom.label": "सुरुवात",
   "widgetsA.calendar.settings.weekFrom.weekStart": "आठवड्याचा पहिला दिवस ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

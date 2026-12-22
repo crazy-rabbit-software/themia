@@ -15,13 +15,11 @@
   "widgetsA.calendar.noEvents": "Tiada acara",
   "widgetsA.calendar.now": "Sekarang",
   "widgetsA.calendar.previous": "Sebelumnya",
-  "widgetsA.calendar.settings.agendaRange.custom": "Tersuai",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count} hari"
   },
   "widgetsA.calendar.settings.agendaRange.label": "Julat tarikh",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Hari ini dan esok",
-  "widgetsA.calendar.settings.days.label": "Hari ditunjukkan",
   "widgetsA.calendar.settings.weekFrom.label": "Bermula pada",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Hari pertama minggu ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

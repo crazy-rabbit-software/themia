@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "Hakuna matukio",
   "widgetsA.calendar.now": "Sasa",
   "widgetsA.calendar.previous": "Iliyotangulia",
-  "widgetsA.calendar.settings.agendaRange.custom": "Maalum",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "Siku {count}",
     "other": "Siku {count}"
   },
   "widgetsA.calendar.settings.agendaRange.label": "Kipindi cha tarehe",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Leo na kesho",
-  "widgetsA.calendar.settings.days.label": "Siku zinazoonyeshwa",
   "widgetsA.calendar.settings.weekFrom.label": "Inaanza",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Siku ya kwanza ya wiki ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

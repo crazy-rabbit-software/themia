@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "நிகழ்வுகள் இல்லை",
   "widgetsA.calendar.now": "இப்போது",
   "widgetsA.calendar.previous": "முந்தையது",
-  "widgetsA.calendar.settings.agendaRange.custom": "தனிப்பயன்",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} நாள்",
     "other": "{count} நாட்கள்"
   },
   "widgetsA.calendar.settings.agendaRange.label": "தேதி வரம்பு",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "இன்றும் நாளையும்",
-  "widgetsA.calendar.settings.days.label": "காட்டப்படும் நாட்கள்",
   "widgetsA.calendar.settings.weekFrom.label": "தொடக்கம்",
   "widgetsA.calendar.settings.weekFrom.weekStart": "வாரத்தின் முதல் நாள் ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

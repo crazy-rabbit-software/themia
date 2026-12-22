@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "Nessun evento",
   "widgetsA.calendar.now": "Ora",
   "widgetsA.calendar.previous": "Precedente",
-  "widgetsA.calendar.settings.agendaRange.custom": "Personalizzato",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} giorno",
     "other": "{count} giorni"
   },
   "widgetsA.calendar.settings.agendaRange.label": "Intervallo di date",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Oggi e domani",
-  "widgetsA.calendar.settings.days.label": "Giorni mostrati",
   "widgetsA.calendar.settings.weekFrom.label": "Inizia da",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Primo giorno della settimana ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
