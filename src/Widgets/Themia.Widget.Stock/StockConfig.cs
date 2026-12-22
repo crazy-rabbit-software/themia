@@ -106,18 +106,11 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
     public bool ShowsSession => PartRules.Shows(this, StockPart.MarketState);
 
     /// <summary>
-    /// [S-2776] How many of the instrument the user owns, for the holding's item under the price. Null
-    /// (the default) is none and no item; a stored 0, negative or unusable amount is repaired to none at
+    /// [S-2776] How many of the instrument the user owns: its item then reads what they are worth ([S-20091]). Null
+    /// (the default) is none, the item the price's; a stored 0, negative or unusable amount is repaired to none at
     /// load (<see cref="StockHolding.Normalise"/>).
     /// </summary>
     public double? SharesOwned { get; set; }
-
-    /// <summary>
-    /// [S-17704] The items it draws: the price, then the holding's where one is set and the extended print's where it is
-    /// asked for (a stock's alone); a rate is one item.
-    /// </summary>
-    [JsonIgnore]
-    public int Items => Shows == StockShows.ExchangeRate ? 1 : 1 + (SharesOwned is not null ? 1 : 0) + (WantsPrePost ? 1 : 0);
 
     /// <summary>[S-17702] Where its graph stands: null for the item alone.</summary>
     [JsonIgnore]
@@ -244,7 +237,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
 /// <summary>[S-19000] A part of the stock's face that can be left out.</summary>
 public enum StockPart
 {
-    /// <summary>[S-11800] The "Market hours" line under the price: the listing's session; left out on a new card, never a spare line kept empty.</summary>
+    /// <summary>[S-11800] The "Market hours" words after the change: the listing's session; left out on a new card, never a spare line kept empty.</summary>
     MarketState = 0,
 }
 

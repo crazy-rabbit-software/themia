@@ -9,11 +9,12 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// Debug renders only ([S-1917]): <c>sample</c> is the sample of the card's subject (<see cref="ShowSampleAsync"/>);
 /// <c>falling</c> the falling session (a stock); <c>stale</c> the sample through a failed refresh; <c>held</c> the stock's
-/// sample with ten shares held, its holding's item counted in the box it is drawn at ([S-11603]).
+/// sample with ten shares held, drawn in the box its line needs ([S-11603]); <c>extended</c> its sample with an after-hours
+/// print ([S-20093]).
 /// </summary>
 internal sealed partial class StockView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "falling", "stale", "held"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "falling", "stale", "held", "extended"];
 
     /// <inheritdoc />
     public WidgetConfig? DrawnConfig { get; private set; }
@@ -27,6 +28,13 @@ internal sealed partial class StockView : IWidgetPreviewState
                 _config.SharesOwned = 10;
                 DrawnConfig = _config;
                 _quote.Preview(quote, FetchStatus.Ok);
+                break;
+
+            case "extended":
+                var day = SampleConfig(rising: true);
+                (_config.Range, _config.ShowExtendedHours) = (QuoteRange.Day, true);
+                DrawnConfig = _config;
+                _quote.Preview(day with { Value = AfterHours(day.Value!) }, FetchStatus.Ok);
                 break;
 
             case "sample":
@@ -47,5 +55,19 @@ internal sealed partial class StockView : IWidgetPreviewState
         }
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>The sample session with two hours after it, each bar a little under the close.</summary>
+    private static TickerQuote AfterHours(TickerQuote quote)
+    {
+        var (first, last) = (quote.Bars[0].Time, quote.Bars[^1].Time);
+        var close = quote.Bars[^1].Close;
+        var after = Enumerable.Range(1, 24).Select(i => new QuoteBar(last + (i * 300), Math.Round(close - (i * 0.06), 2)));
+        return quote with
+        {
+            Bars = [.. quote.Bars, .. after],
+            HasPrePost = true,
+            Sessions = new TradingSessions(null, new SessionWindow(first, last + 300), new SessionWindow(last + 300, last + 14_700)),
+        };
     }
 }

@@ -13,8 +13,8 @@ namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-2778] The price's options, all on its page ([S-3719]): Appearance, the symbol as a
-/// search ([S-1307], [S-3722]) and the holding (its row, [S-2777]); after a divider the period, the
-/// extended hours where they apply ([S-1308]: their row) and the closed market's line. How often the markets are
+/// search ([S-1307], [S-3722]) and the shares owned ([S-20091]); after a divider the period, the
+/// extended hours where they apply ([S-1308]) and the closed market's line. How often the markets are
 /// asked is the settings' and the price just follows it ([S-3590]). It has no settings page.
 /// </summary>
 internal static class StockMenu
@@ -41,7 +41,7 @@ internal static class StockMenu
 
         lines.Add(StockQuoteLines.Symbol(menu, config, lookup));
 
-        // [S-2776] How many the user owns: the holding's row under the price.
+        // [S-2776] How many the user owns: the item then reads what they are worth.
         lines.Add(HoldingLine(menu, config));
         lines.Add(SettingsLine.Separator);
         lines.AddRange(StockQuoteLines.Period(menu, config));

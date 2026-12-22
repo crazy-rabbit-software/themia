@@ -201,14 +201,15 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         return shown;
     }
 
-    private void Show(IReadOnlyList<Item> items, ItemGraph graph)
+    /// <summary>[S-20090] The one item, over its graph where the style has one.</summary>
+    private void Show(Item item, ItemGraph graph)
     {
         Fault(FetchStatus.Ok, static () => { });
-        var draw = new ItemDraw([], StockLayout.ShapeOf(items.Count));
+        var draw = new ItemDraw([], StockLayout.Shape);
         if (_graphed is not null)
         {
             // [S-17720] In the graph type the config says.
-            _graphed.Show(items, draw, [graph with { Type = ChartLooks.Effective(_config) }]);
+            _graphed.Show([item], draw, [graph with { Type = ChartLooks.Effective(_config) }]);
         }
         else
         {
@@ -216,7 +217,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             {
                 // [S-18645] The Number style in the item base the config names.
                 Themia.Sdk.WinUI.Items.ItemFace.InBase(_plain, _config);
-                _plain.Show(items, draw);
+                _plain.Show([item], draw);
             }
         }
     }
@@ -253,7 +254,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             _history = [];
             var nothing = StockLayout.Nothing(StockShows.ExchangeRate, StockLayout.Pair(basis, quote), quote, why);
             ToolTipService.SetToolTip(this, nothing.Tooltip);
-            Show([nothing], ItemGraph.Empty);
+            Show(nothing, ItemGraph.Empty);
             return;
         }
 
@@ -262,12 +263,12 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         ToolTipService.SetToolTip(this, StockStr.Online_Rates_FixTooltip.Format(("date", LocaleFormat.Date(shown.Latest.Date, DateStyle.Long))));
         var offset = DateTimeOffset.Now.Offset;
         _history = rate.Days is { } days && days.Count == rate.History.Count
-            ? [.. rate.History.Select((v, i) => (PairRate.Noon(days[i], offset), ExchangeRules.Format(v)))]
+            ? [.. rate.History.Select((v, i) => (PairRate.Noon(days[i], offset), ExchangeRules.Format(v), string.Empty))]
             : [];
-        Show(AtInstant([StockLayout.Rate(rate, day)], InstantCaption.Day), StockLayout.Graph(rate.History, rate.ChangePercent));
+        Show(AtInstant(StockLayout.Rate(rate, day), InstantCaption.Day), StockLayout.Graph(rate.History, rate.ChangePercent));
     }
 
-    /// <summary>[S-1311] The price, the holding and the extended print where the config has them; the period's bars the graph.</summary>
+    /// <summary>[S-1311] [S-20090] The price, or what the shares owned are worth with the price in its line; the period's bars the graph.</summary>
     private void RenderStock()
     {
         var locale = Strings.Current;
@@ -279,8 +280,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
 
         if (_quote.Held is not { Value: { } quote } held)
         {
-            // [S-12813] The face stays: "--", why its line (not set up says nothing: the card's Set up row says it); the
-            // holding's and the extended print's items with the dash.
+            // [S-12813] The face stays: "--", why its line (not set up says nothing: the card's Set up row says it).
             _mark.Clear();
             var status = _quote.Want is null ? StockQuoteLines.Unasked(_config) : _quote.Status;
             if (Fault(status, _quote.Refresh))
@@ -291,18 +291,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             _history = [];
             var nothing = StockLayout.Nothing(StockShows.Stock, name, string.Empty, StockQuoteLines.Caption(status, _config.Symbol));
             ToolTipService.SetToolTip(this, nothing.Tooltip);
-            List<Item> waiting = [nothing];
-            if (_config.SharesOwned is { } owned)
-            {
-                waiting.Add(StockLayout.Holding(locale, owned, null, null));
-            }
-
-            if (_config.WantsPrePost)
-            {
-                waiting.Add(StockLayout.Extended(Str.Stocks_ExtendedHours.Text(), string.Empty, null, string.Empty, null));
-            }
-
-            Show(waiting, ItemGraph.Empty);
+            Show(nothing, ItemGraph.Empty);
             return;
         }
 
@@ -313,44 +302,45 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             ? MarketQuote.CurrentExtended(MarketQuote.ExtendedQuotesOf(quote.Bars, quote.Sessions, quote.Price), phase)
             : null;
 
-        // [S-11800] The session after the change where the config asks for it, unless the extended print's item names it.
-        var session = !_config.ShowsSession || extended is not null ? string.Empty : MarketQuote.SessionLine(phase);
-        List<Item> items = [StockLayout.Price(name, MarketQuote.Price(quote.Price, quote.PriceHint), quote.Currency, quote.ChangePercent, session, StockLayout.Logo(quote, _host.IsPreview))];
-        if (_config.SharesOwned is { } shares)
-        {
-            items.Add(StockLayout.Holding(
-                locale,
-                shares,
-                StockHolding.Worth(shares, quote.Price, quote.Currency),
-                StockHolding.Change(shares, quote.Price, quote.ChangePercent, quote.Currency)));
-        }
+        // [S-11800] The session after the change where the config asks for it; [S-20093] an extended print names it itself.
+        var session = _config.ShowsSession ? MarketQuote.SessionLine(phase) : string.Empty;
+        var print = extended is { } printed ? PrintOf(quote, printed, phase, now) : null;
+        var price = MarketQuote.Price(quote.Price, quote.PriceHint);
+        var logo = StockLayout.Logo(quote, _host.IsPreview);
+        var brief = StockLayout.IsBrief(_config);
 
-        if (_config.WantsPrePost)
-        {
-            items.Add(ExtendedItem(quote, extended, phase, now));
-        }
+        // [S-20091] Shares owned: what they are worth is the reading, the price in its line.
+        var owned = _config.SharesOwned;
+        var shares = StockHolding.Worth(owned, quote.Price, quote.Currency) is { } worth
+            ? new StockHeld(owned!.Value, worth, StockHolding.Change(owned, quote.Price, quote.ChangePercent, quote.Currency))
+            : null;
+        var item = shares is not null
+            ? StockLayout.Holding(locale, shares, name, price, quote.Currency, quote.ChangePercent, session, logo, print, brief)
+            : StockLayout.Price(name, price, quote.Currency, quote.ChangePercent, session, logo, print, brief);
 
         // [S-1309] The session names the exchange's zone, so "closed" reads against its clock.
         var label = MarketQuote.PhaseLabel(phase);
-        var tip = label.Length == 0 ? items[0].Tooltip : StockStr.WidgetsC_Stocks_PhaseTooltip.Format(("phase", label), ("zone", ExchangeTime.ZoneNote(quote.ZoneName)));
+        var tip = label.Length == 0 ? item.Tooltip : StockStr.WidgetsC_Stocks_PhaseTooltip.Format(("phase", label), ("zone", ExchangeTime.ZoneNote(quote.ZoneName)));
         var full = _config.DisplayName.Trim();
         ToolTipService.SetToolTip(this, full.Length > 0 && full != name ? $"{full} · {tip}" : tip);
-        _history = [.. quote.Bars.Select(b => (DateTimeOffset.FromUnixTimeSeconds(b.Time), MarketQuote.Price(b.Close, quote.PriceHint)))];
-        Show(AtInstant(items, InstantCaption.DayAndTime), StockLayout.Graph([.. quote.Bars.Select(b => b.Close)], quote.ChangePercent, [.. quote.Bars.Select(b => b.Ohlc ?? Candle.Point(b.Close))]));
+        _history = [.. quote.Bars.Select(b =>
+        {
+            var then = MarketQuote.Price(b.Close, quote.PriceHint);
+            var at = DateTimeOffset.FromUnixTimeSeconds(b.Time);
+            return shares is not null && StockHolding.Worth(owned, b.Close, quote.Currency) is { } sum
+                ? (at, StockHolding.Sum(locale, sum with { Currency = string.Empty }), then)
+                : (at, then, string.Empty);
+        })];
+        Show(AtInstant(item, InstantCaption.DayAndTime), StockLayout.Graph([.. quote.Bars.Select(b => b.Close)], quote.ChangePercent, [.. quote.Bars.Select(b => b.Ohlc ?? Candle.Point(b.Close))]));
     }
 
-    /// <summary>[S-1308] The extended print's item: "After hours", "16:42 · −0.36%" and "412.10" over the currency; the dash while there is none.</summary>
-    private static Item ExtendedItem(TickerQuote quote, ExtendedPrint? print, MarketPhase phase, DateTimeOffset now)
+    /// <summary>[S-1308] [S-20093] The extended print as the item says it: its session, its time in the exchange's zone, its price and its move.</summary>
+    private static StockPrint PrintOf(TickerQuote quote, ExtendedPrint p, MarketPhase phase, DateTimeOffset now)
     {
-        if (print is not { } p)
-        {
-            return StockLayout.Extended(Str.Stocks_ExtendedHours.Text(), string.Empty, null, quote.Currency, null);
-        }
-
         var session = phase == MarketPhase.Pre || (phase != MarketPhase.Post && quote.Sessions.Pre is { } pre && p.At >= pre.Start && p.At < pre.End)
             ? Str.Stocks_PreMarket.Text()
             : Str.Stocks_AfterHours.Text();
         var at = ExchangeTime.Label(p.At, quote.ExchangeOffset, QuoteRange.Day, now.Offset);
-        return StockLayout.Extended(session, at, MarketQuote.Price(p.Price, quote.PriceHint), quote.Currency, p.ChangePercent);
+        return new StockPrint(session, at, MarketQuote.Price(p.Price, quote.PriceHint), p.ChangePercent);
     }
 }
