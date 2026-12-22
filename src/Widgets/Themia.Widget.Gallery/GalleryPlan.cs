@@ -60,10 +60,10 @@ public sealed record GalleryPlan(
 
         return config.Style switch
         {
-            GalleryStyle.Grid => Many(GalleryMode.Grid, Cells(area.Width, GalleryConfig.DefaultColumns) * Cells(area.Height, config.EffectiveRows), area, available) with
+            GalleryStyle.Grid => Many(GalleryMode.Grid, Cells(area.Width, GalleryConfig.DefaultColumns) * Cells(area.Height, GalleryConfig.DefaultRows), area, available) with
             {
                 Columns = Cells(area.Width, GalleryConfig.DefaultColumns),
-                Rows = Cells(area.Height, config.EffectiveRows),
+                Rows = Cells(area.Height, GalleryConfig.DefaultRows),
             },
             GalleryStyle.Scatter => Many(GalleryMode.Scatter, ShownIn(area), area, available),
             GalleryStyle.Mosaic => Many(GalleryMode.Mosaic, ShownIn(area), area, available),
@@ -117,7 +117,7 @@ public sealed record GalleryPlan(
 
     /// <summary>
     /// [S-11207] [S-14500] The gallery's sizes (headerless, its default): the grid's cells of 96, 4 apart, full-bleed, a new
-    /// one <see cref="GalleryConfig.DefaultColumns"/> across and its Rows down, every cell between (as many cells as it
+    /// one <see cref="GalleryConfig.DefaultColumns"/> across and <see cref="GalleryConfig.DefaultRows"/> down, every cell between (as many cells as it
     /// holds, stretched to fill it); everything else a free range, 160..800 × 120..600, a new one 320 × 240.
     /// </summary>
     public static WidgetSizing Sizing(GalleryConfig config)
@@ -126,7 +126,7 @@ public sealed record GalleryPlan(
         if (config.Style == GalleryStyle.Grid && !config.IsSingleSource)
         {
             var (least, most) = (GridLength(GalleryConfig.MinCells), GridLength(GalleryConfig.MaxCells));
-            return WidgetSizing.Range(new(least, least), new(GridLength(GalleryConfig.DefaultColumns), GridLength(config.EffectiveRows)), new(most, most)) with { Room = StretchRoom.Picture };
+            return WidgetSizing.Range(new(least, least), new(GridLength(GalleryConfig.DefaultColumns), GridLength(GalleryConfig.DefaultRows)), new(most, most)) with { Room = StretchRoom.Picture };
         }
 
         return WidgetSizing.Range(Least, Natural, Largest) with { Room = StretchRoom.Picture };

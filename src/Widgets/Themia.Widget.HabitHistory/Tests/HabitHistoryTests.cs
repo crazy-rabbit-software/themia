@@ -26,23 +26,23 @@ public sealed class HabitHistoryTests
     [Fact]
     public void S19220_a_config_round_trips_through_its_json_and_a_copy_keeps_every_setting()
     {
-        var config = new HabitHistoryConfig { ListId = "list-a", Period = HabitPeriod.Custom, CustomMinutes = 45, PerHabit = true, Rows = 6 };
+        var config = new HabitHistoryConfig { ListId = "list-a", Period = HabitPeriod.Custom, CustomMinutes = 45, PerHabit = true };
         var json = JsonSerializer.Serialize(config, HabitHistoryJsonContext.Default.HabitHistoryConfig);
         var back = JsonSerializer.Deserialize(json, HabitHistoryJsonContext.Default.HabitHistoryConfig)!;
-        Assert.Equal(("list-a", HabitPeriod.Custom, 45, true, 6), (back.ListId, back.Period, back.CustomMinutes, back.PerHabit, back.Rows));
+        Assert.Equal(("list-a", HabitPeriod.Custom, 45, true), (back.ListId, back.Period, back.CustomMinutes, back.PerHabit));
         Assert.DoesNotContain("style", json, StringComparison.OrdinalIgnoreCase);
 
         var copy = (HabitHistoryConfig)config.Clone();
         Assert.NotSame(config, copy);
-        Assert.Equal(("list-a", HabitPeriod.Custom, 45, true, 6), (copy.ListId, copy.Period, copy.CustomMinutes, copy.PerHabit, copy.Rows));
+        Assert.Equal(("list-a", HabitPeriod.Custom, 45, true), (copy.ListId, copy.Period, copy.CustomMinutes, copy.PerHabit));
     }
 
     [Fact]
     public void S19220_a_hand_edited_config_is_repaired_to_its_ranges()
     {
-        var config = new HabitHistoryConfig { Period = (HabitPeriod)99, CustomMinutes = 0, Rows = 40 };
-        Assert.Equal(3, config.Repair().Count);
-        Assert.Equal((HabitPeriod.Daily, HabitCadence.MinCustomMinutes, 12), (config.Period, config.CustomMinutes, config.Rows));
+        var config = new HabitHistoryConfig { Period = (HabitPeriod)99, CustomMinutes = 0 };
+        Assert.Equal(2, config.Repair().Count);
+        Assert.Equal((HabitPeriod.Daily, HabitCadence.MinCustomMinutes), (config.Period, config.CustomMinutes));
     }
 
     [Fact]
@@ -115,8 +115,8 @@ public sealed class HabitHistoryTests
         Assert.Equal(HabitHeatmap.NaturalWidth, shared.Natural.Width);
         Assert.Empty(shared.Problems());
 
-        var each = Kind.Sizing(new HabitHistoryConfig { PerHabit = true, Rows = 3 });
-        Assert.Equal(3 * HabitHeatmap.BlockOf(true, ItemGrid.Default()), each.Natural.Height); // [S-19223] blocks touching
+        var each = Kind.Sizing(new HabitHistoryConfig { PerHabit = true });
+        Assert.Equal(4 * HabitHeatmap.BlockOf(true, ItemGrid.Default()), each.Natural.Height); // [S-19223] blocks touching
         Assert.Equal(HabitHeatmap.BlockOf(true, ItemGrid.Default()), each.Min.Height);
     }
 
@@ -186,7 +186,7 @@ public sealed class HabitHistoryTests
         var resets = Str.WidgetsB_Settings_Habits_Resets_Label.Text();
         var perHabit = HabitHistoryStr.HabitHistory_PerHabit.Text();
         Assert.Equal([perHabit, list, "|", resets], Texts(new HabitHistoryConfig { ListId = "a" }));
-        Assert.Equal([perHabit, Str.Kit_Rows.Text(), list, "|", resets, Str.WidgetsB_Settings_Habits_IntervalLabel.Text()],
+        Assert.Equal([perHabit, list, "|", resets, Str.WidgetsB_Settings_Habits_IntervalLabel.Text()],
             Texts(new HabitHistoryConfig { ListId = "a", PerHabit = true, Period = HabitPeriod.Custom }));
     }
 

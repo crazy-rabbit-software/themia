@@ -19,7 +19,7 @@ public enum GalleryStyle
     /// <summary>One picture at a time, filling the card, advancing on a timer.</summary>
     Slideshow = 0,
 
-    /// <summary>[S-11207] Its Columns × Rows tiles of 96.</summary>
+    /// <summary>[S-11207] Tiles of 96, as many as its card holds.</summary>
     Grid = 1,
 
     /// <summary>[S-764] Prints dropped on a table: random place, size and tilt per picture.</summary>
@@ -54,8 +54,6 @@ public enum GallerySetting
     OutlineWidth,
     Count,
 
-    /// <summary>[S-11207] The grid's rows (its columns are the card's width, [S-14410]).</summary>
-    Cells,
     Shuffle,
     OpenFolder,
 }
@@ -156,14 +154,11 @@ public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<Galler
     /// <summary>[S-11207] [S-14410] A new grid's columns: its natural width's; then as many as the card's width holds, never stored.</summary>
     public const int DefaultColumns = 3;
 
-    /// <summary>[S-11207] [S-14500] The grid's rows a new card stands (its natural height); the card shows as many as it holds.</summary>
-    public int Rows { get; set; } = 2;
+    /// <summary>[S-11207] [S-20190] A new grid's rows: its natural height's; then as many as the card's height holds, never stored.</summary>
+    public const int DefaultRows = 2;
 
     /// <summary>[S-11207] [S-14410] The most pictures the scatter and the mosaic show: as many as their card holds (<see cref="GalleryPlan.ShownIn"/>).</summary>
     public const int MaxShown = 12;
-
-    [JsonIgnore]
-    public int EffectiveRows => Math.Clamp(Rows, MinCells, MaxCells);
 
 
     /// <summary>[S-774] One picture turned by this many degrees (any whole number; read through <see cref="EffectiveRotation"/>).</summary>
@@ -223,11 +218,6 @@ public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<Galler
                     if (Style is GalleryStyle.Slideshow or GalleryStyle.Grid)
                     {
                         shown.Add(GallerySetting.Fit);
-                    }
-
-                    if (Style == GalleryStyle.Grid)
-                    {
-                        shown.Add(GallerySetting.Cells);
                     }
 
                     shown.Add(GallerySetting.Count);
@@ -294,6 +284,5 @@ public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<Galler
         Outline = Outline,
         OutlineColor = OutlineColor,
         OutlineWidth = OutlineWidth,
-        Rows = Rows,
     };
 }

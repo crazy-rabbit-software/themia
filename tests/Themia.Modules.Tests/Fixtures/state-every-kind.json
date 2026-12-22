@@ -761,7 +761,6 @@
             "shuffle": true,
             "slideshowSeconds": 10,
             "maxImages": 24,
-            "rows": 2,
             "rotation": 0,
             "outline": false,
             "outlineColor": "#FFFFFF",

@@ -136,9 +136,8 @@ public sealed class SizeFollowsCardTests
         var found = lines.Concat(stored).Except(NumbersOfAList).ToList();
         Assert.True(found.Count == 0, "a list sets how many of its items it shows (its card's size does): " + string.Join("; ", found));
 
-        // And a widget that is no list gets no "Rows" line either, but for the gallery's grid of pictures ([S-11207]).
-        var rows = entries.Where(e => e.Line.Text == "Rows").Select(e => e.Kind).Distinct();
-        Assert.Equal(["gallery (grid)"], rows);
+        // [S-20190] And no widget that is no list has a "Rows" line either.
+        Assert.DoesNotContain(entries, e => e.Line.Text == "Rows");
     }
 
     [Fact]

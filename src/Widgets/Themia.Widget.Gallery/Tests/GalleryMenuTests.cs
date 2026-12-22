@@ -33,9 +33,9 @@ public sealed class GalleryMenuTests
     }
 
     [Fact]
-    public void S11207_the_grid_offers_its_rows_under_style_never_its_columns_or_a_cell_size()
+    public void S11207_S20190_the_grid_offers_no_rows_no_columns_and_no_cell_size()
         => Assert.Equal(
-            [GalleryStr.WidgetsB_Settings_Gallery_Fit_Label.Text(), Str.Kit_Rows.Text()],
+            [GalleryStr.WidgetsB_Settings_Gallery_Fit_Label.Text()],
             Build(new GalleryConfig { Style = GalleryStyle.Grid }).StyleLines.Select(l => l.Text));
 
     [Fact]

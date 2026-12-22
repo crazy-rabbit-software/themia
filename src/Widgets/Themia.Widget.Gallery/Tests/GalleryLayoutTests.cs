@@ -225,9 +225,6 @@ public class GalleryLayoutTests
         Assert.Equal(new Themia.Sdk.SizeDip((3 * 96) + (2 * 4), (2 * 96) + 4), grid.Natural);
         Assert.Equal(new Themia.Sdk.SizeDip(96, 96), grid.Min);
 
-        var tall = new GalleryConfig { Style = GalleryStyle.Grid, Rows = 4 };
-        Assert.Equal((4 * 96) + (3 * 4), GalleryPlan.Sizing(tall).Natural.Height);
-
         foreach (var free in new[] { Of(GalleryStyle.Slideshow), Of(GalleryStyle.Scatter), Of(GalleryStyle.Mosaic), new GalleryConfig { Source = GallerySource.Bing, Style = GalleryStyle.Grid } })
         {
             var sizing = GalleryPlan.Sizing(free);

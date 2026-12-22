@@ -41,7 +41,7 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   **Mosaic** ([S-765]), in that order; the Layout row is gone. A folder's choice: one picture file
   and the photo of the day are drawn whole in any style ([S-762]). The slide time shows under Style
   for Slideshow only and the fit for Slideshow and Grid ([S-6074]); another style builds the menu again.
-- **[S-766]** Grid: the config's Columns × Rows tiles (each 1..6, a new one 3 × 2), 4 apart,
+- **[S-766]** Grid: the columns and rows of tiles its card holds (each 1..6, a new one 3 × 2), 4 apart,
   full-bleed, filled row by row; fewer pictures leave the last cells empty.
 - **[S-767]** The plan (`GalleryPlan.For`, from the config and the pictures, never the size): a
   layout with one picture to show is that picture full-bleed with nothing on it. Slideshow: the
@@ -51,8 +51,8 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
 - **[S-11207]** Converted to the sizing ([S-2438]), headerless by default: **Grid** (a folder's) is its
   cells of 96 (no Cell size since 2026-11-20, owner: "the size should not be settable, it is set by the size of the
   widget", [S-2449] retired): as many columns and rows as the card holds at a cell's optimal, sharing it
-  ([S-14500], `GalleryPlan.Cells`); Rows (1..6) is its Style line, a new card's height, and the columns the card's
-  alone ([S-14410]: no line; the stored `Columns` is gone, [S-14502]); a new one 296 × 196. **Slideshow**, **Scatter**, **Mosaic** and a single
+  ([S-14500], `GalleryPlan.Cells`), the card's alone
+  ([S-14410], root [S-20190]: no line; the stored `Columns` and `Rows` are gone); a new one 296 × 196. **Slideshow**, **Scatter**, **Mosaic** and a single
   picture (a file, the photo of the day) keep a free range, 160..800 × 120..600 (a new one 320 × 240);
   the picture fills it. Scatter and Mosaic show as many pictures as their card holds in 96 cells and their 4
   (`GalleryPlan.ShownIn`, 1..12, a new one six; owner, 2026-11-20: "Anything that's just 'how many of the same

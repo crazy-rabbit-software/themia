@@ -26,9 +26,6 @@ public sealed class HabitHistoryConfig : WidgetConfig
     /// <summary>[S-19222] A grid per habit (its name over it) rather than one for the list: off by default.</summary>
     public bool PerHabit { get; set; }
 
-    /// <summary>[S-19222] The habits' grids a new card shows with a grid per habit, 1..12 (a new one 4). The height follows.</summary>
-    public int Rows { get; set; } = HabitHeatmap.DefaultRows;
-
     [JsonIgnore]
     public HabitCadence Cadence => new(Enum.IsDefined(Period) ? Period : HabitPeriod.Daily, CustomMinutes);
 
@@ -42,7 +39,6 @@ public sealed class HabitHistoryConfig : WidgetConfig
         Period = Period,
         CustomMinutes = CustomMinutes,
         PerHabit = PerHabit,
-        Rows = Rows,
     };
 
     public override IReadOnlyList<string> Repair()
@@ -58,12 +54,6 @@ public sealed class HabitHistoryConfig : WidgetConfig
         {
             repairs.Add($"habit history interval {CustomMinutes} min is out of range; clamped to {Cadence.Minutes}");
             CustomMinutes = Cadence.Minutes;
-        }
-
-        if (Rows != HabitHeatmap.ClampRows(Rows))
-        {
-            repairs.Add($"habit history rows {Rows} are out of range; clamped to {HabitHeatmap.ClampRows(Rows)}");
-            Rows = HabitHeatmap.ClampRows(Rows);
         }
 
         return repairs;

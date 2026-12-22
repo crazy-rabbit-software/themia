@@ -129,13 +129,4 @@ public sealed class KeptSizeTests
         Assert.Equal((300, 60), narrow.Then(w => ((StockConfig)w.Config).SharesOwned = 12));
         Assert.Equal((300, 60), narrow.Then(w => ((StockConfig)w.Config).SharesOwned = null));
     }
-
-    [Fact]
-    public void S20068_a_gallery_given_more_rows_keeps_its_size()
-    {
-        // Its natural is its rows' (the one kind whose natural alone moves with a count); its least is not.
-        var gallery = new Placed(new GalleryConfig { Style = GalleryStyle.Grid, Rows = 2 }, 330, 250);
-        Assert.Equal((330, 250), gallery.Then(w => ((GalleryConfig)w.Config).Rows = 4));
-        Assert.Equal((330, 250), gallery.Then(w => ((GalleryConfig)w.Config).Rows = 1));
-    }
 }
