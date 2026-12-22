@@ -145,4 +145,6 @@ public interface IDesktopItems
 /// [S-13709] A surface of Themia's desktop icons are drawn on instead of the wallpaper: its words' brush (whose colour says
 /// whether it is light, <see cref="SelectionLook.DesktopIconInk"/>) and its ground's, under a name drawn past the icon's cell.
 /// </summary>
-public sealed record IconSurface(Brush Text, Brush Ground);
+/// <param name="Name">[S-20215] What the icon's name is drawn in, with no shadow, a fence's chosen item text; null: the ground's rule.</param>
+/// <param name="Radius">[S-20219] The corners of the card the icon alone stands on, which its highlight takes; null: the desktop icon's own.</param>
+public sealed record IconSurface(Brush Text, Brush Ground, Brush? Name = null, double? Radius = null);
