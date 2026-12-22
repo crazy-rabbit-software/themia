@@ -483,7 +483,10 @@ internal sealed class NoFences : IDesktopFences
     }
 
     /// <summary>[S-13040] A picture's cells: the title bar as the sizing states it, the desktop's plain cell for a box.</summary>
-    public FenceCellsDip Cells(string fenceId) => new(FenceGrid.TitleDip, DesktopCell.Grid(DesktopCell.Current));
+    /// <summary>[S-19950] The title bar and the cell of a new fence (Medium, the name under the icon), where no fence is there to ask.</summary>
+    public static FenceCellsDip NewFenceCells { get; } = new(FenceGrid.TitleDip, DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below));
+
+    public FenceCellsDip Cells(string fenceId) => NewFenceCells;
 
     public bool Band(string fenceId, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs press) => false;
 

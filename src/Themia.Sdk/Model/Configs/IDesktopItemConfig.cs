@@ -34,6 +34,13 @@ public interface IDesktopItemConfig
     /// <summary>[S-9502] An own icon's name as drawn: the user's label, else the target's own.</summary>
     string OwnName { get; }
 
+    /// <summary>
+    /// [S-19951] The look of the fence that holds the icon, or null while it is free (it is drawn in the desktop's then,
+    /// <see cref="Themia.Sdk.DesktopLook.Of(IDesktopItemConfig)"/>). Never stored nor copied: the host puts it here from the
+    /// fences in every change (<c>DesktopFences.Dress</c>).
+    /// </summary>
+    Themia.Sdk.DesktopLook? HeldLook { get; set; }
+
     /// <summary>[S-9507] Name an own icon <paramref name="typed"/>; the target's own name (or nothing) clears the label. True when it changed.</summary>
     bool RenameOwn(string? typed);
 }

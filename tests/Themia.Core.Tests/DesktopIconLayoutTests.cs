@@ -275,7 +275,7 @@ public sealed class DesktopIconLayoutTests
     [InlineData(DesktopIconLayout.Below)]
     [InlineData(DesktopIconLayout.Beside)]
     [InlineData(DesktopIconLayout.IconOnly)]
-    public void S13972_S13976_every_fence_lays_its_icons_on_the_new_box_and_the_free_icons_keep_clear_of_it(DesktopIconLayout to)
+    public void S13972_S19950_a_fence_and_its_icons_stay_as_they_are_and_the_free_icons_keep_clear_of_it(DesktopIconLayout to)
     {
         var view = ViewState.Create("Home");
         var below = DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), Owner);
@@ -293,17 +293,19 @@ public sealed class DesktopIconLayoutTests
         // Free icons in a row right under the fence, and laid as text below has them.
         var free = Enumerable.Range(0, 4).Select(k => Icon($"r{k}", Dip(400 + (k * 80), 430, 80, 100))).ToList();
         view.AddRange(free);
-        DesktopFences.Lay(view.OnlyLayout(), Owner, below);
+        DesktopFences.Lay(view.OnlyLayout(), Owner);
+        var before = view.OnlyLayout().Widgets.Except(free).Select(w => w.Rect).ToList();
 
         DesktopGrid.Rebox(view.OnlyLayout(), DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
-        var box = DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
-        DesktopFences.Lay(view.OnlyLayout(), Owner, box);
+        Assert.False(DesktopFences.Lay(view.OnlyLayout(), Owner));
 
-        // The fence is whole boxes of the new layout under its title bar, its icons on its cells in its order.
+        // [S-19950] The fence has its own item size and style: its box and its icons' are the ones they were.
+        var box = below;
+        Assert.Equal(before, view.OnlyLayout().Widgets.Except(free).Select(w => w.Rect));
         var config = (FenceFake)fence.Config;
         Assert.Equal(Math.Round(fence.W / box.W), fence.W / box.W, 9);
         Assert.Equal(Math.Round((fence.H - title) / box.H), (fence.H - title) / box.H, 9);
-        var layout = FenceCells.Of(fence.Rect, config, Owner, box).Clamped(config.Items.Count);
+        var layout = FenceCells.Of(fence.Rect, config, Owner).Clamped(config.Items.Count);
         for (var i = 0; i < held.Count; i++)
         {
             Assert.Equal((box.W, box.H), (held[i].Rect.W, held[i].Rect.H));
@@ -428,9 +430,15 @@ public sealed class DesktopIconLayoutInForceTests
             Assert.Equal(DesktopIconLayout.Beside, DesktopCell.CurrentLayout);
             Assert.False(DesktopCell.Apply(DesktopIconLayout.Beside));
 
-            // The cell in force follows it: the kind's sizing, the host's grid and the fences read this.
+            // The cell in force follows it: the kind's sizing, the host's grid read this.
             Assert.Equal(DesktopCell.Grid(DesktopIconSize.Large, DesktopIconLayout.Beside), DesktopCell.Grid(DesktopIconSize.Large));
             Assert.Equal(DesktopCell.Size(DesktopIconSize.Small, DesktopIconLayout.Beside, 1), DesktopCell.Size(DesktopIconSize.Small, 1));
+
+            // [S-19950] A fence's cell is its own; a free icon wears the desktop's look, one a fence holds the fence's.
+            var fence = new FenceFake();
+            Assert.Equal(DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopLook.Of(fence).Cell);
+            Assert.Equal(DesktopIconLayout.Beside, DesktopLook.Of(new DeskIconFake()).Layout);
+            Assert.Equal(DesktopIconLayout.Below, DesktopLook.Of(new DeskIconFake { HeldLook = DesktopLook.Of(fence) }).Layout);
 
             Assert.True(DesktopCell.Apply((DesktopIconLayout)42));
             Assert.Equal(DesktopIconLayout.Below, DesktopCell.CurrentLayout);

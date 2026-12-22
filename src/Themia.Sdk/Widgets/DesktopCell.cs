@@ -25,8 +25,8 @@ public enum DesktopIconSize
 /// <summary>
 /// [S-13970] How the desktop lays out each icon and its name (owner, 2026-11-19: "desktop icons should not only have the
 /// size settings as they have now, they should also have different types"): one setting for the whole desktop, every
-/// view, every display and every fence, never an icon's own, beside the icon size. Text below is Explorer's own and a new
-/// state's.
+/// view and every display, never an icon's own, beside the icon size. [S-19950] A fence has one of its own, for the icons it
+/// holds. Text below is Explorer's own and a new state's.
 /// </summary>
 [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DesktopIconLayout>))]
 public enum DesktopIconLayout
@@ -39,6 +39,34 @@ public enum DesktopIconLayout
 
     /// <summary>[S-13974] The icon alone; its name shows while it is pointed at, keyboard-focused or renamed, drawn over its neighbours.</summary>
     IconOnly,
+}
+
+/// <summary>
+/// [S-19950] How a desktop icon is drawn: an icon size and an icon layout together. The desktop's for a free icon
+/// (<see cref="Desktop"/>), its fence's own for one a fence holds (owner, 2026-12-22, WR-123: "fences themselves should not
+/// follow the desktop icon size or style anymore. they should have their own.").
+/// </summary>
+public readonly record struct DesktopLook(DesktopIconSize Size, DesktopIconLayout Layout)
+{
+    /// <summary>The desktop's own, in force now (<see cref="DesktopCell.Current"/>, <see cref="DesktopCell.CurrentLayout"/>): every free icon's.</summary>
+    public static DesktopLook Desktop => new(DesktopCell.Current, DesktopCell.CurrentLayout);
+
+    /// <summary>[S-13971] The icon grid's cell in it: an icon with both name lines.</summary>
+    public SizeDip Cell => DesktopCell.Grid(Size, Layout);
+
+    /// <summary>[S-19950] The look <paramref name="fence"/> gives the icons it holds.</summary>
+    public static DesktopLook Of(Themia.Core.Model.IHoldsDesktopItems fence)
+    {
+        ArgumentNullException.ThrowIfNull(fence);
+        return new(fence.IconSize, fence.IconLayout);
+    }
+
+    /// <summary>[S-19951] The look <paramref name="icon"/> is drawn in: its fence's while one holds it, else the desktop's.</summary>
+    public static DesktopLook Of(Themia.Core.Model.IDesktopItemConfig icon)
+    {
+        ArgumentNullException.ThrowIfNull(icon);
+        return icon.HeldLook ?? Desktop;
+    }
 }
 
 /// <summary>
@@ -115,13 +143,13 @@ public static class DesktopCell
     /// <summary>
     /// [S-5593] The size in force: the host applies the one setting (<see cref="Apply"/>) before anything
     /// is drawn and whenever it changes, as it does the regional formats, so the kind's sizing, the
-    /// host's grid and every view read one value. Medium until applied.
+    /// host's grid and every view read one value. A fence's icons follow the fence's own instead ([S-19950]). Medium until applied.
     /// </summary>
     public static DesktopIconSize Current { get; private set; } = DesktopIconSize.Medium;
 
     /// <summary>
-    /// [S-13970] The layout in force, put there as the size is (<see cref="Apply(DesktopIconLayout)"/>): every icon view,
-    /// the kind's sizing, the host's grid and the fences read this one value. Text below until applied.
+    /// [S-13970] The layout in force, put there as the size is (<see cref="Apply(DesktopIconLayout)"/>): every free icon's
+    /// view, the kind's sizing and the host's grid read this one value; a fence has its own ([S-19950]). Text below until applied.
     /// </summary>
     public static DesktopIconLayout CurrentLayout { get; private set; } = DesktopIconLayout.Below;
 

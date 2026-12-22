@@ -135,6 +135,10 @@ internal sealed partial class AppHost : IDesktopDesk
         var fenced = State.Views.SelectMany(v => v.Layouts).SelectMany(l => FencesOf(l).Members.Keys).ToHashSet(StringComparer.Ordinal);
         var moved = !fenced.SetEquals(HostDesktopItems.Instance.Fenced);
         HostDesktopItems.Instance.Fenced = fenced;
+
+        // [S-19951] A fence's item size or style changed: the icons it holds repaint in it.
+        moved |= _iconsRedressed;
+        _iconsRedressed = false;
         var before = _desk.Count;
         LayoutDesk();
         if (_desk.Count != before || moved)
@@ -1090,7 +1094,7 @@ internal sealed partial class AppHost : IDesktopDesk
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
         if (moving.TrueForAll(w => w.Config is IDesktopItemConfig))
         {
-            var cell = DesktopFences.DropCell(FenceIndex.Of(ShownLayout(targetView, target.Surface)), spots[held], to, DeskIconSize(to), ids, SearchedFences);
+            var cell = DesktopFences.DropCell(FenceIndex.Of(ShownLayout(targetView, target.Surface)), spots[held], to, ids, SearchedFences);
             var (dx, dy) = (cell.X - spots[held].X, cell.Y - spots[held].Y);
             spots = [.. spots.Select(r => r with { X = r.X + dx, Y = r.Y + dy })];
         }

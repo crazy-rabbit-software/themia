@@ -7,7 +7,7 @@ namespace Themia.Widget.Fence;
 /// <summary>
 /// [S-10900] [S-13000] What one fence remembers: its title, the desktop items it holds (by their keys, in its order:
 /// <see cref="IHoldsDesktopItems"/>, which the host's desktop rules read and rewrite), whether it is rolled up (its box
-/// stays the open one in every layout, [S-19610]), its standing sort, its rules for new items, and how its title bar rolls it up. Every property is
+/// stays the open one in every layout, [S-19610]), its standing sort, its rules for new items, how its title bar rolls it up, and its own item style and size ([S-19950]). Every property is
 /// stored; <see cref="Clone"/> copies each.
 /// </summary>
 public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems
@@ -45,6 +45,12 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems
     /// <inheritdoc />
     public FenceQuery Query { get; set; } = new();
 
+    /// <summary>[S-19950] How its items are drawn: the fence's own choice (owner, 2026-12-22, WR-123), never the desktop's; a new fence's the name under the icon.</summary>
+    public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
+
+    /// <summary>[S-19950] The size its items are drawn at: the fence's own choice, never the desktop's; a new fence's Medium.</summary>
+    public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
+
     public override WidgetConfig Clone() => new FenceConfig
     {
         Name = Name,
@@ -57,6 +63,8 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems
         HoverPeek = HoverPeek,
         Source = Source,
         Query = Query.Clone(),
+        IconLayout = IconLayout,
+        IconSize = IconSize,
     };
 
     /// <summary>
@@ -88,6 +96,19 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems
         {
             Source = FenceSource.Held;
             repairs.Add("a fence had an unknown source; it holds what is put in");
+        }
+
+        // [S-19950] A number that names no item style or size: a new fence's.
+        if (!Enum.IsDefined(IconLayout))
+        {
+            repairs.Add($"a fence's item style {(int)IconLayout} is not an item style; its names stand under the icons");
+            IconLayout = DesktopIconLayout.Below;
+        }
+
+        if (!Enum.IsDefined(IconSize))
+        {
+            repairs.Add($"a fence's item size {(int)IconSize} is not an item size; its items are Medium");
+            IconSize = DesktopIconSize.Medium;
         }
 
         repairs.AddRange(FenceSearch.Repair(Query));

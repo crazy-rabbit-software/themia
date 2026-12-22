@@ -65,8 +65,9 @@ public interface IDesktopFences
     string? DesktopFolder { get; }
 
     /// <summary>
-    /// [S-13040] The fence's title bar and one icon box on the display it is on, in DIPs: whole grid rows and a desktop
-    /// icon's box on the widget grid. A picture's (no display): the title bar as the sizing states it (<c>FenceGrid.TitleDip</c>) and the desktop's plain cell.
+    /// [S-13040] The fence's title bar and one icon box on the display it is on, in DIPs: whole grid rows and the box
+    /// of its own item size and style on the widget grid ([S-19950]). A picture's (no display): the title bar as the sizing states it
+    /// (<c>FenceGrid.TitleDip</c>) and a new fence's plain cell.
     /// </summary>
     FenceCellsDip Cells(string fenceId);
 

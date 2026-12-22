@@ -209,8 +209,8 @@ public sealed class DesktopLayoutsTests
         Assert.Equal(1, added);
         view.CheckInvariants();
 
-        DesktopFences.Lay(a, Wide, Size(Wide));
-        DesktopFences.Lay(b, Small, Size(Small));
+        DesktopFences.Lay(a, Wide);
+        DesktopFences.Lay(b, Small);
 
         Assert.Equal([Desk + "a.txt"], ((FenceFake)fence.Config).Items);
         foreach (var layout in new[] { a, b })
@@ -230,15 +230,15 @@ public sealed class DesktopLayoutsTests
         view.Add(fence, a, l => l.Grid.Frac(new Themia.Core.Widgets.CellBox(0, 0, 40, 40)));
         b.Find("fence")!.Rect = b.Grid.Frac(new Themia.Core.Widgets.CellBox(0, 0, 40, 40));
         DesktopFences.MoveIn(a, "fence", [Desk + "a.txt"], 0, key => Create(new DesktopItem(key, "a.txt", DesktopItemKind.File), new FracRect(0, 0, 0, 0)));
-        DesktopFences.Lay(a, Wide, Size(Wide));
-        DesktopFences.Lay(b, Small, Size(Small));
+        DesktopFences.Lay(a, Wide);
+        DesktopFences.Lay(b, Small);
 
         // Dropped on A's free desktop, far from the fence.
         var icon = IconOf(a, "a.txt");
         icon.Rect = icon.Rect with { X = a.Grid.X(10), Y = a.Grid.Y(80) };
         DesktopFences.Land(a, [icon.Id], icon.Id, Wide, Size(Wide));
-        DesktopFences.Lay(a, Wide, Size(Wide));
-        DesktopFences.Lay(b, Small, Size(Small));
+        DesktopFences.Lay(a, Wide);
+        DesktopFences.Lay(b, Small);
 
         Assert.Empty(((FenceFake)fence.Config).Items);
         Assert.Equal((a.Grid.X(10), a.Grid.Y(80)), (IconOf(a, "a.txt").Rect.X, IconOf(a, "a.txt").Rect.Y));

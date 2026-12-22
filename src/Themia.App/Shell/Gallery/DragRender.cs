@@ -354,6 +354,9 @@ internal static class DragRender
             var fence = WidgetInstance.Create(fenceKind.Id, at);
             var held = (IHoldsDesktopItems)fence.Config;
             held.Name = "Work";
+
+            // [S-19950] A fence has its own item size and style: here the picture's, so its cells stand on the free icons' rows.
+            (held.IconSize, held.IconLayout) = (size, DesktopCell.CurrentLayout);
             ScratchViews.Place(view, fence);
             for (var i = 0; i < count; i++)
             {
@@ -385,8 +388,9 @@ internal static class DragRender
             }
         }
 
-        DesktopFences.Lay(layout, metrics, box);
-        var hidden = DesktopFences.Hidden(layout, metrics, box);
+        DesktopFences.Dress(view);
+        DesktopFences.Lay(layout, metrics);
+        var hidden = DesktopFences.Hidden(layout, metrics);
         foreach (var widget in DesktopFences.PaintOrder(layout).Where(w => !hidden.Contains(w.Id)))
         {
             var card = new WidgetCard(host, widget);

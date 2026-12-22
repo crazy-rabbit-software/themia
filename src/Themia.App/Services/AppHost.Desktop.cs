@@ -67,8 +67,8 @@ internal sealed partial class AppHost
     /// (<see cref="DesktopCell.Apply(DesktopIconSize)"/>, <see cref="DesktopCell.Apply(DesktopIconLayout)"/>) inside the
     /// mutation that changed them, whoever made it (View ›, the General page, Ctrl + wheel, an import): every icon of a
     /// shown view keeps its place in the arrangement, which grows or shrinks with the icon's box
-    /// (<see cref="DesktopGrid.Rebox"/>: no two overlap, [S-11887]), at its new box in whole grid cells ([S-11875]); the
-    /// fences lay their icons on the new box in the same change (<see cref="LayFences"/>). A view no display shows keeps
+    /// (<see cref="DesktopGrid.Rebox"/>: no two overlap, [S-11887]), at its new box in whole grid cells ([S-11875]); a
+    /// fence and its icons keep their own item size and style ([S-19950]). A view no display shows keeps
     /// its rects; its icons are painted at the new box when it is shown. Returns whether either changed.
     /// </summary>
     private bool ApplyDesktopIconLook()
@@ -91,7 +91,7 @@ internal sealed partial class AppHost
             }
 
             // [S-11887] The view's icons as one arrangement: no two overlap, none lands on a widget. [S-13042] A fence's
-            // icons are laid by their fence at the new box: the free ones rescale.
+            // icons keep its own box ([S-19950]): the free ones rescale.
             DesktopGrid.Rebox(saved, from, to, metrics.Screen);
         }
 

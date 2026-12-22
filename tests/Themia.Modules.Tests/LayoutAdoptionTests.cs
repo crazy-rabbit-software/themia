@@ -65,7 +65,8 @@ public sealed class LayoutAdoptionTests : IDisposable
     /// </summary>
     private World Setup()
     {
-        var fenceBox = DesktopGrid.IconSize(Cell, Made);
+        // [S-19950] A fence is whole boxes of its own cell, not of the desktop's.
+        var fenceBox = DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), Made);
         var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.6, 0.1, 3 * fenceBox.W, 0.25), Made, fenceBox));
         var view = ViewState.Create("v", GridGeometry.GridDims(Made)).Holding(
         [
@@ -311,7 +312,7 @@ public sealed class LayoutAdoptionTests : IDisposable
             DesktopFences.MoveIn(layout, fence, [key], 0);
             foreach (var l in world.View.Layouts)
             {
-                DesktopFences.Lay(l, MetricsOf(world)(l).Screen, DesktopGrid.IconSize(Cell, MetricsOf(world)(l).Screen));
+                DesktopFences.Lay(l, MetricsOf(world)(l).Screen);
             }
         }, [icon], layout => Assert.Contains(key, ((IHoldsDesktopItems)layout.Find(fence)!.Config).Items));
     }
@@ -327,7 +328,7 @@ public sealed class LayoutAdoptionTests : IDisposable
         Adopts(world, UndoAction.Move, (_, layout) =>
         {
             layout.Find(fence)!.Rect = to;
-            DesktopFences.Lay(layout, Here, DesktopGrid.IconSize(Cell, Here));
+            DesktopFences.Lay(layout, Here);
         }, [fence], layout => Assert.Equal(to, layout.Find(fence)!.Rect));
     }
 

@@ -25,7 +25,11 @@ internal sealed class FenceFake : WidgetConfig, IHoldsDesktopItems
 
     public FenceQuery Query { get; set; } = new();
 
-    public override WidgetConfig Clone() => new FenceFake { Items = [.. Items], Rules = Rules.Clone(), RolledUp = RolledUp, Scroll = Scroll, Sort = Sort, Name = Name, Source = Source, Query = Query.Clone() };
+    public DesktopIconLayout IconLayout { get; set; }
+
+    public DesktopIconSize IconSize { get; set; }
+
+    public override WidgetConfig Clone() => new FenceFake { Items = [.. Items], Rules = Rules.Clone(), RolledUp = RolledUp, Scroll = Scroll, Sort = Sort, Name = Name, Source = Source, Query = Query.Clone(), IconLayout = IconLayout, IconSize = IconSize };
 }
 
 /// <summary>[S-13000]..[S-13014] The fences' rules: membership, routing, the reconcile, making one, taking it away, load.</summary>

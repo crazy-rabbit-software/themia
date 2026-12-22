@@ -58,7 +58,7 @@ public static class LayoutFit
         var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
         var box = DesktopGrid.IconSize(iconCell, screen);
         var cards = Enumerable.Range(0, placed.Count).Where(i => source.Widgets[i].Config is not IDesktopItemConfig).ToList();
-        var laid = Lay([.. cards.Select(i => source.Widgets[i])], source.Grid, screen, s, box);
+        var laid = Lay([.. cards.Select(i => source.Widgets[i])], source.Grid, screen, s);
         for (var k = 0; k < cards.Count; k++)
         {
             placed[cards[k]].Rect = laid[k];
@@ -83,7 +83,7 @@ public static class LayoutFit
             }
         }
 
-        DesktopFences.Lay(target, screen, box);
+        DesktopFences.Lay(target, screen);
     }
 
     /// <summary>
@@ -126,17 +126,25 @@ public static class LayoutFit
     /// [S-19603] The cards' rects on <paramref name="screen"/>'s grid: each block of touching cards laid by
     /// <see cref="GridFit.Layout"/> at its relative place, then kept on the screen (<see cref="Keep"/>); two blocks that
     /// would come to overlap where their cards did not are one block, laid again, until none does (the block's fit keeps
-    /// the order of every edge, so it opens no overlap). A fence is laid at whole icon boxes (<paramref name="box"/>, an
-    /// icon's box there: <see cref="FenceCells.Pitches"/>) inside its block's fit, so the box the edges are settled and the
+    /// the order of every edge, so it opens no overlap). A fence is laid at whole icon boxes of its own ([S-19950],
+    /// <see cref="FenceCells.Box"/>, <see cref="FenceCells.Pitches"/>) inside its block's fit, so the box the edges are settled and the
     /// overlaps judged with is the box it ends with (before 2026-12-16 it was put on whole boxes after the fit, which grew or
     /// shrank it over a neighbour). <paramref name="from"/> is the source's grid: its whole screen is the area a block stood on.
     /// </summary>
-    internal static FracRect[] Lay(IReadOnlyList<WidgetInstance> cards, GridSpace from, ScreenMetrics screen, double scale, (double W, double H) box)
+    internal static FracRect[] Lay(IReadOnlyList<WidgetInstance> cards, GridSpace from, ScreenMetrics screen, double scale)
     {
         var rects = cards.Select(w => w.Rect).ToList();
         var limits = cards.Select(w => SizeFit.Limits(w, screen, WidgetScale.For(w, scale))).ToList();
-        var (across, down) = FenceCells.Pitches(screen, box);
-        var pitches = cards.Select(w => w.Config is IHoldsDesktopItems ? ((AxisPitch?)across, (AxisPitch?)down) : default).ToList();
+        var pitches = cards.Select(w =>
+        {
+            if (w.Config is not IHoldsDesktopItems fence)
+            {
+                return default((AxisPitch?, AxisPitch?));
+            }
+
+            var (across, down) = FenceCells.Pitches(screen, FenceCells.Box(fence, screen));
+            return (across, down);
+        }).ToList();
         var blocks = Lattice.Touching(rects);
         var laid = rects.ToArray();
         while (true)

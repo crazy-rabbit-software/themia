@@ -178,6 +178,9 @@ internal sealed partial class AppHost
 
         // [S-855] What the step brought back is clear of the taskbars of the displays showing it now.
         SettleOnWorkAreas();
+
+        // [S-19951] What the step brought back or let go wears its fence's look, or the desktop's.
+        DressIcons();
         _sizings.NoteAll(State);
         _history.Rebase(State);
 
