@@ -23,5 +23,6 @@ internal static class WeatherNowMenu
         menu.Lines.Add(Themia.Sdk.WinUI.Items.ItemMenuLines.Base(menu, config));
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, config));
+        menu.Lines.AddRange(WeatherPlaceRows.Credit(config));
     }
 }

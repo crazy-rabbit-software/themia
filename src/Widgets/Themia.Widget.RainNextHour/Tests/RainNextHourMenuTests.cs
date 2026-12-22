@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Themia.Widget.RainNextHour.Tests;
 
-/// <summary>[S-5127] The rain widget's options on its page: Appearance, the weather family's location search, the source.</summary>
+/// <summary>[S-5127] The rain widget's options on its page: Appearance, the weather family's location search.</summary>
 public sealed class RainNextHourMenuTests
 {
     private int _saves;
@@ -20,7 +20,7 @@ public sealed class RainNextHourMenuTests
     }
 
     [Fact]
-    public void S5127_the_first_level_is_appearance_the_location_and_the_source()
+    public void S5127_the_first_level_is_appearance_and_the_location()
     {
         var lines = Build(new RainNextHourConfig());
 
@@ -28,13 +28,7 @@ public sealed class RainNextHourMenuTests
         Assert.Collection(lines.Lines,
             divider => Assert.True(divider.IsSeparator),
             use => Assert.Equal(Str.Shell_Place_UseDevice.Text(), use.Text),
-            location => Assert.Equal(Str.Shell_Place_Location.Text(), location.Text),
-            divider => Assert.True(divider.IsSeparator),
-            source =>
-            {
-                Assert.True(source.Note);
-                Assert.Equal(Str.Online_Source.Format(("name", "Open-Meteo")), source.Text);
-            });
+            location => Assert.Equal(Str.Shell_Place_Location.Text(), location.Text));
     }
 
     [Fact]

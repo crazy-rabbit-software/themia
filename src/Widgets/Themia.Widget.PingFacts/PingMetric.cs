@@ -25,14 +25,14 @@ public abstract class PingMetricModule(string key)
     /// <summary>[S-2427] The windows offered, in probes; one not among them shows as the default.</summary>
     internal static readonly int[] Windows = [10, 30, 60, 120, 300];
 
-    /// <summary>[S-2426] [S-2427] The host ([S-109]), then how many of the latest pings the statistics cover.</summary>
+    /// <summary>[S-2426] [S-2427] The host ([S-109]), then how many of the latest pings the statistics cover, [S-20392] a slider whose steps are the windows.</summary>
     protected override void SourceLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);
         var ping = (PingMetricConfig)config;
         menu.Lines.Add(PingHostLine.Line(menu, ping.Host, value => ping.Host = value));
         var current = Windows.Contains(ping.EffectiveWindow) ? ping.EffectiveWindow : 60;
-        menu.Lines.Add(menu.Choice(Glyphs.Hours, PingFactsStr.Details_Settings_Ping_Window_Label.Text(),
+        menu.Lines.Add(menu.Steps(Glyphs.Hours, PingFactsStr.Details_Settings_Ping_Window_Label.Text(),
             [.. Windows.Select(w => (w, PingFactsStr.Details_Settings_Ping_Window_Probes.Format(("count", LocaleFormat.Integer(w)))))],
             current, value => ping.Window = value));
     }

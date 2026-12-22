@@ -151,7 +151,7 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
 - **[S-11161]** *(Retired by [S-17701], now by [S-20090]: a stock is one item.)*
 - **[S-2778]** Its options are all on the properties menu ([S-3719]); it has no settings page: after **Shows** ([S-17700])
   what it quotes: **Symbol** (the search of [S-1307]; the line Set up opens: until a symbol is chosen the card's Set up row
-  says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (1
+  says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (a slider with its steps, root [S-20392]: 1
   day … 10 years: the change's baseline and the graph's span), **Extended hours** (only a listed symbol over one or five
   days, [S-1308]); **Market hours** (the session's line, [S-1311]) is its part `marketState`, hidden on a new card, in the
   Details card under the looks ([S-19003]; not offered for a coin). How often the markets are asked is ⚙
