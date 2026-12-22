@@ -26,7 +26,7 @@ public sealed class RssMenuTests
     private static RssConfig Two() => new() { Feeds = [new() { Url = "https://a.example/feed.xml" }, new() { Url = "https://b.example/rss" }] };
 
     [Fact]
-    public void S7510_the_first_level_is_appearance_the_feeds_the_three_fields_and_the_count()
+    public void S7510_S20012_content_is_the_feeds_and_the_count_layout_the_density_and_the_three_fields()
     {
         var lines = Build(new RssConfig());
 
@@ -34,19 +34,17 @@ public sealed class RssMenuTests
             [
                 RssStr.WidgetsC_Rss_Settings_Feeds.Text(),
                 RssStr.WidgetsC_Rss_Settings_Articles.Text(),
-                Str.Kit_Rows.Text(),
-                Str.Kit_Density.Text(),
             ],
             lines.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
 
         // [S-3590] How often the feeds are asked is the settings': followed, no link row ([S-3749]).
         Assert.DoesNotContain(lines.Lines, l => l.LinkTo is not null);
 
-        // [S-19003] The three fields are its parts, in the Details card at the top.
-        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Assert.Single(lines.StyleLines).Text);
+        // [S-20012] No Rows line (WR-124); [S-19003] the three fields are its parts, in the Details card.
+        Assert.Equal([Str.Kit_Density.Text(), Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details)], lines.StyleLines.Select(l => l.Text));
         Assert.Equal(
             [RssStr.WidgetsC_Rss_Settings_Source_Label.Text(), RssStr.WidgetsC_Rss_Settings_Preview_Label.Text(), RssStr.WidgetsC_Rss_Settings_Date_Label.Text()],
-            lines.StyleLines[0].Children!.Select(l => l.Text));
+            lines.StyleLines[1].Children!.Select(l => l.Text));
     }
 
     [Fact]
@@ -121,7 +119,7 @@ public sealed class RssMenuTests
     public void S7510_a_field_switch_turns_it_off_and_saves()
     {
         var config = new RssConfig();
-        Line(Build(config).StyleLines[0].Children!, RssStr.WidgetsC_Rss_Settings_Source_Label.Text()).Action!();
+        Line(Build(config).StyleLines[1].Children!, RssStr.WidgetsC_Rss_Settings_Source_Label.Text()).Action!();
 
         Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.RssPart.Source));
         Assert.Equal(1, _saves);

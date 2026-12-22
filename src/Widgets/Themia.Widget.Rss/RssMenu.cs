@@ -7,6 +7,7 @@ using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.Parts;
@@ -14,9 +15,9 @@ using Themia.Sdk.Parts;
 namespace Themia.Widget.Rss;
 
 /// <summary>
-/// [S-7510] The Rss widget's options, all on its page ([S-3719]): Appearance ([S-3723]),
-/// the feeds as the menu's editable list ([S-3729]), the kit's switches for the optional fields and
-/// how many articles ([S-7063]). It has no settings page.
+/// [S-7510] The Rss widget's options, all on its page ([S-3719]): on the Content tab the feeds as the
+/// menu's editable list ([S-3729]) and how many articles are kept ([S-7063]), on the Layout tab the
+/// density and the switches for the optional fields ([S-20012]). It has no settings page.
 /// <para>
 /// The typed address is the trust boundary here: whatever is given is fetched on every tick, so it is
 /// checked by <see cref="WebInput"/> as it is typed, cannot be given while refused, and the reason is
@@ -34,15 +35,12 @@ internal static class RssMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        // [S-19003] Its parts, the site, the summary and the age, in the Details card at the top.
+        // [S-20012] The Layout tab: every list's lines (root [S-19927]), then its parts ([S-19003]): the site, the summary, the age.
+        ListLayoutLines.Add(menu, config);
         PartLines.Add<RssPart, RssParts>(menu, config);
         menu.Lines.Add(WidgetMenuLines.SetsUp(Feeds(menu, config)));
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.Add(KitMenuLines.Count(menu, Glyphs.Count, RssStr.WidgetsC_Rss_Settings_Articles.Text(), config.EffectiveMaxItems, 5, 50, 5, value => config.MaxItems = value));
-
-        // [S-11403] [S-17330] How many headlines and their density; the columns are the card's width ([S-14410]).
-        menu.Lines.Add(SettingsLine.Separator);
-        menu.Lines.AddRange(KitMenuLines.Rows(menu, config));
     }
 
     /// <summary>

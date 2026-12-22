@@ -570,7 +570,6 @@
           "scale": 1,
           "config": {
             "kind": "rss",
-            "rows": 5,
             "density": "Regular",
             "feeds": [],
             "maxItems": 20,

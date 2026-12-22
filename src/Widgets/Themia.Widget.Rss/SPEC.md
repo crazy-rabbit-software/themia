@@ -31,14 +31,21 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   feeds is out, the kit status's ring turns ([S-12481]) (classic S-33), so Refresh is never a button with no
   visible effect; the card menu's line says how old the oldest list on screen is ("Refresh · updated
   4 min ago", [S-7042]; the age is never drawn on the widget).
-- **[S-11403]** **Rss states its rows** ([S-2440]): `Rows` (1..20, default 5) headlines a column in its
-  **Density** ([S-17330], the shared line; it took the Lines per headline's place): **Regular** by default, the item row (60):
+- **[S-20012]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the
+  other list widgets as well."; WR-124: "the amount visible is always just dictated by the size of the container/widget."): an
+  `IListLayout` of one kind, its rows, so its Layout tab has no "List type" (root [S-19926]) but **Density** and its Details
+  card (`ListLayoutLines`, `PartLines`). It stores no rows (`ICardRows`, root [S-19929]): a new card stands five headlines and
+  its size decides how many are seen; the last it reaches is cut by its foot and the rest scroll in. **Articles**
+  ([S-1302]) is how many the feeds are read for and kept, not how many the card shows, and stays. Tests
+  `RssTests.S20012_`, `RssMenuTests`.
+- **[S-11403]** **Its rows** ([S-2440]): headlines in its
+  **Density** ([S-17330], the shared line; it took the Lines per headline's place): **Dense** by default (40), or **Regular**, the item row (60):
   the site's icon at 28 (a feed glyph for a headline without a link), the headline over its site, with its summary after it on
   the same line where Show preview is on (" · "; the summary alone where Source is off; what Lines 3 drew as a third line,
   never a third height again; Show preview off by default, as a new feed's two lines never drew it), its age at the end; **Compact** one line (30): the site's 16 icon, the headline, the site after it, the age. One
   **column** at every width ([S-17943], WR-18; until 2026-12-09 a card from 440 wide flowed its headlines into two columns,
-  so they moved on a resize), 220 wide at least, a new one 300 × 300. Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); more
-  headlines scroll inside them (the wheel as before). Nothing appears or disappears with the size:
+  so they moved on a resize), 220 wide at least, a new one 300 × 200 ([S-20012]). Each headline keeps its one size and a resize stores
+  none ([S-14500], [S-14502], [S-14810]). Nothing appears or disappears with the size:
   [S-1305]'s ladder is gone. Tests `RssTests.S11403_`, `RssMenuTests`.
 - **[S-1305]** *(Retired by [S-11403]: the lines, the columns and the fields are the config's.)* Rss ladder (the kit's rich look, `KitLadder.Plan` over `RssSpec.Spec` ([S-7031]) on the
   family's rows, [S-6711]): one row per headline, its title the name (one line, ending in an
@@ -59,12 +66,12 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   gives).
 
 - **[S-7510]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
-  settings page is gone): Appearance first, then **Feeds**, the menu's editable list ([S-3729]): a
+  settings page is gone). The Content tab: **Feeds**, the menu's editable list ([S-3729]): a
   feed's line is its address without the scheme, dragged to reorder ([S-3732]), its submenu Change address… and
   Remove; Add… asks for an address; both are checked by `WebInput` as they are typed (the trust
   boundary: refused with the reason, never repaired, trimmed when given), and Add… is greyed at 12.
-  Its parts `source`, `preview` (hidden on a new card) and `date` stand in the Details card at the top ([S-19003]: Show
-  source, Show preview, Show date; `RssConfig.Shows`, the kit's fields, follows from them); and
+  Its parts `source`, `preview` (hidden on a new card) and `date` stand in the Layout tab's Details card under its Density ([S-19003], [S-20012]: Show
+  source, Show preview, Show date; `RssConfig.Shows`, the kit's fields, follows from them). Under the feeds
   **Articles**, 5 to 50 in steps of 5 (`KitMenuLines.Count`, a choice of dots, [S-3726]). How often the
   feeds are asked is ⚙ › Online updates › Feeds', followed, no link row ([S-3590], [S-3749]).
 
