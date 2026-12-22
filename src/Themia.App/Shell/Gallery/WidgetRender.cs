@@ -446,7 +446,7 @@ internal static class WidgetRender
 
             // [S-11601] The box is a size the widget was resized to, fitted into its sizing as a resize on the desktop
             // leaves it; [S-14502] what it shows of a count that follows its card it reads from that box.
-            var box = SizeFit.Of(model.Config).Fit(new SizeDip(tier.Width, tier.Height));
+            var box = SizeFit.Of(model).Fit(new SizeDip(tier.Width, tier.Height));
             tiers[index] = new CheckedSize(tier.Name, box.Width, box.Height);
 
             var card = new WidgetCard(host, model);

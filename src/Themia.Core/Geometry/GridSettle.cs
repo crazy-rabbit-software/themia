@@ -125,7 +125,7 @@ public static class GridSettle
     /// (a stand-in, a test's) the [S-08] floor.
     /// </summary>
     private static (double W, double H) Least(WidgetInstance widget, ScreenMetrics screen, double displayScale)
-        => ModuleCatalog.TryOf(widget.Config, out var kind) && SizeFit.Limits(kind.Sizing(widget.Config), screen, WidgetScale.For(widget, displayScale)) is { } limits
+        => ModuleCatalog.TryOf(widget.Config, out _) && SizeFit.Limits(widget, screen, WidgetScale.For(widget, displayScale)) is { } limits
             ? (limits.Width.Min, limits.Height.Min)
             : GridGeometry.MinFraction(screen);
 

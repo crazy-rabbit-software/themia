@@ -20,8 +20,8 @@ public static class HeadLayout
     public const double Side = FamilySpace.Inset;
 
     /// <summary>
-    /// [S-19904] The head's side inset: none over items that stand apart as cards of their own (<paramref name="apart"/>: the
-    /// block gap is on, WR-118), where the head has no card under it and stands in line with the items' cards; else
+    /// [S-19904] The head's side inset: none over items that stand apart as cards of their own (<paramref name="apart"/>: a
+    /// Transparent list's, WR-118), where the head has no card under it and stands in line with the items' cards; else
     /// <see cref="Side"/>.
     /// </summary>
     public static double SideInset(bool apart) => apart ? 0 : Side;

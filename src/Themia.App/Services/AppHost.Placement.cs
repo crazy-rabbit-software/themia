@@ -2,6 +2,7 @@ using Themia.App.Interop;
 using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
+using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Sdk;
 
@@ -29,7 +30,7 @@ internal sealed partial class AppHost
     /// <summary>[S-421] Start placing a new widget of <paramref name="kind"/> (a kind, or [S-16683] its preset) at its default size.</summary>
     public void BeginPlacement(WidgetPick kind)
     {
-        var natural = kind.Natural;
+        var natural = SizeFit.Of(kind).Natural;
         BeginPlacement(PlacementPayload.ForNew(kind, natural.Width, natural.Height));
     }
 

@@ -86,6 +86,8 @@ internal sealed partial class AppHost : IDisposable
 
         // [S-19951] The icons fences hold, in their fences' own item size and style.
         DressIcons();
+        // [S-20060] And the app-wide fill, which says what a widget of the app's look stands on.
+        WidgetGrounds.Apply(State.Design.Background);
 
         // [S-2447] What each widget's sizing is as loaded: a later config change is compared with it.
         // [S-854] After the language, the regional formats and the icon size, which sizings read (a

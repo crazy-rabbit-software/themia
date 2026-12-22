@@ -75,19 +75,6 @@ public static class ItemOrder
         return shown.Count > 0 ? shown : [ItemPart.Title];
     }
 
-    /// <summary>[S-16673] A gap held to 0..<see cref="ItemLayout.MostGap"/> blocks; a note where it was not.</summary>
-    public static int Repaired(int gap, string kind, List<string> notes)
-    {
-        ArgumentNullException.ThrowIfNull(notes);
-        var held = Math.Clamp(gap, 0, ItemLayout.MostGap);
-        if (held != gap)
-        {
-            notes.Add($"{kind}: a gap of {gap} blocks is outside 0..{ItemLayout.MostGap}; using {held}");
-        }
-
-        return held;
-    }
-
     /// <summary>[S-16950] A part order once each, every one a part: a hand-edited list repaired, a note per one dropped (the hidden parts: <see cref="Themia.Sdk.Parts.PartRules.Repair{TPart, TTable}"/>).</summary>
     public static List<ItemPart> Repaired(List<ItemPart> parts, string kind, List<string> notes)
     {
@@ -128,12 +115,11 @@ public static class ItemOrder
         return kept;
     }
 
-    /// <summary>[S-16951] An item list's shared keys repaired: its gap, its parts and their order, its rows; one note each.</summary>
+    /// <summary>[S-16951] An item list's shared keys repaired: its parts and their order, its rows; one note each.</summary>
     public static List<string> Repair(IItemList config, string kind)
     {
         ArgumentNullException.ThrowIfNull(config);
         var notes = new List<string>();
-        config.Gap = Repaired(config.Gap, kind, notes);
         notes.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(config, kind));
         config.PartOrder = Repaired(config.PartOrder, kind, notes);
         var rows = Kit.KitSizing.ClampRows(config.Rows);

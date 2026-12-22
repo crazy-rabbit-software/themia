@@ -158,7 +158,7 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-889] A change threw and the writer took it back whole. What the change put in force outside the state follows
-    /// the state again (the desktop's icon size and layout, the sizings noted), the user is told, and every surface draws
+    /// the state again (the desktop's icon size and layout, the app-wide fill, the sizings noted), the user is told, and every surface draws
     /// the state as it is: a card the change took away and the restore put back is a card again.
     /// </summary>
     private void TakenBack()
@@ -166,6 +166,7 @@ internal sealed partial class AppHost
         DesktopCell.Apply(State.Preferences.DesktopIconSize);
         DesktopCell.Apply(State.Preferences.DesktopIconLayout);
         DressIcons();
+        WidgetGrounds.Apply(State.Design.Background);
         _sizings.NoteAll(State);
 
         Notices.Error(Str.Shell_Notice_ChangeTakenBack.Text(), Str.Shell_Notice_ChangeTakenBackBody.Text());
@@ -190,6 +191,8 @@ internal sealed partial class AppHost
 
         // [S-19951] An icon a fence holds is sized and drawn by the fence's own item size and style: before the sizings are read.
         DressIcons();
+        // [S-20060] Another app-wide fill is in force before the sizings are read: the lists it stands on another ground refit below.
+        WidgetGrounds.Apply(State.Design.Background);
 
         // [S-19613] A ready-made view a settled display shows for the first time is bound to that display's grid, before
         // anything below writes geometry by the layouts' metrics.
@@ -597,6 +600,7 @@ internal sealed partial class AppHost
         // as they are, so the mutation below fits nothing from the old box to theirs.
         DesktopCell.Apply(incoming.Preferences.DesktopIconSize);
         DesktopCell.Apply(incoming.Preferences.DesktopIconLayout);
+        WidgetGrounds.Apply(incoming.Design.Background);
 
         var replaced = Mutate(state =>
         {

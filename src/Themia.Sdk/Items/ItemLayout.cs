@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
@@ -78,14 +79,11 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 /// one line, the bar's 8 under it); <b>Row list</b> a kind's own column of the parts (the forecast's day) side by side from
 /// the card's left edge, or one line of the desktop's icon cells ([S-19940], the Horizontal list); <b>Grid</b> tiles of one size ([S-18646], <see cref="TileLayout"/>) from the card's left and top edges, the whole
 /// columns the width holds; <b>Table</b>
-/// rows of 28 under the column titles. The block gap is grid cells between two items (not in a table). The first line
+/// rows of 28 under the column titles. On a Transparent widget the items stand one grid block apart, each on its own card (<see cref="Apart"/>; not in a table). The first line
 /// shown is the scroll's (<see cref="ItemScroll"/>). Pure.
 /// </summary>
 public static class ItemLayout
 {
-    /// <summary>[S-16634] The most grid blocks between two items.</summary>
-    public const int MostGap = 4;
-
     /// <summary>[S-16633] A List item's natural width side by side: its icon, the reading held to "100%" and a name worth reading.</summary>
     public const double AcrossWidth = 240;
 
@@ -371,24 +369,25 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-16634] The gap between two items: <paramref name="blocks"/> grid cells (0..<see cref="MostGap"/>; 0 touching).
+    /// [S-20054] Whether the items of a list drawn in <paramref name="style"/> stand apart, each on a card of its own, on
+    /// <paramref name="ground"/>: every arrangement of a Transparent widget but the table, whose rows touch on either ground.
     /// </summary>
-    public static double GapOf(int blocks, ItemGrid grid) => Math.Clamp(blocks, 0, MostGap) * grid.Pitch;
+    public static bool Apart(ItemStyle style, WidgetGround ground) => ground == WidgetGround.Transparent && style != ItemStyle.Table;
 
-    /// <summary>[S-16945] Whether <paramref name="style"/> takes the block gap: every arrangement but the table, whose rows touch.</summary>
-    public static bool TakesGap(ItemStyle style) => style != ItemStyle.Table;
+    /// <summary>[S-16634] The room between two items: one block of the grid where they stand apart (<see cref="Apart"/>), else none.</summary>
+    public static double GapOf(ItemStyle style, WidgetGround ground, ItemGrid grid) => Apart(style, ground) ? grid.Pitch : 0;
 
     /// <summary>
     /// [S-16633] Whether <paramref name="count"/> List items stand side by side in a card <paramref name="width"/> ×
     /// <paramref name="height"/> (from its top edge): the card holds one item's height but not two, and two items' width.
     /// </summary>
-    public static bool Across(int count, double width, double height, int gap, ItemShape shape, ItemGrid grid)
+    public static bool Across(int count, double width, double height, WidgetGround ground, ItemShape shape, ItemGrid grid)
     {
         var (w, h) = Size(ItemStyle.List, shape, ItemCells.Base, grid);
         return count > 1
             && double.IsFinite(width) && double.IsFinite(height)
-            && height + LayoutMath.Tolerance < (2 * h) + GapOf(gap, grid)
-            && width + LayoutMath.Tolerance >= (2 * w) + GapOf(gap, grid);
+            && height + LayoutMath.Tolerance < (2 * h) + GapOf(ItemStyle.List, ground, grid)
+            && width + LayoutMath.Tolerance >= (2 * w) + GapOf(ItemStyle.List, ground, grid);
     }
 
     /// <summary>
@@ -398,14 +397,14 @@ public static class ItemLayout
     /// (held to the scroll's limits) every one the card reaches (at least one), the last cut by the card's edge. Every edge
     /// on a whole device pixel.
     /// </summary>
-    public static ItemLay Lay(ItemStyle style, int count, double width, double height, int gap, ItemShape shape, ItemCells cells, ItemGrid grid, int first = 0, bool titles = false)
+    public static ItemLay Lay(ItemStyle style, int count, double width, double height, WidgetGround ground, ItemShape shape, ItemCells cells, ItemGrid grid, int first = 0, bool titles = false)
     {
         ArgumentNullException.ThrowIfNull(cells);
         count = Math.Max(0, count);
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         height = double.IsFinite(height) ? Math.Max(0, height) : 0;
         // The gap across between columns and down between lines.
-        var g = TakesGap(style) ? GapOf(gap, grid) : 0;
+        var g = GapOf(style, ground, grid);
         var (w, h) = Size(style, shape, cells, grid);
         var raster = grid.Raster;
 
@@ -430,7 +429,7 @@ public static class ItemLayout
                 (across, columns, pitch) = (false, 1, h);
                 break;
             default:
-                across = Across(count, width, height, gap, shape, grid);
+                across = Across(count, width, height, ground, shape, grid);
                 (columns, pitch) = (1, across ? w : h);
                 break;
         }
@@ -479,16 +478,16 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-16634] [S-16954] A list's sizing in <paramref name="style"/>: <paramref name="rows"/> items at its natural (the gap
-    /// between two where it is on; a grid's in lines of three, a row list's side by side), one item at its least, twenty at
+    /// [S-16634] [S-16954] A list's sizing in <paramref name="style"/>: <paramref name="rows"/> items at its natural (a block
+    /// between two where they stand apart on <paramref name="ground"/>; a grid's in lines of three, a row list's side by side), one item at its least, twenty at
     /// its most; a list down 220..520 wide, a new one 300 (a table's <see cref="TableWidths"/>); every cell between.
     /// </summary>
-    public static WidgetSizing Sizing(ItemStyle style, int rows, int gap, ItemShape shape, ItemCells? cells = null, bool titles = false)
+    public static WidgetSizing Sizing(ItemStyle style, int rows, ItemShape shape, ItemCells? cells = null, bool titles = false, WidgetGround ground = WidgetGround.Card)
     {
         cells ??= ItemCells.Base;
         var grid = ItemGrid.Default();
         rows = KitSizing.ClampRows(rows);
-        var g = TakesGap(style) ? GapOf(gap, grid) : 0;
+        var g = GapOf(style, ground, grid);
         var (w, h) = Size(style, shape, cells, grid);
         double Run(int n, double each) => (n * each) + (Math.Max(0, n - 1) * g);
         switch (style)
@@ -548,11 +547,11 @@ public static class ItemLayout
         }
     }
 
-    /// <summary>[S-16954] <paramref name="config"/>'s sizing for a kind whose items have <paramref name="offered"/>'s parts.</summary>
-    public static WidgetSizing Sizing(IItemList config, IReadOnlyList<ItemPart> offered, bool reading = false, bool action = false, ItemCells? cells = null)
+    /// <summary>[S-16954] <paramref name="config"/>'s sizing on <paramref name="ground"/> for a kind whose items have <paramref name="offered"/>'s parts.</summary>
+    public static WidgetSizing Sizing(IItemList config, IReadOnlyList<ItemPart> offered, bool reading = false, bool action = false, ItemCells? cells = null, WidgetGround ground = WidgetGround.Card)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return Sizing(config.Arrangement, config.Rows, config.Gap, ItemShape.Of(offered, config.HiddenParts, reading, action), cells, config.ColumnTitles);
+        return Sizing(config.Arrangement, config.Rows, ItemShape.Of(offered, config.HiddenParts, reading, action), cells, config.ColumnTitles, ground);
     }
 
     /// <summary>

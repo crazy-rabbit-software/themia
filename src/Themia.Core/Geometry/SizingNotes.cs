@@ -10,7 +10,7 @@ namespace Themia.Core.Geometry;
 /// change is compared with. A widget whose sizing changed since (its config changed: a style, its rows) has its stored
 /// rect fitted into the new one on every layout of its view, each on its own metrics ([S-19605], <see cref="LayoutScreens.Of"/>:
 /// a layout a display shows on that display's, one no display shows on its own grid's screen) (and, [S-14503], put at its
-/// new natural where only that moved); a widget first seen (loaded, brought back by an undo) is noted as it is: being
+/// new natural where only that moved; [S-20060] a list made Transparent or put on its card is a config change here too); a widget first seen (loaded, brought back by an undo) is noted as it is: being
 /// shown never rewrites a rect ([S-2446]). [S-854] While the surface showing a layout has not settled, that layout's refit
 /// waits (the old sizing stays noted there) and runs at the first refit on settled metrics; a layout no display shows is
 /// always settled. [S-14104] Every refit moves the cards of its layout joined to the edge it moved with it
@@ -20,7 +20,13 @@ public sealed class SizingNotes
 {
     private const string Scope = "sizing";
 
-    private readonly ConditionalWeakTable<WidgetInstance, WidgetSizing> _noted = [];
+    private readonly ConditionalWeakTable<WidgetInstance, Note> _noted = [];
+
+    /// <summary>A widget as noted: its sizing, and what it stood on ([S-20060]).</summary>
+    private sealed record Note(WidgetSizing Sizing, WidgetGround Ground)
+    {
+        public static Note Of(WidgetInstance widget) => new(SizeFit.Of(widget), WidgetGrounds.Of(WidgetGrounds.AppWide, widget));
+    }
 
     /// <summary>Note every widget's sizing as it is, refitting nothing.</summary>
     public void NoteAll(AppState state)
@@ -28,7 +34,7 @@ public sealed class SizingNotes
         ArgumentNullException.ThrowIfNull(state);
         foreach (var widget in Placed(state))
         {
-            _noted.AddOrUpdate(widget, SizeFit.Of(widget));
+            _noted.AddOrUpdate(widget, Note.Of(widget));
         }
     }
 
@@ -47,12 +53,12 @@ public sealed class SizingNotes
             var on = LayoutScreens.Of(layout, surfaces);
             foreach (var widget in layout.Widgets)
             {
-                var sizing = SizeFit.Of(widget);
+                var now = Note.Of(widget);
 
                 // [S-11887] A desktop icon's box is the desktop grid's (DesktopGrid: the icon size's two-line
                 // cell, laid with the others), never refitted one by one at its own corner: that let icons of
                 // a column grow into each other.
-                if (_noted.TryGetValue(widget, out var was) && was != sizing && widget.Config is not IDesktopItemConfig)
+                if (_noted.TryGetValue(widget, out var was) && was.Sizing != now.Sizing && widget.Config is not IDesktopItemConfig)
                 {
                     if (!on.Writable)
                     {
@@ -60,7 +66,7 @@ public sealed class SizingNotes
                     }
 
                     var stored = widget.Rect;
-                    if (SizeFit.Refit(widget, on.Screen, WidgetScale.For(widget, on.Scale), was))
+                    if (SizeFit.Refit(widget, on.Screen, WidgetScale.For(widget, on.Scale), was.Sizing, ground: was.Ground != now.Ground))
                     {
                         changed++;
 
@@ -69,7 +75,7 @@ public sealed class SizingNotes
                     }
                 }
 
-                _noted.AddOrUpdate(widget, sizing);
+                _noted.AddOrUpdate(widget, now);
             }
         }
 
@@ -102,7 +108,7 @@ public sealed class SizingNotes
     {
         ArgumentNullException.ThrowIfNull(state);
         return Placed(state).Any(w => w.Config is not IDesktopItemConfig
-            && _noted.TryGetValue(w, out var was) && was != SizeFit.Of(w));
+            && _noted.TryGetValue(w, out var was) && was.Sizing != SizeFit.Of(w));
     }
 
     /// <summary>Every placement of every widget: each layout's boxes are refitted on their own.</summary>

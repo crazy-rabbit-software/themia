@@ -26,7 +26,7 @@ public sealed class ItemKit
 
     /// <param name="map">A kit item as the base's, at the draw's moment.</param>
     /// <param name="offered">The parts the kind's items have, in its own order.</param>
-    /// <param name="config">The config's arrangement, gap, parts and rows, read on every draw.</param>
+    /// <param name="config">The config's arrangement, parts and rows, read on every draw.</param>
     /// <param name="action">Its items end with an action's button (Join).</param>
     public ItemKit(IWidgetHost host, Func<KitItem, DateTimeOffset, Item> map, IReadOnlyList<ItemPart> offered, Func<IItemList> config, bool action = false)
     {

@@ -10,6 +10,21 @@ namespace Themia.Core.Model;
 public static class WidgetGrounds
 {
     /// <summary>
+    /// [S-20060] The app-wide fill in force, which a widget's sizing reads (<see cref="Geometry.SizeFit.Of(WidgetInstance)"/>):
+    /// put in force (<see cref="Apply"/>) before any sizing is read, as the desktop's icon size is.
+    /// </summary>
+    public static FillChoice AppWide => _appWide;
+
+    private static volatile FillChoice _appWide = new();
+
+    /// <summary>[S-20060] Put <paramref name="appWide"/> in force; the sizings read after it follow it.</summary>
+    public static void Apply(FillChoice appWide)
+    {
+        ArgumentNullException.ThrowIfNull(appWide);
+        _appWide = appWide.Clone();
+    }
+
+    /// <summary>
     /// [S-20050] What a widget with the fill <paramref name="own"/> stands on under the app-wide fill <paramref name="appWide"/>:
     /// Transparent where it says so itself, whatever picture it keeps; else its card where it has a picture
     /// (<paramref name="image"/>) or a fill that is not Transparent.
