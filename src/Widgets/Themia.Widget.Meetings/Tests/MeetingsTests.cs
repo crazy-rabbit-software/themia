@@ -4,6 +4,7 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Xunit;
@@ -118,10 +119,11 @@ public sealed class MeetingsTests
     [Fact]
     public void S16963_S19012_a_meeting_leaves_out_its_lead_and_bar_by_default_and_a_copy_keeps_everything_its_details_too()
     {
-        var config = new MeetingsConfig { When = MeetingWhen.Both, Order = MeetingOrder.Latest, Days = 7, AfterNext = true, Rows = 4, Gap = 2, Style = ItemStyle.Table, ColumnTitles = false, HiddenDetails = [MeetingDetail.Place], AccountIds = ["a"] };
+        var config = new MeetingsConfig { When = MeetingWhen.Both, Order = MeetingOrder.Latest, Days = 7, AfterNext = true, Gap = 2, Style = ItemStyle.Table, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, HiddenDetails = [MeetingDetail.Place], AccountIds = ["a"] };
         Assert.Equal([ItemPart.Lead, ItemPart.Bar], config.HiddenParts);
         var copy = Assert.IsType<MeetingsConfig>(config.Clone());
-        Assert.Equal((MeetingWhen.Both, MeetingOrder.Latest, 7, true, 4, 2, ItemStyle.Table, false, MeetingDetail.Place, "a"), (copy.When, copy.Order, copy.Days, copy.AfterNext, copy.Rows, copy.Gap, copy.Style, copy.ColumnTitles, copy.HiddenDetails.Single(), copy.AccountIds.Single()));
+        Assert.Equal((MeetingWhen.Both, MeetingOrder.Latest, 7, true, 2, ItemStyle.Table, false, MeetingDetail.Place, "a"), (copy.When, copy.Order, copy.Days, copy.AfterNext, copy.Gap, copy.Style, copy.ColumnTitles, copy.HiddenDetails.Single(), copy.AccountIds.Single()));
+        Assert.Equal((ItemDensity.Compact, DesktopIconLayout.Beside, DesktopIconSize.Large), (copy.Density, copy.IconLayout, copy.IconSize));
 
         var off = new MeetingsConfig { Days = 5, ShowBirthdays = true };
         Assert.NotEmpty(off.Repair());
@@ -138,8 +140,8 @@ public sealed class MeetingsTests
     [Fact]
     public void S16964_a_placed_after_this_becomes_a_list_coming_up_without_the_next_one()
     {
-        var config = Assert.IsType<MeetingsConfig>(ConfigJson.Read("UpNext", """{ "kind": "upNext", "rows": 5 }"""));
-        Assert.Equal((MeetingWhen.Future, true, ItemStyle.ColumnList, 5), (config.When, config.AfterNext, config.Style, config.Rows));
+        var config = Assert.IsType<MeetingsConfig>(ConfigJson.Read("UpNext", """{ "kind": "upNext", "accountIds": ["a"] }"""));
+        Assert.Equal((MeetingWhen.Future, true, ItemStyle.List, ItemDensity.Compact, "a"), (config.When, config.AfterNext, config.Style, config.Density, config.AccountIds.Single()));
     }
 
     [Fact]
@@ -151,6 +153,63 @@ public sealed class MeetingsTests
         Assert.Equal(3 * 60, sizing.Natural.Height);
         var face = new MeetingModule().Descriptor.Sizing(new MeetingConfig());
         Assert.Equal((60.0, 60.0), (face.Min.Height, face.Natural.Height));
+    }
+
+    private static WidgetMenuLines Page(MeetingsConfig config)
+    {
+        var menu = new WidgetMenuLines(() => { });
+        MeetingsMenu.Lines(menu, config, office: null);
+        return menu;
+    }
+
+    [Fact]
+    public void S20000_the_kinds_of_list_are_list_grid_and_table_and_a_column_list_is_none()
+    {
+        var config = new MeetingsConfig();
+        Assert.Equal([(int)ItemStyle.List, (int)ItemStyle.Grid, (int)ItemStyle.Table], ((IStyled)config).Styles.Select(s => s.Value));
+
+        // [S-6004] A stored Column list is a List in a new list's density.
+        var stored = new MeetingsConfig { Style = ItemStyle.ColumnList };
+        Assert.NotNull(WidgetStyles.Repair(stored));
+        Assert.Equal((ItemStyle.List, ItemDensity.Regular), (stored.Style, stored.Density));
+
+        // A Grid keeps the item base's tiles, whatever item size is stored.
+        var grid = new MeetingsConfig { Style = ItemStyle.Grid, IconSize = DesktopIconSize.Large };
+        Assert.Same(ItemCells.Base, grid.Cells());
+    }
+
+    [Fact]
+    public void S20001_a_new_list_draws_the_rows_it_always_had_and_an_unknown_density_is_that()
+    {
+        var config = new MeetingsConfig();
+        Assert.Equal((ItemDensity.Regular, ItemStyle.List), (config.Density, ((IItemList)config).Arrangement));
+        config.Density = ItemDensity.Compact;
+        Assert.Equal(ItemStyle.ColumnList, ((IItemList)config).Arrangement);
+        Assert.Equal(3 * 30, MeetingItems.Sizing(config, Locale.En).Natural.Height);
+
+        var broken = new MeetingsConfig { Density = (ItemDensity)9 };
+        Assert.Contains(broken.Repair(), r => r.Contains("density", StringComparison.Ordinal));
+        Assert.Equal(ItemDensity.Regular, broken.Density);
+    }
+
+    [Fact]
+    public void S20002_the_layout_tab_is_the_kinds_lines_and_the_details_and_no_rows_are_set_anywhere()
+    {
+        var details = Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details);
+        var config = new MeetingsConfig();
+        Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text(), details], Page(config).StyleLines.Select(l => l.Text));
+
+        string[] which = [MeetingsStr.Meetings_When.Text(), MeetingsStr.Meetings_Order.Text(), MeetingsStr.Meetings_Span.Text(), MeetingsStr.Meetings_AfterNext.Text()];
+        Assert.Equal([.. which, string.Empty, Str.Items_Gap.Text(), string.Empty], Page(config).Lines.Take(7).Select(l => l.IsSeparator ? string.Empty : l.Text));
+        Assert.False(SharedSettings.ListRows.Holds(config));
+
+        config.Style = ItemStyle.Grid;
+        Assert.Equal([Str.Items_Parts.Text(), details], Page(config).StyleLines.Select(l => l.Text));
+
+        config.Style = ItemStyle.Table;
+        var table = Page(config);
+        Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text(), details], table.StyleLines.Select(l => l.Text));
+        Assert.DoesNotContain(table.Lines, l => l.Text == Str.Items_Gap.Text());
     }
 
     [Fact]

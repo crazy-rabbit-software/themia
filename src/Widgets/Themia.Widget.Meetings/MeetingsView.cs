@@ -11,6 +11,7 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
@@ -87,6 +88,7 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _config = config as MeetingsConfig ?? new MeetingsConfig();
+        _binding.Arranged!.List.Cells = _config.Cells();
         _attached = true;
         _feed.Start();
         if (_surface is not { IsPreview: true })
@@ -104,6 +106,7 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as MeetingsConfig ?? new MeetingsConfig();
+        _binding.Arranged!.List.Cells = _config.Cells();
         if (_attached)
         {
             _binding.Apply(_source, _config, Minute, show: false);

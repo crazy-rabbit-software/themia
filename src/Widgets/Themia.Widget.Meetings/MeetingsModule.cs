@@ -81,10 +81,10 @@ public sealed class MeetingsModule : IWidgetModule
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Both(LinkTopicId.HoveredEvent),
         Add = new(AddFolderId.CalendarMail, 0, 2),
-        Merges = [new MergeFrom("upNext") { Writes = """{ "afterNext": true, "style": "columnList" }""" }],
+        Merges = [new MergeFrom("upNext") { Writes = """{ "afterNext": true, "style": "list", "density": "Compact" }""" }],
     };
 
-    /// <summary>[S-16962] Which meetings, their order and reach, the item base's lines, then the calendars.</summary>
+    /// <summary>[S-16962] Which meetings, their order and reach, the gap, then the calendars; every list's Layout tab.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config) => MeetingsMenu.Lines(menu, (MeetingsConfig)config, SettingsHost.Office);
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeetingsView(host);
@@ -107,7 +107,7 @@ internal static class MeetingsSeen
 
 /// <summary>
 /// [S-16960]..[S-16962] The meeting widgets' lines: a Meeting's which meeting, a list's show, order, how far and the next one
-/// left out; the item base's parts, the place and the organiser its details' card ([S-19012]); then the calendar accounts and calendars every
+/// left out, and on its Layout tab every list's lines ([S-20002]); the item base's parts, the place and the organiser its details' card ([S-19012]); then the calendar accounts and calendars every
 /// calendar widget chooses, without their colours ([S-4826]).
 /// </summary>
 internal static class MeetingsMenu
@@ -164,8 +164,15 @@ internal static class MeetingsMenu
             menu.Lines.Add(menu.Toggle(null, MeetingsStr.Meetings_AfterNext.Text(), config.AfterNext, on => config.AfterNext = on));
         }
 
-        menu.Lines.Add(SettingsLine.Separator);
-        ItemMenuLines.List(menu, config, MeetingItems.Parts, name: p => MeetingItems.PartName(p, locale));
+        // [S-16673] The gap between meetings; a table has none.
+        if (ItemLayout.TakesGap(config.Style))
+        {
+            menu.Lines.Add(SettingsLine.Separator);
+            menu.Lines.Add(ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value));
+        }
+
+        // [S-20002] The Layout tab: every list's (root [S-19927]), then the meeting's own Details card.
+        ListLayoutLines.Add(menu, config, MeetingItems.Parts, p => MeetingItems.PartName(p, locale));
         Themia.Sdk.WinUI.Parts.PartLines.Add<MeetingDetail, MeetingDetails>(menu, config);
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(OfficeMenuLines.CalendarAccounts(menu, config, office, colours: false));
