@@ -59,8 +59,8 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   part drawn (170 × 140, [S-17842]: the index, its scale and the name at every size). In a group the block stands against a side a mate joins ([S-12483]).
 - **[S-5108]** Its options are all on the properties menu ([S-3719]); it has no settings page:
   Appearance ([S-3723]), then behind a divider each Location (the weather family's search, [S-3722])
-  and Index (Auto / European / US, the current one with the dot), [S-20384] a plain choice
-  with the source credited on a line under it: CAMS and Open-Meteo ask to be credited. (Tests `AirQualityMenuTests`.)
+  and Index (Auto / European / US, the current one with the dot), [S-20384] a plain choice,
+  and last the credit of its data (root [S-20393]): the Copernicus service (CAMS) and Open-Meteo. (Tests `AirQualityMenuTests`.)
 - **[S-5109]** Retired (G3, 2026-10-29): the band strip in six status colours is gone.
 - **[S-6169]** The air index's styles ([S-6000]), `AirQualityConfig.Style` (`AirQualityStyle`):
   **Number** (the default) and **Gauge**.
