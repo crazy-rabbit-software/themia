@@ -1,9 +1,11 @@
+using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -136,8 +138,44 @@ internal static class SlideTrack
         return null;
     }
 
+    /// <summary>
+    /// [S-20500] <paramref name="track"/> with a tick over and under it at every one of its <paramref name="stops"/>: Windows' own
+    /// tick bar leaves out every second tick once they come close (nine on this track), and the thumb then stands between two. Placed
+    /// by the drawn thumb, so where the thumb stands at a stop is where the stop's tick is.
+    /// </summary>
+    public static Grid Ticked(Slider track, int stops)
+    {
+        var ticks = new Canvas { IsHitTestVisible = false };
+        track.Loaded += (_, _) =>
+        {
+            ticks.Children.Clear();
+            if (stops < 2 || Part(track, "HorizontalThumb") is not { ActualWidth: > 0 } thumb)
+            {
+                return;
+            }
+
+            var middle = thumb.TransformToVisual(track).TransformPoint(new Windows.Foundation.Point(0, thumb.ActualHeight / 2)).Y;
+            for (var stop = 0; stop < stops; stop++)
+            {
+                foreach (var top in new[] { middle - P.TickFrom - P.Tick, middle + P.TickFrom })
+                {
+                    var tick = new Rectangle
+                    {
+                        Width = FamilyShape.Hairline,
+                        Height = P.Tick,
+                        Fill = track.IsEnabled ? ThemeBrush.Of("SliderTickBarFill", Colors.Gray) : ThemeBrush.Of("SliderTickBarFillDisabled", Colors.Gray),
+                    };
+                    Canvas.SetLeft(tick, P.StopAt(stop, stops, track.ActualWidth, thumb.ActualWidth) - (FamilyShape.Hairline / 2));
+                    Canvas.SetTop(tick, top);
+                    ticks.Children.Add(tick);
+                }
+            }
+        };
+        return new Grid { VerticalAlignment = VerticalAlignment.Center, Children = { ticks, track } };
+    }
+
     /// <summary>A track and what stands at its end (its words, its box).</summary>
-    public static StackPanel End(Slider track, FrameworkElement value)
+    public static StackPanel End(FrameworkElement track, FrameworkElement value)
     {
         value.VerticalAlignment = VerticalAlignment.Center;
         return new StackPanel { Orientation = Orientation.Horizontal, Spacing = P.Label, Children = { track, value } };

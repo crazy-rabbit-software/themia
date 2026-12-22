@@ -1,6 +1,7 @@
 using Themia.App.Widgets;
 using Themia.Core.Settings;
 using Themia.Modules.Tests.Modules;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Xunit;
 
@@ -86,6 +87,23 @@ public sealed class WidgetMenuRulesTests
         }
 
         return found;
+    }
+
+    /// <summary>[S-20500] The slider with the most stops there is: its ticks stand clear of each other on the one track.</summary>
+    [Fact]
+    public void S20500_no_widgets_slider_has_more_stops_than_its_track_shows_apart()
+    {
+        var most = 0;
+        foreach (var module in ModuleRegistry.Widgets.Where(m => !NeedsTheHost.Contains(m.Descriptor.Id.Value)))
+        {
+            var menu = new WidgetMenuLines(() => { }) { OpenSetting = _ => { } };
+            module.MenuLines(menu, module.Descriptor.CreateDefault());
+            most = Math.Max(most, menu.StyleLines.Concat(menu.Lines).OfType<SettingsSteps>().Select(s => s.Stops.Count).DefaultIfEmpty().Max());
+        }
+
+        Assert.Equal(9, most);
+        const double thumb = 18;
+        Assert.True(ShellMetrics.Page.StopAt(1, most, ShellMetrics.Page.SlideTrack, thumb) - ShellMetrics.Page.StopAt(0, most, ShellMetrics.Page.SlideTrack, thumb) >= ShellMetrics.Page.Tick * 3);
     }
 
     [Fact]
