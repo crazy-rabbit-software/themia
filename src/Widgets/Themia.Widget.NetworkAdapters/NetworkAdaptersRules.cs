@@ -22,18 +22,19 @@ public static class NetworkAdaptersRules
 
     /// <summary>
     /// [S-17472] The list's items: each adapter shown as the device item (<see cref="DeviceItems.Adapter"/>); none (no adapter,
-    /// every one hidden) keeps the face, one item: the network glyph and "No connection" (WR-10).
+    /// every one hidden) keeps the face, one item: the network glyph and "No connection" (WR-10; <see cref="Nothing"/>).
     /// </summary>
-    public static IReadOnlyList<Item> Items(Locale locale, ThroughputSample sample, IReadOnlyDictionary<string, string> addresses, IItemChoice config)
+    public static IReadOnlyList<Item> Items(Locale locale, ThroughputSample sample, IReadOnlyDictionary<string, string> addresses, NetworkAdaptersConfig config)
     {
         var shown = Arrange(sample, addresses, config);
-        return shown.Count > 0 ? [.. shown.Select(a => DeviceItems.Adapter(locale, a, addresses.GetValueOrDefault(a.Id)))] : [Nothing(locale)];
+        return shown.Count > 0 ? [.. shown.Select(a => DeviceItems.Adapter(locale, a, addresses.GetValueOrDefault(a.Id)))] : [Nothing(locale, config.StandsIcons())];
     }
 
     /// <summary>[S-17472] The face with no adapter to show: the network glyph and why, no reading.</summary>
-    public static Item Nothing(Locale locale)
+    /// <param name="icons">[S-19900] Drawn in a desktop icon cell, which has no line under the name: why stands as the name.</param>
+    public static Item Nothing(Locale locale, bool icons = false)
     {
         var why = Strings.Get(locale, Str.Details_Network_NoConnection);
-        return new Item(string.Empty, string.Empty, new ItemLead(DeviceItems.Glyph(AdapterMedium.Other)), why, Tooltip: why);
+        return new Item(string.Empty, icons ? why : string.Empty, new ItemLead(DeviceItems.Glyph(AdapterMedium.Other)), icons ? string.Empty : why, Tooltip: why);
     }
 }
