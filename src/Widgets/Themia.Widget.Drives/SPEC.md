@@ -24,12 +24,17 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
 - **[S-16652]** **Order**: the shown drives dragged up and down; the ordered ones first, every other after them by letter;
   a stick not plugged in keeps its place for when it is back (`ItemOrder.Reordered`).
 - **[S-16653]** **Gap between items** ([S-16634]): each drive stands as a card of its own ([S-16640]).
-- **[S-16654]** **Rows**: how many drives a new card stands, three by default; the card shows the drives its box holds at
-  their one size, the last cut. Tests `DrivesTests.S16654_`.
-- **[S-16655]** Its page: Shows ([S-17423]), Shown, Order, Gap between items, Rows (`ItemMenuLines.List`, [S-16636]). A hand-edited root
-  that is no drive or is there twice is dropped, loudly. Tests `DrivesTests.S16655_`.
-- **[S-16656]** A placed Removable drives widget becomes the USB sticks' list in place (`MergeFrom`, its rows kept; discs,
+- **[S-16654]** *(Retired 2026-12-22, WR-124: no Rows setting, [S-19972].)*
+- **[S-16655]** Its Content tab: Shows ([S-17423]), Shown and order ([S-16671]), Gap between items (not in a table). A hand-edited root
+  that is no drive or is there twice is dropped, loudly. Tests `DrivesTests.S16655_`, `DrivesShowsTests.S16655_`.
+- **[S-16656]** A placed Removable drives widget becomes the USB sticks' list in place (`MergeFrom`; discs,
   which it also showed, are the Drives list's now). Tests `DrivesTests.S16656_`.
+- **[S-19972]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]): `DrivesConfig` is
+  an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a List's Density (Regular, the
+  device item, on a new one) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's
+  Columns and Column titles. In the icon cells the used share stands under the name (`IListIcons.ShowsValue`, root
+  [S-19941]); its bar is not drawn there. No Rows: its card decides how many drives are seen, a new one stands three. Tests
+  `DrivesTests.S19972_`, `DrivesShowsTests.S16655_`.
 - **[S-17423]** **One kind, what it lists a setting** (owner, 2026-12-08: "By subject, shape as style"): the three lists
   were one kind each (`drives`, `usbSticks`, `networkDrives`); they are the one kind `drives` whose config says what it
   lists (`DrivesConfig.Shows`: `local`, `usbSticks`, `networkDrives`; an unknown one is the PC's drives, loudly), each a
