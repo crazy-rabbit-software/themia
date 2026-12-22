@@ -15,7 +15,7 @@ namespace Themia.Core.Model;
 /// there is no poll for a setting to tune.
 /// </para>
 /// </summary>
-public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKitRows, IHasParts<MixerPart>, IStyled
+public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.ICardRows, IHasParts<MixerPart>, IStyled
 {
     private static readonly StyleOption[] MixerStyles =
     [
@@ -23,8 +23,9 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
         Themia.Sdk.Bases.BaseStyles.Row(MixerStyle.Row),
     ];
 
-    /// <summary>[S-11309] How many rows it shows, 1 to 12; a new one 4. More apps scroll inside them.</summary>
-    public int Rows { get; set; } = MixerLayout.DefaultRows;
+    /// <summary>[S-20025] A new card stands four apps; how many are seen is its size's alone (WR-124), never a setting.</summary>
+    [JsonIgnore]
+    public int NaturalItems => MixerLayout.NewRows;
 
     /// <summary>[S-19760] Its items' base: the Thin row (the default, nearest its one-line look before) or the Row item, each app's slider in it.</summary>
     public MixerStyle Style { get; set; } = MixerStyle.Thin;
@@ -85,7 +86,6 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
         ShowSystemSounds = ShowSystemSounds,
         OnlyActive = OnlyActive,
         HiddenParts = [.. HiddenParts ?? []],
-        Rows = Rows,
         Style = Style,
     };
 
@@ -94,12 +94,6 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
     {
         var repairs = new List<string>();
         repairs.AddRange(PartRules.Repair<MixerPart, MixerParts>(this, "mixer"));
-        if (Rows != MixerLayout.ClampRows(Rows))
-        {
-            repairs.Add($"mixer rows {Rows} out of range");
-            Rows = MixerLayout.ClampRows(Rows);
-        }
-
         if (DeviceId is not null && string.IsNullOrWhiteSpace(DeviceId))
         {
             DeviceId = null;
