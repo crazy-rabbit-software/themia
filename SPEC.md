@@ -16474,7 +16474,9 @@ view (current bluetooth))". The device items below became the item base; their r
   its icon cells for it (`ItemCells.Icons(size, layout, value: true)`, `ItemIconCell.Value`; off by default: Contacts has
   none), in the grid and the horizontal list alike. The item's end, a reading's figure and unit or a text and its second,
   then stands under the name as the cell's second line (Caption, secondary, the name's width and alignment, below the
-  icon or beside it), the name cut on its one line; the cell keeps its size. An item without a value, with a button at its
+  icon or beside it), the name cut on its one line; the cell keeps its size. A warning keeps its colour: the value is
+  drawn in Caution or Critical where the item's end is, or where its bar is (a full drive's, a low battery's: the row face
+  colours the bar, which the cell does not draw), unless the bar is left out; in the secondary role otherwise. An item without a value, with a button at its
   end or with its value left out ([S-16946]) keeps two lines for its name. Icon only draws no value. The tooltip says it on a
   line after the item's words wherever those do not already. Tests `ItemIconCellTests.S19941_`.
 - **[S-19901]** **A grid's item size** (`ItemMenuLines.IconSize`, the line "Item size": owner, 2026-12-22, WR-119: "Icon size

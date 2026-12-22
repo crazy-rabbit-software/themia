@@ -106,6 +106,23 @@ public sealed class ItemIconCellTests
     }
 
     [Fact]
+    public void S19941_a_warning_keeps_its_colour_in_the_value()
+    {
+        var item = new Item("C", "System (C:)", End: ItemEnd.Reading("55", "%"), Bar: new ItemBar(0.55));
+        Assert.Equal(ColourRole.TextSecondary, ItemIconCell.ValueRole(item, []));
+        Assert.Equal(ColourRole.TextSecondary, ItemIconCell.ValueRole(item with { End = ItemEnd.Text("--", ColourRole.TextDisabled), Bar = null }, []));
+
+        foreach (var warning in new[] { ColourRole.Caution, ColourRole.Critical })
+        {
+            // The end's own warning; else the bar's, which the cell does not draw, unless the user left the bar out.
+            Assert.Equal(warning, ItemIconCell.ValueRole(item with { End = ItemEnd.Text("0:00", warning) }, []));
+            var full = item with { Bar = new ItemBar(0.95, 0, warning) };
+            Assert.Equal(warning, ItemIconCell.ValueRole(full, []));
+            Assert.Equal(ColourRole.TextSecondary, ItemIconCell.ValueRole(full, [ItemPart.Bar]));
+        }
+    }
+
+    [Fact]
     public void S19941_the_tooltip_says_the_value_once()
     {
         var drive = new Item("C", "System (C:)", Tooltip: "System (C:) · 419 GB free of 931 GB");

@@ -74,6 +74,7 @@ public sealed partial class ItemView
         _title.MaxLines = ItemIconCell.NameLinesOver(value);
         _title.TextWrapping = value.Length > 0 ? TextWrapping.NoWrap : TextWrapping.Wrap;
         _subtitle.Text = value;
+        _subtitle.Foreground = Family.Brush(ItemIconCell.ValueRole(item, draw.Hidden));
         _subtitle.Visibility = Shown(value.Length > 0);
 
         var tooltip = ItemIconCell.TooltipOf(item, value);
