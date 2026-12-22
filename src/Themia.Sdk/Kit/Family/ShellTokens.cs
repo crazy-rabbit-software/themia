@@ -513,9 +513,7 @@ public static class ShellMetrics
 
     /// <summary>
     /// The app-layout editor, Themia's one window, as Windows' settings pages: a 48 title bar, a page at
-    /// most 1000 wide inset 36, sections 30 under the last and 6 over their cards (Windows'
-    /// <c>SettingsSectionHeader</c>), a field 280 wide and a choice at least 200, a refusal under a
-    /// field at most 300.
+    /// most 1000 wide inset 36. Its rows are the settings pages' own (<see cref="Page"/>, [S-20485]).
     /// </summary>
     public static class Window
     {
@@ -524,36 +522,28 @@ public static class ShellMetrics
         public const double PageMaxWidth = 1000;
 
         public const double PageInset = 36;
-
-        public const double SectionTop = 30;
-
-        public const double SectionBottom = 6;
-
-        public const double FieldWidth = 280;
-
-        public const double ChoiceMinWidth = 200;
-
-        public const double VerdictMaxWidth = 300;
-
-        /// <summary>[S-2221] An icon command in the window (a layout cell's remove): Windows' 32 square, not a widget's button.</summary>
-        public const double IconButton = 32;
     }
 
     /// <summary>
-    /// The layout editor's picture of the panes: at most 440 tall (360 as it is first laid out), an 8
-    /// divider between two panes (its grab area, with a 10 grip glyph), a pane's middle column 260 wide.
+    /// The layout editor's window as it opens (the picture and the chosen pane's rows in sight) and its picture of the
+    /// panes: at most 280 tall, an 8 divider between two panes (its grab area, with a 10 grip glyph), the ring round the
+    /// chosen pane, a pane's glyph where what it opens has no icon.
     /// </summary>
     public static class LayoutEditor
     {
-        public const double CanvasHeight = 360;
+        public const double WindowWidth = 1000;
 
-        public const double MaxCanvasHeight = 440;
+        public const double WindowHeight = 900;
+
+        public const double MaxCanvasHeight = 280;
 
         public const double Divider = 8;
 
         public const double Grip = 10;
 
-        public const double PaneColumn = 260;
+        public const double ChosenRing = 2;
+
+        public const double PaneGlyph = 24;
     }
 
     /// <summary>

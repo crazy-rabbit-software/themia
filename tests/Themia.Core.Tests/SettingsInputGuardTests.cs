@@ -30,8 +30,6 @@ public sealed partial class SettingsInputGuardTests
     /// <summary>What still builds an input of its own, each with what takes it off: only shrinks.</summary>
     private static readonly Dictionary<string, string> Allowed = new(StringComparer.Ordinal)
     {
-        ["src/Themia.App/Shell/LayoutEditorWindow.cs"] = "the app-layout editor, a window of its own: the widgets' stage (the desktop icon's lines open it)",
-        ["src/Themia.Sdk.WinUI/Shell/FluentLayout.cs"] = "the app-layout editor's rows: goes with it",
         [Pages + "WidgetGalleryView.Editor.cs"] = "the owner's layout editor in the gallery, Debug only: no stage, no setting",
         [Pages + "WidgetGalleryView.Review.cs"] = "the owner's widget review, Debug only: no stage, no setting",
     };

@@ -62,8 +62,8 @@ Shared pieces that already exist and that the kit builds on (*exists*):
   `ContextMenuLayout`/`QuickCommand`, `LaunchTargets`.
 - App: `ItemMenu`/`ItemMenuEntry` (the one menu builder, [S-1740]), `RowFocus`, `ScrollFade`,
   `Fluent` (type ramp, spacing, rows, icons, `EmptyState`, `Hover`), `ItemFill`, `EmptyStatePanel`,
-  `OfficeStatePanel`, `AddFooterRow`, `OnlineParts`, `FluentLayout` (settings rows, `ListEditor`,
-  `Themed`), `Glyphs`, `ShellLauncher` (the one place that opens anything), `AnswerSync<T>`,
+  `OfficeStatePanel`, `AddFooterRow`, `OnlineParts`,
+  `Glyphs`, `ShellLauncher` (the one place that opens anything), `AnswerSync<T>`,
   `WebCache<T>`, `AccountService` (`SendAsync` with conditional headers, `AccountReply.Headers`,
   `IsNotModified`, token refresh), `SyncHost`, `Ticker`.
 - History: the GitHub widgets on this branch before `e09beef` (read with `git show e09beef^:<path>`):
@@ -202,7 +202,7 @@ outside the folder.
      Themia.Provider.*      Themia.Sdk.WinUI      Themia.Core (net10.0)        |
      (net10.0, pure)        (WinUI library)       host rules: state, store,    |
           ^                  view contracts,      validation, shell rules,     |
-          |                  Fluent, FluentLayout, account and offline stores  |
+          |                  Fluent,               account and offline stores  |
           |                  Glyphs, ItemMenu,           ^                     |
           |                  RowFocus, Kit parts,        |                     |
           |                  IWidgetHost                 |                     |
@@ -228,7 +228,7 @@ outside the folder.
 - **`Themia.Sdk.WinUI`** holds the view contracts (`IWidgetView`, `IWidgetSurface`,
   `IWidgetSizeAware`, `IWidgetKeys`, `IWidgetContextActions`,
   `IWidgetAligned`, `IWidgetPreviewState`), `IWidgetModule`, `IWidgetHost`, `Ticker`, and the UI
-  parts every widget uses (`Fluent`, `FluentLayout`, `Glyphs`, `ItemFill`, `ItemMenu`, `RowFocus`,
+  parts every widget uses (`Fluent`, `Glyphs`, `ItemFill`, `ItemMenu`, `RowFocus`,
   `ScrollFade`, `EmptyStatePanel`, the `Kit*` parts of section 6). Today 151 widget files use
   `Themia.App.Shell`; these parts leave the app for this library (refactor commits, section 11).
 - **Providers** reference the SDK only: a provider has no UI (section 5.7), so it builds and tests

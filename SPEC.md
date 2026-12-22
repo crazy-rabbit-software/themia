@@ -1819,7 +1819,7 @@ Module sections live in `src/Widgets/*/SPEC.md` and `src/Providers/*/SPEC.md` ([
   screen-time history), the launcher, the owner window of a menu's file picker and the app-layout
   editor (`AppLayouts`); so are a process's
   executable and name (`ProcessPaths`) and a row's shell icon (`AppIconSource`). The host makes one per card, every member shared by all of them. What a widget shares with the host's
-  own UI is in `Themia.Sdk.WinUI` too: `FluentLayout` and `ColorChoice`, the item menu (`ItemMenu`), `Notices`, a drop target's contract
+  own UI is in `Themia.Sdk.WinUI` too: `ColorChoice`, the item menu (`ItemMenu`), `Notices`, a drop target's contract
   (`IWidgetDropTarget` over `IWidgetDrag`); the parts that need Win32 (the eyedropper, a file's
   shell icon, the OLE drag) stay host code behind a seam the host installs at start, as do the
   place lookup and the Stocks settings' symbol search (`SymbolLookup`, [S-1307]).
@@ -2432,8 +2432,19 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20130]** **The guard of [S-20121]** (WR-128: "if possible create a test that ensures that all of them use reusable
   components"): `SettingsInputGuardTests` fails on an input control built anywhere in the sources but in `Shell/Pages/Inputs/`, and on
   a button built in the pages' own code. A widget's face is no settings surface (the SDK's `Bases/` and `Kit/`, a module's
-  `*View*.cs`, samples and previews). What still builds its own (the app-layout editor and its rows, the gallery's two
-  Debug tools) is a list that only shrinks.
+  `*View*.cs`, samples and previews). What still builds its own (the gallery's two Debug tools) is
+  a list that only shrinks.
+- **[S-20485]** **The app-layout editor asks with the settings pages' inputs** (WR-128: "do this for all the settings inputs. all of
+  them."): its window ([S-1411]) is one `PageView` whose rows are settings lines: Name; the picture of the panes; and for the
+  pane chosen in it (`AppLayoutPane.Lines`, Core) Opens (App, Web address, File, Folder, an inline choice), then the thing itself:
+  an app in the search of [S-2308] over the Start menu's, read as the first search asks; an address in a text box; a path in one
+  with Browse ([S-20126]). While the pane opens something, "Move it if it is already open" (an app or a file) is a switch and Clear
+  a button; an emptied box clears too. A cleared pane keeps its kind. The lines are keyed by pane and kind, so a text typed for one
+  pane is never another's. (Tests `AppLayoutPaneTests`.)
+- **[S-20486]** **One pane of the picture is the chosen one**: ringed in the accent, its rows under the picture; a click (or Enter)
+  on another chooses that; one that went (removed, undone) leaves the first chosen.
+- **[S-20487]** **What a pane cannot open is refused under its name** (`AppLayoutPane.Refusal`): what `LaunchTargets` refuses, in its
+  words; a path where an address belongs and the other way round.
 - **[S-20390]** **A metric drawn as a gauge has no Trend line** (owner, 2026-12-22, WR-136): the gauge draws no arrow, so the
   page does not ask for one; the trend chosen is kept for the other styles. Test `MetricFitTests.S20390_`.
 - **[S-20391]** **A single metric's graph is set where every graph's is** (WR-130): Chart type and the span stand on the Layout
@@ -4461,7 +4472,7 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   `DangerButton`, `ConfirmRow`, a picture row), and the words only they used are gone. Every way into
   settings is the edit bar's menus ([S-3534]): ⚙, View ▾ and Display ▾, the surface menu's ways in
   ([S-1744]), a second start ([S-66]), a widget's accounts ([S-3558]), See plans ([S-3573]).
-  `FluentLayout` keeps the rows the app-layout editor, Themia's one window, is built from ([S-1411]);
+  The app-layout editor, Themia's one window, is built from the pages' rows ([S-20485]), so `FluentLayout` is gone too;
   a menu's debug render is `--render editbar` ([S-3535]).
 
 Needs a live pass (step 5): Themia started again from Start, from a shortcut and as `Themia.exe` while
@@ -6856,10 +6867,8 @@ is gone ([S-3585]). Owning files: `Shell/ColorChoice.cs`, `Interop/ScreenColorPi
 `Shell/Pages/Inputs/FontPicker.cs`, `Services/Uninstaller.cs`, `Services/DataPurge.cs`, `Core/Settings/UninstallPlan.cs`
 (tests: `ColorPresetTests`, `UninstallPlanTests`).
 
-- **[S-1540]** *(Retired by [S-3585]: there are no settings pages. Still true of the app-layout
-  editor's window ([S-1411]): its rows are the Community Toolkit `SettingsCard`, built only through
-  `FluentLayout`, with BodyStrong section headings 30 above / 6 below, Mica behind it, and brushes from
-  App.xaml styles with ThemeResource, so they follow the window's own light/dark choice.)*
+- **[S-1540]** *(Retired by [S-3585] and [S-20485]: there are no settings pages of the Community Toolkit's
+  `SettingsCard`; the app-layout editor's window ([S-1411]) draws the edit bar pages' rows on Mica.)*
 - **[S-1541]** *(Retired by [S-3585]: there is no settings window, so no a page's title.)*
 - **[S-1542]** *(Retired by [S-3585]: there is no settings window, so no "Find a setting".)*
 - **[S-1543]** *(Retired by [S-3585]: there is no settings window, so no the search's matching.)*
@@ -9134,8 +9143,8 @@ there: Themia never takes a key from the app the user is typing in.
   to the first / last entry. Focus moves, nothing opens: Enter opens, as NavigationView does.
 - **[S-1979]** Focus and names: view-bar chips are focusable in edit mode with the system focus
   ring, the arrows rove between them, Enter or Space shows the view and the focus stays on its chip
-  through the rebuild. Every icon-only button has an `AutomationProperties.Name` (the list commands
-  of `FluentLayout.IconCommand` take their tooltip). No `AccessKey`s on the surface: Alt is the
+  through the rebuild. Every icon-only button has an `AutomationProperties.Name` (an icon
+  button takes its tooltip's). No `AccessKey`s on the surface: Alt is the
   snap override there and would open key tips mid-drag.
 
 Not built: placing a new widget from the keyboard (the placement ghost follows the pointer,
@@ -10312,8 +10321,7 @@ blurred, under its tint. Windows' Mica, done by hand.
   on it) and may await `RenderWallpaper.WhenLoaded()` before its shot; every render card host then
   reports that screen and its backdrop.
 
-Not ported, on purpose: the original's preset preview tiles (a drop-down lists them, through the
-shared `FluentLayout` row like every setting); the blur that tracked opacity (the blur behind widgets
+Not ported, on purpose: the original's preset preview tiles (a choice lists them, like every setting); the blur that tracked opacity (the blur behind widgets
 is one switch, [S-2110]); the eyedropper (optional in the audit). Motion settings are WP9's.
 
 ### Cards that touch (JOIN)
@@ -15586,14 +15594,15 @@ Tests: `ShortcutsDropLayoutTests`; a drop onto an own icon, the module's `OwnIco
   is not a folder window, never Themia's own. An app already running is moved instead of started when
   reuse is on (never for URLs or folders).
 - [S-1411] "Edit layout…" (the desktop's menu for the icon, [S-5582], and its page's Target on a layout) and "App layout…" (its page's Target, [S-9509], then
-  straight into the editor) open one editor window for the app, retargeted when asked again; Escape and Done close it. It
+  straight into the editor) open one editor window for the app, retargeted when asked again; Done closes it, and Escape once nothing on its page is open. It
   holds only the icon's id (`DesktopItemConfig.ItemId`, found through `IHoldsAppLayouts`, `AppHost.FindAppLayout`) and writes through `AppHost.Mutate`; if the icon disappears, or is no layout any more, it says so.
-- [S-1412] The editor draws the panes in the primary display's shape (≤ 440 DIP tall); dividers drag
+- [S-1412] The editor draws the panes in the primary display's shape (≤ 280 DIP tall, so the chosen pane's rows stand in sight under them); dividers drag
   live and save once on release.
 - [S-1413] Each pane: split side by side / top and bottom / remove (not on the only pane), and centred
-  the icon and name when assigned, the source, then a searchable Start menu app box, a URL box, or a
-  path box with Browse (checked by `LaunchTargets`, the reason shown), reuse, Clear. Shrinks with the pane.
-- [S-1414] Debug: `--render layout-editor <out.png> [waitMs] [--empty]` renders the editor off-screen, once it has
+  the icon and name of what it opens, or "Choose what opens here". What it opens is chosen in the rows under the picture
+  ([S-20485], [S-20486]); choosing another kind of thing clears it.
+- [S-1414] Debug: `--render layout-editor <out.png> [waitMs] [--empty] [--choose]` renders the editor off-screen (`--choose`: its last pane chosen and
+  that pane's Opens standing open), once it has
   settled ([S-15900]; `waitMs` later when asked, a moment on purpose), over a demo state (one `desktopItem` widget, an own icon that is the layout); nothing is launched.
 
 Not ported: per-pane command-line arguments (allow-list rule: nothing is ever a command line); drag-out
