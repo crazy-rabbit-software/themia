@@ -154,9 +154,6 @@ public sealed partial class KitStatus : StackPanel
         }
     }
 
-    /// <summary>[S-12813] How much of the content's top end the status takes, from the inset in (0: none shown).</summary>
-    public double Room => _room;
-
     /// <summary>[S-12813] The glyph's side: what a head band must hold to take the status (<see cref="StandAt"/>).</summary>
     public static double Side => FamilyShape.Icon;
 

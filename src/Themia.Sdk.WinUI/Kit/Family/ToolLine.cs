@@ -81,7 +81,7 @@ public sealed partial class ToolLine : Grid, IInked
         get
         {
             var model = LineInk.Of(FamilyType.Body);
-            return new LineInk(Math.Max(0, Over() - _lift), Math.Max(0, DesiredSize.Height - FamilySpace.HeaderLine) + model.Under);
+            return new LineInk(Math.Max(0, Over()), Math.Max(0, DesiredSize.Height - FamilySpace.HeaderLine) + model.Under);
         }
     }
 
@@ -105,31 +105,6 @@ public sealed partial class ToolLine : Grid, IInked
 
     public bool IsRow => false;
 
-    /// <summary>
-    /// [S-16444] Its first ink on its box's top (WR-1, owner 2026-11-19: "there should not be a space at the top"): the line
-    /// is drawn raised by the room over its first ink (<see cref="Ink"/>: the label's capitals, or a button's glyph where
-    /// that stands higher), so a line laid at the card's inset inks from the inset, its buttons or alone its words (a
-    /// narrow calendar's period stood its capitals 18 down once its arrows gave way). The band keeps its room and the label's
-    /// box still reaches its foot, so what stands under the line stands right under its ink's box (WR-1, WR-5).
-    /// </summary>
-    public bool InkOnTop
-    {
-        get => _inkOnTop;
-        set
-        {
-            if (value != _inkOnTop)
-            {
-                _inkOnTop = value;
-                InvalidateMeasure();
-            }
-        }
-    }
-
-    private bool _inkOnTop;
-
-    // [S-16444] How far the label and the parts stand raised (0 unless InkOnTop).
-    private double _lift;
-
     /// <summary>The line stands while it has a label or a part to show; collapsed it takes no room.</summary>
     private void Decide() => Visibility = _label.Text.Length > 0 || Parts.Any ? Visibility.Visible : Visibility.Collapsed;
 
@@ -143,20 +118,7 @@ public sealed partial class ToolLine : Grid, IInked
 
         var band = LineRules.Band(ItemGrids.Of(this));
 
-        // [S-16444] Raised by the room over the first ink, the label's box grown by as much, so its foot stays the band's.
-        _lift = _inkOnTop ? Math.Max(0, Over()) : 0;
-        var raised = new Thickness(0, -_lift, 0, 0);
-        if (_label.Margin != raised)
-        {
-            _label.Margin = raised;
-        }
-
-        if (Parts.Margin != raised)
-        {
-            Parts.Margin = raised;
-        }
-
-        SectionHeading.Fill(_label, band + _lift, top: true);
+        SectionHeading.Fill(_label, band, top: true);
         var desired = base.MeasureOverride(availableSize);
         return new Windows.Foundation.Size(desired.Width, band);
     }
@@ -253,42 +215,6 @@ public sealed partial class ToolLine : Grid, IInked
         {
             tool.Background = Family.Brush(role);
         }
-    }
-
-    /// <summary>
-    /// [S-14771] A line's choice: the name of what it shows now and the chevron that opens the others, one line button
-    /// (the button's 24, its fills and its radius; the name in Body, secondary, cut with an ellipsis at its
-    /// <c>MaxWidth</c>, 8 from the button's start; the chevron's 16 in a 24 square at its end), so the name and the
-    /// chevron are pressed as one, as a Windows drop-down is. The caller keeps <paramref name="name"/> to say another name.
-    /// </summary>
-    public static Border Dropdown(TextBlock name, string tooltip, Action open)
-    {
-        ArgumentNullException.ThrowIfNull(name);
-        ArgumentNullException.ThrowIfNull(open);
-
-        name.TextTrimming = TextTrimming.CharacterEllipsis;
-        name.TextWrapping = TextWrapping.NoWrap;
-        name.VerticalAlignment = VerticalAlignment.Center;
-
-        var chevron = new Border
-        {
-            Child = Family.Glyph(Themia.App.Shell.Glyphs.ChevronDown),
-            Width = FamilyShape.LineButton,
-            Height = FamilyShape.LineButton,
-        };
-
-        var element = new Border
-        {
-            Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { name, chevron } },
-            Height = FamilyShape.LineButton,
-            Padding = new Thickness(FamilySpace.S2, 0, 0, 0),
-            CornerRadius = Family.Radius,
-            Background = Family.Brush(ColourRole.Clear),
-            Margin = new Thickness(0, -FamilySpace.ButtonOverflow, 0, -FamilySpace.ButtonOverflow),
-        };
-
-        Acts(element, tooltip, open);
-        return element;
     }
 
     /// <summary>[S-6710] A line button's name, its subtle fills on hover and press, and its one action on a tap.</summary>
