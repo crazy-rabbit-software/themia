@@ -29,7 +29,8 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   `MeetingsTests.S16960_`.
 - **[S-16961]** **Meetings** (`meetings`): the meetings of the chosen accounts and calendars as an item list on the kit
   ([S-16958]): the office feed's screens (no account, loading, a problem) and the stale rule are the kit's, the items the
-  item base's in the config's arrangement (List, Column list, Grid, Table), its gap and rows; a click opens a
+  item base's in the config's arrangement, its layout every item list's ([S-20000]..[S-20002]), its gap; every meeting of its time is
+  listed and the card decides how many are seen, a new one three (root [S-19929], WR-124: the Rows setting is gone); a click opens a
   meeting in its calendar, its menu Open and Join, Join on its end joins it. Nothing in its time says which: "Nothing coming
   up", "Nothing after this" with the next one left out, "No meetings in this time" for the past.
 - **[S-16962]** **What the list shows** (`MeetingItems.Select`): the timed meetings not declined: **Coming up** (not over: one
@@ -50,14 +51,26 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   the Meeting and the Meetings list alike. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-16964]** **The old meeting widgets replaced in place** (owner: "Replace them"): a placed Next meeting becomes a Meeting
   showing the next meeting (`MergeFrom` `{ "pick": "Next" }`, its hidden details, accounts and calendars kept);
-  a placed After this becomes a Meetings list coming up with the next one left out, in compact rows (`{ "afterNext": true,
-  "style": "columnList" }`, its rows, accounts and calendars kept). The ready-made groups My day and Next meeting stand a
+  a placed After this becomes a Meetings list coming up with the next one left out, a List in the Compact density (`{ "afterNext": true,
+  "style": "list", "density": "Compact" }`, its accounts and calendars kept). The ready-made groups My day and Next meeting stand a
   Meeting over such a list. Tests `MeetingsTests.S16964_`.
 - **[S-16965]** **The Table's least** (`MeetingItems.Sizing`, `TableLeast`; WR-14): the Meetings as a Table is never
   narrower than its row's insets and every column shown (in the user's order) as wide as its head, where the titles are on,
   and a sample cell ("Design review", "11:00 AM – 11:45 AM", "Room 4.12", Join's button), the lead's glyph and a bar's most
   where they are shown, with the gaps between (the shared 260 had read "M…", "W…" over one letter each). Its natural and
-  most never under it; the List, Column list and Grid keep the item base's. Tests `MeetingsTests.S16965_`.
+  most never under it; the List (in every density) and the Grid keep the item base's. Tests `MeetingsTests.S16965_`.
+- **[S-20000]** **The kinds of list** (owner, 2026-12-22, WR-117, WR-122: "now go ahead and apply this to all the other list
+  widgets as well."): `MeetingsConfig` is an `IItemListLayout` (root [S-19925]); **List type** (root [S-19926]) offers
+  **List** (a new one), **Grid** and **Table**. No Horizontal list: it draws desktop icon cells only, and a meeting is text
+  and a time, not an icon with a name; for the same reason a Grid keeps the item base's tiles, without Item style and Item
+  size. The Column list is no kind any more, it is the List's Compact density; a stored one is repaired to List ([S-6004]).
+  Tests `MeetingsTests.S20000_`.
+- **[S-20001]** **A List's density** (WR-114): Regular on a new list (60 a meeting, the rows it always drew), Dense 40, Compact
+  30 on one line; an unknown one is repaired to Regular. Tests `MeetingsTests.S20001_`.
+- **[S-20002]** **Its page**: the Layout tab holds, under List type, a List's **Density** and **Each item shows**, a Grid's
+  **Each item shows**, a Table's **Columns** and **Column titles** (`ListLayoutLines.Add`, root [S-19927]), then the
+  **Details** card ([S-19012]); the other tab **Show**, **Order**, **Time span**, **Leave out the next meeting** (not for the
+  past), the gap (not a Table's), the accounts and calendars ([S-4826]). Tests `MeetingsTests.S20002_`.
 
 What Next meeting and After this said that still holds, and what went:
 

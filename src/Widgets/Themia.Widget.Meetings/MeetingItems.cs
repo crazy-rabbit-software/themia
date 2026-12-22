@@ -177,7 +177,7 @@ public static class MeetingItems
     public static WidgetSizing Sizing(MeetingsConfig config, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var sizing = ItemLayout.Sizing(config, Parts, action: true);
+        var sizing = ItemLayout.Sizing(config, Parts, action: true, cells: config.Cells());
         if (config.Style != ItemStyle.Table)
         {
             return sizing;

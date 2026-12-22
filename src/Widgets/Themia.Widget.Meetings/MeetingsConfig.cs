@@ -178,13 +178,16 @@ public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Bases.IItemBa
 /// [S-16961] [S-16962] The Meetings list: the meetings of the chosen accounts and calendars on the item base (owner, 2026-11-23: "a
 /// list of meetings that you can also filter by account, order, have them show past meetings, have them show future meetings,
 /// etc. same component as the bluetooth one as well. also with spacing capability"): those coming up, past or both, how far
-/// (today to two weeks), soonest or latest first, the next one left out where it stands under a Meeting; the item base's
-/// style, gap, rows and parts. A placed After this becomes it, coming up, the next one left out ([S-16964]).
+/// (today to two weeks), soonest or latest first, the next one left out where it stands under a Meeting; every item list's
+/// layout (<see cref="IItemListLayout"/>, [S-20000]): the kind of list, a List's density, the gap and the parts. It lists
+/// every meeting of its time; its card decides how many are seen (root [S-19929]), a new one three. A placed After this becomes it, coming up, the next one left out ([S-16964]).
 /// </summary>
-public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemList, IStyled
+public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLayout
 {
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): their end is the Join button.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
+
+    private static readonly IReadOnlyList<StyleOption> ListKinds = ItemStyles.Of(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table);
 
     /// <summary>[S-16962] The days it reaches, today counting as one: the choices.</summary>
     public static IReadOnlyList<int> Spans { get; } = [1, 2, 7, 14];
@@ -204,42 +207,32 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemList, 
     /// <summary>[S-16962] The next meeting left out (it stands in a Meeting over the list): After this's own rule ([S-11408]).</summary>
     public bool AfterNext { get; set; }
 
-    /// <summary>[S-16634] How many meetings a new card stands.</summary>
-    public int Rows { get; set; } = ItemLayout.DefaultRows;
-
     /// <summary>[S-16673] The grid blocks between two meetings.</summary>
     public int Gap { get; set; }
 
-    /// <summary>[S-16940] The item base's arrangement, the list first.</summary>
+    /// <summary>[S-20000] The kind of list: List (a new one), Grid or Table. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
+
+    /// <summary>[S-20001] A List's density: Regular on a new one, the rows a List has always drawn; Compact is what the Column list was.</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Regular;
+
+    /// <summary>[S-19925] The shared layout's item style; no kind of this list stands icon cells (<see cref="IListIcons.OffersIcons"/>).</summary>
+    public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
+
+    /// <summary>[S-19925] The shared layout's item size, as <see cref="IconLayout"/>.</summary>
+    public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 
     /// <summary>[S-16952] A table's column titles.</summary>
     public bool ColumnTitles { get; set; } = true;
 
-    [JsonIgnore]
-    ItemStyle IItemList.Arrangement => Style;
+    /// <summary>[S-20000] No Horizontal list: it draws desktop icon cells only, and a meeting is text and a time, not an icon with a name.</summary>
+    IReadOnlyList<StyleOption> IItemListLayout.Kinds => ListKinds;
 
-    IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.All;
+    /// <summary>[S-20000] A Grid's meetings are the item base's tiles, never icon cells.</summary>
+    bool IListIcons.OffersIcons => false;
 
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (ItemStyle)value;
-    }
-
-    /// <summary>[S-16946] One face a meeting: no lines to choose.</summary>
-    [JsonIgnore]
-    bool IKitRows.OffersLines => false;
-
-    [JsonIgnore]
-    public int Lines
-    {
-        get => 1;
-        set
-        {
-            // ignore: an item has its one face; the menu offers no lines.
-        }
-    }
+    /// <summary>[S-19929] A new card stands three meetings.</summary>
+    int ICardRows.NaturalItems => ItemLayout.DefaultRows;
 
     /// <summary>[S-7050] It reads the calendar accounts; the calendar's own setup rule stands ([S-1862]).</summary>
     [JsonIgnore]
@@ -255,16 +248,13 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemList, 
     [JsonIgnore]
     KitShow IKitConfig.Shows => KitShow.When;
 
-    [JsonIgnore]
-    KitChoices IKitConfig.Choices => new(KitShow.When, []) { Rows = new KitRowsChoice(KitSizing.ClampRows(Rows), 1) };
-
     /// <summary>[S-16962] The reach held to the choices.</summary>
     [JsonIgnore]
     public int EffectiveDays => Spans.Contains(Days) ? Days : DefaultDays;
 
     protected override void RepairMeeting(List<string> repairs)
     {
-        repairs.AddRange(ItemOrder.Repair(this, "meetings"));
+        repairs.AddRange(ListLayouts.Repair(this, "meetings", ItemDensity.Regular));
         if (!Spans.Contains(Days))
         {
             repairs.Add($"meetings: {Days} days is not offered; {DefaultDays}");
@@ -279,9 +269,11 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemList, 
         copy.Order = Order;
         copy.Days = Days;
         copy.AfterNext = AfterNext;
-        copy.Rows = Rows;
         copy.Gap = Gap;
         copy.Style = Style;
+        copy.Density = Density;
+        copy.IconLayout = IconLayout;
+        copy.IconSize = IconSize;
         copy.ColumnTitles = ColumnTitles;
         return copy;
     }

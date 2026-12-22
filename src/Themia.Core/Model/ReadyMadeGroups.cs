@@ -357,7 +357,7 @@ public static class ReadyMadeGroups
     private static double Row => Themia.Sdk.Bases.ItemBases.Size(Themia.Sdk.Bases.ItemBase.Thin, MetricRules.Shape, ItemGrid.Default()).Height;
 
     /// <summary>[S-16964] A Meetings list under a Meeting: the next meeting left out (it stands over it), compact rows.</summary>
-    private const string AfterNext = """{ "afterNext": true, "style": "columnList" }""";
+    private const string AfterNext = """{ "afterNext": true, "style": "list", "density": "Compact" }""";
 
     /// <summary>[S-14607] Single metrics stacked from <paramref name="top"/>, <paramref name="width"/> wide, one thin row each, touching.</summary>
     private static IEnumerable<ReadyMadeWidget> Metrics(double top, double width, params string[] kinds)
