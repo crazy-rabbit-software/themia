@@ -22,7 +22,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   column. No hearth-era field is read ([S-1050]).
 - **[S-541]** `accountIds` empty means every mail account, including ones added later (the classic
   widget showed "select an account" instead); a non-empty list reads those accounts that are still
-  signed in. Its menu lists the signed-in mail accounts as switches under "Every mail account" and
+  signed in. Its menu's Accounts block lists the signed-in mail accounts as switches under All accounts ([S-20030]) and
   opens ⚙ › Accounts ([S-7512], [S-3558]); no account is ever signed in from the widget. Folders: Inbox,
   Sent, Drafts, Deleted, Junk [S-12].
 - **[S-542]** The messages on the item base ([S-16971]); newest or oldest first over the same newest N [S-17]. No card
@@ -105,9 +105,8 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   setting; writing a new email is the card menu's line, one per account, [S-558].)*
 
 - **[S-19015]** **Mail:** `EmailDetail.Preview`, the preview after the subject in the subtitle (left out on a new card). (SPEC PARTS, [S-19010], [S-19011].)
-- **[S-7512]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the settings page is gone): **Gap
-  between items** (not a table's), the Layout tab's lines ([S-19992]), then **Accounts** (the kit's Accounts submenu over the signed-in mail accounts:
-  Every mail account, a switch each, the last one greyed, Manage accounts) and **Folder** (Inbox, Sent, Drafts, Deleted,
+- **[S-7512]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the settings page is gone): **Accounts** (the block
+  every account widget has, root [S-20030]), **Gap between items** (not a table's), the Layout tab's lines ([S-19992]), then **Folder** (Inbox, Sent, Drafts, Deleted,
   Junk).
 
 - **[S-2043]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]): the

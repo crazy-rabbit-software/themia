@@ -183,8 +183,8 @@ public sealed class ContactsMenuTests
     [Fact]
     public void S7511_with_no_contacts_account_the_accounts_line_says_so()
     {
-        var accounts = Line(Build(new ContactsConfig(), []).Lines, Str.WidgetUi_AccountsLabel.Text()).Children!;
+        var accounts = Assert.IsType<SettingsLink>(Line(Build(new ContactsConfig(), []).Lines, Str.WidgetUi_AccountsLabel.Text()));
 
-        Assert.Equal(ContactsStr.WidgetsA_Contacts_NoAccount.Text(), accounts[0].Text);
+        Assert.Equal("No account signed in for Contacts", accounts.Caption);
     }
 }
