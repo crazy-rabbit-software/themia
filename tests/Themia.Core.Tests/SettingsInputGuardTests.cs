@@ -16,7 +16,7 @@ public sealed partial class SettingsInputGuardTests
     private const string Pages = "src/Themia.App/Shell/Pages/";
 
     /// <summary>
-    /// What a widget draws on the desktop, no settings surface: the SDK's faces, the note's own editor, a module's views (<c>*View*.cs</c>), its
+    /// What a widget draws on the desktop, no settings surface: the SDK's faces, the note's own editor, a module's views (<c>*View.cs</c>, <c>*View.*.cs</c>), its
     /// samples and its preview states. A module's every other file (its menu lines first) is held to the rule.
     /// </summary>
     private static readonly string[] Faces = ["src/Themia.Sdk.WinUI/Bases/", "src/Themia.Sdk.WinUI/Kit/", "src/Widgets/Themia.Widget.Notes/MarkdownEditor.cs"];
@@ -30,14 +30,17 @@ public sealed partial class SettingsInputGuardTests
     /// <summary>What still builds an input of its own, each with what takes it off: only shrinks.</summary>
     private static readonly Dictionary<string, string> Allowed = new(StringComparer.Ordinal)
     {
-        [Pages + "WidgetGalleryView.Editor.cs"] = "the owner's layout editor in the gallery, Debug only: no stage, no setting",
-        [Pages + "WidgetGalleryView.Review.cs"] = "the owner's widget review, Debug only: no stage, no setting",
     };
 
     [GeneratedRegex(@"\bnew\s+(?:[\w.]+\.)?(?:TextBox|PasswordBox|RichEditBox|AutoSuggestBox|ComboBox|ToggleSwitch|CheckBox|RadioButtons?|Slider|NumberBox|DatePicker|CalendarDatePicker|CalendarView|TimePicker|ColorPicker)\b(?!\(host\))|\b(?:TextBox|PasswordBox|RichEditBox|AutoSuggestBox|ComboBox|ToggleSwitch|CheckBox|RadioButtons?|Slider|NumberBox|DatePicker|CalendarDatePicker|CalendarView|TimePicker|ColorPicker)\??\s+\w+\s*(?:\{[^}]*\}\s*)?=\s*new\s*\(")]
     private static partial Regex Control();
 
-    /// <summary>On a page a button is a row, a head or a row's tool: a component's too.</summary>
+    /// <summary>[S-20468] Where a button would be a row, a head or a row's tool, so a component's too: the pages, a module's lines and the SDK's shared ones.</summary>
+    private static readonly string[] Rows = [Pages, "src/Widgets/", "src/Themia.Sdk.WinUI/Shell/", "src/Themia.Sdk.WinUI/Items/", "src/Themia.Sdk.WinUI/Modules/"];
+
+    [GeneratedRegex(@"/\w*Views?(\.\w+)*\.cs$")]
+    private static partial Regex ViewFile();
+
     [GeneratedRegex(@"\bnew\s+(?:[\w.]+\.)?(?:Button|HyperlinkButton|RepeatButton|ToggleButton|DropDownButton|SplitButton)\b|\b(?:Button|HyperlinkButton|RepeatButton|ToggleButton)\??\s+\w+\s*=\s*new\s*\(")]
     private static partial Regex Pressed();
 
@@ -45,7 +48,7 @@ public sealed partial class SettingsInputGuardTests
     public void S20130_only_the_input_components_build_a_settings_control()
     {
         var offenders = RepoFiles.Sources("src")
-            .Where(f => Surface(RepoFiles.Relative(f)))
+            .Where(f => Surface(RepoFiles.Relative(f)) && !OwnerTool(File.ReadAllText(f)))
             .Where(f => Offends(RepoFiles.Relative(f), File.ReadAllText(f)));
 
         Assert.Empty(RepoFiles.AllowList(offenders, Allowed.Keys));
@@ -61,6 +64,9 @@ public sealed partial class SettingsInputGuardTests
     [InlineData("src/Widgets/Themia.Widget.Alarm/AlarmMenu.cs", "new TimePicker()", true)]
     [InlineData("src/Widgets/Themia.Widget.Alarm/AlarmMenu.cs", "menu.Lines.Add(menu.Time(null, name, time, set));", false)]
     [InlineData(Pages + "PageView.cs", "StepSlider.Row(row)", false)]
+    [InlineData("src/Widgets/Themia.Widget.Alarm/AlarmMenu.cs", "var row = new Button { };", true)]
+    [InlineData("src/Widgets/Themia.Widget.Alarm/AlarmViewLines.cs", "new TextBox()", true)]
+    [InlineData("src/Themia.Sdk.WinUI/Items/ItemMenuLines.cs", "Button row = new();", true)]
     [InlineData("src/Themia.App/Shell/EditBar.cs", "_add = new Button { };", false)]
     public void S20130_the_guard_reads_a_control_built(string file, string code, bool offends)
         => Assert.Equal(offends, Surface(file) && Offends(file, code));
@@ -77,8 +83,20 @@ public sealed partial class SettingsInputGuardTests
         => !file.StartsWith(Inputs, StringComparison.Ordinal)
             && !Components.ContainsKey(file)
             && !Faces.Any(f => file.StartsWith(f, StringComparison.Ordinal))
-            && !(file.StartsWith("src/Widgets/", StringComparison.Ordinal) && (Path.GetFileName(file).Contains("View", StringComparison.Ordinal) || file.Contains("/Samples/", StringComparison.Ordinal) || file.Contains("/Preview/", StringComparison.Ordinal) || file.Contains("/Tests/", StringComparison.Ordinal)));
+            && !(file.StartsWith("src/Widgets/", StringComparison.Ordinal) && (ViewFile().IsMatch(file) || file.Contains("/Samples/", StringComparison.Ordinal) || file.Contains("/Preview/", StringComparison.Ordinal) || file.Contains("/Tests/", StringComparison.Ordinal)));
+
+    /// <summary>A file no shipped build has, whole inside <c>#if DEBUG</c>: the owner's tools in the gallery, no setting.</summary>
+    private static bool OwnerTool(string code)
+        => code.TrimStart('\uFEFF').StartsWith("#if DEBUG", StringComparison.Ordinal)
+            && code.TrimEnd().EndsWith("#endif", StringComparison.Ordinal)
+            && !code.Contains("#else", StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData("#if DEBUG\nnew TextBox();\n#endif\n", true)]
+    [InlineData("#if DEBUG\n#else\nnew TextBox();\n#endif\n", false)]
+    [InlineData("new TextBox();\n#if DEBUG\n#endif\n", false)]
+    public void S20468_only_a_file_whole_inside_debug_is_no_shipped_surface(string code, bool tool) => Assert.Equal(tool, OwnerTool(code));
 
     private static bool Offends(string file, string code)
-        => Control().IsMatch(code) || (file.StartsWith(Pages, StringComparison.Ordinal) && Pressed().IsMatch(code));
+        => Control().IsMatch(code) || (Rows.Any(r => file.StartsWith(r, StringComparison.Ordinal)) && Pressed().IsMatch(code));
 }

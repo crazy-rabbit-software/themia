@@ -2432,8 +2432,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20130]** **The guard of [S-20121]** (WR-128: "if possible create a test that ensures that all of them use reusable
   components"): `SettingsInputGuardTests` fails on an input control built anywhere in the sources but in `Shell/Pages/Inputs/`, and on
   a button built in the pages' own code. A widget's face is no settings surface (the SDK's `Bases/` and `Kit/`, a module's
-  `*View*.cs`, samples and previews). What still builds its own (the gallery's two Debug tools) is
-  a list that only shrinks.
+  `*View.cs` and `*View.*.cs`, samples and previews). Nothing still builds its own: the guard's list of exceptions is empty
+  (the app-layout editor left it with [S-20485]) and stays so.
 - **[S-20465]** **A slider whose widgets differ stands nowhere** ([S-11751]): its box or its words say Mixed and its track has neither
   thumb nor filled part (`SlideTrack`), until it is pressed, stepped or focused; any value, the first widget's own too, sets
   them all (`SettingsSlider.Held`). Tests `SharedRowLinesTests.S20122_`.
