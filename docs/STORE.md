@@ -37,7 +37,7 @@ Done in this repository:
 - The product's identity and publisher display name (`Nathan Walser`); every logo size in `Assets/Package/`.
 - The 40 interface languages declared ([S-1073]); targets Windows 11 x64 (10.0.22000.0+).
 - Capabilities limited to what is used ([S-1061]), with the certification notes in STORE-LISTING.md.
-- Privacy policy and support address in ⚙ › About Themia ([S-1072]) and in the listing.
+- Privacy policy and support address in ⚙ › General › About ([S-1072]) and in the listing.
 - Store licensing for the Pro add-on with a 7-day offline grace ([S-1063]..[S-1069]).
 
 Still open, in order:
@@ -149,7 +149,7 @@ never do it, because it means trusting a certificate on the machine.
 3. Install it by double-clicking it, or with `Add-AppxPackage .\Themia_<v>_x64.msix`. Quit any
    unpackaged Themia first.
 4. Check:
-   - Start menu tile and taskbar icon use the Themia logo; ⚙ › About Themia shows the manifest version.
+   - Start menu tile and taskbar icon use the Themia logo; ⚙ › General › About shows the manifest version.
    - The edit bar's ⚙ › Start with Windows toggles the `ThemiaStartup` task (also visible in
      Settings › Apps › Startup), and a sign-in starts Themia.
    - Starting Themia again from the Start menu while it runs enters edit mode with ⚙ open on the
@@ -163,7 +163,7 @@ never do it, because it means trusting a certificate on the machine.
    - Volume/Mixer device picks switch the Windows default output.
    - Errors still reach Event Viewer › Application (source *Themia*, with the "description cannot
      be found" preamble: the package registers no event message file).
-   - ⚙ › About Themia › Uninstall Themia: no "also delete" choice (the data goes with the package);
+   - ⚙ › General › Data › Uninstall Themia: no "also delete" choice (the data goes with the package);
      Uninstall… asks first. Themia closes, the package is removed,
      and `%LOCALAPPDATA%\Packages\<family name>` is gone.
 5. Remove the package (`Get-AppxPackage *Themia* | Remove-AppxPackage`) and delete the test

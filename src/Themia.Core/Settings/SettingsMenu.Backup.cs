@@ -6,7 +6,7 @@ using Themia.Core.Storage;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-3575] What settings › Back up &amp; reset does to the settings file: Windows' Save and Open dialogs over
+/// [S-3575] What settings › General › Data does to the settings file: Windows' Save and Open dialogs over
 /// the display whose menu it is, the file opened, the reset. How each ended is said under its line
 /// (<see cref="ISettingsMenuHost.Outcomes"/>); an import is asked first beside the menu
 /// (<see cref="SettingsMenu.ImportQuestion"/>), a reset by the menu itself.
@@ -30,16 +30,16 @@ public interface IBackupMenuHost
 }
 
 /// <summary>
-/// [S-3575]..[S-3578] Back up &amp; reset ›: the About page's settings file rows as lines, after Karpo's
-/// settings › Back up and reset (karpo-app, docs/widgets.md §339): Export settings…, Import settings…, Open
-/// settings file (its path under it), then Reset all settings…, asked first.
+/// [S-3575]..[S-3578] The settings file, the Data tab's first section, after Karpo's settings › Back up and reset
+/// (karpo-app, docs/widgets.md §339): Export settings, Import settings, Open config file (its path under it), each its
+/// button at its row's end, then Reset all settings…, asked first.
 /// </summary>
 public static partial class SettingsMenu
 {
     /// <summary>[S-3577] How many lines of each part of an import's question are listed before "and N more".</summary>
     public const int PreviewLines = 12;
 
-    /// <summary>[S-3575] The Back up &amp; reset line and its submenu.</summary>
+    /// <summary>[S-3575] The Data tab's lines about the settings file.</summary>
     public static SettingsSubmenu Backup(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -51,14 +51,19 @@ public static partial class SettingsMenu
         // [S-3576] While Windows' dialog is up, nothing else of the file is started.
         var busy = outcomes.Busy(Keys.BackupExport) || outcomes.Busy(Keys.BackupImport) || outcomes.Busy(Keys.BackupReset);
 
+        // [S-20313] A row that says what it is about, its button at its end, how it went under it.
+        static SettingsReading Row(string key, string text, string glyph, string act, Action run, bool disabled = false)
+            => new(key, text, glyph, null) { Beside = new SettingsCommand(key + "/run", act, null, run) { Disabled = disabled } };
+
         var lines = new List<SettingsLine>
         {
-            new SettingsCommand(Keys.BackupExport, Str.SettingsMenu_ExportSettings.Text(), Glyphs.Export, backup.Export) { Disabled = busy },
+            Row(Keys.BackupExport, Str.SettingsMenu_ExportSettings.Text(), Glyphs.Export, Str.SettingsPages_General_Export.Text(), backup.Export, busy),
             OutcomeNote(outcomes, Keys.BackupExport),
-            new SettingsCommand(Keys.BackupImport, Str.SettingsMenu_ImportSettings.Text(), Glyphs.Import, backup.Import) { Disabled = busy },
+            new SettingsSeparator(Keys.Backup + "/-import"),
+            Row(Keys.BackupImport, Str.SettingsMenu_ImportSettings.Text(), Glyphs.Import, Str.Common_Import.Text(), backup.Import, busy),
             OutcomeNote(outcomes, Keys.BackupImport),
-            new SettingsCommand(Keys.BackupOpen, Str.Shell_About_OpenConfig.Text(), Glyphs.Code, backup.OpenFile),
-            new SettingsNote(Keys.BackupOpen + "/path", backup.StatePath),
+            new SettingsSeparator(Keys.Backup + "/-open"),
+            Row(Keys.BackupOpen, Str.Shell_About_OpenConfig.Text(), Glyphs.Code, Str.Common_Open.Text(), backup.OpenFile) with { Caption = backup.StatePath },
             new SettingsSeparator(Keys.Backup + "/-reset"),
 
             // [S-892] Asked first, as Windows asks before it destroys something: the page's words, in place ([S-2351]).
@@ -75,7 +80,7 @@ public static partial class SettingsMenu
             OutcomeNote(outcomes, Keys.BackupReset),
         };
 
-        return new SettingsSubmenu(Keys.Backup, Str.SettingsMenu_Backup.Text(), Glyphs.History, lines);
+        return new SettingsSubmenu(Keys.Backup, Str.SettingsPages_General_Data.Text(), null, lines);
     }
 
     /// <summary>

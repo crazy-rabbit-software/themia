@@ -7,9 +7,10 @@ using Themia.Sdk;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-3525] General, the General page's first section: start with Windows and game mode (snap to grid is
-/// the edit bar's, [S-2330]); [S-2315] the desktop icons are a section of their own (<see cref="Desktop"/>). Start with Windows and game mode show something Windows owns or decides, so the host reads
-/// Windows for them rather than trusting what Themia last wrote.
+/// [S-3525] General, the General tab's first section: start with Windows, the language, game mode and Lock widgets (snap
+/// to grid is the edit bar's, [S-2330]); [S-2315] the desktop icons are a section of their own (<see cref="Desktop"/>).
+/// Start with Windows and game mode show something Windows owns or decides, so the host reads Windows for them rather
+/// than trusting what Themia last wrote.
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -40,18 +41,23 @@ public static partial class SettingsMenu
             lines.Add(new SettingsNote(Keys.Startup + "/detail", detail));
         }
 
+        lines.Add(Language(host));
+
         // [S-920] Game mode, "Paused now" at its end while it is holding the widgets.
         lines.Add(new SettingsToggle(Keys.GameMode, Str.SettingsMenu_GameMode.Text(), Glyphs.Game, state.Preferences.GameModeSuspend, host.SetGameModeSuspend)
         {
             Value = host.Suspended ? Str.Shell_Settings_General_PausedNow.Text() : null,
         });
 
+        // [S-12950] [S-12951] Lock widgets: this is its one place ([S-3590]); the desktop's menus' Lock widgets line
+        // is a command that flips it, as View › flips the icon size.
+        lines.Add(new SettingsToggle(Keys.LockWidgets, Str.Shell_Menu_LockWidgets.Text(), Glyphs.Lock, state.Preferences.LockWidgets,
+            on => host.Mutate(s => s.Preferences.LockWidgets = on, relayout: false)));
         return lines;
     }
 
     /// <summary>
-    /// [S-2315] Desktop icons, the General page's section of its own: the desktop's icon size ([S-5593]), its icon
-    /// layout ([S-13970]) and Lock widgets ([S-12950]).
+    /// [S-2315] Desktop icons, a section of the General tab: the desktop's icon size ([S-5593]) and its icon layout ([S-13970]).
     /// </summary>
     public static IReadOnlyList<SettingsLine> Desktop(ISettingsMenuHost host)
     {
@@ -86,11 +92,6 @@ public static partial class SettingsMenu
             Layout(DesktopIconLayout.Beside, Str.Desktop_Icons_TextBeside),
             Layout(DesktopIconLayout.IconOnly, Str.Desktop_Icons_IconOnly),
         ]));
-
-        // [S-12950] [S-12951] Lock widgets: this is its one place ([S-3590]); the desktop's menus' Lock widgets line
-        // is a command that flips it, as View › flips the icon size above.
-        lines.Add(new SettingsToggle(Keys.LockWidgets, Str.Shell_Menu_LockWidgets.Text(), Glyphs.Lock, state.Preferences.LockWidgets,
-            on => host.Mutate(s => s.Preferences.LockWidgets = on, relayout: false)));
         return lines;
     }
 

@@ -2440,6 +2440,17 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   each tab its lines parted by the one rule ([S-2301]), so what was a folded section stands open on its tab under its words. A
   deep link opens the tab its row stands on. Tests of [S-20122]..[S-20128]: `SettingsInputTests`, `SettingsMenuTests.S20128_`,
   `WidgetMenuLinesTests.S2012x_`, `SharedRowLinesTests.S20122_`.
+- **[S-20310]** **The General page is six tabs** (owner, 2026-12-22, WR-131: "the general settings should get tabs as well and
+  expand the individual sections more then"): **General** ([S-2315]), **Updates** ([S-3530]), **Themia Pro** ([S-3570]), **Data**
+  (the settings file, [S-3575], then Uninstall Themia, [S-3582]), **Versions** ([S-20314]) and **About** ([S-3580]). A tab of one
+  subject shows its rows directly; the General and Data tabs head their groups; nothing is folded away but the versions
+  before this one. The strip fits the flyout's 580.
+- **[S-20311]** **Every way in opens the tab its row stands on**: `SettingsPages.PathTo` finds every key of the page, a tab's own
+  (its first section) and a section's too; one that lands on the section its tab names stands at the page's top.
+- **[S-20312]** A question asked after a step of its own (an import's, [S-3577]) shows the tab its row stands on, whichever was
+  shown while Windows' dialog was up (`PageNavigation.AskAt`).
+- **[S-20313]** **No text on the General page only explains** (owner, 2026-12-22: "remove texts like these"): a note there says how
+  something stands or went. An action of a tab is a row of its siblings' shape, its words before a button at its end.
 - **[S-2306]** Every setting has **exactly one page** (`SettingsMenuTests.S2306_`): every setting line of
   the section builders, Display ▾'s and View ▾'s lines stands once on one page, and the ownership guard
   ([S-3592]) walks the pages, each section a level of its own. A deep link names a row by its key
@@ -2502,8 +2513,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   digits, one decimal mark of either kind, a minus; "42 %" is 0.42 of a fraction, "1.5 s" 1500 ms), then
   held to the range and the grain (`MenuSlider.Snap`); nothing that reads as a number restores the box.
 - **[S-2310]** **Things** (Karpo's `OptionThing`, `karpo-app` `Karpo.Core/BarLooks.cs`, docs/widgets.md §585, §638):
-  one of the user's own (a view, a display, an account, and General's Formats, Online updates,
-  Themia Pro, Back up & reset) is a card that opens in place on its section (`SettingsSubmenu.Card`), never a
+  one of the user's own (a view, a display, an account) and, on the Versions tab, a version before
+  this one ([S-20314]) is a card that opens in place on its section (`SettingsSubmenu.Card`), never a
   section of its own: its head the icon, the name, a caption under it (`Caption`: where a view is shown, a
   display's resolution), what it holds at its end in Caption (hidden while open: its rows say it, [S-2317]),
   its icon buttons (`Tools`: a view's Duplicate and Delete, an account's Sign out; their keys work while the head
@@ -2557,11 +2568,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   view with its mark, [S-19]), **Show Themia here** ([S-845], [S-3545]), **Widget scale** ([S-850]) and its **View
   bar** ([S-3544]). Then under **All displays** what they share ([S-3545]). Every line names its display
   (`display:<id>/scale`); the host's writes take the display (`SetScale(displayId, …)`, `Show(displayId, …)`).
-- **[S-2315]** **General** in Karpo's sections (`KarpoMenu.Rows`): under **General** Start with Windows, the
-  Language (a lookup), **Formats** (Karpo's Formats card, [S-2319]) and Pause during full-screen apps (no Quit
-  Themia, [S-3532]; there is no Snap to grid, [S-06]); under **Desktop icons** Themia's own desktop's
-  ([S-3525]); under **Services** Online updates; under **Themia** Themia Pro, Back up & reset
-  and **Uninstall Themia** (cards, Karpo's levels, [S-3582]); then **About Themia** ([S-3580]). Motion is the
+- **[S-2315]** The **General** tab ([S-20310]): first the app's own rows, Start with Windows, the Language (a lookup), Pause
+  during full-screen apps and Lock widgets ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); under
+  **Desktop icons** the desktop's icon size and layout; under **Formats** the regional formats ([S-2319]). Motion is the
   Appearance's ([S-2316]).
 - **[S-2317]** **Karpo's components, one to one** (`karpo-app` `Karpo.Dock/SettingsPanel.Layout.cs` `PanelMetrics`,
   `SettingsPanel.Paint.cs`, `SettingsPanel.Picker.cs`; docs/widgets.md §548, §551, §578, §592, §670), drawn with
@@ -2600,11 +2609,10 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   before it, in an opened card its glyph where the rows' names start; how it went
   under it in Caption. A reading may carry a button in its line (`SettingsReading.Beside`: a site). A row that asks
   first is no action row: it is an ask, its card opening in place on its question ([S-2351]).
-- **[S-2319]** **Formats** (Karpo's Formats card, `Karpo.Core/KarpoMenu.Formats.cs`): a card under the language,
-  Windows' date-and-time glyph, saying at its end "Windows" while every format follows Windows, else
-  "Custom"; opened, Time format, First day of week and Temperature (each Windows' first, [S-3771]), then under a rule **Reset all** (every format back to Windows'
-  in one change; greyed while they all follow), its button alone ([S-2318]). No link to Windows' regional settings (owner, 2026-12-22, WR-130:
-  "dont show the link to windows regional settings").
+- **[S-2319]** **Formats**, a section standing open on the General tab: Time format, Start of week and Temperature unit (each
+  Windows' first, [S-3771]), then, only while one of them is the user's own, **Reset all** (every format back to Windows' in one
+  change; owner, 2026-12-22, WR-132, WR-136: a line that does nothing is not there). No link to Windows' regional settings
+  (owner, 2026-12-22, WR-130: "dont show the link to windows regional settings").
 - **[S-2316]** **Appearance**: the preview ([S-2311]), the **Style** ([S-2122]), Theme and colours, Item background,
   Cards (its **Material** first: Solid or Liquid glass, [S-2123]), Text and size, and **Motion** (Karpo's
   Animations, the Appearance's since its §682).
@@ -2684,7 +2692,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   displays; `-add*`, the add page, [S-11712]; `-placing`), every page's flyout hung from its entry over a busy
   stand-in wallpaper, opened at a row as a deep link opens it, its picker open (`page-<theme>-general`,
   `-general-end`, `-general-motion`, `-general-language`, `-general-language-find`, `-general-advice`,
-  `-general-temperature`, `-general-pro-*`, `-general-backup*`,
+  `-general-temperature`, `-general-formats-own`, `-general-online`, `-general-versions`, `-general-versions-open`, `-general-pro-*`, `-general-backup*`,
   `-general-about`, `-general-uninstall-*`; `-appearance`, `-appearance-style`, `-theme`, `-accent`,
   `-background`, `-border`, `-font`, `-replace`; `-accounts`, `-accounts-account`, `-accounts-add`,
   `-accounts-imap*`, `-accounts-caldav`; `-views`, `-views-icon`, `-colour`, `-rename`, `-delete`,
@@ -2767,9 +2775,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   "Windows (Dark)", an exchange pair's base "Windows (CHF)"; plain "Windows" where a swatch or
   the row itself shows it (the accent's, the font drawn in itself and found by its name alone, the item surfaces, Formats while all follow). While it holds, the line says the same words at its end. A value set says itself. The rules hold it
   ([S-2374] R18). Tests `SettingsMenuTests.S3536_`.
-- **[S-2373]** **Online updates says what it holds** (owner, 2026-11-19, as [S-2370]; Karpo's Online card "15 min",
-  its R4): shut, its card says at its end the one interval every kind of source is asked at ("Every 15 minutes"), or
-  Custom where they differ. The rules hold every card that holds settings to it ([S-2374] R4).
+- **[S-2373]** *(Retired 2026-12-22: the intervals are the Updates tab's own rows ([S-3530], [S-20310]), each saying its value; no
+  card holds them. The rules still hold every card that holds settings to saying what it holds, [S-2374] R4.)*
 - **[S-2371]** **Every number says its unit** (owner, 2026-11-19, as [S-2370]; Karpo's §302, "make sure that all
   properties that have a unit also have it in the ui", `MenuConventionTests.EveryNumberSaysItsUnit`): a count says what
   it counts ("5 rows", "2 columns", "3 lines", "50 items", "7 days", "8 hours"; `KitMenuLines.Count` says its Rows,
@@ -3929,8 +3936,8 @@ Since 2026-11-12 these sections are the edit bar's General, Accounts and Appeara
 (EDITBAR-PAGES, [S-2300]); the ⚙ drop-down and its menu engine are gone, and "⚙ › X" below names
 the section X of its page. The app's settings moved out of the settings window into the edit bar, as Karpo's did (`karpo-app`,
 `docs/widgets.md` §335–§341; user request 2026-10-25), one part at a time: General, Appearance,
-Accounts (SETTINGS-ACCOUNTS, [S-3550]), Language & region, the online update intervals, and Themia
-Pro, Back up & reset and About (SETTINGS-ABOUT, [S-3570]) are here; then the window, empty, went
+Accounts (SETTINGS-ACCOUNTS, [S-3550]), the language and formats, the online update intervals, and Themia
+Pro, Data and About (SETTINGS-ABOUT, [S-3570]) are here; then the window, empty, went
 ([S-3585]): every way into settings opens the edit bar's menus ([S-3534]). The Displays and Views pages are the bar's
 Display and View menus (BAR-MENUS, [S-3540]). Owning files: Core `Settings/SettingsMenu.cs` (the lines' vocabulary, the
 first level) and one builder per section (`SettingsMenu.General.cs`, `.Appearance.cs`, `.Motion.cs`,
@@ -3955,7 +3962,7 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   read from Windows each time the menu opens and the stored value until then; a click asks Windows and
   the tick shows what it reached), with under it, as notes, what holds against it ([S-935]: switched
   off in Windows, a policy, a change that did not take, the raw error under that advice only);
-  **Pause during full-screen apps** ([S-2315]); under its own heading **Desktop icons**: the desktop's one view setting, the one its
+  the **Language** ([S-3536]); **Pause during full-screen apps** and **Lock widgets** ([S-12950]); under its own heading **Desktop icons**: the desktop's one view setting, the one its
   background menu's View › sets too ([S-5593]): **Desktop icon size** (a choice: Large icons,
   Medium icons, Small icons) and under it **Desktop icon layout** (a choice: Text below icons, Text beside icons,
   Icons only, [S-13970]); no Show desktop icons, Auto arrange or Align toggle (the icons always show and
@@ -3990,9 +3997,9 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   the switch **Smooth graphs** ([S-6334], off by default): the one line for live values, which otherwise
   never move ([S-6330]; the old Smooth value changes switch is gone).
   A new style or length is stored and played on the desktop at once.
-- **[S-3530]** **Online updates ›** ([S-3780]): one line per cadence row (the host's, then any
+- **[S-3530]** **Updates**, a tab of the General page ([S-20310], [S-3780]): one line per cadence row (the host's, then any
   provider's own, [S-6910]), a slider whose steps are the
-  row's intervals, the one that holds said at its end ("Every 30 minutes", [S-20122]), one level in under the card's head; no
+  row's intervals, the one that holds said at its end ("Every 30 minutes", [S-20122]), each a card on the tab; no
   note (owner, 2026-12-22: "remove texts like these: How often widgets ask online services. Refresh on a widget asks at
   once"). An interval picked is stored with no relayout.
 - **[S-3531]** The menu follows the state: every change (its own, an undo, an import, another
@@ -4016,18 +4023,16 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   refusal's See plans ([S-3573]: Themia Pro). Nothing opens a settings window:
   there is none ([S-3585]). `DesktopWindow.RequestSettings(key)` opens the page that holds the row
   `key` at it (`SettingsPages.PathTo`), as clicks would; `OpenPage(page, path)` opens any page.
-- **[S-3536]** **Language & region ›**, every localisation choice in one place, as the settings
-  window's Language & region page held them ([S-3797]; the page is gone, with its navigation entry,
-  search entries and globe icon): **Language ›** ([S-1109]), its value the language Themia speaks in
+- **[S-3536]** The localisation choices, on the General tab ([S-2315]; the settings window's Language & region page,
+  [S-3797], is gone): **Language ›** ([S-1109]), its value the language Themia speaks in
   its own words; its options **Windows (…)** first, naming the language Windows gives Themia
   ("Windows (Deutsch)"), then the forty, each in its own words in every language; a pick is
   stored and the whole app speaks it at once ([S-1110]), the menu staying open at the same level in
-  the new language ([S-3531]). Under a divider the regional formats every widget shares ([S-3770]):
+  the new language ([S-3531]). Under **Formats** ([S-2319]) the regional formats every widget shares ([S-3770]):
   **Time format ›**, **Start of week ›** and **Temperature unit ›**, each offering what Windows says
   first ([S-3771]: "Windows (12-hour)") and writing its field of `Preferences.Region` with
   no relayout. Each line's value is what is in force ("12-hour", "Sunday", "°C", "English"), short
-  enough to stand beside its words; its level says where it comes from. The line's own value is
-  the language spoken. There is no link to Windows' region settings: the page had none.
+  enough to stand beside its words; its level says where it comes from. There is no link to Windows' region settings.
 - **[S-3537]** The languages are a long choice: their level has the engine's filter under its head
   ([S-3742]), its hint "Find a language" (`SettingsChoice.Filter`): each letter typed keeps the
   options whose words or keywords (`SettingsRadio.Keywords`: a language's English name and code) hold
@@ -4304,7 +4309,7 @@ every field without the keyboard leaving it; a
 widget's Manage accounts, "Open Accounts settings" and Set up opening ⚙ › Accounts on that display
 from outside edit mode; two displays with ⚙ open.
 
-### The edit bar's Themia Pro, Back up & reset and About (SETTINGS-ABOUT)
+### The edit bar's Themia Pro, Data and About (SETTINGS-ABOUT)
 
 The settings window's last pages, License and About, moved into ⚙ (user request 2026-10-25, step 4
 of the move of [S-3520]), after Karpo's ⚙ › Karpo Pro, Back up and reset and About Karpo
@@ -4317,19 +4322,18 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
 (`RequestSettings`, this display's window as the dialogs' owner), `Shell/Menu/MenuPictures.cs`,
 `Shell/Gallery/EditBarRender.About.cs`. Tests `SettingsMenuTests` (`S357x_`, `S358x_`).
 
-- **[S-3570]** **Themia Pro ›** on ⚙'s first level, in the band after Online updates: what this
+- **[S-3570]** **Themia Pro**, a tab of the General page ([S-20310]), named so in every language: what this
   copy is and why, for every basis ([S-1064]: Developer build, Checking, Themia Free, Themia Pro,
   the offline grace with its date, the Store unreachable), as a reading with its glyph (the
   certificate on the free tier, Themia's mark otherwise) and a note with the why (`LicenseText`).
   A developer build has nothing more. Otherwise, on the free tier, the allowance ([S-3571]); then,
   under a divider, the Store's lines ([S-3572]).
-- **[S-3571]** The free allowance as readings: **Widgets** "12 of 20" (every view, groups and their
-  members included, said under it) and **Views** "2 of 2", in the language's numbers. Pro and a
-  developer build have none.
+- **[S-3571]** The free allowance as readings: **Widgets** "12 of 20" (every view's) and **Views** "2 of 2", in the
+  language's numbers. Pro and a developer build have none.
 - **[S-3572]** Where Pro is not had, **Upgrade** with the Store's price once it has said it
-  ("Upgrade · CHF 19.00"; asked the first time ⚙ opens, again later while it has not answered), the
-  pitch under it; greyed, with "not on sale yet" under it, while the add-on's id is the placeholder
-  ([S-1067]). Then **Restore purchases**, what it does under it. Upgrade opens the Store's purchase
+  ("Upgrade · CHF 19.00"; asked the first time ⚙ opens, again later while it has not answered), a button at the end of a
+  row that says "Themia Pro"; greyed, the row saying "not on sale yet", while the add-on's id is the placeholder
+  ([S-1067]). Then **Restore purchases**, the button of a row that says "Microsoft Store". Upgrade opens the Store's purchase
   dialog owned by the window of the display whose ⚙ it is (`IInitializeWithWindow` on that
   surface's handle: the settings window that owned it is gone); while the Store is asked both lines
   are greyed and "Waiting for the Microsoft Store…" (or "Checking your licence…") stands under the
@@ -4339,52 +4343,49 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   edit mode, ⚙ open at Themia Pro on the display the notice was clicked on, and on top, while the
   free limits apply, "Free limit reached" with the warning glyph and the refusal under it. It is
   said until the last settings menu closes, then never again.
-- **[S-3574]** The Themia Pro line's value is the tier: "Free", "Pro" (the grace too) or "Developer
-  build". The line's words are the add-on's name, "Themia Pro", in every language.
-- **[S-3575]** **Back up & reset ›**, the About page's settings file rows: **Export settings…**
-  ([S-494]), **Import settings…** ([S-495]..[S-498]), **Open config file** with the file's path
-  under it ([S-3578]), then under a divider **Reset all settings…** ([S-892]). Each line's outcome
-  stands under it.
+- **[S-3574]** *(Retired 2026-12-22: Themia Pro is a tab, [S-20310], and has no line that says the tier at its end; its status
+  row says it, [S-3570].)*
+- **[S-3575]** The **Data** tab's first section ([S-20310]), the settings file: **Export settings** ([S-494]), **Import
+  settings** ([S-495]..[S-498]) and **Open config file** with the file's path under it ([S-3578]), each a card with its button
+  (Export, Import, Open) at its end, then **Reset all settings…** ([S-892]). Each one's outcome stands under it.
 - **[S-3576]** Export and Import open Windows' Save and Open dialogs (`Microsoft.Windows.Storage.Pickers`,
   a window id) owned by the window of the display whose ⚙ it is. While one is up the file's lines
-  (Export, Import, Reset) are greyed. ⚙ stays open at Back up & reset, and how it went stands under
+  (Export, Import, Reset) are greyed. ⚙ stays open at the Data tab, and how it went stands under
   the line: "Saved as <file>", "Settings imported. The ones you had are kept as <backup>", what was
   refused (in the critical colour); a cancelled dialog says nothing. What stands under the lines of
-  Themia Pro and Back up & reset is one for the app (`SettingsOutcomes`, every display's ⚙ says the
+  Themia Pro and Data is one for the app (`SettingsOutcomes`, every display's ⚙ says the
   same) and goes when the last settings menu closes, but what is still out, which says so again
   when ⚙ opens.
-- **[S-3577]** An import's file, once read ([S-495]), asks in place under Import settings, in the Back up & reset card,
+- **[S-3577]** An import's file, once read ([S-495]), asks in place under Import settings, in its card on the Data tab ([S-20312]),
   before anything changes ([S-2351], `ISettingsMenuHost.Confirm(at, …)`, Import and Cancel): "Import these settings?",
   then **What changes** (a line
   each, "Nothing: the settings are the same" when it holds what is there now) and **Good to know**
   (the repairs, the displays not here, Start with Windows staying, where the current settings are
   kept), each cut at twelve lines with "and N more" (`SettingsMenu.ImportQuestion` over
   `SettingsTransfer.Compare`, the one preview). Only Import takes it ([S-497]); ⚙ is opened again at
-  Back up & reset first where it was closed while the dialog was up.
+  the Data tab first where it was closed while the dialog was up.
 - **[S-3578]** **Open config file** opens `state.json` in what edits JSON here (its folder before it
   has been written), through the one launcher ([S-7062]). **Reset all settings…** asks first as a
   destructive question ([S-3727]: "Reset all settings?", the page's words of what goes and where it
   is kept, Reset in the critical colour, the keyboard on Cancel); only Reset resets ([S-892]).
-- **[S-3580]** **About Themia**, a section of the General page of its own, as Karpo's About Karpo
+- **[S-3580]** The **About** tab of the General page ([S-20310]), as Karpo's About Karpo
   (`Karpo.Core/KarpoMenu.About.cs`, docs/widgets.md §579, §630, §638; owner, 2026-11-15: "the about themia
   section does not look like the karpo one"): **Themia**'s card, its mark, its name over one Caption line
   "Version x.y.z · .NET x · Windows App SDK y"; **Lometics GmbH**'s card, its mark, its name over the studio's
-  line ([S-493]), its site a button "lometics.com" in its line ([S-2318]); **Open-Meteo**'s card as Lometics'
-  (what comes from it, "open-meteo.com" its button: Themia's own, as the data's CC BY licence asks for the
-  credit and no weather widget's place line says it, where Karpo's does, §630); then **Privacy policy** and
-  **Support** (a mail; its address the tooltip), buttons alone ([S-1072]). Every link opens through the one
-  launcher. Uninstall is the Themia section's card ([S-3582]); there is no Quit ([S-3532]).
+  line ([S-493]), its site a button "lometics.com" in its line ([S-2318]); then **Support** (its button the mail address)
+  and **Privacy policy** (its button Open), two cards of their own (owner, 2026-12-22, WR-131: "support and privacy policy
+  should be their own two entries", [S-1072]). The weather's source does not stand here (WR-131: "dont show weather source in
+  general settings"): its credit is the weather widgets'. Every link opens through the one launcher. Uninstall is the Data
+  tab's ([S-3582]); there is no Quit ([S-3532]).
 - **[S-3581]** A line may show a picture instead of a glyph in its icon column (`SettingsLine.Picture`,
   `MenuPicture`: Themia's mark `Assets/themia-logo.png`, decoded at the column's size; Lometics' mark
   `Assets/lometics.svg`, rasterised), named for a screen reader; a command may say a value at its end.
-- **[S-3582]** **Uninstall Themia**, a card of the General page's Themia section after Back up & reset: what happens (packaged: Themia closes and is removed with
-  the user's widgets, settings and accounts, [S-1070]; loose: Themia closes and Windows' Installed
-  apps opens, [S-1552]); a loose build's **Also delete my data**, unticked; ticked, "Your widgets,
-  settings and accounts are deleted too" and the folders that go named under it ([S-1553]), unticked again when the last
-  settings menu closes; then **Uninstall…** (in the critical colour), asked first as a destructive
-  question ("Uninstall Themia?", what happens and, ticked, that the data goes too). Only its
-  Uninstall does it (`Uninstaller.Run`, the one plan, [S-1071]); nothing is removed or deleted
-  before that answer ([S-1555]).
+- **[S-3582]** **Uninstall Themia**, the Data tab's last section ([S-20310]): a loose build's **Also delete my data**, unticked,
+  and unticked again when the last settings menu closes; then **Uninstall…** (in the critical colour), asked first as a
+  destructive question: "Uninstall Themia?", under it what happens (packaged: Themia closes and is removed with the user's
+  widgets, settings and accounts, [S-1070]; loose: Themia closes and Windows' Installed apps opens, [S-1552]) and, ticked,
+  "Your widgets, settings and accounts are deleted too" and the folders that go ([S-1553]). Only its Uninstall does it
+  (`Uninstaller.Run`, the one plan, [S-1071]); nothing is removed or deleted before that answer ([S-1555]).
 - **[S-3583]** Debug renders (`--render editbar`, [S-2328]): `page-<theme>-general-pro-free`, `-pro-refused`, `-pro-pro`, `-pro-grace`,
   `-pro-offline` (the License page's `--license` states, gone with the page), `-pro-developer`,
   `-pro-onsale` (the price on Upgrade), `-pro-buying` (the Store waited for); `-backup`,
@@ -4915,8 +4916,8 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
 
 ## About and the settings file
 
-The settings file's export, import and their rules, run from ⚙ › Back up & reset ([S-3575]); About
-itself is ⚙ › About Themia ([S-3580]). Owning files: `Themia.Core/Storage/SettingsTransfer.cs`,
+The settings file's export, import and their rules, run from ⚙ › General › Data ([S-3575]); About
+itself is ⚙ › General › About ([S-3580]). Owning files: `Themia.Core/Storage/SettingsTransfer.cs`,
 `Services/SettingsBackup.cs`.
 
 - **[S-493]** *(Retired by [S-3580]: About is ⚙ › About Themia, its name card, the studio and its
@@ -6884,13 +6885,13 @@ is gone ([S-3585]). Owning files: `Shell/ColorChoice.cs`, `Interop/ScreenColorPi
   path; the window procedure catches, logs and ends the pick as a failure. Focus returns to the
   window that had it.
 - **[S-1551]** *(Retired by [S-3585]: there is no settings window, so no the navigation pane.)*
-- **[S-1552]** ⚙ › About Themia ends with Uninstall Themia › ([S-3582]). Packaged (has a package
+- **[S-1552]** Uninstall Themia is the last section of ⚙ › General › Data ([S-3582]). Packaged (has a package
   identity): Themia removes its own package with `PackageManager.RemovePackageAsync` — no capability
   is needed (full trust, medium integrity, own publisher); if that fails, Settings' page for the app
   (`ms-settings:appsfeatures-app`) opens. Not packaged: Installed apps (`ms-settings:appsfeatures`)
   opens and Themia quits.
-- **[S-1553]** (Loose builds; packaged see [S-1070].) Uninstall Themia › offers, unticked, "Also delete my data" ([S-3582]; ticked, "Your widgets, settings and accounts are deleted too" under it);
-  ticked, it names the folders: `%APPDATA%\Themia` and `%LOCALAPPDATA%\Themia` (`AppStateStore.FolderName`),
+- **[S-1553]** (Loose builds; packaged see [S-1070].) Uninstall Themia › offers, unticked, "Also delete my data" ([S-3582]);
+  ticked, the question says that they are deleted too and names the folders: `%APPDATA%\Themia` and `%LOCALAPPDATA%\Themia` (`AppStateStore.FolderName`),
   and nothing else — a missing/relative root or a name that is not a plain folder name deletes
   nothing. They go only after Themia has closed and saved: packaged, in-process just before the
   package is removed; loose, by `Themia.exe --purge-data <pid>`, which waits on the app's and its
@@ -11579,7 +11580,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   (`Autostart.SetAsync(false)`), then packaged: delete data, `RemovePackageAsync` on the own package
   (fallback `ms-settings:appsfeatures-app`); loose: start the `--purge-data` helper (only when
   there are folders), open Installed apps.
-- **[S-1072]** ⚙ › About Themia, under Lometics, links what the Store listing gives too ([S-3580]): the privacy policy
+- **[S-1072]** ⚙ › General › About, under Lometics, links what the Store listing gives too ([S-3580]): the privacy policy
   (`lometics.com/de/legal/privacy/` for a German interface, `/en/` otherwise: the two it is written
   in) and the support mailbox `support@themia.app` (`AboutLinks`).
 - **[S-1073]** The package declares every interface language ([S-1100]) as a manifest `Resource`
@@ -11713,7 +11714,8 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 
 The owner, 2026-12-22 (WR-131): "there should also be a versions tab which has all the version notes and changelog."
 Owning files: `CHANGELOG.md`, `Themia.Core/Versions/` (`VersionNotes`, `VersionEntry`), the words
-`Themia.Sdk/Localization/Locales/versions/`. Tests `VersionNotesTests`. The tab that shows them is the General page's.
+`Themia.Sdk/Localization/Locales/versions/`. Tests `VersionNotesTests`, `SettingsMenuTests.S20314_`. The
+tab that shows them is the General page's ([S-20314]).
 
 - **[S-20200]** **One file, `CHANGELOG.md`** at the repo's root, is where the notes are written: a person edits it, GitHub
   shows it, the Store's "What's new in this version" is a version's notes pasted from it, and the app reads the same
@@ -11738,6 +11740,12 @@ Owning files: `CHANGELOG.md`, `Themia.Core/Versions/` (`VersionNotes`, `VersionE
 - **[S-20206]** The version `Package.appxmanifest` names ([S-1060]) has an entry, or the tests fail.
 - **[S-20207]** A release ([S-1081]) has nothing left under Unreleased: the pipeline's tests fail on its tag otherwise. A
   trial tag may.
+- **[S-20314]** **The Versions tab** of the General page ([S-20310]; `SettingsMenu.Versions.cs`): what is not released yet first, a
+  section standing open under "Unreleased"; then the version of the build's number, open too, headed by its number, "This
+  version" and its date (here a snapshot is not marked by its Unreleased entry, [S-20203], but by its number); then every
+  other version, newest first, a closed card with its date at its end that opens in place (`versions/<number>`), the 0.x ones
+  under the heading "The earlier Themia app". An entry is its sentence, then its notes as plain lines under the heading of
+  their kind. The tab explains nothing.
 
 ## Multi-select and the placement session (MULTISELECT-PLACEMENT)
 
@@ -12915,7 +12923,7 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
   (`prs-AF`) → fa; `fil-PH` and Tagalog (`tl`) → fil; `sw-KE`/`sw-TZ` → sw; `ha-Latn-NG` → ha;
   `pa-IN`/`pa-Guru*` → pa, but Shahmukhi (`pa-Arab*`, Pakistan) is not taken for the Gurmukhi table and
   the walk goes on. Walks the whole list, not only its head.
-- **[S-1109]** ⚙ › Language & region › Language ([S-3536]): Windows' setting + the forty, each named in its own
+- **[S-1109]** ⚙ › General › Language ([S-3536]): Windows' setting + the forty, each named in its own
   language. The host resolves the setting before any window is built and again on every state
   change (an import or reset), and `SetLanguage` applies it at once.
 - **[S-1110]** Live switch: `Strings.Changed(Locale)` fires on the UI thread after the language
@@ -13806,7 +13814,7 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
   bumped atomically before the surfaces are built, deleted once every surface has loaded and laid out
   its cards. The 3rd start in a row that never got that far is safe: every card shows "Paused:
   Themia started in safe mode." with Start, and a sticky notice offers "Start widgets" (all of them;
-  the start then counts as good) or a reset in ⚙ › Back up & reset ([S-3578]). Fails open: an unreadable counter
+  the start then counts as good) or a reset in ⚙ › General › Data ([S-3578]). Fails open: an unreadable counter
   is a normal start; a corrupt one starts over (logged).
 - **[S-20080]** A start is good once none of the surfaces **up now** still waits to lay out (`StartWatch.Surfaces`, asked
   afresh when one lays out, is held by game mode, and after every display pass). The surfaces of the start used to be
@@ -13830,7 +13838,7 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
   DIP the Details go and the sentence shortens to "Stopped working."; on a row too narrow for the
   sentence beside Retry the sentence goes ([S-6714]); Retry always stays. Safe mode's paused card
   ([S-890]) is the same row with the pause glyph, "Paused: …" and Start.
-- **[S-892]** ⚙ › Back up & reset › Reset all settings… (asked first, [S-3578]): the current state is written to
+- **[S-892]** ⚙ › General › Data › Reset all settings… (asked first, [S-3578]): the current state is written to
   `state.before-reset-<stamp>.json` beside the state file (if that fails nothing changes and an error
   notice says why), then views, widgets, appearance and preferences become a fresh profile's (Start
   with Windows is kept, as on import); the undo history is cleared; what was kept, and where, under the line ([S-3576]). Accounts,
@@ -16452,8 +16460,8 @@ queue, schedules, merges, interests), `Themia.App/Services/Sync/SyncHost.cs` (ke
 What every widget shares instead of carrying its own copy, and the audit of every widget page that
 moved it there. Core: `RegionFormat` (`Localization/RegionFormat.cs`), `UpdateCadence`
 (`Sync/UpdateCadence.cs`), `RegionPreferences` / `RefreshPreferences` (`Model/AppPreferences.cs`).
-Core `Settings/SettingsMenu.Language.cs` (⚙ › Language & region: the formats, [S-3536]),
-`Settings/SettingsMenu.Online.cs` (the settings menu's Online updates, [S-3530]), `AppHost.Region.cs`,
+Core `Settings/SettingsMenu.Language.cs` (⚙ › General › Formats, [S-3536]),
+`Settings/SettingsMenu.Online.cs` (⚙ › General › Updates, [S-3530]), `AppHost.Region.cs`,
 `Interop/SystemRegion.cs`.
 Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPreferencesTests` (`S37xx_`).
 
@@ -16474,7 +16482,7 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   so every time a widget prints (clock, agenda, mail, countdown, sun, freshness lines) follows one
   switch. Before that (and in the tests) it is the language's habit.
 - **[S-3780]** How often online sources are asked is `AppPreferences.Refresh`, one cadence per kind of
-  source, set in the settings menu's Online updates ([S-3530]): Weather (now and forecast, rain, air quality: [S-5101]), Stocks, News feeds, and
+  source, set in ⚙ › General › Updates ([S-3530]): Weather (now and forecast, rain, air quality: [S-5101]), Stocks, News feeds, and
   Mail, calendars and tasks. No widget has a refresh setting for an online source. Each row is a
   `CadenceRow` (the host's four are `HostCadences`; a provider module may add its own, [S-6910]) and
   `Refresh` is a map from the row's `CadenceId` to minutes: `"refresh": { "weather": 30, "markets": 5,
@@ -17912,4 +17920,4 @@ is read by nothing (an uninstall that deletes the data takes it with the folder)
 - **[S-9977]** *(Retired: no address, token or `mcp.json`.)*
 - **[S-9978]** *(Retired: no setup to copy; the clipboard has no private write (`ClipboardWatcher.SetPrivateText`
   is gone), so Themia's clipboard history skips nothing.)*
-- **[S-9979]** *(Retired: no ⚙ › AI assistants card; General's Services holds Online updates alone ([S-2315]).)*
+- **[S-9979]** *(Retired: no ⚙ › AI assistants card; the General page has no Services section ([S-20310]).)*

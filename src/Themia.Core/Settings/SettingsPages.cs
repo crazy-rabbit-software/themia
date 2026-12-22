@@ -85,35 +85,33 @@ public static class SettingsPages
     };
 
     /// <summary>
-    /// [S-2315] General, in Karpo's sections (karpo-app, Karpo.Core/KarpoMenu.cs <c>Rows</c>, docs/widgets.md §517,
-    /// §579): under <b>General</b> Start with Windows, the Language and its Formats card and Pause during
-    /// full-screen apps (no Quit Themia: [S-3532] retired, as Karpo's Quit Karpo); under <b>Desktop icons</b>
-    /// Themia's own desktop's; under <b>Services</b> Online updates, a card that opens; under <b>Themia</b> Themia
-    /// Pro, Back up &amp; reset and Uninstall Themia, cards too; then <b>About Themia</b>, a section of its own
-    /// ([S-3580]). Motion is the Appearance's ([S-2316], Karpo's §682).
+    /// [S-2315] [S-20310] General, in tabs (owner, 2026-12-22, WR-131): <b>General</b> (the app itself, then the desktop's icons and
+    /// the formats under their headings), <b>Updates</b>, <b>Themia Pro</b>, <b>Data</b> (the settings file, then the
+    /// uninstall), <b>Versions</b> and <b>About</b>. Every section stands open on its tab. Motion is the Appearance's ([S-2316]).
     /// </summary>
     public static SettingsPage General(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
 
-        var general = SettingsMenu.General(host).ToList();
-        var at = general.FindIndex(l => l.Key == SettingsMenu.Keys.GameMode);
-        general.InsertRange(at < 0 ? general.Count : at, SettingsMenu.Language(host).Lines);
+        // A tab of one subject is that subject's section, its lines the tab's own.
+        static (string Key, string Title, IReadOnlyList<SettingsLine> Lines) Of(SettingsSubmenu section, params SettingsLine[] after)
+            => (section.Key, section.Text, [.. section.Lines, .. after]);
 
-        List<SettingsLine> lines =
+        return Tabbed(SettingsPageId.General,
         [
-            .. general,
-            new SettingsHeading(SettingsMenu.Keys.DesktopHeading, Str.SettingsPages_General_Desktop.Text()),
-            .. SettingsMenu.Desktop(host),
-            new SettingsHeading(SettingsMenu.Keys.ServicesHeading, Str.SettingsPages_General_Services.Text()),
-            SettingsMenu.OnlineUpdates(host) with { Card = true },
-            new SettingsHeading(SettingsMenu.Keys.ThemiaHeading, Str.SettingsPages_General_Themia.Text()),
-            SettingsMenu.Pro(host) with { Card = true },
-            SettingsMenu.Backup(host) with { Card = true },
-            SettingsMenu.Uninstall(host) with { Card = true },
-            SettingsMenu.About(host),
-        ];
-        return new SettingsPage(SettingsPageId.General, Sectioned(lines, Str.Common_General.Text()));
+            (SettingsMenu.Keys.General, Str.Common_General.Text(),
+            [
+                .. SettingsMenu.General(host),
+                new SettingsHeading(SettingsMenu.Keys.DesktopHeading, Str.SettingsPages_General_Desktop.Text()),
+                .. SettingsMenu.Desktop(host),
+                SettingsMenu.Formats(host),
+            ]),
+            Of(SettingsMenu.OnlineUpdates(host)),
+            Of(SettingsMenu.Pro(host)),
+            Of(SettingsMenu.Backup(host), SettingsMenu.Uninstall(host)),
+            Of(SettingsMenu.Versions(host)),
+            Of(SettingsMenu.About(host)),
+        ]);
     }
 
     /// <summary>[S-2312] Accounts: under "Your accounts" every account's card, then under "Add an account" its ways.</summary>
@@ -240,7 +238,7 @@ public static class SettingsPages
     /// <summary>
     /// [S-2306] [S-3534] Where the line at <paramref name="key"/> stands on <paramref name="page"/>: its
     /// section's key, then the keys of the rows down to it (an expander, a sub-page, a choice and the
-    /// line itself); null where the page has no such line.
+    /// line itself); [S-20311] a tab's key its first section; null where the page has no such line.
     /// </summary>
     public static IReadOnlyList<string>? PathTo(SettingsPage page, string key)
     {
@@ -260,7 +258,7 @@ public static class SettingsPages
             }
         }
 
-        return null;
+        return page.Tabs.FirstOrDefault(t => t.Key == key) is { } tab ? [tab.Sections[0]] : null;
     }
 
     /// <summary>[S-2306] The line along <paramref name="path"/> (a section's key, then the rows' keys); null where it is not there.</summary>

@@ -8,8 +8,7 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-3570]..[S-3584] settings › Themia Pro, Back up &amp; reset and About Themia: the License page and the
-/// About page as lines, what each line asks for and what stands under it.
+/// [S-3570]..[S-3584] The General page's Themia Pro, Data and About tabs, what each line asks for and what stands under it.
 /// </summary>
 public sealed partial class SettingsMenuTests
 {
@@ -120,7 +119,7 @@ public sealed partial class SettingsMenuTests
         var pro = At<SettingsSubmenu>(host, "pro");
 
         Assert.Equal(
-            ["pro/status", "pro/status/detail", "-", "pro/widgets", "pro/widgets/what", "pro/views", "-", "pro/upgrade", "pro/upgrade/why", "pro/upgrade/outcome", "pro/restore", "pro/restore/outcome"],
+            ["pro/status", "pro/status/detail", "-", "pro/widgets", "pro/views", "-", "pro/upgrade", "pro/upgrade/outcome", "pro/restore", "pro/restore/outcome"],
             KeysOf(pro));
         Assert.Equal(usage.Widgets + " of " + LicenseRules.FreeWidgetLimit, At<SettingsReading>(host, "pro", "pro/widgets").Value);
         Assert.Equal(usage.Views + " of " + LicenseRules.FreeViewLimit, At<SettingsReading>(host, "pro", "pro/views").Value);
@@ -145,7 +144,7 @@ public sealed partial class SettingsMenuTests
         var upgrade = At<SettingsCommand>(host, "pro", "pro/upgrade");
         Assert.True(upgrade.Disabled);
         Assert.Equal("Upgrade", upgrade.Text);
-        Assert.Equal(LicenseText.Purchase(PurchaseOutcome.NotConfigured), At<SettingsNote>(host, "pro", "pro/upgrade/why").Text);
+        Assert.Equal(LicenseText.Purchase(PurchaseOutcome.NotConfigured), upgrade.Why);
     }
 
     [Fact]
@@ -159,7 +158,7 @@ public sealed partial class SettingsMenuTests
         var upgrade = At<SettingsCommand>(host, "pro", "pro/upgrade");
         Assert.False(upgrade.Disabled);
         Assert.Equal("Upgrade · CHF 19.00", upgrade.Text);
-        Assert.Equal(Str.Shell_License_ProPitch.Text(), At<SettingsNote>(host, "pro", "pro/upgrade/why").Text);
+        Assert.Null(upgrade.Why);
 
         upgrade.Run();
         At<SettingsCommand>(host, "pro", "pro/restore").Run();
@@ -173,7 +172,7 @@ public sealed partial class SettingsMenuTests
     {
         var host = Licensed(LicenseTier.Free, LicenseBasis.StoreFree);
         host.FakeLicence.CanPurchase = true;
-        Assert.Equal(Str.Shell_License_RestoreDesc.Text(), At<SettingsNote>(host, "pro", "pro/restore/outcome").Text);
+        Assert.Empty(At<SettingsNote>(host, "pro", "pro/restore/outcome").Text);
         Assert.Empty(At<SettingsNote>(host, "pro", "pro/upgrade/outcome").Text);
 
         host.Outcomes.Say(SettingsMenu.Keys.ProUpgrade, new MenuOutcome("Waiting", Busy: true));
@@ -207,34 +206,27 @@ public sealed partial class SettingsMenuTests
         Assert.DoesNotContain(At<SettingsSubmenu>(host, "pro").Lines, l => l.Key.StartsWith("pro/refused", StringComparison.Ordinal));
     }
 
-    [Theory]
-    [InlineData(LicenseTier.Free, LicenseBasis.StoreFree, "Free")]
-    [InlineData(LicenseTier.Free, LicenseBasis.Checking, "Free")]
-    [InlineData(LicenseTier.Pro, LicenseBasis.StorePro, "Pro")]
-    [InlineData(LicenseTier.Pro, LicenseBasis.OfflineGrace, "Pro")]
-    [InlineData(LicenseTier.Unrestricted, LicenseBasis.DeveloperBuild, "Developer build")]
-    public void S3574_the_themia_pro_line_says_the_tier(LicenseTier tier, LicenseBasis basis, string value)
-        => Assert.Equal(value, At<SettingsSubmenu>(Licensed(tier, basis), "pro").Value);
-
     // ---- [S-3575] Back up & reset ------------------------------------------------------------------
 
     [Fact]
-    public void S3575_back_up_and_reset_holds_export_import_and_the_file_then_reset()
+    public void S3575_the_data_tab_holds_export_import_and_the_file_each_its_button_then_reset()
     {
         var host = new FakeHost();
         var backup = At<SettingsSubmenu>(host, SettingsMenu.Keys.Backup);
 
-        Assert.Equal("Back up and reset", backup.Text);
+        Assert.Equal("Data", backup.Text);
         Assert.Equal(
-            ["backup/export", "backup/export/outcome", "backup/import", "backup/import/outcome", "backup/open", "backup/open/path", "-", "backup/reset", "backup/reset/outcome"],
+            ["backup/export", "backup/export/outcome", "-", "backup/import", "backup/import/outcome", "-", "backup/open", "-", "backup/reset", "backup/reset/outcome"],
             KeysOf(backup));
-        Assert.Equal("Export settings…", At<SettingsCommand>(host, "backup", "backup/export").Text);
-        Assert.Equal("Import settings…", At<SettingsCommand>(host, "backup", "backup/import").Text);
-        Assert.Equal(host.FakeBackup.StatePath, At<SettingsNote>(host, "backup", "backup/open/path").Text);
+        (string Key, string Text, string Button)[] rows = [("backup/export", "Export settings", "Export"), ("backup/import", "Import settings", "Import"), ("backup/open", "Open config file", "Open")];
+        foreach (var (key, text, button) in rows)
+        {
+            var row = At<SettingsReading>(host, "backup", key);
+            Assert.Equal((text, button), (row.Text, row.Beside!.Text));
+            row.Beside.Run();
+        }
 
-        At<SettingsCommand>(host, "backup", "backup/export").Run();
-        At<SettingsCommand>(host, "backup", "backup/import").Run();
-        At<SettingsCommand>(host, "backup", "backup/open").Run();
+        Assert.Equal(host.FakeBackup.StatePath, At<SettingsReading>(host, "backup", "backup/open").Caption);
         Assert.Equal(["export", "import", "open"], host.FakeBackup.Asked);
         Assert.Equal(0, host.Mutations);
     }
@@ -245,10 +237,10 @@ public sealed partial class SettingsMenuTests
         var host = new FakeHost();
         host.Outcomes.Say(SettingsMenu.Keys.BackupExport, new MenuOutcome(string.Empty, Busy: true));
 
-        Assert.True(At<SettingsCommand>(host, "backup", "backup/export").Disabled);
-        Assert.True(At<SettingsCommand>(host, "backup", "backup/import").Disabled);
+        Assert.True(At<SettingsReading>(host, "backup", "backup/export").Beside!.Disabled);
+        Assert.True(At<SettingsReading>(host, "backup", "backup/import").Beside!.Disabled);
         Assert.True(At<SettingsCommand>(host, "backup", "backup/reset").Disabled);
-        Assert.False(At<SettingsCommand>(host, "backup", "backup/open").Disabled);
+        Assert.False(At<SettingsReading>(host, "backup", "backup/open").Beside!.Disabled);
 
         host.Outcomes.Say(SettingsMenu.Keys.BackupExport, new MenuOutcome("Saved as Themia settings.json"));
         host.Outcomes.Say(SettingsMenu.Keys.BackupImport, new MenuOutcome("This isn't a Themia settings file.", Failed: true));
@@ -256,7 +248,7 @@ public sealed partial class SettingsMenuTests
         Assert.Equal("Saved as Themia settings.json", At<SettingsNote>(host, "backup", "backup/export/outcome").Text);
         Assert.False(At<SettingsNote>(host, "backup", "backup/export/outcome").Critical);
         Assert.True(At<SettingsNote>(host, "backup", "backup/import/outcome").Critical);
-        Assert.False(At<SettingsCommand>(host, "backup", "backup/export").Disabled);
+        Assert.False(At<SettingsReading>(host, "backup", "backup/export").Beside!.Disabled);
     }
 
     [Fact]
@@ -343,13 +335,16 @@ public sealed partial class SettingsMenuTests
     // ---- [S-3580] About Themia ---------------------------------------------------------------------
 
     [Fact]
-    public void S3580_about_is_karpos_the_name_card_the_studio_with_its_site_the_data_then_the_links()
+    public void S3580_about_is_the_name_card_the_studio_with_its_site_then_support_and_the_policy_no_weather_source()
     {
         var host = new FakeHost();
         var about = At<SettingsSubmenu>(host, SettingsMenu.Keys.About);
 
-        Assert.Equal("About Themia", about.Text);
-        Assert.Equal(["about/name", "-", "about/lometics", "-", "about/openMeteo", "-", "about/privacy", "about/support"], KeysOf(about));
+        Assert.Equal("About", about.Text);
+        Assert.Equal(["about/name", "-", "about/lometics", "-", "about/support", "-", "about/privacy"], KeysOf(about));
+
+        // Four cards, none beside another (WR-131: "support and privacy policy should be their own two entries").
+        Assert.Equal(4, SettingsRows.Cards(about.Lines).Count);
 
         // Karpo's two cards: the mark, the name over one line; Lometics GmbH's site a button beside it.
         var name = At<SettingsReading>(host, "about", "about/name");
@@ -360,29 +355,29 @@ public sealed partial class SettingsMenuTests
         var maker = At<SettingsReading>(host, "about", "about/lometics");
         Assert.Equal(("Lometics GmbH", MenuPicture.Lometics, Str.Shell_About_Studio.Text()), (maker.Text, maker.Picture, maker.Caption));
         Assert.Equal("lometics.com", maker.Beside?.Text);
-        Assert.Equal(AboutLinks.SupportAddress, At<SettingsCommand>(host, "about", "about/support").Value);
+        Assert.Equal(AboutLinks.SupportAddress, At<SettingsReading>(host, "about", "about/support").Beside?.Text);
+        Assert.Equal("Open", At<SettingsReading>(host, "about", "about/privacy").Beside?.Text);
 
-        // Uninstall is the Themia section's card, never About's.
+        // Uninstall is the Data tab's last section, never About's.
         Assert.DoesNotContain(about.Lines, l => l.Key == SettingsMenu.Keys.Uninstall);
     }
 
     [Fact]
-    public void S3580_the_links_open_the_studio_the_policy_in_its_language_support_and_open_meteo()
+    public void S3580_the_links_open_the_studio_the_policy_in_its_language_and_support()
     {
         var host = new FakeHost();
         At<SettingsReading>(host, "about", "about/lometics").Beside!.Run();
-        At<SettingsCommand>(host, "about", "about/privacy").Run();
-        At<SettingsCommand>(host, "about", "about/support").Run();
-        At<SettingsReading>(host, "about", "about/openMeteo").Beside!.Run();
+        At<SettingsReading>(host, "about", "about/privacy").Beside!.Run();
+        At<SettingsReading>(host, "about", "about/support").Beside!.Run();
 
         Assert.Equal(
-            [SettingsMenu.LometicsSite, AboutLinks.Privacy(Locale.En), AboutLinks.Support, SettingsMenu.OpenMeteoSite],
+            [SettingsMenu.LometicsSite, AboutLinks.Privacy(Locale.En), AboutLinks.Support],
             host.FakeAbout.Opened);
 
         try
         {
             Strings.SetLocale(Locale.De);
-            At<SettingsCommand>(host, "about", "about/privacy").Run();
+            At<SettingsReading>(host, "about", "about/privacy").Beside!.Run();
             Assert.Equal(new Uri("https://lometics.com/de/legal/privacy/"), host.FakeAbout.Opened[^1]);
         }
         finally
@@ -400,8 +395,7 @@ public sealed partial class SettingsMenuTests
         host.FakeAbout.Packaged = true;
         var uninstall = At<SettingsSubmenu>(host, SettingsMenu.Keys.Uninstall);
 
-        Assert.Equal(["uninstall/what", "-", "uninstall/now"], KeysOf(uninstall));
-        Assert.Equal(Str.Shell_Uninstall_Package.Text(), Assert.IsType<SettingsNote>(uninstall.Lines[0]).Text);
+        Assert.Equal(["uninstall/now"], KeysOf(uninstall));
 
         var now = At<SettingsCommand>(host, "uninstall", "uninstall/now");
         Assert.Equal(SettingsRowKind.Ask, SettingsRows.KindOf(now));
@@ -411,32 +405,29 @@ public sealed partial class SettingsMenuTests
         Assert.True(asked.Danger);
         Assert.Equal(Str.Shell_Uninstall_Confirm.Text(), asked.Question);
         Assert.Equal(Str.Shell_Uninstall_Action.Text(), asked.Accept);
+        Assert.Equal(Str.Shell_Uninstall_Package.Text(), asked.Detail);
 
         asked.Done();
         Assert.Equal([false], host.FakeAbout.Uninstalled);
     }
 
     [Fact]
-    public void S3582_a_loose_uninstall_offers_also_delete_unticked_and_ticked_names_the_folders()
+    public void S3582_a_loose_uninstall_offers_also_delete_unticked_and_ticked_its_question_names_the_folders()
     {
         var host = new FakeHost();
         var keys = KeysOf(At<SettingsSubmenu>(host, "uninstall"));
-        Assert.Equal(["uninstall/what", "-", "uninstall/data", "uninstall/data/what", "uninstall/data/folders", "-", "uninstall/now"], keys);
+        Assert.Equal(["uninstall/data", "uninstall/now"], keys);
 
         var data = At<SettingsToggle>(host, "uninstall", "uninstall/data");
         Assert.False(data.On);
         Assert.Equal("Also delete my data", data.Text);
-        Assert.Empty(At<SettingsNote>(host, "uninstall", "uninstall/data/what").Text);
-        Assert.Empty(At<SettingsNote>(host, "uninstall", "uninstall/data/folders").Text);
+        Assert.Equal(Str.Shell_Uninstall_InstalledApps.Text(), At<SettingsCommand>(host, "uninstall", "uninstall/now").Confirm?.Detail);
 
         data.Set(true);
-        Assert.Equal(Str.SettingsMenu_UninstallDataGoes.Text(), At<SettingsNote>(host, "uninstall", "uninstall/data/what").Text);
-        Assert.Equal(
-            @"C:\Users\Alex\AppData\Roaming\Themia" + "\n" + @"C:\Users\Alex\AppData\Local\Themia",
-            At<SettingsNote>(host, "uninstall", "uninstall/data/folders").Text);
-
         var asked = Assert.IsType<SettingsConfirm>(At<SettingsCommand>(host, "uninstall", "uninstall/now").Confirm);
-        Assert.Contains(Str.SettingsMenu_UninstallDataGoes.Text(), asked.Detail, StringComparison.Ordinal);
+        Assert.Equal(
+            [Str.Shell_Uninstall_InstalledApps.Text(), Str.SettingsMenu_UninstallDataGoes.Text(), @"C:\Users\Alex\AppData\Roaming\Themia", @"C:\Users\Alex\AppData\Local\Themia"],
+            asked.Detail!.Split('\n'));
         Assert.Empty(host.FakeAbout.Uninstalled);
 
         asked.Done();
@@ -454,7 +445,7 @@ public sealed partial class SettingsMenuTests
         {
             Strings.SetLocale(Locale.Ar);
             Assert.Equal(english, Keys([SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.About(host)]));
-            Assert.Equal("حول Themia", SettingsMenu.About(host).Text);
+            Assert.Equal("إعادة تعيين كل الإعدادات…", At<SettingsCommand>(host, "backup", "backup/reset").Text);
         }
         finally
         {

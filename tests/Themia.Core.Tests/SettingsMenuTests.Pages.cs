@@ -1,6 +1,7 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Settings;
+using Themia.Core.Shell;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -34,28 +35,67 @@ public sealed partial class SettingsMenuTests
         Assert.Null(SettingsPages.Appearance(new FakeHost()).Sections[0].Lines.OfType<SettingsPreview>().Single().Name);
     }
 
+    /// <summary>[S-20310] The General page's six tabs, what stands on each, every section open.</summary>
     [Fact]
-    public void S2315_general_is_karpos_sections_general_desktop_services_themia_and_about()
+    public void S20310_general_is_six_tabs_whose_sections_stand_open()
     {
         var page = SettingsPages.General(new FakeHost());
+        IEnumerable<SettingsLine> On(string tab) => page.Sections.Where(s => page.Tabs.Single(t => t.Key == tab).Sections.Contains(s.Key)).SelectMany(s => s.Lines);
 
-        Assert.Equal(["page", SettingsMenu.Keys.DesktopHeading, SettingsMenu.Keys.ServicesHeading, SettingsMenu.Keys.ThemiaHeading, SettingsMenu.Keys.About], page.Sections.Select(s => s.Key));
-        Assert.Equal(Str.Common_General.Text(), page.Sections[0].Heading);
+        Assert.Equal(["General", "Updates", "Themia Pro", "Data", "Versions", "About"], page.Tabs.Select(t => t.Title));
+        Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.DesktopHeading, SettingsMenu.Keys.Formats], page.Tabs[0].Sections);
+        Assert.Equal(
+            ["startup", "language/display", "gameMode", "lockWidgets", "desktopIconSize", "desktopIconLayout", "language/clock", "language/weekStart", "language/temperature"],
+            On(SettingsMenu.Keys.General).Select(l => l.Key));
+        Assert.All(On(SettingsMenu.Keys.Online), l => Assert.IsType<SettingsSteps>(l));
+        Assert.Equal([SettingsMenu.Keys.Backup, SettingsMenu.Keys.Uninstall], page.Tabs[3].Sections);
 
-        // Karpo's General: Start with Windows, the language and its formats, then Themia's own switches; no Quit.
-        Assert.Equal(["startup", SettingsMenu.Keys.Language + "/display", SettingsMenu.Keys.Formats, "gameMode"], page.Sections[0].Lines.Select(l => l.Key));
-        Assert.Equal(["desktopIconSize", "desktopIconLayout", "lockWidgets"], page.Sections[1].Lines.Select(l => l.Key));
-        Assert.Equal([SettingsMenu.Keys.Online], page.Sections[2].Lines.Select(l => l.Key));
-        Assert.Equal([SettingsMenu.Keys.Pro, SettingsMenu.Keys.Backup, SettingsMenu.Keys.Uninstall], page.Sections[3].Lines.Select(l => l.Key));
+        // Nothing is folded away but the versions before this one.
+        Assert.All(page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>(), s => Assert.StartsWith("versions/", s.Key, StringComparison.Ordinal));
+        Assert.DoesNotContain(SettingsPages.Lines(page), l => l.Key.StartsWith(SettingsMenu.Keys.Motion, StringComparison.Ordinal));
+    }
 
-        // Karpo's levels are cards that open in place, one level, never a page of their own.
-        foreach (var card in page.Sections.Take(4).SelectMany(s => s.Lines).OfType<SettingsSubmenu>())
+    /// <summary>[S-20311] Every key of the page, a tab's and a section's too, opens the page on the tab it stands on.</summary>
+    [Fact]
+    public void S20311_every_way_in_opens_the_tab_its_row_stands_on()
+    {
+        var page = SettingsPages.General(new FakeHost());
+        static NavRow Row(SettingsLine line) => new(line.Key, SettingsRows.KindOf(line), line switch
         {
-            Assert.True(card.Card, card.Key);
-            Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(card));
+            SettingsSubmenu submenu => [.. submenu.Lines.Select(Row)],
+            SettingsChoice choice => [.. choice.Options.Select(Row)],
+            _ => [],
+        });
+        var drawn = new NavPage([.. page.Sections.Select(s => new NavSection(s.Key, [.. s.Lines.Select(Row)]))], [.. page.Tabs.Select(t => new NavTab(t.Key, t.Sections))]);
+
+        foreach (var tab in page.Tabs)
+        {
+            var sections = page.Sections.Where(s => tab.Sections.Contains(s.Key)).ToList();
+            string[] keys = [tab.Key, .. tab.Sections, .. sections.SelectMany(s => s.Lines).SelectMany(l => l is SettingsSubmenu inner ? [l.Key, .. inner.Lines.Select(i => i.Key)] : new[] { l.Key })];
+            foreach (var key in keys)
+            {
+                var path = SettingsPages.PathTo(page, key);
+                Assert.True(path is not null, key);
+                var nav = new PageNavigation();
+                nav.Enter(drawn, path!);
+                Assert.True(tab.Key == nav.ShownTab(drawn)?.Key, $"{key}: on {nav.Tab}, not {tab.Key}");
+            }
         }
 
-        Assert.DoesNotContain(SettingsPages.Lines(page), l => l.Key.StartsWith(SettingsMenu.Keys.Motion, StringComparison.Ordinal));
+        // What asks for a row by name today: the free limit's See plans, the import's question.
+        Assert.Equal([SettingsMenu.Keys.Pro], SettingsPages.PathTo(page, SettingsMenu.Keys.Pro));
+        Assert.Equal([SettingsMenu.Keys.Backup, SettingsMenu.Keys.BackupImport], SettingsPages.PathTo(page, SettingsMenu.Keys.BackupImport));
+    }
+
+    /// <summary>[S-20313] No text on the General page only explains: a note says how something stands or went, or is a version's.</summary>
+    [Fact]
+    public void S20313_no_note_of_the_general_page_only_explains()
+    {
+        var notes = SettingsPages.Lines(SettingsPages.General(new FakeHost())).OfType<SettingsNote>()
+            .Where(n => n.Text.Length > 0 && !n.Key.StartsWith("versions/", StringComparison.Ordinal));
+
+        Assert.Equal(["pro/status/detail"], notes.Select(n => n.Key));
+        Assert.DoesNotContain(SettingsPages.Lines(SettingsPages.General(new FakeHost())), l => l is SettingsReading { Text: "Open-Meteo" });
     }
 
     [Fact]
@@ -260,7 +300,7 @@ public sealed partial class SettingsMenuTests
             var host = world.Settings;
             SettingsLine[] roots =
             [
-                .. SettingsMenu.General(host), .. SettingsMenu.Desktop(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Language(host),
+                .. SettingsMenu.General(host), .. SettingsMenu.Desktop(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
                 SettingsMenu.OnlineUpdates(host), SettingsMenu.Motion(host), SettingsMenu.Backup(host), SettingsMenu.Pro(host), SettingsMenu.About(host),
             ];
             return roots.SelectMany(r => r is SettingsSubmenu s && !s.Page ? s.Lines : [r]).SelectMany(l => l is SettingsSubmenu { Card: true } c ? c.Lines : [l]);
@@ -288,7 +328,7 @@ public sealed partial class SettingsMenuTests
 
         var path = SettingsPages.PathTo(page, clock);
 
-        Assert.Equal(["page", SettingsMenu.Keys.Formats, clock], path);
+        Assert.Equal([SettingsMenu.Keys.Formats, clock], path);
         Assert.Equal(clock, SettingsPages.Find(page, path!)!.Key);
         Assert.Null(SettingsPages.PathTo(page, "nowhere"));
     }

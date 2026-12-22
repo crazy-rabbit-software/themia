@@ -37,8 +37,11 @@ public sealed partial class SettingsMenuTests
     /// <summary>[S-2374] The rules' own exceptions on the pages, each with why: not to be mended.</summary>
     private static readonly Dictionary<string, string> PagesExceptions = new(StringComparer.Ordinal)
     {
-        ["R4 General › Uninstall Themia"] = "a card of acts: its switch is a choice of the uninstall, no setting kept",
-        ["R14 General › Online updates › Mail, calendars and tasks"] = "whole beside its slider: the rule counts characters (--render editbar, page-*-general-online)",
+        ["R12 General › Reset all settings…"] = "last of its section: Uninstall Themia, a section of its own, stands under it on the Data tab",
+        ["R11 General › Reset all settings…"] = "the whole app's reset, not a section's: its words say so",
+        ["R8 General › 0.15.0 › Sun & Moon rebuilt around a day/night arc, with place search and a labelled sun path."] = "a released version's own words",
+        ["R8 General › 0.15.0 › Sun & Moon draws the sun's real path and keeps its times right around midnight."] = "a released version's own words",
+        ["R14 General › Mail, calendars and tasks"] = "whole beside its slider: the rule counts characters (--render editbar, page-*-general-online)",
         ["R20 Accounts › Mail server (IMAP) › Test connection"] = "the form's note above its buttons says what is missing",
         ["R20 Accounts › Mail server (IMAP) › Add"] = "the form's note above its buttons says what is missing",
         ["R20 Accounts › Calendar server (CalDAV) › Test connection"] = "the form's note above its buttons says what is missing",
@@ -95,9 +98,17 @@ public sealed partial class SettingsMenuTests
         return line.Marked || line.GlyphColour is not null || line.Picture is not null || line is SettingsHeading ? row : row with { Glyph = null };
     }
 
-    /// <summary>[S-2374] A page as the rules read it: each section's heading over its lines.</summary>
-    internal static IReadOnlyList<RuleRow> RuleRowsOf(SettingsPage page)
-        => [.. page.Sections.SelectMany(s => (s.Heading is { } heading ? [new RuleRow(heading, RuleKind.Heading)] : Array.Empty<RuleRow>()).Concat(s.Lines.Select(RuleRowOf)))];
+    /// <summary>
+    /// [S-2374] [S-20310] The levels of a page as the rules read them, one a tab (a page without tabs is one): each section's
+    /// heading over its lines, left out where the section opens on headings of its own (a version's kinds of notes).
+    /// </summary>
+    internal static IReadOnlyList<IReadOnlyList<RuleRow>> RuleLevelsOf(SettingsPage page)
+        => page.Tabs.Count == 0
+            ? [RuleRowsOf(page.Sections)]
+            : [.. page.Tabs.Select(t => RuleRowsOf(page.Sections.Where(s => t.Sections.Contains(s.Key))))];
+
+    private static IReadOnlyList<RuleRow> RuleRowsOf(IEnumerable<SettingsSection> sections)
+        => [.. sections.SelectMany(s => (s.Heading is { } heading && s.Lines[0] is not SettingsHeading ? [new RuleRow(heading, RuleKind.Heading)] : Array.Empty<RuleRow>()).Concat(s.Lines.Select(RuleRowOf)))];
 
     /// <summary>Every offence on every page of the edit bar, as a world with views and displays shows them.</summary>
     private static List<RuleOffence> PageOffences()
@@ -109,7 +120,7 @@ public sealed partial class SettingsMenuTests
             SettingsPages.Views(world.Views), SettingsPages.Appearance(world.Settings),
         };
 
-        var found = pages.SelectMany(page => MenuRules.Check(RuleRowsOf(page)).Select(o => o with { Path = page.Name + " › " + o.Path })).ToList();
+        var found = pages.SelectMany(page => RuleLevelsOf(page).SelectMany(MenuRules.Check).Select(o => o with { Path = page.Name + " › " + o.Path })).ToList();
         return found;
     }
 

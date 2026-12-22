@@ -446,6 +446,12 @@ internal sealed partial class PageView : ContentControl, IInputPage
             Children.Add(strip);
             sections = [.. model.Sections.Where(s => tab.Sections.Contains(s.Key))];
             first = true;
+
+            // [S-20311] A way in to the tab's first section, which its tab names, lands on the strip.
+            if (sections is [{ } leading, ..] && (leading.Heading is not { Length: > 0 } named || named == tabTitle))
+            {
+                strip.Tag = leading.Key + "#section";
+            }
         }
 
         foreach (var section in sections)

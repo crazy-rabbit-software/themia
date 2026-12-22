@@ -195,7 +195,7 @@ internal sealed partial class DesktopWindow
 
         public void Restore() => Host.LicenceMenu.Restore();
 
-        // ---- [S-3575] Back up & reset -------------------------------------------------------------
+        // ---- [S-3575] Data --------------------------------------------------------------------
 
         public string StatePath => Host.StatePath;
 
@@ -203,7 +203,7 @@ internal sealed partial class DesktopWindow
 
         public void Import() => Host.Backup.Import(surface.WindowId, confirm =>
         {
-            // [S-2351] Asked in place under Import settings, this display's menu open again at Back up & reset if it closed meanwhile.
+            // [S-2351] Asked in place under Import settings, this display's menu open again at its Data tab if it closed meanwhile.
             if (surface.SettingsOpenAt(SettingsMenu.Keys.Backup))
             {
                 Confirm(SettingsMenu.Keys.BackupImport, confirm);
@@ -218,7 +218,7 @@ internal sealed partial class DesktopWindow
 
         public void Reset() => Host.Backup.Reset();
 
-        // ---- [S-3580] About Themia ----------------------------------------------------------------
+        // ---- [S-3580] About -----------------------------------------------------------------------
 
         public string Version => AppInfo.Version;
 
