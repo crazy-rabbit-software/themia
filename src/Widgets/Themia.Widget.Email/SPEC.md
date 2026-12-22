@@ -15,7 +15,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
 `tests/Themia.Modules.Tests`; the ladder's are the kit's, `KitLinedTests`); the config's and the screens' are the module host's (`MailFeedTests`).
 
 - **[S-540]** `EmailConfig` keeps the classic wire names (`folder: inbox|sentitems|drafts|deleteditems|junkemail`,
-  `viewMode: list|compact|row`, `sortOrder: desc|asc`, `listFields`, `rowColumns`, `accountIds`).
+  `viewMode: list|compact|row`, `listFields`, `rowColumns`, `accountIds`).
   Every closed set is read leniently: an unknown or mistyped value becomes the default and is
   logged, never a throw that would refuse the state file. `WidgetConfig.Repair()` runs at load from
   `StateRepair.Repair`; for mail it keeps at least one row
@@ -25,11 +25,11 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   signed in. Its menu's Accounts block lists the signed-in mail accounts as switches under All accounts ([S-20030]) and
   opens ⚙ › Accounts ([S-7512], [S-3558]); no account is ever signed in from the widget. Folders: Inbox,
   Sent, Drafts, Deleted, Junk [S-12].
-- **[S-542]** The messages on the item base ([S-16971]); newest or oldest first over the same newest N [S-17]. No card
+- **[S-542]** The messages on the item base ([S-16971]); the newest N, newest first [S-17]. No card
   header ([S-12480]): the kit's status over the content's top end ([S-12481]) carries the kit's problem glyph ([S-7064]:
   one line per account that failed or needs signing in, a tap → Accounts where only the user can mend it) and a busy ring
   only for a refresh the user asked for. The card menu offers Refresh, Write email ([S-558]) and the five folders [S-20];
-  the style and the order are settings only ([S-1746]).
+  the style is a setting only ([S-1746]).
 - **[S-543]** *(Retired by [S-16971]: the subject, the account and the date are the item's parts, shown and ordered in the item
   base's one checklist ([S-16950]); the table's columns are those parts in that order; the preview is a switch.)*
 - **[S-6403]** *(Retired by [S-16971]: Mail's styles are the item base's arrangements; a stored `listFields`, `rowColumns` or

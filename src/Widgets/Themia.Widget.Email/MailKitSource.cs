@@ -108,7 +108,7 @@ internal sealed class MailKitSource : IKitSource, IDisposable
         var snapshot = _feed?.Snapshot ?? MailFeedSnapshot.Empty;
         var byId = accounts.ToDictionary(a => a.Id, StringComparer.Ordinal);
 
-        var messages = config.SortOrder == MailSortOrder.OldestFirst ? Enumerable.Reverse(snapshot.Messages).ToList() : snapshot.Messages;
+        var messages = snapshot.Messages;
         var items = new List<KitItem>(messages.Count);
         foreach (var message in messages)
         {

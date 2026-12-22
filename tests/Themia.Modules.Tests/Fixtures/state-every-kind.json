@@ -141,7 +141,6 @@
             "density": "Regular",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "sortOrder": "desc",
             "hiddenDetails": [
               "preview"
             ],

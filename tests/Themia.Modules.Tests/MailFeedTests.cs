@@ -84,21 +84,17 @@ public class MailFeedTests
     }
 
     [Fact]
-    public void S548_merge_takes_the_newest_n_then_orders_them()
+    public void S548_merge_takes_the_newest_n_newest_first()
     {
         var a = new[] { Message("a", "a1", Now.AddMinutes(-1)), Message("a", "a2", Now.AddHours(-5)) };
         var b = new[] { Message("b", "b1", Now.AddMinutes(-30)), Message("b", "b2", null), Message("b", "b3", Now.AddDays(-3)) };
 
-        var newest = MailList.Merge([a, b], 3, MailSortOrder.NewestFirst);
+        var newest = MailList.Merge([a, b], 3);
         Assert.Equal(["a1", "b1", "a2"], newest.Select(m => m.RawId));
 
-        // Oldest first is the same three, turned round — not the three oldest in the mailbox.
-        var oldest = MailList.Merge([a, b], 3, MailSortOrder.OldestFirst);
-        Assert.Equal(["a2", "b1", "a1"], oldest.Select(m => m.RawId));
-
         // Undated sorts last.
-        Assert.Equal("b2", MailList.Merge([a, b], 10, MailSortOrder.NewestFirst)[^1].RawId);
-        Assert.Empty(MailList.Merge([a, b], 0, MailSortOrder.NewestFirst));
+        Assert.Equal("b2", MailList.Merge([a, b], 10)[^1].RawId);
+        Assert.Empty(MailList.Merge([a, b], 0));
     }
 
     [Fact]
@@ -369,7 +365,6 @@ public class MailFeedTests
             AccountIds = ["w"],
             Folder = MailFolder.Junk,
             Style = Themia.Sdk.Items.ItemStyle.Table,
-            SortOrder = MailSortOrder.OldestFirst,
             PartOrder = [Themia.Sdk.Items.ItemPart.End, Themia.Sdk.Items.ItemPart.Title],
         };
         state.Views[0].Add(widget);
@@ -378,7 +373,6 @@ public class MailFeedTests
 
         Assert.Contains("\"folder\": \"junkemail\"", json, StringComparison.Ordinal);
         Assert.Contains("\"style\": \"table\"", json, StringComparison.Ordinal);
-        Assert.Contains("\"sortOrder\": \"asc\"", json, StringComparison.Ordinal);
         Assert.DoesNotContain("collectionId", json, StringComparison.Ordinal);
 
         var parsed = StateDocument.Parse(json);
@@ -394,7 +388,7 @@ public class MailFeedTests
     public void S540_unknown_values_fall_back_instead_of_refusing_the_file()
     {
         var document = StateWithMail("""
-            {"kind":"email","accountIds":"not-a-list","folder":"nonsense","style":7,"sortOrder":"sideways",
+            {"kind":"email","accountIds":"not-a-list","folder":"nonsense","style":7,
              "hiddenParts":["Note"]}
             """);
 
@@ -405,7 +399,6 @@ public class MailFeedTests
         var config = MailOf(parsed.State);
         Assert.Equal(MailFolder.Inbox, config.Folder);
         Assert.Equal(Themia.Sdk.Items.ItemStyle.List, config.Style);
-        Assert.Equal(MailSortOrder.NewestFirst, config.SortOrder);
         Assert.Empty(config.AccountIds!);
         Assert.Contains(parsed.Repairs, r => r.Contains("mail", StringComparison.Ordinal));
     }
