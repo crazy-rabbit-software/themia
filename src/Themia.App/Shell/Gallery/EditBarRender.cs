@@ -575,6 +575,8 @@ internal static partial class EditBarRender
             await SelectionShot(screen, ticker, layout, System.IO.Path.Combine(outDir, $"select-{theme}-{name}.png"), click, type, lines, scrollToEnd: name.EndsWith("-end", StringComparison.Ordinal)).ConfigureAwait(true);
         }
 
+        await AccountWidgetShots(screen, ticker, outDir, theme).ConfigureAwait(true);
+
         if (_case is null)
         {
             await AdapterShots(screen, ticker, outDir, theme).ConfigureAwait(true);

@@ -294,9 +294,9 @@ public sealed class NoticesBootTests : IDisposable
         Assert.Empty(calendar.CalendarColors);
 
         var tasks = Assert.IsType<TasksConfig>(Assert.Single(widgets, w => w.Kind == new WidgetId("tasks")).Config);
-        Assert.Equal(string.Empty, tasks.AccountId);
-        Assert.Equal(string.Empty, tasks.ListId);
-        Assert.Equal(string.Empty, tasks.LocalListId);
+        Assert.Empty(tasks.AccountIds);
+        Assert.Empty(tasks.Lists);
+        Assert.Empty(tasks.LocalListIds);
 
         // The note is made on first show, as for any new Notes widget.
         Assert.Null(Assert.IsType<NotesConfig>(Assert.Single(widgets, w => w.Kind == new WidgetId("notes")).Config).NoteId);

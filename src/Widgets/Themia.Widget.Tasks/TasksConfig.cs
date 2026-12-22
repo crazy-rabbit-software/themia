@@ -27,10 +27,10 @@ public enum TasksSetting
 /// [S-590] A task list: from a Microsoft or Google account through Themia's own sign-in, or a list
 /// kept on this PC.
 /// <para>
-/// Empty account and list ids are not "nothing chosen": they mean every account that holds tasks and each one's
+/// No account and no list named is not "nothing chosen": it means every account that holds tasks and each one's
 /// default list, merged ([S-18855], WR-107), so a widget dropped on the desktop of someone already signed in shows
 /// their tasks without a trip to settings. A named account that has since been signed out is <i>not</i>
-/// quietly swapped for another — that widget says so instead.
+/// quietly swapped for another: a widget that names no other says so instead.
 /// </para>
 /// </summary>
 public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListDensity, IHasParts<TasksPart>
@@ -61,12 +61,29 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     string? ISetupRule.SetupSentence => TasksStr.Tasks_Setup_Sentence.Text();
 
-    /// <summary>[S-2608] [S-18855] What the background sync keeps fresh for it: an empty account is every task account's list.</summary>
+    /// <summary>
+    /// [S-2608] [S-18855] What the background sync keeps fresh for it: each list of each account it names; over every account
+    /// each one's default list (an empty account and list), and the lists named besides.
+    /// </summary>
     public void AddInterests(InterestsBuilder interests)
     {
-        if (Source == TaskSource.Account)
+        if (Source == TaskSource.Local)
         {
-            interests.Of<TaskInterest>().Add(new TaskInterest(AccountId ?? string.Empty, ListId ?? string.Empty, ShowCompleted, interests.AccountInterval));
+            return;
+        }
+
+        void Add(string account, string list) => interests.Of<TaskInterest>().Add(new TaskInterest(account, list, ShowCompleted, interests.AccountInterval));
+        if (AccountIds.Count == 0)
+        {
+            Add(string.Empty, string.Empty);
+        }
+
+        foreach (var account in AccountIds.Count == 0 ? [.. Lists.Keys] : AccountIds)
+        {
+            foreach (var list in ListsOf(account).DefaultIfEmpty(string.Empty))
+            {
+                Add(account, list);
+            }
         }
     }
 
@@ -77,23 +94,77 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
 
     public TaskSource Source { get; set; } = TaskSource.Account;
 
-    /// <summary>[S-18855] The account, or empty for every account that holds tasks.</summary>
-    public string AccountId { get; set; } = string.Empty;
+    /// <summary>[S-18855] [S-20031] The accounts, or empty for every account that holds tasks.</summary>
+    public List<string> AccountIds { get; set; } = [];
 
     /// <summary>
-    /// [S-592] The list on that account, <see cref="TaskRules.TodayListId"/>, or empty for its default list. Under every
-    /// account ([S-18855]) only empty (each account's default list) or Today (each account's Today) are possible.
+    /// [S-592] [S-20040] The lists shown of an account, by its id: list ids, or <see cref="TaskRules.TodayListId"/> alone. An
+    /// account without an entry shows its default list.
     /// </summary>
-    public string ListId { get; set; } = string.Empty;
+    public Dictionary<string, List<string>> Lists { get; set; } = [];
 
-    /// <summary>[S-18857] Under every account: the account a typed task goes to, or empty for the first that takes tasks.</summary>
+    /// <summary>
+    /// [S-18857] Over several sources: where a typed task goes, an account or <see cref="TaskSources.ThisPc"/>; empty for the
+    /// first that takes tasks.
+    /// </summary>
     public string AddToAccountId { get; set; } = string.Empty;
 
     /// <summary>The list's name when it was picked: the header's title while the lists load.</summary>
     public string ListName { get; set; } = string.Empty;
 
-    /// <summary>[S-603] Which list on this PC, when <see cref="Source"/> is <see cref="TaskSource.Local"/>.</summary>
-    public string LocalListId { get; set; } = string.Empty;
+    /// <summary>[S-603] [S-20041] Which lists on this PC, where they are shown; empty for every one.</summary>
+    public List<string> LocalListIds { get; set; } = [];
+
+    /// <summary>[S-20031] The accounts and this PC as the Accounts block holds them; another choice starts another order.</summary>
+    [JsonIgnore]
+    public AccountChoice Choice
+    {
+        get => Source == TaskSource.Local ? new(false, [], true) : AccountChoice.Of(AccountIds) with { Own = Source == TaskSource.Both };
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            Source = !value.Own ? TaskSource.Account : value.Every || value.Ids.Count > 0 ? TaskSource.Both : TaskSource.Local;
+            AccountIds = [.. value.Ids];
+            ShowsAnother();
+        }
+    }
+
+    /// <summary>[S-598] It shows another list now: the hand order and the held title were the last one's.</summary>
+    public void ShowsAnother(string listName = "") => (TaskOrder, ListName) = ([], listName);
+
+    /// <summary>[S-20040] The lists named of an account; none is its default list.</summary>
+    public IReadOnlyList<string> ListsOf(string accountId) => Lists.TryGetValue(accountId, out var lists) ? lists : [];
+
+    /// <summary>[S-20040] Keep an account's lists; none takes the entry out.</summary>
+    public void SetLists(string accountId, List<string> lists)
+    {
+        ArgumentNullException.ThrowIfNull(lists);
+        if (lists.Count == 0)
+        {
+            Lists.Remove(accountId);
+        }
+        else
+        {
+            Lists[accountId] = lists;
+        }
+    }
+
+    /// <summary>[S-20041] The lists on this PC it shows, of the ones there are: those named, or every one; none where it shows none of this PC.</summary>
+    public IReadOnlyList<LocalTaskList> LocalShown(IReadOnlyList<LocalTaskList> pool)
+        => Source == TaskSource.Account ? [] : LocalListIds.Count == 0 ? pool : [.. pool.Where(l => LocalListIds.Contains(l.Id))];
+
+    /// <summary>
+    /// [S-20043] The one account list it shows (an empty list id its default), which has a hand order, a name to rename and a
+    /// picker; null where it merges several lists or shows this PC's.
+    /// </summary>
+    [JsonIgnore]
+    public (string AccountId, string ListId)? OneList
+        => Source == TaskSource.Account && AccountIds.Count == 1 && ListsOf(AccountIds[0]) is { Count: < 2 } lists
+            ? (AccountIds[0], lists.Count == 0 ? string.Empty : lists[0])
+            : null;
+
+    /// <summary>[S-20043] It merges several lists, sorted by due date; every account is always merged, one signed in or five.</summary>
+    public bool Merges(IReadOnlyList<LocalTaskList> pool) => Source == TaskSource.Local ? LocalShown(pool).Count > 1 : OneList is null;
 
     /// <summary>[S-595] List finished tasks alongside the open ones.</summary>
     public bool ShowCompleted { get; set; }
@@ -103,7 +174,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     public List<TasksPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-6074] [S-19002] Due dates exist only on an account's tasks.</summary>
-    bool IHasParts<TasksPart>.Offers(TasksPart part) => Source == TaskSource.Account;
+    bool IHasParts<TasksPart>.Offers(TasksPart part) => Source != TaskSource.Local;
 
     /// <summary>[S-610] A task added here, or one this widget has not seen before, goes to the top rather than the bottom.</summary>
     public bool NewOnTop { get; set; }
@@ -131,7 +202,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
 
     /// <summary>[S-6074] The due-date filter and importance rows: an account's tasks only (<see cref="Filter"/>).</summary>
     [JsonIgnore]
-    public IReadOnlyList<TasksSetting> ShownSettings => Source == TaskSource.Account
+    public IReadOnlyList<TasksSetting> ShownSettings => Source != TaskSource.Local
         ? [TasksSetting.DueFilter, TasksSetting.ImportantOnly]
         : [];
 
@@ -170,11 +241,11 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
         repairs.AddRange(PartRules.Repair<TasksPart, TasksParts>(this, "tasks"));
 
         // System.Text.Json writes a JSON null straight through a non-nullable string property.
-        AccountId ??= string.Empty;
-        ListId ??= string.Empty;
         AddToAccountId ??= string.Empty;
         ListName ??= string.Empty;
-        LocalListId ??= string.Empty;
+        AccountIds ??= [];
+        LocalListIds ??= [];
+        Lists ??= [];
         TextFilter ??= string.Empty;
 
         if (TextFilter.Length > TextFilterMax)
@@ -195,11 +266,23 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
             repairs.Add("a Tasks widget named an unknown source; it reads an account again");
         }
 
-        // [S-18855] A list is one account's: every account shows each one's default list or Today, never a named list.
-        if (Source == TaskSource.Account && AccountId.Length == 0 && ListId.Length > 0 && !TaskRules.IsToday(ListId))
+        var (accounts, local) = (TaskRules.CleanOrder(AccountIds), TaskRules.CleanOrder(LocalListIds));
+        if (accounts.Count != AccountIds.Count || local.Count != LocalListIds.Count)
         {
-            (ListId, ListName) = (string.Empty, string.Empty);
-            repairs.Add("a Tasks widget over every account named one account's list; it shows each account's default list again");
+            (AccountIds, LocalListIds) = (accounts, local);
+            repairs.Add("a Tasks widget's accounts or lists held blank or repeated entries");
+        }
+
+        // [S-20040] Today stands alone, and an entry with no list is no entry.
+        foreach (var (account, held) in Lists.ToList())
+        {
+            var lists = TaskRules.CleanOrder(held);
+            lists = lists.Any(TaskRules.IsToday) ? [TaskRules.TodayListId] : lists;
+            if (held is null || lists.Count == 0 || lists.Count != held.Count)
+            {
+                SetLists(account, lists);
+                repairs.Add("a Tasks widget's lists of an account held blank or repeated entries, or Today beside a list");
+            }
         }
 
         if (Rows != KitSizing.ClampRows(Rows) || !Enum.IsDefined(Density))
@@ -221,11 +304,11 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     public override WidgetConfig Clone() => new TasksConfig
     {
         Source = Source,
-        AccountId = AccountId,
-        ListId = ListId,
+        AccountIds = [.. AccountIds],
+        Lists = Lists.ToDictionary(p => p.Key, p => p.Value.ToList()),
         AddToAccountId = AddToAccountId,
         ListName = ListName,
-        LocalListId = LocalListId,
+        LocalListIds = [.. LocalListIds],
         ShowCompleted = ShowCompleted,
         HiddenParts = [.. HiddenParts ?? []],
         NewOnTop = NewOnTop,

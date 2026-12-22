@@ -24,7 +24,7 @@ internal sealed partial class TasksView : IWidgetSample
     {
         _config.Source = TaskSource.Local;
         _config.ShowCompleted = showCompleted;
-        _config.LocalListId = PreviewListId;
+        _config.LocalListIds = [PreviewListId];
         _local = new MemoryTaskLists([new LocalTaskList(PreviewListId, SampleTasks.ListName, tasks)]);
         _localListId = PreviewListId;
         Render();

@@ -92,7 +92,7 @@ public sealed class FixedItemKindsTests
             var grid = SizeFit.Grid(screen, scale);
             foreach (var density in new[] { Themia.Sdk.Items.ItemDensity.Compact, Themia.Sdk.Items.ItemDensity.Dense, Themia.Sdk.Items.ItemDensity.Regular })
             {
-                var config = new TasksConfig { Density = density, ListId = Themia.Core.Tasks.TaskRules.TodayListId };
+                var config = new TasksConfig { Density = density };
                 foreach (var card in Heights(config, screen, scale))
                 {
                     // KitChecks.Plan: the rows over the add row, from the card's top edge (the view less the card's inset).

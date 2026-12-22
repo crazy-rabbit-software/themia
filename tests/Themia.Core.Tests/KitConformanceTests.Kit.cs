@@ -124,18 +124,18 @@ public sealed partial class KitConformanceTests
     };
 
     /// <summary>
-    /// [S-7063] One Accounts submenu: a widget that lets the user choose among the signed-in accounts
-    /// (it reads <c>SettingsHost.AccountsWith</c> or the office source's accounts) builds the choice
-    /// with <c>KitMenuLines.Accounts</c> (directly, or through the SDK's <c>OfficeMenuLines</c>), never
-    /// its own switches, so every widget says "every account" the same way.
+    /// [S-7063] [S-20030] One Accounts block: a widget that lets the user choose among the signed-in accounts
+    /// (it reads <c>SettingsHost.AccountsWith</c>, the office source's or the task service's accounts) builds the choice
+    /// with <c>AccountMenuLines</c> (directly, or through the SDK's <c>OfficeMenuLines</c>), never
+    /// its own switches, so every widget says "All accounts" the same way.
     /// </summary>
     [Fact]
-    public void S7063_a_widget_that_chooses_accounts_builds_the_kits_accounts_submenu()
+    public void S7063_a_widget_that_chooses_accounts_builds_the_one_accounts_block()
     {
         var offending = RepoFiles.WidgetModules()
             .Where(dir => string.Concat(RepoFiles.CSharp(dir).Select(Code)) is var code
-                && (code.Contains("SettingsHost.AccountsWith(", StringComparison.Ordinal) || code.Contains("SettingsHost.Office", StringComparison.Ordinal))
-                && !code.Contains("KitMenuLines.Accounts(", StringComparison.Ordinal)
+                && (code.Contains("SettingsHost.AccountsWith(", StringComparison.Ordinal) || code.Contains("SettingsHost.Office", StringComparison.Ordinal) || code.Contains("SettingsHost.Tasks", StringComparison.Ordinal))
+                && !code.Contains("AccountMenuLines.", StringComparison.Ordinal)
                 && !code.Contains("OfficeMenuLines.", StringComparison.Ordinal))
             .Select(Path.GetFileName)
             .ToList();

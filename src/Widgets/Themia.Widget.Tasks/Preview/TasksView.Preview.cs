@@ -21,7 +21,7 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class TasksView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "few", "empty", "done", "stale", "failed", "nolocal", "caldav", "adding", "typing", "renaming", "search", "searching", "searchClosed", "title", "every"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "few", "empty", "done", "stale", "failed", "nolocal", "caldav", "adding", "typing", "renaming", "search", "searching", "searchClosed", "title", "every", "everyPc"];
 
     /// <summary>Words wider than any row, typed into a box: they scroll in it, never wrap it taller.</summary>
     private const string LongWords = "Pick up the parcel from the post office before it closes at six";
@@ -34,10 +34,21 @@ internal sealed partial class TasksView : IWidgetPreviewState
             return Task.CompletedTask;
         }
 
+        // [S-20042] The accounts and a list on this PC, merged.
+        if (state == "everyPc")
+        {
+            ShowEverySample();
+            _config.Source = TaskSource.Both;
+            _config.LocalListIds = [];
+            _local = new MemoryTaskLists([new LocalTaskList("pc", "Shopping", [new("p1", "Buy milk", false), new("p2", "Bring the bottles back", false)])]);
+            Render();
+            return Task.CompletedTask;
+        }
+
         if (state == "nolocal")
         {
             _config.Source = TaskSource.Local;
-            _config.LocalListId = "gone";
+            _config.LocalListIds = ["gone"];
             _feed = null;
             _local = new MemoryTaskLists([]);
             _localListId = null;
@@ -51,8 +62,8 @@ internal sealed partial class TasksView : IWidgetPreviewState
             string Day(int days) => TaskStamp.OfDay(today.AddDays(days)).Wire();
 
             _config.Source = TaskSource.Account;
-            _config.AccountId = "preview-account";
-            _config.ListId = "preview-account-list";
+            _config.AccountIds = ["preview-account"];
+            _config.SetLists("preview-account", ["preview-account-list"]);
             _config.ListName = "Household";
             _config.ShowCompleted = true;
             _local = null;
@@ -75,8 +86,8 @@ internal sealed partial class TasksView : IWidgetPreviewState
         if (state is "stale" or "failed")
         {
             _config.Source = TaskSource.Account;
-            _config.AccountId = "preview-account";
-            _config.ListId = "preview-account-list";
+            _config.AccountIds = ["preview-account"];
+            _config.SetLists("preview-account", ["preview-account-list"]);
             _config.ListName = "Errands";
             _config.ShowCompleted = false;
             _local = null;
@@ -175,8 +186,8 @@ internal sealed partial class TasksView : IWidgetPreviewState
         _local = null;
         _localListId = null;
         _config.Source = TaskSource.Account;
-        _config.AccountId = string.Empty;
-        _config.ListId = string.Empty;
+        _config.AccountIds = [];
+        _config.Lists = [];
         _config.ShowCompleted = false;
 
         AccountRead Read(TaskAccount account, string listId, string listName, IReadOnlyList<TaskItem> tasks)
