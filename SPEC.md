@@ -15265,6 +15265,9 @@ module's `FenceTests`.
   so the surface tells the fence (`IWidgetHoldsIcons.HoverHeld`, `HeadRoll.Hover`), whose hover rule ([S-20163]) does the rest: open, it
   makes room as any open fence; the icon carried off it, it rolls up again. The fence the icon was taken from stays open, as
   for any drag begun in it. Not in edit mode, as the hover itself. `--check desk-select`.
+- **[S-20454]** **What is carried holds nothing open** (`HeadPeek.Carried`): a widget that opened under a held icon is not kept open by the
+  drag that carries it (its button is down all the while, and the desktop says a drag runs); carried off, let go or given up with
+  Escape, it rolls up, and its card taken away mid-drag keeps nothing of it. Tests `RollUpsTests.S20454_`.
 - **[S-20463]** **On a rolled-up title bar the held item is an icon, never a row**: the bar shows its items by their icons, so the held
   one wears the fence's colours as Icon only at the fence's icon size, whatever its list type and item style (`DesktopLook.OnTitle`;
   a List, which has no icon size, the small icon), and no name. It stands under the pointer by the part it was taken
