@@ -22,13 +22,6 @@
   "widgetsB.settings.habits.everyHour": "Каждый час",
   "widgetsB.settings.habits.everyMonth": "Каждый месяц",
   "widgetsB.settings.habits.everyWeek": "Каждую неделю",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} привычка",
-    "few": "{count} привычки",
-    "many": "{count} привычек",
-    "other": "{count} привычки"
-  },
-  "widgetsB.settings.habits.interval.desc": "Минут в интервале, от {min} до {max}",
   "widgetsB.settings.habits.list": "Список привычек",
   "widgetsB.settings.habits.listsUnavailable": "Списки привычек недоступны.",
   "widgetsB.settings.habits.noLists": "На этом ПК пока нет списков привычек.",

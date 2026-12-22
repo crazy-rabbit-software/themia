@@ -52,15 +52,17 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   and `history`, **History**; how many
   periods of history is the card's ([S-14410]: no History line). Then Appearance ([S-3723]),
   **Habit list** (the list shown at the end of its line; its submenu: the lists on this PC as a
-  choice of one, each with its habit count, the pool's problem or "no lists" as a note; then
-  Rename… and Delete this list for the list shown, and Add a list, which creates one and shows it;
+  choice of one, the pool's problem or "no lists" as a note; then
+  the name in its box and Delete this list for the list shown ([S-20375]), and Add a list, which creates one and shows it;
   deleting is always confirmed, empty or not, original S-24, "Delete this list?" with what goes under it ([S-3727]); all
-  greyed while the pool is read-only; without a pool a note says the lists are not available),
+  greyed while the pool is read-only, saying why; without a pool a note says the lists are not available),
   under a divider **Resets** (Every hour / day / week / month, Custom interval) and **Interval**
-  (custom only, typed and read by `HabitCadence.TryParseMinutes`, its reason under the box), and
+  (custom only, a length with its unit, 1 minute to a day, [S-20375]), and
   under another the data folder ([S-1430]): the list, its period and its file stand apart (user
   request 2026-10-19). The list and the resets are the habit widgets' one set of lines (`HabitMenuLines`), the habit
   history's too. Renaming a list retitles every widget showing it. (Tests `HabitTrackerMenuTests`.)
+- **[S-20375]** **The habit lines by the one input of each** (WR-128; `HabitMenuLines`, the habit history's too): the shown list's name in a
+  box, the custom interval a length with its unit (root [S-20125]). Tests `HabitTrackerMenuTests.S1429_S20375_`.
 - **[S-6408]**, **[S-6409]**, **[S-6410]** *(Retired 2026-12-12, WR-85: "the style right now gives what it shows, but it
   should say how it shows it"; asked whether the habit tracker's styles become looks only too, the owner said "Yes, both".)*
   The tracker has no style: one look, the rows. What was the Checklist is the rows with both parts hidden ([S-11531]); what
@@ -73,8 +75,8 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   No ladder, no tiers: what a row shows is the config's at every size (`HabitLayout.Plan`).
 - **[S-20015]** **No Rows** (owner, 2026-12-22, WR-124: "the amount visible is always just dictated by the size of the
   container/widget."): a list of one kind (`IListLayout`) that stores no rows (`IKitRows`, root [S-19929]). Every habit is in
-  the list, the card's size decides how many are seen, and the add footer stays under them. Its **Lines** stay its own, shared
-  with no other list. A stored `rows` is an unknown key and is ignored. Tests `HabitSizingTests.S11530_S20015_`,
+  the list, the card's size decides how many are seen, and the add footer stays under them. Its **Lines** are every
+  list's one line, shared with the others of a selection (`KitMenuLines.Lines`, [S-2440]). A stored `rows` is an unknown key and is ignored. Tests `HabitSizingTests.S11530_S20015_`,
   `HabitTrackerMenuTests`.
 - **[S-11531]** **Its parts and their settings**, on the Layout tab (WR-85): the Details card's **Show streaks** (the run, a number,
   the part `streak`) and **History** (the history dots, the part `history`), each shown by default and hidden alone; both

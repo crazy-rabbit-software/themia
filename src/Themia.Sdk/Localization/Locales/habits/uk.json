@@ -22,13 +22,6 @@
   "widgetsB.settings.habits.everyHour": "Щогодини",
   "widgetsB.settings.habits.everyMonth": "Щомісяця",
   "widgetsB.settings.habits.everyWeek": "Щотижня",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} звичка",
-    "few": "{count} звички",
-    "many": "{count} звичок",
-    "other": "{count} звички"
-  },
-  "widgetsB.settings.habits.interval.desc": "Хвилин на вікно, від {min} до {max}",
   "widgetsB.settings.habits.list": "Список звичок",
   "widgetsB.settings.habits.listsUnavailable": "Списки звичок недоступні.",
   "widgetsB.settings.habits.noLists": "На цьому ПК ще немає списків звичок.",

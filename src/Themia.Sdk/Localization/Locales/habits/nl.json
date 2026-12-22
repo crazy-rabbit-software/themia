@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "Elk uur",
   "widgetsB.settings.habits.everyMonth": "Elke maand",
   "widgetsB.settings.habits.everyWeek": "Elke week",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} gewoonte",
-    "other": "{count} gewoonten"
-  },
-  "widgetsB.settings.habits.interval.desc": "Minuten per periode, {min} tot {max}",
   "widgetsB.settings.habits.list": "Gewoontelijst",
   "widgetsB.settings.habits.listsUnavailable": "Gewoontelijsten zijn niet beschikbaar.",
   "widgetsB.settings.habits.noLists": "Nog geen gewoontelijsten op deze pc.",

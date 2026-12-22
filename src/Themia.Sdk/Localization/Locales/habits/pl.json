@@ -22,13 +22,6 @@
   "widgetsB.settings.habits.everyHour": "Co godzinę",
   "widgetsB.settings.habits.everyMonth": "Co miesiąc",
   "widgetsB.settings.habits.everyWeek": "Co tydzień",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} nawyk",
-    "few": "{count} nawyki",
-    "many": "{count} nawyków",
-    "other": "{count} nawyku"
-  },
-  "widgetsB.settings.habits.interval.desc": "Minuty na okres, od {min} do {max}",
   "widgetsB.settings.habits.list": "Lista nawyków",
   "widgetsB.settings.habits.listsUnavailable": "Listy nawyków są niedostępne.",
   "widgetsB.settings.habits.noLists": "Na tym komputerze nie ma jeszcze list nawyków.",

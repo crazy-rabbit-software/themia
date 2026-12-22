@@ -21,12 +21,6 @@
   "widgetsB.settings.habits.everyHour": "Každou hodinu",
   "widgetsB.settings.habits.everyMonth": "Každý měsíc",
   "widgetsB.settings.habits.everyWeek": "Každý týden",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} návyk",
-    "few": "{count} návyky",
-    "other": "{count} návyků"
-  },
-  "widgetsB.settings.habits.interval.desc": "Minuty na období, {min} až {max}",
   "widgetsB.settings.habits.list": "Seznam návyků",
   "widgetsB.settings.habits.listsUnavailable": "Seznamy návyků nejsou k dispozici.",
   "widgetsB.settings.habits.noLists": "V tomto počítači zatím nejsou žádné seznamy návyků.",

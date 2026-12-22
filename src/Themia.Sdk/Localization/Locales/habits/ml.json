@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "ഓരോ മണിക്കൂറിലും",
   "widgetsB.settings.habits.everyMonth": "ഓരോ മാസവും",
   "widgetsB.settings.habits.everyWeek": "ഓരോ ആഴ്ചയും",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} ശീലം",
-    "other": "{count} ശീലങ്ങൾ"
-  },
-  "widgetsB.settings.habits.interval.desc": "ഓരോ ജാലകത്തിനും മിനിറ്റുകൾ, {min} മുതൽ {max} വരെ",
   "widgetsB.settings.habits.list": "ശീല ലിസ്റ്റ്",
   "widgetsB.settings.habits.listsUnavailable": "ശീല ലിസ്റ്റുകൾ ലഭ്യമല്ല.",
   "widgetsB.settings.habits.noLists": "ഈ PC-യിൽ ഇതുവരെ ശീല ലിസ്റ്റുകളില്ല.",

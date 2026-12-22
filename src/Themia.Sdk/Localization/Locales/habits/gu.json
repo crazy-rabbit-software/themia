@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "દર કલાકે",
   "widgetsB.settings.habits.everyMonth": "દર મહિને",
   "widgetsB.settings.habits.everyWeek": "દર અઠવાડિયે",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} આદત",
-    "other": "{count} આદતો"
-  },
-  "widgetsB.settings.habits.interval.desc": "પ્રતિ વિન્ડો મિનિટ, {min} થી {max}",
   "widgetsB.settings.habits.list": "આદત સૂચિ",
   "widgetsB.settings.habits.listsUnavailable": "આદત સૂચિઓ ઉપલબ્ધ નથી.",
   "widgetsB.settings.habits.noLists": "આ PC પર હજી કોઈ આદત સૂચિઓ નથી.",

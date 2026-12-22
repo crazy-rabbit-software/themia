@@ -19,10 +19,6 @@
   "widgetsB.settings.habits.everyHour": "ทุกชั่วโมง",
   "widgetsB.settings.habits.everyMonth": "ทุกเดือน",
   "widgetsB.settings.habits.everyWeek": "ทุกสัปดาห์",
-  "widgetsB.settings.habits.habitCount": {
-    "other": "{count} นิสัย"
-  },
-  "widgetsB.settings.habits.interval.desc": "นาทีต่อช่วง {min} ถึง {max}",
   "widgetsB.settings.habits.list": "รายการนิสัย",
   "widgetsB.settings.habits.listsUnavailable": "รายการนิสัยไม่พร้อมใช้งาน",
   "widgetsB.settings.habits.noLists": "ยังไม่มีรายการนิสัยบนพีซีเครื่องนี้",

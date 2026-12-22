@@ -21,7 +21,7 @@ internal static class HabitHistoryMenu
         ArgumentNullException.ThrowIfNull(config);
 
         // [S-19222] A grid per habit under its name, or one for the list.
-        menu.Lines.Add(menu.Toggle(null, HabitHistoryStr.HabitHistory_PerHabit.Text(), config.PerHabit, on => config.PerHabit = on));
+        menu.Lines.Add(menu.Toggle(Glyphs.GridLayout, HabitHistoryStr.HabitHistory_PerHabit.Text(), config.PerHabit, on => config.PerHabit = on));
 
         menu.Lines.Add(HabitMenuLines.Lists(menu, config.ListId, id => config.ListId = id, pool));
         HabitMenuLines.Cadence(menu, config.Cadence, value => config.Period = value, minutes => config.CustomMinutes = minutes);

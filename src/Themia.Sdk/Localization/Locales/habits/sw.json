@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "Kila saa",
   "widgetsB.settings.habits.everyMonth": "Kila mwezi",
   "widgetsB.settings.habits.everyWeek": "Kila wiki",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "Zoea {count}",
-    "other": "Mazoea {count}"
-  },
-  "widgetsB.settings.habits.interval.desc": "Dakika kwa kila kipindi, {min} hadi {max}",
   "widgetsB.settings.habits.list": "Orodha ya mazoea",
   "widgetsB.settings.habits.listsUnavailable": "Orodha za mazoea hazipatikani.",
   "widgetsB.settings.habits.noLists": "Bado hakuna orodha za mazoea kwenye Kompyuta hii.",

@@ -19,10 +19,6 @@
   "widgetsB.settings.habits.everyHour": "နာရီတိုင်း",
   "widgetsB.settings.habits.everyMonth": "လတိုင်း",
   "widgetsB.settings.habits.everyWeek": "ရက်သတ္တပတ်တိုင်း",
-  "widgetsB.settings.habits.habitCount": {
-    "other": "အလေ့အထ {count} ခု"
-  },
-  "widgetsB.settings.habits.interval.desc": "ကြားကာလတစ်ခုလျှင် မိနစ်၊ {min} မှ {max}",
   "widgetsB.settings.habits.list": "အလေ့အထ စာရင်း",
   "widgetsB.settings.habits.listsUnavailable": "အလေ့အထ စာရင်းများ မရနိုင်ပါ။",
   "widgetsB.settings.habits.noLists": "ဤ PC ပေါ်တွင် အလေ့အထ စာရင်း မရှိသေးပါ။",
