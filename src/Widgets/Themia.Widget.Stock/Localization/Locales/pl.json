@@ -7,6 +7,5 @@
   "widgetsA.catalog.stocks.description": "Notowania i kryptowaluty z wykresem",
   "widgetsC.stocks.holding.amount": "Posiadane: {amount}",
   "widgetsC.stocks.phaseTooltip": "{phase}. {zone}",
-  "widgetsC.stocks.settings.holding.label": "Posiadana liczba",
-  "widgetsC.stocks.settings.holding.refused": "Wpisz liczbę {zero} lub większą, np. {example}"
+  "widgetsC.stocks.settings.holding.label": "Posiadana liczba"
 }

@@ -16,8 +16,6 @@ public sealed class StockMenuTests
 
     private int _saves;
 
-    private WidgetTextAsk? _asked;
-
     private WidgetMenuLines Build(StockConfig config, params SymbolHit[] hits)
     {
         var lines = new WidgetMenuLines(() => _saves++);
@@ -140,22 +138,41 @@ public sealed class StockMenuTests
     }
 
     [Fact]
-    public void S2776_a_holding_is_refused_unless_it_is_an_amount_and_empty_clears_it()
+    public void S2776_S20466_a_holding_is_a_number_box_a_share_a_press_typed_to_eight_decimals()
     {
-        Assert.NotNull(StockMenu.HoldingRefusal("lots"));
-        Assert.NotNull(StockMenu.HoldingRefusal("-3"));
-        Assert.Null(StockMenu.HoldingRefusal("12"));
-        Assert.Null(StockMenu.HoldingRefusal(string.Empty));
-
         var config = new StockConfig { Symbol = "MSFT" };
-        _asked = Typed.Ask(Build(config).Lines.Single(l => l.Text == StockStr.WidgetsC_Stocks_Settings_Holding_Label.Text()));
-        _asked!.Done("12");
-        Assert.Equal(12, config.SharesOwned);
-        Assert.Equal(1, _saves);
+        SettingsSlider Line() => Assert.IsType<SettingsSlider>(Build(config).Lines.Single(l => l.Text == StockStr.WidgetsC_Stocks_Settings_Holding_Label.Text()));
+        void Type(string typed) => Themia.Sdk.WinUI.Typed.Ask(Line()).Done(typed);
 
-        _asked = Typed.Ask(Build(config).Lines.Single(l => l.Text == StockStr.WidgetsC_Stocks_Settings_Holding_Label.Text()));
-        _asked!.Done(string.Empty);
+        Assert.True(Line().Free);
+        Assert.Equal("0", Line().Shown);
+
+        Type("12.5");
+        Assert.Equal(12.5, config.SharesOwned);
+
+        // A press of + is a whole share more, the part kept.
+        var box = ((SettingsLine)Line()).Slider!;
+        box.Commit(box.Value!.Value + box.Step);
+        Assert.Equal(13.5, config.SharesOwned);
+
+        Type("0.12345678");
+        Assert.Equal(0.12345678, config.SharesOwned);
+        Type("123456789.12");
+        Assert.Equal(123456789.12, config.SharesOwned);
+        Assert.Equal(4, _saves);
+
+        // What is no amount is put back, never read as some other one.
+        foreach (var refused in new[] { "lots", "-3", "1,000", "5 shares" })
+        {
+            Assert.NotNull(Themia.Sdk.WinUI.Typed.Ask(Line()).Refuse(refused));
+            Type(refused);
+        }
+
+        Assert.Equal(123456789.12, config.SharesOwned);
+
+        // Empty is no holding.
+        Type(string.Empty);
         Assert.Null(config.SharesOwned);
-        Assert.Equal(2, _saves);
+        Assert.Equal(5, _saves);
     }
 }

@@ -7,6 +7,5 @@
   "widgetsA.catalog.stocks.description": "Actions et cryptos, avec mini-graphique",
   "widgetsC.stocks.holding.amount": "{amount} détenus",
   "widgetsC.stocks.phaseTooltip": "{phase}. {zone}",
-  "widgetsC.stocks.settings.holding.label": "Quantité détenue",
-  "widgetsC.stocks.settings.holding.refused": "Saisissez une quantité de {zero} ou plus, par ex. {example}"
+  "widgetsC.stocks.settings.holding.label": "Quantité détenue"
 }
