@@ -58,6 +58,13 @@ public sealed class FileQueryModule : IWidgetModule
         lines.Add(menu.Toggle(Glyphs.FolderOpen, FolderStr.FileQuery_Subfolders.Text(), query.Subfolders, on => query.Subfolders = on));
         lines.Add(query.HasFolder && !query.HasPattern ? WidgetMenuLines.SetsUp(files) : files);
         lines.Add(menu.Toggle(Glyphs.Hidden, FolderStr.WidgetsB_Folder_ShowHiddenItems.Text(), query.ShowHidden, on => query.ShowHidden = on));
+
+        // [S-20218] The order, on Content as in every list that sorts.
+        if (FileListMenu.Sort(menu, query) is { } sort)
+        {
+            lines.Add(sort);
+        }
+
         lines.Add(SettingsLine.Separator);
         lines.Add(FileListMenu.OpenWith(menu, query));
     }

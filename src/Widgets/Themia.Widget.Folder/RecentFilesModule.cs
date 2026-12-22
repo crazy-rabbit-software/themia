@@ -43,6 +43,13 @@ public sealed class RecentFilesModule : IWidgetModule
         var recent = (RecentFilesConfig)config;
         FileListMenu.StyleLines(menu, recent);
         menu.Lines.Add(WidgetMenuLines.Note(FolderStr.RecentFiles_Source.Text()));
+
+        // [S-20218] The order, on Content as in every list that sorts.
+        if (FileListMenu.Sort(menu, recent) is { } sort)
+        {
+            menu.Lines.Add(sort);
+        }
+
         menu.Lines.Add(FileListMenu.OpenWith(menu, recent));
     }
 }
