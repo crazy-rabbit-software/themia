@@ -511,6 +511,7 @@
             "kind": "weatherForecast",
             "hiddenDetails": [],
             "style": "table",
+            "density": "Regular",
             "locationName": "",
             "useDeviceLocation": false,
             "hiddenParts": [

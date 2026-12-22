@@ -33,6 +33,13 @@ public sealed class ListDensityKindsTests
     {
         var config = kind.CreateDefault();
         ((IListDensity)config).Density = density;
+        if (config is WeatherForecastConfig forecast)
+        {
+            // A new forecast is a table: its List holds the density, five days on a new card.
+            forecast.Style = ForecastStyle.List;
+            return kind.Sizing(config).Natural.Height / WeatherForecastConfig.DefaultDays;
+        }
+
         Assert.True(((IListDensity)config).OffersDensity, $"{kind.Id} in {density} offers no density");
         if (config is FolderConfig folder)
         {
@@ -58,7 +65,7 @@ public sealed class ListDensityKindsTests
     {
         var kinds = Kinds();
         Assert.Equal(
-            ["clipboard", "contacts", "email", "folder", "meetings", "notifications", "recentFiles", "rss", "tasks"],
+            ["clipboard", "contacts", "email", "folder", "meetings", "notifications", "recentFiles", "rss", "tasks", "weatherForecast"],
             kinds.Select(k => k.Id.Value));
 
         foreach (var density in Enum.GetValues<ItemDensity>())
@@ -77,6 +84,7 @@ public sealed class ListDensityKindsTests
     }
 
     [Theory]
+    [InlineData("weatherForecast", ItemDensity.Regular)]
     [InlineData("rss", ItemDensity.Dense)]
     [InlineData("email", ItemDensity.Dense)]
     [InlineData("notifications", ItemDensity.Dense)]

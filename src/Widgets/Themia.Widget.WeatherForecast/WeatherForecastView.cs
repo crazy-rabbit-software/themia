@@ -20,8 +20,8 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// The next few days, from open-meteo's daily block ([S-6163], [S-16974]): on the item base (<see cref="ItemList"/>) as a table
-/// (what Rows was: the sky, the day, the range bar, "low high", aligned on every row), a row list (what Columns was), a grid, a
-/// list or a column list, every fetched day laid at its one size and scrolled to by whole days ([S-16591], [S-16955]); or as
+/// (what Rows was: the sky, the day, the range bar, "low high", aligned on every row), a horizontal list (what Columns was), a grid
+/// or a list in its density, every fetched day laid at its one size and scrolled to by whole days ([S-16591], [S-16955]); or as
 /// the temperature curve, the forecast's own chart (the Chart block).
 /// <para>
 /// [S-11145] The days are the card's in every style and at every size; the base and the curve's plan only share the box
@@ -97,7 +97,6 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         _days = new LinkLights<DateLink>(_links, LinkTopics.HoveredDate, LinkTopics.SelectedDate);
         _list = new ItemList(host)
         {
-            Cells = ForecastItems.Cells,
             // [S-16939] WR-92: a click on a day the list does not take opens the forecast's source, so a day lights.
             CardOpens = () => Opens is not null,
             PartTitle = part => ForecastItems.PartName(part, Strings.Current),
@@ -181,7 +180,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
             // card's Set up message ([S-1862]). Else the style's face stays, the days from today with nothing read ("--").
             _unread = ForecastDefaults.Unread(DateOnly.FromDateTime(DateTime.Now), WeatherForecastConfig.MostDays);
             _problems = [];
-            var stated = ForecastItems.Arrangement(_config.Style) is not null
+            var stated = _config.Arrangement is not null
                 ? OnlineParts.State(_feed.Status, Glyphs.Weather, _feed.Refresh)
                 : OnlineParts.Fault(_feed.Status, Glyphs.Weather, _feed.Refresh);
             if (stated is not null)
@@ -221,7 +220,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         }
 
         var style = _config.Style;
-        var arrangement = ForecastItems.Arrangement(style);
+        var arrangement = _config.Arrangement;
         var area = _area;
 
         // [S-16441] WR-54: a stale forecast's lines on the kit's status at the top end, in every style; the face stays whole.
@@ -279,6 +278,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         var locale = Strings.Current;
         var items = days.Select(day => ForecastItems.Item(day, style, today, coldest, warmest, _config.DrawsPrecipitation, locale)).ToList();
         _list.Arrangement = arrangement;
+        _list.Cells = _config.Cells();
         _list.Gap = _config.Gap;
         _list.Titles = _config.ColumnTitles;
         _list.Size(area);

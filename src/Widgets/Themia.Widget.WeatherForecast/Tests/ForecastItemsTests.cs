@@ -86,26 +86,50 @@ public sealed class ForecastItemsTests
     }
 
     [Fact]
-    public void S18780_the_lists_days_are_the_row_item_and_the_thin_row_item_at_their_own_heights()
+    public void S18780_S20020_the_lists_days_are_the_rows_of_its_density_at_their_own_heights()
     {
-        // WR-19: the List's rows 60 and the Column list's 30, as every list's of their density; before, the range bar under
+        // WR-19: a Regular row 60, a Dense one 40 and a Compact one 30, as every list's of their density; before, the range bar under
         // the row made them 80 and 40.
         var list = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.List });
         Assert.Equal((300.0, 5 * ItemLayout.RowNatural(ItemDensity.Regular)), (list.Natural.Width, list.Natural.Height));
         Assert.Equal(60.0, ItemLayout.RowNatural(ItemDensity.Regular));
-        var thin = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.ColumnList });
+        var thin = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.List, Density = ItemDensity.Compact });
         Assert.Equal(5 * 30.0, thin.Natural.Height);
+        var dense = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.List, Density = ItemDensity.Dense });
+        Assert.Equal(5 * 40.0, dense.Natural.Height);
 
         // The range bar is the row base's bar part, under the figures at the day's end, every end one width (WR-21).
-        foreach (var style in new[] { ForecastStyle.List, ForecastStyle.ColumnList })
-        {
-            var shape = ForecastItems.Shape(style, [], precipitation: true);
-            Assert.Equal((true, false, true), (shape.AtValue, shape.Under, shape.Even));
-        }
+        var shape = ForecastItems.Shape(ForecastStyle.List, [], precipitation: true);
+        Assert.Equal((true, false, true), (shape.AtValue, shape.Under, shape.Even));
 
         // The table, the row list and the grid keep their own.
         Assert.False(ForecastItems.Shape(ForecastStyle.Table, [], true).Even);
         Assert.True(ForecastItems.Shape(ForecastStyle.RowList, [], true).Under);
+    }
+
+    [Fact]
+    public void S20020_a_style_is_a_kind_of_list_with_the_days_own_cells_and_the_curve_is_none()
+    {
+        (ForecastStyle Style, ItemStyle? Kind)[] kinds =
+        [
+            (ForecastStyle.Table, ItemStyle.Table), (ForecastStyle.RowList, ItemStyle.RowList), (ForecastStyle.Curve, null),
+            (ForecastStyle.Grid, ItemStyle.Grid), (ForecastStyle.List, ItemStyle.List),
+        ];
+        Assert.Equal(Enum.GetValues<ForecastStyle>(), kinds.Select(k => k.Style));
+        foreach (var (style, kind) in kinds)
+        {
+            // Only a List reads the density.
+            var config = new WeatherForecastConfig { Style = style, Density = ItemDensity.Compact };
+            Assert.Equal(kind, ((IListLayout)config).ListKind);
+            Assert.Equal(kind == ItemStyle.List ? ItemStyle.ColumnList : kind, config.Arrangement);
+            Assert.Equal(kind == ItemStyle.List, ((IListDensity)config).OffersDensity);
+            Assert.Same(ForecastItems.Cells, config.Cells());
+        }
+
+        var wild = new WeatherForecastConfig { Density = (ItemDensity)9 };
+        Assert.NotEmpty(wild.Repair());
+        Assert.Equal(ItemDensity.Regular, wild.Density);
+        Assert.Equal(ItemDensity.Dense, ((WeatherForecastConfig)new WeatherForecastConfig { Density = ItemDensity.Dense }.Clone()).Density);
     }
 
     [Fact]

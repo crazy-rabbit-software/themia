@@ -14,8 +14,8 @@ namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-2860] [S-16974] The forecast widget's options, all on its page ([S-3719]): Appearance ([S-3723]), the location's search
-/// ([S-3722]); its precipitation a detail's card under its looks ([S-19016]); on the item base's styles what a day shows (its parts in order: the table's
-/// columns) and the gap or the table's column titles. How many days is the card's ([S-14410]): no line sets it.
+/// ([S-3722]) and the gap between days; on the Layout tab every list's lines under its List type ([S-20021]), then its
+/// precipitation, a detail's card ([S-19016]). How many days is the card's ([S-14410]): no line sets it.
 /// </summary>
 internal static class WeatherForecastMenu
 {
@@ -24,22 +24,22 @@ internal static class WeatherForecastMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        // The look (Style, Appearance), then behind a divider each: the place; what each day shows. [S-14410] How many
-        // days is the card's: what its box holds, never stored ([S-14502]).
+        // [S-14410] How many days is the card's: what its box holds, never stored ([S-14502]).
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, config));
+
+        // [S-20021] The Layout tab: every list's (root [S-19927]).
+        var locale = Strings.Current;
+        ListLayoutLines.Add(menu, config, ForecastItems.Parts, part => ForecastItems.PartName(part, locale));
+
         // [S-19016] Its precipitation is its detail, in the Details card under its looks (the grid offers none).
         Themia.Sdk.WinUI.Parts.PartLines.Add<ForecastDetail, ForecastDetails>(menu, config);
-        menu.Lines.Add(SettingsLine.Separator);
-        if (ForecastItems.Arrangement(config.Style) is not { } style)
-        {
-            return;
-        }
 
-        var locale = Strings.Current;
-        menu.Lines.Add(ItemMenuLines.Parts(menu, config, ForecastItems.Parts, name: part => ForecastItems.PartName(part, locale)));
-        menu.Lines.Add(ItemLayout.TakesGap(style)
-            ? ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value)
-            : menu.Toggle(Glyphs.View, Str.Items_ColumnTitles.Text(), config.ColumnTitles, on => config.ColumnTitles = on));
+        // [S-16673] The gap between days; a table and the curve have none.
+        if (config.Arrangement is { } style && ItemLayout.TakesGap(style))
+        {
+            menu.Lines.Add(SettingsLine.Separator);
+            menu.Lines.Add(ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value));
+        }
     }
 }

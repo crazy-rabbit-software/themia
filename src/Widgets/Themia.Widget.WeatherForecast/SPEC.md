@@ -16,8 +16,8 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
 (its own `WeatherForecastStr`, 30 languages, its style names included). Tests: `Tests/` (run by
 `tests/Themia.Modules.Tests`).
 
-- **[S-724]** The forecast's look is its style ([S-6163]): the item base's arrangements (Table, the default; Row list; Grid;
-  List; Column list) or the temperature curve. Without a forecast the style keeps its days from today, "--" and the unknown
+- **[S-724]** The forecast's look is its style ([S-6163]): a kind of list (Table, the default; Horizontal list; Grid;
+  List) or the temperature curve. Without a forecast the style keeps its days from today, "--" and the unknown
   sky, why as their tooltip ([S-12813], `ForecastDefaults.Unread`).
 - **[S-725]** Table (what Rows was, owner 2026-11-23: "the current weather forecast row view will be the new table view"): a
   row a day, its parts in the item base's aligned columns ([S-16945], [S-16956]): the day's sky glyph as its 16 lead, the
@@ -26,15 +26,15 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   chance and amount ("Light rain · 80% · 4.2 mm", the precipitation on) is the **Conditions** part, a column of its own
   where shown (what was the second line, [S-11147]). The parts and their order are the page's ([S-16950]); column titles
   are off by default.
-- **[S-726]** Row list (what Columns was): the days side by side in columns of 60 from the card's left edge, from its top
+- **[S-726]** Horizontal list (`rowList`, the Row list until [S-20020]; what Columns was): the days side by side in columns of 60 from the card's left edge, from its top
   edge to its foot ([S-16942]): the day, the sky's 32 glyph, the high, the range standing up in the room the parts leave,
   the low and, with the precipitation on, its amount at the foot, a line kept blank on a dry day so the columns line up.
 - **[S-727]** Today is its day's name in BodyStrong (rows, columns, the curve, the grid): no accent,
   no fill under it (the accent is for a selection, and today is not one, [S-6706]). Precipitation is
   text in the secondary role, never the accent: the amount ("0.3"), blank on a dry day.
 - **[S-6163]** The forecast's styles, `WeatherForecastConfig.Style` (`ForecastStyle`): **Table** ([S-725], the default),
-  **Row list** ([S-726]), **Temperature curve** ([S-6164]), **Grid** ([S-6171]), **List** and **Column list** (the item
-  base's, [S-16941], [S-16943]). A stored `rows` or `columns` is no style any more and loads as the default.
+  **Horizontal list** ([S-726]), **Temperature curve** ([S-6164]), **Grid** ([S-6171]) and **List** (the item base's rows in
+  their density, [S-20020]). A stored `rows`, `columns` or `columnList` is no style any more and loads as the default.
 - **[S-6164]** **Temperature curve** (`ForecastCurve`): the days as columns, each with its day and the
   sky's 16 glyph under it; under them one chart across the columns (the Chart block's series, [S-6717]):
   each day's high a point on its column's middle with its figure (Caption, primary) over it, joined by
@@ -55,8 +55,8 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   does not offer it. It is no one slot in every style, so it is a detail, not the note's part. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-6173]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page: Appearance ([S-3723]), then behind a divider each Location (the weather family's search, [S-3722], as the
-  current conditions', [S-6174]) its precipitation a detail in the Details card under its looks (`ForecastDetail`, [S-19016]; how many days is the
-  card's, [S-14410]: no Days line); the temperature unit and the update interval are ⚙'s, followed, no link row ([S-3590], [S-3749]). (Tests `WeatherForecastMenuTests`.)
+  current conditions', [S-6174]) and the gap between days; the Layout tab is a list's ([S-20021]), its precipitation a detail in the
+  Details card there (`ForecastDetail`, [S-19016]); how many days is the card's ([S-14410]: no Days line); the temperature unit and the update interval are ⚙'s, followed, no link row ([S-3590], [S-3749]). (Tests `WeatherForecastMenuTests`.)
 - **[S-2036]** A click on the card ([S-2000]) opens MSN Weather's forecast for the widget's place,
   in the UI language's market and the unit shown ([S-2006], `WeatherForecastModule.Opens`); nothing
   while it has no place (it shows Set up then).
@@ -70,7 +70,7 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
 - **[S-11146]** **Sizes** (`WeatherForecastLayout.Sizing`): the item base's in its arrangement ([S-16954]) with the days'
   measures (`ForecastItems.Cells`): the table a row of 30 a day under no titles (a new one 320 × 150), the row list a column
   of 60 a day at one height (190 with the rain, 170 without: its 184 and 164 in whole cells; a new one five, 300 wide), the grid cells of 80 × 100 (a new
-  one 3 × 2), the list and the column list the base's; the curve a 60 column a day from the card's left edge, the chart
+  one 3 × 2), the list the base's in its density; the curve a 60 column a day from the card's left edge, the chart
   80..232 (a new one 104) under the days' parts. Every style takes every grid cell; a resize stores no days ([S-14502]).
   Tests `ForecastItemsTests.S16974_S11146_`, `ForecastCurveTests.S11146_S14410_`.
 - **[S-11147]** *(Retired by [S-16974]: the table's second line is its **Conditions** part, shown or not and ordered in the
@@ -112,14 +112,14 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   too ... weather should not loose any features"): a day is an item (`ForecastItems.Item`) in every style but the curve:
   its sky the lead (in every state: a stale forecast's glyph is the kit's status at the top end, [S-16441]), the day the title (today strong), the range bar ([S-16949]: its empty track without figures, [S-16440]), and in
   the table and the lists the conditions under it and "low high" at its end, in the row list the high over the standing bar,
-  the low under it and the rain at its foot, in the grid the high beside the low. Its page: the place (the precipitation its detail's card under its looks, [S-19016]), then on the base's styles **Each item shows** (Sky, Day, Conditions, Range, Low and high in order: the table's
-  columns) and the gap or the table's column titles. A click on the card opens the forecast's page ([S-2036]); a day publishes
-  and lights its day on the view ([S-11924]). Tests `ForecastItemsTests`, `WeatherForecastMenuTests.S16974_`.
+  the low under it and the rain at its foot, in the grid the high beside the low. Its page: [S-20021] (a day's parts are Sky,
+  Day, Conditions, Range, Low and high in order: the table's columns). A click on the card opens the forecast's page ([S-2036]); a day publishes
+  and lights its day on the view ([S-11924]). Tests `ForecastItemsTests`.
 - **[S-18780]** **The lists' days are the row bases at their own heights** (docs/WIDGET-RULES.md WR-19, WR-21): in the List a
-  day is the row item (60 tall), in the Column list the thin row item (one line, 30), as every list of those densities; the
+  day is the row of its density ([S-20020]: Regular 60, Dense 40, Compact one line, 30), as every list of those densities; the
   range bar is the row base's bar part under the day's "low high" at its end, the figures centred over it, every day's
   end one width so the bars stand at one place (`ForecastItems.Shape`: the bar at the value, even ends, as the drives' and
-  the batteries' rows). A new List is 300 x 300, a new Column list 300 x 150. Before, the bar lay under the row and made
+  the batteries' rows). A new List is 300 x 300, a Compact one 300 x 150. Before, the bar lay under the row and made
   the rows 80 and 40 (natural 300 x 400). The table, the row list's day columns, the grid's 80 x 100 cell and the curve
   keep their shapes. Tests `ForecastItemsTests.S18780_`.
 - **[S-18781]** **A figure clears its line over its whole width** (WR-20: "Nothing is drawn over text"): the curve's high
@@ -130,6 +130,18 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
 - **[S-18782]** **The default reading shows whole** (WR-10): a day with neither figure read says "--" at its end in the table
   and the lists (`ForecastItems.LowHigh`), never "-- --", which its column cut to "--…" at every size. A day with one figure
   keeps both places ("-- 13°"). Tests `ForecastItemsTests.S16440_S16441_S18782_`.
+- **[S-20020]** **Its styles are kinds of list** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the other list
+  widgets as well."; root [S-19925]): Table, Horizontal list, Grid and List are the days in one kind of list each
+  (`IListLayout.ListKind`), the temperature curve is no list (none). They are picked from the dropdown "List type" (root
+  [S-19926]). The Column list was the List's Compact density under a name of its own, so it is no style any more: how compact
+  a List is is its **Density** (WR-114; `WeatherForecastConfig.Density`, Regular on a new one, drawn as before; Compact what
+  the Column list drew; Dense new). The Horizontal list keeps the day's column (WR-49 "Keep it") and the Grid the day's
+  80 × 100 cell: a day is no icon with a name, so neither stands desktop icon cells nor offers an item style or size
+  (`BaseCells`). Tests `ForecastItemsTests.S20020_`, `ListDensityKindsTests`.
+- **[S-20021]** **Its Layout tab is every list's** (root [S-19927]): under List type a List's Density and Each item shows; a
+  Horizontal list's and a Grid's Each item shows; a Table's Columns and Column titles; the curve none of these; then the
+  Details card ([S-19016], none in the grid). The Content tab holds the place and, where the days take one, the gap. Tests
+  `WeatherForecastMenuTests.S20021_`.
 
 Needs a live pass: the widget against the real service (1 and 14 days), offline with a restored shelf.
 - View links: a day publishes and lights the day under the pointer and marks the day selected on the view ([S-11924], [S-11927]).
