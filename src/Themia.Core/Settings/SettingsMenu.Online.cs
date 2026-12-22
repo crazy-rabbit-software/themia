@@ -5,13 +5,13 @@ using Themia.Core.Sync;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-3530] Online updates ›: how often each kind of online source is asked ([S-3780]), for every
+/// [S-3530] Updates, a tab of the General page: how often each kind of online source is asked ([S-3780]), for every
 /// widget instead of one setting each: one line per cadence, the host's then any provider's own
 /// ([S-6910]), a slider whose steps are its intervals ([S-20122]).
 /// </summary>
 public static partial class SettingsMenu
 {
-    /// <summary>[S-3530] The Online updates card and its lines.</summary>
+    /// <summary>[S-3530] The Updates tab's lines.</summary>
     public static SettingsSubmenu OnlineUpdates(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -30,12 +30,6 @@ public static partial class SettingsMenu
                 minutes => host.Mutate(state => UpdateCadence.Set(state.Preferences.Refresh, row, minutes), relayout: false)));
         }
 
-        // [S-2373] The card says what it holds at its end, as Karpo's Online ("15 min", its §517 R4): the one interval every
-        // kind of source is asked at, or Custom where they differ.
-        var every = UpdateCadence.Rows.Select(row => UpdateCadence.Minutes(refresh, row)).Distinct().ToList();
-        return new SettingsSubmenu(Keys.Online, Str.SettingsMenu_OnlineUpdates.Text(), Glyphs.Refresh, lines)
-        {
-            Value = every.Count == 1 ? UpdateCadence.Every(every[0]) : Str.SettingsPages_General_FormatsCustom.Text(),
-        };
+        return new SettingsSubmenu(Keys.Online, Str.SettingsPages_General_Updates.Text(), null, lines);
     }
 }

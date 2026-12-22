@@ -48,16 +48,16 @@ public interface ISettingsMenuHost
     /// <summary>[S-3550] The accounts and what is done with them; null where there is no account service (a failed start).</summary>
     IAccountsMenuHost? Accounts { get; }
 
-    /// <summary>[S-3570] The licence and the Store: Themia Pro ›.</summary>
+    /// <summary>[S-3570] The licence and the Store: the Themia Pro tab.</summary>
     ILicenceMenuHost Licence { get; }
 
-    /// <summary>[S-3575] The settings file: Back up &amp; reset ›.</summary>
+    /// <summary>[S-3575] The settings file: the Data tab.</summary>
     IBackupMenuHost Backup { get; }
 
-    /// <summary>[S-3580] The app itself: About Themia ›.</summary>
+    /// <summary>[S-3580] The app itself: the About tab.</summary>
     IAboutMenuHost About { get; }
 
-    /// <summary>[S-3572] [S-3576] How what the lines of Themia Pro and Back up &amp; reset started went, under each.</summary>
+    /// <summary>[S-3572] [S-3576] How what the lines of the Themia Pro and Data tabs started went, under each.</summary>
     SettingsOutcomes Outcomes { get; }
 
     /// <summary>
@@ -109,6 +109,8 @@ public static partial class SettingsMenu
     /// <summary>The menu's keys that something outside it opens (a deep link, a render).</summary>
     public static class Keys
     {
+        /// <summary>[S-20310] The General page's first tab.</summary>
+        public const string General = "general";
         public const string Startup = "startup";
 
         /// <summary>[S-5593] The desktop's icon size.</summary>
@@ -131,12 +133,13 @@ public static partial class SettingsMenu
         /// <summary>[S-2312] "Add an account", the section of the ways to add one.</summary>
         public const string AddAccount = "accounts/add";
 
-        /// <summary>[S-2315] The General page's headings after its first: the desktop icons, Services, Themia, About.</summary>
+        /// <summary>[S-2315] The desktop icons' section on the General tab.</summary>
         public const string DesktopHeading = "desktop";
-        public const string ServicesHeading = "services";
-        public const string ThemiaHeading = "themia";
 
-        /// <summary>[S-2315] The regional formats' card under the language.</summary>
+        /// <summary>[S-3536] The language Themia speaks.</summary>
+        public const string Display = Language + "/display";
+
+        /// <summary>[S-2319] The regional formats' section on the General tab.</summary>
         public const string Formats = "language/formats";
 
         public const string FormatsReset = "language/formats/reset";
@@ -152,10 +155,11 @@ public static partial class SettingsMenu
         public const string BackupImport = "backup/import";
         public const string BackupOpen = "backup/open";
         public const string BackupReset = "backup/reset";
+        public const string Versions = "versions";
         public const string About = "about";
         public const string Uninstall = "uninstall";
 
-        /// <summary>[S-3536] Language &amp; region's regional formats, each a line of the Formats card.</summary>
+        /// <summary>[S-3536] The regional formats, each a line of the Formats section.</summary>
         public const string TimeFormat = Language + "/clock";
         public const string WeekStart = Language + "/weekStart";
         public const string Temperature = Language + "/temperature";

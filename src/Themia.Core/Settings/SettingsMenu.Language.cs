@@ -5,11 +5,10 @@ using Themia.Core.Model;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-3536] Language &amp; region ›: every localisation choice in one place, as the settings window's
-/// Language &amp; region page held them ([S-3797]): the language Themia speaks ([S-1109]), a choice with a
-/// box that finds a language as it is typed, then the regional formats every widget shares
-/// ([S-3770]): the clock, the first day of the week and the temperature scale, each offering what
-/// Windows says first ([S-3771]).
+/// [S-3536] The localisation choices of the General tab: the language Themia speaks ([S-1109]), a choice with a box that
+/// finds a language as it is typed, among the app's own rows, and Formats, a section of the regional formats every
+/// widget shares ([S-3770]): the clock, the first day of the week and the temperature scale, each offering what Windows
+/// says first ([S-3771]).
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -62,15 +61,16 @@ public static partial class SettingsMenu
         (AppLanguage.Burmese, Str.Settings_Language_Burmese, "Burmese Myanmar my"),
     ];
 
-    /// <summary>[S-3536] The Language &amp; region line and its submenu, its value the language that holds.</summary>
-    public static SettingsSubmenu Language(ISettingsMenuHost host)
+    /// <summary>
+    /// [S-2319] Formats, a section standing open on the General tab: the regional formats, then Reset all while one of them
+    /// is the user's own.
+    /// </summary>
+    public static SettingsSubmenu Formats(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
 
-        var preferences = host.State.Preferences;
-        var region = preferences.Region;
+        var region = host.State.Preferences.Region;
         var windows = RegionFormat.Windows ?? RegionFormat.Language(Strings.Current);
-        var display = DisplayLanguage(host);
 
         // [S-3771] [S-2372] Each format offers "Windows (…)" first, naming what Windows says.
         string Hours(bool use24) => use24 ? Str.LanguageRegion_Clock24.Format(("hours", 24)) : Str.LanguageRegion_Clock12.Format(("hours", 12));
@@ -118,7 +118,6 @@ public static partial class SettingsMenu
             _ => windows.Temperature == TemperatureUnit.Fahrenheit,
         };
 
-        // [S-2315] The regional formats a card of their own under the language (Karpo's "Formats ›", §337), what is in force at its end.
         var formats = new List<SettingsLine>
         {
             Format(
@@ -147,34 +146,14 @@ public static partial class SettingsMenu
                 (r, v) => r.Temperature = v),
         };
 
-        // [S-2319] Karpo's Formats card (KarpoMenu.Formats): the formats, then under a rule Reset all, greyed while every format follows Windows; at its head whether they follow Windows or are the user's.
-        var follows = region is { Clock: ClockHours.System, WeekStart: FirstWeekday.System, Temperature: TemperatureScale.System };
-        formats.Add(new SettingsSeparator(Keys.FormatsReset + "-"));
-        formats.Add(new SettingsCommand(Keys.FormatsReset, Str.SettingsPages_General_FormatsReset.Text(), Glyphs.Undo, () =>
+        // [S-2319] While every format follows Windows there is nothing to reset, so no line that does it.
+        if (region is not { Clock: ClockHours.System, WeekStart: FirstWeekday.System, Temperature: TemperatureScale.System })
         {
-            if (!follows)
-            {
-                host.Mutate(state => state.Preferences.Region = new RegionPreferences(), relayout: false);
-            }
-        })
-        {
-            Disabled = follows,
+            formats.Add(new SettingsCommand(Keys.FormatsReset, Str.SettingsPages_General_FormatsReset.Text(), Glyphs.Undo,
+                () => host.Mutate(state => state.Preferences.Region = new RegionPreferences(), relayout: false)));
+        }
 
-            // [S-2375] Greyed, it says why (Karpo's §309).
-            Why = follows ? Str.SettingsPages_General_FormatsAllWindows.Text() : null,
-        });
-
-        var lines = new List<SettingsLine>
-        {
-            display,
-            new SettingsSubmenu(Keys.Formats, Str.SettingsPages_General_Formats.Text(), Glyphs.DateAndTime, formats)
-            {
-                Card = true,
-                Value = follows ? Str.Common_Windows.Text() : Str.SettingsPages_General_FormatsCustom.Text(),
-            },
-        };
-
-        return new SettingsSubmenu(Keys.Language, Str.LanguageRegion_Nav.Text(), Glyphs.TimeLanguage, lines) { Value = display.Value };
+        return new SettingsSubmenu(Keys.Formats, Str.SettingsPages_General_Formats.Text(), null, formats);
     }
 
     /// <summary>
@@ -183,10 +162,12 @@ public static partial class SettingsMenu
     /// a box on top that keeps the languages whose name, English name or code holds what is typed. A
     /// pick switches the whole app at once ([S-1110]).
     /// </summary>
-    private static SettingsChoice DisplayLanguage(ISettingsMenuHost host)
+    public static SettingsChoice Language(ISettingsMenuHost host)
     {
+        ArgumentNullException.ThrowIfNull(host);
+
         var current = host.State.Preferences.Language;
-        var key = Keys.Language + "/display";
+        const string key = Keys.Display;
 
         SettingsRadio Option(AppLanguage language, string text, string also)
         {

@@ -101,9 +101,9 @@ public sealed partial class SettingsMenuTests
     /// <summary>Every section builder's lines, as the pages group them ([S-2300]): the lines found by their keys' paths.</summary>
     private static IReadOnlyList<SettingsLine> Root(FakeHost host) =>
     [
-        .. SettingsMenu.General(host), .. SettingsMenu.Desktop(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Language(host),
+        .. SettingsMenu.General(host), .. SettingsMenu.Desktop(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
         SettingsMenu.OnlineUpdates(host), SettingsMenu.Motion(host),
-        SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.Uninstall(host), SettingsMenu.About(host),
+        SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.Uninstall(host), SettingsMenu.Versions(host), SettingsMenu.About(host),
     ];
 
     private static T At<T>(FakeHost host, params string[] path)
@@ -168,7 +168,7 @@ public sealed partial class SettingsMenuTests
             Strings.SetLocale(Locale.De);
             var german = Keys(Root(new FakeHost()));
             Assert.Equal(english, german);
-            Assert.Equal("Über Themia", Assert.IsType<SettingsSubmenu>(Root(new FakeHost())[^1]).Text);
+            Assert.Equal("Themia deinstallieren", SettingsMenu.Uninstall(new FakeHost()).Text);
         }
         finally
         {
@@ -224,8 +224,8 @@ public sealed partial class SettingsMenuTests
 
         var host = new FakeHost { Startup = new AutostartStatus(AutostartState.Off, AutostartProblem.Failed, "0x80070005") };
         var keys = SettingsMenu.General(host).Select(l => l.Key).ToArray();
-        Assert.Equal(["startup", "startup/advice", "startup/detail", "gameMode"], keys);
-        Assert.Equal(["desktopIconSize", "desktopIconLayout", "lockWidgets"], SettingsMenu.Desktop(host).Select(l => l.Key));
+        Assert.Equal(["startup", "startup/advice", "startup/detail", "language/display", "gameMode", "lockWidgets"], keys);
+        Assert.Equal(["desktopIconSize", "desktopIconLayout"], SettingsMenu.Desktop(host).Select(l => l.Key));
     }
 
     [Fact]
@@ -265,13 +265,12 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S5500_S5594_S5595_desktop_icons_holds_the_icon_size_and_lock_widgets_no_show_arrange_or_align_toggle()
+    public void S5500_S5594_S5595_desktop_icons_holds_the_icon_size_and_layout_no_show_arrange_or_align_toggle()
     {
         var lines = SettingsMenu.Desktop(new FakeHost());
 
-        // [S-12950] Lock widgets is the one toggle here.
-        Assert.Equal([SettingsMenu.Keys.LockWidgets], lines.OfType<SettingsToggle>().Select(l => l.Key));
-        Assert.Equal([SettingsMenu.Keys.DesktopIconSize, SettingsMenu.Keys.DesktopIconLayout, SettingsMenu.Keys.LockWidgets], lines.Select(l => l.Key));
+        Assert.Empty(lines.OfType<SettingsToggle>());
+        Assert.Equal([SettingsMenu.Keys.DesktopIconSize, SettingsMenu.Keys.DesktopIconLayout], lines.Select(l => l.Key));
     }
 
     [Fact]
