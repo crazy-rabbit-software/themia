@@ -77,6 +77,9 @@ public enum FileCommand
     Up,
     Refresh,
     OpenInExplorer,
+
+    /// <summary>[S-20253] A recent file off Windows' list of them; the file itself stays.</summary>
+    RemoveFromList,
 }
 
 /// <summary>One line of a file menu: the command, whether it can be clicked now, and a toggle line's state (null: no toggle).</summary>
