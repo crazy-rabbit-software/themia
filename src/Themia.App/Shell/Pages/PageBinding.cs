@@ -66,6 +66,8 @@ internal sealed class PageBinding
             Run = row.Run is null ? null : () => Live(key)?.Run?.Invoke(),
             Rows = row.Rows is { } rows ? [.. rows.Select(Bound)] : null,
             Number = row.Number?.Rebound(() => Live(key)?.Number),
+            Steps = row.Steps is { } steps ? steps with { Pick = at => Live(key)?.Steps?.Pick(at) } : null,
+            Moment = row.Moment is { } moment ? moment with { Set = (day, time) => Live(key)?.Moment?.Set(day, time) } : null,
             Colour = row.Colour?.Rebound(() => Live(key)?.Colour),
             Edit = row.Edit is { } edit ? edit with
             {
@@ -73,6 +75,7 @@ internal sealed class PageBinding
                 Refuse = edit.Refuse is null ? null : typed => (Live(key)?.Edit?.Refuse ?? edit.Refuse)(typed),
                 Live = edit.Live is null ? null : typed => Live(key)?.Edit?.Live?.Invoke(typed),
                 Fill = edit.Fill is null ? null : () => (Live(key)?.Edit?.Fill ?? edit.Fill)(),
+                Browse = edit.Browse is null ? null : picked => (Live(key)?.Edit?.Browse ?? edit.Browse)(picked),
                 Wipe = edit.Wipe is null ? null : () => Live(key)?.Edit?.Wipe?.Invoke(),
             } : null,
             Question = row.Question is { } question ? question with { Done = () => Live(key)?.Question?.Done() } : null,
@@ -150,6 +153,17 @@ internal sealed class PageBinding
             Field($"n{number.Value}|{number.Min}|{number.Max}|{number.Step}|{(number.Value is { } held ? number.Format(held) : null)}");
         }
 
+        if (row.Steps is { } steps)
+        {
+            Field($"p{steps.At}|{string.Join('|', steps.Texts)}");
+        }
+
+        if (row.Moment is { } moment)
+        {
+            // Today is marked on its month, so the day it is drawn on is part of what it draws.
+            Field($"m{moment.Parts}|{moment.Date:O}|{moment.Time:O}|{moment.AllowEmpty}|{DateTime.Today:O}");
+        }
+
         if (row.Colour is { } colour)
         {
             var options = colour.Options;
@@ -162,7 +176,7 @@ internal sealed class PageBinding
 
         if (row.Edit is { } edit)
         {
-            Field($"e{edit.Placeholder}|{edit.Initial}|{edit.AllowEmpty}|{edit.Masked}|{edit.Numeric}|{edit.Accept}|{edit.Live is not null}|{edit.Refuse is not null}");
+            Field($"e{edit.Placeholder}|{edit.Initial}|{edit.AllowEmpty}|{edit.Masked}|{edit.Numeric}|{edit.Accept}|{edit.Live is not null}|{edit.Refuse is not null}|{edit.Browse is not null}");
         }
 
         if (row.Question is { } question)

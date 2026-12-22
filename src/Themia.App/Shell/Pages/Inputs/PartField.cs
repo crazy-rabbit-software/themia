@@ -141,7 +141,7 @@ internal static class PartField
     }
 
     /// <summary>Whether <paramref name="source"/> is inside a <typeparamref name="T"/> within <paramref name="root"/>.</summary>
-    private static bool IsIn<T>(DependencyObject source, DependencyObject root)
+    public static bool IsIn<T>(DependencyObject source, DependencyObject root)
         where T : DependencyObject
     {
         for (var node = source; node is not null && !ReferenceEquals(node, root); node = VisualTreeHelper.GetParent(node))

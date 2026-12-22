@@ -2346,8 +2346,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   empty; a section's key is the line's it came from, so a deep link finds it in every language.
 - **[S-2302]** The **row vocabulary** (`SettingsRowKind`, decided once by `SettingsRows.KindOf` for the
   settings' lines and by `PageRows` for the selection's entries, so a row that does the same is drawn
-  the same): a **toggle** (On / Off before Windows' switch, the whole row the switch); a **number** (a
-  240 × 32 box showing the value as its line writes it, − and + inside, Up and Down step it, a typed
+  the same): a **toggle** (On / Off before Windows' switch, the whole row the switch); **steps** and a **range** (sliders, [S-20122], [S-20123]); a **moment** (a day, a time,
+  [S-20124]); a **number** (a 240 × 32 box showing the value as its line writes it, − and + inside, Up and Down step it, a typed
   value read in the box's units and held to the range and grain, [S-2309]); a **text** box (240 × 32;
   Enter or leaving keeps it, Escape restores it; why a text cannot be kept under the name in the
   critical colour; a form's field hands on every letter; a password's never shows what it holds); an
@@ -2392,6 +2392,38 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   the one frame of a row (`RowFrame`: icon, name, caption, what stands at its end, the chevron, the level's indent). `PageView`
   lays them out in cards and is what they ask of (`IInputPage`: what is typed and refused, drawing again, the focus); it
   builds no input itself.
+- **[S-20122]** **An amount picked from an ordered row of them is a slider with the steps** (owner, 2026-12-22, WR-129: "these
+  should be sliders with the steps, for example with the different values, because it is a value that you change"):
+  `SettingsSteps` (`StepSlider`; `WidgetMenuLines.Steps`, asked for as a choice is): Windows' slider, a tick a stop, the
+  chosen stop's words at the row's end ("Every 30 minutes", their column as wide as the widest stop's, so the track stands
+  still). A value between two stops stands at the last it reaches. For numbers with a unit (minutes, hours, days, percent);
+  named levels without one (Compact, Small, Two) stay a choice. **Written on the release** (`SlideTrack`): a drag says the
+  stop under the thumb and stores nothing, the release stores once and only a change; an arrow, Page Up / Down, Home, End
+  and a notch of the wheel (while it has the keyboard) store the stop they step to. A page is drawn again on a write, and
+  a card whose rows read the same is kept ([S-2361]): nothing is drawn again under the pointer.
+- **[S-20123]** **A number with a natural range is a slider** (WR-129): a `SettingsSlider` is the same track (`RangeSlider`), its
+  value at the end in a box that takes it typed, read as a number box reads it ([S-2309]). A number without one (a port,
+  shares owned, an entries' cap: `SettingsSlider.Free`, which `WidgetMenuLines.Number` states) stays the number box ([S-2370]).
+- **[S-20124]** **A day, a time of day, or both, is picked or typed in one row** (owner, 2026-12-22: "in Countdown widget the time
+  and date have to be entered manually without having the option of a date selector or time selector. this should not be."):
+  `SettingsMoment` (`MomentField`; `WidgetMenuLines.Date`, `.Time`, `.Moment`). Its box says it in the user's formats and
+  takes it typed (focused, it holds the form that reads back, 2026-12-24 18:30, [S-3738]; Enter or leaving keeps it, Escape
+  restores it, what cannot be read is refused under the name). The button in the box, the rest of the row, Alt+Down and F4
+  open the selector **in the row's card**, never a popup ([S-2317]): the month's days (`MonthPicker`: the user's first weekday,
+  today in the accent's text, the day that holds on the accent, one stop of Tab; the arrows, Page Up / Down, Home and End move,
+  Enter picks) and the hours and the minutes in fives (`ClockPicker`: 24 hours, or 12 under AM and PM, as the user's clock),
+  the time beside the days where the level has the room. Both without a day: the time waits for it; a day picked stands at
+  the time that held, else midnight. Every word is `LocaleFormat`'s (no culture data). Rules `MomentEntry`, `CalendarRules.MonthCells`.
+- **[S-20125]** **A free length of time is one box with its unit** (`SettingsDuration`; `WidgetMenuLines.Duration`): the number box over
+  whole minutes or seconds, reading "45", "45 min" and "1h 30m" (`DurationEntry`).
+- **[S-20126]** **A path or an address** (`SettingsAsk.Browse`; `WidgetMenuLines.Path`) is the text box with its check and, where one can
+  point at it, a Browse button in the box (`PathField`); what is picked is checked and kept as if typed.
+- **[S-20127]** **A greyed row is greyed whole**: its value's words, its switch's word and its swatch or picture at the end are dimmed
+  with its name, icon and chevron; it says why ([S-2375]), and one greyed while open shuts.
+- **[S-20128]** **A page may have tabs** (`SettingsPage.Tabs`, made by `SettingsPages.Tabbed`): the one tab strip ([S-2345], `PageTabButton`),
+  each tab its lines parted by the one rule ([S-2301]), so what was a folded section stands open on its tab under its words. A
+  deep link opens the tab its row stands on. Tests of [S-20122]..[S-20128]: `SettingsInputTests`, `SettingsMenuTests.S20128_`,
+  `WidgetMenuLinesTests.S2012x_`, `SharedRowLinesTests.S20122_`.
 - **[S-2306]** Every setting has **exactly one page** (`SettingsMenuTests.S2306_`): every setting line of
   the section builders, Display ▾'s and View ▾'s lines stands once on one page, and the ownership guard
   ([S-3592]) walks the pages, each section a level of its own. A deep link names a row by its key
@@ -2683,7 +2715,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   view bar, Type, Labels, Position, Size; then **Views**, likewise: All views and each view's switch with its mark.
   What only a shown bar draws (its type, labels, place, size and views) stands greyed while it is hidden. Tests
   `DisplayMenuTests.S2349_`.
-- **[S-2370]** **Every number is a number box, a widget's too** (owner, 2026-11-19: "have you even compared the seetings in
+- **[S-2370]** **A number without a natural range is a number box, a widget's too** (one with it a slider since 2026-12-22,
+  [S-20123]; owner, 2026-11-19: "have you even compared the seetings in
   themia with those of karpo? the themia ones are miles behind. make sure that you put the features of the karpo settings
   into themia too"; Karpo's §521, §302, §502, `MenuConventionTests.ARowsDepthFollowsItsType`): `WidgetMenuLines.Number` is
   the page's number box (240 × 32, − and + inside, its value in its unit: "7 days", "30 min") whatever its range, never a
@@ -2697,7 +2730,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   one.
 - **[S-2377]** **A row's icon is never cut by its box** (owner, 2026-11-19: "in the settings pages the icons show
   clipped"): every icon a page draws (a row's icon column, a foot button's, a button beside a row's, an option's) stands
-  in the one slot (`PageView.IconSlot`; `ShellMetrics.Page.IconSlot`, `IconGlyph`): a glyph drawn at 16 (Karpo's
+  in the one slot (`RowFrame.IconSlot`; `ShellMetrics.Page.IconSlot`, `IconGlyph`): a glyph drawn at 16 (Karpo's
   `PanelMetrics.Icon`) whatever size it was built at, a picture larger than the 16 slot scaled down into it, never cut.
   A widget's entries build their glyph for a menu (`ItemMenu.IconFor`: WinUI's FontIcon at its 20, which a menu's own
   icon slot scales), and the page stood it in a fixed 16 box: every widget's Content tab and the page of several showed
@@ -4485,8 +4518,8 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   the eyedropper only where custom colours are allowed). A swatch keeps a fill's opacity. The row shows
   the colour's swatch and its words at the end. A pick sets and saves; the value that holds changes nothing.
 - **[S-3726]** A **number** (`WidgetMenuLines.Number`: a value, its range, its step and how it is
-  written) shows its value at the end of its row, in its unit. It is the page's number box whatever its range
-  ([S-2370]; until 2026-11-19 up to twenty steps were a choice of ticks and more a box that refused what lay outside
+  written) shows its value at the end of its row, in its unit. It is the page's number box
+  ([S-2370]; a number with a natural range is a `Slider`, [S-20123]; until 2026-11-19 up to twenty steps were a choice of ticks and more a box that refused what lay outside
   the range): a typed number read in the box's unit, held to the range and rounded to the nearest step. A number
   asked once on its own (the calendar's custom range in days) still says its range in its own words.
 - **[S-3727]** A **confirmed** row (`WidgetMenuLines.Confirm`, a `WidgetConfirm` the line carries,
@@ -4514,7 +4547,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
 - **[S-3730]** A **folder** (`WidgetMenuLines.PickFolder`) is a line with the folder's name at its
   end (a drive as itself) whose click opens Windows' folder picker (`FolderBrowse.PickAsync`, the one
   picker the settings' path boxes use too); a folder picked sets and saves, a cancel changes nothing.
-- **[S-3731]** A **slider** (`WidgetMenuLines.Slider`, `MenuSlider`; user request 2026-10-19: the
+- **[S-3731]** *(Drawn as [S-20123] since 2026-12-22.)* A **slider** (`WidgetMenuLines.Slider`, `MenuSlider`; user request 2026-10-19: the
   card's Scale and a fill's Opacity, and a widget's own number set by feel) is **one row** as every
   row (user request 2026-10-26: "the configuration items should only be 1 entry high"; Karpo has
   steppers there, but sliders were asked for): the icon column, its words, a compact 96-DIP track

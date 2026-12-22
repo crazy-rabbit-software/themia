@@ -32,7 +32,7 @@ internal static class CommandField
         var end = new StackPanel { Orientation = Orientation.Horizontal };
         if (row.Value is { Length: > 0 } value)
         {
-            var said = Said(value, FamilyType.Caption);
+            var said = Said(value, FamilyType.Caption, row.Disabled);
             said.Margin = new Thickness(0, 0, P.Label, 0);
             end.Children.Add(said);
         }

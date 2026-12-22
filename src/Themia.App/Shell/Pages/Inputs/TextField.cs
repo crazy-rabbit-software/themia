@@ -15,7 +15,7 @@ internal static class TextField
 {
     /// <summary>The row: its name, why what was typed is not kept under it, the box at its end.</summary>
     public static FrameworkElement Row(IInputPage page, PageRow row)
-        => Lay(row, Box(page, row), page.Refused.GetValueOrDefault(row.Key) ?? row.Caption, critical: page.Refused.ContainsKey(row.Key));
+        => Lay(row, row.Edit!.Browse is { } browse ? PathField.End(page, row, Box(page, row), browse) : Box(page, row), page.Refused.GetValueOrDefault(row.Key) ?? row.Caption, critical: page.Refused.ContainsKey(row.Key));
 
     /// <summary>
     /// [S-2302] A text box: 240 × 32; Enter or leaving it keeps what is typed (unless it cannot

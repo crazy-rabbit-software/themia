@@ -42,14 +42,7 @@ internal sealed partial class PageView
         var asked = AskOf(row);
         // [S-20064] Greyed while it was open, it is shut: what it opens reaches nothing now.
         var open = !row.Disabled && (asked is not null || (row.Kind != SettingsRowKind.Ask && _nav.IsOpen(row.Key, inside)));
-        var head = Plain(new Button
-        {
-            Content = Lay(row, HeadEnd(row, open, inside), row.Caption, lead: row.Order is not null ? Grip(row) : null),
-            IsEnabled = !row.Disabled,
-            Tag = row.Key + "#head",
-        });
-        AutomationProperties.SetName(head, Said(row));
-        head.Click += (_, _) =>
+        void Toggle()
         {
             if (row.Kind == SettingsRowKind.Ask)
             {
@@ -81,10 +74,28 @@ internal sealed partial class PageView
                     Reveal(row.Key);
                 }
             });
-        };
-        ThingKeys(head, row, inside);
+        }
 
-        var card = new StackPanel { Children = { head } };
+        var card = new StackPanel();
+        if (row.Kind == SettingsRowKind.Moment)
+        {
+            // [S-20124] A moment's head is its box, typed into: the button in it (and the rest of the row) opens.
+            card.Children.Add(MomentField.Row(this, row, open, Toggle));
+        }
+        else
+        {
+            var head = Plain(new Button
+            {
+                Content = Lay(row, HeadEnd(row, open, inside), row.Caption, lead: row.Order is not null ? Grip(row) : null),
+                IsEnabled = !row.Disabled,
+                Tag = row.Key + "#head",
+            });
+            AutomationProperties.SetName(head, Said(row));
+            head.Click += (_, _) => Toggle();
+            ThingKeys(head, row, inside);
+            card.Children.Add(head);
+        }
+
         if (open)
         {
             card.Children.Add(Hairline());
@@ -111,18 +122,20 @@ internal sealed partial class PageView
         {
             var swatch = ColourField.Swatch(colour, colour.Mixed ? null : colour.Chosen, held: false, fill: colour.Fill);
             swatch.Margin = new Thickness(0, 0, Fluent.Space2, 0);
+            swatch.Opacity = row.Disabled ? P.GreyedOpacity : 1;
             end.Children.Add(swatch);
-            said = Said(colour.Mixed ? Str.Groups_Page_Mixed.Text() : colour.IsFill ? ColorChoice.DescribeFill(colour.Fill!, colour.Options) : ColorChoice.Describe(colour.Chosen, colour.Options), FamilyType.Body);
+            said = Said(colour.Mixed ? Str.Groups_Page_Mixed.Text() : colour.IsFill ? ColorChoice.DescribeFill(colour.Fill!, colour.Options) : ColorChoice.Describe(colour.Chosen, colour.Options), FamilyType.Body, row.Disabled);
         }
         else if (row.Value is { Length: > 0 } value && !(open && expander))
         {
-            said = Said(value, expander ? FamilyType.Caption : FamilyType.Body);
+            said = Said(value, expander ? FamilyType.Caption : FamilyType.Body, row.Disabled);
         }
 
         // [S-14322] What the picker holds pictured (an icon picker's chosen icon), as a choice's head says its choice.
         if (!(open && expander) && row.Shows?.Invoke() is FrameworkElement shows)
         {
             shows.VerticalAlignment = VerticalAlignment.Center;
+            shows.Opacity = row.Disabled ? P.GreyedOpacity : 1;
             shows.Margin = said is not null ? new Thickness(0, 0, Fluent.Space2, 0) : tools.Count > 0 ? new Thickness(0, 0, P.Label, 0) : ToChevron;
             end.Children.Add(shows);
         }
@@ -186,6 +199,7 @@ internal sealed partial class PageView
             SettingsRowKind.Choice => ChoiceField.Options(this, row.Rows ?? [], row.Key, level),
             SettingsRowKind.Lookup => _lookups.Open(row, level),
             SettingsRowKind.Colour => Within(ColourField.Open(row, P.WordsRoom(level)), level),
+            SettingsRowKind.Moment => MomentField.Open(this, row, level),
             _ => PickerField.Open(this, row, level),
         };
 

@@ -22,7 +22,7 @@ internal static class SwitchField
     public static ToggleButton Row(PageRow row)
     {
         var end = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space3 };
-        var state = Fluent.Text(FamilyType.Body);
+        var state = Fluent.Text(FamilyType.Body, row.Disabled ? "TextFillColorDisabledBrush" : "TextFillColorPrimaryBrush");
         state.Text = row.On ? Str.Toggle_On.Text() : Str.Toggle_Off.Text();
         state.VerticalAlignment = VerticalAlignment.Center;
         state.MinWidth = P.SwitchWords;
