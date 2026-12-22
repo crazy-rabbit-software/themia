@@ -20,7 +20,7 @@ public sealed class DesktopItemTests
     public void S5614_the_icons_view_keeps_its_cards_box_so_its_name_wraps_inside_it()
     {
         Assert.True(typeof(Themia.App.Widgets.IWidgetCorners).IsAssignableFrom(typeof(DesktopItemView)));
-        var sides = CardContent.Margins(ownsTopEdge: true, reachesEdges: true, bare: true);
+        var sides = CardContent.Margins(ownsTopEdge: true, inset: Themia.Sdk.Bases.ContentInset.None, bare: true);
         Assert.Equal((0d, 0d), (sides.Left, sides.Right));
 
         var box = 80d;

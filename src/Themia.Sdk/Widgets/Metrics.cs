@@ -267,6 +267,8 @@ public interface IMetricStyle : IStyled, IItemBase
         };
     }
 
+    ItemBase? IItemBase.OnBase => MetricRules.Base(Style);
+
     bool IItemBase.OffersBase => false;
 
     ReadoutText? ITileValue.TileWidest(Locale locale) => MetricRules.TileWidest(Kind, locale);

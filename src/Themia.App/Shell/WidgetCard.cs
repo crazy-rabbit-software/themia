@@ -15,6 +15,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk;
@@ -481,9 +482,11 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     public void ApplyEdges()
     {
         var edge = _view as IWidgetTopEdge;
-        // [S-17250] A transparent card takes back the view's side inset: the content's words stand on its edges.
+        // [S-17250] [S-20055] A transparent card takes back the padding its view keeps: the content reaches its edges.
         _bare = !DrawsSurface;
-        var (left, top, right, bottom) = CardContent.Margins(edge?.OwnsTopEdge == true, _view is IWidgetCorners, _bare);
+        (_view as IWidgetGroundAware)?.ApplyGround(_bare ? WidgetGround.Transparent : WidgetGround.Card);
+        var inset = (_view as IWidgetInset)?.Inset ?? (_view is IWidgetCorners ? ContentInset.None : ContentInset.Of(Model.Config));
+        var (left, top, right, bottom) = CardContent.Margins(edge?.OwnsTopEdge == true, inset, _bare);
         _view.Margin = new Thickness(left, top, right, bottom);
     }
 

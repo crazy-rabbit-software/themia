@@ -2,6 +2,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Xunit;
+using Themia.Sdk.Bases;
 
 namespace Themia.Core.Tests;
 
@@ -488,15 +489,19 @@ public sealed class DesignEngineTests
         Assert.Equal(DesignPresetId.Transparent, DesignPresets.Match(design));
     }
 
-    /// <summary>[S-17250] Every card gives its top inset; a transparent one takes back the view's side inset, unless its fills reach every edge.</summary>
+    /// <summary>[S-17250] Every card gives its top inset; a transparent one takes back the view's side inset, [S-20055] a face's top and foot too, a view with none keeps its box.</summary>
     [Fact]
     public void S17250_a_transparent_card_takes_back_the_views_side_inset()
     {
         var inset = Themia.Sdk.Kit.FamilySpace.Inset;
-        Assert.Equal((0, inset, 0, 0), CardContent.Margins(ownsTopEdge: false, reachesEdges: false, bare: false));
-        Assert.Equal((0, 0, 0, 0), CardContent.Margins(ownsTopEdge: true, reachesEdges: false, bare: false));
-        Assert.Equal((-inset, inset, -inset, 0), CardContent.Margins(ownsTopEdge: false, reachesEdges: false, bare: true));
-        Assert.Equal((0, 0, 0, 0), CardContent.Margins(ownsTopEdge: true, reachesEdges: true, bare: true));
+        Assert.Equal((0, inset, 0, 0), CardContent.Margins(ownsTopEdge: false, ContentInset.Rows, bare: false));
+        Assert.Equal((0, 0, 0, 0), CardContent.Margins(ownsTopEdge: true, ContentInset.Face, bare: false));
+        Assert.Equal((-inset, inset, -inset, 0), CardContent.Margins(ownsTopEdge: false, ContentInset.Rows, bare: true));
+        Assert.Equal((0, 0, 0, 0), CardContent.Margins(ownsTopEdge: true, ContentInset.None, bare: true));
+
+        // A face padded all round: whether the card or the view gives the top, its content starts on the card's top edge.
+        Assert.Equal((-inset, 0, -inset, -inset), CardContent.Margins(ownsTopEdge: false, ContentInset.Face, bare: true));
+        Assert.Equal((-inset, -inset, -inset, -inset), CardContent.Margins(ownsTopEdge: true, ContentInset.Face, bare: true));
     }
 
     /// <summary>

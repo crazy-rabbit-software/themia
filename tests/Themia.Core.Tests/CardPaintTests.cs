@@ -153,7 +153,11 @@ public sealed class CardPaintTests
         // two were clipped to the card's 8, its bottom two its own 2. An icon on no card clips square.
         Assert.Equal(0, CardJoins.ClipRadius(Themia.Sdk.WidgetTraits.StartsTransparent | Themia.Sdk.WidgetTraits.NeverJoins, drawsSurface: false, 8));
         Assert.Equal(8, CardJoins.ClipRadius(Themia.Sdk.WidgetTraits.NeverJoins, drawsSurface: true, 8));
-        Assert.Equal(8, CardJoins.ClipRadius(Themia.Sdk.WidgetTraits.None, drawsSurface: false, 8));
+
+        // [S-20057] A transparent widget is cut to the inner parts' radius at most, never to its card's.
+        Assert.Equal(4, CardJoins.ClipRadius(Themia.Sdk.WidgetTraits.None, drawsSurface: false, 8));
+        Assert.Equal(2, CardJoins.ClipRadius(Themia.Sdk.WidgetTraits.None, drawsSurface: false, 2));
+        Assert.Equal(8, CardJoins.ClipRadius(Themia.Sdk.WidgetTraits.None, drawsSurface: true, 8));
     }
 
     // ---- [S-11810] the box round several cards ----

@@ -27,6 +27,7 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 public sealed partial class GaugeView : Grid
 {
     private readonly ReadingFit _fit = new();
+    private readonly Thickness _cardMargin;
     private readonly GaugeBox _box = new();
     private readonly GaugeArc _arc = new();
     private readonly StackPanel _text = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
@@ -40,6 +41,7 @@ public sealed partial class GaugeView : Grid
 
     public GaugeView()
     {
+        _cardMargin = _fit.Margin;
         _value.Use(FamilyType.Big28);
         _value.Show("--", valueRole: ColourRole.TextDisabled);
         _text.Children.Add(_value);
@@ -55,6 +57,16 @@ public sealed partial class GaugeView : Grid
     {
         get => _fit.Align;
         set => _fit.Align = value;
+    }
+
+    /// <summary>[S-20056] Transparent, the face stands on the card's edges, in the view's whole box and the card's top inset over it.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        var margin = ground == WidgetGround.Transparent ? ListEdge.Margin : _cardMargin;
+        if (_fit.Margin != margin)
+        {
+            _fit.Margin = margin;
+        }
     }
 
     /// <summary>[S-12814] While held, the face keeps its scale (a moment's value and time on its reading, WR-12).</summary>
