@@ -57,31 +57,30 @@ public sealed class LayoutRefitTests
         return box;
     }
 
-    /// <summary>A list of three tasks and its add row (120 DIP, twelve cells) placed on the shown layout and spread to the others.</summary>
+    /// <summary>A task list at its Compact least (the head, one task and the add row: 90 DIP, nine cells) placed on the shown layout and spread to the others.</summary>
     private static (AppState State, ViewState View, WidgetInstance Tasks) WithTasks(params WidgetInstance[] more)
     {
         var (state, view) = Home();
-        var tasks = Card("tasks", "tasks", 40, 30, 30, 15);
-        ((TasksConfig)tasks.Config).Rows = 3;
+        var tasks = Card("tasks", "tasks", 40, 30, 30, 9);
         view.Add([tasks, .. more], view.Layouts[0], LayoutScreens.Unshown);
         return (state, view, tasks);
     }
 
     [Fact]
-    public void S19605_a_rows_change_refits_the_list_on_every_layout_each_on_its_own_grid()
+    public void S19605_a_density_change_refits_the_list_on_every_layout_each_on_its_own_grid()
     {
         var (state, view, tasks) = WithTasks();
         var before = view.Layouts.Select(l => Cells(l, "tasks")).ToList();
         var notes = new SizingNotes();
         notes.NoteAll(state);
 
-        ((TasksConfig)tasks.Config).Rows = 6;
+        ((TasksConfig)tasks.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
 
         Assert.Equal(3, notes.Refit(state, [Real]));
         for (var l = 0; l < view.Layouts.Count; l++)
         {
-            // The head, six tasks and the add row: 240 DIP ([S-18850]), twenty-four cells on every grid, from where it stood there.
-            Assert.Equal(before[l] with { H = 24 }, Cells(view.Layouts[l], "tasks"));
+            // The head, one Regular task and the add row: 120 DIP ([S-18850]), twelve cells on every grid, from where it stood there.
+            Assert.Equal(before[l] with { H = 12 }, Cells(view.Layouts[l], "tasks"));
         }
 
         Assert.False(notes.Waits(state));
@@ -90,20 +89,20 @@ public sealed class LayoutRefitTests
     [Fact]
     public void S19605_the_cards_joined_to_the_moved_edge_follow_on_each_layout_as_they_stand_there()
     {
-        var (state, view, tasks) = WithTasks(Card("clock", "clock", 40, 45, 30, 13));
+        var (state, view, tasks) = WithTasks(Card("clock", "clock", 40, 39, 30, 13));
         var apart = view.Layouts[1];
         apart.Find("clock")!.Rect = Wide.Frac(new CellBox(150, 80, 30, 13));
         var under = Cells(view.Layouts[2], "clock");
         var notes = new SizingNotes();
         notes.NoteAll(state);
 
-        ((TasksConfig)tasks.Config).Rows = 6;
+        ((TasksConfig)tasks.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
 
         // Three refits and the clock under the list on two layouts.
         Assert.Equal(5, notes.Refit(state, [Real]));
-        Assert.Equal(new CellBox(40, 54, 30, 13), Cells(view.Layouts[0], "clock"));
-        Assert.Equal(under with { Y = under.Y + 9 }, Cells(view.Layouts[2], "clock"));
-        Assert.Equal(Cells(view.Layouts[2], "tasks").Y + 24, Cells(view.Layouts[2], "clock").Y);
+        Assert.Equal(new CellBox(40, 42, 30, 13), Cells(view.Layouts[0], "clock"));
+        Assert.Equal(under with { Y = under.Y + 3 }, Cells(view.Layouts[2], "clock"));
+        Assert.Equal(Cells(view.Layouts[2], "tasks").Y + 12, Cells(view.Layouts[2], "clock").Y);
         Assert.Equal(new CellBox(150, 80, 30, 13), Cells(apart, "clock"));
     }
 
@@ -115,16 +114,16 @@ public sealed class LayoutRefitTests
         var notes = new SizingNotes();
         notes.NoteAll(state);
 
-        ((TasksConfig)tasks.Config).Rows = 6;
+        ((TasksConfig)tasks.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
 
         Assert.Equal(2, notes.Refit(state, [Provisional]));
         Assert.Equal(shownBefore, Cells(view.Layouts[0], "tasks"));
-        Assert.Equal(24, Cells(view.Layouts[1], "tasks").H);
-        Assert.Equal(24, Cells(view.Layouts[2], "tasks").H);
+        Assert.Equal(12, Cells(view.Layouts[1], "tasks").H);
+        Assert.Equal(12, Cells(view.Layouts[2], "tasks").H);
         Assert.True(notes.Waits(state));
 
         Assert.Equal(1, notes.Refit(state, [Real]));
-        Assert.Equal(shownBefore with { H = 24 }, Cells(view.Layouts[0], "tasks"));
+        Assert.Equal(shownBefore with { H = 12 }, Cells(view.Layouts[0], "tasks"));
         Assert.False(notes.Waits(state));
     }
 

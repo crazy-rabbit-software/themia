@@ -6059,8 +6059,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   height) puts the card at its new Natural on that axis, at its top-left (`SizeFit.Refit` with the sizing before, from
   `SizingNotes`); a card joined under it follows its foot ([S-14104]). Any other change fits the stored rect into the
   new sizing as before. Tests
-  `WidgetSizingTests.S2447_S14503_a_config_change_of_rows_puts_the_card_at_its_new_natural_at_its_top_left`,
-  `RefitJoinsTests.S14104_S14503_`.
+  `WidgetSizingTests.S2447_S14503_a_change_of_the_natural_alone_puts_the_card_at_its_new_natural_at_its_top_left`.
 - **[S-14810]** **Items have one fixed size; the last one is cut** (owner, 2026-11-20: "the widget items should actually
   have a fixed size. then when you change the height of a widget the items should not grow or shrink to fit all the way
   from the top to the bottom, they should just keep their size and the last item will be cutoff to some extent then."

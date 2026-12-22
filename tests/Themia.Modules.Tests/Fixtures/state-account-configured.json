@@ -131,7 +131,6 @@
             "kind": "calendarAgenda",
             "agendaCount": 40,
             "agendaDays": 7,
-            "rows": 6,
             "lines": 1,
             "accountIds": [
               "google:1234"
@@ -166,7 +165,6 @@
           "config": {
             "kind": "calendarStrip",
             "weekFrom": "week",
-            "weekRows": 3,
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},
@@ -415,7 +413,6 @@
           "scale": 1,
           "config": {
             "kind": "tasks",
-            "rows": 6,
             "density": "Regular",
             "source": "Account",
             "accountIds": [
@@ -456,7 +453,6 @@
           "scale": 1,
           "config": {
             "kind": "tasks",
-            "rows": 6,
             "density": "Regular",
             "source": "Local",
             "accountIds": [],
@@ -491,7 +487,6 @@
           "scale": 1,
           "config": {
             "kind": "tasks",
-            "rows": 6,
             "density": "Regular",
             "source": "Account",
             "accountIds": [],

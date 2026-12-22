@@ -79,29 +79,31 @@ public sealed class TasksMenuTests
     private SettingsLine Lists(TasksConfig config, ITaskSource service) => Line(Block(config, service), ListsLabel);
 
     [Fact]
-    public void S7516_an_account_list_offers_the_source_the_list_the_row_lines_and_the_filters()
+    public void S7516_an_account_list_offers_the_accounts_first_and_the_filters_then_the_layout_tab_the_density_and_the_due_date()
     {
         var lines = Build(new TasksConfig { AccountIds = ["a"] }, Accounts());
 
         Assert.Equal(
             [
-                From, string.Empty, Str.Kit_Rows.Text(), Str.Kit_Density.Text(), string.Empty,
+                From, string.Empty,
                 TasksStr.Todo_ShowCompleted_Label.Text(), TasksStr.WidgetsC_Tasks_Settings_Filter.Text(), TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
 
-        // [S-19003] The due date is its part, in the Details card at the top.
-        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), lines.StyleLines[0].Text);
-        Assert.Equal([TasksStr.WidgetsC_Tasks_Settings_ShowDue_Label.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
+        // [S-20044] [S-19003] The Layout tab: the density, then the due date, its part, in the Details card.
+        Assert.Equal([Str.Kit_Density.Text(), Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details)], lines.StyleLines.Select(l => l.Text));
+        Assert.Equal([TasksStr.WidgetsC_Tasks_Settings_ShowDue_Label.Text()], lines.StyleLines[1].Children!.Select(l => l.Text));
     }
 
     [Fact]
-    public void S602_S17330_rows_and_the_density_are_offered_always_never_lines_per_row()
+    public void S602_S20044_the_density_is_offered_always_never_rows_or_lines_per_row()
     {
-        var plain = Build(new TasksConfig(), Accounts()).Lines.Select(l => l.Text).ToList();
-        var today = Build(new TasksConfig { AccountIds = ["a"], Lists = new() { ["a"] = [Themia.Core.Tasks.TaskRules.TodayListId] } }, Accounts()).Lines.Select(l => l.Text).ToList();
+        string[] Texts(TasksConfig config) => Build(config, Accounts()) is var page ? [.. page.Lines.Concat(page.StyleLines).Select(l => l.Text)] : [];
+        var plain = Texts(new TasksConfig());
+        var today = Texts(new TasksConfig { AccountIds = ["a"], Lists = new() { ["a"] = [Themia.Core.Tasks.TaskRules.TodayListId] } });
 
-        Assert.Contains(Str.Kit_Rows.Text(), plain);
+        Assert.DoesNotContain(Str.Kit_Rows.Text(), plain);
+        Assert.DoesNotContain(Str.Kit_Rows.Text(), today);
         Assert.Contains(Str.Kit_Density.Text(), plain);
         Assert.Contains(Str.Kit_Density.Text(), today);
         Assert.DoesNotContain(Str.Kit_Lines.Text(), plain);

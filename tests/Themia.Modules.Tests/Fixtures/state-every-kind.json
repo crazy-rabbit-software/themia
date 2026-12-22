@@ -243,7 +243,6 @@
           "scale": 1,
           "config": {
             "kind": "tasks",
-            "rows": 6,
             "density": "Regular",
             "source": "Account",
             "accountIds": [],

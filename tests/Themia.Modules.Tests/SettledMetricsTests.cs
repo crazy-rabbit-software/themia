@@ -80,11 +80,11 @@ public sealed class SettledMetricsTests
         static (AppState State, WidgetInstance Tasks, SizingNotes Notes) Changed()
         {
             var state = Home();
-            var tasks = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 300 / 2560.0, (36 + (6 * 28) + 28 + 12) / 1440.0));
+            var tasks = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 300 / 2560.0, 90 / 1440.0));
             state.Views[0].Add(tasks);
             var notes = new SizingNotes();
             notes.NoteAll(state);
-            ((TasksConfig)tasks.Config).Rows = 3;
+            ((TasksConfig)tasks.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
             return (state, tasks, notes);
         }
 
@@ -135,11 +135,11 @@ public sealed class SettledMetricsTests
         static (AppState State, WidgetInstance Tasks, SizingNotes Notes) Changed()
         {
             var state = Home();
-            var tasks = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.1, 0.1));
+            var tasks = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.1, 90 / 1440.0));
             state.Views[0].Add(tasks);
             var notes = new SizingNotes();
             notes.NoteAll(state);
-            ((TasksConfig)tasks.Config).Rows = 3;
+            ((TasksConfig)tasks.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
             return (state, tasks, notes);
         }
 
@@ -151,6 +151,6 @@ public sealed class SettledMetricsTests
         var own = Changed();
         Assert.Equal(1, own.Notes.Refit(own.State, [new SurfaceMetrics("home", new ScreenMetrics(2560, 1440), 1, Settled: true)]));
         Assert.Equal(own.Tasks.Rect, nowhere.Tasks.Rect);
-        Assert.NotEqual(new FracRect(0.2, 0.2, 0.1, 0.1), nowhere.Tasks.Rect);
+        Assert.NotEqual(new FracRect(0.2, 0.2, 0.1, 90 / 1440.0), nowhere.Tasks.Rect);
     }
 }
