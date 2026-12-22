@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
@@ -36,12 +37,16 @@ public sealed class BluetoothModule : IWidgetModule
         Label = BluetoothStr.Bluetooth_List_Label.Local(),
         Description = BluetoothStr.WidgetsA_Catalog_Bluetooth_Description.Local(),
         Glyph = Glyphs.Bluetooth,
-        Sizing = c => DeviceItems.Sizing((BluetoothConfig)c, ((BluetoothConfig)c).Cells()),
-        TransparentSizing = c => DeviceItems.Sizing((BluetoothConfig)c, ((BluetoothConfig)c).Cells(), WidgetGround.Transparent),
+        Sizing = c => Sizing((BluetoothConfig)c),
+        TransparentSizing = c => Sizing((BluetoothConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 2),
     };
+
+    /// <summary>[S-20302] The device items under the head.</summary>
+    private static WidgetSizing Sizing(BluetoothConfig config, WidgetGround ground = WidgetGround.Card)
+        => HeadLayout.Over(DeviceItems.Sizing(config, config.Cells(), ground), config.Head);
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

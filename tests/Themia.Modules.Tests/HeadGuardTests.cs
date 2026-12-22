@@ -45,6 +45,18 @@ public partial class HeadGuardTests
         Assert.True(wrong.Count == 0, "a head of its own beside HeadFrame: " + string.Join(", ", wrong));
     }
 
+    [Fact]
+    public void S20295_a_list_without_a_search_says_so_in_one_line()
+    {
+        var quiet = RepoFiles.WidgetModules()
+            .Where(m => RepoFiles.CSharp(m).Select(File.ReadAllText).Any(s => s.Contains("Head.Searchable = false", StringComparison.Ordinal)))
+            .ToList();
+        Assert.Contains(quiet, m => m.EndsWith("Bluetooth", StringComparison.Ordinal));
+
+        // It listens to no search then: a handler would never hear one.
+        Assert.All(quiet, m => Assert.DoesNotContain(RepoFiles.CSharp(m).Select(File.ReadAllText), s => s.Contains("Head.Searched +=", StringComparison.Ordinal)));
+    }
+
     [System.Text.RegularExpressions.GeneratedRegex(@"\bHeadView\s+_\w+\s*(=|;)")]
     private static partial System.Text.RegularExpressions.Regex OwnHead();
 
@@ -57,6 +69,6 @@ public partial class HeadGuardTests
             .Select(m => Path.GetFileName(m)!.Replace("Themia.Widget.", string.Empty, StringComparison.Ordinal))
             .ToList();
 
-        Assert.Superset(new HashSet<string> { "Calendar", "Contacts", "Email", "Fence", "Folder", "Notes", "Scratchpad", "Tasks" }, headed.ToHashSet());
+        Assert.Superset(new HashSet<string> { "Bluetooth", "Calendar", "Contacts", "Email", "Fence", "Folder", "Notes", "Rss", "Scratchpad", "Tasks" }, headed.ToHashSet());
     }
 }

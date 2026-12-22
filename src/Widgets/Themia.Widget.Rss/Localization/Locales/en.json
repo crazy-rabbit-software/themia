@@ -11,5 +11,9 @@
   "widgetsC.rss.settings.source.label": "Show source",
   "widgetsC.rss.settings.preview.label": "Show preview",
   "widgetsC.rss.settings.date.label": "Show date",
-  "widgetsC.rss.menu.changeAddress": "Change address…"
+  "widgetsC.rss.menu.changeAddress": "Change address…",
+  "rss.head.headlines": {
+    "one": "{count} headline",
+    "other": "{count} headlines"
+  }
 }

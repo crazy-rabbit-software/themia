@@ -37,7 +37,14 @@
               "source",
               "preview",
               "date"
-            ]
+            ],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -62,7 +69,14 @@
                 "url": "https://only.example/atom.xml"
               }
             ],
-            "hiddenParts": []
+            "hiddenParts": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -92,7 +106,14 @@
             ],
             "hiddenParts": [
               "preview"
-            ]
+            ],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -113,7 +134,14 @@
             "kind": "rss",
             "density": "Regular",
             "feeds": [],
-            "hiddenParts": []
+            "hiddenParts": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         }
       ],

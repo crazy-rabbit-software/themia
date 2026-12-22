@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -19,16 +20,16 @@ public class BluetoothLadderTests
         var kind = Themia.Sdk.ModuleCatalog.Of(new Themia.Sdk.WidgetId("bluetooth"));
         var sizing = kind.Sizing(new BluetoothConfig());
 
-        Assert.Equal(3 * 60, sizing.Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (3 * 60), sizing.Natural.Height);
         Assert.Equal((220d, Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Max.Width)); // relaxed, [S-12411]: no practical Max
 
         // [S-14500] One item at least, every cell taller too; [S-20059] Transparent, a block between two.
-        Assert.Equal(60, sizing.Min.Height);
-        Assert.Equal((3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new BluetoothConfig()).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + 60, sizing.Min.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new BluetoothConfig()).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
-        Assert.Equal((240d, 100d), Natural(new BluetoothConfig { Style = ItemStyle.Grid }));
-        Assert.Equal((240d, 100d), Natural(new BluetoothConfig { Style = ItemStyle.RowList }));
+        Assert.Equal((240d, HeadLayout.NaturalBand + 100), Natural(new BluetoothConfig { Style = ItemStyle.Grid }));
+        Assert.Equal((240d, HeadLayout.NaturalBand + 100), Natural(new BluetoothConfig { Style = ItemStyle.RowList }));
         (double, double) Natural(BluetoothConfig config) => (kind.Sizing(config).Natural.Width, kind.Sizing(config).Natural.Height);
     }
 
