@@ -13,9 +13,9 @@ namespace Themia.Core.Settings;
 /// and the ways to add, rename and sign out of one, after Karpo's Accounts page (karpo-app,
 /// Karpo.Core/OptionAccountRows.cs <c>Page</c>, docs/widgets.md §535, §638, §685): under "Your accounts" every account
 /// a card that opens (its provider's icon, its name, its address and provider under it, what it holds at its head's
-/// end while shut, Sign out at its end); under "Add an account" a way to add each kind, its line under it: a sign-in
-/// in the browser a row that starts it, a password server's or a token's form a card of its fields. What a line
-/// starts says how it goes under it. Nothing is a page of its own.
+/// end while shut, Sign out at its end); under "Add an account" every provider and every password server a card that opens
+/// on its way in ([S-20337]): the sign-in in the browser, or the form's fields. What a line starts says how it goes under
+/// it. Nothing is a page of its own.
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -163,7 +163,7 @@ public static partial class SettingsMenu
             return FormLines(host, host.Menu.Token(account.Provider), row);
         }
 
-        return member is null ? [] : SignInLines(host, account.Provider, member, row, Str.Shell_Accounts_Reconnect.Text(), Glyphs.Refresh);
+        return member is null ? [] : SignInLines(host, account.Provider, member, row, Str.Shell_Accounts_Reconnect.Text());
     }
 
     /// <summary>
@@ -176,7 +176,7 @@ public static partial class SettingsMenu
         var lines = new List<SettingsLine>();
         foreach (var provider in ProviderCatalog.Offered.Where(p => p.SignIn.Members.Any(m => m is not AnonymousAuth)))
         {
-            lines.AddRange(ProviderLines(host, provider));
+            lines.Add(Provider(host, provider));
         }
 
         foreach (var (form, text, glyph) in new[]
@@ -207,44 +207,35 @@ public static partial class SettingsMenu
         => string.Join(", ", SyncStats.Summarize(ProviderCatalog.FeaturesOf(provider), []).Select(k => SyncStats.Label(k.Kind)));
 
     /// <summary>
-    /// [S-3553] A provider's lines in "Add an account": one sign-in, its row (a click starts it) with what stands
-    /// under it; a pasted token, a card of its form; several, a card with each way in it (a token's form under its
-    /// heading).
+    /// [S-3553] [S-20337] A provider in "Add an account": a card named for it, what it brings under its name, opening on its ways
+    /// in: a sign-in's command with what stands under it, a pasted token's form (a section of its own beside another way in).
     /// </summary>
-    private static IEnumerable<SettingsLine> ProviderLines(IAccountsMenuHost host, IProviderModule provider)
+    private static SettingsSubmenu Provider(IAccountsMenuHost host, IProviderModule provider)
     {
         var row = Keys.AddAccount + "/" + provider.Id.Value;
         var members = provider.SignIn.Members.Where(m => m is not AnonymousAuth).ToList();
-        var label = Str.SettingsPages_Accounts_AddProvider.Format(("provider", provider.Label.Text()));
-        var glyph = ProviderGlyph(provider.Id);
-        var brings = Brings(provider.Id);
-
-        if (members is [PastedToken])
-        {
-            return [new SettingsSubmenu(row, label, glyph, FormLines(host, host.Menu.Token(provider.Id), row)) { Card = true, Caption = brings }];
-        }
-
-        if (members is [var only])
-        {
-            return SignInLines(host, provider.Id, only, row, label, glyph).Select(l => l is SettingsCommand c && c.Key == row ? c with { Caption = brings } : l);
-        }
-
         var ways = new List<SettingsLine>();
         foreach (var member in members)
         {
-            var (way, words) = member switch
+            switch (member)
             {
-                OAuthPkceLoopback => ("browser", Str.SignIn_UseBrowser),
-                OAuthDeviceCode => ("code", Str.SignIn_UseCode),
-                _ => ("token", Str.SignIn_UseToken),
-            };
-
-            ways.AddRange(member is PastedToken
-                ? [new SettingsHeading(row + "/" + way, words.Text()), .. FormLines(host, host.Menu.Token(provider.Id), row + "/" + way)]
-                : SignInLines(host, provider.Id, member, row + "/" + way, words.Text(), null));
+                case PastedToken when members.Count == 1:
+                    ways.AddRange(FormLines(host, host.Menu.Token(provider.Id), row));
+                    break;
+                case PastedToken:
+                    ways.Add(new SettingsSubmenu(row + "/token", Str.SettingsPages_Accounts_Token.Text(), null, FormLines(host, host.Menu.Token(provider.Id), row + "/token")) { Inline = true });
+                    break;
+                case OAuthDeviceCode:
+                    ways.AddRange(SignInLines(host, provider.Id, member, row + "/code", Str.SettingsPages_Accounts_SignInCode.Text()));
+                    break;
+                default:
+                    ways.AddRange(SignInLines(host, provider.Id, member, row + "/browser", Str.SettingsPages_Accounts_SignInBrowser.Text()));
+                    break;
+            }
         }
 
-        return [new SettingsSubmenu(row, label, glyph, ways) { Card = true, Caption = brings }];
+        // [S-3729] A token's section opens in the card.
+        return new SettingsSubmenu(row, provider.Label.Text(), ProviderGlyph(provider.Id), ways) { Card = true, Inline = true, Caption = Brings(provider.Id) };
     }
 
     /// <summary>
@@ -253,24 +244,21 @@ public static partial class SettingsMenu
     /// code and the page it is entered on (a device code), and Cancel; once back, who it signed in or
     /// why it did not.
     /// </summary>
-    private static IEnumerable<SettingsLine> SignInLines(IAccountsMenuHost host, ProviderId provider, ServiceAuth member, string row, string text, string? glyph)
+    private static IEnumerable<SettingsLine> SignInLines(IAccountsMenuHost host, ProviderId provider, ServiceAuth member, string row, string text)
     {
         var status = host.Menu.Status(row);
         var unavailable = member is OAuthPkceLoopback ? host.Unavailable(provider) : null;
         var lines = new List<SettingsLine>
         {
-            new SettingsCommand(row, text, glyph, () => host.SignIn(provider, member, row))
+            new SettingsCommand(row, text, Glyphs.OpenExternal, () => host.SignIn(provider, member, row))
             {
                 Disabled = unavailable is not null || status is { Busy: true },
+
+                // [S-2375] Greyed for good in this build, it says why; while it waits, its status under it does.
+                Why = unavailable,
             },
+            StatusNote(host, row),
         };
-
-        if (unavailable is not null)
-        {
-            lines.Add(new SettingsNote(row + "/why", unavailable));
-        }
-
-        lines.Add(StatusNote(host, row));
 
         if (status is { Code: { } code })
         {
@@ -310,8 +298,23 @@ public static partial class SettingsMenu
             }
         };
 
-        SettingsField Field(string key, Str text, string value, string placeholder, Func<string, bool> set, bool numeric = false)
-            => new(prefix + "/" + key, text.Text(), value, placeholder, Writes(set)) { Disabled = busy, Numeric = numeric };
+        // [S-20338] What "Set the server myself" brings stands a step in under it.
+        SettingsField Field(string key, Str text, string value, string placeholder, Func<string, bool> set, bool under = false)
+            => new(prefix + "/" + key, text.Text(), value, placeholder, Writes(set)) { Disabled = busy, Inset = under };
+
+        // [S-20338] The port is a number, the usual one until another is given ([S-20123]).
+        SettingsSlider Port()
+        {
+            var port = AccountForm.Number(form.Port);
+            return new SettingsSlider(prefix + "/port", Str.Connect_Field_Port.Text(), null, form.Port.Length > 0 && port > 0 ? port : AccountForm.UsualImapPort, 1, 65535, 1,
+                value => ((int)value).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                value => Writes(form.SetPort)(((int)value).ToString(System.Globalization.CultureInfo.InvariantCulture)))
+            {
+                Free = true,
+                Disabled = busy,
+                Inset = true,
+            };
+        }
 
         var password = new SettingsField(
             prefix + "/password",
@@ -354,10 +357,10 @@ public static partial class SettingsMenu
                 lines.Add(Own());
                 if (form.OwnServer)
                 {
-                    lines.Add(Field("server", Str.Shell_Accounts_Server, form.Server, "imap.example.com", form.SetServer));
-                    lines.Add(Field("port", Str.Connect_Field_Port, form.Port, AccountForm.UsualImapPort.ToString(System.Globalization.CultureInfo.InvariantCulture), form.SetPort, numeric: true));
-                    lines.Add(Field("user", Str.Shell_Accounts_UserName, form.UserName, Str.Shell_Accounts_UsuallyAddress.Text(), form.SetUserName));
-                    lines.Add(new SettingsNote(prefix + "/tls", Str.Shell_Accounts_ImapDesc.Text()));
+                    lines.Add(Field("server", Str.Shell_Accounts_Server, form.Server, "imap.example.com", form.SetServer, under: true));
+                    lines.Add(Port());
+                    lines.Add(Field("user", Str.Shell_Accounts_UserName, form.UserName, Str.Shell_Accounts_UsuallyAddress.Text(), form.SetUserName, under: true));
+                    lines.Add(new SettingsNote(prefix + "/tls", Str.Shell_Accounts_ImapDesc.Text()) { Inset = true });
                 }
 
                 lines.Add(Field("nickname", Str.Connect_Field_Nickname, form.Nickname, Str.Shell_Accounts_Optional.Text(), form.SetNickname));
@@ -370,8 +373,8 @@ public static partial class SettingsMenu
                 lines.Add(Own());
                 if (form.OwnServer)
                 {
-                    lines.Add(Field("server", Str.Shell_Accounts_Server, form.Server, "https://cloud.example.com", form.SetServer));
-                    lines.Add(new SettingsNote(prefix + "/serverNote", (form.Kind == AccountFormKind.CalDav ? Str.Shell_Accounts_CalDavServerDesc : Str.Shell_Accounts_CardDavServerDesc).Text()));
+                    lines.Add(Field("server", Str.Shell_Accounts_Server, form.Server, "https://cloud.example.com", form.SetServer, under: true));
+                    lines.Add(new SettingsNote(prefix + "/serverNote", (form.Kind == AccountFormKind.CalDav ? Str.Shell_Accounts_CalDavServerDesc : Str.Shell_Accounts_CardDavServerDesc).Text()) { Inset = true });
                 }
 
                 lines.Add(Field("nickname", Str.Connect_Field_Nickname, form.Nickname, Str.Shell_Accounts_Optional.Text(), form.SetNickname));

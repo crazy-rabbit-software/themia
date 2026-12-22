@@ -16,7 +16,7 @@ namespace Themia.App.Shell.Gallery;
 /// with numbers, a mail server that needs signing in again, a calendar server): <c>-accounts</c>,
 /// <c>-account</c> (one account's card opened), <c>-account-again</c> (the one needing a sign-in),
 /// <c>-signout</c> (its Sign out's "are you sure?" in place in its card, [S-2351]), <c>-add</c> (Add an account),
-/// <c>-signin</c> (Microsoft's browser sign-in waiting, Cancel under it), <c>-imap</c> (the mail
+/// <c>-microsoft</c> (Microsoft's card opened, [S-20337]), <c>-signin</c> (Microsoft's browser sign-in waiting, Cancel under it), <c>-imap</c> (the mail
 /// server's form, empty: Test and Add greyed with what is missing), <c>-imap-filled</c> (the address,
 /// the password as bullets, the server set by hand), <c>-imap-address</c> (the address's field level),
 /// <c>-imap-password</c> (the password's field level: bullets in a password box), <c>-imap-testing</c> (a test out: every field
@@ -39,7 +39,8 @@ internal static partial class EditBarRender
             ("-account-again", imap, null, null),
             ("-signout", ms, "<tool>" + ms + "|0", null),
             ("-add", add, null, null),
-            ("-signin", add, add + "/microsoft", null),
+            ("-microsoft", add + "/microsoft", null, null),
+            ("-signin", add + "/microsoft", add + "/microsoft/browser", null),
             ("-imap", add + "/imap", null, null),
             ("-imap-filled", add + "/imap", null, FillImap),
             ("-imap-testing", add + "/imap", null, h =>
