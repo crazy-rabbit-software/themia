@@ -66,7 +66,8 @@ A release is a tag; `.github/workflows/release.yml` tests, packs, checks and pub
 ([S-1081]).
 
 ```powershell
-# 1. On winui: set Package.appxmanifest Identity/@Version (Major.Minor.Build.0), commit, push.
+# 1. On winui: set Package.appxmanifest Identity/@Version (Major.Minor.Build.0), move CHANGELOG.md's
+#    Unreleased notes under "## [1.0.2] - <date>" (the tag's tests fail otherwise), commit, push.
 # 2. Tag that commit and push the tag:
 git tag v1.0.2
 git push origin v1.0.2

@@ -634,6 +634,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   never a widget one by one ([S-11755]).
 - **Text** goes through the `Str` layer (`Str.X.Text()`); a new key goes into `en.json` and its
   `$englishOnly` list. Dates and numbers through `LocaleFormat`.
+- **A change a user sees adds its line** to `CHANGELOG.md` under Unreleased, in plain words ([S-20200]).
 - **Out of scope by decision:** tray icon, always-on-top pin, pop-out windows, Lemon Squeezy, updater,
   telemetry. The old hub is gone. Distribution is the Microsoft Store (MSIX) only.
 - Match the surrounding style: `sealed partial` views, file-scoped namespaces, `///` comments that say

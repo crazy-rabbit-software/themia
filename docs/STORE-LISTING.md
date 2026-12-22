@@ -50,7 +50,8 @@ Pro add-on's title and description. Paste from there, or export the listings fro
 ([store/README.md](../store/README.md)).
 
 - **Product name:** Themia
-- **What's new in this version:** First release of Themia on the Microsoft Store.
+- **What's new in this version:** the version's notes in [CHANGELOG.md](../CHANGELOG.md), shortened to the field's
+  limit where they are longer.
 - **Copyright and trademark info:** © 2026 Lometics GmbH
 - **Additional license terms:** the EULA, `https://lometics.com/en/legal/eula/` (German:
   `https://lometics.com/de/legal/eula/`). Partner Center wants the text itself: paste the EULA from
