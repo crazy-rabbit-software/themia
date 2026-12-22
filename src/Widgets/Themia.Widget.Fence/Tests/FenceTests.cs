@@ -435,4 +435,27 @@ public sealed class FenceTests
         Assert.Equal(first, icons[0].Rect);
         Assert.Empty(DesktopFences.Hidden(layout, screen));
     }
+
+    [Fact]
+    public void S20389_a_fence_of_found_files_offers_where_and_how_many_and_no_sort()
+    {
+        var saves = 0;
+        var config = new FenceConfig { Source = FenceSource.Search };
+        WidgetMenuLines Page()
+        {
+            var menu = new WidgetMenuLines(() => saves++);
+            new FenceModule().MenuLines(menu, config);
+            return menu;
+        }
+
+        var folder = Assert.IsType<SettingsAsk>(Page().Lines.Single(l => l.Text == FenceStr.Fence_Query_Folder.Text()));
+        Assert.NotNull(folder.Browse);
+        Assert.NotNull(folder.Refuse("notes"));
+        folder.Done(@"D:\Work");
+        Assert.Equal((@"D:\Work", 1), (config.Query.Folder, saves));
+        Assert.DoesNotContain(Page().Lines, l => l.Text == FenceStr.Fence_Sort.Text());
+
+        config.Source = FenceSource.Held;
+        Assert.Contains(Page().Lines, l => l.Text == FenceStr.Fence_Sort.Text());
+    }
 }

@@ -96,13 +96,16 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
 - **[S-10913]** **Hover peek**: while the pointer rests on a rolled-up fence it opens, and rolls up again when the pointer
   leaves the fence (its icons are the fence's: the pointer over one has not left; not while its rename box or a drag holds
   it); a click while it peeks keeps it open. The page's switch "Open while the pointer is over it" turns that off.
-- **[S-10914]** **Its page** ([S-2340]): Fence name (asked), Shows (What I put in it, Desktop items that match, Files
+- **[S-10914]** **Its page** ([S-2340]): Fence name (typed in its box), Shows (What I put in it, Desktop items that match, Files
   that match from a folder or drive, [S-13022], [S-13023]; for a search: Look in, Changed, At most), Sort by (As placed, Name, Item type, Date modified, Size:
   the fence's standing order, the desktop's own sort rule, [S-13013]), the two roll-up switches, and New items › its rules
   ([S-13004]): a switch per file type (Images, Documents, Installers, Archives, Videos, Music, Shortcuts, Folders), Other
-  extensions (asked, "pdf, docx"), Name contains (asked), under a note saying new desktop items that match arrive here (a
+  extensions ("pdf, docx") and Name contains (typed in their boxes), under a note saying new desktop items that match arrive here (a
   collecting fence: that every match stands here; a search fence: that every matching file of its place is shown, the
   files staying where they are; the page is then "Which items").
+- **[S-20389]** **Found files have no sort line** (WR-136): they come newest first whatever the sort says ([S-13023]), so Sort by is there only
+  for what is put in and for desktop items (`FenceConfig.OffersSort`). Look in is the one folder row (root [S-20374]). Changed
+  stays a choice: its first stop, "Any time", is no amount. Test `FenceTests.S20389_`.
 - **[S-19956]** **Its item style and size are its own** (owner, 2026-12-22, WR-123: "fences themselves should not follow the
   desktop icon size or style anymore. they should have their own."; the desktop's rules are root [S-19950]..[S-19954]): stored
   by name (`iconLayout`, `iconSize`), copied by a clone, a number that names none a new fence's, said. Its sizing, the cells it

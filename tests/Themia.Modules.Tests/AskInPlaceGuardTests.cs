@@ -106,19 +106,17 @@ public sealed class AskInPlaceGuardTests
     }
 
     [Fact]
-    public void S2351_the_fence_name_is_asked_in_place_in_its_own_card()
+    public void S2351_the_fence_name_is_a_box_in_its_row()
     {
         var module = ModuleRegistry.Widgets.Single(m => m.Descriptor.Id.Value == "fence");
         var config = module.Descriptor.CreateDefault();
         var menu = new WidgetMenuLines(() => { });
         module.MenuLines(menu, config);
 
-        // The owner's report: Fence name opened a page of its own. Its line asks in place, saying the name it holds.
+        // The owner's report: Fence name opened a page of its own. It is typed in its row's box ([S-2332]).
         var name = menu.Lines[0];
-        Assert.NotNull(name.Ask);
-        Assert.Null(name.Action);
+        Assert.True(Assert.IsType<SettingsAsk>(name).AllowEmpty);
         Assert.Null(name.Children);
-        Assert.True(name.Ask!.AllowEmpty);
     }
 
     private static IEnumerable<SettingsLine> Flat(IEnumerable<SettingsLine> lines)

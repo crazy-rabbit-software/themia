@@ -1,3 +1,5 @@
+using Themia.App.Shell.Config;
+using Themia.Sdk.WinUI.Kit;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
@@ -118,9 +120,9 @@ public sealed class FenceModule : IWidgetModule
         // [S-19955] The layout, as every list's: a Grid's and a Horizontal list's item style and size, a List's density.
         ListLayoutLines.Add(menu, fence);
 
-        menu.Lines.Add(Ask(menu, Glyphs.Rename, FenceStr.Fence_Title.Text(), fence.Name, null, typed => fence.Name = FenceConfig.CleanName(typed)));
+        menu.Lines.Add(menu.Text(Glyphs.Rename, FenceStr.Fence_Title.Text(), fence.Name, typed => fence.Name = FenceConfig.CleanName(typed)));
         menu.Lines.Add(menu.Choice(
-            Glyphs.Folder,
+            Glyphs.Apps,
             FenceStr.Fence_Source.Text(),
             [
                 (FenceSource.Held, FenceStr.Fence_Source_Held.Text()),
@@ -131,13 +133,13 @@ public sealed class FenceModule : IWidgetModule
             source => fence.Source = source));
         if (fence.Source == FenceSource.Search)
         {
-            menu.Lines.Add(menu.PickFolder(null, FenceStr.Fence_Query_Folder.Text(), fence.Query.Folder, folder =>
+            menu.Lines.Add(FolderBrowse.Folder(menu, Glyphs.FolderOpen, FenceStr.Fence_Query_Folder.Text(), fence.Query.Folder, folder =>
             {
                 fence.Query.Folder = folder;
                 FenceSearch.Repair(fence.Query);
             }));
             menu.Lines.Add(menu.Choice(
-                null,
+                Glyphs.Clock,
                 FenceStr.Fence_Query_Modified.Text(),
                 [
                     (FenceRecency.Any, FenceStr.Fence_Query_Any.Text()),
@@ -148,23 +150,27 @@ public sealed class FenceModule : IWidgetModule
                 ],
                 fence.Query.Modified,
                 recency => fence.Query.Modified = recency));
-            menu.Lines.Add(menu.Number(null, FenceStr.Fence_Query_Max.Text(), fence.Query.Max, 10, FenceSearch.MostResults, 10,
-                n => LocaleFormat.Integer(n), n => fence.Query.Max = n));
+            menu.Lines.Add(menu.Number(Glyphs.Count, FenceStr.Fence_Query_Max.Text(), fence.Query.Max, 10, FenceSearch.MostResults, 10,
+                KitMenuLines.Items, n => fence.Query.Max = n));
         }
 
-        // A choice holds no null: -1 is "As placed".
-        menu.Lines.Add(menu.Choice(
-            Glyphs.Sort,
-            FenceStr.Fence_Sort.Text(),
-            [
-                (-1, FenceStr.Fence_Sort_None.Text()),
-                ((int)DesktopSortBy.Name, Str.Desktop_Menu_Sort_Name.Text()),
-                ((int)DesktopSortBy.ItemType, Str.Desktop_Menu_Sort_Type.Text()),
-                ((int)DesktopSortBy.DateModified, Str.Desktop_Menu_Sort_Date.Text()),
-                ((int)DesktopSortBy.Size, Str.Desktop_Menu_Sort_Size.Text()),
-            ],
-            fence.Sort is { } sort ? (int)sort : -1,
-            by => fence.Sort = Enum.IsDefined((DesktopSortBy)by) && by >= 0 ? (DesktopSortBy)by : null));
+        // [S-20389] Found files come newest first, whatever the sort: no line while it shows them. A choice holds no null: -1 is "As placed".
+        if (fence.OffersSort)
+        {
+            menu.Lines.Add(menu.Choice(
+                Glyphs.Sort,
+                FenceStr.Fence_Sort.Text(),
+                [
+                    (-1, FenceStr.Fence_Sort_None.Text()),
+                    ((int)DesktopSortBy.Name, Str.Desktop_Menu_Sort_Name.Text()),
+                    ((int)DesktopSortBy.ItemType, Str.Desktop_Menu_Sort_Type.Text()),
+                    ((int)DesktopSortBy.DateModified, Str.Desktop_Menu_Sort_Date.Text()),
+                    ((int)DesktopSortBy.Size, Str.Desktop_Menu_Sort_Size.Text()),
+                ],
+                fence.Sort is { } sort ? (int)sort : -1,
+                by => fence.Sort = Enum.IsDefined((DesktopSortBy)by) && by >= 0 ? (DesktopSortBy)by : null));
+        }
+
         menu.Lines.Add(menu.Toggle(Glyphs.ChevronUp, FenceStr.Fence_RollUpOnClick.Text(), fence.RollUpOnClick, on => fence.RollUpOnClick = on));
         menu.Lines.Add(menu.Toggle(null, FenceStr.Fence_HoverPeek.Text(), fence.HoverPeek, on => fence.HoverPeek = on));
         menu.Lines.Add(SettingsLine.Separator);
@@ -194,9 +200,9 @@ public sealed class FenceModule : IWidgetModule
             }));
         }
 
-        lines.Add(Ask(menu, null, FenceStr.Fence_Rules_Extensions.Text(), string.Join(", ", rules.Extensions), FenceStr.Fence_Rules_ExtensionsHint.Text(),
-            typed => rules.Extensions = FenceRules.ParseExtensions(typed)));
-        lines.Add(Ask(menu, null, FenceStr.Fence_Rules_Name.Text(), rules.NameContains, null, typed =>
+        lines.Add(menu.Text(null, FenceStr.Fence_Rules_Extensions.Text(), string.Join(", ", rules.Extensions),
+            typed => rules.Extensions = FenceRules.ParseExtensions(typed), FenceStr.Fence_Rules_ExtensionsHint.Text()));
+        lines.Add(menu.Text(null, FenceStr.Fence_Rules_Name.Text(), rules.NameContains, typed =>
         {
             rules.NameContains = typed;
             FenceRules.Repair(rules);
@@ -216,24 +222,6 @@ public sealed class FenceModule : IWidgetModule
         FenceFileType.Shortcuts => FenceStr.Fence_Type_Shortcuts,
         _ => FenceStr.Fence_Type_Folders,
     }).Text();
-
-    /// <summary>[S-2351] A line of text asked in place, in its own card; an empty one clears it.</summary>
-    private static SettingsLine Ask(WidgetMenuLines menu, string? glyph, string text, string current, string? hint, Action<string> set)
-        => WidgetMenuLines.Ask(glyph, text, new WidgetTextAsk(
-            text,
-            hint ?? text,
-            Str.Common_Save.Text(),
-            _ => null,
-            typed =>
-            {
-                if (!string.Equals(typed, current, StringComparison.Ordinal))
-                {
-                    set(typed);
-                    menu.Save();
-                }
-            },
-            Initial: current,
-            AllowEmpty: true), current);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>
