@@ -16,8 +16,10 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - A Density setting for lists: regular, compact or dense rows.
 - Grids of items use cells like the desktop's icons, in small, medium or large, with their name or as icons only.
 - Every widget can stand on a card or be transparent. In a transparent list, each item gets a small card of its own.
-- Fences have their own item size and item style, and can show their icons as a grid, a list or a horizontal list.
-- Mail, contacts, tasks, folders and fences have a title bar with a search button.
+- Fences have their own item size and style, background and text colour, and can show their icons as a grid, a list or a horizontal list.
+- Fences, folders, contacts, mail, tasks, notes and the calendar have a title bar with a search button. The scratchpad has the title bar too.
+- File query, an experimental widget: every file whose name matches, such as all PowerPoint files, in the folders you choose.
+- The gallery marks widgets that are experimental.
 - Tasks can show several accounts and lists, and the lists on this PC, together in one widget.
 - Each account has switches for mail, calendar, contacts and tasks, so you can turn off what you don't want synced.
 - A view keeps a layout for each screen size, so your widgets keep their size when you change displays.
@@ -26,15 +28,25 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - New widgets: Disk read, Disk write, Screen time apps and Habit history.
 - Clock, date, timers, volume and brightness have new styles: a thin row, a row or a tile.
 - Smooth graphs, a new motion setting: live lines glide from one reading to the next.
+- The General settings have a Versions tab with the notes of every version.
+- Dates and times in the settings can be picked from a calendar and a clock, or typed.
 
 ### Changed
 
 - Mail, contacts, tasks, calendars and meetings share one way to choose accounts, and show all of them unless you pick some.
+- The General settings are in tabs: General, Updates, Themia Pro, Data, Versions and About. Nothing is folded away, and texts that only explained are gone.
+- Support and Privacy policy are entries of their own under About.
+- Settings you change in steps, such as how often the weather updates, are sliders.
+- Settings that follow Windows say so by name, with what Windows says now, such as Windows (24-hour).
 - Lists hold everything and scroll. The size of the widget alone decides how many rows you see, so the settings for the number of rows, people and articles are gone.
-- A widget's settings are in three tabs: Content, Layout and Appearance.
+- A widget's settings are in three tabs: Content, Layout and Appearance. Background, card or transparent, comes first on Layout.
+- A widget keeps its size when you change one of its settings.
 - A setting that would do nothing is hidden or greyed out. A transparent widget no longer offers a background picture, for example.
 - A stock you own shows what you hold as its main number, with the price smaller in the same item.
 - Stocks and exchange rates are one widget, with the chart built in.
+- Graphs of two readings, such as disk read and write, show each in its own shade.
+- Recent files looks and works like the Folder widget.
+- Mail's preview is switched on and off with the other things each item shows.
 - The search button turns into a cross while you search. Press it to clear and close the search.
 - The calendar's month, week, day, year and agenda are widgets of their own.
 - Transparent widgets have no padding, so they line up with what is next to them.
@@ -50,12 +62,16 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - After safe mode, widgets you started one by one no longer come up paused again.
 - Tasks no longer opens the web page of your task service.
 - If Windows shows its own desktop icons over Themia's, a click on the desktop hides them again.
+- Widgets no longer fight with a full-screen app for their place behind it.
+- A desktop icon in a fence could show an error instead of itself after a start.
+- Bars in a graph that has just begun are no longer too wide and no longer overlap.
 
 ### Removed
 
 - The Character, Divider, CPU cores and GPU engines widgets.
 - The Week planner. The calendar's week shows the same days.
 - Daily and app limits in Screen time.
+- The link to Windows' regional settings, and the weather's source in the General settings.
 - Small widgets that the larger ones now cover, such as CPU load, Memory in use and Battery charge.
 
 ## [1.0.1] - 2026-12-07
