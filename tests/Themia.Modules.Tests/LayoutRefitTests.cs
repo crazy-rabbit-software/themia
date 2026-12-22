@@ -159,7 +159,7 @@ public sealed class LayoutRefitTests
     public void S20060_S20068_a_list_made_transparent_keeps_its_height_whether_it_stood_at_its_natural_or_the_user_sized_it()
     {
         var (state, view) = Home();
-        view.Add([Card("fresh", "drives", 10, 10, 30, 18), Card("sized", "drives", 60, 10, 40, 40)], view.Layouts[0], LayoutScreens.Unshown);
+        view.Add([Card("fresh", "drives", 10, 10, 30, 21), Card("sized", "drives", 60, 10, 40, 40)], view.Layouts[0], LayoutScreens.Unshown);
         var notes = new SizingNotes();
         notes.NoteAll(state);
 
@@ -168,13 +168,13 @@ public sealed class LayoutRefitTests
             view.Layouts[0].Find(id)!.Background = FillChoice.Transparent();
         }
 
-        // Three drives and the two blocks between them would take twenty cells: both cards stay as they are.
+        // The head, three drives and the two blocks between them would take twenty-three cells: both cards stay as they are.
         Assert.Equal(0, notes.Refit(state, [Real]));
-        Assert.All(view.Layouts, l => Assert.Equal((18, 40), (Cells(l, "fresh").H, Cells(l, "sized").H)));
+        Assert.All(view.Layouts, l => Assert.Equal((21, 40), (Cells(l, "fresh").H, Cells(l, "sized").H)));
 
         view.Layouts[0].Find("fresh")!.Background = FillChoice.Default();
         Assert.Equal(0, notes.Refit(state, [Real]));
-        Assert.All(view.Layouts, l => Assert.Equal(18, Cells(l, "fresh").H));
+        Assert.All(view.Layouts, l => Assert.Equal(21, Cells(l, "fresh").H));
     }
 
     [Fact]
@@ -236,7 +236,7 @@ public sealed class GroundInForceTests
             Assert.Equal([17, 16, 16], view.Layouts[0].Widgets.Select(w => LayoutGrids.Cells(w.Rect, Shown).Item1.W));
 
             // A new widget follows the look too: its natural holds the blocks between its items.
-            Assert.Equal(new SizeDip(300, 200), SizeFit.Of(new WidgetPick(new WidgetId("drives"))).Natural);
+            Assert.Equal(new SizeDip(300, 230), SizeFit.Of(new WidgetPick(new WidgetId("drives"))).Natural);
         }
         finally
         {

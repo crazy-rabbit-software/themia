@@ -10,6 +10,7 @@ using Themia.Sdk;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Drives;
 using Themia.Core.Geometry;
@@ -27,6 +28,9 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
 {
     private readonly IWidgetHost _host;
     private readonly ItemList _list;
+
+    /// <summary>[S-20411] The head and the items beside it; a short list searches nothing.</summary>
+    private readonly HeadFrame _frame = new();
     private IDisposable? _watch;
     private IWidgetSurface? _surface;
     private DrivesConfig _config = new();
@@ -51,20 +55,24 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
             CursorMoved = PointCursor,
         };
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
-        Children.Add(_list);
+        _frame.Head.Searchable = false;
+        _frame.Titled(() => Kind.Label.Text());
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.Over(_list);
+        Children.Add(_frame);
     }
 
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
-    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
-    /// <summary>[S-16653] While they stand apart, every drive's box (the list stands the inset over the view's top).</summary>
-    public IReadOnlyList<DipRect>? Grounds => _list.ViewGrounds;
+    /// <summary>[S-16653] While they stand apart, every drive's box.</summary>
+    public IReadOnlyList<DipRect>? Grounds => _frame.Grounds(_list.Grounds);
 
-    /// <summary>[S-16657] Refresh: walk the drives again now.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => [new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), _host.Drives.Refresh)];
+    /// <summary>[S-16657] The head's own and Refresh: walk the drives again now.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), _host.Drives.Refresh)];
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
@@ -73,6 +81,8 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _config = config as DrivesConfig ?? new DrivesConfig();
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
         _watch?.Dispose();
         _watch = _host.Drives.Watch(ticker, Show);
         _links.Join(_surface?.Links);
@@ -82,22 +92,28 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as DrivesConfig ?? new DrivesConfig();
+        _frame.Show(_config.Head);
         Show();
     }
 
-    public void ApplySize(WidgetArea area) => _list.Size(area);
+    public void ApplySize(WidgetArea area) => _list.Size(_frame.Size(area));
 
-    public bool HandleKey(WidgetKey key) => _list.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _list.HandleKey(key);
 
     public void Detach()
     {
+        _frame.Detach();
         Strings.Changed -= OnLanguage;
         _watch?.Dispose();
         _watch = null;
         _links.Leave();
     }
 
-    private void OnLanguage(Locale locale) => Show();
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Relabel();
+        Show();
+    }
 
     /// <summary>[S-16650] The drives the config shows, in its order, as device items; none: the face with why.</summary>
     private void Show()
@@ -109,6 +125,9 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
 
         var locale = Strings.Current;
         var drives = DrivesRules.Arrange(_held ?? _host.Drives.Drives, Kind, _config);
+
+        // [S-20411] Rolled up, the head says how many there are.
+        _frame.Head.Overview(Kind.Glyph, drives.Count, static n => DrivesStr.Drives_Head_Count.Plural(n));
         _list.PartTitle = ItemMenuLines.DevicePartName;
         var shape = DeviceItems.Shape(_config.HiddenParts);
         var stock = _held is not null || _host.IsPreview;

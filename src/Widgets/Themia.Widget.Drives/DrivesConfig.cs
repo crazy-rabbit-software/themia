@@ -26,10 +26,13 @@ public enum DrivesShows
 /// ([S-16636]: the drives hidden, the user's order) on every list's layout ([S-19925]). Every property is stored; copy each in
 /// <see cref="Clone"/>.
 /// </summary>
-public sealed class DrivesConfig : WidgetConfig, IItemListLayout, IItemChoice
+public sealed class DrivesConfig : WidgetConfig, IItemListLayout, IHeaded, IItemChoice
 {
     /// <summary>[S-18649] Its tiles' widest value (WR-51): a drive's used share, "100 %".</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-17423] What it lists (its preset): the PC's drives, the USB sticks, the network drives.</summary>
     public DrivesShows Shows { get; set; } = DrivesShows.Local;
@@ -109,6 +112,7 @@ public sealed class DrivesConfig : WidgetConfig, IItemListLayout, IItemChoice
 
     public override WidgetConfig Clone() => new DrivesConfig
     {
+        Head = Head.Clone(),
         Shows = Shows,
         Hidden = [.. Hidden],
         Order = [.. Order],

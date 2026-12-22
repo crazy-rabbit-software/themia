@@ -57,3 +57,6 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
 
 Needs a manual pass: the lists on a live desktop (a stick plugged in and ejected, a card reader with and without a card, a
 mapped share disconnected, a Transparent list with a frosted design and Liquid glass).
+- **[S-20411]** Every drive list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, titled by what
+  it lists ("Drives", "USB sticks", "Network drives") until renamed. Rolled up, its overview is how many drives it lists. The
+  head's band is counted in every size. Tests `DrivesTests.S19972_`.
