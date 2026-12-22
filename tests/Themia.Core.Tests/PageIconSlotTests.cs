@@ -37,7 +37,7 @@ public sealed partial class PageIconSlotTests
             {
                 var name = built.Groups["name"].Value;
                 var block = Block(source, built.Index + built.Length);
-                if (!block.Contains("IconSlot(" + name + ")", StringComparison.Ordinal))
+                if (!Regex.IsMatch(block, @"IconSlot\(" + name + @"(, \w+\.Disabled)?\)"))
                 {
                     unslotted.Add($"{Path.GetFileName(file)} at {source[..built.Index].Count(c => c == '\n') + 1}: {built.Value}");
                 }
@@ -57,7 +57,7 @@ public sealed partial class PageIconSlotTests
     public void S2377_the_slot_draws_a_glyph_at_the_rows_size_and_never_cuts_what_is_larger()
     {
         var source = File.ReadAllText(RepoFiles.Source("RowFrame.cs"));
-        var at = source.IndexOf(" IconSlot(UIElement icon)", StringComparison.Ordinal);
+        var at = source.IndexOf(" IconSlot(UIElement icon, bool greyed = false)", StringComparison.Ordinal);
         Assert.True(at >= 0, "RowFrame has no IconSlot");
         var slot = Block(source, at);
 
