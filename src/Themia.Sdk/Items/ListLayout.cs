@@ -39,6 +39,9 @@ public interface IListIcons
 
     /// <summary>Whether the kind held stands icon cells (a kind with cells of its own says no); asked of a Grid and a Horizontal list only.</summary>
     bool OffersIcons => true;
+
+    /// <summary>[S-19941] Whether its icon cells show the items' value under the name: a kind whose items carry one (a drive's share, a battery, a process's load) says yes.</summary>
+    bool ShowsValue => false;
 }
 
 /// <summary>[S-16952] A list whose table has column titles over its rows, or none.</summary>
@@ -105,7 +108,7 @@ public static class ListLayouts
 
     /// <summary>The cells its items stand in: the icon cells at its item size and style (<see cref="StandsIcons"/>), else its own (<see cref="IListLayout.BaseCells"/>).</summary>
     public static ItemCells Cells(this IListLayout config)
-        => config.StandsIcons() && config is IListIcons icons ? ItemCells.Icons(icons.IconSize, icons.IconLayout) : config.BaseCells;
+        => config.StandsIcons() && config is IListIcons icons ? ItemCells.Icons(icons.IconSize, icons.IconLayout, icons.ShowsValue) : config.BaseCells;
 
     /// <summary>
     /// [S-19928] The stored layout made whole, a note each: a density, item style or item size this build does not know is a new

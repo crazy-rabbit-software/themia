@@ -16479,7 +16479,8 @@ view (current bluetooth))". The device items below became the item base; their r
   drawn in Caution or Critical where the item's end is, or where its bar is (a full drive's, a low battery's: the row face
   colours the bar, which the cell does not draw), unless the bar is left out; in the secondary role otherwise. An item without a value, with a button at its
   end or with its value left out ([S-16946]) keeps two lines for its name. Icon only draws no value. The tooltip says it on a
-  line after the item's words wherever those do not already. Tests `ItemIconCellTests.S19941_`.
+  line after the item's words wherever those do not already. A list on the shared layout ([S-19925]) asks for it with
+  `IListIcons.ShowsValue`. Tests `ItemIconCellTests.S19941_`, `ListLayoutTests.S19941_`.
 - **[S-19901]** **A grid's item size** (`ItemMenuLines.IconSize`, the line "Item size": owner, 2026-12-22, WR-119: "Icon size
   should be Item Size"): the desktop's choice as a kind's own setting, Small, Medium, Large, smallest first; a value that is
   none of them is Medium. Tests `ContactsMenuTests.S19914_`.
