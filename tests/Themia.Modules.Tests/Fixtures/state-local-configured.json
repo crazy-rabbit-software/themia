@@ -319,7 +319,14 @@
             "hiddenParts": [
               "note"
             ],
-            "partOrder": []
+            "partOrder": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         }
       ],

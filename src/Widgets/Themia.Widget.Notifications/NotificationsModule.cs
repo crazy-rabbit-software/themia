@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
@@ -38,8 +39,8 @@ public sealed class NotificationsModule : IWidgetModule
         Label = NotificationsStr.Panels_Notifications_Label.Local(),
         Description = NotificationsStr.Panels_Notifications_Desc.Local(),
         Glyph = Glyph,
-        Sizing = c => ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, cells: ((NotificationsConfig)c).Cells()),
-        TransparentSizing = c => ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, cells: ((NotificationsConfig)c).Cells(), ground: WidgetGround.Transparent),
+        Sizing = c => HeadLayout.Over(ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, cells: ((NotificationsConfig)c).Cells()), ((NotificationsConfig)c).Head),
+        TransparentSizing = c => HeadLayout.Over(ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, cells: ((NotificationsConfig)c).Cells(), ground: WidgetGround.Transparent), ((NotificationsConfig)c).Head),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.None,
         Add = new(AddFolderId.CalendarMail, 2, 0),

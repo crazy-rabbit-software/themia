@@ -10,10 +10,13 @@ namespace Themia.Core.Model;
 /// [S-4400] [S-16970] Windows' notification list on the item base: how they are drawn (every item list's layout,
 /// <see cref="IItemListLayout"/>) and whether they stand together by app. It lists every one; its card decides how many are seen ([S-19929]).
 /// </summary>
-public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemListLayout
+public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemListLayout, IHeaded
 {
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): a notification's time is a text at the end.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-16970] The notifications together by app, the app with the newest first (off: newest first).</summary>
     public bool ByApp { get; set; }
@@ -65,5 +68,6 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
         ColumnTitles = ColumnTitles,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
+        Head = Head.Clone(),
     };
 }

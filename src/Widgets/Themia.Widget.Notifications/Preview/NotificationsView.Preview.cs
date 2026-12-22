@@ -10,7 +10,7 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class NotificationsView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "many", "empty", "denied", "unspecified", "unsupported"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "many", "empty", "denied", "unspecified", "unsupported"];
 
     partial void PreviewAttached()
     {
@@ -20,11 +20,25 @@ internal sealed partial class NotificationsView : IWidgetPreviewState
         }
     }
 
-    public Task ShowPreviewStateAsync(string state)
+    public async Task ShowPreviewStateAsync(string state)
     {
         if (state == "sample")
         {
-            return ShowSampleAsync();
+            await ShowSampleAsync().ConfigureAwait(true);
+            return;
+        }
+
+        if (state is "search" or "searching" or "searchClosed")
+        {
+            // [S-13950] The head's search over the sample: open and empty, typed in, closed again; nothing takes the keys.
+            await ShowSampleAsync().ConfigureAwait(true);
+            _frame.Head.OpenSearch(state == "search" ? string.Empty : "outlook", takeKeys: false);
+            if (state == "searchClosed")
+            {
+                _frame.Head.CloseSearch();
+            }
+
+            return;
         }
 
         ShowSnapshot(state switch
@@ -36,6 +50,5 @@ internal sealed partial class NotificationsView : IWidgetPreviewState
             "unsupported" => new NotificationSnapshot(NotificationAccess.Unsupported, []),
             _ => null,
         });
-        return Task.CompletedTask;
     }
 }

@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.Items;
@@ -39,6 +40,9 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     private readonly KitBinding _binding;
     private readonly NotificationSource _source;
 
+    /// <summary>[S-20436] The head (its title, the search over the notifications) and the list beside it.</summary>
+    private readonly HeadFrame _frame = new();
+
     private NotificationsConfig _config = new();
     private IWidgetSurface? _surface;
     private bool _attached;
@@ -59,8 +63,16 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
             Arranged = kit,
         };
 
-        Children.Add(_binding.Face);
-        Children.Add(_binding.State);
+        _frame.Head.Searched += query => _binding.Query = query;
+        _frame.Head.PickFirst = () => kit.List.Point(0);
+        _frame.Titled(static () => NotificationsStr.Panels_Notifications_Label.Text());
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.Over(kit.List);
+        _frame.Message(_binding.State);
+        Children.Add(_frame);
+
+        // [S-20436] Rolled up, the head says how many there are, whatever the search finds.
+        _binding.Drawn += () => _frame.Head.Overview(NotificationsModule.Glyph, _binding.Last.Items.Count, static n => NotificationsStr.Notifications_Head_Count.Plural(n));
         _binding.Status.Place(this);
     }
 
@@ -68,20 +80,20 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     public event Action? GroundsChanged;
 
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
-    public void ApplyGround(WidgetGround ground) => _binding.Arranged!.List.Ground = ground;
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
-    /// <summary>[S-16640] While they stand apart, every notification's box.</summary>
-    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _binding.Arranged!.List.ViewGrounds;
+    /// <summary>[S-16640] While they stand apart, every notification's box (beside the head).</summary>
+    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_binding.Arranged!.List.Grounds);
 
     /// <summary>[S-16970] A notification as its item, at the draw's moment.</summary>
     private Item Map(KitItem item, DateTimeOffset now)
         => _source.Of(item.Id) is { } notification ? NotificationsSpec.Item(notification, now, Strings.Current) : new Item(item.Id, item.Title);
 
-    /// <summary>[S-4402] [S-12481] Clear all, on the card menu while Windows allows reading and there is something to clear.</summary>
+    /// <summary>[S-4402] [S-12481] The head's own, and Clear all while Windows allows reading and there is something to clear.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
         => _source.Snapshot is { Access: NotificationAccess.Allowed, Items.Count: > 0 }
-            ? [new WidgetAction(Glyphs.Clear, NotificationsStr.Panels_Notifications_ClearAll.Text(), ClearAll)]
-            : [];
+            ? [.. _frame.Actions, new WidgetAction(Glyphs.Clear, NotificationsStr.Panels_Notifications_ClearAll.Text(), ClearAll)]
+            : _frame.Actions;
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
@@ -93,6 +105,10 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         _config = config as NotificationsConfig ?? new NotificationsConfig();
         _binding.Arranged!.List.Cells = _config.Cells();
         _attached = true;
+        Strings.Changed -= OnLanguage;
+        Strings.Changed += OnLanguage;
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
 
         // [S-1251] A debug render never reads the person's notifications.
         if (_surface is not { IsPreview: true })
@@ -113,15 +129,18 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     {
         _config = config as NotificationsConfig ?? new NotificationsConfig();
         _binding.Arranged!.List.Cells = _config.Cells();
+        _frame.Show(_config.Head);
         if (_attached)
         {
             _binding.Apply(_source, _config, Minute, show: false);
         }
     }
 
-    public void ApplySize(WidgetArea area) => _binding.Size(area);
+    public void ApplySize(WidgetArea area) => _binding.Size(_frame.Size(area));
 
-    public bool HandleKey(WidgetKey key) => !Inert && _binding.HandleKey(key);
+    private void OnLanguage(Locale locale) => _frame.Relabel();
+
+    public bool HandleKey(WidgetKey key) => !Inert && !_frame.TakesNoKeys && _binding.HandleKey(key);
 
     /// <summary>[S-1564] Rows to move through, and not in edit mode.</summary>
     public bool WantsKeys => !Inert && _binding.WantsKeys;
@@ -134,6 +153,8 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         }
 
         _attached = false;
+        Strings.Changed -= OnLanguage;
+        _frame.Detach();
         PointerEntered -= OnPointerEntered;
         _binding.Dispose();
         _source.Stop();

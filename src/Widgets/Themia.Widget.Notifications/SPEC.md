@@ -11,7 +11,7 @@ Owning files: everything in this folder: `NotificationsModule.cs` (descriptor, g
 context), `NotificationsConfig.cs` (its order and every item list's layout), `NotificationsSpec.cs`
 (its kit spec, a notification as the item base's item, its order, its actions), `NotificationsView.cs` (a kit view on the
 item base, `ItemKit`, [S-16958]: the binding over its host's feed, the senders' icons through the installed `AppIconSource`
-as the items' leads), `Preview/` (Debug renders: `--state sample|many|empty|denied|unspecified|unsupported`),
+as the items' leads), `Preview/` (Debug renders: `--state sample|search|searching|searchClosed|many|empty|denied|unspecified|unsupported`),
 `Localization/Locales/` (its own `NotificationsStr`, 30 languages). Tests: `Tests/NotificationsTests.cs` (run by
 `tests/Themia.Modules.Tests`); that it asks no setting up is the module host's `WindowsPanelsHostTests`.
 
@@ -25,6 +25,13 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|many|empty|deni
   the Rows setting is gone). Newest first, or **Grouped by app** ([S-4402]). Its page: Grouped by app;
   the Layout tab ([S-19997]). It takes part in no view link (no app headings any more; [S-11930]). Tests
   `NotificationsTests`.
+- **[S-20436]** **The head** (owner, 2026-12-22, WR-149: "all the lists like bluetooth devices, device batteries, drives, etc. should
+  get the header"; asked about the notifications too: "yes"; root [S-18800], [S-20290]): "Notifications" its title until the
+  user renames it, its search, and rolled up how many notifications there are (nothing with none, nor while Windows does not
+  let them be read), whatever a search finds. A new card is 30 taller with it; a stored one keeps its box and
+  shows a part less.
+- **[S-20437]** **Its search** finds a notification whose title, app or text holds every word typed (the app's name and the
+  first 200 characters of both together), whether the app's name is shown or not. Tests `NotificationsTests.S20437_`.
 - **[S-19995]** **The kind of list first** (WR-117, WR-122: "now go ahead and apply this to all the other list widgets as
   well."): **List type** (root [S-19926]) offers **List** (a new one), **Grid** and **Table** (`NotificationsConfig` is an
   `IItemListLayout`, root [S-19925]). No Horizontal list: it stands desktop icons with a name, and a notification is text; for
