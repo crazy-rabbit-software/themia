@@ -59,6 +59,32 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// the desktop's icon size and layout, [S-19951] its fence's while one holds it, [S-19957] a row in a fence's List.
     /// </summary>
     private DesktopLook _look = DesktopLook.Desktop;
+
+    /// <summary>[S-20222] The look a move gives the icon while it carries it, in place of <see cref="LookNow"/>'s own answer.</summary>
+    private HeldIconLook? _held;
+
+    /// <summary>[S-19951] [S-20222] The look to draw now: what a move holds it over, else its fence's, else the desktop's.</summary>
+    private DesktopLook LookNow => _held?.Look ?? DesktopLook.Of(_config);
+
+    /// <inheritdoc />
+    public void PreviewLook(HeldIconLook? held)
+    {
+        if (_held == held)
+        {
+            return;
+        }
+
+        _held = held;
+        if (_look != LookNow)
+        {
+            Render();
+        }
+        else
+        {
+            Paint();
+        }
+    }
+
     private readonly WallpaperLabel _name = new(FamilyType.Caption);
 
     /// <summary>
@@ -272,7 +298,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>The listing, the selection, a rename box or a drag's target changed: a desktop item may have a new name or icon, and both sources a new look.</summary>
     private void OnDeskChanged()
     {
-        if (Own && _look == DesktopLook.Of(_config))
+        if (Own && _look == LookNow)
         {
             Paint();
             SyncBox();
@@ -461,7 +487,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         // [S-13709] The name and the highlight follow what the icon stands on: the wallpaper (Explorer's look), or a surface of
         // Themia's (the fence that holds it, the Unplaced page), whose own words name it on a light one; its picture, cell
         // and box never do.
-        var ground = desk.GroundOf(WidgetId);
+        var ground = _held is { } over ? over.Ground : desk.GroundOf(WidgetId);
         var ink = SelectionLook.DesktopIconInk(ground?.Text is SolidColorBrush words ? new RgbColor(words.Color.R, words.Color.G, words.Color.B) : null);
         _cell.Paint(new SelectionCue(selected, _hovered || LinkedElsewhere, focus, focus, active, dropTarget), ink.Look);
 
@@ -505,7 +531,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         // [S-5593] [S-13970] Another icon size or layout is in force: the icon's square and its name's place follow it, and
         // the icon is asked at its pixels below.
         // [S-19951] A fence's icon wears its fence's own instead.
-        var look = DesktopLook.Of(_config);
+        var look = LookNow;
         if (_look != look)
         {
             Relook(look);
