@@ -40,6 +40,8 @@ internal sealed partial class PageView
         {
             SettingsRowKind.Toggle => SwitchField.Row(row),
             SettingsRowKind.Number => NumberField.Row(row),
+            SettingsRowKind.Steps => StepSlider.Row(row),
+            SettingsRowKind.Range => RangeSlider.Row(row),
             SettingsRowKind.Text => TextField.Row(this, row),
             SettingsRowKind.Action => CommandField.Foot(row) ? CommandField.FootButton(row) : CommandField.Row(row),
             SettingsRowKind.Link => LinkField.Row(row),
@@ -48,7 +50,7 @@ internal sealed partial class PageView
             SettingsRowKind.Heading => HeadingRow(row),
             SettingsRowKind.Radio => ChoiceField.Option(row),
             SettingsRowKind.SubPage => SubPageRow(row),
-            SettingsRowKind.Ask or SettingsRowKind.Choice or SettingsRowKind.Lookup or SettingsRowKind.Colour or SettingsRowKind.Font or SettingsRowKind.Icon or SettingsRowKind.Expander
+            SettingsRowKind.Ask or SettingsRowKind.Choice or SettingsRowKind.Lookup or SettingsRowKind.Colour or SettingsRowKind.Font or SettingsRowKind.Icon or SettingsRowKind.Moment or SettingsRowKind.Expander
                 => Expander(row, inside),
             SettingsRowKind.Preview => PreviewRow(row),
             _ => new Border(),
@@ -88,7 +90,7 @@ internal sealed partial class PageView
     /// <summary>[S-2317] A sub-page's end: its icon buttons 4 apart, its value in Caption, the chevron (a link's).</summary>
     private StackPanel? SubPageEnd(PageRow row)
     {
-        var end = End(row.Value, Glyphs.ChevronRight)!;
+        var end = End(row.Value, Glyphs.ChevronRight, row.Disabled)!;
         var at = 0;
         foreach (var tool in row.Tools ?? [])
         {
@@ -123,7 +125,7 @@ internal sealed partial class PageView
         if (row.Value is not null || row.Icon is not null)
         {
             // [S-3561] A reading: words (over its line, Karpo's note card, §579) and a value in Caption at its end.
-            return Lay(row, End(row.Value, null), row.Caption);
+            return Lay(row, End(row.Value, null, row.Disabled), row.Caption);
         }
 
         var words = first ? Fluent.Text(FamilyType.Body, row.Danger ? "SystemFillColorCriticalBrush" : "TextFillColorSecondaryBrush") : CaptionText(row.Text, row.Danger);

@@ -44,7 +44,10 @@ internal static class PageRows
     public static PageModel Of(SettingsPage page, Func<FrameworkElement>? preview = null)
     {
         ArgumentNullException.ThrowIfNull(page);
-        return new PageModel(page.Id.ToString(), [.. page.Sections.Select(s => new PageSection(s.Key, s.Heading, [.. s.Lines.Select(l => Of(l, preview))]))]);
+        return new PageModel(page.Id.ToString(), [.. page.Sections.Select(s => new PageSection(s.Key, s.Heading, [.. s.Lines.Select(l => Of(l, preview))]))])
+        {
+            Tabs = [.. page.Tabs.Select(t => new PageTab(t.Key, t.Title, t.Sections))],
+        };
     }
 
     /// <summary>[S-2302] One settings line as a row; a line with a picture shows it as its icon ([S-3581]).</summary>
@@ -118,6 +121,9 @@ internal static class PageRows
         SettingsRadio l => l.Glyph,
         SettingsChoice l => l.Glyph,
         SettingsSlider l => l.Glyph,
+        SettingsSteps l => l.Glyph,
+        SettingsMoment l => l.Glyph,
+        SettingsDuration l => l.Glyph,
         SettingsFont l => l.Glyph,
         SettingsIcon l => l.Glyph,
         SettingsSubmenu l => l.Glyph,
@@ -199,6 +205,34 @@ internal static class PageRows
                 Value = slider.ValueText ?? slider.Format(slider.Value),
                 Icon = Icon(slider.Glyph),
                 Number = new MenuSlider(slider.Value, slider.Min, slider.Max, slider.Step, slider.Format, slider.Set),
+            },
+            SettingsSteps steps => row with
+            {
+                Text = steps.Text,
+                Value = steps.Value,
+                Icon = Icon(steps.Glyph),
+                Steps = new PageSteps([.. steps.Stops.Select(s => s.Text)], steps.At, at => steps.Stops[at].Pick()),
+            },
+            SettingsMoment moment => row with
+            {
+                Text = moment.Text,
+                Value = moment.Value,
+                Icon = Icon(moment.Glyph),
+                Moment = new PageMoment(moment.Parts, moment.Date, moment.Time, moment.Set, moment.AllowEmpty),
+            },
+            SettingsDuration duration => row with
+            {
+                Text = duration.Text,
+                Value = duration.Shown,
+                Icon = Icon(duration.Glyph),
+                Number = new MenuSlider(
+                    duration.ValueText is null ? duration.Value : null,
+                    duration.Min,
+                    duration.Max,
+                    duration.Step,
+                    value => DurationEntry.Format(value, duration.Unit),
+                    value => duration.Set((int)Math.Round(value))),
+                Reads = typed => DurationEntry.Read(typed, duration.Unit),
             },
             SettingsColour colour => row with
             {
@@ -284,7 +318,7 @@ internal static class PageRows
             {
                 Text = text.Text,
                 Icon = Icon(text.Glyph),
-                Edit = new PageEdit(text.Placeholder, text.Initial, text.Done) { Refuse = text.Refuse, AllowEmpty = text.AllowEmpty },
+                Edit = new PageEdit(text.Placeholder, text.Initial, text.Done) { Refuse = text.Refuse, AllowEmpty = text.AllowEmpty, Browse = text.Browse },
             },
 
             // [S-2351] A line of text asked in place: its card's head (what it holds, the expand chevron) and, opened, the

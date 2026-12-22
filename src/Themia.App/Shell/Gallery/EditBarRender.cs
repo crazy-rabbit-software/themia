@@ -571,6 +571,8 @@ internal static partial class EditBarRender
             (countdown, "countdown", null, null, null),
             (countdown, "vocabulary", null, null, Vocabulary),
             (countdown, "vocabulary-colour", "w/Accent", null, Vocabulary),
+            (countdown, "vocabulary-moment", "w/Starts", null, Vocabulary),
+            (countdown, "vocabulary-time", "w/Quiet from", null, Vocabulary),
             (countdown, "vocabulary-feeds", "w/Feeds", null, Vocabulary),
             (countdown, "vocabulary-confirm", "w/Clear history", null, Vocabulary),
             (countdown, "vocabulary-confirm-end", "w/Clear history", null, Vocabulary),
@@ -690,6 +692,13 @@ internal static partial class EditBarRender
         menu.Lines.Add(menu.Slider(Glyphs.Scale, "Gap between widgets", 12, 0, 48, 2, n => LocaleFormat.Integer(n) + " px", _ => { }));
         menu.Lines.Add(menu.Toggle(Glyphs.Bell, "Sound on finish", true, _ => { }));
         menu.Lines.Add(menu.Toggle(null, "Hide when idle", false, _ => { }));
+        menu.Lines.Add(menu.Steps(Glyphs.Refresh, "Update interval", [(15, "Every 15 minutes"), (30, "Every 30 minutes"), (60, "Every hour"), (120, "Every 2 hours")], 30, _ => { }));
+        menu.Lines.Add(menu.Moment(Glyphs.DateAndTime, "Starts", new DateTime(2026, 12, 24, 18, 30, 0), _ => { }));
+        menu.Lines.Add(menu.Time(Glyphs.Clock, "Quiet from", new TimeOnly(22, 0), _ => { }));
+        menu.Lines.Add(menu.Duration(Glyphs.Countdown, "Length", 25, 1, 180, 5, DurationUnit.Minutes, _ => { }));
+        menu.Lines.Add(menu.Path(Glyphs.Globe, "Address", @"C:\Users\Me\Pictures", _ => { }, browse: _ => { }));
+        menu.Lines.Add(menu.Date(Glyphs.Calendar, "Greyed day", new DateOnly(2026, 12, 24), _ => { }) with { Disabled = true, Why = "Choose a folder first" });
+        menu.Lines.Add(menu.Colour("Greyed colour", "#3A6EA5", _ => { }) with { Disabled = true, Why = "A transparent card has none" });
         menu.Lines.Add(menu.PickFolder(Glyphs.Folder, "Folder", @"C:\Users\Me\Pictures\Wallpapers", _ => { }));
         menu.Lines.Add(menu.List(Glyphs.Rss, "Feeds", feeds, new MenuList<string>(f => f, "No feeds yet")
         {

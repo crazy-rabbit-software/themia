@@ -93,7 +93,6 @@ internal static class RowFrame
             grid.Children.Add(control);
         }
 
-
         return grid;
     }
 
@@ -133,7 +132,7 @@ internal static class RowFrame
     /// colour (a link's, a reading's, a shut expander's), 12 before the chevron's room; the chevron's middle 20
     /// in from the control's end.
     /// </summary>
-    public static StackPanel? End(string? value, string? glyph)
+    public static StackPanel? End(string? value, string? glyph, bool greyed = false)
     {
         if (value is null && glyph is null)
         {
@@ -143,7 +142,7 @@ internal static class RowFrame
         var end = new StackPanel { Orientation = Orientation.Horizontal };
         if (value is { Length: > 0 })
         {
-            var words = Said(value, FamilyType.Caption);
+            var words = Said(value, FamilyType.Caption, greyed);
             if (glyph is not null)
             {
                 words.Margin = ToChevron;
@@ -160,10 +159,10 @@ internal static class RowFrame
         return end;
     }
 
-    /// <summary>[S-2317] A value said at a row's end in <paramref name="type"/>, the secondary colour, cut short past the value column.</summary>
-    public static TextBlock Said(string value, Themia.Core.Widgets.TypeStep type)
+    /// <summary>[S-2317] A value said at a row's end in <paramref name="type"/>, the secondary colour, cut short past the value column; [S-20127] a greyed row's with its name.</summary>
+    public static TextBlock Said(string value, Themia.Core.Widgets.TypeStep type, bool greyed = false)
     {
-        var words = Fluent.Text(type, "TextFillColorSecondaryBrush");
+        var words = Fluent.Text(type, greyed ? "TextFillColorDisabledBrush" : "TextFillColorSecondaryBrush");
         words.Text = value;
         words.MaxWidth = P.ControlWide;
         words.TextTrimming = TextTrimming.CharacterEllipsis;

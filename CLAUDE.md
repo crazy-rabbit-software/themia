@@ -477,10 +477,12 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   its own. The guard tests (`S3592_`, `S2306_`) fail on a setting set twice, a widget's link to a setting it
   follows, or a setting without a page.
 - **The app's settings are the edit bar's pages** ([S-2300]..[S-2309]), never a window. A page is Core
-  lines (`SettingsMenu.<Section>.cs`: `SettingsToggle`, `SettingsChoice`, `SettingsSlider`, `SettingsColour`,
+  lines (`SettingsMenu.<Section>.cs`: `SettingsToggle`, `SettingsChoice`, `SettingsSteps`, `SettingsSlider`, `SettingsMoment`, `SettingsDuration`, `SettingsColour`,
   `SettingsSubmenu`, `SettingsCommand`, `SettingsNote`, `SettingsField`, ...) keyed by paths that are the same
   in every language, grouped by one rule (`SettingsPages.Sectioned`) and tested in Core (`SettingsMenuTests`);
-  the app draws them as Karpo's/Windows' settings cards (`Shell/Pages/PageView`, Karpo's components one to one:
+  the app draws them as Karpo's/Windows' settings cards (`Shell/Pages/PageView` lays them out; every input is one component in
+  `Shell/Pages/Inputs/` over `RowFrame`, one indent step a level, [S-20120], [S-20121]: a page or a widget asks for an input by
+  what it holds and never builds a control; Karpo's components one to one:
   the table in [S-2317]; a row that acts a card with a button of its words, one with nothing to say its button
   alone, [S-2318]): a row 48 tall (60 with a caption), at most two levels (a card and one level opened inside it; deeper is a sub-page behind a back
   head), every choice, colour, font, icon and lookup an inline picker in its card, never a popup. **No page of its own
@@ -622,7 +624,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   there; there is no widget settings page ([S-6536]): its module's `MenuLines(WidgetMenuLines, config)` adds
   `Lines` (Content) and `StyleLines` (Layout: what `config.Offers` says the look draws) as `SettingsLine`s, the
   settings pages' one row model (the pure SDK's `SettingsLines`; `ItemMenuEntry` is the context menus' alone): `Toggle`,
-  `Choice`, `Number`, `Slider`, `Colour`, `Fill`, `Submenu`, `Search`, `Command`, `Ask` (a `SettingsPrompt` carrying its
+  `Choice`, `Steps` (an amount from an ordered row of numbers with a unit), `Slider` (a number with a range), `Number` (one
+  without), `Date`, `Time`, `Moment`, `Duration`, `Text`, `Path`, `Colour`, `Fill`, `Submenu`, `Search`, `Command`, `Ask` (a `SettingsPrompt` carrying its
   `WidgetTextAsk`), `Confirm`, `Note`, `List` (its items dragged or Ctrl+Up/Down to reorder), `PickFolder`, a link row
   `AccountsLine` (a `SettingsLink`, to the accounts only, [S-3749]), separators between its groups, and marks the line the Set up button
   opens with `WidgetMenuLines.SetsUp` ([S-1862]); `PageRows` maps the one type into the page's row of its kind. An

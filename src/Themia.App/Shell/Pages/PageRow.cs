@@ -72,6 +72,15 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// <summary>A number's range, grain, words and store.</summary>
     public MenuSlider? Number { get; init; }
 
+    /// <summary>[S-20125] How a number's box reads what is typed where it holds more than a number (a length of time with its unit); null for a number.</summary>
+    public Func<string, double?>? Reads { get; init; }
+
+    /// <summary>[S-20122] A step slider's stops.</summary>
+    public PageSteps? Steps { get; init; }
+
+    /// <summary>[S-20124] A day, a time of day or both.</summary>
+    public PageMoment? Moment { get; init; }
+
     /// <summary>A text box's; [S-2351] an asking row's line of text (its field and its accept, in place).</summary>
     public PageEdit? Edit { get; init; }
 
@@ -155,9 +164,18 @@ internal sealed record PageEdit(string Placeholder, string Initial, Action<strin
 
     public string? Accept { get; init; }
 
+    /// <summary>[S-20126] A path's Browse button: Windows' picker, handed what to do with what is picked; null for none.</summary>
+    public Action<Action<string>>? Browse { get; init; }
+
     /// <summary>[S-3721] Why <paramref name="typed"/> cannot be kept (empty words: nothing said); null when it can.</summary>
     public string? Reason(string typed) => AskInPlace.Reason(typed, AllowEmpty, Refuse);
 }
+
+/// <summary>[S-20122] A step slider's stops: their words, least first, the one it stands at (-1: the selected widgets differ) and what standing on one does.</summary>
+internal sealed record PageSteps(IReadOnlyList<string> Texts, int At, Action<int> Pick);
+
+/// <summary>[S-20124] A moment's parts, what it holds, what a pick or a typed one does, and whether an emptied box clears it.</summary>
+internal sealed record PageMoment(MomentParts Parts, DateOnly? Date, TimeOnly? Time, Action<DateOnly?, TimeOnly?> Set, bool AllowEmpty);
 
 /// <summary>
 /// [S-2351] An "are you sure?" asked in place, in the card of what asks it: the question, the words of the button that
