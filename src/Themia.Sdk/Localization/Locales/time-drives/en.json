@@ -1,10 +1,6 @@
 {
   "$comment": "The stopwatch, the alarm, the removable drives and the drive widget ([S-4600]..[S-4689]); the item base's lines ([S-16940]..).",
   "$englishOnly": [
-    "items.gap",
-    "items.gap.none",
-    "items.gap.one",
-    "items.gap.blocks",
     "items.shown",
     "items.none",
     "items.show",
@@ -59,10 +55,6 @@
   "drives.pending": "Connecting…",
   "drives.disconnected": "Disconnected",
   "drives.eject": "Eject",
-  "items.gap": "Gap between items",
-  "items.gap.none": "None",
-  "items.gap.one": "1 block",
-  "items.gap.blocks": "{count} blocks",
   "items.shown": "Shown and order",
   "items.none": "None to show",
   "items.show": "Show",

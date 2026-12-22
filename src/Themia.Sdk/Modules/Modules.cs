@@ -165,9 +165,30 @@ public sealed record WidgetDescriptor
         init
         {
             ArgumentNullException.ThrowIfNull(value);
-            _sizing = config => HoldsMessage(config) ? MessageLayout.Holding(SizeStretch.Relax(value(config))) : SizeStretch.Relax(value(config));
+            _sizing = Handed(value);
         }
     }
+
+    /// <summary>What a kind's own range is handed out as: relaxed ([S-12411]), its least holding the message it can show ([S-18674]).</summary>
+    private Func<WidgetConfig, WidgetSizing> Handed(Func<WidgetConfig, WidgetSizing> own)
+        => config => HoldsMessage(config) ? MessageLayout.Holding(SizeStretch.Relax(own(config))) : SizeStretch.Relax(own(config));
+
+    private readonly Func<WidgetConfig, WidgetSizing>? _transparentSizing;
+
+    /// <summary>
+    /// [S-20059] The sizes the widget may take while it is Transparent (<see cref="WidgetGround"/>), where they are not
+    /// <see cref="Sizing"/>'s: a list whose items then stand apart as cards of their own. Null for every other kind, which
+    /// never sees its ground. Relaxed as <see cref="Sizing"/> is.
+    /// </summary>
+    public Func<WidgetConfig, WidgetSizing>? TransparentSizing
+    {
+        get => _transparentSizing;
+        init => _transparentSizing = value is null ? null : Handed(value);
+    }
+
+    /// <summary>[S-20059] The sizing of <paramref name="config"/> on <paramref name="ground"/>.</summary>
+    public WidgetSizing SizingOn(WidgetGround ground, WidgetConfig config)
+        => (ground == WidgetGround.Transparent ? TransparentSizing ?? Sizing : Sizing)(config);
 
     /// <summary>
     /// [S-18674] The kind's own view shows the message base with an action when its load fails (an online face: Retry), whatever

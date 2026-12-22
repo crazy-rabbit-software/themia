@@ -8,10 +8,10 @@ using Themia.Core.Widgets;
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-16640] A view drawn as several cards on one (<see cref="IWidgetGrounds"/>: a device list with its block gap; owner,
-/// 2026-11-23: "so that they are dymanic but it looks like different widgets"): the card's own ground (its frost, fill,
-/// background image, glass, grain and border) steps back and each of the view's grounds is painted in its place, with the
-/// card's corners, its fill and border and the frost of what lies behind it, so nothing is painted between them. The card
+/// [S-16640] A view drawn as several cards on one (<see cref="IWidgetGrounds"/>: a Transparent list, [S-20054]; owner,
+/// 2026-11-23: "so that they are dymanic but it looks like different widgets"): the card paints none of its own
+/// (its frost, fill, glass, grain and border step back) and each of the view's grounds is painted in its place as the card would
+/// be, with its corners, its fill and border and the frost of what lies behind it, so nothing is painted between them. The card
 /// stays one widget: one box to select, move and resize, its gaps its own to press. Redrawn with the design and whenever
 /// the view says its grounds changed; a card whose view has none is painted as before.
 /// </summary>

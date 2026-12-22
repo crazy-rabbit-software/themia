@@ -485,13 +485,23 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         // [S-17250] [S-20055] A transparent card takes back the padding its view keeps: the content reaches its edges.
         _bare = !DrawsSurface;
         (_view as IWidgetGroundAware)?.ApplyGround(_bare ? WidgetGround.Transparent : WidgetGround.Card);
-        var inset = (_view as IWidgetInset)?.Inset ?? (_view is IWidgetCorners ? ContentInset.None : ContentInset.Of(Model.Config));
+
+        // [S-20062] Items standing apart each keep their padding inside their own card: none to take back.
+        _apart = ItemsApart;
+        var inset = _apart ? ContentInset.None
+            : (_view as IWidgetInset)?.Inset ?? (_view is IWidgetCorners ? ContentInset.None : ContentInset.Of(Model.Config));
         var (left, top, right, bottom) = CardContent.Margins(edge?.OwnsTopEdge == true, inset, _bare);
         _view.Margin = new Thickness(left, top, right, bottom);
     }
 
     /// <summary>[S-17250] Whether the card drew nothing when its edges were last laid (its view then has no inset).</summary>
     private bool _bare;
+
+    /// <summary>[S-20054] Whether the view's items stood apart on cards of their own when the card's edges were last laid.</summary>
+    private bool _apart;
+
+    /// <summary>[S-20054] Whether the view's items stand apart on cards of their own now: a Transparent list's, never while the card is drawn.</summary>
+    private bool ItemsApart => _view is IWidgetGrounds { Grounds: not null };
 
     /// <summary>[S-873] Whether the card draws anything: a hidden one draws only in edit mode.</summary>
     public bool IsShown(bool editMode) => !_hidden || editMode;
@@ -505,8 +515,16 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     public void ApplyDesign()
     {
         var design = _host.Design;
-        // [S-11880] A desktop icon on no card is not clipped to a card's corners: its highlight keeps its own four.
-        var radiusPx = CardJoins.ClipRadius(ModuleCatalog.Of(Model.Kind).Traits, DrawsSurface, DesignLook.CornerRadius(design.CornerRadiusPx));
+
+        // The ground, or whether the items stand apart on it, is another than the edges were laid for.
+        if (_bare == DrawsSurface || _apart != ItemsApart)
+        {
+            ApplyEdges();
+        }
+
+        // [S-11880] A desktop icon on no card is not clipped to a card's corners: its highlight keeps its own four. [S-20054] Items
+        // on cards of their own have the card's.
+        var radiusPx = CardJoins.ClipRadius(ModuleCatalog.Of(Model.Kind).Traits, DrawsSurface || _apart, DesignLook.CornerRadius(design.CornerRadiusPx));
 
         // [S-2241] Round only where no joined neighbour covers the corner.
         var radius = Corners(radiusPx);
@@ -533,11 +551,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         BindBackdrop();
         var cardFill = CardFillNow();
         var fill = PaintedFillNow();
-        if (_bare == DrawsSurface)
-        {
-            ApplyEdges();
-        }
-
         ApplyFrost(fill);
 
         _fill.CornerRadius = inside;
@@ -596,12 +609,16 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         }
     }
 
-    /// <summary>[S-6563] What this card's background paints: its own choice (or one previewed, [S-3731]), or the app-wide one for Default.</summary>
+    /// <summary>[S-6563] What this card's background paints: its own choice (or one previewed, [S-3731]), or the app-wide one for Default.
+    /// [S-20054] A Transparent widget paints none, but its items standing apart are painted as its card would be (<see cref="WidgetGrounds.On"/>).</summary>
     private CardFill CardFillNow()
-        => DesignLook.Card(
-            FillChoice.Effective(_host.Design.Background, DrawsSurface ? WidgetGrounds.CardFill(_host.Design.Background, _preview?.Background ?? Model.Background) : FillChoice.Transparent()),
-            DesignApplier.IsDark,
-            Frosted);
+    {
+        var appWide = _host.Design.Background;
+        var own = DrawsSurface ? WidgetGrounds.CardFill(appWide, _preview?.Background ?? Model.Background)
+            : _apart ? WidgetGrounds.On(WidgetGround.Card, appWide, Model.Background)
+            : FillChoice.Transparent();
+        return DesignLook.Card(FillChoice.Effective(appWide, own), DesignApplier.IsDark, Frosted);
+    }
 
     /// <summary>[S-3731] A fill the selection's page's slider shows while it is dragged; null: the card's own.</summary>
     private CardPreview? _preview;
@@ -785,7 +802,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// </summary>
     public SizeLimits? Limits
         => _host.Metrics is { IsUsable: true } metrics
-            ? FenceCells.Standing(SizeFit.Limits(SizeFit.Of(Model.Config), metrics, _contentScale), Model.Config, metrics)
+            ? FenceCells.Standing(SizeFit.Limits(Model, metrics, _contentScale), Model.Config, metrics)
             : null;
 
     /// <summary>

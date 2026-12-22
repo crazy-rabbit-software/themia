@@ -6,6 +6,7 @@ using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Windows.System;
 
@@ -126,9 +127,10 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// is also off when there is a space in the items. then the header should go edge to edge without any padding"): over
     /// items that stand apart as cards of their own the head has no card under it, so its title begins on the card's left
     /// edge, its search icon's glyph ends on the right edge and its hairline runs from edge to edge, in line with the items'
-    /// cards (<see cref="HeadLayout.SideInset"/>). False (the default): the fence's 12 inset.
+    /// cards (<see cref="HeadLayout.SideInset"/>). False (the default): the fence's 12 inset. A list's head follows its list
+    /// (<see cref="Over"/>).
     /// </summary>
-    public bool EdgeToEdge
+    private bool EdgeToEdge
     {
         get => _edgeToEdge;
         set
@@ -144,6 +146,18 @@ public sealed partial class HeadView : Grid, IStatusRoom
     }
 
     private bool _edgeToEdge;
+
+    /// <summary>
+    /// [S-20061] The head stands over <paramref name="list"/>, the one rule for every item list with a head (contacts, email):
+    /// edge to edge ([S-19904]) while the items stand apart as cards of their own (<see cref="ItemList.Apart"/>), at its inset
+    /// while they touch, followed as the list's arrangement and its ground change.
+    /// </summary>
+    public void Over(ItemList list)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        EdgeToEdge = list.Apart;
+        list.GroundsChanged += () => EdgeToEdge = list.Apart;
+    }
 
     /// <summary>The hairline at the row's foot (a rolled-up fence has none).</summary>
     public bool Divided

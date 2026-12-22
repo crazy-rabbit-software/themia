@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -27,10 +28,10 @@ public static class DeviceItems
     public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(Parts, hidden, reading: true, barAt: ItemBarAt.Value, even: true);
 
     /// <summary>[S-16634] [S-17180] A device list's sizing in its arrangement, its items drawn as <see cref="Shape"/> says, a Grid's and a Horizontal list's in <paramref name="cells"/> ([S-19900]; null: the base's).</summary>
-    public static WidgetSizing Sizing(IItemList config, ItemCells? cells = null)
+    public static WidgetSizing Sizing(IItemList config, ItemCells? cells = null, WidgetGround ground = WidgetGround.Card)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ItemLayout.Sizing(config.Arrangement, config.Rows, config.Gap, Shape(config.HiddenParts), cells, config.ColumnTitles);
+        return ItemLayout.Sizing(config.Arrangement, config.Rows, Shape(config.HiddenParts), cells, config.ColumnTitles, ground);
     }
 
     /// <summary>
@@ -68,10 +69,10 @@ public static class DeviceItems
     public static ItemShape AdapterShape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(AdapterParts, hidden, reading: true, barAt: ItemBarAt.Value, even: true);
 
     /// <summary>[S-17472] An adapter list's sizing in its arrangement, its items drawn as <see cref="AdapterShape"/> says, in <paramref name="cells"/> as <see cref="Sizing"/>.</summary>
-    public static WidgetSizing AdapterSizing(IItemList config, ItemCells? cells = null)
+    public static WidgetSizing AdapterSizing(IItemList config, ItemCells? cells = null, WidgetGround ground = WidgetGround.Card)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ItemLayout.Sizing(config.Arrangement, config.Rows, config.Gap, AdapterShape(config.HiddenParts), cells, config.ColumnTitles);
+        return ItemLayout.Sizing(config.Arrangement, config.Rows, AdapterShape(config.HiddenParts), cells, config.ColumnTitles, ground);
     }
 
     /// <summary>

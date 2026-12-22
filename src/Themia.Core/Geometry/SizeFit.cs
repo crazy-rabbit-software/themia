@@ -211,18 +211,18 @@ public static class SizeFit
         return shown;
     }
 
-    /// <summary>[S-2444] A widget's sizing as its card shows it: its kind's for its config ([S-12480]: no card has a header).</summary>
+    /// <summary>[S-2444] A widget's sizing as its card shows it: its kind's for its config ([S-12480]: no card has a header) on what it stands on ([S-20059]).</summary>
     public static WidgetSizing Of(WidgetInstance widget)
     {
         ArgumentNullException.ThrowIfNull(widget);
-        return Of(widget.Config);
+        return ModuleCatalog.Of(widget.Kind).SizingOn(WidgetGrounds.Of(WidgetGrounds.AppWide, widget), widget.Config);
     }
 
-    /// <summary>[S-2444] The sizing of <paramref name="config"/>: its kind's.</summary>
+    /// <summary>[S-2444] The sizing of <paramref name="config"/> on a new widget: its kind's, on what the app-wide look stands it on ([S-20059]).</summary>
     public static WidgetSizing Of(WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ModuleCatalog.Of(config.Kind).Sizing(config);
+        return ModuleCatalog.Of(config.Kind).SizingOn(WidgetGrounds.Of(WidgetGrounds.AppWide, FillChoice.Default(), null), config);
     }
 
     /// <summary>
@@ -309,9 +309,11 @@ public static class SizeFit
     /// same mutation (anchored at its top-left, shifted back into reach where that would leave the work
     /// area); [S-11807] whole grid cells. [S-14503] Where the change moved the sizing's Natural on an axis and left its Min
     /// and Max there as they were (<paramref name="was"/>, the sizing before: a list's Rows, which decide its natural
-    /// height), the card stands at its new Natural on that axis. Returns whether the rect changed.
+    /// height), the card stands at its new Natural on that axis; [S-20060] where only what it stands on changed
+    /// (<paramref name="ground"/>), only a card still at its old Natural there does: one the user sized keeps its size. Returns
+    /// whether the rect changed.
     /// </summary>
-    public static bool Refit(WidgetInstance widget, ScreenMetrics screen, double scale, WidgetSizing? was = null)
+    public static bool Refit(WidgetInstance widget, ScreenMetrics screen, double scale, WidgetSizing? was = null, bool ground = false)
     {
         ArgumentNullException.ThrowIfNull(widget);
         var sizing = Of(widget);
@@ -320,14 +322,17 @@ public static class SizeFit
         if (limits is not null && was is not null && stored.IsFinite)
         {
             var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
+            var old = ground ? Limits(was, screen, scale) : null;
+            bool Follows(AxisLimits? range, double natural, double extent, double stands)
+                => range is null || Lattice.Same(range.Value.Range(natural * s / extent), stands);
             static bool Moved(double before, double now, double min0, double min1, double max0, double max1)
                 => !Lattice.Same(before, now) && Lattice.Same(min0, min1) && Lattice.Same(max0, max1);
-            if (Moved(was.Natural.Width, sizing.Natural.Width, was.Min.Width, sizing.Min.Width, was.Max.Width, sizing.Max.Width))
+            if (Moved(was.Natural.Width, sizing.Natural.Width, was.Min.Width, sizing.Min.Width, was.Max.Width, sizing.Max.Width) && Follows(old?.Width, was.Natural.Width, screen.Width, stored.W))
             {
                 stored = stored with { W = limits.Width.Range(sizing.Natural.Width * s / screen.Width) };
             }
 
-            if (Moved(was.Natural.Height, sizing.Natural.Height, was.Min.Height, sizing.Min.Height, was.Max.Height, sizing.Max.Height))
+            if (Moved(was.Natural.Height, sizing.Natural.Height, was.Min.Height, sizing.Min.Height, was.Max.Height, sizing.Max.Height) && Follows(old?.Height, was.Natural.Height, screen.Height, stored.H))
             {
                 stored = stored with { H = limits.Height.Range(sizing.Natural.Height * s / screen.Height) };
             }

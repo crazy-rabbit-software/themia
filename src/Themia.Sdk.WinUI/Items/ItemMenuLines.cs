@@ -18,41 +18,12 @@ public readonly record struct ItemChoice(string Id, string Name, string Glyph);
 /// grouped together under a section. gap between items should be settable as blocks, from 0 to x blocks."; "Table
 /// columns: You pick and order"): one reorderable checklist of the items where the user picks them (drives, devices), the
 /// parts an item shows as one reorderable checklist in one section (a table's columns in that
-/// order), the gap in grid blocks (not in a table), a table's column titles, and how many rows a new card stands.
+/// order), a table's column titles, and how many rows a new card stands.
 /// </summary>
 public static class ItemMenuLines
 {
     /// <summary>[S-16672] A device item's words for its parts: its end is its "Percentage".</summary>
     public static string DevicePartName(ItemPart part) => part == ItemPart.End ? Str.Items_Part_Reading.Text() : ItemParts.Name(part);
-
-    /// <param name="offered">The parts the kind's items have, in its own order.</param>
-    /// <param name="choices">Every item of the kind there now, hidden ones too, in its own order; null where the items are data, not picked (mail, meetings).</param>
-    /// <param name="name">The kind's word for a part; null for the base's (<see cref="ItemParts.Name"/>).</param>
-    public static void List<TConfig>(WidgetMenuLines menu, TConfig config, IReadOnlyList<ItemPart> offered, IReadOnlyList<ItemChoice>? choices = null, Func<ItemPart, string>? name = null)
-        where TConfig : IItemList
-    {
-        ArgumentNullException.ThrowIfNull(menu);
-        ArgumentNullException.ThrowIfNull(config);
-        ArgumentNullException.ThrowIfNull(offered);
-
-        if (choices is not null && config is IItemChoice chosen)
-        {
-            menu.Lines.Add(Checklist(menu, chosen, choices));
-        }
-
-        menu.Lines.Add(Parts(menu, config, offered, name));
-        menu.Lines.Add(SettingsLine.Separator);
-        if (ItemLayout.TakesGap(config.Arrangement))
-        {
-            menu.Lines.Add(Gap(menu, config.Gap, value => config.Gap = value));
-        }
-        else
-        {
-            menu.Lines.Add(menu.Toggle(Glyphs.View, Str.Items_ColumnTitles.Text(), config.ColumnTitles, on => config.ColumnTitles = on));
-        }
-
-        menu.Lines.AddRange(KitMenuLines.Rows(menu, config));
-    }
 
     /// <summary>
     /// [S-16671] The items of the kind as one list in the list's order: each its name with its box at its end (ticked: shown;
@@ -197,20 +168,6 @@ public static class ItemMenuLines
         ];
         return menu.Choice(Glyphs.Grid, Str.Items_ItemSize.Text(), options, (int)size,
             v => set(Enum.IsDefined((DesktopIconSize)v) ? (DesktopIconSize)v : DesktopIconSize.Medium));
-    }
-
-    /// <summary>[S-16673] The gap between items in grid blocks: none to <see cref="ItemLayout.MostGap"/>.</summary>
-    public static SettingsLine Gap(WidgetMenuLines menu, int gap, Action<int> set)
-    {
-        ArgumentNullException.ThrowIfNull(menu);
-        ArgumentNullException.ThrowIfNull(set);
-        var options = Enumerable.Range(0, ItemLayout.MostGap + 1).Select(n => (n, n switch
-        {
-            0 => Str.Items_Gap_None.Text(),
-            1 => Str.Items_Gap_One.Text(),
-            _ => Str.Items_Gap_Blocks.Format(("count", n.ToString(System.Globalization.CultureInfo.InvariantCulture))),
-        })).ToList();
-        return menu.Choice(Glyphs.Grid, Str.Items_Gap.Text(), options, Math.Clamp(gap, 0, ItemLayout.MostGap), set);
     }
 
     /// <summary>

@@ -225,6 +225,8 @@ internal static class SelectionRows
         return new PageRow("ground", SettingsRowKind.Choice)
         {
             Text = Str.Settings_Style_BgLabel.Text(),
+            Icon = PageRows.IconOf(Glyphs.Surface, null),
+            IconKey = Glyphs.Surface,
             Value = offer.Ground is { } held ? grounds.Single(g => g.Value == held).Name : Mixed,
             Rows =
             [

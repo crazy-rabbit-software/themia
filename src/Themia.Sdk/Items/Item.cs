@@ -371,9 +371,6 @@ public interface IItemList : IItemParts, IKitRows, IListTitles, Themia.Sdk.Bases
 {
     /// <summary>The arrangement it draws now.</summary>
     ItemStyle Arrangement { get; }
-
-    /// <summary>[S-16673] The grid blocks between two items, 0..<see cref="ItemLayout.MostGap"/>: each then a card of its own.</summary>
-    int Gap { get; set; }
 }
 
 /// <summary>

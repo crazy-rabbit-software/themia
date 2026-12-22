@@ -50,7 +50,11 @@ internal sealed class RenderHarness : IDisposable
     /// The render's design in force: the themed brushes follow the design's theme, not the application's (the app's is
     /// chosen before the resources load): both are set.
     /// </summary>
-    public void PutDesignInForce() => DesignApplier.Apply(Design);
+    public void PutDesignInForce()
+    {
+        DesignApplier.Apply(Design);
+        WidgetGrounds.Apply(Design.Background);
+    }
 
     /// <summary>
     /// The application's theme alone in force, for the renders of the shell's pages (the edit bar, its flyouts, the menus):

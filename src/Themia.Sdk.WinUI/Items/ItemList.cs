@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -16,14 +17,14 @@ namespace Themia.Sdk.WinUI.Items;
 /// [S-16940] [S-16954] [S-16955] [S-16635] The item base's one list (owner, 2026-11-23: "same component as the bluetooth one as
 /// well. also with spacing capability"): its items (<see cref="ItemView"/>) in its arrangement, each its one fixed size laid
 /// by <see cref="ItemLayout.Lay"/> from the card's edges (the last the card reaches cut by its edge, WR-4), touching or with
-/// the block gap between them; a table's column titles over its rows. It stands on the card's top edge
+/// one block between them on a Transparent widget ([S-20054]); a table's column titles over its rows. It stands on the card's top edge
 /// (<see cref="ListEdge"/>) and runs to its foot and both sides (WR-1, WR-3). The items past the card are scrolled to by whole
 /// items (<see cref="ItemScroll"/>: the wheel and the touchpad a line a notch, the keys), the rows fading at the foot while
 /// more are below. [S-16639] It draws the items its card holds and no other: a read makes every item due
 /// (<see cref="ItemDue"/>), and one is drawn as its place comes into the card. An item a click acts on lights under the pointer and pressed (the item layer's row fill, WR-13, WR-92; only
 /// its fill changes, WR-12, and only its own box, never the gap), opens on a click, shows its menu on a right click, and takes the keys
 /// (the arrows walk, Page Up/Down a page, Home/End, Enter opens, the Menu key its menu, Delete its own step, Escape lets
-/// go). With the gap on it names its items' boxes as the card's grounds (<see cref="Grounds"/>).
+/// go). On a Transparent widget it names its items' boxes as the card's grounds (<see cref="Grounds"/>).
 /// </summary>
 public sealed partial class ItemList : Panel, IStatusRoom
 {
@@ -38,7 +39,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private WidgetArea _area;
     private ItemStyle _style;
     private ItemCells _cells = ItemCells.Base;
-    private int _gap;
+    private WidgetGround _ground;
     private int _first;
     private int _carry;
     private int _cursor = -1;
@@ -213,33 +214,39 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// </summary>
     private bool OwnCell => _style == ItemStyle.Grid && _cells.CellWidth is not null;
 
-    /// <summary>[S-16634] The grid blocks between two items (0..4: touching to four cells), each then a card of its own.</summary>
-    public int Gap
+    /// <summary>
+    /// [S-20054] What the widget stands on, which its view tells (<see cref="Themia.App.Widgets.IWidgetGrounds"/>): Transparent, its items
+    /// stand apart. A list nobody tells stands on its card.
+    /// </summary>
+    public WidgetGround Ground
     {
-        get => _gap;
+        get => _ground;
         set
         {
-            if (value != _gap)
+            if (value != _ground)
             {
-                _gap = value;
+                _ground = value;
                 InvalidateMeasure();
                 GroundsChanged?.Invoke();
             }
         }
     }
 
+    /// <summary>[S-20054] Whether the items stand one block apart, each on a card of its own (<see cref="ItemLayout.Apart"/>).</summary>
+    public bool Apart => ItemLayout.Apart(_style, _ground);
+
     /// <summary>[S-16952] A table's column titles over its rows.</summary>
     public bool Titles { get; set; }
 
     /// <summary>
-    /// [S-16640] The boxes the card paints its ground under while the gap is on, in this list's DIPs: each item the card
-    /// shows, cut by the card's edge; null with the gap off or in a table (the card is one ground).
+    /// [S-16640] The boxes the card paints item cards under while the items stand <see cref="Apart"/>, in this list's DIPs: each
+    /// item the card shows, cut by the card's edge; null while they touch (the card is one ground, or none).
     /// </summary>
     public IReadOnlyList<DipRect>? Grounds
     {
         get
         {
-            if (_gap <= 0 || !ItemLayout.TakesGap(_style))
+            if (!Apart)
             {
                 return null;
             }
@@ -339,14 +346,14 @@ public sealed partial class ItemList : Panel, IStatusRoom
             MoveCursor(items.Count - 1);
         }
 
-        if (_gap > 0 && was != items.Count)
+        if (Apart && was != items.Count)
         {
             GroundsChanged?.Invoke();
         }
     }
 
     /// <summary>
-    /// [S-16951] Show <paramref name="items"/> as <paramref name="config"/> arranges them: its style, gap, column titles and
+    /// [S-16951] Show <paramref name="items"/> as <paramref name="config"/> arranges them: its style, column titles and
     /// parts, for a kind whose items have <paramref name="offered"/>'s parts (an action at their end).
     /// </summary>
     public void Show(IReadOnlyList<Item> items, IItemList config, IReadOnlyList<ItemPart> offered, bool stock = false, bool action = false)
@@ -364,7 +371,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(offered);
         Arrangement = config.Arrangement;
-        Gap = config.Gap;
         Titles = config.ColumnTitles;
         PartTitle ??= Themia.Sdk.Items.ItemParts.Name;
         TileWidest = config.TileWidest(Themia.Core.Localization.Strings.Current);
@@ -528,7 +534,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         => _items.Count == 0 && _style == ItemStyle.RowList ? new ItemLay(_style, true, 1, 0, 0, 0, 0, 0, []) { Viewport = width }
             : _alone && _style == ItemStyle.Grid && !OwnCell
             ? new ItemLay(_style, true, Math.Max(1, _items.Count), width / Math.Max(1, _items.Count), 0, 1, 0, 0, Themia.Sdk.Bases.TileLayout.Alone(_items.Count, width, height)) { Viewport = width }
-            : ItemLayout.Lay(_style, _items.Count, width, height, _gap, _draw.Shape, _cells, Grid(), _first, Titles && _style == ItemStyle.Table && PartTitle is not null);
+            : ItemLayout.Lay(_style, _items.Count, width, height, _ground, _draw.Shape, _cells, Grid(), _first, Titles && _style == ItemStyle.Table && PartTitle is not null);
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -607,7 +613,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         _message.Arrange(_state is null ? default : new Rect(0, 0, finalSize.Width, finalSize.Height));
         ApplyRoom();
         Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Rect(0, 0, finalSize.Width, finalSize.Height) };
-        if (_gap > 0 && (resized || !SameBoxes(before, _lay)))
+        if (Apart && (resized || !SameBoxes(before, _lay)))
         {
             GroundsChanged?.Invoke();
         }
