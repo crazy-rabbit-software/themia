@@ -11,7 +11,7 @@
   "online.air.eu.band4": "Very poor",
   "online.air.eu.band5": "Extremely poor",
   "online.air.label": "Air quality",
-  "online.air.settings.index.auto": "Automatic: European in Europe",
+  "online.air.settings.index.auto": "Automatic (by place)",
   "online.air.settings.index.european": "European (EAQI)",
   "online.air.settings.index.label": "Index",
   "online.air.settings.index.us": "US (AQI)",

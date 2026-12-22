@@ -10,7 +10,7 @@ namespace Themia.App.Shell.Config;
 /// <summary>
 /// [S-5108] The air quality widget's options, all on its page ([S-3719]): Appearance
 /// ([S-3723]), the location's search ([S-3722]) with the location-name switch after it, and the
-/// index, whose submenu also credits the data's source (CAMS and Open-Meteo ask to be credited). It
+/// index with the data's source credited under it ([S-20384]; CAMS and Open-Meteo ask to be credited). It
 /// has no settings page.
 /// </summary>
 internal static class AirQualityMenu
@@ -32,12 +32,7 @@ internal static class AirQualityMenu
             (AirQualityScale.Us, AirQualityStr.Online_Air_Settings_Index_Us.Text()),
         ];
 
-        var index = menu.Choice(AirQualityModule.Glyph, AirQualityStr.Online_Air_Settings_Index_Label.Text(), scales, config.Scale, value => config.Scale = value);
-        menu.Lines.Add(WidgetMenuLines.Submenu(index.Glyph, index.Text,
-            [
-                .. index.Options,
-                SettingsLine.Separator,
-                WidgetMenuLines.Note(Str.Online_Source.Format(("name", "Copernicus Atmosphere Monitoring Service (CAMS) · Open-Meteo"))),
-            ]));
+        menu.Lines.Add(menu.Choice(AirQualityModule.Glyph, AirQualityStr.Online_Air_Settings_Index_Label.Text(), scales, config.Scale, value => config.Scale = value));
+        menu.Lines.Add(WidgetMenuLines.Note(Str.Online_Source.Format(("name", "Copernicus Atmosphere Monitoring Service (CAMS) · Open-Meteo"))));
     }
 }
