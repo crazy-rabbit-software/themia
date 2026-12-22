@@ -24,7 +24,7 @@ namespace Themia.App.Shell.Gallery;
 /// </summary>
 internal static partial class EditBarRender
 {
-    private static async Task SettingsShots(Grid screen, string outDir, string theme, bool appearanceOnly = false)
+    private static async Task SettingsShots(Grid screen, string outDir, string theme, string? only = null)
     {
         // [S-2311] The Appearance's preview over a picture of Windows' own, frosted as the desktop frosts it, where this PC has it.
         using var wallpaper = File.Exists(PreviewWallpaper) ? RenderWallpaper.Use(PreviewWallpaper, new Core.Geometry.ScreenMetrics(1920, 1200)) : null;
@@ -49,12 +49,16 @@ internal static partial class EditBarRender
             ("general-language", SettingsMenu.Keys.Language + "/display"),
             ("general-clock", SettingsMenu.Keys.Language + "/clock"),
             ("general-formats", SettingsMenu.Keys.Formats),
+            ("general-versions", SettingsMenu.Keys.Versions),
+
+            // [S-20314] A version before this one opened in its card.
+            ("general-versions-open", SettingsMenu.Keys.Versions + "/0.15.1"),
 
             // [S-3534] A deep link to the temperature unit's row: lit, its picker open, scrolled only as far as it takes ([S-2347]).
             ("general-temperature", SettingsMenu.Keys.Temperature),
         ];
 
-        foreach (var (name, key) in cases.Where(c => !appearanceOnly || c.Name.StartsWith("appearance", StringComparison.Ordinal)))
+        foreach (var (name, key) in cases.Where(c => only is null || c.Name.StartsWith(only, StringComparison.Ordinal)))
         {
             await SettingsShot(screen, outDir, theme, name, new RenderSettingsHost(), key, after: name.EndsWith("-end", StringComparison.Ordinal) ? f => f.Scroll(Windows.System.VirtualKey.End) : null).ConfigureAwait(true);
         }
@@ -62,7 +66,7 @@ internal static partial class EditBarRender
         // [S-2311] The preview in other styles: the page at its top with a preset applied (page-<theme>-appearance-<preset>),
         // each preset in the theme it was made for (the render's theme is the app's; the page does not switch it).
         var renderTheme = theme == "light" ? AppTheme.Light : AppTheme.Dark;
-        foreach (var preset in DesignPresets.All.Where(p => p.Id is DesignPresetId.LiquidGlass or DesignPresetId.Paper or DesignPresetId.Midnight
+        foreach (var preset in DesignPresets.All.Where(p => only is not "general" && p.Id is DesignPresetId.LiquidGlass or DesignPresetId.Paper or DesignPresetId.Midnight
             && (p.Values.Theme == AppTheme.System || p.Values.Theme == renderTheme)).Select(p => p.Id))
         {
             var styled = new RenderSettingsHost();
@@ -70,7 +74,7 @@ internal static partial class EditBarRender
             await SettingsShot(screen, outDir, theme, "appearance-" + preset.ToString().ToLowerInvariant(), styled, null).ConfigureAwait(true);
         }
 
-        if (appearanceOnly)
+        if (only is "appearance")
         {
             return;
         }
@@ -89,6 +93,26 @@ internal static partial class EditBarRender
         advice.State.Preferences.GameModeSuspend = true;
         await SettingsShot(screen, outDir, theme, "general-advice", advice, null).ConfigureAwait(true);
 
+        // [S-2319] A format of the user's own: Reset all stands under the three.
+        var formats = new RenderSettingsHost();
+        formats.State.Preferences.Region.Clock = ClockHours.TwentyFour;
+        await SettingsShot(screen, outDir, theme, "general-formats-own", formats, SettingsMenu.Keys.Formats).ConfigureAwait(true);
+
+        if (only is null)
+        {
+            await LookAndAccountsShots(screen, outDir, theme).ConfigureAwait(true);
+        }
+
+        // [S-3583] Themia Pro in each licence state, the settings file with its questions, About and the uninstall.
+        await ProShots(screen, outDir, theme).ConfigureAwait(true);
+        await BackupShots(screen, outDir, theme).ConfigureAwait(true);
+        await AboutShots(screen, outDir, theme).ConfigureAwait(true);
+    }
+
+    private static async Task LookAndAccountsShots(Grid screen, string outDir, string theme)
+    {
+        const string a = SettingsMenu.Keys.Appearance;
+
         // [S-3527] A preset picked over a look of one's own asks first, [S-2351] in place in the Style card.
         var custom = new RenderSettingsHost();
         custom.State.Design.CornerRadiusPx = 17;
@@ -97,11 +121,6 @@ internal static partial class EditBarRender
 
         // [S-3560] Accounts over stand-in accounts.
         await AccountsShots(screen, outDir, theme).ConfigureAwait(true);
-
-        // [S-3583] Themia Pro in each licence state, Back up & reset with its questions, About Themia.
-        await ProShots(screen, outDir, theme).ConfigureAwait(true);
-        await BackupShots(screen, outDir, theme).ConfigureAwait(true);
-        await AboutShots(screen, outDir, theme).ConfigureAwait(true);
     }
 
     /// <summary>[S-2311] Windows' own wallpaper, the preview's ground in a render.</summary>
