@@ -104,48 +104,43 @@ public sealed class WidgetSizingTests
     }
 
     [Fact]
-    public void S2447_S14503_a_change_of_the_natural_alone_puts_the_card_at_its_new_natural_at_its_top_left()
+    public void S2447_S20068_a_card_its_sizing_holds_stays_and_one_it_does_not_goes_to_the_nearest_size_at_its_top_left()
     {
-        // [S-14503] The sizing before with another natural height and the same least and most: a card of any height stands at the
-        // natural now (the head, six rows and the add row: 30 + (6 * 30) + 30, [S-18850]), its top-left kept; a second refit
-        // with nothing changed leaves it.
+        // A task list 270 tall is no natural height of any density (240, 300, 420), and all three stand in it: it stays.
         var widget = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.3, 0.27));
-        var now = SizeFit.Of(widget)!;
-        var was = now with { Natural = now.Natural with { Height = 150 } };
+        foreach (var density in Enum.GetValues<Themia.Sdk.Items.ItemDensity>())
+        {
+            ((TasksConfig)widget.Config).Density = density;
+            Assert.False(SizeFit.Refit(widget, Screen, 1));
+            Assert.Equal(new FracRect(0.2, 0.2, 0.3, 0.27), widget.Rect);
+        }
 
-        Assert.True(SizeFit.Refit(widget, Screen, 1, was));
-        Assert.Equal(0.2, widget.Rect.X, 9);
-        Assert.Equal(0.2, widget.Rect.Y, 9);
-        Assert.Equal(0.24, widget.Rect.H, 9);
-        Assert.False(SizeFit.Refit(widget, Screen, 1, SizeFit.Of(widget)));
-
-        // A change that moved the least too (the Regular row) only fits the card into its new range: a taller one stays.
-        var tall = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.3, 0.4));
-        var before = SizeFit.Of(tall);
-        ((TasksConfig)tall.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
-        SizeFit.Refit(tall, Screen, 1, before);
-        Assert.Equal(0.4, tall.Rect.H, 9);
+        // One at the Compact least (90) given the Regular rows grows to their least (120), its top-left kept.
+        var least = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.3, 0.09));
+        ((TasksConfig)least.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
+        Assert.True(SizeFit.Refit(least, Screen, 1));
+        Assert.Equal((0.2, 0.2, 0.12), (Math.Round(least.Rect.X, 9), Math.Round(least.Rect.Y, 9), Math.Round(least.Rect.H, 9)));
+        Assert.False(SizeFit.Refit(least, Screen, 1));
     }
 
     [Fact]
     public void S2447_S855_a_card_that_grows_stays_clear_of_a_taskbar_it_was_clear_of_and_one_hung_over_it_stays()
     {
-        // A taskbar from 0.9 down. A list flush on its edge put at a taller natural ([S-14503]) is pushed up clear of it; one the user
+        // A taskbar from 0.9 down. A list flush on its edge that grows to its least (120, Regular) is pushed up clear of it; one the user
         // hung over it ([S-6608], owner 2026-11-21: "the widgets should be able to go over the screen") stays where it is.
         var screen = Screen with { Allowed = new FracRect(0, 0, 1, 0.9), Bars = new EdgeHolds(false, false, false, true) };
         WidgetInstance List(double y)
         {
-            return WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, y, 0.3, 0.12));
+            return WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, y, 0.3, 0.09));
         }
 
-        var flush = List(0.78);
+        var flush = List(0.81);
         var hung = List(0.85);
         foreach (var widget in new[] { flush, hung })
         {
-            var now = SizeFit.Of(widget)!;
-            var was = now with { Natural = now.Natural with { Height = 150 } };
-            Assert.True(SizeFit.Refit(widget, screen, 1, was));
-            Assert.True(widget.Rect.H > 0.12 + 1e-9);
+            ((TasksConfig)widget.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
+            Assert.True(SizeFit.Refit(widget, screen, 1));
+            Assert.Equal(0.12, widget.Rect.H, 9);
         }
 
         Assert.Equal(0.9, flush.Rect.Bottom, 9);

@@ -321,7 +321,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   states `WidgetDescriptor.Sizing` (a `WidgetSizing`: Min, Natural, Max, always bounded, no steps)
   from its config; the host adds it at Natural, stops resizes at Min/Max (every grid cell between: a widget
   resizes by one cell on each axis, [S-14500]), paints the
-  stored rect fitted into the sizing and refits on a config change; the grid is always on ([S-06]: no
+  stored rect fitted into the sizing and keeps a card's size when a setting changes (WR-144, [S-20068], [S-20069]: only an axis the
+  new sizing does not hold moves, to the nearest size that does, never to Natural; `SizeFit.Refit`); the grid is always on ([S-06]: no
   setting, no Alt, no free path) and it fits every sizing, a desktop icon's too, to whole grid cells first
   (`GridFit`, [S-11807], [S-11875]; a ready-made group, or touching widgets in a picture, as one block, [S-11808], [S-11809]:
   `ReadyMadeGroups.Laid`, never member by member),

@@ -191,14 +191,14 @@ internal sealed partial class AppHost
 
         // [S-19951] An icon a fence holds is sized and drawn by the fence's own item size and style: before the sizings are read.
         DressIcons();
-        // [S-20060] Another app-wide fill is in force before the sizings are read: the lists it stands on another ground refit below.
+        // [S-20060] Another app-wide fill is in force before the sizings are read: a list on another ground is held to its sizing there below.
         WidgetGrounds.Apply(State.Design.Background);
 
         // [S-19613] A ready-made view a settled display shows for the first time is bound to that display's grid, before
         // anything below writes geometry by the layouts' metrics.
         BindSeeds();
 
-        // [S-2447] A config the change gave another sizing refits its widget in this same mutation;
+        // [S-2447] [S-20068] A widget the change gave another sizing keeps its size, or goes to the nearest that holds it, in this same mutation;
         // [S-854] on a display whose metrics have not settled, once they have.
         _sizings.Refit(State, SurfacesNow());
 

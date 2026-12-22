@@ -5915,15 +5915,32 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   the markers, a move and a resize start from what is seen). Being shown never rewrites the stored
   rect; a gesture (a move, a resize) or a config change does.
 - **[S-2447]** **A config change that changes the sizing refits** the widget's stored rect in the same
-  mutation, one undo step: fitted into the new sizing at its top-left and shifted back into reach
+  mutation, one undo step: it keeps its size where the new sizing holds it ([S-20068]) and goes to the nearest that does where not ([S-20069]), at its top-left and shifted back into reach
   where it would leave the work area, on every layout of its view, each on its own metrics ([S-19605]: a layout a
   display shows on that display's, one no display shows on its own grid's screen; `SizingNotes.Refit`, over
   every `Mutate`; a widget first seen, loaded or brought back by an undo, is noted as it is, and at
   start only after the language, the regional formats and the icon size are in force, which sizings
   read; on a display whose metrics have not settled the refit of the layout it shows waits for them, [S-854]). A
   resize stores the rect alone, no config with it ([S-14502], `WidgetCard.LandResize`; the keyboard's run of resizes
-  lands the same way). A change that moves only the natural size on an axis puts the card at its new natural there
-  ([S-14503]).
+  lands the same way).
+- **[S-20068]** **A changed setting keeps the card's size** (WR-144, owner, 2026-12-22: *"when changing settings the size of the
+  widget should generally be kept the same. right now it changes and relayouts."*): whatever setting changes (a style or list type,
+  a density, an item size, the parts shown, the ground, the app-wide look, a graph, the shares owned), the card stands as it stood wherever
+  its content can stand in it; its content is laid out in the size it has (taller rows, fewer of them). The one rule is
+  `SizeFit.Refit`, called by `SizingNotes.Refit` in every change of the state; it knows no natural size: Natural is what a new widget
+  gets ([S-10]) and nothing else, and no setting puts a placed card back at it. Three drives (300 x 180) as a Table, a Grid or
+  Transparent stay 300 x 180; tasks at 300 x 240 stay it Compact or Regular. Tests `KeptSizeTests.S20068_`,
+  `WidgetSizingTests.S2447_S20068_`.
+- **[S-20069]** **Where the content cannot stand in it, the nearest size that holds it** ([S-20068]; my reading of "generally"):
+  each axis on its own, and no further than it must. Under the new least it grows to the least (a reading 60 tall given its graph below: 90,
+  not the 120 of a new one; a price 250 wide given the shares owned: 300). Over the most of an axis the content fixes it comes
+  down to that: one item or one line of items (`KeepsHeight`: that reading without its graph, 60 again; a Horizontal list, its one line, [S-19940]),
+  a face that scales as one the most its width takes ([S-17100]), a tile its shape ([S-19408]). The setting put back
+  does not put the size back: a list that was a Horizontal list stands at that line's height until it is resized (Undo gives both
+  back). The top and left edges stay and the bottom and right move, in whole cells ([S-11807]); only at the work area's end, or by a taskbar the
+  card was clear of ([S-855]), does it shift back instead; joined cards follow the moved edge ([S-14104]). A widget rolled
+  up is no change of its size: its layouts keep the open box and `FenceCells.Standing` says what stands of it ([S-19610]).
+  Tests `KeptSizeTests.S20069_`, `WidgetSizingTests.S2447_S855_`.
 - **[S-11807]** **On the grid, whole cells** (owner's report 2026-11-15: "the widgets should always
   perfectly align to the grid in width and height"). The grid is always on ([S-06]): every widget's cell
   is whole grid cells on both axes, a desktop icon's too ([S-11875]). A kind's sizing stays its content's
@@ -6025,7 +6042,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   `SettledMetricsTests.S14500_a_loaded_card_of_any_whole_cells_keeps_its_size`.)*
 - **[S-14104]** **A refit keeps joined cards joined** (owner, 2026-11-19: "the items have no spacing between them";
   [S-2240]: cards whose cells meet join). A refit fits a card at its top-left ([S-2447]), so where an axis shrinks
-  or grows (a config that changed its least, or its rows and so its natural, [S-14503]) its bottom or right edge
+  or grows ([S-20069]: a config whose least it stood under, or whose most it stood over) its bottom or right edge
   moves: every card of the view whose top (left) edge lay on that edge, overlapping along it,
   and every card on the far edge of one of those, along the same axis, moves with it by the same amount, in the same
   mutation and undo step (`RefitJoins.Follow`, from `SizingNotes.Refit`), so what was joined stays joined; nothing else
@@ -6033,8 +6050,8 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   cells). A move that would take a card past the view's allowed area (the work area: never under a taskbar, [S-841]) or
   into a card it did not overlap before is kept back whole, the cards staying where they were. One log line a group
   (moved, or kept and why). A desktop icon never joins ([S-11880]) and never follows. Tests `RefitJoinsTests.S14104_`
-  (a config that takes rows away pulls the card under it up; one that adds rows moves it down with the list's foot,
-  [S-14503]; a chain of three; a move past the work area or into a card kept back).
+  (a config whose content is shorter and fixed pulls the card under it up; one whose least is taller moves it down with the card's
+  foot; a chain of three; a move past the work area or into a card kept back).
 - **[S-14500]** **A widget steps by one cell** *(amended 2026-11-20 by [S-14810]: the items no longer stretch; each keeps
   its optimal, its one fixed size, and the last one the card reaches is cut by its foot. What this entry says of the
   stretch below, the even shares, `SpareRows`' empty rows and "nothing left over", is replaced; the one-cell steps, the
@@ -6076,12 +6093,8 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   `LapRows`, the video stream's `Span`, RSS's `Columns`), and a state file that still has one loads with the key
   dropped loudly (`StateDocument.DropUnknownKeys`); no migration. Tests
   `CalendarHostTests.S11146_S14502_a_stored_count_the_card_now_holds_is_dropped_loudly`, the fixture tests.
-- **[S-14503]** **A change of the natural alone puts the card at its new natural** ([S-2447], [S-14500]): a config change that
-  moves the sizing's Natural on an axis and leaves its Min and Max there as they were (a gallery grid's Rows, [S-11207]; a
-  list's Rows were the first, gone with [S-19929]) puts the card at its new Natural on that axis, at its top-left (`SizeFit.Refit` with the sizing before, from
-  `SizingNotes`); a card joined under it follows its foot ([S-14104]). Any other change fits the stored rect into the
-  new sizing as before. Tests
-  `WidgetSizingTests.S2447_S14503_a_change_of_the_natural_alone_puts_the_card_at_its_new_natural_at_its_top_left`.
+- **[S-14503]** *(Retired 2026-12-22, WR-144: a changed setting keeps the card's size, [S-20068]; no change puts a card at its
+  natural.)* **A change of the natural alone put the card at its new natural**, at its top-left.
 - **[S-14810]** **Items have one fixed size; the last one is cut** (owner, 2026-11-20: "the widget items should actually
   have a fixed size. then when you change the height of a widget the items should not grow or shrink to fit all the way
   from the top to the bottom, they should just keep their size and the last item will be cutoff to some extent then."
@@ -8018,7 +8031,7 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   `LayoutAdoptionTests.S19604_` (one per path), `LayoutPreviewTests.S19604_`, `DesktopLayoutsTests.S19604_`.
 - **[S-19605]** **A saved layout changes in four ways only:** a gesture or command on a display of its
   size; a widget added anywhere ([S-19606]); a widget deleted anywhere ([S-19607]); a config change that changes a
-  widget's sizing, refitted on every layout ([S-2447], [S-14503]). Built 2026-12-16: the refit runs on every layout of
+  widget's sizing, refitted on every layout ([S-2447], [S-20068]). Built 2026-12-16: the refit runs on every layout of
   the view, each on the metrics the one rule gives it (`LayoutScreens.Of`: a layout a display shows on that display's
   and its widget scale, waiting while they have not settled, [S-854]; one no display shows on its own grid's screen at
   scale 1, always settled), and the cards joined to the moved edge follow on each layout as they stand there
@@ -8238,7 +8251,7 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   there. Tests `OffTheGridTests.S19620_` (every writer on the owner's two displays: a drag, a resize and a block by the
   dock and the taskbar, the visible minimum of a widget, a block and the arrow keys, placement of a widget and a block
   by either strip, the work-area settle when the dock returns, his Work clock by each of its three writers, a card at
-  the right edge unmoved when the dock hides) and `OffTheGridRefitTests.S19620_` (a Tasks list grown by its rows by the
+  the right edge unmoved when the dock hides) and `OffTheGridRefitTests.S19620_` (a Tasks list grown to its least by the
   taskbar). **Stored boxes off the grid are put on it** on settled metrics ([S-854]) by one rule, idempotent and logged
   once per repair: every edge of a card to its nearest line, joined edges to one line, the size kept at least its
   kind's minimum, the box then kept in reach by the work-area settle in the same mutation (`GridSettle`, [S-11892],
@@ -12177,7 +12190,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   to fit ([S-14701], [S-14702]) (`MetricRules.SizingFor`); its width 200 at least, a new one 240, relaxed past 420
   ([S-12411]), each widened by the trend's room beside the value (an arrow 28, `MetricRules.TrendRoom`; a graph none, it
   is under the reading), so the name and the value keep theirs. Every kind states `MetricRules.SizingOf` its config; a
-  placed metric switched to Line or back, or to Detailed, refits on the config change, and a ready-made group placed with
+  placed metric switched to Line or back, or to Detailed, is held to its sizing on the config change ([S-20068]), and a ready-made group placed with
   Line metrics lays them in their boxes, still touching (`ReadyMadeGroups.Laid` as one block; a line fits any box, [S-14712]).
 - **[S-14601]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; the face is the base's item, [S-19401].)* **One face** (`MetricView`): the kind's 16 glyph, the metric's name (the reading's own where its source names
   it more exactly, "Full in" while charging), its value with its unit at the end, and its trend ([S-14603]), the same parts
@@ -17048,10 +17061,11 @@ widget's individuality, WR-16 retired; this shared design is the device family's
 - **[S-20059]** **The ground in a list's sizing**: a kind whose size depends on it states a second sizing
   (`WidgetDescriptor.TransparentSizing`, read by `SizingOn`), the blocks between its items counted; the ten kinds on the item
   base whose items stand apart do, no other. A table's and the forecast curve's are the same on both. Tests `WidgetGroundTests.S20059_`.
-- **[S-20060]** **Changing the ground refits the list**, as a change of its style does ([S-19605]): from the Background line, a page of
-  several, or the app-wide fill (`WidgetGrounds.Apply`, in force before the sizings are read), on every layout. A card at its
-  old natural height or width takes the new one; one the user sized keeps its size and is only held to the new range
-  (`SizingNotes`, `SizeFit.Refit`). Tests `LayoutRefitTests.S20060_`, `GroundInForceTests.S20060_`.
+- **[S-20060]** **Changing the ground is a change of a setting** like any other ([S-20068]): from the Background line, a page of
+  several, or the app-wide fill (`WidgetGrounds.Apply`, in force before the sizings are read), on every layout, the list keeps its
+  size, its blocks between the items taken from the room they had, and grows only where its new least does not stand in it
+  (a grid of two cells 160 wide: 170) (`SizingNotes`, `SizeFit.Refit`). Tests `LayoutRefitTests.S20060_`, `GroundInForceTests.S20060_`,
+  `KeptSizeTests.S20068_`.
 - **[S-20062]** **Items standing apart keep their padding**, each inside its own card: the widget takes no inset back
   ([S-20055]), and its clip keeps the card's corners. A Transparent Table takes it back like any other widget.
 - **[S-16640]** **Grounds** (`IWidgetGrounds`): a view drawn as several cards on one (a Transparent list, [S-20054]) names its

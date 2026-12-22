@@ -3105,9 +3105,10 @@ outline, one glass body), the content is laid out exactly as alone; there is no 
 - **Layout**: the stored fraction is painted fitted into the sizing on that display (DIP x the
   display's and the widget's scale, plus the gap), anchored top-left, kept in reach. Being shown never
   rewrites the stored rect; a gesture or a config change does.
-- **Config change**: when the sizing changes (a style, a list's density), the stored rect is refitted in
-  the same mutation, one undo step; a change that moves only the natural (a gallery grid's Rows) puts the card at its new natural
-  (SPEC [S-14503]).
+- **Config change**: the card keeps its size (SPEC [S-20068]). Only an axis the new sizing does not hold moves, to the
+  nearest size that does: up to the new Min, or down to the Max of an axis the content fixes (`KeepsHeight`, `KeepsWidth`,
+  `MostHeight`), in the same mutation, one undo step (SPEC [S-20069]). Natural is a new widget's alone, so a setting that
+  moves nothing but Natural does nothing on a placed card: do not offer one.
 - **No count is stored**: a resize stores the rect alone; how many of the same item stand is what the card holds
   as it is laid out (SPEC [S-14502]).
 - **Renders**: `--render widget <Kind>` draws a kind at min, natural and max (`SizeFit.CheckedAt`;

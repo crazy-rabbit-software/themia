@@ -561,7 +561,7 @@ internal static partial class LayoutsCheck
             await ReadyAsync("clockB back").ConfigureAwait(true);
         }
 
-        /// <summary>[S-2447] [S-14503] [S-19605] A list at its least given the Regular density, whose least is taller: refitted on every layout; no preview saved by it, nor by a delete on a preview's display.</summary>
+        /// <summary>[S-2447] [S-20069] [S-19605] A list at its least given the Regular density, whose least is taller: refitted on every layout; no preview saved by it, nor by a delete on a preview's display.</summary>
         private async Task RefitAsync()
         {
             Say("a refit, and a config change and a delete on a display showing a preview (the 1366x768 one)");

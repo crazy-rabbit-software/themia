@@ -7,7 +7,7 @@ using Xunit;
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-19605] [S-2447] [S-14503] [S-14104] A config change that changes a widget's sizing refits it on every layout of its
+/// [S-19605] [S-2447] [S-20068] [S-14104] A config change that changes a widget's sizing refits it on every layout of its
 /// view, each on its own grid: a layout a display shows on that display's settled metrics, one no display shows on its own
 /// grid's screen (always settled); the cards joined to its moved edge follow on each layout as they stand there. On views of
 /// layouts of different grids.
@@ -156,7 +156,7 @@ public sealed class LayoutRefitTests
     }
 
     [Fact]
-    public void S20060_a_list_at_its_natural_height_made_transparent_stands_at_its_new_one_and_one_the_user_sized_keeps_its_size()
+    public void S20060_S20068_a_list_made_transparent_keeps_its_height_whether_it_stood_at_its_natural_or_the_user_sized_it()
     {
         var (state, view) = Home();
         view.Add([Card("fresh", "drives", 10, 10, 30, 18), Card("sized", "drives", 60, 10, 40, 40)], view.Layouts[0], LayoutScreens.Unshown);
@@ -168,12 +168,12 @@ public sealed class LayoutRefitTests
             view.Layouts[0].Find(id)!.Background = FillChoice.Transparent();
         }
 
-        // Three drives and the two blocks between them.
-        notes.Refit(state, [Real]);
-        Assert.All(view.Layouts, l => Assert.Equal((20, 40), (Cells(l, "fresh").H, Cells(l, "sized").H)));
+        // Three drives and the two blocks between them would take twenty cells: both cards stay as they are.
+        Assert.Equal(0, notes.Refit(state, [Real]));
+        Assert.All(view.Layouts, l => Assert.Equal((18, 40), (Cells(l, "fresh").H, Cells(l, "sized").H)));
 
         view.Layouts[0].Find("fresh")!.Background = FillChoice.Default();
-        notes.Refit(state, [Real]);
+        Assert.Equal(0, notes.Refit(state, [Real]));
         Assert.All(view.Layouts, l => Assert.Equal(18, Cells(l, "fresh").H));
     }
 
