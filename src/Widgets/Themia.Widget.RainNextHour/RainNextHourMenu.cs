@@ -10,7 +10,7 @@ namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-5127] The rain widget's options, all on its page ([S-3719]): Appearance ([S-3723]),
-/// the weather family's location search ([S-2840], [S-3722]) and the source's credit. Rain has nothing else to choose. It has no settings page.
+/// the weather family's location search ([S-2840], [S-3722]). Rain has nothing else to choose. It has no settings page.
 /// </summary>
 internal static class RainNextHourMenu
 {
@@ -19,10 +19,8 @@ internal static class RainNextHourMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        // Appearance, then behind a divider each: the place; the data's credit.
+        // Appearance, then behind a divider the place; the data's credit is every weather metric's ([S-20393]).
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, config));
-        menu.Lines.Add(SettingsLine.Separator);
-        menu.Lines.Add(WidgetMenuLines.Note(Str.Online_Source.Format(("name", "Open-Meteo"))));
     }
 }

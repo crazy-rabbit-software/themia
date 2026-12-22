@@ -1034,7 +1034,7 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
 - **[S-171]** (Reason superseded by [S-1494]: the place is now picked by city search; the validation
   below still governs the exact-coordinate fields.) There is no geocoding service here and widgets make no network calls, so the settings
   take latitude, longitude and place name directly. Input that is not a number in range is
-  **rejected** — the last good value stands and the ask says why ([S-3721]) — never coerced to 0, which would
+  **not kept** — the last good value stands, and a number past the range is its end ([S-20394]) — never coerced to 0, which would
   silently move the user to the Gulf of Guinea.
 
 ### Two widgets: Sun and Moon (SKY-SPLIT)
@@ -1056,8 +1056,8 @@ shared row and moon drawing) and `SkyPlaceRows` (the shared place line on their 
 - **[S-3101]** Both carry the observer's place (`SkyPlaceConfig`: latitude, longitude, place name)
   and share one line on their properties menus ([S-3719], user request 2026-10-19; no settings
   page): **Use my location** ([S-2850]) and, while it is off, **Location** (`SkyPlaceRows.Lines`), the city search ([S-1494], [S-2840], [S-3722])
-  with, under its answers, Clear location ([S-2848]), Latitude and Longitude, each asked for as
-  text ([S-3721]) and validated ([S-171]). The place's name is what the search found (cut at 80): it
+  with, under its answers, Clear location ([S-2848]) and, while there is a place, Latitude and Longitude, each a number
+  in its range ([S-20394], [S-171]). The place's name is what the search found (cut at 80): it
   is the header's title unless one is typed, and the Header row's Title is the one way to change it
   ([S-3590]; the Place name line that set it a second time is gone). Sun and Moon have nothing else ([S-3107], [S-3108]; the times atoms add their pick, [S-11117], [S-11127]; how
   each draws itself is its style, [S-6045], [S-6050]). `Repair` at load: a latitude or longitude that is not a number
@@ -2434,6 +2434,19 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   a button built in the pages' own code. A widget's face is no settings surface (the SDK's `Bases/` and `Kit/`, a module's
   `*View*.cs`, samples and previews). What still builds its own (the app-layout editor and its rows, the unplaced icons'
   search, the gallery's two Debug tools) is a list that only shrinks.
+- **[S-20390]** **A metric drawn as a gauge has no Trend line** (owner, 2026-12-22, WR-136): the gauge draws no arrow, so the
+  page does not ask for one; the trend chosen is kept for the other styles. Test `MetricFitTests.S20390_`.
+- **[S-20391]** **A single metric's graph is set where every graph's is** (WR-130): Chart type and the span stand on the Layout
+  tab under the style that draws them, no more among the content's lines. Test `MetricFitTests.S14703_`.
+- **[S-20392]** **A graph's span is a slider with its steps** ([S-20122]), shortest first: a single metric's Chart span or Time
+  span, the ping statistics' window (10 to 300 probes) and a stock's Timeframe (1 day to 10 years).
+- **[S-20393]** **Weather data is credited on every page that shows it** (Open-Meteo's licence, CC BY 4.0): one note, the last
+  line of the Content tab, from one place (`WeatherPlaceRows.Credit`, naming the config's `DataSource`): Weather now, the forecast, and every single weather, air
+  and rain metric (`MetricMenuLines.Add`, for a `WeatherConfig`). Air quality's own page names the Copernicus service with it,
+  at its index. Test `MetricFitTests.S20393_`.
+- **[S-20394]** **A coordinate is a number in its range** ([S-20123]; `SkyPlaceRows`): latitude 90 and longitude 180 either side
+  of 0, to four decimals, on a slider or typed; a number past the end is the end, no number is not kept ([S-171]). They are
+  asked only while there is a place: one of the two alone is none. Test `SunMenuTests.S3107_`.
 - **[S-20129]** **Every action is an entry of its own** (owner, 2026-12-22: "support and privacy policy should be their own two
   entries"): two actions one after the other stand one under the other, never side by side in one row.
 - **[S-20128]** **A page may have tabs** (`SettingsPage.Tabs`, made by `SettingsPages.Tabbed`): the one tab strip ([S-2345], `PageTabButton`),
@@ -6663,7 +6676,7 @@ their `SPEC.md`); this section keeps what they share. Shared rules in `Themia.Sd
 - **[S-2848]** Clear (user requirement: a place can be cleared, not only overwritten). Every widget
   about a place implements `IPlaced` (`HasLocation`, `ClearLocation`): current conditions, forecast,
   air quality, rain, Sun and Moon. Under the location search's answers, Clear location
-  (`Glyphs.Dismiss`, greyed while none is chosen) forgets the coordinates and the name (the
+  (`Glyphs.Dismiss`, greyed while none is chosen, saying "Choose a place first") forgets the coordinates and the name (the
   location-name switch stays; Use my location goes off, [S-2850]) and saves. A cleared place is no place for every kind alike: the widget shows
   its Set up button ([S-1860]) with its view parked ([S-1881]), asks the sync for nothing, and a later
   pick starts a fresh view, so nothing fetched for the old place is drawn. No kind falls back to a
@@ -12320,7 +12333,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   down or flat against the reading before, the value block's arrow before its figure, [S-19405]); the trend line is the graph
   styles now ([S-19400]). What a kind offers is its metric's history (`MetricHistory`): a series (the hub's charted series, a
   service's hours) or its readings None and Arrow, the readings from the last two the card saw (`MetricReadings`: a reading
-  drawn again is no move); none (a text, a constant, a time) no Trend line at all. A stored trend a kind cannot draw is None,
+  drawn again is no move); none (a text, a constant, a time) no Trend line at all, nor in the Gauge style ([S-20390]). A stored trend a kind cannot draw is None,
   loudly. The arrow says what the shown figure did: flat while its text is the same, else up or down by the numbers
   (`MetricRules.Direction`), its room kept empty until there is a reading to compare. Over a service's hours
   (`MetricRules.Hours`) the arrow is the hour under way against the last ("previous hour"), rounded as shown, and the graph the
@@ -12405,7 +12418,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   its style"): through the graph widgets' own chart look, one path ([S-6752]: `IChartLooks`, `ChartMenuLines`, the shared
   setting `chartType`), on every metric with a series: **Chart type**, the types its kind's graph offers ([S-14710]: the hub's
   series Area or Line, as the meters' histories; a place's hours Area, Line or Bars, as the weather graphs); then its span
-  ([S-14711]). Its lines stand on the page under the Trend line, only while the style is a graph style (`MetricMenuLines.Add`).
+  ([S-14711]). Its lines stand on the Layout tab under the style ([S-20391]), only while it is a graph style (`MetricMenuLines.Add`).
   The default is its kind's graph's type (the look the graph it merged had, [S-6752]), not stored, a new widget's file as
   before; a stored type the metric does not draw is repaired to its default, loudly; a copy and the state file keep it. The
   Detail line is gone with the metrics' Detailed graph (an item's graph is Simple, [S-19401]); no kind holds `chartDetail`
@@ -12443,7 +12456,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   style, chart look and span; a type stored only when not its kind's default). The rain's next two hours are a series of
   quarter hours (`MetricGraph.Minutes`) the same graph hosts once that widget is a metric.
 - **[S-14711]** **Its span is a setting** (owner, 2026-11-20: "What the items are (which facts, which span of time a chart
-  covers) stays a setting"): on the page under the chart look while the style is a graph style, where its graph offers more than
+  covers) stays a setting"): on the Layout tab under the chart look, a slider with its steps ([S-20392]), while the style is a graph style, where its graph offers more than
   one (`MetricMenuLines.Span`): the hub's as the meters' Chart span (a minute to an hour, the history it merged's default:
   the processor's, the memory's, the graphics' and the network's a minute, a drive's five minutes, the battery's and the
   ping's a quarter of an hour), a place's hours as the weather graphs' Time span (12, 24 or 48 hours; the air's one, two or

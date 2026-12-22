@@ -59,7 +59,11 @@ public sealed class SunMenuTests
         var search = Location(cleared);
         Assert.Null(search.Value);
         Assert.True(Fixed(search, Str.Shell_Place_Clear.Text()).Disabled);
-        Assert.Null(Fixed(search, Str.SunMoon_Latitude_Label.Text()).Value);
+        Assert.Equal(Str.SettingsPages_Why_PlaceFirst.Text(), Fixed(search, Str.Shell_Place_Clear.Text()).Why);
+
+        // [S-20394] Half a pair of coordinates is no place: they come back with one.
+        Assert.DoesNotContain(search.Fixed, f => f.Text == Str.SunMoon_Latitude_Label.Text());
+        Assert.DoesNotContain(search.Fixed, f => f.Text == Str.SunMoon_Longitude_Label.Text());
     }
 
     [Fact]
@@ -75,20 +79,33 @@ public sealed class SunMenuTests
 
     [Theory]
     [InlineData("abc")]
-    [InlineData("91")]
-    [InlineData("-90.5")]
     [InlineData("NaN")]
     [InlineData("")]
-    public void S3107_a_latitude_that_is_not_a_number_in_range_is_refused(string typed)
+    public void S3107_a_latitude_that_is_not_a_number_moves_nobody(string typed)
     {
         var config = new SunConfig();
         _asked = Typed.Ask(Fixed(Location(config), Str.SunMoon_Latitude_Label.Text()));
 
         var ask = Assert.IsType<WidgetTextAsk>(_asked);
-        Assert.Equal(Str.WidgetsC_SunMoon_Settings_CoordinateRange.Format(("min", "-90"), ("max", "90")), ask.Refuse(typed));
+        Assert.NotNull(ask.Refuse(typed));
         ask.Done(typed);
         Assert.Equal(SkyPlaceConfig.DefaultLatitude, config.Latitude);
         Assert.Equal(0, _saves);
+    }
+
+    [Fact]
+    public void S3107_the_coordinates_are_numbers_with_their_range()
+    {
+        var search = Location(new SunConfig());
+        var latitude = Assert.IsType<SettingsSlider>(Fixed(search, Str.SunMoon_Latitude_Label.Text()));
+        var longitude = Assert.IsType<SettingsSlider>(Fixed(search, Str.SunMoon_Longitude_Label.Text()));
+
+        Assert.Equal((-90, 90, false), (latitude.Min, latitude.Max, latitude.Free));
+        Assert.Equal((-180, 180, false), (longitude.Min, longitude.Max, longitude.Free));
+
+        var config = new SunConfig();
+        Typed.Ask(Fixed(Location(config), Str.SunMoon_Latitude_Label.Text())).Done("47.3769");
+        Assert.Equal(47.3769, config.Latitude);
     }
 
     [Fact]

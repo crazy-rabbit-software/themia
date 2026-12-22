@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -148,22 +149,69 @@ public sealed class MetricFitTests
             config.Style = MetricStyle.ThinRow;
             var none = Menu();
             MetricMenuLines.Add(none, config);
-            Assert.Equal([Str.Metric_Trend.Text()], none.Lines.Select(l => l.Text));
+            Assert.Equal([Str.Metric_Trend.Text()], Own(none));
+            Assert.Empty(none.StyleLines);
 
             config.Trend = MetricTrend.Arrow;
             var arrow = Menu();
             MetricMenuLines.Add(arrow, config);
-            Assert.Single(arrow.Lines);
+            Assert.Single(Own(arrow));
 
             // A graph style: its chart type, then its span where its graph offers more than one; no Detail (an item's graph is Simple).
             config.Style = MetricStyle.GraphBelow;
             var line = Menu();
             MetricMenuLines.Add(line, config);
-            Assert.Equal([Str.Metric_Trend.Text(), Str.Chart_Type.Text()], line.Lines.Take(2).Select(l => l.Text));
+            // [S-20391] On the Layout tab, under the style that draws them.
+            Assert.Equal([Str.Metric_Trend.Text()], Own(line));
+            Assert.Equal(Str.Chart_Type.Text(), line.StyleLines[0].Text);
             // Its span where its graph offers more than one (the rain's window is one).
             string[] last = config.Graph!.Spans.Count > 1 ? [SharedSettings.ChartType.Key, SharedSettings.MetricSpan.Key] : [SharedSettings.ChartType.Key];
-            Assert.Equal(last, line.Lines.TakeLast(last.Length).Select(l => l.Shares));
-            Assert.Empty(line.StyleLines);
+            Assert.Equal(last, line.StyleLines.Select(l => l.Shares));
+
+            // [S-20392] The span is a slider whose steps are the spans, shortest first.
+            if (last.Length > 1)
+            {
+                Assert.Equal(config.Graph.Spans.Order().Select(s => MetricMenuLines.SpanLabel(config.Graph.Series, s)), Assert.IsType<SettingsSteps>(line.StyleLines[1]).Stops.Select(s => s.Text));
+            }
+        }
+    }
+
+    /// <summary>A metric's own lines on the Content tab, without the credit a weather one ends on ([S-20393]).</summary>
+    private static IEnumerable<string> Own(WidgetMenuLines menu) => menu.Lines.Where(l => l is not (SettingsNote or SettingsSeparator)).Select(l => l.Text);
+
+    [Fact]
+    public void S20390_a_metric_drawn_as_a_gauge_offers_no_trend()
+    {
+        var gauged = Metrics().Select(m => m.Descriptor.CreateDefault()).Where(c => c is IMetricStyle { Kind.Gauge: not null } and IMetricTrend { History: not MetricHistory.None }).ToList();
+        Assert.NotEmpty(gauged);
+        foreach (var config in gauged)
+        {
+            ((IMetricStyle)config).Style = MetricStyle.Gauge;
+            Assert.Null(MetricMenuLines.Trend(Menu(), (IMetricTrend)config));
+            ((IMetricStyle)config).Style = MetricStyle.ThinRow;
+            Assert.NotNull(MetricMenuLines.Trend(Menu(), (IMetricTrend)config));
+        }
+    }
+
+    [Fact]
+    public void S20393_every_weather_kinds_page_credits_open_meteo_once_and_last()
+    {
+        var weather = ModuleRegistry.Widgets.Where(m => m.Descriptor.CreateDefault() is WeatherConfig).ToList();
+        Assert.Contains(weather, m => m.Descriptor.Id.Value == "weatherNow");
+        foreach (var module in weather)
+        {
+            var menu = Menu();
+            var config = (WeatherConfig)module.Descriptor.CreateDefault();
+            module.MenuLines(menu, config);
+
+            // The air quality's credit names Copernicus too and stands with its index.
+            if (module.Descriptor.Id.Value == "airQuality")
+            {
+                continue;
+            }
+
+            Assert.Equal(Str.Online_Source.Format(("name", config.DataSource)), Assert.IsType<SettingsNote>(menu.Lines[^1]).Text);
+            Assert.Single(menu.Lines, l => l is SettingsNote);
         }
     }
 

@@ -15,7 +15,7 @@ namespace Themia.App.Shell.Config;
 /// [S-1494] The place is picked by city name, as in the original [S-01], through the same search the
 /// weather widgets use (<see cref="PlaceSearch.MenuAnswerAsync"/>). It resolves to coordinates once,
 /// at the pick; the astronomy itself stays offline. Under the answers the exact coordinates stay
-/// editable, each asked for as text and validated, for a place no geocoder knows (a cabin, a ship, a pole).
+/// editable, each a number in its range ([S-20394]), for a place no geocoder knows (a cabin, a ship, a pole).
 /// </para>
 /// </summary>
 public static class SkyPlaceRows
@@ -42,21 +42,25 @@ public static class SkyPlaceRows
     /// <summary>
     /// [S-3101] [S-3722] The location as a search: the chosen place (or its coordinates) at the end of
     /// its line; in its submenu the search box and the places it finds (a pick replaces the place and
-    /// its coordinates), then Clear location ([S-2848]), the latitude and, where the style reads it
-    /// (<paramref name="longitude"/>, [S-6074]), the longitude. The place's name is what the search
+    /// its coordinates), then Clear location ([S-2848]) and, while there is a place, the latitude and, where the style
+    /// reads it (<paramref name="longitude"/>, [S-6074]), the longitude. The place's name is what the search
     /// found; the header's title is the Header row's to change ([S-3590]), never a second line here.
     /// </summary>
     private static SettingsLine LocationLine(WidgetMenuLines menu, SkyPlaceConfig config, bool longitude)
     {
         List<SettingsLine> under =
         [
-            menu.Command(Glyphs.Dismiss, Str.Shell_Place_Clear.Text(), config.ClearLocation, disabled: !config.HasLocation),
-            Coordinate(menu, Str.SunMoon_Latitude_Label.Text(), config.Latitude, -90, 90, value => config.Latitude = value),
+            WeatherPlaceRows.Clear(menu, config),
         ];
 
-        if (longitude)
+        // [S-20394] A place's coordinates are moved; one of them alone is no place, so a cleared one is picked first.
+        if (config is { HasLocation: true, Latitude: { } north, Longitude: { } east })
         {
-            under.Add(Coordinate(menu, Str.SunMoon_Longitude_Label.Text(), config.Longitude, -180, 180, value => config.Longitude = value));
+            under.Add(Coordinate(menu, Str.SunMoon_Latitude_Label.Text(), north, 90, value => config.Latitude = value));
+            if (longitude)
+            {
+                under.Add(Coordinate(menu, Str.SunMoon_Longitude_Label.Text(), east, 180, value => config.Longitude = value));
+            }
         }
 
         return WidgetMenuLines.Search(Glyphs.Place, Str.Shell_Place_Location.Text(), Chosen(config),
@@ -90,41 +94,11 @@ public static class SkyPlaceRows
     }
 
     /// <summary>
-    /// [S-171] A typed coordinate's refusal: the reason it cannot be used, or null. Deliberately no
-    /// fallback: coercing unreadable input to 0 would quietly move the user to the Gulf of Guinea and
-    /// report sunrise there as though nothing had happened.
+    /// [S-171] [S-20394] A coordinate as a number in its range (<paramref name="most"/> either side of 0): its slider and its
+    /// box, to four decimals (some ten metres). What is typed that is no number is not kept: the last place stands, never 0.
     /// </summary>
-    public static string? RefuseCoordinate(string typed, double minimum, double maximum)
-        => ParseCoordinate(typed, minimum, maximum) is null
-            ? Str.WidgetsC_SunMoon_Settings_CoordinateRange.Format(("min", FormatCoordinate(minimum)), ("max", FormatCoordinate(maximum)))
-            : null;
-
-    /// <summary>[S-171] A typed coordinate: invariant digits, finite, inside the range; null for anything else.</summary>
-    public static double? ParseCoordinate(string typed, double minimum, double maximum)
-        => double.TryParse((typed ?? string.Empty).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
-            && double.IsFinite(value)
-            && value >= minimum
-            && value <= maximum
-                ? value
-                : null;
-
-    /// <summary>
-    /// [S-171] [S-2332] A coordinate typed in place in its box, refused (with the range as the reason) unless it
-    /// is a number in range; [S-2848] the box of a cleared place starts empty.
-    /// </summary>
-    private static SettingsLine Coordinate(WidgetMenuLines menu, string title, double? current, double minimum, double maximum, Action<double> set)
-        => new SettingsAsk(title, title, Glyphs.Grid, FormatCoordinate(0), current is { } known ? FormatCoordinate(known) : string.Empty, typed => RefuseCoordinate(typed, minimum, maximum), typed =>
-            {
-                if (ParseCoordinate(typed, minimum, maximum) is { } value && value != current)
-                {
-                    set(value);
-                    menu.Save();
-                }
-            })
-        {
-            AllowEmpty = false,
-            Value = current is { } shown ? FormatCoordinate(shown) : null,
-        };
+    private static SettingsLine Coordinate(WidgetMenuLines menu, string title, double current, double most, Action<double> set)
+        => menu.Slider(Glyphs.Grid, title, current, -most, most, 0.0001, value => FormatCoordinate(value) + "°", set);
 
     /// <summary>A place name is a header title, not a document: cut as load repair cuts it ([S-3101]).</summary>
     private static string Cut(string name) => name.Length > SkyPlaceConfig.MaxPlaceLength ? name[..SkyPlaceConfig.MaxPlaceLength] : name;

@@ -28,12 +28,12 @@ public static class StockQuoteLines
     public static SettingsLine Symbol(WidgetMenuLines menu, StockQuoteConfig config, Func<string, CancellationToken, Task<IReadOnlyList<SymbolHit>>> lookup)
         => WidgetMenuLines.Shared(SharedSettings.StockSymbol, WidgetMenuLines.SetsUp(SymbolLine(menu, config, lookup)));
 
-    /// <summary>[S-2778] The period and what depends on it: Timeframe, then Extended hours where they apply.</summary>
+    /// <summary>[S-2778] The period and what depends on it: Timeframe, [S-20392] a slider whose steps are the periods, then Extended hours where they apply.</summary>
     public static IEnumerable<SettingsLine> Period(WidgetMenuLines menu, StockQuoteConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
-        yield return WidgetMenuLines.Shared(SharedSettings.StockTimeframe, menu.Choice(Glyphs.Hours, Str.Stocks_Timeframe.Text(),
+        yield return WidgetMenuLines.Shared(SharedSettings.StockTimeframe, menu.Steps(Glyphs.Hours, Str.Stocks_Timeframe.Text(),
             [
                 (QuoteRange.Day, Str.WidgetsC_Stocks_Period_Days.Plural(1)),
                 (QuoteRange.FiveDays, Str.WidgetsC_Stocks_Period_Days.Plural(5)),

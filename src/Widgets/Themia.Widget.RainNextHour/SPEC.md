@@ -74,8 +74,8 @@ languages). Tests: `Tests/RainNextHourTests.cs`, `Tests/RainNextHourMenuTests.cs
   one height (148), 220..420 wide, a new one 300: the bars get wider. It follows the
   sync through the SDK's `SkyFeed` ([S-11171]).
 - **[S-5127]** Every option is on the properties menu ([S-3719], user request 2026-10-19); there is
-  no settings page: Appearance ([S-3723]), then behind a divider each **Location** (the weather family's search, [S-2840],
-  [S-3722]) and the source's credit, a note ("Source: Open-Meteo"). How often the weather is asked is
+  no settings page: Appearance ([S-3723]), then behind a divider **Location** (the weather family's search, [S-2840],
+  [S-3722]), and last the source's credit (root [S-20393]). How often the weather is asked is
   ⚙ › Online updates', followed, no link row ([S-3590], [S-3749]).
 - **[S-2037]** A click on the card ([S-2000]) opens MSN Weather's forecast for the widget's place,
   in the UI language's market and the unit shown ([S-2006], the kind's `MetricOpens.Weather`); nothing

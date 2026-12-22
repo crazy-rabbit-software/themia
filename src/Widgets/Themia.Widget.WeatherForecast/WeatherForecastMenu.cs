@@ -27,6 +27,7 @@ internal static class WeatherForecastMenu
         // [S-14410] How many days is the card's: what its box holds, never stored ([S-14502]).
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, config));
+        menu.Lines.AddRange(WeatherPlaceRows.Credit(config));
 
         // [S-20021] The Layout tab: every list's (root [S-19927]).
         var locale = Strings.Current;

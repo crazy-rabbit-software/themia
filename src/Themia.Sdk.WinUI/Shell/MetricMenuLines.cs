@@ -1,4 +1,5 @@
 using Themia.App.Shell;
+using Themia.App.Shell.Config;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -10,18 +11,19 @@ namespace Themia.Sdk.WinUI;
 /// <summary>
 /// [S-14603] The trend line every single-metric widget's page has, the same on every kind (a shared setting,
 /// [S-11750]: several metrics selected set it once): None and Arrow, the value's arrow. A metric without a history (a text,
-/// a constant, a time) has no trend line at all. [S-14703] [S-19400] While its style is a graph style, the graph's chart
-/// type (<see cref="ChartMenuLines"/>) and its span.
+/// a constant, a time) has no trend line at all, nor has one drawn as a gauge ([S-20390]). [S-14703] [S-19400] While its style
+/// is a graph style, the graph's chart type (<see cref="ChartMenuLines"/>) and its span on the Layout tab, under the style
+/// ([S-20391]); a weather metric's page ends on its data's credit ([S-20393]).
 /// </summary>
 public static class MetricMenuLines
 {
-    /// <summary>The trend's line for <paramref name="config"/>, or null where its metric has no history.</summary>
+    /// <summary>The trend's line for <paramref name="config"/>, or null where its metric has no history or [S-20390] its style draws none (the gauge).</summary>
     public static SettingsLine? Trend(WidgetMenuLines menu, IMetricTrend config)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
         var offered = MetricRules.Offered(config.History);
-        if (offered.Count == 0)
+        if (offered.Count == 0 || (config is IMetricStyle styled && MetricRules.Effective(styled) == MetricStyle.Gauge))
         {
             return null;
         }
@@ -34,7 +36,8 @@ public static class MetricMenuLines
 
     /// <summary>
     /// Add the trend's line to <paramref name="menu"/>'s lines where the metric has one and, [S-14703] [S-19400] while its style
-    /// draws its graph, the chart look's lines (owner, 2026-11-20: "for the trendline you should also be able to set its style").
+    /// draws its graph, the chart look's lines (owner, 2026-11-20: "for the trendline you should also be able to set its style"),
+    /// [S-20391] on the Layout tab as every graph's. [S-20393] A weather metric's data is credited last.
     /// </summary>
     public static void Add(WidgetMenuLines menu, IMetricTrend config)
     {
@@ -47,11 +50,16 @@ public static class MetricMenuLines
 
         if (config is IMetricStyle styled && MetricRules.GraphAt(MetricRules.Effective(styled)) is not null && config is IChartLooks looks)
         {
-            menu.Lines.AddRange(ChartMenuLines.Lines(menu, looks));
+            ChartMenuLines.Add(menu, looks);
             if (config is IMetricGraph graph && Span(menu, graph) is { } span)
             {
-                menu.Lines.Add(span);
+                menu.StyleLines.Add(span);
             }
+        }
+
+        if (config is WeatherConfig weather)
+        {
+            menu.Lines.AddRange(WeatherPlaceRows.Credit(weather));
         }
     }
 
@@ -59,6 +67,7 @@ public static class MetricMenuLines
     /// [S-14711] The graph's span line, the spans its kind's graph offers (owner, 2026-11-20: "What the items are (which facts,
     /// which span of time a chart covers) stays a setting"): a hub series' as the meters' Chart span (a minute to an hour),
     /// a place's hours as the weather graphs' Time span (hours, or days past two); none where its graph offers one span.
+    /// [S-20392] A slider whose steps are the spans, shortest first.
     /// </summary>
     public static SettingsLine? Span(WidgetMenuLines menu, IMetricGraph config)
     {
@@ -70,9 +79,9 @@ public static class MetricMenuLines
         }
 
         var hub = graph.Series == GraphSeries.Hub;
-        return WidgetMenuLines.Shared(SharedSettings.MetricSpan, menu.Choice(hub ? Glyphs.Hours : Glyphs.Calendar,
+        return WidgetMenuLines.Shared(SharedSettings.MetricSpan, menu.Steps(hub ? Glyphs.Hours : Glyphs.Calendar,
             hub ? Str.WidgetsB_Settings_Meters_ChartSpan_Label.Text() : Str.WeatherGraph_Window.Text(),
-            [.. graph.Spans.Select(span => (span, SpanLabel(graph.Series, span)))],
+            [.. graph.Spans.Order().Select(span => (span, SpanLabel(graph.Series, span)))],
             MetricGraphs.EffectiveSpan(config),
             span => config.Span = span == graph.Span ? 0 : span));
     }

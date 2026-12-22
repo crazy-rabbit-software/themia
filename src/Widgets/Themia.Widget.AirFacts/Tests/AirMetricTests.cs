@@ -1,6 +1,7 @@
 using Themia.App.Services.Web;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -69,7 +70,10 @@ public sealed class AirMetricTests
         var menu = new WidgetMenuLines(() => { });
         ((IWidgetModule)new AirOzoneModule()).MenuLines(menu, new AirOzoneConfig());
         Assert.Contains(menu.Lines, l => l.Search is not null);
-        Assert.Equal(Str.Metric_Trend.Text(), menu.Lines[^1].Text);
+
+        // The trend, then the data's credit behind its divider (root [S-20393]).
+        Assert.Equal(Str.Metric_Trend.Text(), menu.Lines[^3].Text);
+        Assert.IsType<SettingsNote>(menu.Lines[^1]);
 
         var copy = Assert.IsType<AirOzoneConfig>(new AirOzoneConfig { Latitude = 1, Longitude = 2, Trend = MetricTrend.Arrow }.Clone());
         Assert.Equal((1d, MetricTrend.Arrow), (copy.Latitude!.Value, copy.Trend));

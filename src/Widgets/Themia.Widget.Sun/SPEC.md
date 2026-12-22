@@ -74,7 +74,7 @@ JSON context), `SunConfig.cs`, `SunLayout.cs` (its sizes), `SunDayBar.cs` (the d
 - **[S-3107]** Every option is on the properties menu ([S-3719]); there is no settings page: Style and
   Appearance ([S-3723]), nothing under Style; then behind a divider **Location**, the sky's shared
   search ([S-3101]): the place's city (or its coordinates) at the line's end; under the answers Clear
-  location ([S-2848]), Latitude and Longitude, each asked for as text ([S-3721]; a coordinate refused
-  unless a number in range, [S-171]; the same value stores nothing).
+  location ([S-2848]), Latitude and Longitude while there is a place, each a number in its range
+  (root [S-20394], [S-171]).
 
 Needs a manual pass: both styles at min, natural and max on the live desktop (showcase views, [S-1810]).

@@ -173,14 +173,15 @@ public sealed class WeatherFactTests
         ((IWidgetModule)new WeatherHumidityModule()).MenuLines(menu, new WeatherHumidityConfig());
 
         var place = WeatherPlaceRows.Lines(new WidgetMenuLines(() => { }), new WeatherHumidityConfig()).Select(l => l.Text).ToList();
-        Assert.Equal([.. place, Str.Metric_Trend.Text()], menu.Lines.Select(l => l.Text));
+        List<string> credit = [string.Empty, Str.Online_Source.Format(("name", "Open-Meteo"))]; // behind its divider, root [S-20393]
+        Assert.Equal([.. place, Str.Metric_Trend.Text(), .. credit], menu.Lines.Select(l => l.Text));
         Assert.DoesNotContain(menu.Lines, l => l.LinkTo is not null);
 
         // [S-15560] A fact that means something for a day ahead has its Day after the place.
         var sunrise = new WidgetMenuLines(() => { });
         ((IWidgetModule)new WeatherSunriseModule()).MenuLines(sunrise, new WeatherSunriseConfig());
-        Assert.Equal([.. place, "Day"], sunrise.Lines.Select(l => l.Text));
-        Assert.Equal("day", sunrise.Lines[^1].Shares);
+        Assert.Equal([.. place, "Day", .. credit], sunrise.Lines.Select(l => l.Text));
+        Assert.Equal("day", sunrise.Lines[^3].Shares);
     }
 
     // ---- [S-15560] a day ahead --------------------------------------------------------------------
