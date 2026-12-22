@@ -41,13 +41,13 @@ public interface IDisplayMenuHost
 }
 
 /// <summary>
-/// [S-2314] The edit bar's Display page as data, after Karpo's Displays (karpo-app, Karpo.Core/BarLooks.cs
+/// [S-2314] [S-20330] The edit bar's Display page as data, after Karpo's Displays (karpo-app, Karpo.Core/BarLooks.cs
 /// <c>DisplayThing</c>, docs/widgets.md §585): under "Displays" every connected display in Windows' order, never
-/// moved, each a card that opens: its name, its resolution, its widget scale and the view it shows under it, "This
-/// display" at its head's end on the one the page is open on; opened, everything that is that display's — the view
-/// it shows, whether Themia is on it, its widget scale and its view bar. Then under "All displays" what they share:
-/// what a display Themia has not seen before shows. Nothing acts on "the selected display": every line names its
-/// display. What a view is (its name, icon, colour, order) is the Views page's ([S-2313]).
+/// moved, each a card that opens: its name, its resolution under it, "This display" at its head's end on the one the page is
+/// open on; opened, everything that is that display's, the switch that decides the rest first: whether Themia is on it, the
+/// view it shows, its widget scale and its view bar. Then under "All displays" what they share: what a display Themia has not
+/// seen before shows. Nothing acts on "the selected display": every line names its display. What a view is (its name, icon,
+/// colour, order) is the Views page's ([S-2313]).
 /// </summary>
 public static class DisplayMenu
 {
@@ -63,83 +63,108 @@ public static class DisplayMenu
             lines.Add(Display(host, display, connected));
         }
 
-        lines.Add(new SettingsHeading(Keys.All, Str.BarMenus_Display_All.Text()));
-        lines.Add(NewDisplays(host));
+        // [S-20333] One view: a new display can show no other.
+        if (host.State.Views.Count > 1)
+        {
+            lines.Add(new SettingsHeading(Keys.All, Str.BarMenus_Display_All.Text()));
+            lines.Add(NewDisplays(host));
+        }
+
         return lines;
     }
 
     /// <summary>
-    /// [S-2314] One display's card: its head (name; resolution, scale and view under it; "This display" at its end)
-    /// and, opened, the view it shows ([S-19]), Show Themia here ([S-845]), its widget scale ([S-850]) and its view
-    /// bar ([S-3544]).
+    /// [S-2314] [S-20330] One display's card: its head (its name, its resolution, "This display" at its end) and, opened, Show
+    /// Themia here ([S-845]) first; while it is on, the view it shows ([S-19]), its widget scale ([S-850]) and its view bar
+    /// ([S-3544]).
     /// </summary>
     private static SettingsSubmenu Display(IDisplayMenuHost host, MenuDisplay display, IReadOnlyList<DisplayInfo> connected)
     {
         var state = host.State;
         var id = display.Id;
-        var key = Keys.Display(id);
         var on = !state.DisabledMonitors.Contains(id);
-        var shown = ViewsMenu.ShownOn(state, id);
-        var scale = state.MonitorScales.TryGetValue(id, out var stored) ? stored : 1.0;
-
-        // [S-19] The view it shows: one option per view, its mark in its colour.
-        var view = new SettingsChoice(Keys.View(id), Str.SettingsPages_Display_View.Text(), Glyphs.View,
-        [
-            .. state.Views.Select(v =>
-            {
-                var viewId = v.Id;
-                return Radio(Keys.View(id) + "/" + viewId, v.Name, viewId == shown, () => host.Show(id, viewId)) with
-                {
-                    Glyph = ViewsMenu.Mark(v),
-                    GlyphColour = v.Color,
-                };
-            }),
-        ]);
 
         // [S-845] Switched off from any display's page, so it is switched back on from another's; the last one on is greyed.
         var canSwitch = !on || DisplayPlan.CanDisable(connected, state.DisabledMonitors, id);
-        // [S-2349] The display's own lines first, no heading (its card's head names it); then its view bar's groups.
         List<SettingsLine> lines =
         [
-            view,
             new SettingsToggle(Keys.On(id), Str.SettingsPages_Display_ShowThemia.Text(), Glyphs.Display, on, value => host.SetEnabled(id, value))
             {
                 Disabled = !canSwitch,
+                Why = canSwitch ? null : Str.Shell_Display_ShowLast.Text(),
             },
-            new SettingsNote(Keys.On(id) + "/last", canSwitch ? string.Empty : Str.Shell_Display_ShowLast.Text()),
-
-            // [S-850] Its magnification of the widgets' content, 50–200 % in fives.
-            new SettingsSlider(Keys.Scale(id), Str.Display_WidgetScale_Label.Text(), Glyphs.Scale, scale * 100,
-                DesignNumbers.DisplayScale.Min * 100, DesignNumbers.DisplayScale.Max * 100, DesignNumbers.DisplayScale.Step * 100, v => SettingsMenu.Percent(v / 100), v => host.SetScale(id, v / 100)),
-            .. ViewBar(host, id),
         ];
 
-        var head = Str.SettingsPages_Display_Caption.Format(
+        // [S-20331] Off, nothing under it reaches anything: it is not shown (what was set is kept for when it is on again).
+        if (on)
+        {
+            lines.AddRange(Shown(host, id));
+        }
+
+        var size = Str.Shell_Display_Size.Format(
             ("width", LocaleFormat.Integer((long)Math.Round(display.Info.Bounds.Width))),
-            ("height", LocaleFormat.Integer((long)Math.Round(display.Info.Bounds.Height))),
-            ("scale", SettingsMenu.Percent(scale)));
-        return new SettingsSubmenu(key, display.Name, Glyphs.Display, lines)
+            ("height", LocaleFormat.Integer((long)Math.Round(display.Info.Bounds.Height))));
+        return new SettingsSubmenu(Keys.Display(id), display.Name, Glyphs.Display, lines)
         {
             Card = true,
-            Caption = on
-                ? head + " · " + (state.FindView(shown)?.Name ?? string.Empty)
-                : head + " · " + Str.SettingsPages_Display_Off.Text(),
+
+            // [S-3729] It opens in its card though it holds a list that opens (the views on its bar).
+            Inline = true,
+            Caption = on ? size : size + " · " + Str.SettingsPages_Display_Off.Text(),
             Value = id == host.DisplayId ? Str.BarMenus_Display_This.Text() : null,
         };
     }
 
+    /// <summary>What a display Themia is on has: the view it shows (where there is one to choose, [S-20333]), its widget scale, its view bar.</summary>
+    private static IEnumerable<SettingsLine> Shown(IDisplayMenuHost host, string id)
+    {
+        var state = host.State;
+        if (state.Views.Count > 1)
+        {
+            // [S-19] The view it shows: one option per view, its mark in its colour.
+            var shown = ViewsMenu.ShownOn(state, id);
+            yield return new SettingsChoice(Keys.View(id), Str.SettingsPages_Display_View.Text(), Glyphs.View,
+            [
+                .. state.Views.Select(v =>
+                {
+                    var viewId = v.Id;
+                    return Radio(Keys.View(id) + "/" + viewId, v.Name, viewId == shown, () => host.Show(id, viewId)) with
+                    {
+                        Glyph = ViewsMenu.Mark(v),
+                        GlyphColour = v.Color,
+                    };
+                }),
+            ]);
+        }
+
+        // [S-850] Its magnification of the widgets' content, 50–200 % in fives.
+        var scale = state.MonitorScales.TryGetValue(id, out var stored) ? stored : 1.0;
+        yield return new SettingsSlider(Keys.Scale(id), Str.Display_WidgetScale_Label.Text(), Glyphs.Scale, scale * 100,
+            DesignNumbers.DisplayScale.Min * 100, DesignNumbers.DisplayScale.Max * 100, DesignNumbers.DisplayScale.Step * 100, v => SettingsMenu.Percent(v / 100), v => host.SetScale(id, v / 100));
+
+        foreach (var line in ViewBar(host, id))
+        {
+            yield return line;
+        }
+    }
+
     /// <summary>
-    /// [S-3544] A display's view bar ([S-906], [S-916]) in its card under its heading: shown or not, its type
-    /// ([S-5400], [S-13400]: its style) and labels ([S-5405]), where it sits (the eight anchors), its size; then the views it offers
-    /// under theirs ([S-908]): All views (on while the bar offers every view; a click on it then keeps only the view
-    /// the display shows, else offers all, [S-1708]'s rule) and one switch per view, each with its mark ([S-3810]).
-    /// Every switch is read back from what was stored: the last view on the bar cannot be switched off.
+    /// [S-3544] [S-20332] A display's view bar ([S-906], [S-916]): the switch View bar, and while it is on the rows that belong to
+    /// it a step in: its type ([S-5400], [S-13400]: its style), its labels ([S-5405]) where the type draws them ([S-13401]), where
+    /// it sits (the eight anchors), its size and the views on it.
     /// </summary>
     private static IEnumerable<SettingsLine> ViewBar(IDisplayMenuHost host, string id)
     {
         var state = host.State;
         var bar = ViewBarRules.For(state, id);
         void Change(Action<ViewBarSettings> change) => host.Mutate(s => ViewBarRules.Update(s, id, change));
+
+        var key = Keys.ViewBar(id);
+        yield return new SettingsToggle(key, Str.BarMenus_ViewBar.Text(), Glyphs.ListLayout, !bar.Hidden, on => Change(b => b.Hidden = !on));
+        if (bar.Hidden)
+        {
+            yield break;
+        }
 
         (ViewBarAnchor Value, string Text)[] anchors =
         [
@@ -173,52 +198,54 @@ public static class DisplayMenu
             (ViewBarSize.ExtraLarge, Str.Shell_Size_ExtraLarge.Text()),
         ];
 
-        // [S-2349] Two groups, each a glyph's head and its rows a step in (Karpo's §685): the bar (shown or not, its type,
-        // labels, place and size), then the views it offers. What only a shown bar draws stands greyed while it is hidden.
-        var key = Keys.ViewBar(id);
-        var hidden = bar.Hidden;
-        yield return new SettingsSeparator(key + "/-");
-        yield return new SettingsHeading(key, Str.BarMenus_ViewBar.Text()) { Glyph = Glyphs.ListLayout };
-        yield return new SettingsToggle(key + "/show", Str.Shell_ViewBar_Show.Text(), Glyphs.View, !hidden, on => Change(b => b.Hidden = !on));
-        yield return Choice(key + "/type", Str.BarMenus_ViewBar_Type.Text(), Glyphs.ListLayout, types, bar.Type, v => Change(b => b.Type = v)) with
+        yield return Choice(key + "/type", Str.BarMenus_ViewBar_Type.Text(), Glyphs.ListLayout, types, bar.Type, v => Change(b => b.Type = v)) with { Inset = true };
+        if (ViewBarRules.UsesLabels(bar.Type))
         {
-            Disabled = hidden,
-        };
-        // [S-13401] The dots name a view in its tooltip alone: Labels stands greyed while they are the type.
-        yield return Choice(key + "/labels", Str.BarMenus_ViewBar_Labels.Text(), Glyphs.Tag, labels, bar.Labels, v => Change(b => b.Labels = v)) with
-        {
-            Disabled = hidden || !ViewBarRules.UsesLabels(bar.Type),
-        };
-        yield return Choice(key + "/position", Str.BarMenus_ViewBar_Position.Text(), Glyphs.Display, anchors, bar.Anchor, v => Change(b => b.Anchor = v)) with
-        {
-            Disabled = hidden,
-        };
-        yield return Choice(key + "/size", Str.BarMenus_ViewBar_Size.Text(), Glyphs.Scale, sizes, bar.Size, v => Change(b => b.Size = v)) with
-        {
-            Disabled = hidden,
-        };
+            yield return Choice(key + "/labels", Str.BarMenus_ViewBar_Labels.Text(), Glyphs.Tag, labels, bar.Labels, v => Change(b => b.Labels = v)) with { Inset = true };
+        }
 
+        yield return Choice(key + "/position", Str.BarMenus_ViewBar_Position.Text(), Glyphs.Display, anchors, bar.Anchor, v => Change(b => b.Anchor = v)) with { Inset = true };
+        yield return Choice(key + "/size", Str.BarMenus_ViewBar_Size.Text(), Glyphs.Scale, sizes, bar.Size, v => Change(b => b.Size = v)) with { Inset = true };
+        if (state.Views.Count > 1)
+        {
+            yield return OnTheBar(host, id, bar);
+        }
+    }
+
+    /// <summary>
+    /// [S-908] [S-20332] Views on the bar: "All views" or how many of them at its end; opened, All views (on while the bar offers
+    /// every view; a click on it then keeps only the view the display shows, else offers all, [S-1708]'s rule), then one switch per
+    /// view with its mark ([S-3810]). Every switch is read back from what was stored: the last view on the bar cannot be switched off.
+    /// </summary>
+    private static SettingsSubmenu OnTheBar(IDisplayMenuHost host, string id, ViewBarSettings bar)
+    {
+        var state = host.State;
+        var key = Keys.ViewBar(id) + "/views";
         var offer = ViewBarRules.Offer(state.Views, bar);
         var picked = ViewBarRules.VisibleViews(state.Views, bar).Select(v => v.Id).ToHashSet(StringComparer.Ordinal);
-        var views = key + "/views";
-        yield return new SettingsSeparator(views + "/-");
-        yield return new SettingsHeading(views, Str.BarMenus_ViewBar_Views.Text()) { Glyph = Glyphs.View };
-        yield return new SettingsToggle(views + "/all", Str.Shell_ViewBar_AllViews.Text(), null, offer.All,
-            on => host.Mutate(s => ViewBarRules.Update(s, id, b => b.VisibleViews = ViewBarRules.SetAllVisible(s.Views, on, ViewsMenu.ShownOn(s, id)))))
-        {
-            Disabled = hidden,
-        };
-        foreach (var view in state.Views)
-        {
-            var viewId = view.Id;
-            yield return new SettingsToggle(views + "/" + viewId, view.Name, ViewsMenu.Mark(view), picked.Contains(viewId),
-                on => host.Mutate(s => ViewBarRules.Update(s, id, b => b.VisibleViews = ViewBarRules.ToggleVisible(s.Views, b, viewId, on))))
+        return new SettingsSubmenu(key, Str.BarMenus_ViewBar_OnBar.Text(), Glyphs.View,
+        [
+            new SettingsToggle(key + "/all", Str.Shell_ViewBar_AllViews.Text(), null, offer.All,
+                on => host.Mutate(s => ViewBarRules.Update(s, id, b => b.VisibleViews = ViewBarRules.SetAllVisible(s.Views, on, ViewsMenu.ShownOn(s, id))))),
+            new SettingsSeparator(key + "/-"),
+            .. state.Views.Select(view =>
             {
-                GlyphColour = view.Color,
-                Marked = true,
-                Disabled = hidden,
-            };
-        }
+                var viewId = view.Id;
+                return new SettingsToggle(key + "/" + viewId, view.Name, ViewsMenu.Mark(view), picked.Contains(viewId),
+                    on => host.Mutate(s => ViewBarRules.Update(s, id, b => b.VisibleViews = ViewBarRules.ToggleVisible(s.Views, b, viewId, on))))
+                {
+                    GlyphColour = view.Color,
+                    Marked = true,
+                };
+            }),
+        ])
+        {
+            Inset = true,
+            Inline = true,
+            Value = offer.All
+                ? Str.Shell_ViewBar_AllViews.Text()
+                : Str.Shell_ViewBar_SomeViews.Format(("count", LocaleFormat.Integer(picked.Count)), ("total", LocaleFormat.Integer(state.Views.Count))),
+        };
     }
 
     /// <summary>
