@@ -105,12 +105,13 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         var snapshot = _held ?? _host.DeviceBatteries.Last;
         var locale = Strings.Current;
         var rows = snapshot.Status == DeviceBatteryStatus.Ok
-            ? DeviceBatteriesRules.Arrange(snapshot.Readings, _config.ShowCharging, DeviceBatteriesConfig.MaxDevices, _config)
+            ? DeviceBatteriesRules.Arrange(snapshot.Readings, _config.ShowCharging, _config)
             : [];
         _list.PartTitle = ItemMenuLines.DevicePartName;
         var shape = DeviceItems.Shape(_config.HiddenParts);
         if (rows.Count > 0)
         {
+            _list.Cells = _config.Cells();
             _list.Show([.. rows.Select(row => DeviceBatteriesItems.Item(row, _config.EffectiveThreshold, locale))], _config, DeviceItems.Parts, shape, stock: true);
         }
         else

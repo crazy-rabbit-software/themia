@@ -10,9 +10,9 @@ using Themia.Core.Settings;
 namespace Themia.Widget.DeviceBatteries;
 
 /// <summary>
-/// [S-10006] The widget's options, on its page ([S-3719]) after Appearance: where a battery
-/// counts as low, whether a charging device is listed, which devices show in what order ([S-17623]), and how many rows ([S-11028]). Nothing else: the
-/// rows' icon and value are the widget's, and how often Windows is asked is no setting.
+/// [S-10006] The widget's options, on its page ([S-3719]): where a battery counts as low, whether a charging device is
+/// listed, which devices show in what order ([S-17623]) and the gap between them; on the Layout tab the kind of list and
+/// every list's lines under it ([S-19927]). How often Windows is asked is no setting.
 /// </summary>
 internal static class DeviceBatteriesMenu
 {
@@ -37,18 +37,27 @@ internal static class DeviceBatteriesMenu
 
         menu.Lines.Add(menu.Toggle(Glyphs.ChargingBolt, DeviceBatteriesStr.DeviceBatteries_Settings_Charging.Text(), config.ShowCharging, on => config.ShowCharging = on));
 
-        // [S-17623] The devices there now as one checklist in the list's order (hidden ones too), [S-16672] what an item shows,
-        // [S-16673] the gap between the devices, then [S-11028] how many a new card stands.
+        // [S-17623] The devices there now as one checklist in the list's order (hidden ones too).
         var shown = Choices(batteries(), config.ShowCharging);
         MenuFollow.Follow(menu, watch, shown, () => Choices(batteries(), config.ShowCharging));
-        ItemMenuLines.List(menu, config, DeviceItems.Parts, shown, name: ItemMenuLines.DevicePartName);
+        menu.Lines.Add(ItemMenuLines.Checklist(menu, config, shown));
+
+        // [S-16673] The gap between the devices; a table has none.
+        if (ItemLayout.TakesGap(config.Style))
+        {
+            menu.Lines.Add(SettingsLine.Separator);
+            menu.Lines.Add(ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value));
+        }
+
+        // [S-19927] The Layout tab: every list's.
+        ListLayoutLines.Add(menu, config, DeviceItems.Parts, ItemMenuLines.DevicePartName);
     }
 
     /// <summary>[S-17623] Every device the list can show now, hidden ones too, in its own order (lowest battery first): id, name, glyph.</summary>
     internal static IReadOnlyList<ItemChoice> Choices(DeviceBatterySnapshot batteries, bool showCharging)
     {
         var rows = batteries.Status == DeviceBatteryStatus.Ok
-            ? DeviceBatteriesRules.Arrange(batteries.Readings, showCharging, DeviceBatteriesConfig.MaxDevices)
+            ? DeviceBatteriesRules.Arrange(batteries.Readings, showCharging)
             : [];
         return [.. rows.Select(row => new ItemChoice(
             row.Id,

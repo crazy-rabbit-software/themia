@@ -38,25 +38,25 @@ public sealed class DeviceBatteriesTests
     {
         var rows = DeviceBatteriesRules.Arrange(
             [Reading("a", "Keyboard", 46), Reading("b", "mouse", 12), Reading("c", "Headset", 80), Reading("d", "Apple Pen", 46)],
-            showCharging: true, max: 30);
+            showCharging: true);
 
         Assert.Equal(["mouse", "Apple Pen", "Keyboard", "Headset"], rows.Select(r => r.Name));
     }
 
     [Fact]
-    public void S10001_two_identical_reads_give_one_order_and_the_ceiling_holds()
+    public void S10001_two_identical_reads_give_one_order_and_every_device_is_held()
     {
         var readings = Enumerable.Range(0, 40).Select(i => Reading($"id{i}", "Same", 50)).ToList();
 
-        var first = DeviceBatteriesRules.Arrange(readings, true, DeviceBatteriesConfig.MaxDevices);
-        var again = DeviceBatteriesRules.Arrange(Enumerable.Reverse(readings), true, DeviceBatteriesConfig.MaxDevices);
+        var first = DeviceBatteriesRules.Arrange(readings, true);
+        var again = DeviceBatteriesRules.Arrange(Enumerable.Reverse(readings), true);
 
         // Same name and no container: one device as far as the fold knows.
         Assert.Single(first);
         Assert.Equal(first, again);
 
-        var many = DeviceBatteriesRules.Arrange(Enumerable.Range(0, 40).Select(i => Reading($"id{i}", $"Device {i:D2}", 50, container: Guid.NewGuid())), true, DeviceBatteriesConfig.MaxDevices);
-        Assert.Equal(DeviceBatteriesConfig.MaxDevices, many.Count);
+        var many = DeviceBatteriesRules.Arrange(Enumerable.Range(0, 40).Select(i => Reading($"id{i}", $"Device {i:D2}", 50, container: Guid.NewGuid())), true);
+        Assert.Equal(40, many.Count);
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class DeviceBatteriesTests
         [
             Reading("container", "WH-1000XM4", 70, DeviceBatterySource.DeviceContainer, Headset, charging: false),
             Reading("bt", "WH-1000XM4", 80, DeviceBatterySource.BluetoothProperty, Headset, kind: DeviceKind.Audio),
-        ], true, 30);
+        ], true);
 
         var row = Assert.Single(rows);
         Assert.Equal(80, row.Percent);
@@ -82,7 +82,7 @@ public sealed class DeviceBatteriesTests
         [
             Reading("controller:pad", "Xbox Wireless Controller", 63, DeviceBatterySource.GameController, charging: true, kind: DeviceKind.Gamepad),
             Reading("bt:pad", "xbox wireless controller", 64, DeviceBatterySource.BluetoothProperty, Pad1),
-        ], true, 30);
+        ], true);
 
         var row = Assert.Single(rows);
         Assert.Equal(64, row.Percent);
@@ -94,9 +94,9 @@ public sealed class DeviceBatteriesTests
     public void S10002_two_containers_are_two_devices_and_nameless_ones_never_fold()
     {
         var twins = DeviceBatteriesRules.Arrange(
-            [Reading("1", "Xbox Wireless Controller", 40, container: Pad1), Reading("2", "Xbox Wireless Controller", 90, container: Pad2)], true, 30);
+            [Reading("1", "Xbox Wireless Controller", 40, container: Pad1), Reading("2", "Xbox Wireless Controller", 90, container: Pad2)], true);
         var nameless = DeviceBatteriesRules.Arrange(
-            [Reading("1", " ", 40, DeviceBatterySource.GattBatteryService), Reading("2", "", 90, DeviceBatterySource.GattBatteryService)], true, 30);
+            [Reading("1", " ", 40, DeviceBatterySource.GattBatteryService), Reading("2", "", 90, DeviceBatterySource.GattBatteryService)], true);
 
         Assert.Equal(2, twins.Count);
         Assert.Equal(2, nameless.Count);
@@ -138,8 +138,8 @@ public sealed class DeviceBatteriesTests
     {
         DeviceBatteryReading[] readings = [Reading("a", "Pad", 60, charging: true, container: Pad1), Reading("b", "Mouse", 30, container: Pad2)];
 
-        Assert.Equal(2, DeviceBatteriesRules.Arrange(readings, true, 30).Count);
-        Assert.Equal("Mouse", Assert.Single(DeviceBatteriesRules.Arrange(readings, false, 30)).Name);
+        Assert.Equal(2, DeviceBatteriesRules.Arrange(readings, true).Count);
+        Assert.Equal("Mouse", Assert.Single(DeviceBatteriesRules.Arrange(readings, false)).Name);
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class DeviceBatteriesTests
     }
 
     [Fact]
-    public void S10006_the_menu_is_the_threshold_and_the_charging_switch_and_saves()
+    public void S10006_S19971_the_menu_is_the_threshold_the_charging_switch_and_the_devices_its_layout_every_lists()
     {
         var saves = 0;
         var config = new DeviceBatteriesConfig();
@@ -190,8 +190,9 @@ public sealed class DeviceBatteriesTests
         DeviceBatteriesMenu.Lines(menu, config, () => DeviceBatterySnapshot.Loading, DeviceBatteryList.Watch);
 
         Assert.Equal(
-            [DeviceBatteriesStr.DeviceBatteries_Settings_Low.Text(), DeviceBatteriesStr.DeviceBatteries_Settings_Charging.Text(), Str.Items_Shown.Text(), Str.Items_Parts.Text(), Str.Items_Gap.Text(), Str.Kit_Rows.Text()],
+            [DeviceBatteriesStr.DeviceBatteries_Settings_Low.Text(), DeviceBatteriesStr.DeviceBatteries_Settings_Charging.Text(), Str.Items_Shown.Text(), Str.Items_Gap.Text()],
             menu.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
+        Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], menu.StyleLines.Select(l => l.Text));
 
         menu.Lines[1].Action!();
         Assert.False(config.ShowCharging);
@@ -199,12 +200,31 @@ public sealed class DeviceBatteriesTests
     }
 
     [Fact]
-    public void S11028_S16665_its_rows_of_device_items_are_its_natural_height_and_every_cell_between()
+    public void S19971_S16665_a_new_card_stands_three_device_items_and_takes_every_cell_from_one()
     {
         var kind = ModuleCatalog.Of(new WidgetId("deviceBatteries"));
         Assert.Equal(3 * 60, kind.SizingOf().Natural.Height);
         Assert.Equal(60, kind.SizingOf().Min.Height);
-        Assert.Equal((2 * 60) + 10, kind.SizingOf(new DeviceBatteriesConfig { Rows = 2, Gap = 1 }).Natural.Height);
-        Assert.Equal(6, ((DeviceBatteriesConfig)new DeviceBatteriesConfig { Rows = 6 }.Clone()).Rows);
+        Assert.Equal((3 * 60) + (2 * 10), kind.SizingOf(new DeviceBatteriesConfig { Gap = 1 }).Natural.Height);
+
+        // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
+        foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
+        {
+            var natural = kind.SizingOf(new DeviceBatteriesConfig { Style = style }).Natural;
+            Assert.Equal((240.0, 100.0), (natural.Width, natural.Height));
+        }
+    }
+
+    [Fact]
+    public void S19971_its_layout_is_kept_by_clone_and_repaired_and_its_icon_cells_show_the_battery()
+    {
+        var config = new DeviceBatteriesConfig { Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, Gap = 1 };
+        var copy = Assert.IsType<DeviceBatteriesConfig>(config.Clone());
+        Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles, config.Gap), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles, copy.Gap));
+        Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: true), copy.Cells());
+
+        var broken = new DeviceBatteriesConfig { Density = (ItemDensity)9 };
+        Assert.Single(broken.Repair());
+        Assert.Equal(ItemDensity.Regular, broken.Density);
     }
 }

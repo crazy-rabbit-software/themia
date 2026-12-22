@@ -25,8 +25,8 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   its name, its battery as the value (a reading, [S-7072], kept at every width, [S-7073]; the name
   ellipsises first), what it is under the name ("Controller · Charging", charging only where its
   source says so) where the tier gives two lines ([S-6712]), and all of it in the tooltip. Ordered
-  lowest battery first, then by name, then by id: two identical reads give one order. At most 30
-  rows (a ceiling, not a setting); the rest scrolls; two columns from 720 wide ([S-7031]).
+  lowest battery first, then by name, then by id: two identical reads give one order. Every device
+  is in the list; more than the card holds scroll ([S-19929]).
 - **[S-10002]** One row per device: readings of one container fold, and a reading without a
   container folds into one of the same name (ignoring case); two containers are two devices whatever
   they are called, and a nameless device never folds. The most trusted source's level wins
@@ -43,7 +43,7 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   Bluetooth & devices, Refresh. The card's Refresh reads Windows again now; the kit status's ring ([S-12481])
   turns while a read is out.
 - **[S-10006]** Its options are on the properties menu ([S-3719]) after Appearance: **Low battery
-  at** (a choice of the five thresholds), **Show charging devices** (a switch) and the devices shown ([S-17623]). Nothing else: how
+  at** (a choice of the five thresholds), **Show charging devices** (a switch), the devices shown ([S-17623]) and the gap between them, and the Layout tab's ([S-19971]). Nothing else: how
   often Windows is asked is the host's ([S-4472], [S-4473]).
 
 Verified live on the development PC (2026-11-07): a Sony WH-1000XM4 headset over Bluetooth Classic
@@ -51,16 +51,19 @@ Verified live on the development PC (2026-11-07): a Sony WH-1000XM4 headset over
 disconnected). Not verified live (no such device here): Bluetooth LE GATT levels, device containers
 with `System.Devices.BatteryLife` (and their charging state), game controllers. A Logitech Unifying
 receiver here reports no battery to Windows and is correctly not listed.
-- **[S-11028]** A list atom ([S-11008]): its rows are a setting (`Rows`, 1..20, four by default,
-  `IKitRows`, `KitMenuLines.Rows` without a lines choice: every row has its second line), its height
-  following them (36 + 40 a row + 12, `KitSizing`, 220..520 wide, a new one 300 × 208); more devices
-  scroll inside them. Its menu: Low battery at, Show charging devices, Rows.
+- **[S-11028]** *(Retired 2026-12-22, WR-124: no Rows setting, [S-19971].)*
 - **[S-16665]** **On the device design** ([S-16630], owner, 2026-11-23): every device a device item
   (`DeviceBatteriesItems`): the kind's glyph, the name, the battery the reading with its bar (Critical at or below the
   threshold), what it is and "Charging" its line; a list with none keeps the face: "--" placeholders, why inside the first (WR-10, WR-41, root [S-16959]). Its rows are
-  device items (three by default); a click opens Bluetooth & devices, its menu that and Refresh. Tests
+  device items (three on a new card); a click opens Bluetooth & devices, its menu that and Refresh. Tests
   `DeviceBatteriesTests.S16665_`.
-- **[S-16666]** **Gap between items** on its page before Rows ([S-16634]): each device stands as a card of its own.
+- **[S-16666]** **Gap between items** on its page after the devices ([S-16634]): each device stands as a card of its own.
+- **[S-19971]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]):
+  `DeviceBatteriesConfig` is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a
+  List's Density (Regular, the device item, on a new one) and Each item shows, a Horizontal list's and a Grid's Item style
+  and Item size, a table's Columns and Column titles. In the icon cells the battery stands under the name
+  (`IListIcons.ShowsValue`, root [S-19941]). No Rows: its card decides how many devices are seen, a new one stands three.
+  Tests `DeviceBatteriesTests.S19971_`, `.S10006_`.
 - **[S-17620]** **Its devices are chosen** (owner, 2026-12-08: "the widgets like network drives or usb sticks i should be able
   to select the ones shown"; WIDGET-RULES "a device list's items are chosen"). Its page reads the devices there now from
   the SDK's `DeviceBatteryList.Now()`, the host's last read installed at start (`App()`, as `BluetoothList` and `DriveList`
@@ -70,8 +73,7 @@ receiver here reports no battery to Windows and is correctly not listed.
   copied by `Clone`, repaired by `ItemOrder` (an id empty or there twice dropped, a note each).
 - **[S-17622]** The list leaves out the hidden devices and puts the ones the order names first, as it names them; every
   other, a new device too, after them lowest battery first (`DeviceBatteriesRules.Arrange` with the choice). A hidden
-  device that is gone stays hidden when it comes back; an ordered one keeps its place. The ceiling of 30 counts the shown
-  devices. A folded device is known by its most trusted reading's id ([S-10002]).
+  device that is gone stays hidden when it comes back; an ordered one keeps its place. A folded device is known by its most trusted reading's id ([S-10002]).
 - **[S-17623]** Its page offers them as the device list's one checklist (Shown, `ItemMenuLines.Checklist`, [S-16671]) after
   Show charging devices: every device there now, hidden ones too, in the list's order, each with its kind's glyph and its
   name ("Unknown device" for none); a box shows or hides it, a drag (or Ctrl+Up/Down) orders it. Before the first read it
