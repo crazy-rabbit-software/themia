@@ -60,6 +60,17 @@ public static class AccountMenuLines
     }
 
     /// <summary>
+    /// [S-20373] Whether a signed-in account that offers the category is chosen (<paramref name="chosen"/>, the config's; empty is
+    /// every account). While none is, the lines that pick among what the accounts bring (a folder, a person, which
+    /// meetings) would do nothing and are not there; how the widget looks stays.
+    /// </summary>
+    public static bool Feeds(IReadOnlyList<string> chosen, IReadOnlyList<AccountInfo>? accounts)
+    {
+        var choice = AccountChoice.Of(chosen);
+        return accounts is not null && accounts.Any(a => choice.Shows(a.Id));
+    }
+
+    /// <summary>
     /// [S-20030] The Accounts block: All accounts, a switch per account with its own sources under it, the widget's own source,
     /// Manage accounts. [S-20032] With no account at all it is one row that says so and opens settings › Accounts.
     /// </summary>
