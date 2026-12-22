@@ -43,8 +43,9 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   Bluetooth & devices, Refresh. The card's Refresh reads Windows again now; the kit status's ring ([S-12481])
   turns while a read is out.
 - **[S-10006]** Its options are on the properties menu ([S-3719]) after Appearance: **Low battery
-  at** (a choice of the five thresholds), **Show charging devices** (a switch), the devices shown ([S-17623]), and the Layout tab's ([S-19971]). Nothing else: how
+  at** (the five thresholds, [S-20382]), **Show charging devices** (a switch), the devices shown ([S-17623]), and the Layout tab's ([S-19971]). Nothing else: how
   often Windows is asked is the host's ([S-4472], [S-4473]).
+- **[S-20382]** **Low battery at** is an amount: the slider with the steps (root [S-20122]). Test `DeviceBatteriesTests.S10006_S19971_`.
 
 Verified live on the development PC (2026-11-07): a Sony WH-1000XM4 headset over Bluetooth Classic
 (its level, 50 %, from `DEVPKEY_Bluetooth_Battery`; listed while connected, gone when it

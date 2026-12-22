@@ -1,3 +1,4 @@
+using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk;
@@ -197,6 +198,12 @@ public sealed class DeviceBatteriesTests
         menu.Lines[1].Action!();
         Assert.False(config.ShowCharging);
         Assert.Equal(1, saves);
+
+        // [S-20382] The threshold is a slider over its steps.
+        var low = Assert.IsType<SettingsSteps>(menu.Lines[0]);
+        Assert.Equal(DeviceBatteriesConfig.Thresholds.Count, low.Stops.Count);
+        low.Stops[^1].Pick();
+        Assert.Equal((DeviceBatteriesConfig.Thresholds[^1], 2), (config.LowThreshold, saves));
     }
 
     [Fact]
