@@ -64,18 +64,28 @@ public sealed class TasksMenuTests
 
     private static SettingsLine Line(IEnumerable<SettingsLine> lines, string text) => Assert.Single(lines, l => l.Text == text);
 
-    private static string From => TasksStr.WidgetsC_Tasks_Settings_ShowFrom_Label.Text();
+    private static string From => Str.WidgetUi_AccountsLabel.Text();
 
-    private static string ListLabel => TasksStr.WidgetsC_Tasks_Settings_List_Label.Text();
+    private static string ListsLabel => TasksStr.WidgetsC_Tasks_Settings_Lists.Text();
+
+    private static string ThisPc => TasksStr.WidgetsC_Tasks_Settings_ThisPc.Text();
+
+    private static string Today => TasksStr.Todo_TodayList.Text();
+
+    /// <summary>The Accounts block's lines.</summary>
+    private IReadOnlyList<SettingsLine> Block(TasksConfig config, ITaskSource service) => Line(Build(config, service).Lines, From).Children!;
+
+    /// <summary>The Lists under the one source shown.</summary>
+    private SettingsLine Lists(TasksConfig config, ITaskSource service) => Line(Block(config, service), ListsLabel);
 
     [Fact]
     public void S7516_an_account_list_offers_the_source_the_list_the_row_lines_and_the_filters()
     {
-        var lines = Build(new TasksConfig { AccountId = "a" }, Accounts());
+        var lines = Build(new TasksConfig { AccountIds = ["a"] }, Accounts());
 
         Assert.Equal(
             [
-                From, ListLabel, string.Empty, Str.Kit_Rows.Text(), Str.Kit_Density.Text(), string.Empty,
+                From, string.Empty, Str.Kit_Rows.Text(), Str.Kit_Density.Text(), string.Empty,
                 TasksStr.Todo_ShowCompleted_Label.Text(), TasksStr.WidgetsC_Tasks_Settings_Filter.Text(), TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
@@ -89,7 +99,7 @@ public sealed class TasksMenuTests
     public void S602_S17330_rows_and_the_density_are_offered_always_never_lines_per_row()
     {
         var plain = Build(new TasksConfig(), Accounts()).Lines.Select(l => l.Text).ToList();
-        var today = Build(new TasksConfig { ListId = Themia.Core.Tasks.TaskRules.TodayListId }, Accounts()).Lines.Select(l => l.Text).ToList();
+        var today = Build(new TasksConfig { AccountIds = ["a"], Lists = new() { ["a"] = [Themia.Core.Tasks.TaskRules.TodayListId] } }, Accounts()).Lines.Select(l => l.Text).ToList();
 
         Assert.Contains(Str.Kit_Rows.Text(), plain);
         Assert.Contains(Str.Kit_Density.Text(), plain);
@@ -107,7 +117,7 @@ public sealed class TasksMenuTests
 
         Assert.Contains(TasksStr.WidgetsC_Tasks_Settings_ImportantOnly_Label.Text(), Filters(new TasksConfig(), Accounts()));
         Assert.DoesNotContain(TasksStr.WidgetsC_Tasks_Settings_ImportantOnly_Label.Text(), Filters(new TasksConfig(), google));
-        Assert.DoesNotContain(TasksStr.WidgetsC_Tasks_Settings_ImportantOnly_Label.Text(), Filters(new TasksConfig { AccountId = "g" }, google));
+        Assert.DoesNotContain(TasksStr.WidgetsC_Tasks_Settings_ImportantOnly_Label.Text(), Filters(new TasksConfig { AccountIds = ["g"] }, google));
         Assert.Contains(TasksStr.WidgetsC_Tasks_Settings_DueFilter_Label.Text(), Filters(new TasksConfig(), google));
     }
 
@@ -129,10 +139,10 @@ public sealed class TasksMenuTests
         var dav = new Service([new("d", HostProviders.CalDav, "Nextcloud", null, ReadOnly: true)], new MemoryTaskLists([]), _ => Task.FromResult(WorkLists));
         var note = TasksStr.WidgetsC_Tasks_Settings_ReadOnlyNote.Format(("account", "Nextcloud"));
 
-        Assert.Contains(note, Build(new TasksConfig(), dav).Lines.Select(l => l.Text));
-        Assert.Contains(note, Build(new TasksConfig { AccountId = "d" }, dav).Lines.Select(l => l.Text));
-        Assert.DoesNotContain(note, Build(new TasksConfig { Source = TaskSource.Local }, dav).Lines.Select(l => l.Text));
-        Assert.DoesNotContain(Build(new TasksConfig(), Accounts()).Lines, l => l.Text.Contains("Nextcloud", StringComparison.Ordinal));
+        Assert.Contains(note, Block(new TasksConfig(), dav).Select(l => l.Text));
+        Assert.Contains(note, Block(new TasksConfig { AccountIds = ["d"] }, dav).Select(l => l.Text));
+        Assert.DoesNotContain(note, Block(new TasksConfig { Source = TaskSource.Local }, dav).Select(l => l.Text));
+        Assert.DoesNotContain(Block(new TasksConfig(), Accounts()), l => l.Text.Contains("Nextcloud", StringComparison.Ordinal));
         Assert.True(TasksConfig.HasImportance(HostProviders.CalDav)); // PRIORITY 1 to 4 ([S-619])
     }
 
@@ -157,113 +167,111 @@ public sealed class TasksMenuTests
     }
 
     [Fact]
-    public void S18859_the_source_is_every_account_each_account_and_this_pc_then_manage_accounts()
+    public void S18859_the_accounts_are_all_of_them_each_one_with_its_lists_then_this_pc_and_manage_accounts()
     {
         var from = Line(Build(new TasksConfig(), Accounts()).Lines, From);
-        var source = from.Children!.Where(l => !l.IsSeparator).ToList();
 
         Assert.Equal(
-            [TasksStr.WidgetsC_Tasks_Settings_EveryAccount.Text(), "Work", TasksStr.WidgetsC_Tasks_Settings_ThisPc.Text(), Str.WidgetsA_Office_ManageAccounts.Text()],
-            source.Select(l => l.Text));
-        Assert.True(source[0].Checked);
-        Assert.Equal(TasksStr.WidgetsC_Tasks_Settings_EveryAccount.Text(), from.Value);
+            [Str.AccountsBlock_All.Text(), "Work", ListsLabel, ThisPc, Str.WidgetsA_Office_ManageAccounts.Text()],
+            from.Children!.Where(l => !l.IsSeparator).Select(l => l.Text));
+        Assert.Equal(Str.AccountsBlock_All.Text(), from.Value);
+        Assert.False(Line(from.Children!, ThisPc).Checked);
     }
 
     [Fact]
-    public void S7516_another_account_starts_from_its_default_list_and_order()
-    {
-        var config = new TasksConfig { ListId = "l2", ListName = "Shopping", TaskOrder = ["t1"] };
-        Line(Line(Build(config, Accounts()).Lines, From).Children!, "Work").Action!();
-
-        Assert.Equal("a", config.AccountId);
-        Assert.Empty(config.ListId);
-        Assert.Empty(config.TaskOrder);
-        Assert.Equal(1, _saves);
-    }
-
-    [Fact]
-    public void S7516_a_signed_out_account_stays_listed_by_its_id()
-    {
-        var source = Line(Build(new TasksConfig { AccountId = "gone" }, Accounts()).Lines, From);
-
-        Assert.True(Line(source.Children!, "gone").Checked);
-        Assert.Equal("gone", source.Value);
-    }
-
-    [Fact]
-    public void S7516_this_pc_takes_a_list_kept_here_making_one_when_there_is_none()
+    public void S20041_this_pc_joins_the_accounts_making_a_list_when_there_is_none_and_stays_alone()
     {
         var service = Accounts();
-        var config = new TasksConfig();
-        Line(Line(Build(config, service).Lines, From).Children!, TasksStr.WidgetsC_Tasks_Settings_ThisPc.Text()).Action!();
+        var config = new TasksConfig { TaskOrder = ["t1"] };
+        Line(Block(config, service), ThisPc).Action!();
 
-        Assert.Equal(TaskSource.Local, config.Source);
-        Assert.Equal(service.Local.Lists.Single().Id, config.LocalListId);
-    }
-
-    [Fact]
-    public void S7516_the_account_lists_are_the_default_today_and_each_list()
-    {
-        var list = Line(Build(new TasksConfig { AccountId = "a" }, Accounts()).Lines, ListLabel);
-
-        Assert.Equal(
-            [
-                TasksStr.WidgetsC_Tasks_Settings_List_DefaultNamed.Format(("name", "Tasks")),
-                TasksStr.WidgetsC_Tasks_Settings_List_Today.Text(),
-                "Tasks",
-                "Shopping",
-            ],
-            list.Children!.Select(c => c.Text));
-        Assert.True(list.Children![0].Checked);
-    }
-
-    [Fact]
-    public void S7516_picking_a_list_keeps_its_name_and_starts_its_order_afresh()
-    {
-        var config = new TasksConfig { AccountId = "a", TaskOrder = ["t1"] };
-        Line(Line(Build(config, Accounts()).Lines, ListLabel).Children!, "Shopping").Action!();
-
-        Assert.Equal("l2", config.ListId);
-        Assert.Equal("Shopping", config.ListName);
+        Assert.Equal(TaskSource.Both, config.Source);
+        Assert.Single(service.Local.Lists);
+        Assert.Empty(config.LocalListIds);
         Assert.Empty(config.TaskOrder);
+        Assert.Equal(1, _saves);
+
+        Line(Block(config, service), Str.AccountsBlock_All.Text()).Action!();
+        Assert.Equal(TaskSource.Local, config.Source);
+    }
+
+    [Fact]
+    public void S20040_an_accounts_lists_are_today_and_a_switch_each_the_default_shown_and_not_to_be_flipped_off()
+    {
+        var lists = Lists(new TasksConfig { AccountIds = ["a"] }, Accounts());
+
+        Assert.Equal([Today, "Tasks", "Shopping"], lists.Children!.Where(l => !l.IsSeparator).Select(c => c.Text));
+        Assert.True(Line(lists.Children!, "Tasks").Checked);
+        Assert.True(Line(lists.Children!, "Tasks").Disabled);
+        Assert.Equal("Tasks", lists.Value);
+    }
+
+    [Fact]
+    public void S20040_lists_are_flipped_today_stands_alone_and_the_default_alone_is_stored_as_none()
+    {
+        var config = new TasksConfig { AccountIds = ["a"], TaskOrder = ["t1"] };
+        void Flip(string name) => Line(Lists(config, Accounts()).Children!, name).Action!();
+
+        Flip("Shopping");
+        Assert.Equal(["l1", "l2"], config.ListsOf("a"));
+        Assert.Equal("2 of 2", Lists(config, Accounts()).Value);
+        Assert.Empty(config.TaskOrder);
+
+        Flip("Tasks");
+        Assert.Equal(["l2"], config.ListsOf("a"));
+        Assert.Equal("Shopping", config.ListName);
+
+        Flip(Today);
+        Assert.Equal([Themia.Core.Tasks.TaskRules.TodayListId], config.ListsOf("a"));
+        Assert.Equal(Today, Lists(config, Accounts()).Value);
+
+        Flip("Shopping");
+        Assert.Equal(["l2"], config.ListsOf("a"));
+        Flip("Shopping");
+        Assert.Empty(config.Lists);
     }
 
     [Fact]
     public void S7516_lists_that_could_not_be_read_say_why()
     {
         var service = Accounts(_ => Task.FromException<IReadOnlyList<TaskListInfo>>(new AccountException(AccountError.SignInRequired, "expired")));
-        var note = Assert.Single(Line(Build(new TasksConfig { AccountId = "a" }, service).Lines, ListLabel).Children!);
 
-        Assert.True(note.Note);
-        Assert.Equal(TasksStr.WidgetsC_Tasks_Settings_List_SignInAgain.Text(), note.Text);
+        Assert.True(Line(Block(new TasksConfig { AccountIds = ["a"] }, service), TasksStr.WidgetsC_Tasks_Settings_List_SignInAgain.Text()).Note);
     }
 
     [Fact]
-    public void S7516_lists_on_this_pc_are_picked_added_renamed_and_deleted_after_asking()
+    public void S20041_lists_on_this_pc_are_all_shown_flipped_added_renamed_and_deleted_after_asking()
     {
         var pool = new MemoryTaskLists([new("p1", "Home", []), new("p2", "Errands", [])]);
         var service = new Service(Work, pool, _ => Task.FromResult(WorkLists));
-        var config = new TasksConfig { Source = TaskSource.Local, LocalListId = "p1" };
+        var config = new TasksConfig { Source = TaskSource.Local };
+        IReadOnlyList<SettingsLine> Edit() => Line(Block(config, service), TasksStr.WidgetsC_Tasks_Settings_EditLists.Text()).Children!;
+        Assert.Equal("2 of 2", Lists(config, service).Value);
 
-        var lists = Line(Build(config, service).Lines, ListLabel).Children!;
-        Line(lists, "Errands").Action!();
-        Assert.Equal("p2", config.LocalListId);
+        Line(Lists(config, service).Children!, "Home").Action!();
+        Assert.Equal(["p2"], config.LocalListIds);
 
-        _asked = Typed.Ask(Line(Line(Build(config, service).Lines, ListLabel).Children!, TasksStr.WidgetsC_Tasks_RenameListEllipsis.Text()));
+        // Every one on again is every list, those made later too.
+        Line(Lists(config, service).Children!, "Home").Action!();
+        Assert.Empty(config.LocalListIds);
+        Line(Lists(config, service).Children!, "Home").Action!();
+
+        _asked = Typed.Ask(Assert.Single(Edit(), l => l.Key == "rename/p2"));
         _asked!.Done(" Shop ");
         Assert.Equal("Shop", pool.Find("p2")!.Name);
 
-        _confirm = (Line(Line(Build(config, service).Lines, ListLabel).Children!, TasksStr.WidgetsC_Tasks_Settings_DeleteList.Text() + "…")).Confirm;
+        _confirm = Assert.Single(Edit(), l => l.Key == "delete/p2").Confirm;
         Assert.NotNull(pool.Find("p2"));
         Assert.Equal(TasksStr.WidgetsC_Tasks_Settings_DeleteListConfirm.Text(), _confirm!.Question);
         Assert.Equal(TasksStr.WidgetsC_Tasks_Settings_DeleteListEmpty.Format(("name", "Shop")), _confirm.Detail);
         _confirm.Done();
         Assert.Null(pool.Find("p2"));
-        Assert.Empty(config.LocalListId);
 
-        Line(Line(Build(config, service).Lines, ListLabel).Children!, TasksStr.WidgetsC_Tasks_Settings_AddList.Text()).Action!();
-        Assert.Equal(2, pool.Lists.Count);
-        Assert.Equal(pool.Lists[^1].Id, config.LocalListId);
+        // The only list it named has gone: it is not handed another's tasks.
+        Assert.Empty(config.LocalShown(pool.Lists));
+
+        Line(Lists(config, service).Children!, TasksStr.WidgetsC_Tasks_Settings_AddList.Text()).Action!();
+        Assert.Equal([pool.Lists[^1].Id], config.LocalListIds);
     }
 
     [Fact]
@@ -294,20 +302,6 @@ public sealed class TasksMenuTests
     private static string AddToLabel => TasksStr.WidgetsC_Tasks_Settings_AddTo_Label.Text();
 
     [Fact]
-    public void S18859_over_every_account_the_list_is_each_default_list_or_today_only()
-    {
-        var list = Line(Build(new TasksConfig(), Several()).Lines, ListLabel);
-
-        Assert.Equal([TasksStr.WidgetsC_Tasks_Settings_List_Default.Text(), TasksStr.WidgetsC_Tasks_Settings_List_Today.Text()], list.Children!.Select(c => c.Text));
-        Assert.True(list.Children![0].Checked);
-
-        var config = new TasksConfig();
-        Line(Line(Build(config, Several()).Lines, ListLabel).Children!, TasksStr.WidgetsC_Tasks_Settings_List_Today.Text()).Action!();
-        Assert.Equal(Themia.Core.Tasks.TaskRules.TodayListId, config.ListId);
-        Assert.True(Line(Build(config, Several()).Lines, ListLabel).Children![1].Checked);
-    }
-
-    [Fact]
     public void S18859_add_to_offers_the_accounts_that_take_tasks_the_first_by_default()
     {
         var config = new TasksConfig();
@@ -328,24 +322,37 @@ public sealed class TasksMenuTests
     }
 
     [Fact]
+    public void S20042_add_to_offers_this_pc_where_it_is_shown_beside_an_account()
+    {
+        var service = new Service(Work, new MemoryTaskLists([new("p1", "Home", [])]), _ => Task.FromResult(WorkLists));
+        var config = new TasksConfig { AccountIds = ["a"], Source = TaskSource.Both };
+        var addTo = Line(Build(config, service).Lines, AddToLabel);
+
+        Assert.Equal(["Work", ThisPc], addTo.Children!.Select(c => c.Text));
+        Line(addTo.Children!, ThisPc).Action!();
+        Assert.Equal(TaskSources.ThisPc, config.AddToAccountId);
+        Assert.Equal(ThisPc, Line(Build(config, service).Lines, AddToLabel).Value);
+    }
+
+    [Fact]
     public void S18859_add_to_shows_only_over_every_account_with_two_that_take_tasks_and_new_on_top_never_there()
     {
         string[] Texts(TasksConfig config, ITaskSource service) => [.. Build(config, service).Lines.Select(l => l.Text)];
 
-        Assert.DoesNotContain(AddToLabel, Texts(new TasksConfig { AccountId = "a" }, Several()));
+        Assert.DoesNotContain(AddToLabel, Texts(new TasksConfig { AccountIds = ["a"] }, Several()));
         Assert.DoesNotContain(AddToLabel, Texts(new TasksConfig { Source = TaskSource.Local }, Several()));
         Assert.DoesNotContain(AddToLabel, Texts(new TasksConfig(), Several([Three[0], Three[1]])));
         Assert.DoesNotContain(AddToLabel, Texts(new TasksConfig(), Accounts()));
 
         // [S-18855] Sorted by due date: no hand order, so no New tasks at the top.
         Assert.DoesNotContain(TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(), Texts(new TasksConfig(), Several()));
-        Assert.Contains(TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(), Texts(new TasksConfig { AccountId = "a" }, Several()));
+        Assert.Contains(TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(), Texts(new TasksConfig { AccountIds = ["a"] }, Several()));
     }
 
     [Fact]
     public void S18859_every_account_says_each_read_only_account_and_offers_important_only_when_one_has_importance()
     {
-        var texts = Build(new TasksConfig(), Several()).Lines.Select(l => l.Text).ToList();
+        var texts = Block(new TasksConfig(), Several()).Select(l => l.Text).ToList();
         Assert.Contains(TasksStr.WidgetsC_Tasks_Settings_ReadOnlyNote.Format(("account", "Nextcloud")), texts);
 
         string[] Filters(ITaskSource service) => [.. Line(Build(new TasksConfig(), service).Lines, TasksStr.WidgetsC_Tasks_Settings_Filter.Text()).Children!.Select(c => c.Text)];

@@ -30,7 +30,7 @@ internal sealed partial class TasksView
         TextInput = _ => UpdateKeyboard(),
     };
 
-    /// <summary>[S-616] [S-18856] The kit items for the rows, in order: the done ones under their heading, Today's and every account's with their lists.</summary>
+    /// <summary>[S-616] [S-18856] The kit items for the rows, in order: the done ones under their heading, Today's and merged ones with their lists.</summary>
     private List<KitItem> Items(IReadOnlyList<TaskItem> rows, DateOnly today)
     {
         var done = rows.Count(t => t.Completed);
@@ -40,7 +40,7 @@ internal sealed partial class TasksView
     /// <summary>[S-789] [S-18856] The list a row says it is from, where rows say it.</summary>
     private string? ListName(TaskItem row)
         => !ListNamesShown ? null
-        : Every ? _merged.TryGetValue(row.Id, out var merged) ? merged.ListName : null
+        : Merged ? _merged.TryGetValue(row.Id, out var merged) ? merged.ListName : null
         : _listNames.TryGetValue(row.ListId, out var name) ? name : null;
 
     private TaskItem? TaskOf(KitItem item) => _displayed.FirstOrDefault(t => t.Id == item.Id);
@@ -104,13 +104,9 @@ internal sealed partial class TasksView
             return;
         }
 
-        if (IsLocal)
+        if (LocalTarget(task) is { } local)
         {
-            if (_localListId is { } listId)
-            {
-                _service.Local.Update(listId, tasks => LocalTaskLists.SetDone(tasks, task.Id, completed));
-            }
-
+            _service.Local.Update(local.ListId, tasks => LocalTaskLists.SetDone(tasks, local.TaskId, completed));
             return;
         }
 
@@ -127,13 +123,9 @@ internal sealed partial class TasksView
             return;
         }
 
-        if (IsLocal)
+        if (LocalTarget(task) is { } local)
         {
-            if (_localListId is { } listId)
-            {
-                _service.Local.Update(listId, tasks => LocalTaskLists.RenameTask(tasks, task.Id, title));
-            }
-
+            _service.Local.Update(local.ListId, tasks => LocalTaskLists.RenameTask(tasks, local.TaskId, title));
             return;
         }
 
@@ -150,13 +142,9 @@ internal sealed partial class TasksView
             return;
         }
 
-        if (IsLocal)
+        if (LocalTarget(task) is { } local)
         {
-            if (_localListId is { } listId)
-            {
-                _service.Local.Update(listId, tasks => LocalTaskLists.RemoveTask(tasks, task.Id));
-            }
-
+            _service.Local.Update(local.ListId, tasks => LocalTaskLists.RemoveTask(tasks, local.TaskId));
             return;
         }
 
@@ -174,8 +162,8 @@ internal sealed partial class TasksView
     private void CommitOrder(IReadOnlyList<string> ids)
     {
         // [S-18850] A searched list shows a part of its tasks: their order is not the list's, so a drag writes nothing.
-        // [S-18855] Every account's rows are sorted by due date: there is no hand order to write.
-        if (_head.Query.Length > 0 || Every)
+        // [S-18855] Merged rows are sorted by due date: there is no hand order to write.
+        if (_head.Query.Length > 0 || Merged)
         {
             Render();
             return;
@@ -217,13 +205,9 @@ internal sealed partial class TasksView
             return;
         }
 
-        if (IsLocal)
+        if (AddLocalListId is { } listId)
         {
-            if (_localListId is { } listId)
-            {
-                _service.Local.Update(listId, tasks => LocalTaskLists.AddTask(tasks, title, $"local-{Guid.NewGuid():n}", _config.NewOnTop));
-            }
-
+            _service.Local.Update(listId, tasks => LocalTaskLists.AddTask(tasks, title, $"local-{Guid.NewGuid():n}", _config.NewOnTop));
             return;
         }
 
@@ -239,8 +223,8 @@ internal sealed partial class TasksView
             return;
         }
 
-        // [S-18855] Every account's rows are sorted by due date: no order to pin.
-        if (Every)
+        // [S-18855] Merged rows are sorted by due date: no order to pin.
+        if (Merged)
         {
             Render();
             return;
@@ -257,7 +241,7 @@ internal sealed partial class TasksView
         Render();
     }
 
-    private bool Writable => IsLocal ? _local?.Writable == true && _localListId is not null : AddFeed is { Loaded: true, ReadOnly: false };
+    private bool Writable => AddLocalListId is not null ? _local?.Writable == true : !IsLocal && AddFeed is { Loaded: true, ReadOnly: false };
 
     /// <summary>
     /// [S-611] Whether the add row may show: a list to add to, and no filter narrowing it — a task

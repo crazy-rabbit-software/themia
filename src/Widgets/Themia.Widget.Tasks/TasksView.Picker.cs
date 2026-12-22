@@ -84,26 +84,25 @@ internal sealed partial class TasksView
     /// <summary>Show another account list here, as the settings' list box does: its own order starts empty.</summary>
     private void PickAccountList(string id, string name)
     {
-        if (_detached || (id == _config.ListId && id.Length > 0))
+        if (_detached || _config.OneList is not { } one || id == one.ListId)
         {
             return;
         }
 
-        _config.ListId = id;
-        _config.ListName = name;
-        _config.TaskOrder = [];
+        _config.SetLists(one.AccountId, [id]);
+        _config.ShowsAnother(name);
         _surface?.RequestSave();
         Rebind();
     }
 
     private void PickLocal(string id)
     {
-        if (_detached || id == _config.LocalListId)
+        if (_detached || id == _localListId)
         {
             return;
         }
 
-        _config.LocalListId = id;
+        _config.LocalListIds = [id];
         _surface?.RequestSave();
         Rebind();
     }
@@ -119,13 +118,13 @@ internal sealed partial class TasksView
             return _local?.Find(_localListId) is { } local ? Display(local.Name) : TasksStr.WidgetsA_Catalog_Tasks_Label.Text();
         }
 
-        if (_feed is { IsToday: true } || TaskRules.IsToday(_config.ListId))
+        if (TodayShown)
         {
             return TasksStr.Todo_TodayList.Text();
         }
 
         var name = ShownList()?.Name ?? _config.ListName;
-        return _feed is null && string.IsNullOrEmpty(_config.ListId)
+        return _feed is null && string.IsNullOrEmpty(_config.OneList?.ListId)
             ? TasksStr.WidgetsA_Catalog_Tasks_Label.Text()
             : HeadLayout.Title(name, TasksStr.WidgetsA_Catalog_Tasks_Label.Text());
     }
@@ -177,7 +176,7 @@ internal sealed partial class TasksView
 
         if (_feed is { } feed && ShownList() is { } list && TaskRules.RenameTo(list.Name, typed) is { } clean)
         {
-            if (list.Id == _config.ListId)
+            if (list.Id == _config.OneList?.ListId)
             {
                 // The name the header shows while the lists load next time.
                 _config.ListName = clean;

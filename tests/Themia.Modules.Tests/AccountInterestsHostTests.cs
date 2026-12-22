@@ -25,7 +25,7 @@ public sealed class AccountInterestsHostTests
                 }.Holding(
                     [
                         new WidgetInstance { Id = "m", Config = new EmailConfig { Folder = MailFolder.Junk } },
-                        new WidgetInstance { Id = "t", Config = new TasksConfig { AccountId = "acc", ListId = "l", ShowCompleted = true } },
+                        new WidgetInstance { Id = "t", Config = new TasksConfig { AccountIds = ["acc"], Lists = new() { ["acc"] = ["l"] }, ShowCompleted = true } },
                         new WidgetInstance { Id = "local", Config = new TasksConfig { Source = TaskSource.Local } },
                     ]),
                 new ViewState

@@ -19,7 +19,7 @@ public sealed class AccountWidgetDefaultsTests
     {
         IChoosesAccounts accounts => accounts.ChosenAccounts,
         CalendarConfig calendar => calendar.AccountIds,
-        TasksConfig { Source: Themia.Core.Tasks.TaskSource.Account } tasks => tasks.AccountId.Length == 0 ? [] : [tasks.AccountId],
+        TasksConfig { Source: Themia.Core.Tasks.TaskSource.Account } tasks => tasks.AccountIds,
         IKitConfig { Needs: not null } kit => kit.AccountIds,
         _ => null,
     };

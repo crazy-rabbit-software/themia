@@ -84,7 +84,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
     /// <summary>[S-7077] What the widget shows instead of, or as well as, a list: the kit's screen, worded when shown ([S-1109]).</summary>
     private Func<KitScreen> _screen = null!;
-    private BindKey? _bound;
+    private string? _bound;
     private int _bindGeneration;
     private bool _detached;
 
@@ -162,7 +162,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     private KitScreen AccountGone() => KitScreens.SwitchedOff(
         Strings.Current,
         Stated(KitScreenKind.AccountsGone, TasksStr.WidgetsC_OneDrive_AccountGone.Text(), accounts: true),
-        [_config.AccountId],
+        _config.AccountIds,
         [.. _widgetHost.AccountsSwitchedOff(HostFeatures.Tasks).Select(a => a.Id)]);
 
     private KitScreen NeedsSignIn() => Stated(KitScreenKind.SignInRequired, _account?.Label is not { } who ? TasksStr.WidgetsC_Tasks_ThisAccountNeedsSignIn.Text() : TasksStr.WidgetsC_OneDrive_AccountNeedsSignIn.Format(("account", who)), accounts: true);
@@ -179,7 +179,8 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         ? Stated(KitScreenKind.Problem, Explain(_feed?.Failure), accounts: true)
         : Stated(KitScreenKind.Problem, Explain(_feed?.Failure), fix: new KitFix(TasksStr.Connect_TryAgain.Text(), Refresh));
 
-    private bool IsLocal => _config.Source == TaskSource.Local;
+    /// <summary>[S-603] One list on this PC is shown (or none is left to show), with its own order.</summary>
+    private bool IsLocal => _config.Source == TaskSource.Local && !Merged;
 
     public void Bind(IWidgetSurface surface)
     {
@@ -223,7 +224,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         // [S-183] Only what changes the request re-binds; the rest redraws what is in hand. The
         // selection's page edits this very config object in place, so the comparison is against what
         // the widget last bound to, never against "the previous config".
-        if (BindKey.Of(_config) != _bound)
+        if (BoundTo(_config) != _bound)
         {
             Rebind();
         }
@@ -233,12 +234,16 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         }
     }
 
-    /// <summary>The settings that decide which list is asked for, as they were when it was bound.</summary>
-    private readonly record struct BindKey(TaskSource Source, string? AccountId, string? ListId, string? LocalListId, bool ShowCompleted)
-    {
-        public static BindKey Of(TasksConfig config)
-            => new(config.Source, config.AccountId, config.ListId, config.LocalListId, config.ShowCompleted);
-    }
+    /// <summary>The settings that decide which lists are asked for, as they were when they were bound.</summary>
+    private static string BoundTo(TasksConfig config) => string.Join('\n',
+    [
+        $"{config.Source}|{config.ShowCompleted}",
+        .. config.AccountIds,
+        "|",
+        .. config.Lists.Select(l => l.Key + "\t" + string.Join('\t', l.Value)),
+        "|",
+        .. config.LocalListIds,
+    ]);
 
     /// <summary>
     /// The card's menu: refresh. [S-1746] The layout and completed tasks shown or hidden are how the
@@ -264,7 +269,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         }
 
         var generation = ++_bindGeneration;
-        _bound = BindKey.Of(_config);
+        _bound = BoundTo(_config);
         ReleaseFeed();
         _localListId = null;
         _account = null;
@@ -280,29 +285,25 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
         if (IsLocal)
         {
-            _localListId = _service.Local.Find(_config.LocalListId)?.Id;
+            _localListId = LocalShown.FirstOrDefault()?.Id;
             Render();
             return;
         }
 
-        // [S-18855] No account named: every account's default list (or Today), merged.
-        if (Every)
+        // [S-18855] [S-20043] Several lists, every account's among them: merged.
+        if (_config.OneList is not { } one)
         {
-            BindEvery(generation);
+            BindMerged(generation);
             return;
         }
 
-        var accounts = _service.Accounts;
-        var named = !string.IsNullOrEmpty(_config.AccountId);
-        _account = named ? _service.Find(_config.AccountId) : accounts.FirstOrDefault();
+        _account = _service.Find(one.AccountId);
 
         if (_account is null)
         {
             // A named account that has gone is not quietly swapped for another one: the widget
             // would start showing somebody else's tasks without being asked.
-            // [S-3567] One signed in with tasks switched off says so even when it was the only one.
-            var switchedOff = named && _widgetHost.AccountsSwitchedOff(HostFeatures.Tasks).Any(a => a.Id == _config.AccountId);
-            Show(named && (accounts.Count > 0 || switchedOff) ? AccountGone : NoAccount);
+            Show(NamedGone ? AccountGone : NoAccount);
             return;
         }
 
@@ -312,19 +313,26 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
             return;
         }
 
-        if (string.IsNullOrEmpty(_config.ListId))
+        if (one.ListId.Length == 0)
         {
             Show(Fetching);
             _ = ResolveDefaultListAsync(_account, generation);
             return;
         }
 
-        Hold(_account.Id, _config.ListId);
+        Hold(_account.Id, one.ListId);
 
         // The name may have changed at the provider since it was picked; Today wants every list's
         // name for its rows. Either way the lists are cached.
-        _ = RefreshListNameAsync(_account.Id, _config.ListId, generation);
+        _ = RefreshListNameAsync(_account.Id, one.ListId, generation);
     }
+
+    /// <summary>
+    /// The accounts named are not there while others are, [S-3567] or one is signed in with tasks switched off (said even
+    /// when it was the only one).
+    /// </summary>
+    private bool NamedGone => _config.AccountIds.Count > 0
+        && (_service!.Accounts.Count > 0 || _widgetHost.AccountsSwitchedOff(HostFeatures.Tasks).Any(a => _config.AccountIds.Contains(a.Id)));
 
     private async Task ResolveDefaultListAsync(TaskAccount account, int generation)
     {
@@ -400,7 +408,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private void ReleaseFeed()
     {
-        ReleaseEvery();
+        ReleaseMerged();
         if (_feed is null)
         {
             return;
@@ -422,7 +430,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
             return;
         }
 
-        _ = _tick.Set(_ticker, IsLocal ? TimeSpan.Zero : _config.RefreshInterval, OnTick);
+        _ = _tick.Set(_ticker, _config.Source == TaskSource.Local ? TimeSpan.Zero : _config.RefreshInterval, OnTick);
     }
 
     private void OnTick()
@@ -483,10 +491,13 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private void OnLocalChanged()
     {
-        if (IsLocal)
+        // A list deleted, created or renamed from settings or another widget; beside accounts their feeds stay held.
+        if (_config.Source == TaskSource.Local)
         {
-            // A list deleted, created or renamed from settings or another widget.
-            _localListId = _local?.Find(_config.LocalListId)?.Id;
+            Rebind();
+        }
+        else if (_config.Source == TaskSource.Both)
+        {
             Render();
         }
     }
@@ -505,20 +516,20 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
             // A list on this PC is its own order.
             var items = list.Tasks.Select(t => LocalTaskLists.ToItem(t, list.Id)).ToList();
-            return TaskRules.Sectioned(Visible(items, today));
+            return TaskRules.Sectioned(Visible(items, today, finishedToday: false));
         }
 
-        if (Every)
+        if (Merged)
         {
-            return EveryRows(today);
+            return MergedRows(today);
         }
 
-        return _feed is { Loaded: true } feed ? TaskRules.Sectioned(Visible(Arranged(feed, today), today)) : null;
+        return _feed is { Loaded: true } feed ? TaskRules.Sectioned(Visible(Arranged(feed, today), today, feed.IsToday)) : null;
     }
 
     /// <summary>[S-595] [S-611] [S-612] The one filter rule over a list already in its order.</summary>
-    private IReadOnlyList<TaskItem> Visible(IReadOnlyList<TaskItem> tasks, DateOnly today)
-        => TaskRules.Visible(tasks, _config.Filter(TodayShown, Importance), today, TimeZoneInfo.Local, RegionFormat.Current.WeekStart);
+    private IReadOnlyList<TaskItem> Visible(IReadOnlyList<TaskItem> tasks, DateOnly today, bool finishedToday)
+        => TaskRules.Visible(tasks, _config.Filter(finishedToday, Importance), today, TimeZoneInfo.Local, RegionFormat.Current.WeekStart);
 
     /// <summary>
     /// [S-598] [S-610] Every task of an account feed (Today's for Today) in the widget's order, hidden
@@ -551,7 +562,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         {
             Show(IsLocal
                 ? NoLocalList
-                : Every ? EveryScreen
+                : Merged ? (_reads.Count > 0 || _config.Source != TaskSource.Account ? MergedScreen : _screen)
                 : _feed is { Failure: not null } ? Failed
                 : _feed is not null ? Fetching
                 : _screen);
@@ -614,20 +625,22 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
         // [S-615] The one stale rule ([S-7042]): the widget's own note (a list on this PC that could
         // not be saved, a change the provider refused), then the failed refresh with when the list is from.
-        string[] notes = IsLocal
-            ? _local?.Problem is { } note ? [note] : []
-            : [.. HeldFeeds.Select(f => f.WriteProblem).OfType<string>().Distinct(StringComparer.Ordinal)];
+        string[] notes =
+        [
+            .. _config.Source != TaskSource.Account && _local?.Problem is { } note ? [note] : (string[])[],
+            .. HeldFeeds.Select(f => f.WriteProblem).OfType<string>().Distinct(StringComparer.Ordinal),
+        ];
         var lines = Ready ? [.. notes, .. KitFreshness.Lines(Strings.Current, Outcomes(), DateTimeOffset.Now)] : notes;
 
         _status.Show(lines, busy);
     }
 
     /// <summary>[S-7516] Whether the account shown has importance, so "Important only" applies ([S-611]).</summary>
-    private bool Importance => Every ? _reads.Any(r => TasksConfig.HasImportance(r.Account.Provider)) : TasksConfig.HasImportance(_account?.Provider);
+    private bool Importance => Merged ? _reads.Any(r => TasksConfig.HasImportance(r.Account.Provider)) : TasksConfig.HasImportance(_account?.Provider);
 
-    /// <summary>[S-615] [S-18858] The account list's last refresh as the kit's outcome (one per account over every account); none for a list on this PC.</summary>
+    /// <summary>[S-615] [S-18858] The account list's last refresh as the kit's outcome (one per account over several lists); none for a list on this PC.</summary>
     private IReadOnlyList<KitOutcome> Outcomes()
-        => Every ? EveryOutcomes()
+        => Merged ? MergedOutcomes()
         : IsLocal || _feed is not { } feed ? [] : TaskFreshness.Outcomes(_account?.Label ?? string.Empty, feed.Loaded, feed.Failure, feed.FetchedAt);
 
     private string EmptyListText()
@@ -694,7 +707,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         }
 
         _config.Source = TaskSource.Local;
-        _config.LocalListId = _service.Local.Ensure(_config.LocalListId, TasksStr.Todo_LocalLists_DefaultName.Text());
+        _config.LocalListIds = [_service.Local.Ensure(_config.LocalListIds.FirstOrDefault(), TasksStr.Todo_LocalLists_DefaultName.Text())];
         _surface?.RequestSave();
         Resubscribe();
         Rebind();

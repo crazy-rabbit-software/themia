@@ -1,7 +1,7 @@
 # Tasks
 
-The module `tasks` ([S-6911]): every task account's default list (or Today) merged ([S-18855], by default), one task
-list of an account (Microsoft To Do, Google Tasks, a CalDAV server's lists read-only: root [S-618]..[S-621]), Today
+The module `tasks` ([S-6911]): every task account's default list merged ([S-18855], by default), the lists chosen of
+several accounts and this PC ([S-20040]..[S-20043]), one task list of an account (Microsoft To Do, Google Tasks, a CalDAV server's lists read-only: root [S-618]..[S-621]), Today
 across an account's lists, or a list kept on this PC. Its tags are this file's alone; the root
 `SPEC.md` holds what it shares with the host and the week planner, with their root tags: the task
 service and its offline store ([S-590], [S-591], [S-596], [S-597]), due dates and the list rules
@@ -57,15 +57,10 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   size and sheds the glyph, then lines, first ([S-642]); Tasks' own host dropped the link under 140px.
 
 - **[S-7516]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
-  settings page is gone): Appearance; **Show tasks from** (Every account, [S-18859]; each
-  account, its provider at the end or "sign in again"; a chosen account since signed out by its id,
-  never swapped, [S-590]; This PC, which takes the list it had, else the first, else a new one; then
-  Manage accounts or Add an account, [S-3745]): another account starts from its default list and a
-  fresh order. **List**: an account's default list, Today and its lists ([S-592], read through the
-  task service's cache, [S-3746]: "Loading lists…" until they come, the reason when they cannot be
-  read), or the lists on this PC ([S-604]: each with its task count, Add a list, Rename list… of the
-  one shown, Delete this list… asked first, "Delete this list?" with its tasks under it, [S-3727]). Its part `dueDate`,
-  Show due date, stands in the Details card at the top (an account's tasks only, [S-6074], [S-19003]). Then,
+  settings page is gone): first the **Accounts** block
+  every account widget has (root [S-20030]), with each account's Lists ([S-20040]) and This PC ([S-20041]) in it, and
+  **Add to** under it ([S-18857]); another choice starts a fresh order. Its part `dueDate`,
+  Show due date, stands in the Details card at the top (not for this PC's lists alone, [S-6074], [S-19003]). Then,
   after a divider, how each task reads: Title
   lines (1 to 6, dots); after another, which tasks the list keeps: Show completed, **Filter** (Due
   and Important only for an account's tasks, Title contains…, asked for as text, at most 100
@@ -85,7 +80,7 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   / Mark as not done, Rename, Delete; the card's menu Refresh and the lists to show. Signing in (settings › Accounts, the
   state's Accounts link) is not the widget's. Guard `TasksOpenTests.S18854_`.
 
-- **[S-7517]** A CalDAV account's list is read-only ([S-621]): under the List line the menu's note
+- **[S-7517]** A CalDAV account's list is read-only ([S-621]): under the account the menu's note
   says why ("Tasks from <account> are read-only here. Tick them off, change and add them in the app
   they sync with."), the rows' only action is the disabled tick saying "Read-only here", and there is
   no add row and no Rename list…
@@ -106,18 +101,16 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
   the first, none found says "Nothing matches." in the state row; a drag while searching writes no order (the rows shown
   are not the list's order). Renders `--state search`, `searching`, `searchClosed`, `title`. Tests `TasksHeadTests.S18850_`.
 - **[S-18855]** **Every account by default** (WR-107; owner, 2026-12-17, on the proposal: "Yes, as proposed"; root
-  [S-3566]): a Tasks widget that names no account (`TasksConfig.AccountId` empty, what every new one is) reads every
+  [S-3566]): a Tasks widget that names no account (`TasksConfig.AccountIds` empty, what every new one is) reads every
   account that holds tasks (`ITaskSource.Accounts`: an account whose Tasks category is switched off is not among them,
-  root [S-3565]), one signed in later too: a feed per account of its default list (or of its Today when the list is
-  Today, `TaskRules.TodayListId`), each acquired on bind and released on a rebind, an `AccountsChanged` and detach. Their
+  root [S-3565]), one signed in later too: a feed per account of its default list (or of the lists chosen of it, [S-20040]), each acquired on bind and released on a rebind, an `AccountsChanged` and detach. Their
   rows are one list (`TaskMerge.Merge`): sorted by due day, earliest first, a task without a due date after every dated
   one, ties in the accounts' order (the order they were added) and then the provider's; a row's key is its account's id
   and its task's (`TaskMerge.Key`, unique across accounts, stable), and every write (tick, rename, delete) goes to the
   account the row came from with that account's task. "Show completed", the filters ([S-611]) and the done section
-  ([S-784]) work on the merged rows as on one list; under Today "Show completed" keeps only today's. There is no hand
+  ([S-784]) work on the merged rows as on one list; an account's Today keeps only the ones finished today. There is no hand
   order: a drag or Alt+Shift+Up/Down writes nothing and the rows stay sorted, and New tasks at the top is not offered
-  (its order is `TaskOrder`, one list's, [S-598], [S-610]). A config naming a list (not Today) under no account names
-  one account's list without its account: it is repaired to the default list on load, logged. The sync interest
+  (its order is `TaskOrder`, one list's, [S-598], [S-610]). The sync interest
   names no account either, and the task service keeps every task account's list fresh for it (`TaskMerge.Read`). Tests
   `TaskMergeTests.S18855_`, `TasksConfigTests.S18855_`; render `--state every`.
 - **[S-18856]** Over every account each row says its list's name small, the subtitle Today's rows have ([S-789]; after
@@ -129,7 +122,8 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
   is named, or the named one is gone, read-only ([S-621]) or must be signed in again, the first account that takes tasks
   (`TaskMerge.AddTarget`, `TakesTasks`); with none that takes tasks there is no add row. Read-only is per row: a row of
   a read-only account offers only the disabled tick ([S-7517]) while the other accounts' rows offer every write. Tests
-  `TaskMergeTests.S18857_`, `TasksConfigTests.S18857_`.
+  `TaskMergeTests.S18857_`, `TasksConfigTests.S18857_`. Of an account with several lists chosen the default takes it where
+  it is shown, else the first; This PC, where it is shown, is one of the choices ([S-20042]).
 - **[S-18858]** Over every account the state is per account: each is one kit outcome (`TaskFreshness.Outcome`: to sign
   in again, its lists that could not be read, no list, loading, failed with nothing held, or its feed's refresh with
   when its rows are from). With rows of some account held the list shows, and a failed account is a line of the kit's
@@ -139,9 +133,22 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
   per account behind it) with Try again, which asks each account again. The head's title is the kind's word ("Tasks"),
   or Today's under Today; it renames nothing (a rename is one list's, [S-18850]); its search finds in the merged rows.
   The card menu's Refresh asks every account. Tests `TaskFreshnessTests.S18858_`.
-- **[S-18859]** The page over every account: **Show tasks from** reads **Every account** (its value too); **List**
-  offers the default list and Today only (a named list is picked by naming its account first); **Add to** lists the
-  accounts that take tasks, the one a typed task goes to dotted, and shows only while every account shows and at
-  least two take tasks; the read-only note ([S-7517]) is said for each read-only account; Important only is offered
-  when any account read has importance ([S-7516]); New tasks at the top is not offered ([S-18855]). Naming one account
-  is everything as before. Tests `TasksMenuTests.S18859_`.
+- **[S-18859]** The page over several lists: **Add to** lists what takes tasks (the accounts shown but the read-only, and
+  This PC where it is shown), the one a typed task goes to dotted, and shows only while at least two do; the read-only note
+  ([S-7517]) stands under each read-only account; Important only is offered when any account read has importance
+  ([S-7516]); New tasks at the top is not offered ([S-18855]). Tests `TasksMenuTests.S18859_`.
+- **[S-20040]** **An account's lists** (`TasksConfig.Lists`, by account id): under its switch in the Accounts block a **Lists**
+  line opens on **Today** ("Due today and overdue, from every list") and a switch per list ([S-592]). None stored is the
+  default list, which is on then and cannot be the last one off; Today stands alone (it holds every list's tasks), and a
+  list picked under it takes its place (`TaskSources.Flip`). Tests `TasksMenuTests.S20040_`, `TasksConfigTests.S20040_`.
+- **[S-20041]** **This PC**, the block's last source: under it **Lists**, a switch per list kept here with its task count
+  (none stored in `LocalListIds` is every list, made later too), **Add a list**; and **Edit lists**, Rename list… and
+  Delete this list… (asked first, [S-3727]) under each list's name. Turned on with no list there, it makes one. A widget
+  whose only named list was deleted says so, never another's tasks. Tests `TasksMenuTests.S20041_`.
+- **[S-20042]** `TaskSource` is Account, Local (this PC alone) or Both. Beside accounts the lists on this PC are merged as an
+  account's are, their rows after the dated ones (they have no due date), each saying its list's name; a tick, a rename and
+  a delete go to the list the row came from (`TaskSources.LocalFeed`). The due and importance filters apply to a merge with
+  accounts, never to this PC's lists alone. Render `--state everyPc`.
+- **[S-20043]** **One list has its own order**: exactly one account and at most one list of it, or one list on this PC, is
+  shown as itself (the hand order [S-598], New tasks at the top, its name in the head, renamed there, and the card menu's
+  other lists); everything else is merged (`TasksConfig.Merges`), All accounts always, one signed in or five.

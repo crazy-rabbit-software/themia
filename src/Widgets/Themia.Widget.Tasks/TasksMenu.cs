@@ -18,17 +18,10 @@ using Themia.Sdk.Parts;
 namespace Themia.Widget.Tasks;
 
 /// <summary>
-/// [S-7516] The Tasks widget's options, all on its page ([S-3719]): Appearance
-/// ([S-3723]); where the list comes from (every account, one account, or this PC) and which list (an
-/// account's lists, its Today view, each account's default list or Today over every account, or a list kept
-/// on this PC, made, renamed and deleted here) and, over every account, where a typed task goes ([S-18857]);
-/// then, each group after a divider, what each task shows and which tasks the list keeps ([S-611], [S-7516]).
-/// It has no settings page.
-/// <para>
-/// Accounts are signed in from settings › Accounts, not here: the menu lists the accounts that can hold
-/// tasks and opens that page. Lists on this PC, by contrast, are made, renamed and deleted right
-/// here, because the widget is the only place they exist.
-/// </para>
+/// [S-7516] The Tasks widget's options, all on its page ([S-3719]): first the Accounts block every account widget has
+/// ([S-20030]), with each account's lists under it ([S-20040]) and This PC as its last source ([S-20041]), whose lists are
+/// made, renamed and deleted here, the only place they exist; where a typed task goes ([S-18857]) under it; then, each group
+/// after a divider, what each task shows and which tasks the list keeps ([S-611]). It has no settings page.
 /// </summary>
 internal static class TasksMenu
 {
@@ -56,22 +49,10 @@ internal static class TasksMenu
         }
         else
         {
-            menu.Lines.Add(Source(menu, config, service));
-            if (List(menu, config, service) is { } list)
-            {
-                menu.Lines.Add(list);
-            }
-
-            // [S-18857] Over every account: the account a typed task goes to.
+            menu.Lines.Add(Accounts(menu, config, service));
             if (AddTo(menu, config, service) is { } addTo)
             {
                 menu.Lines.Add(addTo);
-            }
-
-            // [S-621] Why a CalDAV account's tasks have no check, rename, delete or add row here (its rows, over every account).
-            foreach (var readOnly in ReadOnlyAccounts(config, service))
-            {
-                menu.Lines.Add(WidgetMenuLines.Note(TasksStr.WidgetsC_Tasks_Settings_ReadOnlyNote.Format(("account", readOnly.Label))));
             }
         }
 
@@ -87,20 +68,13 @@ internal static class TasksMenu
         menu.Lines.Add(menu.Toggle(Glyphs.Task, TasksStr.Todo_ShowCompleted_Label.Text(), config.ShowCompleted, on => config.ShowCompleted = on));
         menu.Lines.Add(WidgetMenuLines.Submenu(Glyphs.Search, TasksStr.WidgetsC_Tasks_Settings_Filter.Text(), Filters(menu, config, Importance(config, service))));
 
-        // [S-610] Where a new task lands; the stored order ([S-598]) is kept either way. [S-18855] Every account's rows are
-        // sorted by due date: no order, so nowhere to land.
-        if (!EveryAccount(config))
+        // [S-610] Where a new task lands; the stored order ([S-598]) is kept either way. [S-18855] Merged rows are sorted by
+        // due date: no order, so nowhere to land.
+        if (!config.Merges(service?.Local.Lists ?? []))
         {
             menu.Lines.Add(menu.Toggle(Glyphs.Sort, TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(), config.NewOnTop, on => config.NewOnTop = on));
         }
     }
-
-    /// <summary>[S-18855] The widget names no account: it reads every account that holds tasks.</summary>
-    private static bool EveryAccount(TasksConfig config) => config.Source == TaskSource.Account && string.IsNullOrEmpty(config.AccountId);
-
-    /// <summary>[S-621] The accounts the widget reads whose tasks are read-only.</summary>
-    internal static IReadOnlyList<TaskAccount> ReadOnlyAccounts(TasksConfig config, ITaskSource service)
-        => config.Source == TaskSource.Local ? [] : [.. TaskMerge.Read(service.Accounts, config.AccountId).Where(a => a.ReadOnly)];
 
     /// <summary>[S-7516] Whether an account the widget reads has importance (before the service has started, assumed so).</summary>
     private static bool Importance(TasksConfig config, ITaskSource? service)
@@ -110,189 +84,92 @@ internal static class TasksMenu
             return true;
         }
 
-        var read = TaskMerge.Read(service.Accounts, config.AccountId);
+        var read = service.Accounts.Where(a => config.Choice.Shows(a.Id)).ToList();
         return read.Count == 0 ? TasksConfig.HasImportance(null) : read.Any(a => TasksConfig.HasImportance(a.Provider));
     }
 
     /// <summary>
-    /// [S-18857] Add to: over every account, the accounts that take tasks ([S-18857] <see cref="TaskMerge.TakesTasks"/>), the
-    /// one a typed task goes to dotted (the first while none is chosen, or the chosen one has gone or stopped taking them).
-    /// Offered only while at least two could take one: with one there is nothing to choose.
+    /// [S-18857] [S-20036] Add to: over several sources, where a typed task goes. Offered only while at least two could take
+    /// one; the first is dotted while none is chosen, or the chosen one has gone or stopped taking them.
     /// </summary>
     private static SettingsLine? AddTo(WidgetMenuLines menu, TasksConfig config, ITaskSource service)
     {
-        var writable = service.Accounts.Where(TaskMerge.TakesTasks).ToList();
-        if (!EveryAccount(config) || writable.Count < 2)
-        {
-            return null;
-        }
-
-        var target = TaskMerge.AddTarget(writable, config.AddToAccountId)!;
-        var lines = writable.Select(account => (SettingsLine)new SettingsRadio(account.Label, account.Label, account.Id == target.Id, () =>
-        {
-            if (config.AddToAccountId != account.Id)
-            {
-                config.AddToAccountId = account.Id;
-                menu.Save();
-            }
-        })).ToList();
-
-        return WidgetMenuLines.Submenu(Glyphs.Add, TasksStr.WidgetsC_Tasks_Settings_AddTo_Label.Text(), lines, value: target.Label);
+        var targets = AddTargets(service.Accounts.Where(a => config.Choice.Shows(a.Id)), config.LocalShown(service.Local.Lists));
+        return TaskMerge.AddTarget(targets, config.AddToAccountId) is { } target
+            ? AccountMenuLines.WriteTarget(menu, TasksStr.WidgetsC_Tasks_Settings_AddTo_Label.Text(), [.. targets.Select(a => (a.Id, a.Label))], target.Id, id => config.AddToAccountId = id)
+            : null;
     }
 
-    /// <summary>
-    /// [S-7516] [S-18855] Show tasks from: every account with tasks (now or later), each account (a chosen one
-    /// since signed out stays listed by its id, never swapped, [S-590]), or this PC; then the line that
-    /// opens settings › Accounts ([S-3745]). Another account starts from its default list and order.
-    /// </summary>
-    private static SettingsLine Source(WidgetMenuLines menu, TasksConfig config, ITaskSource service)
-    {
-        var text = TasksStr.WidgetsC_Tasks_Settings_ShowFrom_Label.Text();
-        var accounts = service.Accounts;
-        var onAccount = config.Source == TaskSource.Account;
+    /// <summary>[S-18857] Where a typed task can go: the accounts shown that take tasks, then this PC while a list of it is shown.</summary>
+    internal static List<TaskAccount> AddTargets(IEnumerable<TaskAccount> accounts, IReadOnlyList<LocalTaskList> local)
+        => [.. accounts.Where(TaskMerge.TakesTasks), .. local.Count > 0 ? [new TaskAccount(TaskSources.ThisPc, default, TasksStr.WidgetsC_Tasks_Settings_ThisPc.Text(), null)] : (TaskAccount[])[]];
 
-        SettingsRadio Account(string id, string words) => new SettingsRadio(words, words, onAccount && config.AccountId == id, () =>
-        {
-            if (onAccount && config.AccountId == id)
+    /// <summary>[S-20030] The Accounts block: the accounts with tasks, each one's lists under it, and this PC.</summary>
+    private static SettingsLine Accounts(WidgetMenuLines menu, TasksConfig config, ITaskSource service)
+        => AccountMenuLines.Block(menu, new AccountBlock(
+            HostFeatures.Tasks,
+            [.. service.Accounts.Select(a => new AccountPick(a.Id, a.Label, a.Provider, a.Problem))],
+            config.Choice,
+            choice =>
             {
-                return;
-            }
+                config.Choice = choice;
 
-            // A different account's lists, and a different list's order.
-            config.Source = TaskSource.Account;
-            config.AccountId = id;
-            config.ListId = string.Empty;
-            config.ListName = string.Empty;
-            config.TaskOrder = [];
-            menu.Save();
+                // [S-604] This PC always has a list to show: the first is made as it is turned on.
+                if (choice.Own && service.Local.Lists.Count == 0)
+                {
+                    service.Local.Ensure(null, TasksStr.Todo_LocalLists_DefaultName.Text());
+                }
+            })
+        {
+            Under = pick => AccountLists(menu, config, service, service.Find(pick.Id)!),
+            Own = new(TasksStr.WidgetsC_Tasks_Settings_ThisPc.Text(), LocalLists(menu, config, service.Local)),
         });
 
-        var lines = new List<SettingsLine>
-        {
-            Account(string.Empty, TasksStr.WidgetsC_Tasks_Settings_EveryAccount.Text()),
-        };
-
-        foreach (var account in accounts)
-        {
-            lines.Add(Account(account.Id, account.Problem is null ? account.Label : TasksStr.WidgetsC_OneDrive_Settings_AccountSignInAgain.Format(("account", account.Label)))
-                with { Value = account.Problem is null ? ProviderCatalog.Of(account.Provider).Label.Text() : null });
-        }
-
-        if (config.AccountId.Length > 0 && accounts.All(a => a.Id != config.AccountId))
-        {
-            lines.Add(Account(config.AccountId, config.AccountId));
-        }
-
-        lines.Add(new SettingsRadio(TasksStr.WidgetsC_Tasks_Settings_ThisPc.Text(), TasksStr.WidgetsC_Tasks_Settings_ThisPc.Text(), !onAccount, () =>
-        {
-            if (config.Source == TaskSource.Local)
-            {
-                return;
-            }
-
-            // [S-604] The list it had if that still exists, else the first, else a new one.
-            config.Source = TaskSource.Local;
-            config.LocalListId = service.Local.Ensure(config.LocalListId, TasksStr.Todo_LocalLists_DefaultName.Text());
-            menu.Save();
-        }));
-
-        lines.Add(SettingsLine.Separator);
-        if (accounts.Count == 0)
-        {
-            lines.Add(WidgetMenuLines.Note(TasksStr.WidgetsC_Tasks_Settings_NoAccount.Text()));
-        }
-
-        lines.Add(menu.AccountsLine(Glyphs.Contact, (accounts.Count == 0 ? Str.WidgetsA_Office_AddAccount : Str.WidgetsA_Office_ManageAccounts).Text()));
-
-        var shown = !onAccount ? TasksStr.WidgetsC_Tasks_Settings_ThisPc.Text()
-            : config.AccountId.Length == 0 ? TasksStr.WidgetsC_Tasks_Settings_EveryAccount.Text()
-            : service.Find(config.AccountId)?.Label ?? config.AccountId;
-        return WidgetMenuLines.Submenu(Glyphs.Contact, text, lines, value: shown);
-    }
-
-    /// <summary>Which list: the account's, every account's, or this PC's. None while the account is gone.</summary>
-    private static SettingsLine? List(WidgetMenuLines menu, TasksConfig config, ITaskSource service)
-    {
-        if (config.Source == TaskSource.Local)
-        {
-            return LocalLists(menu, config, service.Local);
-        }
-
-        if (EveryAccount(config))
-        {
-            return service.Accounts.Count == 0 ? null : EveryLists(menu, config);
-        }
-
-        return service.Find(config.AccountId) is { } account ? AccountLists(menu, config, service, account) : null;
-    }
-
     /// <summary>
-    /// [S-18855] Over every account the list is each account's default list or each account's Today: a named list is one
-    /// account's, so it is picked by naming that account first.
+    /// [S-592] [S-596] [S-20040] What stands under an account: its Lists, a switch each after Today (every list's tasks due
+    /// today or overdue), read through the service's cache ([S-3746]); [S-621] and why a read-only account's tasks have no
+    /// check, rename, delete or add row.
     /// </summary>
-    private static SettingsLine EveryLists(WidgetMenuLines menu, TasksConfig config)
+    private static IReadOnlyList<SettingsLine> AccountLists(WidgetMenuLines menu, TasksConfig config, ITaskSource service, TaskAccount account)
     {
-        var options = new (string Id, string Words)[]
-        {
-            (string.Empty, TasksStr.WidgetsC_Tasks_Settings_List_Default.Text()),
-            (TaskRules.TodayListId, TasksStr.WidgetsC_Tasks_Settings_List_Today.Text()),
-        };
-
-        var current = TaskRules.IsToday(config.ListId) ? TaskRules.TodayListId : string.Empty;
-        var lines = options.Select(o => (SettingsLine)new SettingsRadio(o.Words, o.Words, o.Id == current, () =>
-        {
-            if (o.Id != config.ListId)
-            {
-                config.ListId = o.Id;
-                config.ListName = string.Empty;
-                menu.Save();
-            }
-        })).ToList();
-
-        return WidgetMenuLines.Submenu(Glyphs.Task, TasksStr.WidgetsC_Tasks_Settings_List_Label.Text(), lines, value: options.First(o => o.Id == current).Words);
-    }
-
-    /// <summary>
-    /// [S-592]/[S-596] The account's lists: its default first (what an unchosen widget shows), then
-    /// Today (every list's tasks due today or overdue), then the lists themselves, read through the
-    /// service's cache ([S-3746]). A list that has gone since it was picked falls back to the default
-    /// line's dot rather than none on a setting that means something.
-    /// </summary>
-    private static SettingsLine AccountLists(WidgetMenuLines menu, TasksConfig config, ITaskSource service, TaskAccount account)
-    {
-        var text = TasksStr.WidgetsC_Tasks_Settings_List_Label.Text();
+        var lines = new List<SettingsLine>();
         var loads = Listings.GetValue(service, _ => new MenuLoads<TaskListing>(TaskListing.Same));
         var listing = loads.Read(account.Id, menu, () => ListAsync(service, account.Id));
-
-        if (listing.Value is not { Lists: { } lists })
+        if (listing.Value is { Lists: { } lists })
         {
-            var note = listing.Value?.Problem ?? (listing.Failed ? TasksStr.WidgetsC_Tasks_Settings_List_Failed.Text() : TasksStr.Todo_LoadingLists.Text());
-            return WidgetMenuLines.Submenu(Glyphs.Task, text, [WidgetMenuLines.Note(note)], value: config.ListName.Length > 0 ? config.ListName : null);
-        }
-
-        var fallback = TaskRules.DefaultList(lists);
-        var options = new List<(string Id, string Name, string Words)>
-        {
-            (string.Empty, string.Empty, fallback is null ? TasksStr.WidgetsC_Tasks_Settings_List_Default.Text() : TasksStr.WidgetsC_Tasks_Settings_List_DefaultNamed.Format(("name", fallback.Name))),
-            (TaskRules.TodayListId, string.Empty, TasksStr.WidgetsC_Tasks_Settings_List_Today.Text()),
-        };
-        options.AddRange(lists.Select(l => (l.Id, l.Name, string.IsNullOrWhiteSpace(l.Name) ? TasksStr.WidgetsC_Tasks_Settings_List_Unnamed.Text() : l.Name)));
-
-        var current = options.Any(o => o.Id == config.ListId) ? config.ListId : string.Empty;
-        var lines = options.Select(o => new SettingsRadio(o.Words, o.Words, o.Id == current, () =>
-        {
-            if (o.Id == config.ListId)
+            var chosen = config.ListsOf(account.Id);
+            SettingsToggle Switch(string id, string name)
             {
-                return;
+                var next = TaskSources.Flip(chosen, id, lists);
+                return menu.Toggle(null, name, TaskSources.Shows(chosen, id, lists), _ =>
+                {
+                    config.SetLists(account.Id, next);
+                    config.ShowsAnother(next is [var only] ? lists.FirstOrDefault(l => l.Id == only)?.Name ?? string.Empty : string.Empty);
+                }) with { Key = id, Disabled = next.SequenceEqual(chosen) };
             }
 
-            config.ListId = o.Id;
-            config.ListName = o.Name;
-            config.TaskOrder = [];
-            menu.Save();
-        })).ToList();
+            var fallback = TaskRules.DefaultList(lists)?.Id;
+            var today = TaskSources.Shows(chosen, TaskRules.TodayListId, lists);
+            var shown = lists.Where(l => TaskSources.Shows(chosen, l.Id, lists)).Select(l => Display(l.Name)).ToList();
+            lines.Add(WidgetMenuLines.Submenu(null, TasksStr.WidgetsC_Tasks_Settings_Lists.Text(),
+                [
+                    Switch(TaskRules.TodayListId, TasksStr.Todo_TodayList.Text()) with { Value = TasksStr.WidgetsC_Tasks_Settings_List_TodayCaption.Text() },
+                    SettingsLine.Separator,
+                    .. lists.Select(l => l.Id == fallback ? Switch(l.Id, Display(l.Name)) with { Value = TasksStr.WidgetsC_Tasks_Settings_List_Default.Text() } : Switch(l.Id, Display(l.Name))),
+                ],
+                value: today ? TasksStr.Todo_TodayList.Text() : AccountMenuLines.Part(shown, lists.Count)));
+        }
+        else
+        {
+            lines.Add(WidgetMenuLines.Note(listing.Value?.Problem ?? (listing.Failed ? TasksStr.WidgetsC_Tasks_Settings_List_Failed : TasksStr.Todo_LoadingLists).Text()));
+        }
 
-        return WidgetMenuLines.Submenu(Glyphs.Task, text, lines, value: options.First(o => o.Id == current).Words);
+        if (account.ReadOnly)
+        {
+            lines.Add(WidgetMenuLines.Note(TasksStr.WidgetsC_Tasks_Settings_ReadOnlyNote.Format(("account", account.Label))));
+        }
+
+        return lines;
     }
 
     /// <summary>[S-592] An account's lists through the service's cache, or why they could not be read.</summary>
@@ -310,75 +187,101 @@ internal static class TasksMenu
     }
 
     /// <summary>
-    /// [S-604] The lists kept on this PC: pick one (its task count at the end), add one, rename the one
-    /// shown, delete it after asking. A pool every Tasks widget shares, so a rename retitles each
-    /// widget showing it.
+    /// [S-604] [S-20041] What stands under This PC: its Lists, a switch each (its task count under its name) and Add a list;
+    /// then Edit lists, each one renamed, or deleted after asking. A pool every Tasks widget shares, so a rename retitles
+    /// each widget showing it.
     /// </summary>
-    private static SettingsLine LocalLists(WidgetMenuLines menu, TasksConfig config, ILocalTaskLists pool)
+    private static IReadOnlyList<SettingsLine> LocalLists(WidgetMenuLines menu, TasksConfig config, ILocalTaskLists pool)
     {
-        var text = TasksStr.WidgetsC_Tasks_Settings_List_Label.Text();
+        List<string> all = [.. pool.Lists.Select(l => l.Id)];
+        var shown = config.LocalShown(pool.Lists);
+        var chosen = AccountChoice.Of(config.LocalListIds);
+        var lists = new List<SettingsLine>();
+        foreach (var list in pool.Lists)
+        {
+            // Every one switched on is every list, those added later too; so is none.
+            var next = chosen.Flip(list.Id, all, []);
+            next = next.Ids.Count == all.Count ? AccountChoice.Of([]) : next;
+            lists.Add(menu.Toggle(null, Display(list.Name), chosen.Shows(list.Id), _ =>
+            {
+                config.LocalListIds = [.. next.Ids];
+                config.ShowsAnother();
+            }) with
+            {
+                Key = list.Id,
+                Value = TasksStr.WidgetsC_Tasks_Settings_TaskCount.Plural(list.Tasks.Count),
+                Disabled = next.Same(chosen),
+            });
+        }
+
+        if (pool.Lists.Count == 0)
+        {
+            lists.Add(WidgetMenuLines.Note(TasksStr.WidgetsC_Tasks_Settings_NoLocalLists.Text()));
+        }
+
+        lists.Add(SettingsLine.Separator);
+        lists.Add(menu.Command(null, TasksStr.WidgetsC_Tasks_Settings_AddList.Text(), () =>
+        {
+            var made = pool.Create(LocalTaskLists.NewListName);
+            if (config.LocalListIds.Count > 0)
+            {
+                config.LocalListIds = [.. shown.Select(l => l.Id), made];
+            }
+        }, disabled: !pool.Writable));
+
         var lines = new List<SettingsLine>();
         if (pool.Problem is { } problem)
         {
             lines.Add(WidgetMenuLines.Note(problem));
         }
 
-        foreach (var list in pool.Lists)
+        lines.Add(WidgetMenuLines.Submenu(null, TasksStr.WidgetsC_Tasks_Settings_Lists.Text(), lists,
+            value: shown.Count == 0 ? null : AccountMenuLines.Part([.. shown.Select(l => Display(l.Name))], all.Count)));
+        if (pool.Lists.Count > 0)
         {
-            var listId = list.Id;
-            lines.Add(new SettingsRadio(Display(list.Name), Display(list.Name), list.Id == config.LocalListId, () =>
+            lines.Add(WidgetMenuLines.Submenu(null, TasksStr.WidgetsC_Tasks_Settings_EditLists.Text(), [.. pool.Lists.SelectMany((list, i) => Edits(menu, config, pool, list, first: i == 0))]));
+        }
+
+        return lines;
+    }
+
+    /// <summary>[S-604] One list on this PC by its name: Rename…, and Delete after asking, empty or not (it takes every task in it).</summary>
+    private static IEnumerable<SettingsLine> Edits(WidgetMenuLines menu, TasksConfig config, ILocalTaskLists pool, LocalTaskList list, bool first)
+    {
+        var name = Display(list.Name);
+        if (!first)
+        {
+            yield return SettingsLine.Separator;
+        }
+
+        yield return new SettingsHeading("name/" + list.Id, name);
+        yield return WidgetMenuLines.Ask(null, TasksStr.WidgetsC_Tasks_RenameListEllipsis.Text(), new WidgetTextAsk(
+            TasksStr.WidgetsC_Tasks_RenameListEllipsis.Text().TrimEnd('…'),
+            TasksStr.Todo_LocalLists_NamePlaceholder.Text(),
+            Str.Common_Rename.Text(),
+            _ => null,
+            typed =>
             {
-                if (config.LocalListId != listId)
-                {
-                    config.LocalListId = listId;
-                    menu.Save();
-                }
-            }) { Value = TasksStr.WidgetsC_Tasks_Settings_TaskCount.Plural(list.Tasks.Count) });
-        }
+                // The pool saves itself; the lines are built again to say the new name.
+                pool.Rename(list.Id, typed.Trim());
+                menu.Outdate();
+            },
+            Initial: list.Name,
+            AllowEmpty: true), disabled: !pool.Writable) with { Key = "rename/" + list.Id };
 
-        if (pool.Lists.Count == 0)
+        var detail = list.Tasks.Count == 0
+            ? TasksStr.WidgetsC_Tasks_Settings_DeleteListEmpty.Format(("name", name))
+            : TasksStr.WidgetsC_Tasks_Settings_DeleteListWithTasks.Plural(list.Tasks.Count, ("name", name));
+        yield return menu.Confirm(null, TasksStr.WidgetsC_Tasks_Settings_DeleteList.Text() + "…", TasksStr.WidgetsC_Tasks_Settings_DeleteListConfirm.Text(), Str.Common_Delete.Text(), () =>
         {
-            lines.Add(WidgetMenuLines.Note(TasksStr.WidgetsC_Tasks_Settings_NoLocalLists.Text()));
-        }
+            pool.Delete(list.Id);
 
-        lines.Add(SettingsLine.Separator);
-        lines.Add(menu.Command(Glyphs.Add, TasksStr.WidgetsC_Tasks_Settings_AddList.Text(), () => config.LocalListId = pool.Create(LocalTaskLists.NewListName), disabled: !pool.Writable));
-
-        var shown = pool.Find(config.LocalListId);
-        if (shown is not null)
-        {
-            var shownId = shown.Id;
-            lines.Add(WidgetMenuLines.Ask(Glyphs.Rename, TasksStr.WidgetsC_Tasks_RenameListEllipsis.Text(), new WidgetTextAsk(
-                TasksStr.WidgetsC_Tasks_RenameListEllipsis.Text().TrimEnd('…'),
-                TasksStr.Todo_LocalLists_NamePlaceholder.Text(),
-                Str.Common_Rename.Text(),
-                _ => null,
-                typed =>
-                {
-                    // The pool saves itself; the lines are built again to say the new name.
-                    pool.Rename(shownId, typed.Trim());
-                    menu.Outdate();
-                },
-                Initial: shown.Name,
-                AllowEmpty: true), disabled: !pool.Writable));
-
-            // [S-604] Always asked, empty or not: it takes every task in it.
-            var detail = shown.Tasks.Count == 0
-                ? TasksStr.WidgetsC_Tasks_Settings_DeleteListEmpty.Format(("name", Display(shown.Name)))
-                : TasksStr.WidgetsC_Tasks_Settings_DeleteListWithTasks.Plural(shown.Tasks.Count, ("name", Display(shown.Name)));
-            lines.Add(menu.Confirm(Glyphs.Delete, TasksStr.WidgetsC_Tasks_Settings_DeleteList.Text() + "…", TasksStr.WidgetsC_Tasks_Settings_DeleteListConfirm.Text(), Str.Common_Delete.Text(), () =>
+            // The only one named stays named: the widget says "pick or start a list" rather than being handed another's tasks.
+            if (config.LocalListIds.Count > 1)
             {
-                pool.Delete(shownId);
-
-                // The widget says "pick or start a list" rather than being handed another list's tasks.
-                if (config.LocalListId == shownId)
-                {
-                    config.LocalListId = string.Empty;
-                }
-            }, disabled: !pool.Writable, detail: detail));
-        }
-
-        return WidgetMenuLines.Submenu(Glyphs.Task, text, lines, value: shown is null ? null : Display(shown.Name));
+                config.LocalListIds = [.. config.LocalListIds.Where(id => id != list.Id)];
+            }
+        }, disabled: !pool.Writable, detail: detail) with { Key = "delete/" + list.Id };
     }
 
     /// <summary>

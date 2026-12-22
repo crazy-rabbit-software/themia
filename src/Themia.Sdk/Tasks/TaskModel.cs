@@ -4,17 +4,20 @@ using Themia.Core.Localization;
 namespace Themia.Core.Tasks;
 
 /// <summary>
-/// [S-590] Where a Tasks widget's list comes from: a Microsoft or Google account, or a list kept on
-/// this PC. A closed set, written by name, so a config can never name a third source by accident.
+/// [S-590] Where a Tasks widget's tasks come from: accounts, the lists kept on this PC, or both. A closed set, written by
+/// name, so a config can never name another source by accident.
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<TaskSource>))]
 public enum TaskSource
 {
-    /// <summary>Microsoft To Do (Graph) or Google Tasks, through one of Themia's own accounts.</summary>
+    /// <summary>The accounts signed in to Themia (every one, or those chosen).</summary>
     Account = 0,
 
     /// <summary>A named list stored in <c>tasks.json</c> beside the app state. No account, no network.</summary>
     Local = 1,
+
+    /// <summary>[S-20042] Accounts and the lists on this PC, merged.</summary>
+    Both = 2,
 }
 
 /// <summary>

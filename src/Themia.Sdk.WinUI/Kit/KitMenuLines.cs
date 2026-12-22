@@ -9,99 +9,14 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.WinUI.Kit;
 
-/// <summary>[S-7063] One signed-in account offering what a widget needs, as its menu line shows it.</summary>
-/// <param name="Detail">Its provider, or the problem it has: the words at the end of its line.</param>
-public sealed record KitAccountLine(string Id, string Label, string? Detail);
-
-/// <summary>[S-7063] The sentences that name the account kind: whole sentences per widget, never a noun glued in.</summary>
-/// <param name="None">What the accounts submenu says while no signed-in account offers it ("No calendar account yet").</param>
-/// <param name="Every">"Every calendar account".</param>
-public sealed record KitAccountWords(string None, string Every);
-
-
 /// <summary>
 /// [S-7063] The standard lines of a kit widget on its page ([S-3719]), built only from
-/// the menu's vocabulary (<see cref="WidgetMenuLines"/>): the accounts it reads and how many items; its
+/// the menu's vocabulary (<see cref="WidgetMenuLines"/>): how many items; the accounts it reads are <see cref="AccountMenuLines"/>'; its
 /// optional fields are its parts' cards ([S-19003], <c>PartLines</c>). No refresh line ([S-3780]: the cadence is the app's). A free input is the
 /// menu's own ask ([S-3721]) or list ([S-3729]), checked by the widget's validator as it is typed.
 /// </summary>
 public static class KitMenuLines
 {
-    /// <summary>
-    /// [S-7063] The Accounts submenu: "Every account" (on by default: accounts added later join too),
-    /// then a switch per signed-in account; turning Every off starts from the accounts there are now,
-    /// so nothing disappears, and the last chosen account cannot be turned off (it is greyed), because
-    /// an empty list means "every". Then Manage accounts, which opens settings › Accounts. With no
-    /// account at all: the widget's sentence and Add an account.
-    /// </summary>
-    public static SettingsLine Accounts(
-        WidgetMenuLines menu,
-        string? glyph,
-        IReadOnlyList<KitAccountLine> accounts,
-        KitAccountWords words,
-        IReadOnlyList<string> chosenIds,
-        Action<List<string>> setIds)
-    {
-        ArgumentNullException.ThrowIfNull(menu);
-        ArgumentNullException.ThrowIfNull(accounts);
-        ArgumentNullException.ThrowIfNull(words);
-        ArgumentNullException.ThrowIfNull(chosenIds);
-        ArgumentNullException.ThrowIfNull(setIds);
-
-        var label = Str.WidgetUi_AccountsLabel.Text();
-        if (accounts.Count == 0)
-        {
-            return WidgetMenuLines.Submenu(glyph, label,
-            [
-                WidgetMenuLines.Note(words.None),
-                SettingsLine.Separator,
-                menu.AccountsLine(Glyphs.Add, Str.WidgetsA_Office_AddAccount.Text()),
-            ]);
-        }
-
-        var every = chosenIds.Count == 0;
-        var all = accounts.Select(a => a.Id).ToList();
-        var chosen = every ? all : all.Where(chosenIds.Contains).ToList();
-
-        var lines = new List<SettingsLine>(accounts.Count + 4)
-        {
-            menu.Toggle(null, words.Every, every, on => setIds(on ? [] : [.. all])),
-            SettingsLine.Separator,
-        };
-
-        foreach (var account in accounts)
-        {
-            var on = chosen.Contains(account.Id);
-            lines.Add(menu.Toggle(null, account.Label, on, _ => setIds(Toggled(all, chosen, account.Id))) with
-            {
-                Value = account.Detail,
-
-                // The last one stays: an empty choice would mean every account.
-                Disabled = on && chosen.Count == 1,
-            });
-        }
-
-        lines.Add(SettingsLine.Separator);
-        lines.Add(menu.AccountsLine(Glyphs.Contact, Str.WidgetsA_Office_ManageAccounts.Text()));
-
-        // The line says what holds: every account, or the one chosen, or how many.
-        var value = every ? null : chosen.Count == 1 ? accounts.First(a => a.Id == chosen[0]).Label : LocaleFormat.Integer(chosen.Count);
-        return WidgetMenuLines.Submenu(glyph, label, lines, value: value);
-    }
-
-    /// <summary>
-    /// [S-7063] The choice after one account's switch is clicked: <paramref name="chosen"/> without it,
-    /// or with it, in the accounts' order. Never empty: the last one is never taken away.
-    /// </summary>
-    public static List<string> Toggled(IReadOnlyList<string> all, IReadOnlyList<string> chosen, string id)
-    {
-        ArgumentNullException.ThrowIfNull(all);
-        ArgumentNullException.ThrowIfNull(chosen);
-
-        var next = chosen.Contains(id) ? chosen.Where(c => c != id).ToList() : [.. chosen, id];
-        return next.Count == 0 ? [.. chosen] : [.. all.Where(next.Contains)];
-    }
-
     /// <summary>
     /// [S-7063] How many items: a number within the widget's bounds ([S-3726]), [S-2371] saying its unit as Karpo's counts do
     /// ("12 rows", its §302): <paramref name="say"/>'s words, else the kit's own for its Rows, Columns and Lines, else items.
