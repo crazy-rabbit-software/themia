@@ -1,6 +1,4 @@
 #if DEBUG
-using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Themia.App.Services;
 using Themia.App.Services.Brightness;
 using Themia.Core.SystemData;
@@ -14,8 +12,8 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-1931] The device lists the widgets' settings pages offer, the sample PC's in place of this PC's: the drives, the Bluetooth
 /// devices, the peripherals' batteries, the sound outputs, the graphics adapters and the displays, so that a picture of a page
-/// never names a thing of this PC. The host installs each list once a process, before a render begins, and the shipped lists offer
-/// no second way in: a render swaps the reader held in the list itself, and puts it back on dispose.
+/// never names a thing of this PC. The SDK's lists read <see cref="AppServices.Lists"/> whenever they are asked ([S-20504]): a render
+/// sets it before it begins, and puts back what was there on dispose.
 /// </summary>
 internal sealed class SampleLists : IDisposable
 {
@@ -45,40 +43,16 @@ internal sealed class SampleLists : IDisposable
 
     private static readonly BrightnessSnapshot Displays = new(true, [new(@"\\.\DISPLAY1", BrightnessPath.BuiltIn, 70)]);
 
-    private readonly List<(FieldInfo Field, object? Before)> _swapped = [];
+    private readonly OfferedLists _before = AppServices.Lists;
 
-    public SampleLists()
-    {
-        Swap<Func<IReadOnlyList<DriveEntry>>>(typeof(DriveList), "_now", static () => SamplePc.Drives);
-        Swap<Func<BluetoothSnapshot>>(typeof(BluetoothList), "_now", static () => Paired);
-        Swap<Func<DeviceBatterySnapshot>>(typeof(DeviceBatteryList), "_now", static () => Batteries);
-        Swap<Func<Task<IReadOnlyList<AudioDevice>>>>(typeof(AudioDevices), "_outputs", static () => Task.FromResult(Outputs));
-        Swap<Func<IReadOnlyList<GpuAdapter>>>(typeof(GpuAdapters), "_list", static () => Adapters);
-        Swap<Func<BrightnessSnapshot>>(typeof(BrightnessDisplays), "_now", static () => Displays);
-    }
+    public SampleLists() => AppServices.Lists = new(
+        static () => SamplePc.Drives,
+        static () => Paired,
+        static () => Batteries,
+        static () => Task.FromResult(Outputs),
+        static () => Adapters,
+        static () => Displays);
 
-    public void Dispose()
-    {
-        for (var i = _swapped.Count - 1; i >= 0; i--)
-        {
-            _swapped[i].Field.SetValue(null, _swapped[i].Before);
-        }
-
-        _swapped.Clear();
-    }
-
-    /// <summary>A list whose reader is held under another name stops the render: it would show this PC's things.</summary>
-    private void Swap<T>([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.NonPublicFields)] Type list, string name, T sample)
-        where T : Delegate
-    {
-        var field = list.GetField(name, BindingFlags.Static | BindingFlags.NonPublic);
-        if (field?.FieldType != typeof(T))
-        {
-            throw new InvalidOperationException($"{list.Name} holds no reader {name}: a render cannot give it the sample PC's things");
-        }
-
-        _swapped.Add((field, field.GetValue(null)));
-        field.SetValue(null, sample);
-    }
+    public void Dispose() => AppServices.Lists = _before;
 }
 #endif

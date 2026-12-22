@@ -2461,6 +2461,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   tooltip and its text once it has the keyboard. Tests `SettingsInputTests.S20502_`.
 - **[S-20503]** **Every colour row has one icon, a colour's** (the eyedropper), wherever the rows of its level have one: R22 holds it, and
   R13 lets two colours wear the same one. Inside a card it goes with its neighbours' ([S-2348]).
+- **[S-20504]** Debug: the lists a page offers (drives, Bluetooth devices, batteries, sound outputs, graphics adapters, displays) are
+  installed once over `AppServices.Lists`, this PC's; a render on the sample machine ([S-1931]) sets the sample PC's there.
 - **[S-20485]** **The app-layout editor asks with the settings pages' inputs** (WR-128: "do this for all the settings inputs. all of
   them."): its window ([S-1411]) is one `PageView` whose rows are settings lines: Name; the picture of the panes; and for the
   pane chosen in it (`AppLayoutPane.Lines`, Core) Opens (App, Web address, File, Folder, an inline choice), then the thing itself:

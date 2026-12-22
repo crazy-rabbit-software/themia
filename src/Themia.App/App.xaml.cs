@@ -45,14 +45,14 @@ public partial class App : Application
             hex => _host?.Mutate(s => s.Preferences.RecentColours = [.. Themia.Core.Settings.ColourPicker.Remember(s.Preferences.RecentColours, hex)], relayout: false, undo: null));
         Shell.Config.PlaceSearch.InstallLookup(Services.Web.WeatherService.FindAsync);
         Themia.Sdk.SymbolLookup.Install(Services.Web.MarketService.SearchAsync);
-        Themia.Sdk.DriveList.Install(() => Services.Drives.DriveService.Shared.Now());
-        Themia.Sdk.AudioDevices.Install(Services.CoreAudio.OutputDevicesAsync);
-        Themia.Sdk.Devices.BluetoothList.Install(() => Services.Devices.BluetoothDeviceService.Shared.Last, told => Services.Devices.BluetoothDeviceService.Shared.Listen(told));
-        Themia.Sdk.Devices.DeviceBatteryList.Install(() => Services.Devices.DeviceBatteryService.Shared.Last, told => Services.Devices.DeviceBatteryService.Shared.Listen(told));
-        Themia.Sdk.GpuAdapters.Install(Services.GpuSampler.Adapters);
+        Themia.Sdk.DriveList.Install(() => Services.AppServices.Lists.Drives());
+        Themia.Sdk.AudioDevices.Install(() => Services.AppServices.Lists.Outputs());
+        Themia.Sdk.Devices.BluetoothList.Install(() => Services.AppServices.Lists.Bluetooth(), told => Services.Devices.BluetoothDeviceService.Shared.Listen(told));
+        Themia.Sdk.Devices.DeviceBatteryList.Install(() => Services.AppServices.Lists.Batteries(), told => Services.Devices.DeviceBatteryService.Shared.Listen(told));
+        Themia.Sdk.GpuAdapters.Install(() => Services.AppServices.Lists.Adapters());
         // [S-14961] The machine the hub reads (the sample PC's under a render's --machine sample), this PC's without a hub.
         Themia.Sdk.AdapterList.Install(() => Services.AppServices.System?.Adapters() ?? Services.NetworkAdapterWalk.Now(), Services.NetworkAdapterWalk.Watch);
-        Themia.Sdk.BrightnessDisplays.Install(() => Services.Brightness.BrightnessService.Snapshot);
+        Themia.Sdk.BrightnessDisplays.Install(() => Services.AppServices.Lists.Displays());
         Themia.Sdk.ProcessPaths.Install(Services.ProcessNames.ExePath, Services.ProcessNames.DisplayName);
         Themia.Sdk.ProcessControl.Install(Services.ProcessEnding.End);
         Themia.Sdk.WinUI.AppIconSource.Install(Services.AppIcons.GetAsync, Services.AppIcons.DefaultSize);

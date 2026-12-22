@@ -70,6 +70,9 @@ internal static class AppServices
 
     private static Themia.Sdk.WinUI.IDrives? _drives;
 
+    /// <summary>[S-20504] The device lists the settings pages offer: this PC's; a debug render on the sample machine sets the sample's.</summary>
+    public static OfferedLists Lists { get; internal set; } = OfferedLists.ThisPc;
+
     /// <summary>
     /// [S-3410] Where every gallery widget gets its pictures: the host's one <see cref="GalleryService"/>
     /// (shared sources, decoded pictures, each widget's slide). A debug render sets its own. Null
