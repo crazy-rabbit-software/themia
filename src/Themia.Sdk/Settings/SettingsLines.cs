@@ -58,6 +58,9 @@ public abstract record SettingsLine(string Key)
     /// </summary>
     public string? Shares { get; init; }
 
+    /// <summary>[S-20037] Inside a card it stands a step in, under the line before it that it belongs to (an account's calendars).</summary>
+    public bool Inset { get; init; }
+
     /// <summary>[S-6416] A file whose shell icon is the line's icon in place of its glyph (a shortcut's target).</summary>
     public string? IconFile { get; init; }
 
@@ -374,7 +377,11 @@ public sealed record SettingsConfirm(string Question, string Accept, Action Done
 /// <see cref="Owner"/> naming it (the tooltip says "Opens Accounts"), Windows' "open in new window" mark at its end;
 /// <see cref="Run"/> closes the page and opens it. Never a copy of a setting it leads to.
 /// </summary>
-public sealed record SettingsLink(string Key, string Text, string? Glyph, string Owner, Action Run) : SettingsLine(Key);
+public sealed record SettingsLink(string Key, string Text, string? Glyph, string Owner, Action Run) : SettingsLine(Key)
+{
+    /// <summary>[S-20032] A line under its name: why the user would go there (no account signed in for what the widget shows).</summary>
+    public string? Caption { get; init; }
+}
 
 /// <summary>
 /// [S-2351] [S-3721] A line that asks for one line of text in place (a web address, a path, Rename…, Add…): its row says its

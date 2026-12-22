@@ -264,7 +264,7 @@ alarm through `IAlarm` and the clipboard history through `IKeepsClipboardHistory
 widgets read `Office` (calendars, contacts, meetings), `Mail` and `Tasks` (`ITaskSource`, its feeds and
 `ILocalTaskLists`) and a kit widget `Services`, while the sync services behind them stay host code;
 their menu lines read `SettingsHost.Office`, `Tasks` and `AccountsWith(feature)` and choose accounts with
-`KitMenuLines.Accounts` (or the SDK's `OfficeMenuLines`, [S-7063]). The stores' files (`notes/`, `habits.json`,
+`AccountMenuLines` (or the SDK's `OfficeMenuLines`, [S-20030]). The stores' files (`notes/`, `habits.json`,
 `usage_stats.json`) stay host code with their validation; `LocalStoreFixtureTests` pins their shapes. A host test that needs a real widget (the seed, placement, the
 add menu, styles over every kind) lives in `tests/Themia.Modules.Tests`, which has every widget and
 Core's internals; Core's own tests run over a registry of no widget. The app's settings are the edit
@@ -417,7 +417,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   that owns a `KitBinding` and forwards to it (`Attach`, `ApplyConfig` to `Apply`, `ApplySize` to
   `Size`, `HandleKey`, `ContextActions` to `CardActions`, `Detach` to `Dispose`; children `List`, `State`
   and last `Status`, `Status.Place(this)`); its page lines from `KitMenuLines`
-  (`Accounts`, `Count`, `Shows`; a free input is the menu's ask or list, [S-3719]). The kit decides the screen (`KitScreens`), the plan
+  (`Count`, `Shows`), its accounts from `AccountMenuLines` ([S-20030]; a free input is the menu's ask or list, [S-3719]). The kit decides the screen (`KitScreens`), the plan
   (`KitPlanner`: the rows, lines and fields the config states), the row look (`IKitLook`: a widget's own lead, end part or look
   of its own, never a row of its own, [S-7074]), the keys (`KitKeys`: click focuses, double-click/Enter opens, Ctrl+C copies), the menu
   (`KitMenu`, through `ItemMenu`), the stale rule (`KitFreshness`: a problem glyph, the age on the

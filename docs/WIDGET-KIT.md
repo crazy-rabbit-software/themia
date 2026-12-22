@@ -1168,12 +1168,13 @@ User decision 2026-10-19: a widget's options are on its properties menu (section
 standard settings rows (`KitRows`) became lines, in `src/Themia.Sdk.WinUI/Kit/KitMenuLines.cs`,
 built only from the menu's vocabulary (`WidgetMenuLines`):
 
-- `KitMenuLines.Accounts(menu, glyph, accounts, words, chosenIds, setIds)`: the Accounts submenu,
-  "Every account" plus one switch per signed-in account offering the feature (its provider or
-  problem at the end, the last chosen one greyed), then Manage accounts (`menu.AccountsLine`,
-  ⚙ › Accounts, [S-3745]); with none, the widget's sentence and Add an account. The office
-  widgets go through `OfficeMenuLines` (`Accounts`, `CalendarAccounts` with each account's
-  calendars and colours, read through `MenuLoads`, [S-3746], `Birthdays`).
+- `AccountMenuLines.Block(menu, new AccountBlock(feature, accounts, choice, set) { Under, Own })`, or
+  `AccountMenuLines.Of(menu, config, accounts)` for a config that is an `IChoosesAccounts` with nothing under an account:
+  the one Accounts block ([S-20030], WR-125), first on the page: All accounts, a switch per signed-in account offering the
+  feature with `Under`'s lines a step in under it, the widget's own source (`Own`), Manage accounts (`menu.AccountsLine`,
+  ⚙ › Accounts, [S-3745]); with no account one row that says so. The calendar widgets go through `OfficeMenuLines`
+  (`CalendarAccounts` with each account's calendars and colours, read through `MenuLoads`, [S-3746], `Birthdays`).
+  `AccountMenuLines.WriteTarget`: where such a widget writes to, one line under the block.
 - Free input (a feed, a repository, a label): the menu's list (`menu.List` with `Add` and the
   validator as its `Refuse`, checked as it is typed, never repaired; [S-1302]'s pattern) or `Ask`.
 - `KitMenuLines.Count(...)`: how many items, a number within the service's bound ([S-3726]).
@@ -2818,7 +2819,7 @@ change, so a closure may keep the value it was built with.
 | text asked once (Rename…, Add…, a path typed) | `WidgetMenuLines.Ask(glyph, text, new WidgetTextAsk(title, placeholder, accept, refuse, done, Initial:, AllowEmpty:), value?, disabled:)` | a section in its own card ([S-2351]): the row says what it holds and the expand chevron; opened, the field (selected), why it is refused under it, `accept`'s button greyed while refused; Enter gives it, Escape or a press elsewhere closes it; `refuse` is the trust boundary (validate as typed) |
 | a place, a zone, anything searched | `WidgetMenuLines.Search(glyph, text, value, new MenuSearch(placeholder, find, fixedLines, settle))` | an inline lookup: the box over at most eight answers and a status line, fixed rows under them ([S-2308]) |
 | a folder | `menu.PickFolder(glyph, text, path, set)` | Windows' folder picker; the folder's name at the end |
-| the accounts a widget reads | `KitMenuLines.Accounts(…)` / `OfficeMenuLines.Accounts`, `.CalendarAccounts` | Every account, a switch each, Manage accounts (`menu.AccountsLine`: a link row to ⚙ › Accounts, [S-3745], [S-3749]) |
+| the accounts a widget reads | `AccountMenuLines.Block(…)` / `.Of(…)` / `OfficeMenuLines.CalendarAccounts` | All accounts, a switch each with its calendars or lists under it, Manage accounts (`menu.AccountsLine`: a link row to ⚙ › Accounts, [S-3745], [S-3749]) |
 | something read asynchronously (an account's calendars, its lists) | a static `MenuLoads<T>` keyed per source, `Read(key, menu, read)` | what is held now ("Looking…" note until it comes); an answer that differs outdates the menu (`WidgetMenuLines.Outdated`) and the host builds it again ([S-3746]) |
 | a list (feeds, symbols, hosts) | `menu.List(glyph, text, items, new MenuList<T>(name, emptySentence) { Rename, Extra, Add, AddLines, Max, Reorder, Glyph, IconFile })` | a level of items (each a level: Rename…, own lines, Remove greyed at `Min`), Add…; the item rows are dragged up and down to reorder, or Ctrl+Up / Down (`ItemMenuEntry.Order`, [S-3732], [S-3748]) |
 | a destructive command | `menu.Confirm(glyph, text, question, confirmWords, action, danger: true, disabled:, detail:)` | its "are you sure?" first, in place in its own card ([S-2351]): the question, `detail`, the action and Cancel; danger rows in the critical colour |

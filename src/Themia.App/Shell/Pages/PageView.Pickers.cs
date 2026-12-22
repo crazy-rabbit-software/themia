@@ -160,6 +160,9 @@ internal sealed partial class PageView
 
             // [S-2349] Under a group's head (a heading with a glyph) its rows a step in, to the next heading or divider.
             var step = 0.0;
+
+            // [S-20037] A row belonging to the one before it (an account's calendars) a step in too, wherever it stands.
+            double In(PageRow at) => (at.Kind == SettingsRowKind.Heading ? 0 : step) + (at.Inset ? P.IndentStep : 0);
             for (var i = 0; i < inner.Count; i++)
             {
                 if (inner[i].Kind == SettingsRowKind.Break)
@@ -178,15 +181,15 @@ internal sealed partial class PageView
                 if (inner[i].Kind == SettingsRowKind.Radio)
                 {
                     var run = inner.Skip(i).TakeWhile(r => r.Kind == SettingsRowKind.Radio).ToList();
-                    rows.Children.Add(new Border { Padding = new Thickness(P.IconAt + step, 0, P.EndInset, 0), Child = Options(run, row.Key + "#" + i) });
+                    rows.Children.Add(new Border { Padding = new Thickness(P.IconAt + In(inner[i]), 0, P.EndInset, 0), Child = Options(run, row.Key + "#" + i) });
                     i += run.Count - 1;
                     continue;
                 }
 
                 var shown = RowOf(inner[i], inside: true, first: i == 0 || inner[i - 1].Kind == SettingsRowKind.Break);
-                if (step > 0 && inner[i].Kind != SettingsRowKind.Heading)
+                if (In(inner[i]) is > 0 and var at)
                 {
-                    shown.Margin = new Thickness(step, 0, 0, 0);
+                    shown.Margin = new Thickness(at, 0, 0, 0);
                 }
 
                 rows.Children.Add(shown);
