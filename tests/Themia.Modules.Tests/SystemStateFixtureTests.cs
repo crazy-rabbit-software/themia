@@ -80,9 +80,8 @@ public sealed class SystemStateFixtureTests
 
         var drive = Assert.IsType<DriveConfig>(configs[18]);
         Assert.Equal("E:\\", drive.Drive);
-        // [S-17423] The drive list of the USB sticks, its rows kept.
-        var sticks = Assert.IsType<DrivesConfig>(configs[19]);
-        Assert.Equal((DrivesShows.UsbSticks, 3), (sticks.Shows, sticks.Rows));
+        // [S-17423] The drive list of the USB sticks.
+        Assert.Equal(DrivesShows.UsbSticks, Assert.IsType<DrivesConfig>(configs[19]).Shows);
         Assert.Equal(BrightnessScreens.ThisDisplay, Assert.IsType<BrightnessConfig>(configs[20]).Screens);
         var mixer = Assert.IsType<MixerConfig>(configs[21]);
         Assert.Equal(("{0.0.0.00000000}.{mixer}", "Headphones", false, true, true, false), (mixer.DeviceId, mixer.DeviceName, mixer.GroupByApp, mixer.ShowSystemSounds, mixer.OnlyActive, Themia.Sdk.Parts.PartRules.Shows(mixer, Themia.Core.Model.MixerPart.Icons)));

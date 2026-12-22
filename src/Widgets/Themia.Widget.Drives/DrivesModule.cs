@@ -4,6 +4,7 @@ using Themia.App.Widgets;
 using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk;
@@ -34,7 +35,7 @@ public sealed class DrivesModule : IWidgetModule
         Label = DriveListKinds.Drives.Label,
         Description = DriveListKinds.Drives.Description,
         Glyph = DriveListKinds.Drives.Glyph,
-        Sizing = c => DeviceItems.Sizing((DrivesConfig)c),
+        Sizing = c => DeviceItems.Sizing((DrivesConfig)c, ((DrivesConfig)c).Cells()),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]),
         Add = new(AddFolderId.Devices, 2, DriveListKinds.Drives.Rank),
@@ -44,7 +45,8 @@ public sealed class DrivesModule : IWidgetModule
 
     /// <summary>
     /// [S-16655] [S-17423] Its options, all on its page ([S-3719]): what it lists (another choice starts with none hidden,
-    /// in letter order), then the device list's (shown, order, gap, rows).
+    /// in letter order), the drives shown and their order, the gap; on the Layout tab the kind of list and every list's lines
+    /// under it ([S-19927]).
     /// </summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config) => Lines(menu, (DrivesConfig)config, DriveList.Now());
 
@@ -62,7 +64,17 @@ public sealed class DrivesModule : IWidgetModule
             list.Hidden = [];
             list.Order = [];
         }));
-        ItemMenuLines.List(menu, list, DeviceItems.Parts, [.. DrivesRules.OfKind(drives, kind).Select(d => new ItemChoice(d.Root, DriveRules.Title(locale, d), DriveRules.Glyph(d)))], name: ItemMenuLines.DevicePartName);
+        menu.Lines.Add(ItemMenuLines.Checklist(menu, list, [.. DrivesRules.OfKind(drives, kind).Select(d => new ItemChoice(d.Root, DriveRules.Title(locale, d), DriveRules.Glyph(d)))]));
+
+        // [S-16673] The gap between the drives; a table has none.
+        if (ItemLayout.TakesGap(list.Style))
+        {
+            menu.Lines.Add(SettingsLine.Separator);
+            menu.Lines.Add(ItemMenuLines.Gap(menu, list.Gap, value => list.Gap = value));
+        }
+
+        // [S-19927] The Layout tab: every list's.
+        ListLayoutLines.Add(menu, list, DeviceItems.Parts, ItemMenuLines.DevicePartName);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new DrivesView(host);

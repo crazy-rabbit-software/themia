@@ -111,6 +111,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         var stock = _held is not null || _host.IsPreview;
         if (drives.Count > 0)
         {
+            _list.Cells = _config.Cells();
             _list.Show([.. drives.Select(d => DeviceItems.Drive(locale, d))], _config, DeviceItems.Parts, shape, stock);
         }
         else

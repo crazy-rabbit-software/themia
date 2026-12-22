@@ -1246,8 +1246,10 @@
             "hiddenParts": [],
             "partOrder": [],
             "style": "list",
-            "columnTitles": true,
-            "rows": 3
+            "density": "Regular",
+            "iconLayout": "Below",
+            "iconSize": "Medium",
+            "columnTitles": true
           }
         },
         {
