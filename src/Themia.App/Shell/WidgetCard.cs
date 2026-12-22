@@ -536,8 +536,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         var radius = Corners(radiusPx);
 
         // [S-6510] The second layer: the view's items, on their own colour whatever the card's fill.
-        var items = _preview?.Items is { } previewed ? FillChoice.Effective(design.ItemBackground ?? new FillChoice(), previewed) : ItemLook.Effective(design, Model);
-        _items.Apply(items, ItemLook.TextColour(design, Model), DesignApplier.IsDark, design.Tokens ?? new LookTokens());
+        _items.Apply(ItemLook.Effective(design, Model, _preview?.Items), ItemLook.TextColour(design, Model, _preview?.Items), DesignApplier.IsDark, design.Tokens ?? new LookTokens());
 
         // The content border is rounded too, so anything drawn edge to edge inside it - a meter's
         // graph reaches the bottom and both sides - is clipped to the card's corners instead of

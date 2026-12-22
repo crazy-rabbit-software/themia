@@ -112,7 +112,7 @@ internal sealed partial class FenceView
 
         // [S-14263] A cell of the body is one of the fence's items (its box on the icon grid), reported as one.
         ItemMark.Mark(root);
-        var tile = new FileIconCell(root, Look, ItemLook.IconSide);
+        var tile = new FileIconCell(root, SelectionLook.DesktopIcon, ItemLook.IconSide);
         tile.Stack.Children.Add(name);
         var cell = new Cell { Key = key, Tile = tile, Name = name };
 
@@ -199,11 +199,14 @@ internal sealed partial class FenceView
 
     /// <summary>
     /// [S-13019] The desktop icon's own look (its strengths, the whole cell, its corners): its white wash on a dark card, the
-    /// same wash in black on a light one, where white would not show (<see cref="SelectionLook.DesktopIconOver"/>).
+    /// same wash in black on a light one, where white would not show (<see cref="SelectionLook.DesktopIconOver"/>); [S-20216] over
+    /// an item background of the fence's own that covers the card, by that colour, as the desktop's icons in it.
     /// </summary>
-    private static SelectionPalette Look
-        => SelectionLook.DesktopIconOver(Family.Brush(ColourRole.TextPrimary) is SolidColorBrush text
-            && SelectionLook.LightGround(new RgbColor(text.Color.R, text.Color.G, text.Color.B)));
+    private SelectionPalette Look
+        => SelectionLook.DesktopIconOver(ItemFill.For(this, ItemRole.Row) is SolidColorBrush { Opacity: >= SelectionLook.CoversFrom, Color: { A: 255 } fill }
+            ? !SelectionLook.LightGround(new RgbColor(fill.R, fill.G, fill.B))
+            : Family.Brush(ColourRole.TextPrimary) is SolidColorBrush text
+                && SelectionLook.LightGround(new RgbColor(text.Color.R, text.Color.G, text.Color.B)));
 
     private void PaintCell(Cell cell)
     {
@@ -212,6 +215,7 @@ internal sealed partial class FenceView
         var focus = _fixture.On ? _fixture.Focus == key : _picks.Cues && _picks.IsFocus(key);
         var active = !_fixture.On || !_fixture.Inactive;
         cell.Tile.Paint(new SelectionCue(selected, cell.Hovered, focus, focus, active, false), Look);
+        cell.Tile.Chrome.CornerRadius = Apart ? _corners : new CornerRadius(Look.Radius);
         cell.Tile.Icon.Opacity = _fixture.On && _fixture.Faded.Contains(key) ? SelectionLook.Faded : 1;
     }
 

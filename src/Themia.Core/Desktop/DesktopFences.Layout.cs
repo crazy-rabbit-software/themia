@@ -66,7 +66,7 @@ public static partial class DesktopFences
     /// [S-13040] [S-13042] [S-13043] Every fence of <paramref name="layout"/> laid on the widget grid of
     /// <paramref name="screen"/>, each at the icon box of its own item size and style ([S-19950], <see cref="FenceCells.Box"/>):
     /// an item whose icon has left the view (hidden, deleted, cut, moved to another display) leaves its fence; the fence's
-    /// rect is its title bar's grid rows and whole boxes under it (<see cref="FenceCells.Snap"/>); its scroll (the view's, never
+    /// rect is its title bar's grid rows and whole boxes under it (<see cref="FenceCells.Snap(WidgetInstance, IHoldsDesktopItems, ScreenMetrics)"/>), [S-20210] a block between two on a Transparent fence; its scroll (the view's, never
     /// written here) is shown between the top and its last row there; and each item's icon stands on its cell, in the fence's order, where the body shows it, or
     /// tucked in the fence's corner where it does not (scrolled away, rolled up: drawn by no surface, <see cref="Hidden"/>).
     /// A search fence holds nothing. Runs in every change of the state (the host's). Returns whether anything changed.
@@ -90,8 +90,7 @@ public static partial class DesktopFences
                 continue;
             }
 
-            var box = FenceCells.Box(on.Fence, screen);
-            var snapped = FenceCells.Snap(on.Widget.Rect, screen, box);
+            var snapped = FenceCells.Snap(on.Widget, on.Fence, screen);
             if (!Lattice.Same(snapped, on.Widget.Rect))
             {
                 on.Widget.Rect = snapped;
@@ -100,7 +99,7 @@ public static partial class DesktopFences
 
             // [S-19610] The scroll is the view's: each layout shows it clamped to what its own box scrolls, and writes it not.
             var slots = Slots(on.Fence.Items, ShowsOf(on, shows));
-            var cells = FenceCells.Of(on.Widget.Rect, on.Fence, screen).Clamped(slots.Count(s => s >= 0));
+            var cells = FenceCells.Of(on.Widget, on.Fence, screen).Clamped(slots.Count(s => s >= 0));
             for (var i = 0; i < on.Fence.Items.Count; i++)
             {
                 var icon = icons[on.Fence.Items[i]];
@@ -187,7 +186,7 @@ public static partial class DesktopFences
             if (!laid.TryGetValue(on.Widget.Id, out var fence))
             {
                 var slots = Slots(on.Fence.Items, ShowsOf(on, shows));
-                fence = (slots, FenceCells.Of(on.Widget.Rect, on.Fence, screen).Clamped(slots.Count(s => s >= 0)));
+                fence = (slots, FenceCells.Of(on.Widget, on.Fence, screen).Clamped(slots.Count(s => s >= 0)));
                 laid[on.Widget.Id] = fence;
             }
 
@@ -286,7 +285,7 @@ public static partial class DesktopFences
                 continue;
             }
 
-            var cells = FenceCells.Of(on.Widget.Rect, on.Fence, screen).Clamped(on.Fence.Items.Count);
+            var cells = FenceCells.Of(on.Widget, on.Fence, screen).Clamped(on.Fence.Items.Count);
             var slot = OnCorner(cells, landing) is var corner and >= 0 ? corner : cells.SlotAt(cx, cy);
             if (slot < 0)
             {

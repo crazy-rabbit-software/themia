@@ -127,6 +127,8 @@ internal sealed partial class DesktopWindow
             card.Preview(preview);
             card.ApplyContentScale(ContentScale(card.Model, preview?.Scale));
         }
+
+        _host.PreviewFenceItems(ids, preview?.Items);
     }
 
     /// <summary>

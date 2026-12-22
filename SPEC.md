@@ -9889,7 +9889,7 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
 - **[S-6511]** *(Retired by [S-6561]: the item layer is validated as every fill choice is.)*
 - **[S-6512]** A widget may have an item background of its own (`WidgetInstance.ItemBackground`,
   Default = follows the app-wide one, [S-6562]), set on the properties panel ([S-6566]). It wins
-  whole (`ItemLook.Effective`); a duplicated widget keeps a copy of it. Each card owns
+  whole (`ItemLook.Effective`); a duplicated widget keeps a copy of it. A fence's Default is the desktop icon's look instead ([S-20214]). Each card owns
   one item palette (`Widgets/ItemPalette`) recoloured in place from its layer on every apply, so a
   widget's layer reaches its items and no other widget's, and nothing is rebuilt.
 - **[S-6513]** One path for every item fill (`ItemFill.Paint`, `ItemFill.Button` for a button whose
@@ -10029,7 +10029,8 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   app-wide one). Never automatic: no contrast is computed, the user picks it.
 - **[S-6541]** It resolves on its own, apart from the item background (`ItemLook.TextColour`): the
   widget's own, else the app-wide one, else the theme's. A widget with a background of its own and
-  no text colour of its own takes the app-wide text colour, and the other way round. A stored value
+  no text colour of its own takes the app-wide text colour, and the other way round; a fence's default is the
+  desktop icon's name ([S-20215]). A stored value
   that is not a colour reads as empty.
 - **[S-6542]** The Fluent hierarchy is kept (`ItemLook.TextInk`, `ItemTextTier`): without a colour each
   tier is its `TextFillColorPrimary/Secondary/Tertiary/Disabled`; with one, primary is the colour at
@@ -15041,6 +15042,30 @@ module's `FenceTests`.
   icons it holds (`DesktopGrid.Rebox` lays the free icons round it); another one of the fence snaps it to whole boxes of the
   new cell and lays its icons again, in the same change. Tests `FenceItemLookTests.S19950_`, `DesktopIconLayoutTests.S13972_S19950_`;
   the widget's side is [S-19956].
+- **[S-20210]** **On a Transparent fence the items stand one block apart** (owner, 2026-12-22: "the items in a fence should also have the
+  1block gap as the other list widgets have as well"; WR-126, [S-20054]): one cell of the widget grid between two boxes, across and
+  down, in a Grid, a List and a Horizontal list (`FenceGrid.GapOf`, `Layout.GapX`, `GapY`), each on a card of its own painted as the
+  fence's would be (`FenceView.Grounds`, [S-16640]); on its Card they touch. It is the one layout's: `FenceCells` states it from what
+  the fence stands on, so the lay, the drop cell, what is hidden, the scroll (whole rows, the block with each), the thumb, the rect a
+  fence snaps to (n boxes and the n - 1 blocks between them, none after the last) and a preview's fit all read it. The first box
+  stands right under the title bar. Tests `FenceLookTests.S20210_`.
+- **[S-20211]** **A point on the block between two items is the nearer one's** (`FenceGrid.Layout.SlotAt`): a drop there lands on
+  that cell, never through the fence. Tests `FenceLookTests.S20211_`.
+- **[S-20214]** **A fence's item background** (owner, 2026-12-22: "as a deviation, the fence item background and text color is the same as
+  the desktop ones as a default, but it should be changeable as well"): **Default** is a desktop icon's, no fill at rest, never the
+  app-wide item background; a chosen colour fills each item's whole box under its highlight. The fence draws it under every
+  item it shows (`FenceView.FillItems`, its card's item palette, `ItemLook.Effective`), so it stays inside the fence's round
+  corners and under its thumb; the icons over it draw themselves alone and are told what they stand on (`ItemLook.OnFence` through
+  `IDesktopItems.GroundOf`), a colour shown before it is kept too ([S-3731]). An icon dragged out is a free one again. Tests `FenceLookTests.S20214_`.
+- **[S-20215]** **A fence's item text**: **Default** is the desktop icon's name (light with its shadow on a dark ground, the card's words
+  without one on a light ground, [S-13709]), never the app-wide item text; on an item background that covers its ground (half
+  opaque or more, `SelectionLook.CoversFrom`) black or white, whichever reads. A chosen colour draws the name with no shadow.
+  Tests `FenceLookTests.S20215_`.
+- **[S-20219]** **An item on a card of its own is as round as that card**: on a Transparent fence its fill, hover and selection take the
+  card's corners (`FenceItemInk.Radius`, `IconSurface.Radius`, `FenceView.ApplyCorners`), no square past a round corner; on the
+  fence's Card they keep the desktop icon's. Tests `FenceLookTests.S20219_`.
+- **[S-20216]** **Hover and selection over a chosen background** are the desktop icon's wash at its strengths ([S-13019]) laid over
+  the fill: white over a dark one, black over a light one, where the fill covers its ground; else by the fence's card.
 - **[S-19951]** **An icon wears its fence's look while the fence holds it** (`IDesktopItemConfig.HeldLook`, `DesktopLook.Of`): its
   sizing, its icon's square and pixels and its name's place are the fence's item size and style, a free icon's the desktop's.
   Never stored: `DesktopFences.Dress` puts it on the icons from the fences at start, in every change before the sizings are
@@ -17063,7 +17088,7 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   `gap` in a stored config is a key no longer known and is dropped. Tests `ItemBaseTests.S20054_`, `HorizontalListTests.S19940_S20054_`.
 - **[S-20059]** **The ground in a list's sizing**: a kind whose size depends on it states a second sizing
   (`WidgetDescriptor.TransparentSizing`, read by `SizingOn`), the blocks between its items counted; the ten kinds on the item
-  base whose items stand apart do, no other. A table's and the forecast curve's are the same on both. Tests `WidgetGroundTests.S20059_`.
+  base whose items stand apart and the fence ([S-20212]) do, no other. A table's and the forecast curve's are the same on both. Tests `WidgetGroundTests.S20059_`.
 - **[S-20060]** **Changing the ground is a change of a setting** like any other ([S-20068]): from the Background line, a page of
   several, or the app-wide fill (`WidgetGrounds.Apply`, in force before the sizings are read), on every layout, the list keeps its
   size, its blocks between the items taken from the room they had, and grows only where its new least does not stand in it

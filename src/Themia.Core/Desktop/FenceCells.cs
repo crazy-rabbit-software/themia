@@ -31,15 +31,36 @@ public static class FenceCells
     }
 
     /// <summary>
-    /// [S-13040] The body of the fence at <paramref name="fence"/> as cells of its own box (<see cref="Box"/>), from its
-    /// scroll; a rolled-up fence's body has no height (it shows none).
+    /// [S-20210] The room between two of <paramref name="config"/>'s boxes on <paramref name="ground"/>, as fractions of
+    /// <paramref name="screen"/>: one cell of its widget grid both ways on a Transparent fence (<see cref="FenceGrid.GapOf"/>).
     /// </summary>
-    public static FenceGrid.Layout Of(FracRect fence, IHoldsDesktopItems config, ScreenMetrics screen)
+    public static (double W, double H) Gap(IHoldsDesktopItems config, ScreenMetrics screen, WidgetGround ground)
+    {
+        var cells = FenceGrid.GapOf(DesktopLook.Of(config).Kind, ground);
+        return cells > 0 && screen.IsUsable && GridGeometry.GridDims(screen) is var grid ? (cells / (double)grid.Cols, cells / (double)grid.Rows) : default;
+    }
+
+    /// <summary>[S-20210] What <paramref name="fence"/> stands on now, under the app-wide fill in force: what its items' room follows.</summary>
+    public static WidgetGround GroundOf(WidgetInstance fence) => WidgetGrounds.Of(WidgetGrounds.AppWide, fence);
+
+    /// <summary>[S-20210] The body of <paramref name="fence"/>, a widget whose config is <paramref name="config"/>, on what it stands on now.</summary>
+    public static FenceGrid.Layout Of(WidgetInstance fence, IHoldsDesktopItems config, ScreenMetrics screen)
+    {
+        ArgumentNullException.ThrowIfNull(fence);
+        return Of(fence.Rect, config, screen, GroundOf(fence));
+    }
+
+    /// <summary>
+    /// [S-13040] The body of the fence at <paramref name="fence"/> as cells of its own box (<see cref="Box"/>), from its
+    /// scroll; a rolled-up fence's body has no height (it shows none). [S-20210] On <paramref name="ground"/>, its card unless said.
+    /// </summary>
+    public static FenceGrid.Layout Of(FracRect fence, IHoldsDesktopItems config, ScreenMetrics screen, WidgetGround ground = WidgetGround.Card)
     {
         ArgumentNullException.ThrowIfNull(config);
         var box = Box(config, screen);
+        var gap = Gap(config, screen, ground);
         var title = TitleHeight(screen);
-        return FenceGrid.Body(DesktopLook.Of(config).Kind, fence.X, fence.Y + title, fence.W, config.RolledUp ? 0 : Math.Max(0, fence.H - title), box.W, box.H, Math.Max(0, config.Scroll));
+        return FenceGrid.Body(DesktopLook.Of(config).Kind, fence.X, fence.Y + title, fence.W, config.RolledUp ? 0 : Math.Max(0, fence.H - title), box.W, box.H, Math.Max(0, config.Scroll), gap.W, gap.H);
     }
 
     /// <summary>
@@ -114,9 +135,9 @@ public static class FenceCells
     /// <summary>
     /// [S-13040] [S-13012] A fence's rect as the grid holds it: its corner on the nearest grid lines, its width whole boxes
     /// (at least one), its height its title bar's rows and whole boxes under it (at least one): its open box, rolled up or
-    /// not ([S-19610]). Unchanged on an unusable screen or box.
+    /// not ([S-19610]). Unchanged on an unusable screen or box. [S-20210] <paramref name="gap"/> stands between two boxes.
     /// </summary>
-    public static FracRect Snap(FracRect fence, ScreenMetrics screen, (double W, double H) box)
+    public static FracRect Snap(FracRect fence, ScreenMetrics screen, (double W, double H) box, (double W, double H) gap = default)
     {
         if (!screen.IsUsable || !fence.IsFinite || !(box.W > 0) || !(box.H > 0))
         {
@@ -124,15 +145,22 @@ public static class FenceCells
         }
 
         var grid = GridGeometry.GridDims(screen);
-        var (w, h) = Pitches(screen, box);
+        var (w, h) = Pitches(screen, box, gap);
         return new FracRect(grid.X(grid.Col(fence.X)), grid.Y(grid.Row(fence.Y)), w.Nearest(fence.W), h.Nearest(fence.H));
+    }
+
+    /// <summary>[S-20210] The rect of <paramref name="fence"/>, whose config is <paramref name="config"/>, as the grid holds it on what it stands on now.</summary>
+    public static FracRect Snap(WidgetInstance fence, IHoldsDesktopItems config, ScreenMetrics screen)
+    {
+        ArgumentNullException.ThrowIfNull(fence);
+        return Snap(fence.Rect, screen, Box(config, screen), Gap(config, screen, GroundOf(fence)));
     }
 
     /// <summary>
     /// [S-13040] [S-19603] The sizes a fence takes on <paramref name="screen"/>'s grid (<paramref name="box"/>: an icon's box
     /// there): across whole boxes, down its title rows and whole boxes under them, at least one each. What
-    /// <see cref="Snap"/> holds a fence to, and what a fit lays one at (<see cref="GridFit.Layout"/>), so the two agree.
+    /// <see cref="Snap"/> holds a fence to, and what a fit lays one at (<see cref="GridFit.Layout"/>), so the two agree. [S-20210] With a <paramref name="gap"/> between two boxes each further one takes both, the first its box alone.
     /// </summary>
-    public static (AxisPitch W, AxisPitch H) Pitches(ScreenMetrics screen, (double W, double H) box)
-        => (new AxisPitch(0, box.W), new AxisPitch(TitleHeight(screen), box.H));
+    public static (AxisPitch W, AxisPitch H) Pitches(ScreenMetrics screen, (double W, double H) box, (double W, double H) gap = default)
+        => (new AxisPitch(-gap.W, box.W + gap.W), new AxisPitch(TitleHeight(screen) - gap.H, box.H + gap.H));
 }

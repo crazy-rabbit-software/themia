@@ -142,7 +142,7 @@ public static class LayoutFit
                 return default((AxisPitch?, AxisPitch?));
             }
 
-            var (across, down) = FenceCells.Pitches(screen, FenceCells.Box(fence, screen));
+            var (across, down) = FenceCells.Pitches(screen, FenceCells.Box(fence, screen), FenceCells.Gap(fence, screen, FenceCells.GroundOf(w)));
             return (across, down);
         }).ToList();
         var blocks = Lattice.Touching(rects);

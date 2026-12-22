@@ -1,6 +1,6 @@
 # Fence (fence)
 
-The module `fence` ([S-6911]). Its tags are [S-10900]..[S-10999], [S-19955], [S-19956], [S-19959] and [S-19960], this file's alone; the root `SPEC.md` holds the
+The module `fence` ([S-6911]). Its tags are [S-10900]..[S-10999], [S-19955], [S-19956], [S-19959], [S-19960], [S-20212], [S-20213] and [S-20217], this file's alone; the root `SPEC.md` holds the
 host's sections, the desktop's rules for fences among them (FENCES, [S-13000]..[S-13014]).
 
 Stardock Fences' feature, not its look (the owner, 2026-11-19: "think about how we could integrate something like fences
@@ -34,7 +34,8 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
 - **[S-10902]** **Its body is cells on the desktop's grid** (`FenceGrid.Layout`, the SDK's one layout, tested in
   `FenceRulesTests`): under the title bar (`IDesktopFences.Cells`: whole grid rows, and the icon box of the fence's own item
   size and style on the widget grid of its display, root [S-19950], [S-11875]) the items stand in reading order, as many to a row as the body holds,
-  box against box from the body's corner, with nothing round them ([S-13019]); a List one row under another, a Horizontal
+  box against box from the body's corner, with nothing round them ([S-13019]), a block of the grid between two on a Transparent
+  fence (root [S-20210]); a List one row under another, a Horizontal
   list one line of them ([S-19960]). On the desktop they are the desktop's icons,
   laid there by the host ([S-13040]); the view draws only what is no desktop icon (a search's files, a picture's items) in
   the same cells. More items than it shows: whole rows from its scroll, the mouse wheel a row a notch, a thin thumb at the
@@ -49,7 +50,7 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   search's files, a picture's items) looks the same: the shell's icon with its overlay ([S-5512], at the display's pixels,
   [S-5563]) over its name in two lines, the highlight on the whole box in the desktop icon's palette
   (`SelectionLook.DesktopIcon`), its white wash in black on a light card (`SelectionLook.DesktopIconOver`, [S-13019]), its
-  name the card's text colour.
+  name the card's text colour; the fence's own item background and text draw both alike ([S-20213]).
 - **[S-10904]** **Every gesture on an item is a desktop icon's** ([S-13011]): its icon is the desktop's (press, Ctrl, Shift,
   double-click, right-click, F2, the move). A press in the body between its icons never moves the fence: a left press there
   starts the desktop's own band ([S-13020]); a press on the title bar is the card's (it moves the fence, its icons with it,
@@ -117,6 +118,15 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   have the density every list has (Compact in a new fence), its sizing the item base's widths (220, 300 naturally) and one to
   six rows under the title bar; a Horizontal list is one line of the Grid's cells, its height that line's alone
   (`KeepsHeight`), six across naturally. Tests `FenceTests.S19960_`, `ListDensityKindsTests.S17470_`.
+- **[S-20212]** **Transparent, its sizing counts the blocks** (`TransparentSizing`, root [S-20059]): as many boxes at its least,
+  natural and most as on its card, one block of the grid between two; a List's width stays every list's, a Horizontal list's
+  height its one line's. Tests `FenceTests.S20212_`.
+- **[S-20213]** **Item background and Item text** stand on its Appearance tab, as on every list's (owner, 2026-12-22: "for the fence item
+  background and item text should also be settable for example"; `WidgetTraits.HasItems`): Default is the desktop icon's own look, a
+  chosen colour draws the icons it holds in every kind of list and item style (root [S-20214]..[S-20216]). Tests `FenceTests.S20213_`.
+- **[S-20217]** **Its title bar over items standing apart** runs edge to edge, as every list's head (root [S-19904]): the name from the
+  fence's edge, the search button ending on it; the cards the items stand on are the shared grounds (`IWidgetGrounds`, root
+  [S-16640]), so the inset a card with no ground takes back ([S-20062]) is not taken here. Rolled up, there is no card.
 - **[S-19959]** **The count gives way before the name**: the title bar's count and chevron are parts of the line fitted by the
   tool line's one rule (`LineParts`: the label first), so at the least width the name stands whole while it can and the count
   goes; before, the name was cut beside a count that stayed.

@@ -1,6 +1,19 @@
 using Themia.Core.Model;
+using Themia.Sdk.Items;
 
 namespace Themia.Core.Widgets;
+
+/// <summary>
+/// [S-20214] [S-20215] What a fence's items are drawn in beside the desktop icon's own look: the colour of their boxes
+/// (<paramref name="Fill"/>, <c>#RRGGBB</c>, at <paramref name="Opacity"/>; empty: none) and of their names
+/// (<paramref name="Text"/>; empty: the desktop's). <paramref name="Covers"/>: the fill hides most of what is under it, so it is
+/// the ground the highlight is seen on.
+/// </summary>
+/// <param name="Radius">[S-20219] The corners of the card each item stands on, on a Transparent fence: its fill and its highlight take them. Null on the fence's card: the desktop icon's own.</param>
+public readonly record struct FenceItemInk(string Fill, double Opacity, string Text, double? Radius = null)
+{
+    public bool Covers => Fill.Length > 0 && Opacity >= SelectionLook.CoversFrom;
+}
 
 /// <summary>
 /// [S-6513] What one item fill is drawn in: a colour of the user's own (<see cref="Colour"/>), or a
@@ -33,12 +46,17 @@ public static class ItemLook
 
     /// <summary>
     /// [S-6512] The item background a widget's items are drawn with: the widget's own unless it is
-    /// Default, else the app-wide one ([S-6562]). Null widget: the app-wide one.
+    /// Default, else the app-wide one ([S-6562]). Null widget: the app-wide one. [S-20214] A fence's items are desktop icons:
+    /// its Default is theirs, no fill, never the app-wide one. <paramref name="previewed"/>: a background shown before it is kept
+    /// ([S-3731]), in place of the widget's own.
     /// </summary>
-    public static FillChoice Effective(DesignState design, WidgetInstance? widget)
+    public static FillChoice Effective(DesignState design, WidgetInstance? widget, FillChoice? previewed = null)
     {
         ArgumentNullException.ThrowIfNull(design);
-        return FillChoice.Effective(design.ItemBackground ?? new FillChoice(), widget?.ItemBackground);
+        var own = previewed ?? widget?.ItemBackground;
+        return widget?.Config is IHoldsDesktopItems
+            ? own is { Kind: FillKind.Colour } ? own : FillChoice.Transparent()
+            : FillChoice.Effective(design.ItemBackground ?? new FillChoice(), own);
     }
 
     /// <summary>
@@ -131,13 +149,35 @@ public static class ItemLook
     /// [S-6541] The colour the text on a widget's items is drawn in: the widget's own when it has one,
     /// else the app-wide one, else empty (the theme's text colours). Apart from the item background:
     /// a widget with a background of its own and no text colour of its own takes the app-wide text
-    /// colour. Null widget: the app-wide one. Always a normalised <c>#RRGGBB</c> or empty.
+    /// colour. Null widget: the app-wide one. Always a normalised <c>#RRGGBB</c> or empty. [S-20215] A fence's Default is the
+    /// desktop icon's name, never the app-wide colour; on an item background of its own that covers its ground, black or white,
+    /// whichever reads on it.
     /// </summary>
-    public static string TextColour(DesignState design, WidgetInstance? widget)
+    public static string TextColour(DesignState design, WidgetInstance? widget, FillChoice? previewed = null)
     {
         ArgumentNullException.ThrowIfNull(design);
         var own = HexColor.Normalise(widget?.ItemTextColor);
-        return own.Length > 0 ? own : HexColor.Normalise(design.ItemTextColor);
+        return own.Length > 0 ? own
+            : widget?.Config is IHoldsDesktopItems ? ReadsOn(Effective(design, widget, previewed))
+            : HexColor.Normalise(design.ItemTextColor);
+    }
+
+    /// <summary>[S-20215] Black or white, whichever reads on <paramref name="fill"/> where it covers its ground; empty where it does not.</summary>
+    private static string ReadsOn(FillChoice fill)
+        => fill.Kind == FillKind.Colour && FillChoice.ClampOpacity(fill.Opacity) >= SelectionLook.CoversFrom && HexColor.TryParse(fill.Colour, out var r, out var g, out var b)
+            ? SelectionLook.LightGround(new RgbColor(r, g, b)) ? "#FFFFFF" : "#000000"
+            : string.Empty;
+
+    /// <summary>
+    /// [S-20214] [S-20215] What the icons <paramref name="fence"/> holds are drawn in, by the same two rules its card's item
+    /// palette is: the fill at rest (their hover and selection are the desktop icon's wash over it) and the name.
+    /// </summary>
+    public static FenceItemInk OnFence(DesignState design, WidgetInstance fence, FillChoice? previewed = null)
+    {
+        var fill = Effective(design, fence, previewed);
+        var colour = fill.Kind == FillKind.Colour ? HexColor.Normalise(fill.Colour) : string.Empty;
+        var apart = fence.Config is IHoldsDesktopItems held && ItemLayout.Apart(held.Style, WidgetGrounds.Of(design.Background, fence));
+        return new(colour, colour.Length > 0 ? FillChoice.ClampOpacity(fill.Opacity) : 0, TextColour(design, fence, previewed), apart ? DesignLook.CornerRadius(design.CornerRadiusPx) : null);
     }
 
     /// <summary>

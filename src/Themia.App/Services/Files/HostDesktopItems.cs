@@ -140,15 +140,28 @@ internal sealed class HostDesktopItems : IDesktopItems
     /// <summary>
     /// [S-13709] A free icon stands on the wallpaper, and so does one being placed: Explorer's look. One a fence holds stands
     /// on the fence's card: on a light one its name is the card's words, its highlight the black wash ([S-13019]).
+    /// [S-20214] [S-20215] With an item background of the fence's own it stands on that, where it covers the card, and its name is
+    /// in the fence's item text.
     /// </summary>
     public IconSurface? GroundOf(string? widgetId)
-        => widgetId is not null && Fenced.Contains(widgetId) ? new IconSurface(Family.Brush(ColourRole.TextPrimary), Family.Brush(ColourRole.Solid)) : null;
+    {
+        if (widgetId is null || !Fenced.TryGetValue(widgetId, out var ink))
+        {
+            return null;
+        }
+
+        var name = HexBrush.Of(ink.Text);
+        return ink.Covers && HexColor.TryParse(ink.Fill, out var r, out var g, out var b)
+            ? new IconSurface(HexBrush.Ink(new RgbColor(r, g, b)), HexBrush.Of(ink.Fill)!, name, ink.Radius)
+            : new IconSurface(Family.Brush(ColourRole.TextPrimary), Family.Brush(ColourRole.Solid), name, ink.Radius);
+    }
 
     /// <summary>
     /// [S-13709] The widget ids of the icons a fence holds now (<c>DesktopFences.Members</c> of every view), set by the host
-    /// with every change of the state (and by a render of fences): what <see cref="GroundOf"/> reads.
+    /// with every change of the state (and by a render of fences), each with what its fence draws its items in
+    /// ([S-20214], <see cref="ItemLook.OnFence"/>): what <see cref="GroundOf"/> reads.
     /// </summary>
-    public IReadOnlySet<string> Fenced { get; set; } = new HashSet<string>(StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, FenceItemInk> Fenced { get; set; } = new Dictionary<string, FenceItemInk>(StringComparer.Ordinal);
 
     /// <inheritdoc />
     public IDesktopFences Fences => Desk?.Fences ?? NoFences.Instance;

@@ -5,11 +5,13 @@ using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
+using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
@@ -34,11 +36,17 @@ namespace Themia.Widget.Fence;
 /// search's files, a picture's items); <c>.Drop.cs</c> drops of files into the fence.
 /// </para>
 /// </summary>
-internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidgetSurfaceAware, IWidgetContextActions, IWidgetTopEdge
+internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidgetSurfaceAware, IWidgetContextActions, IWidgetTopEdge, IWidgetGrounds, IWidgetCorners
 {
     private const string Scope = "fence";
 
     private readonly IWidgetHost _host;
+
+    /// <summary>[S-20210] What the fence stands on, as its card tells: Transparent, its items stand a block apart on cards of their own.</summary>
+    private WidgetGround _ground = WidgetGround.Card;
+
+    /// <summary>[S-20210] The boxes last told the card (<see cref="Grounds"/>).</summary>
+    private IReadOnlyList<DipRect>? _grounds;
 
     /// <summary>
     /// [S-18800] The title bar: the head base (the name, the count and the chevron after it, the search icon at its end; [S-14263]
@@ -50,6 +58,10 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
     /// <summary>The body: the cells drawn here (a search's files, a picture's items) on a canvas clipped to it.</summary>
     private readonly Grid _body = new() { Background = Fluent.Clear() };
+
+    /// <summary>[S-20214] The item background under every item the body shows, its own cells and the desktop's icons over it alike; under the thumb.</summary>
+    private readonly Canvas _fills = new() { IsHitTestVisible = false };
+
     private readonly Canvas _canvas = new() { Name = InlineFit.ListName, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = true };
     private readonly TextBlock _empty = Family.Text(FamilyType.Caption, ColourRole.TextTertiary);
 
@@ -113,6 +125,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         _empty.Margin = new Thickness(FamilySpace.S3, 0, FamilySpace.S3, 0);
         _empty.IsHitTestVisible = false;
         _thumb.Background = Family.Brush(ColourRole.TextTertiary);
+        _body.Children.Add(_fills);
         _body.Children.Add(_canvas);
         _emptyRow.Child = _empty;
         ItemMark.Mark(_emptyRow);
@@ -169,12 +182,80 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
                 return Fences.Cells(id);
             }
 
-            var (title, box) = FenceGrid.OnGrid(ItemLook.Cell, ItemGrids.Of(this));
-            return new FenceCellsDip(title, box);
+            var grid = ItemGrids.Of(this);
+            var (title, box) = FenceGrid.OnGrid(ItemLook.Cell, grid);
+            var gap = FenceGrid.GapOf(ItemLook.Kind, _ground) * grid.Pitch;
+            return new FenceCellsDip(title, box, new SizeDip(gap, gap));
         }
     }
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
+
+    /// <inheritdoc />
+    public event Action? GroundsChanged;
+
+    /// <summary>
+    /// [S-20210] The boxes the card paints a card under while the fence is Transparent: each cell the body shows an item on (the
+    /// desktop's icons stand over them), an empty fence's sentence its first row's; none rolled up. Null on its card.
+    /// </summary>
+    public IReadOnlyList<DipRect>? Grounds => _grounds;
+
+    /// <summary>
+    /// [S-20210] The card tells what the fence stands on. [S-20217] Transparent, the title bar has no card under it and runs edge
+    /// to edge over the items' cards, as every list's head ([S-19904]).
+    /// </summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        if (ground == _ground && (_grounds is not null) == Apart)
+        {
+            return;
+        }
+
+        _ground = ground;
+
+        // The head's own rule follows an item list (HeadView.Over); the fence has none, so it states the same two edges: the title
+        // on the card's, the search icon's button ending on it.
+        var side = HeadLayout.SideInset(Apart);
+        _titleBar.Padding = new Thickness(side, 0, side + HeadLayout.ButtonOverhang - HeadLayout.Overhang(Apart), 0);
+        _titleBar.InvalidateMeasure();
+        _grounds = Apart ? [] : null;
+        Layout();
+    }
+
+    /// <summary>[S-20219] The card's corners, which the cells the fence draws take while they stand on cards of their own.</summary>
+    public void ApplyCorners(CornerRadius corners)
+    {
+        if (_corners != corners)
+        {
+            _corners = corners;
+            PaintCells();
+            Layout();
+        }
+    }
+
+    private CornerRadius _corners;
+
+    private bool Apart => ItemLayout.Apart(ItemLook.Kind, _ground);
+
+    /// <summary>[S-20210] Tell the card where the items' cards stand now, when that is another than it was told.</summary>
+    private void TellGrounds(FenceGrid.Layout layout, int count, List<DipRect> boxes)
+    {
+        List<DipRect>? grounds = null;
+        if (Apart)
+        {
+            grounds = [.. boxes];
+            if (count == 0 && !_config.RolledUp && layout.Rows > 0)
+            {
+                grounds.Add(new DipRect(0, Cells.Title, layout.Width, layout.CellHeight));
+            }
+        }
+
+        if (grounds is null ? _grounds is not null : _grounds is null || !_grounds.SequenceEqual(grounds))
+        {
+            _grounds = grounds;
+            GroundsChanged?.Invoke();
+        }
+    }
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
@@ -585,7 +666,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     private FenceGrid.Layout CellLayout(int count, int scroll = 0)
     {
         var cells = Cells;
-        return FenceGrid.Body(ItemLook.Kind, 0, 0, Math.Max(0, ActualWidth), _config.RolledUp ? 0 : Math.Max(0, ActualHeight - cells.Title), cells.Box.Width, cells.Box.Height, scroll)
+        return FenceGrid.Body(ItemLook.Kind, 0, 0, Math.Max(0, ActualWidth), _config.RolledUp ? 0 : Math.Max(0, ActualHeight - cells.Title), cells.Box.Width, cells.Box.Height, scroll, cells.Gap.Width, cells.Gap.Height)
             .Clamped(count);
     }
 
@@ -629,7 +710,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         if (layout.Rows > 0 && steps > layout.Page)
         {
             // [S-19958] Down the right edge over the rows it shows; a Horizontal list's along the foot of its line.
-            var track = layout.Line ? layout.Columns * layout.CellWidth : layout.Rows * layout.CellHeight;
+            var track = layout.Line ? (layout.Columns * layout.PitchX) - layout.GapX : (layout.Rows * layout.PitchY) - layout.GapY;
             var length = Math.Max(FamilySpace.S3, track * layout.Page / steps);
             var at = (track - length) * layout.Scroll / Math.Max(1, steps - layout.Page);
             (_thumb.Width, _thumb.Height) = layout.Line ? (length, FamilySpace.S1) : (FamilySpace.S1, length);
@@ -641,6 +722,45 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         else
         {
             _thumb.Visibility = Visibility.Collapsed;
+        }
+
+        var boxes = ItemBoxes(layout, count);
+        FillItems(boxes);
+        TellGrounds(layout, count, boxes);
+    }
+
+    /// <summary>[S-20210] The boxes of the items the body shows, in the fence's DIPs; none rolled up.</summary>
+    private List<DipRect> ItemBoxes(FenceGrid.Layout layout, int count)
+    {
+        var shown = _config.RolledUp ? 0 : Math.Min(layout.Shown, Math.Max(0, count - layout.First));
+        return [.. Enumerable.Range(layout.First, shown).Select(layout.Cell).Select(c => new DipRect(c.X, Cells.Title + c.Y, c.W, c.H))];
+    }
+
+    /// <summary>
+    /// [S-20214] The fence's item background under each item, the row fill of its card's palette (Default: nothing drawn). The
+    /// fence's and not the icon's to draw: it stays inside the fence's round corners and under its thumb.
+    /// </summary>
+    private void FillItems(List<DipRect> boxes)
+    {
+        while (_fills.Children.Count > boxes.Count)
+        {
+            _fills.Children.RemoveAt(_fills.Children.Count - 1);
+        }
+
+        while (_fills.Children.Count < boxes.Count)
+        {
+            var fill = new Grid();
+            ItemFill.Paint(fill, ItemRole.Row);
+            _fills.Children.Add(fill);
+        }
+
+        for (var i = 0; i < boxes.Count; i++)
+        {
+            var fill = (Grid)_fills.Children[i];
+            (fill.Width, fill.Height) = (boxes[i].Width, boxes[i].Height);
+            fill.CornerRadius = Apart ? _corners : default;
+            Canvas.SetLeft(fill, boxes[i].X);
+            Canvas.SetTop(fill, boxes[i].Y - Cells.Title);
         }
     }
 }
