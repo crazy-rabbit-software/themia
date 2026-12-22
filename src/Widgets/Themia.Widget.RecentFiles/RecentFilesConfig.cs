@@ -8,12 +8,12 @@ namespace Themia.Core.Model;
 /// [S-4840] Recent files: the list is Windows' own Recent Items. [S-20011] It lists them all and its card decides how many
 /// are seen; [S-11200] whether each has its folder under its name is the user's (its density).
 /// </summary>
-public sealed class RecentFilesConfig : WidgetConfig, IKitLocalConfig, ICardRows, IListLayout, IListDensity
+public sealed class RecentFilesConfig : WidgetConfig, IKitLocalConfig, IKitRows, IListLayout, IListDensity
 {
     /// <summary>[S-20011] The files a new card stands, the dense lists' five (WR-19); its size alone decides how many are seen (root [S-19929]).</summary>
     public const int NaturalItems = 5;
 
-    int ICardRows.NaturalItems => NaturalItems;
+    int IKitRows.Rows => NaturalItems;
 
     /// <summary>[S-11200] [S-17330] The files' density: Regular (the icon at 28, the name over its folder) or Compact (one line).</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Dense;

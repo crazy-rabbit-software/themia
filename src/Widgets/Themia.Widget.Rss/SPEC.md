@@ -34,7 +34,7 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
 - **[S-20012]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the
   other list widgets as well."; WR-124: "the amount visible is always just dictated by the size of the container/widget."): an
   `IListLayout` of one kind, its rows, so its Layout tab has no "List type" (root [S-19926]) but **Density** and its Details
-  card (`ListLayoutLines`, `PartLines`). It stores no rows (`ICardRows`, root [S-19929]): a new card stands five headlines and
+  card (`ListLayoutLines`, `PartLines`). It stores no rows (`IKitRows`, root [S-19929]): a new card stands five headlines and
   its size decides how many are seen; the last it reaches is cut by its foot and the rest scroll in. Tests
   `RssTests.S20012_`, `RssMenuTests`.
 - **[S-20014]** **No Articles setting: the list holds all its feeds hold** (owner, 2026-12-22: "could we also remove the article

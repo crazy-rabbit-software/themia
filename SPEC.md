@@ -5797,17 +5797,17 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
 - **[S-2439]** *(Retired 2026-11-20 by [S-14500]. Owner: "the widgets should not have the size increments anymore but
   should be incrementable in steps of one". An axis no longer takes only steps: `SizeSteps` (`Base + n × Step`, a
   list's n rows) and the axis that followed its config's count are gone.)*
-- **[S-2440]** **A kit list that states its rows** (`IKitRows` on its config: `Rows`, 1..20, default 6; `Lines` per
-  row, 1 or 2): its natural height is its rows at their optimal (each row's 28 or 40, [S-6704], grown to whole grid
+- **[S-2440]** **A list of rows** (`IKitRows` on its config: `Rows`, how many a new card stands, the kind's own number and never
+  a setting, [S-19929]; `Lines` per row, 1 or 2): its natural height is its rows at their optimal (each row's 28 or 40, [S-6704], grown to whole grid
   cells, [S-14500]) from the card's top edge to its foot edge, a table's titles over them and the add footer under
   them where it adds in place; its least is one row; its width 220..520, a new one 300 (`KitSizing`). The card resizes
   by one grid cell ([S-14500]); its rows, the add row and the titles keep their size, the last row the card reaches cut
-  by its foot or the add row ([S-14810], [S-14811]); a resize stores no Rows ([S-14502]), a changed Rows puts the card at its new
-  natural ([S-14503]); more items than the rows shown scroll inside them (the wheel as before). Its plan is the same
+  by its foot or the add row ([S-14810], [S-14811]); no rows are stored ([S-14502]); more items than the rows shown scroll inside
+  them (the wheel as before). Its plan is the same
   at every size in its range (`KitChoices.Rows`: one column, its lines, every field it has on, the text cut with its
-  ellipsis; a check list's add row and done heading always, its due in the short words). Its menu has Rows and, where
-  its rows can have a second line (`IKitRows.OffersLines`: the config says so, its look's way or never for fixed
-  lines), Lines per row (`KitMenuLines.Rows`); a list whose card decides its rows has no Rows line ([S-19929]). Tests `KitRowsTests`, `FixedItemTests.S14500_`.
+  ellipsis; a check list's add row and done heading always, its due in the short words). Its menu has no Rows line
+  ([S-20070]); where its rows' second line is the user's (`IKitRows.OffersLines`: the config says so, its look's way or never
+  for fixed lines) it has Lines per row (`KitMenuLines.Lines`). Tests `KitRowsTests`, `FixedItemTests.S14500_`.
 - **[S-11580]** **The kit has one path** (2026-11-12, once the calendar's agenda stated its rows): every
   kit plan is the rows a list states (`KitChoices.Rows`, never null; a list naming none is planned as
   the kit's default six rows of one line), in every look (rich, lined, table, schedule, check). The
@@ -5816,8 +5816,8 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   `KitChecks`' tiers and Huge-wide columns, `AddFooter.Show`) is gone with its tests; `RowRules.Lines`
   went with the legacy kinds ([S-11800]). Tests `KitRowsTests`.
 - **[S-11400]** **Three lines, as a setting, and two columns, the card's.** A kit list whose rows have a preview may
-  offer three lines a row (the title, the subtitle, the preview; 56 a row, `KitMenuLines.Rows(..,
-  mostLines: 3)`, `KitSizing.ClampLines(lines, most)`); a list a style puts in two columns (`KitRowsChoice.Columns`)
+  have three lines a row (the title, the subtitle, the preview; 56 a row, `KitSizing.ClampLines(lines, most)`; none offers the
+  third as a line today); a list a style puts in two columns (`KitRowsChoice.Columns`)
   splits its width evenly at every width and reaches twice as wide; none does today. Tests `KitRowsTests.S11400_`.
 - **[S-17943]** **A list's columns never follow the card's width** (WR-18, owner 2026-12-08: "generally speaking a widget
   should not change its layout with its size"; no part "moves to another place when the card is resized"). A kit list is
@@ -5859,16 +5859,15 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   again, and on a kind whose range has no maximum or starts under the floor. Tests
   `OnePathSizingTests.S11800_`.
 - **[S-14410]** **Size and item counts follow the card** (owner, 2026-11-20: "the size should not be settable, it is
-  set by the size of the widget. do this for the other widgets too"; on the follow-ups: the list "Rows" setting stays,
-  "it decides the natural height; the card's height steps follow it"; "Anything that's just 'how many of the same
+  set by the size of the widget. do this for the other widgets too"; "Anything that's just 'how many of the same
   item' (days, hours, weeks, processes) follows the card's size. What the items are (which facts, which span of time a
   chart covers) stays a setting."). No widget has a Size line ([S-2449] retired: a face is planned on the family's
   default step, its natural and least size are its content's, and it scales with its card). A count of identical
   items (a forecast's days, a calendar's hours, days and event lines, a week planner's days, a habit's history
   days, a stopwatch's laps, a gallery's columns and pictures, a contacts grid's columns, a list's columns) has no
   menu line and no stored count: the card shows every one it reaches at their one size along the axis they repeat,
-  the last cut ([S-14810], [S-14812], [S-14502]; a free picture layout counts its box too). What stays a setting: a list's
-  **Rows** (and where a kind's own rows line says Rows), lines per row, which facts or fields, what the items are, a
+  the last cut ([S-14810], [S-14812], [S-14502]; a free picture layout counts its box too). Nor has a list its Rows since
+  2026-12-22 ([S-19929], [S-20070]; until then the owner's follow-up kept them). What stays a setting: lines per row, which facts or fields, what the items are, a
   chart's span, sort orders, sources, and a mode a count also chose (hours or days stays, its count goes). How many
   items a widget loads or keeps (an agenda's events, the clipboard's entries, a gallery's
   pictures taken from a folder, a search's results) is not a count of what the card shows and stays. Tests
@@ -6033,7 +6032,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   foot. A check list whose last line in the room would be a heading (the done
   group's, more under it) ends over it ([S-639], [S-14810]); a state stands inside the first of the rows its panel holds, at
   their size ([S-12835], [S-16959]). A kind's natural is its stated
-  count at the optimal (a list's Rows times its row), its least one item. A view tells the item check each family row's
+  count at the optimal (a list's rows times its row), its least one item. A view tells the item check each family row's
   optimal (`ItemDump`'s `o`). Tests `FixedItemTests.S14500_`, `WidgetSizingTests.S14500_`
   (Core: every size in range is its own; module host: `S14500_every_kind_resizes_by_one_grid_cell_on_both_axes`),
   `FixedItemKindsTests.S14500_` (a ready-made group), `GridFitTests.S14500_`,
@@ -6054,9 +6053,9 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   `LapRows`, the video stream's `Span`, RSS's `Columns`), and a state file that still has one loads with the key
   dropped loudly (`StateDocument.DropUnknownKeys`); no migration. Tests
   `CalendarHostTests.S11146_S14502_a_stored_count_the_card_now_holds_is_dropped_loudly`, the fixture tests.
-- **[S-14503]** **A list's Rows puts the card at its natural** ([S-2447], [S-14500]): a config change that moves the
-  sizing's Natural on an axis and leaves its Min and Max there as they were (a list's Rows, which decide its natural
-  height) puts the card at its new Natural on that axis, at its top-left (`SizeFit.Refit` with the sizing before, from
+- **[S-14503]** **A change of the natural alone puts the card at its new natural** ([S-2447], [S-14500]): a config change that
+  moves the sizing's Natural on an axis and leaves its Min and Max there as they were (a gallery grid's Rows, [S-11207]; a
+  list's Rows were the first, gone with [S-19929]) puts the card at its new Natural on that axis, at its top-left (`SizeFit.Refit` with the sizing before, from
   `SizingNotes`); a card joined under it follows its foot ([S-14104]). Any other change fits the stored rect into the
   new sizing as before. Tests
   `WidgetSizingTests.S2447_S14503_a_change_of_the_natural_alone_puts_the_card_at_its_new_natural_at_its_top_left`.
@@ -8177,7 +8176,7 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   an arrow key and a held-arrow run of moves and resizes (the surface's own steps, entered past the pointer and key events:
   `GripForCheck`, `BlockResizeForCheck`, `EditKeyForCheck`); a new widget, a ready-made group, a paste and a gallery drop
   (its payload, `PlacementPayload.ForGallery`, without the gallery's window), each on every layout and the preview, whole
-  cells, in reach; a delete, its undo (back on each layout at its box and place) and redo; a list's Rows refitted on every
+  cells, in reach; a delete, its undo (back on each layout at its box and place) and redo; a list's density refitted on every
   layout, saving no preview; a delete on a display showing a preview, saving none; an icon dropped at a point and one
   arriving by itself (the shell's listing, `ListDesktopForCheck`), Sort by name, Auto arrange (which saves the preview it
   packs, [S-19604]), a fence made, moved, rolled up and down, an icon moved into and out of it; the drawing order. Each
@@ -9329,7 +9328,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   shown, which adds it (`AtomMenuLines.Facts`). Unknown and repeated keys are repaired, none left is
   the defaults.
 - **[S-11008]** **A list** (top processes, network adapters, removable drives, device batteries) keeps
-  the header and shows the config's rows (`IKitRows`), the rest scrolling inside them ([S-2440]).
+  the header and stands the kind's rows (`IKitRows`), as many as its card reaches seen, the rest scrolling inside them ([S-2440]).
 - **[S-11009]** *(Retired by [S-12480]: no sizing counts a header.)* **A header counted in the sizing never sheds**: a kind's header stays on every edge at
   every size of its range, since its sizing counts it there ([S-2444]); only the person hides it. The
   floors that shed it (96 high, 160 wide, `HeaderStrip.Sheds`) went with the legacy kinds ([S-11800]).
@@ -9445,7 +9444,7 @@ strings in `Locales/widgets-details`.
   have gone and a render's items have no End task (`TopProcessesRules.Ends`), and then no menu of their own: a
   right-click is the card's menu.
 - **[S-2411]** `SortBy`: processor (default) or memory; ties by the other figure, then name.
-- **[S-2412]** `Rows`: how many rows the list shows (1..20, five for a new one, [S-11008]); every process is in the list, the rest scroll inside them. The old `MaxRows` ceiling and its "Fit" are gone.
+- **[S-2412]** A new card stands five processes ([S-11008]) and its size decides how many are seen ([S-19929]: no Rows setting since 2026-12-22); every process is in the list, the rest scroll inside it. The old `MaxRows` ceiling and its "Fit" are gone.
 - **[S-2413]** `GroupByName` (on): every process of one image name is one row, figures added, the count
   after the name ("brave (26)").
 - **[S-2414]** A share is processor time over wall time over the logical processors (the CPU meter's
@@ -11870,16 +11869,16 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   output device (`IAudioOutput`: Volume, Mixer); the currency pair (`IExchangePair`); the stock
   symbol and its timeframe (`StockQuoteConfig`, two settings); the screen-time period
   (`IScreenTimePeriod`: Screen time and Screen time apps); the history span (`ISpansHistory`: the
-  eight history atoms and the cores); a list's Rows, its
-  Lines where they are the user's (`IKitRows.OffersLines`), shared only
-  among lists; the item base a single item is drawn in (`IItemBase`, while its look draws the item: Bluetooth device,
+  eight history atoms and the cores); a list's
+  lines per row where they are the user's (`IKitRows.OffersLines`), shared only
+  among lists, and its density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); the item base a single item is drawn in (`IItemBase`, while its look draws the item: Bluetooth device,
   Battery, Recycle Bin, Contact, Meeting, Weather summary's Standard, [S-18645]; the stock holds it but offers it in its
   Style picker, [S-18686]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
   shared: the units and formats, which the widgets follow ([S-3590]); a list's own source (a feed, a folder, a task list).
 - **[S-11753]** Each shared setting's standard line marks the setting it sets (`ItemMenuEntry.Shares`,
   `WidgetMenuLines.Shared`): the place rows, the calendar and mail and contacts Accounts blocks ([S-20030]), the disk and
   drive choices, the network adapter, the ping host, the GPU adapter, the output device, the pair, the symbol and timeframe,
-  the screen-time period, the span, Size, Rows, Lines, Columns and Hide when idle. Every kind that holds
+  the screen-time period, the span, Lines and Hide when idle. Every kind that holds
   a setting marks its line wherever its look offers it (a look that offers none, a calendar's month, has
   no row to share), and a mark names only a setting its config holds.
 - **[S-17691]** **A setting held only while offered** (`IOffersShared`): a config that carries a shared setting's contract
@@ -16581,8 +16580,7 @@ view (current bluetooth))". The device items below became the item base; their r
   `ContactsMenuTests.S19914_`.
 - **[S-19903]** **Density under the kind of list** (owner, 2026-12-22, WR-114: "how compact a style is should be its own menu
   under the style if applicable"): a list whose styles are the kinds of list has the shared Density line
-  (`KitMenuLines.Density`, [S-17330]) on its Layout tab ([S-19927]) and none among the rows' lines (`KitMenuLines.Rows(…,
-  density: false)`): one setting in one place ([S-3590]). A list not moved yet keeps its densities as styles (mail,
+  (`KitMenuLines.Density`, [S-17330]) on its Layout tab ([S-19927]) and none among its other lines: one setting in one place ([S-3590]). A list not moved yet keeps its densities as styles (mail,
   notifications) or its line under Rows. Tests `ContactsMenuTests.S19914_`.
 - **[S-19925]** **Every list's layout, one contract** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the other
   list widgets as well."; the SDK's `Items/ListLayout.cs`): a config that lists items is an `IListLayout` and says which kind of
@@ -16608,11 +16606,16 @@ view (current bluetooth))". The device items below became the item base; their r
   know is a new widget's, a note each; on the item base its shared keys with it (`ItemOrder.Repair`). Tests
   `ListLayoutTests.S19928_`.
 - **[S-19929]** **The card decides how many are seen** (owner, 2026-12-22, WR-124: "people should always all be shown, the
-  amount visible is always just dictated by the size of the container/widget."): a list that is an `ICardRows` stores no
-  rows and offers no Rows line, shared or its own (`IKitRows.OffersRows`); a new card stands its `NaturalItems` (five on
+  amount visible is always just dictated by the size of the container/widget."): a list stores no rows and
+  offers no Rows line, shared or its own ([S-20070]); a new card stands its `IKitRows.Rows`, the kind's own number (five on
   the item base unless the kind says otherwise). It holds every item: the last the card reaches is cut by its edge
-  ([S-16633]) and the rest scroll in as before. Every `IItemListLayout` is one; the lists not moved yet keep
-  their Rows. Tests `ListLayoutTests.S19929_`.
+  ([S-16633]) and the rest scroll in as before. Every list is one. Tests `ListLayoutTests.S19929_`.
+- **[S-20070]** **No list sets how many it shows** (WR-124: "the settings like Rows and People in contacts > settings, should
+  be removed."): the shared Rows setting, its line and its contract's setter are gone. No list's page has a number line for
+  how many of its items are seen, and no list's config stores one; the numbers left are how many events the agenda loads
+  ([S-571]) and how many entries the clipboard keeps ([S-1440]). A "Rows" line is left on the gallery's grid alone, the
+  picture grid's natural lines ([S-11207]), and on the habit history's grid per habit ([S-19226]): neither is a list
+  (`IListLayout`). Tests `SizeFollowsCardTests.S20070_`.
 - **[S-16945]** **Table** (owner: "a base style where this data is shown as a table"; the forecast's Rows view is its model):
   the items as rows of 28 (30 on the default grid) from the card's top edge, their parts as columns ([S-16956]), under the
   column titles (Caption, secondary, a band one row tall) where **Column titles** is on (the default); a table's rows touch
@@ -16866,8 +16869,8 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   touching, WR-1..WR-3, as many as the card reaches, the last cut by its foot), or across where the card holds one item's
   height but two items' width (each 240 wide from the left edge, the last cut by the right edge) (`ItemLayout.Lay`).
   Items past the card are scrolled to ([S-16955]). Tests `ItemBaseTests.S16633_`.
-- **[S-16634]** **A list's sizing**: its
-  Rows of items down (three by default), the block between them when Transparent ([S-20059]), one item at its least, 220..520 wide, a new one 300
+- **[S-16634]** **A list's sizing**: the
+  rows a new card stands ([S-19929]; three by default), the block between them when Transparent ([S-20059]), one item at its least, 220..520 wide, a new one 300
   (`ItemLayout.Sizing`). Tests `ItemBaseTests.S16634_S16954_`.
 - **[S-16635]** **The list shell** (`ItemList`): an item lights under the pointer and pressed (the item layer's row fill,
   edge to edge, WR-13; only its fill changes, WR-12); a click opens what the item opens (a drive in File Explorer,
@@ -16886,9 +16889,9 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   process list card (its render state `many`) and fails when a read draws more items than the card holds, or shows an
   item that is not its place's.
 - **[S-16636]** **One list config shape** (`IItemList`, `IItemChoice`): the devices hidden (by id: a drive's root, a device's
-  endpoint id), the user's order, the style, the rows; the same lines on every list's page (`ItemMenuLines`):
+  endpoint id), the user's order, the style; the same lines on every list's page (`ItemMenuLines`, [S-19927]):
   **Shown and order** ([S-16671]), **Each item shows** ([S-16672]), a table's **Column
-  titles**, **Rows**. Hidden devices are left out, the ordered ones first, the rest in the kind's own order (`ItemOrder`).
+  titles**. Hidden devices are left out, the ordered ones first, the rest in the kind's own order (`ItemOrder`).
   Tests `ItemBaseTests.S16636_`.
 - **[S-16637]** **One device's face** (`ItemFace`): Drive (its Bar style), USB stick, Network drive and Bluetooth device
   show one device item ([S-16631]) of the list's one size from the card's top edge, the card one item tall (60), 220..520

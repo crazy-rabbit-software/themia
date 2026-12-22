@@ -126,9 +126,7 @@ public sealed class MixerItemsTests
     public void S20025_the_rows_are_the_cards_no_setting_holds_them()
     {
         IKitRows rows = new MixerConfig();
-        rows.Rows = 9;
-
-        Assert.Equal((4, false), (rows.Rows, rows.OffersRows));
-        Assert.False(SharedSettings.ListRows.Holds(new MixerConfig()));
+        Assert.Equal(4, rows.Rows);
+        Assert.DoesNotContain("\"rows\"", System.Text.Json.JsonSerializer.Serialize((MixerConfig)rows), StringComparison.OrdinalIgnoreCase);
     }
 }

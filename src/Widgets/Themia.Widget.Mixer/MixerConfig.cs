@@ -15,7 +15,7 @@ namespace Themia.Core.Model;
 /// there is no poll for a setting to tune.
 /// </para>
 /// </summary>
-public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.ICardRows, IHasParts<MixerPart>, IStyled
+public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKitRows, IHasParts<MixerPart>, IStyled
 {
     private static readonly StyleOption[] MixerStyles =
     [
@@ -24,8 +24,7 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.ICa
     ];
 
     /// <summary>[S-20025] A new card stands four apps; how many are seen is its size's alone (WR-124), never a setting.</summary>
-    [JsonIgnore]
-    public int NaturalItems => MixerLayout.NewRows;
+    int Themia.Sdk.Kit.IKitRows.Rows => MixerLayout.NewRows;
 
     /// <summary>[S-19760] Its items' base: the Thin row (the default, nearest its one-line look before) or the Row item, each app's slider in it.</summary>
     public MixerStyle Style { get; set; } = MixerStyle.Thin;

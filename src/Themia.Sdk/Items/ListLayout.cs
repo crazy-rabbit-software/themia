@@ -56,7 +56,7 @@ public interface IListTitles
 /// (the arrangement drawn, whether the density is offered, the style registry's members) is here, the cells in
 /// <see cref="ListLayouts"/>. [S-19929] It stores no rows and has one face an item: its card decides how many are seen.
 /// </summary>
-public interface IItemListLayout : IItemList, ICardRows, IListLayout, IListDensity, IListIcons, IStyled
+public interface IItemListLayout : IItemList, IListLayout, IListDensity, IListIcons, IStyled
 {
     /// <summary>The kind of list, stored as <c>"style"</c>: one of <see cref="Kinds"/>.</summary>
     ItemStyle Style { get; set; }
@@ -65,7 +65,7 @@ public interface IItemListLayout : IItemList, ICardRows, IListLayout, IListDensi
     IReadOnlyList<StyleOption> Kinds => ItemStyles.Kinds;
 
     /// <summary>[S-19929] Five on a new card unless the kind says otherwise.</summary>
-    int ICardRows.NaturalItems => 5;
+    int IKitRows.Rows => 5;
 
     bool IKitRows.OffersLines => false;
 

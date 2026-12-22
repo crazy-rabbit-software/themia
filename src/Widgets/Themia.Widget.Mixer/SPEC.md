@@ -49,7 +49,7 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
   row keeps its height: its style decides it, never the control.
 - **[S-20025]** **The card decides how many apps are seen** (owner, 2026-12-22, WR-124: "the amount visible is always just
   dictated by the size of the container/widget."; root [S-19929]): the mixer has no Rows setting and stores none (an
-  `ICardRows`); a new one stands four apps. Its Style stays a picker of pictures and is no List type (root [S-19926]): a mixer
+  `IKitRows`); a new one stands four apps. Its Style stays a picker of pictures and is no List type (root [S-19926]): a mixer
   is one kind of list, a stack of sliders, and Thin row and Row are its item's looks ([S-19760]). Tests
   `MixerItemsTests.S20025_`, `MixerMenuTests`.
 - **[S-11309]** **A list.** The card shows as many apps as it reaches and a resize stores none ([S-14500], [S-14502]): the

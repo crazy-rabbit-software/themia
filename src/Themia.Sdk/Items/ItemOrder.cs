@@ -115,20 +115,13 @@ public static class ItemOrder
         return kept;
     }
 
-    /// <summary>[S-16951] An item list's shared keys repaired: its parts and their order, its rows; one note each.</summary>
+    /// <summary>[S-16951] An item list's shared keys repaired: its parts and their order; one note each.</summary>
     public static List<string> Repair(IItemList config, string kind)
     {
         ArgumentNullException.ThrowIfNull(config);
         var notes = new List<string>();
         notes.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(config, kind));
         config.PartOrder = Repaired(config.PartOrder, kind, notes);
-        var rows = Kit.KitSizing.ClampRows(config.Rows);
-        if (rows != config.Rows)
-        {
-            notes.Add($"{kind}: {config.Rows} rows is outside {Kit.KitSizing.MinRows}..{Kit.KitSizing.MaxRows}; using {rows}");
-            config.Rows = rows;
-        }
-
         return notes;
     }
 }

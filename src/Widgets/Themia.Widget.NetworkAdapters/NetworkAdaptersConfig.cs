@@ -32,7 +32,7 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-19929] How many adapters a new card stands; its size alone decides how many are seen (WR-124).</summary>
-    int ICardRows.NaturalItems => ItemLayout.DefaultRows;
+    int IKitRows.Rows => ItemLayout.DefaultRows;
 
     /// <summary>
     /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four, List first. How compact a List is is

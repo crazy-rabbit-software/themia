@@ -42,7 +42,7 @@ public sealed class TopProcessesTests
     public void S9700_S9701_it_ranks_by_processor_groups_shows_five_in_the_list_and_a_clone_keeps_everything()
     {
         var config = new TopProcessesConfig();
-        Assert.Equal((ProcessSort.Cpu, 5, true, ItemStyle.List, ItemDensity.Regular), (config.SortBy, ((ICardRows)config).NaturalItems, config.GroupByName, config.Style, config.Density));
+        Assert.Equal((ProcessSort.Cpu, 5, true, ItemStyle.List, ItemDensity.Regular), (config.SortBy, ((IKitRows)config).Rows, config.GroupByName, config.Style, config.Density));
         Assert.Empty(config.Repair());
 
         var set = new TopProcessesConfig { SortBy = ProcessSort.Memory, GroupByName = false, Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, HiddenParts = [ItemPart.Bar], PartOrder = [ItemPart.End, ItemPart.Title] };

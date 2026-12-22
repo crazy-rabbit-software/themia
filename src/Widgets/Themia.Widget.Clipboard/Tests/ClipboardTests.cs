@@ -69,10 +69,9 @@ public sealed class ClipboardTests
         var sizing = new ClipboardModule().Descriptor.Sizing(new ClipboardConfig());
         Assert.Equal((30d, 7 * 30d), (sizing.Min.Height, sizing.Natural.Height));
 
-        // [S-19929] The rows are the card's: writing them changes nothing, and none are in the file.
+        // [S-19929] The rows are the card's: none are in the file.
         Themia.Sdk.Kit.IKitRows rows = new ClipboardConfig();
-        rows.Rows = 12;
-        Assert.Equal((7, false), (rows.Rows, rows.OffersRows));
+        Assert.Equal(7, rows.Rows);
         Assert.DoesNotContain("\"rows\"", System.Text.Json.JsonSerializer.Serialize((ClipboardConfig)rows, ClipboardJsonContext.Default.ClipboardConfig), StringComparison.Ordinal);
 
         var wild = new ClipboardConfig { Density = (Themia.Sdk.Items.ItemDensity)5 };

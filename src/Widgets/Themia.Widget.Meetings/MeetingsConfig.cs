@@ -229,7 +229,7 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
     bool IListIcons.OffersIcons => false;
 
     /// <summary>[S-19929] A new card stands three meetings.</summary>
-    int ICardRows.NaturalItems => ItemLayout.DefaultRows;
+    int IKitRows.Rows => ItemLayout.DefaultRows;
 
     /// <summary>[S-7050] It reads the calendar accounts; the calendar's own setup rule stands ([S-1862]).</summary>
     [JsonIgnore]

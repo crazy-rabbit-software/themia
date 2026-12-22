@@ -4,15 +4,16 @@ using Themia.Core.Widgets;
 namespace Themia.Sdk.Kit;
 
 /// <summary>
-/// [S-2440] [S-14810] A kit list that states its rows: its config states how many rows a new card stands (its natural
-/// height, [S-2438]) and how many lines each has; the card's height shows every row it reaches at their one size, the
-/// last cut by its foot. Any kit list adopts it by implementing this on its config, stating <see cref="KitSizing.Sizing"/>
-/// on its descriptor and adding <c>KitMenuLines.Rows</c> to its menu.
+/// [S-2440] [S-14810] [S-19929] A list of rows: its config says how many a new card stands (its natural height, [S-2438]) and
+/// how many lines each has. How many are seen is no setting (owner, 2026-12-22, WR-124: "the amount visible is always just
+/// dictated by the size of the container/widget."): the list holds every item, and its card shows each row it reaches at their
+/// one size, the last cut by its foot. A kit list implements this on its config and states <see cref="KitSizing.Sizing"/> on
+/// its descriptor.
 /// </summary>
 public interface IKitRows
 {
-    /// <summary>How many rows a new card stands (its natural height): <see cref="KitSizing.MinRows"/>..<see cref="KitSizing.MaxRows"/>.</summary>
-    int Rows { get; set; }
+    /// <summary>[S-19929] How many rows a new card stands (its natural height): the kind's own number, never stored, never a setting.</summary>
+    int Rows { get; }
 
     /// <summary>How many lines each row has: 1 to the kind's most (2, or 3 where a row has a third: a preview).</summary>
     int Lines { get; set; }
@@ -22,31 +23,6 @@ public interface IKitRows
     /// same lines (a device's two), or whose look draws one line only, offers no Lines line and shares none.
     /// </summary>
     bool OffersLines => true;
-
-    /// <summary>[S-19929] Whether the rows are a setting: false for a list whose card alone decides how many are seen (<see cref="ICardRows"/>), which has no Rows line and shares none.</summary>
-    bool OffersRows => true;
-}
-
-/// <summary>
-/// [S-19929] A list whose size alone decides how many items are seen (owner, 2026-12-22, WR-124: "the amount visible is always
-/// just dictated by the size of the container/widget."): it holds every item, stores no rows, and a new card stands
-/// <see cref="NaturalItems"/>. In place of a stored <see cref="IKitRows.Rows"/>, which reads that number and is set by nothing.
-/// </summary>
-public interface ICardRows : IKitRows
-{
-    /// <summary>How many items a new card stands (its natural height), the kind's own and never a setting.</summary>
-    int NaturalItems { get; }
-
-    bool IKitRows.OffersRows => false;
-
-    int IKitRows.Rows
-    {
-        get => NaturalItems;
-        set
-        {
-            // ignore: the card's size is the rows' one place ([S-19929]).
-        }
-    }
 }
 
 /// <summary>
@@ -73,7 +49,7 @@ public readonly record struct KitWidths(double Min, double Natural, double Max);
 /// <summary>
 /// [S-2440] [S-14500] The size of a kit list that states its rows: its rows (28 or 40 each by its lines) at their optimal
 /// (whole grid cells, three a row of 28 on the default grid) from the card's top edge to its foot edge, under a table's
-/// column titles and over the add row where it has them, each part whole cells; its Rows decide its natural height, and
+/// column titles and over the add row where it has them, each part whole cells; the rows a new card stands are its natural height, and
 /// its height takes every cell from one row up, the rows keeping their size, as many as it reaches ([S-14810], owner,
 /// 2026-11-20: "the widget items should actually have a fixed size"). The width in its range. Pure, so every kit list shares it.
 /// </summary>
@@ -94,7 +70,7 @@ public static class KitSizing
     /// <summary>The widest a list grows: past it a row is a sentence across a room.</summary>
     public const double MaxWidth = 520;
 
-    /// <summary>Rows held to their range; a stored count out of it is repaired to the nearest.</summary>
+    /// <summary>Rows held to their range.</summary>
     public static int ClampRows(int rows) => Math.Clamp(rows, MinRows, MaxRows);
 
     /// <summary>[S-11400] The most lines a row has: the title, the subtitle and the preview.</summary>

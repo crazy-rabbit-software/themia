@@ -9,6 +9,8 @@ using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Modules.Tests.Modules;
 using Themia.Sdk;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Xunit;
 
@@ -104,12 +106,39 @@ public sealed class SizeFollowsCardTests
         Assert.True(found.Count == 0, "a widget's menu sets how many of the same item it shows (the card's size does): " + string.Join("; ", found));
     }
 
+    /// <summary>
+    /// [S-20070] The numbers a list still sets, none of them how many of its items are seen: how many events the agenda loads
+    /// ([S-571]) and how many entries the clipboard keeps ([S-1440]). Any other is a count WR-124 took away.
+    /// </summary>
+    private static readonly string[] NumbersOfAList = ["calendarAgenda › Agenda events", "CalendarAgendaConfig.AgendaCount", "clipboard › Entries"];
+
+    /// <summary>[S-20070] The names a stored count of items has ("Rows", "WeekRows", "MaxItems", "ShownCount", "Articles").</summary>
+    private static bool NamesACount(string property)
+        => property is "Articles" or "People" or "Items" || property.StartsWith("Max", StringComparison.Ordinal)
+            || property.EndsWith("Rows", StringComparison.Ordinal) || property.EndsWith("Count", StringComparison.Ordinal) || property.EndsWith("Shown", StringComparison.Ordinal);
+
     [Fact]
-    public void S14410_a_lists_rows_stay_a_setting()
+    public void S20070_no_list_has_a_line_for_how_many_it_shows_and_none_stores_it()
     {
-        // Owner, 2026-11-20, on the follow-ups: the list "Rows" setting stays; it decides the natural height.
-        var rows = MenuEntries(out _).Where(e => e.Line.Text == "Rows" && e.Line.Slider is not null).Select(e => e.Kind).Distinct().ToList();
-        Assert.True(rows.Count >= 10, "a list lost its Rows line: " + string.Join(", ", rows));
+        // Owner, 2026-12-22 (WR-124): "the settings like Rows and People in contacts > settings, should be removed. people should
+        // always all be shown, the amount visible is always just dictated by the size of the container/widget."
+        static bool IsList(object config) => config is IListLayout or IKitRows or IItemList;
+        var lists = Configs().Where(c => IsList(c.Config)).ToList();
+        Assert.True(lists.Select(c => c.Config.GetType()).Distinct().Count() >= 15, "the walk misses the lists");
+
+        var kinds = lists.Select(c => c.Kind).ToHashSet(StringComparer.Ordinal);
+        var entries = MenuEntries(out _);
+        var lines = entries.Where(e => kinds.Contains(e.Kind) && e.Line.Slider is not null).Select(e => $"{e.Kind} › {e.Line.Text}");
+        var stored = lists.Select(c => c.Config.GetType()).Distinct()
+            .SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanWrite && p.PropertyType == typeof(int) && NamesACount(p.Name))
+                .Select(p => $"{t.Name}.{p.Name}"));
+        var found = lines.Concat(stored).Except(NumbersOfAList).ToList();
+        Assert.True(found.Count == 0, "a list sets how many of its items it shows (its card's size does): " + string.Join("; ", found));
+
+        // And a widget that is no list gets no "Rows" line either, but for the gallery's grid of pictures ([S-11207]).
+        var rows = entries.Where(e => e.Line.Text == "Rows").Select(e => e.Kind).Distinct();
+        Assert.Equal(["gallery (grid)"], rows);
     }
 
     [Fact]

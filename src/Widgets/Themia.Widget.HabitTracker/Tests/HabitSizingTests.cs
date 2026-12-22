@@ -21,11 +21,10 @@ public sealed class HabitSizingTests
         Assert.Equal(30 + 30, sizing.Min.Height);
         Assert.Equal((4 * 40) + 30, Kind.Sizing(new HabitTrackerConfig { Lines = 2 }).Natural.Height);
 
-        // [S-20015] The habits are seen by the card's size: no count is stored, and none can be set.
+        // [S-20015] The habits are seen by the card's size: no count is stored.
         var config = new HabitTrackerConfig();
         IKitRows rows = config;
-        rows.Rows = 9;
-        Assert.Equal((4, false, false), (rows.Rows, rows.OffersRows, rows.OffersLines));
+        Assert.Equal((4, false), (rows.Rows, rows.OffersLines));
         Assert.DoesNotContain("\"rows\"", System.Text.Json.JsonSerializer.Serialize(config), StringComparison.OrdinalIgnoreCase);
     }
 

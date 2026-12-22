@@ -26,7 +26,7 @@ the host's history under its config is the module host's `ClipboardHostTests`.
 - **[S-20010]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the
   other list widgets as well."; WR-124: "the amount visible is always just dictated by the size of the container/widget."): an
   `IListLayout` of one kind, its rows, so its Layout tab has no "List type" (root [S-19926]) but **Density** and its Details
-  card (`ListLayoutLines`, `PartLines`). It stores no rows (`ICardRows`, root [S-19929]): a new card stands seven entries, the
+  card (`ListLayoutLines`, `PartLines`). It stores no rows (`IKitRows`, root [S-19929]): a new card stands seven entries, the
   compact lists' one natural (WR-19), and its size decides how many are seen; the last it reaches is cut by its foot and the
   rest scroll in. **Entries** ([S-1440]) is how many are kept, not how many show, and stays. Tests `ClipboardTests.S20010_`,
   `ClipboardMenuTests`.

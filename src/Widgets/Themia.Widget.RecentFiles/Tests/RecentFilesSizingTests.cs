@@ -31,10 +31,9 @@ public sealed class RecentFilesSizingTests
     {
         Assert.Equal(40, Kind.Sizing(new RecentFilesConfig()).Min.Height);
 
-        // [S-19929] The rows are the card's: writing them changes nothing, and none are in the file.
+        // [S-19929] The rows are the card's: none are in the file.
         IKitRows rows = new RecentFilesConfig();
-        rows.Rows = 12;
-        Assert.Equal((5, false), (rows.Rows, rows.OffersRows));
+        Assert.Equal(5, rows.Rows);
         Assert.DoesNotContain("\"rows\"", System.Text.Json.JsonSerializer.Serialize((RecentFilesConfig)rows, RecentFilesJsonContext.Default.RecentFilesConfig), StringComparison.Ordinal);
     }
 

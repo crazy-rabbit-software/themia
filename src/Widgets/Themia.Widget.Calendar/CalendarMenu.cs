@@ -56,8 +56,8 @@ internal static class CalendarMenu
     /// <summary>[S-3601] A kind's own lines for one setting: what it shows and so how large it is ([S-11540]..[S-11546], [S-17683]).</summary>
     private static IEnumerable<SettingsLine> StyleLines(WidgetMenuLines menu, CalendarKindConfig config, CalendarSetting setting) => (setting, config) switch
     {
-        // [S-11540] The agenda's rows' lines (the kit's rows contract; no Rows line, [S-20045]).
-        (CalendarSetting.AgendaLines, CalendarAgendaConfig agenda) => KitMenuLines.Rows(menu, agenda),
+        // [S-11540] The agenda's rows' lines (the kit's rows contract).
+        (CalendarSetting.AgendaLines, CalendarAgendaConfig agenda) => [KitMenuLines.Lines(menu, agenda)],
 
         // [S-3637] Where the week's days start (the week's and the week strip's).
         (CalendarSetting.WeekFrom, CalendarWeekDaysConfig week) =>

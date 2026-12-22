@@ -30,7 +30,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
 
 - **[S-20045]** **No calendar sets how many rows its list shows** (owner, 2026-12-22, WR-124: "the amount visible is always just
   dictated by the size of the container/widget."): the agenda's Rows, the day list's Rows and the week strip's Rows are gone;
-  a new card stands six, five and three, and its size decides how many are seen (the agenda an `ICardRows`, root [S-19929]).
+  a new card stands six, five and three, and its size decides how many are seen (the agenda an `IKitRows`, root [S-19929]).
   A stored `rows` or `weekRows` is an unknown key, dropped on load; the card keeps its size. Tests `CalendarMenuTests.S11545_S19200_S20045_`,
   `CalendarHostTests.S14502_`.
 - **[S-11540]** **Agenda**: six rows new ([S-20045]) and `Lines` (1, a new one, or 2: the span,
