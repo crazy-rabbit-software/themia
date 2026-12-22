@@ -1,3 +1,4 @@
+using Themia.Sdk.WinUI.Items;
 using Microsoft.UI.Xaml;
 using Themia.App.Modules;
 using Themia.Core.Model;
@@ -45,6 +46,12 @@ internal static class ModuleHost
         try
         {
             Module(kind).MenuLines(lines, config);
+
+            // [S-20293] A head's lines are the head base's, the same on every kind that has one: after the kind's own.
+            if (config is IHeaded headed)
+            {
+                ListLayoutLines.Head(lines, headed);
+            }
         }
         catch (Exception ex)
         {

@@ -41,15 +41,15 @@ internal sealed partial class ContactsView : IWidgetPreviewState
         // Held open without the keys: a render's cards each show their box, where one taking the focus closed the others'.
         if (state is "search" or "searching" or "searchClosed")
         {
-            _head.OpenSearch(state == "search" ? string.Empty : "an", takeKeys: false);
+            _frame.Head.OpenSearch(state == "search" ? string.Empty : "an", takeKeys: false);
             if (state == "searchClosed")
             {
-                _head.CloseSearch();
+                _frame.Head.CloseSearch();
             }
         }
         else if (state == "title")
         {
-            Rename();
+            _frame.Rename();
         }
     }
 }

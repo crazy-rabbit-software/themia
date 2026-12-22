@@ -13,7 +13,7 @@ internal sealed class FenceFake : WidgetConfig, IHoldsDesktopItems
 
     public FenceRuleSet Rules { get; set; } = new();
 
-    public bool RolledUp { get; set; }
+    public HeadConfig Head { get; set; } = new() { RollUp = true };
 
     public int Scroll { get; set; }
 
@@ -33,7 +33,7 @@ internal sealed class FenceFake : WidgetConfig, IHoldsDesktopItems
 
     public Themia.Sdk.Items.ItemDensity Density { get; set; }
 
-    public override WidgetConfig Clone() => new FenceFake { Items = [.. Items], Rules = Rules.Clone(), RolledUp = RolledUp, Scroll = Scroll, Sort = Sort, Name = Name, Source = Source, Query = Query.Clone(), IconLayout = IconLayout, IconSize = IconSize, Style = Style, Density = Density };
+    public override WidgetConfig Clone() => new FenceFake { Items = [.. Items], Rules = Rules.Clone(), Head = Head.Clone(), Scroll = Scroll, Sort = Sort, Name = Name, Source = Source, Query = Query.Clone(), IconLayout = IconLayout, IconSize = IconSize, Style = Style, Density = Density };
 }
 
 /// <summary>[S-13000]..[S-13014] The fences' rules: membership, routing, the reconcile, making one, taking it away, load.</summary>

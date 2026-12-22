@@ -246,7 +246,7 @@ public static partial class DesktopFences
             // [S-19953] The desktop's box and the fence's are one: what it showed stays exactly there. Else each takes the
             // desktop's box near its cell, those it showed first.
             var alike = Lattice.Same(cells.CellWidth, size.W) && Lattice.Same(cells.CellHeight, size.H);
-            bool Shown(int index) => !held.RolledUp && screen.IsUsable && cells.Shows(index);
+            bool Shown(int index) => !Themia.Sdk.Bases.Head.RollUps.IsUp(held) && screen.IsUsable && cells.Shows(index);
             var away = held.Items
                 .Select((key, i) => (Key: key, Index: i))
                 .Where(p => icons.ContainsKey(p.Key) && !(alike && Shown(p.Index)))

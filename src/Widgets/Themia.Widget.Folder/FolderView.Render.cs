@@ -30,7 +30,10 @@ internal partial class FolderView
     private readonly List<IDisposable> _hovers = [];
 
     /// <summary>[S-1326] [S-18820] The head (root [S-18800]): the folder's name, the ring, the git badge, at most two buttons, the search icon.</summary>
-    private HeadView _line = null!;
+    private readonly HeadFrame _frame = new();
+
+    private HeadView Head => _frame.Head;
+
     private LineParts _parts = null!;
     private ProgressRing _busy = null!;
     private TextBlock _noteText = null!;
@@ -91,10 +94,10 @@ internal partial class FolderView
 
     private void BuildChrome()
     {
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        var body = _frame.Body;
+        body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
         // [S-1323] The path: a row of 28 at the side inset.
         _crumbs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1, VerticalAlignment = VerticalAlignment.Center };
@@ -105,7 +108,7 @@ internal partial class FolderView
             Padding = Family.SideInset,
             Visibility = Visibility.Collapsed,
         };
-        SetRow(_crumbHost, 1);
+        SetRow(_crumbHost, 0);
 
         // [S-7034] The details table's titles: a Caption line over the columns, as the kit's table.
         _columnHeader = new Grid
@@ -115,7 +118,7 @@ internal partial class FolderView
             Visibility = Visibility.Collapsed,
             Background = Family.Brush(ColourRole.Clear),
         };
-        SetRow(_columnHeader, 2);
+        SetRow(_columnHeader, 1);
 
         _items = new StackPanel();
         // [S-6629] The layer a selected tile's full name is laid on, over the items.
@@ -134,7 +137,7 @@ internal partial class FolderView
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
         };
-        SetRow(_scroll, 3);
+        SetRow(_scroll, 2);
 
         // [S-1887] Rows are built as the list scrolls toward them, and when the tile grows.
         _scroll.ViewChanged += (_, _) => RealizeMore();
@@ -149,29 +152,28 @@ internal partial class FolderView
         // [S-18670] The message stands in the list's place under the tool line, its box the list's (it keeps the inset inside):
         // the panel stands the inset lower to take back the message's own lift onto a card's top edge (HeadView.Under).
         _status = new KitStatePanel(Glyphs.Folder, _widgetHost) { Visibility = Visibility.Collapsed };
-        SetRow(_status, 3);
+        SetRow(_status, 2);
 
-        PlaceHead();
-        Children.Add(_crumbHost);
-        Children.Add(_columnHeader);
-        Children.Add(_scroll);
-        Children.Add(_status);
+        FillHead();
+        _frame.Add(_crumbHost);
+        _frame.Add(_columnHeader);
+        _frame.Add(_scroll);
+        _frame.Message(_status);
+        Children.Add(_frame);
 
         _fade = new ScrollFade(_scroll, _items);
         AttachInput();
     }
 
     /// <summary>
-    /// [S-20250] The head made and placed, here alone: every other part of the view stands in rows of its own under it, and its
-    /// height is <see cref="FolderLayout.HeadBand"/>'s. Where it stands, or that it stands at all, is changed here and there.
+    /// [S-20250] The head's parts and search; where it stands is the frame's (root [S-20290]), every other part of the view in the
+    /// rows of the frame's body.
     /// </summary>
-    private void PlaceHead()
+    private void FillHead()
     {
         // [S-1326] [S-6710] [S-18820] The head on the card's top edge (root [S-18800]): the folder's name as its title, the busy
         // ring, the git badge as its informing label and at most two buttons, wanted by FolderLayout.Header and folded by the
         // tool line's rule, then the search icon, which turns the head into the search ([S-1326], root [S-18803]).
-        _line = new HeadView();
-        ListEdge.Apply(_line);
         _parts = new LineParts();
         var parts = _parts;
         _busy = parts.Add(LinePartKind.Busy, ToolLine.Busy());
@@ -184,21 +186,17 @@ internal partial class FolderView
             parts.Want(part, false);
         }
 
-        _line.Trail = parts;
+        Head.Trail = parts;
 
         // [S-13606] [S-13607] The search's keys: Enter or Down opens the first item shown; Escape closes it.
-        _line.Searched += OnSearchTyped;
-        _line.PickFirst = () =>
+        Head.Searched += OnSearchTyped;
+        Head.PickFirst = () =>
         {
             if (_shown.Count > 0)
             {
                 OpenEntry(_shown[0]);
             }
         };
-        _line.Keys = on => _surface?.RequestTextInput(on);
-        SetRow(_line, 0);
-        HeadView.Under(_status);
-        Children.Add(_line);
     }
 
     // ---- the ladder -----------------------------------------------------------------------------
@@ -207,6 +205,7 @@ internal partial class FolderView
     public void ApplySize(WidgetArea area)
     {
         _area = area;
+        _frame.Size(area);
         Lay();
     }
 
@@ -245,16 +244,15 @@ internal partial class FolderView
     {
         _crumbHost.Visibility = plan.Breadcrumb ? Visibility.Visible : Visibility.Collapsed;
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
-        _line.Band = FolderLayout.HeadBand(cells);
         _columnHeader.Visibility = plan.ColumnHeader ? Visibility.Visible : Visibility.Collapsed;
 
         // [S-14102] The path's and the titles' bands end on grid lines, so the rows under them start on one.
-        _crumbHost.Height = FolderLayout.CrumbBand(cells);
-        _columnHeader.Height = FolderLayout.HeaderBand(cells, FolderLayout.Over(cells, header: false, plan.Breadcrumb));
+        _crumbHost.Height = FolderLayout.CrumbBand(cells, _config.Head.Place);
+        _columnHeader.Height = FolderLayout.HeaderBand(cells, FolderLayout.OverTitles(cells, plan.Breadcrumb, _config.Head.Place));
 
         // [S-6712] [S-6713] [S-14816] The items from their top to the card's foot: rows, or cells from the card's left edge,
         // touching, the last line in sight cut by the foot.
-        var height = FolderLayout.ItemsHeight(_area, plan.ColumnHeader, plan.Breadcrumb, rows: true);
+        var height = FolderLayout.ItemsHeight(_area, plan.ColumnHeader, plan.Breadcrumb, rows: true, _config.Head.Place);
         if (plan.Grid is not null)
         {
             _scroll.Padding = new Thickness(0);
@@ -347,6 +345,10 @@ internal partial class FolderView
         _total = found.Count(e => _config.ListsHidden || !e.Hidden);
         _shown = FolderRules.Arrange(found, _config.Sort, _config.Descending, _config.ListsHidden, RenderCap);
         _selection.SetOrder([.. _shown.Select(e => e.FullPath)]);
+
+        // [S-20166] Rolled up, the head shows some of what the folder holds, in the order it stands.
+        var listed = _shown;
+        Head.Overview([.. listed.Take(HeadOverview.Most).Select(e => e.FullPath)], (i, side) => OverviewIcon(listed[i], side));
 
         if (_area.IsMeasured)
         {
@@ -829,6 +831,23 @@ internal partial class FolderView
         var glyph = Family.Glyph(entry.IsDirectory ? Glyphs.Folder : Glyphs.File, size, ColourRole.TextSecondary);
         glyph.HorizontalAlignment = HorizontalAlignment.Center;
         return new IconSlot(size, glyph) { VerticalAlignment = VerticalAlignment.Center };
+    }
+
+    /// <summary>[S-20166] An item's icon in the rolled-up head's overview, as its row leads with it.</summary>
+    private IconSlot OverviewIcon(FolderEntry entry, double side)
+    {
+        var icon = IconBox(entry, side);
+        var pixels = IconPixels(side);
+        if (_widgetHost.FileIcons.TryIcon(entry, pixels, out var image) && image is not null)
+        {
+            icon.Show(image);
+        }
+        else
+        {
+            _ = icon.LoadAsync(() => _widgetHost.FileIcons.IconAsync(entry, pixels));
+        }
+
+        return icon;
     }
 
     /// <summary>Paint a cached icon at once, so a redraw does not flash glyphs.</summary>

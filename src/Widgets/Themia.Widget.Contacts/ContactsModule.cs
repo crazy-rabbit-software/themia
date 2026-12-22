@@ -28,7 +28,7 @@ public sealed class ContactsModule : IWidgetModule
     /// [S-19912]), the head's band over it (30 on the default grid, root [S-18801]).
     /// </summary>
     internal static WidgetSizing Sizing(ContactsConfig config, WidgetGround ground = WidgetGround.Card)
-        => Themia.Sdk.Bases.Head.HeadLayout.Over(ItemLayout.Sizing(config, ContactItems.Parts, cells: config.Cells(), ground: ground));
+        => Themia.Sdk.Bases.Head.HeadLayout.Over(ItemLayout.Sizing(config, ContactItems.Parts, cells: config.Cells(), ground: ground), config.Head);
 
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()

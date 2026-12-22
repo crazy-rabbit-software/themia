@@ -502,6 +502,11 @@ internal sealed partial class AppHost
             CancelPlacement();
         }
 
+        if (enabled)
+        {
+            EndPeeks();
+        }
+
         EditModeChanged?.Invoke(enabled);
 
         if (!enabled)

@@ -96,7 +96,7 @@ internal partial class FolderView
     private void JoinDriveLinks()
     {
         DriveCard.Publishes(_crumbHost);
-        DriveCard.Publishes(_line);
+        DriveCard.Publishes(Head);
     }
 
     /// <summary>[S-11954] [S-11965] The drive the folder on screen now is (its root's), else none (a folder under it, a share); a list that is no folder is no drive.</summary>

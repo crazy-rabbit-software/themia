@@ -25,7 +25,16 @@
     "kit.unitHours",
     "kit.headSearch",
     "kit.headCloseSearch",
-    "kit.headNoMatch"
+    "kit.headNoMatch",
+    "kit.headRollUp",
+    "kit.headUnroll",
+    "kit.headPlace",
+    "kit.headPlaceTop",
+    "kit.headPlaceBottom",
+    "kit.headPlaceHidden",
+    "kit.headRollUpOnClick",
+    "kit.headPeek",
+    "kit.headHiddenWhy"
   ],
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Refresh · updated {age}",
@@ -72,5 +81,14 @@
   },
   "kit.headSearch": "Search",
   "kit.headCloseSearch": "Close search",
-  "kit.headNoMatch": "Nothing matches."
+  "kit.headNoMatch": "Nothing matches.",
+  "kit.headRollUp": "Roll up",
+  "kit.headUnroll": "Unroll",
+  "kit.headPlace": "Title bar",
+  "kit.headPlaceTop": "Top",
+  "kit.headPlaceBottom": "Bottom",
+  "kit.headPlaceHidden": "Hidden",
+  "kit.headRollUpOnClick": "Roll up with a click on the title bar",
+  "kit.headPeek": "Open while the pointer is over it",
+  "kit.headHiddenWhy": "The title bar is hidden."
 }

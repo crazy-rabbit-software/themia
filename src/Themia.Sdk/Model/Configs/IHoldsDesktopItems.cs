@@ -13,19 +13,13 @@ namespace Themia.Core.Model;
 /// order, each once. It is never a free icon of that view besides ([S-13001]).
 /// </para>
 /// </summary>
-public interface IHoldsDesktopItems
+public interface IHoldsDesktopItems : IHeaded
 {
     /// <summary>The desktop items' keys, in the order the fence lays them in its cells.</summary>
     List<string> Items { get; set; }
 
     /// <summary>[S-13004] Which new desktop items arrive here instead of on the free desktop.</summary>
     FenceRuleSet Rules { get; }
-
-    /// <summary>
-    /// [S-13012] [S-19610] The fence shows its title bar alone, on every layout of its view. Its box in each layout stays the
-    /// open one (a layout holds boxes, never a config a height, WR-94): rolled up it stands in that box's title rows.
-    /// </summary>
-    bool RolledUp { get; set; }
 
     /// <summary>[S-13043] The first row of its items its body shows (whole rows: its cells stay on the grid), [S-19958] in a Horizontal list the first item; 0 for the start.</summary>
     int Scroll { get; set; }

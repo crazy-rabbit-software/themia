@@ -68,7 +68,7 @@ public static class LayoutFit
         // boxes, the fit's); a fence's are its fence's to lay, from its corner there.
         var free = new HashSet<WidgetInstance>(DesktopFences.FreeIcons(source), ReferenceEqualityComparer.Instance);
         var freeAt = Enumerable.Range(0, placed.Count).Where(i => free.Contains(source.Widgets[i])).ToList();
-        var others = cards.Select(i => FenceCells.Standing(placed[i].Rect, placed[i].Config, screen)).ToList();
+        var others = cards.Select(i => FenceCells.Standing(placed[i].Rect, placed[i].Config, screen, WidgetScale.For(placed[i], s))).ToList();
         var moved = DesktopGrid.Rescale([.. freeAt.Select(i => source.Widgets[i].Rect)], others, DesktopGrid.IconSize(iconCell, LayoutScreens.Own(source)), box, screen);
         for (var k = 0; k < freeAt.Count; k++)
         {
@@ -142,7 +142,7 @@ public static class LayoutFit
                 return default((AxisPitch?, AxisPitch?));
             }
 
-            var (across, down) = FenceCells.Pitches(screen, FenceCells.Box(fence, screen), FenceCells.Gap(fence, screen, FenceCells.GroundOf(w)));
+            var (across, down) = FenceCells.Pitches(screen, fence, FenceCells.GroundOf(w));
             return (across, down);
         }).ToList();
         var blocks = Lattice.Touching(rects);

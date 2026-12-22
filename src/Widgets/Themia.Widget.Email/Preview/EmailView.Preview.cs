@@ -24,14 +24,14 @@ internal sealed partial class EmailView : IWidgetPreviewState
             await ShowSampleAsync().ConfigureAwait(true);
             if (state == "title")
             {
-                Rename();
+                _frame.Rename();
                 return;
             }
 
-            _head.OpenSearch(state == "search" ? string.Empty : "re", takeKeys: false);
+            _frame.Head.OpenSearch(state == "search" ? string.Empty : "re", takeKeys: false);
             if (state == "searchClosed")
             {
-                _head.CloseSearch();
+                _frame.Head.CloseSearch();
             }
 
             return;

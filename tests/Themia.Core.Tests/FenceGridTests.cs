@@ -4,6 +4,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Xunit;
+using Themia.Sdk.Bases.Head;
 
 namespace Themia.Core.Tests;
 
@@ -316,7 +317,7 @@ public sealed class FenceGridTests
 
         // Rolled up: it stands in its title bar's grid rows alone ([S-13012]: its box stays the open one), no icon shown.
         var open = fence.Rect;
-        config.RolledUp = true;
+        config.Head.RolledUp = true;
         DesktopFences.Lay(view.OnlyLayout(), Screen);
         Assert.Equal(open, fence.Rect);
         Assert.Equal(FenceGrid.TitleCells, FenceCells.Standing(fence, Grid).H * Grid.Rows, 9);
@@ -499,8 +500,8 @@ public sealed class FenceGridTests
         DesktopFences.Lay(layout, Screen);
         var open = fence.Rect;
 
-        Assert.True(DesktopFences.RollUp(config, true));
-        Assert.False(DesktopFences.RollUp(config, true));
+        Assert.True(RollUps.Roll(config.Head, true));
+        Assert.False(RollUps.Roll(config.Head, true));
         DesktopFences.Lay(layout, Screen);
 
         // The layout keeps the open box; what it stands in, is hit by and takes as room is its title rows.
@@ -518,7 +519,7 @@ public sealed class FenceGridTests
         Assert.Equal(new FracRect(fence.X, title.Bottom, Box.W, Box.H), DesktopGrid.NearestFree(Box, fence.X, title.Bottom, DesktopGrid.Occupied(layout, new HashSet<string> { "icon-a", "icon-b" }), Screen));
 
         // Unrolled: the height it had, its icons on their cells again.
-        Assert.True(DesktopFences.RollUp(config, false));
+        Assert.True(RollUps.Roll(config.Head, false));
         DesktopFences.Lay(layout, Screen);
         Assert.Equal(open, fence.Rect);
         Assert.Equal(open, FenceCells.Standing(fence, Grid));
@@ -532,7 +533,7 @@ public sealed class FenceGridTests
         var layout = view.OnlyLayout();
         DesktopFences.Lay(layout, Screen);
         var open = fence.Rect;
-        DesktopFences.RollUp(config, true);
+        RollUps.Roll(config.Head, true);
 
         // Moved by its title bar: the gesture's box is the title rows, three columns right and two rows down.
         var standing = FenceCells.Standing(fence, Grid);
@@ -552,7 +553,7 @@ public sealed class FenceGridTests
         Assert.Equal(open.H, fence.H, 9);
 
         // Unrolled where it now stands, as wide as made, as high as it was.
-        DesktopFences.RollUp(config, false);
+        RollUps.Roll(config.Head, false);
         DesktopFences.Lay(layout, Screen);
         Assert.Equal(new FracRect(moved.X, moved.Y, 4 * Box.W, open.H), fence.Rect);
 
@@ -609,7 +610,7 @@ public sealed class FenceGridTests
         Assert.Empty(view.CheckInvariants());
         var (first, there) = (fence.Rect, second.Find(fence.Id)!.Rect);
 
-        DesktopFences.RollUp(config, true);
+        RollUps.Roll(config.Head, true);
 
         // Each layout keeps its box; each stands it in its own grid's title rows.
         Assert.Equal(first, view.Layouts[0].Find(fence.Id)!.Rect);

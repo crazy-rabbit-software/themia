@@ -93,7 +93,7 @@ internal sealed partial class TasksView
     /// [S-787] [S-808] A key from the shell's keyboard lease: the kit's list's one key map ([S-616]).
     /// An open editor owns its own keys.
     /// </summary>
-    public bool HandleKey(Themia.Core.Widgets.WidgetKey key) => !_detached && _list.HandleKey(key);
+    public bool HandleKey(Themia.Core.Widgets.WidgetKey key) => !_detached && !_frame.TakesNoKeys && _list.HandleKey(key);
 
     // ---- changes ---------------------------------------------------------------------------------------
 
@@ -163,7 +163,7 @@ internal sealed partial class TasksView
     {
         // [S-18850] A searched list shows a part of its tasks: their order is not the list's, so a drag writes nothing.
         // [S-18855] Merged rows are sorted by due date: there is no hand order to write.
-        if (_head.Query.Length > 0 || Merged)
+        if (Head.Query.Length > 0 || Merged)
         {
             Render();
             return;

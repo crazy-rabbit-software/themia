@@ -18,20 +18,35 @@ public partial class HeadGuardTests
             var sources = RepoFiles.CSharp(module).Select(File.ReadAllText).ToList();
             var headed = sources.Any(Headed);
             var states = sources.Any(s => s.Contains("KitStatePanel", StringComparison.Ordinal) || s.Contains("KitBinding", StringComparison.Ordinal));
-            if (headed && states && !sources.Any(s => s.Contains("HeadView.Under(", StringComparison.Ordinal)))
+            if (headed && states && !sources.Any(s => s.Contains(".Message(", StringComparison.Ordinal) || s.Contains("HeadView.Under(", StringComparison.Ordinal)))
             {
                 wrong.Add(Path.GetFileName(module));
             }
         }
 
-        Assert.True(wrong.Count == 0, "a head and a message, but the message is not placed with HeadView.Under: " + string.Join(", ", wrong));
+        Assert.True(wrong.Count == 0, "a head and a message, but the message is not placed with HeadFrame.Message or HeadView.Under: " + string.Join(", ", wrong));
     }
 
-    /// <summary>Whether a source holds a head of its own: a field of the head's type.</summary>
+    /// <summary>Whether a source holds a head of its own: its frame.</summary>
     private static bool Headed(string source) => HeadField().IsMatch(source);
 
-    [System.Text.RegularExpressions.GeneratedRegex(@"\bHeadView\s+_\w+\s*(=|;)")]
+    [System.Text.RegularExpressions.GeneratedRegex(@"\bHeadFrame\s+_\w+\s*(=|;)")]
     private static partial System.Text.RegularExpressions.Regex HeadField();
+
+    [Fact]
+    public void S20290_no_kind_places_a_head_itself()
+    {
+        // The one place that lays head and body is HeadFrame: a kind that made a HeadView of its own would keep it on top.
+        var wrong = RepoFiles.WidgetModules()
+            .Where(m => RepoFiles.CSharp(m).Select(File.ReadAllText).Any(s => s.Contains("new HeadView(", StringComparison.Ordinal) || OwnHead().IsMatch(s)))
+            .Select(Path.GetFileName)
+            .ToList();
+
+        Assert.True(wrong.Count == 0, "a head of its own beside HeadFrame: " + string.Join(", ", wrong));
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\bHeadView\s+_\w+\s*(=|;)")]
+    private static partial System.Text.RegularExpressions.Regex OwnHead();
 
     [Fact]
     public void S18801_the_guard_reads_the_kinds_that_have_a_head()

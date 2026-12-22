@@ -53,27 +53,28 @@ public static class FolderLayout
     /// <summary>The path's row.</summary>
     public const double BreadcrumbHeight = FamilyShape.Row1;
 
-    /// <summary>[S-20250] The head's band on <paramref name="grid"/>: the one place the list's sizes and its view read it.</summary>
-    public static double HeadBand(ItemGrid grid) => HeadLayout.Height(grid);
-
     /// <summary>
     /// [S-14102] The path's band under the head on <paramref name="grid"/>: its row of 28 grown to end on a grid line, so
     /// what stands under it starts on one (WR-6; owner, 2026-11-20: no cell left over under the last row).
     /// </summary>
-    public static double CrumbBand(ItemGrid grid) => LineRules.Under(grid, HeadBand(grid), BreadcrumbHeight);
+    public static double CrumbBand(ItemGrid grid, HeadPlace head = HeadPlace.Top) => LineRules.Under(grid, HeadOver(grid, head), BreadcrumbHeight);
+
+    /// <summary>[S-20290] The head's band over the rest: none where it stands at the foot or not at all.</summary>
+    private static double HeadOver(ItemGrid grid, HeadPlace head) => head == HeadPlace.Top ? HeadLayout.Height(grid) : 0;
 
     /// <summary>[S-14102] The details table's titles' band under what stands over them (<paramref name="top"/> from the card's top edge), grown to end on a grid line.</summary>
     public static double HeaderBand(ItemGrid grid, double top) => LineRules.Under(grid, top, ColumnHeaderHeight);
 
     /// <summary>
-    /// [S-14102] [S-18820] What stands over the items, from the card's top edge, on <paramref name="grid"/>: the head on the
-    /// card's top edge (root [S-18800]), the path, the titles, each a band of whole cells.
+    /// [S-14102] [S-18820] What stands beside the items, down the card, on <paramref name="grid"/>: the head on its edge (root
+    /// [S-18800], [S-20290]), the path, the titles, each a band of whole cells.
     /// </summary>
-    public static double Over(ItemGrid grid, bool header, bool breadcrumb)
-    {
-        var top = HeadBand(grid) + (breadcrumb ? CrumbBand(grid) : 0);
-        return top + (header ? HeaderBand(grid, top) : 0);
-    }
+    public static double Over(ItemGrid grid, bool header, bool breadcrumb, HeadPlace head = HeadPlace.Top)
+        => OverTitles(grid, breadcrumb, head) + (header ? HeaderBand(grid, OverTitles(grid, breadcrumb, head)) : 0) + (head == HeadPlace.Bottom ? HeadLayout.Height(grid) : 0);
+
+    /// <summary>What stands over the titles' band: the head where it is on top, the path.</summary>
+    public static double OverTitles(ItemGrid grid, bool breadcrumb, HeadPlace head = HeadPlace.Top)
+        => HeadOver(grid, head) + (breadcrumb ? CrumbBand(grid, head) : 0);
 
     /// <summary>The details table's titles: a Caption line and 8, as the kit's table ([S-7034]).</summary>
     public static double ColumnHeaderHeight => KitPlanner.ColumnHeaderHeight;
@@ -94,7 +95,7 @@ public static class FolderLayout
         var header = details && config.ColumnTitles;
 
         // [S-14816] The cells from the card's left edge and the items' top to the card's foot, the last line cut by it.
-        CellGrid? grid = config.Style == FolderStyle.Grid ? Cells(config, area.Width, ItemsHeight(area, header, config.StandsPath, rows: true), area.Grid()) : null;
+        CellGrid? grid = config.Style == FolderStyle.Grid ? Cells(config, area.Width, ItemsHeight(area, header, config.StandsPath, rows: true, config.Head.Place), area.Grid()) : null;
 
         return new FolderPlan(
             config.StandsPath,
@@ -155,7 +156,7 @@ public static class FolderLayout
     public static double OverOf(FileListConfig config, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return Over(grid, config.Style == FolderStyle.Details && config.ColumnTitles, config.StandsPath);
+        return Over(grid, config.Style == FolderStyle.Details && config.ColumnTitles, config.StandsPath, config.Head.Place);
     }
 
     /// <summary>
@@ -214,8 +215,8 @@ public static class FolderLayout
     /// cells, the card's bottom inset (their marks stand inside it). [S-14102] A list's or a table's rows run to
     /// the card's foot edge (<paramref name="rows"/>). <see cref="Rows"/> of it are whole rows.
     /// </summary>
-    public static double ItemsHeight(WidgetArea area, bool header, bool breadcrumb, bool rows = false)
-        => Math.Max(0, area.Height + FamilySpace.Inset - Over(area.Grid(), header, breadcrumb) - (rows ? 0 : FamilySpace.Inset));
+    public static double ItemsHeight(WidgetArea area, bool header, bool breadcrumb, bool rows = false, HeadPlace head = HeadPlace.Top)
+        => Math.Max(0, area.Height + FamilySpace.Inset - Over(area.Grid(), header, breadcrumb, head) - (rows ? 0 : FamilySpace.Inset));
 
     /// <summary>[S-6712] The whole rows of 28 in <paramref name="height"/>, at least one.</summary>
     public static int Rows(double height) => Math.Max(1, RowRules.Fit(height, 1));

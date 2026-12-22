@@ -41,15 +41,15 @@ internal sealed partial class FenceView : IWidgetPreviewState
                 break;
             case "search" or "searching" or "searchClosed":
                 await ShowFixtureAsync(new FenceConfig { Name = name }, SampleItems).ConfigureAwait(true);
-                _titleBar.OpenSearch(state == "search" ? string.Empty : "re", takeKeys: false);
+                Head.OpenSearch(state == "search" ? string.Empty : "re", takeKeys: false);
                 if (state == "searchClosed")
                 {
-                    _titleBar.CloseSearch();
+                    Head.CloseSearch();
                 }
 
                 break;
             case "rolledUp":
-                await ShowFixtureAsync(new FenceConfig { Name = name, RolledUp = true }, SampleItems).ConfigureAwait(true);
+                await ShowFixtureAsync(new FenceConfig { Name = name, Head = new() { RollUp = true, RolledUp = true } }, SampleItems).ConfigureAwait(true);
                 break;
             case "many":
                 await ShowFixtureAsync(new FenceConfig { Name = name }, Many()).ConfigureAwait(true);

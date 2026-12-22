@@ -77,6 +77,7 @@ public sealed class FenceModule : IWidgetModule
         var (title, box) = FenceGrid.OnGrid(cell, ItemGrid.Default());
         var gap = FenceGrid.GapOf(look.Kind, ground) * ItemGrid.Default().Pitch;
         double Run(int n, double each) => (n * each) + ((n - 1) * gap);
+        title = fence.Head.Place == HeadPlace.Hidden ? 0 : title;
         var around = FenceGrid.Around(NaturalItems, box);
         var (columns, lines) = ((int)Math.Round(around.Width / box.Width), (int)Math.Round((around.Height - FenceGrid.TitleDip) / box.Height));
         var natural = new SizeDip(Run(columns, box.Width), title + Run(lines, box.Height));
@@ -105,11 +106,10 @@ public sealed class FenceModule : IWidgetModule
 
     /// <summary>
     /// [S-10914] Its page: the title (asked), what it shows ([S-13022]: what is put in, the desktop items that match, or files
-    /// that match from a folder or drive, [S-13023]: where, how recent, how many), the standing sort, how the title bar
-    /// rolls it up, and the rules ([S-13004]: file types, other extensions, a name's text). [S-19955] Its Layout tab:
+    /// that match from a folder or drive, [S-13023]: where, how recent, how many), the standing sort and the rules ([S-13004]: file types, other extensions, a name's text). [S-19955] Its Layout tab:
     /// under the page's "List type" the kind's lines, as every list's.
     /// </summary>
-    public void MenuLines(WidgetMenuLines menu, Themia.Core.Model.WidgetConfig config)
+    public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);
         if (config is not FenceConfig fence)
@@ -117,7 +117,7 @@ public sealed class FenceModule : IWidgetModule
             return;
         }
 
-        // [S-19955] The layout, as every list's: a Grid's and a Horizontal list's item style and size, a List's density.
+        // [S-19955] The layout, as every list's: a Grid's and a Horizontal list's item style and size, a List's density, then its title bar's ([S-20293]).
         ListLayoutLines.Add(menu, fence);
 
         menu.Lines.Add(menu.Text(Glyphs.Rename, FenceStr.Fence_Title.Text(), fence.Name, typed => fence.Name = FenceConfig.CleanName(typed)));
@@ -171,8 +171,6 @@ public sealed class FenceModule : IWidgetModule
                 by => fence.Sort = Enum.IsDefined((DesktopSortBy)by) && by >= 0 ? (DesktopSortBy)by : null));
         }
 
-        menu.Lines.Add(menu.Toggle(Glyphs.ChevronUp, FenceStr.Fence_RollUpOnClick.Text(), fence.RollUpOnClick, on => fence.RollUpOnClick = on));
-        menu.Lines.Add(menu.Toggle(null, FenceStr.Fence_HoverPeek.Text(), fence.HoverPeek, on => fence.HoverPeek = on));
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.Add(WidgetMenuLines.Submenu(Glyphs.Folder, (fence.Source == FenceSource.Held ? FenceStr.Fence_Rules : FenceStr.Fence_Rules_Which).Text(), RuleLines(menu, fence)));
     }

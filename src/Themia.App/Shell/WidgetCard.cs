@@ -149,6 +149,18 @@ internal interface IWidgetCardHost
         // ignore: a host with no layout of its own (a debug render) has nothing to redo
     }
 
+    /// <summary>[S-13012] [S-20162] Roll the card's widget up to its head or let it down.</summary>
+    void RollUp(WidgetCard card, bool rolledUp)
+    {
+        // ignore: a debug render's cards roll nothing
+    }
+
+    /// <summary>[S-20163] The card's rolled-up widget stands open for now, or that ends.</summary>
+    void Peek(WidgetCard card, bool open)
+    {
+        // ignore: as above
+    }
+
     /// <summary>[S-874] Bring the widget to the front of the view, or send it to the back.</summary>
     void RequestZOrder(WidgetCard card, bool front)
     {
@@ -803,11 +815,11 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// <summary>
     /// [S-2444] This card's sizing on its display, as fractions of the screen; null before the display
     /// is measured. [S-11807] Whole grid cells, every widget (a desktop icon too, [S-11875]). [S-13012] A rolled-up fence's
-    /// its title rows tall (<see cref="FenceCells.Standing(SizeLimits?, WidgetConfig, ScreenMetrics)"/>): what a gesture on it takes.
+    /// its title rows tall (<see cref="FenceCells.Standing(SizeLimits?, WidgetConfig, ScreenMetrics, double)"/>): what a gesture on it takes.
     /// </summary>
     public SizeLimits? Limits
         => _host.Metrics is { IsUsable: true } metrics
-            ? FenceCells.Standing(SizeFit.Limits(Model, metrics, _contentScale), Model.Config, metrics)
+            ? FenceCells.Standing(SizeFit.Limits(Model, metrics, _contentScale), Model.Config, metrics, _contentScale)
             : null;
 
     /// <summary>
@@ -1509,6 +1521,12 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         _linkFill.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    /// <inheritdoc />
+    void IWidgetSurface.RollUp(bool rolledUp) => _host.RollUp(this, rolledUp);
+
+    /// <inheritdoc />
+    void IWidgetSurface.Peek(bool open) => _host.Peek(this, open);
 
     /// <inheritdoc />
     void IWidgetSurface.SetHidden(bool hidden)

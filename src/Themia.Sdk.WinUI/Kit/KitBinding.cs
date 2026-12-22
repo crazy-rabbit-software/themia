@@ -289,18 +289,25 @@ public sealed class KitBinding : IDisposable
 
     private void OnChanged() => Render();
 
+    /// <summary>[S-20165] The source was read and drawn: what a view shows of the whole beside its rows (a head's overview) follows <see cref="Last"/>.</summary>
+    public event Action? Drawn;
+
     /// <summary>Read the source and draw it.</summary>
     public void Render()
     {
-        if (!_attached || _source is null || _config is null)
+        if (_attached && _source is not null && _config is not null)
         {
-            return;
+            Draw(_source, _config);
+            Drawn?.Invoke();
         }
+    }
 
-        var read = _source.Read();
+    private void Draw(IKitSource source, IKitConfig config)
+    {
+        var read = source.Read();
         Last = read;
 
-        if (read.Stated is null && !_config.Configured)
+        if (read.Stated is null && !config.Configured)
         {
             // [S-12835] Not set up: the card's compact Set up line says so over the face, the list's rows empty under it.
             Screen = new KitScreen(KitScreenKind.NoAccounts, string.Empty, false, []);
@@ -340,13 +347,13 @@ public sealed class KitBinding : IDisposable
                 }
                 else
                 {
-                    List.Show(items, KitPlanner.Plan(_area, _spec, _config.Choices), _area, now);
+                    List.Show(items, KitPlanner.Plan(_area, _spec, config.Choices), _area, now);
                 }
 
                 // [S-7042] The one stale rule: a copy on screen the last attempt of some source could
                 // not improve on is the status's problem glyph, one line per source and problem, after
                 // the widget's own notes (a change waiting or refused).
-                Status.Show([.. read.Notes, .. KitFreshness.Lines(Strings.Current, read.Outcomes, now)], _source.Busy, Screen.OffersAccounts);
+                Status.Show([.. read.Notes, .. KitFreshness.Lines(Strings.Current, read.Outcomes, now)], source.Busy, Screen.OffersAccounts);
                 return;
             }
         }
@@ -354,7 +361,7 @@ public sealed class KitBinding : IDisposable
         // WR-44, WR-46: the message base in place of the list, on the item base and the kit's list alike: no item drawn.
         ClearFace();
         State.Show(Screen);
-        Status.Show(read.Notes, _source.Busy);
+        Status.Show(read.Notes, source.Busy);
     }
 
     /// <summary>[S-1862] Not set up: nothing drawn (the card's Set up message stands in place of the face).</summary>

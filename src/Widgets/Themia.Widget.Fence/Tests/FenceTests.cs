@@ -9,6 +9,7 @@ using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Xunit;
+using Themia.Sdk.Bases.Head;
 
 namespace Themia.Widget.Fence.Tests;
 
@@ -24,11 +25,9 @@ public sealed class FenceTests
         Name = "Work",
         Items = [Desk + "a.txt", Desk + "b.txt"],
         Rules = new FenceRuleSet { Types = [FenceFileType.Images], Extensions = [".psd"], NameContains = "invoice" },
-        RolledUp = true,
+        Head = new HeadConfig { RollUp = true, RolledUp = true, HoverPeek = false, Place = HeadPlace.Bottom },
         Scroll = 2,
         Sort = DesktopSortBy.DateModified,
-        RollUpOnClick = false,
-        HoverPeek = false,
         Style = ItemStyle.List,
         Density = ItemDensity.Regular,
         IconLayout = DesktopIconLayout.Beside,
@@ -45,7 +44,7 @@ public sealed class FenceTests
         Assert.NotSame(config.Items, copy.Items);
         Assert.NotSame(config.Rules, copy.Rules);
         Assert.Equal(config.Items, copy.Items);
-        Assert.Equal((config.Name, config.RolledUp, config.Scroll, config.Sort, config.RollUpOnClick, config.HoverPeek), (copy.Name, copy.RolledUp, copy.Scroll, copy.Sort, copy.RollUpOnClick, copy.HoverPeek));
+        Assert.Equal((config.Name, config.Head.RolledUp, config.Scroll, config.Sort, config.Head.RollUp, config.Head.HoverPeek, config.Head.Place), (copy.Name, copy.Head.RolledUp, copy.Scroll, copy.Sort, copy.Head.RollUp, copy.Head.HoverPeek, copy.Head.Place));
         Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize));
         Assert.Equal(config.Rules.Types, copy.Rules.Types);
         Assert.Equal(config.Rules.Extensions, copy.Rules.Extensions);
@@ -63,15 +62,15 @@ public sealed class FenceTests
         Assert.Equal(Full().Items, back.Items);
         Assert.Equal(DesktopSortBy.DateModified, back.Sort);
         Assert.Equal([FenceFileType.Images], back.Rules.Types);
-        Assert.True(back.RolledUp);
+        Assert.True(back.Head.RolledUp);
         Assert.Equal(2, back.Scroll);
-        Assert.False(back.HoverPeek);
+        Assert.False(back.Head.HoverPeek);
 
         // A new fence: as placed, rolling up on a click, opening under the pointer, no rules.
         var fresh = Assert.IsType<FenceConfig>(JsonSerializer.Deserialize(JsonSerializer.Serialize<WidgetConfig>(new FenceConfig(), StateJson.WidgetConfig), StateJson.WidgetConfig));
         Assert.Null(fresh.Sort);
-        Assert.True(fresh.RollUpOnClick);
-        Assert.True(fresh.HoverPeek);
+        Assert.True(fresh.Head.RollUp);
+        Assert.True(fresh.Head.HoverPeek);
         Assert.False(fresh.Rules.Any);
     }
 
@@ -269,7 +268,7 @@ public sealed class FenceTests
     public void S10901_a_fence_grows_as_made_and_rolled_up_is_its_title_bar_alone()
     {
         var open = Kind.SizingOf(new FenceConfig());
-        var rolledUp = new FenceConfig { RolledUp = true };
+        var rolledUp = new FenceConfig { Head = new() { RollUp = true, RolledUp = true } };
         var rolled = Kind.SizingOf(rolledUp);
 
         Assert.True(open.Natural.Height > FenceGrid.TitleDip + 100);
@@ -375,7 +374,7 @@ public sealed class FenceTests
         var history = new LayoutHistory(state);
 
         // Rolled up: no box changed, so no step.
-        DesktopFences.RollUp(config, true);
+        RollUps.Roll(config.Head, true);
         DesktopFences.Lay(layout, screen);
         Assert.Equal(open, fence.Rect);
         Assert.False(history.Commit(state, UndoAction.Change));
@@ -388,10 +387,10 @@ public sealed class FenceTests
         Assert.True(history.Commit(state, UndoAction.Move));
         Assert.Equal(UndoAction.Move, history.Undo(state));
         Assert.Equal(open, layout.Find(fence.Id)!.Rect);
-        Assert.True(config.RolledUp);
+        Assert.True(config.Head.RolledUp);
 
         // Unrolled after the undo: the height it had before it was rolled up.
-        DesktopFences.RollUp(config, false);
+        RollUps.Roll(config.Head, false);
         DesktopFences.Lay(layout, screen);
         Assert.Equal(open, layout.Find(fence.Id)!.Rect);
     }

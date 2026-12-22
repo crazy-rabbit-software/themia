@@ -41,6 +41,13 @@ public static class TaskRules
             .ToList();
     }
 
+    /// <summary>[S-20166] How many of <paramref name="tasks"/> are due: not completed and due today or before it, on the viewer's day; undated ones are not.</summary>
+    public static int DueCount(IEnumerable<TaskItem> tasks, DateOnly today, TimeZoneInfo viewer)
+    {
+        ArgumentNullException.ThrowIfNull(tasks);
+        return tasks.Count(task => !task.Completed && TaskDue.Resolve(task.DueRaw, today, viewer) is { Days: <= 0 });
+    }
+
     /// <summary>
     /// [S-598] Arrange rows by the user's order: ids the order names (and that are present) in that
     /// order, and everything else in the provider's order after them — or, with

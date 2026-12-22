@@ -67,7 +67,7 @@ public sealed class LayoutAdoptionTests : IDisposable
     {
         // [S-19950] A fence is whole boxes of its own cell, not of the desktop's.
         var fenceBox = DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), Made);
-        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.6, 0.1, 3 * fenceBox.W, 0.25), Made, fenceBox));
+        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.6, 0.1, 3 * fenceBox.W, 0.25), Made, (IHoldsDesktopItems)ModuleCatalog.Of(new WidgetId("fence")).CreateDefault()));
         var view = ViewState.Create("v", GridGeometry.GridDims(Made)).Holding(
         [
             Natural(Clock, 0.1, 0.2, Made),

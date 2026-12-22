@@ -339,6 +339,11 @@ internal partial class FolderView
     /// <inheritdoc />
     public bool HandleKey(WidgetKey key)
     {
+        if (_frame.TakesNoKeys)
+        {
+            return false;
+        }
+
         if (_renaming is not null && key != WidgetKey.Escape)
         {
             // The rename box has the caret; the lease routes nothing else to a view while text has focus.
@@ -451,7 +456,7 @@ internal partial class FolderView
     /// </summary>
     public bool HandleText(char character)
     {
-        if (_detached || _renaming is not null || _shown.Count == 0)
+        if (_detached || _frame.TakesNoKeys || _renaming is not null || _shown.Count == 0)
         {
             return false;
         }

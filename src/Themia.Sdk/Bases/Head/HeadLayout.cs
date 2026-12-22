@@ -1,4 +1,5 @@
 using Themia.App.Shell;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 
@@ -33,6 +34,16 @@ public static class HeadLayout
     /// <summary>[S-18800] The head's height on <paramref name="grid"/>: its natural in whole cells (30 on the default grid of 10).</summary>
     public static double Height(ItemGrid grid) => grid.Whole(Natural);
 
+    /// <summary>[S-20290] The head's band on <paramref name="grid"/> where it stands at <paramref name="place"/>: none while it is hidden.</summary>
+    public static double Height(ItemGrid grid, HeadPlace place) => place == HeadPlace.Hidden ? 0 : Height(grid);
+
+    /// <summary>
+    /// [S-20167] Whether the hairline stands between the head and the body: on a card alone, beside an open body. A Transparent
+    /// widget has no card to part (owner, 2026-12-22, WR-141: "the header in transparent mode should not have the underline"),
+    /// a rolled-up one nothing to part it from.
+    /// </summary>
+    public static bool Divided(WidgetGround ground, bool rolledUp) => ground == WidgetGround.Card && !rolledUp;
+
     /// <summary>[S-18800] <see cref="Height"/> on the default grid: what a kind's sizing counts for its head before its card's grid is known.</summary>
     public static double NaturalBand => Height(ItemGrid.Default());
 
@@ -40,8 +51,8 @@ public static class HeadLayout
     /// [S-18801] The body's slot under the head: the card's area less the head's band on its grid (<see cref="Height"/>), what
     /// the body is planned on (a list's rows, its add row at the foot, its viewport); an area not measured yet as it is.
     /// </summary>
-    public static WidgetArea Body(WidgetArea card, double scale = 0)
-        => card.IsMeasured ? card with { Height = Math.Max(0, card.Height - Height(card.Grid(scale))) } : card;
+    public static WidgetArea Body(WidgetArea card, double scale = 0, HeadPlace place = HeadPlace.Top)
+        => card.IsMeasured ? card with { Height = Math.Max(0, card.Height - Height(card.Grid(scale), place)) } : card;
 
     /// <summary>
     /// [S-18800] How far the search icon reaches past the inset: a line button (24) holding a 16 glyph, the glyph on the
@@ -65,11 +76,16 @@ public static class HeadLayout
     /// <summary>
     /// [S-18801] A kind's sizing with the head over its body: <paramref name="body"/>'s heights (the body standing on the card's
     /// top edge) with the head's band added at its least, its natural and its most (a relaxed most stays the ceiling). The
-    /// widths are the body's.
+    /// widths are the body's. [S-20290] A head at the foot takes the same band, a hidden one none.
     /// </summary>
-    public static WidgetSizing Over(WidgetSizing body)
+    public static WidgetSizing Over(WidgetSizing body, HeadConfig head)
     {
         ArgumentNullException.ThrowIfNull(body);
+        if (head?.Place == HeadPlace.Hidden)
+        {
+            return body;
+        }
+
         var band = NaturalBand;
         double Add(double height) => height >= SizeStretch.Ceiling ? height : height + band;
         return body with
@@ -79,6 +95,9 @@ public static class HeadLayout
             Max = body.Max with { Height = Add(body.Max.Height) },
         };
     }
+
+    /// <summary>For the kinds that place their head themselves still: on top, always.</summary>
+    public static WidgetSizing Over(WidgetSizing body) => Over(body, new HeadConfig());
 
     /// <summary>The most characters a head's own title holds (a fence's, a list's).</summary>
     public const int MaxTitle = 80;

@@ -1,6 +1,7 @@
 using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 
 namespace Themia.Core.Desktop;
 
@@ -116,24 +117,6 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-13012] [S-19610] Roll <paramref name="fence"/> up to its title bar or unroll it: its config alone, so on every layout
-    /// of its view at once; no layout's box changes (each keeps the open one, which the fence stands in the title rows of
-    /// while rolled up, <see cref="FenceCells.Standing(FracRect, WidgetConfig, GridSpace)"/>), so unrolled it is the height it
-    /// had on each. Returns whether it changed.
-    /// </summary>
-    public static bool RollUp(IHoldsDesktopItems fence, bool rolledUp)
-    {
-        ArgumentNullException.ThrowIfNull(fence);
-        if (fence.RolledUp == rolledUp)
-        {
-            return false;
-        }
-
-        fence.RolledUp = rolledUp;
-        return true;
-    }
-
-    /// <summary>
     /// [S-18810] The cell each of a fence's <paramref name="items"/> stands on, by their order: every item its own when the fence
     /// is not searched (<paramref name="shows"/> null), else the items the search finds on the first cells in the fence's order
     /// and the others none (-1: tucked, drawn by no surface). The stored order is never touched.
@@ -177,7 +160,7 @@ public static partial class DesktopFences
         var laid = new Dictionary<string, (int[] Slots, FenceGrid.Layout Cells)>(StringComparer.Ordinal);
         foreach (var (id, (on, index)) in fences.Members)
         {
-            if (on.Fence.RolledUp || !screen.IsUsable)
+            if (RollUps.IsUp(on.Fence) || !screen.IsUsable)
             {
                 hidden.Add(id);
                 continue;
@@ -280,7 +263,7 @@ public static partial class DesktopFences
         for (var f = fences.Fences.Count - 1; f >= 0; f--)
         {
             var on = fences.Fences[f];
-            if (moving.Contains(on.Widget.Id) || on.Fence.RolledUp || on.Fence.Source == FenceSource.Search || searched?.Contains(on.Widget.Id) == true)
+            if (moving.Contains(on.Widget.Id) || RollUps.IsUp(on.Fence) || on.Fence.Source == FenceSource.Search || searched?.Contains(on.Widget.Id) == true)
             {
                 continue;
             }

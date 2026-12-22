@@ -112,7 +112,7 @@ public static class ListLayouts
 
     /// <summary>
     /// [S-19928] The stored layout made whole, a note each: a density, item style or item size this build does not know is a new
-    /// widget's (<paramref name="density"/>, the name below, Medium); on the item base its shared keys too (<see cref="ItemOrder.Repair"/>). The kind of list is the style registry's to repair ([S-6004]).
+    /// widget's (<paramref name="density"/>, the name below, Medium); on the item base its shared keys too (<see cref="ItemOrder.Repair"/>), its head's where it has one (<see cref="Themia.Sdk.Bases.Head.RollUps.Repair"/>). The kind of list is the style registry's to repair ([S-6004]).
     /// </summary>
     public static IReadOnlyList<string> Repair(IListLayout config, string kind, ItemDensity density = ItemDensity.Dense)
     {
@@ -142,6 +142,12 @@ public static class ListLayouts
         if (config is IItemList list)
         {
             notes.AddRange(ItemOrder.Repair(list, kind));
+        }
+
+        // [S-20160] Its head's own values, of every list that has one.
+        if (config is IHeaded headed)
+        {
+            notes.AddRange(Themia.Sdk.Bases.Head.RollUps.Repair(headed, kind));
         }
 
         return notes;

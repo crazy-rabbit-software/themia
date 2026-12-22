@@ -33,7 +33,7 @@ public enum TasksSetting
 /// quietly swapped for another: a widget that names no other says so instead.
 /// </para>
 /// </summary>
-public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListLayout, IListDensity, IHasParts<TasksPart>
+public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListLayout, IListDensity, IHasParts<TasksPart>, IHeaded
 {
     /// <summary>[S-20044] The tasks a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
     public const int NaturalItems = 6;
@@ -184,6 +184,9 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     /// <summary>[S-611] Which due dates the list keeps.</summary>
     public TaskDueFilter DueFilter { get; set; } = TaskDueFilter.Any;
 
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
+
     /// <summary>[S-611] Only important tasks (Microsoft To Do's star).</summary>
     public bool ImportantOnly { get; set; }
 
@@ -315,6 +318,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
         TextFilter = TextFilter,
         TaskOrder = [.. TaskOrder],
         Density = Density,
+        Head = Head.Clone(),
     };
 }
 

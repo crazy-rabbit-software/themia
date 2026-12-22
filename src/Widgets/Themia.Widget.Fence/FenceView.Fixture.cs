@@ -42,11 +42,16 @@ internal sealed partial class FenceView
     {
         // [S-19950] [S-19957] In the card's own kind of list, density, item style and size, so a picture can be asked in each.
         (config.Style, config.Density, config.IconLayout, config.IconSize) = (_config.Style, _config.Density, _config.IconLayout, _config.IconSize);
+        if (!config.Head.RolledUp)
+        {
+            config.Head = _config.Head.Clone();
+        }
+
         _fixture.Rest(items);
         set?.Invoke(_fixture);
         _config = config;
-        _titleBar.EndRename(null);
-        _titleBar.CloseSearch();
+        Head.EndRename(null);
+        Head.CloseSearch();
         Render();
         await Task.WhenAll(_loads).ConfigureAwait(true);
     }

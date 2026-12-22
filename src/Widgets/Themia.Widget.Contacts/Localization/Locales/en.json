@@ -1,5 +1,6 @@
 {
   "$englishOnly": [
+    "contacts.head.people",
     "contacts.part.role",
     "contacts.pick",
     "contacts.single.label",
@@ -22,5 +23,9 @@
   "contacts.pick": "No one picked",
   "contacts.single.label": "Contact",
   "contacts.single.desc": "One person you pick, to write or call",
-  "contacts.person": "Person"
+  "contacts.person": "Person",
+  "contacts.head.people": {
+    "one": "{count} person",
+    "other": "{count} people"
+  }
 }

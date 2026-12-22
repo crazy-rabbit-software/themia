@@ -11,6 +11,8 @@ using Themia.Core.Model;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
+using Themia.Sdk.Bases.Head;
+using Themia.Core.Storage;
 
 namespace Themia.App.Services;
 
@@ -172,28 +174,54 @@ internal sealed partial class AppHost : IDesktopFences
         => FencesOf(layout).FenceAt(widgetId) is { } fence && fence.Fence.Source != FenceSource.Search;
 
     /// <summary>
-    /// [S-13012] Roll a fence up to its title bar or unroll it, on every layout of its view (<see cref="DesktopFences.RollUp"/>:
+    /// [S-13012] [S-20162] Roll a widget with a head up to it or let it down, on every layout of its view (<see cref="RollUps.Roll"/>:
     /// its config alone; every layout keeps its open box, [S-19610]). Not an undo step: a look, as Fences' own roll-up; its
-    /// card stands in its box's title rows while it is rolled up, and its icons go from the surface.
+    /// card stands in its head's rows while it is rolled up, and a fence's icons go from the surface.
     /// </summary>
-    public void RollUp(string fenceId, bool rolledUp)
+    public void RollUp(string widgetId, bool rolledUp) => Roll(widgetId, config => RollUps.Roll(config, rolledUp));
+
+    /// <summary>
+    /// [S-20163] A rolled-up widget stands open for now (its head's search, the pointer over it), or that ends
+    /// (<see cref="RollUps.Peek"/>): drawn and laid as open, stored as rolled up.
+    /// </summary>
+    public void Peek(string widgetId, bool open) => Roll(widgetId, config => RollUps.Peek(config, open));
+
+    /// <summary>[S-20163] Edit mode begins: what stood open for now is rolled up again, so a gesture there takes the box it stands in for good.</summary>
+    private void EndPeeks()
     {
-        if (DesktopFences.Find(State, fenceId) is not { } at || at.Fence.Fence.RolledUp == rolledUp)
+        foreach (var id in State.Views.SelectMany(v => v.Widgets).Where(w => w.Config is IHeaded { Head.Peeking: true }).Select(w => w.Id).ToList())
+        {
+            Peek(id, open: false);
+        }
+    }
+
+    /// <summary>
+    /// [S-13028] [S-20162] The one way a widget rolls: <paramref name="change"/> on its config (false: nothing to do), a fence's icons
+    /// laid with it, and each display that shows a layout of its view gliding its card from the box it stood in.
+    /// </summary>
+    private void Roll(string widgetId, Func<HeadConfig, bool> change)
+    {
+        var view = State.Views.FirstOrDefault(v => v.Widgets.Any(w => string.Equals(w.Id, widgetId, StringComparison.Ordinal)));
+        if (view?.Widgets.First(w => string.Equals(w.Id, widgetId, StringComparison.Ordinal)).Config is not IHeaded { Head: { } config })
         {
             return;
         }
 
-        // [S-13028] Each display that shows a layout of the view glides its card from the box it stood in.
-        var view = at.Layout.View;
         var before = _windows.Where(w => w.IsAlive && view.Layouts.Any(l => Shows(w, l)))
-            .Select(w => (Surface: w, Rect: w.CardFor(fenceId)?.LiveRect)).ToList();
-        Mutate(_ => DesktopFences.RollUp(at.Fence.Fence, rolledUp), undo: null);
+            .Select(w => (Surface: w, Rect: w.CardFor(widgetId)?.LiveRect)).ToList();
+        var changed = false;
+        if (!Mutate(_ => changed = change(config), relayout: false, undo: null) || !changed)
+        {
+            return;
+        }
 
+        // Open for now is in no stored config, so the marks see no change of the card's: it is named.
+        StateChanged?.Invoke(_writer.TakeChange().With(StateChange.None with { Configs = new HashSet<string>([widgetId], StringComparer.Ordinal) }));
         foreach (var (surface, rect) in before)
         {
             if (rect is { } from)
             {
-                surface.GlideCard(fenceId, from);
+                surface.GlideCard(widgetId, from);
             }
         }
     }
@@ -244,7 +272,7 @@ internal sealed partial class AppHost : IDesktopFences
         foreach (var on in DesktopFences.On(ShownLayout(State.ViewForMonitor(surface.Monitor.Id), surface.Surface)).Reverse())
         {
             var r = on.Widget.Rect;
-            if (!on.Fence.RolledUp && on.Fence.Source != FenceSource.Search && x >= r.X && x < r.X + r.W && y >= r.Y && y < r.Y + r.H)
+            if (!RollUps.IsUp(on.Fence) && on.Fence.Source != FenceSource.Search && x >= r.X && x < r.X + r.W && y >= r.Y && y < r.Y + r.H)
             {
                 Scroll(on.Widget.Id, delta > 0 ? -1 : 1, surface);
                 return true;
@@ -546,8 +574,8 @@ internal sealed partial class AppHost : IDesktopFences
             return NoFences.NewFenceCells;
         }
 
-        var (title, box) = FenceCells.InContent(screen, FenceCells.Box(at.Fence.Fence, screen));
-        return new FenceCellsDip(title, box, FenceCells.InContent(screen, FenceCells.Gap(at.Fence.Fence, screen, FenceCells.GroundOf(at.Fence.Widget))).Box);
+        var (title, box) = FenceCells.InContent(screen, at.Fence.Fence);
+        return new FenceCellsDip(title, box, FenceCells.GapInContent(screen, at.Fence.Fence, FenceCells.GroundOf(at.Fence.Widget)));
     }
 
     /// <summary>[S-13008] [S-19950] A new fence's icon box on the widget grid of <paramref name="screen"/>, in the layout's DIPs: its own item size, not the desktop's.</summary>
@@ -559,8 +587,8 @@ internal sealed partial class AppHost : IDesktopFences
         }
 
         // [S-20210] With the block each stands from the next where a new fence is Transparent (the app-wide look).
-        var box = FenceCells.InContent(screen, FenceCells.Box(fence, screen)).Box;
-        var gap = FenceCells.InContent(screen, FenceCells.Gap(fence, screen, WidgetGrounds.Of(WidgetGrounds.AppWide, new FillChoice(), null))).Box;
+        var box = FenceCells.InContent(screen, fence).Box;
+        var gap = FenceCells.GapInContent(screen, fence, WidgetGrounds.Of(WidgetGrounds.AppWide, new FillChoice(), null));
         return new SizeDip(box.Width + gap.Width, box.Height + gap.Height);
     }
 

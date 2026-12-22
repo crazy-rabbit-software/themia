@@ -130,7 +130,7 @@ internal sealed partial class FenceView
 
     /// <summary>
     /// [S-13976] [S-19950] A cell in the fence's item style, laid as a desktop icon of that style is: the name under the icon or
-    /// beside it; in icon only no name in the cell, the tip says it (a fence's own cells have no name on hover);
+    /// beside it; [S-20169] in icon only no name, neither in the cell nor in a tip (owner, 2026-12-22, WR-145);
     /// [S-19957] in a List a row. The name's width is its box's as laid (<c>Layout</c>).
     /// </summary>
     private static void LayCell(Cell cell, DesktopLook look)
@@ -143,9 +143,7 @@ internal sealed partial class FenceView
         cell.Name.TextAlignment = DesktopCellLayout.NameAlignment(layout);
         cell.Name.HorizontalAlignment = beside ? HorizontalAlignment.Left : HorizontalAlignment.Center;
         cell.Name.VerticalAlignment = beside ? VerticalAlignment.Center : VerticalAlignment.Top;
-        var overhangs = DesktopCell.NameOverhangs(layout);
-        cell.Name.Visibility = overhangs ? Visibility.Collapsed : Visibility.Visible;
-        ToolTipService.SetToolTip(cell.Root, overhangs ? cell.Item?.Name : null);
+        cell.Name.Visibility = DesktopCell.NameOverhangs(layout) ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void DropCell(Cell cell)
@@ -186,6 +184,23 @@ internal sealed partial class FenceView
         }
 
         return icon.LoadAsync(() => _host.DesktopItems.IconAsync(cell.Item, pixels));
+    }
+
+    /// <summary>[S-20166] An item's icon in the rolled-up title bar's overview, as the desktop draws it.</summary>
+    private IconSlot OverviewIcon(DesktopItem item, double side)
+    {
+        var icon = new IconSlot(side);
+        var pixels = DesktopIconPixels.For(side, XamlRoot?.RasterizationScale ?? 1.0);
+        if (_host.DesktopItems.TryIcon(item, pixels, out var cached) && cached is not null)
+        {
+            icon.Show(cached);
+        }
+        else
+        {
+            _ = icon.LoadAsync(() => _host.DesktopItems.IconAsync(item, pixels));
+        }
+
+        return icon;
     }
 
     /// <summary>[S-5602] Every cell's look: a search's own selection, a picture's set one.</summary>

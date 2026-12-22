@@ -22,13 +22,16 @@ namespace Themia.Core.Model;
 /// desktop.
 /// </para>
 /// </summary>
-public sealed class EmailConfig : WidgetConfig, IItemListLayout, IKitConfig, IInterests, IChoosesAccounts, Themia.Sdk.Parts.IHasDetails<EmailDetail>
+public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitConfig, IInterests, IChoosesAccounts, Themia.Sdk.Parts.IHasDetails<EmailDetail>
 {
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): a message's time is a text at the end.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
 
     /// <summary>[S-18840] The head's title as the user renamed it; empty: the kind's own word (root [S-18802]).</summary>
     public string Title { get; set; } = string.Empty;
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-16952] A table's column titles over its rows: the user's choice, never the height's.</summary>
     public bool ColumnTitles { get; set; } = true;
@@ -163,6 +166,7 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IKitConfig, IIn
     public override WidgetConfig Clone() => new EmailConfig
     {
         Title = Title,
+        Head = Head.Clone(),
         ColumnTitles = ColumnTitles,
         HiddenDetails = [.. HiddenDetails ?? []],
         Style = Style,

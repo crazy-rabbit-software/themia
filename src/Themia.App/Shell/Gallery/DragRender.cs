@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
@@ -386,7 +387,7 @@ internal static class DragRender
         var wide = FenceGrid.MinAcross(DesktopCell.Grid(size)) == 1 ? 1 : 3;
         Fence(Cells(1 + across, 1, wide * box.W, (title / (double)rows) + (FenceGrid.RowsOf(6, wide) * box.H)), 6, ["document", "selected", "hover", "twoWords", "link", "selected"], _ => { });
         Icon(Cells(1 + ((wide + 1) * across), 1 + title, 0, 0), "document");
-        Fence(Cells(2 + ((wide + 2) * across), 1, wide * box.W, 0), 6, ["document"], f => f.RolledUp = true);
+        Fence(Cells(2 + ((wide + 2) * across), 1, wide * box.W, 0), 6, ["document"], f => RollUps.Roll(f.Head, up: true));
         Fence(Cells(2 + ((wide + 2) * across), 1 + (2 * title), wide * box.W, (title / (double)rows) + (2 * box.H)), 20, ["document", "folder", "link", "twoWords", "longName"], f => f.Scroll = 1);
         var layout = view.Layouts.Single();
         foreach (var on in DesktopFences.On(layout))
