@@ -1,12 +1,10 @@
 {
   "$englishOnly": [
-    "alarm.menu.nameTooLong",
-    "alarm.menu.timeRefused"
+    "alarm.menu.nameTooLong"
   ],
   "alarm.desc": "Rings at a time you set, once or on chosen days",
   "alarm.label": "Alarm",
   "alarm.menu.nameTooLong": "At most {max} characters",
-  "alarm.menu.timeRefused": "Type a time such as 07:30, 19:30 or 7:30 pm",
   "alarm.settings.namePlaceholder": "Name (optional)",
   "alarm.settings.name.label": "Name",
   "alarm.settings.on.label": "Switched on",

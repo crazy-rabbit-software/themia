@@ -20,7 +20,7 @@ namespace Themia.App.Shell.Config;
 /// </summary>
 internal static class AlarmMenu
 {
-    /// <summary>The steps the volume offers as dots: 0 to 100 in tens.</summary>
+    /// <summary>The volume's step: 0 to 100 in tens.</summary>
     private const int VolumeStep = 10;
 
     public static void Lines(WidgetMenuLines menu, AlarmConfig alarm) => Lines(menu, alarm, RegionFormat.Current.WeekStart);
@@ -34,20 +34,9 @@ internal static class AlarmMenu
         var locale = Strings.Current;
 
         // When it rings: the time, the days and whether it is set at all.
-        // [S-4621] Typed ([S-3738]), in either clock; the line shows it in the language's.
-        // [S-2332] Typed in place in its box.
-        menu.Lines.Add(new SettingsAsk(AlarmStr.Alarm_Settings_Time_Label.Text(), AlarmStr.Alarm_Settings_Time_Label.Text(), AlarmModule.Glyph, "07:30", AlarmTimes.Text(AlarmTimes.Minutes(alarm.Time)), typed => TypedTime.TimeOfDay(typed) is null ? AlarmStr.Alarm_Menu_TimeRefused.Text() : null, typed =>
-            {
-                if (TypedTime.TimeOfDay(typed) is { } minutes && AlarmTimes.Text(minutes) != alarm.Time)
-                {
-                    alarm.Time = AlarmTimes.Text(minutes);
-                    menu.Save();
-                }
-            })
-        {
-            AllowEmpty = false,
-            Value = AlarmWords.Time(locale, alarm.Plan),
-        });
+        // [S-4621] [S-20380] Typed in either clock or picked, in one row ([S-20124]); stored as the file writes it.
+        menu.Lines.Add(menu.Time(AlarmModule.Glyph, AlarmStr.Alarm_Settings_Time_Label.Text(), TimeOnly.MinValue.AddMinutes(AlarmTimes.Minutes(alarm.Time)),
+            time => alarm.Time = AlarmTimes.Text((time.Hour * 60) + time.Minute)));
 
         menu.Lines.Add(Days(menu, alarm, locale, weekStart));
         menu.Lines.Add(menu.Toggle(Glyphs.Bell, AlarmStr.Alarm_Settings_On_Label.Text(), alarm.On, on => alarm.On = on));
@@ -71,7 +60,7 @@ internal static class AlarmMenu
         // [S-6074] The volume only while a sound is chosen; choosing one builds the menu again.
         if (alarm.Offers(SoundSetting.Volume))
         {
-            menu.Lines.Add(menu.Number(Glyphs.Volume, AlarmStr.Alarm_Settings_Volume_Label.Text(),
+            menu.Lines.Add(menu.Slider(Glyphs.Volume, AlarmStr.Alarm_Settings_Volume_Label.Text(),
                 alarm.EffectiveVolume, 0, 100, VolumeStep, Percent,
                 value =>
                 {
@@ -80,9 +69,9 @@ internal static class AlarmMenu
                 }));
         }
 
-        menu.Lines.Add(menu.Number(Glyphs.Timer, AlarmStr.Alarm_Settings_Snooze_Label.Text(),
-            Math.Clamp(alarm.SnoozeMinutes, AlarmConfig.MinSnooze, AlarmConfig.MaxSnooze), AlarmConfig.MinSnooze, AlarmConfig.MaxSnooze, 1,
-            Minutes, value => alarm.SnoozeMinutes = value));
+        menu.Lines.Add(menu.Duration(Glyphs.Timer, AlarmStr.Alarm_Settings_Snooze_Label.Text(),
+            Math.Clamp(alarm.SnoozeMinutes, AlarmConfig.MinSnooze, AlarmConfig.MaxSnooze), AlarmConfig.MinSnooze, AlarmConfig.MaxSnooze, 1, DurationUnit.Minutes,
+            value => alarm.SnoozeMinutes = value));
 
         // [S-4627] Said where alarms are set: they ring only while Themia runs.
         menu.Lines.Add(SettingsLine.Separator);
@@ -118,8 +107,6 @@ internal static class AlarmMenu
             : null;
 
     private static string Percent(int value) => string.Create(CultureInfo.InvariantCulture, $"{value}%");
-
-    private static string Minutes(int minutes) => $"{minutes}{Str.WidgetsC_Pomodoro_MinutesUnit.Text()}";
 
     /// <summary>Played once, not looped: a choice made by ear, and the single-flight player stops it at the next.</summary>
     private static void PreviewRing(AlarmConfig alarm)
