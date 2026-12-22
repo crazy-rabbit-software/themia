@@ -42,6 +42,6 @@ public partial class HeadGuardTests
             .Select(m => Path.GetFileName(m)!.Replace("Themia.Widget.", string.Empty, StringComparison.Ordinal))
             .ToList();
 
-        Assert.Superset(new HashSet<string> { "Contacts", "Email", "Fence", "Folder", "Tasks" }, headed.ToHashSet());
+        Assert.Superset(new HashSet<string> { "Calendar", "Contacts", "Email", "Fence", "Folder", "Notes", "Scratchpad", "Tasks" }, headed.ToHashSet());
     }
 }
