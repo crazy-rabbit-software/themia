@@ -1,4 +1,5 @@
 using Themia.Sdk;
+using Themia.Sdk.Items;
 
 namespace Themia.Core.Model;
 
@@ -26,7 +27,7 @@ public interface IHoldsDesktopItems
     /// </summary>
     bool RolledUp { get; set; }
 
-    /// <summary>[S-13043] The first row of its items its body shows (whole rows: its cells stay on the grid); 0 for the top.</summary>
+    /// <summary>[S-13043] The first row of its items its body shows (whole rows: its cells stay on the grid), [S-19958] in a Horizontal list the first item; 0 for the start.</summary>
     int Scroll { get; set; }
 
     /// <summary>[S-13013] Its standing sort: the order it shows its items in; null for the order they were put in (a drop's place kept).</summary>
@@ -43,6 +44,12 @@ public interface IHoldsDesktopItems
 
     /// <summary>[S-19950] The size its items are drawn at: its own, never the desktop's.</summary>
     DesktopIconSize IconSize { get; set; }
+
+    /// <summary>[S-19957] The kind of list its items stand in: List, RowList (the Horizontal list) or Grid; any other is drawn as a Grid.</summary>
+    ItemStyle Style { get; set; }
+
+    /// <summary>[S-19957] A List's density: its rows' height and their icons' size.</summary>
+    ItemDensity Density { get; set; }
 
     /// <summary>[S-13023] A search fence's place, recency and count (its rules are <see cref="Rules"/>).</summary>
     FenceQuery Query { get; set; }

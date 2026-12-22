@@ -20,9 +20,15 @@ public static class FenceCells
     /// <summary>
     /// [S-19950] One icon box of <paramref name="config"/>'s fence on <paramref name="screen"/>, as fractions: the cell of its
     /// own item size and style in whole grid cells (<see cref="DesktopGrid.IconSize"/>), whatever the desktop's icons are.
+    /// [S-19957] A List's row is stretched across the body (<see cref="Of"/>), so any whole grid cells are a width of it: its
+    /// box here is one grid cell wide.
     /// </summary>
     public static (double W, double H) Box(IHoldsDesktopItems config, ScreenMetrics screen)
-        => DesktopGrid.IconSize(DesktopLook.Of(config).Cell, screen);
+    {
+        var look = DesktopLook.Of(config);
+        var box = DesktopGrid.IconSize(look.Cell, screen);
+        return look.IsRow && screen.IsUsable ? (1 / (double)GridGeometry.GridDims(screen).Cols, box.H) : box;
+    }
 
     /// <summary>
     /// [S-13040] The body of the fence at <paramref name="fence"/> as cells of its own box (<see cref="Box"/>), from its
@@ -33,7 +39,7 @@ public static class FenceCells
         ArgumentNullException.ThrowIfNull(config);
         var box = Box(config, screen);
         var title = TitleHeight(screen);
-        return new FenceGrid.Layout(fence.X, fence.Y + title, fence.W, config.RolledUp ? 0 : Math.Max(0, fence.H - title), box.W, box.H, Math.Max(0, config.Scroll));
+        return FenceGrid.Body(DesktopLook.Of(config).Kind, fence.X, fence.Y + title, fence.W, config.RolledUp ? 0 : Math.Max(0, fence.H - title), box.W, box.H, Math.Max(0, config.Scroll));
     }
 
     /// <summary>

@@ -14928,6 +14928,18 @@ module's `FenceTests`.
   of the desktop's own, exactly where they stood ([S-13009]). Tests `FenceItemLookTests.S19953_`.
 - **[S-19954]** **A fence's item size and style are undone with its boxes** ([S-13010]: `WidgetShape.HeldLook`): its box and its
   icons' are made of them, so one never comes back without the other. Tests `LayoutsUndoTests.S19954_`.
+- **[S-19957]** **A fence stands its icons in a kind of list** (owner, 2026-12-22: "fences should also get this structure";
+  `IHoldsDesktopItems.Style`): a **Grid** of its icon boxes, a **List** or a **Horizontal list** ([S-19958]). In a List each icon is
+  one row as wide as the fence, at the item base's row height for the fence's density (60, 40, 30 on the default grid,
+  `IHoldsDesktopItems.Density`), its icon the density's lead and its name one line of Body beside it. It is still the desktop's
+  one path: the icon's own view draws the row (`DesktopLook.IsRow`, worn as [S-19951]), `FenceCells` states the cells,
+  `DesktopFences` lays, drops, scrolls and puts back as in a Grid. A List takes any whole grid cells as its width. The kind and
+  the density are undone with the boxes ([S-19954]). An icon dragged out keeps the row's look until it is let go. Tests
+  `FenceItemLookTests.S19957_`, `LayoutsUndoTests.S19954_`; `--check desk-select --fence list`.
+- **[S-19958]** **A fence's Horizontal list is one line** of its icon boxes, never a second whatever its height
+  (`FenceGrid.Layout.Line`): more items than its width holds, the wheel walks it sideways an item a notch (`Scroll` counts
+  items there), whole boxes always, its thumb along the foot. Tests `FenceItemLookTests.S19958_`; `--check desk-select --fence
+  horizontal`.
 - **[S-13043]** **A fence scrolls by whole rows**: more items than its body shows, it shows whole rows from its `Scroll`
   (the view's, [S-19610]: each layout shows it clamped between the top and its own box's last row, and no lay writes it, so
   a fence larger on one layout never stops the scroll on a smaller one; a notch moves it a row from the row the layout

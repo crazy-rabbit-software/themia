@@ -17,8 +17,8 @@ namespace Themia.Widget.DesktopItem;
 /// </summary>
 internal sealed partial class DesktopItemView : IWidgetOverhang
 {
-    /// <summary>[S-13970] The icon layout this view is drawn in (<see cref="DesktopLook.Of(IDesktopItemConfig)"/>): the one when it last rendered.</summary>
-    private DesktopIconLayout _layout = DesktopCell.CurrentLayout;
+    /// <summary>[S-13970] Where the name stands in the look this view is drawn in: the icon layout, [S-19957] beside the icon in a List's row.</summary>
+    private DesktopIconLayout NamePlace => _look.Drawn;
 
     /// <summary>[S-13975] What the view draws past its cell, in its own DIPs from its top-left: icon only's name, or its rename box.</summary>
     private readonly Canvas _overhang = new();
@@ -56,19 +56,19 @@ internal sealed partial class DesktopItemView : IWidgetOverhang
     }
 
     /// <summary>
-    /// [S-5593] [S-13971] The icon's square at <paramref name="size"/> and the icon and its name laid out for
-    /// <paramref name="layout"/>: the cell is the host's to size ([S-11204]).
+    /// [S-5593] [S-13971] The icon's square at <paramref name="look"/>'s size and the icon and its name laid out for its icon
+    /// layout, [S-19957] or as a List's row: the cell is the host's to size ([S-11204]).
     /// </summary>
-    private void Relook(DesktopIconSize size, DesktopIconLayout layout)
+    private void Relook(DesktopLook look)
     {
-        _size = size;
-        _layout = layout;
-        var icon = DesktopCell.Icon(size);
-        _cell.Icon.Side = icon;
+        _look = look;
+        var layout = look.Drawn;
+        _cell.Icon.Side = look.IconSide;
 
         // [S-5601] [S-13973] The icon over its name, or beside it, or (icon only) alone in the cell, its name on the plate
         // under it, past the cell.
-        DesktopCellLayout.Arrange(_cell.Stack, layout);
+        DesktopCellLayout.Arrange(_cell.Stack, look);
+        _name.Step(look.NameType);
         (_name.Parent as Panel)?.Children.Remove(_name);
         var overhangs = DesktopCell.NameOverhangs(layout);
         _name.Alignment = DesktopCellLayout.NameAlignment(layout);
@@ -80,6 +80,7 @@ internal sealed partial class DesktopItemView : IWidgetOverhang
         if (_box is { } box)
         {
             (box.Parent as Panel)?.Children.Remove(box);
+            box.FontSize = look.NameType.FontSize;
             LayBox(box);
             BoxHost.Children.Add(box);
         }
@@ -93,11 +94,11 @@ internal sealed partial class DesktopItemView : IWidgetOverhang
     /// </summary>
     private void PlaceOverhang()
     {
-        var width = DesktopCell.NameWidth(_size, DesktopIconLayout.IconOnly, 0) + (2 * FamilySpace.S1);
-        var cell = ActualWidth > 0 ? ActualWidth : DesktopCell.Width(_size, DesktopIconLayout.IconOnly);
+        var width = DesktopCell.NameWidth(_look.Size, DesktopIconLayout.IconOnly, 0) + (2 * FamilySpace.S1);
+        var cell = ActualWidth > 0 ? ActualWidth : DesktopCell.Width(_look.Size, DesktopIconLayout.IconOnly);
         _hang.Width = width;
         Canvas.SetLeft(_hang, (cell - width) / 2);
-        Canvas.SetTop(_hang, DesktopCell.HoverNameTop(_size, ActualHeight));
+        Canvas.SetTop(_hang, DesktopCell.HoverNameTop(_look.Size, ActualHeight));
     }
 
     /// <summary>
@@ -107,26 +108,26 @@ internal sealed partial class DesktopItemView : IWidgetOverhang
     private void PaintName(bool focused)
     {
         var renaming = _box is not null;
-        var overhangs = DesktopCell.NameOverhangs(_layout);
-        var shows = DesktopCell.ShowsName(_layout, _hovered || LinkedElsewhere, focused, renaming);
+        var overhangs = DesktopCell.NameOverhangs(NamePlace);
+        var shows = DesktopCell.ShowsName(NamePlace, _hovered || LinkedElsewhere, focused, renaming);
         _name.Visibility = renaming ? Visibility.Collapsed : Visibility.Visible;
         _plate.Visibility = renaming ? Visibility.Collapsed : Visibility.Visible;
         _hang.Visibility = overhangs && shows ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>[S-5607] [S-13974] Where the rename box stands: in the name's place, in the cell or (icon only) on the plate's column past it.</summary>
-    private Panel BoxHost => DesktopCell.NameOverhangs(_layout) ? _hang : _cell.Stack;
+    private Panel BoxHost => DesktopCell.NameOverhangs(NamePlace) ? _hang : _cell.Stack;
 
     /// <summary>[S-5607] [S-13973] The rename box laid out as the name it edits: centred under the icon, or from its start beside it.</summary>
     private void LayBox(TextBox box)
     {
-        switch (_layout)
+        switch (NamePlace)
         {
             case DesktopIconLayout.Beside:
                 box.TextAlignment = TextAlignment.Left;
                 box.HorizontalAlignment = HorizontalAlignment.Left;
                 box.VerticalAlignment = VerticalAlignment.Center;
-                box.Width = DesktopCell.NameWidth(_size, _layout, ActualWidth);
+                box.Width = _look.NameWidth(ActualWidth);
                 box.Margin = default;
                 break;
             case DesktopIconLayout.IconOnly:

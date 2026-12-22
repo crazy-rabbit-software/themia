@@ -54,8 +54,11 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
 
     private readonly IWidgetHost _host;
 
-    /// <summary>[S-5593] The desktop's icon size this view is drawn at: the one in force when it last rendered.</summary>
-    private DesktopIconSize _size = DesktopCell.Current;
+    /// <summary>
+    /// [S-5593] [S-13970] The look this view is drawn in, the one when it last rendered (<see cref="DesktopLook.Of(IDesktopItemConfig)"/>):
+    /// the desktop's icon size and layout, [S-19951] its fence's while one holds it, [S-19957] a row in a fence's List.
+    /// </summary>
+    private DesktopLook _look = DesktopLook.Desktop;
     private readonly WallpaperLabel _name = new(FamilyType.Caption);
 
     /// <summary>
@@ -90,7 +93,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     public DesktopItemView(IWidgetHost host)
     {
         _host = host;
-        _cell = new FileIconCell(this, SelectionLook.DesktopIcon, DesktopCell.Icon(_size));
+        _cell = new FileIconCell(this, SelectionLook.DesktopIcon, _look.IconSide);
 
         // [S-5564] A picture decoded after it was set (a file, a site's icon) is drawn only now: the ghost's copy follows.
         _cell.Icon.Image.ImageOpened += (_, _) => KeepDragIcon();
@@ -105,13 +108,13 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
 
             // [S-5614] The name wraps in the box as it is drawn (its whole grid cells; the view keeps the card's box,
             // ApplyCorners), not the cell's own width.
-            _name.TextMaxWidth = DesktopCell.NameWidth(_size, _layout, args.NewSize.Width);
-            if (_box is not null && _layout == DesktopIconLayout.Below)
+            _name.TextMaxWidth = _look.NameWidth(args.NewSize.Width);
+            if (_box is not null && NamePlace == DesktopIconLayout.Below)
             {
                 _box.Width = _name.TextMaxWidth;
             }
         };
-        Relook(_size, _layout);
+        Relook(_look);
 
         // Clear, not null: the empty part of the cell takes the press too.
         Background = Fluent.Clear();
@@ -269,7 +272,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>The listing, the selection, a rename box or a drag's target changed: a desktop item may have a new name or icon, and both sources a new look.</summary>
     private void OnDeskChanged()
     {
-        if (Own && new DesktopLook(_size, _layout) == DesktopLook.Of(_config))
+        if (Own && _look == DesktopLook.Of(_config))
         {
             Paint();
             SyncBox();
@@ -498,15 +501,14 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         // the icon is asked at its pixels below.
         // [S-19951] A fence's icon wears its fence's own instead.
         var look = DesktopLook.Of(_config);
-        if (new DesktopLook(_size, _layout) != look)
+        if (_look != look)
         {
-            Relook(look.Size, look.Layout);
+            Relook(look);
         }
 
-        var fit = DesktopCell.Fit(_size, _layout, _config.LabelLines);
         _name.Text = ShownName;
-        _name.MaxLines = fit.Lines;
-        _name.TextMaxWidth = DesktopCell.NameWidth(_size, _layout, ActualWidth);
+        _name.MaxLines = look.NameLines(_config.LabelLines);
+        _name.TextMaxWidth = _look.NameWidth(ActualWidth);
         BuildIcon();
         PaintHealth();
         SyncBox();
@@ -546,7 +548,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
             MinHeight = 0,
             MinWidth = 0,
             Padding = new Thickness(FamilySpace.S1, 0, FamilySpace.S1, 0),
-            FontSize = FamilyType.Caption.FontSize,
+            FontSize = _look.NameType.FontSize,
         };
 
         // [S-13973] [S-13974] Where the name stands in the icon layout: under the icon, beside it, or past the cell.

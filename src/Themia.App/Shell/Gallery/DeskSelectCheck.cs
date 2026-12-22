@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Windows.Foundation;
 
 namespace Themia.App.Shell.Gallery;
@@ -50,7 +51,7 @@ internal static partial class DeskSelectCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "desk-select",
-        "<out.txt> [--locked] [--twice] [--glass] [--icon-layout below|beside|icononly] [--live]",
+        "<out.txt> [--locked] [--twice] [--glass] [--icon-layout below|beside|icononly] [--fence grid|list|horizontal] [--live]",
         """
         the locked desktop's one selection through a real host and surface, PASS or FAIL [S-12954]: the host's gestures
         (Ctrl+press on every card, a band, a click, Ctrl+click and Shift+click on two desktop items of one name [S-5510]),
@@ -66,6 +67,7 @@ internal static partial class DeskSelectCheck
         --twice      a second display left of it, the user's twin on its view too [S-5540]
         --glass      Liquid glass
         --icon-layout below|beside|icononly   the desktop's icon layout the icons and ghosts are drawn in [S-13970]
+        --fence grid|list|horizontal   the fence's kind of list [S-19957] [S-19958]
         --live       real input instead (SendInput: the pointer, Ctrl, Shift, the arrows, Ctrl+A), the stand-in display on the
                      primary screen over every window: it moves the user's real mouse [S-11879]
         """,
@@ -81,6 +83,15 @@ internal static partial class DeskSelectCheck
         {
             throw run.Usage($"--icon-layout {asked}: below, beside or icononly");
         }
+
+        // [S-19957] The kind of list the fence stands its icons in: the same moves into, in and out of it.
+        var fenceKind = run.Option("--fence") switch
+        {
+            null or "grid" => ItemStyle.Grid,
+            "list" => ItemStyle.List,
+            "horizontal" => ItemStyle.RowList,
+            var other => throw run.Usage($"--fence {other}: grid, list or horizontal"),
+        };
 
         var (locked, live, twice, glass) = (run.Has("--locked"), run.Has("--live"), run.Has("--twice"), run.Has("--glass"));
         var report = new CheckReport(Scope, outPath);
@@ -133,6 +144,7 @@ internal static partial class DeskSelectCheck
 
             // [S-13046] The fence last in the view's paint order, as one made after its icons: an icon moved onto it stood under its body.
             var fenceWidget = items.First(i => i.Name == "fence").Widget;
+            ((IHoldsDesktopItems)fenceWidget.Config).Style = fenceKind;
             view.Layouts.Single().BringToFront(fenceWidget.Id);
             state.ShowViewOn(DisplayId, view.Id);
 

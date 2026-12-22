@@ -29,7 +29,11 @@ internal sealed class FenceFake : WidgetConfig, IHoldsDesktopItems
 
     public DesktopIconSize IconSize { get; set; }
 
-    public override WidgetConfig Clone() => new FenceFake { Items = [.. Items], Rules = Rules.Clone(), RolledUp = RolledUp, Scroll = Scroll, Sort = Sort, Name = Name, Source = Source, Query = Query.Clone(), IconLayout = IconLayout, IconSize = IconSize };
+    public Themia.Sdk.Items.ItemStyle Style { get; set; } = Themia.Sdk.Items.ItemStyle.Grid;
+
+    public Themia.Sdk.Items.ItemDensity Density { get; set; }
+
+    public override WidgetConfig Clone() => new FenceFake { Items = [.. Items], Rules = Rules.Clone(), RolledUp = RolledUp, Scroll = Scroll, Sort = Sort, Name = Name, Source = Source, Query = Query.Clone(), IconLayout = IconLayout, IconSize = IconSize, Style = Style, Density = Density };
 }
 
 /// <summary>[S-13000]..[S-13014] The fences' rules: membership, routing, the reconcile, making one, taking it away, load.</summary>

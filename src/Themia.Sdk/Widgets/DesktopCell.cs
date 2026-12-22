@@ -1,3 +1,5 @@
+using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk;
@@ -45,20 +47,59 @@ public enum DesktopIconLayout
 /// [S-19950] How a desktop icon is drawn: an icon size and an icon layout together. The desktop's for a free icon
 /// (<see cref="Desktop"/>), its fence's own for one a fence holds (owner, 2026-12-22, WR-123: "fences themselves should not
 /// follow the desktop icon size or style anymore. they should have their own.").
+/// <para>
+/// [S-19957] A fence is a list too ("fences should also get this structure."): in the kind List its icons are rows, the small
+/// icon and the name beside it at the item base's row sizes, so a fence's List reads as every other list. A Grid and a
+/// Horizontal list draw the icon cells.
+/// </para>
 /// </summary>
-public readonly record struct DesktopLook(DesktopIconSize Size, DesktopIconLayout Layout)
+/// <param name="Kind">The kind of list: <see cref="ItemStyle.List"/>, <see cref="ItemStyle.RowList"/> (the Horizontal list) or <see cref="ItemStyle.Grid"/>, the free desktop's.</param>
+/// <param name="Density">A List's density; Regular in any other kind, which has none.</param>
+public readonly record struct DesktopLook(DesktopIconSize Size, DesktopIconLayout Layout, ItemStyle Kind = ItemStyle.Grid, ItemDensity Density = ItemDensity.Regular)
 {
+    /// <summary>[S-19957] Whether an icon in it is a row of a List.</summary>
+    public bool IsRow => Kind == ItemStyle.List;
+
+    /// <summary>[S-19957] Where the name stands by the icon: the icon layout, in a row always beside it.</summary>
+    public DesktopIconLayout Drawn => IsRow ? DesktopIconLayout.Beside : Layout;
+
+    /// <summary>[S-5593] [S-19957] The icon's side: the icon size's, a row's its density's lead (36, 24, 16).</summary>
+    public double IconSide => IsRow ? ItemLayout.LeadSide(Density) : DesktopCell.Icon(Size);
+
+    /// <summary>[S-19957] The name's type: Caption in an icon cell, as Explorer's; Body in a row, as every item's title.</summary>
+    public TypeStep NameType => IsRow ? FamilyType.Body : FamilyType.Caption;
+
+    /// <summary>[S-19957] How many lines the name takes for an icon of <paramref name="lines"/> name lines: one in a row.</summary>
+    public int NameLines(int lines) => IsRow ? 1 : DesktopCell.Fit(Size, Layout, lines).Lines;
+
+    /// <summary>[S-13971] [S-19957] The width the name has in a cell drawn <paramref name="actualWidth"/> wide (not measured yet: the cell's own).</summary>
+    public double NameWidth(double actualWidth)
+        => IsRow
+            ? Math.Max(DesktopCell.MinNameWidth, (actualWidth > 0 ? actualWidth : Cell.Width) - (2 * FamilySpace.Inset) - IconSide - FamilySpace.GlyphGap)
+            : DesktopCell.NameWidth(Size, Layout, actualWidth);
+
+    /// <summary>[S-11204] An icon's own cell in it for <paramref name="lines"/> name lines.</summary>
+    public SizeDip CellOf(int lines) => IsRow ? Cell : DesktopCell.Size(Size, Layout, lines);
+
     /// <summary>The desktop's own, in force now (<see cref="DesktopCell.Current"/>, <see cref="DesktopCell.CurrentLayout"/>): every free icon's.</summary>
     public static DesktopLook Desktop => new(DesktopCell.Current, DesktopCell.CurrentLayout);
 
-    /// <summary>[S-13971] The icon grid's cell in it: an icon with both name lines.</summary>
-    public SizeDip Cell => DesktopCell.Grid(Size, Layout);
+    /// <summary>
+    /// [S-13971] The icon grid's cell in it: an icon with both name lines. [S-19957] A row's is as tall as the item base's at its
+    /// density (60, 40, 30 on the grid) and a list's least wide; the fence stretches it across its body.
+    /// </summary>
+    public SizeDip Cell => IsRow ? new(ItemLayout.LeastWidth, ItemLayout.RowNatural(Density)) : DesktopCell.Grid(Size, Layout);
 
     /// <summary>[S-19950] The look <paramref name="fence"/> gives the icons it holds.</summary>
     public static DesktopLook Of(Themia.Core.Model.IHoldsDesktopItems fence)
     {
         ArgumentNullException.ThrowIfNull(fence);
-        return new(fence.IconSize, fence.IconLayout);
+        return fence.Style switch
+        {
+            ItemStyle.List => new(fence.IconSize, fence.IconLayout, ItemStyle.List, fence.Density),
+            ItemStyle.RowList => new(fence.IconSize, fence.IconLayout, ItemStyle.RowList),
+            _ => new(fence.IconSize, fence.IconLayout),
+        };
     }
 
     /// <summary>[S-19951] The look <paramref name="icon"/> is drawn in: its fence's while one holds it, else the desktop's.</summary>

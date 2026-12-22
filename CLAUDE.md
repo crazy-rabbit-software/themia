@@ -69,7 +69,7 @@ Themia.exe --render drag <outDir>   # the locked desktop: a move with its local 
            # size, a mixed lasso selection (icons and cards), several cards selected and moved (the frame's corners,
            # drag-group-*, drag-groupmove-*, [S-14310]), both themes [S-11874]..[S-11879]; --icon-layout below|beside|icononly
            # instead: that layout's icons and fences at medium and large [S-13970]..[S-13976]
-Themia.exe --check desk-select <out.txt> [--locked] [--live] [--twice] [--glass] [--icon-layout below|beside|icononly]   # the locked
+Themia.exe --check desk-select <out.txt> [--locked] [--live] [--twice] [--glass] [--icon-layout below|beside|icononly] [--fence grid|list|horizontal]   # the locked
            # desktop's one selection through a real host and surface: --live drives it with real input (SendInput, over every
            # window), PASS or FAIL [S-12954]; host-level it also moves an icon into the fence and one on the free desktop, drawn
            # mid-move to <out>.move-fence.png / .move-free.png [S-13046], and two icons on the free desktop and into the fence,
@@ -581,7 +581,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   [S-10900]..[S-10920]; owner, 2026-11-19: "the fence should basically just be a helper to align the icon on the
   underlying engine without this transition in between"): a fence is a widget whose config holds real desktop items by key
   (`IHoldsDesktopItems`), a **region of the desktop's grid**: its title bar is grid rows, its body whole icon boxes of its **own**
-  item size and style, never the desktop's icon size or layout ([S-19950], WR-123; its icons wear them, `DesktopLook.Of`), and
+  item size and style, never the desktop's icon size or layout ([S-19950], WR-123; its icons wear them, `DesktopLook.Of`; in a List each is a row as wide as the fence, in a Horizontal list
+  one line, [S-19957], [S-19958]), and
   each item it holds is the desktop's own icon (its item widget on that view) laid on a cell of the body by
   `DesktopFences.Lay` in every `Mutate` (`AppHost.LayFences`). It draws no item of its own (only a search's files and a
   picture's items, in the same cells, `FenceGrid.Layout`). An icon moved into, inside or out of a fence is the desktop's one

@@ -254,5 +254,15 @@ public sealed class LayoutsUndoTests
         Assert.Equal(UndoAction.Change, history.Redo(state));
         Assert.Equal((DesktopIconSize.Large, DesktopIconLayout.Beside), (config.IconSize, config.IconLayout));
         Assert.Equal(after, (view.OnlyLayout().Find(fence.Id)!.Rect, view.OnlyLayout().Find(icon)!.Rect));
+
+        // [S-19957] Its kind of list too, with a List's density.
+        (config.Style, config.Density) = (Themia.Sdk.Items.ItemStyle.List, Themia.Sdk.Items.ItemDensity.Dense);
+        DesktopFences.Lay(view.OnlyLayout(), screen);
+        Assert.True(history.Commit(state, UndoAction.Change));
+        Assert.Equal(UndoAction.Change, history.Undo(state));
+        Assert.Equal((Themia.Sdk.Items.ItemStyle.Grid, after.Item2), (config.Style, view.OnlyLayout().Find(icon)!.Rect));
+        config.Density = Themia.Sdk.Items.ItemDensity.Compact;
+        Assert.Equal(UndoAction.Change, history.Redo(state));
+        Assert.Equal((Themia.Sdk.Items.ItemStyle.List, Themia.Sdk.Items.ItemDensity.Dense), (config.Style, config.Density));
     }
 }
