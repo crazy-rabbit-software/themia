@@ -51,6 +51,10 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IStyled, ILi
     /// <inheritdoc />
     public FenceQuery Query { get; set; } = new();
 
+    /// <summary>[S-20389] Whether the standing sort is offered: not for a search's files, which come newest first.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool OffersSort => Source != FenceSource.Search;
+
     /// <summary>[S-19957] The kind of list its items stand in (owner, 2026-12-22, WR-123: "fences should also get this structure."): the Grid on a new fence and one stored without it.</summary>
     public ItemStyle Style { get; set; } = ItemStyle.Grid;
 
