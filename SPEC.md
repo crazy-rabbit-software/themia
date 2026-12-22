@@ -2642,7 +2642,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   in the one slot (`PageView.IconSlot`; `ShellMetrics.Page.IconSlot`, `IconGlyph`): a glyph drawn at 16 (Karpo's
   `PanelMetrics.Icon`) whatever size it was built at, a picture larger than the 16 slot scaled down into it, never cut.
   A widget's entries build their glyph for a menu (`ItemMenu.IconFor`: WinUI's FontIcon at its 20, which a menu's own
-  icon slot scales), and the page stood it in a fixed 16 box: every widget's Settings tab and the page of several showed
+  icon slot scales), and the page stood it in a fixed 16 box: every widget's Content tab and the page of several showed
   their icons cut 4 off the end and 2 off the top and the foot (Place, Timezone, Rows, Volume, Sound, Date, ...); an
   option's glyph stood at 20 beside 16 ones. Checked on the pictures: any render with `--icon-census` writes beside each
   PNG the icons it drew with their boxes, and `scripts/icon-clip-check.py` measures their ink on the picture and names
@@ -2702,29 +2702,35 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-2345]** **Three tabs** (owner, 2026-11-15: "the appearance in the widget settings should get an own tab"; 2026-12-11,
   WR-74: "style should get an own tab in the settings everywhere ... style should be the second tab";
   Karpo's tab strip, §592, WinUI's SelectorBar; `SelectionPage.Tabs`, `PageTabButton`):
-  under the header card a strip of **Settings** (the link to an entered member's group, What it shows, For all of
-  them, Header), **Style** where the selection has looks to choose ([S-2378]) and **Appearance** (the Appearance
+  under the header card a strip of **Content** (the link to an entered member's group, What it shows, For all of
+  them, Header), **Layout** where the selection has looks to choose ([S-2378]) and **Appearance** (the Appearance
   section, its heading the tab's words so not said twice), in that order, the
   chosen tab's sections under it; the strip 8 under the header card and 8 over the cards. A tab with nothing on it is
   not there (a widget with no lines of its own and one look has Appearance alone, no strip); several widgets sharing
   nothing have their look alone, no strip. The tab chosen is kept while the page lives;
   a way in (`RequestSettings`, Set up) lands on the tab its section stands on. Renders `select-<theme>-one-appearance`,
   `-many-appearance`, `-group`, `-group-appearance`. Tests `EditBarLayoutTests.S2345_`.
-- **[S-2378]** **The Style tab** (owner, 2026-12-11, WR-74: "style should get an own tab in the settings everywhere and
+- **[S-19920]** **The tabs read Content, Layout, Appearance** (owner, 2026-12-22: "content layout appearance is better. use
+  this."; until then Settings, Style, Appearance): on every widget's page and the page of several, words of their own
+  (`editBar.page.contentTab`, `editBar.page.layoutTab`; `SelectionPage.TabTitle`). The words alone changed: the code keeps
+  `SelectionTab.Settings` and `.Style`, and Style stays the word of the looks' pictures and of the base's line ([S-18686]).
+  The looks' section has its tab's words for a heading, so the page says them once. Tests `EditBarLayoutTests.S19920_`.
+- **[S-2378]** **The Layout tab** (called Style until [S-19920]; owner, 2026-12-11, WR-74:
+  "style should get an own tab in the settings everywhere and
   should show a preview of how the style would look for the specific widget. style should be the second tab"): every
   widget with looks to choose has it, second, and only those (`QuickSetOffer.HasLooks`, `SelectionPage.Sections`): a kind
   whose config is `IStyled` with two styles or more ([S-6007]), or a single-item kind whose look is its item's base
-  (`IItemBase.OffersBase`, [S-18645]: Row, Thin row, Tile; `QuickSetOffer.BaseKind`). A kind with one look has no Style tab,
+  (`IItemBase.OffersBase`, [S-18645]: Row, Thin row, Tile; `QuickSetOffer.BaseKind`). A kind with one look has no Layout tab,
   never an empty one. On it, every look as a picture of **this widget** in it ([S-2380]), its name under it, the look held
   marked; a click picks it, written exactly as the Style picker wrote it (`SelectionCommands.SetStyle`, the same refit;
   the base through the module's own base line, `ItemMenuLines.Base`). Under the pictures the lines that stood under the
-  Style picker (`StyleLines`: what the look held draws), unchanged. The Style picker and its lines are on the Style tab
-  alone, never on Settings as well ([S-3590]): Settings holds the widget's own lines, the base line taken out of them.
+  Style picker (`StyleLines`: what the look held draws), unchanged. The Style picker and its lines are on the Layout tab
+  alone, never on Content as well ([S-3590]): Content holds the widget's own lines, the base line taken out of them.
   Tests `EditBarLayoutTests.S2378_`.
-- **[S-2379]** **Style on the page of several** ([S-11754]): the Style tab stands where every widget selected is of one
+- **[S-2379]** **Style on the page of several** ([S-11754]): the Layout tab stands where every widget selected is of one
   kind with looks (`QuickSetOffer.StyleKind`, `.BaseKind`), and a pick sets every one of them; several kinds have none (a
   look means one thing for one kind only, [S-6007]). The pictures are the first selected widget's; none is marked while
-  they differ (Mixed). Their item base, a setting they share, is the Style tab's then (`SelectionModel.BaseRow`, written
+  they differ (Mixed). Their item base, a setting they share, is the Layout tab's then (`SelectionModel.BaseRow`, written
   through the shared line on every holder, [S-11751]), never under For all of them as well; for several kinds that share
   it, it stays under For all of them. Tests `EditBarLayoutTests.S2379_`, `SharedSettingsTests.S2379_`.
 - **[S-2380]** **The pictures of the looks** (`StyleGallery`): each look is a real card of the widget (`WidgetCard` on a
@@ -2733,12 +2739,12 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   (`SizeFit`), scaled down as one to fit its cell (never up, never stretched), centred, in the design as it stands. The
   cells are a wrapping grid of fixed cells (two across the 580 page; a gap at the end of a short row, never stretched),
   Windows' secondary card fill, the look's name under the picture; the held one an accent rim and its name strong. They
-  are built when the Style tab is drawn, never when the page opens, and go (cards detached, samples and ticker disposed)
+  are built when the Layout tab is drawn, never when the page opens, and go (cards detached, samples and ticker disposed)
   when another tab is drawn or the page closes; they never tick (their ticker held), take no keys or pointer of their
   own and write nothing (no store, clipboard or config of the user's: the cards are previews). Keys: Tab reaches the
   pictures, the arrows move between them, Enter or Space picks, as the page's other pickers. Renders
   `select-<theme>-styletab-clock`, `-styletab-stopwatch`, `-styletab-list`, `-styletab-base`, `-styletab-several`,
-  `-styletab-none` (no Style tab).
+  `-styletab-none` (no Layout tab).
 - **[S-2346]** **Every press on a flyout is the flyout's, and lands** (owner, 2026-11-15: "sometimes i cannot open a
   section in the configuration when a widget is behind it ... the mouse click does not reach the component"). The
   page was drawn again whenever the state changed (a widget's view writing its config, a line that finished reading,
@@ -4739,7 +4745,7 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
   enum's order). A part not offered is neither drawn nor on the page. A hidden part takes no room: the face closes up as it
   did when the part was a yes/no property.
 - **[S-19003]** **One page structure, one builder.** `PartLines.Add<TPart, TTable>(menu, config)` adds to the lines under the
-  looks (`WidgetMenuLines.StyleLines`: the Style tab where a kind has looks, the Settings tab where it has none) one card per
+  looks (`WidgetMenuLines.StyleLines`: the Layout tab where a kind has looks, the Content tab where it has none) one card per
   group that has a part the look offers, in `PartGroup`'s order (Content, Details, Progress, Controls: one closed set for every
   widget, its words and glyphs `PartGroups`'), each part a switch named by the table. No widget builds a part's switch by
   hand. The item lists keep their one reorderable checklist of parts (`ItemMenuLines.Parts`, [S-16672], [S-16950]) over the
@@ -11825,7 +11831,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
 - **[S-11754]** **Several selected**: the bar's entry is "2 × Clock" for several of one kind, "n widgets" for
   several kinds, with the kind's glyph or the apps glyph ([S-2341]). Their page (`SelectionPage.Of`,
   `SelectionKind.Several`): the header card with Cut, Copy and Remove, "n widgets" or "n × Kind" and the kinds under
-  it; then on the Settings tab For all of them ([S-11751]) and on the Appearance tab ([S-2345]) the shared
+  it; then on the Content tab For all of them ([S-11751]) and on the Appearance tab ([S-2345]) the shared
   appearance rows of [S-2342], set on every one. No title or header placement: a title names one widget.
 - **[S-11755]** **No widget alone** (owner, 2026-11-15: "the group should not show the individual widget in the
   settings, just the appearance settings and the combination of the settings that are shared"): the page of

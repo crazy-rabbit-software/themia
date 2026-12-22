@@ -228,21 +228,21 @@ public static class SelectionPage
         ];
     }
 
-    /// <summary>[S-2345] A tab's words.</summary>
+    /// <summary>[S-2345] [S-19920] A tab's words: Content, Layout, Appearance.</summary>
     public static string TabTitle(SelectionTab tab) => tab switch
     {
-        SelectionTab.Settings => Str.EditBar_Page_SettingsTab.Text(),
-        SelectionTab.Style => Str.Styles_Label.Text(),
+        SelectionTab.Settings => Str.EditBar_Page_ContentTab.Text(),
+        SelectionTab.Style => Str.EditBar_Page_LayoutTab.Text(),
         SelectionTab.Appearance => Str.Settings_Section_Appearance.Text(),
         _ => throw new ArgumentOutOfRangeException(nameof(tab), tab, "not a tab"),
     };
 
-    /// <summary>[S-2342] [S-11754] A section's heading.</summary>
+    /// <summary>[S-2342] [S-11754] A section's heading; one alone on its tab has the tab's words, which the page says once ([S-19920]).</summary>
     public static string Heading(SelectionSection section) => section switch
     {
         SelectionSection.Shows => Str.EditBar_Page_Shows.Text(),
         SelectionSection.Shared => Str.Groups_Page_Shared.Text(),
-        SelectionSection.Style => Str.Styles_Label.Text(),
+        SelectionSection.Style => Str.EditBar_Page_LayoutTab.Text(),
         SelectionSection.Appearance => Str.Settings_Section_Appearance.Text(),
         _ => throw new ArgumentOutOfRangeException(nameof(section), section, "not a section"),
     };
