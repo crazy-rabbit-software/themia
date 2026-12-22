@@ -83,7 +83,7 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
     /// <summary>[S-13713] The page lit as a drop target while desktop icons dragged over it would land on it.</summary>
     private readonly Border _dropMark = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private readonly ItemSelection _selection = new(DesktopItemKeys.Comparer);
-    private readonly TextBox _search;
+    private readonly SearchBox _search;
     private readonly IconGrid _icons = new();
 
     /// <summary>[S-13707] The icons' corner marks, as the desktop's icons show them in edit mode, over the icons.</summary>
@@ -136,16 +136,13 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         SelectionChrome.Paint(_dropMark, new SelectionCue(Selected: false, Hovered: false, DropTarget: true));
         Children.Add(_dropMark);
 
-        _search = new TextBox
+        // [S-20339] The one search box, as every other search's.
+        _search = new SearchBox(Str.Unplaced_Page_Search.Text())
         {
-            PlaceholderText = Str.Unplaced_Page_Search.Text(),
-            IsSpellCheckEnabled = false,
-            IsTextPredictionEnabled = false,
             Margin = new Thickness(0, 0, 0, P.HeadingGap),
             Visibility = Visibility.Collapsed,
         };
-        AutomationProperties.SetName(_search, Str.Unplaced_Page_Search.Text());
-        _search.TextChanged += (_, _) => Draw();
+        _search.Changed += _ => Draw();
         _stack.Children.Add(_search);
 
         // [S-13707] The icons on the page's own ground (owner, 2026-11-20: "make the background of the icons area the same as

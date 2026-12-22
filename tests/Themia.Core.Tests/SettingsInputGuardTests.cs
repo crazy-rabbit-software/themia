@@ -32,7 +32,6 @@ public sealed partial class SettingsInputGuardTests
     {
         ["src/Themia.App/Shell/LayoutEditorWindow.cs"] = "the app-layout editor, a window of its own: the widgets' stage (the desktop icon's lines open it)",
         ["src/Themia.Sdk.WinUI/Shell/FluentLayout.cs"] = "the app-layout editor's rows: goes with it",
-        [Pages + "UnplacedPageView.cs"] = "the unplaced icons' search: the Displays, Views and Accounts stage",
         [Pages + "WidgetGalleryView.Editor.cs"] = "the owner's layout editor in the gallery, Debug only: no stage, no setting",
         [Pages + "WidgetGalleryView.Review.cs"] = "the owner's widget review, Debug only: no stage, no setting",
     };
