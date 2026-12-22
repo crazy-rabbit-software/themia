@@ -472,7 +472,7 @@ internal static partial class EditBarRender
         [
             (clock, "one", null, null, null),
 
-            // [S-20051] Background, the last line of the second tab on every page: open on a clock's, a kind of one look's, and
+            // [S-20051] Background, the first line of the second tab on every page: open on a clock's, a kind of one look's, and
             // [S-20064] the Appearance tab of a widget on its card, Transparent, a Transparent list and several that differ.
             (clock, "ground-card", "tab:style" + TabThen + "ground", null, null),
             (clockBare, "ground-transparent", "tab:style" + TabThen + "ground", null, null),
