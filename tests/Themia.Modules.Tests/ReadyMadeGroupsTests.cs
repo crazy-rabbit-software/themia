@@ -323,7 +323,7 @@ public sealed class ReadyMadeGroupsTests
                 var box = recipe.Widgets[i].Box;
                 var sizing = SizeFit.Of(widgets[i].Config);
                 Assert.True(box.Height >= sizing.Min.Height - 1e-6 && box.Height <= sizing.Max.Height + 1e-6, $"{recipe.Id}: {recipe.Widgets[i].Kind} {box.Height} tall");
-                Assert.True(!sizing.KeepsHeight || Math.Abs(box.Height - sizing.Natural.Height) < 1e-6, $"{recipe.Id}: {recipe.Widgets[i].Kind} keeps {sizing.Natural.Height}, its box {box.Height}");
+                Assert.True(!sizing.KeepsHeight || Math.Abs(box.Height - sizing.Natural.Height) < 1e-6, $"{recipe.Id}: {recipe.Widgets[i].Kind} is {sizing.Natural.Height}, its box {box.Height}");
                 Assert.Equal(box.Height, laid[i].Height, 6);
             }
         }

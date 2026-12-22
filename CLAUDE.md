@@ -324,7 +324,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   from its config; the host adds it at Natural, stops resizes at Min/Max (every grid cell between: a widget
   resizes by one cell on each axis, [S-14500]), paints the
   stored rect fitted into the sizing and keeps a card's size when a setting changes (WR-144, [S-20068], [S-20069]: only an axis the
-  new sizing does not hold moves, to the nearest size that does, never to Natural; `SizeFit.Refit`); the grid is always on ([S-06]: no
+  new sizing does not hold moves, to the nearest size that does, never to Natural; content lower than its card leaves empty room under it, no height
+  is forced: WR-153, [S-20191]; `SizeFit.Refit`); the grid is always on ([S-06]: no
   setting, no Alt, no free path) and it fits every sizing, a desktop icon's too, to whole grid cells first
   (`GridFit`, [S-11807], [S-11875]; a ready-made group, or touching widgets in a picture, as one block, [S-11808], [S-11809]:
   `ReadyMadeGroups.Laid`, never member by member),
@@ -365,7 +366,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   spacings at the bottom or top are not the same as they are in the other widgets too. to some extent limit the aspect ratio
   that the widget can have. do this for all widgets."): a face that scales as one states it (`ScalesAsOne`, `StretchRoom.Face`;
   every `ScalesDownTo` does) and its height stops at its shape at its width (`WidgetSizing.MostHeight`, the host through
-  `SizeLimits.At`); an axis of a fixed extent (one item, a row of controls) keeps its natural (`KeepsHeight`, `KeepsWidth`);
+  `SizeLimits.At`); a width of a fixed extent keeps its natural (`KeepsWidth`), one item or line of items is one height at the top of a card as
+  tall as the user leaves it (`KeepsHeight`, [S-20191]);
   lists, graphs, pictures, grids and editors stay relaxed.
 - **No card header** ([S-12480], [S-12481]; owner 2026-11-16): a card draws its view and nothing over it,
   no title row, at any size. A title is the **Header** widget (`src/Widgets/Themia.Widget.Header`, [S-9600]),

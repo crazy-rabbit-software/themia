@@ -154,16 +154,16 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
-    public void S16942_a_row_list_stands_its_columns_side_by_side_from_the_left_edge_the_card_tall()
+    public void S16942_a_row_list_stands_its_columns_side_by_side_from_the_left_and_top_edges()
     {
         var cells = new ItemCells(AcrossWidth: 56);
-        var lay = Lay(ItemStyle.RowList, 14, 200, 190, cells: cells);
+        var day = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar, ItemPart.Note], []);
+        var lay = Lay(ItemStyle.RowList, 14, 200, 240, shape: day, cells: cells);
         Assert.True(lay.Across);
         Assert.Equal(new[] { 0.0, 60.0, 120.0, 180.0 }, lay.Boxes.Select(b => b.X));
-        Assert.All(lay.Boxes, b => Assert.Equal((60.0, 190.0), (b.Width, b.Height)));
+        Assert.All(lay.Boxes, b => Assert.Equal((0.0, 60.0, 190.0), (b.Y, b.Width, b.Height)));
 
         // The forecast's column: the day, the 32 sky, the high, the standing bar, the low and the rain, 4 apart, the insets.
-        var day = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar, ItemPart.Note], []);
         Assert.Equal(184, ItemLayout.ColumnNatural(day));
 
         // No base's columns (the owner's "remove the column design", WR-40): a row list is a kind's own columns, their width its own.

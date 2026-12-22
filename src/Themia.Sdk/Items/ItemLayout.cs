@@ -460,7 +460,7 @@ public static class ItemLayout
 
                 if (across)
                 {
-                    boxes.Add(new ItemPlace(index, start, 0, length, style == ItemStyle.RowList && cells.Icon is null ? Math.Max(height, 0) : h));
+                    boxes.Add(new ItemPlace(index, start, 0, length, h));
                 }
                 else if (style == ItemStyle.Grid)
                 {
@@ -503,8 +503,8 @@ public static class ItemLayout
             }
 
             case ItemStyle.RowList:
-                // [S-16942] Its columns from the card's left edge, one height: its parts' column. [S-17101] A taller card would
-                // only stand room under them: the height is the column's.
+                // [S-16942] Its columns from the card's left and top edges, one height: its parts' column. [S-20191] A taller card
+                // leaves empty room under them.
                 return WidgetSizing.Range(new(w, h), new(Run(rows, w), h), new(Run(KitSizing.MaxRows, w), h)) with { KeepsHeight = true };
 
             case ItemStyle.Grid when cells.Icon is not null:
@@ -558,7 +558,7 @@ public static class ItemLayout
     /// [S-16637] One item's face's sizing (a Drive, a Bluetooth device, a Meeting, a Contact): one List item from the card's top
     /// edge, the card one item tall, 220..520 wide, a new one 300; never narrower than its lead, its end and the start of its
     /// subtitle (<paramref name="widestLine"/> up to 96 DIP: past it the subtitle is cut with its ellipsis) and
-    /// <paramref name="end"/> wide at its end. [S-17101] One item that does not repeat: the card is as tall as it, never taller;
+    /// <paramref name="end"/> wide at its end. [S-17101] One item that does not repeat: a new card is as tall as it, a taller one leaves room under it ([S-20191]);
     /// [S-17190] <paramref name="count"/> such items (the network's download and upload) as tall as they are together.
     /// [S-19403] <paramref name="whole"/>: its title and subtitle held whole (<paramref name="widestLine"/> the wider, uncut).
     /// </summary>

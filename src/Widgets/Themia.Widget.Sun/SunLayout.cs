@@ -43,7 +43,7 @@ public static class SunLayout
         var inset = 2 * FamilySpace.Inset;
         if (config.Style == SunStyle.DayBar)
         {
-            // [S-17101] The bar is one line: the card keeps its height.
+            // [S-17101] The bar is one line: a new card is as tall as it, in a taller one the line stands in the middle of its wash ([S-20191]).
             var bar = inset + Dot;
             return WidgetSizing.Range(new(Narrowest, bar), new(Start, bar), new(Widest, bar)) with { KeepsHeight = true };
         }

@@ -61,7 +61,7 @@ public sealed class FenceModule : IWidgetModule
     /// the user in the alignment"): its icons stay on the desktop icon grid, whole boxes from the body's top-left, the sliver
     /// a box does not fill at its far edge and foot empty. Its least and natural are its parts on the grid's whole cells, so a
     /// picture of it holds whole boxes there. [S-19957] As a List it is as wide as every list (220 at least, 300 a new one), its
-    /// rows its density's; [S-19958] as a Horizontal list one line of boxes tall, never taller, as many across as the user makes it.
+    /// rows its density's; [S-19958] as a Horizontal list one line of boxes tall when new ([S-20191]: a taller box leaves room under it), as many across as the user makes it.
     /// [S-20212] On <paramref name="ground"/> Transparent the same boxes, a block of the grid between two.
     /// </summary>
     internal static WidgetSizing Sizing(FenceConfig fence, WidgetGround ground = WidgetGround.Card)

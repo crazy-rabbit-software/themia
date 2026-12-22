@@ -258,11 +258,11 @@ public static class SizeFit
     /// increments anymore but should be incrementable in steps of one"): its Natural on whole default cells, then one to
     /// <paramref name="most"/> cells more and fewer on each axis alone (fewer never under its Min), and odd heights of 11, 13
     /// and 17 cells at its natural width (within its range), named <c>h+1</c>, <c>w-2</c>, <c>h11</c>, ...: the sizes a
-    /// resize lands on that whole-item steps once forbade.
+    /// resize lands on that whole-item steps once forbade. [S-20191] Content of one height at that height alone.
     /// </summary>
     public static IReadOnlyList<CheckedSize> CheckedCells(WidgetSizing sizing, int most = 5)
     {
-        ArgumentNullException.ThrowIfNull(sizing);
+        sizing = SizeStretch.Filled(sizing);
         const double cell = ItemGrid.DefaultCell;
         static double Up(double dip) => Math.Ceiling((dip / cell) - Lattice.Epsilon) * cell;
         var (w, h) = (Up(sizing.Natural.Width), Up(sizing.Natural.Height));
@@ -308,7 +308,8 @@ public static class SizeFit
     /// [S-2447] [S-20068] What a changed setting does to a card (WR-144, owner, 2026-12-22: "when changing settings the size of
     /// the widget should generally be kept the same"): it keeps its size wherever its content can stand in it. [S-20069] Only an axis
     /// the new sizing does not hold moves, to the nearest size that does and no further: under the least it grows to the
-    /// least, over the most of an axis its content fixes it comes down to that; never to a natural size. The top-left
+    /// least, over the most its shape takes ([S-17100], [S-19408]) it comes down to that; never to a natural size. [S-20191] Content that
+    /// needs less height than the card has leaves empty room under it (WR-153): its sizing states no most, so nothing here asks. The top-left
     /// stays, but where the card would leave its reach ([S-09]) or grow behind a taskbar it was clear of ([S-855]; one the user hung over it may
     /// stay over it, [S-6608]). [S-11807] Whole grid cells. Returns whether the rect changed.
     /// </summary>

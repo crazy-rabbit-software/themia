@@ -4,6 +4,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
+using Themia.Widget.Fence;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -63,13 +64,34 @@ public sealed class KeptSizeTests
     }
 
     [Fact]
-    public void S20069_a_horizontal_list_comes_down_to_its_one_line_and_the_list_after_it_stays_there()
+    public void S20191_a_horizontal_list_keeps_the_card_as_tall_as_it_was_and_so_does_the_list_after_it()
     {
-        // [S-19940] One line of items is a height the content fixes (130: the head and a line of 100): the card comes down to it, its
-        // width kept. Back to a list it stays 130, since a list stands in it.
+        // WR-153, owner, 2026-12-22: "it should keep the size and just have the empty space beneath it." The head and the one
+        // line are 130 of the card's 400; the rest is empty.
         var people = new Placed(new ContactsConfig(), 300, 400);
-        Assert.Equal((300, 130), people.Then(w => ((ContactsConfig)w.Config).Style = ItemStyle.RowList));
-        Assert.Equal((300, 130), people.Then(w => ((ContactsConfig)w.Config).Style = ItemStyle.List));
+        Assert.Equal((300, 400), people.Then(w => ((ContactsConfig)w.Config).Style = ItemStyle.RowList));
+        Assert.Equal((300, 400), people.Then(w => ((ContactsConfig)w.Config).Style = ItemStyle.List));
+
+        // A card under the line's height still grows to it, and a new one is one line tall.
+        Assert.Equal((300, 130), new Placed(new ContactsConfig(), 300, 100).Then(w => ((ContactsConfig)w.Config).Style = ItemStyle.RowList));
+        Assert.Equal(130, SizeFit.Of(new ContactsConfig { Style = ItemStyle.RowList }).Natural.Height);
+
+        // A fence's too, at any whole cells.
+        var fence = new Placed(new FenceConfig { Style = ItemStyle.Grid }, 320, 430);
+        Assert.Equal((320, 430), fence.Then(w => ((FenceConfig)w.Config).Style = ItemStyle.RowList));
+        Assert.Equal((320, 430), fence.Then(w => ((FenceConfig)w.Config).Style = ItemStyle.Grid));
+    }
+
+    [Fact]
+    public void S20191_one_item_on_a_lower_base_keeps_the_card_as_tall_as_it_was()
+    {
+        // A person 60 tall on the row, 30 on the thin row; a tile at 300 wide 270 tall by its shape.
+        var person = new Placed(new ContactConfig { Base = ItemBase.Row }, 300, 60);
+        Assert.Equal((300, 60), person.Then(w => ((ContactConfig)w.Config).Base = ItemBase.Thin));
+        Assert.Equal((300, 60), person.Then(w => ((ContactConfig)w.Config).Base = ItemBase.Row));
+
+        var tile = new Placed(new ContactConfig { Base = ItemBase.Tile }, 110, 100);
+        Assert.Equal(100, tile.Then(w => ((ContactConfig)w.Config).Base = ItemBase.Row).Height);
     }
 
     [Fact]
@@ -86,15 +108,15 @@ public sealed class KeptSizeTests
     }
 
     [Fact]
-    public void S20069_a_reading_given_a_graph_below_grows_to_its_least_and_comes_down_again_without_it()
+    public void S20069_S20191_a_reading_given_a_graph_below_grows_to_its_least_and_keeps_that_without_it()
     {
         // The item is 60 tall and nothing else; the item over its graph 90 at the least and 120 new.
         var cpu = new Placed(new CpuConfig(), 300, 60);
         Assert.Equal((300, 90), cpu.Then(w => ((CpuConfig)w.Config).Style = CpuStyle.GraphBelow));
-        Assert.Equal((300, 60), cpu.Then(w => ((CpuConfig)w.Config).Style = CpuStyle.Number));
+        Assert.Equal((300, 90), cpu.Then(w => ((CpuConfig)w.Config).Style = CpuStyle.Number));
 
         var tall = new Placed(new CpuConfig { Style = CpuStyle.GraphBelow }, 400, 250);
-        Assert.Equal((400, 60), tall.Then(w => ((CpuConfig)w.Config).Style = CpuStyle.GraphBehind));
+        Assert.Equal((400, 250), tall.Then(w => ((CpuConfig)w.Config).Style = CpuStyle.GraphBehind));
     }
 
     [Fact]

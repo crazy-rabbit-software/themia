@@ -1,3 +1,4 @@
+using Themia.Core.Geometry;
 using Themia.Sdk;
 using Xunit;
 
@@ -82,15 +83,28 @@ public sealed class WidgetSizingTests
     }
 
     [Fact]
-    public void S13012_a_kept_height_stays_and_no_room_keeps_its_size()
+    public void S20191_content_of_one_height_holds_no_card_to_it_and_is_checked_at_it()
     {
-        // A fence rolled up is its title bar: the relax leaves that height, and its width relaxes as any.
-        var rolled = WidgetSizing.Range(new(152, 28), new(228, 28), new(456, 28)) with { KeepsHeight = true };
-        Assert.Equal(28, SizeStretch.Relax(rolled).Max.Height);
-        Assert.True(SizeStretch.Relax(rolled).FixedHeight);
-        Assert.Equal(SizeStretch.Ceiling, SizeStretch.Relax(rolled).Max.Width);
-        Assert.Empty(SizeStretch.Relax(rolled).Problems());
+        // WR-153: one line of items in a taller card leaves empty room under it, so the card's height is the user's.
+        var line = SizeStretch.Relax(WidgetSizing.Range(new(160, 130), new(400, 130), new(1600, 130)) with { KeepsHeight = true });
+        Assert.Equal(new SizeDip(SizeStretch.Ceiling, SizeStretch.Ceiling), line.Max);
+        Assert.False(line.FixedHeight);
+        Assert.Empty(line.Problems());
+        Assert.Equal(new SizeDip(300, 400), line.Fit(new SizeDip(300, 400)));
+        Assert.Equal(130, line.Fit(new SizeDip(300, 100)).Height);
 
+        // What fills it is its one height: no picture and no check stands it taller.
+        Assert.Equal(130, SizeStretch.Filled(line).Max.Height);
+        Assert.Equal(new SizeDip(800, 130), SizeStretch.Large(line));
+        Assert.All(SizeFit.CheckedCells(line), s => Assert.Equal(130, s.Height));
+
+        var list = SizeStretch.Relax(WidgetSizing.Range(new(220, 60), new(300, 300), new(520, 1200)));
+        Assert.Same(list, SizeStretch.Filled(list));
+    }
+
+    [Fact]
+    public void S12411_no_room_keeps_its_size()
+    {
         var icon = WidgetSizing.Fixed(new(76, 100)) with { Room = StretchRoom.None };
         Assert.Same(icon, SizeStretch.Relax(icon));
     }
@@ -146,13 +160,8 @@ public sealed class WidgetSizingTests
     }
 
     [Fact]
-    public void S17101_a_fixed_extent_keeps_its_stated_most_on_that_axis()
+    public void S17101_a_fixed_extent_across_keeps_its_stated_most()
     {
-        // A row of controls, one item that does not repeat: growth stops at its natural, the width the user's.
-        var item = SizeStretch.Relax(WidgetSizing.Range(new(220, 50), new(300, 50), new(520, 50)) with { KeepsHeight = true });
-        Assert.Equal(50, item.Max.Height);
-        Assert.Equal(SizeStretch.Ceiling, item.Max.Width);
-
         var column = SizeStretch.Relax(WidgetSizing.Range(new(60, 100), new(60, 200), new(60, 300)) with { KeepsWidth = true });
         Assert.Equal(60, column.Max.Width);
         Assert.Equal(SizeStretch.Ceiling, column.Max.Height);

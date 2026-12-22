@@ -8,7 +8,8 @@ namespace Themia.Modules.Tests;
 
 /// <summary>
 /// [S-14104] A refit keeps joined cards joined (owner, 2026-11-19: "the items have no spacing between them"; [S-2240]): when
-/// a card's axis shrinks or grows on a config's refit ([S-2447]; a person's card on the thin row item is 30 tall, on the row item 60), the cards
+/// a card's axis shrinks or grows on a config's refit ([S-2447]; a person's card grows from the thin row item's 30 to the row item's 60; a reading
+/// over its graph 270 tall comes down to the 240 its gauge takes at 300 wide, [S-17100]), the cards
 /// that touched its moved edge, and the cards touching those along the same axis, move with it by the same amount.
 /// Nothing else moves; a move past the work area or into a card is kept back.
 /// </summary>
@@ -38,6 +39,23 @@ public sealed class RefitJoinsTests
         return notes.Refit(state, [Real]);
     }
 
+    /// <summary>Note the state, put a reading over its graph on the gauge, refit: a card whose height its shape holds comes down to it.</summary>
+    private static int Gauged(AppState state, WidgetInstance reading)
+    {
+        var notes = new SizingNotes();
+        notes.NoteAll(state);
+        ((CpuConfig)reading.Config).Style = CpuStyle.Gauge;
+        return notes.Refit(state, [Real]);
+    }
+
+    /// <summary>A reading over its graph, 300 x 270.</summary>
+    private static WidgetInstance Graphed(double x, double y)
+    {
+        var reading = Card("cpu", x, y, 300, 270);
+        ((CpuConfig)reading.Config).Style = CpuStyle.GraphBelow;
+        return reading;
+    }
+
     private static void Dip(double expected, double frac, double screen) => Assert.Equal(expected, frac * screen, 6);
 
     [Fact]
@@ -65,19 +83,19 @@ public sealed class RefitJoinsTests
     [Fact]
     public void S14104_a_chain_of_three_stays_joined_when_the_first_shrinks()
     {
-        // A person (60) over a metric over a clock; put on the thin row item (30): both move up 30 and still touch.
-        var person = Card("contact", 400, 300, 300, 60);
-        var metric = Card("cpuSpeed", 400, 360, 300, 30);
-        var clock = Card("clock", 400, 390, 300, 130);
-        var state = State(person, metric, clock);
+        // A reading (270) over a metric over a clock; put on the gauge (240): both move up 30 and still touch.
+        var reading = Graphed(400, 300);
+        var metric = Card("cpuSpeed", 400, 570, 300, 30);
+        var clock = Card("clock", 400, 600, 300, 130);
+        var state = State(reading, metric, clock);
 
-        Based(state, person, ItemBase.Thin);
+        Gauged(state, reading);
 
-        Dip(30, person.Rect.H, H);
-        Dip(330, metric.Rect.Y, H);
+        Dip(240, reading.Rect.H, H);
+        Dip(540, metric.Rect.Y, H);
         Dip(30, metric.Rect.H, H);
-        Dip(360, clock.Rect.Y, H);
-        Assert.Equal(person.Rect.Bottom, metric.Rect.Y, 9);
+        Dip(570, clock.Rect.Y, H);
+        Assert.Equal(reading.Rect.Bottom, metric.Rect.Y, 9);
         Assert.Equal(metric.Rect.Bottom, clock.Rect.Y, 9);
     }
 
@@ -92,12 +110,12 @@ public sealed class RefitJoinsTests
         Dip(1310, clock.Rect.Y, H);
 
         // Shrinking a card whose follower would land on a card beside it: the follower stays.
-        var shrinks = Card("contact", 400, 300, 300, 60);
-        var under = Card("clock", 400, 360, 600, 130);
-        var right = Card("clock", 700, 150, 300, 200);
+        var shrinks = Graphed(400, 300);
+        var under = Card("clock", 400, 570, 600, 130);
+        var right = Card("clock", 700, 360, 300, 200);
         var blocked = State(shrinks, under, right);
-        Based(blocked, shrinks, ItemBase.Thin);
-        Dip(30, shrinks.Rect.H, H);
-        Dip(360, under.Rect.Y, H);
+        Gauged(blocked, shrinks);
+        Dip(240, shrinks.Rect.H, H);
+        Dip(570, under.Rect.Y, H);
     }
 }

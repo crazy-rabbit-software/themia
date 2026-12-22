@@ -79,13 +79,13 @@ public sealed class BlockResizeKindsTests
 
             // The drags resize real groups: most of them change the block. [S-17100] A block of faces standing at their shape
             // grows taller only as it grows wider and narrows only as it gets lower: its drags of one edge (out to the left,
-            // up, down) may leave it. [S-19403] A block with a member whose base fixes its height (a single metric's row) takes
-            // no drag up or down (the top, the foot, the small one up and right). [S-2460] A block as narrow as a member's least
+            // up, down) may leave it. A block with one face standing at its shape, or a member of
+            // one size, takes no drag up or down (the top, the foot, the small one up and right); a row takes one ([S-20191]). [S-2460] A block as narrow as a member's least
             // width takes no drag inward across (the left edge in, the corner in).
             var faces = limits.All(l => l?.Follow is not null);
-            var fixedHeight = limits.Any(l => l is { Height.Fixed: true });
+            var heldHeight = limits.Any(l => l is { Height.Fixed: true } or { Follow: not null });
             var narrowest = widgets.Select((w, i) => (w, limits[i])).Any(p => p.Item2 is { } l && Lattice.Same(p.w.Rect.W, l.Width.Min));
-            var left = (faces ? 5 : fixedHeight ? 3 : 2) + (narrowest && !faces ? 2 : 0);
+            var left = (faces ? 5 : heldHeight ? 3 : 2) + (narrowest && !faces ? 2 : 0);
             Assert.True(changed >= Drags.Length - left, $"{id} on {screen.Width:0}: only {changed} of {Drags.Length} drags changed the block");
         }
     }

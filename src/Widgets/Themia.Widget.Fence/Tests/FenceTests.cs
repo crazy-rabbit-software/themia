@@ -249,7 +249,7 @@ public sealed class FenceTests
     }
 
     [Fact]
-    public void S19960_a_list_is_as_wide_as_every_list_and_a_horizontal_list_one_line_tall()
+    public void S19960_a_list_is_as_wide_as_every_list_and_a_new_horizontal_list_one_line_tall()
     {
         var list = Kind.SizingOf(new FenceConfig { Style = ItemStyle.List });
         Assert.Equal((new SizeDip(ItemLayout.LeastWidth, 60), new SizeDip(ItemLayout.NaturalWidth, 30 + (6 * 30))), (list.Min, list.Natural));
@@ -257,7 +257,7 @@ public sealed class FenceTests
         var line = Kind.SizingOf(new FenceConfig { Style = ItemStyle.RowList });
         Assert.Equal((new SizeDip(160, 130), new SizeDip(480, 130)), (line.Min, line.Natural));
         Assert.True(line.KeepsHeight);
-        Assert.Equal(line.Min.Height, line.Max.Height);
+        Assert.Equal(SizeStretch.Ceiling, line.Max.Height); // [S-20191] a taller box leaves empty room under the line
 
         // [S-19951] The icon it holds is a row of the list, one line whatever its own name lines are.
         var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0, 0));
