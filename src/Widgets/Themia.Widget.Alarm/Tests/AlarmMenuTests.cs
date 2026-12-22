@@ -45,7 +45,7 @@ public sealed class AlarmMenuTests
         => Assert.DoesNotContain(Build(new AlarmConfig { Sound = AlarmSound.Off }).Lines, l => l.Text == AlarmStr.Alarm_Settings_Volume_Label.Text());
 
     [Fact]
-    public void S4631_a_typed_time_is_stored_as_the_file_writes_it_and_saves_once()
+    public void S4631_S20380_a_typed_time_is_stored_as_the_file_writes_it_and_saves_once()
     {
         var config = new AlarmConfig();
         _asked = Typed.Ask(Line(Build(config), AlarmStr.Alarm_Settings_Time_Label.Text()));
@@ -140,20 +140,19 @@ public sealed class AlarmMenuTests
     }
 
     [Fact]
-    public void S4631_the_volume_in_tens_and_the_snooze_typed_from_1_to_30()
+    public void S4631_S20380_the_volume_in_tens_and_the_snooze_a_length_from_1_to_30()
     {
         var config = new AlarmConfig();
         var lines = Build(config);
 
-        // [S-2370] Both number boxes: the volume in tens, the snooze held to 1..30 minutes.
+        // [S-20123] The volume a slider in tens.
         var volume = Line(lines, AlarmStr.Alarm_Settings_Volume_Label.Text()).Slider!;
         Assert.Equal((0d, 100d, 10d), (volume.Min, volume.Max, volume.Step));
 
-        _asked = Typed.Ask(Line(lines, AlarmStr.Alarm_Settings_Snooze_Label.Text()));
-        Assert.NotNull(_asked!.Refuse("later"));
-        _asked.Done("5");
-        Assert.Equal(5, config.SnoozeMinutes);
-        _asked.Done("31");
-        Assert.Equal(30, config.SnoozeMinutes);
+        // [S-20380] The snooze is a length with its unit.
+        var snooze = Assert.IsType<SettingsDuration>(Line(lines, AlarmStr.Alarm_Settings_Snooze_Label.Text()));
+        Assert.Equal((AlarmConfig.MinSnooze, AlarmConfig.MaxSnooze, 1, DurationUnit.Minutes), (snooze.Min, snooze.Max, snooze.Step, snooze.Unit));
+        snooze.Set(5);
+        Assert.Equal((5, 1), (config.SnoozeMinutes, _saves));
     }
 }

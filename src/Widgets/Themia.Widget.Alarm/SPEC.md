@@ -39,15 +39,17 @@ rules and the book under its config are the module host's `AlarmTests`.
   snoozes it while it rings; Escape lets go. The minute tick turns "Today" into "Tomorrow".
 - **[S-4631]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Appearance ([S-3723]), then in groups apart (dividers, user request
-  2026-10-19): when it rings: **Time** (typed in either clock, [S-3738]; anything else refused with
-  the reason; the line shows it in the language's clock), **Repeats on** (a switch per day of the
+  2026-10-19): when it rings: **Time** ([S-20380]), **Repeats on** (a switch per day of the
   week from the start of the week ⚙ › Language & region sets, [S-3770], [S-3590]; the days at the end
   of the line, a note that none rings once) and **Switched on**
   (a switch); what it says: **Name** (typed, at most 40 characters, empty clears it); how it sounds:
   **Sound** (a choice of off and the twelve ringtones, previewed once), **Volume** (0–100 % in tens,
   only while a sound is chosen, previewed once: silent, a level changes nothing) and **Snooze for**
-  (typed, 1–30 min, [S-3726]); the note of [S-4627] last.
+  (1–30 min, [S-20380]); the note of [S-4627] last.
   (Tests `AlarmMenuTests`.)
+- **[S-20380]** **Its time, level and snooze by the one input of each** (WR-128, WR-129): Time a time of day, typed in either clock or
+  picked (root [S-20124]); Volume a slider in tens ([S-20123]); Snooze for a length with its unit ([S-20125]). Tests
+  `AlarmMenuTests.S4631_S20380_`.
 - **[S-2029]** A click on the card ([S-2000]) opens Windows' Clock app, where its alarms are
   (`CardOpen.ClockApp`); the widget's buttons keep their clicks ([S-2004]); the module decides it
   (`AlarmModule.Opens`).
