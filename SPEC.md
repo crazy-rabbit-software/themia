@@ -1327,12 +1327,14 @@ module author's guide is docs/WIDGET-KIT.md 16.
   field and the desktop icon's Explorer box, [S-5607], aside). The inline check (`Themia.exe --check inline <out.txt>`,
   Debug) draws every such box open over its rest state at the kind's min, natural and max and judges every text, glyph,
   picture, row and list viewport (`InlineFit.Judge`). **A search opened on demand** (coordinator, the same day, on the
-  owner's rule: "opening a search must not push the list") is the head's ([S-18803]): on the fence, the folder, contacts,
-  email, tasks, notes and the calendar the search icon opens the one inline box in the head's title's box (the head keeps its height and its
+  owner's rule: "opening a search must not push the list") is the head's ([S-18803]): on every kind whose
+  head searches the search icon opens the one inline box in the head's title's box (the head keeps its height and its
   parts, the items their places). Typing filters the rows in place (what they say changes, never where they stand),
   closing gives the title back; the check judges each open, typed in and closed again (filtered rows: each row drawn on a
   row's place; a list's foot, its add row, stays drawn while rows are shown, where it stood on the card's foot ([S-3850]),
   never moved or dropped: `InlineFit.FootKey`), and the head's title renamed in place.
+  **[S-20451]** It judges the head of every kind that has one, on the sample machine (this PC's processes and adapters move between two
+  drawings); a kind whose preview lists no such state has its head driven by the check itself.
 - **[S-15793]** **The box's words stand on their words' baseline, in their type** (WR-12: "An inline input stands in
   exactly the box of what it replaces"; owner, 2026-12-17, WR-111: "the add task button input field changes the font type
   when clicked"): the platform's text box stands its baseline at its face's ascent under its top, higher than the words'

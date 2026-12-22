@@ -108,7 +108,7 @@ Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a st
            # a scene widget may carry "selected": true; a "readyMade" entry too (all its widgets) [S-11860]
 Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>] [--theme light|dark] [--edit]   # a ready-made
            # group placed, as a scene; --edit: edit mode, the placed widgets selected; no state: its "sample" preview [S-2475]
-Themia.exe --check inline <out.txt>   # every widget's inline box (add row, rename, title, search) open over its rest
+Themia.exe --check inline <out.txt> [--kinds a,b]   # every widget's inline box (add row, rename, title, search) open over its rest
            # state at min, natural and max: a finding per part that moved, grew or went; FAIL on any [S-13950]
 Themia.exe --check family <out.json> [--theme light|dark] [--kinds a,b]   # the family's render walk [S-6731]; run by
            # scripts/family-check.ps1 over both themes against its baseline
