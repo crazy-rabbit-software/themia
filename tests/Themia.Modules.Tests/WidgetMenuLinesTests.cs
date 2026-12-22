@@ -348,6 +348,29 @@ public sealed class WidgetMenuLinesTests
     public void S3731_a_value_is_kept_in_range_on_the_grain(double value, double snapped)
         => Assert.Equal(snapped, new MenuSlider(0, 0, 100, 5, v => v.ToString(), _ => { }).Snap(value));
 
+    [Theory]
+    [InlineData(12.5, 12.5)]
+    [InlineData(0.123456789, 0.12345679)]
+    [InlineData(123456789.12, 123456789.12)]
+    [InlineData(50000000.12, 50000000.12)]
+    [InlineData(1e13, 1e12)]
+    public void S20466_a_finer_grain_keeps_what_the_step_would_round_away(double value, double kept)
+        => Assert.Equal(kept, new MenuSlider(0, 0, 1e12, 1, v => v.ToString(), _ => { }, grain: 1e-8).Snap(value));
+
+    [Fact]
+    public void S20466_a_number_reads_by_its_own_reader_and_steps_by_its_step()
+    {
+        var set = new List<double>();
+        var line = Lines().Number(null, "Held", 2.5, 0, 100, 1, n => n + " kg", set.Add, grain: 0.01, read: typed => typed == "two" ? 2 : null);
+        var box = MenuSlider.Of(line);
+
+        Assert.Equal((1d, 0.01), (box.Step, box.Grain));
+        Assert.True(box.Commit(box.Value!.Value + box.Step));
+        Assert.Equal([3.5], set);
+        Assert.Null(line.Read!("3"));
+        Assert.Equal(2, line.Read!("two"));
+    }
+
     [Fact]
     public void S3731_the_preview_ends_on_the_release_and_on_a_cancel()
     {

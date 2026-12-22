@@ -59,7 +59,12 @@ public sealed class SharedRowLinesTests
         steps.Stops[1].Pick();
         Assert.NotEmpty(spread);
         spread.Clear();
-        Assert.IsType<Themia.Core.Settings.SettingsSlider>(lines[1]).Set(50);
+
+        // [S-20465] Its track stands at no widget's value, so the one the first holds is a pick too.
+        var slider = Assert.IsType<Themia.Core.Settings.SettingsSlider>(lines[1]);
+        Assert.Equal((null, "Mixed"), (slider.Held, slider.Shown));
+        Assert.Null(MenuSlider.Of(slider).Value);
+        Assert.True(MenuSlider.Of(slider).Commit(40));
         Assert.NotEmpty(spread);
     }
 

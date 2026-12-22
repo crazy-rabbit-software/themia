@@ -387,9 +387,10 @@ public sealed class WidgetMenuLines
     /// number box (its §521, §302: "a number a stepper in the row", typed in), 240 × 32 with − and + inside, for a number
     /// without a natural range ([S-20123]; one with it is a <see cref="Slider{T}"/>): Up, Down, the wheel and − / + step it, a number typed is read in the box's unit, held to the range
     /// and rounded to the step ([S-2309]). A step or a typed number sets and saves; the value that holds changes
-    /// nothing. Never a choice of dots and never a page of its own.
+    /// nothing. Never a choice of dots and never a page of its own. [S-20466] <paramref name="grain"/>: what a typed number is
+    /// rounded to where that is finer than the step; <paramref name="read"/>: its own reading of what is typed, null for what it refuses.
     /// </summary>
-    public SettingsSlider Number<T>(string? glyph, string text, T value, T min, T max, T step, Func<T, string> format, Action<T> set)
+    public SettingsSlider Number<T>(string? glyph, string text, T value, T min, T max, T step, Func<T, string> format, Action<T> set, double? grain = null, Func<string, double?>? read = null)
         where T : INumber<T>
     {
         ArgumentNullException.ThrowIfNull(format);
@@ -407,15 +408,16 @@ public sealed class WidgetMenuLines
             double.CreateChecked(min),
             double.CreateChecked(max),
             double.CreateChecked(step),
-            v => format(T.CreateChecked(Math.Round(v, 10))),
+            v => format(T.CreateChecked(v)),
             v =>
             {
-                set(T.CreateChecked(Math.Round(v, 10)));
+                set(T.CreateChecked(v));
                 _save();
             })
         {
             Free = true,
-            ValueText = format(value),
+            Grain = grain,
+            Read = read,
         };
     }
 
@@ -450,10 +452,7 @@ public sealed class WidgetMenuLines
             {
                 set(T.CreateChecked(v));
                 _save();
-            })
-        {
-            ValueText = format(value),
-        };
+            });
     }
 
     /// <summary>

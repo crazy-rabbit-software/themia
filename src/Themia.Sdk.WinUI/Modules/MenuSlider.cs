@@ -1,3 +1,5 @@
+using Themia.Core.Settings;
+
 namespace Themia.Sdk.WinUI;
 
 /// <summary>
@@ -10,6 +12,12 @@ namespace Themia.Sdk.WinUI;
 /// </summary>
 public sealed class MenuSlider
 {
+    /// <summary>The most steps a double counts one by one (2^53): past them it holds nothing as fine as the grain.</summary>
+    private const double WholeSteps = 9007199254740992;
+
+    /// <summary>Under this a double has ten decimals to round to.</summary>
+    private const double TenPlaces = 100000;
+
     private readonly Func<double, string> _format;
     private readonly Action<double> _set;
     private readonly Action<double?>? _preview;
@@ -17,15 +25,16 @@ public sealed class MenuSlider
     /// <param name="value">What it holds now; null for a selection whose values differ (it stands at <paramref name="min"/>, its words a dash).</param>
     /// <param name="min">The lowest value.</param>
     /// <param name="max">The highest value.</param>
-    /// <param name="step">The grain every value is rounded to, from <paramref name="min"/>.</param>
+    /// <param name="step">What − and +, a key or a notch moves it by.</param>
     /// <param name="format">How a value is written at the line's end.</param>
     /// <param name="set">Stores a value (and saves): called once per release or key step, never for the value that holds.</param>
     /// <param name="preview">Shows a value without storing it while it is dragged, then null when the drag ends; none for a line that only previews its words.</param>
-    public MenuSlider(double? value, double min, double max, double step, Func<double, string> format, Action<double> set, Action<double?>? preview = null)
+    /// <param name="grain">[S-20466] What every value is rounded to, from <paramref name="min"/>; null for <paramref name="step"/>.</param>
+    public MenuSlider(double? value, double min, double max, double step, Func<double, string> format, Action<double> set, Action<double?>? preview = null, double? grain = null)
     {
         ArgumentNullException.ThrowIfNull(format);
         ArgumentNullException.ThrowIfNull(set);
-        if (!(step > 0) || !(max >= min) || !double.IsFinite(min) || !double.IsFinite(max))
+        if (!(step > 0) || !((grain ?? step) > 0) || !(max >= min) || !double.IsFinite(min) || !double.IsFinite(max))
         {
             throw new ArgumentOutOfRangeException(nameof(step), "a slider needs a positive step and min ≤ max");
         }
@@ -33,6 +42,7 @@ public sealed class MenuSlider
         Min = min;
         Max = max;
         Step = step;
+        Grain = grain ?? step;
         _format = format;
         _set = set;
         _preview = preview;
@@ -48,6 +58,16 @@ public sealed class MenuSlider
 
     public double Step { get; }
 
+    /// <summary>[S-20466] What a value is rounded to: the step, or finer.</summary>
+    public double Grain { get; }
+
+    /// <summary>[S-20465] The box of <paramref name="line"/> as a page works it: at no value while the selected widgets differ.</summary>
+    public static MenuSlider Of(SettingsSlider line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return new MenuSlider(line.Held, line.Min, line.Max, line.Step, line.Format, line.Set, grain: line.Grain);
+    }
+
     /// <summary>A value as the line writes it.</summary>
     public string Format(double value) => _format(Snap(value));
 
@@ -59,10 +79,19 @@ public sealed class MenuSlider
             return Min;
         }
 
-        var stepped = Min + (Math.Round((Math.Clamp(value, Min, Max) - Min) / Step, MidpointRounding.AwayFromZero) * Step);
+        var inside = Math.Clamp(value, Min, Max);
+        var steps = Math.Round((inside - Min) / Grain, MidpointRounding.AwayFromZero);
+        if (steps >= WholeSteps)
+        {
+            return inside;
+        }
+
+        // A grain that is a part of one (0.05, 0.00000001) divides, so the value is the nearest there is to what was typed.
+        var parts = Math.Round(1 / Grain);
+        var stepped = Math.Clamp(Min + (parts >= 1 && Math.Abs((parts * Grain) - 1) < 1e-9 ? steps / parts : steps * Grain), Min, Max);
 
         // Rounded to 10 places so 0.9 is 0.9 and a stored value compares equal to the step it is.
-        return Math.Round(Math.Clamp(stepped, Min, Max), 10);
+        return Math.Abs(stepped) < TenPlaces ? Math.Round(stepped, 10) : stepped;
     }
 
     /// <summary>While it is dragged: show <paramref name="value"/> (snapped) without storing it.</summary>
@@ -75,7 +104,7 @@ public sealed class MenuSlider
     public bool Commit(double value)
     {
         var snapped = Snap(value);
-        var changed = Value is not { } held || Math.Abs(held - snapped) > Step / 1000;
+        var changed = Value is not { } held || Math.Abs(held - snapped) > Grain / 1000;
         if (changed)
         {
             _set(snapped);
@@ -105,6 +134,6 @@ public sealed class MenuSlider
             {
                 live()?.Cancel();
             }
-        });
+        }, Grain);
     }
 }

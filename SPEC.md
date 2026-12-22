@@ -2434,6 +2434,20 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   a button built in the pages' own code. A widget's face is no settings surface (the SDK's `Bases/` and `Kit/`, a module's
   `*View*.cs`, samples and previews). What still builds its own (the gallery's two Debug tools) is
   a list that only shrinks.
+- **[S-20465]** **A slider whose widgets differ stands nowhere** ([S-11751]): its box or its words say Mixed and its track has neither
+  thumb nor filled part (`SlideTrack`), until it is pressed, stepped or focused; any value, the first widget's own too, sets
+  them all (`SettingsSlider.Held`). Tests `SharedRowLinesTests.S20122_`.
+- **[S-20466]** **A number's step and what it is rounded to are two things** (`SettingsSlider.Grain`, finer than `Step`; `MenuSlider`):
+  shares owned step by one and keep 8 decimals. A number whose typing has rules of its own brings its reader
+  (`SettingsSlider.Read`, `WidgetMenuLines.Number`'s `read`); what that refuses is put back as any number box does ([S-2309]).
+  Tests `WidgetMenuLinesTests.S20466_`, `StockMenuTests.S2776_S20466_`.
+- **[S-20467]** **A head says what it holds open as shut**, an expander's as a choice's: the value stays at its end while its rows
+  stand open under it.
+- **[S-20468]** **The guard holds the lines too** ([S-20130]): a button built in the pages' own code, in a module's lines or in the
+  SDK's shared ones fails it as an input does. A file whole inside `#if DEBUG` (the owner's tools in the gallery) is no
+  shipped surface. Tests `SettingsInputGuardTests.S20468_`, `S20130_`.
+- **[S-20469]** **The rows of one level all have an icon, or none has** (R22 of [S-2374]). Apart from it: a value that shows itself at
+  the row's end (a name, a colour, an icon, [S-20335]), options, headings, notes and the user's own things.
 - **[S-20485]** **The app-layout editor asks with the settings pages' inputs** (WR-128: "do this for all the settings inputs. all of
   them."): its window ([S-1411]) is one `PageView` whose rows are settings lines: Name; the picture of the panes; and for the
   pane chosen in it (`AppLayoutPane.Lines`, Core) Opens (App, Web address, File, Folder, an inline choice), then the thing itself:
