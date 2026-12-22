@@ -2388,7 +2388,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20121]** **An input is one component, a file each** (owner, 2026-12-22, WR-128: "creating reusable components and use
   them instead of implementing it new everywhere. do this for all the settings inputs. all of them."): `Shell/Pages/Inputs/`
   draws every row kind of the row model ([S-2302]), one component a file (`SwitchField`, `NumberField`, `TextField`, `ChoiceField`,
-  `LookupField`, `ColourField`, `PickerField` for a font or an icon, `CommandField`, `LinkField`, `PartField`, `AskField`), over
+  `LookupField`, `ColourField`, `PickerField` for a font or an icon, `CommandField`, `LinkField`, `PartField`, `AskField`, the looks as
+  pictures `StyleGallery`, the tab strip `PageTabButton`), over
   the one frame of a row (`RowFrame`: icon, name, caption, what stands at its end, the chevron, the level's indent). `PageView`
   lays them out in cards and is what they ask of (`IInputPage`: what is typed and refused, drawing again, the focus); it
   builds no input itself.
@@ -2420,6 +2421,11 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   point at it, a Browse button in the box (`PathField`); what is picked is checked and kept as if typed.
 - **[S-20127]** **A greyed row is greyed whole**: its value's words, its switch's word and its swatch or picture at the end are dimmed
   with its name, icon and chevron; it says why ([S-2375]), and one greyed while open shuts.
+- **[S-20130]** **The guard of [S-20121]** (WR-128: "if possible create a test that ensures that all of them use reusable
+  components"): `SettingsInputGuardTests` fails on an input control built anywhere in the sources but in `Shell/Pages/Inputs/`, and on
+  a button built in the pages' own code. A widget's face is no settings surface (the SDK's `Bases/` and `Kit/`, a module's
+  `*View*.cs`, samples and previews). What still builds its own (the app-layout editor and its rows, the unplaced icons'
+  search, the gallery's two Debug tools) is a list that only shrinks.
 - **[S-20129]** **Every action is an entry of its own** (owner, 2026-12-22: "support and privacy policy should be their own two
   entries"): two actions one after the other stand one under the other, never side by side in one row.
 - **[S-20128]** **A page may have tabs** (`SettingsPage.Tabs`, made by `SettingsPages.Tabbed`): the one tab strip ([S-2345], `PageTabButton`),

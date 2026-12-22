@@ -233,17 +233,28 @@ internal static class RowFrame
         return button;
     }
 
-    /// <summary>[S-2302] A row that is a click: an action, a sub-page; a danger's words in the critical colour.</summary>
-    public static Button ClickRow(PageRow row, UIElement? end, Action? run)
+    /// <summary>
+    /// [S-2302] A row that is a click: an action, a sub-page, a card's head that opens (its grip the <paramref name="lead"/>); a
+    /// danger's words in the critical colour.
+    /// </summary>
+    public static Button ClickRow(PageRow row, UIElement? end, Action? run, FrameworkElement? lead = null)
+        => Head(row.Key, Said(row), Lay(row, end, row.Caption, lead: lead), run, !row.Disabled);
+
+    /// <summary>A head that is one button, keyed <paramref name="key"/>, holding <paramref name="content"/> and said as <paramref name="name"/>.</summary>
+    public static Button Head(string key, string name, UIElement content, Action? run, bool enabled = true)
     {
-        var button = Plain(new Button { Content = Lay(row, end, row.Caption), IsEnabled = !row.Disabled, Tag = row.Key + "#head" });
-        AutomationProperties.SetName(button, Said(row));
+        var button = Plain(new Button { Content = content, IsEnabled = enabled, Tag = key + "#head" });
+        AutomationProperties.SetName(button, name);
         button.Click += (_, _) => Do(run);
         return button;
     }
 
     /// <summary>[S-3549] An icon button at a row's end: its words the tooltip and its name; [S-2351] one that asks first asks in its card.</summary>
     public static Button ToolButton(IInputPage page, PageRow row, PageTool tool, bool inside)
+        => IconButton(row.Key, tool, () => page.UseTool(row, tool, inside));
+
+    /// <summary>An icon button of what is keyed <paramref name="key"/> (a row, the header card): its words the tooltip and its name.</summary>
+    public static Button IconButton(string key, PageTool tool, Action run)
     {
         var button = Plain(new Button
         {
@@ -253,12 +264,12 @@ internal static class RowFrame
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             IsEnabled = !tool.Disabled,
-            Tag = row.Key + "#" + tool.Key,
+            Tag = key + "#" + tool.Key,
         });
         button.HorizontalAlignment = HorizontalAlignment.Right;
         ToolTipService.SetToolTip(button, tool.Name);
         AutomationProperties.SetName(button, tool.Name);
-        button.Click += (_, _) => page.UseTool(row, tool, inside);
+        button.Click += (_, _) => run();
         return button;
     }
 

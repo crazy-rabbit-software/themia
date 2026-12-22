@@ -84,14 +84,7 @@ internal sealed partial class PageView
         }
         else
         {
-            var head = Plain(new Button
-            {
-                Content = Lay(row, HeadEnd(row, open, inside), row.Caption, lead: row.Order is not null ? Grip(row) : null),
-                IsEnabled = !row.Disabled,
-                Tag = row.Key + "#head",
-            });
-            AutomationProperties.SetName(head, Said(row));
-            head.Click += (_, _) => Toggle();
+            var head = ClickRow(row, HeadEnd(row, open, inside), Toggle, row.Order is not null ? Grip(row) : null);
             ThingKeys(head, row, inside);
             card.Children.Add(head);
         }
