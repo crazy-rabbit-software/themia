@@ -1,4 +1,5 @@
 using Themia.Core.Settings;
+using Themia.Sdk.Bases.Head;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk;
@@ -210,16 +211,26 @@ public sealed class DeviceBatteriesTests
     public void S19971_S16665_a_new_card_stands_three_device_items_and_takes_every_cell_from_one()
     {
         var kind = ModuleCatalog.Of(new WidgetId("deviceBatteries"));
-        Assert.Equal(3 * 60, kind.SizingOf().Natural.Height);
-        Assert.Equal(60, kind.SizingOf().Min.Height);
-        Assert.Equal((3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new DeviceBatteriesConfig()).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (3 * 60), kind.SizingOf().Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + 60, kind.SizingOf().Min.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new DeviceBatteriesConfig()).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
         foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
         {
             var natural = kind.SizingOf(new DeviceBatteriesConfig { Style = style }).Natural;
-            Assert.Equal((240.0, 100.0), (natural.Width, natural.Height));
+            Assert.Equal((240.0, HeadLayout.NaturalBand + 100), (natural.Width, natural.Height));
         }
+    }
+
+    [Fact]
+    public void S20410_the_rolled_up_head_counts_the_low_devices_of_the_list_a_charging_one_too()
+    {
+        static DeviceBatteryRow Row(string id, int percent, bool? charging = null) => new(id, id, DeviceKind.Mouse, percent, charging, default);
+        DeviceBatteryRow[] rows = [Row("a", 20), Row("b", 21), Row("c", 5, charging: true)];
+        Assert.Equal(2, DeviceBatteriesRules.LowCount(rows, 20));
+        Assert.Equal(1, DeviceBatteriesRules.LowCount(rows, 10));
+        Assert.Equal(0, DeviceBatteriesRules.LowCount([], 20));
     }
 
     [Fact]

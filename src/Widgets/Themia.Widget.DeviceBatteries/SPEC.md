@@ -88,3 +88,7 @@ receiver here reports no battery to Windows and is correctly not listed.
 
 Needs a manual pass: every size tier on the live desktop (showcase views, [S-1810]), with a headset
 connecting and disconnecting while the widget shows (the device watchers, [S-4472]).
+- **[S-20410]** The list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, "Device batteries" its
+  title until renamed. Rolled up, its overview is how many of the devices listed are low (at or below the threshold, a charging one
+  too, as their numbers are drawn), nothing while none is (`DeviceBatteriesRules.LowCount`). The head's band is counted in every
+  size. Tests `DeviceBatteriesTests.S20410_`.

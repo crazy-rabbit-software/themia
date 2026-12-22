@@ -6,6 +6,7 @@ using Themia.Core.Links;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Themia.Widget.DeviceBatteries;
@@ -28,12 +29,16 @@ public sealed class DeviceBatteriesModule : IWidgetModule
         Label = DeviceBatteriesStr.DeviceBatteries_Label.Local(),
         Description = DeviceBatteriesStr.DeviceBatteries_Desc.Local(),
         Glyph = Glyphs.Devices,
-        Sizing = c => DeviceItems.Sizing((DeviceBatteriesConfig)c, ((DeviceBatteriesConfig)c).Cells()),
-        TransparentSizing = c => DeviceItems.Sizing((DeviceBatteriesConfig)c, ((DeviceBatteriesConfig)c).Cells(), WidgetGround.Transparent),
+        Sizing = c => Sizing((DeviceBatteriesConfig)c),
+        TransparentSizing = c => Sizing((DeviceBatteriesConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 3),
     };
+
+    /// <summary>[S-20410] The device items under the head.</summary>
+    private static WidgetSizing Sizing(DeviceBatteriesConfig config, WidgetGround ground = WidgetGround.Card)
+        => HeadLayout.Over(DeviceItems.Sizing(config, config.Cells(), ground), config.Head);
 
     /// <summary>[S-10006] Its two options are on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, Themia.Core.Model.WidgetConfig config)
