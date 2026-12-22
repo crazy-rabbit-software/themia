@@ -40,6 +40,13 @@ public sealed class ListDensityKindsTests
         }
 
         var rows = Assert.IsAssignableFrom<IKitRows>(config);
+        if (rows is ICardRows card)
+        {
+            // [S-19929] No rows to set: a new card stands its items, the least card one.
+            var sizing = kind.Sizing(config);
+            return (sizing.Natural.Height - sizing.Min.Height) / (card.NaturalItems - 1);
+        }
+
         rows.Rows = 1;
         var one = kind.Sizing(config).Natural.Height;
         rows.Rows = 2;

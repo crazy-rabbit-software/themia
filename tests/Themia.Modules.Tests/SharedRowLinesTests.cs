@@ -54,7 +54,7 @@ public sealed class SharedRowLinesTests
         line.Options.Single(o => o.Text == Str.Kit_DensityCompact.Text()).Pick();
         Assert.Equal(Themia.Sdk.Items.ItemStyle.ColumnList, Assert.IsType<EmailConfig>(spread[^1]).Style);
 
-        // [S-19903] A kind whose Density stands under its Style picker (contacts) has the line of its own: the page of several
+        // [S-19903] A kind whose Density stands on its Layout tab (contacts) has the line of its own: the page of several
         // takes that one, and what it sets reaches a holder whose style holds it.
         var under = new List<WidgetConfig>();
         var own = Assert.IsType<Themia.Core.Settings.SettingsChoice>(Assert.Single(SharedRowLines.Of(SharedSettings.ListDensity, false, [(email, WidgetConfig.CreateDefault(email)), (contacts, WidgetConfig.CreateDefault(contacts))], Build, under.Add)));

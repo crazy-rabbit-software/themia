@@ -3,7 +3,7 @@
 The module `contacts` ([S-6911]): the people of the signed-in accounts, as a list, a compact list, a
 details table or cards, searched and opened. Its tags are this file's alone; the root `SPEC.md`
 holds what it shares, with their root tags: where the people come from and the config ([S-580]), the
-layouts ([S-581], `ContactRules.Effective`, `ContactsPlan`), the details columns ([S-582]), the count ([S-583]), the
+layouts ([S-581], `ContactRules.Effective`, `ContactsPlan`), the details columns ([S-582]), that every person is listed ([S-583]), the
 search ([S-585]; the head's, [S-18830]), the avatars ([S-586]), the person's menu ([S-587]), the shared
 source ([S-588]), the ladder and the keys ([S-1270], [S-1271], [S-1273], [S-1275], [S-1277],
 `ContactRules`, in the SDK).
@@ -12,7 +12,7 @@ Owning files: everything in this folder: `ContactsModule.cs` (descriptor, view f
 context), `ContactsConfig.cs` (with its Set up sentence), `ContactsPlan.cs` (each layout's plan and sizes on the family's
 rows and cells), `ContactsView.cs` (the layouts drawn from the family's blocks, the head, the
 selection and the keys, the person's menu, over `IWidgetHost.Office`), `ContactsMenu.cs` (its
-properties-menu lines: the SDK's account lines, the layout, the columns, the count), `Preview/` (Debug
+properties-menu lines: the SDK's account lines and every list's layout lines), `Preview/` (Debug
 renders: `--state sample`, a fixed address book on the reserved `.example` domain),
 `Localization/Locales/` (its own `ContactsStr`, 30 languages). Tests: the shared rules' are Core's
 (`ContactsAndBirthdaysTests`, `ContactsFitTests`); the ladder's `Tests/ContactsPlanTests.cs`; the
@@ -24,36 +24,38 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   ([S-586]; the people glyph in a 16 slot, where two initials do not read), their name, their role ("Engineer · Contoso")
   under it, their address the note, their number at the end (left out by default); the kinds of list [S-19910] names
   (a Table's columns Name, Role, Email, Phone in the parts' order under their titles), its
-  gap and Rows (a new card five) under the head ([S-18830]) (`ContactsModule.Sizing`: the
-  base's sizing and the head's band of 30). A click writes to them, else calls them ([S-1277]); the keys are the item base's
-  ([S-16955]) and type-ahead puts the cursor on a name ([S-1983]); their menu is [S-587]'s. Its page: Accounts, the gap, Rows
-  and People; under the Style picker the lines of [S-19914]. Its old Layout and Columns, Lines and Grid rows are gone with `ContactsLayout` and `ContactColumn`; a stored
+  gap under the head ([S-18830]) (`ContactsModule.Sizing`: the base's sizing and the head's band of 30). Every person is
+  listed and the card decides how many are seen, a new one five; the last is cut by its foot and the rest scroll in (root
+  [S-19929], WR-124: the Rows and People settings are gone). A click writes to them, else calls them ([S-1277]); the keys are the item base's
+  ([S-16955]) and type-ahead puts the cursor on a name ([S-1983]); their menu is [S-587]'s. Its page: Accounts and
+  the gap; on the Layout tab the lines of [S-19914]. Its old Layout and Columns, Lines and Grid rows are gone with `ContactsLayout` and `ContactColumn`; a stored
   one is dropped at load. Tests `ContactItemsTests`, `ContactsMenuTests`.
 - **[S-19910]** **The kind of list first** (owner, 2026-12-22, WR-117: "for the list items first you should select what kind
   of list: e.g. List, Grid, Table, Vertical List, and then you should be able to select the item style"; "implement this
-  for the contacts only first. so that i can take a look and see how it is."): the Style picker offers the kinds of list,
-  **List** (a new one), **Grid** and **Table** (`ContactsConfig.Kinds`); Dense list and Compact list are no styles any more
-  (a stored one is repaired to List, [S-6004]). "Vertical List" is not built: what it is beside List is asked of the owner
-  (WR-117). Tests `ContactsMenuTests.S19910_`.
+  for the contacts only first. so that i can take a look and see how it is."; "i meant horizontal list."): **List type**
+  (root [S-19926]) offers **List** (a new one), **Horizontal list**, **Grid** and **Table**; Dense list and Compact list are
+  no styles any more (a stored one is repaired to List, [S-6004]). `ContactsConfig` is the reference of every item list's
+  layout (`IItemListLayout`, root [S-19925]). Tests `ContactsMenuTests.S19910_`.
 - **[S-19911]** **A List's density** (WR-114): `ContactsConfig.Density`, its own setting, Dense on a new list (40 tall, the
   monogram 24), Regular 60, Compact 30 on one line; the item base draws the density's arrangement
   (`IItemList.Arrangement`: `ItemDensities.Style`). Offered for a List alone (`IListDensity.OffersDensity`); a value that is
   no density is repaired to Dense. Tests `ContactsMenuTests.S19911_`.
-- **[S-19912]** **A Grid's item style** (WR-117: "the item style, like Icon only"): `ContactsConfig.IconLayout`, the
+- **[S-19912]** **A Grid's and a Horizontal list's item style** (WR-117: "the item style, like Icon only"): `ContactsConfig.IconLayout`, the
   desktop's icon layouts: the monogram with the name below it (a new grid), the name beside it, or the monogram alone (the
-  name in its tooltip). The people stand in the desktop's icon cells (`ContactsConfig.Cells`, root [S-19900]); a value that
+  name in its tooltip). The people stand in the desktop's icon cells (`ListLayouts.Cells`, root [S-19900]); a value that
   is none of the three is repaired to the first. Renders `--style grid --config {"iconLayout":"beside"}`, `"iconOnly"`.
   Tests `ContactsMenuTests.S19912_S19913_`.
-- **[S-19913]** **A Grid's icon size** (WR-116: "the same size as the desktop icons (including the size selector that the
+- **[S-19913]** **Their item size** (WR-119; WR-116: "the same size as the desktop icons (including the size selector that the
   ones on the desktop have as well)"): `ContactsConfig.IconSize`, Small (32), Medium (48, a new grid) or Large (96), the
   widget's own and not the desktop's one size; the cell is the desktop's at that size, so the card's least and natural
   follow it (Medium, name below: 160 × 130 least, 240 × 230 natural). A value that is no size is repaired to Medium. Renders
   `--style grid --config {"iconSize":"small"}`, `"large"`. Tests `ContactsMenuTests.S19912_S19913_`.
-- **[S-19914]** **Under the Style picker, the kind's own lines** (WR-114, WR-117; `ContactsMenu.Lines`, the page's style
-  lines): a List's **Density** (the shared line, root [S-19903]) and **Each item shows** (its parts, [S-16950]); a Grid's
-  **Item style** and **Icon size** (root [S-19902], [S-19901]); a Table's **Columns** (its parts under the table's word) and
-  **Column titles**. Nothing of another kind is offered, and none of them stands on the Settings tab, which keeps Accounts,
-  the gap between people (not a Table's), Rows and People. Tests `ContactsMenuTests.S19914_`.
+- **[S-19914]** **The Layout tab** (WR-114, WR-117, WR-122; every list's lines, `ListLayoutLines.Add`, root [S-19927]): under
+  List type a List's **Density** and **Each item shows** (its parts, [S-16950]); a Horizontal list's and a Grid's **Item
+  style** and **Item size** (root [S-19902], [S-19901]); a Table's **Columns** (its parts under the table's word) and
+  **Column titles**. Nothing of another kind is offered. The other tab keeps Accounts and the gap between people (not a
+  Table's). Renders `select-<theme>-style-contacts-list`, `-horizontal`, `-grid`, `-table`. Tests
+  `ContactsMenuTests.S19914_`.
 - **[S-19915]** **The head with the gap on** (WR-118): where the people stand apart as cards of their own (the gap above
   none, a List or a Grid) the head runs edge to edge (root [S-19904]); a Table and a list without a gap keep its inset.
   Render `--config {"gap":1}`. Tests `ContactsMenuTests.S19915_`.
@@ -67,16 +69,12 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
 - **[S-584]** The head's search asks for the keyboard while it has the keys ([S-18830], root [S-18803]; Escape closes it). It
   starts empty: the `defaultSearch` setting is gone ([S-3796]).
 - **[S-1272]** *(Retired by [S-16972]: the item base lays the people.)*
-- **[S-1276]** *(Was: the People count a number box on the settings page; now the menu's number,
-  [S-7511].)*
+- **[S-1276]** *(Retired 2026-12-22 by [S-583], WR-124: every person is listed, there is no People count.)*
 - **[S-7511]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
   settings page is gone): Appearance first, then **Accounts** (the kit's Accounts submenu over the
   signed-in contacts accounts, `OfficeMenuLines.Accounts`: Every contacts account, a switch per
-  account, the last one greyed, Manage accounts), then after a divider how they are listed: **Layout** (List, Compact, Details, Grid), on the
-  details layout only **Columns** (a switch per column in canonical order, the last one on greyed,
-  [S-582]) and **People**, a number asked for as text (`KitMenuLines.Count`, [S-3726]): 5 to 1000,
-  rounded to a step of 5, anything else refused with the range as the reason (the count had no upper
-  bound; 1000 is past what the widget lists, [S-583]).
+  account, the last one greyed, Manage accounts), the gap, and the Layout tab ([S-19914]). Its Layout, Columns, Rows and
+  People lines are gone ([S-16972], [S-583]).
 - **[S-2045]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]):
   neither the Contacts nor the Contact view is an `IWidgetOpens`. A person's own click writes to them, else calls them
   ([S-1277]); a click on the head, on the room under the last person or on the Contact's face with no one on it does

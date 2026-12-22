@@ -4,15 +4,14 @@ using Themia.Core.Widgets;
 
 namespace Themia.Core.Office;
 
-/// <summary>[S-580] The contacts widget's list logic: merge, search, cap, avatar and secondary lines.</summary>
+/// <summary>[S-580] The contacts widget's list logic: merge, search, avatar and secondary lines.</summary>
 public static class ContactRules
 {
     /// <summary>
-    /// [S-583] How many contacts to ask each account for: at least 500, so a search spans a whole
-    /// address book even on the small default list, growing with the configured count, and never
-    /// past the 1000 a Graph page or a People page will hold.
+    /// [S-583] How many people each account is asked for: all its shelf holds ([S-2640]), as many as one page of Graph or of
+    /// People brings. The list shows every one (WR-124).
     /// </summary>
-    public static int FetchSize(int count) => Math.Clamp(count, 500, 1000);
+    public const int MostAsked = 1000;
 
     /// <summary>
     /// [S-580] Every account's contacts as one list, by name (case-insensitive, then exact so the
@@ -56,14 +55,6 @@ public static class ContactRules
             Has(c.Name, q) || Has(c.Email, q) || Has(c.Company, q) || Has(c.JobTitle, q)).ToList();
 
         static bool Has(string? field, string q) => field?.Contains(q, StringComparison.OrdinalIgnoreCase) == true;
-    }
-
-    /// <summary>[S-583] Filter first, so a search spans everything fetched, then cap.</summary>
-    public static IReadOnlyList<Contact> Visible(IReadOnlyList<Contact> contacts, string? query, int count)
-    {
-        var filtered = Filter(contacts, query);
-        var cap = Math.Max(0, count);
-        return filtered.Count > cap ? filtered.Take(cap).ToList() : filtered;
     }
 
     /// <summary>"Engineer · Contoso", "Engineer", "Contoso" or empty.</summary>

@@ -29,8 +29,8 @@ namespace Themia.App.Widgets;
 /// writes to them (else calls them, [S-1277]), a right-click offers their menu ([S-587]); a click anywhere else on the
 /// card opens nothing ([S-2045], WR-113).
 /// <para>
-/// The view asks the shared <see cref="IOfficeSource"/> ([S-588]) and keeps the merged list it was given; searching and capping
-/// redraw from that list without asking again. The kit's status and state row say what is not the list ([S-12481], [S-7077]).
+/// The view asks the shared <see cref="IOfficeSource"/> ([S-588]) and keeps the merged list it was given; searching
+/// redraws from that list without asking again. The kit's status and state row say what is not the list ([S-12481], [S-7077]).
 /// </para>
 /// </summary>
 internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetGrounds
@@ -64,7 +64,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
     public ContactsView(IWidgetHost host)
     {
         _widgetHost = host;
-        _feed = new ContactsFeed(() => _config, () => _config.EffectiveCount);
+        _feed = new ContactsFeed(() => _config);
         _feed.Changed += () =>
         {
             if (!_detached)
@@ -306,8 +306,8 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         // line with their cards (WR-118; root [S-19904]).
         _head.EdgeToEdge = _config.HeadApart;
 
-        // [S-19912] [S-19913] A Grid's people stand in the desktop's icon cells at its icon size and item style.
-        _list.Cells = _config.Cells;
+        // [S-19912] [S-19913] A Grid's and a Horizontal list's people stand in desktop icon cells at its item size and item style.
+        _list.Cells = _config.Cells();
 
         // [S-3567] The named accounts signed in with contacts switched off say so, not that they are signed out.
         var screen = KitScreens.SwitchedOff(locale, _feed.Screen(locale), _config.AccountIds, [.. _widgetHost.AccountsSwitchedOff(HostFeatures.Contacts).Select(a => a.Id)]);
@@ -317,7 +317,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
             ContactsSeen.Last = _feed.People;
         }
 
-        _visible = ready ? ContactRules.Visible(_feed.People, _query, _config.EffectiveCount) : [];
+        _visible = ready ? ContactRules.Filter(_feed.People, _query) : [];
 
         // [S-7042] [S-7077] The one stale rule: each account whose last sync could not improve on the people held.
         var problems = ready && _feed.Held is null ? KitFreshness.Lines(locale, _feed.Outcomes, DateTimeOffset.Now) : [];

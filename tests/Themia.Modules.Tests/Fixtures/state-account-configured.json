@@ -238,9 +238,7 @@
               "end"
             ],
             "partOrder": [],
-            "rows": 5,
             "title": "",
-            "count": 45,
             "style": "table",
             "density": "Dense",
             "iconLayout": "Below",
@@ -270,9 +268,7 @@
               "end"
             ],
             "partOrder": [],
-            "rows": 5,
             "title": "",
-            "count": 20,
             "style": "grid",
             "density": "Dense",
             "iconLayout": "Below",

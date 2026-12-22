@@ -22,7 +22,6 @@
   "widgetsA.contacts.noAccount": "No contacts account yet",
   "widgetsA.contacts.none": "No contacts",
   "widgetsA.contacts.readFailed": "Could not read contacts. See themia.log.",
-  "widgetsA.contacts.settings.count.label": "People",
   "widgetsA.contacts.settings.every": "Every contacts account",
   "widgetsA.contacts.settings.layout.label": "Layout",
   "widgetsA.contacts.menu.columns": "Columns",

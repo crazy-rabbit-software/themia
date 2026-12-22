@@ -18,13 +18,11 @@ namespace Themia.Widget.Contacts;
 internal sealed class ContactsFeed
 {
     private readonly Func<ContactsBaseConfig> _config;
-    private readonly Func<int> _count;
     private readonly OfficeFeed<IReadOnlyList<Contact>> _feed;
 
-    public ContactsFeed(Func<ContactsBaseConfig> config, Func<int> count)
+    public ContactsFeed(Func<ContactsBaseConfig> config)
     {
         _config = config;
-        _count = count;
         _feed = new OfficeFeed<IReadOnlyList<Contact>>(LoadAsync, SyncSubject.Contacts, static locale => ContactsStr.WidgetsA_Contacts_ReadFailed.Text(locale));
         _feed.Changed += () => Changed?.Invoke();
     }
@@ -38,7 +36,7 @@ internal sealed class ContactsFeed
     /// <summary>[S-11850] A sample's people in place of the feed's, or null.</summary>
     public IReadOnlyList<Contact>? Held { get; set; }
 
-    /// <summary>The key of what the last load asked for: a change of accounts or count loads again.</summary>
+    /// <summary>The key of what the last load asked for: a change of accounts loads again.</summary>
     public string RequestKey { get; private set; } = string.Empty;
 
     public bool Busy => Held is null && _feed.Busy;
@@ -59,7 +57,7 @@ internal sealed class ContactsFeed
     /// <summary>A render's load held as if it had come back.</summary>
     public void Hold(OfficeLoad<IReadOnlyList<Contact>> load) => _feed.Hold(load);
 
-    public string Key() => $"{string.Join(",", _config().AccountIds)}|{ContactRules.FetchSize(_count())}";
+    public string Key() => string.Join(",", _config().AccountIds);
 
     public Task RefreshAsync(bool force) => Held is not null ? Task.CompletedTask : _feed.RefreshAsync(force);
 
@@ -82,8 +80,7 @@ internal sealed class ContactsFeed
         }
 
         var labels = accounts.ToDictionary(a => a.Id, a => a.Label, StringComparer.Ordinal);
-        var size = ContactRules.FetchSize(_count());
-        var tasks = selected.Select(a => source.ContactsAsync(a, size, force, token)).ToList();
+        var tasks = selected.Select(a => source.ContactsAsync(a, ContactRules.MostAsked, force, token)).ToList();
         await Task.WhenAll(tasks).ConfigureAwait(true);
 
         var results = tasks.Select(t => t.Result).ToList();

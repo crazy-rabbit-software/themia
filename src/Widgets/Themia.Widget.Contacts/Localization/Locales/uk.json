@@ -14,7 +14,6 @@
   "widgetsA.contacts.noAccount": "Ще немає облікового запису контактів",
   "widgetsA.contacts.none": "Немає контактів",
   "widgetsA.contacts.readFailed": "Не вдалося прочитати контакти. Див. themia.log.",
-  "widgetsA.contacts.settings.count.label": "Люди",
   "widgetsA.contacts.settings.every": "Усі облікові записи контактів",
   "widgetsA.contacts.settings.layout.label": "Макет",
   "contacts.setup.sentence": "Додай обліковий запис, щоб показати свої контакти"
