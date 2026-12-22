@@ -224,11 +224,11 @@ internal static class WidgetRender
                 }
             }
 
-            var window = harness.MakeWindow("Themia widget render", new Grid { Children = { page } });
+            var window = RenderRaster.MakeWindow(harness, "Themia widget render", new Grid { Children = { page } });
 
             // As on the desktop: the page is screen geometry, each card flows with the language itself.
             UiLanguage.ApplyLanguageOnly(page);
-            window.Show(width, height);
+            RenderRaster.Show(window, width, height);
 
             // [S-1500] A confirmation a state opens is drawn inside this window, as a popup of
             // its own window does not render to a bitmap. Set before any view builds one.

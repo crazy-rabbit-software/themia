@@ -146,10 +146,10 @@ internal static class InlineCheckRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "inline",
-        "<out.txt> [--kinds a,b]",
+        "<out.txt> [--kinds a,b] [--raster 100]",
         """
         every widget's inline box (add row, rename, title, search) open over its rest state at min, natural and max: a finding
-        per part that moved, grew or went, PASS or FAIL [S-13950]
+        per part that moved, grew or went, PASS or FAIL [S-13950]; --raster 100: drawn at 100 % whatever the display's scale [S-2377]
         """,
         run => RunAsync(run, run.PathArg(0)));
 
@@ -163,9 +163,9 @@ internal static class InlineCheckRender
             var page = new Canvas { Width = Width, Height = Height };
             using var harness = RenderHarness.Open(run);
             harness.PutDesignInForce();
-            var window = harness.MakeWindow("Themia inline check", new Grid { Children = { page } });
+            var window = RenderRaster.MakeWindow(harness, "Themia inline check", new Grid { Children = { page } });
             UiLanguage.ApplyLanguageOnly(page);
-            window.Show(Width, Height);
+            RenderRaster.Show(window, Width, Height);
             ConfirmFlyout.RenderInWindow = true;
 
             // The sample machine: this PC's processes, adapters and drives move between the two drawings.
