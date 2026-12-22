@@ -37,6 +37,23 @@ public sealed class SettingsInputTests
         Assert.Equal(0, Page.FootAt(0) + Page.FootPad(0));
     }
 
+    [Theory]
+    [InlineData(@"D:\Photos\Harbour.png", 40, @"D:\Photos\Harbour.png")]
+    [InlineData(@"D:\Northwind\Photos\Harbour.png", 20, @"…\Photos\Harbour.png")]
+    [InlineData(@"D:\Northwind\Photos\Harbour.png", 19, @"…\Harbour.png")]
+    [InlineData(@"D:\Northwind\Photos\", 10, @"…\Photos\")]
+    [InlineData(@"\\server\share\Harbour.png", 19, @"…\share\Harbour.png")]
+    [InlineData("https://example.com/feeds/news.xml", 10, "…/news.xml")]
+    [InlineData(@"D:\A long name of a picture.png", 12, "…picture.png")]
+    [InlineData("no separator at all", 7, "…at all")]
+    [InlineData("anything", 0, "…")]
+    public void S20502_a_path_too_long_keeps_its_end(string path, int room, string shown)
+        => Assert.Equal(shown, PathWords.End(path, text => text.Length <= room));
+
+    [Fact]
+    public void S20502_a_name_is_never_cut_inside_a_letter()
+        => Assert.Equal("….png", PathWords.End("D:\\a\U0001F600.png", text => text.Length <= 6));
+
     [Fact]
     public void S20122_steps_stand_at_the_value_that_holds_and_say_its_words()
     {
