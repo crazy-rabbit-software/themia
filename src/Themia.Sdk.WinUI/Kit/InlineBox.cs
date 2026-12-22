@@ -104,10 +104,13 @@ public sealed partial class InlineBox : TextBox
     private void StandOnBaseline()
         => _onBaseline.Y = InlineFit.BaselineShift(BaselineOf(_words, inLine: true), BaselineOf(_words, inLine: false), (XamlRoot ?? _words.XamlRoot)?.RasterizationScale ?? 1);
 
+    /// <summary>The letter the baseline is measured on: any text gives the same.</summary>
+    private const string Capital = "H";
+
     /// <summary>How far under its top a text in <paramref name="words"/>' type draws its baseline: in their line, or in the face's own (its ascent).</summary>
     private static double BaselineOf(TextBlock words, bool inLine)
     {
-        var probe = new TextBlock { Text = "H", FontSize = words.FontSize, FontWeight = words.FontWeight, FontStretch = words.FontStretch, FontFamily = words.FontFamily };
+        var probe = new TextBlock { Text = Capital, FontSize = words.FontSize, FontWeight = words.FontWeight, FontStretch = words.FontStretch, FontFamily = words.FontFamily };
         if (inLine)
         {
             probe.LineHeight = words.LineHeight;
