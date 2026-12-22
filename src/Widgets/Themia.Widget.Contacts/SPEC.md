@@ -64,6 +64,8 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   picked no longer there, keeps the face: "--" and why (WR-10). A click writes to them, a right-click their menu; the card
   lights as the person ([S-11940]). Its page: Person, its parts, the accounts. Tests `ContactItemsTests.S16973_`,
   `ContactsMenuTests.S16973_`.
+- **[S-20385]** **Person** is a lookup by name among those people (`WidgetMenuLines.Search`), "Pick a person" first, never a list of 200;
+  someone no longer there is said so. Tests `ContactsMenuTests.S20385_`.
 - **[S-11406]** *(Retired by [S-16972]: each layout's sizes are the item base's arrangements'.)*
 - **[S-584]** The head's search asks for the keyboard while it has the keys ([S-18830], root [S-18803]; Escape closes it). It
   starts empty: the `defaultSearch` setting is gone ([S-3796]).

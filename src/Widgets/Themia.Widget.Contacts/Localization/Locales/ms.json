@@ -1,8 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "apps.viewCompact": "Padat",
-  "apps.viewGrid": "Grid",
-  "apps.viewList": "Senarai",
   "contacts.noContacts": "Tiada kenalan ditemui.",
   "ctxMenu.call": "Panggil",
   "ctxMenu.copyEmail": "Salin e-mel",
@@ -14,6 +11,5 @@
   "widgetsA.catalog.contacts.description": "Orang daripada buku alamat Microsoft dan CardDAV kamu",
   "widgetsA.contacts.none": "Tiada kenalan",
   "widgetsA.contacts.readFailed": "Tidak dapat membaca kenalan. Lihat themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Susun atur",
   "contacts.setup.sentence": "Tambah akaun untuk menunjukkan kenalan kamu"
 }

@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "கச்சிதம்",
-  "apps.viewGrid": "கட்டம்",
-  "apps.viewList": "பட்டியல்",
   "contacts.noContacts": "தொடர்புகள் எதுவும் இல்லை.",
   "ctxMenu.call": "அழை",
   "ctxMenu.copyEmail": "மின்னஞ்சலை நகலெடு",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "உங்கள் Microsoft மற்றும் CardDAV முகவரிப் புத்தகங்களிலிருந்து நபர்கள்",
   "widgetsA.contacts.none": "தொடர்புகள் இல்லை",
   "widgetsA.contacts.readFailed": "தொடர்புகளைப் படிக்க முடியவில்லை. themia.log ஐப் பார்க்கவும்.",
-  "widgetsA.contacts.settings.layout.label": "தளவமைப்பு",
   "contacts.setup.sentence": "உங்கள் தொடர்புகளைக் காட்ட ஒரு கணக்கைச் சேர்க்கவும்"
 }

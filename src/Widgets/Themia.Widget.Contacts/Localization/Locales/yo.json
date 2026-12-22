@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Ṣókí",
-  "apps.viewGrid": "Àwọ̀n",
-  "apps.viewList": "Àkójọ",
   "contacts.noContacts": "A kò rí olùbásọ̀rọ̀ kankan.",
   "ctxMenu.call": "Pè",
   "ctxMenu.copyEmail": "Ṣẹ̀dà ímeèlì",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Àwọn ènìyàn láti inú ìwé àdírẹ́sì Microsoft àti CardDAV rẹ",
   "widgetsA.contacts.none": "Kò sí olùbásọ̀rọ̀",
   "widgetsA.contacts.readFailed": "A kò lè ka àwọn olùbásọ̀rọ̀. Wo themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Ìtò",
   "contacts.setup.sentence": "Ṣàfikún àkáǹtì láti fi àwọn olùbásọ̀rọ̀ rẹ hàn"
 }

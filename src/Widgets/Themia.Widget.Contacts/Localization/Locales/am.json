@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "የታመቀ",
-  "apps.viewGrid": "ፍርግርግ",
-  "apps.viewList": "ዝርዝር",
   "contacts.noContacts": "ምንም እውቂያ አልተገኘም።",
   "ctxMenu.call": "ደውል",
   "ctxMenu.copyEmail": "ኢሜይሉን ቅዳ",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "ከMicrosoft እና CardDAV የአድራሻ መዝገቦችዎ ያሉ ሰዎች",
   "widgetsA.contacts.none": "እውቂያዎች የሉም",
   "widgetsA.contacts.readFailed": "እውቂያዎችን ማንበብ አልተቻለም። themia.logን ይመልከቱ።",
-  "widgetsA.contacts.settings.layout.label": "አቀማመጥ",
   "contacts.setup.sentence": "እውቂያዎችዎን ለማሳየት መለያ ያክሉ"
 }

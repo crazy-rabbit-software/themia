@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "कॉम्पैक्ट",
-  "apps.viewGrid": "ग्रिड",
-  "apps.viewList": "सूची",
   "contacts.noContacts": "कोई संपर्क नहीं मिला।",
   "ctxMenu.call": "कॉल करें",
   "ctxMenu.copyEmail": "ईमेल कॉपी करें",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "आपकी Microsoft और CardDAV पता पुस्तिकाओं के लोग",
   "widgetsA.contacts.none": "कोई संपर्क नहीं",
   "widgetsA.contacts.readFailed": "संपर्क नहीं पढ़े जा सके। themia.log देखें।",
-  "widgetsA.contacts.settings.layout.label": "लेआउट",
   "contacts.setup.sentence": "अपने संपर्क दिखाने के लिए एक खाता जोड़ें"
 }

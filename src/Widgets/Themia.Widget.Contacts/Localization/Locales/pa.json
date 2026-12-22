@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "ਸੰਖੇਪ",
-  "apps.viewGrid": "ਗਰਿੱਡ",
-  "apps.viewList": "ਸੂਚੀ",
   "contacts.noContacts": "ਕੋਈ ਸੰਪਰਕ ਨਹੀਂ ਮਿਲਿਆ।",
   "ctxMenu.call": "ਕਾਲ ਕਰੋ",
   "ctxMenu.copyEmail": "ਈਮੇਲ ਕਾਪੀ ਕਰੋ",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "ਤੁਹਾਡੀਆਂ Microsoft ਅਤੇ CardDAV ਪਤਾ ਪੁਸਤਕਾਂ ਦੇ ਲੋਕ",
   "widgetsA.contacts.none": "ਕੋਈ ਸੰਪਰਕ ਨਹੀਂ",
   "widgetsA.contacts.readFailed": "ਸੰਪਰਕ ਪੜ੍ਹੇ ਨਹੀਂ ਜਾ ਸਕੇ। themia.log ਦੇਖੋ।",
-  "widgetsA.contacts.settings.layout.label": "ਖਾਕਾ",
   "contacts.setup.sentence": "ਆਪਣੇ ਸੰਪਰਕ ਦਿਖਾਉਣ ਲਈ ਖਾਤਾ ਜੋੜੋ"
 }

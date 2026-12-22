@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Compact",
-  "apps.viewGrid": "Grilă",
-  "apps.viewList": "Listă",
   "contacts.noContacts": "Nu s-au găsit contacte.",
   "ctxMenu.call": "Apelează",
   "ctxMenu.copyEmail": "Copiază e-mailul",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Persoane din agendele tale Microsoft și CardDAV",
   "widgetsA.contacts.none": "Niciun contact",
   "widgetsA.contacts.readFailed": "Contactele nu au putut fi citite. Vezi themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Aspect",
   "contacts.setup.sentence": "Adaugă un cont ca să-ți afișezi contactele"
 }

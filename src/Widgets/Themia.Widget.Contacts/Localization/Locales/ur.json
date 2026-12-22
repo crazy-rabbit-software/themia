@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "مختصر",
-  "apps.viewGrid": "گرڈ",
-  "apps.viewList": "فہرست",
   "contacts.noContacts": "کوئی رابطہ نہیں ملا۔",
   "ctxMenu.call": "کال کریں",
   "ctxMenu.copyEmail": "ای میل کاپی کریں",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "آپ کی Microsoft اور CardDAV ایڈریس بکس کے لوگ",
   "widgetsA.contacts.none": "کوئی رابطہ نہیں",
   "widgetsA.contacts.readFailed": "رابطے پڑھے نہیں جا سکے۔ themia.log دیکھیں۔",
-  "widgetsA.contacts.settings.layout.label": "لے آؤٹ",
   "contacts.setup.sentence": "اپنے رابطے دکھانے کے لیے اکاؤنٹ شامل کریں"
 }

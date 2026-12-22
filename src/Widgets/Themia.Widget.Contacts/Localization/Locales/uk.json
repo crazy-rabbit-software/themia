@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Компактно",
-  "apps.viewGrid": "Сітка",
-  "apps.viewList": "Список",
   "contacts.noContacts": "Контактів не знайдено.",
   "ctxMenu.call": "Зателефонувати",
   "ctxMenu.copyEmail": "Копіювати адресу пошти",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Люди з твоїх адресних книг Microsoft і CardDAV",
   "widgetsA.contacts.none": "Немає контактів",
   "widgetsA.contacts.readFailed": "Не вдалося прочитати контакти. Див. themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Макет",
   "contacts.setup.sentence": "Додай обліковий запис, щоб показати свої контакти"
 }

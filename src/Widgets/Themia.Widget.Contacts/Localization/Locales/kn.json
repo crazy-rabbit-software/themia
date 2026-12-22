@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "ಸಾಂದ್ರ",
-  "apps.viewGrid": "ಗ್ರಿಡ್",
-  "apps.viewList": "ಪಟ್ಟಿ",
   "contacts.noContacts": "ಯಾವುದೇ ಸಂಪರ್ಕಗಳು ಸಿಗಲಿಲ್ಲ.",
   "ctxMenu.call": "ಕರೆ ಮಾಡು",
   "ctxMenu.copyEmail": "ಇಮೇಲ್ ನಕಲಿಸು",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "ನಿನ್ನ Microsoft ಮತ್ತು CardDAV ವಿಳಾಸ ಪುಸ್ತಕಗಳಿಂದ ಜನರು",
   "widgetsA.contacts.none": "ಸಂಪರ್ಕಗಳಿಲ್ಲ",
   "widgetsA.contacts.readFailed": "ಸಂಪರ್ಕಗಳನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ. themia.log ನೋಡು.",
-  "widgetsA.contacts.settings.layout.label": "ಲೇಔಟ್",
   "contacts.setup.sentence": "ನಿನ್ನ ಸಂಪರ್ಕಗಳನ್ನು ತೋರಿಸಲು ಖಾತೆ ಸೇರಿಸು"
 }

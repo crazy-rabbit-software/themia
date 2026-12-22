@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "コンパクト",
-  "apps.viewGrid": "グリッド",
-  "apps.viewList": "リスト",
   "contacts.noContacts": "連絡先が見つかりません。",
   "ctxMenu.call": "通話",
   "ctxMenu.copyEmail": "メールアドレスをコピー",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Microsoft と CardDAV のアドレス帳の連絡先",
   "widgetsA.contacts.none": "連絡先はありません",
   "widgetsA.contacts.readFailed": "連絡先を読み込めませんでした。themia.log を確認してください。",
-  "widgetsA.contacts.settings.layout.label": "レイアウト",
   "contacts.setup.sentence": "連絡先を表示するにはアカウントを追加してください"
 }

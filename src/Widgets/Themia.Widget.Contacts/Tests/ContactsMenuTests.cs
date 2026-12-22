@@ -167,6 +167,45 @@ public sealed class ContactsMenuTests
     }
 
     [Fact]
+    public async Task S20385_the_person_is_looked_up_by_name_among_the_people_read_last()
+    {
+        var before = ContactsSeen.Last;
+        try
+        {
+            ContactsSeen.Last = [new Contact { Id = "1", Name = "Ada Byron" }, new Contact { Id = "2", Name = "Grace Hopper" }];
+            var config = new ContactConfig();
+            SettingsSearch Person()
+            {
+                var lines = new WidgetMenuLines(() => _saves++);
+                ContactsMenu.Lines(lines, config, Work);
+                return Assert.IsType<SettingsSearch>(Line(lines.Lines, ContactsStr.Contacts_Person.Text()));
+            }
+
+            Assert.Equal([ContactsStr.Contacts_Pick.Text(), "Ada Byron", "Grace Hopper"], (await Person().Find(string.Empty, default)).Lines.Select(l => l.Text));
+            (await Person().Find("hop", default)).Lines[1].Action!();
+            Assert.Equal(("2", 1), (config.Person, _saves));
+            Assert.Equal("Grace Hopper", Person().Value);
+
+            // Someone the contacts no longer hold is said so.
+            config.Person = "gone";
+            Assert.Equal(ContactsStr.WidgetsA_Contacts_None.Text(), Person().Value);
+        }
+        finally
+        {
+            ContactsSeen.Last = before;
+        }
+    }
+
+    [Fact]
+    public void S20385_S20373_with_no_account_there_is_no_person_to_pick()
+    {
+        var lines = new WidgetMenuLines(() => { });
+        ContactsMenu.Lines(lines, new ContactConfig(), []);
+        Assert.DoesNotContain(lines.Lines, l => l.Text == ContactsStr.Contacts_Person.Text());
+        Assert.Contains(lines.Lines, l => l.Text == Str.Items_Parts.Text());
+    }
+
+    [Fact]
     public void S7511_with_no_contacts_account_the_accounts_line_says_so()
     {
         var accounts = Assert.IsType<SettingsLink>(Line(Build(new ContactsConfig(), []).Lines, Str.WidgetUi_AccountsLabel.Text()));

@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Компактный",
-  "apps.viewGrid": "Сетка",
-  "apps.viewList": "Список",
   "contacts.noContacts": "Контакты не найдены.",
   "ctxMenu.call": "Позвонить",
   "ctxMenu.copyEmail": "Копировать адрес",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Люди из адресных книг Microsoft и CardDAV",
   "widgetsA.contacts.none": "Нет контактов",
   "widgetsA.contacts.readFailed": "Не удалось прочитать контакты. См. themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Макет",
   "contacts.setup.sentence": "Добавьте учётную запись, чтобы видеть контакты"
 }

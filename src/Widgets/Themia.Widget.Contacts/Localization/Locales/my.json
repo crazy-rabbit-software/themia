@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "ကျစ်လျစ်",
-  "apps.viewGrid": "ဇယားကွက်",
-  "apps.viewList": "စာရင်း",
   "contacts.noContacts": "အဆက်အသွယ် မတွေ့ပါ။",
   "ctxMenu.call": "ဖုန်းခေါ်ရန်",
   "ctxMenu.copyEmail": "အီးမေးလ် ကူးရန်",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "သင့် Microsoft နှင့် CardDAV လိပ်စာစာအုပ်များမှ လူများ",
   "widgetsA.contacts.none": "အဆက်အသွယ် မရှိပါ",
   "widgetsA.contacts.readFailed": "အဆက်အသွယ်များကို မဖတ်နိုင်ခဲ့ပါ။ themia.log ကို ကြည့်ပါ။",
-  "widgetsA.contacts.settings.layout.label": "အပြင်အဆင်",
   "contacts.setup.sentence": "သင့်အဆက်အသွယ်များကို ပြရန် အကောင့်တစ်ခု ထည့်ပါ"
 }

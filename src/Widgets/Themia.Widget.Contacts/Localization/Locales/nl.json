@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Compact",
-  "apps.viewGrid": "Raster",
-  "apps.viewList": "Lijst",
   "contacts.noContacts": "Geen contactpersonen gevonden.",
   "ctxMenu.call": "Bellen",
   "ctxMenu.copyEmail": "E-mailadres kopiëren",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Personen uit je Microsoft- en CardDAV-adresboeken",
   "widgetsA.contacts.none": "Geen contactpersonen",
   "widgetsA.contacts.readFailed": "Kan de contactpersonen niet lezen. Zie themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Indeling",
   "contacts.setup.sentence": "Voeg een account toe om je contacten te zien"
 }

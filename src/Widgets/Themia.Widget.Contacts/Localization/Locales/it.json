@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Compatta",
-  "apps.viewGrid": "Griglia",
-  "apps.viewList": "Elenco",
   "contacts.noContacts": "Nessun contatto trovato.",
   "ctxMenu.call": "Chiama",
   "ctxMenu.copyEmail": "Copia email",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Persone dalle tue rubriche Microsoft e CardDAV",
   "widgetsA.contacts.none": "Nessun contatto",
   "widgetsA.contacts.readFailed": "Impossibile leggere i contatti. Vedi themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Layout",
   "contacts.setup.sentence": "Aggiungi un account per vedere i tuoi contatti"
 }
