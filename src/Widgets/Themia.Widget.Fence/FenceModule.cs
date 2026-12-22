@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Fence;
@@ -54,28 +55,48 @@ public sealed class FenceModule : IWidgetModule
     /// <see cref="FenceGrid.TitleCells"/> rows. [S-14501] Both axes take every whole cell (owner, 2026-11-20: "lets not limit
     /// the user in the alignment"): its icons stay on the desktop icon grid, whole boxes from the body's top-left, the sliver
     /// a box does not fill at its far edge and foot empty. Its least and natural are its parts on the grid's whole cells, so a
-    /// picture of it holds whole boxes there.
+    /// picture of it holds whole boxes there. [S-19957] As a List it is as wide as every list (220 at least, 300 a new one), its
+    /// rows its density's; [S-19958] as a Horizontal list one line of boxes tall, never taller, as many across as the user makes it.
     /// </summary>
     internal static WidgetSizing Sizing(FenceConfig fence)
     {
         ArgumentNullException.ThrowIfNull(fence);
-        var cell = DesktopLook.Of(fence).Cell;
+        var look = DesktopLook.Of(fence);
+        var cell = look.Cell;
 
         // [S-14500] Its parts at their optimal: the title bar and the icon boxes as a picture lays them, whole cells of the
         // grid (FenceGrid.OnGrid), so at its least and its natural the body holds its boxes whole, none under the title bar cut.
         var (title, box) = FenceGrid.OnGrid(cell, ItemGrid.Default());
-        var around = FenceGrid.Around(6, box);
+        var around = FenceGrid.Around(NaturalItems, box);
         var natural = around with { Height = around.Height - FenceGrid.TitleDip + title };
-        var min = new SizeDip(FenceGrid.MinAcross(cell) * box.Width, title + box.Height);
+        var least = FenceGrid.MinAcross(cell);
+        if (look.IsRow)
+        {
+            var rows = new SizeDip(ItemLayout.NaturalWidth, title + (NaturalItems * box.Height));
+            return WidgetSizing.Range(new(ItemLayout.LeastWidth, title + box.Height), rows, new(ItemLayout.MostWidth, rows.Height * 2)) with { Room = StretchRoom.List };
+        }
+
+        if (look.Kind == ItemStyle.RowList)
+        {
+            var line = title + box.Height;
+            var across = least == 1 ? NaturalItems / 2 : NaturalItems;
+            return WidgetSizing.Range(new(least * box.Width, line), new(across * box.Width, line), new(across * 2 * box.Width, line)) with { KeepsHeight = true, Room = StretchRoom.Picture };
+        }
+
+        var min = new SizeDip(least * box.Width, title + box.Height);
         return WidgetSizing.Range(min, natural, new SizeDip(natural.Width * 2, natural.Height * 2)) with { Room = StretchRoom.Picture };
     }
+
+    /// <summary>How many items a new fence shows.</summary>
+    private const int NaturalItems = 6;
 
     public FrameworkElement CreateView(IWidgetHost host) => new FenceView(host);
 
     /// <summary>
     /// [S-10914] Its page: the title (asked), what it shows ([S-13022]: what is put in, the desktop items that match, or files
     /// that match from a folder or drive, [S-13023]: where, how recent, how many), the standing sort, how the title bar
-    /// rolls it up, and the rules ([S-13004]: file types, other extensions, a name's text). [S-19955] Its Style tab: its items' style, then their size.
+    /// rolls it up, and the rules ([S-13004]: file types, other extensions, a name's text). [S-19955] Its Layout tab:
+    /// under the page's "List type" the kind's lines, as every list's.
     /// </summary>
     public void MenuLines(WidgetMenuLines menu, Themia.Core.Model.WidgetConfig config)
     {
@@ -85,9 +106,8 @@ public sealed class FenceModule : IWidgetModule
             return;
         }
 
-        // [S-19955] The look, as every list's: the item style, then the item size (the shared lines).
-        menu.StyleLines.Add(ItemMenuLines.IconLayout(menu, fence.IconLayout, value => fence.IconLayout = value));
-        menu.StyleLines.Add(ItemMenuLines.IconSize(menu, fence.IconSize, value => fence.IconSize = value));
+        // [S-19955] The layout, as every list's: a Grid's and a Horizontal list's item style and size, a List's density.
+        ListLayoutLines.Add(menu, fence);
 
         menu.Lines.Add(Ask(menu, Glyphs.Rename, FenceStr.Fence_Title.Text(), fence.Name, null, typed => fence.Name = FenceConfig.CleanName(typed)));
         menu.Lines.Add(menu.Choice(
