@@ -4,10 +4,11 @@ namespace Themia.Sdk;
 
 /// <summary>
 /// [S-13019] [S-13040] A fence's cells, as pure layout in any unit: fractions of its display for the host (the desktop
-/// icon grid, <c>FenceCells</c>), DIPs for a picture of one. A fence is a region of the desktop's icon grid (the owner,
+/// icon grid, <c>FenceCells</c>), DIPs for a picture of one. A fence is a grid of icon boxes of its own size
+/// ([S-19950]) on the desktop's widget grid (the owner,
 /// 2026-11-19: "the fence should basically just be a helper to align the icon on the underlying engine"): its title bar is
-/// <see cref="TitleCells"/> rows of the widget grid, and under it its body is whole icon boxes (a desktop icon's box on the
-/// grid), its items in reading order, as many to a row as the body holds, box against box from the body's top-left. A body
+/// <see cref="TitleCells"/> rows of the widget grid, and under it its body is whole icon boxes (its cell in whole cells of
+/// that grid), its items in reading order, as many to a row as the body holds, box against box from the body's top-left. A body
 /// with more items than it holds shows whole rows from <see cref="Layout.Scroll"/>; rolled up it has none. There is no
 /// other layout of a fence's items.
 /// </summary>

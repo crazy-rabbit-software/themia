@@ -17,7 +17,7 @@ namespace Themia.App.Services;
 /// <summary>
 /// [S-13000]..[S-13014] [S-13040]..[S-13044] The fences on the desktop, the host's side: what a fence widget asks
 /// (<see cref="IDesktopFences"/>) carried out on the state through the one write path, by Core's rules
-/// (<see cref="DesktopFences"/>); every fence laid on its display's desktop icon grid in every change (its items are desktop
+/// (<see cref="DesktopFences"/>); every fence laid on its display's grid at its own item size in every change ([S-19950]; its items are desktop
 /// icons on cells of its body, <see cref="LayFences"/>); a move of icons let go landing them in or out of a fence by the one
 /// drop computation (<see cref="Land"/>); making a fence on the locked desktop, from a rectangle drawn with the right
 /// button ([S-13007]) or round the selected icons ([S-13008]). Never a file: a fence only changes where an item's icon
@@ -35,7 +35,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// <inheritdoc />
     public string? DesktopFolder => DesktopFolderPath();
 
-    /// <summary>[S-13040] A desktop icon's box on <paramref name="screen"/>'s widget grid, as fractions: what a fence's cell is.</summary>
+    /// <summary>[S-11875] A free desktop icon's box on <paramref name="screen"/>'s widget grid, as fractions.</summary>
     internal (double W, double H) DeskIconBox(ScreenMetrics screen) => DeskIconSize(screen);
 
     /// <summary>[S-13042] A new icon for the desktop item <paramref name="key"/>, at the corner of nothing yet: the fence lays it.</summary>
@@ -45,8 +45,8 @@ internal sealed partial class AppHost : IDesktopFences
             : null;
 
     /// <summary>
-    /// [S-13040] [S-13042] [S-13013] Every fence of every view laid on the desktop icon grid of the display that shows the
-    /// view (Core's <see cref="DesktopFences.Lay"/>), in the change being made (<see cref="Mutate"/>): a fence with a standing
+    /// [S-13040] [S-13042] [S-13013] Every fence of every view laid on the grid of the display that shows the
+    /// view, each at its own item size and style ([S-19950]; Core's <see cref="DesktopFences.Lay"/>), in the change being made (<see cref="Mutate"/>): a fence with a standing
     /// sort holds its items in that order first. A view no display shows keeps its icons' rects till it is shown; its
     /// fences still let go of an item whose icon left it.
     /// </summary>
@@ -70,11 +70,26 @@ internal sealed partial class AppHost : IDesktopFences
             foreach (var layout in view.Layouts)
             {
                 // [S-19610] Each layout on its display's metrics; one no display shows on its own grid's screen.
-                var screen = DeskScreenOf(layout);
-                DesktopFences.Lay(layout, screen, screen.IsUsable ? DeskIconSize(screen) : (0, 0), FenceShows);
+                DesktopFences.Lay(layout, DeskScreenOf(layout), FenceShows);
             }
         }
     }
+
+    /// <summary>
+    /// [S-19951] Every desktop icon of every view given its fence's look, or the desktop's while it is free
+    /// (<see cref="DesktopFences.Dress"/>), before a sizing is read or an icon drawn; the icons are drawn again with the next
+    /// state change when one's is another.
+    /// </summary>
+    private void DressIcons()
+    {
+        foreach (var view in State.Views)
+        {
+            _iconsRedressed |= DesktopFences.Dress(view);
+        }
+    }
+
+    /// <summary>[S-19951] An icon is drawn in another look since the icons were last repainted (<see cref="DressIcons"/>).</summary>
+    private bool _iconsRedressed;
 
     /// <summary>[S-13013] A fence's standing sort: its items in the order of <paramref name="by"/>, by Core's one sort (<see cref="DesktopSort.Order"/>).</summary>
     private static IReadOnlyList<string> Order(IReadOnlyList<string> keys, DesktopSortBy by)
@@ -102,16 +117,15 @@ internal sealed partial class AppHost : IDesktopFences
         }
 
         var metrics = surface.Metrics;
-        var box = DeskIconSize(metrics);
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
 
         // [S-15666] Every step of the move asks it: the view's fences as last looked up.
-        return landing => DesktopFences.DropCell(FencesOf(layout), landing, metrics, box, ids, SearchedFences);
+        return landing => DesktopFences.DropCell(FencesOf(layout), landing, metrics, ids, SearchedFences);
     }
 
     /// <summary>[S-13042] Which widgets of <paramref name="layout"/> the surface draws no card for now: the icons its fences do not show.</summary>
     internal HashSet<string> FenceHidden(ViewLayout layout, ScreenMetrics metrics)
-        => FencesOf(layout) is { HasFences: true } fences ? DesktopFences.Hidden(fences, metrics, DeskIconSize(metrics), FenceShows) : [];
+        => FencesOf(layout) is { HasFences: true } fences ? DesktopFences.Hidden(fences, metrics, FenceShows) : [];
 
     /// <summary>[S-13042] The icons <paramref name="fenceId"/> of <paramref name="layout"/> holds, by widget id: they move with it.</summary>
     internal IEnumerable<string> FenceIconsOf(ViewLayout layout, string fenceId)
@@ -206,7 +220,7 @@ internal sealed partial class AppHost : IDesktopFences
 
         // [S-19610] From the row this layout shows (the view's scroll clamped to its box), by whole rows, kept in its rows.
         var fence = at.Fence.Fence;
-        var layout = FenceCells.Of(shown.Rect, fence, screen, DeskIconSize(screen)).Clamped(fence.Items.Count);
+        var layout = FenceCells.Of(shown.Rect, fence, screen).Clamped(fence.Items.Count);
         var to = (layout with { Scroll = layout.Scroll + rows }).Clamped(fence.Items.Count).Scroll;
         if (to != layout.Scroll)
         {
@@ -466,7 +480,7 @@ internal sealed partial class AppHost : IDesktopFences
             rects = [new FracRect(x, y, 0, 0)];
         }
 
-        if (DesktopFences.AroundIcons(rects, keys.Count, DeskItemBox(surface.Metrics), surface.Metrics) is { } rect)
+        if (DesktopFences.AroundIcons(rects, keys.Count, NewFenceBox(surface.Metrics), surface.Metrics) is { } rect)
         {
             CreateFence(surface, rect, keys);
         }
@@ -529,19 +543,18 @@ internal sealed partial class AppHost : IDesktopFences
     {
         if (DesktopFences.Find(State, fenceId) is not { } at || (on ?? MetricsOf(at.Layout)) is not { IsUsable: true } screen)
         {
-            return new FenceCellsDip(FenceGrid.TitleDip, DeskCellDip);
+            return NoFences.NewFenceCells;
         }
 
-        var (title, box) = FenceCells.InContent(screen, DeskIconSize(screen));
+        var (title, box) = FenceCells.InContent(screen, FenceCells.Box(at.Fence.Fence, screen));
         return new FenceCellsDip(title, box);
     }
 
-    /// <summary>[S-13019] A desktop icon's box on the widget grid of <paramref name="screen"/>, in the layout's DIPs: what a fence's cell is.</summary>
-    private SizeDip DeskItemBox(ScreenMetrics screen)
-    {
-        var (w, h) = DeskIconSize(screen);
-        return new SizeDip(w * screen.Width, h * screen.Height);
-    }
+    /// <summary>[S-13008] [S-19950] A new fence's icon box on the widget grid of <paramref name="screen"/>, in the layout's DIPs: its own item size, not the desktop's.</summary>
+    private static SizeDip NewFenceBox(ScreenMetrics screen)
+        => FenceKind?.CreateDefault() is IHoldsDesktopItems fence
+            ? FenceCells.InContent(screen, FenceCells.Box(fence, screen)).Box
+            : NoFences.NewFenceCells.Box;
 
     /// <inheritdoc />
     public bool Band(string fenceId, PointerRoutedEventArgs press)

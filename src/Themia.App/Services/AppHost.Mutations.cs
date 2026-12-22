@@ -165,6 +165,7 @@ internal sealed partial class AppHost
     {
         DesktopCell.Apply(State.Preferences.DesktopIconSize);
         DesktopCell.Apply(State.Preferences.DesktopIconLayout);
+        DressIcons();
         _sizings.NoteAll(State);
 
         Notices.Error(Str.Shell_Notice_ChangeTakenBack.Text(), Str.Shell_Notice_ChangeTakenBackBody.Text());
@@ -187,6 +188,9 @@ internal sealed partial class AppHost
         // refits below. The icons follow a setting, which no undo takes back: adopted without a step.
         var adopted = ApplyDesktopIconLook();
 
+        // [S-19951] An icon a fence holds is sized and drawn by the fence's own item size and style: before the sizings are read.
+        DressIcons();
+
         // [S-19613] A ready-made view a settled display shows for the first time is bound to that display's grid, before
         // anything below writes geometry by the layouts' metrics.
         BindSeeds();
@@ -203,7 +207,7 @@ internal sealed partial class AppHost
         // same step ([S-854]: on settled metrics only); a widget the user hung over a taskbar stays there.
         SettleOnWorkAreas();
 
-        // [S-13040] [S-13042] Every fence laid on its display's icon grid, its icons on its cells, in the same step.
+        // [S-13040] [S-13042] Every fence laid on its display's grid, its icons on its cells, in the same step.
         try
         {
             LayFences(State);

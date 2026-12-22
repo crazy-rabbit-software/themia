@@ -84,6 +84,9 @@ internal sealed partial class AppHost : IDisposable
         Themia.Sdk.DesktopCell.Apply(State.Preferences.DesktopIconSize);
         Themia.Sdk.DesktopCell.Apply(State.Preferences.DesktopIconLayout);
 
+        // [S-19951] The icons fences hold, in their fences' own item size and style.
+        DressIcons();
+
         // [S-2447] What each widget's sizing is as loaded: a later config change is compared with it.
         // [S-854] After the language, the regional formats and the icon size, which sizings read (a
         // clock's AM/PM): noted before them, the first mutation took the formats for a config change

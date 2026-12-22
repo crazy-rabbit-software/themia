@@ -203,8 +203,8 @@ public sealed class LayoutsUndoTests
 
         // Into the fence on A: the fence's items once, the icon laid on its cell on each layout.
         Assert.Equal(1, DesktopFences.MoveIn(a, "fence", [Desk + "a.txt"], 0));
-        DesktopFences.Lay(a, wide, DesktopGrid.IconSize(new SizeDip(90, 100), wide));
-        DesktopFences.Lay(b, small, DesktopGrid.IconSize(new SizeDip(90, 100), small));
+        DesktopFences.Lay(a, wide);
+        DesktopFences.Lay(b, small);
         Assert.True(history.Commit(state, UndoAction.Move));
         Assert.NotEqual(onA, Box(a, icon.Id));
         Assert.NotEqual(onB, Box(b, icon.Id));
@@ -215,5 +215,44 @@ public sealed class LayoutsUndoTests
         Assert.Equal(onB, Box(b, icon.Id));
         Assert.Equal(2, DesktopFences.FreeIcons(a).Count + DesktopFences.FreeIcons(b).Count);
         Assert.Empty(view.CheckInvariants());
+    }
+    [Fact]
+    public void S19954_an_undo_puts_a_fences_item_size_and_style_back_with_its_boxes()
+    {
+        var screen = new ScreenMetrics(1920, 1080);
+        var view = ViewState.Create("Desk", GridGeometry.GridDims(screen));
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+        var layout = view.OnlyLayout();
+        var fence = WidgetInstance.Create(new WidgetId("fence"), layout.Grid.Frac(new Themia.Core.Widgets.CellBox(60, 20, 60, 40)));
+        view.Add(fence);
+        var config = (IHoldsDesktopItems)fence.Config;
+        var icon = string.Empty;
+        foreach (var name in new[] { "a.txt", "b.txt" })
+        {
+            var held = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0, 0));
+            ((IDesktopItemConfig)held.Config).Item = Desk + name;
+            view.Add(held);
+            config.Items.Add(Desk + name);
+            icon = held.Id;
+        }
+
+        DesktopFences.Lay(layout, screen);
+        var history = new LayoutHistory(state);
+        var before = (layout.Find(fence.Id)!.Rect, layout.Find(icon)!.Rect);
+
+        (config.IconSize, config.IconLayout) = (DesktopIconSize.Large, DesktopIconLayout.Beside);
+        DesktopFences.Lay(layout, screen);
+        Assert.True(history.Commit(state, UndoAction.Change));
+        var after = (layout.Find(fence.Id)!.Rect, layout.Find(icon)!.Rect);
+        Assert.NotEqual(before, after);
+
+        Assert.Equal(UndoAction.Change, history.Undo(state));
+        Assert.Equal((DesktopIconSize.Medium, DesktopIconLayout.Below), (config.IconSize, config.IconLayout));
+        Assert.Equal(before, (view.OnlyLayout().Find(fence.Id)!.Rect, view.OnlyLayout().Find(icon)!.Rect));
+        Assert.False(DesktopFences.Lay(view.OnlyLayout(), screen));
+
+        Assert.Equal(UndoAction.Change, history.Redo(state));
+        Assert.Equal((DesktopIconSize.Large, DesktopIconLayout.Beside), (config.IconSize, config.IconLayout));
+        Assert.Equal(after, (view.OnlyLayout().Find(fence.Id)!.Rect, view.OnlyLayout().Find(icon)!.Rect));
     }
 }

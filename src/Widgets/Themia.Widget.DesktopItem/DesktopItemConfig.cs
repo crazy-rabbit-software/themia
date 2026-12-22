@@ -88,6 +88,10 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
 
     /// <inheritdoc />
     [JsonIgnore]
+    public DesktopLook? HeldLook { get; set; }
+
+    /// <inheritdoc />
+    [JsonIgnore]
     public string OwnName => OwnIconRules.Name(this);
 
     /// <inheritdoc />

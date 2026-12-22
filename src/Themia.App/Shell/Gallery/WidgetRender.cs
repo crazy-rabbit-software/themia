@@ -554,9 +554,9 @@ internal static class WidgetRender
 
             // [S-13012] A rolled-up fence's sizing is its open box's; the desktop stands it in that box's title rows
             // (FenceCells.Standing), and so does the sheet: the title bar as the kind's sizing lays it on the grid.
-            if (config is IHoldsDesktopItems { RolledUp: true })
+            if (config is IHoldsDesktopItems { RolledUp: true } fence)
             {
-                var (title, _) = FenceGrid.OnGrid(DesktopCell.Grid(DesktopCell.Current), ItemGrid.Default());
+                var (title, _) = FenceGrid.OnGrid(DesktopLook.Of(fence).Cell, ItemGrid.Default());
                 box = box with { Height = Math.Min(box.Height, title) };
             }
 

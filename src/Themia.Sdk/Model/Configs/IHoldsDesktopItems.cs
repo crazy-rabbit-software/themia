@@ -8,7 +8,7 @@ namespace Themia.Core.Model;
 /// module that draws it, as they do <see cref="IDesktopItemConfig"/>.
 /// <para>
 /// [S-13040] An item a fence holds is a desktop icon of the same view (one item widget, [S-13015]) that the fence lays on
-/// a cell of the desktop's icon grid in its body; the keys are the desktop's (<see cref="DesktopItemKeys"/>), in the fence's
+/// a cell of the fence's own size ([S-19950]) in its body; the keys are the desktop's (<see cref="DesktopItemKeys"/>), in the fence's
 /// order, each once. It is never a free icon of that view besides ([S-13001]).
 /// </para>
 /// </summary>
@@ -37,6 +37,12 @@ public interface IHoldsDesktopItems
 
     /// <summary>[S-13022] What it shows: what was put in, every desktop item its rules match, or files a search finds.</summary>
     FenceSource Source { get; set; }
+
+    /// <summary>[S-19950] How its items are drawn, the name under the icon, beside it or on hover alone: its own, never the desktop's.</summary>
+    DesktopIconLayout IconLayout { get; set; }
+
+    /// <summary>[S-19950] The size its items are drawn at: its own, never the desktop's.</summary>
+    DesktopIconSize IconSize { get; set; }
 
     /// <summary>[S-13023] A search fence's place, recency and count (its rules are <see cref="Rules"/>).</summary>
     FenceQuery Query { get; set; }

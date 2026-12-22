@@ -114,23 +114,24 @@ public sealed class DesktopArrivals
 
     /// <summary>
     /// [S-19610] The icons <paramref name="ids"/> of <paramref name="layout"/> left their fence on another layout: here they
-    /// stand on that fence's cells no more, so each takes the first free spot by the arrival rule, at its box, on
-    /// <paramref name="screen"/> (the layout's, <see cref="LayoutScreens.WriteScreen"/>), in reading order; with none free it
+    /// stand on that fence's cells no more, so each takes the first free spot by the arrival rule, at the desktop's box
+    /// <paramref name="box"/> there ([S-19953]: never the fence's), on <paramref name="screen"/> (the layout's, <see cref="LayoutScreens.WriteScreen"/>), in reading order; with none free it
     /// stays where it is.
     /// </summary>
-    public static void StandFree(ViewLayout layout, IReadOnlySet<string> ids, ScreenMetrics screen)
+    public static void StandFree(ViewLayout layout, IReadOnlySet<string> ids, ScreenMetrics screen, (double W, double H) box)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(ids);
         var room = Occupancy.Of(DesktopGrid.Occupied(layout, ids), screen);
         foreach (var icon in layout.Widgets.Where(w => ids.Contains(w.Id)).OrderBy(w => w.Rect.Y).ThenBy(w => w.Rect.X).ToList())
         {
-            if (DesktopGrid.Arrive(room, (icon.Rect.W, icon.Rect.H), null, null, screen) is { } spot)
+            if (DesktopGrid.Arrive(room, box, null, null, screen) is { } spot)
             {
                 icon.Rect = spot;
             }
             else
             {
+                icon.Rect = icon.Rect with { W = box.W, H = box.H };
                 room.Add(icon.Rect);
             }
         }

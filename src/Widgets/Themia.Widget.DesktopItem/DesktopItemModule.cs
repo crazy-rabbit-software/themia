@@ -42,9 +42,10 @@ public sealed class DesktopItemModule : IWidgetModule
         Description = DesktopItemStr.Shortcut_Desc.Local(),
         Glyph = Glyph,
 
-        // [S-11204] [S-5593] One fixed cell per its name lines, the desktop's own at the icon size in force.
+        // [S-11204] [S-5593] One fixed cell per its name lines, the desktop's own at the icon size in force,
+        // [S-19951] its fence's own while one holds it.
         // [S-12411] A desktop icon's box is the desktop's cell, never the content's to stretch.
-        Sizing = c => WidgetSizing.Fixed(DesktopCell.Size(DesktopCell.Current, ((DesktopItemConfig)c).LabelLines)) with { Room = StretchRoom.None },
+        Sizing = c => Sizing((DesktopItemConfig)c),
 
         // [S-5600] The name is under the icon: no header, no item layer, and a new one on no card.
         // [S-11880] An icon is no card: it never joins the icons it touches on the grid.
@@ -54,6 +55,13 @@ public sealed class DesktopItemModule : IWidgetModule
         // [S-5523] Its tile in Files makes an own icon; the view's unplaced desktop items are listed in "On the desktop".
         Add = new(AddFolderId.Files, 0, 1, Popular: 10),
     };
+
+    /// <summary>[S-11204] [S-19951] The one cell of <paramref name="icon"/>'s look for its name lines.</summary>
+    private static WidgetSizing Sizing(DesktopItemConfig icon)
+    {
+        var look = DesktopLook.Of(icon);
+        return WidgetSizing.Fixed(DesktopCell.Size(look.Size, look.Layout, icon.LabelLines)) with { Room = StretchRoom.None };
+    }
 
     public FrameworkElement CreateView(IWidgetHost host) => new DesktopItemView(host);
 

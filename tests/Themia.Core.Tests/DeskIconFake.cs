@@ -20,6 +20,8 @@ internal sealed class DeskIconFake : WidgetConfig, IDesktopItemConfig
 
     public ItemClickMode ClickMode { get; set; }
 
+    public Themia.Sdk.DesktopLook? HeldLook { get; set; }
+
     public string OwnName => Label.Length > 0 ? Label : Target;
 
     public bool RenameOwn(string? typed)

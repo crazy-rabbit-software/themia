@@ -298,8 +298,7 @@ public static class DesktopGrid
     /// [S-5593] [S-13972] One layout's desktop icons when the desktop's cell changes from <paramref name="from"/> to
     /// <paramref name="to"/> (in DIPs: another icon size, another icon layout, or both): its free icons (<see cref="DesktopFences.FreeIcons"/>)
     /// keep their arrangement at the new box by <see cref="Rescale"/>, round every other widget of the view, a fence where it
-    /// stands once laid on the new box (<see cref="FenceCells.Snap"/>); a fence's icons are its fence's to lay
-    /// (<see cref="DesktopFences.Lay"/>, which the host runs in the same change). The one path every change of the cell takes.
+    /// stands: its box and its icons' follow its own item size and style ([S-19950]), so nothing of a fence changes here. The one path every change of the cell takes.
     /// Returns whether any icon moved.
     /// </summary>
     public static bool Rebox(ViewLayout layout, SizeDip from, SizeDip to, ScreenMetrics screen)
@@ -313,7 +312,7 @@ public static class DesktopGrid
 
         var box = IconSize(to, screen);
         var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig)
-            .Select(w => FenceCells.Standing(w.Config is IHoldsDesktopItems ? FenceCells.Snap(w.Rect, screen, box) : w.Rect, w.Config, screen)).ToList();
+            .Select(w => FenceCells.Standing(w.Config is IHoldsDesktopItems fence ? FenceCells.Snap(w.Rect, screen, FenceCells.Box(fence, screen)) : w.Rect, w.Config, screen)).ToList();
         var rescaled = Rescale([.. icons.Select(w => w.Rect)], others, IconSize(from, screen), box, screen);
         var moved = false;
         for (var i = 0; i < icons.Count; i++)

@@ -6,9 +6,9 @@ namespace Themia.Core.Desktop;
 
 /// <summary>
 /// [S-13040] A fence as a region of the desktop icon grid, in fractions of its display: its title bar is
-/// <see cref="FenceGrid.TitleCells"/> rows of the widget grid ([S-06]), its body under it whole icon boxes (a desktop
-/// icon's box on that grid, <see cref="DesktopGrid.IconSize"/>), so every cell of a fence is a cell a free icon could
-/// stand on: same box, same pitch, on the same grid lines. The cells themselves are <see cref="FenceGrid.Layout"/>'s, the
+/// <see cref="FenceGrid.TitleCells"/> rows of the widget grid ([S-06]), its body under it whole icon boxes of the
+/// fence's own item size and style ([S-19950], <see cref="Box"/>), whole cells of that grid, so its icons stand on the same
+/// grid lines free icons do. The cells themselves are <see cref="FenceGrid.Layout"/>'s, the
 /// one layout. Pure.
 /// </summary>
 public static class FenceCells
@@ -18,12 +18,20 @@ public static class FenceCells
         => screen.IsUsable ? FenceGrid.TitleCells / (double)GridGeometry.GridDims(screen).Rows : 0;
 
     /// <summary>
-    /// [S-13040] The body of the fence at <paramref name="fence"/> as cells of <paramref name="box"/>, from its scroll; a
-    /// rolled-up fence's body has no height (it shows none).
+    /// [S-19950] One icon box of <paramref name="config"/>'s fence on <paramref name="screen"/>, as fractions: the cell of its
+    /// own item size and style in whole grid cells (<see cref="DesktopGrid.IconSize"/>), whatever the desktop's icons are.
     /// </summary>
-    public static FenceGrid.Layout Of(FracRect fence, IHoldsDesktopItems config, ScreenMetrics screen, (double W, double H) box)
+    public static (double W, double H) Box(IHoldsDesktopItems config, ScreenMetrics screen)
+        => DesktopGrid.IconSize(DesktopLook.Of(config).Cell, screen);
+
+    /// <summary>
+    /// [S-13040] The body of the fence at <paramref name="fence"/> as cells of its own box (<see cref="Box"/>), from its
+    /// scroll; a rolled-up fence's body has no height (it shows none).
+    /// </summary>
+    public static FenceGrid.Layout Of(FracRect fence, IHoldsDesktopItems config, ScreenMetrics screen)
     {
         ArgumentNullException.ThrowIfNull(config);
+        var box = Box(config, screen);
         var title = TitleHeight(screen);
         return new FenceGrid.Layout(fence.X, fence.Y + title, fence.W, config.RolledUp ? 0 : Math.Max(0, fence.H - title), box.W, box.H, Math.Max(0, config.Scroll));
     }

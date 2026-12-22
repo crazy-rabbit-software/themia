@@ -269,7 +269,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>The listing, the selection, a rename box or a drag's target changed: a desktop item may have a new name or icon, and both sources a new look.</summary>
     private void OnDeskChanged()
     {
-        if (Own && _size == DesktopCell.Current && _layout == DesktopCell.CurrentLayout)
+        if (Own && new DesktopLook(_size, _layout) == DesktopLook.Of(_config))
         {
             Paint();
             SyncBox();
@@ -496,9 +496,11 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     {
         // [S-5593] [S-13970] Another icon size or layout is in force: the icon's square and its name's place follow it, and
         // the icon is asked at its pixels below.
-        if (_size != DesktopCell.Current || _layout != DesktopCell.CurrentLayout)
+        // [S-19951] A fence's icon wears its fence's own instead.
+        var look = DesktopLook.Of(_config);
+        if (new DesktopLook(_size, _layout) != look)
         {
-            Relook(DesktopCell.Current, DesktopCell.CurrentLayout);
+            Relook(look.Size, look.Layout);
         }
 
         var fit = DesktopCell.Fit(_size, _layout, _config.LabelLines);

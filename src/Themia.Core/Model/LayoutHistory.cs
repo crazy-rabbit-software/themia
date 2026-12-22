@@ -14,7 +14,11 @@ namespace Themia.Core.Model;
 /// fence and which on the free desktop is the arrangement, so a move into or out of a fence is undone with the icons'
 /// places. Null for every other widget.
 /// </param>
-public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held)
+/// <param name="HeldLook">
+/// [S-19954] A fence's own item size and style as they were: the boxes it and its icons have are made of them, so the undo
+/// of a change of them puts both back. Null for every other widget.
+/// </param>
+public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held, DesktopLook? HeldLook = null)
 {
     public string Id => Look.Id;
 
@@ -26,14 +30,14 @@ public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held)
 
         var look = new ViewWidget { Id = widget.Id, Config = widget.Config };
         look.CopyLookFrom(widget);
-        return new(look, widget.Config is IHoldsDesktopItems fence ? [.. fence.Items] : null);
+        return new(look, widget.Config is IHoldsDesktopItems fence ? [.. fence.Items] : null, widget.Config is IHoldsDesktopItems own ? DesktopLook.Of(own) : null);
     }
 
     /// <summary>Everything but the config: see <see cref="LayoutShape"/> for why content is not compared.</summary>
     public bool SameLayout(WidgetShape other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        return Id == other.Id && Kind == other.Kind && Look.SameLook(other.Look)
+        return Id == other.Id && Kind == other.Kind && Look.SameLook(other.Look) && HeldLook == other.HeldLook
             && (Held is null ? other.Held is null : other.Held is not null && Held.SequenceEqual(other.Held, StringComparer.Ordinal));
     }
 }
@@ -231,10 +235,14 @@ public sealed class LayoutShape
                     : new ViewWidget { Id = w.Id, Config = w.Look.Config };
                 widget.CopyLookFrom(w.Look);
 
-                // [S-13010] A fence's items come back with the arrangement.
+                // [S-13010] A fence's items come back with the arrangement, [S-19954] and the item size and style its boxes were made of.
                 if (w.Held is { } held && widget.Config is IHoldsDesktopItems fence)
                 {
                     fence.Items = [.. held];
+                    if (w.HeldLook is { } look)
+                    {
+                        (fence.IconSize, fence.IconLayout) = (look.Size, look.Layout);
+                    }
                 }
 
                 widgets.Add(widget);

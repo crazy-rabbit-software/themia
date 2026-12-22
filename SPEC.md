@@ -8516,7 +8516,8 @@ Outside edit mode only: there the cards are inert ([S-1751]) and edit mode clear
   ([S-5564]). A failing load is logged and the placeholder kept.
 - **[S-6632]** **One desktop-icon cell** (`FileIconCell`): what is drawn as a desktop icon (the desktop item, a fence's
   own cells) is one composition in its item's box: the selection chrome behind it in its palette ([S-6627]), the icon
-  slot ([S-6631]) at the desktop's icon size and its name laid by the icon layout (`DesktopCellLayout`, [S-13970]), its
+  slot ([S-6631]) at the desktop's icon size and its name laid by the icon layout (`DesktopCellLayout`, [S-13970]; a
+  fence's own, [S-19950]), its
   hover through `SelectionChrome.Hover`. A desktop parity check (`--render desktop`, `--render drag`) draws the same pictures.
 
 ## View links (VIEW-LINKS)
@@ -14262,7 +14263,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
 - **[S-5593]** **The desktop's icon size** (2026-11-14; View › complete as Explorer's): **Large icons,
   Medium icons, Small icons**, Explorer's 96, 48 and 32 DIPs, **one setting for the whole desktop**
   (`Preferences.DesktopIconSize`, a `DesktopIconSize`, Medium by default; stored by name, a number that
-  names none repaired to Medium, logged), never an icon's own and the same on every display. One setting,
+  names none repaired to Medium, logged), never an icon's own and the same on every display (a fence's icons follow the fence's own, [S-19950]). One setting,
   one level ([S-3592]): the General page's **Desktop icon size** sets it ([S-3525]) and the background
   menu's View › sets the same value ([S-5557]). **The cell follows the size**
   (`DesktopCell`, [S-5601]): 76 × 100 at medium is Explorer's, measured; **124 × 148 at large and 60 × 84
@@ -14288,13 +14289,13 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   they have now, they should also have different types, e.g. right now the text is below the icon, they should also have
   an option where the text shows to the right of it or where the text only shows when hovering. the sizes and aspect ratios
   of course may change for all of these different layout types. the layout type is the same for all widgets on the whole
-  deskop, the fences should respect it too."): **Text below icons** (Explorer's, a new state's), **Text beside icons**
+  deskop, the fences should respect it too."; the fences no longer do since 2026-12-22, [S-19950]): **Text below icons** (Explorer's, a new state's), **Text beside icons**
   ([S-13973]) and **Icons only** ([S-13974]), **one setting for the whole desktop** (`Preferences.DesktopIconLayout`, a
-  `DesktopIconLayout`: every view, every display, every fence, never an icon's own; stored by name, a number that names
+  `DesktopIconLayout`: every view, every display, never an icon's own; stored by name, a number that names
   none repaired to Text below, logged), beside the icon size and as it is ([S-5593]): the General page's **Desktop icon
   layout** sets it ([S-3525]) and the background menu's View › sets the same value ([S-5557]). The host puts it in force
   as it does the size (`DesktopCell.Apply`, `DesktopCell.CurrentLayout`) at start, in an import and **inside the very change
-  that set it** (`AppHost.ApplyDesktopIconLook`), so the kind's sizing, the host's grid, the fences and every icon view
+  that set it** (`AppHost.ApplyDesktopIconLook`), so the kind's sizing, the host's grid and every free icon's view
   (the Unplaced icons page's too) read one value. Not an undo step. Tests `DesktopIconLayoutTests.S13970_`,
   `SettingsMenuTests.S13970_`.
 - **[S-13971]** **Each layout and size has its own cell** (`DesktopCell.Size(size, layout, lines)`, `Grid`): text below is
@@ -14307,10 +14308,9 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
 - **[S-13972]** **A layout change re-lays the desktop as a size change does, by its one path**: a change of the icon size,
   the layout or both is one change of the cell (`AppHost.ApplyDesktopIconLook` → `DesktopGrid.Rebox`: each view's free
   icons keep their arrangement at the new box by `DesktopGrid.Rescale`, [S-11887], round the other widgets and round each
-  fence where it stands once laid on the new box), then every fence lays its icons on the new box by its one lay
-  (`DesktopFences.Lay`, [S-13040], in the same `Mutate`): no second engine. A column stays a column in its order, a row a
-  row, no two overlap, none lands on a widget or a fence, and a layout and back puts them where they were. A fence keeps
-  its place and about its size in whole boxes of the new layout; what no longer fits scrolls by rows ([S-13043]).
+  fence where it stands): no second engine. A column stays a column in its order, a row a
+  row, no two overlap, none lands on a widget or a fence, and a layout and back puts them where they were. A fence and
+  the icons it holds do not change with it at all ([S-19950]).
   Selection, the band, a move, a drop, the rename box and the hover all work on the cells of whatever layout is in force:
   they are the grid's. Tests `DesktopIconLayoutTests.S13972_`.
 - **[S-13973]** **Text beside**: the icon at the cell's start and its name after it, from its start, on its 1 or 2 lines
@@ -14330,12 +14330,12 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   the edit marks (`EditMarkerLayer.Overhangs`). Its empty room takes no press; a press on what it holds is the card's
   (`WidgetPress.Locate`), so the rename box there keeps the card's keyboard lease. A picture with no plate shows no
   overhang. Renders `--render desktop --icon-layout icononly`, `--render drag --icon-layout icononly`.
-- **[S-13976]** **Fences follow the layout** ([S-13040]): a fence's cells are the icon boxes of the layout in force, its
-  icons laid by `DesktopFences.Lay`; a fence made for n items (`FenceGrid.Around`) is as near square as the boxes allow,
+- **[S-13976]** **A fence's shape follows its own item style** ([S-19950]; until 2026-12-22 the desktop's layout): a fence's
+  cells are the icon boxes of its item size and style, its icons laid by `DesktopFences.Lay`; a fence made for n items (`FenceGrid.Around`) is as near square as the boxes allow,
   with fewer columns for text beside's wide boxes by their proportion (a list of a column or two), and a fence of them is at
   least one box across (`FenceGrid.MinAcross`; two otherwise). The cells a fence draws itself (a search's files, a
-  picture's items) take the same layout (`DesktopCellLayout`); in icons only their names are their tips. Tests
-  `DesktopIconLayoutTests.S13972_S13976_`, `S13976_`.
+  picture's items) take the same style (`DesktopCellLayout`); in icons only their names are their tips. Tests
+  `DesktopIconLayoutTests.S13972_S19950_`, `S13976_`.
 - **[S-5594]** **Auto arrange icons is a one-shot** (2026-11-15, the owner: "auto arrange icons should not be
   a toggle but is a context menu action"): the background menu's View › line **Auto arrange icons** (no check
   mark) packs the desktop icons of every shown view once, now, on the widget grid **from the work area's top-left
@@ -14813,10 +14813,10 @@ module's `FenceTests`.
   the next load, [S-13002]).
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
-  how the desktop icons behave"): they are desktop icons, each in a desktop icon's box on the widget grid of the fence's
-  display ([S-13040]), box against box from the body's corner with no inset and no centring, so items in a fence have the
-  spacing, the label and the selection and hover look of the icons beside it. A fence made round a selection is sized by
-  those boxes. What a fence draws itself (a search's files, [S-13023]; a picture's items) is drawn in the same cells with the
+  how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style
+  ([S-19950]) on the widget grid of the fence's display ([S-13040]), box against box from the body's corner with no inset and
+  no centring, so items in a fence have the selection and hover look, and at the desktop's size and layout the spacing and
+  the label, of the icons beside it. A fence made round a selection is sized by a new fence's boxes. What a fence draws itself (a search's files, [S-13023]; a picture's items) is drawn in the same cells with the
   desktop icon's palette, its white wash in black on a light card (`DesktopIconOnLight`, `SelectionTone.Dark`). Tests
   `FenceRulesTests.S10902_S13019_`, `ItemSelectionTests.S13019_`.
 - **[S-13020]** **The band inside a fence** ("inside the fence you should be able to select the items with the lasso in the
@@ -14870,13 +14870,12 @@ module's `FenceTests`.
   from the surface as it rolls up and stand on their cells as it lets down; a layout pass meanwhile draws the card where the
   glide stands; its joins come back when it lands (`DesktopWindow.GlideCard`). At once while Windows' animations are off.
   The stored rect changes at once, as before. Tests `DeskFixesTests.S13028_`.
-- **[S-13040]** **A fence is a region of the desktop icon grid** (the owner, 2026-11-19: "the fence right now has kind of its
+- **[S-13040]** **A fence is a region of the desktop's grid** (the owner, 2026-11-19: "the fence right now has kind of its
   own layouting engine which is good but it does not integrate well with the normal themia layouting engine with the grid.
   there is some kind of transition when dragging an icon into the fence or out of it. this should not be. the fence should
   basically just be a helper to align the icon on the underlying engine without this transition in between."): its title
-  bar is `FenceGrid.TitleCells` (3) rows of the widget grid ([S-06]) and its body under it whole icon boxes (a desktop icon's
-  box on that grid, [S-11875]), so its frame stands on grid lines and every cell of it is a cell a free icon could stand on:
-  same box, same pitch, same label layout. `DesktopFences.Lay` (in every change of the state, `AppHost.LayFences`, and once
+  bar is `FenceGrid.TitleCells` (3) rows of the widget grid ([S-06]) and its body under it whole icon boxes of its own item size
+  and style ([S-19950]; whole cells of that grid, [S-11875]), so its frame and every cell of it stand on grid lines. `DesktopFences.Lay` (in every change of the state, `AppHost.LayFences`, and once
   the displays' metrics are real) snaps the fence's rect to that (`FenceCells.Snap`: its corner on the nearest grid lines,
   whole boxes across and down, at least one) and stands each item's icon on its cell in the fence's order (reading order,
   as many to a row as the body holds, `FenceGrid.Layout`, the one layout). There is no layout of a fence's items of its own.
@@ -14907,6 +14906,28 @@ module's `FenceTests`.
   icon left the view (hidden, deleted, cut, moved to another display) leaves its fence (`Lay`). Auto arrange, Sort by, the
   icon size's rescale and the displays' settle lay the free icons (`DesktopFences.FreeIcons`); a fence's are its own. Tests
   `FenceGridTests.S13042_`.
+- **[S-19950]** **A fence has its own item size and item style** (owner, 2026-12-22, WR-123: "fences themselves should not
+  follow the desktop icon size or style anymore. they should have their own."): `IHoldsDesktopItems.IconSize`
+  (`DesktopIconSize`, Medium in a new fence) and `IconLayout` (`DesktopIconLayout`, the name below the icon), the desktop's own
+  choices and cells (`DesktopCell`, [S-13971]) but the fence's alone. Its icon box is that cell in whole cells of the grid
+  (`FenceCells.Box`); its sizing, its lay (`DesktopFences.Lay`), what it hides, its scroll, the drop cell, a preview's fit
+  (`LayoutFit`) and the picture of it read that box. Another desktop icon size or layout changes nothing of a fence or of the
+  icons it holds (`DesktopGrid.Rebox` lays the free icons round it); another one of the fence snaps it to whole boxes of the
+  new cell and lays its icons again, in the same change. Tests `FenceItemLookTests.S19950_`, `DesktopIconLayoutTests.S13972_S19950_`;
+  the widget's side is [S-19956].
+- **[S-19951]** **An icon wears its fence's look while the fence holds it** (`IDesktopItemConfig.HeldLook`, `DesktopLook.Of`): its
+  sizing, its icon's square and pixels and its name's place are the fence's item size and style, a free icon's the desktop's.
+  Never stored: `DesktopFences.Dress` puts it on the icons from the fences at start, in every change before the sizings are
+  read, and after an undo step, and an icon whose look is another repaints. Tests `FenceItemLookTests.S19951_`.
+- **[S-19952]** **A drop cell is the same cell for an icon of any size**: a move puts the held icon's corner on the cell it will
+  take, still at its own size, so a landing whose corner is on a cell's corner is that cell's, whatever its box; any other is
+  the cell's under its centre ([S-13041]). Tests `FenceItemLookTests.S19952_`.
+- **[S-19953]** **Out of a fence an icon takes the desktop's box again**: moved out (`DesktopFences.Land`) one icon keeps its
+  corner, several keep their arrangement at the desktop's box, none over another; on the view's other layouts it takes a free
+  spot at that box. A removed fence of another item size leaves its icons at the free spots nearest the cells they stood on;
+  of the desktop's own, exactly where they stood ([S-13009]). Tests `FenceItemLookTests.S19953_`.
+- **[S-19954]** **A fence's item size and style are undone with its boxes** ([S-13010]: `WidgetShape.HeldLook`): its box and its
+  icons' are made of them, so one never comes back without the other. Tests `LayoutsUndoTests.S19954_`.
 - **[S-13043]** **A fence scrolls by whole rows**: more items than its body shows, it shows whole rows from its `Scroll`
   (the view's, [S-19610]: each layout shows it clamped between the top and its own box's last row, and no lay writes it, so
   a fence larger on one layout never stops the scroll on a smaller one; a notch moves it a row from the row the layout
@@ -14943,7 +14964,8 @@ module's `FenceTests`.
   longer drawn while the move stays on the desktop; it is the shell's drag's when the move becomes one, [S-13047], and
   shows over the open Unplaced icons page, [S-13713]). **Where the block
   lands** (on the grid or a fence's cell, stepping cell by cell, [S-11891], [S-13041]) each moving icon whole, in the icon
-  size and layout in force (its highlight, icon and name: the card itself, [S-13970]), at `SelectionLook.Landing` as its
+  size and layout it has where it comes from (its highlight, icon and name: the card itself, [S-13970]; one crossing between
+  the free desktop and a fence of another item size or style takes the new look on the drop, [S-19950]), at `SelectionLook.Landing` as its
   ghost, with its corner marks ([S-11889]) and the local grid ([S-11874]); cards a mixed block carries stay solid. Every
   moving card is drawn over every other card while it moves (`DesktopWindow.LiftMoving`) and back in the view's paint
   order ([S-874], [S-13042]) when it lands or the move is undone: before, a free icon moved onto a fence later in the
