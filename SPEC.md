@@ -14568,7 +14568,8 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   Medium icons, Small icons**, Explorer's 96, 48 and 32 DIPs, **one setting for the whole desktop**
   (`Preferences.DesktopIconSize`, a `DesktopIconSize`, Medium by default; stored by name, a number that
   names none repaired to Medium, logged), never an icon's own and the same on every display (a fence's icons follow the fence's own, [S-19950]). One setting,
-  one level ([S-3592]): the General page's **Desktop icon size** sets it ([S-3525]) and the background
+  one level ([S-3592]): the General page's **Desktop icon size** sets it ([S-3525]; Small, Medium, Large, the order of every size on
+  a page; the desktop's menu keeps Explorer's, Large first) and the background
   menu's View › sets the same value ([S-5557]). **The cell follows the size**
   (`DesktopCell`, [S-5601]): 76 × 100 at medium is Explorer's, measured; **124 × 148 at large and 60 × 84
   at small are derived** from how Explorer spaces its icon view (the cell grows by what the icon grows,

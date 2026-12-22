@@ -234,11 +234,11 @@ public sealed partial class SettingsMenuTests
         var host = new FakeHost();
         var line = At<SettingsChoice>(host, SettingsMenu.Keys.DesktopIconSize);
 
-        Assert.Equal(["desktopIconSize/large", "desktopIconSize/medium", "desktopIconSize/small"], line.Options.Select(o => o.Key));
+        Assert.Equal(["desktopIconSize/small", "desktopIconSize/medium", "desktopIconSize/large"], line.Options.Select(o => o.Key));
         Assert.Equal([false, true, false], line.Options.Select(o => o.Holds));
         Assert.Equal(Str.Desktop_Icons_Medium.Text(), line.Value);
 
-        line.Options[0].Pick();
+        line.Options[2].Pick();
 
         Assert.Equal(Themia.Sdk.DesktopIconSize.Large, host.State.Preferences.DesktopIconSize);
         Assert.Equal(Str.Desktop_Icons_Large.Text(), At<SettingsChoice>(host, SettingsMenu.Keys.DesktopIconSize).Value);
