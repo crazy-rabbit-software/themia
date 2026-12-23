@@ -2542,12 +2542,11 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   on another chooses that; one that went (removed, undone) leaves the first chosen.
 - **[S-20487]** **What a pane cannot open is refused under its name** (`AppLayoutPane.Refusal`): what `LaunchTargets` refuses, in its
   words; a path where an address belongs and the other way round.
-- **[S-20390]** **A metric drawn as a gauge has no Trend line** (owner, 2026-12-22, WR-136): the gauge draws no arrow, so the
+- **[S-20390]** *(Retired 2026-12-23, the one card of [S-21960]: no Trend line is left.)* **A metric drawn as a gauge has no Trend line** (owner, 2026-12-22, WR-136): the gauge draws no arrow, so the
   page does not ask for one; the trend chosen is kept for the other styles. Test `MetricFitTests.S20390_`.
-- **[S-20391]** **A single metric's graph is set where every graph's is** (WR-130): Chart type and the span stand on the Layout
+- **[S-20391]** *(Retired 2026-12-23, the one card of [S-21960]: no chart type is left; the span is a line of the widget's own, [S-21973].)* **A single metric's graph is set where every graph's is** (WR-130): Chart type and the span stand on the Layout
   tab under the style that draws them, no more among the content's lines. Test `MetricFitTests.S14703_`.
-- **[S-20392]** **A graph's span is a slider with its steps** ([S-20122]), shortest first: a single metric's Chart span or Time
-  span, the ping statistics' window (10 to 300 probes) and a stock's Timeframe (1 day to 10 years).
+- **[S-20392]** **A graph's span is a slider with its steps** ([S-20122]), shortest first: a single metric's hours, the ping statistics' window (10 to 300 probes) and a stock's Timeframe (1 day to 10 years).
 - **[S-20393]** **Weather data is credited on every page that shows it** (Open-Meteo's licence, CC BY 4.0): one note, the last
   line of the Content tab, from one place (`WeatherPlaceRows.Credit`, naming the config's `DataSource`): Weather now, the forecast, air quality, and every single
   weather, air and rain metric (`MetricMenuLines.Add`, for a `WeatherConfig`). The air's readings name the Copernicus service (CAMS)
@@ -12455,20 +12454,66 @@ the height so that the top and bottom spacing is the same as on other widgets." 
 widgets too." / "add premade groups for the air facts and weather facts." / "split all the other widgets that are alike to
 the weather and air facts into individual metrics too. use the same base component for all of them. you should also have
 the option to show trendlines as well or just the trend with arrows." Every one-reading widget is a **single metric** on
-one base. Owning files: `Themia.Sdk/Widgets/Metrics.cs` (the pure rules: `MetricRules`, `MetricValue`, `MetricShown`,
-`MetricTrend`, `MetricStyle`, `MetricGauge`, `MetricHistory`, `MetricReadings`, `IMetricTrend`, `IMetricStyle`),
-`Themia.Sdk/Modules/MetricKind.cs` (a kind as data), `Themia.Sdk/Model/Configs/MetricConfig.cs`,
-`Themia.Sdk.WinUI/Widgets/MetricView.cs` (+ `.Preview.cs`: the one view, which builds its style's base view and lays nothing out),
-`Widgets/Details/SystemMetric.cs` (+ `.Preview.cs`, the system families' face over the hub), `Modules/MetricModule.cs`,
-`Shell/MetricMenuLines.cs` (the Trend line and, under it, the graph's chart look through `ChartMenuLines`),
-`Themia.Sdk/Widgets/MetricGraph.cs` (a kind's graph as data: `MetricGraph`, `GraphSeries`, `IMetricGraph`, `MetricGraphs`,
-[S-14710]), `Themia.Core/Storage/KindMerges.cs` (the one in-place replacement: the graph kinds); the families
-are their projects: Weather facts, Air facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and Moon
-times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-6901], with its own `SPEC.md`). Tests:
-`MetricRulesTests` (Core), `MetricFitTests` (every kind: its styles, its sizing, its graph, its chart look, its page, its source), each family's,
-`GraphMergeTests.S14713_`, `ReadyMadeGroupsTests`.
+one base, since 2026-12-23 **one card laid by one plan** ([S-21960]..[S-21974]). Owning files: `Themia.Sdk/Facts/`: `FactCard.cs` (the record a
+kind gives), `FactCardPlan.cs` (the one pure plan), `FactPlan.cs` (its parts, and `FactReach`, what a box may show at most),
+`FactPictures.cs` (the seven pictures), `FactGraph.cs` (the graphs), `FactLevels.cs` (the one table of levels), their words in
+`Localization/Locales/facts/`; `Themia.Sdk/Widgets/Metrics.cs` (the styles, the natural size, the span, the plainest record),
+`Themia.Sdk/Modules/MetricKind.cs` (a kind as data), `Themia.Sdk/Model/Configs/MetricConfig.cs`; `Themia.Sdk.WinUI/Facts/` (`FactPanel.cs`
+draws a plan, `FactCurveDrawing.cs` a forecast), `Themia.Sdk.WinUI/Widgets/MetricView.cs` (+ `.Preview.cs`: the one view),
+`Widgets/Details/SystemMetric.cs` (the system families' half over the hub), `Modules/MetricModule.cs`, `Shell/MetricMenuLines.cs`,
+`Themia.Core/Storage/KindMerges.cs` (the one in-place replacement: the graph kinds); the families are their projects: Weather facts, Air
+facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and Moon times (`src/Widgets/Themia.Widget.<Family>`, each a
+`ThemiaWidgetFamily`, [S-6901], with its own `SPEC.md`), and the rain's next two hours. Tests: `FactCardPlanTests`, `FactLevelsTests`,
+`MetricRulesTests` (Core), `MetricFitTests` (every kind), each family's, `GraphMergeTests.S14713_`, `ReadyMadeGroupsTests`.
 
-- **[S-19400]** **A single metric is one item of the item bases, in a style** (WR-89, owner, 2026-12-14, asked "Single metrics
+- **[S-21960]** **One card, one plan, three classes.** Every one-fact kind gives a record (`FactCard`) and `FactCardPlan.Of(card, width,
+  height, ...)` alone says what of it stands in a box, in which wording and where; `FactPanel` draws that and chooses nothing. No title bar
+  and no glyph before the name at any size. A kind is **Live** (a reading that moves: natural 300 x 60), **Moment** (fixed for the day: a
+  time, a date, a single pollen: 300 x 30, typed as a live one) or **Constant** (a count, a size, a maker: 300 x 30, its name secondary, its
+  figure Body 400, never a picture, a graph or a colour). Every box from 20 x 20 up is drawn. Lengths that hold text grow with the user's
+  text size (`CardForms.Of`). The inset is 12 left and right, 0 on a transparent card. Tests `FactCardPlanTests.S21960_`,
+  `MetricFitTests.S21960_`.
+- **[S-21961]** **The record.** Names, figures, tags, the context's pieces and a row's name are each given in every wording they have, the
+  longest first; the plan takes the longest that fits **whole** and leaves a thing out when none does: nothing is cut, scaled or said twice.
+  What the card can word itself it takes as a value and words through the app's one formatter: a length of time, a clock time and a share
+  (`FactFigure.Of`, `FactFigure.Percent`, `FactLine.Of`, `FactSay.In`/`Since`/`Until`), since when an old reading holds (`FactCard.Stale`),
+  an hour on the axis (`FactHours`).
+- **[S-21962]** **Eight forms by box**, tested in this order: under 30 wide, or under 60 by under 40, the figure alone; under 60 wide a tag over
+  it; under 50 high one line (from 260 wide with the context between); 60 to 99 wide tag, figure, meaning; 100 to 259 wide under 88 high two
+  lines, else the stack; from 260 wide the head of 60 under 130 high, and the larger head from there. Test `FactCardPlanTests.S21962_`.
+- **[S-21963]** **The figure** is its numbers strong and their units regular and secondary. Its step grows with the box: Caption, Body strong,
+  Title, Big 28 (a number only; a word, a date and an address never over Title). A formatted text is split by `FactFigure.Read`.
+- **[S-21964]** **The context** is a line of pieces joined by commas, each once: a piece the card has said already (its figure, its note) is
+  left out, so is a partner row with the figure's own text (`FactLine.Keeps` for another fact that reads alike).
+- **[S-21965]** **Seven pictures**, one slot of 34 under the head and one of 60 wide under the figure: the rail, the scale with its two levels,
+  the steps, the day or week track, the moon's cycle, the ping's ticks and probes (`FactPictures`). A picture answers something the words do
+  not; a kind has one, or none.
+- **[S-21966]** **The ladder**: the head, then the picture, then the fact's own graph or its partner rows, then its causes; from 560 wide the
+  rows stand in a column of their own. Rows are 30 high (`FactRowsView`); where one needs a shorter name all take theirs.
+- **[S-21967]** **One graph a card**: its history (the meters' plot, `MeterPlot`), or what is expected (`FactCourse`: the weather group's hour
+  graph on a fixed or stepped scale, now on the inset, a limit across it, the highest and the lowest written). A graph of something else than
+  the fact stands from 200 high only, after everything else.
+- **[S-21968]** **One table of levels** (`FactLevels`): every judging word and colour of the one-fact cards, with where it begins and why, in one
+  file. A colour is only ever past a level. Tests `FactLevelsTests.S21968_`.
+- **[S-21969]** **States.** Not read yet, not here, offline: "--" and the reason as the only context, no picture, rows or graph. An old reading
+  kept: the figure stays and "From 8:12 AM" with the warning mark takes the note's place. A real error with nothing held is the message base
+  ([S-18673]). The pointer's words say everything the card would.
+- **[S-21970]** **Two styles**: **Card** and, on a drive's used and free and a battery's health only (a share of a whole that does not change),
+  **Gauge** (natural 160 x 130; the arc in the level's colour, a mark at each level, the figure and the name; under 100 x 90 it is the card).
+  Only those three configs have a style (`IMetricStyle`); every other card has none, in its config or on its page. Tests `MetricRulesTests.S21970_`, `MetricFitTests.S21970_`.
+- **[S-21971]** **A card reads what its box shows.** `FactReach.Of(class, width, height)` is the most a box may show; the view hands it to the family
+  when it changes, which holds the feeds of that and lets go of the rest, never faster than before. A place's hours are asked by the card with
+  the graph, never by the background sync.
+- **[S-21972]** **The styles that went** (thin row, row, tile, graph behind, graph below) load as Card in the box they were saved with, logged
+  (`MetricStyles`, [S-21330]); on a kind without a style the key itself, a stored trend and chart type are unknown keys, dropped loudly. Tests
+  `MetricFitTests.S21972_`.
+- **[S-21973]** **The hours are a setting** where the service sends a fact by the hour (`MetricKind.Hours`): the weather's Automatic (24, from 560 wide
+  48), 12, 24 or 48; the air's Automatic (the four days), 24, 48 or 96. One not offered is the nearest, loudly. A shared setting
+  (`SharedSettings.MetricSpan`). Tests `MetricRulesTests.S21973_`, `MetricFitTests.S21973_`.
+- **[S-21974]** **What every record must hold in every box** is one shared check (`tests/Shared/FactPlans.cs`, `FactPlans.Hold`): the scheme's 50 boxes, on
+  a card and on a transparent one: every part inside, no text over another, the same inset left and right, whole DIPs, nothing the reach did
+  not announce.
+- **[S-19400]** *(Retired 2026-12-23, the one card of [S-21960]: a metric is no item of the item bases; its styles are Card and, for three kinds, Gauge, [S-21970].)* **A single metric is one item of the item bases, in a style** (WR-89, owner, 2026-12-14, asked "Single metrics
   (82 widgets such as Humidity, CPU temperature, Battery health). Today: a one-line row at 30 tall that turns into a big centred
   readout when you make it taller. Move them all onto the bases: the thin row by default (it looks like today's 30-tall row), row,
   tile or gauge by the Base setting, the height fixed by the base, the big scaled readout gone?": "Yes, move them"). Its one
@@ -12481,7 +12526,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   `MetricRules.Repair`); the graph's stored Detail is an unknown key, dropped loudly ([S-19401]). Asked "Should the trend line
   keep a bare graph-only strip, as a style of its own?": "No, drop it": there is no graph-only style. Tests
   `MetricRulesTests.S19400_`, `MetricFitTests.S19400_`.
-- **[S-19401]** **The widget maps its read to the base's record and builds no layout** (WR-25): a read is one `Item`
+- **[S-19401]** *(Retired 2026-12-23, the one card of [S-21960]: its read is a record, [S-21961].)* **The widget maps its read to the base's record and builds no layout** (WR-25): a read is one `Item`
   (`MetricRules.Item`): the kind's glyph its lead, the metric's name its title, the value with its unit its end (a reading,
   `ItemEnd.Reading`, its arrow [S-19405] where the trend is Arrow), the tooltip name, value and why. Without a reading the value
   is "--" drawn unavailable and why it has none the item's subtitle (the row's second line, the thin row's after its title), at
@@ -12494,7 +12539,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   the pressure and critical colours, the light under the pointer and what a click opens ([S-14705]..[S-14707]) are as before.
   `MetricView` is one thin view: it builds its style's base view (`ItemFace` for a row, a thin row, a tile or a gauge,
   `ItemGraphFace` for a graph style) and hands it the record. Tests `MetricRulesTests.S19401_`.
-- **[S-19402]** **The gauge only where an arc means something**: a kind states its range (`MetricKind.Gauge`, a `MetricGauge`:
+- **[S-19402]** *(Retired 2026-12-23, the one card of [S-21960]: the gauge is the drive's and the battery's shares' alone and says its levels as marks, [S-21970].)* **The gauge only where an arc means something**: a kind states its range (`MetricKind.Gauge`, a `MetricGauge`:
   low, high, widest value, segments) only where its reading is a share of a whole or a stated scale: humidity, cloud cover, a
   drive's used and free (on the usage pressure's sections, [S-18660]), the battery's health, the ping's loss (0..100 %); the UV
   index (0..12, caution from 3, critical from 8) and the air quality index (its bands' thirds, caution and critical, the family's
@@ -12507,7 +12552,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   on the gauge; without a reading "--" and why it has none after the name on its one name line ("Health · No battery": the
   gauge has no subtitle). Temperatures, rates, speeds, counts, times and texts have no gauge. Tests `MetricRulesTests.S19402_`,
   `MetricFitTests.S19402_`.
-- **[S-19403]** **Its sizing is its base's own** (`MetricRules.Sizing`, `BaseStyles.Sizing`, `ItemGraphs.Sizing`,
+- **[S-19403]** *(Retired 2026-12-23, the one card of [S-21960]: its natural size is its class's, [S-21960], and what does not fit is not said.)* **Its sizing is its base's own** (`MetricRules.Sizing`, `BaseStyles.Sizing`, `ItemGraphs.Sizing`,
   `GaugeLayout.Sizing`): a thin row 30 tall, a row 60, both 220..520 wide, height kept; a tile 110 × 100 and larger scaled as
   one; a graph style its rows and the plot's least; a gauge its arc's. **Its least width holds its name, its widest value
   and its longest reason whole** (WR-10, WR-18, WR-55) in the thin row, the row and the graph styles (its name with its widest
@@ -12521,27 +12566,27 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   and cut (WR-91). Tests `MetricRulesTests.S19403_its_least_width…`. No kind states a sizing, a layout or a scaled readout of its own
   (`MetricFitTests.S19403_`); the ready-made groups stand each metric in a box its base holds, so they lay as drawn
   (`ReadyMadeGroupsTests.S19403_`).
-- **[S-19841]** **A kind may state its own default style** (`MetricKind.DefaultStyle`, the thin row unless it says another): a
+- **[S-19841]** *(Retired 2026-12-23, the one card of [S-21960]: no kind has a style of its own; a kind may have a natural size of its own, `MetricKind.Natural`.)* **A kind may state its own default style** (`MetricKind.DefaultStyle`, the thin row unless it says another): a
   chart widget that became a metric keeps drawing its chart on a new card (the rain's next two hours: Graph below). Its default
   is its picker's first (`MetricRules.Styles`; a default it does not offer leaves the thin row first), what a stored style it
   does not offer is repaired to and what such a style draws (`MetricRules.Effective`). Tests `MetricRulesTests.S19841_`.
 - **[S-19842]** **A kind's description may write figures** (`MetricKind.DescriptionFacts`, the module's
   `WidgetDescriptor.DescriptionFacts`): "in 15-minute steps".
-- **[S-19843]** **A graph of shares** (`MetricGraph.Shares`, the nowcast's quarters, `MetricGraph.Minutes`): its points are
+- **[S-19843]** *(Retired 2026-12-23, the one card of [S-21960]: the quarters are the card's bars on a fixed scale, [S-21967].)* **A graph of shares** (`MetricGraph.Shares`, the nowcast's quarters, `MetricGraph.Minutes`): its points are
   shares of heavy rain, the plot's top their highest and never under a quarter ([S-20745]), and every slot always shows, one
   at nothing its rest (`ItemGraph.Rests`, `ChartModel.Rests`, [S-19110]; owner, 2026-11-19: "even if there is no rain in the
   next two hours ... it should show the default values in the graph"); every other graph stands on its points' own range.
   Its columns stand on the card's foot as every graph's do, clear of its corners ([S-20741]); until 2026-12-23 they floated 8
   over it. Tests `MetricRulesTests.S19843_`.
-- **[S-19844]** **A reading may carry a detail** (`MetricShown.Detail`): what it says besides its figure where its family has
+- **[S-19844]** *(Retired 2026-12-23, the one card of [S-21960]: what a reading says besides its figure is its context, [S-21961].)* **A reading may carry a detail** (`MetricShown.Detail`): what it says besides its figure where its family has
   more to say (the rain's intensity and the hour's chance) is the item's subtitle while there is a reading (the row's second
   line, the tooltip; the thin row's one line and the tile carry their title and value alone, `MetricView`, [S-19846]), in
   the place why stands without one; a kind without one has no subtitle with a reading, as before. Tests `MetricRulesTests.S19844_`.
-- **[S-19845]** **A kind may state the titles and details its reads carry** (`MetricKind.Titles`, `MetricKind.Details`, in a
+- **[S-19845]** *(Retired 2026-12-23, the one card of [S-21960]: no least width is held for a text.)* **A kind may state the titles and details its reads carry** (`MetricKind.Titles`, `MetricKind.Details`, in a
   language: the rain's sentences and its intensity with the chance): its least width holds the longest title in place of its
   name and, on the row and the graph styles, the longest detail under it, each whole (`MetricRules.LineWidth`, WR-10, WR-18).
   Tests `MetricRulesTests.S19845_`.
-- **[S-19846]** **A read may state a short title for the tile** (`MetricShown.TileName`, the rain's "Stops in 30 min" for
+- **[S-19846]** *(Retired 2026-12-23, the one card of [S-21960]: a name has its shorter wordings, [S-21961].)* **A read may state a short title for the tile** (`MetricShown.TileName`, the rain's "Stops in 30 min" for
   "Rain stops in 30 min"): the tile's 110 draws it in place of the read's own title, and the tile draws no detail ([S-19844]),
   so it shows no cut word; a read without one keeps its name there. Its kind states the short forms as data (the rain's
   `RainText.TileSentences`), held to the tile's two title lines by a test. Tests `RainNextHourTests.S19851_`.
@@ -12591,10 +12636,9 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
 - **[S-15726]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; no readout.)* **Taller than its row, the readout** (WR-1; was [S-14701]'s two whole rows): a card one cell taller than
   its row draws the readout, scaled to fill; the row stood floating in a 240 × 50 card, bands of 17 over and under it.
   Test `MetricRulesTests.S14701_`.
-- **[S-14602]** **Defaults, never hidden** (WR-10): without a reading the item stays, its value "--" drawn unavailable and
-  why its subtitle and tooltip ([S-19401]; a failure the problem glyph's, [S-15711]); a reading kept through a failed refresh
-  stays and the status's problem glyph says so ([S-12834]).
-- **[S-14603]** **Trend**, a widget's setting (`IMetricTrend.Trend`, stored only when not None): **None** or **Arrow** (up,
+- **[S-14602]** **Defaults, never hidden** (WR-10): without a reading the figure is "--" and why the card's one context ([S-21969]); a
+  reading kept through a failed refresh stays and says since when.
+- **[S-14603]** *(Retired 2026-12-23, the one card of [S-21960]: no arrow and no trend setting: what a reading did is the card's level word or its graph; the shared setting is gone.)* **Trend**, a widget's setting (`IMetricTrend.Trend`, stored only when not None): **None** or **Arrow** (up,
   down or flat against the reading before, the value block's arrow before its figure, [S-19405]); the trend line is the graph
   styles now ([S-19400]). What a kind offers is its metric's history (`MetricHistory`): a series (the hub's charted series, a
   service's hours) or its readings None and Arrow, the readings from the last two the card saw (`MetricReadings`: a reading
@@ -12606,7 +12650,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   place's hours). Trend is a shared setting (`SharedSettings.MetricTrend`, [S-11750]): several metrics selected set it once,
   each as it can draw it. Its line is on the widget's page after the family's source line (the place, the drive, the adapter,
   the host), `MetricMenuLines.Trend`; while the style is a graph the graph's chart look stands under it ([S-14703]).
-- **[S-14220]** **A graph style's plot is the item base's graph** (owner, 2026-11-19, asked whether a graph's plot should reach
+- **[S-14220]** *(Retired 2026-12-23, the one card of [S-21960]: the card's one graph is [S-21967].)* **A graph style's plot is the item base's graph** (owner, 2026-11-19, asked whether a graph's plot should reach
   the card's edges: "Plot edge to edge"; WR-11: "they should reuse the same base"): the read's history as the item's graph
   ([S-19401]; behind the row or below it, `ItemGraphFace`), in its chart look ([S-14703]; by default its kind's graph's,
   [S-14710]). Its points are the newest its span holds ([S-14711]: the hub's at its period, an hour each of a place's hours),
@@ -12617,19 +12661,16 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   disabled while the value is unavailable. The metric's own sparkline in the row and the graph alone in one cell are gone
   ([S-19400]).
 - **[S-14604]** **A family a project, a kind a metric.** A family's kinds are data (`MetricKind`: id, the metric's key,
-  glyph, history, the row's name, the add page's name, description and search words, the config); each kind is a sealed
+  glyph, class, the name, the add page's name, description and search words, the config); each kind is a sealed
   module (`MetricModule`) and config of its own, all at home in the family's add-page folder (each one home, in the
   family's order) under the subject: Weather facts, Air facts, Sun times and Moon times under Weather; CPU, Memory, GPU,
   Network and Ping facts under System; Battery and Drive facts under Devices. A system family's facts come from the
-  SDK's detail rules (the sheet, each fact with its key and its number, `MetricRules.Pick`) through its part
+  SDK's detail rules (the sheet, each fact with its key and its number) through its part
   (`SystemMetricPart`) on `SystemMetricView`; the weather's, the air's, the sky's and the drive's through their own views.
   The multi-row facts kinds (`airFacts`, `cpuFacts`, `gpuFacts`, `memoryFacts`, `networkFacts`, `pingFacts`,
   `batteryFacts`, `driveFacts`, `sunTimes`, `moonTimes`) are gone, with their pick, its sizing (`FactsRules`, `SkyFacts`)
   and its menu line.
-- **[S-14605]** Debug renders: every family's own states (sample, stale, failed, unavailable, ...) and, for a metric with
-  a history, `arrow` (the sample with the Arrow, over a reading before) and, with a series, `line` (the sample in the Graph below
-  style); a graph style drawn without two points of history gets one made up from the value. `--style` draws any style,
-  `--trend none|arrow` the trend.
+- **[S-14605]** Debug renders: every family's own states (sample, stale, failed, unavailable, ...). `--style gauge` draws the gauge, `--span h` the hours.
 - **[S-14606]** *(Retired 2026-11-20: a one-time load conversion; the owner's state has loaded through it (owner, asked
   whether to delete the load-time conversions now: yes). A stored facts card is an unknown kind now: dropped loudly,
   [S-6908].)* **A placed facts card is replaced in place** (owner, 2026-11-20, asked what becomes of one: "Each placed
@@ -12679,7 +12720,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   rounded up), the graph taking the rest: at 60 a 30 row over a 30 graph, at 70 a 40 row over 30, at 90 a 50 readout over
   a 40 graph, at 120 60 over 60, then alike (at 40 a 30 row over a 10 graph, at 50 over 20). The reading is the row while the card is under three rows or its share is
   one row, else the readout over the graph, a gap of 8 between them; the graph's plot is still the whole card ([S-14220]).
-- **[S-14703]** **The graph's chart look is settable** (owner, 2026-11-20: "for the trendline you should also be able to set
+- **[S-14703]** *(Retired 2026-12-23, the one card of [S-21960]: a graph is drawn in one way; no chart type to choose.)* **The graph's chart look is settable** (owner, 2026-11-20: "for the trendline you should also be able to set
   its style"): through the graph widgets' own chart look, one path ([S-6752]: `IChartLooks`, `ChartMenuLines`, the shared
   setting `chartType`), on every metric with a series: **Chart type**, the types its kind's graph offers ([S-14710]: the hub's
   series Area or Line, as the meters' histories; a place's hours Area, Line or Bars, as the weather graphs); then its span
@@ -12708,7 +12749,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   app or the page ("Open Task Manager", "Open Network & internet", "Open Power & battery", "Open on MSN Weather", "Open in
   File Explorer"), then the family's (Refresh).
 
-- **[S-14710]** **One graph, configured by its kind** (owner, 2026-11-21: "i think it would be good if we merge all the
+- **[S-14710]** *(Retired 2026-12-23, the one card of [S-21960]: what a graph is comes with the kind's record, [S-21967].)* **One graph, configured by its kind** (owner, 2026-11-21: "i think it would be good if we merge all the
   different graph types into the general metric widget and then go ahead and for every widget only make the graph type/s
   that make sense available to display. the graphs should be implemented generically so that any widget can configure its
   specific layout itself."): every single metric's graph is the base's one graph ([S-14220]), and what differs between
@@ -12720,7 +12761,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   series has one, every other none (`MetricFitTests.S14703_S14710_`). A config holds what it picks (`IMetricGraph`: its
   style, chart look and span; a type stored only when not its kind's default). The rain's next two hours are a series of
   quarter hours (`MetricGraph.Minutes`) the same graph hosts once that widget is a metric.
-- **[S-14711]** **Its span is a setting** (owner, 2026-11-20: "What the items are (which facts, which span of time a chart
+- **[S-14711]** *(Retired 2026-12-23, the one card of [S-21960]: the span is [S-21973].)* **Its span is a setting** (owner, 2026-11-20: "What the items are (which facts, which span of time a chart
   covers) stays a setting"): on the Layout tab under the chart look, a slider with its steps ([S-20392]), while the style is a graph style, where its graph offers more than
   one (`MetricMenuLines.Span`): the hub's as the meters' Chart span (a minute to an hour, the history it merged's default:
   the processor's, the memory's, the graphics' and the network's a minute, a drive's five minutes, the battery's and the
@@ -12966,8 +13007,7 @@ on the Tile block, `TileBlock`), `Modules/IconModule.cs`; the kinds on it: the I
   glyph planned on the room over the band, `IconRules.Step`; a 76 square has no room, a 330 by 140 card has): "Can't
   reach the service" under a failed sky. A **text** keeps its face
   ([S-15713]) and says it in a Caption line at the card's foot, at its content alignment, on a larger step in a large card
-  (`TextRules.WhyStep`) and wrapped where one line does not hold it, the block filling what is over it (`TextRules.SaysWhy`). A **single metric** says it in its readout's line under "--" (the
-  readout's own, [S-12813]); its one row has no room (the tooltip, and [S-15711]). Tests `IconRulesTests.S15710_`,
+  (`TextRules.WhyStep`) and wrapped where one line does not hold it, the block filling what is over it (`TextRules.SaysWhy`). A **single metric** says it as its context ([S-21969]). Tests `IconRulesTests.S15710_`,
   `TextRulesTests.S15710_`; renders `--render widget weatherTemperature --state failed`.
 - **[S-16445]** **A face and its why at the foot are one block, centred** (WR-7: "Keep them together"; WR-1: "there should
   not be a space at the top"; the re-audit of 2026-11-23: own text with no words at 240 × 200 stood its name 45 DIP down,

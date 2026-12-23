@@ -11,22 +11,15 @@ using Themia.Sdk.WinUI;
 namespace Themia.Widget.WeatherFacts;
 
 /// <summary>
-/// [S-13901] [S-19401] One weather reading at the card's place on the single metric's face (<see cref="MetricView"/>).
-/// The reading comes from the background sync through <see cref="SkyFeed{TWant, T}"/>, the same answer the reading card
-/// (<c>weatherNow</c>) draws; a trend over the service's hours reads the place's hours (the weather graphs' answer),
-/// this hour against the last for the arrow and the hours from the last on for the line ([S-14603]). A reading kept
-/// through a failed refresh stays and the status's problem glyph says so ([S-7042]); with none, the row stays with
-/// "--" and its tooltip says why ([S-13902]).
+/// [S-13901] One weather reading at the card's place on the one card (<see cref="MetricView"/>). The reading comes from the background
+/// sync through <see cref="SkyFeed{TWant, T}"/>, the same answer the reading card (<c>weatherNow</c>) draws. A reading kept through a
+/// failed refresh stays and says since when ([S-7042], [S-21969]); with none the figure is "--" and why its context ([S-13902]).
 /// </summary>
 internal sealed partial class WeatherFactView : MetricView
 {
     private readonly WeatherFactKind _fact;
     private readonly SkyFeed<WeatherInterest, CurrentWeather> _feed;
-    private readonly SkyFeed<HoursInterest, WeatherHours> _hours;
     private WeatherFactConfig _config;
-
-    /// <summary>The moment the hour under way is found at: now, or the sample moment in a picture.</summary>
-    private Func<DateTimeOffset> _clock = () => DateTimeOffset.Now;
 
     public WeatherFactView(IWidgetHost host, WeatherFactKind fact)
         : base(host, WeatherFactKinds.Of(fact))
@@ -37,97 +30,53 @@ internal sealed partial class WeatherFactView : MetricView
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Reading, host.Weather.Show),
             () => WeatherInterests.For(_config),
             Render);
-        _hours = new(
-            () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Hours, host.Weather.Show),
-            () => _config.HoursInterest(_config.TickInterval),
-            Render);
     }
-
-    protected override string MetricName => WeatherFactRules.Name(_fact, Strings.Current);
 
     /// <summary>[S-730] "Refresh": the network now.</summary>
     protected override IReadOnlyList<WidgetAction> OwnActions =>
-        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), Refresh)] : [];
+        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), _feed.Refresh)] : [];
 
     protected override void OnAttach(Ticker ticker, WidgetConfig config)
     {
         _config = Own(config);
         _feed.Attach(ticker, _config.TickInterval);
-        _hours.Attach(ticker, _config.TickInterval);
         OnApply(config);
     }
 
     protected override void OnApply(WidgetConfig config)
     {
-        var own = Own(config);
-        if (!SamePlace(own, _config))
-        {
-            Restart();
-        }
-
-        _config = own;
+        _config = Own(config);
         _feed.Cadence(_config.TickInterval);
-        _hours.Cadence(_config.TickInterval);
         _feed.Reload();
-        _hours.Reload();
     }
 
-    protected override void OnDetach()
-    {
-        _feed.Detach();
-        _hours.Detach();
-    }
-
-    private void Refresh()
-    {
-        _feed.Refresh();
-        if (_config.ReadsHours)
-        {
-            _hours.Refresh();
-        }
-    }
+    protected override void OnDetach() => _feed.Detach();
 
     /// <summary>The card's config, or its kind's default for one that is not (never another fact's).</summary>
     private WeatherFactConfig Own(WidgetConfig config)
         => config is WeatherFactConfig own && own.Fact == _fact ? own : (WeatherFactConfig)WeatherFactKinds.Of(_fact).Create();
 
-    private static bool SamePlace(WeatherConfig a, WeatherConfig b) => a.Latitude == b.Latitude && a.Longitude == b.Longitude;
-
-    /// <summary>The reading on the row, or its default without one; the trend over the hours when it draws one.</summary>
+    /// <summary>The reading on the card, or why there is none.</summary>
     private void Render()
     {
         if (_feed.Held is not { Value: { } reading } held)
         {
-            // [S-13902] [S-18673] A real error with nothing held is the message; loading, offline and no data keep the row, "--",
-            // the reason its tooltip and the readout's line ([S-15710]).
-            if (!PresentFault(_feed.Status, Refresh))
+            // [S-13902] [S-18673] A real error with nothing held is the message; loading, offline and no data keep the card, "--",
+            // the reason its context.
+            if (!PresentFault(_feed.Status, _feed.Refresh))
             {
-                Present(new MetricShown(MetricValue.Unread) { Why = OnlineParts.Caption(_feed.Status) });
+                Present(MetricRules.Unread(Kind, OnlineParts.Caption(_feed.Status)));
             }
 
             return;
         }
 
-        PresentFault(FetchStatus.Ok, Refresh);
+        PresentFault(FetchStatus.Ok, _feed.Refresh);
 
-        // [S-15513] A day from today: that day's reading, its name and its sky; no trend over the hours under way.
+        // [S-15513] A day from today: that day's reading and its name.
         var day = _config.TakesDay ? _config.Day : 0;
         var locale = Strings.Current;
-        var value = WeatherFactRules.Metric(locale, _fact, reading, _feed.Want?.Unit ?? RegionFormat.Current.Temperature, day);
-        var shown = new MetricShown(value)
-        {
-            Reading = held.At.UtcTicks,
-            Problems = OnlineParts.Problems(held),
-            Name = WeatherFactRules.DayRowName(locale, _fact, reading, day),
-        };
-        if (day == 0 && History == MetricHistory.Series && _hours.Held is { Value: { } hours })
-        {
-            // [S-14711] The graph's window: the hours its span holds.
-            var span = MetricGraphs.EffectiveSpan(_config);
-            var (direction, series) = MetricRules.Hours(hours.Hours, h => h.At, h => WeatherFactRules.Hourly(_fact, h), WeatherFactRules.Digits(_fact), _clock(), span);
-            shown = shown with { Direction = direction, Series = series, Slots = span };
-        }
-
-        Present(shown);
+        var value = WeatherFactRules.Value(locale, _fact, reading, _feed.Want?.Unit ?? RegionFormat.Current.Temperature, day);
+        Present(MetricRules.Plain(Kind, value, WeatherFactRules.DayRowName(locale, _fact, reading, day)) with { Stale = OnlineParts.Since(held) });
     }
 }

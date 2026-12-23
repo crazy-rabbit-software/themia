@@ -57,16 +57,8 @@ public static class AirFactRules
         _ => PollenName(Type(kind)),
     };
 
-    /// <summary>
-    /// [S-14603] What history a reading has: the pollutants the service sends hour by hour (PM2.5, PM10, ozone) a series,
-    /// an arrow and a line over the hours; UV and each pollen the readings the card saw; the worst pollen none (a name).
-    /// </summary>
-    public static MetricHistory History(AirFactKind kind) => kind switch
-    {
-        AirFactKind.Pm25 or AirFactKind.Pm10 or AirFactKind.Ozone or AirFactKind.Index => MetricHistory.Series,
-        AirFactKind.Pollen => MetricHistory.None,
-        _ => MetricHistory.Readings,
-    };
+    /// <summary>[S-21973] Whether the service sends a reading hour by hour, so its card can have the days ahead as its graph: the index and the pollutants.</summary>
+    public static bool HasHours(AirFactKind kind) => kind is AirFactKind.Index or AirFactKind.Pm25 or AirFactKind.Pm10 or AirFactKind.Ozone;
 
     /// <summary>[S-14603] A reading's figure in one of the service's hours, null where the hours carry none; the index on <paramref name="scale"/>.</summary>
     public static double? Hourly(AirFactKind kind, AirHour hour, AirQualityScale scale = AirQualityScale.European)
@@ -82,40 +74,7 @@ public static class AirFactRules
         };
     }
 
-    /// <summary>[S-14603] [S-11135] A reading as a metric: its value and the number a trend compares; the index on <paramref name="scale"/>.</summary>
-    public static MetricValue Metric(AirFactKind kind, AirReading air, AirQualityScale scale = AirQualityScale.European)
-    {
-        ArgumentNullException.ThrowIfNull(air);
-        var text = Value(kind, air, scale);
-        double? number = kind switch
-        {
-            AirFactKind.Index => AirQualityRules.Index(air, scale),
-            AirFactKind.Uv => air.Uv,
-            AirFactKind.Pm25 => air.Pm25,
-            AirFactKind.Pm10 => air.Pm10,
-            AirFactKind.Ozone => air.Ozone,
-            AirFactKind.Pollen => null,
-            _ => air.Pollen.TryGetValue(Type(kind), out var grains) ? grains : null,
-        };
-        return new MetricValue(text, text == Missing ? null : number);
-    }
-
-    /// <summary>
-    /// [S-19402] Where <paramref name="kind"/>'s reading stands on its gauge and the figure the gauge writes: the index on its six
-    /// bands (<see cref="AirQualityRules.ScalePosition"/>) and the UV on its range, each its number alone (the segment's colour
-    /// says the band); nothing for a kind without a gauge or a reading.
-    /// </summary>
-    public static (double? Share, string? Figure) Gauge(AirFactKind kind, AirReading air, AirQualityScale scale = AirQualityScale.European)
-    {
-        ArgumentNullException.ThrowIfNull(air);
-        return kind switch
-        {
-            AirFactKind.Index when AirQualityRules.Index(air, scale) is { } index => (AirQualityRules.ScalePosition(scale, index), LocaleFormat.Number(index, 0)),
-            AirFactKind.Uv when air.Uv is { } uv => (null, LocaleFormat.Number(uv, 1)),
-            _ => (null, null),
-        };
-    }
-
+    /// <summary>[S-11135] A reading in words, on <paramref name="scale"/> for the index; <see cref="Missing"/> where the service sent none.</summary>
     public static string Value(AirFactKind kind, AirReading air, AirQualityScale scale = AirQualityScale.European)
     {
         ArgumentNullException.ThrowIfNull(air);

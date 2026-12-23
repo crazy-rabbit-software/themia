@@ -6,6 +6,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Model;
@@ -191,11 +192,11 @@ public static class ReadyMadeGroups
         new("networkAdapters", new(0, 60 + (4 * Row), 500, HeadLayout.NaturalBand + 120)),
     ]), Str.Groups_Recipe_Network);
 
-    /// <summary>[S-11090] [S-14713] Ping: the latency over its graph (its metric in the Graph below style, [S-19400]).</summary>
+    /// <summary>[S-11090] [S-14713] Ping: the latency, and its average with what stands behind it.</summary>
     public static ReadyMadeGroup Ping { get; } = Headed(new("ping", Str.Groups_Recipe_Ping, Str.Groups_Recipe_PingAbout, Glyphs.Network, AddFolderId.System,
     [
         new("ping", new(0, 0, 260, 60)),
-        new("pingAverage", new(0, 60, 260, 120), Config: GraphBelow),
+        new("pingAverage", new(0, 60, 260, 130)),
     ]));
 
     /// <summary>[S-11090] [S-14607] Ping details: the latency over its statistics, a single metric each.</summary>
@@ -271,13 +272,13 @@ public static class ReadyMadeGroups
 
     /// <summary>
     /// [S-12709] [S-14713] Weather graphs: the next day's temperature, rain and UV, hour by hour, stacked as one panel: each
-    /// the weather metric in the Graph below style (the temperature's area, the rain's and the UV's columns).
+    /// the weather metric in a box that has its graph ([S-21967]).
     /// </summary>
     public static ReadyMadeGroup WeatherGraphs { get; } = Headed(new("weatherGraphs", Str.Groups_Recipe_WeatherGraphs, Str.Groups_Recipe_WeatherGraphsAbout, Glyphs.Thermometer, AddFolderId.Weather,
     [
-        new("weatherTemperature", new(0, 0, 320, 180), Config: GraphBelow),
-        new("weatherPrecipitation", new(0, 180, 320, 180), Config: GraphBelow),
-        new("weatherUv", new(0, 360, 320, 180), Config: GraphBelow),
+        new("weatherTemperature", new(0, 0, 320, 180)),
+        new("weatherPrecipitation", new(0, 180, 320, 180)),
+        new("weatherUv", new(0, 360, 320, 180)),
     ]));
 
     /// <summary>[S-11172] [S-17705] Exchange rates: a currency pair's rate today and its last 90 days under it (Graph below).</summary>
@@ -354,8 +355,8 @@ public static class ReadyMadeGroups
         new("screenTimeApps", new(0, 180, 300, HeadLayout.NaturalBand + 300), Config: """{ "period": "Week" }"""),
     ]) { Starter = 6 });
 
-    /// <summary>[S-19403] A single metric's height in a group: its default base's, the thin row item (30).</summary>
-    private static double Row => Themia.Sdk.Bases.ItemBases.Size(Themia.Sdk.Bases.ItemBase.Thin, MetricRules.Shape, ItemGrid.Default()).Height;
+    /// <summary>[S-21960] A single metric's height in a group: the one line, a fact that does not move and one that does alike.</summary>
+    private static double Row => FactCardPlan.Natural(FactClass.Moment).Height;
 
     /// <summary>[S-16964] A Meetings list under a Meeting: the next meeting left out (it stands over it), compact rows.</summary>
     private const string AfterNext = """{ "afterNext": true, "style": "list", "density": "Compact" }""";

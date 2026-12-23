@@ -70,7 +70,6 @@ public abstract class NetworkMetricConfig(string key) : MetricConfig, IReadsSyst
     public override WidgetConfig Clone()
     {
         var copy = (NetworkMetricConfig)NetworkKinds.Of(Key).Create();
-        CopyTo(copy);
         return copy;
     }
 }
@@ -128,11 +127,7 @@ internal sealed class NetworkMetricPart(string key) : SystemMetricPart
             _public.Release();
         }
 
-        _throughput.Hold(hub, Sources.Network, _ =>
-        {
-            NextReading();
-            Show();
-        });
+        _throughput.Hold(hub, Sources.Network, _ => Show());
         Show();
     }
 
@@ -149,8 +144,7 @@ internal sealed class NetworkMetricPart(string key) : SystemMetricPart
             : _public.HasValue ? _public.Value : new PublicAddressReading(PublicAddressState.Checking);
 
         // [S-14963] The chosen adapter's own figures (Automatic: as always); one not there is "--" and why.
-        var shown = MetricRules.Pick(NetworkAdapterRules.Sheet(Strings.Current, _throughput.Value, addresses, publicAddress, _adapter), key) with { Reading = LastReading };
-        host.Present(shown);
+        host.Present(MetricRules.Plain(NetworkKinds.Of(key), NetworkAdapterRules.Sheet(Strings.Current, _throughput.Value, addresses, publicAddress, _adapter)));
     }
 
     public override void Detach()

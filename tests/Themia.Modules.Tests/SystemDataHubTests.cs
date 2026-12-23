@@ -441,8 +441,8 @@ public sealed class SystemDataHubTests
         var state = State([new Themia.Widget.PingFacts.PingAverageConfig(), new Themia.Widget.MemoryFacts.MemoryAvailableConfig()]);
         var before = SystemInterests.From(state, Root);
 
-        // Moving a widget or changing a span reads nothing new.
-        ((Themia.Widget.PingFacts.PingAverageConfig)state.Views[0].Widgets[0].Config).Span = 3600;
+        // Moving a widget or changing how many probes it counts reads nothing new.
+        ((Themia.Widget.PingFacts.PingAverageConfig)state.Views[0].Widgets[0].Config).Window = 180;
         Assert.True(before.SameAs(SystemInterests.From(state, Root)));
 
         state.Views[0].Add(new WidgetInstance { Id = "n", Config = new NetworkDownloadConfig() });

@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "좋음",
+  "facts.level.eu.band1": "양호",
+  "facts.level.eu.band2": "보통",
+  "facts.level.eu.band3": "나쁨",
+  "facts.level.eu.band4": "매우 나쁨",
+  "facts.level.eu.band5": "극히 나쁨",
+  "facts.level.pollen.high": "높음",
+  "facts.level.pollen.low": "낮음",
+  "facts.level.pollen.moderate": "보통",
+  "facts.level.us.band0": "좋음",
+  "facts.level.us.band1": "보통",
+  "facts.level.us.band2": "민감군에 해로움",
+  "facts.level.us.band3": "해로움",
+  "facts.level.us.band4": "매우 해로움",
+  "facts.level.us.band5": "위험",
+  "facts.level.uv.extreme": "위험",
+  "facts.level.uv.high": "높음",
+  "facts.level.uv.low": "낮음",
+  "facts.level.uv.moderate": "보통",
+  "facts.level.uv.veryHigh": "매우 높음"
+}

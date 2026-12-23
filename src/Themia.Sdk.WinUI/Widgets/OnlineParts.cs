@@ -41,6 +41,11 @@ public static class OnlineParts
     public static IReadOnlyList<string> Failure(FetchStatus status)
         => FetchState.Look(status).Kind == StatusKind.Problem ? [FetchState.Message(status)] : [];
 
+    /// <summary>[S-21969] When an answer kept through a failed refresh was read (<see cref="Problems"/>); null for a good one.</summary>
+    public static TimeOnly? Since<T>(Fetched<T> held)
+        where T : class
+        => Problems(held).Count == 0 ? null : TimeOnly.FromDateTime(held.At.ToLocalTime().DateTime);
+
     /// <summary>The card menu's Refresh line: "Refresh · updated 4 min ago", or "Refresh" while nothing is held.</summary>
     public static string RefreshLabel<T>(Fetched<T>? held)
         where T : class

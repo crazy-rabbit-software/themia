@@ -65,10 +65,10 @@ public sealed class ChartLooksTests
     [Fact]
     public void S6752_a_type_not_offered_is_repaired_to_the_kinds_own_loudly()
     {
-        var history = (IChartLooks)ModuleCatalog.Of(new WidgetId("pingAverage")).CreateDefault();
-        history.Chart = ChartType.Candles;
-        Assert.Single(ChartLooks.Repair(history, "pingAverage"));
-        Assert.Equal(ChartType.Area, history.Chart);
+        var history = (IChartLooks)ModuleCatalog.Of(new WidgetId("ping")).CreateDefault();
+        history.Chart = (ChartType)99;
+        Assert.Single(ChartLooks.Repair(history, "ping"));
+        Assert.Equal(history.DefaultChart, history.Chart);
     }
 
     [Fact]

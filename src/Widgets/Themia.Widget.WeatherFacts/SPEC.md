@@ -35,34 +35,25 @@ with their translations). Tests: `Tests/WeatherFactTests.cs` (run by `tests/Them
   [S-3511]), each at home there alone. The widget of picked facts (`weatherFacts`) is gone: a placed one is dropped on
   load, not converted, with one logged line counting them ([S-6908]). Tests `WeatherFactTests.S13900_`,
   `UnknownWidgetTests.S13900_`.
-- **[S-13901]** **What it shows** is its fact as the single metric's one item ([S-19401]: its 16 glyph, the name, the value
-  at the end, its arrow before it); a name or value too long ends in its ellipsis. **Size**: its style's base's ([S-19403]):
-  a new one the thin row, 30 tall (it was 52, the 28 row centred in the inset over and under it, owner, 2026-11-20: "the
-  individual weather facts like pressure have a way to high height. the contents should also fit to the height so that the
-  top and bottom spacing is the same as on other widgets.").
-- **[S-13902]** With no reading its item stays, "--" drawn unavailable, and why is its subtitle and tooltip
-  ([S-12813], [S-19401]); a reading kept through a failed refresh stays and the status's problem glyph says so ([S-7042],
-  [S-12481]: the place is the reading's to name). Every fact card at one place reads the reading's answer: one request
+- **[S-13901]** **What it shows** is its fact on the single metric's one card ([S-21960]), natural 300 x 60 (the sun's times 300 x 30).
+- **[S-13902]** With no reading the figure is "--" and why is its context ([S-21969]); a reading kept through a failed refresh stays and says
+  since when ([S-7042], [S-12481]: the place is the reading's to name). Every fact card at one place reads the reading's answer: one request
   ([S-2663]).
 - **[S-13903]** Its options are all on the properties menu ([S-3719]): Appearance, **Location** (the weather
-  family's search, [S-3722]) and, where its fact has a history, **Trend** ([S-14608]); its fact is its kind, never a setting; the temperature unit is
+  family's search, [S-3722]) and, where the service sends its fact by the hour, **Hours** ([S-21973]); its fact is its kind, never a setting; the temperature unit is
   ⚙'s, followed, no link row ([S-3749]); how often it is asked is the Refresh line every weather widget shares (root [S-20660]). A click on the card opens the forecast for its place, as the reading's
   ([S-2035]; every kind declares it, `MetricOpens.Weather`, [S-14706]), and so do Enter and the card menu's first line, "Open on MSN
-  Weather" ([S-14707]); Refresh is on its card menu ([S-730]). In a graph style ([S-19400]) its graph's **Chart type** (Area,
-  Line, Bars) stands under Trend ([S-14703]).
+  Weather" ([S-14707]); Refresh is on its card menu ([S-730]).
 
-- **[S-14608]** **Trend** ([S-14603]; owner, 2026-11-20: "you should also have the option to show trendlines as well or
+- **[S-14608]** *(Retired 2026-12-23 with the trend setting and the graph styles, [S-21970], [S-21972].)* **Trend** ([S-14603]; owner, 2026-11-20: "you should also have the option to show trendlines as well or
   just the trend with arrows."): feels like, humidity, wind, precipitation, pressure, UV and gusts draw an arrow and the
   graph styles ([S-19400]) over the place's hours (the weather graphs' one hourly answer, asked only while the arrow or a
   graph style reads them): the arrow this hour against the last ("previous hour"), rounded as shown, and the graph the hours
   from the last one on (where it was and where it goes); cloud cover, which the hours do not carry, an arrow from the last two readings the card saw;
   today's high and low and the sun's times none (no Trend line).
 - **[S-13905]** **The weather graphs are these metrics' graphs** ([S-14710], [S-14713]): every fact with hours has its
-  graph over the place's hours (Area, Line or Bars; 12, 24 or 48 hours, a day by default), by default as the graph it merged
-  drew (the wind, the gusts and the pressure a line, the precipitation and the UV columns, the rest the area). **Temperature**
-  (`weatherTemperature`, the temperature now, "14°", first in the facts' order) is the temperature graph's metric; a placed
-  temperature, humidity, wind, pressure, UV or rain graph is its fact in Graph below ([S-14713]). Humidity, cloud cover and
-  UV offer the gauge too ([S-19402]).
+  graph over the place's hours, on the card where its box has the room. **Temperature** (`weatherTemperature`, the temperature now, "14°", first in
+  the facts' order) is the temperature graph's metric; a placed temperature, humidity, wind, pressure, UV or rain graph is its fact ([S-14713]).
 
 - **[S-15560]** **A day ahead** (built 2026-11-21 with the composed forecast, kept as the facts' own setting when the forecast
   went back to one widget, 2026-11-22): the facts that mean something for a day ahead take a day from today (`IDayChoice`,

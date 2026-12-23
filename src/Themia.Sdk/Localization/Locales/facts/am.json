@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "ጥሩ",
+  "facts.level.eu.band1": "መካከለኛ",
+  "facts.level.eu.band2": "ተቀባይነት ያለው",
+  "facts.level.eu.band3": "ደካማ",
+  "facts.level.eu.band4": "በጣም ደካማ",
+  "facts.level.eu.band5": "እጅግ ደካማ",
+  "facts.level.pollen.high": "ከፍተኛ",
+  "facts.level.pollen.low": "ዝቅተኛ",
+  "facts.level.pollen.moderate": "መካከለኛ",
+  "facts.level.us.band0": "ጥሩ",
+  "facts.level.us.band1": "መካከለኛ",
+  "facts.level.us.band2": "ለስሜታዊ ቡድኖች ጤናማ ያልሆነ",
+  "facts.level.us.band3": "ጤናማ ያልሆነ",
+  "facts.level.us.band4": "በጣም ጤናማ ያልሆነ",
+  "facts.level.us.band5": "አደገኛ",
+  "facts.level.uv.extreme": "እጅግ ከፍተኛ",
+  "facts.level.uv.high": "ከፍተኛ",
+  "facts.level.uv.low": "ዝቅተኛ",
+  "facts.level.uv.moderate": "መካከለኛ",
+  "facts.level.uv.veryHigh": "በጣም ከፍተኛ"
+}

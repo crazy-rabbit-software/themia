@@ -8,12 +8,11 @@ using Themia.Sdk.Kit;
 namespace Themia.Widget.WeatherFacts;
 
 /// <summary>
-/// [S-13900] [S-13903] [S-14603] What one weather fact card remembers: its place (the weather family's, [S-2840]) and its
-/// trend; its fact is its kind's. It reads the same weather feed as the reading (<c>weatherNow</c>): every card at one
-/// place is one request ([S-2663]); a trend over the service's hours asks the place's hours too (the weather graphs'
-/// one answer), only while it draws one.
+/// [S-13900] [S-13903] What one weather fact card remembers: its place (the weather family's, [S-2840]) and the span of its graph
+/// ([S-21973]); its fact is its kind's. It reads the same weather feed as the reading (<c>weatherNow</c>): every card at one
+/// place is one request ([S-2663]).
 /// </summary>
-public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, IInterests, IMetricGraph, IDayChoice
+public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, IInterests, IMetricSpan, IDayChoice
 {
     /// <summary>[S-13900] The one reading its kind shows.</summary>
     [JsonIgnore]
@@ -32,58 +31,9 @@ public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, I
 
     /// <inheritdoc />
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public MetricTrend Trend { get; set; }
-
-    /// <inheritdoc />
-    [JsonIgnore]
-    public MetricHistory History => WeatherFactKinds.Of(Fact).History;
-
-    /// <inheritdoc />
-    [JsonIgnore]
-    public MetricGraph? Graph => WeatherFactKinds.Of(Fact).Graph;
-
-    /// <inheritdoc />
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Span { get; set; }
 
-    /// <summary>[S-14703] How its graph over the hours is drawn: its kind's graph's default unless another is stored.</summary>
-    [JsonIgnore]
-    public ChartType Chart
-    {
-        get => ChartStored ?? DefaultChart;
-        set => ChartStored = value == DefaultChart ? null : value;
-    }
-
-    /// <summary>[S-14710] The chart type stored: only one other than its kind's default.</summary>
-    [JsonPropertyName("chart")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ChartType? ChartStored { get; set; }
-
-    /// <summary>[S-19401] An item's graph is Simple, no words written ([S-17601]): no Detailed to choose.</summary>
-    ChartDetail IChartLooks.Detail
-    {
-        get => ChartDetail.Simple;
-        set { }
-    }
-
-    /// <summary>[S-19400] Its style: the thin row by default.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public MetricStyle Style { get; set; }
-
-    MetricKind IMetricStyle.Kind => WeatherFactKinds.Of(Fact);
-
-    /// <summary>[S-14710] The types its kind's graph offers; none without a graph.</summary>
-    [JsonIgnore]
-    public IReadOnlyList<ChartType> ChartTypes => MetricGraphs.Types(Graph);
-
-    [JsonIgnore]
-    public ChartType DefaultChart => MetricGraphs.Default(Graph);
-
-    bool IChartLooks.OffersDetail => false;
-
-    /// <summary>[S-14603] [S-19400] Whether it reads the place's hours: a graph style draws them or the arrow compares this hour with the last.</summary>
-    [JsonIgnore]
-    public bool ReadsHours => History == MetricHistory.Series && (MetricRules.GraphAt(MetricRules.Effective((IMetricStyle)this)) is not null || MetricRules.Effective((IMetricTrend)this) != MetricTrend.None);
+    MetricKind IMetric.Kind => WeatherFactKinds.Of(Fact);
 
     /// <summary>[S-20660] The weather's shared cadence.</summary>
     CadenceUse? IInterests.Cadence => new(HostCadences.Weather);
@@ -97,28 +47,20 @@ public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, I
         {
             interests.Of<WeatherInterest>().Add(wants);
         }
-
-        if (HoursInterest(interval) is { } hours)
-        {
-            interests.Of<HoursInterest>().Add(hours);
-        }
     }
 
-    /// <summary>[S-14603] The place's hours it asks for at <paramref name="interval"/>: null without a place or a trend over them.</summary>
+    /// <summary>
+    /// [S-21971] The place's hours its graph is drawn from, at <paramref name="interval"/>: null without a place or a graph over them. Only the
+    /// card knows whether its box has the graph, so the card asks, never the background sync.
+    /// </summary>
     public HoursInterest? HoursInterest(TimeSpan interval)
-        => ReadsHours && WebInput.AreCoordinates(Latitude, Longitude) ? new HoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
+        => WeatherFactKinds.Of(Fact).Hours is not null && WebInput.AreCoordinates(Latitude, Longitude) ? new HoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
 
-    /// <summary>[S-14603] A trend its fact cannot draw is the one it can, loudly; [S-15513] a day past the forecast, or one a fact of the present holds, is today.</summary>
+    /// <summary>[S-21973] A span its graph does not offer is the nearest it does, loudly; [S-15513] a day past the forecast, or one a fact of the present holds, is today.</summary>
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>(base.Repair());
-        if (MetricRules.Repair(this) is { } note)
-        {
-            notes.Add(note);
-        }
-
-        notes.AddRange(ChartLooks.Repair(this, GetType().Name));
-        if (MetricGraphs.RepairSpan(this, GetType().Name) is { } span)
+        if (MetricRules.RepairSpan(this, GetType().Name) is { } span)
         {
             notes.Add(span);
         }
@@ -136,7 +78,7 @@ public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, I
     {
         var copy = (WeatherFactConfig)WeatherFactKinds.Of(Fact).Create();
         CopyTo(copy);
-        MetricGraphs.Copy(this, copy);
+        copy.Span = Span;
         copy.Day = Day;
         return copy;
     }

@@ -10,13 +10,11 @@ using Themia.Widget.RainNextHour;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-5120] [S-19850] Rain in the next two hours at a place on the single metric's face (<see cref="MetricView"/>): the nowcast
-/// read through <see cref="SkyFeed{TWant, T}"/> mapped to the metric's record, the sentence ("Rain in 15 min") its title, the
-/// intensity and chance its detail, the window's total its value, a share of the fixed scale a quarter hour its graph
-/// (<see cref="RainText"/>). It lays nothing out. The sentence is read again from the held nowcast every minute, so "in 30
-/// min" counts down between fetches. A nowcast kept through a failed refresh stays and the status's problem glyph says so;
-/// with none the face stays, "--" and why, every quarter at its rest (WR-48, WR-53); a real error with nothing held is the
-/// message base (WR-44).
+/// [S-5120] [S-19850] Rain in the next two hours at a place on the one card (<see cref="MetricView"/>): the nowcast read through
+/// <see cref="SkyFeed{TWant, T}"/>, the sentence ("Rain in 15 min") its name, the window's total its figure, the intensity and chance its
+/// context, a bar a quarter hour its graph (<see cref="RainText"/>). The sentence is read again from the held nowcast every minute, so
+/// "in 30 min" counts down between fetches. A nowcast kept through a failed refresh stays and says since when; with none "--" and why; a
+/// real error with nothing held is the message base (WR-44).
 /// </summary>
 internal sealed partial class RainNextHourView : MetricView
 {
@@ -56,16 +54,16 @@ internal sealed partial class RainNextHourView : MetricView
 
     protected override void OnDetach() => _feed.Detach();
 
-    /// <summary>[S-19850] The held nowcast as the metric's record; its default without one.</summary>
+    /// <summary>[S-19850] The held nowcast as the card's record, or why there is none.</summary>
     private void Render()
     {
         if (_feed.Held is not { Value: { } cast } held)
         {
-            // [S-18673] A real error with nothing held is the message; loading, offline and no data keep the face, "--", why its
-            // subtitle and every quarter at its rest (WR-10, WR-53).
+            // [S-18673] A real error with nothing held is the message; loading, offline and no data keep the card, "--", why
+            // its context (WR-53).
             if (!PresentFault(_feed.Status, _feed.Refresh))
             {
-                Present(new MetricShown(MetricValue.Unread) { Why = OnlineParts.Caption(_feed.Status), Series = RainText.Quarters(null), Slots = RainRules.WindowSteps });
+                Present(MetricRules.Unread(Kind, OnlineParts.Caption(_feed.Status)));
             }
 
             return;
@@ -73,17 +71,18 @@ internal sealed partial class RainNextHourView : MetricView
 
         PresentFault(FetchStatus.Ok, _feed.Refresh);
         var outlook = RainRules.Outlook(cast, _pinnedNow ?? DateTimeOffset.Now);
-        var value = RainText.Amount(outlook);
-        Present(new MetricShown(value)
+        if (RainText.Amount(outlook) is not { } amount)
         {
-            Reading = held.At.UtcTicks,
-            Problems = OnlineParts.Problems(held),
-            Name = value.Available ? RainText.Headline(outlook) : null,
-            TileName = value.Available ? RainText.TileHeadline(outlook) : null,
-            Detail = RainText.Detail(outlook),
-            Why = value.Available ? null : RainText.Headline(outlook),
-            Series = RainText.Quarters(outlook.Headline == RainHeadline.Outdated ? null : outlook),
-            Slots = RainRules.WindowSteps,
+            Present(MetricRules.Unread(Kind, RainText.Headline(outlook)));
+            return;
+        }
+
+        Present(MetricRules.Plain(Kind, amount) with
+        {
+            Names = [.. new[] { RainText.Headline(outlook), RainText.TileHeadline(outlook) }.OfType<string>().Distinct()],
+            Context = RainText.Detail(outlook) is { Length: > 0 } detail ? [detail] : [],
+            Graph = RainText.Quarters(outlook),
+            Stale = OnlineParts.Since(held),
         });
     }
 }

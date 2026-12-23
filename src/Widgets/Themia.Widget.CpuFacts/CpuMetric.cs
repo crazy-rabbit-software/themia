@@ -24,7 +24,7 @@ public abstract class CpuMetricModule(string key)
         => new SystemMetricView(host, Kind, new CpuMetricPart(Kind.Key));
 }
 
-/// <summary>[S-14610] What a CPU fact card remembers: its trend; its fact is its kind's. It reads the hub's counts and processor feeds.</summary>
+/// <summary>[S-14610] What a CPU fact card remembers: its style; its fact is its kind's. It reads the hub's counts and processor feeds.</summary>
 public abstract class CpuMetricConfig(string key) : MetricConfig, IReadsSystem
 {
     /// <summary>The fact its kind shows.</summary>
@@ -41,7 +41,6 @@ public abstract class CpuMetricConfig(string key) : MetricConfig, IReadsSystem
     public override WidgetConfig Clone()
     {
         var copy = (CpuMetricConfig)CpuKinds.Of(Key).Create();
-        CopyTo(copy);
         return copy;
     }
 }
@@ -60,11 +59,7 @@ internal sealed class CpuMetricPart(string key) : SystemMetricPart
     {
         _host = host;
         _counts.Hold(hub, Sources.Performance, static _ => { });
-        _processor.Hold(hub, Sources.Processor, _ =>
-        {
-            NextReading();
-            Show();
-        });
+        _processor.Hold(hub, Sources.Processor, _ => Show());
         Show();
     }
 
@@ -83,7 +78,7 @@ internal sealed class CpuMetricPart(string key) : SystemMetricPart
             Handles = counts?.Handles,
         };
 
-        host.Present(MetricRules.Pick(CpuDetailRules.Sheet(Strings.Current, figures), key) with { Reading = LastReading });
+        host.Present(MetricRules.Plain(CpuKinds.Of(key), CpuDetailRules.Sheet(Strings.Current, figures)));
     }
 
     public override void Detach()

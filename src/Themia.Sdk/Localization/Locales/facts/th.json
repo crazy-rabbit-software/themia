@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "ดี",
+  "facts.level.eu.band1": "พอใช้",
+  "facts.level.eu.band2": "ปานกลาง",
+  "facts.level.eu.band3": "แย่",
+  "facts.level.eu.band4": "แย่มาก",
+  "facts.level.eu.band5": "แย่อย่างยิ่ง",
+  "facts.level.pollen.high": "สูง",
+  "facts.level.pollen.low": "ต่ำ",
+  "facts.level.pollen.moderate": "ปานกลาง",
+  "facts.level.us.band0": "ดี",
+  "facts.level.us.band1": "ปานกลาง",
+  "facts.level.us.band2": "ไม่ดีต่อกลุ่มเสี่ยง",
+  "facts.level.us.band3": "ไม่ดีต่อสุขภาพ",
+  "facts.level.us.band4": "ไม่ดีต่อสุขภาพมาก",
+  "facts.level.us.band5": "อันตราย",
+  "facts.level.uv.extreme": "รุนแรง",
+  "facts.level.uv.high": "สูง",
+  "facts.level.uv.low": "ต่ำ",
+  "facts.level.uv.moderate": "ปานกลาง",
+  "facts.level.uv.veryHigh": "สูงมาก"
+}

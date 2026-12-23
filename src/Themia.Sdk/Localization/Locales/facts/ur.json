@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "اچھا",
+  "facts.level.eu.band1": "مناسب",
+  "facts.level.eu.band2": "درمیانہ",
+  "facts.level.eu.band3": "خراب",
+  "facts.level.eu.band4": "بہت خراب",
+  "facts.level.eu.band5": "انتہائی خراب",
+  "facts.level.pollen.high": "زیادہ",
+  "facts.level.pollen.low": "کم",
+  "facts.level.pollen.moderate": "درمیانے",
+  "facts.level.us.band0": "اچھا",
+  "facts.level.us.band1": "درمیانہ",
+  "facts.level.us.band2": "حساس افراد کے لیے مضر",
+  "facts.level.us.band3": "مضر",
+  "facts.level.us.band4": "بہت مضر",
+  "facts.level.us.band5": "خطرناک",
+  "facts.level.uv.extreme": "شدید",
+  "facts.level.uv.high": "زیادہ",
+  "facts.level.uv.low": "کم",
+  "facts.level.uv.moderate": "درمیانہ",
+  "facts.level.uv.veryHigh": "بہت زیادہ"
+}

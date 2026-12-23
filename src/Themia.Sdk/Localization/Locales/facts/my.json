@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "ကောင်း",
+  "facts.level.eu.band1": "သင့်တင့်",
+  "facts.level.eu.band2": "အလယ်အလတ်",
+  "facts.level.eu.band3": "ညံ့",
+  "facts.level.eu.band4": "အလွန်ညံ့",
+  "facts.level.eu.band5": "အလွန်အမင်း ညံ့",
+  "facts.level.pollen.high": "မြင့်",
+  "facts.level.pollen.low": "နိမ့်",
+  "facts.level.pollen.moderate": "အလယ်အလတ်",
+  "facts.level.us.band0": "ကောင်း",
+  "facts.level.us.band1": "အလယ်အလတ်",
+  "facts.level.us.band2": "ထိခိုက်လွယ်သူများအတွက် ကျန်းမာရေးနှင့် မညီ",
+  "facts.level.us.band3": "ကျန်းမာရေးနှင့် မညီ",
+  "facts.level.us.band4": "ကျန်းမာရေးနှင့် အလွန်မညီ",
+  "facts.level.us.band5": "အန္တရာယ်ရှိ",
+  "facts.level.uv.extreme": "အလွန်အမင်း",
+  "facts.level.uv.high": "မြင့်",
+  "facts.level.uv.low": "နိမ့်",
+  "facts.level.uv.moderate": "အလယ်အလတ်",
+  "facts.level.uv.veryHigh": "အလွန်မြင့်"
+}

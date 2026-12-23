@@ -52,11 +52,6 @@ public sealed class TileValueTests
 
         Assert.NotEmpty(tiles);
 
-        // [S-19403] A single metric states its gauge's widest where it has one, else the one widest reading of every metric
-        // (MetricRules.WidestValue): no kind states its own yet, so a metric's tile without a gauge range of its own is cut at
-        // that width. Those are named by rule, not by hand, until each kind states its own.
-        var metrics = ModuleRegistry.Widgets.OfType<MetricModule>()
-            .Where(m => !TileLayout.Fits(MetricRules.Widest(m.Kind), lead: true)).Select(m => m.Kind.Id);
-        Assert.True(Cut.Union(metrics).ToHashSet(StringComparer.Ordinal).SetEquals(cut), $"cut: {string.Join(", ", cut)}");
+        Assert.True(Cut.ToHashSet(StringComparer.Ordinal).SetEquals(cut), $"cut: {string.Join(", ", cut)}");
     }
 }

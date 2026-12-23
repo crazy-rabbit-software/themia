@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "Хорошее",
+  "facts.level.eu.band1": "Удовлетворительное",
+  "facts.level.eu.band2": "Умеренное",
+  "facts.level.eu.band3": "Плохое",
+  "facts.level.eu.band4": "Очень плохое",
+  "facts.level.eu.band5": "Крайне плохое",
+  "facts.level.pollen.high": "Высокая",
+  "facts.level.pollen.low": "Низкая",
+  "facts.level.pollen.moderate": "Умеренная",
+  "facts.level.us.band0": "Хорошее",
+  "facts.level.us.band1": "Умеренное",
+  "facts.level.us.band2": "Вредно для чувствительных групп",
+  "facts.level.us.band3": "Вредно",
+  "facts.level.us.band4": "Очень вредно",
+  "facts.level.us.band5": "Опасно",
+  "facts.level.uv.extreme": "Экстремальный",
+  "facts.level.uv.high": "Высокий",
+  "facts.level.uv.low": "Низкий",
+  "facts.level.uv.moderate": "Умеренный",
+  "facts.level.uv.veryHigh": "Очень высокий"
+}

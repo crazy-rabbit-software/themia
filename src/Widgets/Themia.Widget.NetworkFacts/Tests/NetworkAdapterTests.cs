@@ -44,7 +44,7 @@ public sealed class NetworkAdapterTests
 
     private static readonly PublicAddressReading Off = new(PublicAddressState.Off);
 
-    private static string Fact(DetailSheet sheet, string key) => MetricRules.Pick(sheet, key).Value.Text;
+    private static string Fact(DetailSheet sheet, string key) => sheet.Facts.Single(f => f.Key == key).Value;
 
     [Fact]
     public void S14960_the_network_kinds_that_read_an_adapter_hold_the_one_shared_setting_and_the_public_address_does_not()
@@ -103,10 +103,10 @@ public sealed class NetworkAdapterTests
 
         Assert.Equal("10.0.0.7", Fact(sheet, "localAddress"));
         Assert.Equal(NetworkDetailRules.LinkSpeed(Locale.En, 1_000_000_000), Fact(sheet, "linkSpeed"));
-        Assert.Equal(100_000d, MetricRules.Pick(sheet, "download").Value.Number);
-        Assert.Equal(10_000d, MetricRules.Pick(sheet, "upload").Value.Number);
-        Assert.Equal(1_000_000d, MetricRules.Pick(sheet, "received").Value.Number);
-        Assert.Equal(100_000d, MetricRules.Pick(sheet, "sent").Value.Number);
+        Assert.Equal(100_000d, sheet.Facts.Single(f => f.Key == "download").Number);
+        Assert.Equal(10_000d, sheet.Facts.Single(f => f.Key == "upload").Number);
+        Assert.Equal(1_000_000d, sheet.Facts.Single(f => f.Key == "received").Number);
+        Assert.Equal(100_000d, sheet.Facts.Single(f => f.Key == "sent").Number);
     }
 
     [Fact]
@@ -117,10 +117,8 @@ public sealed class NetworkAdapterTests
 
         foreach (var key in new[] { "localAddress", "linkSpeed", "download", "upload", "received", "sent" })
         {
-            var shown = MetricRules.Pick(sheet, key);
-            Assert.Equal("--", shown.Value.Text);
-            Assert.False(shown.Value.Available);
-            Assert.Equal("USB Ethernet is not connected", shown.Why);
+            Assert.DoesNotContain(sheet.Facts, f => f.Key == key && f.Available && !sheet.Absent);
+            Assert.Equal("USB Ethernet is not connected", sheet.Note);
         }
 
         // No sample yet is waiting, whatever is chosen.

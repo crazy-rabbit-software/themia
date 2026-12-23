@@ -22,21 +22,20 @@ public sealed class GpuMetricTests
         Assert.NotEmpty(bad.Repair());
         Assert.Equal(0, bad.Adapter);
 
-        var json = JsonSerializer.Serialize<WidgetConfig>(new GpuFanConfig { Adapter = 1, Trend = MetricTrend.Arrow }, StateJson.WidgetConfig);
+        var json = JsonSerializer.Serialize<WidgetConfig>(new GpuFanConfig { Adapter = 1 }, StateJson.WidgetConfig);
         var back = Assert.IsType<GpuFanConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
-        Assert.Equal((1, MetricTrend.Arrow), (back.Adapter, back.Trend));
+        Assert.Equal(1, back.Adapter);
     }
 
     [Fact]
     public void S14620_it_reads_the_gpu_feed_and_charts_nothing()
     {
         Assert.Equal(SystemInterests.Read(SystemSource.Gpu).Feeds, SystemInterests.For(new GpuClockConfig { Adapter = 1 }, @"C:\").Feeds);
-        Assert.Empty(SystemInterests.For(new GpuClockConfig { Adapter = 1, Trend = MetricTrend.Arrow }, @"C:\").Series);
-        Assert.Equal(MetricHistory.Readings, new GpuClockConfig().History);
+        Assert.Empty(SystemInterests.For(new GpuClockConfig { Adapter = 1 }, @"C:\").Series);
     }
 
     [Fact]
-    public void S2431_the_adapter_is_offered_with_two_or_more_only_then_the_trend()
+    public void S2431_the_adapter_is_offered_with_two_or_more_only()
     {
         GpuAdapter[] two = [new(0, "Radeon RX 7800", "a", 0, 0), new(1, "Intel Arc", "b", 0, 0)];
         var one = new WidgetMenuLines(() => { });
@@ -56,11 +55,9 @@ public sealed class GpuMetricTests
         => Assert.Equal(System.IO.Path.Combine(System.Environment.SystemDirectory, "Taskmgr.exe"), GpuKinds.All.Select(kind => kind.Opens!.Target(kind.Create())!.Value).Distinct().Single());
 
     [Fact]
-    public void S14620_no_adapter_keeps_the_row_its_default_dimmed()
+    public void S14620_no_adapter_is_a_dash_and_why()
     {
-        var shown = MetricRules.Pick(GpuDetailRules.Absent(Locale.En, "No graphics adapter"), "temperature");
-        Assert.False(shown.Value.Available);
-        Assert.Equal("--", shown.Value.Text);
-        Assert.Equal("No graphics adapter", shown.Why);
+        var card = MetricRules.Plain(GpuKinds.Of("temperature"), GpuDetailRules.Absent(Locale.En, "No graphics adapter"));
+        Assert.Equal(("--", "No graphics adapter"), (card.Figures[0].Text, card.Off!.Single().Ways[0]));
     }
 }

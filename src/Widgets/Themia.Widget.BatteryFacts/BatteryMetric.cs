@@ -9,6 +9,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.BatteryFacts;
@@ -24,7 +25,7 @@ public abstract class BatteryMetricModule(string key)
         => new SystemMetricView(host, Kind, new BatteryMetricPart(Kind.Key));
 }
 
-/// <summary>[S-14660] What a battery fact card remembers: its trend; its fact is its kind's.</summary>
+/// <summary>[S-14660] What a battery fact card remembers: its style; its fact is its kind's.</summary>
 public abstract class BatteryMetricConfig(string key) : MetricConfig, IReadsSystem
 {
     /// <summary>The fact its kind shows.</summary>
@@ -40,7 +41,21 @@ public abstract class BatteryMetricConfig(string key) : MetricConfig, IReadsSyst
     public override WidgetConfig Clone()
     {
         var copy = (BatteryMetricConfig)BatteryKinds.Of(Key).Create();
-        CopyTo(copy);
+        return copy;
+    }
+}
+
+/// <summary>[S-21970] A battery's health: a share of a fixed whole, so it has the gauge beside the card.</summary>
+public abstract class BatteryShareConfig(string key) : BatteryMetricConfig(key), IMetricStyle
+{
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public MetricStyle Style { get; set; }
+
+    public override WidgetConfig Clone()
+    {
+        var copy = (BatteryShareConfig)base.Clone();
+        copy.Style = Style;
         return copy;
     }
 }
@@ -61,11 +76,7 @@ internal sealed partial class BatteryMetricPart(string key) : SystemMetricPart
     {
         _hub = hub;
         _host = host;
-        _power.Hold(hub, Sources.Battery, _ =>
-        {
-            NextReading();
-            Show();
-        });
+        _power.Hold(hub, Sources.Battery, _ => Show());
         Show();
     }
 
@@ -76,10 +87,11 @@ internal sealed partial class BatteryMetricPart(string key) : SystemMetricPart
             return;
         }
 
+        var kind = BatteryKinds.Of(key);
         if (_power.Value is not { } power)
         {
             _pack.Release();
-            host.Present(new MetricShown(MetricValue.Unread) { Why = Str.Shell_Meter_Unavailable.Text() });
+            host.Present(MetricRules.Unread(kind, Str.Shell_Meter_Unavailable.Text()));
             return;
         }
 
@@ -93,7 +105,11 @@ internal sealed partial class BatteryMetricPart(string key) : SystemMetricPart
             _pack.Release();
         }
 
-        host.Present(MetricRules.Pick(BatteryDetailRules.Sheet(Strings.Current, power, power.HasBattery && _pack.HasValue ? _pack.Value : null), key) with { Reading = LastReading });
+        var pack = power.HasBattery && _pack.HasValue ? _pack.Value : null;
+        var card = MetricRules.Plain(kind, BatteryDetailRules.Sheet(Strings.Current, power, pack));
+
+        // The health is a share of what the battery held new: its rail, and its gauge's arc.
+        host.Present(kind.Gauge && card.Off is null && pack is { } known && BatteryDetailRules.Health(known) is { } health ? card with { SmallPicture = new FactRail(health), Picture = new FactRail(health) } : card);
     }
 
     public override void Detach()

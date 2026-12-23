@@ -9,6 +9,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.BatteryFacts;
@@ -17,6 +18,6 @@ namespace Themia.Widget.BatteryFacts;
 internal sealed partial class BatteryMetricPart
 {
     /// <summary>[S-1942] A desktop's read on any machine.</summary>
-    public override MetricShown? Absent()
-        => MetricRules.Pick(BatteryDetailRules.Sheet(Strings.Current, new BatteryPower(false, null, true, false, null), null), key);
+    public override FactCard? Absent()
+        => MetricRules.Plain(BatteryKinds.Of(key), BatteryDetailRules.Sheet(Strings.Current, new BatteryPower(false, null, true, false, null), null));
 }

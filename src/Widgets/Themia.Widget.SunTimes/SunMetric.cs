@@ -26,30 +26,25 @@ public abstract class SunMetricModule(string key)
 }
 
 /// <summary>[S-14690] What one sun time card remembers: its place (the sky's, [S-3101]; a new one Zurich); its time is its kind's.</summary>
-public abstract class SunMetricConfig(string key) : SkyPlaceConfig, IMetricStyle
+public abstract class SunMetricConfig(string key) : SkyPlaceConfig, IMetric
 {
     /// <summary>The time its kind shows.</summary>
     [JsonIgnore]
     public SunTimeKind Time { get; } = Enum.Parse<SunTimeKind>(key);
 
-    /// <summary>[S-19400] Its style: the thin row by default.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public MetricStyle Style { get; set; }
-
-    MetricKind IMetricStyle.Kind => SunKinds.Of(Time.ToString());
+    MetricKind IMetric.Kind => SunKinds.Of(Time.ToString());
 
     public override WidgetConfig Clone()
     {
         var copy = (SunMetricConfig)SunKinds.Of(Time.ToString()).Create();
-        copy.Style = Style;
         return CopyPlaceTo(copy);
     }
 }
 
 /// <summary>
-/// [S-14690] One of the sun's times on the single metric's face, from the SDK's astronomy (the sun graphic's own, so the
+/// [S-14690] One of the sun's times on the one card, from the SDK's astronomy (the sun graphic's own, so the
 /// two agree to the minute), worked out again each minute: a rise or set that does not happen (inside the polar circles)
-/// is the em dash ([S-161]).
+/// is "--" ([S-161]).
 /// </summary>
 internal sealed partial class SunMetricView : MetricView
 {
@@ -64,8 +59,6 @@ internal sealed partial class SunMetricView : MetricView
         _time = time;
         _config = (SunMetricConfig)SunKinds.Of(time.ToString()).Create();
     }
-
-    protected override string MetricName => SunTimeRules.Name(_time);
 
     protected override void OnAttach(Ticker ticker, WidgetConfig config)
     {
@@ -97,7 +90,7 @@ internal sealed partial class SunMetricView : MetricView
     private void Render()
     {
         var time = SunTimeRules.For([_time], _now, _config.EffectiveLatitude, _config.EffectiveLongitude)[0];
-        Present(new MetricShown(new MetricValue(time.Value)));
+        Present(MetricRules.Plain(Kind, time.Value));
     }
 }
 

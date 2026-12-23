@@ -77,7 +77,7 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   own six faces and the tile take the whole card, a row's glyph and time stand on its sides (`ClockView.Inset`, root [S-20055]).
   The face was held 12 in on all four sides, as the view's hover fill reaches the card's edges and so counted as a view with no
   padding. The fit scales the face into the room it gains ([S-12804]); on a card nothing moves. Test `ContentInsetTests.S20055_`.
-- **[S-6026]** **The clock's item**, filled as a single metric's (`MetricRules.Item`): the clock glyph its lead; what the reading
+- **[S-6026]** **The clock's item**, filled as a single metric's: the clock glyph its lead; what the reading
   is its title: the city of a world clock (the place, as its line under says on its own faces), "Local time" on this PC's
   zone; its subtitle the offset where the clock states one ([S-1485]) and, for a zone this Windows does not resolve, why it
   tells local time ([S-15802]), " · " between; the time its value with the meridiem as its unit and the seconds as its part says,

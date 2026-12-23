@@ -24,7 +24,7 @@ public abstract class MemoryMetricModule(string key)
         => new SystemMetricView(host, Kind, new MemoryMetricPart(Kind.Key));
 }
 
-/// <summary>[S-14630] What a memory fact card remembers: its trend; its fact is its kind's.</summary>
+/// <summary>[S-14630] What a memory fact card remembers: its style; its fact is its kind's.</summary>
 public abstract class MemoryMetricConfig(string key) : MetricConfig, IReadsSystem
 {
     /// <summary>The fact its kind shows.</summary>
@@ -40,7 +40,6 @@ public abstract class MemoryMetricConfig(string key) : MetricConfig, IReadsSyste
     public override WidgetConfig Clone()
     {
         var copy = (MemoryMetricConfig)MemoryKinds.Of(Key).Create();
-        CopyTo(copy);
         return copy;
     }
 }
@@ -57,11 +56,7 @@ internal sealed class MemoryMetricPart(string key) : SystemMetricPart
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
     {
         _host = host;
-        _figures.Hold(hub, Sources.Performance, _ =>
-        {
-            NextReading();
-            Show();
-        });
+        _figures.Hold(hub, Sources.Performance, _ => Show());
         Show();
     }
 
@@ -72,7 +67,7 @@ internal sealed class MemoryMetricPart(string key) : SystemMetricPart
             return;
         }
 
-        host.Present(MetricRules.Pick(MemoryDetailRules.Sheet(Strings.Current, _figures.Value.Figures, _figures.Value.Pagefile), key) with { Reading = LastReading });
+        host.Present(MetricRules.Plain(MemoryKinds.Of(key), MemoryDetailRules.Sheet(Strings.Current, _figures.Value.Figures, _figures.Value.Pagefile)));
     }
 
     public override void Detach()

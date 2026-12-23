@@ -35,8 +35,6 @@ public sealed class ContentInsetTests
     [InlineData("countdown", "gauge")]
     [InlineData("pomodoro", "gauge")]
     [InlineData("stopwatch", "gauge")]
-    [InlineData("weatherHumidity", "gauge")]
-    [InlineData("weatherHumidity", "tile")]
     [InlineData("volume", "tile")]
     public void S20055_a_face_a_gauge_and_a_tile_are_padded_all_round(string kind, string style)
         => Assert.Equal(ContentInset.Face, ContentInset.Of(Config(kind, style)));
@@ -46,7 +44,6 @@ public sealed class ContentInsetTests
     [InlineData("clock", "thin")]
     [InlineData("date", "row")]
     [InlineData("countdown", "row")]
-    [InlineData("weatherHumidity", "thinRow")]
     [InlineData("weatherNow", null)]
     [InlineData("volume", "thin")]
     [InlineData("rss", null)]

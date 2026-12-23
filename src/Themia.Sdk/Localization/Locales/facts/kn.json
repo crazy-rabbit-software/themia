@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "ಉತ್ತಮ",
+  "facts.level.eu.band1": "ಸಮಾಧಾನಕರ",
+  "facts.level.eu.band2": "ಮಧ್ಯಮ",
+  "facts.level.eu.band3": "ಕಳಪೆ",
+  "facts.level.eu.band4": "ತುಂಬಾ ಕಳಪೆ",
+  "facts.level.eu.band5": "ಅತ್ಯಂತ ಕಳಪೆ",
+  "facts.level.pollen.high": "ಹೆಚ್ಚು",
+  "facts.level.pollen.low": "ಕಡಿಮೆ",
+  "facts.level.pollen.moderate": "ಮಧ್ಯಮ",
+  "facts.level.us.band0": "ಉತ್ತಮ",
+  "facts.level.us.band1": "ಮಧ್ಯಮ",
+  "facts.level.us.band2": "ಸೂಕ್ಷ್ಮ ಗುಂಪುಗಳಿಗೆ ಅನಾರೋಗ್ಯಕರ",
+  "facts.level.us.band3": "ಅನಾರೋಗ್ಯಕರ",
+  "facts.level.us.band4": "ತುಂಬಾ ಅನಾರೋಗ್ಯಕರ",
+  "facts.level.us.band5": "ಅಪಾಯಕಾರಿ",
+  "facts.level.uv.extreme": "ತೀವ್ರ",
+  "facts.level.uv.high": "ಹೆಚ್ಚು",
+  "facts.level.uv.low": "ಕಡಿಮೆ",
+  "facts.level.uv.moderate": "ಮಧ್ಯಮ",
+  "facts.level.uv.veryHigh": "ತುಂಬಾ ಹೆಚ್ಚು"
+}

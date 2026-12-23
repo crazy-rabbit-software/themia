@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "İyi",
+  "facts.level.eu.band1": "Makul",
+  "facts.level.eu.band2": "Orta",
+  "facts.level.eu.band3": "Kötü",
+  "facts.level.eu.band4": "Çok kötü",
+  "facts.level.eu.band5": "Aşırı kötü",
+  "facts.level.pollen.high": "Yüksek",
+  "facts.level.pollen.low": "Düşük",
+  "facts.level.pollen.moderate": "Orta",
+  "facts.level.us.band0": "İyi",
+  "facts.level.us.band1": "Orta",
+  "facts.level.us.band2": "Hassas gruplar için sağlıksız",
+  "facts.level.us.band3": "Sağlıksız",
+  "facts.level.us.band4": "Çok sağlıksız",
+  "facts.level.us.band5": "Tehlikeli",
+  "facts.level.uv.extreme": "Aşırı",
+  "facts.level.uv.high": "Yüksek",
+  "facts.level.uv.low": "Düşük",
+  "facts.level.uv.moderate": "Orta",
+  "facts.level.uv.veryHigh": "Çok yüksek"
+}

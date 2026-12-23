@@ -11,6 +11,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.DriveFacts;
@@ -36,7 +37,7 @@ public abstract class DriveMetricModule(string key)
     public override FrameworkElement CreateView(IWidgetHost host) => new DriveMetricView(host, Kind);
 }
 
-/// <summary>[S-14670] What one drive fact card remembers: its drive (empty: the system drive) and its trend.</summary>
+/// <summary>[S-14670] What one drive fact card remembers: its drive (empty: the system drive).</summary>
 public abstract class DriveMetricConfig(string key) : MetricConfig, IDriveChoice
 {
     /// <summary>The fact its kind shows.</summary>
@@ -53,12 +54,11 @@ public abstract class DriveMetricConfig(string key) : MetricConfig, IDriveChoice
     public override WidgetConfig Clone()
     {
         var copy = (DriveMetricConfig)DriveKinds.Of(Key).Create();
-        CopyTo(copy);
         copy.Drive = Drive;
         return copy;
     }
 
-    /// <summary>Anything that is not a drive letter is the system drive again, loudly; the trend as every metric's.</summary>
+    /// <summary>Anything that is not a drive letter is the system drive again, loudly.</summary>
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>(base.Repair());
@@ -80,15 +80,29 @@ public abstract class DriveMetricConfig(string key) : MetricConfig, IDriveChoice
     }
 }
 
+/// <summary>[S-21970] A drive's used or free space: a share of a fixed whole, so it has the gauge beside the card.</summary>
+public abstract class DriveShareConfig(string key) : DriveMetricConfig(key), IMetricStyle
+{
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public MetricStyle Style { get; set; }
+
+    public override WidgetConfig Clone()
+    {
+        var copy = (DriveShareConfig)base.Clone();
+        copy.Style = Style;
+        return copy;
+    }
+}
+
 /// <summary>
-/// [S-14670] A drive's one fact on the single metric's face (a Header widget over a group names the drive, [S-12481]); a
+/// [S-14670] A drive's one fact on the one card (a Header widget over a group names the drive, [S-12481]); a
 /// drive without figures keeps its row, "--" dimmed. The drives come from the host's one walk (<see cref="IDrives"/>), as
-/// the Drive reading's; each walk is a new reading (an arrow compares the last two).
+/// the Drive reading's.
 /// </summary>
 internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
 {
     private readonly IWidgetHost _host;
-    private readonly MetricKind _kind;
 
     /// <summary>
     /// [S-11950] The card is its drive on the view's links: the pointer on it publishes the drive
@@ -100,7 +114,6 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
     private IWidgetSurface? _surface;
     private IDisposable? _watch;
     private DriveMetricConfig _config;
-    private long _reading;
 
     /// <summary>[S-11850] A sample's or a render's own drive, in place of the walk.</summary>
     private DriveEntry? _previewDrive;
@@ -109,7 +122,6 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
         : base(host, kind)
     {
         _host = host;
-        _kind = kind;
         _config = (DriveMetricConfig)kind.Create();
     }
 
@@ -121,11 +133,7 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
     {
         _config = config as DriveMetricConfig ?? _config;
         _watch?.Dispose();
-        _watch = _host.Drives.Watch(ticker, () =>
-        {
-            _reading++;
-            Show();
-        });
+        _watch = _host.Drives.Watch(ticker, Show);
         _links.Join(_surface?.Links);
         Card.Publishes(this);
         Show();
@@ -133,13 +141,7 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
 
     protected override void OnApply(WidgetConfig config)
     {
-        var own = config as DriveMetricConfig ?? _config;
-        if (!string.Equals(own.Drive, _config.Drive, StringComparison.OrdinalIgnoreCase))
-        {
-            Restart();
-        }
-
-        _config = own;
+        _config = config as DriveMetricConfig ?? _config;
         Show();
     }
 
@@ -161,9 +163,11 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
         var locale = Strings.Current;
         var drive = _previewDrive ?? DriveRules.Pick(_host.Drives.Drives, _config.Drive, SystemDrive.Root);
         Card.Key = LinkKeys.DriveLink(drive.Root);
-        // [S-19402] Its gauge: the used or the free share of the drive's size.
-        var share = drive.UsedFraction is { } used ? _kind.Key == "free" ? 1 - used : used : (double?)null;
-        Present(MetricRules.Pick(DriveRules.Sheet(locale, drive), _kind.Key) with { Reading = _reading, Share = share });
+        var card = MetricRules.Plain(Kind, DriveRules.Sheet(locale, drive));
+
+        // The used or the free share of the drive's size: its rail, and its gauge's arc.
+        var share = drive.UsedFraction is { } used ? Kind.Key == "free" ? 1 - used : used : (double?)null;
+        Present(Kind.Gauge && card.Off is null && share is { } to ? card with { SmallPicture = new FactRail(to), Picture = new FactRail(to) } : card);
     }
 }
 

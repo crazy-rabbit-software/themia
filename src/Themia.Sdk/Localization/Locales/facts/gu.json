@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "સારી",
+  "facts.level.eu.band1": "ઠીક",
+  "facts.level.eu.band2": "મધ્યમ",
+  "facts.level.eu.band3": "નબળી",
+  "facts.level.eu.band4": "ખૂબ નબળી",
+  "facts.level.eu.band5": "અત્યંત નબળી",
+  "facts.level.pollen.high": "વધુ",
+  "facts.level.pollen.low": "ઓછું",
+  "facts.level.pollen.moderate": "મધ્યમ",
+  "facts.level.us.band0": "સારી",
+  "facts.level.us.band1": "મધ્યમ",
+  "facts.level.us.band2": "સંવેદનશીલ જૂથો માટે અનારોગ્યપ્રદ",
+  "facts.level.us.band3": "અનારોગ્યપ્રદ",
+  "facts.level.us.band4": "ખૂબ અનારોગ્યપ્રદ",
+  "facts.level.us.band5": "જોખમી",
+  "facts.level.uv.extreme": "અત્યંત",
+  "facts.level.uv.high": "ઊંચો",
+  "facts.level.uv.low": "ઓછો",
+  "facts.level.uv.moderate": "મધ્યમ",
+  "facts.level.uv.veryHigh": "ખૂબ ઊંચો"
+}

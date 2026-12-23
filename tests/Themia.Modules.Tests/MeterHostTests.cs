@@ -19,25 +19,6 @@ namespace Themia.Modules.Tests;
 public sealed class MeterHostTests
 {
     [Fact]
-    public void S1120_S14711_each_metric_graph_has_the_span_its_history_had()
-    {
-        // [S-14713] The histories' spans are their metrics' graphs' defaults now, the same choices ([S-1121]).
-        Assert.Equal(900, MetricGraphs.EffectiveSpan(new Themia.Widget.PingFacts.PingAverageConfig()));
-        Assert.Equal(MeterTiming.SpanChoices, new Themia.Widget.PingFacts.PingAverageConfig().Graph!.Spans);
-    }
-
-    [Fact]
-    public void S1120_S14711_repair_snaps_the_span()
-    {
-        var ping = new Themia.Widget.PingFacts.PingAverageConfig { Span = 7 };
-        var notes = ping.Repair();
-
-        Assert.Single(notes);
-        Assert.Contains(MetricGraphs.EffectiveSpan(ping), MeterTiming.SpanChoices);
-        Assert.Empty(ping.Repair());
-    }
-
-    [Fact]
     public void S2503_a_stored_cadence_is_not_a_setting()
     {
         var cpu = (CpuConfig)ConfigJson.Read("Cpu", """{ "kind": "cpu", "intervalSeconds": 300 }""");
@@ -49,9 +30,9 @@ public sealed class MeterHostTests
     [Fact]
     public void S1120_clone_carries_the_shared_settings()
     {
-        var ping = new Themia.Widget.PingFacts.PingAverageConfig { Span = 1800, Host = "example.com" };
+        var ping = new Themia.Widget.PingFacts.PingAverageConfig { Window = 180, Host = "example.com" };
         var copy = (Themia.Widget.PingFacts.PingAverageConfig)ping.Clone();
 
-        Assert.Equal((1800, "example.com"), (copy.Span, copy.Host));
+        Assert.Equal((180, "example.com"), (copy.Window, copy.Host));
     }
 }

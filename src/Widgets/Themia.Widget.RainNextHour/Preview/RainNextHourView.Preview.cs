@@ -7,8 +7,7 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// Debug renders only ([S-1917], [S-2052], [S-14605]): <c>sample</c> is the nowcast's sample, rain starting in a quarter hour
 /// (<see cref="ShowSampleAsync"/>); <c>now</c> raining now and stopping later; <c>dry</c> a dry hour; <c>stale</c> the sample
-/// kept through a failed refresh; <c>failed</c> no nowcast and the service out of reach (the message base); the base's
-/// <c>arrow</c> and <c>line</c> draw the sample with each trend. Nothing needs a place, the network or the sync.
+/// kept through a failed refresh; <c>failed</c> no nowcast and the service out of reach (the message base). Nothing needs a place, the network or the sync.
 /// </summary>
 internal sealed partial class RainNextHourView
 {

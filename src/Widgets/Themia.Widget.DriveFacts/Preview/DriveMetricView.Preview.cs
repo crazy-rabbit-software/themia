@@ -4,7 +4,7 @@ namespace Themia.Widget.DriveFacts;
 
 /// <summary>
 /// Debug renders only: a system disk (the sample, <see cref="ShowSampleAsync"/>), a mapped share and a drive that is
-/// gone, as the Drive reading's states; the base's <c>arrow</c> and <c>line</c> draw the sample with each trend ([S-14605]).
+/// gone, as the Drive reading's states.
 /// </summary>
 internal sealed partial class DriveMetricView
 {

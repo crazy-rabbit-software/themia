@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "Dobrá",
+  "facts.level.eu.band1": "Uspokojivá",
+  "facts.level.eu.band2": "Střední",
+  "facts.level.eu.band3": "Špatná",
+  "facts.level.eu.band4": "Velmi špatná",
+  "facts.level.eu.band5": "Extrémně špatná",
+  "facts.level.pollen.high": "Vysoký",
+  "facts.level.pollen.low": "Nízký",
+  "facts.level.pollen.moderate": "Střední",
+  "facts.level.us.band0": "Dobrá",
+  "facts.level.us.band1": "Střední",
+  "facts.level.us.band2": "Nezdravá pro citlivé skupiny",
+  "facts.level.us.band3": "Nezdravá",
+  "facts.level.us.band4": "Velmi nezdravá",
+  "facts.level.us.band5": "Nebezpečná",
+  "facts.level.uv.extreme": "Extrémní",
+  "facts.level.uv.high": "Vysoký",
+  "facts.level.uv.low": "Nízký",
+  "facts.level.uv.moderate": "Střední",
+  "facts.level.uv.veryHigh": "Velmi vysoký"
+}

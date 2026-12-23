@@ -11,6 +11,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.GpuFacts;
@@ -19,5 +20,5 @@ namespace Themia.Widget.GpuFacts;
 internal sealed partial class GpuMetricPart
 {
     /// <summary>[S-1942] No adapter, on any machine.</summary>
-    public override MetricShown? Absent() => MetricRules.Pick(GpuDetailRules.Absent(Strings.Current, GpuFactsStr.Details_Gpu_None.Text()), key);
+    public override FactCard? Absent() => MetricRules.Plain(GpuKinds.Of(key), GpuDetailRules.Absent(Strings.Current, GpuFactsStr.Details_Gpu_None.Text()));
 }
