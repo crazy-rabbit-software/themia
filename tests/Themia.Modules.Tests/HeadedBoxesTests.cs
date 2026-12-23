@@ -30,6 +30,10 @@ public sealed class HeadedBoxesTests
         return (height - HeadLayout.NaturalBand) / row;
     }
 
+    /// <summary>A list under a title bar: a card with a bar and no items (a meter, a timer, the weather) has no rows to cut.</summary>
+    private static bool HeadedList(WidgetPick pick)
+        => pick.Descriptor.CreateDefault() is IHeaded && pick.Descriptor.Traits.HasFlag(WidgetTraits.HasItems);
+
     [Fact]
     public void S20450_every_headed_list_in_the_gallery_shows_its_head_and_whole_rows()
     {
@@ -40,7 +44,7 @@ public sealed class HeadedBoxesTests
             {
                 // Another style than the kind's list (a forecast's grid, its curve) has no one row.
                 var pick = CuratedLayouts.PickOf(card.Pick)!.Value;
-                if (card.Style is not null || Fluid.Contains(card.Pick) || pick.Descriptor.CreateDefault() is not IHeaded)
+                if (card.Style is not null || Fluid.Contains(card.Pick) || !HeadedList(pick))
                 {
                     continue;
                 }
@@ -64,7 +68,7 @@ public sealed class HeadedBoxesTests
             foreach (var part in group.Widgets)
             {
                 var pick = CuratedLayouts.PickOf(part.Kind)!.Value;
-                if (Fluid.Contains(part.Kind) || pick.Descriptor.CreateDefault() is not IHeaded)
+                if (Fluid.Contains(part.Kind) || !HeadedList(pick))
                 {
                     continue;
                 }
