@@ -103,13 +103,13 @@ public sealed partial class FactRowsView : PlacedPanel
 
     private double Wide(FactValue value) => _ruler.Wide(value.Text, FamilyType.Body);
 
-    /// <summary>Write a value's pieces: what is read in the primary text, its unit and the words round it in the secondary.</summary>
+    /// <summary>Write a value's pieces: what is read in the primary text or its own colour, its unit and the words round it in the secondary.</summary>
     internal static void Write(TextBlock text, FactValue value)
     {
         text.Inlines.Clear();
         foreach (var piece in value.Pieces)
         {
-            text.Inlines.Add(Family.Run(FamilyType.Body, piece.Quiet ? ColourRole.TextSecondary : ColourRole.TextPrimary, piece.Text));
+            text.Inlines.Add(Family.Run(FamilyType.Body, piece.Ink(), piece.Text));
         }
     }
 }

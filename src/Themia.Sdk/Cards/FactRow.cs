@@ -4,13 +4,21 @@ using Themia.Sdk.Kit;
 namespace Themia.Sdk.Cards;
 
 /// <summary>[S-21003] A piece of a fact's value: what is read, or (<paramref name="Quiet"/>) its unit and the words round it.</summary>
-public readonly record struct FactPiece(string Text, bool Quiet);
+/// <param name="Role">A colour that means something (a gain, a reading past its warning level); null: the text's own.</param>
+public readonly record struct FactPiece(string Text, bool Quiet, ColourRole? Role = null)
+{
+    /// <summary>The role it is drawn in where what is read is in <paramref name="read"/>.</summary>
+    public ColourRole Ink(ColourRole read = ColourRole.TextPrimary) => Role ?? (Quiet ? ColourRole.TextSecondary : read);
+}
 
 /// <summary>[S-21003] A fact's value as it is drawn: the figures in the primary text, the unit and the words round them in the secondary.</summary>
 public sealed record FactValue(IReadOnlyList<FactPiece> Pieces)
 {
     /// <summary>The whole value as one text.</summary>
     public string Text => string.Concat(Pieces.Select(p => p.Text));
+
+    /// <summary>The same value with what is read in <paramref name="role"/>, its unit and the words round it quiet as they were.</summary>
+    public FactValue In(ColourRole role) => new([.. Pieces.Select(p => p.Quiet ? p : p with { Role = role })]);
 
     /// <summary>A value with nothing quiet in it.</summary>
     public static FactValue Plain(string text) => new([new FactPiece(text, false)]);
