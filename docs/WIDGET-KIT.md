@@ -3179,6 +3179,16 @@ and a cover run edge to edge. A fill at a card corner takes the card's corners (
   --sizes matrix [--theme light]`, one labelled sheet of 21 boxes (20 x 20 to 800 x 800, strips, columns, squares, natural).
   Look at it before and after; one dark and one light. `--sizes 60x60,30x400` draws single boxes, `--sizes steps` the natural
   cell by cell.
+- **The size check** (`python scripts/size-check.py --exe <exe> --kinds <kind>`; `--styles`, `--states`, `--sizes`, `--theme`
+  narrow it): the kind at the matrix and at some 45 boxes between, for what a person finds on the sheet: a blank card, letters
+  cut, content inside the inset, text under 9 and glyphs under 12, a text cut to a stub, a larger card that says less, and how
+  empty the large boxes are. One table, `TestResults/size-check/sizes.md`, a row a fault with its boxes. `--reference <dir>`
+  holds the natural box against an earlier run's `<out>/natural`.
+- **The item check** (`scripts/item-check.py`): the owner's rules on repeated items (WR-1..WR-6) at the matrix and round the
+  natural. An item alone in its card is not asked them.
+- **The gap check** (`scripts/gap-check.py`): the bands between the ink and the card's edges at the matrix, against the inset of
+  each side ([S-20603]); a reading in the middle of its card, on the inset of one axis from its natural up; plots, fields and
+  pictures edge to edge.
 - **SPEC**: the kind's own `SPEC.md` states its natural and its forms on the tag of its layout.
 
 ## 18. Ready-made groups (recipes)
