@@ -31,6 +31,9 @@ internal sealed partial class CalendarView
 {
     private void DrawMonth(double width, double height)
     {
+        // [S-20835] A wide dots month has the chosen day's events beside it.
+        var beside = _config is not Themia.Core.Model.CalendarWidgetConfig { ListsEvents: true } && width + LayoutMath.Tolerance >= MonthLayouts.BesideFrom;
+        width -= beside ? MonthLayouts.BesideList : 0;
         var start = _config.EffectiveWeekStart;
         var today = Today;
         var zone = TimeZoneInfo.Local;
@@ -49,10 +52,10 @@ internal sealed partial class CalendarView
             }
         }
 
-        var layout = MonthLayouts.Plan(width, height, 0, _area.Grid(XamlRoot?.RasterizationScale ?? 1), anchorRow, most, _config is Themia.Core.Model.CalendarWidgetConfig { ListsEvents: true });
+        var layout = MonthLayouts.Plan(width, height, 0, _area.Grid(XamlRoot?.RasterizationScale ?? 1), anchorRow, most, _config is Themia.Core.Model.CalendarWidgetConfig { ListsEvents: true }, beside);
 
         // [S-12832] The month's weekday line stands on the body's top edge, whole grid cells under the card's.
-        var grid = new Grid { VerticalAlignment = VerticalAlignment.Top };
+        var grid = new Grid { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left, Width = width };
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(layout.HeaderHeight) });
 
         // [S-14500] The weeks share the room under the weekday line evenly to the card's foot, each edge on a whole device
@@ -69,12 +72,27 @@ internal sealed partial class CalendarView
         var weekdays = layout.HeaderHeight > 0 ? CalendarFit.Weekdays(layout.LeastColumn) : WeekdayLabel.None;
         var chipped = layout.Face == MonthFace.Chips;
 
+        // [S-20827] The mark of a failed sync at the weekday line's end, over the last weekday where they do not stand beside each
+        // other; without that line in the last cell, always a day of the next month.
+        var mark = Marked;
+        var lastColumn = layout.Columns[^1];
+        if (mark)
+        {
+            MarkAt(width - Math.Min(lastColumn, KitStatus.Side + FamilySpace.S1) + Math.Max(-2, (Math.Min(lastColumn, KitStatus.Side + FamilySpace.S1) - KitStatus.Side) / 2),
+                weekdays != WeekdayLabel.None ? layout.HeaderHeight - KitStatus.Side : layout.HeaderHeight + ((layout.Rows - 0.5) * layout.RowHeight) - (KitStatus.Side / 2), _area.Width);
+        }
+
         if (weekdays != WeekdayLabel.None)
         {
             var order = CalendarRules.WeekdayOrder(start);
             var header = Columns(layout.Columns);
             for (var c = 0; c < 7; c++)
             {
+                if (mark && c == 6 && lastColumn < 60)
+                {
+                    continue;
+                }
+
                 var label = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, WeekdayText(order[c], weekdays));
                 label.TextTrimming = TextTrimming.None;
                 label.HorizontalAlignment = chipped ? HorizontalAlignment.Left : HorizontalAlignment.Center;
@@ -93,7 +111,7 @@ internal sealed partial class CalendarView
         // [S-16449] As many dots a line as stand whole in a cell's padding, the "more" one among them.
         var dotLimit = MonthLayouts.DotSlots(layout.LeastColumn);
         var moreWords = MonthPlan.MoreWords(layout.LeastColumn);
-        var times = chipped && layout.LeastColumn >= CalendarFit.ChipTimeFrom;
+        var times = chipped && layout.LeastColumn >= MonthLayouts.EventTimeColumn;
         for (var r = 0; r < layout.Rows; r++)
         {
             var weekStart = weeks[layout.FirstRow + r];
@@ -115,6 +133,11 @@ internal sealed partial class CalendarView
 
             for (var c = 0; c < 7; c++)
             {
+                if (mark && weekdays == WeekdayLabel.None && r == layout.Rows - 1 && c == 6)
+                {
+                    continue;
+                }
+
                 var day = weekStart.AddDays(c);
                 var items = CalendarRules.DayItems(Events, Birthdays, day, zone);
                 var count = plan is not null ? plan.Items[c] : items.Count;
@@ -159,26 +182,28 @@ internal sealed partial class CalendarView
         }
 
         _content.Children.Add(grid);
-        if (layout.UnderHeight > 0)
+        if (beside)
         {
-            DrawUnderMonth(width, height, layout.UnderHeight, weeks[0], showColors);
+            DrawMonthsDay(width, FamilySpace.ContentTop, RowsArea(MonthLayouts.BesideList, height), weeks[0], showColors);
+        }
+        else if (layout.UnderHeight > 0)
+        {
+            DrawMonthsDay(0, height - layout.UnderHeight + FamilySpace.ContentTop, RowsArea(width, layout.UnderHeight), weeks[0], showColors);
         }
     }
 
-    /// <summary>[S-20822] Under a tall month the chosen day's events (the selected day's, else today's), as the week strip lists them.</summary>
-    private void DrawUnderMonth(double width, double height, double under, DateOnly first, bool showColors)
+    /// <summary>[S-20822] [S-20835] Under a tall month, or beside a wide one, the chosen day's events (the selected day's, else today's), as the week strip lists them.</summary>
+    private void DrawMonthsDay(double before, double top, WidgetArea area, DateOnly first, bool showColors)
     {
         var chosen = CalendarFit.ChosenDay(_selected, first, 7 * CalendarSizing.MonthWeeks, Today);
         var items = CalendarRules.DayItems(Events, Birthdays, chosen, TimeZoneInfo.Local);
-        _content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(Math.Max(0, height - under)) });
-        _content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         if (items.Count == 0)
         {
-            SetRow(ShowNothing((chosen == Today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text()), 1);
+            ShowNothing(NothingOn(chosen)).Margin = new Thickness(before, top - FamilySpace.ContentTop, 0, 0);
             return;
         }
 
-        ShowDayRows(chosen, items, height - under + FamilySpace.ContentTop, RowsArea(width, under), CalendarSizing.NaturalStripRows, showColors);
+        ShowDayRows(chosen, items, top, area, CalendarSizing.NaturalStripRows, showColors, before);
     }
 
     /// <summary>[S-12832] Seven columns of <paramref name="widths"/>: the month's, edge to edge.</summary>

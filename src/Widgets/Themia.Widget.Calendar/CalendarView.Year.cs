@@ -49,7 +49,13 @@ internal sealed partial class CalendarView
         // reading order, the last line the card reaches cut by its foot; each an item, its small month centred in its padding.
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 0);
         var reach = Themia.Widget.Calendar.CalendarSizing.YearCells(fit, width, height, cells);
-        var across = reach.Columns;
+        var across = Themia.Widget.Calendar.CalendarSizing.YearAcross(reach.Columns, Math.Max(1, (int)Math.Floor((height + LayoutMath.Tolerance) / reach.Down.Pitch)));
+
+        // [S-20827] The mark of a failed sync at the card's top end, in the room beside the last month's name.
+        if (Marked)
+        {
+            MarkAt(width - KitStatus.Side - (width - (across * reach.Across.Pitch) >= KitStatus.Side ? FamilySpace.S1 : 0), across * reach.Across.Pitch + KitStatus.Side <= width ? FamilySpace.S2 : 0, width);
+        }
 
         // [S-20825] Whole months only; where not all twelve stand, the ones today's (or the first) is among.
         var lines = Math.Min((fit.Months + across - 1) / across, Math.Max(1, (int)Math.Floor((height + LayoutMath.Tolerance) / reach.Down.Pitch)));

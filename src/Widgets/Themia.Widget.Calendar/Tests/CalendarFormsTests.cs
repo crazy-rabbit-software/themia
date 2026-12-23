@@ -23,83 +23,141 @@ public sealed class CalendarFormsTests
 
     private static CalendarShape Of(CalendarKindConfig config, double width, double height) => CalendarForms.Of(config, width, height, Title);
 
+    /// <summary>How much a form shows: the week's row and its column the same seven days.</summary>
+    private static int Rank(CalendarForm form) => form switch { CalendarForm.Headed => 3, CalendarForm.Bare => 2, CalendarForm.Headline => 0, _ => 1 };
+
     [Fact]
     public void S20820_a_new_card_is_the_whole_face_and_the_smallest_the_headline()
     {
         foreach (var config in Kinds)
         {
             var natural = CalendarSizing.Sizing(config).Natural;
-            Assert.Equal((CalendarForm.Headed, true, true), (Of(config, natural.Width, natural.Height).Form, Of(config, natural.Width, natural.Height).Arrows, Of(config, natural.Width, natural.Height).Search));
-            Assert.All(new[] { (20, 20), (80, 20), (20, 80), (60, 60), (100, 30), (30, 400) }, box => Assert.Equal(CalendarForm.Headline, Of(config, box.Item1, box.Item2).Form));
+            var shape = Of(config, natural.Width, natural.Height);
+            Assert.Equal((CalendarForm.Headed, true, true), (shape.Form, shape.Arrows, shape.Search));
+            Assert.All(new[] { (20, 20), (80, 20), (20, 80), (60, 60) }, box => Assert.Equal(CalendarForm.Headline, Of(config, box.Item1, box.Item2).Form));
         }
     }
 
     [Theory]
     [InlineData(110, 100, CalendarForm.Bare)]
+    [InlineData(100, 100, CalendarForm.Bare)]
+    [InlineData(100, 90, CalendarForm.Bare)]
     [InlineData(300, 100, CalendarForm.Bare)]
     [InlineData(240, 120, CalendarForm.Bare)]
     [InlineData(300, 146, CalendarForm.Headed)]
     [InlineData(160, 60, CalendarForm.WeekRow)]
     [InlineData(600, 20, CalendarForm.WeekRow)]
-    [InlineData(104, 60, CalendarForm.Headline)]
-    public void S20820_the_month_in_a_box(double width, double height, CalendarForm form)
+    [InlineData(30, 400, CalendarForm.WeekColumn)]
+    [InlineData(60, 160, CalendarForm.WeekColumn)]
+    [InlineData(90, 60, CalendarForm.Headline)]
+    public void S20820_S20828_the_month_in_a_box(double width, double height, CalendarForm form)
         => Assert.Equal(form, Of(new CalendarWidgetConfig(), width, height).Form);
 
     [Fact]
-    public void S20820_growing_a_card_never_takes_a_form_back()
+    public void S20820_growing_a_card_never_takes_a_form_a_face_or_a_button_back()
     {
         foreach (var config in Kinds)
         {
             for (var length = 20; length <= 900; length += 5)
             {
-                foreach (var other in new[] { 20, 60, 100, 160, 300, 800 })
+                foreach (var other in new[] { 20, 40, 60, 80, 100, 130, 160, 300, 400, 800 })
                 {
-                    var (wide, wider) = (Of(config, length, other), Of(config, length + 5, other));
-                    var (tall, taller) = (Of(config, other, length), Of(config, other, length + 5));
-                    Assert.True(wider.Form <= wide.Form && taller.Form <= tall.Form, $"{config.GetType().Name} {length} with {other}");
-                    Assert.True((wider.Arrows || !wide.Arrows) && (wider.Search || !wide.Search));
+                    var held = new[] { (Of(config, length, other), Of(config, length + 5, other)), (Of(config, other, length), Of(config, other, length + 5)) };
+                    foreach (var (small, large) in held)
+                    {
+                        Assert.True(Rank(large.Form) >= Rank(small.Form), $"{config.GetType().Name} {length} with {other}: {small.Form} then {large.Form}");
+                        Assert.True((large.Arrows || !small.Arrows) && (large.Search || !small.Search));
+
+                        // The week's strip and its hours, a list's cells and its rows: never back and forth.
+                        Assert.False(small.Face == CalendarFaceKind.Week && large.Face == CalendarFaceKind.Strip, $"{length} with {other}");
+                        Assert.False(small.Face is CalendarFaceKind.Rows or CalendarFaceKind.Hours && large.Face == CalendarFaceKind.Cells, $"{length} with {other}");
+                    }
                 }
             }
         }
     }
 
     [Fact]
-    public void S20823_the_arrows_leave_before_the_search_and_never_as_the_month_changes()
+    public void S20823_the_search_leaves_before_the_arrows_and_never_as_the_month_changes()
     {
-        var needed = CalendarForms.HeadWidth(Title, 3);
-        Assert.True(Of(new CalendarWidgetConfig(), needed, 300).Arrows);
-        Assert.Equal((false, true), (Of(new CalendarWidgetConfig(), needed - 1, 300).Arrows, Of(new CalendarWidgetConfig(), needed - 1, 300).Search));
+        var all = CalendarForms.HeadWidth(Title * CalendarForms.TitleShare, 3);
+        Assert.Equal((true, true), CalendarForms.HeadButtons(all, Title));
+        Assert.Equal((true, false), CalendarForms.HeadButtons(all - 1, Title));
+        Assert.Equal((false, false), CalendarForms.HeadButtons(CalendarForms.HeadWidth(Title * CalendarForms.TitleShare, 2) - 1, Title));
 
-        // The widest of the year's months, not the one on screen.
+        // The widest of the year's months, not the one on screen; a month 200 wide has them all, as it always had.
         var widest = CalendarForms.WidestTitle(CalendarStyle.Month, 2026, 7, Locale.En);
         var may = HeroFit.Ems(CalendarRules.Title(CalendarStyle.Month, new DateOnly(2026, 5, 1), Today, new CalendarPeriod(WeekStartDay.Sunday, 7, WeekFirstDay.Week), Locale.En)) * FamilyType.BodyStrong.FontSize;
         Assert.True(widest > may);
+        Assert.Equal((true, true), CalendarForms.HeadButtons(200, widest));
     }
 
     [Fact]
-    public void S20824_a_narrow_week_shows_fewer_whole_days_and_then_its_strip()
+    public void S20824_a_week_is_its_strip_until_its_hours_hold_all_seven_days()
     {
-        Assert.Equal(7, Of(new CalendarWeekConfig(), 400, 400).Days);
-        var narrow = Of(new CalendarWeekConfig(), 200, 800);
-        Assert.Equal((CalendarFaceKind.Week, 3), (narrow.Face, narrow.Days));
-        Assert.Equal(CalendarFaceKind.Strip, Of(new CalendarWeekConfig(), 120, 240).Face);
-        Assert.Equal(CalendarFaceKind.Strip, Of(new CalendarWeekConfig(), 400, 130).Face);
-        for (var width = 170; width < 900; width++)
+        Assert.Equal(CalendarFaceKind.Week, Of(new CalendarWeekConfig(), 400, 400).Face);
+        Assert.All(new[] { (120, 240), (200, 160), (240, 180), (300, 200), (200, 800), (399, 800), (400, 130) }, box => Assert.Equal(CalendarFaceKind.Strip, Of(new CalendarWeekConfig(), box.Item1, box.Item2).Face));
+        for (var width = 400; width < 900; width++)
         {
-            Assert.True(CalendarForms.WeekDays(width + 1) >= CalendarForms.WeekDays(width), $"{width}");
-            Assert.True(CalendarForms.WeekGutter(width) + (CalendarForms.WeekDays(width) * CalendarForms.LeastDay) <= width + LayoutMath.Tolerance);
+            Assert.True(CalendarForms.WeekGutter(width) + (7 * CalendarForms.LeastDay) <= width + LayoutMath.Tolerance);
         }
     }
 
+    // ---- a day's cell ([S-20821]) -----------------------------------------------------------------------
+
     [Theory]
-    [InlineData(160, 60, WeekRowForm.Marked)]
-    [InlineData(600, 20, WeekRowForm.Beside)]
-    [InlineData(200, 20, WeekRowForm.Number)]
-    public void S20821_the_week_as_one_row(double width, double height, WeekRowForm form)
+    [InlineData(160.0 / 7, 60, DayCellForm.Marked)]
+    [InlineData(600.0 / 7, 20, DayCellForm.Line)]
+    [InlineData(200.0 / 7, 20, DayCellForm.Number)]
+    [InlineData(30, 400.0 / 7, DayCellForm.Marked)]
+    [InlineData(60, 160.0 / 7, DayCellForm.Beside)]
+    [InlineData(20, 20, DayCellForm.Number)]
+    [InlineData(40, 20, DayCellForm.Beside)]
+    [InlineData(80, 20, DayCellForm.Line)]
+    [InlineData(40, 40, DayCellForm.Marked)]
+    public void S20821_a_day_in_its_cell(double width, double height, DayCellForm form)
+        => Assert.Equal(form, CalendarForms.CellOf(width, height).Form);
+
+    [Fact]
+    public void S20821_a_larger_cell_never_loses_a_part_nor_draws_a_smaller_number()
     {
-        var (row, scale) = CalendarForms.WeekRow(width, height);
-        Assert.Equal(form, row);
-        Assert.True(CalendarForms.RowNumber.FontSize * scale >= ScaleFloor.Text - LayoutMath.Tolerance);
+        static int Parts(DayCellForm form) => form switch { DayCellForm.Marked or DayCellForm.Line => 2, DayCellForm.Named or DayCellForm.Beside => 1, _ => 0 };
+        foreach (var most in new[] { CalendarForms.MostNumber, CalendarForms.MostAlone })
+        {
+            for (var width = 14.5; width <= 120; width++)
+            {
+                for (var height = 12.0; height <= 100; height++)
+                {
+                    var cell = CalendarForms.CellOf(width, height, most);
+                    Assert.True(cell.Number >= ScaleFloor.Text && cell.Letters >= ScaleFloor.Text);
+                    foreach (var larger in new[] { CalendarForms.CellOf(width + 1, height, most), CalendarForms.CellOf(width, height + 1, most) })
+                    {
+                        Assert.True(Parts(larger.Form) >= Parts(cell.Form), $"{width} x {height}: {cell.Form} then {larger.Form}");
+                        Assert.True(larger.Number >= cell.Number - 0.5, $"{width} x {height}: {cell} then {larger}");
+                    }
+
+                    // What stands over each other stands in the cell.
+                    var tall = CalendarForms.LineOf(cell.Number) + (cell.Form is DayCellForm.Marked or DayCellForm.Named ? CalendarForms.LineOf(cell.Letters) : 0) + (cell.Form == DayCellForm.Marked ? MonthLayouts.DotRoom : 0);
+                    Assert.True(tall <= Math.Max(height, 12) + 0.6, $"{width} x {height}: {cell} is {tall}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S20827_a_failed_sync_has_its_own_room_on_every_card_but_the_two_smallest()
+    {
+        foreach (var (width, height) in new[] { (80.0, 20.0), (40, 40), (60, 60), (100, 30), (20, 80), (60, 160), (160, 60), (30, 400), (600, 20), (200, 20) })
+        {
+            foreach (var form in new[] { CalendarForm.WeekRow, CalendarForm.WeekColumn, CalendarForm.Headline })
+            {
+                var (end, top) = CalendarForms.MarkAt(form, width, height);
+                Assert.True((end > 0) != (top > 0), $"{form} {width} x {height}");
+            }
+        }
+
+        Assert.Equal((0.0, 0.0), CalendarForms.MarkAt(CalendarForm.Headline, 20, 20));
+        Assert.Equal((0.0, 0.0), CalendarForms.MarkAt(CalendarForm.Headline, 40, 20));
     }
 
     [Theory]
@@ -118,7 +176,16 @@ public sealed class CalendarFormsTests
         }
     }
 
-    // ---- the headline ([S-20826]) -----------------------------------------------------------------------
+    [Theory]
+    [InlineData(10, 2, 6)]
+    [InlineData(5, 5, 4)]
+    [InlineData(4, 3, 4)]
+    [InlineData(5, 1, 5)]
+    [InlineData(20, 9, 12)]
+    public void S20825_a_whole_year_stands_in_even_lines(int columns, int lines, int across)
+        => Assert.Equal(across, CalendarSizing.YearAcross(columns, lines));
+
+    // ---- the next events ([S-20826]) ----------------------------------------------------------------------
 
     private static CalendarEvent At(string subject, DateOnly day, int hour, bool allDay = false) => new()
     {
@@ -129,41 +196,87 @@ public sealed class CalendarFormsTests
         End = new DateTimeOffset(day.ToDateTime(new TimeOnly(hour, 0))).AddHours(allDay ? 24 : 1),
     };
 
-    private static CalendarHeadlineItem? Next(params CalendarEvent[] events)
+    private static string[] Coming(params CalendarEvent[] events)
     {
-        var days = Enumerable.Range(0, 3).Select(i => Today.AddDays(i)).Select(day => (day, CalendarRules.DayItems(events, [], day, TimeZoneInfo.Local)));
-        return CalendarHeadline.Next(Locale.En, days, Today, Now);
+        var days = Enumerable.Range(0, 2).Select(i => Today.AddDays(i)).Select(day => (day, CalendarRules.DayItems(events, [], day, TimeZoneInfo.Local)));
+        return [.. EventCells.Coming(Locale.En, days, Today, Now).Select(w => $"{w.Time} {w.Name}")];
     }
 
     [Fact]
-    public void S20826_the_next_event_is_the_first_timed_one_not_over_else_the_days_all_day_one()
+    public void S20826_the_next_events_are_those_not_over_a_days_timed_ones_first()
     {
-        var next = Next(At("Fair", Today, 0, allDay: true), At("Standup", Today, 9), At("Review", Today, 11))!;
-        Assert.Equal(("Review", "11:00", "Review"), (next.Event!.Subject, next.Item.Title, next.Item.Subtitle));
-        Assert.Equal("Fair", Next(At("Fair", Today, 0, allDay: true), At("Standup", Today, 9))!.Event!.Subject);
-        Assert.Equal("Thu 14:00", Next(At("Standup", Today, 9), At("Call", Today.AddDays(1), 14))!.Item.Title);
-        Assert.Null(Next(At("Standup", Today, 9)));
+        Assert.Equal(["11:00 Review", "All day Fair", "Thu 14:00 Call"], Coming(At("Fair", Today, 0, allDay: true), At("Standup", Today, 9), At("Review", Today, 11), At("Call", Today.AddDays(1), 14)));
+        Assert.Equal(["09:00 Standup"], Coming(At("Standup", Today, 9)));
+        Assert.Empty(Coming());
+    }
+
+    private static IReadOnlyList<EventPlace> Cells(double width, double height, int events = 5) => EventCells.Plan(width, height, [.. Enumerable.Repeat((2.6, 9.0), events)]);
+
+    [Theory]
+    [InlineData(40, 20, 1, EventCellForm.Time)]
+    [InlineData(80, 20, 1, EventCellForm.Time)]
+    [InlineData(100, 30, 1, EventCellForm.Beside)]
+    [InlineData(60, 60, 1, EventCellForm.Stacked)]
+    [InlineData(60, 160, 2, EventCellForm.Stacked)]
+    [InlineData(30, 400, 5, EventCellForm.Time)]
+    [InlineData(600, 20, 4, EventCellForm.Beside)]
+    [InlineData(600, 60, 5, EventCellForm.Beside)]
+    [InlineData(160, 60, 2, EventCellForm.Beside)]
+    public void S20826_the_events_a_room_holds(double width, double height, int shown, EventCellForm form)
+    {
+        var places = Cells(width, height);
+        Assert.Equal(shown, places.Count);
+        Assert.All(places, p => Assert.Equal(form, p.Form));
     }
 
     [Fact]
-    public void S20827_a_failed_sync_leads_the_headline_and_its_tooltip_says_it()
+    public void S20826_cells_stand_whole_in_their_room_and_none_leaves_as_it_grows()
     {
-        var item = CalendarHeadline.Date(Locale.En, Today).Item;
-        Assert.Same(item, CalendarHeadline.WithProblems(item, []));
-        var stale = CalendarHeadline.WithProblems(item, ["Work: No network"]);
-        Assert.Equal(ColourRole.Caution, stale.Lead!.Role);
-        Assert.EndsWith("Work: No network", stale.Tooltip);
-        Assert.Equal((item.Title, item.End), (stale.Title, stale.End));
+        Assert.Empty(Cells(20, 20));
+        for (var width = 40; width <= 640; width += 5)
+        {
+            for (var height = 20; height <= 420; height += 10)
+            {
+                var places = Cells(width, height);
+                Assert.True(Cells(width, height + 10).Count >= places.Count, $"{width} x {height} taller");
+                Assert.All(places, p =>
+                {
+                    Assert.True(p.TimeSize >= ScaleFloor.Text && p.Y >= -0.01 && p.Y + p.Height <= height + 0.01 && p.X + p.Width <= width + 0.01, $"{width} x {height}: {p}");
+                    Assert.True(p.Form == EventCellForm.Time || p.Width - (2 * EventCells.Pad(width)) - EventCells.Bar >= EventCells.LeastName);
+                });
+                for (var i = 1; i < places.Count; i++)
+                {
+                    Assert.True(places[i].X > places[i - 1].X || places[i].Y >= places[i - 1].Y + places[i - 1].Height - 0.01);
+                }
+            }
+        }
     }
 
+    // ---- the strip and the lists ([S-20833], [S-20834]) -----------------------------------------------------
+
     [Fact]
-    public void S20826_a_card_too_narrow_for_the_time_says_the_date()
+    public void S20833_a_low_strip_gives_its_inset_and_then_its_counts_and_a_new_ones_band_stays()
     {
-        var date = CalendarHeadline.Date(Locale.En, Today);
-        var next = Next(At("Review", Today, 11));
-        Assert.Same(date, CalendarHeadline.Fitting(next, date, 20));
-        Assert.Same(next, CalendarHeadline.Fitting(next, date, 40));
-        Assert.Same(date, CalendarHeadline.Fitting(null, date, 400));
-        Assert.Same(date, CalendarHeadline.Fitting(Next(At("Call", Today.AddDays(1), 14)), date, 40));
+        var grid = ItemGrid.Default();
+        Assert.Equal((100.0, 12.0), CalendarSizing.StripIn(190, grid));
+        Assert.Equal((100.0, 12.0), CalendarSizing.StripIn(118, grid));
+        Assert.Equal(110, CalendarSizing.StripIn(110, grid).Band);
+        for (var height = Math.Ceiling(CalendarSizing.LeastStrip); height < 118; height++)
+        {
+            var (band, top) = CalendarSizing.StripIn(height, grid);
+            var marks = height >= CalendarSizing.CountedStrip ? CalendarFit.WeekMarks + 1 : CalendarFit.WeekMarks;
+            Assert.True(top + CalendarSizing.WeekHead + CalendarFit.MarksHeight([marks]) <= band + 0.01, $"{height}");
+        }
     }
+
+    [Theory]
+    [InlineData(100, 5, 90)]
+    [InlineData(109, 5, 109)]
+    [InlineData(99.9, 5, 90)]
+    [InlineData(100, 4, 90)]
+    [InlineData(90, 3, 90)]
+    [InlineData(100, 2, 100)]
+    [InlineData(20, 5, 20)]
+    public void S20834_a_last_row_of_which_less_than_a_third_would_show_is_not_drawn(double room, int rows, double held)
+        => Assert.Equal(held, CalendarSizing.Unslivered(room, 30, rows), 6);
 }

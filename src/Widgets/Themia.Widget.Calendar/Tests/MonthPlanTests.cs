@@ -143,9 +143,9 @@ public sealed class MonthPlanTests
 
     [Theory]
     [InlineData(56, false)]
-    [InlineData(79.9, false)]
-    [InlineData(80, true)]
+    [InlineData(95.9, false)]
+    [InlineData(96, true)]
     [InlineData(180, true)]
-    public void S11547_more_is_in_words_from_a_column_of_80(double column, bool words)
+    public void S11547_more_is_in_words_from_a_column_of_96(double column, bool words)
         => Assert.Equal(words, MonthPlan.MoreWords(column));
 }

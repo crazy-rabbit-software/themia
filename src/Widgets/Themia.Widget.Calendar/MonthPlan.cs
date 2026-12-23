@@ -37,7 +37,7 @@ public static class MonthPlan
     public const int DefaultLines = 3;
 
     /// <summary>[S-11547] The number's line says "+k more" in words from this column width; narrower "+k".</summary>
-    public const double MoreWordsFrom = 80;
+    public const double MoreWordsFrom = 96;
 
     /// <summary>[S-11547] The chip lines a day cell holds: the config's, 1..6.</summary>
     public static int Lines(int lines) => Math.Clamp(lines, MinLines, MaxLines);
