@@ -49,14 +49,6 @@ public sealed class WeatherWordsTests
     }
 
     [Fact]
-    public void S21189_the_clock_leaves_out_the_minutes_of_a_full_hour_with_am_and_pm_only()
-    {
-        Assert.Equal(("11 AM", "12:30 PM", "12 AM"), (WeatherWords.Clock(Locale.En, new(11, 0)), WeatherWords.Clock(Locale.En, new(12, 30)), WeatherWords.Clock(Locale.En, new(0, 0))));
-        Assert.Equal(("11", "12:30"), (WeatherWords.BareClock(Locale.En, new(11, 0)), WeatherWords.BareClock(Locale.En, new(12, 30))));
-        Assert.Equal(LocaleFormat.Time(Locale.De, new TimeOnly(11, 0)), WeatherWords.Clock(Locale.De, new(11, 0)));
-    }
-
-    [Fact]
     public void S21189_the_sky_inside_a_sentence_keeps_a_german_noun()
     {
         Assert.Equal(("overcast", "Bedeckt"), (WeatherWords.Inside(Locale.En, "Overcast"), WeatherWords.Inside(Locale.De, "Bedeckt")));

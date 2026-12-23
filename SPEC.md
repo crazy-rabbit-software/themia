@@ -1721,8 +1721,8 @@ One frame for the cards that answer a question from data over time (the weather,
   A message in the face's place has the bar from the same box on (`HeadFrame.Least`, always). It is centred in what the card leaves it, the whole card
   without a bar: the frame's owner says it owns the card's top edge (`IWidgetTopEdge`), so no inset stands over it. Tests `HeadGuardTests.S21188_`.
 - **[S-21189]** What the weather widgets say in the same way is one rule file (`WeatherWords`): a day is wet from 1 mm or a chance of 50 %, an hour from
-  0.2 mm with at least 50 %; a high strong, then its low quiet ("13° 6°"); "Today", "Tomorrow", the weekday, from the seventh day on with its date; a
-  full hour of the 12 hour clock without its minutes. The nowcast keeps its own quarter hour ([S-5123]). Tests `WeatherWordsTests.S21189_`.
+  0.2 mm with at least 50 %; a high strong, then its low quiet ("13° 6°"); "Today", "Tomorrow", the weekday, from the seventh day on with its date. A
+  time read from hourly data is the app's full hour (`LocaleFormat.Hour` on an axis, `HourSaid` in a sentence, [S-21878]), any other its clock time. The nowcast keeps its own quarter hour ([S-5123]). Tests `WeatherWordsTests.S21189_`.
 
 ## Widget modules and the registry (MODULES)
 
@@ -13288,7 +13288,8 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
   one/few/other and Romanian one/few/other ("many" is for fractions only); Malay, Yoruba and Burmese
   write one form; Kannada and Amharic take the singular for nought too. Burmese keeps Latin digits.
 - **[S-21878]** A full hour on an axis (`LocaleFormat.Hour`): the time on the user's clock without its minutes, "8 AM", "16"; a day's end is
-  "24" on the 24-hour clock. Test `LocalizationTests.S21878_`.
+  "24" on the 24-hour clock. The same hour said in a sentence is `LocaleFormat.HourSaid`: "from 2 PM", and on the 24-hour clock its clock time,
+  "ab 14:00". Tests `LocalizationTests.S21878_`.
 - **[S-1115]** Native digits: a language that writes its own digits gets them in the text, not from
   DirectWrite's contextual substitution, which follows the neighbouring script (an Arabic agenda row
   "09:00–09:15 · Teams" was drawn with Latin digits). `LocaleFormat` swaps them in as the last step
