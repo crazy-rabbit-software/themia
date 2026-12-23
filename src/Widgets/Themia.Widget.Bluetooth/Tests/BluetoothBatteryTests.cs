@@ -62,5 +62,5 @@ public class BluetoothBatteryTests
     [InlineData(null, false)]
     [InlineData(255, false)]
     public void S3254_twenty_percent_and_below_is_low(int? percent, bool low)
-        => Assert.Equal(low, BluetoothRules.IsLowBattery(percent));
+        => Assert.Equal(low, DeviceRules.IsLowBattery(percent));
 }

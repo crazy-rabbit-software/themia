@@ -40,7 +40,7 @@ public static class BluetoothItems
             new ItemLead(DeviceItems.Glyph((DeviceKind)device.Kind), device.Connected ? ColourRole.TextPrimary : ColourRole.TextSecondary),
             line,
             config.Battery && percent is { } p ? ItemEnd.Percent(locale, p / 100.0) : null,
-            config.Battery && percent is { } fill ? new ItemBar(fill / 100.0, 0, BluetoothRules.IsLowBattery(percent) ? ColourRole.Critical : ColourRole.Accent) : null,
+            config.Battery && percent is { } fill ? new ItemBar(fill / 100.0, 0, DeviceRules.IsLowBattery(percent) ? ColourRole.Critical : ColourRole.Accent) : null,
             Tooltip: $"{device.Name} · {BluetoothRules.DetailLine(device, true, true, true, locale)}");
     }
 
@@ -54,7 +54,7 @@ public static class BluetoothItems
         var name = device.Name.Length > 0 ? device.Name : BluetoothStr.WidgetsA_Bluetooth_UnknownDevice.Text(locale);
         var type = BluetoothRules.TypeLabel(device.Kind, locale);
         var percent = shows.Battery && device is { Connected: true, BatteryPercent: >= 0 and <= 100 } ? device.BatteryPercent : null;
-        var low = BluetoothRules.IsLowBattery(percent);
+        var low = DeviceRules.IsLowBattery(percent);
         var bars = shows.Signal && device.Connected ? BluetoothRules.SignalBars(device.SignalDbm) : null;
         var weak = bars <= 1 ? BluetoothStr.Bluetooth_Device_Weak.Text(locale) : string.Empty;
         var connected = BluetoothRules.ConnectionLabel(true, locale);

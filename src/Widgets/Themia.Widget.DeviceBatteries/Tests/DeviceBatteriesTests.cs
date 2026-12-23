@@ -108,9 +108,9 @@ public sealed class DeviceBatteriesTests
     [Fact]
     public void S10002_a_name_is_one_line_of_at_most_64_characters()
     {
-        Assert.Equal("Surface Slim Pen 2", DeviceBatteriesRules.DisplayName("  Surface\nSlim \t Pen 2 "));
-        Assert.Equal(DeviceBatteriesRules.MaxName, DeviceBatteriesRules.DisplayName(new string('x', 100)).Length);
-        Assert.Equal(string.Empty, DeviceBatteriesRules.DisplayName(null));
+        Assert.Equal("Surface Slim Pen 2", DeviceRules.DisplayName("  Surface\nSlim \t Pen 2 "));
+        Assert.Equal(DeviceRules.MaxName, DeviceRules.DisplayName(new string('x', 100)).Length);
+        Assert.Equal(string.Empty, DeviceRules.DisplayName(null));
     }
 
     private static Themia.Sdk.Devices.BatteryFacts Facts(int percent, int threshold = 20, bool? charging = null, Locale? locale = null, DeviceKind kind = DeviceKind.Mouse)

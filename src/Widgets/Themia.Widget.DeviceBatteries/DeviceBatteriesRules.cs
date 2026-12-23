@@ -14,21 +14,6 @@ public sealed record DeviceBatteryRow(string Id, string Name, DeviceKind Kind, i
 /// </summary>
 public static class DeviceBatteriesRules
 {
-    /// <summary>[S-10002] The longest name a row keeps.</summary>
-    public const int MaxName = 64;
-
-    /// <summary>[S-10002] A name off a device's radio or driver as one line of at most <see cref="MaxName"/> characters; blank is empty.</summary>
-    public static string DisplayName(string? raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw))
-        {
-            return string.Empty;
-        }
-
-        var collapsed = string.Join(' ', raw.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
-        return collapsed.Length <= MaxName ? collapsed : collapsed[..MaxName];
-    }
-
     /// <summary>[S-10003] Whether a level is low: at or below the threshold.</summary>
     public static bool IsLow(int percent, int threshold) => percent <= threshold;
 
@@ -73,7 +58,7 @@ public static class DeviceBatteriesRules
             .OrderBy(r => r.Source)
             .ThenBy(r => r.Id, StringComparer.Ordinal))
         {
-            var row = new DeviceBatteryRow(reading.Id, DisplayName(reading.Name), reading.Kind, reading.Percent, reading.Charging, reading.Source);
+            var row = new DeviceBatteryRow(reading.Id, DeviceRules.DisplayName(reading.Name), reading.Kind, reading.Percent, reading.Charging, reading.Source);
             var index = rows.FindIndex(known => SameDevice(known.Row, known.Container, row, reading.Container));
 
             if (index < 0)

@@ -1,3 +1,4 @@
+using Themia.Sdk.Devices;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Xunit;
@@ -30,14 +31,14 @@ public class BluetoothRulesTests
     [InlineData("Galaxy Watch6", BluetoothDeviceKind.Watch)]
     [InlineData("HC-05", BluetoothDeviceKind.Unknown)]
     public void S240_A_device_gets_its_icon_from_its_name(string name, BluetoothDeviceKind expected)
-        => Assert.Equal(expected, BluetoothRules.Classify(name));
+        => Assert.Equal(expected, (BluetoothDeviceKind)DeviceKinds.FromName(name));
 
     [Fact]
     public void S240_Classification_ignores_case_and_a_missing_name()
     {
-        Assert.Equal(BluetoothDeviceKind.Audio, BluetoothRules.Classify("AIRPODS PRO"));
-        Assert.Equal(BluetoothDeviceKind.Unknown, BluetoothRules.Classify(null));
-        Assert.Equal(BluetoothDeviceKind.Unknown, BluetoothRules.Classify("   "));
+        Assert.Equal(BluetoothDeviceKind.Audio, (BluetoothDeviceKind)DeviceKinds.FromName("AIRPODS PRO"));
+        Assert.Equal(BluetoothDeviceKind.Unknown, (BluetoothDeviceKind)DeviceKinds.FromName(null));
+        Assert.Equal(BluetoothDeviceKind.Unknown, (BluetoothDeviceKind)DeviceKinds.FromName("   "));
     }
 
     [Fact]
