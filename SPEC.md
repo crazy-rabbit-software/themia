@@ -17,7 +17,7 @@ Sections, grouped by area (file order below; search for the heading).
 
 - **Foundations.** Geometry model; Rendering; Grid snap aid; Constraints; Defaults & placement; Views & displays; Window layering; Transparency; Ticking; Live widgets and resource use (R6-RESOURCES); Memory; Persistence; Failure rules; Not on this machine (UNAVAILABLE); Clipboard & transfer between displays; No backwards compatibility; Widget modules and the registry (MODULES); The widget kit (KIT); The service layer (SERVICES).
 - **Shell, windows and settings.** Displays (WP2); Views on screens (ARRANGEMENT); The edit bar and its pages (EDITBAR-PAGES); Desktop integration and suspend (WP3); Appearance engine (WP1); Notices, resilience and undo (WP4); Widget picker: search (WP5); Multi-select and the placement session (MULTISELECT-PLACEMENT); Widget styles (STYLES); The parts (PARTS); Context menus (R4-MENUS); Views and the view bar (WP8); The Displays and Views pages (R4-NAV, R5-PAGES); Icon picker and showcase views (R4-ICONS); Keyboard lease (WP11); Widget keys (WIDGET-KEYS); Item selection (ITEM-SELECTION); View links (VIEW-LINKS); Keyboard in the shell (SHELL-KEYS); Motion: intros, hyperspace, hacker (WP9-MOTION); Desktop surface drops (WP10-SURFACE); The desktop layer (DESKTOP); Fences on the desktop (FENCES); Repeaters (REPEATER, retired); Windows' desktop parity (PARITY); Opening a widget's app (R7-OPEN, retired); Opening what a widget is about (CARD-OPEN); Shell hooks (PA); Removed widgets (R7-REMOVE); Shell skeleton and shared settings; Ready-made groups, no groups (GROUPS); Shared widget settings: region and updates (SETTINGS-AUDIT); Colours, fonts and uninstall (the settings window, retired); Settings navigation icons (NAV-ICONS, retired); Logging (WP7); Network safety (WP6); The assistants' server (MCP, retired); Localization infrastructure (LOC-INFRA); Microsoft Store package and licensing; Version notes (VERSIONS); Gallery.
-- **Look and layout.** Rows and the card edge; Single metrics (METRICS); Text widgets (TEXTS); Icon widgets (ICONS); Atoms and the universal spacing (ATOMS, retired); Looking like Windows; No card header (HEADERLESS); The widget family: tokens and blocks (FAMILY); The answer frame (ANSWER); Widget sizing (SIZE); Responsive layout (shared foundation); Adding a widget; Layout pass over the ported widgets; Widget polish 1 (POLISH-1); Widget polish 2: leftover parity and layout gaps (POLISH-2); The Set up button (R5-SETUP); One sample day (SAMPLE-DAY).
+- **Look and layout.** Rows and the card edge; Single metrics (METRICS); Widgets of words (TEXTS); Icon widgets (ICONS); Atoms and the universal spacing (ATOMS, retired); Looking like Windows; No card header (HEADERLESS); The widget family: tokens and blocks (FAMILY); The answer frame (ANSWER); Widget sizing (SIZE); Responsive layout (shared foundation); Adding a widget; Layout pass over the ported widgets; Widget polish 1 (POLISH-1); Widget polish 2: leftover parity and layout gaps (POLISH-2); The Set up button (R5-SETUP); One sample day (SAMPLE-DAY).
 - **Accounts and sign-in.** Where account data comes from; Accounts and sign-in.
 - **System widgets.** (The seven meters, the seven detail widgets, the device widgets (Drive, USB stick, Network drive, the drive lists, Bluetooth), Brightness, Mixer, Volume, Music, the Audio visualizer, the three screen-time widgets, Notifications and the Focus session are modules: their sections are their projects' `SPEC.md`; the sections named here keep the hub, the samplers and the rules they share, the SDK's.) System data hub (SYS-HUB); The system meters' card (METERCARD, under Widget sizing); System meters; Meter framework and memory; CPU; Disk and ping; Battery and network; Network and ping; System widgets: GPU, mixer and screen time; Screen time: chart, donut and apps (SCREENTIME-SPLIT); Screen time, habits and the calendar as atoms (ATOMS-OFFICE); GPU and screen time: the whole tile (SYS-P4); System atoms (SYS-ATOMS); System details (SYS-DETAILS); Mixer and Volume (SYS-P5); Power and Bluetooth; Peripheral batteries (DEVICE-BATTERIES); Device and location (DEVICE-AND-LOCATION); Quick-setting toggles (QUICK-TOGGLES); Windows' panels: notifications, focus session, brightness (WINDOWS-PANELS).
 - **Time, desk and launch widgets.** (Clock, Countdown, Stopwatch, Pomodoro, Quote, Sun, Moon, Scratchpad, Recycle Bin, Alarm, Notes, Clipboard, the Habit tracker, the Habit history, the Gallery, Recent files, the Desktop icon and the Folder are modules: their sections are their projects' `SPEC.md`, `src/Widgets/Themia.Widget.<Name>/`; so are Bluetooth, the seven power buttons and the thirteen quick-setting toggles, under System widgets, whose shared rules stay here.) Clock; Countdown and pomodoro; Stopwatch, alarm and drives (KARPO-2); Sun and moon; Audio visualizer (VISUALIZER); Clock, Sun & moon, Quote and Scratchpad: parity and the whole tile (PJ); Music and Pomodoro: parity and the whole tile (PF); Notes; Notes: note store and markdown editor; Clipboard and Countdown: the whole tile; Recent files (RECENT-FILES, the host's list); Recycle Bin (RECYCLE-BIN); Date (DATE); Habits; Own desktop icons: drops and app layouts (PD); Folder: the file browser (FOLDER, the host's file services); About and the settings file.
@@ -1258,10 +1258,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   beside the value; else the delta is the line under the value, in its own role (the unit back where
   the value and it fit), and the widget's own line under gives way. Measured on the delta's widest case,
   so the fold does not change as the reading moves (`ReadoutRules.Fold`).
-- **[S-6710]** **Header**: [glyph 16] 8 [name, BodyStrong, secondary, ellipsis], one 20 line, a Caption
-  line under it if any, tertiary: the Header widget's look ([S-9601]) and nobody else's, no card has a header
-  ([S-12480]). Since 2026-12-16 no block of its own: the text base's face on its own type (`HeaderText.Type`,
-  [S-14946]). **Tool line** ([S-12481], `ToolLine`): [label, Body, secondary, ellipsis] …
+- **[S-6710]** **Header**: the Header widget's own ([S-21300]); no card has a header ([S-12480]). **Tool line** ([S-12481], `ToolLine`): [label, Body, secondary, ellipsis] …
   [parts], one 20 line at the side inset with the header's gap under it, a widget's own first row where
   it has tools there. Its parts, from the start: the problem glyph (caution), the busy ring, an
   informing label (Caption, secondary), at most two line buttons (24, `FamilyShape.LineButton`), the
@@ -11101,14 +11098,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   [S-12806] (a 30x30 tile's glyph in its tight inset, WR-14). A glyph's and a one-cell grid's sides are their ink
   (`Ink.Of`: a glyph's room in its em box). The gap check judges a tile's face that fills the height as centred
   across ([S-14305]). Before, the face stood at its planned size (a cap of 1), 25 to 250 DIP in from the sides.
-- **[S-14307]** **The Header's line grows until the width stops it** (the owner's one-line exemption: "the Header widget,
-  whose one line grows until the width stops it"). The Header's face (the text base's, [S-14946]..[S-14949]) stands in a `ReadingFit`: scaled up as one until its
-  ink fills the card's height or its width, centred top and foot, across where its alignment puts it. Its natural strip
-  ([S-9601], `HeaderText.Height`) keeps the line at its own size: the band over and under the line is what that strip
-  leaves round the title's size (11, the face's band, [S-14948]). A title longer than its card is drawn smaller on its line, then wraps
-  ([S-14949]; before 2026-12-16 a long title at the middle or the end ran past both edges uncut and lost its glyph). A glyph the meter measures says where its own ink is beside a
-  text (`Ink`; the Header's glyph stands over its title's capitals). Before, the line stayed at its own size in any
-  card (a 900x300 header 12 from the start and 818 from the end).
+- **[S-14307]** *(Retired by [S-21300]: the Header's title stands on a step and stops at 28.)*
 - **[S-14308]** *(The date's part retired by the date's [S-15804], WR-15: the date is held to the language's widest day,
   as the clock to its widest time, [S-14319], and judged by that template's ink.)* **The date fills with today's text**
   (decided 2026-11-20): it had been as wide as today's line, a shorter day drawn larger. `ReadingFit` fills
@@ -12487,14 +12477,10 @@ placement they will just be a collection of regular widgets like any others").
   boxes fill the recipe's bounds with no notch. Every recipe is looked at in `--render recipe` (a contact
   sheet of all of them): no double line, no spare air, and text edges in line from one atom to the next.
 - **[S-12485]** **Every ready-made group comes with its Header widget** (owner, 2026-11-16: "the groups should
-  already include preplaced matching headers"): `ReadyMadeGroups.Headed` puts a Header widget ([S-9600])
-  across the group's top (`HeaderHeight`, 36: the inset, the line, the header's gap), joined to the members
-  under it as one panel, its title the recipe's name in the language it is placed in (shorter where the
-  name says more than the subject: "Weather" over the weather station, "CPU" over CPU details and cores,
-  "Now playing" over its large one) and the recipe's glyph (`ReadyMadeWidget.Heading`, written into its
-  config fragment, `Fragment`). The members' boxes are their kinds' headerless sizes; the inbox beside
-  the tasks is seven messages of two lines beside nine tasks, so the two stand as tall (304). Tests
-  `ReadyMadeGroupsTests.S12485_`, `OfficeRecipesTests.S12485_`.
+  already include preplaced matching headers") where its name is not written already ([S-21303]): `ReadyMadeGroup.Widgets` puts a
+  Header widget ([S-9600]) across the group's top, joined to the members under it as one panel, its title the recipe's name in the
+  language it is placed in, or its shorter `Title` ("Weather" over the weather station, "CPU" over CPU details, "Now playing" over its
+  large one), and no icon. Tests `ReadyMadeGroupsTests.S12485_`.
 - **[S-11607]** *(Retired by [S-12485]: every group's header is its own Header widget.)* An old card's group
   carried one header, on its first atom.
 
@@ -12952,242 +12938,75 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   2026-12-11 with that part (owner, WR-58: "cpu load, memory in use, these "old" widgets are not needed anymore as they
   dont match the design properly anymore"); their readings are `cpu`, `battery` and `disk`.
 
-## Text widgets (TEXTS)
+## Widgets of words (TEXTS)
 
-Owner, 2026-11-21: "now playing widget should be split into the individual buttons, the title and the album name." /
-"split up rain next hour into three widgets too." / "for text like the rain in x minutes or the song name or album name
-make a shared class in the background that all of those widgets use. similar to how the metric one works". Every widget
-whose face is a line of text is a **text kind** on one base, as every one-reading widget is a single metric (METRICS).
-Owning files: `Themia.Sdk/Widgets/Texts.cs` (the pure rules: `TextRules`, `TextShown`, `TextTone`, `TextOpen`,
-`TextOpens`), `Themia.Sdk/Modules/TextKind.cs` (a kind as data), `Themia.Sdk.WinUI/Widgets/TextView.cs` (+ `.Preview.cs`,
-the one face), `Modules/TextModule.cs`, `Widgets/ItemLight.cs` (the one item's light, shared with the metric's face); the
-families are their projects: Now playing (`Themia.Widget.Music`, [S-14920], retired 2026-11-22: Now playing is one
-widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
-[S-14940]), each a `ThemiaWidgetFamily` ([S-6901]) with its own `SPEC.md`. Tests: `TextRulesTests` (Core), each family's,
-`ReadyMadeGroupsTests`.
+Own text (`text`), the quote (`quote`), the header (`header`) and the icon with its name (`icon`): widgets whose face is words the
+person chose. Each has one pure rule that says which words stand where in a box, and one shared view draws what it says. Type stands on
+the family's steps alone (12, 14, 20, 28, 40, 68, 96, 136, 192; root WR-172): a card's size picks a step, nothing is ever scaled between
+two. Owning files: `Themia.Sdk/Widgets/Words/` (`WordPlan.cs`: the parts, the shared measures; `TextArrangement.cs`,
+`QuoteArrangement.cs`, `HeaderArrangement.cs`, `IconArrangement.cs`), `Themia.Sdk.WinUI/Widgets/WordsView.cs` (+ `.Preview.cs`; the one
+view and `WordRuler`, its measuring). Tests: `WordArrangementTests` (Core), each widget's.
 
-- **[S-14930]** **Its size is its line in the inset.** A text kind's card is its line (or its lines, one to six,
-  `TextKind.Lines`) on the Title step (20 on a 28 line) in the family's inset on every side: one line 52 tall, two 80;
-  160 to 420 wide, a new one 240 (`TextRules.Sizing`), relaxed past it ([S-12411]), every cell between ([S-14500]). A
-  larger card scales the face up as one (WR-7: "All together, scaled"; [S-12804]) until its ink fills the height or the
-  width stops it; a smaller one scales it down as one to its line at the legibility floor, 9 (WR-14, [S-12833]: about 33
-  tall on the default grid). A one-readout face (`WidgetTraits.OneReadout`): across, it stands where the card's content
-  alignment puts it (`IContentAligned`, Left by default, [S-6581]); on the other axis it stands centred (owner,
-  2026-11-19: "Centred is fine").
-- **[S-14931]** **One face** (`TextView`): the kind's glyph leading its line where the kind has one ([S-14934]), and its
-  text, one block in the inset (`ReadingFit`), in the form its card holds ([S-20761]). A text cut there is its tooltip whole.
-  Somebody else's string is one line of text (`TextRules.Line`). A family subclasses the face for its data and hands each read
-  to it (`TextShown`); the face, its fit and what a click opens are the base's alone.
-- **[S-20760]** **Words fill their card** (WR-156..WR-158; `TextFill`, the pure rule; `Wrapped`, its measuring): a text that wraps is set at
+- **[S-21280]** **One view draws a plan** (`WordsView`): a kind's rule gives a `WordPlan` for the card's box (parts with their step,
+  tone, whole DIPs and alignment, a glyph, a hairline), the view places it and decides nothing. Measuring is the cards' one ruler
+  (`TextRuler`) for a line and the text engine's own wrapping for a paragraph, so a word never overruns the box it was given. The walk
+  tests hold every rule over 20 to 800 on both axes: every size a step, every part inside the box, none over another, the padding left as
+  right, and a larger box never says less nor says it smaller (smaller only where the smaller box had cut the words).
+- **[S-21281]** **Insets and what is left out.** The words begin at the family's inset, 12, less in a small box (`WordRules.Side`); on a
+  Transparent ground at the box's own edge (WR-127). The card edge to edge is the one item; it lights only where a click does something.
+  Where a box leaves words out they are the item's tooltip, whole.
+
+What each says, and where, is in its own `SPEC.md`: own text [S-21282]..[S-21289], the quote [S-21290]..[S-21297], the header
+[S-21300]..[S-21304], the icon [S-21310]..[S-21312].
+
+### A sentence that fills its card
+
+- **[S-20760]** **A sentence fills its card** (the word clock's) (WR-156..WR-158; `TextFill`, the pure rule; `Wrapped`, its measuring): a text that wraps is set at
   the width at which the whole of it, drawn as one block, is largest in its room, between its longest word and one line. A word is never
   broken, a hyphenated one only after its hyphen; a script without spaces breaks at any character. The lines its own card gives it are kept in
   that card and within a cell of it, so a new card is drawn as it always was; elsewhere while the text is about as large on them
-  (`TextForms.Hold`, 0.97). Tests `TextFormsTests.S20760_`.
-- **[S-20761]** **A text face's forms** (WR-156, WR-157; `TextForms`, data). The person's words are the one thing: the whole text, wrapped; where it
-  would stand under 9, cut at a word at 9, on as many lines as stand there, never before its first word (one too long for any small card is
-  cut inside itself, after some letters) and ending in a word that stands on its line with the ellipsis (`TextFill.Cut`); in a card no word stands in, the widget's glyph. A title gives up its strip's band before it is cut. The
-  line under joins from the size every part is legible at beside a text of 14 (`Joined`), the mark or the lead with it or after it; the lead
-  stands before the text or over it, whichever draws the text larger. A card without them holds its text to the size it has where they join
-  ([S-20767]). Tests `TextFormsTests.S20761_`.
-- **[S-20766]** **From its own card up a face keeps its parts** (`TextRules.Natural`, `TextForms`; WR-157): a text with a part beside it (a quote and
-  its author, a title and its caption) in a card at least as large as the kind's new one draws every part, none smaller than there; a text
-  too long for that is cut at a word, at the size at which the whole lines its own card holds fill it, as a short one there does. In a smaller card such a text keeps its size and its line
-  under too, cut, while two of its lines and the whole line under stand there (`KeptLines`); only below that does it shrink towards 9, so
-  one step of the card never turns a large cut text into a small whole one. A title without a caption is the exception: it shrinks, to its icon's
-  least of 12, and wraps before it is cut. Tests `TextFormsTests.S20766_`.
-- **[S-20762]** **A narrow column turns one line** (`Turned`, `TextForms.TurnWithin`): only in a card narrower than 48, and only as one line, a text that
-  would stand upright under 9, or at least twice as large along the card's length, is written from the top down, as on a book's spine; there too a text no word of which stands across is
-  cut on one turned line. A wider card never turns its text: it stays upright, wraps and is cut at a word. The card's own box is turned, so its insets,
-  its alignment and its fit are the same rule on the other axis.
+  (`TextFill.Hold`). Tests `TextFillTests.S20760_`.
 - **[S-20767]** **Growing takes nothing away** (WR-157): a part joins where it is legible and stays in every larger card, and the main value never
-  gets smaller for it. The texts keep the rule in their own forms ([S-20761]); a line turned in a column under 48 stands apart ([S-20762]). The faces
-  state theirs in [S-21472], the sun and the moon in the weather group's frame ([S-21181]). Test `TextFormsTests.S20767_`: `GrowthWalk` over boxes
-  from 20 to 800 on both axes and the diagonals.
-- **[S-20768]** **A Transparent face fills its box** (WR-127): the clock, the date and the texts keep no inset of their own on a
-  Transparent ground (`FormGrowth.NoInset`, the clock's and the date's `FaceRules.SideOf`, `IWidgetInset`, `IWidgetGroundAware`): their form is fitted to the whole box, nothing overhangs it and
-  nothing is cut by it.
-- **[S-15715]** *(Retired by [S-15720]: a long text cut at the height's scale read "O." at 240 × 170.)*
-- **[S-15720]** *(Retired by [S-20761], 2026-12-23, WR-156..WR-158: a one-line text shrunk to the floor to stand whole on one line; it wraps
-  to its card now, and is cut only where it is under the floor wrapped.)*
-- **[S-14932]** **Defaults, never hidden** (WR-10): without a text the face stays, the kind's words for none ("No album",
-  `TextKind.None`) or the family's why ("Nothing playing", "Set a place") drawn unavailable, why its tooltip
-  (`TextRules.Drawn`); a text kept through a failed refresh stays and the status's problem glyph says so, the block
-  leaving it its room ([S-12813]).
-- **[S-15713]** **A kind without words for none draws "--"** (WR-10: "its reading as "--""; "it never swaps its face for
-  a status line alone"): where a kind has no words for none, its face is `TextRules.NoText` drawn unavailable, never its
-  why in the face's place; the why is the card's line under it ([S-15710]) and its tooltip. The dashes are drawn at most
-  at the scale a line of the kind has in the room (`TextRules.DashScale`, `ReadingFit.Most`), as large as the reading they
-  stand for, never blown up until their thin ink fills the card. The weather's condition. Test `TextRulesTests.S15713_`.
-- **[S-14933]** **Its tone**: the reading's own text primary on the Title step (a song's title); a
-  detail's (an artist, an album) regular and secondary (`TextTone`, `TextRules.StepOf`). The lead glyph is secondary.
-- **[S-14934]** **A family a project, a kind a text.** A family's kinds are data (`TextKind`: id, the text's key in its
-  family, glyph, the add page's name, description and search words, its config, its lines, whether its glyph leads, its
-  tone, its words for none and what it opens); each kind is a sealed module (`TextModule`: the one sizing, a one-readout
-  face, at home in its family's add-page folder in the family's order) and config of its own. A lead glyph says what the
-  text is where texts look alike (a title, an artist, an album: no context in the widget, [S-12801]); a sentence that says
-  what it is has none.
-- **[S-14935]** **The text lights and opens its source**, declared on its kind (`TextKind.Opens`, a `TextOpen`: the target
-  for the card's config and what it shows, and the card menu's words): the whole face is one item, the card edge to edge
-  (`ItemMark`), lit under the pointer and pressed where it opens something (`ItemLight`, as a single metric, [S-14705]);
-  a click, Enter and the card menu's first line open it through the host's launcher ([S-14707]): the player the text
-  came from ("Open the player", `TextOpens.Player`, [S-2030]) or the place's forecast ("Open on MSN Weather",
-  `TextOpens.Weather`, [S-2006]). A text that opens nothing lights nothing.
-- **[S-14937]** **Optional parts, each additive** (owner, 2026-12-16: "a look is a base or it does not exist"; a base is one
-  item's layout with optional parts): a kind's face is its line and its lead (`TextFace.Of`); a family may hand its face
-  parts of its own for its config (`TextFace`, `TextView.Shape`), each usable by any text kind and none changing a face
-  without it (a kind's line alone sizes and draws as [S-14930], `TextFace.HasParts`). The first: **a second, quieter line
-  under the text** (`TextFace.Under`, `TextShown.Under`): on the step's line under (Caption under Title,
-  `TextRules.UnderStep`), secondary, at the content alignment, cut with its ellipsis at the block's width, its line kept
-  while its text is empty (nothing moves as the texts turn). With a part of its own the face is one block (`ReadingFit`:
-  the mark, the line, the line under, each placed on its ink at the alignment) scaled as one; its least is the whole block at
-  the scale its smallest text reaches 9 or its mark 12 (`FaceParts.WholeLeastBox`, WR-18: no part gives way), its height held
-  to its shape ([S-17100]). Tests `TextRulesTests.S14937_`.
-- **[S-14938]** **Lines set at the width of the family's texts** (WR-15: the card does not change size from text to text;
-  WR-14, WR-18): a family that shows one of several texts (a quote's list) sets its face for all of them
-  (`TextRules.Set`): its lines set at the least width at which every text wraps by words into the face's lines (up to six,
-  `TextRules.MostLines`), never narrower than a text that fits a new card's room on one line asks, its line under whole,
-  held to the base's 160..420 card; its lines then the most any text takes there (a list of short texts is one line tall).
-  Measured on the family's widest advances (`HeroFit.Ems`, `TextRules.Count`), so the drawn lines never need more. The card
-  is that width and height in the inset (`TextFace.Set`) and a card of about its
-  shape draws the same lines; one of another shape sets them anew ([S-20760]). The face's most lines set a new card's size alone. Tests
-  `TextRulesTests.S14938_`.
-- **[S-14939]** **A mark over the text** (`TextFace.Mark`): a glyph (the quote's opening mark) at the step's size
-  (`TextRules.MarkSize`), secondary (disabled with the text), its ink 8 over the text's capitals (`TextRules.MarkGap`: a
-  quotation mark inks the top half of its em, its box tucked into the line's leading; laid on the boxes alone a 20 mark
-  had stood 20 over them), part of the block at its alignment. Tests `TextRulesTests.S14939_`.
-- **[S-14946]** **A face's own type** (`TextFace.Type`, a `TextType`): a family whose face is not on its kind's tone's step
-  states its line's step and level, its lead glyph's size and its line under's step and level (the Header: BodyStrong
-  secondary, a 16 glyph, the caption in Caption, tertiary, `HeaderText.Type`); its room and its lead's room are reckoned on
-  them (`TextRules.LeadRoom`, `StepOf`, `UnderStepOf`). Without one the face is its kind's, unchanged. A face of
-  its own type states its sizing in its family (the Header's strip, [S-9601]): `TextRules.Sizing` is the Title step's.
-  Where a face has a line under and no set width, the block grows only as far as its wider line lets it (the line under's
-  own width counts, so a caption wider than its title is never cut in a card that holds it). Tests `TextRulesTests.S14946_`.
-- **[S-14947]** **A lead of the config's** (`TextFace.Glyph`): the face's lead glyph where its config picks it (the
-  Header's icon), drawn while `TextFace.Lead` holds, gone with none; at its type's size, centred in a box of the line's
-  height (its padding, so the ink walk reads where the glyph inks). Null: the kind's glyph.
-- **[S-14948]** **A band of its own** (`TextFace.Band`, `TextRules.Over`): the room over and under the block from the
-  card's edges where it is not the inset (the Header's strip: 11 at 36, what the strip leaves round its line's size). What it is more than the inset is part of the block and scales with it (`TextRules.Pad`).
-  Test `TextRulesTests.S14948_`.
-- **[S-14949]** *(Retired by [S-20761] and [S-20766], 2026-12-23: a title was held on one line until that drew it under two thirds of what it is wrapped; it
-  wraps and shrinks as every text does.)*
-- **[S-14945]** **A press that steps** (`TextView.Steps`): a family whose face shows one of several texts hands the base a
-  step; then a click (Tapped, so a drag in edit mode never steps it), Right, Space and Enter show its next text and Left its
-  last (`TextRules.Press`, `TextPress`), the item lit under the pointer as one that opens (WR-92: a click acts), in place of
-  opening its kind's source (the press is one action). Without a step the press opens as [S-14935]. Test
-  `TextRulesTests.S14945_`.
-- **[S-14936]** Debug renders: every family's own states (sample, idle, dry, stale, failed, ...) and `long`: the sample's
-  text six times over; own text also `word`, one word.
-- **[S-14944]** **The groups**: *(Now playing and Now playing, large: retired 2026-11-22, the owner reset the widget to
-  its pre-19-Nov form: "before 19th. but the single metric widgets stay"; they hold the one widget now, [S-16512]. The
-  Rain group and the Weather station's rain sentence retired the same day: Rain next hour is one widget again, its [S-5126].)*
+  gets smaller for it. The faces state theirs in [S-21472], the sun and the moon in the weather group's frame ([S-21181]), the widgets of
+  words in [S-21280].
+- **[S-20768]** **A Transparent face fills its box** (WR-127): the clock, the date and the widgets of words ([S-21281]) keep no inset of their own on a
+  Transparent ground (`FaceRules.SideOf`, `WordRules.Fitted`, `IWidgetInset`, `IWidgetGroundAware`): nothing overhangs the box and nothing is cut by it.
 
-## Icon widgets (ICONS)
+### A reading that is not there
 
-Owner, 2026-11-21: "there should be a shared widget backend for widgets that show just an icon. you should also create a
-new widget that just shows a selectable icon." Every widget whose face is one icon is an **icon kind** on one base, as
-every line of text is a text kind (TEXTS) and every one reading a single metric (METRICS). Owning files:
-`Themia.Sdk/Widgets/Icons.cs` (the pure rules: `IconRules`, `IconShown`, `IconOpen`, `IconOpens`),
-`Themia.Sdk/Modules/IconKind.cs` (a kind as data), `Themia.Sdk.WinUI/Widgets/IconView.cs` (+ `.Preview.cs`, the one face,
-on the Tile block, `TileBlock`), `Modules/IconModule.cs`; the kinds on it: the Icon widget (`Themia.Widget.Icon`,
-[S-15010]); the now-playing buttons and the sky now (`weatherSky`) were icon kinds until both widgets were one again
-(2026-11-22, [S-16200]). Tests: `IconRulesTests` (Core), each family's, `IconKindsTests` (Modules).
-
-- **[S-15000]** **Its size is a square round its glyph.** An icon kind's card lands at the 40 step's line (52) in the family's inset,
-  76 square, a desktop cell's width (`IconRules.Sizing`, `NaturalSide`), resizes freely on both axes from the grid's least widget, 32 (WR-14: a
-  glyph is read down to 12, which 32 holds in the least inset), to 480, relaxed past it ([S-12411], a picture's stretch),
-  every cell between ([S-14500]). Its glyph grows with its card (a one-readout face, `WidgetTraits.OneReadout`).
-- **[S-15001]** **One face** (`IconView`): one glyph, the Tile block's face without words ([S-11882]): the card edge to edge
-  is its one item (the item layer's tile at rest; the accent, its glyph on it, while it is on: play while it plays; every
-  part disabled while it cannot be read or pressed, [S-1940]), the glyph in the item's text role, so the widget's **Item
-  text** colour on its Appearance page colours it as it colours every glyph face's ([S-6540]; no colour line of its own,
-  one setting one level, [S-3590]). Its name is its tooltip and its screen reader's name ("Play", "Partly cloudy"); while
-  unavailable, why (`IconShown.Tooltip`). A family subclasses the face for its data and hands each read to it
-  (`IconShown`); the face, its fit, its light and what a click does are the base's alone.
-- **[S-15002]** **The glyph fills the card.** It is planned on the largest glyph step its room holds (28, 40, 68, 96, 136;
-  `IconRules.Step`) and scaled as one until its ink fills the inset's height or the width stops it (`InkFit`, WR-7, WR-14),
-  standing centred on the other axis (owner, 2026-11-19, of the tiles: "Centred is fine"). The inset is the family's (12)
-  while the card's short side holds the 28 glyph in it; under that, what the side leaves the 28 glyph on each side, down
-  to 4 (`IconRules.Inset`, as a tile's, [S-12806]). Without a reading the face stays (WR-10): its kind's glyph drawn
-  unavailable, why its tooltip and, where the card has the room, its line under the glyph ([S-15710]); a reading kept through a failed refresh stays and the status's problem glyph says so
-  ([S-12813]), standing in the card's corner ([S-15160]).
-- **[S-15160]** **The status takes none of the glyph's room.** The status's problem glyph (a sky kept through a failed
-  refresh, a player that failed) stands in the card's top end corner, 4 from its top and its end, on the inset round the
-  glyph; the glyph keeps its whole inset box alike on every side, centred at its full size whatever the status says (a
-  stale sky's cloud stood left of centre and smaller, giving the glyph its room). The same for every icon kind: the face
-  is the base's.
 - **[S-15710]** **Without a reading the card says why under its face** (WR-10: "keeps its face ... and says why in a
-  compact line; it never swaps its face for a status line alone"; the audit of 2026-11-22 found the why on the tooltip
-  alone). One rule for the one-reading faces (`WhyLine`): the line is one Caption line under the face, the band of the
-  Tile block's state line (8 and 16, `WhyLine.Band`), shown where the card's inset box holds the face's least over that band
-  and a sentence's room across (`StatusRules.MinSentence`, 96); a smaller card keeps the face alone, why its tooltip. An
-  **icon** says it in the Tile block's own state line under its glyph, the block scaled as one (`IconRules.SaysWhy`, the
-  glyph planned on the room over the band, `IconRules.Step`; a 76 square has no room, a 330 by 140 card has): "Can't
-  reach the service" under a failed sky. A **text** keeps its face
-  ([S-15713]) and says it in a Caption line at the card's foot, at its content alignment, on a larger step in a large card
-  (`TextRules.WhyStep`) and wrapped where one line does not hold it, the block filling what is over it (`TextRules.SaysWhy`). A **single metric** says it as its context ([S-21969]). Tests `IconRulesTests.S15710_`,
-  `TextRulesTests.S15710_`; renders `--render widget weatherTemperature --state failed`.
-- **[S-16445]** **A face and its why at the foot are one block, centred** (WR-7: "Keep them together"; WR-1: "there should
-  not be a space at the top"; the re-audit of 2026-11-23: own text with no words at 240 × 200 stood its name 45 DIP down,
-  centred in its own box, and 46.7 over its why pinned to the foot, the gap growing with the card). Where a text face says why
-  at its foot ([S-15710]), the face stands on the why's line (`ReadingFit.Foot`)
-  and the height its width leaves goes alike over the face and under the line (`WhyLine.Spare`: half of what the room
-  leaves at the face's scale, a "--" at its held scale, [S-15713]), never between them. Test `TextRulesTests.S16445_`.
+  compact line"): a single metric says it as its context ([S-21969]). Render `--render widget weatherTemperature --state failed`.
 - **[S-15711]** **A failure is never quieter than a stale reading**: the status's problem glyph ([S-7042], [S-12813]) shows
-  a read's problems whatever its state, so an icon, a text or a single metric left without a reading by a failure (the
+  a read's problems whatever its state, so a single metric left without a reading by a failure (the
   service out of reach, timed out, refused: `FetchState.Look` a problem, `OnlineParts.Failure`) shows the glyph in its
   corner, its tooltip the failure, at every size, as one kept through a failed refresh does. Not set up (the card's Set up
   row says it), loading, offline, empty and an idle player are not failures: no glyph. The weather now's parts and the
   weather facts. Tests `WeatherNowTests.S15021_a_sky_that_failed_...`, `S15021_only_a_failure_...` (the family's tags).
 - **[S-15712]** **A sample lights where it opens**: a preview's sample stands where the card's config does not say (the
-  sample place), so the face opens for the sample's config (`OpenFor` on the icon, text and metric bases; the card's own
+  sample place), so the face opens for the sample's config (`OpenFor` on the metric base; the card's own
   config keeps its trend and look) and lights under the pointer and pressed as a placed card does (WR-13; the audit's
   hover renders of the weather now found no light). A changed config ends it. Renders `--render widget
   weatherTemperature --state sample --hover 0.5,0.3`.
-- **[S-15716]** **A card too short for the why under its face says it beside it** (WR-10; the second audit, 2026-11-22:
-  a 350 × 70 sky, a 240 × 30 temperature, a 240 × 52 condition said it only in a badge's tooltip). Where the card is at
-  least a Caption line and 4 over and under it tall (`WhyLine.BesideHeight`, 24) and the width leaves the why ten
-  characters of Caption (`WhyLine.MinBeside`, 64) after the face and a column's gap, the why stands beside the face, one
-  Caption line cut with its ellipsis, whole in its tooltip. An **icon**: the glyph on the inset box's height and the why
-  after it, its box as wide as its ink is at that height, the two one block centred across the card, the status mark's room kept at both ends (`IconRules.Beside`). A **text**: the
-  why at the card's end, "--" in the room before it (`TextRules.WhyBeside`). A **single metric's row**: the why in the
-  row's inline slot between the name and "--", right-aligned to "--" (a sparkline keeps that slot); there it stands for
-  the status mark, which gives it its room where the two hold ten characters, and stays where they do not (a "C…" says
-  nothing). The 32 and 76 squares
-  have no room for a line beside or under the face: the face and the mark (held for the owner). Tests
-  `IconRulesTests.S15716_`, `TextRulesTests.S15716_`.
-- **[S-15717]** **In a small card the glyph stands clear of the status mark**: where the inset has given way (a card under
-  52) the mark 4 in from the corner would stand over the glyph itself (a stale cloud's upper end under the badge at
-  32 × 32); there the glyph takes the largest square clear of it, under it or before it, the mark moving to the card's
-  very corner where 4 in would leave the glyph under its floor (12): at 32 × 32 a 12 glyph under a 16 mark
-  (`IconRules.Box`). With the family's inset the mark stands on the inset round the glyph as before ([S-15160]). Test
-  `IconRulesTests.S15717_`.
-- **[S-15721]** **Beside a text the why stands for the mark**: where the why fits beside the face only with the status
-  mark's room, the mark gives it that room and the why says it in words (the condition's least card, 122 × 32, said its
-  failure only in a badge); where it fits with the mark, both stand; where it fits neither way, the mark alone.
-- **[S-15722]** **An icon's why is one compact line** (WR-10: "says why in a compact line"; the third audit: a 40 DIP why
-  scaled with the glyph at 520 × 600, none at 76 × 76 where "Nothing playing" fits): beside the glyph where it stands
-  whole there (a wide card, `IconRules.Beside`), else under it (`IconRules.Under`): one line at the card's foot on
-  Caption, shrunk as far as the floor (9) to stand whole in the inset box's width, its size its own and never the
-  glyph's; the glyph's ink as tall as the box over the line holds it or its width stops it, the line right under it, the
-  two one block centred in the height; else beside it cut; with no room for any, the glyph, the mark and the tooltip. A
-  152 square says "Can't reach the service" under the cloud; a 76 or 80 wide card does not hold "Nothing playing" in its
-  inset even at 9 and keeps the glyph and the mark (held for the owner). It replaces the Tile block's state line ([S-15710]), which
-  scaled with the glyph. Tests `IconRulesTests.S15722_`.
-- **[S-15003]** **A family a project, a kind an icon.** A family's kinds are data (`IconKind`: id, glyph, the add page's
-  name, description and search words, its config, what it opens); each kind is a sealed module (`IconModule`: the one
-  sizing, a one-readout face with its item, at home in its family's add-page folder in the family's order, the removed
-  kinds it stands in for, [S-15022]) and config of its own; its page holds its family's lines (which icon, a place, when
-  it hides).
-- **[S-15004]** **An icon lights and opens its source**, declared on its kind (`IconKind.Opens`, an `IconOpen`: the target
-  for the card's config and what it shows, and the card menu's words): lit under the pointer and pressed (WR-13; WR-12:
-  only the fill changes), a click (the card's, [S-2000]), Enter and the card menu's first line open it through the host's
-  launcher: the place's forecast ("Open on MSN Weather", `IconOpens.Weather`, [S-2006]).
-- **[S-15005]** **Or it presses something**: a family whose icon is a button (a transport button) makes its face one
-  button edge to edge that takes the press itself (`IWidgetButton`, [S-2007]) and acts on the release (a press that slid
-  off is no click), on Space and on Enter, never optimistic: its data draws the result; lit while it can act. In edit mode
-  the press is the card's (select, move), never the icon's ([S-1911]). An icon that neither opens nor presses (the Icon
-  widget) lights nothing.
-- **[S-15006]** Debug renders: every family's own states (sample, playing, idle, stale, failed, ...).
+
+## Icon widgets (ICONS)
+
+Owner, 2026-11-21: "there should be a shared widget backend for widgets that show just an icon. you should also create a
+new widget that just shows a selectable icon." Every widget whose face is one icon is an **icon kind** on one base, drawn as TEXTS says
+([S-21310]..[S-21312]). Owning files: `Themia.Sdk/Widgets/Icons.cs` (`IconShown`, `IconOpen`),
+`Themia.Sdk/Modules/IconKind.cs` (a kind as data), `Themia.Sdk.WinUI/Widgets/IconView.cs` (the one face, on `WordsView`),
+`Modules/IconModule.cs`; the kind on it: the Icon widget (`Themia.Widget.Icon`, [S-15010]). Tests: `WordArrangementTests` (Core),
+`IconKindsTests` (Modules), the widget's.
+
+- **[S-15000]** **Its size** is `IconArrangement.NaturalSide` square when new, 80, any size after.
+- **[S-15001]** **One face** (`IconView`): one glyph in the item's text role, so the widget's Item text colour colours it ([S-6540]), and
+  its name where it has one (`IconShown`). The card edge to edge is its one item.
+- **[S-15003]** **A kind an icon.** Kinds are data (`IconKind`: id, glyph, the add page's name, description and search words, its config, what
+  it opens); each is a sealed module (`IconModule`) with a config of its own.
+- **[S-15004]** **An icon lights and opens its source** where its kind declares one (`IconKind.Opens`, an `IconOpen`: the target for the
+  card's config and what it shows, and the card menu's words): lit under the pointer, opened by a click (the card's, [S-2000]), Enter and the
+  card menu's first line, through the host's launcher. One that opens nothing (the Icon widget) lights nothing; an icon that opens a thing on the
+  desktop is the desktop's own icon ([S-5600]).
+- **[S-15006]** Debug renders: the widget's own states.
 
 ## Atoms and the universal spacing (ATOMS)
 

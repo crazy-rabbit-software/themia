@@ -1,0 +1,299 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Shapes;
+using Themia.App.Services;
+using Themia.Core.Localization;
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Cards;
+using Themia.Sdk.WinUI.Kit;
+using Windows.Foundation;
+
+namespace Themia.App.Widgets;
+
+/// <summary>
+/// [S-21280] The face of a widget made of words alone (own text, the quote, the header, an icon and its name): it draws the
+/// <see cref="WordPlan"/> its kind's pure rule gives for the card's box, every part at the plan's whole DIPs on the plan's step, and
+/// decides nothing of its own. The card edge to edge is its one item; what the box leaves out is the item's tooltip ([S-21281]).
+/// </summary>
+public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, IWidgetCorners, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
+{
+    private readonly Border _item = new();
+    private readonly Face _face;
+    private readonly ItemLight _light;
+    private readonly WordRuler _ruler = new();
+    private WidgetConfig? _config;
+    private string? _tip;
+
+    protected WordsView()
+    {
+        _face = new Face(this);
+        _item.Child = _face;
+        ItemMark.Mark(_item);
+        _light = new ItemLight(_item);
+        Children.Add(_item);
+    }
+
+    /// <summary>[S-21281] The rule states every inset itself, the card none.</summary>
+    public ContentInset Inset => ContentInset.None;
+
+    /// <summary>[S-21281] The rule's box is the card's, from its top edge.</summary>
+    public bool OwnsTopEdge => true;
+
+    /// <summary>[S-20768] Whether it stands on no card: the words then begin at the box's own edge.</summary>
+    protected bool Bare { get; private set; }
+
+    /// <summary>[S-6583] Where the words stand across the card.</summary>
+    protected ContentAlign Align { get; private set; } = ContentAlign.Left;
+
+    /// <summary>The card's box as the host gave it, with its grid.</summary>
+    protected WidgetArea Area { get; private set; }
+
+    /// <summary>What the face draws in a box of this size: the kind's pure rule, asked with the drawn type's own measuring.</summary>
+    protected abstract WordPlan Arrange(double width, double height, WordMeasure measure);
+
+    /// <summary>[S-21281] Everything the widget says, for the tooltip of a box that leaves some of it out.</summary>
+    protected abstract string Whole { get; }
+
+    /// <summary>[S-21300] The lists' title bar for a plan that is one (the header's); null: the plan's own parts are drawn.</summary>
+    protected virtual FrameworkElement? Bar(WordPlan plan) => null;
+
+    /// <summary>The kind's config, on every attach and change, and again in another language.</summary>
+    protected abstract void OnApply(WidgetConfig config);
+
+    /// <summary>The view is on a card: subscribe. <see cref="OnApply"/> follows.</summary>
+    protected virtual void OnAttach(Ticker ticker)
+    {
+    }
+
+    /// <summary>Let go of what <see cref="OnAttach"/> took. Safe twice.</summary>
+    protected virtual void OnDetach()
+    {
+    }
+
+    public void Attach(Ticker ticker, WidgetConfig config)
+    {
+        Strings.Changed -= OnLanguage;
+        Strings.Changed += OnLanguage;
+        OnAttach(ticker);
+        ApplyConfig(config);
+    }
+
+    public void ApplyConfig(WidgetConfig config)
+    {
+        _config = config;
+        OnApply(config);
+        Draw();
+    }
+
+    public void Detach()
+    {
+        Strings.Changed -= OnLanguage;
+        _light.Set(false);
+        OnDetach();
+    }
+
+    private void OnLanguage(Locale locale)
+    {
+        if (_config is { } config)
+        {
+            OnApply(config);
+            Draw();
+        }
+    }
+
+    public void ApplySize(WidgetArea area)
+    {
+        Area = area;
+        Draw();
+    }
+
+    /// <summary>[S-6583] The person's alignment (a kind that takes one says so: <see cref="IWidgetAligned"/>).</summary>
+    public void ApplyAlign(ContentAlign align)
+    {
+        Align = align;
+        Draw();
+    }
+
+    public void ApplyGround(WidgetGround ground)
+    {
+        Bare = ground == WidgetGround.Transparent;
+        Draw();
+    }
+
+    /// <summary>[S-11883] The hover fill reaches the card's edges: it takes the card's corners.</summary>
+    public void ApplyCorners(CornerRadius corners) => _item.CornerRadius = corners;
+
+    /// <summary>What it shows changed: ask the rule again and draw.</summary>
+    protected void Draw() => _face.Redraw();
+
+    /// <summary>[S-21281] Whether a click on it does something: the item lights under the pointer.</summary>
+    protected void LightsUp(bool on) => _light.Set(on);
+
+    /// <summary>What a screen reader calls the item, and its handle for the pointer.</summary>
+    protected FrameworkElement Item => _item;
+
+    private void Tip(string? tip)
+    {
+        if (tip != _tip)
+        {
+            _tip = tip;
+            ToolTipService.SetToolTip(_item, tip);
+        }
+    }
+
+    private static ColourRole Role(WordTone tone) => tone switch
+    {
+        WordTone.Secondary => ColourRole.TextSecondary,
+        WordTone.Tertiary => ColourRole.TextTertiary,
+        WordTone.Disabled => ColourRole.TextDisabled,
+        _ => ColourRole.TextPrimary,
+    };
+
+    /// <summary>The plan on screen: a text block a part, kept from one plan to the next.</summary>
+    private sealed partial class Face(WordsView view) : PlacedPanel
+    {
+        private readonly List<TextBlock> _texts = [];
+        private FontIcon? _glyph;
+        private Rectangle? _rule;
+
+        public void Redraw() => Again();
+
+        protected override void Lay(double width, double height)
+        {
+            var plan = view.Arrange(width, height, view._ruler.Measure);
+            view.Tip(plan.LeftOut ? view.Whole : null);
+            if (view.Bar(plan) is { } bar)
+            {
+                Put(bar, new GraphBox(0, 0, width, height));
+                return;
+            }
+
+            for (var i = 0; i < plan.Parts.Count; i++)
+            {
+                if (i == _texts.Count)
+                {
+                    _texts.Add(Family.Text(FamilyType.Caption));
+                }
+
+                Words(_texts[i], plan.Parts[i]);
+            }
+
+            if (plan.Glyph is { } glyph)
+            {
+                _glyph ??= Family.Glyph(glyph.Glyph, glyph.Size, ColourRole.TextPrimary);
+                (_glyph.Glyph, _glyph.FontSize, _glyph.Width, _glyph.Height) = (glyph.Glyph, glyph.Size, glyph.Size, glyph.Size);
+                Put(_glyph, new GraphBox(glyph.X, glyph.Y, glyph.Size, glyph.Size));
+            }
+
+            if (plan.Rule is { } rule)
+            {
+                _rule ??= new Rectangle { Fill = Family.Brush(ColourRole.Track) };
+                Put(_rule, new GraphBox(rule.X, rule.Y, rule.Width, FamilyShape.Hairline));
+            }
+        }
+
+        private void Words(TextBlock block, WordPart part)
+        {
+            Family.Step(block, part.Step);
+            block.Foreground = Family.Brush(Role(part.Tone));
+            block.TextAlignment = Aligned.Text(part.Align);
+            block.TextWrapping = part.Lines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            block.MaxLines = part.Lines;
+            block.Text = part.Text;
+            if (!part.ByInk)
+            {
+                Put(block, new GraphBox(part.X, part.Y, part.Width, part.Height));
+                return;
+            }
+
+            // Its line is taller than its box: the line stands so that the ink is in the box's middle.
+            block.Visibility = Visibility.Visible;
+            block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var ink = Ink.Of(block);
+            var inked = ink.Height - ink.Ink.Over - ink.Ink.Under;
+            Put(block, new GraphBox(part.X, Math.Round(part.Y + ((part.Height - inked) / 2) - ink.Ink.Over), part.Width, part.Step.LineHeight));
+        }
+    }
+}
+
+/// <summary>
+/// [S-21280] A word face's measuring: one line by the cards' ruler (<see cref="TextRuler"/>), a wrapped text as the text engine
+/// breaks it (<see cref="Wrapped"/>), and where its last line ends, which the engine tells only of a text on screen: the last line
+/// starts at the first word that makes the text one line longer.
+/// </summary>
+internal sealed class WordRuler
+{
+    private const int Most = 1024;
+
+    private readonly TextRuler _line = new();
+    private readonly TextBlock _probe = Family.Text(FamilyType.Caption);
+    private readonly Dictionary<(string Words, TypeStep Step, double Width), WordBox> _known = [];
+    private object? _type;
+
+    public WordBox Measure(string words, TypeStep step, double width)
+    {
+        if (double.IsPositiveInfinity(width))
+        {
+            var whole = _line.Wide(words, step);
+            return new WordBox(whole, 1, whole, false);
+        }
+
+        if (!ReferenceEquals(_type, FamilyLook.Type) || _known.Count >= Most)
+        {
+            _type = FamilyLook.Type;
+            _known.Clear();
+        }
+
+        if (!_known.TryGetValue((words, step, width), out var box))
+        {
+            _known[(words, step, width)] = box = Set(words, step, width);
+        }
+
+        return box;
+    }
+
+    private WordBox Set(string words, TypeStep step, double width)
+    {
+        var one = _line.Wide(words, step);
+        if (one <= width)
+        {
+            return new WordBox(one, 1, one, false);
+        }
+
+        Family.Step(_probe, step);
+        var size = Wrapped.Measure(_probe, words, width);
+        var lines = Lines(size.Height, step);
+        var broken = TextFill.Words(words).Any(w => _line.Wide(w, step) > width);
+        return new WordBox(Math.Min(width, size.Width), lines, lines == 1 ? size.Width : Last(words, step, width, lines), broken);
+    }
+
+    private static int Lines(double height, TypeStep step) => Math.Max(1, (int)Math.Round(height / step.LineHeight));
+
+    private double Last(string words, TypeStep step, double width, int lines)
+    {
+        var starts = new List<int>();
+        var from = 0;
+        foreach (var word in TextFill.Words(words))
+        {
+            var at = words.IndexOf(word, from, StringComparison.Ordinal);
+            starts.Add(at);
+            from = at + word.Length;
+        }
+
+        starts.Add(words.Length);
+        var (low, high) = (0, starts.Count - 2);
+        while (low < high)
+        {
+            // Whether the text up to and with this word reaches the last line already.
+            var middle = (low + high) / 2;
+            (low, high) = Lines(Wrapped.Measure(_probe, words[..starts[middle + 1]].TrimEnd(), width).Height, step) >= lines ? (low, middle) : (middle + 1, high);
+        }
+
+        return Math.Min(width, _line.Wide(words[starts[low]..], step));
+    }
+}
