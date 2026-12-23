@@ -92,7 +92,7 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
 - **[S-20880]** **The item is drawn as the form says** (root [S-20884], `PictureSpec.ItemFit`): its box at scale 1 and one scale,
   so nothing playing, a long name or no artist stands like any other track; an empty second line keeps its room. A line is
   drawn as a list draws it (`Listed`), every part of its set on it and a long name cut, so none is left out for a larger title;
-  a stack is the lone row's, asked for in a box it is whole in at its own size; a title alone is the lone row's own. Tests
+  a stack is the lone row's, its box stated at the least scale it reads at, so a long name keeps the other parts as long as they read; a title alone is the lone row's own. Tests
   `MusicFormsTests.S20879_the_row_draws_the_title_whole_in_the_room_the_card_gives_it`.
 - **[S-20881]** **Parts switched off** keep to the same forms with the card in place of the cover: no cover is drawn, and no
   button stands without a name the user shows. The smallest forms: a title (with or without buttons) its first two words'

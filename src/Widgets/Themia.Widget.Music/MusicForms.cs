@@ -31,9 +31,6 @@ public static class MusicForms
     /// <summary>The start of an artist's name that is worth its room after the title.</summary>
     public const double ArtistLeast = 6 * FamilySpace.S3;
 
-    /// <summary>A stack's box is this much more than its need: under scale 1 the lone row prefers a larger title with fewer parts.</summary>
-    private const double Asked = 0.9;
-
     /// <summary>What a scale's own arithmetic may be off by.</summary>
     private const double Close = 1e-6;
 
@@ -231,6 +228,7 @@ public static class MusicForms
     private static PictureSpec Spec(Stand stand, IReadOnlyCollection<MusicPart> parts, bool covered, double height)
     {
         var (form, at, room, scale, _, tall) = stand;
+        var asked = form.Ways is { } ways ? ways.Max(Least) : scale;
         return new PictureSpec(
             Item: form.On,
             At: at,
@@ -239,9 +237,10 @@ public static class MusicForms
         {
             ItemRoom = !covered ? height : at == PictureItemAt.Beside ? room : form.Ways is null ? form.Height * scale : tall,
 
-            // A stack is asked for in a box it is whole in at scale 1 and a little over, so the row leaves none of it out to draw the title larger; a title alone is the row's own.
+            // A stack's box is stated at the least scale it reads at: under scale 1 the lone row would rather draw a larger title with fewer parts, so it keeps
+            // every part, of a long name too, for as long as they read. A title alone is the row's own.
             ItemFit = form.Ways is null ? new PictureItemFit(Math.Min(room / scale, form.Most), form.Height, scale, form.Shift) { Listed = Listed(form, parts) }
-                : parts.Any(p => Buttons.Contains(p)) ? new PictureItemFit(room / (scale * Asked), tall / (scale * Asked), scale * Asked, 0) : null,
+                : parts.Any(p => Buttons.Contains(p)) ? new PictureItemFit(room / asked, tall / asked, asked, 0) : null,
         };
     }
 
