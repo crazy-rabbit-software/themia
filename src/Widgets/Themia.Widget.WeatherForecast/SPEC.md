@@ -65,23 +65,23 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   also what it asks for) decide what it shows in every style, and they are the card's (owner, 2026-11-20: "Anything
   that's just 'how many of the same item' (days, hours, weeks, processes) follows the card's size", [S-14410]): no
   menu line sets them and none is stored ([S-14502]): the card shows every day it reaches at their one size, the last
-  cut ([S-14810]). Nothing else sheds or appears with the box (a bar or
+  cut ([S-14810]); the curve's days share the width, none cut ([S-20742]). Nothing else sheds or appears with the box (a bar or
   the chart longer, a column or cell wider). Days and lines out of range are repaired.
 - **[S-11146]** **Sizes** (`WeatherForecastLayout.Sizing`): the item base's in its arrangement ([S-16954]) with the days'
   measures (`ForecastItems.Cells`): the table a row of 30 a day under no titles (a new one 320 × 150), the row list a column
   of 60 a day at one height (190 with the rain, 170 without: its 184 and 164 in whole cells; a new one five, 300 wide), the grid cells of 80 × 100 (a new
-  one 3 × 2), the list the base's in its density; the curve a 60 column a day from the card's left edge, the chart
-  80..232 (a new one 104) under the days' parts. Every style takes every grid cell; a resize stores no days ([S-14502]).
+  one 3 × 2), the list the base's in its density; the curve a 60 column a day in a new card, the chart
+  104 under the days' parts (other sizes: [S-20742]). Every style takes every grid cell; a resize stores no days ([S-14502]).
   Tests `ForecastItemsTests.S16974_S11146_`, `ForecastCurveTests.S11146_S14410_`.
 - **[S-11147]** *(Retired by [S-16974]: the table's second line is its **Conditions** part, shown or not and ordered in the
   page's parts; a stored `lines` is dropped at load.)*
 - **[S-12403]** **The days fill the content** ([S-12400]): in the table each range bar takes what the widest day and the widest
   value leave, the same length on every row, never under its share ([S-16956]); the row list's standing bars take the
-  height the other parts leave; the curve the chart the height left; the grid's cells their one size.
+  height the other parts leave; the curve the chart the width and the height left; the grid's cells their one size.
 - **[S-14815]** **Every style's days stand from the card's edges** (owner, 2026-11-21; docs/WIDGET-RULES.md WR-2, WR-3, WR-4): a
   day is the item base's item, its box from the card's edges with its padding inside it, touching or, Transparent, a block apart
   ([S-16954]); the grid's columns the whole ones the width holds, the room past them empty at the right edge ([S-16438]);
-  the curve's columns from the card's left edge and from its top edge to its foot. Every edge on a whole device pixel.
+  the curve's columns from the card's top edge to its foot, sharing its width ([S-20742]). Every edge on a whole device pixel.
 - **[S-16439]** **The curve's plot is edge to edge** (owner, 2026-11-19: "Plot edge to edge", the plot and its fill reach
   the card's edges, the labels stand inside it, over the plot): the highs' and the lows' lines are held out from the first
   day's point to the card's left edge and from the last day's to its right edge, the days' columns' end or the card's where
@@ -155,3 +155,9 @@ Needs a live pass: the widget against the real service (1 and 14 days), offline 
 - **[S-20417]** The curve under the head: its days' names keep the inset over them on a card, its plot still runs to the card's three other
   edges (to the head's line with the head at the foot). Transparent, the head stands edge to edge as the plot does, and
   the room over the days' names is taken back only where no head stands over them.
+- **[S-20742]** **The curve at every size** (WR-157; `ForecastCurve.Plan`, `ForecastCurveForm`): a curve is a chart, so its days share the
+  card's width from edge to edge, one a 60 column (14 at most, two from 96 wide), none cut and no plot past the last. By its
+  height it is the days, their skies, highs, lows and rain; without the rain; without the lows; without the skies; its
+  lines never less than 22 between the warmest and the coldest. A smaller box, or one too narrow for two days, is today
+  alone as a lone row ([S-20604]): its sky, its name, the sky in words, the high with the low beside it, at the least the high's
+  figure. Its natural (five days, 300 x 196 and its head) is unchanged. Tests `ForecastCurveTests.S20742_`.

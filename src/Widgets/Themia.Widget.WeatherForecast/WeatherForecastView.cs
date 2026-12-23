@@ -51,6 +51,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
     /// <summary>[S-7064] The status's problem glyph ([S-7042]): the one stale rule, no age.</summary>
     private readonly KitStatus _mark;
+    private readonly IWidgetHost _host;
 
     /// <summary>[S-20416] The head and, beside it, the days, the curve or the message; days are not searched.</summary>
     private readonly HeadFrame _frame = new();
@@ -91,6 +92,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
     public WeatherForecastView(IWidgetHost host)
     {
+        _host = host;
         _mark = new KitStatus(host);
 
         // [S-2663] The forecast comes with the reading: its answer is heard under the reading's key too.
@@ -277,7 +279,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
         // [S-16439] The same plan in another width still draws anew: the curve's plot runs to the card's right edge.
         if (_built is { } built && built.Style == key.style && Equals(built.Plan, key.plan)
-            && built.Today == key.today && built.Precipitation == key.DrawsPrecipitation && _laid.Width.Equals(area.Width))
+            && built.Today == key.today && built.Precipitation == key.DrawsPrecipitation && _laid.Equals(area))
         {
             return;
         }
@@ -291,6 +293,12 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         // [S-20417] The curve reaches the card's edges on either ground, as items that stand apart do: Transparent, the head over it
         // stands edge to edge too, which it reads off its list.
         _list.Arrangement = ItemStyle.List;
+
+        if (((ForecastCurvePlan)plan).Form == ForecastCurveForm.Today)
+        {
+            Headline(days, today, area);
+            return;
+        }
 
         var curve = BuildCurve(days, today, (ForecastCurvePlan)plan);
         _plot.Children.Add(curve);

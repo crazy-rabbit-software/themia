@@ -18,14 +18,34 @@ public readonly record struct CurveSegment(CurvePoint Control1, CurvePoint Contr
 /// <param name="Segments">The pieces after <see cref="Start"/>, one per following day.</param>
 public sealed record CurveRun(int FirstDay, CurvePoint Start, IReadOnlyList<CurveSegment> Segments);
 
+/// <summary>[S-20742] How much of the temperature curve a box holds, the richest first.</summary>
+public enum ForecastCurveForm
+{
+    /// <summary>The days, their skies, the highs and the lows, the rain under them.</summary>
+    Full,
+
+    /// <summary>The same without the rain.</summary>
+    Temperatures,
+
+    /// <summary>The days, their skies and the highs.</summary>
+    Highs,
+
+    /// <summary>The days and the highs.</summary>
+    Line,
+
+    /// <summary>Today alone, as an item: no box for a curve.</summary>
+    Today,
+}
+
 /// <summary>What the temperature-curve style draws at one size ([S-6164]).</summary>
+/// <param name="Form">[S-20742] The form the box holds; the three parts below follow it.</param>
 /// <param name="Days">How many days are shown: the first ones, as many as have a column's width.</param>
 /// <param name="ColumnWidth">Each day's column; a day's point sits on its middle.</param>
 /// <param name="Icon">The sky's glyph under each day's label.</param>
 /// <param name="Low">The lows as a second line, under the highs.</param>
 /// <param name="Precipitation">The precipitation under each column.</param>
 /// <param name="ChartHeight">The chart's band: the lines and the figures over and under them.</param>
-public sealed record ForecastCurvePlan(int Days, double ColumnWidth, bool Icon, bool Low, bool Precipitation, double ChartHeight)
+public sealed record ForecastCurvePlan(ForecastCurveForm Form, int Days, double ColumnWidth, bool Icon, bool Low, bool Precipitation, double ChartHeight)
 {
     /// <summary>Where the warmest point sits in the band: under its figure's Caption line, the stroke kept inside.</summary>
     public double Top => FamilyType.Caption.LineHeight + (FamilyShape.Stroke / 2);
@@ -60,26 +80,58 @@ public static class ForecastCurve
     /// <summary>[S-11146] [S-6755] What the chart writes besides its lines: the highs' figures over them and the lows' under them, a Caption line each.</summary>
     public const double Figures = 2 * FamilyType.CaptionLine;
 
-    /// <summary>[S-11146] [S-6755] The chart (the lines and their figures): the one band (<see cref="ChartSizing"/>) and its figures, at its least, a new card's and its most.</summary>
-    public const double ChartMin = ChartSizing.BandLeast + Figures;
-
+    /// <summary>[S-11146] [S-6755] The chart (the lines and their figures) of a new card: the one band (<see cref="ChartSizing"/>) and its figures.</summary>
     public const double ChartStart = ChartSizing.BandNatural + Figures;
 
+    /// <summary>[S-20742] The least height between the warmest and the coldest point: a rise and a fall still read (<see cref="Themia.Sdk.Items.GraphForms.PlotLeast"/>).</summary>
+    public const double LinesLeast = Themia.Sdk.Items.GraphForms.PlotLeast;
+
+    /// <summary>[S-20742] The fewest days a curve runs through.</summary>
+    public const int LeastDays = 2;
+
     /// <summary>[S-11146] What a column holds besides the chart: the day, the 16 glyph and the rain if on, 4 apart.</summary>
-    public static double Parts(bool precipitation)
-        => FamilyType.Body.LineHeight + Gap + FamilyShape.Icon + Gap + (precipitation ? FamilyType.Caption.LineHeight + Gap : 0);
+    public static double Parts(bool precipitation, bool icon = true)
+        => FamilyType.Body.LineHeight + Gap + (icon ? FamilyShape.Icon + Gap : 0) + (precipitation ? FamilyType.Caption.LineHeight + Gap : 0);
+
+    /// <summary>[S-20742] The height <paramref name="form"/> needs inside the insets: its parts, its figures' lines and the least lines.</summary>
+    public static double Need(ForecastCurveForm form)
+        => Parts(form == ForecastCurveForm.Full, form != ForecastCurveForm.Line)
+            + (FamilyType.Caption.LineHeight * (form <= ForecastCurveForm.Temperatures ? 2 : 1)) + LinesLeast;
 
     /// <summary>
-    /// [S-6164] [S-11146] [S-14502] [S-14810] The curve for the box: every day its width reaches at a column's one width
-    /// (<see cref="ColumnStart"/> in whole cells) from the card's left edge, the last cut by its right edge; the day, its glyph, the highs and the lows with their figures and the rain (if on) always;
-    /// the chart takes the height they leave.
+    /// [S-20742] The days a card <paramref name="width"/> wide runs its curve through: one a <see cref="ColumnStart"/> column in whole
+    /// cells, at most every day there is, and two from the width of two <see cref="ColumnMin"/> columns up; 0 where it holds no two.
+    /// </summary>
+    public static int DaysIn(double width, ItemGrid grid)
+    {
+        var days = Math.Min(WeatherForecastConfig.MostDays, (int)Math.Floor((width + LayoutMath.Tolerance) / ItemSize.Optimal(ColumnStart, grid)));
+        return days >= LeastDays ? days : width >= LeastDays * ColumnMin ? LeastDays : 0;
+    }
+
+    /// <summary>
+    /// [S-6164] [S-11146] [S-14502] [S-20742] The curve for the box: the days its width holds, their columns sharing it from edge to
+    /// edge, none cut; the richest form its height holds, the chart taking what the form's parts leave.
     /// </summary>
     public static ForecastCurvePlan Plan(WidgetArea area, WeatherForecastConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var days = WeatherForecastLayout.DaysIn(area, config);
-        var chart = Math.Max(ChartMin, WeatherForecastLayout.ContentHeight(area) - Parts(config.DrawsPrecipitation));
-        return new ForecastCurvePlan(days, ItemSize.Optimal(ColumnStart, area.Grid()), true, true, config.DrawsPrecipitation, chart);
+        var days = DaysIn(area.Width, area.Grid());
+        // The slot is less the top inset already.
+        var height = WeatherForecastLayout.ContentHeight(area);
+        var form = config.DrawsPrecipitation ? ForecastCurveForm.Full : ForecastCurveForm.Temperatures;
+        while (form < ForecastCurveForm.Today && height + LayoutMath.Tolerance < Need(form))
+        {
+            form++;
+        }
+
+        if (days == 0 || form == ForecastCurveForm.Today)
+        {
+            return new ForecastCurvePlan(ForecastCurveForm.Today, 1, area.Width, true, true, false, 0);
+        }
+
+        var icon = form != ForecastCurveForm.Line;
+        var rain = form == ForecastCurveForm.Full;
+        return new ForecastCurvePlan(form, days, area.Width / days, icon, form <= ForecastCurveForm.Temperatures, rain, height - Parts(rain, icon));
     }
 
     /// <summary>

@@ -96,6 +96,17 @@ public static class ForecastItems
     }
 
     /// <summary>
+    /// [S-20742] A day as the curve's headline in a box too small for one: its sky, its name and the sky in words, its high the
+    /// reading (the figure left at the least size) with its low beside it, as a grid's cell says them.
+    /// </summary>
+    public static Item Headline(ForecastDay day, DateOnly today, bool precipitation, Locale locale)
+    {
+        var item = Item(day, ForecastStyle.List, today, 0, 1, precipitation, locale);
+        var (low, high) = (WeatherReport.Degrees(day.Low), WeatherReport.Degrees(day.High));
+        return item with { Bar = null, End = ItemEnd.Reading(high, low == high && day.High is null ? string.Empty : low) };
+    }
+
+    /// <summary>
     /// [S-16590] [S-18782] A day's "low high" in the table and the lists; a day with neither read is the one default reading "--"
     /// (WR-10: the default value shown whole), never "-- --", which its end column cut to "--…".
     /// </summary>

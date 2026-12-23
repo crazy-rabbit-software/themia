@@ -14,18 +14,6 @@ namespace Themia.Core.Widgets;
 public static class WeatherForecastLayout
 {
     /// <summary>
-    /// [S-14502] The days the curve shows in <paramref name="area"/>: as many columns as it reaches at their one width from the
-    /// card's left edge, the last cut by its right edge, 1..14; before the box is measured, a new one's.
-    /// </summary>
-    public static int DaysIn(WidgetArea area, WeatherForecastConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        return area.IsMeasured
-            ? ItemSize.Count(area.Width, ForecastCurve.ColumnStart, area.Grid(), 1, WeatherForecastConfig.MostDays)
-            : WeatherForecastConfig.DefaultDays;
-    }
-
-    /// <summary>
     /// [S-11146] [S-14500] [S-14810] [S-16974] Each style's sizing from the config: a new one five days, one day at least, every
     /// cell between: the item base's in its arrangement (the table's under no titles but where on; the horizontal list's 60 columns,
     /// the grid's 80 × 100 cells three across), the curve's own.
