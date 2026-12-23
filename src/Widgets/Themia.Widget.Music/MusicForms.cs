@@ -31,6 +31,9 @@ public static class MusicForms
     /// <summary>The start of an artist's name that is worth its room after the title.</summary>
     public const double ArtistLeast = 6 * FamilySpace.S3;
 
+    /// <summary>A stack's box is this much more than its need: under scale 1 the lone row prefers a larger title with fewer parts.</summary>
+    private const double Asked = 0.9;
+
     /// <summary>What a scale's own arithmetic may be off by.</summary>
     private const double Close = 1e-6;
 
@@ -235,7 +238,10 @@ public static class MusicForms
             Controls: parts.Count(p => Buttons.Contains(p)))
         {
             ItemRoom = !covered ? height : at == PictureItemAt.Beside ? room : form.Ways is null ? form.Height * scale : tall,
-            ItemFit = form.Ways is null ? new PictureItemFit(Math.Min(room / scale, form.Most), form.Height, scale, form.Shift) { Whole = double.IsPositiveInfinity(form.Most) && form.Grown <= 1 && parts.Any(p => p == MusicPart.Bar || Buttons.Contains(p)) } : null,
+
+            // A stack is asked for in a box it is whole in at scale 1 and a little over, so the row leaves none of it out to draw the title larger; a title alone is the row's own.
+            ItemFit = form.Ways is null ? new PictureItemFit(Math.Min(room / scale, form.Most), form.Height, scale, form.Shift) { Listed = Listed(form, parts) }
+                : parts.Any(p => Buttons.Contains(p)) ? new PictureItemFit(room / (scale * Asked), tall / (scale * Asked), scale * Asked, 0) : null,
         };
     }
 
@@ -277,6 +283,16 @@ public static class MusicForms
 
     private static bool Named(IReadOnlyCollection<MusicPart> parts) => parts.Contains(MusicPart.Title) || parts.Any(p => Names.Contains(p));
 
+    /// <summary>
+    /// Whether a line is drawn as a list draws it: every part of the set, a long name cut. Alone, the row would leave a part out for a larger title.
+    /// A title by itself, or no name at all, has none to leave out and is the row's own.
+    /// </summary>
+    private static bool Listed(Shape form, IReadOnlyCollection<MusicPart> parts)
+        => Named(parts) && parts.Count > 1 && form.Grown <= 1 && double.IsPositiveInfinity(form.Most);
+
+    /// <summary>A title and its artist with nothing else.</summary>
+    private static bool Paired(IReadOnlyCollection<MusicPart> parts) => parts.Contains(MusicPart.Title) && parts.All(p => p == MusicPart.Title || Names.Contains(p)) && parts.Any(p => Names.Contains(p));
+
     /// <summary>The ways <paramref name="parts"/> stand: on the row's line, on the thin row's, under each other. <paramref name="whole"/>: only at the natural size or larger.</summary>
     private static IEnumerable<Shape> Shapes(IReadOnlyCollection<MusicPart> parts, bool whole)
     {
@@ -288,8 +304,8 @@ public static class MusicForms
             yield return Line(parts, ItemBase.Thin, whole);
         }
 
-        // The times never stand over the title; a progress alone under a name is the line's.
-        if (Named(parts) && !parts.Any(p => Times.Contains(p)) && (parts.Any(p => Buttons.Contains(p)) || !parts.Contains(MusicPart.Bar)))
+        // The times never stand over the title; a progress alone under a name is the line's, and so are two names with nothing else.
+        if (Named(parts) && !parts.Any(p => Times.Contains(p)) && (parts.Any(p => Buttons.Contains(p)) || !(parts.Contains(MusicPart.Bar) || Paired(parts))))
         {
             yield return Stack(parts);
         }

@@ -115,9 +115,6 @@ public readonly record struct PictureItemFit(double Width, double Height, double
 {
     /// <summary>The item as a list draws it in that box, its parts not chosen by the row's own forms.</summary>
     public bool Listed { get; init; }
-
-    /// <summary>The whole item on its line whatever its texts are, a long one cut: the widget chose it, the row's own forms do not choose again.</summary>
-    public bool Whole { get; init; }
 }
 
 /// <summary>

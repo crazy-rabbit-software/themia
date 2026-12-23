@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Picture;
 using Themia.Sdk.WinUI.Items;
 using Windows.Foundation;
@@ -87,7 +88,7 @@ internal sealed partial class PictureFoot : Panel
                 else
                 {
                     _item!.ArrangeRow(box.Width, box.Height);
-                    own = Fit(box);
+                    own = _item.FitRow(box.Width, box.Height);
                 }
 
                 if (At is { } at)
@@ -108,11 +109,6 @@ internal sealed partial class PictureFoot : Panel
         return finalSize;
     }
 
-    /// <summary>The form the item takes in <paramref name="box"/>; the whole line ([S-20884]) is the one of a box wide enough for any text.</summary>
-    private double Fit(Size box) => _item!.FitRow(At is { Whole: true } ? Math.Max(box.Width, AnyWidth) : box.Width, box.Height);
-
-    private const double AnyWidth = 1000;
-
     /// <summary>
     /// Before the item is shown anew: lay it on its line. A stack's controls keep a gap over them that the row counts as their own height
     /// when it measures the next item, and the stack would change its form with every track.
@@ -121,7 +117,7 @@ internal sealed partial class PictureFoot : Panel
     {
         if (Fits && At is not { Listed: true } && _item?.Item is not null)
         {
-            _item.FitRow(AnyWidth, PictureLayout.Band);
+            _item.FitRow(PictureLayout.Band * RowForms.LineShape * 2, PictureLayout.Band);
         }
     }
 
@@ -141,7 +137,7 @@ internal sealed partial class PictureFoot : Panel
             return room;
         }
 
-        var scale = Fit(room);
+        var scale = _item!.FitRow(room.Width, room.Height);
         return new Size(room.Width / scale, room.Height / scale);
     }
 }
