@@ -17406,7 +17406,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   110 × 100, whole cells of the default grid, for every kind (WR-19); a part an item has none of
   leaves its place empty and moves nothing (WR-11); a grid's cells keep that size, whole columns with the room past them at
   the right (WR-4); a single item's tile alone grows scaled as one ([S-18685]). Tests `ItemBasesTests.S18646_`.
-- **[S-18685]** **A single item's tile changes its size** (owner, 2026-12-11, WR-60: "the base tile should be able to change its
+- **[S-18685]** *(Amended 2026-12-23 by [S-20700]: the scale and the shape are the forms'; `TileLayout.Scale` and `.Least` are
+  gone.)* **A single item's tile changes its size** (owner, 2026-12-11, WR-60: "the base tile should be able to change its
   size. for example the weather summary is now not able to change its size, this should not be."; the session lead's call
   on WR-60's choice: the tile itself scales, for every single-item kind on the tile base, no weather style of its own): a
   single item drawn in the tile (Battery, Bluetooth device, Contact, Meeting, Recycle Bin, the stock's Number, Weather
@@ -17419,7 +17420,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   WR-56 holds). A list's tiles (the Grid) keep their fixed cells (WR-4, owner 2026-11-23); the row and thin row items are
   unchanged. Tests `ItemBasesTests.S18685_`.
 - **[S-19408]** *(Retired 2026-12-23, WR-156, by [S-20600]: a tile's card is any size.)* A single item's tile kept its 110:100 shape as it was resized. Its parts
-  still scale together, centred in the card (`TileLayout.Scale`, `TileLayout.Centred`, [S-18685]).
+  still scale together, centred in the card (`TileLayout.Centred`, [S-18685]).
 - **[S-18690]** **The controls part** (owner, 2026-12-11, WR-59 and WR-63: "you dont have to follow the perfect base design, you
   may also create a new base design for these types of widgets or multiple base designs"; the design is the session lead's
   call, picked from three drawn variants): an item may carry controls (`Item.Controls`, `ItemControl`: a glyph, a name that is
@@ -17430,6 +17431,29 @@ item base's machinery above draws them; what each base is stands in one place, t
   face and the menu; a control that does nothing now is greyed on the face, WR-12, and left out of the menu). Built once per
   shape and updated in place: a tick never makes a button again. The timers are its kinds (Stopwatch, Pomodoro, Alarm, Focus
   session). Tests `ItemControlsTests.S18690_`.
+- **[S-20700]** **A single item's tile takes these forms** (WR-156, WR-157; `TileForms` over `FormFit`, [S-20602]; drawn by
+  `ItemView.Tile.cs`'s `TilePanel`; every single metric's Tile style, the clock's, date's, timers', stock's, sound's and light's).
+  At its natural size and just over it, it is the tile a grid draws ([S-18646]), scaled as one. A larger card, or one far from
+  that shape, stands the same parts another way: **under each other**, centred, the value at 28 over the name (in text size where a tall card is too narrow for it); **beside each
+  other**, the lead, then the value over the name; or **on one line** in a strip. The one that draws the value largest
+  wins, so both axes are used. A smaller card gives up, in this order: the subtitle and the bar; the name (and the trend
+  arrow); the lead, where an item with a control keeps the control instead; the unit. A column too narrow for its value on one
+  line has the lead, the figure and the unit under each other, or the value over its control. Where no figure is legible the lead
+  stands alone. The value is measured at its kind's widest (WR-15), so a new reading does not change the
+  form but for [S-20703]. Tests
+  `TileFormsTests.S20700_`.
+- **[S-20701]** **What the tile cuts is whole in a larger card**: a value, name or subtitle the 110 x 100 tile cuts (a public
+  address, "Thu, Dec 24") ranks that shape under the others (`TileParts.Cut`), so it is whole as soon as one of them holds it at
+  eight tenths of its type size or more. The natural card itself is unchanged. Test `TileFormsTests.S20701_`.
+- **[S-20702]** **The status mark beside a form** (WR-54): in the tile's own shape its head band makes the room, as before. In the
+  others the mark keeps the card's corner while that is clear of the block; else the block is fitted in the width the mark leaves
+  and the mark stands before it; in a card where that would cost the value, the block keeps its room
+  and the mark is not drawn. Test
+  `TileFormsTests.S20702_`.
+- **[S-20703]** **A value now, where its kind's widest has no room**: in a card that would show the lead alone, or the figure
+  without its unit, because the widest value of the kind (a countdown's "888d 23h", a stopwatch's hours) is not legible there, the
+  value the item says now is measured instead and drawn, at most at its own size. A longer value later takes the figure's or the
+  lead's form again. Test `TileFormsTests.S20703_`.
 - **[S-18691]** **On the row item**, on the value's row at its right edge (WR-64, owner 2026-12-11: "the buttons generally
   should be all the way on the right side, for the views where it makes sense"; WR-67: "the buttons for the focus widget
   should not be on the row under the time. they should be on the same row as the time all the way on the right side.",

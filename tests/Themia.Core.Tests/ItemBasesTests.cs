@@ -330,11 +330,6 @@ public sealed class ItemBasesTests
         Assert.Equal(new SizeDip(110, 100), sizing.Natural);
         Assert.True(sizing.Resizes);
 
-        // Twice as wide inside the inset, twice as tall inside it: the inset kept on every side.
-        var inset = FamilySpace.Inset;
-        var wide = 110 + (110 - (2 * inset));
-        Assert.Equal(2, TileLayout.Scale(wide, 100 + (100 - (2 * inset))), 6);
-
         // Two tiles alone share the card's width alike, each the whole height.
         var two = TileLayout.Alone(2, 440, 180);
         Assert.Equal([(0.0, 220.0), (220.0, 220.0)], two.Select(b => (b.X, b.Width)));
@@ -346,15 +341,8 @@ public sealed class ItemBasesTests
     {
         var inset = FamilySpace.Inset;
 
-        // The tile's own box draws at its size; a smaller one smaller, never under its least (WR-90, WR-14).
-        Assert.Equal(1, TileLayout.Scale(TileLayout.Width, TileLayout.Natural));
-        Assert.Equal(TileLayout.Least, TileLayout.Scale(60, 60));
-        Assert.Equal((100 - (2 * inset)) / (TileLayout.Width - (2 * inset)), TileLayout.Scale(100, 95), 6);
-        Assert.Equal(1, TileLayout.Scale(double.NaN, 100));
-
-        // The smaller axis decides: a wide short card scales by its height, the face centred across, never spread.
-        var scale = TileLayout.Scale(400, 176);
-        Assert.Equal((176 - (2 * inset)) / (TileLayout.Natural - (2 * inset)), scale, 6);
+        // [S-20700] The smaller axis decides: the face centred across, never spread.
+        var scale = (176 - (2 * inset)) / (TileLayout.Natural - (2 * inset));
         var (x, y) = TileLayout.Centred(400, 176, scale);
         Assert.Equal(0, y, 6);
         Assert.Equal((400 - (((TileLayout.Width - (2 * inset)) * scale) + (2 * inset))) / 2, x, 6);

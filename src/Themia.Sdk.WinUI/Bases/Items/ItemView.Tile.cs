@@ -1,7 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
+using Microsoft.UI.Xaml.Media;
+using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 
 namespace Themia.Sdk.WinUI.Items;
@@ -53,13 +58,221 @@ public sealed partial class ItemView
         {
             if (Children.OfType<TilePanel>().FirstOrDefault() is { } panel)
             {
-                panel.Scales = value;
+                panel.Fitting = value ? FitTile : null;
             }
         }
     }
 
+    /// <summary>[S-20700] What was drawn by the last <see cref="Show"/>, before a form hid any of it; null: not read yet.</summary>
+    private TileParts? _tileParts;
+    private TileFit _tileFit;
+    private TextBlock? _tileProbe;
+    private readonly ScaleTransform _tileLead = new();
+
+    /// <summary>
+    /// [S-20700] The form a card of <paramref name="width"/> by <paramref name="height"/> holds, its parts shown and set in its
+    /// type; <paramref name="mark"/>: the room of the status mark in the card's corner.
+    /// </summary>
+    private (TileFit Fit, TilePlan? Plan) FitTile(double width, double height, double mark)
+    {
+        var read = _tileParts is null;
+        var parts = _tileParts ??= ReadTile();
+        var fit = TileForms.Fit(parts, width, height, mark);
+        var plan = fit.Form.Shape == TileShape.Tile ? null : TileForms.Lay(fit.Now ? parts.Now : parts, fit.Form);
+        if (read || fit.Form != _tileFit.Form)
+        {
+            DressTile(fit.Form, plan, parts);
+        }
+
+        _tileFit = fit;
+        return (fit, plan);
+    }
+
+    /// <summary>[S-18681] Whether its kind's tile draws the number without its unit.</summary>
+    private bool TileBare => _drawn?.Widest is { } widest && string.IsNullOrWhiteSpace(widest.Unit);
+
+    /// <summary>Whether its tile holds its control's place (the value then stands under the name).</summary>
+    private bool TileControlled => _drawn?.Shape.Controls > 0;
+
+    /// <summary>[S-6026] Whether the tile's own shape draws its lead: a kind whose value needs the whole band states none there.</summary>
+    private bool TileLeads => _drawnLead && _drawn is { Shape.Lead: true };
+
+    private TypeStep TileStep => TileLayout.ValueStep(_drawn?.Widest, TileLeads, TileControlled);
+
+    /// <summary>The parts' widths at scale 1, the value at its kind's widest (WR-15).</summary>
+    private TileParts ReadTile()
+    {
+        var item = Item!;
+        var end = _drawnBlock ? ShownEnd() : null;
+        var button = end == _action;
+        var reading = item.End is { Kind: ItemEndKind.Reading } && end is not null;
+        var bare = TileBare;
+
+        double Wide(string text, string unit, TypeStep step, bool line = true)
+        {
+            _tileProbe ??= new TextBlock { TextWrapping = TextWrapping.NoWrap };
+            _tileProbe.FontFamily = _figure.FontFamily;
+            Family.Step(_tileProbe, step);
+            Family.Figures(_tileProbe);
+            Runs(_tileProbe, text, unit, line);
+            _tileProbe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            // One more than it asks: at a scale of no whole number a rounded box could cut its last letter.
+            return text.Length > 0 || unit.Length > 0 ? Math.Ceiling(_tileProbe.DesiredSize.Width) + 1 : 0;
+        }
+
+        // A text end ("Local disk") is the item's value too, its second text after it.
+        var shown = item.End is not { } value || end is null || button ? default
+            : new ReadoutText(reading || value.Second.Length == 0 ? value.Value : value.Value + "  " + value.Second, bare ? string.Empty : value.Unit);
+        var widest = _drawn?.Widest is { } stated && reading ? stated : shown;
+        double Value(TypeStep step) => end is null || button ? 0
+            : Math.Max(Wide(shown.Value ?? string.Empty, shown.Unit ?? string.Empty, step), Wide(widest.Value ?? string.Empty, widest.Unit ?? string.Empty, step));
+        double Figure(string? text) => reading ? Wide(RowForms.Number(text), string.Empty, TileForms.Small) : 0;
+        double Unit(string? text) => reading && text?.Trim() is { Length: > 0 } unit ? Wide(unit, string.Empty, TileForms.Small) : 0;
+
+        var controls = _controls is { Shown.Count: > 0 } ? _controls : null;
+        FrameworkElement? pressed = button ? _action : controls;
+        pressed?.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var title = _drawnTitle ? Wide(_title.Text, string.Empty, item.Strong ? FamilyType.BodyStrong : FamilyType.Body, line: false) : 0;
+        var subtitle = _drawnSubtitle && _subtitle.Text.Length > 0 ? Wide(_subtitle.Text, string.Empty, FamilyType.Caption, line: false) : 0;
+        var arrow = _drawnArrow && reading ? ItemLayout.ArrowRoom : 0;
+
+        // [S-20701] What the tile's own shape cuts: a value past its band, a name past its lines, a subtitle past the inset.
+        var inner = TileLayout.Width - (2 * FamilySpace.Inset);
+        var room = TileControlled ? inner : TileLayout.EndRoom(TileLayout.Width, TileLeads);
+        var step = TileStep;
+        var cut = Value(step) + arrow > room + 1 + LayoutMath.Tolerance || subtitle > inner + 1 || TitleCut(inner);
+
+        var parts = new TileParts
+        {
+            Lead = !_drawnLead || item.Lead is null ? 0 : _lead.ShowsPicture ? TileLayout.LeadSide : TileLayout.LeadGlyph,
+            TileLead = TileLeads,
+            Value = Value(TileForms.Large),
+            Text = Value(TileForms.Small),
+            Figure = Math.Max(Figure(shown.Value), Figure(widest.Value)),
+            Unit = Math.Max(Unit(shown.Unit), Unit(widest.Unit)),
+            NowText = end is null || button ? 0 : Wide(shown.Value ?? string.Empty, shown.Unit ?? string.Empty, TileForms.Small),
+            NowFigure = Figure(shown.Value),
+            Title = title,
+            Subtitle = subtitle,
+            Bar = _drawnBar && _bar.Opacity > 0,
+            Control = pressed is null ? 0 : Math.Ceiling(pressed.DesiredSize.Width),
+            ControlHeight = pressed is null ? 0 : Math.Ceiling(pressed.DesiredSize.Height),
+            ControlGlyph = pressed is null ? 0 : button ? _action.FontSize * ScaleFloor.Glyph / ScaleFloor.Text
+                : controls!.Shown.Any(c => c.IsSwitch) ? pressed.DesiredSize.Height : FamilyShape.Icon,
+            Arrow = arrow,
+            TileText = step.FontSize,
+            Cut = cut,
+        };
+
+        // Measured whole here, out of the panel's own pass, which measures it again in the room its form gives.
+        pressed?.InvalidateMeasure();
+        return parts;
+
+        bool TitleCut(double inside)
+        {
+            if (title <= inside + 1)
+            {
+                return false;
+            }
+
+            if (_title.MaxLines < 2)
+            {
+                return true;
+            }
+
+            // Its own words wrapped as the title's: whole where two lines hold them and no word is wider than the tile.
+            _tileProbe!.TextWrapping = TextWrapping.WrapWholeWords;
+            Family.Step(_tileProbe, item.Strong ? FamilyType.BodyStrong : FamilyType.Body);
+            Runs(_tileProbe, _title.Text, string.Empty, false);
+            _tileProbe.Measure(new Size(inside, double.PositiveInfinity));
+            var lines = _tileProbe.DesiredSize.Height / FamilyType.Body.LineHeight;
+            _tileProbe.TextWrapping = TextWrapping.NoWrap;
+            return lines > 2.5 || _title.Text.Split(' ').Any(word => Wide(word, string.Empty, FamilyType.Body, line: false) > inside + 1);
+        }
+    }
+
+    /// <summary>Show the parts of <paramref name="form"/>, hide the rest, and set the ones shown in its type.</summary>
+    private void DressTile(TileForm form, TilePlan? plan, TileParts parts)
+    {
+        var end = _drawnBlock ? ShownEndDrawn() : null;
+        var button = end == _action;
+        _lead.Visibility = If(plan is null ? _drawnLead && (TileLeads || Item!.Lead is null) : plan.Lead.Width > 0);
+        _title.Visibility = If(plan is null || plan.Title.Width > 0);
+        _subtitle.Visibility = If(plan is null ? _drawnSubtitle : plan.Subtitle.Width > 0);
+        _bar.Visibility = If(plan is null ? _drawnBar : plan.Bar.Width > 0);
+        _block.Visibility = If(_drawnBlock && (plan is null || (button ? plan.Control : plan.Value).Width > 0));
+        _arrow.Visibility = If(_drawnArrow && TileForms.Arrow(form.Shows));
+        if (_controls is not null)
+        {
+            _controls.Visibility = If(_controls.Shown.Count > 0 && (plan is null || plan.Control.Width > 0));
+        }
+
+        _tileLead.ScaleX = _tileLead.ScaleY = plan is { Lead.Width: > 0 } && parts.Lead > 0 ? plan.Lead.Width / parts.Lead : 1;
+        _lead.RenderTransformOrigin = new Point(0.5, 0.5);
+        _lead.RenderTransform = _tileLead;
+
+        // The texts: from the tile's left, or centred under each other.
+        var text = plan is { Centred: true } ? TextAlignment.Center : TextAlignment.Left;
+        (_title.TextAlignment, _subtitle.TextAlignment) = (text, text);
+        if (plan is null)
+        {
+            TitleLines(TileControlled);
+        }
+        else
+        {
+            _title.MaxLines = plan.TitleLines;
+            _title.TextWrapping = plan.TitleLines > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
+        }
+
+        // The value: at the band's end in the tile, from its box's start or its middle in the other shapes.
+        var across = plan is null ? HorizontalAlignment.Right : plan.Centred ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        _line.HorizontalAlignment = plan is null ? HorizontalAlignment.Stretch : across;
+        foreach (var part in new FrameworkElement[] { _figure, _ends, _action })
+        {
+            part.HorizontalAlignment = across;
+        }
+
+        _figure.TextAlignment = plan is null ? TextAlignment.Right : text;
+        var step = plan is null ? TileStep : TileForms.ValueStep(form.Shape);
+        Family.Step(_figure, step);
+        foreach (var words in new[] { _end, _second })
+        {
+            Family.Step(words, plan is null ? FamilyType.Body : FamilyType.Regular(step));
+        }
+
+        if (Item!.End is { Kind: ItemEndKind.Reading } reading)
+        {
+            var figure = form.Shows == TileShows.Figure || TileForms.Split(parts, form.Shape);
+            Runs(_figure, figure ? RowForms.Number(reading.Value) : reading.Value, figure ? string.Empty : reading.Unit, !figure && !TileBare);
+            _figure.MaxLines = 1;
+            if (TileForms.Split(parts, form.Shape) && !TileBare && reading.Unit.Trim() is { Length: > 0 } unit)
+            {
+                _figure.MaxLines = 2;
+                _figure.Inlines.Add(new LineBreak());
+                _figure.Inlines.Add(UnitRun(unit));
+            }
+        }
+    }
+
+    /// <summary>The end's part the item has, whatever a form hid.</summary>
+    private FrameworkElement? ShownEndDrawn() => Item?.End switch
+    {
+        null => null,
+        { Kind: ItemEndKind.Action } => _action,
+        { Kind: ItemEndKind.Reading } => _figure,
+        _ => _ends,
+    };
+
     /// <summary>[S-18646] The title on two lines where the item has no subtitle (<see cref="TileLayout.TitleLines"/>), else one.</summary>
     private void TileTitle(bool control)
+    {
+        // [S-20700] Another item, or other parts of it: its form is read again.
+        _tileParts = null;
+        Children.OfType<TilePanel>().FirstOrDefault()?.InvalidateMeasure();
+        TitleLines(control);
+    }
+
+    private void TitleLines(bool control)
     {
         // [S-18693] A tile with a control has its value under the title: the title keeps its one line.
         var lines = control ? 1 : TileLayout.TitleLines(_subtitle.Text.Length > 0);
@@ -92,23 +305,53 @@ internal sealed partial class TilePanel : Panel
     private double _mark;
 
     /// <summary>
-    /// [S-18685] Whether the tile is a single item's, drawn alone (WR-60): it scales as one to its box
-    /// (<see cref="TileLayout.Scale"/>), the inset kept, centred in it ([S-18685]); a list's tile never does (its cell is fixed).
+    /// [S-18685] [S-20700] A single item's tile, drawn alone (WR-60): the form its card holds, from the card's size and the status
+    /// mark's room; it is drawn as one at that form's scale. Null for a list's tile, whose cell is fixed.
     /// </summary>
-    public bool Scales
+    public Func<double, double, double, (TileFit Fit, TilePlan? Plan)>? Fitting
     {
-        get => _scales;
+        get => _fitting;
         set
         {
-            if (value != _scales)
+            if (value is null != _fitting is null)
             {
-                _scales = value;
+                _fitting = value;
                 InvalidateMeasure();
             }
         }
     }
 
-    private bool _scales;
+    private Func<double, double, double, (TileFit Fit, TilePlan? Plan)>? _fitting;
+    private TileFit _fit = new(default, 1);
+
+    /// <summary>[S-20700] Where the parts stand in a form of another shape than the tile's own; null in the tile's.</summary>
+    private TilePlan? _plan;
+
+    /// <summary>[S-20702] The status mark's room in the card's corner, which a form of another shape makes way for.</summary>
+    public double MarkRoom
+    {
+        get => _markRoom;
+        set
+        {
+            if (!_markRoom.Equals(value))
+            {
+                _markRoom = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private double _markRoom;
+
+    /// <summary>[S-20702] Whether it stands in the tile's own shape, whose head band places the mark.</summary>
+    public bool OwnShape => _plan is null;
+
+    /// <summary>[S-20702] The part the status mark stands before; null where it keeps the card's corner.</summary>
+    public FrameworkElement? Marked => _plan is null || !_fit.Marked ? null
+        : _fit.Form.Shape is TileShape.Side or TileShape.Line && _plan.Lead.Width > 0 ? (FrameworkElement)Children[0]
+        : _plan.Title.Width > 0 && _fit.Form.Shape == TileShape.Line ? (FrameworkElement)Children[2]
+        : _plan.Value.Width > 0 ? (FrameworkElement)Children[1] : (FrameworkElement)Children[0];
+
     private double _scale = 1;
     private double _laidWidth = TileLayout.Width;
     private readonly Microsoft.UI.Xaml.Media.CompositeTransform _transform = new();
@@ -148,17 +391,41 @@ internal sealed partial class TilePanel : Panel
     {
         var width = double.IsFinite(size.Width) ? size.Width : TileLayout.Width;
         var height = double.IsFinite(size.Height) ? size.Height : TileLayout.Natural;
-        if (!_scales)
-        {
-            return (width, height, 1);
-        }
-
         // WR-90: the tile's own box, scaled as one and centred in the card (TileLayout.Centred).
-        return (TileLayout.Width, TileLayout.Natural, TileLayout.Scale(width, height));
+        return _fitting is null ? (width, height, 1) : (TileLayout.Width, TileLayout.Natural, _fit.Scale);
+    }
+
+    /// <summary>[S-20700] The parts of another shape than the tile's own, each with its box; the end's button in the control's.</summary>
+    private IEnumerable<(UIElement Part, TileBox Box)> Placed(TilePlan plan)
+    {
+        yield return (Children[0], plan.Lead);
+        yield return (Children[1], plan.Value.Width > 0 || Controls ? plan.Value : plan.Control);
+        yield return (Children[2], plan.Title);
+        yield return (Children[3], plan.Subtitle);
+        yield return (Children[4], plan.Bar);
+        if (Controls)
+        {
+            yield return (Children[5], plan.Control);
+        }
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
+        if (_fitting is not null && Children.Count >= 5)
+        {
+            var card = (Width: double.IsFinite(availableSize.Width) ? availableSize.Width : TileLayout.Width, Height: double.IsFinite(availableSize.Height) ? availableSize.Height : TileLayout.Natural);
+            (_fit, _plan) = _fitting(card.Width, card.Height, _markRoom);
+            if (_plan is { } plan)
+            {
+                foreach (var (part, box) in Placed(plan))
+                {
+                    part.Measure(part == Children[0] ? new Size(TileLayout.LeadSide, TileLayout.LeadSide) : new Size(box.Width, box.Height));
+                }
+
+                return new Size(card.Width, card.Height);
+            }
+        }
+
         var (width, height, _) = Laid(availableSize);
         var outer = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : width, double.IsFinite(availableSize.Height) ? availableSize.Height : height);
         var slots = TileLayout.Slots(width, height);
@@ -181,15 +448,44 @@ internal sealed partial class TilePanel : Panel
         return outer;
     }
 
+    /// <summary>[S-20700] The block of another shape than the tile's own, drawn as one in the middle of the card (of what the mark leaves of it).</summary>
+    private Size ArrangePlan(TilePlan plan, Size card)
+    {
+        var scale = _fit.Scale;
+        (_transform.ScaleX, _transform.ScaleY) = (scale, scale);
+        _transform.TranslateX = _fit.Shift + ((card.Width - _fit.Shift - (plan.Width * scale)) / 2);
+        _transform.TranslateY = (card.Height - (plan.Height * scale)) / 2;
+        Children[0].Opacity = 1;
+        foreach (var (part, box) in Placed(plan))
+        {
+            if (part == Children[0] && box.Width > 0)
+            {
+                // The slot round the glyph's place: its own transform draws it at the form's size.
+                const double side = TileLayout.LeadSide;
+                part.Arrange(new Rect(box.X + ((box.Width - side) / 2), box.Y + ((box.Height - side) / 2), side, side));
+                continue;
+            }
+
+            part.Arrange(Rect(box));
+        }
+
+        return card;
+    }
+
     protected override Size ArrangeOverride(Size finalSize)
     {
+        if (_plan is { } plan && Children.Count >= 5)
+        {
+            return ArrangePlan(plan, finalSize);
+        }
+
         var (width, height, scale) = Laid(finalSize);
         (_scale, _laidWidth) = (scale, width);
 
         // [S-18685] Drawn scale times larger from the inset's corner: the inset stays the family's; the whole face
         // centred in the card where the card is wider or taller than its shape (WR-90, WR-88).
         var shift = Themia.Sdk.Kit.FamilySpace.Inset * (1 - scale);
-        var (x, y) = _scales ? TileLayout.Centred(finalSize.Width, finalSize.Height, scale) : (0, 0);
+        var (x, y) = _fitting is not null ? TileLayout.Centred(finalSize.Width, finalSize.Height, scale) : (0, 0);
         (_transform.ScaleX, _transform.ScaleY, _transform.TranslateX, _transform.TranslateY) = (scale, scale, shift + x, shift + y);
         if (Children.Count < 5)
         {
