@@ -66,6 +66,8 @@ internal static partial class EditBarRender
             ("appearance", () => new PageView(() => PageRows.Of(SettingsPages.Appearance(plain), () => new Grid()))),
             ("appearance-glass", () => new PageView(() => PageRows.Of(SettingsPages.Appearance(glass), () => new Grid()))),
             ("vocabulary", () => Selected(["countdown"], Vocabulary)),
+            ("refresh weather", () => Selected(["weatherNow", "weatherForecast"])),
+            ("refresh email", () => Selected(["email"])),
             ("several", () => Selected(["clock", "countdown", "clock"])),
             ("several-lists", () => Selected(["contacts", "email", "folder"])),
             ("layout-editor", () => new PageView(() => new PageModel("layout", [new PageSection("pane", null, [.. AppLayoutPane.Lines(pane, LayoutSource.App, edits).Select(l => PageRows.Of(l))])]))),
@@ -90,16 +92,23 @@ internal static partial class EditBarRender
             screen.Height = OpenHeight;
             screen.Children.Add(new ScrollViewer { Content = view, Width = Themia.Sdk.Kit.ShellMetrics.Flyout.Width, HorizontalAlignment = HorizontalAlignment.Left });
             view.Show();
-            foreach (var (tab, key) in view.DebugOpening())
+
+            // [S-20683] Each tab as it opens (a version's card open on it), then each of its rows opened.
+            var opening = view.DebugOpening();
+            foreach (var (tab, key) in opening.Select(o => o.Tab).Append(null).Distinct().Select(t => (t, (string?)null)).Concat(opening.Select(o => (o.Tab, (string?)o.Key))))
             {
-                if (name.StartsWith("kind ", StringComparison.Ordinal) && !opened.Add(name.Split(' ')[1] + "/" + key))
+                if (key is not null && name.StartsWith("kind ", StringComparison.Ordinal) && !opened.Add(name.Split(' ')[1] + "/" + key))
                 {
                     continue;
                 }
 
                 // A tab chosen folds every card; the row's own is opened after it.
                 view.DebugTab(tab ?? string.Empty);
-                view.DebugClick(key);
+                if (key is not null)
+                {
+                    view.DebugClick(key);
+                }
+
                 var turn = new TaskCompletionSource();
                 if (!view.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => turn.SetResult()))
                 {
@@ -108,7 +117,7 @@ internal static partial class EditBarRender
 
                 await turn.Task.ConfigureAwait(true);
                 view.UpdateLayout();
-                foreach (var (line, ok) in Indents(view))
+                foreach (var (line, ok) in Names(view).Concat(Indents(view)))
                 {
                     if (said.Add(line))
                     {
@@ -152,6 +161,40 @@ internal static partial class EditBarRender
         foreach (var (line, _) in Indents(page))
         {
             Console.WriteLine($"editbar: indent {System.IO.Path.GetFileName(path)}: {line}");
+        }
+    }
+
+    /// <summary>
+    /// [S-20641] The rows of a card as they stand, open or shut: a name off its level's x, and [S-20661] the mark under a name that
+    /// does not start where the name does; said for each row with such a mark, and for each that stands wrong.
+    /// </summary>
+    private static IEnumerable<(string Line, bool Ok)> Names(FrameworkElement page)
+    {
+        foreach (var card in Under<Border>(page).Where(b => b.Tag is string t && t.EndsWith("#card", StringComparison.Ordinal)))
+        {
+            // The card's own hairline stands before every x in it.
+            var edge = card.BorderThickness.Left;
+            foreach (var row in Under<Border>(card).Where(b => b.Tag is string t && t.EndsWith(RowTag, StringComparison.Ordinal)))
+            {
+                var head = Under<Grid>(row).FirstOrDefault(g => g.ColumnDefinitions is [{ Width: { IsAbsolute: true, Value: P.NameAt - P.IconAt } }, _, _]);
+                if (head?.Children.OfType<StackPanel>().FirstOrDefault(c => Grid.GetColumn(c) == 1) is not { Children.Count: > 0 } words)
+                {
+                    continue;
+                }
+
+                List<double> at = [.. words.Children.Select(c => Marks(c).FirstOrDefault()).OfType<FrameworkElement>().Select(m => m.TransformToVisual(card).TransformPoint(new Point(0, 0)).X)];
+                if (at.Count == 0)
+                {
+                    continue;
+                }
+
+                var steps = (at[0] - edge - P.NameAt) / P.IndentStep;
+                var ok = Math.Abs(steps - Math.Round(steps)) * P.IndentStep <= 1 && at.All(x => Math.Abs(x - at[0]) <= IndentSlack);
+                if (!ok || words.Children.OfType<StackPanel>().Any())
+                {
+                    yield return (string.Create(CultureInfo.InvariantCulture, $"{((string)row.Tag)[..^RowTag.Length]}: name at {at[0]:0.#}, under it at {string.Join(" / ", at.Skip(1).Select(x => Math.Round(x, 1)))}{(ok ? string.Empty : ": FAILED")}"), ok);
+                }
+            }
         }
     }
 

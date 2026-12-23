@@ -103,6 +103,17 @@ public sealed partial class SettingsMenuTests
         Assert.DoesNotContain(SettingsPages.Lines(SettingsPages.General(new FakeHost())), l => l is SettingsReading { Text: "Open-Meteo" });
     }
 
+    /// <summary>[S-20640] A version's points and what unfolds past them, and both contents of the Themia Pro tab, stand at their level: no line asks for a step of its own.</summary>
+    [Fact]
+    public void S20640_the_versions_and_both_pro_contents_take_no_indent_of_their_own()
+    {
+        var host = new FakeHost();
+        var versions = SettingsMenu.Versions(host).Lines.OfType<SettingsSubmenu>().ToList();
+        Assert.NotEmpty(versions);
+        IReadOnlyList<SettingsLine>[] opened = [.. versions.Select(v => v.Lines), .. versions.SelectMany(v => v.Lines.OfType<SettingsSubmenu>()).Select(m => m.Lines), .. SettingsMenu.Pro(host).Lines.OfType<SettingsSubmenu>().Select(s => s.Lines)];
+        Assert.All(opened, lines => Assert.All(SettingsRows.Levels(lines, 1, l => l.Inset), level => Assert.Equal(1, level)));
+    }
+
     [Fact]
     public void S20645_appearance_is_five_tabs_under_the_preview_every_section_open()
     {

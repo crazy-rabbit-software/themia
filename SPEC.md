@@ -2417,11 +2417,13 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   indents of the select boxes are wrong at some places. fix everywhere."): 28, at every level, whether the row has an icon or
   none: a radio's circle, a ticked line's check (or its empty room), a box, a font's name, a row's words. The names of one
   choice's options stand in one column: where some of them have an icon and some have none, the ones without keep its room.
+  So stand a version's bullets ([S-20683]) and what unfolds past them, under a name without an icon too; the mark of a setting for
+  all widgets ([S-20661]) starts where the setting's name does.
   A ground that shows under the pointer runs a button's room before the mark (`FootAt`, `FootPad`). Test `SettingsMenuTests.S20640_`.
 - **[S-20641]** **A handle moves nothing**: the grip of a thing put in order ([S-2317]) stands at its card's edge, before the
   icon; the icon stays at 16 and the name at 48, as on every card, so what the thing opens is one step in from its name.
 - **[S-20642]** Debug's `--render editbar <dir> --only indents` opens every row that opens on every page (the app's, every widget
-  kind's and style's, several widgets', the layout editor's), measures it as laid out and fails where [S-20640] does not hold.
+  kind's and style's, several widgets', the layout editor's), measures it as laid out, each tab as it opens too, and fails where [S-20640] does not hold or a name stands off its level.
 - **[S-20121]** **An input is one component, a file each** (owner, 2026-12-22, WR-128: "creating reusable components and use
   them instead of implementing it new everywhere. do this for all the settings inputs. all of them."): `Shell/Pages/Inputs/`
   draws every row kind of the row model ([S-2302]), one component a file (`SwitchField`, `NumberField`, `TextField`, `ChoiceField`,
