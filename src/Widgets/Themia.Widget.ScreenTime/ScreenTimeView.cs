@@ -136,7 +136,7 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
         }
         else
         {
-            _list = new ItemList(_host) { LightsItems = false };
+            _list = new ItemList(_host) { LightsItems = false, Alone = true };
             _shown = _list;
         }
 
