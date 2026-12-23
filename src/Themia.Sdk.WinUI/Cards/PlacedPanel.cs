@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
@@ -81,9 +82,12 @@ public abstract partial class PlacedPanel : Panel
 
     protected sealed override Size ArrangeOverride(Size finalSize)
     {
+        var scale = XamlRoot?.RasterizationScale ?? 1;
         foreach (var (part, box) in _boxes)
         {
-            part.Arrange(new Rect(box.X, box.Y, box.Width, box.Height));
+            // A text's edges are its box's: at the end of a line the end is held, so it never passes the inset by the layout's rounding.
+            var (x, width) = part is TextBlock text ? CardPixels.On(box.X, box.Width, scale, text.TextAlignment == TextAlignment.Right) : (box.X, box.Width);
+            part.Arrange(new Rect(x, box.Y, width, box.Height));
         }
 
         return finalSize;
