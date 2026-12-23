@@ -80,8 +80,7 @@ Themia.exe --check first-drag <out.txt> [--locked] [--kinds a,b]   # every kind'
 Themia.exe --check drag-bench <out.txt> [--frames n] [--events n]   # what each stage of a move's pointer step costs on a real
            # surface of 21 widgets, locked and edit mode, solid and Liquid glass [S-11890]
 Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow|indents]   # the edit bar (editbar-*: nothing,
-           # one, several selected, problems, an entry open, Add widget lit (-gallery), a preview's words (-preview), the layout's
-           # words gone first (-layout-narrow), narrow), placing; a view's layouts (page-*-views-layouts, -remake, -layout-delete); every page's flyout with
+           # one, several selected, problems, an entry open, Add widget lit (-gallery), narrow), placing; every page's flyout with
            # its pickers open (page-*-general*, -accounts*, -display*, -views*, -appearance*); the selection's page
            # beside real cards (select-*) [S-2328]; the edit marks (marks-*) and a block resized by the selection's frame
            # (marks-*-block*, [S-2460]); a flyout following its page as a card opens and closes (-follow-*, PASS or
@@ -89,18 +88,12 @@ Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|gene
 Themia.exe --check displays <outDir>   # one view on two stand-in displays, the taskbar left on one and right on the other,
            # through a real host and surfaces: the layout begun at each display's visible corner, every card clear of both
            # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),
-           # a view shown on the other display with nothing stored moved; PASS or FAIL [S-855] [S-19100] [S-19104]
-Themia.exe --check layouts <outDir>   # the grid-lock check (WR-97) on four stand-ins (2560x1440 at 100 % and 3840x2160 at
-           # 150 % with a dock: one layout; 1920x1080 at 125 %; 1366x768 at 100 %): after every gesture (moves, the magnet,
-           # grips, the frame, arrows), placement (new, ready-made, paste, gallery drop), delete/undo/redo, refit, desktop step
-           # (drops, arrivals, sort, auto arrange, fences) and display change (preview, first edit, resolution, scale, gone and
-           # back, a seed shown later, a drop on a preview), a layout deleted and remade (Views page, undo, redo): every card on its box's grid-line pixels, every stored box whole
-           # cells and read back the same, no preview stored; each display scenario "nothing stored" or "stored exactly
-           # this"; layouts-<scenario>-<display>.png; PASS or FAIL [S-19623]
-Themia.exe --render layouts <outDir> [--displays WxH@scale,..]   # the ready-made views (Home, Work) as a new PC stores them on common
-           # screens (default 2560x1440@1, 1920x1080@1, 1920x1080@1.25, 1366x768@1, 3440x1440@1, 3840x2160@1.5): a fresh first-run state
-           # on a real host and one stand-in display, the seed bound by the fit, the sample machine; <view>-<w>x<h>@<scale>.png
-           # (transparent where no card is) and layouts.json, each widget's cells and whether it is wholly inside the area [S-19613]
+           # a view shown on the other display with nothing stored moved; then a view on a coarser and a finer display: scaled with
+           # nothing stored, a widget dropped there exactly where it was let go, one undo; PASS or FAIL [S-855] [S-19100] [S-19104] [S-20898]
+Themia.exe --render scaled <outDir> [--displays WxH,..] [--raster 100] [--machine sample]   # Home, Work and a sample desktop as displays of other
+           # sizes show them (default 2560x1440 down to 640x480, in DIPs): <view>-<w>x<h>.png the real cards with the grid over them,
+           # <view>-sheet.png every display beside the design, each box with its cells, a kept seam green, a lost one or a box off its
+           # cells, outside or over another red; FAIL where showing stored anything [S-20891] [S-20898]
 Themia.exe --render layout-editor <out.png> [waitMs] [--empty] [--choose]   # --choose: the last pane chosen, its Opens open
 Themia.exe --render showcase-views [<statePath>]   # one view per widget kind at its min, natural and max; quit Themia first
 Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a store scene: a whole desktop of widgets
@@ -217,14 +210,14 @@ SPEC.md            the behaviour spec (tags [S-NN])
 ```
 
 One window per display, not per widget: every widget on a screen shares one transparent
-surface that is the desktop itself ([S-5501]), clipped with `SetWindowRgn` to the work area. Geometry is stored as whole 10-DIP cells of its layout's grid (`"grid"`, or `"design"` until a display binds
-it, [S-19620]) and held in memory as fractions of that grid's screen (the whole monitor in whole cells), counted from
-the corner of the display's visible desktop (`ScreenMetrics.Origin`, [S-19100]): a point of a surface becomes a place in the layout only through
+surface that is the desktop itself ([S-5501]), clipped with `SetWindowRgn` to the work area. Geometry is stored as whole 10-DIP cells of its view's one grid
+([S-19620], [S-20890]) and held in memory as fractions of that grid's screen (the whole monitor in whole cells), counted from
+the corner of the display's visible desktop (`ScreenMetrics.Origin`, [S-19100]): a point of a surface becomes a place in the arrangement only through
 `GridGeometry.FractionAt`/`FractionOf`/`PointAt`, a card's box only through `PaintedCell`. A view owns its widgets and
-holds one layout per screen size ([S-19600], [S-19601]): a display shows the layout of its own grid at zoom 1, or a
-preview the fit makes from the nearest saved one (`AppHost.ShownLayout`, `LayoutPreviews`, `LayoutFit`; never stored,
-nothing stretched, [S-19602], [S-19603]); every geometry write takes its layout inside its `Mutate` from
-`AppHost.EditLayout`, which saves a preview by its first edit in the same undo step ([S-19604]).
+holds one arrangement, made on one grid ([S-19600], [S-20890]): a display of that grid shows it as it is, any other shows it
+scaled line by line onto its own (`AppHost.ShownArrangement`, `ArrangementScale`, `ScaledArrangements`; at zoom 1, held and never
+stored, [S-20891]..[S-20896]); every geometry write takes its boxes inside its `Mutate` from `AppHost.EditArrangement`, and what
+it leaves on a scaled one goes into the view's arrangement in the same undo step ([S-20895]).
 
 Adding a widget or a provider is creating its folder: run `scripts/new-module.ps1` (it writes the
 project, the module class with its descriptor, the config, a view stub, the 40 locale files, the
@@ -439,8 +432,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   seen through it instead, [S-2344]): the pages' entries (General, Accounts, Display, Views, Appearance;
   `SettingsPages.Entries`), the divider and the selection's entry in its kept room, no toggle (the grid is always on,
   no Snap to grid, [S-06]; widgets always go over the screen edge, no Over the edge, [S-2330]; widgets may always
-  overlap, no Keep widgets from overlapping, [S-11959] retired), the problems' room, the open layout's words (its name or
-  "Preview from" its source's, words not a button, the first to go on a narrow display, `LayoutNames.Status`, [S-19611]),
+  overlap, no Keep widgets from overlapping, [S-11959] retired), the problems' room,
   Add widget (it opens
   the widget gallery, [S-16728]; the Unplaced icons page is the gallery's Not on view tab, [S-16727]), Done. Each entry opens
   its own flyout hung from it by a beak (580 wide, at most 70 % of the work area, Windows' ground and cards,

@@ -16,7 +16,7 @@ Owning files: `Themia.Core/Geometry/*`, `Themia.Core/Model/*`, `Themia.Core/Stor
 Sections, grouped by area (file order below; search for the heading).
 
 - **Foundations.** Geometry model; Rendering; Grid snap aid; Constraints; Defaults & placement; Views & displays; Window layering; Transparency; Ticking; Live widgets and resource use (R6-RESOURCES); Memory; Persistence; Failure rules; Not on this machine (UNAVAILABLE); Clipboard & transfer between displays; No backwards compatibility; Widget modules and the registry (MODULES); The widget kit (KIT); The service layer (SERVICES).
-- **Shell, windows and settings.** Displays (WP2); Screen layouts (LAYOUTS); The edit bar and its pages (EDITBAR-PAGES); Desktop integration and suspend (WP3); Appearance engine (WP1); Notices, resilience and undo (WP4); Widget picker: search (WP5); Multi-select and the placement session (MULTISELECT-PLACEMENT); Widget styles (STYLES); The parts (PARTS); Context menus (R4-MENUS); Views and the view bar (WP8); The Displays and Views pages (R4-NAV, R5-PAGES); Icon picker and showcase views (R4-ICONS); Keyboard lease (WP11); Widget keys (WIDGET-KEYS); Item selection (ITEM-SELECTION); View links (VIEW-LINKS); Keyboard in the shell (SHELL-KEYS); Motion: intros, hyperspace, hacker (WP9-MOTION); Desktop surface drops (WP10-SURFACE); The desktop layer (DESKTOP); Fences on the desktop (FENCES); Repeaters (REPEATER, retired); Windows' desktop parity (PARITY); Opening a widget's app (R7-OPEN, retired); Opening what a widget is about (CARD-OPEN); Shell hooks (PA); Removed widgets (R7-REMOVE); Shell skeleton and shared settings; Ready-made groups, no groups (GROUPS); Shared widget settings: region and updates (SETTINGS-AUDIT); Colours, fonts and uninstall (the settings window, retired); Settings navigation icons (NAV-ICONS, retired); Logging (WP7); Network safety (WP6); The assistants' server (MCP, retired); Localization infrastructure (LOC-INFRA); Microsoft Store package and licensing; Version notes (VERSIONS); Gallery.
+- **Shell, windows and settings.** Displays (WP2); Views on screens (ARRANGEMENT); The edit bar and its pages (EDITBAR-PAGES); Desktop integration and suspend (WP3); Appearance engine (WP1); Notices, resilience and undo (WP4); Widget picker: search (WP5); Multi-select and the placement session (MULTISELECT-PLACEMENT); Widget styles (STYLES); The parts (PARTS); Context menus (R4-MENUS); Views and the view bar (WP8); The Displays and Views pages (R4-NAV, R5-PAGES); Icon picker and showcase views (R4-ICONS); Keyboard lease (WP11); Widget keys (WIDGET-KEYS); Item selection (ITEM-SELECTION); View links (VIEW-LINKS); Keyboard in the shell (SHELL-KEYS); Motion: intros, hyperspace, hacker (WP9-MOTION); Desktop surface drops (WP10-SURFACE); The desktop layer (DESKTOP); Fences on the desktop (FENCES); Repeaters (REPEATER, retired); Windows' desktop parity (PARITY); Opening a widget's app (R7-OPEN, retired); Opening what a widget is about (CARD-OPEN); Shell hooks (PA); Removed widgets (R7-REMOVE); Shell skeleton and shared settings; Ready-made groups, no groups (GROUPS); Shared widget settings: region and updates (SETTINGS-AUDIT); Colours, fonts and uninstall (the settings window, retired); Settings navigation icons (NAV-ICONS, retired); Logging (WP7); Network safety (WP6); The assistants' server (MCP, retired); Localization infrastructure (LOC-INFRA); Microsoft Store package and licensing; Version notes (VERSIONS); Gallery.
 - **Look and layout.** Rows and the card edge; Single metrics (METRICS); Text widgets (TEXTS); Icon widgets (ICONS); Atoms and the universal spacing (ATOMS, retired); Looking like Windows; No card header (HEADERLESS); The widget family: tokens and blocks (FAMILY); Widget sizing (SIZE); Responsive layout (shared foundation); Adding a widget; Layout pass over the ported widgets; Widget polish 1 (POLISH-1); Widget polish 2: leftover parity and layout gaps (POLISH-2); The Set up button (R5-SETUP); One sample day (SAMPLE-DAY).
 - **Accounts and sign-in.** Where account data comes from; Accounts and sign-in.
 - **System widgets.** (The seven meters, the seven detail widgets, the device widgets (Drive, USB stick, Network drive, the drive lists, Bluetooth), Brightness, Mixer, Volume, Music, the Audio visualizer, the three screen-time widgets, Notifications and the Focus session are modules: their sections are their projects' `SPEC.md`; the sections named here keep the hub, the samplers and the rules they share, the SDK's.) System data hub (SYS-HUB); System meters; Meter framework and memory; CPU; Disk and ping; Battery and network; Network and ping; System widgets: GPU, mixer and screen time; Screen time: chart, donut and apps (SCREENTIME-SPLIT); Screen time, habits and the calendar as atoms (ATOMS-OFFICE); GPU and screen time: the whole tile (SYS-P4); System atoms (SYS-ATOMS); System details (SYS-DETAILS); Mixer and Volume (SYS-P5); Power and Bluetooth; Peripheral batteries (DEVICE-BATTERIES); Device and location (DEVICE-AND-LOCATION); Quick-setting toggles (QUICK-TOGGLES); Windows' panels: notifications, focus session, brightness (WINDOWS-PANELS).
@@ -28,24 +28,21 @@ Sections, grouped by area (file order below; search for the heading).
 ## Geometry model
 
 - **[S-01]** A widget's position and size are **fractions of its screen** in memory (`FracRect`), and stored as the
-  whole cells of its layout's grid they are ([S-19601]): `x, y` is the
+  whole cells of its arrangement's grid they are ([S-20890]): `x, y` is the
   top-left corner (below 0 or near 1 for a widget hanging over an edge, [S-6608]), `w, h ∈ (0, 1]`
   the size. `x`/`w` are fractions of screen **width**,
-  `y`/`h` of screen **height** — independent axes, so aspect distortion across screens is accepted,
-  not corrected. "The screen" is the **whole monitor**, taskbar included, never the work area
+  `y`/`h` of screen **height**. "The screen" is the **whole monitor**, taskbar included, never the work area
   ([S-840]).
-- **[S-02]** Geometry is resolution-independent: the same layout opened on a larger screen renders
-  every widget proportionally larger in both position and size. No stored pixel geometry; the stored grid is the
-  layout's own, in whole 10-DIP cells ([S-19620]).
-- **[S-03]** The persisted document is `{ schemaVersion, views, activeViewId, monitorViews, design }` (schema 3). A
-  view is `{ id, name, widgets, layouts }`: its widgets once, each `{ id, config }` and its own look, and its layouts,
-  each `{ grid | design, boxes }`: the grid it belongs to, a screen's (`"grid": { columns, rows }`) or a design's no
-  display has bound yet (`"design": { columns, rows }`), exactly one ([S-19620]), and a box `{ id, column, row, columns,
-  rows }` (whole cells of that grid) for every widget in drawing order ([S-19600], [S-19601]). A read binds the boxes to
-  the widgets and mends, loudly: a box naming no widget of the view goes, a widget's second box in a layout goes (the
-  first is kept), a widget a layout has no box for is placed there by the spread ([S-19606]) from the first layout that
-  has one, else it is laid at its natural size in the free spot nearest the top left, a view without layouts gets one design, a second widget of one id
-  gets an id of its own; and the grids' rows of [S-19620]. A file of schema 1 or 2 is not read ([S-1050]).
+- **[S-02]** Geometry is resolution-independent: the same view opened on a larger screen gives
+  every widget proportionally more cells of that screen's grid, each axis on its own ([S-20891]). No stored pixel geometry; the stored grid is the
+  arrangement's own, in whole 10-DIP cells ([S-19620]).
+- **[S-03]** The persisted document is `{ schemaVersion, views, activeViewId, monitorViews, design }` (schema 4). A
+  view is `{ id, name, widgets, arrangement }`: its widgets once, each `{ id, config }` and its own look, and its one arrangement
+  `{ grid, area, boxes }`: the grid it was made on, how much of it was visible where not all was, and a box `{ id, column, row, columns,
+  rows }` (whole cells of that grid) for every widget in drawing order ([S-19600], [S-20890]). A read binds the boxes to
+  the widgets and mends, loudly: a box naming no widget of the view goes, a widget's second box goes (the
+  first is kept), a widget with no box is laid at its natural size in the free spot nearest the top left, a second widget of one id
+  gets an id of its own; and the grid's rows of [S-19620]. A file of another schema is not read ([S-1050]).
 - **[S-11893]** **One set of rules, one tolerance** (code audit 2026-11-21: six rules for "touching", four for "the same
   rect" and nine tolerances, from none to half a device pixel, so a lasso, a join and a packed icon could disagree about
   one pair of edges). Every geometry rule of Core compares by `Lattice` alone: two values are one edge (`Same`), two
@@ -165,7 +162,7 @@ Sections, grouped by area (file order below; search for the heading).
   (`ScreenMetrics.GridArea`): a widget no larger is never cut at all, a bigger one always leaves that much to see, grab
   and drag back. Pushed further, it slides back just that far, keeping its size; a
   resize stops the moved edge there. The minimum is kept on the **work area**, so nothing can be lost
-  under the taskbar either; an area narrower than it keeps what it can hold. It is cells of the layout's grid, so about
+  under the taskbar either; an area narrower than it keeps what it can hold. It is cells of the screen's grid, so about
   the same DIPs at any display scale. The surface clips the overhang at the work area ([S-851]): the hit
   region, the markers and the painting stop there. One surface per display ([S-21], [S-23]) means a widget
   hanging over the edge **towards a neighbouring monitor is clipped at its own monitor's edge** and not
@@ -2658,8 +2655,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   with what goes with it, in place in its card, [S-2351]; greyed on the last view, [S-12]) and the grip ([S-901]: dragged or Ctrl+Up / Down,
   `AppHost.ReorderView`). Opened: **Name** (a text box, `ViewOps.Rename`, [S-1707]), **Icon** (the icon picker, its
   default the initials, [S-903]), **Colour** ([S-3810]), **Desktop icons** (All, Chosen, None; while Chosen the list of
-  the desktop's items to tick, [S-5529]), then its **Layouts** (each saved layout with Delete and Remake from, and the
-  previews connected displays show, [S-19611], [S-20336]); Fit to this display is gone ([S-19350] retired 2026-12-16). Then **Add a
+  the desktop's items to tick, [S-5529]), nothing about screen sizes ([S-20890]). Then **Add a
   view** ([S-1065]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
   (`view:<id>/name`).
 - **[S-2314]** **Display** (Karpo's Displays, `DisplayThing`): under **Displays** every connected display in Windows'
@@ -2748,8 +2744,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   16 icon, 8, its words in Body, 12; no fill or rim until pointed at); 8, a 1-DIP hairline 20 tall, 8
   (drawn only while something is selected, its room always kept); the **selection's room**, 256 DIPs
   always kept ([S-2324]); a 16 gutter; the **problems' room** (a 40 icon button while there are
-  problems; Themia keeps no standing list of them yet, so the room stays empty); 4; the **open layout's words** (its glyph
-  and name in the secondary colour, laid as an entry, never a button, [S-19611]); 4; the **Widget gallery**'s button (40,
+  problems; Themia keeps no standing list of them yet, so the room stays empty); 4; the **Widget gallery**'s button (40,
   its icon alone, [S-14910]); 4; **Add widget**
   ([S-3501]; a command bar's button as the entries, no fill nor rim until pointed at, as Karpo's "+ Add", its §575;
   owner, 2026-11-19: "the individual settings components between karpo and themia should bascially be the same ...
@@ -2785,7 +2780,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   `SettingsMenuTests.S2330_nothing_keeps_`, `DragPipelineTests.S2008_a_move_goes_`, `AppStateStoreTests.S1050_a_keep_apart_`.
 - **[S-2321]** The entry whose flyout is open is lit: the subtle fill and the accent's 16 × 3 pill at
   its foot. Each entry's words are its tooltip and its name.
-- **[S-2322]** On a display too narrow for the bar the open layout's words go first ([S-19611]); then the pages' entries
+- **[S-2322]** On a display too narrow for the bar the pages' entries
   show their **icon alone** (40 wide, their words the tooltip); then the selection's room narrows, never under 40.
 - **[S-2323]** The divider stands between the pages and the selection only while something is selected.
 - **[S-2324]** The selection's entry in its room (`EditBarLayout.Fit`): its natural width, cut short with
@@ -2876,10 +2871,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   name saying so. A command as the view bar's chip; which view a display shows is the Display page's setting ([S-2314]).
   Test `ViewsMenuTests.S20334_`.
 - **[S-20335]** A view's **Icon** row has no icon in the icon column, which Name leaves empty (inside its card Colour too, [S-20503]): the chosen icon stands at its end.
-- **[S-20336]** **Layouts is a section of the view's card**: its row says the one layout's name, or how many there are, and opens in the
-  card on them; a layout that can be remade from another has a command for each, "Remake from 2,560 × 1,440", a step in
-  under it, never a choice with nothing chosen. A design has no layout and no section. Test `ViewsMenuTests.S20336_`. A tool
-  that asks first inside an opened card leaves the card open (`PartField`).
+- **[S-20336]** *(Retired 2026-12-23, WR-159, by [S-20890]: a view has no layouts to list)* **Layouts is a section of the view's card.**
 - **[S-20337]** **Every way to add an account is one kind of row**: a card named for its provider or server, what it brings under its
   name, opening on its way in: the browser's sign-in a row with its command ("Sign in with the browser", "Sign in with a code"), a
   form its fields; where a provider has a pasted token beside another way, **Paste a token** opens in the card on its form.
@@ -6174,9 +6166,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   and Max and lands on the grid's nearest line between, one cell at a time on every axis ([S-14500])
   (`GridGeometry.Settle(…, limits)`); a fixed axis does not move. Shift+arrows obey the same, a press
   one cell (`KeyboardNudge.Resize(…, limits)`).
-- **[S-2446]** **Layout on any display.** Geometry stays fractions of the layout a display shows, the screen of its
-  grid ([S-01], [S-02], [S-19601]); a display draws the layout of its own size, or a preview of one, at zoom 1 ([S-19602],
-  until 2026-12-16 one layout stretched over every display), so the sizing is counted in the layout's DIPs on every display. Where the stored rect comes out outside
+- **[S-2446]** **Layout on any display.** Geometry is fractions of the screen of the arrangement a display shows
+  ([S-01], [S-02]): the view's own, or it scaled to the display ([S-20891]), at zoom 1 ([S-19602]), so the sizing is counted in the display's own DIPs. Where the stored rect comes out outside
   the sizing there (a changed config, a hand-edited file), the card is painted in the stored rect fitted into the sizing, anchored at
   its top-left, then kept in reach as any rect
   ([S-09]) (`SizeFit.Shown`, in `PositionCard`; the card's `LiveRect` is that box, so
@@ -7958,7 +7949,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   Appearance preview, the style picker) draws from its own corner. Chrome (the edit bar, flyouts, notices) stays in the
   display's own DIPs (`GridGeometry.AllowedDips` adds the origin).
 - **[S-19300]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]; a layout is keyed by its grid, [S-19601].)* **A view remembers the screen it was made on** (owner, 2026-12-13: "i would like them to actually stretch
-  or the whole screen / grid to scale"): since 2026-12-16 ([S-19620]) the screen of its layout's grid
+  or the whole screen / grid to scale"): since 2026-12-16 ([S-19620]) the screen of its grid
   (`ViewLayout.Screen`: columns × 10 by rows × 10 DIPs; `"grid"` in the file), until then its size in DIPs (`madeOn`).
   Its widgets' fractions are of that screen, its grid the one that screen has. A design (a layout no display has bound,
   `"design"`) is "not made on any yet"; a grid of no or of an absurd size is read as a design, loudly ([S-19620]), never
@@ -8150,226 +8141,102 @@ compatibility, by decision); its ~1 s work-area self-heal sweep ([DW-04]), which
 [S-848]'s messages plus [S-849]'s check on every pass; its adoption sequence counter ([MI-07]): the
 pass runs synchronously on the UI thread, so there is no await for an older adoption to win across.
 
-## Screen layouts (LAYOUTS)
+## Views on screens (ARRANGEMENT)
 
-**Being built (2026-12-16).** These rules replace the stretch ([S-19300]..[S-19355], WR-88, retired 2026-12-16) and are
-built in stages; an entry not built yet says "(planned)"; an entry
-without it is built. The owner's
-words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied to a screen resolution / screen size";
-"the different layouts for the different sizes should basically just hold the widgets positions and sizes, thats it.").
+A view has one arrangement, and a screen of another size shows it scaled, every widget on that screen's grid (WR-159, owner,
+2026-12-23: "after that we also dont need the adaptive size system with the layouts anymore, throw all of it out. when you scale to
+a screen it should be tried so that the grid still aligns with all the widgets."). It replaced one layout per screen size
+(2026-12-16 to 2026-12-23, WR-93..WR-96, WR-98; its entries below are retired). WR-97 stays: nothing stands off the grid.
 
-- **[S-19600]** **A view owns its widgets; a layout holds their boxes** (WR-94). Which widgets a view has,
-  each one's config and its own look (background, scale, alignment) are the view's, stored once. A layout is one box a
-  widget (position and size) and their drawing order, and nothing else. Every layout of a view holds every widget of the
-  view. Built 2026-12-16: `ViewState.Widgets` (the shared `ViewWidget`: id, config, look) and `ViewState.Layouts`
-  (`ViewLayout`: a `WidgetInstance` per widget, its box and the drawing order); `ViewState.CheckInvariants` holds them
-  together. Where a rule has no display to decide by and means the first saved layout on purpose it says so once,
-  `ViewState.FirstLayout` (a widget's page with no display, a setting's first holder, a reconcile's spot of no display,
-  a scratch view of one layout a render or check builds, `ScratchViews`). Tests `ViewInvariantsTests`, `LayoutsRestoreTests`.
-- **[S-19601]** **One layout per screen size.** The key is the display's size as Windows scales it (physical
-  pixels over the display's scale, DIPs) counted in grid cells ([S-19621]): 3840 × 2160 at 150 % and 2560 × 1440 at
-  100 % are one size and share a layout. Built 2026-12-16: a layout's key is its grid (`ViewLayout.Grid`, a `GridSpace` of
-  columns and rows; `"grid"` in the file), which replaced the made-on screen everywhere (its screen is columns × 10 by
-  rows × 10 DIPs, `ViewLayout.Screen`); a box is stored as whole cells of it (`StoredBox`: column, row,
-  columns, rows; `LayoutGrids.Cells`), in memory a fraction of that screen on its lines; a restore reuses a layout by its
-  view and its grid (`ArrangementReuse`); the undo snapshot holds the grid (`LayoutBoxes`). Built 2026-12-16 (stage 3d):
-  a display's key is `SurfaceMetrics.Grid`, its own size in DIPs in whole cells; it shows the view's saved layout of that
-  grid (`LayoutScreens.Shows`: the view's, bound, the same grid) or a preview ([S-19603]); displays of one size showing one
-  view share one layout. Tests `LayoutRefitTests.S19605_each_layout_takes_its_metrics_by_the_one_rule`,
-  `LayoutPreviewTests.S19603_`. The taskbar and docks are not part of the key ([S-19100] and [S-855] hold as
-  they are), nor is Themia's own widget scale of a display ([S-850]; the builder's default, told to the owner
-  2026-12-16).
-- **[S-19602]** **Nothing is stretched** (WR-93). Every display draws a layout at zoom 1 on square cells;
-  a card is only ever drawn at a size a gesture on that grid could give it. No made-on screen, no stretched cells, no
-  "Fit to this display". Built 2026-12-16: a display draws the layout the host gives it (`AppHost.ShownLayout`: the saved
-  layout of its grid, else the preview `LayoutPreviews.Shown` holds for that view and grid), at zoom 1; the made-on
-  screen (`GridGeometry.ViewScreen`), the zoom and the stretched cells (`ScreenMetrics.Shown`, `Zoom`, `StretchAcross`,
-  `StretchDown`, `Ratios`, `DisplayLayout`), the card's zoom, `--cells`, `--check screen-fit`, a scene's `madeOn` and Fit
-  to this display are gone. A preview is never stored: it is refreshed in place after every successful write and every
-  display pass (`LayoutPreviews.Refresh`, the same objects while the widgets stay, so no card is rebuilt; a card is kept
-  for another placement of its widget, `WidgetLiveness.Reconcile`, `WidgetCard.Rebind`), and no settle runs on it. The
-  item grid's own stretch (`ItemGrid.Stretch`, `Across`, `Down`, `Kept`, `WidgetArea.StretchAcross`/`Down`,
-  `IGridCellHost.CellStretch`) went the same day: a grid has one pitch. Tests `LayoutPreviewTests.S19602_`, `WidgetLivenessTests.S19602_`.
-- **[S-19603]** **A screen size with no layout shows a preview**, made from the nearest saved layout of the
-  view (the same shape first, then the closest size) by the fit (`LayoutFit`: each block keeps its relative
-  place, each widget fitted to its kind's sizing on that grid, touching cards as one block, none overlapping that did
-  not; a block that stood wholly on its source's screen stands wholly inside the new screen's area, one hung over an
-  edge hangs over it by as many cells, never more). A preview is not stored; it is made the same way each time it is shown and follows its source.
-  Built 2026-12-16: the source is `LayoutPreviews.Source` (the same aspect within about 1 %, then the smallest
-  |ln(area ratio)|, then the earliest saved); the fit is `LayoutFit.Derive` (cards by `LayoutFit.Lay`: `GridFit.Layout` per
-  block of touching cards; then, owner's review 2026-12-16, `BlockGeometry.Keep`: a block that stood wholly inside its
-  source's screen (its own grid's, all of it) is held wholly inside the target's area on the grid (`ScreenMetrics.GridArea`)
-  wherever it fits, moved back by whole cells the shortest way, a block larger than the area at its left or top, as a
-  placement's held sides are; a block that hung over an edge in the source hangs over the same edge by the same cells,
-  never more (where it hung, before, the block kept only the visible minimum and a block near the right or the foot whose
-  cards stopped at their least size hung over the edge); two blocks that come to overlap laid as one; a fence laid at
-  whole icon boxes inside its block's fit (`FenceCells.Pitches` into `GridFit.Layout`: its own size the nearest whole
-  boxes, the size it is laid at the most whole boxes its place holds), so the shared edges and the overlap rule see the box
-  it ends with (before, 2026-12-16, it was put on whole boxes after the fit and could grow over a neighbour: two fences four
-  rows apart on 136 x 76 overlapped by 11 columns and 3 rows on 109 x 61); free icons by
-  `DesktopGrid.Rescale` round the cards; a fence's icons at its corner, then `DesktopFences.Lay`, whose snap finds the
-  fences already whole); the same grid, or no usable screen, copies the boxes. Tests `LayoutPreviewTests.S19603_` (two
-  fences, a card at a fence's foot and side, a sweep of fences and cards over five grids).
-- **[S-19604]** **The first edit on a preview saves it** as that screen size's own layout: the whole preview
-  with the edit, one undo step. Built 2026-12-16: every geometry write resolves its layout inside its `Mutate` through
-  `AppHost.EditLayout(view, surface)`: the saved layout the display shows, or the preview object adopted
-  (`LayoutPreviews.Adopt`: added to the view as it is, so the edit stands on it); the adoption and the edit are one undo
-  step, whose undo removes that layout alone ([S-19612]); a write that throws takes the adoption back
-  (`LayoutPreviews.Settle`). A surface that may not write ([S-854]) gets none, and a view still a design waits for its
-  seed ([S-19613]). The paths: a move, a grip or frame resize, a nudge, a block resize, a held arrow's run
-  (`AppHost.Land`); a placement on the display (a new widget, a paste, a gallery drop, a ready-made group, the landing
-  of a hand-off: `WidgetTransfer.ApplyPlacement`'s layout); Sort by and Auto arrange; a desk drop and a fence's move
-  (`DesktopFences.Land`); `PlaceInFence`; a fence made by a right-drag or from the selection; the lassoed area's widget;
-  the drawing order; a drop at a point on the display (a file dropped from outside, a paste, New › or a paste shortcut at
-  a point: an arrival whose `DesktopLandingSpot` carries the display's grid) saves that display's preview and lands at
-  the drop there, the other layouts at their arrival spot, in the drop's step where it is one ([S-13102];
-  `DesktopReconcile.Apply`'s `layoutOf`, the host's `DropLayout`, only on a read of the desktop, never an undo's
-  reconcile). Never an adoption: a delete, a config or look change, the system's settles, an arrival with no spot (a
-  file that appears by itself), a display change. In a Debug build a write that changed a preview's boxes without adopting it is taken back
-  and logged as an error naming its path (`AppHost.GuardPreviews`, `LayoutPreviews.Moved`). Tests
-  `LayoutAdoptionTests.S19604_` (one per path), `LayoutPreviewTests.S19604_`, `DesktopLayoutsTests.S19604_`.
-- **[S-19605]** **A saved layout changes in three ways only:** a gesture or command on a display of its
-  size; a widget added anywhere ([S-19606]); a widget deleted anywhere ([S-19607]). No config change
-  writes a rect ([S-20068]; until 2026-12-23 one refitted the card on every layout). What writes geometry takes each layout's
-  metrics by one rule (`LayoutScreens.Of`: a layout a display shows on that display's
-  and its widget scale, waiting while they have not settled, [S-854]; one no display shows on its own grid's screen at
-  scale 1, always settled); every result is whole cells of its layout. Built 2026-12-16 (stage 3d): a gesture
-  writes the layout of its display's size alone ([S-19604]); geometry written for a layout no display shows is written on
-  its own grid's screen (`LayoutScreens.WriteScreen`; the arrivals' `DesktopArrivals.On`, `DesktopViews.Fill`,
-  `DesktopFences.LayFree`/`LetGo`, `DesktopArrivals.StandFree`, `DesktopDisplays.Apply` take the host's metrics). Tests
-  `LayoutRefitTests.S19605_`, `SettledMetricsTests.S19605_`.
-- **[S-19606]** **A widget added on one layout is placed on every saved layout** (WR-95: "it should place it
-  everywhere, just approximate"): about the same relative place, on that layout's grid, fitted to its sizing there, moved
-  to the nearest free room, never out of reach. Built 2026-12-16 (`LayoutSpread.Boxes`): on each other layout the block
-  that was placed (a widget, a ready-made group, a paste of several, a gallery drop) keeps its corner's place as a
-  fraction of the layout it was placed on, on the nearest lines, and each widget its size in cells (a cell is 10 DIP
-  everywhere, [S-19621]) and its offset in cells from that corner; the block is fitted to each kind's sizing as one
-  (`GridFit.Layout`: touching widgets still touch; a desktop icon keeps its cells) on the layout's metrics
-  (`LayoutScreens.Of`: the display's that shows it and its widget scale, [S-850]; shown nowhere, or on a display not
-  settled yet, its own grid's screen at scale 1), landed as a placed block (`BlockGeometry.PlaceAt`/`Land`: on the
-  lines, in reach, clear of the taskbars), then moved whole to the nearest free room where it overlaps a widget there
-  (`DesktopGrid.NearestFree`; none free: it stays, overlapping); every box whole cells. The one way a widget joins a view
-  is `ViewState.Add(block, the layout it was placed on, the layouts' metrics)`, so every layout places every widget: a
-  new widget, a gallery drop, a ready-made group, a lassoed area's widget, a fence made, an icon dropped from another
-  view and a paste land through it ([S-75]); copies pasted into their originals' view stand by the originals on each other
-  layout as they do where they were pasted (the same offset in cells), anything else at its relative place; a move inside
-  one view moves on the layout it lands on alone ([S-1590]). A file's layout that misses a widget gets it by the spread
-  from the first layout that has a box for it ([S-03]). A desktop icon is not spread: it arrives on each layout by the
-  arrival rule ([S-19610]). Tests `LayoutSpreadTests.S19606_`, `ViewInvariantsTests.S19606_`,
-  `LayoutsFileTests.S19606_`.
-- **[S-19607]** **A widget deleted is deleted from every layout** (WR-96). Its undo brings it back on each
-  layout at the box it had there. Built 2026-12-16: a delete, a cut pasted into another view and a drag handed to a
-  display showing another view take the widget out of every layout of its view (`ViewState.Remove`/`RemoveAll`); one
-  undo step puts it back on each layout at its box and its place in that layout's drawing order, and redo takes it out
-  again (the snapshot holds every layout's boxes, [S-884]). Tests `LayoutSpreadTests.S19607_`.
-- **[S-19608]** **A display that changes size, scale or resolution writes nothing.** It shows the layout of
-  its new size, or a preview; when the old size returns, the old layout is shown exactly as it was stored (a game that
-  switches the resolution, a dock's first low mode, mirror mode, a remote session). Built 2026-12-16: the display pass
-  refreshes the previews and writes nothing for a size (`AppHost.ReconcileDisplays`); the desktop's stand-ins settle the
-  saved layouts the displays show and skip a preview (`DesktopDisplays.Plan`). The grid-lock check ([S-19623]) changes a
-  stand-in's resolution and back, its scale and back, takes one away and brings it back, and compares the written state
-  byte for byte.
-- **[S-19609]** **One view on several displays:** displays of one size show one layout (the shared work area
-  of [S-855] and [S-19101] counts among them alone); displays of different sizes each show their own. Built 2026-12-16:
-  `AppHost.SharedLayout` counts the work area over the displays of that view and grid alone. The grid-lock check
-  ([S-19623]) shows one view on two stand-ins of one size (one layout, an edit on one painted on the other at once) and
-  on two of other sizes (each a preview; showing stores nothing; the first edit stores exactly that layout).
-- **[S-19610]** **Desktop icons and fences:** an icon widget's cell and a fence's box are per layout; which
-  icons a view shows ([S-5525]) and what a fence holds ([S-13000]) are the view's. A desktop item that arrives gets a
-  cell on every saved layout at once (WR-95, for icons), by the arrival rule ([S-5520]) on that layout's grid; on the
-  display it was dropped on, at the drop. A fence rolled up keeps its open box in the layout, never a height in its config
-  (built 2026-12-16, [S-13012]: `RolledUp` is the view's, every layout keeps its open box and the fence stands in that box's
-  title rows, `FenceCells.Standing`). Built 2026-12-16: an icon that joins a view (an arrival of the reconcile, a fill
-  of a view set to All, a stand-in, an icon a fence lets go of) gets a spot on every layout by the arrival rule on that
-  layout's screen (`DesktopArrivals`: the display's that shows it, else its own grid's screen, [S-19605]), one room per
-  layout for the whole change so two arrivals never share a spot: the layout a drop names at the drop point (the saved
-  layout of the spot's grid, whichever layout is first; a display showing a preview saves it for the drop, [S-19604];
-  none that may write: the first free spot everywhere), every other at its first free spot; a layout with no free spot gives it the relative place of its cell on the first layout that had
-  one (overlapping, as widgets may); no layout with room leaves it unplaced, as before. An icon that joins into a fence
-  (a fence's rules, a drop on it, `MoveIn`) stands at that fence's corner on every layout and each layout's fence lays it
-  on its cell there (`AppHost.LayFences` lays every layout, one no display shows on its own grid's screen). Moved out of
-  its fence on one layout (`DesktopFences.Land`), the icon is free on every layout: on the others it leaves that fence's
-  cell for the first free spot by the arrival rule (`DesktopArrivals.StandFree`). Auto arrange packs the layouts the
-  displays show and leaves another layout's icons where they are (`DesktopGrid.Packs`); the work-area settles walk the
-  layouts the displays show (`WorkAreaSettle.LayoutsShown`, by `LayoutScreens.Shows`). A stand-in's record names the layout
-  it was given on by its grid (`DesktopFallback.Columns`, `Rows`): moved off its cell there it is the user's own, a move on
-  another layout does not count; a record of a layout its view does not have is dropped loudly at load. The undo snapshot
-  holds every layout's boxes and the fences' items ([S-884]). Tests `DesktopLayoutsTests.S19610_`,
-  `DesktopEdgeTests.S5560_stand_in_records_are_repaired_at_load`.
-- **[S-19611]** **The edit bar names the layout that is open** (its size, or "Preview from" and the source's
-  size); a view's card on the Views page lists its layouts, each with Delete and "Remake from …". A layout is never
-  deleted by itself. Built 2026-12-16 (the words and places are the builder's defaults, told to the owner as easy to
-  change; every word is a `settingsPages.layouts.*` key): a layout's **name** is its size in DIPs, its grid's columns × 10
-  by rows × 10, the numbers through `LocaleFormat` as the Display page writes a display's size ("2,560 × 1,440",
-  `LayoutNames.Of`); a design has none and is not listed. The **edit bar** says, for the display it is on, which layout is
-  open (`LayoutNames.Status`, `EditBarState.Layout`): the layout's name, or "Preview from 2,560 × 1,440"; its glyph (a
-  display, or Preview's page for a preview) and words in the secondary colour between the problems' room and Add widget, laid as an entry
-  (`BarPartKind.Layout`), never a button; its tooltip says what it means ("This screen size has its own layout"; "This
-  screen size has no layout of its own yet. It shows one made from 2,560 × 1,440; your first change here saves it.").
-  Where the bar does not fit, these words go first ([S-2322]). A view's card on the **Views page** holds the section
-  **Layouts** last ([S-20336], `ViewsMenu`, keys `view:<id>/layouts/<cols>x<rows>`): one row per saved layout
-  in the view's order (the order they were saved in), its name and under it which connected displays show it now ("Shown
-  on DELL U2723QE at 3,840 × 2,160", each by its name and resolution as the Display page says them; "No connected display
-  has this size"), **Delete** at its end (asked first in place in the card, [S-2351], as a view's Delete; not offered on a
-  view's only layout), and under it a command **Remake from <size>** for each of the view's other saved layouts; then a row without commands for each size a connected display shows a preview of it at ("1,360 ×
-  760 · Preview from 1,920 × 1,080"); a design has no layout, so no section.
-  The host's commands (`AppHost.DeleteLayout`, `AppHost.RemakeLayout` over `LayoutCommands.Delete` and `.Remake`) are one
-  change each (`Mutate`, one undo step: Ctrl+Z brings a deleted layout back with its boxes and drawing order); a display
-  of a deleted layout's size then shows a preview; a remade layout takes the fit from the other (`LayoutFit.Derive` on its
-  own metrics, `LayoutMetricsOf`), its placements kept. A view's layouts lose one only by that Delete
-  (`ViewState.RemoveLayout`, never a view's last), an undo or a change taken back, and the file's read
-  (`ViewState.Arrange`). Tests `ViewsMenuTests.S19611_`, `EditBarLayoutTests.S19611_`, `LayoutCommandsTests.S19611_`,
-  `LayoutDeleteGuardTests.S19611_`; through a real host with a display showing the layout changed, the grid-lock check
-  ([S-19623]: a delete, its undo and redo, a first edit on the preview it leaves, the refusals, a delete of a layout no
-  display shows, a remake and its undo).
-- **[S-19612]** **One undo history; a step restores what it changed:** a gesture's step the layout it was
-  made on, a step that adds or deletes a widget every layout. Ctrl+Z takes back the newest step wherever it was made
-  ([S-884]). A duplicate or an import of a view copies all its layouts. Built 2026-12-16: a duplicate copies every layout
-  whole through the old ids' new ones (its grid or design mark, each box, the drawing order; `ViewOps.Duplicate`, [S-900],
-  tests `LayoutSpreadTests.S19612_`). Built 2026-12-16, the scope: a step holds the arrangement before and after it
-  (`StepShapes`); an undo writes the before-values of exactly what differs between the two onto the arrangement as it is
-  now, a redo the after-values (`StepShapes.Scoped`, then the one restore of [S-884], objects reused by their keys): which
-  views and their order, a view's name, icon, colour and desktop icons, each widget's membership and own look (a fence's
-  items with it, [S-13010]), and per layout its grid, each widget's box and the drawing order. What the system changed
-  since without a step (an arrival, a settle, a refit, on that layout or another) stays; with nothing changed since, an
-  undo is the whole before-snapshot as it was. A delete's undo puts the widget back on every layout at its box and place,
-  an add's undo takes it off every layout, a move into a fence comes back with the fence's items and the icon's boxes on
-  every layout the step laid. Tests `LayoutsUndoTests.S19612_`.
-- **[S-19613]** **A ready-made view is made for the first screen that shows it** (WR-98: "Yes, for its
-  screen"). The first-run views (`FirstRunDesktop`) are a design on 256 x 144 cells, bound to no screen size. At such a
-  view's first show on settled metrics ([S-854]) it is fitted to that display's grid by the preview's rule ([S-19603])
-  and stored as its one layout; no layout of the design's size is kept. It is the one write a display causes
-  ([S-19608]), once a view: a view not shown at the first start is bound when it is first shown. Shown on several
-  displays at once, it takes the display [S-19301] took (the primary when it shows the view, else the first surface);
-  the others show a preview. A new empty view's one layout is the size of the display it was made on. Built 2026-12-16:
-  `LayoutSeed.Bind` (run in every mutation's settle and before an edit resolves its layout), the display by
-  `LayoutSeed.Of`, the fit by `LayoutFit.Bind` (the boxes kept where the grid is the design's own); it replaced
-  `ViewScreens.Assign`/`Waits`. Tests `LayoutPreviewTests.S19613_`, `LayoutGridTests.S19613_`, `LayoutGridTests.S19620_`.
-  `Themia.exe --render layouts <outDir> [--displays WxH@scale,..]` (Debug, `LayoutsRender`) draws the ready-made views as a
-  new PC stores them on common screens, with `layouts.json` (each widget's cells, wholly inside the area or not), to look at the fit.
+- **[S-20890]** **One arrangement a view** (`ViewState.Design`, an `Arrangement`): a box a widget in whole cells, their drawing order, the
+  grid it was made on (`Grid`, columns and rows of 10-DIP cells, [S-19621]) and how much of that grid was visible (`Area`: what lies past it was
+  behind a taskbar). The file (schema 4) holds it as the view's `"arrangement": { grid: { columns, rows }, area?: { columns, rows },
+  boxes: [{ id, column, row, columns, rows }] }`, `area` only where a taskbar took cells. Only its own schema is read
+  ([S-1050]). A ready-made view is made on 256 x 144 cells (`Arrangement.DesignGrid`, [S-893]), a new empty view on the grid of the display it is
+  made on, and an empty view takes the grid of the display its first widget is placed on. Tests `ArrangementFileTests.S20890_`, `ViewInvariantsTests.S20890_`.
+- **[S-20891]** **Shown on a screen of another size, the arrangement is scaled to it** (`ArrangementScale.Boxes`, `ArrangementScaling.Derive`): a
+  cell stays 10 DIP and nothing is zoomed; a widget gets more or fewer cells. Each axis is scaled on its own, over the visible part of
+  the one screen onto that of the other, and what is scaled is **lines**, not boxes: every edge at one line is one line there too. On a
+  screen of the same grid the boxes are the stored ones, exactly; on an axis of as many cells that axis is. A desktop icon keeps
+  its size, and icons that stand together keep their places to each other while the cards make room beside them; a rolled-up head keeps its height, its open box scaled for when it
+  unrolls; a fence is scaled as any widget, on whole cells, never held to whole icon boxes, and lays its icons in what it got
+  ([S-13040]). Pure and deterministic. Tests `ArrangementScaleTests.S20891_`, `ScaledArrangementsTests.S20891_`.
+- **[S-20892]** **What the scale keeps**, in this order, as far as the screen has the cells: everything inside the screen and what was flush
+  with an edge flush; each widget's least size ([S-20600]); the order of the lines, so nothing comes over anything it did not lie over;
+  a cell of room where widgets had room between them. Widgets that met always meet. Among all whole lines that keep these it takes those whose
+  farthest line is nearest its scaled place (`AxisScale`). Then equal gaps of up to four cells and equal sizes stay
+  equal where no line goes more than a cell and a half from its place for it; where one would, one of them is a cell larger than another. A widget
+  hung over an edge hangs over it there, its visible minimum kept ([S-6608]). Tests `ArrangementScaleTests.S20892_`.
+- **[S-20893]** **Coarse to fine and back is the same arrangement**: scaled to a finer screen and from there to the first, every widget
+  stands where it stood (`AxisScale.Map` checks a grown axis against its way back and takes the even form only where that holds). So
+  an arrangement edited on a finer screen, and the edit put back, shows on the coarse one as before. Showing never stores, so
+  looking at a view on any screen is the identity in any case. One exception: an icon keeps its size on every screen, so where icons and
+  cards stand close, a few in a thousand edited there and back come back one or two cells off. Tests `ArrangementScaleTests.S20893_`,
+  `ScaledArrangementsTests.S20893_` (cards exact; with icons at most one run in a hundred, two cells at the most).
+- **[S-20894]** **A screen too small for it all**: the least sizes win over the gaps, and then over the order: a widget keeps its least size inside
+  the screen and may lie over another, rather than leave the screen. An icon with no room where it would stand takes the nearest free cells
+  in reading order; with none free it stays, inside the screen, over what is there. Tests `ArrangementScaleTests.S20894_`.
+- **[S-20895]** **An edit lands on the screen it is made on, exactly, and moves nothing else there** (`ArrangementScaling.WriteBack`). A change
+  works on the view as the display shows it (`AppHost.EditArrangement`, `ScaledArrangements.Open`; a change that names no display on the
+  design, or on what the first display shows where none is of its grid) and goes into the one arrangement in the same step. On an axis on
+  which that screen has at least the design's cells the design takes that screen's grid and the boxes shown: nothing is lost
+  ([S-20893]). On a coarser axis the design keeps its finer grid and every line the change left alone; a line it moved takes the design
+  line of what it meets there now, else its scaled place; what that shows there is checked and corrected, and where no design on the
+  finer grid shows the edit exactly, the design moves to that screen's grid whole, its finer places given up. So the design's grid is the finest it was edited on, but
+  for that last case. The other displays follow at once and may shift by a cell. A write that moves a
+  scaled arrangement without asking for it is taken back and logged in a Debug build (`AppHost.GuardScaled`). Tests `ScaledArrangementsTests.S20895_`
+  (1,200 random arrangements, displays and edits).
+- **[S-20896]** **A scaled arrangement is held and never stored** (`ScaledArrangements`): one a view and grid, so displays of one size share it; it follows its
+  design in place after every change (a card keeps its placement, `WidgetLiveness.Reconcile`, `WidgetCard.Rebind`) and goes when no display
+  shows it. **A display that changes size, scale or resolution, comes or goes writes nothing.** A taskbar or dock that hides and comes back moves
+  nothing on a scaled display: the least area seen is kept ([S-19100]). What was scaled before a display's metrics settled ([S-854]) is
+  scaled again on the real ones before anything is settled or written (until then the first change stored widgets moved off a taskbar
+  the first metrics did not know). Tests `ScaledArrangementsTests.S20896_`, `.S20891_`.
+- **[S-20897]** **An undo puts back the arrangement with its grid** ([S-19612]): an edit on a finer screen that moved the design to that grid is taken back whole. Tests
+  `ArrangementUndoTests.S20897_`.
+- **[S-20898]** **To look at it**: `Themia.exe --render scaled <outDir> [--displays WxH,..]` (Debug, `ScaledRender`) draws Home, Work and a sample desktop as
+  displays of seven sizes show them: the real cards with the grid over them, and a sheet a view with every display beside the design,
+  each box named with its cells, a kept seam green, a lost one red, what is off its cells, outside or over another outlined red; it fails
+  where showing stored anything. `--check displays` shows a view on a coarser and a finer stand-in display: nothing stored, every card
+  painted on its display's grid lines, a widget dropped there exactly where it was let go with nothing else moved, one undo, the
+  display gone with nothing stored.
+- **[S-20899]** **Nothing of the layouts per screen size is left**: `OneArrangementGuardTests.S20899_` fails on the names of its types, commands and strings.
+- **[S-19600]** **A view owns its widgets; its arrangement holds their boxes.** Which widgets a view has, each one's config and its own look
+  (background, scale, alignment) are the view's, stored once (`ViewState.Widgets`, the shared `ViewWidget`). The arrangement is one box a
+  widget and their drawing order, and nothing else ([S-20890]); one scaled from it shares the same widgets. `ViewState.CheckInvariants` holds them together. Tests `ViewInvariantsTests.S19600_`.
+- **[S-19601]** *(Retired 2026-12-23, WR-159, by [S-20890]: one arrangement a view)* **One layout per screen size.**
+- **[S-19602]** **Nothing is stretched.** Every display draws at zoom 1 on square cells of 10 DIP; a card is only ever drawn at a size a
+  gesture on that grid could give it. There is no made-on screen's zoom, no stretched cell and no "Fit to this display"; the item grid has one pitch. A view of another screen's size gets
+  more or fewer cells ([S-20891]). Tests `WidgetLivenessTests.S19602_`.
+- **[S-19603]** *(Retired 2026-12-23, WR-159, by [S-20891]: every other screen shows the one arrangement scaled)* **A screen size with no layout shows a preview.**
+- **[S-19604]** *(Retired 2026-12-23, WR-159, by [S-20895]: an edit goes into the one arrangement)* **The first edit on a preview saves it.**
+- **[S-19605]** **The arrangement changes by the user's gestures and commands, a widget added and a widget deleted, and by nothing else**; no config
+  change writes a rect ([S-20068]). What writes geometry takes the metrics by one rule (`ArrangementScreens.Of`): the display's that shows it, with its widget
+  scale, waiting while they have not settled ([S-854]); with no display showing it, its own grid's screen at scale 1. Every result is whole cells. Tests `SettledMetricsTests.S19605_`.
+- **[S-19606]** *(Retired 2026-12-23, WR-159, by [S-20895]: it is placed once and shown everywhere)* **A widget added on one layout is placed on every saved layout.**
+- **[S-19607]** *(Retired 2026-12-23, WR-159, by [S-20890]: there is one arrangement to delete it from)* **A widget deleted is deleted from every layout.**
+- **[S-19608]** *(Retired 2026-12-23, WR-159, by [S-20896], which keeps the rule)* **A display that changes size, scale or resolution writes nothing.**
+- **[S-19609]** *(Retired 2026-12-23, WR-159, by [S-20896]: displays of one size share what they show, and the work area they share ([S-855], [S-19101]) counts among them alone)* **One view on several displays: each size its own layout.**
+- **[S-19610]** **Desktop icons and fences**: an icon's cell and a fence's box are the arrangement's; which icons a view shows ([S-5525]) and
+  what a fence holds ([S-13000]) are the view's. An item that arrives gets a cell by the arrival rule ([S-5520]) on the screen the view is worked
+  on ([S-20895]), at the drop on the display it was dropped on; with no free spot it is left unplaced. An icon that joins into a fence stands at the fence's corner and
+  the fence lays it (`AppHost.LayFences`). Moved out of its fence it is free. A fence rolled up keeps its open box in the arrangement, never a height
+  in its config ([S-13012]). A stand-in's record names its cell on the design (`DesktopFallback`) and follows it when the design moves to another grid; one the user moved is
+  his own. Tests `FenceGridTests.S13012_`, `DesktopEdgeTests.S5560_`, `ScaledArrangementsTests.S5560_`.
+- **[S-19611]** *(Retired 2026-12-23, WR-159, by [S-20890]: there is one, with nothing to name, delete or remake)* **The edit bar names the layout that is open, and a view's card lists its layouts.**
+- **[S-19612]** **One undo history; a step restores what it changed.** Ctrl+Z takes back the newest step wherever it was made ([S-884]). A step
+  holds the arrangement before and after it (`StepShapes`); an undo writes the before-values of exactly what differs between the two onto the state
+  as it is now, a redo the after-values (`StepShapes.Scoped`, then the one restore of [S-884], objects reused by their keys): the views and their order, a
+  view's name, icon, colour and desktop icons, each widget's membership and own look (a fence's items with it, [S-13010]), and the
+  arrangement's grid, boxes and drawing order. What the system changed since without a step stays. A duplicate or an import of a view copies its arrangement whole ([S-900]). Tests `ArrangementUndoTests`.
+- **[S-19613]** *(Retired 2026-12-23, WR-159, by [S-20890], [S-20891]: it has a design grid like any view and is scaled like any)* **A ready-made view is made for the first screen that shows it.**
 - **[S-19620]** **Nothing stands off the grid** (WR-97: "sometimes the grid or the widgets slightly move a
-  few pixels and are not aligned with the grid anymore … it should not happen"). A box is stored as whole cells of its
-  layout's grid (column, row, columns, rows), never a fraction; a file that holds anything else is repaired to whole
-  cells, loudly. No rule stores a box between grid lines: a slide, a landing at a taskbar's edge, a refit and a settle
-  all end on whole cells. Built 2026-12-16 (schema 3): the file holds cells only (`StoredLayout`); a save that meets a
-  box off its layout's cells (a bug of the rule that wrote it) logs an error naming the widget, the view, the grid and the
-  box's DIPs and writes it on its nearest lines (`StoredLayout.Of`; under a debugger it breaks there). A layout is a
-  screen's grid or a **design** on one (`ViewLayout.Bound`; `"grid"` or `"design"` in the file, never a flag beside it):
-  the first-run views are designs on 256 × 144 cells (`ViewLayout.DesignGrid`, [S-893]); a design is its view's only
-  layout; the first settled display that shows it binds it to its own grid in the same mutation by the preview's fit
-  (`LayoutSeed.Bind`, [S-19613]; `ViewLayout.Bind` puts boxes on the nearest lines, at least one cell, for a read; a
-  design of the display's grid binds without moving); a duplicate and an import copy the mark. A new view
-  made on a display is of that display's grid where it has settled (`ViewState.Create(name, grid)`), a design where none
-  is named. A layout shown on no display is written on its own grid's screen (`AppHost.DeskScreenOf`,
-  `LayoutScreens.WriteScreen`). The read mends, each loudly: a box out of reach is brought back and put on the lines
-  ([S-6608], `WidgetInstance.RepairBox` on the layout's screen); a box of no cell is laid at its natural size; a grid of no
-  or of an absurd size (`LayoutGrids.MaxCells`, 2048) is a design of 256 × 144, the boxes kept in place where the grid
-  had a size; a layout naming both a grid and a design is its screen's, one naming neither a design; a second layout of
-  one grid goes; a design beside layouts of a screen's grid goes; a view of no layout gets one design. A file of schema 2
-  is refused, not migrated ([S-1050]). Since 2026-12-16 every display draws a grid of its own size, so the rules that write
-  geometry end on whole cells of the layout they write ([S-19624]); the settle still puts a shown layout's cards on its
-  lines ([S-11892]). Tests `LayoutsFileTests.S19620_`,
-  `LayoutsFileTests.S19601_`, `LayoutGridTests.S19620_`.
+  few pixels and are not aligned with the grid anymore … it should not happen"). A box is stored as whole cells of its arrangement's grid, never
+  a fraction, and no rule stores one between grid lines: a slide, a landing at a taskbar's edge, a settle and the scale all end on whole cells. A save that meets a
+  box off its cells (a bug of the rule that wrote it) logs an error naming the widget, the view, the grid and the box's DIPs and writes it
+  on its nearest lines (`StoredArrangement.Of`; under a debugger it breaks there). The read mends, each loudly: a box out of reach is brought back and put on the
+  lines ([S-6608]); a box of no cell is laid at its natural size; a grid of no or of an absurd size (`GridBoxes.MaxCells`, 2048) becomes 256 x 144,
+  the boxes kept in place where it had a size; a visible area larger than its grid is the grid; a view with no arrangement gets one. Tests `ArrangementFileTests.S19620_`.
 - **[S-19621]** **A cell is exactly 10 DIP on every screen** (`GridGeometry.CellDip`), counted from the layout's corner
   ([S-19100]); a screen whose size is no multiple of it keeps a strip narrower than one cell at its right and its foot
   (built 2026-12-16; the builder's proposal, told to the owner that day; until then the pitch was the screen's width over
@@ -8388,49 +8255,7 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   `CardJoins.Frame`) and the gallery's layer (`PaintedCell` on the display's own layout). A card's edge and the grid line
   it stands on are the same pixel on every display, at every scale (built 2026-12-16; until then the overlays put a line
   on its whole DIP and the card on its pixel, a pixel apart at 125 %). Tests `TenDipCellTests.S19622_`.
-- **[S-19623]** **The grid-lock check** (`--check layouts <outDir>`, Debug; `--check screen-fit` is gone): after
-  every gesture, placement, deletion, refit and display change on its stand-in displays, every card's edges are grid
-  lines' pixels and every stored box is whole cells; and each display scenario ends in "nothing stored" or "stored
-  exactly this" ([S-19608]). Built 2026-12-16 (`LayoutsCheck`): a real host and surfaces on four stand-ins off-screen,
-  2560 × 1440 at 100 % (the taskbar at the foot) and 3840 × 2160 at 150 % (the taskbar on the left, a 59-pixel dock at the
-  foot: the owner's), one size; 1920 × 1080 at 125 % (1536 × 864 DIPs, a strip narrower than a cell at the right and the
-  foot) and 1366 × 768 at 100 %. A 100 % stand-in's window is made DPI-unaware, a 150 % one renders at the PC's own scale
-  (150 % here), and a scale no window renders at is laid out at it (`DesktopWindow.SetScaleForCheck`: metrics, cards and
-  chrome at that scale, the window's raster its own). After every step three assertions, the same everywhere: every card
-  on every stand-in painted exactly on the device pixels `GridGeometry.LinePixel` gives for the lines of its box (as it
-  stands, a rolled-up fence's title rows, [S-13012]) in the layout that display shows; every box of every layout of every
-  view whole cells of its grid, `ViewState.CheckInvariants` clean, the state written and read back the same with no
-  repair, and no error and no grid settle ("off their display's grid lines", [S-11892]) in the log since the step before;
-  no preview in the state or the written file; wherever a display shows a preview, no two of its cards overlap that did not
-  in its source (`LayoutPreviews.Source`, [S-19603]). The steps go through the entry points the user's input reaches: a move
-  (`BeginMove`/`PreviewMove`/`CommitMove`), a move against the taskbar at the foot and at the left (the magnet: on the
-  area's last and first line) and one hung over the foot, a grip resize at two corners, the selection's frame resizing two,
-  an arrow key and a held-arrow run of moves and resizes (the surface's own steps, entered past the pointer and key events:
-  `GripForCheck`, `BlockResizeForCheck`, `EditKeyForCheck`); a new widget, a ready-made group, a paste and a gallery drop
-  (its payload, `PlacementPayload.ForGallery`, without the gallery's window), each on every layout and the preview, whole
-  cells, in reach; a delete, its undo (back on each layout at its box and place) and redo; a list's density refitted on every
-  layout, saving no preview; a delete on a display showing a preview, saving none; an icon dropped at a point and one
-  arriving by itself (the shell's listing, `ListDesktopForCheck`), Sort by name, Auto arrange (which saves the preview it
-  packs, [S-19604]), a fence made, moved, rolled up and down, an icon moved into and out of it; the drawing order. Each
-  gesture stores exactly its display's layout. The display scenarios: the seed bound once, to the first display; a second
-  display of the key shares the layout and shows an edit on the other at once; two other sizes show previews and store
-  nothing; the first edit on one stores exactly that preview with the move, one undo removes it and the preview is back,
-  redo stores it again; a resolution change and back, a scale change (100 % to 125 %) and back, a display gone and back:
-  nothing stored, the old size showing its layout exactly; a ready-made view first shown later bound then, to that
-  display; a drop at a point on a display showing a preview stores exactly that preview with the icon at the drop (and the
-  icon arriving on the other layouts). The Views page's commands on a view's layouts ([S-19611], `LayoutsCheck.Commands.cs`,
-  through `AppHost.DeleteLayout` and `.RemakeLayout`): the layout a display shows deleted stores exactly it gone, the display
-  shows the preview from the nearest saved layout at once (its boxes the fit's, every card on its new placement, the edit
-  bar's words a preview's), the other displays paint pixel for pixel what they did; its undo brings it back byte for byte,
-  redo deletes it again, a first edit on that preview stores exactly the preview with the move and its undo takes it away;
-  a delete of a view's only layout or of a size it has none of stores nothing and logs "nothing deleted", not an error; a
-  layout no display shows deleted changes nothing any display shows; the layout a display shows remade from another stores
-  exactly it changed, its boxes the fit from the source on that display's metrics (`LayoutFit.Derive` on a scratch layout),
-  the source's drawing order, no two cards overlapping that did not in the source, the cards at the new boxes at once, and its undo brings its boxes back byte for byte; a
-  remake from itself or from a size the view has none of stores nothing. Writes `layouts.txt` and `layouts-<scenario>-<display>.png`; about 30 s. Not
-  covered: the gallery's own window and its drag (`--check gallery`), real pointer and key events (`--check desk-select
-  --live`), a real display's DPI change through the display pass (a stand-in's scale is set on its surface), a paste of a
-  cut across views and a hand-off between displays.
+- **[S-19623]** *(Retired 2026-12-23, WR-159, by [S-20898]: `--check displays` and `--render scaled`)* **The grid-lock check (`--check layouts`).**
 - **[S-19624]** **No rule stores a box between grid lines** (WR-97; the first stage of [S-19620], built 2026-12-16, on
   today's fractions and pitch). The owner's displays (3840 × 2160 at 150 %, a 10-DIP grid, a 59-pixel dock and the
   taskbar) leave a visible desktop of 2520.67 × 1392 DIPs whose right and bottom edges are no lines, and the rules that
@@ -11975,8 +11800,7 @@ Tests: `MultiSelectPlacementTests`, `WidgetClipboardTests`, `WidgetTransferTests
 - **[S-1590]** A **move** (paste of a cut) lands the **same** widgets: the originals are taken
   out of whatever view they are in now and the live instances — with any config change since the
   snapshot — take the planned rects. An original deleted meanwhile is put back from the snapshot.
-  A move inside one view moves on the layout it lands on alone and draws the widgets over the rest there; the view's
-  other layouts keep their boxes ([S-19606]).
+  A move inside one view draws the widgets over the rest.
   Until the click lands the
   originals stay where they are, faded; cancel leaves them and the cut as they were.
 - **[S-1591]** Dragging a selection onto a display that shows another view hands **all** of it over
@@ -13580,7 +13404,7 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
 
 - **[S-900]** Duplicate a view (View ▾'s Duplicate this view and a view's Duplicate view, [S-3541], [S-3542]; a view bar chip's menu in edit
   mode): the copy goes right after the source, named "<name> (Copy)", with its icon and a deep copy
-  of every widget under fresh ids, and every layout of it copied whole: its grid (or its design mark), each widget's box
+  of every widget under fresh ids, and its arrangement copied whole: its grid, each widget's box
   and the drawing order ([S-19612]). Data a widget only refers to (a note, an
   account) stays shared, as in the original. The copy is shown on the display asked from; it counts
   against the licence as one view plus its widgets.
@@ -13979,8 +13803,8 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
   notes, tasks and habits are separate files and are kept.
 - **[S-893]** First-run desktop (`AppState.CreateDefault`, also what a reset and a corrupt-state
   recovery show), the maker's own two views (user requirement), so switching views is discoverable:
-  named Home and Work (translated, `shell.view.homeName`/`workName`); Home is active. Designs on the 2560×1440 grid
-  (256 × 144 cells, [S-19620]), bound to the grid of the display that first shows them. Home, clock first: Clock (digital,
+  named Home and Work (translated, `shell.view.homeName`/`workName`); Home is active. Made on the 2560×1440 grid
+  (256 × 144 cells, [S-20890]) and scaled to each display as any view ([S-20891]). Home, clock first: Clock (digital,
   no seconds, no date) top right (2250, 0, 310×180); no shortcuts (Windows' own desktop icons are the
   desktop items, [S-5500]; the Shortcuts grid of six Windows places went with that widget, 2026-11-13); Weather now (its row item) top left (0, 0, 300×60); CPU,
   Memory, GPU and Network as graphs down the right edge (x 2250, y 920/1040/1160/1280, 310 wide,
@@ -15068,7 +14892,7 @@ paint order, the icons a fence does not show). Tests `DesktopFencesTests`, `Fenc
 module's `FenceTests`.
 
 - **[S-13000]** **A fence holds desktop items by their keys** (`IHoldsDesktopItems`, the SDK's config contract: `Items`,
-  in the fence's order, each the desktop's key, [S-5510]; `Rules`, `RolledUp`, `Scroll`, `Sort`, `Name`; no height: a layout holds a fence's box, [S-19610]). The
+  in the fence's order, each the desktop's key, [S-5510]; `Rules`, `RolledUp`, `Scroll`, `Sort`, `Name`; no height: the arrangement holds a fence's box, [S-19610]). The
   host's rules read and rewrite it without knowing the module, as they do `IDesktopItemConfig`. A fence asks the host through
   `IDesktopItems.Fences` (`IDesktopFences`: roll up, scroll, its cells, rename, remove, drops of files, paste, a new folder),
   never edits its own items. It is a normal widget otherwise: it moves (by its title bar, [S-10904], its icons with it,
@@ -15130,11 +14954,8 @@ module's `FenceTests`.
   desktop?", Put back the default, [S-10911]); edit mode's Delete removes it with no question, as any widget ([S-881]); both
   leave its items on its view's free desktop where it stood (`DesktopFences.PutBack`: the icons it showed stay on their cells,
   free icons now; the ones it did not show, scrolled away or rolled up, are laid at the free spots nearest its corner; with
-  none free an icon stays where the fence kept it), on every layout of the view by that layout's own cells ([S-19610]: an
-  icon shown on one layout's fence and scrolled away on another's stands where it stood on the first and takes a free spot
-  on the second; until 2026-12-16 only the first layout was put back and an icon none had room for left the view), and the
+  none free an icon stays where the fence kept it), on the screen the view is worked on ([S-20895]), and the
   undo notice is the way back: the undo brings the fence back with its items. Tests `FenceGridTests.S13009_`,
-  `FenceGridTests.S19610_a_removed_fence_of_icons_partly_scrolled_away_leaves_each_on_a_free_whole_cell_on_every_layout`,
   `FenceTests.S10919_`.
 - **[S-13010]** **Membership is the arrangement**: the undo snapshot copies each fence's items (`WidgetShape.Held`), so a
   move into or out of a fence, a fence made round a selection and a removal are undone and redone with the icons' places;
@@ -15145,9 +14966,9 @@ module's `FenceTests`.
   icon its fence does not show now (scrolled away, rolled up) is drawn by no card and in no selection's layout
   (`DesktopFences.Hidden`).
 - **[S-13012]** **Roll up** (every kind with a head, [S-20160]; `AppHost.Roll`): the widget (a fence here) stands in its title bar's rows
-  ([S-13040]: whole grid rows) on every layout of its view; its config's head says it is rolled up (`HeadConfig.RolledUp`) and nothing else, and
-  each layout keeps its open box ([S-19610], WR-94: a layout holds boxes, a config no height), so unrolled it is the height it
-  had on each. One rule says where a widget stands now (`FenceCells.Standing`: a rolled-up fence the title rows of its box,
+  ([S-13040]: whole grid rows) on every screen that shows its view; its config's head says it is rolled up (`HeadConfig.RolledUp`) and nothing else, and
+  the arrangement keeps its open box ([S-19610]: a config holds no height), so unrolled it is the height it
+  had. One rule says where a widget stands now (`FenceCells.Standing`: a rolled-up fence the title rows of its box,
   every other widget its box): the card is drawn there, hit there, the lasso and a move's drop see it there and it takes that
   room of the free desktop (`DesktopGrid.Occupied`). A head at the foot keeps the foot edge ([S-20292]). A gesture on a rolled-up fence works on its title rows (its card's limits
   those rows' height, `FenceCells.Standing` on the limits): a move moves its box, a resize of its frame makes it wider or
@@ -15155,7 +14976,7 @@ module's `FenceTests`.
   between views). The kind's sizing is its open box's, rolled up or not. Not an undo step: a look, as Fences' own; an undo
   after it leaves it rolled up on the box the undo restores (before 2026-12-16 the config kept an `OpenHeight` and the stored
   box was the title rows, a box inside a view-level config). Its icons are drawn by no card while it is rolled up. Tests
-  `FenceGridTests.S13012_`, `FenceGridTests.S19610_`, `FenceTests.S10912_`, `FenceTests.S10901_`.
+  `FenceGridTests.S13012_`, `FenceTests.S10912_`, `FenceTests.S10901_`.
 - **[S-13013]** **A fence's sort** is a standing order (its page's Sort by, [S-10914]): the fence holds its items in the
   desktop's own Sort by order (`DesktopSort.Order`: shell items, folders, files; name, item type, date modified or size)
   while one is set, put in that order in every change (`AppHost.LayFences`); As placed keeps the order they were put in.
@@ -15229,8 +15050,7 @@ module's `FenceTests`.
   basically just be a helper to align the icon on the underlying engine without this transition in between."): its title
   bar is `FenceGrid.TitleCells` (3) rows of the widget grid ([S-06]) and its body under it whole icon boxes of its own item size
   and style ([S-19950]; whole cells of that grid, [S-11875]), so its frame and every cell of it stand on grid lines. `DesktopFences.Lay` (in every change of the state, `AppHost.LayFences`, and once
-  the displays' metrics are real) snaps the fence's rect to that (`FenceCells.Snap`: its corner on the nearest grid lines,
-  whole boxes across and down, at least one) and stands each item's icon on its cell in the fence's order (reading order,
+  the displays' metrics are real) snaps the fence's rect to the grid (`FenceCells.Snap`: whole cells, never held to whole icon boxes; a new one is made on whole boxes, `FenceCells.Boxed`) and stands each item's icon on its cell in the fence's order (reading order,
   as many to a row as the body holds, `FenceGrid.Layout`, the one layout). There is no layout of a fence's items of its own.
   Tests `FenceGridTests.S13040_`, `FenceRulesTests.S13040_`.
 - **[S-14263]** **A fence is its title bar and rows of boxes, a picture too** (owner, 2026-11-20, WR-5: "now the
@@ -15316,10 +15136,9 @@ module's `FenceTests`.
   follow the desktop icon size or style anymore. they should have their own."): `IHoldsDesktopItems.IconSize`
   (`DesktopIconSize`, Medium in a new fence) and `IconLayout` (`DesktopIconLayout`, the name below the icon), the desktop's own
   choices and cells (`DesktopCell`, [S-13971]) but the fence's alone. Its icon box is that cell in whole cells of the grid
-  (`FenceCells.Box`); its sizing, its lay (`DesktopFences.Lay`), what it hides, its scroll, the drop cell, a preview's fit
-  (`LayoutFit`) and the picture of it read that box. Another desktop icon size or layout changes nothing of a fence or of the
-  icons it holds (`DesktopGrid.Rebox` lays the free icons round it); another one of the fence snaps it to whole boxes of the
-  new cell and lays its icons again, in the same change. Tests `FenceItemLookTests.S19950_`, `DesktopIconLayoutTests.S13972_S19950_`;
+  (`FenceCells.Box`); its sizing, its lay (`DesktopFences.Lay`), what it hides, its scroll, the drop cell and the picture of it read that box. Another desktop icon size or layout changes nothing of a fence or of the
+  icons it holds (`DesktopGrid.Rebox` lays the free icons round it); another one of the fence keeps its box
+  and lays its icons again in it, in the same change. Tests `FenceItemLookTests.S19950_`, `DesktopIconLayoutTests.S13972_S19950_`;
   the widget's side is [S-19956].
 - **[S-20210]** **On a Transparent fence the items stand one block apart** (owner, 2026-12-22: "the items in a fence should also have the
   1block gap as the other list widgets have as well"; WR-126, [S-20054]): one cell of the widget grid between two boxes, across and
@@ -15360,7 +15179,7 @@ module's `FenceTests`.
   spot at that box. A removed fence of another item size leaves its icons at the free spots nearest the cells they stood on;
   of the desktop's own, exactly where they stood ([S-13009]). Tests `FenceItemLookTests.S19953_`.
 - **[S-19954]** **A fence's item size and style are undone with its boxes** ([S-13010]: `WidgetShape.HeldLook`): its box and its
-  icons' are made of them, so one never comes back without the other. Tests `LayoutsUndoTests.S19954_`.
+  icons' are made of them, so one never comes back without the other. Tests `ArrangementUndoTests.S19954_`.
 - **[S-19957]** **A fence stands its icons in a kind of list** (owner, 2026-12-22: "fences should also get this structure";
   `IHoldsDesktopItems.Style`): a **Grid** of its icon boxes, a **List** or a **Horizontal list** ([S-19958]). In a List each icon is
   one row as wide as the fence (the box the fence lays, on the surface too: until 2026-12-22 a card fitted it to the kind's least
@@ -15369,15 +15188,15 @@ module's `FenceTests`.
   one path: the icon's own view draws the row (`DesktopLook.IsRow`, worn as [S-19951]), `FenceCells` states the cells,
   `DesktopFences` lays, drops, scrolls and puts back as in a Grid. A List takes any whole grid cells as its width. The kind and
   the density are undone with the boxes ([S-19954]). An icon dragged out is a free icon at once ([S-20222]), carried by where the row was grabbed ([S-20224]). Tests
-  `FenceItemLookTests.S19957_`, `LayoutsUndoTests.S19954_`; `--check desk-select --fence list`.
+  `FenceItemLookTests.S19957_`, `ArrangementUndoTests.S19954_`; `--check desk-select --fence list`.
 - **[S-19958]** **A fence's Horizontal list is one line** of its icon boxes, never a second whatever its height
   (`FenceGrid.Layout.Line`): more items than its width holds, the wheel walks it sideways an item a notch (`Scroll` counts
   items there), whole boxes always, its thumb along the foot. Tests `FenceItemLookTests.S19958_`; `--check desk-select --fence
   horizontal`.
 - **[S-13043]** **A fence scrolls by whole rows**: more items than its body shows, it shows whole rows from its `Scroll`
-  (the view's, [S-19610]: each layout shows it clamped between the top and its own box's last row, and no lay writes it, so
-  a fence larger on one layout never stops the scroll on a smaller one; a notch moves it a row from the row the layout
-  shows, `FenceGridTests.S19610_the_scroll_is_the_views_and_each_layout_shows_it_clamped_to_its_own_box`); the mouse wheel over its body or one of its icons moves it a row a notch
+  (the view's, [S-19610]: each screen shows it clamped between the top and its own box's last row, and no lay writes it, so
+  a fence larger on one screen never stops the scroll on a smaller one; a notch moves it a row from the row the screen
+  shows, `FenceGridTests.S13043_`); the mouse wheel over its body or one of its icons moves it a row a notch
   (`IDesktopFences.Scroll`, `AppHost.FenceWheel`; not an undo step), so its icons move by a row of the grid at once, on
   the grid; a thin thumb at its right edge says where it stands. An icon it does not show is drawn by no card, tucked in the
   fence's corner where it takes no room of the free desktop (`DesktopFences.Hidden`). A search fence scrolls its files the
@@ -17438,7 +17257,7 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   (`WidgetDescriptor.TransparentSizing`, read by `SizingOn`), the blocks between its items counted; the ten kinds on the item
   base whose items stand apart and the fence ([S-20212]) do, no other. A table's and the forecast curve's are the same on both. Tests `WidgetGroundTests.S20059_`.
 - **[S-20060]** **Changing the ground is a change of a setting** like any other ([S-20068]): from the Background line, a page of
-  several, or the app-wide fill (`WidgetGrounds.Apply`, in force before the sizings are read), on every layout, the list keeps its
+  several, or the app-wide fill (`WidgetGrounds.Apply`, in force before the sizings are read), the list keeps its
   size, its blocks between the items taken from the room they had.
 - **[S-20062]** **Items standing apart keep their padding**, each inside its own card: the widget takes no inset back
   ([S-20055]), and its clip keeps the card's corners. A Transparent Table takes it back like any other widget.
@@ -17875,7 +17694,7 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
 - **[S-20161]** **The option** "Roll up on click": on in a new fence, off in every other new list. Off, nothing
   rolls the widget up (no click, chevron, menu line, or opening under the pointer) and a rolled-up one stands open, at once and when
   loaded. Tests `RollUpsTests.S20161_`, `HeadedConfigTests.S20161_`.
-- **[S-20162]** **Rolled up, the card is its head**: as high as the head on the grid, the open box kept in every layout and back when
+- **[S-20162]** **Rolled up, the card is its head**: as high as the head on the grid, the open box kept in the arrangement and back when
   it is let down ([S-13012]; `FenceCells.Standing`, `Landed`); the body is not drawn once the glide is done ([S-13028]) and takes no
   keys. The kind's sizing is its open box's: rolling is no settings change and never goes through the refit of one.
 - **[S-20163]** **Open for now** (`HeadPeek`): the pointer over a rolled-up widget opens it while it is there ("Open on hover"), its search opens it until it closes; a rename or a drag begun in it holds it open; whichever ends, it rolls up again. Open
