@@ -30,7 +30,7 @@ public sealed partial class LevelSlider : Grid
     {
         Height = Band;
         _slider = ControlsBlock.RowSlider(0, 100, 0);
-        _slider.StepFrequency = 1;
+        Step = 1;
         _slider.IsTabStop = false;
         foreach (var state in new[] { string.Empty, "PointerOver", "Pressed" })
         {
@@ -64,6 +64,20 @@ public sealed partial class LevelSlider : Grid
 
     /// <summary>The thumb was taken (true) or let go.</summary>
     public event Action<bool>? HeldChanged;
+
+    /// <summary>
+    /// The least it moves by, on 0..100: a drag, a click on the rail and an arrow key; 1 for a level, less where a percent is a long way (a
+    /// track's 0.1: 3.6 seconds of an hour). What is shown (<see cref="Show"/>) is never rounded to it.
+    /// </summary>
+    public double Step
+    {
+        get => _slider.StepFrequency;
+        set
+        {
+            var step = double.IsFinite(value) && value > 0 ? value : 1;
+            (_slider.StepFrequency, _slider.SmallChange) = (step, step);
+        }
+    }
 
     /// <summary>Whether the hand is on it.</summary>
     public bool Held { get; private set; }
