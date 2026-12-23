@@ -1,0 +1,9 @@
+{
+  "$comment": "[S-22440] The words under the day's track of the one-fact cards about the sun (SunTrack).",
+  "$englishOnly": [
+    "factsSky.midnight",
+    "factsSky.noon"
+  ],
+  "factsSky.midnight": "Midnight",
+  "factsSky.noon": "Noon"
+}
