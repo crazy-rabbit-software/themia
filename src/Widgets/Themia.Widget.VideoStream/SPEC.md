@@ -29,7 +29,11 @@ releases everything.
   them in the list under the icon row ([S-1743]), read fresh each time the menu opens.
 - **[S-20878]** **The stream fills its card** (WR-156, WR-157, 2026-12-23): a new stream's Fit is fill and crop, so a card of any
   shape is picture edge to edge; at a new card's own size (16:9) that is the whole picture as before. A stored Fit stands.
-  The strip's controls and the chip leave as the card narrows (root [S-20872]). Tests `StreamChromeTests.S20878_`.
+  The strip's controls and the chip leave as the card narrows ([S-20887]). Tests `StreamChromeTests.S20878_`.
+- **[S-20887]** **The foot says less as the card narrows, never part of a word** (`StreamChromeRules.Foot`): the camera, the state with
+  the frame's age, the details and three buttons; without the details; with Pause alone; without the age; without the
+  camera; the state alone. The form is chosen on a frame just come, so an age that ticks moves no button. It is a list's thin row on a new card and larger on a larger one (root [S-20884]); in a strip
+  lower than the row the strip itself, its words at the strip's scale and no button. Tests `StreamChromeTests.S20887_`.
 - **[S-466]** Fit: whole picture (letterbox), fill and crop (the default, [S-20878]), stretch (was [S-16]). One
   `Stretch` mapping drives both the decoded-frame `Image` and the video player.
 - **[S-467]** The stream address is checked by `WebInput.Url` on every read — http/https only, no
