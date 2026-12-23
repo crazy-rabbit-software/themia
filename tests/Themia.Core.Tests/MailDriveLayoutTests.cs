@@ -80,6 +80,14 @@ public sealed class MailDriveLayoutTests
     }
 
     [Fact]
+    public void S20852_a_third_of_a_row_or_less_is_not_drawn_and_more_of_it_is()
+    {
+        Assert.Equal(0, ListFade.Opacity(190, 220, 200, moreBelow: true));
+        Assert.True(ListFade.Opacity(188, 218, 200, moreBelow: true) > 0);
+        Assert.Equal(1, ListFade.Opacity(190, 220, 200, moreBelow: false));
+    }
+
+    [Fact]
     public void S1281_rows_fade_toward_the_bottom_only_while_more_is_below()
     {
         Assert.Equal(1, ListFade.Opacity(0, 40, 200, moreBelow: true));
