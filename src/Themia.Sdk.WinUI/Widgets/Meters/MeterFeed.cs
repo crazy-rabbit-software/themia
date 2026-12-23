@@ -12,9 +12,11 @@ using Themia.Sdk;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Readings;
 
 namespace Themia.App.Widgets.Meters;
 
@@ -152,6 +154,7 @@ public sealed class MeterFeed : IMeterFeed
         // [S-1121] The span at the series' spacing ([S-2512]: a ping point is five seconds).
         var series = Source.Series(_config);
         _capacity = MeterTiming.Points(MeterTiming.SpanChoices[0], series.Key.PeriodSeconds);
+        _tracks = null;
         if (!Rewatch(series) && _last is { } last)
         {
             Present(last);
@@ -171,6 +174,9 @@ public sealed class MeterFeed : IMeterFeed
         _watch?.Dispose();
         _watch = null;
         _series = null;
+        _programs?.Dispose();
+        _programs = null;
+        _tracks = null;
         Source.Unwatch();
     }
 
@@ -285,6 +291,174 @@ public sealed class MeterFeed : IMeterFeed
         return new ItemDraw([], ItemShape.Device with { Bar = items.Any(i => i.Bar is not null), Even = items.Count > 1 });
     }
 
+    // ---- [S-20964] the reading as facts --------------------------------------------------------------
+
+    private MeterSpanTrack[]? _tracks;
+    private IFeedWatch<IReadOnlyList<ProcessSample>?>? _programs;
+    private bool _naming;
+    private SeriesPoint _pointed;
+
+    /// <summary>[S-20964] A reading as its kind's facts, with the figure's colour ([S-20955]) and what every kind says alike.</summary>
+    public MeterFacts Facts(MeterReading reading)
+    {
+        var told = new MeterTold(reading, Spans(), Source.UsedBy is { } by && reading.Available ? Programs(by) : [], DateTimeOffset.Now);
+        var facts = reading.Available ? Source.Say(told) : Source.SayMissing(told);
+        var titles = Source.Titles;
+        return facts with
+        {
+            ShortTitles = facts.ShortTitles.Count > 0 ? facts.ShortTitles : [.. titles.Skip(1)],
+            Role = facts.Role == ColourRole.TextPrimary ? MeterWarning.Figure(Source.PressureOf(reading), reading.Available) : facts.Role,
+            LegendStart = facts.LegendStart.Length > 0 ? facts.LegendStart : MeterWords.Legend(told.Locale, told.Span),
+            Tooltip = facts.Tooltip.Length > 0 ? facts.Tooltip : Tooltip(facts),
+        };
+    }
+
+    /// <summary>[S-11912] The facts at the moment pointed at: each figure as it was then, and <paramref name="caption"/>, when that was, for what it means.</summary>
+    public MeterFacts FactsAt(string caption)
+    {
+        var facts = Facts(Last);
+        if (facts.Directions.Count > 0)
+        {
+            return facts with
+            {
+                Directions = [.. facts.Directions.Select((d, i) => d with
+                {
+                    Figure = Source.Figure(Source.SpanValue(_pointed, i)),
+                    Contexts = [Str.Readings_At.Format(("what", d.Name), ("time", caption)), caption, d.Name],
+                    Moved = string.Empty,
+                })],
+            };
+        }
+
+        return facts with
+        {
+            Figure = Source.Figure(Source.SpanValue(_pointed, 0)),
+            Lead = null,
+            ShortLead = null,
+            FigureAtEnd = false,
+            Role = ColourRole.TextPrimary,
+            SmallContexts = [caption],
+            Contexts = [caption],
+            BesideContexts = null,
+            LegendContexts = null,
+            RowsContexts = null,
+            Asides = [],
+        };
+    }
+
+    /// <summary>All of it in a line: its name, its figure and what it means.</summary>
+    private static string Tooltip(MeterFacts facts)
+    {
+        static string Said(IEnumerable<MeterWord> words) => string.Concat(words.Select(w => w.Value + w.Unit));
+        return facts.Directions.Count > 0
+            ? ReadingTexts.Values([facts.Title, .. facts.Directions.Select(d => $"{(d.Contexts.Count > 0 ? d.Contexts[0].Text : d.Name)}: {Said([d.Figure])}")])
+            : ReadingTexts.Values([facts.Title, Said(facts.Lead ?? [facts.Figure]), facts.Contexts.Select(c => c.Text).FirstOrDefault(), facts.Asides.Select(c => c.Text).FirstOrDefault()]);
+    }
+
+    /// <summary>[S-20950] What each series did over the config's span, only the points come in since the last time folded.</summary>
+    private MeterSpan[] Spans()
+    {
+        var watch = _watch;
+        if (_tracks is null)
+        {
+            var seconds = _config is ITimeSpan span ? span.SpanSeconds : MeterTiming.MaxSpanSeconds;
+            _tracks = [.. Enumerable.Range(0, Source.SpanCount).Select(_ => new MeterSpanTrack(seconds, (int)Period.TotalSeconds, Source.AtRest))];
+        }
+
+        if (_standIn is { } still)
+        {
+            Take(still(_tracks[0].Points), null);
+        }
+        else if (watch is not null && watch.Added != _tracks[0].Added)
+        {
+            var missing = watch.Added < _tracks[0].Added ? watch.Added : watch.Added - _tracks[0].Added;
+            Take(watch.History((int)Math.Min(_tracks[0].Points, missing)), watch.Added);
+        }
+
+        return [.. _tracks.Select(t => t.Read())];
+
+        void Take(IReadOnlyList<SeriesPoint> points, long? added)
+        {
+            var values = new double[points.Count];
+            for (var i = 0; i < _tracks!.Length; i++)
+            {
+                for (var at = 0; at < values.Length; at++)
+                {
+                    values[at] = Source.SpanValue(points[at], i);
+                }
+
+                _tracks[i].Take(values, added ?? values.Length);
+            }
+        }
+    }
+
+    /// <summary>[S-20964] The card's programs came in or went: what uses the thing most is read, on the process list's own cadence, only while a row stands.</summary>
+    public void ReadsPrograms(bool drawn)
+    {
+        var wanted = drawn && !_detached && Source.UsedBy is not null;
+        if (wanted == (_programs is not null))
+        {
+            return;
+        }
+
+        _programs?.Dispose();
+        _programs = wanted ? _host.System?.Watch(Sources.Processes, _ => Again()) : null;
+        Again();
+    }
+
+    /// <summary>What uses the thing most, by the name and the icon each program gives itself.</summary>
+    private IReadOnlyList<MeterRow> Programs(ProcessSort by)
+    {
+        var samples = _programs is { HasValue: true, Value: { } read } ? read : null;
+        var paths = new List<string>();
+        var rows = MeterPrograms.Rows(Strings.Current, samples, by, s =>
+        {
+            if (ProcessApps.PathOf(s) is not { } path)
+            {
+                return default;
+            }
+
+            paths.Add(path);
+            return (path, ProcessApps.NameOf(path));
+        });
+        if (!_naming && paths.Count > 0)
+        {
+            _ = NameAsync(paths);
+        }
+
+        return rows;
+    }
+
+    /// <summary>Learn what the programs call themselves, then show the rows with it.</summary>
+    private async Task NameAsync(IReadOnlyList<string> paths)
+    {
+        _naming = true;
+        try
+        {
+            if (await ProcessApps.LearnAsync(paths).ConfigureAwait(true))
+            {
+                Again();
+            }
+        }
+        catch (Exception ex)
+        {
+            // Nobody awaits it: said here, the rows keep the programs' image names.
+            Log.Error(Scope, "showing the programs' names failed", ex);
+        }
+        finally
+        {
+            _naming = false;
+        }
+    }
+
+    private void Again()
+    {
+        if (_last is { } last)
+        {
+            Present(last);
+        }
+    }
+
 #if DEBUG
     /// <summary>[S-1917] Debug renders: the kind's preview states.</summary>
     public IReadOnlyList<string> PreviewStates => ["sample", .. Source.AbsentReading is null ? [] : new[] { "unavailable" }, .. Source.Sections.Count == 0 ? [] : new[] { "caution", "critical" }];
@@ -305,14 +479,29 @@ public sealed class MeterFeed : IMeterFeed
             _ => null,
         };
 
+        if (state is "waiting" or "filling")
+        {
+            // [S-20964] A start: nothing read yet, or the newest twelve minutes alone.
+            var kept = (IReadOnlyList<SeriesPoint>?)_watch?.History(MeterTiming.Points(720, (int)Period.TotalSeconds)) ?? [];
+            _watch?.Dispose();
+            _watch = null;
+            Present(state == "waiting" ? Source.Waiting : Last);
+            _standIn = _ => kept;
+            _tracks = null;
+            _face.Show(Last, Role(Last));
+            return;
+        }
+
         if (held is { } reading)
         {
             _watch?.Dispose();
             _watch = null;
             Source.Unwatch();
+            _tracks = null;
             Present(reading);
             if (reading.Available && reading.Fraction is { } share)
             {
+                _tracks = null;
                 // [S-20747] The last of a rise to it, so the graph says what the reading does.
                 _standIn = span => [.. Enumerable.Range(0, span).Select(i => new SeriesPoint(share * (0.75 + (0.25 * i / Math.Max(1, span - 1))) * (i % 7 == 3 ? 0.94 : 1)))];
                 _face.Show(reading, Role(reading));
@@ -400,7 +589,8 @@ public sealed class MeterFeed : IMeterFeed
             // [S-12814] WR-12: the moment's value and time are drawn at the reading's scale, never a scale of their own.
             _face.Hold(true);
             _standsAt = moment;
-            _face.Moment(value, LinkInstants.Caption(moment.At, DateTimeOffset.Now));
+            _pointed = value.Point;
+            _face.Moment(value.Text, LinkInstants.Caption(moment.At, DateTimeOffset.Now));
         }
         else if (_standsAt is not null)
         {
@@ -411,7 +601,7 @@ public sealed class MeterFeed : IMeterFeed
     }
 
     /// <summary>[S-11913] The reading's own series at <paramref name="at"/>, as the reading writes it; null outside its history.</summary>
-    private string? ValueAt(DateTimeOffset at)
+    private (SeriesPoint Point, string Text)? ValueAt(DateTimeOffset at)
     {
         if (_watch is not { } watch)
         {
@@ -419,6 +609,6 @@ public sealed class MeterFeed : IMeterFeed
         }
 
         var points = watch.History(MeterTiming.MaxSpanSeconds);
-        return LinkInstants.Index(points.Length, Period, DateTimeOffset.Now, at) is { } index ? Source.ValueAt(points[index]) : null;
+        return LinkInstants.Index(points.Length, Period, DateTimeOffset.Now, at) is { } index && Source.ValueAt(points[index]) is { } text ? (points[index], text) : null;
     }
 }

@@ -31,15 +31,6 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
 {
     private const string LogScope = "top-processes";
 
-    /// <summary>One for the app: every list shows the same processes, read on the same tick.</summary>
-    private static readonly ProcessPathCache Paths = new(pid => ProcessPaths.ExePath((uint)pid));
-
-    /// <summary>
-    /// [S-2433] A system process Windows will not open (dwm, svchost, the antimalware service) by its image in System32, as
-    /// Task Manager draws it; looked up once per name, null when there is none.
-    /// </summary>
-    private static readonly Dictionary<string, string?> SystemImages = new(StringComparer.OrdinalIgnoreCase);
-
     private readonly IWidgetHost _host;
     private readonly ItemList _list;
 
@@ -173,10 +164,10 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         }
 
         // Forget the processes that exited before asking about new ones: a pid is soon someone else's.
-        Paths.Retain(samples.Select(s => s.Process));
+        ProcessApps.Retain(samples);
         _shown = samples;
         var ranked = ProcessTable.Rank(samples, _config.SortBy, _config.GroupByName);
-        var items = TopProcessesRules.Items(locale, ranked, _config.SortBy, _config.GroupByName, s => s.Image ?? Paths.PathOf(s.Process) ?? SystemImage(s.Name));
+        var items = TopProcessesRules.Items(locale, ranked, _config.SortBy, _config.GroupByName, ProcessApps.PathOf);
         _apps = items.ToDictionary(i => i.Item.Id, i => i.App, StringComparer.Ordinal);
         _list.Cells = _config.Cells();
         _list.Show([.. items.Select(i => i.Item)], _config, TopProcessesRules.Parts, TopProcessesRules.Shape(_config.HiddenParts), stock: _host.IsPreview);
@@ -245,31 +236,6 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         holder.Children.Add(icon.Image);
         icon.Show(path);
         return holder;
-    }
-
-    private static string? SystemImage(string name)
-    {
-        if (SystemImages.TryGetValue(name, out var known))
-        {
-            return known;
-        }
-
-        string? path = null;
-
-        // An image name is untrusted text from the kernel's list: only a bare file name is looked up.
-        if (name.Length is > 0 and < 64 && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && !name.Contains('.', StringComparison.Ordinal))
-        {
-            var candidate = Path.Combine(Environment.SystemDirectory, name + ".exe");
-            path = File.Exists(candidate) ? candidate : null;
-        }
-
-        if (SystemImages.Count > 512)
-        {
-            SystemImages.Clear();
-        }
-
-        SystemImages[name] = path;
-        return path;
     }
 
     /// <summary>[S-9703] Hold <paramref name="samples"/> in place of the hub's read (null: Windows would not list them).</summary>

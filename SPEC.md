@@ -19,7 +19,7 @@ Sections, grouped by area (file order below; search for the heading).
 - **Shell, windows and settings.** Displays (WP2); Views on screens (ARRANGEMENT); The edit bar and its pages (EDITBAR-PAGES); Desktop integration and suspend (WP3); Appearance engine (WP1); Notices, resilience and undo (WP4); Widget picker: search (WP5); Multi-select and the placement session (MULTISELECT-PLACEMENT); Widget styles (STYLES); The parts (PARTS); Context menus (R4-MENUS); Views and the view bar (WP8); The Displays and Views pages (R4-NAV, R5-PAGES); Icon picker and showcase views (R4-ICONS); Keyboard lease (WP11); Widget keys (WIDGET-KEYS); Item selection (ITEM-SELECTION); View links (VIEW-LINKS); Keyboard in the shell (SHELL-KEYS); Motion: intros, hyperspace, hacker (WP9-MOTION); Desktop surface drops (WP10-SURFACE); The desktop layer (DESKTOP); Fences on the desktop (FENCES); Repeaters (REPEATER, retired); Windows' desktop parity (PARITY); Opening a widget's app (R7-OPEN, retired); Opening what a widget is about (CARD-OPEN); Shell hooks (PA); Removed widgets (R7-REMOVE); Shell skeleton and shared settings; Ready-made groups, no groups (GROUPS); Shared widget settings: region and updates (SETTINGS-AUDIT); Colours, fonts and uninstall (the settings window, retired); Settings navigation icons (NAV-ICONS, retired); Logging (WP7); Network safety (WP6); The assistants' server (MCP, retired); Localization infrastructure (LOC-INFRA); Microsoft Store package and licensing; Version notes (VERSIONS); Gallery.
 - **Look and layout.** Rows and the card edge; Single metrics (METRICS); Text widgets (TEXTS); Icon widgets (ICONS); Atoms and the universal spacing (ATOMS, retired); Looking like Windows; No card header (HEADERLESS); The widget family: tokens and blocks (FAMILY); The answer frame (ANSWER); Widget sizing (SIZE); Responsive layout (shared foundation); Adding a widget; Layout pass over the ported widgets; Widget polish 1 (POLISH-1); Widget polish 2: leftover parity and layout gaps (POLISH-2); The Set up button (R5-SETUP); One sample day (SAMPLE-DAY).
 - **Accounts and sign-in.** Where account data comes from; Accounts and sign-in.
-- **System widgets.** (The seven meters, the seven detail widgets, the device widgets (Drive, USB stick, Network drive, the drive lists, Bluetooth), Brightness, Mixer, Volume, Music, the Audio visualizer, the three screen-time widgets, Notifications and the Focus session are modules: their sections are their projects' `SPEC.md`; the sections named here keep the hub, the samplers and the rules they share, the SDK's.) System data hub (SYS-HUB); System meters; Meter framework and memory; CPU; Disk and ping; Battery and network; Network and ping; System widgets: GPU, mixer and screen time; Screen time: chart, donut and apps (SCREENTIME-SPLIT); Screen time, habits and the calendar as atoms (ATOMS-OFFICE); GPU and screen time: the whole tile (SYS-P4); System atoms (SYS-ATOMS); System details (SYS-DETAILS); Mixer and Volume (SYS-P5); Power and Bluetooth; Peripheral batteries (DEVICE-BATTERIES); Device and location (DEVICE-AND-LOCATION); Quick-setting toggles (QUICK-TOGGLES); Windows' panels: notifications, focus session, brightness (WINDOWS-PANELS).
+- **System widgets.** (The seven meters, the seven detail widgets, the device widgets (Drive, USB stick, Network drive, the drive lists, Bluetooth), Brightness, Mixer, Volume, Music, the Audio visualizer, the three screen-time widgets, Notifications and the Focus session are modules: their sections are their projects' `SPEC.md`; the sections named here keep the hub, the samplers and the rules they share, the SDK's.) System data hub (SYS-HUB); The system meters' card (METERCARD, under Widget sizing); System meters; Meter framework and memory; CPU; Disk and ping; Battery and network; Network and ping; System widgets: GPU, mixer and screen time; Screen time: chart, donut and apps (SCREENTIME-SPLIT); Screen time, habits and the calendar as atoms (ATOMS-OFFICE); GPU and screen time: the whole tile (SYS-P4); System atoms (SYS-ATOMS); System details (SYS-DETAILS); Mixer and Volume (SYS-P5); Power and Bluetooth; Peripheral batteries (DEVICE-BATTERIES); Device and location (DEVICE-AND-LOCATION); Quick-setting toggles (QUICK-TOGGLES); Windows' panels: notifications, focus session, brightness (WINDOWS-PANELS).
 - **Time, desk and launch widgets.** (Clock, Countdown, Stopwatch, Pomodoro, Quote, Sun, Moon, Scratchpad, Recycle Bin, Alarm, Notes, Clipboard, the Habit tracker, the Habit history, the Gallery, Recent files, the Desktop icon and the Folder are modules: their sections are their projects' `SPEC.md`, `src/Widgets/Themia.Widget.<Name>/`; so are Bluetooth, the seven power buttons and the thirteen quick-setting toggles, under System widgets, whose shared rules stay here.) Clock; Countdown and pomodoro; Stopwatch, alarm and drives (KARPO-2); Sun and moon; Audio visualizer (VISUALIZER); Clock, Sun & moon, Quote and Scratchpad: parity and the whole tile (PJ); Music and Pomodoro: parity and the whole tile (PF); Notes; Notes: note store and markdown editor; Clipboard and Countdown: the whole tile; Recent files (RECENT-FILES, the host's list); Recycle Bin (RECYCLE-BIN); Date (DATE); Habits; Own desktop icons: drops and app layouts (PD); Folder: the file browser (FOLDER, the host's file services); About and the settings file.
 - **Mail, calendar, tasks and online widgets.** (Every widget here is a module: Email, Calendar, Contacts, Next meeting, Tasks, RSS, Weather now, Weather forecast, Rain next hour, Air quality, Exchange rates, Stocks and the Video stream; their own behaviour is their projects' `SPEC.md`, and the sections named here keep what they share with the host: the mail, office and task services, the offline sync and the SDK's rules.) Mail; Calendar and contacts; Tasks; Mail: the whole tile; Calendar and contacts: the whole tile; Calendar: five styles and shared dates (CAL-SPLIT); Tasks: using the whole tile, and the rest of the original; Weather: current conditions and forecast; Feed, stocks and the web widgets: parity and the whole tile (OFF-E); Web widgets: video stream; Web widgets: size ladder and overlay; Offline sync (SYNC); Next meeting (NEXT-MEETING); Week planner (WEEK-PLANNER, removed); Air quality, rain and exchange rates (ONLINE-2); Weather graphs (WEATHER-GRAPHS).
 
@@ -6670,6 +6670,50 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
   under 180 the time stands over the name.
 - **[S-21873]** **The time column** is one width in every row: 40, on the 12-hour clock 60, more only where the language's times need it.
 - **[S-21874]** **Join** is 24 high and plain; it takes the accent from 5 minutes before the start until the end.
+
+### The system meters' card (METERCARD)
+
+What CPU, GPU, memory, the disk trio, the network trio, ping, battery and drive share (WR-170..WR-173): one design per kind, no style; the
+box decides the form. Pure `Themia.Sdk/Readings/`, drawing `Themia.Sdk.WinUI/Readings/`; tests `MeterSpanTests`, `MeterLayoutTests`. A kind
+moves onto it with its own change; until then it is on the item base ([S-17190]).
+
+- **[S-20950]** **The span** (`MeterSpan`, `MeterSpanTrack`): a series over the config's span ([S-20965]) in 120 parts, each its mean and
+  its peak, by absolute position, a part without a reading a gap; with it the average, highest (and when), lowest, what was moved (a rate's
+  sum over time), how long it has been at rest and how much of the span is filled. A reading is folded once, as it comes in.
+- **[S-20951]** **The graph** (`MeterPlot`, `MeterPlots`, `MeterPlotView`): a line of the means, its last point the live value, over a wash
+  up to the peaks, 2 of air at the top and foot; parts are joined until a line point is 4 wide and a wash point 2. A share stands against
+  100 %, a rate against its own peak. Always the accent, no axis; over it, where 72 are free, the span and the peak in words, and a dot on it.
+- **[S-20952]** **Facts, not layout** (`MeterFacts`): a kind maps what it read onto a figure, what it means, its peak, its rows, its programs.
+  A text has wordings from long to short and is drawn whole in the longest that fits at its widest value (`MeterWording.Held`), so a changing
+  figure never changes the wording. Only a program's, drive's or connection's name may end in an ellipsis.
+- **[S-20953]** **Its rows are the cards' rows** ([S-21003]) with a short name where the long one does not fit, and a program's own icon.
+- **[S-20954]** **Two directions are never added up** (`MeterDirection`): each has its figure, its meaning, its rows, its graph and its scale.
+- **[S-20955]** **The figure warns, nothing else** (`MeterWarning`): Caution or Critical at the pressure rule's levels ([S-1123]), at every
+  size, and the track that shows the same share. Unit, share, words and graph never.
+- **[S-20956]** **The words of the span** (`MeterWords`): "in the last hour", "in 1 h"; another span or one still filling says its minutes
+  ("Last 12 min"); a peak says when it was, or "now".
+- **[S-20957]** **Numbers**: a rate has three digits at most (under 10 with one decimal, 1000 KB/s is "1.0 MB/s"); an amount moved keeps one
+  decimal from a gigabyte on. Under half a kilobyte a second is nothing: written "0 MB/s" and at rest (`MeterWords.AtRest`).
+- **[S-20958]** **The card** (`MeterFrame`, `MeterPanel`): the lists' title bar ([S-20290]), without search, over the body one rule lays
+  (`MeterLayout.Fit`), every part on the family's steps and on whole DIPs. The bar stands from 100 wide and 90 high; under that the name
+  stands in the body. Hidden by the user, the name is said nowhere. On a transparent card what is written reaches the edges (WR-127).
+- **[S-20959]** **The ladder.** Natural 300 x 130. Under 60 wide the figure alone; under 50 high a line; under 100 wide the name over the
+  figure; under 90 high a row. A larger card never has a smaller figure nor fewer rows.
+- **[S-20960]** **The card's form**: the lead at 28 with its share at the end, one line of what it means and its peak, then as the room
+  under them grows: the graph from 28, its legend from 72, two rows from 100, more rows from 200, the programs last. Rolled up, the bar says
+  the figure.
+- **[S-20961]** **Flat cards**: with less than 28 under the headline the graph stands beside it from 190 wide.
+- **[S-20962]** **Wide cards**: from 560 the headline and rows in a column of 276 beside the graph, or from 300 high two columns over it.
+- **[S-20963]** **The ladder of two directions** (`MeterLayout.Pair.cs`): side by side with a hairline between them, one under the other in a
+  tall card too narrow for their rows, both always on the same step, in the same wording and with the same rows; where one alone fits, the busier.
+- **[S-20964]** **A kind writes its source and its config** (`MeterCard` over `MeterFeed`): `MeterSource.Say` maps the reading, the spans
+  (`SpanCount`, `SpanValue`) and the programs (`UsedBy`) onto facts. The process list is read on its own cadence ([S-2503]) and only while a
+  row of it stands; Windows' own programs have names that say what they do (`MeterPrograms`).
+- **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): 1, 5, 15, 30 or 60 minutes, an
+  hour by default: what the graph, the peak, the average and the amount moved are of. A stored span none of these becomes the nearest, said.
+- **[S-20966]** **The way ahead** (`MeterPlot.Ahead`): where a graph knows what comes (a battery's way to empty or full), the past ends at
+  now's place, a dot of radius 3 stands there, and a dashed line (4 on, 4 off, the accent at .45) runs to the plot's end. Without a past
+  the dot and the line stand alone.
 
 ## Responsive layout (shared foundation)
 

@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Windows.System;
@@ -396,6 +397,30 @@ public sealed partial class HeadView : Grid, IStatusRoom
             {
                 var text = Family.Text(FamilyType.BodyStrong, role, words);
                 text.VerticalAlignment = VerticalAlignment.Center;
+                _overview.Children.Add(text);
+            }
+        };
+        DrawOverview();
+    }
+
+    /// <summary>[S-20960] The overview in words of their own steps and colours ("Down 3.4 MB/s"), no glyph: the title before it names it.</summary>
+    public void Overview(IReadOnlyList<MeterRun> words)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        Told = null;
+        (_iconOf, _marked) = (null, string.Empty);
+        _draw = () =>
+        {
+            if (Fresh("words\n" + string.Join('\n', words), icons: false) && words.Count > 0)
+            {
+                var text = Family.Text(FamilyType.Caption);
+                Family.Figures(text);
+                text.VerticalAlignment = VerticalAlignment.Center;
+                foreach (var word in words)
+                {
+                    text.Inlines.Add(Family.Run(MeterSteps.Of(word.Step), word.Role, word.Text));
+                }
+
                 _overview.Children.Add(text);
             }
         };

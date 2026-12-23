@@ -1,0 +1,71 @@
+using Themia.Core.Widgets;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Readings;
+
+/// <summary>[S-20958] The steps a meter's texts stand on: the family's, and no other size.</summary>
+public enum MeterStep
+{
+    Caption,
+    CaptionStrong,
+    Body,
+    BodyStrong,
+    Title,
+    Big,
+}
+
+/// <summary>A stretch of a text on one step in one role.</summary>
+public readonly record struct MeterRun(string Text, MeterStep Step, ColourRole Role);
+
+/// <summary>[S-20958] One thing drawn, where it stands in the body, in whole DIPs.</summary>
+/// <param name="Box">Its box; a text's is its ink's width.</param>
+public abstract record MeterPart(GraphBox Box);
+
+/// <param name="Runs">Its stretches, on one baseline.</param>
+/// <param name="Cut">Whether it may end in an ellipsis: a program's, a drive's or a connection's name alone.</param>
+public sealed record MeterText(GraphBox Box, IReadOnlyList<MeterRun> Runs, bool Cut = false) : MeterPart(Box);
+
+/// <param name="Marked">Whether the peak's mark stands on it: it has a legend.</param>
+public sealed record MeterGraph(GraphBox Box, MeterPlot Plot, bool Marked) : MeterPart(Box);
+
+public sealed record MeterTrack(GraphBox Box, double Share, ColourRole Role) : MeterPart(Box);
+
+/// <summary>The hairline between two directions.</summary>
+public sealed record MeterRule(GraphBox Box) : MeterPart(Box);
+
+/// <summary>[S-20953] A run of rows, drawn by the cards' one view of them (<see cref="Themia.Sdk.Cards.FactRows"/>); each name in the wording that fits.</summary>
+public sealed record MeterLines(GraphBox Box, IReadOnlyList<MeterRow> Rows) : MeterPart(Box);
+
+/// <summary>[S-20958] What a card draws under its title bar.</summary>
+/// <param name="Parts">In reading order.</param>
+/// <param name="Programs">How many of its programs stand: they are read only while one does.</param>
+public sealed record MeterFace(IReadOnlyList<MeterPart> Parts, int Programs);
+
+/// <summary>[S-20958] The card a face is laid for.</summary>
+/// <param name="Width">Its width.</param>
+/// <param name="Height">Its height, the title bar's with it.</param>
+/// <param name="Bar">The title bar's height where it stands; 0 where it gave way or is hidden.</param>
+/// <param name="Named">Whether the body may say the name: not where the user hid the title bar.</param>
+/// <param name="Edgeless">On a transparent card what is written reaches the edges (WR-127).</param>
+public readonly record struct MeterRoom(double Width, double Height, double Bar, bool Named = true, bool Edgeless = false);
+
+/// <summary>How wide a text is on a step.</summary>
+public delegate double MeterRuler(string text, MeterStep step);
+
+public static class MeterSteps
+{
+    /// <summary>The family's step.</summary>
+    public static TypeStep Of(MeterStep step) => step switch
+    {
+        MeterStep.Caption => FamilyType.Caption,
+        MeterStep.CaptionStrong => FamilyType.Caption with { SemiBold = true },
+        MeterStep.Body => FamilyType.Body,
+        MeterStep.BodyStrong => FamilyType.BodyStrong,
+        MeterStep.Title => FamilyType.Title,
+        _ => FamilyType.Big28,
+    };
+
+    /// <summary>The step's line, in whole DIPs.</summary>
+    public static double Line(MeterStep step) => Math.Ceiling(Of(step).LineHeight);
+}

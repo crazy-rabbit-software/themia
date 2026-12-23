@@ -1,0 +1,108 @@
+using Microsoft.UI.Xaml.Controls;
+using Themia.App.Shell;
+using Themia.App.Widgets;
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
+using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Cards;
+
+namespace Themia.Sdk.WinUI.Readings;
+
+/// <summary>
+/// [S-20958] The card of every system meter: the lists' title bar (<see cref="HeadFrame"/>) over the body <see cref="MeterLayout"/> lays, from
+/// the facts it is shown. A kind read through a <c>MeterFeed</c> uses <see cref="MeterCard"/>, which holds one; any other holds it itself.
+/// </summary>
+public sealed partial class MeterFrame : Grid
+{
+    private readonly HeadFrame _frame = new();
+    private readonly MeterPanel _panel = new();
+    private readonly TextRuler _ruler = new();
+    private readonly Func<IReadOnlyList<string>> _titles;
+    private HeadConfig _head = new();
+    private WidgetArea _area;
+    private bool _edgeless;
+
+    /// <param name="host">The widget's host.</param>
+    /// <param name="titles">Its name, then its shorter wordings: the title bar says the longest that is whole.</param>
+    public MeterFrame(IWidgetHost host, Func<IReadOnlyList<string>> titles)
+    {
+        _titles = titles ?? throw new ArgumentNullException(nameof(titles));
+        _panel.ProgramsChanged += () => ProgramsChanged?.Invoke();
+        _frame.Head.Searchable = false;
+        _frame.Titled(Title);
+        _frame.Least(static () => MeterLayout.Body, host);
+        _frame.BodySized = Stand;
+        _frame.Add(_panel);
+        Children.Add(_frame);
+    }
+
+    /// <summary>How many programs the card lists now: they are read only while one stands.</summary>
+    public int Programs => _panel.Programs;
+
+    /// <summary>The programs came in or went.</summary>
+    public event Action? ProgramsChanged;
+
+    /// <summary>[S-20164] The title bar's own commands for the card's menu.</summary>
+    public IReadOnlyList<WidgetAction> Actions => _frame.Actions;
+
+    /// <summary>The facts, and rolled up the figure in the bar.</summary>
+    public void Show(MeterFacts facts)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        _panel.Show(facts);
+        _frame.Head.Overview(MeterLayout.Overview(facts));
+    }
+
+    /// <summary>What the title bar remembers: before the kind shows anything, on every attach and config change.</summary>
+    public void Use(HeadConfig head)
+    {
+        _head = head ?? throw new ArgumentNullException(nameof(head));
+        _frame.Show(head);
+        if (_area.IsMeasured)
+        {
+            Stand(_frame.Size(_area));
+        }
+    }
+
+    public void Size(WidgetArea area)
+    {
+        _area = area;
+        _frame.Retitle();
+        Stand(_frame.Size(area));
+    }
+
+    /// <summary>[S-20056] On its card, or transparent: what is written then reaches the edges.</summary>
+    public WidgetGround Ground
+    {
+        set
+        {
+            _edgeless = value == WidgetGround.Transparent;
+            _frame.Ground = value;
+            _frame.Apart = _edgeless;
+            if (_area.IsMeasured)
+            {
+                Stand(_frame.Size(_area));
+            }
+        }
+    }
+
+    public void Attach(IWidgetSurface? surface) => _frame.Attach(surface);
+
+    public void Detach() => _frame.Detach();
+
+    /// <summary>The kind calls itself something else now, or the language changed.</summary>
+    public void Relabel() => _frame.Relabel();
+
+    private void Stand(WidgetArea slot)
+        => _panel.Stand(_area.IsMeasured ? Math.Max(0, _area.Height - slot.Height) : 0, _head.Place != HeadPlace.Hidden, _edgeless);
+
+    private string Title()
+    {
+        var titles = _titles();
+        var room = _area.IsMeasured ? _area.Width - (2 * HeadLayout.SideInset(_edgeless)) - (_head.RollUp ? FamilyShape.LineButton : 0) : double.PositiveInfinity;
+        return titles.FirstOrDefault(t => _ruler.Wide(t, FamilyType.BodyStrong) <= room) ?? titles[0];
+    }
+}
