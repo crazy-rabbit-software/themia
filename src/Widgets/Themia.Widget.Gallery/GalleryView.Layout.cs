@@ -20,26 +20,19 @@ using Themia.Widget.Gallery;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// The gallery's ladder and drawing. [S-767]
+/// The gallery's drawing. [S-767]
 /// <para>
-/// Every picture-bearing part sits on one <see cref="Canvas"/> at a position the plan worked out —
-/// the main picture or the grid / scatter / mosaic, and the hover bar — so one
-/// layout pass places everything and nothing depends on a nested panel's measure
-/// settling first. Picture frames are reused by position: a resize, or a slide moving on, re-points
-/// the frames it has rather than throwing away decoded bitmaps and asking for them all again.
+/// Every picture sits on one <see cref="Canvas"/> in the cell the plan worked out, so one layout pass places everything. The frames are reused
+/// by position: a resize, or a slide moving on, re-points the frames it has rather than throwing away decoded bitmaps and asking for them again.
 /// </para>
 /// </summary>
 internal sealed partial class GalleryView
 {
-    /// <summary>The gap between tiles.</summary>
-    private const double Gap = GalleryPlan.Gap;
-
     private readonly Canvas _canvas = new();
-    private readonly RectangleGeometry _clip = new();
     private readonly List<GalleryFrame> _frames = [];
 
     /// <summary>
-    /// [S-18710] The picture base the gallery stands on: its picture holds the canvas, its foot item is the slideshow's bar,
+    /// [S-18710] The picture base the gallery stands on: its picture holds the canvas,
     /// its message ([S-18714]) says a scan with nothing to draw in place of the pictures.
     /// </summary>
     private readonly PictureView _view;
@@ -49,9 +42,6 @@ internal sealed partial class GalleryView
 
     private void BuildParts()
     {
-        // Scatter prints are dealt near the edges and tilted; the clip keeps their corners on the card.
-        _canvas.Clip = _clip;
-
         // [S-301] Every outcome with no picture in it names itself. A photo frame showing a blank
         // card is indistinguishable from a broken one, and "that folder is gone" and "Windows will
         // not let me read it" each need a different thing from the reader (the base's message, [S-18714]).
@@ -65,12 +55,11 @@ internal sealed partial class GalleryView
     public void ApplySize(WidgetArea area)
     {
         _area = area;
-        _clip.Rect = new Windows.Foundation.Rect(0, 0, area.Width, area.Height);
         Lay();
     }
 
     /// <summary>
-    /// Work out the ladder for the current size and draw what is in hand. Called on a resize, a
+    /// Work out the plan for the current size and draw what is in hand. Called on a resize, a
     /// config change, a new scan and each slide.
     /// </summary>
     private void Lay()
@@ -99,44 +88,39 @@ internal sealed partial class GalleryView
 
         _index = Math.Clamp(_index, 0, _pictures.Count - 1);
 
-        switch (plan.Mode)
+        var frames = Frames(_frames, plan.Cells.Count);
+        if (plan.Cells.Count == 1)
         {
-            case GalleryMode.Grid:
-                DrawGrid(plan);
-                break;
-
-            case GalleryMode.Scatter:
-                DrawScatter(plan);
-                break;
-
-            case GalleryMode.Mosaic:
-                DrawMosaic(plan);
-                break;
-
-            default:
-                DrawMain(plan);
-                break;
+            DrawMain(frames[0], plan.Cells[0]);
+        }
+        else
+        {
+            // The slideshow's cells go on from the picture on show; many pictures always start at the first.
+            var from = plan.Turns ? _index : 0;
+            for (var i = 0; i < frames.Count; i++)
+            {
+                Place(frames[i], plan.Cells[i], FamilyShape.Radius, PictureFit, backed: true);
+                Point(frames[i], _pictures[(from + i) % _pictures.Count]);
+            }
         }
 
-        PlaceControls(plan);
+        UpdateControls();
     }
 
     private PictureFill PictureFit => _config.Fit == GalleryFit.Fill ? PictureFill.Cover : PictureFill.Fit;
 
     /// <summary>
-    /// One picture filling the main area: the slide, the file, the photo of the day. [S-776] With no
+    /// One picture filling the card: the slide, the file, the photo of the day. [S-776] With no
     /// backing fill, so a letterboxed picture shows the card (or the desktop on a transparent
     /// surface) beside it, and a PNG's transparent pixels show through.
     /// </summary>
-    private void DrawMain(GalleryPlan plan)
+    private void DrawMain(GalleryFrame frame, GalleryRect cell)
     {
-        var frames = Frames(_frames, 1);
-        var frame = frames[0];
-        var path = _pictures[_index];
+        var path = _pictures[_config.Style == GalleryStyle.Slideshow ? _index : 0];
         var sticker = _config.IsSticker;
 
         // [S-774] A sticker is always whole: turned or outlined, a cropped edge would be cut, not shaped.
-        Place(frame, new GalleryRect(0, 0, plan.MainWidth, plan.MainHeight), radius: 0, sticker ? PictureFill.Fit : PictureFit, backed: false);
+        Place(frame, cell, radius: 0, sticker ? PictureFill.Fit : PictureFit, backed: false);
         frame.UseSticker(sticker);
         Point(frame, path);
 
@@ -219,57 +203,6 @@ internal sealed partial class GalleryView
         }
     }
 
-    /// <summary>[S-766] [S-11207] The config's columns and rows of tiles, filled row by row; fewer pictures leave the last cells empty.</summary>
-    private void DrawGrid(GalleryPlan plan)
-    {
-        var frames = Frames(_frames, plan.Pictures);
-        var (columns, rows) = (plan.Columns, plan.Rows);
-        var width = (plan.MainWidth - ((columns - 1) * Gap)) / columns;
-        var height = (plan.MainHeight - ((rows - 1) * Gap)) / rows;
-
-        for (var i = 0; i < frames.Count; i++)
-        {
-            var x = (i % columns) * (width + Gap);
-            var y = (i / columns) * (height + Gap);
-            Place(frames[i], new GalleryRect(x, y, width, height), FamilyShape.Radius, PictureFit, backed: true);
-            Point(frames[i], _pictures[i]);
-        }
-    }
-
-    /// <summary>[S-764] Square prints, tilted, the later ones on top. Always cropped to fill, as in the original.</summary>
-    private void DrawScatter(GalleryPlan plan)
-    {
-        var frames = Frames(_frames, plan.Pictures);
-        var prints = GalleryArrangement.Scatter(plan.MainWidth, plan.MainHeight, plan.Pictures, _seed);
-
-        for (var i = 0; i < frames.Count; i++)
-        {
-            var print = prints[i];
-            var frame = frames[i];
-            var rect = new GalleryRect(print.CenterX - (print.Side / 2), print.CenterY - (print.Side / 2), print.Side, print.Side);
-            Place(frame, rect, radius: 0, PictureFill.Cover, backed: true);
-
-            frame.Host.Edge(frame.Edge, FamilyShape.Hairline);
-            frame.Host.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
-            frame.Host.RenderTransform = new RotateTransform { Angle = print.Rotation };
-            Canvas.SetZIndex(frame.Host, i);
-            Point(frame, _pictures[i]);
-        }
-    }
-
-    /// <summary>[S-765]/[S-17] Cells that tile the card exactly, full-bleed, no gaps, always cropped to fill.</summary>
-    private void DrawMosaic(GalleryPlan plan)
-    {
-        var frames = Frames(_frames, plan.Pictures);
-        var cells = GalleryArrangement.Mosaic(plan.MainWidth, plan.MainHeight, plan.Pictures, _seed);
-
-        for (var i = 0; i < frames.Count; i++)
-        {
-            Place(frames[i], cells[i], radius: 0, PictureFill.Cover, backed: true);
-            Point(frames[i], _pictures[i]);
-        }
-    }
-
     private void ShowMessage(GalleryStatus status, string text)
     {
         _plan = null;
@@ -343,12 +276,10 @@ internal sealed partial class GalleryView
         frame.Host.Width = Math.Max(0, rect.Width);
         frame.Host.Height = Math.Max(0, rect.Height);
         frame.Host.Corners = new CornerRadius(radius);
-        frame.Host.Edge(null, 0);
-        frame.Host.RenderTransform = null;
         frame.Host.Fit = fit;
+        frame.Crop.Whole = fit != PictureFill.Cover;
         Canvas.SetLeft(frame.Host, rect.X);
         Canvas.SetTop(frame.Host, rect.Y);
-        Canvas.SetZIndex(frame.Host, 0);
     }
 
     /// <summary>
@@ -461,7 +392,8 @@ internal sealed partial class GalleryView
             Image = Host.Image;
             Image.HorizontalAlignment = HorizontalAlignment.Stretch;
             Image.VerticalAlignment = VerticalAlignment.Stretch;
-            Edge = Family.Brush(ColourRole.ControlStroke);
+            Host.Hold(Crop);
+            Crop.Children.Add(Image);
 
             for (var i = 0; i < 3; i++)
             {
@@ -476,8 +408,8 @@ internal sealed partial class GalleryView
         /// <summary>[S-18711] The picture part the picture stands in.</summary>
         public PicturePart Host { get; }
 
-        /// <summary>A scatter print's hairline edge.</summary>
-        public Brush Edge { get; }
+        /// <summary>[S-21340] The picture cropped to its cell; holds it unless it is a sticker.</summary>
+        public CropBox Crop { get; } = new();
 
         /// <summary>[S-774] The turn and the fit of a sticker; holds the picture only while <see cref="IsSticker"/>.</summary>
         public RotatedBox Box { get; } = new();
@@ -494,7 +426,7 @@ internal sealed partial class GalleryView
             ? bitmap.PixelWidth / (double)bitmap.PixelHeight
             : null;
 
-        /// <summary>[S-774] Hold the picture in the turning box (a sticker) or straight in the frame.</summary>
+        /// <summary>[S-774] Hold the picture in the turning box (a sticker) or cropped to its cell.</summary>
         public void UseSticker(bool on)
         {
             if (on == IsSticker)
@@ -506,7 +438,8 @@ internal sealed partial class GalleryView
 
             if (on)
             {
-                // The part lets go of its image first, so the turning box may hold it ([S-18711]).
+                // The crop lets go of the image first, so the turning box may hold it.
+                Crop.Children.Clear();
                 Host.Hold(Box);
                 Grid.SetRow(Image, 1);
                 Grid.SetColumn(Image, 1);
@@ -523,7 +456,8 @@ internal sealed partial class GalleryView
             ShowOutline(null);
             Grid.SetRow(Image, 0);
             Grid.SetColumn(Image, 0);
-            Host.Hold(null);
+            Crop.Children.Add(Image);
+            Host.Hold(Crop);
         }
 
         /// <summary>[S-775] Draw an outline (or none) and fit the sticker by the shape it gives.</summary>
@@ -584,6 +518,7 @@ internal sealed partial class GalleryView
             var previous = Handle;
             Handle = handle;
             Image.Source = handle?.Image;
+            Crop.Aspect = PictureAspect;
             previous?.Dispose();
         }
 

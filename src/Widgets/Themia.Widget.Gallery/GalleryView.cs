@@ -24,12 +24,12 @@ namespace Themia.App.Widgets;
 /// view switch and back draws the same picture in the same pass, and the slideshow continues.
 /// </para>
 /// <para>
-/// On the picture base ([S-18710], <see cref="PictureView"/>): its picture holds the gallery's own canvas of picture parts (the
-/// one slide, or the grid's, mosaic's and scatter's), its foot item is the slideshow's hover bar, its message the states.
+/// On the picture base ([S-18710], <see cref="PictureView"/>): its picture holds the gallery's own canvas of picture parts (where
+/// <see cref="GalleryPlan"/> puts them), its message the states; the slideshow's buttons are a plate over it ([S-21341]).
 /// </para>
 /// <para>
-/// This file is the lifecycle: config, the source and the slideshow's timer. The ladder and the
-/// drawing are in <c>GalleryView.Layout.cs</c>; the hover bar, menus and commands in
+/// This file is the lifecycle: config, the source and the slideshow's timer. The
+/// drawing are in <c>GalleryView.Layout.cs</c>; the plate, menus and commands in
 /// <c>GalleryView.Commands.cs</c>.
 /// </para>
 /// </summary>
@@ -75,7 +75,7 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
     private int _index;
 
     /// <summary>
-    /// [S-764]/[S-765]/[S-3412] The seed the selection, the scatter and the mosaic are dealt from.
+    /// [S-3412] The seed the selection is dealt from.
     /// Kept by widget id across view switches; dealt again only by "Refresh images" and, for a
     /// shuffled folder larger than the widget shows, the refresh interval. Never on a resize.
     /// </summary>
@@ -95,6 +95,7 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
     {
         _widgetHost = host;
         _view = new PictureView(host);
+        _plate = new PicturePlate(this);
         BuildParts();
 
         // The slideshow owns its own timer rather than counting shared one-second ticks. The shared
@@ -270,8 +271,7 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
         Select(keepPath: CurrentPath);
         ApplySlideCadence();
 
-        // A read that left this widget's selection as it was must not redraw: it would deal the
-        // scatter again. "Refresh images" asked for that.
+        // A read that left this widget's selection as it was must not redraw.
         if (reroll
             || scan.Status != beforeScan.Status
             || scan.Credit != beforeScan.Credit

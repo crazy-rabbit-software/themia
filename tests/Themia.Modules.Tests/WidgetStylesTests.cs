@@ -246,7 +246,7 @@ public sealed class WidgetStylesTests
         var one = Widget(new WidgetId("gallery"), "one");
         var folder = Widget(new WidgetId("gallery"), "folder");
         ((GalleryConfig)one.Config).Source = GallerySource.File;
-        ((GalleryConfig)one.Config).Style = GalleryStyle.Mosaic;
+        ((GalleryConfig)one.Config).Style = GalleryStyle.Grid;
         var (state, view) = State(one, folder);
 
         Assert.False(WidgetStyles.Applies(one.Config));
@@ -261,6 +261,6 @@ public sealed class WidgetStylesTests
         ((GalleryConfig)one.Config).Source = GallerySource.Folder;
         var offer = QuickSet.For(state, Selecting(view, "one"), view.Id);
         Assert.True(offer.HasStyle);
-        Assert.Equal((int)GalleryStyle.Mosaic, offer.Style);
+        Assert.Equal((int)GalleryStyle.Grid, offer.Style);
     }
 }

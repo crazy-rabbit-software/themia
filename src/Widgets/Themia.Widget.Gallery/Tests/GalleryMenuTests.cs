@@ -22,16 +22,15 @@ public sealed class GalleryMenuTests
     }
 
     [Fact]
-    public void S778_the_slideshow_offers_the_slide_time_and_the_picture_size_under_style_a_mosaic_neither()
+    public void S778_the_slideshow_offers_the_slide_time_and_the_picture_size_under_style()
     {
         Assert.Equal(
             [GalleryStr.WidgetsB_Settings_Gallery_Slide_Label.Text(), GalleryStr.WidgetsB_Settings_Gallery_Fit_Label.Text()],
             Build(new GalleryConfig { Style = GalleryStyle.Slideshow }).StyleLines.Select(l => l.Text));
-        Assert.Empty(Build(new GalleryConfig { Style = GalleryStyle.Mosaic }).StyleLines);
     }
 
     [Fact]
-    public void S11207_S20190_the_grid_offers_no_rows_no_columns_and_no_cell_size()
+    public void S778_many_pictures_offer_the_picture_size_alone()
         => Assert.Equal(
             [GalleryStr.WidgetsB_Settings_Gallery_Fit_Label.Text()],
             Build(new GalleryConfig { Style = GalleryStyle.Grid }).StyleLines.Select(l => l.Text));

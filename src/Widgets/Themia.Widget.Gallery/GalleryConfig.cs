@@ -9,24 +9,27 @@ using Themia.Widget.Gallery;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-6402] How the pictures are laid out on the card: the gallery's styles, what was its Layout
-/// setting. A folder's choice: one picture file and the photo of the day are drawn whole whatever
-/// the style ([S-762]).
+/// [S-6402] The gallery's styles, a folder's choice: a picture file and the photo of the day are one picture in either ([S-762]). The two that
+/// went load as the one that took their place (<see cref="RetiredGalleryStyles"/>).
 /// </summary>
-[JsonConverter(typeof(StyleJsonConverter<GalleryStyle>))]
+[JsonConverter(typeof(StyleJsonConverter<GalleryStyle, RetiredGalleryStyles>))]
 public enum GalleryStyle
 {
-    /// <summary>One picture at a time, filling the card, advancing on a timer.</summary>
+    /// <summary>[S-21342] "One picture": one at a time, moving on by a timer; a strip or a column shows the next ones too.</summary>
     Slideshow = 0,
 
-    /// <summary>[S-11207] Tiles of 96, as many as its card holds.</summary>
+    /// <summary>[S-21343] "Many pictures": even cells, as many as the card holds.</summary>
     Grid = 1,
+}
 
-    /// <summary>[S-764] Prints dropped on a table: random place, size and tilt per picture.</summary>
-    Scatter = 2,
-
-    /// <summary>[S-765] The card cut into rectangles of varied size, one picture each, no gaps.</summary>
-    Mosaic = 3,
+/// <summary>[S-21344] The gallery's styles that are gone ([S-21330]), each with the one a widget saved in it is drawn in now.</summary>
+public sealed class RetiredGalleryStyles : IRetiredStyles<GalleryStyle>
+{
+    public static IReadOnlyDictionary<string, GalleryStyle> Retired { get; } = new Dictionary<string, GalleryStyle>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["mosaic"] = GalleryStyle.Grid,
+        ["scatter"] = GalleryStyle.Grid,
+    };
 }
 
 /// <summary>What a picture does with a frame that is not its shape.</summary>
@@ -110,15 +113,13 @@ public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<Galler
     /// <summary>Include pictures in folders below this one.</summary>
     public bool Recursive { get; set; }
 
-    /// <summary>[S-6402] Slideshow, grid, scatter or mosaic: the gallery's style.</summary>
+    /// <summary>[S-6402] One picture or many.</summary>
     public GalleryStyle Style { get; set; } = GalleryStyle.Slideshow;
 
     private static readonly StyleOption[] GalleryStyles =
     [
-        StyleOption.Of(GalleryStyle.Slideshow, GalleryStr.Gallery_ModeSlideshow.Local(), 0xE786),
-        StyleOption.Of(GalleryStyle.Grid, GalleryStr.Gallery_ModeGrid.Local(), 0xF0E2),
-        StyleOption.Of(GalleryStyle.Scatter, GalleryStr.Gallery_ModeScatter.Local(), 0xE7AA),
-        StyleOption.Of(GalleryStyle.Mosaic, GalleryStr.Gallery_ModeMosaic.Local(), 0xECA5),
+        StyleOption.Of(GalleryStyle.Slideshow, GalleryStr.Gallery_ModeOne.Local(), 0xE786),
+        StyleOption.Of(GalleryStyle.Grid, GalleryStr.Gallery_ModeMany.Local(), 0xF0E2),
     ];
 
     IReadOnlyList<StyleOption> IStyled.Styles => GalleryStyles;
@@ -145,21 +146,6 @@ public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<Galler
 
     /// <summary>How many pictures are taken from the folder.</summary>
     public int MaxImages { get; set; } = 24;
-
-    /// <summary>[S-11207] The grid's columns and rows: <see cref="MinCells"/>..<see cref="MaxCells"/> each.</summary>
-    public const int MinCells = 1;
-
-    public const int MaxCells = GalleryArrangement.MaxTiles;
-
-    /// <summary>[S-11207] [S-14410] A new grid's columns: its natural width's; then as many as the card's width holds, never stored.</summary>
-    public const int DefaultColumns = 3;
-
-    /// <summary>[S-11207] [S-20190] A new grid's rows: its natural height's; then as many as the card's height holds, never stored.</summary>
-    public const int DefaultRows = 2;
-
-    /// <summary>[S-11207] [S-14410] The most pictures the scatter and the mosaic show: as many as their card holds (<see cref="GalleryPlan.ShownIn"/>).</summary>
-    public const int MaxShown = 12;
-
 
     /// <summary>[S-774] One picture turned by this many degrees (any whole number; read through <see cref="EffectiveRotation"/>).</summary>
     public int Rotation { get; set; }
@@ -194,8 +180,8 @@ public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<Galler
     /// [S-6074] The rows the page offers, by source and style: a folder's own rows (the folder, its
     /// subfolders, how many, the shuffle, the way out to Explorer), the slide time only for the
     /// slideshow, a picture file's rows (the file, its turn and outline, the outline's colour and
-    /// width with the outline on), and the fit wherever a picture can be letterboxed: not on a
-    /// scatter or a mosaic, which always crop ([S-15]), nor on an outlined sticker, always whole.
+    /// width with the outline on), and the fit everywhere but on an outlined
+    /// sticker, always whole.
     /// The photo of the day has neither: one picture, filled or fitted. A rule never reads a
     /// slider's value, so dragging one never rebuilds the page under the pointer.
     /// </summary>
@@ -215,11 +201,7 @@ public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<Galler
                         shown.Add(GallerySetting.SlideSeconds);
                     }
 
-                    if (Style is GalleryStyle.Slideshow or GalleryStyle.Grid)
-                    {
-                        shown.Add(GallerySetting.Fit);
-                    }
-
+                    shown.Add(GallerySetting.Fit);
                     shown.Add(GallerySetting.Count);
                     shown.Add(GallerySetting.Shuffle);
                     shown.Add(GallerySetting.OpenFolder);
