@@ -200,10 +200,10 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   in one order, only the last cut; the fourth audit of 2026-11-23: "Today · Mon, Nov 23" headed the agenda at 300 × 140 and
   was gone at 300 × 130, "Mia Chen" first): the kit's paged list puts every page's first group's heading over its rows
   however short the card ([S-7035]; [S-1267]'s dropped "Today" retired). Test `CalendarFitTests.S16457_`.
-- **[S-16458]** **Nothing coming keeps the agenda's face** (WR-10: "the widget keeps its face ... and says why in a compact
-  line"; the fourth audit: "No upcoming events." stood alone in place of the list): with no event or birthday in its
-  period the agenda draws today's heading over one row saying "No events" as the day view does (`AgendaSpec.None`, the
-  event glyph in its time column, its tooltip "No upcoming events."), opening nothing. Test `AgendaSpecTests.S16458_`.
+- **[S-16458]** **An agenda with nothing in its whole range shows the message base** (WR-46: "A list with nothing to show shows that
+  base design too"): "No upcoming events." stacked and centred under the head (`MessageView`, as an empty day's list and week strip), never
+  a heading over a "No events" row (what it drew until 2026-12-23, by WR-10). The first load says "Loading…" there, not that nothing is coming. Render
+  `--state empty`.
 - **[S-3651]** The calendar's one stale rule ([S-7042]): each account whose last sync could not improve
   on the events held is a kit outcome (the office feed's, `OfficeScreens.Outcomes`, [S-7077]: its label, its problem in the kit's
   failure vocabulary, `SyncProblems.ToFetchStatus`, when its events are from); the problem

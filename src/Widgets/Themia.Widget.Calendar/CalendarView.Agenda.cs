@@ -69,18 +69,20 @@ internal sealed partial class CalendarView
         var groups = CalendarRules.Agenda(Events, Birthdays, first, last, TimeZoneInfo.Local, agenda.EffectiveAgendaCount, _clock());
         var rows = groups.SelectMany(g => g.Items.Select(i => (g.Day, Item: i))).ToList();
 
+        // [S-16458] Nothing in its whole range is the message in place of the list (WR-46); the first load says it loads.
+        if (rows.Count == 0)
+        {
+            (_agendaPage, _agendaPages) = (0, 1);
+            _agendaJump = null;
+            ShowNothing(Ready ? CalendarStr.Calendar_NoUpcoming.Text() : Screen.Sentence);
+            return;
+        }
+
         _agendaItems.Clear();
 
         var showColors = ShowColors;
         var now = _clock();
-        var items = new List<KitItem>(Math.Max(1, rows.Count));
-
-        // [S-16458] Nothing coming keeps the agenda's face (WR-10): today's heading and its row saying so, never a sentence
-        // in place of the list.
-        if (rows.Count == 0)
-        {
-            items.Add(AgendaSpec.None(today));
-        }
+        var items = new List<KitItem>(rows.Count);
 
         foreach (var (day, item) in rows)
         {
