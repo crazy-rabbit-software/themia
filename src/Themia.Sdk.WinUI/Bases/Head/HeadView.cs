@@ -46,6 +46,19 @@ public sealed partial class HeadView : Grid, IStatusRoom
         Visibility = Visibility.Collapsed,
     };
 
+    /// <summary>[S-20792] What a rolled-up head too narrow for its title says in its place, in the row's middle.</summary>
+    private readonly StackPanel _mark = new()
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = HeadOverview.Gap,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+        Visibility = Visibility.Collapsed,
+    };
+
+    private Func<int, double, FrameworkElement>? _iconOf;
+    private string _marked = string.Empty;
+
     /// <summary>[S-20160] Up while the widget is open, down while it is rolled up; none on one that does not roll up.</summary>
     private readonly FontIcon _chevron = Family.Glyph(Glyphs.ChevronUp, FamilyShape.Icon, ColourRole.TextSecondary);
 
@@ -100,6 +113,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
         _tail.Children.Add(_chevron);
         SetColumn(_tail, 1);
         Children.Add(_tail);
+        SetColumnSpan(_mark, 3);
+        Children.Add(_mark);
         SetColumnSpan(_edge, 3);
         Children.Add(_edge);
 
@@ -195,8 +210,11 @@ public sealed partial class HeadView : Grid, IStatusRoom
     {
         set
         {
-            _across = value;
-            Side();
+            if (_across != value)
+            {
+                _across = value;
+                Side();
+            }
         }
     }
 
@@ -290,6 +308,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         ArgumentNullException.ThrowIfNull(keys);
         ArgumentNullException.ThrowIfNull(icon);
         Told = (string.Empty, keys.Count, null);
+        (_iconOf, _marked) = (icon, string.Empty);
         _draw = () =>
         {
             var count = Math.Min(keys.Count, HeadOverview.Most);
@@ -312,6 +331,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     {
         ArgumentNullException.ThrowIfNull(words);
         Told = (glyph, number, words);
+        (_iconOf, _marked) = (null, string.Empty);
         _draw = () =>
         {
             var shown = number is > 0 ? number.Value : 0;
@@ -405,6 +425,71 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         return width;
     }
+
+    /// <summary>[S-20792] The least of the overview worth its room beside the title, its gaps with it: its number, or one icon.</summary>
+    private double OverviewLeast()
+    {
+        if (_rolled != true || _overview.Children.Count == 0)
+        {
+            return 0;
+        }
+
+        return HeadLayout.PartGap + _overview.Margin.Right + (_icons ? HeadOverview.Icon : NumberWidth());
+    }
+
+    /// <summary>[S-20792] The mark in <paramref name="room"/>: as many of the icons as fit, or the glyph and its number, the number, the glyph; with nothing told the title's first letter.</summary>
+    private void Mark(double room)
+    {
+        var fits = (int)Math.Floor((room + HeadOverview.Gap) / (HeadOverview.Icon + HeadOverview.Gap));
+        var icons = _iconOf is null ? 0 : Math.Min(Math.Max(1, fits), Told?.Number ?? 0);
+        var of = $"{icons}|{fits}|{Told?.Glyph}|{Told?.Number}|{_title.Text}";
+        if (_marked == of)
+        {
+            return;
+        }
+
+        _marked = of;
+        _mark.Children.Clear();
+        for (var i = 0; i < icons; i++)
+        {
+            _mark.Children.Add(_iconOf!(i, HeadOverview.Icon));
+        }
+
+        if (icons > 0)
+        {
+            return;
+        }
+
+        var glyph = Told?.Glyph is { Length: > 0 } told ? Family.Glyph(told, HeadOverview.Icon, ColourRole.TextSecondary) : null;
+        var words = Told?.Number is > 0 and var number ? LocaleFormat.Integer(number) : glyph is null ? Initial(_title.Text) : string.Empty;
+        if (words.Length == 0)
+        {
+            if (glyph is not null)
+            {
+                _mark.Children.Add(glyph);
+            }
+
+            return;
+        }
+
+        var text = Family.Text(FamilyType.BodyStrong, ColourRole.TextPrimary, words);
+        text.VerticalAlignment = VerticalAlignment.Center;
+        text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        var width = text.DesiredSize.Width;
+        if (glyph is not null && HeadOverview.Icon + HeadOverview.Gap + width <= room)
+        {
+            _mark.Children.Add(glyph);
+        }
+        else if (width > room)
+        {
+            text.FontSize = Math.Max(Themia.Core.Widgets.ScaleFloor.Text, Math.Floor(text.FontSize * room / width));
+        }
+
+        _mark.Children.Add(text);
+    }
+
+    private static string Initial(string title)
+        => title.Length == 0 ? string.Empty : System.Globalization.StringInfo.GetNextTextElement(title);
 
     private static void Shown(UIElement part, bool shown)
     {
@@ -713,6 +798,12 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-6710] A trail of line parts folds to the row's width as a tool line's does; the gap before the icon follows the trail's end.</summary>
     protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
     {
+        // By its own width: a kind that lays its head itself (a fence) keeps the narrow card's inset too.
+        if (double.IsFinite(availableSize.Width))
+        {
+            Across = availableSize.Width;
+        }
+
         var overhang = HeadLayout.Overhang(_edgeToEdge);
         var line = Line(availableSize.Width, overhang);
         var search = _search.Visibility == Visibility.Visible ? FamilyShape.LineButton - overhang : 0;
@@ -729,13 +820,15 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var free = availableSize.Width - Padding.Left - Padding.Right - search - tail.Right - chevron;
         if (double.IsFinite(free))
         {
-            if (line.Title)
+            Shown(_mark, !line.Title);
+            if (!line.Title)
             {
-                FitOverview(Math.Max(0, free - _overview.Margin.Right), line.Overview);
+                Mark(Math.Max(0, availableSize.Width - Padding.Left - Padding.Right));
+                Shown(_overview, false);
             }
             else
             {
-                Shown(_overview, true);
+                FitOverview(Math.Max(0, free - _overview.Margin.Right), line.Overview);
             }
         }
 
@@ -785,7 +878,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
             trail,
             _searchable ? FamilyShape.LineButton - overhang + HeadLayout.PartGap - HeadLayout.ButtonOverhang : 0,
             _rolled is null ? 0 : FamilyShape.LineButton,
-            NumberWidth());
+            OverviewLeast(),
+            _rolled == true && _box is null);
 
         // An open box keeps its button, the way out of it.
         Shown(_search, _searchable && (line.Search || _box is not null));

@@ -201,8 +201,10 @@ public sealed partial class KitList : Grid, IStatusRoom
             BuildRows(now);
         }
 
-        // [S-20794] Rows written again stand whole: the next measure narrows them.
+        // [S-20794] Rows written again stand whole: the next measure narrows them. A check list's fade is its
+        // host's arrange, which rows built again at the same size would not ask for.
         InvalidateMeasure();
+        _checkHost?.InvalidateArrange();
 
         // Last: the frame may size the list again for it.
         TellNeed();

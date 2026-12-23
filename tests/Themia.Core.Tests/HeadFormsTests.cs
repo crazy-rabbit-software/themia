@@ -84,11 +84,32 @@ public sealed class HeadFormsTests
         Assert.Equal(9, HeadForms.Bar(20, 60, 0, 28, 24).Type);
     }
 
+    /// <summary>[S-20792] Rolled up: the count, then the name, then the overview, then the buttons; a wider bar never shows less.</summary>
     [Fact]
-    public void S20792_a_rolled_up_bar_too_narrow_for_its_title_says_its_number()
+    public void S20792_a_rolled_up_bar_says_what_it_is_before_it_shows_a_button()
     {
-        Assert.Equal((true, false), (HeadForms.Bar(30, 80, 0, 0, 24, number: 28).Overview, HeadForms.Bar(30, 80, 0, 0, 24, number: 28).Title));
-        Assert.True(HeadForms.Bar(60, 80, 0, 0, 24, number: 28).Title);
-        Assert.True(HeadForms.Bar(20, 80, 0, 0, 24, number: 28).Title);
+        HeadLine At(double room) => HeadForms.Bar(room, 80, 0, 28, 24, overview: 40, mark: true);
+        Assert.Equal((false, true), (At(16).Title, At(16).Overview));
+        Assert.Equal((true, false), (At(60).Title, At(60).Overview));
+        Assert.Equal((true, true, false), (At(120).Title, At(120).Overview, At(120).Chevron));
+        Assert.Equal((true, false), (At(144).Chevron, At(144).Search));
+        Assert.True(At(172).Search);
+
+        var most = 0;
+        for (var room = 36; room < 300; room++)
+        {
+            var line = At(room);
+            var parts = (line.Title ? 1 : 0) + (line.Overview ? 1 : 0) + (line.Chevron ? 1 : 0) + (line.Search ? 1 : 0);
+            Assert.True(parts >= most);
+            most = parts;
+        }
     }
+
+    [Theory]
+    [InlineData(160, 60, HeadForm.Body)] // the sentence, not a title over a plus
+    [InlineData(60, 160, HeadForm.Body)]
+    [InlineData(20, 20, HeadForm.Body)]
+    [InlineData(110, 100, HeadForm.Bar)]
+    public void S20791_a_messages_words_come_before_the_title_bar(double width, double height, HeadForm form)
+        => Assert.Equal(form, HeadForms.Fit(width, height, 30, 90, HeadForms.Message));
 }

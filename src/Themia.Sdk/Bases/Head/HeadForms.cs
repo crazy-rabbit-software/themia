@@ -47,6 +47,9 @@ public static class HeadForms
     /// <summary>[S-20791] The fewest marks that read as a column of them: fewer say less than the headline.</summary>
     public const int Marks = 3;
 
+    /// <summary>[S-20791] A message in the body: two lines of its sentence, worth more than a title over its mark.</summary>
+    public static readonly HeadItem Message = new(8 * FamilySpace.S3, 4 * FamilySpace.S3, Own: true);
+
     /// <summary>
     /// The form of a box <paramref name="width"/> by <paramref name="height"/>: the bar <paramref name="band"/> high (0: hidden) with
     /// a title <paramref name="title"/> wide at its natural type, over a body whose one item is <paramref name="item"/>.
@@ -71,28 +74,35 @@ public static class HeadForms
 
     /// <summary>
     /// [S-20792] What stands on the bar's line in <paramref name="room"/>, the title <paramref name="title"/> wide at its natural type
-    /// and the kind's parts <paramref name="parts"/>: the search leaves first, then the chevron, then the title's type goes down to
-    /// the floor; a rolled-up bar's <paramref name="number"/> (its overview as a number, 0: none) stands in place of a title that is
-    /// not whole even there. Only a title with nothing to stand for it is cut.
+    /// and the kind's parts <paramref name="parts"/>: the search leaves first, then the chevron, then a rolled-up bar's overview
+    /// (<paramref name="overview"/>: its number or one icon; 0: none), then the title's type goes down to the floor and it is cut.
+    /// A rolled-up bar (<paramref name="mark"/>) with no room for seven letters of a title that is not whole says its overview's
+    /// count or glyph in its place. A wider bar never shows less.
     /// </summary>
-    public static HeadLine Bar(double room, double title, double parts, double search, double chevron, double number = 0)
+    public static HeadLine Bar(double room, double title, double parts, double search, double chevron, double overview = 0, bool mark = false)
     {
         var natural = FamilyType.BodyStrong.FontSize;
         var left = room - parts;
-        if (title + search + chevron <= left + LayoutMath.Tolerance)
+        var needed = title + overview;
+        if (needed + search + chevron <= left + LayoutMath.Tolerance)
         {
             return new HeadLine(search > 0, chevron > 0, true, true, natural);
         }
 
-        if (title + chevron <= left + LayoutMath.Tolerance)
+        if (needed + chevron <= left + LayoutMath.Tolerance)
         {
-            return new HeadLine(false, chevron > 0, false, true, natural);
+            return new HeadLine(false, chevron > 0, overview > 0, true, natural);
+        }
+
+        if (needed <= left + LayoutMath.Tolerance)
+        {
+            return new HeadLine(false, false, overview > 0, true, natural);
         }
 
         // One spare: small type draws a hair wider than its scale.
         var scale = title > 0 ? Math.Max(0, left) / (title + FamilySpace.LeastInset) : 1;
         var type = Math.Clamp(Math.Floor(natural * scale * 2) / 2, SmallestType, natural);
-        return type / natural <= scale || number <= 0 || number > left + LayoutMath.Tolerance
+        return !mark || type / natural <= scale || left + LayoutMath.Tolerance >= LeastTitle
             ? new HeadLine(false, false, false, true, type)
             : new HeadLine(false, false, true, false, natural);
     }
