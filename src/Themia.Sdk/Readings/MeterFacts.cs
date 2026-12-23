@@ -1,0 +1,188 @@
+using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Readings;
+
+/// <summary>
+/// [S-20952] One wording of a text, tried longest first and drawn only whole. <paramref name="Held"/> is the widest it can become ("Average
+/// 100%" for "Average 5%"), so a changing figure never changes the wording.
+/// </summary>
+public readonly record struct MeterWording(string Text, string Held)
+{
+    public static implicit operator MeterWording(string text) => FromString(text);
+
+    public static MeterWording FromString(string text) => new(text, FigureTemplate.Of(text));
+}
+
+/// <summary>[S-20952] A figure and its unit, the space before the unit in it (" MB/s"). A time left is two of them.</summary>
+/// <param name="Value">The figure.</param>
+/// <param name="Unit">Its unit.</param>
+/// <param name="Brief">The unit where the whole one has no room (" M"); null: there is no shorter one.</param>
+/// <param name="Least">The whole figure in 20 DIP, where no unit stands ("0.3" of 286 KB/s); null: <paramref name="Value"/>.</param>
+/// <param name="Held">The widest <paramref name="Value"/>; null: its digits at their widest.</param>
+public sealed record MeterWord(string Value, string Unit = "", string? Brief = null, string? Least = null, string? Held = null)
+{
+    /// <summary>A reading as it is written, split into its figure and its unit.</summary>
+    public static MeterWord Of(string text)
+    {
+        var split = ReadoutRules.Split(text);
+        return new(split.Value, split.Unit);
+    }
+
+    /// <summary>The figure of <paramref name="amount"/> with all <paramref name="sentence"/> says after it as its unit ("15" and " GB free"); the sentence whole where a language puts its words first.</summary>
+    public static MeterWord In(string sentence, string amount)
+    {
+        ArgumentNullException.ThrowIfNull(sentence);
+        var figure = Of(amount);
+        return sentence.StartsWith(figure.Value, StringComparison.Ordinal) ? figure with { Unit = sentence[figure.Value.Length..] } : new(sentence);
+    }
+}
+
+/// <summary>[S-20953] One of the cards' rows (<see cref="FactRow"/>) with what a meter adds: the name's short wording, and the program it is.</summary>
+/// <param name="Fact">The row.</param>
+/// <param name="Short">The name's short wording.</param>
+/// <param name="App">The executable whose own icon leads it (empty: one not known); null: it is no program.</param>
+public sealed record MeterRow(FactRow Fact, string? Short = null, string? App = null)
+{
+    /// <summary>A fact: its name in the secondary text, its value a figure with its unit; <paramref name="share"/>: its bar.</summary>
+    public static MeterRow Of(string name, string value, string? brief = null, double? share = null)
+        => new(new FactRow(name, FactValue.Figure(value)) { Share = share }, brief);
+
+    /// <summary>A thing of its own (another drive, a connection): its name in the primary text.</summary>
+    public static MeterRow Thing(string name, string value, string? brief = null, double? share = null)
+        => new(new FactRow(name, FactValue.Figure(value)) { Main = true, Share = share }, brief);
+
+    /// <summary>A program under its own icon, 16.</summary>
+    public static MeterRow Program(string name, string value, string app, string? brief = null)
+        => new(new FactRow(name, FactValue.Figure(value)) { Main = true, Led = true }, brief, app);
+}
+
+/// <summary>[S-20954] One direction of a kind that has two (read and write, down and up): a headline, a graph and rows of its own, never added to the other's.</summary>
+/// <param name="Name">"Down".</param>
+/// <param name="Mark">"↓", where the name has no room.</param>
+/// <param name="Now">Its rate, to say which of the two is the busier.</param>
+/// <param name="Figure">The rate.</param>
+public sealed record MeterDirection(string Name, string Mark, double Now, MeterWord Figure)
+{
+    /// <summary>"Down, peak 8.9 MB/s in the last hour", as many wordings in each direction.</summary>
+    public IReadOnlyList<MeterWording> Contexts { get; init; } = [];
+
+    /// <summary>"4.1 GB received", at the context's end where no row says it.</summary>
+    public string Moved { get; init; } = string.Empty;
+
+    /// <summary>Its facts, the same ones in the same order in each direction.</summary>
+    public IReadOnlyList<MeterRow> Rows { get; init; } = [];
+
+    /// <summary>The other things of its kind (the other drives, each connection).</summary>
+    public IReadOnlyList<MeterRow> Others { get; init; } = [];
+
+    public MeterPlot? Plot { get; init; }
+
+    /// <summary>"Peak at 9:47".</summary>
+    public string PeakAt { get; init; } = string.Empty;
+}
+
+/// <summary>
+/// [S-20952] Everything a system meter's card can say, plain data its kind maps what it reads onto; <see cref="MeterLayout"/> alone decides
+/// what of it a card of a size says, and where.
+/// </summary>
+/// <param name="Title">Its name, the title bar's.</param>
+/// <param name="Figure">Its small forms' figure ("31%").</param>
+public sealed record MeterFacts(string Title, MeterWord Figure)
+{
+    /// <summary>The name's shorter wordings, longest first ("Write (C:)", "Write").</summary>
+    public IReadOnlyList<string> ShortTitles { get; init; } = [];
+
+    /// <summary>The figure's colour: primary, or what its pressure says (<see cref="MeterWarning"/>).</summary>
+    public ColourRole Role { get; init; } = ColourRole.TextPrimary;
+
+    /// <summary>The card's leading figure; null: <see cref="Figure"/>.</summary>
+    public IReadOnlyList<MeterWord>? Lead { get; init; }
+
+    /// <summary>The lead where the whole one has no room ("15 GB").</summary>
+    public IReadOnlyList<MeterWord>? ShortLead { get; init; }
+
+    /// <summary>The contexts that finish the short lead's sentence ("free, 52% used").</summary>
+    public IReadOnlyList<MeterWording> ShortLeadContexts { get; init; } = [];
+
+    /// <summary>Whether <see cref="Figure"/> stands at the lead's end as well (a memory's, a battery's and a drive's share).</summary>
+    public bool FigureAtEnd { get; init; }
+
+    /// <summary>The share a track shows; null: none.</summary>
+    public double? Share { get; init; }
+
+    /// <summary>What the figure means in the forms without a headline; tried before <see cref="Contexts"/>.</summary>
+    public IReadOnlyList<MeterWording> SmallContexts { get; init; } = [];
+
+    /// <summary>What the lead means.</summary>
+    public IReadOnlyList<MeterWording> Contexts { get; init; } = [];
+
+    /// <summary>The same beside a graph; null: <see cref="Contexts"/>.</summary>
+    public IReadOnlyList<MeterWording>? BesideContexts { get; init; }
+
+    /// <summary>The same over a legend; null: <see cref="Contexts"/>.</summary>
+    public IReadOnlyList<MeterWording>? LegendContexts { get; init; }
+
+    /// <summary>The same over rows that say a part of it; null: <see cref="Contexts"/>.</summary>
+    public IReadOnlyList<MeterWording>? RowsContexts { get; init; }
+
+    /// <summary>At the context's end ("Peak 74% in the last hour").</summary>
+    public IReadOnlyList<MeterWording> Asides { get; init; } = [];
+
+    /// <summary>Whether the aside stands over a legend too: it does not say the legend's peak.</summary>
+    public bool AsideStays { get; init; }
+
+    public MeterPlot? Plot { get; init; }
+
+    /// <summary>"Last hour".</summary>
+    public string LegendStart { get; init; } = string.Empty;
+
+    /// <summary>"Peak 74% at 10:10", then its shorter wordings.</summary>
+    public IReadOnlyList<MeterWording> LegendEnds { get; init; } = [];
+
+    /// <summary>Whether a row of 50 to 89 shows the track, not the graph (a battery).</summary>
+    public bool TrackInRow { get; init; }
+
+    /// <summary>Whether a track across the card stands in the graph's place (a drive, which has no history).</summary>
+    public bool TrackInCard { get; init; }
+
+    /// <summary>Its facts, the most telling first.</summary>
+    public IReadOnlyList<MeterRow> Rows { get; init; } = [];
+
+    /// <summary>How many of <see cref="Rows"/> stand before any program.</summary>
+    public int RowsFirst { get; init; }
+
+    /// <summary>Whether two rows stand from 200 high in a kind without programs.</summary>
+    public bool TwoRowsEarly { get; init; }
+
+    /// <summary>What uses it most; the other drives.</summary>
+    public IReadOnlyList<MeterRow> Programs { get; init; } = [];
+
+    /// <summary>"Using it most".</summary>
+    public IReadOnlyList<MeterWording> ProgramsTitles { get; init; } = [];
+
+    /// <summary>Its two directions, in place of everything above but the titles and <see cref="SmallContexts"/>; empty: one figure.</summary>
+    public IReadOnlyList<MeterDirection> Directions { get; init; } = [];
+
+    /// <summary>"Other drives", "By connection".</summary>
+    public string OthersTitle { get; init; } = string.Empty;
+
+    /// <summary>Nothing is read (yet): the lead and its context alone.</summary>
+    public bool Bare { get; init; }
+
+    /// <summary>All of it in words, on hover.</summary>
+    public string Tooltip { get; init; } = string.Empty;
+}
+
+/// <summary>[S-20955] The one part of a meter that warns: its figure.</summary>
+public static class MeterWarning
+{
+    /// <summary>The figure's colour: the pressure's Caution or Critical, else the text's own; secondary without a reading. Unit, share, context and graph never warn.</summary>
+    public static ColourRole Figure(MeterPressure pressure, bool available) => !available ? ColourRole.TextSecondary : pressure switch
+    {
+        MeterPressure.Critical => ColourRole.Critical,
+        MeterPressure.Elevated => ColourRole.Caution,
+        _ => ColourRole.TextPrimary,
+    };
+}

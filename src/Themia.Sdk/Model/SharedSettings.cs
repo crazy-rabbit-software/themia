@@ -211,6 +211,9 @@ public static class SharedSettings
         },
         held => held.Graph is { Spans.Count: > 1 });
 
+    /// <summary>[S-20965] The span a system meter's graph, peak and average are of.</summary>
+    public static SharedSetting<ITimeSpan> TimeSpan { get; } = new("timeSpan", (a, b) => a.SpanSeconds == b.SpanSeconds, (from, to) => to.SpanSeconds = from.SpanSeconds);
+
     /// <summary>[S-5143] A pair of the ECB's reference rates (<see cref="IExchangePair"/>).</summary>
     public static SharedSetting<IExchangePair> ExchangePair { get; } = new(
         "exchangePair",

@@ -1,6 +1,7 @@
 using Themia.App.Services;
 using Themia.App.Services.SystemData;
 using Themia.Core.Links;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
@@ -8,6 +9,8 @@ using Themia.Sdk;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
+using Themia.Sdk.WinUI.Readings;
 
 namespace Themia.App.Widgets.Meters;
 
@@ -121,8 +124,8 @@ public abstract class MeterSource
     /// <summary>[S-1167] Commands for the card's right-click menu (Refresh, Open in Explorer); read each time it opens.</summary>
     public virtual IReadOnlyList<WidgetAction> ContextActions(IMeterFeed host) => [];
 
-    /// <summary>[S-6300] What this config's style draws besides the reading.</summary>
-    public abstract MeterLook Look(WidgetConfig config);
+    /// <summary>[S-6300] What this config's style draws besides the reading; a kind on the meters' card has no style ([S-20959]).</summary>
+    public virtual MeterLook Look(WidgetConfig config) => MeterLook.Item;
 
 
     /// <summary>
@@ -161,6 +164,38 @@ public abstract class MeterSource
     /// </summary>
     public virtual double GraphSecond(SeriesPoint point) => double.NaN;
 
+
+    /// <summary>[S-20964] How many spans the kind says something of, all out of its one hub series: one, or a direction each (read and write).</summary>
+    public virtual int SpanCount => 1;
+
+    /// <summary>[S-20957] A value under it is the thing at rest.</summary>
+    public virtual double AtRest => CountsBytes ? MeterWords.AtRest : 0;
+
+    /// <summary>[S-20964] A point's value in span <paramref name="index"/> (a disk's read is its first value without its second); not finite is a gap.</summary>
+    public virtual double SpanValue(SeriesPoint point, int index) => GraphValue(point);
+
+    /// <summary>[S-20964] A value of its series as a figure: a rate, a share; what it stands at at a moment pointed at.</summary>
+    public virtual MeterWord Figure(double value) => CountsBytes ? MeterWords.RateFigure(value) : MeterWord.Of(Formatting.Percent(Math.Clamp(value, 0, 1)));
+
+    /// <summary>[S-20964] Its name, then its shorter wordings.</summary>
+    public virtual IReadOnlyList<string> Titles => [ReadingTitle];
+
+    /// <summary>[S-20964] What its programs are ranked by; null: it lists none.</summary>
+    public virtual ProcessSort? UsedBy => null;
+
+    /// <summary>[S-20964] What was read, as facts. The feed adds the figure's colour, and the title, legend and tooltip where they are left out.</summary>
+    public virtual MeterFacts Say(MeterTold told)
+    {
+        ArgumentNullException.ThrowIfNull(told);
+        return new MeterFacts(Titles[0], MeterWord.Of(told.Reading.Primary));
+    }
+
+    /// <summary>[S-20964] The facts without a reading: "--" and why, or that it is being read.</summary>
+    public virtual MeterFacts SayMissing(MeterTold told)
+    {
+        ArgumentNullException.ThrowIfNull(told);
+        return new MeterFacts(Titles[0], new MeterWord("--")) { Contexts = [told.Reading.Reason ?? Str.Readings_Waiting.Text()], Bare = true };
+    }
 
     /// <summary>
     /// [S-17190] The reading's name (owner, 2026-12-08, his sample "Memory / 16.6 of 32 GB"): the kind's own label.
