@@ -10,9 +10,9 @@ namespace Themia.Widget.Header;
 /// icon picker, or none) and an optional caption under it. Where it lies across its card is the widget's
 /// alignment ([S-6581]). Every property is stored; copied in <see cref="Clone"/>.
 /// <para>
-/// [S-9604] [S-12802] It may name the place of the widgets it heads ("Weather · Zürich"): it holds the place every
+/// [S-9604] [S-12802] It may name the place of the widgets it heads ("Weather", "Zürich" at its end): it holds the place every
 /// widget about one shares (<see cref="IPlaced"/>, so a group's page sets it once on the header and its mates,
-/// [S-11753]) and shows its city after the title while it holds one; its own page has no place line (owner,
+/// [S-11753]) and shows its city beside the title while it holds one; its own page has no place line (owner,
 /// 2026-11-19). The widgets under it name no place of their own ([S-12801]). It never waits for a place: without one
 /// it shows the title alone.
 /// </para>
@@ -25,7 +25,7 @@ public sealed class HeaderConfig : WidgetConfig, IContentAligned, IPlaced
     /// <summary>[S-9602] The glyph before the title, or empty for none.</summary>
     public string Glyph { get; set; } = string.Empty;
 
-    /// <summary>[S-9601] A line under the title (a date, a note), or empty for none: the strip is one line taller with one.</summary>
+    /// <summary>[S-9601] A few words that go with the title (a date, a note), or empty for none.</summary>
     public string Caption { get; set; } = string.Empty;
 
     /// <summary>[S-9604] Degrees north of the place it names, or null while none is set.</summary>
@@ -40,14 +40,11 @@ public sealed class HeaderConfig : WidgetConfig, IContentAligned, IPlaced
     /// <summary>[S-2850] The place is wherever Windows says the device is (the host hands the view a copy at it).</summary>
     public bool UseDeviceLocation { get; set; }
 
-    /// <summary>[S-9601] Whether a caption is drawn: the sizing's second line.</summary>
-    public bool HasCaption => !string.IsNullOrWhiteSpace(Caption);
-
     /// <summary>[S-11752] Both coordinates set and finite.</summary>
     public bool HasLocation => Latitude is { } lat && Longitude is { } lon && double.IsFinite(lat) && double.IsFinite(lon);
 
     /// <summary>
-    /// [S-9604] The city the title is followed by: the first part of the place's name while the header holds one (the
+    /// [S-9604] The city the header names: the first part of the place's name while the header holds one (the
     /// device's "My location" while it uses that); null otherwise.
     /// </summary>
     public string? PlaceLabel => (HasLocation || UseDeviceLocation) ? LineRules.About(PlaceName.Split(',', 2)[0]) : null;

@@ -24,21 +24,21 @@ public sealed class HeaderModule : IWidgetModule
     public WidgetDescriptor Descriptor { get; } = new()
     {
         Id = new("header"),
-        ConfigType = HeaderText.Kind.ConfigType,
-        CreateDefault = HeaderText.Kind.Create,
+        ConfigType = typeof(HeaderConfig),
+        CreateDefault = () => new HeaderConfig(),
         Json = HeaderJsonContext.Default,
-        Label = HeaderText.Kind.Label,
-        Description = HeaderText.Kind.Description,
-        Glyph = HeaderText.Kind.Glyph,
-        Keywords = HeaderText.Kind.Keywords,
-        Sizing = config => HeaderText.Sizing(config as HeaderConfig ?? new HeaderConfig()),
-        // [S-14935] The text base's face is one item, the card edge to edge (it lights nothing: a header opens nothing).
+        Label = HeaderStr.Header_Label.Local(),
+        Description = HeaderStr.Header_Desc.Local(),
+        Glyph = Glyphs.Font,
+        Keywords = ["title", "heading", "label", "caption", "group title"],
+        Sizing = _ => WidgetSizing.Of(300, HeaderArrangement.Heading),
+        // Its face is one item, the card edge to edge (it lights nothing: a header opens nothing).
         Traits = WidgetTraits.HasItems,
         // [S-9603] Among the notes' words, a family of its own after them: a title is text the person writes.
         Add = new(AddFolderId.Notes, 2, 0),
     };
 
-    public FrameworkElement CreateView(IWidgetHost host) => new HeaderView(host);
+    public FrameworkElement CreateView(IWidgetHost host) => new HeaderView();
 
     /// <summary>
     /// [S-9602] Its lines: the title and the caption, each typed in place in its box ([S-2332]), and the icon, the one
