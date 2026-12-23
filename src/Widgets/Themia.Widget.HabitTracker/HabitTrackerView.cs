@@ -64,13 +64,6 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     /// <summary>[S-20837] The habits as cells, in a card too small for the list.</summary>
     private readonly Grid _cells = new() { Visibility = Visibility.Collapsed };
 
-    /// <summary>[S-20837] How many are done, at the head's end while not every habit stands under it.</summary>
-    private readonly LineParts _trail = new();
-    private readonly TextBlock _done = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
-    private readonly Border _doneCount;
-
-    /// <summary>[S-20831] The head of a card with no room for one.</summary>
-    private static readonly HeadConfig NoHead = new() { Place = HeadPlace.Hidden };
     private HabitLayoutPlan? _plan;
 
     /// <summary>The period every row is drawn against, read from the clock once per render.</summary>
@@ -88,7 +81,16 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
             Renamed = (item, name) => Rename(item.Id, name),
             Added = Add,
             Reordered = Reorder,
-            TextInput = _ => UpdateKeyboard(),
+            TextInput = _ =>
+            {
+                UpdateKeyboard();
+                Renamed();
+            },
+            CursorMoved = item =>
+            {
+                _focused = item?.Id;
+                Ring(_focused);
+            },
         };
 
         // [S-6714] No list, no pool or no habits: the kit's state row where the first habit would be, over the list's slot.
@@ -102,9 +104,18 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _frame.Titled(static () => HabitTrackerStr.WidgetsA_Catalog_Habits_Label.Text());
         _frame.Over(_list);
         _frame.Add(_cells);
-        _doneCount = _trail.Add(LinePartKind.Count, ToolLine.Count(_done));
-        _trail.Want(_doneCount, false);
-        _frame.Head.Trail = _trail;
+
+        // [S-20936] The head stands where every habit, or a new card's rows, stand under it.
+        _frame.Least(() => _renaming ? new HeadItem(0, FamilyShape.Row1, Own: true) : HabitForms.Need(_config, _card.Width, Habits.Count));
+        _frame.BodySized = slot =>
+        {
+            _area = slot;
+            _moved = true;
+            if (!_rendering)
+            {
+                Render();
+            }
+        };
         Children.Add(_frame);
         _headline = new ItemFace(host) { Visibility = Visibility.Collapsed };
         _headline.List.Arrangement = Themia.Sdk.Items.ItemStyle.List;
@@ -167,8 +178,52 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     {
         var up = !_card.IsMeasured || RollUps.IsUp(_config.Head);
         _form = up ? HabitForm.Adding : HabitForms.Of(_config, _card.Width, _card.Height + FamilySpace.ContentTop, Habits.Count);
-        _frame.Show(_form <= HabitForm.Headed ? _config.Head : NoHead);
+        _frame.Show(_config.Head);
         _area = _frame.Size(_card);
+        if (up)
+        {
+            return;
+        }
+
+        // [S-20938] A rename is the list's own, at every size; the head's box keeps the head.
+        var headed = _frame.Head.Visibility == Visibility.Visible;
+        _form = _renaming ? HabitForm.Adding : headed && _form > HabitForm.Headed ? HabitForm.Headed : !headed && _form == HabitForm.Headed ? HabitForm.Bare : _form;
+    }
+
+    /// <summary>A habit is being renamed: the list stands at every size, its row's box open.</summary>
+    private bool _renaming;
+
+    private void BeginRename(KitItem item)
+    {
+        // Also where the list stands already: a card made smaller keeps the box that is typed in.
+        _renaming = true;
+        if (_list.Visibility != Visibility.Visible)
+        {
+            Render();
+        }
+
+        _list.BeginRename(item);
+        if (!_list.Editing)
+        {
+            _renaming = false;
+            Render();
+        }
+    }
+
+    /// <summary>The rename is over: the cells again, after the list has written the name.</summary>
+    private void Renamed()
+    {
+        if (_renaming && !_list.Editing && !_detached)
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (_renaming && !_list.Editing)
+                {
+                    _renaming = false;
+                    Render();
+                }
+            });
+        }
     }
 
     private void OnLanguage(Locale locale)
@@ -255,13 +310,38 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     /// </summary>
     private void Render()
     {
-        if (_detached)
+        if (_detached || _rendering)
         {
             return;
         }
 
+        _rendering = true;
+        try
+        {
+            Draw();
+            if (_moved)
+            {
+                // A message came or left while it was drawn, and the head with it.
+                Draw();
+            }
+        }
+        finally
+        {
+            _rendering = false;
+        }
+    }
+
+    /// <summary>The list saying its need while it is drawn changes the slot, not the drawing again.</summary>
+    private bool _rendering;
+
+    /// <summary>The body's slot is another one than the drawing was laid in.</summary>
+    private bool _moved;
+
+    private void Draw()
+    {
         _current = Bucket(DateTimeOffset.Now);
         Stand();
+        _moved = false;
 
         var habits = Habits;
 
@@ -290,13 +370,15 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         var small = habits.Count > 0 && _form is HabitForm.Headed or HabitForm.Bare or HabitForm.Strip or HabitForm.Column;
         _list.Visibility = small ? Visibility.Collapsed : Visibility.Visible;
         _cells.Visibility = small ? Visibility.Visible : Visibility.Collapsed;
-        _cells.Children.Clear();
-        _trail.Want(_doneCount, false);
-        if (small)
+
+        // In a card lower than a row, a row of its height: the name being typed stands whole.
+        var room = _card.Height + FamilySpace.ContentTop;
+        if (_renaming && _card.IsMeasured && room < kitPlan.RowHeight)
         {
-            DrawCells(habits);
+            kitPlan = kitPlan with { RowHeight = room, Reach = default };
         }
 
+        ClearCells();
         _frame.Visibility = headline ? Visibility.Collapsed : Visibility.Visible;
         _headline.Visibility = headline ? Visibility.Visible : Visibility.Collapsed;
         if (headline)
@@ -317,17 +399,13 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         {
             var locale = Strings.Current;
             var cadence = _config.Cadence;
-            // [S-20834] Without the sliver of a last row: the area less it.
-            var area = _area;
-            var foot = kitPlan.FootHeight;
-            var rows = KitPlanner.ListHeight(area) - foot;
-            var whole = area.IsMeasured ? HabitForms.Unslivered(rows, kitPlan.RowHeight, habits.Count) : rows;
-            if (whole < rows)
-            {
-                area = area with { Height = area.Height - (rows - whole) };
-            }
+            _list.Show([.. habits.Select(h => HabitSpec.Item(h, HabitRules.Log(h.Log), _current, cadence, plan, locale))], kitPlan, _area, DateTimeOffset.Now);
+        }
 
-            _list.Show([.. habits.Select(h => HabitSpec.Item(h, HabitRules.Log(h.Log), _current, cadence, plan, locale))], kitPlan, area, DateTimeOffset.Now);
+        // After the list, whose items the cells' menus and keys act on.
+        if (small)
+        {
+            DrawCells(habits);
         }
 
         if (habits.Count == 0)
@@ -348,11 +426,11 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     private KitTrail? Dots(KitItem item)
     {
         var count = _plan?.Dots ?? 0;
-        if (count <= 0 || Habits.FirstOrDefault(h => h.Id == item.Id) is not { } habit)
-        {
-            return null;
-        }
+        return count > 0 && Habits.FirstOrDefault(h => h.Id == item.Id) is { } habit ? Dots(habit, count) : null;
+    }
 
+    private KitTrail? Dots(Habit habit, int count)
+    {
         var cadence = _config.Cadence;
         var recent = HabitRules.Recent(HabitRules.Log(habit.Log), _current, cadence, TimeZoneInfo.Local, count);
         var history = new StackPanel { Orientation = Orientation.Horizontal, Spacing = HabitLayout.DotGap, VerticalAlignment = VerticalAlignment.Center };
@@ -388,7 +466,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
                 break;
 
             case HabitSpec.RenameId when Writable:
-                _list.BeginRename(item);
+                BeginRename(item);
                 break;
 
             case HabitSpec.DeleteId:
@@ -455,7 +533,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && (_list.Editing || _heading));
 
     /// <summary>[S-1428] The kit's one key map over the rows.</summary>
-    public bool HandleKey(WidgetKey key) => !_detached && !_frame.TakesNoKeys && _list.Visibility == Visibility.Visible && _list.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => !_detached && !_frame.TakesNoKeys && (_cells.Visibility == Visibility.Visible ? CellKey(key) : _list.Visibility == Visibility.Visible && _list.HandleKey(key));
 
     public void Detach()
     {
@@ -472,6 +550,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         }
 
         Strings.Changed -= OnLanguage;
+        ClearCells();
         _tick.Dispose();
         _frame.Detach();
         _list.Detach();

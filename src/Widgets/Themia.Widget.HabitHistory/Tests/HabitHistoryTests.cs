@@ -112,7 +112,8 @@ public sealed class HabitHistoryTests
         Assert.Equal((10, 1, 1), (strip.Weeks, strip.Lines, strip.Bands));
         var square = HabitHeatmap.Plan(60, 60, true, grid)!;
         Assert.Equal((false, 3, 1, 3), (square.PerHabit, square.Weeks, square.Lines, square.Bands));
-        Assert.Null(HabitHeatmap.Plan(120, 20, false, grid));
+        Assert.Equal(6, HabitHeatmap.Plan(120, 20, false, grid)!.Weeks);
+        Assert.Null(HabitHeatmap.Plan(80, 20, false, grid));
         Assert.Null(HabitHeatmap.Plan(40, 40, false, grid));
         Assert.Null(HabitHeatmap.Plan(0, 0, false, grid));
 
