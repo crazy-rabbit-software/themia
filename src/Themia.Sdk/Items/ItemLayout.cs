@@ -87,7 +87,13 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
     public double? Foot => Boxes.Count == 0 ? null : Boxes.Max(b => b.Bottom);
 
     /// <summary>The furthest first line: the step that brings the last line to the far edge (0: they all show).</summary>
-    public int LastFirst => ItemScroll.LastFirst(Lines, Step, Viewport + Gap);
+    public int LastFirst => Stack?.LastFirst(Viewport) ?? ItemScroll.LastFirst(Lines, Step, Viewport + Gap);
+
+    /// <summary>[S-21615] Its lines where items stand under headings or have quiet lines; null for a list of one pitch.</summary>
+    public ItemStack? Stack { get; init; }
+
+    /// <summary>[S-21615] The headings and quiet lines the card reaches.</summary>
+    public IReadOnlyList<ItemLinePlace> Between { get; init; } = [];
 }
 
 /// <summary>
@@ -478,6 +484,59 @@ public static class ItemLayout
     }
 
     /// <summary>
+    /// [S-21615] <see cref="Lay"/> for a List or a Table whose items stand under headings or have quiet lines between them (<see cref="ItemStack"/>): from line
+    /// <paramref name="first"/> as many lines as the card reaches, a heading or a quiet line across the card, the last item cut by the foot (a table's
+    /// row stands whole or not at all).
+    /// </summary>
+    public static ItemLay Grouped(ItemStyle style, IReadOnlyList<Item> items, double width, double height, WidgetGround ground, ItemShape shape, ItemGrid grid, int first = 0, bool titles = false)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        width = double.IsFinite(width) ? Math.Max(0, width) : 0;
+        height = double.IsFinite(height) ? Math.Max(0, height) : 0;
+        var g = GapOf(style, ground, grid);
+        var (_, h) = Size(style, shape, ItemCells.Base, grid);
+        var header = style == ItemStyle.Table && titles && height + LayoutMath.Tolerance >= 2 * h ? h : 0;
+        var columns = style == ItemStyle.Table ? 1 : Columns(width, shape.Flow == ItemFlow.Down ? ItemFlow.Across : shape.Flow);
+        var stack = new ItemStack(items, columns, h, ItemSize.Optimal(ItemStack.HeadingTall, grid), ItemSize.Optimal(ItemStack.QuietTall, grid), g, grid.Raster);
+        var viewport = Math.Max(0, height - header);
+        first = Math.Clamp(first, 0, stack.LastFirst(viewport));
+
+        var boxes = new List<ItemPlace>();
+        var between = new List<ItemLinePlace>();
+        for (var line = first; line < stack.Lines.Count; line++)
+        {
+            var (top, foot) = (stack.Top(line, first), stack.Foot(line, first));
+            var shows = viewport - top;
+            if (line > first && (shows <= LayoutMath.Tolerance
+                || (style == ItemStyle.Table ? shows + LayoutMath.Tolerance < foot - top - (grid.Pitch * ItemGrid.Slack) : ItemSize.IsSliver(shows, foot - top))))
+            {
+                break;
+            }
+
+            var (kind, index, count) = stack.Lines[line];
+            if (kind != ItemStackKind.Items)
+            {
+                between.Add(new ItemLinePlace(kind, index, header + top, foot - top));
+                continue;
+            }
+
+            for (var c = 0; c < count; c++)
+            {
+                var (x, wide) = Column(c, columns, width, g, grid.Raster);
+                boxes.Add(new ItemPlace(index + c, x, header + top, wide, foot - top));
+            }
+        }
+
+        // A heading alone at the foot says a group nobody sees.
+        if (between.Count > 0 && between[^1] is { Kind: ItemStackKind.Heading } last && boxes.Count > 0 && boxes[^1].Index < last.Index)
+        {
+            between.RemoveAt(between.Count - 1);
+        }
+
+        return new ItemLay(style, false, columns, h, g, stack.Lines.Count, first, header, boxes) { Viewport = viewport, Stack = stack, Between = between };
+    }
+
+    /// <summary>
     /// [S-21600] A List's columns in a card <paramref name="width"/> wide: one under <see cref="ColumnsFrom"/> and where its items stand in
     /// <see cref="ItemFlow.One"/>, else as many of <see cref="ColumnLeast"/> as it holds. How many items there are never counts.
     /// </summary>
@@ -500,7 +559,7 @@ public static class ItemLayout
             return 0;
         }
 
-        var left = height - (count * lay.Step);
+        var left = height - (lay.Stack is { } stack ? stack.Top(stack.Lines.Count) : count * lay.Step);
         return left + LayoutMath.Tolerance >= GraphLeast ? Math.Min(Math.Floor(left + LayoutMath.Tolerance), GraphMost) : 0;
     }
 

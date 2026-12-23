@@ -341,6 +341,15 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 }
             }
 
+            foreach (var line in _lay.Between)
+            {
+                var bottom = Math.Min(line.Y + line.Height, height);
+                if (bottom > line.Y)
+                {
+                    grounds.Add(new DipRect(0, line.Y, width, bottom - line.Y));
+                }
+            }
+
             if (_graphRoom > 0)
             {
                 grounds.Add(new DipRect(0, height - _graphRoom, width, _graphRoom));
@@ -396,6 +405,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         var was = _items.Count;
         _items = items;
+        _grouped = ItemStack.Needed(items);
+        ClearLines();
         _draw = draw with { Widest = TileWidest };
         _parts = parts ?? [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End];
 
@@ -625,6 +636,13 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     // ---- laying -------------------------------------------------------------------------------
 
+    /// <summary>[S-21615] Whether its items stand under headings or have quiet lines between them now.</summary>
+    private bool Groups => !_alone && _state is null && (ItemDensities.IsRow(_style) || _style == ItemStyle.Table) && _grouped;
+
+    private bool _grouped;
+
+    private bool TitlesOver => Titles && _style == ItemStyle.Table && PartTitle is not null && _draw.Columns is not [{ Part: ItemPart.Lead }];
+
     private ItemLay LayIn(double width, double height)
 
         // [S-19940] With nothing to lay (a state) a row list asks its cells for no size: a kind that is leaving the Horizontal
@@ -633,7 +651,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
             : _alone && _style == ItemStyle.Grid && !OwnCell
             ? new ItemLay(_style, true, Math.Max(1, _items.Count), width / Math.Max(1, _items.Count), 0, 1, 0, 0, Themia.Sdk.Bases.TileLayout.Alone(_items.Count, width, height)) { Viewport = width }
             : LoneRow ? new ItemLay(_style, false, 1, height, 0, 1, 0, 0, [new ItemPlace(0, 0, 0, width, height)]) { Viewport = height }
-            : ItemLayout.Lay(_style, _items.Count, width, height, _ground, _draw.Shape, _cells, Grid(), _first, Titles && _style == ItemStyle.Table && PartTitle is not null && _draw.Columns is not [{ Part: ItemPart.Lead }]);
+            : Groups ? ItemLayout.Grouped(_style, _items, width, height, _ground, _draw.Shape, Grid(), _first, TitlesOver)
+            : ItemLayout.Lay(_style, _items.Count, width, height, _ground, _draw.Shape, _cells, Grid(), _first, TitlesOver);
 
     /// <summary>[S-2139] [S-20495] The design's divider over every row that follows another the card shows (<see cref="RowDividers.Over"/>).</summary>
     private void Divide(ItemLay lay)
@@ -674,6 +693,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
         {
             _views[i].Bare = _area.Bare;
             _views[i].Measure(LoneRow ? Fitted(_views[i], sizes[i]) : sizes[i]);
+        }
+
+        foreach (var line in lay.Between)
+        {
+            Line(line).Measure(new Size(width, line.Height));
         }
 
         _titles.Measure(new Size(width, lay.Header));
@@ -734,6 +758,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 _views[i].Visibility = Visibility.Collapsed;
                 _views[i].Arrange(new Rect(0, 0, 0, 0));
             }
+        }
+
+        ArrangeLines(finalSize.Width, viewBottom, more);
+        if (before.First != _lay.First || before.LastFirst != _lay.LastFirst)
+        {
+            Scrolled?.Invoke();
         }
 
         // [S-20795] Titles with no room for a row under them leave to the rows.
@@ -866,7 +896,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         // A tilt to the right reads as a turn down: the next items, as a row list runs.
         var delta = properties.IsHorizontalMouseWheel ? -properties.MouseWheelDelta : properties.MouseWheelDelta;
-        (_first, _carry) = ItemScroll.Wheel(_first, _carry, delta, _lay.Lines, _lay.Step, _lay.Viewport + _lay.Gap);
+        (_first, _carry) = ItemScroll.Wheel(_first, _carry, delta, _lay.LastFirst);
         InvalidateArrange();
         args.Handled = true;
     }
@@ -881,7 +911,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         var line = index / Math.Max(1, _lay.Columns);
         var page = ItemScroll.Page(_lay.Step, _lay.Viewport + _lay.Gap);
-        var first = line < _first ? line : line >= _first + page ? line - page + 1 : _first;
+        var first = _lay.Stack is { } stack ? stack.Reveal(index, _first, _lay.Viewport)
+            : line < _first ? line : line >= _first + page ? line - page + 1 : _first;
         if (first != _first)
         {
             _first = Math.Clamp(first, 0, _lay.LastFirst);
@@ -907,8 +938,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
         var page = Math.Max(1, ItemScroll.Page(_lay.Step, _lay.Viewport + _lay.Gap)) * columns;
         int? next = key switch
         {
-            WidgetKey.Down when columns > 1 => _cursor < 0 ? 0 : _cursor + columns,
-            WidgetKey.Up when columns > 1 => _cursor < 0 ? 0 : _cursor - columns,
+            WidgetKey.Down when columns > 1 => _cursor < 0 ? 0 : _lay.Stack?.Beside(_cursor, 1) ?? _cursor + columns,
+            WidgetKey.Up when columns > 1 => _cursor < 0 ? 0 : _lay.Stack?.Beside(_cursor, -1) ?? _cursor - columns,
             WidgetKey.Right => _cursor < 0 ? 0 : _cursor + aside,
             WidgetKey.Left => _cursor < 0 ? 0 : _cursor - aside,
             WidgetKey.Down => _cursor < 0 ? 0 : _cursor + 1,

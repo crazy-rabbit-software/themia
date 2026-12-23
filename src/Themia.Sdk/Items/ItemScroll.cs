@@ -42,12 +42,16 @@ public static class ItemScroll
     /// limit the rest is dropped, so a turn back moves at once.
     /// </summary>
     public static (int First, int Carry) Wheel(int first, int carry, int delta, int items, double item, double viewport)
+        => Wheel(first, carry, delta, LastFirst(items, item, viewport));
+
+    /// <summary>The same for lines whose furthest first is <paramref name="last"/> (lines of several heights, <see cref="ItemStack"/>).</summary>
+    public static (int First, int Carry) Wheel(int first, int carry, int delta, int last)
     {
         var total = carry + delta;
         var notches = total / Notch;
-        var next = Step(first, -notches, items, item, viewport);
+        var next = Math.Clamp(first - notches, 0, last);
         var rest = total % Notch;
-        var atLimit = (rest < 0 && next >= LastFirst(items, item, viewport)) || (rest > 0 && next <= 0);
+        var atLimit = (rest < 0 && next >= last) || (rest > 0 && next <= 0);
         return (next, atLimit ? 0 : rest);
     }
 

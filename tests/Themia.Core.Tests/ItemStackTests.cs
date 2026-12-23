@@ -1,0 +1,115 @@
+using Themia.Core.Widgets;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>[S-21615] Lists whose items stand under headings and have quiet lines between them.</summary>
+public class ItemStackTests
+{
+    private static readonly ItemGrid Grid = ItemGrid.Default();
+
+    /// <summary>Three groups: two items, three with a quiet line after the second, one.</summary>
+    private static readonly Item[] Items =
+    [
+        new("a", "a") { Heading = new ItemHeading("Today") }, new("b", "b"),
+        new("c", "c") { Heading = new ItemHeading("Tomorrow", "Thu, Dec 24", "3 events") }, new("d", "d") { After = "45m free" }, new("e", "e"),
+        new("f", "f") { Heading = new ItemHeading("Friday") },
+    ];
+
+    private static ItemLay Lay(double width, double height, int first = 0, ItemStyle style = ItemStyle.DenseList, bool titles = false)
+        => ItemLayout.Grouped(style, Items, width, height, WidgetGround.Card, ItemShape.Device, Grid, first, titles);
+
+    [Fact]
+    public void S21615_a_heading_is_30_a_quiet_line_20_and_every_item_the_lists_one_height()
+    {
+        var lay = Lay(300, 1000);
+        Assert.Equal([30, 30, 20, 30], lay.Between.Select(l => l.Height));
+        Assert.All(lay.Boxes, b => Assert.Equal(40, b.Height));
+
+        // They touch, in order.
+        var edges = lay.Boxes.Select(b => (b.Y, b.Height)).Concat(lay.Between.Select(l => (l.Y, l.Height))).OrderBy(e => e.Y).ToList();
+        Assert.Equal(0, edges[0].Y);
+        for (var i = 1; i < edges.Count; i++)
+        {
+            Assert.Equal(edges[i - 1].Y + edges[i - 1].Height, edges[i].Y);
+        }
+
+        Assert.Equal(0, lay.LastFirst);
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    public void S21615_every_turn_shows_more_until_the_last_item_stands_whole_at_the_foot(double raster)
+    {
+        for (var height = 60; height <= 340; height += 10)
+        {
+            var grid = Grid with { Scale = raster };
+            var last = ItemLayout.Grouped(ItemStyle.DenseList, Items, 300, height, WidgetGround.Card, ItemShape.Device, grid, 99);
+            Assert.Equal(last.LastFirst, last.First);
+            Assert.Equal(Items.Length - 1, last.Boxes[^1].Index);
+            Assert.True(last.Boxes[^1].Bottom <= height + 0.51, $"{height}: {last.Boxes[^1].Bottom}");
+        }
+    }
+
+    [Fact]
+    public void S21615_an_item_revealed_stands_whole_and_from_over_it_with_its_heading()
+    {
+        for (var height = 80; height <= 200; height += 10)
+        {
+            for (var from = 0; from <= Lay(300, height).LastFirst; from++)
+            {
+                for (var index = 0; index < Items.Length; index++)
+                {
+                    var stack = Lay(300, height).Stack!;
+                    var lay = Lay(300, height, stack.Reveal(index, from, height));
+                    var box = Assert.Single(lay.Boxes, b => b.Index == index);
+                    Assert.True(box.Bottom <= height, $"{height} from {from} to {index}");
+                }
+            }
+        }
+
+        // Up to the first of a group: its heading comes with it.
+        Assert.Equal(0, Lay(300, 100).Stack!.Reveal(0, 5, 100));
+        Assert.Equal(ItemStackKind.Heading, Lay(300, 100, Lay(300, 100).Stack!.Reveal(2, 9, 100)).Between[0].Kind);
+    }
+
+    [Fact]
+    public void S21615_in_columns_a_heading_spans_the_card_and_begins_a_line()
+    {
+        var lay = Lay(600, 1000);
+        Assert.Equal(2, lay.Columns);
+        Assert.Equal(lay.Boxes[0].Y, lay.Boxes[1].Y);
+        Assert.Equal(lay.Boxes[2].Y, lay.Boxes[3].Y);
+        Assert.True(lay.Boxes[4].Y > lay.Boxes[3].Bottom);
+
+        // Down keeps the column, or the line's last; a heading is passed over.
+        Assert.Equal(3, lay.Stack!.Beside(1, 1));
+        Assert.Equal(4, lay.Stack.Beside(3, 1));
+        Assert.Equal(5, lay.Stack.Beside(4, 1));
+        Assert.Equal(5, lay.Stack.Beside(5, 1));
+        Assert.Equal(0, lay.Stack.Beside(2, -1));
+    }
+
+    [Fact]
+    public void S21615_no_heading_stands_alone_at_the_foot()
+        => Assert.Equal("Today", Items[Assert.Single(Lay(300, 140).Between).Index].Heading!.Text);
+
+    [Fact]
+    public void S21615_a_tables_rows_stand_whole_under_their_headings()
+    {
+        var lay = Lay(300, 130, style: ItemStyle.Table, titles: true);
+        Assert.Equal(30, lay.Header);
+        Assert.Equal([60.0, 90.0], lay.Boxes.Select(b => b.Y));
+    }
+
+    [Fact]
+    public void S21615_no_divider_stands_right_under_a_heading()
+    {
+        var lay = Lay(300, 1000);
+        Assert.Equal([1, 3], lay.Boxes.Where(b => RowDividers.Over(b, lay, WidgetGround.Card)).Select(b => b.Index));
+    }
+}

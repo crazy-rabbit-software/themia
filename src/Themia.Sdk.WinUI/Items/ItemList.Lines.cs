@@ -1,0 +1,117 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Themia.Core.Localization;
+using Themia.Core.Widgets;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Schedule;
+using Themia.Sdk.WinUI.Kit;
+using Windows.Foundation;
+
+namespace Themia.Sdk.WinUI.Items;
+
+/// <summary>
+/// [S-21615] The lines of a list that are no items: the heading over a group (<see cref="Item.Heading"/>) and the quiet line between two items
+/// (<see cref="Item.After"/>), one element each, made as its place comes into the card. The pointer falls through them and the keys pass over them.
+/// </summary>
+public sealed partial class ItemList
+{
+    private readonly Dictionary<(ItemStackKind Kind, int Index), (FrameworkElement Element, double Height)> _lines = [];
+
+    private void ClearLines()
+    {
+        foreach (var (element, _) in _lines.Values)
+        {
+            Children.Remove(element);
+        }
+
+        _lines.Clear();
+    }
+
+    /// <summary>The element of <paramref name="line"/>, made for its height, on the items' own insets.</summary>
+    private FrameworkElement Line(ItemLinePlace line)
+    {
+        var key = (line.Kind, line.Index);
+        if (_lines.TryGetValue(key, out var made))
+        {
+            if (made.Height == line.Height)
+            {
+                return made.Element;
+            }
+
+            Children.Remove(made.Element);
+        }
+
+        var item = _items[line.Index];
+        FrameworkElement element = line.Kind == ItemStackKind.Heading && item.Heading is { } heading
+            ? SectionHeading.Make(heading.Text, line.Height, heading.Current, heading.Unit, heading.End)
+            : Quiet(item, line.Height);
+        element.IsHitTestVisible = false;
+        _lines[key] = (element, line.Height);
+        Children.Add(element);
+        return element;
+    }
+
+    /// <summary>A quiet line's words, Caption in the tertiary role, where its item's text starts.</summary>
+    private TextBlock Quiet(Item item, double height)
+    {
+        var words = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, item.After);
+        words.TextTrimming = TextTrimming.CharacterEllipsis;
+        words.MaxLines = 1;
+        SectionHeading.Fill(words, height);
+        Themia.App.Widgets.ItemMark.Mark(words);
+        var text = item.Event is null
+            ? ItemLeads.TextStart(_draw.Led is { } led ? ItemLeads.Side(led, ItemDensities.Of(_style)) : 0)
+            : EventRowLayout.TextStart(EventRowLayout.TimeColumn(Strings.Current, ItemRuler.Measure.Wide));
+        words.Margin = new Thickness(text, 0, FamilySpace.Inset, 0);
+        return words;
+    }
+
+    /// <summary>The lines the card reaches in their places, faded at the foot as the items are; any other taken down.</summary>
+    private void ArrangeLines(double width, double foot, bool more)
+    {
+        foreach (var line in _lay.Between)
+        {
+            var element = Line(line);
+            element.Visibility = Visibility.Visible;
+            element.Measure(new Size(width, line.Height));
+            element.Arrange(new Rect(0, line.Y, width, line.Height));
+            element.Opacity = line.Y > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(line.Y, line.Y + line.Height, foot, more) : 1;
+        }
+
+        foreach (var (key, (element, _)) in _lines)
+        {
+            if (!_lay.Between.Any(l => (l.Kind, l.Index) == key))
+            {
+                element.Visibility = Visibility.Collapsed;
+                element.Arrange(default);
+            }
+        }
+    }
+
+    // ---- paging, for a kind that steps through its list (the agenda's days) -------------------------
+
+    /// <summary>[S-21617] The item at the card's top: the first the card shows from its start; -1 with none.</summary>
+    public int Top => _state is not null || _lay.Boxes.Count == 0 ? -1 : _lay.Boxes[0].Index;
+
+    /// <summary>[S-21617] Whether a line stands before the first shown, and whether one stands after the last.</summary>
+    public bool CanGoBack => _state is null && _lay.First > 0;
+
+    public bool CanGoOn => _state is null && _lay.First < _lay.LastFirst;
+
+    /// <summary>[S-21617] Scroll to the item at <paramref name="index"/>, its heading at the card's top, or as near to it as the list's end lets it; the keys' cursor stays where it is.</summary>
+    public void GoTo(int index)
+    {
+        if (_state is not null || index < 0 || index >= _items.Count)
+        {
+            return;
+        }
+
+        _first = Math.Clamp(_lay.Stack?.TopOf(index) ?? index / Math.Max(1, _lay.Columns), 0, _lay.LastFirst);
+        _carry = 0;
+        InvalidateArrange();
+    }
+
+    /// <summary>[S-21617] The first line shown is another, or whether there is one before or after it.</summary>
+    public event Action? Scrolled;
+}
