@@ -30,7 +30,8 @@ public sealed record NetworkCacheSnapshot(
 /// </summary>
 public static class NetworkCacheStore
 {
-    public const int SchemaVersion = 1;
+    /// <summary>2: quotes in the whole currency; a document of 1 may hold pence named as pounds ([S-20920]).</summary>
+    public const int SchemaVersion = 2;
 
     /// <summary>The oldest answer worth restoring.</summary>
     public static TimeSpan MaxAge { get; } = TimeSpan.FromDays(7);

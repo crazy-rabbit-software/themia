@@ -20,10 +20,8 @@ public readonly record struct Money(double Value, string Currency);
 /// </para>
 /// <para>
 /// Worth and change are counted in the quote's currency, never converted: a conversion needs a
-/// second quote and its own staleness, and a wrong rate is worse than a foreign currency. A venue
-/// that quotes in hundredths (London's pence "GBp"/"GBX", Johannesburg's cents "ZAc", Tel Aviv's
-/// agorot "ILA") is counted in the whole currency, because "41,230 GBp" is not how anyone reads
-/// what they own.
+/// second quote and its own staleness, and a wrong rate is worse than a foreign currency. The quote
+/// is in the whole currency already, whatever its venue quotes in ([S-20920]).
 /// </para>
 /// </summary>
 public static class StockHolding
@@ -124,41 +122,22 @@ public static class StockHolding
         return rounded > 0 ? rounded : null;
     }
 
-    /// <summary>
-    /// The currency a quote's prices are counted in, and what one price unit is of it: "GBp" is
-    /// (GBP, 0.01). An empty code stays empty (the sum is then written without one).
-    /// </summary>
-    public static (string Code, double Factor) Currency(string? code)
-    {
-        var trimmed = (code ?? string.Empty).Trim();
-
-        // Case matters: "GBp" is pence and "GBP" pounds. GBX is the ISO-style name for pence.
-        return trimmed switch
-        {
-            "GBp" or "GBX" => ("GBP", 0.01),
-            "ZAc" or "ZAC" => ("ZAR", 0.01),
-            "ILA" => ("ILS", 0.01),
-            _ => (trimmed.ToUpperInvariant(), 1.0),
-        };
-    }
-
     /// <summary>What <paramref name="amount"/> of the instrument is worth at <paramref name="price"/>; null without either.</summary>
-    public static Money? Worth(double? amount, double? price, string? currency)
+    public static Money? Worth(double? amount, double? price, string currency)
     {
         if (amount is not > 0 || price is not { } p || !double.IsFinite(p))
         {
             return null;
         }
 
-        var (code, factor) = Currency(currency);
-        return new Money(Round(amount.Value * p * factor), code);
+        return new Money(Round(amount.Value * p), currency);
     }
 
     /// <summary>
     /// How much the holding moved over the shown period: the amount times the price against the
     /// change's own baseline ([S-2775]), so its sign is always the percent's. Null without a change.
     /// </summary>
-    public static Money? Change(double? amount, double? price, double? changePercent, string? currency)
+    public static Money? Change(double? amount, double? price, double? changePercent, string currency)
     {
         if (amount is not > 0 || price is not { } p || !double.IsFinite(p)
             || changePercent is not { } percent || !double.IsFinite(percent) || percent <= -100)
@@ -167,8 +146,7 @@ public static class StockHolding
         }
 
         var baseline = p / (1 + (percent / 100));
-        var (code, factor) = Currency(currency);
-        return new Money(Round(amount.Value * (p - baseline) * factor), code);
+        return new Money(Round(amount.Value * (p - baseline)), currency);
     }
 
     /// <summary>An amount as the field shows it: the language's separator, no grouping, no trailing zeros.</summary>

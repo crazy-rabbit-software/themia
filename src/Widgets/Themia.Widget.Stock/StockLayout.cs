@@ -137,7 +137,7 @@ public static class StockLayout
     /// <summary>
     /// [S-20091] A stock with shares owned as its item (WR-133): what they are worth at its end ("4,202.70" "USD"), and under the
     /// name the price and its move ("420.27 · +1.51%": the shares moved by the same percentage), then the session or the extended
-    /// print as <see cref="Price"/>'s. The price names its unit only where the worth is counted in another (pence beside pounds).
+    /// print as <see cref="Price"/>'s. The price's unit is the worth's, named once ([S-20920]).
     /// [S-20092] <paramref name="brief"/>: the price alone, in its move's role. How many are held and how much money they moved
     /// are on the hover.
     /// </summary>
@@ -146,13 +146,12 @@ public static class StockLayout
         ArgumentNullException.ThrowIfNull(held);
         var unit = currency.Trim();
         var priced = $"{price} {unit}".TrimEnd();
-        var shown = StockHolding.Currency(unit).Factor == 1 ? price : priced;
         var worth = StockHolding.Sum(locale, held.Worth with { Currency = string.Empty });
         return new Item(
             "price",
             name,
             Lead(logo, changePercent),
-            brief ? shown : Join(shown, Change(changePercent), print is null ? session : Printed(print.Session, print.Price)),
+            brief ? price : Join(price, Change(changePercent), print is null ? session : Printed(print.Session, print.Price)),
             ItemEnd.Reading(worth, held.Worth.Currency),
             Tooltip: Join(
                 name,

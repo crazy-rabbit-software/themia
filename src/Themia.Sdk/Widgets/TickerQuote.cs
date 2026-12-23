@@ -13,6 +13,14 @@ public readonly record struct QuoteBar(long Time, double Close, Themia.Sdk.Kit.C
 /// <param name="ChangePercent">The price against that baseline, or null without one.</param>
 public readonly record struct QuoteTrace(IReadOnlyList<QuoteBar> Bars, double? ChangePercent);
 
+/// <summary>[S-20920] A listed symbol's figures in the whole currency (<see cref="MarketQuote.Listed"/>).</summary>
+/// <param name="Price">The last price, in <paramref name="Currency"/>.</param>
+/// <param name="ChangePercent">The move against the range's baseline, or null without one.</param>
+/// <param name="Currency">ISO code, never a minor unit such as GBp.</param>
+/// <param name="PriceHint">The venue's tick precision in <paramref name="Currency"/>, when it sent one.</param>
+/// <param name="Bars">The series, starting at the baseline.</param>
+public sealed record ListedQuote(double Price, double? ChangePercent, string Currency, int? PriceHint, IReadOnlyList<QuoteBar> Bars);
+
 /// <summary>[S-1308] The last pre-market or after-hours print, against the regular close.</summary>
 /// <param name="Price">The extended-session price.</param>
 /// <param name="ChangePercent">Its move against the regular session's close.</param>
@@ -29,7 +37,7 @@ public readonly record struct ExtendedPrints(ExtendedPrint? Pre, ExtendedPrint? 
 /// <param name="Name">The service's own name for it, or empty.</param>
 /// <param name="Price">The last regular-session price, in <paramref name="Currency"/>.</param>
 /// <param name="ChangePercent">The move against the range's baseline, where the chart starts ([S-2775]), or null without one.</param>
-/// <param name="Currency">ISO code; USD for crypto, since that is what is asked for.</param>
+/// <param name="Currency">ISO code, never a minor unit ([S-20920]); USD for crypto, since that is what is asked for.</param>
 /// <param name="PriceHint">The venue's tick precision, when it sent one.</param>
 /// <param name="Bars">The chart series, oldest first, every unusable sample dropped, times kept; its first point is the baseline ([S-2775]).</param>
 /// <param name="Sessions">Today's trading windows, when the service sent a usable schedule.</param>

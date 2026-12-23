@@ -9752,6 +9752,13 @@ own tags in their `SPEC.md`).
   opened below the close and climbed back part of the way (AAPL) drew a rising line in red; coins
   showed a 24-hour change over any range. The colour follows the regular-session price; a dashed
   extended-hours tail has its own line and colour ([S-1308]).
+- **[S-20920]** **A quote is in the whole currency** from where it enters (`MarketQuote.Listed`, the one reader of a listed
+  symbol's reply): a venue that quotes in hundredths (GBp/GBX → GBP, ZAc → ZAR, ILA → ILS, USX → USD) has its price, its
+  baseline and every bar with its open, high and low divided by 100 and its tick given two decimals more (412.34 pence is
+  4.1234 pounds), so nothing after it sees a minor unit; the change is the same percentage. The code's case is read before
+  it is folded. Fixed bug: "GBp" was upper-cased to GBP first, so 1,234 pence was shown, and a holding counted, as 1,234
+  pounds. The stored quotes' schema is 2 for it: a document of 1 may hold pence named as pounds and is not restored
+  ([S-1300]). (Tests `S20920_`.)
 
 Not ported, on purpose: RSS feeds as shared *connections* and the classic "Manage connections" page
 (S-08/S-29 — feeds stay a widget setting, recorded earlier); per-widget `label`/`hideHeader` (card

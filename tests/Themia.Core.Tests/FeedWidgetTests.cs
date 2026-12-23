@@ -190,6 +190,10 @@ public sealed class FeedWidgetTests : IDisposable
         => Assert.Null(NetworkCacheStore.Parse("{ not json", Now));
 
     [Fact]
+    public void S20920_QuotesStoredBeforeTheWholeCurrencyAreNotRestored()
+        => Assert.Null(NetworkCacheStore.Parse("{\"schemaVersion\":1,\"feeds\":[],\"quotes\":[]}", Now));
+
+    [Fact]
     public void S1300_AnotherSchemaVersionIsNotTrusted()
         => Assert.Null(NetworkCacheStore.Parse("{\"schemaVersion\":99,\"feeds\":[],\"quotes\":[]}", Now));
 }
