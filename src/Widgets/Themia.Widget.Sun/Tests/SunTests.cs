@@ -66,8 +66,6 @@ public sealed class SunTests
 
         Assert.Equal(new Themia.Sdk.SizeDip(280, 24 + 128), sizing.Natural);
         // [S-15808] WR-14: a drawing with no text goes down to where its 12 marker still reads, over the grid's 32.
-        Assert.Equal(new Themia.Sdk.SizeDip(64, 40), sizing.Min);
-        Assert.Equal((480.0, 24 + 228.0), (sizing.Max.Width, sizing.Max.Height));
         Assert.Empty(sizing.Problems());
     }
 
@@ -76,9 +74,8 @@ public sealed class SunTests
     {
         var sizing = SunLayout.Sizing(new SunConfig { Style = SunStyle.DayBar });
 
-        Assert.True(sizing.FixedHeight);
         Assert.Equal(24 + SunLayout.Dot, sizing.Natural.Height);
-        Assert.Equal((64.0, 280.0, 480.0), (sizing.Min.Width, sizing.Natural.Width, sizing.Max.Width));
+        Assert.Equal(280.0, sizing.Natural.Width);
     }
 
     [Fact]
@@ -136,8 +133,7 @@ public sealed class SunTests
         Assert.Equal((110, 100), (SunFace.Sizing(ItemBase.Tile, Locale.En).Natural.Width, SunFace.Sizing(ItemBase.Tile, Locale.En).Natural.Height));
 
         // The row's least holds its widest detail whole; the thin row and the tile carry none.
-        Assert.True(SunFace.Sizing(ItemBase.Thin, Locale.En).Min.Width < row.Min.Width);
-        Assert.True(row.Min.Width >= ItemLayout.WidestLine(["Sunrise 10:58 PM · 18h 56m daylight"]));
+        Assert.True(row.Natural.Width >= ItemLayout.WidestLine(["Sunrise 10:58 PM · 18h 56m daylight"]));
         Assert.Equal([true, false, false], new[] { ItemBase.Row, ItemBase.Thin, ItemBase.Tile }.Select(SunFace.Detailed));
         Assert.Equal(row, SunLayout.Sizing(new SunConfig { Style = SunStyle.Row }));
     }

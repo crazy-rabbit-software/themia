@@ -106,10 +106,8 @@ public sealed class StockTests
 
         // The line under the name holds a number: whole at the least width, never cut to a wrong one; a new card every item's size (WR-19).
         Assert.Equal(plain.Natural, held.Natural);
-        Assert.Equal(ItemLayout.NaturalWidth, held.Min.Width);
         var beside = (2 * FamilySpace.Inset) + ItemLayout.LeadSide(ItemDensity.Regular) + FamilySpace.GlyphGap + FamilySpace.S3 + ItemLayout.ValueWidth(StockLayout.WorstValue);
-        Assert.True(printed.Min.Width >= beside + ItemLayout.WidestLine([$"88,888.88 · {StockLayout.WorstChange} · After hours 88,888.88"]));
-        Assert.True(printed.Min.Width > held.Min.Width && held.Min.Width > plain.Min.Width);
+        Assert.True(printed.Natural.Width >= beside + ItemLayout.WidestLine([$"88,888.88 · {StockLayout.WorstChange} · After hours 88,888.88"]));
 
         // A period without extended hours, and a thin row, which draws no print, keep the width without one.
         Assert.Equal(held, StockLayout.Sizing(new StockConfig { SharesOwned = 10, ShowExtendedHours = true, Range = QuoteRange.Year }));

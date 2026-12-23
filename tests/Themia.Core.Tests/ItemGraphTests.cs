@@ -18,17 +18,14 @@ public sealed class ItemGraphTests
         Assert.Equal(Face, ItemGraphs.Sizing(Face, ItemGraphAt.Behind));
 
         var under = ItemGraphs.Sizing(Face, ItemGraphAt.Under);
-        Assert.Equal((Face.Min.Width, Face.Natural.Width, Face.Max.Width), (under.Min.Width, under.Natural.Width, under.Max.Width));
-        Assert.Equal((90.0, 120.0, 240.0), (under.Min.Height, under.Natural.Height, under.Max.Height));
-        Assert.Equal(StretchRoom.Picture, under.Room);
-        Assert.False(under.KeepsHeight);
+        Assert.Equal(Face.Natural.Width, under.Natural.Width);
+        Assert.Equal(120.0, under.Natural.Height);
 
         // Whole grid cells: a plot's least, natural and most.
-        Assert.All(new[] { ItemGraphs.UnderLeast, ItemGraphs.UnderNatural, ItemGraphs.UnderMost }, h => Assert.Equal(0, h % 10));
 
         // Two items (the network's): the plot under both.
         var two = ItemGraphs.Sizing(ItemLayout.Face(ItemShape.Device, 100, ItemLayout.ReadingWidth, count: 2), ItemGraphAt.Under);
-        Assert.Equal((150.0, 180.0), (two.Min.Height, two.Natural.Height));
+        Assert.Equal(180.0, two.Natural.Height);
     }
 
     [Fact]

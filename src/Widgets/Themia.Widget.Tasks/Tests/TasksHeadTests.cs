@@ -10,16 +10,15 @@ namespace Themia.Widget.Tasks.Tests;
 public sealed class TasksHeadTests
 {
     [Fact]
-    public void S18850_the_head_is_counted_in_the_least_natural_and_most()
+    public void S18850_the_head_is_counted_in_a_new_card()
     {
         foreach (var density in new[] { Themia.Sdk.Items.ItemDensity.Compact, Themia.Sdk.Items.ItemDensity.Regular })
         {
             var config = new TasksConfig { Density = density };
             var body = KitSizing.Sizing(config.RowsShown, addFooter: true);
             var sizing = new TasksModule().Descriptor.Sizing(config);
-            Assert.Equal((body.Min.Height + 30, body.Natural.Height + 30), (sizing.Min.Height, sizing.Natural.Height));
-            Assert.Equal((body.Min.Width, body.Natural.Width), (sizing.Min.Width, sizing.Natural.Width));
-            Assert.True(sizing.Max.Height >= body.Max.Height);
+            Assert.Equal(body.Natural.Height + 30, sizing.Natural.Height);
+            Assert.Equal(body.Natural.Width, sizing.Natural.Width);
         }
     }
 
@@ -40,7 +39,7 @@ public sealed class TasksHeadTests
     }
 
     [Fact]
-    public void S18850_the_add_row_stands_at_the_cards_foot_under_the_head_at_its_least_natural_and_most()
+    public void S18850_the_add_row_stands_at_the_cards_foot_under_the_head_at_every_size()
     {
         // Regression: the list was planned on the whole card, which put the add row the head's band under the card's foot
         // at the least and natural size (a longer list's last row stood in its place).
@@ -51,7 +50,7 @@ public sealed class TasksHeadTests
             var body = KitSizing.Sizing(config.RowsShown, addFooter: true);
             var choices = new KitChoices(KitShow.None) { Count = 50, CanAdd = true, Rows = config.RowsShown };
 
-            foreach (var (card, before) in new[] { (sizing.Min, body.Min), (sizing.Natural, body.Natural), (sizing.Natural with { Height = 480 }, body.Natural with { Height = 450 }) })
+            foreach (var (card, before) in new[] { (sizing.Natural, body.Natural), (sizing.Natural with { Height = 480 }, body.Natural with { Height = 450 }) })
             {
                 var plan = KitPlanner.Plan(HeadLayout.Body(new Themia.Core.Widgets.WidgetArea(card.Width, card.Height)), TaskSpec.Spec, choices);
                 var headless = KitPlanner.Plan(new Themia.Core.Widgets.WidgetArea(before.Width, before.Height), TaskSpec.Spec, choices);

@@ -93,7 +93,7 @@ public sealed class FixedItemKindsTests
             foreach (var density in new[] { Themia.Sdk.Items.ItemDensity.Compact, Themia.Sdk.Items.ItemDensity.Dense, Themia.Sdk.Items.ItemDensity.Regular })
             {
                 var config = new TasksConfig { Density = density };
-                foreach (var card in Heights(config, screen, scale))
+                foreach (var card in Heights(config, screen, scale).Where(h => h >= 90))
                 {
                     // KitChecks.Plan: the rows over the add row, from the card's top edge (the view less the card's inset).
                     var reach = ItemSize.RowsAboveOf(card - FamilySpace.Inset, config.RowsShown.RowNatural, grid);

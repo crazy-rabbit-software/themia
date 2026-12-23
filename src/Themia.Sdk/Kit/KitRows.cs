@@ -43,9 +43,6 @@ public readonly record struct KitRowsChoice(int Rows, int Lines, int Columns = 1
     public double RowNatural => Density is { } density ? Items.ItemLayout.RowNatural(density) : FamilyShape.RowHeight(Lines);
 }
 
-/// <summary>[S-11401] A list's own width range, where a look needs another than the kit's (a table of columns).</summary>
-public readonly record struct KitWidths(double Min, double Natural, double Max);
-
 /// <summary>
 /// [S-2440] [S-14500] The size of a kit list that states its rows: its rows (28 or 40 each by its lines) at their optimal
 /// (whole grid cells, three a row of 28 on the default grid) from the card's top edge to its foot edge, under a table's
@@ -61,14 +58,8 @@ public static class KitSizing
 
     public const int DefaultRows = 6;
 
-    /// <summary>The narrowest a list's row reads at: a check, a title worth reading and a short time.</summary>
-    public const double MinWidth = 220;
-
     /// <summary>A new list's width.</summary>
     public const double NaturalWidth = 300;
-
-    /// <summary>The widest a list grows: past it a row is a sentence across a room.</summary>
-    public const double MaxWidth = 520;
 
     /// <summary>Rows held to their range.</summary>
     public static int ClampRows(int rows) => Math.Clamp(rows, MinRows, MaxRows);
@@ -114,19 +105,13 @@ public static class KitSizing
     public static double RowOptimal(int lines) => ItemSize.Optimal(FamilyShape.RowHeight(lines), ItemGrid.Default());
 
     /// <summary>
-    /// [S-2440] [S-14500] The sizing of a kit list showing <paramref name="shown"/> (the config's rows and the lines
-    /// its rows really have: a one-line style has one): its width range (the kit's, or the look's own
-    /// <paramref name="widths"/>; a style of two columns reaches twice as wide, [S-17943]), its height its
-    /// parts (<see cref="Parts"/>) and one row at least, its rows at natural, every cell between.
+    /// [S-2440] [S-14500] A new card of a kit list showing <paramref name="shown"/> (the config's rows and the lines its rows really
+    /// have: a one-line style has one): its <paramref name="width"/> (the kit's, or the look's own), its parts
+    /// (<see cref="Parts"/>) and its rows tall.
     /// </summary>
-    public static WidgetSizing Sizing(KitRowsChoice shown, bool addFooter, KitWidths? widths = null, double over = 0)
+    public static WidgetSizing Sizing(KitRowsChoice shown, bool addFooter, double width = KitSizing.NaturalWidth, double over = 0)
     {
-        var w = widths ?? new KitWidths(MinWidth, NaturalWidth, MaxWidth);
-        var parts = Parts(shown, addFooter, over);
         var row = ItemSize.Optimal(shown.RowNatural, ItemGrid.Default());
-        return WidgetSizing.Range(
-            new(w.Min, parts + row),
-            new(w.Natural, parts + (ClampRows(shown.Rows) * row)),
-            new(w.Max * ClampColumns(shown.Columns), parts + (MaxRows * row))) with { Room = StretchRoom.List };
+        return WidgetSizing.Of(width, Parts(shown, addFooter, over) + (ClampRows(shown.Rows) * row));
     }
 }

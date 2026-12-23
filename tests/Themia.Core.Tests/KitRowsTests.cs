@@ -23,9 +23,6 @@ public sealed class KitRowsTests
         var sizing = KitSizing.Sizing(new KitRowsChoice(rows, lines), footer);
 
         Assert.Equal(height, sizing.Natural.Height);
-        Assert.Equal(KitSizing.MinWidth, sizing.Min.Width);
-        Assert.Equal(KitSizing.MaxWidth, sizing.Max.Width);
-        Assert.Equal(height - ((rows - 1) * Themia.Core.Widgets.ItemGrid.Default().Whole(FamilyShape.RowHeight(lines))), sizing.Min.Height);
         Assert.Empty(sizing.Problems());
     }
 
@@ -88,9 +85,7 @@ public sealed class KitRowsTests
         var two = KitSizing.Sizing(new KitRowsChoice(5, 2, Columns: 2), addFooter: false);
 
         // The same least and natural; the largest twice one column's.
-        Assert.Equal(one.Min.Width, two.Min.Width);
         Assert.Equal(one.Natural.Width, two.Natural.Width);
-        Assert.Equal(2 * one.Max.Width, two.Max.Width);
         Assert.Equal(one.Natural.Height, two.Natural.Height);
 
         var plan = KitPlanner.Plan(new WidgetArea(600, 300), Rich, new KitChoices(KitShow.All) { Rows = new KitRowsChoice(5, 2, Columns: 2) });
@@ -135,9 +130,7 @@ public sealed class KitRowsTests
         Assert.True(KitPlanner.Plan(new WidgetArea(400, 40), table, choices).ColumnHeader);
         Assert.False(KitPlanner.Plan(new WidgetArea(400, 900), table, choices with { Rows = new KitRowsChoice(5, 1) }).ColumnHeader);
 
-        var sizing = KitSizing.Sizing(new KitRowsChoice(5, 1, ColumnTitles: true), false, new KitWidths(320, 420, 720));
-        Assert.Equal((320, 420, 720), (sizing.Min.Width, sizing.Natural.Width, sizing.Max.Width));
-        Assert.Equal(30 + (5 * 30), sizing.Natural.Height);
+        Assert.Equal(new Themia.Sdk.SizeDip(420, 30 + (5 * 30)), KitSizing.Sizing(choices.Rows, false, 420).Natural);
     }
 
     [Fact]

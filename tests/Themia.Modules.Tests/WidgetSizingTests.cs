@@ -115,36 +115,22 @@ public sealed class WidgetSizingTests
             Assert.Equal(new FracRect(0.2, 0.2, 0.3, 0.27), widget.Rect);
         }
 
-        // One at the Compact least (90) given the Regular rows grows to their least (120), its top-left kept.
-        var least = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.3, 0.09));
-        ((TasksConfig)least.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
+        // One stored under the shared least grows to it, its top-left kept.
+        var least = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.3, 0.01));
         Assert.True(SizeFit.Refit(least, Screen, 1));
-        Assert.Equal((0.2, 0.2, 0.12), (Math.Round(least.Rect.X, 9), Math.Round(least.Rect.Y, 9), Math.Round(least.Rect.H, 9)));
+        Assert.Equal((0.2, 0.2, 0.02), (Math.Round(least.Rect.X, 9), Math.Round(least.Rect.Y, 9), Math.Round(least.Rect.H, 9)));
         Assert.False(SizeFit.Refit(least, Screen, 1));
     }
 
     [Fact]
-    public void S2447_S855_a_card_that_grows_stays_clear_of_a_taskbar_it_was_clear_of_and_one_hung_over_it_stays()
+    public void S2447_S855_a_card_that_grows_stays_clear_of_a_taskbar_it_was_clear_of()
     {
-        // A taskbar from 0.9 down. A list flush on its edge that grows to its least (120, Regular) is pushed up clear of it; one the user
-        // hung over it ([S-6608], owner 2026-11-21: "the widgets should be able to go over the screen") stays where it is.
+        // A taskbar from 0.9 down: a list flush on its edge that grows to the shared least is pushed up clear of it.
         var screen = Screen with { Allowed = new FracRect(0, 0, 1, 0.9), Bars = new EdgeHolds(false, false, false, true) };
-        WidgetInstance List(double y)
-        {
-            return WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, y, 0.3, 0.09));
-        }
-
-        var flush = List(0.81);
-        var hung = List(0.85);
-        foreach (var widget in new[] { flush, hung })
-        {
-            ((TasksConfig)widget.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
-            Assert.True(SizeFit.Refit(widget, screen, 1));
-            Assert.Equal(0.12, widget.Rect.H, 9);
-        }
-
+        var flush = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.89, 0.3, 0.01));
+        Assert.True(SizeFit.Refit(flush, screen, 1));
+        Assert.Equal(0.02, flush.Rect.H, 9);
         Assert.Equal(0.9, flush.Rect.Bottom, 9);
-        Assert.Equal(0.85, hung.Rect.Y, 9);
     }
 
     [Fact]
@@ -189,101 +175,27 @@ public sealed class WidgetSizingTests
         // [S-15801] Its natural card is the step's figures' ink in the inset, not the step's line (WR-8).
         var ink = Themia.Sdk.Kit.LineInk.Of(ClockFace.Step);
         Assert.Equal(Math.Ceiling(ClockFace.Step.LineHeight - ink.Over - ink.Under) + (2 * Themia.Sdk.Kit.FamilySpace.Inset) + LayoutMath.Slack, digital.Natural.Height);
-        // [S-12833] It scales down to its smallest text's floor: its least height under its natural one.
-        Assert.True(digital.Min.Height < digital.Natural.Height && !digital.FixedWidth);
-
-        // [S-12411] Relaxed: no practical Max; the face scales up with the card.
-        Assert.Equal(SizeStretch.Ceiling, digital.Max.Height);
         var dial = At(ClockStyle.Analog);
-        // [S-12833] The dial scales down too, to its floor in the inset.
-        Assert.Equal(new SizeDip(ClockFace.DialFloor + 24, ClockFace.DialFloor + 24), dial.Min);
         Assert.Equal(ClockFace.DialSide + (2 * Themia.Sdk.Kit.FamilySpace.Inset) + LayoutMath.Slack, dial.Natural.Height);
         Assert.Equal(ClockFace.DialSide + 24 + LayoutMath.Slack, dial.Natural.Width);
-        Assert.Equal(new SizeDip(SizeStretch.Ceiling, SizeStretch.Ceiling), dial.Max);
         Assert.Null(typeof(ClockConfig).GetProperty("Size"));
     }
 
     [Theory]
     [MemberData(nameof(Kinds))]
-    public void S12411_S17100_every_kind_has_no_practical_max_where_its_content_grows(string id)
+    public void S20600_every_kind_but_the_desktop_icon_is_resized_freely_from_the_one_shared_least(string id)
     {
+        // WR-156: "every widgets by rule resizable in every direction ... (except for the desktop icon ones, they still have their
+        // fixed size)". By trait: what is a desktop icon says so in its config.
         var kind = ModuleCatalog.Of(new WidgetId(id));
         foreach (var config in Configs(kind))
         {
-            var sizing = kind.Sizing(config);
-            if (sizing.Room == StretchRoom.None)
+            foreach (var ground in Enum.GetValues<WidgetGround>())
             {
-                // Only a size that is not the content's to give (the desktop icon's cell).
-                Assert.Equal("desktopItem", id);
-                continue;
-            }
-
-            void Axis(string name, double max)
-                => Assert.True(max >= SizeStretch.Ceiling - 0.01, $"{id}: {name} max {max} under the ceiling {SizeStretch.Ceiling}");
-
-            // [S-17101] An axis of a fixed extent keeps its stated most: its natural.
-            if (sizing.KeepsWidth)
-            {
-                Assert.Equal(sizing.Natural.Width, sizing.Max.Width);
-            }
-            else
-            {
-                Axis("width", sizing.Max.Width);
-            }
-
-            // [S-20191] Content of one height holds no card to it: only a face's shape bounds a height.
-            Axis("height", sizing.Max.Height);
-
-            // [S-17100] A face's height follows its width: its natural a size it takes, and at twice its natural width a
-            // height its shape bounds, taller than its natural.
-            if (sizing.Room == StretchRoom.Face)
-            {
-                var most = sizing.MostHeight(2 * sizing.Natural.Width);
-                Assert.True(sizing.MostHeight(sizing.Natural.Width) >= sizing.Natural.Height - 0.5, $"{id}: its natural over its shape");
-                Assert.InRange(most, sizing.Natural.Height, SizeStretch.Ceiling / 4);
-            }
-            else
-            {
-                Assert.Null(sizing.Shape);
-                Assert.Equal(sizing.Max.Height, sizing.MostHeight(2 * sizing.Natural.Width));
+                var sizing = kind.SizingOn(ground, config);
+                Assert.Equal(config is not IDesktopItemConfig, sizing.Resizes);
+                Assert.Empty(sizing.Problems());
             }
         }
-    }
-
-    [Theory]
-    [InlineData("music", (int)MusicStyle.Stacked)]
-    [InlineData("clock", null)]
-    [InlineData("quickToggle", null)]
-    public void S17100_the_scaled_faces_stop_their_height_at_their_shape(string id, int? style)
-    {
-        // Owner, 2026-11-23: "the now playing widget right now can be resized in the height as well for example, generally speaking
-        // this is good but the height resize should be limited ... do this for all widgets." [S-16518] Now playing's default (the
-        // Side cover) is the row item now, which keeps its height (MusicFaceTests.S16518_); its Stacked stops where its square cover
-        // over the item does (the picture base, MusicFaceTests.S16523_).
-        var kind = ModuleCatalog.Of(new WidgetId(id));
-        var config = kind.CreateDefault();
-        if (style is { } value)
-        {
-            ((IStyled)config).StyleValue = value;
-        }
-
-        var sizing = kind.Sizing(config);
-        Assert.Equal(StretchRoom.Face, sizing.Room);
-        var wide = 2 * sizing.Natural.Width;
-        Assert.Equal(new SizeDip(wide, sizing.MostHeight(wide)), sizing.Fit(new SizeDip(wide, SizeStretch.Ceiling)));
-        Assert.True(sizing.MostHeight(wide) < SizeStretch.Ceiling / 4, $"{id}: {sizing.MostHeight(wide)}");
-    }
-
-    [Theory]
-    [InlineData("tasks")]
-    [InlineData("calendar")]
-    [InlineData("notes")]
-    [InlineData("calendarWeek")]
-    [InlineData("calendarYear")]
-    public void S17102_lists_grids_editors_and_graphs_stay_relaxed(string id)
-    {
-        var sizing = ModuleCatalog.Of(new WidgetId(id)).SizingOf();
-        Assert.NotEqual(StretchRoom.Face, sizing.Room);
-        Assert.Equal(SizeStretch.Ceiling, sizing.MostHeight(sizing.Natural.Width), 6);
     }
 }

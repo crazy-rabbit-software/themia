@@ -28,12 +28,10 @@ public sealed class ScreenTimeAppsTests
         var sizing = ScreenTimeAppItems.Sizing(config, ScreenTimeAppsModule.DayLine(config.Period));
         Assert.Equal(60, Row(config));
         Assert.Equal(new SizeDip(300, 5 * 60), sizing.Natural);
-        Assert.Equal(60, sizing.Min.Height);
         Assert.Empty(Kind.Sizing(config).Problems());
 
         // [S-20414] The head over them.
         Assert.Equal(HeadLayout.NaturalBand + sizing.Natural.Height, Kind.Sizing(config).Natural.Height);
-        Assert.Equal(HeadLayout.NaturalBand + 60, Kind.Sizing(config).Min.Height);
 
         // A day stands its day's line over the items.
         var day = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day };

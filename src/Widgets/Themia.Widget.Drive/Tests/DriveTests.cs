@@ -35,8 +35,6 @@ public sealed class DriveTests
         // [S-16637] [S-17730] The device item itself: one item tall (60, its bar lying under its value), 220..520 wide at least.
         var bar = DriveFace.Sizing();
         Assert.Equal(60, bar.Natural.Height);
-        Assert.True(bar.FixedHeight);
-        Assert.True(bar.Min.Width >= 220 && bar.Natural.Width >= 300 && bar.Max.Width >= 520);
     }
 
     [Fact]

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-18670]..[S-18674] The message base: its one layout (WR-52), its one data rule (WR-53, WR-54) and its least size.</summary>
+/// <summary>[S-18670]..[S-18673] The message base: its one layout (WR-52) and its one data rule (WR-53, WR-54).</summary>
 public sealed class MessageBaseTests
 {
     /// <summary>"Couldn't reach the weather service" on one Body line, and a Retry button.</summary>
@@ -178,42 +178,11 @@ public sealed class MessageBaseTests
     }
 
     [Fact]
-    public void S18674_the_least_holds_the_action_whole_and_a_few_characters_of_the_sentence()
+    public void S18670_a_line_holds_its_small_action_whole()
     {
-        // The forecast curve's old least, 60 wide: its Retry was cut to "R".
-        Assert.False(MessageLayout.Holds(60, 168, Failed));
-        var least = MessageLayout.LeastWidth(168, Failed);
-        Assert.True(MessageLayout.Holds(least, 168, Failed));
-        Assert.False(MessageLayout.Holds(least - 1, 168, Failed));
-        var lay = MessageLayout.Lay(least, 168, Failed);
-        Assert.Equal(Failed.Action, lay.Action.Width, 3);
-        Assert.True(lay.Sentence.Width * lay.SentenceLines >= MessageLayout.MinText - 0.01);
-    }
-
-    [Fact]
-    public void S18674_a_line_holds_its_small_action_whole()
-    {
-        var least = MessageLayout.LeastWidth(30, Failed);
-        var lay = MessageLayout.Lay(least, 30, Failed);
+        var lay = MessageLayout.Lay(300, 30, Failed);
         Assert.Equal(MessageForm.Line, lay.Form);
         Assert.Equal(Failed.SmallAction, lay.Action.Width, 3);
-    }
-
-    [Fact]
-    public void S19682_a_face_that_scales_as_one_is_held_along_its_shape_in_whole_cells_never_widened()
-    {
-        // A small gauge's least (WR-99): the message at its least height would want a card wider than its natural.
-        var spec = new Themia.Sdk.Bases.Gauge.GaugeSpec(ReadoutRules.Split("100%"), Title: true);
-        var sizing = Themia.Sdk.Bases.Gauge.GaugeLayout.Sizing(spec);
-        Assert.True(MessageLayout.LeastWidth(sizing.Min.Height, MessageLayout.Widest) > sizing.Natural.Width);
-
-        var held = MessageLayout.Holding(sizing);
-        Assert.Equal(sizing.Natural, held.Natural);
-        Assert.Equal(sizing.Max, held.Max);
-        Assert.True(held.Min.Width <= held.Natural.Width && held.Min.Height <= held.Natural.Height);
-        Assert.True(MessageLayout.Holds(held.Min.Width, held.Min.Height, MessageLayout.Widest), $"{held.Min}");
-        Assert.True(held.Min.Width % 10 == 0 && held.Min.Height % 10 == 0, $"{held.Min}: not whole cells");
-        Assert.True(held.Min.Width < MessageLayout.LeastWidth(sizing.Min.Height, MessageLayout.Widest), "widened at a flat least");
     }
 
     private static IEnumerable<DipRect> Drawn(MessageLay lay)

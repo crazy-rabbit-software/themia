@@ -23,9 +23,6 @@ public sealed class StreamChromeTests
         var wide = VideoStreamSizing.Sizing(new VideoStreamConfig());
         Assert.Equal(new Themia.Sdk.SizeDip(320, 180), wide.Natural);
         // [S-18715] Its least is the picture base's for its parts (the hover item's 220, a thin row and a band clear), in its shape.
-        Assert.Equal(new Themia.Sdk.SizeDip(220, 124), wide.Min);
-        Assert.False(wide.FixedHeight);
-        Assert.Equal((800.0, 600.0), (wide.Max.Width, wide.Max.Height));
         Assert.Empty(wide.Problems());
 
         // A quarter turn stands the shape up; never taller than 600.
@@ -34,7 +31,7 @@ public sealed class StreamChromeTests
         Assert.Equal(standing.Natural.Width * 16 / 9, standing.Natural.Height, 3);
 
         var free = VideoStreamSizing.Sizing(new VideoStreamConfig { Aspect = StreamAspect.Free });
-        Assert.Equal((new Themia.Sdk.SizeDip(220, 120), new Themia.Sdk.SizeDip(320, 240), new Themia.Sdk.SizeDip(800, 600)), (free.Min, free.Natural, free.Max));
+        Assert.Equal(new Themia.Sdk.SizeDip(320, 240), free.Natural);
     }
 
     [Fact]
@@ -70,9 +67,8 @@ public sealed class StreamChromeTests
         var config = new VideoStreamConfig { HiddenParts = [] };
         var sizing = VideoStreamSizing.Sizing(config);
         var least = Themia.Sdk.Bases.Picture.PictureLayout.Least(StreamChromeRules.Spec(StreamChromeRules.Chrome(true, true)));
-        Assert.True(sizing.Min.Height >= least.Height);
-        Assert.True(sizing.Min.Width >= least.Width);
-        Assert.InRange(sizing.Min.Height - (sizing.Min.Width * 9 / 16), 0, 1);
+        Assert.True(sizing.Natural.Height >= least.Height);
+        Assert.True(sizing.Natural.Width >= least.Width);
     }
 
     [Fact]

@@ -124,12 +124,12 @@ public class FixedItemTests
     public void S14500_a_resize_lands_on_every_whole_cell_on_any_display(double w, double h, double scale)
     {
         var screen = new ScreenMetrics(w, h);
-        var sizing = SizeStretch.Relax(KitSizing.Sizing(new KitRowsChoice(6, 1), addFooter: true));
+        var sizing = KitSizing.Sizing(new KitRowsChoice(6, 1), addFooter: true);
         var limits = SizeFit.Limits(sizing, screen, scale)!;
         var (cols, rows) = GridGeometry.GridDims(screen);
         var (minW, minH) = ((int)Math.Round(limits.Width.Min * cols), (int)Math.Round(limits.Height.Min * rows));
 
-        // Every whole cell from the least up is a size a resize lands on, on both axes: one cell a step.
+        // The shared least ([S-20601]) is its whole cells here. Every whole cell from it up is a size a resize lands on, on both axes: one cell a step.
         for (var k = 0; k < 30; k++)
         {
             Assert.Equal((minH + k) / (double)rows, limits.Height.Range((minH + k) / (double)rows), 9);
@@ -139,7 +139,7 @@ public class FixedItemTests
         // The rows in the card at any of those heights keep their one size: the card's height never reaches them.
         var grid = SizeFit.Grid(screen, scale);
         var row = ItemSize.Optimal(FamilyShape.Row1, grid);
-        for (var k = 0; k < 30; k++)
+        for (var k = 6; k < 30; k++)
         {
             var card = (minH + k) / (double)rows * h / scale;
             var reach = ItemSize.RowsAbove(card - FamilySpace.Inset, 1, grid);
@@ -150,23 +150,22 @@ public class FixedItemTests
     }
 
     [Fact]
-    public void S14500_a_kit_lists_natural_is_its_rows_at_their_optimal_and_its_least_one_row()
+    public void S14500_a_kit_lists_natural_is_its_rows_at_their_optimal()
     {
         // The forecast's five days and the tasks' six rows over the add row: whole rows at the natural, every cell between.
         var tasks = KitSizing.Sizing(new KitRowsChoice(6, 1), addFooter: true);
-        Assert.Equal((60.0, 210.0), (tasks.Min.Height, tasks.Natural.Height));
+        Assert.Equal(210.0, tasks.Natural.Height);
 
         // A table's titles with the inset over them are one band of three cells, a one-line row's, on the card's top edge;
         // the rows under it.
         var table = KitSizing.Sizing(new KitRowsChoice(5, 1, ColumnTitles: true), addFooter: false);
         Assert.Equal(30 + 150, table.Natural.Height, 6);
-        Assert.Equal(30 + 30, table.Min.Height, 6);
     }
 
     [Fact]
     public void S14500_a_sizing_made_twice_from_one_config_is_the_same_sizing()
     {
-        // SizingNotes compares sizings: nothing refits for being asked twice.
+        // Asked twice, a config says one size.
         Assert.Equal(KitSizing.Sizing(new KitRowsChoice(6, 1), true), KitSizing.Sizing(new KitRowsChoice(6, 1), true));
         Assert.NotEqual(KitSizing.Sizing(new KitRowsChoice(6, 1), true), KitSizing.Sizing(new KitRowsChoice(6, 1), false));
         Assert.Empty(KitSizing.Sizing(new KitRowsChoice(6, 2), true).Problems());
@@ -175,7 +174,7 @@ public class FixedItemTests
     [Fact]
     public void S14500_the_sizes_checked_are_cell_by_cell_round_the_natural()
     {
-        var sizing = SizeStretch.Relax(WidgetSizing.Range(new(220, 60), new(300, 250), new(420, 600)));
+        var sizing = WidgetSizing.Of(300, 250);
         var sizes = SizeFit.CheckedCells(sizing);
 
         Assert.Equal(new CheckedSize(CheckedSize.Natural, 300, 250), sizes[0]);
@@ -186,8 +185,8 @@ public class FixedItemTests
         Assert.Contains(new CheckedSize("h17", 300, 170), sizes);
 
         // Never under the least, never two of one size.
-        var least = SizeFit.CheckedCells(SizeStretch.Relax(WidgetSizing.Range(new(220, 140), new(300, 150), new(420, 600))));
-        Assert.All(least, s => Assert.True(s.Height >= 140));
+        var least = SizeFit.CheckedCells(WidgetSizing.Of(300, 40));
+        Assert.All(least, s => Assert.True(s.Height >= WidgetSizing.Least));
         Assert.Equal(least.Count, least.Select(s => (s.Width, s.Height)).Distinct().Count());
     }
 }

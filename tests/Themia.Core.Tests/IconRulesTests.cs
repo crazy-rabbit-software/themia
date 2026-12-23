@@ -17,8 +17,6 @@ public sealed class IconRulesTests
         var sizing = IconRules.Sizing();
 
         Assert.Equal(new SizeDip(12 + 52 + 12, 12 + 52 + 12), sizing.Natural);
-        Assert.Equal(new SizeDip(TileRules.MaxSide, TileRules.MaxSide), sizing.Max);
-        Assert.Equal(StretchRoom.Picture, sizing.Room);
         Assert.Empty(sizing.Problems());
     }
 
@@ -28,18 +26,7 @@ public sealed class IconRulesTests
         var sizing = IconRules.Sizing();
 
         // WR-14: a glyph is read down to 12; the grid's least widget is 32, which holds it in the least inset (4).
-        Assert.Equal(new SizeDip(WidgetSizing.LeastScaled, WidgetSizing.LeastScaled), sizing.Min);
         Assert.True(sizing.Min.Width >= ScaleFloor.Glyph + (2 * TileRules.TightInset));
-    }
-
-    [Fact]
-    public void S15000_the_descriptor_relaxes_it_to_no_practical_maximum()
-    {
-        var relaxed = SizeStretch.Relax(IconRules.Sizing());
-
-        Assert.Equal(SizeStretch.Ceiling, relaxed.Max.Width);
-        Assert.Equal(SizeStretch.Ceiling, relaxed.Max.Height);
-        Assert.Equal(IconRules.Sizing().Natural, relaxed.Natural);
     }
 
     // ---- [S-15002] the inset and the step in a box --------------------------------------------------------
@@ -59,7 +46,7 @@ public sealed class IconRulesTests
     public void S15002_the_inset_never_grows_as_the_card_shrinks()
     {
         var last = double.PositiveInfinity;
-        for (var side = 200.0; side >= IconRules.LeastSide; side--)
+        for (var side = 200.0; side >= WidgetSizing.Least; side--)
         {
             var inset = IconRules.Inset(side, side);
             Assert.True(inset <= last, $"{side}: {inset} after {last}");

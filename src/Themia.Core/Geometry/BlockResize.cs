@@ -52,35 +52,12 @@ public static class BlockResize
         var (freeW, freeH) = Free(limits, start.Count);
         var horizontal = freeW && (GridGeometry.MovesLeft(handle) || GridGeometry.MovesRight(handle));
         var vertical = freeH && (GridGeometry.MovesTop(handle) || GridGeometry.MovesBottom(handle));
-        // [S-17100] Across, a face keeps a width its height takes (the heights are the block's while it is resized across).
-        var x = horizontal ? Axis.Of(start, ForHeights(start, limits), true, GridGeometry.MovesLeft(handle), screen) : null;
+        var x = horizontal ? Axis.Of(start, limits, true, GridGeometry.MovesLeft(handle), screen) : null;
         var wantX = x is null ? 0 : x.Length + ((GridGeometry.MovesLeft(handle) ? -dxFrac : dxFrac) * x.Lines);
-        var laidX = x?.Walk(wantX, untilChanged: false);
-
-        // [S-17100] The heights after the widths: a face's height is held to what its member's new width takes.
-        var y = vertical ? Axis.Of(start, AtWidths(start, limits, laidX), false, GridGeometry.MovesTop(handle), screen) : null;
+        var y = vertical ? Axis.Of(start, limits, false, GridGeometry.MovesTop(handle), screen) : null;
         var wantY = y is null ? 0 : y.Length + ((GridGeometry.MovesTop(handle) ? -dyFrac : dyFrac) * y.Lines);
-        var laidY = y?.Walk(wantY, untilChanged: false);
-
-        // [S-19408] A member that keeps its shape is as tall as its new width takes, whatever the drag asked of the heights.
-        if (laidY is null && laidX is not null && limits.Any(l => l?.Follow is { Keeps: true }))
-        {
-            laidY = Axis.Of(start, AtWidths(start, limits, laidX), false, GridGeometry.MovesTop(handle), screen).Settle();
-        }
-
-        return Compose(start, laidX, laidY);
+        return Compose(start, x?.Walk(wantX, untilChanged: false), y?.Walk(wantY, untilChanged: false));
     }
-
-    /// <summary>
-    /// [S-17100] Each member's limits with the width its height takes as its least; [S-19408] a member that keeps its shape
-    /// is not held to its height, which follows the width it is given.
-    /// </summary>
-    private static SizeLimits?[] ForHeights(IReadOnlyList<FracRect> start, IReadOnlyList<SizeLimits?> limits)
-        => [.. limits.Select((l, i) => i < start.Count && l?.Follow is not { Keeps: true } ? l?.ForHeight(start[i].H) : l)];
-
-    /// <summary>[S-17100] Each member's limits at its width: the one <paramref name="laid"/> gives it, else the one it has.</summary>
-    private static SizeLimits?[] AtWidths(IReadOnlyList<FracRect> start, IReadOnlyList<SizeLimits?> limits, Laid? laid)
-        => [.. limits.Select((l, i) => l?.At(laid is not null && i < laid.Spans.Length ? laid.Spans[i].Size : i < start.Count ? start[i].W : double.NaN))];
 
     /// <summary>
     /// [S-2464] One Shift+arrow press on a selection of several: the block resized by its right or bottom edge (Right and
@@ -105,7 +82,7 @@ public static class BlockResize
             return [.. start];
         }
 
-        var axis = Axis.Of(start, across ? ForHeights(start, limits) : AtWidths(start, limits, null), across, fromEnd: false, screen);
+        var axis = Axis.Of(start, limits, across, fromEnd: false, screen);
         var cells = step == NudgeStep.Far ? KeyboardNudgeDefaults.FarCells : 1;
         var press = Math.Ceiling(cells / (double)axis.Step) * axis.Step;
         var want = axis.Length + ((grow ? 1 : -1) * press);
@@ -274,10 +251,7 @@ public static class BlockResize
             var own = rects.Select((_, i) => Own(i)).ToArray();
             // In whole cells where it is on them: a fixed member keeps this size, and float noise in it would land the member
             // off the size its sizing paints.
-            // [S-19408] A member that keeps its shape takes the one height its width gives it, not the one it had.
-            var size = spans.Select((s, i) => !horizontal && i < limits.Count && limits[i] is { Follow.Keeps: true, Height.Fixed: true } kept
-                ? Whole(kept.Height.Min * lines)
-                : Whole((s.End - s.Start) * lines)).ToArray();
+            var size = spans.Select(s => Whole((s.End - s.Start) * lines)).ToArray();
 
             return new Axis(lo, hi, fromEnd, lines, d, near, far, own, size, screen, horizontal);
         }
@@ -349,28 +323,6 @@ public static class BlockResize
         }
 
         private double Clamp(double want) => Math.Clamp(want, -4.0 * Lines, 8.0 * Lines);
-
-        /// <summary>
-        /// [S-19408] The members laid where fixed members took a size they did not have (tiles whose shape follows their new
-        /// width): the length nearest the block's now that holds every member in its sizing; null where none does.
-        /// </summary>
-        public Laid? Settle()
-        {
-            for (var k = 0; k <= 4 * Lines; k++)
-            {
-                if (Length + k <= 4 * Lines && Lay(Length + k) is { } longer)
-                {
-                    return longer;
-                }
-
-                if (k > 0 && Length - k >= 1 && Lay(Length - k) is { } shorter)
-                {
-                    return shorter;
-                }
-            }
-
-            return null;
-        }
 
         /// <summary>Whether a layout moved any member from where it started.</summary>
         private bool Changes(Laid laid)

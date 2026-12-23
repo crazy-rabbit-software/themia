@@ -20,9 +20,6 @@ public static class GaugeLayout
     /// <summary>The natural diameter's least: a gauge drawn for a short reading is never under it.</summary>
     public const double NaturalFloor = 136;
 
-    /// <summary>The widest gauge a card grows to (a 320 card less its insets).</summary>
-    public const double Most = 320 - (2 * FamilySpace.Inset);
-
     /// <summary>The ring's stroke at scale 1: the family's track (a meter's bar, 4).</summary>
     public const double Stroke = FamilyShape.Track;
 
@@ -152,23 +149,12 @@ public static class GaugeLayout
     /// <summary>[S-19680] Where the text block's top stands at scale 1, the line under the value drawn or not: the block drawn centred on the ring's centre.</summary>
     public static double TextTop(GaugeSpec spec, bool titled) => (Natural(spec) - Line - (titled ? LineUnder : 0)) / 2;
 
-    /// <summary>
-    /// [S-17844] [S-17840] The gauge's sizing: its face in the card's inset at its natural, from its least scale to the widest
-    /// gauge (<see cref="Most"/>), scaled as one (its height follows its width) and every box whole cells.
-    /// </summary>
+    /// <summary>[S-17844] A new gauge's card: its face at its natural in the card's inset, whole cells.</summary>
     public static WidgetSizing Sizing(GaugeSpec spec)
     {
-        var natural = Natural(spec);
-        var inset = 2 * FamilySpace.Inset;
-        SizeDip Card(double scale)
-        {
-            var face = Face(spec, scale);
-            return new(face.Width + inset, face.Height + inset);
-        }
-
-        return WidgetSizing.Range(Card(Least(spec)), Card(1), Card(Math.Max(natural, Most) / natural))
-            .ScalesAsOne(Face(spec))
-            .Whole();
+        var face = Face(spec);
+        var (grid, inset) = (ItemGrid.Default(), 2 * FamilySpace.Inset);
+        return WidgetSizing.Of(grid.Whole(face.Width + inset), grid.Whole(face.Height + inset));
     }
 
     /// <summary>

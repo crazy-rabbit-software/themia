@@ -79,7 +79,7 @@ public static class GridFit
     {
         ArgumentNullException.ThrowIfNull(content);
         var (cols, rows) = GridGeometry.GridDims(screen);
-        return new SizeLimits(Axis(content.Width, cols), Axis(content.Height, rows), content.Follow);
+        return new SizeLimits(Axis(content.Width, cols), Axis(content.Height, rows));
     }
 
     /// <summary>
@@ -111,8 +111,7 @@ public static class GridFit
         (AxisPitch? W, AxisPitch? H) Pitch(int i) => pitches is not null && i < pitches.Count ? pitches[i] : default;
         var (cols, rows) = GridGeometry.GridDims(screen);
         var xs = LayoutAxis([.. boxes.Select((b, i) => (b.X, b.Right, Asked(i).W))], [.. boxes.Select((_, i) => i < limits.Count ? limits[i]?.Width : null)], [.. boxes.Select((_, i) => Pitch(i).W)], cols);
-        // [S-17100] The heights after the widths: a face's height is held to what its laid width takes.
-        var ys = LayoutAxis([.. boxes.Select((b, i) => (b.Y, b.Bottom, Asked(i).H))], [.. boxes.Select((_, i) => i < limits.Count ? limits[i]?.At(xs[i].Size).Height : null)], [.. boxes.Select((_, i) => Pitch(i).H)], rows);
+        var ys = LayoutAxis([.. boxes.Select((b, i) => (b.Y, b.Bottom, Asked(i).H))], [.. boxes.Select((_, i) => i < limits.Count ? limits[i]?.Height : null)], [.. boxes.Select((_, i) => Pitch(i).H)], rows);
         return [.. boxes.Select((_, i) => new FracRect(xs[i].Start, ys[i].Start, xs[i].Size, ys[i].Size))];
     }
 

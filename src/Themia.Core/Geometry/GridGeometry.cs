@@ -6,8 +6,8 @@ namespace Themia.Core.Geometry;
 /// </summary>
 public static class GridGeometry
 {
-    /// <summary>[S-08] Minimum on-screen widget size, in device-independent pixels: one grid cell (<see cref="Themia.Sdk.WidgetSizing.Floor"/>).</summary>
-    public const double MinWidgetDip = Themia.Sdk.WidgetSizing.Floor;
+    /// <summary>[S-08] Minimum on-screen widget size, in device-independent pixels: the least every kind shares, two grid cells (<see cref="Themia.Sdk.WidgetSizing.Least"/>, [S-20601]).</summary>
+    public const double MinWidgetDip = Themia.Sdk.WidgetSizing.Least;
 
     /// <summary>
     /// [S-06b] [S-19621] One grid cell, in device-independent pixels, on every screen: the grid's pitch is this constant,
@@ -80,7 +80,7 @@ public static class GridGeometry
 
     /// <summary>
     /// [S-08] [S-19621] The floor as a fraction of the given screen: the whole cells that hold <see cref="MinWidgetDip"/>
-    /// (one), exactly a line apart on every screen.
+    /// (two), exactly those lines apart on every screen.
     /// </summary>
     public static (double MinW, double MinH) MinFraction(ScreenMetrics screen)
     {
@@ -97,7 +97,7 @@ public static class GridGeometry
     /// <summary>
     /// [S-6608] How much of a widget always stays on the allowed area, in DIPs, on each axis, at least: a grab's
     /// worth (32) to see, grab and drag back, kept as the fewest whole cells that hold it ([S-19624],
-    /// <see cref="VisibleMinimum"/>). A widget smaller than that (the [S-08] floor is one grid cell) is never cut at
+    /// <see cref="VisibleMinimum"/>). A widget smaller than that (the [S-08] floor is two grid cells) is never cut at
     /// all; one on an allowed area narrower than that keeps what the area can hold.
     /// </summary>
     public const double MinVisibleDip = 32;
@@ -400,22 +400,6 @@ public static class GridGeometry
             right = Math.Max(right, left + minW);
         }
 
-        // [S-19408] A face that keeps its shape (WR-90) resized by its height alone: its width is the one that height takes,
-        // its left edge kept, so the card grows and shrinks in its shape.
-        if (limits?.Follow is { Keeps: true } kept && !MovesLeft(handle) && !MovesRight(handle) && (MovesTop(handle) || MovesBottom(handle)))
-        {
-            var wanted = MovesTop(handle) ? bottom - SnapEdge(top, false, screen) : SnapEdge(bottom, false, screen) - top;
-            if (double.IsFinite(kept.WidthAt(wanted)))
-            {
-                right = left + limits.Width.Range(kept.WidthAt(wanted));
-                right = Math.Max(Math.Min(right, left + a.W), a.X + keepX);
-                right = Math.Max(right, left + minW);
-            }
-        }
-
-        // [S-17100] The height's limits at the width the moved edges left: a face's height follows its width.
-        limits = limits?.At(right - left);
-
         if (MovesTop(handle))
         {
             top = SnapEdge(top, false, screen);
@@ -430,13 +414,6 @@ public static class GridGeometry
             bottom = limits is null ? bottom : top + limits.Height.Range(bottom - top);
             bottom = Math.Max(Math.Min(bottom, top + a.H), a.Y + keepY);
             bottom = Math.Max(bottom, top + minH);
-        }
-
-        // [S-17100] A face made narrower is no taller than its shape there: its foot comes up with it, its top kept.
-        // [S-19408] One that keeps its shape follows its width both ways.
-        if (limits?.Follow is { } follows && !MovesTop(handle) && !MovesBottom(handle) && (bottom - top > limits.Height.Max + 1e-9 || (follows.Keeps && bottom - top < limits.Height.Min - 1e-9)))
-        {
-            bottom = top + limits.Height.Range(bottom - top);
         }
 
         // Whatever is still out of reach (an anchored edge the taskbar has since grown over far

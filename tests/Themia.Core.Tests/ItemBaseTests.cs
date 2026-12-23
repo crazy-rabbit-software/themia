@@ -356,12 +356,10 @@ public sealed class ItemBaseTests
     public void S16634_S16954_a_lists_sizing_is_its_items_with_the_gap_between_in_its_arrangement()
     {
         var plain = ItemLayout.Sizing(ItemStyle.List, 3, BarUnder);
-        Assert.Equal((220.0, 80.0), (plain.Min.Width, plain.Min.Height));
         Assert.Equal((300.0, 240.0), (plain.Natural.Width, plain.Natural.Height));
         Assert.Equal(260, ItemLayout.Sizing(ItemStyle.List, 3, BarUnder, ground: WidgetGround.Transparent).Natural.Height);
 
         var row = ItemLayout.Sizing(ItemStyle.RowList, 3, BarUnder, new ItemCells(AcrossWidth: 56));
-        Assert.Equal(row.Min.Height, row.Max.Height);
         Assert.Equal(3 * 60, row.Natural.Width);
 
         var grid = ItemLayout.Sizing(ItemStyle.Grid, 6, BarUnder);
@@ -389,10 +387,8 @@ public sealed class ItemBaseTests
     public void S16637_a_single_items_face_is_one_item_and_never_narrower_than_its_line()
     {
         var face = ItemLayout.Face(BarUnder, ItemLayout.WidestLine(["419 GB free of 931 GB"]), ItemLayout.ReadingWidth);
-        Assert.Equal((80.0, 80.0, 80.0), (face.Min.Height, face.Natural.Height, face.Max.Height));
-        Assert.True(face.Min.Width is >= 220 and <= 260, $"{face.Min.Width}");
+        Assert.Equal(80.0, face.Natural.Height);
         Assert.Equal(300, face.Natural.Width);
-        Assert.Equal(face.Min.Width, ItemLayout.Face(BarUnder, 400, ItemLayout.ReadingWidth).Min.Width);
     }
 
     [Fact]
@@ -421,9 +417,6 @@ public sealed class ItemBaseTests
         // The list and the face are rows of 60; the bar takes no width of its own (it lies in the value's block).
         Assert.Equal(new[] { 0.0, 60.0, 120.0, 180.0 }, Lay(ItemStyle.List, 5, 300, 200, shape: device).Boxes.Select(b => b.Y));
         var face = ItemLayout.Face(device, 400, ItemLayout.ReadingWidth);
-        Assert.Equal((60.0, 60.0), (face.Min.Height, face.Max.Height));
-        Assert.Equal(ItemLayout.Face(BarUnder, 400, ItemLayout.ReadingWidth).Min.Width, face.Min.Width);
-        Assert.Equal(60, DeviceItems.Sizing(new DeviceList()).Min.Height);
 
         // A bar left out leaves the same row; the meetings and the forecast keep theirs under.
         Assert.False(DeviceItems.Shape([ItemPart.Bar]).AtValue);

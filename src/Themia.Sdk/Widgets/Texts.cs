@@ -152,7 +152,7 @@ public static class TextRules
     /// <summary>[S-14930] A new card's width.</summary>
     public const double NaturalWidth = 240;
 
-    /// <summary>[S-14930] The widest the content asks for (relaxed past it, [S-12411]).</summary>
+    /// <summary>[S-14930] The widest a new card is set for its content.</summary>
     public const double MaxWidth = 420;
 
     /// <summary>[S-14930] [S-14938] The most lines a kind may wrap to: a short passage (a quote's six), never a page.</summary>
@@ -374,47 +374,30 @@ public static class TextRules
             }
             : opens && key == WidgetKey.Enter ? TextPress.Open : TextPress.None;
 
-    /// <summary>
-    /// [S-14930] A text kind's card ([S-2438]): its lines on the step in the family's inset on every side, 160..420 wide (a
-    /// new one 240), one height; the descriptor relaxes it ([S-12411]) and a larger box scales the face up as one
-    /// ([S-12804]). [S-12833] A smaller box scales it down as one, to its line at the legibility floor in the inset (WR-14).
-    /// </summary>
-    public static WidgetSizing Sizing(int lines, bool lead)
-    {
-        var height = (2 * FamilySpace.Inset) + (Lines(lines) * Step.LineHeight);
-        return WidgetSizing.Range(new(MinWidth, height), new(NaturalWidth, height), new(MaxWidth, height)).ScalesDownTo(Face(lines, lead));
-    }
+    /// <summary>[S-14930] A new text card ([S-2438]): its <paramref name="lines"/> on the step in the family's inset on every side, 240 wide.</summary>
+    public static WidgetSizing Sizing(int lines) => WidgetSizing.Of(NaturalWidth, (2 * FamilySpace.Inset) + (Lines(lines) * Step.LineHeight));
 
     /// <summary>
-    /// [S-14930] [S-14937]..[S-14939] The card of <paramref name="face"/>: a kind's line alone as <see cref="Sizing(int, bool)"/>;
-    /// with a part of its own, its parts (<see cref="Tall"/>) in the family's inset, as wide as its set width (else 160..420,
-    /// a new one 240), scaling down as one with every part drawn (WR-18: no part gives way, the line under included) until its
-    /// smallest text or its mark reaches the legibility floor (<see cref="FaceParts.WholeLeastBox"/>), its least; it scales up
-    /// as one in its shape ([S-17100]: no band grows over or under it).
+    /// [S-14930] [S-14937]..[S-14939] A new card of <paramref name="face"/>: a kind's line alone as <see cref="Sizing(int)"/>;
+    /// with a part of its own, its parts (<see cref="Tall"/>) in the family's inset, as wide as its set width (else 240).
     /// </summary>
     public static WidgetSizing Sizing(TextFace face)
     {
         ArgumentNullException.ThrowIfNull(face);
         if (!face.HasParts)
         {
-            return Sizing(face.Lines, face.Lead);
+            return Sizing(face.Lines);
         }
 
         var inset = 2 * FamilySpace.Inset;
-        var height = inset + Tall(face);
-        var set = face.Set > 0 ? face.Set + LeadRoom(face.Lead) + inset : 0;
-        var range = set > 0
-            ? WidgetSizing.Range(new(set, height), new(set, height), new(set, height))
-            : WidgetSizing.Range(new(MinWidth, height), new(NaturalWidth, height), new(MaxWidth, height));
-        var least = Face(face).WholeLeastBox();
-        return range.ScalesDownTo(new SizeDip(least.Width + inset, least.Height + inset));
+        return WidgetSizing.Of(face.Set > 0 ? face.Set + LeadRoom(face.Lead) + inset : NaturalWidth, inset + Tall(face));
     }
 
-    /// <summary>[S-14930] <see cref="Sizing(int, bool)"/> of <paramref name="kind"/>.</summary>
+    /// <summary>[S-14930] <see cref="Sizing(int)"/> of <paramref name="kind"/>.</summary>
     public static WidgetSizing Sizing(TextKind kind)
     {
         ArgumentNullException.ThrowIfNull(kind);
-        return Sizing(kind.Lines, kind.Lead);
+        return Sizing(kind.Lines);
     }
 
     /// <summary>

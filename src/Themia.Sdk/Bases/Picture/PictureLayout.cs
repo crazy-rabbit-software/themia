@@ -81,9 +81,8 @@ public sealed record PictureLay(DipRect Picture, DipRect? Chip, DipRect? Item, b
 /// all to a similar design ... you can also create a new base / new base designs if they are too different"): the picture
 /// fills the card edge to edge (the card's corners, [S-11883]); an optional chip stands at its top start; an optional foot item,
 /// an <see cref="Item"/> drawn by the item base's own view in the thin row or the row, stands over the picture's foot on the
-/// scrim or under the picture on the card's ground, always or only under the pointer. The picture grows with its card
-/// (pictures stay relaxed); its least is where every part it always draws stands whole with a thin row's height of picture
-/// clear; under that (a card stored smaller) the chip gives way first, then the item.
+/// scrim or under the picture on the card's ground, always or only under the pointer. The picture grows with its card; in <see cref="Least"/> every part it always draws stands whole with a thin row's height of picture
+/// clear, and in a smaller card the chip gives way first, then the item.
 /// </summary>
 public static class PictureLayout
 {
@@ -153,38 +152,11 @@ public static class PictureLayout
         return new SizeDip(ItemLeast(spec), height);
     }
 
-    /// <summary>
-    /// [S-18715] A picture widget's sizing on the base: its own range with its least raised to the base's (<see cref="Least"/>),
-    /// its natural and most at least that; pictures stay relaxed (its own room kept).
-    /// </summary>
-    public static WidgetSizing Sizing(PictureSpec spec, WidgetSizing own)
+    /// <summary>[S-18715] A new picture card: <paramref name="width"/> × <paramref name="height"/>, or what holds every part whole (<see cref="Least"/>) where that is more.</summary>
+    public static WidgetSizing Sizing(PictureSpec spec, double width, double height)
     {
-        ArgumentNullException.ThrowIfNull(own);
         var least = Least(spec);
-        var min = new SizeDip(Math.Max(own.Min.Width, least.Width), Math.Max(own.Min.Height, least.Height));
-        var natural = new SizeDip(Math.Max(own.Natural.Width, min.Width), Math.Max(own.Natural.Height, min.Height));
-        var max = new SizeDip(Math.Max(own.Max.Width, natural.Width), Math.Max(own.Max.Height, natural.Height));
-        return own with { Min = min, Natural = natural, Max = max };
-    }
-
-    /// <summary>
-    /// [S-18718] A picture of a known shape (<paramref name="aspect"/>, its height per width: a square cover's 1): the card's
-    /// height stops where the picture is that shape at the card's width (WR-17), an item under it adding its height, an item
-    /// over it nothing; its width stays relaxed. The sizing's room becomes a face's (<see cref="StretchRoom.Face"/>) of that
-    /// shape (<see cref="FaceShape"/>: no inset round a picture that runs to the card's edges).
-    /// </summary>
-    public static WidgetSizing Shaped(PictureSpec spec, WidgetSizing sizing, double aspect)
-    {
-        ArgumentNullException.ThrowIfNull(spec);
-        ArgumentNullException.ThrowIfNull(sizing);
-        if (!(aspect > 0) || !double.IsFinite(aspect) || !(sizing.Natural.Width > 0))
-        {
-            return sizing;
-        }
-
-        var under = spec.At == PictureItemAt.Under ? ItemHeight(spec) : 0;
-        var face = new SizeDip(sizing.Natural.Width, sizing.Natural.Width * aspect);
-        return sizing with { Room = StretchRoom.Face, Shape = new FaceShape(face, new SizeDip(0, under)) };
+        return WidgetSizing.Of(Math.Max(width, least.Width), Math.Max(height, least.Height));
     }
 
     /// <summary>

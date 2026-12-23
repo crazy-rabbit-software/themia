@@ -49,11 +49,10 @@ public sealed class ReadingGraphStylesTests
             styled.StyleValue = styled.Styles.Single(s => s.Name == name).Value;
             var sizing = pick.Descriptor.Sizing(config);
             var (_, reading) = Styled(memory, memorys);
-            Assert.Equal((reading.Natural, reading.Room, reading.KeepsHeight), (sizing.Natural, sizing.Room, sizing.KeepsHeight));
-            Assert.Equal((reading.Min.Height, reading.Max.Height), (sizing.Min.Height, sizing.Max.Height));
+            Assert.Equal(reading.Natural.Height, sizing.Natural.Height);
 
-            // At its least, its natural and its most the item stands at the card's top at its one size (60); only the plot follows.
-            foreach (var height in new[] { sizing.Min.Height, sizing.Natural.Height, sizing.Max.Height })
+            // At its natural and its most the item stands at the card's top at its one size (60); only the plot follows.
+            foreach (var height in new[] { sizing.Natural.Height, sizing.Max.Height })
             {
                 Assert.Equal((60.0, height - 60), ItemGraphs.Plot(ItemGraphAt.Under, 0, 1, 60, height));
                 Assert.Equal((0.0, height), ItemGraphs.Plot(ItemGraphAt.Behind, 0, 1, 60, height));
@@ -77,16 +76,15 @@ public sealed class ReadingGraphStylesTests
         var rows = items * 60.0;
 
         // The item face: rows of 60, as tall as they are; behind them the same card.
-        Assert.Equal((rows, rows), (value.Min.Height, value.Natural.Height));
-        Assert.Equal((value.Min, value.Natural), (behind.Min, behind.Natural));
+        Assert.Equal(rows, value.Natural.Height);
+        Assert.Equal(value.Natural, behind.Natural);
 
-        // Under them a plot of 30, 60 (a new card), the widths the item's.
-        Assert.Equal((value.Min.Width, value.Natural.Width), (below.Min.Width, below.Natural.Width));
-        Assert.Equal((rows + 30, rows + 60), (below.Min.Height, below.Natural.Height));
+        // Under them a plot of 60 in a new card, the width the item's.
+        Assert.Equal(new SizeDip(value.Natural.Width, rows + 60), below.Natural);
 
-        // At its least, its natural and its most the rows stand at the card's top at their one size, and the plot (behind:
+        // From its natural up the rows stand at the card's top at their one size, and the plot (behind:
         // each row's own box; under: the room past them) is all that follows the card.
-        foreach (var height in new[] { below.Min.Height, below.Natural.Height, rows + ItemGraphs.UnderMost })
+        foreach (var height in new[] { below.Natural.Height, rows + 180 })
         {
             Assert.Equal((rows, height - rows), ItemGraphs.Plot(ItemGraphAt.Under, 0, items, 60, height));
         }

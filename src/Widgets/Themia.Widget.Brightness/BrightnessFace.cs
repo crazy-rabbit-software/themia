@@ -31,7 +31,7 @@ public static class BrightnessFace
         // [S-18656] On the thin row its name gives way: down to the lead, the slider's least travel and the value.
         var line = ItemLayout.WidestLine([BrightnessStr.Panels_Brightness_Label.Text()]);
         return config.OnBase == ItemBase.Thin
-            ? ItemBases.ThinGivingWay(Shape, line, ItemSliders.ThinValue)
+            ? ItemBases.Face(ItemBase.Thin, Shape, line, ItemSliders.ThinValue)
             : ItemBases.Face(config.OnBase, Shape, line, ItemLayout.ReadingWidth);
     }
 

@@ -119,7 +119,7 @@ public sealed class FenceTests
     }
 
     [Fact]
-    public void S10901_S14501_its_least_and_natural_hold_whole_boxes_under_its_title_bar_as_a_picture_lays_them()
+    public void S10901_S14501_its_natural_holds_whole_boxes_under_its_title_bar_as_a_picture_lays_them()
     {
         // [S-14500] Its parts at their optimal: a picture lays the title bar and the icon boxes in whole cells of its grid
         // (FenceGrid.OnGrid), so drawn at its least or its natural a fence holds its whole boxes under its title bar. The
@@ -128,7 +128,6 @@ public sealed class FenceTests
         var (title, box) = FenceGrid.OnGrid(cell, Themia.Core.Widgets.ItemGrid.Default());
         var open = Kind.SizingOf(new FenceConfig());
 
-        Assert.Equal((FenceGrid.MinAcross(cell) * box.Width, title + box.Height), (open.Min.Width, open.Min.Height));
         var across = open.Natural.Width / box.Width;
         var down = (open.Natural.Height - title) / box.Height;
         Assert.Equal(Math.Round(across), across, 9);
@@ -192,8 +191,8 @@ public sealed class FenceTests
         var (title, box) = FenceGrid.OnGrid(cell, Themia.Core.Widgets.ItemGrid.Default());
         var fence = new FenceConfig { IconSize = size, IconLayout = layout };
 
-        var least = Kind.SizingOf(fence).Min;
-        Assert.Equal((FenceGrid.MinAcross(cell) * box.Width, title + box.Height), (least.Width, least.Height));
+        var natural = Kind.SizingOf(fence).Natural;
+        Assert.Equal((0.0, 0.0), (Math.Round(natural.Width % box.Width, 6), Math.Round((natural.Height - title) % box.Height, 6)));
 
         // [S-19951] An icon it holds is the same cell; its own config stores nothing of it.
         var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0, 0));
@@ -251,12 +250,10 @@ public sealed class FenceTests
     public void S19960_a_list_is_as_wide_as_every_list_and_a_new_horizontal_list_one_line_tall()
     {
         var list = Kind.SizingOf(new FenceConfig { Style = ItemStyle.List });
-        Assert.Equal((new SizeDip(ItemLayout.LeastWidth, 60), new SizeDip(ItemLayout.NaturalWidth, 30 + (6 * 30))), (list.Min, list.Natural));
+        Assert.Equal(new SizeDip(ItemLayout.NaturalWidth, 30 + (6 * 30)), list.Natural);
 
         var line = Kind.SizingOf(new FenceConfig { Style = ItemStyle.RowList });
-        Assert.Equal((new SizeDip(160, 130), new SizeDip(480, 130)), (line.Min, line.Natural));
-        Assert.True(line.KeepsHeight);
-        Assert.Equal(SizeStretch.Ceiling, line.Max.Height); // [S-20191] a taller box leaves empty room under the line
+        Assert.Equal(new SizeDip(480, 130), line.Natural);
 
         // [S-19951] The icon it holds is a row of the list, one line whatever its own name lines are.
         var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0, 0));
@@ -272,7 +269,6 @@ public sealed class FenceTests
         var rolled = Kind.SizingOf(rolledUp);
 
         Assert.True(open.Natural.Height > FenceGrid.TitleDip + 100);
-        Assert.True(open.Max.Height >= SizeStretch.Ceiling);
 
         // [S-13012] [S-19610] Rolled up its sizing is its open box's (the box its layouts keep): its config holds no height.
         Assert.Equal((open.Min, open.Natural, open.Max), (rolled.Min, rolled.Natural, rolled.Max));

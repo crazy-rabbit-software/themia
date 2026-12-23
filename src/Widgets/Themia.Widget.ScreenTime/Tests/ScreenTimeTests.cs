@@ -21,7 +21,6 @@ public sealed class ScreenTimeTests
     {
         var sizing = ScreenTimeReading.Sizing(ScreenTimePeriod.Week);
         Assert.Equal(ItemBases.Face(ItemBase.Row, ScreenTimeReading.Shape(ScreenTimePeriod.Week), 0, 0).Natural.Height, sizing.Natural.Height);
-        Assert.True(sizing.KeepsHeight);
         Assert.Equal(300, sizing.Natural.Width);
         Assert.Empty(sizing.Problems());
 

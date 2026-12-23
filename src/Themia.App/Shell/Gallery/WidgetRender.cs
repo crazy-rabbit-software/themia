@@ -549,7 +549,7 @@ internal static class WidgetRender
             {
                 CheckedSize.Min => sizing.Min,
                 CheckedSize.Natural => sizing.Natural,
-                CheckedSize.Max => SizeStretch.Large(sizing),
+                CheckedSize.Max => sizing.Large,
                 _ => Asked(tier.Name) ?? new SizeDip(tier.Width, tier.Height),
             };
 
@@ -641,7 +641,7 @@ internal static class WidgetRender
         if (at + 1 < args.Length
             && double.TryParse(args[at], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var w)
             && double.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var h)
-            && w >= Themia.Sdk.WidgetSizing.Floor && h >= Themia.Sdk.WidgetSizing.Floor && w <= 2000 && h <= 2000)
+            && w >= WidgetSizing.Least && h >= WidgetSizing.Least && w <= 2000 && h <= 2000)
         {
             return (w, h);
         }
@@ -683,7 +683,7 @@ internal static class WidgetRender
             }
             else
             {
-                Console.WriteLine($"widget: '{item}' is not a size (WxH, {Themia.Sdk.WidgetSizing.Floor} to 2000)");
+                Console.WriteLine($"widget: '{item}' is not a size (WxH, {WidgetSizing.Least} to 2000)");
             }
         }
 

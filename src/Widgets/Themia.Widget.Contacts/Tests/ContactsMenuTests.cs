@@ -95,7 +95,7 @@ public sealed class ContactsMenuTests
 
         // A new grid: Medium, the name below the icon. The head's 30 over two cells at its least, three by two as a new card.
         Assert.Equal(new ItemIconCell(DesktopIconSize.Medium, DesktopIconLayout.Below), config.Cells().Icon);
-        Assert.Equal((new SizeDip(160, 130), new SizeDip(240, 230)), (ContactsModule.Sizing(config).Min, ContactsModule.Sizing(config).Natural));
+        Assert.Equal(new SizeDip(240, 230), ContactsModule.Sizing(config).Natural);
 
         config.IconSize = DesktopIconSize.Large;
         Assert.Equal(new SizeDip(390, 330), ContactsModule.Sizing(config).Natural);

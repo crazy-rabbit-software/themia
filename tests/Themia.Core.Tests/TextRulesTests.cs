@@ -27,19 +27,7 @@ public sealed class TextRulesTests
         var sizing = TextRules.Sizing(Kind());
 
         Assert.Equal(new SizeDip(240, 12 + 28 + 12), sizing.Natural);
-        Assert.Equal(new SizeDip(420, 52), sizing.Max);
         Assert.Equal(12 + 56 + 12, TextRules.Sizing(Kind(lines: 2)).Natural.Height);
-    }
-
-    [Fact]
-    public void S14930_it_scales_down_to_its_line_at_the_legibility_floor_never_under_the_least_widget()
-    {
-        var sizing = TextRules.Sizing(Kind());
-        var least = Math.Max(WidgetSizing.LeastScaled, Math.Ceiling((TextRules.Ink(1) * ScaleFloor.Text / FamilyType.TitleSize) + 24));
-
-        Assert.Equal(least, sizing.Min.Height);
-        Assert.True(sizing.Min.Height < sizing.Natural.Height);
-        Assert.True(sizing.Min.Width < TextRules.MinWidth);
     }
 
     [Fact]
@@ -64,19 +52,13 @@ public sealed class TextRulesTests
     }
 
     [Fact]
-    public void S14937_a_line_under_is_the_steps_line_under_in_the_block_and_never_gives_way()
+    public void S14937_a_line_under_is_the_steps_line_under_in_the_block()
     {
         var face = new TextFace(2, Lead: false) { Under = true };
         var sizing = TextRules.Sizing(face);
 
         Assert.Equal(FamilyType.Caption, TextRules.UnderStep);
         Assert.Equal(12 + (2 * 28) + 16 + 12, sizing.Natural.Height);
-
-        // Its least is the whole block at the scale its Caption line reaches 9 (WR-18: nothing gives way), in the inset.
-        var whole = TextRules.Face(face).WholeLeastBox();
-        Assert.Equal(Math.Ceiling(whole.Height + 24), sizing.Min.Height);
-        Assert.Equal(9.0 / 12, whole.Width / (TextRules.NaturalWidth - 24), 6);
-        Assert.Equal(StretchRoom.Face, sizing.Room);
     }
 
     [Fact]
@@ -90,7 +72,6 @@ public sealed class TextRulesTests
         Assert.Equal(TextRules.Tall(face) + 24, sizing.Natural.Height);
 
         // A 20 glyph reaches its 12 floor at 0.6, before the 20 text reaches 9 at 0.45.
-        Assert.Equal(0.6, TextRules.Face(face).WholeLeastBox().Width / (TextRules.NaturalWidth - 24), 6);
     }
 
     [Fact]

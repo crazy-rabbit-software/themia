@@ -158,7 +158,7 @@ public static class FenceCells
         }
 
         var head = HeadRows(config, scale) / (double)GridGeometry.GridDims(screen).Rows;
-        return limits with { Height = limits.Height with { Min = head, Max = head }, Follow = null };
+        return limits with { Height = limits.Height with { Min = head, Max = head } };
     }
 
     /// <summary>
@@ -167,7 +167,7 @@ public static class FenceCells
     /// whose head stands at the foot lost the foot it keeps and was drawn at the top of its box, where nothing was hit.
     /// </summary>
     public static FracRect Painted(FracRect rect, SizeLimits? limits, WidgetConfig config, ScreenMetrics screen, double scale = 1)
-        => Standing(SizeFit.Shown(rect, limits is not null && RollUps.IsUp(config) ? limits with { Height = limits.Height with { Min = rect.H, Max = rect.H }, Follow = null } : limits, screen),
+        => Standing(SizeFit.Shown(rect, limits is not null && RollUps.IsUp(config) ? limits with { Height = limits.Height with { Min = rect.H, Max = rect.H } } : limits, screen),
             config, screen, scale);
 
     /// <summary>

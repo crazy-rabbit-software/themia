@@ -174,11 +174,11 @@ public sealed class MeetingsTests
         var sizing = new MeetingsModule().Descriptor.Sizing(new MeetingsConfig());
 
         // No lead nor bar: the title over its subtitle beside the 28 button, the insets: 60 a meeting.
-        Assert.Equal((HeadLayout.NaturalBand + 60, HeadLayout.NaturalBand + (3 * 60)), (sizing.Min.Height, sizing.Natural.Height));
+        Assert.Equal(HeadLayout.NaturalBand + (3 * 60), sizing.Natural.Height);
 
         // [S-20433] The one meeting's widget is no list: no head.
         var face = new MeetingModule().Descriptor.Sizing(new MeetingConfig());
-        Assert.Equal((60.0, 60.0), (face.Min.Height, face.Natural.Height));
+        Assert.Equal(60.0, face.Natural.Height);
     }
 
     private static WidgetMenuLines Page(MeetingsConfig config, IOfficeSource? office = null)
@@ -255,7 +255,6 @@ public sealed class MeetingsTests
         // A new Grid: the desktop's Medium cell with the name below, two across at least, its three meetings in a line, under the head.
         var grid = new MeetingsConfig { Style = ItemStyle.Grid };
         var sizing = new MeetingsModule().Descriptor.Sizing(grid);
-        Assert.Equal(new(160, HeadLayout.NaturalBand + 100), sizing.Min);
         Assert.Equal(new(240, HeadLayout.NaturalBand + 100), sizing.Natural);
 
         foreach (var size in Enum.GetValues<DesktopIconSize>())
@@ -308,15 +307,12 @@ public sealed class MeetingsTests
     }
 
     [Fact]
-    public void S16965_a_table_at_its_least_holds_every_column_head_and_a_cell()
+    public void S16965_a_new_table_holds_every_column_head_and_a_cell()
     {
         // WR-14: the table at the shared least (260) read "M…", "W…", "W…" over one letter each.
         var table = new MeetingsConfig { Style = ItemStyle.Table };
         var least = MeetingItems.TableLeast(table, Locale.En);
         var sizing = MeetingItems.Sizing(table, Locale.En);
-        Assert.Equal(least, sizing.Min.Width);
-        Assert.True(least > ItemLayout.TableWidths.Min, $"{least}");
-        Assert.True(sizing.Natural.Width >= least && sizing.Max.Width >= sizing.Natural.Width);
 
         // Each column shown takes room: hiding the place makes it narrower; the titles off never make it wider.
         Assert.True(MeetingItems.TableLeast(new MeetingsConfig { Style = ItemStyle.Table, HiddenParts = [ItemPart.Lead, ItemPart.Bar, ItemPart.Note] }, Locale.En) < least);
@@ -324,6 +320,5 @@ public sealed class MeetingsTests
 
         // The list, thin and grid keep the item base's own.
         var list = new MeetingsConfig();
-        Assert.Equal(ItemLayout.Sizing(list, MeetingItems.Parts, action: true).Min, MeetingItems.Sizing(list, Locale.En).Min);
     }
 }

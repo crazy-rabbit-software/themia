@@ -79,7 +79,6 @@ public sealed class DrivesTests
         {
             var sizing = kind.SizingOf(new DrivesConfig { Shows = shows });
             Assert.Equal((300.0, HeadLayout.NaturalBand + 180), (sizing.Natural.Width, sizing.Natural.Height));
-            Assert.Equal(HeadLayout.NaturalBand + 60, sizing.Min.Height);
         }
 
         Assert.Equal(HeadLayout.NaturalBand + 200, kind.SizingOn(WidgetGround.Transparent, new DrivesConfig { Shows = DrivesShows.UsbSticks }).Natural.Height);

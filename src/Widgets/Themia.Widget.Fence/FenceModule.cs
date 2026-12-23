@@ -55,14 +55,12 @@ public sealed class FenceModule : IWidgetModule
     };
 
     /// <summary>
-    /// [S-10901] A fence holds a few rows of its own cells ([S-19950]: its item size and style) under its title bar and grows as the user makes it
-    /// (relaxed, [S-12411]); [S-13012] [S-19610] rolled up or not, the sizing of its open box, which its layouts keep (the
-    /// host stands a rolled-up one in that box's title rows, <c>FenceCells.Standing</c>). [S-13040] At least two icon boxes
-    /// across (one of text beside's wide ones, [S-13976]) and one down, its title bar grid-fitted to exactly
+    /// [S-10901] A fence holds a few rows of its own cells ([S-19950]: its item size and style) under its title bar and grows as the user makes it; [S-13012] [S-19610] rolled up or not, the sizing of its open box, which its layouts keep (the
+    /// host stands a rolled-up one in that box's title rows, <c>FenceCells.Standing</c>). [S-13040] Its title bar grid-fitted to exactly
     /// <see cref="FenceGrid.TitleCells"/> rows. [S-14501] Both axes take every whole cell (owner, 2026-11-20: "lets not limit
     /// the user in the alignment"): its icons stay on the desktop icon grid, whole boxes from the body's top-left, the sliver
-    /// a box does not fill at its far edge and foot empty. Its least and natural are its parts on the grid's whole cells, so a
-    /// picture of it holds whole boxes there. [S-19957] As a List it is as wide as every list (220 at least, 300 a new one), its
+    /// a box does not fill at its far edge and foot empty. Its natural is its parts on the grid's whole cells, so a
+    /// picture of it holds whole boxes there. [S-19957] As a List it is as wide as every list (a new one 300), its
     /// rows its density's; [S-19958] as a Horizontal list one line of boxes tall when new ([S-20191]: a taller box leaves room under it), as many across as the user makes it.
     /// [S-20212] On <paramref name="ground"/> Transparent the same boxes, a block of the grid between two.
     /// </summary>
@@ -80,23 +78,17 @@ public sealed class FenceModule : IWidgetModule
         title = fence.Head.Place == HeadPlace.Hidden ? 0 : title;
         var around = FenceGrid.Around(NaturalItems, box);
         var (columns, lines) = ((int)Math.Round(around.Width / box.Width), (int)Math.Round((around.Height - FenceGrid.TitleDip) / box.Height));
-        var natural = new SizeDip(Run(columns, box.Width), title + Run(lines, box.Height));
-        var least = FenceGrid.MinAcross(cell);
         if (look.IsRow)
         {
-            var rows = new SizeDip(ItemLayout.NaturalWidth, title + Run(NaturalItems, box.Height));
-            return WidgetSizing.Range(new(ItemLayout.LeastWidth, title + box.Height), rows, new(ItemLayout.MostWidth, rows.Height * 2)) with { Room = StretchRoom.List };
+            return WidgetSizing.Of(ItemLayout.NaturalWidth, title + Run(NaturalItems, box.Height));
         }
 
         if (look.Kind == ItemStyle.RowList)
         {
-            var line = title + box.Height;
-            var across = least == 1 ? NaturalItems / 2 : NaturalItems;
-            return WidgetSizing.Range(new(Run(least, box.Width), line), new(Run(across, box.Width), line), new(Run(across * 2, box.Width), line)) with { KeepsHeight = true, Room = StretchRoom.Picture };
+            return WidgetSizing.Of(Run(FenceGrid.MinAcross(cell) == 1 ? NaturalItems / 2 : NaturalItems, box.Width), title + box.Height);
         }
 
-        var min = new SizeDip(Run(least, box.Width), title + box.Height);
-        return WidgetSizing.Range(min, natural, new SizeDip(natural.Width * 2, natural.Height * 2)) with { Room = StretchRoom.Picture };
+        return WidgetSizing.Of(Run(columns, box.Width), title + Run(lines, box.Height));
     }
 
     /// <summary>How many items a new fence shows.</summary>

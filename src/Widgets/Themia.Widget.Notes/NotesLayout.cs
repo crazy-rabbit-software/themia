@@ -16,7 +16,7 @@ public static class NotesLayout
     /// band. The text's least is the inset over and under a title's line and one line of text (12 + 28 + 20 + 12, in whole
     /// cells). The text wraps and scrolls; nothing else appears with the size. A hidden head leaves the text's own range.
     /// </summary>
-    public static WidgetSizing Sizing(HeadConfig head) => HeadLayout.Over(WidgetSizing.Range(new(160, 80), new(300, 200), new(600, 600)), head);
+    public static WidgetSizing Sizing(HeadConfig head) => HeadLayout.Over(WidgetSizing.Of(300, 200), head);
 
     /// <summary>
     /// [S-14773] Whole lines at the foot (owner's rule for the note at its least: no line cut mid-height at the foot). The

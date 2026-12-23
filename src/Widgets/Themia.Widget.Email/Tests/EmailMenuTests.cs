@@ -133,7 +133,7 @@ public sealed class EmailMenuTests
 
         // A new grid: Medium, the name below the icon. The head's 30 over two cells at its least, three by two as a new card.
         Assert.Equal(new ItemIconCell(DesktopIconSize.Medium, DesktopIconLayout.Below), config.Cells().Icon);
-        Assert.Equal((new SizeDip(160, 130), new SizeDip(240, 230)), (EmailModule.Sizing(config).Min, EmailModule.Sizing(config).Natural));
+        Assert.Equal(new SizeDip(240, 230), EmailModule.Sizing(config).Natural);
 
         // The Layout tab's two lines are a Grid's, and what they set is what the cells follow.
         var lines = Build(config).StyleLines;

@@ -208,7 +208,7 @@ public sealed class RollUpsTests
     [Fact]
     public void S20290_a_hidden_head_takes_no_band_and_one_at_the_foot_the_same()
     {
-        var body = WidgetSizing.Range(new(220, 60), new(300, 200), new(800, 640));
+        var body = WidgetSizing.Of(300, 200);
         Assert.Equal(HeadLayout.Over(body, new HeadConfig()), HeadLayout.Over(body, new HeadConfig { Place = HeadPlace.Bottom }));
         Assert.Equal(body, HeadLayout.Over(body, new HeadConfig { Place = HeadPlace.Hidden }));
 

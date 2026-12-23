@@ -191,7 +191,6 @@ internal sealed partial class AppHost
 
         // [S-19951] What the step brought back or let go wears its fence's look, or the desktop's.
         DressIcons();
-        _sizings.NoteAll(State);
         _history.Rebase(State);
 
         // [S-15660] The step restored the state outside a write: the writer marks it again and the surfaces draw it whole.

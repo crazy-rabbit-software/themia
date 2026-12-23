@@ -45,8 +45,7 @@ public static class ScreenTimeAppItems
     {
         ArgumentNullException.ThrowIfNull(config);
         var list = ItemLayout.Sizing(ItemStyle.List, ScreenTimeAppsConfig.NaturalItems, Shape(config));
-        SizeDip Taller(SizeDip size) => new(size.Width, size.Height + over);
-        return list with { Min = Taller(list.Min), Natural = Taller(list.Natural), Max = Taller(list.Max) };
+        return WidgetSizing.Of(list.Natural.Width, list.Natural.Height + over);
     }
 
     /// <summary>

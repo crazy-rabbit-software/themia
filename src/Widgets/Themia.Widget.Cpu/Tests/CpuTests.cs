@@ -35,14 +35,11 @@ public sealed class CpuTests
     }
 
     [Fact]
-    public void S1140_the_number_is_one_device_item_tall_its_width_relaxed()
+    public void S1140_the_number_is_one_device_item_tall()
     {
         var sizing = Kind.Sizing(new CpuConfig());
         Assert.Empty(sizing.Problems());
-        Assert.Equal((60d, 60d), (sizing.Min.Height, sizing.Natural.Height));
-        Assert.True(sizing.KeepsHeight);
-        Assert.Equal((300d, Themia.Sdk.SizeStretch.Ceiling), (sizing.Natural.Width, sizing.Max.Width)); // [S-12411] no practical Max
-        Assert.InRange(sizing.Min.Width, 220, 260);
+        Assert.Equal(60d, sizing.Natural.Height);
     }
 
     [Fact]
@@ -61,7 +58,7 @@ public sealed class CpuTests
     }
 
     [Fact]
-    public void S6311_the_gauge_holds_the_reading_in_its_ring_and_scales_as_one_in_whole_cells()
+    public void S6311_the_gauge_holds_the_reading_in_its_ring_in_whole_cells()
     {
         var sizing = Kind.Sizing(new CpuConfig { Style = CpuStyle.Gauge });
         Assert.Empty(sizing.Problems());
@@ -70,8 +67,6 @@ public sealed class CpuTests
         // that face scaled to where the value at 28 is 9 (WR-14, WR-99: [S-19680], the name line gone there), well under the natural.
         var spec = MeterSizing.Gauge(Themia.Sdk.Kit.ReadoutRules.Split(Formatting.Percent(1)));
         Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(spec) - 48 >= MeterSizing.ReadingWidth(spec.Drawn));
-        Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Min.Height < sizing.Natural.Height);
-        Assert.Equal((70d, 60d, 160d, 130d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
-        Assert.Equal(Themia.Sdk.SizeStretch.Ceiling, sizing.Max.Width); // relaxed, [S-12411]: no practical Max
+        Assert.Equal((160d, 130d), (sizing.Natural.Width, sizing.Natural.Height));
     }
 }

@@ -109,15 +109,12 @@ public sealed class HabitHistoryTests
     public void S19222_one_grid_is_one_height_and_a_grid_per_habit_steps_by_a_habit()
     {
         var shared = Kind.Sizing(new HabitHistoryConfig());
-        Assert.Equal(shared.Min.Height, shared.Natural.Height);
-        Assert.Equal(SizeStretch.Ceiling, shared.Max.Height); // relaxed, [S-12411]
         Assert.Equal(7 * 20.0, shared.Natural.Height); // [S-19223] seven rows of boxes, from the card's top edge to its foot
         Assert.Equal(HabitHeatmap.NaturalWidth, shared.Natural.Width);
         Assert.Empty(shared.Problems());
 
         var each = Kind.Sizing(new HabitHistoryConfig { PerHabit = true });
         Assert.Equal(4 * HabitHeatmap.BlockOf(true, ItemGrid.Default()), each.Natural.Height); // [S-19223] blocks touching
-        Assert.Equal(HabitHeatmap.BlockOf(true, ItemGrid.Default()), each.Min.Height);
     }
 
     [Theory]

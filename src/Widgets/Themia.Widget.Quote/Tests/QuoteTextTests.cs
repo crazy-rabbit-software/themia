@@ -93,30 +93,12 @@ public class QuoteTextTests
     }
 
     [Fact]
-    public void S11306_WR14_its_card_scales_as_one_from_its_least_with_the_author_at_the_floor()
+    public void S11306_WR14_its_block_scales_as_one_down_to_the_author_at_the_floor()
     {
         var sizing = QuoteText.Sizing(new QuoteConfig());
 
-        Assert.Equal(StretchRoom.Face, sizing.Room);
-        Assert.True(sizing.Min.Width < sizing.Natural.Width);
-        Assert.True(sizing.Min.Height < sizing.Natural.Height);
-
         // The bundled list's natural: the widest of the sixteen on its three lines (the tree proverb), its author under.
         Assert.Equal(12 + (3 * 28) + 16 + 12, sizing.Natural.Height);
-        Assert.Empty(sizing.Problems());
-    }
-
-    [Fact]
-    public void S11306_WR44_an_empty_list_holds_its_set_up_message_whole()
-    {
-        var empty = new QuoteConfig { Quotes = [] };
-        var sizing = QuoteText.Sizing(empty);
-
-        Assert.True(Themia.Sdk.Bases.Message.MessageLayout.Holds(sizing.Min.Width, sizing.Min.Height, Themia.Sdk.Bases.Message.MessageLayout.Widest));
-
-        // The message does not scale: no shape of a face that scales as one, a sound range ([S-19682] holds such a face in its
-        // shape, which left this card under the message's least).
-        Assert.Null(sizing.Shape);
         Assert.Empty(sizing.Problems());
     }
 

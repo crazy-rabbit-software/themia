@@ -43,9 +43,6 @@ public sealed class HorizontalListTests
 
         var sizing = ItemLayout.Sizing(ItemStyle.RowList, 5, Shape, cells);
         var least = layout == DesktopIconLayout.Beside ? 1 : 2;
-        Assert.Equal(new SizeDip(least * w, h), sizing.Min);
-        Assert.Equal(new SizeDip(KitSizing.MaxRows * w, h), sizing.Max);
-        Assert.True(sizing.KeepsHeight);
     }
 
     [Theory]
@@ -81,7 +78,6 @@ public sealed class HorizontalListTests
     {
         Assert.True(ItemLayout.Apart(ItemStyle.RowList, WidgetGround.Transparent));
         var gapped = ItemLayout.Sizing(ItemStyle.RowList, 3, Shape, Icons(), ground: WidgetGround.Transparent);
-        Assert.Equal(new SizeDip(170, 100), gapped.Min);
         Assert.Equal(new SizeDip(260, 100), gapped.Natural);
         Assert.Equal(160, ItemLayout.Sizing(ItemStyle.RowList, 1, Shape, Icons()).Natural.Width);
 
@@ -111,7 +107,6 @@ public sealed class HorizontalListTests
         var cells = new ItemCells(AcrossWidth: 56);
         var day = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar, ItemPart.Note], []);
         Assert.Equal((60, 190), ItemLayout.Size(ItemStyle.RowList, day, cells, Grid));
-        Assert.Equal(new SizeDip(60, 190), ItemLayout.Sizing(ItemStyle.RowList, 5, day, cells).Min);
 
         // [S-20191] Its columns stand at the top, one height, whatever the card's.
         Assert.All(ItemLayout.Lay(ItemStyle.RowList, 5, 200, 240, WidgetGround.Card, day, cells, Grid).Boxes, b => Assert.Equal((0.0, 190.0), (b.Y, b.Height)));

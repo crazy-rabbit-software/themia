@@ -55,24 +55,13 @@ public static class QuoteText
     }
 
     /// <summary>
-    /// [S-11306] The quote's card: the text base's for its face ([S-14938]: set for its whole list); an empty list's, which
-    /// shows the Set up message in place of the face (WR-44), held so that stands whole in it ([S-18674]).
+    /// [S-11306] The quote's card: the text base's for its face ([S-14938]: set for its whole list); an empty list's
+    /// shows the Set up message in place of the face (WR-44).
     /// </summary>
     public static WidgetSizing Sizing(QuoteConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var sizing = TextRules.Sizing(Face(config));
-
-        // The message never scales: held at the face's natural height, as wide as it stands whole there. So the card states
-        // no shape of a face that scales as one ([S-19682] would hold such a face in its shape, not widen its least).
-        return config.EffectiveQuotes.Count == 0
-            ? MessageLayout.Holding(sizing with
-            {
-                Min = new SizeDip(sizing.Min.Width, sizing.Natural.Height),
-                Shape = null,
-                Room = StretchRoom.Standard,
-            })
-            : sizing;
+        return TextRules.Sizing(Face(config));
     }
 
     /// <summary>[S-11306] <see cref="Face(QuoteConfig, Locale)"/> in the language shown.</summary>

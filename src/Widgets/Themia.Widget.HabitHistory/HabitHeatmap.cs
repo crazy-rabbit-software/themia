@@ -56,37 +56,20 @@ public static class HabitHeatmap
     /// <summary>[S-19223] The gap between two marks: the padding inside their boxes, half on each side.</summary>
     public const double Gap = 2;
 
-    public const int MinRows = 1;
-
-    public const int MaxRows = 12;
-
     public const int DefaultRows = 4;
-
-    /// <summary>[S-19222] The narrowest a grid reads at: a few months of weeks.</summary>
-    public const double Narrowest = 200;
 
     /// <summary>[S-19222] A new one's width.</summary>
     public const double NaturalWidth = 300;
 
-    /// <summary>[S-19222] The widest a card is stated at (the descriptor relaxes it, [S-12411]).</summary>
-    public const double Widest = 520;
-
     /// <summary>
     /// [S-19222] [S-19223] The sizing of <paramref name="config"/>, from the card's top edge to its foot: the list's one grid
-    /// (one height), or with a grid per habit <see cref="DefaultRows"/> of the habits' blocks a new card's height; [S-18674] never under the message base's least.
+    /// (one height), or with a grid per habit <see cref="DefaultRows"/> of the habits' blocks a new card's height.
     /// </summary>
     public static WidgetSizing Sizing(HabitHistoryConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         var grid = ItemGrid.Default();
-        if (!config.PerHabit)
-        {
-            var height = BlockOf(false, grid);
-            return MessageLayout.Holding(WidgetSizing.Range(new(Narrowest, height), new(NaturalWidth, height), new(Widest, height)));
-        }
-
-        double Blocks(int n) => n * BlockOf(true, grid);
-        return MessageLayout.Holding(WidgetSizing.Range(new(Narrowest, Blocks(MinRows)), new(NaturalWidth, Blocks(DefaultRows)), new(Widest, Blocks(MaxRows))));
+        return WidgetSizing.Of(NaturalWidth, config.PerHabit ? DefaultRows * BlockOf(true, grid) : BlockOf(false, grid));
     }
 
     /// <summary>[S-19222] A mark of the list's one grid at its natural (its box the mark and the gap, in whole cells).</summary>

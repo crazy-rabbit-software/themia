@@ -21,10 +21,8 @@ public class BluetoothLadderTests
         var sizing = kind.Sizing(new BluetoothConfig());
 
         Assert.Equal(HeadLayout.NaturalBand + (3 * 60), sizing.Natural.Height);
-        Assert.Equal((220d, Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Max.Width)); // relaxed, [S-12411]: no practical Max
 
         // [S-14500] One item at least, every cell taller too; [S-20059] Transparent, a block between two.
-        Assert.Equal(HeadLayout.NaturalBand + 60, sizing.Min.Height);
         Assert.Equal(HeadLayout.NaturalBand + (3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new BluetoothConfig()).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.

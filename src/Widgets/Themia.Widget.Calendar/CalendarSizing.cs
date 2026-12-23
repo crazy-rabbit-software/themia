@@ -30,11 +30,8 @@ public static class CalendarSizing
 
     public const int MaxHours = 16;
 
-    /// <summary>[S-14810] The rows a day's list and the week strip are made for at their largest.</summary>
-    public const int MostDayRows = 12;
-
-    /// <summary>[S-11540] The agenda's widths: a row's start, title and colour bar read from 260.</summary>
-    public static KitWidths AgendaWidths { get; } = new(260, 300, 520);
+    /// <summary>[S-11540] A new agenda's width.</summary>
+    public const double AgendaWidth = 300;
 
     public static int ClampHours(int hours) => Math.Clamp(hours, MinHours, MaxHours);
 
@@ -54,13 +51,9 @@ public static class CalendarSizing
     {
         ArgumentNullException.ThrowIfNull(config);
         var shown = AgendaShown(config);
-        var kit = KitSizing.Sizing(shown, addFooter: false, AgendaWidths);
+        var kit = KitSizing.Sizing(shown, addFooter: false, AgendaWidth);
         var least = KitSizing.Parts(shown, addFooter: false) + (2 * ItemSize.Optimal(shown.RowNatural, ItemGrid.Default()));
-        return kit with
-        {
-            Min = new SizeDip(kit.Min.Width, least),
-            Natural = new SizeDip(kit.Natural.Width, Math.Max(kit.Natural.Height, least)),
-        };
+        return WidgetSizing.Of(kit.Natural.Width, Math.Max(kit.Natural.Height, least));
     }
 
     // ---- [S-11542] year ------------------------------------------------------------------------
@@ -126,20 +119,8 @@ public static class CalendarSizing
         var fit = Year(numbers);
         var cell = YearCell(fit);
 
-        // [S-15789] Its least is one month's cell (WR-14: "a list's least is one item"), [S-17795] never
-        // narrower than its head needs to hold the year, both arrows and the search icon whole (at one cell, 80, the year read
-        // "2…"), and the whole cells nearest that, so the months stand to the card's right edge at its least or 10 from it.
-        var cells = Math.Max(1, Math.Round(YearHeadWidth / cell.Width));
-        var least = new SizeDip(Math.Max(YearHeadWidth, cells * cell.Width), cell.Height);
-        return WidgetSizing.Range(least, new SizeDip(fit.Columns * cell.Width, fit.Rows * cell.Height), new SizeDip(fit.Columns * cell.Width, fit.Rows * cell.Height));
+        return WidgetSizing.Of(fit.Columns * cell.Width, fit.Rows * cell.Height);
     }
-
-    /// <summary>
-    /// [S-17795] [S-20230] The width the year's head needs, whole cells on the default grid: its inset either side, the year's
-    /// four figures in the title's Body Strong, the gap after them, back and forward and the search icon, side by side at its end.
-    /// </summary>
-    public static double YearHeadWidth
-        => ItemGrid.Default().Whole((2 * HeadLayout.Side) + FamilyType.EstimateWidth(FamilyType.BodyStrong, 4) + HeadLayout.PartGap + (3 * FamilyShape.LineButton) - HeadLayout.ButtonOverhang);
 
     /// <summary>
     /// [S-15780] The twelve months in a box <paramref name="width"/> × <paramref name="height"/> (the card's, from its top
@@ -208,7 +189,7 @@ public static class CalendarSizing
     public static WidgetSizing DaySizing()
     {
         var hour = ItemSize.Optimal(Hour, ItemGrid.Default());
-        return WidgetSizing.Range(new(240, DayOver + hour), new(300, DayOver + (DefaultHours * hour)), new(480, DayOver + (MaxHours * hour)));
+        return WidgetSizing.Of(300, DayOver + (DefaultHours * hour));
     }
 
     // ---- [S-11544] month ------------------------------------------------------------------------------
@@ -219,34 +200,8 @@ public static class CalendarSizing
     /// <summary>[S-11547] A day cell with titles: its padding and its number's line, over which the chip lines go.</summary>
     public static double MonthNumberLine => CalendarFit.MonthCellChrome + FamilyType.Caption.LineHeight;
 
-    /// <summary>[S-11547] [S-17794] A column of the month with titles: at least where a chip line reads (WR-9).</summary>
-    public static double MonthTitleColumn => ChipReadsColumn;
-
-    /// <summary>
-    /// [S-17794] The least letters of a title that make a chip line readable (WR-9, owner 2026-11-20: "A day cell keeps its
-    /// small marks until it clearly holds a readable chip line"): eight, a word ("Standup", "Brunch w"); at the least sizes
-    /// the audit read three or four ("Bru…", "Spri…") as no readable line.
-    /// </summary>
-    public const int ChipReadsLetters = 8;
-
-    /// <summary>
-    /// [S-17794] What a chip line takes besides its title, the widest of the calendar's chips (a meeting's line in the month):
-    /// its 4 from the day's edge at both ends, its padding of 4 at both ends, its dot and the 4 after it.
-    /// </summary>
-    public const double ChipChrome = (2 * FamilySpace.S1) + (2 * FamilySpace.S1) + CalendarFit.Dot + FamilySpace.S1;
-
-    /// <summary>
-    /// [S-17794] The one width from which a day's column holds a readable chip line: its chrome and
-    /// <see cref="ChipReadsLetters"/> Caption letters. The month with titles and the week with columns, whose faces are
-    /// chips at every size (WR-18, [S-17681]), are never narrower: their least column is this.
-    /// </summary>
-    public static double ChipReadsColumn => ChipChrome + FamilyType.EstimateWidth(FamilyType.Caption, ChipReadsLetters);
-
     /// <summary>[S-11547] [S-16448] A new month with titles' column: wide enough for a chip that reads (<see cref="CalendarFit.ChipReadsFrom"/>).</summary>
     public const double MonthNaturalColumn = CalendarFit.ChipReadsFrom;
-
-    /// <summary>[S-11547] The widest a month with titles' column grows.</summary>
-    public const double MonthWidestColumn = 180;
 
     /// <summary>
     /// [S-12832] [S-14101] [S-14500] What stands over a month's weeks beside the head, whole grid cells as the month lays it
@@ -267,22 +222,10 @@ public static class CalendarSizing
         var grid = ItemGrid.Default();
         if (events)
         {
-            double Weeks(int lines) => MonthOver + (MonthWeeks * ItemSize.Optimal(MonthNumberLine + (lines * CalendarFit.ChipLine), grid));
-            return WidgetSizing.Range(
-                new(grid.Whole(7 * MonthTitleColumn), Weeks(MonthPlan.MinLines)),
-                new(7 * MonthNaturalColumn, Weeks(MonthPlan.DefaultLines)),
-                new(7 * MonthWidestColumn, Weeks(MonthPlan.MaxLines)));
+            return WidgetSizing.Of(7 * MonthNaturalColumn, MonthOver + (MonthWeeks * ItemSize.Optimal(MonthNumberLine + (MonthPlan.DefaultLines * CalendarFit.ChipLine), grid)));
         }
 
-        var week = MonthOver + (MonthWeeks * ItemSize.Optimal(FamilyShape.Row1, grid));
-
-        // [S-15798] Its least is where a day's number is still read (WR-14: "sized down to where its smallest text is still
-        // read"): a Caption number line of 16 in the cell's 4 over and under, in a column its two figures fit across;
-        // [S-17680] the dots' own room under it (WR-20).
-        var least = new SizeDip(
-            grid.Whole((7 * (2 * FamilySpace.S1 + (2 * MonthLayouts.FigureAdvance * FamilyType.Caption.FontSize))) + 1),
-            grid.Whole(MonthOver + (MonthWeeks * MonthLayouts.LeastDotRow)));
-        return WidgetSizing.Range(least, new(300, week), new(420, week));
+        return WidgetSizing.Of(300, MonthOver + (MonthWeeks * ItemSize.Optimal(FamilyShape.Row1, grid)));
     }
 
     // ---- [S-11545] [S-11546] week -------------------------------------------------------------------
@@ -326,15 +269,6 @@ public static class CalendarSizing
     /// <summary>[S-17685] The week's days: always its seven ([S-3637]: from its first day or from today).</summary>
     public const int WeekDays = CalendarPeriod.WeekDefaultDays;
 
-    /// <summary>[S-17685] [S-17794] The least a column of the week with columns is: where a chip line reads (WR-9).</summary>
-    public static double WeekLeastColumn => ChipReadsColumn;
-
-    /// <summary>[S-17685] The widest a week's column is at a new card's largest.</summary>
-    public const double WeekWidestColumn = 2 * WeekTitleColumn;
-
-    /// <summary>[S-17685] The widest a strip's column is at a new card's largest.</summary>
-    public const double StripWidestColumn = 3 * StripColumn;
-
     /// <summary>
     /// [S-14410] [S-15780] [S-17685] [S-17793] The width the week takes with its seven columns <paramref name="column"/> wide:
     /// with columns the hour labels' column (<see cref="WeekGutter"/>) and the days to the card's right edge; the strip its
@@ -356,10 +290,7 @@ public static class CalendarSizing
         ArgumentNullException.ThrowIfNull(config);
         var grid = ItemGrid.Default();
         var hour = ItemSize.Optimal(Hour, grid);
-        return WidgetSizing.Range(
-            new(grid.Whole(WeekWidth(WeekLeastColumn, strip: false)), WeekHoursOver + (MinHours * hour)),
-            new(WeekWidth(WeekTitleColumn, strip: false), WeekHoursOver + (WeekNaturalHours * hour)),
-            new(WeekWidth(WeekWidestColumn, strip: false), WeekHoursOver + (MaxHours * hour)));
+        return WidgetSizing.Of(WeekWidth(WeekTitleColumn, strip: false), WeekHoursOver + (WeekNaturalHours * hour));
     }
 
     /// <summary>
@@ -372,10 +303,7 @@ public static class CalendarSizing
         var grid = ItemGrid.Default();
         var row = ItemSize.Optimal(FamilyShape.Row1, grid);
         var column = ItemSize.Optimal(StripColumn, grid);
-        return WidgetSizing.Range(
-            new(WeekWidth(column, strip: true), WeekRowsOver + row),
-            new(WeekWidth(column, strip: true), WeekRowsOver + (NaturalStripRows * row)),
-            new(WeekWidth(StripWidestColumn, strip: true), WeekRowsOver + (MostDayRows * row)));
+        return WidgetSizing.Of(WeekWidth(column, strip: true), WeekRowsOver + (NaturalStripRows * row));
     }
 
     // ---- [S-17686] the day's list ------------------------------------------------------------------
@@ -392,10 +320,7 @@ public static class CalendarSizing
     {
         ArgumentNullException.ThrowIfNull(config);
         var row = ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default());
-        return WidgetSizing.Range(
-            new(AgendaWidths.Min, row),
-            new(AgendaWidths.Natural, NaturalDayRows * row),
-            new(AgendaWidths.Max, MostDayRows * row));
+        return WidgetSizing.Of(AgendaWidth, NaturalDayRows * row);
     }
 
     // ---- the kind ---------------------------------------------------------------------------------

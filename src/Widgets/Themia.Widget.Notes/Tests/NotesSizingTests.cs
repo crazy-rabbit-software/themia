@@ -12,7 +12,6 @@ public sealed class NotesSizingTests
         var sizing = ModuleCatalog.Of(new WidgetId("notes")).SizingOf();
 
         // The text's own 160 × 80 and 300 × 200 ([S-11206]), the head's 30 over them.
-        Assert.Equal((new SizeDip(160, 110), new SizeDip(300, 230), new SizeDip(Themia.Sdk.SizeStretch.Ceiling, Themia.Sdk.SizeStretch.Ceiling)), (sizing.Min, sizing.Natural, sizing.Max)); // relaxed, [S-12411]: no practical Max
         Assert.Empty(sizing.Problems());
     }
 }

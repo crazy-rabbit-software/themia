@@ -104,16 +104,16 @@ public sealed class TenDipCellTests
 
     [Theory]
     [MemberData(nameof(Displays))]
-    public void S19621_the_one_cell_floor_is_exactly_one_cell_on_every_display(double w, double h, double scale)
+    public void S19621_S20601_the_shared_least_is_exactly_two_cells_on_every_display(double w, double h, double scale)
     {
         var screen = Display(w, h, scale);
         var grid = GridGeometry.GridDims(screen);
 
-        Assert.Equal((grid.X(1), grid.Y(1)), GridGeometry.MinFraction(screen));
-        Assert.Equal(10, GridGeometry.MinFraction(screen).MinW * screen.Width, 9);
+        Assert.Equal((grid.X(2), grid.Y(2)), GridGeometry.MinFraction(screen));
+        Assert.Equal(20, GridGeometry.MinFraction(screen).MinW * screen.Width, 9);
 
         var floored = GridGeometry.Snap(new FracRect(0.3, 0.3, 0.0001, 0.0001), screen);
-        Assert.Equal((grid.X(1), grid.Y(1)), (floored.W, floored.H));
+        Assert.Equal((grid.X(2), grid.Y(2)), (floored.W, floored.H));
     }
 
     [Fact]

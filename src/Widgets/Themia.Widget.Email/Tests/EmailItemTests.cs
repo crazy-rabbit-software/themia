@@ -56,16 +56,15 @@ public sealed class EmailItemTests
     }
 
     [Fact]
-    public void S18840_the_head_is_counted_in_the_least_natural_and_most()
+    public void S18840_the_head_is_counted_in_a_new_card()
     {
         foreach (var style in new[] { ItemStyle.List, ItemStyle.Table, ItemStyle.Grid })
         {
             var config = new EmailConfig { Style = style };
             var body = ItemLayout.Sizing(config, MailSpec.Parts, cells: config.Cells());
             var sizing = new EmailModule().Descriptor.Sizing(config);
-            Assert.Equal((body.Min.Height + 30, body.Natural.Height + 30), (sizing.Min.Height, sizing.Natural.Height));
-            Assert.Equal((body.Min.Width, body.Natural.Width), (sizing.Min.Width, sizing.Natural.Width));
-            Assert.True(sizing.Max.Height >= body.Max.Height);
+            Assert.Equal(body.Natural.Height + 30, sizing.Natural.Height);
+            Assert.Equal(body.Natural.Width, sizing.Natural.Width);
         }
     }
 

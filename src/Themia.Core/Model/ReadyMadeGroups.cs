@@ -98,7 +98,7 @@ public static class ReadyMadeGroups
     /// <summary>[S-2474] My day: the clock on top, the date joined under it ([S-12805]), the next meeting and the tasks under them.</summary>
     public static ReadyMadeGroup MyDay { get; } = Headed(new("myDay", Str.Groups_Recipe_MyDay, Str.Groups_Recipe_MyDayAbout, Glyphs.Calendar, AddFolderId.CalendarMail,
     [
-        // [S-17100] The clock as tall as its face at the column's width (a taller one stood room over and under it).
+        // The clock as tall as its face at the column's width (a taller one stood room over and under it).
         new("clock", new(0, 0, 320, 84)),
         new("date", new(0, 84, 320, 52)),
         new("meeting", new(0, 136, 320, 60)),

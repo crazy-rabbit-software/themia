@@ -66,8 +66,12 @@ public sealed class HeadedConfigTests
         WidgetSizing At(HeadPlace place) => descriptor.Sizing(Make(kind, h => h.Place = place));
 
         Assert.Equal(At(HeadPlace.Top).Natural, At(HeadPlace.Bottom).Natural);
-        Assert.Equal(At(HeadPlace.Top).Min, At(HeadPlace.Bottom).Min);
-        Assert.True(At(HeadPlace.Hidden).Min.Height < At(HeadPlace.Top).Min.Height, $"{kind}: hidden, its head still takes room");
+
+        // A folder browser's new card is one size whatever its bands: it holds any number of rows.
+        if (descriptor.CreateDefault() is not FileListConfig)
+        {
+            Assert.True(At(HeadPlace.Hidden).Natural.Height < At(HeadPlace.Top).Natural.Height, $"{kind}: hidden, its head still takes room");
+        }
     }
 
     [Fact]

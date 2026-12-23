@@ -41,7 +41,7 @@ public static class TileLayout
     public static (double Width, double Height) Size(ItemGrid grid) => (ItemSize.Optimal(Width, grid), ItemSize.Optimal(Natural, grid));
 
     /// <summary>
-    /// [S-19408] The least a single item's tile is drawn at (WR-90 with WR-14): where its smallest text, the subtitle's Caption
+    /// The least a single item's tile is drawn at (WR-90 with WR-14): where its smallest text, the subtitle's Caption
     /// (and the value's smallest step), is 9 DIP, its glyph never under 12.
     /// </summary>
     public static double Least => ScaleFloor.Least(FamilyType.Caption.FontSize, LeadGlyph);
@@ -49,7 +49,7 @@ public static class TileLayout
     /// <summary>
     /// [S-18685] How much larger a single item's tile is drawn in its card <paramref name="width"/> × <paramref name="height"/>
     /// (WR-60, owner 2026-12-11: "the base tile should be able to change its size"): its parts inside the inset scale as one
-    /// until they fill the inset's width or its height, the inset itself kept (WR-17). [S-19408] Smaller too, never under
+    /// until they fill the inset's width or its height, the inset itself kept (WR-17). Smaller too, never under
     /// <see cref="Least"/> (WR-90: the card keeps the tile's shape, down to where its smallest text is 9 DIP). A list's tiles
     /// are never scaled: a grid keeps its fixed cells (WR-4).
     /// </summary>
@@ -62,7 +62,7 @@ public static class TileLayout
     }
 
     /// <summary>
-    /// [S-19408] Where a tile drawn <paramref name="scale"/> times its size stands in <paramref name="width"/> ×
+    /// Where a tile drawn <paramref name="scale"/> times its size stands in <paramref name="width"/> ×
     /// <paramref name="height"/>: its own box (110 × 100, the inset kept) centred in the card (WR-90: "On stretched screens it
     /// stands centred", WR-88), so its parts never drift apart in a card wider or taller than its shape; the offset of its
     /// top-left.

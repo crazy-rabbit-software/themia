@@ -64,21 +64,8 @@ public static class IconRules
     /// <summary>[S-15000] Where a new icon lands: the 40 step's line in the family's inset all round, 76 square (a desktop cell's width).</summary>
     public static double NaturalSide => (2 * FamilySpace.Inset) + FamilyType.Big40.LineHeight;
 
-    /// <summary>
-    /// [S-15000] The least an icon may be (WR-14: "a glyph 12, never under the grid's least widget"): the glyph at its floor
-    /// in the least inset, never under <see cref="WidgetSizing.LeastScaled"/>, 32.
-    /// </summary>
-    public static double LeastSide => Math.Max(WidgetSizing.LeastScaled, ScaleFloor.Glyph + (2 * TileRules.TightInset));
-
-    /// <summary>[S-15000] The largest the content asks for on either axis, a tile's (relaxed past it, [S-12411]).</summary>
-    public const double MostSide = TileRules.MaxSide;
-
-    /// <summary>
-    /// [S-15000] An icon's card ([S-2438]): resized freely on both axes from <see cref="LeastSide"/>, landing a
-    /// <see cref="NaturalSide"/> square, a picture's stretch (the glyph grows with the card, [S-12411]).
-    /// </summary>
-    public static WidgetSizing Sizing()
-        => WidgetSizing.Range(new(LeastSide, LeastSide), new(NaturalSide, NaturalSide), new(MostSide, MostSide)) with { Room = StretchRoom.Picture };
+    /// <summary>[S-15000] A new icon's card ([S-2438]): a <see cref="NaturalSide"/> square; the glyph grows with the card.</summary>
+    public static WidgetSizing Sizing() => WidgetSizing.Of(NaturalSide, NaturalSide);
 
     /// <summary>
     /// [S-15002] The inset round the glyph in a <paramref name="width"/> × <paramref name="height"/> card: the family's (12)

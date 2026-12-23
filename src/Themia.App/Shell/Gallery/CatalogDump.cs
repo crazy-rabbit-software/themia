@@ -105,16 +105,16 @@ internal static class CatalogDump
 
             json.WriteEndArray();
 
-            // [S-19322] How each look's parts take a larger box (its sizing's room: Face scales as one, keeping its shape;
-            // an axis it keeps after it, "keepsHeight", "keepsWidth"), by style ("" the kind's default config): what the
-            // stretch check tells a fixed-shape face from items by.
-            json.WriteStartObject("rooms");
-            json.WriteString(string.Empty, Room(SizeFit.Of(WidgetConfig.CreateDefault(kind))));
+            // [S-20607] The size a new card of each look gets, in DIPs ("" the kind's default config), and whether a user
+            // resizes it: every kind but the desktop icon, on both axes ([S-20600]).
+            json.WriteBoolean("resizes", SizeFit.Of(WidgetConfig.CreateDefault(kind)).Resizes);
+            json.WriteStartObject("naturals");
+            json.WriteString(string.Empty, Natural(SizeFit.Of(WidgetConfig.CreateDefault(kind))));
             foreach (var style in WidgetStyles.For(kind))
             {
                 var config = WidgetConfig.CreateDefault(kind);
                 WidgetStyles.Set(config, style.Value);
-                json.WriteString(style.Name, Room(SizeFit.Of(config)));
+                json.WriteString(style.Name, Natural(SizeFit.Of(config)));
             }
 
             json.WriteEndObject();
@@ -144,8 +144,8 @@ internal static class CatalogDump
         return File.Create(path);
     }
 
-    /// <summary>[S-19322] A sizing's room and the axes it keeps, as the catalog writes them: "Picture keepsHeight".</summary>
-    private static string Room(WidgetSizing sizing)
-        => string.Join(' ', new[] { sizing.Room.ToString(), sizing.KeepsHeight ? "keepsHeight" : "", sizing.KeepsWidth ? "keepsWidth" : "" }.Where(p => p.Length > 0));
+    /// <summary>[S-20607] A sizing's natural as the catalog writes it: "300x30".</summary>
+    private static string Natural(WidgetSizing sizing)
+        => FormattableString.Invariant($"{sizing.Natural.Width:0.##}x{sizing.Natural.Height:0.##}");
 }
 #endif

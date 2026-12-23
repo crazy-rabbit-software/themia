@@ -76,14 +76,8 @@ public static class ItemGraphs
     /// </summary>
     public const double RestRoom = FamilySpace.S2;
 
-    /// <summary>[S-17602] A plot under the items at its least: three grid cells, a line still read as a history.</summary>
-    public const double UnderLeast = 30;
-
     /// <summary>[S-17602] A plot under the items at a new card's: one item's height (60), the card two items tall.</summary>
     public const double UnderNatural = 60;
-
-    /// <summary>[S-17602] A plot under the items at its most stated: three items' height.</summary>
-    public const double UnderMost = 180;
 
     /// <summary>
     /// [S-17601] How strong a graph behind an item stays (a factor on the chart's own parts: its line and its wash): a faint
@@ -92,23 +86,13 @@ public static class ItemGraphs
     public const double BehindStrength = 0.3;
 
     /// <summary>
-    /// [S-17602] The sizing of <paramref name="face"/> (the item rows' own, <paramref name="items"/> of them, one fixed height)
-    /// with a graph <paramref name="at"/>: behind, the face's own; under, the rows and a plot of <see cref="UnderLeast"/>,
-    /// <see cref="UnderNatural"/> and <see cref="UnderMost"/> under them, the widths the face's, the height the plot's to grow.
+    /// [S-17602] A new card of <paramref name="face"/> (the item rows' own) with a graph <paramref name="at"/>: behind, the face's
+    /// own; under, the rows and a plot of <see cref="UnderNatural"/> under them.
     /// </summary>
     public static WidgetSizing Sizing(WidgetSizing face, ItemGraphAt at)
     {
         ArgumentNullException.ThrowIfNull(face);
-        if (at == ItemGraphAt.Behind)
-        {
-            return face;
-        }
-
-        var rows = face.Natural.Height;
-        return WidgetSizing.Range(
-            new(face.Min.Width, rows + UnderLeast),
-            new(face.Natural.Width, rows + UnderNatural),
-            new(face.Max.Width, rows + UnderMost)) with { Room = StretchRoom.Picture };
+        return at == ItemGraphAt.Behind ? face : WidgetSizing.Of(face.Natural.Width, face.Natural.Height + UnderNatural);
     }
 
     /// <summary>

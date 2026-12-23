@@ -54,7 +54,7 @@ public sealed class BatteryTests
     public void S17182_its_card_is_one_device_item_its_bar_at_its_side()
     {
         var sizing = Kind.Sizing(new BatteryConfig());
-        Assert.Equal((60.0, 60.0), (sizing.Min.Height, sizing.Natural.Height));
+        Assert.Equal(60.0, sizing.Natural.Height);
         Assert.Equal(300, sizing.Natural.Width);
         Assert.Empty(sizing.Problems());
         Assert.False(WidgetStyles.Offers(new WidgetId("battery")));

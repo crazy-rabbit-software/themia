@@ -108,14 +108,12 @@ public sealed class AirQualityTests
     }
 
     [Fact]
-    public void S11131_the_number_is_one_item_tall_with_its_bar_from_its_least_width_to_a_relaxed_most()
+    public void S11131_the_number_is_one_item_tall_with_its_bar()
     {
         var sizing = AirLayout.Sizing(new AirQualityConfig());
 
         Assert.Equal(ItemLayout.Face(AirLayout.Shape, 0, 0).Natural.Height, sizing.Natural.Height);
         Assert.True(AirLayout.Shape.AtValue, "the bar at its side");
-        Assert.True(sizing.FixedHeight);
-        Assert.True(sizing.Min.Width >= ItemLayout.LeastWidth && sizing.Max.Width > sizing.Natural.Width);
         Assert.Empty(sizing.Problems());
         Assert.Null(AirLayout.Face(new AirQualityConfig()));
     }
@@ -185,8 +183,7 @@ public sealed class AirQualityTests
         Assert.Equal(Themia.Sdk.Bases.Gauge.GaugeLayout.Sizing(AirLayout.Gauge), sizing);
         Assert.True(AirLayout.Gauge.Title);
         Assert.Equal(1, AirLayout.Gauge.Lines);
-        // [S-19680] Its least where the index is read (WR-99); the kind's descriptor holds the message over it ([S-19682]).
-        Assert.Equal((90d, 80d, 220d, 170d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
+        Assert.Equal((220d, 170d), (sizing.Natural.Width, sizing.Natural.Height));
         var inner = (Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(AirLayout.Gauge) / 2) - Themia.Sdk.Bases.Gauge.GaugeLayout.Stroke - Themia.Sdk.Bases.Gauge.GaugeLayout.Room;
         Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.ValueWidth(AirLayout.Gauge) <= 2 * inner, "the widest index fits the ring");
     }

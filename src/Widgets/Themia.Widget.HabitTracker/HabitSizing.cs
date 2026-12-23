@@ -13,17 +13,11 @@ namespace Themia.Core.Habits;
 /// </summary>
 public static class HabitSizing
 {
-    /// <summary>The habits the tallest stated card stands.</summary>
-    private const int MostRows = 12;
-
     /// <summary>The narrowest a rows' card reads at: the check, a name worth reading.</summary>
     public const double Narrowest = 220;
 
     /// <summary>A new one's width.</summary>
     public const double NaturalWidth = 300;
-
-    /// <summary>The widest a card grows: past it a row is a sentence across a room.</summary>
-    public const double Widest = 520;
 
     /// <summary>[S-11531] The lines a row draws: the config's (1 or 2).</summary>
     public static int Lines(HabitTrackerConfig config)
@@ -76,6 +70,6 @@ public static class HabitSizing
         var grid = ItemGrid.Default();
         var row = ItemSize.Optimal(FamilyShape.RowHeight(Lines(config)), grid);
         var add = ItemSize.Optimal(FamilyShape.Row1, grid);
-        return WidgetSizing.Range(new(least, add + row), new(Math.Max(least, NaturalWidth), add + (HabitTrackerConfig.NaturalItems * row)), new(Math.Max(least, Widest), add + (MostRows * row)));
+        return WidgetSizing.Of(Math.Max(least, NaturalWidth), add + (HabitTrackerConfig.NaturalItems * row));
     }
 }

@@ -563,25 +563,14 @@ public static class ChartPlot
     }
 
     /// <summary>
-    /// [S-6751] A kind's sizing for its detail: Detailed is taller on every bound by what its <see cref="Room"/> needs
-    /// past what the kind's Simple chart already keeps free over its line (<paramref name="ownTop"/>) and under it
-    /// (<paramref name="ownBottom"/>, its own ends' line included: <see cref="Keeps"/>), so the chart's line keeps its height.
+    /// [S-6751] A new card for its detail: a Detailed one is taller by what its <see cref="Room"/> needs past what the kind's
+    /// Simple chart already keeps free over its line (<paramref name="ownTop"/>) and under it (<paramref name="ownBottom"/>, its own
+    /// ends' line included: <see cref="Keeps"/>), so the chart's line keeps its height.
     /// </summary>
     public static WidgetSizing Sized(WidgetSizing sizing, ChartDetail detail, double ownTop, double ownBottom)
     {
         ArgumentNullException.ThrowIfNull(sizing);
         var (top, bottom) = Room(detail);
-        var extra = Math.Max(0, top - ownTop) + Math.Max(0, bottom - ownBottom);
-        if (!(extra > 0))
-        {
-            return sizing;
-        }
-
-        return sizing with
-        {
-            Min = sizing.Min with { Height = sizing.Min.Height + extra },
-            Natural = sizing.Natural with { Height = sizing.Natural.Height + extra },
-            Max = sizing.Max with { Height = sizing.Max.Height + extra },
-        };
+        return WidgetSizing.Of(sizing.Natural.Width, sizing.Natural.Height + Math.Max(0, top - ownTop) + Math.Max(0, bottom - ownBottom));
     }
 }

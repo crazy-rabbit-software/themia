@@ -19,12 +19,10 @@ public sealed class WeatherNowTests
     }
 
     [Fact]
-    public void S11101_its_item_is_one_item_tall_from_its_least_width_to_a_relaxed_most()
+    public void S11101_its_item_is_one_item_tall()
     {
         var sizing = Kind.Sizing(new WeatherNowConfig());
         Assert.Equal(Themia.Sdk.Items.ItemLayout.Face(WeatherNowItems.Shape, 0, 0).Natural.Height, sizing.Natural.Height);
-        Assert.True(sizing.KeepsHeight);
-        Assert.True(sizing.Min.Width >= Themia.Sdk.Items.ItemLayout.LeastWidth && sizing.Max.Width > sizing.Natural.Width);
         Assert.Empty(sizing.Problems());
     }
 

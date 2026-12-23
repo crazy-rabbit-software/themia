@@ -212,7 +212,6 @@ public sealed class DeviceBatteriesTests
     {
         var kind = ModuleCatalog.Of(new WidgetId("deviceBatteries"));
         Assert.Equal(HeadLayout.NaturalBand + (3 * 60), kind.SizingOf().Natural.Height);
-        Assert.Equal(HeadLayout.NaturalBand + 60, kind.SizingOf().Min.Height);
         Assert.Equal(HeadLayout.NaturalBand + (3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new DeviceBatteriesConfig()).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.

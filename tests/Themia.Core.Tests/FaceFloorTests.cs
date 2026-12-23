@@ -19,16 +19,6 @@ public sealed class FaceFloorTests
         => new(175 + (floor <= 28 ? 55 : 0), 48 + (floor <= 14 ? 16 : 0));
 
     [Fact]
-    public void S12833_the_main_reading_alone_sets_the_least_box_at_the_floor()
-    {
-        var least = FaceFloor.LeastBox(Sizes, Plan);
-
-        // Not the line under's floor (9 / 14) nor the unit's (9 / 28): the reading's, 9 / 68.
-        Assert.Equal(175 * 9 / 68.0, least.Width, 6);
-        Assert.Equal(48 * 9 / 68.0, least.Height, 6);
-    }
-
-    [Fact]
     public void S12833_at_its_natural_room_every_part_is_drawn_and_nothing_caps_the_face()
     {
         var fit = BlockLayout.Decide(230, 64, Sizes, Plan);
@@ -92,18 +82,6 @@ public sealed class FaceFloorTests
     }
 
     [Fact]
-    public void S12833_a_face_scales_down_to_its_least_box_never_under_the_least_widget_nor_over_its_stated_min()
-    {
-        var sizing = WidgetSizing.Range(new(250, 90), new(250, 90), new(500, 90)).ScalesDownTo(new(47.2, 30.3));
-        Assert.Equal(new SizeDip(48, WidgetSizing.LeastScaled), sizing.Min);
-        Assert.Equal(new SizeDip(250, 90), sizing.Natural);
-
-        var stated = WidgetSizing.Range(new(40, 40), new(250, 90), new(500, 90)).ScalesDownTo(new(120, 60));
-        Assert.Equal(new SizeDip(40, 40), stated.Min);
-
-    }
-
-    [Fact]
     public void S12833_a_block_fills_its_room_and_is_never_drawn_under_its_least()
     {
         var free = BlockLayout.Fill(468, 104, 156, 52, least: 0.1);
@@ -134,9 +112,6 @@ public sealed class FaceFloorTests
         var alone = face.Plan(28);
         Assert.Equal(value, alone.Width, 6);
         Assert.Equal(28 * LineInk.FaceCap, alone.Ink, 6);
-        var least = face.LeastBox();
-        Assert.Equal(value * 9 / 28, least.Width, 6);
-        Assert.Equal(28 * LineInk.FaceCap * 9 / 28, least.Height, 6);
     }
 
     [Fact]

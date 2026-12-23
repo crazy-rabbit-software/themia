@@ -38,7 +38,6 @@ public sealed class HeaderTests
         var plain = Kind.SizingOf(new HeaderConfig { Text = "Weather" });
         Assert.Equal(FamilySpace.Inset + FamilySpace.HeaderLine + FamilySpace.HeaderGap, plain.Natural.Height);
         Assert.Equal(36, plain.Natural.Height);
-        Assert.Equal((HeaderText.Narrowest, HeaderText.NaturalWidth), (plain.Min.Width, plain.Natural.Width));
 
         var captioned = Kind.SizingOf(new HeaderConfig { Text = "Weather", Caption = "Zürich" });
         Assert.Equal(plain.Natural.Height + FamilyType.Caption.LineHeight, captioned.Natural.Height);

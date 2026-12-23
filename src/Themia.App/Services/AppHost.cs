@@ -89,12 +89,6 @@ internal sealed partial class AppHost : IDisposable
         // [S-20060] And the app-wide fill, which says what a widget of the app's look stands on.
         WidgetGrounds.Apply(State.Design.Background);
 
-        // [S-2447] What each widget's sizing is as loaded: a later config change is compared with it.
-        // [S-854] After the language, the regional formats and the icon size, which sizings read (a
-        // clock's AM/PM): noted before them, the first mutation took the formats for a config change
-        // and refitted the widgets it found changed.
-        _sizings.NoteAll(State);
-
         // [S-820] The appearance engine runs before anything is built from a brush, and first on
         // every state change — subscribed before any surface — so the surfaces relayout against the
         // new theme, accent, font and text size. A Windows theme or accent change re-runs the same

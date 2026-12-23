@@ -94,9 +94,7 @@ public sealed class NetworkTests
         foreach (var id in Kinds)
         {
             var kind = ModuleCatalog.Of(new WidgetId(id));
-            var sizing = kind.Sizing(Styled(kind, style));
-            Assert.Equal((expected.Natural.Height, expected.Min.Height, expected.Max.Height, expected.KeepsHeight), (sizing.Natural.Height, sizing.Min.Height, sizing.Max.Height, sizing.KeepsHeight));
-            Assert.Equal(SizeStretch.Ceiling, sizing.Max.Width); // relaxed, [S-12411]
+            Assert.Equal(expected.Natural, kind.Sizing(Styled(kind, style)).Natural);
         }
     }
 
