@@ -1,15 +1,25 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.Core.Geometry;
+using Themia.Core.Localization;
+using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Cards;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.RecycleBin;
 
 namespace Themia.App.Widgets;
 
-/// <summary>[S-21694] The Recycle Bin's texts where <see cref="BinCard.Lay"/> puts them; it decides nothing of its own.</summary>
-internal sealed partial class BinPanel : PlacedPanel
+/// <summary>
+/// [S-21694] [S-21695] The Recycle Bin's texts and its two lists where <see cref="BinCard.Lay"/> puts them; it decides nothing of its own.
+/// The lists (<paramref name="largest"/>, <paramref name="last"/>) are the view's, this fills them for the room they get.
+/// </summary>
+internal sealed partial class BinPanel(ItemList largest, ItemList last) : PlacedPanel
 {
     private readonly Dictionary<BinPart, TextBlock> _texts = [];
     private readonly Dictionary<BinPart, (string Text, string Unit, TypeStep Step, BinSide Side, ColourRole Role)> _said = [];
@@ -18,45 +28,115 @@ internal sealed partial class BinPanel : PlacedPanel
     /// <summary>What the card says; null before it is first told.</summary>
     private BinWords? _words;
 
+    private IReadOnlyList<RecycleBinItem> _items = [];
+    private DateTimeOffset _now;
+
+    /// <summary>The rows are to be made again; what they were last made for: the rows the first of two lists begins, null for one list.</summary>
+    private bool _due = true;
+    private int? _fit;
+
+    /// <summary>The boxes the lists stand in, as last laid; none for a list that is not shown.</summary>
+    private readonly Dictionary<ItemList, GraphBox> _lists = [];
+
+    private WidgetArea _area;
     private bool _bare;
 
-    /// <summary>The whole card's height, its title bar included: what the forms are chosen by.</summary>
-    private double _card;
+    /// <summary>A list came, went or moved: the grounds of its rows did too.</summary>
+    public event Action? ListsMoved;
 
-    public void Show(BinWords words)
+    /// <summary>The lists shown now, from left to right.</summary>
+    public IReadOnlyList<ItemList> Lists => [.. new[] { largest, last }.Where(_lists.ContainsKey)];
+
+    /// <summary>[S-20054] On no card, the boxes of the rows in this panel's DIPs, each row's own ground; null for the card's one.</summary>
+    public IReadOnlyList<DipRect>? Grounds
     {
-        if (_words != words)
+        get
         {
-            _words = words;
+            List<DipRect>? boxes = null;
+            foreach (var (list, box) in _lists)
+            {
+                if (list.Grounds is { } own)
+                {
+                    (boxes ??= []).AddRange(own.Select(r => new DipRect(box.X + r.X, box.Y + r.Y, r.Width, r.Height)));
+                }
+            }
+
+            return boxes;
+        }
+    }
+
+    /// <summary>Say <paramref name="words"/> and list <paramref name="items"/>, their ages as of <paramref name="now"/>.</summary>
+    public void Show(BinWords words, IReadOnlyList<RecycleBinItem> items, DateTimeOffset now)
+    {
+        (_words, _items, _now, _due) = (words, items, now, true);
+        Again();
+    }
+
+    /// <summary>The whole card, its title bar included (what the forms are chosen by), and whether it stands on no card.</summary>
+    public void In(WidgetArea card, bool bare)
+    {
+        if (_area != card || _bare != bare)
+        {
+            (_area, _bare) = (card, bare);
             Again();
         }
     }
 
-    /// <summary>The card's height and whether it stands on no card.</summary>
-    public void In(double card, bool bare)
-    {
-        if (_card != card || _bare != bare)
-        {
-            (_card, _bare) = (card, bare);
-            Again();
-        }
-    }
+    private double Card => _area.IsMeasured ? _area.Height : 0;
 
     protected override void Lay(double width, double height)
     {
-        if (_words is not { } words)
+        var before = new Dictionary<ItemList, GraphBox>(_lists);
+        _lists.Clear();
+        if (_words is { } words)
+        {
+            foreach (var place in BinCard.Lay(width, Math.Max(height, Card), height, words, _ruler.Wide, _bare))
+            {
+                if (place.Part is BinPart.Largest or BinPart.Last)
+                {
+                    _lists[place.Part == BinPart.Largest ? largest : last] = place.Box;
+                }
+                else
+                {
+                    Put(Text(place, words), place.Box);
+                }
+            }
+        }
+
+        if (_lists.TryGetValue(largest, out var first))
+        {
+            Fill(_lists.ContainsKey(last) ? BinCard.Fit(first.Height, _bare) : null);
+        }
+
+        foreach (var (list, box) in _lists)
+        {
+            if (!before.TryGetValue(list, out var was) || was != box)
+            {
+                list.Size(_area with { Width = box.Width, Height = box.Height });
+            }
+
+            Put(list, box);
+        }
+
+        if (before.Count != _lists.Count || before.Any(b => !_lists.TryGetValue(b.Key, out var box) || box != b.Value))
+        {
+            ListsMoved?.Invoke();
+        }
+    }
+
+    /// <summary>The rows, made again only where what they say or how the two lists part them changed.</summary>
+    private void Fill(int? fit)
+    {
+        if (!_due && _fit == fit)
         {
             return;
         }
 
-        foreach (var place in BinCard.Lay(width, Math.Max(height, _card), height, words, _ruler.Wide, _bare))
-        {
-            // The lists are the shared list item's ([S-21695]).
-            if (place.Part is not (BinPart.Largest or BinPart.Last))
-            {
-                Put(Text(place, words), place.Box);
-            }
-        }
+        (_due, _fit) = (false, fit);
+        var rows = BinRows.Of(Strings.Current, _items, fit, _now);
+        var draw = new ItemDraw([], BinRows.Shape(two: fit is not null));
+        largest.Show(rows.Largest, draw);
+        last.Show(rows.Last, draw);
     }
 
     /// <summary>The part's text, written only where it says or looks other than it did: a write in every pass would measure without end.</summary>
@@ -108,7 +188,7 @@ internal sealed partial class BinPanel : PlacedPanel
         BinPart.Number => words.Least.Length > 0 ? ColourRole.TextPrimary : ColourRole.TextSecondary,
 
         // Over the size the name is its label; beside it, the line's first word.
-        BinPart.Name => place.Step == FamilyType.Caption && _card >= CardForms.Head ? ColourRole.TextSecondary : ColourRole.TextPrimary,
+        BinPart.Name => place.Step == FamilyType.Caption && Card >= CardForms.Head ? ColourRole.TextSecondary : ColourRole.TextPrimary,
         BinPart.Message => ColourRole.TextTertiary,
         _ => ColourRole.TextSecondary,
     };

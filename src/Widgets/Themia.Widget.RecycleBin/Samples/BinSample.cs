@@ -4,7 +4,7 @@ using Themia.Sdk.Samples;
 namespace Themia.Widget.RecycleBin;
 
 /// <summary>
-/// [S-21697] The bin of the sample day: 37 invented items of Robin's, 1.2 GB, deleted between November 12 and 42 minutes before the
+/// [S-21697] The bin of the sample day: 37 invented items of Robin's, 1.2 GB, the oldest deleted weeks and the last 42 minutes before the
 /// sample moment. Never this PC's.
 /// </summary>
 internal static class BinSample

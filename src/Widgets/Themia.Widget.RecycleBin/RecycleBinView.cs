@@ -2,15 +2,18 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Shell;
+using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.RecycleBin;
 
@@ -22,7 +25,7 @@ namespace Themia.App.Widgets;
 /// from the host's one answer (<see cref="IWidgetHost.RecycleBin"/>), the items from its one list, which is held only while the card is large enough to
 /// say something of them ([S-21690]). A preview reads neither: it shows what it is handed.
 /// </summary>
-internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetGroundAware, IWidgetTopEdge, IWidgetInset
+internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetGrounds, IWidgetKeys, IWidgetTopEdge, IWidgetInset
 {
     /// <inheritdoc />
     public CardOpen? Opens => RecycleBinModule.Opens;
@@ -34,7 +37,9 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
 
     private readonly IWidgetHost _host;
     private readonly HeadFrame _frame = new(ownsTopEdge: true);
-    private readonly BinPanel _panel = new();
+    private readonly BinPanel _panel;
+    private readonly ItemList _largest;
+    private readonly ItemList _last;
     private readonly Border _empty;
     private readonly OpensLight _opensLight;
 
@@ -44,6 +49,8 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
     private WidgetGround _ground;
     private IDisposable? _binWatch;
     private IDisposable? _itemsWatch;
+    private IDisposable? _ages;
+    private Ticker? _ticker;
     private bool _attached;
 
     /// <summary>What a preview shows in place of the host's: the bin, its items and the moment it is.</summary>
@@ -57,12 +64,22 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         _frame.Head.Trail = _empty;
         _frame.Titled(static () => RecycleBinStr.WidgetsC_Location_RecycleBin.Text());
         _frame.Least(static () => new HeadItem(BinCard.Barred.Width, BinCard.Barred.Height - HeadLayout.NaturalBand, Own: true));
+        (_largest, _last) = (List(), List());
+        _panel = new BinPanel(_largest, _last);
+        _panel.ListsMoved += () => GroundsChanged?.Invoke();
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.Add(_panel);
         Children.Add(_frame);
 
-        // The whole card is the way into the bin, as its icon on the desktop is.
-        _opensLight = new OpensLight(this, () => _surface?.EditMode != true);
+        // The whole card is the way into the bin, as its icon on the desktop is; over a row the row lights alone.
+        _opensLight = new OpensLight(this, () => _surface?.EditMode != true, Light);
     }
+
+    /// <inheritdoc />
+    public event Action? GroundsChanged;
+
+    /// <summary>[S-20054] On no card every row stands on a card of its own.</summary>
+    public IReadOnlyList<DipRect>? Grounds => _frame.Grounds(_panel.Grounds);
 
     private RecycleBinState? Bin => _held is { } held ? held.Bin : _host.IsPreview ? null : _host.RecycleBin.Current;
 
@@ -75,6 +92,7 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _attached = true;
+        _ticker = ticker;
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _frame.Attach(_surface);
@@ -103,7 +121,7 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
     {
         _area = area;
         _frame.Size(area);
-        _panel.In(area.IsMeasured ? area.Height : 0, _ground != WidgetGround.Card);
+        _panel.In(area, _ground != WidgetGround.Card);
         Follow();
     }
 
@@ -116,7 +134,9 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         // On no card the title and the button move out to the card's edges, as the texts under them do.
         _frame.Apart = bare;
         _empty.Margin = new Thickness(0, -FamilySpace.ButtonOverflow, -HeadLayout.Overhang(bare), -FamilySpace.ButtonOverflow);
-        _panel.In(_area.IsMeasured ? _area.Height : 0, bare);
+        _largest.Ground = ground;
+        _last.Ground = ground;
+        _panel.In(_area, bare);
     }
 
     /// <summary>[S-21690] Hold the bin's list while the card says something of its items, let go of it on a smaller one and a rolled-up one.</summary>
@@ -126,11 +146,14 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         if (says)
         {
             _itemsWatch ??= _host.RecycleBin.WatchItems();
+            _ages ??= _ticker?.Subscribe(TimeSpan.FromMinutes(1), Render);
         }
         else
         {
             _itemsWatch?.Dispose();
             _itemsWatch = null;
+            _ages?.Dispose();
+            _ages = null;
         }
     }
 
@@ -177,7 +200,7 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         }
 
         var bin = Bin;
-        _panel.Show(BinFacts.Words(Strings.Current, bin, Items, Now));
+        _panel.Show(BinFacts.Words(Strings.Current, bin, Items, Now), Items ?? [], Now);
         ToolTipService.SetToolTip(this, RecycleBinState.Tooltip(RecycleBinStr.WidgetsC_Location_RecycleBin.Text(), bin));
 
         // [S-20165] Rolled up, the bar says how many.
@@ -197,15 +220,115 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         }
     }
 
+    // ---- the rows ([S-21695]) ---------------------------------------------------------------------------
+
+    private ItemList List()
+    {
+        var list = new ItemList(_host)
+        {
+            Arrangement = ItemStyle.DenseList,
+            Margin = default,
+            Opened = _ => OpenBin(),
+            CanOpen = () => _surface?.EditMode != true && !_host.IsPreview,
+            Menu = item => [new ItemMenuEntry(Glyphs.Undo, RecycleBinStr.RecycleBin_PutBack.Text(), () => _ = PutBackAsync(item.Id))],
+            Lead = Icon,
+        };
+        list.GroundsChanged += () => GroundsChanged?.Invoke();
+        list.CursorMoved = item => _walked = item is null ? _walked : list;
+        list.PointerMoved += (_, args) => OnRows(args.GetCurrentPoint(list).Position.Y < (list.Lay.Foot ?? 0));
+        list.PointerExited += (_, _) => OnRows(false);
+        return list;
+    }
+
+    /// <summary>A file's or a folder's own icon, its kind's glyph until it is there.</summary>
+    private IconSlot? Icon(ItemLead lead, double side)
+    {
+        if (lead.Key is not { } path || (Items ?? []).FirstOrDefault(i => i.Id == path) is not { } item)
+        {
+            return null;
+        }
+
+        var slot = new IconSlot(side, Family.Glyph(lead.Glyph, side, lead.Role));
+        var pixels = (int)Math.Ceiling(side * (XamlRoot?.RasterizationScale ?? 1));
+        var entry = new FolderEntry(item.Name, item.Id, item.IsFolder, item.Size, item.DeletedAt, false);
+        if (_host.FileIcons.TryIcon(entry, pixels, out var cached) && cached is not null)
+        {
+            slot.Show(cached);
+        }
+        else
+        {
+            _ = slot.LoadAsync(() => _host.FileIcons.IconAsync(entry, pixels));
+        }
+
+        return slot;
+    }
+
+    /// <summary>What the card shows under the pointer, and whether that is on a row, which lights itself.</summary>
+    private ItemState _light = ItemState.Rest;
+    private bool _onRows;
+
+    private void Light(ItemState state)
+    {
+        _light = state;
+        LinkLook.Opens(this, _onRows ? ItemState.Rest : state);
+    }
+
+    private void OnRows(bool on)
+    {
+        if (_onRows != on)
+        {
+            _onRows = on;
+            Light(_light);
+        }
+    }
+
+    /// <summary>The list the keys last walked.</summary>
+    private ItemList? _walked;
+
+    public bool WantsKeys => !_frame.TakesNoKeys && _panel.Lists.Any(l => l.WantsKeys);
+
+    /// <summary>[S-21695] The keys walk the rows; Left and Right go from one list to the other.</summary>
+    public bool HandleKey(WidgetKey key)
+    {
+        var lists = _panel.Lists;
+        if (key == WidgetKey.Escape)
+        {
+            _walked = null;
+            _largest.Release();
+            _last.Release();
+            return false;
+        }
+
+        if (_frame.TakesNoKeys || lists.Count == 0)
+        {
+            return false;
+        }
+
+        var at = _walked is { } walked && lists.Contains(walked) ? walked : lists[0];
+        if (lists.Count == 2 && key is WidgetKey.Left or WidgetKey.Right)
+        {
+            var to = lists[key == WidgetKey.Left ? 0 : 1];
+            if (to != at || _walked is null)
+            {
+                at.Release();
+                to.Point(0);
+            }
+
+            return true;
+        }
+
+        return at.HandleKey(key);
+    }
+
     /// <summary>[S-21691] Put one item back; what went wrong is said, without its name (a notice is logged).</summary>
-    private async Task PutBackAsync(RecycleBinItem item)
+    private async Task PutBackAsync(string id)
     {
         if (_host.IsPreview)
         {
             return;
         }
 
-        var outcome = await _host.RecycleBin.RestoreAsync(item.Id).ConfigureAwait(true);
+        var outcome = await _host.RecycleBin.RestoreAsync(id).ConfigureAwait(true);
         if (outcome != RecycleBinRestore.Done)
         {
             Notices.Warning(

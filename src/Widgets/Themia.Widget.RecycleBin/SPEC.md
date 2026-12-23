@@ -24,7 +24,9 @@ Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view
   Bin is empty" and no button, never "0 B"; before the first answer "Counting…". Not listed yet, it says no context.
 - **[S-21693]** **Which items** (`BinFacts.Largest`, `Latest`, `Split`): the largest first (alike: the one deleted last, then by name); in two
   columns the largest, as many as the column begins and at most half of all, and every other one by when it was deleted: no item
-  in both. A folder counts with all it holds. Names stand without their extension, a folder's whole.
+  in both. A folder counts with all it holds. A row (`BinRows`) is the shared list item in Dense: the file's own icon, its name
+  without the extension (a folder's whole), the folder it was deleted from; one of the largest says its size at the end and the day
+  it went under it, one of the last deleted its age and under it its size. No recorded size: none said. A list has 100 rows at most.
 - **[S-21694]** **The card by its box** (`BinCard.Lay`): 20 x 20 the size's figure in two digits ("1.2", 640 MB as
   "0.6"; over its unit from 40 high; never cut: one that does not fit is "…"), 40 x 20 the size with its unit, 80 x 20 "Bin" and the size; from 30 high the name Strong,
   the count beside it where it fits, the size Strong at the end; under 100 wide a stack in the middle, at the top of a higher box; from 60
@@ -34,7 +36,9 @@ Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view
   glyph is the button's alone. A larger card never says less nor says it smaller; on no card the sides have no inset. Natural 300 x 60.
 - **[S-21695]** **The rows** stand under the block from 130 high; from 600 wide with
   180 under the title bar in two columns headed "Largest" and "Deleted last"; from 760 wide and under 300 high the block stands
-  beside them, 240 wide.
+  beside them, 240 wide. A row lights under the pointer and opens the bin as the card does; its menu is **Put back**, that one
+  item to its folder ([S-21691]); why it could not is said in a notice, without the item's name. The arrows walk the rows, Left and Right
+  change the list. Transparent, every row is a card of its own, the two columns one block apart. The ages follow the clock each minute, while rows can show.
 - **[S-21696]** **One design**: the item bases Row, Thin and Tile are gone. A placed bin that still names one (`base`) loads as the one design, the key
   dropped with one repair line ([S-1050]).
 - **[S-21697]** The sample is the sample day's: 37 invented items, 1.2 GB. A preview reads neither the bin's answer nor its items.
