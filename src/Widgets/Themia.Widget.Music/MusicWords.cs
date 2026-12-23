@@ -33,6 +33,9 @@ public static class MusicWords
         return subtitleShown ? (NoReading, why) : (why, string.Empty);
     }
 
+    /// <summary>[S-20882] Nothing playing in a title's room: with a player or without one the same short words; else what it is doing.</summary>
+    public static string Nothing(MusicState state) => MusicRules.StatusMessage(state == MusicState.NoSession ? MusicState.Idle : state);
+
     /// <summary>[S-16508] The elapsed time and the length: the track's (a stream with no end has no length), or none with no track.</summary>
     public static (string Elapsed, string Length) Times(NowPlaying now, TimeSpan position)
         => !now.HasTrack ? (NoTime, NoTime)

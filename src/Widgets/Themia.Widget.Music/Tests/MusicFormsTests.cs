@@ -3,7 +3,9 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Picture;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
+using Themia.App.Services;
 using Xunit;
 
 namespace Themia.Widget.Music.Tests;
@@ -27,15 +29,16 @@ public sealed class MusicFormsTests
     }
 
     [Fact]
-    public void S20874_the_buttons_leave_first_then_the_progress_then_the_artist_and_the_title_last()
+    public void S20879_the_times_leave_first_then_the_buttons_the_progress_and_the_artist_and_the_title_last()
     {
-        int First(MusicPart part) => MusicForms.All.ToList().FindIndex(f => f.Without.Contains(part));
-        Assert.True(First(MusicPart.Elapsed) < First(MusicPart.Previous));
-        Assert.True(First(MusicPart.Previous) < First(MusicPart.PlayPause));
-        Assert.True(First(MusicPart.PlayPause) < First(MusicPart.Bar));
-        Assert.True(First(MusicPart.Bar) < First(MusicPart.Artist));
-        Assert.Equal(-1, First(MusicPart.Title));
-        Assert.Equal(-1, First(MusicPart.Cover));
+        var sets = MusicForms.Sets(All);
+        Assert.Equal(6, sets.Count);
+        int First(MusicPart part) => sets.ToList().FindIndex(s => !s.Contains(part));
+        Assert.Equal([1, 2, 3, 4, 5, -1], new[] { MusicPart.Elapsed, MusicPart.Next, MusicPart.PlayPause, MusicPart.Bar, MusicPart.Artist, MusicPart.Title }.Select(First));
+        for (var i = 1; i < sets.Count; i++)
+        {
+            Assert.Subset(sets[i - 1].ToHashSet(), sets[i].ToHashSet());
+        }
     }
 
     [Theory]
@@ -47,6 +50,7 @@ public sealed class MusicFormsTests
         var strip = At(style, 600, 20);
         Assert.Equal((PictureItemAt.Beside, 580.0), (strip.Spec.At, strip.Spec.ItemRoom));
         Assert.Contains(MusicPart.Title, strip.Parts);
+        Assert.DoesNotContain(MusicPart.PlayPause, strip.Parts);
     }
 
     [Theory]
@@ -64,45 +68,112 @@ public sealed class MusicFormsTests
         Assert.Equal(height > 300, lift == 0);
     }
 
-    [Theory]
-    [InlineData(MusicStyle.Stacked)]
-    [InlineData(MusicStyle.FullArt)]
-    public void S20874_no_box_draws_a_button_without_the_title_or_an_illegible_part(MusicStyle style)
+    /// <summary>The part sets a user can leave: all of them, and the ones with something switched off.</summary>
+    public static TheoryData<MusicStyle, MusicPart[]> Settings()
     {
-        for (var width = 20; width <= 820; width += 20)
+        var data = new TheoryData<MusicStyle, MusicPart[]>();
+        MusicPart[] texts = [MusicPart.Title, MusicPart.Artist, MusicPart.Album];
+        MusicPart[] buttons = [MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next];
+        foreach (var style in new[] { MusicStyle.Stacked, MusicStyle.FullArt })
         {
-            for (var height = 20; height <= 820; height += 20)
+            foreach (var set in new MusicPart[][]
             {
-                var place = At(style, width, height);
-                if (place.Spec.Item is null)
+                [.. All], [.. All.Where(p => p != MusicPart.Cover)], [.. texts, .. buttons], [MusicPart.Cover, .. texts, .. buttons], [MusicPart.Title], buttons,
+                [MusicPart.PlayPause], [MusicPart.Elapsed, MusicPart.Bar, MusicPart.Length], [MusicPart.Cover, .. buttons], [MusicPart.Cover, MusicPart.Title], [MusicPart.Artist, .. buttons],
+            })
+            {
+                data.Add(style, set);
+            }
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(Settings))]
+    public void S20879_a_larger_box_never_shows_less_and_the_title_is_never_cut(MusicStyle style, MusicPart[] shown)
+    {
+        const int Step = 10;
+        const int Most = 80;
+        var at = new MusicPlace[Most + 1, Most + 1];
+        var title = Math.Ceiling(FamilyType.EstimateWidth(FamilyType.Body, MusicFace.OrdinaryName));
+        for (var w = 2; w <= Most; w++)
+        {
+            for (var h = 2; h <= Most; h++)
+            {
+                var place = at[w, h] = MusicForms.Fit(style, shown, w * Step, h * Step);
+                var box = $"{w * Step}x{h * Step}";
+                if (w > 2)
+                {
+                    Assert.True(at[w - 1, h].Parts.All(place.Parts.Contains), $"{box} lost a part of the narrower");
+                }
+
+                if (h > 2)
+                {
+                    Assert.True(at[w, h - 1].Parts.All(place.Parts.Contains), $"{box} lost a part of the lower");
+                }
+
+                if (place.Spec.ItemFit is not { } fit)
                 {
                     continue;
                 }
 
-                Assert.True(place.Parts.Contains(MusicPart.Title), $"{width}x{height}");
-                Assert.True(place.Scale * 14 >= ScaleFloor.Text - LayoutMath.Tolerance, $"{width}x{height}: {place.Scale}");
-                Assert.True(place.Spec.Controls == 0 || place.Scale * Themia.Sdk.Kit.FamilyShape.Icon >= ScaleFloor.Glyph - LayoutMath.Tolerance, $"{width}x{height}: {place.Scale}");
-                var lay = PictureLayout.Lay(place.Spec, width, height);
-                Assert.True(lay.Picture.Width > 0 && lay.Picture.Height > 0 && lay.Item!.Value.Width > 0, $"{width}x{height}");
+                // Its texts and glyphs read, and it lies in its room with its cover left.
+                Assert.True(place.Scale * FamilyType.Body.FontSize >= ScaleFloor.Text - 1e-3, $"{box}: {place.Scale}");
+                Assert.True(place.Spec.Controls == 0 || place.Scale * (place.Spec.Item == ItemBase.Thin ? ItemControls.Square : ItemControls.SlotSquare) / 2 >= ScaleFloor.Glyph - 1e-3, $"{box}: {place.Scale}");
+                var lay = PictureLayout.Lay(place.Spec, w * Step, h * Step);
+                Assert.True(fit.Width * fit.Scale <= lay.Item!.Value.Width + 1e-3 && fit.Height * fit.Scale <= lay.Item.Value.Height + 1e-3, $"{box}: over its room");
+                Assert.Equal(shown.Contains(MusicPart.Cover), lay.Picture.Width * lay.Picture.Height > 1);
+
+                // What stands on the title's line leaves it an ordinary title whole.
+                var stacked = double.IsFinite(fit.Width) && fit.Height > 60;
+                var beside = stacked ? 0 : (place.Spec.Controls > 0 ? FamilySpace.S3 + (place.Spec.Item == ItemBase.Thin ? ItemControls.Width(place.Spec.Controls) : ItemControls.SlotWidth(place.Spec.Controls)) : 0)
+                    + (place.Spec.Shape.End ? FamilySpace.S3 + MusicFace.ValueWidth(MusicFace.WidestTemplate, place.Parts) : 0);
+                Assert.True(!place.Parts.Contains(MusicPart.Title) || (FamilySpace.Within(fit.Width) * fit.Scale / place.Scale) - beside >= title - 1e-3, $"{box}: the title is cut");
             }
         }
     }
 
     [Theory]
-    [InlineData(MusicStyle.Stacked)]
-    [InlineData(MusicStyle.FullArt)]
-    public void S20874_a_card_grown_both_ways_never_says_less(MusicStyle style)
+    [MemberData(nameof(Settings))]
+    public void S20881_no_button_stands_without_a_name_the_user_shows(MusicStyle style, MusicPart[] shown)
     {
-        for (var ratio = 0.25; ratio <= 4; ratio *= 1.25)
+        var named = shown.Any(p => p is MusicPart.Title or MusicPart.Artist or MusicPart.Album);
+        for (var width = 20; width <= 800; width += 20)
         {
-            var before = 0;
-            for (var width = 20; width <= 1200; width += 5)
+            for (var height = 20; height <= 800; height += 20)
             {
-                var height = Math.Max(20, width / ratio);
-                var place = At(style, width, height);
-                Assert.True(place.Detail >= before, $"{style} {width}x{height:0}: {place.Detail} after {before}");
-                before = place.Detail;
+                var place = MusicForms.Fit(style, shown, width, height);
+                Assert.True(place.Spec.Item is null || !named || place.Parts.Any(p => p is MusicPart.Title or MusicPart.Artist or MusicPart.Album), $"{width}x{height}");
+                Assert.Subset(shown.ToHashSet(), place.Parts.ToHashSet());
             }
+        }
+    }
+
+    [Fact]
+    public void S20879_both_styles_show_the_same_parts_in_the_same_box()
+    {
+        for (var width = 20; width <= 800; width += 20)
+        {
+            for (var height = 20; height <= 800; height += 20)
+            {
+                Assert.Equal(At(MusicStyle.Stacked, width, height).Parts, At(MusicStyle.FullArt, width, height).Parts);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(MusicState.Idle)]
+    [InlineData(MusicState.NoSession)]
+    public void S20882_nothing_playing_is_said_in_the_title_without_a_reading_before_it(MusicState state)
+    {
+        var act = new MusicActions(() => { }, () => { }, () => { }, _ => { }, _ => { });
+        foreach (var style in new[] { MusicStyle.Stacked, MusicStyle.FullArt })
+        {
+            var item = MusicFace.Item(style, All, NowPlaying.Of(state), TimeSpan.Zero, false, act);
+            Assert.Equal(MusicRules.StatusMessage(MusicState.Idle), item.Title);
+            Assert.True(string.IsNullOrWhiteSpace(item.Subtitle));
+            Assert.Equal(MusicRules.StatusMessage(state), item.Tooltip);
         }
     }
 
