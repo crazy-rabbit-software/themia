@@ -91,6 +91,17 @@ public sealed class CardPartsTests
     }
 
     [Theory]
+    [InlineData("5 h", 21)]
+    [InlineData("5 h ", 28)]
+    [InlineData("5 h\u00A0", 28)]
+    [InlineData("5 h\u202F", 28)]
+    [InlineData(" h", 14)]
+    [InlineData("\u00A0", 7)]
+    [InlineData("", 0)]
+    public void S21005_a_ruler_counts_the_spaces_at_a_texts_end_that_its_block_leaves_out(string text, double wide)
+        => Assert.Equal(wide, RuledText.Wide(text, t => t.TrimEnd().Length * 7));
+
+    [Theory]
     [InlineData(1)]
     [InlineData(1.25)]
     [InlineData(1.5)]
