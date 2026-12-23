@@ -360,7 +360,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   the item under the pointer'. Should hover light only items that do something on click?": "Only where a click acts".
   Meaning: in every widget an item lights under the pointer only where a click on it acts, so an item that does nothing
   on a click stays unlit (this narrows WR-13).
-- **WR-93** *(Retired 2026-12-23 by WR-159, with WR-94, WR-95, WR-96 and WR-98; the code follows them until the layouts per screen size are taken out.)* **A layout is tied to a screen size; nothing is stretched.** 2026-12-16: "i think actually that in general it is
+- **WR-93** *(Retired 2026-12-23 by WR-159, with WR-94, WR-95, WR-96 and WR-98.)* **A layout is tied to a screen size; nothing is stretched.** 2026-12-16: "i think actually that in general it is
   not possible to stretch and resize all of the elements properly for different screen sizes. i think there are just too
   many edge cases to handle. can you think about how we could implement it with the idea in mind that a layout is tied to
   a screen resolution / screen size." Shown the proposal (one view holds one layout per screen size; a screen size with
