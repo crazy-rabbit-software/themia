@@ -6,8 +6,8 @@ using Themia.Sdk.Kit;
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-21189] The one rule file for what the weather widgets say in the same way: when a day and an hour are wet, how a high and a low, a day and
-/// an hour of the clock are written. Pure.
+/// [S-21189] The one rule file for what the weather widgets say in the same way: when a day and an hour are wet, how a high and a low and a
+/// day are written. Pure.
 /// </summary>
 public static class WeatherWords
 {
@@ -63,29 +63,6 @@ public static class WeatherWords
             >= NamedDays => LocaleFormat.Date(locale, day, DateStyle.WeekdayMonthDayShort),
             _ => LocaleFormat.WeekdayName(locale, day.DayOfWeek, width),
         };
-
-    /// <summary>A time by the app's clock, a full hour of the 12 hour clock without its minutes: "11 AM", "12:30 PM", "13:00".</summary>
-    public static string Clock(Locale locale, TimeOnly time)
-    {
-        var text = LocaleFormat.Time(locale, time);
-        if (time.Minute != 0 || RegionFormat.Uses24Hour(locale))
-        {
-            return text;
-        }
-
-        var zeros = LocaleFormat.Digits(locale, "00");
-        var at = text.IndexOf(zeros, StringComparison.Ordinal);
-        return at > 0 && !char.IsLetterOrDigit(text[at - 1]) ? text.Remove(at - 1, zeros.Length + 1) : text;
-    }
-
-    /// <summary>The same with no "AM" or "PM", for a form with no room for it.</summary>
-    public static string BareClock(Locale locale, TimeOnly time)
-    {
-        var text = Clock(locale, time);
-        return RegionFormat.Uses24Hour(locale)
-            ? text
-            : text.Replace(LocaleFormat.Am(locale), string.Empty, StringComparison.Ordinal).Replace(LocaleFormat.Pm(locale), string.Empty, StringComparison.Ordinal).Trim();
-    }
 
     /// <summary>
     /// What the sky does, after a comma in a sentence: "overcast". German writes it as it stands, its nouns with a capital; a script without

@@ -611,6 +611,21 @@ public sealed class LocalizationTests
         }
     }
 
+    [Theory]
+    [InlineData(Locale.En, "2 PM", "14:00")]
+    [InlineData(Locale.De, "2 PM", "14:00")]
+    [InlineData(Locale.Fa, null, "۱۴:۰۰")]
+    public void S21878_an_hour_in_a_sentence_is_a_clock_time_on_the_24_hour_clock(Locale locale, string? twelve, string twentyFour)
+    {
+        Assert.Equal(twelve ?? LocaleFormat.Hour(locale, 14, use24: false), LocaleFormat.HourSaid(locale, 14, use24: false));
+        Assert.Equal(twentyFour, LocaleFormat.HourSaid(locale, 14, use24: true));
+        Assert.Equal(LocaleFormat.Time(locale, new TimeOnly(14, 0), HourCycle.H24), LocaleFormat.HourSaid(locale, 14, use24: true));
+
+        // Without a clock given it is the one in force; no digit is another script's.
+        Assert.Equal(LocaleFormat.HourSaid(locale, 14, LocaleFormat.Uses24Hour(locale)), LocaleFormat.HourSaid(locale, 14));
+        Assert.Equal(locale != Locale.Fa, LocaleFormat.HourSaid(locale, 14, use24: false).Any(char.IsAsciiDigit));
+    }
+
     [Fact]
     public void S1106_twelve_hour_edges_and_single_digit_hours()
     {

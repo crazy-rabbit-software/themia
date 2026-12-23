@@ -175,12 +175,14 @@ public static class LocaleFormat
     /// [S-21878] A full hour as an axis writes it, on the user's clock without its minutes: "08" · "8 AM". 0 to 24; the end of a day is 24 on the
     /// 24-hour clock.
     /// </summary>
-    public static string Hour(Locale locale, int hour)
+    public static string Hour(Locale locale, int hour) => Hour(locale, hour, RegionFormat.Uses24Hour(locale));
+
+    /// <summary>The same on the clock given.</summary>
+    internal static string Hour(Locale locale, int hour, bool use24)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(hour);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(hour, 24);
         var data = LocaleData.For(locale);
-        var use24 = RegionFormat.Uses24Hour(locale);
         if (use24 && hour == 24)
         {
             return Digits(locale, "24");
@@ -189,6 +191,20 @@ public static class LocaleFormat
         // The minutes go with the mark before them ("h:mm a", "HH.mm").
         var pattern = use24 ? data.Time24 : data.Time12;
         return Render(data, pattern.Remove(pattern.IndexOf("mm", StringComparison.Ordinal) - 1, 3), default, new TimeOnly(hour % 24, 0));
+    }
+
+    /// <summary>
+    /// [S-21878] A full hour inside a sentence: "from 2 PM", as <see cref="Hour"/> writes it, and on the 24-hour clock its clock time, "ab 14:00":
+    /// the bare number would read as a count there. 0 to 24; a day's end is midnight's time.
+    /// </summary>
+    public static string HourSaid(Locale locale, int hour) => HourSaid(locale, hour, RegionFormat.Uses24Hour(locale));
+
+    /// <summary>The same on the clock given.</summary>
+    internal static string HourSaid(Locale locale, int hour, bool use24)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(hour);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(hour, 24);
+        return use24 ? Time(locale, new TimeOnly(hour % 24, 0), HourCycle.H24) : Hour(locale, hour, use24);
     }
 
     /// <summary>
