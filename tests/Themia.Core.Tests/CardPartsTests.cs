@@ -90,6 +90,29 @@ public sealed class CardPartsTests
         Assert.Equal(1, FactRows.Of(row, 160, 46, [100, 32]).Said);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(1.75)]
+    [InlineData(2.25)]
+    public void S21005_a_text_at_a_lines_end_never_passes_it_and_never_loses_room_at_any_scale(double scale)
+    {
+        static bool Whole(double pixels) => Math.Abs(pixels - Math.Round(pixels)) < 0.01;
+        for (var length = 1.0; length <= 200; length++)
+        {
+            var (from, held) = CardPixels.On(388 - length, length, scale, fromEnd: true);
+            Assert.True(from + held <= 388.001 && held >= length - 0.001, $"{length} at {scale}: {from} + {held}");
+            Assert.True(Whole(from * scale) && Whole((from + held) * scale));
+
+            var (at, wide) = CardPixels.On(length, 57, scale, fromEnd: false);
+            Assert.True(at <= length + 0.001 && wide >= 57 - 0.001 && Whole(at * scale) && Whole((at + wide) * scale));
+        }
+
+        // At 150 %: 137 long, asked to end on 388 (582 pixels), which the layout's own rounding ended on 583.
+        Assert.Equal(388, CardPixels.On(251, 137, 1.5, fromEnd: true).Start + CardPixels.On(251, 137, 1.5, fromEnd: true).Length, 6);
+    }
+
     [Fact]
     public void S21003_the_bar_is_60_from_260_on_and_short_only_where_no_figure_stands()
     {
