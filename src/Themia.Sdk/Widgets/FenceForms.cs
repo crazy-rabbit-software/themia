@@ -39,6 +39,9 @@ public static class FenceForms
     /// <summary>A box put on whole device pixels may stand a hair short of its icon boxes, as <see cref="FenceGrid"/>'s own fit forgives.</summary>
     private const double Slack = 0.99;
 
+    /// <summary>The narrowest title bar worth a column of icon boxes under it: one Medium box. A narrower one has no room for the name.</summary>
+    private const double TitledLeast = 80;
+
     /// <summary>
     /// The form of <paramref name="fence"/> in a box of <paramref name="width"/> by <paramref name="height"/>, its title bar
     /// <paramref name="title"/> tall (none while hidden) and its icon box <paramref name="box"/>, all in DIPs. Rolled up it is its title bar.
@@ -67,7 +70,7 @@ public static class FenceForms
         var across = BoxLeast(fence, box);
         if (title > 0)
         {
-            yield return (FenceForm.Titled, OneSize.Need(5, across, (title + box.Height) * Slack));
+            yield return (FenceForm.Titled, OneSize.Need(5, Math.Max(across, TitledLeast), (title + box.Height) * Slack));
             yield return (FenceForm.TitledMarks, MarkForms.Titled(4, title * Slack, title * Slack));
         }
         else

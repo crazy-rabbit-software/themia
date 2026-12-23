@@ -28,6 +28,10 @@ public sealed class FenceFormsTests
         => Assert.Equal(form, FenceForms.Fit(new FenceFake(), w, h, 30, Box));
 
     [Fact]
+    public void S20844_a_column_of_small_boxes_without_room_for_the_name_is_the_icons()
+        => Assert.Equal(FenceForm.Marks, FenceForms.Fit(new FenceFake(), 60, 160, 30, new SizeDip(60, 90)));
+
+    [Fact]
     public void S20844_a_rolled_up_fence_is_its_title_bar_whatever_its_box()
     {
         var up = new FenceFake();
