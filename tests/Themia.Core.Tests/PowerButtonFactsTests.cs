@@ -44,7 +44,7 @@ public sealed class PowerButtonFactsTests
         {
             Assert.Contains(Formatting.Duration(locale, TimeSpan.FromMinutes(221)), Assert.Single(Card(PowerAction.Sleep, locale: locale).Facts.Rows).Values[0].Text);
             Assert.Contains(LocaleFormat.Percent(locale, 78), Assert.Single(Card(PowerAction.Sleep, locale: locale).Facts.Rows).Values[1].Text);
-            Assert.Equal(CpuRules.Uptime(locale, All.Uptime!.Value), Card(PowerAction.Shutdown, locale: locale).Facts.Rows[1].Values[0].Text);
+            Assert.Equal(Formatting.Duration(locale, All.Uptime!.Value, 2), Card(PowerAction.Shutdown, locale: locale).Facts.Rows[1].Values[0].Text);
         }
 
         // Nothing plays: the next row moves up. No battery: no row.

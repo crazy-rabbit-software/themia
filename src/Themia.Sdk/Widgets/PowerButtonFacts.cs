@@ -117,7 +117,7 @@ public static class PowerButtonFacts
 
         if (NeedsUptime(action) && feeds.Uptime is { } up)
         {
-            rows.Add(new FactRow(Strings.Get(locale, Str.WidgetsC_Power_RunningFor), FactValue.Plain(CpuRules.Uptime(locale, up))));
+            rows.Add(new FactRow(Strings.Get(locale, Str.WidgetsC_Power_RunningFor), FactValue.Plain(Formatting.Duration(locale, up, 2))));
         }
 
         if (NeedsBattery(action) && feeds.Battery is { HasBattery: true, Percent: { } percent } battery)
