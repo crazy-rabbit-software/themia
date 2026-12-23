@@ -173,7 +173,9 @@ public sealed class TextFormsTests
     public void S20766_a_long_text_does_not_jump_from_large_and_cut_to_small_and_whole()
     {
         var measure = Of(Long + " " + Long + " " + Long, under: true) with { Natural = (285, 124) };
-        Assert.Equal((1.0, true), (TextForms.Fit(measure, 285, 124).Scale, TextForms.Fit(measure, 285, 124).Form.Cuts));
+        // Its own card's three lines fill it, as a quote that is whole there does.
+        var own = TextForms.Fit(measure, 285, 124);
+        Assert.Equal((100 / 92.0, true, 3), (own.Scale, own.Form.Cuts, own.Lines));
         var last = 1.0;
         for (var height = 124.0; height >= 40; height--)
         {
@@ -182,6 +184,23 @@ public sealed class TextFormsTests
             Assert.InRange(plan.Scale, last - 0.03, last + 0.001);
             last = plan.Scale;
         }
+    }
+
+    /// <summary>[S-20761] A text cut by its lines ends at a whole word that stands there with the ellipsis, never inside one.</summary>
+    [Theory]
+    [InlineData("The weather where the family lives", 1, 80, "The\u2026")]
+    [InlineData("The weather where the family lives", 2, 80, "The weather\u2026")]
+    [InlineData("Well, now then", 1, 50, "Well\u2026")]
+    [InlineData("Weather", 1, 40, "")]
+    public void S20761_a_cut_ends_at_a_word_that_stands_with_the_ellipsis(string text, int lines, double width, string drawn)
+        => Assert.Equal(drawn, TextFill.Cut(text, words => Wrap(words, width).Lines <= lines, last => last.Length * Letter <= width));
+
+    /// <summary>[S-20761] A long narrow column whose words would stand in it only under the floor says its line turned, not its first word cut.</summary>
+    [Fact]
+    public void S20761_a_column_too_narrow_to_read_its_words_upright_turns_the_line_whole()
+    {
+        var measure = Of("The weather where we live") with { Inset = FormGrowth.NoInset };
+        Assert.Equal(TextShape.Turned, TextForms.Fit(measure, 28, 190).Form.Shape);
     }
 
     [Theory]
