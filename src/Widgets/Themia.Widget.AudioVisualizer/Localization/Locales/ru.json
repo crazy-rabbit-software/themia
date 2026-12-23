@@ -1,11 +1,10 @@
 {
   "styles.audioVisualizer.bars": "Столбцы",
-  "styles.audioVisualizer.desc": "То, что играет этот ПК, — столбцами, волной или линией",
+  "styles.audioVisualizer.desc": "То, что играет этот ПК, — волной, столбцами или кольцом",
   "styles.audioVisualizer.label": "Аудиовизуализатор",
-  "styles.audioVisualizer.led": "LED",
-  "styles.audioVisualizer.mirrored": "Зеркально",
-  "styles.audioVisualizer.radial": "Круг",
+  "styles.audioVisualizer.quiet": "Тихо",
+  "styles.audioVisualizer.ring": "Кольцо",
+  "styles.audioVisualizer.showPlaying": "Что играет",
   "styles.audioVisualizer.wave": "Волна",
-  "styles.audioVisualizer.waveform": "Осциллограмма",
   "widgetsC.visualizer.unavailable": "Аудиовыход недоступен"
 }

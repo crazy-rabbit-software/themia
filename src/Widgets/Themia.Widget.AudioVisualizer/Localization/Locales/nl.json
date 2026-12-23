@@ -1,11 +1,10 @@
 {
   "styles.audioVisualizer.bars": "Balken",
-  "styles.audioVisualizer.desc": "Wat deze pc afspeelt, als balken, een golf of een lijn",
+  "styles.audioVisualizer.desc": "Wat deze pc afspeelt, als een golf, balken of een ring",
   "styles.audioVisualizer.label": "Audiovisualisatie",
-  "styles.audioVisualizer.led": "LED",
-  "styles.audioVisualizer.mirrored": "Gespiegeld",
-  "styles.audioVisualizer.radial": "Rond",
+  "styles.audioVisualizer.quiet": "Stil",
+  "styles.audioVisualizer.ring": "Ring",
+  "styles.audioVisualizer.showPlaying": "Wat er speelt",
   "styles.audioVisualizer.wave": "Golf",
-  "styles.audioVisualizer.waveform": "Golfvorm",
   "widgetsC.visualizer.unavailable": "Audio-uitvoer niet beschikbaar"
 }

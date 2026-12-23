@@ -1,11 +1,10 @@
 {
   "styles.audioVisualizer.bars": "أشرطة",
-  "styles.audioVisualizer.desc": "ما يشغّله هذا الكمبيوتر، كأشرطة أو موجة أو خط",
+  "styles.audioVisualizer.desc": "ما يشغّله هذا الكمبيوتر، كموجة أو أشرطة أو حلقة",
   "styles.audioVisualizer.label": "مؤثرات الصوت المرئية",
-  "styles.audioVisualizer.led": "LED",
-  "styles.audioVisualizer.mirrored": "معكوس",
-  "styles.audioVisualizer.radial": "دائري",
+  "styles.audioVisualizer.quiet": "هدوء",
+  "styles.audioVisualizer.ring": "حلقة",
+  "styles.audioVisualizer.showPlaying": "ما يتم تشغيله",
   "styles.audioVisualizer.wave": "موجة",
-  "styles.audioVisualizer.waveform": "شكل الموجة",
   "widgetsC.visualizer.unavailable": "إخراج الصوت غير متاح"
 }

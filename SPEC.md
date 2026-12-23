@@ -861,7 +861,7 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   is simply not there (Bluetooth devices, notifications, removable drives, a drive not connected:
   their own states stay), and the properties menu (its options stay hidden where they change nothing).
   As built: Brightness [S-4445], Volume (the face kept with "--", WR-48), Mixer (the message base since [S-19762]), Battery details and GPU
-  details ([S-1942]), GPU [S-433], Audio visualizer [S-3206], the quick-setting toggles ([S-3904]: their
+  details ([S-1942]), GPU [S-433], Audio visualizer [S-14265], the quick-setting toggles ([S-3904]: their
   own item in its disabled state) and the power buttons (already so). The Battery is a device item: no battery is its
   line saying so, no reading ([S-17182]).
 - **[S-1941]** What the content stands at (`Unavailable`): a level part (a slider's thumb, a battery's
@@ -4665,7 +4665,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
 - **[S-3710]** While the selection is dragged or a widget resized, the selection's page does not stand:
   an open one closes as the move starts, and the page opens where the widgets land ([S-2343]).
 - **[S-3711]** *(Retired by [S-12480]: no kind has a header.)* Some kinds can never have a header (`WidgetInstance.CanHaveHeader`): the thirteen
-  quick-setting toggles ([S-3901]) and all six audio visualizer designs ([S-3200], [S-3212]). For a selection holding one, the strip has no Header line at all
+  quick-setting toggles ([S-3901]) and every audio visualizer style ([S-3200]). For a selection holding one, the strip has no Header line at all
   (no positions, and such a widget's title is shown nowhere, so it has no title box either) and
   shows only what every selected widget can take; `SetHeader`
   never reaches one; it is created headerless; load validation takes a header off it and says so;
@@ -13178,7 +13178,7 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
 
 ## Audio visualizer (VISUALIZER)
 
-- [S-3200], [S-3205], [S-3206], [S-3207], [S-3211], [S-3212], [S-3213], [S-3216], [S-3217]: moved with the Audio visualizer widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.AudioVisualizer/`).
+- [S-3200], [S-3207], [S-3211], [S-3217]: moved with the Audio visualizer widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.AudioVisualizer/`).
 - **[S-3201]** The analyser (was [S-1470]): WASAPI loopback of the default render endpoint
   (console role), mixed to mono, Hann-windowed 1024-point FFT, 24 log bands from bin 1 to Nyquist,
   sqrt compression ×3.5, clamped 0..1 — the original's. Float32/Int16/Int32 mix formats; anything

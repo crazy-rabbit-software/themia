@@ -7,155 +7,329 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Parts;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
-using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
-using Themia.Sdk;
 using Themia.Widget.AudioVisualizer;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-3200] [S-3216] The audio visualizer: the spectrum of whatever the PC is playing, and nothing
-/// else, in the style its config names; one view and one drawing (<see cref="SpectrumCanvas"/>) for all six.
-/// [S-3212] The waveform style draws the frame's trace instead of its bands; it holds the same capture.
-/// [S-6005] A style change swaps the drawing for one of the new style; the capture stays held.
+/// [S-3200] The audio visualizer: what plays and how it sounds. The words and the graph stand where
+/// <see cref="VisualizerArrangement"/> puts them; the graph is <see cref="SpectrumCanvas"/>, one a style.
 /// <para>
-/// The bars come from the one shared loopback capture (the host's, <see cref="IAudioCapture"/>, [S-3203]),
-/// held exactly while this tile can be seen: attached, in the tree, not a preview. Game mode
-/// detaches every widget, so it lets go too. In silence the bars rest on a flat baseline
-/// ([S-3206]); a device the capture cannot reach keeps that baseline, disabled, and says so in the compact
-/// line over it ([S-3204], [S-14265]).
+/// The bands come from the host's one shared loopback capture (<see cref="IAudioCapture"/>, [S-3203]), held exactly while
+/// this card can be seen: attached, in the tree, not a preview. What is playing comes from Windows' media session and, without
+/// a track, the output's name, both held only while the words are on ([S-21336], [S-21337]). After a while without a sound the card
+/// says so in place of both ([S-21338]); an output that cannot be captured is the message ([S-14265]).
 /// </para>
 /// </summary>
-internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetInset
+internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware
 {
-    /// <summary>[S-20056] The spectrum is the card's box, its first and last band whole.</summary>
-    public ContentInset Inset => ContentInset.None;
-
-    /// <summary>[S-5700] It owns its top edge: the spectrum is drawn to the card's edges.</summary>
-    public bool OwnsTopEdge => true;
-
     private const string Scope = "visualizer";
 
-    private AudioVisualizerStyle _style;
-    private SpectrumCanvas _bars;
+    /// <summary>[S-21333] The words and the graph keep their own distances from the card's edges, on every ground.</summary>
+    public ContentInset Inset => ContentInset.None;
+
+    /// <summary>[S-5700] It owns its top edge: a wave runs to the card's edges.</summary>
+    public bool OwnsTopEdge => true;
+
+    private readonly Canvas _canvas = new();
+    private readonly TextBlock _title = Family.Text(FamilyType.BodyStrong);
+    private readonly TextBlock _artist = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
+    private readonly TextBlock _quiet = Family.Text(FamilyType.Caption, ColourRole.TextTertiary);
+    private readonly Border _line = new() { Background = Family.Brush(ColourRole.TextTertiary), Width = FamilySpace.S3, Height = FamilyShape.Stroke, CornerRadius = Family.Round(FamilySpace.S3, FamilyShape.Stroke) };
+
+    /// <summary>[S-14265] Why there is no spectrum (no output to listen to), in place of the face.</summary>
+    private readonly MessageView _why = new() { Margin = default, IsHitTestVisible = false };
+
+    private readonly IAudioCapture _capture;
+    private readonly NowPlayingFeed _track;
+    private readonly AudioFeed _output;
+    private readonly DispatcherQueueTimer _silence;
+
+    private AudioVisualizerConfig _config = new();
+    private SpectrumCanvas _graph = new(AudioVisualizerStyle.Wave);
+    private AudioVisualizerStyle _drawn = AudioVisualizerStyle.Wave;
     private WidgetArea _area;
-    private bool _available = true;
+    private WidgetGround _ground;
+    private VisualizerWords? _words;
+    private string? _outputName;
 
-    /// <summary>
-    /// [S-14265] [S-18670] Why the spectrum cannot be drawn (no output to listen to): the message in the problem tone in place
-    /// of the plot (owner, 2026-12-10, WR-44: "it should show a separate base design of the error message").
-    /// </summary>
-    private readonly MessageView _why = new();
-
-    /// <summary>The newest frame drawn, so a new style's drawing starts from it rather than from nothing.</summary>
+    /// <summary>The newest frame, so a new size or style starts from it rather than from nothing.</summary>
     private AudioFrame? _last;
 
-    private DispatcherQueue? _queue;
-    private readonly IAudioCapture _capture;
+    /// <summary>When a sound was last heard, in the PC's running time.</summary>
+    private TimeSpan _heardAt;
+
+    private VisualizerPhase _phase;
+    private bool _available = true;
+
     private IDisposable? _loopback;
     private AudioFrame? _pending;
     private int _drawQueued;
     private bool _detached = true;
     private bool _preview;
+    private bool _following;
 
     public AudioVisualizerView(IWidgetHost host)
     {
+        ArgumentNullException.ThrowIfNull(host);
         _capture = host.Loopback;
-        _style = AudioVisualizerStyle.Bars;
-        _bars = new SpectrumCanvas(_style, available: true);
+        _track = new NowPlayingFeed(host.Media, SayWhat);
+        _output = new AudioFeed(host.Audio, OnOutput);
+        _silence = DispatcherQueue.CreateTimer();
+        _silence.IsRepeating = false;
 
-        // [S-1113] A spectrum is an axis (low to high), not text: left to right in every language.
-        FlowDirection = Microsoft.UI.Xaml.FlowDirection.LeftToRight;
-
-        Children.Add(_bars);
-
-        // [S-14265] It owns its top edge: the message is laid in its whole box.
-        _why.Margin = default;
-        _why.IsHitTestVisible = false;
+        _canvas.Children.Add(_graph);
+        _canvas.Children.Add(_title);
+        _canvas.Children.Add(_artist);
+        _canvas.Children.Add(_quiet);
+        _canvas.Children.Add(_line);
+        Children.Add(_canvas);
         _why.Hide();
         Children.Add(_why);
 
-        Loaded += (_, _) => SyncCapture();
-        Unloaded += (_, _) => SyncCapture();
+        Loaded += (_, _) => Sync();
+        Unloaded += (_, _) => Sync();
     }
+
+    private static TimeSpan Clock => TimeSpan.FromMilliseconds(Environment.TickCount64);
+
+    /// <summary>Whether a sound came within the last frames: a gap between two is a frame's fall, not silence.</summary>
+    private bool Sounding => _last is { } frame && VisualizerSound.Heard(frame.Bands);
 
     public void Bind(IWidgetSurface surface)
     {
         ArgumentNullException.ThrowIfNull(surface);
         _preview = surface.IsPreview;
-        SyncCapture();
+        Sync();
     }
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _detached = false;
-        _queue = DispatcherQueue;
+        _silence.Tick -= OnSilence;
+        _silence.Tick += OnSilence;
         ApplyConfig(config);
-        SyncCapture();
     }
 
-    /// <summary>[S-3216] [S-6005] The style is the only setting: a new one replaces the drawing, laid out for the tile at once.</summary>
     public void ApplyConfig(WidgetConfig config)
     {
-        var style = (config as AudioVisualizerConfig)?.Style ?? AudioVisualizerStyle.Bars;
-        if (style == _style)
+        _config = config as AudioVisualizerConfig ?? new AudioVisualizerConfig();
+        if (_config.Style != _drawn)
         {
-            return;
+            // [S-6005] Another style is another drawing, laid at once from the newest frame; the capture stays held.
+            _drawn = _config.Style;
+            var next = new SpectrumCanvas(_drawn);
+            _canvas.Children[_canvas.Children.IndexOf(_graph)] = next;
+            _graph = next;
         }
 
-        _style = style;
-        Redraw();
-    }
-
-    /// <summary>A new drawing for the style and the availability, laid out for the tile at once, from the newest frame.</summary>
-    private void Redraw()
-    {
-        // [S-14265] Unavailable, the message stands in the spectrum's place.
-        var next = new SpectrumCanvas(_style, _available) { Visibility = _available ? Visibility.Visible : Visibility.Collapsed };
-        Children[Children.IndexOf(_bars)] = next;
-        _bars = next;
-        _bars.Arrange(VisualizerLayout.Plan(_area, _style));
-
-        if (_available && _last is { } frame)
-        {
-            _bars.SetFrame(frame);
-        }
+        Sync();
+        Lay();
     }
 
     public void ApplySize(WidgetArea area)
     {
         _area = area;
-        _bars.Arrange(VisualizerLayout.Plan(area, _style));
-
-        // [S-20870] Another width, another count of bars: the newest frame is grouped for it at once.
-        if (_available && _last is { } frame)
-        {
-            _bars.SetFrame(frame);
-        }
+        Lay();
     }
 
-    /// <summary>
-    /// [S-3203] Hold the capture while the bars can be seen, and let it go otherwise; the last tile
-    /// to let go stops the capture thread.
-    /// </summary>
-    private void SyncCapture()
+    public void ApplyGround(WidgetGround ground)
     {
-        var wanted = !_detached && !_preview && IsLoaded;
+        _ground = ground;
+        Lay();
+    }
 
-        if (wanted && _loopback is null)
+    /// <summary>Put every part where the arrangement says, in the phase the sound is in.</summary>
+    private void Lay()
+    {
+        if (!_area.IsMeasured)
         {
+            return;
+        }
+
+        var quiet = _phase == VisualizerPhase.Quiet;
+        _canvas.Visibility = Shown(_available);
+        _graph.Visibility = Shown(!quiet);
+        if (quiet)
+        {
+            _title.Visibility = _artist.Visibility = Visibility.Collapsed;
+            LayQuiet();
+            return;
+        }
+
+        _quiet.Visibility = _line.Visibility = Visibility.Collapsed;
+        var face = VisualizerArrangement.For(_config.Style, _area.Width, _area.Height, PartRules.Shows(_config, VisualizerPart.Playing) && _words is not null);
+        SetLeft(_graph, face.Graph);
+        _graph.Lay(face, _last?.Bands ?? []);
+        LayWords(face);
+    }
+
+    private void LayWords(VisualizerFace face)
+    {
+        _title.Visibility = Shown(face.Title.Shown);
+        _artist.Visibility = Shown(face.Artist.Shown);
+        if (!face.Title.Shown || _words is not { } words)
+        {
+            return;
+        }
+
+        Family.Step(_title, face.TitleStep);
+        Family.Step(_artist, face.ArtistStep);
+        _title.Text = words.Title;
+        _artist.Text = face.Album ? words.ArtistAndAlbum : words.Artist;
+        var room = face.Artist.Width;
+        if (face.Album && WidthOf(_artist) > room)
+        {
+            // The album only where it stands whole beside the artist.
+            _artist.Text = words.Artist;
+        }
+
+        var title = face.Title;
+        if (face.OneLine)
+        {
+            // One line: the artist at its right end, at most half of it, the name the rest.
+            room = Math.Min(WidthOf(_artist), Math.Floor(room / 2));
+            _artist.Visibility = Shown(room > 0);
+            title = title with { Width = title.Width - (room > 0 ? room + FamilySpace.ColumnGap : 0) };
+        }
+
+        Place(_title, title);
+        Place(_artist, face.Artist with { X = face.Artist.Right - room, Width = room, Y = face.OneLine ? Math.Floor(title.Y + ((title.Height - face.ArtistStep.LineHeight) / 2)) : face.Artist.Y });
+    }
+
+    /// <summary>[S-21338] Silence: a few quiet words, a line where none stand, and nothing at all on the wallpaper.</summary>
+    private void LayQuiet()
+    {
+        var says = VisualizerArrangement.Quiet(_area.Width, _area.Height);
+        var inset = VisualizerArrangement.Inset(_area.Width, _area.Height);
+        var room = Math.Max(0, _area.Width - (2 * inset));
+        _quiet.Text = says == VisualizerQuiet.Sentence ? Str.WidgetsB_Music_Idle.Text() : AudioVisualizerStr.Styles_AudioVisualizer_Quiet.Text();
+        if (says == VisualizerQuiet.Word && WidthOf(_quiet) > room)
+        {
+            says = VisualizerQuiet.Line;
+        }
+
+        else if (says == VisualizerQuiet.Sentence && WidthOf(_quiet) > room)
+        {
+            _quiet.Text = AudioVisualizerStr.Styles_AudioVisualizer_Quiet.Text();
+        }
+
+        var seen = _ground != WidgetGround.Transparent;
+        _quiet.Visibility = Shown(seen && says != VisualizerQuiet.Line);
+        _line.Visibility = Shown(seen && says == VisualizerQuiet.Line);
+        var top = says == VisualizerQuiet.Sentence ? VisualizerArrangement.QuietTop(_area.Height) : Math.Floor((_area.Height - FamilyType.Caption.LineHeight) / 2);
+        _quiet.TextAlignment = says == VisualizerQuiet.Word ? TextAlignment.Center : TextAlignment.Start;
+        Place(_quiet, new VisualizerBox(inset, top, room, FamilyType.Caption.LineHeight));
+        Canvas.SetLeft(_line, Math.Floor((_area.Width - _line.Width) / 2));
+        Canvas.SetTop(_line, Math.Floor((_area.Height - _line.Height) / 2));
+    }
+
+    private static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
+
+    private static double WidthOf(TextBlock text)
+    {
+        if (text.Text.Length == 0)
+        {
+            return 0;
+        }
+
+        text.Width = double.NaN;
+        var was = text.Visibility;
+        text.Visibility = Visibility.Visible;
+        text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        text.Visibility = was;
+        return Math.Ceiling(text.DesiredSize.Width);
+    }
+
+    private static void Place(TextBlock text, VisualizerBox box)
+    {
+        text.Width = Math.Max(0, box.Width);
+        SetLeft(text, box);
+    }
+
+    private static void SetLeft(UIElement part, VisualizerBox box)
+    {
+        Canvas.SetLeft(part, box.X);
+        Canvas.SetTop(part, box.Y);
+    }
+
+    // ---- what is held -------------------------------------------------------------------------------
+
+    /// <summary>
+    /// [S-3203] [S-21336] Hold the capture while the card can be seen, and what is playing while it is also asked for; let go of
+    /// both otherwise. The last visualizer to let go stops the capture thread. A preview holds neither.
+    /// </summary>
+    private void Sync()
+    {
+        var seen = !_detached && !_preview && IsLoaded;
+        if (seen && _loopback is null)
+        {
+            _heardAt = Clock - (VisualizerSound.QuietAfter - VisualizerSound.FirstWait);
+            Wait();
             _loopback = _capture.Subscribe(OnFrame, OnAvailability);
         }
-        else if (!wanted && _loopback is not null)
+        else if (!seen && _loopback is not null)
         {
             _loopback.Dispose();
             _loopback = null;
             _last = null;
-            _bars.Clear();
+            _silence.Stop();
+        }
+
+        Follow(seen && PartRules.Shows(_config, VisualizerPart.Playing));
+    }
+
+    private void Follow(bool wanted)
+    {
+        if (wanted == _following)
+        {
+            return;
+        }
+
+        _following = wanted;
+        if (wanted)
+        {
+            _track.Attach(DispatcherQueue);
+            _track.Reload();
+            _output.Want(new AudioWant(null, Sessions: false));
+            return;
+        }
+
+        _track.Dispose();
+        _output.Dispose();
+        _outputName = null;
+        _words = null;
+    }
+
+    private void OnOutput(AudioSnapshot snapshot)
+    {
+        if (snapshot.Output?.Name is var name && name != _outputName)
+        {
+            _outputName = name;
+            SayWhat();
+        }
+    }
+
+    /// <summary>[S-21336] [S-21337] What stands beside the graph now.</summary>
+    private void SayWhat()
+    {
+        if (!_following)
+        {
+            return;
+        }
+
+        var next = VisualizerSound.Words(_track.Now, _outputName, Str.WidgetsB_Mixer_Detail_Playing.Text(), Sounding, _words);
+        if (next != _words)
+        {
+            _words = next;
+            Lay();
         }
     }
 
@@ -163,8 +337,7 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
     private void OnFrame(AudioFrame frame)
     {
         Volatile.Write(ref _pending, frame);
-
-        if (Interlocked.Exchange(ref _drawQueued, 1) == 0 && _queue?.TryEnqueue(DrawFrame) != true)
+        if (Interlocked.Exchange(ref _drawQueued, 1) == 0 && !DispatcherQueue.TryEnqueue(DrawFrame))
         {
             Interlocked.Exchange(ref _drawQueued, 0);
         }
@@ -173,27 +346,77 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
     private void DrawFrame()
     {
         Interlocked.Exchange(ref _drawQueued, 0);
-
-        if (_loopback is not null && Volatile.Read(ref _pending) is { } frame)
+        if (_loopback is null || Volatile.Read(ref _pending) is not { } frame)
         {
-            _last = frame;
-            _bars.SetFrame(frame);
+            return;
+        }
+
+        var was = Sounding;
+        _last = frame;
+        if (Sounding)
+        {
+            _heardAt = Clock;
+            Turn(VisualizerPhase.Sounding);
+            Wait();
+        }
+
+        _graph.Draw(frame.Bands);
+        if (was != Sounding)
+        {
+            // A player that stopped keeps its track until the card is quiet; one that starts without a track says so now.
+            SayWhat();
+        }
+    }
+
+    /// <summary>[S-21338] Look again when the card would turn quiet; frames that come meanwhile do not touch the timer.</summary>
+    private void Wait()
+    {
+        if (_silence.IsRunning)
+        {
+            return;
+        }
+
+        var left = VisualizerSound.QuietAfter - (Clock - _heardAt);
+        _silence.Interval = left > TimeSpan.Zero ? left : TimeSpan.FromMilliseconds(Spectrum.FrameMs);
+        _silence.Start();
+    }
+
+    private void OnSilence(DispatcherQueueTimer sender, object args)
+    {
+        if (_loopback is null)
+        {
+            return;
+        }
+
+        if (VisualizerSound.Phase(Clock - _heardAt) == VisualizerPhase.Quiet)
+        {
+            Turn(VisualizerPhase.Quiet);
+        }
+        else
+        {
+            Wait();
+        }
+    }
+
+    private void Turn(VisualizerPhase phase)
+    {
+        if (phase != _phase)
+        {
+            _phase = phase;
+            Lay();
         }
     }
 
     /// <summary>On the capture thread: whether the output device can be captured. Drawn on the UI thread.</summary>
     private void OnAvailability(bool available)
     {
-        if (_queue?.TryEnqueue(() => ShowAvailability(available)) != true)
+        if (!DispatcherQueue.TryEnqueue(() => ShowAvailability(available)))
         {
             Log.Debug(Scope, "an availability change arrived with no dispatcher to draw it on");
         }
     }
 
-    /// <summary>
-    /// [S-3204] [S-1940] While the device cannot be reached: the idle baseline in the disabled fill, the
-    /// reason on hover; the spectrum comes back in the accent when the worker reaches it.
-    /// </summary>
+    /// <summary>[S-3204] [S-14265] While the device cannot be reached: the reason in place of the face, until the worker reaches it.</summary>
     private void ShowAvailability(bool available)
     {
         if (_detached)
@@ -201,11 +424,7 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
             return;
         }
 
-        if (!available)
-        {
-            _last = null;
-        }
-
+        _available = available;
         var reason = available ? null : AudioVisualizerStr.WidgetsC_Visualizer_Unavailable.Text();
         UnavailableLook.Say(this, reason);
         if (reason is null)
@@ -214,27 +433,17 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         }
         else
         {
+            _last = null;
             _why.Show(StatusKind.Problem, Glyphs.Visualizer, reason);
         }
 
-        _bars.Visibility = reason is null ? Visibility.Visible : Visibility.Collapsed;
-
-        if (available != _available)
-        {
-            _available = available;
-            Redraw();
-        }
-
-        if (!available)
-        {
-            _bars.Clear();
-        }
+        Lay();
     }
 
     public void Detach()
     {
         _detached = true;
-        SyncCapture();
-        _queue = null;
+        _silence.Tick -= OnSilence;
+        Sync();
     }
 }

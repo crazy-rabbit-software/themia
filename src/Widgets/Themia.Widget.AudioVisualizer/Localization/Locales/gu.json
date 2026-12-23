@@ -1,11 +1,10 @@
 {
   "styles.audioVisualizer.bars": "બાર",
-  "styles.audioVisualizer.desc": "આ પીસી જે વગાડે છે તે બાર, તરંગ અથવા રેખા તરીકે",
+  "styles.audioVisualizer.desc": "આ પીસી જે વગાડે છે તે તરંગ, બાર અથવા વલય તરીકે",
   "styles.audioVisualizer.label": "ઑડિયો વિઝ્યુઅલાઇઝર",
-  "styles.audioVisualizer.led": "LED",
-  "styles.audioVisualizer.mirrored": "પ્રતિબિંબિત",
-  "styles.audioVisualizer.radial": "વર્તુળાકાર",
+  "styles.audioVisualizer.quiet": "શાંત",
+  "styles.audioVisualizer.ring": "વલય",
+  "styles.audioVisualizer.showPlaying": "શું વાગી રહ્યું છે",
   "styles.audioVisualizer.wave": "તરંગ",
-  "styles.audioVisualizer.waveform": "તરંગ સ્વરૂપ",
   "widgetsC.visualizer.unavailable": "ઑડિયો આઉટપુટ અનુપલબ્ધ"
 }

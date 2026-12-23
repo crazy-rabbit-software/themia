@@ -3,33 +3,32 @@ using Themia.Core.Widgets;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11850] [S-3207] The visualizer's sample: a picture cannot capture the PC's sound, so it draws a
-/// still, synthetic spectrum (bass high, falling towards the treble with some unevenness).
+/// [S-11850] [S-3207] The visualizer's sample: a picture cannot capture the PC's sound and never shows what this PC plays, so it
+/// draws a still, made-up spectrum (the bass high, falling unevenly towards the treble) beside the renders' one track.
 /// </summary>
 internal sealed partial class AudioVisualizerView : IWidgetSample
 {
+    /// <summary>The sample's bands, low to high.</summary>
+    private static readonly float[] SampleBands =
+    [
+        0.72f, 0.86f, 0.94f, 0.80f, 0.70f, 0.78f, 0.84f, 0.66f, 0.56f, 0.64f, 0.70f, 0.58f,
+        0.46f, 0.50f, 0.60f, 0.52f, 0.38f, 0.36f, 0.46f, 0.42f, 0.28f, 0.24f, 0.32f, 0.22f,
+    ];
+
     public Task ShowSampleAsync()
     {
-        var bands = new float[Spectrum.Bands];
-        for (var i = 0; i < bands.Length; i++)
-        {
-            var t = i / (double)(bands.Length - 1);
-            var shape = 0.88 - (0.55 * t) + (0.14 * Math.Sin(i * 1.7)) + (0.06 * Math.Cos(i * 4.3));
-            bands[i] = (float)Math.Clamp(shape, 0.05, 1);
-        }
-
-        // [S-3212] The waveform's still: a voice-like sum of three partials, louder at the start.
-        var trace = new float[Oscilloscope.Points];
-        for (var i = 0; i < trace.Length; i++)
-        {
-            var t = i / (double)trace.Length;
-            var wave = (0.55 * Math.Sin(2 * Math.PI * 3 * t)) + (0.25 * Math.Sin(2 * Math.PI * 7 * t + 0.6)) + (0.12 * Math.Sin(2 * Math.PI * 17 * t));
-            trace[i] = (float)Math.Clamp(wave * (1.1 - (0.4 * t)), -1, 1);
-        }
-
-        ShowAvailability(available: true);
-        _last = new AudioFrame(bands, trace);
-        _bars.SetFrame(_last);
+        var track = NowPlayingFeed.SampleTrack(DateTimeOffset.UtcNow);
+        ShowStill(new VisualizerWords(track.Title!, track.Artist!, track.Album!), VisualizerPhase.Sounding, SampleBands);
         return Task.CompletedTask;
+    }
+
+    /// <summary>One still moment: <paramref name="words"/> beside <paramref name="bands"/>, in <paramref name="phase"/>.</summary>
+    private void ShowStill(VisualizerWords? words, VisualizerPhase phase, float[] bands)
+    {
+        ShowAvailability(available: true);
+        _words = words;
+        _last = new AudioFrame(bands);
+        _phase = phase;
+        Lay();
     }
 }
