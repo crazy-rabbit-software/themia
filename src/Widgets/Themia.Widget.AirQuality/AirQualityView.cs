@@ -1,154 +1,176 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Services;
 using Themia.App.Services.Web;
 using Themia.App.Shell;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
-using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
-using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Bases.Gauge;
-using Themia.Sdk.WinUI.Bases.Message;
-using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.AirQuality;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11130] The air quality index at a place. Number: one item of the item base (<see cref="ItemFace"/>, as the battery's;
-/// <see cref="AirLayout.Item"/>): the leaf, "Air quality", the band in words, the index with its scale at its end and its share
-/// of the scale as the bar in the band's role ([S-5104]: never green, the colour never the only carrier). Gauge ([S-6170]): the
-/// gauge base (<see cref="GaugeView"/>, [S-17860]): the index on its arc, the kind's name its one line. The pollutants and pollen are the air facts' atom. The answer comes
-/// through the SDK's <see cref="SkyFeed{TWant, T}"/>, the same the air facts read.
+/// [S-21230] [S-21238] The air at a place: what it is like, how long that holds and what follows (<see cref="AirOutlook"/>), in the
+/// weather group's one card (<see cref="AnswerView"/>, <see cref="AirSheet"/>). Two answers: the reading, and the place's air hours,
+/// which the sentence, the peak, the days and the curve come from; without them the card says the reading alone.
 /// </summary>
-internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContextActions, IWidgetAligned, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
+internal sealed partial class AirQualityView : AnswerView
 {
-    /// <summary>[S-20055] The item keeps its sides' inset; [S-20056] the gauge takes its own back.</summary>
-    public ContentInset Inset => _config.Style == AirQualityStyle.Gauge ? ContentInset.None : ContentInset.Rows;
-
-    /// <summary>[S-20056] On its card, or transparent without padding.</summary>
-    public void ApplyGround(WidgetGround ground) => _gauge.ApplyGround(ground);
-
-    /// <summary>[S-12481] The problem glyph ([S-7042]) over the content's top end.</summary>
-    private readonly KitStatus _status;
-
-    /// <summary>[S-11130] The Number style's face: the index as one item.</summary>
-    private readonly ItemFace _face;
-
-    /// <summary>[S-6170] The Gauge style: the gauge base, the index on its arc, the kind's name its one line.</summary>
-    private readonly GaugeView _gauge = new() { Visibility = Visibility.Collapsed };
-
-    /// <summary>WR-47: a real error's message base, in place of the item or the gauge.</summary>
-    private readonly MessageView _message = new();
+    /// <summary>How strong the wash under the quiet line is, of the family's: as the weather beside it.</summary>
+    private const double Faint = 0.375;
 
     private readonly SkyFeed<AirInterest, AirReading> _feed;
+    private readonly SkyFeed<AirHoursInterest, AirHours> _hours;
     private AirQualityConfig _config = new();
+    private AirOutlook? _air;
+
+    /// <summary>The moment the coming hours are counted from: now, or the sample moment in a picture.</summary>
+    private Func<DateTimeOffset> _clock = () => DateTimeOffset.Now;
 
     public AirQualityView(IWidgetHost host)
+        : base(host, static () => AirQualityStr.Online_Air_Label.Text())
     {
-        _status = new KitStatus(host);
         _feed = new(
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Air, host.Weather.Show),
             () => _config.Interest(),
             Render);
-
-        _face = new ItemFace(host) { Visibility = Visibility.Collapsed };
-        _face.List.Alone = true;
-        _gauge.Use(AirLayout.Gauge);
-        Children.Add(_gauge);
-        Children.Add(_face);
-        Children.Add(_message);
-        _status.Place(this);
+        _hours = new(
+            () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.AirHours, host.Weather.Show),
+            () => _config.HoursInterest(OnlineCadence.Air(UpdateCadence.Current)),
+            Render);
+        Face.Graph = Draw;
+        Face.RowMark = Marks;
+        Face.TileFoot = Foot;
     }
 
-    /// <summary>[S-730] Refresh: the network now.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions =>
-        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), _feed.Refresh)] : [];
+    /// <summary>[S-730] Refresh: the network now, both answers.</summary>
+    protected override IReadOnlyList<WidgetAction> Lines =>
+        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), Refresh)] : [];
 
-    public void Attach(Ticker ticker, WidgetConfig config)
+    protected override void Start(Ticker ticker, WidgetConfig config)
     {
-        _config = config as AirQualityConfig ?? new AirQualityConfig();
+        _config = Own(config);
         _feed.Attach(ticker, TimeSpan.FromMinutes(1));
-        ApplyConfig(config);
+        _hours.Attach(ticker, TimeSpan.FromMinutes(1));
     }
 
-    public void ApplyConfig(WidgetConfig config)
+    protected override void Apply(WidgetConfig config)
     {
-        _config = config as AirQualityConfig ?? new AirQualityConfig();
+        _config = Own(config);
+        _hours.Reload();
         _feed.Reload();
     }
 
-    /// <summary>The box: the Number style's item keeps its one size.</summary>
-    public void ApplySize(WidgetArea area) => _face.Size(area);
+    protected override void Stop()
+    {
+        _feed.Detach();
+        _hours.Detach();
+    }
 
-    /// <summary>[S-6583] The gauge at the start, the middle or the end of the card.</summary>
-    public void ApplyAlign(ContentAlign align) => _gauge.Align = align;
+    private static AirQualityConfig Own(WidgetConfig config) => config as AirQualityConfig ?? new AirQualityConfig();
 
-    public void Detach() => _feed.Detach();
-
-    private AirQualityScale InForce => AirQualityRules.Resolve(_config.Scale, _config.Latitude, _config.Longitude);
+    private void Refresh()
+    {
+        _feed.Refresh();
+        _hours.Refresh();
+    }
 
     private void Render()
     {
-        var scale = InForce;
-        var gauge = _config.Style == AirQualityStyle.Gauge;
-
-        // WR-47: a real error with nothing held is the message base in place of the face; WR-48: no index keeps the face, "--".
-        var fault = _feed.Held is null && OnlineParts.ShowFault(_message, _feed.Status, AirQualityModule.Glyph, _feed.Refresh);
-        if (!fault)
+        var scale = AirQualityRules.Resolve(_config.Scale, _config.Latitude, _config.Longitude);
+        if (_feed.Held is not { Value: { } reading } held || AirQualityRules.Index(reading, scale) is not { } index)
         {
-            _message.Hide();
-        }
-
-        _gauge.Visibility = gauge && !fault ? Visibility.Visible : Visibility.Collapsed;
-        _face.Visibility = !gauge && !fault ? Visibility.Visible : Visibility.Collapsed;
-        if (fault)
-        {
-            _status.Clear();
-            ToolTipService.SetToolTip(this, null);
+            // [S-6734] An answer without this index is one with nothing in it.
+            _air = null;
+            ShowNothing(_feed.Held is null ? _feed.Status : FetchStatus.Empty, AirQualityModule.Glyph, Refresh);
             return;
         }
 
-        if (_feed.Held is not { Value: { } air } held || AirQualityRules.Index(air, scale) is not { } index)
+        _air = AirOutlook.Of(scale, index, _hours.Held?.Value, _clock(), TimeZoneInfo.Local);
+        var problems = OnlineParts.Problems(held);
+        var stale = problems.Count > 0 ? AnswerSay.From(Strings.Current, TimeOnly.FromDateTime(held.At.ToLocalTime().DateTime)) : null;
+        var name = AirQualityStr.Online_Air_Label.Text();
+        var said = AirText.Reading(AirText.Band(scale, _air.Band), AirText.Index(index));
+        Show(AirSheet.Of(_air, reading, stale), string.Join('\n', [name, said, AirText.IndexName(scale), .. problems]));
+    }
+
+    // ---- what only the air draws ------------------------------------------------------------------------
+
+    /// <summary>[S-21236] The coming hours: the quiet curve over its wash, a dot at now, the hairline where the fine bands end with the word for what begins there, a tick at each midnight.</summary>
+    private void Draw(AnswerGraph graph)
+    {
+        if (_air is not { } air || AirCurve.Of(air.Scale, air.Hours, graph.Width, graph.Foot) is not { } curve)
         {
-            // [S-6734] Not set up is the card's Set up row; an answer without this index is one with nothing in it.
-            // [S-12813] The face stays in its style: "--", the empty track (or ring), the reason its line.
-            var why = OnlineParts.Caption(_feed.Held is not null ? FetchStatus.Empty : _feed.Status);
-            _status.Clear();
-            var nothing = AirLayout.Nothing(why);
-            ToolTipService.SetToolTip(this, nothing.Tooltip);
-            if (gauge)
+            return;
+        }
+
+        graph.Rule(curve.Limit);
+        graph.Wash(curve.Line, AirCurve.Course, Faint);
+        foreach (var stretch in curve.Stretches)
+        {
+            graph.Line(stretch.Spots, stretch.Role);
+        }
+
+        graph.Dot(curve.Now.X, curve.Now.Y, ColourRole.Accent);
+
+        var word = AirText.Band(air.Scale, AirBand.Third);
+        var wide = Face.Measured(word, AnswerType.Caption);
+        if (graph.Tall && curve.WordSide(graph.Inset, wide) is { } side)
+        {
+            graph.Words(word, side == AnswerAnchor.Start ? 0 : graph.Width, curve.Limit - AnswerType.Caption.LineHeight - AirCurve.WordOver, ColourRole.TextTertiary, side);
+        }
+
+        List<AnswerLabel> labels = [new(0, AnswerSay.Now(Strings.Current), AnswerAnchor.Start, Now: true)];
+        foreach (var (x, day) in curve.Midnights)
+        {
+            graph.Tick(x);
+            var label = LocaleFormat.WeekdayName(Strings.Current, day, NameWidth.Short);
+            if (x + FamilySpace.S1 + Face.Measured(label, AnswerType.Caption) + graph.Inset <= graph.Width)
             {
-                _gauge.Show(new GaugeFill(null, "--", Title: AirQualityStr.Online_Air_Label.Text(), Segments: AirLayout.Bands(scale), ValueRole: ColourRole.TextDisabled) { Mark = AirQualityModule.Glyph });
-                return;
+                labels.Add(new AnswerLabel(x + FamilySpace.S1, label, AnswerAnchor.Start));
             }
-
-            _face.Show(nothing, new ItemDraw([], AirLayout.Shape));
-            return;
         }
 
-        _status.Show(OnlineParts.Problems(held), busy: false);
-        if (!gauge)
+        graph.Axis(labels);
+    }
+
+    /// <summary>[S-21237] The six bands, the current one lit.</summary>
+    private Canvas Marks(double width, double height)
+    {
+        var marks = new Canvas { Width = width, Height = height, FlowDirection = FlowDirection.LeftToRight };
+        if (_air is { } air)
         {
-            var item = AirLayout.Item(scale, index);
-            ToolTipService.SetToolTip(this, item.Tooltip);
-            _face.Show(item, new ItemDraw([], AirLayout.Shape));
-            return;
+            foreach (var (x, wide, lit) in AirMarks.Of(air.Band, width))
+            {
+                var radius = FamilyShape.Round(wide, AirMarks.Height);
+                var mark = new Rectangle { Width = wide, Height = AirMarks.Height, RadiusX = radius, RadiusY = radius, Fill = Family.Brush(lit ?? ColourRole.Track) };
+                Canvas.SetLeft(mark, x);
+                Canvas.SetTop(mark, (height - AirMarks.Height) / 2);
+                marks.Children.Add(mark);
+            }
         }
 
-        ToolTipService.SetToolTip(this, null);
+        return marks;
+    }
 
-        // [S-17860] The kind's name under the index (the owner's exception to [S-12801]), no band's word (WR-36: "there should
-        // not be a second text line like the air quality uses for the "Fair" word"); the place is the group's Header widget's.
-        _gauge.Show(new GaugeFill(
-            AirQualityRules.ScalePosition(scale, index),
-            AirText.Index(index),
-            " " + AirText.ScaleUnit(scale),
-            Title: AirQualityStr.Online_Air_Label.Text(),
-            Segments: AirLayout.Bands(scale)) { Mark = AirQualityModule.Glyph });
+    /// <summary>[S-21237] A tile's foot: the index at the left, its band's marks at the right.</summary>
+    private Grid Foot(double width, double height)
+    {
+        var foot = new Grid { Width = width, Height = height };
+        if (_air is { } air)
+        {
+            foot.Children.Add(AnswerWords.Of(AirText.Index(air.Index), AnswerType.CaptionStrong, ColourRole.TextPrimary));
+            var marks = Marks(AirSheet.TileMarks, height);
+            marks.HorizontalAlignment = HorizontalAlignment.Right;
+            foot.Children.Add(marks);
+        }
+
+        return foot;
     }
 }

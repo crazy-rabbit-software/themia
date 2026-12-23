@@ -15,7 +15,7 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Widget.AirQuality;
 
-/// <summary>[S-11130] The air quality index at a place and its band, as a number or on a gauge. SPEC.md beside this file.</summary>
+/// <summary>[S-21230] Whether the air at a place is fine and how long it stays so. SPEC.md beside this file.</summary>
 public sealed class AirQualityModule : IWidgetModule
 {
     /// <summary>Its glyph, the module's own (U+EC0A, a leaf: air quality and pollen; checked on a rendered sheet of SegoeIcons.ttf).</summary>
@@ -33,7 +33,7 @@ public sealed class AirQualityModule : IWidgetModule
         Description = AirQualityStr.Online_Air_Desc.Local(),
         Glyph = Glyph,
         Sizing = c => AirLayout.Sizing((AirQualityConfig)c),
-        Traits = WidgetTraits.HasItems, // [S-11130] the Number style is one item of the item base
+        Traits = WidgetTraits.None,
         Add = new(AddFolderId.Weather, 0, 4),
     };
 

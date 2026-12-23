@@ -1,0 +1,62 @@
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+
+namespace Themia.Widget.AirQuality;
+
+/// <summary>[S-21234] One fact of the card: its name and its value, the value's wordings longest first.</summary>
+public sealed record AirFact(string Name, IReadOnlyList<string> Values);
+
+/// <summary>
+/// [S-21234] The card's facts, the most useful first: about now (the worst pollen, the UV, the second pollen), the highest index
+/// ahead, each coming day's worst. What the answer does not hold (no pollen outside Europe, no hours) is left out.
+/// </summary>
+public sealed record AirFacts(IReadOnlyList<AirFact> Today, AirFact? Peak, IReadOnlyList<AirFact> Days)
+{
+    /// <summary>The pollen named at most.</summary>
+    private const int MostPollen = 2;
+
+    /// <summary>The peak follows the first pollen and the UV: this many of <see cref="Today"/> stand before it.</summary>
+    private int BeforePeak { get; init; }
+
+    public static AirFacts Of(AirOutlook air, AirReading reading)
+    {
+        ArgumentNullException.ThrowIfNull(air);
+        ArgumentNullException.ThrowIfNull(reading);
+        List<AirFact> pollen = [.. AirQualityRules.Pollen(reading).Take(MostPollen).Select(p => new AirFact(AirText.Pollen(p.Type), [AirText.Level(p.Level)]))];
+        List<AirFact> today = [.. pollen.Take(1)];
+        if (reading.Uv is { } uv)
+        {
+            today.Add(new AirFact(AirQualityStr.Online_Air_Fact_Uv.Text(), [AirText.Uv(uv)]));
+        }
+
+        var before = today.Count;
+        today.AddRange(pollen.Skip(1));
+
+        // Good news, so it comes last: the place has a pollen forecast and it names none.
+        if (pollen.Count == 0 && AirQualityRules.HasPollen(reading))
+        {
+            today.Add(new AirFact(AirQualityStr.Online_Air_Fact_Pollen.Text(), [AirText.Level(PollenLevel.None)]));
+        }
+
+        return new AirFacts(
+            today,
+            air.Highest is { } top ? new AirFact(AirQualityStr.Online_Air_Fact_Highest.Text(), AirText.Highest(air, top)) : null,
+            [.. air.Days.Select(d => new AirFact(AirText.Day(d.Day, air.Now), AirText.Worst(air.Scale, d.Worst)))])
+        {
+            BeforePeak = before,
+        };
+    }
+
+    /// <summary>
+    /// [S-21235] The facts in one, two or three columns, each cut from its foot by the rows a card has: what holds now is the first
+    /// column at every width, the days the second, so a wider card holds all a narrower one does. With no hours, so no days, what
+    /// is known of now is dealt out side by side.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<AirFact>> Columns(int columns)
+    {
+        IReadOnlyList<AirFact> now = [.. Today.Take(BeforePeak), .. Peak is null ? Array.Empty<AirFact>() : [Peak], .. Today.Skip(BeforePeak)];
+        return columns <= 1 ? [now]
+            : Days.Count > 0 ? [now, Days]
+            : [.. Enumerable.Range(0, columns).Select(c => (IReadOnlyList<AirFact>)[.. now.Where((_, i) => i % columns == c)])];
+    }
+}

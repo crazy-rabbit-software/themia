@@ -83,7 +83,14 @@
           "scale": 1,
           "config": {
             "kind": "airQuality",
-            "style": "gauge",
+            "style": "number",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "scale": "Us",
             "latitude": 40.7128,
             "longitude": -74.006,

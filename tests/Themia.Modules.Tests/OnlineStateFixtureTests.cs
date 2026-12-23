@@ -45,7 +45,7 @@ public sealed class OnlineStateFixtureTests
         Assert.Equal((-33.8688, 151.2093, false, ForecastStyle.Curve), (forecast.Latitude, forecast.Longitude, forecast.DrawsPrecipitation, forecast.Style));
 
         var air = Assert.IsType<AirQualityConfig>(configs[2]);
-        Assert.Equal((40.7128, -74.006, AirQualityScale.Us, AirQualityStyle.Gauge), (air.Latitude, air.Longitude, air.Scale, air.Style));
+        Assert.Equal((40.7128, -74.006, AirQualityScale.Us, AirQualityStyle.Number), (air.Latitude, air.Longitude, air.Scale, air.Style));
 
         var rain = Assert.IsType<RainNextHourConfig>(configs[3]);
         Assert.Equal((52.52, 13.405, "Berlin, Land Berlin, Germany"), (rain.Latitude, rain.Longitude, rain.LocationName));

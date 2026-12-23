@@ -2,15 +2,14 @@ using Themia.Core.Model;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
-using Themia.Sdk.Items;
 using Xunit;
 using static Themia.Core.Tests.OnlineReplies;
 
 namespace Themia.Widget.AirQuality.Tests;
 
 /// <summary>
-/// [S-5103]..[S-5107] [S-6170] The air quality widget: the index rules and their roles, both styles'
-/// sizes and the scale's repair.
+/// [S-5103]..[S-5106] [S-21239] The air quality widget: the index rules and their roles, and what a saved widget is
+/// repaired to.
 /// </summary>
 public sealed class AirQualityTests
 {
@@ -95,43 +94,23 @@ public sealed class AirQualityTests
     }
 
     [Fact]
-    public void S5104_the_index_is_primary_while_good_then_caution_then_critical_and_never_green()
+    public void S5104_a_bands_colour_is_the_accent_then_caution_then_critical_and_never_green()
     {
-        // [S-19681] The index's text is the gauge's rule over its bands: primary on a good band, else the band's colour.
-        var bands = AirLayout.Bands(AirQualityScale.European);
-        Assert.Equal(ColourRole.TextPrimary, Themia.Sdk.Bases.Gauge.GaugeSegments.TextRole(bands, 0.1, null));
-        Assert.Equal(ColourRole.Caution, Themia.Sdk.Bases.Gauge.GaugeSegments.TextRole(bands, 0.5, null));
-        Assert.Equal(ColourRole.Critical, Themia.Sdk.Bases.Gauge.GaugeSegments.TextRole(bands, 0.9, null));
         Assert.Equal(ColourRole.Accent, AirQualityRules.ArcRole(AirTone.Good));
         Assert.Equal(ColourRole.Caution, AirQualityRules.ArcRole(AirTone.Caution));
         Assert.Equal(ColourRole.Critical, AirQualityRules.ArcRole(AirTone.Critical));
     }
 
     [Fact]
-    public void S11131_the_number_is_one_item_tall_with_its_bar()
+    public void S21239_a_saved_gauge_loads_as_the_one_look_and_the_log_says_so()
     {
-        var sizing = AirLayout.Sizing(new AirQualityConfig());
+        var config = Assert.IsType<AirQualityConfig>(System.Text.Json.JsonSerializer.Deserialize(
+            """{ "style": "gauge", "scale": "Us", "latitude": 1, "longitude": 2 }""", AirQualityJsonContext.Default.AirQualityConfig));
 
-        Assert.Equal(ItemLayout.Face(AirLayout.Shape, 0, 0).Natural.Height, sizing.Natural.Height);
-        Assert.True(AirLayout.Shape.AtValue, "the bar at its side");
-        Assert.Empty(sizing.Problems());
-        Assert.Null(AirLayout.Face(new AirQualityConfig()));
-    }
-
-    [Fact]
-    public void S11130_the_number_is_an_item_its_band_its_index_with_its_scale_and_its_share_as_the_bar_in_the_bands_role()
-    {
-        var fair = AirLayout.Item(AirQualityScale.European, 25);
-        Assert.Equal("Air quality", fair.Title);
-        Assert.Equal("Fair", fair.Subtitle);
-        Assert.Equal(("25", " EAQI"), (fair.End!.Value, fair.End.Unit));
-        Assert.Equal(AirQualityRules.ScalePosition(AirQualityScale.European, 25), fair.Bar!.To, 6);
-        Assert.Equal(ColourRole.Accent, fair.Bar.Role);
-        Assert.Equal(ColourRole.Critical, AirLayout.Item(AirQualityScale.Us, 250).Bar!.Role);
-
-        // [S-12813] No index: "--", the empty track and why.
-        var nothing = AirLayout.Nothing("No network");
-        Assert.Equal(("--", 0.0, "No network"), (nothing.End!.Value, nothing.Bar!.To, nothing.Subtitle));
+        Assert.Equal("airQuality style retired; number", WidgetStyles.Repair(config));
+        Assert.Equal((AirQualityStyle.Number, AirQualityScale.Us), (config.Style, config.Scale));
+        Assert.Null(WidgetStyles.Repair(new AirQualityConfig()));
+        Assert.False(WidgetStyles.Offers(new Themia.Sdk.WidgetId("airQuality")));
     }
 
     [Theory]
@@ -141,50 +120,6 @@ public sealed class AirQualityTests
     [InlineData(AirQualityScale.Us, 100, 2 / 6.0)]
     [InlineData(AirQualityScale.Us, 300, 5 / 6.0)]
     [InlineData(AirQualityScale.Us, 500, 1.0)]
-    public void S6170_the_gauge_fills_to_the_index_s_place_on_six_equal_bands(AirQualityScale scale, double index, double fraction)
+    public void S5104_an_index_has_its_place_on_six_equal_bands(AirQualityScale scale, double index, double fraction)
         => Assert.Equal(fraction, AirQualityRules.ScalePosition(scale, index), 6);
-
-    [Theory]
-    [InlineData(AirQualityScale.European)]
-    [InlineData(AirQualityScale.Us)]
-    public void S6170_the_gauges_segments_are_the_six_bands_in_their_colours_where_the_arc_puts_their_indexes(AirQualityScale scale)
-    {
-        // WR-36 (owner, 2026-12-09): "those segments should for example show the air quality segments".
-        var bands = AirLayout.Bands(scale);
-        Assert.Equal(6, bands.Count);
-        Assert.Equal(
-            [ColourRole.Accent, ColourRole.Accent, ColourRole.Caution, ColourRole.Caution, ColourRole.Critical, ColourRole.Critical],
-            bands.Select(b => b.Role!.Value));
-        Assert.Equal((0.0, 1.0), (bands[0].From, bands[^1].To));
-
-        // Every index inside a band stands on its band's segment and the arc there is the band's colour.
-        var edges = AirQualityRules.Breakpoints(scale);
-        for (var index = 1.0; index < edges[^1] * 1.5; index += 7)
-        {
-            if (edges.Contains(index))
-            {
-                continue;
-            }
-
-            var share = AirQualityRules.ScalePosition(scale, index);
-            var whole = Themia.Sdk.Bases.Gauge.GaugeSegments.Whole(bands);
-            Assert.Equal((int)AirQualityRules.Band(scale, index), Themia.Sdk.Bases.Gauge.GaugeSegments.At(whole, share));
-            Assert.Equal(AirQualityRules.ArcRole(AirQualityRules.Tone(AirQualityRules.Band(scale, index))), Themia.Sdk.Bases.Gauge.GaugeSegments.ArcRole(bands, share, null));
-        }
-    }
-
-    [Fact]
-    public void S11131_the_gauge_is_the_gauge_base_its_name_its_one_line_no_band_line()
-    {
-        // [S-17861] The gauge base's sizing: the widest index and its scale and the kind's name in the ring; no band's word
-        // (owner, 2026-12-09, WR-36: "there should not be a second text line like the air quality uses for the "Fair" word").
-        var sizing = AirLayout.Sizing(new AirQualityConfig { Style = AirQualityStyle.Gauge });
-
-        Assert.Equal(Themia.Sdk.Bases.Gauge.GaugeLayout.Sizing(AirLayout.Gauge), sizing);
-        Assert.True(AirLayout.Gauge.Title);
-        Assert.Equal(1, AirLayout.Gauge.Lines);
-        Assert.Equal((220d, 170d), (sizing.Natural.Width, sizing.Natural.Height));
-        var inner = (Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(AirLayout.Gauge) / 2) - Themia.Sdk.Bases.Gauge.GaugeLayout.Stroke - Themia.Sdk.Bases.Gauge.GaugeLayout.Room;
-        Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.ValueWidth(AirLayout.Gauge) <= 2 * inner, "the widest index fits the ring");
-    }
 }
