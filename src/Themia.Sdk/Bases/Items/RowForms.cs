@@ -28,17 +28,11 @@ public enum RowForm
     /// <summary>The lead, the figure and its unit under each other, each as wide as the others: a card much taller than wide (<see cref="RowForms.Column"/>).</summary>
     Column,
 
-    /// <summary>[S-20607] The column without its unit, where that cannot be read under the figure.</summary>
-    Digits,
-
     /// <summary>The lead, the name and the value of an item with controls or a button, without them: a card no button can be pressed in.</summary>
     Quiet,
 
     /// <summary>The same three, stood up.</summary>
     QuietStack,
-
-    /// <summary>The lead and the value of such an item.</summary>
-    QuietBrief,
 
     /// <summary>What the item is about alone: its value, else its name, else its controls.</summary>
     Bare,
@@ -102,9 +96,6 @@ public readonly record struct RowParts
 
     public double ColumnHeight { get; init; }
 
-    /// <summary>[S-20607] The column's figure without its unit.</summary>
-    public double Digits { get; init; }
-
     /// <summary>[S-20607] The start of the reading alone (<see cref="RowForms.Least"/>), and its height.</summary>
     public double Least { get; init; }
 
@@ -158,7 +149,7 @@ public readonly record struct RowFit(RowForm Form, double Scale)
     /// [S-20608] What it puts between its <paramref name="groups"/> (the lead, the value, the texts, the controls) of <see cref="Spare"/>, at
     /// scale 1: a column shares it all evenly; a stack only what is past its own height, so a card just taller than its parts keeps them together.
     /// </summary>
-    public double Between(int groups) => !Stacked || groups < 2 ? 0 : Math.Max(0, Form is RowForm.Column or RowForm.Digits ? Spare : Spare - Need.Height) / (groups + 1);
+    public double Between(int groups) => !Stacked || groups < 2 ? 0 : Math.Max(0, Form is RowForm.Column ? Spare : Spare - Need.Height) / (groups + 1);
 
     /// <summary>[S-20609] Whether its texts run over as many lines as they need, never cut.</summary>
     public bool Wraps { get; init; }
@@ -167,24 +158,24 @@ public readonly record struct RowFit(RowForm Form, double Scale)
     public bool Marked { get; init; }
 
     /// <summary>Whether its parts stand on the row's line, the value at its end.</summary>
-    public bool Across => Form is RowForm.Full or RowForm.Name or RowForm.Brief or RowForm.Quiet or RowForm.QuietBrief;
+    public bool Across => Form is RowForm.Full or RowForm.Name or RowForm.Brief or RowForm.Quiet;
 
-    public bool Stacked => Form is RowForm.FullStack or RowForm.NameStack or RowForm.BriefStack or RowForm.QuietStack or RowForm.Column or RowForm.Digits;
+    public bool Stacked => Form is RowForm.FullStack or RowForm.NameStack or RowForm.BriefStack or RowForm.QuietStack or RowForm.Column;
 
     public bool Title => Form is RowForm.Full or RowForm.FullStack or RowForm.Name or RowForm.NameStack or RowForm.Quiet or RowForm.QuietStack;
 
     /// <summary>The second line, the bar and the slider.</summary>
     public bool Extras => Form is RowForm.Full or RowForm.FullStack;
 
-    /// <summary>The item's controls, beside its value.</summary>
-    public bool Controls => Form < RowForm.Column;
+    /// <summary>The item's controls and its end button: they come back after its name.</summary>
+    public bool Controls => Form < RowForm.Brief;
 
     /// <summary>The value's trend arrow: with the whole item only, so it never takes a name's room.</summary>
     public bool Arrow => Extras;
 
     public bool Lead => Form < RowForm.Bare || Form == RowForm.Mark;
 
-    public bool Unit => Form is not (RowForm.Number or RowForm.Digits or RowForm.Least);
+    public bool Unit => Form is not (RowForm.Number or RowForm.Least);
 }
 
 /// <summary>
@@ -254,7 +245,7 @@ public static class RowForms
     }
 
     /// <summary>The icon and the value: what a card keeps beside its status mark.</summary>
-    private const int MarkDetail = 10;
+    private const int MarkDetail = 6;
 
     /// <summary>Whether a mark in the card's top end corner stands over none of the parts down its middle.</summary>
     private static bool Corner(RowParts parts, RowFit fit, double width, double mark)
@@ -270,205 +261,34 @@ public static class RowForms
     public static RowFit Fit(RowParts parts, double width, double height) => Of(parts, width, height, 0);
 
     private static RowFit Of(RowParts parts, double width, double height, double mark)
-    {
-        var ways = Ways(parts);
-        var whole = WholeOf(parts);
-        if (ways.Count == 0)
-        {
-            return new RowFit(RowForm.Full, 1);
-        }
+        => Plans.GetOrAdd((parts, mark), static key => new RowPlan(key.Parts, key.Mark)).Fit(width, height);
 
-        // [S-20613] Every smaller card first, so none draws what the item is about larger than this one.
-        var (across, down) = (Sides(width), Sides(height));
-        var over = new double[across.Count];
-        var taken = (Way: ways[^1], Scale: 0.0, Main: 0.0);
-        foreach (var y in down)
-        {
-            var before = 0.0;
-            for (var x = 0; x < across.Count; x++)
-            {
-                taken = Taken(ways, whole, across[x], y, mark, Math.Max(before, over[x]));
-                before = Math.Max(Math.Max(before, over[x]), taken.Main);
-                over[x] = before;
-            }
-        }
-
-        var need = taken.Way.Line ? Beside(taken.Way.Need, width, mark) : taken.Way.Need;
-        return new RowFit(taken.Way.Form, taken.Scale)
-        {
-            Inset = (need.InsetAt(width), need.InsetAt(height)),
-            Need = need,
-            Spare = taken.Scale > 0 ? Math.Max(0, ((height - (2 * need.InsetAt(height))) / taken.Scale) - need.Height) : 0,
-            Wraps = taken.Way.Wraps,
-        };
-    }
-
-    /// <summary>One way an item can stand: its form's room and the size at scale 1 of what it is about (0: none of it that counts).</summary>
-    private readonly record struct Way(RowForm Form, FormNeed Need, bool Wraps, double Main)
-    {
-        public bool Line => new RowFit(Form, 1).Across;
-
-        /// <summary>A text cut at the natural size: at that size or not at all.</summary>
-        public bool AtOne => Need.Cut > 0 && Need.Cut < Need.Width;
-    }
-
-    /// <summary>[S-20613] The cards a card is compared with, up to itself: every cell of the grid to 400, coarser over that.</summary>
-    private static List<double> Sides(double length)
-    {
-        var sides = new List<double>(64);
-        for (var at = 20.0; at < length && at < 4000; at += at < 400 ? 10 : at < 800 ? 20 : 100)
-        {
-            sides.Add(at);
-        }
-
-        sides.Add(length);
-        return sides;
-    }
-
-    /// <summary>
-    /// What an item's ways are held against: the type size of what it is about in a stack (<paramref name="Stood"/>), the height of the whole item
-    /// stood up (<paramref name="Block"/>), the least width of it beside each other for each unit its line draws the value at
-    /// (<paramref name="Beside"/>, 0: no matter), its card's natural height, and its lines' limit where they leave something out.
-    /// </summary>
-    private readonly record struct Whole(double Stood, double Block, double Beside, double Height, double LineMost, double FigureLeast, double PartLeast);
-
-    private static Whole WholeOf(RowParts parts)
-    {
-        var block = Need(parts, RowForm.FullStack) ?? Need(parts, RowForm.NameStack) ?? Need(parts, RowForm.BriefStack);
-
-        // An item with nothing but its name to leave out keeps that.
-        var beside = !parts.Reading || parts.EndText <= 0 || Need(parts, RowForm.NameStack) is null ? 0
-            : Needs(parts, RowForm.Full).Select(n => n.Need.Width).DefaultIfEmpty(0).Min() / parts.EndText;
-        return new Whole(
-            parts.Reading ? StackValue.FontSize : FamilyType.Body.FontSize,
-            block?.Height ?? 0,
-            beside,
-            parts.Line + (2 * FamilySpace.Inset),
-            // As large as a stack whose name is just legible draws the value, so neither blocks the other.
-            parts.Reading && parts.EndText > 0 ? StackValue.FontSize * ScaleFloor.Text / FamilyType.Body.FontSize / parts.EndText : 0.9,
-            parts.Reading ? 10 : ScaleFloor.Text,
-            // An item without a reading keeps one size of its name until it is whole.
-            parts.Reading ? 0 : 0.9 * FamilyType.Body.FontSize);
-    }
-
-    private static List<Way> Ways(RowParts parts)
-        => [.. Enum.GetValues<RowForm>().SelectMany(form => Needs(parts, form).Select(n => new Way(form, n.Need, n.Wraps, n.Need is { Detail: < FigureDetail, Cut: > 0 } ? 0 : Main(parts, form))))];
-
-    /// <summary>The size of what the item is about as <paramref name="form"/> draws it at scale 1; 0 where it draws none of it.</summary>
-    private static double Main(RowParts parts, RowForm form)
-    {
-        var stacked = new RowFit(form, 1).Stacked;
-        return form is RowForm.Mark or RowForm.Short || (!parts.Reading && (form is RowForm.Number or RowForm.Column or RowForm.Digits || parts.Title <= 0)) ? 0
-            : !parts.Reading ? FamilyType.Body.FontSize
-            : stacked ? StackValue.FontSize : parts.EndText;
-    }
-
-    /// <summary>
-    /// [S-20613] The scale <paramref name="way"/> is drawn at. The whole item fills its card. A form that leaves something out grows only as far as
-    /// the whole one is drawn in a card that tall, and never past its own type: a bigger card adds what is missing before it adds size.
-    /// </summary>
-    private static double ScaleOf(Way way, Whole whole, double width, double height, double mark)
-    {
-        var need = way.Line && mark > 0 ? Beside(way.Need, width, mark) : way.Need;
-        if (way.AtOne)
-        {
-            return FormFit.ScaleOf(need with { Width = need.Cut, Cut = 0 }, width, height) >= 0.999 ? 1 : 0;
-        }
-
-        var scale = FormFit.ScaleOf(need, width, height);
-        if (way.Main <= 0 || whole.Block <= 0)
-        {
-            return scale;
-        }
-
-        var stack = whole.Stood / way.Main;
-        double Stands(double tall) => Math.Max(0, tall - (2 * FamilySpace.InsetAt(tall))) / whole.Block;
-        if (way.Need.Detail >= WholeDetail)
-        {
-            // Beside each other no larger than the same parts stood up in the squarest card that draws them so, and the other way round.
-            return way.Line ? Math.Min(scale, Math.Max(1, Stands(width / LineShape) * stack))
-                : whole.Beside > 0 ? Math.Min(scale, Math.Max(0, (LineShape * height) - (2 * FamilySpace.Inset)) / whole.Beside / way.Main) : scale;
-        }
-
-        // A part of the item grows with the card's height, but no larger than the whole item is drawn in a card that tall and wide enough for its line:
-        // a wider card would lose the value's size or what a lower one already shows.
-        var beside = whole.Beside > 0 ? Math.Max(0, (LineShape * height) - (2 * FamilySpace.Inset)) / whole.Beside / way.Main : double.PositiveInfinity;
-        if (way.Line)
-        {
-            return Math.Min(scale, Math.Max(whole.LineMost, Math.Min(beside, Math.Min(1, height / PartHeight) * stack)));
-        }
-
-        var least = Math.Max(way.Need.Text > 0 ? ScaleFloor.Text / way.Need.Text : 0, way.Need.Glyph > 0 ? ScaleFloor.Glyph / way.Need.Glyph : 0);
-        var figure = whole.FigureLeast / way.Main;
-        return Math.Min(scale, Math.Max(least, way.Need.Detail < FigureDetail ? figure : Math.Max(Math.Max(figure, whole.PartLeast / way.Main), Math.Min(beside, Math.Min(Stands(height), Math.Min(1, height / PartHeight)) * stack))));
-    }
-
-    private const int WholeDetail = 14;
+    /// <summary>The plans of the items drawn last: a card resized or drawn again asks for the same one.</summary>
+    private static readonly PlanCache Plans = new();
 
     /// <summary>[S-20613] A card at least this much wider than tall stands an item's parts beside each other, any other under each other: the box says it, not the item's texts.</summary>
     public const double LineShape = 2;
 
-    /// <summary>
-    /// The height from which a stack that leaves something out has its natural size: under it a card twice as wide, which stands the parts beside
-    /// each other, would draw the value smaller.
-    /// </summary>
-    private const double PartHeight = 150;
-
-    /// <summary>From here on a form shows more than a figure, a name or a word alone, which stay small until an icon or a unit stands beside them.</summary>
-    private const int FigureDetail = 5;
-
-    /// <summary>
-    /// [S-20613] The way for one card: of those that are legible and draw what the item is about no smaller than <paramref name="floor"/> (the most
-    /// any smaller card does), the one that says most; of two that say the same the one its shape asks for, then the one drawn larger.
-    /// </summary>
-    private static (Way Way, double Scale, double Main) Taken(List<Way> ways, Whole whole, double width, double height, double mark, double floor)
+    /// <summary>One way an item can stand: its form's room and the size at scale 1 of what it is about (0: none of it).</summary>
+    internal readonly record struct Way(RowForm Form, FormNeed Need, bool Wraps, double Main)
     {
-        var line = width >= LineShape * height;
-        var column = height >= ColumnShape * width;
-        var best = -1;
-        var (bestScale, bestRank) = (0.0, double.NegativeInfinity);
-        for (var i = 0; i < ways.Count; i++)
-        {
-            var way = ways[i];
-            var scale = ScaleOf(way, whole, width, height, mark);
-            if (scale <= 0 || !FormFit.Legible(way.Need, scale))
-            {
-                continue;
-            }
+        public bool Line => new RowFit(Form, 1).Across;
 
-            var main = way.Main * scale;
-            var size = way.Need.Reads > 0 ? way.Need.Reads * scale : main;
-            var rank = (way.Need.Detail * 1e4) + (way.Line == line ? 5e3 : 0) + Math.Min(size, 4e3);
+        /// <summary>Its long text cut: never drawn over its natural size, where the whole text is.</summary>
+        public bool Cuts => Need.Cut > 0 && Need.Cut < Need.Width;
 
-            // [S-20609] A text is cut in a card of the row's own height, which keeps its type size; a taller one shows it whole.
-            rank += !way.AtOne ? 0 : height <= whole.Height + 0.5 ? 4e3 : -5e3;
-
-            // Smaller than in a smaller card, or a column in a line's card: only where nothing else stands. In a square card a column is worth a little more than the value alone.
-            rank -= main < floor - 0.01 ? 2e6 : 0;
-            rank -= way.Form is not (RowForm.Column or RowForm.Digits) || column ? 0 : line ? 1e6 : 5e4;
-            if (rank > bestRank)
-            {
-                (best, bestScale, bestRank) = (i, scale, rank);
-            }
-        }
-
-        best = best < 0 ? ways.Count - 1 : best;
-        bestScale = bestScale > 0 ? bestScale : FormFit.ScaleOf(ways[best].Need with { Cut = 0 }, width, height);
-        return (ways[best], bestScale, ways[best].Main * bestScale);
+        /// <summary>The size of what the item is about where its smallest text and glyph are just legible.</summary>
+        public double Least => Main * Math.Max(Need.Text > 0 ? ScaleFloor.Text / Need.Text : 0, Need.Glyph > 0 ? ScaleFloor.Glyph / Need.Glyph : 0);
     }
 
-    /// <summary>A line's need as wide as its card must be over the mark's room, which is not drawn at the line's scale.</summary>
-    private static FormNeed Beside(FormNeed need, double width, double room)
-    {
-        if (!(room > 0))
-        {
-            return need;
-        }
+    internal static List<Way> Ways(RowParts parts)
+        => [.. Enum.GetValues<RowForm>().SelectMany(form => Needs(parts, form).Select(n => new Way(form, n.Need, n.Wraps, Main(parts, form))))];
 
-        var inner = width - (2 * need.InsetAt(width));
-        var more = inner / Math.Max(1, inner - room);
-        return need with { Width = need.Width * more, Cut = need.Cut * more };
-    }
+    /// <summary>The size of what the item is about as <paramref name="form"/> draws it at scale 1; 0 where it draws none of it.</summary>
+    private static double Main(RowParts parts, RowForm form)
+        => form is RowForm.Mark or RowForm.Short || (!parts.Reading && (form is RowForm.Number or RowForm.Column || parts.Title <= 0)) ? 0
+            : !parts.Reading ? FamilyType.Body.FontSize
+            : new RowFit(form, 1).Stacked ? StackValue.FontSize : parts.EndText;
 
     /// <summary>What <paramref name="form"/> needs of <paramref name="parts"/>, its texts whole on one line each; null where the item has nothing to draw it with.</summary>
     public static FormNeed? Need(RowParts parts, RowForm form)
@@ -483,8 +303,8 @@ public static class RowForms
         RowForm.FullStack or RowForm.NameStack or RowForm.BriefStack or RowForm.QuietStack => StackLead,
 
         // [S-20608] No wider than the figure under it, so the width is the figure's.
-        RowForm.Column or RowForm.Digits => Math.Clamp(parts.ColumnWidth, LineLead, StackLead),
-        RowForm.Name or RowForm.Brief or RowForm.Quiet or RowForm.QuietBrief => Math.Min(parts.Lead, LineLead),
+        RowForm.Column => Math.Clamp(parts.ColumnWidth, LineLead, StackLead),
+        RowForm.Name or RowForm.Brief or RowForm.Quiet => Math.Min(parts.Lead, LineLead),
         _ => parts.Lead,
     };
 
@@ -513,19 +333,15 @@ public static class RowForms
             case RowForm.NameStack:
                 return named && stands && (parts.Subtitle > 0 || parts.Bar > 0 || parts.Under > 0 || parts.Slider > 0 || parts.Arrow > 0) ? Wrapped(parts, form, 12, extras: false) : [];
             case RowForm.Brief:
-                return parts.Lead > 0 && value ? [(Line(parts, form, 10, named: false, extras: false), false)] : [];
+                return parts.Lead > 0 && value ? [(Line(quiet, form, 6, named: false, extras: false), false)] : [];
             case RowForm.BriefStack:
-                return parts.Lead > 0 && value ? [(Stack(parts, form, 10, null, extras: false), false)] : [];
+                return parts.Lead > 0 && value ? [(Stack(quiet, form, 6, null, extras: false), false)] : [];
             case RowForm.Column:
                 return parts.ColumnWidth > 0 ? [(Column(parts, value), false)] : [];
-            case RowForm.Digits:
-                return parts.ColumnWidth > 0 && parts.ColumnUnit > 0 && parts.ColumnHeight > StackValue.LineHeight ? [(Column(parts with { ColumnUnit = 0, ColumnHeight = parts.ColumnHeight - StackValue.LineHeight, ColumnWidth = Math.Min(parts.ColumnWidth, parts.Digits > 0 ? parts.Digits : parts.ColumnWidth) }, value) with { Detail = value && parts.Lead > 0 ? 9 : 1 }, false)] : [];
             case RowForm.Quiet:
                 return named && gives && (value || parts.Lead > 0) ? Lines(quiet, form, 8, named: true, extras: false) : [];
             case RowForm.QuietStack:
                 return named && gives && (value || parts.Lead > 0) ? Wrapped(quiet, form, 8, extras: false) : [];
-            case RowForm.QuietBrief:
-                return parts.Lead > 0 && value && parts.Controls > 0 ? [(Line(quiet, form, 6, named: false, extras: false), false)] : [];
             case RowForm.Bare when value:
                 return [(new FormNeed(4, parts.End - parts.Arrow, parts.EndHeight, parts.EndText) { Centred = true }, false)];
             case RowForm.Bare when named && parts.Switch && parts.Lead > 0:
@@ -611,7 +427,7 @@ public static class RowForms
     private static FormNeed Column(RowParts parts, bool value)
     {
         var lead = parts.Lead > 0 ? LeadSide(parts, RowForm.Column) : 0;
-        return new FormNeed(value ? lead > 0 ? 10 : 4 : 2, Math.Max(lead, parts.ColumnWidth), (lead > 0 ? lead + FamilySpace.S2 : 0) + parts.ColumnHeight, parts.ColumnUnit > 0 ? Math.Min(parts.ColumnUnit, StackValue.FontSize) : StackValue.FontSize, Glyph(parts with { Controls = 0 }, lead))
+        return new FormNeed(!value ? 2 : lead <= 0 ? 4 : 6, Math.Max(lead, parts.ColumnWidth), (lead > 0 ? lead + FamilySpace.S2 : 0) + parts.ColumnHeight, parts.ColumnUnit > 0 ? Math.Min(parts.ColumnUnit, StackValue.FontSize) : StackValue.FontSize, Glyph(parts with { Controls = 0 }, lead))
         {
             Centred = true,
             Reads = StackValue.FontSize,
@@ -675,7 +491,7 @@ public static class RowForms
         text = Math.Min(text, parts.End > 0 ? parts.EndText * grown : double.PositiveInfinity);
         return new FormNeed(detail, width, height, double.IsFinite(text) ? text : 0, Glyph(parts, lead))
         {
-            Centred = texts is null,
+            Centred = true,
             Reads = parts.Reading ? parts.EndText * grown : FamilyType.Body.FontSize,
         };
     }
