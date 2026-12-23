@@ -93,7 +93,9 @@ public class FormattingTests
     [InlineData(2100, "35m")]
     [InlineData(15600, "4h 20m")]
     [InlineData(7200, "2h")]
-    [InlineData(30, "0m")]
+    [InlineData(1, "<1m")]
+    [InlineData(59, "<1m")]
+    [InlineData(60, "1m")]
     [InlineData(277200, "77h")]
     [InlineData(98100, "27h 15m")]
     [InlineData(9900, "2h 45m")]
@@ -150,6 +152,13 @@ public class FormattingTests
             Assert.Equal(Strings.Format(locale, Str.WidgetsB_Units_DaysHours, ("days", 3), ("hours", 5)), Formatting.Duration(locale, new TimeSpan(3, 5, 0, 0), 2));
         }
     }
+
+    [Theory]
+    [InlineData(Locale.En, "<1m", "40s")]
+    [InlineData(Locale.De, "<1 min", "40 s")]
+    [InlineData(Locale.Ja, "1分未満", "40秒")]
+    public void S22030_some_of_less_than_a_minute_never_reads_as_none(Locale locale, string said, string inSeconds)
+        => Assert.Equal((said, inSeconds), (Formatting.Duration(locale, TimeSpan.FromSeconds(40)), Formatting.Duration(locale, TimeSpan.FromSeconds(40), 2)));
 
     [Fact]
     public void S22030_a_length_has_one_unit_at_least()

@@ -78,6 +78,7 @@
   "widgetsB.units.days": "{days}ദി",
   "widgetsB.units.hours": "{hours}മ",
   "widgetsB.units.secondsWhole": "{seconds}സെ",
+  "widgetsB.units.underMinute": "<{minutes}മി",
   "widgetsB.units.join": "{larger} {smaller}",
   "widgetsB.units.minutes": "{minutes}മി",
   "widgetsB.time.minutesCompact": "{count}മി",

@@ -88,6 +88,7 @@
   "widgetsB.units.days": "{days} д",
   "widgetsB.units.hours": "{hours} ч",
   "widgetsB.units.secondsWhole": "{seconds} с",
+  "widgetsB.units.underMinute": "<{minutes} мин",
   "widgetsB.units.join": "{larger} {smaller}",
   "widgetsB.units.minutes": "{minutes} мин",
   "widgetsB.time.minutesCompact": "{count} мин",
