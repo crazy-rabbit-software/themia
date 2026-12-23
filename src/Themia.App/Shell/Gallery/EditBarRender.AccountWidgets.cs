@@ -28,6 +28,7 @@ internal static partial class EditBarRender
     private static async Task AccountWidgetShots(Grid screen, Ticker ticker, string outDir, string theme)
     {
         static PropsCard[] Card(string kind, string? config = null) => [new(new WidgetId(kind), 140, 160, 320, 220, true, Config: config)];
+        const string Weather = """{"latitude":47.37,"longitude":8.54,"locationName":"Zurich"}""";
         var open = "w/" + Str.WidgetUi_AccountsLabel.Text();
 
         (PropsCard[] Layout, string Name, string? Click, bool SignedIn)[] cases =
@@ -43,6 +44,15 @@ internal static partial class EditBarRender
             (Card("tasks"), "accounts-tasks-layout", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), true),
             (Card("contact"), "accounts-contact", open, true),
             (Card("meetings"), "content-meetings", "tab:content", true),
+            // [S-20660] [S-20661] Refresh and its mark, on a widget of each cadence and on several's page.
+            (Card("weatherNow", Weather), "refresh-weather", "tab:content", true),
+            (Card("airQuality", Weather), "refresh-air", "tab:content", true),
+            (Card("stock", """{"symbol":"MSFT","displayName":"Microsoft"}"""), "refresh-stock", "tab:content", true),
+            (Card("rss", """{"feeds":[{"url":"https://a.example/feed","title":"A feed"}]}"""), "refresh-rss", "tab:content", true),
+            (Card("email"), "refresh-email", "tab:content", true),
+            (Card("calendar"), "refresh-calendar", "tab:content", true),
+            ([.. Card("weatherNow", Weather), new(new WidgetId("weatherForecast"), 140, 420, 320, 160, true, Config: Weather), new(new WidgetId("rainNextHour"), 480, 160, 320, 160, true, Config: Weather)], "refresh-several", null, true),
+
             // [S-20385] The people to find are the ones a Contacts card beside it holds, the sample day's.
             ([.. Card("contact"), new(new WidgetId(PeopleKind), 140, 420, 320, 220, false)], "contact-person", "w/Person", true),
             (Card("email"), "accounts-email-none", open, false),

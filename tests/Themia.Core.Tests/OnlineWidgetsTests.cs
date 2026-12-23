@@ -289,8 +289,8 @@ public sealed class OnlineWidgetsTests
         Assert.Equal(TimeSpan.FromHours(1), OnlineCadence.Air(refresh));
         Assert.Equal(TimeSpan.FromMinutes(15), OnlineCadence.Rain(refresh));
 
-        UpdateCadence.Set(refresh, HostCadences.Weather, 120);
-        Assert.Equal(TimeSpan.FromHours(2), OnlineCadence.Air(refresh));
+        UpdateCadence.Set(refresh, HostCadences.Weather, 180);
+        Assert.Equal(TimeSpan.FromHours(3), OnlineCadence.Air(refresh));
         Assert.Equal(TimeSpan.FromHours(3), OnlineCadence.Rates);
     }
 

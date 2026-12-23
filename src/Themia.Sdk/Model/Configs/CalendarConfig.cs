@@ -72,6 +72,9 @@ public enum WeekFirstDay
 /// </summary>
 public abstract class CalendarConfig : WidgetConfig, ISetupRule, IInterests
 {
+    /// <summary>[S-20660] The accounts' shared cadence.</summary>
+    CadenceUse? IInterests.Cadence => new(HostCadences.Accounts);
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public virtual void AddInterests(InterestsBuilder interests) => interests.Of<CalendarInterest>().Add(new CalendarInterest([.. AccountIds], Calendars, ShowBirthdays));
 

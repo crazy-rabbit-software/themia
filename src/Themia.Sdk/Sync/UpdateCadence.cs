@@ -1,12 +1,11 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
-using Themia.App.Shell;
 using Themia.Sdk;
 
 namespace Themia.Core.Sync;
 
 /// <summary>
-/// [S-3780] The host's own rows of General › Updates: the kinds of online source it asks
+/// [S-3780] The host's own cadences: the kinds of online source it asks
 /// itself. A provider module with a kit service adds its own row ([S-6910]).
 /// </summary>
 public static class HostCadences
@@ -14,40 +13,41 @@ public static class HostCadences
     /// <summary>[S-3781] Weather: never faster than open-meteo's own 15-minute cycle.</summary>
     public static readonly CadenceRow Weather = new()
     {
-        Id = new("weather"), Label = Str.WidgetPrefs_Updates_Weather.Local(), Glyph = Glyphs.Weather,
-        Choices = [15, 30, 60, 120], DefaultMinutes = 30, Rank = 0,
+        Id = new("weather"), Label = Str.WidgetPrefs_Updates_Weather.Local(), Everyone = Str.WidgetPrefs_Updates_AllWeather.Local(),
+        LeastMinutes = 15, DefaultMinutes = 30, Rank = 0,
     };
 
     /// <summary>[S-3781] Markets (Yahoo, CoinGecko): a minute is the floor, as both quote services are unauthenticated.</summary>
     public static readonly CadenceRow Markets = new()
     {
-        Id = new("markets"), Label = Str.WidgetPrefs_Updates_Markets.Local(), Glyph = Glyphs.Stocks,
-        Choices = [1, 5, 15, 30, 60], DefaultMinutes = 5, Rank = 1,
+        Id = new("markets"), Label = Str.WidgetPrefs_Updates_Markets.Local(), Everyone = Str.WidgetPrefs_Updates_AllMarkets.Local(),
+        LeastMinutes = 1, DefaultMinutes = 5, Rank = 1,
     };
 
     /// <summary>[S-3781] News feeds: publishers rarely post more than a few times an hour.</summary>
     public static readonly CadenceRow Feeds = new()
     {
-        Id = new("feeds"), Label = Str.WidgetPrefs_Updates_Feeds.Local(), Glyph = Glyphs.Rss,
-        Choices = [15, 30, 60, 120], DefaultMinutes = 30, Rank = 2,
+        Id = new("feeds"), Label = Str.WidgetPrefs_Updates_Feeds.Local(), Everyone = Str.WidgetPrefs_Updates_AllFeeds.Local(),
+        LeastMinutes = 15, DefaultMinutes = 30, Rank = 2,
     };
 
     /// <summary>[S-3781] Mail, calendars and task lists of the signed-in accounts: mail is probed cheaply (counts only), so it may go to a minute.</summary>
     public static readonly CadenceRow Accounts = new()
     {
-        Id = new("accounts"), Label = Str.WidgetPrefs_Updates_Accounts.Local(), Glyph = Glyphs.Mail,
-        Choices = [1, 2, 5, 15, 30], DefaultMinutes = 2, Rank = 3,
+        Id = new("accounts"), Label = Str.WidgetPrefs_Updates_Accounts.Local(), Everyone = Str.WidgetPrefs_Updates_AllAccounts.Local(),
+        LeastMinutes = 1, DefaultMinutes = 2, Rank = 3,
     };
 
     public static IReadOnlyList<CadenceRow> All { get; } = [Weather, Markets, Feeds, Accounts];
 }
 
 /// <summary>
-/// [S-3780] How often each kind of online source is asked, for every widget at once. Set in
-/// General › Updates, never per widget: two weather widgets on one desktop asking at different
-/// rates is a setting nobody can reason about, and the services behind them are shared and free.
+/// [S-3780] How often each kind of online source is asked, for every widget at once. Set on the page of any
+/// widget it feeds and marked there as every such widget's ([S-20660]), never one value per widget: two weather widgets
+/// on one desktop asking at different rates is a setting nobody can reason about, and the services behind them are
+/// shared and free.
 /// <para>
-/// Each row offers a short closed list; anything else (a hand edit) snaps to the nearest choice,
+/// Every row offers the same steps ([S-20662]); anything else (a hand edit) snaps to the nearest one it takes,
 /// and a row without an entry follows its default. <see cref="Current"/> is what the running app
 /// uses, set from the state whenever it changes; the pure overloads take the preferences, for the
 /// sync and the tests.
@@ -57,7 +57,20 @@ public static class UpdateCadence
 {
     private static volatile RefreshPreferences _current = RefreshPreferences.WithDefaults();
 
-    /// <summary>Every row of the page: the host's, then the providers' own, by rank.</summary>
+    /// <summary>
+    /// [S-20662] The one row of intervals every cadence is picked from, in minutes (owner, 2026-12-23, WR-161: "the intervalls
+    /// that can be selected should be the same for all the different types").
+    /// </summary>
+    public static IReadOnlyList<int> Steps { get; } = [1, 2, 5, 15, 30, 60, 3 * 60, 6 * 60, 12 * 60, 24 * 60];
+
+    /// <summary>The steps a source takes that may be asked no more often than every <paramref name="least"/> minutes; never none.</summary>
+    public static IReadOnlyList<int> From(int least)
+    {
+        var steps = Steps.Where(s => s >= least).ToList();
+        return steps.Count > 0 ? steps : [Steps[^1]];
+    }
+
+    /// <summary>Every cadence: the host's, then the providers' own, by rank.</summary>
     public static IReadOnlyList<CadenceRow> Rows
         => [.. HostCadences.All.Concat(ProviderCatalog.All.Select(p => p.Cadence).OfType<CadenceRow>()).OrderBy(r => r.Rank)];
 
@@ -125,13 +138,17 @@ public static class UpdateCadence
         return repairs;
     }
 
-    /// <summary>[S-3530] "Every minute", "Every 5 minutes", "Every hour", "Every 2 hours": a cadence's words, in General › Updates and on a widget's link to it ([S-3749]).</summary>
-    public static string Every(int minutes) => minutes switch
+    /// <summary>[S-20662] "Every minute", "Every 5 minutes", "Every hour", "Every 3 hours", "Every day": a cadence's words.</summary>
+    public static string Every(int minutes) => Every(Strings.Current, minutes);
+
+    /// <summary><see cref="Every(int)"/> in <paramref name="locale"/>'s words.</summary>
+    public static string Every(Locale locale, int minutes) => minutes switch
     {
-        1 => Str.Shell_Refresh_EveryMinute.Text(),
-        60 => Str.Shell_Refresh_EveryHour.Text(),
-        _ when minutes % 60 == 0 => Str.WidgetPrefs_Updates_EveryHours.Plural(minutes / 60),
-        _ => Str.Shell_Refresh_EveryMinutes.Plural(minutes),
+        1 => Strings.Get(locale, Str.Shell_Refresh_EveryMinute),
+        60 => Strings.Get(locale, Str.Shell_Refresh_EveryHour),
+        24 * 60 => Strings.Get(locale, Str.Alarm_EveryDay),
+        _ when minutes % 60 == 0 => Strings.Plural(locale, Str.WidgetPrefs_Updates_EveryHours, minutes / 60),
+        _ => Strings.Plural(locale, Str.Shell_Refresh_EveryMinutes, minutes),
     };
 
     /// <summary>The nearest offered choice; a tie goes to the slower one (kinder to the service).</summary>

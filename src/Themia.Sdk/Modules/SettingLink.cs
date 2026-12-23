@@ -5,7 +5,7 @@ namespace Themia.Sdk;
 /// <summary>
 /// [S-3749] Somewhere a widget's menu sends the user to do something the widget cannot (add or manage
 /// an account): the only link rows a menu has. A setting a widget merely follows (the time format, the
-/// start of the week, the temperature unit, an update interval) gets no link row; the widget just
+/// start of the week, the temperature unit) gets no link row; the widget just
 /// follows it ([S-3590]). A closed set.
 /// </summary>
 public enum OwnedSetting

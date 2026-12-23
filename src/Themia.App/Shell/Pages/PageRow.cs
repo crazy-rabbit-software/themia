@@ -16,6 +16,9 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// <summary>A line under the name (a row 60 tall).</summary>
     public string? Caption { get; init; }
 
+    /// <summary>[S-20661] Whom a setting stored once for several widgets is for, under its name beside a globe; null for none.</summary>
+    public string? ForAll { get; init; }
+
     /// <summary>What it holds, at its end or on its picker's head.</summary>
     public string? Value { get; init; }
 

@@ -1,10 +1,19 @@
 {
-  "$comment": "[S-3770] [S-3780] General › Formats and Updates: the regional formats and update cadences every widget shares.",
-  "$englishOnly": [],
+  "$comment": "[S-3770] [S-3780] General › Formats, and the Refresh line of the widgets' pages: the regional formats and update cadences every widget shares.",
+  "$englishOnly": [
+    "widgetPrefs.updates.allAccounts",
+    "widgetPrefs.updates.allFeeds",
+    "widgetPrefs.updates.allMarkets",
+    "widgetPrefs.updates.allWeather"
+  ],
   "widgetPrefs.updates.weather": "Weather",
   "widgetPrefs.updates.markets": "Stocks",
   "widgetPrefs.updates.feeds": "News feeds",
   "widgetPrefs.updates.accounts": "Mail, calendars and tasks",
+  "widgetPrefs.updates.allWeather": "All weather widgets",
+  "widgetPrefs.updates.allMarkets": "All stock widgets",
+  "widgetPrefs.updates.allFeeds": "All news feed widgets",
+  "widgetPrefs.updates.allAccounts": "All mail, calendar and task widgets",
   "widgetPrefs.updates.everyHours": {
     "one": "Every {count} hour",
     "other": "Every {count} hours"

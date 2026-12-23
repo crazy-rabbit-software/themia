@@ -58,6 +58,12 @@ public abstract record SettingsLine(string Key)
     /// </summary>
     public string? Shares { get; init; }
 
+    /// <summary>
+    /// [S-20661] Whom a setting stored once for several widgets is for ("All weather widgets"), said under its name beside a
+    /// globe on every widget's page that has it; null for a widget's own.
+    /// </summary>
+    public string? ForAll { get; init; }
+
     /// <summary>[S-20037] Inside a card it stands a step in, under the line before it that it belongs to (an account's calendars).</summary>
     public bool Inset { get; init; }
 

@@ -47,7 +47,7 @@ internal static class SlideTrack
             IsEnabled = !row.Disabled,
             Tag = row.Key + "#slide",
         };
-        AutomationProperties.SetName(track, row.Text);
+        AutomationProperties.SetName(track, row.ForAll is { } everyone ? row.Text + ", " + everyone : row.Text);
         AutomationProperties.SetItemStatus(track, row.Value ?? string.Empty);
 
         var kept = range.Value;

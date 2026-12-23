@@ -56,7 +56,7 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
 - **[S-6173]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page: Appearance ([S-3723]), then behind a divider each Location (the weather family's search, [S-3722], as the
   current conditions', [S-6174]); the Layout tab is a list's ([S-20021]), its precipitation a detail in the
-  Details card there (`ForecastDetail`, [S-19016]); how many days is the card's ([S-14410]: no Days line); the temperature unit and the update interval are ⚙'s, followed, no link row ([S-3590], [S-3749]). (Tests `WeatherForecastMenuTests`.)
+  Details card there (`ForecastDetail`, [S-19016]); how many days is the card's ([S-14410]: no Days line); the temperature unit is ⚙'s, followed, no link row ([S-3590], [S-3749]); how often it is asked is the Refresh line every weather widget shares (root [S-20660]). (Tests `WeatherForecastMenuTests`.)
 - **[S-2036]** A click on the card ([S-2000]) opens MSN Weather's forecast for the widget's place,
   in the UI language's market and the unit shown ([S-2006], `WeatherForecastModule.Opens`); nothing
   while it has no place (it shows Set up then).

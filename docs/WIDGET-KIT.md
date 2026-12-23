@@ -273,7 +273,7 @@ public interface IProviderModule
     ServiceDescriptor? Service { get; }        // a kit service (5.7); null for a host provider
     ProviderSignIn SignIn { get; }             // the auth members ⚙ › Accounts offers
     IReadOnlyList<FeatureId> Features { get; } // what widgets may ask of its accounts
-    CadenceRow? Cadence { get; }               // its line in Settings > Widgets > Updates ([S-3780])
+    CadenceRow? Cadence { get; }               // the Refresh line of its widgets' pages ([S-20660])
     string? BuildSecret { get; }               // the key in THEMIA_CLIENT_SECRETS, when BuildTime
     StringTable Strings { get; }
 }
@@ -764,7 +764,7 @@ their data paths are not kit services and stay as they are.
 public sealed record ServiceDescriptor(
     ProviderId Provider,                         // the provider module's id (section 4.5)
     FeatureId Feature,                           // what widgets ask for ([S-502]); the provider's id for a kit service
-    CadenceRow Cadence,                          // its line in Settings > Widgets > Updates ([S-3780])
+    CadenceRow Cadence,                          // the Refresh line of its widgets' pages ([S-20660])
     TransportKind Transport,                     // RestJson | GraphQL | FormPost
     Uri ApiRoot,                                 // https; the GraphQL endpoint for GraphQL
     ApiRootRule Root,                            // Fixed | PerAccount (an Enterprise server, Q6)
@@ -1181,8 +1181,8 @@ built only from the menu's vocabulary (`WidgetMenuLines`):
 - Optional fields: the config's parts (`IHasParts<TPart>`, section 15's parts), their cards added by `PartLines.Add`;
   its `IKitConfig.Shows` (the planner's `KitShow`) is derived from the parts shown, never stored ([S-19000]).
 
-No refresh row ([S-3780]): the service's cadence is a line of the General page's Updates tab ([S-3530]), added
-by its provider's `CadenceRow`. No title, style, header, background, scale or alignment row: those are the
+No refresh row to write ([S-20660]): the host adds the Refresh line of the service's `CadenceRow` to the page, one
+value for every widget of the service, because the config's `IInterests` names it. No title, style, header, background, scale or alignment row: those are the
 properties panel's ([S-6536]).
 
 ### 6.7 Preview states and fixtures
@@ -2366,7 +2366,7 @@ section "The service layer (SERVICES)"; tests `ServiceLayerTests`, `ServiceSignI
   keep their own writes (they are the user's own data), through their existing pending-write queues.
 - **The offline store, not a cache folder.** Service items live in sealed shelves per account
   ([S-2602]); conditional-request bodies live in memory only.
-- **Cadence is global per service** ([S-3780]): no per-widget refresh row; conditional requests
+- **Cadence is global per service** ([S-3780]): one value, set on any of its widgets' pages; conditional requests
   make a short cadence cheap where the service answers 304 for free.
 - **Tags.** The kit takes `[S-7000]..[S-7099]`; GitHub `[S-7100]..[S-7199]`, Linear
   `[S-7200]..[S-7299]`, Todoist `[S-7300]..[S-7399]`; each later service the next hundred. The

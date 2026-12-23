@@ -317,6 +317,7 @@ public sealed class SettingOwnershipTests
         var found = new List<string>();
         var links = new List<string>();
         var unbuilt = new List<string>();
+        var unmarked = new List<string>();
         var seen = 0;
         foreach (var module in ModuleRegistry.Widgets)
         {
@@ -324,7 +325,9 @@ public sealed class SettingOwnershipTests
             var menu = new WidgetMenuLines(() => { }) { OpenSetting = _ => { } };
             try
             {
-                module.MenuLines(menu, module.Descriptor.CreateDefault());
+                var config = module.Descriptor.CreateDefault();
+                module.MenuLines(menu, config);
+                HostLines.Add(menu, config);
             }
             catch (InvalidOperationException) when (NeedsTheHost.Contains(kind))
             {
@@ -334,6 +337,10 @@ public sealed class SettingOwnershipTests
 
             // [S-3749] A widget just follows what a higher level sets: its only link rows lead where the user must go to do something (an account).
             links.AddRange(Links(menu.StyleLines.Concat(menu.Lines)).Where(l => l.LinkTo != Str.Shell_Settings_Nav_Accounts.Text()).Select(l => kind + " › " + l.Text));
+
+            // [S-20661] What is stored once for all is marked so, and nothing else is.
+            unmarked.AddRange(menu.StyleLines.Concat(menu.Lines)
+                .Where(l => SharedSettings.Find(l.Shares) is { } shared && shared.OneForAll != (l.ForAll is { Length: > 0 })).Select(l => kind + " › " + l.Text));
 
             foreach (var (words, where) in SettingLines(menu.StyleLines.Concat(menu.Lines), kind))
             {
@@ -350,6 +357,7 @@ public sealed class SettingOwnershipTests
         // The walk reads the widgets' settings at all: a vocabulary change that hid them would pass empty.
         Assert.True(seen > 150, $"only {seen} settings read off the widgets' menus");
         Assert.True(found.Count == 0, "a widget sets what a higher level owns (follow it instead, [S-3590]): " + string.Join("; ", found));
+        Assert.True(unmarked.Count == 0, "a setting for all widgets not marked so, or a widget's own that is ([S-20661]): " + string.Join("; ", unmarked));
         Assert.True(links.Count == 0, "a widget links to a setting it follows (no link row, [S-3749]): " + string.Join("; ", links));
     }
 

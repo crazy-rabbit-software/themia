@@ -38,7 +38,7 @@ internal static class RowFrame
         var further = lead is null ? 0 : P.HandleLead;
         var grid = new Grid
         {
-            MinHeight = SettingsRows.Height(caption is { Length: > 0 }),
+            MinHeight = SettingsRows.Height(caption is { Length: > 0 } || row.ForAll is not null),
             Padding = new Thickness(P.IconAt + further + P.Indent(row.Level), 0, P.EndInset, 0),
             ColumnSpacing = 0,
             ColumnDefinitions =
@@ -81,6 +81,11 @@ internal static class RowFrame
         if (caption is { Length: > 0 })
         {
             words.Children.Add(CaptionText(caption, critical));
+        }
+
+        if (row.ForAll is { } everyone)
+        {
+            words.Children.Add(ForAll(everyone));
         }
 
         Grid.SetColumn(words, 1);
@@ -180,7 +185,7 @@ internal static class RowFrame
     }
 
     /// <summary>The words a row is said by (a tooltip, a screen reader).</summary>
-    public static string Said(PageRow row) => row.Value is { Length: > 0 } value ? row.Text + ", " + value : row.Text;
+    public static string Said(PageRow row) => string.Join(", ", new[] { row.Text, row.Value, row.ForAll }.Where(w => w is { Length: > 0 }));
 
     /// <summary>
     /// [S-2317] A chevron whose middle stands 20 in from its control's end (Karpo's <c>ChevronIn</c>): a 12 glyph,
@@ -289,6 +294,27 @@ internal static class RowFrame
         words.Text = text;
         words.TextWrapping = TextWrapping.Wrap;
         return words;
+    }
+
+    /// <summary>
+    /// [S-20661] The mark of a setting stored once for several widgets, the same on every page that has one: a globe and whom
+    /// it is for ("All weather widgets") in Caption under the setting's name.
+    /// </summary>
+    private static StackPanel ForAll(string everyone)
+    {
+        var words = CaptionText(everyone);
+        words.TextWrapping = TextWrapping.NoWrap;
+        words.TextTrimming = TextTrimming.CharacterEllipsis;
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = Fluent.Space1,
+            Children =
+            {
+                new FontIcon { Glyph = Glyphs.Globe, FontSize = Chevron, Foreground = words.Foreground, VerticalAlignment = VerticalAlignment.Center },
+                words,
+            },
+        };
     }
 
     /// <summary>A Body line, trimmed with an ellipsis.</summary>

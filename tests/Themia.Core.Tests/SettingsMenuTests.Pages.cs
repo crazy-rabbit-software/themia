@@ -35,20 +35,19 @@ public sealed partial class SettingsMenuTests
         Assert.Null(SettingsPages.Appearance(new FakeHost()).Sections[0].Lines.OfType<SettingsPreview>().Single().Name);
     }
 
-    /// <summary>[S-20310] The General page's six tabs, what stands on each, every section open.</summary>
+    /// <summary>[S-20310] The General page's five tabs, what stands on each, every section open.</summary>
     [Fact]
-    public void S20310_general_is_six_tabs_whose_sections_stand_open()
+    public void S20310_general_is_five_tabs_whose_sections_stand_open()
     {
         var page = SettingsPages.General(new FakeHost());
         IEnumerable<SettingsLine> On(string tab) => page.Sections.Where(s => page.Tabs.Single(t => t.Key == tab).Sections.Contains(s.Key)).SelectMany(s => s.Lines);
 
-        Assert.Equal(["General", "Updates", "Themia Pro", "Data", "Versions", "About"], page.Tabs.Select(t => t.Title));
+        Assert.Equal(["General", "Themia Pro", "Data", "Versions", "About"], page.Tabs.Select(t => t.Title));
         Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.DesktopHeading, SettingsMenu.Keys.Formats], page.Tabs[0].Sections);
         Assert.Equal(
             ["startup", "language/display", "gameMode", "lockWidgets", "desktopIconSize", "desktopIconLayout", "language/clock", "language/weekStart", "language/temperature"],
             On(SettingsMenu.Keys.General).Select(l => l.Key));
-        Assert.All(On(SettingsMenu.Keys.Online), l => Assert.IsType<SettingsSteps>(l));
-        Assert.Equal([SettingsMenu.Keys.Backup], page.Tabs[3].Sections);
+        Assert.Equal([SettingsMenu.Keys.Backup], page.Tabs[2].Sections);
 
         // Nothing is folded away but the versions before this one.
         Assert.All(page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>(), s => Assert.StartsWith("versions/", s.Key, StringComparison.Ordinal));
@@ -300,7 +299,7 @@ public sealed partial class SettingsMenuTests
             SettingsLine[] roots =
             [
                 .. SettingsMenu.General(host), .. SettingsMenu.Desktop(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
-                SettingsMenu.OnlineUpdates(host), SettingsMenu.Motion(host), SettingsMenu.Backup(host), SettingsMenu.Pro(host), SettingsMenu.About(host),
+                SettingsMenu.Motion(host), SettingsMenu.Backup(host), SettingsMenu.Pro(host), SettingsMenu.About(host),
             ];
             return roots.SelectMany(r => r is SettingsSubmenu s && !s.Page ? s.Lines : [r]).SelectMany(l => l is SettingsSubmenu { Card: true } c ? c.Lines : [l]);
         }

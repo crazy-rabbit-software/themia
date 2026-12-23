@@ -78,10 +78,7 @@ public sealed class WidgetMenuRulesTests
             var menu = new WidgetMenuLines(() => { }) { OpenSetting = _ => { } };
             var config = module.Descriptor.CreateDefault();
             module.MenuLines(menu, config);
-            if (config is Themia.Core.Model.IHeaded headed)
-            {
-                Themia.Sdk.WinUI.Items.ListLayoutLines.Head(menu, headed); // [S-20293] the host's, after the kind's own
-            }
+            HostLines.Add(menu, config);
 
             var rows = menu.StyleLines.Concat(menu.Lines).Select(RowOf).ToList();
             found.AddRange(MenuRules.Check(rows).Select(o => o with { Path = kind + " › " + o.Path }));

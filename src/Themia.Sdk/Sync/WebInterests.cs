@@ -42,11 +42,10 @@ public static class OnlineCadence
     /// [S-5101] Air quality never faster than hourly: CAMS publishes hourly values (Europe) and
     /// three-hourly ones (global), so the shared weather cadence applies only when it is slower.
     /// </summary>
-    public static TimeSpan Air(RefreshPreferences refresh)
-    {
-        var weather = UpdateCadence.Interval(refresh, HostCadences.Weather);
-        return weather > TimeSpan.FromHours(1) ? weather : TimeSpan.FromHours(1);
-    }
+    public static TimeSpan Air(RefreshPreferences refresh) => TimeSpan.FromMinutes(AirUse.Minutes(refresh));
+
+    /// <summary>[S-20660] The air kinds' use of the weather cadence: its steps from an hour on.</summary>
+    public static CadenceUse AirUse { get; } = new(HostCadences.Weather, LeastMinutes: 60);
 
     /// <summary>[S-5121] Rain follows the shared weather cadence: the 15-minute series changes as often as the forecast.</summary>
     public static TimeSpan Rain(RefreshPreferences refresh) => UpdateCadence.Interval(refresh, HostCadences.Weather);

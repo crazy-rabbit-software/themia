@@ -14,8 +14,8 @@ namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-2778] What a stock widget's page holds ([S-3719]): the instrument as
-/// a search ([S-1307], [S-3722]; the line Set up opens), the period (Timeframe), Extended hours where
-/// they exist and fit ([S-1308]) and the link to the markets' update interval ([S-3749]).
+/// a search ([S-1307], [S-3722]; the line Set up opens), the period (Timeframe) and Extended hours
+/// where they exist and fit ([S-1308]).
 /// </summary>
 public static class StockQuoteLines
 {

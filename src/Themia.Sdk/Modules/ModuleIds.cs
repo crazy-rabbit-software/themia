@@ -90,7 +90,7 @@ public readonly record struct FeatureId
     public override string ToString() => Value ?? string.Empty;
 }
 
-/// <summary>A row of General › Updates ([S-3780]): one shared refresh cadence.</summary>
+/// <summary>One shared refresh cadence ([S-3780]).</summary>
 [JsonConverter(typeof(CadenceIdJsonConverter))]
 public readonly record struct CadenceId
 {

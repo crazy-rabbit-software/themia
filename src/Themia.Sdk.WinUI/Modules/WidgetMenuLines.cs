@@ -33,8 +33,8 @@ public sealed class WidgetMenuLines
 
     /// <summary>
     /// [S-3749] Opens where <see cref="SettingLink"/> leads (settings › Accounts, to add or manage an account),
-    /// closing the selection's page: what a link row does. A setting the widget merely follows (a format,
-    /// an update interval) gets no link row: the widget just follows it ([S-3590]). Null where the host
+    /// closing the selection's page: what a link row does. A setting the widget merely follows (a
+    /// format) gets no link row: the widget just follows it ([S-3590]). Null where the host
     /// has no edit bar (a render, a test): the link is greyed.
     /// </summary>
     public Action<SettingLink>? OpenSetting { get; init; }

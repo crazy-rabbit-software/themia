@@ -45,8 +45,8 @@ with their translations). Tests: `Tests/WeatherFactTests.cs` (run by `tests/Them
   [S-12481]: the place is the reading's to name). Every fact card at one place reads the reading's answer: one request
   ([S-2663]).
 - **[S-13903]** Its options are all on the properties menu ([S-3719]): Appearance, **Location** (the weather
-  family's search, [S-3722]) and, where its fact has a history, **Trend** ([S-14608]); its fact is its kind, never a setting; the temperature unit and the update interval are
-  ⚙'s, followed, no link row ([S-3749]). A click on the card opens the forecast for its place, as the reading's
+  family's search, [S-3722]) and, where its fact has a history, **Trend** ([S-14608]); its fact is its kind, never a setting; the temperature unit is
+  ⚙'s, followed, no link row ([S-3749]); how often it is asked is the Refresh line every weather widget shares (root [S-20660]). A click on the card opens the forecast for its place, as the reading's
   ([S-2035]; every kind declares it, `MetricOpens.Weather`, [S-14706]), and so do Enter and the card menu's first line, "Open on MSN
   Weather" ([S-14707]); Refresh is on its card menu ([S-730]). In a graph style ([S-19400]) its graph's **Chart type** (Area,
   Line, Bars) stands under Trend ([S-14703]).

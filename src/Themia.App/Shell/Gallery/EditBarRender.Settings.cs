@@ -17,7 +17,7 @@ namespace Themia.App.Shell.Gallery;
 /// [S-2328] The General, Appearance and Accounts pages open from their entries on the stand-in display, over
 /// the busy wallpaper: each page at its top (<c>page-&lt;theme&gt;-general.png</c>, <c>-appearance</c>), then opened at a
 /// row as a deep link opens it, its picker open (<c>-appearance-style</c>, <c>-theme</c>, <c>-accent</c> (a colour),
-/// <c>-background</c> (a fill), <c>-border</c>, <c>-font</c>, <c>-general-motion</c> (an expander), <c>-online-weather</c>,
+/// <c>-background</c> (a fill), <c>-border</c>, <c>-font</c>, <c>-general-motion</c> (an expander),
 /// <c>-language</c> (a lookup), <c>-language-find</c> ("deu" typed), <c>-temperature</c> (a deep link
 /// lands), <c>-advice</c>, <c>-replace</c> (an "are you sure?" asked in place in the Style card, [S-2351]), Pro's, Back up's and About's,
 /// and Accounts'. A stand-in host: nothing reaches Windows or the user's state.
@@ -45,7 +45,6 @@ internal static partial class EditBarRender
             ("appearance-border", a + "/cards/border"),
             ("appearance-font", a + "/text/font"),
             ("appearance-motion", SettingsMenu.Keys.Motion + "/startup"),
-            ("general-online", SettingsMenu.Keys.Online + "/accounts"),
             ("general-language", SettingsMenu.Keys.Language + "/display"),
             ("general-clock", SettingsMenu.Keys.Language + "/clock"),
             ("general-formats", SettingsMenu.Keys.Formats),

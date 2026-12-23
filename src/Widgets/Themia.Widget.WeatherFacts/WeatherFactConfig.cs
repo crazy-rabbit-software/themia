@@ -85,6 +85,9 @@ public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, I
     [JsonIgnore]
     public bool ReadsHours => History == MetricHistory.Series && (MetricRules.GraphAt(MetricRules.Effective((IMetricStyle)this)) is not null || MetricRules.Effective((IMetricTrend)this) != MetricTrend.None);
 
+    /// <summary>[S-20660] The weather's shared cadence.</summary>
+    CadenceUse? IInterests.Cadence => new(HostCadences.Weather);
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)
     {

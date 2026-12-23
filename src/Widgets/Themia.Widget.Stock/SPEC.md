@@ -163,8 +163,8 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (a slider with its steps, root [S-20392]: 1
   day … 10 years: the change's baseline and the graph's span), **Extended hours** (only a listed symbol over one or five
   days, [S-1308]); **Market hours** (the session's line, [S-1311]) is its part `marketState`, hidden on a new card, in the
-  Details card under the looks ([S-19003]; not offered for a coin). How often the markets are asked is General
-  › Updates › Stocks', followed, no link row ([S-3590], [S-3749]). Under Style its five choices ([S-17702],
+  Details card under the looks ([S-19003]; not offered for a coin). How often the markets are asked is the
+  Refresh line, one value for every stock widget (root [S-20660]). Under Style its five choices ([S-17702],
   [S-18686]: the three bases and the two graphs).
   (Tests `StockMenuTests`.)
 - **[S-6165]**, **[S-6166]** *(Retired by [S-11160], now by [S-17702]: the styles are the readings' three.)*

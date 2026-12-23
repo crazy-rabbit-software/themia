@@ -491,8 +491,8 @@ public static class SettingsTransfer
         foreach (var row in Sync.UpdateCadence.Rows)
         {
             Value(row.Label.Text(locale),
-                Strings.Plural(locale, Str.Shell_Refresh_EveryMinutes, Sync.UpdateCadence.Minutes(old.Refresh, row)),
-                Strings.Plural(locale, Str.Shell_Refresh_EveryMinutes, Sync.UpdateCadence.Minutes(@new.Refresh, row)));
+                Sync.UpdateCadence.Every(locale, Sync.UpdateCadence.Minutes(old.Refresh, row)),
+                Sync.UpdateCadence.Every(locale, Sync.UpdateCadence.Minutes(@new.Refresh, row)));
         }
     }
 

@@ -51,6 +51,9 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     [JsonIgnore]
     public override int? ForecastDays => MostDays;
 
+    /// <summary>[S-20660] The weather's shared cadence.</summary>
+    CadenceUse? IInterests.Cadence => new(HostCadences.Weather);
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)
     {

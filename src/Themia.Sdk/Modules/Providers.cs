@@ -35,7 +35,7 @@ public interface IProviderModule
     bool Offered => true;
 
     /// <summary>
-    /// [S-3780] Its own row in General › Updates, or null when its accounts follow the
+    /// [S-3780] Its own cadence, or null when its accounts follow the
     /// host's Accounts row (every account provider of today).
     /// </summary>
     CadenceRow? Cadence { get; }
@@ -123,9 +123,9 @@ public sealed class FeatureSet : IEquatable<FeatureSet>
 }
 
 /// <summary>
-/// [S-3780] A row of General › Updates: one shared refresh cadence for every widget of a
-/// kind of source, its offered minutes (a closed list; a stored value snaps to the nearest) and its
-/// default.
+/// [S-3780] One shared refresh cadence for every widget of a kind of source, set on any of those widgets' pages
+/// ([S-20660]): the least minutes its service takes and its default. Its steps are the one row every cadence has
+/// ([S-20662]).
 /// </summary>
 public sealed record CadenceRow
 {
@@ -133,15 +133,18 @@ public sealed record CadenceRow
 
     public required LocalText Label { get; init; }
 
-    /// <summary>Segoe Fluent Icons code point of the row.</summary>
-    public required string Glyph { get; init; }
+    /// <summary>[S-20661] Whom it is for, as the mark on its line says it: "All weather widgets".</summary>
+    public required LocalText Everyone { get; init; }
 
-    /// <summary>The offered minutes, ascending.</summary>
-    public required IReadOnlyList<int> Choices { get; init; }
+    /// <summary>The fewest minutes its service takes; the steps below it are not offered.</summary>
+    public required int LeastMinutes { get; init; }
+
+    /// <summary>[S-20662] The offered minutes, ascending: <see cref="Themia.Core.Sync.UpdateCadence.Steps"/> from <see cref="LeastMinutes"/> on.</summary>
+    public IReadOnlyList<int> Choices => Themia.Core.Sync.UpdateCadence.From(LeastMinutes);
 
     /// <summary>What a new state, or one without this row's entry, uses; one of <see cref="Choices"/>.</summary>
     public required int DefaultMinutes { get; init; }
 
-    /// <summary>Its place on the page (lower first).</summary>
+    /// <summary>Its place among the cadences (lower first).</summary>
     public required int Rank { get; init; }
 }

@@ -131,6 +131,7 @@ internal sealed class PageBinding
         Field(row.Kind);
         Field(row.Text);
         Field(row.Caption);
+        Field(row.ForAll);
         Field(row.Value);
         Field(row.Icon is null ? null : row.IconKey ?? Unique());
         Field(row.Shows is null ? null : row.ShowsKey ?? Unique());

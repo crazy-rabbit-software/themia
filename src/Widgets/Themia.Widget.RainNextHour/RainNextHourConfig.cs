@@ -67,6 +67,9 @@ public sealed class RainNextHourConfig : WeatherConfig, IInterests, IMetricGraph
 
     bool IChartLooks.OffersDetail => false;
 
+    /// <summary>[S-20660] The weather's shared cadence ([S-5121]).</summary>
+    CadenceUse? IInterests.Cadence => new(HostCadences.Weather);
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)
     {

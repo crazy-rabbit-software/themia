@@ -21,7 +21,7 @@ public sealed partial class ServiceLayerTests
 
     private static readonly CadenceRow Cadence = new()
     {
-        Id = new("testService"), Label = LocalText.Fixed("Test"), Glyph = "", Choices = [1, 5, 15], DefaultMinutes = 5, Rank = 9,
+        Id = new("testService"), Label = LocalText.Fixed("Test"), Everyone = LocalText.Fixed("All test widgets"), LeastMinutes = 1, DefaultMinutes = 5, Rank = 9,
     };
 
     internal static readonly ServiceDescriptor GitHubShaped = new()

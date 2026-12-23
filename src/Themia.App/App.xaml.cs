@@ -59,7 +59,8 @@ public partial class App : Application
         Themia.Sdk.WinUI.SettingsHost.Install(() => Services.AppServices.Notes, () => Services.AppServices.Habits, () => Services.AppServices.ScreenTime, Services.HostLauncher.Instance,
             picker => WinRT.Interop.InitializeWithWindow.Initialize(picker, Interop.Win32.GetForegroundWindow()), Services.HostAppLayouts.Instance,
             () => Services.Office.OfficeSources.Current, () => Services.AppServices.Tasks,
-            () => Services.AppServices.Accounts?.Accounts ?? []);
+            () => Services.AppServices.Accounts?.Accounts ?? [],
+            (row, minutes) => _host?.SetRefresh(row, minutes));
         Services.SoundCue.Install(new Services.HostCuePlayer());
 
 #if DEBUG

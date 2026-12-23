@@ -64,6 +64,16 @@ internal sealed partial class AppHost
         SettingsOutcomes.Clear();
     }
 
+    /// <summary>
+    /// [S-20660] Store how often <paramref name="row"/>'s source is asked, set on a widget's page for every widget it feeds. The
+    /// sync hears it with the state; no card is laid out again, so the open pages are told ([S-3531]).
+    /// </summary>
+    public void SetRefresh(Themia.Sdk.CadenceRow row, int minutes)
+    {
+        Mutate(state => Themia.Core.Sync.UpdateCadence.Set(state.Preferences.Refresh, row, minutes), relayout: false);
+        SettingsOutdated?.Invoke();
+    }
+
     /// <summary>[S-936] Read start with Windows afresh: the user may have switched Themia off in Task Manager since.</summary>
     public async void ReadStartup()
     {

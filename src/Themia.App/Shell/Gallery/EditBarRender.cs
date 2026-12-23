@@ -721,7 +721,7 @@ internal static partial class EditBarRender
         menu.Lines.Add(menu.Slider(Glyphs.Scale, "Gap between widgets", 12, 0, 48, 2, n => LocaleFormat.Integer(n) + " px", _ => { }));
         menu.Lines.Add(menu.Toggle(Glyphs.Bell, "Sound on finish", true, _ => { }));
         menu.Lines.Add(menu.Toggle(null, "Hide when idle", false, _ => { }));
-        menu.Lines.Add(menu.Steps(Glyphs.Refresh, "Update interval", [(15, "Every 15 minutes"), (30, "Every 30 minutes"), (60, "Every hour"), (120, "Every 2 hours")], 30, _ => { }));
+        menu.Lines.Add(menu.Steps(Glyphs.Refresh, "Refresh", [(15, "Every 15 minutes"), (30, "Every 30 minutes"), (60, "Every hour"), (120, "Every 2 hours")], 30, _ => { }));
         menu.Lines.Add(menu.Moment(Glyphs.DateAndTime, "Starts", new DateTime(2026, 12, 24, 18, 30, 0), _ => { }));
         menu.Lines.Add(menu.Time(Glyphs.Clock, "Quiet from", new TimeOnly(22, 0), _ => { }));
         menu.Lines.Add(menu.Duration(Glyphs.Countdown, "Length", 25, 1, 180, 5, DurationUnit.Minutes, _ => { }));

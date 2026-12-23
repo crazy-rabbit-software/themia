@@ -16,6 +16,9 @@ namespace Themia.Core.Model;
 /// </summary>
 public abstract class StockQuoteConfig : WidgetConfig, ISetupRule, IInterests
 {
+    /// <summary>[S-20660] The quotes' shared cadence.</summary>
+    CadenceUse? IInterests.Cadence => new(HostCadences.Markets);
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)
     {
@@ -70,7 +73,7 @@ public abstract class StockQuoteConfig : WidgetConfig, ISetupRule, IInterests
         ? WebInput.NormaliseSymbol(Symbol, Market == QuoteMarket.Crypto)
         : string.Empty;
 
-    /// <summary>[S-3780] The shared markets cadence (General › Updates); a minute is its floor.</summary>
+    /// <summary>[S-3780] The shared markets cadence; a minute is its floor.</summary>
     [JsonIgnore]
     public TimeSpan TickInterval => UpdateCadence.Interval(HostCadences.Markets);
 
