@@ -34,7 +34,7 @@ internal sealed partial class TasksView
     private List<KitItem> Items(IReadOnlyList<TaskItem> rows, DateOnly today)
     {
         var done = rows.Count(t => t.Completed);
-        return [.. rows.Select(t => TaskSpec.Item(t, today, PartRules.Shows(_config, TasksPart.DueDate), ListName(t), done))];
+        return [.. rows.Select(t => TaskSpec.Item(t, today, PartRules.Shows(_config, TasksPart.DueDate), ListName(t), Merged, done))];
     }
 
     /// <summary>[S-789] [S-18856] The list a row says it is from, where rows say it.</summary>

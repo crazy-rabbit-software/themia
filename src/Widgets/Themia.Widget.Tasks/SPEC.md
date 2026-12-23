@@ -113,9 +113,9 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
   names no account either, and the task service keeps every task account's list fresh for it (`TaskMerge.Read`). Tests
   `TaskMergeTests.S18855_`, `TasksConfigTests.S18855_`; render `--state every`.
 - **[S-18856]** Over every account each row says its list's name small, the subtitle Today's rows have ([S-789]; after
-  the title in Compact, under it in Regular, [S-602]). A name that rows of two or more accounts carry (in any case: two
+  the title in Compact, there in Caption on the title's baseline, root [S-20530]; under it in Regular, [S-602]). A name that rows of two or more accounts carry (in any case: two
   lists called "Tasks") says the row's account's name instead, so the rows still tell their source; a list that is not
-  known or has a blank name says nothing. Tests `TaskMergeTests.S18856_`.
+  known or has a blank name says nothing. Tests `TaskMergeTests.S18856_`, `TaskSpecTests.S18856_`.
 - **[S-18857]** **Add to**: over every account a typed task goes to the account the widget's page names
   (`TasksConfig.AddToAccountId`), into its default list (from Today: its default list, due today, [S-596]); while none
   is named, or the named one is gone, read-only ([S-621]) or must be signed in again, the first account that takes tasks

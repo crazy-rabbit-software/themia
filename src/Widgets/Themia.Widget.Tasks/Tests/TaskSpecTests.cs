@@ -43,6 +43,18 @@ public sealed class TaskSpecTests
     }
 
     [Fact]
+    public void S18856_a_merged_row_says_its_lists_name_small()
+    {
+        KitItem Row(bool merged) => TaskSpec.Item(Open, new DateOnly(2026, 12, 23), showDueDate: true, "Work", merged, doneCount: 0);
+
+        Assert.Equal(("Work", true), (Row(true).Subtitle, Row(true).SmallSubtitle));
+        Assert.False(Row(false).SmallSubtitle);
+
+        // The kit's item rules hand it on to the row as it is.
+        Assert.True(Assert.Single(KitItems.Clean([Row(true)])).SmallSubtitle);
+    }
+
+    [Fact]
     public void S7517_a_read_only_task_offers_only_a_disabled_tick_that_says_why()
     {
         var actions = TaskSpec.Actions(Open, renamable: true, readOnly: true);
