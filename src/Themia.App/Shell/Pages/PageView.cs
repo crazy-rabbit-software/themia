@@ -889,6 +889,15 @@ internal sealed partial class PageView : ContentControl, IInputPage
 
     /// <summary>[S-2328] A render's typing into the open lookup's box, or [S-2351] into the field of the section asked.</summary>
     internal void DebugType(string text)
+    /// <summary>[S-20642] The rows that open in place, at any depth, each with the tab it stands on.</summary>
+    internal IReadOnlyList<(string? Tab, string Key)> DebugOpening()
+    {
+        static IEnumerable<string> In(IReadOnlyList<PageRow> rows) => rows.Where(r => !r.Disabled && (Opens(r.Kind) || r.Kind == SettingsRowKind.Ask)).SelectMany(r =>
+            r.Kind == SettingsRowKind.Expander ? In(r.Rows ?? []).Prepend(r.Key) : [r.Key]);
+        var model = _model ??= _build();
+        return [.. model.Sections.SelectMany(s => In(s.Rows).Select(k => (model.Tabs.FirstOrDefault(t => t.Sections.Contains(s.Key))?.Key, k)))];
+    }
+
     {
         if (_nav.Asks.Open is { } asked)
         {

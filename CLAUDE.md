@@ -79,7 +79,7 @@ Themia.exe --check first-drag <out.txt> [--locked] [--kinds a,b]   # every kind'
            # a thumb, a text box, a chart, an empty spot, dragged through the card's own steps off-screen, PASS or FAIL [S-13060]
 Themia.exe --check drag-bench <out.txt> [--frames n] [--events n]   # what each stage of a move's pointer step costs on a real
            # surface of 21 widgets, locked and edit mode, solid and Liquid glass [S-11890]
-Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow]   # the edit bar (editbar-*: nothing,
+Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow|indents]   # the edit bar (editbar-*: nothing,
            # one, several selected, problems, an entry open, Add widget lit (-gallery), a preview's words (-preview), the layout's
            # words gone first (-layout-narrow), narrow), placing; a view's layouts (page-*-views-layouts, -remake, -layout-delete); every page's flyout with
            # its pickers open (page-*-general*, -accounts*, -display*, -views*, -appearance*); the selection's page

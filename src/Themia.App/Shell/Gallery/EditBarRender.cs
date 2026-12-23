@@ -22,7 +22,7 @@ namespace Themia.App.Shell.Gallery;
 
 /// <summary>
 /// [S-2328] Debug only: draw the real edit bar ([S-2320]) and its flyouts off-screen to PNGs.
-/// <c>Themia.exe --render editbar &lt;outDir&gt; [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|unplaced|follow] [--raster 100]</c> writes the bar
+/// <c>Themia.exe --render editbar &lt;outDir&gt; [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|unplaced|follow|indents] [--raster 100]</c> writes the bar
 /// (<c>editbar-&lt;theme&gt;.png</c>: nothing selected; <c>-widget</c>, one widget; <c>-many</c>, two of a kind;
 /// <c>-mixed</c>, three of several; <c>-errors</c>, the problems' button; <c>-open</c>, General's entry lit;
 /// <c>-narrow</c> and <c>-narrowest</c>, 900- and 640-wide displays; <c>-gallery</c>, Add widget lit (the gallery open, [S-16728]); <c>-placing</c>,
@@ -42,7 +42,7 @@ internal static partial class EditBarRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "editbar",
-        "<outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow] [--case name] [--raster 100]",
+        "<outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow|indents] [--case name] [--raster 100]",
         """
         the edit bar (editbar-*: nothing, one, several selected, problems, an entry open, Add widget lit, a preview's
         words (-preview), the layout's words gone first (-layout-narrow), narrow), placing [S-19611];
@@ -51,6 +51,8 @@ internal static partial class EditBarRender
         the selection's page beside real cards (select-*) [S-2328]; the edit marks (marks-*) and a block resized by the
         selection's frame (marks-*-block*, [S-2460]); a flyout following its page as a card opens and closes (-follow-*, [S-2350]);
         each flyout's hit probe and press check said beside its picture [S-2346]. There is no settings window [S-3585]
+        --only indents: no picture; every row that opens on every page and every kind's, opened and measured, exit 1 where what it
+        opens is not one step in from its name [S-20642]
         --only: one group of pictures; --case: with --only select, the one selection case of that name (weather-location-picked);
         --raster 100: drawn at 100 % whatever the display's scale [S-2377]
         """,
@@ -124,6 +126,12 @@ internal static partial class EditBarRender
         if (only is null or "select")
         {
             await SelectionShots(screen, harness.Ticker, outDir, theme).ConfigureAwait(true);
+        }
+
+        // [S-20642] Every row that opens, on every page, measured.
+        if (only is "indents" && !await IndentSweep(screen, harness.Ticker).ConfigureAwait(true))
+        {
+            return RenderCommandLine.Failed;
         }
 
         // [S-31b] The edit markers; [S-2460] the selection's frame and a block resized by it.
@@ -255,6 +263,7 @@ internal static partial class EditBarRender
 
         await RenderHarness.SettleAsync(screen, name, busy: () => view.DebugSearching).ConfigureAwait(true);
         Probe(screen, flyout, path);
+        SayIndents(view, path);
         await PressCheck(view, path).ConfigureAwait(true);
         await RenderHarness.SaveAsync(screen, path, "editbar").ConfigureAwait(true);
         view.Close();
@@ -576,6 +585,7 @@ internal static partial class EditBarRender
             // [S-19914] Contacts' Layout tab, every list's ([S-19927]): the kind of list, under it the kind's own lines (a List's
             // density and parts, a Horizontal list's and a Grid's item style and item size, a Table's columns and titles), the gap.
             (contacts, "style-contacts-list", "tab:style", null, null),
+            (contacts, "list-type", "tab:style" + TabThen + "style/w/listType", null, null),
             (contactsHorizontal, "style-contacts-horizontal", "tab:style", null, null),
             (contactsGrid, "style-contacts-grid", "tab:style", null, null),
             (contactsTable, "style-contacts-table", "tab:style", null, null),
@@ -929,6 +939,7 @@ internal static partial class EditBarRender
 
         await RenderHarness.SettleAsync(screen, name, busy: asked).ConfigureAwait(true);
         Probe(screen, flyout, path);
+        SayIndents(page, path);
         await RenderHarness.SaveAsync(screen, path, "editbar").ConfigureAwait(true);
         page.Close();
         screen.Background = flat;
