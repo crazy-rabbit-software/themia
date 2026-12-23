@@ -3191,6 +3191,33 @@ and a cover run edge to edge. A fill at a card corner takes the card's corners (
   pictures edge to edge.
 - **SPEC**: the kind's own `SPEC.md` states its natural and its forms on the tag of its layout.
 
+### 17.6 The design check
+
+`python scripts/design-check.py --exe <exe> --kinds <kind>` holds a kind to the design rules that can be measured
+([S-20606]; WR-170..WR-174). It draws what the size check draws, from the same cache, so run both: the second draws nothing.
+`--styles`, `--states`, `--sizes` (`--sizes matrix` for a quick look), `--theme` and `--ground transparent` narrow it.
+It writes `TestResults/design-check/design.md` (`--out` for another folder), `design.json`, and the sheets it judged in `png`.
+It exits 1 on a fault; warnings alone pass.
+
+| Rule | A fault when |
+|---|---|
+| `step` | a text is drawn, with every scale round it, off the type steps 12, 14, 20, 28, 40; or on a Hero step (68 to 192) in a kind that is not in `FACES`, the table at the top of the script |
+| `icon` | a font glyph is not 16, 32 or 48; a glyph is the largest thing in a body with words; a glyph or an item's picture grows by a larger factor than the largest text. Warnings: a glyph taller than the headline's line, a button's glyph the largest thing, an item's picture taller than the text beside it |
+| `inflate` | in a large box the largest text is more than one step over the natural size's, or the box shows nothing new and only draws larger |
+| `sides` | the body, or a list's rows, stand at another distance from the left than from the right, or off the title's left edge; on a Transparent card, off the card's edge |
+| `flip` | the headline is centred in one box and at the left in another |
+| `echo` | the body says the title bar's words again |
+
+**Reading its table.** One row is one fault of one look: its rule, what is wrong, then every box it stands in with the value
+measured there, as `400x400 (52 "31 %" (set at 14))`: drawn at 52, set at 14 with a scale round it. Many boxes in one row are
+one cause: fix the form or the scale, not the box. Start with `step`: a scale round the face is often the cause of the `icon`
+and `inflate` rows too. Under the findings stands a list, no finding: whether the natural size has a title bar, and the boxes that
+have none.
+
+**What it does not see**: whether a figure has its reason, whether a style is worth having, colour, how an item's picture grows with the
+Item size setting, the cells of a grid or a month, and right edges in a run at one width (what is right-aligned is told by
+boxes of different widths). A pass is not a review.
+
 ## 18. Ready-made groups (recipes)
 
 A ready-made group is data: several widgets of kinds that exist, placed touching (so they draw as
