@@ -146,7 +146,7 @@ public sealed partial class ItemView
         _title.Visibility = If(_drawnTitle && (fit.Title || (form == RowForm.Bare && (!end || button) && !controls)));
         _subtitle.Visibility = If(_drawnSubtitle && fit.Extras);
         _bar.Visibility = If(_drawnBar && fit.Extras);
-        _arrow.Visibility = If(_drawnArrow && form < RowForm.Bare);
+        _arrow.Visibility = If(_drawnArrow && fit.Arrow && (fit.Across || _arrow.Opacity > 0));
         _block.Visibility = If(_drawnBlock && form != RowForm.Mark && (!button || fit.Controls) && (end || fit.Extras));
         if (_slider is not null)
         {

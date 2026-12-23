@@ -103,6 +103,19 @@ public sealed class RowFormsTests
         Assert.Equal(20, RowForms.Need(Meeting, RowForm.Bare)!.Value.Height);
     }
 
+    [Fact]
+    public void S20604_an_arrow_gives_way_before_the_icon_and_a_second_text_with_no_room_before_the_name()
+    {
+        var trend = Thin with { End = Thin.End + 24, Arrow = 24 };
+        Assert.Equal(RowForms.Fit(Thin, 100, 30), RowForms.Fit(trend, 100, 30));
+        Assert.True(RowForms.Fit(trend, 300, 30).Arrow);
+
+        var second = Thin with { Title = 45, Subtitle = 125 };
+        Assert.Equal((RowForm.Full, 1.0), (RowForms.Fit(second, 300, 30).Form, RowForms.Fit(second, 300, 30).Scale));
+        Assert.Equal(RowForm.Name, RowForms.Fit(second, 120, 30).Form);
+        Assert.Equal(RowForm.NameStack, RowForms.Fit(second, 110, 100).Form);
+    }
+
     [Theory]
     [InlineData("100", "100")]
     [InlineData("%55", "55")]

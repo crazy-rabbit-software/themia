@@ -116,6 +116,9 @@ public readonly record struct RowFit(RowForm Form, double Scale)
     /// <summary>The item's controls, beside its value.</summary>
     public bool Controls => Form < RowForm.Quiet;
 
+    /// <summary>The value's trend arrow: beside a name, never in place of one.</summary>
+    public bool Arrow => Title && Form < RowForm.Quiet;
+
     public bool Lead => Form < RowForm.Bare || Form == RowForm.Mark;
 
     public bool Unit => Form != RowForm.Number;
@@ -135,7 +138,7 @@ public static class RowForms
     /// <summary>The most of a name that holds a row's scale back, and a stack's: a longer one is cut.</summary>
     public const double NameMost = 192, NameStack = 144;
 
-    /// <summary>The least of an item without a value that a name alone shows.</summary>
+    /// <summary>The start of a text that is still worth its room: a name alone, a thin row's second text.</summary>
     public const double NameStart = 48;
 
     /// <summary>The lead slot's side in a stack, over the value.</summary>
@@ -188,7 +191,7 @@ public static class RowForms
             case RowForm.FullStack:
                 return named && (value || pressed || parts.Lead > 0) ? Stack(parts, form, 7, named: true, extras: true) : null;
             case RowForm.Name:
-                return named && !parts.Thin ? Line(parts, form, 6, named: true, extras: false) : null;
+                return named && (!parts.Thin || parts.Subtitle > 0 || parts.Slider > 0) ? Line(parts, form, 6, named: true, extras: false) : null;
             case RowForm.NameStack:
                 return named && (value || pressed || parts.Lead > 0) && (parts.Subtitle > 0 || parts.Bar > 0 || parts.Under > 0 || parts.Slider > 0)
                     ? Stack(parts, form, 6, named: true, extras: false) : null;
@@ -224,8 +227,11 @@ public static class RowForms
         var shared = parts.Thin && named;
         var slider = !extras || parts.Slider <= 0 ? 0 : parts.Slider + (shared ? ItemSliders.NameLeast + ItemSliders.Gap : 0);
         var whole = Math.Max(slider > 0 && shared ? (Math.Min(name, NameMost) + ItemSliders.Gap) / (1 - ItemSliders.Share) : Math.Min(name, NameMost), slider);
-        var cut = Math.Max(Math.Min(parts.Title, NameLeast), slider);
-        var end = Math.Max(parts.End, extras ? parts.Bar : 0);
+        // A thin row's second text follows the name on its line: a line with no room for its start is the next form's.
+        var second = parts.Thin && subtitle > 0 && slider <= 0 ? FamilySpace.S2 + Math.Min(subtitle, NameStart) : 0;
+        var cut = Math.Max(Math.Min(parts.Title, NameLeast) + second, slider);
+        whole = Math.Max(whole, cut);
+        var end = Math.Max(parts.End - (new RowFit(form, 1).Arrow ? 0 : parts.Arrow), extras ? parts.Bar : 0);
 
         var room = lead;
         room += room > 0 && (named || slider > 0) ? FamilySpace.GlyphGap : 0;
@@ -246,11 +252,13 @@ public static class RowForms
         var lead = parts.Lead > 0 ? StackLead : 0;
         var grown = parts.Reading && parts.EndText > 0 ? StackValue.FontSize / parts.EndText : 1;
         var subtitle = named && extras ? parts.Subtitle : 0;
+        var arrow = new RowFit(form, 1).Arrow ? parts.Arrow : 0;
+        var end = ((parts.End - parts.Arrow) * grown) + arrow;
         var most = parts.Reading ? NameStack : NameMost;
         var name = named ? Math.Min(Math.Max(parts.Title, subtitle), most) : 0;
         var bar = extras ? parts.Bar : 0;
         var slider = extras ? parts.Slider : 0;
-        var rest = Math.Max(Math.Max(lead, parts.End * grown), Math.Max(Math.Max(bar, slider), parts.Controls));
+        var rest = Math.Max(Math.Max(lead, end), Math.Max(Math.Max(bar, slider), parts.Controls));
         var width = Math.Max(name, rest);
 
         var height = lead > 0 ? lead + FamilySpace.S2 : 0;
