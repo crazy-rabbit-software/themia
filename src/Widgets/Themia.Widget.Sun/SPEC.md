@@ -7,19 +7,19 @@ old card the ready-made group "Sun"; its id stays `sun`. Its tags are this file'
 [S-160]..[S-169], the two kinds and their shared place [S-3100], [S-3101]; styles [S-6000]).
 
 Owning files: everything in this folder: `SunModule.cs` (descriptor, view factory, menu lines,
-JSON context), `SunConfig.cs`, `SunLayout.cs` (its sizes), `SunDayBar.cs` (the day bar's marks),
+JSON context), `SunConfig.cs`, `SunLayout.cs` (its sizes), `SunForms.cs` (what a card holds of it), `SunBar.cs` (the day bar drawn), `SunDayBar.cs` (the day bar's marks),
 `SunFace.cs` (the base styles' one item and their sizes), `SunView.cs`, `SunMenu.cs` (the shared place line, `SkyPlaceRows`), `Preview/` (Debug renders),
 `Localization/Locales/` (its own `SunStr`). Tests: `Tests/SunTests.cs`, `Tests/SunMenuTests.cs`.
 
 - **[S-170]**, **[S-3102]** *(Retired by [S-11110]: no rows and no ladder in the sun; its times are the
   sun times' atom, [S-11115].)*
 - **[S-11110]** **What it shows** is the graphic alone, in the style's look, filling its box
-  (the card, a plot edge to edge, [S-15812]) at every size in its range: nothing appears or disappears. A picture says what it is; a Header
+  (the card, a plot edge to edge, [S-15812]) at a new card's size; a large card adds the two times
+  ([S-20778]), one too small for the drawing takes another form ([S-20775]). A picture says what it is; a Header
   widget over it names it ([S-12481]). In a group it runs to a foot a mate joins ([S-12483]).
-- **[S-11111]** **Sizes** (`SunLayout.Sizing`): 64..480 wide ([S-15808]), a new one 280. The arc's
-  height a free range (40..252, a new one 152: half its content's width); the day bar one dot
-  tall in the inset at its stated height (36). The arc fits its box in every season ([S-11806], root): the
-  horizon near the foot (the night's dip under it), the day's curve up to the top ([S-15806]).
+- **[S-11111]** **Sizes** (`SunLayout.Sizing`): a new one 280 wide, the arc 152 tall (half its content's width), the day bar one dot tall in the
+  inset (36); any other box is the card's ([S-20775]). The arc fits its box in every season ([S-11806], root): the horizon near the foot
+  (the night's dip under it), the day's curve up to the top ([S-15806]).
 - **[S-6045]** The sun's styles ([S-6000]), `SunConfig.Style` (`SunStyle`; and the base styles, [S-19860]): **Arc** (the default: the
   path, [S-167], from the Chart's tokens: where the sun has been the accent at the stroke over its 16 %
   wash, the stretch still to come the Track role at the stroke, the night stretch a Track hairline,
@@ -47,10 +47,20 @@ JSON context), `SunConfig.cs`, `SunLayout.cs` (its sizes), `SunDayBar.cs` (the d
   it stands, so at the card's edge (noon on its top) the card cuts it. Before, the arc's path stood the marker's half (6)
   in from every side and the day bar was a 12 track in the inset, centred: 58 DIP over and under it at 330 × 130.
   Tests `SunTests.S15812_`.
-- **[S-15808]** **It goes down to 64 wide** (WR-14, owner 2026-11-19: "for the widgets that can scale there should basically
-  be no lower limit except for one that makes sense so you can still see the widget"): a drawing with no text, its least
-  is where its 12 marker (a glyph's floor) still reads on a 40 track or a 64 × 40 arc, over the grid's least 32
-  (`SunLayout.Narrowest`, `ArcLeast`). It had stopped at 200 × 112 (the bar 200 × 36). Tests `SunTests.S11111_S15808_`.
+- **[S-15808]** *(Retired by [S-20775]: the least widths and heights its sizing stated went with the ranges.)*
+- **[S-20775]** **The sun's forms** (WR-156, WR-157; `SunForms`, data): the **arc** from 48 by 48; in a strip too flat for it, sunrise and sunset with
+  the daylight between them as a bar ([S-20776]); in a narrow column the day as a bar down the card. The **day bar** across the card from 64 by
+  16, down it from half as tall again as wide. A card too small for a drawing says the next event and its time, as the item base
+  draws a lone thin row. A plot stretches with its card, so its need is the least box it reads in, not a size to scale from. Tests
+  `SunFormsTests.S20775_`.
+- **[S-20776]** **The strip and the column** (`SunBar`, one drawing across or down): the strip's times are scaled to its height while the bar keeps 64
+  between them; the stretch the sun has done is the accent, as the arc's. A day without both events has no strip. Held to the language's
+  widest time. Test `SunFormsTests.S20776_`.
+- **[S-20777]** **The marks grow with the card**: the strokes and the sun's dot at their own size in a new card, larger and smaller with the
+  axis that grew least, never under two thirds (`SunForms.Marks`). Test `SunFormsTests.S20777_`.
+- **[S-20778]** **A large plot says its times** (WR-158): sunrise and sunset, secondary, scaled with the marks: in the arc's free top corners from
+  200 by 200, at the daylight's ends along the day bar's foot from 200 by 96 (inside them where the night is too short), beside the
+  track of a column from 160 tall. A new card has none. Tests `SunFormsTests.S20778_`.
 - **[S-15809]** **A cleared place keeps the face** (WR-10, [S-2848], [S-1881]): the sun with its place cleared runs under
   the card's compact Set up line, its face drawn for the default place. The Debug state `noPlace` draws it so: a render
   whose state draws a config the card would set up while the card's own would not stands it under that line
