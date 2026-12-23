@@ -92,7 +92,7 @@ internal sealed partial class NotesView : IWidgetPreviewState
                 break;
 
             case "notsaved":
-                _status.Show([NotesStr.WidgetsC_Notes_NotSaved.Text()], busy: false, false);
+                ShowUnsaved(true);
                 break;
 
             case "confirm":
