@@ -73,6 +73,8 @@ internal static partial class RecycleBinStatus
         {
             Ask();
         }
+
+        ItemsStale();
     }
 
     /// <summary>Query now, or once more after the query in flight. UI thread.</summary>
@@ -109,7 +111,12 @@ internal static partial class RecycleBinStatus
 
         try
         {
-            await EmptyOnOwnThreadAsync().ConfigureAwait(true);
+            var result = await OnOwnThreadAsync(static () => SHEmptyRecycleBin(0, null, 0)).ConfigureAwait(true);
+            if (result < 0)
+            {
+                // Cancelled in Windows' dialog is ERROR_CANCELLED; an already empty bin is E_UNEXPECTED.
+                Log.Debug(Scope, $"SHEmptyRecycleBin returned 0x{result:X8}");
+            }
         }
         catch (Exception ex)
         {
@@ -138,35 +145,28 @@ internal static partial class RecycleBinStatus
         }
     }
 
-    private static async Task EmptyOnOwnThreadAsync()
+    /// <summary>Run a shell call that blocks (a dialog, a long walk) on an STA thread of its own; what it throws reaches the caller.</summary>
+    private static Task<T> OnOwnThreadAsync<T>(Func<T> call)
     {
-        var done = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             try
             {
-                done.SetResult(SHEmptyRecycleBin(0, null, 0));
+                done.SetResult(call());
             }
             catch (Exception ex)
             {
-                // A thread's own top: nothing above it may see an exception.
-                Log.Error(Scope, "emptying the Recycle Bin threw", ex);
-                done.TrySetResult(-1);
+                done.SetException(ex);
             }
         })
         {
             IsBackground = true,
-            Name = "Themia empty Recycle Bin",
+            Name = "Themia Recycle Bin",
         };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-
-        var result = await done.Task.ConfigureAwait(true);
-        if (result < 0)
-        {
-            // Cancelled in Windows' dialog is ERROR_CANCELLED; an already empty bin is E_UNEXPECTED.
-            Log.Debug(Scope, $"SHEmptyRecycleBin returned 0x{result:X8}");
-        }
+        return done.Task;
     }
 
     private static async Task RefreshAsync()

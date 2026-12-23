@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
+using Themia.Core.Widgets;
 using Themia.App.Interop;
 
 namespace Themia.App.Services.Files;
@@ -29,58 +30,61 @@ internal static unsafe partial class RecycleBinItems
     private static readonly Guid BhidEnumItems = new("94f60519-2850-4924-aa5a-d15e84868039");
     private static readonly Guid BhidSfUiObject = new("3981e225-f559-11d3-8e3a-00c04f6837d5");
 
-    /// <summary>[S-5597] Every item the bin holds that its record names (logged and left out where it cannot be read).</summary>
-    public static IReadOnlyList<RecycledItem> List()
+    /// <summary>
+    /// [S-5597] Every item the bin holds that its record names (logged and left out where it cannot be read); null where the bin
+    /// itself could not be listed. [S-21690] A record never changes: one in <paramref name="known"/> is not read again.
+    /// </summary>
+    public static IReadOnlyList<RecycledItem>? List(IReadOnlyDictionary<string, RecycledItem>? known = null)
     {
         var items = new List<RecycledItem>();
         try
         {
-            Walk((path, _) =>
+            var walked = Walk((path, _) =>
             {
-                if (Read(path) is { } item)
+                if ((known is not null && known.TryGetValue(path, out var held) ? held : Read(path)) is { } item)
                 {
                     items.Add(item);
                 }
 
                 return false;
             });
+            return walked ? items : null;
         }
         catch (Exception ex)
         {
             Log.Error(Scope, "the Recycle Bin could not be read", ex);
+            return null;
         }
-
-        return items;
     }
 
     /// <summary>
     /// [S-5597] Put the bin's item <paramref name="id"/> (its recycled copy's path, <see cref="RecycledItem.Id"/>) back
     /// where it was deleted from, as the bin's Restore does; <paramref name="owner"/> owns what the shell shows. Whether
-    /// the shell ran it.
+    /// the shell ran it, or [S-21691] why not.
     /// </summary>
-    public static bool Restore(string id, nint owner)
+    public static RecycleBinRestore Restore(string id, nint owner)
     {
         ArgumentException.ThrowIfNullOrEmpty(id);
-        var ran = false;
+        var outcome = RecycleBinRestore.Gone;
         try
         {
-            Walk((path, item) =>
+            var walked = Walk((path, item) =>
             {
                 if (!string.Equals(path, id, StringComparison.OrdinalIgnoreCase))
                 {
                     return false;
                 }
 
-                ran = Undelete(item, owner);
+                outcome = Undelete(item, owner) ? RecycleBinRestore.Done : RecycleBinRestore.Refused;
                 return true;
             });
+            return walked ? outcome : RecycleBinRestore.Refused;
         }
         catch (Exception ex)
         {
             Log.Error(Scope, "an item could not be put back from the Recycle Bin", ex);
+            return RecycleBinRestore.Refused;
         }
-
-        return ran;
     }
 
     /// <summary>The bin's record of the recycled copy at <paramref name="path"/>, or null (logged).</summary>
@@ -105,7 +109,7 @@ internal static unsafe partial class RecycleBinItems
                 return null;
             }
 
-            return new RecycledItem(path, record.OriginalPath, record.DeletedAt);
+            return new RecycledItem(path, record.OriginalPath, record.DeletedAt, record.Size, Directory.Exists(path));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -116,9 +120,9 @@ internal static unsafe partial class RecycleBinItems
 
     /// <summary>
     /// Every item of the bin with its recycled copy's path, in turn, to <paramref name="visit"/> (its IShellItem lent for
-    /// the call), till it answers true.
+    /// the call), till it answers true. False (logged) where the bin could not be listed.
     /// </summary>
-    private static void Walk(Func<string, nint, bool> visit)
+    private static bool Walk(Func<string, nint, bool> visit)
     {
         nint bin;
         var folder = FolderIdRecycleBin;
@@ -127,7 +131,7 @@ internal static unsafe partial class RecycleBinItems
         if (hr < 0 || bin == 0)
         {
             Log.Warn(Scope, $"no Recycle Bin (0x{hr:X8})");
-            return;
+            return false;
         }
 
         using var ownedBin = new ComPtr(bin);
@@ -141,7 +145,7 @@ internal static unsafe partial class RecycleBinItems
         if (hr < 0 || list == 0)
         {
             Log.Warn(Scope, $"the Recycle Bin's items could not be listed (0x{hr:X8})");
-            return;
+            return false;
         }
 
         using var ownedList = new ComPtr(list);
@@ -154,13 +158,13 @@ internal static unsafe partial class RecycleBinItems
             uint fetched;
             if (next(list, 1, &item, &fetched) != 0 || fetched == 0 || item == 0)
             {
-                return;
+                return true;
             }
 
             using var ownedItem = new ComPtr(item);
             if (PathOf(item) is { } path && visit(path, item))
             {
-                return;
+                return true;
             }
         }
     }

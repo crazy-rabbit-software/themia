@@ -24,5 +24,17 @@ internal sealed class HostRecycleBin : IRecycleBin
 
     public IDisposable Watch() => RecycleBinStatus.Watch();
 
+    public IReadOnlyList<RecycleBinItem>? Items => RecycleBinStatus.Items;
+
+    public event Action? ItemsChanged
+    {
+        add => RecycleBinStatus.ItemsChanged += value;
+        remove => RecycleBinStatus.ItemsChanged -= value;
+    }
+
+    public IDisposable WatchItems() => RecycleBinStatus.WatchItems();
+
+    public Task<RecycleBinRestore> RestoreAsync(string id) => RecycleBinStatus.RestoreAsync(id);
+
     public Task EmptyAsync() => RecycleBinStatus.EmptyAsync();
 }

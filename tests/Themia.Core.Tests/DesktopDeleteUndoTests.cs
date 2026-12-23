@@ -45,8 +45,8 @@ public sealed class DesktopDeleteUndoTests
     [Fact]
     public void S5597_the_bins_record_gives_the_original_path_and_when_in_both_versions()
     {
-        Assert.Equal((Desk + "Folder", At), RecycleBinInfo.Parse(InfoV2(Desk + "Folder", At)));
-        Assert.Equal((Desk + "a.txt", At), RecycleBinInfo.Parse(InfoV1(Desk + "a.txt", At)));
+        Assert.Equal((Desk + "Folder", At, 42L), RecycleBinInfo.Parse(InfoV2(Desk + "Folder", At)));
+        Assert.Equal((Desk + "a.txt", At, 0L), RecycleBinInfo.Parse(InfoV1(Desk + "a.txt", At)));
     }
 
     [Fact]
@@ -75,6 +75,10 @@ public sealed class DesktopDeleteUndoTests
         Assert.Equal(@"C:\$Recycle.Bin\S-1-5-21\$IAB12CD.txt", RecycleBinInfo.InfoPathOf(@"C:\$Recycle.Bin\S-1-5-21\$RAB12CD.txt"));
         Assert.Null(RecycleBinInfo.InfoPathOf(@"C:\Users\a\Desktop\a.txt"));
     }
+
+    [Fact]
+    public void S21690_a_size_below_zero_is_none()
+        => Assert.Equal(0, RecycleBinInfo.Parse(InfoV2(Desk + "a.txt", At, size: -5))!.Value.Size);
 
     // ---- which recycled copy -----------------------------------------------------------------------------------
 

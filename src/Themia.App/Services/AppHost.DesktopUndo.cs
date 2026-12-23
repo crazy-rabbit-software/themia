@@ -1,4 +1,5 @@
 using Themia.App.Services.Files;
+using Themia.Core.Widgets;
 using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
@@ -162,12 +163,12 @@ internal sealed partial class AppHost
     /// </summary>
     private bool PutBack(DesktopDeleteStep step)
     {
-        var plan = DesktopDeleteUndo.Plan(step, RecycleBinItems.List(), Exists);
+        var plan = DesktopDeleteUndo.Plan(step, RecycleBinItems.List() ?? [], Exists);
         var putting = new HashSet<string>(DesktopItemKeys.Comparer);
         var left = plan.Skipped.Count;
         foreach (var (item, from) in plan.Restore)
         {
-            if (RecycleBinItems.Restore(from.Id, DeskOwner))
+            if (RecycleBinItems.Restore(from.Id, DeskOwner) == RecycleBinRestore.Done)
             {
                 putting.Add(item.Key);
             }
