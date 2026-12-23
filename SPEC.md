@@ -17613,6 +17613,15 @@ item base's machinery above draws them; what each base is stands in one place, t
   widget whose item gives way as it narrows (now playing's, [S-16521]) states the item's least, and that decides the card's
   least width in place of the row's 220; it may hand in how the item is drawn (`ItemDraw`: its held value, [S-19407]).
   Tests `PictureBaseTests.S18719_`.
+- **[S-20872]** **As a picture card narrows its marks leave, never a part cut** (WR-157; `PictureLayout.FootForms`, data): the
+  foot item with all its controls and the start of its words; with its primary control alone; its words alone; none. An item
+  of controls alone: all, then its primary. The chip leaves where its words would not stand whole (`HoldsChip`). Down the
+  card as before ([S-18715]): the chip, then the item. The picture is there at every size ([S-20600]). Tests
+  `PictureBaseTests.S20872_`.
+- **[S-20873]** **A foot item with a stated room** (`PictureSpec.ItemRoom`): a widget whose item has forms of its own (now
+  playing's, [S-20874]) says how much of the card the item takes: its height over or under the picture, or its width
+  **beside** it (`PictureItemAt.Beside`, a strip's). In that room the item is a lone row, in the form and at the scale it
+  holds ([S-20604]; `PictureFoot`). Tests `PictureBaseTests.S20873_`.
 - **[S-18717]** **The base alone** (Debug): `--render picture-base <out.png> [--theme light|dark]` draws the picture base in
   each combination (the picture only; the chip; the item over in the thin row and in the row; the item under; a hover item
   shown and hidden) at its least, a middle and a large size, each a card in the card's ground and corners
