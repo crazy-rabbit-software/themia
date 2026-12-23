@@ -219,6 +219,13 @@ public sealed class FenceItemLookTests
         => ((int)Math.Round(r.X * Grid.Cols), (int)Math.Round(r.Y * Grid.Rows), (int)Math.Round(r.W * Grid.Cols), (int)Math.Round(r.H * Grid.Rows));
 
     [Theory]
+    [InlineData(ItemDensity.Compact, 16)]
+    [InlineData(ItemDensity.Dense, 24)]
+    [InlineData(ItemDensity.Regular, 36)]
+    public void S21590_a_fences_row_keeps_icon_sizes_of_its_own(ItemDensity density, double side)
+        => Assert.Equal(side, new DesktopLook(DesktopIconSize.Medium, DesktopIconLayout.Below, ItemStyle.List, density).IconSide);
+
+    [Theory]
     [InlineData(ItemDensity.Regular, 6)]
     [InlineData(ItemDensity.Dense, 4)]
     [InlineData(ItemDensity.Compact, 3)]
@@ -241,7 +248,7 @@ public sealed class FenceItemLookTests
         // Its icons wear the row; a Grid's no density, so two Grids look alike whatever density they store.
         Assert.True(DesktopFences.Dress(view));
         var look = ((IDesktopItemConfig)view.Find("icon-a")!.Config).HeldLook!.Value;
-        Assert.Equal((true, ItemLayout.LeadSide(density), DesktopIconLayout.Beside, 1), (look.IsRow, look.IconSide, look.Drawn, look.NameLines(2)));
+        Assert.Equal((true, DesktopLook.RowIcon(density), DesktopIconLayout.Beside, 1), (look.IsRow, look.IconSide, look.Drawn, look.NameLines(2)));
         ((FenceFake)fence.Config).Style = ItemStyle.Grid;
         Assert.Equal(new DesktopLook(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopLook.Of((FenceFake)fence.Config));
     }

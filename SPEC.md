@@ -15525,11 +15525,14 @@ module's `FenceTests`.
   `IHoldsDesktopItems.Style`): a **Grid** of its icon boxes, a **List** or a **Horizontal list** ([S-19958]). In a List each icon is
   one row as wide as the fence (the box the fence lays, on the surface too: until 2026-12-22 a card fitted it to the kind's least
   row, so in a wide fence only the row's left part took the pointer), at the item base's row height for the fence's density (60, 40, 30 on the default grid,
-  `IHoldsDesktopItems.Density`), its icon the density's lead and its name one line of Body beside it. It is still the desktop's
+  `IHoldsDesktopItems.Density`), its icon 36, 24 or 16 by the density ([S-21590]) and its name one line of Body beside it. It is still the desktop's
   one path: the icon's own view draws the row (`DesktopLook.IsRow`, worn as [S-19951]), `FenceCells` states the cells,
   `DesktopFences` lays, drops, scrolls and puts back as in a Grid. A List takes any whole grid cells as its width. The kind and
   the density are undone with the boxes ([S-19954]). An icon dragged out is a free icon at once ([S-20222]), carried by where the row was grabbed ([S-20224]). Tests
   `FenceItemLookTests.S19957_`, `ArrangementUndoTests.S19954_`; `--check desk-select --fence list`.
+- **[S-21590]** **A fence's row icons are its own sizes** (owner, 2026-12-23: "i love how the fences and list widgets look like"):
+  Regular 36, Dense 24, Compact 16 (`DesktopLook.RowIcon`), no longer read from the list item's lead, which has sizes of its own:
+  a change of the list item never moves a fence's icon. Test `FenceItemLookTests.S21590_`.
 - **[S-19958]** **A fence's Horizontal list is one line** of its icon boxes, never a second whatever its height
   (`FenceGrid.Layout.Line`): more items than its width holds, the wheel walks it sideways an item a notch (`Scroll` counts
   items there), whole boxes always, its thumb along the foot. Tests `FenceItemLookTests.S19958_`; `--check desk-select --fence
