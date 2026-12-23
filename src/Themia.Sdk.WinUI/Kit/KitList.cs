@@ -725,6 +725,71 @@ public sealed partial class KitList : Grid, IStatusRoom
                 Shortcut: line.Shortcut));
     }
 
+    /// <summary>
+    /// [S-20939] Lend the menu of the item <paramref name="id"/>'s row to <paramref name="cell"/>, an element that stands for the item
+    /// where the rows do not: the same entries, read fresh on each right-tap. Disposing the result takes the menu off again. An
+    /// item that is not here lends nothing.
+    /// </summary>
+    public IDisposable Lend(UIElement cell, string id)
+    {
+        ArgumentNullException.ThrowIfNull(cell);
+        ArgumentNullException.ThrowIfNull(id);
+        if (_detached || IndexOf(id) < 0)
+        {
+            Log.Warn(Scope, "no item to lend the menu of");
+            return new NoMenu();
+        }
+
+        return new LentMenu(this, cell, id);
+    }
+
+    /// <summary>[S-20939] Open the menu of the item <paramref name="id"/>'s row at <paramref name="at"/>, as the Menu key does at the row; whether it opened.</summary>
+    public bool OpenMenu(string id, FrameworkElement at)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        ArgumentNullException.ThrowIfNull(at);
+        if (_detached || IndexOf(id) is not (>= 0 and var index))
+        {
+            Log.Warn(Scope, "no item to open the menu of");
+            return false;
+        }
+
+        return ItemMenu.Open(at, Entries(_items[index]));
+    }
+
+    /// <summary>[S-20939] A row's menu on another element until it is disposed; none once its item is gone.</summary>
+    internal sealed class LentMenu : IDisposable
+    {
+        private readonly KitList _list;
+        private readonly string _id;
+        private readonly IDisposable _hook;
+
+        public LentMenu(KitList list, UIElement cell, string id)
+        {
+            _list = list;
+            _id = id;
+            _hook = ItemMenu.Attach(cell, Entries);
+        }
+
+        public bool Lent { get; private set; } = true;
+
+        public IEnumerable<ItemMenuEntry> Entries() => Lent && _list.IndexOf(_id) is >= 0 and var index ? _list.Entries(_list._items[index]) : [];
+
+        public void Dispose()
+        {
+            Lent = false;
+            _hook.Dispose();
+        }
+    }
+
+    /// <summary>What an item that is not here lends.</summary>
+    private sealed class NoMenu : IDisposable
+    {
+        public void Dispose()
+        {
+        }
+    }
+
     private void Run(KitItem item, KitAction action)
     {
         if (!_detached && action.Runnable)

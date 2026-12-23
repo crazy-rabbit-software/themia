@@ -1911,6 +1911,8 @@ The shared parts a list widget is built from, and the rules they keep (design an
   primary action (double-click, Enter) is the item's Open when it can run; an item with no Open at all
   opens for editing, its Rename (a task, [S-616]). A toggle whose label says what it does ("Mark as
   done") is a plain line, not a check.
+- **[S-20939]** A kit list lends a row's menu to an element that stands for the row (`KitList.Lend`, `KitList.OpenMenu`): the row's
+  own entries by the one builder, off again when disposed; an item that is not there lends nothing. `--check lent-menu`.
 - **[S-7013]** A kit service is read-only; the host's account widgets (mail, tasks) keep the writes
   their own sources make: `Change` (mark read, archive, move to junk: several per item, in the item's
   group after the web pages, carried out by the view's handler by id), Toggle, Rename and Delete. An
