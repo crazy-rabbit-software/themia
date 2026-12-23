@@ -34,6 +34,13 @@ public static class StockLayout
     /// <summary>[S-17701] The widest value block: seven figures over a currency code.</summary>
     public static ReadoutText WorstValue { get; } = new("88,888.88", "USD");
 
+    /// <summary>[S-20610] What its price holds room for: as many figures as it has now, at their widest, so a tick draws no other size.</summary>
+    public static ReadoutText? Held(Item item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return item.End is { Kind: ItemEndKind.Reading } end ? new ReadoutText(FigureTemplate.Of(end.Value), end.Unit) : null;
+    }
+
     /// <summary>[S-18645] The item base its item is drawn in: the config's in the Number style, the row item in a graph style.</summary>
     public static ItemBase BaseOf(StockConfig config)
     {

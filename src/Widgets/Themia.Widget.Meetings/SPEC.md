@@ -54,7 +54,8 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   with a join link or without: WR-21, "An item's value stands at one place"), its end **Join** where it has a join link and
   is not over, else nothing (the start or how long until it stood at the end without a link until 2026-12-10, when the
   widget audit found "in 18 min." at two places under WR-21), its bar how far one under way has run (left out by default), its note the place and the organiser as its details **Place** and
-  **Organiser** show them (`MeetingDetail`, the Details card under its looks, [S-19012]); one under way strong, one over secondary. Its parts' words: Meeting, When, Join,
+  **Organiser** show them (`MeetingDetail`, the Details card under its looks, [S-19012]); one under way strong, one over secondary; its short word when it starts (its minutes within the hour, else its start), all a card too
+  small for its subject draws (`Item.Brief`, [S-20607]). Its parts' words: Meeting, When, Join,
   Progress, Where. Tests `MeetingsTests.S16963_`.
 - **[S-19012]** **Meetings:** `MeetingDetail` Place and Organizer (both in the note, shown on a new card; Details card) on
   the Meeting and the Meetings list alike. (SPEC PARTS, [S-19010], [S-19011].)
