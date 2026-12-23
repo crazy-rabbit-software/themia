@@ -593,6 +593,28 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S22483_a_text_of_another_step_stands_on_the_titles_baseline()
+    {
+        // The calendar's "2h 45m to come": both boxes from the same top, the caption's baseline 2.5 over the title's.
+        Assert.Equal(2, HeadForms.OntoBaseline(5, 15, 5, 12.5, 1));
+        Assert.Equal(2.5, HeadForms.OntoBaseline(5, 15, 5, 12.5, 2));
+
+        // Centred beside it instead: what is left of the difference, by whole pixels; nothing where they already meet.
+        Assert.Equal(0.5, HeadForms.OntoBaseline(5, 15, 7, 12.5, 2));
+        Assert.Equal(0, HeadForms.OntoBaseline(5, 15, 7.5, 12.5, 1.25));
+        Assert.Equal(-1, HeadForms.OntoBaseline(5, 14, 7, 13, 1));
+
+        // At every scale of a display both baselines land on one pixel line.
+        foreach (var scale in new[] { 1, 1.25, 1.5, 1.75, 2, 2.5 })
+        {
+            var by = HeadForms.OntoBaseline(5.33, 14.9, 5.33, 12.4, scale);
+            Assert.Equal(ItemSize.OnPixels(5.33 + 14.9, scale), ItemSize.OnPixels(5.33 + 12.4, scale) + by, 6);
+        }
+
+        Assert.Equal(0, HeadForms.OntoBaseline(5, 0, 5, 12.5, 1));
+    }
+
+    [Fact]
     public void S22481_a_graphs_key_of_two_values_stands_whole_beside_the_peak_or_not_at_all()
     {
         // Six DIPs a letter: "Read" 24, "Write" 30, "1 hour" 36, the peak 42.

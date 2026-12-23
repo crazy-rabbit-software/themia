@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Shell;
 using Themia.App.Widgets;
@@ -992,6 +993,50 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
 
         return base.MeasureOverride(availableSize);
+    }
+
+    /// <summary>[S-22483] The phrase and the parts' own texts (a figure, an age) stand on the title's baseline, by what the fonts measure.</summary>
+    protected override Windows.Foundation.Size ArrangeOverride(Windows.Foundation.Size finalSize)
+    {
+        var size = base.ArrangeOverride(finalSize);
+        if (_title.Visibility == Visibility.Visible)
+        {
+            OntoBaseline(_phrase);
+            if (Trail is Panel { Visibility: Visibility.Visible } parts && _trail.Visibility == Visibility.Visible)
+            {
+                foreach (var part in parts.Children)
+                {
+                    if (part is TextBlock text)
+                    {
+                        OntoBaseline(text);
+                    }
+                }
+            }
+        }
+
+        return size;
+    }
+
+    /// <summary>Drawn moved: the text keeps its place in the line's layout.</summary>
+    private void OntoBaseline(TextBlock text)
+    {
+        if (text.Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        if (text.RenderTransform is not TranslateTransform moved)
+        {
+            text.RenderTransform = moved = new TranslateTransform();
+        }
+
+        var top = text.TransformToVisual(this).TransformPoint(default).Y - moved.Y;
+        var titleTop = _title.TransformToVisual(this).TransformPoint(default).Y;
+        var by = HeadForms.OntoBaseline(titleTop, _title.BaselineOffset, top, text.BaselineOffset, XamlRoot?.RasterizationScale ?? 1);
+        if (moved.Y != by)
+        {
+            moved.Y = by;
+        }
     }
 
     /// <summary>
