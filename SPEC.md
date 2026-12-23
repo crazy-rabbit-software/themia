@@ -6040,18 +6040,32 @@ is no toast pipeline yet; the header warning stays and opens Accounts), and birt
 
 ## Widget sizing (SIZE)
 
-Content decides a widget's size; the size no longer decides its content (owner's decision
-2026-11-12: widgets grew without end and filled the room; they get a largest size and are split into
-small widgets instead). Owning files: `Themia.Sdk/Modules/WidgetSizing.cs` (the contract),
-`WidgetDescriptor.Sizing` (each kind's), `Themia.Core/Geometry/SizeFit.cs` (the host's
-side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `SizeFitTests`,
-`OnePathSizingTests` (the guard). How a kind is converted: docs/WIDGET-KIT.md 17.
+Every widget is resized by its user, on each axis on its own, to any whole cells from one shared least up (owner, 2026-12-23,
+WR-156: "make every widgets by rule resizable in every direction"; "the layout does not set the size now, the layout just gives
+a few different options of how a widget can look like"). A kind states one size, the one a new card gets; what a card shows in
+a box is its base's forms, few and data ([S-20602], WR-157). Owning files: `Themia.Sdk/Modules/WidgetSizing.cs` (the contract),
+`WidgetDescriptor.Sizing` (each kind's), `Themia.Sdk/Widgets/FormFit.cs` (the forms), `Themia.Core/Geometry/SizeFit.cs` (the
+host's side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `SizeFitTests`, `FormFitTests`,
+`OnePathSizingTests` (the guard). How a kind is converted: docs/WIDGET-KIT.md 17. Where a kind's own section, here or in its
+module, still names a least, a most or a range from before 2026-12-23, only its natural stands: [S-20600] wins.
 
-- **[S-2438]** A kind states its sizes as a pure function of its config (`WidgetDescriptor.Sizing`,
-  a `WidgetSizing`): `Min`, `Natural` and `Max` (`SizeDip`, a width and a height) in DIPs of the
-  card's box, its header included, at widget scale 1 and with the kind's default header. An axis
-  whose Min equals its Max is fixed. A size is fitted into the sizing axis by axis: held to Min..Max
-  (`WidgetSizing.Fit`); no axis has steps, every one takes every grid cell in its range ([S-14500]).
+- **[S-20600]** **Every widget is resized freely in every direction** (WR-156; WR-158: "(except for the desktop icon ones, they
+  still have their fixed size)"). Its width and its height are the user's, each on its own, one grid cell at a time ([S-14500]):
+  no kind holds an axis, keeps a shape, follows one axis with the other or has a least or a most of its own. Only a desktop
+  icon (`IDesktopItemConfig`, a trait, never a name) is one size, the desktop's cell (`WidgetSizing.Fixed`). Gone with what
+  held cards before, on 2026-12-23: ranges per kind and their relaxing ([S-12411]), kept heights and widths ([S-17101]), a face's
+  shape and the height that followed it ([S-17100], [S-19408]), the message's least ([S-18674], [S-19682]), the refit after a
+  changed setting and the joined cards it moved ([S-20069], [S-14104]). Tests `WidgetSizingTests.S20600_`,
+  `SizeFitTests.S20600_`, `OnePathSizingTests.S20600_`.
+- **[S-20601]** **One least and one ceiling for every kind** (`WidgetSizing.Least`, 20 DIP, two cells, on each axis;
+  `WidgetSizing.Ceiling`, 3840 DIP, a 4K display's width, so the work area is the bound). At 20 x 20 a number of three figures is
+  read at the least type size (9, `ScaleFloor.Text`) inside the least inset, so nothing larger is needed; one cell holds no
+  readable number. It is the host's floor too (`GridGeometry.MinWidgetDip`), so a stored card of any size at or over it loads and
+  draws as stored. Tests `WidgetSizingTests.S20601_`, `TenDipCellTests.S19621_S20601_`.
+- **[S-2438]** A kind states its size as a pure function of its config (`WidgetDescriptor.Sizing`, a `WidgetSizing`): `Natural`
+  (`SizeDip`, a width and a height), what a new card gets, in DIPs of the card's box at widget scale 1 (`WidgetSizing.Of`). `Min`
+  and `Max` are the shared ones ([S-20601]), a desktop icon's its natural. A size is fitted axis by axis (`WidgetSizing.Fit`);
+  no axis has steps, every one takes every grid cell ([S-14500]).
 - **[S-2439]** *(Retired 2026-11-20 by [S-14500]. Owner: "the widgets should not have the size increments anymore but
   should be incrementable in steps of one". An axis no longer takes only steps: `SizeSteps` (`Base + n × Step`, a
   list's n rows) and the axis that followed its config's count are gone.)*
@@ -6090,31 +6104,28 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   over the rows when the config says so (`KitRowsChoice.ColumnTitles`, never the height; they are part
   of the height's base). Its width range starts where every chosen column fits at its least
   (`KitPlanner.TableLeast`, Email's `TableWidthsOf`), so no width drops a column or adds one (the
-  preview no longer joins a wide row by itself). A look that needs other widths than the kit's states
-  its own (`KitWidths`, passed to `KitSizing.Sizing`). Tests `KitRowsTests.S11401_`,
+  preview no longer joins a wide row by itself). A look whose new card is wider than the kit's
+  states that width (`KitSizing.Sizing`'s `width`). Tests `KitRowsTests.S11401_`,
   `KitLinedTests.S11401_`, `MailLayoutTests.S11402_`.
 - **[S-11541]** **A schedule that states its rows** (`KitRowLook.Schedule` with `KitChoices.Rows`, the
   calendar's agenda, [S-11540]): one column at every width, its lines (the span and where on the
   second) as chosen; its pages hold the rows its height was made for, a day's
   heading taking a row. Tests `KitRowsTests.S11541_`.
-- **[S-2441]** Every kind's sizing holds, for its defaults and every style: sizes positive and finite,
-  Min ≤ Natural ≤ Max on both axes (`WidgetSizing.Problems`, checked over the registry).
+- **[S-2441]** Every kind's sizing holds, for its defaults and every style: its natural positive, finite and a size it takes
+  (`WidgetSizing.Problems`, checked over the registry).
 - **[S-2442]** *(Retired 2026-11-20 by [S-14502]: no kind's size follows a count. `WidgetDescriptor.SizeSets`, the
   config a size meant (a list dragged to five rows tall had Rows = 5), is gone; a resize stores the rect alone.)*
 - **[S-2443]** *(Retired by [S-11800] on 2026-11-12, once every kind was converted: `WidgetSizing.Legacy`,
   `IsLegacy`, `LegacyFloor`, `SizeDip.Unbounded` and the shrink-only list in `WidgetSizingTests` are gone.)*
-- **[S-11800]** **One path.** Every kind states a bounded range ([S-2438], relaxed by [S-12411]), never under the [S-08] floor,
-  and inside it shows the same parts: what a widget shows is its config (its rows, lines, facts, what its items
-  are, a chart's span, style), never its box; how large a face is and how many of the same item stand in a row or
-  a column follow the card ([S-14410]; [S-2449] retired). A view may measure its box to lay out those fixed parts (a graph's length,
-  where a text wraps, a grid's cells, a scroll ending on a whole line: `IWidgetSizeAware`, `WidgetArea`,
-  `LayoutMath`), never to choose them. The old way is gone with everything that existed for it: the
-  legacy sizing, the seven tiers (`WidgetTiers`, `--sizes tiers`, the showcase's tiers,
-  `--family-blocks-png`), the ladder (`Disclosure`, `TakeRows`, `WholeRows`, `SecondLines`), the area's
-  classes and breakpoints (`SizeClass`, `AreaShape`), and the rules that chose by them (`RowRules.Lines`
-  and `CellIcon`, `ReadoutRules.Ceiling`, `TileRules.GlyphStep`, `DetailFace.Plan`, the kit table's dropped
-  and added columns, the header's shedding). `OnePathSizingTests` fail on a source that names any of them
-  again, and on a kind whose range has no maximum or starts under the floor. Tests
+- **[S-11800]** **One path.** A kind states its natural ([S-2438]) and its content; how large a face is drawn and how many of the
+  same item stand in a row or a column follow the card ([S-14410]; [S-2449] retired); what a box too small for everything leaves
+  out, and brings back when it is large, is its base's forms ([S-20602]), a list of data in the SDK with tests, never a width or a
+  height a view compares. Which facts, lines and items a widget has stays its config's. The older ways are gone with everything
+  that existed for them: the legacy sizing, the seven tiers (`WidgetTiers`, `--sizes tiers`, the showcase's tiers,
+  `--family-blocks-png`), the ladder (`Disclosure`, `TakeRows`, `WholeRows`, `SecondLines`), the area's classes and breakpoints
+  (`SizeClass`, `AreaShape`), the rules that chose by them (`RowRules.Lines` and `CellIcon`, `ReadoutRules.Ceiling`,
+  `TileRules.GlyphStep`, `DetailFace.Plan`, the kit table's dropped and added columns, the header's shedding), and the ranges,
+  kept axes and shapes ([S-20600]). `OnePathSizingTests` fail on a source that names any of them again. Tests
   `OnePathSizingTests.S11800_`.
 - **[S-14410]** **Size and item counts follow the card** (owner, 2026-11-20: "the size should not be settable, it is
   set by the size of the widget. do this for the other widgets too"; "Anything that's just 'how many of the same
@@ -6149,40 +6160,22 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   ([S-09]) (`SizeFit.Shown`, in `PositionCard`; the card's `LiveRect` is that box, so
   the markers, a move and a resize start from what is seen). Being shown never rewrites the stored
   rect; a gesture (a move, a resize) or a config change does.
-- **[S-2447]** **A config change that changes the sizing refits** the widget's stored rect in the same
-  mutation, one undo step: it keeps its size where the new sizing holds it ([S-20068]) and goes to the nearest that does where not ([S-20069]), at its top-left and shifted back into reach
-  where it would leave the work area, on every layout of its view, each on its own metrics ([S-19605]: a layout a
-  display shows on that display's, one no display shows on its own grid's screen; `SizingNotes.Refit`, over
-  every `Mutate`; a widget first seen, loaded or brought back by an undo, is noted as it is, and at
-  start only after the language, the regional formats and the icon size are in force, which sizings
-  read; on a display whose metrics have not settled the refit of the layout it shows waits for them, [S-854]). A
-  resize stores the rect alone, no config with it ([S-14502], `WidgetCard.LandResize`; the keyboard's run of resizes
-  lands the same way).
+- **[S-2447]** **Only a card under the shared least is refitted** (`SizeFit.Refit`, where a card is made in a drawn area,
+  `LassoArea`): it grows to the least at its top-left, shifted back into reach where it would leave the work area, and clear of a
+  taskbar it was clear of ([S-855]). A resize stores the rect alone, no config with it ([S-14502], `WidgetCard.LandResize`; the
+  keyboard's run of resizes lands the same way). *(Until 2026-12-23 a config change that changed the sizing refitted the card on
+  every layout, `SizingNotes`; every kind takes every size now, so there is nothing to refit.)*
 - **[S-20068]** **A changed setting keeps the card's size** (WR-144, owner, 2026-12-22: *"when changing settings the size of the
   widget should generally be kept the same. right now it changes and relayouts."*): whatever setting changes (a style or list type,
-  a density, an item size, the parts shown, the ground, the app-wide look, a graph, the shares owned), the card stands as it stood wherever
-  its content can stand in it; its content is laid out in the size it has (taller rows, fewer of them). The one rule is
-  `SizeFit.Refit`, called by `SizingNotes.Refit` in every change of the state; it knows no natural size: Natural is what a new widget
-  gets ([S-10]) and nothing else, and no setting puts a placed card back at it. Three drives (300 x 180) as a Table, a Grid or
-  Transparent stay 300 x 180; tasks at 300 x 240 stay it Compact or Regular. Tests `KeptSizeTests.S20068_`,
-  `WidgetSizingTests.S2447_S20068_`.
-- **[S-20069]** **Where the content cannot stand in it, the nearest size that holds it** ([S-20068]; my reading of "generally"):
-  each axis on its own, and no further than it must. Under the new least it grows to the least (a reading 60 tall given its graph below: 90,
-  not the 120 of a new one; a price 250 wide given the shares owned: 300). Down it comes only
-  where a shape holds it: a face that scales as one to the most its width takes ([S-17100]), a tile to its shape ([S-19408]). The setting put back
-  does not put the size back (Undo gives both back). The top and left edges stay and the bottom and right move, in whole cells ([S-11807]); only at the work area's end, or by a taskbar the
-  card was clear of ([S-855]), does it shift back instead; joined cards follow the moved edge ([S-14104]). A widget rolled
-  up is no change of its size: its layouts keep the open box and `FenceCells.Standing` says what stands of it ([S-19610]).
-  Tests `KeptSizeTests.S20069_`, `WidgetSizingTests.S2447_S855_`.
-- **[S-20191]** **No height is forced: content lower than its card leaves empty room under it** (WR-153, owner, 2026-12-22, of the
-  Horizontal list: *"yeah it should keep the size and just have the empty space beneath it. you should not try to force the widget
-  height, worst case you have empty space which is fine."*). A list of 300 x 400 made a Horizontal list stays 300 x 400, its line
-  at the top, and made a List again shows the list in the same card; so does a fence's, a row put on the thin row, a reading
-  whose graph is taken away. There is no second fit for it: the sizing of content of one height (`WidgetSizing.KeepsHeight`: one item, one line of items)
-  states that height as its least and its natural and no most (`SizeStretch.Relax`), so `SizeFit.Refit` finds nothing to bring down, a new
-  widget is one line tall, and the user may drag it taller. Shown and checked it stands at that height alone (`SizeStretch.Filled`:
-  the gallery's pieces, `SizeStretch.Large`, `SizeFit.CheckedCells`). A face held by its shape ([S-17100], [S-19408]) is not meant. Tests
-  `KeptSizeTests.S20191_`, `WidgetSizingTests.S20191_`.
+  a density, an item size, the parts shown, the ground, the app-wide look, a graph, the shares owned), the card stands as it stood;
+  its content is laid out in the size it has. Every kind takes every size ([S-20600]), so no change of the state looks at a card's
+  size at all. Natural is what a new widget gets ([S-10]) and nothing else.
+- **[S-20069]** *(Retired 2026-12-23, WR-156, by [S-20600]: every size holds every content, so no setting moves a card.)* Where the content could not stand
+  in the card, it went to the nearest size that held it.
+- **[S-20191]** **No height is forced** (WR-153, owner, 2026-12-22, of the Horizontal list: *"yeah it should keep the size and just
+  have the empty space beneath it. you should not try to force the widget height, worst case you have empty space which is fine."*).
+  A list of 300 x 400 made a Horizontal list stays 300 x 400, its line at the top; so does a fence's. What fills the room a large
+  card leaves is its base's forms ([S-20602]), never the card's size.
 - **[S-11807]** **On the grid, whole cells** (owner's report 2026-11-15: "the widgets should always
   perfectly align to the grid in width and height"). The grid is always on ([S-06]): every widget's cell
   is whole grid cells on both axes, a desktop icon's too ([S-11875]). A kind's sizing stays its content's
@@ -6282,18 +6275,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   cells keeps its size, painted fitted into its sizing as any ([S-2446]); `SizingNotes.NoteAll(state, fit: true)` and
   its "fitted to its steps" line are gone. Tests
   `SettledMetricsTests.S14500_a_loaded_card_of_any_whole_cells_keeps_its_size`.)*
-- **[S-14104]** **A refit keeps joined cards joined** (owner, 2026-11-19: "the items have no spacing between them";
-  [S-2240]: cards whose cells meet join). A refit fits a card at its top-left ([S-2447]), so where an axis shrinks
-  or grows ([S-20069]: a config whose least it stood under, or a face whose shape is lower) its bottom or right edge
-  moves: every card of the view whose top (left) edge lay on that edge, overlapping along it,
-  and every card on the far edge of one of those, along the same axis, moves with it by the same amount, in the same
-  mutation and undo step (`RefitJoins.Follow`, from `SizingNotes.Refit`), so what was joined stays joined; nothing else
-  moves (a card beside the one that refit keeps its place). The moves are whole grid cells (the edge moved by whole
-  cells). A move that would take a card past the view's allowed area (the work area: never under a taskbar, [S-841]) or
-  into a card it did not overlap before is kept back whole, the cards staying where they were. One log line a group
-  (moved, or kept and why). A desktop icon never joins ([S-11880]) and never follows. Tests `RefitJoinsTests.S14104_`
-  (a face lower at its width pulls the card under it up; one whose least is taller moves it down with the card's
-  foot; a chain of three; a move past the work area or into a card kept back).
+- **[S-14104]** *(Retired 2026-12-23, WR-156, by [S-20600]: no refit moves an edge any more, `RefitJoins` is gone.)* A refit kept joined cards joined.
 - **[S-14500]** **A widget steps by one cell** *(amended 2026-11-20 by [S-14810]: the items no longer stretch; each keeps
   its optimal, its one fixed size, and the last one the card reaches is cut by its foot. What this entry says of the
   stretch below, the even shares, `SpareRows`' empty rows and "nothing left over", is replaced; the one-cell steps, the
@@ -6448,12 +6430,11 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   as its card holds. A state file that still has a widget's `size` loads with the key dropped loudly
   (`StateDocument.DropUnknownKeys`); no migration. Tests `SizeFollowsCardTests.S2449_`.)* What stands: a data
   widget's number is the family's 28 ([S-2220]; the 40 step stays for a kind that states it).
-- **[S-2448]** **A kind is checked at its range**: its Min, its Natural and, with no practical Max ([S-12411]), a
-  large size, twice its Natural fitted into its sizing (`SizeStretch.Large`; `SizeFit.CheckedAt`, `CheckedSize`
-  named `min`, `natural`, `max`). `--render widget <Kind>` draws a kind at its range by
-  default, side by side; `--sizes range|WxH,..` picks. The showcase views ([S-1810]) hold a kind at min,
-  natural and max; the family render walk (`--check family`) walks the range, its page sized for the
-  largest. A store scene ([S-1074]) paints a kind fitted into its sizing as the desktop does ([S-2446]).
+- **[S-2448]** **A kind is checked at the shared least, its Natural and a large size**, twice its Natural (`WidgetSizing.Large`;
+  `SizeFit.CheckedAt`, `CheckedSize` named `min`, `natural`, `max`). `--render widget <Kind>` draws a kind at these by default, side
+  by side; `--sizes range|matrix|WxH,..` picks ([S-20606]). The showcase views ([S-1810]) hold a kind at min, natural and max; the
+  family render walk (`--check family`) walks them, its page sized for the largest. A store scene ([S-1074]) paints a kind fitted
+  into its sizing as the desktop does ([S-2446]).
 - **[S-11601]** **A render draws a box as a resize to it leaves the widget**: the box fitted into its sizing as a
   resize on the desktop leaves it (`SizeFit.Of(config).Fit`), the config unchanged ([S-14502]: no size means a
   config). So a kind's min, natural and max are drawn as the desktop draws them, in `--render widget`, the showcase and
@@ -6468,49 +6449,10 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   gap check read as a picture short of the top edge. A drawn config that is a rolled-up fence is drawn in its box's
   title rows, where the desktop stands it ([S-13012]): its sizing is its open box's since the roll-up keeps no height,
   and the render drew the title bar over an empty open box.
-- **[S-17100]** **A face that scales as one stops its height at its shape** (owner, 2026-11-23: "the now playing widget
-  right now can be resized in the height as well for example, generally speaking this is good but the height resize should
-  be limited to not exceed where the spacings at the bottom or top are not the same as they are in the other widgets too. to
-  some extent limit the aspect ratio that the widget can have. do this for all widgets."; docs/WIDGET-RULES.md WR-17;
-  [S-12411] amended). Growth along an axis goes only as far as the content uses it. A face that scales as one (a one-readout
-  block, a clock, a reading and its drawing, a tile's face, Now playing's block) fills one axis and the other stops it, so a
-  card taller than the face's shape at its width stood a top and foot band larger than the inset. Its sizing says so
-  (`WidgetSizing.ScalesAsOne`, `StretchRoom.Face`, its `FaceShape`: the parts' box at scale 1, by default the natural less
-  the inset on every side and a line over it that keeps its size, or a shape of its own where its natural is another
-  arrangement, as a single metric's readout beside its name); every face that scales down as one (`ScalesDownTo`) states it. Its width
-  stays relaxed (a wider card stands the face centred across, the owner's "Centred is fine"); its height is at most
-  `MostHeight(width)` = what is round the parts + (width - what is round them across) x the parts' height per width, never
-  under its Min. One path on the host: `SizeLimits` carries the line on the display (`HeightFollow`, the content scale
-  applied) and `SizeLimits.At(width)` gives the limits a card of a width has, in the whole cells that hold it (so a card at
-  its natural keeps it): the painted box ([S-2446], `SizeFit.Shown`: the width first, then the height at it), a resize
-  (`GridGeometry.Settle`: the height stops at the shape of the width the moved edges left; a card made narrower has its
-  foot come up with it, its top kept), Shift+arrows, a refit, a ready-made group's block (`GridFit.Layout`: the heights at
-  the laid widths), a placement and a block resize (`BlockResize`: the heights at the members' new widths; across, a
-  member's least width the one its height still takes, `SizeLimits.ForHeight`), `WidgetSizing.Fit` and the large size
-  checked (`SizeStretch.Large`: twice the natural width, the shape's height there in whole DIPs). A placed card taller than
-  that is painted at it on load ([S-2446]); no migration. Faces: the clock, the date, the alarm, the countdown, the focus
-  session, the quote, the text kinds, air quality, the exchange rate, the moon's readings, the recycle bin, screen time's
-  reading and donut, volume and brightness, weather now, the drive's styles, the meters' readings (CPU, GPU, memory, disk,
-  ping, network, battery; every look but Rows), every single metric without a graph (its readout beside its name, one 28
-  line across the row's room, `MetricRules.ReadoutShape`: past it the block chosen beside stood width-stopped with bands), the Metrics widget's value face, Now playing's
-  styles with a column ([S-17103]), the pomodoro, the sun's arc, the Header, the stock's price alone and
-  a quick toggle's or power button's Tile and Round. The ready-made "My day" stands its clock 84 tall at its column's 320
-  (it was 118, its digits' bands 15 DIP over the inset). Tests `WidgetSizingTests.S17100_` (Core: the rule; module host: the
-  scaled faces), `SizeFitTests.S17100_`, `WidgetSizingTests.S12411_S17100_` (every kind and style).
-- **[S-17101]** **Content of a fixed extent keeps it** (the owner's sentence of [S-17100]). An axis whose content does not
-  repeat or scale (one item that does not repeat, a row of controls, a set number of bar rows, a single line) has one size there,
-  its natural (`WidgetSizing.KeepsHeight`, `KeepsWidth`). *(Amended 2026-12-22 by [S-20191]: the height is what a new one has and
-  is shown at, no longer the most its card takes; a width still is.)* One item's face
-  (a Bluetooth device, a contact, a meeting, a device battery, a drive), a kind's own row of columns (the forecast's, `ItemStyle.RowList`),
-  a meter's Rows look, a toggle's Switch, the sun's day bar, the stock over its rows. Tests
-  `WidgetSizingTests.S17101_`, `WidgetSizingTests.S12411_S17100_`.
-- **[S-17102]** **Content that grows with the card stays relaxed** ([S-12411]): a list's rows (more show as it gets taller,
-  [S-14810]), a graph's plot, a picture, a grid of the card, an editor: `StretchRoom.List`, `Picture` and `Standard` keep no
-  practical Max on either axis (`MostHeight` is the Max). The kit lists and the item base's lists and grids, the histories
-  and every single metric with a graph, the Metrics widget's graph styles, rain in the next hour, screen time's chart and
-  apps, the audio visualizer, the CPU cores, the gallery, the video stream, a cover alone, the icon, the calendar, the moon's
-  phase month, the week planner, the forecast, the folder, the habit tracker, the mixer, the GPU engines, the stopwatch with
-  its laps, notes and the scratchpad. Tests `WidgetSizingTests.S17102_`.
+- **[S-17100]** *(Retired 2026-12-23, WR-156, by [S-20600]: `ScalesAsOne`, `FaceShape`, `MostHeight` and the host's `HeightFollow` are gone.)* A face that scales as
+  one stopped its height at its shape (WR-17). It is drawn as large as its box holds, on whichever axis stops it first ([S-20602]).
+- **[S-17101]** *(Retired 2026-12-23, WR-156, by [S-20600]: `KeepsHeight` and `KeepsWidth` are gone.)* Content of a fixed extent kept it.
+- **[S-17102]** *(Retired 2026-12-23, WR-156, by [S-20600]: the stretch rooms are gone, every kind is free on both axes.)* Content that grows with the card stayed relaxed.
 
 ## Responsive layout (shared foundation)
 
@@ -6559,21 +6501,8 @@ its content. What is left of this section is how a view measures the fixed parts
   charts and tiles run edge to edge; the header keeps its inset. A fill at a card corner takes the card's corners
   (the card's clip; a tile's own round fill through `IWidgetCorners`, [S-11883]). docs/WIDGET-KIT.md 17.4. Tests
   `ItemSizeTests.S12807_`, `KitTests.S12807_S14810_`, `KitRowsTests.S11541_`, `BlockFillTests.S12808_`.
-- **[S-12411]** **A relaxed range, no practical maximum** (owner, 2026-11-15: "relax the size limitations on all
-  the widgets"; 2026-11-16: "relax sizing constraints in general even more. especially maximum sizes should not
-  really be a thing as this is for the user to decide"). A kind states the range its content needs ([S-2438]); the
-  descriptor hands out that range relaxed (`SizeStretch.Relax`, through `WidgetDescriptor.Sizing`, the one sizing
-  every caller sees): on every axis (a fixed one included) Max is raised to
-  `SizeStretch.Ceiling` (3840 DIPs, a 4K display's width: finite, so a sizing stays one, [S-2441], and larger than
-  any work area at scale 1), never lowered where the kind stated more; the work area is the bound (`SizeFit.Limits`
-  holds a free axis to the screen, the resize stops at it). Min and Natural stay the content's; the room None (the desktop icon's cell)
-  keeps its size. *(Amended 2026-11-23 by [S-17100]..[S-17102]: a face that scales as one has its height held to its
-  shape at its width, a width of a fixed extent keeps its natural (a height no longer, [S-20191]); only content that grows with the card keeps no
-  practical maximum on both axes.)*
-  The room's other values (Standard, List, Picture, Face: `WidgetSizing.Room`, set where the sizing is made) say what the
-  parts are; a repeated item keeps its one size ([S-14810]), a chart's plot and a one-readout block fill, text never. Size still
-  never decides what is shown. Tests `WidgetSizingTests.S12411_` (Core: the rule; module host: every kind and style
-  has no practical Max on every free axis).
+- **[S-12411]** *(Retired 2026-12-23, WR-156, by [S-20600]: no kind states a range to relax; the ceiling is [S-20601]'s.)* A relaxed range, no practical maximum
+  (owner, 2026-11-15: "relax the size limitations on all the widgets").
 - **[S-664]** *(Retired by [S-11000] and [S-11800]: a meter is its reading and its history, two atoms,
   each one size of parts; a wider history spans more time, one sample per ~6 DIPs.)*
 - [S-665]: moved with the Clock widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Clock/`).
@@ -8277,13 +8206,12 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   file that appears by itself), a display change. In a Debug build a write that changed a preview's boxes without adopting it is taken back
   and logged as an error naming its path (`AppHost.GuardPreviews`, `LayoutPreviews.Moved`). Tests
   `LayoutAdoptionTests.S19604_` (one per path), `LayoutPreviewTests.S19604_`, `DesktopLayoutsTests.S19604_`.
-- **[S-19605]** **A saved layout changes in four ways only:** a gesture or command on a display of its
-  size; a widget added anywhere ([S-19606]); a widget deleted anywhere ([S-19607]); a config change that changes a
-  widget's sizing, refitted on every layout ([S-2447], [S-20068]). Built 2026-12-16: the refit runs on every layout of
-  the view, each on the metrics the one rule gives it (`LayoutScreens.Of`: a layout a display shows on that display's
+- **[S-19605]** **A saved layout changes in three ways only:** a gesture or command on a display of its
+  size; a widget added anywhere ([S-19606]); a widget deleted anywhere ([S-19607]). No config change
+  writes a rect ([S-20068]; until 2026-12-23 one refitted the card on every layout). What writes geometry takes each layout's
+  metrics by one rule (`LayoutScreens.Of`: a layout a display shows on that display's
   and its widget scale, waiting while they have not settled, [S-854]; one no display shows on its own grid's screen at
-  scale 1, always settled), and the cards joined to the moved edge follow on each layout as they stand there
-  ([S-14104]); every result is whole cells of its layout (`SizingNotes.Refit`). Built 2026-12-16 (stage 3d): a gesture
+  scale 1, always settled); every result is whole cells of its layout. Built 2026-12-16 (stage 3d): a gesture
   writes the layout of its display's size alone ([S-19604]); geometry written for a layout no display shows is written on
   its own grid's screen (`LayoutScreens.WriteScreen`; the arrivals' `DesktopArrivals.On`, `DesktopViews.Fill`,
   `DesktopFences.LayFree`/`LetGo`, `DesktopArrivals.StandFree`, `DesktopDisplays.Apply` take the host's metrics). Tests
@@ -9450,9 +9378,8 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   **network** is one item as the disk is, download and upload apart in its detail ("↓ 4.2 MB/s · ↑ 310 KB/s"), both together
   its value; download and upload are widgets of their own (the Network widget's SPEC, [S-1193], [S-1194]; until 2026-12-08 it
   drew two items, Download over Upload). The
-  face has the item's fixed sizes and never scales: one item tall (60, `KeepsHeight`), from its least
-  (its glyph, the start of its texts and its widest value block in the insets, at least 220: `MeterSizing.Item`, over
-  `ItemLayout.Face`) to no practical most, a new one 300; more width is room between the texts and the value. The card lights
+  face has the item's fixed sizes and never scales: a new one one item tall (60) and 300 wide, or as wide as
+  its glyph, the start of its texts and its widest value block take in the insets (`MeterSizing.Item`, over `ItemLayout.Face`); more width is room between the texts and the value. The card lights
   as the one item and a click opens what the kind opens ([S-15745]); a moment pointed at on a chart of its subject stands
   in the first item's value, its time in the detail's place ([S-11912]). Tests `SystemAtomsTests.S17190_`, the kinds'
   tests.
@@ -9486,9 +9413,8 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   face is scaled as one in its card ([S-17844]). The rule is the gauge base's (`GaugeLayout.Diameters`, [S-17861]). (The ring retired
   2026-12-09, WR-28.)
 - **[S-17840]** **Whole cells, the face fitted inside** (WR-6, owner 2026-11-20: "the widgets should not have the size
-  increments anymore but should be incrementable in steps of one"): a sizing made whole (`WidgetSizing.Whole`) has its
-  least, natural and greatest boxes up to whole desktop grid cells (10) and, for a face that scales as one, its most height
-  at a width up to whole cells too (`FaceShape.Cell`): every step of one cell is a whole cell, and the face is fitted inside
+  increments anymore but should be incrementable in steps of one"): a gauge's natural is
+  whole desktop grid cells (10): every step of one cell is a whole cell, and the face is fitted inside
   the card (the block rule, centred on the axis it does not fill, under one cell of room), never the card to the face. The
   meters' dials and the air index's gauge are whole. Tests
   `SystemAtomsTests.S17844_`, `ReadingFaceFloorTests.S17842_`.
@@ -11068,8 +10994,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   none holds the reading large; a part that went never comes back in a smaller card, and while none went every piece
   is drawn (`FaceFit.Floor` 0). What is left fills the card ([S-14318], `FaceFit.Scale`): the clock and the date too,
   one-line faces the owner lets stand centred on the axis they do not fill. Its least
-  box is the main reading alone at 9 in the card's inset, which does not scale (`FaceFloor.LeastBox` + 24,
-  `WidgetSizing.ScalesDownTo`), never under 32: the clock 48 × 32 (Digital, Minimal; 60 with seconds), Stacked 35 × 43
+  box is the main reading alone at 9 in the card's inset, which does not scale (what holds a reading,
+  no longer a card's least: [S-20601]): the clock 48 × 32 (Digital, Minimal; 60 with seconds), Stacked 35 × 43
   (55 with seconds), Flip 51..58 × 36..37 (its cards' room), Words 87 × 66, whatever its meridiem and line under; the dial goes down
   to its floor (`ClockFace.DialFloor`, 20 since the clock's [S-15815]) in the inset, 44 × 44; the date's line its widest day at 9 by 32, its page
   whole with its weekday and month at 9 (the date's [S-15813]). Seconds are figures and never give way; the clock is planned in its natural box at every
@@ -11080,7 +11006,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   "do this for the other widgets too"): its kind's `FaceParts` (rows of pieces, each with the text size it gives way
   at: a Readout's lead glyph as the text it reads like, `ScaleFloor.AsText`, a 16 glyph as 12, its unit and line under;
   a Controls row at Body, `ControlsRules.Row`; a caption, a name, an end column), one set for its sizing
-  (`WidgetSizing.ScalesDownTo(FaceParts)`: the main reading alone at 9 in the inset) and its `ReadingFit` (`Face`: in
+  (its natural) and its `ReadingFit` (`Face`: in
   each room the fit works out what it draws and hides the rest, a Readout's own pieces through `IFacePieces`, a part
   through `AddGivesWay`, `GivesWayBox` or `GivesWay`; with no text left drawn, a picture, it holds to the main reading's
   floor; the parts left fill the card, WR-1 and WR-4, the block growing back into the room a part left, `FaceFit.Fill`). Weather now (39 × 32; the large icon stays, 57 × 36), air quality (40 × 32; the gauge, now in the fit, 76 × 51),
@@ -11245,7 +11171,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
 - **[S-15796]** *(Retired 2026-12-09 by [S-17940]: the Accounts button no longer re-words with the width.)*
 - **[S-17940]** **A kit list's state is the message at every size, always saying why**: the stack where the card holds it, the
   centred row where it does not, the line in a card one line tall (owner, 2026-12-10, WR-52: "V3 Stacked centred"); its sentence
-  whole in the tooltip, its action whole at the kind's least ([S-18674]).
+  whole in the tooltip, its action whole in a card that holds it.
 - **[S-17941]** **The state's rows are the list's own rows** *(retired 2026-12-10)*: the message stands in place of the rows
   (WR-44); no placeholder rows are drawn under it.
 - **[S-14260]** **A list's state stands in place of the list** ([S-18670]): the message in the list's box, under a tool line
@@ -14649,8 +14575,8 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   older build, under the taskbar, the later of two that overlap) are laid round them by the rule. **An icon-size
   change** (`DesktopGrid.Rescale`, [S-5593]): icons within half a box of each other are one arrangement, whose
   distances from its own top-left corner scale with the box, then all are laid by the rule, so a column stays a
-  column in its order and a size and back puts them where they were. The kind's sizing never refits an icon one by
-  one (`SizingNotes` leaves desktop icons to these rules). No migration: an overlap in a stored state is invalid
+  column in its order and a size and back puts them where they were. No sizing refits an icon one by
+  one. No migration: an overlap in a stored state is invalid
   geometry the settle resolves. Tests `DesktopSettleTests.S11887_` (the owner's Home column and widgets at 2560 ×
   1440 with a 42-DIP appbar, rows, mixed obstacles, his current overlapping state), `S5593_S11887_` (Small, Medium,
   Large and back).
@@ -17077,7 +17003,7 @@ view (current bluetooth))". The device items below became the item base; their r
   `ItemCells.Icons`). One line of the grid's own cells ([S-19900]: the same sizes, layouts and face) from the card's left
   and top edges, left to right, never a second line; the last is cut by the card's right edge as a list's is by its foot,
   and the wheel and the keys walk to the rest ([S-16955]). Transparent, one block stands between two cells, each a card of
-  its own ([S-20054]). The card is one cell tall (under a head, the head's band more) when new and at the least (`KeepsHeight`); in a
+  its own ([S-20054]). The card is one cell tall (under a head, the head's band more) when new; in a
   taller box, the user's or one left from a List ([S-20191]), the line stays at the top, one cell high, the room under it empty. At its least it is as many across as the grid (two; one of text
   beside's wide cells), a new one its natural count of items across as far as whole cells fit 480 (`ItemLayout.HorizontalNatural`,
   two List items side by side), never fewer than its least; the user drags it wider. A row list without icon cells stays the kind's own columns (the
@@ -17259,8 +17185,7 @@ view (current bluetooth))". The device items below became the item base; their r
   "Plot edge to edge"). The face is `ItemGraphFace` (the one `ItemList` and an `ItemGraphView` per graph); nothing of the
   items moves, grows or goes for the graph (WR-18). Tests `ItemGraphTests.S17601_`.
 - **[S-17602]** **A graph's sizes**: behind, the items' own sizing (`ItemGraphs.Sizing`); under, the item rows and a plot of
-  30 at the least (three grid cells), 60 at a new card's (one item: a reading's card 120) and 180 at the
-  most stated, the widths the items' own, the height a chart's to grow (`StretchRoom.Picture`); a taller card makes the plot
+  60 in a new card (one item: a reading's card 120), the width the items' own; a taller card makes the plot
   taller, nothing else. Tests `ItemGraphTests.S17602_`.
 - **[S-17603]** **The readings' graph styles**: CPU, GPU, Memory, Disk, Ping and Network offer Value (the item alone, the
   default, stored `number`), Graph behind (`graphBehind`) and Graph below (`graphBelow`) before their other styles
@@ -17492,9 +17417,7 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   base whose items stand apart and the fence ([S-20212]) do, no other. A table's and the forecast curve's are the same on both. Tests `WidgetGroundTests.S20059_`.
 - **[S-20060]** **Changing the ground is a change of a setting** like any other ([S-20068]): from the Background line, a page of
   several, or the app-wide fill (`WidgetGrounds.Apply`, in force before the sizings are read), on every layout, the list keeps its
-  size, its blocks between the items taken from the room they had, and grows only where its new least does not stand in it
-  (a grid of two cells 160 wide: 170) (`SizingNotes`, `SizeFit.Refit`). Tests `LayoutRefitTests.S20060_`, `GroundInForceTests.S20060_`,
-  `KeptSizeTests.S20068_`.
+  size, its blocks between the items taken from the room they had.
 - **[S-20062]** **Items standing apart keep their padding**, each inside its own card: the widget takes no inset back
   ([S-20055]), and its clip keeps the card's corners. A Transparent Table takes it back like any other widget.
 - **[S-16640]** **Grounds** (`IWidgetGrounds`): a view drawn as several cards on one (a Transparent list, [S-20054]) names its
@@ -17618,27 +17541,15 @@ item base's machinery above draws them; what each base is stands in one place, t
   on WR-60's choice: the tile itself scales, for every single-item kind on the tile base, no weather style of its own): a
   single item drawn in the tile (Battery, Bluetooth device, Contact, Meeting, Recycle Bin, the stock's Number, Weather
   summary; `ItemFace.InBase`, `ItemList.Alone`) is no fixed card. Its natural box is its tiles at 110 × 100 (the
-  stock's two side by side 220 × 100); [S-19408] it keeps that shape, its height held to the tiles' shape at its width
-  (`ItemBases.Face`: `ScalesAsOne`, [S-17100], WR-17). In a larger card its tiles share the width alike and each takes the
+  stock's two side by side 220 × 100); in a larger card its tiles share the width alike and each takes the
   whole height (`TileLayout.Alone`); a tile's parts inside the inset scale as one, glyph, value, name and bar together, by
   the smaller of the inset's width and height over the tile's (`TileLayout.Scale`, down to `TileLayout.Least`), laid in its
-  own 110 × 100 box and drawn that much larger from the inset's corner, centred in the card ([S-19408]), so the inset stays
+  own 110 × 100 box and drawn that much larger from the inset's corner, centred in the card, so the inset stays
   the family's and the tile keeps its proportions. The type steps are the tile's own scaled (WR-51: one value step per kind;
   WR-56 holds). A list's tiles (the Grid) keep their fixed cells (WR-4, owner 2026-11-23); the row and thin row items are
   unchanged. Tests `ItemBasesTests.S18685_`.
-- **[S-19408]** **A single item's tile keeps its shape and grows as one** (owner, 2026-12-14, WR-90: "Keep shape, grow as one";
-  it takes back [S-18685]'s relaxed width): the card of any single item drawn in the tile (the single metrics, the stock's
-  Number, the stopwatch, the timers, Battery, Weather summary, every `ItemBases.Face` tile) is only ever resized in its tiles'
-  110:100 shape, both axes held to it in whole grid cells (`WidgetSizing.KeepsShape`, `FaceShape.Keeps`: its height its
-  shape's at its width, never less, `SizeLimits.At`; dragged by its top or foot alone its width moves with it,
-  `GridGeometry.Settle`, `HeightFollow.WidthAt`). Its glyph, value, name and subtitle scale together, down too, to where its
-  Caption is 9 DIP (`TileLayout.Least`, 0.75; WR-14, never under 32), its box at its least those parts at that scale and the
-  inset. On a card stored off its shape the tile's own box stands centred in the card
-  (`TileLayout.Centred`), never spread across it. Its value's one step per kind stands (WR-51, [S-18649]); a word or long
-  value keeps the default step and its cut (WR-91). Several such tiles resized as one block by the selection's frame
-  ([S-2460]) keep it too: across they are not held to their heights, and each is then as tall as its new width takes, the
-  block's other members laid at the nearest length that holds them (`BlockResize`, its axis's `Settle`). Tests
-  `SizeFitTests.S19408_`, `ItemBasesTests.S18685_`, `BlockResizeTests.S19408_`.
+- **[S-19408]** *(Retired 2026-12-23, WR-156, by [S-20600]: a tile's card is any size.)* A single item's tile kept its 110:100 shape as it was resized. Its parts
+  still scale together, centred in the card (`TileLayout.Scale`, `TileLayout.Centred`, [S-18685]).
 - **[S-18690]** **The controls part** (owner, 2026-12-11, WR-59 and WR-63: "you dont have to follow the perfect base design, you
   may also create a new base design for these types of widgets or multiple base designs"; the design is the session lead's
   call, picked from three drawn variants): an item may carry controls (`Item.Controls`, `ItemControl`: a glyph, a name that is
@@ -17781,16 +17692,9 @@ item base's machinery above draws them; what each base is stands in one place, t
   "--""): a single item, a gauge or a graph only loading, offline or without data keeps its face with "--"; a real error with
   nothing held swaps it for the message (`OnlineParts.Fault`, `MetricView.PresentFault`, its item's "--" kept otherwise: weather now, air quality, the forecast's
   curve, rain, the weather and air facts, stocks and rates, a meeting, a contact). Meters keep their no-data face (WR-48).
-- **[S-18674]** **The message's least** (a coordinator's call, 2026-12-10, after the forecast curve's least of 60 cut its Retry
-  to "R"): a card holds the message when its action stands whole and its sentence keeps at least 48 (`MessageLayout.Holds`, at
-  the widest English message, `MessageLayout.Widest`); a kind that can show it with an action (its own view's,
-  `WidgetDescriptor.ShowsMessage`; a kit list; a kind waiting for setup) is never sized under it (`MessageLayout.Holding` in the
-  descriptor's sizing): 168 wide under 56 tall (the line), 204 under 100 (the row), 104 from 100 (the tight stack). Tests
-  `MessageBaseTests.S18674_`, `MessageLeastTests.S18674_`.
-- **[S-19682]** **A face that scales as one is held along its shape** (WR-99): where the message at a face's least height
-  would want a card wider than the face's natural (a small gauge, [S-19680]), its least grows along its shape instead, as a
-  tile's does ([S-19408]): the smallest box of that shape the message stands in; its natural and greatest are never widened
-  for the message. Tests `MessageBaseTests.S19682_`.
+- **[S-18674]** *(Retired 2026-12-23, WR-156, by [S-20600]: `MessageLayout.Holds`, `Holding`, `LeastWidth` and the descriptors' `ShowsMessage` are gone.)* A kind that can
+  show the message was never sized under it; in a card smaller than the message its action is cut until the message base has forms.
+- **[S-19682]** *(Retired 2026-12-23, WR-156, by [S-20600]: no least is held along a shape.)* A face that scales as one held the message along its shape.
 - **[S-18675]** **The checks see the message** (`ItemDump`'s `messages`: its box, form, tone, parts and whether its action or
   sentence is cut): `scripts/item-check.py` and `scripts/gap-check.py` judge a card that shows it by its rules (`scripts/messages.py`:
   inside the inset, centred, its action whole, its sentence on a second line where one fits), never as items or a face.
@@ -17847,11 +17751,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   base ground of the theme (`SolidBackgroundFillColorBase`, #202020 dark, #F3F3F3 light) at 85 %, so the family's text keeps
   its contrast on any picture and the item over the picture reads as the item on its card. A family token (App.xaml's theme
   colour `ThemiaScrim`), never a literal in a view. Tests `PictureBaseTests.S18716_`.
-- **[S-18718]** **A picture of a known shape stops the card's height there** (`PictureLayout.Shaped`; WR-17, owner
-  2026-11-23: "the height resize should be limited"): a widget whose picture has one shape (now playing's square cover)
-  states it, and the card's height stops where the picture is that shape at the card's width, an item under the picture
-  adding its height, one over it nothing (a face's room, `StretchRoom.Face`, its `FaceShape` with no inset: the picture
-  runs to the card's edges); the width stays relaxed. Tests `PictureBaseTests.S18718_`.
+- **[S-18718]** *(Retired 2026-12-23, WR-156, by [S-20600]: `PictureLayout.Shaped` is gone.)* A picture of a known shape stopped the card's
+  height there; the picture covers whatever box the card gives it.
 - **[S-18719]** **The item's own least and its draw** (`PictureSpec.ItemLeast`, `PictureView.ShowItem(item, draw)`): a
   widget whose item gives way as it narrows (now playing's, [S-16521]) states the item's least, and that decides the card's
   least width in place of the row's 220; it may hand in how the item is drawn (`ItemDraw`: its held value, [S-19407]).
@@ -17994,8 +17895,7 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   Hidden, it takes no band in the sizing, there is no search and no rolling up, and a rolled-up widget stands open. The sizing reads the band from one rule
   (`HeadLayout.Over`). Tests `HeadBaseTests.S20290_`, `HeadedConfigTests.S20290_`, `HeadGuardTests.S20290_`.
 - **[S-20304]** **The card keeps its size when the title bar moves** (WR-144, [S-20068]): Top to Bottom and back changes nothing of the card;
-  hidden, the body gains the bar's band; shown again it takes that band back, and only a card then under the kind's least grows to it, no further.
-  Tests `KeptSizeTests.S20304_`.
+  hidden, the body gains the bar's band; shown again it takes that band back.
 - **[S-20291]** **A fence's icons follow its bar**: their cells start at the top with the bar at the foot or hidden, whole boxes over
   it (`FenceCells.InContent`, `Snap`). With no bar a fence is moved in edit mode: a press in its body begins the lasso. Tests `FenceGridTests.S20291_`.
 - **[S-20292]** **Rolled up at the foot** the head stays where it was: the card keeps its bottom edge and lets down upwards. Tests

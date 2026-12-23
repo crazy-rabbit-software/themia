@@ -12,8 +12,7 @@ namespace Themia.Widget.Header;
 /// its strip's band ([S-14948]: what the strip leaves round its line's size, 11 at 36) and its line kept at its own size
 /// ([S-14949]: a title longer than the card cut with its ellipsis, never shrunk). Its card is a thin strip, as a card's header
 /// was: the card's inset over it, one line of 20 (the family's header line), one Caption line more with a caption, and the
-/// header's gap of 4 under it to the content of the mate it heads; any width from <see cref="Narrowest"/> to
-/// <see cref="Widest"/>, the height its lines state (the relaxed range, [S-12411], lets it be stretched). Here too the text
+/// header's gap of 4 under it to the content of the mate it heads; a new one as tall as its lines. Here too the text
 /// rules of its config (one line, at most <see cref="MostText"/> characters; a glyph one Segoe Fluent character).
 /// </summary>
 public static class HeaderText
@@ -35,14 +34,8 @@ public static class HeaderText
     /// <summary>[S-9601] [S-14946] The family's header look as the text base's type: BodyStrong secondary, a 16 glyph, the caption in Caption, tertiary.</summary>
     public static TextType Type { get; } = new(FamilyType.BodyStrong, ColourRole.TextSecondary, FamilyShape.Icon, FamilyType.Caption, ColourRole.TextTertiary);
 
-    /// <summary>The least width: the glyph and a short word.</summary>
-    public const double Narrowest = 96;
-
     /// <summary>A new one's width: a group's.</summary>
     public const double NaturalWidth = 240;
-
-    /// <summary>The widest: across a row of large widgets.</summary>
-    public const double Widest = 960;
 
     /// <summary>The longest title or caption kept: a header is a line, never a paragraph.</summary>
     public const int MostText = 80;
@@ -90,12 +83,11 @@ public static class HeaderText
         return new TextShown(title) { Under = config.Caption };
     }
 
-    /// <summary>[S-9601] The sizing: any width in range, the height its lines take; [S-17100] a taller card at most its line's shape at its width.</summary>
+    /// <summary>[S-9601] The sizing: a new card as tall as its lines take.</summary>
     public static WidgetSizing Sizing(HeaderConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var height = Height(config.HasCaption);
-        return WidgetSizing.Range(new(Narrowest, height), new(NaturalWidth, height), new(Widest, height)).ScalesAsOne();
+        return WidgetSizing.Of(NaturalWidth, Height(config.HasCaption));
     }
 
     /// <summary>Text as stored: one line (breaks become spaces), trimmed, at most <see cref="MostText"/> characters.</summary>

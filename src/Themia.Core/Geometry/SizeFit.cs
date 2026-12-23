@@ -46,70 +46,14 @@ public readonly record struct AxisLimits(double Min, double Max, int Lines = 0)
     }
 }
 
-/// <summary>
-/// [S-17100] How a face's most height follows its width on one display, as fractions of that screen: at a width
-/// <c>w</c> the card is at most <see cref="Base"/> + <see cref="PerWidth"/> × <c>w</c> tall (its shape there, the
-/// content scale applied).
-/// </summary>
-public readonly record struct HeightFollow(double Base, double PerWidth, bool Keeps = false)
-{
-    /// <summary>[S-19408] The width whose height this is: a kept shape resized by its height alone (<paramref name="height"/> a fraction of the screen).</summary>
-    public double WidthAt(double height) => PerWidth > 0 ? (height - Base) / PerWidth : double.NaN;
-
-    /// <summary>[S-17100] The most height at <paramref name="width"/>, in fractions of the screen.</summary>
-    public double At(double width) => Base + (PerWidth * width);
-}
-
-/// <summary>
-/// [S-2444] A widget's sizing on one display, as fractions of that screen's cell. [S-17100] A face that scales as one has
-/// its height follow its width (<see cref="Follow"/>): <see cref="At"/> gives the limits a card of a width has.
-/// </summary>
-public sealed record SizeLimits(AxisLimits Width, AxisLimits Height, HeightFollow? Follow = null)
+/// <summary>[S-2444] A widget's sizing on one display, as fractions of that screen's cell: each axis on its own ([S-20600]).</summary>
+public sealed record SizeLimits(AxisLimits Width, AxisLimits Height)
 {
     /// <summary>
-    /// [S-17100] The limits of a card <paramref name="width"/> wide (a fraction of the screen): a face's most height its shape
-    /// at that width, in the whole cells that hold it on the grid (so a card at its natural keeps it), never under its Min nor
-    /// over its Max; [S-19408] a kept shape's least height that too; every other sizing's as they are.
+    /// The limits of a card <paramref name="width"/> wide: these, whatever the width ([S-20600]: no axis follows the other).
+    /// Kept for the gallery's page, its one caller.
     /// </summary>
-    public SizeLimits At(double width)
-    {
-        if (Follow is not { } follow || !double.IsFinite(width))
-        {
-            return this;
-        }
-
-        var most = follow.At(width);
-        most = Height.OnGrid ? GridFit.Up(most, Height.Lines) : most;
-        var max = Math.Max(Height.Min, Math.Min(Height.Max, most));
-
-        // [S-19408] A kept shape is that height exactly: never shorter than its width takes either.
-        return this with { Height = Height with { Min = follow.Keeps ? max : Height.Min, Max = max } };
-    }
-
-    /// <summary>
-    /// [S-17100] The limits of a card that keeps its <paramref name="height"/> (a fraction of the screen) while its width
-    /// changes (a block resized across: its members' heights are the block's): a face's least width the one whose shape still
-    /// takes that height, so no member is left taller than its width takes; every other sizing's as they are.
-    /// </summary>
-    public SizeLimits ForHeight(double height)
-    {
-        if (Follow is not { } follow || !double.IsFinite(height) || !(follow.PerWidth > 0))
-        {
-            return this;
-        }
-
-        // The least width whose most height (in whole cells) holds the height: on the grid a cell under it rounds up to it.
-        var below = Height.OnGrid ? height - (1.0 / Height.Lines) : height;
-        var least = Math.Max(0, (below - follow.Base) / follow.PerWidth);
-        least = Width.OnGrid ? GridFit.Up(least, Width.Lines) : least;
-        while (Width.OnGrid && At(least).Height.Max < height - 1e-9 && least < Width.Max)
-        {
-            least += 1.0 / Width.Lines;
-        }
-
-        var min = Math.Min(Math.Max(Width.Min, least), Math.Max(Width.Min, Width.Max));
-        return this with { Width = Width with { Min = min } };
-    }
+    public SizeLimits At(double width) => this;
 }
 
 /// <summary>
@@ -143,16 +87,11 @@ public static class SizeFit
         {
             double Cell(double dip) => dip * s / screenPx;
 
-            // [S-12411] No larger than the screen: its Max is the ceiling, the work area the bound.
+            // [S-20601] No larger than the screen: its Max is the ceiling, the work area the bound.
             return new AxisLimits(Cell(min), Math.Max(Cell(min), Math.Min(1, Cell(max))));
         }
 
-        // [S-17100] A face's most height follows its width: its shape's line in DIPs (the height round it less its rate across
-        // what stands round it, plus the rate times the width) on this screen at this scale.
-        HeightFollow? follow = sizing.Shape is { } shape
-            ? new HeightFollow(s * (shape.Around.Height - (shape.PerWidth * shape.Around.Width)) / screen.Height, shape.PerWidth * screen.Width / screen.Height, shape.Keeps)
-            : null;
-        return new SizeLimits(Axis(sizing.Min.Width, sizing.Max.Width, screen.Width), Axis(sizing.Min.Height, sizing.Max.Height, screen.Height), follow);
+        return new SizeLimits(Axis(sizing.Min.Width, sizing.Max.Width, screen.Width), Axis(sizing.Min.Height, sizing.Max.Height, screen.Height));
     }
 
     /// <summary>
@@ -175,9 +114,7 @@ public static class SizeFit
             return stored;
         }
 
-        // [S-17100] The width first: a face's height is held to what that width takes.
-        var w = limits.Width.Range(stored.W);
-        var fitted = stored with { W = w, H = limits.At(w).Height.Range(stored.H) };
+        var fitted = stored with { W = limits.Width.Range(stored.W), H = limits.Height.Range(stored.H) };
         return fitted == stored ? stored : GridGeometry.Clamp(fitted, screen);
     }
 
@@ -248,8 +185,8 @@ public static class SizeFit
         [
             new(CheckedSize.Min, sizing.Min.Width, sizing.Min.Height),
             new(CheckedSize.Natural, sizing.Natural.Width, sizing.Natural.Height),
-            // [S-12411] No practical Max: the large size checked is twice the natural ([S-2448]).
-            new(CheckedSize.Max, SizeStretch.Large(sizing).Width, SizeStretch.Large(sizing).Height),
+            // [S-20601] No practical Max: the large size checked is twice the natural ([S-2448]).
+            new(CheckedSize.Max, sizing.Large.Width, sizing.Large.Height),
         ];
     }
 
@@ -258,11 +195,11 @@ public static class SizeFit
     /// increments anymore but should be incrementable in steps of one"): its Natural on whole default cells, then one to
     /// <paramref name="most"/> cells more and fewer on each axis alone (fewer never under its Min), and odd heights of 11, 13
     /// and 17 cells at its natural width (within its range), named <c>h+1</c>, <c>w-2</c>, <c>h11</c>, ...: the sizes a
-    /// resize lands on that whole-item steps once forbade. [S-20191] Content of one height at that height alone.
+    /// resize lands on that whole-item steps once forbade.
     /// </summary>
     public static IReadOnlyList<CheckedSize> CheckedCells(WidgetSizing sizing, int most = 5)
     {
-        sizing = SizeStretch.Filled(sizing);
+        ArgumentNullException.ThrowIfNull(sizing);
         const double cell = ItemGrid.DefaultCell;
         static double Up(double dip) => Math.Ceiling((dip / cell) - Lattice.Epsilon) * cell;
         var (w, h) = (Up(sizing.Natural.Width), Up(sizing.Natural.Height));
@@ -272,7 +209,7 @@ public static class SizeFit
         void Add(string name, double width, double height)
         {
             const double eps = Lattice.Epsilon;
-            if (width >= minW - eps && width <= maxW + eps && height >= minH - eps && height <= Math.Min(maxH, Up(sizing.MostHeight(width))) + eps
+            if (width >= minW - eps && width <= maxW + eps && height >= minH - eps && height <= maxH + eps
                 && !sizes.Exists(s => Lattice.Same(s.Width, width) && Lattice.Same(s.Height, height)))
             {
                 sizes.Add(new CheckedSize(name, width, height));
@@ -305,11 +242,8 @@ public static class SizeFit
     }
 
     /// <summary>
-    /// [S-2447] [S-20068] What a changed setting does to a card (WR-144, owner, 2026-12-22: "when changing settings the size of
-    /// the widget should generally be kept the same"): it keeps its size wherever its content can stand in it. [S-20069] Only an axis
-    /// the new sizing does not hold moves, to the nearest size that does and no further: under the least it grows to the
-    /// least, over the most its shape takes ([S-17100], [S-19408]) it comes down to that; never to a natural size. [S-20191] Content that
-    /// needs less height than the card has leaves empty room under it (WR-153): its sizing states no most, so nothing here asks. The top-left
+    /// [S-2447] A card made in a drawn area fitted to its sizing: a size under the shared least ([S-20601]) or off the grid goes
+    /// to the nearest that is one. A changed setting never comes here: a placed card keeps its size ([S-20068]). The top-left
     /// stays, but where the card would leave its reach ([S-09]) or grow behind a taskbar it was clear of ([S-855]; one the user hung over it may
     /// stay over it, [S-6608]). [S-11807] Whole grid cells. Returns whether the rect changed.
     /// </summary>

@@ -112,13 +112,10 @@ public sealed class PictureBaseTests
     }
 
     [Fact]
-    public void S18715_a_widgets_sizing_is_raised_to_the_least_and_stays_relaxed()
+    public void S18715_a_new_card_holds_every_part_whole()
     {
-        var own = WidgetSizing.Range(new SizeDip(160, 90), new SizeDip(320, 180), new SizeDip(800, 600)) with { Room = StretchRoom.Picture };
-        var sizing = PictureLayout.Sizing(ThinOver, own);
-        Assert.Equal(new SizeDip(ItemLayout.LeastWidth, PictureLayout.Least(ThinOver).Height), sizing.Min);
-        Assert.Equal(own.Natural, sizing.Natural);
-        Assert.Equal(StretchRoom.Picture, sizing.Room);
+        Assert.Equal(new SizeDip(320, 180), PictureLayout.Sizing(ThinOver, 320, 180).Natural);
+        Assert.Equal(PictureLayout.Least(ThinOver), PictureLayout.Sizing(ThinOver, 20, 20).Natural);
     }
 
     [Fact]
@@ -126,22 +123,6 @@ public sealed class PictureBaseTests
     {
         Assert.Equal("ThemiaScrimBrush", ColourRoles.Key(ColourRole.Scrim));
         Assert.Equal(ColourRole.Scrim, ColourRoles.Of("ThemiaScrimBrush"));
-    }
-
-    [Fact]
-    public void S18718_a_square_picture_stops_the_cards_height_where_it_is_square_an_item_under_it_adding_its_height()
-    {
-        var own = WidgetSizing.Range(new(160, 90), new(300, 360), new(SizeStretch.Ceiling, SizeStretch.Ceiling));
-        var under = PictureLayout.Shaped(RowUnder, own, 1);
-        Assert.Equal(StretchRoom.Face, under.Room);
-        var item = PictureLayout.ItemHeight(RowUnder);
-        Assert.Equal(400 + item, under.MostHeight(400), 6);
-
-        var over = PictureLayout.Shaped(RowOver, own, 1);
-        Assert.Equal(400, over.MostHeight(400), 6);
-
-        // No shape to keep: the sizing as it was.
-        Assert.Equal(own, PictureLayout.Shaped(RowOver, own, 0));
     }
 
     [Fact]

@@ -47,7 +47,7 @@ public sealed class DateItemTests
         Assert.Equal(60, DateItem.Sizing(ItemBase.Row, Locale.En).Natural.Height);
         Assert.Equal(new SizeDip(TileLayout.Width, TileLayout.Natural), DateItem.Sizing(ItemBase.Tile, Locale.En).Natural);
         var thin = DateItem.Sizing(ItemBase.Thin, Locale.En);
-        Assert.True(thin.Min.Width >= DateItem.LineWidth(ItemBase.Thin, Locale.En) + ItemLayout.ValueWidth(DateItem.Worst(Locale.En)));
+        Assert.True(thin.Natural.Width >= DateItem.LineWidth(ItemBase.Thin, Locale.En) + ItemLayout.ValueWidth(DateItem.Worst(Locale.En)));
 
         // The day's widest number fits the tile's band beside its glyph.
         Assert.True(TileLayout.Fits(DateItem.Worst(Locale.En), lead: true));

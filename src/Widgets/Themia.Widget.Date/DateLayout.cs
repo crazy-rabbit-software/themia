@@ -97,14 +97,6 @@ public static class DateLayout
         return config.Style == DateWidgetStyle.Page && FamilyType.Under(NumberStep).FontSize >= floor;
     }
 
-    /// <summary>[S-12833] The face's plan drawing its parts of at least <paramref name="floor"/> DIP: its width and its ink's height, no inset.</summary>
-    public static FacePlan Plan(DateConfig config, Locale locale, double floor)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        var face = Face(config, locale, Lines(config, floor));
-        return new FacePlan(face.Box.Width, face.Ink);
-    }
-
     /// <summary>The face's box and its ink's height (the box less the leading over its first capitals and under its last baseline).</summary>
     private static (SizeDip Box, double Ink) Face(DateConfig config, Locale locale, bool lines)
     {
@@ -129,18 +121,14 @@ public static class DateLayout
     }
 
     /// <summary>
-    /// [S-10802] The sizing: the face in the card's inset of 12 on every side, one height by the style, widened
-    /// up to twice (beside a wider mate, under a clock); the host relaxes it ([S-12411]) and a larger box scales the face
-    /// up to fill it ([S-10803]). [S-12833] A smaller box scales it down as one: its least box is its line at the legibility floor
-    /// in the inset, the page whole with its weekday and month at it ([S-15813]).
+    /// [S-10802] The sizing: the face in the card's inset of 12 on every side, one height by the style; a larger box scales the face
+    /// up to fill it ([S-10803]). [S-12833] A smaller box scales it down as one, its line to the legibility floor,
+    /// the page whole with its weekday and month at it ([S-15813]).
     /// </summary>
     public static WidgetSizing Sizing(DateConfig config, Locale locale)
     {
         var face = Face(config, locale);
-        var box = new SizeDip(face.Width + (2 * FamilySpace.Inset), face.Height + (2 * FamilySpace.Inset));
-        var least = FaceFloor.LeastBox(PartSizes(config), floor => Plan(config, locale, floor));
-        return WidgetSizing.Range(box, box, box with { Width = 2 * box.Width })
-            .ScalesDownTo(new SizeDip(least.Width + (2 * FamilySpace.Inset), least.Height + (2 * FamilySpace.Inset)));
+        return WidgetSizing.Of(face.Width + (2 * FamilySpace.Inset), face.Height + (2 * FamilySpace.Inset));
     }
 
     /// <summary>The widest text of <paramref name="style"/> (the page: its weekday, part 0, or its month, part 1) on <paramref name="step"/> over two years.</summary>

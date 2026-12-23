@@ -70,11 +70,7 @@ public static class StockLayout
         var face = ItemBases.Face(BaseOf(config), Shape, ItemLayout.WidestLine([line]), ItemLayout.ValueWidth(WorstValue), whole: row && (held || prints));
         if (row && held && tail.Length == 0)
         {
-            face = face with
-            {
-                Min = face.Min with { Width = Math.Min(face.Min.Width, ItemLayout.NaturalWidth) },
-                Natural = face.Natural with { Width = ItemLayout.NaturalWidth },
-            };
+            face = WidgetSizing.Of(ItemLayout.NaturalWidth, face.Natural.Height);
         }
 
         return config.GraphAt is { } at ? ItemGraphs.Sizing(face, at) : face;

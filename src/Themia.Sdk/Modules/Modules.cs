@@ -151,57 +151,22 @@ public sealed record WidgetDescriptor
     /// <summary>Segoe Fluent Icons code point: the picker, the Set up prompt, the settings search.</summary>
     public required string Glyph { get; init; }
 
-    private readonly Func<WidgetConfig, WidgetSizing> _sizing = static _ => throw new InvalidOperationException("no sizing");
-
     /// <summary>
-    /// [S-2438] The sizes the widget may take, from its config alone: a pure function, so the host, the
-    /// renders and the tests ask it as often as they like. [S-10] A new widget lands at its Natural.
-    /// [S-12411] A kind sets the range its content needs; what this hands out is that range relaxed
-    /// (<see cref="SizeStretch.Relax"/>): the one sizing every caller sees.
+    /// [S-2438] [S-20600] The sizes the widget takes, from its config alone: a pure function, so the host, the renders and the
+    /// tests ask it as often as they like. [S-10] A new widget lands at its Natural.
     /// </summary>
-    public required Func<WidgetConfig, WidgetSizing> Sizing
-    {
-        get => _sizing;
-        init
-        {
-            ArgumentNullException.ThrowIfNull(value);
-            _sizing = Handed(value);
-        }
-    }
-
-    /// <summary>What a kind's own range is handed out as: relaxed ([S-12411]), its least holding the message it can show ([S-18674]).</summary>
-    private Func<WidgetConfig, WidgetSizing> Handed(Func<WidgetConfig, WidgetSizing> own)
-        => config => HoldsMessage(config) ? MessageLayout.Holding(SizeStretch.Relax(own(config))) : SizeStretch.Relax(own(config));
-
-    private readonly Func<WidgetConfig, WidgetSizing>? _transparentSizing;
+    public required Func<WidgetConfig, WidgetSizing> Sizing { get; init; }
 
     /// <summary>
-    /// [S-20059] The sizes the widget may take while it is Transparent (<see cref="WidgetGround"/>), where they are not
+    /// [S-20059] The size a new card gets while it is Transparent (<see cref="WidgetGround"/>), where it is not
     /// <see cref="Sizing"/>'s: a list whose items then stand apart as cards of their own. Null for every other kind, which
-    /// never sees its ground. Relaxed as <see cref="Sizing"/> is.
+    /// never sees its ground.
     /// </summary>
-    public Func<WidgetConfig, WidgetSizing>? TransparentSizing
-    {
-        get => _transparentSizing;
-        init => _transparentSizing = value is null ? null : Handed(value);
-    }
+    public Func<WidgetConfig, WidgetSizing>? TransparentSizing { get; init; }
 
     /// <summary>[S-20059] The sizing of <paramref name="config"/> on <paramref name="ground"/>.</summary>
     public WidgetSizing SizingOn(WidgetGround ground, WidgetConfig config)
         => (ground == WidgetGround.Transparent ? TransparentSizing ?? Sizing : Sizing)(config);
-
-    /// <summary>
-    /// [S-18674] The kind's own view shows the message base with an action when its load fails (an online face: Retry), whatever
-    /// its config; its least then holds the message whole (<see cref="MessageLayout.Holding"/>).
-    /// </summary>
-    public bool ShowsMessage { get; init; }
-
-    /// <summary>
-    /// [S-18674] Whether a widget of <paramref name="config"/> can show the message with its action: its own view's
-    /// (<see cref="ShowsMessage"/>), a kit list's states, or the card's Set up while it waits for setup.
-    /// </summary>
-    public bool HoldsMessage(WidgetConfig config)
-        => ShowsMessage || config is IKitConfig || (config is ISetupRule { SetsUpInPlace: false } setup && setup.NeedsSetup(FeatureSet.None));
 
     /// <summary>[S-2438] The sizing of <paramref name="config"/> (the defaults when null).</summary>
     public WidgetSizing SizingOf(WidgetConfig? config = null) => Sizing(config ?? CreateDefault());

@@ -59,7 +59,7 @@ public sealed class DesktopItemModule : IWidgetModule
     /// <summary>[S-11204] [S-19951] The one cell of <paramref name="icon"/>'s look for its name lines.</summary>
     private static WidgetSizing Sizing(DesktopItemConfig icon)
     {
-        return WidgetSizing.Fixed(DesktopLook.Of(icon).CellOf(icon.LabelLines)) with { Room = StretchRoom.None };
+        return WidgetSizing.Fixed(DesktopLook.Of(icon).CellOf(icon.LabelLines));
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new DesktopItemView(host);

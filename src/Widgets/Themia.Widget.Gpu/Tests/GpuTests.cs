@@ -54,8 +54,6 @@ public sealed class GpuTests
     {
         var kind = ModuleCatalog.Of(new WidgetId("gpu"));
         Assert.Equal(60, kind.Sizing(new GpuConfig()).Natural.Height);
-        Assert.Equal(60, kind.Sizing(new GpuConfig()).Min.Height); // [S-17190] one device item tall
-        Assert.True(kind.Sizing(new GpuConfig()).KeepsHeight);
         Assert.Empty(kind.Sizing(new GpuConfig { Style = GpuStyle.Gauge }).Problems());
     }
 }

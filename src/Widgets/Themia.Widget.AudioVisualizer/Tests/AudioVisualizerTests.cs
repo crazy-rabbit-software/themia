@@ -133,15 +133,13 @@ public class AudioVisualizerTests
     }
 
     [Fact]
-    public void S11350_its_size_is_a_free_range_with_a_maximum_for_every_style()
+    public void S11350_a_new_card_is_one_size_for_every_style()
     {
         var kind = ModuleCatalog.Of(new WidgetId("audioVisualizer"));
         foreach (var style in Enum.GetValues<AudioVisualizerStyle>())
         {
             var sizing = kind.Sizing(new AudioVisualizerConfig { Style = style });
-            Assert.Equal((160d, 80d), (sizing.Min.Width, sizing.Min.Height));
             Assert.Equal((320d, 160d), (sizing.Natural.Width, sizing.Natural.Height));
-            Assert.Equal((Themia.Sdk.SizeStretch.Ceiling, Themia.Sdk.SizeStretch.Ceiling), (sizing.Max.Width, sizing.Max.Height)); // relaxed, [S-12411]: no practical Max
         }
     }
 

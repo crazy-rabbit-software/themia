@@ -1,22 +1,19 @@
 using System.Text.RegularExpressions;
-using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Modules.Tests.Modules;
-using Themia.Sdk;
 using Themia.Tests;
 using Xunit;
 
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-11800] One way to size a widget: content decides the size, and nothing a widget shows appears or
-/// disappears with the size of its box. The old way (a legacy sizing, the seven tiers, the disclosure
-/// ladder, the size classes of the box) is gone, and these guards keep it gone.
+/// [S-11800] [S-20600] [S-20602] One way to size a widget: a kind states the size a new card gets, the user makes it any other,
+/// and what a box leaves out is its base's forms (<see cref="FormFit"/>), data in the SDK with tests. The older ways (a legacy
+/// sizing, the seven tiers, the disclosure ladder, the size classes of the box, the whole-item steps, and the ranges, kept axes
+/// and shapes a kind once held its card to) are gone, and these guards keep them gone.
 /// <para>
-/// A source guard rather than a drawn one: the view's visual tree needs WinUI and a window, which this
-/// host does not have; the family render walk (<c>scripts/family-check.ps1</c>) draws every kind at its
-/// min, natural and max for the look. What the guard holds is the vocabulary a view would need to pick
-/// its parts by size: none of it exists, and no source (a module, the SDK, the host, a test) names it.
+/// A source guard rather than a drawn one: the view's visual tree needs WinUI and a window, which this host does not have; the
+/// size matrix (<c>--render widget Kind out.png --sizes matrix</c>) draws a kind in every shape for the look. What the guard
+/// holds is the vocabulary of the older ways: none of it exists, and no source (a module, the SDK, the host, a test) names it.
 /// </para>
 /// </summary>
 public sealed partial class OnePathSizingTests
@@ -39,6 +36,13 @@ public sealed partial class OnePathSizingTests
     [GeneratedRegex(@"\b(SizeSteps|WholeCells|InCells|HeightSteps|WidthSteps|WithHeightSteps|WithWidthSteps|SizeSets|ConfigFor|CheckedSteps|FollowsConfig|HeightStepsFor|MonthLineSteps|MostRowSteps)\b")]
     private static partial Regex WholeItemSteps();
 
+    /// <summary>
+    /// [S-20600] The names of what held a card to a range or a shape (WR-156, owner, 2026-12-23: "make every widgets by rule
+    /// resizable in every direction"): a kept height or width, a face's shape, a kind's own least and most, the relaxed range.
+    /// </summary>
+    [GeneratedRegex(@"\b(WidgetSizing\.(Range|Floor|LeastScaled)|LeastScaled|KeepsWidth|KeepsShape|ScalesAsOne|ScalesDown|ScalesDownTo|MostHeight|StretchRoom|FaceShape|SizeStretch|HeightFollow|ThinGivingWay|HoldsMessage)\b")]
+    private static partial Regex HeldSizes();
+
     /// <summary>[S-14810] The items' stretch, gone with the owner's fixed size: its names (the rule, its pieces, the spare rows).</summary>
     [GeneratedRegex(@"\b(ItemStretch|StretchItem|SpareRows|WholeLineCap|OptimalStretch\w*)\b")]
     private static partial Regex ItemStretchNames();
@@ -55,8 +59,8 @@ public sealed partial class OnePathSizingTests
         return RepoFiles.Sources("src").Concat(RepoFiles.Sources("tests")).Where(Kept);
     }
 
-    [Fact]
-    public void S11800_no_source_names_the_old_way_of_sizing()
+    /// <summary>Every place a source names one of <paramref name="names"/>.</summary>
+    private static List<string> Named(Regex names)
     {
         var found = new List<string>();
         foreach (var file in Sources())
@@ -64,32 +68,34 @@ public sealed partial class OnePathSizingTests
             var lines = File.ReadAllLines(file);
             for (var i = 0; i < lines.Length; i++)
             {
-                foreach (Match match in OldWay().Matches(lines[i]))
+                foreach (Match match in names.Matches(lines[i]))
                 {
                     found.Add($"{Path.GetRelativePath(RepoFiles.Root, file).Replace('\\', '/')}:{i + 1}: {match.Value}");
                 }
             }
         }
 
+        return found;
+    }
+
+    [Fact]
+    public void S11800_no_source_names_the_old_way_of_sizing()
+    {
+        var found = Named(OldWay());
         Assert.True(found.Count == 0, "The old way of sizing is named again ([S-11800]):\n" + string.Join("\n", found));
+    }
+
+    [Fact]
+    public void S20600_no_source_names_what_held_a_card_to_a_range_or_a_shape()
+    {
+        var found = Named(HeldSizes());
+        Assert.True(found.Count == 0, "A card is held to a range or a shape again ([S-20600]):\n" + string.Join("\n", found));
     }
 
     [Fact]
     public void S14500_no_source_names_the_whole_item_steps()
     {
-        var found = new List<string>();
-        foreach (var file in Sources())
-        {
-            var lines = File.ReadAllLines(file);
-            for (var i = 0; i < lines.Length; i++)
-            {
-                foreach (Match match in WholeItemSteps().Matches(lines[i]))
-                {
-                    found.Add($"{Path.GetRelativePath(RepoFiles.Root, file).Replace('\\', '/')}:{i + 1}: {match.Value}");
-                }
-            }
-        }
-
+        var found = Named(WholeItemSteps());
         Assert.True(found.Count == 0, "The whole-item steps are named again ([S-14500]):\n" + string.Join("\n", found));
     }
 
@@ -98,44 +104,7 @@ public sealed partial class OnePathSizingTests
     {
         // Owner, 2026-11-20: "the widget items should actually have a fixed size. then when you change the height of a widget
         // the items should not grow or shrink to fit all the way from the top to the bottom".
-        var found = new List<string>();
-        foreach (var file in Sources())
-        {
-            var lines = File.ReadAllLines(file);
-            for (var i = 0; i < lines.Length; i++)
-            {
-                foreach (Match match in ItemStretchNames().Matches(lines[i]))
-                {
-                    found.Add($"{Path.GetRelativePath(RepoFiles.Root, file).Replace('\\', '/')}:{i + 1}: {match.Value}");
-                }
-            }
-        }
-
+        var found = Named(ItemStretchNames());
         Assert.True(found.Count == 0, "The items' stretch is named again ([S-14810]):\n" + string.Join("\n", found));
-    }
-
-    public static TheoryData<string> Kinds() => [.. ModuleRegistry.WidgetIds];
-
-    [Theory]
-    [MemberData(nameof(Kinds))]
-    public void S11800_every_kind_states_a_bounded_range_for_every_style(string id)
-    {
-        var kind = ModuleCatalog.Of(new WidgetId(id));
-        var configs = new List<WidgetConfig> { kind.CreateDefault() };
-        if (kind.CreateDefault() is IStyled styled)
-        {
-            foreach (var style in styled.Styles)
-            {
-                var config = kind.CreateDefault();
-                ((IStyled)config).StyleValue = style.Value;
-                configs.Add(config);
-            }
-        }
-
-        foreach (var sizing in configs.Select(kind.Sizing))
-        {
-            Assert.True(double.IsFinite(sizing.Max.Width) && double.IsFinite(sizing.Max.Height), $"{id}: no maximum");
-            Assert.True(sizing.Min.Width >= Themia.Core.Geometry.GridGeometry.MinWidgetDip && sizing.Min.Height >= Themia.Core.Geometry.GridGeometry.MinWidgetDip, $"{id}: under the floor");
-        }
     }
 }

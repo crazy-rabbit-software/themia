@@ -102,11 +102,8 @@ public static class ItemLayout
     /// <summary>[S-16634] A new list's width.</summary>
     public const double NaturalWidth = 300;
 
-    /// <summary>[S-16634] The widest a list down grows.</summary>
-    public const double MostWidth = 520;
-
-    /// <summary>[S-16945] A table's widths: its columns read whole from 260, a new one 320, a sentence across a room at 720.</summary>
-    public static KitWidths TableWidths { get; } = new(260, 320, 720);
+    /// <summary>[S-16945] A new table's width.</summary>
+    public const double TableWidth = 320;
 
     /// <summary>[S-16634] A new list's items.</summary>
     public const int DefaultRows = 3;
@@ -481,9 +478,9 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-16634] [S-16954] A list's sizing in <paramref name="style"/>: <paramref name="rows"/> items at its natural (a block
-    /// between two where they stand apart on <paramref name="ground"/>; a grid's in lines of three, a row list's side by side), one item at its least, twenty at
-    /// its most; a list down 220..520 wide, a new one 300 (a table's <see cref="TableWidths"/>); every cell between.
+    /// [S-16634] [S-16954] A new list's card in <paramref name="style"/>: <paramref name="rows"/> items (a block between two where
+    /// they stand apart on <paramref name="ground"/>; a grid's in lines of three, a row list's side by side), 300 wide where they
+    /// stand down; a table's under its column titles (<paramref name="titles"/>).
     /// </summary>
     public static WidgetSizing Sizing(ItemStyle style, int rows, ItemShape shape, ItemCells? cells = null, bool titles = false, WidgetGround ground = WidgetGround.Card)
     {
@@ -496,57 +493,27 @@ public static class ItemLayout
         switch (style)
         {
             case ItemStyle.RowList when cells.Icon is not null:
-            {
-                // [S-19940] One line of desktop icon cells, never a second: one cell high whatever its rows, at least as many
-                // across as the grid of them, a new one its rows' count as far as whole cells fit its natural width.
-                var least = FenceGrid.MinAcross(new SizeDip(w, h));
+                // [S-19940] One line of desktop icon cells: its rows' count as far as whole cells fit its natural width, at least
+                // as many across as the grid of them.
                 var fit = (int)Math.Floor((HorizontalNatural + g + LayoutMath.Tolerance) / (w + g));
-                var across = Math.Max(least, Math.Min(rows, fit));
-                return WidgetSizing.Range(new(Run(least, w), h), new(Run(across, w), h), new(Run(KitSizing.MaxRows, w), h)) with { KeepsHeight = true };
-            }
+                return WidgetSizing.Of(Run(Math.Max(FenceGrid.MinAcross(new SizeDip(w, h)), Math.Min(rows, fit)), w), h);
 
             case ItemStyle.RowList:
-                // [S-16942] Its columns from the card's left and top edges, one height: its parts' column. [S-20191] A taller card
-                // leaves empty room under them.
-                return WidgetSizing.Range(new(w, h), new(Run(rows, w), h), new(Run(KitSizing.MaxRows, w), h)) with { KeepsHeight = true };
-
-            case ItemStyle.Grid when cells.Icon is not null:
-            {
-                // [S-19900] A grid of desktop icon cells is at least as many across as a fence's body (two, or one of text
-                // beside's wide ones: a column on its own, FenceGrid.MinAcross); a new one stands its rows in lines of that
-                // wide cell alone or of three.
-                var least = FenceGrid.MinAcross(new SizeDip(w, h));
-                var across = least == 1 ? 1 : Math.Min(GridColumns, rows);
-                var down = (rows + across - 1) / across;
-                return WidgetSizing.Range(
-                    new(Run(least, w), h),
-                    new(Run(Math.Max(across, least), w), Run(down, h)),
-                    new(Run(MostGridColumns, w), Run((KitSizing.MaxRows + GridColumns - 1) / GridColumns, h)));
-            }
+                // [S-16942] Its columns from the card's left and top edges, one height: its parts' column.
+                return WidgetSizing.Of(Run(rows, w), h);
 
             case ItemStyle.Grid:
-            {
-                var across = Math.Min(GridColumns, rows);
-                var down = (rows + across - 1) / across;
-                return WidgetSizing.Range(new(w, h), new(Run(across, w), Run(down, h)), new(Run(MostGridColumns, w), Run((KitSizing.MaxRows + GridColumns - 1) / GridColumns, h)));
-            }
+                // [S-19900] A grid of desktop icon cells is as many across as a fence's body (two, or one of text beside's wide
+                // ones: a column on its own, FenceGrid.MinAcross) or three.
+                var least = cells.Icon is null ? 1 : FenceGrid.MinAcross(new SizeDip(w, h));
+                var across = cells.Icon is not null && least == 1 ? 1 : Math.Min(GridColumns, rows);
+                return WidgetSizing.Of(Run(Math.Max(across, least), w), Run((rows + across - 1) / across, h));
 
             case ItemStyle.Table:
-            {
-                var over = titles ? h : 0;
-                var widths = TableWidths;
-                return WidgetSizing.Range(
-                    new(widths.Min, over + h),
-                    new(widths.Natural, over + (rows * h)),
-                    new(widths.Max, over + (KitSizing.MaxRows * h))) with { Room = StretchRoom.List };
-            }
+                return WidgetSizing.Of(TableWidth, (titles ? h : 0) + (rows * h));
 
             default:
-                // [S-19744] Items with a slider keep its least travel beside their lead, name and value.
-                return WidgetSizing.Range(
-                    new(shape.Slider ? ItemSliders.ListLeast(style, shape) : LeastWidth, h),
-                    new(NaturalWidth, Run(rows, h)),
-                    new(MostWidth, Run(KitSizing.MaxRows, h))) with { Room = StretchRoom.List };
+                return WidgetSizing.Of(NaturalWidth, Run(rows, h));
         }
     }
 
@@ -558,20 +525,12 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-16637] One item's face's sizing (a Drive, a Bluetooth device, a Meeting, a Contact): one List item from the card's top
-    /// edge, the card one item tall, 220..520 wide, a new one 300; never narrower than its lead, its end and the start of its
-    /// subtitle (<paramref name="widestLine"/> up to 96 DIP: past it the subtitle is cut with its ellipsis) and
-    /// <paramref name="end"/> wide at its end. [S-17101] One item that does not repeat: a new card is as tall as it, a taller one leaves room under it ([S-20191]);
-    /// [S-17190] <paramref name="count"/> such items (the network's download and upload) as tall as they are together.
-    /// [S-19403] <paramref name="whole"/>: its title and subtitle held whole (<paramref name="widestLine"/> the wider, uncut).
+    /// [S-16637] A new card of one item (a Drive, a Bluetooth device, a Meeting, a Contact): the row base's
+    /// (<see cref="ItemBases.Face"/>), <paramref name="count"/> such items (the network's download and upload, [S-17190]) as tall as
+    /// they are together.
     /// </summary>
     public static WidgetSizing Face(ItemShape shape, double widestLine, double end, int count = 1, bool whole = false)
-    {
-        var h = Math.Max(1, count) * ItemSize.Optimal(ListNatural(shape), ItemGrid.Default());
-        var lead = shape.Lead ? FamilyType.Big28.LineHeight + FamilySpace.GlyphGap : 0;
-        var least = Math.Max(LeastWidth, Math.Ceiling(ItemSliders.Middle(ItemBase.Row, shape.Slider, LineRoom(widestLine, whole)) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
-        return WidgetSizing.Range(new(least, h), new(Math.Max(NaturalWidth, least), h), new(Math.Max(MostWidth, least), h)) with { KeepsHeight = true };
-    }
+        => ItemBases.Face(ItemBase.Row, shape, widestLine, end, count, whole);
 
     /// <summary>
     /// [S-17181] The one width of a list's end column where its columns are even (owner, 2026-11-23: "the columns in the device

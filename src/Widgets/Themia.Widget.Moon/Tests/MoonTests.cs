@@ -23,11 +23,8 @@ public sealed class MoonTests
         var sizing = MoonLayout.Sizing(new MoonConfig());
         var face = ItemLayout.Face(MoonLayout.Shape, 0, ItemLayout.ReadingWidth);
 
-        Assert.True(sizing.KeepsHeight);
         Assert.Equal(face.Natural.Height, sizing.Natural.Height);
-        Assert.Equal(sizing.Natural.Height, sizing.Max.Height);
         Assert.Equal(300, sizing.Natural.Width);
-        Assert.InRange(sizing.Min.Width, 220, 300);
         Assert.True(MoonLayout.Shape.Reading);
         Assert.Equal(ItemBarAt.Value, MoonLayout.BarAt);
     }

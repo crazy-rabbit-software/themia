@@ -49,19 +49,12 @@ public sealed class HeadBaseTests
     }
 
     [Fact]
-    public void S18801_a_kinds_sizing_counts_the_head_at_its_least_natural_and_most()
+    public void S18801_a_new_card_counts_the_head_over_its_body_and_a_hidden_one_none()
     {
-        var body = WidgetSizing.Range(new(220, 60), new(300, 200), new(800, 640));
-        var head = HeadLayout.Over(body, new HeadConfig());
-        Assert.Equal(90, head.Min.Height);
-        Assert.Equal(230, head.Natural.Height);
-        Assert.Equal(670, head.Max.Height);
-        Assert.Equal(body.Min.Width, head.Min.Width);
-        Assert.Equal(body.Max.Width, head.Max.Width);
-
-        // A relaxed most stays the ceiling.
-        var relaxed = HeadLayout.Over(SizeStretch.Relax(body), new HeadConfig());
-        Assert.Equal(SizeStretch.Ceiling, relaxed.Max.Height);
+        var body = WidgetSizing.Of(300, 200);
+        Assert.Equal(new SizeDip(300, 230), HeadLayout.Over(body, new HeadConfig()).Natural);
+        Assert.Equal(new SizeDip(300, 230), HeadLayout.Over(body, new HeadConfig { Place = HeadPlace.Bottom }).Natural);
+        Assert.Equal(body, HeadLayout.Over(body, new HeadConfig { Place = HeadPlace.Hidden }));
     }
 
     [Theory]

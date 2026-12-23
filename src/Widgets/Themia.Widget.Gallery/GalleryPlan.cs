@@ -99,8 +99,8 @@ public sealed record GalleryPlan(
     /// <summary>[S-11207] The gap between grid cells.</summary>
     public const double Gap = FamilySpace.S1;
 
-    /// <summary>[S-11207] A free gallery's range: the slideshow, the scatter, the mosaic, one picture.</summary>
-    public static readonly SizeDip Least = new(160, 120), Natural = new(320, 240), Largest = new(800, 600);
+    /// <summary>[S-11207] A new gallery of any style but a grid.</summary>
+    public static readonly SizeDip Natural = new(320, 240);
 
     /// <summary>[S-11207] The grid's length on one axis: <paramref name="count"/> cells of 96, 4 apart.</summary>
     public static double GridLength(int count) => (count * (CellSide + Gap)) - Gap;
@@ -125,11 +125,10 @@ public sealed record GalleryPlan(
         ArgumentNullException.ThrowIfNull(config);
         if (config.Style == GalleryStyle.Grid && !config.IsSingleSource)
         {
-            var (least, most) = (GridLength(GalleryConfig.MinCells), GridLength(GalleryConfig.MaxCells));
-            return WidgetSizing.Range(new(least, least), new(GridLength(GalleryConfig.DefaultColumns), GridLength(GalleryConfig.DefaultRows)), new(most, most)) with { Room = StretchRoom.Picture };
+            return WidgetSizing.Of(GridLength(GalleryConfig.DefaultColumns), GridLength(GalleryConfig.DefaultRows));
         }
 
-        return WidgetSizing.Range(Least, Natural, Largest) with { Room = StretchRoom.Picture };
+        return WidgetSizing.Of(Natural.Width, Natural.Height);
     }
 }
 

@@ -190,18 +190,9 @@ public static class MeetingItems
     {
         ArgumentNullException.ThrowIfNull(config);
         var sizing = ItemLayout.Sizing(config, Parts, action: true, cells: config.Cells(), ground: ground);
-        if (config.Style != ItemStyle.Table)
-        {
-            return sizing;
-        }
-
-        var least = TableLeast(config, locale);
-        return sizing with
-        {
-            Min = new(Math.Max(sizing.Min.Width, least), sizing.Min.Height),
-            Natural = new(Math.Max(sizing.Natural.Width, least), sizing.Natural.Height),
-            Max = new(Math.Max(sizing.Max.Width, least), sizing.Max.Height),
-        };
+        return config.Style == ItemStyle.Table
+            ? WidgetSizing.Of(Math.Max(sizing.Natural.Width, TableLeast(config, locale)), sizing.Natural.Height)
+            : sizing;
     }
 
     /// <summary>

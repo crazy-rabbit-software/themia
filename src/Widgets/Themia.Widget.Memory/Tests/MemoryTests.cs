@@ -22,8 +22,7 @@ public sealed class MemoryTests
     {
         var number = Kind.Sizing(new MemoryConfig());
         // [S-17190] One device item tall, never taller or shorter.
-        Assert.Equal((60d, 60d), (number.Min.Height, number.Natural.Height));
-        Assert.True(number.KeepsHeight);
+        Assert.Equal(60d, number.Natural.Height);
         Assert.Empty(Kind.Sizing(new MemoryConfig { Style = MemoryStyle.Gauge }).Problems());
     }
 

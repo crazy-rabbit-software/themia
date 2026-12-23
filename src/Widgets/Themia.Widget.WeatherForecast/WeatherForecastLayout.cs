@@ -33,17 +33,13 @@ public static class WeatherForecastLayout
     public static WidgetSizing Sizing(WeatherForecastConfig config, WidgetGround ground = WidgetGround.Card)
     {
         ArgumentNullException.ThrowIfNull(config);
-        const int days = WeatherForecastConfig.DefaultDays, most = WeatherForecastConfig.MostDays;
+        const int days = WeatherForecastConfig.DefaultDays;
         var grid = ItemGrid.Default();
         if (config.Arrangement is not { } style)
         {
             var chrome = FamilySpace.ContentTop + FamilySpace.Inset;
             var parts = ForecastCurve.Parts(config.DrawsPrecipitation);
-            double Across(int n) => n * ItemSize.Optimal(ForecastCurve.ColumnStart, grid);
-            return WidgetSizing.Range(
-                new(Across(1), chrome + parts + ForecastCurve.ChartMin),
-                new(Across(days), chrome + parts + ForecastCurve.ChartStart),
-                new(Across(most), chrome + parts + ForecastCurve.ChartMax));
+            return WidgetSizing.Of(days * ItemSize.Optimal(ForecastCurve.ColumnStart, grid), chrome + parts + ForecastCurve.ChartStart);
         }
 
         var shape = ForecastItems.Shape(config.Style, config.HiddenParts, config.DrawsPrecipitation);

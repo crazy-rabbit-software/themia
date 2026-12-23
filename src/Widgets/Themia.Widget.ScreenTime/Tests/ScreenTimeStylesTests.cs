@@ -83,7 +83,7 @@ public sealed class ScreenTimeStylesTests
         Assert.Equal(ScreenTimeStyle.Number, back.Style);
     }
 
-    /// <summary>The stated least and natural boxes (the descriptor relaxes the most, [S-12411]).</summary>
+    /// <summary>The stated least and natural boxes ([S-20601]).</summary>
     private static (SizeDip Min, SizeDip Natural) Box(WidgetSizing sizing) => (sizing.Min, sizing.Natural);
 
     [Fact]

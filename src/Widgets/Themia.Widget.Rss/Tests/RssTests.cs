@@ -169,7 +169,6 @@ public sealed class RssTests
         Assert.True(Plan(new RssConfig { HiddenParts = [] }, 400) is { Preview: true, Subtitle: true, Lines: 2 });
         Assert.True(Plan(new RssConfig { HiddenParts = [Themia.Core.Model.RssPart.Source] }, 400) is { Preview: true, Lines: 2 });
         Assert.False(Plan(new RssConfig { Density = Themia.Sdk.Items.ItemDensity.Compact, HiddenParts = [] }, 400).Preview);
-        Assert.Equal((220, 300, Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Natural.Width, sizing.Max.Width)); // [S-14502] a new one one column's; relaxed, [S-12411]
     }
 
     [Fact]

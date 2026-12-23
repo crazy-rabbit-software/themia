@@ -26,8 +26,8 @@ public static class WeatherNowItems
     public static double EndWidth => Math.Ceiling((HeroFit.Ems("-18") * FamilyType.Big28.FontSize) + (HeroFit.Ems("°F") * FamilyType.Unit(FamilyType.Big28).FontSize));
 
     /// <summary>
-    /// [S-11101] The reading's sizing: its item on its base (the item base's one face), from the least that holds the sky, the
-    /// start of its line and "-18°F" to a relaxed most.
+    /// [S-11101] The reading's sizing: its item on its base (the item base's one face), a new card holding the sky, the
+    /// start of its line and "-18°F".
     /// </summary>
     public static Themia.Sdk.WidgetSizing Sizing(WeatherNowConfig config)
     {

@@ -65,8 +65,6 @@ public static class ForecastCurve
 
     public const double ChartStart = ChartSizing.BandNatural + Figures;
 
-    public const double ChartMax = ChartSizing.BandMost + Figures;
-
     /// <summary>[S-11146] What a column holds besides the chart: the day, the 16 glyph and the rain if on, 4 apart.</summary>
     public static double Parts(bool precipitation)
         => FamilyType.Body.LineHeight + Gap + FamilyShape.Icon + Gap + (precipitation ? FamilyType.Caption.LineHeight + Gap : 0);

@@ -202,14 +202,13 @@ public static class ClockFace
 
     /// <summary>
     /// The clock's sizing ([S-2438]): its face on the family's one-readout step (68; the words 40; the dial 144), with the
-    /// line under it where the face has one, in the card's inset of 12. The time faces (Digital, Minimal, Stacked, Flip)
-    /// may be widened to twice their face, the line under cut to what fits, at the one height. A larger box (the relaxed
-    /// range, [S-12411]) scales the face up as one to fill it ([S-12804]). <paramref name="meridiem"/> is the widest AM/PM of the language when the region writes
+    /// line under it where the face has one, in the card's inset of 12. A larger box
+    /// scales the face up as one to fill it ([S-12804]). <paramref name="meridiem"/> is the widest AM/PM of the language when the region writes
     /// 12-hour time, else empty: the face is as wide as its widest time.
     /// <para>
     /// [S-12833] A smaller box scales it down as one (owner, 2026-11-19: "you should be able to make the clock even smaller";
-    /// "the clock has a min height that is way to big"): its least box is its figures (or words) alone at the legibility
-    /// floor in the card's inset (<see cref="FaceFloor"/>), the meridiem and the line under having given way on the way
+    /// "the clock has a min height that is way to big"): at the smallest its figures (or words) stand alone at the legibility
+    /// floor (<see cref="FaceFloor"/>), the meridiem and the line under having given way on the way
     /// down (the view's fit decides on the face as drawn); the dial's is its floor, <see cref="DialFloor"/>, in the inset.
     /// </para>
     /// </summary>
@@ -224,12 +223,7 @@ public static class ClockFace
         var box = new SizeDip(
             Math.Ceiling(face.Width) + (2 * FamilySpace.Inset) + LayoutMath.Slack,
             Math.Ceiling(face.Ink) + (2 * FamilySpace.Inset) + LayoutMath.Slack);
-        var widens = config.Style is not (ClockStyle.Analog or ClockStyle.Word);
-        var least = config.Style == ClockStyle.Analog
-            ? new SizeDip(DialFloor, DialFloor)
-            : FaceFloor.LeastBox(PartSizes(config, meridiem), floor => Plan(config, meridiem, floor));
-        return WidgetSizing.Range(box, box, widens ? box with { Width = 2 * box.Width } : box)
-            .ScalesDownTo(new SizeDip(least.Width + (2 * FamilySpace.Inset), least.Height + (2 * FamilySpace.Inset)));
+        return WidgetSizing.Of(box.Width, box.Height);
     }
 
     /// <summary>

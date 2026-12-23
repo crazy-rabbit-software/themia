@@ -76,8 +76,7 @@ public static class MoonLayout
     {
         ArgumentNullException.ThrowIfNull(config);
 
-        // [S-11121] One item tall (the item base's one face), from the least that holds the moon, the line's start and
-        // "100%" to a relaxed most.
+        // [S-11121] One item tall (the item base's one face), a new card holding the moon, the line's start and "100%".
         return ItemLayout.Face(Shape, ItemLayout.WidestLine(Lines(Strings.Current)), ItemLayout.ReadingWidth);
     }
 }

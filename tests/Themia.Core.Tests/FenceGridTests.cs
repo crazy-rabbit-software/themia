@@ -422,8 +422,7 @@ public sealed class FenceGridTests
         // Owner, 2026-11-20: "lets not limit the user in the alignment". A fence of any whole cells: on a display whose cells
         // are no whole DIP (9.974 across, 10.047 down) a resize lands on every cell, its title bar still its three rows and
         // its icons whole boxes from the body's top-left, the sliver a box does not fill at its far edge and foot empty.
-        var sizing = WidgetSizing.Range(new SizeDip(152, 128), new SizeDip(228, 228), new SizeDip(456, 456));
-        var limits = SizeFit.Limits(sizing, Screen, 1)!;
+        var limits = SizeFit.Limits(WidgetSizing.Of(228, 228), Screen, 1)!;
         var (cols, rows) = GridGeometry.GridDims(Screen);
         var least = (int)Math.Round(limits.Height.Min * rows);
         for (var k = 0; k < 20; k++)

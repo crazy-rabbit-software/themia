@@ -40,16 +40,6 @@ public sealed class StopwatchFaceTests
     }
 
     [Fact]
-    public void S18702_the_row_card_may_grow_by_its_laps_the_other_styles_keep_their_height()
-    {
-        var row = Sizing(StopwatchStyle.Row);
-        Assert.Equal(row.Natural.Height + (StopwatchFace.MostLapRows * 30), row.Max.Height);
-        Assert.Equal(row.Min.Height, row.Natural.Height);
-        var thin = Sizing(StopwatchStyle.Thin);
-        Assert.Equal(thin.Natural.Height, thin.Max.Height);
-    }
-
-    [Fact]
     public void S18701_its_controls_start_lap_and_reset_greyed_where_they_do_nothing()
     {
         var idle = StopwatchFace.ControlsOf(Locale.En, StopwatchState.None, () => { }, () => { }, () => { });

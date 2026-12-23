@@ -17,13 +17,12 @@ public sealed class OffTheGridRefitTests
     [Fact]
     public void S19620_a_list_that_grows_to_its_least_by_the_taskbar_stays_on_the_grid()
     {
-        // A Tasks list at 1000,1290 300 x 90 DIPs (on the lines, clear of the taskbar) given the Regular rows, whose least is 120 ([S-20069]), grows past
-        // 1392 and is kept clear of it: flush on 1392 its top would stand 2 DIPs (3 pixels) off the row lines.
-        var widget = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(1000.0 / 2560, 1290.0 / 1440, 300.0 / 2560, 90.0 / 1440));
-        ((TasksConfig)widget.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
+        // A Tasks list stored 10 DIPs tall at 1000,1380 (on the lines, clear of the taskbar) grows to the shared least ([S-20601]), past
+        // 1392, and is kept clear of it: flush on 1392 its top would stand 2 DIPs (3 pixels) off the row lines.
+        var widget = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(1000.0 / 2560, 1380.0 / 1440, 300.0 / 2560, 10.0 / 1440));
 
         Assert.True(SizeFit.Refit(widget, DockRight, 1));
-        Assert.Equal(120, widget.Rect.H * 1440, 6);
+        Assert.Equal(20, widget.Rect.H * 1440, 6);
         Assert.True(widget.Rect.Bottom * 1440 <= 1392, "clear of the taskbar");
 
         var (cols, rows) = GridGeometry.GridDims(DockRight);

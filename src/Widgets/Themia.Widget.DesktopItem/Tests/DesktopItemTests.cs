@@ -97,7 +97,6 @@ public sealed class DesktopItemTests
 
         // 8 + 48 + 4 + lines × 16 + 8, 76 wide (Explorer's cell); the design's gap is the host's to add.
         var two = kind.Sizing(new DesktopItemConfig());
-        Assert.True(two.FixedWidth && two.FixedHeight);
         Assert.Equal(new SizeDip(76, 100), two.Natural);
         Assert.Equal(new SizeDip(76, 84), kind.Sizing(new DesktopItemConfig { LabelLines = 1 }).Natural);
         Assert.Equal(new DesktopCellFit(FamilyShape.IconHuge, 1), DesktopCell.Fit(DesktopIconSize.Medium, 1));

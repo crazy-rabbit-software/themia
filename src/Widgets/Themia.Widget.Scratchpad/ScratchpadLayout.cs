@@ -41,8 +41,6 @@ public static class ScratchpadLayout
     /// <summary>[S-11205] The least pad without the bar, the widest and tallest a pad grows, the head's band aside.</summary>
     public static readonly SizeDip Least = new(200, 160);
 
-    public static readonly SizeDip Largest = new(800, 600);
-
     /// <summary>
     /// [S-11205] [S-20240] A free range, 200..800 × 160..600 (a new one 320 × 260, or as wide as the bar) under the head's band; with the ink bar on, never
     /// narrower than the whole bar in the card's inset (6 inks, 3 nibs: 384).
@@ -51,6 +49,6 @@ public static class ScratchpadLayout
     {
         ArgumentNullException.ThrowIfNull(config);
         var least = PartRules.Shows(config, ScratchpadPart.Tools) ? Math.Max(Least.Width, BarWidth(inks, nibs) + (2 * FamilySpace.Inset)) : Least.Width;
-        return HeadLayout.Over(WidgetSizing.Range(new(least, Least.Height), new(Math.Max(least, 320), 260), Largest), config.Head);
+        return HeadLayout.Over(WidgetSizing.Of(Math.Max(least, 320), 260), config.Head);
     }
 }

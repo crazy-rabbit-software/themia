@@ -113,14 +113,10 @@ public sealed class LinkInstantsTests
     public void S6755_a_band_chart_is_its_band_and_what_its_chart_keeps_over_and_under_it()
     {
         var bare = ChartSizing.Band(0);
-        Assert.Equal(new SizeDip(200, 48), bare.Min);
         Assert.Equal(new SizeDip(280, 72), bare.Natural);
-        Assert.Equal(new SizeDip(480, 200), bare.Max);
-        Assert.Equal(StretchRoom.Picture, bare.Room);
 
         var kept = ChartSizing.Band(28);
         Assert.Equal(bare.Natural.Height + 28, kept.Natural.Height);
-        Assert.Equal(bare.Min.Height + 28, kept.Min.Height);
         Assert.Equal(bare.Natural.Width, kept.Natural.Width);
     }
 }

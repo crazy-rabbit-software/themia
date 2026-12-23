@@ -158,7 +158,6 @@ public sealed class MetricRulesTests
 
         // The thin row: the 30 tall row it was, its height kept, the widths every single item has; the row 60; the tile 110 x 100.
         var thin = MetricRules.Sizing(kind, MetricStyle.ThinRow, MetricTrend.None);
-        Assert.Equal((30d, 30d, true), (thin.Min.Height, thin.Natural.Height, thin.KeepsHeight));
         Assert.Equal(ItemBases.Face(ItemBase.Thin, MetricRules.Shape, MetricRules.LineWidth(kind, ItemBase.Thin, reasons: false), value, whole: true).Natural.Width, thin.Natural.Width);
         Assert.Equal(60, MetricRules.Sizing(kind, MetricStyle.Row, MetricTrend.None).Natural.Height);
         Assert.Equal(new SizeDip(110, 100), MetricRules.Sizing(kind, MetricStyle.Tile, MetricTrend.None).Natural);
@@ -174,9 +173,9 @@ public sealed class MetricRulesTests
     }
 
     [Fact]
-    public void S19403_its_least_width_holds_its_name_its_widest_value_and_its_longest_reason_whole()
+    public void S19403_a_new_card_holds_its_name_its_widest_value_and_its_longest_reason_whole()
     {
-        // WR-10, WR-18, WR-55: at the least width nothing is cut, in the thin row, the row and the graph styles.
+        // WR-10, WR-18, WR-55: in a new card nothing is cut, in the thin row, the row and the graph styles.
         var plain = new Probe(MetricHistory.Series).OwnKind with { Name = LocalText.Fixed("Dedicated memory") };
         var saying = plain with { Reasons = _ => ["No graphics adapter", "unavailable"], Widest = _ => "1,023 MB / 1,023 GB" };
         Assert.Equal(ReadoutRules.Split("1,023 MB / 1,023 GB"), MetricRules.Widest(saying));
@@ -186,12 +185,9 @@ public sealed class MetricRulesTests
         {
             // The name with the widest value, and the name and the reason with "--": never both at once, each whole.
             var on = MetricRules.Base(style)!.Value;
-            var least = MetricRules.Sizing(saying, style, MetricTrend.Arrow).Min.Width;
+            var natural = MetricRules.Sizing(saying, style, MetricTrend.Arrow).Natural.Width;
             var texts = Math.Max(MetricRules.LineWidth(saying, on, reasons: false) + value, MetricRules.LineWidth(saying, on) + dashes);
-            Assert.True(least >= texts + FamilySpace.S3 + (2 * FamilySpace.Inset), $"{style}: {least}");
-            Assert.True(on != ItemBase.Thin || least < MetricRules.LineWidth(saying, on) + value + FamilySpace.S3 + (2 * FamilySpace.Inset) + 36 + FamilySpace.GlyphGap, $"{style}: {least} holds both at once");
-            Assert.True(least > MetricRules.Sizing(plain, style, MetricTrend.Arrow).Min.Width, $"{style}");
-            Assert.True(MetricRules.Sizing(saying, style, MetricTrend.Arrow).Natural.Width >= least);
+            Assert.True(natural >= texts + FamilySpace.S3 + (2 * FamilySpace.Inset), $"{style}: {natural}");
         }
 
         // The thin row's one line: the name, 8, the reason; the row's two: the wider of the name and the reason (Caption).
@@ -256,7 +252,7 @@ public sealed class MetricRulesTests
     }
 
     [Fact]
-    public void S19845_the_least_width_holds_the_longest_title_and_on_the_row_the_longest_detail()
+    public void S19845_the_line_holds_the_longest_title_and_on_the_row_the_longest_detail()
     {
         var plain = new Probe(MetricHistory.Series).OwnKind;
         var said = plain with
@@ -271,8 +267,6 @@ public sealed class MetricRulesTests
         Assert.Equal(MetricRules.LineWidth(said with { Details = static _ => [] }, ItemBase.Thin), MetricRules.LineWidth(said, ItemBase.Thin));
         Assert.True(MetricRules.LineWidth(said, ItemBase.Row, reasons: false) > MetricRules.LineWidth(said with { Details = static _ => [] }, ItemBase.Row, reasons: false));
 
-        // So the sizing's least holds them.
-        Assert.True(MetricRules.Sizing(said, MetricStyle.Row, MetricTrend.None).Min.Width > MetricRules.Sizing(plain, MetricStyle.Row, MetricTrend.None).Min.Width);
     }
 
     [Fact]

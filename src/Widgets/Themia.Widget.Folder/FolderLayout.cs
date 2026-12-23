@@ -189,12 +189,8 @@ public static class FolderLayout
             FolderStyle.Grid => Math.Max(Least.Width, FenceGrid.MinAcross(Look(config).Cell) * grid.Whole(Look(config).Cell.Width)),
             _ => Least.Width,
         };
-        var leastHeight = LeastHeight(config);
         var natural = config.Style == FolderStyle.Details ? leastWidth + 60 : Math.Max(leastWidth, 300);
-        return WidgetSizing.Range(
-            new(leastWidth, leastHeight),
-            new(Math.Min(natural, Largest.Width), Math.Max(NaturalHeight(config), leastHeight)),
-            new(Math.Max(leastWidth, Largest.Width), Math.Max(leastHeight, Largest.Height)));
+        return WidgetSizing.Of(Math.Min(natural, Largest.Width), Math.Max(NaturalHeight(config), LeastHeight(config)));
     }
 
     /// <summary>

@@ -30,10 +30,7 @@ public sealed class CalendarSizingTests
         Assert.Equal(new SizeDip(300, 30 + (6 * 30)), Of(config).Natural);
 
         // [S-17796] Its least is its first item in view: the day's heading and one event's row (at 30 only the heading showed).
-        Assert.Equal((260d, 30d + 60), (Of(config).Min.Width, Of(config).Min.Height));
-        Assert.Equal(30 + (2 * 40), Of(new CalendarAgendaConfig { Lines = 2 }).Min.Height);
         Assert.Equal(30 + (6 * 40), Of(new CalendarAgendaConfig { Lines = 2 }).Natural.Height);
-        Assert.Equal(277, Of(config).FitHeight(277));
     }
 
     [Fact]
@@ -55,11 +52,6 @@ public sealed class CalendarSizingTests
         // needs for the year, its arrows and the search icon: 12 + "2026" + 8 + three buttons of 24 - 4 + 12, 140 (130 cut it):
         // two squares' months (160), one numbers' month (130 of the 140).
         var least = CalendarSizing.YearCell(CalendarSizing.Year(numbers));
-        Assert.Equal(140, CalendarSizing.YearHeadWidth);
-        Assert.Equal(new SizeDip(numbers ? 140 : 160, HeadLayout.NaturalBand + least.Height), sizing.Min);
-
-        // Relaxed, [S-12411]: the card's size is the user's ([S-2449] retired).
-        Assert.Equal(new SizeDip(SizeStretch.Ceiling, SizeStretch.Ceiling), sizing.Max);
 
         // A new one: 4 × 3 cells, each its small month and the padding round it in whole grid cells, no inset round them.
         var fit = CalendarSizing.Year(numbers);
@@ -102,7 +94,6 @@ public sealed class CalendarSizingTests
         var config = new CalendarDayConfig { Style = DayStyle.Timeline };
         // [S-20230] Under the head (30).
         Assert.Equal(30 + 30 + (8 * 30), Of(config).Natural.Height); // [S-15789] the band's row an hour's size
-        Assert.Equal(30 + 30 + 30, Of(config).Min.Height); // [S-15789] one hour at its least
         var grid = Themia.Core.Widgets.ItemGrid.Default();
         Assert.Equal((1, 8, 9, 24), (CalendarSizing.HoursIn(10, grid), CalendarSizing.HoursIn(240, grid), CalendarSizing.HoursIn(269, grid), CalendarSizing.HoursIn(2000, grid)));
         Assert.Equal(new DayBandFit(0, 0, false), CalendarSizing.DayBand(0));
@@ -146,14 +137,12 @@ public sealed class CalendarSizingTests
     }
 
     [Fact]
-    public void S11544_S14500_a_month_of_dots_is_six_weeks_of_28_at_least_and_every_cell_taller_and_wider()
+    public void S11544_S14500_a_month_of_dots_is_six_weeks_of_three_cells()
     {
         // The head (30), the weekday line (20), six weeks of three cells; every cell from there.
         var sizing = Of(new CalendarWidgetConfig());
         Assert.Equal(30 + 20 + (6 * 30), sizing.Natural.Height);
-        Assert.Equal((160d, 230d, 300d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width)); // [S-15798]
-        Assert.Equal(253, sizing.FitHeight(253));
-        Assert.True(sizing.Max.Height > 1000 && sizing.Max.Width > 1000);
+        Assert.Equal(300d, sizing.Natural.Width); // [S-15798]
         Assert.Empty(sizing.Problems());
         Assert.Equal(MonthStyle.Month, new CalendarWidgetConfig().Style); // [S-17684] Dots, a new one's
     }
@@ -165,13 +154,10 @@ public sealed class CalendarSizingTests
         var sizing = Of(config);
         // [S-14500] Seven columns from where a chip reads ([S-17794], 560 in whole cells: at 56 a chip read "Bru…"), a new one
         // 130 each ([S-16448]), edge to edge, every cell between.
-        Assert.Equal((560d, 7 * 130d), (sizing.Min.Width, sizing.Natural.Width));
-        Assert.True(sizing.Min.Width >= 7 * CalendarSizing.ChipReadsColumn);
-        Assert.True(sizing.Max.Width >= 7 * 180);
+        Assert.Equal(7 * 130d, sizing.Natural.Width);
 
         // The head, the weekday line, six weeks of a number line over three chip lines, whole cells each.
         Assert.Equal(30 + 20 + (6 * (20 + (3 * 20))), sizing.Natural.Height);
-        Assert.True(sizing.Max.Height > sizing.Natural.Height && sizing.Natural.Height > sizing.Min.Height);
     }
 
     [Fact]
@@ -197,8 +183,6 @@ public sealed class CalendarSizingTests
 
         // [S-17685] Its seven days, 40 a column new and least, sharing a wider card (WR-18: a week is its seven days).
         Assert.Equal(7 * CalendarSizing.StripColumn, Of(config).Natural.Width);
-        Assert.Equal(7 * CalendarSizing.StripColumn, Of(config).Min.Width);
-        Assert.True(Of(config).Min.Width >= CalendarSizing.AgendaWidths.Min); // [S-16459] its rows read at its least
         Assert.Equal(7, config.Period.WeekDays);
         Assert.Equal(7, new CalendarStripConfig { WeekFrom = WeekFirstDay.Today }.Period.Days);
     }
@@ -214,21 +198,6 @@ public sealed class CalendarSizingTests
         Assert.Equal(60, CalendarSizing.WeekHoursOver);
         Assert.Equal(90 + (CalendarSizing.WeekNaturalHours * 30), sizing.Natural.Height);
 
-        // [S-17794] Its least column is where a chip reads (at 48 a chip read "Spri…"): 620 in whole cells.
-        Assert.Equal(620, sizing.Min.Width);
-        Assert.True(sizing.Min.Width >= FamilySpace.Inset + CalendarSizing.HourLabels + (7 * CalendarSizing.ChipReadsColumn));
-        Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Natural.Width < sizing.Max.Width);
-    }
-
-    [Fact]
-    public void S17794_a_chip_line_reads_from_eight_letters_of_its_title_in_its_column()
-    {
-        // The widest chip's chrome (4 + 4 either end, a dot and its 4) and eight Caption letters: about 80.
-        Assert.Equal(24, CalendarSizing.ChipChrome);
-        Assert.Equal(CalendarSizing.ChipChrome + FamilyType.EstimateWidth(FamilyType.Caption, 8), CalendarSizing.ChipReadsColumn);
-        Assert.InRange(CalendarSizing.ChipReadsColumn, 72, 88);
-        Assert.Equal(CalendarSizing.ChipReadsColumn, CalendarSizing.MonthTitleColumn);
-        Assert.Equal(CalendarSizing.ChipReadsColumn, CalendarSizing.WeekLeastColumn);
     }
 
     [Fact]
@@ -247,7 +216,6 @@ public sealed class CalendarSizingTests
         Assert.Equal(DayStyle.List, config.Style);
         var sizing = Of(config);
         Assert.Equal(new SizeDip(300, HeadLayout.NaturalBand + (5 * 30)), sizing.Natural);
-        Assert.Equal(new SizeDip(260, HeadLayout.NaturalBand + 30), sizing.Min);
         Assert.Empty(config.ShownSettings);
         Assert.Empty(new CalendarDayConfig { Style = DayStyle.Timeline }.ShownSettings);
     }

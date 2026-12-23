@@ -29,11 +29,10 @@ public sealed class MixerItemsTests
         var row = MixerLayout.Sizing(new MixerConfig { Style = MixerStyle.Row });
 
         // A new mixer of four apps is 300 x 120, as it was.
-        Assert.Equal((30.0, 300.0, 120.0), (thin.Min.Height, thin.Natural.Width, thin.Natural.Height));
-        Assert.Equal((60.0, 240.0), (row.Min.Height, row.Natural.Height));
+        Assert.Equal((300.0, 120.0), (thin.Natural.Width, thin.Natural.Height));
+        Assert.Equal(240.0, row.Natural.Height);
 
         // [S-19744] Never narrower than an app's lead, the start of its name, the slider's least travel and the mute; no value.
-        Assert.Equal(Themia.Sdk.Bases.ItemSliders.ListLeast(ItemStyle.ColumnList, MixerItems.Shape), thin.Min.Width);
         Assert.False(MixerItems.Shape.End);
         Assert.Equal(1, MixerItems.Shape.Controls);
         Assert.Empty(row.Problems());
@@ -41,7 +40,7 @@ public sealed class MixerItemsTests
 
         // [S-20415] The head over them.
         var card = new MixerModule().Descriptor.Sizing(new MixerConfig());
-        Assert.Equal((HeadLayout.NaturalBand + 30, HeadLayout.NaturalBand + 120), (card.Min.Height, card.Natural.Height));
+        Assert.Equal(HeadLayout.NaturalBand + 120, card.Natural.Height);
     }
 
     [Fact]

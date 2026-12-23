@@ -118,7 +118,7 @@ public sealed class MonthLayoutTests
             var sizing = CalendarSizing.Sizing(new CalendarWidgetConfig { Style = events ? MonthStyle.Events : MonthStyle.Month });
             for (var n = 0; n <= 25; n++)
             {
-                var (width, height) = (Math.Ceiling(sizing.Min.Width / 10) * 10 + (n * 10), Math.Ceiling(sizing.Min.Height / 10) * 10 + (n * 10));
+                var (width, height) = (sizing.Natural.Width + (n * 10), sizing.Natural.Height + (n * 10));
                 var top = HeadLayout.Height(Grid);
                 var month = MonthLayouts.Plan(width, height, top, Grid, anchorRow: 2, mostItems: 2, events);
 
@@ -157,13 +157,10 @@ public sealed class MonthLayoutTests
     }
 
     [Fact]
-    public void S15798_the_months_least_holds_a_readable_number_in_every_cell()
+    public void S15798_a_small_month_holds_a_readable_number_in_every_cell()
     {
-        var sizing = CalendarSizing.Sizing(new CalendarWidgetConfig());
-        Assert.Equal((160.0, 230.0), (sizing.Min.Width, sizing.Min.Height));
-
-        // At its least every week's number is a Caption line, its two figures across the column, under the head.
-        var least = MonthLayouts.Plan(sizing.Min.Width, sizing.Min.Height, HeadLayout.Height(Grid), Grid, anchorRow: 2, mostItems: 2);
+        // At 160 by 230 every week's number is a Caption line, its two figures across the column, under the head.
+        var least = MonthLayouts.Plan(160, 230, HeadLayout.Height(Grid), Grid, anchorRow: 2, mostItems: 2);
         Assert.Equal(FamilyType.Caption.LineHeight, least.NumberLine);
         Assert.True(MonthLayouts.NumberFits(least.LeastColumn) >= FamilyType.Caption.LineHeight);
     }

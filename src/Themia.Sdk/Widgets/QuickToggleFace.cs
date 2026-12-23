@@ -32,7 +32,7 @@ public static class QuickToggleFace
         }
 
         var names = ItemLayout.WidestLine([.. QuickToggleRules.All.Select(t => QuickToggleRules.Name(locale, t))]);
-        return ItemBases.ThinGivingWay(Shape, names, BaseStyles.Beside(ItemControls.Place(ItemBase.Thin, 1), 1, aSwitch: true));
+        return ItemBases.Face(ItemBase.Thin, Shape, names, BaseStyles.Beside(ItemControls.Place(ItemBase.Thin, 1), 1, aSwitch: true));
     }
 
     /// <summary>
@@ -87,7 +87,7 @@ public static class PowerButtonFace
             return TileRules.Sizing(look, stateLine: false);
         }
 
-        return ItemBases.ThinGivingWay(Shape, ItemLayout.WidestLine([.. PowerActionRules.All.Select(a => PowerActionRules.Label(locale, a))]), 0);
+        return ItemBases.Face(ItemBase.Thin, Shape, ItemLayout.WidestLine([.. PowerActionRules.All.Select(a => PowerActionRules.Label(locale, a))]), 0);
     }
 
     /// <summary>

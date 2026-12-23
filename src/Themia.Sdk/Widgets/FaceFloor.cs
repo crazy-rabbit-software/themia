@@ -32,34 +32,10 @@ public readonly record struct FaceFit(double Floor, double Scale)
 /// and none holds the reading large; a part that went never comes back in a smaller room. [S-14318] What is left fills the
 /// room (<see cref="FaceFit.Scale"/>), a one-line face (the clock, the date) as a block (<c>ReadingFit</c>, WR-1, WR-4):
 /// the clock's world style at 350x70, its city line gone, was held at the scale the line went at and filled neither axis
-/// (83 either side, 70 tall). The least box is the main reading alone at its floor in the card's inset
-/// (<see cref="LeastBox"/>), never under the grid's least widget.
+/// (83 either side, 70 tall).
 /// </summary>
 public static class FaceFloor
 {
-    /// <summary>
-    /// The least box of the face (no inset): its main reading alone (<paramref name="plan"/> of the largest of
-    /// <paramref name="sizes"/>) at the legibility floor.
-    /// </summary>
-    public static SizeDip LeastBox(IReadOnlyCollection<double> sizes, Func<double, FacePlan> plan)
-    {
-        ArgumentNullException.ThrowIfNull(sizes);
-        ArgumentNullException.ThrowIfNull(plan);
-        var levels = Levels(sizes);
-        if (levels.Count == 0)
-        {
-            return new SizeDip(0, 0);
-        }
-
-        var main = levels[^1];
-        var alone = plan(main);
-
-        // Times the floor, then over the reading's size: a whole box stays whole (364 × 9 / 28 is 117, not 117.00000000000001).
-        return ScaleFloor.Least(main) < 1
-            ? new SizeDip(alone.Width * ScaleFloor.Text / main, alone.Ink * ScaleFloor.Text / main)
-            : new SizeDip(alone.Width, alone.Ink);
-    }
-
     /// <summary>
     /// [S-14790] The size a part of text <paramref name="size"/> gives way at when it goes <paramref name="places"/> places
     /// before the other parts of its size (0: with them). Parts of one size give way together; a kind whose lines of one size
@@ -76,10 +52,6 @@ public static class FaceFloor
     /// (<see cref="Before"/>) is judged by its size, so the order decides which goes first, never whether one is legible.
     /// </summary>
     public const double Hair = 1e-4;
-
-    /// <summary>The distinct usable sizes, smallest first.</summary>
-    private static List<double> Levels(IReadOnlyCollection<double> sizes)
-        => [.. sizes.Where(s => s > 0 && double.IsFinite(s)).Distinct().Order()];
 }
 
 /// <summary>
@@ -105,8 +77,7 @@ public sealed record FaceRow(IReadOnlyList<FacePiece> Pieces, double GapOver = 0
 
 /// <summary>
 /// [S-12833] A face as <see cref="FaceFloor"/> reads it, stated by its kind: its main reading's text size and its rows of
-/// pieces, top to bottom. The sizing takes its least box (<see cref="LeastBox"/>), the view's fit what it draws in a room
-/// (<see cref="Fit"/>): the same parts for both.
+/// pieces, top to bottom; the view's fit takes from it what it draws in a room (<see cref="Fit"/>).
 /// </summary>
 public sealed record FaceParts(double Main, IReadOnlyList<FaceRow> Rows)
 {
@@ -150,21 +121,6 @@ public sealed record FaceParts(double Main, IReadOnlyList<FaceRow> Rows)
 
     /// <summary>What it draws in a room of <paramref name="width"/> × <paramref name="height"/> (the card's content box).</summary>
     public FaceFit Fit(double width, double height) => BlockLayout.Decide(width, height, Sizes, Plan);
-
-    /// <summary>Its least box (no inset): the main reading alone at the floor.</summary>
-    public SizeDip LeastBox() => FaceFloor.LeastBox(Sizes, Plan);
-
-    /// <summary>
-    /// [S-17842] Its least box (no inset) with every part drawn (WR-18, owner 2026-12-08: "generally speaking a widget should
-    /// not change its layout with its size"): the whole face at the scale its smallest text reaches the legibility floor
-    /// (<see cref="ScaleFloor.Least"/>), so no part gives way inside a range that starts there.
-    /// </summary>
-    public SizeDip WholeLeastBox()
-    {
-        var plan = Plan(0);
-        var k = ScaleFloor.Least(Sizes.Min());
-        return new SizeDip(plan.Width * k, plan.Ink * k);
-    }
 
     /// <summary>
     /// [S-12833] A Readout on <paramref name="step"/> (<c>ReadoutBlock</c>) as rows: the lead glyph (giving way as the text

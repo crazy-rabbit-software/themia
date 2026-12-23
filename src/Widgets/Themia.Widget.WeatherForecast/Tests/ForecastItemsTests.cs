@@ -78,7 +78,6 @@ public sealed class ForecastItemsTests
         // [S-726] Columns of 60, one height: the day, the sky, the high, the standing bar, the low, the rain (184, 190 in whole cells).
         var row = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.RowList });
         Assert.Equal((5 * 60.0, 190.0), (row.Natural.Width, row.Natural.Height));
-        Assert.Equal(row.Min.Height, row.Max.Height);
         Assert.Equal(170, WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.RowList, HiddenDetails = [ForecastDetail.Precipitation] }).Natural.Height);
 
         // [S-6171] A new grid three cells across, two lines down.

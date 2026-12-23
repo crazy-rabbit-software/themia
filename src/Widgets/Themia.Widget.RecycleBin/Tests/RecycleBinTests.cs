@@ -65,16 +65,13 @@ public sealed class RecycleBinTests
     }
 
     [Fact]
-    public void S11201_one_item_tall_from_the_least_width_to_a_relaxed_most()
+    public void S11201_one_item_tall()
     {
         var sizing = ModuleCatalog.Of(new WidgetId("recycleBin")).SizingOf();
 
         // [S-16957] The item base's one face: one item tall (the inset, the 36 line, the inset on whole cells), no bar under it.
         Assert.Equal(ItemLayout.Face(RecycleBinLayout.Shape, 0, RecycleBinLayout.EndWidth).Natural.Height, sizing.Natural.Height);
-        Assert.Equal(sizing.Min.Height, sizing.Natural.Height);
-        Assert.True(sizing.KeepsHeight);
-        Assert.True(sizing.Min.Width >= ItemLayout.LeastWidth);
-        Assert.True(sizing.Max.Width > sizing.Natural.Width);
+        Assert.True(sizing.Natural.Width >= ItemLayout.LeastWidth);
         Assert.Empty(sizing.Problems());
     }
 }

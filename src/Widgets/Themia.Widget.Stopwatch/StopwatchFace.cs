@@ -45,9 +45,6 @@ public static class StopwatchFace
     /// <summary>[S-18701] Its gauge: the widest time, the name line, its controls.</summary>
     public static GaugeSpec Gauge => new(Worst(), Title: true, Controls: Controls);
 
-    /// <summary>[S-18702] The most laps the Row card lists under its item.</summary>
-    public const int MostLapRows = 10;
-
     /// <summary>The thin row a lap is.</summary>
     public static ItemShape LapShape { get; } = new(Lead: false, Subtitle: false, End: true, Bar: false, Note: false, Reading: true);
 
@@ -59,14 +56,7 @@ public static class StopwatchFace
     {
         ArgumentNullException.ThrowIfNull(config);
         string[] lines = [$"{StopwatchStr.Stopwatch_LapNumber.Format(locale, ("n", "999"))} · {Widest(hours: true, tenths: false)}", StopwatchStr.Stopwatch_Paused.Text(locale)];
-        var face = BaseStyles.Sizing(config.OnBase, Shape, ItemLayout.WidestLine(lines), ItemLayout.ValueWidth(Worst()), Gauge);
-        if (config.Style != StopwatchStyle.Row)
-        {
-            return face;
-        }
-
-        var lap = ItemSize.Optimal(ItemLayout.CompactNatural(LapShape), ItemGrid.Default());
-        return WidgetSizing.Range(face.Min, face.Natural, face.Max with { Height = face.Natural.Height + (MostLapRows * lap) });
+        return BaseStyles.Sizing(config.OnBase, Shape, ItemLayout.WidestLine(lines), ItemLayout.ValueWidth(Worst()), Gauge);
     }
 
     /// <summary>[S-4603] A time as it reads: whole seconds while it runs, the tenth when stopped under an hour.</summary>

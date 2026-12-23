@@ -38,7 +38,6 @@ public sealed class WeatherForecastModule : IWidgetModule
         Glyph = Glyph,
         Sizing = c => Sizing((WeatherForecastConfig)c),
         TransparentSizing = c => Sizing((WeatherForecastConfig)c, WidgetGround.Transparent),
-        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDate], [LinkTopicId.HoveredDate, LinkTopicId.SelectedDate]),
         Add = new(AddFolderId.Weather, 0, 2, Popular: 2),

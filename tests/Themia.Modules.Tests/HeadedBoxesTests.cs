@@ -3,6 +3,8 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -16,12 +18,15 @@ public sealed class HeadedBoxesTests
     /// <summary>Headed kinds whose body fills any height (a page, a month, a grid of icons): they have no row to cut.</summary>
     private static readonly string[] Fluid = ["calendarWeek", "calendar", "calendarYear", "calendarStrip", "calendarDay", "scratchpad", "notes", "fence"];
 
-    /// <summary>Kinds whose least is two rows (one and the add row under it).</summary>
+    /// <summary>Kinds with an add row under their rows, a row tall.</summary>
     private static readonly string[] WithAddRow = ["tasks", "habitTracker"];
 
-    private static double RowsOver(string kind, double height, WidgetSizing sizing)
+    /// <summary>The rows <paramref name="height"/> holds under the head: a row is a new card's room under it over its rows.</summary>
+    private static double RowsOver(string kind, double height, WidgetConfig config)
     {
-        var row = (sizing.Min.Height - HeadLayout.NaturalBand) / (WithAddRow.Contains(kind) ? 2 : 1);
+        var rows = (config is IKitRows kit ? kit.Rows : 5) + (WithAddRow.Contains(kind) ? 1 : 0);
+        var row = config is IListDensity { OffersDensity: true } list ? ItemGrid.Default().Whole(ItemLayout.RowNatural(list.Density))
+            : (SizeFit.Of(config).Natural.Height - HeadLayout.NaturalBand) / rows;
         return (height - HeadLayout.NaturalBand) / row;
     }
 
@@ -41,7 +46,7 @@ public sealed class HeadedBoxesTests
                 }
 
                 Assert.Null(card.Config);
-                var rows = RowsOver(card.Pick, card.H * 10, SizeFit.Of(pick));
+                var rows = RowsOver(card.Pick, card.H * 10, pick.CreateConfig());
                 Assert.True(rows >= 1 && rows == Math.Floor(rows), $"{tab}: {card.Pick} at {card.H} cells holds {rows:0.##} rows");
                 judged++;
             }
@@ -65,7 +70,7 @@ public sealed class HeadedBoxesTests
                 }
 
                 var widget = FirstRunDesktop.Build(new FirstRunDesktop.Seed(part.Kind, new FracRect(0, 0, 0.1, 0.1), Config: part.Fragment))!;
-                var rows = RowsOver(part.Kind, part.Box.Height, pick.Descriptor.Sizing(widget.Config));
+                var rows = RowsOver(part.Kind, part.Box.Height, widget.Config);
                 Assert.True(rows >= 1 && rows == Math.Floor(rows), $"{group.Id}: {part.Kind} at {part.Box.Height} holds {rows:0.##} rows");
                 judged++;
             }

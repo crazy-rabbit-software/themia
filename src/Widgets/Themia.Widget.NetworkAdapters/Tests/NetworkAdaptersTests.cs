@@ -152,11 +152,9 @@ public sealed class NetworkAdaptersTests
             var adapters = Kind.SizingOf(new NetworkAdaptersConfig { Style = style });
             var sticks = drives.SizingOf(new DrivesConfig { Shows = DrivesShows.UsbSticks, Style = style });
             Assert.Equal(sticks.Natural, adapters.Natural);
-            Assert.Equal(sticks.Min, adapters.Min);
         }
 
         Assert.Equal((300.0, HeadLayout.NaturalBand + 180), (Kind.SizingOf().Natural.Width, Kind.SizingOf().Natural.Height));
-        Assert.Equal(HeadLayout.NaturalBand + 60, Kind.SizingOf().Min.Height);
     }
 
     [Fact]

@@ -34,8 +34,7 @@ public sealed class ContactItemsTests
         Assert.Equal((ItemStyle.List, ItemStyle.DenseList), (config.Style, ((IItemList)config).Arrangement));
         var body = ItemLayout.Sizing(config, ContactItems.Parts);
         Assert.Equal(30 + (5 * 40), sizing.Natural.Height);
-        Assert.Equal((body.Min.Height + 30, body.Natural.Height + 30), (sizing.Min.Height, sizing.Natural.Height));
-        Assert.True(sizing.Max.Height >= body.Max.Height);
+        Assert.Equal(body.Natural.Height + 30, sizing.Natural.Height);
         Assert.Equal(30 + (5 * 60), new ContactsModule().Descriptor.Sizing(new ContactsConfig { Density = ItemDensity.Regular }).Natural.Height);
 
         // [S-18830] The title: the user's, cleaned; a copy keeps it.
@@ -64,7 +63,7 @@ public sealed class ContactItemsTests
     public void S16973_a_contact_is_one_item_tall_and_a_copy_keeps_its_person()
     {
         var face = new ContactModule().Descriptor.Sizing(new ContactConfig());
-        Assert.Equal((60.0, 60.0), (face.Min.Height, face.Natural.Height));
+        Assert.Equal(60.0, face.Natural.Height);
         var copy = Assert.IsType<ContactConfig>(new ContactConfig { Person = "7", AccountIds = ["a"] }.Clone());
         Assert.Equal(("7", "a"), (copy.Person, copy.AccountIds.Single()));
     }

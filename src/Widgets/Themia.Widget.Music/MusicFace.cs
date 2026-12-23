@@ -210,7 +210,19 @@ public static class MusicFace
     /// [S-16521] The base's least for <paramref name="shown"/> (<see cref="ItemBases.Face"/>): the start of its lines, the slider's
     /// least travel, the widest times there are (an hour-long track's, WR-14) and the transport beside them.
     /// </summary>
-    public static double Need(MusicStyle style, IReadOnlyCollection<MusicPart> shown) => Face(style, shown).Min.Width;
+    public static double Need(MusicStyle style, IReadOnlyCollection<MusicPart> shown) 
+    {
+        var on = Base(style);
+        return Math.Max(ItemLayout.LeastWidth, ItemBases.Needs(on, Shape(style, shown), Start(shown), End(style, shown)));
+    }
+
+    /// <summary>What stands at the item's end: the widest times and the transport beside them.</summary>
+    private static double End(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
+    {
+        var on = Base(style);
+        var controls = Shape(style, shown).Controls;
+        return ValueWidth(WidestTemplate, shown) + BaseStyles.Beside(ItemControls.Place(on, controls), controls);
+    }
 
     private static double Start(IReadOnlyCollection<MusicPart> shown) => Texts(shown) ? FamilySpace.ColumnGap * 8 : 0;
 
@@ -235,19 +247,10 @@ public static class MusicFace
         return Math.Ceiling(ItemSliders.Middle(on, shape.Slider, ItemLayout.LineRoom(start)) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset));
     }
 
-    private static WidgetSizing Face(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
-    {
-        var on = Base(style);
-        var shape = Shape(style, shown);
-        var end = ValueWidth(WidestTemplate, shown) + BaseStyles.Beside(ItemControls.Place(on, shape.Controls), shape.Controls);
-        return ItemBases.Face(on, shape, Start(shown), end);
-    }
-
     /// <summary>
-    /// [S-16518] [S-17103] [S-16520] [S-16521] The card on its base: one item tall; its least what is left when every step of
-    /// <see cref="GiveWay"/> has given way (<see cref="Fit"/>); its natural every part's least and the room its middle needs past
-    /// that to hold an ordinary track's line whole (<see cref="Line"/>: on the row over the slider, on the thin row the name first
-    /// beside the slider's least).
+    /// [S-16518] [S-16520] A new card on its base: one item tall, every part's room and the room its middle needs past that to
+    /// hold an ordinary track's line whole (<see cref="Line"/>: on the row over the slider, on the thin row the name first beside
+    /// the slider's least), 300 wide at least.
     /// </summary>
     public static WidgetSizing Sizing(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
     {
@@ -255,14 +258,10 @@ public static class MusicFace
         var on = Base(style);
         var shape = Shape(style, shown);
         var start = Start(shown);
-        var face = Face(style, shown);
-        var least = Math.Max(ItemLayout.LeastWidth, Least(style, shown));
         var line = Line(shown);
         var whole = shape.Slider && on == ItemBase.Thin ? ItemSliders.NameFirstMiddle(line) : ItemSliders.Middle(on, shape.Slider, line);
         var middle = ItemSliders.Middle(on, shape.Slider, ItemLayout.LineRoom(start));
-        var natural = Math.Max(face.Natural.Width, Math.Ceiling(face.Min.Width + Math.Max(0, whole - middle)));
-        var h = face.Natural.Height;
-        return WidgetSizing.Range(face.Min with { Width = least }, new(natural, h), new(Math.Max(face.Max.Width, natural), h)) with { KeepsHeight = true };
+        return WidgetSizing.Of(Math.Max(ItemLayout.NaturalWidth, Math.Ceiling(Need(style, shown) + Math.Max(0, whole - middle))), ItemBases.Size(on, shape, ItemGrid.Default()).Height);
     }
 
     /// <summary>
@@ -283,12 +282,9 @@ public static class MusicFace
     }
 
     /// <summary>
-    /// [S-16523] The card on the picture base: a cover alone a square of 160 (<see cref="CoverSide"/>) down to the grid's least
-    /// widget, its card the user's on both axes ([S-16507]); with the item its least the item's own (<see cref="Least"/>) over
-    /// the base's band of picture, its natural as wide as every part's least and the title whole (an ordinary one,
-    /// <see cref="OrdinaryName"/>: the artist and album may cut there), the square cover over the item (Stacked) or under it to
-    /// the card's edges (Full art), and its height stopping where the cover is square (<see cref="PictureLayout.Shaped"/>, WR-17);
-    /// [S-16524] never shorter than its least width's square cover (and the item under it).
+    /// [S-16523] A new card on the picture base: a cover alone a square of 160 (<see cref="CoverSide"/>); with the item as wide as
+    /// every part and the title whole (an ordinary one, <see cref="OrdinaryName"/>: the artist and album may cut there), the square
+    /// cover over the item (Stacked) or under it to the card's edges (Full art).
     /// </summary>
     public static WidgetSizing PictureSizing(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
     {
@@ -296,9 +292,7 @@ public static class MusicFace
         var spec = Picture(style, shown);
         if (spec.Item is null)
         {
-            var corner = new SizeDip(WidgetSizing.LeastScaled, WidgetSizing.LeastScaled);
-            var side = new SizeDip(CoverSide, CoverSide);
-            return PictureLayout.Sizing(spec, WidgetSizing.Range(corner, side, side) with { Room = StretchRoom.Picture });
+            return PictureLayout.Sizing(spec, CoverSide, CoverSide);
         }
 
         var title = Texts(shown) ? Math.Ceiling(FamilyType.EstimateWidth(FamilyType.Body, OrdinaryName)) : 0;
@@ -306,13 +300,7 @@ public static class MusicFace
         var middle = ItemSliders.Middle(ItemBase.Row, shown.Contains(MusicPart.Bar), ItemLayout.LineRoom(Start(shown)));
         var width = Math.Ceiling(Need(style, shown) + Math.Max(0, whole - middle));
         var under = spec.At == PictureItemAt.Under ? PictureLayout.ItemHeight(spec) : 0;
-        var natural = new SizeDip(width, Math.Ceiling(under + (width * CoverShape)));
-        // [S-16524] At its least width the cover is whole in its shape: never a strip of picture over the item.
-        var floor = PictureLayout.Least(spec);
-        var least = floor with { Height = Math.Max(floor.Height, Math.Ceiling(under + (floor.Width * CoverShape))) };
-        var most = new SizeDip(SizeStretch.Ceiling, SizeStretch.Ceiling);
-        var sizing = PictureLayout.Sizing(spec, WidgetSizing.Range(least, natural, most) with { Room = StretchRoom.Picture });
-        return PictureLayout.Shaped(spec, sizing, CoverShape);
+        return PictureLayout.Sizing(spec, width, Math.Ceiling(under + (width * CoverShape)));
     }
 
     /// <summary>[S-16518] [S-16523] The card of <paramref name="style"/> showing <paramref name="shown"/>: its item base's, or the picture base's.</summary>

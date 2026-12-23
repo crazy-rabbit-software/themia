@@ -46,9 +46,8 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   the least width at which every quote wraps into its Lines (never narrower than a quote that fits a new card on one line
   asks, its author whole), 160 to 420 wide (the base's; it was 200..520), as tall as the most lines any quote takes there
   (a list of short quotes is one line tall), the author's line and the mark over them (`QuoteText.Sizing`, the base's
-  `TextRules.Sizing`); a changed list or Lines keeps the card's size where the quote can stand in it (root [S-20068]). Every card size draws the same lines: under
-  its natural the block scales down as one to its least (the author at 9, the mark at 12: WR-14, WR-18), over it up as one
-  in its shape (`ScalesAsOne`, [S-17100], WR-17). A quote is cut (its last line, a word ellipsis) only where it needs more
+  `TextRules.Sizing`); a changed list or Lines keeps the card's size (root [S-20068]). Every card size draws the same lines: under
+  its natural the block scales down as one to its least (the author at 9, the mark at 12: WR-14, WR-18), over it up as one. A quote is cut (its last line, a word ellipsis) only where it needs more
   than its Lines even at 420, never because the card got smaller. A short quote in a list set for a long one stands scaled
   until the width stops it, the room left over and under it. No tier ladder is left. Tests `QuoteTextTests.S11306_`.
 - **[S-20396]** **Refresh and Lines are sliders with their steps** (WR-129): Refresh Every hour, Every day, and last On click

@@ -80,12 +80,6 @@ public static class MessageLayout
     /// <summary>The sentence's lines at most in a stack.</summary>
     public const int StackLines = 2;
 
-    /// <summary>
-    /// [S-18674] The widest message a kind shows with an action, as its least is held to it: a sentence of 200, "Accounts" as the
-    /// button (80; its small form 64), English.
-    /// </summary>
-    public static readonly MessageMeasure Widest = new(Sentence: 200, Action: 80, SmallAction: 64);
-
     private static double SentenceLine => FamilyType.Body.LineHeight;
 
     private static double DetailLine => FamilyType.Caption.LineHeight;
@@ -111,85 +105,6 @@ public static class MessageLayout
         }
 
         return TextRoom(inner, m) + LayoutMath.Tolerance >= MinText || stack is null ? RowOf(width, height, m) : stack.Lay;
-    }
-
-    /// <summary>
-    /// [S-18674] Whether a card <paramref name="width"/> × <paramref name="height"/> holds <paramref name="m"/> whole: its action
-    /// uncut and at least <see cref="MinText"/> of its sentence, in the form it takes there (a coordinator's call, 2026-12-10, after
-    /// the forecast curve's least of 60 cut its Retry to "R").
-    /// </summary>
-    public static bool Holds(double width, double height, MessageMeasure m)
-    {
-        var lay = Lay(width, height, m);
-        var actionWhole = !m.HasAction || lay.Action.Width + LayoutMath.Tolerance >= (lay.Form == MessageForm.Line ? m.SmallAction : m.Action);
-        var words = lay.Sentence.Width * lay.SentenceLines;
-        return actionWhole && words + LayoutMath.Tolerance >= Math.Min(MinText, m.Sentence) && lay.Block.Height <= Math.Max(height, 0) + LayoutMath.Tolerance;
-    }
-
-    /// <summary>
-    /// [S-18674] The least width a card of <paramref name="height"/> needs to hold <paramref name="m"/> whole
-    /// (<see cref="Holds"/>), in whole DIPs.
-    /// </summary>
-    public static double LeastWidth(double height, MessageMeasure m)
-    {
-        for (var width = 2 * FamilySpace.Inset; width < 4096; width++)
-        {
-            if (Holds(width, height, m))
-            {
-                return width;
-            }
-        }
-
-        return double.PositiveInfinity;
-    }
-
-    /// <summary>
-    /// [S-18674] <paramref name="sizing"/> with its least wide enough for <see cref="Widest"/> at its least height (its natural and
-    /// most no smaller): a kind that can show the message with its action is never laid out under it. [S-19408] One that keeps
-    /// its shape is held in it: its least the smallest box of that shape the message stands in. [S-19682] So is any face that
-    /// scales as one whose least does not hold the message (a small gauge, WR-99), in whole cells where its shape has them: it
-    /// is never made wider at a flat least, nor its natural widened.
-    /// </summary>
-    public static WidgetSizing Holding(WidgetSizing sizing)
-    {
-        ArgumentNullException.ThrowIfNull(sizing);
-        var least = LeastWidth(sizing.Min.Height, Widest);
-        var holds = sizing.Min.Width >= least || !double.IsFinite(least);
-        if (sizing.Shape is { } shape && shape.PerWidth > 0 && (shape.Keeps || !holds))
-        {
-            // [S-19408] A face that keeps its shape (the tile, WR-90) is never made wider than its shape: its least is the
-            // smallest box of that shape the message stands in, up to its natural. [S-19682] Any face that scales as one and
-            // does not hold the message at its least: the same, in whole cells.
-            for (var height = Math.Ceiling(sizing.Min.Height); height < sizing.Natural.Height; height++)
-            {
-                var width = Math.Ceiling(shape.Around.Width + ((height - shape.Around.Height) / shape.PerWidth));
-                if (LeastWidth(height, Widest) <= width)
-                {
-                    var min = new SizeDip(Math.Max(sizing.Min.Width, width), height);
-                    if (!shape.Keeps && shape.Cell > 0)
-                    {
-                        var grid = new ItemGrid(shape.Cell);
-                        min = new SizeDip(Math.Min(sizing.Natural.Width, grid.Whole(min.Width)), Math.Min(sizing.Natural.Height, grid.Whole(min.Height)));
-                    }
-
-                    return sizing with { Min = min };
-                }
-            }
-
-            return sizing with { Min = sizing.Natural };
-        }
-
-        if (holds)
-        {
-            return sizing;
-        }
-
-        return sizing with
-        {
-            Min = new SizeDip(least, sizing.Min.Height),
-            Natural = new SizeDip(Math.Max(least, sizing.Natural.Width), sizing.Natural.Height),
-            Max = new SizeDip(Math.Max(least, sizing.Max.Width), sizing.Max.Height),
-        };
     }
 
     /// <summary>The room a row leaves its words: the inside less the glyph and its gap, and the action and its gap.</summary>

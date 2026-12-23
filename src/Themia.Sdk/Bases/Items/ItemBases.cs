@@ -101,54 +101,29 @@ public static class ItemBases
     };
 
     /// <summary>
-    /// [S-18645] A single item's card in <paramref name="itemBase"/> (content decides the size): a row item or a thin one is one
-    /// item tall and 220..520 wide, a new one 300, never narrower than its lead, the start of its subtitle
-    /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; [S-18685] the tile is at first its one cell and
-    /// scales as one (WR-60), [S-19408] in its shape on both axes and down to its least (WR-90). <paramref name="count"/> such items (a price and
-    /// its holding) stand down in a row base, side by side in the tile. [S-19403] <paramref name="whole"/>: the line is held
-    /// whole, its title and subtitle (<paramref name="widestLine"/> their room, uncut).
+    /// [S-18645] A new card of a single item in <paramref name="itemBase"/>: a row item or a thin one is one item tall and 300 wide,
+    /// wider where its lead, the start of its subtitle (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/> need
+    /// it; the tile its one cell. <paramref name="count"/> such items (a price and its holding) stand down in a row base, side by
+    /// side in the tile. [S-19403] <paramref name="whole"/>: the line is held whole, its title and subtitle
+    /// (<paramref name="widestLine"/> their room, uncut).
     /// </summary>
     public static WidgetSizing Face(ItemBase itemBase, ItemShape shape, double widestLine, double end, int count = 1, bool whole = false)
     {
         count = Math.Max(1, count);
-        if (itemBase == ItemBase.Row)
-        {
-            return ItemLayout.Face(shape, widestLine, end, count, whole);
-        }
-
-        var grid = ItemGrid.Default();
-        var (w, h) = Size(itemBase, shape, grid);
-        if (itemBase != ItemBase.Thin)
-        {
-            // [S-18685] WR-60: the tile changes its size, scaled as one (TileLayout.Scale), its natural its tiles at 110 × 100.
-            // [S-19408] WR-90: it keeps that shape on both axes, the inset kept, and scales down too to where its smallest text
-            // is 9 DIP (WR-14, TileLayout.Least).
-            var tiles = new SizeDip(w * count, h);
-            var floor = TileLayout.Least;
-            var inset = 2 * FamilySpace.Inset;
-            var smallest = new SizeDip(Math.Ceiling(((tiles.Width - inset) * floor) + inset), Math.Ceiling(((tiles.Height - inset) * floor) + inset));
-            return WidgetSizing.Range(smallest, tiles, tiles).ScalesAsOne().KeepsShape();
-        }
-
-        h *= count;
-
-        var lead = shape.Lead ? LeadSide(itemBase) + FamilySpace.GlyphGap : 0;
-        var least = Math.Max(ItemLayout.LeastWidth, Math.Ceiling(ItemSliders.Middle(itemBase, shape.Slider, ItemLayout.LineRoom(widestLine, whole)) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
-        return WidgetSizing.Range(new(least, h), new(Math.Max(ItemLayout.NaturalWidth, least), h), new(Math.Max(ItemLayout.MostWidth, least), h)) with { KeepsHeight = true };
+        var (w, h) = Size(itemBase, shape, ItemGrid.Default());
+        return itemBase == ItemBase.Tile
+            ? WidgetSizing.Of(w * count, h)
+            : WidgetSizing.Of(Math.Max(ItemLayout.NaturalWidth, Needs(itemBase, shape, widestLine, end, whole)), h * count);
     }
 
     /// <summary>
-    /// [S-18656] A single thin row whose words give way: <see cref="Face"/>'s thin row, its least only its lead and what stands
-    /// after the name in the inset, the title (and a line after it) cut by its ellipsis and then gone as the card narrows. A slider
-    /// keeps its least travel (<see cref="ItemSliders.Least"/>) and the 12 before the value block (<paramref name="end"/>); with
-    /// the name gone the 12 before the controls gives way too (<see cref="BaseStyles.BeforeControls"/>: <paramref name="end"/>
-    /// holds them as <see cref="BaseStyles.Beside"/> gives them, that 12 in it), so they stand the glyph gap after the lead.
+    /// [S-18645] The width a row item in <paramref name="itemBase"/> draws every part at in its own size: its lead, its texts
+    /// (<paramref name="widestLine"/>, up to 96 unless <paramref name="whole"/>, a slider's travel), the gap and its
+    /// <paramref name="end"/>, in the inset; whole DIPs.
     /// </summary>
-    public static WidgetSizing ThinGivingWay(ItemShape shape, double widestLine, double end)
+    public static double Needs(ItemBase itemBase, ItemShape shape, double widestLine, double end, bool whole = false)
     {
-        var face = Face(ItemBase.Thin, shape, widestLine, end);
-        var lead = shape.Lead ? LeadSide(ItemBase.Thin) + FamilySpace.GlyphGap : 0;
-        var after = shape.Slider ? ItemSliders.Least + FamilySpace.S3 + end : shape.Controls > 0 ? Math.Max(0, end - FamilySpace.S3) : end;
-        return face with { Min = face.Min with { Width = Math.Ceiling(lead + after + (2 * FamilySpace.Inset)) } };
+        var lead = !shape.Lead ? 0 : (itemBase == ItemBase.Thin ? LeadSide(itemBase) : FamilyType.Big28.LineHeight) + FamilySpace.GlyphGap;
+        return Math.Ceiling(ItemSliders.Middle(itemBase, shape.Slider, ItemLayout.LineRoom(widestLine, whole)) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset));
     }
 }

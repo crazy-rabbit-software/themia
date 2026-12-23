@@ -29,7 +29,7 @@ public sealed class IconKindsTests
         {
             var descriptor = module.Descriptor;
             var config = descriptor.CreateDefault();
-            Assert.Equal(SizeStretch.Relax(IconRules.Sizing()), descriptor.Sizing(config));
+            Assert.Equal(IconRules.Sizing(), descriptor.Sizing(config));
             Assert.Equal(WidgetTraits.HasItems | WidgetTraits.OneReadout, descriptor.Traits);
             Assert.Equal(module.Kind.Id, descriptor.Id.Value);
             Assert.Equal(module.Kind.ConfigType, config.GetType());

@@ -223,12 +223,11 @@ public class GalleryLayoutTests
         // Three columns and two rows of 96, 4 apart, full-bleed: a new one; [S-14500] one cell at least, every cell between.
         var grid = GalleryPlan.Sizing(Of(GalleryStyle.Grid));
         Assert.Equal(new Themia.Sdk.SizeDip((3 * 96) + (2 * 4), (2 * 96) + 4), grid.Natural);
-        Assert.Equal(new Themia.Sdk.SizeDip(96, 96), grid.Min);
 
         foreach (var free in new[] { Of(GalleryStyle.Slideshow), Of(GalleryStyle.Scatter), Of(GalleryStyle.Mosaic), new GalleryConfig { Source = GallerySource.Bing, Style = GalleryStyle.Grid } })
         {
             var sizing = GalleryPlan.Sizing(free);
-            Assert.Equal((new Themia.Sdk.SizeDip(160, 120), new Themia.Sdk.SizeDip(320, 240), new Themia.Sdk.SizeDip(800, 600)), (sizing.Min, sizing.Natural, sizing.Max));
+            Assert.Equal(new Themia.Sdk.SizeDip(320, 240), sizing.Natural);
         }
     }
 

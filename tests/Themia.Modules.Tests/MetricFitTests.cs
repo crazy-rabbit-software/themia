@@ -264,8 +264,7 @@ public sealed class MetricFitTests
             {
                 styled.Style = (MetricStyle)option.Value;
                 var trend = config is IMetricTrend t && styled.Style != MetricStyle.Gauge ? MetricRules.Effective(t) : MetricTrend.None;
-                var relaxed = SizeStretch.Relax(MetricRules.Sizing(module.Kind, styled.Style, trend));
-                var own = module.Descriptor.HoldsMessage(config) ? Themia.Sdk.Bases.Message.MessageLayout.Holding(relaxed) : relaxed;
+                var own = MetricRules.Sizing(module.Kind, styled.Style, trend);
                 Assert.True(own == module.Descriptor.Sizing(config), $"{module.Kind.Id} {styled.Style}: {module.Descriptor.Sizing(config)} not {own}");
             }
 

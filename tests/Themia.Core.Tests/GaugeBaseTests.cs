@@ -88,22 +88,18 @@ public sealed class GaugeBaseTests
 
     [Theory]
     [MemberData(nameof(Specs))]
-    public void S17861_the_gauge_scales_as_one_in_whole_cells_down_to_its_smallest_text_at_the_floor(GaugeSpec spec)
+    public void S17861_a_new_gauge_is_whole_cells(GaugeSpec spec)
     {
         // [S-17844] WR-7, WR-14; [S-17840] WR-6; [S-19680] WR-99: the value read at the least, 9 (its glyph 12).
         var sizing = GaugeLayout.Sizing(spec);
         Assert.Empty(sizing.Problems());
-        Assert.Equal(StretchRoom.Face, sizing.Room);
-        Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Max.Width >= sizing.Natural.Width);
 
         var grid = ItemGrid.Default();
-        Assert.All(new[] { sizing.Min, sizing.Natural, sizing.Max }, box => Assert.True(grid.IsWhole(box.Width, 1e-9) && grid.IsWhole(box.Height, 1e-9), $"{box}"));
 
         var least = GaugeLayout.Least(spec);
         Assert.True(FamilyType.Big28.FontSize * least >= ScaleFloor.Text - 1e-9);
         Assert.True(!spec.Worst.Lead || FamilyType.Big28.FontSize * least >= ScaleFloor.Glyph - 1e-9);
         var face = GaugeLayout.Face(spec, least);
-        Assert.InRange(sizing.Min.Width - 24, face.Width, face.Width + 10);
     }
 
     [Fact]

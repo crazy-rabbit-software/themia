@@ -5,8 +5,8 @@ namespace Themia.Core.Widgets;
 /// smaller than it is right now. for the widgets that can scale there should basically be no lower limit except for one
 /// that makes sense so you can still see the widget."): a face that scales as one (a clock, a date, a reading on
 /// <c>ReadingFit</c>) scales down as well as up, until its smallest text is <see cref="Text"/> DIP or
-/// its smallest glyph <see cref="Glyph"/>; its kind's least size is its natural box at that scale, never under
-/// <see cref="Themia.Sdk.WidgetSizing.LeastScaled"/>. One floor for every kind.
+/// its smallest glyph <see cref="Glyph"/>. One floor for every kind; a card may be smaller ([S-20601]), its form then draws less
+/// (<see cref="FormFit"/>).
 /// </summary>
 public static class ScaleFloor
 {

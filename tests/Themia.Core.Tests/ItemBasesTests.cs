@@ -95,30 +95,12 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
-    public void S18656_a_thin_row_whose_words_give_way_is_its_thin_row_down_to_its_lead_and_its_end()
-    {
-        var shape = new ItemShape(Lead: true, Subtitle: false, End: true, Bar: false, Note: false);
-        var face = ItemBases.Face(ItemBase.Thin, shape, 80, 40);
-        var giving = ItemBases.ThinGivingWay(shape, 80, 40);
-
-        // The natural, the most and the one line of the thin row stand; only its least narrows, to the lead and the end in the inset.
-        Assert.Equal((face.Natural, face.Max, face.KeepsHeight), (giving.Natural, giving.Max, giving.KeepsHeight));
-        Assert.Equal(new SizeDip(FamilyShape.Icon + FamilySpace.GlyphGap + 40 + (2 * FamilySpace.Inset), face.Min.Height), giving.Min);
-        Assert.True(giving.Min.Width < face.Min.Width);
-
-        // No lead: the end alone.
-        Assert.Equal(40 + (2 * FamilySpace.Inset), ItemBases.ThinGivingWay(shape with { Lead = false }, 80, 40).Min.Width);
-    }
-
-    [Fact]
     public void S18656_with_the_name_gone_the_12_before_the_controls_gives_way_so_a_switch_row_is_88()
     {
         // The controls as Beside gives them, the 12 before them in it: with no name left that 12 goes, the switch the glyph gap after the lead.
         var shape = new ItemShape(Lead: true, Subtitle: false, End: false, Bar: false, Note: false, Controls: 1);
         var beside = BaseStyles.Beside(ControlsPlace.Inline, 1, aSwitch: true);
         Assert.Equal(FamilySpace.S3 + ControlsRules.SwitchWidth, beside);
-        Assert.Equal(12 + 16 + 8 + 40 + 12, ItemBases.ThinGivingWay(shape, 80, beside).Min.Width);
-        Assert.Equal(88, ItemBases.ThinGivingWay(shape, 80, beside).Min.Width);
 
         // The gap ItemView draws: the 12 while the name has room, what is left of it as it goes, none once it is gone.
         Assert.Equal(FamilySpace.S3, BaseStyles.BeforeControls(200));
@@ -127,15 +109,6 @@ public sealed class ItemBasesTests
         Assert.Equal(0, BaseStyles.BeforeControls(0));
         Assert.Equal(0, BaseStyles.BeforeControls(-12));
         Assert.Equal(FamilySpace.S3, BaseStyles.BeforeControls(double.NaN));
-    }
-
-    [Fact]
-    public void S18656_with_a_slider_the_name_gives_way_the_slider_keeps_its_least_and_the_12_before_the_value()
-    {
-        var level = new ItemShape(Lead: true, Subtitle: false, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Value, Slider: true);
-        var giving = ItemBases.ThinGivingWay(level, 60, ItemSliders.ThinValue);
-        Assert.Equal(12 + 16 + 8 + 80 + 12 + 41 + 12, giving.Min.Width);
-        Assert.Equal(ItemBases.Face(ItemBase.Thin, level, 60, ItemSliders.ThinValue).Natural, giving.Natural);
     }
 
     [Fact]
@@ -339,15 +312,11 @@ public sealed class ItemBasesTests
         Assert.Equal(ItemLayout.Face(shape, 100, 40), row);
 
         var thin = ItemBases.Face(ItemBase.Thin, shape, 100, 40);
-        Assert.Equal((30.0, 30.0, 30.0), (thin.Min.Height, thin.Natural.Height, thin.Max.Height));
+        Assert.Equal(30.0, thin.Natural.Height);
         Assert.Equal(row.Natural.Width, thin.Natural.Width);
-        Assert.True(thin.KeepsHeight);
 
         var tile = ItemBases.Face(ItemBase.Tile, shape, 100, 40);
         Assert.Equal((110.0, 100.0), (tile.Natural.Width, tile.Natural.Height));
-
-        // [S-19408] Its least its parts at 0.75 (its Caption 9 DIP) and the inset: 89 × 81.
-        Assert.Equal((89.0, 81.0), (tile.Min.Width, tile.Min.Height));
 
         // Two items (a price and its holding) stand side by side in the tile.
         Assert.Equal(220, ItemBases.Face(ItemBase.Tile, shape, 100, 40, count: 2).Natural.Width);
@@ -356,21 +325,14 @@ public sealed class ItemBasesTests
     [Fact]
     public void S18685_a_single_tile_changes_its_size_scaled_as_one()
     {
-        // WR-60: no longer a fixed card; it scales as one, its height held to its shape at its width (S-17100).
-        var shape = DeviceItems.Shape([]);
-        var tile = SizeStretch.Relax(ItemBases.Face(ItemBase.Tile, shape, 100, 40));
-        Assert.False(tile.KeepsWidth);
-        Assert.False(tile.KeepsHeight);
-        Assert.Equal(StretchRoom.Face, tile.Room);
-        Assert.Empty(tile.Problems());
-        Assert.True(tile.Max.Width > 110);
-        Assert.Equal(100, tile.MostHeight(110), 6);
-        Assert.True(tile.Shape is { Keeps: true }, "WR-90: it keeps its shape on both axes");
+        // WR-60, WR-156: a new card is its one cell, 110 × 100, and any other size is the user's.
+        var sizing = ItemBases.Face(ItemBase.Tile, DeviceItems.Shape([]), 100, 40);
+        Assert.Equal(new SizeDip(110, 100), sizing.Natural);
+        Assert.True(sizing.Resizes);
 
         // Twice as wide inside the inset, twice as tall inside it: the inset kept on every side.
         var inset = FamilySpace.Inset;
         var wide = 110 + (110 - (2 * inset));
-        Assert.Equal(100 + (100 - (2 * inset)), tile.MostHeight(wide), 6);
         Assert.Equal(2, TileLayout.Scale(wide, 100 + (100 - (2 * inset))), 6);
 
         // Two tiles alone share the card's width alike, each the whole height.
@@ -384,13 +346,13 @@ public sealed class ItemBasesTests
     {
         var inset = FamilySpace.Inset;
 
-        // The tile's own box draws at its size; [S-19408] a smaller one smaller, never under its least (WR-90, WR-14).
+        // The tile's own box draws at its size; a smaller one smaller, never under its least (WR-90, WR-14).
         Assert.Equal(1, TileLayout.Scale(TileLayout.Width, TileLayout.Natural));
         Assert.Equal(TileLayout.Least, TileLayout.Scale(60, 60));
         Assert.Equal((100 - (2 * inset)) / (TileLayout.Width - (2 * inset)), TileLayout.Scale(100, 95), 6);
         Assert.Equal(1, TileLayout.Scale(double.NaN, 100));
 
-        // The smaller axis decides: a wide short card scales by its height, [S-19408] the face centred across, never spread.
+        // The smaller axis decides: a wide short card scales by its height, the face centred across, never spread.
         var scale = TileLayout.Scale(400, 176);
         Assert.Equal((176 - (2 * inset)) / (TileLayout.Natural - (2 * inset)), scale, 6);
         var (x, y) = TileLayout.Centred(400, 176, scale);

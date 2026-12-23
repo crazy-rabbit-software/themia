@@ -148,9 +148,7 @@ public sealed class MusicFaceTests
         // Owner, 2026-11-23: the height "limited to not exceed where the spacings at the bottom or top are not the same as they
         // are in the other widgets": the base's item is as tall as it is, whatever the width.
         var sizing = MusicFace.Sizing(style, All);
-        Assert.True(sizing.KeepsHeight);
-        Assert.Equal((StretchRoom.Standard, null), (sizing.Room, sizing.Shape));
-        Assert.Equal((height, height, height), (sizing.Min.Height, sizing.Natural.Height, sizing.Max.Height));
+        Assert.Equal(height, sizing.Natural.Height);
         Assert.Empty(sizing.Problems());
         var on = MusicFace.Base(style);
         var transport = BaseStyles.Beside(ItemControls.Place(on, 3), 3);
@@ -181,36 +179,8 @@ public sealed class MusicFaceTests
     [Theory]
     [InlineData(MusicStyle.Side)]
     [InlineData(MusicStyle.Strip)]
-    public void S16520_the_natural_holds_the_line_whole_past_the_full_least(MusicStyle style)
+    public void S16521_as_the_row_narrows_the_times_give_way_first_then_previous_and_next(MusicStyle style)
     {
-        var on = MusicFace.Base(style);
-        var sizing = MusicFace.Sizing(style, All);
-        var start = FamilySpace.ColumnGap * 8;
-        var end = MusicFace.ValueWidth(MusicFace.WidestTemplate, All) + BaseStyles.Beside(ItemControls.Place(on, 3), 3);
-        var face = ItemBases.Face(on, MusicFace.Shape(style, All), start, end);
-        Assert.Equal(face.Min.Width, MusicFace.Need(style, All));
-
-        var line = MusicFace.Line(All);
-        var whole = on == ItemBase.Thin ? ItemSliders.NameFirstMiddle(line) : Math.Max(line, ItemSliders.Least);
-        Assert.Equal(Math.Ceiling(face.Min.Width + whole - ItemSliders.Middle(on, true, start)), sizing.Natural.Width);
-        Assert.True(sizing.Max.Width >= sizing.Natural.Width);
-
-        // On the thin row the name goes first: at the natural it has the whole line beside the slider's least.
-        if (on == ItemBase.Thin)
-        {
-            Assert.Equal(line, ItemSliders.NameFirst(whole, line).Name);
-        }
-    }
-
-    [Theory]
-    [InlineData(MusicStyle.Side, 226)]
-    [InlineData(MusicStyle.Strip, 327)]
-    public void S16521_as_the_row_narrows_the_times_give_way_first_then_previous_and_next_the_least_no_more_than_before(MusicStyle style, double before)
-    {
-        var sizing = MusicFace.Sizing(style, All);
-        Assert.InRange(sizing.Min.Width, ItemLayout.LeastWidth, before);
-        Assert.Equal(sizing.Min.Width, MusicFace.Need(style, MusicFace.Fit(style, All, sizing.Min.Width)));
-
         // Wide enough for all: nothing gives way.
         Assert.Equal(All, MusicFace.Fit(style, All, MusicFace.Need(style, All)));
 
@@ -264,18 +234,14 @@ public sealed class MusicFaceTests
     }
 
     [Theory]
-    [InlineData(MusicStyle.Stacked, 190)]
-    [InlineData(MusicStyle.FullArt, 169)]
-    public void S16523_the_picture_cards_least_is_the_items_own_no_more_than_before_its_height_stopping_where_the_cover_is_square(MusicStyle style, double before)
+    [InlineData(MusicStyle.Stacked)]
+    [InlineData(MusicStyle.FullArt)]
+    public void S16523_a_new_picture_card_is_its_cover_square(MusicStyle style)
     {
         var card = MusicFace.Card(style, All);
-        Assert.Equal(MusicFace.Least(style, All), card.Min.Width);
-        Assert.True(card.Min.Width <= before, $"{card.Min.Width}");
-        Assert.Equal(StretchRoom.Face, card.Room);
 
         // The cover square at every width: the item under it adds its height (Stacked), over it nothing (Full art).
         var under = style == MusicStyle.Stacked ? PictureLayout.ItemHeight(MusicFace.Picture(style, All)) : 0;
-        Assert.Equal(400 + under, card.MostHeight(400), 6);
         Assert.Equal(card.Natural.Width + under, card.Natural.Height);
 
         // The natural holds every part at its least and an ordinary title whole.
@@ -287,9 +253,8 @@ public sealed class MusicFaceTests
     [InlineData(MusicStyle.FullArt)]
     public void S16521_on_the_picture_the_item_gives_way_as_the_sides_does(MusicStyle style)
     {
-        var least = MusicFace.Card(style, All).Min.Width;
         Assert.Equal(All, MusicFace.Fit(style, All, MusicFace.Need(style, All)));
-        Assert.Equal(Without(MusicPart.Elapsed, MusicPart.Length, MusicPart.Previous, MusicPart.Next), MusicFace.Fit(style, All, least));
+        Assert.Equal(Without(MusicPart.Elapsed, MusicPart.Length, MusicPart.Previous, MusicPart.Next), MusicFace.Fit(style, All, WidgetSizing.Least));
     }
 
     [Theory]
@@ -302,22 +267,8 @@ public sealed class MusicFaceTests
         Assert.Same(PictureSpec.Bare, MusicFace.Picture(style, [MusicPart.Cover]));
         var card = MusicFace.Card(style, [MusicPart.Cover]);
         Assert.Equal((160.0, 160.0), (card.Natural.Width, card.Natural.Height));
-        Assert.Equal((WidgetSizing.LeastScaled, WidgetSizing.LeastScaled), (card.Min.Width, card.Min.Height));
-        Assert.Equal(StretchRoom.Picture, card.Room);
     }
 
-    [Theory]
-    [InlineData(MusicStyle.Stacked, 60)]
-    [InlineData(MusicStyle.FullArt, 0)]
-    public void S16524_at_its_least_width_the_cover_is_whole_in_its_shape(MusicStyle style, double under)
-    {
-        var card = MusicFace.Card(style, All);
-        Assert.Equal(card.Min.Width + under, card.Min.Height);
-        Assert.Equal(under, PictureLayout.ItemHeight(MusicFace.Picture(style, All)) * (style == MusicStyle.Stacked ? 1 : 0));
-
-        // Wider, the card may stand shorter than its shape, never under the least height.
-        Assert.Equal(new SizeDip(400, card.Min.Height), card.Fit(new SizeDip(400, 100)));
-    }
     /// <summary>Every set of parts with something besides the cover (1023 of them).</summary>
     private static IEnumerable<List<MusicPart>> Sets()
     {
@@ -348,7 +299,6 @@ public sealed class MusicFaceTests
             if (MusicFace.OnBase(style, shown))
             {
                 var card = MusicFace.Card(style, shown);
-                Assert.True((height, height, height) == (card.Min.Height, card.Natural.Height, card.Max.Height), $"{style} {string.Join(",", shown)} card {card.Natural.Height}");
             }
             else
             {

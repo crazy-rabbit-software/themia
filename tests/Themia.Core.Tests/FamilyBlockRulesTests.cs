@@ -290,23 +290,15 @@ public sealed class FamilyBlockRulesTests
         foreach (var stateLine in new[] { true, false })
         {
             var tile = TileRules.Sizing(TileLook.Tile, stateLine);
-            Assert.False(tile.FixedWidth || tile.FixedHeight);
             Assert.Empty(tile.Problems());
             Assert.Equal(tile, TileRules.Sizing(TileLook.Round, stateLine));
 
             // The least is its face at its floor ([S-12806], [S-16705]); the most is large on both axes, each free.
-            Assert.Equal(new SizeDip(TileRules.MinSide, TileRules.MinSide), tile.Min);
-            Assert.Equal(new SizeDip(TileRules.MaxSide, TileRules.MaxSide), tile.Max);
-            Assert.True(TileRules.MaxSide >= 400);
         }
 
         // Where a new one lands, as the Medium tiles were: a toggle 116, a power button 100.
         Assert.Equal(new SizeDip(116, 116), TileRules.Sizing(TileLook.Tile).Natural);
         Assert.Equal(new SizeDip(100, 100), TileRules.Sizing(TileLook.Tile, stateLine: false).Natural);
-
-        // [S-17100] A tile's face scales as one: the card at most as tall as it is wide.
-        Assert.Equal(StretchRoom.Face, TileRules.Sizing(TileLook.Tile).Room);
-        Assert.Equal(200, TileRules.Sizing(TileLook.Tile).MostHeight(200), 6);
     }
 
     [Fact]
@@ -327,7 +319,6 @@ public sealed class FamilyBlockRulesTests
     {
         // Owner, 2026-11-17: "they should not really have a smallest size at all"; WR-14, 2026-11-19: "no lower limit except
         // for one that makes sense so you can still see the widget"; [S-16705] its face at its floor.
-        Assert.Equal(20, TileRules.MinSide);
         Assert.Equal((28.0, 6.0), (TileRules.Face(40, 40).MarkSize, TileRules.Face(40, 40).Inset));
         Assert.Equal((16.0, 4.0), (TileRules.Face(24, 24).MarkSize, TileRules.Face(24, 24).Inset));
         Assert.Equal((16.0, 6.0), (TileRules.Face(28, 60).MarkSize, TileRules.Face(28, 60).Inset));
@@ -345,7 +336,7 @@ public sealed class FamilyBlockRulesTests
         // Every box from the app's floor (a face is still drawn under the tile's least): the glyph alone fits its inset (4
         // from the 16's room on), and grows with the box.
         var last = 0.0;
-        for (var side = WidgetSizing.Floor; side < 60; side++)
+        for (var side = WidgetSizing.Least; side < 60; side++)
         {
             var face = TileRules.Face(side, side);
             Assert.False(face.Texted);
@@ -363,9 +354,7 @@ public sealed class FamilyBlockRulesTests
     [Fact]
     public void S16705_a_tiles_least_is_its_face_at_its_floor_the_words_giving_way_before_the_glyph()
     {
-        Assert.Equal(ScaleFloor.Glyph + (2 * TileRules.TightInset), TileRules.MinSide);
-        Assert.True(TileRules.MinSide < WidgetSizing.LeastScaled);
-        var least = TileRules.Face(TileRules.MinSide, TileRules.MinSide);
+        var least = TileRules.Face(WidgetSizing.Least, WidgetSizing.Least);
         Assert.Equal((ScaleFloor.Glyph, TileRules.TightInset, false), (least.MarkSize, least.Inset, least.Texted));
 
         // On a 10-DIP grid the least is two cells where it was four.
@@ -374,9 +363,9 @@ public sealed class FamilyBlockRulesTests
         Assert.Equal(2, (int)Math.Round(limits.Width.Min * 192));
         Assert.Equal(2, (int)Math.Round(limits.Height.Min * 108));
 
-        for (var h = TileRules.MinSide; h <= 160; h += 2)
+        for (var h = WidgetSizing.Least; h <= 160; h += 2)
         {
-            for (var w = TileRules.MinSide; w <= 160; w += 2)
+            for (var w = WidgetSizing.Least; w <= 160; w += 2)
             {
                 var face = TileRules.Face(w, h);
                 var room = Math.Min(w, h) - (2 * face.Inset);
@@ -457,9 +446,9 @@ public sealed class FamilyBlockRulesTests
 
         // Never larger than the box: every box from the least to the most, on both axes; a face that holds its words only
         // scaled down holds them at the floor at least ([S-15741]).
-        for (var w = 52.0; w <= TileRules.MaxSide; w += 12)
+        for (var w = 52.0; w <= 480; w += 12)
         {
-            for (var h = 52.0; h <= TileRules.MaxSide; h += 20)
+            for (var h = 52.0; h <= 480; h += 20)
             {
                 foreach (var stateLine in new[] { true, false })
                 {
@@ -473,7 +462,7 @@ public sealed class FamilyBlockRulesTests
 
         // Growing never shrinks the glyph.
         var last = 0.0;
-        for (var side = 52.0; side <= TileRules.MaxSide; side += 4)
+        for (var side = 52.0; side <= 480; side += 4)
         {
             var glyph = TileRules.Face(side, side).Glyph.FontSize;
             Assert.True(glyph >= last, $"{side}");

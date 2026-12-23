@@ -89,9 +89,8 @@ public static class AirLayout
     }
 
     /// <summary>
-    /// [S-11131] The index's sizing: the gauge the gauge base's ([S-17861]: scaled as one in whole cells, every part down to
-    /// its least); the Number style one item tall (the item base's one face), from the least that holds the leaf, the band's
-    /// start and the widest index to a relaxed most.
+    /// [S-11131] The index's sizing: the gauge the gauge base's ([S-17861]); the Number style one item tall
+    /// (the item base's one face), a new card holding the leaf, the band's start and the widest index.
     /// </summary>
     public static WidgetSizing Sizing(AirQualityConfig config)
     {

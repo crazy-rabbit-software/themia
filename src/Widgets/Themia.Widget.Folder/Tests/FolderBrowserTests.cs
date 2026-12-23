@@ -226,10 +226,10 @@ public sealed class FolderBrowserTests
         // list's rows run to the card's foot: a new one the whole rows of 30 (28 in whole cells) nearest 280, eight; its range
         // free from its least to 640 ([S-11203]), every cell between.
         var list = FolderLayout.Sizing(new FolderConfig());
-        Assert.Equal((new SizeDip(220, 60), new SizeDip(300, 30 + (8 * 30)), new SizeDip(800, 640)), (list.Min, list.Natural, list.Max)); // [S-15790] its least one row
+        Assert.Equal(new SizeDip(300, 30 + (8 * 30)), list.Natural); // [S-15790] its least one row
         // The grid's lines of cells of 90 (84 in whole cells): three nearest 280; its least one line.
         var tiles = FolderLayout.Sizing(new FolderConfig { Style = FolderStyle.Grid });
-        Assert.Equal((30 + 90, 30 + (3 * 90)), (tiles.Min.Height, tiles.Natural.Height));
+        Assert.Equal(30 + (3 * 90), tiles.Natural.Height);
 
         // [S-19962] Larger cells and names beside them: never narrower than one whole cell, whatever the item style and size.
         foreach (var layout in Enum.GetValues<DesktopIconLayout>())
@@ -239,7 +239,6 @@ public sealed class FolderBrowserTests
                 var config = new FolderConfig { Style = FolderStyle.Grid, IconSize = size, IconLayout = layout };
                 var sizing = FolderLayout.Sizing(config);
                 Assert.Empty(sizing.Problems());
-                Assert.True(FolderLayout.Plan(new WidgetArea(sizing.Min.Width, 300), config, 20, true, false, false).Grid!.Value.Width <= sizing.Min.Width);
             }
         }
 
@@ -248,18 +247,15 @@ public sealed class FolderBrowserTests
         // The table's least: the insets, the lead, the name and every column with its gap (492 for the defaults), in whole cells.
         var details = new FolderConfig { Style = FolderStyle.Details };
         var least = 24 + 24 + 120 + (72 + 12) + (96 + 12) + (120 + 12);
-        Assert.Equal(Math.Ceiling(least / 10.0) * 10, FolderLayout.Sizing(details).Min.Width);
         Assert.Equal((Math.Ceiling(least / 10.0) * 10) + 60, FolderLayout.Sizing(details).Natural.Width);
 
         details.Columns = [.. FolderColumns.All];
         Assert.Empty(FolderLayout.Sizing(details).Problems());
-        Assert.True(FolderLayout.Sizing(details).Min.Width <= 800);
 
         // Everything over the items on: the least height holds them and one row.
         var tall = new FolderConfig { Style = FolderStyle.Details, HiddenParts = [] };
         // [S-15790] [S-18820] The least holds the head, the path and the titles in whole cells and one row (WR-14: "a list's
         // least is one item").
-        Assert.Equal(FolderLayout.LeastHeight(tall), FolderLayout.Sizing(tall).Min.Height);
         Assert.True(FolderLayout.LeastHeight(tall) >= 28 + 28 + 28 + 28);
         Assert.Equal(60, FolderLayout.LeastHeight(new FolderConfig()));
     }
@@ -305,7 +301,7 @@ public sealed class FolderBrowserTests
         foreach (var config in new[] { new FolderConfig(), new FolderConfig { HiddenParts = [] }, new FolderConfig { Style = FolderStyle.Details, HiddenParts = [] } })
         {
             var header = config.Style == FolderStyle.Details && config.ColumnTitles;
-            var least = Math.Ceiling(FolderLayout.Sizing(config).Min.Height / 10) * 10;
+            var least = FolderLayout.Over(grid, header, config.StandsPath) + 30;
             for (var card = least; card <= least + 300; card += 10)
             {
                 var area = new WidgetArea(300, card - Themia.Sdk.Kit.FamilySpace.Inset, grid.Pitch);

@@ -4,6 +4,7 @@ using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
@@ -26,8 +27,8 @@ public sealed class ListDensityKindsTests
         => [.. ModuleCatalog.Widgets.Where(w => w.CreateDefault() is IListDensity).OrderBy(w => w.Id.Value, StringComparer.Ordinal)];
 
     /// <summary>
-    /// The row a kind's list stands in <paramref name="density"/>, as its descriptor states it: what one more row adds to its
-    /// natural height (a search band or an add row stands in both), Folder's List style its rows' own.
+    /// The row a kind's list stands in <paramref name="density"/>, as its descriptor states it: its natural height
+    /// under the head (and over an add row) by the rows a new card stands, Folder's List style its rows' own.
     /// </summary>
     private static double RowOf(WidgetDescriptor kind, ItemDensity density)
     {
@@ -35,18 +36,18 @@ public sealed class ListDensityKindsTests
         ((IListDensity)config).Density = density;
         if (config is WeatherForecastConfig forecast)
         {
-            // A new forecast is a table: its List holds the density, five days on a new card, one on the least.
+            // A new forecast is a table: its List holds the density, five days on a new card.
             forecast.Style = ForecastStyle.List;
             var days = kind.Sizing(config);
-            return (days.Natural.Height - days.Min.Height) / (WeatherForecastConfig.DefaultDays - 1);
+            return (days.Natural.Height - HeadLayout.NaturalBand) / WeatherForecastConfig.DefaultDays;
         }
 
         if (config is IHoldsDesktopItems fence)
         {
-            // [S-19960] A fence's List: six rows naturally, one at its least.
+            // [S-19960] A fence's List: six rows naturally.
             fence.Style = ItemStyle.List;
             var held = kind.Sizing(config);
-            return (held.Natural.Height - held.Min.Height) / 5;
+            return (held.Natural.Height - HeadLayout.NaturalBand) / 6;
         }
 
         Assert.True(((IListDensity)config).OffersDensity, $"{kind.Id} in {density} offers no density");
@@ -57,9 +58,9 @@ public sealed class ListDensityKindsTests
 
         var rows = Assert.IsAssignableFrom<IKitRows>(config);
 
-        // [S-19929] No rows to set: a new card stands its items, the least card one.
+        // [S-19929] No rows to set: a new card stands its items.
         var sizing = kind.Sizing(config);
-        return (sizing.Natural.Height - sizing.Min.Height) / (rows.Rows - 1);
+        return (sizing.Natural.Height - HeadLayout.NaturalBand - (kind.Id.Value == "tasks" ? 30 : 0)) / rows.Rows;
     }
 
     [Fact]

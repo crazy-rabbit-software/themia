@@ -18,8 +18,6 @@ public sealed class HabitSizingTests
     {
         var sizing = Kind.Sizing(new HabitTrackerConfig());
         Assert.Equal(new SizeDip(300, HeadLayout.NaturalBand + (4 * 30) + 30), sizing.Natural);
-        Assert.Equal(Themia.Sdk.SizeStretch.Ceiling, sizing.Max.Width); // relaxed, [S-12411]: no practical Max
-        Assert.Equal(HeadLayout.NaturalBand + 30 + 30, sizing.Min.Height);
         Assert.Equal(HeadLayout.NaturalBand + (4 * 40) + 30, Kind.Sizing(new HabitTrackerConfig { Lines = 2 }).Natural.Height);
 
         // [S-20015] The habits are seen by the card's size: no count is stored.
@@ -30,19 +28,18 @@ public sealed class HabitSizingTests
     }
 
     [Fact]
-    public void S11531_the_least_width_holds_the_check_a_name_and_the_run()
+    public void S11531_a_new_card_holds_the_check_a_name_and_the_run()
     {
         var config = new HabitTrackerConfig { RunWords = true };
         var least = (2 * FamilySpace.Inset) + HabitLayout.BoxWidth + HabitLayout.NameRoom
             + HabitLayout.ColumnGap + HabitLayout.StreakWordsWidth;
         var sizing = Kind.Sizing(config);
-        Assert.True(sizing.Min.Width >= least);
+        Assert.True(sizing.Natural.Width >= least);
         Assert.Empty(sizing.Problems());
 
         // Both parts hidden (the current period only, WR-85): no room for dots or a run, the narrowest a row reads at; the
         // lines stay the config's.
         var bare = Kind.Sizing(new HabitTrackerConfig { HiddenParts = [HabitTrackerPart.Streak, HabitTrackerPart.History], Lines = 2 });
-        Assert.Equal(HabitSizing.Narrowest, bare.Min.Width);
         Assert.Equal(HeadLayout.NaturalBand + (4 * 40) + 30, bare.Natural.Height);
         Assert.Equal(Kind.Sizing(new HabitTrackerConfig { Lines = 2 }).Natural.Height, bare.Natural.Height);
     }
@@ -70,16 +67,6 @@ public sealed class HabitSizingTests
         Assert.InRange(shown, HabitLayout.MinDots, 20);
         Assert.Equal(shown + 10, HabitSizing.HistoryFor(config, natural + (10 * HabitLayout.DotPitch)));
         Assert.Null(typeof(HabitTrackerConfig).GetProperty("HistoryDots"));
-    }
-
-    [Fact]
-    public void S11530_S14500_a_height_takes_every_cell()
-    {
-        var sizing = Kind.Sizing(new HabitTrackerConfig());
-        foreach (var height in new[] { 90.0, 100, 110, 240, 247 })
-        {
-            Assert.Equal(height, sizing.FitHeight(height));
-        }
     }
 
     [Fact]

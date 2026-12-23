@@ -58,10 +58,9 @@ public sealed class ScratchpadTests
         Assert.Equal(360, ScratchpadLayout.BarWidth(6, 3));
         var on = ScratchpadLayout.Sizing(new ScratchpadConfig(), 6, 3);
         // [S-20240] The pad's own 160, 260 and 600, the head's 30 over them.
-        Assert.Equal((new SizeDip(384, 190), new SizeDip(384, 290), new SizeDip(800, 630)), (on.Min, on.Natural, on.Max));
+        Assert.Equal(new SizeDip(384, 290), on.Natural);
 
         var off = ScratchpadLayout.Sizing(new ScratchpadConfig { HiddenParts = [Themia.Core.Model.ScratchpadPart.Tools] }, 6, 3);
-        Assert.Equal(new SizeDip(200, 190), off.Min);
         Assert.Empty(off.Problems());
     }
 

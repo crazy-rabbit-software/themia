@@ -168,7 +168,6 @@ internal sealed partial class AppHost
         DesktopCell.Apply(State.Preferences.DesktopIconLayout);
         DressIcons();
         WidgetGrounds.Apply(State.Design.Background);
-        _sizings.NoteAll(State);
 
         Notices.Error(Str.Shell_Notice_ChangeTakenBack.Text(), Str.Shell_Notice_ChangeTakenBackBody.Text());
 
@@ -186,22 +185,17 @@ internal sealed partial class AppHost
     /// </summary>
     private bool SettleChange()
     {
-        // [S-5593] [S-13972] Another desktop icon size or layout is in force before the sizings are read: every icon
-        // refits below. The icons follow a setting, which no undo takes back: adopted without a step.
+        // [S-5593] [S-13972] Another desktop icon size or layout is in force before the icons are laid below. The icons follow a setting, which no undo takes back: adopted without a step.
         var adopted = ApplyDesktopIconLook();
 
-        // [S-19951] An icon a fence holds is sized and drawn by the fence's own item size and style: before the sizings are read.
+        // [S-19951] An icon a fence holds is sized and drawn by the fence's own item size and style.
         DressIcons();
-        // [S-20060] Another app-wide fill is in force before the sizings are read: a list on another ground is held to its sizing there below.
+        // [S-20060] Another app-wide fill is in force before anything below reads what a widget stands on.
         WidgetGrounds.Apply(State.Design.Background);
 
         // [S-19613] A ready-made view a settled display shows for the first time is bound to that display's grid, before
         // anything below writes geometry by the layouts' metrics.
         BindSeeds();
-
-        // [S-2447] [S-20068] A widget the change gave another sizing keeps its size, or goes to the nearest that holds it, in this same mutation;
-        // [S-854] on a display whose metrics have not settled, once they have.
-        _sizings.Refit(State, SurfacesNow());
 
         // [S-11892] [S-19624] Every card on its display's grid lines: an edge stored off its line put on the nearest.
         SettleOnGrid();
@@ -223,9 +217,6 @@ internal sealed partial class AppHost
 
         return adopted;
     }
-
-    /// <summary>The sizing each widget had at the last mutation, by instance: what a config change is compared with ([S-2447]).</summary>
-    private readonly SizingNotes _sizings = new();
 
     /// <summary>[S-11892] [S-19624] The cards of every shown view whose edges are off their display's grid lines put on them (<see cref="GridSettle"/>), loudly.</summary>
     private void SettleOnGrid()
@@ -445,9 +436,8 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-854] A surface's metrics settled (its first layout at the real scale, or a display pass after a
-    /// scale change): once every live surface has, what waited for real metrics runs on them: the refits
-    /// a config change left waiting ([S-2447]), a read of the desktop that came in before ([S-5520]), and
-    /// the desktop settled across the displays and onto the grid ([S-5560], [S-5589]), and a card that drifted off its
+    /// scale change): once every live surface has, what waited for real metrics runs on them: a read
+    /// of the desktop that came in before ([S-5520]), and the desktop settled across the displays and onto the grid ([S-5560], [S-5589]), and a card that drifted off its
     /// display's grid lines put on them ([S-11892]).
     /// </summary>
     internal void SettleSurfaces()
@@ -460,7 +450,7 @@ internal sealed partial class AppHost
         // [S-13040] A fence is laid on its display's icon grid at the real metrics (a start, another resolution or scale);
         // [S-855] a widget a change of the work area would hide behind a taskbar moves clear of it; [S-11892] a card off its
         // display's grid lines is put on them.
-        if (_sizings.Waits(State) || State.Views.Exists(v => v.Widgets.Any(w => w.Config is IHoldsDesktopItems)) || LayoutSeed.Waits(State, SurfacesNow())
+        if (State.Views.Exists(v => v.Widgets.Any(w => w.Config is IHoldsDesktopItems)) || LayoutSeed.Waits(State, SurfacesNow())
             || WorkAreaSettle.Waits(State, SurfacesNow()) || GridSettle.Waits(State, SurfacesNow()))
         {
             Mutate(_ => { }, undo: null);

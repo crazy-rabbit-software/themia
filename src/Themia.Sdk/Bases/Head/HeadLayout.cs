@@ -74,26 +74,13 @@ public static class HeadLayout
     public static double GapBeforeSearch(bool afterButton) => afterButton ? 0 : PartGap - ButtonOverhang;
 
     /// <summary>
-    /// [S-18801] A kind's sizing with the head over its body: <paramref name="body"/>'s heights (the body standing on the card's
-    /// top edge) with the head's band added at its least, its natural and its most (a relaxed most stays the ceiling). The
-    /// widths are the body's. [S-20290] A head at the foot takes the same band, a hidden one none.
+    /// [S-18801] A new card with the head over its body: <paramref name="body"/>'s (the body standing on the card's top edge) with
+    /// the head's band added to its height. [S-20290] A head at the foot takes the same band, a hidden one none.
     /// </summary>
     public static WidgetSizing Over(WidgetSizing body, HeadConfig head)
     {
         ArgumentNullException.ThrowIfNull(body);
-        if (head?.Place == HeadPlace.Hidden)
-        {
-            return body;
-        }
-
-        var band = NaturalBand;
-        double Add(double height) => height >= SizeStretch.Ceiling ? height : height + band;
-        return body with
-        {
-            Min = body.Min with { Height = Add(body.Min.Height) },
-            Natural = body.Natural with { Height = Add(body.Natural.Height) },
-            Max = body.Max with { Height = Add(body.Max.Height) },
-        };
+        return head?.Place == HeadPlace.Hidden ? body : WidgetSizing.Of(body.Natural.Width, body.Natural.Height + NaturalBand);
     }
 
     /// <summary>The most characters a head's own title holds (a fence's, a list's).</summary>

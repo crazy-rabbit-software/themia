@@ -15,18 +15,6 @@ public static class SunLayout
     /// <summary>The sun's marker on the arc and on the bar, and the bar's height.</summary>
     public const double Dot = FamilySpace.S3;
 
-    /// <summary>
-    /// [S-15808] WR-14 (owner, 2026-11-19: "for the widgets that can scale there should basically be no lower limit except
-    /// for one that makes sense so you can still see the widget"): the least width at which the day still reads, its 12
-    /// marker (a glyph's floor, <see cref="ScaleFloor"/>) on a 40 track or a 64 arc.
-    /// </summary>
-    public const double Narrowest = 64;
-
-    /// <summary>[S-15808] The arc's least height: its noon marker over a horizon, the night's dip under it (WR-14: over the grid's 32).</summary>
-    public const double ArcLeast = 40;
-
-    public const double Widest = 480;
-
     /// <summary>A new card's width.</summary>
     public const double Start = 280;
 
@@ -44,13 +32,10 @@ public static class SunLayout
         if (config.Style == SunStyle.DayBar)
         {
             // [S-17101] The bar is one line: a new card is as tall as it, in a taller one the line stands in the middle of its wash ([S-20191]).
-            var bar = inset + Dot;
-            return WidgetSizing.Range(new(Narrowest, bar), new(Start, bar), new(Widest, bar)) with { KeepsHeight = true };
+            return WidgetSizing.Of(Start, inset + Dot);
         }
 
-        double Arc(double width) => inset + Math.Floor((width - inset) / 2);
-        // [S-17100] The arc is half as tall as wide: a taller card would stand room over and under it.
-        return WidgetSizing.Range(new(Narrowest, ArcLeast), new(Start, Arc(Start)), new(Widest, Arc(Widest))).ScalesAsOne();
+        return WidgetSizing.Of(Start, inset + Math.Floor((Start - inset) / 2));
     }
 
     /// <summary>

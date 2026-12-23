@@ -269,17 +269,6 @@ public class BlockFillTests
         => Assert.Equal(least, ScaleFloor.Least(text, glyph), 6);
 
     [Fact]
-    public void S12833_a_face_that_scales_down_is_sized_down_to_its_floor_never_under_the_least_widget()
-    {
-        var sizing = WidgetSizing.Range(new(200, 80), new(200, 80), new(400, 80)).ScalesDown(0.5);
-        Assert.Equal(new SizeDip(100, 40), sizing.Min);
-        Assert.Equal(new SizeDip(200, 80), sizing.Natural);
-
-        var tiny = WidgetSizing.Range(new(40, 40), new(40, 40), new(80, 40)).ScalesDown(0.25);
-        Assert.Equal(new SizeDip(WidgetSizing.LeastScaled, WidgetSizing.LeastScaled), tiny.Min);
-    }
-
-    [Fact]
     public void S12814_a_room_shorter_than_the_parts_keeps_them_packed_from_the_top()
     {
         var fill = BlockLayout.Fill(300, 40, 100, 80, new LineInk(6, 4));

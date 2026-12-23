@@ -147,7 +147,6 @@ public sealed class PowerTests
 
         var thin = PowerButtonFace.Sizing(new PowerButtonConfig { Style = PowerButtonStyle.Thin }, Themia.Core.Localization.Locale.En);
         Assert.Equal(30.0, thin.Natural.Height);
-        Assert.Equal(Math.Ceiling(Themia.Sdk.Kit.FamilyShape.Icon + Themia.Sdk.Kit.FamilySpace.GlyphGap + (2 * Themia.Sdk.Kit.FamilySpace.Inset)), thin.Min.Width);
     }
 
     [Fact]

@@ -93,14 +93,14 @@ public sealed class ClipboardTests
     {
         var hidden = new ClipboardConfig { Head = new HeadConfig { Place = HeadPlace.Hidden } };
         var sizing = new ClipboardModule().Descriptor.Sizing(hidden);
-        Assert.Equal((30d, 7 * 30d), (sizing.Min.Height, sizing.Natural.Height));
+        Assert.Equal(7 * 30d, sizing.Natural.Height);
     }
 
     [Fact]
     public void S20010_the_card_takes_one_entry_and_up_no_rows_are_stored_and_an_unknown_density_is_repaired()
     {
         var sizing = new ClipboardModule().Descriptor.Sizing(new ClipboardConfig());
-        Assert.Equal((HeadLayout.NaturalBand + 30, HeadLayout.NaturalBand + (7 * 30)), (sizing.Min.Height, sizing.Natural.Height));
+        Assert.Equal(HeadLayout.NaturalBand + (7 * 30), sizing.Natural.Height);
 
         // [S-19929] The rows are the card's: none are in the file.
         Themia.Sdk.Kit.IKitRows rows = new ClipboardConfig();

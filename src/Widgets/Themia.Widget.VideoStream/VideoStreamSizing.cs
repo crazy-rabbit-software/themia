@@ -59,16 +59,12 @@ public static class VideoStreamSizing
         var least = PictureLayout.Least(spec);
         if (Ratio(config.EffectiveAspect, config.EffectiveRotation) is not { } ratio)
         {
-            return PictureLayout.Sizing(spec, WidgetSizing.Range(Least, Natural, Largest) with { Room = StretchRoom.Picture });
+            return PictureLayout.Sizing(spec, Natural.Width, Natural.Height);
         }
 
-        // [S-11208] The shape at a width, never taller than the largest: a tall shape's least and natural are as wide as
-        // 600 high allows. Its least as wide as the base's least width and as its least height takes in the shape.
-        SizeDip Shaped(double width) => new(Math.Min(width, Largest.Height * ratio), Math.Min(width / ratio, Largest.Height));
-        var leastWidth = Math.Max(LeastWidth, Math.Max(least.Width, least.Height * ratio));
-        // Whole DIPs: the least is a size the host paints as it is (16:9 at 220 is 220 x 124, the shape within a DIP).
-        var shapedLeast = Shaped(leastWidth);
-        var wholeLeast = new SizeDip(Math.Ceiling(shapedLeast.Width), Math.Ceiling(shapedLeast.Height));
-        return WidgetSizing.Range(wholeLeast, Shaped(Math.Max(Natural.Width, leastWidth)), Largest) with { Room = StretchRoom.Picture };
+        // [S-11208] The shape at a new card's width (at least one that holds its parts), never taller than the largest: a tall
+        // shape's is as wide as 600 high allows.
+        var width = Math.Max(Natural.Width, Math.Max(LeastWidth, Math.Max(least.Width, least.Height * ratio)));
+        return WidgetSizing.Of(Math.Min(width, Largest.Height * ratio), Math.Min(width / ratio, Largest.Height));
     }
 }

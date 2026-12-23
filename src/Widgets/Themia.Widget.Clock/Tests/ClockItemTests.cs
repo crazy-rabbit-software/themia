@@ -102,6 +102,6 @@ public sealed class ClockItemTests
         // A world clock's furthest offset is held whole: never narrower than its texts and its widest time.
         var world = new ClockConfig { Style = ClockStyle.Thin, TimeZoneId = "Asia/Tokyo", OffsetMode = ClockOffsetMode.Local };
         var wide = ClockItem.Sizing(world, ItemBase.Thin, Locale.En, use24Hour: false);
-        Assert.True(wide.Min.Width >= ClockItem.LineWidth(world, ItemBase.Thin, Locale.En) + ItemLayout.ValueWidth(ClockItem.Worst(world, Locale.En, false)));
+        Assert.True(wide.Natural.Width >= ClockItem.LineWidth(world, ItemBase.Thin, Locale.En) + ItemLayout.ValueWidth(ClockItem.Worst(world, Locale.En, false)));
     }
 }

@@ -51,53 +51,12 @@ public sealed class ClockFaceTests
         }
     }
 
-    [Theory]
-    [InlineData(ClockStyle.Digital, 32, 89)]
-    [InlineData(ClockStyle.Minimal, 32, 38)]
-    [InlineData(ClockStyle.Flip, 40, 89)]
-    [InlineData(ClockStyle.Stacked, 56, 208)]
-    [InlineData(ClockStyle.Word, 70, 414)]
-    [InlineData(ClockStyle.Analog, 64, 246)]
-    public void S6011_S12833_the_clocks_least_height_is_its_figures_at_the_floor_never_its_meridiem_or_line_under(ClockStyle style, double most, double before)
-    {
-        // Owner, 2026-11-19: "the clock has a min height that is way to big". Before, the meridiem's unit or the line under
-        // at 9 held the figures large (a world clock 89 tall, a stacked one with seconds 208) and the dial and the words did
-        // not scale down at all (170, 234 at the step now the only one); `before` is the tallest least height the style had
-        // when it had a Size (Large Word: 414).
-        foreach (var (config, meridiem) in Clocks().Where(c => c.Config.Style == style))
-        {
-            var sizing = ClockFace.Sizing(config, meridiem);
-            var name = $"{style} seconds {config.DrawsSeconds} {config.OffsetMode} '{meridiem}'";
-
-            Assert.InRange(sizing.Min.Height, WidgetSizing.LeastScaled, most);
-            Assert.True(sizing.Min.Height < before, name);
-            Assert.True(sizing.Min.Width >= WidgetSizing.LeastScaled && sizing.Min.Width < sizing.Natural.Width, name);
-            Assert.Empty(sizing.Problems());
-        }
-    }
-
-    [Fact]
-    public void S6741_S12833_a_time_faces_least_box_is_its_figures_alone_at_9_in_the_cards_inset()
-    {
-        // The figures are the face: at the least box they are 9 DIP, whatever the meridiem and the line under.
-        foreach (var meridiem in new[] { string.Empty, "AM" })
-        {
-            var config = new ClockConfig { OffsetMode = ClockOffsetMode.Utc };
-            var sizing = ClockFace.Sizing(config, meridiem);
-            var figures = HeroFit.Ems("88:88") * ScaleFloor.Text;
-
-            Assert.Equal(Math.Ceiling(figures) + (2 * FamilySpace.Inset), sizing.Min.Width, 6);
-            Assert.Equal(WidgetSizing.LeastScaled, sizing.Min.Height);
-        }
-    }
-
     [Fact]
     public void S6743_S12833_the_dial_goes_down_to_its_floor_in_the_inset()
     {
         var sizing = ClockFace.Sizing(new ClockConfig { Style = ClockStyle.Analog, OffsetMode = ClockOffsetMode.Utc }, string.Empty);
         var least = ClockFace.DialFloor + (2 * FamilySpace.Inset);
 
-        Assert.Equal(new SizeDip(least, least), sizing.Min);
         Assert.Equal(ClockFace.DialFloor, ClockFace.Dial(least - (2 * FamilySpace.Inset), least - (2 * FamilySpace.Inset), line: true).Dial);
     }
 
@@ -106,7 +65,6 @@ public sealed class ClockFaceTests
     {
         // WR-14: it had stopped at a 40 dial (64x64), twice what still reads as a clock.
         var sizing = ClockFace.Sizing(new ClockConfig { Style = ClockStyle.Analog }, string.Empty);
-        Assert.Equal(new SizeDip(44, 44), sizing.Min);
         Assert.Equal(20, ClockFace.Dial(20, 20, line: true).Dial);
         Assert.False(ClockFace.Dial(20, 20, line: true).Line);
     }
@@ -123,7 +81,9 @@ public sealed class ClockFaceTests
             var natural = Fit(sizing.Natural.Width - (2 * FamilySpace.Inset), sizing.Natural.Height - (2 * FamilySpace.Inset), config, meridiem);
             Assert.All(parts, size => Assert.True(natural.Draws(size), $"{config.Style}: {size} gave way at its natural box"));
 
-            var least = Fit(sizing.Min.Width - (2 * FamilySpace.Inset), sizing.Min.Height - (2 * FamilySpace.Inset), config, meridiem);
+            // The figures alone at 9: the smallest box that reads them.
+            var alone = ClockFace.Plan(config, meridiem, figures);
+            var least = Fit(alone.Width * ScaleFloor.Text / figures, alone.Ink * ScaleFloor.Text / figures, config, meridiem);
             Assert.All(parts.Where(size => size < figures), size => Assert.False(least.Draws(size)));
             Assert.True(least.Draws(figures));
             Assert.InRange(least.Scale * figures, ScaleFloor.Text - 1e-6, ScaleFloor.Text + 3);
@@ -142,11 +102,14 @@ public sealed class ClockFaceTests
             var sizing = ClockFace.Sizing(config, meridiem);
             var parts = ClockFace.PartSizes(config, meridiem);
             var least = ScaleFloor.Least(parts.Max());
+            var alone = ClockFace.Plan(config, meridiem, parts.Max());
+            var (leastWidth, leastHeight) = (alone.Width * least, alone.Ink * least);
+            var (wholeWidth, wholeHeight) = (sizing.Natural.Width - (2 * FamilySpace.Inset), sizing.Natural.Height - (2 * FamilySpace.Inset));
             double lastFloor = 0;
             for (var t = 1.0; t >= 0; t -= 0.02)
             {
-                var width = (byWidth > 0 ? sizing.Min.Width + (t * (sizing.Natural.Width - sizing.Min.Width)) : sizing.Natural.Width) - (2 * FamilySpace.Inset);
-                var height = (byHeight > 0 ? sizing.Min.Height + (t * (sizing.Natural.Height - sizing.Min.Height)) : sizing.Natural.Height) - (2 * FamilySpace.Inset);
+                var width = byWidth > 0 ? leastWidth + (t * (wholeWidth - leastWidth)) : wholeWidth;
+                var height = byHeight > 0 ? leastHeight + (t * (wholeHeight - leastHeight)) : wholeHeight;
                 var fit = Fit(width, height, config, meridiem);
                 var name = $"{config.Style} {config.DrawsSeconds} {config.OffsetMode} '{meridiem}' {width}x{height}";
 

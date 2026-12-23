@@ -18,18 +18,20 @@ public sealed class GridFitTests
     private static readonly ScreenMetrics Odd = new(2560 / 1.5, 1440 / 1.5);
 
     /// <summary>A range whose every end is between grid lines.</summary>
-    private static WidgetSizing Ragged => WidgetSizing.Range(new(95, 33), new(143, 77), new(487, 203));
-
-    /// <summary>[S-14500] A list's range: a row at least, its rows at natural, twenty at most, every cell between.</summary>
-    private static WidgetSizing List(int rows) => WidgetSizing.Range(new(220, 30), new(300, rows * 30), new(520, 600));
+    private static (SizeDip Min, SizeDip Max) Ragged => (new(95, 33), new(487, 203));
 
     private static void Near(double expected, double actual) => Assert.Equal(expected, actual, 6);
 
     /// <summary>Whether a fraction is whole cells of <paramref name="lines"/> lines.</summary>
     private static bool Whole(double frac, int lines) => Math.Abs((frac * lines) - Math.Round(frac * lines)) < 1e-6;
 
-    private static SizeLimits OnGrid(WidgetSizing sizing, ScreenMetrics screen, double scale = 1)
-        => SizeFit.Limits(sizing, screen, scale)!;
+    /// <summary>A range in DIPs at a content scale, fitted to the screen's grid.</summary>
+    private static SizeLimits OnGrid((SizeDip Min, SizeDip Max) range, ScreenMetrics screen, double scale = 1)
+        => GridFit.OnGrid(
+            new SizeLimits(
+                new AxisLimits(range.Min.Width * scale / screen.Width, range.Max.Width * scale / screen.Width),
+                new AxisLimits(range.Min.Height * scale / screen.Height, range.Max.Height * scale / screen.Height)),
+            screen);
 
     [Fact]
     public void S11807_min_rounds_up_and_a_free_max_rounds_down_to_whole_cells()
@@ -76,7 +78,7 @@ public sealed class GridFitTests
     public void S11807_a_range_narrower_than_a_cell_becomes_one_fixed_size_of_whole_cells()
     {
         // 95..98 wide: Min up to 100, Max down to 90 but never under Min: fixed at 100, no handle.
-        var limits = OnGrid(WidgetSizing.Range(new(95, 40), new(96, 40), new(98, 40)), Screen);
+        var limits = OnGrid((new(95, 40), new(98, 40)), Screen);
 
         Near(0.10, limits.Width.Min);
         Near(0.10, limits.Width.Max);
@@ -88,7 +90,7 @@ public sealed class GridFitTests
     [Fact]
     public void S11807_a_widget_whose_max_is_under_one_cell_is_one_cell()
     {
-        var limits = OnGrid(WidgetSizing.Fixed(new(4, 7)), Screen);
+        var limits = OnGrid((new(4, 7), new(4, 7)), Screen);
 
         Near(0.01, limits.Width.Min);
         Near(0.01, limits.Width.Max);
@@ -99,7 +101,7 @@ public sealed class GridFitTests
     [Fact]
     public void S11807_a_fixed_size_that_is_whole_cells_stays_exactly_that()
     {
-        var limits = OnGrid(WidgetSizing.Fixed(new(340, 40)), Screen);
+        var limits = OnGrid((new(340, 40), new(340, 40)), Screen);
 
         Near(0.34, limits.Width.Min);
         Near(0.34, limits.Width.Max);
@@ -110,7 +112,7 @@ public sealed class GridFitTests
     public void S11807_the_content_scale_is_inside_the_whole_cells()
     {
         // 160 × 1.5 = 240; 112 × 1.5 = 168 → 170; 480 × 1.5 = 720 ([S-11884]: no gap round the card).
-        var limits = OnGrid(WidgetSizing.Range(new(160, 112), new(220, 144), new(480, 200)), Screen, scale: 1.5);
+        var limits = OnGrid((new(160, 112), new(480, 200)), Screen, scale: 1.5);
 
         Near(0.24, limits.Width.Min);
         Near(0.17, limits.Height.Min);
@@ -122,7 +124,7 @@ public sealed class GridFitTests
     {
         // Owner, 2026-11-20: "the widgets should not have the size increments anymore but should be incrementable in steps
         // of one". A row at least (30: three cells), twenty at most (600), and every cell between.
-        var limits = OnGrid(List(rows: 6), Screen);
+        var limits = OnGrid((new(220, 30), new(520, 600)), Screen);
 
         Near(0.03, limits.Height.Min);
         Near(0.60, limits.Height.Max);
@@ -175,7 +177,7 @@ public sealed class GridFitTests
     [Fact]
     public void S11807_fitting_to_the_grid_twice_changes_nothing()
     {
-        var once = OnGrid(List(rows: 6), Odd);
+        var once = OnGrid((new(220, 30), new(520, 600)), Odd);
         var twice = GridFit.OnGrid(once, Odd);
 
         Assert.Equal(once, twice);
@@ -247,7 +249,7 @@ public sealed class GridFitTests
     {
         // The progress is fixed at 340: it cannot reach the track's new end (350) and keeps its own size.
         IReadOnlyList<FracRect> boxes = [new(0, 0, 0.096, 0.096), new(0.096, 0, 0.244, 0.096), new(0, 0.096, 0.340, 0.040)];
-        var fixedBar = OnGrid(WidgetSizing.Fixed(new(340, 40)), Screen);
+        var fixedBar = OnGrid((new(340, 40), new(340, 40)), Screen);
 
         var laid = GridFit.Layout(boxes, [null, null, fixedBar], Screen);
 
@@ -295,7 +297,7 @@ public sealed class GridFitTests
     public void S11809_a_member_is_laid_at_the_size_the_desktop_paints()
     {
         // A list asked shorter than its least row: the block gives it that row, so it is painted where it was laid.
-        var list = SizeFit.Limits(List(4), Screen, 1)!;
+        var list = OnGrid((new(220, 30), new(520, 600)), Screen);
         IReadOnlyList<FracRect> boxes = [new(0, 0, 0.3, 0.02), new(0, 0.02, 0.3, 0.1)];
 
         var laid = GridFit.Layout(boxes, [list, null], Screen);

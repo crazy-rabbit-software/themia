@@ -151,14 +151,12 @@ public sealed class ChartPlotTests
         Assert.Equal((0.0, 0.0), ChartPlot.Room(ChartDetail.Simple));
         Assert.Equal((FamilySpace.Inset + line, FamilySpace.Inset + line + FamilySpace.S1 + line), ChartPlot.Room(ChartDetail.Detailed));
 
-        var sizing = WidgetSizing.Range(new(160, 48), new(160, 64), new(640, 200));
-        Assert.Same(sizing, ChartPlot.Sized(sizing, ChartDetail.Simple, 0, 0));
-        var taller = ChartPlot.Sized(sizing, ChartDetail.Detailed, 0, 0);
-        Assert.Equal(48 + 28 + 48, taller.Min.Height);
-        Assert.Equal(160, taller.Min.Width);
+        var sizing = WidgetSizing.Of(160, 64);
+        Assert.Equal(sizing, ChartPlot.Sized(sizing, ChartDetail.Simple, 0, 0));
+        Assert.Equal(new SizeDip(160, 64 + 28 + 48), ChartPlot.Sized(sizing, ChartDetail.Detailed, 0, 0).Natural);
 
         // A kind that keeps the room already (a weather graph: its figures' lines and its time line) grows by nothing.
-        Assert.Same(sizing, ChartPlot.Sized(sizing, ChartDetail.Detailed, 28, 48));
+        Assert.Equal(sizing, ChartPlot.Sized(sizing, ChartDetail.Detailed, 28, 48));
     }
 
     /// <summary>Every chart a graph kind draws: Simple and Detailed, each type, an owner's top line and arrow line, ends, no data.</summary>

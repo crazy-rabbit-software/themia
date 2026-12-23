@@ -63,7 +63,6 @@ public sealed class CalendarModule : CalendarKindModule
         Description = CalendarStr.Calendar_Desc_Month.Local(),
         Glyph = Glyphs.Calendar,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
-        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 0, Popular: 3),
@@ -86,7 +85,6 @@ public sealed class CalendarWeekModule : CalendarKindModule
         Description = CalendarStr.Calendar_Desc_Week.Local(),
         Glyph = Glyphs.WeekPlanner,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
-        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 3),
@@ -108,7 +106,6 @@ public sealed class CalendarStripModule : CalendarKindModule
         Description = CalendarStr.Calendar_Desc_Strip.Local(),
         Glyph = Glyphs.Calendar,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
-        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 4),
@@ -130,7 +127,6 @@ public sealed class CalendarDayModule : CalendarKindModule
         Description = CalendarStr.Calendar_Desc_Day.Local(),
         Glyph = Glyphs.Calendar,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
-        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 5),
@@ -152,7 +148,6 @@ public sealed class CalendarYearModule : CalendarKindModule
         Description = CalendarStr.Calendar_Desc_Year.Local(),
         Glyph = Glyphs.Calendar,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
-        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 6),
@@ -174,7 +169,6 @@ public sealed class CalendarAgendaModule : CalendarKindModule
         Description = CalendarStr.Calendar_Desc_Agenda.Local(),
         Glyph = Glyphs.Calendar,
         Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
-        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 7),

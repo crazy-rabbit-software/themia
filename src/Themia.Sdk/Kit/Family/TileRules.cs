@@ -203,17 +203,6 @@ public static class TileRules
     public const double TightInset = FamilySpace.S1;
 
     /// <summary>
-    /// [S-12806] [S-16705] The smallest a Tile or Round tile may be (owner, 2026-11-17: "the buttons like the night mode toggle
-    /// should be able to be smaller than they are now, they should not really have a smallest size at all"; WR-14,
-    /// 2026-11-19: "for the widgets that can scale there should basically be no lower limit except for one that makes
-    /// sense so you can still see the widget"; 2026-11-23: "the toggle buttons should be possible to be even smaller"): its
-    /// face at its floor, the glyph at <see cref="ScaleFloor.Glyph"/> (12) in the least inset (4), 20: two cells of the
-    /// grid where the grid's least widget (32, <see cref="WidgetSizing.LeastScaled"/>) took four. <see cref="Face"/> draws the
-    /// glyph in whatever box that leaves, the words going first (under their 9), then the inset, then the glyph to its 12.
-    /// </summary>
-    public const double MinSide = ScaleFloor.Glyph + (2 * TightInset);
-
-    /// <summary>
     /// [S-11882] [S-11804] Where a new Tile or Round tile lands: the 28 glyph, its name on two lines and (a
     /// toggle's) the state line in the inset, on the 4 grid, at least 100: a quick toggle 116, a power
     /// button 100.
@@ -225,20 +214,11 @@ public static class TileRules
         return Math.Max(100, Math.Ceiling(needed / FamilySpace.S1) * FamilySpace.S1);
     }
 
-    /// <summary>[S-11882] The largest a Tile or Round tile grows to on either axis.</summary>
-    public const double MaxSide = 480;
-
     /// <summary>
-    /// [S-11882] A quick toggle's or a power button's card (owner, 2026-11-15: "widgets like the toggle
-    /// buttons should not have size limitations"): resized freely on both axes, from the glyph alone
-    /// (<see cref="MinSide"/>) to <see cref="MaxSide"/>, landing at <see cref="NaturalSide"/>
-    /// (<paramref name="stateLine"/>: a toggle's, which says on or off under its name). What it draws in its box is
-    /// <see cref="Face"/>.
+    /// [S-11882] A new quick toggle's or power button's card: <see cref="NaturalSide"/> square (<paramref name="stateLine"/>: a
+    /// toggle's, which says on or off under its name), both looks the same. What it draws in its box is <see cref="Face"/>.
     /// </summary>
-    /// [S-17100] [S-17101] A tile's face scales as one: the tile is at most as tall as wide (its face centred across a wider
-    /// one). Both looks take the same box.
-    public static WidgetSizing Sizing(TileLook look, bool stateLine = true)
-        => WidgetSizing.Range(new(MinSide, MinSide), new(NaturalSide(stateLine), NaturalSide(stateLine)), new(MaxSide, MaxSide)).ScalesAsOne();
+    public static WidgetSizing Sizing(TileLook look, bool stateLine = true) => WidgetSizing.Of(NaturalSide(stateLine), NaturalSide(stateLine));
 
     /// <summary>The largest of the family's glyph sizes at most <paramref name="room"/>, 16 at least.</summary>
     private static double Largest(double room)
