@@ -165,7 +165,27 @@ public static class MeetingItems
             note,
             Tooltip: string.Join(Environment.NewLine, new[] { title, dayed, note }.Where(t => t.Length > 0)),
             Strong: running,
-            Muted: over);
+            Muted: over)
+        {
+            Brief = Brief(meeting, now, zone, locale),
+        };
+    }
+
+    /// <summary>
+    /// [S-20607] When it is in a word, all a card too small for its subject draws: its minutes until it starts within the hour,
+    /// else its start ("11:00", a day's half after it).
+    /// </summary>
+    private static ReadoutText Brief(CalendarEvent meeting, DateTimeOffset now, TimeZoneInfo zone, Locale locale)
+    {
+        if (Soon(meeting, now) && meeting.Start > now)
+        {
+            var minutes = (int)Math.Ceiling((meeting.Start - now).TotalMinutes);
+            return ReadoutRules.Split(Strings.Format(locale, Str.WidgetsC_SunMoon_Duration_Minutes, ("minutes", minutes)));
+        }
+
+        var time = LocaleFormat.Time(locale, TimeZoneInfo.ConvertTime(meeting.Start, zone).DateTime);
+        var space = time.LastIndexOfAny([' ', '\u00a0', '\u202f']);
+        return space > 0 && char.IsDigit(time[0]) ? new ReadoutText(time[..space], time[(space + 1)..]) : new ReadoutText(time);
     }
 
     /// <summary>[S-14262] No meeting keeps the face: one item, the calendar's glyph, "--" and why (WR-10).</summary>

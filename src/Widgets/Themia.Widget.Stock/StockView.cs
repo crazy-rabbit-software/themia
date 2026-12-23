@@ -205,7 +205,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
     private void Show(Item item, ItemGraph graph)
     {
         Fault(FetchStatus.Ok, static () => { });
-        var draw = new ItemDraw([], StockLayout.Shape);
+        var draw = new ItemDraw([], StockLayout.Shape) { Held = StockLayout.Held(item) };
         if (_graphed is not null)
         {
             // [S-17720] In the graph type the config says.

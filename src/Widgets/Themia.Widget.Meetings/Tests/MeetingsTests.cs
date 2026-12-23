@@ -131,6 +131,10 @@ public sealed class MeetingsTests
         Assert.Null(soon.End);
         Assert.StartsWith("in 18 min", soon.Subtitle, StringComparison.Ordinal);
 
+        // [S-20607] What the least cards draw: the minutes until it within the hour, else its start.
+        Assert.StartsWith("18", soon.Brief!.Value.Value, StringComparison.Ordinal);
+        Assert.StartsWith("2:00", oneOnOne.Brief!.Value.Value, StringComparison.Ordinal);
+
         var running = MeetingItems.Item(Day[1], new MeetingConfig(), Today.AddHours(11), Utc, Locale.En);
         Assert.True(running.Strong);
         Assert.Equal(0.5, running.Bar!.To, 6);

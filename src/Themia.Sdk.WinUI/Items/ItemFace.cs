@@ -19,7 +19,7 @@ public sealed partial class ItemFace : Grid
 {
     public ItemFace(IWidgetHost host)
     {
-        List = new ItemList(host) { LightsItems = false };
+        List = new ItemList(host) { LightsItems = false, Alone = true };
         Children.Add(List);
     }
 
@@ -101,10 +101,18 @@ public sealed partial class ItemFace : Grid
         list.TileWidest = config.TileWidest(Themia.Core.Localization.Strings.Current);
     }
 
-    /// <summary>[S-16637] Show <paramref name="item"/> without the parts <paramref name="draw"/> leaves out.</summary>
+    /// <summary>
+    /// [S-16637] Show <paramref name="item"/> without the parts <paramref name="draw"/> leaves out. [S-20610] A reading holds the room
+    /// of its kind's widest value (WR-15) where the kind states one and the caller none, so a figure more is no other form.
+    /// </summary>
     public void Show(Item item, ItemDraw draw)
     {
         ArgumentNullException.ThrowIfNull(item);
+        if (draw.Held is null && List.TileWidest is { } widest && item.End is { Kind: ItemEndKind.Reading, Value: not Core.Widgets.MetricRules.Default })
+        {
+            draw = draw with { Held = string.IsNullOrWhiteSpace(widest.Unit) ? widest with { Unit = item.End.Unit } : widest };
+        }
+
         List.Show([item], draw);
     }
 

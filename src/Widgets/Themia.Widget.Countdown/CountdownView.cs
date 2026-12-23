@@ -108,7 +108,7 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSizeAwar
         }
         else if (CountdownLayout.Item(_config, now, TimeZoneInfo.Local, locale) is { } item)
         {
-            _face.Show(item, new ItemDraw([], CountdownLayout.ItemShape));
+            _face.Show(item, new ItemDraw([], CountdownLayout.ItemShape) { Held = CountdownLayout.Held(item) });
         }
     }
 

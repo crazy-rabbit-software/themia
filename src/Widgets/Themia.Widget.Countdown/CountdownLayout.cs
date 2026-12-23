@@ -89,6 +89,13 @@ public static class CountdownLayout
         return new ReadoutText(Widest(config.Format, locale, DayFigures(config)), LineUnder: true, OneReadout: true);
     }
 
+    /// <summary>[S-20610] What its value holds room for: the figures it has now, at their widest, as it only ever runs down.</summary>
+    public static ReadoutText? Held(Item item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return item.End is { Kind: ItemEndKind.Reading } end ? new ReadoutText(FigureTemplate.Of(end.Value), end.Unit) : null;
+    }
+
     /// <summary>[S-18703] Its item's parts: the lead, the date line, the time left, the bar under it.</summary>
     public static ItemShape ItemShape { get; } = new(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Under);
 

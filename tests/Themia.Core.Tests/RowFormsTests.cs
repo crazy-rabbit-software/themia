@@ -62,7 +62,7 @@ public sealed class RowFormsTests
             foreach (var height in new[] { 20.0, 30, 40, 60, 80, 100, 160, 240, 400, 800, 2160 })
             {
                 var fit = RowForms.Fit(parts, width, height);
-                var need = RowForms.Need(parts, fit.Form)!.Value;
+                var need = fit.Need;
                 var least = need.Cut > 0 ? Math.Min(need.Cut, need.Width) : need.Width;
                 Assert.True(least * fit.Scale <= width - (2 * fit.Inset.X) + 0.001, $"{width}x{height} {fit}");
                 Assert.True(need.Height * fit.Scale <= height - (2 * fit.Inset.Y) + 0.001, $"{width}x{height} {fit}");
@@ -86,8 +86,8 @@ public sealed class RowFormsTests
         {
             foreach (var shape in new[] { 0.25, 1.0, 4.0 })
             {
-                var small = RowForms.Need(parts, RowForms.Fit(parts, side, Math.Max(20, side * shape)).Form)!.Value;
-                var large = RowForms.Need(parts, RowForms.Fit(parts, side + 10, Math.Max(20, (side + 10) * shape)).Form)!.Value;
+                var small = RowForms.Fit(parts, side, Math.Max(20, side * shape)).Need;
+                var large = RowForms.Fit(parts, side + 10, Math.Max(20, (side + 10) * shape)).Need;
                 Assert.True(large.Detail >= small.Detail, $"{side} {shape}");
             }
         }
@@ -100,7 +100,138 @@ public sealed class RowFormsTests
         Assert.Equal(RowForm.Quiet, RowForms.Fit(Timer, 600, 20).Form);
         var meeting = RowForms.Fit(Meeting, 100, 30);
         Assert.Equal(RowForm.Bare, meeting.Form);
-        Assert.Equal(20, RowForms.Need(Meeting, RowForm.Bare)!.Value.Height);
+        Assert.Equal(20, meeting.Need.Height);
+    }
+
+    [Fact]
+    public void S20607_the_last_form_is_the_one_thing_it_is_about()
+    {
+        // The figure of the moment, not the widest: "52" stands where "100" would not.
+        Assert.Equal(RowForm.Number, RowForms.Fit(Thin with { Number = 18 }, 20, 20).Form);
+        Assert.Equal(RowForm.Mark, RowForms.Fit(Thin with { Number = 60 }, 20, 20).Form);
+
+        // A meeting: when it starts, before a name too short to know it by; a person: their lead.
+        var soon = Meeting with { Short = 58, Number = 22, Lead = 36, Glyph = 28 };
+        Assert.Equal(RowForm.Number, RowForms.Fit(soon, 20, 20).Form);
+        Assert.Equal(RowForm.Short, RowForms.Fit(soon, 40, 20).Form);
+        Assert.Equal(RowForm.Mark, RowForms.Fit(Contact, 20, 20).Form);
+
+        // A toggle: its icon, which tells whether it is on, before a name that does not.
+        var toggle = new RowParts { Thin = true, Lead = 16, Glyph = 16, Title = 34, Controls = 40, ControlsHeight = 20, Switch = true, Line = 20 };
+        Assert.Equal(RowForm.Mark, RowForms.Fit(toggle, 40, 40).Form);
+        Assert.Equal(RowForm.Quiet, RowForms.Fit(toggle, 80, 20).Form);
+
+        Assert.Equal(["3d", "5h"], RowForms.Column("3d 5h", string.Empty).Lines);
+
+        // A track: its name before its buttons, its times and buttons gone with their form.
+        var track = new RowParts { Thin = true, Title = 90, Subtitle = 80, End = 80, EndHeight = 20, EndText = 14, Controls = 74, ControlsHeight = 22, Slider = 48, Line = 22 };
+        Assert.Equal(RowForm.Bare, RowForms.Fit(track, 60, 60).Form);
+        Assert.False(RowForms.Fit(track, 60, 60).Controls);
+    }
+
+    [Fact]
+    public void S20608_a_card_much_taller_than_wide_stands_figure_and_unit_under_each_other()
+    {
+        var column = Thin with { ColumnWidth = 48, ColumnHeight = 72 };
+        Assert.Equal(RowForm.Column, RowForms.Fit(column, 30, 400).Form);
+        Assert.Equal(RowForm.Column, RowForms.Fit(column, 20, 80).Form);
+        Assert.NotEqual(RowForm.Column, RowForms.Fit(column, 300, 30).Form);
+        Assert.Equal(24, RowForms.Fit(column, 30, 400).Scale * 48, 3);
+    }
+
+    [Theory]
+    [InlineData("52", "°C", "52", "°C")]
+    [InlineData("1:14:05", "", "1|14|05", "")]
+    [InlineData("%55", "", "55", "%")]
+    [InlineData("3.4 GB / 7.8 GB", "", "3.4", "GB")]
+    [InlineData("--", "", "--", "")]
+    public void S20608_a_reading_as_a_column(string value, string unit, string lines, string under)
+    {
+        var column = RowForms.Column(value, unit);
+        Assert.Equal((lines, under), (string.Join('|', column.Lines), column.Unit));
+    }
+
+    [Theory]
+    [InlineData(400, 400)]
+    [InlineData(800, 800)]
+    [InlineData(800, 200)]
+    [InlineData(200, 800)]
+    public void S20609_a_card_with_room_cuts_no_text(double width, double height)
+    {
+        foreach (var kind in Kinds)
+        {
+            foreach (var title in new[] { 90.0, 300, 520 })
+            {
+                var fit = RowForms.Fit(Of(kind) with { Title = title, Subtitle = 260 }, width, height);
+                Assert.True(fit.Extras, $"{kind} {title} {fit}");
+                Assert.True(fit.Wraps || fit.Need.Width * fit.Scale <= width - (2 * fit.Inset.X) + 0.001, $"{kind} {title} {fit}");
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20609_a_line_is_cut_at_the_natural_size_or_not_at_all(string kind)
+    {
+        var parts = Of(kind) with { Title = 150, Subtitle = 330 };
+        for (var width = 40.0; width <= 800; width += 20)
+        {
+            foreach (var height in new[] { 20.0, 30, 60, 120, 240, 400 })
+            {
+                var fit = RowForms.Fit(parts, width, height);
+                var cut = !fit.Wraps && fit.Need.Width * fit.Scale > width - (2 * fit.Inset.X) + 0.01;
+                Assert.True(!cut || fit.Form == RowForm.Bare || Math.Abs(fit.Scale - 1) < 0.001, $"{width}x{height} {fit}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S20612_the_status_mark_has_its_room_or_is_not_drawn()
+    {
+        // A reading with a name and a second line.
+        var parts = new RowParts { Lead = 36, Glyph = 28, Title = 118, Subtitle = 162, End = 50, EndHeight = 28, EndText = 20, Reading = true, Number = 14, ColumnWidth = 34, ColumnHeight = 72, ColumnUnit = 28, Line = 36 };
+        const double mark = 24;
+        for (var width = 20.0; width <= 800; width += 20)
+        {
+            foreach (var height in new[] { 20.0, 30, 60, 100, 240, 400 })
+            {
+                var plain = RowForms.Fit(parts, width, height);
+                var fit = RowForms.Fit(parts, width, height, mark);
+                Assert.True(fit.Marked || fit == plain, $"{width}x{height} {fit}");
+                if (fit.Marked)
+                {
+                    // It never takes the icon and the value.
+                    Assert.True(fit.Need.Detail >= Math.Min(10, plain.Need.Detail), $"{width}x{height} {fit}");
+                }
+            }
+        }
+
+        Assert.False(RowForms.Fit(parts, 20, 20, mark).Marked);
+        Assert.True(RowForms.Fit(parts, 300, 60, mark).Marked);
+        Assert.True(RowForms.Fit(parts, 400, 400, mark).Marked);
+    }
+
+    [Fact]
+    public void S20612_a_second_line_leaves_before_it_is_a_few_letters()
+    {
+        var parts = new RowParts { Lead = 36, Glyph = 28, Title = 28, Subtitle = 120, End = 45, EndHeight = 28, EndText = 20, Reading = true, Line = 36 };
+        Assert.False(RowForms.Fit(parts, 160, 60) is { Wraps: false, Extras: true });
+    }
+
+    [Fact]
+    public void S20611_a_transparent_card_takes_back_no_more_than_its_view_keeps()
+    {
+        for (var length = 20.0; length <= 400; length += 10)
+        {
+            var taken = Themia.Sdk.Kit.FamilySpace.TakenAt(length);
+            Assert.True(taken <= Themia.Sdk.Kit.FamilySpace.CentredInsetAt(length + (2 * taken)) + 0.001, $"{length}");
+            Assert.True(taken <= Themia.Sdk.Kit.FamilySpace.InsetAt(length + (2 * taken)) + 0.001, $"{length}");
+        }
+
+        // The family's whole inset from 96 on, as before.
+        Assert.Equal((-12.0, 0.0, -12.0, 0.0), CardContent.Margins(true, ContentInset.Rows, bare: true, 300, 30));
+        Assert.Equal((-2.5, 0.0, -2.5, 0.0), CardContent.Margins(true, ContentInset.Rows, bare: true, 20, 20));
+        Assert.Equal((0.0, 0.0, 0.0, 0.0), CardContent.Margins(true, ContentInset.Rows, bare: false, 20, 20));
     }
 
     [Fact]
