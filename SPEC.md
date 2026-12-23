@@ -1263,6 +1263,9 @@ module author's guide is docs/WIDGET-KIT.md 16.
   price is up (WR-168, owner, 2026-12-23: "stock chart should change the graph color depending on win or loss"), opposite
   Critical while it is down. Only a price's graph takes it (the stock's, [S-20690]): never text, a meter, a status or a
   healthy reading ([S-6706]). (Test `FamilyTokensTests.S20691_`.)
+- **[S-20692]** **A price's candles rise in Gain** (`ChartModel.Rise`, `ItemGraph.Rise`): the kind states the role of a rising
+  candle, so its candles have the two colours of its line, area and bars; unstated it is the accent, every other graph's. A
+  falling candle is Critical always. (Test `ItemGraphTests.S20692_`; the stock's, [S-20693].)
 - **[S-6707]** A Readout's **delta** (a price's or a rate's change, Body, in its role) stands on the
   value's line where the value, the unit and it fit; else the unit gives way and the delta stays
   beside the value; else the delta is the line under the value, in its own role (the unit back where
@@ -1447,8 +1450,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   **Candles**: the samples bucketed into one period per 8 DIPs (`ChartPlot.Bucket`: each period opens on its first
   sample's open, closes on its last's close and spans its lowest low to its highest high, so a series of points makes
   the candles of its sampled values and Yahoo's real open, high and low (`QuoteBar.Ohlc`, kept on the online shelf)
-  make real ones); the body from the open to the close (at least the stroke tall) in the accent rising and Critical
-  falling (no green, [S-6706]), the wick a hairline from the low to the high (`ChartPlot.Shape`).
+  make real ones); the body from the open to the close (at least the stroke tall) in the model's
+  rising role (the accent; a price's Gain, [S-20692]) or Critical falling, the wick a hairline from the low to the high (`ChartPlot.Shape`).
 - **[S-6751]** **Detailed** (`ChartDetail`; owner: "a new style for the graph based widgets like network history that
   shows more details like lines"): over Simple's chart, Track hairlines across the whole plot at the value axis' nice
   round steps (`ChartPlot.Ticks`: every multiple of the smallest 1, 2 or 5 × 10ⁿ step that leaves at most one tick per

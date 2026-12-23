@@ -59,6 +59,12 @@ public sealed record ChartModel
     /// <summary>[S-6750] Real periods for the candles, one per sample of <see cref="Series"/>; null makes them of the values.</summary>
     public IReadOnlyList<Candle>? Ohlc { get; init; }
 
+    /// <summary>[S-20692] The role a rising candle is drawn in: the accent, or <see cref="ColourRole.Gain"/> on a price's graph. A falling one is Critical.</summary>
+    public ColourRole Rise { get; init; } = ColourRole.Accent;
+
+    /// <summary>[S-20692] The role of a candle that <paramref name="rises"/> or falls (<see cref="CandleShape.Rises"/>).</summary>
+    public ColourRole CandleRole(bool rises) => rises ? Rise : ColourRole.Critical;
+
     /// <summary>The value the plot's foot stands for. Not finite: the samples' values are already heights in DIPs (a curve its owner laid out).</summary>
     public double Low { get; init; }
 

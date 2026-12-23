@@ -15,7 +15,7 @@ namespace Themia.Sdk.WinUI.Kit;
 /// should reuse more of the same components"): the histories, the weather graphs, a price's period, a rate's days, the
 /// rain's next two hours. Its box is the plot, the card's edge to edge (owner, 2026-11-19: "Plot edge to edge"): behind,
 /// the shaded spans, the days' hairlines and (Detailed) the value grid; then the series as its type says (the line at 2
-/// with its 16 % wash down to the foot, the line alone, round columns, or candles rising in the accent and falling
+/// with its 16 % wash down to the foot, the line alone, round columns, or candles rising in the model's role (the accent, a price's Gain) and falling
 /// Critical), each piece in its role, the second series tertiary or, one of a pair, in the chart's role at its shade ([S-20103]); over it the moment now, the figures, and what it writes
 /// inside the plot at the family's inset (<see cref="ChartPlot.Frame"/>): the values on the grid, the times (Detailed) or
 /// the window's ends (Simple) along the foot, the low and the high with their dots and the latest value's hairline and
@@ -201,7 +201,7 @@ public sealed partial class Chart : Grid
         }
         else if (candles.Count > 0)
         {
-            Candles(candles, plot, cell);
+            Candles(model, candles, plot, cell);
         }
         else
         {
@@ -620,13 +620,13 @@ public sealed partial class Chart : Grid
         double Inside(double x) => Math.Clamp(x - (width / 2), 0, Math.Max(0, w - width));
     }
 
-    /// <summary>[S-6750] Each candle: its wick a hairline from the low to the high, its body from the open to the close, up in the accent, down Critical.</summary>
-    private void Candles(IReadOnlyList<(double X, Candle Candle)> candles, Plot plot, double cell)
+    /// <summary>[S-6750] Each candle: its wick a hairline from the low to the high, its body from the open to the close, up in the model's role (<see cref="ChartModel.Rise"/>), down Critical.</summary>
+    private void Candles(ChartModel model, IReadOnlyList<(double X, Candle Candle)> candles, Plot plot, double cell)
     {
         foreach (var (x, candle) in candles)
         {
             var shape = ChartPlot.Shape(candle, x, cell, plot.Y);
-            var brush = Family.Brush(shape.Rises ? ColourRole.Accent : ColourRole.Critical);
+            var brush = Family.Brush(model.CandleRole(shape.Rises));
             Add(new Rectangle { Width = FamilyShape.Hairline, Height = Math.Max(FamilyShape.Hairline, shape.WickBottom - shape.WickTop), Fill = brush }, shape.WickX - (FamilyShape.Hairline / 2), shape.WickTop);
             Add(new Rectangle { Width = shape.BodyWidth, Height = shape.BodyHeight, Fill = brush, RadiusX = FamilyShape.Hairline, RadiusY = FamilyShape.Hairline }, shape.BodyLeft, shape.BodyTop);
         }

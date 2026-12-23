@@ -39,6 +39,7 @@ public enum ItemGraphScale
 /// [S-17720] <see cref="Type"/> is how the series is drawn (the filled area, the line alone, columns, candles); <see cref="Ohlc"/>
 /// a price's real periods for the candles, one per value (null: the candles are made of the values). [S-19843]
 /// <see cref="Rests"/>: every value is a slot that always shows, one at nothing its rest (<see cref="ChartModel.Rests"/>, bars only).
+/// [S-20692] <see cref="Rise"/>: a rising candle's role (<see cref="ChartModel.Rise"/>).
 /// Plain data: a widget maps its own history onto it (the meters their hub series, a quote its prices).
 /// </summary>
 public sealed record ItemGraph(
@@ -52,7 +53,8 @@ public sealed record ItemGraph(
     long Added = 0,
     ChartType Type = ChartType.Area,
     IReadOnlyList<Candle>? Ohlc = null,
-    bool Rests = false)
+    bool Rests = false,
+    ColourRole Rise = ColourRole.Accent)
 {
     /// <summary>Nothing yet: the plot stands at its baseline (WR-10, never no graph).</summary>
     public static ItemGraph Empty { get; } = new([]);
@@ -209,6 +211,6 @@ public static class ItemGraphs
         ChartLive? live = graph.Added > 0 && xs.Length > 1 && graph.Type is ChartType.Area or ChartType.Line
             ? new ChartLive((graph.Added - 1) / Math.Max(1, size), xs[1] - xs[0])
             : null;
-        return model with { Low = low, High = Math.Max(low, high), Series = Trace(pair ? alone : first), Second = Trace(second), Pair = pair, Ohlc = ohlc, Live = live };
+        return model with { Low = low, High = Math.Max(low, high), Series = Trace(pair ? alone : first), Second = Trace(second), Pair = pair, Ohlc = ohlc, Rise = graph.Rise, Live = live };
     }
 }

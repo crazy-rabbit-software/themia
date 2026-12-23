@@ -248,4 +248,15 @@ public sealed class ItemGraphTests
         // Another type draws the closes alone: the periods are the candles'.
         Assert.Null(ItemGraphs.Model(new ItemGraph(closes, Scale: ItemGraphScale.Values, Type: ChartType.Line, Ohlc: periods), 200).Ohlc);
     }
+
+    [Fact]
+    public void S20692_a_rising_candle_is_the_accent_unless_its_kind_states_another_role_and_a_falling_one_critical()
+    {
+        var plain = ItemGraphs.Model(new ItemGraph([1, 2, 3], Type: ChartType.Candles), 200);
+        Assert.Equal((ColourRole.Accent, ColourRole.Critical), (plain.CandleRole(rises: true), plain.CandleRole(rises: false)));
+        Assert.Equal(ColourRole.Accent, ChartModel.Empty.CandleRole(rises: true));
+
+        var price = ItemGraphs.Model(new ItemGraph([1, 2, 3], Type: ChartType.Candles, Rise: ColourRole.Gain), 200);
+        Assert.Equal((ColourRole.Gain, ColourRole.Critical), (price.CandleRole(rises: true), price.CandleRole(rises: false)));
+    }
 }

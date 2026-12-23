@@ -69,8 +69,9 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   his words:* win or loss is of the change the item itself states, the same number and sign, a held stock's too; so the
   colour and the number never disagree. A stock's change is over its timeframe, on the graph's own baseline ([S-2775]); a
   rate's is against the working day before ([S-5145]) while its graph is 90 days, so a rate down on the day over a rising
-  90 days is Critical. Candles keep a colour each, by their own open and close (the accent up, Critical down, [S-6750]).
-  The change's text keeps its roles ([S-1310]). (Test `StockTests.S20690_`.)
+  90 days is Critical. The change's text keeps its roles ([S-1310]). (Test `StockTests.S20690_`.)
+- **[S-20693]** **Its candles take the same two colours**, each by its own open and close: Gain rising, Critical falling
+  ([S-20692]), whatever the change, so every graph type of the widget agrees. (Test `StockTests.S20693_`.)
 - **[S-17704]** *(Replaced 2026-12-22 by [S-20090]..[S-20093]: the holding and the extended print were items of their own
   under the price.)*
 - **[S-20090]** **A stock is one item in every style** (owner, 2026-12-22, WR-133: "the stock widget should show its holdings
