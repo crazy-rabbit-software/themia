@@ -68,9 +68,20 @@ public static class FenceCells
         ArgumentNullException.ThrowIfNull(config);
         var box = Box(config, screen);
         var gap = Gap(config, screen, ground);
-        var title = TitleHeight(config, screen);
+        var form = Form(fence, config, screen);
+        var title = form == FenceForm.Titled ? TitleHeight(config, screen) : 0;
         var top = config.Head.Place == HeadPlace.Bottom ? 0 : title;
-        return FenceGrid.Body(DesktopLook.Of(config).Kind, fence.X, fence.Y + top, fence.W, RollUps.IsUp(config) ? 0 : Math.Max(0, fence.H - title), box.W, box.H, Math.Max(0, config.Scroll), gap.W, gap.H);
+        return FenceGrid.Body(DesktopLook.Of(config).Kind, fence.X, fence.Y + top, fence.W, form == FenceForm.Alone || RollUps.IsUp(config) ? 0 : Math.Max(0, fence.H - title), box.W, box.H, Math.Max(0, config.Scroll), gap.W, gap.H);
+    }
+
+    /// <summary>
+    /// [S-20844] How the fence at <paramref name="fence"/> stands on <paramref name="screen"/>: with its title bar, its icon boxes alone,
+    /// or as one item, its icons then drawn by no surface (its body has no height).
+    /// </summary>
+    public static FenceForm Form(FracRect fence, IHoldsDesktopItems config, ScreenMetrics screen)
+    {
+        var (title, box) = InContent(screen, config);
+        return screen.IsUsable ? FenceForms.Fit(config, fence.W * screen.Width, fence.H * screen.Height, title, box) : FenceForm.Titled;
     }
 
     /// <summary>
@@ -184,9 +195,9 @@ public static class FenceCells
     }
 
     /// <summary>
-    /// [S-13040] A fence's rect as the grid holds it: its corner on the nearest grid lines, its width and height the nearest whole
+    /// [S-20845] A fence's rect as the grid holds it: its corner on the nearest grid lines, its width and height the nearest whole
     /// cells, at least one: its open box, rolled up or not ([S-19610]). A fence takes every size, as any widget; its icon boxes stand
-    /// whole in it from its body's start. Unchanged on an unusable screen.
+    /// whole in it from its body's start (<see cref="Of(FracRect, IHoldsDesktopItems, ScreenMetrics, WidgetGround)"/>). Unchanged on an unusable screen.
     /// </summary>
     public static FracRect Snap(FracRect fence, ScreenMetrics screen)
     {
@@ -200,7 +211,7 @@ public static class FenceCells
     }
 
     /// <summary>
-    /// [S-13040] A fence's rect put on whole icon boxes, what a new one is made at: its corner on the nearest grid lines, its
+    /// [S-13040] [S-20845] A fence's rect put on whole icon boxes, what a new one is made at: its corner on the nearest grid lines, its
     /// width whole boxes (at least one), its height its title bar's rows and whole boxes under it (at least one). Unchanged on
     /// an unusable screen or box. [S-20210] On <paramref name="ground"/>, its card unless said.
     /// </summary>

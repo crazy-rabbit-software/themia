@@ -292,6 +292,17 @@ public static partial class DesktopFences
                 return (on, cells, staying, true);
             }
 
+            // [S-20844] A fence that shows no icon takes one anywhere on it, at the end of its items, as a title bar does.
+            if (IsAlone(on, screen))
+            {
+                if (On(on.Widget.Rect, px, py))
+                {
+                    return (on, cells, staying, true);
+                }
+
+                continue;
+            }
+
             var slot = RollUps.IsUp(on.Fence) ? -1 : OnCorner(cells, landing) is var corner and >= 0 ? corner : cells.PlaceAt(cx, cy);
             if (slot < 0)
             {
@@ -305,6 +316,12 @@ public static partial class DesktopFences
 
         return null;
     }
+
+    /// <summary>[S-20844] Whether <paramref name="on"/> stands as one item now, none of its icons drawn, though it is not rolled up.</summary>
+    private static bool IsAlone(FenceOn on, ScreenMetrics screen)
+        => !RollUps.IsUp(on.Fence) && FenceCells.Form(on.Widget.Rect, on.Fence, screen) == FenceForm.Alone;
+
+    private static bool On(FracRect box, double x, double y) => x >= box.X && x < box.X + box.W && y >= box.Y && y < box.Y + box.H;
 
     /// <summary>[S-20461] Whether (<paramref name="x"/>, <paramref name="y"/>) is on the title bar of <paramref name="on"/>, at whichever edge it stands.</summary>
     private static bool OnHead(FenceOn on, double x, double y, ScreenMetrics screen)
@@ -337,8 +354,14 @@ public static partial class DesktopFences
                 continue;
             }
 
-            return on.Fence.Head is { RolledUp: true } && RollUps.Rolls(on.Fence.Head) && on.Fence.Source != FenceSource.Search && searched?.Contains(on.Widget.Id) != true
-                ? (on, OnHead(on, x, y, screen)) : null;
+            if (on.Fence.Source == FenceSource.Search || searched?.Contains(on.Widget.Id) == true)
+            {
+                return null;
+            }
+
+            // [S-20844] One that shows no icon takes it as a title bar does, all of it.
+            return IsAlone(on, screen) ? (on, true)
+                : on.Fence.Head is { RolledUp: true } && RollUps.Rolls(on.Fence.Head) ? (on, OnHead(on, x, y, screen)) : null;
         }
 
         return null;
