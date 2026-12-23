@@ -68,9 +68,9 @@ public sealed class RowNarrowTests
     [Fact]
     public void S20795_a_table_drops_its_columns_in_one_order()
     {
-        Assert.Equal(6, Kept(400).Length);
+        Assert.Equal(6, Kept(420).Length);
         Assert.DoesNotContain(ItemPart.Note, Kept(230));
-        Assert.Equal([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End], Kept(200));
+        Assert.Equal([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End], Kept(212));
         Assert.Equal([ItemPart.Lead, ItemPart.Title, ItemPart.End], Kept(130));
         Assert.Equal([ItemPart.Lead, ItemPart.Title], Kept(80));
         Assert.Equal([ItemPart.Lead], Kept(16));

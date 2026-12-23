@@ -160,7 +160,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         var over = Over();
         _nav.Line.Opacity = over > 0 ? 1 : 0;
         _nav.Line.IsHitTestVisible = over > 0;
-        _list.Margin = new Thickness(0, over > 0 || !_area.IsMeasured ? 0 : -_nav.Line.ActualHeight, 0, 0);
+        _list.Margin = ListEdge.Margin with { Top = ListEdge.Margin.Top - (over > 0 || !_area.IsMeasured ? 0 : _nav.Line.ActualHeight) };
         _list.Size(_area.IsMeasured ? _area with { Height = Math.Max(0, _area.Height - over) } : _area);
     }
 

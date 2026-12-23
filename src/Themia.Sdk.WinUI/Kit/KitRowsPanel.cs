@@ -130,13 +130,14 @@ public sealed partial class KitRowsPanel : Panel
             var child = Children[_order[slot]];
             var line = slot % Math.Max(1, lines);
 
-            if (ReferenceEquals(child, _lifted) || line >= _lineBottoms.Count)
+            // [S-20794] The first line is never the faded one: in a card of one row it is all there is.
+            if (ReferenceEquals(child, _lifted) || line == 0 || line >= _lineBottoms.Count)
             {
                 child.Opacity = 1;
                 continue;
             }
 
-            var top = line == 0 ? 0 : _lineBottoms[line - 1];
+            var top = _lineBottoms[line - 1];
             child.Opacity = ListFade.Opacity(top, _lineBottoms[line], viewBottom, moreBelow);
         }
     }

@@ -17623,15 +17623,17 @@ item base's machinery above draws them; what each base is stands in one place, t
   one larger than 400 both ways it grows with it, to at most twice its type and half the card. Tests `MessageBaseTests.S20790_`.
 - **[S-20791]** **What a widget with a title bar gives up, in one order** (WR-157): the search button, then the title bar, then
   the body. The title bar stands while an item of the body (`HeadItem`: `ItemList.Need`, `KitList.Need`; two where the row has
-  no room for more than its name, three where only a column of leads fits, which
-  must differ from row to row) stands whole under it and seven letters of the title fit; under that the body has the box alone, and a box
+  no room for more than its name, three where only a column of leads fits that
+  tell the rows apart) stands whole under it and seven letters of the title fit; under that the body has the box alone, and a box
   under one item shows the headline ([S-20793]). By the box and the item's size alone, never by the count, so nothing moves while a
   list loads; the bar stays while a card glides open. `HeadForms.Fit`. A body that is no list says the room of its
   smallest form worth a title bar (`HeadFrame.Least`; the curve's two days with their highs); with smaller forms of its own
-  (`HeadItem.Own`) it is drawn under it too, in the whole box, in place of the headline. Tests `HeadFormsTests.S20791_`.
+  (`HeadItem.Own`) it is drawn under it too, in the whole box, in place of the headline. A message needs two lines of its
+  sentence under the bar (`HeadForms.Message`). Tests `HeadFormsTests.S20791_`.
 - **[S-20792]** **The title bar's line** (WR-157): the search leaves before the title loses anything, then the chevron, then the
-  title's type goes down to 9, and only a title wider than that is cut; rolled up, a number stands in place of a title that would
-  be. `HeadForms.Bar`; tests `HeadFormsTests.S20792_`.
+  title's type goes down to 9, and only a title wider than that is cut. Rolled up, the overview leaves after the
+  chevron; under seven letters of the title the row says the overview alone in its middle: the icons that fit, or the count, or its
+  glyph, with none of them the title's first letter. A click on the bar itself lets it down, so it needs no chevron. `HeadForms.Bar`; tests `HeadFormsTests.S20792_`.
 - **[S-20793]** **The headline** (WR-157): the one thing a list says in a box under one item, as a lone item through the rows'
   forms ([S-20604]): what its rolled-up title bar says ([S-20166]), or its kind's own (`HeadFrame.Headline`): the next meeting and
   its start, the next task and how many are due (none due: open), today's high under its sky, the process and the app that take the

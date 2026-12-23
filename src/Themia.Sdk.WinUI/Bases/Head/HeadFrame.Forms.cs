@@ -93,7 +93,7 @@ public sealed partial class HeadFrame
             CardHeight,
             HeadLayout.Height(_card.Grid(Raster), _place),
             Head.TitleRoom,
-            _least?.Invoke() ?? AnyBody);
+            _messages.Count > 0 ? HeadForms.Message : _least?.Invoke() ?? AnyBody);
         Stand();
     }
 

@@ -113,7 +113,7 @@ public static class ItemTable
     private const double TextLeast = RowNarrow.NameLeast;
 
     /// <summary>[S-20795] A short title (a day's name) is whole before a bar or a second text stands beside it.</summary>
-    private const double TitleLeast = 5 * FamilySpace.S3;
+    private const double TitleLeast = 6 * FamilySpace.S3;
 
     /// <summary>
     /// [S-20795] The columns a row <paramref name="inner"/> wide keeps, each at least worth reading: the note leaves first, then the

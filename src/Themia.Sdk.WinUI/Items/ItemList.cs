@@ -146,8 +146,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
     }
 
-    /// <summary>[S-20791] Whether the items' leads tell them apart: a column of one glyph over and over says nothing.</summary>
-    private bool Told() => _items.Count < 2 || _items.Any(i => i.Lead is { } lead && _items[0].Lead is { } first && lead with { Role = first.Role } != first);
+    /// <summary>[S-20791] Whether the items' leads tell them apart: a column of one glyph over and over says nothing (a table draws people's one glyph, no initials).</summary>
+    private bool Told() => _items.Count < 2 || !(_style == ItemStyle.Table && _items[0].Lead?.Monogram is not null) && _items.Any(i => i.Lead is { } lead && _items[0].Lead is { } first && lead with { Role = first.Role } != first);
 
     /// <summary>[S-20791] <see cref="Need"/> is another: another arrangement, other cells, other parts.</summary>
     internal event Action? NeedChanged;
