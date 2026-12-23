@@ -77,9 +77,9 @@ public sealed class ArrangementFileTests
     }
 
     [Fact]
-    public void S20890_a_visible_area_that_is_the_whole_grid_is_left_out_and_one_that_is_none_of_it_is_the_whole_grid_loudly()
+    public void S20890_S20901_a_visible_area_not_known_is_left_out_and_one_that_is_none_of_the_grid_is_the_whole_grid_loudly()
     {
-        var json = JsonSerializer.Serialize(AppState.CreateDefault(), StateJson.AppState);
+        var json = JsonSerializer.Serialize(new AppState { Views = [ViewState.Create("Desk", new GridSpace(100, 100))] }, StateJson.AppState);
         Assert.Null(JsonNode.Parse(json)!["views"]![0]!["arrangement"]!["area"]);
 
         var (view, repairs) = Read(Document(Widget("a"), Made(Box("a", 10)).Replace("\"boxes\"", "\"area\": { \"columns\": 100, \"rows\": 101 }, \"boxes\"", StringComparison.Ordinal)));
@@ -95,7 +95,7 @@ public sealed class ArrangementFileTests
         Assert.NotEmpty(state.Views[0].Widgets);
         Assert.All(state.Views, v =>
         {
-            Assert.Equal((new GridSpace(256, 144), new GridSpace(256, 144)), (v.Design.Grid, v.Design.Area));
+            Assert.Equal((new GridSpace(256, 144), new GridSpace(256, 139)), (v.Design.Grid, v.Design.Area));
             Assert.All(v.Design.Widgets, w => Assert.True(GridBoxes.Cells(w.Rect, v.Design.Grid).Whole));
         });
     }

@@ -1,4 +1,6 @@
+using Themia.Core.Desktop;
 using Themia.Core.Model;
+using Themia.Core.Widgets;
 
 namespace Themia.Core.Geometry;
 
@@ -27,6 +29,21 @@ public static class ArrangementScreens
         ArgumentNullException.ThrowIfNull(layout);
         return new ScaleScreen(layout.Grid, layout.Area).Metrics;
     }
+
+    /// <summary>
+    /// [S-20901] The screen <paramref name="layout"/> counts as made on where a display of <paramref name="on"/> shows it: its grid and
+    /// the area it states; one that states none counts as made on that very display where it is of its grid, on the whole grid
+    /// anywhere else.
+    /// </summary>
+    internal static ScaleScreen Made(Arrangement layout, ScaleScreen on)
+        => new(layout.Grid, layout.KnownArea ?? (on.Grid == layout.Grid ? on.Area : layout.Grid));
+
+    /// <summary>
+    /// [S-6608] Whether every widget of <paramref name="layout"/> can be reached on <paramref name="on"/>, a screen of its grid: the visible
+    /// minimum of each, an icon whole. One it holds that cannot be is shown slid in ([S-20891]), never stored so.
+    /// </summary>
+    internal static bool InReach(Arrangement layout, ScaleScreen on)
+        => layout.Widgets.All(w => GridBoxes.Cells(FenceCells.Standing(w, on.Grid), on.Grid).Box is var box && ArrangementScale.Reached(box, w.Config is IDesktopItemConfig, on) == box);
 
     /// <summary>[S-19605] The metrics of one no display shows: the screen it was made on (<see cref="Own"/>) at scale 1, settled.</summary>
     public static ArrangementMetrics Unshown(Arrangement layout) => new(Own(layout), 1, Settled: true);

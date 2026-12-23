@@ -8214,22 +8214,22 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   the one screen onto that of the other, and what is scaled is **lines**, not boxes: every edge at one line is one line there too. On a
   screen of the same grid and the same visible part the boxes are the stored ones, exactly, and an axis that is the same on both is as it is; a
   taskbar on a display of the design's own grid brings in what stood where it is now, shown and never stored. A desktop icon keeps
-  its size, and icons that stand together keep their places to each other while the cards make room beside them; a rolled-up head keeps its height, its open box scaled for when it
+  its size and its place in its column ([S-20905]) while the cards make room beside them; a rolled-up head keeps its height, its open box scaled for when it
   unrolls; a fence is scaled as any widget, on whole cells, never held to whole icon boxes, and lays its icons in what it got
   ([S-13040]). Pure and deterministic. Tests `ArrangementScaleTests.S20891_`, `ScaledArrangementsTests.S20891_`.
 - **[S-20892]** **What the scale keeps**, in this order, as far as the screen has the cells: everything inside the screen and what was flush
   with an edge flush; each widget's least size ([S-20600]); the order of the lines, so nothing comes over anything it did not lie over;
   a cell of room where cards had room between them (none between a card and an icon: a gap kept there would not come back from
   a finer screen as it was, [S-20893]). Widgets that met always meet, on a cell of edge at the least, never at a corner alone. Among all whole lines that keep these it takes those whose
-  farthest line is nearest its scaled place (`AxisScale`). Then equal gaps of up to four cells and equal sizes stay
+  farthest line is nearest its scaled place (`AxisScale`). Two equal cards side by side are equal wherever they can be ([S-20906]). Then equal gaps of up to four cells and equal sizes stay
   equal where no line goes more than a cell and a half from its place for it; where the scaled size cannot be had by all, the nearest one that can is taken; with none, one of them is a cell or more larger than another. A widget
-  hung over an edge hangs over it there, its visible minimum kept ([S-6608]). Tests `ArrangementScaleTests.S20892_`.
-- **[S-20893]** **Coarse to fine and back is the same arrangement**: scaled to a finer screen and from there to the first, every widget
-  stands where it stood (`AxisScale.Map` checks a grown axis against its way back and takes the even form only where that holds). So
-  an arrangement edited on a finer screen, and the edit put back, shows on the coarse one as before. Showing never stores, so
-  looking at a view on any screen is the identity in any case. One exception: an icon keeps its size on every screen, so where icons and
-  cards stand close, a few in a thousand edited there and back come back one or two cells off. Tests `ArrangementScaleTests.S20893_`,
-  `ScaledArrangementsTests.S20893_` (cards exact; with icons at most one run in a hundred, two cells at the most).
+  hung over an edge hangs over it there by the same share of it ([S-20907]), its visible minimum kept ([S-6608]). Tests `ArrangementScaleTests.S20892_`.
+- **[S-20893]** **Coarse to fine and back is the same arrangement, but for a cell now and then**: scaled to a finer screen and from there to the
+  first, every widget stands where it stood, or, in at most two desks of a hundred, a line of a card stands a cell beside where it did: never more. That one is the price of
+  [S-20906], which comes first (`AxisScale.Map` tries the forms of a grown axis and takes the one that comes back nearest). So an arrangement edited on a finer screen, and the edit put
+  back, shows on the coarse one as before. Showing never stores, so looking at a view on any screen is the identity in any case. An icon keeps its
+  size on every screen, so where icons are strewn among cards that stand close, a few desks in a hundred come back with a cell's difference and one in several hundred
+  with more. Tests `ArrangementScaleTests.S20893_`, `ScaledArrangementsTests.S20893_`.
 - **[S-20894]** **A screen too small for it all**: the least sizes win over the gaps, and then over the order: a widget keeps its least size inside
   the screen and may lie over another, rather than leave the screen. An icon with no room where it would stand takes the nearest free cells
   in reading order; with none free it stays, inside the screen, over what is there. Tests `ArrangementScaleTests.S20894_`.
@@ -8241,43 +8241,64 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   once and may shift by a cell. A write that moves a scaled arrangement without asking for it is taken back and logged in a Debug build
   (`AppHost.GuardScaled`). Tests `ScaledArrangementsTests.S20895_`.
 - **[S-20900]** **An edit on a coarser screen changes the design box of the edited widget and nothing else.** The design keeps its grid and
-  the box of every widget the change left alone, bit for bit: the places a small screen forces are never taken as the design. The edited widget gets
+  the box of every widget the change left alone, bit for bit, also where the edited one is let go half behind the taskbar (its own design box alone is
+  brought into reach, [S-6608], and what else a display needs for that is shown, never stored): the places a small screen forces are never taken as the design. The edited widget gets
   the design box whose place on that screen is nearest to the drop (`Settling`: it begins at the lines it meets there,
-  beside the icons it stands by, or at its scaled place, is put right by what it misses, and tries the boxes round the nearest; one that came over
+  beside the icons it stands by or lies over ([S-20908]), or at its scaled place, is put right by what it misses, and tries the boxes round the nearest; one that came over
   another widget in the design alone weighs against it), and settles there: the drop itself or a cell beside it, except on a desk full of icons,
-  where it may be a few (past sixty widgets fewer boxes are tried, [S-20902]). Moved whole it keeps its design size. Another widget may shift there by a cell, for the lines between are
+  where it may be a few (past sixty widgets fewer boxes are tried, [S-20902]). Moved whole it keeps its design size, so one that had been squeezed there takes its own size again where there is room. Another widget may shift there by a cell, for the lines between are
   shared. (Until 2026-12-23 the design took the coarser screen's grid where no design box showed the drop exactly: a nudge on a laptop
   rearranged the main display.) Test `ScaledArrangementsTests.S20900_` (random desks, up to 33 icons).
 - **[S-20896]** **A scaled arrangement is held and never stored** (`ScaledArrangements`): one a view and grid, so displays of one size share it; it follows its
   design in place after every change (a card keeps its placement, `WidgetLiveness.Reconcile`, `WidgetCard.Rebind`) and goes when no display
   shows it. **A display that changes size, scale or resolution, comes or goes writes nothing, a taskbar that comes, goes, moves or grows neither, on a display of the design's own grid as on any**
-  (but for the one fact of [S-20901], and the stand-ins of a display unplugged, [S-5560]). A taskbar or dock that hides and comes back moves
+  (but for the stand-ins of a display unplugged, [S-5560]). A taskbar or dock that hides and comes back moves
   nothing: the least area seen while a display shows the view is kept ([S-19100]). What was scaled before a display's metrics settled ([S-854]) is
   scaled again on the real ones before anything is settled or written (until then the first change stored widgets moved off a taskbar
   the first metrics did not know). Tests `ScaledArrangementsTests.S20896_`, `.S20891_`.
-- **[S-20901]** **The one thing a show may store: the visible area of a view that does not know it.** A view read from a file with no
-  `area` counts its whole grid as visible until a settled display of its own grid shows it; that display's visible area is then
-  stored, once, and no box changes (`ScaledArrangements.Learn`). Where a widget would be out of reach behind the taskbar there (an icon not whole, any
-  other without its visible minimum, [S-6608]) the area reaches as far as that widget, so the display shows it scaled in. A display of
-  another grid teaches nothing, an undo forgets nothing. An edit that puts the design on another screen's grid takes that screen's area
-  with it. Tests `ScaledArrangementsTests.S20901_`.
+- **[S-20901]** **Showing a view stores nothing, with no exception; the first edit states the visible area.** An arrangement with no `area` (a file that
+  names none) is shown as it is stored on a display of its own grid, whose visible area counts as its own for as long as it is not known, and as made on the whole grid on
+  any other. The area is stated with the first edit made on a display of its grid, in that edit's undo step: one undo takes both back (`ScaledArrangements.Close`).
+  A new arrangement states it when it is made. So a start at logon before the taskbar is up stores no wrong area (until 2026-12-23 the first
+  display to show a view taught it one). An edit that puts the design on another screen's grid takes that screen's area with it. Tests
+  `ScaledArrangementsTests.S20901_`, `ArrangementUndoTests.S20901_`.
 - **[S-20903]** **A ready-made view states the visible area it was designed for** (`FirstRunDesktop.Area`): 256 x 139 cells, the design grid over a
-  taskbar of 48 DIPs. So Home's meters stand on the taskbar of every display, on a PC that never has a 2560 x 1440 one too, and it has nothing to
-  learn ([S-20901]). Every box of it is inside that area. Test `NoticesBootTests.S20903_`.
+  taskbar of 48 DIPs. So Home's meters stand on the taskbar of every display, on a PC that never has a 2560 x 1440 one too, and nothing is left
+  for an edit to state ([S-20901]). Every box of it is inside that area. Test `NoticesBootTests.S20903_`.
 - **[S-20904]** **A gesture shows where its drop will stand.** On a display that shows its view scaled, a move, a grip's or the selection frame's
   resize, a run of arrows, the ghost of a placement (a paste, a hand-off to that display and a card off the gallery too) and icons over a fence
   that no fence takes are drawn in the place [S-20900] gives them, not in the pointer's cell; the other widgets stay where they
   are until the drop. It is one search for both (`ScaledArrangements.Settle`, `Settling`): the drop stores what the gesture showed last, not one
   worked out again, and a drop before the search is over finishes that very one. It writes nothing, and is asked only when the cell changes. The search
   runs off the UI thread; a step waits 4 ms for it at the most, and until it is over the widget stands in the pointer's cell, then where it was found
-  (`DesktopWindow.Settling`). The arrow keys go on from the cell they are at, not from the place shown, or a step could be undone by the
-  settling every time. On a display of the design's own grid, or a finer one, a drop lands where it is let go, and nothing is worked out. An icon held over a fence that
+  (`DesktopWindow.Settling`). The arrow keys go on from the cell they are at, not from the place shown, and until the box shown moves ([S-20909]). On a display of the design's own grid, or a finer one, a drop lands where it is let go, and nothing is worked out. An icon held over a fence that
   does not take it stays under the pointer; the drop alone puts it beside ([S-16463]). Tests `ScaledArrangementsTests.S20904_`, `--check displays`.
+- **[S-20905]** **Desktop icons keep their columns on every screen** (`IconColumns`). The columns that begin at the left or right edge, and those beside
+  them, keep their cells from it and from the top, or from the card over them: the order down a column never changes; a hole in it stays while the column fits with it,
+  and closes from the foot up only as far as needed; what does not fit goes on, in order, as one run in a column of its own beside it, and the next
+  columns move over; where a column fits, an icon taken out or put back moves no other. The cards share what the columns leave.
+  Icons out among the cards are scaled with them, those that stand together as one block. It follows from the arrangement as stored alone, never from what was
+  shown before. Icons between cards in one column stand by those cards, so moving such a card moves them. (Until 2026-12-23 an icon that did not fit took the
+  nearest free cells one by one: 45 icons came as a staircase, out of order.) Tests `ArrangementScaleTests.S20905_`.
+- **[S-20906]** **Two equal cards side by side are equal on every screen where both can be**: a row of them takes one size, the nearest to the scaled one the
+  screen has the cells for, and where a whole row cannot, each two of it that can. It goes before an exact way back ([S-20893]). Side by side is up to four
+  cells apart ([S-20892]). Only on screens of 800 x 600 and less, full to their least sizes, two may come out unequal (fewer than one pair in a thousand). Tests
+  `ArrangementScaleTests.S20906_`, `ScaledArrangementsTests.S20906_` (the ready-made views on 15 displays: none).
+- **[S-20907]** **A widget hung over an edge keeps its share over it.** The part off the screen is scaled as the rest, both ways, so a card let go half over
+  an edge does not grow, and one pulled back in stands where it was let go. Tests `ScaledArrangementsTests.S20907_`.
+- **[S-20908]** **A card dropped among icons stands where it was let go, and the icons stay.** A card that lies over icons goes with one of them (the one its first
+  corner lies on, else the nearest to it), as many cells from it on every screen, and parts no column; so nothing gives way under it. An icon nobody touched moves for a card only where that card stands over or
+  under it in its column. A drop is within a cell of where it was let go in 98 of 100 without icons and with a column of ten. With three full columns, up to six on a small
+  screen, about nine of ten: in the empty part of a column that went on, and under full columns on a taller display than the design's, no place of the design shows, and the card stands by the nearest icon. Tests
+  `ScaledArrangementsTests.S20907_S20908_`.
+- **[S-20909]** **An arrow press always does something**: on a display that shows its view scaled it goes on until the box shown moves, or the widget is at the edge or its
+  least or greatest size (`KeyboardNudge.Until`). Tests `ScaledArrangementsTests.S20909_`.
 - **[S-20902]** **An arrangement is worked out once a change of it or of the display's metrics, and quickly.** What a display shows is kept with what
   it came from (`ScaleSolution`: each widget's box, least size and hold, both screens): a setting changed, a card drawn again or a display pass that changes
   nothing scales nothing, and a change that moved no widget is written nowhere. The solver holds its lines as a graph with one set of places
   that keep it (`AxisScale.Constraints`), so one more thing to keep is a push from its line alone. In Release, 250 widgets take
-  under 0.05 s, 30 about 5 ms (until 2026-12-23 every setting changed worked it out again, 250 widgets in up to a half second).
+  under 0.05 s, 30 about 5 ms; a drop whose place the gesture showed already takes 11 ms with 60 cards and 60 icons (20 at the most) and
+  38 ms with 130 and 120 (76 at the most), from 3840 x 2160 to 1536 x 864 (until 2026-12-23 every setting changed worked it out again, 250 widgets in up to a half second).
   Tests `ScaledArrangementsTests.S20902_`.
 - **[S-20897]** **An undo puts back the arrangement with its grid** ([S-19612]): an edit on a finer screen that moved the design to that grid is taken back whole. Tests
   `ArrangementUndoTests.S20897_`.

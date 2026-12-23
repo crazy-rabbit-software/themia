@@ -216,7 +216,7 @@ the corner of the display's visible desktop (`ScreenMetrics.Origin`, [S-19100]):
 `GridGeometry.FractionAt`/`FractionOf`/`PointAt`, a card's box only through `PaintedCell`. A view owns its widgets and
 holds one arrangement, made on one grid ([S-19600], [S-20890]): a display of that grid with as much of it visible shows it as it is, any other (its taskbar larger, too) shows it
 scaled line by line onto its own (`AppHost.ShownArrangement`, `ArrangementScale`, `ScaledArrangements`; at zoom 1, held and never
-stored, [S-20891]..[S-20896], [S-20901], [S-20902]); every geometry write takes its boxes inside its `Mutate` from `AppHost.EditArrangement`, and what
+stored, [S-20891]..[S-20896], [S-20901]..[S-20909]); every geometry write takes its boxes inside its `Mutate` from `AppHost.EditArrangement`, and what
 it leaves on a scaled one goes into the view's arrangement in the same undo step ([S-20895]).
 
 Adding a widget or a provider is creating its folder: run `scripts/new-module.ps1` (it writes the

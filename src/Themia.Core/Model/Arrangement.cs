@@ -31,7 +31,7 @@ public sealed class Arrangement
     /// </summary>
     public Geometry.GridSpace Area => KnownArea ?? Grid;
 
-    /// <summary>[S-20901] <see cref="Area"/> where it is known; null in a view whose file named none and no display of its grid has shown yet, which learns it then (<see cref="ScaledArrangements.Learn"/>).</summary>
+    /// <summary>[S-20901] <see cref="Area"/> where it is known; null in a view whose file named none, until the first edit made on a display of its grid states it (<see cref="ScaledArrangements.Close"/>).</summary>
     public Geometry.GridSpace? KnownArea { get; private set; }
 
     /// <summary>[S-20890] The grid of an arrangement nothing names one for: 256 × 144 cells, a 2560 × 1440 screen at 100 %.</summary>

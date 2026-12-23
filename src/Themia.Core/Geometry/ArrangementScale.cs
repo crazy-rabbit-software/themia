@@ -64,7 +64,7 @@ public sealed class ScaleSolution
 /// <summary>
 /// [S-20891] [S-20892] An arrangement made on one screen's grid put on another's, every box on whole cells there: each axis on
 /// its own (<see cref="AxisScale"/>). Nothing is zoomed: a cell is 10 DIPs on every screen ([S-19621]), a widget gets more
-/// or fewer of them. A desktop icon keeps its size and icons that stand together their places to each other. [S-20894] On a
+/// or fewer of them. A desktop icon keeps its size, and its place in its column (<see cref="IconColumns"/>). [S-20894] On a
 /// screen too small for it all, the least sizes win over the gaps and then over the order: a widget keeps its least size
 /// inside the screen and may lie over another; an icon with no room where it would stand takes the nearest free cells.
 /// Pure and deterministic.
@@ -72,7 +72,7 @@ public sealed class ScaleSolution
 public static class ArrangementScale
 {
     /// <summary>How often an arrangement is laid again to part its icons from what came over them, at the most.</summary>
-    private const int MostRounds = 4;
+    private const int MostRounds = 6;
 
     /// <summary>[S-20891] The box of each of <paramref name="items"/> on <paramref name="to"/>; as they are where the two are one, grid and visible area.</summary>
     public static IReadOnlyList<CellBox> Boxes(IReadOnlyList<ScaleItem> items, ScaleScreen from, ScaleScreen to)
@@ -80,39 +80,51 @@ public static class ArrangementScale
         ArgumentNullException.ThrowIfNull(items);
         if (from == to || items.Count == 0)
         {
-            return [.. items.Select(i => i.Box)];
+            return [.. items.Select(i => Reached(i.Box, i.Icon, to))];
         }
 
-        var block = Blocks(items);
-        var (across, down) = Facing(items);
+        var columns = IconColumns.Of(items, from, to);
+        var (across, down) = Facing(items, columns);
         var (touchDown, touchAcross) = Touching(items, across, down);
-        var whole = Enumerable.Range(0, items.Count).Where(i => block[i] >= 0).GroupBy(i => block[i])
-            .ToDictionary(g => g.Key, g => Around([.. g.Select(i => items[i].Box)]));
-        CellBox Whole(int i) => block[i] >= 0 ? whole[block[i]] : items[i].Box;
+        var (equalAcross, equalDown) = (Equals(items, across), Equals(items, down));
 
         var boxes = new CellBox[items.Count];
         var said = (Across: across.ToHashSet(), Down: down.ToHashSet());
         for (var round = 0; round < MostRounds; round++)
         {
-            var xs = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.X, i.Box.Right, i.LeastW, Block: block[n]))], across, touchAcross, from.Across, to.Across);
-            var ys = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.Y, i.Box.Bottom, i.LeastH, i.KeepsHeight, block[n]))], down, touchDown, from.Down, to.Down);
+            var xs = AxisScale.Map([.. items.Select((i, n) => i.Icon || columns.Over(n) ? columns.Across(n) : new AxisSpan(i.Box.X, i.Box.Right, i.LeastW))], across, touchAcross, equalAcross, columns.Groups, columns.Want);
+            columns.StandAcross(xs);
+            var ys = AxisScale.Map([.. items.Select((i, n) => i.Icon || columns.Over(n) ? columns.Down(n) : new AxisSpan(i.Box.Y, i.Box.Bottom, i.LeastH, i.KeepsHeight))], [.. down, .. columns.Runs], touchDown, equalDown, columns.Places, new AxisWant(from.Down, to.Down));
             for (var i = 0; i < boxes.Length; i++)
             {
+                if (columns.Over(i))
+                {
+                    boxes[i] = Reached(new CellBox(xs[i].Start, ys[i].Start, xs[i].Size, ys[i].Size), icon: false, to);
+                    continue;
+                }
+
                 var (x, w) = Held(items[i], items[i].LeastW, items[i].Box.W, xs[i], to.Across);
                 var (y, h) = Held(items[i], items[i].LeastH, items[i].Box.H, ys[i], to.Down);
                 boxes[i] = new CellBox(x, y, w, h);
             }
 
             // An icon keeps its size where the rest shrinks: what came over one is told to stay beside it, and all laid again.
-            if (!PartIcons(items, boxes, Whole, across, down, said))
+            if (!PartIcons(items, boxes, columns, across, down, said))
             {
                 break;
             }
         }
 
-        SettleIcons(items, boxes, to);
+        SettleIcons(items, boxes, columns, to);
         return boxes;
     }
+
+    /// <summary>
+    /// [S-6608] <paramref name="box"/> slid just as far as it can be reached on <paramref name="on"/>: the visible minimum of it on the visible
+    /// area on each axis, an icon whole.
+    /// </summary>
+    internal static CellBox Reached(CellBox box, bool icon, ScaleScreen on)
+        => box with { X = AxisScale.Reached(box.X, box.W, icon, on.Area.Cols), Y = AxisScale.Reached(box.Y, box.H, icon, on.Area.Rows) };
 
     /// <summary>[S-20894] A card the screen had no cells for: its least size, inside the screen.</summary>
     private static (int At, int Size) Held(ScaleItem item, int least, int was, AxisSpan span, ScaleAxis axis)
@@ -121,52 +133,18 @@ public static class ArrangementScale
         return item.Icon || size == span.Size ? (span.Start, span.Size) : (Math.Max(0, Math.Min(span.Start, axis.Area - size)), size);
     }
 
-    /// <summary>Which block each icon is of (icons standing within half a box of one another), -1 for every other widget.</summary>
-    private static int[] Blocks(IReadOnlyList<ScaleItem> items)
+    /// <summary>
+    /// The cards that stand one after the other on each axis: two that share lines on the other axis, so face each other. An icon faces
+    /// what it comes over (<see cref="PartIcons"/>).
+    /// </summary>
+    private static (List<AxisPair> Across, List<AxisPair> Down) Facing(IReadOnlyList<ScaleItem> items, IconColumns columns)
     {
-        var block = Enumerable.Repeat(-1, items.Count).ToArray();
-        var next = 0;
-        var waiting = new Stack<int>();
-        for (var i = 0; i < items.Count; i++)
-        {
-            if (!items[i].Icon || block[i] >= 0)
-            {
-                continue;
-            }
-
-            block[i] = next;
-            waiting.Push(i);
-            while (waiting.TryPop(out var at))
-            {
-                var a = items[at].Box;
-                for (var j = 0; j < items.Count; j++)
-                {
-                    var b = items[j].Box;
-                    if (items[j].Icon && block[j] < 0 && Near(a.X, a.Right, b.X, b.Right, a.W) && Near(a.Y, a.Bottom, b.Y, b.Bottom, a.H))
-                    {
-                        block[j] = next;
-                        waiting.Push(j);
-                    }
-                }
-            }
-
-            next++;
-        }
-
-        return block;
-
-        static bool Near(int a0, int a1, int b0, int b1, int box) => 2 * (b0 - a1) < box && 2 * (a0 - b1) < box;
-    }
-
-    /// <summary>The cards that stand one after the other on each axis: those that share lines on the other axis, so face each other.</summary>
-    private static (List<AxisPair> Across, List<AxisPair> Down) Facing(IReadOnlyList<ScaleItem> items)
-    {
-        var (across, down) = (new List<AxisPair>(), new List<AxisPair>());
+        List<AxisPair> across = [], down = [];
         for (var i = 0; i < items.Count; i++)
         {
             for (var j = i + 1; j < items.Count; j++)
             {
-                if (items[i].Icon || items[j].Icon)
+                if (Loose(i) || Loose(j))
                 {
                     continue;
                 }
@@ -185,18 +163,29 @@ public static class ArrangementScale
         }
 
         return (across, down);
+
+        bool Loose(int i) => items[i].Icon || columns.Over(i);
     }
+
+    /// <summary>[S-20906] Of <paramref name="facing"/> the cards of one size a gap apart or none.</summary>
+    private static List<AxisPair> Equals(IReadOnlyList<ScaleItem> items, List<AxisPair> facing)
+        => [.. facing.Where(p => items[p.A] is { Icon: false, KeepsHeight: false, Box: var a } && items[p.B] is { Icon: false, KeepsHeight: false, Box: var b }
+            && (a.W, a.H) == (b.W, b.H) && Math.Max(Room(a.X, a.Right, b.X, b.Right), Room(a.Y, a.Bottom, b.Y, b.Bottom)) <= AxisScale.WidestGap)];
 
     /// <summary>[S-20892] The cards that touch side by side (they share an edge down the screen) and one over the other (an edge across it).</summary>
     private static (List<AxisPair> Down, List<AxisPair> Across) Touching(IReadOnlyList<ScaleItem> items, List<AxisPair> across, List<AxisPair> down)
-        => ([.. across.Where(p => items[p.A].Box.Right == items[p.B].Box.X)], [.. down.Where(p => items[p.A].Box.Bottom == items[p.B].Box.Y)]);
+    {
+        return ([.. across.Where(p => Cards(p) && items[p.A].Box.Right == items[p.B].Box.X)], [.. down.Where(p => Cards(p) && items[p.A].Box.Bottom == items[p.B].Box.Y)]);
+
+        bool Cards(AxisPair p) => !items[p.A].Icon && !items[p.B].Icon;
+    }
 
     /// <summary>
-    /// Each icon and widget (or icon of another block) that came to overlap and did not before, told to stand one after the
-    /// other: on the axis they did, on both that on which the icon's whole block and the widget were farther apart (a card
+    /// Each icon and widget (or icon of other columns) that came to overlap and did not before, told to stand one after the
+    /// other: on the axis they did, on both that on which the icon's whole block of columns and the widget were farther apart (a card
     /// beside a column of icons is beside every one of them). Whether there was one not told yet.
     /// </summary>
-    private static bool PartIcons(IReadOnlyList<ScaleItem> items, CellBox[] boxes, Func<int, CellBox> whole, List<AxisPair> across, List<AxisPair> down, (HashSet<AxisPair> Across, HashSet<AxisPair> Down) said)
+    private static bool PartIcons(IReadOnlyList<ScaleItem> items, CellBox[] boxes, IconColumns columns, List<AxisPair> across, List<AxisPair> down, (HashSet<AxisPair> Across, HashSet<AxisPair> Down) said)
     {
         var told = false;
         for (var i = 0; i < items.Count; i++)
@@ -204,25 +193,68 @@ public static class ArrangementScale
             for (var j = i + 1; j < items.Count; j++)
             {
                 var (a, b) = (items[i].Box, items[j].Box);
-                if (!(items[i].Icon || items[j].Icon) || !boxes[i].Overlaps(boxes[j]) || a.Overlaps(b))
+                if (!(Loose(i) || Loose(j)) || (Loose(i) && Loose(j) && (columns.Over(i) || columns.Over(j))) || !boxes[i].Overlaps(boxes[j]) || a.Overlaps(b))
                 {
                     continue;
                 }
 
-                var (p, q) = (whole(i), whole(j));
                 var x = Order(i, j, a.X, a.Right, b.X, b.Right);
                 var y = Order(i, j, a.Y, a.Bottom, b.Y, b.Bottom);
-                var beside = y is null || (x is not null && Room(p.X, p.Right, q.X, q.Right) >= Room(p.Y, p.Bottom, q.Y, q.Bottom));
-                var (pair, on, known) = beside ? (x!.Value, across, said.Across) : (y!.Value, down, said.Down);
-                if (known.Add(pair))
+                bool beside;
+                if (columns.Rigid(i, j))
                 {
-                    on.Add(pair);
-                    told = true;
+                    // Their columns stand as they do: only one under the other.
+                    if (y is null)
+                    {
+                        continue;
+                    }
+
+                    beside = false;
+                }
+                else if (columns.Moved(i) || columns.Moved(j))
+                {
+                    beside = x is not null;
+                }
+                else
+                {
+                    var (p, q) = (columns.Whole(i) ?? a, columns.Whole(j) ?? b);
+                    beside = y is null || (x is not null && Room(p.X, p.Right, q.X, q.Right) >= Room(p.Y, p.Bottom, q.Y, q.Bottom));
+                }
+
+                if (!beside)
+                {
+                    told |= Say(y!.Value, down, said.Down);
+                    continue;
+                }
+
+                // Beside one icon of a block of columns is beside every one it stood on that side of.
+                foreach (var k in columns.With(i))
+                {
+                    foreach (var l in columns.With(j))
+                    {
+                        if (Order(k, l, items[k].Box.X, items[k].Box.Right, items[l].Box.X, items[l].Box.Right) is { } pair && (pair.A == k) == (x!.Value.A == i))
+                        {
+                            told |= Say(pair, across, said.Across);
+                        }
+                    }
                 }
             }
         }
 
         return told;
+
+        bool Loose(int i) => items[i].Icon || columns.Over(i);
+
+        static bool Say(AxisPair pair, List<AxisPair> on, HashSet<AxisPair> known)
+        {
+            if (!known.Add(pair))
+            {
+                return false;
+            }
+
+            on.Add(pair);
+            return true;
+        }
     }
 
     /// <summary>Which of two spans stands before the other; null where they share cells.</summary>
@@ -231,17 +263,14 @@ public static class ArrangementScale
 
     private static int Room(int a0, int a1, int b0, int b1) => Math.Max(b0 - a1, a0 - b1);
 
-    private static CellBox Around(List<CellBox> boxes)
-        => new(boxes.Min(b => b.X), boxes.Min(b => b.Y), boxes.Max(b => b.Right) - boxes.Min(b => b.X), boxes.Max(b => b.Bottom) - boxes.Min(b => b.Y));
-
     /// <summary>
     /// [S-20894] The icons that would leave the visible area or come over a widget or an icon they did not lie over: each on
-    /// the nearest free cells, in reading order; with none free, inside the area where it is.
+    /// the nearest free cells, down one column after the other; with none free, inside the area where it is.
     /// </summary>
-    private static void SettleIcons(IReadOnlyList<ScaleItem> items, CellBox[] boxes, ScaleScreen to)
+    private static void SettleIcons(IReadOnlyList<ScaleItem> items, CellBox[] boxes, IconColumns columns, ScaleScreen to)
     {
-        var icons = Enumerable.Range(0, items.Count).Where(i => items[i].Icon).OrderBy(i => boxes[i].Y).ThenBy(i => boxes[i].X).ThenBy(i => i).ToList();
-        var taken = Enumerable.Range(0, items.Count).Where(i => !items[i].Icon).ToList();
+        var icons = Enumerable.Range(0, items.Count).Where(i => items[i].Icon).OrderBy(i => items[i].Box.X).ThenBy(i => items[i].Box.Y).ThenBy(i => i).ToList();
+        var taken = Enumerable.Range(0, items.Count).Where(i => !items[i].Icon && !columns.Over(i)).ToList();
         var homeless = new List<int>();
         foreach (var i in icons)
         {

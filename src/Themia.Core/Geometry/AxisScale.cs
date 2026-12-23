@@ -7,9 +7,39 @@ namespace Themia.Core.Geometry;
 public readonly record struct ScaleAxis(int Lines, int Area);
 
 /// <summary>
+/// [S-20891] Where a line of one screen is wanted on another: scaled by the visible part, beyond its edges too, so of a widget hung over one the same share
+/// is over it there ([S-20907]). [S-20905] What icon columns take at either end (<paramref name="Head"/> and <paramref name="Foot"/>, cells here and there) is
+/// taken off first, so the cards share what the icons leave.
+/// </summary>
+internal readonly record struct AxisWant(ScaleAxis From, ScaleAxis To, (int Here, int There) Head = default, (int Here, int There) Foot = default)
+{
+    /// <summary>The same the other way.</summary>
+    public AxisWant Back => new(To, From, (Head.There, Head.Here), (Foot.There, Foot.Here));
+
+    public double Of(double x)
+    {
+        var (from, to) = (From.Area, To.Area);
+        if (from <= 0)
+        {
+            return x;
+        }
+
+        var (here, there) = (from - Head.Here - Foot.Here, to - Head.There - Foot.There);
+        if (x <= 0 || x >= from || here <= 0 || there <= 0)
+        {
+            return x * to / from;
+        }
+
+        return x < Head.Here ? x * Head.There / Head.Here
+            : x > from - Foot.Here ? to - ((from - x) * Foot.There / Foot.Here)
+            : Head.There + ((x - Head.Here) * there / here);
+    }
+}
+
+/// <summary>
 /// [S-20891] One widget on one axis, in whole cells: where it starts and ends, the least cells it is given, and what holds
-/// its size: <paramref name="Fixed"/> as it is (a rolled-up head), or <paramref name="Block"/> 0 or more, a desktop icon, which keeps its size and its place in its
-/// block of icons.
+/// its size: <paramref name="Fixed"/> as it is (a rolled-up head), or <paramref name="Block"/> 0 or more, a desktop icon, which keeps its size and its place in that
+/// <see cref="AxisBlock"/>.
 /// </summary>
 internal readonly record struct AxisSpan(int Start, int End, int Least = 1, bool Fixed = false, int Block = -1)
 {
@@ -17,6 +47,14 @@ internal readonly record struct AxisSpan(int Start, int End, int Least = 1, bool
 
     public bool IsIcon => Block >= 0;
 }
+
+/// <summary>
+/// [S-20905] What desktop icons stand in on one axis, laid out already (<see cref="IconColumns"/>): it starts at <paramref name="Start"/>
+/// in the cells its icons are given in, is <paramref name="Size"/> cells long, and belongs on the other screen <paramref name="Off"/> cells from
+/// where line <paramref name="Line"/> of this one comes to stand there. The cards make room for it. A card that lies over icons is one too ([S-20908]);
+/// it may hang over the screen's edge (<paramref name="Hangs"/>).
+/// </summary>
+internal readonly record struct AxisBlock(int Start, int Size, int Line, int Off, bool Hangs = false);
 
 /// <summary>[S-20892] Widget <paramref name="A"/> ends before <paramref name="B"/> starts, and is to there too.</summary>
 internal readonly record struct AxisPair(int A, int B);
@@ -27,12 +65,12 @@ internal readonly record struct AxisPair(int A, int B);
 /// does. The lines wanted are the scaled ones; the lines taken are whole ones that keep, in this order of precedence as far
 /// as the screen has the cells: everything inside the screen and flush edges flush, every widget's least size, the order of
 /// the lines, a cell of room where widgets had room between them; and among all that keep them, those whose greatest
-/// distance from the wanted ones is the least (the longest forward and backward push, met halfway). Then, where no line
-/// goes more than <see cref="Give"/> cells from its place for it, equal small gaps and equal sizes stay equal.
+/// distance from the wanted ones is the least (the longest forward and backward push, met halfway). Two equal cards side by side
+/// are equal there whenever they can be ([S-20906]); then, where no line goes more than <see cref="Give"/> cells from its place for it,
+/// equal small gaps and equal sizes anywhere stay equal.
 /// <para>
-/// [S-20893] Growing and shrinking back is the identity: a grown axis is checked to shrink to where it came from (its even
-/// form where that does, else the plain one, which always does: its lines are within half a cell of a solution), and a
-/// shrink first asks whether the axis is one that was grown.
+/// [S-20893] Growing and shrinking back is the identity wherever equal neighbours allow it: a grown axis is checked to shrink to
+/// where it came from, and of its forms the first that comes back nearest is taken.
 /// </para>
 /// Pure and deterministic.
 /// </summary>
@@ -45,56 +83,76 @@ internal static class AxisScale
     private const int MostSteps = 6;
 
     /// <summary>[S-20892] The widest room between two widgets that is a gap, whose equality shows; more is just room.</summary>
-    private const int WidestGap = 4;
+    internal const int WidestGap = 4;
 
     /// <summary>[S-6608] The visible minimum in cells, which a widget hung over an edge keeps on the screen.</summary>
     private static readonly int Visible = GridSpace.Up(GridGeometry.MinVisibleDip / GridGeometry.CellDip);
 
-    /// <summary>[S-20891] <paramref name="spans"/> of <paramref name="from"/> as they stand on <paramref name="to"/>; as they are on one of as many lines, as many of them visible.</summary>
-    public static AxisSpan[] Map(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, IReadOnlyList<AxisPair> meets, ScaleAxis from, ScaleAxis to)
+    /// <summary>[S-6608] Where a widget at <paramref name="at"/> stands with its visible minimum (an icon whole) on the first <paramref name="area"/> lines.</summary>
+    internal static int Reached(int at, int size, bool icon, int area)
     {
-        if (to == from || spans.Length == 0)
+        var least = icon ? size : Math.Min(size, Visible);
+        return Math.Max(least - size, Math.Min(at, area - least));
+    }
+
+    /// <summary>
+    /// [S-20891] <paramref name="spans"/> of <paramref name="from"/> as they stand on <paramref name="to"/>; as they are on one of as many lines, as many of them visible.
+    /// <paramref name="pairs"/>: who stands after whom; <paramref name="meets"/>: who touches on the other axis; <paramref name="equals"/>: the pairs of equal
+    /// cards side by side; <paramref name="blocks"/>: what the icons stand in.
+    /// </summary>
+    public static AxisSpan[] Map(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, IReadOnlyList<AxisPair> meets, IReadOnlyList<AxisPair> equals, IReadOnlyList<AxisBlock> blocks, AxisWant want)
+    {
+        var (from, to) = (want.From, want.To);
+
+        // The same screen, and no column of icons came between the cards.
+        if (spans.Length == 0 || (to == from && blocks.All(b => b.Line + b.Off == b.Start) && pairs.All(p => spans[p.A].End <= spans[p.B].Start)))
         {
             return [.. spans];
         }
 
-        if (to.Area >= from.Area)
+        var even = Solve(spans, pairs, meets, equals, blocks, want, Evenness.All);
+        if (to.Area < from.Area)
         {
-            return Grow(spans, pairs, meets, from, to);
+            return even;
         }
 
-        var plain = Solve(spans, pairs, meets, from, to, even: false);
-        return Same(Grow(plain, pairs, meets, to, from), spans) ? plain : Solve(spans, pairs, meets, from, to, even: true);
-    }
-
-    private static AxisSpan[] Grow(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, IReadOnlyList<AxisPair> meets, ScaleAxis from, ScaleAxis to)
-    {
-        var even = Solve(spans, pairs, meets, from, to, even: true);
-        return Same(Solve(even, pairs, meets, to, from, even: false), spans) ? even : Solve(spans, pairs, meets, from, to, even: false);
-    }
-
-    private static bool Same(AxisSpan[] a, AxisSpan[] b)
-    {
-        for (var i = 0; i < a.Length; i++)
+        var (best, least) = (even, Back(even));
+        foreach (var (evenness, wider) in new[] { (Evenness.Neighbours, 0), (Evenness.Neighbours, -1), (Evenness.Neighbours, 1), (Evenness.All, -1), (Evenness.All, 1), (Evenness.None, 0) })
         {
-            if (a[i].Start != b[i].Start || a[i].End != b[i].End)
+            if (least == 0)
             {
-                return false;
+                break;
+            }
+
+            var grown = Solve(spans, pairs, meets, equals, blocks, want, evenness, wider: wider);
+            if (equals.All(p => grown[p.A].Size == grown[p.B].Size || even[p.A].Size != even[p.B].Size) && Back(grown) is var off && off < least)
+            {
+                (best, least) = (grown, off);
             }
         }
 
-        return true;
+        return best;
+
+        // How far the farthest line of a card comes back from where it was. The icons are laid from the cards' lines on either screen.
+        int Back(AxisSpan[] grown)
+        {
+            var back = Solve(grown, pairs, meets, equals, [.. blocks.Select(b => new AxisBlock(b.Start, b.Size, 0, 0))], want.Back, Evenness.All, icons: false);
+            return Enumerable.Range(0, spans.Length).Where(i => !spans[i].IsIcon).Select(i => Math.Max(Math.Abs(back[i].Start - spans[i].Start), Math.Abs(back[i].End - spans[i].End))).DefaultIfEmpty(0).Max();
+        }
     }
 
-    /// <summary>Where position <paramref name="x"/> of <paramref name="from"/> is wanted on <paramref name="to"/>: scaled over the visible part, past it over the strip behind the taskbar, off the screen as far off as it was.</summary>
-    private static double Wanted(double x, ScaleAxis from, ScaleAxis to)
-        => x <= 0 || from.Area <= 0 ? x
-            : x <= from.Area ? x * to.Area / from.Area
-            : x <= from.Lines ? to.Area + ((x - from.Area) * (to.Lines - to.Area) / (from.Lines - from.Area))
-            : to.Lines + (x - from.Lines);
-
-    private static AxisSpan[] Solve(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, IReadOnlyList<AxisPair> meets, ScaleAxis from, ScaleAxis to, bool even)
+    /// <summary>[S-20892] [S-20906] What of equal widgets is kept equal: nothing, equal cards side by side, gaps and sizes anywhere too.</summary>
+    private enum Evenness
     {
+        None,
+        Neighbours,
+        All,
+    }
+
+    private static AxisSpan[] Solve(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, IReadOnlyList<AxisPair> meets, IReadOnlyList<AxisPair> equals, IReadOnlyList<AxisBlock> blocks, AxisWant want, Evenness evenness, bool icons = true, int wider = 0)
+    {
+        var (from, to) = (want.From, want.To);
+
         // The nodes: the screen's first line, each line a card has an edge on, each block of icons.
         var lines = spans.Where(s => !s.IsIcon).SelectMany(s => new[] { s.Start, s.End }).Distinct().Order().ToList();
         var lineNode = new Dictionary<int, int>(lines.Count);
@@ -103,27 +161,18 @@ internal static class AxisScale
             lineNode[line] = lineNode.Count + 1;
         }
 
-        var blocks = spans.Where(s => s.IsIcon).GroupBy(s => s.Block).Select(g => (g.Key, Start: g.Min(s => s.Start), End: g.Max(s => s.End))).ToList();
-        var blockNode = new Dictionary<int, (int Node, int Start)>(blocks.Count);
-        foreach (var block in blocks)
-        {
-            blockNode[block.Key] = (lines.Count + blockNode.Count + 1, block.Start);
-        }
-
-        (int Node, int Off) Start(AxisSpan s) => s.IsIcon ? (blockNode[s.Block].Node, s.Start - blockNode[s.Block].Start) : (lineNode[s.Start], 0);
-        (int Node, int Off) End(AxisSpan s) => s.IsIcon ? (blockNode[s.Block].Node, s.End - blockNode[s.Block].Start) : (lineNode[s.End], 0);
+        (int Node, int Off) Start(AxisSpan s) => s.IsIcon ? (lines.Count + 1 + s.Block, s.Start - blocks[s.Block].Start) : (lineNode[s.Start], 0);
+        (int Node, int Off) End(AxisSpan s) => s.IsIcon ? (lines.Count + 1 + s.Block, s.End - blocks[s.Block].Start) : (lineNode[s.End], 0);
 
         var wanted = new double[lines.Count + blocks.Count + 1];
         foreach (var line in lines)
         {
-            wanted[lineNode[line]] = Wanted(line, from, to);
+            wanted[lineNode[line]] = want.Of(line);
         }
 
-        foreach (var (key, start, end) in blocks)
+        for (var b = 0; b < blocks.Count; b++)
         {
-            // A block keeps its size: its place is a share of the room it can go in, so one at an edge stays at it.
-            var (room, there) = (from.Area - (end - start), to.Area - (end - start));
-            wanted[blockNode[key].Node] = start < 0 ? start : start <= room && room > 0 ? start * (double)Math.Max(0, there) / room : there + (start - room);
+            wanted[lines.Count + 1 + b] = GridSpace.Nearest(want.Of(blocks[b].Line)) + blocks[b].Off;
         }
 
         var held = new Constraints(wanted.Length);
@@ -139,43 +188,34 @@ internal static class AxisScale
             else if (line > 0 && line <= from.Lines)
             {
                 held.Least(0, node, 0);
-                held.Least(node, 0, -(line < from.Area ? to.Area : to.Lines));
+                if (line < from.Area)
+                {
+                    held.Least(node, 0, -to.Area);
+                }
             }
         }
 
-        foreach (var (key, start, end) in blocks)
+        for (var b = 0; icons && b < blocks.Count; b++)
         {
-            var node = blockNode[key].Node;
-            if (start >= 0)
+            if (blocks[b].Hangs)
             {
-                held.Least(0, node, 0);
+                continue;
             }
 
-            if (end <= from.Area)
-            {
-                held.Least(node, 0, end - start - to.Area);
-            }
-
-            if (start == 0)
-            {
-                held.Equal(0, node, 0);
-            }
-            else if (end == from.Area)
-            {
-                held.Equal(0, node, to.Area - (end - start));
-            }
+            held.Least(0, lines.Count + 1 + b, 0);
+            held.Least(lines.Count + 1 + b, 0, blocks[b].Size - to.Area);
         }
 
         foreach (var s in spans)
         {
-            if (s.Start < 0)
+            if (s is { IsIcon: false, Start: < 0 })
             {
-                held.Least(0, End(s).Node, Math.Min(s.End, Visible) - End(s).Off);
+                held.Least(0, End(s).Node, Math.Min(s.Size, Visible));
             }
 
-            if (s.End > from.Area)
+            if (!s.IsIcon && s.End > from.Area)
             {
-                held.Least(Start(s).Node, 0, Start(s).Off + Math.Min(from.Area - s.Start, Visible) - to.Area);
+                held.Least(Start(s).Node, 0, Math.Min(s.Size, Visible) - to.Area);
             }
         }
 
@@ -222,6 +262,11 @@ internal static class AxisScale
         foreach (var pair in pairs)
         {
             var (a, b) = (spans[pair.A], spans[pair.B]);
+            if (!icons && (a.IsIcon || b.IsIcon))
+            {
+                continue;
+            }
+
             var (u, v) = (End(a), Start(b));
             var by = u.Off - v.Off + (b.Start > a.End && !a.IsIcon && !b.IsIcon ? 1 : 0);
             if (u.Node == v.Node || (ordered && !a.IsIcon && !b.IsIcon && by == 0))
@@ -252,9 +297,16 @@ internal static class AxisScale
             held.Least(lineNode[a.Start], lineNode[b.End], 1);
         }
 
-        if (even)
+        // 6. [S-20905] The icons stand where they are laid, and the cards make room; where they cannot, as near as can be.
+        for (var b = 0; icons && b < blocks.Count; b++)
         {
-            Even(spans, pairs, held, wanted, (to.Area) / (double)Math.Max(1, from.Area), s => lineNode[s.Start], s => lineNode[s.End]);
+            var node = lineNode.GetValueOrDefault(blocks[b].Line);
+            _ = held.Equal(node, lines.Count + 1 + b, node == 0 ? GridSpace.Nearest(wanted[lines.Count + 1 + b]) : blocks[b].Off); // ignore: as near as can be then
+        }
+
+        if (evenness != Evenness.None)
+        {
+            Even(spans, pairs, equals, evenness, wider, held, wanted, s => lineNode[s.Start], s => lineNode[s.End]);
         }
 
         var at = held.Place(wanted);
@@ -266,11 +318,29 @@ internal static class AxisScale
     }
 
     /// <summary>
-    /// [S-20892] Equal gaps and equal sizes stay equal: each group (the widgets facing each other one gap apart, the cards of
-    /// one size) takes one size there, the nearest to the scaled one that can be, all of it or none.
+    /// [S-20906] Equal cards side by side stay equal wherever they can be: every row of them takes one size there, the nearest to
+    /// the scaled one that can be, and where a whole row cannot, each two of it that can. [S-20892] Then equal gaps (of the widgets facing each other)
+    /// and equal sizes anywhere, each group whole or not at all, where no line goes farther from its place for it than <see cref="Give"/>.
+    /// <paramref name="wider"/>: cells more (or fewer) than scaled a row takes, a size that may come back nearer ([S-20893]).
     /// </summary>
-    private static void Even(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, Constraints held, double[] wanted, double scale, Func<AxisSpan, int> start, Func<AxisSpan, int> end)
+    private static void Even(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, IReadOnlyList<AxisPair> equals, Evenness evenness, int wider, Constraints held, double[] wanted, Func<AxisSpan, int> start, Func<AxisSpan, int> end)
     {
+        foreach (var row in Rows(spans, equals))
+        {
+            if (!One(row))
+            {
+                foreach (var pair in equals.Where(p => row.Contains(p.A)))
+                {
+                    _ = One([pair.A, pair.B]); // ignore: these two cannot be equal there
+                }
+            }
+        }
+
+        if (evenness == Evenness.Neighbours)
+        {
+            return;
+        }
+
         var give = Math.Max(Give, held.Farthest(wanted));
         var gaps = pairs.Where(p => !spans[p.A].IsIcon && !spans[p.B].IsIcon)
             .Select(p => (Size: spans[p.B].Start - spans[p.A].End, From: end(spans[p.A]), To: start(spans[p.B])))
@@ -278,7 +348,7 @@ internal static class AxisScale
             .Distinct().GroupBy(g => g.Size).OrderBy(g => g.Key);
         foreach (var group in gaps)
         {
-            Take([.. group.Select(g => (g.From, g.To))], group.Key, 1);
+            _ = Take([.. group.Select(g => (g.From, g.To))], 1, Math.Clamp((int)give, 1, MostSteps), give); // ignore: they stay as they fell
         }
 
         var sizes = spans.Where(s => !s.IsIcon && !s.Fixed)
@@ -286,16 +356,24 @@ internal static class AxisScale
             .Distinct().GroupBy(s => s.Size).Where(g => g.Count() > 1).OrderByDescending(g => g.Count()).ThenBy(g => g.Key);
         foreach (var group in sizes)
         {
-            Take([.. group.Select(s => (s.From, s.To))], group.Key, group.Max(s => s.Least));
+            _ = Take([.. group.Select(s => (s.From, s.To))], group.Max(s => s.Least), Math.Clamp((int)give, 1, MostSteps), give); // ignore: they stay as they fell
         }
 
-        void Take(List<(int From, int To)> group, int size, int least)
+        bool One(IReadOnlyCollection<int> row)
         {
+            var size = spans[row.First()].Size;
+            return Take([.. row.Select(i => (start(spans[i]), end(spans[i]))).Distinct()], row.Max(i => Math.Max(1, Math.Min(spans[i].Least, size))), null, double.PositiveInfinity);
+        }
+
+        bool Take(List<(int From, int To)> group, int least, int? steps, double most)
+        {
+            // As large as they are wanted, on the whole.
+            var scaled = group.Average(g => wanted[g.To] - wanted[g.From]) + (double.IsPositiveInfinity(most) ? wider : 0);
             // The scaled size's nearest first, then ever farther from it: where icons push, one a few cells less is still one size.
-            var near = Math.Max(least, GridSpace.Nearest(size * scale));
-            var side = size * scale > near ? 1 : -1;
+            var near = Math.Max(least, GridSpace.Nearest(scaled));
+            var side = scaled > near ? 1 : -1;
             var next = 0;
-            foreach (var to in Enumerable.Range(0, 1 + (2 * Math.Clamp((int)give, 1, MostSteps))).Select(i => Math.Max(least, near + ((i + 1) / 2 * (i % 2 == 1 ? side : -side)))))
+            foreach (var to in Enumerable.Range(0, 1 + (2 * (steps ?? (int)scaled + 1))).Select(i => Math.Max(least, near + ((i + 1) / 2 * (i % 2 == 1 ? side : -side)))))
             {
                 if (to == next)
                 {
@@ -304,14 +382,36 @@ internal static class AxisScale
 
                 next = to;
                 var before = held.Save();
-                if (group.TrueForAll(g => held.Equal(g.From, g.To, to)) && held.Farthest(wanted) <= give + Lattice.Epsilon)
+                if (group.TrueForAll(g => held.Equal(g.From, g.To, to)) && (double.IsPositiveInfinity(most) || held.Farthest(wanted) <= most + Lattice.Epsilon))
                 {
-                    return;
+                    return true;
                 }
 
                 held.Restore(before);
             }
+
+            return false;
         }
+    }
+
+    /// <summary>The rows the pairs of <paramref name="equals"/> make: each card with every one it is paired with, over any number of them.</summary>
+    private static List<List<int>> Rows(AxisSpan[] spans, IReadOnlyList<AxisPair> equals)
+    {
+        var rows = new List<List<int>>();
+        foreach (var (a, b) in equals)
+        {
+            var (one, other) = (rows.Find(r => r.Contains(a)), rows.Find(r => r.Contains(b)));
+            if (one is not null && ReferenceEquals(one, other))
+            {
+                continue;
+            }
+
+            List<int> joined = [.. one ?? [a], .. other ?? [b]];
+            rows.RemoveAll(r => ReferenceEquals(r, one) || ReferenceEquals(r, other));
+            rows.Add(joined);
+        }
+
+        return [.. rows.OrderByDescending(r => r.Count).ThenBy(r => r.Min(i => spans[i].Start)).ThenBy(r => r.Min())];
     }
 
     /// <summary>

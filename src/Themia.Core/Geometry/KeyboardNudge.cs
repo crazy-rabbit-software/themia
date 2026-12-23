@@ -32,6 +32,29 @@ public static class KeyboardNudge
     }
 
     /// <summary>
+    /// [S-20909] One press on a display that shows its view scaled, where the place asked for may show as the box the widgets have already:
+    /// <paramref name="press"/> goes on, a step at a time from <paramref name="from"/>, until <paramref name="shown"/> of it is another than
+    /// <paramref name="now"/>, or nothing more can be pressed (the edge, the least or the greatest size).
+    /// </summary>
+    public static IReadOnlyList<FracRect> Until(IReadOnlyList<FracRect> from, IReadOnlyList<FracRect> now,
+        Func<IReadOnlyList<FracRect>, IReadOnlyList<FracRect>> press, Func<IReadOnlyList<FracRect>, IReadOnlyList<FracRect>> shown)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(press);
+        ArgumentNullException.ThrowIfNull(shown);
+        for (var at = from; ;)
+        {
+            var next = press(at);
+            if (next.SequenceEqual(at) || !shown(next).SequenceEqual(now))
+            {
+                return next;
+            }
+
+            at = next;
+        }
+    }
+
+    /// <summary>
     /// [S-1970] Move a block of rects one press. The block keeps its shape, on the grid ([S-06]).
     /// </summary>
     public static List<FracRect> Move(IReadOnlyList<FracRect> rects, NudgeDirection direction, NudgeStep step, ScreenMetrics screen)

@@ -173,7 +173,7 @@ public sealed partial class ScaledArrangementsTests
             world.Scaled.Open(world.State, world.Surfaces);
             world.State.ApplyPlacement(plan, world.View.Id, v => world.Scaled.Edit(world.State, v, world.Surfaces[0]));
             world.Settle();
-            world.Scaled.Close(world.State);
+            world.Scaled.Close(world.State, world.Surfaces, edits: true);
             world.Refresh();
 
             Assert.True(settled.Search.Done, $"run {run}: the landing asked another");
