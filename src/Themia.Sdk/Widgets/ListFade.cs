@@ -34,8 +34,8 @@ public static class ListFade
             return 1;
         }
 
-        // [S-20852] A sliver of a row says nothing and looks like dirt on the card's edge: it is not drawn, its room stays free.
-        if (rowBottom > viewBottom && viewBottom - rowTop is > 0 and var shows && shows <= ((rowBottom - rowTop) / 3) + LayoutMath.Tolerance)
+        // [S-20852] A sliver of a row ([S-20795], the one rule for it) says nothing and looks like dirt on the card's edge: it is not drawn, its room stays free.
+        if (rowBottom > viewBottom && viewBottom > rowTop && ItemSize.IsSliver(viewBottom - rowTop, rowBottom - rowTop))
         {
             return 0;
         }

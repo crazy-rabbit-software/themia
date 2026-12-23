@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using Themia.Core.Accounts;
 using Themia.Core.Geometry;
@@ -5,6 +6,7 @@ using Themia.Core.Mail;
 using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
+using Themia.Tests;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -101,5 +103,28 @@ public sealed class MailDriveLayoutTests
 
         Assert.True(ListFade.MoreBelow(200, 400));
         Assert.False(ListFade.MoreBelow(400.2, 400));
+    }
+
+    [Fact]
+    public void S20852_the_fade_hides_exactly_what_the_one_rule_calls_a_sliver()
+    {
+        foreach (var length in new[] { 28.0, 30, 44, 60, 90, 150 })
+        {
+            for (var shows = 0.25; shows < length; shows += 0.25)
+            {
+                Assert.Equal(ItemSize.IsSliver(shows, length), ListFade.Opacity(100, 100 + length, 100 + shows, moreBelow: true) == 0);
+            }
+        }
+    }
+
+    [Fact]
+    public void S20852_no_second_threshold_for_a_sliver_stands_in_the_source()
+    {
+        var found = RepoFiles.CSharp(RepoFiles.Src)
+            .Where(file => Path.GetFileName(file) != "ItemSize.cs" && Regex.IsMatch(File.ReadAllText(file), @"/ 3(?:\.0)?\)* \+ LayoutMath\.Tolerance"))
+            .Select(Path.GetFileName)
+            .ToList();
+        Assert.True(found.Count == 0, $"ask ItemSize.IsSliver ([S-20795]): {string.Join(", ", found)}");
+        Assert.Matches(@"/ 3\) \+ LayoutMath\.Tolerance", File.ReadAllText(Path.Combine(RepoFiles.Src, "Themia.Sdk", "Widgets", "ItemSize.cs")));
     }
 }
