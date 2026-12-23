@@ -230,13 +230,11 @@ is one project marked `[assembly: ThemiaWidgetFamily]` that declares each kind w
 config ([S-6901]); the file lists (`folder`, `recentFiles`, `fileQuery`) are one family with one view over a source each
 (`FolderView` over `FileListSource`, what a kind may do in `FileListConfig.Use`, [S-20250]); a kind being tried out has the trait
 `Experimental`, which the gallery and its page say ([S-20280]); a family's kinds share one add-page family (`AddFolderId`, `AddTree`). Every one-reading widget is a
-**single metric**, one item of the item bases (SPEC METRICS, [S-19400]..[S-19404], [S-14602]..[S-14607]; WR-89): its kinds
-as data (`MetricKind`, its gauge range where an arc means something, `MetricKind.Gauge`), a `MetricModule` each, its one Style
-picker (`MetricStyle`: Thin row by default, Row, Tile; Graph behind and Graph below on a kind with a series; Gauge on a kind
-with a range), its sizing the base's own (`MetricRules.Sizing`, never one of its own), the read mapped to the base's record
-(`MetricRules.Item`, `.Graph`, `.Gauge`) and drawn by the one thin view `MetricView`, which builds its style's base view and lays
-nothing out; the trend None or Arrow (the value block's arrow, [S-19405]); the graph's chart type `IChartLooks` sets
-([S-14703]); one item that lights and opens its kind's source (`MetricKind.Opens`, [S-14706]); a system family's facts
+**single metric**, one card laid by one plan (SPEC METRICS, [S-21960]..[S-21974]; docs/WIDGET-KIT.md 20.11): its kinds
+as data (`MetricKind`), a `MetricModule` each, the read given as a `FactCard` record, `FactCardPlan` saying what of it stands in a box
+and the one view `MetricView` drawing it; no style but Card, and Gauge on a drive's used and free and a battery's health alone
+(`IMetricStyle`); every judging word and its colour from the one table `FactLevels`; one item that lights and opens its
+kind's source (`MetricKind.Opens`, [S-14706]); a system family's facts
 through `SystemMetricPart` on `SystemMetricView`; never a widget of picked facts again, and no readout scaled to its card. Every widget whose face is a line of text (the user's own
 words, the Text widget, `text`) is a **text kind** on one base the same way (SPEC TEXTS, [S-14930]..[S-14936]): `TextKind` data,
 a `TextModule` each, the one face `TextView` (one block scaled as one at the content alignment, its line cut at the card's
@@ -334,7 +332,9 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   the card** ([S-14410]): no Size line, no Rows or count setting for identical items ([S-19929], [S-20070]), no stored count
   ([S-14502]); what the items are (which facts, a chart's span) stays a setting.
   Scale a block as one with `ReadingFit`/`BlockLayout`/`ScaleBox` ([S-12808], [S-12809]), a base's own face with its form's
-  scale; rows and fills run to the card's edge, text keeps the item's inset. Review a kind on `--sizes matrix` ([S-20606]).
+  scale; rows and fills run to the card's edge, text keeps the item's inset. **A kind that is not a list never scales
+  its face up to fill its card** (owner 2026-12-23, WR-170, WR-171): type and icons stand on steps, a larger box adds facts and what is left
+  stays empty (docs/WIDGET-KIT.md 20.2, 20.3). Review a kind on `--sizes matrix` ([S-20606]).
 - **No card header** ([S-12480], [S-12481]; owner 2026-11-16): a card draws its view and nothing over it,
   no title row, at any size. A title is the **Header** widget (`src/Widgets/Themia.Widget.Header`, [S-9600]),
   placed like any widget; every ready-made group starts with one ([S-12485]). What a header
@@ -342,19 +342,23 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   content's top end, tools as a `ToolLine` (the content's first row, counted in the sizing), whole-widget
   commands on the card menu. Never add a header-like row, title or `SetHeaderTitle`-style hook back. The one exception (owner
   2026-12-17, WR-108; 2026-12-22: "all the lists … should get the header"): the **head base** (`Bases/Head`, SPEC [S-18800]..[S-20304]) is every list
-  kind's, and Notes, Calendar and Scratchpad draw it too; no other kind gets it. A kind's config is `IHeaded`, its view hands its body to the one container
+  kind's, and Notes, Calendar and Scratchpad draw it too; the system meters have it (WR-172), and a kind that is a panel of several facts may
+  (docs/WIDGET-KIT.md 20.2, D7); a single small fact never. A kind's config is `IHeaded`, its view hands its body to the one container
   `HeadFrame` and never places a head; the three settings are the head's own, on the Layout tab, for every kind alike: Title bar (Top, Bottom,
   Hidden), Roll up on click (off but for a fence), Open on hover. Rolled up it shows an overview (icons or a number); its search is the kind's choice
   (`Head.Searchable`).
   **No context in a widget, no extra band** ([S-12800]..[S-12803]; owner 2026-11-17): a widget never names
   what a Header over its group says once (place, account, device or host, a list's or feed's name, its own kind's
-  name, "Last 7 days"; a list's head alone names the list, its body never again; the Header holds the shared place, `showsPlace`); what a reading is, its kind's glyph
-  leading it says (meters, graphs). Content stands one inset from every edge and reaches it: the card gives
+  name, "Last 7 days"; a list's head alone names the list, its body never again; the Header holds the shared place, `showsPlace`); what a reading is, its
+  name says once, in the title bar or the body, never a kind's glyph beside it (WR-170). Content stands one inset from every edge and reaches it: the card gives
   the top, the view the sides and foot. **A join is chrome, never layout** ([S-12483]; owner, 2026-11-17): a
   widget's content is laid out the same joined or alone; no view hears of its joins (no join hook, `CardContent`).
-  A one-readout face (clock, date, the timers) is planned on the family's one-readout step (no Size setting, [S-2449]
-  retired) and scaled up and down as one to fill its card ([S-12804], [S-12833]);
+  A one-readout face (clock, date, the timers) stands on a type step its box picks, never scaled to fill its card (no Size setting,
+  [S-2449] retired; docs/WIDGET-KIT.md 20.2, D2);
   the date is the Date widget's, never the clock's ([S-12805]); a quick toggle has no real minimum ([S-12806]).
+- **Design rules, not bases** (owner 2026-12-23, WR-170..WR-174; docs/WIDGET-KIT.md 20): what stands inside a card follows the design rules
+  there; a kind that is not a list has a layout of its own, one pure rule with a view that draws it, on the shared frames (20.12)
+  where one fits. The bases below hold for the lists, for the message base, and for a kind not yet moved; never put a new single item on one.
 - **Bases** (docs/WIDGET-RULES.md WR-25..WR-39; SPEC "The item bases (BASES)", [S-18640]..[S-18646], the gauge
   [S-17860]..[S-17862], its segments [S-18660]..[S-18662]): a base is one item's layout with optional parts, code of its own in the SDK
   (`Themia.Sdk/Bases/<Base>` pure and tested, `Themia.Sdk.WinUI/Bases/<Base>` its view; the item base's machinery in
@@ -423,7 +427,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   `IStyled` over its own `<Kind>Style` enum (`[JsonConverter(typeof(StyleJsonConverter<…>))]`, property
   `Style`, default first, copied in `Clone`); its labels go in a `Locales/styles-<kind>/` area. The
   registry, the strip's Style choice, load repair and `--style` find it on their own:
-  no shared line to edit. An existing look option becomes the style, never a second setting.
+  no shared line to edit. An existing look option becomes the style, never a second setting. A style exists only where it shows the
+  data differently (WR-173): a kind of one design has none, and a cut one names its successor (`IRetiredStyles<T>`, [S-21330]; docs/WIDGET-KIT.md 20.8).
 - **One colour picker, Karpo's** ([S-1549], [S-1574]..[S-1577]). A colour is a menu's one colour row
   (`menu.Colour`, a Core `SettingsColour`; `ColorChoice` behind it): Default and the recent colours, two
   lines of presets, the mixer (spectrum, hue, a fill's opacity), the hex box (a colour may be typed there,
