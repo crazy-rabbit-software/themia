@@ -68,7 +68,7 @@ public sealed record AnswerSheet
     /// <summary>The sentence under a title bar that names the subject; none: the same.</summary>
     public IReadOnlyList<AnswerText>? BarAnswer { get; init; }
 
-    /// <summary>The sentence in a block with no bar narrower than its figure needs; none: the same.</summary>
+    /// <summary>The sentence in a block with no bar narrower than its figure needs, and beside a figure that leaves no room for the longer words; none: the same.</summary>
     public IReadOnlyList<AnswerText>? NarrowAnswer { get; init; }
 
     /// <summary>The line under the sentence.</summary>
@@ -76,7 +76,11 @@ public sealed record AnswerSheet
 
     public IReadOnlyList<AnswerText>? BarLine { get; init; }
 
+    /// <summary>[S-21182] The line under the short sentence: what that leaves out, first its end ("Until tonight").</summary>
     public IReadOnlyList<AnswerText>? NarrowLine { get; init; }
+
+    /// <summary>[S-21185] The line over rows of facts, by the ones that stand under it (the first column's), so it never says what one of them says; none: the same.</summary>
+    public Func<IReadOnlyList<FactRow>, IReadOnlyList<AnswerText>>? LineOver { get; init; }
 
     public IReadOnlyList<AnswerText>? RowLine { get; init; }
 
@@ -101,7 +105,7 @@ public sealed record AnswerSheet
 
     public bool NoStripFigure { get; init; }
 
-    /// <summary>A row's figure where it is another.</summary>
+    /// <summary>A row's figure where it is another; a strip with room to spare writes it too.</summary>
     public AnswerText? RowFigure { get; init; }
 
     /// <summary>A mark the kind draws at a row's end (small bars, a band): under the row's figure where one is given, else in the figure's place.</summary>

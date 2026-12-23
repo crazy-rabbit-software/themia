@@ -284,6 +284,107 @@ public sealed class AnswerPlanTests
         Assert.Single(hidden.Pieces, p => p.Part == AnswerPart.Stale);
     }
 
+    private static readonly AnswerSheet Kept = new()
+    {
+        Answer = ["Air is poor until tonight"],
+        AnswerElse = ["Poor"],
+        NarrowAnswer = ["Air is poor"],
+        NarrowLine = ["Until tonight"],
+        Line = ["Birch pollen high"],
+        Figure = "72",
+        FigureLine = "EU index",
+        RowFigure = "72 EU index",
+        RowMark = (80, 4),
+        KeepsFigure = true,
+        Graph = true,
+    };
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21182_the_end_of_the_sentence_never_goes_while_the_figure_stays(bool bar)
+    {
+        var shortened = 0;
+        for (var width = 160; width <= 800; width += 5)
+        {
+            foreach (var height in new[] { 60, 100, 130, 200, 400 })
+            {
+                var words = AnswerPlan.Lay(Kept, new AnswerBox(width, height, bar && height >= 130 ? 30 : 0), Measure).Pieces.Where(p => p.Text is not null).Select(p => p.Text!.Words).ToList();
+                if (words.Any(w => w is "72" or "72 EU index"))
+                {
+                    Assert.True(words.Any(w => w.Contains("ntil tonight", StringComparison.Ordinal)), $"{width}x{height}: {string.Join(" / ", words)}");
+                    shortened += words.Contains("Until tonight") ? 1 : 0;
+                }
+
+                // With no bar the short form names its subject wherever that fits.
+                Assert.True(words.Any(w => w.StartsWith("Air is poor", StringComparison.Ordinal)) || (bar && height >= 130), $"{width}x{height}: {string.Join(" / ", words)}");
+            }
+        }
+
+        Assert.True(shortened > 10);
+    }
+
+    [Fact]
+    public void S21185_the_line_is_asked_with_the_rows_that_stand_under_it()
+    {
+        var asked = new List<string>();
+        var sheet = Full with
+        {
+            LineOver = rows =>
+            {
+                asked = [.. rows.Select(r => r.Name)];
+                return [asked.Contains("Fact 2") ? "Then dry" : "Fact 2 said"];
+            },
+        };
+        for (var height = 130; height <= 500; height += 10)
+        {
+            var plan = Lay(300, height, sheet);
+            var shown = plan.Pieces.Where(p => p.Part == AnswerPart.Facts).Take(1).SelectMany(p => p.Facts).Select(f => f.Name).ToList();
+            Assert.Equal(shown, asked);
+            Assert.Contains(plan.Pieces, p => p.Text?.Words == (shown.Contains("Fact 2") ? "Then dry" : "Fact 2 said"));
+        }
+
+        Assert.Contains(Lay(300, 100, sheet).Pieces, p => p.Text?.Words == "Rain from 11 AM, feels 8°" || p.Text?.Words == "Rain from 11 AM");
+    }
+
+    [Fact]
+    public void S21181_a_strip_writes_the_figure_bare_only_where_nothing_else_fits()
+    {
+        string? At(double width) => Lay(width, 30, Kept).Pieces.Select(p => p.Text!.Words).SingleOrDefault(w => w.StartsWith("72", StringComparison.Ordinal));
+
+        Assert.Equal("72", At(250));
+        Assert.Equal("72 EU index", At(600));
+        for (var width = 160; width < 800; width += 5)
+        {
+            Assert.True(At(width) != "72 EU index" || At(width + 5) == "72 EU index", $"{width}");
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21186_the_mark_of_an_old_reading_never_moves_the_figure(bool keeps)
+    {
+        var fresh = Full with { AnswerElse = ["9°"], KeepsFigure = keeps };
+        var old = fresh with { Stale = "From 8:12 AM" };
+        var seen = 0;
+        for (var width = 160; width <= 800; width += 10)
+        {
+            for (var height = 100; height <= 300; height += 10)
+            {
+                var box = new AnswerBox(width, height);
+                AnswerPiece? Figure(AnswerSheet sheet) => AnswerPlan.Lay(sheet, box, Measure).Pieces.SingleOrDefault(p => p.Text == Full.Figure);
+                if (Figure(fresh) is { } was)
+                {
+                    seen++;
+                    Assert.Equal(was, Figure(old));
+                }
+            }
+        }
+
+        Assert.True(seen > 100);
+    }
+
     [Fact]
     public void S21187_nothing_held_says_two_dashes_and_why_and_nothing_else()
     {
