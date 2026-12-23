@@ -37,25 +37,18 @@ public sealed class OfficeRecipesTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(Recipes))]
-    public void S12485_the_first_atom_is_the_group_s_header_widget_and_no_other(string id)
-    {
-        var recipe = ReadyMadeGroups.Find(id)!;
-        Assert.Equal("header", recipe.Widgets[0].Kind);
-        Assert.DoesNotContain(recipe.Widgets.Skip(1), w => w.Kind == "header");
-    }
-
     [Fact]
     public void S11520_screen_time_is_the_day_over_a_week_of_apps_in_one_column()
     {
         var recipe = ReadyMadeGroups.Find("screenTime")!;
-        Assert.Equal(["header", "screenTime", "screenTimeApps"], recipe.Widgets.Select(w => w.Kind));
+
+        // [S-21303] No header: the first card's own title bar says the group's name.
+        Assert.Equal(["screenTime", "screenTimeApps"], recipe.Widgets.Select(w => w.Kind));
         Assert.Single(recipe.Widgets.Select(w => w.Box.Width).Distinct());
         Assert.Equal(AddFolderId.System, recipe.Home);
 
         // [S-7400] The apps are their own kind (WR-85), over the week.
-        var apps = (Themia.Widget.ScreenTimeApps.ScreenTimeAppsConfig)StateJson.Merged(WidgetConfig.CreateDefault(new WidgetId("screenTimeApps")), recipe.Widgets[2].Config ?? "{}")!;
+        var apps = (Themia.Widget.ScreenTimeApps.ScreenTimeAppsConfig)StateJson.Merged(WidgetConfig.CreateDefault(new WidgetId("screenTimeApps")), recipe.Widgets[1].Config ?? "{}")!;
         Assert.Equal(ScreenTimePeriod.Week, apps.Period);
     }
 }

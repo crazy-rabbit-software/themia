@@ -6,6 +6,7 @@ using Themia.Core.Scenes;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -193,23 +194,27 @@ public sealed class ReadyMadeGroupsTests
 
     [Theory]
     [MemberData(nameof(Recipes))]
-    public void S12485_every_ready_made_group_starts_with_its_header_widget(string id)
+    public void S12485_every_ready_made_group_starts_with_its_header_widget_or_a_member_that_says_its_name(string id)
     {
         var recipe = Of(id);
         var header = recipe.Widgets[0];
         var bounds = recipe.Bounds;
+        var title = ShorterTitles.TryGetValue(id, out var shorter) ? shorter : recipe.Name;
+        if (header.Kind != "header")
+        {
+            // [S-21303] None only where a member's own bar says the title.
+            Assert.Contains(title.Text(), BarTitles(ReadyMadeGroups.Build(recipe, Screen)!));
+            return;
+        }
 
-        // Across the group's top, HeaderHeight tall; no other Header in it.
+        // Across the group's top; no other Header in it.
         Assert.Equal("header", header.Kind);
-        Assert.Equal(new ReadyMadeBox(bounds.X, bounds.Y, bounds.Width, ReadyMadeGroups.HeaderHeight), header.Box);
-        Assert.Equal(36, ReadyMadeGroups.HeaderHeight);
+        Assert.Equal(new ReadyMadeBox(bounds.X, bounds.Y, bounds.Width, header.Box.Height), header.Box);
         Assert.DoesNotContain(recipe.Widgets.Skip(1), w => w.Kind == "header");
 
-        // Its fragment: the recipe's title (or the shorter one) in the language now, and the recipe's glyph.
-        var title = ShorterTitles.TryGetValue(id, out var shorter) ? shorter : recipe.Name;
+        // Its fragment: the recipe's title (or the shorter one) in the language now, and nothing else.
         using var fragment = JsonDocument.Parse(header.Fragment!);
-        Assert.Equal(title.Text(), fragment.RootElement.GetProperty("text").GetString());
-        Assert.Equal(recipe.Glyph, fragment.RootElement.GetProperty("glyph").GetString());
+        Assert.Equal(title.Text(), Assert.Single(fragment.RootElement.EnumerateObject()).Value.GetString());
 
         // Every member stands under it, and something meets its foot all along: the group is one panel under its header.
         Assert.All(recipe.Widgets.Skip(1), w => Assert.True(w.Box.Y >= header.Box.Bottom, $"{id}: {w.Kind} stands over the header"));
@@ -222,9 +227,44 @@ public sealed class ReadyMadeGroupsTests
     public void S12485_a_placed_group_s_header_carries_the_title_in_its_config(string id)
     {
         var widgets = ReadyMadeGroups.Build(Of(id), Screen)!;
-        var header = Assert.IsType<Themia.Widget.Header.HeaderConfig>(widgets[0].Config);
+        if (widgets[0].Config is not Themia.Widget.Header.HeaderConfig header)
+        {
+            return;
+        }
+
         Assert.False(string.IsNullOrWhiteSpace(header.Text));
-        Assert.Equal(Of(id).Glyph, header.Glyph);
+        Assert.Equal(string.Empty, header.Glyph);
+    }
+
+    /// <summary>The titles the members' own bars say, and whether any has one.</summary>
+    private static List<string> BarTitles(IEnumerable<WidgetInstance> widgets)
+        => [.. widgets.Where(w => w.Config is IHeaded { Head.Place: not HeadPlace.Hidden }).Select(w => ModuleCatalog.Of(w.Kind).Label.Text())];
+
+    /// <summary>[S-21303] A name is written once: no Header says what a member's own bar says, and it is a bar only where no member has one.</summary>
+    [Theory]
+    [MemberData(nameof(Recipes))]
+    public void S21303_a_group_s_header_never_repeats_a_member_s_title_nor_stands_as_a_bar_over_a_bar(string id)
+    {
+        var widgets = ReadyMadeGroups.Build(Of(id), Screen)!;
+        if (widgets[0].Config is not Themia.Widget.Header.HeaderConfig header)
+        {
+            return;
+        }
+
+        var bars = BarTitles(widgets.Skip(1));
+        Assert.DoesNotContain(header.Text, bars);
+        Assert.Equal(bars.Count > 0 ? HeaderArrangement.Heading : HeaderArrangement.Bar, Of(id).Widgets[0].Box.Height);
+    }
+
+    [Fact]
+    public void S21303_the_first_run_desktop_places_no_header_that_repeats_a_widget_s_title()
+    {
+        foreach (var seeds in new[] { FirstRunDesktop.Home, FirstRunDesktop.Work })
+        {
+            var widgets = seeds.Select(s => FirstRunDesktop.Build(s)!).ToList();
+            var titles = BarTitles(widgets);
+            Assert.All(widgets.Select(w => w.Config).OfType<Themia.Widget.Header.HeaderConfig>(), h => Assert.DoesNotContain(h.Text, titles));
+        }
     }
 
     [Theory]
@@ -234,7 +274,11 @@ public sealed class ReadyMadeGroupsTests
         // [S-12801] The members name no place; the header over them holds the group's place ([S-11753]) and names it
         // once it is set with them, never before (no switch of its own, owner 2026-11-19).
         var widgets = ReadyMadeGroups.Build(Of(id), Screen)!;
-        var header = Assert.IsType<Themia.Widget.Header.HeaderConfig>(widgets[0].Config);
+        if (widgets[0].Config is not Themia.Widget.Header.HeaderConfig header)
+        {
+            return;
+        }
+
         Assert.IsAssignableFrom<IPlaced>(header);
         Assert.Null(header.PlaceLabel);
     }
