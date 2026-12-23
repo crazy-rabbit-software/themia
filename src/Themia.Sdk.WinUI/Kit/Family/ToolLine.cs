@@ -188,11 +188,20 @@ public sealed partial class ToolLine : Grid, IInked
         }
     }
 
-    /// <summary>A tool with nothing to do now: its glyph in the disabled role (else <paramref name="rest"/>), a tap ignored.</summary>
+    /// <summary>
+    /// [S-20513] A tool with nothing to do now: its glyph in the disabled role (else <paramref name="rest"/>), a tap ignored and no
+    /// fill under the pointer (WR-92).
+    /// </summary>
     public static void SetEnabled(Border tool, bool enabled, ColourRole rest = ColourRole.TextPrimary)
     {
         ArgumentNullException.ThrowIfNull(tool);
         tool.Tag = enabled;
+        if (!enabled)
+        {
+            // It may be under the pointer: the last page's arrow was just pressed.
+            Rest(tool, ColourRole.Clear);
+        }
+
         if (tool.Child is FontIcon glyph)
         {
             glyph.Foreground = Family.Brush(enabled ? rest : ColourRole.TextDisabled);
@@ -209,6 +218,9 @@ public sealed partial class ToolLine : Grid, IInked
 
     private static bool IsOn(Border tool) => ReferenceEquals(tool.Background, Family.Brush(ColourRole.Accent));
 
+    /// <summary>Whether a tap on the tool does anything now (<see cref="SetEnabled"/>).</summary>
+    private static bool Acts(Border tool) => tool.Tag is not false;
+
     private static void Rest(Border tool, ColourRole role)
     {
         if (!IsOn(tool))
@@ -221,14 +233,14 @@ public sealed partial class ToolLine : Grid, IInked
     private static void Acts(Border element, string tooltip, Action run)
     {
         Retip(element, tooltip);
-        element.PointerEntered += (_, _) => Rest(element, ColourRole.Subtle);
+        element.PointerEntered += (_, _) => Rest(element, Acts(element) ? ColourRole.Subtle : ColourRole.Clear);
         element.PointerExited += (_, _) => Rest(element, ColourRole.Clear);
         element.PointerCanceled += (_, _) => Rest(element, ColourRole.Clear);
-        element.PointerPressed += (_, _) => Rest(element, ColourRole.SubtlePressed);
+        element.PointerPressed += (_, _) => Rest(element, Acts(element) ? ColourRole.SubtlePressed : ColourRole.Clear);
         element.Tapped += (_, args) =>
         {
             args.Handled = true;
-            if (element.Tag is not false)
+            if (Acts(element))
             {
                 run();
             }

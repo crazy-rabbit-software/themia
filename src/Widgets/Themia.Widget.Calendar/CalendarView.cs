@@ -629,14 +629,19 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     }
 
     /// <summary>
-    /// [S-569] [S-20231] Back and forward in the head: a period's always, the agenda's and a search's while there is more than
-    /// one page.
+    /// [S-569] [S-20231] Back and forward in the head, there at every size of the card whatever its pages (WR-18), each
+    /// disabled where it has nowhere to step.
     /// </summary>
     private void ShowNavigation(bool ready)
     {
-        var pages = ready && (Finding ? _foundPages > 1 : Layout != CalendarStyle.Agenda || _agendaPages > 1);
-        _paging.Want(_back, pages);
-        _paging.Want(_forward, pages);
+        _paging.Want(_back, ready);
+        _paging.Want(_forward, ready);
+
+        var steps = Finding ? CalendarPaging.Pages(_foundPage, _foundPages)
+            : Layout == CalendarStyle.Agenda ? CalendarPaging.Pages(_agendaPage, _agendaPages)
+            : CalendarPaging.Periods;
+        ToolLine.SetEnabled(_back, steps.Back, ColourRole.TextSecondary);
+        ToolLine.SetEnabled(_forward, steps.Forward, ColourRole.TextSecondary);
     }
 
     /// <summary>The head as the config has it now; [S-20294] with it hidden the rows' list takes the status.</summary>
