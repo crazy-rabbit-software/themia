@@ -49,7 +49,7 @@ internal static class SwitchField
         else
         {
             track = ShellBrush.Of(enabled ? ShellRole.SwitchTrack : ShellRole.SwitchTrackDisabled);
-            stroke = ShellBrush.Of(enabled ? ShellRole.SwitchRim : ShellRole.SwitchRimDisabled);
+            stroke = enabled ? Family.Brush(ColourRole.ControlStrongStroke) : ShellBrush.Of(ShellRole.SwitchRimDisabled);
             knob = Family.Brush(enabled ? ColourRole.TextSecondary : ColourRole.TextDisabled);
         }
 

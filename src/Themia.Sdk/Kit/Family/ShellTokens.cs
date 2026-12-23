@@ -642,12 +642,10 @@ public enum ShellRole
     /// <summary>A control's stroke pointed at (a swatch).</summary>
     ControlStrokeHover,
 
-    /// <summary>A drawn switch that is off: its track and rim, and greyed.</summary>
+    /// <summary>A drawn switch that is off: its track, and greyed with its rim (its rim is <see cref="ColourRole.ControlStrongStroke"/>).</summary>
     SwitchTrack,
 
     SwitchTrackDisabled,
-
-    SwitchRim,
 
     SwitchRimDisabled,
 
@@ -680,7 +678,6 @@ public static class ShellRoles
         [ShellRole.ControlStrokeHover] = "ControlStrokeColorSecondaryBrush",
         [ShellRole.SwitchTrack] = "ControlAltFillColorSecondaryBrush",
         [ShellRole.SwitchTrackDisabled] = "ControlAltFillColorDisabledBrush",
-        [ShellRole.SwitchRim] = "ControlStrongStrokeColorDefaultBrush",
         [ShellRole.SwitchRimDisabled] = "ControlStrongStrokeColorDisabledBrush",
         [ShellRole.StrongFill] = "ControlStrongFillColorDefaultBrush",
         [ShellRole.CardSecondary] = "CardBackgroundFillColorSecondaryBrush",
