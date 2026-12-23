@@ -17820,6 +17820,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   playing's, [S-20874]) says how much of the card the item takes: its height over or under the picture, or its width
   **beside** it (`PictureItemAt.Beside`, a strip's). In that room the item is a lone row, in the form and at the scale it
   holds ([S-20604]; `PictureFoot`). Tests `PictureBaseTests.S20873_`.
+- **[S-20883]** **A slider's thumb is whole at both ends** (`ControlsBlock.RowSlider`): its ring stands 2 outside the thumb and was cut
+  flat at 0 and at the end by the slider's own edge, which now stands 2 further out; the rail stays where it was.
 - **[S-18717]** **The base alone** (Debug): `--render picture-base <out.png> [--theme light|dark]` draws the picture base in
   each combination (the picture only; the chip; the item over in the thin row and in the row; the item under; a hover item
   shown and hidden) at its least, a middle and a large size, each a card in the card's ground and corners

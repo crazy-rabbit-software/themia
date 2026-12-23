@@ -50,6 +50,9 @@ public static class ControlsRules
     /// </summary>
     public const double SliderThumb = 22;
 
+    /// <summary>[S-20883] How far the thumb's ring stands outside the thumb.</summary>
+    public const double SliderRing = 2;
+
     /// <summary>[S-17184] A slider's rail: 4 thick, the template's (<c>SliderTrackThemeHeight</c>).</summary>
     public const double Rail = 4;
 

@@ -197,6 +197,11 @@ public sealed partial class ControlsBlock : Grid
         slider.Resources["SliderHorizontalHeight"] = ControlsRules.SliderThumb;
         slider.Resources["SliderPreContentMargin"] = room;
         slider.Resources["SliderPostContentMargin"] = room;
+
+        // [S-20883] The thumb's ring stands 2 outside it: at either end of the track it was cut flat at the slider's own edge. The
+        // edge stands that much further out, the rail where it was.
+        slider.Padding = new Thickness(ControlsRules.SliderRing, 0, ControlsRules.SliderRing, 0);
+        slider.Margin = new Thickness(-ControlsRules.SliderRing, 0, -ControlsRules.SliderRing, 0);
         return slider;
     }
 
