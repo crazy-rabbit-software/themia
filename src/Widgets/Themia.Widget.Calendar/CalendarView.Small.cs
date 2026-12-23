@@ -23,7 +23,7 @@ internal sealed partial class CalendarView
     private void MarkAt(double x, double y, double width)
     {
         // The status hangs from the view's top, the card's inset under the card's edge; the frame hides it on a card without a head.
-        KitStatus.Quiet(_frame, false);
+        KitStatus.Holds(_frame, true);
         _status.StandAt(y - FamilySpace.ContentTop, width - x - KitStatus.Side);
         _status.Show(_problems, busy: false, Screen.OffersAccounts);
     }
