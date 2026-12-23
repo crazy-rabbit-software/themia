@@ -146,8 +146,10 @@ public sealed class ForecastCurveTests
             last = plan.Form;
             if (plan.Form != ForecastCurveForm.Today)
             {
-                // The parts and the chart fill the slot to its inset, the lines never flatter than their least.
-                Assert.Equal(height - 12, ForecastCurve.Parts(plan.Precipitation, plan.Icon) + plan.ChartHeight, 6);
+                // The parts and the chart fill the slot to its inset, the chart no higher than the card is wide (S-20748), the lines
+                // never flatter than their least.
+                var parts = ForecastCurve.Parts(plan.Precipitation, plan.Icon);
+                Assert.Equal(Math.Min(height - 12, parts + 300 + ForecastCurve.Figures), parts + plan.ChartHeight, 6);
                 Assert.True(plan.Bottom - plan.Top >= ForecastCurve.LinesLeast - FamilyShape.Stroke, $"{height}: {plan}");
             }
         }
