@@ -1,7 +1,6 @@
 using Themia.Core.Model;
-using Themia.Core.Widgets;
 
-namespace Themia.Widget.AirQuality;
+namespace Themia.Core.Widgets;
 
 /// <summary>[S-21231] How a moment is named: a clock time, or the part of the day it falls in.</summary>
 public enum AirDayPart
