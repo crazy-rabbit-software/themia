@@ -17322,6 +17322,10 @@ every list, one height a size: a larger size buys lines, never size. What stands
   click, the hover, the keys, the fade and the heights.
 - **[S-21617]** **Stepping through a list** (`ItemList.Top`, `CanGoBack`, `CanGoOn`, `GoTo`, `Scrolled`): a kind with a page control scrolls the list to an item, its heading
   at the card's top.
+- **[S-21618]** **An item with a slider** (the mixer): on one line (Compact) the name in a column as wide as the longest name shown, at most 40 % of the row, from
+  380 the word for its state in a column of its own (48), the slider in the rest, 12 between them, so every row's slider starts and ends at one place; under
+  260 the name in Caption over a bar with the level, no slider. In Regular the state stands at the slider's right end on the name's line. Its button is 22
+  square. A slider's colour is a role (`ItemSlider.Role`): a muted app's is quiet.
 - **[S-21612]** **A context before the end** (`ItemLines.Before`: "Contoso Chat · 3m"): on line 1 from 240 wide, whole or not at all, gone where the
   name would keep less than 96, and in a card of 600 and more where the item says it under its name. The end is never cut for it.
 - **[S-21613]** **A reading's arrow** (`ItemEnd.Arrow`) stands before its figure, secondary; one whose way is not known yet takes no room.

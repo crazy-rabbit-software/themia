@@ -483,7 +483,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// </summary>
     private void Draw()
     {
-        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), Led = Leads() };
+        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), NameWidth = LineName(), Led = Leads() };
         _due.Reset(Math.Min(_items.Count, _views.Count));
         ShowTitles(_draw);
 
@@ -596,6 +596,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private double LineEnd()
         => _style == ItemStyle.ColumnList && _items.Any(i => i.Slider is not null || i.Lines?.LineBar > 0)
             ? _items.Max(i => ItemRows.EndWide(ItemRows.EndOf(i, _draw.Hidden), ItemRuler.Measure)) : 0;
+
+    /// <summary>[S-21618] The widest name where the items' one line has a slider after it; 0 for any other list.</summary>
+    private double LineName()
+        => _style == ItemStyle.ColumnList && _items.Any(i => i.Slider is not null)
+            ? _items.Max(i => ItemRuler.Measure.Of(ItemRows.Name(i), FamilyType.Body with { SemiBold = i.Strong })) : 0;
 
     /// <summary>[S-16952] A table's column titles: each its part's words over its column, Caption secondary, the band one row tall.</summary>
     private void ShowTitles(ItemDraw draw)

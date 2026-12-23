@@ -36,6 +36,9 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
     /// </summary>
     public bool HoldsLine { get; init; }
 
+    /// <summary>[S-21618] The widest name among items with a slider on their one line: their sliders stand in one column after it; 0 its own.</summary>
+    public double NameWidth { get; init; }
+
     /// <summary>[S-21591] What leads the list's items, one class for all of them, so their texts start alike; null: each item's own.</summary>
     public ItemLeadKind? Led { get; init; }
 

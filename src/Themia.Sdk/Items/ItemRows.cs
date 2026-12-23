@@ -118,6 +118,12 @@ public static class ItemRows
     /// <summary>The gap before an end, a button, a column.</summary>
     private const double Gap = FamilySpace.ColumnGap;
 
+    /// <summary>[S-21618] From where an item's one line has its slider, and from where also the word for its state, in a column at least this wide.</summary>
+    public const double SliderFrom = 260, StateFrom = 380, StateColumn = 48;
+
+    /// <summary>[S-21618] The most of the row a name takes before a slider.</summary>
+    private const double NameShare = 0.4;
+
     /// <summary>The room over and under a bar between two lines.</summary>
     private const double BarBand = 6;
 
@@ -179,8 +185,9 @@ public static class ItemRows
     /// </summary>
     /// <param name="mark">[S-12834] The room the status mark takes at the right of line 1, before the end.</param>
     /// <param name="controls">The width of the item's controls; 0 for none.</param>
+    /// <param name="names">[S-21618] The widest name of the list, which a slider on line 1 stands after, so they line up; 0: the item's own.</param>
     /// <param name="held">The widest end of the list, which a bar or a slider on line 1 stands before, so they line up; 0: the item's own.</param>
-    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0)
+    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0, double names = 0)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(lines);
@@ -230,8 +237,9 @@ public static class ItemRows
         // ---- the end: on line 1, on the last line, or gone.
         var words = EndFact(end);
         var wideWords = words is null ? 0 : EndWide(end, measure);
-        var onLast = words is not null && density != ItemDensity.Compact && (narrow ? width >= Slim : lines.EndLast);
-        var onFirst = words is not null && !onLast && width >= Slim && (!narrow || (density == ItemDensity.Compact && right - start - wideWords - Gap >= TextLeast));
+        var slid = item.Slider is not null;
+        var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? width >= Slim : lines.EndLast);
+        var onFirst = words is not null && !onLast && width >= Slim && (slid ? density != ItemDensity.Compact : !narrow || (density == ItemDensity.Compact && right - start - wideWords - Gap >= TextLeast));
 
         // The first line's right edge for the name: before the end, before the mark.
         var body = FamilyType.Body;
@@ -288,14 +296,13 @@ public static class ItemRows
         {
             var y = Whole((height - body.LineHeight) / 2);
             var hold = Math.Max(held, wideWords);
-            if (item.Slider is not null && first - (hold - wideWords) - start is var room && room >= ItemSliders.NameLeast + ItemSliders.Gap + ItemSliders.Least)
+            if (slid)
             {
-                var (_, travel) = ItemSliders.Split(room);
-                var x = Whole(start + room - travel);
-                slider = new GraphBox(x, Whole((height - ItemSliders.Band) / 2), travel, ItemSliders.Band);
-                first = x - ItemSliders.Gap;
+                Slides(y, hold);
+                return;
             }
-            else if (bar is not null && lines.LineBar > 0 && !narrow)
+
+            if (bar is not null && lines.LineBar > 0 && !narrow)
             {
                 var x = right - hold - Gap - lines.LineBar;
                 track = new GraphBox(x, Whole((height - FamilyShape.Track) / 2), lines.LineBar, FamilyShape.Track);
@@ -316,6 +323,35 @@ public static class ItemRows
                 pieces[0] = pieces[0] with { Box = pieces[0].Box with { Width = behind - FamilySpace.S2 - start } };
                 pieces.Add(new ItemPiece(ItemPieceAt.Also, new GraphBox(behind, y + Drop(), Math.Min(left, needs), caption.LineHeight), also, caption));
             }
+        }
+
+        // [S-21618] One line with a slider: the name, what it is doing in a column of its own, the slider to the right; every row's at one place.
+        // Under 260 the name over a bar that says the level, for the slider would have no travel worth it.
+        void Slides(double y, double hold)
+        {
+            if (width < SliderFrom)
+            {
+                var over = Whole((height - caption.LineHeight - FamilySpace.LeastInset - FamilyShape.Track) / 2);
+                pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, over, Math.Max(0, first - start), caption.LineHeight), name, caption with { SemiBold = item.Strong }));
+                track = new GraphBox(start, over + caption.LineHeight + FamilySpace.LeastInset, Math.Max(0, first - start), FamilyShape.Track);
+                return;
+            }
+
+            var column = Whole(Math.Min(Math.Max(names, measure.Of(name, nameStep)), width * NameShare));
+            var x = start + column + Gap;
+            pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, y, column, body.LineHeight), name, nameStep));
+            if (width >= StateFrom && hold > 0)
+            {
+                var state = Math.Max(StateColumn, hold);
+                if (words is not null)
+                {
+                    pieces.Add(new ItemPiece(ItemPieceAt.End, new GraphBox(x, y + Drop(), state, caption.LineHeight), words, caption));
+                }
+
+                x += state + Gap;
+            }
+
+            slider = new GraphBox(x, Whole((height - ItemSliders.Band) / 2), Math.Max(0, first - x), ItemSliders.Band);
         }
 
         void Stack()

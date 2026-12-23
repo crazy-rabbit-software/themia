@@ -22,6 +22,7 @@ public sealed partial class ItemView
     private Slider? _slider;
     private ItemSlider? _sliding;
     private bool _echoing;
+    private ColourRole _sliderRole;
     private bool _thumbHeld;
 
     /// <summary>[S-19740] The slider it draws, or null where its items have none.</summary>
@@ -78,11 +79,19 @@ public sealed partial class ItemView
             return;
         }
 
+        // [S-21618] A slider takes its colour as it is made: one of another role is made again, never under a held thumb.
+        if (_slider is not null && _sliderRole != _sliding.Role && !_thumbHeld)
+        {
+            _listed!.Children.Remove(_slider);
+            _slider = null;
+        }
+
         if (_slider is null)
         {
-            _slider = MakeSlider();
+            _slider = MakeSlider(_sliderRole = _sliding.Role);
             _slider.VerticalAlignment = VerticalAlignment.Top;
             _listed!.Children.Add(_slider);
+            Relay();
         }
 
         Slide(_slider, _sliding);
@@ -118,9 +127,18 @@ public sealed partial class ItemView
     }
 
     /// <summary>The family's row slider, its value and its thumb told to the part that is drawn.</summary>
-    private Slider MakeSlider()
+    private Slider MakeSlider(ColourRole role = ColourRole.Accent)
     {
         var slider = ControlsBlock.RowSlider(0, 100, 0);
+        if (role != ColourRole.Accent)
+        {
+            foreach (var state in new[] { string.Empty, "PointerOver", "Pressed" })
+            {
+                slider.Resources["SliderTrackValueFill" + state] = Family.Brush(role);
+                slider.Resources["SliderThumbBackground" + state] = Family.Brush(role);
+            }
+        }
+
         slider.StepFrequency = 1;
         slider.IsTabStop = false;
         slider.ValueChanged += (_, args) =>
