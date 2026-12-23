@@ -44,7 +44,13 @@ internal static partial class EditBarRender
             ("appearance-background", a + "/theme/background"),
             ("appearance-border", a + "/cards/border"),
             ("appearance-font", a + "/text/font"),
-            ("appearance-motion", SettingsMenu.Keys.Motion + "/startup"),
+            ("appearance-motion", SettingsMenu.Keys.Motion + "/startup/style"),
+
+            // [S-20645] Its other tabs, each as it opens.
+            ("appearance-tab-cards", a + "/cards"),
+            ("appearance-tab-items", a + "/items"),
+            ("appearance-tab-text", a + "/text"),
+            ("appearance-tab-motion", SettingsMenu.Keys.Motion),
             ("general-language", SettingsMenu.Keys.Language + "/display"),
             ("general-clock", SettingsMenu.Keys.Language + "/clock"),
             ("general-formats", SettingsMenu.Keys.Formats),

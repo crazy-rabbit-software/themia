@@ -2362,8 +2362,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-2300]** The bar's **pages**, in its order, each an entry (its glyph and its name) and the flyout
   it opens: **General** (the gear, Karpo's sections, [S-2315]), **Accounts** (your accounts, each a card,
   then the ways to add one, [S-2312]), **Display** (every display a card, then what every display shares,
-  [S-2314]), **Views** (every view a card, then Add a view, [S-2313]) and **Appearance** (the live preview,
-  the style, theme and colours, item background, the cards, text and size, Motion, [S-2316]), their entries at the bar's
+  [S-2314]), **Views** (every view a card, then Add a view, [S-2313]) and **Appearance** (the live preview
+  over five tabs, [S-20645]), their entries at the bar's
   start (`SettingsPages.Entries`); and **Unplaced icons** (the desktop's icons the display's view does not place, its
   icon alone with a count badge, [S-13700]), its entry right beside Add widget ([S-13701]). The lines are
   the settings' own (`SettingsMenu.*`, `DisplayMenu.Root`, `ViewsMenu.Root`); a page only groups them
@@ -2523,6 +2523,16 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   each tab its lines parted by the one rule ([S-2301]), so what was a folded section stands open on its tab under its words. A
   deep link opens the tab its row stands on. Tests of [S-20122]..[S-20128]: `SettingsInputTests`, `SettingsMenuTests.S20128_`,
   `WidgetMenuLinesTests.S2012x_`, `SharedRowLinesTests.S20122_`.
+- **[S-20645]** **The Appearance page is five tabs under its preview** (owner, 2026-12-23, WR-162: "appearance, in the global
+  settings bar, should also get tabs"): the preview ([S-2311]) stands bare over the strip on every tab, so what a tab changes is
+  seen on each (a section of no tab stands over the strip, `PageView.DrawRoot`). **Theme** (Style, [S-2122], then Theme and colours),
+  **Cards** (Material, the accent, the grain, the corners and the border; while the Material is Liquid glass, **Glass** and **Edge and
+  lift** a section each), **Items** (Item background, then Surfaces), **Text** (the font, the size, the weights and the spacing, then
+  **Text levels**) and **Motion** (Smooth graphs, then a section for each moment: its Style, its Length, Play it now, [S-3529]).
+  Nothing on it is folded but a choice, a colour and the font. Every key, a tab's and a section's too, opens it on the tab it stands
+  on ([S-3534]). Tests `SettingsMenuTests.S20645_`.
+- **[S-20646]** **A greyed section stands open with every line greyed** (`SettingsPages.Sectioned`), each saying its own reason, else the
+  section's.
 - **[S-20310]** **The General page is five tabs** (owner, 2026-12-22, WR-131: "the general settings should get tabs as well and
   expand the individual sections more then"): **General** ([S-2315]), **Themia Pro** ([S-3570]), **Data**
   (the settings file, [S-3575], then Uninstall Themia, [S-3582]), **Versions** ([S-20314]) and **About** ([S-3580]). A tab of one
@@ -2694,9 +2704,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   Windows' first, [S-3771]), then, only while one of them is the user's own, **Reset all** (every format back to Windows' in one
   change; owner, 2026-12-22, WR-132, WR-136: a line that does nothing is not there). No link to Windows' regional settings
   (owner, 2026-12-22, WR-130: "dont show the link to windows regional settings").
-- **[S-2316]** **Appearance**: the preview ([S-2311]), the **Style** ([S-2122]), Theme and colours, Item background,
-  Cards (its **Material** first: Solid or Liquid glass, [S-2123]), Text and size, Surfaces, and **Motion** (Karpo's
-  Animations, the Appearance's since its §682).
+- **[S-2316]** **Appearance**: the preview ([S-2311]), then in tabs ([S-20645]) the **Style** ([S-2122]), Theme and colours, the
+  cards (their **Material** first: Solid or Liquid glass, [S-2123]), Item background, Surfaces, Text and size, and **Motion**
+  (Karpo's Animations, the Appearance's since its §682).
 - **[S-20350]** **No line of Appearance does nothing** (owner, 2026-12-22, WR-136: *"the settings should neven not do something.
   the settings should change based on what other settings are selected"*): the rule of [S-20064] on the app's own page. What
   something reads now is worked out once a page from the rules the cards draw by (`AppearanceReach`); the app-wide fill always
@@ -2713,7 +2723,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   changes what the look's own rules draw. Renders `page-<theme>-appearance-decides-*`.
 - **[S-20351]** **One group a thing** (WR-132): there is no Material group beside the Material setting and none of one row. How the
   content is coloured (Rendering) and the frost stand in Theme and colours, the frost under the switch that makes it; Glass,
-  Edge and lift, the accent and the grain in Widget cards, the first two right under Material; Row dividers in Surfaces.
+  Edge and lift, the accent and the grain on the Cards tab, the first two each a section under the cards' own ([S-20645]); Row
+  dividers in Surfaces.
 - **[S-20352]** **Line between cards** (was "Divider strength" under Row dividers, which it never drew): `dividerOpacity`, the
   hairline where glass cards meet as one piece ([S-2123]), a line of Glass. Row dividers keep the track's colour ([S-2139]).
 - **[S-20353]** **Motion's lines that do something**: a moment whose style is None has no Length and no Play it now; while
@@ -4118,9 +4129,9 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   one ticked, [S-6440]..[S-6442]), then **Add fonts** ([S-6443]). The Font line's value is the chosen
   font's name ([S-6441]). A pick stores it, and the picker is drawn again with that one ticked.
 - **[S-3529]** **Motion ›** ([S-1014]): Startup animation ›, Unlock animation ›, View change
-  animation ›, each with its style at its end and as its level the ten styles, the tick on the one that holds,
+  animation ›, each a section ([S-20645]): **Style**, a choice of the ten,
   **Length** (the animation's, a slider from 0.1 to 5 s in tenths, written in seconds) and **Play it now**;
-  under them the switch **Smooth graphs** ([S-6334], off by default): the one line for live values, which otherwise
+  over them the switch **Smooth graphs** ([S-6334], off by default): the one line for live values, which otherwise
   never move ([S-6330]; the old Smooth value changes switch is gone).
   A new style or length is stored and played on the desktop at once. Which of its lines are there: [S-20353].
 - **[S-3530]** *(Retired 2026-12-23, WR-161: there is no Updates tab; each interval stands on the pages of the widgets it is for, [S-20660].)*
@@ -10093,9 +10104,9 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   a painted card's material and under its content, at `grain`.
 - **[S-2141]** **On the Appearance page** ([S-2316], [S-20351]), Karpo-style rows, one level each: **Theme and colours** (rendering;
   the frost's blur, saturation and brightness), **Widget cards** (the glass's tint per theme, glow, lens and the line between
-  cards in one expander, its rim width and light, lift reach, drop and darkness in another; accent in the card, grain),
+  cards in one section, its rim width and light, lift reach, drop and darkness in another ([S-20645]); accent in the card, grain),
   **Text and size** (beside the font and size: vibrant text, the three weights, letter spacing large and small, figures of one
-  width; each level's opacity in an expander), **Surfaces** (item surfaces, item fill, fill under the pointer, selected fill,
+  width; each level's opacity in a section), **Surfaces** (item surfaces, item fill, fill under the pointer, selected fill,
   meter track, row dividers). A slider's range and step are the token's; each row
   writes its token alone (`SettingsMenuTests.S2141_`).
 - **[S-2142]** `--design` takes every token by its key (`frostBlur=48,vibrancy=1,innerSurface=vibrant,rowDividers=inset`,
@@ -14203,7 +14214,7 @@ Ported from the original's `src/SPEC.md` [S-15], [S-16], [S-23], [S-24], [S-26],
 - **[S-1013]** Purely cosmetic: intros move the cards' composition visuals, never their layout, so the
   hit region, drag geometry and saved rects never see a half-animated box, and every widget takes clicks
   from the first frame. The show ends on its animations' completion (one scoped batch), not a timer.
-- **[S-1014]** The settings menu's Appearance › Motion ([S-3529]): one submenu per moment (Startup,
+- **[S-1014]** The settings menu's Appearance › Motion ([S-3529]): one section per moment (Startup,
   Unlock, View change) with the style, the length of the whole animation (100..5000 ms) and Play it
   now ([S-6330]: live values never move, so there is no switch for them). Any change replays that moment on the
   desktop. The startup sound ([S-1008], [S-1009]) is removed.

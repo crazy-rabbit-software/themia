@@ -420,7 +420,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
     /// <summary>
     /// [S-2305] The page's own level: its header card, then its sections; [S-2345] where it has tabs, their
     /// strip 8 under the header card and the chosen tab's sections 8 under it, a section named as its tab
-    /// without its heading.
+    /// without its heading; [S-20645] a section of no tab (the Appearance's preview) over the strip on every one.
     /// </summary>
     private void DrawRoot(PageModel model)
     {
@@ -434,6 +434,12 @@ internal sealed partial class PageView : ContentControl, IInputPage
         string? tabTitle = null;
         if (model.Tabs.Count > 1 && _nav.ShownTab(Nav(model)) is { } shown)
         {
+            foreach (var lead in sections.Where(s => !model.Tabs.Any(t => t.Sections.Contains(s.Key))))
+            {
+                AddCards(lead.Rows, false);
+                first = false;
+            }
+
             var tab = model.Tabs.First(t => t.Key == shown.Key);
             tabTitle = tab.Title;
             var strip = PageTabButton.Strip(model.Tabs.Select(t => (t.Key, t.Title)), tab.Key, key =>
@@ -883,12 +889,6 @@ internal sealed partial class PageView : ContentControl, IInputPage
         Redraw();
     }
 
-    /// <summary>[S-2360] A bench's cards to open: the keys of the page's own cards that open in place.</summary>
-    internal IReadOnlyList<string> DebugCards()
-        => [.. (_model ??= _build()).Sections.SelectMany(s => s.Rows).Where(r => r.Kind == SettingsRowKind.Expander).Select(r => r.Key)];
-
-    /// <summary>[S-2328] A render's typing into the open lookup's box, or [S-2351] into the field of the section asked.</summary>
-    internal void DebugType(string text)
     /// <summary>[S-20642] The rows that open in place, at any depth, each with the tab it stands on.</summary>
     internal IReadOnlyList<(string? Tab, string Key)> DebugOpening()
     {
@@ -898,6 +898,12 @@ internal sealed partial class PageView : ContentControl, IInputPage
         return [.. model.Sections.SelectMany(s => In(s.Rows).Select(k => (model.Tabs.FirstOrDefault(t => t.Sections.Contains(s.Key))?.Key, k)))];
     }
 
+    /// <summary>[S-2360] A bench's cards to open: the keys of the page's own cards that open in place.</summary>
+    internal IReadOnlyList<string> DebugCards()
+        => [.. (_model ??= _build()).Sections.SelectMany(s => s.Rows).Where(r => r.Kind == SettingsRowKind.Expander).Select(r => r.Key)];
+
+    /// <summary>[S-2328] A render's typing into the open lookup's box, or [S-2351] into the field of the section asked.</summary>
+    internal void DebugType(string text)
     {
         if (_nav.Asks.Open is { } asked)
         {
