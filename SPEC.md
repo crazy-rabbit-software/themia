@@ -5706,7 +5706,10 @@ instead of a separate hub program; [S-90]/[S-91] no longer describe it. Ported f
   characters, bounded (6 levels, 32 parts, 16 KB a part). The body stays bytes (Latin-1 chars) until
   a part's charset decodes it, so 8-bit ISO-8859-1 bodies survive; the legacy code pages (KOI8-R,
   windows-1251, GBK, Big5, Shift_JIS; classic #147) are read from the in-box tables, in bodies and in
-  RFC 2047 words. A cut at the 16 KB bound inside a character never throws (classic #164). HTML block
+  RFC 2047 words. A seven-bit charset that is not ASCII (ISO-2022-JP, ISO-2022-KR, HZ) goes by its label before
+  the UTF-8 reading, which its bytes would pass too; with no charset or a plain ASCII one, and in a raw header,
+  ISO-2022-JP's own escapes name it; a byte above 0x7F under such a label is read as if unlabelled (issue 212).
+  A cut at the 16 KB bound inside a character never throws (classic #164). HTML block
   tags leave a space.
 - **[S-553]** IMAP over implicit TLS, one session per job: LOGIN (literal when a value needs one), then
   the RFC 2971 `ID` (name and vendor only) when the server advertises it (163.com refuses SELECT

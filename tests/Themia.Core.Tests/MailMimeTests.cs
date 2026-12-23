@@ -353,4 +353,46 @@ public class MailMimeTests
         // An unknown label still degrades to lossy UTF-8 rather than throwing.
         Assert.Equal("ok", MimeText.Decode("ok"u8.ToArray(), "x-made-up"));
     }
+
+    [Theory]
+    [InlineData("iso-2022-jp")]
+    [InlineData("ISO-2022-JP")]
+    [InlineData("csISO2022JP")]
+    [InlineData("")]
+    [InlineData("us-ascii")]
+    public void S552_issue_212_iso_2022_jp_is_read_by_its_escapes_not_as_ascii(string label)
+    {
+        // Issue #212: ISO-2022-JP is seven-bit, so its bytes are valid UTF-8 too; read that way the subject
+        // showed "$BF|K\8l$N7oL>(B". With no charset, or a plain ASCII one, its escapes name it.
+        byte[] bytes = [0x1B, 0x24, 0x42, 0x46, 0x7C, 0x4B, 0x5C, 0x38, 0x6C, 0x24, 0x4E, 0x37, 0x6F, 0x4C, 0x3E, 0x1B, 0x28, 0x42];
+        Assert.Equal("日本語の件名", MimeText.Decode(bytes, label));
+        Assert.Equal("日本語の件名", MimeText.HeaderText(bytes));
+    }
+
+    [Fact]
+    public void S552_issue_212_an_iso_2022_jp_message_shows_its_japanese()
+    {
+        Assert.Equal("日本語の件名", MailHeaders.DecodeWords("=?ISO-2022-JP?B?GyRCRnxLXDhsJE43b0w+GyhC?="));
+
+        const string headers = "Content-Type: text/plain; charset=iso-2022-jp\r\nContent-Transfer-Encoding: 7bit\r\n\r\n";
+        Assert.Equal("Re: 日本語の件名 ok", MimePreview.Build(headers, "Re: \u001B$BF|K\\8l$N7oL>\u001B(B ok\r\n"));
+    }
+
+    [Fact]
+    public void S552_issue_212_the_other_seven_bit_charsets_go_by_their_label_too()
+    {
+        // Korean's ISO-2022-KR (its designator, then shift out and in) and HZ, the seven-bit GB2312.
+        Assert.Equal("안녕", MimeText.Decode([0x1B, 0x24, 0x29, 0x43, 0x0E, 0x3E, 0x48, 0x33, 0x67, 0x0F], "iso-2022-kr"));
+        Assert.Equal("中文", MimeText.Decode("~{VPND~}"u8.ToArray(), "hz-gb-2312"));
+    }
+
+    [Fact]
+    public void S552_issue_212_utf8_under_a_seven_bit_label_is_still_utf8()
+    {
+        // Mislabelled mail: a byte above 0x7F cannot be any of these charsets, so it is what it looks like.
+        Assert.Equal("件名", MimeText.Decode(Encoding.UTF8.GetBytes("件名"), "iso-2022-jp"));
+
+        // A price or a shell line is not an escape sequence.
+        Assert.Equal("$B 5 and ~{x~}", MimeText.Decode("$B 5 and ~{x~}"u8.ToArray(), string.Empty));
+    }
 }
