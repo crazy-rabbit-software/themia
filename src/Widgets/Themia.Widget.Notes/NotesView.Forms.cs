@@ -6,6 +6,7 @@ using Themia.Core.Notes;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Widget.Notes;
 
@@ -73,7 +74,8 @@ internal sealed partial class NotesView
             FitLinesSoon();
         }
 
-        _editor.Room = _area is { } area ? area.Width - FamilySpace.Inset - TextEnd : 0;
+        var bar = _form == NoteForm.Titled ? HeadLayout.Height(ItemGrids.Of(this), _config.Head.Place) : 0;
+        _editor.Room = _area is { } area ? (area.Width - FamilySpace.Inset - TextEnd, area.Height - bar - TextTop - FamilySpace.Inset) : default;
     }
 
     /// <summary>The note's words where the card is too small to write in; an empty note and one that cannot be shown keep their message.</summary>
@@ -98,11 +100,11 @@ internal sealed partial class NotesView
             Children.Add(_glance);
         }
 
-        // A Transparent card takes the view's insets back for the words of the text; these have the card's own.
+        // A Transparent card lays the view over its edges by the text's insets; these words keep to the card, in insets of their own.
         var inset = _bare ? Inset : ContentInset.None;
         _glance.Margin = new Thickness(inset.Side, inset.Top, inset.Side, inset.Foot);
         _glance.Show(lines, _unsaved);
-        _glance.Size(area.Width, area.Height);
+        _glance.Size(area.Width - (2 * inset.Side), area.Height - inset.Top - inset.Foot);
     }
 
     /// <summary>A click on the words opens the text to write in, in a card that holds a line of it.</summary>

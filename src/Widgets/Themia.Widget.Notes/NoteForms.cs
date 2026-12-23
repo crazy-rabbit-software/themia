@@ -78,4 +78,18 @@ public static class NoteForms
     /// </summary>
     public static double HeadingSize(double room, double ems, double largest, double least)
         => !(room > 0) || !(ems > 0) ? largest : Math.Clamp(Math.Floor(room / ems * 2) / 2, least, largest);
+
+    /// <summary>
+    /// [S-20853] That size, <paramref name="size"/>, less where the whole heading, <paramref name="ems"/> long, would take more than half of a
+    /// text room <paramref name="width"/> by <paramref name="height"/>, so what it is the heading of shows too.
+    /// </summary>
+    public static double HeadingSizeIn(double width, double height, double ems, double size, double least)
+    {
+        while (width > 0 && height > 0 && size > least && Math.Ceiling(ems * size / width) * size * FirstLine / FamilyType.Title.FontSize > height / 2)
+        {
+            size = Math.Max(least, size - 0.5);
+        }
+
+        return size;
+    }
 }
