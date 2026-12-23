@@ -117,17 +117,17 @@ public sealed record DayTrack(DaySpan Span, IReadOnlyList<TrackMark> Marks, Trac
         }
 
         var step = (int)Math.Ceiling(span.Hours / 3.0);
-        var hours = new List<TrackHour> { new(0, ScheduleWords.Hour(locale, span.First)) };
+        var hours = new List<TrackHour> { new(0, LocaleFormat.Hour(locale, span.First)) };
         for (var hour = span.First + step; hour < span.End; hour += step)
         {
             var at = span.At(hour);
             if (at * width >= 1.5 * label && (1 - at) * width >= 1.5 * label && (at - hours[^1].At) * width >= label)
             {
-                hours.Add(new TrackHour(at, ScheduleWords.Hour(locale, hour)));
+                hours.Add(new TrackHour(at, LocaleFormat.Hour(locale, hour)));
             }
         }
 
-        hours.Add(new TrackHour(1, ScheduleWords.Hour(locale, span.End)));
+        hours.Add(new TrackHour(1, LocaleFormat.Hour(locale, span.End)));
         return hours;
     }
 }

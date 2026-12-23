@@ -595,6 +595,22 @@ public sealed class LocalizationTests
         Assert.Equal(halfPastMidnight12, LocaleFormat.Time(locale, new TimeOnly(0, 30), HourCycle.H12));
     }
 
+    [Theory]
+    [InlineData(Locale.En, "8 AM", "4 PM", "12 AM")]
+    [InlineData(Locale.De, "08", "16", "24")]
+    [InlineData(Locale.Es, "8", "16", "24")]
+    [InlineData(Locale.Id, "08", "16", "24")]
+    [InlineData(Locale.Ko, "오전 8", "오후 4", "오전 12")]
+    [InlineData(Locale.Fa, "۸", "۱۶", "۲۴")]
+    public void S21878_a_full_hour_is_the_time_without_its_minutes(Locale locale, string morning, string afternoon, string end)
+    {
+        Assert.Equal([morning, afternoon, end], [LocaleFormat.Hour(locale, 8), LocaleFormat.Hour(locale, 16), LocaleFormat.Hour(locale, 24)]);
+        foreach (var each in Enum.GetValues<Locale>())
+        {
+            Assert.All(Enumerable.Range(0, 25), hour => Assert.NotEmpty(LocaleFormat.Hour(each, hour)));
+        }
+    }
+
     [Fact]
     public void S1106_twelve_hour_edges_and_single_digit_hours()
     {

@@ -95,7 +95,7 @@ public sealed partial class DayTrackView : PlacedPanel
 
     private void Axis(DayTrack track, double width, double top)
     {
-        var label = Math.Max(_ruler.Wide(ScheduleWords.Hour(Strings.Current, 22), FamilyType.Caption), _ruler.Wide(ScheduleWords.Hour(Strings.Current, 10), FamilyType.Caption));
+        var label = Math.Max(_ruler.Wide(LocaleFormat.Hour(Strings.Current, 22), FamilyType.Caption), _ruler.Wide(LocaleFormat.Hour(Strings.Current, 10), FamilyType.Caption));
         var hours = DayTrack.Hours(track.Span, width, label + FamilySpace.S2, Strings.Current);
         var line = Math.Ceiling(FamilyType.Caption.LineHeight);
         for (var i = 0; i < hours.Count; i++)

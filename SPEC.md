@@ -13276,6 +13276,8 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
   မြန်မာ), so Themia has the same forty languages as every Lometics app and site. Czech counts
   one/few/other and Romanian one/few/other ("many" is for fractions only); Malay, Yoruba and Burmese
   write one form; Kannada and Amharic take the singular for nought too. Burmese keeps Latin digits.
+- **[S-21878]** A full hour on an axis (`LocaleFormat.Hour`): the time on the user's clock without its minutes, "8 AM", "16"; a day's end is
+  "24" on the 24-hour clock. Test `LocalizationTests.S21878_`.
 - **[S-1115]** Native digits: a language that writes its own digits gets them in the text, not from
   DirectWrite's contextual substitution, which follows the neighbouring script (an Arabic agenda row
   "09:00–09:15 · Teams" was drawn with Latin digits). `LocaleFormat` swaps them in as the last step
