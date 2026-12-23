@@ -7,7 +7,7 @@ namespace Themia.App.Interop;
 /// <summary>
 /// [S-3772] Windows' regional format, read AOT-safely through <c>GetLocaleInfoEx</c> for the user's
 /// default locale: no <c>CultureInfo</c>, which <c>InvariantGlobalization</c> would answer with the
-/// invariant culture. Read again on every call — it is three cheap kernel calls, and the user can
+/// invariant culture. Read again on every call — it is four cheap kernel calls, and the user can
 /// change the format in Windows Settings while Themia runs.
 /// </summary>
 internal static partial class SystemRegion
@@ -17,10 +17,11 @@ internal static partial class SystemRegion
     private const uint LocaleSShortTime = 0x79;
     private const uint LocaleIFirstDayOfWeek = 0x100C;
     private const uint LocaleIMeasure = 0x0D;
+    private const uint LocaleIFirstWeekOfYear = 0x100D;
 
     /// <summary>The user's regional format; anything unreadable falls back to <paramref name="fallback"/>.</summary>
     public static RegionValues Read(RegionValues fallback)
-        => RegionFormat.FromWindows(Text(LocaleSShortTime), Number(LocaleIFirstDayOfWeek), Number(LocaleIMeasure), fallback);
+        => RegionFormat.FromWindows(Text(LocaleSShortTime), Number(LocaleIFirstDayOfWeek), Number(LocaleIMeasure), fallback, Number(LocaleIFirstWeekOfYear));
 
     private static bool _countryWarned;
 

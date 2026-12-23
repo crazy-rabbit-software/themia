@@ -1,4 +1,5 @@
 using Themia.Core.Model;
+using Themia.Sdk;
 
 namespace Themia.Core.Localization;
 
@@ -6,7 +7,11 @@ namespace Themia.Core.Localization;
 /// <param name="Use24Hour">Times on the 24-hour clock.</param>
 /// <param name="WeekStart">The first column of every calendar.</param>
 /// <param name="Temperature">The scale weather is asked for and shown in.</param>
-public sealed record RegionValues(bool Use24Hour, WeekStartDay WeekStart, TemperatureUnit Temperature);
+public sealed record RegionValues(bool Use24Hour, WeekStartDay WeekStart, TemperatureUnit Temperature)
+{
+    /// <summary>[S-21471] Which week of a year Windows counts as its first; null where it does not say (<see cref="WeekOfYear"/> goes by the week's start).</summary>
+    public FirstWeekRule? FirstWeek { get; init; }
+}
 
 /// <summary>
 /// [S-3770] One place for the formats every widget shares — the 12- or 24-hour clock, the first day
@@ -76,7 +81,10 @@ public static class RegionFormat
                 TemperatureScale.Celsius => TemperatureUnit.Celsius,
                 TemperatureScale.Fahrenheit => TemperatureUnit.Fahrenheit,
                 _ => windows.Temperature,
-            });
+            })
+        {
+            FirstWeek = windows.FirstWeek,
+        };
     }
 
     /// <summary>The formats <paramref name="preferences"/> resolve to on this machine right now.</summary>
@@ -85,10 +93,11 @@ public static class RegionFormat
     /// <summary>
     /// [S-3772] What Windows' regional settings say, from the raw values the app reads: the short
     /// time pattern ("HH:mm", "h:mm tt"), the first day of the week (0 = Monday … 6 = Sunday, as
-    /// <c>LOCALE_IFIRSTDAYOFWEEK</c> counts) and the measurement system (0 metric, 1 US). A value
+    /// <c>LOCALE_IFIRSTDAYOFWEEK</c> counts) and the measurement system (0 metric, 1 US); [S-21471] the first week of a year
+    /// (0 = the one with 1 January, 1 = the first whole one, 2 = the first of four days, as <c>LOCALE_IFIRSTWEEKOFYEAR</c>). A value
     /// that cannot be read falls back to <paramref name="fallback"/>'s.
     /// </summary>
-    public static RegionValues FromWindows(string? timePattern, int? firstDay, int? measure, RegionValues fallback)
+    public static RegionValues FromWindows(string? timePattern, int? firstDay, int? measure, RegionValues fallback, int? firstWeek = null)
     {
         ArgumentNullException.ThrowIfNull(fallback);
 
@@ -114,7 +123,16 @@ public static class RegionFormat
             _ => fallback.Temperature,
         };
 
-        return new RegionValues(use24, weekStart, temperature);
+        return new RegionValues(use24, weekStart, temperature)
+        {
+            FirstWeek = firstWeek switch
+            {
+                0 => FirstWeekRule.FirstDay,
+                1 => FirstWeekRule.FullWeek,
+                2 => FirstWeekRule.FourDays,
+                _ => fallback.FirstWeek,
+            },
+        };
     }
 
     /// <summary>Record what Windows says. Raises <see cref="Strings.Changed"/> only when the formats in force moved.</summary>
