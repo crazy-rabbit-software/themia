@@ -155,7 +155,9 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   does. A failure removes the half-written ZIP (its own output, nothing of the user's) and says so at the widget.
 - **[S-1334]** Every rowless state says which it is in the Status row at the top of the content ([S-6714]): the
   folder's glyph for loading, an empty folder and "Nothing here matches." under a filter; the warning for a folder
-  that cannot be read (missing, denied, not a path).
+  that cannot be read (missing, denied, not a path). A list without a file says its source's own reason (`FileListSource.Message`,
+  one rule for every kind, [S-20250]): "This folder is empty." of a folder, "Nothing opened recently" of the recent files,
+  "No file matches" of a query. Tests `FileListMessageTests.S1334_`.
 - **[S-1335]** Card menu: in navigate mode Forward (when there is one) and Home (away from the widget's
   folder), the head having room for two buttons only ([S-1326]; its search icon is always there, [S-18820]); then Open in Explorer, Refresh. The views, the
   columns, hidden items and file extensions are settings only ([S-1746]).

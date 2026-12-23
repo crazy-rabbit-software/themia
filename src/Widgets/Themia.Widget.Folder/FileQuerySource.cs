@@ -41,8 +41,8 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
 
     public override string Nothing => (_found is { Capped: true } ? FolderStr.FileQuery_Nothing_Capped : FolderStr.FileQuery_Nothing).Text();
 
-    public override string Message(FolderListingStatus status)
-        => status == FolderListingStatus.Loading ? Str.Shell_Place_Searching.Text() : base.Message(status);
+    protected override string Reason(FolderListingStatus status)
+        => status == FolderListingStatus.Loading ? Str.Shell_Place_Searching.Text() : base.Reason(status);
 
     /// <summary>[S-20268] What the list lacks: files past the search's bound, or a folder that is not there.</summary>
     public override (string Text, string Tip)? Note => _found switch
