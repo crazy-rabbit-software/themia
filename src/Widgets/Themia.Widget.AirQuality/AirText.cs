@@ -13,7 +13,7 @@ public static class AirText
     /// <summary>[S-21232] The word and its number together: "Fair 25".</summary>
     public static string Reading(string band, string index) => AirQualityStr.Online_Air_Say_Reading.Format(("band", band), ("index", index));
 
-    /// <summary>[S-5104] A band's name on its scale.</summary>
+    /// <summary>[S-5104] A band's official name on its scale, for the tooltip; the card says <see cref="Short"/> everywhere.</summary>
     public static string Band(AirQualityScale scale, AirBand band) => (scale == AirQualityScale.Us
         ? band switch
         {
@@ -34,7 +34,7 @@ public static class AirText
             _ => AirQualityStr.Online_Air_Eu_Band5,
         }).Text();
 
-    /// <summary>[S-21232] A band in one short word, for the boxes its name is too long for; the name itself where that is short.</summary>
+    /// <summary>[S-21232] A band as the card names it: its official name, one short word where that is long.</summary>
     public static string Short(AirQualityScale scale, AirBand band) => (scale, band) switch
     {
         (AirQualityScale.Us, AirBand.Third) => AirQualityStr.Online_Air_Us_Short2.Text(),
@@ -43,7 +43,7 @@ public static class AirText
         _ => Band(scale, band),
     };
 
-    /// <summary>[S-21232] A band's name as it stands inside a sentence.</summary>
+    /// <summary>[S-21232] The same word (<see cref="Short"/>) as it stands inside a sentence.</summary>
     private static string Within(AirQualityScale scale, AirBand band) => (scale == AirQualityScale.Us
         ? band switch
         {
@@ -73,12 +73,15 @@ public static class AirText
 
     // ---- moments ---------------------------------------------------------------------------------------
 
-    // A whole hour in every use; the clock's own form until the frame's hour-only wording is here.
-    private static string Time(DateTime at) => LocaleFormat.Time(TimeOnly.FromDateTime(at));
+    private static string Time(DateTime at) => Time(Strings.Current, at);
+
+    /// <summary>[S-21231] An hour of the forecast as every widget writes a full hour ("7 PM"), its time where the place's clock is not on the hour.</summary>
+    public static string Time(Locale locale, DateTime at)
+        => at.Minute == 0 ? LocaleFormat.HourSaid(locale, at.Hour) : LocaleFormat.Time(locale, TimeOnly.FromDateTime(at));
 
     private static string Weekday(DateOnly day, NameWidth width = NameWidth.Wide) => LocaleFormat.WeekdayName(Strings.Current, day.DayOfWeek, width);
 
-    /// <summary>[S-21231] A moment by its part of the day: "3:00 PM", "tonight", "tomorrow morning", "Friday evening".</summary>
+    /// <summary>[S-21231] A moment by its part of the day: "3 PM", "tonight", "tomorrow morning", "Friday evening".</summary>
     public static string When(AirMoment moment) => (moment.Part, moment.DaysAway) switch
     {
         (AirDayPart.Time, _) => Time(moment.At),
@@ -104,41 +107,45 @@ public static class AirText
     // ---- the sentence and its line ----------------------------------------------------------------------
 
     /// <summary>
-    /// [S-21232] The answer, longest wording first: "Fair until Friday evening", "Fair until Friday". <paramref name="named"/>: no
-    /// title bar says what it is about, so the sentence does ("Air is fair until Friday"). Every wording holds how long; the band
-    /// alone is <see cref="Bare"/>.
+    /// [S-21232] The answer, longest wording first: "Fair until Friday evening", "Fair until Friday", "Fair through Saturday".
+    /// <paramref name="named"/>: no title bar says what it is about, so the sentence does ("Air is fair until Friday"). Every wording holds
+    /// how long; the band alone is <see cref="Bare"/>.
     /// </summary>
     public static IReadOnlyList<string> Answer(AirOutlook air, bool named)
     {
         ArgumentNullException.ThrowIfNull(air);
+        var band = named ? Within(air.Scale, air.Band) : Short(air.Scale, air.Band);
         if (air.End is { } end)
         {
-            return Distinct(Bands(air.Scale, air.Band, named).SelectMany(band => new[] { When(end), WhenShort(end) }
-                .Select(when => (named ? AirQualityStr.Online_Air_Say_AirUntil : AirQualityStr.Online_Air_Say_Until).Format(("band", band), ("when", when)))));
+            return Distinct(new[] { When(end), WhenShort(end) }
+                .Select(when => (named ? AirQualityStr.Online_Air_Say_AirUntil : AirQualityStr.Online_Air_Say_Until).Format(("band", band), ("when", when))));
         }
 
-        return air.Lasts
-            ? Distinct(Bands(air.Scale, air.Band, named).Select(band => (named ? AirQualityStr.Online_Air_Say_AirWeek : AirQualityStr.Online_Air_Say_Week).Format(("band", band))))
+        return air.Week ? [(named ? AirQualityStr.Online_Air_Say_AirWeek : AirQualityStr.Online_Air_Say_Week).Format(("band", band))]
+            : air.Through is { } day ? [(named ? AirQualityStr.Online_Air_Say_AirThrough : AirQualityStr.Online_Air_Say_Through).Format(("band", band), ("when", DayWithin(day, air.Now)))]
             : Bare(air, named);
     }
 
-    /// <summary>[S-21232] The answer without how long it holds: "Air is fair"; under a title bar "Fair", then its short word.</summary>
+    /// <summary>[S-21232] The answer without how long it holds: "Air is fair"; under a title bar "Fair".</summary>
     public static IReadOnlyList<string> Bare(AirOutlook air, bool named)
     {
         ArgumentNullException.ThrowIfNull(air);
-        return named
-            ? [AirQualityStr.Online_Air_Say_Air.Format(("band", Within(air.Scale, air.Band)))]
-            : Distinct([Band(air.Scale, air.Band), Short(air.Scale, air.Band)]);
+        return [named ? AirQualityStr.Online_Air_Say_Air.Format(("band", Within(air.Scale, air.Band))) : Short(air.Scale, air.Band)];
     }
 
-    /// <summary>[S-21232] Until when, as a line of its own: "Until Friday evening", "Until Friday"; none where nothing ends it.</summary>
+    /// <summary>[S-21232] How long, as a line of its own: "Until Friday evening", "Until Friday", "Until Fri", "Through Saturday", "All week"; none where nothing says so.</summary>
     public static IReadOnlyList<string> Ends(AirOutlook air)
     {
         ArgumentNullException.ThrowIfNull(air);
-        return air.End is { } end
-            ? Distinct(new[] { When(end), WhenShort(end) }.Select(when => AirQualityStr.Online_Air_Say_UntilWhen.Format(("when", when))))
+        return air.End is { } end ? Distinct(new[] { When(end), WhenShort(end), WhenShort(end, NameWidth.Short) }.Select(when => AirQualityStr.Online_Air_Say_UntilWhen.Format(("when", when))))
+            : air.Week ? [AirQualityStr.Online_Air_Say_WeekLine.Text()]
+            : air.Through is { } day ? Distinct(new[] { NameWidth.Wide, NameWidth.Short }.Select(width => AirQualityStr.Online_Air_Say_ThroughWhen.Format(("when", DayWithin(day, air.Now, width)))))
             : [];
     }
+
+    /// <summary>A coming day inside a sentence: "tomorrow", "Saturday".</summary>
+    private static string DayWithin(DateOnly day, DateTime now, NameWidth width = NameWidth.Wide)
+        => day.DayNumber - DateOnly.FromDateTime(now).DayNumber == 1 ? AirQualityStr.Online_Air_When_Tomorrow.Text() : Weekday(day, width);
 
     /// <summary>[S-21232] What follows: "Then moderate for a few hours", "Then moderate"; without a change the worst pollen, else the UV.</summary>
     public static IReadOnlyList<string> Follows(AirOutlook air, AirReading reading)
@@ -155,17 +162,16 @@ public static class AirText
     }
 
     /// <summary>[S-21232] What follows and when, for a line under a sentence that only names the day: "Moderate on
-    /// Friday evening". While the air is bad the better hours are already in the sentence: the worst pollen instead, where there is one.</summary>
+    /// Friday evening". While the air is bad the sentence itself ends with the better hours: only what they are ("Then moderate").</summary>
     public static IReadOnlyList<string> Coming(AirOutlook air, AirReading reading)
     {
         ArgumentNullException.ThrowIfNull(air);
-        var aside = Aside(reading);
-        if (air.End is not { } end || (AirQualityRules.Tone(air.Band) != AirTone.Good && aside.Count > 0))
+        if (air.End is not { } end || AirQualityRules.Tone(air.Band) != AirTone.Good)
         {
-            return aside;
+            return air.End is null ? Aside(reading) : [.. Follows(air, reading).TakeLast(1)];
         }
 
-        var band = Band(air.Scale, air.Next);
+        var band = Short(air.Scale, air.Next);
         return Distinct(new[] { When(end), WhenShort(end) }.Select(when => end switch
         {
             { Part: AirDayPart.Time } => AirQualityStr.Online_Air_Say_AtTime.Format(("band", band), ("time", when)),
@@ -189,9 +195,6 @@ public static class AirText
 
         return reading.Uv is { } uv ? [AirQualityStr.Online_Air_Say_Uv.Format(("level", Uv(uv)))] : [];
     }
-
-    private static IEnumerable<string> Bands(AirQualityScale scale, AirBand band, bool named)
-        => named ? [Within(scale, band)] : [Band(scale, band), Short(scale, band)];
 
     // ---- the facts --------------------------------------------------------------------------------------
 
@@ -218,6 +221,17 @@ public static class AirText
         _ => AirQualityStr.Online_Air_PollenType_Ragweed,
     }).Text();
 
+    /// <summary>[S-5106] The same in one word, for a row too narrow for it: "Grass".</summary>
+    public static string PollenShort(PollenType type) => (type switch
+    {
+        PollenType.Alder => AirQualityStr.Online_Air_PollenName_Alder,
+        PollenType.Birch => AirQualityStr.Online_Air_PollenName_Birch,
+        PollenType.Grass => AirQualityStr.Online_Air_PollenName_Grass,
+        PollenType.Mugwort => AirQualityStr.Online_Air_PollenName_Mugwort,
+        PollenType.Olive => AirQualityStr.Online_Air_PollenName_Olive,
+        _ => AirQualityStr.Online_Air_PollenName_Ragweed,
+    }).Text();
+
     /// <summary>[S-5106] How much of it is in the air.</summary>
     public static string Level(PollenLevel level) => (level switch
     {
@@ -227,13 +241,13 @@ public static class AirText
         _ => AirQualityStr.Online_Air_Fact_NoPollen,
     }).Text();
 
-    /// <summary>[S-21234] The highest index ahead and when: "Moderate, 46 on Friday, 7:00 PM", then shorter, down to its number and day.</summary>
+    /// <summary>[S-21234] The highest index ahead and when: "Moderate, 46 on Friday, 7 PM", then shorter, down to its number and day.</summary>
     public static IReadOnlyList<string> Highest(AirOutlook air, AirPoint top)
     {
         ArgumentNullException.ThrowIfNull(air);
         var day = DateOnly.FromDateTime(top.At);
         var away = day.DayNumber - DateOnly.FromDateTime(air.Now).DayNumber;
-        var (band, index, time) = (Band(air.Scale, AirQualityRules.Band(air.Scale, top.Index)), Index(top.Index), Time(top.At));
+        var (band, index, time) = (Short(air.Scale, AirQualityRules.Band(air.Scale, top.Index)), Index(top.Index), Time(top.At));
         return away switch
         {
             0 =>
@@ -241,6 +255,7 @@ public static class AirText
                 AirQualityStr.Online_Air_Fact_HighestLongToday.Format(("band", band), ("index", index), ("time", time)),
                 AirQualityStr.Online_Air_Fact_HighestToday.Format(("index", index), ("time", time)),
                 AirQualityStr.Online_Air_Fact_HighestTime.Format(("index", index), ("time", time)),
+                AirQualityStr.Online_Air_Fact_HighestLeastToday.Format(("index", index)),
             ],
             1 =>
             [
@@ -267,13 +282,15 @@ public static class AirText
         _ => Weekday(day),
     };
 
+    /// <summary>[S-21234] The same shorter: "Fri"; today has no shorter word.</summary>
+    public static string? DayShort(DateOnly day, DateTime now) => day == DateOnly.FromDateTime(now) ? null : Weekday(day, NameWidth.Short);
+
     /// <summary>[S-21234] A day's worst: "Moderate, up to 46", "Moderate, 46".</summary>
     public static IReadOnlyList<string> Worst(AirQualityScale scale, double index)
     {
         var band = AirQualityRules.Band(scale, index);
         return
         [
-            AirQualityStr.Online_Air_Fact_DayWorst.Format(("band", Band(scale, band)), ("index", Index(index))),
             AirQualityStr.Online_Air_Fact_DayWorst.Format(("band", Short(scale, band)), ("index", Index(index))),
             AirQualityStr.Online_Air_Fact_DayWorstShort.Format(("band", Short(scale, band)), ("index", Index(index))),
         ];

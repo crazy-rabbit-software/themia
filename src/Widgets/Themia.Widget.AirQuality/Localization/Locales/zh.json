@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "高",
   "online.air.pollenLevel.low": "低",
   "online.air.pollenLevel.moderate": "中等",
+  "online.air.pollenName.alder": "桤木",
+  "online.air.pollenName.birch": "桦树",
+  "online.air.pollenName.grass": "禾草",
+  "online.air.pollenName.mugwort": "艾草",
+  "online.air.pollenName.olive": "橄榄",
+  "online.air.pollenName.ragweed": "豚草",
   "online.air.settings.index.auto": "自动：在欧洲使用欧洲指数",
   "online.air.settings.index.european": "欧洲 (EAQI)",
   "online.air.settings.index.label": "指数",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "高",
   "online.air.uvLevel.low": "低",
   "online.air.uvLevel.moderate": "中等",
-  "online.air.uvLevel.veryHigh": "很高",
-  "styles.air.number": "数字"
+  "online.air.uvLevel.veryHigh": "很高"
 }

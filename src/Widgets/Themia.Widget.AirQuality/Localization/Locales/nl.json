@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "Hoog",
   "online.air.pollenLevel.low": "Laag",
   "online.air.pollenLevel.moderate": "Matig",
+  "online.air.pollenName.alder": "Els",
+  "online.air.pollenName.birch": "Berk",
+  "online.air.pollenName.grass": "Gras",
+  "online.air.pollenName.mugwort": "Bijvoet",
+  "online.air.pollenName.olive": "Olijf",
+  "online.air.pollenName.ragweed": "Ambrosia",
   "online.air.settings.index.auto": "Automatisch: Europees in Europa",
   "online.air.settings.index.european": "Europees (EAQI)",
   "online.air.settings.index.label": "Index",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "Hoog",
   "online.air.uvLevel.low": "Laag",
   "online.air.uvLevel.moderate": "Matig",
-  "online.air.uvLevel.veryHigh": "Zeer hoog",
-  "styles.air.number": "Getal"
+  "online.air.uvLevel.veryHigh": "Zeer hoog"
 }

@@ -4,7 +4,11 @@ using Themia.Core.Widgets;
 namespace Themia.Widget.AirQuality;
 
 /// <summary>[S-21234] One fact of the card: its name and its value, the value's wordings longest first.</summary>
-public sealed record AirFact(string Name, IReadOnlyList<string> Values);
+public sealed record AirFact(string Name, IReadOnlyList<string> Values)
+{
+    /// <summary>The name in one word, for a row too narrow for it; null: it is one already.</summary>
+    public string? Short { get; init; }
+}
 
 /// <summary>
 /// [S-21234] The card's facts, the most useful first: about now (the worst pollen, the UV, the second pollen), the highest index
@@ -22,7 +26,7 @@ public sealed record AirFacts(IReadOnlyList<AirFact> Today, AirFact? Peak, IRead
     {
         ArgumentNullException.ThrowIfNull(air);
         ArgumentNullException.ThrowIfNull(reading);
-        List<AirFact> pollen = [.. AirQualityRules.Pollen(reading).Take(MostPollen).Select(p => new AirFact(AirText.Pollen(p.Type), [AirText.Level(p.Level)]))];
+        List<AirFact> pollen = [.. AirQualityRules.Pollen(reading).Take(MostPollen).Select(p => new AirFact(AirText.Pollen(p.Type), [AirText.Level(p.Level)]) { Short = AirText.PollenShort(p.Type) })];
         List<AirFact> today = [.. pollen.Take(1)];
         if (reading.Uv is { } uv)
         {
@@ -40,8 +44,8 @@ public sealed record AirFacts(IReadOnlyList<AirFact> Today, AirFact? Peak, IRead
 
         return new AirFacts(
             today,
-            air.Highest is { } top ? new AirFact(AirQualityStr.Online_Air_Fact_Highest.Text(), AirText.Highest(air, top)) : null,
-            [.. air.Days.Select(d => new AirFact(AirText.Day(d.Day, air.Now), AirText.Worst(air.Scale, d.Worst)))])
+            air.Highest is { } top ? new AirFact(AirQualityStr.Online_Air_Fact_Highest.Text(), AirText.Highest(air, top)) { Short = AirQualityStr.Online_Air_Fact_HighestName.Text() } : null,
+            [.. air.Days.Select(d => new AirFact(AirText.Day(d.Day, air.Now), AirText.Worst(air.Scale, d.Worst)) { Short = AirText.DayShort(d.Day, air.Now) })])
         {
             BeforePeak = before,
         };

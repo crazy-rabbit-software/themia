@@ -20,42 +20,43 @@ public static class AirSheet
         ArgumentNullException.ThrowIfNull(air);
         var index = AirText.Index(air.Index);
         var name = AirQualityStr.Online_Air_Short.Text();
-        IReadOnlyList<AnswerText> words = Texts([AirText.Band(air.Scale, air.Band), AirText.Short(air.Scale, air.Band)]);
+        AnswerText word = AirText.Short(air.Scale, air.Band);
+
+        // The number is what the least box has room for, so no larger one drops it for the word: the two together, else the number.
+        IReadOnlyList<AnswerText> both = [AirText.Reading(word.Words, index), index];
         var indexName = AirText.IndexName(air.Scale);
         var ends = AirText.Ends(air);
         var facts = AirFacts.Of(air, reading);
         var coming = Texts(AirText.Coming(air, reading));
 
         // With no bar over it the sentence names its subject and keeps to the day, so that the line beside it has room.
-        var named = Texts([.. AirText.Answer(air, named: true).TakeLast(1), .. AirText.Bare(air, named: true)]);
+        var named = Texts(AirText.Answer(air, named: true).TakeLast(1));
         return new AnswerSheet
         {
             Dot = [index],
-            Tag = [.. words, index],
+            Tag = both,
             PairName = [name],
-            PairValue = [.. words.Select(w => (AnswerText)AirText.Reading(w.Words, index)), .. words],
-            Stack =
-            [
-                AnswerLine.Caption(name),
-                AnswerLine.Strong(words) with { Else = [index] },
-                AnswerLine.Caption(index),
-            ],
+            PairValue = both,
+            Stack = [AnswerLine.Caption(name), AnswerLine.Strong(index), AnswerLine.Caption(word)],
             StackMore = air.End is { } end ? [AnswerLine.Caption(AirQualityStr.Online_Air_Say_UntilLabel.Text()), AnswerLine.Caption(Texts([AirText.WhenShort(end), AirText.WhenShort(end, NameWidth.Short)]))] : [],
-            TwoLines = [AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])), AnswerLine.Strong(Texts([.. words.Select(w => AirText.Reading(w.Words, index)), .. words.Select(w => w.Words)]))],
+            TwoLines = [AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])), AnswerLine.Strong(both)],
             Tile =
             [
                 AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])),
-                AnswerLine.Title(words) with { Else = [index] },
-                AnswerLine.Caption(air.Lasts ? [AirQualityStr.Online_Air_Say_WeekLine.Text()] : Texts(ends)),
+                AnswerLine.Title(word) with { Else = [index] },
+                AnswerLine.Caption(Texts(ends)),
             ],
             TileFoot = TileFoot,
             Answer = named,
-            AnswerElse = words,
+            AnswerElse = [word],
             BarAnswer = Texts(AirText.Answer(air, named: false)),
             NarrowAnswer = Texts(AirText.Bare(air, named: true)),
             Line = coming,
             BarLine = Texts(AirText.Follows(air, reading)),
             NarrowLine = ends.Count > 0 ? Texts(ends) : coming,
+
+            // [S-21238] Where nothing follows the line is the first of the facts: with a row that says it, it is not said twice.
+            LineOver = air.End is null ? shown => shown.Any(row => row.Name != indexName) ? [] : coming : null,
             RowLine = coming,
             StripLine = Texts(AirText.Follows(air, reading).TakeLast(1)),
             Figure = index,
@@ -63,14 +64,14 @@ public static class AirSheet
             KeepsFigure = true,
             RowFigure = new AnswerText(new AnswerRun(index), new AnswerRun(" " + indexName, ColourRole.TextSecondary, false, AnswerType.Caption)),
             RowMark = (RowMarks, AirMarks.Height),
-            FigureFacts = [new FactRow(indexName, FactValue.Plain(index))],
+            FigureFacts = [new FactRow(indexName, FactValue.Plain(index)) { Shorter = [AirQualityStr.Online_Air_Settings_Index_Label.Text()] }],
             Facts = columns => [.. facts.Columns(columns).Select(c => (IReadOnlyList<FactRow>)[.. c.Select(Fact)])],
             Graph = air.Hours.Count > 1,
             Stale = stale,
         };
     }
 
-    private static FactRow Fact(AirFact fact) => new(fact.Name, [.. fact.Values.Distinct(StringComparer.Ordinal).Select(FactValue.Plain)]);
+    private static FactRow Fact(AirFact fact) => new(fact.Name, [.. fact.Values.Distinct(StringComparer.Ordinal).Select(FactValue.Plain)]) { Shorter = fact.Short is { } name ? [name] : [] };
 
     private static IReadOnlyList<AnswerText> Texts(IEnumerable<string> wordings) => [.. wordings.Distinct(StringComparer.Ordinal).Select(w => (AnswerText)w)];
 }

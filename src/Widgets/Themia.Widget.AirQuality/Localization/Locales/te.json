@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "ఎక్కువ",
   "online.air.pollenLevel.low": "తక్కువ",
   "online.air.pollenLevel.moderate": "మధ్యస్థం",
+  "online.air.pollenName.alder": "ఆల్డర్",
+  "online.air.pollenName.birch": "బర్చ్",
+  "online.air.pollenName.grass": "గడ్డి",
+  "online.air.pollenName.mugwort": "మగ్‌వర్ట్",
+  "online.air.pollenName.olive": "ఆలివ్",
+  "online.air.pollenName.ragweed": "రాగ్‌వీడ్",
   "online.air.settings.index.auto": "స్వయంచాలకం: యూరప్‌లో యూరోపియన్",
   "online.air.settings.index.european": "యూరోపియన్ (EAQI)",
   "online.air.settings.index.label": "సూచిక",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "ఎక్కువ",
   "online.air.uvLevel.low": "తక్కువ",
   "online.air.uvLevel.moderate": "మధ్యస్థం",
-  "online.air.uvLevel.veryHigh": "చాలా ఎక్కువ",
-  "styles.air.number": "సంఖ్య"
+  "online.air.uvLevel.veryHigh": "చాలా ఎక్కువ"
 }

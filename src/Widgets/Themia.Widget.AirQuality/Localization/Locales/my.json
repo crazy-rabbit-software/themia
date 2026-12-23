@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "မြင့်",
   "online.air.pollenLevel.low": "နိမ့်",
   "online.air.pollenLevel.moderate": "အလယ်အလတ်",
+  "online.air.pollenName.alder": "အယ်လ်ဒါပင်",
+  "online.air.pollenName.birch": "ဘတ်ချ်ပင်",
+  "online.air.pollenName.grass": "မြက်",
+  "online.air.pollenName.mugwort": "မတ်ဝေါ့ပင်",
+  "online.air.pollenName.olive": "သံလွင်",
+  "online.air.pollenName.ragweed": "ရက်ဂ်ဝိဒ်ပင်",
   "online.air.settings.index.auto": "အလိုအလျောက်: ဥရောပတွင် ဥရောပ",
   "online.air.settings.index.european": "ဥရောပ (EAQI)",
   "online.air.settings.index.label": "ညွှန်းကိန်း",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "မြင့်",
   "online.air.uvLevel.low": "နိမ့်",
   "online.air.uvLevel.moderate": "အလယ်အလတ်",
-  "online.air.uvLevel.veryHigh": "အလွန်မြင့်",
-  "styles.air.number": "နံပါတ်"
+  "online.air.uvLevel.veryHigh": "အလွန်မြင့်"
 }

@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "Juu",
   "online.air.pollenLevel.low": "Chini",
   "online.air.pollenLevel.moderate": "Wastani",
+  "online.air.pollenName.alder": "Mwalda",
+  "online.air.pollenName.birch": "Mbetula",
+  "online.air.pollenName.grass": "Nyasi",
+  "online.air.pollenName.mugwort": "Artemisia",
+  "online.air.pollenName.olive": "Mzeituni",
+  "online.air.pollenName.ragweed": "Ambrosia",
   "online.air.settings.index.auto": "Kiotomatiki: cha Ulaya barani Ulaya",
   "online.air.settings.index.european": "Ulaya (EAQI)",
   "online.air.settings.index.label": "Kielezo",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "Juu",
   "online.air.uvLevel.low": "Chini",
   "online.air.uvLevel.moderate": "Wastani",
-  "online.air.uvLevel.veryHigh": "Juu sana",
-  "styles.air.number": "Nambari"
+  "online.air.uvLevel.veryHigh": "Juu sana"
 }

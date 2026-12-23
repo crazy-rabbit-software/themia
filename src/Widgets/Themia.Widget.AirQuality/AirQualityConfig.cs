@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using Themia.Core.Localization;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -9,8 +8,8 @@ using Themia.Widget.AirQuality;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-21239] The air widget's one look. A style by name only so that a saved widget naming the gauge it once had is given this one
-/// ([S-21330]); with one style no Style choice is offered ([S-6002]).
+/// [S-21239] The air widget's one look, so it is no <see cref="IStyled"/> kind and offers no choice. It has a name only so that a saved
+/// widget naming the gauge it once had is given this one ([S-21330]).
 /// </summary>
 [JsonConverter(typeof(StyleJsonConverter<AirQualityStyle, AirQualityRetired>))]
 public enum AirQualityStyle
@@ -31,7 +30,7 @@ public sealed class AirQualityRetired : IRetiredStyles<AirQualityStyle>
 /// the same header rule ([S-728]), so it derives from <see cref="WeatherConfig"/>; the sync tells the
 /// kinds apart ([S-5101]).
 /// </summary>
-public sealed class AirQualityConfig : WeatherConfig, IStyled, IInterests, IHeaded
+public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded
 {
     /// <summary>[S-20393] The air's readings are the Copernicus service's, handed out by Open-Meteo: both ask to be credited.</summary>
     [JsonIgnore]
@@ -64,21 +63,8 @@ public sealed class AirQualityConfig : WeatherConfig, IStyled, IInterests, IHead
     public AirHoursInterest? HoursInterest(TimeSpan interval)
         => WebInput.AreCoordinates(Latitude, Longitude) ? new AirHoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
 
-    private static readonly StyleOption[] AirStyles =
-    [
-        StyleOption.Of(AirQualityStyle.Number, AirQualityStr.Styles_Air_Number.Local(), 0xE75F),
-    ];
-
-    /// <summary>[S-21239] The widget's look.</summary>
+    /// <summary>[S-21239] Its one look, saved by name.</summary>
     public AirQualityStyle Style { get; set; } = AirQualityStyle.Number;
-
-    IReadOnlyList<StyleOption> IStyled.Styles => AirStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (AirQualityStyle)value;
-    }
 
     /// <summary>[S-21238] Its title bar, the lists' own.</summary>
     public HeadConfig Head { get; set; } = new();

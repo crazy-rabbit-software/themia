@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "Stark",
   "online.air.pollenLevel.low": "Gering",
   "online.air.pollenLevel.moderate": "Mäßig",
+  "online.air.pollenName.alder": "Erle",
+  "online.air.pollenName.birch": "Birke",
+  "online.air.pollenName.grass": "Gräser",
+  "online.air.pollenName.mugwort": "Beifuß",
+  "online.air.pollenName.olive": "Olive",
+  "online.air.pollenName.ragweed": "Ambrosia",
   "online.air.settings.index.auto": "Automatisch: europäisch in Europa",
   "online.air.settings.index.european": "Europäisch (EAQI)",
   "online.air.settings.index.label": "Index",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "Hoch",
   "online.air.uvLevel.low": "Niedrig",
   "online.air.uvLevel.moderate": "Mäßig",
-  "online.air.uvLevel.veryHigh": "Sehr hoch",
-  "styles.air.number": "Zahl"
+  "online.air.uvLevel.veryHigh": "Sehr hoch"
 }

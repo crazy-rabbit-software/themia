@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "زیاد",
   "online.air.pollenLevel.low": "کم",
   "online.air.pollenLevel.moderate": "متوسط",
+  "online.air.pollenName.alder": "توسکا",
+  "online.air.pollenName.birch": "غان",
+  "online.air.pollenName.grass": "علف",
+  "online.air.pollenName.mugwort": "درمنه",
+  "online.air.pollenName.olive": "زیتون",
+  "online.air.pollenName.ragweed": "ابروسیا",
   "online.air.settings.index.auto": "خودکار: اروپایی در اروپا",
   "online.air.settings.index.european": "اروپایی (EAQI)",
   "online.air.settings.index.label": "شاخص",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "زیاد",
   "online.air.uvLevel.low": "کم",
   "online.air.uvLevel.moderate": "متوسط",
-  "online.air.uvLevel.veryHigh": "بسیار زیاد",
-  "styles.air.number": "عدد"
+  "online.air.uvLevel.veryHigh": "بسیار زیاد"
 }

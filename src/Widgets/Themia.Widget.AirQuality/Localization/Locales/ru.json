@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "Высокая",
   "online.air.pollenLevel.low": "Низкая",
   "online.air.pollenLevel.moderate": "Умеренная",
+  "online.air.pollenName.alder": "Ольха",
+  "online.air.pollenName.birch": "Берёза",
+  "online.air.pollenName.grass": "Злаки",
+  "online.air.pollenName.mugwort": "Полынь",
+  "online.air.pollenName.olive": "Олива",
+  "online.air.pollenName.ragweed": "Амброзия",
   "online.air.settings.index.auto": "Автоматически: европейский в Европе",
   "online.air.settings.index.european": "Европейский (EAQI)",
   "online.air.settings.index.label": "Индекс",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "Высокий",
   "online.air.uvLevel.low": "Низкий",
   "online.air.uvLevel.moderate": "Умеренный",
-  "online.air.uvLevel.veryHigh": "Очень высокий",
-  "styles.air.number": "Число"
+  "online.air.uvLevel.veryHigh": "Очень высокий"
 }
