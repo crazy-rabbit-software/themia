@@ -70,12 +70,6 @@ public sealed record TextFace(int Lines = 1, bool Lead = true)
     /// </summary>
     public double Band { get; init; }
 
-    /// <summary>
-    /// [S-14949] It is a line: it stands on one line wherever that is about as large as wrapped (<see cref="TextRules.KeepLine"/>),
-    /// and wraps to a card narrower than it otherwise.
-    /// </summary>
-    public bool Keeps { get; init; }
-
     /// <summary>[S-14934] The face of <paramref name="kind"/>: its lines and its lead, no other part.</summary>
     public static TextFace Of(TextKind kind)
     {
@@ -197,8 +191,12 @@ public static class TextRules
         return face.Band > 0 ? face.Band : FamilySpace.Inset;
     }
 
-    /// <summary>[S-14949] A face that keeps its line (<see cref="TextFace.Keeps"/>) wraps only where its line would be drawn under this share of the wrapped text's size.</summary>
-    public const double KeepLine = 1 / 1.5;
+    /// <summary>[S-20761] The room under a lead standing over its text, so its ink stands the step gap over the capitals.</summary>
+    public static double OverGap(TypeStep step) => FamilySpace.S2 - LineInk.Of(step).Over;
+
+    /// <summary>[S-15710] The step a card says why there is no text on: Caption, Body from twice a new card's room, Title in a large one.</summary>
+    public static TypeStep WhyStep(double width, double height)
+        => width >= MaxWidth && height >= MaxWidth ? FamilyType.Regular(Step) : width >= MinWidth && height >= MinWidth ? FamilyType.Body : FamilyType.Caption;
 
     /// <summary>
     /// [S-14948] What <paramref name="face"/>'s band leaves over its text beyond the inset of a strip that tall: it scales with
@@ -221,7 +219,7 @@ public static class TextRules
     public static (double Width, double Height) Natural(TextFace face)
     {
         ArgumentNullException.ThrowIfNull(face);
-        if (!face.HasParts)
+        if (!face.HasParts && !(face.Lead && face.Band > 0))
         {
             return default;
         }

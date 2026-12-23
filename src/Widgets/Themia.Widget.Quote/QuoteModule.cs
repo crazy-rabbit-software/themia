@@ -16,7 +16,7 @@ namespace Themia.Widget.Quote;
 
 /// <summary>
 /// [S-1495] The quote: a line worth rereading, from the user's own list, on a rotation. SPEC.md beside this file. [S-11306] A face
-/// of the text base driven from its own module, not a <see cref="TextModule"/>: its sizing is its config's (its list, its Lines,
+/// of the text base driven from its own module, not a <see cref="TextModule"/>: its sizing is its config's (its list,
 /// its author, its style), where a text module's is its kind's alone, and its menu and styles are its own.
 /// </summary>
 public sealed class QuoteModule : IWidgetModule

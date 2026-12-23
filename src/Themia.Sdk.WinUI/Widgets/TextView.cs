@@ -29,10 +29,34 @@ namespace Themia.App.Widgets;
 /// for its data and hands each read to <see cref="Present"/>; the face, its fit and what a click opens are this base's alone.
 /// </summary>
 public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys,
-    IWidgetCorners, IWidgetAligned, IWidgetSurfaceAware, IWidgetInset
+    IWidgetCorners, IWidgetAligned, IWidgetSurfaceAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
 {
-    /// <summary>[S-20055] Its fill reaches the card's edges, its words stand inside it.</summary>
-    public ContentInset Inset => ContentInset.Face;
+    /// <summary>[S-20055] Its fill reaches the card's edges, its words stand inside it; [S-20768] on a Transparent ground they fill the whole card.</summary>
+    public ContentInset Inset => _bare ? ContentInset.None : ContentInset.Face;
+
+    /// <summary>[S-20768] A Transparent card has no top inset to give.</summary>
+    public bool OwnsTopEdge => _bare;
+
+    /// <summary>[S-20768] Whether it stands on no card.</summary>
+    private bool _bare;
+
+    /// <summary>[S-20768] The ground it stands on changed.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        var bare = ground == WidgetGround.Transparent;
+        if (bare == _bare)
+        {
+            return;
+        }
+
+        _bare = bare;
+        _item.Margin = bare ? default : ListEdge.Margin;
+        _status.StandAt(bare ? FamilySpace.S1 : null, bare ? FamilySpace.S1 : null);
+        Lay();
+    }
+
+    /// <summary>The words' inset from the card's edges.</summary>
+    private double Edge => _bare ? 0 : FamilySpace.Inset;
 
     private const string Scope = "texts";
 
@@ -79,6 +103,9 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
 
     /// <summary>[S-14945] The step a press and the arrow keys take between the family's texts; null: a press opens the source.</summary>
     private Action<int>? _step;
+
+    /// <summary>[S-14931] The text whole, of which the card may draw the start (<see cref="_text"/>).</summary>
+    private string _words = string.Empty;
 
     private TextShown _shown = TextShown.None();
     private WidgetConfig? _config;
@@ -148,9 +175,9 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         _turned = new Turned(new Grid { Children = { _fit } });
         _face.Children.Add(_turned);
 
-        // [S-15710] The why's line: at the foot of the inset, as wide as it, cut with its ellipsis; never a target of its own.
-        _why.TextWrapping = TextWrapping.NoWrap;
-        _why.TextTrimming = TextTrimming.CharacterEllipsis;
+        // [S-15710] The why's lines: at the foot of the inset, as wide as it, wrapped, the last cut at a word; never a target of its own.
+        _why.TextWrapping = TextWrapping.Wrap;
+        _why.TextTrimming = TextTrimming.WordEllipsis;
         _why.VerticalAlignment = VerticalAlignment.Bottom;
         _why.IsHitTestVisible = false;
         _why.Visibility = Visibility.Collapsed;
@@ -337,6 +364,15 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         if (_leadBox is not null)
         {
             _leadBox.Visibility = form.Lead ? Visibility.Visible : Visibility.Collapsed;
+
+            // [S-20761] Before the first line, in its height; over the text, as tall as its glyph and the step gap over the capitals.
+            var size = _lead?.FontSize ?? 0;
+            var line = TextRules.StepOf(_faceParts, _kind.Tone);
+            var around = form.Over ? 0 : Math.Max(0, (line.LineHeight - size) / 2);
+            _block.Orientation = form.Over ? Orientation.Vertical : Orientation.Horizontal;
+            _leadBox.Height = form.Over ? size : line.LineHeight;
+            _leadBox.Padding = new Thickness(0, around, 0, around);
+            _leadBox.Margin = form.Over ? new Thickness(0, 0, 0, TextRules.OverGap(line)) : new Thickness(0, 0, FamilySpace.GlyphGap, 0);
         }
 
         _fit.Parts.Clear();
@@ -344,6 +380,12 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         {
             _glyph ??= Family.Glyph(_kind.Glyph, TextRules.StepOf(_faceParts, _kind.Tone).FontSize, ColourRole.TextSecondary);
             _glyph.Glyph = _faceParts is { Lead: true, Glyph.Length: > 0 } ? _faceParts.Glyph : _kind.Glyph;
+
+            // Fitted by its ink alone: a quotation mark inks a part of its box.
+            _glyph.Margin = default;
+            _glyph.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            var ink = Ink.Of(_glyph);
+            _glyph.Margin = new Thickness(-ink.Left, 0, -ink.Right, 0);
             _fit.Parts.Add(_glyph);
             return;
         }
@@ -367,12 +409,14 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         var underStep = TextRules.UnderStepOf(_faceParts);
         Family.Step(_probe, step);
         Family.Step(_underProbe, underStep);
-        var text = _text.Text;
+        var text = _words;
         var under = _under.Text;
         var lead = TextRules.LeadRoom(_faceParts);
         var word = _faceParts.Under && under.Length > 0 ? Wrapped.Longest(_underProbe, under) : 0;
+        var underWhole = word > 0 ? Wrapped.Measure(_underProbe, under, double.PositiveInfinity).Width : 0;
         var underInk = Ink.Of(_underProbe).Ink;
         var least = Wrapped.Longest(_probe, text);
+        var first = Wrapped.Measure(_probe, TextFill.First(text), double.PositiveInfinity).Width;
         var whole = Wrapped.Measure(_probe, text, double.PositiveInfinity).Width;
         var ink = Ink.Of(_probe).Ink;
         var memo = new Dictionary<double, Windows.Foundation.Size>();
@@ -384,7 +428,12 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
                 memo[set] = lines;
             }
 
-            var (width, height) = ((form.Lead ? lead : 0) + lines.Width, lines.Height - ink.Over);
+            var (width, height) = ((form.Lead && !form.Over ? lead : 0) + lines.Width, lines.Height - ink.Over);
+            if (form.Over)
+            {
+                height += (_lead?.FontSize ?? 0) + TextRules.OverGap(step) + ink.Over;
+            }
+
             if (form.Mark)
             {
                 height += ink.Over + TextRules.MarkSize + TextRules.MarkGap;
@@ -395,17 +444,19 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
                 return (width, height - ink.Under);
             }
 
-            var line = Wrapped.Measure(_underProbe, under, Math.Max(word, (form.Lead ? lead : 0) + set));
+            var line = Wrapped.Measure(_underProbe, under, Math.Max(word, (form.Lead && !form.Over ? lead : 0) + set));
             return (Math.Max(width, line.Width), height + Math.Max(underStep.LineHeight, line.Height) - underInk.Under);
         })
         {
             Lead = lead,
             Glyph = _faceParts.Mark is not null ? TextRules.MarkSize : lead > 0 ? _lead?.FontSize ?? 0 : 0,
             Held = _faceParts.Set,
-            Hold = _faceParts.Keeps ? TextRules.KeepLine : TextForms.Hold,
+            First = first,
+            UnderWhole = underWhole,
+            Shrinks = !_faceParts.Under && _faceParts.Mark is null,
+            Inset = _bare ? FormGrowth.NoInset : FamilySpace.InsetAt,
             Pad = TextRules.Pad(_faceParts),
             Natural = TextRules.Natural(_faceParts),
-            Bare = _area.Bare,
         };
     }
 
@@ -501,6 +552,7 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     private void Draw()
     {
         var (text, available) = TextRules.Drawn(_shown, _kind.None?.Text() ?? string.Empty);
+        _words = text;
         _text.Text = text;
         _dashes = !available && text == TextRules.NoText;
         _text.Foreground = Family.Brush(Role(available));
@@ -537,13 +589,13 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     private void Lay()
     {
         // The item stands on the card's top edge: the card's box is the view's and the inset over it.
-        var height = _area.IsMeasured ? _area.Height - ListEdge.Margin.Top : 0;
-        var end = FamilySpace.Inset + _statusRoom;
+        var height = _area.IsMeasured ? _area.Height - _item.Margin.Top : 0;
+        var end = Edge + _statusRoom;
 
         // [S-15710] The why's line takes its band at the foot; the face fills what is over it. [S-15716] A card too short for
         // it there says it beside the face, at the end, where the width holds it.
         var why = _whyText is not null && _area.IsMeasured && TextRules.SaysWhy(_area.Width, height, _faceParts.Lines);
-        var band = why ? WhyLine.Band : 0;
+        var band = why ? WhyBand(height) : 0;
         double? beside = null;
         var yields = false;
         if (_whyText is not null && _area.IsMeasured && !why)
@@ -551,14 +603,14 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
             // [S-15721] Beside the face the why stands for the status mark: where it fits only with the mark's room, the mark
             // gives it that room (the least card, 122 x 32, says why in words, not a badge).
             var marked = _shown.Problems.Count > 0;
-            beside = Beside(height, FamilySpace.Inset + (marked ? KitStatus.Side + FamilySpace.S2 : 0));
-            if (beside is null && marked && Beside(height, FamilySpace.Inset) is { } freed)
+            beside = Beside(height, Edge + (marked ? KitStatus.Side + FamilySpace.S2 : 0));
+            if (beside is null && marked && Beside(height, Edge) is { } freed)
             {
                 beside = freed;
                 yields = true;
             }
 
-            end = FamilySpace.Inset + (yields ? 0 : _statusRoom);
+            end = Edge + (yields ? 0 : _statusRoom);
         }
 
         if (yields != _markYields)
@@ -569,6 +621,11 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
 
         _why.Visibility = why || beside is not null ? Visibility.Visible : Visibility.Collapsed;
         _why.Width = beside ?? double.NaN;
+        if (beside is not null)
+        {
+            _why.MaxLines = Math.Max(1, (int)Math.Floor((height - (2 * FamilySpace.S1)) / FamilyType.Caption.LineHeight));
+        }
+
         _why.HorizontalAlignment = beside is not null ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
         _why.VerticalAlignment = beside is not null ? VerticalAlignment.Center : VerticalAlignment.Bottom;
         _why.TextAlignment = beside is not null ? TextAlignment.Left : Aligned.Text(_align);
@@ -578,7 +635,7 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         _under.TextAlignment = Aligned.Text(_align);
 
         // [S-20761] The form the room over the why and before the status mark holds: its lines' width, its scale, its insets.
-        var side = end - FamilySpace.Inset;
+        var side = end - Edge;
         var plan = _area.IsMeasured
             ? TextForms.Fit(Measured(), Math.Max(1, _area.Width - side), Math.Max(1, height - band))
             : new TextPlan(new TextForm(TextShape.Upright, _faceParts.Mark is not null, _faceParts.Under, _faceParts.Lead), _faceParts.Set > 0 ? _faceParts.Set : double.PositiveInfinity, 1, 0, FamilySpace.Inset, TextRules.Over(_faceParts));
@@ -586,19 +643,31 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         _fit.Align = plan.Form.Shape == TextShape.Glyph ? ContentAlign.Center : _align;
         _text.MaxLines = plan.Lines;
         _text.MaxWidth = plan.Set > 0 ? plan.Set : 1;
+        if (plan.Form.Shape == TextShape.Upright && _area.IsMeasured && !plan.Set.Equals(_faceParts.Set))
+        {
+            // As wide as its lines were measured: at the width that just holds them a rounded one would break once more.
+            _text.MaxWidth = Math.Max(_text.MaxWidth, Wrapped.Measure(_probe, _words, plan.Set).Width);
+        }
+
+        // [S-20761] A cut text ends before the first word no line holds; one that starts with such a word is cut inside it.
+        var drawn = plan.Form.Cuts ? TextFill.Held(_words, word => Wrapped.Measure(_probe, word, double.PositiveInfinity).Width <= plan.Set) : _words;
+        var broken = drawn.Length == 0;
+        _text.Text = broken ? _words : drawn;
+        _text.TextWrapping = broken || plan.Form.Turned ? TextWrapping.NoWrap : TextWrapping.Wrap;
+        _text.TextTrimming = broken ? TextTrimming.CharacterEllipsis : TextTrimming.WordEllipsis;
         if (plan.Form is { Under: true, Cuts: true })
         {
-            (_under.MaxLines, _under.TextTrimming, _under.MaxWidth) = (1, TextTrimming.WordEllipsis, plan.Set + (plan.Form.Lead ? TextRules.LeadRoom(_faceParts) : 0));
+            (_under.MaxLines, _under.TextTrimming, _under.MaxWidth) = (1, TextTrimming.WordEllipsis, plan.Set + (plan.Form is { Lead: true, Over: false } ? TextRules.LeadRoom(_faceParts) : 0));
         }
         else if (plan.Form.Under)
         {
             (_under.MaxLines, _under.TextTrimming) = (0, TextTrimming.None);
-            _under.MaxWidth = Math.Max(Wrapped.Longest(_underProbe, _under.Text), plan.Set + (plan.Form.Lead ? TextRules.LeadRoom(_faceParts) : 0));
+            _under.MaxWidth = Math.Max(Wrapped.Longest(_underProbe, _under.Text), plan.Set + (plan.Form is { Lead: true, Over: false } ? TextRules.LeadRoom(_faceParts) : 0));
         }
 
         // [S-15713] "--" is drawn at the scale the line it stands for has in the room, never blown up by its thin ink.
-        _fit.Most = plan.Form.Cuts ? plan.Scale
-            : _dashes && _area.IsMeasured ? TextRules.DashScale(height - (2 * FamilySpace.InsetAt(height)) - band, _faceParts.Lines)
+        _fit.Most = _dashes && _area.IsMeasured && !plan.Form.Cuts ? TextRules.DashScale(height - (2 * FamilySpace.InsetAt(height)) - band, _faceParts.Lines)
+            : _area.IsMeasured && plan.Form.Shape != TextShape.Glyph ? plan.Scale
             : double.PositiveInfinity;
 
         // [S-16445] With its why at the foot the face stands on the why's line, the two one block centred in the card (WR-7:
@@ -609,14 +678,27 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         {
             _block.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             var ink = Ink.Of(_block);
-            spare = WhyLine.Spare(_area.Width - FamilySpace.Inset - end, height - (2 * FamilySpace.Inset) - band, ink.Width, ink.Height - ink.Ink.Over - ink.Ink.Under, _fit.Most);
+            spare = WhyLine.Spare(_area.Width - Edge - end, height - (2 * Edge) - band, ink.Width, ink.Height - ink.Ink.Over - ink.Ink.Under, _fit.Most);
         }
 
         _fit.Foot = why;
         _fit.Margin = plan.Form.Turned
             ? new Thickness(plan.Along + _statusRoom, plan.Across, plan.Along + band, plan.Across + beside.GetValueOrDefault())
             : new Thickness(plan.Along, plan.Across, plan.Along + side, plan.Across + band + spare);
-        _why.Margin = beside is not null ? new Thickness(0, 0, whyEnd, 0) : new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, FamilySpace.Inset + spare);
+        _why.Margin = beside is not null ? new Thickness(0, 0, whyEnd, 0) : new Thickness(Edge, 0, Edge, Edge + spare);
+    }
+
+    /// <summary>[S-15710] The why's lines and their gap at the foot of a card <paramref name="height"/> tall: larger in a large card, wrapped, as many as leave the face its line.</summary>
+    private double WhyBand(double height)
+    {
+        var step = TextRules.WhyStep(_area.Width, height);
+        Family.Step(_why, step);
+        _why.Width = double.NaN;
+        _why.Visibility = Visibility.Visible;
+        _why.MaxLines = Math.Max(1, (int)Math.Floor((height - (2 * Edge) - FamilySpace.S2 - TextRules.Step.LineHeight) / step.LineHeight));
+        _why.Margin = default;
+        _why.Measure(new Windows.Foundation.Size(Math.Max(1, _area.Width - (2 * Edge)), double.PositiveInfinity));
+        return Math.Max(step.LineHeight, _why.DesiredSize.Height) + WhyLine.Band - FamilyType.Caption.LineHeight;
     }
 
     /// <summary>
@@ -626,16 +708,18 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     private double? Beside(double height, double end)
     {
         var infinite = new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
+        Family.Step(_why, FamilyType.Caption);
         _why.Width = double.NaN;
         _why.Visibility = Visibility.Visible;
         _why.Measure(infinite);
         var sentence = _why.DesiredSize.Width - _why.Margin.Left - _why.Margin.Right;
         var max = _text.MaxWidth;
+        _text.Text = _words;
         _text.MaxWidth = double.PositiveInfinity;
         _text.Measure(infinite);
         var face = _text.DesiredSize.Width * (_dashes ? TextRules.DashScale(height - (2 * FamilySpace.Inset), _faceParts.Lines) : 1);
         _text.MaxWidth = max;
-        return TextRules.WhyBeside(_area.Width - FamilySpace.Inset - end, height, face + TextRules.LeadRoom(_faceParts.Lead), sentence);
+        return TextRules.WhyBeside(_area.Width - Edge - end, height, face + TextRules.LeadRoom(_faceParts.Lead), sentence);
     }
 
     /// <summary>

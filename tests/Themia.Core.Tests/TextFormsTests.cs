@@ -36,9 +36,10 @@ public sealed class TextFormsTests
         return new TextMeasure(step, under ? 14 : 0, false, text.Split(' ').Max(w => w.Length) * Letter, text.Length * Letter, (form, set) =>
         {
             var (wide, lines) = Wrap(text, set);
-            return (wide + (form.Lead ? lead : 0), (lines * step.LineHeight) - 12 + (form.Under ? 20 : 0));
+            return (wide + (form.Lead && !form.Over ? lead : 0), (lines * step.LineHeight) - 12 + (form.Under ? 20 : 0) + (form.Over ? 28 : 0));
         })
         {
+            First = text.Split(' ')[0].Length * Letter,
             Lead = lead,
             Glyph = lead > 0 ? 20 : 0,
         };
@@ -83,6 +84,11 @@ public sealed class TextFormsTests
     [InlineData("Focus", 20, 20, TextShape.Glyph)]
     [InlineData("Focus", 80, 20, TextShape.Upright)]
     [InlineData("Focus", 20, 80, TextShape.Turned)]
+    [InlineData("Donaudampfschifffahrt", 20, 80, TextShape.CutTurned)]
+    [InlineData("Donaudampfschifffahrt", 60, 160, TextShape.Cut)]
+    [InlineData(Long, 40, 40, TextShape.Cut)]
+    [InlineData(Long, 60, 100, TextShape.Cut)]
+    [InlineData(Long, 47, 300, TextShape.Cut)]
     [InlineData("Focus", 800, 800, TextShape.Upright)]
     [InlineData(Long, 160, 20, TextShape.Cut)]
     [InlineData(Long, 400, 400, TextShape.Upright)]
@@ -109,6 +115,7 @@ public sealed class TextFormsTests
                 }
 
                 Assert.True(plan.Scale * measure.Step.FontSize >= ScaleFloor.Text - LayoutMath.Tolerance, name);
+                Assert.True(!plan.Form.Turned || (width < TextForms.TurnWithin && plan.Form is { Lead: false, Under: false }), name);
                 Assert.True(!plan.Form.Under || plan.Scale * measure.Under >= ScaleFloor.Text - LayoutMath.Tolerance, name);
                 var (along, across) = plan.Form.Turned ? (height, width) : (width, height);
                 if (plan.Form.Cuts)
@@ -141,6 +148,48 @@ public sealed class TextFormsTests
             Assert.True(!plan.Form.Cuts || plan.Lines >= 3, $"{width}x{height}: {plan}");
         }
     }
+
+    /// <summary>[S-20767] The words never shrink and no part leaves as the card grows; the columns that may turn them stand apart, and lines kept from a card's own cost 3 % at most.</summary>
+    [Theory]
+    [InlineData("Focus")]
+    [InlineData("Water the plants")]
+    [InlineData(Long)]
+    [InlineData(Long + " " + Long + " " + Long)]
+    public void S20767_a_larger_card_never_draws_the_words_smaller_and_never_says_less(string text)
+    {
+        foreach (var measure in new[] { Of(text), Of(text, under: true) with { Natural = (240, 120) }, Of(text, under: true, lead: 28) with { Natural = (240, 120) }, Of(text, lead: 28) with { Natural = (240, 52), Shrinks = true } })
+        {
+            GrowthWalk.Over((width, height) =>
+            {
+                var plan = TextForms.Fit(measure, width, height);
+                var said = plan.Form.Shape != TextShape.Glyph;
+                return width < TextForms.TurnWithin ? (0, 0, 0) : (said ? 1 : 0, said ? plan.Scale : 0, (said ? 1 : 0) | (plan.Form.Under ? 2 : 0) | (plan.Form.Lead ? 4 : 0));
+            }, slack: 0.03);
+        }
+    }
+
+    /// <summary>[S-20766] Under its own card a text that is cut there keeps its size, cut, while two lines and the line under stand; then it shrinks a little at a time.</summary>
+    [Fact]
+    public void S20766_a_long_text_does_not_jump_from_large_and_cut_to_small_and_whole()
+    {
+        var measure = Of(Long + " " + Long + " " + Long, under: true) with { Natural = (285, 124) };
+        Assert.Equal((1.0, true), (TextForms.Fit(measure, 285, 124).Scale, TextForms.Fit(measure, 285, 124).Form.Cuts));
+        var last = 1.0;
+        for (var height = 124.0; height >= 40; height--)
+        {
+            var plan = TextForms.Fit(measure, 284, height);
+            Assert.True(height < 100 || plan is { Scale: 1, Form: { Under: true, Cuts: true }, Lines: >= 2 }, $"{height}: {plan}");
+            Assert.InRange(plan.Scale, last - 0.03, last + 0.001);
+            last = plan.Scale;
+        }
+    }
+
+    [Theory]
+    [InlineData("We are knowledgeable folk", 50, "We are\u2026")]
+    [InlineData("What we", 100, "What we")]
+    [InlineData("Incomprehensible things", 50, "")]
+    public void S20761_a_cut_text_ends_before_the_first_word_no_line_holds(string text, double width, string drawn)
+        => Assert.Equal(drawn, TextFill.Held(text, word => word.Length * Letter <= width));
 
     [Fact]
     public void S20761_a_card_with_room_draws_the_lead_and_the_line_under_and_the_least_neither()

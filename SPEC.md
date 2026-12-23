@@ -12646,21 +12646,36 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   Somebody else's string is one line of text (`TextRules.Line`). A family subclasses the face for its data and hands each read
   to it (`TextShown`); the face, its fit and what a click opens are the base's alone.
 - **[S-20760]** **Words fill their card** (WR-156..WR-158; `TextFill`, the pure rule; `Wrapped`, its measuring): a text that wraps is set at
-  the width at which the whole of it, drawn as one block, is largest in its room, between its longest word and one line; a word is never
-  broken, a script without spaces breaks at any character. The lines its own card gives it are kept while the text is about as large
-  on them (`TextFill.Hold`; a text kind 0.9, `TextForms.Hold`), so a new card is drawn as it always was and the lines stay from one size to
-  the next. Tests `TextFormsTests.S20760_`.
-- **[S-20761]** **A text face's forms** (WR-156, WR-157; `TextForms`, data over `FormFit`, [S-20602]), the richest its card holds legible: the whole
-  text wrapped, with its line under and its lead or mark; the lead or mark leaves first where it is under 12, the line under where it is
-  under 9; then the whole text turned a quarter ([S-20762]); then the text cut at a word at the floor, 9, on as many lines as stand there; in a
-  card no word is read in, the widget's glyph. Never cut while the whole text stands at 9. Tests `TextFormsTests.S20761_`.
+  the width at which the whole of it, drawn as one block, is largest in its room, between its longest word and one line. A word is never
+  broken, a hyphenated one only after its hyphen; a script without spaces breaks at any character. The lines its own card gives it are kept in
+  that card and within a cell of it, so a new card is drawn as it always was; elsewhere while the text is about as large on them
+  (`TextForms.Hold`, 0.97). Tests `TextFormsTests.S20760_`.
+- **[S-20761]** **A text face's forms** (WR-156, WR-157; `TextForms`, data). The person's words are the one thing: the whole text, wrapped; where it
+  would stand under 9, cut at a word at 9, on as many lines as stand there, never before its first word (one too long for any small card is
+  cut inside itself, after some letters); in a card no word stands in, the widget's glyph. A title gives up its strip's band before it is cut. The
+  line under joins from the size every part is legible at beside a text of 14 (`Joined`), the mark or the lead with it or after it; the lead
+  stands before the text or over it, whichever draws the text larger. A card without them holds its text to the size it has where they join
+  ([S-20767]). Tests `TextFormsTests.S20761_`.
 - **[S-20766]** **From its own card up a face keeps its parts** (`TextRules.Natural`, `TextForms`; WR-157): a text with a part beside it (a quote and
   its author, a title and its caption) in a card at least as large as the kind's new one draws every part, none smaller than there; a text
-  too long for that is cut at a word at its own size, in the lines the card holds. Only a smaller card shrinks it or lets a part go. A title
-  without a caption is the exception: it shrinks and wraps ([S-14949]).
-- **[S-20762]** **A column turns its words** (`Turned`): in a card narrower than 48 a text that is twice as large along the card's length is
-  written from the top down, as on a book's spine; a wider card turns only a text it cannot hold upright. The card's own box is turned, so
-  its insets, its alignment and its fit are the same rule on the other axis.
+  too long for that is cut at a word at its own size, in the lines the card holds. In a smaller card such a text keeps its size and its line
+  under too, cut, while two of its lines and the whole line under stand there (`KeptLines`); only below that does it shrink towards 9, so
+  one step of the card never turns a large cut text into a small whole one. A title without a caption is the exception: it shrinks, to its icon's
+  least of 12, and wraps before it is cut. Tests `TextFormsTests.S20766_`.
+- **[S-20762]** **A narrow column turns one line** (`Turned`, `TextForms.TurnWithin`): only in a card narrower than 48, and only as one line, a text at least
+  twice as large along the card's length is written from the top down, as on a book's spine; there too a text no word of which stands across is
+  cut on one turned line. A wider card never turns its text: it stays upright, wraps and is cut at a word. The card's own box is turned, so its insets,
+  its alignment and its fit are the same rule on the other axis.
+- **[S-20767]** **Growing takes nothing away** (WR-157; `FormGrowth`, `GrowForm`, pure): the forms of a clock, a date and the moon are levels of what
+  they say, each saying all the one before it does; a level opens at the room its new part is legible in and is open in every larger one. The highest
+  open level is drawn, in the form that draws the main value largest. Under a room a level opens at, the main value is held to the size it has
+  there, so it never gets smaller as the card grows and a part once shown stays. One inset for every form (`FormGrowth.InsetAt`: a tenth of a small axis, 12 from 74),
+  so no edge moves as another form takes over. The texts and the sun keep the same rule in their own forms ([S-20761], the sun's [S-20775]); a line turned
+  in a column under 48 stands apart ([S-20762]). Tests `FormGrowthTests.S20767_`, and `GrowthWalk` over every clock, date, sun, moon and text: boxes
+  from 20 to 800 on both axes and the diagonals.
+- **[S-20768]** **A Transparent face fills its box** (WR-127): the clock, the date, the texts, the sun and the moon keep no inset of their own on a
+  Transparent ground (`FormGrowth.NoInset`, `IWidgetInset`, `IWidgetGroundAware`): their form is fitted to the whole box, nothing overhangs it and
+  nothing is cut by it.
 - **[S-15715]** *(Retired by [S-15720]: a long text cut at the height's scale read "O." at 240 × 170.)*
 - **[S-15720]** *(Retired by [S-20761], 2026-12-23, WR-156..WR-158: a one-line text shrunk to the floor to stand whole on one line; it wraps
   to its card now, and is cut only where it is under the floor wrapped.)*
@@ -12723,9 +12738,8 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
 - **[S-14948]** **A band of its own** (`TextFace.Band`, `TextRules.Over`): the room over and under the block from the
   card's edges where it is not the inset (the Header's strip: 11 at 36, what the strip leaves round its line's size). What it is more than the inset is part of the block and scales with it (`TextRules.Pad`).
   Test `TextRulesTests.S14948_`.
-- **[S-14949]** **A text that is a line** (`TextFace.Keeps`, the Header, [S-14307]): it stays on one line until that draws it under two thirds of
-  what it is wrapped (`TextRules.KeepLine`), then it wraps as every text does. It had been cut at its own size however tall its
-  card (retired 2026-12-23, WR-156).
+- **[S-14949]** *(Retired by [S-20761] and [S-20766], 2026-12-23: a title was held on one line until that drew it under two thirds of what it is wrapped; it
+  wraps and shrinks as every text does.)*
 - **[S-14945]** **A press that steps** (`TextView.Steps`): a family whose face shows one of several texts hands the base a
   step; then a click (Tapped, so a drag in edit mode never steps it), Right, Space and Enter show its next text and Left its
   last (`TextRules.Press`, `TextPress`), the item lit under the pointer as one that opens (WR-92: a click acts), in place of
@@ -12779,8 +12793,8 @@ on the Tile block, `TileBlock`), `Modules/IconModule.cs`; the kinds on it: the I
   **icon** says it in the Tile block's own state line under its glyph, the block scaled as one (`IconRules.SaysWhy`, the
   glyph planned on the room over the band, `IconRules.Step`; a 76 square has no room, a 330 by 140 card has): "Can't
   reach the service" under a failed sky. A **text** keeps its face
-  ([S-15713]) and says it in a Caption line at the card's foot, at its content alignment, cut with its ellipsis, the block
-  filling what is over it (`TextRules.SaysWhy`). A **single metric** says it in its readout's line under "--" (the
+  ([S-15713]) and says it in a Caption line at the card's foot, at its content alignment, on a larger step in a large card
+  (`TextRules.WhyStep`) and wrapped where one line does not hold it, the block filling what is over it (`TextRules.SaysWhy`). A **single metric** says it in its readout's line under "--" (the
   readout's own, [S-12813]); its one row has no room (the tooltip, and [S-15711]). Tests `IconRulesTests.S15710_`,
   `TextRulesTests.S15710_`; renders `--render widget weatherTemperature --state failed`.
 - **[S-16445]** **A face and its why at the foot are one block, centred** (WR-7: "Keep them together"; WR-1: "there should

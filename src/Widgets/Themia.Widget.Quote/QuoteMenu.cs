@@ -39,14 +39,6 @@ internal static class QuoteMenu
 
         menu.Lines.Add(WidgetMenuLines.SetsUp(Quotes(menu, config)));
 
-        // [S-11306] [S-20396] How many lines the quote may take, a step each; the card follows.
-        menu.StyleLines.Add(menu.Steps(
-            Glyphs.ListLayout,
-            QuoteStr.WidgetsC_Quote_Settings_Lines.Text(),
-            [.. Enumerable.Range(QuoteConfig.MinLines, QuoteConfig.MostLines - QuoteConfig.MinLines + 1).Select(n => (n, Str.Kit_UnitLines.Plural(n)))],
-            QuoteText.LinesOf(config),
-            v => config.Lines = v));
-
         // [S-6074] The rotation: only with two quotes or more to turn between.
         if (!config.Offers(QuoteSetting.Shuffle))
         {

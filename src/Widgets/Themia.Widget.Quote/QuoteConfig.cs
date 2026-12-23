@@ -53,12 +53,6 @@ public sealed class QuoteItem
 /// </summary>
 public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSetting>, IContentAligned, ISetupRule, IHasParts<QuotePart>
 {
-    /// <summary>[S-11306] The fewest and the most lines a quote may be given, and a new one's.</summary>
-    public const int MinLines = 2, MostLines = 6, DefaultLines = 3;
-
-    /// <summary>[S-11306] How many lines the quote may take, <see cref="MinLines"/> to <see cref="MostLines"/>; a longer one ends in an ellipsis.</summary>
-    public int Lines { get; set; } = DefaultLines;
-
     /// <summary>[S-6906] It waits for setup while this holds.</summary>
     public bool NeedsSetup(FeatureSet signedIn) => EffectiveQuotes.Count == 0;
 
@@ -145,19 +139,7 @@ public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSet
     [JsonIgnore]
     public TimeSpan TickInterval => QuoteRotation.TickInterval(Cadence);
 
-    /// <summary>[S-11306] Lines out of range are held to it.</summary>
-    public override IReadOnlyList<string> Repair()
-    {
-        var repairs = new List<string>();
-        repairs.AddRange(PartRules.Repair<QuotePart, QuoteParts>(this, "quote"));
-        if (Lines is < MinLines or > MostLines)
-        {
-            repairs.Add($"quote lines {Lines} out of range");
-            Lines = Math.Clamp(Lines, MinLines, MostLines);
-        }
-
-        return repairs;
-    }
+    public override IReadOnlyList<string> Repair() => [.. PartRules.Repair<QuotePart, QuoteParts>(this, "quote")];
 
     public override WidgetConfig Clone()
     {
@@ -169,7 +151,6 @@ public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSet
             Shuffle = Shuffle,
             Seed = Seed,
             HiddenParts = [.. HiddenParts ?? []],
-            Lines = Lines,
         };
 
         copy.Quotes.Clear();

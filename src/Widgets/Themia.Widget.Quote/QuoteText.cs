@@ -10,7 +10,7 @@ namespace Themia.Core.Widgets;
 
 /// <summary>
 /// [S-11306] [S-6404] The quote mapped to the text base's record (<see cref="TextFace"/>, <see cref="TextShown"/>): no layout
-/// of its own. Its face is the text base's with three of its parts: its Lines the most lines a quote takes, its author the
+/// of its own. Its face is the text base's with two of its parts: its author the
 /// line under ([S-14937]) while its part shows, the Marks style's mark over it ([S-14939]), set for the whole list
 /// ([S-14938], WR-15: the card does not change size from quote to quote). Here too the punctuation each style sets.
 /// </summary>
@@ -26,19 +26,15 @@ public static class QuoteText
         ["inspiration", "daily quote", "saying", "motivation"],
         () => new QuoteConfig())
     {
-        Lines = QuoteConfig.DefaultLines,
+        Lines = MostLines,
         Lead = false,
     };
 
-    /// <summary>The lines the config gives the quote, held to <see cref="QuoteConfig.MinLines"/>..<see cref="QuoteConfig.MostLines"/>.</summary>
-    public static int LinesOf(QuoteConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        return Math.Clamp(config.Lines, QuoteConfig.MinLines, QuoteConfig.MostLines);
-    }
+    /// <summary>[S-11306] The most lines a new card is set for: a longer quote wraps smaller in a larger card, or is cut.</summary>
+    public const int MostLines = 3;
 
     /// <summary>
-    /// [S-11306] The quote's face for <paramref name="config"/> in <paramref name="locale"/>: at most its Lines, its author's line
+    /// [S-11306] The quote's face for <paramref name="config"/> in <paramref name="locale"/>: its author's line
     /// under while the part shows, the mark on the Marks style, set for every quote of its list as the style punctuates it.
     /// </summary>
     public static TextFace Face(QuoteConfig config, Locale locale)
@@ -59,7 +55,7 @@ public static class QuoteText
     private static TextFace Own(QuoteConfig config, Locale locale)
     {
         var author = PartRules.Shows(config, QuotePart.Author);
-        var face = new TextFace(LinesOf(config), Lead: false)
+        var face = new TextFace(MostLines, Lead: false)
         {
             Under = author,
             Mark = config.Style == QuoteStyle.Marks ? Glyphs.Quote : null,

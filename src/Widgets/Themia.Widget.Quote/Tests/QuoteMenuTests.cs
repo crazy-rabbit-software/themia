@@ -120,14 +120,10 @@ public sealed class QuoteMenuTests
     }
 
     [Fact]
-    public void S20396_the_most_lines_are_steps_and_the_card_keeps_the_one_picked()
+    public void S11306_it_has_no_lines_setting()
     {
-        var config = Two();
-        var lines = Assert.IsType<SettingsSteps>(Build(config).StyleLines[^1]);
-
-        Assert.Equal(["2 lines", "3 lines", "4 lines", "5 lines", "6 lines"], lines.Stops.Select(s => s.Text));
-        lines.Stops[^1].Pick();
-        Assert.Equal(6, config.Lines);
+        Assert.Null(typeof(QuoteConfig).GetProperty("Lines"));
+        Assert.Single(Build(Two()).StyleLines);
     }
 
     [Fact]

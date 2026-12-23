@@ -87,7 +87,7 @@ public sealed class HeaderTests
         Assert.Equal(ColourRole.TextSecondary, face.Type.Level);
         Assert.Equal(FamilyShape.Icon, face.Type.LeadSize);
         Assert.Equal((FamilyType.Caption, ColourRole.TextTertiary), (face.Type.UnderStep, face.Type.UnderLevel));
-        Assert.Equal((1, true, "\uE787", true, true), (face.Lines, face.Lead, face.Glyph, face.Under, face.Keeps));
+        Assert.Equal((1, true, "\uE787", true), (face.Lines, face.Lead, face.Glyph, face.Under));
 
         // [S-14307] The band over and under its line: what the 36 strip leaves round its 14 title, 11.
         Assert.Equal(11, face.Band);
