@@ -169,6 +169,11 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     public void ApplySize(WidgetArea area)
     {
         _area = area;
+        if (_short is { } drawn && drawn != Short(DrawnStyle))
+        {
+            Draw();
+        }
+
         _face?.Size(area);
         if (_graphed is not null)
         {
@@ -254,8 +259,9 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         Build(style);
 
         // [S-19846] The tile: its short title where the read states one, and no detail (its 110 would cut both).
-        var tile = style == MetricStyle.Tile;
-        var name = (tile ? shown.TileName : null) ?? shown.Name ?? MetricName;
+        // [S-20749] Nor does any other card narrower than the one its sentence stands whole in.
+        _short = shown.TileName is null ? null : Short(style);
+        var name = (_short == true ? shown.TileName : null) ?? shown.Name ?? MetricName;
         var direction = shown.Direction ?? MetricRules.Direction(_readings.Previous, shown.Value);
         // [S-19844] The thin row is one line: its title and value, never a reading's detail (why still stands there without one).
         var item = MetricRules.Item(_kind, style is MetricStyle.ThinRow or MetricStyle.Tile ? shown with { Detail = null } : shown, name, MetricRules.Arrow(trend, direction));
@@ -289,6 +295,13 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         _status.Show(shown.Problems, busy: false);
         _light.Set(Opens is not null);
     }
+
+    /// <summary>[S-20749] Whether the title drawn is the read's short one; null where it has none, so no size changes it.</summary>
+    private bool? _short;
+
+    private bool Short(MetricStyle style)
+        => style == MetricStyle.Tile
+            || (_area.IsMeasured && _config is { } config && _area.Width + LayoutMath.Tolerance < MetricRules.SizingOf(config).Natural.Width);
 
     /// <summary>[S-14703] [S-14711] The graph's chart type (the config's, as its kind offers it) and the points its span holds.</summary>
     private (ChartType Type, int Slots) Looks(MetricShown shown)

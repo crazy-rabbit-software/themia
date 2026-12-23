@@ -128,7 +128,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         _frame.Over(_list);
 
         // [S-20791] The curve keeps its box for its smallest real form (two days, their names and highs over the lines) and has today alone under it.
-        _frame.Least(() => _config.Style == ForecastStyle.Curve ? new HeadItem(CurveWidth, CurveHeight, Own: true) : _list.Room, host);
+        _frame.Least(() => _config.Style == ForecastStyle.Curve ? ForecastCurve.Room : _list.Room, host);
         _frame.Add(_plot);
         _frame.Add(_message);
         Children.Add(_frame);
@@ -206,9 +206,6 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         _area = body;
         Lay();
     }
-
-    /// <summary>The smallest card of the curve worth a title bar over it: two of its columns, and their names, figures and lines.</summary>
-    private const double CurveWidth = 96, CurveHeight = 84;
 
     private Item? _today;
 
@@ -295,7 +292,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
             return;
         }
 
-        object plan = ForecastCurve.Plan(area, _config);
+        object plan = ForecastCurve.Plan(area, _config, NameWidth(days, today));
 
         var key = (style, plan, today, _config.DrawsPrecipitation);
 
@@ -319,6 +316,12 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         if (((ForecastCurvePlan)plan).Form == ForecastCurveForm.Today)
         {
             Headline(days, today, area);
+            return;
+        }
+
+        if (((ForecastCurvePlan)plan).Form == ForecastCurveForm.Column)
+        {
+            _plot.Children.Add(BuildColumn(days, today, (ForecastCurvePlan)plan));
             return;
         }
 

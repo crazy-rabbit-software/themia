@@ -20,9 +20,12 @@ public sealed class GraphFormsTests
     /// <summary>A name longer than the card, an arrow, no second line.</summary>
     private static readonly RowParts Long = Cpu with { Bar = 0, Title = 260, Subtitle = 0, End = 80, Arrow = 24, Number = 20 };
 
-    public static TheoryData<string> Kinds => ["cpu", "stock", "long"];
+    /// <summary>Two rates in the second line.</summary>
+    private static readonly RowParts Network = Cpu with { Bar = 0, Title = 52, Subtitle = 190, End = 80, Number = 30 };
 
-    private static RowParts Of(string kind) => kind switch { "cpu" => Cpu, "stock" => Stock, _ => Long };
+    public static TheoryData<string> Kinds => ["cpu", "stock", "network", "long"];
+
+    private static RowParts Of(string kind) => kind switch { "cpu" => Cpu, "stock" => Stock, "network" => Network, _ => Long };
 
     private static readonly double[] Lengths = [20, 30, 40, 50, 60, 70, 80, 100, 110, 120, 160, 200, 240, 300, 400, 600, 800, 1600, 3840];
 
@@ -44,7 +47,8 @@ public sealed class GraphFormsTests
     [InlineData(200, 20, GraphForm.Alone)]
     [InlineData(600, 20, GraphForm.Beside)]
     [InlineData(240, 60, GraphForm.Alone)]
-    [InlineData(300, 60, GraphForm.Beside)]
+    [InlineData(300, 60, GraphForm.Alone)]
+    [InlineData(400, 60, GraphForm.Beside)]
     [InlineData(270, 70, GraphForm.Under)]
     [InlineData(20, 80, GraphForm.Under)]
     [InlineData(30, 400, GraphForm.Under)]
@@ -75,16 +79,16 @@ public sealed class GraphFormsTests
             {
                 var (form, item, plot) = GraphForms.Fit(parts, ItemGraphAt.Under, width, height);
                 var at = $"{width}x{height} {form} {item} {plot}";
-                Assert.True(item is { X: 0, Y: 0 } && item.Width <= width && item.Height <= height, at);
+                Assert.True(item.X == 0 && item.Width <= width && item.Height <= height, at);
                 switch (form)
                 {
                     case GraphForm.Under:
                         Assert.True(plot.Height >= GraphForms.PlotLeast && plot.Width == width, at);
                         Assert.Equal(height, item.Height + plot.Height, 6);
-                        Assert.True(height < 120 || plot.Height >= item.Height, at);
+                        Assert.True(item.Y == 0 && (height < 120 || plot.Height >= item.Height), at);
                         break;
                     case GraphForm.Beside:
-                        Assert.True(plot.Width >= (width >= 600 ? width / 2 : GraphForms.PlotLeastWide) && plot.Height == height, at);
+                        Assert.True(plot.Width >= (width >= 600 ? width * 0.4 : GraphForms.PlotLeastWide) && plot.Height == height, at);
                         Assert.Equal(width, item.Width + plot.Width, 6);
                         break;
                     default:
@@ -117,18 +121,92 @@ public sealed class GraphFormsTests
         }
     }
 
+    [Theory]
+    [InlineData(240, 120)]
+    [InlineData(300, 100)]
+    [InlineData(300, 120)]
+    [InlineData(400, 200)]
+    [InlineData(400, 400)]
+    [InlineData(800, 800)]
+    [InlineData(1600, 1600)]
+    public void S20743_heads_in_boxes_of_one_size_are_of_one_size_and_never_a_headline(double width, double height)
+    {
+        foreach (var at in new[] { ItemGraphAt.Under, ItemGraphAt.Behind })
+        {
+            var heads = new[] { Cpu, Stock, Network }.Select(p => (Parts: p, GraphForms.Fit(p, at, width, height).Item)).ToList();
+            Assert.Single(heads.Select(h => h.Item).Distinct());
+            var fits = heads.Select(h => RowForms.Fit(h.Parts, h.Item.Width, h.Item.Height)).ToList();
+            Assert.All(fits, f => Assert.Equal(RowForm.Full, f.Form));
+            Assert.Single(fits.Select(f => Math.Round(f.Scale, 3)).Distinct());
+            Assert.InRange(fits[0].Scale, 1, GraphForms.ItemMost);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20743_a_wider_card_never_writes_smaller_over_its_plot(string kind)
+    {
+        var parts = Of(kind);
+        foreach (var height in new double[] { 100, 120, 200, 300, 400 })
+        {
+            var last = 0.0;
+            for (var width = 240.0; width <= 1600; width += 10)
+            {
+                var fit = GraphForms.Fit(parts, ItemGraphAt.Under, width, height);
+                var row = RowForms.Fit(parts, fit.Item.Width, fit.Item.Height);
+                if (!row.Across)
+                {
+                    continue;
+                }
+
+                Assert.True(row.Scale >= last - 0.001, $"{width}x{height}: {row} after {last}");
+                last = row.Scale;
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20743_a_card_growing_in_its_shape_never_goes_from_row_to_stack_to_row(string kind)
+    {
+        var parts = Of(kind);
+        foreach (var at in new[] { ItemGraphAt.Under, ItemGraphAt.Behind })
+        {
+            foreach (var shape in new[] { 0.25, 0.5, 1, 1.5, 2, 3, 4 })
+            {
+                var stacked = false;
+                var turned = false;
+                var rowed = false;
+                for (var height = 20.0; height <= 800; height += 10)
+                {
+                    var fit = GraphForms.Fit(parts, at, height * shape, height);
+                    var row = RowForms.Fit(parts, fit.Item.Width, fit.Item.Height);
+                    if (row.Form == RowForm.Full)
+                    {
+                        turned |= rowed && stacked;
+                        (rowed, stacked) = (true, false);
+                    }
+                    else if (row.Stacked)
+                    {
+                        stacked = true;
+                    }
+                }
+
+                Assert.False(turned, $"{kind} {at} {shape}");
+            }
+        }
+    }
+
     [Fact]
-    public void S20741_columns_keep_a_gap_on_a_narrow_plot_and_grow_on_a_wide_one()
+    public void S20741_columns_keep_a_gap_on_a_narrow_plot()
     {
         double[] minute = [.. Enumerable.Range(0, 60).Select(i => i / 60.0)];
         var narrow = ItemGraphs.Model(new ItemGraph(minute, Slots: 60, Added: 60, Type: ChartType.Bars), 120);
-        Assert.Equal(30, narrow.Series.Count);
-        Assert.True(ChartPlot.ColumnWidth(narrow, 120) <= 120.0 / 30 * 0.6 + 0.001);
+        Assert.InRange(narrow.Series.Count, 20, 30);
+        Assert.True(ChartPlot.ColumnWidth(narrow, 120) <= 120.0 / narrow.Slots * 0.6 + 0.001);
         Assert.Equal(60, ItemGraphs.Model(new ItemGraph(minute, Slots: 60, Added: 60), 120).Series.Count);
 
-        // A new card's columns are what they were; a card's few columns grow with it, a quarter of their cell.
+        // A new card's columns are what they were.
         Assert.Equal(60, ItemGraphs.Model(new ItemGraph(minute, Slots: 60, Added: 60, Type: ChartType.Bars), 300).Series.Count);
-        Assert.Equal(FamilyShape.IconLarge / 2, ChartPlot.BarWidth(60));
-        Assert.Equal(30, ChartPlot.BarWidth(120));
     }
 }

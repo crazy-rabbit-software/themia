@@ -154,6 +154,7 @@ public sealed class ForecastCurveTests
         Assert.Equal(ForecastCurveForm.Full, last);
         Assert.Equal([ForecastCurveForm.Today, ForecastCurveForm.Line, ForecastCurveForm.Highs, ForecastCurveForm.Temperatures],
             new[] { 60.0, 80, 100, 120 }.Select(h => At(300, h).Form));
+        Assert.DoesNotContain(ForecastCurveForm.Column, Enumerable.Range(2, 79).Select(h => At(300, h * 10).Form));
 
         // Rain left out by the user: nothing to give up first.
         config.HiddenDetails = [ForecastDetail.Precipitation];
@@ -170,9 +171,50 @@ public sealed class ForecastCurveTests
     public void S20742_the_days_share_the_width_and_none_is_cut(double width, int days)
     {
         var plan = ForecastCurve.Plan(new WidgetArea(width, 400), new WeatherForecastConfig { Style = ForecastStyle.Curve });
-        Assert.Equal(days == 0 ? ForecastCurveForm.Today : ForecastCurveForm.Full, plan.Form);
-        Assert.Equal(Math.Max(1, days), plan.Days);
-        Assert.Equal(width, plan.Days * plan.ColumnWidth, 6);
+        Assert.Equal(days == 0 ? ForecastCurveForm.Column : ForecastCurveForm.Full, plan.Form);
+        Assert.Equal(days == 0 ? 11 : days, plan.Days);
+        Assert.Equal(width, days == 0 ? plan.ColumnWidth : plan.Days * plan.ColumnWidth, 6);
+    }
+
+    [Theory]
+    [InlineData(20, 80, ForecastCurveForm.Today, 1)]
+    [InlineData(20, 400, ForecastCurveForm.Today, 1)]
+    [InlineData(60, 60, ForecastCurveForm.Today, 1)]
+    [InlineData(60, 160, ForecastCurveForm.Column, 4)]
+    [InlineData(40, 400, ForecastCurveForm.Column, 11)]
+    [InlineData(90, 1200, ForecastCurveForm.Column, 14)]
+    public void S20748_a_narrow_column_stacks_its_days(double width, double height, ForecastCurveForm form, int days)
+    {
+        var plan = ForecastCurve.Plan(new WidgetArea(width, height), new WeatherForecastConfig { Style = ForecastStyle.Curve });
+        Assert.Equal((form, days), (plan.Form, plan.Days));
+        Assert.True(form != ForecastCurveForm.Column || plan.ChartHeight >= ForecastCurve.StackedDay);
+    }
+
+    [Theory]
+    [InlineData(300, 100, false)]
+    [InlineData(110, 100, false)]
+    [InlineData(20, 80, false)]
+    [InlineData(60, 160, false)]
+    [InlineData(240, 120, true)]
+    [InlineData(300, 230, true)]
+    public void S20748_the_title_bar_gives_way_before_the_days_do(double width, double height, bool head)
+        => Assert.Equal(head, ForecastCurve.Heads(new WidgetArea(width, height), new WeatherForecastConfig { Style = ForecastStyle.Curve }));
+
+    [Fact]
+    public void S20748_a_wider_card_never_shows_fewer_days_for_its_title_bar()
+    {
+        var config = new WeatherForecastConfig { Style = ForecastStyle.Curve };
+        for (var height = 20.0; height <= 400; height += 10)
+        {
+            var last = 0;
+            for (var width = 100.0; width <= 800; width += 10)
+            {
+                var card = new WidgetArea(width, height);
+                var plan = ForecastCurve.Plan(ForecastCurve.Heads(card, config) ? Themia.Sdk.Bases.Head.HeadLayout.Body(card) : card, config);
+                Assert.True(plan.Days >= last, $"{width}x{height}: {plan.Days} after {last}");
+                last = plan.Days;
+            }
+        }
     }
 
     [Fact]

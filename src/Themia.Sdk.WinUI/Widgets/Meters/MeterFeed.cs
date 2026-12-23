@@ -60,8 +60,8 @@ public sealed class MeterFeed : IMeterFeed
     private MeterReading? _last;
     private int _capacity = 60;
 
-    // [S-1941] The history shows the stand-in line of a thing not on this machine.
-    private bool _standIn;
+    // [S-1941] The history drawn in the series' place: the empty plot of a thing not on this machine.
+    private Func<int, IReadOnlyList<SeriesPoint>>? _standIn;
 
     // [S-433] [S-1940] The source said the thing measured is gone (an adapter unplugged): its reason, the series ignored.
     private string? _absent;
@@ -175,7 +175,7 @@ public sealed class MeterFeed : IMeterFeed
     }
 
     /// <inheritdoc />
-    public IReadOnlyList<SeriesPoint> Recent => _standIn ? [] : (IReadOnlyList<SeriesPoint>?)_watch?.History(_capacity) ?? [];
+    public IReadOnlyList<SeriesPoint> Recent => _standIn is not null ? [] : (IReadOnlyList<SeriesPoint>?)_watch?.History(_capacity) ?? [];
 
     /// <summary>[S-2510] A read outside the cadence (Refresh). Not while detached.</summary>
     public void SampleNow()
@@ -217,10 +217,10 @@ public sealed class MeterFeed : IMeterFeed
     public ItemGraph Graph(ColourRole role)
     {
         var span = _capacity;
-        var points = _standIn ? Unavailable.History(span) : (IReadOnlyList<SeriesPoint>?)_watch?.History(span) ?? [];
-        var added = _standIn ? points.Count : _watch?.Added ?? points.Count;
+        var points = _standIn is { } still ? still(span) : (IReadOnlyList<SeriesPoint>?)_watch?.History(span) ?? [];
+        var added = _standIn is not null ? points.Count : _watch?.Added ?? points.Count;
         var values = points.Select(Source.GraphValue).ToArray();
-        var second = _standIn ? null : points.Select(Source.GraphSecond).ToArray();
+        var second = _standIn is not null ? null : points.Select(Source.GraphSecond).ToArray();
         var type = _config is IChartLooks looks ? ChartLooks.Effective(looks) : ChartType.Area;
         return new ItemGraph(values, second, 0, Source.Scale.Ceiling(values, []), ItemGraphScale.Fixed, role, span, added, type);
     }
@@ -310,8 +310,13 @@ public sealed class MeterFeed : IMeterFeed
             _watch?.Dispose();
             _watch = null;
             Source.Unwatch();
-            _standIn = false;
             Present(reading);
+            if (reading.Available && reading.Fraction is { } share)
+            {
+                // [S-20747] The last of a rise to it, so the graph says what the reading does.
+                _standIn = span => [.. Enumerable.Range(0, span).Select(i => new SeriesPoint(share * (0.75 + (0.25 * i / Math.Max(1, span - 1))) * (i % 7 == 3 ? 0.94 : 1)))];
+                _face.Show(reading, Role(reading));
+            }
         }
     }
 
@@ -373,7 +378,7 @@ public sealed class MeterFeed : IMeterFeed
 
         _last = reading;
         UnavailableLook.Say(_view, reading.Absent ? reading.Reason : null);
-        _standIn = reading.Absent;
+        _standIn = reading.Absent ? Unavailable.History : null;
 
         // [S-11912] Not while the reading stands at a moment pointed at on a chart of its subject.
         if (_standsAt is null)

@@ -99,11 +99,14 @@ public static class ForecastItems
     /// [S-20742] A day as the curve's headline in a box too small for one: its sky, its name and the sky in words, its high the
     /// reading (the figure left at the least size) with its low beside it, as a grid's cell says them.
     /// </summary>
-    public static Item Headline(ForecastDay day, DateOnly today, bool precipitation, Locale locale)
+    public static Item Headline(ForecastDay day, DateOnly today, bool precipitation, Locale locale, double width = double.PositiveInfinity)
     {
         var item = Item(day, ForecastStyle.List, today, 0, 1, precipitation, locale);
         var (low, high) = (WeatherReport.Degrees(day.Low), WeatherReport.Degrees(day.High));
-        return item with { Bar = null, End = ItemEnd.Reading(high, low == high && day.High is null ? string.Empty : low) };
+
+        // [S-20748] The low gives way before the high loses its degree sign.
+        var both = (HeroFit.Ems(high) + HeroFit.Ems(" " + low)) * ScaleFloor.Text <= width - (2 * FamilySpace.CentredInsetAt(width));
+        return item with { Bar = null, End = ItemEnd.Reading(high, !both || (low == high && day.High is null) ? string.Empty : low) };
     }
 
     /// <summary>

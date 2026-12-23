@@ -47,19 +47,56 @@ public sealed class ItemGraphTests
     }
 
     [Fact]
-    public void S17601_a_graphs_columns_stand_whole_inside_the_plot_edge_to_edge()
+    public void S20741_a_graphs_columns_stand_whole_inside_the_plot_clear_of_its_sides()
     {
         // weatherUv's and weatherPrecipitation's bars: never a column's middle on the plot's edge, half of it cut.
         var hours = Enumerable.Range(0, 24).Select(i => (i % 5) / 5.0).ToArray();
         var bars = ItemGraphs.Model(new ItemGraph(hours, Type: ChartType.Bars), 300);
-        var width = ChartPlot.BarWidth(300.0 / bars.Series.Count);
-        Assert.Equal(width / 2, bars.Series[0].X, 6);
-        Assert.Equal(300 - (width / 2), bars.Series[^1].X, 6);
+        var (side, width) = (ItemGraphs.ColumnSide, ChartPlot.ColumnWidth(bars, 300));
+        Assert.Equal(side + (width / 2), bars.Series[0].X, 6);
+        Assert.Equal(300 - side - (width / 2), bars.Series[^1].X, 6);
 
         // A history still filling stands at the right end, its columns whole too.
         var filling = ItemGraphs.Model(new ItemGraph([0.2, 0.4, 0.6], Slots: 60, Added: 3, Type: ChartType.Bars), 300);
-        Assert.Equal(300 - (ChartPlot.BarWidth(300.0 / 60) / 2), filling.Series[^1].X, 6);
+        Assert.Equal(300 - side - (ChartPlot.ColumnWidth(filling, 300) / 2), filling.Series[^1].X, 6);
         Assert.True(filling.Series[0].X > 250);
+
+        // On the narrowest card less, or no two columns were left.
+        var narrow = ItemGraphs.Model(new ItemGraph(hours, Type: ChartType.Bars), 20);
+        Assert.True(narrow.Series.Count >= 3 && narrow.Series[0].X >= 3);
+    }
+
+    [Theory]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(60)]
+    public void S20741_few_columns_are_slim_on_every_card(int slots)
+    {
+        // Owner, 2026-12-22: "the bars are way to wide".
+        double[] values = [.. Enumerable.Range(0, slots).Select(i => 1.0 + (i % 3))];
+        foreach (var width in new[] { 20.0, 60, 160, 300, 800, 3840 })
+        {
+            var bars = ItemGraphs.Model(new ItemGraph(values, Scale: ItemGraphScale.Peak, Slots: slots, Type: ChartType.Bars), width);
+            Assert.InRange(ChartPlot.ColumnWidth(bars, width), 1, ItemGraphs.ColumnMost);
+        }
+    }
+
+    [Fact]
+    public void S20744_candles_keep_a_body_and_a_plot_too_narrow_for_a_course_draws_the_line()
+    {
+        double[] closes = [.. Enumerable.Range(0, 78).Select(i => 100 + Math.Sin(i / 4.0))];
+        var points = new ItemGraph(closes, Scale: ItemGraphScale.Values, Type: ChartType.Candles, Ohlc: [.. closes.Select(Candle.Point)]);
+
+        // Prices without real periods: four of them a candle at least, so none is a speck.
+        var model = ItemGraphs.Model(points, 800);
+        Assert.Null(model.Ohlc);
+        var candles = ChartPlot.Periods(model, 800).Candles;
+        Assert.InRange(candles.Count, ItemGraphs.CandlesLeast, 78 / ChartPlot.PointsPerCandle);
+        Assert.All(candles, c => Assert.True(c.Candle.High > c.Candle.Low));
+
+        Assert.Equal(ChartType.Line, ItemGraphs.Model(points, 20).Type);
+        Assert.Equal(ChartType.Line, ItemGraphs.Model(points, 60).Type);
+        Assert.Equal(ChartType.Candles, ItemGraphs.Model(points, 110).Type);
     }
 
     [Theory]
@@ -94,7 +131,7 @@ public sealed class ItemGraphTests
     public void S20100_a_gap_widens_no_bar_and_one_sample_is_drawn_as_its_bar()
     {
         var gap = ItemGraphs.Model(new ItemGraph([1, double.NaN, double.NaN, 2], null, 0, 2, Slots: 60, Added: 4, Type: ChartType.Bars), 300);
-        Assert.Equal(ChartPlot.BarWidth(300.0 / 60), ChartPlot.ColumnWidth(gap, 300), 6);
+        Assert.Equal(ChartPlot.BarWidth((300.0 - (2 * ItemGraphs.ColumnSide)) / 60), ChartPlot.ColumnWidth(gap, 300), 6);
 
         var one = ItemGraphs.Model(new ItemGraph([1], null, 0, 2, Slots: 60, Added: 1, Type: ChartType.Bars), 300);
         Assert.Equal(1, Assert.Single(ChartPlot.Drawn(one, 300)).Value);

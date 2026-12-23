@@ -115,8 +115,7 @@ public sealed class WeatherGraphsTests
         Assert.Equal(1, ChartPlot.BarWidth(1));
         Assert.Equal(FamilyShape.Stroke, ChartPlot.BarWidth(3));
         Assert.Equal(6, ChartPlot.BarWidth(10));
-        Assert.Equal(FamilyShape.IconLarge / 2, ChartPlot.BarWidth(60));
-        Assert.Equal(25, ChartPlot.BarWidth(100));
+        Assert.Equal(FamilyShape.IconLarge / 2, ChartPlot.BarWidth(100));
     }
 
     // ---- offline store -------------------------------------------------------------------------

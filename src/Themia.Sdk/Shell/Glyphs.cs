@@ -247,6 +247,9 @@ public static class Glyphs
     /// <summary>[S-1311] Market (a line chart rising): a price's item leads with it, a trend rather than the kind's pie.</summary>
     public static readonly string Market = From(0xEAFC);
 
+    /// <summary>[S-20746] The same line falling: the lead of a price that is down.</summary>
+    public static readonly string MarketDown = From(0xEF42);
+
     public static readonly string Rss = From(0xE8F1);
     public static readonly string Apps = From(0xE71D);
     public static readonly string Search = From(0xE721);

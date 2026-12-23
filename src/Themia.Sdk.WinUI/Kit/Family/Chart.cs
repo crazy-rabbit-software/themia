@@ -374,9 +374,8 @@ public sealed partial class Chart : Grid
             Band = frame.Band;
             Width = frame.Plot.Width;
 
-            // Columns stand on the band's foot (over what is written at the plot's foot) and rise to its top; [S-19843] a model that
-            // keeps room under them stands them that far over it.
-            Foot = Math.Max(frame.LineTop, frame.LineBottom - Math.Max(0, model.FootRoom));
+            // Columns stand on the band's foot (over what is written at the plot's foot) and rise to its top.
+            Foot = Math.Max(frame.LineTop, frame.LineBottom);
             Room = Math.Max(0, Foot - Top);
         }
 

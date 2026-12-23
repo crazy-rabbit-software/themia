@@ -44,12 +44,12 @@ public sealed class UnavailableTests
     }
 
     [Fact]
-    public void S1941_a_history_is_a_flat_line_at_the_middle_across_the_chart()
+    public void S20747_a_history_is_an_empty_plot_not_a_level_that_reads_as_a_load()
     {
         var points = Unavailable.History(60);
 
         Assert.Equal(60, points.Count);
-        Assert.All(points, p => Assert.Equal(Unavailable.Share, p.First));
+        Assert.All(points, p => Assert.Equal(0, p.First));
         Assert.Empty(Unavailable.History(-1));
     }
 

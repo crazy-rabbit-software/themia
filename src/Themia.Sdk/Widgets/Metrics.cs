@@ -494,13 +494,13 @@ public static class MetricRules
         var values = (shown.Series ?? []).Select(v => v is { } x && double.IsFinite(x) ? x : double.NaN).ToArray();
         var peak = kind.Graph?.Peak ?? false;
 
-        // [S-19843] A series of shares (the rain's quarters) stands on the fixed 0..1, every slot shown, one at nothing its rest.
+        // [S-19843] A series of shares (the rain's quarters) stands on its own peak, at least [S-20745]'s, every slot shown, one at nothing its rest.
         var shares = kind.Graph?.Shares ?? false;
         return new ItemGraph(
             values,
             Low: 0,
-            High: shares ? 1 : 0,
-            Scale: shares ? ItemGraphScale.Fixed : peak ? ItemGraphScale.Peak : ItemGraphScale.Values,
+            High: shares ? MetricGraph.SharesLeast : 0,
+            Scale: shares || peak ? ItemGraphScale.Peak : ItemGraphScale.Values,
             Role: shown.Value.Available ? ColourRole.Accent : ColourRole.TextDisabled,
             Slots: Math.Max(2, slots),
             Added: shown.Added,

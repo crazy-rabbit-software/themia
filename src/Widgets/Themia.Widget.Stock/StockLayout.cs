@@ -127,7 +127,7 @@ public static class StockLayout
         return new Item(
             "price",
             name,
-            Lead(logo),
+            Lead(logo, changePercent),
             line,
             ItemEnd.Reading(price, unit),
             Tooltip: Join(name, $"{price} {unit}".TrimEnd(), Change(changePercent), print is null ? session : Told(print, unit)),
@@ -151,7 +151,7 @@ public static class StockLayout
         return new Item(
             "price",
             name,
-            Lead(logo),
+            Lead(logo, changePercent),
             brief ? shown : Join(shown, Change(changePercent), print is null ? session : Printed(print.Session, print.Price)),
             ItemEnd.Reading(worth, held.Worth.Currency),
             Tooltip: Join(
@@ -181,7 +181,11 @@ public static class StockLayout
         };
     }
 
-    private static ItemLead Lead(Uri? logo) => new(Glyphs.Market, ColourRole.TextPrimary, Key: logo?.AbsoluteUri);
+    /// <summary>[S-20746] A price's lead: the market's line, falling and Critical while the price is down, as it may stand alone in a small card.</summary>
+    private static ItemLead Lead(Uri? logo, double? changePercent)
+        => changePercent < 0
+            ? new(Glyphs.MarketDown, ColourRole.Critical, Key: logo?.AbsoluteUri)
+            : new(Glyphs.Market, ColourRole.TextPrimary, Key: logo?.AbsoluteUri);
 
     private static ColourRole RoleOf(double? changePercent) => changePercent < 0 ? ColourRole.Critical : ColourRole.TextSecondary;
 

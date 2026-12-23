@@ -76,7 +76,8 @@ The app list is a widget of its own since 2026-12-12 (WR-85): `screenTimeApps`, 
 - **[S-11505]** *(Retired 2026-12-12: the days' own chart under the item, `ScreenTimeBars`, went for the readings' item
   graph, [S-19241].)*
 - **[S-15774]** Nothing recorded, or a window with nothing, keeps the window's days, every one at nothing (the graph on its
-  baseline; WR-10: the face stays), while the item says why ([S-11501]); nothing is written over the plot. Tests
+  baseline; WR-10: the face stays), while the item says why ([S-11501]); nothing is written over the plot. Not recorded at
+  all, its baseline is disabled (root [S-20747]). Tests
   `ScreenTimeDaysTests.S15774_`.
 - **[S-3332]**, **[S-3334]**, **[S-3335]**, **[S-3336]**, **[S-15772]**, **[S-15773]**, **[S-15788]**, **[S-15799]**
   *(Retired 2026-12-11 with the chart's own drawing and the Calendar.)*

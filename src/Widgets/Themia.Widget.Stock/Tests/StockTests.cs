@@ -64,6 +64,20 @@ public sealed class StockTests
     }
 
     [Fact]
+    public void S20746_a_price_that_is_down_is_never_led_by_a_rising_line()
+    {
+        Assert.Equal((Glyphs.MarketDown, ColourRole.Critical), Led(-1.57));
+        Assert.Equal((Glyphs.Market, ColourRole.TextPrimary), Led(0));
+        Assert.Equal((Glyphs.Market, ColourRole.TextPrimary), Led(null));
+
+        static (string?, ColourRole) Led(double? change)
+        {
+            var lead = StockLayout.Price("MSFT", "405.37", "USD", change, string.Empty).Lead!;
+            return (lead.Glyph, lead.Role);
+        }
+    }
+
+    [Fact]
     public void S20090_a_stock_is_one_item_tall_in_every_style_whatever_it_holds_or_prints()
     {
         // WR-133: "it should not show two rows in any of the cases": the holding and the extended print add no height.

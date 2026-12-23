@@ -107,11 +107,8 @@ public sealed record ChartModel
     /// </summary>
     public bool Rests { get; init; }
 
-    /// <summary>
-    /// [S-19843] The room kept free under the columns' feet, DIPs: a plot that reaches the card's foot (an item's graph of slots)
-    /// stands its rests and its columns' rounded feet clear of the card's border and corners. 0: the columns stand on the band's foot.
-    /// </summary>
-    public double FootRoom { get; init; }
+    /// <summary>[S-20741] A column's width where its owner laid the columns out (an item's graph, <see cref="Themia.Sdk.Items.ItemGraphs"/>), DIPs; 0: its share of its slot.</summary>
+    public double Column { get; init; }
 
     public IReadOnlyList<ChartShade> Shades { get; init; } = [];
 

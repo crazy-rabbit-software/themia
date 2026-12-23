@@ -127,14 +127,19 @@ public sealed partial class ItemGraphFace : Panel
             return (new Rect(0, 0, width, height), default);
         }
 
-        var item = new Rect(fit.Item.X, fit.Item.Y, Math.Max(0, fit.Item.Width - (2 * Side)), fit.Item.Height);
+        // On whole device pixels: the layout rounds any other box to them, and an item fitted to the one box and arranged in the
+        // other takes a new scale at every pass and never settles.
+        var pixels = XamlRoot?.RasterizationScale ?? 1;
+        double Snap(double length) => Math.Round(length * pixels) / pixels;
+        var item = new Rect(fit.Item.X, Snap(fit.Item.Y), Snap(Math.Max(0, fit.Item.Width - (2 * Side))), Snap(fit.Item.Height));
         if (fit.Form == GraphForm.Alone)
         {
             return (item, default);
         }
 
-        var left = Math.Max(0, fit.Plot.X - Side);
+        var top = Snap(fit.Plot.Y);
+        var left = Snap(Math.Max(0, fit.Plot.X - Side));
         var right = Math.Min(width, fit.Plot.X + fit.Plot.Width - Side);
-        return (item, new Rect(left, fit.Plot.Y, Math.Max(0, right - left), Math.Max(0, fit.Plot.Height)));
+        return (item, new Rect(left, top, Math.Max(0, right - left), Math.Max(0, height - top)));
     }
 }

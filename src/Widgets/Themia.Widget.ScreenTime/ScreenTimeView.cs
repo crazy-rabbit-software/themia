@@ -216,7 +216,7 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
         var data = ScreenTimeData.Build(_feed.Source ?? NoRecording.Instance, ScreenTimeRules.ChartPeriod(_config.Period), null);
         var focus = data.Total > 0 ? _links.Focus : null;
         var values = ScreenTimeDays.Values(data.Range, data.Hidden, focus is { } app && app != ScreenTimeRules.OtherKey && data.Apps.Any(a => a.App == app) ? app : null);
-        return ScreenTimeDays.Graph(values, ChartLooks.Effective(_config));
+        return ScreenTimeDays.Graph(values, ChartLooks.Effective(_config), recorded: _feed.Source is not null);
     }
 
     /// <summary>[S-454] The day shown: "Today", "Yesterday" or its date.</summary>

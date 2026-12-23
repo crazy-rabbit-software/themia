@@ -44,6 +44,13 @@ public sealed class ScreenTimeDaysTests
     }
 
     [Fact]
+    public void S15774_with_no_recording_the_days_are_drawn_disabled()
+    {
+        Assert.Equal(ColourRole.TextDisabled, ScreenTimeDays.Graph([0, 0, 0], ChartType.Area, recorded: false).Role);
+        Assert.Equal(ColourRole.Accent, ScreenTimeDays.Graph([0, 0, 0], ChartType.Area).Role);
+    }
+
+    [Fact]
     public void S15774_an_empty_window_keeps_its_days_on_the_baseline_the_item_says_why()
     {
         // WR-10: the graph never goes; with nothing recorded the total's item says why, the days lie at nothing.

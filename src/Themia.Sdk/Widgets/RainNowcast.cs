@@ -212,8 +212,8 @@ public static class RainRules
     }
 
     /// <summary>
-    /// [S-5125] A bar's height as a share of the chart, on a fixed scale (heavy rain fills it) so the
-    /// same rain is the same bar on every tile and a drizzle never draws as a downpour. A wet step
+    /// [S-5125] A quarter's rain as a share of heavy rain; the graph's top is the window's highest, never under a quarter of it
+    /// ([S-20745]), so a drizzle never draws as a downpour. A wet step
     /// is never thinner than a sliver, so it reads as rain.
     /// </summary>
     public static double BarShare(double millimetres)
