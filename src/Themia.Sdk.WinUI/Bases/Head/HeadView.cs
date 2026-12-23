@@ -303,6 +303,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// </summary>
     internal bool? Rolled
     {
+        get => _rolled;
         set
         {
             if (_rolled == value)

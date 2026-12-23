@@ -236,6 +236,33 @@ public sealed class TimeFrameTests
         Assert.Single(Card(Stopwatch(), 110, 100).Buttons);
     }
 
+    [Theory]
+    [InlineData(300, 3)]
+    [InlineData(200, 3)]
+    [InlineData(140, 1)]
+    [InlineData(110, 1)]
+    [InlineData(60, 0)]
+    public void S21513_a_title_bars_three_buttons_give_way_together_before_the_title_is_cut(double card, int stand)
+        => Assert.Equal(stand, TimeFrameLayout.BarButtons(card - 24, 72, 3));
+
+    [Fact]
+    public void S21513_no_title_is_cut_beside_more_than_one_button()
+    {
+        for (var room = 0; room <= 800; room++)
+        {
+            for (var title = 0; title <= 300; title += 10)
+            {
+                for (var count = 0; count <= 4; count++)
+                {
+                    var stand = TimeFrameLayout.BarButtons(room, title, count);
+                    Assert.True(stand == count || stand is 0 or 1);
+                    Assert.True(stand <= 1 || title + 8 + (24 * stand) - 4 <= room);
+                    Assert.True(stand <= TimeFrameLayout.BarButtons(room + 1, title, count));
+                }
+            }
+        }
+    }
+
     [Fact]
     public void S21513_the_answers_stand_at_every_size_from_a_row_with_buttons_on()
     {

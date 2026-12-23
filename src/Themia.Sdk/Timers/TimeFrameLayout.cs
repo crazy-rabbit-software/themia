@@ -36,6 +36,20 @@ public static class TimeFrameLayout
     /// <summary>A row of facts and the heading over them, at 100 % text.</summary>
     public const double RowHeight = 30, Heading = 20;
 
+    /// <summary>
+    /// [S-21513] How many of a title bar's <paramref name="count"/> glyph buttons stand on a card <paramref name="width"/> wide between its
+    /// insets, beside a title that needs <paramref name="title"/>: all of them, else the first alone (the title is cut then, down to
+    /// <see cref="TitleLeast"/>), else none.
+    /// </summary>
+    public static int BarButtons(double width, double title, int count)
+    {
+        double With(int buttons, double name) => name + HeadLayout.PartGap + (buttons * FamilyShape.LineButton) - HeadLayout.ButtonOverhang;
+        return count == 0 || With(count, title) <= width ? count : With(1, Math.Min(title, TitleLeast)) <= width ? 1 : 0;
+    }
+
+    /// <summary>The least of a title that is worth the room a button could have.</summary>
+    public const double TitleLeast = 40;
+
     /// <summary>A switch's box.</summary>
     public const double SwitchWidth = ControlsRules.SwitchWidth, SwitchHeight = 20;
 
