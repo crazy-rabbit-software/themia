@@ -31,6 +31,12 @@ public interface ILicenceMenuHost
 }
 
 /// <summary>
+/// [S-20670] One state the Themia Pro tab shows: its lines' key, the heading over them (none where it is alone), the licence they
+/// read, and whether it is this copy's own (<paramref name="Real"/>): only then do its buttons reach the Store.
+/// </summary>
+internal sealed record ProState(string Key, string? Heading, LicenseStatus Status, bool Real);
+
+/// <summary>
 /// [S-3570]..[S-3574] Themia Pro, a tab of the General page, after Karpo's settings › Karpo Pro (karpo-app,
 /// docs/widgets.md §339): what this copy is and why, the free allowance where it
 /// applies, Upgrade with the Store's price, and Restore purchases.
@@ -43,51 +49,73 @@ public static partial class SettingsMenu
     /// <summary>The Store's name, the same in every language.</summary>
     private const string StoreName = "Microsoft Store";
 
-    /// <summary>[S-3570] The Themia Pro tab's lines.</summary>
+    /// <summary>
+    /// [S-20670] The states the tab shows: what this copy is, and nothing else; a build without a package (a developer's, which
+    /// has no licence of its own to show) both a copy without Pro and one with it, in that order, so either can be looked at.
+    /// </summary>
+    internal static IReadOnlyList<ProState> ProStates(LicenseStatus status)
+    {
+        ArgumentNullException.ThrowIfNull(status);
+        return status.Basis != LicenseBasis.DeveloperBuild
+            ? [new ProState(Keys.Pro, null, status, Real: true)]
+            :
+            [
+                new ProState(Keys.Pro + "/without", Str.Shell_License_WithoutPro.Text(), new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree), Real: false),
+                new ProState(Keys.Pro + "/with", Str.Shell_License_WithPro.Text(), new LicenseStatus(LicenseTier.Pro, LicenseBasis.StorePro), Real: false),
+            ];
+    }
+
+    /// <summary>[S-3570] The Themia Pro tab's lines: its state's, or [S-20670] each state's under its heading.</summary>
     public static SettingsSubmenu Pro(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
 
-        var licence = host.Licence;
-        var status = licence.Status;
+        var states = ProStates(host.Licence.Status);
+        return new SettingsSubmenu(Keys.Pro, ProName, null, states is [{ Real: true } real]
+            ? StateLines(host, real)
+            :
+            [
+                new SettingsNote(Keys.Pro + "/states", Str.Shell_License_BothStates.Text()),
+                .. states.Select(s => new SettingsSubmenu(s.Key, s.Heading!, null, StateLines(host, s))),
+            ]);
+    }
+
+    /// <summary>[S-3570] What a copy of <paramref name="state"/> is told: what it is and why, the free allowance, the Store's lines.</summary>
+    private static List<SettingsLine> StateLines(ISettingsMenuHost host, ProState state)
+    {
+        var (key, status) = (state.Key, state.Status);
         var lines = new List<SettingsLine>();
 
         // [S-3573] A refusal that opened the menu: said once, on top, while the limits apply.
-        if (licence.Refusal is { Length: > 0 } refusal && status.IsLimited)
+        if (host.Licence.Refusal is { Length: > 0 } refusal && status.IsLimited)
         {
-            lines.Add(new SettingsReading(Keys.Pro + "/refused", Str.Shell_License_LimitReached.Text(), Glyphs.Warning, null));
-            lines.Add(new SettingsNote(Keys.Pro + "/refused/why", refusal));
-            lines.Add(new SettingsSeparator(Keys.Pro + "/-status"));
+            lines.Add(new SettingsReading(key + "/refused", Str.Shell_License_LimitReached.Text(), Glyphs.Warning, null));
+            lines.Add(new SettingsNote(key + "/refused/why", refusal));
+            lines.Add(new SettingsSeparator(key + "/-status"));
         }
 
-        lines.Add(new SettingsReading(Keys.Pro + "/status", LicenseText.Title(status), status.Tier == LicenseTier.Free ? Glyphs.Certificate : Glyphs.Themia, null));
-        lines.Add(new SettingsNote(Keys.Pro + "/status/detail", LicenseText.Detail(status)));
-
-        // [S-1064] A developer build has no Store to ask and nothing limited: the status is all there is.
-        if (status.Basis != LicenseBasis.DeveloperBuild)
+        lines.Add(new SettingsReading(key + "/status", LicenseText.Title(status), status.Tier == LicenseTier.Free ? Glyphs.Certificate : Glyphs.Themia, null));
+        lines.Add(new SettingsNote(key + "/status/detail", LicenseText.Detail(status)));
+        if (status.IsLimited)
         {
-            if (status.IsLimited)
-            {
-                lines.AddRange(Allowance(host));
-            }
-
-            lines.Add(new SettingsSeparator(Keys.Pro + "/-store"));
-            lines.AddRange(Store(host, licence, status));
+            lines.AddRange(Allowance(host, key));
         }
 
-        return new SettingsSubmenu(Keys.Pro, ProName, null, lines);
+        lines.Add(new SettingsSeparator(key + "/-store"));
+        lines.AddRange(Store(host, state));
+        return lines;
     }
 
     /// <summary>
     /// [S-3571] The free allowance as readings, the way Windows reads out storage: "12 of 20" widgets
     /// (every view and its widgets) and "2 of 2" views.
     /// </summary>
-    private static IEnumerable<SettingsLine> Allowance(ISettingsMenuHost host)
+    private static IEnumerable<SettingsLine> Allowance(ISettingsMenuHost host, string key)
     {
         var usage = LicenseUsage.Of(host.State);
-        yield return new SettingsSeparator(Keys.Pro + "/-usage");
-        yield return new SettingsReading(Keys.Pro + "/widgets", Str.Settings_License_QuotaWidgets.Text(), Glyphs.Grid, Of(usage.Widgets, LicenseRules.FreeWidgetLimit));
-        yield return new SettingsReading(Keys.Pro + "/views", Str.Settings_License_QuotaViews.Text(), Glyphs.View, Of(usage.Views, LicenseRules.FreeViewLimit));
+        yield return new SettingsSeparator(key + "/-usage");
+        yield return new SettingsReading(key + "/widgets", Str.Settings_License_QuotaWidgets.Text(), Glyphs.Grid, Of(usage.Widgets, LicenseRules.FreeWidgetLimit));
+        yield return new SettingsReading(key + "/views", Str.Settings_License_QuotaViews.Text(), Glyphs.View, Of(usage.Views, LicenseRules.FreeViewLimit));
     }
 
     /// <summary>[S-3571] "12 of 20", in the language's numbers.</summary>
@@ -97,33 +125,38 @@ public static partial class SettingsMenu
     /// <summary>
     /// [S-3572] The Store's lines, each its button at the end of a row that says what it is about: Upgrade where Pro is not
     /// had (its price once known; greyed with why while it is not on sale), then Restore purchases; each greyed while the
-    /// Store is being asked, how it ended under it.
+    /// Store is being asked, how it ended under it. [S-20670] In a state that is not this copy's they look as the Store's build
+    /// draws them and ask nothing: a press says so under its line.
     /// </summary>
-    private static IEnumerable<SettingsLine> Store(ISettingsMenuHost host, ILicenceMenuHost licence, LicenseStatus status)
+    private static IEnumerable<SettingsLine> Store(ISettingsMenuHost host, ProState state)
     {
-        var outcomes = host.Outcomes;
-        var asking = outcomes.Busy(Keys.ProUpgrade) || outcomes.Busy(Keys.ProRestore);
+        var (outcomes, licence) = (host.Outcomes, host.Licence);
+        var (upgrade, restore) = (state.Key + "/upgrade", state.Key + "/restore");
+        var asking = outcomes.Busy(upgrade) || outcomes.Busy(restore);
+        var onSale = licence.CanPurchase || !state.Real;
+        Action Asks(string row, Action store)
+            => state.Real ? store : () => outcomes.Say(row, new MenuOutcome(Str.Shell_License_NothingAsked.Text()));
 
-        if (status.Tier != LicenseTier.Pro)
+        if (state.Status.Tier != LicenseTier.Pro)
         {
             var words = licence.Price is { Length: > 0 } price
                 ? Str.Shell_License_UpgradePrice.Format(("price", price))
                 : Str.Common_Upgrade.Text();
-            yield return new SettingsCommand(Keys.ProUpgrade, words, Glyphs.Shop, licence.Purchase)
+            yield return new SettingsCommand(upgrade, words, Glyphs.Shop, Asks(upgrade, licence.Purchase))
             {
                 Caption = ProName,
-                Disabled = !licence.CanPurchase || asking,
-                Why = licence.CanPurchase ? null : LicenseText.Purchase(PurchaseOutcome.NotConfigured),
+                Disabled = !onSale || asking,
+                Why = onSale ? null : LicenseText.Purchase(PurchaseOutcome.NotConfigured),
             };
-            yield return OutcomeNote(outcomes, Keys.ProUpgrade);
+            yield return OutcomeNote(outcomes, upgrade);
         }
 
-        yield return new SettingsCommand(Keys.ProRestore, Str.Shell_License_Restore.Text(), Glyphs.Refresh, licence.Restore)
+        yield return new SettingsCommand(restore, Str.Shell_License_Restore.Text(), Glyphs.Refresh, Asks(restore, licence.Restore))
         {
             Caption = StoreName,
             Disabled = asking,
         };
-        yield return OutcomeNote(outcomes, Keys.ProRestore);
+        yield return OutcomeNote(outcomes, restore);
     }
 
     /// <summary>[S-3572] [S-3576] What stands under a line of <paramref name="row"/>: a note that takes no room while there is none.</summary>

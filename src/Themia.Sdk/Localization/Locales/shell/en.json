@@ -1,5 +1,9 @@
 {
   "$englishOnly": [
+    "shell.license.nothingAsked",
+    "shell.license.bothStates",
+    "shell.license.withPro",
+    "shell.license.withoutPro",
     "shell.uninstall.deleteData",
     "shell.uninstall.keepData",
     "shell.widget.experimental",
@@ -383,6 +387,10 @@
   "shell.notice.changeTakenBackBody": "Something went wrong, so everything was put back as it was.",
   "shell.license.planLimit": "Free plan limit reached",
   "shell.license.seePlans": "See plans",
+  "shell.license.withoutPro": "Without Pro",
+  "shell.license.withPro": "With Pro",
+  "shell.license.bothStates": "Shown in development builds only: this tab without Pro and with it.",
+  "shell.license.nothingAsked": "The Microsoft Store isn't asked in a development build.",
   "shell.display.primary": "{name} (primary)",
   "shell.display.describe": "{name} — {size}",
   "shell.display.describePrimary": "{name} — {size} (primary)",

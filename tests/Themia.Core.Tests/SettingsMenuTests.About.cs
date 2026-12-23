@@ -76,13 +76,57 @@ public sealed partial class SettingsMenuTests
     // ---- [S-3570] Themia Pro -----------------------------------------------------------------------
 
     [Fact]
-    public void S3570_a_developer_build_says_what_it_is_and_nothing_else()
+    public void S20670_a_store_build_shows_its_own_state_alone_and_a_build_without_a_package_both()
     {
-        var pro = At<SettingsSubmenu>(new FakeHost(), SettingsMenu.Keys.Pro);
+        var free = new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree);
+        var pro = new LicenseStatus(LicenseTier.Pro, LicenseBasis.StorePro);
 
-        Assert.Equal("Themia Pro", pro.Text);
-        Assert.Equal(["pro/status", "pro/status/detail"], KeysOf(pro));
-        Assert.Equal(Str.Shell_License_DeveloperBuild.Text(), Assert.IsType<SettingsReading>(pro.Lines[0]).Text);
+        // Every basis but the build's without a package: the one content, the copy's own.
+        foreach (var basis in Enum.GetValues<LicenseBasis>().Where(b => b != LicenseBasis.DeveloperBuild))
+        {
+            var status = new LicenseStatus(LicenseTier.Free, basis);
+            Assert.Equal([new ProState("pro", null, status, Real: true)], SettingsMenu.ProStates(status));
+        }
+
+        Assert.Equal(
+            [new ProState("pro/without", "Without Pro", free, Real: false), new ProState("pro/with", "With Pro", pro, Real: false)],
+            SettingsMenu.ProStates(new LicenseStatus(LicenseTier.Unrestricted, LicenseBasis.DeveloperBuild)));
+    }
+
+    [Fact]
+    public void S20670_both_contents_are_the_lines_the_store_build_has_in_that_state()
+    {
+        static string[] Texts(SettingsSubmenu lines) => [.. lines.Lines.Select(l => l switch
+        {
+            SettingsReading r => r.Text + "|" + r.Value,
+            SettingsNote n => n.Text,
+            SettingsCommand c => c.Text + "|" + c.Caption + "|" + c.Disabled,
+            _ => "-",
+        })];
+
+        var tab = At<SettingsSubmenu>(new FakeHost(), "pro");
+        Assert.Equal(["pro/states", "pro/without", "pro/with"], KeysOf(tab));
+
+        var free = Licensed(LicenseTier.Free, LicenseBasis.StoreFree);
+        free.FakeLicence.CanPurchase = true;
+        Assert.Equal(Texts(At<SettingsSubmenu>(free, "pro")), Texts((SettingsSubmenu)tab.Lines[1]));
+        Assert.Equal(Texts(At<SettingsSubmenu>(Licensed(LicenseTier.Pro, LicenseBasis.StorePro), "pro")), Texts((SettingsSubmenu)tab.Lines[2]));
+
+        // Under each other on the one tab, each under its heading.
+        Assert.Equal([null, "Without Pro", "With Pro"], SettingsPages.Sectioned(tab.Lines, null, "pro").Select(s => s.Heading));
+    }
+
+    [Theory]
+    [InlineData("pro/without", "pro/without/upgrade")]
+    [InlineData("pro/without", "pro/without/restore")]
+    [InlineData("pro/with", "pro/with/restore")]
+    public void S20670_a_button_of_a_state_that_is_not_this_copys_asks_the_store_nothing_and_says_so(string state, string button)
+    {
+        var host = new FakeHost();
+        At<SettingsCommand>(host, "pro", state, button).Run();
+
+        Assert.Equal((0, 0, 0), (host.FakeLicence.Purchases, host.FakeLicence.Restores, host.Mutations));
+        Assert.Equal(Str.Shell_License_NothingAsked.Text(), At<SettingsNote>(host, "pro", state, button + "/outcome").Text);
     }
 
     [Theory]
@@ -91,7 +135,6 @@ public sealed partial class SettingsMenuTests
     [InlineData(LicenseTier.Free, LicenseBasis.StoreUnavailable)]
     [InlineData(LicenseTier.Pro, LicenseBasis.StorePro)]
     [InlineData(LicenseTier.Pro, LicenseBasis.OfflineGrace)]
-    [InlineData(LicenseTier.Unrestricted, LicenseBasis.DeveloperBuild)]
     public void S3570_every_basis_says_what_this_copy_is_and_why(LicenseTier tier, LicenseBasis basis)
     {
         var status = new LicenseStatus(tier, basis, basis == LicenseBasis.OfflineGrace ? DateTimeOffset.UtcNow.AddDays(5) : null);
