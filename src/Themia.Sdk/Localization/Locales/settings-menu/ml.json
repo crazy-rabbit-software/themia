@@ -9,7 +9,5 @@
   "settingsMenu.imported": "ക്രമീകരണങ്ങൾ ഇമ്പോർട്ട് ചെയ്തു. നിങ്ങൾക്കുണ്ടായിരുന്നവ {backup} ആയി സൂക്ഷിക്കുന്നു.",
   "settingsMenu.resetDone": "ക്രമീകരണങ്ങൾ റീസെറ്റ് ചെയ്തു. നിങ്ങൾക്കുണ്ടായിരുന്നവ {backup} ആയി സൂക്ഷിക്കുന്നു.",
   "settingsMenu.purchasing": "Microsoft Store-നായി കാത്തിരിക്കുന്നു…",
-  "settingsMenu.uninstallEllipsis": "അൺഇൻസ്റ്റാൾ ചെയ്യുക…",
-  "settingsMenu.uninstallDataGoes": "നിങ്ങളുടെ വിജറ്റുകളും ക്രമീകരണങ്ങളും അക്കൗണ്ടുകളും ഇല്ലാതാക്കും.",
-  "settingsMenu.uninstallDeleteData": "എന്റെ ഡാറ്റയും ഇല്ലാതാക്കുക"
+  "settingsMenu.uninstallEllipsis": "അൺഇൻസ്റ്റാൾ ചെയ്യുക…"
 }

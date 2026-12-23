@@ -9,7 +9,5 @@
   "settingsMenu.imported": "Diimpor. Pengaturan Anda sebelumnya disimpan sebagai {backup}.",
   "settingsMenu.resetDone": "Diatur ulang. Pengaturan Anda sebelumnya disimpan sebagai {backup}.",
   "settingsMenu.purchasing": "Menunggu Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Copot instalan…",
-  "settingsMenu.uninstallDataGoes": "Widget, pengaturan, dan akun Anda juga dihapus.",
-  "settingsMenu.uninstallDeleteData": "Hapus juga data saya"
+  "settingsMenu.uninstallEllipsis": "Copot instalan…"
 }

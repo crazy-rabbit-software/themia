@@ -3038,7 +3038,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   line of text (a widget's `Ask`: a fence's name and rules' texts, a list's Add… and an item's Rename…, a desktop icon's
   Name, target and emoji, a folder's or a gallery's path typed, a feed's address, a quote's author, a note's, a habit
   list's or a task list's Rename…, the calendar's custom range) or one question (a widget's `Confirm`, ⚙'s Reset all
-  and Uninstall…, a view's Delete, an account's Sign out, an import's question, a preset over one's own look) is a
+  (the uninstall alone asks in Windows' dialog, [S-20681]), a view's Delete, an account's Sign out, an import's question, a preset over one's own look) is a
   **section in its own card**: its row (`SettingsRowKind.Ask`) its words, what it holds at its end as a picker's head
   says it, and the expand chevron (down, up while open; never a sub-page's); a click opens it in place as the card's
   one inner level ([S-2303], under a hairline on the secondary card fill, [S-2317]'s `AskSection`), scrolled into sight
@@ -4433,7 +4433,7 @@ of the move of [S-3520]), after Karpo's ⚙ › Karpo Pro, Back up and reset and
 (`karpo-app`, `docs/widgets.md` §339). Owning files: Core `Settings/SettingsMenu.Pro.cs`
 (`ILicenceMenuHost`, the licence's lines), `Settings/SettingsMenu.Backup.cs` (`IBackupMenuHost`,
 the settings file's lines, `ImportQuestion`), `Settings/SettingsMenu.About.cs` (`IAboutMenuHost`,
-`MenuPicture`, About's lines and Uninstall Themia ›), `Settings/SettingsOutcomes.cs` (what stands
+`MenuPicture`, About's lines and Uninstall Themia), `Settings/SettingsOutcomes.cs` (what stands
 under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup.cs`,
 `Services/Uninstaller.cs`, `Services/AppHost.SettingsMenu.cs`, `Shell/DesktopWindow.SettingsMenu.cs`
 (`RequestSettings`, this display's window as the dialogs' owner), `Shell/Menu/MenuPictures.cs`,
@@ -4497,20 +4497,24 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
 - **[S-3581]** A line may show a picture instead of a glyph in its icon column (`SettingsLine.Picture`,
   `MenuPicture`: Themia's mark `Assets/themia-logo.png`, decoded at the column's size; Lometics' mark
   `Assets/lometics.svg`, rasterised), named for a screen reader; a command may say a value at its end.
-- **[S-3582]** **Uninstall Themia**, the Data tab's last section ([S-20310]): a loose build's **Also delete my data**, unticked,
-  and unticked again when the last settings menu closes; then **Uninstall…** (in the critical colour), asked first as a
-  destructive question: "Uninstall Themia?", under it what happens (packaged: Themia closes and is removed with the user's
-  widgets, settings and accounts, [S-1070]; loose: Themia closes and Windows' Installed apps opens, [S-1552]) and, ticked,
-  "Your widgets, settings and accounts are deleted too" and the folders that go ([S-1553]). Only its Uninstall does it
-  (`Uninstaller.Run`, the one plan, [S-1071]); nothing is removed or deleted before that answer ([S-1555]).
+- **[S-3582]** **Uninstall Themia**, the Data tab's last row ([S-20310]), a card of its own: its words and one button
+  **Uninstall…** ([S-20680]), which only asks ([S-20681]).
+- **[S-20680]** **One row, one button** (owner, 2026-12-23, WR-163: "uninstall should not be an expand section. just one entry with a
+  button you can click"; he had uninstalled Themia by accident that day). No card that opens, no switch, nothing asked on the page.
+- **[S-20681]** **One question, Windows' own dialog** (WR-163: "then one final system modal if you are sure and thats it"; "it
+  should probably just ask or you should have two uninstall buttons"): `TaskDialogIndirect`, modal to the window of the display
+  whose ⚙ it is, its texts and buttons `UninstallPlan.Dialog`. "Uninstall Themia?", under it what happens. Loose: **Uninstall and
+  keep my data**, **Uninstall and delete my data**, Cancel; packaged (the data cannot stay, [S-1070]): **Uninstall**, Cancel, the text saying the
+  widgets, settings and accounts go too; loose with no folder to delete: Uninstall, Cancel. **Cancel is the default button**: Enter, Escape,
+  the dialog's close button and a dialog Windows would not show (logged) all change nothing. Only an answer has steps ([S-1071]): autostart, the
+  purge, the survey and closing Themia all come after it, and nothing asks again. One dialog at a time for all displays. It is
+  shown from a thread of its own, so widgets go on drawing. `app.manifest` asks for common controls 6, the version that has it.
 - **[S-3583]** Debug renders (`--render editbar`, [S-2328]): `page-<theme>-general-pro-free`, `-pro-refused`, `-pro-pro`, `-pro-grace`,
   `-pro-offline` (the License page's `--license` states, gone with the page), `-pro-developer`,
   `-pro-onsale` (the price on Upgrade), `-pro-buying` (the Store waited for); `-backup`,
   `-backup-done` (outcomes under the lines), `-backup-import` (an import's question over a made-up
-  file, its level), `-backup-reset` (its "are you sure?" level); `-about`, `-uninstall-packaged`,
-  `-uninstall-loose`, `-uninstall-loose-data`, `-uninstall-confirm` and
-  `-uninstall-packaged-confirm` (their "are you sure?" levels), over a stand-in host: no Store, file dialog, file
-  or install is reached.
+  file, its level), `-backup-reset` (its "are you sure?" level); `-about`, `-uninstall` (its row: Windows' dialog is no
+  part of a picture), over a stand-in host: no Store, file dialog, file or install is reached.
 - **[S-3584]** *(Retired by [S-3585]: the window that had no page left is gone with it.)*
 - **[S-3585]** There is **no settings window** (user request 2026-10-25, the last step of the move
   of [S-3520], after Karpo's `docs/widgets.md` §340–§341: every way to the settings opens the edit
@@ -4536,8 +4540,9 @@ Needs a live pass: the packaged build from the Store (a sideload has no licence)
 dialog over the desktop on each display (in front, owned by the surface), its price, a purchase,
 Restore purchases; See plans from a refusal on a second display; Export and Import through Windows'
 dialogs over the surface (in front, the menu still open after them), the import question, Open config
-file, Reset all settings; About's links (the browser, the mail app); Uninstall Themia in a loose
-build (Installed apps, the data purge after exit when ticked) and in the packaged build (the package
+file, Reset all settings; About's links (the browser, the mail app); Uninstall Themia's dialog ([S-20681]: over the surface, in
+front, Cancel the button Enter presses, Escape, light and dark, a right-to-left language) in a loose
+build (Installed apps, the data purge after exit when that was chosen) and in the packaged build (the package
 removed, `%LOCALAPPDATA%\Packages\<family>` gone); Narrator on the pictures.
 
 ### The selected widget's properties strip (QUICKSET)
@@ -7000,21 +7005,21 @@ is gone ([S-3585]). Owning files: `Shell/ColorChoice.cs`, `Interop/ScreenColorPi
   path; the window procedure catches, logs and ends the pick as a failure. Focus returns to the
   window that had it.
 - **[S-1551]** *(Retired by [S-3585]: there is no settings window, so no the navigation pane.)*
-- **[S-1552]** Uninstall Themia is the last section of ⚙ › General › Data ([S-3582]). Packaged (has a package
+- **[S-1552]** Uninstall Themia is the last row of ⚙ › General › Data ([S-3582]). Packaged (has a package
   identity): Themia removes its own package with `PackageManager.RemovePackageAsync` — no capability
   is needed (full trust, medium integrity, own publisher); if that fails, Settings' page for the app
   (`ms-settings:appsfeatures-app`) opens. Not packaged: Installed apps (`ms-settings:appsfeatures`)
   opens and Themia quits.
-- **[S-1553]** (Loose builds; packaged see [S-1070].) Uninstall Themia › offers, unticked, "Also delete my data" ([S-3582]);
-  ticked, the question says that they are deleted too and names the folders: `%APPDATA%\Themia` and `%LOCALAPPDATA%\Themia` (`AppStateStore.FolderName`),
+- **[S-1553]** (Loose builds; packaged see [S-1070].) The uninstall's dialog asks whether the data stays, a button each ([S-20681]).
+  What "delete my data" deletes is `%APPDATA%\Themia` and `%LOCALAPPDATA%\Themia` (`AppStateStore.FolderName`),
   and nothing else — a missing/relative root or a name that is not a plain folder name deletes
   nothing. They go only after Themia has closed and saved: packaged, in-process just before the
   package is removed; loose, by `Themia.exe --purge-data <pid>`, which waits on the app's and its
   children's process handles, works the folders out again itself, and does nothing unless the id
   is a running copy of the same executable.
 - **[S-1554]** The goodbye survey `https://themia.app/goodbye?v=<version>` (escaped; "unknown"
-  without one) opens on a confirmed uninstall, as the original installer did on an interactive one.
-- **[S-1555]** Nothing is removed or deleted without the answer to Uninstall…'s question; no question, no
+  without one) opens once the dialog is answered with an uninstall ([S-20681]), as the original installer did on an interactive one.
+- **[S-1555]** Nothing is changed, removed or deleted without the answer to the uninstall's dialog ([S-20681]); no dialog, no
   uninstall; a debug render's stand-in host never uninstalls.
 - **[S-1720]** *(Retired by [S-3585]: there is no settings window, so no an open page catching up with changes (`SettingsPageSync`); the menus follow the state in place, [S-3531].)*
 - **[S-1721]** *(Retired by [S-3585]: there is no settings window, so no a page's signature (`SettingsPageSync`).)*
@@ -11707,13 +11712,13 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   seconds>` sealed with DPAPI (current user), written atomically on "owned", deleted on "not owned",
   untouched when the Store is unreachable. Absent, unreadable, plain text or malformed: no grace.
 - **[S-1070]** Uninstall, packaged: the data cannot be kept (Windows deletes the package's
-  redirected AppData with it), so Uninstall Themia › offers no "also delete" line and says the data
-  goes ([S-3582]); the
-  folders are deleted in-process before the package is removed. Loose builds keep the choice ([S-1553]).
-- **[S-1071]** Uninstall steps after the app has closed, in order: autostart off
+  redirected AppData with it), so the dialog offers no choice and says the data
+  goes ([S-20681]); the
+  folders are deleted in-process before the package is removed. Loose builds have the choice ([S-1553]).
+- **[S-1071]** Uninstall steps (`UninstallPlan.Steps`), in order: the survey ([S-1554]), Themia closes and saves, autostart off
   (`Autostart.SetAsync(false)`), then packaged: delete data, `RemovePackageAsync` on the own package
   (fallback `ms-settings:appsfeatures-app`); loose: start the `--purge-data` helper (only when
-  there are folders), open Installed apps.
+  that was the answer and there are folders), open Installed apps. After Cancel there is no step.
 - **[S-1072]** ⚙ › General › About, under Lometics, links what the Store listing gives too ([S-3580]): the privacy policy
   (`lometics.com/de/legal/privacy/` for a German interface, `/en/` otherwise: the two it is written
   in) and the support mailbox `support@themia.app` (`AboutLinks`).

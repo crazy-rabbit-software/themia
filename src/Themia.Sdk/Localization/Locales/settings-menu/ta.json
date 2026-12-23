@@ -9,7 +9,5 @@
   "settingsMenu.imported": "இறக்குமதி செய்யப்பட்டது. உங்கள் முந்தைய அமைப்புகள் {backup} ஆக வைக்கப்பட்டுள்ளன.",
   "settingsMenu.resetDone": "மீட்டமைக்கப்பட்டது. உங்கள் முந்தைய அமைப்புகள் {backup} ஆக வைக்கப்பட்டுள்ளன.",
   "settingsMenu.purchasing": "Microsoft Store-க்காகக் காத்திருக்கிறது…",
-  "settingsMenu.uninstallEllipsis": "நிறுவல் நீக்கு…",
-  "settingsMenu.uninstallDataGoes": "உங்கள் விட்ஜெட்கள், அமைப்புகள், கணக்குகளும் நீக்கப்படும்.",
-  "settingsMenu.uninstallDeleteData": "என் தரவையும் நீக்கு"
+  "settingsMenu.uninstallEllipsis": "நிறுவல் நீக்கு…"
 }

@@ -9,7 +9,5 @@
   "settingsMenu.imported": "ဆက်တင်များ တင်သွင်းပြီး။ သင့်ယခင် ဆက်တင်များကို {backup} အဖြစ် ထားရှိသည်။",
   "settingsMenu.resetDone": "ဆက်တင်များ ပြန်လည်သတ်မှတ်ပြီး။ သင့်ယခင် ဆက်တင်များကို {backup} အဖြစ် ထားရှိသည်။",
   "settingsMenu.purchasing": "Microsoft Store ကို စောင့်နေသည်…",
-  "settingsMenu.uninstallEllipsis": "ဖြုတ်ရန်…",
-  "settingsMenu.uninstallDataGoes": "သင့်ဝစ်ဂျက်၊ ဆက်တင်နှင့် အကောင့်များလည်း ဖျက်ခံရမည်။",
-  "settingsMenu.uninstallDeleteData": "ကျွန်ုပ်၏ ဒေတာကိုလည်း ဖျက်ရန်"
+  "settingsMenu.uninstallEllipsis": "ဖြုတ်ရန်…"
 }

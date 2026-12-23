@@ -9,7 +9,5 @@
   "settingsMenu.imported": "ቅንብሮች መጥተዋል። የነበሩዎት እንደ {backup} ተቀምጠዋል።",
   "settingsMenu.resetDone": "ቅንብሮች ዳግም ተጀምረዋል። የነበሩዎት እንደ {backup} ተቀምጠዋል።",
   "settingsMenu.purchasing": "Microsoft Storeን በመጠበቅ ላይ…",
-  "settingsMenu.uninstallEllipsis": "አራግፍ…",
-  "settingsMenu.uninstallDataGoes": "ዊጀቶችዎ፣ ቅንብሮችዎና መለያዎችዎም ይሰረዛሉ።",
-  "settingsMenu.uninstallDeleteData": "ውሂቤንም ሰርዝ"
+  "settingsMenu.uninstallEllipsis": "አራግፍ…"
 }

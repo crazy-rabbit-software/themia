@@ -121,16 +121,7 @@ public sealed class SettingOwnershipTests
             // ignore: nothing is opened here.
         }
 
-        public UninstallPlan Uninstall => UninstallPlan.Create(false, deleteData: false, "C:\\Roaming", "C:\\Local", "Themia", Version);
-
-        public bool DeleteData => false;
-
-        public void SetDeleteData(bool on)
-        {
-            // ignore: a draft of nobody's.
-        }
-
-        public void UninstallNow(bool deleteData)
+        public void AskUninstall()
         {
             // ignore: nothing is uninstalled here.
         }

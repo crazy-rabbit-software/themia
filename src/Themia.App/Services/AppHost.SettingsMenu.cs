@@ -33,9 +33,6 @@ internal sealed partial class AppHost
     /// <summary>[S-3572] [S-3576] How what the settings' lines started went, said under each, on every display.</summary>
     public Themia.Core.Settings.SettingsOutcomes SettingsOutcomes { get; } = new();
 
-    /// <summary>[S-3582] A loose build's "Also delete my widgets, settings and accounts", unticked again with the last menu.</summary>
-    public bool UninstallDeletesData { get; private set; }
-
     /// <summary>How many displays have their settings menu open.</summary>
     private int _settingsMenus;
 
@@ -53,8 +50,7 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-3557] A display's settings menu closed; with the last one every account form empties,
-    /// [S-3573] the refusal has been said, what stood under the lines goes and the uninstall's
-    /// "also delete" is unticked again.
+    /// [S-3573] the refusal has been said, what stood under the lines goes.
     /// </summary>
     public void SettingsMenuClosed()
     {
@@ -65,15 +61,7 @@ internal sealed partial class AppHost
         }
 
         LicenceMenu.Closed();
-        UninstallDeletesData = false;
         SettingsOutcomes.Clear();
-    }
-
-    /// <summary>[S-1553] Tick or untick the uninstall's "also delete my data"; the open menus show it.</summary>
-    public void SetUninstallDeletesData(bool on)
-    {
-        UninstallDeletesData = on;
-        SettingsOutdated?.Invoke();
     }
 
     /// <summary>[S-936] Read start with Windows afresh: the user may have switched Themia off in Task Manager since.</summary>

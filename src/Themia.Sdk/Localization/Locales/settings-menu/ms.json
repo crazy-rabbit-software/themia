@@ -10,7 +10,5 @@
   "settingsMenu.imported": "Seting diimport. Seting lama kamu disimpan sebagai {backup}.",
   "settingsMenu.resetDone": "Seting telah diset semula. Seting lama kamu disimpan sebagai {backup}.",
   "settingsMenu.purchasing": "Menunggu Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Nyahpasang…",
-  "settingsMenu.uninstallDataGoes": "Widget, seting dan akaun kamu turut dipadam.",
-  "settingsMenu.uninstallDeleteData": "Padam juga data saya"
+  "settingsMenu.uninstallEllipsis": "Nyahpasang…"
 }

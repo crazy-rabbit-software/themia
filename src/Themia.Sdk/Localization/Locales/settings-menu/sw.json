@@ -9,7 +9,5 @@
   "settingsMenu.imported": "Imeletwa. Mipangilio uliyokuwa nayo imehifadhiwa kama {backup}.",
   "settingsMenu.resetDone": "Imewekwa upya. Mipangilio uliyokuwa nayo imehifadhiwa kama {backup}.",
   "settingsMenu.purchasing": "Inasubiri Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Ondoa…",
-  "settingsMenu.uninstallDataGoes": "Wijeti, mipangilio na akaunti zako pia zitafutwa.",
-  "settingsMenu.uninstallDeleteData": "Futa pia data yangu"
+  "settingsMenu.uninstallEllipsis": "Ondoa…"
 }

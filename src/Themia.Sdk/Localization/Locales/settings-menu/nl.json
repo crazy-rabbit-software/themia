@@ -9,7 +9,5 @@
   "settingsMenu.imported": "Geïmporteerd. Je vorige instellingen worden bewaard als {backup}.",
   "settingsMenu.resetDone": "Opnieuw ingesteld. Je vorige instellingen worden bewaard als {backup}.",
   "settingsMenu.purchasing": "Wachten op de Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Verwijderen…",
-  "settingsMenu.uninstallDataGoes": "Je widgets, instellingen en accounts worden ook verwijderd.",
-  "settingsMenu.uninstallDeleteData": "Ook mijn gegevens verwijderen"
+  "settingsMenu.uninstallEllipsis": "Verwijderen…"
 }

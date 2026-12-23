@@ -9,7 +9,5 @@
   "settingsMenu.imported": "Na-import. Itinatago ang dati mong mga setting bilang {backup}.",
   "settingsMenu.resetDone": "Na-reset. Itinatago ang dati mong mga setting bilang {backup}.",
   "settingsMenu.purchasing": "Hinihintay ang Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "I-uninstall…",
-  "settingsMenu.uninstallDataGoes": "Buburahin din ang iyong mga widget, setting at account.",
-  "settingsMenu.uninstallDeleteData": "Burahin din ang aking data"
+  "settingsMenu.uninstallEllipsis": "I-uninstall…"
 }

@@ -1,5 +1,7 @@
 {
   "$englishOnly": [
+    "shell.uninstall.deleteData",
+    "shell.uninstall.keepData",
     "shell.widget.experimental",
     "shell.motion.smoothGraphs",
     "shell.place.placeIcons",
@@ -236,6 +238,8 @@
   "shell.uninstall.package": "Themia closes and is removed from this PC, together with your widgets, settings and accounts.",
   "shell.uninstall.installedApps": "Themia closes, and Windows' Installed apps opens so you can remove it there.",
   "shell.uninstall.confirm": "Uninstall Themia?",
+  "shell.uninstall.keepData": "Uninstall and keep my data",
+  "shell.uninstall.deleteData": "Uninstall and delete my data",
   "shell.about.studio": "Independent software studio in St. Gallen, Switzerland",
   "shell.about.privacy": "Privacy policy",
   "shell.about.support": "Support",

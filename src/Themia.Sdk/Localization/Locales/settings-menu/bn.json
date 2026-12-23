@@ -9,7 +9,5 @@
   "settingsMenu.imported": "ইমপোর্ট হয়েছে। আপনার আগের সেটিংস {backup} হিসেবে রাখা হয়েছে।",
   "settingsMenu.resetDone": "রিসেট হয়েছে। আপনার আগের সেটিংস {backup} হিসেবে রাখা হয়েছে।",
   "settingsMenu.purchasing": "Microsoft Store-এর জন্য অপেক্ষা করা হচ্ছে…",
-  "settingsMenu.uninstallEllipsis": "আনইনস্টল…",
-  "settingsMenu.uninstallDataGoes": "আপনার উইজেট, সেটিংস ও অ্যাকাউন্টও মুছে ফেলা হবে।",
-  "settingsMenu.uninstallDeleteData": "আমার ডেটাও মুছুন"
+  "settingsMenu.uninstallEllipsis": "আনইনস্টল…"
 }

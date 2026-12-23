@@ -9,7 +9,5 @@
   "settingsMenu.imported": "आयात झाले. तुमची आधीची सेटिंग्ज {backup} म्हणून ठेवली आहेत.",
   "settingsMenu.resetDone": "रीसेट झाले. तुमची आधीची सेटिंग्ज {backup} म्हणून ठेवली आहेत.",
   "settingsMenu.purchasing": "Microsoft Store ची प्रतीक्षा करत आहे…",
-  "settingsMenu.uninstallEllipsis": "अनइंस्टॉल करा…",
-  "settingsMenu.uninstallDataGoes": "तुमची विजेट्स, सेटिंग्ज आणि खातीही हटवली जातील.",
-  "settingsMenu.uninstallDeleteData": "माझा डेटाही हटवा"
+  "settingsMenu.uninstallEllipsis": "अनइंस्टॉल करा…"
 }

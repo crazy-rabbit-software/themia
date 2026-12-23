@@ -9,7 +9,5 @@
   "settingsMenu.imported": "An shigo da su. Ana ajiye saitunan da kake da su a da a matsayin {backup}.",
   "settingsMenu.resetDone": "An sake saitawa. Ana ajiye saitunan da kake da su a da a matsayin {backup}.",
   "settingsMenu.purchasing": "Ana jiran Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Cire…",
-  "settingsMenu.uninstallDataGoes": "Za a goge widget, saituna da asusunka ma.",
-  "settingsMenu.uninstallDeleteData": "Kuma goge bayanaina"
+  "settingsMenu.uninstallEllipsis": "Cire…"
 }

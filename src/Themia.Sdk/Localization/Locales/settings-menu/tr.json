@@ -9,7 +9,5 @@
   "settingsMenu.imported": "İçeri aktarıldı. Önceki ayarlarınız {backup} olarak saklanıyor.",
   "settingsMenu.resetDone": "Sıfırlandı. Önceki ayarlarınız {backup} olarak saklanıyor.",
   "settingsMenu.purchasing": "Microsoft Store bekleniyor…",
-  "settingsMenu.uninstallEllipsis": "Kaldır…",
-  "settingsMenu.uninstallDataGoes": "Pencere öğeleriniz, ayarlarınız ve hesaplarınız da silinir.",
-  "settingsMenu.uninstallDeleteData": "Verilerimi de sil"
+  "settingsMenu.uninstallEllipsis": "Kaldır…"
 }

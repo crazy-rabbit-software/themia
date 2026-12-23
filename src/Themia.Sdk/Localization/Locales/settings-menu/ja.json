@@ -9,7 +9,5 @@
   "settingsMenu.imported": "インポートしました。以前の設定は {backup} として保存されています。",
   "settingsMenu.resetDone": "リセットしました。以前の設定は {backup} として保存されています。",
   "settingsMenu.purchasing": "Microsoft Store を待っています…",
-  "settingsMenu.uninstallEllipsis": "アンインストール…",
-  "settingsMenu.uninstallDataGoes": "ウィジェット、設定、アカウントも削除されます。",
-  "settingsMenu.uninstallDeleteData": "データも削除する"
+  "settingsMenu.uninstallEllipsis": "アンインストール…"
 }

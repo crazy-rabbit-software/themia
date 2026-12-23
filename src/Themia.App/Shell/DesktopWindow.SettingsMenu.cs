@@ -233,12 +233,6 @@ internal sealed partial class DesktopWindow
             }
         }
 
-        public UninstallPlan Uninstall => Uninstaller.Preview;
-
-        public bool DeleteData => Host.UninstallDeletesData;
-
-        public void SetDeleteData(bool on) => Host.SetUninstallDeletesData(on);
-
-        public void UninstallNow(bool deleteData) => Uninstaller.Run(Host, deleteData);
+        public void AskUninstall() => Uninstaller.Ask(Host, surface._hwnd);
     }
 }

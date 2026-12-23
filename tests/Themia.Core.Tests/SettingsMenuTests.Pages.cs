@@ -48,7 +48,7 @@ public sealed partial class SettingsMenuTests
             ["startup", "language/display", "gameMode", "lockWidgets", "desktopIconSize", "desktopIconLayout", "language/clock", "language/weekStart", "language/temperature"],
             On(SettingsMenu.Keys.General).Select(l => l.Key));
         Assert.All(On(SettingsMenu.Keys.Online), l => Assert.IsType<SettingsSteps>(l));
-        Assert.Equal([SettingsMenu.Keys.Backup, SettingsMenu.Keys.Uninstall], page.Tabs[3].Sections);
+        Assert.Equal([SettingsMenu.Keys.Backup], page.Tabs[3].Sections);
 
         // Nothing is folded away but the versions before this one.
         Assert.All(page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>(), s => Assert.StartsWith("versions/", s.Key, StringComparison.Ordinal));

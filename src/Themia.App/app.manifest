@@ -23,6 +23,16 @@
     </windowsSettings>
   </application>
 
+  <!--
+    [S-20681] Common controls 6: the only version with TaskDialogIndirect (the uninstall's question). Without it
+    Windows loads version 5.82, which has no such function.
+  -->
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*" />
+    </dependentAssembly>
+  </dependency>
+
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
     <application>
       <!-- Windows 10 and 11 -->

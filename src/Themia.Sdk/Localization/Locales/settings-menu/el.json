@@ -9,7 +9,5 @@
   "settingsMenu.imported": "Οι ρυθμίσεις εισήχθησαν. Όσες είχες φυλάσσονται ως {backup}.",
   "settingsMenu.resetDone": "Οι ρυθμίσεις επανήλθαν. Όσες είχες φυλάσσονται ως {backup}.",
   "settingsMenu.purchasing": "Αναμονή για το Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Κατάργηση εγκατάστασης…",
-  "settingsMenu.uninstallDataGoes": "Διαγράφονται επίσης τα γραφικά στοιχεία, οι ρυθμίσεις και οι λογαριασμοί σου.",
-  "settingsMenu.uninstallDeleteData": "Διαγραφή και των δεδομένων μου"
+  "settingsMenu.uninstallEllipsis": "Κατάργηση εγκατάστασης…"
 }

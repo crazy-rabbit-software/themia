@@ -9,7 +9,5 @@
   "settingsMenu.imported": "આયાત થયું. તમારી પહેલાંની સેટિંગ્સ {backup} તરીકે રખાય છે.",
   "settingsMenu.resetDone": "રીસેટ થયું. તમારી પહેલાંની સેટિંગ્સ {backup} તરીકે રખાય છે.",
   "settingsMenu.purchasing": "Microsoft Store ની રાહ જોઈ રહ્યાં છીએ…",
-  "settingsMenu.uninstallEllipsis": "અનઇન્સ્ટૉલ કરો…",
-  "settingsMenu.uninstallDataGoes": "તમારા વિજેટ, સેટિંગ્સ અને એકાઉન્ટ્સ પણ કાઢી નખાશે.",
-  "settingsMenu.uninstallDeleteData": "મારો ડેટા પણ કાઢી નાખો"
+  "settingsMenu.uninstallEllipsis": "અનઇન્સ્ટૉલ કરો…"
 }

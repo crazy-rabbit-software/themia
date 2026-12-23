@@ -19,17 +19,8 @@ public interface IAboutMenuHost
     /// <summary>Open a page or a mail (lometics.com, the privacy policy, the support address, a data source's site).</summary>
     void Open(Uri page);
 
-    /// <summary>[S-1552] [S-1553] What uninstalling would do here, with the data folders named (as if they went).</summary>
-    UninstallPlan Uninstall { get; }
-
-    /// <summary>[S-1553] A loose build's "Also delete my widgets, settings and accounts", as ticked now.</summary>
-    bool DeleteData { get; }
-
-    /// <summary>[S-1553] Tick or untick it.</summary>
-    void SetDeleteData(bool on);
-
-    /// <summary>[S-1552] [S-1071] Uninstall, the data too where <paramref name="deleteData"/> (packaged: always). Already asked.</summary>
-    void UninstallNow(bool deleteData);
+    /// <summary>[S-20681] Ask whether to uninstall, in Windows' one dialog, and do what it is answered; nothing before that.</summary>
+    void AskUninstall();
 }
 
 /// <summary>
@@ -89,45 +80,16 @@ public static partial class SettingsMenu
     }
 
     /// <summary>
-    /// [S-3582] Uninstall Themia, the Data tab's last section: a loose build's "Also delete my data" (unticked), then
-    /// Uninstall…, asked first as Windows asks before it destroys something: what happens (packaged, the package goes with
-    /// the data; loose, Installed apps opens) and, ticked, that the data goes too and the folders it goes from. Nothing is
-    /// removed or deleted before that answer ([S-1555]).
+    /// [S-3582] [S-20680] Uninstall Themia, the Data tab's last row: its words and one button (owner, 2026-12-23, WR-163: "just
+    /// one entry with a button you can click. then one final system modal if you are sure and thats it"). The button only asks
+    /// (<see cref="UninstallPlan.Dialog"/>); nothing happens before its answer ([S-1555]).
     /// </summary>
-    public static SettingsSubmenu Uninstall(ISettingsMenuHost host)
+    public static SettingsReading Uninstall(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        var about = host.About;
-        var plan = about.Uninstall;
-        const string key = Keys.Uninstall;
-        var detail = plan.Route == UninstallRoute.RemovePackage ? Str.Shell_Uninstall_Package.Text() : Str.Shell_Uninstall_InstalledApps.Text();
-        var lines = new List<SettingsLine>();
-
-        // [S-1070] Packaged, the data goes with the package: keeping it is no choice to offer; nor is deleting none.
-        var offersData = !plan.DataGoesWithPackage && plan.FoldersToDelete.Count > 0;
-        var deleteData = offersData && about.DeleteData;
-        if (offersData)
+        return new SettingsReading(Keys.Uninstall, Str.Shell_Uninstall_Title.Text(), Glyphs.Clear, null)
         {
-            lines.Add(new SettingsToggle(key + "/data", Str.SettingsMenu_UninstallDeleteData.Text(), Glyphs.Delete, deleteData, about.SetDeleteData));
-        }
-
-        if (deleteData)
-        {
-            // [S-1553] The question names the folders, so it is plain what goes.
-            detail += "\n" + Str.SettingsMenu_UninstallDataGoes.Text() + "\n" + string.Join("\n", plan.FoldersToDelete);
-        }
-
-        // [S-2351] Asked first, in place in its card; only the answer uninstalls.
-        lines.Add(SettingsCommand.Asking(key + "/now", Str.SettingsMenu_UninstallEllipsis.Text(), Glyphs.Clear, new SettingsConfirm(
-            Str.Shell_Uninstall_Confirm.Text(),
-            Str.Shell_Uninstall_Action.Text(),
-            () => about.UninstallNow(deleteData),
-            detail,
-            Danger: true)) with
-        {
-            Danger = true,
-        });
-
-        return new SettingsSubmenu(key, Str.Shell_Uninstall_Title.Text(), null, lines);
+            Beside = new SettingsCommand(Keys.Uninstall + "/run", Str.SettingsMenu_UninstallEllipsis.Text(), null, host.About.AskUninstall),
+        };
     }
 }

@@ -9,7 +9,5 @@
   "settingsMenu.imported": "درآمد ہو گئیں۔ آپ کی پچھلی ترتیبات {backup} کے طور پر محفوظ ہیں۔",
   "settingsMenu.resetDone": "ری سیٹ ہو گیا۔ آپ کی پچھلی ترتیبات {backup} کے طور پر محفوظ ہیں۔",
   "settingsMenu.purchasing": "Microsoft Store کا انتظار ہے…",
-  "settingsMenu.uninstallEllipsis": "ان انسٹال کریں…",
-  "settingsMenu.uninstallDataGoes": "آپ کے ویجیٹس، ترتیبات اور اکاؤنٹس بھی حذف ہو جائیں گے۔",
-  "settingsMenu.uninstallDeleteData": "میرا ڈیٹا بھی حذف کریں"
+  "settingsMenu.uninstallEllipsis": "ان انسٹال کریں…"
 }

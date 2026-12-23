@@ -17,8 +17,7 @@ namespace Themia.App.Shell.Gallery;
 /// Store's dialog waited for); <c>-backup</c>, <c>-backup-done</c> (how an export and an import went,
 /// under their lines), <c>-backup-import</c> (the question an import asks, over a made-up file, its
 /// <c>-popup0</c>), <c>-backup-reset</c> (the reset's "are you sure?"); <c>-about</c>,
-/// <c>-uninstall-packaged</c>, <c>-uninstall-loose</c>, <c>-uninstall-loose-data</c> (also delete
-/// ticked) and <c>-uninstall-confirm</c> (its "are you sure?", the folders named). Stand-in hosts:
+/// <c>-uninstall</c> (its row; Windows' dialog is no part of a picture). Stand-in hosts:
 /// no Store, file dialog, file or install is reached.
 /// </summary>
 internal static partial class EditBarRender
@@ -83,11 +82,7 @@ internal static partial class EditBarRender
         (string Name, RenderSettingsHost Host, string Open, string? Click)[] cases =
         [
             ("-about", new RenderSettingsHost(), a, null),
-            ("-uninstall-packaged", new RenderSettingsHost { Packaged = true }, u, null),
-            ("-uninstall-loose", new RenderSettingsHost(), u, null),
-            ("-uninstall-loose-data", new RenderSettingsHost { DeleteData = true }, u, null),
-            ("-uninstall-confirm", new RenderSettingsHost { DeleteData = true }, u, u + "/now"),
-            ("-uninstall-packaged-confirm", new RenderSettingsHost { Packaged = true }, u, u + "/now"),
+            ("-uninstall", new RenderSettingsHost(), u, null),
         ];
 
         foreach (var (name, host, open, click) in cases)

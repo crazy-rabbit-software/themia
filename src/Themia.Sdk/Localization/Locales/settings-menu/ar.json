@@ -9,7 +9,5 @@
   "settingsMenu.imported": "تم الاستيراد. يُحتفظ بإعداداتك السابقة باسم {backup}.",
   "settingsMenu.resetDone": "تمت إعادة التعيين. يُحتفظ بإعداداتك السابقة باسم {backup}.",
   "settingsMenu.purchasing": "في انتظار Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "إلغاء التثبيت…",
-  "settingsMenu.uninstallDataGoes": "ستُحذف أدواتك وإعداداتك وحساباتك أيضًا.",
-  "settingsMenu.uninstallDeleteData": "احذف بياناتي أيضًا"
+  "settingsMenu.uninstallEllipsis": "إلغاء التثبيت…"
 }

@@ -9,7 +9,5 @@
   "settingsMenu.imported": "Đã nhập. Cài đặt trước đây được giữ dưới tên {backup}.",
   "settingsMenu.resetDone": "Đã đặt lại. Cài đặt trước đây được giữ dưới tên {backup}.",
   "settingsMenu.purchasing": "Đang chờ Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Gỡ cài đặt…",
-  "settingsMenu.uninstallDataGoes": "Tiện ích, cài đặt và tài khoản của bạn cũng bị xóa.",
-  "settingsMenu.uninstallDeleteData": "Xóa cả dữ liệu của tôi"
+  "settingsMenu.uninstallEllipsis": "Gỡ cài đặt…"
 }
