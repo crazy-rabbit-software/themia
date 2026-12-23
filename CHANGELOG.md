@@ -41,6 +41,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- The Appearance page has tabs: Theme, Cards, Items, Text and Motion, with the live preview above them.
+- Microsoft and Google accounts show their own logo.
+- What a setting opens is indented the same everywhere, and the names of a choice's options line up.
 - How often weather, stocks, feeds, mail, calendars and tasks refresh is now set on the widgets themselves, marked as a setting for all of them; the Updates tab is gone.
 - Every kind of source offers the same row of refresh intervals, from every minute to every day, as far as its service allows.
 - Uninstall Themia is one button that asks once, with a choice to keep or delete your data.
