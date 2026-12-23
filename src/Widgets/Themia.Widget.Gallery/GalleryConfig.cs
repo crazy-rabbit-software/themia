@@ -149,7 +149,7 @@ public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<Galler
     /// <summary>[S-11207] The grid's columns and rows: <see cref="MinCells"/>..<see cref="MaxCells"/> each.</summary>
     public const int MinCells = 1;
 
-    public const int MaxCells = 6;
+    public const int MaxCells = GalleryArrangement.MaxTiles;
 
     /// <summary>[S-11207] [S-14410] A new grid's columns: its natural width's; then as many as the card's width holds, never stored.</summary>
     public const int DefaultColumns = 3;

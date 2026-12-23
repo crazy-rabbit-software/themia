@@ -45,8 +45,11 @@ public class GalleryLayoutTests
 
         foreach (var print in prints)
         {
-            Assert.InRange(print.CenterX, 0, width);
-            Assert.InRange(print.CenterY, 0, height);
+            // [S-20877] Every corner of a turned print is on the card.
+            var angle = Math.Abs(print.Rotation) * Math.PI / 180;
+            var reach = print.Side * (Math.Cos(angle) + Math.Sin(angle)) / 2;
+            Assert.InRange(print.CenterX, reach - 0.001, width - reach + 0.001);
+            Assert.InRange(print.CenterY, reach - 0.001, height - reach + 0.001);
             Assert.InRange(print.Rotation, -GalleryArrangement.MaxTilt, GalleryArrangement.MaxTilt);
             Assert.True(print.Side > 0);
             Assert.True(print.Side <= Math.Min(width, height) * 0.9 + 0.001);
@@ -175,8 +178,8 @@ public class GalleryLayoutTests
 
         // [S-14410] The grid's cells are what its box holds across and down.
         var grid = GalleryPlan.For(area, Of(GalleryStyle.Grid), 24);
-        Assert.Equal((GalleryPlan.Cells(width, 3), GalleryPlan.Cells(height, 2)), (grid.Columns, grid.Rows));
-        Assert.Equal(Math.Min(24, grid.Columns * grid.Rows), grid.Pictures == 1 ? 1 : grid.Pictures);
+        Assert.Equal(GalleryPlan.GridOf(area, 24), (grid.Columns, grid.Rows));
+        Assert.Equal(grid.Columns * grid.Rows, grid.Pictures);
 
         // [S-14410] The scatter's and the mosaic's pictures are what their box holds (S11207_S14410_), never a setting.
         Assert.Equal(GalleryPlan.ShownIn(area), GalleryPlan.For(area, Of(GalleryStyle.Scatter), 24).Pictures);
@@ -216,6 +219,38 @@ public class GalleryLayoutTests
     [InlineData(20, 20, 1)]
     public void S11207_S14410_a_scatter_and_a_mosaic_show_as_many_pictures_as_their_box_holds(double width, double height, int pictures)
         => Assert.Equal(pictures, GalleryPlan.ShownIn(new WidgetArea(width, height)));
+
+    [Theory]
+    [InlineData(296, 196, 10, 3, 2)]
+    [InlineData(400, 400, 10, 3, 3)]
+    [InlineData(800, 800, 10, 3, 3)]
+    [InlineData(800, 200, 10, 5, 2)]
+    [InlineData(200, 800, 10, 2, 5)]
+    [InlineData(800, 600, 24, 6, 4)]
+    [InlineData(60, 60, 10, 1, 1)]
+    public void S20876_a_grids_every_cell_is_a_picture(double width, double height, int available, int columns, int rows)
+        => Assert.Equal((columns, rows), GalleryPlan.GridOf(new WidgetArea(width, height), available));
+
+    [Fact]
+    public void S20876_with_pictures_enough_a_tile_is_between_its_side_and_two_of_them()
+    {
+        for (var width = 96; width <= 580; width += 7)
+        {
+            for (var height = 96; height <= 390; height += 7)
+            {
+                var (columns, rows) = GalleryPlan.GridOf(new WidgetArea(width, height), 24);
+                Assert.InRange((width - ((columns - 1) * Gap)) / columns, 96, 200);
+                Assert.InRange((height - ((rows - 1) * Gap)) / rows, 96, 200);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(600, 20)]
+    [InlineData(30, 400)]
+    [InlineData(20, 20)]
+    public void S20877_a_card_too_flat_to_scatter_in_is_one_picture(double width, double height)
+        => Assert.Equal(GalleryMode.Single, GalleryPlan.For(new WidgetArea(width, height), Of(GalleryStyle.Scatter), 24).Mode);
 
     [Fact]
     public void S11207_the_grid_is_its_cells_and_the_other_layouts_a_free_range()

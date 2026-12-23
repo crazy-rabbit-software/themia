@@ -41,8 +41,17 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   **Mosaic** ([S-765]), in that order; the Layout row is gone. A folder's choice: one picture file
   and the photo of the day are drawn whole in any style ([S-762]). The slide time shows under Style
   for Slideshow only and the fit for Slideshow and Grid ([S-6074]); another style builds the menu again.
-- **[S-766]** Grid: the columns and rows of tiles its card holds (each 1..6, a new one 3 × 2), 4 apart,
-  full-bleed, filled row by row; fewer pictures leave the last cells empty.
+- **[S-766]** Grid: the columns and rows of tiles its card holds (a new one 3 × 2, 24 tiles at most), 4 apart,
+  full-bleed, filled row by row, every cell a picture ([S-20876]).
+- **[S-20876]** **How a grid's tile gets its size** (`GalleryPlan.GridOf`, `CellSide`): as many tiles of 96 as the card holds,
+  sharing it evenly, so a tile is between 96 and just under twice that and nothing is left over. Not tiles of one fixed size
+  with a gap at the right: a photo wall is full-bleed, a picture has no size of its own to keep, and the gap would read as
+  a missing picture. With fewer pictures than cells the grid is a smaller one whose every cell is filled, its tiles as near
+  square as they come, leaving out as few pictures as it can. A card under one tile is one picture. Tests
+  `GalleryLayoutTests.S20876_`.
+- **[S-20877]** **A scatter's prints are whole on the card**: a turned print's centre stays far enough in for all its corners,
+  its side no more than the card's short side holds. A card whose shorter side is under half a tile (48) is one picture
+  (`GalleryPlan.Scatters`): prints there would be specks. Tests `GalleryLayoutTests.S20877_`, `.S764_`.
 - **[S-767]** The plan (`GalleryPlan.For`, from the config and the pictures, never the size): a
   layout with one picture to show is that picture full-bleed with nothing on it. Slideshow: the
   hover bar, at every size (the "1/20" counter went with the card header, [S-12481]); the picture is the whole slot (no "up next" thumbnails, retired
