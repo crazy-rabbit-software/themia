@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "Οι διαδρομές δικτύου δεν είναι ροές",
   "widgetsC.webUrl.credentials": "Αφαίρεσε το όνομα χρήστη και τον κωδικό πρόσβασης",
   "widgetsC.webUrl.noHost": "Αυτή η διεύθυνση δεν έχει κεντρικό υπολογιστή",
-  "widgetsC.webUrl.refused": "Αυτή η διεύθυνση απορρίφθηκε"
+  "widgetsC.webUrl.refused": "Αυτή η διεύθυνση απορρίφθηκε",
+  "widgetsC.power.failed": "Δεν ήταν δυνατό να {action}",
+  "widgetsC.power.clickAgain": "Κάνε κλικ ξανά",
+  "widgetsC.power.again": "Ξανά;"
 }

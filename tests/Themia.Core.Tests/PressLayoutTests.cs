@@ -1,0 +1,299 @@
+using Themia.Core.Localization;
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>
+/// [S-21050]..[S-21055] [S-21061] [S-21065] Where everything on a quick toggle's and a power button's card stands, walked over every size a card can
+/// have: a larger card never says less, everything on a whole DIP, inside the card, off each other, the same room left and right.
+/// </summary>
+public sealed class PressLayoutTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 10, 14, 9, 30, 0, TimeSpan.FromHours(2));
+
+    /// <summary>About Segoe UI's widths, a shade wide.</summary>
+    private static readonly PressMeasures Ruler = new((text, step) => Math.Ceiling(text.Length * step switch { PressStep.Body => 7.1, PressStep.CaptionStrong => 6.4, _ => 6.1 }));
+
+    private static IEnumerable<double> Sides => Enumerable.Range(0, 79).Select(i => 20.0 + (10 * i));
+
+    private static readonly PowerFeeds Power = new(new BatteryPower(true, 78, false, false, TimeSpan.FromMinutes(221)), TimeSpan.FromHours(53), ["Edge and 2 more", "3 apps"]);
+
+    private static readonly ToggleFeeds Feeds = new(
+        new ThroughputSample(1, 1, [new InterfaceRate("w", "Wi-Fi", 3_500_000, 290_000, 1, 1, AdapterMedium.Wireless, LinkBitsPerSecond: 1_201_000_000)], 1, 1),
+        new BatteryPower(true, 78, false, false, TimeSpan.FromMinutes(221)),
+        new BluetoothSnapshot(BluetoothStatus.Ok, [new("Mouse", "m", true, BluetoothDeviceKind.Mouse, 64), new("Slim Pen 2", "p", true, BluetoothDeviceKind.Pen, 18), new("Keyboard", "k", true, BluetoothDeviceKind.Keyboard, 46)]));
+
+    /// <summary>Every card either kind can show in English, by name.</summary>
+    private static IEnumerable<(string Name, PressCard Card)> Cards()
+    {
+        foreach (var toggle in QuickToggleRules.All)
+        {
+            foreach (var (reading, look, refused) in new[]
+            {
+                (ToggleReading.Of(true), ToggleLook.On, false), (ToggleReading.Of(false), ToggleLook.Off, false), (ToggleReading.Of(false), ToggleLook.Off, true),
+                (ToggleReading.Pending, ToggleLook.Unknown, false), (ToggleReading.Blocked(ToggleBlock.NoHardware), ToggleLook.Unavailable, false),
+            })
+            {
+                yield return ($"{toggle} {look} {refused}", QuickToggleFacts.Card(Locale.En, toggle, reading, look, refused, Feeds, Now));
+            }
+        }
+
+        foreach (var action in PowerActionRules.All)
+        {
+            foreach (var look in Enum.GetValues<PowerLook>())
+            {
+                yield return ($"{action} {look}", PowerButtonFacts.Card(Locale.En, action, look, PowerOutcome.Error(5), Power));
+            }
+        }
+    }
+
+    private static IEnumerable<(string Name, Func<double, double, PressPlan> Plan)> Plans()
+    {
+        foreach (var (name, card) in Cards())
+        {
+            yield return (name, (w, h) => PressLayout.Of(card, w, h, Ruler));
+            if (card.Disc)
+            {
+                yield return ($"switch {name}", (w, h) => SwitchLayout.Of(card, able: !name.Contains("Unavailable", StringComparison.Ordinal), refused: name.EndsWith("True", StringComparison.Ordinal), w, h, Ruler));
+            }
+        }
+    }
+
+    private static IEnumerable<(string Part, GraphBox Box)> Parts(PressPlan plan)
+    {
+        if (plan.Mark is { } mark)
+        {
+            yield return ("glyph", mark);
+        }
+
+        if (plan.Name is { } name)
+        {
+            yield return ("name", name.Box);
+        }
+
+        if (plan.Fact is { } fact)
+        {
+            yield return ("fact", fact.Box);
+        }
+
+        if (plan.Switch is { } toggle)
+        {
+            yield return ("switch", toggle);
+        }
+
+        if (plan.Warning is { } warning)
+        {
+            yield return ("warning", warning);
+        }
+
+        if (plan.Rows is { } rows)
+        {
+            yield return ("rows", rows);
+        }
+    }
+
+    [Fact]
+    public void S21050_everything_stands_on_a_whole_dip_inside_the_card_and_off_each_other()
+    {
+        var wrong = new List<string>();
+        foreach (var (name, of) in Plans())
+        {
+            foreach (var w in Sides)
+            {
+                foreach (var h in Sides)
+                {
+                    var parts = Parts(of(w, h)).ToList();
+                    foreach (var (part, box) in parts)
+                    {
+                        if (box.X < 0 || box.Y < 0 || box.X + box.Width > w || box.Y + box.Height > h || box.X % 1 != 0 || box.Y % 1 != 0)
+                        {
+                            wrong.Add($"{name} {w}x{h}: {part} {box}");
+                        }
+                    }
+
+                    for (var i = 0; i < parts.Count; i++)
+                    {
+                        for (var j = i + 1; j < parts.Count; j++)
+                        {
+                            var (a, b) = (parts[i].Box, parts[j].Box);
+                            if (a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height)
+                            {
+                                wrong.Add($"{name} {w}x{h}: {parts[i].Part} on {parts[j].Part}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count}\n" + string.Join('\n', wrong.Take(25)));
+    }
+
+    [Fact]
+    public void S21051_a_larger_card_never_says_less()
+    {
+        // The name whole, a fact, how many rows: none of them goes as a card grows on either axis.
+        // A row the long fact says already counts where that one stands.
+        static (int Name, int Fact, int Rows) Says(PressPlan p) => (p.Name is { Whole: true } ? 1 : 0, p.Fact is null ? 0 : 1, p.RowsShown.Count + (p.Fact is { } f && f.Text.StartsWith("Connected, ", StringComparison.Ordinal) ? 1 : 0));
+
+        var wrong = new List<string>();
+        foreach (var (name, of) in Plans())
+        {
+            foreach (var w in Sides)
+            {
+                foreach (var h in Sides)
+                {
+                    var here = Says(of(w, h));
+                    foreach (var (w2, h2) in new[] { (w + 10, h), (w, h + 10) })
+                    {
+                        var there = Says(of(w2, h2));
+                        if (there.Name < here.Name || there.Fact < here.Fact || there.Rows < here.Rows)
+                        {
+                            wrong.Add($"{name} {w}x{h} {here} -> {w2}x{h2} {there}");
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count}\n" + string.Join('\n', wrong.Where((_, i) => i % Math.Max(1, wrong.Count / 60) == 0)));
+    }
+
+    [Fact]
+    public void S21051_a_line_a_tile_and_a_row_keep_the_same_room_left_and_right_and_none_on_a_transparent_card()
+    {
+        foreach (var (name, card) in Cards())
+        {
+            foreach (var (w, h) in new[] { (110.0, 100.0), (150, 120), (300, 30), (300, 60), (300, 130), (400, 300) })
+            {
+                foreach (var bare in new[] { false, true })
+                {
+                    var inset = bare ? 0 : FamilySpace.Inset;
+                    var plan = PressLayout.Of(card, w, h, Ruler with { Bare = bare });
+                    Assert.Equal((name, inset), (name, Parts(plan).Where(p => p.Part != "rows").Min(p => p.Box.X)));
+                    Assert.True(Parts(plan).Where(p => p.Part != "rows").Max(p => p.Box.X + p.Box.Width) <= w - inset, $"{name} {w}x{h}");
+                    if (plan.Rows is { } rows)
+                    {
+                        // The rows keep their own sides (FactRows).
+                        Assert.Equal((0, w), (rows.X, rows.Width));
+                    }
+                }
+            }
+        }
+    }
+
+    private static PressCard Wifi => QuickToggleFacts.Card(Locale.En, QuickToggle.Wifi, ToggleReading.Of(true), ToggleLook.On, false, Feeds, Now);
+
+    [Fact]
+    public void S21051_the_forms_of_a_round_toggle()
+    {
+        PressPlan Of(double w, double h) => PressLayout.Of(Wifi, w, h, Ruler);
+
+        // The button fills a card too small for the name, else stands at its left edge.
+        Assert.Equal((true, new GraphBox(0, 0, 40, 20), null), (Of(40, 20).Fills, Of(40, 20).Mark!.Value, Of(40, 20).Name));
+        Assert.Equal((false, new GraphBox(0, 0, 20, 20), "Wi-Fi", 23.0), (Of(80, 20).Fills, Of(80, 20).Mark!.Value, Of(80, 20).Name!.Text, Of(80, 20).Name!.Box.X));
+
+        // The small card: centred, 4 between.
+        Assert.Equal((new GraphBox(16, 6, 28, 28), new GraphBox(0, 38, 60, 16), true), (Of(60, 60).Mark!.Value, Of(60, 60).Name!.Box, Of(60, 60).Name!.Centred));
+
+        // A column: the button no wider than the card holds.
+        Assert.Equal(new GraphBox(0, 30, 20, 20), Of(20, 80).Mark!.Value);
+
+        // The tile.
+        var tile = Of(110, 100);
+        Assert.Equal((new GraphBox(12, 12, 32, 32), PressStep.CaptionStrong, new GraphBox(12, 52, 86, 16)), (tile.Mark!.Value, tile.Name!.Step, tile.Name.Box));
+        Assert.Equal(("Connected", new GraphBox(12, 68, 86, 16)), (tile.Fact!.Text, tile.Fact.Box));
+
+        // One line: the short fact at the right inset.
+        var line = Of(300, 30);
+        Assert.Equal((new GraphBox(12, 5, 20, 20), PressStep.Body, 40.0), (line.Mark!.Value, line.Name!.Step, line.Name.Box.X));
+        Assert.Equal(("Connected", 288.0), (line.Fact!.Text, line.Fact.Box.X + line.Fact.Box.Width));
+
+        // The 60 high line with the long fact, kept in place at the top of every larger card.
+        var wide = Of(300, 60);
+        Assert.Equal((new GraphBox(12, 14, 32, 32), new GraphBox(52, 12, 236, 20), "Connected, 1.2 Gbps"), (wide.Mark!.Value, wide.Name!.Box, wide.Fact!.Text));
+        Assert.Equal((wide.Mark, wide.Name, wide.Fact), (Of(300, 400).Mark, Of(300, 400).Name, Of(300, 400).Fact));
+    }
+
+    [Fact]
+    public void S21052_rows_stand_whole_under_the_line_or_in_the_right_half_and_say_the_link_only_where_the_line_does_not()
+    {
+        PressPlan Of(double w, double h) => PressLayout.Of(Wifi, w, h, Ruler);
+
+        Assert.Empty(Of(300, 90).RowsShown);
+        Assert.Equal(["Download"], Of(300, 100).RowsShown.Select(r => r.Name));
+        Assert.Equal(["Download", "Upload"], Of(300, 130).RowsShown.Select(r => r.Name));
+        Assert.Equal(new GraphBox(0, 60, 300, 60), Of(300, 130).Rows!.Value);
+        Assert.Equal(new GraphBox(300, 7, 300, 60), Of(600, 100).Rows!.Value);
+
+        // Too narrow for the long fact: "Connected", and the link a row of its own.
+        var narrow = Of(170, 400);
+        Assert.Equal("Connected", narrow.Fact!.Text);
+        Assert.Equal(["Link speed", "Download", "Upload"], narrow.RowsShown.Select(r => r.Name));
+    }
+
+    [Fact]
+    public void S21055_the_forms_of_a_switch()
+    {
+        PressPlan Of(double w, double h, bool able = true, bool refused = false) => SwitchLayout.Of(Wifi, able, refused, w, h, Ruler);
+
+        // Too small for it: the round button.
+        Assert.Null(Of(40, 40).Switch);
+        Assert.Null(Of(300, 20).Switch);
+        Assert.Null(Of(80, 80, refused: true).Switch);
+
+        Assert.Equal((new GraphBox(10, 9, 40, 20), new GraphBox(0, 35, 60, 16)), (Of(60, 60).Switch!.Value, Of(60, 60).Name!.Box));
+        Assert.Equal((new GraphBox(248, 5, 40, 20), 12.0, 236.0), (Of(300, 30).Switch!.Value, Of(300, 30).Name!.Box.X, Of(300, 30).Fact!.Box.X + Of(300, 30).Fact!.Box.Width));
+        Assert.Equal((new GraphBox(12, 68, 40, 20), 12.0, 28.0), (Of(110, 100).Switch!.Value, Of(110, 100).Name!.Box.Y, Of(110, 100).Fact!.Box.Y));
+        Assert.Equal(new GraphBox(248, 20, 40, 20), Of(300, 200).Switch!.Value);
+
+        // Refused, the warning sign 12 before the switch; not available, no switch at all.
+        Assert.Equal(new GraphBox(220, 22, 16, 16), Of(300, 60, refused: true).Warning!.Value);
+        Assert.Null(Of(300, 60, able: false).Switch);
+        Assert.Null(Of(300, 60).Mark);
+    }
+
+    private static PressCard Button(PowerAction action, PowerLook look = PowerLook.Rest) => PowerButtonFacts.Card(Locale.En, action, look, PowerOutcome.Error(5), Power);
+
+    [Fact]
+    public void S21061_a_power_buttons_glyph_stands_bare_and_a_low_card_says_its_name()
+    {
+        PressPlan Of(PowerAction action, double w, double h) => PressLayout.Of(Button(action), w, h, Ruler);
+
+        Assert.Equal((null, "Lock"), (Of(PowerAction.Lock, 40, 20).Mark, Of(PowerAction.Lock, 40, 20).Name!.Text));
+        Assert.Equal((new GraphBox(0, 0, 40, 20), null, false), (Of(PowerAction.Hibernate, 40, 20).Mark!.Value, Of(PowerAction.Hibernate, 40, 20).Name, Of(PowerAction.Hibernate, 40, 20).Fills));
+
+        // The glyph's middle where a round button's is.
+        Assert.Equal(new GraphBox(12, 20, 16, 16), Of(PowerAction.Lock, 110, 100).Mark!.Value);
+        Assert.Equal((new GraphBox(12, 22, 16, 16), 36.0), (Of(PowerAction.Lock, 300, 60).Mark!.Value, Of(PowerAction.Lock, 300, 60).Name!.Box.X));
+
+        // A name too long for a small card on two lines, or its short one.
+        Assert.Equal(("Shut\ndown", 2), (Of(PowerAction.Shutdown, 50, 60).Name!.Text, Of(PowerAction.Shutdown, 50, 60).Name!.Lines));
+        Assert.Equal("Display", Of(PowerAction.ScreenOff, 60, 60).Name!.Text);
+        Assert.Equal("Display off", Of(PowerAction.ScreenOff, 110, 100).Name!.Text);
+    }
+
+    [Fact]
+    public void S21064_armed_it_asks_again_in_the_words_the_card_holds_and_its_line_runs_at_the_foot()
+    {
+        PressPlan Of(double w, double h) => PressLayout.Of(Button(PowerAction.Shutdown, PowerLook.Armed), w, h, Ruler);
+
+        Assert.Equal(("Click again to shut down", "Closes all apps"), (Of(300, 60).Name!.Text, Of(300, 60).Fact!.Text));
+        Assert.Equal(("Click again", "to shut down"), (Of(110, 100).Name!.Text, Of(110, 100).Fact!.Text));
+        Assert.Equal("Click again", Of(160, 30).Name!.Text);
+        Assert.Equal("Again?", Of(60, 60).Name!.Text);
+
+        Assert.Equal(new GraphBox(12, 52, 276, 2), Of(300, 60).Run!.Value);
+        Assert.Equal(new GraphBox(12, 26, 276, 2), Of(300, 30).Run!.Value);
+
+        // A low card: under the glyph, which moves up for it; none under a word.
+        Assert.Equal((new GraphBox(6, 18, 8, 2), 17.0), (Of(20, 20).Run!.Value, Of(20, 20).Mark!.Value.Height));
+        Assert.Null(Of(80, 20).Run);
+        Assert.Null(PressLayout.Of(Button(PowerAction.Shutdown), 300, 60, Ruler).Run);
+    }
+}

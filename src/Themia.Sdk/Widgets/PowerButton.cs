@@ -83,8 +83,11 @@ public sealed class PowerButton
     /// <summary>[S-1916] A run is in flight (sleep: until the machine resumes).</summary>
     public bool Running { get; private set; }
 
-    /// <summary>[S-1915] Why the last run failed, in words, or null. Cleared by the next press.</summary>
-    public string? Failure { get; private set; }
+    /// <summary>[S-1915] How the last run went; a failure stands until the next press.</summary>
+    public PowerOutcome Outcome { get; private set; } = PowerOutcome.Ok;
+
+    /// <summary>[S-1915] Why the last run failed, in words, or null.</summary>
+    public string? Failure => PowerActionRules.FailureMessage(Action, Outcome);
 
     /// <summary>
     /// [S-1914] Read the machine's capability again. Cheap; the view calls it when it attaches and
@@ -141,7 +144,7 @@ public sealed class PowerButton
             if (_armedAt is not { } at || !Live(at, now))
             {
                 _armedAt = now;
-                Failure = null;
+                Outcome = PowerOutcome.Ok;
                 return PowerPress.Armed;
             }
 
@@ -152,7 +155,7 @@ public sealed class PowerButton
         }
 
         Disarm();
-        Failure = null;
+        Outcome = PowerOutcome.Ok;
         Running = true;
 
         PowerOutcome outcome;
@@ -173,7 +176,7 @@ public sealed class PowerButton
             Running = false;
         }
 
-        Failure = PowerActionRules.FailureMessage(Action, outcome);
+        Outcome = outcome;
         return PowerPress.Ran;
     }
 

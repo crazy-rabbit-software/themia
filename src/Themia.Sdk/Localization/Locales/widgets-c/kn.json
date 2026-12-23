@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "ನೆಟ್‌ವರ್ಕ್ ಪಾತ್‌ಗಳು ಫೀಡ್‌ಗಳಲ್ಲ",
   "widgetsC.webUrl.credentials": "ಬಳಕೆದಾರ ಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ತೆಗೆದುಹಾಕು",
   "widgetsC.webUrl.noHost": "ಆ ವಿಳಾಸದಲ್ಲಿ ಹೋಸ್ಟ್ ಇಲ್ಲ",
-  "widgetsC.webUrl.refused": "ಆ ವಿಳಾಸವನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ"
+  "widgetsC.webUrl.refused": "ಆ ವಿಳಾಸವನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ",
+  "widgetsC.power.failed": "{action} ಆಗಲಿಲ್ಲ",
+  "widgetsC.power.clickAgain": "ಮತ್ತೆ ಕ್ಲಿಕ್ ಮಾಡು",
+  "widgetsC.power.again": "ಮತ್ತೆ?"
 }

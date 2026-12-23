@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "నెట్‌వర్క్ మార్గాలు ఫీడ్‌లు కావు",
   "widgetsC.webUrl.credentials": "వినియోగదారు పేరు మరియు పాస్‌వర్డ్‌ను తీసివేయండి",
   "widgetsC.webUrl.noHost": "ఆ చిరునామాకు హోస్ట్ లేదు",
-  "widgetsC.webUrl.refused": "ఆ చిరునామా తిరస్కరించబడింది"
+  "widgetsC.webUrl.refused": "ఆ చిరునామా తిరస్కరించబడింది",
+  "widgetsC.power.failed": "{action} సాధ్యం కాలేదు",
+  "widgetsC.power.clickAgain": "మళ్లీ క్లిక్ చేయండి",
+  "widgetsC.power.again": "మళ్లీ?"
 }

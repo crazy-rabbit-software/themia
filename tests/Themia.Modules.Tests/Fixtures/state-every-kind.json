@@ -966,8 +966,7 @@
           "scale": 1,
           "config": {
             "kind": "power",
-            "action": "lock",
-            "style": "tile"
+            "action": "lock"
           }
         },
         {
@@ -1262,7 +1261,7 @@
           "config": {
             "kind": "quickToggle",
             "target": "wifi",
-            "style": "tile"
+            "style": "round"
           }
         },
         {

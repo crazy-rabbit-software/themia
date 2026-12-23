@@ -7491,45 +7491,37 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
 - **[S-1910]** Each power action is offered as a widget of its own (a preset of the one `power` kind, [S-17401]), with its
   own glyph, name and description: **Shut down** (`Shutdown`), **Restart**, **Sleep**, **Hibernate**, **Lock**, **Sign
   out** (`SignOut`) and **Turn off display** (`ScreenOff`), in the add menu's Devices & power › Power buttons ([S-3511]),
-  default size 100×100. Its config holds its `PowerAction` (`PowerButtonConfig.Action`, its page's Action line); one view
-  (`PowerButtonView`) serves all seven. Nothing to set beyond the action and the style ([S-1919]), and a power button
+  natural size 110×100 ([S-21060]). Its config holds its `PowerAction` (`PowerButtonConfig.Action`, its page's Action line); one view
+  (`PowerButtonView`) serves all seven. Nothing to set beyond the action (one design, [S-21060]), and a power button
   never needs setting up.
   There is no combined power tile, no power-state strip (source, plan, battery saver, time left), no
   power plans or timeouts, and no power-state sampling.
-- **[S-1911]** The whole widget is the button. A new power widget has no header ([S-700]); the icon is
-  centred with the name under it. Hover and pressed paint the card's item layer's fills
-  ([S-6513]) across the whole content area, inside the card's own fill, border and corners; a click
-  is press and release on the tile (sliding off cancels). It is not a `Button`: in edit mode the
+- **[S-1911]** The whole widget is the button. A new power widget has no header ([S-700]). Hover and pressed are the
+  card's own light (`LinkLook.Opens`); a click
+  is press and release on the card (sliding off cancels). It is not a `Button`: in edit mode the
   press is left to the card, which selects and moves the widget, so a click there never runs anything
   (`IWidgetSurface.EditMode`).
-- **[S-1912]** The face is the family's Tile block, the quick settings' own (owner, 2026-11-23: "the power buttons have a
-  weird background rounded border or similar. remove that too. just the icon and the text. the power buttons should have the
-  same base component as the toggle buttons", [S-17152]): the icon on the step its box holds ([S-11882]), no ring round it,
-  the name under it (cut with an ellipsis where it does not fit,
-  whole in the tooltip), no state line, in the card's inset of 12. The armed sentence and a failure
-  take the name's line (wrapping as the name does), the face centred on its ink in every state ([S-14201]).
-- **[S-1913]** Shut down, restart, sign out and hibernate arm on the first click: the icon, a draining
-  and the name's line turn critical (no ring, [S-17152]), and the line becomes "Click again to shut down"
-  (one Body line, cut where it does not fit; the tooltip carries it whole); the tile itself takes no
-  fill (`PowerActionRules.Tile`: the Tile's critical state, [S-6736]). The second click within 5 s
+- **[S-1912]** The glyph stands bare: no square, circle or ring behind it, in every state (owner, 2026-11-23: "the power
+  buttons have a weird background rounded border or similar. remove that too. just the icon and the text"). Where it, the name
+  and what a press does stand is [S-21051]'s.
+- **[S-1913]** Shut down, restart, sign out and hibernate arm on the first click: the glyph and the name turn critical, the
+  name asks for the second one ("Click again to shut down", [S-21064]; the tooltip carries it whole), and a line at the
+  card's foot runs out ([S-21065]); the card itself takes no fill. The second click within 5 s
   runs it; a second click within 400 ms of arming is ignored (a double-click is one intent); the arm
   ends after 5 s, on pointer exit, on a config change or when the widget goes away. Sleep, lock and
-  display-off run on one click. The window is checked by `PowerButton` against the press time. The
-  ring is the Tile's (`ChartRing`: an arc from twelve, clockwise, round caps, stroke 2 over its
-  track) and drains on the compositor (`ChartRing.Drain`), one linear animation of its end over the
-  time left (`PowerButton.ArmLeft`), and one timer set to that time draws the widget disarmed:
-  nothing runs on the UI thread while it drains (CPU audit 2026-10-26: it was a whole repaint every
-  50 ms). Both are cosmetic; a click after the window arms again whatever the drawing shows. A
-  render does not capture the compositor's arc: the armed render shows the ring's track only.
+  display-off run on one click. The window is checked by `PowerButton` against the press time. One timer set to the time
+  left (`PowerButton.ArmLeft`) draws the widget disarmed: nothing runs on the UI thread while the line runs out (CPU audit
+  2026-10-26: it was a whole repaint every 50 ms). Both are cosmetic; a click after the window arms again whatever the
+  drawing shows. A render shows the line standing.
 - **[S-1914]** Hibernate is offered only where the machine can (`IsPwrHibernateAllowed`): elsewhere
-  the widget is drawn in the disabled text colour, takes no hover or press, and its tooltip says
+  the glyph is disabled and the name tertiary, the card says so ([S-21062]), takes no hover or press, and its tooltip says
   "Hibernation is turned off on this PC". The probe runs when the widget attaches and when the
   pointer comes onto it, so turning hibernation on shows up without polling.
-- **[S-1915]** A failed action shows the warning glyph and "Could not <verb>: <reason>" in the
-  critical role in the name's line (cut where it does not fit, whole in the tooltip) until the next
+- **[S-1915]** A failed action shows the warning glyph in the caution role in place of its own, "Could not <verb>" as the name (on a
+  tile the action's name) and the reason under it, the sentence whole in the tooltip, until the next
   press, and logs a warning ([S-1246]).
 - **[S-1916]** One run at a time per widget: a press while the action is still running (sleep runs
-  until the machine resumes) does nothing.
+  until the machine resumes) does nothing; the card says "Working" and does not light.
 - **[S-1917]** Debug: `--render widget <Kind> <out.png> [w h] [--theme light|dark] [--state name]`
   draws one widget in a real card on a preview host ([S-1251]), off-screen, at its min, natural and
   max ([S-2448]) (or once at `w h`), labelled. `--state` asks a view that implements
@@ -7631,15 +7623,7 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
   Explorer, the service hosts, Search, Task Manager, Notepad, Settings ...), each with its executable
   where Windows keeps it (`ProcessSample.Image`), so Top processes draws their real icons; a read that
   knows a process's image is not asked for it by pid. Grouping keeps the image.
-- **[S-1919]** *(Amended 2026-12-16 by [S-17403]: a third style, **Thin row** (`thin`), the thin row item; Tile and Round stay
-  as written here, the button, [S-18657].)* Styles ([S-6000]): one `PowerButtonStyle` on the base `PowerButtonConfig`, shared by all
-  seven kinds: **Tile** (the default, [S-1911], [S-1912]) and **Round button** (`round`), named,
-  labelled and drawn as the toggles' Round style ([S-3917]: the Tile block's round look). The circle
-  is the item layer's tile (a power button is never on, so never the accent) holding the icon in the
-  primary role at the largest family glyph size within half of it, the name under it; armed, the
-  icon, the ring round its rim and the sentence in the name's line are critical; failed, the warning
-  glyph and the sentence critical; unavailable, every part disabled. The whole tile stays the button:
-  arming, edit mode and a config change disarming it ([S-1913]) are the same in both styles.
+- **[S-1919]** *(Retired 2026-12-23 by [S-21060]: a power button has one design; Tile, Round button and Thin row are gone.)*
 - **[S-1918]** *(Retired: the seven power widgets are one family of the add menu, Devices & power ›
   Power buttons, [S-3511].)*
 - **[S-1240]** *(Retired: one widget per action, [S-1910].)*
@@ -11309,11 +11293,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   faces are centred on their measured ink the same way where their width stops them ([S-12804], [S-12808]). Tests
   `InkCentringTests.S14201_`; renders `--render widget quickToggle|lock|shutdown --state on|hover|armed --sizes range` and
   `--sizes 600x200,520x600,900x300`, `scripts/gap-check.py --kinds` the twenty tiles, clock and date.
-- **[S-14202]** **A toggle not known yet says "--"** (docs/WIDGET-RULES.md WR-10: the face keeps "its reading as
-  '--'"): while Windows has not answered, the tile's state line shows the default (`QuickToggleRules.StateLine`,
-  `MetricRules.Default`) rather than nothing, so its face is the same block, centred on the same ink, before and after
-  the answer; the tooltip and the item status still say what is known. Test
-  `QuickToggleTests.S14202_`.
+- **[S-14202]** *(Replaced 2026-12-23 by [S-21053]: a toggle not read yet says "Checking" and never "--".)*
 - **[S-14203]** *(Replaced 2026-11-22 by [S-15740]: the glyph is the mark itself and the ring stands round it, so it can
   never outgrow it; `TileRules.RingGlyph` is gone.)*
 - **[S-12834]** **What stands over a list is whole cells, and the rows start right under it** (owner, 2026-11-19,
@@ -13429,8 +13409,8 @@ flips where they stand), each its own card. SDK: `QuickToggleRules` (each target
 `ToggleFollowing` (`ReadingOrder`, `KeyFollow`), `NightLightValue`; App: `Services/Toggles/*` (one
 source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 
-- **[S-3900]** Thirteen quick settings, one card each, in the add menu's subject **Quick settings** ([S-3511]), default
-  size 116×116: Wi-Fi, Bluetooth, Airplane mode, Energy saver, Night light, Rotation lock, Do not disturb, Sound (the default
+- **[S-3900]** Thirteen quick settings, one card each, in the add menu's subject **Quick settings** ([S-3511]), natural
+  size [S-21054]: Wi-Fi, Bluetooth, Airplane mode, Energy saver, Night light, Rotation lock, Do not disturb, Sound (the default
   output's mute), Microphone (the default microphone's mute), Spatial sound, Mono audio, Color filters, Game mode. *(Amended
   2026-11-23 by [S-16700]: they are one kind, `quickToggle`, whose config's `Target` is the setting, offered as thirteen
   widgets, a preset each, [S-16703]; until then a kind each, `WifiToggle` …, mapped by `QuickToggleRules.ForKind`/`KindOf`.)*
@@ -13441,69 +13421,39 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   ("Bluetooth on/off" beside the Bluetooth devices widget); the tile says the name alone. Not ported from Karpo: its row of
   several toggles in one widget, mobile hotspot, VPN and nearby sharing (Karpo keeps those out of its toggles: they open
   lists or flyouts), live captions, accessibility and project (Windows tells no app whether they are on).
-- **[S-3901]** A toggle never has a header ([S-700], [S-3711]): the whole tile is the switch, its name
-  under the icon. Its properties strip has no Header choice, and a header in the file is taken off on
+- **[S-3901]** A toggle never has a header ([S-700], [S-3711]): the whole card is the switch. Its properties strip has no Header choice, and a header in the file is taken off on
   load.
 - **[S-3902]** Icons are Windows 11's quick-settings glyphs (Karpo's set); Sound and Microphone are
   struck through (E74F, EC54) while muted.
-- **[S-3903]** A source reads `ToggleReading(On, Block)`. `Block` says why it cannot be switched:
+- **[S-3903]** A source reads `ToggleReading(On, Block, Detail)` (the detail: [S-21043]). `Block` says why it cannot be switched:
   `Reading` (asked, not answered: no state, inert, not dimmed), `NoHardware` (no radio, no rotation
   sensor), `NoDevice` (no output or microphone), `NotOnWindows` (energy saver before 24H2),
   `NotNow` (rotation while docked, on several screens, as a laptop, remote), `NoSwitch` (Windows'
   interface or Settings handler is not there for an app), `NotSupported` (the output cannot do
   spatial sound), `TurnedOff` (Windows says the setting does not apply, or a radio's hardware switch
   holds it). Nothing ever elevates: what needs more than the user's rights is one of these.
-- **[S-3904]** The tile is a Windows 11 quick-settings button over the whole content area, inside the
-  card's own fill and corners, drawn as the family's Tile block ([S-6715], [S-6736]): on, the whole
-  tile in the accent (the subtle fills laid over it on hover and press) with the icon and name on it
-  and the state line in the on-accent secondary role; off, the card's item layer with its hover and
-  press fills; not known, every part secondary; unavailable, every part disabled, no hover, no
+- **[S-3904]** The whole card is a Windows 11 quick-settings button: hover and press are the card's own light, the state is the
+  round button's or the switch's ([S-21053]), never the card's fill. Unavailable: no hover, no
   press, and the reason in the tooltip ("Bluetooth: This PC does not have it"). The tooltip is
-  otherwise "Wi-Fi: On"; after a refused click, "…: Windows did not switch it" until the next click.
+  otherwise "Wi-Fi: On"; after a refused click, "…: Windows did not switch it" while the card says it ([S-21049]).
   In edit mode the press is the card's ([S-1911]).
 - **[S-3905]** Clicks go through `ToggleGate`: a click asks for the opposite of what is read and the
   tile shows it at once; while that switch is on its way every click does nothing; a click within
   400 ms of the last is the same click (a double-click never flips back). When Windows answers, the
   source's reading stands. Space or Enter switch it while the widget holds the keyboard lease
   ([S-800]); a toggle that cannot be switched does not take the keyboard (`WantsKeys`).
-- **[S-3906]** The face is the Tile block ([S-6715]) in the card's inset of 12: the icon centred on the
-  step its box holds ([S-11882]) above the name (Body) and the state line ("On", "Off",
-  "Unavailable", Caption), both always (cut with an ellipsis where they do not fit, whole in the
-  tooltip). Both lines are planned whether or not they say anything (a reading not answered yet says "--",
-  [S-14202]), so switching keeps the face's size; the face stands centred on its ink ([S-14201]).
+- **[S-3906]** *(Replaced 2026-12-23 by [S-21050]..[S-21055]: the glyph, the name and one fact, in the forms of [S-21051]; never "On" or "Off" in words, [S-17151].)*
 - **[S-11307]** *(Retired 2026-11-15 by [S-11882]: a quick toggle's and a power button's Size (Small, Medium,
   Large) and the fixed card it named are gone; the card is resized freely.)*
 - **[S-11312]** *(Retired 2026-11-15 by [S-11882]: the glyph alone is now what a box too small for the words
   shows, not a Size.)*
-- **[S-11882]** *(Amended 2026-12-23 by [S-20705]: what the button draws in its box is its forms'.)*
-  **A quick toggle and a power button have no size limits** (owner, 2026-11-15: "widgets like
-  the toggle buttons should not have size limitations"): the twenty kinds' card is resized freely on both
-  axes (`TileRules.Sizing`, a range, on whole grid cells as every widget's, [S-11807]): the Tile and Round
-  looks from the 16 glyph alone in the inset (**40**, `TileRules.MinSide`, [S-12806]; was the 28 glyph's 52) to 480 on either axis
-  (`MaxSide`), landing at the old Medium square (a toggle 116, a power button 100, `NaturalSide`); the Switch
-  look a row from its glyph and switch alone (88) to 640 wide and 60 to 180 tall, landing at 240 × 60, the
-  row centred in a taller box. There is no Size setting (`QuickToggleConfig`, `PowerButtonConfig` carry none;
-  their page has the Style alone). What the tile draws is its box's (`TileRules.Face`, the views as
-  `IWidgetSizeAware`): the largest glyph step (28, 40, 68, 96, 136; a round tile's circle, a power button's
-  ring) whose glyph, its name on two lines (Body; Title past 68) and a toggle's state line (Caption; Body past
-  68) fit the inset box with room for a short name (76 at Body, `NameRoom`); where no step fits with its
-  words, the glyph alone (name in the tooltip, state in the fill, as Windows' own quick-settings buttons) on
-  the largest step at most a third of the box's short side, never under 28, so a growing box never sees its
-  glyph shrink. Centred both ways. The words take the box only as a one-readout widget's glyph takes its
-  Hero steps ([S-6737]). Tests `FamilyBlockRulesTests.S11882_`, `ToggleStylesTests.S3916_`,
-  `PowerActionTests.S1912_`.
-- **[S-15740]** **A power button's glyph is its mark, the arm ring round it** (docs/WIDGET-RULES.md WR-7, owner 2026-11-19:
-  "Keep them together"): the glyph is the face's mark at its step, as a toggle's, and the arm ring (`TileRules.RingAround`,
-  the glyph three quarters of it) is drawn round it past the mark's box, never laid out (`RingRoom`), so the name stands 8
-  under the glyph; it is the face's ink only while it shows, so armed the face (ring, glyph, sentence) stands centred as at
-  rest (the tile exemption's bands alike) and is fitted again with its sentence. The ring's
-  room had stood between them: a 16 glyph in a 28 mark, the name 34 DIP under a 27 DIP glyph at 300 × 100. Test
+- **[S-11882]** **A quick toggle and a power button have no size limits** (owner, 2026-11-15: "widgets like the toggle buttons
+  should not have size limitations"): the card is resized freely on both axes as every widget's, with no Size setting. What it
+  draws in its box is [S-21051]'s.
+- **[S-15740]** *(Amended 2026-12-23: no widget draws a ringed Tile block any more, [S-1912], [S-21065].)* A ringed Tile block's glyph is its
+  mark, the ring round it past the mark's box, never laid out (`TileRules.RingAround`, the glyph three quarters of it). Test
   `FamilyBlockRulesTests.S15740_`.
-- **[S-15751]** **At rest the arm ring's box is no part of the face** ([S-15740]; the tile exemption, owner 2026-11-19:
-  "Centred is fine"): the ring's box is collapsed with its ring and shown only while the ring drains, so at rest the face
-  is fitted and centred on the glyph's own ink. Visible and empty, it had read as ink across the mark's whole width, and a
-  glyph whose ink stands off its em box's middle (the speaker, the microphone, the moon, the power glyphs) stood off centre
-  across (the gap check's "reading off centre sides" on 20 tile kinds' sweeps).
+- **[S-15751]** *(Retired 2026-12-23 with the arm ring, [S-15740].)*
 - **[S-15755]** *(Superseded by [S-17153] and [S-20705].)* **A tile's name is planned on the lines it takes** ([S-15741]): the name (a power button's sentence: its
   name, "Click again to restart", a failure) is measured at the inset's width on Body (`TileBlock.NameLines`: 1, or 2
   where it wraps) and the face planned on that (`TileRules.Face(…, nameLines)`); a power button lays its face again when
@@ -13520,17 +13470,10 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   measured width ("Restart" in a 70 wide card), else the glyph stands alone. The drive's share is no longer held to
   "100%" (it stood right-aligned, off its line); its line's held box is marked as the reading's (`HoldMark`). Test
   `FamilyBlockRulesTests.S11882_`.
-- **[S-15764]** **A tile keeps its face in every state** (WR-10, WR-12): its words are planned in one box as wide as the
-  name and the state line it says now (`TileBlock.Plan`), each on the lines it takes (a refused click's "Windows did not
-  switch it" on two at the natural 116 rather than cut). A power button keeps its glyph and name when armed, failed or
-  unavailable and says why on a line under the name (the warning glyph and a sentence across the card had replaced its
-  face); at rest it has no such line, so it stands centred on what it draws (the tile exemption's bands alike). A ringed
-  tile's ring stands round its glyph at rest too (its track), always laid out, so arming draws the arc in a ring that is
-  already there and never shrinks the glyph for it. Test `FamilyBlockRulesTests.S15764_`.
-- **[S-15765]** **The round look lights its whole tile** (WR-3, WR-13): under the pointer and pressed the subtle fills lie
-  over the whole tile, not the circle alone.
-- **[S-15766]** **A toggle not known yet says why** (WR-10): its state line says "Loading", not "--" alone. Test
-  `QuickToggleTests.S14202_`.
+- **[S-15764]** **A card keeps its places in every state** (WR-10, WR-12): glyph, name and fact stand where they stood whatever they
+  say; only their words and colours change ([S-21053], [S-21062]).
+- **[S-15765]** *(Retired 2026-12-23 by [S-3904]: the card lights itself, in both styles.)*
+- **[S-15766]** *(Replaced 2026-12-23 by [S-21053]: "Checking".)*
 - **[S-15768]** *(Retired with the CPU cores widget, [S-17479]: no meter of items to light item by item.)*
 - **[S-15762]** **A metric's readout never runs past its room** (the status mark's room at its end; WR-14): the readout's
   fit states its face (`MetricRules.ReadoutFace`: the value on the 28 step its main reading, the caption and the unit
@@ -13543,9 +13486,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   it wrapped its last word onto a second line and read that line's foot; a descender on the drawn line went unseen. A
   wrapping text XAML laid on one line is measured unwrapped. signOut's failure at 600 × 200, 520 × 600 and 900 × 300 had
   stood 4.0 to 4.7 DIP low, its "g" in the inset foot.
-- **[S-15757]** **A refused click says so on the toggle's state line** (WR-10): after a click Windows did not carry out
-  the line reads "Windows did not switch it" (`QuickToggleRules.StateLine(…, refused)`), not the unchanged state as if
-  nothing had been asked; unavailable and not-known lines keep theirs. Test `QuickToggleTests.S15757_`.
+- **[S-15757]** *(Replaced 2026-12-23 by [S-21049], [S-21053]: the card says "Windows did not switch it", on a tile "Not switched".)*
 - **[S-15741]** **A short tile keeps its words, scaled down with its glyph** (WR-7: "All together, scaled"; WR-14): where
   no glyph step holds its words at their own size, the 28 glyph, its name and (a toggle's) state line are still planned
   and the block is scaled down as one into the inset box (the tile's `ReadingFit`) while its smallest text stays at 9 or
@@ -13557,9 +13498,8 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   `--pressed` draw the whole tile lit as the pointer does; they had drawn it at rest.
 - **[S-15743]** **A power button states only what its action has, and an unavailable one says why** (WR-10): its render
   states offer "armed" only for an action that arms and "unavailable" only for one a PC can lack (hibernate, [S-1914]);
-  restart's and the display's "unavailable" had drawn their idle face. Unavailable, the glyph stays and the name's line
-  says why ("Hibernation is turned off on this PC", disabled), as a failure does ([S-1915]); the tooltip names the action
-  and the reason.
+  restart's and the display's "unavailable" had drawn their idle face. Unavailable, the glyph and the name stay and the line
+  under them says why ([S-21062]); the tooltip names the action and the reason.
 - **[S-11883]** **A tile's fill takes the card's corners** (owner, 2026-11-15: "the button widgets when in a
   group have rounded corners which looks off"): the tile's own fill, hover, pressed and on (accent)
   backgrounds reach the card's edge, and kept the family's round corners inside a joined panel, a notch at
@@ -13585,7 +13525,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   a boolean) before use. The handlers live on one STA thread with a message loop, every call handed to
   it as a task; no wall-clock wait (Karpo's two-second start-up wait is not ported: whether a handler
   applies is asked when the pointer comes by).
-- **[S-3909]** Debug: `--render widget <Kind> <out.png> [--theme light|dark] [--style tile|round|switch] --state on|off|unavailable|unknown|hover|pressed|refused`.
+- **[S-3909]** Debug: `--render widget <Kind> <out.png> [--theme light|dark] [--style round|switch] --state on|off|unavailable|unknown|hover|pressed|refused`.
   A render reads nothing and switches nothing ([S-1251]); a click there flips a made-up reading.
 - **[S-3910]** Wi-Fi and Bluetooth: `Windows.Devices.Radios`, the radio of the kind found on the pool,
   `StateChanged` followed, `RequestAccessAsync` then `SetStateAsync` (Windows may refuse an app; the
@@ -13633,28 +13573,34 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   for at its parent, the parent armed first and the key looked for after it, and on a parent's
   signal the parent asked again before the key is looked for (`KeyFollow`), so a key coming back in
   between is never lost behind a parent that will not signal again.
-- **[S-3916]** *(Amended 2026-12-16 by [S-16706]: Switch (`switch`) is the thin row item with its switch; Tile and Round stay
-  the Tile block's looks, the button, [S-18657].)* Styles ([S-6000]): one `QuickToggleStyle` on `QuickToggleConfig`, shared by
-  all thirteen targets (never an enum per target): **Tile** (the default, [S-3904]..[S-3906]), **Round
-  button** (`round`, [S-3917]) and **Switch** ([S-3918]), the Tile block's three looks. Every style is
-  drawn over the same whole-tile hit target, so the click gate ([S-3905]), Space/Enter under the
+- **[S-3916]** Styles ([S-6000]): one `QuickToggleStyle` on `QuickToggleConfig`, shared by
+  all thirteen targets (never an enum per target): **Round button** (`round`, the default) and **Switch** (`switch`),
+  [S-21053]. Tile is gone ([S-21048]). Every style is
+  drawn over the same whole-card hit target, so the click gate ([S-3905]), Space/Enter under the
   lease, edit mode, the tooltip and "never a header" ([S-3901]) are the same in each; only the
-  drawing differs. Every style (and the power widgets') insets by the card's 12 at every size
-  ([S-6703]).
-- **[S-3917]** Round button (the Tile block's round look, which the power widgets' Round style
-  shares, [S-1919]): a circle of the Tile's step holding the icon at the largest family glyph size
-  within half of it, the name and the state line under it at every size. On, the circle is the
-  accent (the subtle fills over it on hover and press) with the icon on it, the name primary; off, the
-  circle is the item layer's tile with its hover and press fills; not known, every part secondary;
-  unavailable, every part disabled. The tile behind it stays clear.
-- **[S-3918]** *(Replaced 2026-12-16 by [S-16706]: the Switch style is the thin row item, its switch the item's control,
-  live, no state line; its name gives way down to the glyph and the switch.)* Switch (the Tile block's switch look, [S-6736]): a row centred in the tile's height:
-  [icon 16] 8 [name, Body, over its state, Caption] 12 [Windows' toggle switch, 40 × 20], the switch
-  drawn by WinUI's own control, inert (`IsHitTestVisible` off), so the tile stays the one hit
-  target. Off, the switch off; on, the switch on (its track the accent); unavailable, the switch
-  disabled and every part disabled. The name and state need 96 beside the switch: on a narrow tile
-  the icon gives way first (S, Tall), then the lines (XS: the icon and the switch). Room left stays
-  empty (concise first).
+  drawing differs.
+- **[S-3917]** *(Replaced 2026-12-23 by [S-21053].)*
+- **[S-3918]** *(Replaced 2026-12-23 by [S-21053], [S-21055].)*
+- **[S-21040]** The round button's line while off is `ControlStrongStrokeColorDefault` (`ColourRole.ControlStrongStroke`), the colour Windows
+  draws its own switch with while it is off, so both styles read alike in every theme. Test `PressLayoutTests`, `ColourRole`'s own.
+- **[S-21050]** **A pressed card is planned, then drawn** (a quick toggle and a power button; owner, 2026-12-23, WR-171: design rules in place of
+  the Tile block): `PressLayout` and `SwitchLayout` (pure) give a `PressPlan` for the card's box from the names, the facts and how wide
+  each text is drawn; `PressFace` draws it. The glyph is 16 and the steps are the family's at every size: a larger card adds facts and never makes
+  one larger, and what is left stays empty at the foot. A name is drawn whole or a shorter one is ([S-21047]); a long fact that does
+  not fit is the short one, else none. Tests `PressLayoutTests` walk every box from 20 to 800: whole DIPs, inside the card, nothing on another part,
+  never less said in a larger one. The card is one press and nothing on it an item, so its page has no lines for items (`WidgetTraits.HasItems` is gone
+  from both kinds).
+- **[S-21051]** The forms, by the table the controls share ([S-21000]): **under 30 high** the button and the name in Caption, or the button filling
+  the card in its corners; **under 60** one Body line: the glyph (its button 20), the name, the short fact at the right inset; **under 100 wide**
+  the only centred one: glyph (its button 28) over the name, on two lines where one does not hold it; a **tile** the glyph (its button 32) at the inset, the
+  name (Caption, semibold) from 52 and the short fact under it; **larger** the 60 high line of glyph, name and long fact, which stays at the top of
+  every larger card. Where no whole name fits a form the card takes the next smaller one.
+- **[S-21052]** **Rows of facts** ([S-21003]) stand under the line from 60 on, or in the right half of a card from 600 wide, whole ones only, with 4
+  kept over the foot. A row the long fact says already is left out where that one stands.
+- **[S-21061]** A power button too low for glyph and name says its name in the middle where it fits, else shows the glyph: a glyph alone does not
+  tell hibernate from sleep.
+- **[S-21065]** Armed, the line at the foot ([S-21002]) runs out over the time left, moved by the compositor and started once an arming; a card too low for a
+  word and a line has the word alone.
 - Needs a live pass on real hardware: every switch is untested against this PC's state by design
   (no test touches the user's radios or settings).
 
@@ -17740,13 +17686,13 @@ item base's machinery above draws them; what each base is stands in one place, t
   least is 12 + 16 + 8 + 40 + 12 = 88. A slider keeps its least travel (80) and the 12 before the value block: Volume's and
   Brightness's thin row is down to 12 + 16 + 8 + 80 + 12 + 41 ("100 %" as the fit holds it, `ItemSliders.ThinValue`)
   + 12 = 181 ([S-19750], [S-19755]). Tests `ItemBasesTests.S18656_`.
-- **[S-18657]** **The button** is a base of its own (owner, 2026-12-16, WR-101: "you can also create a new base / new base
+- **[S-18657]** *(Amended 2026-12-23 by [S-21050]: no quick toggle or power button is drawn with it any more; it is the icon base's face.)* **The button** is a base of its own (owner, 2026-12-16, WR-101: "you can also create a new base / new base
   designs if they are too different"): the Tile block's face (`TileBlock`, `TileRules`), its glyph in its shape with the name
   under it, in the looks Tile (the whole tile filled while on) and Round (a circle filled while on), pressed as one button,
   scaled with its card down to its glyph alone (20 x 20, [S-12806]). It is the base of the quick toggles' and the power
   buttons' Tile and Round styles ([S-3916], [S-1919], [S-17152]); the icon base ([S-15000]..[S-15006]) is that face without
   words. No item: no row, subtitle or control; their thin row styles are the thin row item ([S-16706], [S-17403]).
-- **[S-20705]** **The button takes these forms** (WR-156, WR-157; `ButtonForms` over `GrowingFit`, [S-20707]; replaces
+- **[S-20705]** *(Amended 2026-12-23 by [S-21051]: the icon base's alone.)* **The button takes these forms** (WR-156, WR-157; `ButtonForms` over `GrowingFit`, [S-20707]; replaces
   `TileRules.Face`): the glyph alone; with its name, under it or beside it (beside it in a card at least 1.7 times as wide as tall,
   where both ways hold it); and with a power button's why line ([S-15764]), whole on up to four lines under or beside the glyph, or
   after the name on one line in a strip. The fill or the circle says on or off at every size, and the whole card is the button at

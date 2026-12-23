@@ -128,5 +128,8 @@
   "widgetsC.webUrl.uncPath": "ネットワーク パスはフィードではありません",
   "widgetsC.webUrl.credentials": "ユーザー名とパスワードを削除してください",
   "widgetsC.webUrl.noHost": "アドレスにホストがありません",
-  "widgetsC.webUrl.refused": "このアドレスは拒否されました"
+  "widgetsC.webUrl.refused": "このアドレスは拒否されました",
+  "widgetsC.power.failed": "{action}できませんでした",
+  "widgetsC.power.clickAgain": "もう一度クリック",
+  "widgetsC.power.again": "もう一度?"
 }

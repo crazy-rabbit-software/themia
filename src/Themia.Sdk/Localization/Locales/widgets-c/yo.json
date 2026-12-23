@@ -128,5 +128,8 @@
   "widgetsC.webUrl.uncPath": "Àwọn ipa ọ̀nà nẹ́tíwọ̀ọ̀kì kì í ṣe fíìdì",
   "widgetsC.webUrl.credentials": "Yọ orúkọ olùlò àti ọ̀rọ̀ aṣínà kúrò",
   "widgetsC.webUrl.noHost": "Àdírẹ́sì yẹn kò ní agbàlejò",
-  "widgetsC.webUrl.refused": "A kọ àdírẹ́sì yẹn"
+  "widgetsC.webUrl.refused": "A kọ àdírẹ́sì yẹn",
+  "widgetsC.power.failed": "A kò lè {action}",
+  "widgetsC.power.clickAgain": "Tẹ̀ lẹ́ẹ̀kan sí i",
+  "widgetsC.power.again": "Lẹ́ẹ̀kan sí i?"
 }

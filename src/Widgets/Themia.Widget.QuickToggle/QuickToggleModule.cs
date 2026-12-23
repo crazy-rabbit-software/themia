@@ -91,7 +91,7 @@ internal sealed record QuickToggleEntry(
 
 /// <summary>
 /// [S-16700] The quick setting: one kind whose config targets one of the thirteen settings (its Toggles line) in one of the
-/// three looks; offered as a widget per target ([S-16703]), drawn by the SDK's one view.
+/// two looks; offered as a widget per target ([S-16703]), drawn by the SDK's one view.
 /// </summary>
 public sealed class QuickToggleModule : IWidgetModule
 {
@@ -106,8 +106,9 @@ public sealed class QuickToggleModule : IWidgetModule
         Label = QuickToggleStr.Toggles_Kind_Label.Local(),
         Description = QuickToggleStr.Toggles_Kind_Desc.Local(),
         Glyph = Glyphs.Settings,
-        Sizing = c => QuickToggleFace.Sizing((QuickToggleConfig)c, Strings.Current),
-        Traits = WidgetTraits.HasItems | WidgetTraits.OneReadout,
+        // [S-21054] A tile, or one line with its switch: every target one size.
+        Sizing = c => ((QuickToggleConfig)c).Style == QuickToggleStyle.Switch ? WidgetSizing.Of(300, 30) : WidgetSizing.Of(110, 100),
+        Traits = WidgetTraits.OneReadout,
         Add = new(AddFolderId.QuickSettings, 0, 0),
         Presets = QuickToggleTargets.Presets,
         Merges = QuickToggleTargets.Merges,

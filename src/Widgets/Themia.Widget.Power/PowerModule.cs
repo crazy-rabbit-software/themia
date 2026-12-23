@@ -68,8 +68,8 @@ internal sealed record PowerEntry(PowerAction Action, LocalText Label, LocalText
 }
 
 /// <summary>
-/// [S-17400] The power button: one kind whose config holds one of the seven actions (its Action line) in one of the two
-/// looks; offered as a widget per action ([S-17401]), drawn by the SDK's one view (<see cref="PowerButtonView"/>).
+/// [S-17400] The power button: one kind whose config holds one of the seven actions (its Action line);
+/// offered as a widget per action ([S-17401]), drawn by the SDK's one view (<see cref="PowerButtonView"/>).
 /// </summary>
 public sealed class PowerModule : IWidgetModule
 {
@@ -84,10 +84,8 @@ public sealed class PowerModule : IWidgetModule
         Label = PowerStr.Power_Kind_Label.Local(),
         Description = PowerStr.Power_Kind_Desc.Local(),
         Glyph = Glyphs.Power,
-        // [S-17151] A power button's Switch row keeps the room for its why line (armed, failed); its tile none at rest.
-        // [S-17403] The button's free box in Tile and Round; the thin row's sizing in Thin row.
-        Sizing = c => PowerButtonFace.Sizing((PowerButtonConfig)c, Strings.Current),
-        Traits = WidgetTraits.HasItems | WidgetTraits.OneReadout,
+        Sizing = _ => WidgetSizing.Of(110, 100), // [S-21060] a tile: the glyph, the name, what a press does
+        Traits = WidgetTraits.OneReadout,
         Add = new(AddFolderId.PowerButtons, 0, 0),
         Presets = PowerActions.Presets,
         Merges = PowerActions.Merges,

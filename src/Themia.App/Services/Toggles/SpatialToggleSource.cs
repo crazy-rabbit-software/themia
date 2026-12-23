@@ -135,13 +135,25 @@ internal sealed class SpatialToggleSource : ToggleSource
                 return;
             }
 
-            Publish(ToggleReading.Of(!QuickToggleRules.SpatialIsOff(configuration.ActiveSpatialAudioFormat)), read);
+            var format = configuration.ActiveSpatialAudioFormat;
+            Publish(ToggleReading.Of(!QuickToggleRules.SpatialIsOff(format), new ToggleDetail { Format = Product(format) }), read);
         }
         catch (Exception ex)
         {
             Log.Warn(Scope, $"the output's spatial sound could not be read: {ex.Message}");
             Publish(ToggleReading.Pending, read);
         }
+    }
+
+    /// <summary>[S-21043] A format's product name, which no language translates; null for one that is not known here.</summary>
+    private static string? Product(string? format)
+    {
+        bool Is(string known) => string.Equals(format, known, StringComparison.OrdinalIgnoreCase);
+        return Is(SpatialAudioFormatSubtype.WindowsSonic) ? "Windows Sonic"
+            : Is(SpatialAudioFormatSubtype.DolbyAtmosForHeadphones) || Is(SpatialAudioFormatSubtype.DolbyAtmosForHomeTheater) || Is(SpatialAudioFormatSubtype.DolbyAtmosForSpeakers) ? "Dolby Atmos"
+            : Is(SpatialAudioFormatSubtype.DTSHeadphoneX) ? "DTS Headphone:X"
+            : Is(SpatialAudioFormatSubtype.DTSXUltra) ? "DTS:X Ultra"
+            : null;
     }
 
     public override Task<bool> SetAsync(bool on) => Task.Run(async () =>

@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "Caminhos de rede não são feeds",
   "widgetsC.webUrl.credentials": "Remova o nome de usuário e a senha",
   "widgetsC.webUrl.noHost": "Esse endereço não tem host",
-  "widgetsC.webUrl.refused": "Esse endereço foi recusado"
+  "widgetsC.webUrl.refused": "Esse endereço foi recusado",
+  "widgetsC.power.failed": "Não foi possível {action}",
+  "widgetsC.power.clickAgain": "Clique novamente",
+  "widgetsC.power.again": "De novo?"
 }

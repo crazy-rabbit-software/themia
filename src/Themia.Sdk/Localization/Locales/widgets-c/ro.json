@@ -130,5 +130,8 @@
   "widgetsC.webUrl.uncPath": "Căile de rețea nu sunt fluxuri",
   "widgetsC.webUrl.credentials": "Elimină numele de utilizator și parola",
   "widgetsC.webUrl.noHost": "Adresa nu are gazdă",
-  "widgetsC.webUrl.refused": "Adresa a fost refuzată"
+  "widgetsC.webUrl.refused": "Adresa a fost refuzată",
+  "widgetsC.power.failed": "Nu poți să {action} acum",
+  "widgetsC.power.clickAgain": "Fă clic din nou",
+  "widgetsC.power.again": "Din nou?"
 }

@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "Les chemins réseau ne sont pas des flux",
   "widgetsC.webUrl.credentials": "Retirez le nom d’utilisateur et le mot de passe",
   "widgetsC.webUrl.noHost": "Cette adresse n’a pas d’hôte",
-  "widgetsC.webUrl.refused": "Cette adresse a été refusée"
+  "widgetsC.webUrl.refused": "Cette adresse a été refusée",
+  "widgetsC.power.failed": "Impossible de {action}",
+  "widgetsC.power.clickAgain": "Cliquez à nouveau",
+  "widgetsC.power.again": "Encore ?"
 }

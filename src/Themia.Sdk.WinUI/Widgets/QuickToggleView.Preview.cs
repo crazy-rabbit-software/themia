@@ -13,7 +13,7 @@ public sealed partial class QuickToggleView : IWidgetPreviewState
     /// checks draw every target's glyph and name; any target in another state is <c>--config {"target":"…"}</c>.
     /// </summary>
     public IReadOnlyList<string> PreviewStates { get; } =
-        ["on", "off", "unavailable", "unknown", "hover", "pressed", "refused", .. QuickToggleRules.All.Skip(1).Select(QuickToggleRules.Key)];
+        ["sample", "on", "off", "unavailable", "unknown", "hover", "pressed", "refused", .. QuickToggleRules.All.Skip(1).Select(QuickToggleRules.Key)];
 
     public Task ShowPreviewStateAsync(string state)
     {
@@ -26,11 +26,11 @@ public sealed partial class QuickToggleView : IWidgetPreviewState
 
         switch (state)
         {
-            case "on":
+            case "sample" or "on":
                 return ShowSampleAsync();
 
             case "off":
-                _preview = ToggleReading.Of(false);
+                Sampled(on: false);
                 break;
 
             case "unavailable":
@@ -50,10 +50,10 @@ public sealed partial class QuickToggleView : IWidgetPreviewState
                 break;
 
             case "refused":
-                _preview = ToggleReading.Of(false);
+                Sampled(on: false);
                 if (_switch.Press(_preview, DateTimeOffset.UtcNow) is not null)
                 {
-                    _switch.Settled(succeeded: false);
+                    _switch.Settled(succeeded: false, DateTimeOffset.UtcNow);
                 }
 
                 break;
@@ -62,7 +62,7 @@ public sealed partial class QuickToggleView : IWidgetPreviewState
                 return Task.CompletedTask;
         }
 
-        Lay();
+        Paint();
         return Task.CompletedTask;
     }
 }

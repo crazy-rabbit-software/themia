@@ -131,5 +131,8 @@
   "widgetsC.webUrl.uncPath": "Мережеві шляхи не є стрічками",
   "widgetsC.webUrl.credentials": "Прибери ім’я користувача й пароль",
   "widgetsC.webUrl.noHost": "У цій адресі немає вузла",
-  "widgetsC.webUrl.refused": "Цю адресу відхилено"
+  "widgetsC.webUrl.refused": "Цю адресу відхилено",
+  "widgetsC.power.failed": "Не вдалося {action}",
+  "widgetsC.power.clickAgain": "Клацни ще раз",
+  "widgetsC.power.again": "Ще раз?"
 }

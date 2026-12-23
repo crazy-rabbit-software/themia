@@ -32,19 +32,16 @@ public enum QuickToggle
 
 /// <summary>
 /// [S-3916] The looks every quick setting shares: one enum for all thirteen targets. The first
-/// is the default; an unknown stored name is repaired to it ([S-6004]).
+/// is the default; an unknown stored name is repaired to it ([S-6004]), the removed <c>tile</c> among them ([S-21048]).
 /// </summary>
 [JsonConverter(typeof(StyleJsonConverter<QuickToggleStyle>))]
 public enum QuickToggleStyle
 {
-    /// <summary>[S-3904] The Windows 11 quick-settings tile: the whole tile accent-filled while on.</summary>
-    Tile = 0,
+    /// <summary>[S-3917] A round button holding the icon, accent-filled while on, the name and its fact beside or under it.</summary>
+    Round = 0,
 
-    /// <summary>[S-3917] A circular button holding the icon, accent-filled while on, the name under it.</summary>
-    Round = 1,
-
-    /// <summary>[S-3918] [S-16706] The thin row item: the glyph, the name and Windows' toggle switch at the end; no state line.</summary>
-    Switch = 2,
+    /// <summary>[S-3918] The name and its fact, and Windows' own switch at the end; no glyph.</summary>
+    Switch = 1,
 }
 
 /// <summary>
@@ -54,21 +51,8 @@ public enum QuickToggleStyle
 /// </summary>
 public sealed class QuickToggleConfig : WidgetConfig, IStyled
 {
-    /// <summary>
-    /// [S-11307] The look as the Tile block (the button, [S-18657]) draws it; [S-16706] null for the Switch style, the thin row
-    /// item with its switch.
-    /// </summary>
-    [JsonIgnore]
-    public TileLook? Look => Style switch
-    {
-        QuickToggleStyle.Round => TileLook.Round,
-        QuickToggleStyle.Switch => null,
-        _ => TileLook.Tile,
-    };
-
     private static readonly StyleOption[] ToggleStyles =
     [
-        StyleOption.Of(QuickToggleStyle.Tile, Str.Styles_Toggles_Tile.Local(), 0xECA5),
         StyleOption.Of(QuickToggleStyle.Round, Str.Styles_Toggles_Round.Local(), 0xEA3B),
         StyleOption.Of(QuickToggleStyle.Switch, Str.Styles_Toggles_Switch.Local(), 0xEC11),
     ];
@@ -77,7 +61,7 @@ public sealed class QuickToggleConfig : WidgetConfig, IStyled
     public QuickToggle Target { get; set; } = QuickToggle.Wifi;
 
     /// <summary>[S-3916] How the toggle is drawn; copied by <see cref="Clone"/>.</summary>
-    public QuickToggleStyle Style { get; set; } = QuickToggleStyle.Tile;
+    public QuickToggleStyle Style { get; set; } = QuickToggleStyle.Round;
 
     IReadOnlyList<StyleOption> IStyled.Styles => ToggleStyles;
 

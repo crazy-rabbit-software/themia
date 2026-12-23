@@ -131,5 +131,8 @@
   "widgetsC.webUrl.uncPath": "Ścieżki sieciowe nie są kanałami",
   "widgetsC.webUrl.credentials": "Usuń nazwę użytkownika i hasło",
   "widgetsC.webUrl.noHost": "Ten adres nie ma hosta",
-  "widgetsC.webUrl.refused": "Ten adres został odrzucony"
+  "widgetsC.webUrl.refused": "Ten adres został odrzucony",
+  "widgetsC.power.failed": "Nie można {action}",
+  "widgetsC.power.clickAgain": "Kliknij ponownie",
+  "widgetsC.power.again": "Ponownie?"
 }

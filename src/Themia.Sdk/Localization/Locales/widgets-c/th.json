@@ -128,5 +128,8 @@
   "widgetsC.webUrl.uncPath": "เส้นทางเครือข่ายไม่ใช่ฟีด",
   "widgetsC.webUrl.credentials": "เอาชื่อผู้ใช้และรหัสผ่านออก",
   "widgetsC.webUrl.noHost": "ที่อยู่นั้นไม่มีโฮสต์",
-  "widgetsC.webUrl.refused": "ที่อยู่นั้นถูกปฏิเสธ"
+  "widgetsC.webUrl.refused": "ที่อยู่นั้นถูกปฏิเสธ",
+  "widgetsC.power.failed": "ไม่สามารถ{action}ได้",
+  "widgetsC.power.clickAgain": "คลิกอีกครั้ง",
+  "widgetsC.power.again": "อีกครั้ง?"
 }

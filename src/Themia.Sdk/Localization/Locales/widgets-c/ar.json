@@ -133,5 +133,8 @@
   "widgetsC.webUrl.uncPath": "مسارات الشبكة ليست موجزات",
   "widgetsC.webUrl.credentials": "أزل اسم المستخدم وكلمة المرور",
   "widgetsC.webUrl.noHost": "لا يحتوي هذا العنوان على مضيف",
-  "widgetsC.webUrl.refused": "رُفض هذا العنوان"
+  "widgetsC.webUrl.refused": "رُفض هذا العنوان",
+  "widgetsC.power.failed": "تعذر {action}",
+  "widgetsC.power.clickAgain": "انقر مرة أخرى",
+  "widgetsC.power.again": "مرة أخرى؟"
 }

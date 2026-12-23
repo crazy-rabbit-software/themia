@@ -128,5 +128,8 @@
   "widgetsC.webUrl.uncPath": "Đường dẫn mạng không phải nguồn tin",
   "widgetsC.webUrl.credentials": "Hãy bỏ tên người dùng và mật khẩu",
   "widgetsC.webUrl.noHost": "Địa chỉ đó không có máy chủ",
-  "widgetsC.webUrl.refused": "Địa chỉ đó bị từ chối"
+  "widgetsC.webUrl.refused": "Địa chỉ đó bị từ chối",
+  "widgetsC.power.failed": "Không thể {action}",
+  "widgetsC.power.clickAgain": "Nhấp lần nữa",
+  "widgetsC.power.again": "Lần nữa?"
 }

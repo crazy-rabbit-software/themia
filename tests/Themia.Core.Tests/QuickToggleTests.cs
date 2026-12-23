@@ -68,8 +68,6 @@ public class QuickToggleTests
                 var reason = QuickToggleRules.Reason(locale, block);
                 Assert.Equal(block == ToggleBlock.None, reason is null);
             }
-
-            Assert.True(QuickToggleRules.LongestStateChars(locale) > 0);
         }
     }
 
@@ -84,7 +82,7 @@ public class QuickToggleTests
         Assert.True(gate.Press(off, T0));
         Assert.Equal(ToggleLook.On, gate.Look(off));
 
-        gate.Settled(succeeded: true);
+        gate.Settled(succeeded: true, T0);
         Assert.Null(gate.Pending);
         Assert.False(gate.Refused);
         Assert.Equal(ToggleLook.On, gate.Look(ToggleReading.Of(true)));
@@ -108,7 +106,7 @@ public class QuickToggleTests
         var gate = new ToggleGate();
 
         Assert.True(gate.Press(ToggleReading.Of(false), T0));
-        gate.Settled(succeeded: true);
+        gate.Settled(succeeded: true, T0);
 
         // The answer came fast; the second half of the double-click must not flip it back.
         Assert.Null(gate.Press(ToggleReading.Of(true), T0 + TimeSpan.FromMilliseconds(250)));
@@ -121,7 +119,7 @@ public class QuickToggleTests
         var gate = new ToggleGate();
 
         Assert.True(gate.Press(ToggleReading.Of(false), T0));
-        gate.Settled(succeeded: false);
+        gate.Settled(succeeded: false, T0);
         Assert.True(gate.Refused);
         Assert.Equal(ToggleLook.Off, gate.Look(ToggleReading.Of(false)));
 
@@ -143,43 +141,11 @@ public class QuickToggleTests
     {
         var gate = new ToggleGate();
         Assert.True(gate.Press(ToggleReading.Of(false), T0));
-        gate.Settled(succeeded: true);
+        gate.Settled(succeeded: true, T0);
         Assert.False(gate.Press(ToggleReading.Of(true), T0 - TimeSpan.FromMinutes(5)));
     }
 
     // ---- the tile ------------------------------------------------------------------------------
-
-    [Fact]
-    public void S3904_on_is_the_accent_tile_off_the_item_layers_not_known_secondary_and_unavailable_disabled()
-    {
-        Assert.Equal(Themia.Sdk.Kit.TileState.On, QuickToggleRules.Tile(ToggleLook.On));
-        Assert.Equal(Themia.Sdk.Kit.TileState.Off, QuickToggleRules.Tile(ToggleLook.Off));
-        Assert.Equal(Themia.Sdk.Kit.TileState.Unknown, QuickToggleRules.Tile(ToggleLook.Unknown));
-        Assert.Equal(Themia.Sdk.Kit.TileState.Unavailable, QuickToggleRules.Tile(ToggleLook.Unavailable));
-    }
-
-    [Fact]
-    public void S15757_a_refused_click_says_so_on_the_state_line()
-    {
-        var en = Locale.En;
-        Assert.Equal("Windows did not switch it", QuickToggleRules.StateLine(en, ToggleLook.Off, refused: true));
-        Assert.Equal("Windows did not switch it", QuickToggleRules.StateLine(en, ToggleLook.On, refused: true));
-        Assert.Equal(QuickToggleRules.StateText(en, ToggleLook.Unavailable), QuickToggleRules.StateLine(en, ToggleLook.Unavailable, refused: true));
-        Assert.Equal(Strings.Get(en, Str.Common_Loading), QuickToggleRules.StateLine(en, ToggleLook.Unknown, refused: true));
-    }
-
-    [Fact]
-    public void S14202_a_reading_not_known_yet_says_the_default_on_its_state_line()
-    {
-        var en = Locale.En;
-        Assert.Equal(Strings.Get(en, Str.Common_Loading), QuickToggleRules.StateLine(en, ToggleLook.Unknown)); // [S-15766] why, not "--" alone
-        Assert.Equal(QuickToggleRules.StateText(en, ToggleLook.On), QuickToggleRules.StateLine(en, ToggleLook.On));
-        Assert.Equal(QuickToggleRules.StateText(en, ToggleLook.Off), QuickToggleRules.StateLine(en, ToggleLook.Off));
-        Assert.Equal(QuickToggleRules.StateText(en, ToggleLook.Unavailable), QuickToggleRules.StateLine(en, ToggleLook.Unavailable));
-
-        // The tooltip and the item status still say what is known: nothing, or the reason.
-        Assert.Equal(string.Empty, QuickToggleRules.StateText(en, ToggleLook.Unknown));
-    }
 
     // ---- decoders ------------------------------------------------------------------------------
 

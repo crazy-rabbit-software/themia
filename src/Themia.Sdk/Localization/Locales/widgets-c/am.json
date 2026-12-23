@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "የአውታረ መረብ ዱካዎች ምግቦች አይደሉም",
   "widgetsC.webUrl.credentials": "የተጠቃሚ ስሙንና የይለፍ ቃሉን ያስወግዱ",
   "widgetsC.webUrl.noHost": "ያ አድራሻ አስተናጋጅ የለውም",
-  "widgetsC.webUrl.refused": "ያ አድራሻ ውድቅ ተደርጓል"
+  "widgetsC.webUrl.refused": "ያ አድራሻ ውድቅ ተደርጓል",
+  "widgetsC.power.failed": "{action} አልተቻለም",
+  "widgetsC.power.clickAgain": "እንደገና ጠቅ ያድርጉ",
+  "widgetsC.power.again": "እንደገና?"
 }

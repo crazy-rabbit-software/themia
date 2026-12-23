@@ -4,16 +4,17 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Themia.App.Services;
+using Themia.App.Services.SystemData;
 using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
 using Themia.Sdk.WinUI;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
-using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
@@ -22,45 +23,31 @@ namespace Themia.App.Widgets;
 /// [S-1910] One power action as a whole widget: shut down, restart, sleep, hibernate, lock, sign out
 /// or turn off the display. One view for all seven, parameterised by the action its config holds ([S-17400]).
 /// <para>
-/// <b>The tile is the button</b> ([S-1911]): the family's Tile block, ringed ([S-1912], [S-6736]): the
-/// glyph centred inside its arm ring's room with the name under it, and the item layer's hover and
-/// pressed fills across the whole card. It is
+/// <b>The whole card is the button</b> ([S-1911]): the glyph bare, the name and what a press does ([S-21060]..[S-21063]), and the
+/// card's own hover and pressed fills. It is
 /// not a <see cref="Button"/>: a button takes the press for itself, and in edit mode the press must
 /// reach the card so the widget is selected and moved, never run.
 /// </para>
 /// <para>
 /// <b>Safety</b> lives in <see cref="PowerButton"/> ([S-1913]): shut down, restart, sign out and
-/// hibernate arm on the first click ("Click again to shut down", a ring draining over five seconds)
+/// hibernate arm on the first click ("Click again to shut down", a line running out over five seconds)
 /// and run on the second. The machine is touched only through <see cref="IPowerBackend"/>, which is
 /// inert until the card says this is a real widget on the desktop ([S-1251]).
 /// </para>
-/// <para>
-/// <b>Styles</b> ([S-1919]): the button ([S-18657], the Tile block) in its tile or round look, as the toggles'; [S-17403]
-/// Thin row, the thin row item (<see cref="PowerButtonFace"/>). Only the drawing differs; the whole slot stays the hit
-/// target, so arming, edit mode and the click are one path.
-/// </para>
 /// </summary>
-public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetCorners, IWidgetInset
+public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetCorners, IWidgetInset, IWidgetGroundAware
 {
-    /// <summary>[S-20055] A button's drawing reaches every edge itself; the thin row keeps its sides' inset, which a transparent card takes back.</summary>
-    public Themia.Sdk.Bases.ContentInset Inset => _thin ? Themia.Sdk.Bases.ContentInset.Rows : Themia.Sdk.Bases.ContentInset.None;
+    /// <summary>[S-20055] The card's drawing reaches every edge itself and leaves its inset out on a transparent card (<see cref="ApplyGround"/>).</summary>
+    public ContentInset Inset => ContentInset.None;
 
-    /// <summary>[S-5700] The button owns its top edge, centred in its own inset; [S-17403] the thin row stands under the card's.</summary>
-    public bool OwnsTopEdge => !_thin;
-
-    /// <summary>[S-17403] The Thin row style's item.</summary>
-    private readonly ItemFace _face;
-
-    /// <summary>[S-17403] Whether the style is the thin row rather than the button.</summary>
-    private bool _thin;
+    /// <summary>[S-5700] The card's content owns its top edge.</summary>
+    public bool OwnsTopEdge => true;
 
     private const string Scope = "power";
 
     /// <summary>[S-17400] The action the config holds: its Action line, Lock until the config is applied.</summary>
     private PowerAction _action = PowerAction.Lock;
-    // [S-17152] The toggles' tile (owner, 2026-11-23: "the power buttons should have the same base component as the toggle
-    // buttons"): the glyph and the name, no ring round the glyph.
-    private readonly TileBlock _tile = new(TileLook.Tile) { Padding = Family.Inset };
+    private readonly PressFace _face = new();
 
     /// <summary>
     /// [S-1913] Fires once, when the arm window runs out, to draw the widget disarmed. Cosmetic like
@@ -72,31 +59,17 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     private PowerButton? _button;
     private WidgetArea _area;
 
-    /// <summary>[S-15764] The why line the words' box is planned for now (empty: none).</summary>
-    private string _planned = string.Empty;
+    /// <summary>[S-21063] The feeds the rows come from now, and what they last read.</summary>
+    private readonly List<IDisposable> _watches = [];
+    private (bool Rows, PowerAction Action) _fedFor;
 
-    /// <summary>
-    /// [S-1913] [S-1914] [S-1915] [S-15764] What the why line under the name says now (what the next click does, why it failed,
-    /// why it cannot: empty at rest) and the tooltip.
-    /// </summary>
-    private (string Why, string Tooltip) Why(DateTimeOffset now)
-    {
-        var name = PowerActionRules.Label(_action);
-        if (_button is not { } button)
-        {
-            return (string.Empty, name);
-        }
+    /// <summary>[S-21063] The apps' sessions as last read, or a sample's: a preview never reads what this PC plays.</summary>
+    private IReadOnlyList<AudioSessionInfo> _sessions = [];
 
-        var armed = button.IsArmed(now);
-        var failure = button.Available && !armed ? button.Failure : null;
-        return !button.Available
-            ? (PowerActionRules.UnavailableHint, $"{name}: {PowerActionRules.UnavailableHint}")
-            : armed
-                ? (PowerActionRules.ArmedLabel(_action), PowerActionRules.ArmedLabel(_action))
-                : failure is not null
-                    ? (failure, failure)
-                    : (string.Empty, name);
-    }
+    /// <summary>[S-21065] Whether the line of this arming has been started.</summary>
+    private bool _runs;
+    private PowerFeeds _feeds = PowerFeeds.None;
+
     private bool _hover;
     private bool _pressed;
     private bool _detached = true;
@@ -107,13 +80,9 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     public PowerButtonView(IWidgetHost host)
     {
         _widgetHost = host;
-        _face = new ItemFace(host) { Visibility = Visibility.Collapsed };
-        _face.In(new FixedBase(ItemBase.Thin));
-
-        Children.Add(_tile);
         Children.Add(_face);
 
-        // The whole slot is hit-testable, edge to edge: the tile is the button.
+        // The whole slot is hit-testable, edge to edge: the card is the button.
         Background = Family.Brush(ColourRole.Clear);
 
         _expiry = DispatcherQueue.GetForCurrentThread()?.CreateTimer();
@@ -170,7 +139,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
             _hover = !Inert;
             _pressed = pressed && _hover;
             Paint();
-        }, at => CardItem.Holds(this, at));
+        }, _ => true);
 
         if (_expiry is not null)
         {
@@ -186,7 +155,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
         => config is PowerButtonConfig { Action: var action } && Enum.IsDefined(action) ? action : PowerAction.Lock;
 
     /// <summary>
-    /// [S-1919] [S-17400] The style and the action: the face of that style and action replaces the last one. A
+    /// [S-17400] The action: the face of that action replaces the last one. A
     /// config change cannot leave the widget armed ([S-1913]).
     /// </summary>
     public void ApplyConfig(WidgetConfig config)
@@ -199,27 +168,24 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
             AutomationProperties.SetName(this, PowerActionRules.Label(_action));
         }
 
-        var look = config is PowerButtonConfig { Style: var chosen } button && Enum.IsDefined(chosen) ? button.Look : TileLook.Tile;
-        _thin = look is null;
-        _tile.Look = look ?? TileLook.Tile;
-        _tile.Visibility = _thin ? Visibility.Collapsed : Visibility.Visible;
-        _face.Visibility = _thin ? Visibility.Visible : Visibility.Collapsed;
-
         _expiry?.Stop();
         _button?.Disarm();
-        Lay();
+        Paint();
     }
 
-    /// <summary>[S-11882] The tile's box: the glyph, its ring and its name grow with it.</summary>
+    /// <summary>The card's box: whether rows have a place on it. Where things stand is the face's own box's.</summary>
     public void ApplySize(WidgetArea area)
     {
         _area = area;
-        _face.Size(area);
-        Lay();
+        Heard();
+        Paint();
     }
 
     /// <inheritdoc />
-    public void ApplyCorners(CornerRadius corners) => _tile.Corners(corners);
+    public void ApplyCorners(CornerRadius corners) => _face.Rounded(corners);
+
+    /// <inheritdoc />
+    public void ApplyGround(WidgetGround ground) => _face.Bare = ground == WidgetGround.Transparent;
 
     public void Detach()
     {
@@ -245,82 +211,141 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
             _expiry.Tick -= OnExpiry;
         }
 
+        Feed(rows: false);
         _button?.Disarm();
     }
 
-    // ---- layout ------------------------------------------------------------------------------
+    // ---- what it shows -----------------------------------------------------------------------
 
-    /// <summary>
-    /// [S-1912] [S-20705] The Tile block in the form its box holds (<see cref="ButtonForms.Face"/>): the glyph over the name or
-    /// beside it, and the why line with it while it has something to say. A box with no room for the name is the glyph alone:
-    /// what the next click does is its tooltip and its colour. [S-17403] The thin row is laid by
-    /// its base: only drawn again.
-    /// </summary>
-    private void Lay()
-    {
-        if (_detached)
-        {
-            return;
-        }
-
-        if (_thin)
-        {
-            _planned = Why(DateTimeOffset.UtcNow).Why;
-            Paint();
-            return;
-        }
-
-        var natural = TileRules.Sizing(_tile.Look, stateLine: false).Natural;
-        var (width, height) = _area.IsMeasured ? (_area.Width, _area.Height) : (natural.Width, natural.Height);
-
-        // [S-15764] The face stays in every state (WR-10): its glyph and name, and while it has something to say (armed,
-        // failed, unavailable) a why line under them, planned on the lines it takes; at rest no line, so the face stands
-        // centred on what it draws (the tile exemption's bands alike). Its ring is always laid out, so arming never
-        // shrinks the glyph for it.
-        _planned = Why(DateTimeOffset.UtcNow).Why;
-        _tile.Use(ButtonForms.Face(_tile.Look, width, height, TileBlock.Words(_planned, FamilySpace.Within(width))));
-        Paint();
-    }
-
-    /// <summary>The whole look from the state: idle, hover, pressed, armed, failed or unavailable.</summary>
+    /// <summary>The whole look from the state: at rest, armed, on its way, failed or unavailable, and the pointer.</summary>
     private void Paint()
     {
-        if (_button is not { } button)
+        if (_detached || _button is not { } button)
         {
             return;
         }
 
-        var now = DateTimeOffset.UtcNow;
-        var armed = button.IsArmed(now);
-        var failure = button.Available && !armed ? button.Failure : null;
-        var name = PowerActionRules.Label(_action);
+        var locale = Strings.Current;
+        var look = PowerButtonFacts.Look(button, DateTimeOffset.UtcNow);
+        Feed(rows: look is PowerLook.Rest or PowerLook.Armed or PowerLook.Failed && PressLayout.HasRows(_area.Width, _area.Height));
+        Run(button, look);
+        var card = PowerButtonFacts.Card(locale, _action, look, button.Outcome, _feeds);
+        _face.Show((width, height, measures) => PressLayout.Of(card, width, height, measures), Ink(look));
 
-        // [S-1913] The tile says what the next click does; [S-1915] after a failure, why (the machine is still up), until the
-        // next press; [S-1914] greyed with the reason. [S-15764] On the why line under the name, the face kept (its glyph,
-        // the critical role saying armed or failed); a sentence the face was not laid for lays it again.
-        var (why, tooltip) = Why(now);
-        if (why != _planned)
-        {
-            Lay();
-            return;
-        }
+        LinkLook.Opens(this, Inert || look == PowerLook.Running ? ItemState.Rest : _pressed ? ItemState.Pressed : _hover ? ItemState.Hover : ItemState.Rest);
 
-        var pointed = !button.Available ? ItemState.Rest : _pressed ? ItemState.Pressed : _hover ? ItemState.Hover : ItemState.Rest;
-        if (_thin)
+        // [S-1913] What the next click does; [S-1915] after a failure why, whole; [S-1914] why it cannot.
+        var name = PowerActionRules.Label(locale, _action);
+        var tooltip = look switch
         {
-            // [S-17403] The item on the thin row; the card lit as that one item under the pointer.
-            _face.Show(PowerButtonFace.Item(Strings.Current, _action, Glyph(_action), button.Available, armed, failure is not null, why, tooltip), new ItemDraw([], PowerButtonFace.Shape));
-            LinkLook.Opens(this, Inert ? ItemState.Rest : pointed);
-        }
-        else
-        {
-            _tile.Show(Glyph(_action), name, why, PowerActionRules.Tile(button.Available, armed, failure is not null));
-            _tile.Face(pointed);
-        }
-
+            PowerLook.Unavailable => $"{name}: {PowerActionRules.UnavailableHint}",
+            PowerLook.Armed => PowerActionRules.ArmedLabel(locale, _action),
+            PowerLook.Failed => button.Failure ?? name,
+            _ => name,
+        };
         ToolTipService.SetToolTip(this, tooltip);
         AutomationProperties.SetHelpText(this, tooltip);
-        AutomationProperties.SetItemStatus(this, armed ? Str.WidgetsC_Power_ArmedStatus.Text() : string.Empty);
+        AutomationProperties.SetItemStatus(this, look == PowerLook.Armed ? Str.WidgetsC_Power_ArmedStatus.Text() : string.Empty);
+    }
+
+    /// <summary>[S-21062] What each state is drawn with; the glyph always bare.</summary>
+    private PressInk Ink(PowerLook look) => look switch
+    {
+        PowerLook.Armed => new PressInk(Glyph(_action), ColourRole.Critical, Name: ColourRole.Critical),
+        PowerLook.Failed => new PressInk(Glyphs.Warning, ColourRole.Caution),
+        PowerLook.Unavailable => new PressInk(Glyph(_action), ColourRole.TextDisabled, Name: ColourRole.TextTertiary),
+        _ => new PressInk(Glyph(_action), ColourRole.TextPrimary),
+    };
+
+    /// <summary>[S-21065] Armed, the line starts from what is left of the window; it runs by itself, so it is started once an arming.</summary>
+    private void Run(PowerButton button, PowerLook look)
+    {
+        if (look != PowerLook.Armed)
+        {
+            _runs = false;
+        }
+        else if (!_runs)
+        {
+            var now = DateTimeOffset.UtcNow;
+            _runs = true;
+            if (_surface is { IsPreview: true })
+            {
+                _face.Stand(button.ArmRemaining(now));
+            }
+            else
+            {
+                _face.RunOut(button.ArmRemaining(now), button.ArmLeft(now));
+            }
+        }
+    }
+
+    /// <summary>[S-21063] Follow what the rows say, only while a row can stand.</summary>
+    private void Feed(bool rows)
+    {
+        if (_fedFor == (rows, _action))
+        {
+            return;
+        }
+
+        _fedFor = (rows, _action);
+        foreach (var watch in _watches)
+        {
+            watch.Dispose();
+        }
+
+        _watches.Clear();
+        _feeds = PowerFeeds.None;
+        if (!rows)
+        {
+            return;
+        }
+
+        if (PowerButtonFacts.NeedsPlaying(_action))
+        {
+            if (_surface is not { IsPreview: true })
+            {
+                _sessions = [];
+                var sound = new AudioFeed(_widgetHost.Audio, read =>
+                {
+                    _sessions = read.Sessions;
+                    Heard();
+                    Paint();
+                });
+                _watches.Add(sound);
+                sound.Want(new AudioWant(null, Sessions: true));
+            }
+
+            Heard();
+        }
+
+        if (_widgetHost.System is not { } system)
+        {
+            return;
+        }
+
+        if (PowerButtonFacts.NeedsBattery(_action))
+        {
+            var battery = system.Watch(Sources.Battery, power => Fed(_feeds with { Battery = power }));
+            _watches.Add(battery);
+            _feeds = _feeds with { Battery = battery.HasValue ? battery.Value : null };
+        }
+
+        if (PowerButtonFacts.NeedsUptime(_action))
+        {
+            var processor = system.Watch(Sources.Processor, figures => Fed(_feeds with { Uptime = figures.Uptime }));
+            _watches.Add(processor);
+            _feeds = _feeds with { Uptime = processor.HasValue ? processor.Value.Uptime : null };
+        }
+    }
+
+    /// <summary>[S-21063] What is heard now, by name; on a narrow card how many.</summary>
+    private void Heard()
+        => _feeds = _feeds with { Playing = PlayingApps.Says(PlayingApps.Heard(_sessions), narrow: _area.Width < CardForms.Of(FactRows.Room)) };
+
+    private void Fed(PowerFeeds feeds)
+    {
+        _feeds = feeds;
+        Paint();
     }
 
     // ---- pointer -----------------------------------------------------------------------------
@@ -332,17 +357,17 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     {
         // [S-1914] A capability change (powercfg /h on) shows the next time the pointer comes by.
         _button?.Refresh();
-        _hover = Hovers(e);
+        _hover = Hovers;
         Paint();
     }
 
-    /// <summary>[S-20520] Whether the pointer is on something a click acts on: in a card taller than its thin row, on the row.</summary>
-    private bool Hovers(PointerRoutedEventArgs e) => !Inert && CardItem.Holds(this, e);
+    /// <summary>[S-21062] Whether a click acts now: the whole card is the button; nothing while the action is on its way.</summary>
+    private bool Hovers => !Inert && _button is { Running: false };
 
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
     {
         // A press holds its look until it lets go.
-        var hover = Hovers(e);
+        var hover = Hovers;
         if (!_pressed && hover != _hover)
         {
             _hover = hover;
@@ -361,7 +386,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
 
     private void OnPointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        if (Inert || !CardItem.Holds(this, e) || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (Inert || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
         }
@@ -384,7 +409,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
 
         // A press that slid off the tile before release is not a click, as with any button.
         var at = e.GetCurrentPoint(this).Position;
-        var inside = at.X >= 0 && at.Y >= 0 && at.X <= ActualWidth && at.Y <= ActualHeight && CardItem.Holds(this, at);
+        var inside = at.X >= 0 && at.Y >= 0 && at.X <= ActualWidth && at.Y <= ActualHeight;
 
         if (inside && !Inert)
         {
@@ -487,6 +512,6 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     private void OnLanguage(Locale locale)
     {
         AutomationProperties.SetName(this, PowerActionRules.Label(_action));
-        Lay();
+        Paint();
     }
 }

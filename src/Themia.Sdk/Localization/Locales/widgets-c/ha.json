@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "Hanyoyin cibiyar sadarwa ba ciyarwa ba ne",
   "widgetsC.webUrl.credentials": "Cire sunan mai amfani da kalmar sirri",
   "widgetsC.webUrl.noHost": "Wannan adireshin ba shi da mai masauki",
-  "widgetsC.webUrl.refused": "An ƙi wannan adireshi"
+  "widgetsC.webUrl.refused": "An ƙi wannan adireshi",
+  "widgetsC.power.failed": "Ba a iya {action} ba",
+  "widgetsC.power.clickAgain": "Sake dannawa",
+  "widgetsC.power.again": "Sake?"
 }

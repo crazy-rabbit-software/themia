@@ -128,5 +128,8 @@
   "widgetsC.webUrl.uncPath": "Laluan rangkaian bukan suapan",
   "widgetsC.webUrl.credentials": "Alih keluar nama pengguna dan kata laluan",
   "widgetsC.webUrl.noHost": "Alamat itu tiada hos",
-  "widgetsC.webUrl.refused": "Alamat itu ditolak"
+  "widgetsC.webUrl.refused": "Alamat itu ditolak",
+  "widgetsC.power.failed": "Tidak dapat {action}",
+  "widgetsC.power.clickAgain": "Klik sekali lagi",
+  "widgetsC.power.again": "Sekali lagi?"
 }

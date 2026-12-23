@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "Netzwerkpfade sind keine Feeds",
   "widgetsC.webUrl.credentials": "Entferne Benutzername und Passwort",
   "widgetsC.webUrl.noHost": "Diese Adresse hat keinen Host",
-  "widgetsC.webUrl.refused": "Diese Adresse wurde abgelehnt"
+  "widgetsC.webUrl.refused": "Diese Adresse wurde abgelehnt",
+  "widgetsC.power.failed": "{action} nicht möglich",
+  "widgetsC.power.clickAgain": "Erneut klicken",
+  "widgetsC.power.again": "Erneut?"
 }

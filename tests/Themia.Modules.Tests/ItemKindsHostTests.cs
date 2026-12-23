@@ -20,6 +20,10 @@ public sealed class ItemKindsHostTests
         Assert.True(ItemKinds.Has(new WidgetId("clipboard")));
         Assert.True(ItemKinds.Has(new WidgetId("alarm")));
         Assert.False(ItemKinds.Has(new WidgetId("gallery")));
+
+        // [S-21050] One press over the whole card: nothing on it is an item.
+        Assert.False(ItemKinds.Has(new WidgetId("quickToggle")));
+        Assert.False(ItemKinds.Has(new WidgetId("power")));
     }
 
     private static (AppState State, ViewState View, WidgetSelection Selection) Selected(params WidgetId[] kinds)
@@ -93,8 +97,6 @@ public sealed class ItemKindsHostTests
     [InlineData("pomodoro", "row", true)]
     [InlineData("pomodoro", "thin", true)]
     [InlineData("pomodoro", "gauge", true)]
-    [InlineData("power", "tile", true)]
-    [InlineData("power", "round", false)]
     public void S6573_a_style_that_paints_no_item_has_no_item_lines(string kind, string style, bool draws)
     {
         var widget = Styled(new WidgetId(kind), style);

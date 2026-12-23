@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "ਨੈੱਟਵਰਕ ਪਾਥ ਫ਼ੀਡ ਨਹੀਂ ਹੁੰਦੇ",
   "widgetsC.webUrl.credentials": "ਯੂਜ਼ਰ ਨਾਮ ਅਤੇ ਪਾਸਵਰਡ ਹਟਾਓ",
   "widgetsC.webUrl.noHost": "ਉਸ ਪਤੇ ਦਾ ਕੋਈ ਹੋਸਟ ਨਹੀਂ",
-  "widgetsC.webUrl.refused": "ਉਹ ਪਤਾ ਰੱਦ ਕੀਤਾ ਗਿਆ"
+  "widgetsC.webUrl.refused": "ਉਹ ਪਤਾ ਰੱਦ ਕੀਤਾ ਗਿਆ",
+  "widgetsC.power.failed": "{action} ਵਿੱਚ ਅਸਫਲ",
+  "widgetsC.power.clickAgain": "ਦੁਬਾਰਾ ਕਲਿੱਕ ਕਰੋ",
+  "widgetsC.power.again": "ਦੁਬਾਰਾ?"
 }

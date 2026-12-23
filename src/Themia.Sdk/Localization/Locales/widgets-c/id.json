@@ -128,5 +128,8 @@
   "widgetsC.webUrl.uncPath": "Jalur jaringan bukan feed",
   "widgetsC.webUrl.credentials": "Hapus nama pengguna dan kata sandi",
   "widgetsC.webUrl.noHost": "Alamat itu tidak memiliki host",
-  "widgetsC.webUrl.refused": "Alamat itu ditolak"
+  "widgetsC.webUrl.refused": "Alamat itu ditolak",
+  "widgetsC.power.failed": "Tidak dapat {action}",
+  "widgetsC.power.clickAgain": "Klik lagi",
+  "widgetsC.power.again": "Lagi?"
 }

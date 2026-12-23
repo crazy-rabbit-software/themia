@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "നെറ്റ്‌വർക്ക് പാതകൾ ഫീഡുകളല്ല",
   "widgetsC.webUrl.credentials": "ഉപയോക്തൃനാമവും പാസ്‌വേഡും നീക്കം ചെയ്യുക",
   "widgetsC.webUrl.noHost": "ആ വിലാസത്തിന് ഹോസ്റ്റില്ല",
-  "widgetsC.webUrl.refused": "ആ വിലാസം നിരസിച്ചു"
+  "widgetsC.webUrl.refused": "ആ വിലാസം നിരസിച്ചു",
+  "widgetsC.power.failed": "{action} ചെയ്യാനായില്ല",
+  "widgetsC.power.clickAgain": "വീണ്ടും ക്ലിക്ക് ചെയ്യുക",
+  "widgetsC.power.again": "വീണ്ടും?"
 }

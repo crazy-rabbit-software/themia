@@ -128,5 +128,8 @@
   "widgetsC.webUrl.uncPath": "ကွန်ရက် လမ်းကြောင်းများသည် feed မဟုတ်ပါ",
   "widgetsC.webUrl.credentials": "အသုံးပြုသူအမည်နှင့် စကားဝှက်ကို ဖယ်ရှားပါ",
   "widgetsC.webUrl.noHost": "ထိုလိပ်စာတွင် host မရှိပါ",
-  "widgetsC.webUrl.refused": "ထိုလိပ်စာကို ငြင်းပယ်ခဲ့သည်"
+  "widgetsC.webUrl.refused": "ထိုလိပ်စာကို ငြင်းပယ်ခဲ့သည်",
+  "widgetsC.power.failed": "{action} မလုပ်နိုင်ခဲ့ပါ",
+  "widgetsC.power.clickAgain": "ထပ်နှိပ်ပါ",
+  "widgetsC.power.again": "ထပ်လား?"
 }

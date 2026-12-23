@@ -23,7 +23,7 @@ internal sealed class SoundToggleSource : ToggleSource
     {
         Publish(snapshot.Status switch
         {
-            AudioStatus.Ready when snapshot.Output is { } output => ToggleReading.Of(!output.Muted),
+            AudioStatus.Ready when snapshot.Output is { } output => ToggleReading.Of(!output.Muted, new ToggleDetail { Level = output.Level, Device = output.Name }),
             AudioStatus.NoDevice or AudioStatus.DeviceMissing => ToggleReading.Blocked(ToggleBlock.NoDevice),
             AudioStatus.Unavailable => ToggleReading.Blocked(ToggleBlock.NoSwitch),
             _ => ToggleReading.Pending,

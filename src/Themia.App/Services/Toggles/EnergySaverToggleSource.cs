@@ -86,7 +86,7 @@ internal sealed unsafe class EnergySaverToggleSource : ToggleSource
         }
 
         var status = Volatile.Read(ref _status);
-        Publish(status >= 0 && QuickToggleRules.EnergySaverFrom((uint)status) is { } on ? ToggleReading.Of(on) : ToggleReading.Pending, read);
+        Publish(status >= 0 && QuickToggleRules.EnergySaverFrom((uint)status) is { } on ? ToggleReading.Of(on, new ToggleDetail { HighSavings = QuickToggleRules.IsHighSavings((uint)status) }) : ToggleReading.Pending, read);
     }
 
     /// <summary>Windows' callback: a power setting changed. Nothing may escape into the power manager.</summary>
