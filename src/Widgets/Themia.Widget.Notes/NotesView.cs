@@ -43,7 +43,7 @@ namespace Themia.App.Widgets;
 internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware, IWidgetContextActions, IWidgetKeys
 {
     /// <summary>[S-20055] The editor pads all four sides itself ([S-14770]); the edge the head stands on has the head, not the editor's padding ([S-20296]).</summary>
-    public ContentInset Inset => _config.Head.Place switch
+    public ContentInset Inset => (_form == NoteForm.Titled ? _config.Head.Place : HeadPlace.Hidden) switch
     {
         HeadPlace.Top => ContentInset.Face with { Top = 0 },
         HeadPlace.Bottom => ContentInset.Face with { Foot = 0 },
@@ -216,8 +216,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         box.CornerRadius = Family.Radius;
 
         // [S-14770] [S-14303] The field is the card's whole box under the head, edge to edge and to its foot (WR-3: "the inset is padding
-        // inside the item, never a margin round the items"); the words stand in the inset on all four sides, so the
-        // text starts the inset under the head.
+        // inside the item, never a margin round the items"); the words stand in the inset, [S-20847] under the head
+        // where a list's first line does (StandHead).
         box.Padding = new Thickness(FamilySpace.Inset);
         box.Margin = default;
         box.MinHeight = 0;
@@ -262,7 +262,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as NotesConfig ?? new NotesConfig();
-        _frame.Show(_config.Head);
+        StandHead();
 
         // [S-6700] The note is Body (its title Title) at the text size every widget follows: no size of its own.
         _editor.FontSize = FamilyType.Body.FontSize;
@@ -273,6 +273,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
     public void ApplySize(WidgetArea area)
     {
+        _area = area;
+        StandHead();
         _found.Size(_frame.Size(area));
         Lay();
     }
@@ -398,6 +400,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         {
             _message.Hide();
             _editor.Box.Visibility = Visibility.Collapsed;
+            ShowAlone(false);
             ShowFound();
             return;
         }
@@ -407,9 +410,12 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             NoteState.Deleted => NotesStr.Notes_NoteGone.Text(),
             NoteState.Unreadable => NotesStr.WidgetsC_Notes_Unreadable.Text(),
             NoteState.Unavailable => NotesStr.WidgetsC_Notes_Unavailable.Text(),
+            // [S-20847] The hint an empty note's text field gives, where the card has no room for the field.
+            _ when _form == NoteForm.Alone && NoteSearch.FirstLine(_editor.Text).Length == 0 => NotesStr.Notes_Placeholder.Text(),
             _ => null,
         };
 
+        ShowAlone(_form == NoteForm.Alone && sentence is null);
         if (sentence is null)
         {
             _message.Hide();
@@ -484,11 +490,11 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         }
 
         var inset = FamilySpace.Inset;
-        var room = box.ActualHeight - inset - inset;
+        var room = box.ActualHeight - TextTop - inset;
         var foot = inset + NotesLayout.CutLine(room, _editor.LineBottoms(room));
         if (Math.Abs(box.Padding.Bottom - foot) > 0.01)
         {
-            box.Padding = new Thickness(inset, inset, inset, foot);
+            box.Padding = new Thickness(inset, TextTop, inset, foot);
         }
     }
 

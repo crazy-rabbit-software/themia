@@ -87,8 +87,8 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-1362]** No word or character count, and no "Saved" (user requirement). The note's last write
   failing (the pool's save events) is the problem glyph in the head before its search icon (`KitStatus`), its tooltip
   "Not saved", the family's rule for content kept through a failure ([S-6710]); the title gives the glyph its room.
-- **[S-1363]** The body is the text alone under the head ([S-20235]), in the card's inset on all four
-  sides as the editor's own padding (12, [S-6703]), at least a title's line and one more. The widget is
+- **[S-1363]** The body is the text alone under the head ([S-20235]), in the card's inset
+  as the editor's own padding (12, [S-6703]; 5 under a title bar, [S-20847]), at least a title's line and one more. The widget is
   the one note at every size: there is no note list beside the text, at any size (user decision; the head's picker
   switches notes; its search shows the notes it found while it has words in it, [S-20237]). The note is drawn in the family's
   steps ([S-6700]): a first-level heading (the note's title) Title, 20 on its 28 line, at every width
@@ -104,7 +104,13 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   every size; Rename… and Delete note… are the head's "…".
 - **[S-11206]** Converted to the sizing ([S-2438]): the text in a free range, 160..600 wide and 80..600 high (a new one
   300 × 200), under the head's band ([S-20235]: 160 × 110 at least, 300 × 230 new, `NotesLayout.Sizing`); the text
-  wraps and scrolls. Nothing appears or disappears with the size: the head's title is cut to its room, its buttons stay.
+  wraps and scrolls. What a small card leaves out is [S-20847].
+- **[S-20847]** **A small note** (`NoteForms`, root [S-20840]; the text keeps its type size): the title bar and the text; the text alone where
+  the bar and a first line do not both fit; under 96 across, or with no room for
+  its first line (two of a heading's under 140 across, its mark never alone), that line as one item (`NoteSearch.FirstLine`,
+  its markdown marks left out), an empty note its hint. Under a title bar the text starts 5 below it, where a list's first line
+  stands in its row, not the 12 of a card without one. Under 144 across the
+  title bar's picker and "…" leave before its name ([S-20236] above that). Tests `NoteFormsTests`. Renders `--state sample|long|empty|gone`.
 - **[S-1365]** A format runs on the note's selection: the selection's bar takes no focus, and a format from either
   menu gives the note the focus back first. Bold, italic, strikethrough, code, bulleted list, checklist and quote are
   Segoe Fluent glyphs checked against the font; heading and numbered list are lettered ("H", "1.", in the text's face,
