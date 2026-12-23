@@ -11,7 +11,8 @@ public sealed class BinCardTests
 {
     private const double Bar = 30;
 
-    private static readonly BinWords Full = BinFacts.Words(Locale.En, BinSample.State, BinSample.Items(), Themia.Sdk.Samples.SampleDay.Now);
+    /// <summary>The sample day follows the calendar: its oldest is held to one date.</summary>
+    private static readonly BinWords Full = BinFacts.Words(Locale.En, BinSample.State, BinSample.Items(), Themia.Sdk.Samples.SampleDay.Now) with { Oldest = "Oldest from Nov 12" };
 
     private static readonly BinWords Wide = Full with { Value = "1023", Unit = " MB", Count = "9,999 items", Least = "1.0", LeastUnit = " GB" };
 
@@ -32,7 +33,7 @@ public sealed class BinCardTests
 
     /// <summary>About Segoe's own advances.</summary>
     private static double Ruler(string text, TypeStep step)
-        => Math.Ceiling(text.Sum(c => char.IsDigit(c) ? 0.54 : c is '.' or ',' or ' ' or 'i' or 'l' ? 0.26 : char.IsUpper(c) ? 0.66 : 0.5) * step.FontSize * (step.SemiBold ? 1.04 : 1));
+        => Math.Ceiling(text.Sum(c => char.IsDigit(c) ? 0.54 : c is '.' or ',' ? 0.22 : c is ' ' or 'i' or 'l' ? 0.26 : char.IsUpper(c) ? 0.66 : 0.5) * step.FontSize * (step.SemiBold ? 1.04 : 1));
 
     private static IReadOnlyList<BinPlace> Lay(double width, double height, BinWords words, bool bare = false)
         => BinCard.Lay(width, height, BinCard.Large(width, height) ? height - Bar : height, words, Ruler, bare);
@@ -98,6 +99,14 @@ public sealed class BinCardTests
     }
 
     [Fact]
+    public void S21694_without_a_title_bar_the_block_and_the_rows_stand_on_the_inset()
+    {
+        double Y(double room, BinPart part) => BinCard.Lay(300, 200, room, Full, Ruler).Single(p => p.Part == part).Box.Y;
+        Assert.Equal(Y(170, BinPart.Figure) + 8, Y(200, BinPart.Figure));
+        Assert.Equal((60d, 68d), (Y(170, BinPart.Largest), Y(200, BinPart.Largest)));
+    }
+
+    [Fact]
     public void S21695_rows_from_130_high_under_the_block()
     {
         Assert.DoesNotContain(BinPart.Largest, Parts(300, 129));
@@ -106,6 +115,20 @@ public sealed class BinCardTests
         Assert.Equal(new GraphBox(0, 60, 300, 40), card.Single(p => p.Part == BinPart.Largest).Box);
         Assert.Equal(1, BinCard.Fit(40));
         Assert.Equal(2, BinCard.Fit(41));
+        Assert.Equal((1, 2), (BinCard.Fit(50, bare: true), BinCard.Fit(51, bare: true)));
+    }
+
+    [Fact]
+    public void S21695_on_no_card_the_two_columns_stand_one_block_apart()
+    {
+        double Between(bool bare)
+        {
+            var card = Lay(700, 400, Full, bare);
+            var first = card.Single(p => p.Part == BinPart.Largest).Box;
+            return card.Single(p => p.Part == BinPart.Last).Box.X - first.X - first.Width;
+        }
+
+        Assert.Equal((0d, 10d), (Between(false), Between(true)));
     }
 
     [Fact]
@@ -164,7 +187,7 @@ public sealed class BinCardTests
                     var room = BinCard.Large(width, height) ? height - Bar : height;
                     var card = Lay(width, height, words, bare);
                     Assert.NotEmpty(card);
-                    foreach (var (part, box, text, step, side) in card)
+                    foreach (var (part, box, step) in card.Select(p => (p.Part, p.Box, p.Step)))
                     {
                         var at = $"{part} in {width} x {height}, bare {bare}: {box}";
                         Assert.True(box.X == Math.Floor(box.X) && box.Y == Math.Floor(box.Y) && box.Width == Math.Floor(box.Width) && box.Height == Math.Floor(box.Height), at);

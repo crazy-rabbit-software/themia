@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -53,8 +54,9 @@ public sealed class BinFactsTests
         Assert.Equal(Formatting.Bytes(locale, 1_288_490_189), words.Value + words.Unit);
         Assert.Equal(RecycleBinStr.RecycleBin_Items.Plural(locale, 1234), words.Count);
         Assert.EndsWith(day, words.Oldest, StringComparison.Ordinal);
-        Assert.Equal((Formatting.Bytes(locale, item.Size), day), (BinFacts.LargestRow(locale, item, Now).End, BinFacts.LargestRow(locale, item, Now).UnderEnd));
-        Assert.Equal(KitText.Compact(locale, item.DeletedAt, Now), BinFacts.LastRow(locale, item, Now).End);
+        var large = BinRows.Largest(locale, item, Now);
+        Assert.Equal((Formatting.Bytes(locale, item.Size), day), (large.End!.Value + large.End.Unit, large.Lines!.Second!.Right!.Text));
+        Assert.Equal(KitText.Compact(locale, item.DeletedAt, Now), BinRows.Last(locale, item, Now).End!.Value);
     }
 
     [Fact]
@@ -131,12 +133,25 @@ public sealed class BinFactsTests
     public void S21693_a_row_says_the_size_or_the_age_at_its_end_and_the_folder_under_its_name()
     {
         var item = Item("Lisbon offsite.mp4", 640 * Mb, hoursAgo: 72);
-        var large = BinFacts.LargestRow(Locale.En, item, Now);
-        Assert.Equal(("Lisbon offsite", "640 MB", "Downloads", "Dec 20"), (large.Name, large.End, large.Under, large.UnderEnd));
+        static (string, string, string, string?) Said(Item row) => (row.Title, row.End!.Value + row.End.Unit, row.Lines!.Second!.Left[0].Text, row.Lines.Second.Right?.Text);
+        Assert.Equal(("Lisbon offsite", "640 MB", "Downloads", "Dec 20"), Said(BinRows.Largest(Locale.En, item, Now)));
+        Assert.Equal(("Lisbon offsite", "3d", "Downloads", "640 MB"), Said(BinRows.Last(Locale.En, item, Now)));
 
-        var last = BinFacts.LastRow(Locale.En, item, Now);
-        Assert.Equal(("Lisbon offsite", "3d", "Downloads", "640 MB"), (last.Name, last.End, last.Under, last.UnderEnd));
-        Assert.Equal("", BinFacts.LargestRow(Locale.En, Item("a.txt", 0), Now).End);
+        // No recorded size: none said, on either line.
+        var none = Item("a.txt", 0);
+        Assert.Null(BinRows.Largest(Locale.En, none, Now).End);
+        Assert.Null(BinRows.Last(Locale.En, none, Now).Lines!.Second!.Right);
+    }
+
+    [Fact]
+    public void S21693_one_list_has_them_all_by_size_two_part_them_and_none_is_longer_than_its_cap()
+    {
+        var items = Enumerable.Range(1, 500).Select(i => Item($"i{i}", i, hoursAgo: i)).ToList();
+        var one = BinRows.Of(Locale.En, items, null, Now);
+        Assert.Equal((BinRows.Most, 0, "i500"), (one.Largest.Count, one.Last.Count, one.Largest[0].Title));
+
+        var two = BinRows.Of(Locale.En, items, 4, Now);
+        Assert.Equal((4, BinRows.Most, "i1"), (two.Largest.Count, two.Last.Count, two.Last[0].Title));
     }
 
     [Fact]

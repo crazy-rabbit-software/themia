@@ -359,20 +359,24 @@ public static class BinCard
         var listed = height >= Listed && words.Rows > 0;
         var beside = listed && card.Width >= CardForms.Of(760) && height < CardForms.Of(300);
         var wide = (beside ? CardForms.Of(240) : card.Width) - (2 * side);
-        var places = Head(card, side, wide, beside);
+
+        // Without a title bar over it the block's first letters stand on the card's inset.
+        var down = card.Height >= height && !beside ? FamilySpace.S2 : 0;
+        var places = Head(card, side, wide, beside).ConvertAll(p => p with { Box = p.Box with { Y = p.Box.Y + down } });
         if (!listed)
         {
             return places;
         }
 
-        var (left, top) = beside ? (CardForms.Of(240), 0d) : (0d, Block);
+        var (left, top) = beside ? (CardForms.Of(240), 0d) : (0d, Block + down);
         var (room, across) = (card.Height - top, card.Width - left);
         if (words.Rows > 1 && (beside || (card.Width >= CardForms.Wide && card.Height >= CardForms.Of(180))))
         {
-            var half = Math.Floor(across / 2);
-            var (first, second) = (left, left + half);
-            Column(BinPart.LargestHead, BinPart.Largest, first, half);
-            Column(BinPart.LastHead, BinPart.Last, second, across - half);
+            // On no card every row is a card of its own: the two columns stand apart as the rows do.
+            var gap = Between(card.Bare);
+            var half = Math.Floor((across - gap) / 2);
+            Column(BinPart.LargestHead, BinPart.Largest, left, half);
+            Column(BinPart.LastHead, BinPart.Last, left + half + gap, across - half - gap);
             return places;
         }
 
@@ -436,8 +440,11 @@ public static class BinCard
         return places;
     }
 
+    /// <summary>The room between two rows, and two columns: one block on no card, where each row is a card of its own.</summary>
+    private static double Between(bool bare) => bare ? CardForms.Of(ItemGrid.DefaultCell) : 0;
+
     /// <summary>[S-21695] The rows a list <paramref name="height"/> high begins: a cut one at its foot counts.</summary>
-    public static int Fit(double height) => Math.Max(1, (int)Math.Ceiling(height / Row));
+    public static int Fit(double height, bool bare = false) => Math.Max(1, (int)Math.Ceiling(height / (Row + Between(bare))));
 
     /// <summary>[S-21694] A new card: one row, as wide as the lists.</summary>
     public static WidgetSizing Sizing { get; } = WidgetSizing.Of(300, 60);

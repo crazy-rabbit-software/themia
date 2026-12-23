@@ -20,9 +20,6 @@ namespace Themia.Widget.RecycleBin;
 /// <param name="Rows">How many items there are to list.</param>
 public sealed record BinWords(string Name, string Short, string Value, string Unit = "", string Count = "", string Least = "", string LeastUnit = "", string Cause = "", string Oldest = "", int Rows = 0, bool Quiet = false);
 
-/// <summary>[S-21693] One row of the card's lists: its name and its end, under them a fact left and a fact right.</summary>
-public sealed record BinRow(RecycleBinItem Item, string Name, string End, string Under, string UnderEnd);
-
 /// <summary>
 /// [S-21692] [S-21693] The Recycle Bin's facts, pure: how much and how many, what makes it so large, which items are the largest and
 /// which were deleted last.
@@ -131,20 +128,6 @@ public static class BinFacts
         return ([.. ordered.Take(count)], Latest([.. ordered.Skip(count)]));
     }
 
-    /// <summary>A row of the largest: its size, then where it was and when it went.</summary>
-    public static BinRow LargestRow(Locale locale, RecycleBinItem item, DateTimeOffset now)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        return new BinRow(item, Name(item), Size(locale, item), item.Folder, Day(locale, item.DeletedAt, now));
-    }
-
-    /// <summary>A row of the last deleted: its age, then where it was and its size.</summary>
-    public static BinRow LastRow(Locale locale, RecycleBinItem item, DateTimeOffset now)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        return new BinRow(item, Name(item), KitText.Compact(locale, item.DeletedAt, now), item.Folder, Size(locale, item));
-    }
-
     /// <summary>An item's name without its extension, as every file list shows it: a folder's whole, and a name that is nothing but one (".gitignore").</summary>
     public static string Name(RecycleBinItem item)
     {
@@ -154,9 +137,10 @@ public static class BinFacts
     }
 
     /// <summary>An item without a recorded size says none: never "0 B".</summary>
-    private static string Size(Locale locale, RecycleBinItem item) => item.Size > 0 ? Formatting.Bytes(locale, item.Size) : string.Empty;
+    public static string Size(Locale locale, RecycleBinItem item) => item.Size > 0 ? Formatting.Bytes(locale, item.Size) : string.Empty;
 
-    private static string Day(Locale locale, DateTimeOffset at, DateTimeOffset now)
+    /// <summary>The day, another year's with its year.</summary>
+    public static string Day(Locale locale, DateTimeOffset at, DateTimeOffset now)
     {
         var local = at.ToOffset(now.Offset);
         return LocaleFormat.Date(locale, DateOnly.FromDateTime(local.DateTime), local.Year == now.Year ? DateStyle.MonthDayShort : DateStyle.Medium);
