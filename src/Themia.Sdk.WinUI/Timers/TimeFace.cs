@@ -83,7 +83,7 @@ internal sealed partial class TimeFace : PlacedPanel
             return;
         }
 
-        var plan = TimeFrameLayout.Lay(shown, width, height, new TimeMeasures((text, size, strong) => _ruler.Wide(text, StepOf(size, strong)), FamilyType.TextScale, _bare, _barred, _band));
+        var plan = TimeFrameLayout.Lay(shown, width, height, new TimeMeasures(Wide, FamilyType.TextScale, _bare, _barred, _band));
         for (var i = 0; i < plan.Bars.Count; i++)
         {
             Bar(plan.Bars[i], i);
@@ -111,6 +111,13 @@ internal sealed partial class TimeFace : PlacedPanel
         Figure(shown, plan);
         Buttons(plan);
         Rows(plan);
+    }
+
+    /// <summary>A text's width with the space at its end, which a text block leaves out of its own: a unit ends with the one before the next digits.</summary>
+    private double Wide(string text, double size, bool strong)
+    {
+        var step = StepOf(size, strong);
+        return text.EndsWith(TimeFigure.Space) ? _ruler.Wide(text + "|", step) - _ruler.Wide("|", step) + 1 : _ruler.Wide(text, step);
     }
 
     private void Rows(TimePlan plan)

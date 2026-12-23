@@ -1,12 +1,38 @@
 {
   "$englishOnly": [
+    "timers.d",
+    "timers.dh",
+    "timers.dhm",
+    "timers.dhms",
+    "timers.h",
+    "timers.hm",
+    "timers.in",
+    "timers.min",
+    "timers.ms",
+    "timers.s",
+    "timers.short.days",
+    "timers.short.daysHours",
     "timers.short.hours",
     "timers.short.hoursMinutes",
     "timers.short.minutes",
-    "timers.short.seconds"
+    "timers.short.seconds",
+    "timers.weekdayDate"
   ],
+  "timers.d": "{days} d",
+  "timers.dh": "{days} d {hours} h",
+  "timers.dhm": "{days} d {hours} h {minutes} min",
+  "timers.dhms": "{days} d {hours} h {minutes} min {seconds} s",
+  "timers.h": "{hours} h",
+  "timers.hm": "{hours} h {minutes} min",
+  "timers.in": "in {time}",
+  "timers.min": "{minutes} min",
+  "timers.ms": "{minutes} min {seconds} s",
+  "timers.s": "{seconds} s",
+  "timers.short.days": "{days}d",
+  "timers.short.daysHours": "{days}d {hours}h",
   "timers.short.hours": "{hours}h",
   "timers.short.hoursMinutes": "{hours}:{minutes}h",
   "timers.short.minutes": "{minutes}′",
-  "timers.short.seconds": "{seconds}″"
+  "timers.short.seconds": "{seconds}″",
+  "timers.weekdayDate": "{weekday}, {date}"
 }
