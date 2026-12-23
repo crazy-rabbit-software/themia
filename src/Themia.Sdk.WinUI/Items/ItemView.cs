@@ -633,6 +633,12 @@ public sealed partial class ItemView : Grid, IRuledRow
         _subtitle.Text = rowFace && note.Length > 0 ? (subtitle.Length > 0 ? $"{subtitle} · {note}" : note) : subtitle;
         _subtitle.Visibility = Shown(_subtitle.Text.Length > 0 || ((_vertical || _tile) && draw.Shape.Subtitle));
         _subtitle.Foreground = Family.Brush(item.SubtitleRole);
+        if (_texts is ItemLinePanel)
+        {
+            // [S-20530] On the title's line in the title's type, or small.
+            Family.Step(_subtitle, item.SmallSubtitle ? FamilyType.Caption : FamilyType.Body);
+        }
+
         _note.Text = note;
         _note.Visibility = Shown(!rowFace && (note.Length > 0 || (_vertical && draw.Shape.Note)));
         if (_lineRow)
@@ -1031,7 +1037,7 @@ internal sealed partial class ItemEndsPanel : Panel
 /// <summary>
 /// [S-17331] A compact row's one line: the title as wide as its text (cut with its ellipsis at the line's end), the subtitle
 /// after it 8 apart in the room left, cut too, and dropped where that room would not show a word's start (24): the title is
-/// what is read. Both on one baseline (one type step).
+/// what is read. Both on one baseline, whatever their type steps ([S-20530]).
 /// </summary>
 internal sealed partial class ItemLinePanel : Panel
 {
@@ -1086,7 +1092,8 @@ internal sealed partial class ItemLinePanel : Panel
         {
             var x = titleWidth + FamilySpace.S2;
             var width = i == 1 ? Math.Max(0, Math.Min(_subtitle, finalSize.Width - x)) : 0;
-            Children[i].Arrange(new Windows.Foundation.Rect(x, 0, width, width > 0 ? finalSize.Height : 0));
+            var y = title is TextBlock name && Children[i] is TextBlock text ? Math.Max(0, name.BaselineOffset - text.BaselineOffset) : 0;
+            Children[i].Arrange(new Windows.Foundation.Rect(x, y, width, width > 0 ? Math.Max(0, finalSize.Height - y) : 0));
         }
 
         return finalSize;

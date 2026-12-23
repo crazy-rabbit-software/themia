@@ -330,6 +330,12 @@ public sealed record Item(
     /// </summary>
     public ItemSlider? Slider { get; init; }
 
+    /// <summary>
+    /// [S-20530] Its subtitle small (Caption) where it stands on the title's line (a Compact row), on the title's baseline; off:
+    /// in the title's type there. Under the title it is Caption either way.
+    /// </summary>
+    public bool SmallSubtitle { get; init; }
+
     /// <summary>[S-16946] Whether the item has <paramref name="part"/> to draw.</summary>
     public bool Has(ItemPart part) => part switch
     {

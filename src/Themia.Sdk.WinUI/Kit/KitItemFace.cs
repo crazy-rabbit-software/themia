@@ -88,7 +88,10 @@ public static class KitItemFace
             subtitle ?? string.Empty,
             end is { Length: > 0 } ? ItemEnd.Text(end, role) : null,
             Strong: strong,
-            Muted: muted);
+            Muted: muted)
+        {
+            SmallSubtitle = item.SmallSubtitle,
+        };
         view.Show(shown, new ItemDraw([], default));
         return view;
     }
