@@ -1258,6 +1258,11 @@ module author's guide is docs/WIDGET-KIT.md 16.
   for text on the card. There is **no success green**: a healthy reading is the accent, a rising
   price secondary. A **count badge is neutral**: Caption in the primary role on the subtle fill.
   `UnavailableLook` stays: a part missing on this PC is drawn in the disabled role ([S-1940]).
+  One exception, a price's graph: [S-20691].
+- **[S-20691]** **Gain** (`ColourRole.Gain`, the theme's `SystemFillColorSuccess`) is the colour of a price's graph while the
+  price is up (WR-168, owner, 2026-12-23: "stock chart should change the graph color depending on win or loss"), opposite
+  Critical while it is down. Only a price's graph takes it (the stock's, [S-20690]): never text, a meter, a status or a
+  healthy reading ([S-6706]). (Test `FamilyTokensTests.S20691_`.)
 - **[S-6707]** A Readout's **delta** (a price's or a rate's change, Body, in its role) stands on the
   value's line where the value, the unit and it fit; else the unit gives way and the delta stays
   beside the value; else the delta is the line under the value, in its own role (the unit back where
@@ -10276,7 +10281,7 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   (`ControlCornerRadius`) for controls and row highlights; text `TextFillColorPrimary/Secondary/
   Tertiary`; accent `AccentFillColorDefault` (Light2 dark / Dark1 light); status
   `SystemFillColorSuccess/Caution/Critical` (#6CCB5F/#FCE100/#FF99A4 dark, #0F7B0F/#9D5D00/#C42B1C
-  light); no widget paints a success green ([S-6706]: a falling price is Critical, [S-1310]). Type ramp
+  light); no widget paints a success green but a rising price's graph ([S-6706], [S-20691]: a falling price is Critical, [S-1310]). Type ramp
   and 16px inset as the Windows widget guidance (Caption 12/16 … Title 28/36, 16px margins). The
   references: [Color](https://learn.microsoft.com/windows/apps/design/style/color),
   [Geometry](https://learn.microsoft.com/windows/apps/design/signature-experiences/geometry),

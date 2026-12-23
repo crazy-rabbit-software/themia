@@ -73,6 +73,12 @@ public enum ColourRole
     /// reads as the same item on its card.
     /// </summary>
     Scrim,
+
+    /// <summary>
+    /// [S-20691] A price's graph while the price is up (WR-168), opposite <see cref="Critical"/> for one that is down. Only a
+    /// graph's: a good or healthy reading stays <see cref="Accent"/> and a rising change's text secondary ([S-6706]).
+    /// </summary>
+    Gain,
 }
 
 /// <summary>[S-6705] The theme resource each role is drawn with: the one table, for the parts and the guards.</summary>
@@ -99,6 +105,7 @@ public static class ColourRoles
         [ColourRole.OnWallpaper] = "ThemiaOnWallpaperBrush",
         [ColourRole.OnWallpaperShadow] = "ThemiaOnWallpaperShadowBrush",
         [ColourRole.Scrim] = "ThemiaScrimBrush",
+        [ColourRole.Gain] = "SystemFillColorSuccessBrush",
     };
 
     /// <summary>[S-6738] The card's own surface under its fill: the opaque base the card is laid on.</summary>

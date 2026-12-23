@@ -132,12 +132,18 @@ public sealed class FamilyTokensTests
     }
 
     [Fact]
-    public void S6706_no_success_green_and_no_accent_text()
+    public void S6706_no_accent_text_and_a_healthy_reading_stays_the_accent()
     {
-        // The accent is a fill, a line or a ring; the roles a text is drawn in never include it, and green is no role.
-        Assert.False(ColourRoles.IsRoleKey("SystemFillColorSuccessBrush"));
+        // The accent is a fill, a line or a ring; the roles a text is drawn in never include it.
         Assert.False(ColourRoles.IsRoleKey("AccentTextFillColorPrimaryBrush"));
-        Assert.Null(ColourRoles.Of("SystemFillColorSuccessBrush"));
+        Assert.Equal(ColourRole.Accent, ChartRules.Role(10, caution: 80, critical: 90));
+    }
+
+    [Fact]
+    public void S20691_the_gain_role_is_the_themes_success_fill()
+    {
+        Assert.Equal("SystemFillColorSuccessBrush", ColourRoles.Key(ColourRole.Gain));
+        Assert.Equal(ColourRole.Gain, ColourRoles.Of("SystemFillColorSuccessBrush"));
     }
 
     [Fact]
