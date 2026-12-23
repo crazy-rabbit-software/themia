@@ -15,13 +15,14 @@ context, the six modules), `CalendarWidgetConfig.cs` (the six kinds' configs, th
 config), `MonthLayout.cs` (the month's cells, numbers and dots), `MonthPlan.cs` (the month with titles' weeks, lines and "+k more", pure),
 `CalendarFind.cs` (what the head's search finds, pure),
 `CalendarMenu.cs` (its properties-menu lines: the SDK's calendar lines and the style's own), `Preview/` (Debug renders:
-`--state sample|selected|linked|days|stale|empty|titles|search|searching|searchClosed`), `Localization/Locales/` (its own `CalendarStr`, 30
+`--state sample|selected|linked|days|stale|empty|titles|search|searching|searchClosed|noAccount`), `Localization/Locales/` (its own `CalendarStr`, 30
 languages). Tests: the rules' are Core's; the config's are the module host's (`CalendarHostTests`,
 `OfficeConfigTests`); the agenda's items (and the narrow week's rows) are `Tests/AgendaSpecTests.cs`; the week's fit is Core's `CalendarFitTests`; the menu's `Tests/CalendarMenuTests.cs`; the sizes'
 `Tests/CalendarSizingTests.cs`; the month with titles' `Tests/MonthPlanTests.cs`; the month's cells
-`Tests/MonthLayoutTests.cs`; the search `Tests/CalendarFindTests.cs`; the kinds' spans `Tests/CalendarKindsTests.cs`.
+`Tests/MonthLayoutTests.cs`; the search `Tests/CalendarFindTests.cs`; the kinds' spans `Tests/CalendarKindsTests.cs`; what a
+card shows at its size (`CalendarForms.cs`, `CalendarHeadline.cs`, `CalendarView.Small.cs`) `Tests/CalendarFormsTests.cs`.
 
-**Sizes** (owner decision 2026-11-12, [S-2438]): each style's size follows its own settings and never
+**Sizes** (owner decision 2026-11-12, [S-2438]; *what a small card shows is [S-20820]'s since 2026-12-23*): each style's size follows its own settings and never
 the box; no `Disclosure`, no tier, no width decides what a style shows (the weekday names and a
 chip's times still shorten with the column, as text does). How many of the same item a style shows (a day's or a
 week's hours, a week's days, the events a month day lists) is the card's (owner, 2026-11-20: "Anything that's just
@@ -63,7 +64,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   300). The hours are the wanted day (07-22 widened to its
   events) where it is no longer, else that many from just before the next event or now
   (`CalendarFit.HoursOf`).
-- **[S-15671]** **The day's hours are its items** (docs/WIDGET-RULES.md WR-3..WR-6; owner, 2026-11-20: "they should just
+- **[S-15671]** *(The last hour is no longer cut by the foot: [S-20822].)* **The day's hours are its items** (docs/WIDGET-RULES.md WR-3..WR-6; owner, 2026-11-20: "they should just
   keep their size and the last item will be cutoff to some extent then"): from the card's top edge (under a state's row,
   right under it) the band's row when the day has all-day items (`CalendarSizing.DayBandRow`: the inset, its line and 4,
   from edge to edge, the line in the inset and the gutter as its padding), then the hours, each a row of the hour's one
@@ -348,7 +349,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   whether it has events or not, inside the cell's padding; the number takes what the row leaves of that (16..64). The
   month's least is six weeks of that cell (`LeastDotRow`, 30): 160 × 230. Test `MonthLayoutTests.S17680_` (the boxes
   apart at the least, natural, max and forty sizes between).
-- **[S-17681]** **A month keeps its face at every size** (WR-18): Dots always draws dots (the number alone on a day with
+- **[S-17681]** *(From its least cell up: under it [S-20822].)* **A month keeps its face at every size** (WR-18): Dots always draws dots (the number alone on a day with
   nothing), Events always draws its lines; no size switches one for the other ([S-15792] and [S-16448]'s switch retired).
   Test `MonthLayoutTests.S17681_`.
 - **[S-17683]** **Six kinds, one family** (`[assembly: ThemiaWidgetFamily]`, `CalendarKindModule`): each kind its config
@@ -397,7 +398,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   stands at the one below. Test `CalendarMenuTests.S20387_`.
 - **[S-17689]** **No week planner**: the kind `weekPlanner` and its module are removed; its days are the Week's columns. Its
   tasks under today are gone (the Tasks widget lists them). Test `CalendarKindsTests.S17689_`.
-- **[S-17793]** **The week's hours are its rows, edge to edge, to the foot** (WR-3, WR-4; the audit of 2026-12-09: the day grid
+- **[S-17793]** *(The last hour is no longer cut by the foot: [S-20822].)* **The week's hours are its rows, edge to edge, to the foot** (WR-3, WR-4; the audit of 2026-12-09: the day grid
   stopped 12 short of the card's right edge, and the last hour ended 8.7 over the foot with a blank band under it): the
   Columns week's hours are rows as the day's are ([S-15671], `HourRow`): each an item (`ItemMark`, so the layout dump and the
   gap check read them as a list's rows, not a centred reading) at an hour's one size from the card's left edge to its
@@ -426,6 +427,42 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   is one item"; WR-20): the agenda's least height is the first day's heading and one event's row (60 with one-line rows)
   under the head, 90; a stale sync's warning stands in the head ([S-20230]), the heading row whole. Test
   `CalendarSizingTests.S11540_S14500_S17796_`.
+
+## Every size ([S-20600])
+
+- **[S-20820]** **A calendar's forms** (WR-156, WR-157; `CalendarForms`, over `FormFit`): the kind's face under its head; the face
+  alone from the card's top edge; the week as one row of seven days (the month, the week, the strip); the headline
+  ([S-20826]). A face is items of one size, never scaled, so a form's need is the least card that holds one unit of it whole:
+  a month of cells of 15 × 12 (105 × 72), one of the year's months (80 × 80), three rows of events (100 × 90), three hours
+  (110 × 90), the strip's band (105 × 100). Each form holds what the next one shows, so growing a card never takes anything
+  away. Tests `CalendarFormsTests.S20820_`.
+- **[S-20821]** **The week as one row**: its seven days across the card, today's number in its pill: the weekday's letter over
+  the number over its dots, the letters and the number, the letters beside it (a strip with room across only), the number
+  alone; one scale for the row, no text under 9. A tap on a day selects it as in the month. Test `CalendarFormsTests.S20821_`.
+- **[S-20822]** **The month and the hours give way in whole units.** A dots month is its six weeks at every size: under rows of
+  30 its dots leave, under 92 its weekday letters; a number never shrinks as its card grows. An events month shows three
+  weeks of lines at least, in columns of 52 at least; a smaller one is the dots month. The dots stand right under their
+  number and 12 from the next day's. A dots month taller than its numbers can use (they fill their columns) gives the rest,
+  at most half, to the chosen day's events (today's without one), three rows at least. A timeline's hours are whole ones,
+  30 at least, sharing its room: none is cut by the foot ([S-15671], [S-17793] before). Tests `MonthLayoutTests.S20822_`,
+  `CalendarSizingTests.S15671_S20822_`, `S17793_S20822_`.
+- **[S-20823]** **The head gives way by its widest title** of the year in the language, never by the month on screen, so nothing
+  comes or goes as the calendar pages: back and forward leave first, then the search, then the head. Test
+  `CalendarFormsTests.S20823_`.
+- **[S-20824]** **A narrow week of hours** shows fewer whole days, from today, each 44 wide at least and three at least, its
+  range, its title and its paging with them; its hour labels are "07" where the long ones would cost a day. Narrower or lower
+  it is the strip: every day's marks over the chosen day's rows. Test `CalendarFormsTests.S20824_`.
+- **[S-20825]** **A small year** shows whole lines of its months, today's among them, never the first months of the year cut; its
+  day numbers turn into the squares where one numbered month does not fit. The months keep their size, the gap at the right
+  and under them ([S-16438]). Test `CalendarFormsTests.S20825_`.
+- **[S-20826]** **The headline** (`CalendarHeadline`, one item alone on the row base, `ItemFace`): the day and the agenda say the
+  next event, its time (with the weekday on another day) over its name: the first timed event of the days loaded not
+  over, else the first day's all-day one; a tap opens it. Every other calendar, and those two where no event comes or its
+  time does not fit, says today's date: the number, its weekday and its month. Tests `CalendarFormsTests.S20826_`.
+
+- **[S-20827]** **A failed sync on a small card**: under a head its glyph stands there ([S-20230]); bare rows leave it room at
+  their top end; the headline is led by it, its lines in the tooltip; the other bare faces and the week's row draw none (it
+  covered their days), their Refresh line in the menu says the age. Test `CalendarFormsTests.S20827_`.
 
 ## The calendar header (`calendarHeader`, retired)
 

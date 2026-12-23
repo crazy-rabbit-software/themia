@@ -18,9 +18,9 @@ internal sealed partial class CalendarView : IWidgetPreviewState
     /// the agenda today and tomorrow; <c>stale</c>: the sample with the Work calendar's last sync failed
     /// (no network), its events held from 20 minutes ago; <c>empty</c>: no event at all; <c>titles</c>:
     /// the sample in the month's Events style ([S-11547], [S-17684]), drawn at that config's sizes; [S-20232] the head's
-    /// <c>search</c> open, <c>searching</c> with words typed, <c>searchClosed</c> typed in and closed again.
+    /// <c>search</c> open, <c>searching</c> with words typed, <c>searchClosed</c> typed in and closed again; <c>noAccount</c>: no account offers a calendar.
     /// </summary>
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "selected", "linked", "days", "stale", "empty", "titles", "search", "searching", "searchClosed"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "selected", "linked", "days", "stale", "empty", "titles", "search", "searching", "searchClosed", "noAccount"];
 
     /// <inheritdoc />
     public WidgetConfig? DrawnConfig { get; private set; }
@@ -38,6 +38,13 @@ internal sealed partial class CalendarView : IWidgetPreviewState
             titles.Style = MonthStyle.Events;
             _config = titles;
             DrawnConfig = titles;
+        }
+
+        if (string.Equals(state, "noAccount", StringComparison.OrdinalIgnoreCase))
+        {
+            UseData(null);
+            await RefreshAsync(force: true).ConfigureAwait(true);
+            return;
         }
 
         if (string.Equals(state, "days", StringComparison.OrdinalIgnoreCase))

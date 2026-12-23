@@ -138,6 +138,24 @@ public static class CalendarSizing
         return ItemSize.Wrapped(width, height, month.Width + (2 * YearPad), month.Height + (2 * YearPad), grid, 1, fit.Months);
     }
 
+    /// <summary>
+    /// [S-20825] The first month (1..12) a card holding <paramref name="shown"/> of the twelve, <paramref name="across"/> a line,
+    /// draws: whole lines of the year, <paramref name="month"/>'s among them, none of them empty.
+    /// </summary>
+    public static int YearFrom(int shown, int across, int month)
+    {
+        shown = Math.Clamp(shown, 1, 12);
+        across = Math.Clamp(across, 1, shown);
+        if (shown == 12)
+        {
+            return 1;
+        }
+
+        var line = (Math.Clamp(month, 1, 12) - 1) / across;
+        var held = shown / across;
+        return Math.Clamp(((line - held + 1) * across) + 1, 1, 13 - shown);
+    }
+
     // ---- [S-11543] day --------------------------------------------------------------------------------
 
     /// <summary>[S-11543] An hour of a timeline the config sizes: a row of the family's.</summary>
@@ -151,21 +169,23 @@ public static class CalendarSizing
     public const int HoursInDay = 24;
 
     /// <summary>
-    /// [S-11543] [S-14502] [S-14810] [S-15671] The hours a timeline <paramref name="available"/> tall shows: every one it
-    /// reaches at an hour's one fixed size (a row's optimal, whole cells), the last cut by the card's foot,
-    /// <see cref="MinHours"/>..<see cref="HoursInDay"/> (the hours follow the card: a taller one shows more of the day).
+    /// [S-11543] [S-14502] [S-15671] [S-20822] The hours a timeline <paramref name="available"/> tall shows: the whole ones it
+    /// holds at an hour's least (a row's optimal, whole cells), 1..<see cref="HoursInDay"/> (the hours follow the card: a
+    /// taller one shows more of the day).
     /// </summary>
-    public static int HoursIn(double available, ItemGrid grid) => ItemSize.Count(available, Hour, grid, 1, HoursInDay);
+    public static int HoursIn(double available, ItemGrid grid)
+        => double.IsFinite(available) ? Math.Clamp((int)Math.Floor((available + LayoutMath.Tolerance) / ItemSize.Optimal(Hour, grid)), 1, HoursInDay) : 1;
 
     /// <summary>
-    /// [S-15671] The day's hour rows in a room <paramref name="available"/> tall, from the first row's top to the card's foot:
-    /// each an item at an hour's one fixed size, touching, every one the room reaches (<see cref="HoursIn"/>), the last cut by
-    /// the foot, every edge on a whole device pixel.
+    /// [S-15671] [S-20822] The day's hour rows in a room <paramref name="available"/> tall, from the first row's top to the card's
+    /// foot: whole hours alike (<see cref="HoursIn"/>), touching, sharing the room, so none is cut by the foot and nothing is
+    /// left under the last; every edge on a whole device pixel.
     /// </summary>
     public static RowReach DayHours(double available, ItemGrid grid)
     {
         var room = double.IsFinite(available) ? Math.Max(0, available) : 0;
-        return new RowReach(ItemSize.Optimal(Hour, grid), HoursIn(room, grid), grid.Raster) { Room = room };
+        var hours = HoursIn(room, grid);
+        return new RowReach(Math.Max(ItemSize.Optimal(Hour, grid), room / hours), hours, grid.Raster) { Room = room };
     }
 
     /// <summary>

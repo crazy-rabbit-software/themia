@@ -66,7 +66,7 @@ internal sealed partial class CalendarView
         }
 
         // [S-564] The header follows the week start: Mo..Su or Su..Sa, as much as a column holds.
-        var weekdays = CalendarFit.Weekdays(layout.LeastColumn);
+        var weekdays = layout.HeaderHeight > 0 ? CalendarFit.Weekdays(layout.LeastColumn) : WeekdayLabel.None;
         var chipped = layout.Face == MonthFace.Chips;
 
         if (weekdays != WeekdayLabel.None)
@@ -159,6 +159,26 @@ internal sealed partial class CalendarView
         }
 
         _content.Children.Add(grid);
+        if (layout.UnderHeight > 0)
+        {
+            DrawUnderMonth(width, height, layout.UnderHeight, weeks[0], showColors);
+        }
+    }
+
+    /// <summary>[S-20822] Under a tall month the chosen day's events (the selected day's, else today's), as the week strip lists them.</summary>
+    private void DrawUnderMonth(double width, double height, double under, DateOnly first, bool showColors)
+    {
+        var chosen = CalendarFit.ChosenDay(_selected, first, 7 * CalendarSizing.MonthWeeks, Today);
+        var items = CalendarRules.DayItems(Events, Birthdays, chosen, TimeZoneInfo.Local);
+        _content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(Math.Max(0, height - under)) });
+        _content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        if (items.Count == 0)
+        {
+            SetRow(ShowNothing((chosen == Today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text()), 1);
+            return;
+        }
+
+        ShowDayRows(chosen, items, height - under + FamilySpace.ContentTop, RowsArea(width, under), CalendarSizing.NaturalStripRows, showColors);
     }
 
     /// <summary>[S-12832] Seven columns of <paramref name="widths"/>: the month's, edge to edge.</summary>
@@ -192,6 +212,7 @@ internal sealed partial class CalendarView
         var number = Family.Text(FamilyType.Caption, isToday ? ColourRole.TextOnAccent : inMonth ? ColourRole.TextPrimary : ColourRole.TextTertiary,
             LocaleFormat.Digits(Strings.Current, day.Day.ToString(CultureInfo.InvariantCulture)));
         var line = layout.NumberLine;
+        var padding = MonthLayouts.PadOf(layout.LeastColumn, 2 * MonthLayouts.FigureAdvance * ScaleFloor.Text);
         Family.Step(number, new TypeStep(Math.Round(line * FamilyType.Caption.FontSize / FamilyType.Caption.LineHeight, 1), line, false));
         number.TextTrimming = TextTrimming.None;
 
@@ -207,7 +228,7 @@ internal sealed partial class CalendarView
         {
             // [S-572] Today is the accent's round pill, as Windows' own calendar flyout marks it.
             number.HorizontalAlignment = HorizontalAlignment.Center;
-            numberHost = TodayPill(number, line, layout.LeastColumn);
+            numberHost = TodayPill(number, line, layout.LeastColumn, padding);
 
             // A chip's number row keeps its start on the cell's padding: only a centred pill reaches into it.
             if (chipped)
@@ -257,13 +278,14 @@ internal sealed partial class CalendarView
             // day without dots too, so every number stands alike.
             var place = MonthLayouts.DotCellOf(layout.RowHeight, layout.NumberLine);
             numberHost.VerticalAlignment = VerticalAlignment.Top;
-            numberHost.Margin = new Thickness(numberHost.Margin.Left, place.NumberTop - FamilySpace.S1, numberHost.Margin.Right, 0);
+            var numberTop = layout.KeepsDots ? place.NumberTop : Math.Max(0, (layout.RowHeight - line) / 2);
+            numberHost.Margin = new Thickness(numberHost.Margin.Left, numberTop, numberHost.Margin.Right, 0);
             var parts = new Grid { Children = { numberHost } };
-            if (items.Count > 0)
+            if (items.Count > 0 && layout.KeepsDots)
             {
                 var dots = Dots(items, showColors, dotLimit);
                 dots.VerticalAlignment = VerticalAlignment.Top;
-                dots.Margin = new Thickness(0, place.DotTop - FamilySpace.S1, 0, 0);
+                dots.Margin = new Thickness(0, place.DotTop, 0, 0);
                 parts.Children.Add(dots);
             }
 
@@ -273,7 +295,7 @@ internal sealed partial class CalendarView
         var cell = new Border
         {
             Child = face,
-            Padding = chipped ? new Thickness(FamilySpace.S1, FamilySpace.S1, FamilySpace.S1, 0) : new Thickness(FamilySpace.S1),
+            Padding = chipped ? new Thickness(FamilySpace.S1, FamilySpace.S1, FamilySpace.S1, 0) : new Thickness(padding, 0, padding, 0),
             Background = Family.Brush(ColourRole.Clear),
         };
 
@@ -307,20 +329,19 @@ internal sealed partial class CalendarView
         return cell;
     }
 
-    /// <summary>[S-572] Today's number on the accent: a pill one line tall, round, 4 either side of the number.</summary>
     /// <summary>
     /// [S-572] Today's pill round its number. [S-16449] It may stand in the cell's side padding (a fill, never text), so in a
     /// narrow column (22.7 at 160 wide) it holds its two figures whole, never cut flat by the cell with "23" past it.
     /// </summary>
-    private static Border TodayPill(TextBlock number, double line, double column = double.PositiveInfinity) => new()
+    private static Border TodayPill(TextBlock number, double line, double column = double.PositiveInfinity, double padding = FamilySpace.S1) => new()
     {
         Child = number,
         Background = Accent(),
         Height = line,
         MinWidth = Math.Min(line, column),
         MaxWidth = column,
-        Margin = double.IsFinite(column) ? new Thickness(-FamilySpace.S1, 0, -FamilySpace.S1, 0) : default,
-        Padding = new Thickness(FamilySpace.S1, 0, FamilySpace.S1, 0),
+        Margin = double.IsFinite(column) ? new Thickness(-padding, 0, -padding, 0) : default,
+        Padding = new Thickness(padding, 0, padding, 0),
         CornerRadius = Family.Round(line, line),
     };
 
@@ -437,7 +458,7 @@ internal sealed partial class CalendarView
             dots.Children.Add(dot);
         }
 
-        if (items.Count > take)
+        if (items.Count > take && take < limit)
         {
             dots.Children.Add(Dot(Family.Brush(ColourRole.TextTertiary)));
         }

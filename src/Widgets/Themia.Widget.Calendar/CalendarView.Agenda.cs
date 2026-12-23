@@ -86,7 +86,7 @@ internal sealed partial class CalendarView
 
         foreach (var (day, item) in rows)
         {
-            var kit = AgendaSpec.Item(item, day, now, _selected, showColors ? MarkOf : null);
+            var kit = AgendaSpec.In(AgendaSpec.Item(item, day, now, _selected, showColors ? MarkOf : null), width);
             _agendaItems[kit.Id] = item;
             items.Add(kit);
         }
@@ -164,7 +164,7 @@ internal sealed partial class CalendarView
         _agendaItems.Clear();
         foreach (var (day, item) in found)
         {
-            var row = AgendaSpec.Item(item, day, now, _selected, mark);
+            var row = AgendaSpec.In(AgendaSpec.Item(item, day, now, _selected, mark), width);
             _agendaItems[row.Id] = item;
             items.Add(row);
         }

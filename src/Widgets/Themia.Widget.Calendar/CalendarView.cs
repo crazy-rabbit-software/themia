@@ -30,8 +30,8 @@ namespace Themia.App.Widgets;
 /// calendar's five styles — month, week, day, year and agenda — read from the config; a style change
 /// re-draws, and the range, paging unit and keys follow it ([S-6005]).
 /// <para>
-/// [S-2700] The widget draws only its layout, at every size: a small month is a small month (dots,
-/// then bare numbers), never an agenda or a single event in its place. Each layout's fit is Core
+/// [S-2700] The widget draws only its layout: a small month is a small month (dots, then bare numbers), never an agenda in its
+/// place. [S-20820] A card too small for one whole unit of it shows the week as a row or its headline (<see cref="CalendarForms"/>). Each layout's fit is Core
 /// (<see cref="CalendarFit"/>); the drawing is in the partial files.
 /// </para>
 /// <para>
@@ -58,6 +58,9 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>[S-12481] The problem glyph and the ring, in the head before its search icon (root [S-18800]).</summary>
     private readonly KitStatus _status;
 
+    /// <summary>[S-20827] The lines of the sources whose last sync failed, as last read; the headline says them.</summary>
+    private IReadOnlyList<string> _problems = [];
+
     /// <summary>[S-20230] The head and the body beside it (root [S-18800], [S-20290]): the period, back and forward, the search icon.</summary>
     private readonly HeadFrame _frame = new();
 
@@ -82,6 +85,10 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
     /// <summary>The view's slot, from the card ([S-663]); unmeasured until the first layout pass.</summary>
     private WidgetArea _area;
+
+    /// <summary>[S-20820] The card's whole slot, and the form the calendar stands in there.</summary>
+    private WidgetArea _card;
+    private CalendarShape _shape = new(CalendarForm.Headed, CalendarFaceKind.Month, true, true);
     /// <summary>
     /// [S-7077] The office widgets' one feed: the loads one at a time, the screen they call for, the data of the last that
     /// had any, and the stale rule's outcomes ([S-3651], [S-12481]).
@@ -109,6 +116,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
         _days = FollowLinks();
         _agenda = NewAgenda(host);
+        _headline = NewHeadline(host);
         FillHead();
     }
 
@@ -123,6 +131,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _frame.Add(RowsHost());
         _frame.Message(_state);
         Children.Add(_frame);
+        Children.Add(_headline);
 
         // [S-12481] The problem glyph and the ring, in the head before its search icon.
         _status.Place(this);
@@ -213,6 +222,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _config = config as CalendarKindConfig ?? new CalendarWidgetConfig();
 
         ShowHead();
+
+        Stand();
 
         if (Layout != before)
         {
@@ -364,16 +375,24 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     {
         var screen = Screen;
         var ready = screen.Kind == Themia.Sdk.Kit.KitScreenKind.Items;
-        var lines = ready ? Themia.Sdk.Kit.KitFreshness.Lines(Strings.Current, _feed.Outcomes, _clock()) : [];
-        _status.Show(lines, _feed.Busy, ready && screen.OffersAccounts);
+        _problems = ready ? Themia.Sdk.Kit.KitFreshness.Lines(Strings.Current, _feed.Outcomes, _clock()) : [];
+
+        // [S-20827] Without the head only rows leave the mark room; over a day's cells it would cover their numbers.
+        var room = _shape.Form == CalendarForm.Headed || _shape is { Form: CalendarForm.Bare, Face: CalendarFaceKind.Rows };
+        _status.Show(room ? _problems : [], room && _feed.Busy, ready && screen.OffersAccounts);
     }
 
     // -----------------------------------------------------------------------------------------
     // Navigation
     // -----------------------------------------------------------------------------------------
 
-    /// <summary>[S-568] [S-17685] What the card shows of its period: the config's (a week its seven days at every size).</summary>
-    private CalendarPeriod Shown => _config.Period;
+    /// <summary>
+    /// [S-568] [S-17685] What the card shows of its period: the config's; [S-20824] a week of hours in a narrow card the days it
+    /// holds from today on, the title, the paging and the load following them.
+    /// </summary>
+    private CalendarPeriod Shown => _shape.Face == CalendarFaceKind.Week && _shape.Days < CalendarSizing.WeekDays
+        ? _config.Period with { WeekDays = _shape.Days, WeekFrom = WeekFirstDay.Today }
+        : _config.Period;
 
     /// <summary>[S-568] The days the layout covers, which is what is drawn.</summary>
     private (DateOnly First, DateOnly Last) Range() => CalendarRules.ViewRange(Layout, _anchor, Today, Shown);
@@ -521,14 +540,46 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <inheritdoc />
     public void ApplySize(WidgetArea area)
     {
-        // [S-20160] Rolled up the body is not drawn: what it drew stays as it is, for the size it opens to again.
-        var body = _frame.Size(area);
-        if (!RollUps.IsUp(_config.Head))
+        _card = area;
+        Stand();
+        Render();
+
+        // [S-20824] A narrower week shows other days than were loaded.
+        if (_data is not null && _requestKey.Length > 0 && RequestKey() != _requestKey)
         {
-            _area = body;
+            PublishRange();
+            _ = RefreshAsync(force: false);
+        }
+    }
+
+    /// <summary>
+    /// [S-20820] Take the form the card holds: the head there or its room the face's. [S-20160] Rolled up the body is not drawn:
+    /// it stays as it is, for the size it opens to again.
+    /// </summary>
+    private void Stand()
+    {
+        if (!_card.IsMeasured || RollUps.IsUp(_config.Head))
+        {
+            _ = _frame.Size(_card);
+            return;
         }
 
-        Render();
+        var title = CalendarForms.WidestTitle(Layout, _anchor.Year, _config.Period.Days, Strings.Current);
+        var shape = CalendarForms.Of(_config, _card.Width, _card.Height + FamilySpace.ContentTop, title);
+        var moved = (shape.Form == CalendarForm.Headed) != (_shape.Form == CalendarForm.Headed);
+        _shape = shape;
+        if (moved)
+        {
+            ShowHead();
+        }
+
+        // A search that is open keeps its box: it is the user's.
+        if (Head.Searchable != shape.Search && !Head.Searching)
+        {
+            Head.Searchable = shape.Search;
+        }
+
+        _area = _frame.Size(_card);
     }
 
     // -----------------------------------------------------------------------------------------
@@ -579,6 +630,11 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         }
 
         var stated = _state.Visibility == Visibility.Visible;
+
+        // [S-20820] A card too small for its face says the one thing; a message has its own small forms.
+        var headline = !stated && !Finding && _shape.Form == CalendarForm.Headline;
+        _frame.Visibility = headline ? Visibility.Collapsed : Visibility.Visible;
+        _headline.Visibility = headline ? Visibility.Visible : Visibility.Collapsed;
         _content.Visibility = stated ? Visibility.Collapsed : Visibility.Visible;
         if (stated)
         {
@@ -594,6 +650,20 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         {
             DrawFound(width, height);
             ShowNavigation(ready);
+            return;
+        }
+
+        if (headline)
+        {
+            HideAgenda();
+            DrawHeadline();
+            return;
+        }
+
+        if (_shape.Form == CalendarForm.WeekRow)
+        {
+            HideAgenda();
+            DrawWeekRow(width, height);
             return;
         }
 
@@ -629,13 +699,13 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     }
 
     /// <summary>
-    /// [S-569] [S-20231] Back and forward in the head, there at every size of the card whatever its pages (WR-18), each
-    /// disabled where it has nowhere to step.
+    /// [S-569] [S-20231] Back and forward in the head, there whatever its pages (WR-18), each disabled where it has nowhere to
+    /// step. [S-20823] A head too narrow for its widest title beside them has neither.
     /// </summary>
     private void ShowNavigation(bool ready)
     {
-        _paging.Want(_back, ready);
-        _paging.Want(_forward, ready);
+        _paging.Want(_back, ready && _shape.Arrows);
+        _paging.Want(_forward, ready && _shape.Arrows);
 
         var steps = Finding ? CalendarPaging.Pages(_foundPage, _foundPages)
             : Layout == CalendarStyle.Agenda ? CalendarPaging.Pages(_agendaPage, _agendaPages)
@@ -644,11 +714,15 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         ToolLine.SetEnabled(_forward, steps.Forward, ColourRole.TextSecondary);
     }
 
+    /// <summary>[S-20820] The head of a card with no room for one.</summary>
+    private static readonly HeadConfig NoHead = new() { Place = HeadPlace.Hidden };
+
     /// <summary>The head as the config has it now; [S-20294] with it hidden the rows' list takes the status.</summary>
     private void ShowHead()
     {
-        _frame.Show(_config.Head);
-        _agenda.TakesStatus = _config.Head.Place == HeadPlace.Hidden;
+        var head = _shape.Form == CalendarForm.Headed || RollUps.IsUp(_config.Head) ? _config.Head : NoHead;
+        _frame.Show(head);
+        _agenda.TakesStatus = head.Place == HeadPlace.Hidden;
         KitStatus.Ask(_agenda);
     }
 

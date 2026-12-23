@@ -43,6 +43,13 @@ internal sealed partial class CalendarView
         var gutter = width >= HourLabelsLongFrom ? HourLabelWidth : HourLabelNarrowWidth;
         var timelineWidth = Math.Max(0, width - gutter - FamilySpace.Inset);
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
+
+        // [S-20822] The band gives its row to the hours where they would be too few to show the day's course.
+        if (_area.IsMeasured && height - CalendarSizing.DayBandRow(band, cells) + LayoutMath.Tolerance < CalendarForms.LeastHours * ItemSize.Optimal(CalendarSizing.Hour, cells))
+        {
+            band = CalendarSizing.DayBand(0);
+        }
+
         var bandRow = CalendarSizing.DayBandRow(band, cells);
         var hours = CalendarSizing.DayHours(height - bandRow, cells);
 

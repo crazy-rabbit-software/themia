@@ -63,6 +63,15 @@ public static class AgendaSpec
     public static KitItem DayRow(DayItem item, DateOnly day, DateTimeOffset now, Func<CalendarEvent, string>? mark)
         => Item(item, day, now, null, mark) with { Group = null };
 
+    /// <summary>[S-20820] A row in a list <paramref name="width"/> wide: a narrow one says its name, not the first letters of it beside its time (the tooltip has both).</summary>
+    public static KitItem In(KitItem row, double width)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return row.Schedule is { Start: not null } schedule && width > 0 && width < CalendarForms.TimedRowWidth
+            ? row with { Schedule = schedule with { Start = null, End = null, Span = null } }
+            : row;
+    }
+
     /// <summary>The action id the view carries out: it opens the event where it lives.</summary>
     public const string OpenId = "open";
 

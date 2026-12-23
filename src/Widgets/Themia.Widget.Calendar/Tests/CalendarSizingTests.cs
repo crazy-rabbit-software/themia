@@ -90,18 +90,19 @@ public sealed class CalendarSizingTests
     public void S11543_S14502_a_day_is_its_band_line_over_its_hours_and_its_hours_what_the_card_holds()
     {
         // A new one's eight hours at their optimal (30) under its band row; [S-14810] [S-15671] the hours shown after are every
-        // one its timeline reaches, the last cut by the card's foot, 4..24 (a day's).
+        // whole one its timeline holds, 1..24 (a day's).
         var config = new CalendarDayConfig { Style = DayStyle.Timeline };
         // [S-20230] Under the head (30).
         Assert.Equal(30 + 30 + (8 * 30), Of(config).Natural.Height); // [S-15789] the band's row an hour's size
         var grid = Themia.Core.Widgets.ItemGrid.Default();
-        Assert.Equal((1, 8, 9, 24), (CalendarSizing.HoursIn(10, grid), CalendarSizing.HoursIn(240, grid), CalendarSizing.HoursIn(269, grid), CalendarSizing.HoursIn(2000, grid)));
+        Assert.Equal((1, 8, 9, 24), (CalendarSizing.HoursIn(10, grid), CalendarSizing.HoursIn(240, grid), CalendarSizing.HoursIn(270, grid), CalendarSizing.HoursIn(2000, grid)));
+        Assert.Equal(8, CalendarSizing.HoursIn(269, grid)); // [S-20822] whole hours only
         Assert.Equal(new DayBandFit(0, 0, false), CalendarSizing.DayBand(0));
         Assert.Equal(new DayBandFit(1, CalendarFit.DayBar, true), CalendarSizing.DayBand(3));
     }
 
     [Fact]
-    public void S15671_the_days_hours_are_rows_of_one_size_from_its_band_row_to_the_foot_the_last_cut()
+    public void S15671_S20822_the_days_hours_are_whole_rows_alike_sharing_the_room_from_the_band_row_to_the_foot()
     {
         var grid = Themia.Core.Widgets.ItemGrid.Default();
 
@@ -110,15 +111,14 @@ public sealed class CalendarSizingTests
         Assert.Equal(30, CalendarSizing.DayBandRow(CalendarSizing.DayBand(2), grid));
         Assert.Equal(0, CalendarSizing.DayBandRow(CalendarSizing.DayBand(0), grid));
 
-        // 162 tall under its band row of 30: four rows of 30 and a fifth cut after 12 by the foot.
+        // 162 tall under its band row of 30: four rows share the 132, the last to the foot.
         var hours = CalendarSizing.DayHours(162 - 30, grid);
-        Assert.Equal((30.0, 5, 120.0), (hours.Pitch, hours.Shown, hours.Start(4)));
-        Assert.All(Enumerable.Range(0, 5), i => Assert.Equal(30, hours.Height(i)));
+        Assert.Equal((33.0, 4), (hours.Pitch, hours.Shown));
+        Assert.Equal(132, hours.Start(3) + hours.Height(3), 6);
 
-        // Exactly whole: no row cut, none past the foot; [S-15789] shorter: every hour it reaches, at least one, the last cut;
-        // taller than a day: 24, the room under empty.
-        Assert.Equal(4, CalendarSizing.DayHours(120, grid).Shown);
-        Assert.Equal(2, CalendarSizing.DayHours(50, grid).Shown);
+        // Exactly whole: rows of 30; shorter: at least one; taller than a day: 24 sharing it.
+        Assert.Equal((30.0, 4), (CalendarSizing.DayHours(120, grid).Pitch, CalendarSizing.DayHours(120, grid).Shown));
+        Assert.Equal(1, CalendarSizing.DayHours(50, grid).Shown);
         Assert.Equal(1, CalendarSizing.DayHours(0, grid).Shown);
         Assert.Equal(24, CalendarSizing.DayHours(900, grid).Shown);
         Assert.Equal(1, CalendarSizing.DayHours(double.NaN, grid).Shown);
@@ -201,12 +201,13 @@ public sealed class CalendarSizingTests
     }
 
     [Fact]
-    public void S17793_the_weeks_hours_run_to_the_foot_the_last_cut()
+    public void S17793_S20822_the_weeks_hours_run_to_the_foot_whole()
     {
-        // 480 beside the head: the hours from 60 to the foot, 420, are fourteen whole rows; 490 cuts a fifteenth by its foot.
+        // 480 beside the head: the hours from 60 to the foot, 420, are fourteen whole rows; 490 shares its 430 among them.
         var grid = ItemGrid.Default();
         Assert.Equal(14, CalendarSizing.DayHours(480 - CalendarSizing.WeekHoursOver, grid).Shown);
-        Assert.Equal(15, CalendarSizing.DayHours(490 - CalendarSizing.WeekHoursOver, grid).Shown);
+        Assert.Equal(14, CalendarSizing.DayHours(490 - CalendarSizing.WeekHoursOver, grid).Shown);
+        Assert.Equal(15, CalendarSizing.DayHours(510 - CalendarSizing.WeekHoursOver, grid).Shown);
     }
 
     [Fact]

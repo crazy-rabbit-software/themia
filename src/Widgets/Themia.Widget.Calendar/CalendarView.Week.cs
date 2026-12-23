@@ -41,7 +41,7 @@ internal sealed partial class CalendarView
         var zone = TimeZoneInfo.Local;
         var showColors = ShowColors;
 
-        if (_config is CalendarStripConfig)
+        if (_shape.Face == CalendarFaceKind.Strip)
         {
             DrawWeekMarks(width, height, start, days);
             return;
@@ -52,7 +52,8 @@ internal sealed partial class CalendarView
         // [S-11546] Titles in the columns: the heads, the band's one line, the hours under it.
         // [S-17793] The hours' labels hold the card's inset and their column at the left; the days share the rest to the
         // card's right edge (WR-3: the grid stood 12 short of it), the hours run to its foot, the last cut (WR-4).
-        var gutter = CalendarSizing.WeekGutter;
+        // [S-20824] In a narrow card the labels are "07" and the days fewer, from today on.
+        var gutter = _area.IsMeasured ? CalendarForms.WeekGutter(width) : CalendarSizing.WeekGutter;
         var columnWidth = Math.Max(0, (width - gutter) / days);
         var labels = CalendarFit.Weekdays(columnWidth);
         var bars = CalendarFit.Bars(Events, Birthdays, start, days, zone, singleTimed: false);
@@ -123,7 +124,7 @@ internal sealed partial class CalendarView
             SetRow(band, 1);
             SetRowSpan(band, bandLines);
             SetColumn(band, first);
-            SetColumnSpan(band, 7);
+            SetColumnSpan(band, days);
             grid.Children.Add(band);
         }
 
@@ -140,7 +141,7 @@ internal sealed partial class CalendarView
             grid.Children.Add(chip);
         }
 
-        DrawWeekTimeline(grid, body, start, timedByDay, bars, bandLines, bodyHeight, columnWidth, showColors);
+        DrawWeekTimeline(grid, body, start, timedByDay, bars, bandLines, bodyHeight, columnWidth, gutter, showColors);
 
         _content.Children.Add(grid);
     }
@@ -193,7 +194,7 @@ internal sealed partial class CalendarView
             // [S-15795] The day's head is its item's top: the inset over its words is the head's own padding, so its fill (the
             // chosen day's) starts at the card's top edge with its item (WR-1), no longer the inset under it.
             var column = new StackPanel();
-            var header = WeekHeader(day, day == today, labels == WeekdayLabel.None ? WeekdayLabel.Narrow : labels);
+            var header = WeekHeader(day, day == today, labels == WeekdayLabel.None ? WeekdayLabel.Narrow : labels, columns.Min());
             header.Padding = new Thickness(0, FamilySpace.Inset, 0, FamilySpace.S1);
             header.CornerRadius = Family.Radius;
             if (day == chosen)
@@ -224,6 +225,13 @@ internal sealed partial class CalendarView
 
         _content.Children.Add(grid);
 
+        // [S-20824] A card with no whole row under the strip is the strip alone.
+        if (_area.IsMeasured && under + LayoutMath.Tolerance < ItemSize.Optimal(FamilyShape.Row1, cells))
+        {
+            HideAgenda();
+            return;
+        }
+
         // The rows' room over them in the rows' host (the view's second row; the list stands the inset over its top).
         var top = band + FamilySpace.ContentTop;
         var items = byDay[chosen.DayNumber - start.DayNumber];
@@ -252,7 +260,7 @@ internal sealed partial class CalendarView
         _agendaItems.Clear();
         foreach (var item in items)
         {
-            var row = AgendaSpec.DayRow(item, day, now, mark);
+            var row = AgendaSpec.In(AgendaSpec.DayRow(item, day, now, mark), area.Width);
             _agendaItems[row.Id] = item;
             rows.Add(row);
         }
@@ -341,7 +349,7 @@ internal sealed partial class CalendarView
     }
 
     /// <summary>A column's head: the weekday (as much as fits) over the day number, today in the accent disc.</summary>
-    private static Border WeekHeader(DateOnly day, bool isToday, WeekdayLabel label)
+    private static Border WeekHeader(DateOnly day, bool isToday, WeekdayLabel label, double column = double.PositiveInfinity)
     {
         var header = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
 
@@ -356,13 +364,27 @@ internal sealed partial class CalendarView
         var number = Family.Text(FamilyType.BodyStrong, isToday ? ColourRole.TextOnAccent : ColourRole.TextPrimary, LocaleFormat.Digits(Strings.Current, day.Day.ToString(CultureInfo.InvariantCulture)));
         number.HorizontalAlignment = HorizontalAlignment.Center;
         number.TextTrimming = TextTrimming.None;
+
+        // [S-20824] In a narrow column the number is as large as its two figures fit.
+        var step = FamilyType.BodyStrong;
+        var padding = MonthLayouts.PadOf(column, 2 * MonthLayouts.FigureAdvance * ScaleFloor.Text);
+        var size = Math.Min(step.FontSize, (column - (2 * padding)) / (2 * MonthLayouts.FigureAdvance));
+        var line = Math.Min(step.LineHeight, column);
+        if (size < step.FontSize)
+        {
+            Family.Step(number, step with { FontSize = size, LineHeight = line });
+        }
+
         FrameworkElement face = number;
         if (isToday)
         {
-            face = TodayPill(number, FamilyType.BodyStrong.LineHeight);
+            face = TodayPill(number, line, size < step.FontSize ? column : double.PositiveInfinity, padding);
             face.HorizontalAlignment = HorizontalAlignment.Center;
         }
 
+        // The line round the smaller number stays the week's, so the marks under every head stand alike.
+        var rest = (step.LineHeight - line) / 2;
+        face.Margin = new Thickness(face.Margin.Left, rest, face.Margin.Right, rest);
         header.Children.Add(face);
         return new Border { Child = header, Padding = new Thickness(0, 0, 0, FamilySpace.S1), Background = Family.Brush(ColourRole.Clear) };
     }
@@ -371,7 +393,7 @@ internal sealed partial class CalendarView
     /// [S-2704] / [S-2705] [S-11546] The week with titles: an hour grid of the config's hours, the week's timed events
     /// placed on it in side-by-side lanes where they overlap ([S-573]).
     /// </summary>
-    private void DrawWeekTimeline(Grid grid, int body, DateOnly start, List<CalendarEvent>[] timedByDay, IReadOnlyList<LaneItem> bars, int bandLines, double height, double columnWidth, bool showColors)
+    private void DrawWeekTimeline(Grid grid, int body, DateOnly start, List<CalendarEvent>[] timedByDay, IReadOnlyList<LaneItem> bars, int bandLines, double height, double columnWidth, double gutter, bool showColors)
     {
         var zone = TimeZoneInfo.Local;
         var today = Today;
@@ -399,7 +421,7 @@ internal sealed partial class CalendarView
         var rows = new StackPanel { VerticalAlignment = VerticalAlignment.Top };
         for (var i = 0; i < window.Count; i++)
         {
-            rows.Children.Add(HourRow(window.First + i, hours.Height(i), HourLabelWidth, long_: true, rule: true));
+            rows.Children.Add(HourRow(window.First + i, hours.Height(i), gutter - FamilySpace.Inset, long_: gutter >= CalendarSizing.WeekGutter, rule: true));
         }
 
         SetRow(rows, body);
