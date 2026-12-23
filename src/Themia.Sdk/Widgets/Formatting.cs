@@ -55,6 +55,28 @@ public static class Formatting
     public static string Rate(Locale locale, double bytesPerSecond)
         => Strings.Format(locale, Str.WidgetsB_Units_PerSecond, ("value", Bytes(locale, bytesPerSecond)));
 
+    /// <summary>
+    /// [S-21385] A part of a whole in the whole's one unit, for a line that writes the unit once ("2.2 of 8 GB", "0.2 of 16 GB"):
+    /// the part's figure alone and the whole with its unit. One decimal under 10, none from 10; the whole drops a decimal
+    /// that says nothing ("8 GB"), the part keeps it, so a live figure does not change its length as it passes a round one.
+    /// A part that is something never reads "0".
+    /// </summary>
+    public static (string Part, string Whole) BytesOf(Locale locale, double part, double whole)
+    {
+        var unit = 0;
+        var size = double.IsFinite(whole) && whole > 0 ? whole : 0;
+        var scale = 1.0;
+        while (size / scale >= 1024 && unit < ByteUnits.Length - 1)
+        {
+            scale *= 1024;
+            unit++;
+        }
+
+        var all = Math.Round(size / scale, 1, MidpointRounding.AwayFromZero);
+        var some = double.IsFinite(part) && part > 0 ? Math.Max(0.1, Math.Round(part / scale, 1, MidpointRounding.AwayFromZero)) : 0;
+        return (LocaleFormat.Number(locale, some, some is 0 or >= 10 ? 0 : 1), Unit(locale, unit, LocaleFormat.Number(locale, all, all >= 10 || all == Math.Floor(all) ? 0 : 1)));
+    }
+
     private static string Unit(Locale locale, int unit, string value)
         => Strings.Format(locale, ByteUnits[unit], ("value", value));
 

@@ -5376,6 +5376,9 @@ Ported from `widgets/system/{gpu,mixer,screentime}` on `main`. Owning files:
   adapters that are gone and stop at the first gap, while DXGI hands over the LUID the counters are
   filed under. One sampler is shared by every GPU widget: opened by the first, closed by the last,
   sampled on the pool, single-flight, read by the hub once per due tick ([S-2501], [S-2507]).
+- **[S-21385]** **A part of a whole is written in the whole's unit**, once (`Formatting.BytesOf`): "2.2 of 8 GB", "0.2 of 16 GB",
+  one decimal under 10 and none from 10, the whole without a decimal that says nothing; a part that is something never reads
+  "0". The words round the two are the widget's. Tests `FormattingTests.S21385_`.
 - [S-432], [S-433], [S-436], [S-6320], [S-6321]: moved with the GPU widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Gpu/`).
 - **[S-434]** A counter instance belongs to the adapter whose `luid_...` token it carries, found
   anywhere in the name (engine instances start with `pid_...`, which the original's "starts with"
