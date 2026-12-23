@@ -17319,6 +17319,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
   Icon only is offered where the picture says enough (people, files). A glyph stands as itself, no disc.
 - **[S-21605]** **A graph under a list** (`ItemList.Graph`, `ItemLayout.GraphRoom`): a List in one column whose items all stand whole, with 80 or more
   left under the last; at most 170, at the card's foot, edge to edge.
+- **[S-22481]** **The key of a graph of two values** (`ListGraphKey`, given to `ListGraph.Say`): its line reads "■ Read ■ Write", an 8 square in each
+  series' own shade ([S-20103]) before its word, then the span, the peak at the right. The key stands whole beside the whole peak or the line
+  says its words without it ("Read and write, 1 hour"). A graph of one value has no key. Test `ListItemTests.S22481_`.
 - **[S-21606]** **A table's columns** (`ItemTable.Choose`, `ItemField`): in the kind's order of importance each stands only where its longest value and its
   title fit whole beside those before it; one too wide is skipped, never cut; only the name is cut. No people's initials lead: 16 cannot hold them. The room left is shared between the columns,
   the last on the right inset. Numbers, dates and phone numbers stand right with their titles. The name is Body, every other cell Caption on
