@@ -43,18 +43,18 @@ public sealed class MusicFormsTests
             for (var height = 20; height <= 800; height += height < 240 ? 20 : 80)
             {
                 var place = MusicForms.Fit(style, shown, width, height);
-                if (place.Spec.Item != ItemBase.Row || PictureLayout.Lay(place.Spec, width, height).Item is not { } room)
+                if (place.Spec.Item != ItemBase.Row || place.Spec.ItemFit is { Listed: true } || PictureLayout.Lay(place.Spec, width, height).Item is not { } room)
                 {
                     continue;
                 }
 
                 var at = place.Spec.ItemFit;
                 var (across, down) = at is { } box ? (box.Width, box.Height) : (room.Width, room.Height);
-                var fit = RowForms.Fit(Sample(place.Parts), at is { Whole: true } ? 1000 : across, down);
+                var fit = RowForms.Fit(Sample(place.Parts), across, down);
                 var drawn = fit.Scale * (at?.Scale ?? 1);
                 var rest = fit.Across && place.Spec.Controls > 0 ? FamilySpace.S3 + ItemControls.SlotWidth(place.Spec.Controls) : 0;
                 if (drawn * 14 < ScaleFloor.Text - 0.05 || (!fit.Wraps && fit.Scale * (102 + rest) > across - (2 * FamilySpace.LeastInset)) || fit is { Title: false, Form: not RowForm.Bare }
-                    || (place.Parts.Contains(MusicPart.PlayPause) && !fit.Controls))
+                    || (place.Parts.Contains(MusicPart.PlayPause) && !fit.Controls) || (place.Parts.Contains(MusicPart.Artist) && !fit.Extras))
                 {
                     failed.Add($"{width}x{height}: {fit.Form} at {drawn:0.00}, wraps {fit.Wraps}, box {across:0}x{down:0}");
                 }
@@ -84,7 +84,7 @@ public sealed class MusicFormsTests
             Line = 36,
             Wrapped =
             [
-                new RowWrap(64, 63, 40, second ? 64 : 0, second ? 48 : 0), new RowWrap(96, 63, 40, second ? 90 : 0, second ? 32 : 0),
+                new RowWrap(64, 63, 40, second ? 62 : 0, second ? 48 : 0), new RowWrap(96, 63, 40, second ? 90 : 0, second ? 32 : 0),
                 new RowWrap(144, 102, 20, second ? 90 : 0, second ? 32 : 0), new RowWrap(192, 102, 20, second ? 160 : 0, second ? 16 : 0),
             ],
         };
@@ -182,23 +182,17 @@ public sealed class MusicFormsTests
 
                 // Its texts and glyphs read, and it lies in its room with its cover left.
                 Assert.True(place.Scale * FamilyType.Body.FontSize >= ScaleFloor.Text - 1e-3, $"{box}: {place.Scale}");
-                Assert.True(place.Spec.Controls == 0 || place.Scale * (place.Spec.Item == ItemBase.Thin ? ItemControls.Square : ItemControls.SlotSquare) / 2 >= ScaleFloor.Glyph - 1e-3, $"{box}: {place.Scale}");
+                Assert.True(place.Spec.Controls == 0 || place.Scale * (place.Spec.Item == ItemBase.Thin ? ItemControls.Square / 2 : FamilyShape.Icon) >= ScaleFloor.Glyph - 1e-3, $"{box}: {place.Scale}");
                 var lay = PictureLayout.Lay(place.Spec, w * Step, h * Step);
                 Assert.True(fit.Width * fit.Scale <= lay.Item!.Value.Width + 1e-3 && fit.Height * fit.Scale <= lay.Item.Value.Height + 1e-3, $"{box}: over its room");
                 Assert.Equal(shown.Contains(MusicPart.Cover), lay.Picture.Width * lay.Picture.Height > 1);
 
-                // A stack's box is too narrow for the row's own line, which would put the buttons beside a cut title.
-                if (double.IsFinite(fit.Width) && fit.Height > 60 && place.Parts.Contains(MusicPart.Title) && place.Spec.Controls == 3)
-                {
-                    var stack = FamilySpace.Within(fit.Height);
-                    Assert.True(FamilySpace.Within(fit.Width) / (RowForms.NameLeast + FamilySpace.S3 + ItemControls.SlotWidth(3)) < stack / (stack + FamilySpace.S3), $"{box}: the row's line takes the stack");
-                }
-
                 // What stands on the title's line leaves it an ordinary title whole.
-                var stacked = double.IsFinite(fit.Width) && fit.Height > 60;
-                var beside = stacked ? 0 : (place.Spec.Controls > 0 ? FamilySpace.S3 + (place.Spec.Item == ItemBase.Thin ? ItemControls.Width(place.Spec.Controls) : ItemControls.SlotWidth(place.Spec.Controls)) : 0)
+                var stacked = !fit.Listed && place.Spec.Item == ItemBase.Row && place.Spec.Controls > 0;
+                var beside = (place.Spec.Controls > 0 ? FamilySpace.S3 + (place.Spec.Item == ItemBase.Thin ? ItemControls.Width(place.Spec.Controls) : ItemControls.SlotWidth(place.Spec.Controls)) : 0)
                     + (place.Spec.Shape.End ? FamilySpace.S3 + MusicFace.ValueWidth(MusicFace.WidestTemplate, place.Parts) : 0);
-                Assert.True(!place.Parts.Contains(MusicPart.Title) || (FamilySpace.Within(fit.Width) * fit.Scale / place.Scale) - beside >= title - 1e-3, $"{box}: the title is cut");
+                // A stack's title wraps: S20879_the_row_draws_the_title_whole_in_the_room_the_card_gives_it.
+                Assert.True(stacked || !place.Parts.Contains(MusicPart.Title) || (FamilySpace.Within(fit.Width) * fit.Scale / place.Scale) - beside >= title - 1e-3, $"{box}: the title is cut");
             }
         }
     }

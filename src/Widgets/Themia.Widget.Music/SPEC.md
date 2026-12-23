@@ -90,8 +90,9 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   parts in the same box. A title that would not be whole is left out: the cover alone, never a stub. The times show from
   the row's own size up. Tests `MusicFormsTests.S20879_` (every box from 20 to 800, every setting of the parts).
 - **[S-20880]** **The item is drawn as the form says** (root [S-20884], `PictureSpec.ItemFit`): its box at scale 1 and one scale,
-  so nothing playing, a long name or no artist stands like any other track; an empty second line keeps its room. A line with a
-  progress or buttons is stated `Whole`; a stack is not stated, the lone row lays it in the room it is given. Tests
+  so nothing playing, a long name or no artist stands like any other track; an empty second line keeps its room. A line is
+  drawn as a list draws it (`Listed`), every part of its set on it and a long name cut, so none is left out for a larger title;
+  a stack is the lone row's, asked for in a box it is whole in at its own size; a title alone is the lone row's own. Tests
   `MusicFormsTests.S20879_the_row_draws_the_title_whole_in_the_room_the_card_gives_it`.
 - **[S-20881]** **Parts switched off** keep to the same forms with the card in place of the cover: no cover is drawn, and no
   button stands without a name the user shows. The smallest forms: a title (with or without buttons) its first two words'
