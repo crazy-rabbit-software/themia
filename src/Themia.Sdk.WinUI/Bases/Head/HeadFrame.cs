@@ -52,8 +52,6 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
 
         RowDefinitions.Add(_first);
         RowDefinitions.Add(_second);
-        Body.RowDefinitions.Add(_over);
-        Body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Children.Add(Body);
         Children.Add(Head);
         _roll = new HeadRoll(this, held);
@@ -67,7 +65,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
     /// <summary>The head: its title, parts, search and overview are the kind's to fill.</summary>
     public HeadView Head { get; } = new();
 
-    /// <summary>Everything beside the head.</summary>
+    /// <summary>Everything beside the head; its rows and columns are the kind's own, a block over a list stands outside it (<see cref="Block"/>).</summary>
     public Grid Body { get; } = new();
 
     /// <summary>[S-20160] Rolled up and at rest: the body is not drawn.</summary>
@@ -84,7 +82,6 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
     /// <summary>A part of the body: the kind's list, its editor, its grid.</summary>
     public void Add(FrameworkElement part)
     {
-        SetRow(part, 1);
         Body.Children.Add(part);
     }
 
@@ -99,14 +96,15 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         {
             if (_block is not null)
             {
-                Body.Children.Remove(_block);
+                Children.Remove(_block);
             }
 
             _block = block;
             if (block is not null)
             {
                 block.VerticalAlignment = VerticalAlignment.Top;
-                Body.Children.Add(block);
+                SetRow(block, GetRow(Body));
+                Children.Add(block);
             }
         }
 
@@ -114,7 +112,6 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         Refit();
     }
 
-    private readonly RowDefinition _over = new() { Height = new GridLength(0) };
     private FrameworkElement? _block;
     private double _blockTall;
 
@@ -330,6 +327,11 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         (_first.Height, _second.Height) = foot ? (new GridLength(1, GridUnitType.Star), GridLength.Auto) : (GridLength.Auto, new GridLength(1, GridUnitType.Star));
         SetRow(Head, foot ? 1 : 0);
         SetRow(Body, foot ? 0 : 1);
+        if (_block is { } block)
+        {
+            SetRow(block, foot ? 0 : 1);
+        }
+
         Head.AtFoot = foot;
         Stand();
     }

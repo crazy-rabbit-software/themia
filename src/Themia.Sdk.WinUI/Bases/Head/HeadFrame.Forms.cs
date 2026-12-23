@@ -95,15 +95,14 @@ public sealed partial class HeadFrame
         var stands = _block is not null && _card.IsMeasured && _messages.Count == 0 && _form != HeadForm.Headline
             && HeadLayout.Block(Under.Height - Margin.Top, _blockTall + BlockGap, _least?.Invoke().Height ?? 0) > 0;
         _blockRoom = stands ? _blockTall + BlockGap : 0;
-        if (_over.Height.Value != _blockRoom)
+        if (Body.Margin.Top != _blockRoom)
         {
-            _over.Height = new GridLength(_blockRoom);
+            Body.Margin = new Thickness(0, _blockRoom, 0, 0);
         }
 
         if (_block is { } block)
         {
             block.Height = _blockTall;
-            Show(block, stands);
         }
     }
 
@@ -154,6 +153,11 @@ public sealed partial class HeadFrame
         _alone = _form == HeadForm.Headline && _host is not null && _messages.Count == 0;
         Show(Head, bar);
         Show(Body, !_alone && !_roll.BodyHidden);
+        if (_block is { } block)
+        {
+            Show(block, _blockRoom > 0 && Body.Visibility == Visibility.Visible);
+        }
+
         if (_alone)
         {
             BuildHeadline();
