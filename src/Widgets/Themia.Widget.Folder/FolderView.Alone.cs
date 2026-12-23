@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Themia.App.Services.Files;
 using Themia.App.Shell;
-using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
@@ -13,8 +12,8 @@ using Themia.Widget.Folder;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-20842] The forms a small card takes: the head giving way to the files, and the list as one item
-/// (<see cref="ItemFace"/>) where the card holds none of them.
+/// [S-20842] The forms a small card takes: the files' icons in one line with the list's name ([S-20849]), and the list as one item
+/// (<see cref="ItemFace"/>) where the card holds neither.
 /// </summary>
 internal partial class FolderView
 {
@@ -24,8 +23,8 @@ internal partial class FolderView
     /// <summary>[S-20842] [S-20841] The form of the card's size: the whole list while the head is all of it, or opens again.</summary>
     private FolderForm FormNow()
     {
-        var form = FolderLayout.FormOf(_area, _config);
-        return _hold.Holds(_config.Head, room: form <= FolderForm.Titled) ? FolderForm.Whole : form;
+        var form = FolderLayout.FormOf(_card, _config);
+        return _hold.Holds(_config.Head, room: FolderForms.HasBar(form)) ? FolderForm.Whole : form;
     }
 
     /// <summary>Stand the head as the config has it, or not at all while the card's content needs its room; a search it held is let go with it.</summary>
@@ -49,20 +48,34 @@ internal partial class FolderView
         _frame.Show(hidden);
     }
 
-    /// <summary>Whether the list is drawn as one item now.</summary>
-    private bool IsAlone => _plan is { Form: FolderForm.Alone };
+    /// <summary>Whether the list is drawn as one item or one line now, not as files of their own.</summary>
+    private bool IsAlone => _plan is { Form: FolderForm.Alone or FolderForm.Strip };
 
-    /// <summary>Show the list as one item, or the list again (<paramref name="alone"/> false).</summary>
+    private MarksView? _strip;
+
+    /// <summary>Show the list as one item or one line, or the list again (<paramref name="alone"/> false).</summary>
     private void ShowAlone(bool alone)
     {
+        var strip = alone && _plan is { Form: FolderForm.Strip };
         _frame.Visibility = alone ? Visibility.Collapsed : Visibility.Visible;
+        if (_strip is not null)
+        {
+            _strip.Visibility = strip ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        if (_face is not null)
+        {
+            _face.Visibility = alone && !strip ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        if (strip)
+        {
+            ShowStrip();
+            return;
+        }
+
         if (!alone)
         {
-            if (_face is not null)
-            {
-                _face.Visibility = Visibility.Collapsed;
-            }
-
             return;
         }
 
@@ -71,32 +84,32 @@ internal partial class FolderView
             _face = new ItemFace(_widgetHost);
             _face.List.Arrangement = ItemStyle.List;
             _face.List.Alone = true;
-            _face.List.Lead = (_, side) => _headline is { } entry ? HeadlineIcon(entry, side) : null;
+            _face.List.Lead = (_, side) => _source.Headline is { } entry ? HeadlineIcon(entry, side) : null;
             Children.Add(_face);
         }
 
-        _face.Visibility = Visibility.Visible;
-        _headline = _source.Headline;
-        var newest = _headline is { IsDirectory: false } file;
-
-        // The newest file's icon says more than the first letters of its name: a card too narrow for those has the icon alone.
-        // A click on the newest file opens it; a list's own is the card's ([S-2031]).
-        _face.List.Opened = newest && _headline is { } opens ? _ => _source.Open(opens) : null;
-        var item = newest && _headline is { } shown
-            ? new Item(shown.FullPath, _area.Width < OneSize.BarLeast ? string.Empty : FileNamesDisplay(shown), new ItemLead(Glyphs.File, Key: shown.FullPath))
-            : new Item(
-                "list",
-                _source.Title,
-                new ItemLead(_headline is null ? Glyphs.Search : Glyphs.Folder, Key: _headline?.FullPath),
-                End: ItemEnd.Reading(LocaleFormat.Integer(_total), string.Empty));
-        _face.Show(item, new ItemDraw([], default));
+        _face.Show(
+            new Item("list", _source.Title, new ItemLead(_source.Glyph, Key: _source.Headline?.FullPath), End: ItemEnd.Reading(_source.Count(_total), string.Empty)),
+            new ItemDraw([], default));
         _face.Size(_area);
     }
 
-    /// <summary>What the one item's picture is of: the folder, the newest file; null for a list that is neither.</summary>
-    private FolderEntry? _headline;
+    /// <summary>[S-20849] The list's name, as many of its files' icons as the line holds, and how many files there are.</summary>
+    private void ShowStrip()
+    {
+        if (_strip is null)
+        {
+            // The view stands the card's inset under its top edge; one line stands in the middle of all of it.
+            Children.Add(_strip = new MarksView { Margin = new Thickness(0, -FamilySpace.Inset, 0, 0) });
+        }
 
-    /// <summary>Its icon, large enough for a card that draws the item several times its size.</summary>
+        var files = _shown;
+        _strip.Open = i => OpenEntry(files[i]);
+        _strip.Show([.. files.Select(FileNamesDisplay)], i => OverviewIcon(files[i], FamilyShape.Icon), string.Join('|', files.Take(RenderCap).Select(f => f.FullPath)));
+        _strip.Strip(_source.Title, _source.Count(_total), _area.Width, _area.Height + FamilySpace.Inset);
+    }
+
+    /// <summary>The folder's icon, large enough for a card that draws the item several times its size.</summary>
     private IconSlot HeadlineIcon(FolderEntry entry, double side)
     {
         var icon = IconBox(entry, side);

@@ -46,8 +46,14 @@ internal abstract partial class FileListSource(IWidgetHost host)
     /// <summary>What the head says beside the title, and its tooltip; null for nothing.</summary>
     public virtual (string Text, string Tip)? Note => null;
 
-    /// <summary>[S-20842] What a card too small for one file shows the picture of: the folder itself, the newest recent file; null for a list that is neither, which shows its glyph.</summary>
+    /// <summary>[S-20842] What a card too small for one file shows the picture of: the folder itself; null for a list that is none, which shows its glyph.</summary>
     public virtual FolderEntry? Headline => null;
+
+    /// <summary>[S-20842] The glyph such a list shows there.</summary>
+    public virtual string Glyph => Glyphs.Folder;
+
+    /// <summary>[S-20842] How many files such a card says the list has: <paramref name="total"/>, and that there are more where the list stopped.</summary>
+    public virtual string Count(int total) => LocaleFormat.Integer(total);
 
     /// <summary>What a list without a file says: a folder's sentence, or the source's own.</summary>
     public virtual string Nothing => Str.WidgetsB_Folder_Status_Empty.Text();

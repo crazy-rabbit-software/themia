@@ -6,6 +6,7 @@ using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
@@ -32,7 +33,7 @@ namespace Themia.App.Widgets;
 /// </para>
 /// </summary>
 internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwnsDrags, IWidgetSurfaceAware,
-    IWidgetSizeAware, IWidgetKeys, IWidgetContextActions, IWidgetGroundAware
+    IWidgetSizeAware, IWidgetKeys, IWidgetContextActions, IWidgetGroundAware, IWidgetInset
 {
     /// <inheritdoc />
     public CardOpen? Opens => _source.Opens;
@@ -120,13 +121,30 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
     }
 
     /// <inheritdoc />
-    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+    public void ApplyGround(WidgetGround ground)
+    {
+        _frame.Ground = ground;
+        if (_bare != (ground == WidgetGround.Transparent))
+        {
+            _bare = !_bare;
+            Lay();
+        }
+    }
+
+    /// <summary>[S-20851] Whether the card draws nothing under the list now (Transparent).</summary>
+    private bool _bare;
+
+    /// <summary>
+    /// [S-20851] The view takes back no inset of a Transparent card itself: its rows do (<see cref="PlanNow"/>), its icon cells start on the
+    /// card's edge and have none.
+    /// </summary>
+    public ContentInset Inset => ContentInset.None;
 
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as FileListConfig ?? _config;
 
-        StandHead(_plan is null || _plan.Form <= FolderForm.Titled);
+        StandHead(_plan is null || FolderForms.HasBar(_plan.Form));
 
         if (_source.Apply(_config))
         {

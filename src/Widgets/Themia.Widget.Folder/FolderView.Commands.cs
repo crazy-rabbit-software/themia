@@ -232,6 +232,16 @@ internal partial class FolderView
         CancelRename();
 
         var shown = FileNames.Display(visual.Entry.Name, visual.Entry.IsDirectory, _config.Extensions);
+        if (_plan is { } plan && FolderForms.IsMarks(plan.Form))
+        {
+            if (takeKeys)
+            {
+                RenameBeside(visual, shown);
+            }
+
+            return;
+        }
+
         var box = new InlineBox(visual.Name, shown) { IsSpellCheckEnabled = false };
 
         _renaming = new RenameSession(visual, box);
@@ -265,10 +275,7 @@ internal partial class FolderView
             }
 
             box.Focus(FocusState.Programmatic);
-
-            // The stem selected, the extension left alone, as Explorer selects it.
-            var dot = visual.Entry.IsDirectory ? -1 : shown.LastIndexOf('.');
-            box.Select(0, dot > 0 ? dot : shown.Length);
+            box.Select(0, Stem(visual.Entry, shown));
         };
     }
 
@@ -280,9 +287,53 @@ internal partial class FolderView
         }
 
         _renaming = null;
-        var entry = session.Visual.Entry;
-        var name = FileNames.FromEdited(entry.Name, session.Box.Text, entry.IsDirectory, _config.Extensions);
+        var typed = session.Box.Text;
         EndRename(session);
+        Rename(session.Visual, typed);
+    }
+
+    /// <summary>[S-20842] Where the files are icons without names there is no name to stand a box in: it opens beside the icon, with the same keys.</summary>
+    private void RenameBeside(ItemVisual visual, string shown)
+    {
+        var words = Family.Text(FamilyType.Body, text: shown);
+        var box = new InlineBox(words, shown) { IsSpellCheckEnabled = false };
+        var flyout = new Flyout { Content = new Grid { MinWidth = FolderColumns.NameMinWidth, Children = { words } }, ShouldConstrainToRootBounds = false };
+        box.StandIn();
+        var kept = true;
+        flyout.Opened += (_, _) =>
+        {
+            _surface?.RequestTextInput(true);
+            box.TakeKeys();
+            box.Select(0, Stem(visual.Entry, shown));
+        };
+        flyout.Closed += (_, _) =>
+        {
+            _surface?.RequestTextInput(false);
+            if (kept && !_detached)
+            {
+                Rename(visual, box.Text);
+            }
+        };
+        box.KeyDown += (_, args) =>
+        {
+            if (args.Key is Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Escape)
+            {
+                args.Handled = true;
+                kept = args.Key == Windows.System.VirtualKey.Enter;
+                flyout.Hide();
+            }
+        };
+        flyout.ShowAt(visual.Root);
+    }
+
+    /// <summary>What a rename selects: the stem, the extension left alone, as Explorer does.</summary>
+    private static int Stem(FolderEntry entry, string shown)
+        => !entry.IsDirectory && shown.LastIndexOf('.') is var dot and > 0 ? dot : shown.Length;
+
+    private void Rename(ItemVisual visual, string typed)
+    {
+        var entry = visual.Entry;
+        var name = FileNames.FromEdited(entry.Name, typed, entry.IsDirectory, _config.Extensions);
 
         if (string.Equals(name, entry.Name, StringComparison.Ordinal))
         {
@@ -293,7 +344,7 @@ internal partial class FolderView
 
         if (problem != FileNameProblem.None)
         {
-            ShowNote(session.Visual.Root, FileNames.Message(problem));
+            ShowNote(visual.Root, FileNames.Message(problem));
             return;
         }
 

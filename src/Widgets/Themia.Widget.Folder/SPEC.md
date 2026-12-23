@@ -86,13 +86,19 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   small card leaves out is [S-20842] and [S-20843]; the path at Expanded × Expanded, the columns that fit, the 48 cells and the list's date
   from 180 are gone (`FolderColumns.Fit` with them).
 - **[S-20842]** **A small folder, recent files or file query** (`FolderForms`, root [S-20840]), the richest first: everything the config
-  stands over the items and the items; the title bar and the items (the path row and the column titles gone); the items alone, at least one
-  whole; in a narrow tall card the files' icons in cells of 30, at least four of them; else the list as one item (`ItemFace`): a folder its
-  icon, name and count, recent files the newest file's icon and name (its icon alone under 96 across; a click opens it), a file query its
-  glyph, words and count. Rows and cells keep their size at every one. Tests `FolderFormsTests.S20842_`.
-- **[S-20843]** **Columns and the date leave a narrow card** in one order (`FolderColumns.Leaves`): item count, git, cloud, date modified,
-  size, type, folder; the name stays, and none is hidden while the name has its 120. A List's date leaves where the name would have
+  stands over the files, and the files; without the column titles; without the path too. A band comes in only where two whole rows (two
+  cells) stand under it, one band at a time, so a card made taller never shows fewer files. Then the title bar and the files' icons without
+  names (root [S-20849]: a Grid without room for two named cells); those icons alone in a narrow tall card, or in one line with the list's
+  name and count; else the list as one item (`ItemFace`), the same three things in every kind: its picture (a folder its icon,
+  the others their kind's glyph), its name and how many files it has, "8+" where a query stopped at its bound (`FileListSource.Count`).
+  A file's name stands only under the list's, or where the user has hidden the title bar. Rows and cells keep their size at every one. Where
+  files are icons without names a rename opens its box beside the icon. Tests `FolderFormsTests.S20842_`.
+- **[S-20843]** **Columns and the date leave a narrow card** in one order (`FolderColumns.Leaves`): item count, git, cloud, type (the
+  icon says it), size, date modified, folder; the name stays, and none is hidden while the name has its 120. A List's date leaves where the name would have
   less. The user's own choice of columns is untouched. Tests `FolderFormsTests.S20843_`.
+  A table whose name has more than 240 writes its types out, up to 180 (`FolderColumns.Widths`).
+- **[S-20851]** **A Transparent file list keeps its cells in the card**: only rows run their inset past its edges, so their words line up with the
+  card's; a Grid's cells, icons without names and a list drawn as one item have no such inset and stay inside, the first on the edge.
 - **[S-14102]** **The folder's rows reach its foot** ([S-14500]): in the list and the table the path and
   the titles are bands of whole cells under the head (`FolderLayout.CrumbBand`, `HeaderBand`,
   `Over`), the rows run from right under them to the card's foot edge, as many as the room holds at their optimal,

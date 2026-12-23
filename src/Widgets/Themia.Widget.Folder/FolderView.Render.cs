@@ -51,7 +51,11 @@ internal partial class FolderView
     private KitStatePanel _status = null!;
     private ScrollFade? _fade;
 
+    /// <summary>What the list is laid in: the card, and on a Transparent one its rows' own insets beside it ([S-20851]).</summary>
     private WidgetArea _area;
+
+    /// <summary>The card's box under its top inset.</summary>
+    private WidgetArea _card;
     private FolderPlan? _plan;
     private string _itemsKey = string.Empty;
     private IReadOnlyList<FolderEntry> _shown = [];
@@ -204,6 +208,7 @@ internal partial class FolderView
     /// <inheritdoc />
     public void ApplySize(WidgetArea area)
     {
+        _card = area;
         _area = area;
         Lay();
     }
@@ -227,6 +232,10 @@ internal partial class FolderView
         {
             Render();
         }
+        else if (plan.Form == FolderForm.Strip)
+        {
+            ShowStrip();
+        }
         else if (IsAlone)
         {
             _face?.Size(_area);
@@ -237,7 +246,15 @@ internal partial class FolderView
     private FolderPlan PlanNow()
     {
         var form = FormNow();
-        StandHead(form <= FolderForm.Titled);
+        StandHead(FolderForms.HasBar(form));
+
+        // [S-20851] On a Transparent card rows run their inset past its edges, so their words line up with it; cells of icons, whose
+        // first stands on the edge, and a list drawn as one item stay in it, the head then edge to edge over them.
+        var rows = _bare && form <= FolderForm.Items && form != FolderForm.TitledMarks && _config.Style != FolderStyle.Grid;
+        _area = rows ? _card with { Width = _card.Width + (2 * FamilySpace.Inset) } : _card;
+        var side = rows ? -FamilySpace.Inset : 0;
+        _frame.Margin = _frame.Margin with { Left = side, Right = side };
+        _frame.Apart = _bare && !rows;
         _frame.Size(_area);
         return _plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null, form);
     }
@@ -248,7 +265,7 @@ internal partial class FolderView
 
         // [S-16976] The table's columns are laid across the card's width: a wider card lays its rows again.
         var table = _config.Style == FolderStyle.Details ? Math.Round(_area.Width).ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
-        return $"{_config.Style}|{plan.Form == FolderForm.Alone}|{plan.Form == FolderForm.Marks}|{plan.Modified}|{string.Join(',', plan.Columns)}|{grid}|{table}";
+        return $"{_config.Style}|{(plan.Form is FolderForm.Alone or FolderForm.Strip ? plan.Form : null)}|{FolderForms.IsMarks(plan.Form)}|{plan.Modified}|{string.Join(',', plan.Columns)}|{grid}|{table}";
     }
 
     private void ApplyChrome(FolderPlan plan)
@@ -264,6 +281,7 @@ internal partial class FolderView
         // [S-6712] [S-6713] [S-14816] The items from their top to the card's foot: rows, or cells from the card's left edge,
         // touching, the last line in sight cut by the foot.
         var height = FolderLayout.ItemsHeight(_area, plan.ColumnHeader, plan.Breadcrumb, rows: true, plan.Place);
+        _items.Margin = new Thickness(plan.Start, 0, 0, 0);
         if (plan.Grid is not null)
         {
             _scroll.Padding = new Thickness(0);
@@ -498,7 +516,7 @@ internal partial class FolderView
             // Not hit-testable, not an item (no int Tag): the tile panel lays it under the tiles.
             _tail = new Border { Height = FolderRealize.SpacerHeight(_shown.Count, _visuals.Count, extent, columns), IsHitTestVisible = false };
         }
-        else if (_source.More(_total - _shown.Count) is { } more)
+        else if (plan is not null && !FolderForms.IsMarks(plan.Form) && _source.More(_total - _shown.Count) is { } more)
         {
             _tail = MoreRow(more.Text, more.Open);
         }
@@ -600,6 +618,7 @@ internal partial class FolderView
             ? new TilePanel(grid)
             : new StackPanel();
 
+        _items.Margin = new Thickness(_plan?.Start ?? 0, 0, 0, 0);
         _scrollContent.Children.Insert(0, _items);
         _fade = new ScrollFade(_scroll, _items);
     }
@@ -719,7 +738,7 @@ internal partial class FolderView
 
     /// <summary>[S-16976] The details' columns, every row's and the titles' the same: the lead, the name, each chosen column at its width.</summary>
     private IReadOnlyList<ItemColumn> TableColumns(IReadOnlyList<FolderColumn> columns)
-        => ItemTable.Cells(TableInner(), lead: true, [.. columns.Select(FolderColumns.Width)]);
+        => ItemTable.Cells(TableInner(), lead: true, FolderColumns.Widths(columns, TableInner() - FolderLayout.NameStart - columns.Sum(c => FolderColumns.Width(c) + FolderColumns.Gap)));
 
     private string CellText(FolderEntry entry, FolderColumn column, DateTimeOffset now) => column switch
     {
@@ -775,6 +794,7 @@ internal partial class FolderView
         var view = new ItemView(_widgetHost, list ? ItemDensities.Style(_config.Density) : ItemStyle.ColumnList, ItemBarAt.Value) { Divided = _plan?.Grid is null && _visuals.Count > 0 };
         view.Show(new Item("more", text, new ItemLead(open is null ? Glyphs.Info : Glyphs.OpenExternal), Muted: true), new ItemDraw([], default));
         var row = new Border { Child = view, Height = list ? _rowPitch : FolderLayout.RowHeight };
+        ToolTipService.SetToolTip(row, text);
         if (open is null)
         {
             return row;
@@ -800,7 +820,7 @@ internal partial class FolderView
     private ItemVisual BuildTile(FolderEntry entry, int index, CellGrid grid)
     {
         var icon = IconBox(entry, grid.Icon);
-        var look = _plan is { Form: FolderForm.Marks } ? new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly) : FolderLayout.Look(_config);
+        var look = _plan is { } laid && FolderForms.IsMarks(laid.Form) ? new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly) : FolderLayout.Look(_config);
         var name = Family.Text(FamilyType.Caption, ColourRole.TextPrimary, grid.Named ? FileNamesDisplay(entry) : string.Empty);
         name.TextWrapping = TextWrapping.WrapWholeWords;
         name.TextTrimming = TextTrimming.CharacterEllipsis;

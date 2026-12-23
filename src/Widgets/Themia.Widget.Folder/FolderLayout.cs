@@ -28,6 +28,7 @@ public readonly record struct FolderHeaderPlan(bool Back, bool Up, bool Sort, bo
 /// <param name="Header">The head's own parts.</param>
 /// <param name="Form">[S-20842] How the list stands in its card.</param>
 /// <param name="Place">Where the head stands in that form: hidden where it gives way.</param>
+/// <param name="Start">How far the icons without names stand from the card's left edge ([S-20849]).</param>
 public sealed record FolderPlan(
     bool Breadcrumb,
     bool ColumnHeader,
@@ -36,7 +37,8 @@ public sealed record FolderPlan(
     CellGrid? Grid,
     FolderHeaderPlan Header,
     FolderForm Form = FolderForm.Whole,
-    HeadPlace Place = HeadPlace.Top);
+    HeadPlace Place = HeadPlace.Top,
+    double Start = 0);
 
 /// <summary>
 /// [S-1323] [S-11203] Every file list's layout ([S-20250]) on the family's blocks ([S-6711], [S-6713]): rows of 28
@@ -98,13 +100,14 @@ public static class FolderLayout
 
         var stands = form ?? FormOf(area, config);
         var whole = stands == FolderForm.Whole;
-        var place = whole || stands == FolderForm.Titled ? config.Head.Place : HeadPlace.Hidden;
+        var place = FolderForms.HasBar(stands) ? config.Head.Place : HeadPlace.Hidden;
         var header = whole && config.Style == FolderStyle.Details && config.ColumnTitles;
-        var path = whole && config.StandsPath;
+        var path = (whole || stands == FolderForm.Pathed) && config.StandsPath;
+        var marks = FolderForms.IsMarks(stands);
 
         // [S-14816] The cells from the card's left edge and the items' top to the card's foot, the last line cut by it.
         var height = ItemsHeight(area, header, path, rows: true, place);
-        CellGrid? grid = stands == FolderForm.Marks ? FolderForms.Marks(area.Width, height, area.Grid())
+        CellGrid? grid = marks ? MarkForms.Cells(stands == FolderForm.TitledMarks ? area.Width - FamilySpace.Inset : area.Width, height, FolderForms.Mark(area.Grid()), area.Grid().Raster)
             : config.Style == FolderStyle.Grid ? Cells(config, area.Width, height, area.Grid())
             : null;
 
@@ -116,7 +119,8 @@ public static class FolderLayout
             grid,
             Header(config, navigate, hasGit),
             stands,
-            place);
+            place,
+            marks && grid is { } cells ? MarkForms.Start(cells, area.Width, stands == FolderForm.TitledMarks) : 0);
     }
 
     /// <summary>[S-20842] The form <paramref name="area"/> (the card less its top inset) holds.</summary>
