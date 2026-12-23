@@ -14,7 +14,7 @@ namespace Themia.Sdk.WinUI.Schedule;
 /// [S-21866] [S-21867] A day's track drawn (<see cref="DayTrack"/>): the rail, the events on it, now, and the hours under it where asked. Its box
 /// starts <see cref="DayTrack.NowOver"/> over the events, for the now mark; <see cref="HeightOf"/> says how high it is.
 /// </summary>
-public sealed partial class DayTrackView : PlacedPanel
+public sealed partial class DayTrackView : SchedulePanel
 {
     private readonly TextRuler _ruler = new();
     private readonly Border _rail = new() { Background = Family.Brush(ColourRole.Track) };
@@ -42,10 +42,10 @@ public sealed partial class DayTrackView : PlacedPanel
         _track = track;
         _thick = mark;
         _axis = axis;
-        Again();
+        Changed();
     }
 
-    protected override void Lay(double width, double height)
+    protected override void Write(double width, double height)
     {
         if (_track is not { } track)
         {
@@ -56,12 +56,12 @@ public sealed partial class DayTrackView : PlacedPanel
         var rail = Math.Min(DayTrack.Rail, _thick);
         var line = new GraphBox(0, top + ((_thick - rail) / 2), width, rail);
         _rail.CornerRadius = _whole.CornerRadius = Family.Round(rail, rail);
-        Put(_rail, line);
+        Stand(_rail, line);
         if (track.AllDay is { } whole)
         {
             _whole.Background = EventColours.Of(whole.Colour);
             _whole.Opacity = whole.Over ? DayTrack.AllDayOverShade : DayTrack.AllDayShade;
-            Put(_whole, line);
+            Stand(_whole, line);
         }
 
         for (var i = 0; i < track.Marks.Count; i++)
@@ -76,7 +76,7 @@ public sealed partial class DayTrackView : PlacedPanel
             part.Background = EventColours.Of(mark.Colour);
             part.Opacity = mark.Over ? DayTrack.OverShade : 1;
             part.CornerRadius = Family.Round(Math.Min(wide, FamilyShape.Radius), Math.Min(_thick, FamilyShape.Radius));
-            Put(part, new GraphBox(x, top, wide, _thick));
+            Stand(part, new GraphBox(x, top, wide, _thick));
         }
 
         if (track.Now is { } now)
@@ -84,7 +84,7 @@ public sealed partial class DayTrackView : PlacedPanel
             _now.CornerRadius = Family.Round(DayTrack.NowWide, _thick);
             var at = Math.Clamp(Math.Round(now * width) - (DayTrack.NowWide / 2), 0, Math.Max(0, width - DayTrack.NowWide));
             Canvas.SetZIndex(_now, 1);
-            Put(_now, new GraphBox(at, 0, DayTrack.NowWide, _thick + (2 * DayTrack.NowOver)));
+            Stand(_now, new GraphBox(at, 0, DayTrack.NowWide, _thick + (2 * DayTrack.NowOver)));
         }
 
         if (_axis)
@@ -110,7 +110,7 @@ public sealed partial class DayTrackView : PlacedPanel
             var wide = _ruler.Wide(hours[i].Text, FamilyType.Caption);
             var x = i == 0 ? 0 : i == hours.Count - 1 ? width - wide : Math.Round((hours[i].At * width) - (wide / 2));
             _hours[i].Text = hours[i].Text;
-            Put(_hours[i], new GraphBox(x, top, wide, line));
+            Stand(_hours[i], new GraphBox(x, top, wide, line));
         }
     }
 }

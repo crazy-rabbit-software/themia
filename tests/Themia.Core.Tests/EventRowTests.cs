@@ -52,7 +52,7 @@ public sealed class EventRowTests
         Assert.Equal(
             ["Design review", "45m free", "Lunch", "30m free", "1:1", "1h 30m free", "Budget", "Mia Chen turns 32",
              "Tomorrow|Thu, Dec 24|3 events · 1h 15m", "Standup 2", "Northwind", "Release", "Sat, Dec 26||", "Mountains · until Sun", "Jonas Weber's birthday"],
-            lines.Select(l => l.Kind == EventLineKind.Heading ? $"{l.Text}|{l.Unit}|{l.End}" : l.Row?.Name ?? l.Text));
+            lines.Select(l => l.Kind == EventLineKind.Heading ? $"{l.Text}|{l.Unit}|{l.End}" : l.Row is { } row ? row.Until.Length > 0 ? $"{row.Name} · {row.Until}" : row.Name : l.Text));
         Assert.Equal("Northwind", lines.First(l => l.Row?.Name == "Release").Row!.Clash);
         Assert.Equal(10, lines.Count(l => l.IsItem));
     }
@@ -120,6 +120,19 @@ public sealed class EventRowTests
         Assert.Equal(1, EventRowLayout.Of(row, 200, 30, 60, (text, _) => text.Length * 7).Of(EventPart.Name)!.Lines);
         Assert.Equal(1, EventRowLayout.Of(row, 400, 40, 60, (text, _) => text.Length * 7).Of(EventPart.Name)!.Lines);
         Assert.Null(EventRowLayout.Of(row, 200, 20, 60, Wide).Of(EventPart.Start));
+    }
+
+    [Fact]
+    public void S21872_the_last_day_of_a_trip_stands_whole_or_not_at_all()
+    {
+        var row = EventRows.Of(Sample[8] with { Subject = "Weekend in the mountains" }, Scope);
+        double Real(string text, TypeStep step) => text.Length * step.FontSize * 0.45;
+        string[] Said(double width, double height) => [.. EventRowLayout.Of(row, width, height, 60, Real).Texts.Where(t => t.Part != EventPart.Start).Select(t => t.Text).Order(StringComparer.Ordinal)];
+        Assert.Equal(["Weekend in the mountains"], Said(200, 30));
+        Assert.Equal(["Weekend in the mountains"], Said(200, 40));
+        Assert.Equal(["Weekend in the mountains", "until Sun"], Said(280, 40));
+        Assert.Equal(["Weekend in the mountains"], Said(280, 30));
+        Assert.Equal(["Weekend in the mountains · until Sun"], Said(400, 30));
     }
 
     [Fact]
