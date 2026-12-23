@@ -154,7 +154,7 @@ public static class TextForms
         {
             var line = text.Block(bare, text.Whole);
             var turned = Math.Min((height - (2 * y)) / line.Width, (width - (2 * x)) / line.Height);
-            if (turned >= floor && turned >= TurnGain * upright.Scale)
+            if (turned >= floor && (upright.Scale < floor - 0.001 || turned >= TurnGain * upright.Scale))
             {
                 return new TextPlan(bare with { Shape = TextShape.Turned }, text.Whole, turned, 0, y, x);
             }
@@ -198,7 +198,17 @@ public static class TextForms
         var own = width <= text.Natural.Width + Cell && height <= text.Natural.Height + Cell;
         var plan = Best(text, full, width, height, cut: false, own ? OwnHold : Hold);
         var floor = Math.Max(ScaleFloor.Least(text.Step.FontSize), text.Glyph > 0 ? Math.Min(1, ScaleFloor.Glyph / text.Glyph) : 0);
-        return plan.Scale >= WholeLeast || (text.Shrinks && plan.Scale >= floor) ? plan : Cut(text, full, width, height, text.Shrinks ? floor : 1);
+        var kept = text.Shrinks ? floor : Kept(text, full);
+        var whole = text.Shrinks ? floor : Set(text, full, text.Natural.Width, text.Natural.Height, OwnHold).Scale >= WholeLeast ? WholeLeast : WholeLeast * kept;
+        return plan.Scale >= whole ? plan : Cut(text, full, width, height, kept);
+    }
+
+    /// <summary>The size a text its own card cuts is drawn at there and in every larger one: the whole lines that card holds fill its height.</summary>
+    private static double Kept(TextMeasure text, TextForm full)
+    {
+        var room = text.Natural.Height - (2 * text.Inset(text.Natural.Height));
+        var one = One(text, full);
+        return Math.Max(1, room / (one + (Math.Floor(Math.Max(0, room - one + LayoutMath.Tolerance) / text.Step.LineHeight) * text.Step.LineHeight)));
     }
 
     /// <summary>

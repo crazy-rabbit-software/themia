@@ -12652,18 +12652,18 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   (`TextForms.Hold`, 0.97). Tests `TextFormsTests.S20760_`.
 - **[S-20761]** **A text face's forms** (WR-156, WR-157; `TextForms`, data). The person's words are the one thing: the whole text, wrapped; where it
   would stand under 9, cut at a word at 9, on as many lines as stand there, never before its first word (one too long for any small card is
-  cut inside itself, after some letters); in a card no word stands in, the widget's glyph. A title gives up its strip's band before it is cut. The
+  cut inside itself, after some letters) and ending in a word that stands on its line with the ellipsis (`TextFill.Cut`); in a card no word stands in, the widget's glyph. A title gives up its strip's band before it is cut. The
   line under joins from the size every part is legible at beside a text of 14 (`Joined`), the mark or the lead with it or after it; the lead
   stands before the text or over it, whichever draws the text larger. A card without them holds its text to the size it has where they join
   ([S-20767]). Tests `TextFormsTests.S20761_`.
 - **[S-20766]** **From its own card up a face keeps its parts** (`TextRules.Natural`, `TextForms`; WR-157): a text with a part beside it (a quote and
   its author, a title and its caption) in a card at least as large as the kind's new one draws every part, none smaller than there; a text
-  too long for that is cut at a word at its own size, in the lines the card holds. In a smaller card such a text keeps its size and its line
+  too long for that is cut at a word, at the size at which the whole lines its own card holds fill it, as a short one there does. In a smaller card such a text keeps its size and its line
   under too, cut, while two of its lines and the whole line under stand there (`KeptLines`); only below that does it shrink towards 9, so
   one step of the card never turns a large cut text into a small whole one. A title without a caption is the exception: it shrinks, to its icon's
   least of 12, and wraps before it is cut. Tests `TextFormsTests.S20766_`.
-- **[S-20762]** **A narrow column turns one line** (`Turned`, `TextForms.TurnWithin`): only in a card narrower than 48, and only as one line, a text at least
-  twice as large along the card's length is written from the top down, as on a book's spine; there too a text no word of which stands across is
+- **[S-20762]** **A narrow column turns one line** (`Turned`, `TextForms.TurnWithin`): only in a card narrower than 48, and only as one line, a text that
+  would stand upright under 9, or at least twice as large along the card's length, is written from the top down, as on a book's spine; there too a text no word of which stands across is
   cut on one turned line. A wider card never turns its text: it stays upright, wraps and is cut at a word. The card's own box is turned, so its insets,
   its alignment and its fit are the same rule on the other axis.
 - **[S-20767]** **Growing takes nothing away** (WR-157; `FormGrowth`, `GrowForm`, pure): the forms of a clock, a date and the moon are levels of what

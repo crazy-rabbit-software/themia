@@ -139,6 +139,37 @@ public static class TextFill
         return text;
     }
 
+    /// <summary>As many whole words of <paramref name="text"/> as the lines take (<paramref name="fits"/>) with the ellipsis after them, ending in one that stands on a line with it (<paramref name="stands"/>); empty where the first does not.</summary>
+    public static string Cut(string text, Func<string, bool> fits, Func<string, bool> stands)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(fits);
+        ArgumentNullException.ThrowIfNull(stands);
+        var ends = new List<(int End, string Word)>();
+        var from = 0;
+        foreach (var word in Words(text))
+        {
+            from = text.IndexOf(word, from, StringComparison.Ordinal) + word.Length;
+            ends.Add((from, word));
+        }
+
+        static string Ended(string words) => words.TrimEnd(',', ';', ':', '-', '.', '\u2026') + Ellipsis;
+        string At(int words) => Ended(text[..ends[words - 1].End]);
+        var (low, high) = (0, ends.Count);
+        while (low < high)
+        {
+            var middle = (low + high + 1) / 2;
+            (low, high) = fits(At(middle)) ? (middle, high) : (low, middle - 1);
+        }
+
+        while (low > 0 && !stands(Ended(ends[low - 1].Word)))
+        {
+            low--;
+        }
+
+        return low == 0 ? string.Empty : At(low);
+    }
+
     private const string Ellipsis = "\u2026";
 
     private static bool Breaks(char c) => c is >= '\u0E00' and <= '\u0EFF' or >= '\u1000' and <= '\u109F' or >= '\u2E80' and <= '\u9FFF';

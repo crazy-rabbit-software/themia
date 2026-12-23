@@ -424,7 +424,9 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         {
             if (!memo.TryGetValue(set, out var lines))
             {
-                lines = Wrapped.Measure(_probe, text, set);
+                // As wide as it is drawn, not as the width it is set at asks: the scale is the one the fit reaches.
+                var tall = Wrapped.Measure(_probe, text, set).Height;
+                lines = new Windows.Foundation.Size(_probe.DesiredSize.Width, tall);
                 memo[set] = lines;
             }
 
@@ -650,8 +652,21 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         }
 
         // [S-20761] A cut text ends before the first word no line holds; one that starts with such a word is cut inside it.
-        var drawn = plan.Form.Cuts ? TextFill.Held(_words, word => Wrapped.Measure(_probe, word, double.PositiveInfinity).Width <= plan.Set) : _words;
+        var drawn = plan.Form.Cuts ? TextFill.Held(_words, word => Wrapped.Measure(_probe, word, double.PositiveInfinity).Width <= plan.Set + LayoutMath.Tolerance) : _words;
         var broken = drawn.Length == 0;
+        if (plan.Form.Shape == TextShape.Cut && !broken)
+        {
+            // Ended here at a word its last line holds with the ellipsis: XAML cuts inside a word that stands alone there.
+            _text.MaxWidth = plan.Set + 1;
+            var tall = (plan.Lines + 0.5) * TextRules.StepOf(_faceParts, _kind.Tone).LineHeight;
+            bool Fits(string words) => Wrapped.Measure(_probe, words, plan.Set + 1).Height <= tall;
+            bool Stands(string last) => Wrapped.Measure(_probe, last, double.PositiveInfinity).Width <= plan.Set + 2;
+            if (!Fits(drawn) && TextFill.Cut(drawn, Fits, Stands) is { Length: > 0 } cut)
+            {
+                drawn = cut;
+            }
+        }
+
         _text.Text = broken ? _words : drawn;
         _text.TextWrapping = broken || plan.Form.Turned ? TextWrapping.NoWrap : TextWrapping.Wrap;
         _text.TextTrimming = broken ? TextTrimming.CharacterEllipsis : TextTrimming.WordEllipsis;
@@ -667,7 +682,7 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
 
         // [S-15713] "--" is drawn at the scale the line it stands for has in the room, never blown up by its thin ink.
         _fit.Most = _dashes && _area.IsMeasured && !plan.Form.Cuts ? TextRules.DashScale(height - (2 * FamilySpace.InsetAt(height)) - band, _faceParts.Lines)
-            : _area.IsMeasured && plan.Form.Shape != TextShape.Glyph ? plan.Scale
+            : _area.IsMeasured && plan.Form.Shape != TextShape.Glyph ? plan.Scale * (plan.Form.Shape == TextShape.Upright ? Rounded : 1)
             : double.PositiveInfinity;
 
         // [S-16445] With its why at the foot the face stands on the why's line, the two one block centred in the card (WR-7:
@@ -687,6 +702,9 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
             : new Thickness(plan.Along, plan.Across, plan.Along + side, plan.Across + band + spare);
         _why.Margin = beside is not null ? new Thickness(0, 0, whyEnd, 0) : new Thickness(Edge, 0, Edge, Edge + spare);
     }
+
+    /// <summary>[S-20766] What the measured lines' rounding takes of a whole text's size: the fit draws it as large as its ink fills the room.</summary>
+    private const double Rounded = 1.01;
 
     /// <summary>[S-15710] The why's lines and their gap at the foot of a card <paramref name="height"/> tall: larger in a large card, wrapped, as many as leave the face its line.</summary>
     private double WhyBand(double height)
