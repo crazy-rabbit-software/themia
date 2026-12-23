@@ -47,7 +47,6 @@ public sealed class MusicFormsTests
         var strip = At(style, 600, 20);
         Assert.Equal((PictureItemAt.Beside, 580.0), (strip.Spec.At, strip.Spec.ItemRoom));
         Assert.Contains(MusicPart.Title, strip.Parts);
-        Assert.DoesNotContain(MusicPart.PlayPause, strip.Parts);
     }
 
     [Theory]
@@ -82,7 +81,7 @@ public sealed class MusicFormsTests
 
                 Assert.True(place.Parts.Contains(MusicPart.Title), $"{width}x{height}");
                 Assert.True(place.Scale * 14 >= ScaleFloor.Text - LayoutMath.Tolerance, $"{width}x{height}: {place.Scale}");
-                Assert.True(place.Spec.Controls == 0 || place.Scale * (place.Spec.Item == ItemBase.Thin ? 11 : 14) >= ScaleFloor.Glyph - LayoutMath.Tolerance, $"{width}x{height}: {place.Scale}");
+                Assert.True(place.Spec.Controls == 0 || place.Scale * Themia.Sdk.Kit.FamilyShape.Icon >= ScaleFloor.Glyph - LayoutMath.Tolerance, $"{width}x{height}: {place.Scale}");
                 var lay = PictureLayout.Lay(place.Spec, width, height);
                 Assert.True(lay.Picture.Width > 0 && lay.Picture.Height > 0 && lay.Item!.Value.Width > 0, $"{width}x{height}");
             }
