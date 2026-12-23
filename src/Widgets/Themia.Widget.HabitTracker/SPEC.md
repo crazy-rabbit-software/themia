@@ -118,12 +118,20 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   the current period of how many ("3/5"), one item alone on the row base with the widget's glyph, its name and the period; its
   room is that of all of them done, so it never moves as habits are ticked. Test `HabitFormsTests.S20830_`.
 - **[S-20831]** **The tracker's forms** (WR-156, WR-157; `HabitForms`): the head, the rows and Add a habit, where that stands under every
-  habit or under the four of a new card; the head and the habits as cells (90 tall); the cells alone (60); the strip and the
+  habit or, from a new card's width, under the four of a new card; the head and every habit as a cell; the cells alone (60); the strip and the
   column ([S-20837]); the headline. Add a habit gives way before a habit does. Tests `HabitFormsTests.S20831_`.
 - **[S-20837]** **The habits as cells** (`HabitForms.Cells`): a check that ticks the habit, its name, its run from 150 wide; whole ones,
-  under each other, then beside each other. Where not all stand, the open ones are first and the head counts them ("3/5"). A
-  strip has the count and the habits beside each other; a column the count over every habit's check, with names from 76 wide.
+  under each other, then beside each other. Where not all stand, the open ones do, each in its place in the list, and from 196 wide the count ("3/5") before them. A
+  strip has the habits beside each other, the count before them where not all stand; a column the count over every habit's check, with names from 76 wide.
   Tests `HabitFormsTests.S20837_`.
+- **[S-20936]** **Growing a card never takes a habit or its run away**: the head stands only where every habit does under it. Test
+  `HabitFormsTests.S20936_`.
+- **[S-20937]** **Habits on a line each have their last periods** as the list's rows have, where the width holds them. Needs a manual
+  pass.
+- **[S-20938]** **A habit's cell does what its row does** but be dragged: a click on its check ticks it, a click on the rest takes the
+  keys to it (the list's cursor, ringed); Space and Enter tick, F2, Delete, the arrows and the Menu key as in the list; its menu
+  is the row's, lent by the list ([S-20939]). Rename opens the list in the cells' place with the row's own box, at
+  every size, and the cells come back with the name. Needs a manual pass (the view's input).
 
 Needs a manual pass: the widget on a live desktop ([S-1425], [S-1428], [S-1429], [S-1430], [S-1621]:
 a tick seen in a second widget of the same list, adding, renaming and deleting a habit in place, a

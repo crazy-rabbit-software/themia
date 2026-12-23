@@ -30,7 +30,7 @@ internal sealed partial class HabitTrackerView : IWidgetPreviewState
             _ = ShowSampleAsync();
             if (state == "renaming" && _list.Items.Count > 0)
             {
-                _list.BeginRename(_list.Items[0]);
+                BeginRename(_list.Items[0]);
             }
             else
             {

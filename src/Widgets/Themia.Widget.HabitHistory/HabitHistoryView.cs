@@ -263,7 +263,8 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
 
         // [S-19222] [S-19223] [S-19224] The whole weeks from the card's left edge, touching (WR-3); the rows from the top edge down, each box on a whole pixel.
         var scale = grid.Raster;
-        var y = 0.0;
+        // One row in a card a little taller than it stands in the middle.
+        var y = plan is { PerHabit: false, Lines: 1 } && height - plan.Box is > 0 and var over && over < plan.Box ? ItemSize.OnPixels(over / 2, scale) : 0;
 
         // [S-20838] The part of a box the width leaves stands half at either side.
         var x = Math.Max(0, (width - (plan.Weeks * plan.Box)) / 2);

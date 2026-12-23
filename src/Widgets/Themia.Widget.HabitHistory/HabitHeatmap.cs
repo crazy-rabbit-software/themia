@@ -90,8 +90,8 @@ public static class HabitHeatmap
     /// <summary>[S-19223] One grid's whole height on <paramref name="grid"/> (a habit's own with its name row).</summary>
     public static double BlockOf(bool perHabit, ItemGrid grid) => (Rows * BoxOf(perHabit, grid)) + (perHabit ? NameOf(grid) : 0);
 
-    /// <summary>[S-20832] The fewest weeks a history of weeks shows, and the fewest periods a card too low or too narrow for them does; under it the headline.</summary>
-    public const int LeastWeeks = 3, LeastPeriods = 7;
+    /// <summary>[S-20832] The fewest weeks a history of weeks shows, and the fewest periods a card too low or too narrow for them does (a working week); under it the headline.</summary>
+    public const int LeastWeeks = 3, LeastPeriods = 5;
 
     /// <summary>
     /// [S-19222] [S-19223] [S-19224] [S-20832] The plan for a card of <paramref name="width"/> by <paramref name="height"/> on

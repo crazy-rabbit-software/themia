@@ -2,6 +2,7 @@ using Themia.Core.Habits;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Xunit;
 
 namespace Themia.Widget.HabitTracker.Tests;
@@ -11,12 +12,14 @@ public sealed class HabitFormsTests
 {
     [Theory]
     [InlineData(300, 180, HabitForm.Adding)]
-    [InlineData(240, 120, HabitForm.Headed)]
-    [InlineData(300, 100, HabitForm.Headed)]
-    [InlineData(110, 100, HabitForm.Headed)]
+    [InlineData(240, 120, HabitForm.Bare)]
+    [InlineData(240, 150, HabitForm.Headed)]
+    [InlineData(300, 110, HabitForm.Headed)]
+    [InlineData(110, 100, HabitForm.Bare)]
     [InlineData(160, 60, HabitForm.Bare)]
     [InlineData(600, 20, HabitForm.Strip)]
-    [InlineData(200, 20, HabitForm.Headline)]
+    [InlineData(200, 20, HabitForm.Strip)]
+    [InlineData(20, 80, HabitForm.Column)]
     [InlineData(60, 160, HabitForm.Column)]
     [InlineData(30, 400, HabitForm.Column)]
     [InlineData(60, 60, HabitForm.Headline)]
@@ -45,11 +48,12 @@ public sealed class HabitFormsTests
         Assert.Equal(HabitForm.Adding, HabitForms.Of(config, 300, 120, 0));
         Assert.Equal(HabitForm.Adding, HabitForms.Of(config, 300, 120, 2));
         Assert.Equal(HabitForm.Headed, HabitForms.Of(config, 300, 120, 3));
-        Assert.Equal(HabitForm.Headed, HabitForms.Of(config, 300, 179, 9));
+        Assert.Equal(HabitForm.Bare, HabitForms.Of(config, 200, 170, 9));
     }
 
     [Theory]
-    [InlineData(300, 70, 5, 2, 2, 4, true)] // two beside each other, two lines
+    [InlineData(350, 70, 5, 2, 2, 4, true)] // two beside each other, two lines, and the count
+    [InlineData(300, 70, 5, 1, 2, 2, true)]
     [InlineData(300, 70, 2, 1, 2, 2, true)]
     [InlineData(110, 70, 5, 1, 2, 2, true)]
     [InlineData(60, 138, 5, 1, 5, 5, false)] // checks alone
@@ -68,9 +72,38 @@ public sealed class HabitFormsTests
             for (var height = 20; height <= 300; height += 5)
             {
                 var cells = HabitForms.Cells(width, height, 7);
-                Assert.True((cells.Down * cells.Height) <= height + 0.01 && (cells.Across * cells.Width) <= width + 0.01);
+                Assert.True((cells.Down * cells.Height) <= height + 0.01 && (cells.Across * cells.Width) + (cells.Counted ? HabitForms.CountWidth : 0) <= width + 0.01);
                 Assert.True(HabitForms.Cells(width, height + 5, 7).Shown >= cells.Shown);
                 Assert.True(width == 95 || width == 75 || HabitForms.Cells(width + 5, height, 7).Shown >= cells.Shown, $"{width} x {height}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S20936_a_habit_and_its_run_a_card_shows_are_still_there_as_it_grows()
+    {
+        // In the list all of them are a scroll away.
+        static (int Shown, bool Run) At(double width, double height, int count)
+        {
+            var form = HabitForms.Of(new HabitTrackerConfig(), width, height, count);
+            var room = height - (form == HabitForm.Headed ? HeadLayout.NaturalBand : form == HabitForm.Column ? HabitForms.CountHeight : 0);
+            var cells = HabitForms.Cells(width, room, count, form == HabitForm.Strip);
+            return form == HabitForm.Adding ? (count, width >= HabitForms.StreakFrom) : form == HabitForm.Headline ? (0, false) : (cells.Shown, form != HabitForm.Strip && cells.Width >= HabitForms.StreakFrom);
+        }
+
+        foreach (var count in new[] { 2, 5, 10 })
+        {
+            for (var width = 100; width <= 900; width += 10)
+            {
+                for (var height = 20; height <= 300; height += 10)
+                {
+                    var small = At(width, height, count);
+                    foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10), (width + 10, height + 10) })
+                    {
+                        var large = At(w, h, count);
+                        Assert.True(large.Shown >= small.Shown && (large.Run || !small.Run), $"{count}: {width} x {height} {small}, {w} x {h} {large}");
+                    }
+                }
             }
         }
     }
@@ -80,7 +113,11 @@ public sealed class HabitFormsTests
     {
         var now = HabitPeriods.At(DateTimeOffset.UtcNow, new HabitCadence(HabitPeriod.Daily), TimeZoneInfo.Utc);
         Habit[] habits = [new Habit("done", "Done", [now.Key]), new Habit("open", "Open", [])];
-        Assert.Equal(["open", "done"], HabitForms.Order(habits, now, 1).Select(h => h.Id));
+        Assert.Equal(["open"], HabitForms.Order(habits, now, 1).Select(h => h.Id));
+
+        // Each in its place in the list, whichever stand.
+        Habit[] three = [new Habit("a", "A", []), new Habit("b", "B", [now.Key]), new Habit("c", "C", [])];
+        Assert.Equal(["a", "c"], HabitForms.Order(three, now, 2).Select(h => h.Id));
         Assert.Equal(["done", "open"], HabitForms.Order(habits, now, 2).Select(h => h.Id));
     }
 
