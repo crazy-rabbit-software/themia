@@ -93,7 +93,7 @@ public sealed partial class SettingsMenuTests
         var notes = SettingsPages.Lines(SettingsPages.General(new FakeHost())).OfType<SettingsNote>()
             .Where(n => n.Text.Length > 0 && !n.Key.StartsWith("versions/", StringComparison.Ordinal));
 
-        Assert.Equal(["pro/status/detail"], notes.Select(n => n.Key));
+        Assert.Equal(["pro/states", "pro/without/status/detail", "pro/with/status/detail"], notes.Select(n => n.Key));
         Assert.DoesNotContain(SettingsPages.Lines(SettingsPages.General(new FakeHost())), l => l is SettingsReading { Text: "Open-Meteo" });
     }
 

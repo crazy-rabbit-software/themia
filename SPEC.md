@@ -4440,13 +4440,21 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
 `Shell/Gallery/EditBarRender.About.cs`. Tests `SettingsMenuTests` (`S357x_`, `S358x_`).
 
 - **[S-3570]** **Themia Pro**, a tab of the General page ([S-20310]), named so in every language: what this
-  copy is and why, for every basis ([S-1064]: Developer build, Checking, Themia Free, Themia Pro,
+  copy is and why, for every basis the Store's build can have ([S-1064]: Checking, Themia Free, Themia Pro,
   the offline grace with its date, the Store unreachable), as a reading with its glyph (the
   certificate on the free tier, Themia's mark otherwise) and a note with the why (`LicenseText`).
-  A developer build has nothing more. Otherwise, on the free tier, the allowance ([S-3571]); then,
+  On the free tier, the allowance ([S-3571]); then,
   under a divider, the Store's lines ([S-3572]).
+- **[S-20670]** **Both states in a development build** (owner, 2026-12-23, WR-166: "for development show the non pro tab and pro
+  tab contents as well. underneath each other"): a build without a package ([S-1064]'s developer build, so also the published
+  one he runs) has one quiet line, "Shown in development builds only: this tab without Pro and with it.", then under
+  **Without Pro** the lines of a copy the Store calls free, on sale, and under **With Pro** those of one that owns it
+  (`SettingsMenu.ProStates`, the same lines as [S-3571], [S-3572] build). Neither is this copy's own licence, which stays unrestricted:
+  Upgrade and Restore purchases look as in the Store's build but ask nothing, and a press says "The Microsoft Store isn't asked in
+  a development build." under its line. The usage is this copy's real one, which may be over the free limits. The packaged
+  build shows its real state alone.
 - **[S-3571]** The free allowance as readings: **Widgets** "12 of 20" (every view's) and **Views** "2 of 2", in the
-  language's numbers. Pro and a developer build have none.
+  language's numbers. Pro has none.
 - **[S-3572]** Where Pro is not had, **Upgrade** with the Store's price once it has said it
   ("Upgrade · CHF 19.00"; asked the first time ⚙ opens, again later while it has not answered), a button at the end of a
   row that says "Themia Pro"; greyed, the row saying "not on sale yet", while the add-on's id is the placeholder

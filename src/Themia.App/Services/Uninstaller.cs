@@ -26,9 +26,6 @@ internal static partial class Uninstaller
     /// <summary>This process's package full name, read once: null when it runs without package identity.</summary>
     private static readonly Lazy<string?> Package = new(PackageFullName);
 
-    /// <summary>[S-20670] Whether this process runs from a package (the Store's build).</summary>
-    public static bool Packaged => Package.Value is not null;
-
     /// <summary>Whether the dialog is up: every display's page has the button, and there is one question. UI thread only.</summary>
     private static bool _asking;
 
@@ -48,7 +45,7 @@ internal static partial class Uninstaller
         try
         {
             var plan = UninstallPlan.Create(
-                Packaged,
+                Package.Value is not null,
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 AppStateStore.FolderName,
