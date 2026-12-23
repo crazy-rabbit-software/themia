@@ -49,6 +49,18 @@ internal sealed partial class DesktopWindow
     /// </summary>
     internal bool BlockResizeForCheck(ResizeHandle handle, Point from, Point to)
     {
+        if (!HoldBlockForCheck(handle, from, to))
+        {
+            return false;
+        }
+
+        EndBlockResize();
+        return true;
+    }
+
+    /// <summary>[S-2460] The frame's drag held at <paramref name="to"/>; <see cref="LetBlockGoForCheck"/> lands it.</summary>
+    internal bool HoldBlockForCheck(ResizeHandle handle, Point from, Point to)
+    {
         var cards = FrameMembers();
         if (!EditMode || _blockResize is not null || _move is not null || cards.Count < 2 || !Metrics.IsUsable)
         {
@@ -57,9 +69,14 @@ internal sealed partial class DesktopWindow
 
         _blockResize = new BlockResizeSession(handle, from, cards.ConvertAll(c => (c, c.LiveRect)), [.. cards.Select(c => c.Limits)]);
         FrameStep(to);
-        EndBlockResize();
         return true;
     }
+
+    /// <summary>[S-2460] The frame held by <see cref="HoldBlockForCheck"/> let go.</summary>
+    internal void LetBlockGoForCheck() => EndBlockResize();
+
+    /// <summary>[S-20904] The gesture held now is drawn at the pointer still: where it will stand is being worked out.</summary>
+    internal bool DebugSettling => _settling is not null;
 
     /// <summary>[S-1970] One edit-mode key as the key map decided it (<see cref="EditKeys.Decide"/>), pressed on this display.</summary>
     internal bool EditKeyForCheck(EditKeyAction action) => RunEditKey(action);

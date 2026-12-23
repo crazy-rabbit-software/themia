@@ -343,6 +343,7 @@ internal sealed partial class DesktopWindow
 
         // [S-20220] A change drawn while icons are held: the move stands as it did, over what the state is now.
         RestandMove();
+        StandNudged();
         JoinCards();
 
         // [S-11890] The local grid's lines for this screen, drawn now so the first move draws nothing.

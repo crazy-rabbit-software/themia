@@ -377,19 +377,26 @@ internal sealed partial class DesktopWindow
 
         if (first || leavingChanged || landed)
         {
-            // [S-11874] The local grid round where the block lands (edit mode: its box lit over the whole grid), not
-            // while the block is going to another display or onto the Unplaced icons page. [S-11881] On the locked desktop the
-            // borders near it with it.
-            var target = !away ? BlockGeometry.Bounds([.. move.Cards.Where(c => _fencing?.Hidden.Contains(c.Card.Model.Id) != true).Select(c => c.Card.LiveRect)]) : (FracRect?)null;
-            ShowLocalGrid(target);
-            DragProfile.Lap(DragStage.LocalGrid);
-            ShowMoveBorders(EditMode ? null : target, move);
-            DragProfile.Lap(DragStage.Marks);
+            ShowLanding(move, away);
         }
     }
 
     /// <summary>
-    /// [S-11890] The moving cards where the block lands; [S-20220] where a fence is in it, as letting go now would leave them, the
+    /// [S-11874] The local grid round where the block lands (edit mode: its box lit over the whole grid), not
+    /// while the block is going to another display or onto the Unplaced icons page (<paramref name="away"/>). [S-11881] On the
+    /// locked desktop the borders near it with it.
+    /// </summary>
+    private void ShowLanding(MoveSession move, bool away)
+    {
+        var target = !away ? BlockGeometry.Bounds([.. move.Cards.Where(c => _fencing?.Hidden.Contains(c.Card.Model.Id) != true).Select(c => c.Card.LiveRect)]) : (FracRect?)null;
+        ShowLocalGrid(target);
+        DragProfile.Lap(DragStage.LocalGrid);
+        ShowMoveBorders(EditMode ? null : target, move);
+        DragProfile.Lap(DragStage.Marks);
+    }
+
+    /// <summary>
+    /// [S-11890] The moving cards where the block lands ([S-20904]: where they will stand once it has); [S-20220] where a fence is in it, as letting go now would leave them, the
     /// fence's items making room. <paramref name="away"/>: they would land elsewhere, so no fence of this display takes them.
     /// </summary>
     private void StandMove(MoveSession move, bool away)
@@ -405,9 +412,10 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        var places = away ? null : Settle(at, null);
         foreach (var (moving, _) in move.Cards)
         {
-            var rect = at[moving.Model.Id];
+            var rect = places?.Place(moving.Model.Id) ?? at[moving.Model.Id];
             moving.SetLiveRect(rect);
             moving.FollowMove(GridGeometry.PaintedCell(rect, Metrics, RasterScale));
         }

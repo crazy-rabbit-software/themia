@@ -8242,7 +8242,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   (`AppHost.GuardScaled`). Tests `ScaledArrangementsTests.S20895_`.
 - **[S-20900]** **An edit on a coarser screen changes the design box of the edited widget and nothing else.** The design keeps its grid and
   the box of every widget the change left alone, bit for bit: the places a small screen forces are never taken as the design. The edited widget gets
-  the design box whose place on that screen is nearest to the drop (`ArrangementScaling.Nearest`: it begins at the lines it meets there,
+  the design box whose place on that screen is nearest to the drop (`Settling`: it begins at the lines it meets there,
   beside the icons it stands by, or at its scaled place, is put right by what it misses, and tries the boxes round the nearest; one that came over
   another widget in the design alone weighs against it), and settles there: the drop itself or a cell beside it, except on a desk full of icons,
   where it may be a few (past sixty widgets fewer boxes are tried, [S-20902]). Moved whole it keeps its design size. Another widget may shift there by a cell, for the lines between are
@@ -8264,6 +8264,15 @@ a screen it should be tried so that the grid still aligns with all the widgets."
 - **[S-20903]** **A ready-made view states the visible area it was designed for** (`FirstRunDesktop.Area`): 256 x 139 cells, the design grid over a
   taskbar of 48 DIPs. So Home's meters stand on the taskbar of every display, on a PC that never has a 2560 x 1440 one too, and it has nothing to
   learn ([S-20901]). Every box of it is inside that area. Test `NoticesBootTests.S20903_`.
+- **[S-20904]** **A gesture shows where its drop will stand.** On a display that shows its view scaled, a move, a grip's or the selection frame's
+  resize, a run of arrows, the ghost of a placement (a paste, a hand-off to that display and a card off the gallery too) and icons over a fence
+  that no fence takes are drawn in the place [S-20900] gives them, not in the pointer's cell; the other widgets stay where they
+  are until the drop. It is one search for both (`ScaledArrangements.Settle`, `Settling`): the drop stores what the gesture showed last, not one
+  worked out again, and a drop before the search is over finishes that very one. It writes nothing, and is asked only when the cell changes. The search
+  runs off the UI thread; a step waits 4 ms for it at the most, and until it is over the widget stands in the pointer's cell, then where it was found
+  (`DesktopWindow.Settling`). The arrow keys go on from the cell they are at, not from the place shown, or a step could be undone by the
+  settling every time. On a display of the design's own grid, or a finer one, a drop lands where it is let go, and nothing is worked out. An icon held over a fence that
+  does not take it stays under the pointer; the drop alone puts it beside ([S-16463]). Tests `ScaledArrangementsTests.S20904_`, `--check displays`.
 - **[S-20902]** **An arrangement is worked out once a change of it or of the display's metrics, and quickly.** What a display shows is kept with what
   it came from (`ScaleSolution`: each widget's box, least size and hold, both screens): a setting changed, a card drawn again or a display pass that changes
   nothing scales nothing, and a change that moved no widget is written nowhere. The solver holds its lines as a graph with one set of places
@@ -8276,7 +8285,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   displays of seven sizes show them: the real cards with the grid over them, and a sheet a view with every display beside the design,
   each box named with its cells, a kept seam green, a lost one red, what is off its cells, outside or over another outlined red; it fails
   where showing stored anything. `--check displays` shows a view on a coarser and a finer stand-in display: nothing stored, every card
-  painted on its display's grid lines, a widget dropped there where it was let go with nothing else moved (on the coarser within a cell, no other stored box changed), one undo, the
+  painted on its display's grid lines, a widget dropped there where it was let go with nothing else moved (on the coarser within a cell, no other stored box changed), every gesture landing where it was drawn ([S-20904]), one undo, the
   display gone with nothing stored; and a taskbar that comes, hides and comes back on a display of the view's own grid ([S-20896], [S-20901]).
 - **[S-20899]** **Nothing of the layouts per screen size is left**: `OneArrangementGuardTests.S20899_` fails on the names of its types, commands and strings.
 - **[S-19600]** **A view owns its widgets; its arrangement holds their boxes.** Which widgets a view has, each one's config and its own look

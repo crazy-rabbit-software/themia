@@ -160,11 +160,19 @@ internal sealed partial class DesktopWindow
 
         session.Now = rects;
         session.Stepped = true;
+        StandBlock(session);
+    }
+
+    /// <summary>[S-2460] The members where the block lands; [S-20904] where they will stand once it has.</summary>
+    private void StandBlock(BlockResizeSession session)
+    {
+        var places = Settle(session.Cards.Select((c, i) => (c.Card.Model.Id, session.Now[i])).ToDictionary(c => c.Id, c => c.Item2, StringComparer.Ordinal));
         for (var i = 0; i < session.Cards.Count; i++)
         {
             var card = session.Cards[i].Card;
-            card.PreviewResize(rects[i]);
-            PositionCard(card, rects[i]);
+            var rect = places?.Place(card.Model.Id) ?? session.Now[i];
+            card.PreviewResize(rect);
+            PositionCard(card, rect);
         }
 
         JoinCards();

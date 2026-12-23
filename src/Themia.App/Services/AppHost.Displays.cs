@@ -398,7 +398,7 @@ internal sealed partial class AppHost
         {
             if (ReferenceEquals(window, target))
             {
-                window.ShowGhosts(window.OutlinesAt(cursor, payload));
+                window.AimAt(cursor, payload);
             }
             else
             {

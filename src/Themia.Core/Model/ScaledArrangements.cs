@@ -39,6 +39,15 @@ public sealed class ScaledArrangements
     private sealed record Shown(Arrangement Arrangement, ScaleTarget Target)
     {
         public ScaleSolution Solution { get; } = new();
+
+        /// <summary>[S-20904] What a gesture on it asked last.</summary>
+        public Asked Asked { get; } = new();
+    }
+
+    /// <summary>[S-20904] The place a gesture asked last, held for its landing.</summary>
+    private sealed class Asked
+    {
+        public Settling? Last { get; set; }
     }
 
     /// <summary>A scaled arrangement a change works on, and the boxes it had when it began.</summary>
@@ -139,6 +148,86 @@ public sealed class ScaledArrangements
         }
 
         return shown;
+    }
+
+    /// <summary>
+    /// [S-20904] Where the widgets of <paramref name="places"/> (id to the box a gesture on <paramref name="surface"/> has each stand in, rolled up its
+    /// head) will stand there once it lands: the search its landing stores the outcome of (<see cref="Close"/>), the same one while the
+    /// same is asked, so what is shown and what is stored cannot differ. Null where they land just where they are, on a display of the
+    /// design's own grid or a finer one: nothing is worked out there. The state is read, never written.
+    /// </summary>
+    /// <param name="fences">What the fences would make of it ([S-20220]): an icon one takes is its fence's to place.</param>
+    public SettledPlaces? Settle(ViewState view, SurfaceMetrics surface, IReadOnlyDictionary<string, FracRect> places, FencePreview? fences = null)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(places);
+        if (Settled(view, surface) is not { } shown)
+        {
+            return null;
+        }
+
+        return Settle(
+            shown,
+            shown.Arrangement.Widgets.Select(w => At(w, places.TryGetValue(w.Id, out var rect) ? fences?.Free.TryGetValue(w.Id, out var free) == true ? free : rect : null)),
+            id => !places.ContainsKey(id) ? null : fences?.Landed.Contains(id) == true ? true : fences?.Free.ContainsKey(id) == true ? false : null);
+    }
+
+    /// <summary>[S-20904] The same for a placement: the widgets <paramref name="plan"/> adds and the ones it moves, as <see cref="WidgetTransfer.ApplyPlacement"/> lands them.</summary>
+    public SettledPlaces? Settle(ViewState view, SurfaceMetrics surface, PastePlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(plan);
+
+        // [S-13015] An icon the view has already moves that one, or none: only the landing knows.
+        if (Settled(view, surface) is not { } shown
+            || plan.Added.Any(w => view.Find(w.Id) is null && w.Config is IDesktopItemConfig { Item.Length: > 0 } item && DesktopViews.ShowsItem(view, item.Item)))
+        {
+            return null;
+        }
+
+        // The moved ones last in the drawing order, then the new ones.
+        var moved = plan.Added.Where(w => shown.Arrangement.Find(w.Id) is not null).ToList();
+        var places = moved.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
+        return Settle(
+            shown,
+            [.. shown.Arrangement.Widgets.Where(w => !places.ContainsKey(w.Id)).Select(w => At(w, null)),
+                .. moved.Select(w => At(shown.Arrangement.Find(w.Id)!, w.Rect)),
+                .. plan.Added.Where(w => !places.ContainsKey(w.Id))],
+            held: null);
+    }
+
+    /// <summary>[S-20904] Whether a gesture on <paramref name="surface"/> has anything to settle: not on a display of the design's own grid or a finer one.</summary>
+    public bool Settles(ViewState view, SurfaceMetrics surface)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        return Settled(view, surface) is not null;
+    }
+
+    /// <summary>What <paramref name="surface"/> shows of <paramref name="view"/>, where an edit on it is settled into the design ([S-20900]).</summary>
+    private Shown? Settled(ViewState view, SurfaceMetrics surface)
+        => surface.Writable && On(view, Metrics(surface)) is var shown && IsScaled(shown) && _held[(view.Id, shown.Grid)] is var held
+            && view.Design.Widgets.Count > 0 && !ArrangementScaling.TakesIts(view.Design, held.Target) ? held : null;
+
+    private static WidgetInstance At(WidgetInstance widget, FracRect? rect)
+        => new(widget.Widget) { Rect = rect is { } to ? FenceCells.Landed(widget, to) : widget.Rect };
+
+    private static SettledPlaces Settle(Shown shown, IEnumerable<WidgetInstance> placed, Func<string, bool?>? held)
+    {
+        var asked = new Arrangement(shown.Arrangement.View);
+        asked.MadeOn(shown.Arrangement.Grid, shown.Arrangement.KnownArea);
+        asked.Hold(placed);
+        var search = Settling.Of(shown.Arrangement.View.Design, asked, Boxes(shown.Arrangement), shown.Target, held);
+        if (shown.Asked.Last is { } last && last.Asks(search))
+        {
+            search = last;
+        }
+        else
+        {
+            shown.Asked.Last?.Stop();
+            shown.Asked.Last = search;
+        }
+
+        return new SettledPlaces(search, asked.Widgets.Select((w, i) => (w.Id, i)).ToDictionary(w => w.Id, w => w.i, StringComparer.Ordinal));
     }
 
     /// <summary>
@@ -339,7 +428,7 @@ public sealed class ScaledArrangements
         var view = shown.View;
         view.Rest();
         var was = (view.Design.Grid, Boxes: Boxes(view.Design));
-        var how = ArrangementScaling.WriteBack(shown, work.Before, work.On.Target, work.On.Solution);
+        var how = ArrangementScaling.WriteBack(shown, work.Before, work.On.Target, work.On.Solution, work.On.Asked.Last);
         if (state.Desktop.Fallbacks is { } records)
         {
             Follow(records, shown, was.Grid, was.Boxes, work.Before);
@@ -373,4 +462,14 @@ public sealed class ScaledArrangements
             }
         }
     }
+}
+
+/// <summary>[S-20904] Where the widgets a gesture asked for come to stand (<see cref="ScaledArrangements.Settle(ViewState, SurfaceMetrics, IReadOnlyDictionary{string, FracRect}, FencePreview?)"/>), once <see cref="Search"/> is done.</summary>
+public sealed class SettledPlaces(Settling search, IReadOnlyDictionary<string, int> index)
+{
+    /// <summary>The search, run by whoever asked for it.</summary>
+    public Settling Search { get; } = search;
+
+    /// <summary>The box widget <paramref name="id"/> will stand in; null while the search goes on, for one the gesture does not move and for an icon a fence takes.</summary>
+    public FracRect? Place(string id) => index.TryGetValue(id, out var at) ? Search.Place(at) : null;
 }
