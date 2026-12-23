@@ -66,6 +66,13 @@ public abstract class MeterSource
     /// missing from the machine (a battery), or null for a kind that is always there.
     /// </summary>
     public virtual MeterReading? AbsentReading => null;
+
+    /// <summary>
+    /// [S-1917] Debug renders: states a kind makes up whole, by name: the reading and the points before it, the newest last
+    /// (the first samples of a start, a rate at its widest); none by default.
+    /// </summary>
+    public virtual IReadOnlyDictionary<string, (MeterReading Reading, IReadOnlyList<SeriesPoint> Points)> Made
+        => new Dictionary<string, (MeterReading Reading, IReadOnlyList<SeriesPoint> Points)>();
 #endif
 
     /// <summary>What the meter shows before its series has a reading (a probe still out).</summary>

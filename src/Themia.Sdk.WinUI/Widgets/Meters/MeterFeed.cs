@@ -460,7 +460,7 @@ public sealed class MeterFeed : IMeterFeed
 
 #if DEBUG
     /// <summary>[S-1917] Debug renders: the kind's preview states.</summary>
-    public IReadOnlyList<string> PreviewStates => ["sample", .. Source.AbsentReading is null ? [] : new[] { "unavailable" }, .. Source.Sections.Count == 0 ? [] : new[] { "caution", "critical" }];
+    public IReadOnlyList<string> PreviewStates => ["sample", .. Source.AbsentReading is null ? [] : new[] { "unavailable" }, .. Source.Sections.Count == 0 ? [] : new[] { "caution", "critical" }, .. Source.Made.Keys];
 
     /// <summary>
     /// [S-15744] "sample": the sample machine's reading, which the render hands the card's host; [S-1940] "unavailable": the
@@ -470,6 +470,17 @@ public sealed class MeterFeed : IMeterFeed
     /// </summary>
     public void ShowPreviewState(string state)
     {
+        if (Source.Made.TryGetValue(state, out var made))
+        {
+            _watch?.Dispose();
+            _watch = null;
+            Present(made.Reading);
+            _standIn = span => [.. made.Points.TakeLast(span)];
+            _tracks = null;
+            _face.Show(made.Reading, Role(made.Reading));
+            return;
+        }
+
         MeterReading? held = state switch
         {
             "unavailable" => Source.AbsentReading,
