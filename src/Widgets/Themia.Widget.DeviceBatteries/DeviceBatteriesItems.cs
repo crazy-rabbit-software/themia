@@ -80,10 +80,11 @@ public static class DeviceBatteriesItems
         return new ItemListState(status == DeviceBatteryStatus.Failed ? StatusKind.Problem : StatusKind.Empty, Glyphs.Devices, why);
     }
 
-    /// <summary>[S-10005] A device's menu: Windows' Bluetooth &amp; devices page, and Refresh.</summary>
-    public static IReadOnlyList<ItemMenuEntry> Menu(Action open, Action refresh) =>
+    /// <summary>[S-10005] A device's menu: Windows' Bluetooth &amp; devices page, [S-21767] Show as desktop icon (a device's), and Refresh.</summary>
+    public static IReadOnlyList<ItemMenuEntry> Menu(Action open, ItemMenuEntry? show, Action refresh) =>
     [
         new ItemMenuEntry(Glyphs.Open, DeviceBatteriesStr.DeviceBatteries_OpenSettings.Text(), open),
+        .. show is { } line ? [line] : Array.Empty<ItemMenuEntry>(),
         ItemMenuEntry.Separator,
         new ItemMenuEntry(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh),
     ];

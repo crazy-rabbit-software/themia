@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media;
 using Themia.App.Interop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Files;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
@@ -217,6 +218,9 @@ internal sealed class HostDesktopItems : IDesktopItems
 
     /// <inheritdoc/>
     public string? RenameTo(string key, string name) => Desk?.RenameTo(key, name);
+
+    /// <inheritdoc/>
+    public bool ShowThing(DeskThing thing) => false; // ignore: an icon lands on a display's view, and a card asks its display (SurfaceDesktopItems)
 
     /// <summary>The selection, a rename box or a drag's target changed: every item widget redraws. UI thread.</summary>
     public void Repaint() => Raise();

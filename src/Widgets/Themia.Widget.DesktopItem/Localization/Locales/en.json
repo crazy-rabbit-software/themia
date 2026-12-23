@@ -1,8 +1,11 @@
 {
   "$englishOnly": [
     "desktopItem.nameLines",
+    "deviceIcon.desc",
+    "deviceIcon.device",
     "deviceIcon.label",
     "deviceIcon.setup",
+    "driveIcon.desc",
     "driveIcon.label",
     "driveIcon.setup",
     "shortcut.desc",
@@ -41,5 +44,8 @@
   "driveIcon.label": "Drive icon",
   "driveIcon.setup": "Choose the drive",
   "deviceIcon.label": "Device icon",
-  "deviceIcon.setup": "Choose the device"
+  "deviceIcon.setup": "Choose the device",
+  "driveIcon.desc": "A drive as a desktop icon with its free space",
+  "deviceIcon.desc": "Headphones, a mouse or another device as a desktop icon with its battery",
+  "deviceIcon.device": "Device"
 }

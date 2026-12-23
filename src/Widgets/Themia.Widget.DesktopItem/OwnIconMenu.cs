@@ -113,7 +113,7 @@ internal static class OwnIconMenu
     }
 
     /// <summary>[S-9507] [S-20388] The name in its box; the target's own name (or nothing) clears the label.</summary>
-    private static SettingsLine Name(WidgetMenuLines menu, DesktopItemConfig config)
+    internal static SettingsLine Name(WidgetMenuLines menu, DesktopItemConfig config)
         => menu.Text(Glyphs.Rename, Str.Folder_ColName.Text(), OwnIconRules.Name(config), typed => OwnIconRules.Rename(config, typed), OwnIconRules.DerivedName(config));
 
     /// <summary>

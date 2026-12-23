@@ -60,7 +60,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         _host = host;
         _list = new ItemList(host)
         {
-            Menu = _ => BluetoothItems.Menu(Refresh),
+            Menu = item => BluetoothItems.Menu(Show(item), Refresh),
             // [S-16939] WR-92: a click on a device opens Windows' Bluetooth settings (the card's), so a device lights.
             CardOpens = () => Opens is not null,
             Decorate = LinkItem,
@@ -74,6 +74,13 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         _frame.Over(_list);
         Children.Add(_frame);
     }
+
+    /// <summary>[S-21767] The line that shows the device as a desktop icon; null for a row that is no device.</summary>
+    private Themia.App.Widgets.ItemMenuEntry? Show(Item item)
+        => _host.Bluetooth.Last is { Status: BluetoothStatus.Ok } pass
+            && DeviceRules.Arrange(pass.Devices, connectedOnly: false, string.Empty).Find(d => string.Equals(d.Id, item.Id, StringComparison.OrdinalIgnoreCase)) is { Id: not null } device
+                ? DeskThingLines.Show(_host, DeskThings.Of(device))
+                : null;
 
     /// <inheritdoc />
     public event Action? GroundsChanged;
