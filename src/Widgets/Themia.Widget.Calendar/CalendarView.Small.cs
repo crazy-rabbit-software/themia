@@ -22,7 +22,8 @@ internal sealed partial class CalendarView
     /// <summary>[S-20827] Stand the mark on the card's face: <paramref name="x"/> and <paramref name="y"/> its top left corner in the card.</summary>
     private void MarkAt(double x, double y, double width)
     {
-        // The status hangs from the view's top, the card's inset under the card's edge.
+        // The status hangs from the view's top, the card's inset under the card's edge; the frame hides it on a card without a head.
+        KitStatus.Quiet(_frame, false);
         _status.StandAt(y - FamilySpace.ContentTop, width - x - KitStatus.Side);
         _status.Show(_problems, busy: false, Screen.OffersAccounts);
     }
@@ -70,11 +71,11 @@ internal sealed partial class CalendarView
         var zone = TimeZoneInfo.Local;
         var now = _clock();
         var (first, last) = Range();
-        IEnumerable<(DateOnly, IReadOnlyList<DayItem>)> days = Layout == CalendarStyle.Day
+        IReadOnlyList<(DateOnly, IReadOnlyList<DayItem>)> days = Layout == CalendarStyle.Day
             ? [(_anchor, CalendarRules.DayItems(Events, Birthdays, _anchor, zone))]
             : CalendarRules.Agenda(Events, Birthdays, first, last, zone, CalendarPeriod.AgendaDefaultCount, now);
         var none = Layout == CalendarStyle.Agenda ? CalendarStr.Calendar_NoUpcoming.Text() : NothingOn(_anchor);
-        if (!DrawCells(room, EventCells.Coming(Strings.Current, days, Today, now), Ready ? none : null, width, height))
+        if (!DrawCells(room, CalendarShown.Words(_config, _card.Width, _card.Height + FamilySpace.ContentTop, days, Today, now, Strings.Current), Ready ? none : null, width, height))
         {
             DrawOneDay(room, Layout == CalendarStyle.Day ? _anchor : Today, width, height);
         }
@@ -95,17 +96,17 @@ internal sealed partial class CalendarView
         }
 
         // Times alone name no event, so they are one day's.
-        var places = EventCells.Plan(width, height, [.. words.Select(w => (HeroFit.Ems(w.Time), HeroFit.Ems(w.Name)))]);
-        if (places.Count == 0)
+        var cells = CalendarShown.Cells(width, height, words, Measured);
+        if (cells.Count == 0)
         {
             return false;
         }
 
         var showColors = ShowColors;
         var canvas = new Canvas();
-        foreach (var place in places)
+        foreach (var (said, place) in cells)
         {
-            var cell = EventCell(words[place.Index], place, EventCells.Pad(width), showColors, places.Count == 1);
+            var cell = EventCell(said, place, EventCells.Pad(width), showColors, cells.Count == 1);
             Canvas.SetLeft(cell, place.X);
             Canvas.SetTop(cell, place.Y);
             canvas.Children.Add(cell);
@@ -113,6 +114,14 @@ internal sealed partial class CalendarView
 
         room.Children.Add(canvas);
         return true;
+    }
+
+    /// <summary>[S-20932] An event's words, its name as wide as it is drawn: the letters' estimate would cut a name that has the room.</summary>
+    private static EventEms Measured(EventWords words)
+    {
+        var name = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, words.Name);
+        name.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return EventEms.Of(words) with { Name = name.DesiredSize.Width / EventCells.NameSize };
     }
 
     /// <summary>[S-20826] A sentence in the middle of <paramref name="room"/>, on as many lines as it takes; whether it fits whole.</summary>
@@ -151,8 +160,34 @@ internal sealed partial class CalendarView
         FrameworkElement body = time;
         if (place.Form == EventCellForm.Time)
         {
+            time.TextWrapping = place.TimeLines > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
+            time.TextAlignment = place.TimeLines > 1 ? TextAlignment.Center : TextAlignment.Left;
             time.HorizontalAlignment = alone || place.Width < EventCells.CellWidth ? HorizontalAlignment.Center : HorizontalAlignment.Left;
             time.VerticalAlignment = VerticalAlignment.Center;
+
+            // Beside its calendar's bar where that has room.
+            if (place.TimeLines == 1 && place.Width - (2 * pad) >= (HeroFit.Ems(words.Time) * place.TimeSize) + (2 * EventCells.Bar))
+            {
+                time.Margin = default;
+                body = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = FamilySpace.S1,
+                    HorizontalAlignment = time.HorizontalAlignment,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Children =
+                    {
+                        new Border
+                        {
+                            Width = FamilyShape.Stroke,
+                            Height = CalendarForms.LineOf(place.TimeSize) - FamilySpace.S1,
+                            CornerRadius = Family.Round(FamilyShape.Stroke, FamilyShape.Stroke),
+                            Background = MarkOf(words.Item, showColors),
+                        },
+                        time,
+                    },
+                };
+            }
         }
         else
         {
@@ -275,9 +310,9 @@ internal sealed partial class CalendarView
             // [S-3620] The selected day is ringed, as in the month.
             if (_selected == day)
             {
-                cell.BorderThickness = new Thickness(FamilyShape.Hairline);
-                cell.BorderBrush = Accent();
-                cell.CornerRadius = Family.Radius;
+                var face = cell.Child;
+                cell.Child = null;
+                cell.Child = new Grid { Children = { face, DayRing(Ringed) } };
             }
 
             ChoosesDay(cell, day, items);
@@ -287,6 +322,19 @@ internal sealed partial class CalendarView
             room.Children.Add(cell);
         }
     }
+
+    /// <summary>[S-20935] What a chosen day's ring keeps from its cell's edges where those are the card's.</summary>
+    private const double Ringed = FamilyShape.Hairline;
+
+    /// <summary>[S-3620] The ring of the chosen day, laid over its cell so its number does not move.</summary>
+    private static Border DayRing(double inset) => new()
+    {
+        BorderThickness = new Thickness(FamilyShape.Hairline),
+        BorderBrush = Accent(),
+        CornerRadius = Family.Radius,
+        Margin = new Thickness(inset),
+        IsHitTestVisible = false,
+    };
 
     /// <summary>The widest short weekday name of <paramref name="days"/>, in ems: all of them are short, or none.</summary>
     private static double WidestWeekday(IReadOnlyList<DateOnly> days) => days.Max(d => HeroFit.Ems(WeekdayText(d.DayOfWeek, WeekdayLabel.Short)));

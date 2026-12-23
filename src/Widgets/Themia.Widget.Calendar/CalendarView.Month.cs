@@ -72,27 +72,12 @@ internal sealed partial class CalendarView
         var weekdays = layout.HeaderHeight > 0 ? CalendarFit.Weekdays(layout.LeastColumn) : WeekdayLabel.None;
         var chipped = layout.Face == MonthFace.Chips;
 
-        // [S-20827] The mark of a failed sync at the weekday line's end, over the last weekday where they do not stand beside each
-        // other; without that line in the last cell, always a day of the next month.
-        var mark = Marked;
-        var lastColumn = layout.Columns[^1];
-        if (mark)
-        {
-            MarkAt(width - Math.Min(lastColumn, KitStatus.Side + FamilySpace.S1) + Math.Max(-2, (Math.Min(lastColumn, KitStatus.Side + FamilySpace.S1) - KitStatus.Side) / 2),
-                weekdays != WeekdayLabel.None ? layout.HeaderHeight - KitStatus.Side : layout.HeaderHeight + ((layout.Rows - 0.5) * layout.RowHeight) - (KitStatus.Side / 2), _area.Width);
-        }
-
         if (weekdays != WeekdayLabel.None)
         {
             var order = CalendarRules.WeekdayOrder(start);
             var header = Columns(layout.Columns);
             for (var c = 0; c < 7; c++)
             {
-                if (mark && c == 6 && lastColumn < 60)
-                {
-                    continue;
-                }
-
                 var label = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, WeekdayText(order[c], weekdays));
                 label.TextTrimming = TextTrimming.None;
                 label.HorizontalAlignment = chipped ? HorizontalAlignment.Left : HorizontalAlignment.Center;
@@ -133,11 +118,6 @@ internal sealed partial class CalendarView
 
             for (var c = 0; c < 7; c++)
             {
-                if (mark && weekdays == WeekdayLabel.None && r == layout.Rows - 1 && c == 6)
-                {
-                    continue;
-                }
-
                 var day = weekStart.AddDays(c);
                 var items = CalendarRules.DayItems(Events, Birthdays, day, zone);
                 var count = plan is not null ? plan.Items[c] : items.Count;
@@ -203,7 +183,7 @@ internal sealed partial class CalendarView
             return;
         }
 
-        ShowDayRows(chosen, items, top, area, CalendarSizing.NaturalStripRows, showColors, before);
+        ShowDayRows(chosen, items, top, area, CalendarSizing.NaturalStripRows, showColors, before, next: true);
     }
 
     /// <summary>[S-12832] Seven columns of <paramref name="widths"/>: the month's, edge to edge.</summary>
@@ -332,15 +312,9 @@ internal sealed partial class CalendarView
         if (!chipped && isSelected)
         {
             cell.Child = null;
-            var ring = new Border
-            {
-                BorderThickness = new Thickness(FamilyShape.Hairline),
-                BorderBrush = Accent(),
-                CornerRadius = Family.Radius,
-                IsHitTestVisible = false,
-            };
+            var ring = DayRing(0);
             var holder = new Grid { Children = { face, ring } };
-            ring.Margin = new Thickness(-cell.Padding.Left, -cell.Padding.Top, -cell.Padding.Right, -cell.Padding.Bottom);
+            ring.Margin = new Thickness(Ringed - cell.Padding.Left, Ringed - cell.Padding.Top, Ringed - cell.Padding.Right, Ringed - cell.Padding.Bottom);
             cell.Child = holder;
         }
 

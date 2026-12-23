@@ -127,18 +127,21 @@ internal sealed partial class CalendarView
         => _area with { Width = width, Height = Math.Max(0, height - FamilySpace.Inset), Scale = XamlRoot?.RasterizationScale ?? 1 };
 
     /// <summary>The rows' plan in <paramref name="area"/>, [S-20834] without the sliver of a last one: the area less it.</summary>
-    private static (WidgetArea Area, KitPlan Plan) PlanRows(WidgetArea area, KitChoices choices, int lines)
+    private (WidgetArea Area, KitPlan Plan) PlanRows(WidgetArea area, KitChoices choices, int lines)
     {
-        var plan = KitPlanner.Plan(area, AgendaSpec.Spec, choices);
+        // [S-20933] A wide list in columns, a name never a card's width from its time.
+        var columns = area.IsMeasured ? CalendarShown.Columns(_config, area.Width) : 1;
+        KitPlan Plan(WidgetArea room) => KitPlanner.Plan(room, AgendaSpec.Spec, choices) with { Columns = columns, ColumnWidth = Math.Max(0, area.Width) / columns };
+        var plan = Plan(area);
         var room = KitPlanner.ListHeight(area);
-        var whole = area.IsMeasured ? CalendarSizing.Unslivered(room, plan.RowHeight, lines) : room;
+        var whole = area.IsMeasured ? CalendarSizing.Unslivered(room, plan.RowHeight, (int)Math.Ceiling(lines / (double)columns)) : room;
         if (whole >= room)
         {
             return (area, plan);
         }
 
         area = area with { Height = area.Height - (room - whole) };
-        return (area, KitPlanner.Plan(area, AgendaSpec.Spec, choices));
+        return (area, Plan(area));
     }
 
     // ---- the search ([S-20232]) ----------------------------------------------------------------------

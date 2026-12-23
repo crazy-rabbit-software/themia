@@ -141,12 +141,6 @@ internal sealed partial class CalendarView
             grid.Children.Add(chip);
         }
 
-        // [S-20827] The mark of a failed sync in the corner over the hours' labels.
-        if (Marked)
-        {
-            MarkAt(FamilySpace.Inset, FamilySpace.S1, width);
-        }
-
         DrawWeekTimeline(grid, body, start, timedByDay, bars, bandLines, bodyHeight, columnWidth, gutter, showColors);
 
         _content.Children.Add(grid);
@@ -159,35 +153,7 @@ internal sealed partial class CalendarView
     /// </summary>
     private void DrawWeekMarks(double width, double height, DateOnly start, int days)
     {
-        var (strip, inset) = CalendarSizing.StripIn(_area.IsMeasured ? height : double.PositiveInfinity, _area.Grid(XamlRoot?.RasterizationScale ?? 1));
-
-        // [S-20827] The mark of a failed sync over the last day's head, in the room there; a lower strip gives it its end, and
-        // where seven days no longer stand beside it is the week's row under it.
-        var (card, over) = (width, 0.0);
-        if (Marked && inset < FamilySpace.Inset)
-        {
-            if (width - CalendarForms.MarkRoom >= CalendarForms.LeastWeek)
-            {
-                width -= CalendarForms.MarkRoom;
-            }
-            else if (height - CalendarForms.MarkRoom + LayoutMath.Tolerance >= CalendarSizing.LeastStrip)
-            {
-                over = CalendarForms.MarkRoom;
-                (strip, inset) = CalendarSizing.StripIn(height - over, _area.Grid(XamlRoot?.RasterizationScale ?? 1));
-                (strip, inset) = (strip + over, inset + over);
-            }
-            else
-            {
-                HideAgenda();
-                DrawSmall(CalendarForm.WeekRow, width, height);
-                return;
-            }
-        }
-
-        if (Marked)
-        {
-            MarkAt(card - KitStatus.Side - 2, over > 0 ? 1 : inset < FamilySpace.Inset ? FamilySpace.S1 : -1, card);
-        }
+        var (band, inset) = CalendarSizing.StripIn(_area.IsMeasured ? height : double.PositiveInfinity, _area.Grid(XamlRoot?.RasterizationScale ?? 1));
 
         var zone = TimeZoneInfo.Local;
         var today = Today;
@@ -203,7 +169,6 @@ internal sealed partial class CalendarView
         // the width reaches, the last cut by its right edge, each its weekday and number at the card's inset over its marks;
         // the band ends on a grid line, the chosen day's rows right under it (WR-1: nothing between the strip and the first row).
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
-        var band = strip;
 
         // [S-11545] [S-14502] [S-14810] The chosen day's rows under the strip at their one size, as many as the card reaches,
         // the last cut by its foot ([S-20045]).
@@ -246,7 +211,7 @@ internal sealed partial class CalendarView
 
             if (byDay[c].Count > 0)
             {
-                var marks = WeekMarks(byDay[c], showColors, counted: band - over + LayoutMath.Tolerance >= CalendarSizing.CountedStrip);
+                var marks = WeekMarks(byDay[c], showColors, counted: band + LayoutMath.Tolerance >= CalendarSizing.CountedStrip);
                 ChoosesDay(marks, day, byDay[c]);
                 PublishDay(marks, day);
                 column.Children.Add(marks);
@@ -265,7 +230,7 @@ internal sealed partial class CalendarView
 
         // [S-20833] Under a row of room one line of the chosen day's next events, or, in a narrow card, its events' cells; with no
         // room under it a week of nothing says so in its marks' place.
-        if (_area.IsMeasured && (under + LayoutMath.Tolerance < ItemSize.Optimal(FamilyShape.Row1, cells) || width < CalendarForms.TimedRowWidth))
+        if (_area.IsMeasured && !CalendarForms.StripRows(_config, width, _card.Height + FamilySpace.ContentTop))
         {
             HideAgenda();
             var none = NothingOn(chosen);
@@ -287,7 +252,7 @@ internal sealed partial class CalendarView
             var room = new Grid { Width = width, Height = under, VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
             SetRow(room, 1);
             _content.Children.Add(room);
-            _ = DrawCells(room, EventCells.Coming(Strings.Current, [(chosen, items)], chosen, _clock()), Ready ? none : null, width, under);
+            _ = DrawCells(room, CalendarShown.Words(_config, _card.Width, _card.Height + FamilySpace.ContentTop, [(chosen, items)], chosen, _clock(), Strings.Current), Ready ? none : null, width, under);
             return;
         }
 
@@ -319,17 +284,14 @@ internal sealed partial class CalendarView
     /// ones first, then by start ([S-570]); <paramref name="top"/> under the rows' host's top, as many as
     /// <paramref name="area"/> reaches, the last cut by its foot.
     /// </summary>
-    private void ShowDayRows(DateOnly day, IReadOnlyList<DayItem> items, double top, WidgetArea area, int rowsWanted, bool showColors, double before = 0)
+    private void ShowDayRows(DateOnly day, IReadOnlyList<DayItem> items, double top, WidgetArea area, int rowsWanted, bool showColors, double before = 0, bool next = false)
     {
         var now = _clock();
 
-        // [S-20836] A card of fewer rows than a new one's leaves out what is over, so the next event is among them.
+        // [S-20836] [S-20839] A list that would end before the next event leaves out what is over.
         var pitch = ItemSize.Optimal(FamilyShape.Row1, area.Grid());
-        var held = area.IsMeasured ? (int)Math.Floor((KitPlanner.ListHeight(area) + LayoutMath.Tolerance) / pitch) : rowsWanted;
-        if (held < rowsWanted && items.Count > held && items.Any(i => i.Event is not null && !EventCells.Over(i, now)))
-        {
-            items = [.. items.Where(i => !EventCells.Over(i, now))];
-        }
+        var held = area.IsMeasured ? (int)Math.Floor((KitPlanner.ListHeight(area) + LayoutMath.Tolerance) / pitch) * CalendarShown.Columns(_config, area.Width) : rowsWanted;
+        items = EventCells.Rows(items, held, next, now);
 
         (area, var plan) = PlanRows(area, new KitChoices(KitShow.None) { Rows = new KitRowsChoice(rowsWanted, 1) }, items.Count);
         Func<CalendarEvent, string>? mark = showColors ? MarkOf : null;
