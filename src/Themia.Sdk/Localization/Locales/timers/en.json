@@ -1,0 +1,12 @@
+{
+  "$englishOnly": [
+    "timers.short.hours",
+    "timers.short.hoursMinutes",
+    "timers.short.minutes",
+    "timers.short.seconds"
+  ],
+  "timers.short.hours": "{hours}h",
+  "timers.short.hoursMinutes": "{hours}:{minutes}h",
+  "timers.short.minutes": "{minutes}′",
+  "timers.short.seconds": "{seconds}″"
+}
