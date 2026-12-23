@@ -247,9 +247,31 @@ public sealed class MeetingsTests
         var stored = new MeetingsConfig { Style = ItemStyle.ColumnList };
         Assert.NotNull(WidgetStyles.Repair(stored));
         Assert.Equal((ItemStyle.List, ItemDensity.Regular), (stored.Style, stored.Density));
+    }
 
-        // A Grid keeps the item base's tiles, whatever item size is stored.
-        var grid = new MeetingsConfig { Style = ItemStyle.Grid, IconSize = DesktopIconSize.Large };
+    [Fact]
+    public void S20540_a_grid_stands_desktop_icon_cells_at_its_item_size_and_style()
+    {
+        // A new Grid: the desktop's Medium cell with the name below, two across at least, its three meetings in a line, under the head.
+        var grid = new MeetingsConfig { Style = ItemStyle.Grid };
+        var sizing = new MeetingsModule().Descriptor.Sizing(grid);
+        Assert.Equal(new(160, HeadLayout.NaturalBand + 100), sizing.Min);
+        Assert.Equal(new(240, HeadLayout.NaturalBand + 100), sizing.Natural);
+
+        foreach (var size in Enum.GetValues<DesktopIconSize>())
+        {
+            foreach (var layout in Enum.GetValues<DesktopIconLayout>())
+            {
+                (grid.IconSize, grid.IconLayout) = (size, layout);
+                Assert.Equal(ItemCells.Icons(size, layout), grid.Cells());
+                Assert.Equal(ItemLayout.Sizing(grid, MeetingItems.Parts, cells: ItemCells.Icons(size, layout)), MeetingItems.Sizing(grid, Locale.En));
+            }
+        }
+
+        // A List and a Table keep the item base's own, whatever item size is stored.
+        grid.Style = ItemStyle.List;
+        Assert.Same(ItemCells.Base, grid.Cells());
+        grid.Style = ItemStyle.Table;
         Assert.Same(ItemCells.Base, grid.Cells());
     }
 
@@ -278,7 +300,7 @@ public sealed class MeetingsTests
         Assert.Equal([Str.WidgetUi_AccountsLabel.Text(), string.Empty, .. which], Page(config).Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
 
         config.Style = ItemStyle.Grid;
-        Assert.Equal([Str.Items_Parts.Text(), details], Page(config).StyleLines.Select(l => l.Text));
+        Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text(), details], Page(config).StyleLines.Select(l => l.Text));
 
         config.Style = ItemStyle.Table;
         var table = Page(config);
