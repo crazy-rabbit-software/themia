@@ -16935,6 +16935,10 @@ view (current bluetooth))". The device items below became the item base; their r
   (a note after it, " · ") in the room the title leaves, dropped where that room is under 24 (`ItemLinePanel`), the end in
   Body at the row's end; no bar ([S-18642], WR-42, 2026-12-10; until then its bar lay under the value or under the row).
   Tests `ItemBaseTests.S16946_`.
+- **[S-20530]** **A small subtitle on the title's line** (WR-107: "the list's name small on each row"): an item may state its
+  subtitle small (`Item.SmallSubtitle`, a kit item's `KitItem.SmallSubtitle`): on a Compact row it is Caption secondary, 8 after the
+  title, on the title's baseline (`ItemLinePanel`), the row and every other part where they were. Off by default; the Tasks
+  widget's rows over every account state it (its module's [S-18856]).
 - **[S-17332]** **The kit draws the item row** (a kit view builds no row of its own): a kit list in a density
   (`KitRowsChoice.Density`, `KitRowsChoice.Of`; the plan's `KitPlan.Density`, its lines following it: Regular two, Compact one,
   its rows `ItemLayout.RowNatural`'s 60 or 30, the add row 30 under them) draws each item as the item base's `ItemView` in that

@@ -22,6 +22,7 @@ namespace Themia.Sdk.Kit;
 /// <param name="Value">[S-7072] A reading drawn as the row's value in place of its time (a battery's level), in the item's tone.</param>
 /// <param name="Search">[S-20452] What the head's search reads instead of the title and the subtitle, for an item that draws less (or
 /// other words) than it holds: whole, never cut to a bound, never drawn or logged. Null: the title and the subtitle.</param>
+/// <param name="SmallSubtitle">[S-20530] The subtitle small where a density's row draws it on the title's line (<c>Item.SmallSubtitle</c>).</param>
 public sealed record KitItem(
     string Id,
     string Title,
@@ -38,7 +39,8 @@ public sealed record KitItem(
     KitSchedule? Schedule = null,
     KitDue? Due = null,
     string? Value = null,
-    string? Search = null);
+    string? Search = null,
+    bool SmallSubtitle = false);
 
 /// <summary>
 /// [S-7036] What a scheduled item's row shows beside its title, written by the source's rules: the
