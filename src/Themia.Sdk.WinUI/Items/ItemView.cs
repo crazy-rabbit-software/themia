@@ -317,7 +317,9 @@ public sealed partial class ItemView : Grid, IRuledRow
     }
 
     /// <summary>[S-20495] Where its text starts, from its start edge: its title's column in a table, else past its lead.</summary>
-    internal double TextStart => _listed is not null
+    internal double TextStart => Item?.Event is not null && _event is { Visibility: Visibility.Visible }
+        ? Themia.Sdk.Schedule.EventRowLayout.TextStart(Themia.Sdk.Schedule.EventRowLayout.TimeColumn(Themia.Core.Localization.Strings.Current, ItemRuler.Measure.Wide))
+        : _listed is not null
         ? _rowLay?.Lay.TextStart ?? 0
         : RowDividers.TextStart(_lead.Visibility == Visibility.Visible ? ItemLayout.LeadSide(ItemDensities.Of(_style)) : 0);
 

@@ -17313,6 +17313,15 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21610]** **From where a card is a list** (`HeadForms.IsList`): 160 wide and 100 tall, or 110 wide and 200 tall. A smaller one is the kind's own
   small face over the whole card (`HeadFrame.SmallFace`) in place of the title bar and the items; a message, a rolled-up widget, an open search and
   a rename win over it.
+- **[S-21615]** **Groups** (`Item.Heading`, `Item.After`, `ItemStack`): a List or a Table draws a heading (30, across the card, its words strong, behind them a
+  quieter unit, at its right what is under it: "Tomorrow", "Thu, Dec 24", "3 events") over the item that starts a group and a quiet line (20, Caption,
+  tertiary, from the items' text start: "45m free", "1 more") under an item. Neither is an item: the keys pass over them, nothing lights. A turn of the wheel
+  is one line, the last turn stands the last item whole at the foot, an item walked to from below comes with its heading, no heading stands alone at the
+  foot, and no divider stands right under one. A Grid and a Horizontal list draw neither.
+- **[S-21616]** **An event's row** (`Item.Event`): in a List the calendar's and the meetings' one event row ([S-21872]) stands in the item's box; the list keeps the
+  click, the hover, the keys, the fade and the heights.
+- **[S-21617]** **Stepping through a list** (`ItemList.Top`, `CanGoBack`, `CanGoOn`, `GoTo`, `Scrolled`): a kind with a page control scrolls the list to an item, its heading
+  at the card's top.
 - **[S-21612]** **A context before the end** (`ItemLines.Before`: "Contoso Chat · 3m"): on line 1 from 240 wide, whole or not at all, gone where the
   name would keep less than 96, and in a card of 600 and more where the item says it under its name. The end is never cut for it.
 - **[S-21613]** **A reading's arrow** (`ItemEnd.Arrow`) stands before its figure, secondary; one whose way is not known yet takes no room.

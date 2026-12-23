@@ -59,8 +59,37 @@ public sealed partial class ItemView
         return new ItemRowPanel(this) { Children = { _lead, _title, _end, _bar, _action } };
     }
 
+    /// <summary>[S-21616] An event's row, in place of the item's own parts; null until the item is one.</summary>
+    private Themia.Sdk.WinUI.Schedule.EventRowView? _event;
+
+    /// <summary>[S-21616] <paramref name="item"/>'s event drawn by the one event row in a List; a table's row and a cell say it by their columns and facts.</summary>
+    private bool ShowEvent(Item item, ItemDraw draw)
+    {
+        var shows = item.Event is not null && _icon is null && _style != ItemStyle.Table;
+        if (shows && _event is null)
+        {
+            _event = new Themia.Sdk.WinUI.Schedule.EventRowView();
+            Children.Add(_event);
+        }
+
+        Stand(_event, shows);
+        Stand(_listed, !shows);
+        if (shows)
+        {
+            _event!.Show(item.Event!, draw.Shape.Action && !draw.Hidden.Contains(ItemPart.End) ? _ => Acted?.Invoke(this) : null);
+            ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
+        }
+
+        return shows;
+    }
+
     private void ShowListed(Item item, ItemDraw draw)
     {
+        if (ShowEvent(item, draw))
+        {
+            return;
+        }
+
         var density = ItemDensities.Of(_style);
         var lines = _style == ItemStyle.Table || _icon is not null ? new ItemLines() : item.Lines ?? ItemLines.Of(item, density, draw.Hidden);
         _lines = draw.Led is { } led ? lines with { Lead = led } : lines;
@@ -133,6 +162,13 @@ public sealed partial class ItemView
     {
         if (_icon is not null)
         {
+            return null;
+        }
+
+        if (_event is { Visibility: Visibility.Visible } row)
+        {
+            // Its row ends sooner by the mark's room; the mark keeps its corner.
+            row.Margin = new Thickness(0, 0, room, 0);
             return null;
         }
 

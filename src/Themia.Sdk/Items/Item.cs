@@ -375,6 +375,18 @@ public sealed record Item(
     /// </summary>
     public IReadOnlyList<ItemFact>? Facts { get; init; }
 
+    /// <summary>[S-21615] The heading over it: it starts a group (a day, an app, "Completed"); null for none. Drawn by a List and a Table alone.</summary>
+    public ItemHeading? Heading { get; init; }
+
+    /// <summary>[S-21615] The quiet line under it ("45m free", "1 more"), no item; empty for none. Drawn by a List and a Table alone.</summary>
+    public string After { get; init; } = string.Empty;
+
+    /// <summary>
+    /// [S-21616] An event of the calendar and meeting lists: its row draws it in the item's box (<c>EventRowView</c>), at the list's height, in place of the
+    /// item's own texts; its name is the title and what the keys, the menu and the cells of a table read. Null for every other item.
+    /// </summary>
+    public Themia.Sdk.Schedule.EventRow? Event { get; init; }
+
     /// <summary>[S-186] It is done (a finished task): its name struck through, in the tertiary role.</summary>
     public bool Done { get; init; }
 

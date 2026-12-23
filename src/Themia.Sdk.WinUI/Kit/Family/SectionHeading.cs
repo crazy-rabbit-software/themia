@@ -24,6 +24,40 @@ public static class SectionHeading
         return heading;
     }
 
+    /// <summary>
+    /// [S-21615] A heading with what stands behind its words (<paramref name="unit"/>, a day's date) and at its right (<paramref name="end"/>, what is under it),
+    /// both Caption on the words' base line; the end is whole, the words give way.
+    /// </summary>
+    public static Grid Make(string text, double height, bool current, string unit, string end)
+    {
+        var heading = Make(text, height, current);
+        var title = heading.Children.OfType<TextBlock>().First();
+        title.TextTrimming = TextTrimming.CharacterEllipsis;
+        if (unit.Length > 0)
+        {
+            title.Inlines.Clear();
+            title.Inlines.Add(Family.Run(FamilyType.BodyStrong, current ? ColourRole.TextPrimary : ColourRole.TextSecondary, text));
+            title.Inlines.Add(Family.Run(FamilyType.Caption, ColourRole.TextTertiary, "  " + unit));
+        }
+
+        if (end.Length > 0)
+        {
+            heading.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            heading.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var after = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, end);
+            Family.Figures(after);
+            after.VerticalAlignment = VerticalAlignment.Top;
+
+            // Caption's base line on the words': half the difference of the two lines lower than centred.
+            var over = Math.Floor((height - FamilyType.Caption.LineHeight) / 2) + 1;
+            after.Margin = new Thickness(FamilySpace.ColumnGap, over, 0, 0);
+            Grid.SetColumn(after, 1);
+            heading.Children.Add(after);
+        }
+
+        return heading;
+    }
+
     /// <summary>[S-4402] Lead a heading with <paramref name="lead"/> (an app's 16 icon) before its words, the glyph's gap between them.</summary>
     public static void Lead(Grid heading, FrameworkElement lead)
     {

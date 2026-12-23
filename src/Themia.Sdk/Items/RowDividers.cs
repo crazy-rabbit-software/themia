@@ -19,11 +19,12 @@ public static class RowDividers
     public static bool Between(ItemStyle style, WidgetGround ground)
         => (ItemDensities.IsRow(style) || style == ItemStyle.Table) && !ItemLayout.Apart(style, ground);
 
-    /// <summary>Whether the item standing in <paramref name="box"/> of <paramref name="lay"/> follows a shown row: every one but the first line's, in each column.</summary>
+    /// <summary>Whether the item standing in <paramref name="box"/> of <paramref name="lay"/> follows a shown row: every one but the first line's and one right under a heading or a quiet line ([S-21615]), in each column.</summary>
     public static bool Over(ItemPlace box, ItemLay lay, WidgetGround ground)
     {
         ArgumentNullException.ThrowIfNull(lay);
-        return box.Y > lay.Header + LayoutMath.Tolerance && !lay.Across && Between(lay.Style, ground);
+        return box.Y > lay.Header + LayoutMath.Tolerance && !lay.Across && Between(lay.Style, ground)
+            && !lay.Between.Any(l => Math.Abs(l.Y + l.Height - box.Y) < LayoutMath.Tolerance);
     }
 
     /// <summary>
