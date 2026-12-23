@@ -72,9 +72,22 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   "Looks good"; SPEC PICTURE, [S-18710]..[S-18719]): the cover is the picture, cropped to fill, edge to edge with the card's
   corners (the music glyph on the control fill without one, [S-16508]); the item is the Side's row item ([S-16518]) without
   its lead, one mapping with one parameter (no lead where the cover is the picture): **Stacked** stands it under the
-  cover, **Full art** over the cover's foot on the base's scrim, where it reads as on its card. Its parts give way as the
-  Side's ([S-16521]); a part hidden closes its room; with the cover hidden there is no picture and the card is the row item
+  cover, **Full art** over the cover's foot on the base's scrim, where it reads as on its card. Its parts give way by
+  [S-20874]; a part hidden closes its room; with the cover hidden there is no picture and the card is the row item
   alone on its base. `MusicFace.Picture`, `MusicView` (`PictureView`). Tests `MusicFaceTests.S16522_`.
+- **[S-20874]** **Stacked and Full art at every size** (WR-157, 2026-12-23; `MusicForms.All`, data over `FormFit`): the track wins.
+  The richest first: every part on the row (from its natural size up); without the times (the quiet part, [S-16520]); without
+  previous and next; without play; without the progress; without the artist and album: the title; the cover alone. Where no
+  button stands but a line has the room, the times are back. Each set stands on a line (the row, or the thin row where it is
+  larger) or under each other, whichever reads larger, never with a button and no name. The room: **under** the cover, which
+  keeps half the card; **beside** it where that says more (a strip: the cover a square, at most 0.4 of the width); Full art
+  **over** the cover's foot, at most 0.4 of its height, beside it only in a strip too flat for that. The text grows with a
+  larger card. Forms are chosen on ordinary widest names and times, so a new track or a second moves nothing (WR-15).
+  This replaces [S-16521]'s steps for the two styles. Tests `MusicFormsTests.S20874_`.
+- **[S-20875]** **A cover that is missing** is the music glyph, as large as its box asks (32 at the natural size), in the middle, or
+  higher where Full art's foot would cover it (`MusicForms.GlyphLift`); where only the
+  cover is drawn it is the first letters of the title's first two words, so the least card still says what plays. Tests
+  `MusicFormsTests.S20875_`.
 - **[S-16523]** **The picture cards' sizes** (WR-17, [S-18718]): the least is the item's own least
   ([S-16521]: Stacked and Full art 156 wide, were 190 and 169), its height the cover's whole ([S-16524]); the natural as
   wide as every part's least with an ordinary title whole (16 characters, [S-16520]: the artist and album may cut there),
