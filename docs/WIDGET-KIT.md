@@ -51,6 +51,8 @@ The kit is distilled from the widgets that already show a service's data. What e
 | Meters (each its own view on the bases, [S-17862]) | `SystemHub` | the meters' non-visual plumbing (`MeterSource`, `MeterFeed`) over the item and gauge bases | lane rule [S-1564] | card actions only | none | own | none | each view's `Preview/` partial |
 | Folder | `FolderListing`, watcher | Explorer semantics (multi-select, drag, rename) | rich, grid aware | `ItemMenu` + Explorer commands | Enter/double-click | own | busy ring (14) | `FolderView.Preview.cs` |
 
+*2026-12-23, WR-171: the bases the meters and Weather now stand on here are superseded; see section 20.12.*
+
 Shared pieces that already exist and that the kit builds on (*exists*):
 
 - Core: `FetchStatus`/`FetchState`/`Backoff` (`Widgets/FetchState.cs`), `LayoutMath`, `WidgetArea`,
@@ -1028,6 +1030,9 @@ generics stay in the SDK and the WinUI parts take `KitItem`s.
 
 ### 6.1 `KitList` (the list part)
 
+*2026-12-23, WR-174: the row heights 28, 40 and 56 and "whole rows only" below are superseded: an item is 30, 40 or 60 and the
+card's foot cuts the last one; see section 20.10.*
+
 A `sealed partial class KitList : Grid` that a kit view puts in its slot and feeds. It owns:
 
 - Rows: full-bleed (`ItemFill.Paint(row, ItemRole.Row)`, the inset as the row's own padding,
@@ -1345,6 +1350,9 @@ For every kit widget, before calling it done (outputs outside `artifacts/`, e.g.
 - The showcase views (`--render showcase-views`) on the live desktop: a manual pass, said so.
 
 Look at every PNG against this rubric; a "no" is a defect:
+
+*2026-12-23, WR-170: points 2 and 8 are superseded where they ask for whole rows and a header: the foot cuts a list's last item, and
+the title bar is the lists' own; see sections 20.2 and 20.10.*
 
 1. Rows reach both card edges, the text keeps its inset, no separators, no box in a box ([S-190]).
 2. Every tier shows whole rows; nothing clipped mid-line; the smallest tier still says what the
@@ -2801,6 +2809,9 @@ card opens one level inside it (a choice, a colour, a lookup, a group of lines),
 of text asked or an "are you sure?" opens in place in its own card, never a page of its own ([S-2351]). A
 widget writes lines, never a layout.
 
+*2026-12-23, WR-171: the base line (`ItemMenuLines.Base`) is superseded for every kind that is not a list; see section 20. A kind with one
+design has no look to choose (20.8).*
+
 ### 15.1 The vocabulary
 
 The module implements `IWidgetModule.MenuLines(WidgetMenuLines menu, WidgetConfig config)` (usually
@@ -2907,6 +2918,7 @@ that is compile save". SPEC PARTS, [S-19000]..[S-19018].
 - **Guards** (`PartsGuardTests`, [S-19008]): no config holds a loose `bool Show*` (or `SearchBox`, `YearNumbers`,
   `HoverControls`) beyond a shrink-only list of filters and open item-base pieces, each with why; every parts enum has a
   table naming and grouping every member, no two names alike.
+- *2026-12-23, WR-171: the next point is superseded for every kind that is not a list; see section 20.*
 - **A kind on the item base has details** ([S-19010], [S-19011]): what its base's slots do not name (a meeting's place, a
   device's signal, a list's search box) is `enum <Kind>Detail` with its `<Kind>Details` table, the config's
   `IHasDetails<<Kind>Detail>` (`HiddenDetails`, `"hiddenDetails"`, the same converter), its menu one more
@@ -2950,6 +2962,9 @@ is `TextDisabled` (`UnavailableLook`).
 
 ### 16.2 The seven blocks (`Themia.Sdk.WinUI.Kit`; rules in `Themia.Sdk.Kit`)
 
+*2026-12-23, WR-171: the Readout and the Tile as the face of a single reading or a button, and the meters and detail widgets as the
+reference below, are superseded for every kind that is not a list; see section 20.*
+
 | block | part | what a view calls | its rules |
 |---|---|---|---|
 | Header | none: the Header widget draws its own heading, and at 30 high the lists' title bar through `HeadFrame` ([S-21300]); no card has a header ([S-12480]) | | |
@@ -2970,6 +2985,8 @@ it, or a Readout and rows under it. A block is looked at in its widgets' renders
 
 ### 16.2a The kit on the blocks (G2, 2026-10-29)
 
+*2026-12-23, WR-174: the row heights and the "rows and lines its config states" are superseded by the list item; see section 20.10.*
+
 A list widget gets the family for free through the kit: `KitStatus` is its state over the content,
 `KitStatePanel` the list's placeholder rows with the state inside the first ([S-16959]), `KitList` the Row block for every look, `AddFooterRow` a Row block
 of 28. What a list widget still decides is its data (the `KitItem`s: title, subtitle, preview, time,
@@ -2980,6 +2997,9 @@ columns go in the name's place (`RowBlock.Cells`). A data colour (a calendar's) 
 through `Family.Data`, never the accent; a count is the neutral pill; no text is in the accent.
 
 ### 16.2b A Readout and its facts, online (G3, 2026-10-29)
+
+*2026-12-23, WR-171: superseded for every kind that is not a list; see section 20. The answer
+frame (20.12) and the one-fact card (20.11) take its place.*
 
 A widget about one number (weather now, air quality, a price, a rate) is the detail widgets' face:
 a `ReadoutBlock` at the view's top, start-aligned, on the family's 28 (`Use(FamilyType.Big28)`; the
@@ -2992,6 +3012,9 @@ at the top, a problem with Retry where asking again helps ([S-6734]); an answer 
 failure stays on screen and the header's problem glyph (`OnlineParts.Problems`) says so.
 
 ### 16.2c The Tile, for a one-readout widget (G4, 2026-10-29)
+
+*2026-12-23, WR-171: superseded for every kind that is not a list; see section 20. The press
+face (20.12) takes its place for the quick settings and the power buttons.*
 
 A widget that is one glyph and its name (the quick toggles, the power buttons) is a `TileBlock` filling
 the view: the view keeps the whole slot as its hit target
@@ -3009,6 +3032,8 @@ trait.
 
 ### 16.2d Files, stores and special widgets (G6, 2026-10-29)
 
+*2026-12-23, WR-171: the Readout as the face of the Recycle Bin and a drive is superseded; see section 20.*
+
 A grid of items (a folder's Grid and Icons; the Shortcuts list that also was one went on 2026-11-13, and
 what one shortcut was is an own icon of the one desktop icon kind, `desktopItem`, drawn in `DesktopCell`) stands desktop icon cells (SPEC [S-19900]; `RowCell` and `RowRules.Cells` are gone since
 2026-12-22), each cell's selection mark `SelectionChrome`'s, its look `SelectionLook`'s. A list or a table of files is the Row block (a table's columns on `RowBlock.Cells`, the
@@ -3024,6 +3049,8 @@ over it (the Solid role, radius 4, 28 icon buttons) follow the family. `RingFace
 `ScreenTimeLayout` are gone; `UnavailableLook` stays, the disabled role ([S-1940]).
 
 ### 16.2d A timer, the clock and a transport (G5, 2026-10-29)
+
+*2026-12-23, WR-171: the timers as items on the bases are superseded; see the timers' frame, section 20.12.*
 
 The timers (alarm, countdown, stopwatch, pomodoro, focus session) are each one item on the bases, their Style
 picking it (SPEC [S-18700]): `BaseStyles` the options and the card, `ItemFace` the view, their controls the item's
@@ -3075,6 +3102,9 @@ depending on size, but try to keep it to a minimum"; "design them in a way that 
 they are very very small. try to minimize empty spaces as well when they are big." SPEC "Widget sizing (SIZE)",
 [S-20600]..[S-20606]. There is one path; `OnePathSizingTests` fail on the names of the old ones.
 
+*2026-12-23, WR-171: every size and the few forms stand; a face scaled up to fill its card (17.2, 17.3, 17.4) is superseded for every kind that
+is not a list: type and icons stand on steps and a larger card adds facts; see sections 20.2 (D2, D5) and 20.3.*
+
 ### 17.1 The contract (`Themia.Sdk`, pure)
 
 ```csharp
@@ -3114,6 +3144,7 @@ FormChoice choice = FormFit.Fit(forms, cardWidth, cardHeight);         // choice
   the same `Detail` are two arrangements of the same parts (a row and a stack): the one that draws `Reads` larger wins. If none is
   legible the last is drawn: end the list with the one thing the kind is about.
 - The scale is the largest the box holds. There is no upper stop.
+  *2026-12-23, WR-171: superseded for every kind that is not a list; see section 20.*
 - The insets are `form.InsetAt(length)` per axis: 12 from 54 up, 5 at 30, 2 at 20.
 
 How to put a face on it:
@@ -3134,6 +3165,8 @@ How to put a face on it:
 
 A single item on the row or thin row base has all of this for nothing: every `MetricView` kind and every `ItemFace`.
 
+*2026-12-23, WR-171: superseded for every kind that is not a list; see section 20. Every `MetricView` kind is the one-fact card (20.11).*
+
 ### 17.3 Items of one size (SPEC [S-14810])
 
 Repeated items never scale with the card. `ItemSize` (`Themia.Sdk/Widgets`, whole device pixels): `Optimal` (the natural in
@@ -3145,6 +3178,8 @@ whole cells), `Lay` for a stack, `Rows` / `Reach` / `Count` for like rows, `RowR
 | Calendar month | a grid of the card: its cells fill it up to its largest numbers ([S-21822], WR-9) | none |
 | Readout, single item, tile, gauge, clock | its form at its form's scale | shared evenly round it |
 | Chart, picture | the box | none |
+
+*2026-12-23, WR-171: the line of the readout, single item, tile, gauge and clock is superseded; see sections 20.2 (D2, D5) and 20.4.*
 
 **A list**: on the kit, implement `IKitRows` on the config (`Rows`, how many a new card stands: the kind's
 own number, get-only, never stored and never a line, SPEC [S-19929]; `Lines` 1 or 2, copied in `Clone`, held to range in
@@ -3166,6 +3201,7 @@ and a cover run edge to edge. A fill at a card corner takes the card's corners (
 - **Growing never takes away**: a card wider and taller than another shows at least the same parts.
 - **Above natural**: the block's ink reaches the inset on at least one axis. What is left on the other is shared evenly on both
   sides. If more than about half of a box between 1:3 and 3:1 is empty, the kind needs a stacked form (or more items).
+  *2026-12-23, WR-171: superseded for every kind that is not a list; see section 20. What is left stands empty at the foot or the right (D5).*
 - **At natural**: exactly the design as it is.
 
 ### 17.5 Test it, look at it
@@ -3282,3 +3318,375 @@ A kind takes part in four moves:
 Never: scroll, page or resize for a hover (a selection may page); rebuild rows to light one; light a value
 the widget does not show; animate. A store scene can set links (`"links": { "hoveredDate": "today+1", ... }`,
 [S-11909]) to picture the effect.
+
+## 20. Design rules: what stands inside a card
+
+Owner's order 2026-12-23 (docs/WIDGET-RULES.md WR-170..WR-174). Section 16 says what a widget is drawn from, section 17 at which
+sizes; this section says what stands inside: which facts, where, how large, which icons, and what a larger card adds. Where an
+older section says otherwise, this one holds. The owner's sentences win over every rule here. A kind moves onto these rules with
+its own change; until then its own `SPEC.md` says what it still draws. A type or member is named below where it exists; a rule
+without one is held by the kind's own tests.
+
+### 20.1 The order, in the owner's words
+
+- **WR-170**: "the design should be professional, icons should not just be used as fillers. the data shown needs to have a
+  purpose. they also have to fit in in the whole scheme, not just every widget individually." The same evening: "i liked the
+  theming and styling of the widgets. just not the layout and contents inside." and "the spacing between the items or widgets
+  are already good and well though out. this should not be thrown away."
+- **WR-171**: "the idea with the base style should be forgotten as well. (except for the list widget ones.) but it should be
+  realized more by having design rules that all of the widgets adhere too, not all have to have the same layout on all levels
+  though."
+- **WR-172**: "cpu gpu and these similar widgets can also get a header again, the same as the list widgets and similar ones
+  have"
+- **WR-173**: "you can leave out types / styles as you may. you dont have to implement all of them. they should just be there if
+  they make sense and are different enougth."
+- **WR-174**: "for the contact ones for example there is just not enough information density in them. also the paddings on the
+  sides are not equal everywhere [...] also the icons are just very large when you have large items, the icon is basically the
+  thing that scales the most, which i dont like."
+
+### 20.2 The fifteen rules
+
+These are common to every widget; the layout is each widget's own. The reason follows each rule.
+
+- **D1 The theme stays.** Card, colours, fonts, weights, radius, the lists' title bar and row heights, a fence's cells, the 10
+  DIP grid and the spacing between items and between widgets are as they are. No new colour, font, shadow, gradient, border or
+  card shape. *Why: the owner likes the look; only the inside was wrong (WR-170).*
+- **D2 Type stands on steps and never scales with the card.** Caption 12, Body 14 (Strong at 600), Title 20, Big 28, Big 40. A
+  card uses at most three steps, four above 400 x 300. A figure is Body Strong in a line, Title or Big 28 in a block, Big 40 at
+  most. Only a face read from across the room (a clock, a date page, a running timer, the user's own Text, Quote, Header, Icon)
+  uses the Hero steps (68, 96, 136, 192), and then a step chosen by the box, never a free scale. *Why: neighbouring cards then
+  share their sizes.*
+- **D3 An icon is never a filler and never the part that grows.** A glyph stands only as a button; as a state (warning,
+  charging, muted, stale); as the thing itself (a file's or an app's icon, a person's picture or initials, a stock's logo, the
+  sky, the moon's phase); or alone in the very smallest boxes of a kind that has no figure. Never a kind's glyph beside its own
+  name. Sizes are 16, 32 and 48; an icon does not grow with the card. In a list item it grows less than the text block and is
+  never taller than it. *Why: "CPU" is a word, and the glyph beside it says nothing more (WR-170, WR-174).*
+- **D4 Every figure has its reason.** A number has its unit and at least one of: the word for it ("Good", "Charging"), its limit
+  ("of 32 GB"), its trend (a line), its change ("up 1.2%"), its cause ("Chrome 31%"), what comes next ("rain from 3 PM"). A fact
+  that never changes, or means nothing alone, is never a headline. *Why: a bare "3.41 GHz" answers nobody's question.*
+- **D5 A larger card adds, it never inflates.** A kind has an ordered ladder of facts; a larger box takes the next: a context
+  fact, a trend, a scale on the graph, a longer history, a few causes, more rows. Nothing a smaller box shows is missing in a
+  larger one. When the ladder is used up the graph or the list takes the room, up to its own limit; what is left stays empty at
+  the foot or the right. Type and icons never grow to fill it. *Why: the same two facts drawn larger are no reason for a larger
+  card.*
+- **D6 One frame.** Content starts one inset from the card's edges (12, less in small boxes by [S-20603]), on the left edge of
+  the title bar's text. Left equals right, in every card and every item. In a row the name stands left and the figure right, in
+  digits of one width. A graph runs edge to edge at the foot. Alignment does not flip between sizes. *Why: unequal sides look
+  off (WR-174), and a card that flips reads as another widget.*
+- **D7 The title bar is the lists' own.** The lists keep it; the system meters have it (WR-172); another kind takes it where it
+  is a panel of several facts; a single small fact has none. The body never repeats the name, with the bar shown or hidden.
+  *Why: a name is said once.*
+- **D8 Colour means something.** Accent: pressable, on, selected, the user's own mark. Green and red: gain and loss, fine and
+  broken. Amber: needs a look. Everything else stands in the text levels. A full accent fill is only on a control that is on. A
+  healthy level of a meter or a one-fact card takes no colour. *Why: one bright blue for everything says nothing.*
+- **D9 A small box says one useful thing, with its subject.** 20 x 20: the short figure or the state. 40 x 20: figure and unit.
+  From about 80 x 20: name and figure. Never a lone glyph where a figure fits, never an ellipsis alone. *Why: "useful
+  information even when they are very very small" (WR-158).*
+- **D10 A style exists only where it shows something different.** Sizes of one design are no styles (20.8). *Why: WR-173.*
+- **D11 A list keeps its look and gains inside the item.** Title bar, row heights and spacing stay; an item says more facts, on
+  two or three lines or in columns, with equal sides and a bounded picture, and has only the buttons it needs (20.10). *Why:
+  WR-174.*
+- **D12 Purpose first.** A widget answers one question at a glance, its SPEC names the question, and the first thing the eye
+  reads is the answer. *Why: what does not help the answer is a filler.*
+- **D13 At home on the grid.** A natural size is whole cells and looks right beside a fence and a list of the same width: 300 is
+  the common width, rows are 30 and 60 high. *Why: widgets are seen together, never alone.*
+- **D14 Real data.** A design uses facts the module already reads. One that needs new plumbing is left out until it is there,
+  and the card stands without it. *Why: a place kept for a fact that never comes is an empty place.*
+- **D15 Words.** Short, plain, sentence case, numbers with units, times relative where that is what the user wants ("in 12m");
+  no jargon, no kind's name repeated. *Why: a card is read in passing.*
+
+### 20.3 What a box says as it grows
+
+- **A box that contains another never says less.** Walk 20 to 800 in width and in height, with and without the title bar, on a
+  card and Transparent, in every state and style: the set of facts said (the subject, the figure, the end of the sentence, a
+  row) only grows, and the figure is never drawn smaller. Where any other rule or a drawing contradicts this, this rule wins.
+- **A part never comes and goes with the length of a text or with the data.** Decide on the widest value the format can write
+  (an hour-long track's time, "100%", "888 MB/s"), never on the present one.
+- **A new part never costs what stood before.** It appears from the width at which the parts before it stand whole; a name that
+  was whole one step narrower is not cut by the newcomer.
+- **Where two parts do not fit side by side, the secondary one goes**, never the end of the sentence.
+- **The smallest forms name their subject and their figure** ("Air 118", never a bare "Risky"). A figure stands alone only where
+  nothing else fits; a strip with room says name and figure, then the sentence.
+- **Low boxes (20 and 30 high) are one ladder by width.** A name too short to be of use ("Nort...") is not shown: the form
+  before it stays.
+- **A thing is said once.** A line never says what a row under it says; a row whose value the card has said already is left out.
+  One card has one name for one thing: a short word and the long official name of a state never stand together.
+- **A fact that says nothing happens is not shown** ("Do not disturb: not changed"), and a part of a count that is 0 is left
+  out. A wording is chosen for what it says, never for the DIPs it saves at one size.
+- **Never claim more than the data covers.** "All week" needs seven days of data; with less, say up to the last day there is.
+
+### 20.4 Where content stands
+
+- **Lines of words start at the top inset; the bare room is at the foot**, never in the middle of a card.
+- **A single object is centred**: a dial, a clock's digits, a calendar page, a picture, a gauge. So is a least form of one word
+  or one line.
+- **What follows, follows at the gap.** A control row, a slider, a progress line, a strip or a block stands at the family's gap
+  under what it belongs to, at every size. It is never pinned to the foot with bare room over it; a line at the foot is for
+  forms whose content reaches the foot.
+- **Sides.** 12 left and right on a card, none on a Transparent one (`CardForms.Side`, WR-127); two halves of a Transparent card
+  keep 24 between them (`CardForms.Halves`). A length that holds text grows with the user's text size (`CardForms.Of`,
+  [S-21000]).
+- **A mark keeps 4 from its figure** in the least boxes; where that does not fit the figure's short unit goes first.
+
+### 20.5 What is cut, and what never
+
+- **Whole or absent**: a time, a figure, a quote, a unit, a fact of a context line, a title bar's phrase. A range falls back to
+  its start, a quote to its author, a figure to its shorter form.
+- **Only a name or a title may end in an ellipsis.** Two names on one line ("artist · album") are one text that may; the second
+  is no part of its own that shows only when both happen to fit. A list item's sentence (a mail's subject, a message, a
+  headline) is its title.
+- **Every text is given in all its wordings, longest first**, and the drawing takes the longest that stands whole. Give the
+  first piece of every line a short wording, or it stops those after it.
+- **Measure the translated text** (`TextRuler.Wide`), never a count of letters.
+
+### 20.6 States
+
+- **No reading**: "--" in the figure's place and the reason as the one context line; no picture, row or graph (WR-10). A real
+  error with nothing held is the message base ([S-18670]) with Retry; a kind that waits for a place or an account shows Set up.
+- **An old reading stays** and is marked once, "From 8:12 AM" with the warning glyph; a box too small for it says so in the
+  tooltip. The mark never moves the figure.
+- **Every state has a preview**: loading, offline, failed, stale, empty, the worst value and every state the kind's data knows.
+  Look at each at the natural size, as a row and as a tile. The previews are Debug files in the module's `Preview/` (6.7).
+
+### 20.7 One wording for one thing
+
+A length of time, a clock time or a percent is written one way on the whole desktop, by the app's one formatter in the user's
+language. No frame and no kind has a wording of its own for these.
+
+| | What | The one way | Reads |
+|---|---|---|---|
+| W1 | a length of time | `Formatting.Duration(locale, span)` ([S-22030]); with `parts` its largest units in a row, days to seconds, and `zeros` for a ticking figure | "4h 20m", "3h", "<1m"; "3d 5h", "12m 5s" |
+| W2 | "in", "ago" | `LocaleFormat.Relative`, one unit; a phrase of two units is a translated sentence with a `{duration}` place W1 fills | "in 3 days"; "Sunset in 5h 56m" |
+| W3 | an age in the age column of a list | `KitText.Compact`, `ItemEnd.Age` in an item | "4m", "3h", "2d", from seven days "Dec 14" |
+| W4 | a clock time | `LocaleFormat.Time` | "6:45 AM", "18:45" |
+| W5 | a full hour | on an axis `LocaleFormat.Hour`, in a sentence `LocaleFormat.HourSaid` ([S-21878]) | "2 PM", "14"; "from 2 PM", "ab 14:00" |
+| W6 | a percent | `Formatting.Percent` (a fraction), `LocaleFormat.Percent` (a percent) | "84%"; another language's space and order are the formatter's |
+| W7 | a date | `LocaleFormat.Date` | "Dec 25", "Friday, Dec 25" |
+| W8 | a number, a size, a rate | `LocaleFormat.Number`, `Formatting.Bytes`, `Formatting.Rate` | "3.4 MB/s", "419 GB" |
+
+- W3 is for the column alone. An age inside a phrase is words, W2: "Edited yesterday", never "Edited 1d".
+- A time read from hourly data is a full hour, W5, never "7:00 PM".
+- A range inside one half of the day says it once: "11:00–11:45 AM" (`ScheduleWords.Range`).
+- A time left in a box 20 or 40 wide is `ShortSpan`'s ([S-21550]), never a bare number.
+- A figure may set its unit letters smaller and secondary; its text is still the formatter's.
+- **A span of time is said once in a card**, and once in each half of a card of two directions. Where the legend over the graph
+  says "Last hour", neither the headline's line nor a row's name repeats it. Where no legend stands the line says "in the last
+  hour" if that fits whole, else nothing; never "in 1h".
+- Test: the text a kind writes equals the formatter's for the same value, in English and in one other language.
+
+### 20.8 Styles
+
+- **A style exists where it shows the data differently**, not larger, smaller or with a part more. A size of the same design is
+  a form (17.2), a part shown or hidden is a part (15.3).
+- **A kind with one design has no style choice**: no `Style` in its config, no line in its settings
+  (`WidgetStylesTests.S6001_`).
+- **A cut style is gone**: its enum value, settings, code, SPEC lines and tests. Its stored name is mapped as data beside the
+  style enum with `IRetiredStyles<T>` ([S-21330]), a test per name; the saved widget keeps its box and the log says it. There is
+  no second way.
+- **A setting that goes with it goes whole**; one that draws nothing in the current look is not shown (WR-136).
+
+### 20.9 How a card is built, and its proof
+
+- **One pure rule lays the card**: for a box it says which parts stand, where, in which wording and on which step. It has no
+  WinUI type and a file of its own. The view draws what the rule says and chooses nothing. Kinds that share a design share the
+  rule and the view.
+- **A `PlacedPanel` draws it** ([S-21005]): `Lay` asks the rule, `Put(part, box)` places a part, a part without a box is not
+  drawn. Write a child (a text, a mark, a tooltip) only on a new size or new data, and otherwise only place it; new data is said
+  through `Again()`, never with `InvalidateMeasure` or `InvalidateArrange` from outside. A panel that writes in every pass
+  measures without end.
+- **A view that draws in its whole box** owns the card's top edge (`IWidgetTopEdge.OwnsTopEdge`), or the rule is asked for a
+  lower box. A meter on `MeterFrame` leaves that to the frame.
+- **No number in a view** that is not a family token or made from one (`FamilyGuardTests.S6730_`).
+- **Tests** walk every 10 from 20 to 800 both ways, in every style and state, and skip nothing: never less said, every size a
+  step, whole DIPs, no part over another or past the card, left equal to right. `GrowthWalk` (`tests/Shared`) is a shared walk.
+- **Guards to run for a changed kind**: `WidgetStylesTests.S6001_`; `StateFixtureTests` (the every-kind fixture holds the kind's
+  new default config); `FamilyGuardTests.S6730_`; `ModuleConformanceTests.S6570_` (`HasItems` exactly when the view paints
+  items); `HeadedBoxesTests.S20450_` (headed lists only); `SpecTagGuardTests`; `SettingsInputGuardTests`. A guard is not
+  weakened for a kind.
+- **The gallery and the ready-made groups keep their small forms.** Never take a box out of `CuratedLayouts` or
+  `ReadyMadeGroups` to make a guard pass. Change one only where the new card is not whole in it, to the nearest size at which it
+  is.
+- **Look at it** on the size matrix, dark, light and Transparent, and beside a list and a fence; then run the checks of 17.5 and
+  17.6.
+
+### 20.10 The list item
+
+One item for every list (SPEC "The list item", [S-21591]..[S-21608]): `ItemRows`, `ItemLines`, `ItemTable` and `ItemLayout` say
+what stands where, the one `ItemView` draws it, and the widget fills `Item.Lines`, `Item.Facts` and `Item.Cells`. The fence is
+no list here: its cells and rows keep their own sizes ([S-21590]). `contact` and `bluetoothDevice` are single cards.
+
+**Sizes** (`ItemDensity`, the setting "Each item shows"). One height per list; no item, width or state changes it. Unread,
+current and next are told by weight and colour. A larger size buys lines, never type: the name is Body, a fact Caption, in all
+three.
+
+| Size | Height | What it says |
+|---|---|---|
+| Compact | 30 | the name, one fact 8 behind it, the end |
+| Dense | 40 | the name and the end; a line of facts |
+| Regular | 60 | the name and the end; two lines of facts, or a bar and a line, or a sentence on two lines and a line |
+
+Headings ("Tomorrow", an app's name) and control rows ("Add a task") are no items and are 30 in every size.
+
+**What an item holds.**
+
+- **The lead**, one class for the whole list (`ItemLeadKind`), so all texts start at one place, 12, 36 or 52. A **picture** (a
+  file's, program's or drive's) is 16, and 32 in Regular. A **person** is 32, absent in Compact, where initials cannot be read.
+  A **mark** (an outline glyph, a task's ring, a swatch) is 16. **None** for news, clipboard text and adapters. Where no item
+  has a picture there is no lead: give a picture that does not exist no `ItemLead.Key`.
+- **Two ends on every line.** On line 1 the name left and the item's end right; on the others a fact left and a fact right.
+  Never a block centred at the item's right. The end is a reading (Strong, its unit Body and secondary, a warning's colour on
+  the figure) or a context (an age, a date, a phone number: Caption, secondary). It is never cut and stands 12 from the name.
+- **Facts** (`ItemLine`) are given longest wording first. "·" joins them, never at an end. The fact behind a Compact name stands
+  whole or not at all; a text (a subject, a message) may be cut where 96 of it shows.
+- **A bar** is 4 high and quiet ([S-21595]). In Regular it takes line 2's place, so `Second` may stay filled for Dense.
+- **A button** (Join, mute) is 22 to 24 high at the right inset; the lines end 12 before it.
+- **Sides** are 12 and 12 in every size. On a Transparent ground tasks, the feed, the clipboard and the three file lists have 0
+  and 0; the others keep 12 inside each item's own card.
+
+**The foot cuts the last item**, with the fade on that one only ([S-21608]); the list scrolls and holds everything. No "whole
+rows only", no "6 more" line, no totals line, no larger first item.
+
+**The title bar** stands from 160 wide and 100 high, or 110 wide and 200 high. At its right end is at most one **phrase**
+(`HeadView.Phrase`, [S-21603]), the answer over all items: "3 unread", "1 late · 1 today". It is whole or absent, leaves before
+the title is cut, and is not there while the list searches, loads, is empty, in an error or rolled up. Colour is on the part
+that is wrong only; a part that is 0 is left out.
+
+**Over and under the list.** A block stands over it only where the answer is none of its items: the forecast's sentence, the
+bin's size (`HeadFrame.Block`). A graph stands under it only for `networkAdapters`, `drives` and `screenTimeApps`, short lists
+whose figure has a course: in one column, when every item stands whole and at least 80 are left, at most 170 high
+(`ItemList.Graph`, [S-21605]).
+
+**Width of one column.** Height never follows it.
+
+| Width | What changes |
+|---|---|
+| under 160 | the name, and line 2's left part |
+| 160 to 239 | the lead leaves (a ring, a file's and a program's icon stay, at 16), the bar and the other right parts leave, the end moves to the last line; in Compact it stays while 96 are left for the name ([S-21596]) |
+| 240 to 399 | as the size's table says |
+| 400 to 599 | the longer wording of line 2 where it fits; a Dense bar 120 instead of 60 |
+| card from 600, short items | `floor(width / 300)` equal columns, across and then down, a heading over all of them ([S-21600]); the forecast's days run down ([S-21602]) |
+| card from 600, sentences (mail, notifications, news) | one column, the name in a column of its own, 160 wide, 200 from 720 ([S-21601]) |
+
+**Small forms.** Under the title bar's sizes a list is a tile (100 to 159 wide, 100 to 199 high), a line or a figure: its count
+or first item in words, by D9. It is the same answer as the phrase.
+
+**Grid and Horizontal list** stand the desktop icon's cells, touching, never stretched, the rest at the right (WR-116, WR-153).
+The picture is 32, 32 and 48 in Small, Medium and Large; a larger cell adds lines. Icon only is for people and files: elsewhere
+a cell without its figure says nothing ([S-21604]).
+
+**The table** has rows of 30, a title row of 30, 12 between columns. The name is Body, the reading Strong, every other cell
+Caption, on one base line. Numbers, dates and phone numbers stand right with their titles. Columns stand in the order of
+importance, each only where its longest value fits whole; one too wide is skipped. Only the name (and a mail's subject) is cut.
+Nothing to say is an empty place, no "0" and no dash ([S-21606]).
+
+**What each list offers.** A stored value a kind no longer offers draws the nearest and stays in the file until the user picks
+([S-21607]). A list that offers one type or one size has no line for it.
+
+| Kind | Sizes (default first) | Lead | List types | Phrase |
+|---|---|---|---|---|
+| `email` | Dense, Compact, Regular | person | List, Table | "3 unread" |
+| `contacts` | Dense, Compact, Regular | person | List, Horizontal list, Grid, Table | none |
+| `tasks` | Compact, Dense | ring | List | "1 late · 1 today" |
+| `rss` | Regular, Compact, Dense | none | List | "5 today" |
+| `notifications` | Dense, Compact, Regular | picture | List, Table | "10 new" |
+| `clipboard` | Compact, Regular | none; a colour its swatch | List | none |
+| `bluetooth` | Dense, Compact, Regular | mark | all four | "1 low", else "4 of 5 connected" |
+| `deviceBatteries` | Regular, Compact, Dense | mark | all four | "1 low", else none |
+| `drives` | Regular, Compact, Dense | picture | all four | "1 almost full", else none |
+| `networkAdapters` | Dense, Compact, Regular | none | List, Table | none |
+| `topProcesses` | Dense, Compact | picture | all four | "31% CPU"; sorted by memory "16.6 of 32 GB" |
+| `folder` | Compact, Dense, Regular | picture | List, Grid, Table | "7 changed today", or the Git badge |
+| `recentFiles` | Dense, Compact, Regular | picture | List, Grid, Table | none |
+| `fileQuery` | Dense, Compact, Regular | picture | List, Grid, Table | "8 in 3 folders" |
+| `mixer` | Compact, Regular | picture | List | "3 playing" |
+| `screenTimeApps` | Compact, Regular | picture | List | "7 days, 23h 8m" |
+
+The agenda and the meetings have the three sizes too, List and Table; their lead is the time column with the calendar's colour
+(20.12).
+
+### 20.11 The one-fact card
+
+Every kind of one reading (the facts of the CPU, the graphics card, memory, battery, drives, network, ping, weather, air, sun
+and moon) is one card laid by one plan (SPEC METRICS, [S-21960]..[S-21974]). The kind gives a record, `FactCard`;
+`FactCardPlan.Of` says what of it stands in a box; `FactPanel` draws it. A family writes no layout, no drawing and no light of
+its own. No title bar and no glyph before the name at any size: the first line names the fact and its subject ("Free on System
+(C:)"), and the host, adapter or window stands in the context.
+
+- **Three classes** (`FactClass`). **Live**, a reading that moves: natural 300 x 60. **Moment**, fixed for the day (a time, a
+  date, a single pollen): 300 x 30. **Constant**, what nobody waits to see change (a core count, a maker): 300 x 30, its name
+  secondary, its figure Body regular at every size, never a picture, graph or colour.
+- **The figure** is the only thing above Body: Title from 60 high, Big 28 from 130 high. A word, a date or an address never
+  passes Title. The unit is regular and secondary.
+- **The reason.** From 260 wide and 50 to 129 high exactly one stands under the figure: a word or short note, or a picture 60
+  wide. From 130 high the note opens the context instead.
+- **The context** is facts joined by ", " (inside a list item it is " · "), a limit first ("of 931 GB"), each whole or absent,
+  each once per card.
+- **From 260 wide the name stands left and the figure right**, at every height; under 260 all stands left in the order name,
+  figure, context. A line under 50 high keeps left and right. From 560 wide the left column stays 276, so the figure never
+  drifts from its name.
+
+| Box | What stands there |
+|---|---|
+| under 30 wide, or under 60 wide and 40 high | the shortest figure |
+| under 60 wide, from 40 high | the tag over the figure |
+| under 50 high | one line: tag or name and figure; from 260 wide the context between them |
+| 60 to 99 wide | tag, figure, up to five short lines of context; under 90 high a small picture stands instead of the context |
+| 100 to 259 wide, under 88 high | the name; under it the figure and what context fits |
+| 100 to 259 wide, from 88 high | name, figure, up to three lines of context, a bare picture or graph at the foot; the ladder from 160 high |
+| from 260 wide, 50 to 129 high | the head of 60; from 88 high the ladder under it |
+| from 260 wide, from 130 high | the larger head, the ladder under it |
+
+- **The ladder** adds the kind's picture, its partner facts as rows of 30, its causes, the one graph. Its own graph on a card
+  under 200 high follows the picture and takes the rest. When all is said the rest stays empty.
+- **Pictures are records** (`FactPictures.cs`): `FactRail`, `FactScale`, `FactSteps`, `FactTrack`, `FactCycle`, `FactTicks`,
+  `FactProbes`. The card draws each small, 60 wide under the figure, and large, in one slot 34 high. A picture none of these is
+  becomes a record of the card first.
+- **One graph at most.** Its own history or forecast stands from 100 x 88. A graph of another reading (the load under a
+  temperature) always has its label and stands from 200 high only, after rows and causes. What was measured is the accent; what
+  is predicted is grey with one accent dot at now.
+- **Levels come from one table**, `FactLevels`: every judging word, where it begins, its colour past the level, and why, for the
+  whole app. A kind that is not in it says no such word and stands a fact there instead. The level is taken from the number as
+  written, so word and figure agree; a word the figure holds already ("Fair 25") is not said again. Past a level the number, its
+  word and its picture take the colour together, at every size; the unit, the name and a healthy state never do. A long official
+  name has a short one beside it.
+- **Reach** (`FactReach`) says the most a box may show. The view holds the feeds of that and lets go of the rest, never faster
+  than before. The hours of a forecast are held with `FactReach.Context`, so the natural size can already say its reason.
+- **Values are handed over as values**, and the card words them: `FactCard.Stale`, `FactFigure.Of` and `.Percent`,
+  `FactLine.Of`, `FactSay.In`, `.Since`, `.Until`. Names, tags, notes and context are finished texts in every wording
+  (`FactWords`). Write the tags first: without them a long name has nothing to give way to under 100 wide.
+- **Styles**: one, Card. **Gauge** is offered by `driveUsed`, `driveFree` and `batteryHealth` only, because an arc shows a share
+  of a whole that is full or empty. An index is steps, and its steps say more than an arc.
+- **Test**: every full record goes through `FactPlans.Hold` (`tests/Shared`).
+
+### 20.12 The shared frames
+
+Kinds that answer the same sort of question share a frame. A frame is a pure rule and its drawing: the kind hands it words,
+figures and rows and places nothing. It is no base and no style. Before writing a row of label and value, a table of forms, a
+running line or an event's row, look here: where a part does not fit, the shared part grows first, in its own commit.
+
+- **The cards' parts** (`Themia.Sdk/Cards`, CARDS [S-21000]..[S-21006]) stand under all the others. `CardForms` picks the form
+  by the box; `TopLine` is the line of 60 every larger card keeps at its top; `FactRow` with `FactRowsView` is THE row of a
+  fact, 30 high, name left and value right, whole or absent, with `Shorter` names; `RunningLine` is the thin line of a share or
+  of time running out; `LevelSlider` has a thumb and is dragged, `ChartBar` has none and is read. The quick settings, power
+  buttons, brightness, volume, the mixer and the music are built from them.
+- **The press face** (`PressFace`, [S-21050]): the whole card is one button. A plan (`PressPlan`, laid by `PressLayout` or
+  `SwitchLayout`) stands glyph, name, one fact and, on a larger card, rows of facts; the glyph is 16 at every size. The quick
+  settings and the power buttons stand on it; the round button and the switch are their two styles.
+- **The meters' frame** (`MeterFrame`, METERCARD [S-20950]..[S-20966]): the title bar from 100 x 90, a lead figure at Big 28
+  with one line of what it means and its peak, then the graph, its legend, rows, the programs. A kind returns `MeterFacts` from
+  its source's `Say`; one with a feed needs only `MeterCard`. Two directions are never added up (`MeterDirection`): two halves
+  on the same step with the same rows. Natural 300 x 130, no styles. For `cpu`, `gpu`, `memory`, `disk`, `diskRead`,
+  `diskWrite`, `network`, `networkDownload`, `networkUpload`, `ping`, `battery`, `drive`.
+- **The answer frame** (`AnswerView`, ANSWER [S-21180]..[S-21189]): a question about time answered in one sentence ("Rain from 2
+  PM"), with a figure at its right, facts in columns and one graph that ends in an axis with "Now". The title bar stands from
+  160 x 130. A kind fills an `AnswerSheet`, a pure function of its data, with each form's wordings, longest first. For the
+  weather, the rain, the air, the sun and the moon.
+- **The timers' frame** (`TimeFrameView`, TIME [S-21510]..[S-21517]): a figure picked from its widest text, two facts beside or
+  under it, a strip that shows the whole span 12 under them, the buttons in the title bar or at the row's end. A panel under the
+  title bar from 200 x 130. What must be answered now takes the strip's place, in words. A kind fills `TimeShown`. For `alarm`,
+  `countdown`, `stopwatch`, `pomodoro`, `focusSession`.
+- **The schedule** (`Themia.Sdk/Schedule`, SCHEDULE [S-21860]..[S-21874]), for the calendars and the meetings. The **event row**
+  (`EventRow`, drawn by `EventRowView`) says an event one way: the time column, the calendar's colour 2 wide, name, place,
+  length, Join; the next one Strong with how long until it, never taller. The **day track** (`DayTrack`, drawn by
+  `DayTrackView`) stands the events at their true place on a rail, over one span of hours for all days of a card (`DaySpan`),
+  with now as a mark. Booked and free time, overlaps and every wording come from `BusyTime` and `ScheduleWords`.
