@@ -194,11 +194,23 @@ internal sealed partial class DesktopWindow
         }
 
         // [S-2464] Several resized by the keys are one block, as the selection's frame resizes them.
-        IReadOnlyList<FracRect> rects = action.Command == EditCommand.Move
-            ? KeyboardNudge.Move([.. cards.Select(Standing)], action.Direction, action.Step, metrics)
+        IReadOnlyList<FracRect> Press(IReadOnlyList<FracRect> from) => action.Command == EditCommand.Move
+            ? KeyboardNudge.Move(from, action.Direction, action.Step, metrics)
             : cards.Count > 1
-                ? BlockResize.Nudge([.. cards.Select(Pressed)], [.. cards.Select(c => c.Limits)], action.Direction, action.Step, metrics)
-                : [.. cards.Select(c => KeyboardNudge.Resize(Pressed(c), action.Direction, action.Step, metrics, c.Limits))];
+                ? BlockResize.Nudge(from, [.. cards.Select(c => c.Limits)], action.Direction, action.Step, metrics)
+                : [.. from.Select((rect, i) => KeyboardNudge.Resize(rect, action.Direction, action.Step, metrics, cards[i].Limits))];
+
+        // [S-20909] Where it would stand decides: a press the scaled view does not show goes on. The search is awaited, it is one press.
+        IReadOnlyList<FracRect> Shown(IReadOnlyList<FracRect> asked)
+        {
+            var at = cards.Select((c, i) => (c.Model.Id, Rect: asked[i])).ToDictionary(c => c.Id, c => c.Rect, StringComparer.Ordinal);
+            var places = _host.Settle(this, at, _host.FencePreview(this, at, null, null));
+            places?.Search.Finish();
+            return [.. cards.Select((c, i) => places?.Place(c.Model.Id) ?? asked[i])];
+        }
+
+        IReadOnlyList<FracRect> start = action.Command == EditCommand.Move ? [.. cards.Select(Standing)] : [.. cards.Select(Pressed)];
+        var rects = _host.Settles(this) ? KeyboardNudge.Until(start, [.. cards.Select(c => c.LiveRect)], Press, Shown) : Press(start);
 
         for (var i = 0; i < cards.Count; i++)
         {

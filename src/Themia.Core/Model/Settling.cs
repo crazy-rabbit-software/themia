@@ -43,6 +43,10 @@ public sealed class Settling
     }
 
     private readonly Fact[] _facts;
+    private readonly CellBox[] _wanted;
+
+    /// <summary>The way back of the lines on each axis, from the display to the design.</summary>
+    private readonly AxisWant _across, _down;
     private readonly ScaleScreen _design;
     private readonly ScaleScreen _there;
     private readonly IEnumerator<bool> _search;
@@ -54,6 +58,9 @@ public sealed class Settling
     private Settling(Fact[] facts, ScaleScreen design, ScaleScreen there)
     {
         (_facts, _design, _there) = (facts, design, there);
+        _across = IconColumns.Of([.. Enumerable.Range(0, facts.Length).Where(i => facts[i] is { Held: false, Icon: true, Edited: false }).Select(i => Item(i, facts[i].Made!.Value))], design, there).Want.Back;
+        _down = new AxisWant(there.Down, design.Down);
+        _wanted = [.. facts.Select((_, i) => Wanted(i))];
         _search = Search().GetEnumerator();
     }
 
@@ -80,7 +87,7 @@ public sealed class Settling
                 return new Fact(GridBoxes.Cells(w.Rect, shown.Grid).Box, was, made, item.LeastW, item.LeastH,
                     item.KeepsHeight ? FenceCells.HeadRows(w.Config, WidgetScale.For(w, on.Scale)) : 0, FenceCells.AtFoot(w.Config), item.Icon, Held: false);
             })],
-            new ScaleScreen(design.Grid, design.Area),
+            ArrangementScreens.Made(design, on.Screen),
             on.Screen);
     }
 
@@ -154,7 +161,7 @@ public sealed class Settling
         var desk = Enumerable.Range(0, count).Where(i => !facts[i].Held).ToArray();
         var across = new (int Start, int End)[count];
         var down = new (int Start, int End)[count];
-        var (columns, rows) = (Lines([.. desk.Select(i => Line(facts[i], wide: true))], _there.Area.Cols, _design.Area.Cols), Lines([.. desk.Select(i => Line(facts[i], wide: false))], _there.Area.Rows, _design.Area.Rows));
+        var (columns, rows) = (Lines([.. desk.Select(i => Line(facts[i], wide: true))], _across), Lines([.. desk.Select(i => Line(facts[i], wide: false))], _down));
         for (var k = 0; k < desk.Length; k++)
         {
             (across[desk[k]], down[desk[k]]) = (columns[k], rows[k]);
@@ -166,15 +173,26 @@ public sealed class Settling
         foreach (var i in free)
         {
             var now = facts[i].Now;
-            var (x, w) = Plain(now.X, now.W, facts[i].Made?.W, Whole(i, wide: true), _there.Area.Cols, _design.Area.Cols);
-            var (y, h) = Plain(now.Y, now.H, facts[i].Made?.H, Whole(i, wide: false), _there.Area.Rows, _design.Area.Rows);
+            var (x, w) = Plain(now.X, now.W, facts[i].Made?.W, Whole(i, wide: true), _across);
+            var (y, h) = Plain(now.Y, now.H, facts[i].Made?.H, Whole(i, wide: false), _down);
 
             // An icon is its box on every screen.
             var icon = facts[i].Icon;
             plain[i] = icon ? new CellBox(x, y, now.W, now.H) : new CellBox(x, y, w, h);
             lined[i] = icon ? new CellBox(across[i].Start, down[i].Start, now.W, now.H)
                 : new CellBox(across[i].Start, down[i].Start, Sized(across[i], w), Sized(down[i], h));
-            beside[i] = icon && By(i) is { } j ? plain[i] with { X = facts[j].Made!.Value.X + now.X - facts[j].Now.X, Y = facts[j].Made!.Value.Y + now.Y - facts[j].Now.Y } : lined[i];
+            CellBox? nearer = null;
+            if (!icon && Under(i) is { } under)
+            {
+                // [S-20908] Let go over icons: it goes with the one at its corner.
+                var (made, there) = (facts[under].Made!.Value, facts[under].Now);
+                lined[i] = plain[i] with { X = now.X < 0 ? x : made.X + now.X - there.X, Y = now.Y < 0 ? y : made.Y + now.Y - there.Y };
+
+                // In the empty part of a column that went on beside its own no place of the design shows there: nearer the icon then.
+                nearer = lined[i] with { X = Math.Clamp(lined[i].X, made.X - (made.W / 3), made.X + made.W - 1), Y = Math.Clamp(lined[i].Y, made.Y - (made.H / 3), made.Y + made.H - 1) };
+            }
+
+            beside[i] = icon && By(i) is { } j ? plain[i] with { X = facts[j].Made!.Value.X + now.X - facts[j].Now.X, Y = facts[j].Made!.Value.Y + now.Y - facts[j].Now.Y } : nearer ?? lined[i];
         }
 
         var best = Try(lined, free, desk);
@@ -194,7 +212,7 @@ public sealed class Settling
             var cells = (CellBox[])at.Cells.Clone();
             foreach (var i in free)
             {
-                var (now, got) = (facts[i].Now, at.Got[i]);
+                var (now, got) = (_wanted[i], at.Got[i]);
                 var (left, right) = (Off(now.X - got.X, _design.Area.Cols, _there.Area.Cols), Off(now.Right - got.Right, _design.Area.Cols, _there.Area.Cols));
                 var (top, bottom) = (Off(now.Y - got.Y, _design.Area.Rows, _there.Area.Rows), Off(now.Bottom - got.Bottom, _design.Area.Rows, _there.Area.Rows));
                 cells[i] = Pushed(cells[i], left, Whole(i, wide: true) ? left : right, top, Whole(i, wide: false) ? top : bottom);
@@ -260,19 +278,57 @@ public sealed class Settling
     private Attempt Try(CellBox[] cells, List<int> free, int[] desk)
     {
         Tries++;
+
+        // [S-6608] In reach on the screen the design was made on too: it alone is brought there, nothing else for it ([S-20900]).
+        cells = (CellBox[])cells.Clone();
+        foreach (var i in free)
+        {
+            cells[i] = ArrangementScale.Reached(cells[i], _facts[i].Icon, _design);
+        }
+
         var boxes = ArrangementScale.Boxes(
-            [.. desk.Select(i => new ScaleItem(_facts[i].Stands(At(i)), _facts[i].LeastW, _facts[i].LeastH) { Icon = _facts[i].Icon, KeepsHeight = _facts[i].Head > 0 })], _design, _there);
+            [.. desk.Select(i => Item(i, At(i)))], _design, _there);
         var got = new CellBox[cells.Length];
         for (var k = 0; k < desk.Length; k++)
         {
             got[desk[k]] = ArrangementScaling.Open(At(desk[k]).H, boxes[k], _facts[desk[k]].Head > 0, _facts[desk[k]].Foot, _design, _there);
         }
 
+        var over = free.Where(i => !_facts[i].Icon && Under(i) is not null).ToHashSet();
         return new Attempt(cells, got, (
-            free.Sum(i => Miss(got[i], _facts[i].Now) + (Covering * desk.Count(j => _facts[j] is { Edited: false, Made: { } other } && cells[i].Overlaps(other) && !_facts[i].Now.Overlaps(_facts[j].Now)))),
+            free.Sum(i => Miss(got[i], _wanted[i]) + (Covering * desk.Count(j => _facts[j] is { Edited: false, Made: { } other } && cells[i].Overlaps(other) && !_facts[i].Now.Overlaps(_facts[j].Now) && !(_facts[j].Icon && over.Contains(i))))),
             desk.Where(i => !_facts[i].Edited).Sum(i => Miss(got[i], _facts[i].Now))));
 
         CellBox At(int i) => _facts[i].Edited ? cells[i] : _facts[i].Made!.Value;
+    }
+
+    private ScaleItem Item(int i, CellBox design) => new(_facts[i].Stands(design), _facts[i].LeastW, _facts[i].LeastH) { Icon = _facts[i].Icon, KeepsHeight = _facts[i].Head > 0 };
+
+    /// <summary>[S-20908] The icon left alone that card <paramref name="i"/> goes with where it was let go.</summary>
+    private int? Under(int i) => IconColumns.Under(_facts[i].Now, j => j != i && _facts[j] is { Held: false, Icon: true, Edited: false } icon ? icon.Now : null, _facts.Length);
+
+    /// <summary>
+    /// Where widget <paramref name="i"/> is to stand there: where it was let go. One moved whole that had been squeezed there ([S-20892]) takes the
+    /// size its own of the design has there again, from the same first line, or the last one inside the screen; and it stays in reach.
+    /// </summary>
+    private CellBox Wanted(int i)
+    {
+        var (fact, now) = (_facts[i], _facts[i].Now);
+        if (fact.Icon || fact.Made is not { } made)
+        {
+            return now;
+        }
+
+        var (x, w) = Own(now.X, now.W, made.W, Whole(i, wide: true), _across);
+        var (y, h) = Own(now.Y, now.H, made.H, Whole(i, wide: false), _down);
+        return ArrangementScale.Reached(new CellBox(x, y, w, h), icon: false, _there);
+
+        static (int At, int Size) Own(int at, int size, int made, bool whole, AxisWant back)
+        {
+            var (start, there) = (Plain(at, size, made, whole, back).At, back.From.Area);
+            return !whole || GridSpace.Nearest(back.Back.Of(start + made) - back.Back.Of(start)) is var own && Math.Abs(own - size) <= 1 ? (at, size)
+                : (at + size <= there ? Math.Max(Math.Min(at, 0), Math.Min(at, there - own)) : at, own);
+        }
     }
 
     /// <summary>Whether widget <paramref name="i"/> was moved whole on an axis: an icon always, any other that is as long as before.</summary>
@@ -305,16 +361,17 @@ public sealed class Settling
     {
         var (now, was, made) = (fact.Now, fact.Was, fact.Made);
         return wide
-            ? new Edited(now.X, now.Right, now.Y, now.Bottom, was is { } w ? (w.X, w.Right) : null, made is { } m ? (m.X, m.Right) : null)
-            : new Edited(now.Y, now.Bottom, now.X, now.Right, was is { } v ? (v.Y, v.Bottom) : null, made is { } n ? (n.Y, n.Bottom) : null);
+            ? new Edited(fact.Icon, now.X, now.Right, now.Y, now.Bottom, was is { } w ? (w.X, w.Right) : null, made is { } m ? (m.X, m.Right) : null)
+            : new Edited(fact.Icon, now.Y, now.Bottom, now.X, now.Right, was is { } v ? (v.Y, v.Bottom) : null, made is { } n ? (n.Y, n.Bottom) : null);
     }
 
     /// <summary>The scaled place of a widget on an axis, its design size kept where it was moved whole.</summary>
-    private static (int At, int Size) Plain(int at, int size, int? made, bool whole, int there, int design)
+    private static (int At, int Size) Plain(int at, int size, int? made, bool whole, AxisWant back)
     {
-        var scaled = whole && made is { } kept ? kept : Math.Max(1, GridSpace.Nearest(size * design / (double)there));
-        var (room, off) = (there - size, design - scaled);
-        return (at <= 0 || room <= 0 ? Math.Min(at, 0) : at >= room ? off + at - room : GridSpace.Nearest(at * off / (double)room), scaled);
+        var (there, design) = (back.From.Area, back.To.Area);
+        var scaled = whole && made is { } kept ? kept : Math.Max(1, GridSpace.Nearest(back.Of(at + size) - back.Of(at)));
+        var start = GridSpace.Nearest(back.Of(at));
+        return (at == 0 ? 0 : at + size == there ? design - scaled : at > 0 && at + size < there ? Math.Max(0, Math.Min(start, design - scaled)) : start, scaled);
     }
 
     /// <summary>The size between two lines met, unless they stand far closer or farther apart in the design than there.</summary>
@@ -340,19 +397,26 @@ public sealed class Settling
     ];
 
     /// <summary>One widget on one axis of an edit: its lines there now, where it stands on the other axis, its lines before the change and the design's (null: it joined with it).</summary>
-    private readonly record struct Edited(int Start, int End, int Side, int SideEnd, (int Start, int End)? Was, (int Start, int End)? Made);
+    private readonly record struct Edited(bool Icon, int Start, int End, int Side, int SideEnd, (int Start, int End)? Was, (int Start, int End)? Made);
 
     /// <summary>
-    /// [S-20895] The design's lines of what stands at <paramref name="items"/> on a coarser axis of <paramref name="there"/>
-    /// visible cells, the design's being <paramref name="design"/>: a line the change left alone keeps its own; one it moved
+    /// [S-20895] The design's lines of what stands at <paramref name="items"/> on a coarser axis, whose lines <paramref name="back"/>
+    /// takes to the design's: a line the change left alone keeps its own; one it moved
     /// takes the design line of a widget it meets, else its place between the lines around it that stayed, a widget that kept
     /// its size keeping it in the design's cells.
     /// </summary>
-    private static (int Start, int End)[] Lines(Edited[] items, int there, int design)
+    private static (int Start, int End)[] Lines(Edited[] items, AxisWant back)
     {
+        var (there, design) = (back.From.Area, back.To.Area);
         // The lines that stayed, as they stand there and in the design: what a place between two of them is read by.
+        // Those of the icons do not: they keep their cells, and what they take at an edge the way back knows.
         var known = new SortedDictionary<int, int> { [0] = 0, [there] = design };
-        foreach (var item in items)
+        foreach (var edge in new[] { back.Head.Here, there - back.Foot.Here })
+        {
+            known.TryAdd(edge, GridSpace.Nearest(back.Of(edge)));
+        }
+
+        foreach (var item in items.Where(i => !i.Icon))
         {
             if (item is { Was: { } was, Made: { } made })
             {
@@ -405,7 +469,7 @@ public sealed class Settling
             int? far = null;
             for (var i = 0; i < items.Length; i++)
             {
-                if (i == self || items[i] is not { Was: { } was, Made: { } made })
+                if (i == self || (items[i].Icon && !items[self].Icon) || items[i] is not { Was: { } was, Made: { } made })
                 {
                     continue;
                 }
@@ -431,7 +495,7 @@ public sealed class Settling
         {
             if (line <= 0 || line >= there)
             {
-                return line <= 0 ? line : design + (line - there);
+                return GridSpace.Nearest(line * design / (double)there);
             }
 
             var after = lines.FindIndex(l => l.Key >= line);

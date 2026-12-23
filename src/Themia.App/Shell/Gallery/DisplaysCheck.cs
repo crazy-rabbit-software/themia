@@ -491,7 +491,7 @@ internal static class DisplaysCheck
         host.SetEditMode(false);
     }
 
-    /// <summary>[S-20896] [S-20901] A taskbar that comes, hides and comes back on a display of the very grid its view was made on; and a view that learns its visible area there.</summary>
+    /// <summary>[S-20896] [S-20901] A taskbar that comes, hides and comes back on a display of the very grid its view was made on; and a view that states its visible area with its first edit there.</summary>
     private static async Task TaskbarAsync(StandInDesktop stand, string outDir, Action<string> say, Action<bool, string> check)
     {
         var host = stand.Host;
@@ -499,8 +499,8 @@ internal static class DisplaysCheck
         var bounds = StandInDesktop.OffScreen(1920, 1080, left: 6000);
         var grid = new GridSpace(192, 108);
         var made = ViewState.Create("Bare", grid, grid);
-        var learner = ViewState.Create("Learner", grid);
-        foreach (var view in new[] { made, learner })
+        var first = ViewState.Create("First", grid);
+        foreach (var view in new[] { made, first })
         {
             foreach (var (kind, box) in new (string, CellBox)[] { ("clock", new(2, 3, 41, 17)), ("notes", new(43, 3, 31, 40)), ("clock", new(2, 91, 41, 17)), ("notes", new(43, 68, 31, 40)) })
             {
@@ -508,7 +508,7 @@ internal static class DisplaysCheck
             }
         }
 
-        host.Mutate(s => { s.Views.Add(made); s.Views.Add(learner); s.ShowViewOn(id, made.Id); }, undo: null);
+        host.Mutate(s => { s.Views.Add(made); s.Views.Add(first); s.ShowViewOn(id, made.Id); }, undo: null);
         var surface = stand.AddAtHundred(StandInDesktop.Display(id, bounds, taskbar: 0));
         stand.Show(surface);
         await stand.ReadyAsync("the display without a taskbar").ConfigureAwait(true);
@@ -536,13 +536,27 @@ internal static class DisplaysCheck
         await stand.ReadyAsync("the taskbar back").ConfigureAwait(true);
         check(Placed(Shown(made)) == brought && Stored(made) == stored, "  it hid and came back: nothing moved, nothing stored");
 
-        var before = Placed(host.State.FindView(learner.Id)!.Design);
-        host.Mutate(s => s.ShowViewOn(id, learner.Id), undo: null);
-        await stand.ReadyAsync("the view that learns").ConfigureAwait(true);
+        var before = Placed(host.State.FindView(first.Id)!.Design);
+        host.Mutate(s => s.ShowViewOn(id, first.Id), undo: null);
+        await stand.ReadyAsync("the view with no area").ConfigureAwait(true);
         host.SettleSurfaces();
-        await stand.ReadyAsync("the view that learnt").ConfigureAwait(true);
-        var learnt = host.State.FindView(learner.Id)!.Design;
-        check(learnt.KnownArea == new GridSpace(192, 103) && Placed(learnt) == before, $"  a view that did not know its visible area learnt it ({learnt.KnownArea}) and no box changed");
+        var shown = host.State.FindView(first.Id)!.Design;
+        check(shown.KnownArea is null && Placed(shown) == before, "  a view that does not say its visible area: shown, nothing stored");
+        var moved = shown.Widgets[1].Id;
+        host.Mutate(
+            s =>
+            {
+                var on = host.EditArrangement(s.FindView(first.Id)!, surface.Surface)!;
+                var widget = on.Find(moved)!;
+                widget.Rect = widget.Rect with { X = on.Grid.X(100) };
+            },
+            undo: UndoAction.Move);
+        await stand.ReadyAsync("the first edit").ConfigureAwait(true);
+        check(host.State.FindView(first.Id)!.Design.KnownArea == new GridSpace(192, 103), "  the first edit on its own grid states it");
+        host.Undo();
+        await stand.ReadyAsync("the edit undone").ConfigureAwait(true);
+        var undone = host.State.FindView(first.Id)!.Design;
+        check(undone.KnownArea is null && Placed(undone) == before, "  one undo takes back the edit and the area");
 
         stand.Remove(surface);
         await stand.ReadyAsync("the display gone").ConfigureAwait(true);

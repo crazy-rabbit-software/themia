@@ -231,8 +231,8 @@ public sealed class LayoutShape
                 byId.TryAdd(w.Id, widget);
             }
 
-            // [S-20901] What the view has learnt since of the same grid is not forgotten.
-            view.Design.MadeOn(shape.Arrangement.Grid, shape.Arrangement.Area ?? (view.Design.Grid == shape.Arrangement.Grid ? view.Design.KnownArea : null));
+            // [S-20901] The visible area an edit stated goes with it.
+            view.Design.MadeOn(shape.Arrangement.Grid, shape.Arrangement.Area);
             view.Arrange(widgets);
             plans.Add(new PlacementPlan(view, [.. shape.Arrangement.Boxes.Select(b => (byId[b.Id], b.Box))]));
             restored.Add(view);
@@ -345,13 +345,13 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
         return new ViewShape(now.Id, props.Name, props.Icon, widgets, placed) { Color = props.Color, DesktopIcons = props.DesktopIcons };
     }
 
-    /// <summary>[S-19612] The arrangement put to what a step made of it: the boxes, the order and the grid the step changed, every other box as it is now.</summary>
+    /// <summary>[S-19612] The arrangement put to what a step made of it: the boxes, the order and the grid the step changed, with the visible area it stated ([S-20901]), every other box as it is now.</summary>
     private static ArrangementBoxes Placed(ArrangementBoxes now, ArrangementBoxes from, ArrangementBoxes to, IReadOnlySet<string> members)
     {
         var fromB = from.Boxes.ToDictionary(b => b.Id, b => b.Box, StringComparer.Ordinal);
         var toB = to.Boxes.ToDictionary(b => b.Id, b => b.Box, StringComparer.Ordinal);
         var nowB = now.Boxes.ToDictionary(b => b.Id, b => b.Box, StringComparer.Ordinal);
-        var (grid, area) = from.Grid != to.Grid ? (to.Grid, to.Area) : (now.Grid, now.Area);
+        var (grid, area) = from.Grid != to.Grid || (from.Area != to.Area && now.Grid == to.Grid) ? (to.Grid, to.Area) : (now.Grid, now.Area);
 
         // A box of the step's where the arrangement is on another grid since is put on this one's lines.
         FracRect Onto(FracRect box, GridSpace of) => of == grid ? box : GridBoxes.OnLines(box, grid);

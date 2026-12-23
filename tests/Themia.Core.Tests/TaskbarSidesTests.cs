@@ -399,12 +399,12 @@ public sealed class TaskbarSidesTests
         var state = Owners();
         var before = state.Views[0].Design.Widgets.Select(w => w.Rect).ToList();
 
-        Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays()));
+        Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays(), (_, _) => true));
 
         // Shown on one display alone, on a bare one, under a top taskbar: the same.
         foreach (var display in new[] { LeftBar, RightBar, AutoHide, TopBar, BottomBar })
         {
-            Assert.Equal(0, WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", display, 1, true)]));
+            Assert.Equal(0, WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", display, 1, true)], (_, _) => true));
         }
 
         Assert.Equal(before, state.Views[0].Design.Widgets.Select(w => w.Rect).ToList());
@@ -422,7 +422,7 @@ public sealed class TaskbarSidesTests
         state.Views.Add(view);
 
         // The taskbar grew from 48 to 72 pixels.
-        Assert.Equal(0, WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", BottomBar, 1, true)]));
+        Assert.Equal(0, WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", BottomBar, 1, true)], (_, _) => true));
 
         Assert.Equal(flush, view.Design.Widgets[0].Rect);
         Assert.Equal(hung, view.Design.Widgets[1].Rect);
@@ -436,7 +436,7 @@ public sealed class TaskbarSidesTests
         view.Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
         var others = view.Design.Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList();
 
-        Assert.Equal(1, WorkAreaSettle.Apply(state, OwnersDisplays()));
+        Assert.Equal(1, WorkAreaSettle.Apply(state, OwnersDisplays(), (_, _) => true));
 
         var r = view.Design.Find("hidden")!.Rect;
         Assert.Equal(Keep(Both(LeftBar)).X, Visible(r, Both(LeftBar)).X, 6);
@@ -452,7 +452,7 @@ public sealed class TaskbarSidesTests
         state.Views[0].Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
         var before = state.Views[0].Design.Widgets.Select(w => w.Rect).ToList();
 
-        Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays(settled: false)));
+        Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays(settled: false), (_, _) => true));
         Assert.Equal(before, state.Views[0].Design.Widgets.Select(w => w.Rect).ToList());
     }
 
@@ -463,7 +463,7 @@ public sealed class TaskbarSidesTests
         var icon = new WidgetInstance { Id = "icon", Config = new DeskIconFake { Item = @"C:\Users\a\Desktop\a.txt" }, Rect = new FracRect(-0.08, 0.9, 0.04, 0.08) };
         state.Views[0].Add(icon);
 
-        Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays()));
+        Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays(), (_, _) => true));
 
         Assert.Equal(new FracRect(-0.08, 0.9, 0.04, 0.08), icon.Rect);
     }

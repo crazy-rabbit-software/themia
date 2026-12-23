@@ -125,7 +125,7 @@ public sealed partial class ViewState
             GridSpace? area = stored.Area is { } visible ? new GridSpace(visible.Columns, visible.Rows) : null;
             if (area is { } part && (part.Cols < 1 || part.Rows < 1 || part.Cols > grid.Cols || part.Rows > grid.Rows))
             {
-                problems.Add($"view '{Id}': its arrangement's visible area ({part.Cols} x {part.Rows}) is none of its grid ({grid.Cols} x {grid.Rows}); it is learnt again");
+                problems.Add($"view '{Id}': its arrangement's visible area ({part.Cols} x {part.Rows}) is none of its grid ({grid.Cols} x {grid.Rows}); the next edit states it");
                 area = null;
             }
 

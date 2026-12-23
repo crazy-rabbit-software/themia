@@ -34,18 +34,20 @@ public static class WorkAreaSettle
     }
 
     /// <summary>
-    /// [S-855] Settle every view a surface shows, in the state, on the area all the displays showing it hold (each
+    /// [S-855] Settle what a change edited in every view a surface shows, in the state, on the area all the displays showing it hold (each
     /// surface's <see cref="SurfaceMetrics.Screen"/>, shared): the desktop's icons are left to their own rules
-    /// ([S-11887], <c>DesktopGrid.Settle</c>); a view one of whose surfaces has not settled waits ([S-854]). Returns how
-    /// many widgets moved.
+    /// ([S-11887], <c>DesktopGrid.Settle</c>); a view one of whose surfaces has not settled waits ([S-854]). Only the widgets
+    /// <paramref name="edited"/> says the change placed, moved or sized: the box of any other is never written ([S-20900]), whatever
+    /// hides it is a display's, which shows it slid in ([S-20891]). Returns how many widgets moved.
     /// </summary>
-    public static int Apply(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
+    public static int Apply(AppState state, IReadOnlyList<SurfaceMetrics> surfaces, Func<Arrangement, WidgetInstance, bool> edited)
     {
         ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(edited);
         var moved = 0;
         foreach (var (layout, screen) in Shown(state, surfaces))
         {
-            var widgets = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
+            var widgets = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig && edited(layout, w)).ToList();
             var settled = Settle([.. widgets.Select(w => w.Rect)], screen);
             for (var i = 0; i < widgets.Count; i++)
             {

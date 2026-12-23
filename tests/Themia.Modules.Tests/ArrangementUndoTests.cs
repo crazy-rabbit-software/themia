@@ -175,6 +175,37 @@ public sealed class ArrangementUndoTests : IDisposable
     }
 
     [Fact]
+    public void S20901_one_undo_takes_back_the_first_edit_and_the_area_it_stated()
+    {
+        var (state, view) = Three();
+        var writer = new StateWriter(state, new AppStateStore(Path.Combine(_dir, "state.json")), () => { });
+        writer.StartHistory();
+        var scaled = new ScaledArrangements();
+        SurfaceMetrics[] displays = [new(view.Id, new ScreenMetrics(1000, 1000) { Allowed = new FracRect(0, 0, 1, 0.95) }, 1, Settled: true) { Primary = true }];
+        var before = Shape(view);
+        Assert.Null(view.Design.KnownArea);
+
+        Assert.True(writer.Write(
+            s =>
+            {
+                scaled.Open(s, displays);
+                scaled.Edit(s, s.Views[0], displays[0]).Find("a")!.Rect = view.Design.Grid.Frac(new CellBox(12, 40, 10, 10));
+                scaled.Close(s, displays, edits: true);
+                scaled.Drop();
+            },
+            UndoAction.Move));
+        Assert.Equal(new GridSpace(100, 95), view.Design.KnownArea);
+        var after = Shape(view);
+
+        Assert.Equal(UndoAction.Move, writer.History!.Undo(state));
+        Assert.Null(view.Design.KnownArea);
+        Assert.Equal(before, Shape(view));
+
+        Assert.Equal(UndoAction.Move, writer.History!.Redo(state));
+        Assert.Equal((new GridSpace(100, 95), after), (view.Design.KnownArea!.Value, Shape(view)));
+    }
+
+    [Fact]
     public void S19954_an_undo_puts_a_fences_item_size_and_style_back_with_its_boxes()
     {
         var screen = new ScreenMetrics(1920, 1080);

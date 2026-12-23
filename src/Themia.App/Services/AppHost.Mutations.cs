@@ -47,6 +47,9 @@ internal sealed partial class AppHost
 
         // [S-15666] What the change asks of the fences is looked up afresh; what was looked up before it is forgotten after.
         _writing++;
+
+        // [S-20901] A change the user made, itself or one inside it.
+        _edits |= undo is not null;
         var written = false;
         var marks = ScaledMarks();
         try
@@ -80,6 +83,7 @@ internal sealed partial class AppHost
             {
                 // [S-889] Nothing stays open after a change that threw.
                 _scaled.Drop();
+                _edits = false;
             }
         }
 
@@ -200,9 +204,8 @@ internal sealed partial class AppHost
         // [S-11892] [S-19624] Every card on its display's grid lines: an edge stored off its line put on the nearest.
         SettleOnGrid();
 
-        // [S-855] [S-6608] Every widget in reach of the area every display showing its view holds, and what a change of that
-        // area (a view shown on another display, a taskbar moved or grown) would hide behind a taskbar moved clear, in the
-        // same step ([S-854]: on settled metrics only); a widget the user hung over a taskbar stays there.
+        // [S-855] [S-6608] [S-20900] What the change edited in reach of the area every display showing its view holds, in the same
+        // step ([S-854]: on settled metrics only); no other widget's box is written, and one hung over a taskbar stays there.
         SettleOnWorkAreas();
 
         // [S-13040] [S-13042] Every fence laid on its display's grid, its icons on its cells, in the same step.
@@ -230,13 +233,16 @@ internal sealed partial class AppHost
         }
     }
 
+    /// <summary>[S-20901] Whether the change under way is the user's (it has an undo step).</summary>
+    private bool _edits;
+
     /// <summary>[S-20895] Every view worked on as the displays show it, from here to <see cref="CloseShown"/> or a drop.</summary>
     private void OpenShown() => _scaled.Open(State, SurfacesNow());
 
     /// <summary>[S-20895] What the change left on a scaled arrangement written into its view's design, each said in the log, and the designs settled on their own displays.</summary>
     private void CloseShown()
     {
-        if (_scaled.Close(State) is not { Count: > 0 } written)
+        if (_scaled.Close(State, SurfacesNow(), _edits) is not { Count: > 0 } written)
         {
             return;
         }
@@ -260,12 +266,12 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>[S-855] The widgets of every shown view settled on the area the displays showing it hold (<see cref="WorkAreaSettle"/>).</summary>
+    /// <summary>[S-855] What the change edited in every shown view settled on the area the displays showing it hold (<see cref="WorkAreaSettle"/>).</summary>
     private void SettleOnWorkAreas()
     {
-        if (WorkAreaSettle.Apply(State, SurfacesNow()) is var moved and > 0)
+        if (WorkAreaSettle.Apply(State, SurfacesNow(), _scaled.Edited) is var moved and > 0)
         {
-            Log.Info(Scope, $"{moved} widget(s) moved in reach, or clear of a taskbar a change of the work area would hide them behind");
+            Log.Info(Scope, $"{moved} edited widget(s) moved in reach");
         }
     }
 
@@ -308,6 +314,9 @@ internal sealed partial class AppHost
     /// </summary>
     internal Arrangement ShownArrangement(ViewState view, SurfaceMetrics surface)
         => _scaled.On(view, new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled));
+
+    /// <summary>[S-20904] Whether a gesture on <paramref name="surface"/> has anything to settle.</summary>
+    internal bool Settles(DesktopWindow surface) => State.FindView(surface.CurrentViewId) is { } view && _scaled.Settles(view, surface.Surface);
 
     /// <summary>[S-20904] Where the widgets a gesture on <paramref name="surface"/> has at <paramref name="places"/> will stand once it lands (<see cref="ScaledArrangements.Settle(ViewState, SurfaceMetrics, IReadOnlyDictionary{string, FracRect}, FencePreview?)"/>); null: there.</summary>
     internal SettledPlaces? Settle(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> places, FencePreview? fences)
@@ -444,10 +453,9 @@ internal sealed partial class AppHost
         }
 
         // [S-13040] A fence is laid on its display's icon grid at the real metrics (a start, another resolution or scale);
-        // [S-20901] a view that does not know its visible area learns it from the first display of its grid, no box changing;
         // [S-11892] a card off its display's grid lines is put on them. [S-20896] A taskbar that came or went writes nothing.
         if (State.Views.Exists(v => v.Widgets.Any(w => w.Config is IHoldsDesktopItems))
-            || ScaledArrangements.Learns(State, SurfacesNow()) || GridSettle.Waits(State, SurfacesNow()))
+            || GridSettle.Waits(State, SurfacesNow()))
         {
             Mutate(_ => { }, undo: null);
         }

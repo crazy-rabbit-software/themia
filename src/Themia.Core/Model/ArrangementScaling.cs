@@ -39,8 +39,8 @@ public static class ArrangementScaling
         var placed = design.Widgets.Select(w => had.TryGetValue(w.Widget, out var its) ? its : new WidgetInstance(w.Widget)).ToList();
         target.MadeOn(on.Screen.Grid, on.Screen.Area);
         target.Hold(placed);
-        var from = new ScaleScreen(design.Grid, design.Area);
-        if (on.Screen == from)
+        var from = ArrangementScreens.Made(design, on.Screen);
+        if (on.Screen == from && ArrangementScreens.InReach(design, on.Screen))
         {
             for (var i = 0; i < placed.Count; i++)
             {
@@ -116,14 +116,14 @@ public static class ArrangementScaling
         var asked = Settling.Of(design, shown, before, on);
         var settled = previewed is not null && previewed.Asks(asked) ? previewed : asked;
         settled.Finish();
-        Take(design, shown, settled);
+        Take(design, shown, settled, ArrangementScreens.Made(design, on.Screen));
         return WrittenBack.OnItsGrid;
     }
 
-    /// <summary>[S-20895] Whether an edit on <paramref name="on"/> puts <paramref name="design"/> on that screen's grid: at least as fine, across and down. It lands just where it was let go then.</summary>
+    /// <summary>[S-20895] Whether an edit on <paramref name="on"/> puts <paramref name="design"/> on that screen's grid: at least as fine, across and down. It lands just where it was let go then. Not on its own screen, where it is shown otherwise only for what cannot be reached.</summary>
     internal static bool TakesIts(Arrangement design, ScaleTarget on)
-        => on.Screen is var there && there.Grid.Cols >= design.Grid.Cols && there.Grid.Rows >= design.Grid.Rows && there.Area.Cols >= design.Area.Cols && there.Area.Rows >= design.Area.Rows;
-
+        => on.Screen is var there && ArrangementScreens.Made(design, there) is var made && there != made
+            && there.Grid.Cols >= made.Grid.Cols && there.Grid.Rows >= made.Grid.Rows && there.Area.Cols >= made.Area.Cols && there.Area.Rows >= made.Area.Rows;
 
     /// <summary>Whether <paramref name="design"/> shows on <paramref name="on"/> just as <paramref name="shown"/> stands (its fences' icons aside: they are laid by their fence); it is laid on <paramref name="probe"/>.</summary>
     private static bool Shows(Arrangement design, Arrangement shown, Arrangement probe, ScaleTarget on, ScaleSolution? kept)
@@ -153,8 +153,8 @@ public static class ArrangementScaling
         Boxes(design, shown);
     }
 
-    /// <summary>[S-20900] The design as it is, the widgets the change edited on the boxes <paramref name="settled"/> found and in the change's order; the fences lay their icons.</summary>
-    private static void Take(Arrangement design, Arrangement shown, Settling settled)
+    /// <summary>[S-20900] The design as it is, the widgets the change edited on the boxes <paramref name="settled"/> found and in the change's order, on the screen it was <paramref name="made"/> on; the fences lay their icons.</summary>
+    private static void Take(Arrangement design, Arrangement shown, Settling settled, ScaleScreen made)
     {
         var had = design.Widgets.ToDictionary(w => w.Widget, w => w, (IEqualityComparer<ViewWidget>)ReferenceEqualityComparer.Instance);
         design.Hold([.. shown.Widgets.Select((w, i) =>
@@ -173,7 +173,7 @@ public static class ArrangementScaling
 
             return placed;
         })]);
-        _ = DesktopFences.Lay(design, new ScaleScreen(design.Grid, design.Area).Metrics); // ignore: whether an icon of a fence moved
+        _ = DesktopFences.Lay(design, made.Metrics); // ignore: whether an icon of a fence moved
     }
 
     /// <summary>The boxes and the order of <paramref name="from"/> on the design's own placements: a card showing one keeps it.</summary>
