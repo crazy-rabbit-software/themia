@@ -37,6 +37,71 @@ public static class ContactItems
             Tooltip: tooltip);
     }
 
+    /// <summary>
+    /// [S-16972] A person as an item of the list, saying what the config's item size, cell or table has room for (the scheme of 2026-12-23; owner: "for the
+    /// contact ones for example there is just not enough information density in them"): their number at the end of line 1 in every size;
+    /// Compact their company behind the name; Dense their job and company, else the one that stands whole, with their address at the right;
+    /// Regular their address on a line of its own. Under 240 wide what is written or called stands under the name.
+    /// </summary>
+    public static Item Item(Contact contact, IItemListLayout config)
+    {
+        ArgumentNullException.ThrowIfNull(contact);
+        ArgumentNullException.ThrowIfNull(config);
+        var hidden = config.HiddenParts;
+        var item = Item(contact);
+        var job = hidden.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(contact.JobTitle);
+        var company = hidden.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(contact.Company);
+        var mail = hidden.Contains(ItemPart.Note) ? null : ItemFact.Of(contact.Email);
+        var phone = hidden.Contains(ItemPart.End) ? null : ItemFact.Of(contact.Phone);
+        var both = job is null || company is null ? null : ItemFact.Join(job.Text, company.Text);
+        ItemFact[] work = [.. new[] { both, company, job }.OfType<ItemFact>()];
+
+        // [S-21604] A cell: whom they are with, else what they do; the largest says both and how to reach them.
+        ItemFact?[] facts = config.IconSize == DesktopIconSize.Large ? [job, company, phone, mail] : [company, job, phone, mail];
+        return item with
+        {
+            Lines = Lines(ItemDensities.Of(config.Arrangement)),
+            Facts = [.. facts.OfType<ItemFact>()],
+            Cells = config.Style == ItemStyle.Table ? [new ItemCell(contact.Company?.Trim() ?? string.Empty), new ItemCell(contact.JobTitle?.Trim() ?? string.Empty)] : [],
+        };
+
+        ItemLines Lines(ItemDensity density) => density switch
+        {
+            ItemDensity.Compact => new ItemLines { Lead = ItemLeadKind.Person, Also = company, AlsoFrom = CompanyFrom },
+            ItemDensity.Dense => new ItemLines
+            {
+                Lead = ItemLeadKind.Person,
+                Second = Line(new ItemLine(work, mail) { Whole = true }),
+                Slim = new ItemLines { SaysEnd = true, Second = Line(new ItemLine(phone ?? mail ?? company ?? job)) },
+            },
+            _ => new ItemLines
+            {
+                Lead = ItemLeadKind.Person,
+                Second = Line(new ItemLine(work)),
+                Third = Line(new ItemLine(mail)),
+                Slim = new ItemLines { SaysEnd = true, Second = Line(new ItemLine(company ?? job)), Third = Line(new ItemLine(phone ?? mail)) },
+            },
+        };
+
+        static ItemLine? Line(ItemLine line) => line.IsEmpty ? null : line;
+    }
+
+    /// <summary>The width a Compact item says the company from, beside a name and a number.</summary>
+    private const double CompanyFrom = 380;
+
+    /// <summary>
+    /// [S-21606] What a table can say of a person, in the order it matters: the name, how to reach them, whom they are with, what they do. The company and
+    /// the role are the one part the user leaves out.
+    /// </summary>
+    public static IReadOnlyList<ItemField> Fields(Locale locale) =>
+    [
+        new(ItemPart.Title),
+        new(ItemPart.End, Right: true),
+        new(ItemPart.Note),
+        new(ItemPart.Subtitle, 0, ContactsStr.Contacts_Part_Company.Text(locale)),
+        new(ItemPart.Subtitle, 1, ContactsStr.Contacts_Part_Role.Text(locale)),
+    ];
+
     /// <summary>[S-16973] A Contact whose person is no longer there, or not read yet: "--" and why (WR-10).</summary>
     public static Item Nobody(string why) => new(string.Empty, "--", new ItemLead(Glyphs.Contact), why, Tooltip: why, Muted: true);
 

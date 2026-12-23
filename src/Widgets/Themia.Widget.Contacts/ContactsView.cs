@@ -25,7 +25,7 @@ namespace Themia.App.Widgets;
 /// [S-580] [S-16972] People from the user's Microsoft, Google and CardDAV address books, through Themia's own accounts, merged into
 /// one list on the item base (<see cref="ItemList"/>; owner, 2026-11-23: "same should be done for email and contacts too"): the
 /// head on the card's top edge, its search icon searching them ([S-18830], root [S-18800]), the people under it in the
-/// config's arrangement, each their monogram, name, role, address and number; a click
+/// config's arrangement, each with how to reach them on their lines (<see cref="ContactItems"/>); a click
 /// writes to them (else calls them, [S-1277]), a right-click offers their menu ([S-587]); a click anywhere else on the
 /// card opens nothing ([S-2045], WR-113).
 /// <para>
@@ -284,6 +284,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
         // [S-19912] [S-19913] A Grid's and a Horizontal list's people stand in desktop icon cells at its item size and item style.
         _list.Cells = _config.Cells();
+        _list.Fields = ContactItems.Fields(locale);
 
         // [S-3567] The named accounts signed in with contacts switched off say so, not that they are signed out.
         var screen = KitScreens.SwitchedOff(locale, _feed.Screen(locale), _config.AccountIds, [.. _widgetHost.AccountsSwitchedOff(HostFeatures.Contacts).Select(a => a.Id)]);
@@ -328,7 +329,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
         _state.Hide();
         _list.Visibility = Visibility.Visible;
-        _list.Show([.. _visible.Select(ContactItems.Item)], _config, ContactItems.Parts);
+        _list.Show([.. _visible.Select(person => ContactItems.Item(person, _config))], _config, ContactItems.Parts);
     }
 
     private void Empty()

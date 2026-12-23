@@ -224,9 +224,7 @@
           "config": {
             "kind": "contacts",
             "accountIds": [],
-            "hiddenParts": [
-              "end"
-            ],
+            "hiddenParts": [],
             "partOrder": [],
             "title": "",
             "style": "list",

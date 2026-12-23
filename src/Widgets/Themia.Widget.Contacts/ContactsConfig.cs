@@ -52,9 +52,9 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
         set => AccountIds = [.. value];
     }
 
-    /// <summary>[S-16946] The parts left out: the number (it is on the menu) by default.</summary>
+    /// <summary>[S-16946] The parts left out: none on a list, the number (it is on the menu) on a single Contact.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<ItemPart> HiddenParts { get; set; } = [ItemPart.End];
+    public List<ItemPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
@@ -164,6 +164,8 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeade
 /// </summary>
 public sealed class ContactConfig : ContactsBaseConfig, Themia.Sdk.Bases.IItemBase
 {
+    public ContactConfig() => HiddenParts = [ItemPart.End];
+
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): a phone number is a text at the end.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
 
