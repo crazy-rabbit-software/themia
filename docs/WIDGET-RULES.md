@@ -832,6 +832,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-175 An icon version of a widget, where it makes sense.** 2026-12-23: "for all the widgets where it makes sense
   i also want you to create a version that is and behaves like a dekstop icon, transparent per default, and can be
   moved, fenced, deleted like a desktop icon. for example for a device like headphones ir drives i want this feature."
+  The same day, to the reading "picture and name under it, no card by default, on the icon grid, selected, dragged,
+  dropped into a fence and deleted like any icon, live (headphones: connected and battery, a drive: free space), a
+  click does the thing's main action": "this is what i meant. they should also be selectable in the same way.
+  placeable in fences as well, not resizable etc. behaviour like a desktop without opening a file or folder. but
+  showing data about a drive and open it for example."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
