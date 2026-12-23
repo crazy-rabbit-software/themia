@@ -1,0 +1,246 @@
+"""[S-20606] The size check's rules on made-up cards and pictures (scripts/size-check.py, scripts/sizing.py, scripts/ink.py).
+usage: python -m unittest discover -s scripts/tests"""
+import importlib.util
+import os
+import sys
+import unittest
+
+import numpy as np
+
+SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, SCRIPTS)
+
+import ink  # noqa: E402
+import sizing  # noqa: E402
+
+spec = importlib.util.spec_from_file_location('size_check', os.path.join(SCRIPTS, 'size-check.py'))
+check = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check)
+
+
+def text(words, x=20.0, y=20.0, w=40.0, h=14.0, fs=14.0, **k):
+    return dict({'t': 'TextBlock', 'x': x, 'y': y, 'w': w, 'h': h, 'tx': words, 'fs': fs}, **k)
+
+
+def glyph(code, x=20.0, y=20.0, w=16.0, h=16.0, fs=16.0, **k):
+    return dict({'t': 'TextBlock', 'x': x, 'y': y, 'w': w, 'h': h, 'gl': code, 'fs': fs}, **k)
+
+
+def card(*texts, w=100.0, h=60.0, tier=None, **k):
+    return dict({'tier': tier or f'{w:.0f}x{h:.0f}', 'x': 0.0, 'y': 0.0, 'w': w, 'h': h, 'items': [], 'ink': list(texts), 'texts': []}, **k)
+
+
+def rows(n, whole=30.0, h=100.0, w=200.0):
+    items = []
+    for i in range(n):
+        shown = min(whole, h - i * whole)
+        items.append(dict({'t': 'RowBlock', 'g': 0, 'x': 0.0, 'y': i * whole, 'w': w, 'h': shown}, **({'cut': True, 'fw': w, 'fh': whole} if shown < whole else {})))
+    return items
+
+
+def rules(found):
+    return [f['rule'] for f in found]
+
+
+class Insets(unittest.TestCase):
+    def test_S20603_the_inset_follows_the_side(self):
+        self.assertEqual([2, 2, 5, 12, 12], [round(sizing.inset_at(n), 6) for n in (10, 20, 30, 60, 800)])
+        self.assertEqual([2, 6, 12, 12], [sizing.centred_inset_at(n) for n in (20, 60, 120, 800)])
+
+    def test_S20604_an_item_alone_is_its_card_unless_it_leaves_room(self):
+        whole = {'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 100, 'h': 60}
+        self.assertIs(whole, sizing.lone(card(items=[whole])))
+        self.assertIsNone(sizing.lone(card(items=[dict(whole, h=30)])))
+        self.assertIsNone(sizing.lone(card(items=[whole, whole])))
+
+    def test_S14810_a_sliver_is_under_a_third(self):
+        self.assertIsNone(sizing.sliver({'w': 100, 'h': 10, 'fh': 30, 'fw': 100, 'cut': True}))
+        self.assertAlmostEqual(0.2, sizing.sliver({'w': 100, 'h': 6, 'fh': 30, 'fw': 100, 'cut': True}))
+        self.assertIsNone(sizing.sliver({'w': 100, 'h': 6}))
+
+
+class OneCard(unittest.TestCase):
+    def test_S20606_a_clean_card_has_no_finding(self):
+        self.assertEqual([], check.judge(card(text('CPU 31%', x=12, y=23, w=76))))
+
+    def test_S20606_blank(self):
+        self.assertEqual(['blank'], rules(check.judge(card())))
+        self.assertEqual(['blank'], rules(check.judge(card(text('CPU')), ink=0.0)))
+        self.assertEqual([], check.blank(card(pictures=[{'x': 0, 'y': 0, 'w': 100, 'h': 60}]), ink=0.4))
+
+    def test_S20606_an_ellipsis_or_a_button_alone(self):
+        self.assertIn('an ellipsis', check.blank(card(text('Folder', kept=0)))[0]['what'])
+        button = {'t': 'Button', 'x': 10, 'y': 10, 'w': 40, 'h': 40}
+        self.assertIn('a button', check.blank(card(button, glyph('E768')))[0]['what'])
+        self.assertEqual([], check.blank(card(button, glyph('E768'), text('Song', x=60))))
+
+    def test_S20606_no_word_where_there_is_room_warns(self):
+        found = check.blank(card(glyph('E950')))
+        self.assertEqual(check.WARNING, found[0]['level'])
+        self.assertEqual([], check.blank(card(glyph('E950')), natural_says=False))
+        self.assertEqual([], check.blank(card(glyph('E950'), w=60.0)))
+
+    def test_S20606_letters_hidden_are_cut(self):
+        found = check.cuts(card(text('10:42', hid=[0, 0, 4, 0])))
+        self.assertEqual([('cut', '4.0 at its right')], [(f['rule'], f['value']) for f in found])
+        self.assertEqual([], check.cuts(card(text('10:42', hid=[0.5, 0, 0.5, 0]))))
+        self.assertEqual([], check.cuts(card(glyph('E701', hid=[0, 0, 0, 1.9]))))
+        self.assertEqual(['cut'], rules(check.cuts(card(glyph('E701', hid=[0, 0, 0, 6])))))
+        self.assertIn('no ellipsis', check.cuts(card(text('Wednesday', need=[60, 40])))[0]['what'])
+
+    def test_S14810_what_the_last_item_cuts_is_the_lists(self):
+        items = rows(4)
+        last = text('Fourth', x=12, y=92, hid=[0, 0, 0, 6])
+        self.assertEqual([], check.cuts(card(last, items=items, w=200.0, h=100.0)))
+        self.assertEqual(1, len(check.cuts(card(dict(last, hid=[0, 0, 6, 0]), items=items, w=200.0, h=100.0))))
+
+    def test_S14810_a_sliver_is_a_finding(self):
+        self.assertIn('sliver', check.cuts(card(items=rows(4, h=95.0), w=200.0, h=95.0))[0]['what'])
+
+    def test_S20606_marks_and_texts_over_one_another(self):
+        mark = {'x': 20, 'y': 20, 'w': 16, 'h': 16}
+        self.assertIn('problem mark', check.cuts(card(glyph('E7BA'), text('31%'), marks=[mark]))[0]['what'])
+        self.assertIn('two texts', check.cuts(card(text('CPU'), text('31%', x=30)))[0]['what'])
+
+    def test_S20603_inside_the_inset(self):
+        self.assertEqual(['content inside the inset at the left'], [f['what'] for f in check.insets(card(text('CPU', x=4, y=23, w=76)))])
+        # In a small card the inset is small, and a few parts in its middle keep a tenth of the side.
+        self.assertEqual([], check.insets(card(text('31', x=3, y=4, w=14, h=12), w=20.0, h=20.0)))
+        self.assertEqual([], check.insets(card(text('CPU 31%', x=8, y=23, w=84))))
+
+    def test_S20606_what_runs_edge_to_edge_is_no_inset(self):
+        label = text('0', x=1, y=40)
+        self.assertEqual([], check.insets(card(label, plots=[{'x': 0, 'y': 30, 'w': 100, 'h': 30}])))
+        self.assertEqual([], check.insets(card(label, pictures=[{'x': 0, 'y': 0, 'w': 100, 'h': 60}])))
+        self.assertEqual([], check.insets(card(text('Row', x=12, y=2), items=rows(4), w=200.0, h=100.0)))
+        # A reading over its graph stands in its own box.
+        over = {'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 100, 'h': 50}
+        self.assertEqual([], check.insets(card(text('31%', x=30, y=6, w=40, h=38), items=[over], h=100.0, plots=[{'x': 0, 'y': 50, 'w': 100, 'h': 50}])))
+        # The reading over a graph behind it keeps its inset.
+        whole = {'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 100, 'h': 60}
+        self.assertTrue(check.insets(card(label, items=[whole], plots=[{'x': 0, 'y': 0, 'w': 100, 'h': 60}])))
+
+    def test_S20606_a_drawing_the_facts_do_not_name(self):
+        found = check.insets(card(text('31%', x=30, y=23)), bands=(12, 4, 30, 12))
+        self.assertEqual(['a drawing inside the inset at the top'], [f['what'] for f in found])
+
+    def test_S20606_small_and_stub(self):
+        self.assertEqual(['small'], rules(check.small(card(text('CPU', fs=7)))))
+        self.assertEqual([check.WARNING], [f['level'] for f in check.small(card(text('CPU', fs=8.6)))])
+        self.assertEqual(['small'], rules(check.small(card(glyph('E950', fs=11)))))
+        self.assertEqual([], check.small(card(text('CPU', fs=9.0), glyph('E950', fs=12))))
+        self.assertEqual(['stub'], rules(check.stubs(card(text('Northern Line', kept=4)))))
+        self.assertEqual([], check.stubs(card(text('Northern Line', kept=5))))
+
+
+class Growing(unittest.TestCase):
+    def grown(self, *cards):
+        return [(cards[n]['tier'], f['what'], f['level']) for n, f in check.growth(list(cards))]
+
+    def test_S20602_a_larger_card_keeps_what_the_smaller_shows(self):
+        small = card(text('CPU'), text('31%', y=40), w=60.0)
+        self.assertEqual([], self.grown(small, card(text('CPU 31%'), w=100.0)))
+        self.assertEqual([('100x60', 'loses "CPU"', check.FAULT)], self.grown(small, card(text('31%'), w=100.0)))
+        self.assertEqual([], self.grown(small, card(text('31%'), w=100.0, h=40.0)))  # lower: neither holds the other
+
+    def test_S20602_another_setting_of_the_same_words_loses_nothing(self):
+        self.assertEqual([], self.grown(card(text('10\n42'), w=20.0), card(text('10:42 AM'), w=100.0)))
+
+    def test_S20602_a_small_forms_own_words_warn(self):
+        found = self.grown(card(text('3 events'), w=60.0), card(text('Standup'), w=100.0, tier='natural'))
+        self.assertEqual([check.WARNING], [level for _, _, level in found])
+
+    def test_S20602_whole_in_the_smaller_cut_in_the_larger(self):
+        found = self.grown(card(text('3.41 GHz'), w=60.0), card(text('3.41 GHz', kept=5), w=100.0))
+        self.assertEqual(['cuts "3.41 GHz", whole in a smaller box'], [what for _, what, _ in found])
+
+    def test_S20602_a_list_in_place_of_a_headline_warns_of_its_words_alone(self):
+        found = self.grown(card(text('2 events', fs=20), glyph('E787', y=40), w=60.0), card(text('events 2'), w=200.0, tier='natural', h=60.0),
+                           card(text('Standup', y=5), items=rows(3, h=90.0), w=200.0, h=90.0))
+        self.assertEqual({'loses "2 events"', 'loses "events 2"'}, {what for tier, what, _ in found if tier == '200x90'})
+        self.assertEqual({check.WARNING}, {level for tier, _, level in found if tier == '200x90'})
+
+    def test_S20602_plots_items_and_the_value(self):
+        plot = [{'x': 0, 'y': 30, 'w': 60, 'h': 30}]
+        self.assertIn('loses the plot', [what for _, what, _ in self.grown(card(text('1'), w=60.0, plots=plot), card(text('1')))])
+        few = card(items=rows(2, h=60.0), h=60.0, w=200.0)
+        many = card(items=rows(3, h=90.0), h=90.0, w=180.0)
+        self.assertEqual([], self.grown(few, many))
+        self.assertIn('shows fewer whole items', [w for _, w, _ in self.grown(many, card(items=rows(2, h=60.0), h=100.0, w=200.0))])
+        self.assertIn('draws its largest text smaller', [w for _, w, _ in self.grown(card(text('1', fs=30), w=60.0), card(text('1', fs=20)))])
+
+
+class Pixels(unittest.TestCase):
+    def picture(self, w=100, h=60):
+        p = np.zeros((h, w, 4), dtype=np.uint8)
+        p[..., :3], p[..., 3] = 30, 255
+        return p
+
+    def test_S20606_the_empty_share_counts_cells(self):
+        p = self.picture()
+        self.assertEqual(0, ink.ink_of(p, 1).sum())
+        p[20:30, 20:40, :3] = 255
+        self.assertAlmostEqual(2 / 60, check.filled(ink.ink_of(p, 1), 1))
+        self.assertEqual((20, 20, 60, 30), ink.bands_of(ink.ink_of(p, 1), 1))
+
+    def test_S20606_a_transparent_cards_ink_is_what_is_drawn(self):
+        p = np.zeros((60, 100, 4), dtype=np.uint8)
+        p[20:30, 20:40, 3] = 255  # black letters on nothing
+        self.assertEqual((20, 20, 60, 30), ink.bands_of(ink.ink_of(p, 1), 1))
+        p[20:40, 90:, 3] = 255
+        self.assertIn('at the right', check.edge_ink(p, card(), 1)['what'])
+
+    def test_S14810_a_cut_items_first_pixels_are_a_sliver(self):
+        p = self.picture(w=100, h=80)
+        cut = {'t': 'RowBlock', 'g': 0, 'x': 0, 'y': 60, 'w': 100, 'h': 14, 'fw': 100, 'fh': 30, 'cut': True}
+        p[72:74, 12:28, :3] = 255
+        self.assertIn('sliver', check.crumbs(card(items=[cut], h=80.0), ink.ink_of(p, 1), 1)['what'])
+        p[64:74, 12:28, :3] = 255
+        self.assertIsNone(check.crumbs(card(items=[cut], h=80.0), ink.ink_of(p, 1), 1))
+
+    def test_S20606_a_text_the_picture_does_not_show_is_none(self):
+        p = self.picture()
+        p[25:35, 30:60, :3] = 200
+        c = card(text('Northern Lights', x=28, y=22, w=40, h=16), text('Aurora Quartet', x=75, y=22, w=10, h=16, kept=0))
+        self.assertEqual(['Northern Lights'], [t['tx'] for t in check.drawn(c, p, 1)['ink']])
+
+    def test_S20606_the_ground_is_the_cards_not_its_buttons(self):
+        p = self.picture(w=40, h=40)
+        p[6:34, 6:34, :3] = 200
+        self.assertEqual((6, 6, 6, 6), ink.bands_of(ink.ink_of(p, 1), 1))
+
+    def test_S20606_ink_on_the_edge(self):
+        p = self.picture()
+        c = card()
+        self.assertIsNone(check.edge_ink(p, c, 1))
+        p[20:40, 90:, :3] = 255
+        self.assertIn('at the right', check.edge_ink(p, c, 1)['what'])
+        self.assertIsNone(check.edge_ink(p, dict(c, plots=[{'x': 50, 'y': 0, 'w': 50, 'h': 60}]), 1))
+
+    def test_S20606_a_texts_letters_are_the_pictures(self):
+        p = self.picture()
+        p[25:35, 30:60, :3] = 255
+        t = text('42', x=10, y=20, w=80, h=20, ink={'x': 0, 'y': 20, 'w': 80, 'h': 20}, hid=[4, 0, 0, 0], see={'x': 0, 'y': 0, 'w': 100, 'h': 60})
+        got = check.measured(card(t), ink.ink_of(p, 1), 1)['ink'][0]
+        self.assertEqual((30, 25, 30, 10), tuple(got['ink'][k] for k in 'xywh'))
+        self.assertEqual(0, max(got['hid']))
+
+
+class Output(unittest.TestCase):
+    def test_S20606_the_walk_fits_its_pages_and_skips_the_natural(self):
+        sheets = [s.split(',') for s in check.pages(check.WALK, (300, 60))]
+        boxes = [b for s in sheets for b in s[1:]]
+        self.assertEqual(len(set(check.WALK) - {(300, 60)}), len(boxes))
+        self.assertTrue(all(s[0] == 'wrap' for s in sheets))
+
+    def test_S20606_one_row_a_fault_with_its_boxes(self):
+        row = {'kind': 'cpu', 'style': 'tile', 'state': 'sample', 'theme': 'dark'}
+        found = [dict(row, box=b, **check.finding('small', '"a|b" under 9', '8.6')) for b in ('40x40', '60x60')]
+        lines = [l for l in check.table(found, []).splitlines() if l.startswith('| fault')]
+        self.assertEqual(1, len(lines))
+        self.assertIn('40x40 (8.6); 60x60 (8.6)', lines[0])
+        self.assertIn('a\\|b', lines[0])
+
+
+if __name__ == '__main__':
+    unittest.main()
