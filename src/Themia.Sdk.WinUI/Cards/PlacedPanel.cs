@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 
@@ -15,6 +16,7 @@ public abstract partial class PlacedPanel : Panel
 {
     private readonly Dictionary<UIElement, GraphBox> _boxes = [];
     private readonly HashSet<UIElement> _parts = [];
+    private (double Width, double Height, object Type)? _laid;
 
     protected PlacedPanel()
     {
@@ -22,12 +24,13 @@ public abstract partial class PlacedPanel : Panel
         Background = Family.Brush(Themia.Sdk.Kit.ColourRole.Clear);
     }
 
-    /// <summary>Lay the parts in a card of this size: runs in the measure pass, on a new size and after <see cref="Again"/>.</summary>
+    /// <summary>Lay the parts in a card of this size: runs in the measure pass, on a new size, a new type and after <see cref="Again"/>, never for a pass that only measures again.</summary>
     protected abstract void Lay(double width, double height);
 
     /// <summary>What it shows changed: lay it again.</summary>
     protected void Again()
     {
+        _laid = null;
         InvalidateMeasure();
         InvalidateArrange();
     }
@@ -56,10 +59,16 @@ public abstract partial class PlacedPanel : Panel
     {
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;
         var height = double.IsFinite(availableSize.Height) ? availableSize.Height : 0;
-        _boxes.Clear();
-        if (width > 0 && height > 0)
+        var asked = (width, height, (object)FamilyLook.Type);
+        if (_laid != asked)
         {
-            Lay(width, height);
+            // Writing in a part asks for another pass: one that finds nothing new writes nothing, so it is the last.
+            _laid = asked;
+            _boxes.Clear();
+            if (width > 0 && height > 0)
+            {
+                Lay(width, height);
+            }
         }
 
         foreach (var part in _parts)
