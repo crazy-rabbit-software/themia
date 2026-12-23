@@ -108,6 +108,23 @@ public sealed class ClockFormsTests
     }
 
     [Fact]
+    public void S20763_a_new_card_draws_the_whole_face_at_its_own_size_in_the_familys_inset()
+    {
+        foreach (var style in new[] { ClockStyle.Digital, ClockStyle.Minimal, ClockStyle.Stacked, ClockStyle.Flip, ClockStyle.Analog })
+        {
+            foreach (var meridiem in new[] { "", "AM" })
+            {
+                var natural = ClockFace.Sizing(new ClockConfig { Style = style }, meridiem).Natural;
+                var figure = new ClockFigure(style, false, meridiem, 0);
+                var fit = ClockForms.Fit(figure, natural.Width, natural.Height);
+                Assert.InRange(fit.Scale, 0.99, 1.05);
+                Assert.Equal((12.0, 12.0), (fit.InsetX, fit.InsetY));
+                Assert.Equal(style == ClockStyle.Analog || meridiem.Length == 0, !fit.Form.Meridiem);
+            }
+        }
+    }
+
+    [Fact]
     public void S20763_the_seconds_leave_before_the_meridiem()
     {
         foreach (var form in ClockForms.Of(World))
