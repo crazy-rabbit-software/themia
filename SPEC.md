@@ -6076,7 +6076,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   same limits (`FamilySpace.CentredInsetAt`, `FormNeed.Centred`): it lines up with no neighbour. Tests `FormFitTests.S20603_`.
 - **[S-20604]** **A row and a thin row alone in a card take these forms** (`RowForms`, drawn by `ItemView.FitRow`; every single
   metric in both styles and every kind of one item on the base): the whole item; without its second line, bar and
-  slider; its icon and its value; for an item with buttons, name and value without them (a button's glyph under 12 is too small
+  slider; its icon and its value (its trend arrow gives way with the name); for an item with buttons, name and value without them (a button's glyph under 12 is too small
   to press); its value; the figure without its unit; its icon. The first three also stand up (the icon, the value at 28, the
   name, the second line, the buttons), taken where that draws the value larger. An item without a value has its name in the
   value's place; an end button (Join) is never what an item is about. At its natural size it is the row a list draws, at scale 1; a
