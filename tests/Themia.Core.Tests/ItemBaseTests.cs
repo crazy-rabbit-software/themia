@@ -222,6 +222,17 @@ public sealed class ItemBaseTests
         }
     }
 
+    [Fact]
+    public void S20522_a_read_draws_the_item_under_the_pointer_lit_as_it_was()
+    {
+        // The network adapters read every second: each read had drawn the row at rest under a pointer that never left it.
+        Assert.Equal(ItemState.Hover, ItemPointer.Drawn(ItemState.Hover, cursor: false));
+        Assert.Equal(ItemState.SelectedHover, ItemPointer.Drawn(ItemState.Hover, cursor: true));
+        Assert.Equal(ItemState.Pressed, ItemPointer.Drawn(ItemState.Pressed, cursor: false));
+        Assert.Equal(ItemState.Selected, ItemPointer.Drawn(ItemState.Rest, cursor: true));
+        Assert.Equal(ItemState.Rest, ItemPointer.Drawn(ItemState.Rest, cursor: false));
+    }
+
     [Theory]
     [InlineData(ItemStyle.List, 60)]
     [InlineData(ItemStyle.ColumnList, 30)]

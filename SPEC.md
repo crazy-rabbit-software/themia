@@ -17293,6 +17293,10 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-16959]** **Nothing to list keeps the face, its reason inside its first item** *(retired 2026-12-10)*: owner, 2026-12-10,
   WR-44 and WR-46: a list with nothing to show is the quiet message in place of its items ([S-18670]); `ItemStateRows` and the
   placeholder rows are gone.
+- **[S-20522]** **A read keeps the light under the pointer** (WR-13): a list draws its items again on every read (the network
+  adapters and the processes every second or few); the item the pointer is on is drawn as it was lit, hover or pressed, until the pointer
+  leaves it (`ItemList`, `ItemPointer.Drawn`). Before, the first read after the pointer came drew it at rest and it stayed dark
+  until the pointer left and came back. Tests `ItemBaseTests.S20522_`.
 - **[S-16939]** **An item a click acts on lights under the pointer** (WR-13, WR-92; owner, 2026-12-14, asked whether hover
   should light only items that do something on click: "Only where a click acts"): the list's item lights edge to edge with
   the item layer's row fill under the pointer, and pressed, where a click on it acts: the list opens it (`Opened`), or the
