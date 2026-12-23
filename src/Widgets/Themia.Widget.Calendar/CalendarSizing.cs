@@ -24,16 +24,8 @@ public static class CalendarSizing
     /// <summary>[S-20045] The week strip: the chosen day's rows a new card stands.</summary>
     public const int NaturalStripRows = 3;
 
-    public const int DefaultHours = 8;
-
-    public const int MinHours = 4;
-
-    public const int MaxHours = 16;
-
     /// <summary>[S-11540] A new agenda's width.</summary>
     public const double AgendaWidth = 300;
-
-    public static int ClampHours(int hours) => Math.Clamp(hours, MinHours, MaxHours);
 
     /// <summary>[S-11540] The agenda's rows as drawn, in their lines.</summary>
     public static KitRowsChoice AgendaShown(CalendarAgendaConfig config)
@@ -42,19 +34,8 @@ public static class CalendarSizing
         return new KitRowsChoice(NaturalAgendaRows, KitSizing.ClampLines(config.Lines));
     }
 
-    /// <summary>
-    /// [S-11540] [S-17796] The agenda: the kit list's sizing of its rows, its least its first item in view (WR-14: "a list's
-    /// least is one item"): the day's heading, a row of the list's own pitch, and one event's row under it (at one row only
-    /// the heading showed), under the head ([S-20230]).
-    /// </summary>
-    public static WidgetSizing AgendaSizing(CalendarAgendaConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        var shown = AgendaShown(config);
-        var kit = KitSizing.Sizing(shown, addFooter: false, AgendaWidth);
-        var least = KitSizing.Parts(shown, addFooter: false) + (2 * ItemSize.Optimal(shown.RowNatural, ItemGrid.Default()));
-        return WidgetSizing.Of(kit.Natural.Width, Math.Max(kit.Natural.Height, least));
-    }
+    /// <summary>[S-11540] A new agenda: 300 by 240 with its title bar.</summary>
+    public static WidgetSizing AgendaSizing() => Card(AgendaWidth, 240);
 
     // ---- [S-11542] year ------------------------------------------------------------------------
 
@@ -174,61 +155,20 @@ public static class CalendarSizing
         return columns;
     }
 
-    // ---- [S-11543] day --------------------------------------------------------------------------------
+    // ---- the boards ([S-21880]) -----------------------------------------------------------------------
 
-    /// <summary>[S-11543] An hour of a timeline the config sizes: a row of the family's.</summary>
-    public const double Hour = FamilyShape.Row1;
+    /// <summary>[S-21884] A new day: the headline over its field, 300 by 340 with its title bar.</summary>
+    public static WidgetSizing DaySizing() => Card(300, 340);
 
-    /// <summary>[S-11543] The day's band: one line, its item's own bar, or chips shared among several; none on a day without.</summary>
-    public static DayBandFit DayBand(int items)
-        => items <= 0 ? new DayBandFit(0, 0, false) : new DayBandFit(1, CalendarFit.DayBar, items > 1);
-
-    /// <summary>[S-15671] A day's hours: a timeline never shows more.</summary>
-    public const int HoursInDay = 24;
-
-    /// <summary>
-    /// [S-11543] [S-14502] [S-15671] [S-20822] The hours a timeline <paramref name="available"/> tall shows: the whole ones it
-    /// holds at an hour's least (a row's optimal, whole cells), 1..<see cref="HoursInDay"/> (the hours follow the card: a
-    /// taller one shows more of the day).
-    /// </summary>
-    public static int HoursIn(double available, ItemGrid grid)
-        => double.IsFinite(available) ? Math.Clamp((int)Math.Floor((available + LayoutMath.Tolerance) / ItemSize.Optimal(Hour, grid)), 1, HoursInDay) : 1;
-
-    /// <summary>
-    /// [S-15671] [S-20822] The day's hour rows in a room <paramref name="available"/> tall, from the first row's top to the card's
-    /// foot: whole hours alike (<see cref="HoursIn"/>), touching, sharing the room, so none is cut by the foot and nothing is
-    /// left under the last; every edge on a whole device pixel.
-    /// </summary>
-    public static RowReach DayHours(double available, ItemGrid grid)
+    /// <summary>[S-21890] A new week: its seven tracks 300 by 230 with the title bar, its hours 770 by 430.</summary>
+    public static WidgetSizing WeekSizing(CalendarWeekConfig config)
     {
-        var room = double.IsFinite(available) ? Math.Max(0, available) : 0;
-        var hours = HoursIn(room, grid);
-        return new RowReach(Math.Max(ItemSize.Optimal(Hour, grid), room / hours), hours, grid.Raster) { Room = room };
+        ArgumentNullException.ThrowIfNull(config);
+        return config.Style == WeekStyle.Hours ? Card(770, 430) : Card(300, 230);
     }
 
-    /// <summary>
-    /// [S-15671] [S-15789] The day's band row over its hours: a row of the day's one size (an hour's, whole cells on
-    /// <paramref name="grid"/>, WR-6) on the card's top edge, its line centred in it, the inset its own padding; taller only
-    /// where its lines need it; none without an all-day item.
-    /// </summary>
-    public static double DayBandRow(DayBandFit band, ItemGrid grid)
-    {
-        ArgumentNullException.ThrowIfNull(band);
-        return band.Lines > 0 ? ItemSize.Optimal(Math.Max(Hour, band.Lines * band.LineHeight), grid) : 0;
-    }
-
-    /// <summary>[S-11543] [S-15671] The day's height over its hours: its band row on the card's top edge (the hours run to the foot).</summary>
-    public static double DayOver => DayBandRow(DayBand(1), ItemGrid.Default());
-
-    /// <summary>
-    /// [S-11543] [S-14500] [S-15789] The day: 240..480 wide (a new one 300), its height <see cref="DefaultHours"/> hours, its
-    /// least one (WR-14: "a list's least is one item"), at most 16 a new card's largest.
-    /// </summary>
-    public static WidgetSizing DaySizing()
-    {
-        var hour = ItemSize.Optimal(Hour, ItemGrid.Default());
-        return WidgetSizing.Of(300, DayOver + (DefaultHours * hour));
-    }
+    /// <summary>A body whose card is <paramref name="width"/> by <paramref name="height"/> with its title bar.</summary>
+    private static WidgetSizing Card(double width, double height) => WidgetSizing.Of(width, height - HeadLayout.NaturalBand);
 
     // ---- [S-11544] month ------------------------------------------------------------------------------
 
@@ -267,12 +207,6 @@ public static class CalendarSizing
     }
 
     // ---- [S-11545] [S-11546] week -------------------------------------------------------------------
-
-    /// <summary>[S-11546] A column of the week with titles: at least this wide ([S-2281]).</summary>
-    public const double WeekTitleColumn = CalendarFit.WeekTitlesFrom;
-
-    /// <summary>[S-11546] The hour labels' column beside the week's grid: "07:00".</summary>
-    public const double HourLabels = 44;
 
     /// <summary>[S-11545] The most a day's marks take: three marks 4 apart, then a Caption line for its "+n".</summary>
     public static double MarksRoom => CalendarFit.MarksHeight([CalendarFit.WeekMarks + 1]);
@@ -342,44 +276,11 @@ public static class CalendarSizing
     /// <summary>[S-11545] The day strip's height over the chosen day's rows: its band on the default grid (100).</summary>
     public static double WeekRowsOver => StripBand(ItemGrid.Default());
 
-    /// <summary>
-    /// [S-11546] [S-17793] The week with titles' height over its hours beside the head: the days' heads, the
-    /// band's one line (whole cells on the default grid: the hours under it stand on grid lines and run to the card's foot).
-    /// </summary>
-    public static double WeekHoursOver => ItemGrid.Default().Whole(WeekHead + CalendarFit.ChipLine);
-
-    /// <summary>[S-17793] The week's hour labels' column: the card's inset and the labels, the hour rows' own padding.</summary>
-    public const double WeekGutter = FamilySpace.Inset + HourLabels;
-
     /// <summary>[S-14410] A day's column in the day strip: its weekday's letters over its number and its marks.</summary>
     public const double StripColumn = 40;
 
     /// <summary>[S-17685] The week's days: always its seven ([S-3637]: from its first day or from today).</summary>
     public const int WeekDays = CalendarPeriod.WeekDefaultDays;
-
-    /// <summary>
-    /// [S-14410] [S-15780] [S-17685] [S-17793] The width the week takes with its seven columns <paramref name="column"/> wide:
-    /// with columns the hour labels' column (<see cref="WeekGutter"/>) and the days to the card's right edge; the strip its
-    /// days alone, edge to edge.
-    /// </summary>
-    public static double WeekWidth(double column, bool strip)
-        => strip ? WeekDays * column : WeekGutter + (WeekDays * column);
-
-    /// <summary>[S-17685] A new week's hours: six, so its large check (twice it) and its least stand on one work area.</summary>
-    public const int WeekNaturalHours = 6;
-
-    /// <summary>
-    /// [S-11546] [S-17685] The week: its seven days as columns at every size (WR-18: a week is its seven days), sharing the
-    /// card's width as the month's do (a grid of the card, WR-9): 96 a column new (728), from where a chip reads ([S-17794],
-    /// 620); its height its hours (a new one 6), every hour its one size, as many as the card reaches.
-    /// </summary>
-    public static WidgetSizing WeekSizing(CalendarWeekConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        var grid = ItemGrid.Default();
-        var hour = ItemSize.Optimal(Hour, grid);
-        return WidgetSizing.Of(WeekWidth(WeekTitleColumn, strip: false), WeekHoursOver + (WeekNaturalHours * hour));
-    }
 
     /// <summary>
     /// [S-11545] [S-19200] The week strip: its seven days at every size, 40 a column new and least (280), its height its chosen
@@ -391,24 +292,7 @@ public static class CalendarSizing
         var grid = ItemGrid.Default();
         var row = ItemSize.Optimal(FamilyShape.Row1, grid);
         var column = ItemSize.Optimal(StripColumn, grid);
-        return WidgetSizing.Of(WeekWidth(column, strip: true), WeekRowsOver + (NaturalStripRows * row));
-    }
-
-    // ---- [S-17686] the day's list ------------------------------------------------------------------
-
-    /// <summary>[S-17686] The day's list: the rows a new card stands.</summary>
-    public const int NaturalDayRows = 5;
-
-    /// <summary>
-    /// [S-17686] The day's list under the head: its rows (the agenda's one-line rows, [S-2285]) at their one size
-    /// from the head's foot, five of them a new card's height, the agenda's widths (260..520, a new one 300);
-    /// as many rows as the card reaches show, the last cut by its foot.
-    /// </summary>
-    public static WidgetSizing DayListSizing(CalendarDayConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        var row = ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default());
-        return WidgetSizing.Of(AgendaWidth, NaturalDayRows * row);
+        return WidgetSizing.Of(WeekDays * column, WeekRowsOver + (NaturalStripRows * row));
     }
 
     // ---- the kind ---------------------------------------------------------------------------------
@@ -426,9 +310,9 @@ public static class CalendarSizing
     /// <summary>The kind's own sizing, its head aside.</summary>
     public static WidgetSizing BodySizing(CalendarKindConfig config) => config switch
     {
-        CalendarAgendaConfig agenda => AgendaSizing(agenda),
+        CalendarAgendaConfig => AgendaSizing(),
         CalendarYearConfig year => YearSizing(year.DrawsNumbers),
-        CalendarDayConfig day => day.Lists ? DayListSizing(day) : DaySizing(),
+        CalendarDayConfig => DaySizing(),
         CalendarWeekConfig week => WeekSizing(week),
         CalendarStripConfig strip => StripSizing(strip),
         CalendarWidgetConfig month => MonthSizing(month.ListsEvents),

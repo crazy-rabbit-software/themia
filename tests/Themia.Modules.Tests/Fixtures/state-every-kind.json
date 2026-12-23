@@ -1608,6 +1608,7 @@
           "scale": 1,
           "config": {
             "kind": "calendarWeek",
+            "style": "tracks",
             "weekFrom": "week",
             "accountIds": [],
             "calendars": {},

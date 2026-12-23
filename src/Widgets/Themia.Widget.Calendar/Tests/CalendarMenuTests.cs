@@ -66,10 +66,6 @@ public sealed class CalendarMenuTests
     }
 
     [Fact]
-    public void S11543_S14410_a_days_timeline_offers_nothing_under_style_its_hours_are_the_cards()
-        => Assert.Empty(Build(new CalendarDayConfig { Style = DayStyle.Timeline }).StyleLines);
-
-    [Fact]
     public void S17684_a_month_offers_no_line_of_its_own_its_looks_are_styles_and_a_year_its_day_numbers()
     {
         // [S-17684] Dots or Events is the Style picker's, [S-14410] how many events a day lists the card's: no line.

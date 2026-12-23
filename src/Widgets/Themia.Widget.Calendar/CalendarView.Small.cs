@@ -47,11 +47,7 @@ internal sealed partial class CalendarView
         (width, height) = (width - end, height - top);
         var room = new Grid { Width = width, Height = height, Margin = new Thickness(0, top, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
         _content.Children.Add(room);
-        if (Layout is CalendarStyle.Day or CalendarStyle.Agenda)
-        {
-            DrawEvents(room, width, height);
-        }
-        else if (form == CalendarForm.WeekRow && width + LayoutMath.Tolerance >= CalendarForms.LeastWeek)
+        if (form == CalendarForm.WeekRow && width + LayoutMath.Tolerance >= CalendarForms.LeastWeek)
         {
             DrawSmallWeek(room, width, height, across: true);
         }
@@ -62,22 +58,6 @@ internal sealed partial class CalendarView
         else
         {
             DrawOneDay(room, Today, width, height);
-        }
-    }
-
-    /// <summary>[S-20826] The next events of the day on view or of the agenda; where there are none, that; where neither fits, the date.</summary>
-    private void DrawEvents(Grid room, double width, double height)
-    {
-        var zone = TimeZoneInfo.Local;
-        var now = _clock();
-        var (first, last) = Range();
-        IReadOnlyList<(DateOnly, IReadOnlyList<DayItem>)> days = Layout == CalendarStyle.Day
-            ? [(_anchor, CalendarRules.DayItems(Events, Birthdays, _anchor, zone))]
-            : CalendarRules.Agenda(Events, Birthdays, first, last, zone, CalendarPeriod.AgendaDefaultCount, now);
-        var none = Layout == CalendarStyle.Agenda ? CalendarStr.Calendar_NoUpcoming.Text() : NothingOn(_anchor);
-        if (!DrawCells(room, CalendarShown.Words(_config, _card.Width, _card.Height + FamilySpace.ContentTop, days, Today, now, Strings.Current), Ready ? none : null, width, height))
-        {
-            DrawOneDay(room, Layout == CalendarStyle.Day ? _anchor : Today, width, height);
         }
     }
 
