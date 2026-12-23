@@ -212,6 +212,7 @@ public sealed partial class PictureView : Grid
         }
 
         var fewer = _controls >= 0 && _controls < item.Controls.Count && _spec.ItemRoom is null;
+        _foot.Renew();
         _item.Show(fewer ? item with { Controls = ItemControls.Kept(item.Controls, _controls) } : item, Draw());
         _foot.InvalidateMeasure();
     }
