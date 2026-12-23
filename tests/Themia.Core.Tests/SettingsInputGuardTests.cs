@@ -16,10 +16,14 @@ public sealed partial class SettingsInputGuardTests
     private const string Pages = "src/Themia.App/Shell/Pages/";
 
     /// <summary>
-    /// What a widget draws on the desktop, no settings surface: the SDK's faces, the note's own editor, a module's views (<c>*View.cs</c>, <c>*View.*.cs</c>), its
+    /// What a widget draws on the desktop, no settings surface: the SDK's faces and the cards' shared parts (cards, timers, schedule, readings), the note's own editor, a module's views (<c>*View.cs</c>, <c>*View.*.cs</c>), its
     /// samples and its preview states. A module's every other file (its menu lines first) is held to the rule.
     /// </summary>
-    private static readonly string[] Faces = ["src/Themia.Sdk.WinUI/Bases/", "src/Themia.Sdk.WinUI/Kit/", "src/Widgets/Themia.Widget.Notes/MarkdownEditor.cs"];
+    private static readonly string[] Faces =
+    [
+        "src/Themia.Sdk.WinUI/Bases/", "src/Themia.Sdk.WinUI/Kit/", "src/Themia.Sdk.WinUI/Cards/", "src/Themia.Sdk.WinUI/Timers/",
+        "src/Themia.Sdk.WinUI/Schedule/", "src/Themia.Sdk.WinUI/Readings/", "src/Widgets/Themia.Widget.Notes/MarkdownEditor.cs",
+    ];
 
     /// <summary>The SDK's components that are inputs themselves.</summary>
     private static readonly Dictionary<string, string> Components = new(StringComparer.Ordinal)
@@ -76,6 +80,7 @@ public sealed partial class SettingsInputGuardTests
     [InlineData("src/Widgets/Themia.Widget.DesktopItem/DesktopItemView.cs")]
     [InlineData("src/Widgets/Themia.Widget.Alarm/Preview/AlarmView.Preview.cs")]
     [InlineData("src/Themia.Sdk.WinUI/Bases/Items/ItemControlsPanel.cs")]
+    [InlineData("src/Themia.Sdk.WinUI/Timers/TimeButtons.cs")]
     [InlineData("src/Themia.Sdk.WinUI/Shell/SearchBox.cs")]
     public void S20130_a_component_and_a_widgets_face_are_no_settings_surface(string file) => Assert.False(Surface(file));
 
