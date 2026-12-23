@@ -5058,7 +5058,7 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
   group or a name fails the build with CS8509 (checked 2026-12-12: a member added to `ItemPart` failed both of
   `ItemParts`' switches).
 - **[S-19002]** **What the look draws.** A part shows where the look the config is in offers it (`IHasParts.Offers`, every
-  part by default; Now playing's strip offers no cover) and it is not hidden (`PartRules.Shows`, `PartRules.Shown` in the
+  part by default) and it is not hidden (`PartRules.Shows`, `PartRules.Shown` in the
   enum's order). A part not offered is neither drawn nor on the page. A hidden part takes no room: the face closes up as it
   did when the part was a yes/no property.
 - **[S-19003]** **One page structure, one builder.** `PartLines.Add<TPart, TTable>(menu, config)` adds to the lines under the
@@ -12423,8 +12423,8 @@ placement they will just be a collection of regular widgets like any others").
 - **[S-11340]** **Now playing** and **Now playing, large**: *(The groups of the cover, the track and the progress, 2026-11-12
   to 2026-11-23, retired with the split, [S-16512]: Now playing is one widget again.)*
 - **[S-16512]** **Now playing** and **Now playing, large** are the one widget (owner, 2026-11-23: "now playing is still
-  split into multiple widgets"; `music`, [S-16500]) under its header: Now playing in its side cover, every element shown
-  (400 × 88), Now playing, large stacked (244 × 320, `"style": "stacked"`). Tests `ReadyMadeGroupsTests` (the rules of
+  split into multiple widgets"; `music`, [S-16500]) under its header: Now playing in Side, every element shown
+  (400 × 60), Now playing, large as its Cover (300 × 380, `"style": "cover"`). Tests `ReadyMadeGroupsTests` (the rules of
   [S-2472]).
 - **[S-11341]** **Sound**: the volume (300 × 30, its thin row since [S-19750]) over the mixer (300 × 120, its four
   thin rows, [S-19760], its header hidden: the first atom carries the header).

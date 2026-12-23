@@ -295,16 +295,16 @@ public static class ReadyMadeGroups
     /// <summary>[S-17702] A reading's item with its history under it.</summary>
     private const string GraphBelow = """{ "style": "graphBelow" }""";
 
-    /// <summary>[S-11340] [S-16512] Now playing: the one widget in its side cover, every element shown, under its header.</summary>
+    /// <summary>[S-11340] [S-16512] Now playing: the one widget in Side, every element shown, under its header.</summary>
     public static ReadyMadeGroup NowPlaying { get; } = Headed(new("nowPlaying", Str.Groups_Recipe_NowPlaying, Str.Groups_Recipe_NowPlayingAbout, Glyphs.Music, AddFolderId.Media,
     [
         new("music", new(0, 0, 400, 60)),
     ]) { Starter = 4 });
 
-    /// <summary>[S-11340] [S-16512] Now playing, large: the one widget stacked, its cover over the track and its progress.</summary>
+    /// <summary>[S-11340] [S-16512] Now playing, large: the one widget as its cover over the track, its progress and its buttons.</summary>
     public static ReadyMadeGroup NowPlayingLarge { get; } = Headed(new("nowPlayingLarge", Str.Groups_Recipe_NowPlayingLarge, Str.Groups_Recipe_NowPlayingLargeAbout, Glyphs.Music, AddFolderId.Media,
     [
-        new("music", new(0, 0, 244, 304), Config: """{"style":"stacked"}"""),
+        new("music", new(0, 0, 300, 380), Config: """{"style":"cover"}"""),
     ]), Str.Groups_Recipe_NowPlaying);
 
     /// <summary>[S-11341] [S-19750] Sound: the volume's thin row over the mixer's, one header (the volume's).</summary>

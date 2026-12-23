@@ -8,21 +8,36 @@ using Themia.Widget.Music;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-16500] Now playing's styles: the same track and controls, a few deliberate layouts.</summary>
-[JsonConverter(typeof(StyleJsonConverter<MusicStyle>))]
+/// <summary>[S-16500] Now playing's styles: the track beside its cover, or the cover itself.</summary>
+[JsonConverter(typeof(MusicStyleJson))]
 public enum MusicStyle
 {
-    /// <summary>[S-16503] The cover at the left as tall as the texts, the progress line and the transport beside it.</summary>
+    /// <summary>[S-21080] The cover at the left, the names, the time and the buttons beside it.</summary>
     Side = 0,
 
-    /// <summary>[S-16504] The cover on top, the texts, the progress line and the transport under it.</summary>
-    Stacked = 1,
+    /// <summary>[S-21086] The cover from edge to edge over a band with the names, the time and the buttons.</summary>
+    Cover = 1,
+}
 
-    /// <summary>[S-16505] The cover is the card's band; the texts and controls stand over a scrim at its foot.</summary>
-    FullArt = 2,
+/// <summary>
+/// [S-21080] The style on the wire. The three cut on 2026-12-23 read as what they became, which <see cref="MusicConfig.Repair"/>
+/// settles and says in the log: Stacked and Full art are Cover, Strip is Side without its cover.
+/// </summary>
+public sealed class MusicStyleJson : JsonConverter<MusicStyle>
+{
+    internal const MusicStyle WasCover = (MusicStyle)(-2), WasStrip = (MusicStyle)(-3);
 
-    /// <summary>[S-16506] One line: the title and artist, the progress, the transport; no cover.</summary>
-    Strip = 3,
+    private static readonly StyleJsonConverter<MusicStyle> Names = new();
+
+    public override MusicStyle Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        => (reader.TokenType == JsonTokenType.String ? reader.GetString()?.ToUpperInvariant() : null) switch
+        {
+            "STACKED" or "FULLART" => WasCover,
+            "STRIP" => WasStrip,
+            _ => Names.Read(ref reader, typeToConvert, options),
+        };
+
+    public override void Write(Utf8JsonWriter writer, MusicStyle value, JsonSerializerOptions options) => Names.Write(writer, value, options);
 }
 
 /// <summary>[S-16501] [S-19000] A part of Now playing's face that can be hidden on its own (owner, 2026-11-22: "hide almost every element separately").</summary>
@@ -83,7 +98,7 @@ public sealed class MusicParts : IPartTable<MusicPart>
 }
 
 /// <summary>
-/// [S-16500] Now playing: what Windows is playing, from its own media session, as one widget in a few deliberate styles
+/// [S-16500] Now playing: what Windows is playing, from its own media session, as one widget in two styles
 /// (<see cref="MusicStyle"/>), every part of its face shown or hidden on its own (<see cref="HiddenParts"/>, [S-19000]), and when it
 /// hides ([S-1464]).
 /// </summary>
@@ -92,15 +107,13 @@ public sealed class MusicConfig : WidgetConfig, IStyled, IHidesWhenIdle, IDrawsI
     /// <summary>[S-16509] Its one item is the face's light: a fill, no text of the item layer's.</summary>
     bool IDrawsItems.DrawsItemText => false;
 
-    /// <summary>[S-16500] The layout; a new card's the side cover.</summary>
+    /// <summary>[S-16500] The layout; a new card's is Side.</summary>
     public MusicStyle Style { get; set; } = MusicStyle.Side;
 
     private static readonly StyleOption[] MusicStyles =
     [
         StyleOption.Of(MusicStyle.Side, MusicStr.Styles_Music_Side.Local(), 0xE93C),
-        StyleOption.Of(MusicStyle.Stacked, MusicStr.Styles_Music_Stacked.Local(), 0xEA37),
-        StyleOption.Of(MusicStyle.FullArt, MusicStr.Styles_Music_FullArt.Local(), 0xE740),
-        StyleOption.Of(MusicStyle.Strip, MusicStr.Styles_Music_Strip.Local(), 0xE76F),
+        StyleOption.Of(MusicStyle.Cover, MusicStr.Music_Element_Cover.Local(), 0xEA37),
     ];
 
     IReadOnlyList<StyleOption> IStyled.Styles => MusicStyles;
@@ -115,16 +128,25 @@ public sealed class MusicConfig : WidgetConfig, IStyled, IHidesWhenIdle, IDrawsI
     [JsonConverter(typeof(PartsJsonConverter<MusicPart>))]
     public List<MusicPart> HiddenParts { get; set; } = [];
 
-    /// <summary>[S-16506] [S-19002] The strip draws no cover.</summary>
-    bool IHasParts<MusicPart>.Offers(MusicPart part) => !(part == MusicPart.Cover && Style == MusicStyle.Strip);
-
     /// <summary>[S-1464] When the widget paints nothing at all; edit mode always shows it.</summary>
     public MusicHideWhenIdle HideWhenIdle { get; set; } = MusicHideWhenIdle.Never;
 
-    /// <summary>An unknown hide-when-idle mode reads Never; the parts are repaired ([S-19006]): hiding every one shows every one again.</summary>
+    /// <summary>[S-21080] A cut style becomes what replaced it; an unknown hide-when-idle mode reads Never; the parts are repaired ([S-19006]): hiding every one shows every one again.</summary>
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>();
+        if (Style is MusicStyleJson.WasCover or MusicStyleJson.WasStrip)
+        {
+            var strip = Style == MusicStyleJson.WasStrip;
+            Style = strip ? MusicStyle.Side : MusicStyle.Cover;
+            if (strip && HiddenParts is not null && !HiddenParts.Contains(MusicPart.Cover))
+            {
+                HiddenParts.Insert(0, MusicPart.Cover);
+            }
+
+            notes.Add(strip ? "Music widget had the cut style Strip; side without its cover" : "Music widget had a cut picture style; cover");
+        }
+
         if (!Enum.IsDefined(HideWhenIdle))
         {
             HideWhenIdle = MusicHideWhenIdle.Never;

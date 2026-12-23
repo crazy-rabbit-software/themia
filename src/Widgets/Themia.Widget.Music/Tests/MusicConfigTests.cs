@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Themia.App.Services;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
@@ -9,14 +10,14 @@ using Xunit;
 
 namespace Themia.Widget.Music.Tests;
 
-/// <summary>[S-16500] [S-16501] [S-16508] Now playing's config (its style, its element set, its repair) and what its face says.</summary>
+/// <summary>[S-16500] [S-16501] [S-16508] Now playing's config (its style, its element set, its repair) and the words its card says.</summary>
 public sealed class MusicConfigTests
 {
     /// <summary>Every part but <paramref name="shown"/>: what a card showing just those hides.</summary>
     private static List<MusicPart> Hiding(params MusicPart[] shown) => [.. PartRules.All<MusicPart>().Except(shown)];
 
     [Fact]
-    public void S16500_a_new_card_is_the_side_cover_showing_every_part()
+    public void S16500_a_new_card_is_side_showing_every_part()
     {
         var config = new MusicConfig();
         Assert.Equal(MusicStyle.Side, config.Style);
@@ -29,16 +30,16 @@ public sealed class MusicConfigTests
     [Fact]
     public void S16501_the_parts_left_out_are_stored_in_camel_case_and_read_back()
     {
-        var config = new MusicConfig { Style = MusicStyle.FullArt, HiddenParts = [MusicPart.Album, MusicPart.PlayPause] };
+        var config = new MusicConfig { Style = MusicStyle.Cover, HiddenParts = [MusicPart.Album, MusicPart.PlayPause] };
         var json = JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig).Replace(" ", string.Empty, StringComparison.Ordinal);
         Assert.Contains("\"hiddenParts\":[", json, StringComparison.Ordinal);
         Assert.Contains("\"playPause\"", json, StringComparison.Ordinal);
-        Assert.Contains("\"style\":\"fullArt\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"style\":\"cover\"", json, StringComparison.Ordinal);
         Assert.DoesNotContain("\"shows\"", json, StringComparison.Ordinal);
 
         var read = Assert.IsType<MusicConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
         Assert.Equal([MusicPart.Album, MusicPart.PlayPause], read.HiddenParts);
-        Assert.Equal(MusicStyle.FullArt, read.Style);
+        Assert.Equal(MusicStyle.Cover, read.Style);
     }
 
     [Fact]
@@ -51,11 +52,6 @@ public sealed class MusicConfigTests
         var nothing = new MusicConfig { HiddenParts = [.. PartRules.All<MusicPart>()] };
         Assert.Single(nothing.Repair());
         Assert.Empty(nothing.HiddenParts);
-
-        // The strip draws no cover: a strip showing only its cover shows nothing, so every part again.
-        var strip = new MusicConfig { Style = MusicStyle.Strip, HiddenParts = Hiding(MusicPart.Cover) };
-        Assert.Single(strip.Repair());
-        Assert.Empty(strip.HiddenParts);
 
         var hiding = new MusicConfig { HideWhenIdle = (MusicHideWhenIdle)9 };
         Assert.Single(hiding.Repair());
@@ -76,27 +72,52 @@ public sealed class MusicConfigTests
     [Fact]
     public void S16500_a_copy_keeps_the_style_the_parts_and_the_hiding_and_shares_no_list()
     {
-        var config = new MusicConfig { Style = MusicStyle.Strip, HiddenParts = [MusicPart.Title], HideWhenIdle = MusicHideWhenIdle.NotPlaying };
+        var config = new MusicConfig { Style = MusicStyle.Cover, HiddenParts = [MusicPart.Title], HideWhenIdle = MusicHideWhenIdle.NotPlaying };
         var copy = Assert.IsType<MusicConfig>(config.Clone());
-        Assert.Equal((MusicStyle.Strip, MusicHideWhenIdle.NotPlaying), (copy.Style, copy.HideWhenIdle));
+        Assert.Equal((MusicStyle.Cover, MusicHideWhenIdle.NotPlaying), (copy.Style, copy.HideWhenIdle));
         Assert.Equal([MusicPart.Title], copy.HiddenParts);
         Assert.NotSame(config.HiddenParts, copy.HiddenParts);
     }
 
-    [Fact]
-    public void S16518_the_sizing_follows_the_style_and_the_set()
+    [Theory]
+    [InlineData("stacked", MusicStyle.Cover, false)]
+    [InlineData("fullArt", MusicStyle.Cover, false)]
+    [InlineData("strip", MusicStyle.Side, true)]
+    public void S21080_a_saved_card_in_a_cut_style_loads_as_what_the_style_became(string saved, MusicStyle becomes, bool noCover)
     {
-        var module = new MusicModule();
-        var side = module.Descriptor.Sizing(new MusicConfig());
-        var strip = module.Descriptor.Sizing(new MusicConfig { Style = MusicStyle.Strip });
-        var transport = module.Descriptor.Sizing(new MusicConfig { HiddenParts = Hiding(MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next) });
-        // [S-16518] The Side cover is the row item's card, the Strip the thin row's; a cover alone the picture base's square.
-        Assert.Equal(MusicFace.Sizing(MusicStyle.Side, PartRules.All<MusicPart>()).Natural, side.Natural);
-        Assert.Equal(60, side.Natural.Height);
-        Assert.Equal(30, strip.Natural.Height);
-        Assert.True(transport.Natural.Width < side.Natural.Width);
-        var cover = module.Descriptor.Sizing(new MusicConfig { HiddenParts = Hiding(MusicPart.Cover) }).Natural;
-        Assert.Equal((MusicFace.CoverSide, MusicFace.CoverSide), (cover.Width, cover.Height));
+        var read = Assert.IsType<MusicConfig>(JsonSerializer.Deserialize($$"""{"kind":"music","style":"{{saved}}","hiddenParts":["album"]}""", StateJson.WidgetConfig));
+        Assert.Single(read.Repair());
+        Assert.Equal(becomes, read.Style);
+        Assert.Equal(noCover ? [MusicPart.Cover, MusicPart.Album] : [MusicPart.Album], read.HiddenParts);
+
+        // Settled: what is saved next names the style it became, and loads without a word.
+        var again = Assert.IsType<MusicConfig>(JsonSerializer.Deserialize(JsonSerializer.Serialize<WidgetConfig>(read, StateJson.WidgetConfig), StateJson.WidgetConfig));
+        Assert.Empty(again.Repair());
+        Assert.Equal(becomes, again.Style);
+    }
+
+    [Fact]
+    public void S21080_a_strip_that_showed_its_cover_alone_shows_every_part_again()
+    {
+        var read = Assert.IsType<MusicConfig>(JsonSerializer.Deserialize("""{"kind":"music","style":"strip","hiddenParts":["title","artist","album","elapsed","bar","length","previous","playPause","next"]}""", StateJson.WidgetConfig));
+        Assert.NotEmpty(read.Repair());
+        Assert.Equal(MusicStyle.Side, read.Style);
+        Assert.Empty(read.HiddenParts);
+    }
+
+    [Fact]
+    public void S16518_the_sizing_follows_the_style_and_a_cover_alone_is_a_square()
+    {
+        static (double, double) Of(MusicConfig config)
+        {
+            var natural = new MusicModule().Descriptor.Sizing(config).Natural;
+            return (natural.Width, natural.Height);
+        }
+
+        Assert.Equal((300d, 60d), Of(new MusicConfig()));
+        Assert.Equal((300d, 380d), Of(new MusicConfig { Style = MusicStyle.Cover }));
+        Assert.Equal((300d, 60d), Of(new MusicConfig { Style = MusicStyle.Cover, HiddenParts = [MusicPart.Cover] }));
+        Assert.Equal((160d, 160d), Of(new MusicConfig { HiddenParts = Hiding(MusicPart.Cover) }));
     }
 
     private static NowPlaying Track => new(MusicState.Paused, "Northern Lights", "Aurora Quartet · Long Winter", "k",
@@ -104,26 +125,33 @@ public sealed class MusicConfigTests
         Artist: "Aurora Quartet", Album: "Long Winter");
 
     [Fact]
-    public void S16508_the_texts_say_the_track_with_the_artist_and_album_that_show()
+    public void S21088_the_words_say_the_track_its_player_and_the_time_left()
     {
-        Assert.Equal(("Northern Lights", "Aurora Quartet · Long Winter"), MusicWords.Lines(Track, artist: true, album: true));
-        Assert.Equal(("Northern Lights", "Aurora Quartet"), MusicWords.Lines(Track, artist: true, album: false));
-        Assert.Equal(("Northern Lights", "Long Winter"), MusicWords.Lines(Track, artist: false, album: true));
-        Assert.Equal(("1:14", "3:42"), MusicWords.Times(Track, TimeSpan.FromSeconds(74)));
-        Assert.Equal(("1:14", MusicWords.NoTime), MusicWords.Times(Track with { Timeline = new TrackTimeline(TimeSpan.FromSeconds(74), TimeSpan.Zero) }, TimeSpan.FromSeconds(74)));
+        var says = MusicWords.Says(Track with { Player = "Windows Media Player" }, TimeSpan.FromSeconds(74), covered: true, Locale.En);
+        Assert.True(says is { Track: true, Covered: true, Timed: true });
+        Assert.Equal(("Northern Lights", "Aurora Quartet", "Long Winter", "Windows Media Player"), (says.Title, says.Artist, says.Album, says.Player));
+        Assert.Equal(("1:14", "2:28 left"), (says.Elapsed, says.Left));
+        Assert.Equal(("8:88", "8:88 left"), (says.ElapsedWidest, says.LeftWidest));
+
+        // Between two seconds the two times still add up to the length: 1:14 and 2:28 of 3:42.
+        Assert.Equal("2:28 left", MusicWords.Left(TimeSpan.FromSeconds(74.6), TimeSpan.FromSeconds(222.3), Locale.En));
+
+        // Past the length (a player that reports late) nothing is left, never less than nothing.
+        Assert.Equal("0:00 left", MusicWords.Left(TimeSpan.FromSeconds(230), TimeSpan.FromSeconds(222), Locale.En));
     }
 
     [Fact]
-    public void S16508_with_nothing_to_play_the_face_stays_and_says_so_in_one_line()
-    {
-        // WR-10 (owner, 2026-11-19): "its reading as '--'" (the times) and "says why in a compact line" (the title, [S-20882]).
-        var idle = NowPlaying.Of(MusicState.Idle);
-        Assert.Equal((MusicRules.StatusMessage(MusicState.Idle), string.Empty), MusicWords.Lines(idle, true, true));
-        Assert.Equal((MusicRules.StatusMessage(MusicState.Idle), string.Empty), MusicWords.Lines(NowPlaying.Of(MusicState.NoSession), false, false));
-        Assert.Equal((MusicWords.NoTime, MusicWords.NoTime), MusicWords.Times(idle, TimeSpan.Zero));
+    public void S21088_a_stream_without_a_length_has_no_times()
+        => Assert.False(MusicWords.Says(Track with { Timeline = new TrackTimeline(TimeSpan.FromSeconds(74), TimeSpan.Zero) }, TimeSpan.FromSeconds(74), true, Locale.En).Timed);
 
-        // The template holds "-:--" as it holds every time.
-        Assert.True(Themia.Core.Widgets.HeroFit.Ems(MusicWords.NoTime) <= Themia.Core.Widgets.HeroFit.Ems(MusicFace.TimeTemplate(TimeSpan.Zero)));
+    [Theory]
+    [InlineData(MusicState.Idle)]
+    [InlineData(MusicState.NoSession)]
+    public void S21089_nothing_playing_is_the_same_quiet_words_with_a_player_or_without(MusicState state)
+    {
+        var says = MusicWords.Says(NowPlaying.Of(state), TimeSpan.Zero, false, Locale.En);
+        Assert.False(says.Track);
+        Assert.Equal(("Nothing playing", "No music", "Start a song in any player"), (says.Nothing, says.Nobody, says.Hint));
     }
 
     [Fact]
