@@ -417,6 +417,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         _surface.SizeChanged += (_, _) =>
         {
             FitContent();
+            LayEdges();
             DrawStroke();
             PaintLinkFill();
         };
@@ -500,7 +501,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// </summary>
     public void ApplyEdges()
     {
-        var edge = _view as IWidgetTopEdge;
         // [S-17250] [S-20055] A transparent card takes back the padding its view keeps: the content reaches its edges.
         _bare = !DrawsSurface;
         (_view as IWidgetGroundAware)?.ApplyGround(_bare ? WidgetGround.Transparent : WidgetGround.Card);
@@ -509,8 +509,23 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         _apart = ItemsApart;
         var inset = _apart ? ContentInset.None
             : (_view as IWidgetInset)?.Inset ?? (_view is IWidgetCorners ? ContentInset.None : ContentInset.Of(Model.Config));
-        var (left, top, right, bottom) = CardContent.Margins(edge?.OwnsTopEdge == true, inset, _bare);
-        _view.Margin = new Thickness(left, top, right, bottom);
+        _taken = inset;
+        LayEdges();
+    }
+
+    /// <summary>The padding a transparent card takes back from its view, as <see cref="ApplyEdges"/> found it.</summary>
+    private ContentInset _taken;
+
+    /// <summary>[S-20611] The view's margins at the card's size: a small transparent card takes back only what its view keeps there.</summary>
+    private void LayEdges()
+    {
+        var (width, height) = ActualWidth > 0 && ActualHeight > 0 ? (ActualWidth, ActualHeight) : (double.PositiveInfinity, double.PositiveInfinity);
+        var (left, top, right, bottom) = CardContent.Margins((_view as IWidgetTopEdge)?.OwnsTopEdge == true, _taken, _bare, width, height);
+        var margin = new Thickness(left, top, right, bottom);
+        if (_view.Margin != margin)
+        {
+            _view.Margin = margin;
+        }
     }
 
     /// <summary>[S-17250] Whether the card drew nothing when its edges were last laid (its view then has no inset).</summary>
