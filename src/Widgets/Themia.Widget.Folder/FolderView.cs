@@ -126,7 +126,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
     {
         _config = config as FileListConfig ?? _config;
 
-        _frame.Show(_config.Head);
+        StandHead(_plan is null || _plan.Form <= FolderForm.Titled);
 
         if (_source.Apply(_config))
         {

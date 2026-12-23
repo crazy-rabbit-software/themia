@@ -22,17 +22,21 @@ public readonly record struct FolderHeaderPlan(bool Back, bool Up, bool Sort, bo
 /// <summary>[S-1323] One layout pass of the folder widget: what the body and the tool line show, from the config.</summary>
 /// <param name="Breadcrumb">The path as a row of 28 above the items (the Path setting).</param>
 /// <param name="ColumnHeader">The details table's column titles (the Column titles setting).</param>
-/// <param name="Columns">The details table's columns after Name: every one chosen.</param>
-/// <param name="Modified">The list's one value, the date modified (the Date modified setting).</param>
+/// <param name="Columns">The details table's columns after Name: the chosen ones the card has room for beside the name ([S-20843]).</param>
+/// <param name="Modified">The list's one value, the date modified (the Date modified setting), where the name keeps its room beside it.</param>
 /// <param name="Grid">The Grid's desktop icon cells ([S-19962]); null for the rows.</param>
 /// <param name="Header">The head's own parts.</param>
+/// <param name="Form">[S-20842] How the list stands in its card.</param>
+/// <param name="Place">Where the head stands in that form: hidden where it gives way.</param>
 public sealed record FolderPlan(
     bool Breadcrumb,
     bool ColumnHeader,
     IReadOnlyList<FolderColumn> Columns,
     bool Modified,
     CellGrid? Grid,
-    FolderHeaderPlan Header);
+    FolderHeaderPlan Header,
+    FolderForm Form = FolderForm.Whole,
+    HeadPlace Place = HeadPlace.Top);
 
 /// <summary>
 /// [S-1323] [S-11203] Every file list's layout ([S-20250]) on the family's blocks ([S-6711], [S-6713]): rows of 28
@@ -40,7 +44,8 @@ public sealed record FolderPlan(
 /// the config's (the search box, the path, the details' titles, the list's date), never the box's; the
 /// box only decides how many of the folder's entries show, as a window does (the rest scrolls). The
 /// heights are the family's: the head ([S-18820], root [S-18800]), a row 28, the column titles a Caption line and 8, the
-/// path 28; the card's bottom inset is kept.
+/// path 28; the card's bottom inset is kept. [S-20842] In a card too small for all of that and one item, what stands over the
+/// items gives way (<see cref="FolderForms"/>).
 /// </summary>
 public static class FolderLayout
 {
@@ -84,27 +89,71 @@ public static class FolderLayout
 
     /// <summary>
     /// One layout pass. <paramref name="area"/> is the view's slot (the card less its top inset);
-    /// <paramref name="anyFile"/> whether anything shown is a file ([S-6411]).
+    /// <paramref name="anyFile"/> whether anything shown is a file ([S-6411]). <paramref name="form"/>: the form it stands in
+    /// (none given: the one its size holds, <see cref="FormOf"/>).
     /// </summary>
-    public static FolderPlan Plan(WidgetArea area, FileListConfig config, int count, bool anyFile, bool navigate, bool hasGit)
+    public static FolderPlan Plan(WidgetArea area, FileListConfig config, int count, bool anyFile, bool navigate, bool hasGit, FolderForm? form = null)
     {
         ArgumentNullException.ThrowIfNull(config);
 
-        var details = config.Style == FolderStyle.Details;
-        var width = Math.Max(0, area.Width - (2 * FamilySpace.Inset));
-        var header = details && config.ColumnTitles;
+        var stands = form ?? FormOf(area, config);
+        var whole = stands == FolderForm.Whole;
+        var place = whole || stands == FolderForm.Titled ? config.Head.Place : HeadPlace.Hidden;
+        var header = whole && config.Style == FolderStyle.Details && config.ColumnTitles;
+        var path = whole && config.StandsPath;
 
         // [S-14816] The cells from the card's left edge and the items' top to the card's foot, the last line cut by it.
-        CellGrid? grid = config.Style == FolderStyle.Grid ? Cells(config, area.Width, ItemsHeight(area, header, config.StandsPath, rows: true, config.Head.Place), area.Grid()) : null;
+        var height = ItemsHeight(area, header, path, rows: true, place);
+        CellGrid? grid = stands == FolderForm.Marks ? FolderForms.Marks(area.Width, height, area.Grid())
+            : config.Style == FolderStyle.Grid ? Cells(config, area.Width, height, area.Grid())
+            : null;
 
         return new FolderPlan(
-            config.StandsPath,
+            path,
             header,
-            config.DetailColumns,
-            config.DrawsDate,
+            grid is null ? ColumnsIn(config.DetailColumns, area.Width) : [],
+            grid is null && config.DrawsDate && NameRoom(config, area.Width) - FolderColumns.Gap - FolderColumns.Width(FolderColumn.Modified) >= FolderColumns.NameMinWidth,
             grid,
-            Header(config, navigate, hasGit));
+            Header(config, navigate, hasGit),
+            stands,
+            place);
     }
+
+    /// <summary>[S-20842] The form <paramref name="area"/> (the card less its top inset) holds.</summary>
+    public static FolderForm FormOf(WidgetArea area, FileListConfig config)
+        => FolderForms.Fit(config, area.Width, area.Height + FamilySpace.Inset, area.Grid());
+
+    /// <summary>
+    /// [S-20843] The chosen columns a table <paramref name="width"/> wide shows, in their own order: they leave one after the other
+    /// (<see cref="FolderColumns.Leaves"/>) until the name keeps <see cref="FolderColumns.NameMinWidth"/>.
+    /// </summary>
+    public static IReadOnlyList<FolderColumn> ColumnsIn(IReadOnlyList<FolderColumn> chosen, double width)
+    {
+        ArgumentNullException.ThrowIfNull(chosen);
+        var room = width - (2 * FamilySpace.Inset) - NameStart - FolderColumns.NameMinWidth + LayoutMath.Tolerance;
+        var kept = chosen.ToList();
+        foreach (var column in FolderColumns.Leaves)
+        {
+            if (kept.Sum(c => FolderColumns.Width(c) + FolderColumns.Gap) <= room)
+            {
+                break;
+            }
+
+            kept.Remove(column);
+        }
+
+        return kept.Count == chosen.Count ? chosen : kept;
+    }
+
+    /// <summary>Where a row's name starts inside its inset, in the config's style and density.</summary>
+    public static double NameStartOf(FileListConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return config.Style == FolderStyle.List ? RowRules.NameStart(ItemLayout.LeadSide(config.Density)) : NameStart;
+    }
+
+    /// <summary>What a list's row <paramref name="width"/> wide leaves its name with no date beside it.</summary>
+    private static double NameRoom(FileListConfig config, double width) => width - (2 * FamilySpace.Inset) - NameStartOf(config);
 
     /// <summary>[S-19962] How a cell of the Grid is drawn: a desktop icon at the folder's own item size and style.</summary>
     public static DesktopLook Look(FileListConfig config)
@@ -132,7 +181,7 @@ public static class FolderLayout
 
     /// <summary>
     /// [S-11203] The details table's least width: the insets, the lead, a name of 120 and every chosen
-    /// column with its gap. It never drops a column for want of room. [S-11203] The card's least is this in whole cells
+    /// column with its gap: narrower, columns leave ([S-20843]). [S-11203] A new card is this in whole cells and a little more
     /// (<see cref="Sizing"/>).
     /// </summary>
     public static double DetailsLeast(FileListConfig config)

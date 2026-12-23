@@ -72,6 +72,9 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
 
     public override CardOpen? Opens => FolderModule.Opens(CurrentPath);
 
+    /// <inheritdoc />
+    public override FolderEntry? Headline => new FolderEntry(Title, CurrentPath, true, 0, default, false);
+
     /// <summary>[S-1325] The repository the folder on screen is in, once read.</summary>
     public GitRepoStatus? Git => _git;
 

@@ -46,6 +46,9 @@ internal abstract partial class FileListSource(IWidgetHost host)
     /// <summary>What the head says beside the title, and its tooltip; null for nothing.</summary>
     public virtual (string Text, string Tip)? Note => null;
 
+    /// <summary>[S-20842] What a card too small for one file shows the picture of: the folder itself, the newest recent file; null for a list that is neither, which shows its glyph.</summary>
+    public virtual FolderEntry? Headline => null;
+
     /// <summary>What a list without a file says: a folder's sentence, or the source's own.</summary>
     public virtual string Nothing => Str.WidgetsB_Folder_Status_Empty.Text();
 

@@ -61,8 +61,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   file's own 16 icon, the name primary, the date modified at the end where its part Date modified shows, [S-19017]), Regular the List item of 60
   (the icon at 28, the name over the file's type, the date at the end). Details' rows are the item base's table row, one line of 28
   (root [S-16976], `ItemView` in Table): the file's own 16 icon as the lead, the name primary as its title taking what the row leaves, every
-  chosen column a cell of the row (`Item.Cells`, `ItemTable.Cells`: Body secondary, each its worst-case width, 12 apart; none dropped for
-  want of room), the titles over the same columns. No row of the widget's own. The Grid's are desktop icon cells
+  chosen column a cell of the row (`Item.Cells`, `ItemTable.Cells`: Body secondary, each its worst-case width, 12 apart; [S-20843] the first of them leave a narrow card), the titles over the same columns. No row of the widget's own. The Grid's are desktop icon cells
   ([S-19962]): the icon (or the picture's thumbnail) at the folder's item size, its name by its item style (the whole name on
   selection, [S-6629]); each cell's box one size (60 × 90 in a new Grid) from the card's left edge, touching; the entries run into lines, so only the whole columns the
   width holds, the room past the last (less than a cell) left at the right edge ([S-16438], owner 2026-11-23: "Fixed size,
@@ -83,9 +82,17 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   (`FolderLayout.ItemPitch`: a row of 30, a Regular row of 60, a new Grid's cell of 90) nearest 280 (the list 270,
   the grid 300); its least height what stands over the items and one item. Every size of
   every style is whole grid cells (WR-6: "incrementable in steps of one"; the audit of 2026-12-09 found 300 × 276 and
-  492 × 100). No tier
-  decides anything: the path at Expanded × Expanded, the columns that fit, the 48 cells and the list's date
+  492 × 100). What a
+  small card leaves out is [S-20842] and [S-20843]; the path at Expanded × Expanded, the columns that fit, the 48 cells and the list's date
   from 180 are gone (`FolderColumns.Fit` with them).
+- **[S-20842]** **A small folder, recent files or file query** (`FolderForms`, root [S-20840]), the richest first: everything the config
+  stands over the items and the items; the title bar and the items (the path row and the column titles gone); the items alone, at least one
+  whole; in a narrow tall card the files' icons in cells of 30, at least four of them; else the list as one item (`ItemFace`): a folder its
+  icon, name and count, recent files the newest file's icon and name (its icon alone under 96 across; a click opens it), a file query its
+  glyph, words and count. Rows and cells keep their size at every one. Tests `FolderFormsTests.S20842_`.
+- **[S-20843]** **Columns and the date leave a narrow card** in one order (`FolderColumns.Leaves`): item count, git, cloud, date modified,
+  size, type, folder; the name stays, and none is hidden while the name has its 120. A List's date leaves where the name would have
+  less. The user's own choice of columns is untouched. Tests `FolderFormsTests.S20843_`.
 - **[S-14102]** **The folder's rows reach its foot** ([S-14500]): in the list and the table the path and
   the titles are bands of whole cells under the head (`FolderLayout.CrumbBand`, `HeaderBand`,
   `Over`), the rows run from right under them to the card's foot edge, as many as the room holds at their optimal,

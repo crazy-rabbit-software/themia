@@ -205,7 +205,6 @@ internal partial class FolderView
     public void ApplySize(WidgetArea area)
     {
         _area = area;
-        _frame.Size(area);
         Lay();
     }
 
@@ -221,14 +220,26 @@ internal partial class FolderView
             return;
         }
 
-        var plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null);
-        _plan = plan;
+        var plan = PlanNow();
         ApplyChrome(plan);
 
         if (ItemsKey(plan) != _itemsKey)
         {
             Render();
         }
+        else if (IsAlone)
+        {
+            _face?.Size(_area);
+        }
+    }
+
+    /// <summary>[S-20842] The plan of the card's size: its form first, the head standing or gone with it.</summary>
+    private FolderPlan PlanNow()
+    {
+        var form = FormNow();
+        StandHead(form <= FolderForm.Titled);
+        _frame.Size(_area);
+        return _plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null, form);
     }
 
     private string ItemsKey(FolderPlan plan)
@@ -237,7 +248,7 @@ internal partial class FolderView
 
         // [S-16976] The table's columns are laid across the card's width: a wider card lays its rows again.
         var table = _config.Style == FolderStyle.Details ? Math.Round(_area.Width).ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
-        return $"{_config.Style}|{plan.Modified}|{string.Join(',', plan.Columns)}|{grid}|{table}";
+        return $"{_config.Style}|{plan.Form == FolderForm.Alone}|{plan.Form == FolderForm.Marks}|{plan.Modified}|{string.Join(',', plan.Columns)}|{grid}|{table}";
     }
 
     private void ApplyChrome(FolderPlan plan)
@@ -247,12 +258,12 @@ internal partial class FolderView
         _columnHeader.Visibility = plan.ColumnHeader ? Visibility.Visible : Visibility.Collapsed;
 
         // [S-14102] The path's and the titles' bands end on grid lines, so the rows under them start on one.
-        _crumbHost.Height = FolderLayout.CrumbBand(cells, _config.Head.Place);
-        _columnHeader.Height = FolderLayout.HeaderBand(cells, FolderLayout.OverTitles(cells, plan.Breadcrumb, _config.Head.Place));
+        _crumbHost.Height = FolderLayout.CrumbBand(cells, plan.Place);
+        _columnHeader.Height = FolderLayout.HeaderBand(cells, FolderLayout.OverTitles(cells, plan.Breadcrumb, plan.Place));
 
         // [S-6712] [S-6713] [S-14816] The items from their top to the card's foot: rows, or cells from the card's left edge,
         // touching, the last line in sight cut by the foot.
-        var height = FolderLayout.ItemsHeight(_area, plan.ColumnHeader, plan.Breadcrumb, rows: true, _config.Head.Place);
+        var height = FolderLayout.ItemsHeight(_area, plan.ColumnHeader, plan.Breadcrumb, rows: true, plan.Place);
         if (plan.Grid is not null)
         {
             _scroll.Padding = new Thickness(0);
@@ -352,8 +363,7 @@ internal partial class FolderView
 
         if (_area.IsMeasured)
         {
-            _plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null);
-            ApplyChrome(_plan);
+            ApplyChrome(PlanNow());
         }
 
         ClearItems();
@@ -361,6 +371,14 @@ internal partial class FolderView
         UpdateCrumbs();
 
         var status = _source.Snapshot.Status;
+        var alone = IsAlone && status == FolderListingStatus.Ok && _shown.Count > 0;
+        ShowAlone(alone);
+        if (alone)
+        {
+            _status.Hide();
+            _itemsKey = ItemsKey(_plan!);
+            return;
+        }
 
         if (status == FolderListingStatus.Ok && _shown.Count == 0)
         {
@@ -782,7 +800,7 @@ internal partial class FolderView
     private ItemVisual BuildTile(FolderEntry entry, int index, CellGrid grid)
     {
         var icon = IconBox(entry, grid.Icon);
-        var look = FolderLayout.Look(_config);
+        var look = _plan is { Form: FolderForm.Marks } ? new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly) : FolderLayout.Look(_config);
         var name = Family.Text(FamilyType.Caption, ColourRole.TextPrimary, grid.Named ? FileNamesDisplay(entry) : string.Empty);
         name.TextWrapping = TextWrapping.WrapWholeWords;
         name.TextTrimming = TextTrimming.CharacterEllipsis;

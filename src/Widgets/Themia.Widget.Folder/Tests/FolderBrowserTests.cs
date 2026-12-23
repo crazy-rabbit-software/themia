@@ -199,7 +199,7 @@ public sealed class FolderBrowserTests
     }
 
     [Fact]
-    public void S11203_what_stands_over_the_items_is_the_configs_at_every_size()
+    public void S11203_what_stands_over_the_items_is_the_configs_wherever_an_item_stands_under_it()
     {
         var plain = new FolderConfig { Style = FolderStyle.Details };
         foreach (var area in new[] { new WidgetArea(200, 114), new WidgetArea(800, 524) })
@@ -207,14 +207,13 @@ public sealed class FolderBrowserTests
             var plan = FolderLayout.Plan(area, plain, 20, true, false, false);
             Assert.False(plan.Breadcrumb);
             Assert.True(plan.ColumnHeader);
-            Assert.Equal(plain.Columns, plan.Columns);
         }
 
         var all = new FolderConfig { Style = FolderStyle.Details, HiddenParts = [], ColumnTitles = false };
         var small = FolderLayout.Plan(new WidgetArea(200, 114), all, 20, true, false, false);
         Assert.True(small.Breadcrumb && !small.ColumnHeader);
 
-        Assert.True(FolderLayout.Plan(new WidgetArea(150, 100), new FolderConfig(), 4, true, false, false).Modified);
+        Assert.True(FolderLayout.Plan(new WidgetArea(300, 100), new FolderConfig(), 4, true, false, false).Modified);
         Assert.False(FolderLayout.Plan(new WidgetArea(800, 500), new FolderConfig { HiddenParts = [FolderPart.Path, FolderPart.Date] }, 4, true, false, false).Modified);
         Assert.Empty(FolderLayout.Plan(new WidgetArea(800, 500), new FolderConfig(), 4, true, false, false).Columns);
     }
