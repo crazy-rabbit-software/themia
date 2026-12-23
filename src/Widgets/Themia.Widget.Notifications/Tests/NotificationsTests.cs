@@ -104,9 +104,9 @@ public sealed class NotificationsTests
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], menu.StyleLines.Select(l => l.Text));
         Assert.Equal(["Icon", "Title", "Message", "App", "Time"], menu.StyleLines[1].Children!.Select(c => c.Text));
 
-        // [S-19995] A Grid is of words, no icon cells: no item style or size.
+        // [S-20545] A Grid stands icon cells: their item style and item size, and no parts.
         config.Style = ItemStyle.Grid;
-        Assert.Equal([Str.Items_Parts.Text()], Build(config).StyleLines.Select(l => l.Text));
+        Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()], Build(config).StyleLines.Select(l => l.Text));
         config.Style = ItemStyle.Table;
         Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text()], Build(config).StyleLines.Select(l => l.Text));
         Assert.Equal([NotificationsStr.Notifications_ByApp.Text()], Build(config).Lines.Select(l => l.Text));
@@ -124,8 +124,49 @@ public sealed class NotificationsTests
             Assert.NotNull(WidgetStyles.Repair(stored));
             Assert.Equal((ItemStyle.List, ItemDensity.Dense), (stored.Style, stored.Density));
         }
+    }
 
-        Assert.Equal(ItemCells.Base, new NotificationsConfig { Style = ItemStyle.Grid }.Cells());
+    [Fact]
+    public void S20545_a_grid_stands_the_desktops_icon_cells_at_its_item_style_and_item_size()
+    {
+        var config = new NotificationsConfig { Style = ItemStyle.Grid };
+        SizeDip Natural() => new NotificationsModule().Descriptor.Sizing(config).Natural;
+
+        // A new grid: Medium, the name below the icon; three by two under the head.
+        Assert.Equal(ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below), config.Cells());
+        Assert.Equal(new SizeDip(240, HeadLayout.NaturalBand + 200), Natural());
+
+        config.IconSize = DesktopIconSize.Large;
+        Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Below), config.Cells());
+        Assert.Equal(new SizeDip(390, HeadLayout.NaturalBand + 300), Natural());
+
+        config.IconSize = DesktopIconSize.Small;
+        config.IconLayout = DesktopIconLayout.IconOnly;
+        Assert.Equal(ItemCells.Icons(DesktopIconSize.Small, DesktopIconLayout.IconOnly), config.Cells());
+        Assert.Equal(HeadLayout.NaturalBand + 100, Natural().Height);
+
+        // A List and a Table keep the base's own cells.
+        Assert.Equal(ItemCells.Base, new NotificationsConfig().Cells());
+        Assert.Equal(ItemCells.Base, new NotificationsConfig { Style = ItemStyle.Table }.Cells());
+
+        var copy = (NotificationsConfig)config.Clone();
+        Assert.Equal((DesktopIconLayout.IconOnly, DesktopIconSize.Small), (copy.IconLayout, copy.IconSize));
+    }
+
+    [Fact]
+    public void S20546_a_cells_tooltip_says_everything_the_notification_says()
+    {
+        var age = KitText.When(Locale.En, KitWhen.Instant(Sample[0].Arrived), KitTime.Compact, Now);
+        Assert.Equal(
+            string.Join(Environment.NewLine, "Ana", "See you at 11. Bring the sketches.", "Chat", age),
+            NotificationsSpec.Item(Sample[0], Now, Locale.En, inCell: true).Tooltip);
+
+        // Named after its app, it says that name once.
+        var untitled = NotificationsSpec.Item(Sample[3], Now, Locale.En, inCell: true);
+        Assert.Single(untitled.Tooltip.Split(Environment.NewLine), untitled.Title);
+
+        // A row draws its words itself: its tooltip stays what a click does.
+        Assert.Equal(NotificationsStr.Panels_Notifications_Open.Format(Locale.En, ("app", "Chat")), NotificationsSpec.Item(Sample[0], Now, Locale.En).Tooltip);
     }
 
     private static WidgetMenuLines Build(NotificationsConfig config)

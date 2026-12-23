@@ -27,19 +27,16 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
     /// <summary>[S-19996] A List's density, its own line under the kind (WR-114): Dense on a new list.</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Dense;
 
-    /// <summary>[S-19925] Every item list's item style; no kind here stands icon cells, so nothing offers or draws it.</summary>
+    /// <summary>[S-20545] A Grid's item style, the desktop's icon layouts: the name below the icon on a new one.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
-    /// <summary>[S-19925] Every item list's item size, as <see cref="IconLayout"/>.</summary>
+    /// <summary>[S-20545] A Grid's item size, the desktop's choice (WR-116: "including the size selector"): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 
-    /// <summary>[S-19995] List, Grid and Table: a notification is text, and a Horizontal list stands icons with a name.</summary>
+    /// <summary>[S-19995] List, Grid and Table; the Horizontal list is not offered.</summary>
     IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
 
     private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table);
-
-    /// <summary>[S-19995] Its Grid keeps the item base's tile: its words, no icon cell.</summary>
-    bool IListIcons.OffersIcons => false;
 
     /// <summary>[S-16952] A table's column titles.</summary>
     public bool ColumnTitles { get; set; } = true;

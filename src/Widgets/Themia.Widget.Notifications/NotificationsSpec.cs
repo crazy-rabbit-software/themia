@@ -59,20 +59,26 @@ public static class NotificationsSpec
     /// <summary>
     /// [S-16970] A notification as an item at <paramref name="now"/>: its app's icon (the bell until it comes, [S-2271]), its title
     /// (else its app's name), its body on one line (its own breaks read as spaces), when it came as the kit's compact age,
-    /// its app's name the note.
+    /// its app's name the note. Its tooltip says what a click does; [S-20546] <paramref name="inCell"/>, where an icon cell draws
+    /// the title at most, everything the notification says.
     /// </summary>
-    public static Item Item(NotificationItem item, DateTimeOffset now, Locale locale)
+    public static Item Item(NotificationItem item, DateTimeOffset now, Locale locale, bool inCell = false)
     {
         ArgumentNullException.ThrowIfNull(item);
         var app = App(item);
+        var title = item.Title.Length > 0 ? item.Title : NotificationRules.FallbackName(item.AppId);
+        var body = item.Body.Length > 0 ? ClipboardFormatting.Preview(item.Body, NotificationRules.MostBody) : string.Empty;
+        var age = KitText.When(locale, KitWhen.Instant(item.Arrived), KitTime.Compact, now);
         return new Item(
             Id(item),
-            item.Title.Length > 0 ? item.Title : NotificationRules.FallbackName(item.AppId),
+            title,
             new ItemLead(Glyphs.Bell, Key: item.AppId),
-            item.Body.Length > 0 ? ClipboardFormatting.Preview(item.Body, NotificationRules.MostBody) : string.Empty,
-            ItemEnd.Text(KitText.When(locale, KitWhen.Instant(item.Arrived), KitTime.Compact, now)),
+            body,
+            ItemEnd.Text(age),
             Note: app,
-            Tooltip: NotificationsStr.Panels_Notifications_Open.Format(locale, ("app", app)));
+            Tooltip: inCell
+                ? string.Join(Environment.NewLine, new[] { title, body, app, age }.Where(t => t.Length > 0).Distinct(StringComparer.Ordinal))
+                : NotificationsStr.Panels_Notifications_Open.Format(locale, ("app", app)));
     }
 
     /// <summary>[S-16970] A notification item's words for its parts: "Title", "Message", "App", "Time".</summary>
