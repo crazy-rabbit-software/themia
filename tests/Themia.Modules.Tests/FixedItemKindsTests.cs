@@ -70,15 +70,15 @@ public sealed class FixedItemKindsTests
                 var config = new WeatherForecastConfig { HiddenParts = [.. hidden] };
                 foreach (var card in Heights(config, screen, scale))
                 {
-                    // [S-16974] The table: a row a day from the card's top edge, at its optimal, the last cut by the foot.
+                    // [S-16974] The table: a row a day from the card's top edge, at its optimal, whole ([S-20795]), one at least.
                     var shape = ForecastItems.Shape(config.Style, config.HiddenParts, config.DrawsPrecipitation);
                     var lay = Themia.Sdk.Items.ItemLayout.Lay(Themia.Sdk.Items.ItemStyle.Table, WeatherForecastConfig.MostDays, 300, card, Themia.Core.Model.WidgetGround.Card, shape, ForecastItems.Cells, grid);
                     var optimal = grid.Whole(FamilyShape.RowHeight(1));
                     var why = $"{lay.Boxes.Count} days in {card:0.##} on {screen.Width}x{screen.Height} at {scale}";
 
                     Assert.All(lay.Boxes, b => Assert.True(Math.Abs(b.Height - optimal) <= 1, why));
-                    Assert.True(lay.Boxes.Count == WeatherForecastConfig.MostDays || lay.Boxes[^1].Bottom >= card - 1, why);
-                    Assert.True(lay.Boxes[^1].Y < card, why);
+                    Assert.True(lay.Boxes.Count == WeatherForecastConfig.MostDays || lay.Boxes[^1].Bottom + optimal > card, why);
+                    Assert.True(lay.Boxes.Count == 1 || lay.Boxes[^1].Bottom <= card + (grid.Pitch * ItemGrid.Slack) + 1, why);
                 }
             }
         }

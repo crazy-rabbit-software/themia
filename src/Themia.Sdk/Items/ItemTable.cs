@@ -1,3 +1,4 @@
+using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Items;
@@ -100,6 +101,57 @@ public static class ItemTable
         }
 
         return columns;
+    }
+
+    /// <summary>[S-20795] The least of a text column worth drawing, as a row's name (<see cref="RowNarrow.NameLeast"/>).</summary>
+    private const double TextLeast = RowNarrow.NameLeast;
+
+    /// <summary>
+    /// [S-20795] The columns a row <paramref name="inner"/> wide keeps, each at least worth reading: the note leaves first, then the
+    /// bar, then the second text, then the end; the lead, or without one the title, is the last. Every row keeps the same.
+    /// </summary>
+    public static IReadOnlyList<(ItemPart Part, double Widest)> Kept(IReadOnlyList<(ItemPart Part, double Widest)> parts, double inner, bool even = false)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        var kept = parts.ToList();
+        var lead = parts.Any(p => p.Part == ItemPart.Lead);
+        ItemPart[] order = [ItemPart.Note, ItemPart.Bar, ItemPart.Subtitle, ItemPart.End, .. lead ? (ItemPart[])[ItemPart.Title] : []];
+        foreach (var part in order)
+        {
+            if (Holds(kept, inner, even))
+            {
+                break;
+            }
+
+            if (kept.Count > 1)
+            {
+                kept.RemoveAll(p => p.Part == part);
+            }
+        }
+
+        return kept;
+    }
+
+    private static bool Holds(List<(ItemPart Part, double Widest)> parts, double inner, bool even)
+    {
+        var gaps = 0.0;
+        for (var i = 1; i < parts.Count; i++)
+        {
+            gaps += parts[i - 1].Part == ItemPart.Lead ? FamilySpace.GlyphGap : FamilySpace.ColumnGap;
+        }
+
+        double Least((ItemPart Part, double Widest) p) => p.Part switch
+        {
+            ItemPart.Lead => FamilyShape.Icon,
+            ItemPart.Bar => TextLeast,
+            ItemPart.End => Math.Ceiling(p.Widest),
+            _ => Math.Min(TextLeast, Math.Ceiling(p.Widest)),
+        };
+        var room = inner - gaps + LayoutMath.Tolerance;
+        var shared = parts.Where(p => p.Part != ItemPart.Lead).ToList();
+        return even && shared.Count > 0
+            ? (room - ((parts.Count - shared.Count) * FamilyShape.Icon)) / shared.Count >= shared.Max(Least)
+            : parts.Sum(Least) <= room;
     }
 
     /// <summary>

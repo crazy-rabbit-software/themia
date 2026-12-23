@@ -47,7 +47,8 @@ public sealed class KitRowsTests
         var sizing = KitSizing.Sizing(choices.Rows, addFooter: true);
 
         KitPlan At(double w, double h) => KitPlanner.Plan(new WidgetArea(w, h - 36), Checks, choices);
-        var small = At(sizing.Min.Width, sizing.Natural.Height);
+        // [S-20794] Where the add row has room for its words.
+        var small = At(Math.Max(sizing.Min.Width, 90), sizing.Natural.Height);
         var large = At(sizing.Max.Width, sizing.Natural.Height);
 
         Assert.Equal(small with { ColumnWidth = 0 }, large with { ColumnWidth = 0 });

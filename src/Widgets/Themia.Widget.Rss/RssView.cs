@@ -61,6 +61,7 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
         _frame.Head.Searched += query => _binding.Query = query;
         _frame.Head.PickFirst = () => _binding.List.Focus(0);
         _frame.Titled(() => _binding.Last.Title is { Length: > 0 } own ? own : RssStr.WidgetsA_Catalog_Feed_Label.Text());
+        _frame.BodySized = _binding.Size;
         _frame.Over(_binding.List);
         _frame.Message(_binding.State);
         Children.Add(_frame);

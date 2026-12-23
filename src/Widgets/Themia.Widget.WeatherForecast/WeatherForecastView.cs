@@ -123,7 +123,12 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         _frame.Head.Searchable = false;
         _frame.Titled(static () => WeatherForecastStr.WidgetsA_Catalog_Forecast_Label.Text());
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.BodySized = Sized;
+        _frame.Headline = () => _today;
         _frame.Over(_list);
+
+        // [S-20791] The curve keeps its box for its smallest real form (two days, their names and highs over the lines) and has today alone under it.
+        _frame.Least(() => _config.Style == ForecastStyle.Curve ? new HeadItem(CurveWidth, CurveHeight, Own: true) : _list.Room, host);
         _frame.Add(_plot);
         _frame.Add(_message);
         Children.Add(_frame);
@@ -192,9 +197,20 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
     /// <summary>[S-663] The card's word on how much room the widget has.</summary>
     public void ApplySize(WidgetArea area)
     {
-        _area = _frame.Size(area);
+        Sized(_frame.Size(area));
+    }
+
+    /// <summary>The slot beside the head.</summary>
+    private void Sized(WidgetArea body)
+    {
+        _area = body;
         Lay();
     }
+
+    /// <summary>The smallest card of the curve worth a title bar over it: two of its columns, and their names, figures and lines.</summary>
+    private const double CurveWidth = 96, CurveHeight = 84;
+
+    private Item? _today;
 
     private void Render()
     {
@@ -208,6 +224,12 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
         // The words changed too, perhaps: the feed draws again for them.
         _frame.Retitle();
+
+        // [S-20793] Too small for a day: today's high under its sky.
+        var date = DateOnly.FromDateTime(DateTime.Now);
+        _today = days?.FirstOrDefault(d => d.Day >= date) is { } first
+            ? HeadlineItem.Of(WeatherReport.DayLabel(Strings.Current, first.Day, date), new ItemLead(LookGlyph(WeatherReport.Look(first.Code))), ItemEnd.Reading(WeatherReport.Degrees(first.High), string.Empty))
+            : null;
 
         // [S-20416] Rolled up, the head shows the next days' skies.
         var skies = ForecastItems.Overview(days, DateOnly.FromDateTime(DateTime.Now)).Select(d => LookGlyph(WeatherReport.Look(d.Code))).ToList();

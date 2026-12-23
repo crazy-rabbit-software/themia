@@ -44,12 +44,16 @@ public static class KitChecks
         // [S-12807] The add row is the list's last. [S-14811] A check list's card is its rows and the add row's place
         // (KitSizing.Parts), each at its one size, the add row right under the rows; where the list cannot add (a read-only
         // list) the rows take the add row's room too.
-        var reach = !area.IsMeasured ? ItemSize.NaturalOf(natural, area.Grid()) with { Foot = choices.CanAdd ? ItemSize.Optimal(FamilyShape.Row1, area.Grid()) : 0 }
-            : choices.CanAdd ? ItemSize.RowsAboveOf(Math.Max(0, area.Height), natural, area.Grid())
+        // [S-20794] A card with no room for a row over it, or for its words, gives the add row's room to the rows.
+        var adds = choices.CanAdd && (!area.IsMeasured
+            || (area.Height + FamilySpace.Inset + LayoutMath.Tolerance >= ItemSize.Optimal(FamilyShape.Row1, area.Grid()) + ItemSize.Optimal(natural, area.Grid())
+                && area.Width + LayoutMath.Tolerance >= Items.RowNarrow.Named(FamilyShape.Icon)));
+        var reach = !area.IsMeasured ? ItemSize.NaturalOf(natural, area.Grid()) with { Foot = adds ? ItemSize.Optimal(FamilyShape.Row1, area.Grid()) : 0 }
+            : adds ? ItemSize.RowsAboveOf(Math.Max(0, area.Height), natural, area.Grid())
             : ItemSize.RowsOf(Math.Max(0, area.Height), natural, area.Grid());
         return new KitPlan(spec.Look, 1, Math.Max(0, area.Width), rowLines, true, (rowLines >= 2 || sized.Density == Items.ItemDensity.Compact) && Has(KitShow.Subtitle), false, Has(KitShow.When), HeadingHeight: reach.Pitch)
         {
-            AddRow = choices.CanAdd,
+            AddRow = adds,
             Headings = true,
             Density = sized.Density,
         }.With(reach);
@@ -82,7 +86,9 @@ public static class KitChecks
             top = lineBottoms[i];
         }
 
-        return last >= 0 && headings is not null && last < headings.Count && headings[last] ? lastTop : room;
+        // [S-20795] Nor in a sliver of a row.
+        var sliver = last > 0 && room - lastTop + LayoutMath.Tolerance < (top - lastTop) * ItemSize.Sliver;
+        return sliver || (last >= 0 && headings is not null && last < headings.Count && headings[last]) ? lastTop : room;
     }
 
     /// <summary>

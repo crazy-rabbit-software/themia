@@ -98,6 +98,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         _frame.Head.PickFirst = SelectFirst;
         _frame.Titled(static () => ContactsStr.Widget_Contacts_Label.Text(), () => _config.Title, title => _config.Title = title);
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.BodySized = Sized;
         _frame.Over(_list);
         _frame.Message(_state);
         Children.Add(_frame);
@@ -159,7 +160,13 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
     public void ApplySize(WidgetArea area)
     {
-        _area = _frame.Size(area);
+        Sized(_frame.Size(area));
+    }
+
+    /// <summary>The slot beside the head.</summary>
+    private void Sized(WidgetArea body)
+    {
+        _area = body;
         _list.Size(_area);
         Render();
     }

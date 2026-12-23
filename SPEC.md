@@ -6339,7 +6339,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   `CalendarHostTests.S11146_S14502_a_stored_count_the_card_now_holds_is_dropped_loudly`, the fixture tests.
 - **[S-14503]** *(Retired 2026-12-22, WR-144: a changed setting keeps the card's size, [S-20068]; no change puts a card at its
   natural.)* **A change of the natural alone put the card at its new natural**, at its top-left.
-- **[S-14810]** **Items have one fixed size; the last one is cut** (owner, 2026-11-20: "the widget items should actually
+- **[S-14810]** **Items have one fixed size; the last one is cut** *(a cell of a grid, a horizontal list and a table's
+  row since 2026-12-23 stand whole, [S-20795])* (owner, 2026-11-20: "the widget items should actually
   have a fixed size. then when you change the height of a widget the items should not grow or shrink to fit all the way
   from the top to the bottom, they should just keep their size and the last item will be cutoff to some extent then."
   docs/WIDGET-RULES.md WR-4, WR-5 and WR-6, which it replaced; [S-14500]'s stretch, [S-12807]'s and [S-12410]'s fill
@@ -16867,7 +16868,7 @@ view (current bluetooth))". The device items below became the item base; their r
   whatever the widget. Tests `ItemBaseTests.S17470_`, `ListDensityKindsTests.S17470_`.
 - **[S-16944]** **Grid**: the items as tiles of one size (the base's tile, 110 × 100, [S-18646]; a kind with its own cell,
   the forecast's day, the column's stack in it, [S-17742]), from the card's left and top edges, the
-  whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, the last cut by the foot; Transparent,
+  whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, each whole ([S-20795]); Transparent,
   one block between them both ways ([S-20054]). A new one three across. Tests `ItemBaseTests.S16944_`.
 - **[S-19900]** **A grid of desktop icon cells** (owner, 2026-12-22, WR-116: "the grid items should be redesigned, the should
   have the same size as the desktop icons (including the size selector that the ones on the desktop have as well)"): a kind
@@ -17617,8 +17618,29 @@ item base's machinery above draws them; what each base is stands in one place, t
   glyph stands alone (a problem's is the warning mark, its sentence the tip). Each form has its arrangements (a stack, a row, a
   strip with the small glyph and the small button, the sentence on one line to eight); of those that say the same the one with
   the larger type wins. The sentence wraps between its words, which the view measures, and is never cut; the action never stands
-  without it; nothing is drawn under the legible floor. A message is a note, not a reading, so it does not fill a card: past
-  three times its size it grows, to at most twice its type. Tests `MessageBaseTests.S20790_`.
+  without it; nothing is drawn under the legible floor. A message is a note, not a reading, so it does not fill a card: in
+  one larger than 400 both ways it grows with it, to at most twice its type and half the card. Tests `MessageBaseTests.S20790_`.
+- **[S-20791]** **What a widget with a title bar gives up, in one order** (WR-157): the search button, then the title bar, then
+  the body. The title bar stands while an item of the body (`HeadItem`: `ItemList.Need`, `KitList.Need`; two where only a column
+  of leads fits) stands whole under it and seven letters of the title fit; under that the body has the box alone, and a box
+  under one item shows the headline ([S-20793]). By the box and the item's size alone, never by the count, so nothing moves while a
+  list loads; the bar stays while a card glides open. `HeadForms.Fit`. A body that is no list says the room of its
+  smallest form worth a title bar (`HeadFrame.Least`; the curve's two days with their highs); with smaller forms of its own
+  (`HeadItem.Own`) it is drawn under it too, in the whole box, in place of the headline. Tests `HeadFormsTests.S20791_`.
+- **[S-20792]** **The title bar's line** (WR-157): the search leaves before the title loses anything, then the chevron, then the
+  title's type goes down to 9, and only a title wider than that is cut; rolled up, a number stands in place of a title that would
+  be. `HeadForms.Bar`; tests `HeadFormsTests.S20792_`.
+- **[S-20793]** **The headline** (WR-157): the one thing a list says in a box under one item, as a lone item through the rows'
+  forms ([S-20604]): what its rolled-up title bar says ([S-20166]), or its kind's own (`HeadFrame.Headline`): the next meeting and
+  its start, the next task and how many are due (none due: open), today's high under its sky, the process and the app that take the
+  most. `HeadlineItem`; tests `HeadFormsTests.S20793_`, `RowNarrowTests.S20793_`.
+- **[S-20794]** **A narrow list's rows** (WR-157; a row keeps its height, [S-14810]): every row of a list keeps the same parts, by
+  the widest of them. The buttons, the slider and the bar at a value leave first, then the end, then all but the lead, in the middle, at most the card's width. The inset is the family's for the width. The first row in
+  sight is never faded. An add row leaves
+  where no row stands whole over it or its words have no room. `RowNarrow`, `ItemView.Narrow`; tests `RowNarrowTests.S20794_`.
+- **[S-20795]** **Whole cells and a table's columns** (WR-157): a Grid's, a Horizontal list's and a Table's items stand whole or not at
+  all (one at least); a list's last row is still cut, but one of which less than a third shows is not drawn (`ItemSize.Sliver`). A table drops its note, its bar, its second text, then its end, then all but the lead, and its titles where no row stands whole under them.
+  `ItemLayout.Lay`, `ItemTable.Kept`, `KitChecks.ViewEnd`; tests `RowNarrowTests.S20795_`.
 - **[S-18672]** **One rule for a widget's data** (`MessageRules`, owner, 2026-12-10): data from before and a refresh that
   failed, for any reason, is the face from the old data with the small warning glyph in the card's corner (`KitStatus`, its
   tooltip why and how old, `KitFreshness`), never the message (WR-54: "they should as good as possible keep their old state and

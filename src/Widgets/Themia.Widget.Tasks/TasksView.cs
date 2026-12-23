@@ -129,6 +129,8 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
             _heading = on;
             UpdateKeyboard();
         };
+        _frame.BodySized = Sized;
+        _frame.Headline = () => _next;
         _frame.Over(_list);
         Children.Add(_frame);
         _list.Overlay(_state);
@@ -543,6 +545,8 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         return TaskRules.ApplyOrder(tasks, TaskRules.CleanOrder(_config.TaskOrder), t => t.Id, _config.NewOnTop);
     }
 
+    private Themia.Sdk.Items.Item? _next;
+
     private void Render()
     {
         if (_detached)
@@ -556,6 +560,15 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         // One "today" per render, so a list drawn across midnight cannot disagree with itself.
         var today = DateOnly.FromDateTime(DateTime.Now);
         var all = Rows(today);
+
+        // [S-20793] Too small for a task's row: the next one to do, and how many are due, or with none due how many are open.
+        var due = all is null ? 0 : TaskRules.DueCount(all, today, TimeZoneInfo.Local);
+        _next = TaskRules.Next(all ?? [], today, TimeZoneInfo.Local) is { } next
+            ? HeadlineItem.Of(
+                next.Title,
+                new Themia.Sdk.Items.ItemLead(Glyphs.Task),
+                Themia.Sdk.Items.ItemEnd.Reading(LocaleFormat.Integer(due > 0 ? due : all!.Count(t => !t.Completed)), string.Empty))
+            : null;
 
         // [S-20166] Rolled up, the head says how many of the tasks listed are due today or overdue and not done.
         Head.Overview(Glyphs.Task, all is null ? null : TaskRules.DueCount(all, today, TimeZoneInfo.Local), static n => TasksStr.Tasks_Head_Due.Format(("count", LocaleFormat.Integer(n))));
@@ -607,8 +620,13 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     public void ApplySize(WidgetArea area)
     {
         // [S-18801] The rows and the add row are planned under the head: on the whole card the add row stood its band below the foot.
-        _area = _frame.Size(area);
+        Sized(_frame.Size(area));
+    }
 
+    /// <summary>The slot beside the head: the rows laid in it.</summary>
+    private void Sized(WidgetArea body)
+    {
+        _area = body;
         if (Ready)
         {
             if (Plan(_displayed.Count) != _drawnPlan)

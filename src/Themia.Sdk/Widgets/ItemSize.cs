@@ -215,6 +215,9 @@ public static class ItemSize
     /// </summary>
     public static RowReach RowsAbove(double height, int lines, ItemGrid grid, int footLines = 1) => RowsAboveOf(height, FamilyShape.RowHeight(lines), grid, footLines);
 
+    /// <summary>[S-20795] The share of a cut row that must show for it to read as one: a thinner sliver is not drawn.</summary>
+    public const double Sliver = 1.0 / 3;
+
     /// <summary>[S-17330] <see cref="RowsAbove"/> for rows of <paramref name="natural"/> height (a density's row).</summary>
     public static RowReach RowsAboveOf(double height, double natural, ItemGrid grid, int footLines = 1)
     {

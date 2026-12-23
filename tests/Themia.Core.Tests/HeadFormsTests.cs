@@ -1,0 +1,91 @@
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>[S-20791] [S-20792] What a widget with a title bar gives up as its box gets smaller, and in which order.</summary>
+public sealed class HeadFormsTests
+{
+    private const double Band = 30;
+
+    /// <summary>A dense row with a lead: a column of leads down to the least size.</summary>
+    private static readonly HeadItem Row = new(96, 40, 20);
+
+    private static readonly HeadItem Tile = new(110, 100);
+
+    [Theory]
+    [InlineData(300, 230, HeadForm.Bar)]
+    [InlineData(110, 100, HeadForm.Bar)]
+    [InlineData(160, 70, HeadForm.Bar)]
+    [InlineData(160, 60, HeadForm.Body)]
+    [InlineData(100, 30, HeadForm.Headline)]
+    [InlineData(600, 20, HeadForm.Headline)]
+    [InlineData(60, 60, HeadForm.Headline)]
+    [InlineData(60, 160, HeadForm.Bar)]
+    [InlineData(60, 90, HeadForm.Body)]
+    [InlineData(20, 80, HeadForm.Body)]
+    [InlineData(20, 60, HeadForm.Headline)]
+    [InlineData(20, 20, HeadForm.Headline)]
+    public void S20791_content_wins_over_chrome(double width, double height, HeadForm form)
+        => Assert.Equal(form, HeadForms.Fit(width, height, Band, 60, Row));
+
+    [Theory]
+    [InlineData(110, 130, HeadForm.Bar)]
+    [InlineData(110, 100, HeadForm.Body)]
+    [InlineData(100, 400, HeadForm.Headline)]
+    [InlineData(400, 90, HeadForm.Headline)]
+    public void S20791_a_cell_that_does_not_fit_whole_is_the_headline(double width, double height, HeadForm form)
+        => Assert.Equal(form, HeadForms.Fit(width, height, Band, 60, Tile));
+
+    [Fact]
+    public void S20791_a_larger_box_never_says_less_and_a_hidden_bar_never_comes()
+    {
+        foreach (var item in new[] { Row, Tile })
+        {
+            for (var width = 20.0; width <= 800; width += 10)
+            {
+                for (var height = 20.0; height <= 800; height += 10)
+                {
+                    var here = HeadForms.Fit(width, height, Band, 80, item);
+                    Assert.True(HeadForms.Fit(width + 10, height, Band, 80, item) <= here, $"{width}x{height}, wider");
+                    Assert.True(HeadForms.Fit(width, height + 10, Band, 80, item) <= here, $"{width}x{height}, taller");
+                    Assert.NotEqual(HeadForm.Bar, HeadForms.Fit(width, height, 0, 80, item));
+                }
+            }
+        }
+    }
+
+    /// <summary>A body with small forms of its own (the forecast's curve) is drawn at every size, the bar only over its real form.</summary>
+    [Theory]
+    [InlineData(300, 196, HeadForm.Bar)]
+    [InlineData(300, 114, HeadForm.Bar)]
+    [InlineData(300, 100, HeadForm.Body)]
+    [InlineData(110, 100, HeadForm.Body)]
+    [InlineData(600, 20, HeadForm.Body)]
+    [InlineData(20, 20, HeadForm.Body)]
+    public void S20791_a_body_with_its_own_forms_never_gives_way_to_the_bar(double width, double height, HeadForm form)
+        => Assert.Equal(form, HeadForms.Fit(width, height, Band, 60, new HeadItem(96, 84, Own: true)));
+
+    [Fact]
+    public void S20792_the_search_leaves_then_the_chevron_then_the_title_gets_smaller_and_is_cut_last()
+    {
+        Assert.Equal(new HeadLine(true, true, true, true, 14), HeadForms.Bar(120, 60, 0, 28, 24));
+        Assert.Equal(new HeadLine(false, true, false, true, 14), HeadForms.Bar(100, 60, 0, 28, 24));
+        Assert.Equal(new HeadLine(false, false, false, true, 14), HeadForms.Bar(70, 60, 0, 28, 24));
+
+        var small = HeadForms.Bar(45, 60, 0, 28, 24);
+        Assert.InRange(small.Type, 9, 10.5);
+        Assert.True(60 * small.Type / 14 <= 45);
+        Assert.Equal(9, HeadForms.Bar(20, 60, 0, 28, 24).Type);
+    }
+
+    [Fact]
+    public void S20792_a_rolled_up_bar_too_narrow_for_its_title_says_its_number()
+    {
+        Assert.Equal((true, false), (HeadForms.Bar(30, 80, 0, 0, 24, number: 28).Overview, HeadForms.Bar(30, 80, 0, 0, 24, number: 28).Title));
+        Assert.True(HeadForms.Bar(60, 80, 0, 0, 24, number: 28).Title);
+        Assert.True(HeadForms.Bar(20, 80, 0, 0, 24, number: 28).Title);
+    }
+}

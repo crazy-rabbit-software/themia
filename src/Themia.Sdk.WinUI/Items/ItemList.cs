@@ -5,6 +5,7 @@ using Themia.App.Widgets;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Bases.Message;
@@ -124,6 +125,42 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>[S-16640] The items' grounds changed (they came, went or moved): the card paints them again.</summary>
     public event Action? GroundsChanged;
 
+    /// <summary>[S-20791] The host its items' pictures come from.</summary>
+    internal IWidgetHost Host => _host;
+
+    /// <summary>[S-20791] The room one item needs: its cell's, or a row's with its lead and the start of its name, down to a column of leads.</summary>
+    public HeadItem Room => Need;
+
+    internal HeadItem Need
+    {
+        get
+        {
+            var (width, height) = ItemLayout.Size(_style, _draw.Shape, _style == ItemStyle.RowList && _cells is { AcrossWidth: null, Icon: null } ? ItemCells.Base with { AcrossWidth = FamilyShape.Row3 } : _cells, Grid());
+            if (_style is ItemStyle.Grid or ItemStyle.RowList)
+            {
+                return new HeadItem(width, height);
+            }
+
+            var lead = !_draw.Shape.Lead ? 0 : _style == ItemStyle.Table ? FamilyShape.Icon : ItemLayout.LeadSide(ItemDensities.Of(_style));
+            return new HeadItem(RowNarrow.Named(lead), height, lead > 0 ? FamilyShape.Icon + (2 * FamilySpace.LeastInset) : 0);
+        }
+    }
+
+    /// <summary>[S-20791] <see cref="Need"/> is another: another arrangement, other cells, other parts.</summary>
+    internal event Action? NeedChanged;
+
+    private HeadItem? _needed;
+
+    private void TellNeed()
+    {
+        var need = Need;
+        if (_needed != need)
+        {
+            _needed = need;
+            NeedChanged?.Invoke();
+        }
+    }
+
     /// <summary>The items it shows, in their order.</summary>
     public IReadOnlyList<Item> Items => _items;
 
@@ -190,6 +227,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
 
         _views.Clear();
+        _widths = default;
     }
 
     /// <summary>[S-16953] The kind's own measures (a row list's column, a grid's card); the base's by default.</summary>
@@ -285,6 +323,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         _state = null;
         _message.Hide();
         Fill(items, draw, parts);
+        TellNeed();
         InvalidateMeasure();
     }
 
@@ -303,6 +342,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         MoveCursor(-1);
         Fill([], _draw, _parts);
         _message.Show(state);
+        TellNeed();
         InvalidateMeasure();
     }
 
@@ -317,6 +357,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         var was = _items.Count;
         _items = items;
+        if (_draw.Shape != draw.Shape || !_draw.Hidden.SequenceEqual(draw.Hidden))
+        {
+            _widths = default;
+        }
+
         _draw = draw with { Widest = TileWidest };
         _parts = parts ?? [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End];
 
@@ -419,6 +464,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         foreach (var i in drawn)
         {
             _views[i].Show(_items[i], _draw);
+            Widen(_views[i]);
             Paint(_views[i]);
             Decorate?.Invoke(_items[i], _views[i]);
             Preview(_views[i]);
@@ -461,7 +507,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>[S-16956] The table's columns over the row's width: each part shown at its widest text on any row.</summary>
     private IReadOnlyList<ItemColumn> TableColumns(out double inner)
     {
-        inner = Math.Max(0, (_area.IsMeasured ? _area.Width : ItemLayout.NaturalWidth) - (2 * FamilySpace.Inset));
+        inner = FamilySpace.Within(_area.IsMeasured ? _area.Width : ItemLayout.NaturalWidth);
         var shown = _parts.Where(p => !_draw.Hidden.Contains(p) && _items.Any(i => i.Has(p))).ToList();
         var measure = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
         Family.Figures(measure);
@@ -495,7 +541,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         // The column titles are part of their column's widest.
         double Titled(ItemPart part) => Math.Max(Widest(part), Titles && PartTitle is { } title && part is not (ItemPart.Lead or ItemPart.Bar) ? Width(title(part), FamilyType.Caption) + FamilySpace.S1 : 0);
-        return ItemTable.Columns([.. shown.Select(p => (p, Titled(p)))], inner, even: _draw.Shape.Even);
+        var widest = shown.Select(p => (p, Titled(p))).ToList();
+        return ItemTable.Columns(ItemTable.Kept(widest, inner, _draw.Shape.Even), inner, even: _draw.Shape.Even);
     }
 
     /// <summary>[S-16952] A table's column titles: each its part's words over its column, Caption secondary, the band one row tall.</summary>
@@ -509,7 +556,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
             return;
         }
 
-        _titles.Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0);
+        var side = FamilySpace.InsetAt(_area.IsMeasured ? _area.Width : ItemLayout.NaturalWidth);
+        _titles.Padding = new Thickness(side, 0, side, 0);
         _titleColumns = draw.Columns!;
         _titleInner = draw.Inner;
         foreach (var column in draw.Columns!)
@@ -577,6 +625,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             sizes[box.Index] = new Size(box.Width, box.Height);
         }
 
+        Narrow(lay);
         Divide(lay);
         for (var i = 0; i < _views.Count; i++)
         {
@@ -610,6 +659,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         // [S-16639] An item a scroll brought in (or one this box holds and the measure's did not) is drawn here, and with
         // [S-17181] the ends held anew every item the card holds is measured again in its box before it is arranged.
         var late = Bring(_lay, even: true);
+        late |= Narrow(_lay);
         Divide(_lay);
         foreach (var box in boxes)
         {
@@ -629,7 +679,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             view.Arrange(new Rect(box.X, box.Y, box.Width, box.Height));
 
             // [S-1281] The rows near the foot fade while more are below, as the kit's lists do.
-            view.Opacity = down ? ListFade.Opacity(box.Y, box.Bottom, viewBottom, more) : 1;
+            view.Opacity = down && box.Index != boxes[0].Index ? ListFade.Opacity(box.Y, box.Bottom, viewBottom, more) : 1;
         }
 
         for (var i = 0; i < _views.Count; i++)
@@ -642,6 +692,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
             }
         }
 
+        // [S-20795] Titles with no room for a row under them leave to the rows.
+        _titles.Opacity = _lay.Header > 0 ? 1 : 0;
         _titles.Arrange(new Rect(0, 0, finalSize.Width, _lay.Header));
         _message.Arrange(_state is null ? default : new Rect(0, 0, finalSize.Width, finalSize.Height));
         ApplyRoom();
@@ -721,7 +773,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             return;
         }
 
-        var titled = _titles.Visibility == Visibility.Visible;
+        var titled = _titles.Visibility == Visibility.Visible && _lay.Header > 0;
         _titles.Margin = default;
         var box = titled ? null : _lay.Boxes.Where(b => b.Index < _views.Count && b.Y <= _lay.Header + LayoutMath.Tolerance).OrderByDescending(b => b.Right).Cast<ItemPlace?>().FirstOrDefault();
         var top = box is { } at ? _views[at.Index] : null;
@@ -735,6 +787,51 @@ public sealed partial class ItemList : Panel, IStatusRoom
         // [S-18676] A last column cut by the card's edge shows only what reaches it; a table under its titles: the titles' end.
         var before = top?.Room(_statusRoom, box is { } shown ? _arranged.Width - shown.X : double.PositiveInfinity);
         KitStatus.Before(this, titled ? TitlesRoom(_statusRoom) : before);
+    }
+
+    // ---- a narrow list ([S-20794]) ---------------------------------------------------------------
+
+    /// <summary>
+    /// The widest any row was since the list last changed its parts: a row scrolled in widens it, none narrows it again, so the rows
+    /// keep what they show while the list is read and walked.
+    /// </summary>
+    private RowWidths _widths;
+
+    private void Widen(ItemView view)
+    {
+        if (ItemDensities.IsRow(_style) && !_alone)
+        {
+            _widths = _widths.With(view.Widths());
+        }
+    }
+
+    /// <summary>Every row down to what the list's width keeps; whether one changed.</summary>
+    private bool Narrow(ItemLay lay)
+    {
+        if (_alone || lay.Boxes.Count == 0)
+        {
+            return false;
+        }
+
+        var width = lay.Boxes[0].Width;
+        var changed = false;
+        if (_style == ItemStyle.Table)
+        {
+            foreach (var view in _views)
+            {
+                view.Inset(FamilySpace.InsetAt(width));
+            }
+        }
+        else if (ItemDensities.IsRow(_style))
+        {
+            var keep = RowNarrow.Fit(width, _widths);
+            foreach (var box in lay.Boxes.Where(b => b.Index < _views.Count))
+            {
+                changed |= _views[box.Index].Narrow(keep, width);
+            }
+        }
+
+        return changed;
     }
 
     /// <summary>[S-20604] The room a lone row is laid in: its card's over the scale of the form it takes there.</summary>

@@ -422,7 +422,8 @@ public static class ItemLayout
                 (across, pitch) = (false, h);
                 break;
             case ItemStyle.Table:
-                header = titles ? h : 0;
+                // [S-20795] The titles leave to the rows where not one stands whole under them.
+                header = titles && height + LayoutMath.Tolerance >= 2 * h ? h : 0;
                 (across, columns, pitch) = (false, 1, h);
                 break;
             case ItemStyle.ColumnList or ItemStyle.DenseList:
@@ -440,6 +441,7 @@ public static class ItemLayout
         first = Math.Clamp(first, 0, lay.LastFirst);
 
         var boxes = new List<ItemPlace>();
+        var whole = style is ItemStyle.RowList or ItemStyle.Grid or ItemStyle.Table;
         for (var line = first; line < lines; line++)
         {
             var at = line - first;
@@ -450,6 +452,15 @@ public static class ItemLayout
             }
 
             var length = header + ItemSize.OnPixels((at * (pitch + g)) + pitch, raster) - start;
+
+            // [S-20795] A cell, a column and a table's row stand whole or not at all, but for the only one; a list's last row is cut
+            // ([S-14810]) unless only a sliver of it would show.
+            var shows = header + viewport - start + LayoutMath.Tolerance;
+            if (line > first && shows < (whole ? length - (grid.Pitch * ItemGrid.Slack) : length * ItemSize.Sliver))
+            {
+                break;
+            }
+
             for (var c = 0; c < columns; c++)
             {
                 var index = (line * columns) + c;

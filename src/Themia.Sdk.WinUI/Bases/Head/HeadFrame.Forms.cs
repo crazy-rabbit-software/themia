@@ -1,0 +1,212 @@
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Themia.App.Widgets;
+using Themia.Core.Geometry;
+using Themia.Core.Localization;
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
+using Themia.Sdk.WinUI.Items;
+
+namespace Themia.Sdk.WinUI.Bases.Head;
+
+/// <summary>
+/// [S-20791] [S-20793] What the frame draws in a card too small for its head and its body (<see cref="HeadForms"/>): the body alone,
+/// then the kind's headline, one lone item drawn by the row's own forms. A message in the body is shown in the whole card instead
+/// of the headline. A rolled-up widget, an open search and a rename keep the head.
+/// </summary>
+public sealed partial class HeadFrame
+{
+    /// <summary>A body nobody stated an item of (a page, a month): one thin row high, any width.</summary>
+    private static readonly HeadItem AnyBody = new(0, FamilyShape.Row1 + FamilySpace.LeastInset, Own: true);
+
+    private WidgetArea _card;
+    private WidgetArea _body;
+    private HeadForm _form;
+    private bool _alone;
+    private bool _up;
+    private Func<HeadItem>? _least;
+    private IWidgetHost? _host;
+    private ItemFace? _face;
+    private readonly HashSet<MessageView> _messages = [];
+
+    /// <summary>A card opening from its head glides through every height on the way: it keeps the head until it has landed.</summary>
+    private DispatcherQueueTimer? _opening;
+
+    /// <summary>Longer than the host glides a card (its page reveal).</summary>
+    private const double OpeningMs = 500;
+
+    /// <summary>
+    /// [S-20791] The room the body needs under a head, for a kind whose body is no list the frame knows, read at every size: a card
+    /// with less gives the head's room to the body. A body with smaller forms of its own says so (<see cref="HeadItem.Own"/>) and
+    /// is drawn at every size; for any other a card under it shows the headline, which needs the <paramref name="host"/>.
+    /// </summary>
+    public void Least(Func<HeadItem> item, IWidgetHost? host = null)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        (_least, _host) = (item, host ?? _host);
+    }
+
+    /// <summary>
+    /// [S-20793] The kind's own headline (the next meeting, today's temperature), read as the overview is told; null, or null
+    /// from it: the title with the overview's number.
+    /// </summary>
+    public Func<Item?>? Headline { get; set; }
+
+    /// <summary>[S-20793] A picture only the widget draws for the headline's lead (an app's icon).</summary>
+    public Func<ItemLead, double, FrameworkElement?>? HeadlineLead { get; set; }
+
+    /// <summary>
+    /// [S-20791] The body's slot changed without the card's: a row of another height was chosen, a message came or went. A list handed to
+    /// <see cref="Over(ItemList)"/> follows by itself; a kind that plans on the slot plans again.
+    /// </summary>
+    public Action<WidgetArea>? BodySized { get; set; }
+
+    /// <summary>[S-20790] A message came or went in the body.</summary>
+    void IHoldsMessage.Message(MessageView message, bool shown)
+    {
+        if (shown ? _messages.Add(message) : _messages.Remove(message))
+        {
+            Refit();
+        }
+    }
+
+    private double Raster => XamlRoot?.RasterizationScale ?? 1;
+
+    /// <summary>The card's whole height: the area begins one inset under the card's top edge, which the frame takes back.</summary>
+    private double CardHeight => _card.Height - Margin.Top;
+
+    /// <summary>The slot the head's form leaves to the body.</summary>
+    private WidgetArea Slot => HeadLayout.Body(_card, Raster, _form == HeadForm.Bar ? _place : HeadPlace.Hidden);
+
+    /// <summary>The form of the card as last sized.</summary>
+    private void Fit()
+    {
+        var keeps = !_card.IsMeasured || _up || _opening is not null || _config.RolledUp || Head.Searching || Head.Renaming;
+        _form = keeps ? HeadForm.Bar : HeadForms.Fit(
+            _card.Width,
+            CardHeight,
+            HeadLayout.Height(_card.Grid(Raster), _place),
+            Head.TitleRoom,
+            _least?.Invoke() ?? AnyBody);
+        Stand();
+    }
+
+    /// <summary>The form again for what changed in the card, its body told where its slot did.</summary>
+    private void Refit()
+    {
+        if (!_card.IsMeasured)
+        {
+            Stand();
+            return;
+        }
+
+        Fit();
+        if (Slot is var slot && slot != _body)
+        {
+            _body = slot;
+            if (BodySized is { } sized)
+            {
+                sized(slot);
+            }
+            else
+            {
+                _items?.Size(slot);
+            }
+        }
+    }
+
+    /// <summary>The head, the body and the headline shown or not, by the form, the head's place and the roll-up.</summary>
+    private void Stand()
+    {
+        var was = (Head.Visibility, Body.Visibility, _alone);
+        var bar = _place != HeadPlace.Hidden && _form == HeadForm.Bar;
+        _alone = _form == HeadForm.Headline && _host is not null && _messages.Count == 0;
+        Show(Head, bar);
+        Show(Body, !_alone && !_roll.BodyHidden);
+        if (_alone)
+        {
+            BuildHeadline();
+            DrawHeadline();
+            _face!.Size(_card);
+        }
+
+        if (_face is { } face)
+        {
+            Show(face, _alone);
+        }
+
+        GiveStatus();
+        if (was != (Head.Visibility, Body.Visibility, _alone))
+        {
+            GroundsChanged?.Invoke();
+        }
+    }
+
+    private static void Show(UIElement part, bool shown)
+    {
+        var visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+        if (part.Visibility != visibility)
+        {
+            part.Visibility = visibility;
+        }
+    }
+
+    private void Opening()
+    {
+        if (DispatcherQueue is not { } queue || _surface is not { IsPreview: false })
+        {
+            return;
+        }
+
+        _opening?.Stop();
+        _opening = queue.CreateTimer();
+        _opening.IsRepeating = false;
+        _opening.Interval = TimeSpan.FromMilliseconds(OpeningMs);
+        _opening.Tick += (_, _) => Landed();
+        _opening.Start();
+    }
+
+    private void Landed()
+    {
+        _opening?.Stop();
+        _opening = null;
+        Refit();
+    }
+
+    // ---- the headline ([S-20793]) ----------------------------------------------------------------------
+
+    private void BuildHeadline()
+    {
+        if (_face is not null)
+        {
+            return;
+        }
+
+        _face = new ItemFace(_host!);
+        _face.List.Margin = default;
+        _face.List.Arrangement = ItemStyle.ColumnList;
+        _face.List.Alone = true;
+        _face.List.Lead = (lead, side) => HeadlineLead?.Invoke(lead, side);
+        SetRowSpan(_face, 2);
+        Children.Add(_face);
+    }
+
+    /// <summary>[S-20793] What the kind's own <see cref="Headline"/> says is another, with no overview told again.</summary>
+    public void HeadlineChanged() => DrawHeadline();
+
+    /// <summary>The headline as the kind has it now; nothing while the card shows more than it.</summary>
+    private void DrawHeadline()
+    {
+        if (_alone && _face is { } face)
+        {
+            var item = Headline?.Invoke() ?? HeadlineItem.Of(Head.Title, Head.Told?.Glyph, Head.Told?.Number, Head.Told?.Words);
+            face.Show(item, new ItemDraw([], ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End], [], reading: item.End is { Kind: ItemEndKind.Reading })));
+        }
+    }
+}

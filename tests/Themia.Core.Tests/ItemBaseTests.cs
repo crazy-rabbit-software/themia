@@ -160,7 +160,7 @@ public sealed class ItemBaseTests
         var day = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar, ItemPart.Note], []);
         var lay = Lay(ItemStyle.RowList, 14, 200, 240, shape: day, cells: cells);
         Assert.True(lay.Across);
-        Assert.Equal(new[] { 0.0, 60.0, 120.0, 180.0 }, lay.Boxes.Select(b => b.X));
+        Assert.Equal(new[] { 0.0, 60.0, 120.0 }, lay.Boxes.Select(b => b.X));
         Assert.All(lay.Boxes, b => Assert.Equal((0.0, 60.0, 190.0), (b.Y, b.Width, b.Height)));
 
         // The forecast's column: the day, the 32 sky, the high, the standing bar, the low and the rain, 4 apart, the insets.
@@ -176,8 +176,8 @@ public sealed class ItemBaseTests
         var cells = new ItemCells(CellWidth: 80, CellHeight: 100);
         var lay = Lay(ItemStyle.Grid, 7, 250, 250, cells: cells);
         Assert.Equal((3, 3), (lay.Columns, lay.Lines));
-        Assert.Equal(new[] { 0.0, 80.0, 160.0, 0.0, 80.0, 160.0, 0.0 }, lay.Boxes.Select(b => b.X));
-        Assert.Equal(new[] { 0.0, 0.0, 0.0, 100.0, 100.0, 100.0, 200.0 }, lay.Boxes.Select(b => b.Y));
+        Assert.Equal(new[] { 0.0, 80.0, 160.0, 0.0, 80.0, 160.0 }, lay.Boxes.Select(b => b.X));
+        Assert.Equal(new[] { 0.0, 0.0, 0.0, 100.0, 100.0, 100.0 }, lay.Boxes.Select(b => b.Y));
 
         // Transparent, a block between the cards both ways; fewer columns where it takes their room.
         var gapped = Lay(ItemStyle.Grid, 4, 250, 250, WidgetGround.Transparent, cells: cells);

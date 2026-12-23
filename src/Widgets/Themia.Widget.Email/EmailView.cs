@@ -71,6 +71,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
         _frame.Head.PickFirst = () => kit.List.Point(0);
         _frame.Titled(static () => EmailStr.WidgetsA_Catalog_Mail_Label.Text(), () => _config.Title, title => _config.Title = title);
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.BodySized = _binding.Size;
         _frame.Over(kit.List);
         _frame.Message(_binding.State);
         Children.Add(_frame);
