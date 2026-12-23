@@ -73,17 +73,14 @@ public readonly record struct DayCell(DayCellForm Form, double Number, double Le
 /// </summary>
 public static class CalendarForms
 {
-    /// <summary>[S-20820] The least hours a timeline is worth: under it no day's course shows.</summary>
-    public const int LeastHours = 3;
+    /// <summary>[S-20839] The least hours a day's timeline is worth: half a working day; under it the next events say more.</summary>
+    public const int LeastHours = 5;
 
     /// <summary>[S-20824] A day's column of the week's hours is never narrower: an event's block holds about five letters of its name.</summary>
     public const double LeastDay = 52;
 
     /// <summary>[S-20829] The narrowest a row says an event's name and its time beside it; narrower, its cells (<see cref="EventCells"/>).</summary>
     public const double TimedRowWidth = 170;
-
-    /// <summary>[S-20820] Rows of events are a list from three on; under them the next events say more than the day's first.</summary>
-    public const int LeastRows = 3;
 
     /// <summary>[S-20824] The hour labels' column in a narrow week: "07".</summary>
     public const double NarrowGutter = FamilySpace.Inset + 24;
@@ -100,79 +97,89 @@ public static class CalendarForms
     /// <summary>[S-20828] The lowest card seven days stand under each other in, each number whole, and the narrowest.</summary>
     public static double LeastWeekHeight => 7 * MonthLayouts.LeastCellHeight;
 
+    /// <summary>[S-20828] A week's day as narrow as it stands beside the mark of a failed sync: its two figures, a pixel more at either side.</summary>
+    private const double TightDay = 13;
+
+    /// <summary>
+    /// [S-20839] What the body of <paramref name="config"/>'s kind needs under a head: as much as it takes to show no less than it
+    /// showed without one. A list, the strip and the week's strip from a new card's height up; a month with its dots; a day's
+    /// timeline with its band and its least hours. A head too narrow for its widest title <paramref name="title"/> (beside the mark
+    /// of a failed sync, <paramref name="marked"/>) has none.
+    /// </summary>
+    public static HeadItem Need(CalendarKindConfig config, double title, bool marked = false)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var squares = CalendarSizing.YearCell(CalendarSizing.Year(numbers: false));
+        var hour = ItemSize.Optimal(CalendarSizing.Hour, ItemGrid.Default());
+        var (across, down) = config switch
+        {
+            CalendarYearConfig => (squares.Width, squares.Height),
+            CalendarAgendaConfig or CalendarDayConfig { Lists: true } => (EventCells.CellWidth, CalendarSizing.BodySizing(config).Natural.Height),
+            CalendarDayConfig => (LeastHoursWidth, CalendarSizing.DayOver + (LeastHours * hour)),
+            CalendarStripConfig or CalendarWeekConfig => (EventCells.CellWidth, CalendarSizing.StripNatural),
+            _ => (LeastWeek, MonthLayouts.LeastHeadedMonth),
+        };
+        var mark = marked && config is not CalendarYearConfig ? HeadMark : 0;
+        return new HeadItem(Math.Max(across, HeadWidth(title * TitleShare, buttons: 0) + mark), down, Own: true);
+    }
+
+    /// <summary>What a head keeps free for the mark of a failed sync: its glyph and the family's 8 and 4.</summary>
+    private const double HeadMark = FamilyShape.Icon + FamilySpace.S2 + FamilySpace.S1;
+
+    /// <summary>
+    /// [S-20839] Whether a strip's chosen day stands in rows under it: from a new strip's height and a row's width. A week wide enough
+    /// for its hours keeps the cells until they come, which say the same events.
+    /// </summary>
+    public static bool StripRows(CalendarKindConfig config, double width, double height)
+        => width >= TimedRowWidth && height + LayoutMath.Tolerance >= Full(config)
+            && !(config is CalendarWeekConfig && width + LayoutMath.Tolerance >= LeastWeekHours);
+
+    /// <summary>[S-20839] The height from which the kind stands as in a new card: its body's need, under its head where it has one.</summary>
+    public static double Full(CalendarKindConfig config) => Need(config, 0).Height + (config.Head.Place == HeadPlace.Hidden ? 0 : HeadLayout.NaturalBand);
+
     /// <summary>
     /// [S-20820] The form of <paramref name="config"/>'s kind in a card of <paramref name="width"/> by <paramref name="height"/>,
-    /// its head's widest title <paramref name="title"/> wide (<see cref="WidestTitle"/>).
+    /// its head's widest title <paramref name="title"/> wide (<see cref="WidestTitle"/>), its last sync failed or not.
     /// </summary>
-    public static CalendarShape Of(CalendarKindConfig config, double width, double height, double title)
+    public static CalendarShape Of(CalendarKindConfig config, double width, double height, double title, bool marked = false)
     {
         ArgumentNullException.ThrowIfNull(config);
         var head = config.Head.Place == HeadPlace.Hidden ? 0 : HeadLayout.NaturalBand;
-        var row = ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default());
-        var listed = width < TimedRowWidth ? CalendarFaceKind.Cells : CalendarFaceKind.Rows;
+        var full = height + LayoutMath.Tolerance >= Full(config);
+        var hour = ItemSize.Optimal(CalendarSizing.Hour, ItemGrid.Default());
         var kind = config switch
         {
             CalendarYearConfig => CalendarFaceKind.Year,
-            CalendarAgendaConfig => listed,
-            CalendarDayConfig { Lists: true } => listed,
-            CalendarDayConfig => width < LeastHoursWidth ? CalendarFaceKind.Cells : CalendarFaceKind.Hours,
+            CalendarAgendaConfig or CalendarDayConfig { Lists: true } => full && width >= TimedRowWidth ? CalendarFaceKind.Rows : CalendarFaceKind.Cells,
+            CalendarDayConfig => width >= LeastHoursWidth && height + LayoutMath.Tolerance >= LeastHours * hour ? CalendarFaceKind.Hours : CalendarFaceKind.Cells,
             CalendarStripConfig => CalendarFaceKind.Strip,
             CalendarWeekConfig => WeekFace(width, height, head),
             _ => CalendarFaceKind.Month,
         };
+        var (arrows, search) = HeadButtons(width - (marked ? HeadMark : 0), title);
+        if (HeadForms.Fit(width, height, head, title * TitleShare, Need(config, title, marked)) == HeadForm.Bar)
+        {
+            return new CalendarShape(CalendarForm.Headed, kind, arrows, search);
+        }
 
-        // The least card of the kind's face without its head: across and down.
-        var lines = config is CalendarAgendaConfig agenda ? Math.Clamp(agenda.Lines, 1, 2) : 1;
-        var rows = ItemSize.Optimal(FamilyShape.RowHeight(lines), ItemGrid.Default());
+        // [S-20839] Without a head: the least card of the kind's face, across and down; the events' cells are the headline.
         var squares = CalendarSizing.YearCell(CalendarSizing.Year(numbers: false));
         var (across, down) = kind switch
         {
             CalendarFaceKind.Month => (LeastWeek, MonthLayouts.LeastMonth),
             CalendarFaceKind.Year => (squares.Width, squares.Height),
-            CalendarFaceKind.Rows => (TimedRowWidth, row + ((LeastRows - 1) * rows)),
-            CalendarFaceKind.Cells => (0, LeastRows * row),
-            CalendarFaceKind.Hours => (LeastHoursWidth, LeastHours * row),
             CalendarFaceKind.Strip => (LeastWeek, CalendarSizing.LeastStrip),
-            _ => (LeastWeekHours, CalendarSizing.WeekHoursOver + (LeastHours * row)),
+            _ => (0, 0),
         };
-
-        // Under a head a month keeps its weekday letters and its numbers' size, a strip its whole band: they are never the
-        // price of a title.
-        var under = kind switch
-        {
-            CalendarFaceKind.Month => MonthLayouts.LeastHeadedMonth,
-            CalendarFaceKind.Strip => CalendarSizing.StripBand(ItemGrid.Default()),
-            _ => down,
-        };
-        var forms = new List<CalendarForm>(5);
-        var needs = new List<FormNeed>(5);
-        void Add(CalendarForm form, FormNeed need)
-        {
-            forms.Add(form);
-            needs.Add(need);
-        }
-
-        if (head > 0)
-        {
-            Add(CalendarForm.Headed, Least(4, Math.Max(across, HeadWidth(title, buttons: 0)), head + under));
-        }
-
-        // Without a head the cells are the headline: the next events, as many as stand.
-        if (head == 0 || kind != CalendarFaceKind.Cells)
-        {
-            Add(head > 0 ? CalendarForm.Bare : CalendarForm.Headed, Least(3, across, down));
-        }
-
-        if (kind is CalendarFaceKind.Month or CalendarFaceKind.Strip or CalendarFaceKind.Week or CalendarFaceKind.Year)
-        {
-            Add(CalendarForm.WeekRow, Least(2, LeastWeek, MonthLayouts.LeastCellHeight + FamilySpace.S2));
-            Add(CalendarForm.WeekColumn, Least(1, MonthLayouts.LeastCellWidth, LeastWeekHeight));
-        }
-
-        Add(CalendarForm.Headline, new FormNeed(0, 0, 0, 0));
-        var form = forms[FormFit.Fit(needs, width, height).Index];
-        var (arrows, search) = HeadButtons(width, title);
-        return new CalendarShape(form, kind, arrows, search);
+        var week = kind is CalendarFaceKind.Month or CalendarFaceKind.Strip or CalendarFaceKind.Week or CalendarFaceKind.Year;
+        (CalendarForm Form, FormNeed Need)[] forms =
+        [
+            .. kind == CalendarFaceKind.Cells ? ((CalendarForm, FormNeed)[])[] : [(CalendarForm.Bare, Least(3, across, down))],
+            .. week ? [(CalendarForm.WeekRow, Least(2, LeastWeek, MonthLayouts.LeastCellHeight + FamilySpace.S2)), (CalendarForm.WeekColumn, Least(1, MonthLayouts.LeastCellWidth, LeastWeekHeight))]
+                : ((CalendarForm, FormNeed)[])[],
+            (CalendarForm.Headline, new FormNeed(0, 0, 0, 0)),
+        ];
+        return new CalendarShape(forms[FormFit.Fit([.. forms.Select(f => f.Need)], width, height).Index].Form, kind, arrows, search);
     }
 
     /// <summary>
@@ -199,16 +206,16 @@ public static class CalendarForms
     // ---- the week ([S-20824]) ----------------------------------------------------------------------------
 
     /// <summary>The narrowest week of hours: its seven days, or a wider card would show fewer of them than a narrower one.</summary>
-    private static double LeastWeekHours => NarrowGutter + (CalendarSizing.WeekDays * LeastDay);
+    public static double LeastWeekHours => NarrowGutter + (CalendarSizing.WeekDays * LeastDay);
 
     /// <summary>
-    /// The week's face: its hours where they hold its seven days and three hours under the head, else its strip (every day's
-    /// marks over the chosen day's rows or hours).
+    /// [S-20824] [S-20839] The week's face: its hours where they hold its seven days and, under the head, as many hours as a new
+    /// card's, or the strip under it said more of the day; else its strip (every day's marks over the chosen day's rows or hours).
     /// </summary>
     private static CalendarFaceKind WeekFace(double width, double height, double head)
     {
-        var hours = Least(1, LeastWeekHours, head + CalendarSizing.WeekHoursOver + (LeastHours * ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default())));
-        return FormFit.Fit([hours, new FormNeed(0, 0, 0, 0)], width, height).Index == 0 ? CalendarFaceKind.Week : CalendarFaceKind.Strip;
+        var hours = head + CalendarSizing.WeekHoursOver + (CalendarSizing.WeekNaturalHours * ItemSize.Optimal(CalendarSizing.Hour, ItemGrid.Default()));
+        return width + LayoutMath.Tolerance >= LeastWeekHours && height + LayoutMath.Tolerance >= hours ? CalendarFaceKind.Week : CalendarFaceKind.Strip;
     }
 
     /// <summary>[S-20824] The hour labels' column in a week <paramref name="width"/> wide: the long "07:00" where seven days still fit beside it.</summary>
@@ -238,13 +245,19 @@ public static class CalendarForms
     /// <summary>The size of <see cref="SmallWords"/>, over the text floor (9).</summary>
     public const double SmallSize = 10.5;
 
+    /// <summary>[S-20934] The words of one of several events at once in a narrow week, at the text floor, and the narrowest they are drawn in: three letters.</summary>
+    public static TypeStep LeastWords => FamilyType.Caption with { FontSize = ScaleFloor.Text, LineHeight = LineOf(ScaleFloor.Text) };
+
+    /// <summary>The room of three letters at the text floor and what cuts them.</summary>
+    public const double LeastLetters = 22;
+
     /// <summary>The width of a day's two figures, <paramref name="size"/> large, in their pill.</summary>
     public static double FiguresOf(double size) => (2 * MonthLayouts.FigureAdvance * size) + FamilySpace.S1;
 
     /// <summary>The room a line of dots takes beside a number: three, 4 apart.</summary>
     public static double DotsBeside => (3 * CalendarFit.Dot) + (2 * FamilySpace.S1);
 
-    private static readonly DayCellForm[] CellForms = [DayCellForm.Marked, DayCellForm.Line, DayCellForm.Marked, DayCellForm.Beside, DayCellForm.Named, DayCellForm.Number];
+    private static readonly DayCellForm[] CellForms = [DayCellForm.Marked, DayCellForm.Line, DayCellForm.Marked, DayCellForm.Line, DayCellForm.Beside, DayCellForm.Named, DayCellForm.Number];
 
     /// <summary>
     /// [S-20821] A day in a cell of <paramref name="width"/> by <paramref name="height"/>, its number at most
@@ -259,20 +272,23 @@ public static class CalendarForms
         var named = CellEdges + LineOf(ScaleFloor.Text) + LineOf(NamedNumber);
         FormNeed[] needs =
         [
-            Least(5, least, CellEdges + MonthLayouts.DotRoom + LineOf(MostNumber) + LineOf(FamilyType.Caption.FontSize)),
-            Least(4, (InitialsEms * FamilyType.Caption.FontSize) + FiguresOf(MostNumber) + DotsBeside + (3 * FamilySpace.S1), low),
-            Least(3, least, named + MonthLayouts.DotRoom),
+            Least(6, least, CellEdges + MonthLayouts.DotRoom + LineOf(MostNumber) + LineOf(FamilyType.Caption.FontSize)),
+            Least(5, (InitialsEms * FamilyType.Caption.FontSize) + FiguresOf(MostNumber) + DotsBeside + (3 * FamilySpace.S1), low),
+            Least(4, least, named + MonthLayouts.DotRoom),
+            Least(3, ScaleFloor.Text + FiguresOf(NamedNumber) + DotsBeside + (3 * FamilySpace.S1), low),
             Least(2, letters + FiguresOf(NamedNumber) + (2 * FamilySpace.S1), low),
             Least(1, least, named),
             new(0, 0, 0, 0),
         ];
-        var form = CellForms[FormFit.Fit(needs, width, height).Index];
+        var fit = FormFit.Fit(needs, width, height).Index;
+        var form = CellForms[fit];
         var across = (width - FamilySpace.S1) / (2 * MonthLayouts.FigureAdvance);
         var alone = (height - 1) / LineOf(1);
         var number = form switch
         {
             DayCellForm.Marked => Math.Min(Over(height - CellEdges - MonthLayouts.DotRoom), across),
             DayCellForm.Named => Math.Min(Math.Min(Over(height - CellEdges), NamedNumber), across),
+            DayCellForm.Line when fit > 1 => Math.Min(NamedNumber, alone),
             DayCellForm.Line => Math.Min(Math.Min(MostNumber, alone), (width - DotsBeside - (4 * FamilySpace.S1)) / ((InitialsEms * FamilyType.Caption.FontSize / MostNumber) + (2 * MonthLayouts.FigureAdvance))),
             DayCellForm.Beside => Math.Min(NamedNumber, alone),
             _ => Math.Min(Math.Min(NamedNumber, alone), across),
@@ -298,8 +314,26 @@ public static class CalendarForms
     {
         const double Low = 40;
         const double Narrow = 56;
-        var end = form == CalendarForm.WeekRow ? width - MarkRoom >= LeastWeek : height < Low || width >= 100;
+        var end = form == CalendarForm.WeekRow ? width - MarkRoom >= TightWeek : height < Low || width >= 100;
         return height < Low ? (width >= Narrow ? MarkRoom : 0, 0) : end ? (MarkRoom, 0) : (0, MarkRoom);
+    }
+
+    /// <summary>The narrowest seven days stand in beside the mark of a failed sync.</summary>
+    public const double TightWeek = 7 * TightDay;
+
+    /// <summary>
+    /// [S-20930] The mark's own room on a face without a head: at its end, or over it where that would cost the face its width;
+    /// null where the face stands beside neither (it is a smaller form then).
+    /// </summary>
+    public static (double End, double Top)? MarkBeside(CalendarFaceKind face, double width, double height)
+    {
+        var (across, down) = face switch
+        {
+            CalendarFaceKind.Month => (TightWeek, MonthLayouts.LeastMonth),
+            CalendarFaceKind.Strip => (TightWeek, CalendarSizing.LeastStrip),
+            _ => (0, 0),
+        };
+        return width - MarkRoom + LayoutMath.Tolerance >= across ? (MarkRoom, 0) : height - MarkRoom + LayoutMath.Tolerance >= down ? (0, MarkRoom) : null;
     }
 
     // ---- the head's title ([S-20823]) ----------------------------------------------------------------------

@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -44,7 +45,8 @@ public sealed class CalendarFormsTests
     [InlineData(100, 90, CalendarForm.Bare)]
     [InlineData(300, 100, CalendarForm.Bare)]
     [InlineData(240, 120, CalendarForm.Bare)]
-    [InlineData(300, 146, CalendarForm.Headed)]
+    [InlineData(300, 180, CalendarForm.Bare)]
+    [InlineData(300, 190, CalendarForm.Headed)]
     [InlineData(160, 60, CalendarForm.WeekRow)]
     [InlineData(600, 20, CalendarForm.WeekRow)]
     [InlineData(30, 400, CalendarForm.WeekColumn)]
@@ -96,7 +98,7 @@ public sealed class CalendarFormsTests
     public void S20824_a_week_is_its_strip_until_its_hours_hold_all_seven_days()
     {
         Assert.Equal(CalendarFaceKind.Week, Of(new CalendarWeekConfig(), 400, 400).Face);
-        Assert.All(new[] { (120, 240), (200, 160), (240, 180), (300, 200), (200, 800), (399, 800), (400, 130) }, box => Assert.Equal(CalendarFaceKind.Strip, Of(new CalendarWeekConfig(), box.Item1, box.Item2).Face));
+        Assert.All(new[] { (120, 240), (200, 160), (240, 180), (300, 200), (200, 800), (399, 800), (400, 200), (400, 269) }, box => Assert.Equal(CalendarFaceKind.Strip, Of(new CalendarWeekConfig(), box.Item1, box.Item2).Face));
         for (var width = 400; width < 900; width++)
         {
             Assert.True(CalendarForms.WeekGutter(width) + (7 * CalendarForms.LeastDay) <= width + LayoutMath.Tolerance);
@@ -110,7 +112,7 @@ public sealed class CalendarFormsTests
     [InlineData(600.0 / 7, 20, DayCellForm.Line)]
     [InlineData(200.0 / 7, 20, DayCellForm.Number)]
     [InlineData(30, 400.0 / 7, DayCellForm.Marked)]
-    [InlineData(60, 160.0 / 7, DayCellForm.Beside)]
+    [InlineData(60, 160.0 / 7, DayCellForm.Line)]
     [InlineData(20, 20, DayCellForm.Number)]
     [InlineData(40, 20, DayCellForm.Beside)]
     [InlineData(80, 20, DayCellForm.Line)]
@@ -210,16 +212,18 @@ public sealed class CalendarFormsTests
         Assert.Empty(Coming());
     }
 
-    private static IReadOnlyList<EventPlace> Cells(double width, double height, int events = 5) => EventCells.Plan(width, height, [.. Enumerable.Repeat((2.6, 9.0), events)]);
+    private static IReadOnlyList<EventPlace> Cells(double width, double height, int events = 5) => EventCells.Plan(width, height, [.. Enumerable.Repeat(new EventEms(2.6, 2.6, 9.0), events)]);
 
     [Theory]
     [InlineData(40, 20, 1, EventCellForm.Time)]
     [InlineData(80, 20, 1, EventCellForm.Time)]
     [InlineData(100, 30, 1, EventCellForm.Beside)]
     [InlineData(60, 60, 1, EventCellForm.Stacked)]
-    [InlineData(60, 160, 2, EventCellForm.Stacked)]
+    [InlineData(40, 40, 1, EventCellForm.Time)]
+    [InlineData(110, 100, 2, EventCellForm.Stacked)]
+    [InlineData(60, 160, 4, EventCellForm.Stacked)]
     [InlineData(30, 400, 5, EventCellForm.Time)]
-    [InlineData(600, 20, 4, EventCellForm.Beside)]
+    [InlineData(600, 20, 3, EventCellForm.Beside)]
     [InlineData(600, 60, 5, EventCellForm.Beside)]
     [InlineData(160, 60, 2, EventCellForm.Beside)]
     public void S20826_the_events_a_room_holds(double width, double height, int shown, EventCellForm form)
@@ -239,6 +243,7 @@ public sealed class CalendarFormsTests
             {
                 var places = Cells(width, height);
                 Assert.True(Cells(width, height + 10).Count >= places.Count, $"{width} x {height} taller");
+                Assert.True(Cells(width + 5, height).Count >= places.Count, $"{width} x {height} wider");
                 Assert.All(places, p =>
                 {
                     Assert.True(p.TimeSize >= ScaleFloor.Text && p.Y >= -0.01 && p.Y + p.Height <= height + 0.01 && p.X + p.Width <= width + 0.01, $"{width} x {height}: {p}");
@@ -252,6 +257,146 @@ public sealed class CalendarFormsTests
         }
     }
 
+    // ---- growing ([S-20839]) ---------------------------------------------------------------------------------
+
+    /// <summary>A day like the sample's: a birthday's worth of an all-day event, one over, four to come, and two more days.</summary>
+    private static readonly CalendarEvent[] Days =
+    [
+        At("Fair", Today, 0, allDay: true), At("Standup", Today, 9), At("Review", Today, 11), At("Lunch", Today, 12), At("One", Today, 14), At("Budget", Today, 16),
+        At("Standup 2", Today.AddDays(1), 9), At("Call", Today.AddDays(1), 14), At("Release", Today.AddDays(1), 15), At("Retro", Today.AddDays(2), 15), At("Trip", Today.AddDays(3), 0, allDay: true),
+    ];
+
+    /// <summary>The events still to come that a card says, by the same steps the view takes.</summary>
+    private static HashSet<string> Said(CalendarKindConfig config, double width, double height)
+    {
+        var zone = TimeZoneInfo.Local;
+        IReadOnlyList<(DateOnly, IReadOnlyList<DayItem>)> days = config is CalendarAgendaConfig
+            ? CalendarRules.Agenda(Days, [], Today, Today.AddDays(13), zone, 50, Now)
+            : [(Today, CalendarRules.DayItems(Days, [], Today, zone))];
+        var shape = Of(config, width, height);
+        var room = height - (shape.Form == CalendarForm.Headed ? HeadLayout.NaturalBand : 0);
+        var strip = shape.Face == CalendarFaceKind.Strip;
+        if (strip && shape.Form > CalendarForm.Bare)
+        {
+            return [];
+        }
+
+        IEnumerable<DayItem> said;
+        if (shape.Face is CalendarFaceKind.Rows or CalendarFaceKind.Hours || (strip && CalendarForms.StripRows(config, width, height)))
+        {
+            said = CalendarShown.Listed(config, width, height, days, Today, Now).Select(i => i.Item);
+        }
+        else if (shape.Face == CalendarFaceKind.Week)
+        {
+            // The week's hours: today's among them, its all-day events in the band.
+            var hours = CalendarSizing.DayHours(room - CalendarSizing.WeekHoursOver, ItemGrid.Default());
+            var window = CalendarFit.HoursOf(hours.Shown, hours.Pitch, 9, 17, 11);
+            said = days[0].Item2.Where(i => i.Event!.AllDay || CalendarFit.Place(i.Event.Start, i.Event.End, Today, zone, window) is not null);
+        }
+        else
+        {
+            var under = strip ? room - CalendarSizing.StripIn(room, ItemGrid.Default()).Band : room;
+            var words = CalendarShown.Words(config, width, height, days, Today, Now, Locale.En);
+            said = CalendarShown.Cells(width, under, words).Select(c => c.Words.Item);
+        }
+
+        return [.. said.Where(i => !EventCells.Over(i, Now)).Select(i => i.Event!.Subject)];
+    }
+
+    [Fact]
+    public void S20839_an_event_a_card_says_is_still_there_wider_taller_and_both()
+    {
+        CalendarKindConfig[] kinds = [new CalendarAgendaConfig(), new CalendarAgendaConfig { Lines = 2 }, new CalendarDayConfig(), new CalendarDayConfig { Style = DayStyle.Timeline }, new CalendarStripConfig(), new CalendarWeekConfig()];
+        foreach (var config in kinds)
+        {
+            var said = new Dictionary<(int, int), HashSet<string>>();
+            HashSet<string> At(int width, int height) => said.TryGetValue((width, height), out var held) ? held : said[(width, height)] = Said(config, width, height);
+            for (var width = 20; width <= 900; width += 10)
+            {
+                for (var height = 20; height <= 500; height += 10)
+                {
+                    foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10), (width + 10, height + 10) })
+                    {
+                        Assert.True(At(w, h).IsSupersetOf(At(width, height)), $"{config.GetType().Name} {width} x {height}: {string.Join(", ", At(width, height))}; {w} x {h}: {string.Join(", ", At(w, h))}");
+                    }
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(160, 80, 3)]
+    [InlineData(200, 100, 4)]
+    [InlineData(240, 120, 5)]
+    [InlineData(280, 140, 5)]
+    [InlineData(300, 210, 5)]
+    public void S20839_the_agenda_from_a_small_card_to_a_new_one(double width, double height, int events)
+        => Assert.Equal(events, Said(new CalendarAgendaConfig(), width, height).Count);
+
+    [Fact]
+    public void S20839_a_months_dots_and_weekdays_never_leave_as_its_title_comes()
+    {
+        foreach (var events in new[] { false, true })
+        {
+            var config = new CalendarWidgetConfig { Style = events ? MonthStyle.Events : MonthStyle.Month };
+            MonthLayout At(double width, double height)
+            {
+                var headed = Of(config, width, height).Form == CalendarForm.Headed;
+                return MonthLayouts.Plan(width, height - (headed ? HeadLayout.NaturalBand : 0), 0, ItemGrid.Default(), 3, 5, events);
+            }
+
+            for (var width = 110; width <= 800; width += 10)
+            {
+                for (var height = 100; height <= 500; height += 10)
+                {
+                    var small = At(width, height);
+                    foreach (var large in new[] { At(width + 10, height), At(width, height + 10), At(width + 10, height + 10) })
+                    {
+                        Assert.True(large.KeepsDots || large.Face == MonthFace.Chips || !small.KeepsDots, $"{width} x {height}: dots gone");
+                        Assert.True(large.HeaderHeight > 0 || small.HeaderHeight <= 0, $"{width} x {height}: weekdays gone");
+                        Assert.Equal(CalendarSizing.MonthWeeks, large.Rows);
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S20839_a_day_whose_next_event_is_past_the_lists_foot_leaves_out_what_is_over()
+    {
+        var items = CalendarRules.DayItems(Days, [], Today, TimeZoneInfo.Local);
+        string[] Rows(int held, DateTimeOffset now, bool always = false) => [.. EventCells.Rows(items, held, always, now).Take(held).Select(i => i.Event!.Subject)];
+
+        // The next one is the third row: as it always was. Later in the day it is not among three.
+        Assert.Equal(["Fair", "Standup", "Review"], Rows(3, Now));
+        Assert.Equal(["Fair", "One", "Budget"], Rows(3, Now.AddHours(3)));
+        Assert.Equal(["Fair", "Review", "Lunch"], Rows(3, Now, always: true));
+        Assert.Equal(6, Rows(6, Now, always: true).Length);
+    }
+
+    [Fact]
+    public void S20930_the_mark_of_a_failed_sync_has_its_own_room_or_the_face_gives_way()
+    {
+        Assert.Equal((CalendarForms.MarkRoom, 0.0), CalendarForms.MarkBeside(CalendarFaceKind.Month, 110, 80));
+        Assert.Equal((0.0, CalendarForms.MarkRoom), CalendarForms.MarkBeside(CalendarFaceKind.Month, 100, 100));
+        Assert.Null(CalendarForms.MarkBeside(CalendarFaceKind.Month, 100, 80));
+        Assert.Equal((CalendarForms.MarkRoom, 0.0), CalendarForms.MarkBeside(CalendarFaceKind.Hours, 110, 150));
+
+        // Under a head the title is whole beside it, or the head leaves.
+        var least = CalendarForms.Need(new CalendarWidgetConfig(), Title).Width;
+        Assert.Equal(CalendarForm.Headed, CalendarForms.Of(new CalendarWidgetConfig(), least, 300, Title).Form);
+        Assert.Equal(CalendarForm.Bare, CalendarForms.Of(new CalendarWidgetConfig(), least, 300, Title, marked: true).Form);
+        Assert.Equal(CalendarForm.Headed, CalendarForms.Of(new CalendarWidgetConfig(), least + 28, 300, Title, marked: true).Form);
+    }
+
+    [Fact]
+    public void S20932_no_column_is_cut_while_another_has_room_to_spare()
+    {
+        Assert.Equal([110.0, 90, 100], ColumnShares.Of([100, 80, 90], 300));
+        Assert.Equal([80.0, 110, 110], ColumnShares.Of([80, 200, 150], 300));
+        Assert.Equal([100.0, 100, 100], ColumnShares.Of([200, 200, 200], 300));
+    }
+
     // ---- the strip and the lists ([S-20833], [S-20834]) -----------------------------------------------------
 
     [Fact]
@@ -259,9 +404,10 @@ public sealed class CalendarFormsTests
     {
         var grid = ItemGrid.Default();
         Assert.Equal((100.0, 12.0), CalendarSizing.StripIn(190, grid));
-        Assert.Equal((100.0, 12.0), CalendarSizing.StripIn(118, grid));
+        Assert.Equal((100.0, 12.0), CalendarSizing.StripIn(128, grid));
+        Assert.Equal(92, CalendarSizing.StripIn(120, grid).Band, 6);
         Assert.Equal(110, CalendarSizing.StripIn(110, grid).Band);
-        for (var height = Math.Ceiling(CalendarSizing.LeastStrip); height < 118; height++)
+        for (var height = Math.Ceiling(CalendarSizing.LeastStrip); height < 130; height++)
         {
             var (band, top) = CalendarSizing.StripIn(height, grid);
             var marks = height >= CalendarSizing.CountedStrip ? CalendarFit.WeekMarks + 1 : CalendarFit.WeekMarks;

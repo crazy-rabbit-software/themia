@@ -295,8 +295,11 @@ public static class CalendarSizing
     /// <summary>[S-20833] The lowest strip that says how many more a day has under its marks.</summary>
     public static double CountedStrip => Strip + FamilySpace.S1;
 
-    /// <summary>[S-20833] The least height under the strip that one line of the chosen day's next event stands in.</summary>
-    public const double StripLine = 18;
+    /// <summary>[S-20833] The least height under the strip that one line of the chosen day's next event stands in, as far from the foot as the head is from the top.</summary>
+    public const double StripLine = 28;
+
+    /// <summary>[S-20839] A new strip's height beside its head: its band and its chosen day's rows.</summary>
+    public static double StripNatural => WeekRowsOver + (NaturalStripRows * ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default()));
 
     /// <summary>
     /// [S-20833] The strip's band in a card <paramref name="height"/> tall (<see cref="StripBand"/> where that and a line under it
@@ -310,13 +313,20 @@ public static class CalendarSizing
             return (whole, FamilySpace.Inset);
         }
 
+        // The inset over the heads gives the line its room before the line leaves.
+        if (height + LayoutMath.Tolerance >= CountedStrip + StripLine)
+        {
+            var band = height - StripLine;
+            return (band, FamilySpace.Inset * (band - Strip) / (whole - Strip));
+        }
+
         var held = height + LayoutMath.Tolerance >= CountedStrip ? Strip : LeastStrip - FamilySpace.S1;
         return (height, Math.Clamp((height - held) / 2, FamilySpace.S1 / 2, FamilySpace.Inset + FamilySpace.S1));
     }
 
     /// <summary>
     /// [S-20834] The room of a list whose <paramref name="lines"/> lines, <paramref name="pitch"/> each, run past it, without the
-    /// sliver of a last line of which less than a third would show: that little stays free at the foot.
+    /// sliver of a last line (<see cref="ItemSize.IsSliver"/>): that little stays free at the foot.
     /// </summary>
     public static double Unslivered(double room, double pitch, int lines)
     {
@@ -326,7 +336,7 @@ public static class CalendarSizing
         }
 
         var over = room % pitch;
-        return over <= (pitch / 3) + LayoutMath.Tolerance && room > pitch ? room - over : room;
+        return ItemSize.IsSliver(over, pitch) && room > pitch ? room - over : room;
     }
 
     /// <summary>[S-11545] The day strip's height over the chosen day's rows: its band on the default grid (100).</summary>
@@ -410,11 +420,11 @@ public static class CalendarSizing
     public static WidgetSizing Sizing(CalendarKindConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return HeadLayout.Over(Body(config), config.Head);
+        return HeadLayout.Over(BodySizing(config), config.Head);
     }
 
     /// <summary>The kind's own sizing, its head aside.</summary>
-    private static WidgetSizing Body(CalendarKindConfig config) => config switch
+    public static WidgetSizing BodySizing(CalendarKindConfig config) => config switch
     {
         CalendarAgendaConfig agenda => AgendaSizing(agenda),
         CalendarYearConfig year => YearSizing(year.DrawsNumbers),

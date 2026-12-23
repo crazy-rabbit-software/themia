@@ -73,11 +73,11 @@ public static class MonthLayouts
     /// <summary>[S-20822] The lowest a month under its weekday letters is.</summary>
     public static double LeastNamedMonth => FamilyType.Caption.LineHeight + LeastMonth;
 
-    /// <summary>[S-20822] The lowest a month under a head is: its numbers as large as they were without one.</summary>
-    public static double LeastHeadedMonth => CalendarSizing.MonthOver + (CalendarSizing.MonthWeeks * FamilyType.Caption.LineHeight);
+    /// <summary>[S-20839] The lowest a month under a head is: with every day's dots, which it had without one.</summary>
+    public static double LeastHeadedMonth => CalendarSizing.MonthOver + LeastDotWeeks;
 
-    /// <summary>[S-20822] The weeks an events month shows at least; under them it is the whole month without its events' lines.</summary>
-    public const int LeastEventWeeks = 3;
+    /// <summary>[S-20822] [S-20839] An events month shows its six weeks as the dots month does; with no room for a line in each it is that one.</summary>
+    public const int LeastEventWeeks = CalendarSizing.MonthWeeks;
 
     /// <summary>[S-20822] An events month's narrowest column: a line there holds five letters of a title and its ellipsis; narrower, the day's dots.</summary>
     public const double LeastEventColumn = 72;
@@ -109,8 +109,20 @@ public static class MonthLayouts
     /// <summary>[S-17680] What a dots cell keeps under its number for its dots: the gap and a dot.</summary>
     public static double DotRoom => DotGap + CalendarFit.Dot;
 
-    /// <summary>[S-17680] [S-20822] The least a dots month's week holds: a number line of 14 (its text 10.5) and the dots' room.</summary>
-    public static double LeastDotRow => LeastDotLine + DotRoom;
+    /// <summary>[S-17680] [S-20822] The least a dots month's week holds: a number line of 14 (its text 10.5), the dots' room and what keeps the dots clear of today's circle under them.</summary>
+    public static double LeastDotRow => LeastDotLine + DotRoom + DotClear;
+
+    /// <summary>[S-20931] What a week keeps over its number and under its dots together, so its dots stand clear of the circle of today a week later: 3, a hair less, so that a card of 160 holds the six weeks.</summary>
+    public const double DotClear = 2.9;
+
+    /// <summary>[S-20931] The lowest the six weeks of a dots month are: the last one's dots the family's 4 from the card's foot.</summary>
+    public static double LeastDotWeeks => (CalendarSizing.MonthWeeks * LeastDotRow) + FootOf(LeastDotRow);
+
+    /// <summary>[S-20931] The room under the last of weeks <paramref name="row"/> tall that keeps its dots the family's 4 from the card's foot; none where the cell itself does.</summary>
+    public static double FootOf(double row) => FamilySpace.S1 - PadOf(row, SmallLine(row) + DotRoom);
+
+    /// <summary>A number's line in a week too low for more: the Caption's, less where the dots need the room.</summary>
+    private static double SmallLine(double row) => Math.Min(FamilyType.Caption.LineHeight, row - DotRoom - DotClear);
 
     /// <summary>[S-20822] The number's line in the lowest dots row; without dots it is never larger, so they cost no day its size.</summary>
     public const double LeastDotLine = 14;
@@ -183,7 +195,14 @@ public static class MonthLayouts
         events = events && column >= LeastEventColumn && room + LayoutMath.Tolerance >= LeastEventWeeks * eventRow;
 
         // [S-20822] A dots month is always its six weeks: under a dots cell's least the dots leave, then the weekday letters.
-        var dotted = !events && room + LayoutMath.Tolerance >= CalendarSizing.MonthWeeks * LeastDotRow;
+        var dotted = !events && room + 0.01 >= LeastDotWeeks;
+        if (dotted)
+        {
+            // The foot takes from the weeks, whose cells then keep a little less themselves: twice is exact to a tenth.
+            var weeks = room - FootOf(room / CalendarSizing.MonthWeeks);
+            room -= FootOf((room - FootOf(weeks / CalendarSizing.MonthWeeks)) / CalendarSizing.MonthWeeks);
+        }
+
         if (!events && !dotted)
         {
             // The numbers alone: the weekday letters on their own line, 2 free at the foot, as much as over the letters; no
@@ -225,7 +244,7 @@ public static class MonthLayouts
         if (dotted)
         {
             var face = mostItems > 0 ? MonthFace.Dots : MonthFace.Number;
-            var number = Math.Floor(Math.Clamp(Math.Min(rowHeight - (2 * pad) - DotRoom, NumberFits(column)), Math.Min(NumberFits(column), Math.Min(FamilyType.Caption.LineHeight, rowHeight - DotRoom)), MostNumberLine));
+            var number = Math.Floor(Math.Clamp(Math.Min(rowHeight - (2 * pad) - DotRoom, NumberFits(column)), Math.Min(NumberFits(column), SmallLine(rowHeight)), MostNumberLine) + 0.01);
             return new MonthLayout(columns, headerEnd - top, rows, first, rowHeight, face, 0, number) { UnderHeight = under, KeepsDots = true };
         }
 

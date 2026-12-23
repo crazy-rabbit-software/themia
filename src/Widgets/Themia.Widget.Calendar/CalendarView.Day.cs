@@ -94,12 +94,6 @@ internal sealed partial class CalendarView
         var (earliest, latest) = CalendarFit.EventHours(timed, day, zone);
         var window = CalendarFit.HoursOf(hours.Shown, hours.Pitch, earliest, latest, CalendarFit.FocusHour(timed, day, Today, _clock(), zone));
 
-        // [S-20827] The mark of a failed sync over the hours' labels where the band leaves it, else between the first two.
-        if (Marked && _shape.Face == CalendarFaceKind.Hours)
-        {
-            MarkAt(FamilySpace.Inset - 1, bandRow > 0 ? (bandRow - KitStatus.Side) / 2 : hours.Height(0) - (KitStatus.Side / 2), width);
-        }
-
         // The hours' rows, the first one's rule left out where it would stand on the card's top edge.
         var rows = new StackPanel { VerticalAlignment = VerticalAlignment.Top };
         if (bandItem is not null)
@@ -361,10 +355,13 @@ internal sealed partial class CalendarView
     private Border TimedBlock(CalendarEvent e, bool showColors, double height, double width, bool small)
     {
         // [S-20836] In a column of under a title's five letters its words are a step smaller.
-        var step = small ? CalendarForms.SmallWords : FamilyType.Caption;
-        var line = step.LineHeight;
-        var stack = new StackPanel();
+        // [S-20934] One of several at once keeps three letters at the text floor, its padding half.
         var inner = width - (2 * FamilySpace.S1) - FamilyShape.Stroke;
+        var tight = inner < EventCells.LeastName - FamilySpace.S1;
+        var pad = tight ? FamilySpace.S1 / 2 : FamilySpace.S1;
+        inner = width - (2 * pad) - FamilyShape.Stroke;
+        var step = tight ? CalendarForms.LeastWords : small ? CalendarForms.SmallWords : FamilyType.Caption;
+        var stack = new StackPanel();
 
         var title = Family.Text(FamilyType.Caption);
         Family.Step(title, step);
@@ -375,7 +372,8 @@ internal sealed partial class CalendarView
         var meta = string.Join(" · ", new[] { e.Location, e.Organizer }.Where(s => !string.IsNullOrWhiteSpace(s)));
 
         // The block's padding and coloured edge come off the title's line.
-        var lines = LayoutMath.WholeLines(height, line);
+        // By the Caption's lines at every width, so a wider column never says less.
+        var lines = LayoutMath.WholeLines(height, FamilyType.Caption.LineHeight);
         var parts = CalendarFit.BlockParts(lines, Overflows(title, inner), meta.Length > 0);
 
         if (parts.TitleLines > 1)
@@ -409,9 +407,9 @@ internal sealed partial class CalendarView
 
         var block = new Border
         {
-            // [S-20836] Under five letters of its name a block is its calendar's bar alone, its words in its tooltip.
-            Child = inner >= EventCells.LeastName - FamilySpace.S1 ? stack : null,
-            Padding = new Thickness(FamilySpace.S1, 0, FamilySpace.S1, 0),
+            // [S-20836] Under three letters of its name a block is its calendar's bar alone, its words in its tooltip.
+            Child = inner >= CalendarForms.LeastLetters ? stack : null,
+            Padding = new Thickness(pad, 0, pad, 0),
             CornerRadius = Family.Radius,
             BorderThickness = new Thickness(FamilyShape.Stroke, 0, 0, 0),
             BorderBrush = showColors ? ColorOf(e) : Accent(),

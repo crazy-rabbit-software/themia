@@ -129,6 +129,18 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _frame.Add(_content);
         _frame.Add(RowsHost());
         _frame.Message(_state);
+
+        // [S-20839] The head stands where the body under it shows no less than it did alone.
+        _frame.Least(() => CalendarForms.Need(_config, WidestTitle, _problems.Count > 0));
+        _frame.BodySized = slot =>
+        {
+            _area = slot;
+            if (!_rendering)
+            {
+                Stand();
+                Render();
+            }
+        };
         Children.Add(_frame);
 
         // [S-12481] The problem glyph and the ring, in the head before its search icon.
@@ -156,6 +168,9 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
     /// <summary>[S-2050] The clock the view reads: the real one, or a preview's sample moment.</summary>
     private Func<DateTimeOffset> _clock = static () => DateTimeOffset.Now;
+
+    /// <summary>Whether a message stood in place of the face as it was last drawn.</summary>
+    private bool _stated;
 
     private DateOnly Today => DateOnly.FromDateTime(_clock().LocalDateTime);
 
@@ -382,7 +397,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
 
         // [S-20827] Without the head the face gives the mark a place of its own as it is drawn; the ring stands in a head only.
-        var room = _shape.Form == CalendarForm.Headed || _shape is { Form: CalendarForm.Bare, Face: CalendarFaceKind.Rows };
+        var room = !Bare;
         _status.StandAt(_shape.Form == CalendarForm.Bare ? ((ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default()) - KitStatus.Side) / 2) - FamilySpace.ContentTop : null);
         if (room || _problems.Count == 0)
         {
@@ -560,44 +575,65 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return;
         }
 
-        var title = CalendarForms.WidestTitle(Layout, _anchor.Year, _config.Period.Days, Strings.Current);
-        var shape = CalendarForms.Of(_config, _card.Width, _card.Height + FamilySpace.ContentTop, title);
-
-        // [S-20827] A failed sync's mark takes a button's room from the head's end: the title stays, a button leaves.
-        if (_problems.Count > 0)
-        {
-            var (arrows, search) = CalendarForms.HeadButtons(_card.Width - FamilyShape.LineButton - FamilySpace.S3, title);
-            shape = shape with { Arrows = arrows, Search = search };
-        }
-
-        var moved = (shape.Form == CalendarForm.Headed) != (_shape.Form == CalendarForm.Headed);
-        _shape = shape;
-        if (moved)
-        {
-            ShowHead();
-        }
+        _shape = CalendarForms.Of(_config, _card.Width, _card.Height + FamilySpace.ContentTop, WidestTitle, _problems.Count > 0);
 
         // A search that is open keeps its box: it is the user's.
-        if (Head.Searchable != shape.Search && !Head.Searching)
+        if (Head.Searchable != _shape.Search && !Head.Searching)
         {
-            Head.Searchable = shape.Search;
+            Head.Searchable = _shape.Search;
         }
 
+        // The frame has the last word: an open search or a rename keeps the head on a card that is smaller.
         _area = _frame.Size(_card);
+        var headed = Head.Visibility == Visibility.Visible;
+        if (headed != (_shape.Form == CalendarForm.Headed))
+        {
+            _shape = _shape with { Form = headed ? CalendarForm.Headed : CalendarForm.Bare };
+        }
+
+        // [S-20294] With the head away the rows' list takes the status.
+        if (_agenda.TakesStatus == headed)
+        {
+            _agenda.TakesStatus = !headed;
+            KitStatus.Ask(_agenda);
+        }
     }
+
+    /// <summary>[S-20823] The widest title of the year the head says.</summary>
+    private double WidestTitle => CalendarForms.WidestTitle(Layout, _anchor.Year, _config.Period.Days, Strings.Current);
+
+    /// <summary>The face stands without a head and draws the mark of a failed sync itself; rows have their list's.</summary>
+    private bool Bare => _shape.Form != CalendarForm.Headed && _shape is not { Form: CalendarForm.Bare, Face: CalendarFaceKind.Rows };
 
     // -----------------------------------------------------------------------------------------
     // Drawing
     // -----------------------------------------------------------------------------------------
 
+    /// <summary>A message coming or going while the calendar is drawn changes its slot, not its drawing again.</summary>
+    private bool _rendering;
+
     private void Render()
     {
-        if (_detached)
+        if (_detached || _rendering)
         {
             return;
         }
 
+        _rendering = true;
+        try
+        {
+            Draw();
+        }
+        finally
+        {
+            _rendering = false;
+        }
+    }
+
+    private void Draw()
+    {
         ClearDrawing();
+        _content.Margin = default;
 
         var screen = Screen;
         var ready = screen.Kind == Themia.Sdk.Kit.KitScreenKind.Items;
@@ -634,6 +670,11 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         }
 
         var stated = _state.Visibility == Visibility.Visible;
+        if (stated != _stated)
+        {
+            _stated = stated;
+            Stand();
+        }
 
         _content.Visibility = stated ? Visibility.Collapsed : Visibility.Visible;
         if (stated)
@@ -651,6 +692,21 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             DrawFound(width, height);
             ShowNavigation(ready);
             return;
+        }
+
+        // [S-20930] The mark of a failed sync has its own room beside a face without a head, or the face gives way to a smaller one.
+        if (Marked && _shape is { Form: CalendarForm.Bare, Face: not CalendarFaceKind.Year })
+        {
+            if (CalendarForms.MarkBeside(_shape.Face, width, height) is not { } room)
+            {
+                HideAgenda();
+                DrawSmall(CalendarForm.WeekRow, width, height);
+                return;
+            }
+
+            MarkAt(width - KitStatus.Side - 1, room.End > 0 ? FamilySpace.S1 : 1, width);
+            (width, height) = (width - room.End, height - room.Top);
+            _content.Margin = new Thickness(0, room.Top, room.End, 0);
         }
 
         // [S-20820] A card too small for its face; a message has its own small forms.
@@ -709,8 +765,10 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// </summary>
     private void ShowNavigation(bool ready)
     {
-        _paging.Want(_back, ready && _shape.Arrows);
-        _paging.Want(_forward, ready && _shape.Arrows);
+        // An agenda's cells are its next events: they have no pages.
+        var turns = _shape.Arrows && !(_config is CalendarAgendaConfig && _shape.Face == CalendarFaceKind.Cells && !Finding);
+        _paging.Want(_back, ready && turns);
+        _paging.Want(_forward, ready && turns);
 
         var steps = Finding ? CalendarPaging.Pages(_foundPage, _foundPages)
             : Layout == CalendarStyle.Agenda ? CalendarPaging.Pages(_agendaPage, _agendaPages)
@@ -719,16 +777,11 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         ToolLine.SetEnabled(_forward, steps.Forward, ColourRole.TextSecondary);
     }
 
-    /// <summary>[S-20820] The head of a card with no room for one.</summary>
-    private static readonly HeadConfig NoHead = new() { Place = HeadPlace.Hidden };
-
     /// <summary>The head as the config has it now; [S-20294] with it hidden the rows' list takes the status.</summary>
     private void ShowHead()
     {
-        var head = _shape.Form == CalendarForm.Headed || RollUps.IsUp(_config.Head) ? _config.Head : NoHead;
-        _frame.Show(head);
-        _agenda.TakesStatus = head.Place == HeadPlace.Hidden;
-        KitStatus.Ask(_agenda);
+        _frame.Show(_config.Head);
+        Stand();
     }
 
     /// <summary>

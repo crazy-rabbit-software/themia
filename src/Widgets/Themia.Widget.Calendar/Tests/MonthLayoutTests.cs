@@ -58,6 +58,15 @@ public sealed class MonthLayoutTests
         Assert.True(MonthLayouts.Plan(480, 170, 0, Grid, anchorRow: 4, mostItems: 3).KeepsDots);
         Assert.False(MonthLayouts.Plan(300, 130, 0, Grid, anchorRow: 4, mostItems: 3).KeepsDots);
 
+        // [S-20931] The last week's dots stand the family's 4 from the foot, every week's clear of the next number's circle.
+        for (var height = 100.0; height <= 400; height++)
+        {
+            var month = MonthLayouts.Plan(300, height, 0, Grid, anchorRow: 4, mostItems: 3);
+            var cell = MonthLayouts.DotCellOf(month.RowHeight, month.NumberLine);
+            var foot = month.HeaderHeight + (5 * month.RowHeight) + cell.DotTop + cell.DotHeight;
+            Assert.True(!month.KeepsDots || (height - foot >= FamilySpace.S1 - 0.05 && month.RowHeight + cell.NumberTop - cell.DotTop - cell.DotHeight >= MonthLayouts.DotClear - 0.05), $"{height}: {foot}");
+        }
+
         var bare = MonthLayouts.Plan(300, 100, 0, Grid, anchorRow: 4, mostItems: 3);
         Assert.Equal((MonthFace.Number, 6, 0), (bare.Face, bare.Rows, bare.FirstRow));
         Assert.True(bare.HeaderHeight > 0);
@@ -71,11 +80,10 @@ public sealed class MonthLayoutTests
     [Fact]
     public void S20822_an_events_month_too_small_for_its_lines_is_the_dots_month()
     {
-        // Wide and low: the weeks it holds, the anchor's among them, three at least.
+        // [S-20839] Wide and low: all its weeks with their dots, never fewer weeks with names.
         var weeks = MonthLayouts.Plan(800, 170, 0, Grid, anchorRow: 4, mostItems: 3, events: true);
-        Assert.Equal(MonthFace.Chips, weeks.Face);
-        Assert.InRange(weeks.Rows, MonthLayouts.LeastEventWeeks, 5);
-        Assert.InRange(4, weeks.FirstRow, weeks.FirstRow + weeks.Rows - 1);
+        Assert.Equal((MonthFace.Dots, 6), (weeks.Face, weeks.Rows));
+        Assert.Equal((MonthFace.Chips, 6), (MonthLayouts.Plan(800, 260, 0, Grid, anchorRow: 4, mostItems: 3, events: true).Face, 6));
 
         // [S-20822] A column holds five letters of a title, or the day's dots.
         Assert.Equal(MonthFace.Dots, MonthLayouts.Plan(400, 400, 0, Grid, 4, 3, events: true).Face);

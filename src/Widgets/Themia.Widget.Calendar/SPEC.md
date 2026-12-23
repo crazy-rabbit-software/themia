@@ -433,16 +433,16 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 - **[S-20820]** **A calendar's forms** (WR-156, WR-157; `CalendarForms`, over `FormFit`): the kind's face under its head; the face
   alone from the card's top edge; the week as a row ([S-20821]) or a column ([S-20828]) of its seven days (the month, the
   week, the strip, the year); one day, or the next events ([S-20826]). A face is items of one size, never scaled, so a form's
-  need is the least card that holds one unit of it whole: a month of its six weeks, one of the year's months (80 x 80), three
-  rows of events, three hours, the strip's band. Every larger card holds a smaller one's form, so growing a card never takes
+  need is the least card that holds one unit of it whole: a month of its six weeks, one of the year's months (80 x 80), five
+  hours, the strip's band; rows of events stand from a new card's height ([S-20839]). Every larger card holds a smaller one's form, so growing a card never takes
   anything away. Tests `CalendarFormsTests.S20820_`.
 - **[S-20821]** **A day in a cell** (`CalendarForms.CellOf`): its weekday over its number over its dots; the three beside each other
   in a low wide cell; the weekday beside or over the number; the number alone. The seven cells of a week are alike, today's
   number in its pill, the selected day ringed; a day alone in its card grows to 24. A larger cell never loses a part or draws
   a smaller number, no text is under 9. A tap on a day selects it as in the month. Tests `CalendarFormsTests.S20821_`.
 - **[S-20822]** **The month and the hours give way in whole units.** A dots month is its six weeks at every size: under rows of
-  20 its dots leave, then its weekday letters; a number never shrinks as its card grows. An events month shows three weeks of
-  lines at least, in columns of 72 at least, about five letters of a title, their times from 120; a smaller one is the dots
+  20 its dots leave, then its weekday letters; a number never shrinks as its card grows. An events month shows its six weeks
+  of lines, in columns of 72 at least, about five letters of a title, their times from 120; a smaller one is the dots
   month. The dots stand right under their number and clear of the next day's. A dots month taller than its numbers can use
   (they fill their columns) gives the rest, at most half, to the chosen day's events (today's without one), three rows at
   least. A timeline's hours are whole ones, 30 at least, sharing its room: none is cut by the foot ([S-15671], [S-17793]
@@ -481,6 +481,24 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   timed block narrower than five letters is its colour alone, its time the span, else the start, else none; an empty day's
   sentence stands between two hours' lines, off the line of now, and in a card under 200 wide in place of the hours. Needs a
   manual pass (the views' measuring).
+- **[S-20839]** **Growing a card never takes away** an event still to come, a month's dots or a part, wider, taller or both. The head
+  stands only where the body under it says no less than it did alone (`CalendarForms.Need`): a list, a strip and a week from the
+  height of a new one, a month from where its dots stand under it, a timeline from its five hours and its band. A smaller card's
+  cells say events the new card's rows or hours show, never another (`CalendarShown.Words`), the next first; a list that would
+  not reach the next event leaves out what is over (`EventCells.Rows`). The price: a small card may hold room for an event it
+  does not say. Tests `CalendarFormsTests.S20839_`.
+- **[S-20930]** **The mark of a failed sync has a room of its own** in every form (`CalendarForms.MarkBeside`): beside or over the
+  face, which is laid in what is left, or the form gives way. Test `CalendarFormsTests.S20930_`.
+- **[S-20931]** **A month's dots stand clear**: the last week's 4 over the card's foot, every week's clear of today's circle in the
+  next; a month too low for that has no dots. Tests `MonthLayoutTests.S20822_`.
+- **[S-20932]** **No name is cut while another has room to spare** (`ColumnShares`): cells beside each other take what their names
+  need, as drawn; a next event joins a strip's one line only where the names before it stay whole. Test
+  `CalendarFormsTests.S20932_`.
+- **[S-20933]** **A wide list is columns**: rows of events stand in two from 560, in three from 840, a day going on under its name.
+  Tests `CalendarFormsTests.S20839_`.
+- **[S-20934]** **Overlapping events carry their names** in a week as wide as a new one, longer as its days widen; under that a block
+  with no room for three letters at 9 is its colour. Needs a manual pass (the view's measuring).
+- **[S-20935]** **The chosen day's ring** stands inside its cell and the card's inset. Needs a manual pass.
 
 ## The calendar header (`calendarHeader`, retired)
 
