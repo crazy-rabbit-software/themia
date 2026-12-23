@@ -67,6 +67,12 @@ internal sealed partial class WeatherForecastView
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(FamilyType.Caption.LineHeight) });
         }
 
+        // [S-20748] In a tall card the chart ends before the card does: the rest is its wash's.
+        if (WeatherForecastLayout.ContentHeight(_laid) > ForecastCurve.Parts(plan.Precipitation, plan.Icon) + plan.ChartHeight + ForecastCurve.Gap)
+        {
+            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        }
+
         for (var i = 0; i < shown.Count; i++)
         {
             var day = shown[i];
