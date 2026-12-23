@@ -1,0 +1,244 @@
+using Themia.Core.Geometry;
+using Themia.Core.Widgets;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>
+/// [S-20891] [S-20892] [S-20893] [S-20894] An arrangement made on one screen put on another's grid (<see cref="ArrangementScale"/>):
+/// whole cells inside the screen, what met still meets, room stays room, sizes stay at least the least, the same screen is
+/// the same boxes and growing and shrinking back changes nothing. By hand, and over a seeded sweep of arrangements and screens.
+/// </summary>
+public sealed class ArrangementScaleTests
+{
+    /// <summary>Screens in DIPs, a taskbar of 48 at the foot of each: from a small tablet to a 4K at 100 %, wide and upright.</summary>
+    private static readonly (int W, int H)[] Sizes =
+    [
+        (1280, 720), (1366, 768), (1440, 900), (1536, 864), (1600, 900), (1707, 960), (1920, 1080), (1920, 1200), (2048, 1152),
+        (2560, 1080), (2560, 1440), (2560, 1600), (3072, 1728), (3440, 1440), (3840, 2160), (5120, 1440), (1080, 1920), (1440, 2560),
+    ];
+
+    private static ScaleScreen Screen(int w, int h, int bar = 48)
+        => ScaleScreen.Of(new ScreenMetrics(w, h) { Allowed = new FracRect(0, 0, 1, (h - bar) / (double)h) });
+
+    private static ScaleItem Card(int x, int y, int w, int h, int least = 2) => new(new CellBox(x, y, w, h), least, least);
+
+    private static ScaleItem Icon(int x, int y) => new(new CellBox(x, y, 8, 9), 8, 9) { Icon = true };
+
+    /// <summary>A random desktop: a column of icons, a grid of cards with one gap, loose cards, a fence.</summary>
+    private static List<ScaleItem> Random(Random random, ScaleScreen on)
+    {
+        var items = new List<ScaleItem>();
+        var (cols, rows) = (on.Area.Cols, on.Area.Rows);
+        var left = 0;
+        if (random.Next(2) == 0)
+        {
+            var count = random.Next(1, Math.Max(2, Math.Min(6, rows / 9)));
+            var at = random.Next(3);
+            items.AddRange(Enumerable.Range(0, count).Select(i => Icon(at, i * 9)));
+            left = at + 8 + random.Next(4);
+        }
+
+        bool Free(CellBox box) => box.X >= 0 && box.Y >= 0 && box.Right <= cols && box.Bottom <= rows && !items.Exists(i => i.Box.Overlaps(box));
+
+        // A block of cards: columns of one width and rows of one height, one gap (none: a panel), some spanning two.
+        var (gap, w, h) = (random.Next(3), random.Next(10, 26), random.Next(8, 22));
+        var (x0, y0) = (left + random.Next(8), random.Next(8));
+        for (var r = 0; r < random.Next(1, 4); r++)
+        {
+            for (var c = 0; c < random.Next(1, 5); c++)
+            {
+                var span = random.Next(4) == 0 ? 2 : 1;
+                var box = new CellBox(x0 + (c * (w + gap)), y0 + (r * (h + gap)), (span * w) + ((span - 1) * gap), h);
+                if (Free(box))
+                {
+                    items.Add(new ScaleItem(box, 2, 2));
+                }
+            }
+        }
+
+        for (var n = random.Next(1, 5); n > 0; n--)
+        {
+            var box = new CellBox(left + random.Next(Math.Max(1, cols - left)), random.Next(rows), random.Next(6, 40), random.Next(6, 30));
+            box = random.Next(3) == 0 ? box with { X = cols - box.W } : box;
+            box = random.Next(3) == 0 ? box with { Y = rows - box.H } : box;
+            if (Free(box))
+            {
+                items.Add(new ScaleItem(box, 2, 2));
+            }
+        }
+
+        return items;
+    }
+
+    private static void Same(IReadOnlyList<CellBox> expected, IReadOnlyList<CellBox> actual, string what)
+    {
+        for (var i = 0; i < expected.Count; i++)
+        {
+            Assert.True(expected[i] == actual[i], $"{what}: item {i} {expected[i]} came back {actual[i]}");
+        }
+    }
+
+    /// <summary>[S-20891] [S-20892] What a scaled arrangement keeps of the one it was made from, for one the screen has the cells for.</summary>
+    private static void Kept(IReadOnlyList<ScaleItem> items, IReadOnlyList<CellBox> boxes, ScaleScreen from, ScaleScreen to, string what)
+    {
+        for (var i = 0; i < items.Count; i++)
+        {
+            var (was, now) = (items[i].Box, boxes[i]);
+            Assert.True(now.X >= 0 && now.Y >= 0 && now.Right <= to.Area.Cols && now.Bottom <= to.Area.Rows, $"{what}: item {i} {was} left the screen: {now}");
+            Assert.True(now.W >= Math.Min(was.W, items[i].LeastW) && now.H >= Math.Min(was.H, items[i].LeastH), $"{what}: item {i} {was} under its least: {now}");
+            if (items[i].Icon)
+            {
+                Assert.True((was.W, was.H) == (now.W, now.H), $"{what}: icon {i} changed its size");
+                continue;
+            }
+
+            Assert.True(was.X != 0 || now.X == 0, $"{what}: item {i} left the left edge");
+            Assert.True(was.Right != from.Area.Cols || now.Right == to.Area.Cols, $"{what}: item {i} left the right edge");
+            Assert.True(was.Bottom != from.Area.Rows || from.Grid.Rows == to.Grid.Rows || now.Bottom == to.Area.Rows, $"{what}: item {i} left the foot");
+        }
+
+        for (var i = 0; i < items.Count; i++)
+        {
+            for (var j = 0; j < items.Count; j++)
+            {
+                if (i == j)
+                {
+                    continue;
+                }
+
+                var (a, b, c, d) = (items[i].Box, items[j].Box, boxes[i], boxes[j]);
+                Assert.True(a.Overlaps(b) || !c.Overlaps(d), $"{what}: {i} {a} and {j} {b} came to overlap: {c} {d}");
+                if (items[i].Icon || items[j].Icon)
+                {
+                    continue;
+                }
+
+                Assert.True(a.X != b.X || c.X == d.X, $"{what}: {i} and {j} no longer share their left line");
+                Assert.True(a.Right != b.X || c.Right == d.X, $"{what}: {i} and {j} no longer meet across: {a} {b} -> {c} {d}");
+                Assert.True(a.Bottom != b.Y || c.Bottom == d.Y, $"{what}: {i} and {j} no longer meet down: {a} {b} -> {c} {d}");
+                var (acrossRows, acrossCols) = (a.Y < b.Bottom && b.Y < a.Bottom, a.X < b.Right && b.X < a.Right);
+                Assert.True(!(acrossRows && b.X > a.Right) || d.X > c.Right, $"{what}: the room between {i} and {j} is gone across: {a} {b} -> {c} {d}");
+                Assert.True(!(acrossCols && b.Y > a.Bottom) || d.Y > c.Bottom, $"{what}: the room between {i} and {j} is gone down: {a} {b} -> {c} {d}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S20891_an_arrangement_is_scaled_onto_the_lines_of_another_screen()
+    {
+        var (from, to) = (Screen(2560, 1440, 0), Screen(1280, 720, 0));
+        var boxes = ArrangementScale.Boxes([Card(0, 0, 64, 36), Card(64, 0, 64, 36), Card(192, 72, 64, 72)], from, to);
+        Same([new CellBox(0, 0, 32, 18), new CellBox(32, 0, 32, 18), new CellBox(96, 36, 32, 36)], boxes, "halved");
+    }
+
+    [Fact]
+    public void S20891_a_screen_of_the_same_grid_shows_the_boxes_as_they_are()
+    {
+        var on = Screen(1920, 1080);
+        var items = new[] { Card(3, 5, 1, 1), Card(-4, 100, 30, 30), Icon(0, 0) };
+        Same([.. items.Select(i => i.Box)], ArrangementScale.Boxes(items, on, Screen(1920, 1080, 0)), "the same grid, another taskbar");
+    }
+
+    [Fact]
+    public void S20892_a_foot_flush_on_the_taskbar_stays_flush_on_the_other_screens()
+    {
+        var (from, to) = (Screen(2560, 1440), Screen(1536, 864));
+        var box = Assert.Single(ArrangementScale.Boxes([Card(200, 119, 56, 20)], from, to));
+        Assert.Equal((to.Area.Cols, to.Area.Rows), (box.Right, box.Bottom));
+    }
+
+    [Fact]
+    public void S20892_equal_gaps_and_equal_sizes_stay_equal()
+    {
+        // Five cards of 25 with gaps of 2 on 192 columns, on 256 and on 153 (1536 DIPs): plain rounding gives gaps of 1 and 2.
+        var items = Enumerable.Range(0, 5).Select(i => Card(10 + (i * 27), 10, 25, 20)).ToList();
+        foreach (var to in new[] { Screen(2560, 1440), Screen(1536, 864) })
+        {
+            var boxes = ArrangementScale.Boxes(items, Screen(1920, 1080), to);
+            Assert.Single(boxes.Select(b => b.W).Distinct());
+            Assert.Single(boxes.Zip(boxes.Skip(1), (a, b) => b.X - a.Right).Distinct());
+        }
+    }
+
+    [Fact]
+    public void S20892_a_gap_that_would_round_away_stays_a_cell()
+    {
+        var boxes = ArrangementScale.Boxes([Card(20, 20, 40, 40), Card(61, 20, 40, 40)], Screen(3840, 2160), Screen(1280, 720));
+        Assert.Equal(boxes[0].Right + 1, boxes[1].X);
+    }
+
+    [Fact]
+    public void S20891_a_fence_takes_whole_icon_boxes_and_a_rolled_up_head_keeps_its_height()
+    {
+        var fence = new ScaleItem(new CellBox(20, 10, 40, 31), 8, 13) { Across = new CellPitch(0, 8), Down = new CellPitch(4, 9) };
+        var rolled = new ScaleItem(new CellBox(100, 10, 40, 4), 2, 2) { KeepsHeight = true };
+        foreach (var to in Sizes.Select(s => Screen(s.W, s.H)))
+        {
+            var boxes = ArrangementScale.Boxes([fence, rolled], Screen(2560, 1440), to);
+            Assert.Equal((0, 0), (boxes[0].W % 8, (boxes[0].H - 4) % 9));
+            Assert.Equal(4, boxes[1].H);
+        }
+    }
+
+    [Fact]
+    public void S20891_icons_keep_their_size_and_their_column_and_cards_make_room()
+    {
+        List<ScaleItem> items = [.. Enumerable.Range(0, 5).Select(i => Icon(0, i * 9)), Card(10, 0, 60, 60)];
+        var boxes = ArrangementScale.Boxes(items, Screen(2560, 1440), Screen(1280, 720));
+        Same([.. Enumerable.Range(0, 5).Select(i => new CellBox(0, i * 9, 8, 9))], [.. boxes.Take(5)], "the column");
+        Assert.True(boxes[5].X >= 8, $"the card stands on the icons: {boxes[5]}");
+    }
+
+    [Fact]
+    public void S6608_a_widget_hung_over_an_edge_hangs_over_it_there_and_stays_in_reach()
+    {
+        foreach (var to in Sizes.Select(s => Screen(s.W, s.H)))
+        {
+            var boxes = ArrangementScale.Boxes([Card(-10, 20, 14, 20), Card(252, 60, 30, 20)], Screen(2560, 1440), to);
+            Assert.True(boxes[0] is { X: < 0, Right: >= 4 }, $"left: {boxes[0]}");
+            Assert.True(boxes[1].Right > to.Area.Cols && boxes[1].X <= to.Area.Cols - 4, $"right: {boxes[1]} of {to.Area.Cols}");
+        }
+    }
+
+    [Fact]
+    public void S20894_a_screen_too_small_for_every_least_size_keeps_the_sizes_and_the_screen()
+    {
+        var from = Screen(2560, 1440);
+        var to = Screen(320, 240);
+        List<ScaleItem> items = [.. Enumerable.Range(0, 60).Select(i => Card((i % 10) * 25, (i / 10) * 23, 24, 22, 12))];
+        var boxes = ArrangementScale.Boxes(items, from, to);
+        Assert.All(boxes, b => Assert.True(b.W >= 12 && b.H >= 12 && b.X >= 0 && b.Y >= 0 && b.Right <= to.Area.Cols && b.Bottom <= to.Area.Rows, $"{b}"));
+    }
+
+    [Fact]
+    public void S20891_S20892_a_sweep_of_arrangements_and_screens_keeps_what_they_were()
+    {
+        var random = new Random(20891);
+        for (var n = 0; n < 1500; n++)
+        {
+            var (fw, fh) = Sizes[random.Next(Sizes.Length)];
+            var (tw, th) = Sizes[random.Next(Sizes.Length)];
+            var (from, to) = (Screen(fw, fh), Screen(tw, th, random.Next(2) * 48));
+            var items = Random(random, from);
+            Kept(items, ArrangementScale.Boxes(items, from, to), from, to, $"#{n} {fw}x{fh} -> {tw}x{th}");
+        }
+    }
+
+    [Fact]
+    public void S20893_growing_and_shrinking_back_is_the_same_arrangement()
+    {
+        var random = new Random(20893);
+        for (var n = 0; n < 1500; n++)
+        {
+            var (fw, fh) = Sizes[random.Next(Sizes.Length)];
+            var larger = Sizes.Where(s => s.W >= fw && s.H >= fh).ToList();
+            var (tw, th) = larger[random.Next(larger.Count)];
+            var (from, to) = (Screen(fw, fh), Screen(tw, th));
+            var items = Random(random, from);
+            var there = ArrangementScale.Boxes(items, from, to);
+            var back = ArrangementScale.Boxes([.. items.Select((item, i) => item with { Box = there[i] })], to, from);
+            Same([.. items.Select(i => i.Box)], back, $"#{n} {fw}x{fh} -> {tw}x{th} and back ({string.Join("; ", items.Select((item, i) => $"{(item.Icon ? "icon " : "")}{item.Box.X},{item.Box.Y} {item.Box.W}x{item.Box.H} -> {there[i].X},{there[i].Y} {there[i].W}x{there[i].H}"))})");
+        }
+    }
+}
