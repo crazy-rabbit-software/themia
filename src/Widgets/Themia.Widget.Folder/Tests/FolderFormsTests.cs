@@ -173,14 +173,58 @@ public sealed class FolderFormsTests
     }
 
     [Fact]
-    public void S20843_a_wide_table_writes_its_types_out_and_no_other_column_grows()
+    public void S20843_the_types_are_written_out_or_their_column_is_not_there()
     {
-        FolderColumn[] columns = [FolderColumn.Size, FolderColumn.Type];
-        var own = columns.Select(FolderColumns.Width).ToArray();
-        Assert.Equal(own, FolderColumns.Widths(columns, 200));
-        var wide = FolderColumns.Widths(columns, 600);
-        Assert.Equal(own[0], wide[0]);
-        Assert.True(wide[1] > own[1]);
+        var config = new FolderConfig { Style = FolderStyle.Details };
+        for (var width = 100.0; width <= 800; width += 10)
+        {
+            foreach (var type in new[] { 0.0, 90, 160, 175.4, 260 })
+            {
+                var columns = FolderLayout.ColumnsIn(config.DetailColumns, width, type);
+                var beside = columns.Sum(c => FolderColumns.Width(c, type) + FolderColumns.Gap);
+                Assert.True(columns.Count == 0 || width - (2 * FamilySpace.Inset) - FolderLayout.NameStart - beside >= FolderColumns.NameMinWidth - 0.001, $"{width} {type}");
+                Assert.All(columns, c => Assert.True(FolderColumns.Width(c, type) >= (c == FolderColumn.Type ? type : 0)));
+            }
+        }
+
+        // A new card has room for a type like "Microsoft Excel Worksheet", none for "Microsoft PowerPoint Presentation".
+        var natural = FolderLayout.Sizing(config).Natural.Width;
+        Assert.Contains(FolderColumn.Type, FolderLayout.ColumnsIn(config.DetailColumns, natural, 170));
+        Assert.DoesNotContain(FolderColumn.Type, FolderLayout.ColumnsIn(config.DetailColumns, natural, 215));
+        Assert.Equal(FolderColumns.Width(FolderColumn.Size), FolderColumns.Width(FolderColumn.Size, 170));
+    }
+
+    [Theory]
+    [InlineData(800, 800, DesktopIconSize.Large)]
+    [InlineData(300, 330, DesktopIconSize.Large)]
+    [InlineData(240, 140, DesktopIconSize.Medium)]
+    [InlineData(300, 125, DesktopIconSize.Small)]
+    [InlineData(120, 240, DesktopIconSize.Medium)]
+    public void S20857_large_items_give_way_to_the_largest_size_with_a_named_row(double width, double height, DesktopIconSize size)
+    {
+        var plan = Plan(new FolderConfig { Style = FolderStyle.Grid, IconSize = DesktopIconSize.Large }, width, height);
+        Assert.Equal(size, plan.Look.Size);
+        Assert.True(plan.Grid!.Value.Named);
+        Assert.Equal(DesktopCell.Icon(size), plan.Grid.Value.Icon);
+    }
+
+    [Fact]
+    public void S20857_no_size_is_larger_than_the_folders_own_or_smaller_than_the_card_holds()
+    {
+        foreach (var own in Enum.GetValues<DesktopIconSize>())
+        {
+            var config = new FolderConfig { Style = FolderStyle.Grid, IconSize = own };
+            for (var width = 100.0; width <= 800; width += 20)
+            {
+                for (var height = 20.0; height <= 800; height += 20)
+                {
+                    var (form, size) = FolderForms.Stands(config, width, height, Grid);
+                    var (_, wider) = FolderForms.Stands(config, width + 20, height, Grid);
+                    Assert.True(DesktopCell.Icon(size) <= DesktopCell.Icon(own));
+                    Assert.True(form != FolderForm.Whole || DesktopCell.Icon(wider) >= DesktopCell.Icon(size), $"{own} {width}x{height}");
+                }
+            }
+        }
     }
 
     [Fact]

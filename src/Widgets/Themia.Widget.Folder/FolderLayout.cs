@@ -29,6 +29,7 @@ public readonly record struct FolderHeaderPlan(bool Back, bool Up, bool Sort, bo
 /// <param name="Form">[S-20842] How the list stands in its card.</param>
 /// <param name="Place">Where the head stands in that form: hidden where it gives way.</param>
 /// <param name="Start">How far the icons without names stand from the card's left edge ([S-20849]).</param>
+/// <param name="Look">How a Grid's cells are drawn: the folder's own, at the largest size whose cells the card holds ([S-20857]).</param>
 public sealed record FolderPlan(
     bool Breadcrumb,
     bool ColumnHeader,
@@ -38,7 +39,8 @@ public sealed record FolderPlan(
     FolderHeaderPlan Header,
     FolderForm Form = FolderForm.Whole,
     HeadPlace Place = HeadPlace.Top,
-    double Start = 0);
+    double Start = 0,
+    DesktopLook Look = default);
 
 /// <summary>
 /// [S-1323] [S-11203] Every file list's layout ([S-20250]) on the family's blocks ([S-6711], [S-6713]): rows of 28
@@ -92,13 +94,15 @@ public static class FolderLayout
     /// <summary>
     /// One layout pass. <paramref name="area"/> is the view's slot (the card less its top inset);
     /// <paramref name="anyFile"/> whether anything shown is a file ([S-6411]). <paramref name="form"/>: the form it stands in
-    /// (none given: the one its size holds, <see cref="FormOf"/>).
+    /// (none given: the one its size holds, <see cref="FormOf"/>). <paramref name="type"/>: how wide its longest type is ([S-20843]).
     /// </summary>
-    public static FolderPlan Plan(WidgetArea area, FileListConfig config, int count, bool anyFile, bool navigate, bool hasGit, FolderForm? form = null)
+    public static FolderPlan Plan(WidgetArea area, FileListConfig config, int count, bool anyFile, bool navigate, bool hasGit, FolderForm? form = null, double type = 0)
     {
         ArgumentNullException.ThrowIfNull(config);
 
-        var stands = form ?? FormOf(area, config);
+        var fits = FolderForms.Stands(config, area.Width, area.Height + FamilySpace.Inset, area.Grid());
+        var stands = form ?? fits.Form;
+        var look = Look(config) with { Size = fits.Size };
         var whole = stands == FolderForm.Whole;
         var place = FolderForms.HasBar(stands) ? config.Head.Place : HeadPlace.Hidden;
         var header = whole && config.Style == FolderStyle.Details && config.ColumnTitles;
@@ -108,19 +112,20 @@ public static class FolderLayout
         // [S-14816] The cells from the card's left edge and the items' top to the card's foot, the last line cut by it.
         var height = ItemsHeight(area, header, path, rows: true, place);
         CellGrid? grid = marks ? MarkForms.Cells(stands == FolderForm.TitledMarks ? area.Width - FamilySpace.Inset : area.Width, height, FolderForms.Mark(area.Grid()), area.Grid().Raster)
-            : config.Style == FolderStyle.Grid ? Cells(config, area.Width, height, area.Grid())
+            : config.Style == FolderStyle.Grid ? Cells(config, look, area.Width, height, area.Grid())
             : null;
 
         return new FolderPlan(
             path,
             header,
-            grid is null ? ColumnsIn(config.DetailColumns, area.Width) : [],
+            grid is null ? ColumnsIn(config.DetailColumns, area.Width, type) : [],
             grid is null && config.DrawsDate && NameRoom(config, area.Width) - FolderColumns.Gap - FolderColumns.Width(FolderColumn.Modified) >= FolderColumns.NameMinWidth,
             grid,
             Header(config, navigate, hasGit),
             stands,
             place,
-            marks && grid is { } cells ? MarkForms.Start(cells, area.Width, stands == FolderForm.TitledMarks) : 0);
+            marks && grid is { } cells ? MarkForms.Start(cells, area.Width, stands == FolderForm.TitledMarks) : 0,
+            marks ? new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly) : look);
     }
 
     /// <summary>[S-20842] The form <paramref name="area"/> (the card less its top inset) holds.</summary>
@@ -131,14 +136,14 @@ public static class FolderLayout
     /// [S-20843] The chosen columns a table <paramref name="width"/> wide shows, in their own order: they leave one after the other
     /// (<see cref="FolderColumns.Leaves"/>) until the name keeps <see cref="FolderColumns.NameMinWidth"/>.
     /// </summary>
-    public static IReadOnlyList<FolderColumn> ColumnsIn(IReadOnlyList<FolderColumn> chosen, double width)
+    public static IReadOnlyList<FolderColumn> ColumnsIn(IReadOnlyList<FolderColumn> chosen, double width, double type = 0)
     {
         ArgumentNullException.ThrowIfNull(chosen);
         var room = width - (2 * FamilySpace.Inset) - NameStart - FolderColumns.NameMinWidth + LayoutMath.Tolerance;
         var kept = chosen.ToList();
         foreach (var column in FolderColumns.Leaves)
         {
-            if (kept.Sum(c => FolderColumns.Width(c) + FolderColumns.Gap) <= room)
+            if (kept.Sum(c => FolderColumns.Width(c, type) + FolderColumns.Gap) <= room)
             {
                 break;
             }
@@ -170,9 +175,8 @@ public static class FolderLayout
     /// [S-19962] [S-16438] The Grid's cells in a box <paramref name="width"/> x <paramref name="height"/>: desktop icon cells
     /// (<see cref="DesktopCell"/>) in whole grid cells, one size, only the whole columns the width holds, the last line cut.
     /// </summary>
-    private static CellGrid Cells(FileListConfig config, double width, double height, ItemGrid grid)
+    private static CellGrid Cells(FileListConfig config, DesktopLook look, double width, double height, ItemGrid grid)
     {
-        var look = Look(config);
         var reach = ItemSize.Wrapped(width, height, look.Cell.Width, look.Cell.Height, grid);
         return new CellGrid(reach.Columns, reach.Lines, reach.Across.Pitch, reach.Down.Pitch, look.IconSide, !config.IconsAlone) { Scale = grid.Raster };
     }
@@ -199,10 +203,10 @@ public static class FolderLayout
     /// [S-11203] One item's pitch down on <paramref name="grid"/>, the one fixed size the view lays them at: a list's row
     /// (its density's), a table's row of 28, or an icon cell (<see cref="Look"/>), each in whole cells.
     /// </summary>
-    public static double ItemPitch(FileListConfig config, ItemGrid grid)
+    public static double ItemPitch(FileListConfig config, ItemGrid grid, DesktopIconSize? size = null)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ItemSize.Optimal(config.Style == FolderStyle.Grid ? Look(config).Cell.Height : RowOf(config), grid);
+        return ItemSize.Optimal(config.Style == FolderStyle.Grid ? (Look(config) with { Size = size ?? config.IconSize }).Cell.Height : RowOf(config), grid);
     }
 
     /// <summary>[S-11203] What stands over the items for <paramref name="config"/>, from the card's top edge, in whole cells (<see cref="Over"/>).</summary>

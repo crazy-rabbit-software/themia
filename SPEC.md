@@ -6133,6 +6133,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   are never scaled, a larger card shows more of them. Such a form states the card it needs, insets included (`OneSize.Need`), and
   `FormFit.Fit` picks among them as among any others ([S-20602]). A title bar needs 96 across (`OneSize.BarLeast`: the insets, the start
   of its title, one button). Tests `FolderFormsTests`, `FenceFormsTests`, `NoteFormsTests`, `PadFormsTests`.
+  They tell the title bar's frame so (`OneSize.FormsDecide`): the bar stands where the form has it, never by the frame's own count of the room.
 - **[S-20841]** **A title bar that gives way to a small card's content stays while the card is rolled up into it and glides open again**
   (`BarHold`): the glide passes every height between, whose forms are not the card's. Tests `BarHoldTests.S20841_`.
 - **[S-20846]** **The bottom fade reaches a third of a short list** (`ListFade.DepthIn`, 48 from a viewport of 144 up as before): the one
@@ -6142,7 +6143,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   has hidden the title bar, in a low or a small one); from 200 across in a card too low for a title bar, in one line between the list's name and its
   count. In a fence the last cell says how many more there are ("+4"). An icon's tooltip is its name, a double click opens it.
   Tests `FolderFormsTests`, `FenceFormsTests`.
-- **[S-20852]** **A sliver of a row is not drawn** (`ListFade.Opacity`, every list that fades at its foot): where a third or less of the last row
+- **[S-20852]** **A sliver of a row is not drawn** (`ListFade.Opacity`, every list that fades at its foot, by the one rule of [S-20795], `ItemSize.IsSliver`): where a third or less of the last row
   shows, its few DIPs stay free. More of it stays, faded as before (WR-4). Tests `MailDriveLayoutTests.S20852_`.
 - **[S-2438]** A kind states its size as a pure function of its config (`WidgetDescriptor.Sizing`, a `WidgetSizing`): `Natural`
   (`SizeDip`, a width and a height), what a new card gets, in DIPs of the card's box at widget scale 1 (`WidgetSizing.Of`). `Min`

@@ -15,6 +15,9 @@ public static class OneSize
     /// <summary>The narrowest a title bar still says something in: the insets, the start of the title and its search button.</summary>
     public const double BarLeast = (2 * FamilySpace.Inset) + RowForms.NameStart + FamilyShape.LineButton;
 
+    /// <summary>What a kind with such forms tells its title bar's frame: they say where the bar stands, so it asks for no room of its own ([S-20791]).</summary>
+    public static readonly HeadItem FormsDecide = new(0, 0, Own: true);
+
     /// <summary>A form that needs a card of <paramref name="width"/> by <paramref name="height"/>, its insets included, and is chosen in no smaller one.</summary>
     public static FormNeed Need(int detail, double width, double height)
         => new(detail, FamilySpace.Within(width), FamilySpace.Within(height), Whole);

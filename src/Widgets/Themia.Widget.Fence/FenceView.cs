@@ -100,6 +100,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         ItemMark.Mark(_emptyRow);
         _body.Children.Add(_emptyRow);
         _body.Children.Add(_thumb);
+        _frame.Least(static () => OneSize.FormsDecide);
         _frame.Add(_body);
 
         SizeChanged += (_, _) => Layout();
@@ -161,7 +162,6 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         }
 
         _ground = ground;
-        _frame.Apart = Apart;
         _grounds = Apart ? [] : null;
         Layout();
     }
@@ -459,7 +459,6 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
         // [S-14315] The title bar is its display's title rows, never past the card's foot (the frame's rule).
         _frame.Band = Cells.Title;
-        _frame.Apart = Apart;
         Head.Title = HeadLayout.Title(_config.Name, FenceStr.Fence_Label.Text());
 
         // [S-20166] Rolled up, some of what it holds: the desktop's items by their keys, else what it draws itself.

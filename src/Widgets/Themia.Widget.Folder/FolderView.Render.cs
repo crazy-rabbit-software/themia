@@ -159,6 +159,9 @@ internal partial class FolderView
         SetRow(_status, 2);
 
         FillHead();
+
+        // [S-20842] The list's own forms say where the title bar stands (FolderForms); the frame keeps it there.
+        _frame.Least(static () => OneSize.FormsDecide);
         _frame.Add(_crumbHost);
         _frame.Add(_columnHeader);
         _frame.Add(_scroll);
@@ -260,7 +263,7 @@ internal partial class FolderView
         _frame.Margin = _frame.Margin with { Left = side, Right = side };
         _frame.Apart = _bare && !rows;
         _frame.Size(_area);
-        return _plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null, form);
+        return _plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null, form, _typeWidth);
     }
 
     private string ItemsKey(FolderPlan plan)
@@ -378,6 +381,8 @@ internal partial class FolderView
         _total = found.Count(e => _config.ListsHidden || !e.Hidden);
         _shown = FolderRules.Arrange(found, _config.Sort, _config.Descending, _config.ListsHidden, RenderCap);
         _selection.SetOrder([.. _shown.Select(e => e.FullPath)]);
+
+        _typeWidth = WidestType();
 
         // [S-20166] Rolled up, the head shows some of what the folder holds, in the order it stands.
         var listed = _shown;
@@ -742,7 +747,30 @@ internal partial class FolderView
 
     /// <summary>[S-16976] The details' columns, every row's and the titles' the same: the lead, the name, each chosen column at its width.</summary>
     private IReadOnlyList<ItemColumn> TableColumns(IReadOnlyList<FolderColumn> columns)
-        => ItemTable.Cells(TableInner(), lead: true, FolderColumns.Widths(columns, TableInner() - FolderLayout.NameStart - columns.Sum(c => FolderColumns.Width(c) + FolderColumns.Gap)));
+        => ItemTable.Cells(TableInner(), lead: true, [.. columns.Select(c => FolderColumns.Width(c, _typeWidth))]);
+
+    /// <summary>[S-20843] How wide the longest type in the list is written: its column's width, 0 in a list that shows none.</summary>
+    private double _typeWidth;
+
+    private double WidestType()
+    {
+        if (_config.Style != FolderStyle.Details || !_config.DetailColumns.Contains(FolderColumn.Type))
+        {
+            return 0;
+        }
+
+        var text = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
+        var widest = 0.0;
+        foreach (var name in _shown.Select(_widgetHost.FileIcons.TypeName).Distinct(StringComparer.Ordinal))
+        {
+            text.Text = name;
+            text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            widest = Math.Max(widest, text.DesiredSize.Width);
+        }
+
+        // One spare: a cell a hair narrower than its text cuts it.
+        return widest > 0 ? widest + 1 : 0;
+    }
 
     private string CellText(FolderEntry entry, FolderColumn column, DateTimeOffset now) => column switch
     {
@@ -824,7 +852,7 @@ internal partial class FolderView
     private ItemVisual BuildTile(FolderEntry entry, int index, CellGrid grid)
     {
         var icon = IconBox(entry, grid.Icon);
-        var look = _plan is { } laid && FolderForms.IsMarks(laid.Form) ? new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly) : FolderLayout.Look(_config);
+        var look = _plan?.Look ?? FolderLayout.Look(_config);
         var name = Family.Text(FamilyType.Caption, ColourRole.TextPrimary, grid.Named ? FileNamesDisplay(entry) : string.Empty);
         name.TextWrapping = TextWrapping.WrapWholeWords;
         name.TextTrimming = TextTrimming.CharacterEllipsis;

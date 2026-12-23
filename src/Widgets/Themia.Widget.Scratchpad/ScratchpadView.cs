@@ -154,6 +154,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     private void FillHead()
     {
         // [S-20240] A drawing has no words to search. [S-20299] Its name is the user's own word for the pad, the widget's while there is none.
+        _frame.Least(static () => OneSize.FormsDecide);
         _frame.Head.Searchable = false;
         _frame.Titled(static () => ScratchpadStr.Widget_Scratchpad_Label.Text());
         Children.Add(_frame);

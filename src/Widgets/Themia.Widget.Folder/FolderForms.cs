@@ -43,11 +43,36 @@ public enum FolderForm
 public static class FolderForms
 {
     /// <summary>The form for a card of <paramref name="width"/> by <paramref name="height"/>.</summary>
-    public static FolderForm Fit(FileListConfig config, double width, double height, ItemGrid grid)
+    public static FolderForm Fit(FileListConfig config, double width, double height, ItemGrid grid) => Stands(config, width, height, grid).Form;
+
+    /// <summary>
+    /// [S-20857] The form, and the size a Grid's items have in it: the folder's own, or in a card without room for a row of those with
+    /// their names the largest smaller one with room, before the names go.
+    /// </summary>
+    public static (FolderForm Form, DesktopIconSize Size) Stands(FileListConfig config, double width, double height, ItemGrid grid)
     {
-        var forms = Forms(config, grid).ToArray();
-        return forms[Math.Max(0, FormFit.Fit([.. forms.Select(f => f.Need)], width, height).Index)].Form;
+        ArgumentNullException.ThrowIfNull(config);
+        var form = FolderForm.Alone;
+        foreach (var size in config.Style == FolderStyle.Grid ? Sizes(config.IconSize) : [config.IconSize])
+        {
+            var forms = Forms(config, size, grid).ToArray();
+            form = forms[Math.Max(0, FormFit.Fit([.. forms.Select(f => f.Need)], width, height).Index)].Form;
+            if (form is FolderForm.Whole or FolderForm.Pathed or FolderForm.Titled or FolderForm.Items)
+            {
+                return (form, size);
+            }
+        }
+
+        return (form, config.IconSize);
     }
+
+    /// <summary>The item sizes from <paramref name="own"/> down.</summary>
+    private static DesktopIconSize[] Sizes(DesktopIconSize own) => own switch
+    {
+        DesktopIconSize.Large => [DesktopIconSize.Large, DesktopIconSize.Medium, DesktopIconSize.Small],
+        DesktopIconSize.Medium => [DesktopIconSize.Medium, DesktopIconSize.Small],
+        _ => [own],
+    };
 
     /// <summary>Whether the title bar stands in <paramref name="form"/>, where the config has one.</summary>
     public static bool HasBar(FolderForm form) => form <= FolderForm.TitledMarks;
@@ -56,9 +81,8 @@ public static class FolderForms
     public static bool IsMarks(FolderForm form) => form is FolderForm.TitledMarks or FolderForm.Marks;
 
     /// <summary>What each form needs of its card.</summary>
-    private static IEnumerable<(FolderForm Form, FormNeed Need)> Forms(FileListConfig config, ItemGrid grid)
+    private static IEnumerable<(FolderForm Form, FormNeed Need)> Forms(FileListConfig config, DesktopIconSize size, ItemGrid grid)
     {
-        ArgumentNullException.ThrowIfNull(config);
         var bare = config.Head.Place == HeadPlace.Hidden;
         var titles = config.Style == FolderStyle.Details && config.ColumnTitles;
         var bar = FolderLayout.Over(grid, header: false, breadcrumb: false, config.Head.Place);
@@ -106,25 +130,25 @@ public static class FolderForms
         // The files under what stands over them: so many whole rows, or two cells, beside each other or under each other.
         IEnumerable<FormNeed> Holding(int detail, double over, int lines)
         {
-            var pitch = FolderLayout.ItemPitch(config, grid);
-            var across = bare ? ItemLeast(config, grid) : Math.Max(ItemLeast(config, grid), OneSize.BarLeast);
+            var pitch = FolderLayout.ItemPitch(config, grid, size);
+            var across = bare ? ItemLeast(config, size, grid) : Math.Max(ItemLeast(config, size, grid), OneSize.BarLeast);
             if (config.Style != FolderStyle.Grid)
             {
                 yield return OneSize.Need(detail, across, over + (lines * pitch));
                 yield break;
             }
 
-            yield return OneSize.Need(detail, Math.Max(across, 2 * ItemLeast(config, grid)), over + pitch);
+            yield return OneSize.Need(detail, Math.Max(across, 2 * ItemLeast(config, size, grid)), over + pitch);
             yield return OneSize.Need(detail, across, over + (2 * pitch));
         }
     }
 
     /// <summary>The narrowest one item still reads in: a whole cell, or a row's icon and the start of its name.</summary>
-    public static double ItemLeast(FileListConfig config, ItemGrid grid)
+    public static double ItemLeast(FileListConfig config, DesktopIconSize size, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
         return config.Style == FolderStyle.Grid
-            ? grid.Whole(FolderLayout.Look(config).Cell.Width)
+            ? grid.Whole((FolderLayout.Look(config) with { Size = size }).Cell.Width)
             : (2 * FamilySpace.Inset) + FolderLayout.NameStartOf(config) + Themia.Sdk.Bases.RowForms.NameStart;
     }
 

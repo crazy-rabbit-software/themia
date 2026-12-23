@@ -129,7 +129,8 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   chosen colour draws the icons it holds in every kind of list and item style (root [S-20214]..[S-20216]). Tests `FenceTests.S20213_`.
 - **[S-20217]** **Its title bar over items standing apart** runs edge to edge, as every list's head (root [S-19904]): the name from the
   fence's edge, the search button ending on it; the cards the items stand on are the shared grounds (`IWidgetGrounds`, root
-  [S-16640]), so the inset a card with no ground takes back ([S-20062]) is not taken here. Rolled up, there is no card.
+  [S-16640]), so the inset a card with no ground takes back ([S-20062]) is not taken here. In a form without icon
+  boxes (root [S-20844]) the fence is one card, and its title bar has that card's insets. Rolled up, there is no card.
 - **[S-19959]** *(retired 2026-12-22: the title bar has no count, root [S-20168]; what gives way in a rolled-up one is root [S-20165].)*
 - **[S-10915]** **Pictures** ([S-11850]): the sample is a fence named "Work" with six of the sample desk's items (names on
   no disk, so the shell draws their type's icons, the same on every machine), drawn in its cells as the desktop's icons are.
