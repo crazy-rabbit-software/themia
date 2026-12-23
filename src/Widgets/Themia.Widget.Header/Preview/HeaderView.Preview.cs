@@ -1,31 +1,23 @@
 using Themia.App.Shell;
-using Themia.App.Shell.Gallery;
 
 namespace Themia.Widget.Header;
 
 /// <summary>
-/// Debug renders only ([S-1917]): <c>sample</c> the add page's picture (<see cref="ShowSampleAsync"/>), <c>plain</c>
-/// a title and a glyph without a caption ("This PC"), <c>captioned</c> a title and a caption longer than its strip (their
-/// ellipses), <c>bare</c> a title alone, no glyph; the text base adds <c>long</c> ([S-14936]: the sample's title six times
-/// over, cut with its ellipsis at the card's edge).
+/// Debug renders only ([S-1917]): <c>sample</c> the gallery's picture (<see cref="ShowSampleAsync"/>), <c>plain</c> a title and a glyph,
+/// <c>placed</c> a title with its place and a caption, <c>captioned</c> a title and a caption longer than the card, <c>untitled</c> none typed yet.
 /// </summary>
-internal sealed partial class HeaderView : IWidgetPreviewState
+internal sealed partial class HeaderView
 {
-    protected override IReadOnlyList<string> OwnPreviewStates { get; } = ["sample", "plain", "captioned", "bare"];
-
-    /// <summary>
-    /// [S-11603] The state's own config: a render sizes the card by it (the captioned state's caption is a second line, so its
-    /// strip is taller than the one a header without a caption states).
-    /// </summary>
-    public Themia.Core.Model.WidgetConfig? DrawnConfig { get; private set; }
+    protected override IReadOnlyList<string> OwnPreviewStates { get; } = ["sample", "plain", "placed", "captioned", "untitled"];
 
     protected override Task ShowOwnPreviewStateAsync(string state)
     {
         HeaderConfig? shown = state switch
         {
             "plain" => new HeaderConfig { Text = "This PC", Glyph = Glyphs.Display },
+            "placed" => new HeaderConfig { Text = "Weather", Caption = "Next three days", Latitude = 47.37, Longitude = 8.54, PlaceName = "Zürich, Zurich, Switzerland" },
             "captioned" => new HeaderConfig { Text = "The weather where the family lives, this week and next", Glyph = Glyphs.Weather, Caption = "Zürich, Bern and Lucerne, refreshed every fifteen minutes" },
-            "bare" => new HeaderConfig { Text = "Inbox" },
+            "untitled" => new HeaderConfig(),
             _ => null,
         };
 
@@ -34,7 +26,6 @@ internal sealed partial class HeaderView : IWidgetPreviewState
             return ShowSampleAsync();
         }
 
-        DrawnConfig = shown;
         ApplyConfig(shown);
         return Task.CompletedTask;
     }
