@@ -7,7 +7,7 @@
         {
           "widgets": [
             {
-              "pick": "desktopItem",
+              "pick": "desktopItem/shortcut",
               "x": 0,
               "y": 0,
               "w": 8,

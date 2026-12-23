@@ -140,7 +140,7 @@ public static class BluetoothItems
         return Empty(status, locale) with { Title = title, Subtitle = why, Tooltip = $"{title} · {why}" };
     }
 
-    /// <summary>[S-1259] A device's menu: Refresh, the radios read again now (read-only: nothing connects or unpairs).</summary>
-    public static IReadOnlyList<Themia.App.Widgets.ItemMenuEntry> Menu(Action refresh)
-        => [new Themia.App.Widgets.ItemMenuEntry(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh)];
+    /// <summary>[S-1259] A device's menu: [S-21767] Show as desktop icon (a device's, never the empty list's), then Refresh, the radios read again now (read-only: nothing connects or unpairs).</summary>
+    public static IReadOnlyList<Themia.App.Widgets.ItemMenuEntry> Menu(Themia.App.Widgets.ItemMenuEntry? show, Action refresh)
+        => [.. show is { } line ? [line, Themia.App.Widgets.ItemMenuEntry.Separator] : Array.Empty<Themia.App.Widgets.ItemMenuEntry>(), new Themia.App.Widgets.ItemMenuEntry(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh)];
 }

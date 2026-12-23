@@ -15517,6 +15517,13 @@ module's `FenceTests`.
   that fits whole (`DeskThings.Fit`), measured, so it holds in every language; a battery is measured as if it were full, so its
   wording never changes while it runs down. A name too long loses a drive's brackets, then its letter leads and is never cut; a
   device's loses its maker. A name the user gave is only ever cut. Tests `DeskThingsTests.S21765_`.
+- **[S-21766]** **Drive icon and Device icon in the gallery**: two tiles of the one kind `desktopItem` (its presets, beside the
+  shortcut's), each made waiting for its thing, whose page (`ThingMenu`) asks which: the drives Windows lists, or every paired
+  Bluetooth device and those whose battery Windows reports that are not among them. A chosen one that is not there stays offered.
+  Tests `ThingMenuTests.S21766_`.
+- **[S-21767]** **"Show as desktop icon"** (`DeskThingLines`) in the item menu of the lists of drives, Bluetooth devices and device
+  batteries: the thing's icon at the next free cell of the icon grid of the view that list is on, placed by the one placement
+  path and undone as one step (`IDesktopItems.ShowThing`). Tests `DeviceBatteriesTests.S21767_`.
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
   how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style

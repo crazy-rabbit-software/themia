@@ -324,6 +324,9 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     /// <summary>[S-13043] [S-19610] A fence of this display's view scrolled by whole rows from the row this display shows.</summary>
     internal void ScrollFenceHere(string fenceId, int rows) => _host.Scroll(fenceId, rows, this);
 
+    /// <summary>[S-21767] Put a drive or a device on the view this display shows, as a desktop icon.</summary>
+    internal bool ShowThingHere(Themia.Core.Model.DeskThing thing) => _host.ShowThing(thing, this);
+
     /// <summary>The id of the view this surface is currently showing.</summary>
     public string CurrentViewId => ViewForThisMonitor(_host.State).Id;
 

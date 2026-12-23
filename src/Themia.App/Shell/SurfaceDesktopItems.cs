@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.Core.Files;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
@@ -88,6 +89,8 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
     public void CancelRename() => inner.CancelRename();
 
     public string? RenameTo(string key, string name) => inner.RenameTo(key, name);
+
+    public bool ShowThing(DeskThing thing) => surface.ShowThingHere(thing);
 
     public Task<DesktopItemFacts?> FactsAsync(DesktopItem item) => inner.FactsAsync(item);
 

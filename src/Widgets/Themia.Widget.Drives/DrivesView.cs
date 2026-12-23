@@ -60,7 +60,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         {
             Opened = Open,
             CanOpen = () => _surface is not { EditMode: true } && !_host.IsPreview,
-            Menu = item => DriveItemMenu.Of(DriveOf(item), () => Open(item), () => Eject(item), _host.Drives.Refresh),
+            Menu = item => DriveItemMenu.Of(DriveOf(item), () => Open(item), () => Eject(item), () => Show(item), _host.Drives.Refresh),
             Deleted = item => _ = Eject(item),
             Decorate = LinkItem,
             Redrawing = ForgetItems,
@@ -173,6 +173,15 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
     }
 
     private DriveEntry? DriveOf(Item item) => item.Lead?.Drive;
+
+    /// <summary>[S-21767] The drive as a desktop icon.</summary>
+    private void Show(Item item)
+    {
+        if (DriveOf(item) is { } drive)
+        {
+            _host.DesktopItems.ShowThing(DeskThings.Of(Strings.Current, drive));
+        }
+    }
 
     /// <summary>[S-2032] A click opens the drive in File Explorer.</summary>
     private void Open(Item item)

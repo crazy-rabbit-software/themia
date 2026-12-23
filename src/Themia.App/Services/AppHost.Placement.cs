@@ -1,6 +1,7 @@
 using Themia.App.Interop;
 using Themia.App.Shell;
 using Themia.App.Widgets;
+using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
@@ -132,6 +133,35 @@ internal sealed partial class AppHost
 
         var landedIn = State.FindView(viewId)?.Id ?? State.ActiveView().Id;
         SelectMany(landedIn, plan.Roots);
+        return true;
+    }
+
+    /// <summary>
+    /// [S-21767] "Show as desktop icon" on a list's drive or device: an icon that stands for it at the first free place of the
+    /// view <paramref name="target"/> shows, one undo step; where nothing is free, in the corner over what is there.
+    /// </summary>
+    public bool ShowThing(DeskThing thing, DesktopWindow target)
+    {
+        ArgumentNullException.ThrowIfNull(thing);
+        ArgumentNullException.ThrowIfNull(target);
+        if (ItemKind is not { } kind || !target.Surface.Writable || State.FindView(target.CurrentViewId) is not { } view)
+        {
+            Log.Debug(Scope, "no desktop icon put: the display has not settled");
+            return false;
+        }
+
+        var screen = target.Metrics;
+        var size = DeskIconSize(screen);
+        var rect = DesktopGrid.Arrive(DesktopGrid.Occupied(ShownArrangement(view, target.Surface)), size, null, null, screen) ?? new FracRect(0, 0, size.W, size.H);
+        var widget = WidgetInstance.Create(kind.Id, rect);
+        ((IDesktopItemConfig)widget.Config).Thing = thing.Clone();
+        var plan = new PastePlan([widget], [widget.Id], []);
+        if (!AllowPaste(plan))
+        {
+            return false;
+        }
+
+        Mutate(state => state.ApplyPlacement(plan, view.Id, shown => EditArrangement(shown, target.Surface)), undo: UndoAction.Add);
         return true;
     }
 

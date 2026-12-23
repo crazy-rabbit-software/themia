@@ -52,7 +52,7 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         {
             Opened = _ => OpenSettings(),
             CanOpen = () => _surface is not { EditMode: true } && !_host.IsPreview,
-            Menu = _ => DeviceBatteriesItems.Menu(OpenSettings, Refresh),
+            Menu = item => DeviceBatteriesItems.Menu(OpenSettings, Show(item), Refresh),
             Decorate = LinkItem,
             Redrawing = ForgetItems,
         };
@@ -64,6 +64,10 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         _frame.Over(_list);
         Children.Add(_frame);
     }
+
+    /// <summary>[S-21767] The line that shows the device as a desktop icon; null for a row that is no device.</summary>
+    private ItemMenuEntry? Show(Item item)
+        => DeskThings.Of(_host.DeviceBatteries.Last.Readings, item.Id) is { } thing ? DeskThingLines.Show(_host, thing) : null;
 
     /// <inheritdoc />
     public event Action? GroundsChanged;

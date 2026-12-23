@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Media;
 using Themia.Core.Files;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 
 namespace Themia.Sdk.WinUI;
@@ -44,6 +45,12 @@ public interface IDesktopItems
 
     /// <summary>[S-5543] The widget (its id) whose item shows its rename box now, or null.</summary>
     string? RenamingWidget { get; }
+
+    /// <summary>
+    /// [S-21767] Put <paramref name="thing"/> on the desktop as an icon, at the first free place of the view this card is on.
+    /// False where nothing was put (the free edition's room is used, the display is not settled).
+    /// </summary>
+    bool ShowThing(DeskThing thing);
 
     /// <summary>[S-13000] What a fence asks of the desktop beyond the gestures on its items.</summary>
     IDesktopFences Fences { get; }

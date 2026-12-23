@@ -126,6 +126,8 @@ internal sealed partial class UnplacedPageView
 
         public string? RenameTo(string key, string name) => null;
 
+        public bool ShowThing(Themia.Core.Model.DeskThing thing) => false; // ignore: the page is no view to put an icon on
+
         public Task<DesktopItemFacts?> FactsAsync(DesktopItem item) => desk.FactsAsync(item);
 
         public bool TryIcon(DesktopItem item, int pixels, out ImageSource? image) => desk.TryIcon(item, pixels, out image);

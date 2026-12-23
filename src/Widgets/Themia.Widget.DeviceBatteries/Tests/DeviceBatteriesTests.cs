@@ -206,12 +206,23 @@ public sealed class DeviceBatteriesTests
     {
         var opened = 0;
         var refreshed = 0;
-        var entries = DeviceBatteriesItems.Menu(() => opened++, () => refreshed++).Where(e => !e.IsSeparator).ToList();
+        var entries = DeviceBatteriesItems.Menu(() => opened++, null, () => refreshed++).Where(e => !e.IsSeparator).ToList();
 
         Assert.Equal([DeviceBatteriesStr.DeviceBatteries_OpenSettings.Text(), Str.Common_Refresh.Text()], entries.Select(e => e.Text));
         entries[0].Action!();
         entries[1].Action!();
         Assert.Equal((1, 1), (opened, refreshed));
+    }
+
+    [Fact]
+    public void S21767_a_device_can_be_shown_as_a_desktop_icon()
+    {
+        var shown = 0;
+        var entries = DeviceBatteriesItems.Menu(() => { }, DeskThingLines.Show(() => shown++), () => { }).Where(e => !e.IsSeparator).ToList();
+
+        Assert.Equal(Str.Desktop_Thing_Show.Text(), entries[1].Text);
+        entries[1].Action!();
+        Assert.Equal(1, shown);
     }
 
     [Fact]
