@@ -37,6 +37,18 @@ public sealed class SettingsInputTests
         Assert.Equal(0, Page.FootAt(0) + Page.FootPad(0));
     }
 
+    /// <summary>[S-20640] [S-20641] What a row opens is one step in from its name, on the page and in a card, dragged or not.</summary>
+    [Fact]
+    public void S20640_every_opened_level_is_one_step_in_and_a_handle_moves_no_name()
+    {
+        foreach (var level in new[] { 0, 1, 2, 3 })
+        {
+            Assert.Equal(Page.IndentStep, Page.WordsAt(level + 1) - Page.WordsAt(level));
+        }
+
+        Assert.True(Page.HandleIn + Page.Handle <= Page.IconAt, "the handle runs into the icon");
+    }
+
     [Theory]
     [InlineData(@"D:\Photos\Harbour.png", 40, @"D:\Photos\Harbour.png")]
     [InlineData(@"D:\Northwind\Photos\Harbour.png", 20, @"…\Photos\Harbour.png")]

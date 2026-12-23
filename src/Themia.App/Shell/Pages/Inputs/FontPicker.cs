@@ -77,6 +77,9 @@ internal sealed partial class FontPicker : Grid
             Height = ListHeight,
             TabNavigation = KeyboardNavigationMode.Once,
             ItemTemplate = EmptyRow.Value,
+
+            // [S-20640] A name starts where the search box does, its row's ground a button's room before it.
+            Margin = new Thickness(-ShellMetrics.Page.Label, 0, 0, 0),
         };
         AutomationProperties.SetName(_list, Str.Settings_Font_FamilyLabel.Text());
         _list.ItemClick += (_, e) =>
@@ -93,7 +96,7 @@ internal sealed partial class FontPicker : Grid
 
         // [S-13608] Nothing matching is said in the one status line, over the list.
         _empty = SearchBox.Status(string.Empty);
-        _empty.Margin = new Thickness(Fluent.Space1, 0, Fluent.Space1, 0);
+        _empty.Margin = new Thickness(0);
         _empty.Visibility = Visibility.Collapsed;
 
         // The message above the list, in one box of a fixed height, so the submenu does not jump
@@ -216,6 +219,7 @@ internal sealed partial class FontPicker : Grid
         var ticked = option.Value == _chosen;
         row.Tick.Visibility = ticked ? Visibility.Visible : Visibility.Collapsed;
         container.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        container.Padding = new Thickness(ShellMetrics.Page.Label, 0, ShellMetrics.Page.Label, 0);
 
         // The row's text is in the font it shows, which a screen reader cannot read: name it plainly.
         AutomationProperties.SetName(container, option.Label);
