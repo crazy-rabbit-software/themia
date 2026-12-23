@@ -17133,6 +17133,14 @@ host's one answer and Empty it reads through `IWidgetHost.RecycleBin` (`Themia.A
   say. It is offered only when the bin has items and not twice at once; the answer is asked again
   when Windows returns, whatever the user chose. A click elsewhere on the tile opens the bin
   (`shell:RecycleBinFolder`). Debug: `--state sample`, `empty`.
+- **[S-21690]** **The bin's items** (`IRecycleBin.Items`, `WatchItems`; `RecycleBinStatus.Items.cs`): each item's name, the name of the
+  folder it was deleted from (a drive's root as its letter), its size and when, from the bin's own records, in no order. Listed by
+  the shell's walk on a thread of its own, one list for every widget: only while a widget holds `WatchItems`, only when the shell
+  says the bin changed, one at a time, and after a list the bin is left alone for four times what the list took (1 to 30 seconds,
+  `RecycleBinPace`), so a long delete into a large bin does not keep the disk busy. A record once read is not read again. A bin that
+  cannot be listed keeps the last list. The log says how many and how long, never a name. Tests `RecycleBinItemsTests.S21690_`.
+- **[S-21691]** **Put back** (`IRecycleBin.RestoreAsync`): one item, by the bin's own Restore ([S-5597]), on a thread of its own; it
+  answers whether the shell took it, the bin no longer holds it, or the shell refused. Needs a live pass.
 - [S-4864]: the Recycle Bin item's Empty is now a line of the desktop's menu for an own icon on the bin ([S-5582]; the icon itself [S-9510], in the Desktop icon module's `SPEC.md`, `src/Widgets/Themia.Widget.DesktopItem/`).
 
 Needs a live pass: Empty with Windows' dialog (Yes and No), deleting a file from Explorer (the count
