@@ -18083,13 +18083,12 @@ item base's machinery above draws them; what each base is stands in one place, t
   its own, made of the other bases' parts: the picture ([S-18711]), an optional chip ([S-18712]), an optional foot item
   ([S-18713]), the message base for its states ([S-18714]); its sizing one rule ([S-18715]). Pure in `Themia.Sdk/Bases/Picture`
   (`PictureSpec`, `PictureLayout`, `PictureChip`), its view `PictureView` (`Themia.Sdk.WinUI/Bases/Picture`): a widget states
-  its spec, hands in its picture, its chip and its item, and lays nothing out. The video stream ([S-1312]) and the gallery's
-  slideshow ([S-767]) are its kinds; now playing's Stacked (the item under the cover) and Full art (the item over the scrim)
+  its spec, hands in its picture, its chip and its item, and lays nothing out. The gallery holds its pictures and its message in it; now playing's Stacked (the item under the cover) and Full art (the item over the scrim)
   are drawn for. Tests `PictureBaseTests`.
 - **[S-18711]** **The picture** fills the card edge to edge in the card's corners (`IWidgetCorners`, [S-11883]), whole,
   cropped or stretched as the widget's setting says (`PictureFill`; `PicturePart`): the widget hands in its source, or a
   picture it draws itself (a stream's turned frame and its video player, a sticker) to hold; the base loads nothing. An
-  arrangement of many pictures (the gallery's grid, mosaic and scatter) is no base (WR-26): each of its pictures is a
+  arrangement of many pictures (the gallery's) is no base (WR-26): each of its pictures is a
   `PicturePart` in the box its widget lays. Tests `PictureBaseTests.S18711_`.
 - **[S-18712]** **The chip**, an optional part: one small status at the picture's top start, 8 in from its top and start
   (`PictureLayout.ChipInset`), never a row of them: a round 8 dot (or a 16 glyph) in a colour role, 4, its words in Caption
@@ -18133,7 +18132,7 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-20884]** **A foot item in a stated box** (`PictureSpec.ItemFit`): the widget's own forms may also say the item's box at scale 1
   and the scale it is drawn at, in the middle of its room (now playing's, [S-20874]); or as a list draws it (`Listed`; an item that
   stood in a lone row's form is made anew for it).
-  `PictureSpec.Banded` is that for a foot band over a picture (the stream's, the slideshow's): a list's thin row up to a new
+  `PictureSpec.Banded` is that for a foot band over a picture: a list's thin row up to a new
   card, up to 1.6 times it in a larger one, in a strip lower than the row the strip itself without buttons
   (`FootPressed`), none under 20. Tests `PictureBaseTests.S20884_`.
 - **[S-20883]** **A slider's thumb is whole at both ends** (`ControlsBlock.RowSlider`): its ring stands 2 outside the thumb and was cut
@@ -18141,7 +18140,15 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-18717]** **The base alone** (Debug): `--render picture-base <out.png> [--theme light|dark]` draws the picture base in
   each combination (the picture only; the chip; the item over in the thin row and in the row; the item under; a hover item
   shown and hidden) at its least, a middle and a large size, each a card in the card's ground and corners
-  (`Shell/Gallery/PictureBaseRender.cs`). Its users: the video stream ([S-1312]) and the gallery ([S-769]).
+  (`Shell/Gallery/PictureBaseRender.cs`).
+- **[S-21340]** **A picture that fills its box is cropped round a band above its middle** (`PictureCrop.Of`, `CropBox`): across it is
+  centred; down it the band kept has its middle at 40 % of the picture as far as the picture reaches, so a horizon and a head
+  stay in it. The box is always covered and the picture keeps its shape. Its users: the gallery and the video stream. Tests
+  `PictureCropTests.S21340_`.
+- **[S-21341]** **The buttons over a picture stand on one plate** (`PicturePlate`, `PicturePlates`): line buttons on the scrim at the
+  picture's lower end corner, 8 from its edges, there only under the pointer or with the keyboard focus. All of them from 160
+  wide, the main one alone in a narrower picture, none under 30 either way. They are the right-click menu's, never one that is
+  only there. Its users: the gallery and the video stream. Tests `PictureCropTests.S21341_`.
 - **[S-18720]** **The checks judge a picture card by the base** (Debug's layout dump, `--layout-json`): the base names its
   picture (`pictures`, `PictureMark`) and its parts (`pictureBase`: the picture's box, the foot item's room, over or under,
   the chip's box where it shows; the ink drawn inside the picture marked `pic`). What the widget holds in the picture is the
@@ -18158,7 +18165,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   and the picture covers the card's own light ([S-15745]), the widget lights the foot item instead (`PictureView.LightItem`,
   the paint its `OpensLight` hands the light to): the item layer's hover fill over the item's whole band, edge to edge, over
   the scrim and under the item's parts, its pressed fill pressed, nothing moved or resized (WR-12). A kind that never asks
-  draws as before (the video stream, the gallery). Its user: now playing's Full art ([S-16509]).
+  draws as before. Its user: now playing's Full art ([S-16509]).
 
 #### The head base (HEAD)
 
