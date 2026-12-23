@@ -72,7 +72,7 @@ public sealed class ClockFaceTests
             // What the form it takes there needs is the card's inset box: the same ink.
             var line = config.OffsetMode == ClockOffsetMode.None || config.Style == ClockStyle.Minimal ? 0 : 40;
             var figure = new ClockFigure(config.Style, config.DrawsSeconds, meridiem, line);
-            var fit = ClockForms.Fit(figure, sizing.Natural.Width, sizing.Natural.Height);
+            var fit = ClockForms.Fit(figure, sizing.Natural.Width, sizing.Natural.Height, FormGrowth.InsetAt);
             var need = ClockForms.Need(figure, fit.Form);
             Assert.InRange(sizing.Natural.Height - (2 * FamilySpace.Inset) - need.Height, -0.5, LayoutMath.Slack + 1);
         }

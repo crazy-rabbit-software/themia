@@ -28,6 +28,7 @@ public sealed class FlipCard
 
     private readonly Border _face;
     private readonly TextBlock _digits;
+    private readonly Rectangle _split;
     private readonly PlaneProjection _projection = new();
     private Storyboard? _running;
     private ColourRole _role = ColourRole.TextPrimary;
@@ -49,14 +50,14 @@ public sealed class FlipCard
             TextWrapping = TextWrapping.NoWrap,
         };
 
-        var split = new Rectangle
+        _split = new Rectangle
         {
             Height = FamilyShape.Hairline,
             VerticalAlignment = VerticalAlignment.Center,
             Fill = Family.Brush(ColourRole.Track),
         };
 
-        Root = new Grid { Projection = _projection, Children = { _face, _digits, split } };
+        Root = new Grid { Projection = _projection, Children = { _face, _digits, _split } };
 
         // [S-6546] The figures are laid over the face, not inside it.
         ItemFill.OnItem(Root);
@@ -77,6 +78,12 @@ public sealed class FlipCard
                 _digits.Foreground = Family.Brush(value);
             }
         }
+    }
+
+    /// <summary>Whether its split is drawn: a card drawn small leaves it out, a line through its figures there.</summary>
+    public bool Split
+    {
+        set => _split.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>[S-6740] Size the card for <paramref name="plan"/>: its width, the step's line tall, the figures on the step.</summary>
