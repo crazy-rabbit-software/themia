@@ -70,13 +70,17 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 - **[S-11205]** Converted to the sizing ([S-2438]): a free range, 200..800 wide and 160..600 high (a new
   one 384 × 260 with the ink bar, 320 × 260 without) under the head's 30 ([S-20240]: 190 high at least, 290 new,
   `ScratchpadLayout.Sizing`); the pad takes what the card has. The ink bar is Show tools'
-  (on by default): one row of 28 (inks, nibs, eraser, undo, full screen), whole from 384 across; its groups leave a smaller card as
+  (on by default): one row of 28 (inks, nibs, eraser, undo, full screen), whole from 384 across; it leaves a smaller card as
   [S-20848] says.
 - **[S-20848]** **A small scratchpad** (`PadForms`, root [S-20840]), the richest first: the title bar, the pad and the whole ink bar; the bar
-  without its nibs (under 384 across); without its inks too, the eraser, undo and full screen left (under 292: every ink and nib is one click away
-  there); the title bar and the pad (under 116, or no 48 of pad beside a bar); the pad alone. The drawing is whole in every one, in the
-  card's own shape, its lines thinner on a pad under 200 × 160, never under the thinnest pen. A bar that leaves takes the eraser's
+  without its nibs (under 384 across); the title bar and the pad ([S-20856]); the pad alone. The drawing is whole in every one ([S-20855]),
+  its lines thinner where it is drawn under 200 × 160, never under the thinnest pen. A bar that leaves takes the eraser's
   mode with it. Tests `PadFormsTests`. Renders `--state drawing|empty`.
+- **[S-20855]** **A drawing keeps its proportions** (`PadFrame`): the pad's shape is kept with it (`ScratchpadConfig.Shape`; none: a new pad's), and on
+  a pad of another shape it stands whole in the middle, the room beside it free, never stretched. A stroke may go anywhere: the drawing
+  then takes the pad's shape, every point staying where it is seen. Where the pad is the whole card the drawing keeps the small card's inset.
+- **[S-20856]** **The ink bar comes with inks or not at all**: its nibs leave first, then all of it, so there is never an eraser without a pen; it
+  stands only where 120 of pad stay under it, the title bar only where 72 do. A pad without it has Full screen, where all of it is, on its card menu.
 
 Needs a manual pass: pen, touch and mouse drawing on the live desktop at every tier, and full
 screen on a top or side taskbar and mixed DPI ([S-1499]).

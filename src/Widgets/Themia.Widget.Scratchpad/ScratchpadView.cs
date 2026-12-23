@@ -194,9 +194,25 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// drawing (and on full screen's toolbar): not a tool of the head.
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions
-        => _config.Strokes.Count > 0
-            ? [.. _frame.Actions, new(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(this))]
-            : _frame.Actions;
+    {
+        get
+        {
+            List<WidgetAction> actions = [.. _frame.Actions];
+
+            // [S-20856] A pad without its ink bar has all its tools there.
+            if (_form > PadForm.Inks)
+            {
+                actions.Add(new(Glyphs.FullScreen, ScratchpadStr.WidgetsC_Scratchpad_FullScreen.Text(), ToggleFullScreen));
+            }
+
+            if (_config.Strokes.Count > 0)
+            {
+                actions.Add(new(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(this)));
+            }
+
+            return actions;
+        }
+    }
 
     // -----------------------------------------------------------------------------------------
     // Lifecycle
@@ -384,15 +400,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     private InkPoint PadPoint(PointerRoutedEventArgs args)
     {
         var position = args.GetCurrentPoint(_pad).Position;
-        var width = _pad.ActualWidth;
-        var height = _pad.ActualHeight;
-
-        if (!(width > 0) || !(height > 0))
-        {
-            return new InkPoint(0, 0);
-        }
-
-        return InkGeometry.Clamp(new InkPoint(position.X / width, position.Y / height));
+        return Room.Unit(new InkPoint(position.X, position.Y));
     }
 
     // -----------------------------------------------------------------------------------------
@@ -420,7 +428,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
             _pad.Children.Add(_live);
         }
 
-        _live.Points.Add(ToPixels(point));
+        _live.Points.Add(ToPixels(point, Room));
         _hint.Visibility = Visibility.Collapsed;
     }
 
@@ -433,16 +441,14 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// </summary>
     private void Erase(InkPoint probe)
     {
-        var width = _pad.ActualWidth;
-        var height = _pad.ActualHeight;
-
-        if (!(width > 0) || !(height > 0))
+        var (room, frame) = (Room, Frame);
+        if (!room.IsUsable)
         {
             return;
         }
 
         var radius = _config.EffectivePenWidth * InkGeometry.EraserScale / 2;
-        var target = new InkPoint(probe.X * width, probe.Y * height);
+        var target = room.At(probe);
 
         for (var i = _config.Strokes.Count - 1; i >= 0; i--)
         {
@@ -451,7 +457,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
             foreach (var point in points)
             {
-                scaled.Add(new InkPoint(point.X * width, point.Y * height));
+                scaled.Add(frame.At(point));
             }
 
             if (!InkGeometry.Touches(scaled, target, radius))
@@ -501,6 +507,13 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
                 AbandonStroke();
                 UpdateCommands();
                 return;
+            }
+
+            // [S-20855] The stroke may stand beside the drawing: the drawing is as wide as the pad now.
+            if (TakeShape())
+            {
+                RemoveLive();
+                RenderAll();
             }
 
             var stroke = new InkStroke
@@ -723,7 +736,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
                 Fill = brush,
             };
 
-            var centre = ToPixels(points[0]);
+            var centre = ToPixels(points[0], Frame);
             Canvas.SetLeft(dot, centre.X - (width / 2));
             Canvas.SetTop(dot, centre.Y - (width / 2));
             _pad.Children.Add(dot);
@@ -734,7 +747,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
         foreach (var point in points)
         {
-            line.Points.Add(ToPixels(point));
+            line.Points.Add(ToPixels(point, Frame));
         }
 
         _pad.Children.Add(line);
@@ -760,7 +773,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         return Family.Data(normalised.Length > 0 && HexColor.TryParse(normalised, out _, out _, out _) ? normalised : ScratchpadConfig.DefaultPenColor);
     }
 
-    private Point ToPixels(InkPoint point) => new(point.X * _pad.ActualWidth, point.Y * _pad.ActualHeight);
+    private static Point ToPixels(InkPoint point, PadBox box) => box.At(point) is var at ? new Point(at.X, at.Y) : default;
 
     /// <summary>[S-07] The hint is shown only on a pad with nothing on it.</summary>
     private void UpdateHint()

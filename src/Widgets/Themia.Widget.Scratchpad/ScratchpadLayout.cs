@@ -9,8 +9,8 @@ namespace Themia.Core.Widgets;
 /// <summary>
 /// [S-1497] [S-11205] The scratchpad's sizes: the pad takes whatever the card has under its head ([S-20240]); the ink bar is a
 /// setting (Ink bar, on by default), a row of 28 tools on the card's bottom inset ([S-6716]) of one
-/// height at every size: the inks side by side, then 8, the nibs side by side, then 8, the eraser. It
-/// is whole or not there: no tier drops a part of it, so a pad with the bar is never narrower than it.
+/// height at every size: the inks side by side, then 8, the nibs side by side, then 8, the eraser. What
+/// a small card leaves out of it is <see cref="PadForms"/>'s.
 /// </summary>
 public static class ScratchpadLayout
 {
@@ -41,6 +41,9 @@ public static class ScratchpadLayout
     /// <summary>[S-11205] The least pad without the bar, the widest and tallest a pad grows, the head's band aside.</summary>
     public static readonly SizeDip Least = new(200, 160);
 
+    /// <summary>A new pad's height with its ink bar.</summary>
+    public const double NaturalPad = 260;
+
     /// <summary>
     /// [S-11205] [S-20240] A free range, 200..800 × 160..600 (a new one 320 × 260, or as wide as the bar) under the head's band; with the ink bar on, never
     /// narrower than the whole bar in the card's inset (6 inks, 3 nibs: 384).
@@ -49,6 +52,6 @@ public static class ScratchpadLayout
     {
         ArgumentNullException.ThrowIfNull(config);
         var least = PartRules.Shows(config, ScratchpadPart.Tools) ? Math.Max(Least.Width, BarWidth(inks, nibs) + (2 * FamilySpace.Inset)) : Least.Width;
-        return HeadLayout.Over(WidgetSizing.Of(Math.Max(least, 320), 260), config.Head);
+        return HeadLayout.Over(WidgetSizing.Of(Math.Max(least, 320), NaturalPad), config.Head);
     }
 }

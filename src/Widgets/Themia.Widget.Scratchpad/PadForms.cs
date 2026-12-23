@@ -15,9 +15,6 @@ public enum PadForm
     /// <summary>The ink bar without its nibs.</summary>
     Inks,
 
-    /// <summary>The ink bar's eraser, undo and full screen, where every ink and nib still is.</summary>
-    Tools,
-
     /// <summary>The title bar and the pad.</summary>
     Titled,
 
@@ -27,12 +24,13 @@ public enum PadForm
 
 /// <summary>
 /// [S-20848] The forms of a scratchpad (<see cref="PadForm"/>), over <see cref="FormFit"/>. The drawing is the widget: it is shown
-/// whole at every size, in the card's own shape, and what is round it leaves first, the ink bar by its groups and then the title bar. Pure.
+/// whole at every size, in its own proportions ([S-20855]), and what is round it leaves first: the ink bar's nibs, then all of the bar, so it never
+/// offers an eraser and no ink, and then the title bar. Pure.
 /// </summary>
 public static class PadForms
 {
-    /// <summary>The least pad worth keeping a bar beside.</summary>
-    public const double PadLeast = 48;
+    /// <summary>[S-20856] The least pad the title bar stands over, and the least the ink bar stands under: a bar never leaves the drawing small.</summary>
+    public const double TitledLeast = 72, InkedLeast = 120;
 
     /// <summary>The form of <paramref name="config"/>'s pad in a card of <paramref name="width"/> by <paramref name="height"/>. Rolled up it keeps the title bar.</summary>
     public static PadForm Fit(ScratchpadConfig config, double width, double height, int inks, int nibs)
@@ -57,13 +55,12 @@ public static class PadForms
         // A card on whole device pixels may be a hair narrower than the bar it is made for.
         const double Hair = 0.5;
         var head = HeadLayout.Height(ItemGrid.Default(), config.Head.Place);
-        var barred = head + PadLeast + ScratchpadLayout.Tool + FamilySpace.Inset;
+        var barred = head + InkedLeast + ScratchpadLayout.Tool + FamilySpace.Inset;
         return form switch
         {
-            PadForm.Whole => OneSize.Need(4, ScratchpadLayout.BarWidth(inks, nibs) + Sides - Hair, barred),
-            PadForm.Inks => OneSize.Need(3, ScratchpadLayout.InksWidth(inks) + ScratchpadLayout.CommandsWidth + Sides - Hair, barred),
-            PadForm.Tools => OneSize.Need(2, ScratchpadLayout.Tool + ScratchpadLayout.CommandsWidth + Sides - Hair, barred),
-            PadForm.Titled => OneSize.Need(1, OneSize.BarLeast, head + PadLeast),
+            PadForm.Whole => OneSize.Need(3, ScratchpadLayout.BarWidth(inks, nibs) + Sides - Hair, barred),
+            PadForm.Inks => OneSize.Need(2, ScratchpadLayout.InksWidth(inks) + ScratchpadLayout.CommandsWidth + Sides - Hair, barred),
+            PadForm.Titled => OneSize.Need(1, OneSize.BarLeast, head + TitledLeast),
             _ => new FormNeed(0, 0, 0, 0),
         };
     }
