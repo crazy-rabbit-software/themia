@@ -577,4 +577,51 @@ public sealed class ListItemTests
 
         static string Letters(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
     }
+
+    [Fact]
+    public void S21618_sliders_on_one_line_stand_in_one_column_and_leave_to_a_bar_where_they_have_no_travel()
+    {
+        Item App(string name, string state) => new(name, name, new ItemLead("x", Key: "x"), End: state.Length > 0 ? ItemEnd.Text(state) : null) { Slider = new ItemSlider(40, _ => { }) };
+        Item[] apps = [App("Spotify", "Playing"), App("Microsoft Teams (work)", ""), App("Game", "Muted")];
+        ItemRowLay Of(Item app, double width) => ItemRows.Lay(app, ItemLines.Of(app, ItemDensity.Compact, []), ItemDensity.Compact, width, 30, Measure, controls: 22, held: 42, names: 130);
+
+        foreach (var width in Enumerable.Range(0, 60).Select(i => 160.0 + (i * 10)))
+        {
+            var laid = apps.Select(a => Of(a, width)).ToList();
+            Assert.All(laid, l => Assert.NotNull(l.Controls));
+            Assert.Equal(width < 260, laid.All(l => l.Slider is null));
+            Assert.Equal(width < 260, laid.All(l => l.Bar is not null));
+            Assert.Single(laid.Select(l => l.Slider).Distinct());
+            Assert.Equal(width >= 380 ? 2 : 0, laid.Count(l => l[ItemPieceAt.End] is not null));
+            foreach (var lay in laid)
+            {
+                var name = lay[ItemPieceAt.Name]!;
+                Assert.True(name.Box.Width <= (width < 260 ? width : width * 0.4));
+                Assert.InRange(name.Box.Y + name.Box.Height, 0, 30);
+                if (lay.Slider is { } slider)
+                {
+                    Assert.True(slider.X >= name.Box.X + name.Box.Width + 12);
+                    Assert.Equal(lay.Controls!.Value.X - 12, slider.X + slider.Width);
+                }
+
+                if (lay[ItemPieceAt.End] is { } state)
+                {
+                    Assert.Equal((name.Box.X + name.Box.Width + 12, 48.0), (state.Box.X, state.Box.Width));
+                    Assert.Equal(state.Box.X + 48 + 12, lay.Slider!.Value.X);
+                }
+            }
+        }
+
+        var narrow = Of(apps[0], 200);
+        Assert.Equal((4.0, 16.0, 22.0, 4.0), (narrow[ItemPieceAt.Name]!.Box.Y, narrow[ItemPieceAt.Name]!.Box.Height, narrow.Bar!.Value.Y, narrow.Bar!.Value.Height));
+
+        // Regular says the state over the slider's end at every width, the slider under both.
+        foreach (var width in new[] { 160.0, 230, 300, 590 })
+        {
+            var tall = ItemRows.Lay(apps[0], ItemLines.Of(apps[0], ItemDensity.Regular, []), ItemDensity.Regular, width, 60, Measure, controls: 22);
+            var end = tall[ItemPieceAt.End]!.Box;
+            Assert.Equal(tall.Slider!.Value.X + tall.Slider!.Value.Width, end.X + end.Width);
+            Assert.True(end.Y + end.Height <= tall.Slider!.Value.Y);
+        }
+    }
 }

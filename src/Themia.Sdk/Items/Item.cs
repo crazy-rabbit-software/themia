@@ -203,6 +203,9 @@ public sealed record ItemSlider(double Percent, Action<double> Set, bool Enabled
     /// </summary>
     public bool KeepsSubtitle { get; init; }
 
+    /// <summary>[S-21618] What its value is drawn in: the accent, quiet for one that has no say now (a muted app).</summary>
+    public ColourRole Role { get; init; } = ColourRole.Accent;
+
     /// <summary>[S-19783] The step a drag moves the thumb by, on 0..100 (a seek slider's 0.1: a long track's second); 1 a level's.</summary>
     public double Step { get; init; } = 1;
 

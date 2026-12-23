@@ -97,8 +97,8 @@ public sealed partial class ItemControlsPanel : StackPanel
 
         var square = ControlsBlock.IconButton(control.Glyph, control.Name, () => Run(index), main: main);
 
-        // [S-18691] WR-70: the row's slot draws its squares at the row's button size.
-        var side = place == ControlsPlace.Slot ? ItemControls.SlotSquare : ItemControls.Square;
+        // [S-18691] WR-70: the row's slot draws its squares at the row's button size, a quiet one small ([S-21618]: a list's mute).
+        var side = place != ControlsPlace.Slot ? ItemControls.Square : control.Quiet ? FamilyShape.SmallButton : ItemControls.SlotSquare;
         square.Width = side;
         square.Height = side;
         return square;
