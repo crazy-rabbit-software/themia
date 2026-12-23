@@ -493,7 +493,7 @@ public static class TimeFrameLayout
             return null;
         }
 
-        var facts = shown.Facts;
+        IReadOnlyList<TimeFact> facts = width >= LongFrom ? [.. shown.Facts.Select(f => f with { Value = f.LongValue ?? f.Value })] : shown.Facts;
         var factLine = Math.Max(FactLine, m.Line(FamilyType.BodySize));
         var tall = facts.Count * factLine;
         var factsWide = facts.Select(f => FactWidth(f, m)).DefaultIfEmpty(0).Max();

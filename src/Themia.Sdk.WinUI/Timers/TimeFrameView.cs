@@ -112,6 +112,13 @@ public sealed partial class TimeFrameView : Grid
         _face.Show(shown);
     }
 
+    /// <summary>The card menu's lines for what the buttons of <paramref name="shown"/> do now.</summary>
+    public static IReadOnlyList<WidgetAction> Actions(TimeShown shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        return [.. (shown.Answers.Count > 0 ? shown.Answers : shown.Actions).Where(a => a.Enabled).Select(a => new WidgetAction(a.Glyph, a.Name, a.Run))];
+    }
+
     /// <summary>The kind's title bar ends in its buttons: 24 line buttons, a word or the switch at their one size.</summary>
     private void Bar(TimeShown shown)
     {

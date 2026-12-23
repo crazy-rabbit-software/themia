@@ -10,7 +10,11 @@ public readonly record struct TimeWord(string Text, ColourRole? Role = null, boo
 public readonly record struct TimePair(TimeWord Subject, TimeWord Figure);
 
 /// <summary>[S-21510] One of the two facts beside the figure: a short label and its value, a caution glyph before it where it warns.</summary>
-public readonly record struct TimeFact(string Label, string Value, string? Warning = null);
+public readonly record struct TimeFact(string Label, string Value, string? Warning = null)
+{
+    /// <summary>The value in a card from <see cref="TimeFrameLayout.LongFrom"/> wide ("Sat, Jul 3, 2027"); null: the same.</summary>
+    public string? LongValue { get; init; }
+}
 
 /// <summary>
 /// [S-21513] What a button of the frame does. A glyph button; with a <see cref="Word"/> a word button, whose glyph stands in for it
