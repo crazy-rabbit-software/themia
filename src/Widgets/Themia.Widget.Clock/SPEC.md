@@ -183,20 +183,21 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   primary role, round; the second hand a stroke (2) in the accent, the dial's one moving meter; the
   hub an 8 dot, primary. Its line (Body, secondary) stands 8 under it. How
   large it is drawn and what stands beside it is [S-20765].
-- **[S-20763]** **The clock's forms** (WR-156, WR-157; `ClockForms`, data over `FormFit`, root [S-20602]): the time is the one thing; the line
-  under, the AM or PM and the seconds are details that leave as the card gets smaller, the seconds first, then the marker, then the line
-  (the line is under 9 first, so it leaves a card too short for it before them). Each stands on one line, stood up (the hours over the
-  minutes) or, in a strip, with the city and the offset after the time ([S-1484]), whichever draws the time larger; the Stacked
-  style keeps its stack until one line draws the time 1.6 times as large. Flip's cards, the sentence and the dial give way to the plain
-  figures where they cannot be read, so every clock tells the time at 20 × 20. Measured on the widest time, so nothing moves as it runs.
-  A new card draws its style whole at its own size in the inset of 12; a card that holds less of it stands on the smaller inset.
-  Where the seconds left, the clock wakes once a minute ([S-52]). Tests `ClockFormsTests.S20763_`.
+- **[S-20763]** **The clock's forms** (WR-156, WR-157; `ClockForms`, data over `FormGrowth`, root [S-20767]): the time is the one thing. The line (the
+  city, the offset) joins it first, then the AM or PM, then the seconds, each where the figures are no smaller for it and then for good, so a
+  world clock says its seconds or its AM or PM only where it says its city (Minimal never says its city, [S-6014]). Each stands on one line, stood
+  up (the hours over the minutes) or, in a strip, with its line after it ([S-1484]), whichever draws the time larger; where the whole line does not fit
+  the city stands alone. The forms count the figures' width as the face draws them (`ClockFigure.Drawn`), so a clock is as large as they say. Flip's cards, the
+  sentence and the dial give way to the plain figures where they cannot be read, so every clock tells the time at 20 × 20. Measured on the widest time,
+  so nothing moves as it runs. A new card draws its style whole at its own size in the inset of 12. Where the seconds left, the clock wakes once a
+  minute ([S-52]). Tests `ClockFormsTests.S20763_`.
 - **[S-20764]** **The sentence fills its card** (root [S-20760]): wrapped at the width it is largest at and scaled as one, each sentence for
   itself; whether a card shows the sentence or the figures is judged on the language's longest one at 9, so it does not come and go
-  with the time.
+  with the time. A world clock's city follows it: in a strip on the same line after a point, in a small card on a line of its own as large as the
+  sentence, else as the line under.
 - **[S-20765]** **The dial's card**: the dial as large as the card's shorter side in the inset, from 160 drawn with its marks and hands
   larger as one, as a real one is; under 28 the time in figures. In a card far wider or taller than the dial the time in figures over its
-  line stands beside or under it, never taking anything from the dial. Tests `ClockFormsTests.S20765_`.
+  line stands beside or under it, never taking anything from the dial, in one place from the size it joins at. Tests `ClockFormsTests.S20765_`.
 - **[S-6744]** *(Retired by [S-12805]: the Date style is the Date widget, `src/Widgets/Themia.Widget.Date`.)*
 - **[S-1489]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
 - **[S-5300]**..**[S-5304]** *(Retired by [S-12805]: the clock's Date style went to its own widget again,
