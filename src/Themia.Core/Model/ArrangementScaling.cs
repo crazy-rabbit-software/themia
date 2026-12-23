@@ -30,8 +30,9 @@ public static class ArrangementScaling
     /// widget of the design in its drawing order (the target's own of a widget where it has one, so a card showing it keeps
     /// it), each on whole cells of that screen; on a screen of the design's own grid and visible area its very boxes.
     /// <paramref name="shows"/>: which items a searched fence shows (<see cref="DesktopFences.Lay"/>).
+    /// <paramref name="kept"/>: the last solution for this target, taken again where nothing it came from changed ([S-20902]).
     /// </summary>
-    public static void Derive(Arrangement design, Arrangement target, ScaleTarget on, Func<string, string, bool>? shows = null)
+    public static void Derive(Arrangement design, Arrangement target, ScaleTarget on, Func<string, string, bool>? shows = null, ScaleSolution? kept = null)
     {
         ArgumentNullException.ThrowIfNull(design);
         ArgumentNullException.ThrowIfNull(target);
@@ -41,7 +42,7 @@ public static class ArrangementScaling
         }
 
         var had = target.Widgets.ToDictionary(w => w.Widget, w => w, (IEqualityComparer<ViewWidget>)ReferenceEqualityComparer.Instance);
-        var placed = design.Widgets.Select(w => had.TryGetValue(w.Widget, out var kept) ? kept : new WidgetInstance(w.Widget)).ToList();
+        var placed = design.Widgets.Select(w => had.TryGetValue(w.Widget, out var its) ? its : new WidgetInstance(w.Widget)).ToList();
         target.MadeOn(on.Screen.Grid, on.Screen.Area);
         target.Hold(placed);
         var from = new ScaleScreen(design.Grid, design.Area);
@@ -58,7 +59,7 @@ public static class ArrangementScaling
         var held = HeldIcons(design);
         var free = Enumerable.Range(0, placed.Count).Where(i => !held.Contains(design.Widgets[i])).ToList();
         var items = free.Select(i => Item(design.Widgets[i], design.Grid, on)).ToList();
-        var boxes = ArrangementScale.Boxes(items, from, on.Screen);
+        var boxes = (kept ?? new ScaleSolution()).Boxes(items, from, on.Screen);
         for (var k = 0; k < free.Count; k++)
         {
             placed[free[k]].Rect = on.Screen.Grid.Frac(Open(design.Widgets[free[k]], boxes[k], from, on));
@@ -84,9 +85,9 @@ public static class ArrangementScaling
     /// and down, the design moves to that screen's grid, its boxes the shown ones: nothing is lost, for growing and shrinking
     /// back is the identity ([S-20893]). On any other the design keeps its grid and every box the change left alone, whatever
     /// that screen forced them to: only the widgets the change moved, sized or placed get a design box, the one whose place there
-    /// is nearest to where they were left (<see cref="Nearest"/>). Returns which of these it was.
+    /// is nearest to where they were left (<see cref="Nearest"/>). <paramref name="kept"/>: how <paramref name="shown"/> was worked out ([S-20902]). Returns which of these it was.
     /// </summary>
-    public static WrittenBack WriteBack(Arrangement shown, IReadOnlyDictionary<ViewWidget, FracRect> before, ScaleTarget on)
+    public static WrittenBack WriteBack(Arrangement shown, IReadOnlyDictionary<ViewWidget, FracRect> before, ScaleTarget on, ScaleSolution? kept = null)
     {
         ArgumentNullException.ThrowIfNull(shown);
         ArgumentNullException.ThrowIfNull(before);
@@ -100,7 +101,7 @@ public static class ArrangementScaling
         var there = on.Screen;
         if (before.Count == 0 || (there.Grid.Cols >= design.Grid.Cols && there.Grid.Rows >= design.Grid.Rows && there.Area.Cols >= design.Area.Cols && there.Area.Rows >= design.Area.Rows))
         {
-            if (Shows(design, shown, new Arrangement(shown.View), on))
+            if (Shows(design, shown, new Arrangement(shown.View), on, kept))
             {
                 return WrittenBack.Nothing;
             }
@@ -297,9 +298,9 @@ public static class ArrangementScaling
     ];
 
     /// <summary>Whether <paramref name="design"/> shows on <paramref name="on"/> just as <paramref name="shown"/> stands (its fences' icons aside: they are laid by their fence); it is laid on <paramref name="probe"/>.</summary>
-    private static bool Shows(Arrangement design, Arrangement shown, Arrangement probe, ScaleTarget on)
+    private static bool Shows(Arrangement design, Arrangement shown, Arrangement probe, ScaleTarget on, ScaleSolution? kept)
     {
-        Derive(design, probe, on);
+        Derive(design, probe, on, kept: kept);
         if (probe.Widgets.Count != shown.Widgets.Count)
         {
             return false;

@@ -637,6 +637,34 @@ public sealed class ScaledArrangementsTests
     }
 
     [Fact]
+    public void S20902_a_change_that_moves_no_widget_scales_nothing_again()
+    {
+        var random = new Random(20902);
+        foreach (var screen in new[] { Full, new ScreenMetrics(3840, 2160) })
+        {
+            var world = new World(Random(random, Qhd), screen);
+            _ = world.On(0);
+            var solved = world.Scaled.Solved;
+            Assert.True(solved > 0);
+
+            var stored = Boxes(world.View.Design);
+            for (var i = 0; i < 5; i++)
+            {
+                world.Change(on => on.View.Name = "Desk " + i);
+                world.Refresh();
+                _ = world.On(0);
+            }
+
+            Assert.Equal(solved, world.Scaled.Solved);
+            Assert.Equal(stored, Boxes(world.View.Design));
+
+            // A widget moved is worked out again.
+            world.Change(on => on.Widgets[0].Rect = on.Grid.Frac(new CellBox(2, 2, 10, 10)));
+            Assert.True(world.Scaled.Solved > solved || ReferenceEquals(world.On(0), world.View.Design)); // or its grid is the design's now
+        }
+    }
+
+    [Fact]
     public void S20901_a_view_that_does_not_know_its_visible_area_learns_it_once_from_the_first_display_of_its_grid()
     {
         // Seen: a card flush on the main display's taskbar stood four rows over it on 1920 x 1080.

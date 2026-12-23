@@ -138,9 +138,11 @@ public static class DesktopGrid
 
             for (var r = wr - ring; r <= wr + ring; r++)
             {
-                for (var c = wc - ring; c <= wc + ring; c++)
+                // The ring alone: its first and last row whole, of the rows between only their two ends.
+                var step = ring > 0 && Math.Abs(r - wr) != ring ? 2 * ring : 1;
+                for (var c = wc - ring; c <= wc + ring; c += step)
                 {
-                    if (Math.Max(Math.Abs(c - wc), Math.Abs(r - wr)) != ring || c < c0 || c > c1 || r < r0 || r > r1)
+                    if (c < c0 || c > c1 || r < r0 || r > r1)
                     {
                         continue;
                     }
@@ -154,7 +156,7 @@ public static class DesktopGrid
                     }
 
                     var rect = new FracRect((double)c / cols, (double)r / rows, size.W, size.H);
-                    if (occupied.Blocker(rect) is null)
+                    if (occupied.IsFree(rect))
                     {
                         (best, bestD, bestC, bestR) = (rect, d, c, r);
                     }

@@ -36,7 +36,10 @@ public sealed class ScaledArrangements
     private Func<string, string, bool>? FenceShows => _fenceShows?.Invoke();
 
     /// <summary>One scaled arrangement and what it was scaled for.</summary>
-    private sealed record Shown(Arrangement Arrangement, ScaleTarget Target);
+    private sealed record Shown(Arrangement Arrangement, ScaleTarget Target)
+    {
+        public ScaleSolution Solution { get; } = new();
+    }
 
     /// <summary>A scaled arrangement a change works on, and the boxes it had when it began.</summary>
     private sealed record Work(Shown On, Dictionary<ViewWidget, FracRect> Before);
@@ -76,7 +79,7 @@ public sealed class ScaledArrangements
         }
 
         var scaled = new Shown(new Arrangement(view), target);
-        ArrangementScaling.Derive(view.Design, scaled.Arrangement, scaled.Target, FenceShows);
+        ArrangementScaling.Derive(view.Design, scaled.Arrangement, scaled.Target, FenceShows, scaled.Solution);
         _held[(view.Id, grid)] = scaled;
         return scaled.Arrangement;
     }
@@ -130,7 +133,7 @@ public sealed class ScaledArrangements
             var had = _held[(view.Id, shown.Grid)];
             var held = had with { Target = Target(view, Metrics(surface)) };
             _held[(view.Id, shown.Grid)] = held;
-            ArrangementScaling.Derive(view.Design, held.Arrangement, held.Target, FenceShows);
+            ArrangementScaling.Derive(view.Design, held.Arrangement, held.Target, FenceShows, held.Solution);
             _open.Add(new Work(held, Boxes(shown)));
             view.WorkOn(shown);
         }
@@ -199,7 +202,7 @@ public sealed class ScaledArrangements
 
             var now = shown with { Target = target };
             var stood = Boxes(now.Arrangement);
-            ArrangementScaling.Derive(view.Design, now.Arrangement, now.Target, FenceShows);
+            ArrangementScaling.Derive(view.Design, now.Arrangement, now.Target, FenceShows, now.Solution);
             moved |= now.Arrangement.Widgets.Any(w => !stood.TryGetValue(w.Widget, out var rect) || rect != w.Rect);
             _held[key] = now;
         }
@@ -278,6 +281,9 @@ public sealed class ScaledArrangements
             .Select(m => $"view '{m.Scaled.View.Name}' on {m.Scaled.Grid.Cols} x {m.Scaled.Grid.Rows}")];
     }
 
+    /// <summary>[S-20902] How often an arrangement held now was worked out, over all of them.</summary>
+    internal int Solved => _held.Values.Sum(h => h.Solution.Solved);
+
     private static ArrangementMetrics Metrics(SurfaceMetrics surface) => new(surface.Screen, surface.DisplayScale, surface.Settled);
 
     /// <summary>What a display of <paramref name="metrics"/> shows <paramref name="view"/> on: its grid and the least area seen of it.</summary>
@@ -311,7 +317,7 @@ public sealed class ScaledArrangements
             }
             else
             {
-                ArrangementScaling.Derive(view.Design, shown.Arrangement, shown.Target, FenceShows);
+                ArrangementScaling.Derive(view.Design, shown.Arrangement, shown.Target, FenceShows, shown.Solution);
             }
         }
     }
@@ -333,7 +339,7 @@ public sealed class ScaledArrangements
         var view = shown.View;
         view.Rest();
         var was = (view.Design.Grid, Boxes: Boxes(view.Design));
-        var how = ArrangementScaling.WriteBack(shown, work.Before, work.On.Target);
+        var how = ArrangementScaling.WriteBack(shown, work.Before, work.On.Target, work.On.Solution);
         if (state.Desktop.Fallbacks is { } records)
         {
             Follow(records, shown, was.Grid, was.Boxes, work.Before);
