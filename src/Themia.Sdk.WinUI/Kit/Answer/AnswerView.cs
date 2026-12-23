@@ -45,15 +45,25 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
             },
             host,
             always: true);
-        _frame.Add(Face);
+        Body.Children.Add(Face);
+        _frame.Add(Body);
         _frame.Message(_message);
         _frame.BodySized = Lay;
         Children.Add(_frame);
-        _light = new OpensLight(this, () => Surface?.EditMode != true && Opens is not null);
+        _light = new OpensLight(this, () => Surface?.EditMode != true && Opens is not null && LightsWhole);
     }
 
     /// <summary>What the card draws; the kind hands it what only it can draw.</summary>
     protected AnswerFace Face { get; } = new();
+
+    /// <summary>What stands beside the title bar: the <see cref="Face"/>, and over it what a kind draws itself (a list of days). A message takes its place.</summary>
+    protected Grid Body { get; } = new();
+
+    /// <summary>The title bar's frame, for a kind whose bar rolls up to an overview.</summary>
+    protected HeadFrame Frame => _frame;
+
+    /// <summary>Whether the card lights as one item under the pointer; not where its parts are items of their own.</summary>
+    protected virtual bool LightsWhole => true;
 
     /// <summary>The card, or null off one.</summary>
     protected IWidgetSurface? Surface { get; private set; }
@@ -84,12 +94,15 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     /// <summary>Let go of what <see cref="Start"/> took; safe to call more than once.</summary>
     protected abstract void Stop();
 
+    /// <summary>The card's box, its ground or its bar is another; the face is planned in it.</summary>
+    protected virtual void Sized(AnswerBox box) => Face.Size(box);
+
     /// <summary>The card shows <paramref name="sheet"/>; <paramref name="tooltip"/>: what a card too small for it says under the pointer.</summary>
     protected void Show(AnswerSheet sheet, string? tooltip = null)
     {
         ArgumentNullException.ThrowIfNull(sheet);
         _message.Hide();
-        Face.Visibility = Visibility.Visible;
+        Body.Visibility = Visibility.Visible;
         ToolTipService.SetToolTip(this, tooltip);
         Stale(sheet.Stale);
         Face.Show(sheet);
@@ -105,7 +118,7 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
         {
             ToolTipService.SetToolTip(this, null);
             Stale(null);
-            Face.Visibility = Visibility.Collapsed;
+            Body.Visibility = Visibility.Collapsed;
             _message.Show(fault);
             return;
         }
@@ -173,7 +186,7 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     {
         if (_area.IsMeasured && body.IsMeasured)
         {
-            Face.Size(new AnswerBox(_area.Width, _area.Height, Math.Max(0, _area.Height - body.Height), _ground == WidgetGround.Transparent));
+            Sized(new AnswerBox(_area.Width, _area.Height, Math.Max(0, _area.Height - body.Height), _ground == WidgetGround.Transparent));
         }
     }
 
