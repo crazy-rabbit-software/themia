@@ -66,8 +66,15 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
     private bool _seekHeld;
     private double? _scrub;
 
-    /// <summary>[S-16521] The card's width (the last box's); NaN before the first.</summary>
-    private double _width = double.NaN;
+    /// <summary>[S-16521] The card's box (the last one's); not measured before the first.</summary>
+    private WidgetArea _area;
+
+    /// <summary>[S-20874] What Stacked and Full art show in that box; null on the item bases and before the first box.</summary>
+    private MusicPlace? _place;
+
+    /// <summary>[S-20875] The first letters of a track without a cover, where the cover is all the card holds.</summary>
+    private readonly TextBlock _letters = Family.Text(FamilyType.BodyStrong, ColourRole.TextSecondary);
+    private readonly FontIcon _glyph;
 
     private Ticker? _ticker;
 
@@ -102,10 +109,14 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         Children.Add(_itemFace);
 
         // [S-16522] The picture base: the cover cropped to fill (a square in a square), the placeholder without one.
-        var glyph = Family.Glyph(Glyphs.Music, FamilyShape.IconLarge, ColourRole.TextTertiary);
-        glyph.HorizontalAlignment = HorizontalAlignment.Center;
-        glyph.VerticalAlignment = VerticalAlignment.Center;
-        _placeholder.Child = glyph;
+        _glyph = Family.Glyph(Glyphs.Music, FamilyShape.IconLarge, ColourRole.TextTertiary);
+        _glyph.HorizontalAlignment = HorizontalAlignment.Center;
+        _glyph.VerticalAlignment = VerticalAlignment.Center;
+        _letters.HorizontalAlignment = HorizontalAlignment.Center;
+        _letters.VerticalAlignment = VerticalAlignment.Center;
+        _letters.TextWrapping = TextWrapping.NoWrap;
+        _letters.LineHeight = 0; // the font's own line: the size follows the cover, no step
+        _placeholder.Child = new Grid { Children = { _glyph, _letters } };
         _placeholder.Background = Family.Brush(ColourRole.Control);
         _pictureView = new PictureView(host) { Visibility = Visibility.Collapsed };
         _pictureView.Picture.Fit = PictureFill.Cover;
@@ -162,22 +173,38 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
         else
         {
-            _pictureView.Use(MusicFace.Picture(config.Style, shown));
+            Place();
         }
 
         ShowItem();
         ShowPicture();
     }
 
-    /// <summary>[S-16518] The card's box: the item stands from its top. [S-16521] Its width says what gives way.</summary>
+    /// <summary>[S-16518] The card's box: the item stands from its top. [S-16521] [S-20874] Its size says what gives way.</summary>
     public void ApplySize(WidgetArea area)
     {
         _itemFace.Size(area);
-        if (!area.Width.Equals(_width))
+        if (area.Width.Equals(_area.Width) && area.Height.Equals(_area.Height))
         {
-            _width = area.Width;
-            ShowItem();
+            return;
         }
+
+        _area = area;
+        if (!_onBase)
+        {
+            Place();
+            ShowPicture();
+        }
+
+        ShowItem();
+    }
+
+    /// <summary>[S-20874] Give the picture base the form the card's box holds.</summary>
+    private void Place()
+    {
+        var shown = PartRules.Shown(_config);
+        _place = _area.IsMeasured ? MusicForms.Fit(_config.Style, shown, _area.Width, _area.Height) : null;
+        _pictureView.Use(_place?.Spec ?? MusicFace.Picture(_config.Style, shown));
     }
 
     /// <summary>[S-16518] The lead's picture: the one cover element, taken from a lead the list made before.</summary>
@@ -196,7 +223,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
     {
         var now = _feed.Now;
         var all = PartRules.Shown(_config);
-        var shown = MusicFace.Fit(_config.Style, all, _width);
+        var shown = _onBase ? MusicFace.Fit(_config.Style, all, _area.IsMeasured ? _area.Width : double.NaN) : _place?.Parts ?? all;
         var position = _scrub is { } at ? MusicRules.SeekTarget(at, now.Timeline.Duration) : _feed.Position();
         var item = MusicFace.Item(_config.Style, shown, now, position, now.CanSeek && !_preview, _actions ??= new MusicActions(
             () => _feed.Press(MediaTransport.Previous),
@@ -205,7 +232,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
             Seek,
             HoldSeek));
         ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
-        var draw = new ItemDraw([], MusicFace.Shape(_config.Style, shown)) { Held = MusicFace.Held(MusicFace.TimeTemplate(now.Timeline.Duration), shown), HoldsLine = true };
+        var draw = new ItemDraw([], _onBase ? MusicFace.Shape(_config.Style, shown) : _pictureView.Spec.Shape) { Held = MusicFace.Held(MusicFace.TimeTemplate(now.Timeline.Duration), shown), HoldsLine = true };
         if (_onBase)
         {
             _itemFace.Show(item, draw);
@@ -233,7 +260,31 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         {
             _pictureView.Picture.Source = null;
             _pictureView.Picture.Hold(_placeholder);
+            Placeholder();
         }
+    }
+
+    /// <summary>
+    /// [S-20875] The placeholder as large as its box asks: the music glyph; for a track where nothing but the cover is drawn, its
+    /// title's first letters, so even the least card says what plays.
+    /// </summary>
+    private void Placeholder()
+    {
+        if (!_area.IsMeasured)
+        {
+            return;
+        }
+
+        var lay = PictureLayout.Lay(_pictureView.Spec, _area.Width, _area.Height);
+        var box = lay.Picture;
+        var clear = _pictureView.Spec.At == PictureItemAt.Over && lay.Item is { } foot ? box.Height - foot.Height : box.Height;
+        var letters = _feed.Now.HasTrack && _pictureView.Spec.Item is null ? MusicForms.Letters(_feed.Now.Title) : string.Empty;
+        _letters.Text = letters;
+        _letters.FontSize = MusicForms.LettersSize(letters, box.Width, box.Height);
+        _glyph.FontSize = _glyph.Width = _glyph.Height = MusicForms.GlyphSize(box.Width, clear);
+        var lift = MusicForms.GlyphLift(box.Height, clear, _glyph.Height);
+        _glyph.Margin = new Thickness(0, 0, 0, lift + lift); // centred: a margin moves it by half
+        _glyph.Visibility = letters.Length > 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>[S-16518] The base a style draws its item on, as the item face reads it (no tile: no tile value).</summary>
