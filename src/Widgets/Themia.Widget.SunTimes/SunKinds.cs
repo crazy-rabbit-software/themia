@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Widget.SunTimes;
 
 [assembly: ThemiaWidgetFamily]
@@ -17,36 +18,26 @@ namespace Themia.Widget.SunTimes;
 /// <summary>
 /// [S-14690] [S-14604] The family's kinds: the sun's times where the observer is, one widget a time (owner, 2026-11-20: "split all the other widgets
 /// that are alike to the weather and air facts into individual metrics too"), in the removed card's order: each one's
-/// id, the metric's key, its glyph, its history (its trends), its row's name, its name and description on the add page,
+/// id, the metric's key, its glyph, its class ([S-21960]), its name, its name and description on the add page,
 /// its search words and its config.
 /// </summary>
 internal static class SunKinds
 {
-    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
-    private static Dictionary<string, Func<Locale, string>> Widest() => new()
-    {
-        ["Sunrise"] = static l => new[] { LocaleFormat.Time(l, new TimeOnly(12, 58)), LocaleFormat.Time(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
-        ["Sunset"] = static l => new[] { LocaleFormat.Time(l, new TimeOnly(12, 58)), LocaleFormat.Time(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
-        ["Noon"] = static l => new[] { LocaleFormat.Time(l, new TimeOnly(12, 58)), LocaleFormat.Time(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
-        ["Dawn"] = static l => new[] { LocaleFormat.Time(l, new TimeOnly(12, 58)), LocaleFormat.Time(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
-        ["Dusk"] = static l => new[] { LocaleFormat.Time(l, new TimeOnly(12, 58)), LocaleFormat.Time(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
-    };
-
-    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Stating(
+    public static IReadOnlyList<MetricKind> All { get; } =
     [
-        new("sunrise", "Sunrise", Glyphs.Sun, MetricHistory.None, Str.WidgetUi_Sunrise.Local(), SunTimesStr.SunTimes_Sunrise_Label.Local(), SunTimesStr.SunTimes_Sunrise_Desc.Local(),
+        new("sunrise", "Sunrise", Glyphs.Sun, FactClass.Moment, Str.WidgetUi_Sunrise.Local(), SunTimesStr.SunTimes_Sunrise_Label.Local(), SunTimesStr.SunTimes_Sunrise_Desc.Local(),
             ["sunrise", "dawn", "morning", "sun"], () => new SunriseConfig()),
-        new("sunset", "Sunset", Glyphs.Sun, MetricHistory.None, Str.WidgetUi_Sunset.Local(), SunTimesStr.SunTimes_Sunset_Label.Local(), SunTimesStr.SunTimes_Sunset_Desc.Local(),
+        new("sunset", "Sunset", Glyphs.Sun, FactClass.Moment, Str.WidgetUi_Sunset.Local(), SunTimesStr.SunTimes_Sunset_Label.Local(), SunTimesStr.SunTimes_Sunset_Desc.Local(),
             ["sunset", "dusk", "evening", "sun"], () => new SunsetConfig()),
-        new("daylight", "Daylight", Glyphs.Clock, MetricHistory.None, SunTimesStr.WidgetUi_Daylight.Local(), SunTimesStr.SunTimes_Daylight_Label.Local(), SunTimesStr.SunTimes_Daylight_Desc.Local(),
+        new("daylight", "Daylight", Glyphs.Clock, FactClass.Moment, SunTimesStr.WidgetUi_Daylight.Local(), SunTimesStr.SunTimes_Daylight_Label.Local(), SunTimesStr.SunTimes_Daylight_Desc.Local(),
             ["daylight", "day length", "hours of daylight", "sun"], () => new DaylightConfig()),
-        new("solarNoon", "Noon", Glyphs.Sun, MetricHistory.None, SunTimesStr.WidgetsC_SunMoon_SolarNoon.Local(), SunTimesStr.SunTimes_SolarNoon_Label.Local(), SunTimesStr.SunTimes_SolarNoon_Desc.Local(),
+        new("solarNoon", "Noon", Glyphs.Sun, FactClass.Moment, SunTimesStr.WidgetsC_SunMoon_SolarNoon.Local(), SunTimesStr.SunTimes_SolarNoon_Label.Local(), SunTimesStr.SunTimes_SolarNoon_Desc.Local(),
             ["solar noon", "midday", "noon", "sun"], () => new SolarNoonConfig()),
-        new("dawn", "Dawn", Glyphs.Sun, MetricHistory.None, SunTimesStr.WidgetsC_SunMoon_Dawn.Local(), SunTimesStr.SunTimes_Dawn_Label.Local(), SunTimesStr.SunTimes_Dawn_Desc.Local(),
+        new("dawn", "Dawn", Glyphs.Sun, FactClass.Moment, SunTimesStr.WidgetsC_SunMoon_Dawn.Local(), SunTimesStr.SunTimes_Dawn_Label.Local(), SunTimesStr.SunTimes_Dawn_Desc.Local(),
             ["dawn", "twilight", "first light", "sun"], () => new DawnConfig()),
-        new("dusk", "Dusk", Glyphs.Moon, MetricHistory.None, SunTimesStr.WidgetsC_SunMoon_Dusk.Local(), SunTimesStr.SunTimes_Dusk_Label.Local(), SunTimesStr.SunTimes_Dusk_Desc.Local(),
+        new("dusk", "Dusk", Glyphs.Moon, FactClass.Moment, SunTimesStr.WidgetsC_SunMoon_Dusk.Local(), SunTimesStr.SunTimes_Dusk_Label.Local(), SunTimesStr.SunTimes_Dusk_Desc.Local(),
             ["dusk", "twilight", "last light", "sun"], () => new DuskConfig()),
-    ], Widest());
+    ];
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);

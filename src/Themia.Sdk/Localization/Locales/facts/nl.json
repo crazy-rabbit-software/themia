@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "Goed",
+  "facts.level.eu.band1": "Redelijk",
+  "facts.level.eu.band2": "Matig",
+  "facts.level.eu.band3": "Slecht",
+  "facts.level.eu.band4": "Zeer slecht",
+  "facts.level.eu.band5": "Extreem slecht",
+  "facts.level.pollen.high": "Hoog",
+  "facts.level.pollen.low": "Laag",
+  "facts.level.pollen.moderate": "Matig",
+  "facts.level.us.band0": "Goed",
+  "facts.level.us.band1": "Matig",
+  "facts.level.us.band2": "Ongezond voor gevoelige groepen",
+  "facts.level.us.band3": "Ongezond",
+  "facts.level.us.band4": "Zeer ongezond",
+  "facts.level.us.band5": "Gevaarlijk",
+  "facts.level.uv.extreme": "Extreem",
+  "facts.level.uv.high": "Hoog",
+  "facts.level.uv.low": "Laag",
+  "facts.level.uv.moderate": "Matig",
+  "facts.level.uv.veryHigh": "Zeer hoog"
+}

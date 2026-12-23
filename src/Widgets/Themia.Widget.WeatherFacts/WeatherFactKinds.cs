@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
 using Themia.Widget.WeatherFacts;
 
@@ -24,26 +25,11 @@ namespace Themia.Widget.WeatherFacts;
 /// <summary>
 /// [S-13900] [S-14604] The family's kinds (owner, 2026-11-19: "these should actually be separate widgets, all of them"),
 /// one single metric a fact, in the facts' order (<see cref="WeatherFactKind"/>): each one's id, its row's name, its
-/// name, description and search words, its glyph and what history its reading has (the service's hours, [S-14603]).
+/// name, description and search words, its glyph, its class ([S-21960]) and whether the service sends it by the hour ([S-21973]).
 /// </summary>
 internal static class WeatherFactKinds
 {
-    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
-    private static Dictionary<string, Func<Locale, string>> Widest() => new()
-    {
-        [nameof(WeatherFactKind.Today)] = static l => WeatherReport.HighLow(l, -88, -88),
-        [nameof(WeatherFactKind.Wind)] = static l => WeatherReport.WindFrom(l, 888, 337.5),
-        [nameof(WeatherFactKind.Precipitation)] = static l => new[] { WeatherReport.Precipitation(l, 888.8), WeatherReport.Chance(l, 100) }.MaxBy(HeroFit.Ems)!,
-        [nameof(WeatherFactKind.Pressure)] = static _ => WeatherReport.Pressure(8888),
-        [nameof(WeatherFactKind.Gusts)] = static _ => WeatherReport.Wind(888),
-        [nameof(WeatherFactKind.Sunrise)] = static l => new[] { WeatherReport.Clock(l, new TimeOnly(12, 58)), WeatherReport.Clock(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
-        [nameof(WeatherFactKind.Sunset)] = static l => new[] { WeatherReport.Clock(l, new TimeOnly(12, 58)), WeatherReport.Clock(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
-    };
-
-    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10, the face kept loading, offline or empty): the longest held.</summary>
-    private static IEnumerable<string> Reasons(Locale locale) => [.. new[] { Str.Shell_Fetch_Loading, Str.Shell_Fetch_Offline, Str.Shell_Fetch_Empty }.Select(s => Strings.Get(locale, s))];
-
-    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(
+    public static IReadOnlyList<MetricKind> All { get; } =
     [
         Kind(WeatherFactKind.Temperature, "weatherTemperature", WeatherFactsStr.WeatherFacts_Temperature_Label.Local(), WeatherFactsStr.WeatherFacts_Temperature_Label.Local(), WeatherFactsStr.WeatherFacts_Temperature_Desc.Local(),
             ["temperature", "degrees", "warm", "cold", "graph", "hourly", "weather"], () => new WeatherTemperatureConfig()),
@@ -69,47 +55,23 @@ internal static class WeatherFactKinds
             ["sunrise", "dawn", "morning", "sun", "weather"], () => new WeatherSunriseConfig()),
         Kind(WeatherFactKind.Sunset, "weatherSunset", Str.WidgetUi_Sunset.Local(), WeatherFactsStr.WeatherFacts_Sunset_Label.Local(), WeatherFactsStr.WeatherFacts_Sunset_Desc.Local(),
             ["sunset", "dusk", "evening", "sun", "weather"], () => new WeatherSunsetConfig()),
-    ], Widest(), nameof(WeatherFactKind.Today), nameof(WeatherFactKind.Wind)), Reasons);
+    ];
 
     /// <summary>The kind showing <paramref name="fact"/>.</summary>
     public static MetricKind Of(WeatherFactKind fact) => All[(int)fact];
 
     private static MetricKind Kind(WeatherFactKind fact, string id, LocalText name, LocalText label, LocalText description, string[] keywords, Func<WeatherFactConfig> create)
-        => new(id, fact.ToString(), Glyph(fact), WeatherFactRules.History(fact), name, label, description, keywords, create)
+        => new(id, fact.ToString(), Glyph(fact), fact is WeatherFactKind.Sunrise or WeatherFactKind.Sunset ? FactClass.Moment : FactClass.Live, name, label, description, keywords, create)
         {
             Opens = MetricOpens.Weather,
-            Graph = Graph(fact),
+            Hours = WeatherFactRules.HasHours(fact) ? MetricHours.Weather : null,
             Merges = Merges(fact),
-            Gauge = Gauge(fact),
         };
-
-    /// <summary>
-    /// [S-19402] A fact's gauge, where its reading is a share or a stated range: the humidity and the cloud cover their
-    /// percentage, the UV index its WHO levels; none for the rest (a temperature, a wind, a time has no range of its own).
-    /// </summary>
-    internal static MetricGauge? Gauge(WeatherFactKind fact) => fact switch
-    {
-        WeatherFactKind.Humidity or WeatherFactKind.CloudCover => MetricGauge.Percent,
-        WeatherFactKind.Uv => MetricGauge.Uv,
-        _ => null,
-    };
-
-    /// <summary>
-    /// [S-14710] A fact's graph over the place's hours (the weather graphs' types: Area, Line or Bars), drawn by default as
-    /// the weather graph it merged drew ([S-6752]: the pressure, the wind and the gusts a line, the rain and the UV columns,
-    /// the rest the area); none for a fact the hours do not carry.
-    /// </summary>
-    internal static MetricGraph? Graph(WeatherFactKind fact) => WeatherFactRules.History(fact) != MetricHistory.Series ? null : fact switch
-    {
-        WeatherFactKind.Wind or WeatherFactKind.Gusts or WeatherFactKind.Pressure => MetricGraph.Hours(ChartType.Line),
-        WeatherFactKind.Precipitation or WeatherFactKind.Uv => MetricGraph.Hours(ChartType.Bars),
-        _ => MetricGraph.Hours(),
-    };
 
     /// <summary>
     /// [S-14713] The weather graph a fact stands in for (owner, 2026-11-21: "the wind graph is somewhat similar to the Wind
     /// widget that shows a trendline. i think it would be good if we merge all the different graph types into the general
-    /// metric widget"): a placed one becomes the fact with its graph shown, in its spot.
+    /// metric widget"): a placed one becomes the fact, in its spot.
     /// </summary>
     private static MergeFrom[] Merges(WeatherFactKind fact) => fact switch
     {

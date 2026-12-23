@@ -110,16 +110,10 @@ public sealed class FixedItemKindsTests
     [InlineData("cpuSpeed")]
     [InlineData("memoryCached")]
     [InlineData("driveUsed")]
-    [InlineData("sunrise")]
     [InlineData("airUv")]
     [InlineData("weatherPressure")]
-    public void S19403_a_single_metric_is_one_thin_row_item_new(string kind)
-    {
-        // A single metric is one item of the item bases, the thin row by default: its natural is that base's, 30 tall.
-        var config = WidgetConfig.CreateDefault(new WidgetId(kind));
-        Assert.Equal(MetricStyle.ThinRow, ((IMetricStyle)config).Style);
-        Assert.Equal(30, SizeFit.Of(config).Natural.Height);
-    }
+    public void S21960_a_single_metric_is_60_high_new(string kind)
+        => Assert.Equal(60, SizeFit.Of(WidgetConfig.CreateDefault(new WidgetId(kind))).Natural.Height);
 
     [Fact]
     public void S14500_a_ready_made_group_lands_its_forecast_at_its_days_and_still_touching()

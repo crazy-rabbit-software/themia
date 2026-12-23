@@ -40,7 +40,7 @@ public abstract class GpuMetricModule(string key)
         => new SystemMetricView(host, Kind, new GpuMetricPart(Kind.Key));
 }
 
-/// <summary>[S-14620] What a GPU fact card remembers: its adapter and its trend; its fact is its kind's.</summary>
+/// <summary>[S-14620] What a GPU fact card remembers: its adapter; its fact is its kind's.</summary>
 public abstract class GpuMetricConfig(string key) : MetricConfig, IReadsSystem, IGpuAdapter
 {
     /// <summary>The fact its kind shows.</summary>
@@ -59,7 +59,6 @@ public abstract class GpuMetricConfig(string key) : MetricConfig, IReadsSystem, 
     public override WidgetConfig Clone()
     {
         var copy = (GpuMetricConfig)GpuKinds.Of(Key).Create();
-        CopyTo(copy);
         copy.Adapter = Adapter;
         return copy;
     }
@@ -84,11 +83,7 @@ internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
         _config = config as GpuMetricConfig;
 
         // Another adapter is the same snapshot, picked again: shown at once.
-        _gpu.Hold(hub, Sources.Gpu, _ =>
-        {
-            NextReading();
-            Show();
-        });
+        _gpu.Hold(hub, Sources.Gpu, _ => Show());
         Show();
     }
 
@@ -102,14 +97,14 @@ internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
         var snapshot = _gpu.Value;
         if (snapshot.Details.Count == 0)
         {
-            host.Present(MetricRules.Pick(GpuDetailRules.Absent(Strings.Current, GpuFactsStr.Details_Gpu_None.Text()), key));
+            host.Present(MetricRules.Plain(GpuKinds.Of(key), GpuDetailRules.Absent(Strings.Current, GpuFactsStr.Details_Gpu_None.Text())));
             return;
         }
 
         // [S-2431] An adapter that is gone (a removed eGPU) shows the first one rather than nothing.
         var adapter = _config?.Adapter ?? 0;
         var detail = snapshot.Details[adapter < snapshot.Details.Count ? adapter : 0];
-        host.Present(MetricRules.Pick(GpuDetailRules.Sheet(Strings.Current, detail), key) with { Reading = LastReading });
+        host.Present(MetricRules.Plain(GpuKinds.Of(key), GpuDetailRules.Sheet(Strings.Current, detail)));
     }
 
     public override void Detach()

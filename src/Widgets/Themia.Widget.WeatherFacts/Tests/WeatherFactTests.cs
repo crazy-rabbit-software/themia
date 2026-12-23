@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Themia.Widget.WeatherFacts.Tests;
 
-/// <summary>[S-722] [S-13900]..[S-13903] [S-14608] The weather facts family: a kind a fact, its reading, its trend and its menu.</summary>
+/// <summary>[S-722] [S-13900]..[S-13903] [S-14608] The weather facts family: a kind a fact, its reading, its hours and its menu.</summary>
 public sealed class WeatherFactTests
 {
     private static readonly string[] Ids =
@@ -55,74 +55,52 @@ public sealed class WeatherFactTests
     }
 
     [Fact]
-    public void S13900_a_fact_card_keeps_its_place_its_trend_and_its_style_through_the_state_file_and_a_copy()
+    public void S13900_a_fact_card_keeps_its_place_and_its_span_through_the_state_file_and_a_copy()
     {
-        WidgetConfig config = new WeatherWindConfig { Latitude = 47.3769, Longitude = 8.5417, LocationName = "Zurich, Switzerland", Trend = MetricTrend.Arrow, Style = MetricStyle.GraphBelow };
+        WidgetConfig config = new WeatherWindConfig { Latitude = 47.3769, Longitude = 8.5417, LocationName = "Zurich, Switzerland", Span = 48 };
         var json = JsonSerializer.Serialize(config, StateJson.WidgetConfig);
 
         Assert.Contains("\"kind\": \"weatherWind\"", json, StringComparison.Ordinal);
-        Assert.Contains("\"trend\": \"arrow\"", json, StringComparison.Ordinal);
-        Assert.Contains("\"style\": \"graphBelow\"", json, StringComparison.Ordinal);
-        Assert.DoesNotContain("trend", JsonSerializer.Serialize<WidgetConfig>(new WeatherWindConfig(), StateJson.WidgetConfig), StringComparison.Ordinal);
+        var plain = JsonSerializer.Serialize<WidgetConfig>(new WeatherWindConfig(), StateJson.WidgetConfig);
+        Assert.DoesNotContain("span", plain, StringComparison.Ordinal);
+        Assert.DoesNotContain("style", plain, StringComparison.Ordinal);
         var back = Assert.IsType<WeatherWindConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
-        Assert.Equal(("Zurich, Switzerland", WeatherFactKind.Wind, MetricTrend.Arrow, MetricStyle.GraphBelow), (back.LocationName, back.Fact, back.Trend, back.Style));
+        Assert.Equal(("Zurich, Switzerland", WeatherFactKind.Wind, 48), (back.LocationName, back.Fact, back.Span));
         var copy = Assert.IsType<WeatherWindConfig>(config.Clone());
         Assert.NotSame(config, copy);
-        Assert.Equal((47.3769, MetricTrend.Arrow, MetricStyle.GraphBelow), (copy.Latitude, copy.Trend, copy.Style));
+        Assert.Equal((47.3769, 48), (copy.Latitude, copy.Span));
     }
 
-    // ---- [S-14603] the trend -------------------------------------------------------------------------
+    // ---- [S-21973] the hours -------------------------------------------------------------------------
 
     [Fact]
-    public void S14608_the_hourly_readings_draw_a_line_cloud_cover_an_arrow_and_the_day_s_facts_none()
+    public void S13905_the_hourly_readings_have_the_hours_ahead_cloud_cover_and_the_day_s_facts_none()
     {
-        Assert.Equal(
-            [MetricHistory.Series, MetricHistory.None, MetricHistory.Series, MetricHistory.Series, MetricHistory.Series, MetricHistory.Series, MetricHistory.Series,
-             MetricHistory.Series, MetricHistory.Readings, MetricHistory.Series, MetricHistory.None, MetricHistory.None],
-            WeatherFactRules.All.Select(WeatherFactRules.History));
-        var humidity = new WeatherHour(DateTimeOffset.UnixEpoch) { Humidity = 63, Pressure = 1013 };
+        Assert.Equal([WeatherFactKind.Today, WeatherFactKind.CloudCover, WeatherFactKind.Sunrise, WeatherFactKind.Sunset], WeatherFactRules.All.Where(f => !WeatherFactRules.HasHours(f)));
+        Assert.All(WeatherFactRules.All, fact => Assert.Equal(WeatherFactRules.HasHours(fact), WeatherFactKinds.Of(fact).Hours is not null));
+        var humidity = new WeatherHour(DateTimeOffset.UnixEpoch) { Humidity = 63, Pressure = 1013, Temperature = 9.4 };
         Assert.Equal((63d, 1013d), (WeatherFactRules.Hourly(WeatherFactKind.Humidity, humidity), WeatherFactRules.Hourly(WeatherFactKind.Pressure, humidity)));
+        Assert.Equal(9.4, WeatherFactRules.Hourly(WeatherFactKind.Temperature, humidity));
         Assert.Null(WeatherFactRules.Hourly(WeatherFactKind.CloudCover, humidity));
-
-        // [S-14714] The temperature now and its hours: the temperature graph's metric.
-        Assert.Equal(9.4, WeatherFactRules.Hourly(WeatherFactKind.Temperature, new WeatherHour(DateTimeOffset.UnixEpoch) { Temperature = 9.4 }));
     }
 
     [Fact]
-    public void S14608_a_trend_over_the_hours_asks_the_place_s_hours_and_none_asks_nothing_more()
+    public void S13903_the_place_s_hours_are_asked_for_a_fact_that_has_them_only()
     {
-        var place = new WeatherPressureConfig { Latitude = 47.37, Longitude = 8.54 };
-        Assert.Null(place.HoursInterest(TimeSpan.FromMinutes(30)));
-
-        place.Trend = MetricTrend.Arrow;
-        Assert.Equal(new HoursInterest(47.37, 8.54, TimeSpan.FromMinutes(30)), place.HoursInterest(TimeSpan.FromMinutes(30)));
-
-        // Cloud cover's arrow is the readings the card saw: the hours are never asked.
-        Assert.Null(new WeatherCloudCoverConfig { Latitude = 47.37, Longitude = 8.54, Trend = MetricTrend.Arrow }.HoursInterest(TimeSpan.FromMinutes(30)));
-    }
-
-    [Fact]
-    public void S14608_a_graph_where_the_fact_has_no_hours_is_repaired_to_the_thin_row_and_an_arrow_with_no_history_to_none()
-    {
-        var cloud = new WeatherCloudCoverConfig { Style = MetricStyle.GraphBelow };
-        Assert.NotNull(WidgetStyles.Repair(cloud));
-        Assert.Equal(MetricStyle.ThinRow, cloud.Style);
-
-        var sunrise = new WeatherSunriseConfig { Trend = MetricTrend.Arrow };
-        Assert.NotEmpty(sunrise.Repair());
-        Assert.Equal(MetricTrend.None, sunrise.Trend);
-        Assert.Empty(new WeatherPressureConfig { Trend = MetricTrend.Arrow, Style = MetricStyle.GraphBehind }.Repair());
+        Assert.Equal(new HoursInterest(47.37, 8.54, TimeSpan.FromMinutes(30)), new WeatherPressureConfig { Latitude = 47.37, Longitude = 8.54 }.HoursInterest(TimeSpan.FromMinutes(30)));
+        Assert.Null(new WeatherPressureConfig().HoursInterest(TimeSpan.FromMinutes(30)));
+        Assert.Null(new WeatherCloudCoverConfig { Latitude = 47.37, Longitude = 8.54 }.HoursInterest(TimeSpan.FromMinutes(30)));
     }
 
     // ---- [S-722] [S-13902] the reading ---------------------------------------------------------------
 
     [Fact]
-    public void S722_a_fact_is_its_value_and_its_number_and_a_missing_reading_is_the_dash()
+    public void S722_a_fact_is_its_value_and_a_missing_reading_is_the_dash()
     {
         var reading = new CurrentWeather(18, 17, 63, 11, 2) { WindDirection = 315, Pressure = null, UvIndex = 3 };
 
-        Assert.Equal(new MetricValue("11 km/h NW", 11), WeatherFactRules.Metric(Locale.En, WeatherFactKind.Wind, reading, TemperatureUnit.Celsius));
-        Assert.Equal(new MetricValue("—", null), WeatherFactRules.Metric(Locale.En, WeatherFactKind.Pressure, reading, TemperatureUnit.Celsius));
+        Assert.Equal("11 km/h NW", Value(reading, WeatherFactKind.Wind));
+        Assert.Equal(WeatherFactRules.Missing, Value(reading, WeatherFactKind.Pressure));
         Assert.Equal("—", Value(reading, WeatherFactKind.Today));
     }
 
@@ -167,14 +145,15 @@ public sealed class WeatherFactTests
     // ---- [S-13903] the menu and the click ------------------------------------------------------------
 
     [Fact]
-    public void S13903_the_menu_is_the_place_then_the_trend_where_the_fact_has_one()
+    public void S13903_the_menu_is_the_place_then_the_hours_where_the_fact_has_them()
     {
         var menu = new WidgetMenuLines(() => { });
         ((IWidgetModule)new WeatherHumidityModule()).MenuLines(menu, new WeatherHumidityConfig());
 
         var place = WeatherPlaceRows.Lines(new WidgetMenuLines(() => { }), new WeatherHumidityConfig()).Select(l => l.Text).ToList();
         List<string> credit = [string.Empty, Str.Online_Source.Format(("name", "Open-Meteo"))]; // behind its divider, root [S-20393]
-        Assert.Equal([.. place, Str.Metric_Trend.Text(), .. credit], menu.Lines.Select(l => l.Text));
+        Assert.Equal([.. place, .. credit], menu.Lines.Where(l => l.Shares != SharedSettings.MetricSpan.Key).Select(l => l.Text));
+        Assert.Contains(menu.Lines.Concat(menu.StyleLines), l => l.Shares == SharedSettings.MetricSpan.Key);
         Assert.DoesNotContain(menu.Lines, l => l.LinkTo is not null);
 
         // [S-15560] A fact that means something for a day ahead has its Day after the place.
@@ -215,7 +194,6 @@ public sealed class WeatherFactTests
         Assert.Equal("Sun", WeatherFactRules.DayRowName(Locale.En, WeatherFactKind.Today, reading, 1));
         Assert.Null(WeatherFactRules.DayRowName(Locale.En, WeatherFactKind.Today, reading, 0));
         Assert.Equal(WeatherFactRules.Missing, WeatherFactRules.Value(Locale.En, WeatherFactKind.Today, reading, TemperatureUnit.Celsius, 5));
-        Assert.Null(WeatherFactRules.Metric(Locale.En, WeatherFactKind.Uv, reading, TemperatureUnit.Celsius, 1).Number);
     }
 
     [Fact]

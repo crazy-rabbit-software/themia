@@ -174,10 +174,7 @@
             408,
             290,
             90
-          ],
-          "config": {
-            "style": "graphBelow"
-          }
+          ]
         },
         {
           "id": "pingAverage",

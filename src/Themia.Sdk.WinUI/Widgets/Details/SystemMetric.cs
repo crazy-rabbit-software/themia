@@ -6,6 +6,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 
 namespace Themia.App.Widgets.Details;
@@ -13,24 +14,23 @@ namespace Themia.App.Widgets.Details;
 /// <summary>[S-14604] What a system metric's part hands its reads to: the shared <see cref="SystemMetricView"/>.</summary>
 public interface ISystemMetricHost
 {
-    /// <summary>Put one read on the row. Called from the part's hub callbacks, on the UI thread.</summary>
-    void Present(MetricShown shown);
+    /// <summary>[S-21971] What the card's box may show at most: a part holds the feeds of that and no other.</summary>
+    FactReach Reach { get; }
+
+    /// <summary>Put one read on the card. Called from the part's hub callbacks, on the UI thread.</summary>
+    void Present(FactCard card);
 }
 
 /// <summary>
-/// [S-14604] One system family's half of its single-metric widgets: which hub feeds (and series) the figures come from,
-/// the sheet they make (the SDK's detail rules) and the one fact of it the kind shows (<see cref="MetricRules.Pick"/>).
-/// <see cref="SystemMetricView"/> owns the face. A part reads nothing itself: it watches the hub's feeds in
-/// <see cref="Watch"/> and lets go of them in <see cref="Detach"/> ([S-1881]). A hub callback is a new reading
-/// (<see cref="MetricShown.Reading"/>: <see cref="NextReading"/>); what a watch presents at once is the last one again.
+/// [S-14604] One system family's half of its single-metric widgets: which hub feeds (and series) the figures come from
+/// and the record they make (<see cref="FactCard"/>). <see cref="SystemMetricView"/> owns the card. A part reads nothing itself: it watches
+/// the hub's feeds in <see cref="Watch"/> and lets go of them in <see cref="Detach"/> ([S-1881]).
 /// </summary>
 public abstract class SystemMetricPart
 {
-    private long _reading;
-
     /// <summary>
-    /// Take a config (already the kind's) and hold the feeds it needs, on Attach and on every config change. A feed held
-    /// already is kept; what the feeds hold is presented at once.
+    /// Take a config (already the kind's) and hold the feeds the card needs now, letting go of the others: on Attach, on every config change
+    /// and whenever <see cref="ISystemMetricHost.Reach"/> changes. A feed held already is kept; what the feeds hold is presented at once.
     /// </summary>
     public abstract void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host);
 
@@ -40,21 +40,15 @@ public abstract class SystemMetricPart
     /// <summary>[S-2510] Read now: a Refresh line on the card menu where the part offers one.</summary>
     public virtual Action? Refresh => null;
 
-    /// <summary>The stamp of the reading a hub callback brought: one more than the last.</summary>
-    protected long NextReading() => ++_reading;
-
-    /// <summary>The stamp of the newest reading (what a watch presents again at once).</summary>
-    protected long LastReading => _reading;
-
 #if DEBUG
     /// <summary>[S-1942] Debug renders: the read <c>--state unavailable</c> shows, a thing not on this machine; null where the kind cannot be absent.</summary>
-    public virtual MetricShown? Absent() => null;
+    public virtual FactCard? Absent() => null;
 #endif
 }
 
 /// <summary>
 /// [S-14604] The face of every system single-metric widget (the processor's, the graphics', the memory's, the network's,
-/// the ping's, the battery's): the one base face (<see cref="MetricView"/>) over the hub, through its family's part.
+/// the ping's, the battery's): the one card (<see cref="MetricView"/>) over the hub, through its family's part.
 /// Nothing is watched until Attach, and everything is let go in Detach ([S-1881]).
 /// </summary>
 public sealed partial class SystemMetricView : MetricView, ISystemMetricHost
@@ -80,11 +74,14 @@ public sealed partial class SystemMetricView : MetricView, ISystemMetricHost
         => _part.Refresh is { } refresh ? [new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh)] : [];
 
     /// <inheritdoc />
-    void ISystemMetricHost.Present(MetricShown shown)
+    FactReach ISystemMetricHost.Reach => Reach;
+
+    /// <inheritdoc />
+    void ISystemMetricHost.Present(FactCard card)
     {
         if (_attached)
         {
-            Present(shown);
+            Present(card);
         }
     }
 
@@ -116,7 +113,7 @@ public sealed partial class SystemMetricView : MetricView, ISystemMetricHost
         {
             // Only before the host has started: there is nothing to read from yet.
             Log.Warn(LogScope, $"no system hub for {config.Kind}");
-            Present(new MetricShown(MetricValue.Unread) { Why = Str.WidgetsB_Meters_Unavailable.Text() });
+            Present(MetricRules.Unread(Kind, Str.WidgetsB_Meters_Unavailable.Text()));
             return;
         }
 

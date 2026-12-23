@@ -43,17 +43,11 @@ public static class WeatherFactRules
     public static string Name(WeatherFactKind kind, Locale locale) => WeatherFactKinds.Of(kind).Name.Text(locale);
 
     /// <summary>
-    /// [S-14603] What history a fact has: the readings the service sends hour by hour (feels like, humidity, wind,
-    /// precipitation, pressure, UV, gusts) a series, an arrow and a line over the hours; cloud cover the readings the
-    /// card saw (the hours carry none); today's high and low and the sun's times none (no trend).
+    /// [S-21973] Whether the service sends a fact hour by hour, so its card can have the hours ahead as its graph: all but cloud cover, the
+    /// day's high and low and the sun's times.
     /// </summary>
-    public static MetricHistory History(WeatherFactKind kind) => kind switch
-    {
-        WeatherFactKind.Temperature or WeatherFactKind.FeelsLike or WeatherFactKind.Humidity or WeatherFactKind.Wind or WeatherFactKind.Precipitation
-            or WeatherFactKind.Pressure or WeatherFactKind.Uv or WeatherFactKind.Gusts => MetricHistory.Series,
-        WeatherFactKind.CloudCover => MetricHistory.Readings,
-        _ => MetricHistory.None,
-    };
+    public static bool HasHours(WeatherFactKind kind) => kind is WeatherFactKind.Temperature or WeatherFactKind.FeelsLike or WeatherFactKind.Humidity
+        or WeatherFactKind.Wind or WeatherFactKind.Precipitation or WeatherFactKind.Pressure or WeatherFactKind.Uv or WeatherFactKind.Gusts;
 
     /// <summary>[S-14603] A fact's figure in one of the service's hours (its base units), null where the hours carry none.</summary>
     public static double? Hourly(WeatherFactKind kind, WeatherHour hour)
@@ -72,9 +66,6 @@ public static class WeatherFactRules
             _ => null,
         };
     }
-
-    /// <summary>[S-14603] The digits a fact is shown with: what a move under them is not (UV and an amount of rain one, the rest whole).</summary>
-    public static int Digits(WeatherFactKind kind) => kind is WeatherFactKind.Uv or WeatherFactKind.Precipitation ? 1 : 0;
 
     /// <summary>
     /// [S-15513] Whether a fact means something for a day ahead, and so takes a repeater's day: the day's high and low, its
@@ -108,37 +99,6 @@ public static class WeatherFactRules
             WeatherFactKind.Today when day > 0 => WeatherReport.DayLabel(locale, on.Day, today.Day),
             _ => null,
         };
-    }
-
-    /// <summary>[S-14603] [S-722] A fact's reading as a metric: its value and the number a trend compares.</summary>
-    public static MetricValue Metric(Locale locale, WeatherFactKind kind, CurrentWeather reading, TemperatureUnit unit)
-        => Metric(locale, kind, reading, unit, 0);
-
-    /// <summary>[S-15513] A fact's reading on day <paramref name="day"/> from today: a day ahead's has no number a trend compares.</summary>
-    public static MetricValue Metric(Locale locale, WeatherFactKind kind, CurrentWeather reading, TemperatureUnit unit, int day)
-    {
-        ArgumentNullException.ThrowIfNull(reading);
-        if (day > 0)
-        {
-            var said = Value(locale, kind, reading, unit, day);
-            return new MetricValue(said, null);
-        }
-
-        var text = Value(locale, kind, reading, unit);
-        double? number = kind switch
-        {
-            WeatherFactKind.Temperature => reading.Temperature,
-            WeatherFactKind.FeelsLike => reading.FeelsLike,
-            WeatherFactKind.Humidity => reading.Humidity,
-            WeatherFactKind.Wind => reading.WindKilometresPerHour,
-            WeatherFactKind.Precipitation => reading.Precipitation,
-            WeatherFactKind.Pressure => reading.Pressure,
-            WeatherFactKind.Uv => reading.UvIndex ?? reading.Today?.UvMax,
-            WeatherFactKind.CloudCover => reading.CloudCover,
-            WeatherFactKind.Gusts => reading.WindGusts,
-            _ => null,
-        };
-        return new MetricValue(text, text == Missing ? null : number);
     }
 
     /// <summary>

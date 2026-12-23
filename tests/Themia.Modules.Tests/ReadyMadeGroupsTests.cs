@@ -302,11 +302,10 @@ public sealed class ReadyMadeGroupsTests
     }
 
     /// <summary>
-    /// [S-19403] Every single metric of a ready-made group stands in a box its base holds (a thin row's 30, a graph below's
-    /// rows and plot), so the group lays as drawn: nothing grows, no hole under a metric, its neighbours still touching.
+    /// [S-21974] Every single metric of a ready-made group stands in the box the group draws, any being the card's, so the group lays as drawn: nothing grows, no hole under a metric, its neighbours still touching.
     /// </summary>
     [Fact]
-    public void S19403_a_group_s_metrics_stand_in_their_base_s_boxes_and_lay_as_drawn()
+    public void S21974_a_group_s_metrics_stand_in_their_boxes_and_lay_as_drawn()
     {
         foreach (var recipe in ReadyMadeGroups.All)
         {
@@ -315,7 +314,7 @@ public sealed class ReadyMadeGroupsTests
             var laid = ReadyMadeGroups.Laid(recipe, Screen, new PlacementSizes(1)).Select(r => GridGeometry.PaintedCell(r, Screen, 1)).ToList();
             for (var i = 0; i < recipe.Widgets.Count; i++)
             {
-                if (widgets![i].Config is not IMetricStyle)
+                if (widgets![i].Config is not IMetric)
                 {
                     continue;
                 }

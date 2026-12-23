@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Widget.BatteryFacts;
 
 [assembly: ThemiaWidgetFamily]
@@ -22,51 +23,36 @@ namespace Themia.Widget.BatteryFacts;
 /// <summary>
 /// [S-14660] [S-14604] The family's kinds: what the battery itself reports, one widget a fact (owner, 2026-11-20: "split all the other widgets
 /// that are alike to the weather and air facts into individual metrics too"), in the removed card's order: each one's
-/// id, the metric's key, its glyph, its history (its trends), its row's name, its name and description on the add page,
+/// id, the metric's key, its glyph, its class ([S-21960]), its name, its name and description on the add page,
 /// its search words and its config.
 /// </summary>
 internal static class BatteryKinds
 {
-    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
-    private static Dictionary<string, Func<Locale, string>> Widest() => new()
-    {
-        ["status"] = static l => new[] { Str.Details_Battery_Charging, Str.Details_Battery_Full, Str.Details_Battery_PluggedIn, Str.Details_Battery_OnBattery }.Select(s => Strings.Get(l, s)).MaxBy(HeroFit.Ems)!,
-        ["time"] = static l => BatteryDetailRules.Hours(l, new TimeSpan(88, 59, 0)),
-        ["fullCapacity"] = static l => BatteryDetailRules.WattHours(l, 888_800),
-        ["designCapacity"] = static l => BatteryDetailRules.WattHours(l, 888_800),
-        ["cycles"] = static l => LocaleFormat.Integer(l, 88888),
-        ["rate"] = static l => BatteryDetailRules.Watts(l, 888_800),
-        ["voltage"] = static l => BatteryDetailRules.Volts(l, 88_888),
-    };
-
-    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10): their least width holds the longest.</summary>
-    private static IEnumerable<string> Reasons(Locale locale) => [Strings.Get(locale, Str.Shell_Meter_Unavailable), Strings.Get(locale, Str.WidgetsB_Battery_None)];
-
-    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(MetricKind.Opening(
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Opening(
     [
-        new("batteryStatus", "status", Glyphs.Battery, MetricHistory.None, Str.Details_Battery_Status.Local(), BatteryFactsStr.BatteryFacts_BatteryStatus_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryStatus_Desc.Local(),
+        new("batteryStatus", "status", Glyphs.Battery, FactClass.Live, Str.Details_Battery_Status.Local(), BatteryFactsStr.BatteryFacts_BatteryStatus_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryStatus_Desc.Local(),
             ["battery", "status", "charging", "plugged in"], () => new BatteryStatusConfig()),
-        new("batteryTime", "time", Glyphs.Hours, MetricHistory.Readings, Str.Details_Battery_TimeLeft.Local(), BatteryFactsStr.BatteryFacts_BatteryTime_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryTime_Desc.Local(),
+        new("batteryTime", "time", Glyphs.Hours, FactClass.Live, Str.Details_Battery_TimeLeft.Local(), BatteryFactsStr.BatteryFacts_BatteryTime_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryTime_Desc.Local(),
             ["battery", "time left", "remaining", "full in", "runtime"], () => new BatteryTimeConfig()),
-        new("batteryHealth", "health", Glyphs.Battery, MetricHistory.None, Str.Details_Battery_Health.Local(), BatteryFactsStr.BatteryFacts_BatteryHealth_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryHealth_Desc.Local(),
-            ["battery", "health", "wear", "capacity"], () => new BatteryHealthConfig()) { Gauge = MetricGauge.Health },
-        new("batteryFullCapacity", "fullCapacity", Glyphs.Battery, MetricHistory.None, Str.Details_Battery_FullCapacity.Local(), BatteryFactsStr.BatteryFacts_BatteryFullCapacity_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryFullCapacity_Desc.Local(),
+        new("batteryHealth", "health", Glyphs.Battery, FactClass.Live, Str.Details_Battery_Health.Local(), BatteryFactsStr.BatteryFacts_BatteryHealth_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryHealth_Desc.Local(),
+            ["battery", "health", "wear", "capacity"], () => new BatteryHealthConfig()),
+        new("batteryFullCapacity", "fullCapacity", Glyphs.Battery, FactClass.Live, Str.Details_Battery_FullCapacity.Local(), BatteryFactsStr.BatteryFacts_BatteryFullCapacity_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryFullCapacity_Desc.Local(),
             ["battery", "full charge capacity", "capacity", "wh"], () => new BatteryFullCapacityConfig()),
-        new("batteryDesignCapacity", "designCapacity", Glyphs.Battery, MetricHistory.None, Str.Details_Battery_DesignCapacity.Local(), BatteryFactsStr.BatteryFacts_BatteryDesignCapacity_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryDesignCapacity_Desc.Local(),
+        new("batteryDesignCapacity", "designCapacity", Glyphs.Battery, FactClass.Constant, Str.Details_Battery_DesignCapacity.Local(), BatteryFactsStr.BatteryFacts_BatteryDesignCapacity_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryDesignCapacity_Desc.Local(),
             ["battery", "design capacity", "capacity", "wh"], () => new BatteryDesignCapacityConfig()),
-        new("batteryCycles", "cycles", Glyphs.Rotate, MetricHistory.None, Str.Details_Battery_Cycles.Local(), BatteryFactsStr.BatteryFacts_BatteryCycles_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryCycles_Desc.Local(),
+        new("batteryCycles", "cycles", Glyphs.Rotate, FactClass.Live, Str.Details_Battery_Cycles.Local(), BatteryFactsStr.BatteryFacts_BatteryCycles_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryCycles_Desc.Local(),
             ["battery", "cycle count", "cycles", "wear"], () => new BatteryCyclesConfig()),
-        new("batteryRate", "rate", Glyphs.ChargingBolt, MetricHistory.Readings, Str.Details_Battery_DischargeRate.Local(), BatteryFactsStr.BatteryFacts_BatteryRate_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryRate_Desc.Local(),
+        new("batteryRate", "rate", Glyphs.ChargingBolt, FactClass.Live, Str.Details_Battery_DischargeRate.Local(), BatteryFactsStr.BatteryFacts_BatteryRate_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryRate_Desc.Local(),
             ["battery", "charge rate", "discharge rate", "watts", "power draw"], () => new BatteryRateConfig()),
-        new("batteryVoltage", "voltage", Glyphs.ChargingBolt, MetricHistory.Readings, Str.Details_Battery_Voltage.Local(), BatteryFactsStr.BatteryFacts_BatteryVoltage_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryVoltage_Desc.Local(),
+        new("batteryVoltage", "voltage", Glyphs.ChargingBolt, FactClass.Constant, Str.Details_Battery_Voltage.Local(), BatteryFactsStr.BatteryFacts_BatteryVoltage_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryVoltage_Desc.Local(),
             ["battery", "voltage", "volts"], () => new BatteryVoltageConfig()),
-        new("batteryTemperature", "temperature", Glyphs.Thermometer, MetricHistory.Readings, Str.Details_Battery_Temperature.Local(), BatteryFactsStr.BatteryFacts_BatteryTemperature_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryTemperature_Desc.Local(),
+        new("batteryTemperature", "temperature", Glyphs.Thermometer, FactClass.Live, Str.Details_Battery_Temperature.Local(), BatteryFactsStr.BatteryFacts_BatteryTemperature_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryTemperature_Desc.Local(),
             ["battery", "temperature", "heat"], () => new BatteryTemperatureConfig()),
-        new("batteryChemistry", "chemistry", Glyphs.Battery, MetricHistory.None, Str.Details_Battery_Chemistry.Local(), BatteryFactsStr.BatteryFacts_BatteryChemistry_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryChemistry_Desc.Local(),
+        new("batteryChemistry", "chemistry", Glyphs.Battery, FactClass.Constant, Str.Details_Battery_Chemistry.Local(), BatteryFactsStr.BatteryFacts_BatteryChemistry_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryChemistry_Desc.Local(),
             ["battery", "chemistry", "lithium", "li-ion"], () => new BatteryChemistryConfig()),
-        new("batteryManufacturer", "manufacturer", Glyphs.Tag, MetricHistory.None, Str.Details_Battery_Manufacturer.Local(), BatteryFactsStr.BatteryFacts_BatteryManufacturer_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryManufacturer_Desc.Local(),
+        new("batteryManufacturer", "manufacturer", Glyphs.Tag, FactClass.Constant, Str.Details_Battery_Manufacturer.Local(), BatteryFactsStr.BatteryFacts_BatteryManufacturer_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryManufacturer_Desc.Local(),
             ["battery", "manufacturer", "maker", "vendor"], () => new BatteryManufacturerConfig()),
-    ], MetricOpens.Battery), Widest(), "status"), Reasons);
+    ], MetricOpens.Battery);
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);
@@ -104,7 +90,7 @@ public sealed class BatteryStatusConfig() : BatteryMetricConfig("status");
 
 public sealed class BatteryTimeConfig() : BatteryMetricConfig("time");
 
-public sealed class BatteryHealthConfig() : BatteryMetricConfig("health");
+public sealed class BatteryHealthConfig() : BatteryShareConfig("health");
 
 public sealed class BatteryFullCapacityConfig() : BatteryMetricConfig("fullCapacity");
 

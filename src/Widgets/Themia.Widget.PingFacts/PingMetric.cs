@@ -41,7 +41,7 @@ public abstract class PingMetricModule(string key)
         => new SystemMetricView(host, Kind, new PingMetricPart(Kind.Key));
 }
 
-/// <summary>[S-2426] [S-14650] What a ping statistic card remembers: its host, its window and its trend; its statistic is its kind's.</summary>
+/// <summary>[S-2426] [S-14650] What a ping statistic card remembers: its host and its window; its statistic is its kind's.</summary>
 public abstract class PingMetricConfig(string key) : MetricConfig, IReadsSystem, IPingHost
 {
     public const int MinWindow = 5;
@@ -73,7 +73,6 @@ public abstract class PingMetricConfig(string key) : MetricConfig, IReadsSystem,
     public override WidgetConfig Clone()
     {
         var copy = (PingMetricConfig)PingKinds.Of(Key).Create();
-        CopyTo(copy);
         copy.Host = Host;
         copy.Window = Window;
         return copy;
@@ -96,8 +95,7 @@ public abstract class PingMetricConfig(string key) : MetricConfig, IReadsSystem,
 /// <summary>
 /// [S-2426]..[S-2429] [S-14650] One statistic over the latest probes of one host. [S-2508] The probes are the hub's
 /// prober for the host, the one a ping meter on that host charts; the window is the prober's history, so the figure
-/// survives a view switch. Each probe back is a new reading; the line is the statistic over the window ending at each of
-/// the latest probes ([S-14603]).
+/// survives a view switch.
 /// </summary>
 internal sealed class PingMetricPart(string key) : SystemMetricPart
 {
@@ -124,17 +122,13 @@ internal sealed class PingMetricPart(string key) : SystemMetricPart
         {
             _watch?.Dispose();
             _series = series;
-            _watch = hub.WatchSeries(series, _ =>
-            {
-                NextReading();
-                Show();
-            });
+            _watch = hub.WatchSeries(series, _ => Show());
         }
 
         Show();
     }
 
-    /// <summary>[S-2427] [S-2428] The statistic over the newest probes the window holds, and its line.</summary>
+    /// <summary>[S-2427] [S-2428] The statistic over the newest probes the window holds.</summary>
     private void Show()
     {
         if (_host is not { } host || _watch is not { } watch || _config is not { } config)
@@ -142,50 +136,15 @@ internal sealed class PingMetricPart(string key) : SystemMetricPart
             return;
         }
 
-        var window = config.EffectiveWindow;
-        // [S-14711] The line's points: the span's probes, each the statistic over the window ending there.
-        var slots = MetricGraphs.Points(config, watch.Interest.Key.PeriodSeconds);
-        var points = watch.History(window + slots - 1);
-        var stats = Stats(points, points.Length, window);
-        var status = PingStats.Status(watch.Count > 0, stats.Last is not null);
-        var shown = MetricRules.Pick(PingDetailRules.Sheet(Strings.Current, stats, status), key) with { Reading = LastReading };
-
-        if (PingKinds.Of(key).History == MetricHistory.Series)
+        var stats = new PingWindow(config.EffectiveWindow);
+        foreach (var point in watch.History(config.EffectiveWindow))
         {
-            var first = Math.Max(1, points.Length - slots + 1);
-            shown = shown with
-            {
-                Series = [.. Enumerable.Range(first, points.Length - first + 1).Select(end => Figure(Stats(points, end, window)))],
-                Slots = slots,
-                Added = watch.Added,
-            };
+            stats.Add(point.Answer);
         }
 
-        host.Present(shown);
+        var held = stats.Stats();
+        host.Present(MetricRules.Plain(PingKinds.Of(key), PingDetailRules.Sheet(Strings.Current, held, PingStats.Status(watch.Count > 0, held.Last is not null))));
     }
-
-    /// <summary>[S-2428] The statistics of the <paramref name="window"/> probes ending before <paramref name="end"/>.</summary>
-    private static PingWindowStats Stats(SeriesPoint[] points, int end, int window)
-    {
-        var stats = new PingWindow(window);
-        for (var i = Math.Max(0, end - window); i < end; i++)
-        {
-            stats.Add(points[i].Answer);
-        }
-
-        return stats.Stats();
-    }
-
-    /// <summary>The kind's statistic as a number, for its line.</summary>
-    private double? Figure(PingWindowStats stats) => key switch
-    {
-        "average" => stats.Average,
-        "minimum" => stats.Min,
-        "maximum" => stats.Max,
-        "jitter" => stats.Jitter,
-        "loss" => stats.Loss,
-        _ => null,
-    };
 
     public override void Detach()
     {

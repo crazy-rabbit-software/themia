@@ -37,7 +37,7 @@ internal static class WidgetRender
     private const string Scope = "widget-render";
 
     /// <summary>What follows <c>--render widget</c>.</summary>
-    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps|matrix|wrap] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--trend none|arrow] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
+    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps|matrix|wrap] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
@@ -47,7 +47,7 @@ internal static class WidgetRender
         one widget in a real card on a preview host [S-1917]: at its min, natural and max side by side, or at w h, or --sizes (range, steps: cell by cell round its natural, matrix: the review's set of boxes; wrap: the boxes named on a sheet that wraps)
         --state: a preview state (a wrong one prints the kind's states; --render states <Kind>); --style: a styled kind's look [S-6006]
         --design border=dashed,radius=4,preset=Midnight,vibrancy=1,...: any look token by its key [S-2142]; --chart/--detail: a graph's chart look [S-6752]
-        --trend/--span: a single metric drawing that trend (the arrow; its graph is a --style, graphBehind or graphBelow), its graph over that span [S-19400]; --config <json>: a config fragment over the kind's default [S-14962]
+        --span: a meter's chart, or a single metric's hours, over that span [S-21973]; --config <json>: a config fragment over the kind's default [S-14962]
         --transparent: no page behind the cards (the PNG keeps their alpha); --wallpaper: the page is a screen with that wallpaper [S-2119]
         --machine sample: the system widgets read the sample laptop, not this PC [S-1931]; --place-cleared: a place widget with its place cleared [S-2848]
         --layout-json: every card's item boxes, grid pitch and ink outside its items [S-12831]; --hover/--pressed fx,fy: the item at that point under the pointer
@@ -71,7 +71,6 @@ internal static class WidgetRender
     // [S-6752] --chart area|line|bars|candles and --detail simple|detailed: a graph kind in that chart look.
     private static ChartType? _chart;
     private static ChartDetail? _detail;
-    private static MetricTrend? _trend;
 
     // [S-14962] --config <json>: a fragment of the kind's config merged over its default (a network card's adapter).
     private static string? _fragment;
@@ -162,14 +161,6 @@ internal static class WidgetRender
         // --sizes range|WxH,.. picks.
         _chart = RenderCommandLine.Option(args, "--chart") is { } chartText && Enum.TryParse<ChartType>(chartText, ignoreCase: true, out var chartValue) && Enum.IsDefined(chartValue) ? chartValue : null;
         _detail = RenderCommandLine.Option(args, "--detail") is { } detailText && Enum.TryParse<ChartDetail>(detailText, ignoreCase: true, out var detailValue) && Enum.IsDefined(detailValue) ? detailValue : null;
-        // [S-19400] --trend none|arrow; the line is a style now (--style graphBehind|graphBelow), so any other name is a wrong command line.
-        _trend = null;
-        if (RenderCommandLine.Option(args, "--trend") is { } trendText)
-        {
-            _trend = Enum.TryParse<MetricTrend>(trendText, ignoreCase: true, out var trendValue) && Enum.IsDefined(trendValue) && !int.TryParse(trendText, out _)
-                ? trendValue
-                : throw run.Usage($"--trend {trendText}: none or arrow (a graph is --style graphBehind or graphBelow)");
-        }
         _fragment = RenderCommandLine.Option(args, "--config");
 
         var sized = Fragment(WidgetConfig.CreateDefault(kind));
@@ -468,20 +459,14 @@ internal static class WidgetRender
 
     /// <summary>
     /// [S-6752] The chart look --chart and --detail ask for, on a graph kind (a type it does not offer is its own, as on load);
-    /// [S-14603] a single metric's --trend (its arrow, sized as its config is) and [S-14711] --span.
+    /// [S-21973] a single metric's --span.
     /// </summary>
     private static void ChartLook(WidgetConfig config)
     {
-        if (_trend is { } trend && config is IMetricTrend metric)
-        {
-            metric.Trend = trend;
-            _ = MetricRules.Repair(metric);
-        }
-
-        if (_span is { } span && config is IMetricGraph graph)
+        if (_span is { } span && config is IMetricSpan graph)
         {
             graph.Span = span;
-            _ = MetricGraphs.RepairSpan(graph, config.Kind.ToString());
+            _ = MetricRules.RepairSpan(graph, config.Kind.ToString());
         }
 
         if (config is not IChartLooks looks)
@@ -588,7 +573,7 @@ internal static class WidgetRender
 
     /// <summary>
     /// [S-11603] The box a <c>--sizes WxH</c> tier asked for (its name), not the one the first config's sizing fitted it to: a
-    /// state drawing another config (a metric's <c>line</c>, Graph below) is fitted from what was asked, as <c>--style</c> is.
+    /// state drawing another config (a gauge) is fitted from what was asked, as <c>--style</c> is.
     /// </summary>
     private static SizeDip? Asked(string name)
     {

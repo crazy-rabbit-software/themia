@@ -33,7 +33,7 @@ internal sealed partial class RainNextHourView : IWidgetSample
         var json = "{\"minutely_15\":{\"time\":[" + times + "],\"precipitation\":[" + values + "]},"
             + "\"hourly\":{\"time\":[" + hour + "," + (hour + 3600) + "],\"precipitation_probability\":[" + (dry ? "5,10" : $"{SampleWeather.Days(1)[0].PrecipitationChance},80") + "]}}";
 
-        _config = new RainNextHourConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName, Style = _config.Style, Trend = _config.Trend, ChartStored = _config.ChartStored };
+        _config = new RainNextHourConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName };
         _pinnedNow = now;
 
         // [S-15712] The sample stands at the sample place: a click opens the forecast there, so the item lights.

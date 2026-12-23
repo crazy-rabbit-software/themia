@@ -10,7 +10,7 @@ namespace Themia.Core.Widgets;
 
 /// <summary>
 /// [S-6026] The clock as one item on the bases (its Thin row, Row and Tile styles, [S-6025]), filled as a single metric's
-/// (<c>MetricRules.Item</c>): the clock glyph its lead, what the reading is its title (the place of a clock of another zone,
+///: the clock glyph its lead, what the reading is its title (the place of a clock of another zone,
 /// "Local time" on this PC's own), its offset (and a zone this Windows does not resolve) its subtitle, the time its value with
 /// the meridiem as its unit, the seconds as the clock's part says. The date is the Date widget's ([S-12805]). Pure.
 /// </summary>

@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "Buona",
+  "facts.level.eu.band1": "Discreta",
+  "facts.level.eu.band2": "Moderata",
+  "facts.level.eu.band3": "Scarsa",
+  "facts.level.eu.band4": "Molto scarsa",
+  "facts.level.eu.band5": "Pessima",
+  "facts.level.pollen.high": "Alta",
+  "facts.level.pollen.low": "Bassa",
+  "facts.level.pollen.moderate": "Moderata",
+  "facts.level.us.band0": "Buona",
+  "facts.level.us.band1": "Moderata",
+  "facts.level.us.band2": "Nociva per i gruppi sensibili",
+  "facts.level.us.band3": "Nociva",
+  "facts.level.us.band4": "Molto nociva",
+  "facts.level.us.band5": "Pericolosa",
+  "facts.level.uv.extreme": "Estremo",
+  "facts.level.uv.high": "Alto",
+  "facts.level.uv.low": "Basso",
+  "facts.level.uv.moderate": "Moderato",
+  "facts.level.uv.veryHigh": "Molto alto"
+}

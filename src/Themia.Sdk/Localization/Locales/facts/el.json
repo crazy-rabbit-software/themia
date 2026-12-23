@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "Καλή",
+  "facts.level.eu.band1": "Μέτρια",
+  "facts.level.eu.band2": "Ικανοποιητική",
+  "facts.level.eu.band3": "Κακή",
+  "facts.level.eu.band4": "Πολύ κακή",
+  "facts.level.eu.band5": "Εξαιρετικά κακή",
+  "facts.level.pollen.high": "Υψηλή",
+  "facts.level.pollen.low": "Χαμηλή",
+  "facts.level.pollen.moderate": "Μέτρια",
+  "facts.level.us.band0": "Καλή",
+  "facts.level.us.band1": "Μέτρια",
+  "facts.level.us.band2": "Ανθυγιεινή για ευαίσθητες ομάδες",
+  "facts.level.us.band3": "Ανθυγιεινή",
+  "facts.level.us.band4": "Πολύ ανθυγιεινή",
+  "facts.level.us.band5": "Επικίνδυνη",
+  "facts.level.uv.extreme": "Ακραίος",
+  "facts.level.uv.high": "Υψηλός",
+  "facts.level.uv.low": "Χαμηλός",
+  "facts.level.uv.moderate": "Μέτριος",
+  "facts.level.uv.veryHigh": "Πολύ υψηλός"
+}

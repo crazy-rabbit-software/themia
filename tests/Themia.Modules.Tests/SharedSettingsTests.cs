@@ -52,12 +52,10 @@ public sealed class SharedSettingsTests
         ["refresh/markets"] = ["stock"],
         ["refresh/feeds"] = ["rss"],
         ["refresh/accounts"] = ["calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "email", "meeting", "meetings", "tasks"],
-        ["metricTrend"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airRagweed", "airUv", "batteryRate", "batteryTemperature", "batteryTime", "batteryVoltage", "cpuHandles", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "driveFree", "driveUsed", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature", "memoryAvailable", "memoryCached", "memoryCommitted", "memoryNonPagedPool", "memoryPageFile", "memoryPagedPool", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "rainNextHour", "weatherCloudCover", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
-        // [S-14711] Every single metric whose graph offers a choice of span.
-        ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
-        // [S-14703] And every single metric with a series: its trend graph's look.
-        ["chartType"] = ["airIndex", "airOzone", "airPm10", "airPm25", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "rainNextHour", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
-        // [S-14703] And every single metric with a series: its trend graph's look.
+        // [S-21973] Every one-fact kind whose service sends it by the hour.
+        ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
+        // [S-17720] A meter's and a stock's only while its style draws the graph, which no new one does.
+        ["chartType"] = [],
     };
 
     /// <summary>A value of each setting no kind starts with: written on one config, it differs from every default.</summary>
@@ -88,8 +86,7 @@ public sealed class SharedSettingsTests
         ["headPlace"] = c => ((IHeaded)c).Head.Place = HeadPlace.Bottom,
         ["headPeek"] = c => ((IHeaded)c).Head.HoverPeek = false,
         ["hideWhenIdle"] = c =>((IHidesWhenIdle)c).HideWhenIdle = MusicHideWhenIdle.NotPlaying,
-        ["metricTrend"] = c => ((Themia.Core.Widgets.IMetricTrend)c).Trend = Themia.Core.Widgets.MetricTrend.Arrow,
-        ["metricSpan"] = c => ((Themia.Core.Widgets.IMetricGraph)c).Span = ((Themia.Core.Widgets.IMetricGraph)c).Graph!.Spans[^1],
+        ["metricSpan"] = c => ((IMetricSpan)c).Span = 48,
     };
 
     /// <summary>
@@ -101,9 +98,6 @@ public sealed class SharedSettingsTests
         var (a, b) = ((IChartLooks)from, (IChartLooks)to);
         a.Chart = a.ChartTypes.Intersect(b.ChartTypes).First(t => t != ChartLooks.Effective(b));
     }
-
-    private static bool SpanJoins(IMetricGraph from, IMetricGraph to)
-        => from.Graph!.Series == to.Graph!.Series && to.Graph.Spans.Contains(MetricGraphs.EffectiveSpan(from)) && MetricGraphs.EffectiveSpan(from) != MetricGraphs.EffectiveSpan(to);
 
     /// <summary>[S-17705] Every kind new and every preset of it new (the Stocks widget holds a pair only as its Exchange rate).</summary>
     private static IEnumerable<(string Kind, Func<WidgetConfig> Make)> Picks()
@@ -123,7 +117,7 @@ public sealed class SharedSettingsTests
         foreach (var setting in SharedSettings.All)
         {
             var kinds = HeldBy(setting);
-            Assert.True(kinds.Length > 0, $"no kind of the build holds {setting}");
+            Assert.True(kinds.Length > 0 || setting == SharedSettings.ChartType, $"no kind of the build holds {setting}");
             if (Carriers.TryGetValue(setting.Key, out var expected))
             {
                 Assert.Equal(expected, kinds);
@@ -167,13 +161,6 @@ public sealed class SharedSettingsTests
                         Other[setting.Key](from);
                     }
 
-                    // [S-14711] A span is written only onto a graph of the same series that offers it (an hour of the hub's is
-                    // no window of a place's hours): a pair that does not is no pair for it.
-                    if (setting == SharedSettings.MetricSpan && !SpanJoins((IMetricGraph)from, (IMetricGraph)to))
-                    {
-                        continue;
-                    }
-
                     Assert.True(SharedSettings.Read(setting, [from, to]) is { Holders: 2, Mixed: true }, $"{setting}: {kind} set apart still reads as {otherKind}'s");
                     Assert.True(setting.Copy(from, to), $"{setting}: {kind} onto {otherKind} changed nothing");
                     Assert.True(SharedSettings.Read(setting, [from, to]) is { Holders: 2, Mixed: false }, $"{setting}: {kind} onto {otherKind} still differs");
@@ -214,11 +201,6 @@ public sealed class SharedSettingsTests
             ("mixer", "audioOutput"), ("volume", "audioOutput"),
         ];
 
-        // [S-14703] A single metric's chart look stands under its Trend line only while the trend is Line (MetricFitTests
-        // checks those lines marked then): its default, None, offers none.
-        static bool TrendGraph(IWidgetModule module, SharedSetting setting)
-            => module is Themia.Sdk.WinUI.MetricModule && (setting == SharedSettings.ChartType || setting == SharedSettings.MetricSpan);
-
         var missing = new List<string>();
         foreach (var module in ModuleRegistry.Widgets)
         {
@@ -236,7 +218,7 @@ public sealed class SharedSettingsTests
             var marked = menu.StyleLines.Concat(menu.Lines).Select(l => l.Shares).OfType<string>().ToHashSet(StringComparer.Ordinal);
             foreach (var setting in SharedSettings.All.Where(s => s.Holds(config)))
             {
-                if (!marked.Contains(setting.Key) && !conditional.Contains((kind, setting.Key)) && !TrendGraph(module, setting))
+                if (!marked.Contains(setting.Key) && !conditional.Contains((kind, setting.Key)))
                 {
                     missing.Add($"{kind}: {setting}");
                 }

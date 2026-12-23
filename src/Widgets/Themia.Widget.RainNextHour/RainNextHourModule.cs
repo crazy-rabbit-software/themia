@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 using Themia.Widget.RainNextHour;
 
@@ -15,20 +16,16 @@ using Themia.Widget.RainNextHour;
 namespace Themia.Widget.RainNextHour;
 
 /// <summary>
-/// [S-19850] The rain's kind as a single metric's data: its id, glyph, a series (the next two hours' quarters, shares of the
-/// fixed scale, [S-19843]), its name and words, what a click opens (MSN Weather's forecast, [S-2037]), Graph below its default
-/// style ([S-19841]) and the parts it was split into once folding back into it ([S-16201]).
+/// [S-19850] The rain's kind as a single metric's data: its id, glyph and class, its name and words, what a click opens (MSN Weather's
+/// forecast, [S-2037]), a natural size that holds its graph ([S-19841]) and the parts it was split into once folding back into it ([S-16201]).
 /// </summary>
 public static class RainKind
 {
-    /// <summary>[S-19403] What it says without a nowcast (WR-10: the face kept loading, offline or empty): the longest held.</summary>
-    private static IEnumerable<string> Reasons(Locale locale) => [.. new[] { Str.Shell_Fetch_Loading, Str.Shell_Fetch_Offline, Str.Shell_Fetch_Empty }.Select(s => Strings.Get(locale, s))];
-
     public static MetricKind Kind { get; } = new MetricKind(
         "rainNextHour",
         "Rain",
         Glyphs.Rain,
-        MetricHistory.Series,
+        FactClass.Live,
         RainNextHourStr.Online_Rain_Label.Local(),
         RainNextHourStr.Online_Rain_Label.Local(),
         RainNextHourStr.Online_Rain_Desc.Local(),
@@ -36,24 +33,17 @@ public static class RainKind
         () => new RainNextHourConfig())
     {
         Opens = MetricOpens.Weather,
-        DefaultStyle = MetricStyle.GraphBelow,
+        Natural = (300, 120),
         DescriptionFacts = [("minutes", (long)RainRules.Step.TotalMinutes)],
-        Reasons = Reasons,
-        Titles = RainText.Sentences,
-        Widest = static locale => WeatherReport.Precipitation(locale, 88.8),
-        Details = RainText.Details,
-    }.Graphed(
-        MetricGraph.Minutes(),
 
         // [S-16201] The parts it was split into 21-22 Nov (its sentence and its total, both gone) fold back into it where placed.
-        new MergeFrom("rainOutlook") { Fold = MergeFold.Touching },
-        new MergeFrom("rainTotal") { Fold = MergeFold.Touching });
+        Merges = [new MergeFrom("rainOutlook") { Fold = MergeFold.Touching }, new MergeFrom("rainTotal") { Fold = MergeFold.Touching }],
+    };
 }
 
 /// <summary>
-/// [S-5120] [S-19850] Rain in the next two hours at a place, a single metric (<see cref="MetricModule"/>: the one sizing, the one
-/// face, every style of a metric with a series): the sentence its title, the intensity and chance its detail, the total its
-/// value, a column a quarter hour its graph. At home under Weather. SPEC.md beside this file.
+/// [S-5120] [S-19850] Rain in the next two hours at a place, a single metric (<see cref="MetricModule"/>: the one card): the
+/// sentence its name, the total its figure, the intensity and chance its context, a bar a quarter hour its graph. At home under Weather. SPEC.md beside this file.
 /// </summary>
 public sealed class RainNextHourModule() : MetricModule(RainKind.Kind, RainNextHourJsonContext.Default, AddFolderId.Weather, 3)
 {

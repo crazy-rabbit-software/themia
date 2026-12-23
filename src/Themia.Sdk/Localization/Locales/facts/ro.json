@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "Bună",
+  "facts.level.eu.band1": "Acceptabilă",
+  "facts.level.eu.band2": "Moderată",
+  "facts.level.eu.band3": "Slabă",
+  "facts.level.eu.band4": "Foarte slabă",
+  "facts.level.eu.band5": "Extrem de slabă",
+  "facts.level.pollen.high": "Ridicat",
+  "facts.level.pollen.low": "Scăzut",
+  "facts.level.pollen.moderate": "Moderat",
+  "facts.level.us.band0": "Bună",
+  "facts.level.us.band1": "Moderată",
+  "facts.level.us.band2": "Nesănătoasă pentru grupurile sensibile",
+  "facts.level.us.band3": "Nesănătoasă",
+  "facts.level.us.band4": "Foarte nesănătoasă",
+  "facts.level.us.band5": "Periculoasă",
+  "facts.level.uv.extreme": "Extrem",
+  "facts.level.uv.high": "Ridicat",
+  "facts.level.uv.low": "Scăzut",
+  "facts.level.uv.moderate": "Moderat",
+  "facts.level.uv.veryHigh": "Foarte ridicat"
+}

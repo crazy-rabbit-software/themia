@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "നല്ലത്",
+  "facts.level.eu.band1": "തൃപ്തികരം",
+  "facts.level.eu.band2": "മിതമായത്",
+  "facts.level.eu.band3": "മോശം",
+  "facts.level.eu.band4": "വളരെ മോശം",
+  "facts.level.eu.band5": "അതീവ മോശം",
+  "facts.level.pollen.high": "ഉയർന്നത്",
+  "facts.level.pollen.low": "കുറവ്",
+  "facts.level.pollen.moderate": "മിതം",
+  "facts.level.us.band0": "നല്ലത്",
+  "facts.level.us.band1": "മിതമായത്",
+  "facts.level.us.band2": "സംവേദനക്ഷമതയുള്ളവർക്ക് അനാരോഗ്യകരം",
+  "facts.level.us.band3": "അനാരോഗ്യകരം",
+  "facts.level.us.band4": "വളരെ അനാരോഗ്യകരം",
+  "facts.level.us.band5": "അപകടകരം",
+  "facts.level.uv.extreme": "അതിതീവ്രം",
+  "facts.level.uv.high": "ഉയർന്നത്",
+  "facts.level.uv.low": "കുറവ്",
+  "facts.level.uv.moderate": "മിതം",
+  "facts.level.uv.veryHigh": "വളരെ ഉയർന്നത്"
+}

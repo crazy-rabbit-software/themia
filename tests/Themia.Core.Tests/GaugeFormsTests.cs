@@ -230,6 +230,9 @@ public sealed class GaugeFormsTests
         }
     }
 
+    /// <summary>The widest a drive's figure is.</summary>
+    private static readonly ReadoutText DriveWidest = new("888.8", "GB");
+
     [Fact]
     public void S20727_a_time_past_the_hour_keeps_its_bar_and_the_figure_is_as_wide()
     {
@@ -256,7 +259,7 @@ public sealed class GaugeFormsTests
     public void S20724_a_figure_whose_widest_is_not_read_is_shown_as_it_is_now()
     {
         // A drive's widest is "888.8": 9 DIP of it are wider than the least card, "512" and the whole number of "120.5" are not.
-        var drive = Parts(new(MetricGauge.Drive(used: true).Widest, Title: true), 30, "512");
+        var drive = Parts(new(DriveWidest, Title: true), 30, "512");
         foreach (var height in new[] { 20.0, 80 })
         {
             var fit = GaugeForms.Fit(drive, 20, height);
@@ -321,8 +324,8 @@ public sealed class GaugeFormsTests
     [Fact]
     public void S20723_the_glyph_leads_the_value_only_where_both_stand_inside_the_arc()
     {
-        Assert.True(GaugeForms.Leads(new(MetricGauge.Percent.Widest, Title: true)));
-        Assert.False(GaugeForms.Leads(new(MetricGauge.Drive(used: true).Widest, Title: true)));
+        Assert.True(GaugeForms.Leads(new(new("100", "%"), Title: true)));
+        Assert.False(GaugeForms.Leads(new(DriveWidest, Title: true)));
     }
 
     [Theory]

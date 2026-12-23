@@ -31,11 +31,10 @@ public abstract class AirMetricModule(string key)
 }
 
 /// <summary>
-/// [S-14680] What one air card remembers: its place (the weather family's, [S-2840]) and its trend; its reading is its
-/// kind's. It asks for the same air answer as the index (<c>airQuality</c>, [S-5101]); a trend over the hours asks the
-/// place's air hours too (the air graph's one answer), only while it draws one.
+/// [S-14680] What one air card remembers: its place (the weather family's, [S-2840]) and the span of its graph ([S-21973]); its reading is
+/// its kind's. It asks for the same air answer as the index (<c>airQuality</c>, [S-5101]).
 /// </summary>
-public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, IMetricGraph
+public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, IMetricSpan
 {
     /// <summary>The reading its kind shows.</summary>
     [JsonIgnore]
@@ -47,58 +46,9 @@ public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, I
 
     /// <inheritdoc />
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public MetricTrend Trend { get; set; }
-
-    /// <inheritdoc />
-    [JsonIgnore]
-    public MetricHistory History => AirKinds.Of(Fact.ToString()).History;
-
-    /// <inheritdoc />
-    [JsonIgnore]
-    public MetricGraph? Graph => AirKinds.Of(Fact.ToString()).Graph;
-
-    /// <inheritdoc />
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Span { get; set; }
 
-    /// <summary>[S-14703] How its graph over the hours is drawn: its kind's graph's default unless another is stored.</summary>
-    [JsonIgnore]
-    public ChartType Chart
-    {
-        get => ChartStored ?? DefaultChart;
-        set => ChartStored = value == DefaultChart ? null : value;
-    }
-
-    /// <summary>[S-14710] The chart type stored: only one other than its kind's default.</summary>
-    [JsonPropertyName("chart")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ChartType? ChartStored { get; set; }
-
-    /// <summary>[S-19401] An item's graph is Simple, no words written ([S-17601]): no Detailed to choose.</summary>
-    ChartDetail IChartLooks.Detail
-    {
-        get => ChartDetail.Simple;
-        set { }
-    }
-
-    /// <summary>[S-19400] Its style: the thin row by default.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public MetricStyle Style { get; set; }
-
-    MetricKind IMetricStyle.Kind => AirKinds.Of(Fact.ToString());
-
-    /// <summary>[S-14710] The types its kind's graph offers; none without a graph.</summary>
-    [JsonIgnore]
-    public IReadOnlyList<ChartType> ChartTypes => MetricGraphs.Types(Graph);
-
-    [JsonIgnore]
-    public ChartType DefaultChart => MetricGraphs.Default(Graph);
-
-    bool IChartLooks.OffersDetail => false;
-
-    /// <summary>[S-14603] [S-19400] Whether it reads the place's air hours: a graph style draws them or the arrow compares this hour with the last.</summary>
-    [JsonIgnore]
-    public bool ReadsHours => History == MetricHistory.Series && (MetricRules.GraphAt(MetricRules.Effective((IMetricStyle)this)) is not null || MetricRules.Effective((IMetricTrend)this) != MetricTrend.None);
+    MetricKind IMetric.Kind => AirKinds.Of(Fact.ToString());
 
     /// <summary>[S-20660] The weather's shared cadence, hourly at the most ([S-5101]).</summary>
     CadenceUse? IInterests.Cadence => OnlineCadence.AirUse;
@@ -112,46 +62,38 @@ public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, I
         {
             interests.Of<AirInterest>().Add(wants);
         }
-
-        if (HoursInterest(interval) is { } hours)
-        {
-            interests.Of<AirHoursInterest>().Add(hours);
-        }
     }
 
-    /// <summary>[S-14603] The place's air hours it asks for at <paramref name="interval"/>: null without a place or a trend over them.</summary>
+    /// <summary>
+    /// [S-21971] The place's air hours its graph is drawn from, at <paramref name="interval"/>: null without a place or a graph over them. Only the
+    /// card knows whether its box has the graph, so the card asks, never the background sync.
+    /// </summary>
     public AirHoursInterest? HoursInterest(TimeSpan interval)
-        => ReadsHours && WebInput.AreCoordinates(Latitude, Longitude) ? new AirHoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
+        => AirKinds.Of(Fact.ToString()).Hours is not null && WebInput.AreCoordinates(Latitude, Longitude) ? new AirHoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
 
-    /// <summary>[S-14603] A trend its reading cannot draw is the one it can, loudly.</summary>
+    /// <summary>[S-21973] A span its graph does not offer is the nearest it does, loudly.</summary>
     public override IReadOnlyList<string> Repair()
-        => [.. base.Repair(), .. MetricRules.Repair(this) is { } note ? [note] : Array.Empty<string>(), .. ChartLooks.Repair(this, GetType().Name),
-            .. MetricGraphs.RepairSpan(this, GetType().Name) is { } span ? [span] : Array.Empty<string>()];
+        => [.. base.Repair(), .. MetricRules.RepairSpan(this, GetType().Name) is { } span ? [span] : Array.Empty<string>()];
 
     public override WidgetConfig Clone()
     {
         var copy = (AirMetricConfig)AirKinds.Of(Fact.ToString()).Create();
         CopyTo(copy);
-        MetricGraphs.Copy(this, copy);
+        copy.Span = Span;
         return copy;
     }
 }
 
 /// <summary>
-/// [S-14680] One of the air's readings at the card's place on the single metric's face (<see cref="MetricView"/>), from
-/// the same air answer the index draws (<see cref="SkyFeed{TWant, T}"/>); a pollutant's trend over the place's air hours
-/// (this hour against the last, the hours from the last on, [S-14603]). A reading kept through a failed refresh stays and
-/// the status's problem glyph says so ([S-7042]); with none, the row stays with "--" and why is its tooltip ([S-12813]).
+/// [S-14680] One of the air's readings at the card's place on the one card (<see cref="MetricView"/>), from the same air answer the
+/// index draws (<see cref="SkyFeed{TWant, T}"/>). A reading kept through a failed refresh stays and says since when ([S-7042],
+/// [S-21969]); with none the figure is "--" and why its context ([S-12813]).
 /// </summary>
 internal sealed partial class AirMetricView : MetricView
 {
     private readonly AirFactKind _fact;
     private readonly SkyFeed<AirInterest, AirReading> _feed;
-    private readonly SkyFeed<AirHoursInterest, AirHours> _hours;
     private AirMetricConfig _config;
-
-    /// <summary>The moment the hour under way is found at: now, or the sample moment in a picture.</summary>
-    private Func<DateTimeOffset> _clock = () => DateTimeOffset.Now;
 
     public AirMetricView(IWidgetHost host, AirFactKind fact)
         : base(host, AirKinds.Of(fact.ToString()))
@@ -162,53 +104,26 @@ internal sealed partial class AirMetricView : MetricView
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Air, host.Weather.Show),
             () => AirInterests.For(_config),
             Render);
-        _hours = new(
-            () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.AirHours, host.Weather.Show),
-            () => _config.HoursInterest(OnlineCadence.Air(UpdateCadence.Current)),
-            Render);
     }
-
-    protected override string MetricName => AirFactRules.Name(_fact);
 
     /// <summary>[S-730] Refresh: the network now.</summary>
     protected override IReadOnlyList<WidgetAction> OwnActions =>
-        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), Refresh)] : [];
+        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), _feed.Refresh)] : [];
 
     protected override void OnAttach(Ticker ticker, WidgetConfig config)
     {
         _config = Own(config);
         _feed.Attach(ticker, TimeSpan.FromMinutes(1));
-        _hours.Attach(ticker, TimeSpan.FromMinutes(1));
         OnApply(config);
     }
 
     protected override void OnApply(WidgetConfig config)
     {
-        var own = Own(config);
-        if (own.Latitude != _config.Latitude || own.Longitude != _config.Longitude)
-        {
-            Restart();
-        }
-
-        _config = own;
+        _config = Own(config);
         _feed.Reload();
-        _hours.Reload();
     }
 
-    protected override void OnDetach()
-    {
-        _feed.Detach();
-        _hours.Detach();
-    }
-
-    private void Refresh()
-    {
-        _feed.Refresh();
-        if (_config.ReadsHours)
-        {
-            _hours.Refresh();
-        }
-    }
+    protected override void OnDetach() => _feed.Detach();
 
     /// <summary>The card's config, or its kind's default for one that is not (never another reading's).</summary>
     private AirMetricConfig Own(WidgetConfig config)
@@ -221,35 +136,19 @@ internal sealed partial class AirMetricView : MetricView
     {
         if (_feed.Held is not { Value: { } air } held)
         {
-            // [S-12813] [S-18673] A real error with nothing held is the message; loading, offline and no data keep the row, "--",
-            // the reason its tooltip.
-            if (!PresentFault(_feed.Status, Refresh))
+            // [S-12813] [S-18673] A real error with nothing held is the message; loading, offline and no data keep the card, "--",
+            // the reason its context.
+            if (!PresentFault(_feed.Status, _feed.Refresh))
             {
-                Present(new MetricShown(MetricValue.Unread) { Why = OnlineParts.Caption(_feed.Status) });
+                Present(MetricRules.Unread(Kind, OnlineParts.Caption(_feed.Status)));
             }
 
             return;
         }
 
-        PresentFault(FetchStatus.Ok, Refresh);
+        PresentFault(FetchStatus.Ok, _feed.Refresh);
 
-        var (share, figure) = AirFactRules.Gauge(_fact, air, IndexScale(_config));
-        var shown = new MetricShown(AirFactRules.Metric(_fact, air, IndexScale(_config)))
-        {
-            Reading = held.At.UtcTicks,
-            Problems = OnlineParts.Problems(held),
-            Share = share,
-            GaugeValue = figure,
-        };
-        if (History == MetricHistory.Series && _hours.Held is { Value: { } hours })
-        {
-            // [S-14711] The graph's window: the hours its span holds.
-            var span = MetricGraphs.EffectiveSpan(_config);
-            var (direction, series) = MetricRules.Hours(hours.Hours, h => h.At, h => AirFactRules.Hourly(_fact, h, IndexScale(_config)), 1, _clock(), span);
-            shown = shown with { Direction = direction, Series = series, Slots = span };
-        }
-
-        Present(shown);
+        Present(MetricRules.Plain(Kind, AirFactRules.Value(_fact, air, IndexScale(_config))) with { Stale = OnlineParts.Since(held) });
     }
 }
 

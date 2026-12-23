@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "Baik",
+  "facts.level.eu.band1": "Sederhana baik",
+  "facts.level.eu.band2": "Sederhana",
+  "facts.level.eu.band3": "Lemah",
+  "facts.level.eu.band4": "Sangat lemah",
+  "facts.level.eu.band5": "Amat lemah",
+  "facts.level.pollen.high": "Tinggi",
+  "facts.level.pollen.low": "Rendah",
+  "facts.level.pollen.moderate": "Sederhana",
+  "facts.level.us.band0": "Baik",
+  "facts.level.us.band1": "Sederhana",
+  "facts.level.us.band2": "Tidak sihat bagi kumpulan sensitif",
+  "facts.level.us.band3": "Tidak sihat",
+  "facts.level.us.band4": "Sangat tidak sihat",
+  "facts.level.us.band5": "Berbahaya",
+  "facts.level.uv.extreme": "Ekstrem",
+  "facts.level.uv.high": "Tinggi",
+  "facts.level.uv.low": "Rendah",
+  "facts.level.uv.moderate": "Sederhana",
+  "facts.level.uv.veryHigh": "Sangat tinggi"
+}

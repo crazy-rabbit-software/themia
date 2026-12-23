@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "Gut",
+  "facts.level.eu.band1": "Ausreichend",
+  "facts.level.eu.band2": "Mäßig",
+  "facts.level.eu.band3": "Schlecht",
+  "facts.level.eu.band4": "Sehr schlecht",
+  "facts.level.eu.band5": "Extrem schlecht",
+  "facts.level.pollen.high": "Stark",
+  "facts.level.pollen.low": "Gering",
+  "facts.level.pollen.moderate": "Mäßig",
+  "facts.level.us.band0": "Gut",
+  "facts.level.us.band1": "Mäßig",
+  "facts.level.us.band2": "Ungesund für empfindliche Gruppen",
+  "facts.level.us.band3": "Ungesund",
+  "facts.level.us.band4": "Sehr ungesund",
+  "facts.level.us.band5": "Gefährlich",
+  "facts.level.uv.extreme": "Extrem",
+  "facts.level.uv.high": "Hoch",
+  "facts.level.uv.low": "Niedrig",
+  "facts.level.uv.moderate": "Mäßig",
+  "facts.level.uv.veryHigh": "Sehr hoch"
+}

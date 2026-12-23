@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "Tốt",
+  "facts.level.eu.band1": "Khá",
+  "facts.level.eu.band2": "Trung bình",
+  "facts.level.eu.band3": "Kém",
+  "facts.level.eu.band4": "Rất kém",
+  "facts.level.eu.band5": "Cực kỳ kém",
+  "facts.level.pollen.high": "Cao",
+  "facts.level.pollen.low": "Thấp",
+  "facts.level.pollen.moderate": "Trung bình",
+  "facts.level.us.band0": "Tốt",
+  "facts.level.us.band1": "Trung bình",
+  "facts.level.us.band2": "Không tốt cho nhóm nhạy cảm",
+  "facts.level.us.band3": "Không tốt",
+  "facts.level.us.band4": "Rất không tốt",
+  "facts.level.us.band5": "Nguy hại",
+  "facts.level.uv.extreme": "Cực cao",
+  "facts.level.uv.high": "Cao",
+  "facts.level.uv.low": "Thấp",
+  "facts.level.uv.moderate": "Trung bình",
+  "facts.level.uv.veryHigh": "Rất cao"
+}

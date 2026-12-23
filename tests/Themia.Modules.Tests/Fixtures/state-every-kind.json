@@ -1586,7 +1586,6 @@
           "scale": 1,
           "config": {
             "kind": "rainNextHour",
-            "style": "graphBelow",
             "locationName": "",
             "useDeviceLocation": false
           }

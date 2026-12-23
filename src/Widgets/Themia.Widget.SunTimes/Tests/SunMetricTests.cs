@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
@@ -9,7 +8,7 @@ using Xunit;
 
 namespace Themia.Widget.SunTimes.Tests;
 
-/// <summary>[S-11115] [S-14690] The sun's times, a single metric each: their values, their place, no trend.</summary>
+/// <summary>[S-11115] [S-14690] The sun's times, a single metric each: their values, their place.</summary>
 public sealed class SunMetricTests
 {
     /// <summary>Zurich at the summer solstice's midday (UTC+2).</summary>
@@ -30,17 +29,15 @@ public sealed class SunMetricTests
         => Assert.Equal(["—", "—"], SunTimeRules.For([SunTimeKind.Sunrise, SunTimeKind.Sunset], Noon, 78.2, 15.6).Select(r => r.Value));
 
     [Fact]
-    public void S14690_a_time_card_keeps_its_place_and_has_no_trend()
+    public void S14690_a_time_card_keeps_its_place()
     {
         var config = new SolarNoonConfig { Latitude = 46.2, Longitude = 6.1 };
         var back = (SolarNoonConfig)JsonSerializer.Deserialize(JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig), StateJson.WidgetConfig)!;
         Assert.Equal((46.2, 6.1), (back.Latitude!.Value, back.Longitude!.Value));
         Assert.Equal(SunTimeKind.Noon, ((SolarNoonConfig)back.Clone()).Time);
-        Assert.DoesNotContain(typeof(IMetricTrend), config.GetType().GetInterfaces());
 
         var menu = new WidgetMenuLines(() => { });
         ((IWidgetModule)new SunriseModule()).MenuLines(menu, new SunriseConfig());
         Assert.NotEmpty(menu.Lines);
-        Assert.DoesNotContain(menu.Lines, l => l.Text == Str.Metric_Trend.Text());
     }
 }

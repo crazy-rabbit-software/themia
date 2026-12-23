@@ -9,38 +9,29 @@ Owning files: everything in this folder: `RainNextHourModule.cs` (its kind as a 
 over the SDK's `MetricModule`; the JSON context), `RainNextHourConfig.cs`, `RainNextHourView.cs` (over the SDK's `MetricView`; it
 reads the nowcast through `IWidgetHost.Weather`), `RainText.cs` (its words, its value and its quarters), `RainNextHourMenu.cs`
 (its properties menu: the weather family's `WeatherPlaceRows.LocationLine` and the source line), `Preview/` (Debug renders:
-`--state sample|now|dry|stale|failed`, and the metric's `arrow|line`), `Localization/Locales/` (its own `RainNextHourStr`, 40
+`--state sample|now|dry|stale|failed`), `Localization/Locales/` (its own `RainNextHourStr`, 40
 languages). Tests: `Tests/RainNextHourTests.cs`, `Tests/RainNextHourMenuTests.cs`, `Tests/RainNextHourOpenTests.cs` (run by
 `tests/Themia.Modules.Tests`); the nowcast's own tests stay Core's (`OnlineWidgetsTests`, `S5122_`..`S5124_`).
 
 - **[S-5120]** Rain in the next two hours at a place, a weather-family config like [S-5100], no
-  setting beyond the place, the location name and what every single metric with a series sets (its style, trend and chart
-  look, [S-19400], [S-14603], [S-14703]).
+  setting beyond the place and the location name.
 - **[S-5121]** `RainInterest`; the weather cadence ([S-3780]). The sentence is re-read from the held
   nowcast every minute, so "in 30 min" counts down between fetches.
-- **[S-19850]** **A single metric** (the design system, WR-22, WR-25, WR-89; root [S-19400]..[S-19403]): the widget maps the
-  nowcast to the metric's record and lays nothing out (`RainKind.Kind`, a `MetricKind` with a series; `RainNextHourModule` a
-  `MetricModule`, `RainNextHourView` a `MetricView`). Its styles are every metric's with a series: **Graph below** (the default
-  and its picker's first, [S-19841]: it was a chart widget), Thin row, Row, Tile, Graph behind; no gauge (an amount has no
-  stated range). Its sizing is the base's (`MetricRules.SizingOf`: a new card the row item over a plot of 60, 300 × 120; it
-  was 300 × 148 of its own). Its graph is the one graph's (`MetricGraph.Minutes`): a column a quarter hour over the two hours,
-  the bars by default (Area and Line on the page), each its share of heavy rain (`RainRules.BarShare`, [S-5125]), a dry quarter its rest ([S-19843]); its one span is the window, no span line. The arrow trend compares the total
-  with the reading before, as every metric's ([S-14603]). The old layout of its own (`RainLayout`: the sentence on a Title
-  line over its Body caption over the columns, the window's ends "Now" and the time two hours on under them) is gone; an
-  item's graph writes no words, so the ends are not drawn ([S-17601]). Tests `RainNextHourTests.S19850_`.
-- **[S-19851]** **Its words on the item** (`RainText`): the sentence its title ("Rain in 15 min", "Rain stops in 30 min",
+- **[S-19850]** **A single metric** (root [S-21960]..[S-21974]): the widget maps the nowcast to the card's record and lays nothing out
+  (`RainKind.Kind`, `RainNextHourModule` a `MetricModule`, `RainNextHourView` a `MetricView`). A new card is 300 x 120
+  (`MetricKind.Natural`). Its graph is the eight quarter hours as bars, each its share of heavy rain (`RainRules.BarShare`, [S-5125]) with the
+  quarters' times under them; an hour without rain needs no graph. Tests `RainNextHourTests.S19850_`.
+- **[S-19851]** **Its words on the item** (`RainText`): the sentence its name ("Rain in 15 min", "Rain stops in 30 min",
   "Rain for the next 2 hours", "No rain in the next 2 hours"), the heaviest rain in the window and the hour's chance its detail
-  (the subtitle, [S-19844]: "Light rain · 75% chance", a dry hour's chance alone, nothing when there is none), the window's
+  (the context, [S-21961]: "Light rain · 75% chance", a dry hour's chance alone, nothing when there is none), the window's
   total its value ("2.6 mm", a dry window "0 mm"). A window too short to speak for the hour has no value: its title the kind's
   name, "--" and its sentence ("No forecast for the next hour") as why. Without a nowcast the face stays (WR-48, WR-53):
-  "--", why ("Loading…", "Offline") its subtitle, every quarter at its rest; a real error with nothing held is the message base
+  "--", why ("Loading…", "Offline") its context; a real error with nothing held is the message base
   with Retry (WR-44, [S-18673]); a place cleared the card's set-up message ([S-1862]); a nowcast kept through a failed refresh
-  stays, the status's problem glyph saying so ([S-7042]). **The tile** ([S-19846]) draws the sentence's short form as its title,
-  on its two title lines uncut ("Rain in 15 min", "Stops in 30 min", "Rain for 2 hours", "Dry for 2 hours";
-  `RainText.TileHeadline`; root [S-20749]: a narrow card of any style too), no detail, the total its value; an outdated window keeps the kind's name there. Tests
+  stays, the status's problem glyph saying so ([S-7042]). Tests
   `RainNextHourTests.S19851_`.
 - **[S-5125]** **A quarter's value is its share of heavy rain** (`RainRules.BarShare`: 7.6 mm/h is 1, a wet quarter never under 8 %,
-  a dry one nothing, drawn as its rest, [S-19843]); the plot's top is the window's highest, at least a quarter of it (root [S-20745]). Test `OnlineWidgetsTests.S5125_`.
+  a dry one nothing). Test `OnlineWidgetsTests.S5125_`.
 - **[S-5126]** *(Retired 2026-12-16 by [S-19850]: no layout of its own.)* The plot was the card's whole box, the sentence on
   one Title line at the inset over it, the caption under it, the time line at the card's foot.
 - **[S-16435]** **The card lights under the pointer** (WR-13, [S-15745]): it is one item that opens the forecast on a click

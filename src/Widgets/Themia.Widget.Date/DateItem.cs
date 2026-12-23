@@ -9,7 +9,7 @@ namespace Themia.Core.Widgets;
 
 /// <summary>
 /// [S-10806] Today as one item on the bases (the date's Thin row, Row and Tile styles, [S-10805]), filled as the page is
-/// ([S-10801]) and as a single metric's item (<c>MetricRules.Item</c>): the calendar glyph its lead, the weekday its title, the
+/// ([S-10801]) and as a single metric's item: the calendar glyph its lead, the weekday its title, the
 /// month its subtitle, the day of the month its value; the whole date its tooltip. Pure.
 /// </summary>
 public static class DateItem

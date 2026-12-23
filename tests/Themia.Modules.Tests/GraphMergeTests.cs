@@ -12,7 +12,7 @@ namespace Themia.Modules.Tests;
 /// <summary>
 /// [S-14713] A placed widget of a removed graph kind (owner, 2026-11-21: "i think it would be good if we merge all the
 /// different graph types into the general metric widget") is replaced in place on load by the single metric that stands in
-/// for it, its graph shown, its settings kept: through the one kind-replacement path (<see cref="KindMerges"/>), before the
+/// for it, its settings kept: through the one kind-replacement path (<see cref="KindMerges"/>), before the
 /// typed read.
 /// </summary>
 public sealed class GraphMergeTests
@@ -41,20 +41,17 @@ public sealed class GraphMergeTests
     }
 
     [Fact]
-    public void S14713_a_weather_graph_becomes_its_metric_in_its_spot_in_its_graph_style_its_place_its_look_and_its_window()
+    public void S14713_a_weather_graph_becomes_its_metric_in_its_spot_its_place_and_its_window()
     {
         var result = Load("""{ "kind": "windGraph", "latitude": 47.37, "longitude": 8.54, "locationName": "Zurich", "hours": 48, "chart": "Area", "detail": "Detailed", "showGusts": false }""");
         var widget = Merged(result);
 
         Assert.Equal("weatherWind", widget.Kind.Value);
         Assert.Equal((0.25, 0.5), (widget.X, widget.Y));
-        var config = Assert.IsAssignableFrom<IMetricGraph>(widget.Config);
-        Assert.Equal(MetricStyle.GraphBelow, config.Style);
-        Assert.Equal((ChartType.Area, ChartDetail.Simple, 48), (config.Chart, config.Detail, MetricGraphs.EffectiveSpan(config)));
+        Assert.Equal(48, ((IMetricSpan)widget.Config).Span);
         Assert.Equal((47.37, 8.54), (((WeatherConfig)widget.Config).Latitude, ((WeatherConfig)widget.Config).Longitude));
 
-        // One line for the replacement; what the metric does not have (the gusts' line, [S-19401] a detail: an item's graph is
-        // Simple) is the load's to drop, loudly.
+        // One line for the replacement; what the metric does not have (the graph's own looks) is the load's to drop, loudly.
         Assert.Single(result.Repairs, r => r.StartsWith("replaced windGraph 'w00'", StringComparison.Ordinal));
         Assert.Contains(result.Repairs, r => r.Contains("showGusts", StringComparison.Ordinal));
         Assert.Contains(result.Repairs, r => r.Contains("'detail'", StringComparison.Ordinal));
@@ -73,25 +70,19 @@ public sealed class GraphMergeTests
         var widget = Merged(Load($$"""{ "kind": "{{graph}}" }"""));
 
         Assert.Equal(metric, widget.Kind.Value);
-        Assert.Equal(MetricStyle.GraphBelow, ((IMetricStyle)widget.Config).Style);
         Assert.Contains(ModuleCatalog.Of(new WidgetId(metric)).Merges, m => m.Kind == graph);
     }
 
     [Fact]
-    public void S14713_a_history_s_span_and_host_are_its_metric_s_and_the_air_graph_s_measure_picks_its_metric()
+    public void S14713_a_history_s_host_is_its_metric_s_and_the_air_graph_s_measure_picks_its_metric()
     {
         var ping = Merged(Load("""{ "kind": "pingHistory", "host": "example.org", "graphSpanSeconds": 1800, "chart": "Line" }"""));
-        var config = (IMetricGraph)ping.Config;
-        Assert.Equal(("pingAverage", 1800, ChartType.Line), (ping.Kind.Value, MetricGraphs.EffectiveSpan(config), config.Chart));
-        Assert.Equal("example.org", ((IPingHost)ping.Config).Host);
-
-        // The span a history had by default is its metric's default: stored as none.
-        Assert.Equal(0, ((IMetricGraph)Merged(Load("""{ "kind": "pingHistory", "graphSpanSeconds": 900 }""")).Config).Span);
+        Assert.Equal(("pingAverage", "example.org"), (ping.Kind.Value, ((IPingHost)ping.Config).Host));
 
         Assert.Equal("airPm10", Merged(Load("""{ "kind": "airQualityGraph", "measure": "Pm10", "hours": 96 }""")).Kind.Value);
         Assert.Equal("airOzone", Merged(Load("""{ "kind": "airQualityGraph", "measure": "ozone" }""")).Kind.Value);
         Assert.Equal("airIndex", Merged(Load("""{ "kind": "airQualityGraph", "measure": "NitrogenDioxide" }""")).Kind.Value);
-        Assert.Equal(96, MetricGraphs.EffectiveSpan((IMetricGraph)Merged(Load("""{ "kind": "airQualityGraph", "measure": "Pm25", "hours": 96 }""")).Config));
+        Assert.Equal(96, ((IMetricSpan)Merged(Load("""{ "kind": "airQualityGraph", "measure": "Pm25", "hours": 96 }""")).Config).Span);
     }
 
     [Fact]

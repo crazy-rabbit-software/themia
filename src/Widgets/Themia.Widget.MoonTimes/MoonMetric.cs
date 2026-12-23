@@ -26,28 +26,23 @@ public abstract class MoonMetricModule(string key)
 }
 
 /// <summary>[S-14695] What one moon time card remembers: its place (the sky's, [S-3101]); its time is its kind's.</summary>
-public abstract class MoonMetricConfig(string key) : SkyPlaceConfig, IMetricStyle
+public abstract class MoonMetricConfig(string key) : SkyPlaceConfig, IMetric
 {
     /// <summary>The time its kind shows.</summary>
     [JsonIgnore]
     public MoonTimeKind Time { get; } = Enum.Parse<MoonTimeKind>(key);
 
-    /// <summary>[S-19400] Its style: the thin row by default.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public MetricStyle Style { get; set; }
-
-    MetricKind IMetricStyle.Kind => MoonKinds.Of(Time.ToString());
+    MetricKind IMetric.Kind => MoonKinds.Of(Time.ToString());
 
     public override WidgetConfig Clone()
     {
         var copy = (MoonMetricConfig)MoonKinds.Of(Time.ToString()).Create();
-        copy.Style = Style;
         return CopyPlaceTo(copy);
     }
 }
 
 /// <summary>
-/// [S-14695] One of the moon's times on the single metric's face, from the SDK's astronomy (the moon reading's own): the
+/// [S-14695] One of the moon's times on the one card, from the SDK's astronomy (the moon reading's own): the
 /// next moonrise or moonset ([S-3104], its day where it is not today, an em dash where there is none, [S-3106]) or the
 /// date of the next full or new moon ([S-1491]), worked out again each minute.
 /// </summary>
@@ -64,8 +59,6 @@ internal sealed partial class MoonMetricView : MetricView
         _time = time;
         _config = (MoonMetricConfig)MoonKinds.Of(time.ToString()).Create();
     }
-
-    protected override string MetricName => MoonTimeRules.Name(_time);
 
     protected override void OnAttach(Ticker ticker, WidgetConfig config)
     {
@@ -97,7 +90,7 @@ internal sealed partial class MoonMetricView : MetricView
     private void Render()
     {
         var time = MoonTimeRules.For([_time], _now, _config.EffectiveLatitude, _config.EffectiveLongitude)[0];
-        Present(new MetricShown(new MetricValue(time.Value)));
+        Present(MetricRules.Plain(Kind, time.Value));
     }
 }
 

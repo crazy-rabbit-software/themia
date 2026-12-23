@@ -390,10 +390,18 @@ public sealed class SettingOwnershipTests
                 .ToList();
             Assert.True(owned.Count == 0, $"{setting} reads {string.Join(", ", owned)}, which a higher level owns: link to it instead ([S-3749])");
 
-            // Held by a widget's config: some kind of the build holds it, new or as one of its presets ([S-17705]: the pair is the
-            // Stocks widget's as its Exchange rate).
+            // Held by a widget's config: some kind of the build holds it, new, as one of its presets ([S-17705]: the pair is the
+            // Stocks widget's as its Exchange rate) or in one of its styles ([S-17720]: a graph's type).
             Assert.Contains(ModuleRegistry.Widgets, m => setting.Holds(m.Descriptor.CreateDefault())
-                || m.Descriptor.Presets.Any(p => setting.Holds(new WidgetPick(m.Descriptor.Id, p.Key).CreateConfig())));
+                || m.Descriptor.Presets.Any(p => setting.Holds(new WidgetPick(m.Descriptor.Id, p.Key).CreateConfig()))
+                || Themia.Core.Widgets.WidgetStyles.For(m.Descriptor.Id).Any(s => setting.Holds(Styled(m, s.Value))));
         }
+    }
+
+    private static WidgetConfig Styled(IWidgetModule module, int style)
+    {
+        var config = module.Descriptor.CreateDefault();
+        Themia.Core.Widgets.WidgetStyles.Set(config, style);
+        return config;
     }
 }

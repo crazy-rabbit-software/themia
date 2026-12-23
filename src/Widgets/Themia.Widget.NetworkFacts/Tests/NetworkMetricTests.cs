@@ -16,8 +16,8 @@ public sealed class NetworkMetricTests
     {
         // WR-53: loading keeps the face with "--"; WR-10: the reason its compact line, never a word in the value's slot.
         var sheet = NetworkDetailRules.Sheet(Locale.En, new ThroughputSample(0, 0, [], 0, 0), new Dictionary<string, string>(), new PublicAddressReading(PublicAddressState.Checking));
-        var shown = MetricRules.Pick(sheet, NetworkDetailRules.PublicAddressKey);
-        Assert.Equal(("--", false, Strings.Get(Locale.En, Str.Details_Network_Checking)), (shown.Value.Text, shown.Value.Available, shown.Why));
+        var card = MetricRules.Plain(NetworkKinds.Of(NetworkDetailRules.PublicAddressKey), sheet);
+        Assert.Equal(("--", Strings.Get(Locale.En, Str.Details_Network_Checking)), (card.Figures[0].Text, card.Off!.Single().Ways[0]));
     }
 
     [Fact]
@@ -37,9 +37,8 @@ public sealed class NetworkMetricTests
     }
 
     [Fact]
-    public void S14640_the_facts_draw_no_trend_and_read_no_series()
+    public void S14640_the_facts_read_no_series()
     {
-        Assert.All(NetworkKinds.All, kind => Assert.Equal(MetricHistory.None, kind.History));
         Assert.Empty(SystemInterests.For(new NetworkReceivedConfig(), @"C:\").Series);
         Assert.DoesNotContain(NetworkKinds.All, kind => kind.Id is "networkDownload" or "networkUpload");
     }

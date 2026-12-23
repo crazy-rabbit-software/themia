@@ -184,32 +184,14 @@ public static class SharedSettings
         looks => looks.ChartTypes.Count > 1);
 
     /// <summary>
-    /// [S-14603] A single metric's trend (None, Arrow, Line); written onto a kind only as it can draw it (a line where it
-    /// has no series is its arrow), held only by a kind whose metric has a history.
+    /// [S-21973] The hours a single metric's graph covers, held only by a kind that offers a choice; written onto a kind only when it
+    /// offers them too (the weather's 12 hours are none of the air's).
     /// </summary>
-    public static SharedSetting<IMetricTrend> MetricTrend { get; } = new(
-        "metricTrend",
-        (a, b) => MetricRules.Effective(a) == MetricRules.Effective(b),
-        (from, to) => to.Trend = MetricRules.Effective(MetricRules.Effective(from), to.History),
-        held => held.History != MetricHistory.None);
-
-    /// <summary>
-    /// [S-14711] A single metric's graph's span, held only by a kind whose graph offers a choice of span; written onto a
-    /// kind only when its graph has the same series and offers that span (a day of hours is no span of the hub's): two of
-    /// different series read as Mixed, and each keeps the span of its own unit.
-    /// </summary>
-    public static SharedSetting<IMetricGraph> MetricSpan { get; } = new(
+    public static SharedSetting<IMetricSpan> MetricSpan { get; } = new(
         "metricSpan",
-        (a, b) => a.Graph?.Series == b.Graph?.Series && MetricGraphs.EffectiveSpan(a) == MetricGraphs.EffectiveSpan(b),
-        (from, to) =>
-        {
-            var span = MetricGraphs.EffectiveSpan(from);
-            if (to.Graph is { } graph && graph.Series == from.Graph?.Series && graph.Spans.Contains(span))
-            {
-                to.Span = span == graph.Span ? 0 : span;
-            }
-        },
-        held => held.Graph is { Spans.Count: > 1 });
+        (a, b) => a.Span == b.Span,
+        (from, to) => to.Span = from.Span == 0 || to.Kind.Hours is { } hours && hours.Choices.Contains(from.Span) ? from.Span : to.Span,
+        held => held.Kind.Hours is not null);
 
     /// <summary>[S-20965] The span a system meter's graph, peak and average are of.</summary>
     public static SharedSetting<ITimeSpan> TimeSpan { get; } = new("timeSpan", (a, b) => a.SpanSeconds == b.SpanSeconds, (from, to) => to.SpanSeconds = from.SpanSeconds);
@@ -300,7 +282,7 @@ public static class SharedSettings
     public static IReadOnlyList<SharedSetting> All { get; } =
     [
         Place, CalendarAccounts, MailAccounts, ContactAccounts, DiskScope, Drive, Day, NetworkAdapter, PingHost, GpuAdapter, AudioOutput,
-        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricTrend, MetricSpan, ListLines, ListDensity, ItemBase, HeadPlacement, HeadRollUp, HeadPeek, HideWhenIdle,
+        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricSpan, ListLines, ListDensity, ItemBase, HeadPlacement, HeadRollUp, HeadPeek, HideWhenIdle,
         .. HostCadences.All.Select(Refresh),
     ];
 

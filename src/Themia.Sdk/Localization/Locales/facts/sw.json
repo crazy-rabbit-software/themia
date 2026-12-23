@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "Nzuri",
+  "facts.level.eu.band1": "Wastani",
+  "facts.level.eu.band2": "Kiasi",
+  "facts.level.eu.band3": "Mbaya",
+  "facts.level.eu.band4": "Mbaya sana",
+  "facts.level.eu.band5": "Mbaya mno",
+  "facts.level.pollen.high": "Juu",
+  "facts.level.pollen.low": "Chini",
+  "facts.level.pollen.moderate": "Wastani",
+  "facts.level.us.band0": "Nzuri",
+  "facts.level.us.band1": "Kiasi",
+  "facts.level.us.band2": "Si salama kwa makundi nyeti",
+  "facts.level.us.band3": "Si salama",
+  "facts.level.us.band4": "Si salama kabisa",
+  "facts.level.us.band5": "Hatari",
+  "facts.level.uv.extreme": "Kupita kiasi",
+  "facts.level.uv.high": "Juu",
+  "facts.level.uv.low": "Chini",
+  "facts.level.uv.moderate": "Wastani",
+  "facts.level.uv.veryHigh": "Juu sana"
+}

@@ -1,8 +1,7 @@
 # Network facts (NETWORK-FACTS)
 
 The family project `Themia.Widget.NetworkFacts` ([S-6901], `[assembly: ThemiaWidgetFamily]`): the connection's facts, **one widget a fact**, each a
-single metric on the item bases (the root `SPEC.md`'s single metric, [S-19400]..[S-19404], [S-14602]..[S-14607]: its
-style, its default, its trend, its sizing). Its tags are this file's; the root holds the sheet's rules, the SDK's `NetworkDetailRules` ([S-2415], [S-2418], [S-2419]) and the throughput's `NetworkRules` ([S-1190], [S-1192]).
+single metric on the one card (the root `SPEC.md`'s METRICS, [S-21960]..[S-21974]). Its tags are this file's; the root holds the sheet's rules, the SDK's `NetworkDetailRules` ([S-2415], [S-2418], [S-2419]) and the throughput's `NetworkRules` ([S-1190], [S-1192]).
 
 Owning files: everything in this folder: `NetworkKinds.cs`, `NetworkMetric.cs` (module and config bases, the part over the
 hub's addresses, public address and throughput, the JSON context), `Localization/Locales/` (its own `NetworkFactsStr`).
@@ -11,7 +10,7 @@ Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkAdapterTests.cs` (the Adapte
 - **[S-11020]** *(Retired by [S-14640]: no card of picked facts.)*
 - **[S-14640]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `networkLocalAddress` "Local address", `networkReceived` "Data received", `networkSent` "Data sent", `networkLinkSpeed` "Link speed", `networkPublicAddress` "Public address", the family **Network facts** under System
   (`AddFolderId.NetworkFacts`). The addresses are read before the throughput on a tick ([S-2501]), so the throughput's read
-  is a new reading of one tick. Trends ([S-14603]): none (a text, a constant or a time: no Trend line). *(Removed 2026-12-08:
+  is a new reading of one tick. *(Removed 2026-12-08:
   the single metrics `networkDownload` "Download speed" and `networkUpload` "Upload speed", their arrow and their line; the ids
   are the Network project's Download and Upload widgets now, whole widgets on the item base (the Network widget's SPEC,
   [S-1194]; owner, 2026-12-08: "there should be separate widgets as well for upload, download").)*

@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "अच्छी",
+  "facts.level.eu.band1": "ठीक",
+  "facts.level.eu.band2": "मध्यम",
+  "facts.level.eu.band3": "खराब",
+  "facts.level.eu.band4": "बहुत खराब",
+  "facts.level.eu.band5": "अत्यंत खराब",
+  "facts.level.pollen.high": "अधिक",
+  "facts.level.pollen.low": "कम",
+  "facts.level.pollen.moderate": "मध्यम",
+  "facts.level.us.band0": "अच्छी",
+  "facts.level.us.band1": "मध्यम",
+  "facts.level.us.band2": "संवेदनशील लोगों के लिए हानिकारक",
+  "facts.level.us.band3": "हानिकारक",
+  "facts.level.us.band4": "बहुत हानिकारक",
+  "facts.level.us.band5": "खतरनाक",
+  "facts.level.uv.extreme": "चरम",
+  "facts.level.uv.high": "अधिक",
+  "facts.level.uv.low": "कम",
+  "facts.level.uv.moderate": "मध्यम",
+  "facts.level.uv.veryHigh": "बहुत अधिक"
+}

@@ -1,4 +1,6 @@
 using Themia.Core.Localization;
+using Themia.Sdk.Facts;
+using Themia.Sdk.Kit;
 using Themia.Widget.RainNextHour;
 
 namespace Themia.Core.Widgets;
@@ -22,8 +24,8 @@ public static class RainText
     }
 
     /// <summary>
-    /// [S-19846] The sentence's short form, the tile's title (its 110 holds it on two lines): "Rain in 15 min", "Stops in 30 min",
-    /// "Rain for 2 hours", "Dry for 2 hours"; none for an outdated window (the kind's name stands there, the sentence as why).
+    /// [S-19846] The sentence's short form, for a narrow card: "Rain in 15 min", "Stops in 30 min", "Rain for 2 hours", "Dry for 2 hours"; none
+    /// for an outdated window (the kind's name stands there, the sentence as why).
     /// </summary>
     public static string? TileHeadline(RainOutlook outlook)
     {
@@ -42,14 +44,6 @@ public static class RainText
             RainHeadline.Dry => RainNextHourStr.Online_Rain_Tile_Dry.Text(locale),
             _ => null,
         };
-    }
-
-    /// <summary>[S-19846] Every short form the tile may draw in <paramref name="locale"/>, at its widest minutes.</summary>
-    public static IEnumerable<string> TileSentences(Locale locale)
-    {
-        var minutes = (RainRules.WindowSteps - 1) * (int)RainRules.Step.TotalMinutes;
-        return new[] { RainHeadline.StartsIn, RainHeadline.StopsIn, RainHeadline.Continues, RainHeadline.Dry }
-            .Select(h => TileHeadline(locale, h, minutes)!);
     }
 
     public static string Intensity(RainIntensity intensity) => (intensity switch
@@ -84,49 +78,32 @@ public static class RainText
     }
 
     /// <summary>
-    /// [S-19845] Every sentence the title may carry in <paramref name="locale"/>, at its widest minutes (the window's last
-    /// quarter), so the least width holds each whole (WR-10). The outdated one stands as why, under the kind's name.
+    /// [S-19851] The figure: the rain the window holds in all, with its unit ("2.6 mm"; a dry window "0 mm"); null for a window too short
+    /// to speak for the hour.
     /// </summary>
-    public static IEnumerable<string> Sentences(Locale locale)
-    {
-        var minutes = ("minutes", LocaleFormat.Integer(locale, (RainRules.WindowSteps - 1) * (long)RainRules.Step.TotalMinutes));
-        return
-        [
-            RainNextHourStr.Online_Rain_StartsIn.Format(locale, minutes),
-            RainNextHourStr.Online_Rain_StopsIn.Format(locale, minutes),
-            RainNextHourStr.Online_Rain_Continues.Text(locale),
-            RainNextHourStr.Online_Rain_Dry.Text(locale),
-        ];
-    }
-
-    /// <summary>[S-19845] Every detail the subtitle may carry in <paramref name="locale"/>: each intensity with the widest chance.</summary>
-    public static IEnumerable<string> Details(Locale locale)
-    {
-        var chance = RainNextHourStr.Online_Rain_Chance.Format(locale, ("percent", LocaleFormat.Percent(locale, 100)));
-        return new[] { RainNextHourStr.Online_Rain_Intensity_Heavy, RainNextHourStr.Online_Rain_Intensity_Moderate, RainNextHourStr.Online_Rain_Intensity_Light }
-            .Select(i => $"{i.Text(locale)} · {chance}").Append(RainNextHourStr.Online_Rain_Outdated.Text(locale));
-    }
-
-    /// <summary>
-    /// [S-19851] The value: the rain the window holds in all, with its unit ("2.6 mm"; a dry window "0 mm"), the number the arrow
-    /// compares; a window too short to speak for the hour has none ("--", unavailable).
-    /// </summary>
-    public static MetricValue Amount(RainOutlook outlook)
+    public static string? Amount(RainOutlook outlook)
     {
         ArgumentNullException.ThrowIfNull(outlook);
-        if (outlook.Headline == RainHeadline.Outdated)
-        {
-            return MetricValue.Unread;
-        }
-
-        var text = outlook.Total > 0 ? WeatherReport.Precipitation(outlook.Total) : $"{LocaleFormat.Integer(0)} mm";
-        return new MetricValue(text, outlook.Total);
+        return outlook.Headline == RainHeadline.Outdated ? null : outlook.Total > 0 ? WeatherReport.Precipitation(outlook.Total) : $"{LocaleFormat.Integer(0)} mm";
     }
 
     /// <summary>
-    /// [S-19851] The window's quarters as the graph's series: each its share of heavy rain (<see cref="RainRules.BarShare"/>; a dry
-    /// one nothing, drawn as its rest), always <see cref="RainRules.WindowSteps"/> of them (a short window's missing ones dry).
+    /// [S-19851] The window's quarters as the graph's bars: each its share of heavy rain (<see cref="RainRules.BarShare"/>), always
+    /// <see cref="RainRules.WindowSteps"/> of them (a short window's missing ones dry), "Now" under the first and every half hour named.
     /// </summary>
-    public static IReadOnlyList<double?> Quarters(RainOutlook? outlook)
-        => [.. Enumerable.Range(0, RainRules.WindowSteps).Select(i => (double?)(outlook is not null && i < outlook.Steps.Count ? RainRules.BarShare(outlook.Steps[i].Millimetres) : 0))];
+    public static FactCourse Quarters(RainOutlook outlook)
+    {
+        ArgumentNullException.ThrowIfNull(outlook);
+        double At(int i) => i < outlook.Steps.Count ? RainRules.BarShare(outlook.Steps[i].Millimetres) : 0;
+        return new FactCourse([At(0), .. Enumerable.Range(0, RainRules.WindowSteps).Select(At), 0], 0, 1)
+        {
+            Now = AnswerSay.Now(Strings.Current),
+            Likely = double.Epsilon,
+            Hours =
+            [
+                .. Enumerable.Range(1, RainRules.WindowSteps - 1).Select(i => (At: i + 1, Span: i * RainRules.Step))
+                    .Where(q => q.Span.Minutes % 30 == 0).Select(q => new FactHour(q.At, Formatting.Duration(q.Span), 0)),
+            ],
+        };
+    }
 }

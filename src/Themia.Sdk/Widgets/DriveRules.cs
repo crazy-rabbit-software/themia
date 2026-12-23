@@ -124,7 +124,7 @@ public static class DriveRules
     }
 
     /// <summary>
-    /// [S-11026] [S-14604] A drive's facts as a sheet its metrics read (<see cref="MetricRules.Pick"/>): used, free and
+    /// [S-11026] [S-14604] A drive's facts as a sheet its metrics read (<c>MetricRules.Plain</c>): used, free and
     /// capacity while the drive has figures, its file system where Windows names one, and its type ("--" for a drive that is
     /// gone). A drive without figures says why in the note (<see cref="SpaceLine"/>: "Not connected"), each fact it lacks
     /// "--" with that reason under it.

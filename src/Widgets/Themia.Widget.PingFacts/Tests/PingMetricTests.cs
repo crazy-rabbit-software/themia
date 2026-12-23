@@ -69,26 +69,23 @@ public sealed class PingMetricTests
     }
 
     [Fact]
-    public void S14650_each_statistic_is_a_card_reading_the_host_s_prober_and_answered_draws_no_trend()
+    public void S14650_each_statistic_is_a_card_reading_the_host_s_prober()
     {
         var average = new PingAverageConfig { Host = " 1.1.1.1 " };
         Assert.True(SystemInterests.Chart(FeedKey.Create(SystemSource.Ping, "1.1.1.1")).SameAs(average.SystemWants(@"C:\")));
-        Assert.Equal(MetricHistory.Series, average.History);
-        Assert.Equal(MetricHistory.None, new PingAnsweredConfig().History);
         Assert.All(PingKinds.All, kind => Assert.Equal(CardOpenKind(), kind.Opens!.Target(kind.Create())!.Value));
 
-        var copy = Assert.IsType<PingAverageConfig>(new PingAverageConfig { Host = "9.9.9.9", Window = 120, Trend = MetricTrend.Arrow, Style = MetricStyle.GraphBelow }.Clone());
-        Assert.Equal(("9.9.9.9", 120, MetricTrend.Arrow, MetricStyle.GraphBelow), (copy.Host, copy.Window, copy.Trend, copy.Style));
+        var copy = Assert.IsType<PingAverageConfig>(new PingAverageConfig { Host = "9.9.9.9", Window = 120 }.Clone());
+        Assert.Equal(("9.9.9.9", 120), (copy.Host, copy.Window));
     }
 
     [Fact]
-    public void S14650_its_menu_is_the_host_the_window_then_the_trend()
+    public void S14650_its_menu_is_the_host_and_the_window()
     {
         var menu = new Themia.Sdk.WinUI.WidgetMenuLines(() => { });
         ((Themia.Sdk.WinUI.IWidgetModule)new PingJitterModule()).MenuLines(menu, new PingJitterConfig());
 
-        Assert.Equal(3, menu.Lines.Count);
-        Assert.Equal(Themia.Core.Localization.Str.Metric_Trend.Text(), menu.Lines[^1].Text);
+        Assert.Equal(2, menu.Lines.Count);
     }
 
     private static string CardOpenKind() => "ms-settings:network-status";

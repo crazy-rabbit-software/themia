@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -7,19 +6,18 @@ using Themia.Core.Settings;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Bases;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Facts;
 using Themia.Modules.Tests.Modules;
 using Themia.Sdk.WinUI;
+using Themia.Tests;
 using Xunit;
 
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-14703]..[S-14707] [S-19400]..[S-19403] Every single metric's kind: its styles and its sizing (its base's own), its graph's
-/// chart look (owner, 2026-11-20: "for the trendline you should also be able to set its style") on its page under its Trend
-/// line while its style is a graph, kept by a copy and the state file and repaired loudly; and what a click on it opens (owner: "they should open the datasource when clicked /
-/// page that shows that metric"), declared on every kind but those with no source.
+/// [S-14706] [S-21960] [S-21970]..[S-21973] Every single metric's kind: its class, its styles, its natural size, its hours; and what a click
+/// on it opens (owner: "they should open the datasource when clicked / page that shows that metric"), declared on every kind but those with
+/// no source.
 /// </summary>
 public sealed class MetricFitTests
 {
@@ -90,110 +88,6 @@ public sealed class MetricFitTests
     }
 
     [Fact]
-    public void S14703_S14710_a_metric_with_a_series_offers_its_kind_s_graph_s_types_and_none_without()
-    {
-        foreach (var module in Metrics())
-        {
-            var config = module.Descriptor.CreateDefault();
-            if (config is not IMetricTrend trend)
-            {
-                continue;
-            }
-
-            var graph = Assert.IsAssignableFrom<IMetricGraph>(config);
-
-            // [S-14710] Every kind with a series declares its graph, every other none; the config takes it from the kind.
-            Assert.Equal(trend.History == MetricHistory.Series, module.Kind.Graph is not null);
-            Assert.Same(module.Kind.Graph, graph.Graph);
-
-            // Its kind's look unasked (the look its merged graph had, [S-6752]) and Simple; nothing to repair.
-            Assert.Equal((MetricGraphs.Default(module.Kind.Graph), ChartDetail.Simple), (graph.Chart, graph.Detail));
-            Assert.False(graph.OffersDetail);
-            Assert.Empty(ChartLooks.Repair(graph, module.Kind.Id));
-            Assert.Null(MetricGraphs.RepairSpan(graph, module.Kind.Id));
-            if (module.Kind.Graph is not { } spec)
-            {
-                Assert.Empty(graph.ChartTypes);
-                continue;
-            }
-
-            // A place's hours draw as the weather graphs do (a column an hour too); the hub's series as the meters' histories;
-            // [S-19850] the rain's quarters as its own (a column a quarter hour).
-            Assert.Equal(config is RainNextHourConfig ? GraphSeries.Minutes : config is WeatherConfig ? GraphSeries.Hours : GraphSeries.Hub, spec.Series);
-            Assert.Equal(config is WeatherConfig ? ChartLooks.Hours : ChartLooks.Lines, graph.ChartTypes);
-            Assert.Contains(spec.Default, spec.Types);
-            Assert.Contains(spec.Span, spec.Spans);
-        }
-
-        // [S-6752] The looks the merged graphs had stay their metrics' defaults: the wind's and the pressure's a line, the
-        // rain's and the UV's columns, the rest the area.
-        Assert.Equal(ChartType.Line, Default("weatherWind"));
-        Assert.Equal(ChartType.Line, Default("weatherPressure"));
-        Assert.Equal(ChartType.Bars, Default("weatherPrecipitation"));
-        Assert.Equal(ChartType.Bars, Default("weatherUv"));
-        Assert.Equal(ChartType.Area, Default("weatherTemperature"));
-    }
-
-    private static ChartType Default(string id) => ((IChartLooks)Metrics().Single(m => m.Kind.Id == id).Descriptor.CreateDefault()).Chart;
-
-    [Fact]
-    public void S14703_S19400_the_chart_look_is_on_the_page_only_while_the_style_is_a_graph()
-    {
-        var withSeries = Metrics().Where(m => m.Descriptor.CreateDefault() is IMetricTrend { History: MetricHistory.Series }).ToList();
-        Assert.NotEmpty(withSeries);
-        foreach (var module in withSeries)
-        {
-            // The family's source line stands before these (a place, a drive, an adapter: MetricModule.MenuLines).
-            // [S-19841] A thin row first, whatever the kind's own default style (the rain's is Graph below).
-            var config = (IMetricGraph)module.Descriptor.CreateDefault();
-            config.Style = MetricStyle.ThinRow;
-            var none = Menu();
-            MetricMenuLines.Add(none, config);
-            Assert.Equal([Str.Metric_Trend.Text()], Own(none));
-            Assert.Empty(none.StyleLines);
-
-            config.Trend = MetricTrend.Arrow;
-            var arrow = Menu();
-            MetricMenuLines.Add(arrow, config);
-            Assert.Single(Own(arrow));
-
-            // A graph style: its chart type, then its span where its graph offers more than one; no Detail (an item's graph is Simple).
-            config.Style = MetricStyle.GraphBelow;
-            var line = Menu();
-            MetricMenuLines.Add(line, config);
-            // [S-20391] On the Layout tab, under the style that draws them.
-            Assert.Equal([Str.Metric_Trend.Text()], Own(line));
-            Assert.Equal(Str.Chart_Type.Text(), line.StyleLines[0].Text);
-            // Its span where its graph offers more than one (the rain's window is one).
-            string[] last = config.Graph!.Spans.Count > 1 ? [SharedSettings.ChartType.Key, SharedSettings.MetricSpan.Key] : [SharedSettings.ChartType.Key];
-            Assert.Equal(last, line.StyleLines.Select(l => l.Shares));
-
-            // [S-20392] The span is a slider whose steps are the spans, shortest first.
-            if (last.Length > 1)
-            {
-                Assert.Equal(config.Graph.Spans.Order().Select(s => MetricMenuLines.SpanLabel(config.Graph.Series, s)), Assert.IsType<SettingsSteps>(line.StyleLines[1]).Stops.Select(s => s.Text));
-            }
-        }
-    }
-
-    /// <summary>A metric's own lines on the Content tab, without the credit a weather one ends on ([S-20393]).</summary>
-    private static IEnumerable<string> Own(WidgetMenuLines menu) => menu.Lines.Where(l => l is not (SettingsNote or SettingsSeparator)).Select(l => l.Text);
-
-    [Fact]
-    public void S20390_a_metric_drawn_as_a_gauge_offers_no_trend()
-    {
-        var gauged = Metrics().Select(m => m.Descriptor.CreateDefault()).Where(c => c is IMetricStyle { Kind.Gauge: not null } and IMetricTrend { History: not MetricHistory.None }).ToList();
-        Assert.NotEmpty(gauged);
-        foreach (var config in gauged)
-        {
-            ((IMetricStyle)config).Style = MetricStyle.Gauge;
-            Assert.Null(MetricMenuLines.Trend(Menu(), (IMetricTrend)config));
-            ((IMetricStyle)config).Style = MetricStyle.ThinRow;
-            Assert.NotNull(MetricMenuLines.Trend(Menu(), (IMetricTrend)config));
-        }
-    }
-
-    [Fact]
     public void S20393_every_weather_kinds_page_credits_its_data_once_and_last()
     {
         var weather = ModuleRegistry.Widgets.Where(m => m.Descriptor.CreateDefault() is WeatherConfig).ToList();
@@ -209,77 +103,71 @@ public sealed class MetricFitTests
         }
     }
 
-    [Fact]
-    public void S14703_S19400_the_chart_look_and_the_style_survive_a_copy_and_the_state_file()
+    // ---- [S-21960]..[S-21973] the one card ------------------------------------------------------------------------
+
+    private static readonly HashSet<string> Constants = new(StringComparer.Ordinal)
     {
-        foreach (var module in Metrics())
-        {
-            var config = module.Descriptor.CreateDefault();
-            if (config is not IMetricTrend { History: MetricHistory.Series })
-            {
-                continue;
-            }
+        "cpuBaseSpeed", "cpuCoreCount", "cpuLogical", "cpuProcesses", "cpuThreads", "cpuHandles", "gpuMemoryClock", "memoryPagedPool", "memoryNonPagedPool",
+        "batteryDesignCapacity", "batteryVoltage", "batteryChemistry", "batteryManufacturer", "driveCapacity", "driveFileSystem", "driveType",
+    };
 
-            var looks = (IMetricGraph)config;
-            looks.Style = MetricStyle.GraphBehind;
-
-            // A type other than its default, so it is stored; a span other than its default too.
-            var other = looks.ChartTypes.First(t => t != looks.DefaultChart);
-            // [S-19850] A span other than its default where its graph has one (the rain's window is one span).
-            var span = looks.Graph!.Spans.FirstOrDefault(s => s != looks.Graph.Span, looks.Graph.Span);
-            looks.Chart = other;
-            looks.Span = span;
-
-            var copy = (IMetricGraph)config.Clone();
-            Assert.Equal((other, span, MetricStyle.GraphBehind), (copy.Chart, copy.Span, copy.Style));
-
-            var options = new JsonSerializerOptions { TypeInfoResolver = module.Descriptor.Json };
-            var json = JsonSerializer.Serialize(config, module.Descriptor.ConfigType, options);
-            var back = (IMetricGraph)JsonSerializer.Deserialize(json, module.Descriptor.ConfigType, options)!;
-            Assert.Equal((other, span, MetricStyle.GraphBehind), (back.Chart, back.Span, back.Style));
-
-            // Today's look is not written: a new widget's file is as it was, and holds no detail at all.
-            var plain = module.Descriptor.CreateDefault();
-            var written = JsonSerializer.Serialize(plain, module.Descriptor.ConfigType, options);
-            Assert.DoesNotContain("\"chart\"", written, StringComparison.Ordinal);
-            // [S-19850] A kind whose own default is not the thin row (the enum's) writes its style, so it reads back as itself.
-            Assert.True(module.Kind.DefaultStyle != MetricStyle.ThinRow == written.Contains("\"style\"", StringComparison.OrdinalIgnoreCase), $"{module.Kind.Id}: {written}");
-            Assert.DoesNotContain("\"detail\"", json, StringComparison.Ordinal);
-        }
-    }
-
-    // ---- [S-19400]..[S-19403] one item of the item bases, nothing of its own -------------------------------------
+    private static readonly HashSet<string> Moments = new(StringComparer.Ordinal)
+    {
+        "weatherSunrise", "weatherSunset", "sunrise", "sunset", "dawn", "dusk", "solarNoon", "daylight", "moonrise", "moonset", "nextFullMoon", "nextNewMoon",
+        "airAlder", "airBirch", "airGrass", "airMugwort", "airOlive", "airRagweed",
+    };
 
     [Fact]
-    public void S19403_no_single_metric_kind_states_a_sizing_or_a_layout_of_its_own()
+    public void S21960_every_kind_has_its_class_and_its_class_s_natural_size()
     {
-        Assert.True(Metrics().Count == 83, $"{Metrics().Count} single metrics");
+        Assert.Equal(83, Metrics().Count);
+        Assert.Subset(Metrics().Select(m => m.Kind.Id).ToHashSet(StringComparer.Ordinal), Constants.Union(Moments).ToHashSet(StringComparer.Ordinal));
         foreach (var module in Metrics())
         {
-            // Its sizing is the one rule's, the base's own in each style it offers (with and without its arrow).
-            var config = module.Descriptor.CreateDefault();
-            var styled = Assert.IsAssignableFrom<IMetricStyle>(config);
-            Assert.Same(module.Kind, styled.Kind);
-            foreach (var option in ((IStyled)config).Styles)
-            {
-                styled.Style = (MetricStyle)option.Value;
-                var trend = config is IMetricTrend t && styled.Style != MetricStyle.Gauge ? MetricRules.Effective(t) : MetricTrend.None;
-                var own = MetricRules.Sizing(module.Kind, styled.Style, trend);
-                Assert.True(own == module.Descriptor.Sizing(config), $"{module.Kind.Id} {styled.Style}: {module.Descriptor.Sizing(config)} not {own}");
-            }
-
-            // A new card is its kind's default style (the thin row but for the rain's Graph below, [S-19841]); the gauge only where
-            // its kind has one, the graphs only where it has a series.
-            Assert.True(((IMetricStyle)module.Descriptor.CreateDefault()).Style == module.Kind.DefaultStyle, $"{module.Kind.Id} starts {((IMetricStyle)module.Descriptor.CreateDefault()).Style}");
-            Assert.True(module.Kind.DefaultStyle == MetricStyle.ThinRow || module.Kind.Id == "rainNextHour", $"{module.Kind.Id} defaults to {module.Kind.DefaultStyle}");
-            var names = ((IStyled)config).Styles.Select(o => o.Name).ToList();
-            Assert.True((module.Kind.Gauge is not null) == names.Contains("gauge"), $"{module.Kind.Id}: {string.Join(", ", names)}");
-            Assert.True((module.Kind.History == MetricHistory.Series) == names.Contains("graphBelow"), $"{module.Kind.Id}: {string.Join(", ", names)}");
+            var kind = module.Kind;
+            Assert.Equal((kind.Id, Constants.Contains(kind.Id) ? FactClass.Constant : Moments.Contains(kind.Id) ? FactClass.Moment : FactClass.Live), (kind.Id, kind.Class));
+            var natural = module.Descriptor.Sizing(module.Descriptor.CreateDefault()).Natural;
+            Assert.Equal((kind.Id, 300d, kind.Id == "rainNextHour" ? 120d : kind.Class == FactClass.Live ? 60d : 30d), (kind.Id, natural.Width, natural.Height));
         }
     }
 
     [Fact]
-    public void S19403_a_single_metric_s_view_is_the_one_base_view_and_lays_nothing_out_of_its_own()
+    public void S21970_the_gauge_is_offered_on_the_three_shares_of_a_fixed_whole_only_and_every_other_kind_has_no_style()
+    {
+        foreach (var module in Metrics())
+        {
+            var gauge = module.Kind.Id is "driveFree" or "driveUsed" or "batteryHealth";
+            var styled = module.Descriptor.CreateDefault() as IStyled;
+            Assert.Equal((module.Kind.Id, gauge, gauge), (module.Kind.Id, module.Kind.Gauge, styled is not null));
+            Assert.Equal(gauge ? ["card", "gauge"] : [], styled?.Styles.Select(s => s.Name) ?? []);
+        }
+    }
+
+    [Fact]
+    public void S21973_the_hours_are_offered_where_the_service_sends_them_and_nowhere_else()
+    {
+        foreach (var module in Metrics())
+        {
+            var config = module.Descriptor.CreateDefault();
+            var menu = Menu();
+            MetricMenuLines.Add(menu, config);
+            var offered = menu.Lines.Concat(menu.StyleLines).Count(l => l.Shares == SharedSettings.MetricSpan.Key);
+            Assert.Equal((module.Kind.Id, module.Kind.Hours is null ? 0 : 1), (module.Kind.Id, offered));
+        }
+    }
+
+    [Fact]
+    public void S21974_every_kind_holds_in_every_box_with_a_long_figure_and_without_a_reading()
+    {
+        foreach (var kind in Metrics().Select(m => m.Kind))
+        {
+            FactPlans.Hold(MetricRules.Plain(kind, kind.Class == FactClass.Constant ? "Local Disk" : "1,024.5 MB/s"), kind.Gauge);
+            FactPlans.Hold(MetricRules.Unread(kind, "No connection"));
+        }
+    }
+
+    [Fact]
+    public void S21960_a_single_metric_s_view_is_the_one_base_view_and_lays_nothing_out_of_its_own()
     {
         // The families' views map their data only: none measures, arranges or sizes itself (the base view and its item face do).
         const System.Reflection.BindingFlags Own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public
@@ -290,19 +178,30 @@ public sealed class MetricFitTests
         Assert.All(views, t => Assert.DoesNotContain(t.GetMethods(Own), m => m.Name is "ApplySize" or "MeasureOverride" or "ArrangeOverride"));
     }
 
-    [Fact]
-    public void S19402_the_gauge_is_offered_where_the_reading_is_a_share_or_a_stated_range_only()
-    {
-        Assert.Equal(
-            ["airIndex", "airUv", "batteryHealth", "driveFree", "driveUsed", "pingLoss", "weatherCloudCover", "weatherHumidity", "weatherUv"],
-            Metrics().Where(m => m.Kind.Gauge is not null).Select(m => m.Kind.Id).Order(StringComparer.Ordinal));
-    }
-
     private static string Fixture([CallerFilePath] string here = "")
         => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "Fixtures", "state-every-kind.json"));
 
+    [Theory]
+    [InlineData("thinRow", "card")]
+    [InlineData("row", "card")]
+    [InlineData("tile", "card")]
+    [InlineData("graphBehind", "card")]
+    [InlineData("graphBelow", "card")]
+    [InlineData("gauge", "gauge")]
+    public void S21972_a_drive_s_free_space_saved_in_a_style_it_had_is_the_card_and_as_the_gauge_stays_one(string saved, string style)
+    {
+        var root = JsonNode.Parse(Fixture())!.AsObject();
+        var widget = root["views"]![0]!["widgets"]!.AsArray().Single(w => (string?)w!["id"] == "w00")!;
+        widget["config"] = JsonNode.Parse($$"""{ "kind": "driveFree", "style": "{{saved}}" }""");
+        var result = StateDocument.Parse(root.ToJsonString());
+
+        var config = Assert.Single(result.State!.Views[0].Widgets, w => w.Id == "w00").Config;
+        Assert.Equal(style, ((IStyled)config).Styles.Single(s => s.Value == ((IStyled)config).StyleValue).Name);
+        Assert.Equal(saved == style ? 0 : 1, result.Repairs.Count(r => r.Contains("driveFree style retired; card", StringComparison.Ordinal)));
+    }
+
     [Fact]
-    public void S19400_a_stored_trend_line_or_a_style_the_kind_has_not_loads_repaired_to_the_default_loudly()
+    public void S21972_a_card_saved_in_a_style_that_is_gone_loads_as_the_card_loudly_its_old_settings_dropped()
     {
         var root = JsonNode.Parse(Fixture())!.AsObject();
         var widget = root["views"]![0]!["widgets"]!.AsArray().Single(w => (string?)w!["id"] == "w00")!;
@@ -311,9 +210,10 @@ public sealed class MetricFitTests
 
         Assert.Equal(ParseRefusal.None, result.Refusal);
         var config = Assert.Single(result.State!.Views[0].Widgets, w => w.Id == "w00").Config;
-        Assert.Equal((MetricTrend.None, MetricStyle.ThinRow), (((IMetricTrend)config).Trend, ((IMetricStyle)config).Style));
-        Assert.Contains(result.Repairs, r => r.Contains("trend unknown", StringComparison.Ordinal));
-        Assert.Contains(result.Repairs, r => r.Contains("style", StringComparison.Ordinal) && r.Contains("thinRow", StringComparison.Ordinal));
-        Assert.Contains(result.Repairs, r => r.Contains("'detail'", StringComparison.Ordinal));
+        Assert.False(config is IStyled);
+        foreach (var gone in new[] { "style", "trend", "detail" })
+        {
+            Assert.Contains(result.Repairs, r => r.Contains(gone, StringComparison.Ordinal));
+        }
     }
 }

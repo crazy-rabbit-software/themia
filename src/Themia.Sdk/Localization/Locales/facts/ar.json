@@ -1,0 +1,22 @@
+{
+  "facts.level.eu.band0": "جيدة",
+  "facts.level.eu.band1": "مقبولة",
+  "facts.level.eu.band2": "متوسطة",
+  "facts.level.eu.band3": "رديئة",
+  "facts.level.eu.band4": "رديئة جدًا",
+  "facts.level.eu.band5": "رديئة للغاية",
+  "facts.level.pollen.high": "مرتفعة",
+  "facts.level.pollen.low": "منخفضة",
+  "facts.level.pollen.moderate": "متوسطة",
+  "facts.level.us.band0": "جيدة",
+  "facts.level.us.band1": "متوسطة",
+  "facts.level.us.band2": "غير صحية للفئات الحساسة",
+  "facts.level.us.band3": "غير صحية",
+  "facts.level.us.band4": "غير صحية جدًا",
+  "facts.level.us.band5": "خطرة",
+  "facts.level.uv.extreme": "شديد",
+  "facts.level.uv.high": "مرتفع",
+  "facts.level.uv.low": "منخفض",
+  "facts.level.uv.moderate": "متوسط",
+  "facts.level.uv.veryHigh": "مرتفع جدًا"
+}

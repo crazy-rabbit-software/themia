@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Widget.CpuFacts;
 
 [assembly: ThemiaWidgetFamily]
@@ -20,46 +21,32 @@ namespace Themia.Widget.CpuFacts;
 /// <summary>
 /// [S-14610] [S-14604] The family's kinds: the processor's facts, one widget a fact (owner, 2026-11-20: "split all the other widgets
 /// that are alike to the weather and air facts into individual metrics too"), in the removed card's order: each one's
-/// id, the metric's key, its glyph, its history (its trends), its row's name, its name and description on the add page,
+/// id, the metric's key, its glyph, its class ([S-21960]), its name, its name and description on the add page,
 /// its search words and its config.
 /// </summary>
 internal static class CpuKinds
 {
-    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
-    private static Dictionary<string, Func<Locale, string>> Widest() => new()
-    {
-        ["speed"] = static l => CpuDetailRules.Gigahertz(l, 8888),
-        ["baseSpeed"] = static l => CpuDetailRules.Gigahertz(l, 8888),
-        ["processes"] = static l => LocaleFormat.Integer(l, 88888),
-        ["threads"] = static l => LocaleFormat.Integer(l, 888888),
-        ["handles"] = static l => LocaleFormat.Integer(l, 8888888),
-        ["uptime"] = static l => CpuRules.Uptime(l, new TimeSpan(888, 23, 0, 0)),
-    };
-
-    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10): their least width holds the longest.</summary>
-    private static IEnumerable<string> Reasons(Locale locale) => [Strings.Get(locale, Str.WidgetsB_Meters_Unavailable)];
-
-    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(MetricKind.Opening(
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Opening(
     [
-        new("cpuSpeed", "speed", Glyphs.Gauge, MetricHistory.Readings, Str.Details_Cpu_Speed.Local(), CpuFactsStr.CpuFacts_CpuSpeed_Label.Local(), CpuFactsStr.CpuFacts_CpuSpeed_Desc.Local(),
+        new("cpuSpeed", "speed", Glyphs.Gauge, FactClass.Live, Str.Details_Cpu_Speed.Local(), CpuFactsStr.CpuFacts_CpuSpeed_Label.Local(), CpuFactsStr.CpuFacts_CpuSpeed_Desc.Local(),
             ["cpu", "processor", "clock speed", "frequency", "ghz", "speed"], () => new CpuSpeedConfig()),
-        new("cpuBaseSpeed", "baseSpeed", Glyphs.Cpu, MetricHistory.None, Str.Details_Cpu_BaseSpeed.Local(), CpuFactsStr.CpuFacts_CpuBaseSpeed_Label.Local(), CpuFactsStr.CpuFacts_CpuBaseSpeed_Desc.Local(),
+        new("cpuBaseSpeed", "baseSpeed", Glyphs.Cpu, FactClass.Constant, Str.Details_Cpu_BaseSpeed.Local(), CpuFactsStr.CpuFacts_CpuBaseSpeed_Label.Local(), CpuFactsStr.CpuFacts_CpuBaseSpeed_Desc.Local(),
             ["cpu", "processor", "base speed", "base clock", "ghz"], () => new CpuBaseSpeedConfig()),
-        new("cpuCoreCount", "cores", Glyphs.Cpu, MetricHistory.None, Str.Details_Cpu_Cores.Local(), CpuFactsStr.CpuFacts_CpuCoreCount_Label.Local(), CpuFactsStr.CpuFacts_CpuCoreCount_Desc.Local(),
+        new("cpuCoreCount", "cores", Glyphs.Cpu, FactClass.Constant, Str.Details_Cpu_Cores.Local(), CpuFactsStr.CpuFacts_CpuCoreCount_Label.Local(), CpuFactsStr.CpuFacts_CpuCoreCount_Desc.Local(),
             ["cpu", "processor", "cores", "physical cores"], () => new CpuCoreCountConfig()),
-        new("cpuLogical", "logical", Glyphs.Cpu, MetricHistory.None, Str.Details_Cpu_Logical.Local(), CpuFactsStr.CpuFacts_CpuLogical_Label.Local(), CpuFactsStr.CpuFacts_CpuLogical_Desc.Local(),
+        new("cpuLogical", "logical", Glyphs.Cpu, FactClass.Constant, Str.Details_Cpu_Logical.Local(), CpuFactsStr.CpuFacts_CpuLogical_Label.Local(), CpuFactsStr.CpuFacts_CpuLogical_Desc.Local(),
             ["cpu", "processor", "logical processors", "threads", "hyperthreading", "smt"], () => new CpuLogicalConfig()),
-        new("cpuProcesses", "processes", Glyphs.Apps, MetricHistory.Readings, Str.Details_Cpu_Processes.Local(), CpuFactsStr.CpuFacts_CpuProcesses_Label.Local(), CpuFactsStr.CpuFacts_CpuProcesses_Desc.Local(),
+        new("cpuProcesses", "processes", Glyphs.Apps, FactClass.Constant, Str.Details_Cpu_Processes.Local(), CpuFactsStr.CpuFacts_CpuProcesses_Label.Local(), CpuFactsStr.CpuFacts_CpuProcesses_Desc.Local(),
             ["processes", "programs", "running", "task manager"], () => new CpuProcessesConfig()),
-        new("cpuThreads", "threads", Glyphs.Program, MetricHistory.Readings, Str.Details_Cpu_Threads.Local(), CpuFactsStr.CpuFacts_CpuThreads_Label.Local(), CpuFactsStr.CpuFacts_CpuThreads_Desc.Local(),
+        new("cpuThreads", "threads", Glyphs.Program, FactClass.Constant, Str.Details_Cpu_Threads.Local(), CpuFactsStr.CpuFacts_CpuThreads_Label.Local(), CpuFactsStr.CpuFacts_CpuThreads_Desc.Local(),
             ["threads", "running", "task manager"], () => new CpuThreadsConfig()),
-        new("cpuHandles", "handles", Glyphs.Tag, MetricHistory.Readings, Str.Details_Cpu_Handles.Local(), CpuFactsStr.CpuFacts_CpuHandles_Label.Local(), CpuFactsStr.CpuFacts_CpuHandles_Desc.Local(),
+        new("cpuHandles", "handles", Glyphs.Tag, FactClass.Constant, Str.Details_Cpu_Handles.Local(), CpuFactsStr.CpuFacts_CpuHandles_Label.Local(), CpuFactsStr.CpuFacts_CpuHandles_Desc.Local(),
             ["handles", "kernel", "task manager"], () => new CpuHandlesConfig()),
-        new("cpuUptime", "uptime", Glyphs.Hours, MetricHistory.None, Str.Details_Cpu_Uptime.Local(), CpuFactsStr.CpuFacts_CpuUptime_Label.Local(), CpuFactsStr.CpuFacts_CpuUptime_Desc.Local(),
+        new("cpuUptime", "uptime", Glyphs.Hours, FactClass.Live, Str.Details_Cpu_Uptime.Local(), CpuFactsStr.CpuFacts_CpuUptime_Label.Local(), CpuFactsStr.CpuFacts_CpuUptime_Desc.Local(),
             ["uptime", "up time", "since boot", "running time"], () => new CpuUptimeConfig()),
-        new("cpuTemperature", "temperature", Glyphs.Thermometer, MetricHistory.Readings, Str.Details_Cpu_Temperature.Local(), CpuFactsStr.CpuFacts_CpuTemperature_Label.Local(), CpuFactsStr.CpuFacts_CpuTemperature_Desc.Local(),
+        new("cpuTemperature", "temperature", Glyphs.Thermometer, FactClass.Live, Str.Details_Cpu_Temperature.Local(), CpuFactsStr.CpuFacts_CpuTemperature_Label.Local(), CpuFactsStr.CpuFacts_CpuTemperature_Desc.Local(),
             ["cpu", "processor", "temperature", "heat", "thermal", "celsius"], () => new CpuTemperatureConfig()),
-    ], MetricOpens.TaskManager), Widest()), Reasons);
+    ], MetricOpens.TaskManager);
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);
