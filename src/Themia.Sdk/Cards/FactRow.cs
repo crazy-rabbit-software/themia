@@ -1,0 +1,146 @@
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Cards;
+
+/// <summary>[S-21003] A piece of a fact's value: what is read, or (<paramref name="Quiet"/>) its unit and the words round it.</summary>
+public readonly record struct FactPiece(string Text, bool Quiet);
+
+/// <summary>[S-21003] A fact's value as it is drawn: the figures in the primary text, the unit and the words round them in the secondary.</summary>
+public sealed record FactValue(IReadOnlyList<FactPiece> Pieces)
+{
+    /// <summary>The whole value as one text.</summary>
+    public string Text => string.Concat(Pieces.Select(p => p.Text));
+
+    /// <summary>A value with nothing quiet in it.</summary>
+    public static FactValue Plain(string text) => new([new FactPiece(text, false)]);
+
+    /// <summary>A figure and its unit ("18 %", "3.4 MB/s"): the unit is quiet.</summary>
+    public static FactValue Figure(string text)
+    {
+        var split = ReadoutRules.Split(text);
+        return split.Unit.Length == 0 ? Plain(text) : new([new FactPiece(split.Value, false), new FactPiece(split.Unit, true)]);
+    }
+
+    /// <summary>
+    /// A translated sentence that holds <paramref name="read"/> ("3 h 41 min left" with "3 h 41 min"): those pieces, in their order, are what is
+    /// read, the rest of the sentence is quiet. One the sentence does not hold is passed over.
+    /// </summary>
+    public static FactValue Of(string sentence, params ReadOnlySpan<string> read)
+    {
+        ArgumentNullException.ThrowIfNull(sentence);
+        var pieces = new List<FactPiece>();
+        var at = 0;
+        foreach (var part in read)
+        {
+            var found = part.Length > 0 ? sentence.IndexOf(part, at, StringComparison.Ordinal) : -1;
+            if (found < 0)
+            {
+                continue;
+            }
+
+            if (found > at)
+            {
+                pieces.Add(new FactPiece(sentence[at..found], true));
+            }
+
+            pieces.Add(new FactPiece(part, false));
+            at = found + part.Length;
+        }
+
+        if (at < sentence.Length)
+        {
+            pieces.Add(new FactPiece(sentence[at..], pieces.Count > 0));
+        }
+
+        return new(pieces);
+    }
+}
+
+/// <summary>
+/// [S-21003] One fact, 30 high: its name at the start, its value at the end. <see cref="Values"/> are the ways to say the value, the longest
+/// first: the row takes the first that fits beside its whole name.
+/// </summary>
+/// <param name="Name">What it is.</param>
+/// <param name="Values">The value, the longest way first; empty: none.</param>
+public sealed record FactRow(string Name, params IReadOnlyList<FactValue> Values)
+{
+    /// <summary>[S-21003] A bar before the value, 0..1; null: none. It is read, never dragged.</summary>
+    public double? Share { get; init; }
+
+    /// <summary>The bar's fill.</summary>
+    public ColourRole BarRole { get; init; } = ColourRole.Accent;
+
+    /// <summary>Whether its name is what the row is about (an output, an app) and not the label of its value: then primary.</summary>
+    public bool Main { get; init; }
+
+    /// <summary>Whether a 16 mark stands before the name (an app's icon, an output's ring).</summary>
+    public bool Led { get; init; }
+}
+
+/// <summary>[S-21003] Where a row's parts stand along its width; an empty box is not drawn. <paramref name="Said"/>: which of its values it says (-1: none).</summary>
+public readonly record struct FactRowBoxes(GraphBox Lead, GraphBox Name, GraphBox Bar, GraphBox Value, int Said);
+
+/// <summary>
+/// [S-21003] The rows of facts under a card's head line, or in its right half: 30 high, whole or not at all, never faded nor scrolled (they are
+/// no list), so what does not fit is not begun. Pure.
+/// </summary>
+public static class FactRows
+{
+    /// <summary>The bar's width, and in a row under <see cref="Room"/> wide.</summary>
+    public const double Bar = 60, ShortBar = 32;
+
+    /// <summary>The row's width from which the bar has its full width, and the least a row without a figure needs for the short one.</summary>
+    public const double Room = 260, ShortRoom = 190;
+
+    /// <summary>How many of <paramref name="rows"/> stand whole in <paramref name="height"/>.</summary>
+    public static int Count(int rows, double height)
+        => double.IsFinite(height) ? (int)Math.Clamp(Math.Floor(height / CardForms.Row), 0, Math.Max(0, rows)) : Math.Max(0, rows);
+
+    /// <summary>
+    /// A row's parts in <paramref name="width"/>: its name <paramref name="name"/> wide whole, its values' widths <paramref name="values"/>
+    /// (the longest way first), <paramref name="column"/> the room its rows share for a value after a bar, so their bars end on one line.
+    /// </summary>
+    public static FactRowBoxes Of(FactRow row, double width, double name, IReadOnlyList<double> values, double column = 0, bool bare = false)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        ArgumentNullException.ThrowIfNull(values);
+        var side = CardForms.Side(bare);
+        var line = Math.Ceiling(FamilyType.Body.LineHeight);
+        var top = CardForms.Middle(CardForms.Row, line);
+        var x = side + (row.Led ? FamilyShape.Icon + FamilySpace.GlyphGap : 0);
+        var bar = row.Share is null ? 0 : width >= Room ? Bar : values.Count == 0 && width >= ShortRoom ? ShortBar : 0;
+        var end = width - side;
+        var before = bar > 0 ? bar + FamilySpace.ColumnGap : 0;
+        var said = -1;
+        for (var i = 0; i < values.Count; i++)
+        {
+            said = i;
+            if (x + name + FamilySpace.ColumnGap + before + Math.Max(values[i], bar > 0 ? column : 0) <= end)
+            {
+                break;
+            }
+        }
+
+        GraphBox value = default, bars = default;
+        if (said >= 0)
+        {
+            var wide = Math.Min(Math.Max(values[said], bar > 0 ? column : 0), Math.Max(0, end - x));
+            value = new GraphBox(end - wide, top, wide, line);
+            end -= wide + FamilySpace.ColumnGap;
+        }
+
+        if (bar > 0)
+        {
+            bars = new GraphBox(end - bar, CardForms.Middle(CardForms.Row, FamilyShape.Track), bar, FamilyShape.Track);
+            end -= bar + FamilySpace.ColumnGap;
+        }
+
+        return new FactRowBoxes(
+            row.Led ? new GraphBox(side, CardForms.Middle(CardForms.Row, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon) : default,
+            new GraphBox(x, top, Math.Max(0, end - x), line),
+            bars,
+            value,
+            said);
+    }
+}
