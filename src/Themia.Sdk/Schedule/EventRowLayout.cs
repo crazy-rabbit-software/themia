@@ -362,7 +362,7 @@ public static class EventRowLayout
         var soon = row.Soon.Length > 0 && wide(row.Soon, CaptionStrong) <= room;
         var when = row.AllDay || height < Dense ? string.Empty
             : soon ? row.Soon
-            : First(row.End.Length > 0 ? [$"{row.Start}–{row.End}", row.Start] : [row.Start], room, wide);
+            : First([row.Range, row.Start], room, wide);
         var texts = new List<EventText>();
         if (when.Length == 0)
         {

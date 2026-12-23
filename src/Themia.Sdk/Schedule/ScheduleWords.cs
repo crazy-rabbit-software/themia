@@ -19,11 +19,30 @@ public static class ScheduleWords
     /// <summary>A moment's time of day, on the regional clock.</summary>
     public static string Clock(Locale locale, DateTimeOffset moment, TimeZoneInfo zone) => LocaleFormat.Time(locale, TimeZoneInfo.ConvertTime(moment, zone).DateTime);
 
-    /// <summary>"11:00–11:45".</summary>
+    /// <summary>"11:00–11:45"; on the 12-hour clock inside one half of a day its name once, "11:00–11:45 AM".</summary>
     public static string Range(Locale locale, CalendarEvent item, TimeZoneInfo zone)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return item.End > item.Start ? $"{Clock(locale, item.Start, zone)}–{Clock(locale, item.End, zone)}" : Clock(locale, item.Start, zone);
+        var (start, end) = (Clock(locale, item.Start, zone), Clock(locale, item.End, zone));
+        if (item.End <= item.Start)
+        {
+            return start;
+        }
+
+        // Twelve hours or more apart, the same half's name is another half.
+        foreach (var half in item.End - item.Start < TimeSpan.FromHours(12) ? new[] { LocaleFormat.Am(locale), LocaleFormat.Pm(locale) } : [])
+        {
+            if (start.EndsWith(half, StringComparison.Ordinal) && end.EndsWith(half, StringComparison.Ordinal))
+            {
+                start = start[..^half.Length].TrimEnd();
+            }
+            else if (start.StartsWith(half, StringComparison.Ordinal) && end.StartsWith(half, StringComparison.Ordinal))
+            {
+                end = end[half.Length..].TrimStart();
+            }
+        }
+
+        return $"{start}–{end}";
     }
 
     /// <summary>The app's one wording of a length of time (<see cref="Formatting.Duration(Locale, TimeSpan)"/>, "1h 30m"), a minute at least; from two days on "2 days".</summary>
