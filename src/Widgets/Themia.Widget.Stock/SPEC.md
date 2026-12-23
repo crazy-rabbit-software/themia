@@ -59,10 +59,18 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   or the rate's 90 days.
 - **[S-17703]** **The graph** (`StockLayout.Graph`): the period's closes (a stock, its extended bars among them where they
   are asked for) or the pair's days (a rate), oldest first, on the Values scale (`ItemGraphScale.Values`: the drawn values'
-  own low to their high, a flat history a level line), spanning the plot, the newest at its right edge; in the colour the
-  removed charts drew: the accent while the change rose or held, Critical while it fell ([S-6706]). A gap is left out;
+  own low to their high, a flat history a level line), spanning the plot, the newest at its right edge; in its
+  change's colour ([S-20690]). A gap is left out;
   no history or a single value: the plot at its baseline, never no graph (WR-10). The chart looks (Area, Line, Candles;
   Simple, Detailed) and the High and low markers went with the charts: the item base's graph is its area line, Simple.
+- **[S-20690]** **The graph's colour is the gain's or the loss's** (`StockLayout.GraphRole`; WR-168, owner, 2026-12-23: "stock
+  chart should change the graph color depending on win or loss"): the line, the area's wash and the bars in Gain
+  ([S-20691]) while the change is up, Critical while it is down, the accent while it is unchanged or unknown. *Reading, not
+  his words:* win or loss is of the change the item itself states, the same number and sign, a held stock's too; so the
+  colour and the number never disagree. A stock's change is over its timeframe, on the graph's own baseline ([S-2775]); a
+  rate's is against the working day before ([S-5145]) while its graph is 90 days, so a rate down on the day over a rising
+  90 days is Critical. Candles keep a colour each, by their own open and close (the accent up, Critical down, [S-6750]).
+  The change's text keeps its roles ([S-1310]). (Test `StockTests.S20690_`.)
 - **[S-17704]** *(Replaced 2026-12-22 by [S-20090]..[S-20093]: the holding and the extended print were items of their own
   under the price.)*
 - **[S-20090]** **A stock is one item in every style** (owner, 2026-12-22, WR-133: "the stock widget should show its holdings
@@ -131,7 +139,7 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   change on the hover), never an item of its own ([S-20090]): pre-market
   before the bell, after hours after it, the latest of the two while closed; the session is then not said again. Timestamps are kept paired with closes (nulls drop both halves; out-of-order series are sorted).
 - **[S-1310]** The colours are roles, not settings (family decision 2026-10-29, [S-6706]): a rise and an unchanged price
-  are secondary (the change) and the accent (the graph), a fall is Critical in both; no green. (The chart's High and low
+  are secondary in the change's text, a fall is Critical; the graph's colour is [S-20690]. (The chart's High and low
   markers went with the chart, [S-17703].)
 - **[S-1311]** Without shares owned ([S-20091]) the price is the item ([S-17701], `StockLayout.Price`): the markets glyph; what it is the price of as its
   name, a listed symbol by its ticker ("MSFT", the instrument's name on the hover) and a coin by its name from the search
