@@ -37,6 +37,12 @@ public enum DeskIconKind
 
     /// <summary>An own icon whose target the launch rule refuses.</summary>
     OwnRefused,
+
+    /// <summary>[S-21760] An own icon that stands for a drive; its value is the drive's root.</summary>
+    OwnDrive,
+
+    /// <summary>[S-21760] An own icon that stands for a device; opening it opens Windows' devices page.</summary>
+    OwnDevice,
 }
 
 /// <summary>
@@ -53,6 +59,9 @@ public sealed record DeskIcon(string Key, DeskIconKind Kind, string Value, strin
 {
     /// <summary>Whether it is an own icon, not a desktop item.</summary>
     public bool Own => Kind is not (DeskIconKind.Item or DeskIconKind.ShellItem);
+
+    /// <summary>[S-21760] Whether it stands for a live thing: taking it away is worded so, never as deleting the thing.</summary>
+    public bool Thing => Kind is DeskIconKind.OwnDrive or DeskIconKind.OwnDevice;
 
     /// <summary>
     /// The file-system path it stands for in a file operation (the clipboard, a drag): a desktop item's
@@ -86,6 +95,14 @@ public sealed record DeskIcon(string Key, DeskIconKind Kind, string Value, strin
         {
             var kind = DesktopItemKeys.IsShellItem(config.Item) ? DeskIconKind.ShellItem : DeskIconKind.Item;
             return new DeskIcon(key, kind, config.Item, string.Empty, Opens: true, PathExists: true, ItemClickMode.Double);
+        }
+
+        // [S-21763] A drive or a device: its own place to open, no file of anybody's (nothing to copy, cut or drop into).
+        if (config.Thing is { } thing)
+        {
+            var place = Themia.Sdk.Devices.DeskThings.Target(thing);
+            return !thing.Chosen ? new DeskIcon(key, DeskIconKind.OwnWaiting, string.Empty, string.Empty, false, false, config.ClickMode)
+                : new DeskIcon(key, thing.Kind == DeskThingKind.Drive ? DeskIconKind.OwnDrive : DeskIconKind.OwnDevice, place, place, Opens: true, false, config.ClickMode);
         }
 
         if (config.Layout is { } layout)
@@ -123,7 +140,8 @@ public readonly record struct DeskOpen(string Key, string? Launch, bool Layout);
 /// <param name="CanEmptyBin">The Recycle Bin holds something and is not being emptied.</param>
 /// <param name="CanEditLayout">The app layout editor can open.</param>
 /// <param name="ClipboardHasFiles">Files are on the clipboard (Paste into a folder icon).</param>
-public readonly record struct DeskMenuFacts(bool CanEmptyBin, bool CanEditLayout, bool ClipboardHasFiles, bool WidgetsLocked = false);
+/// <param name="CanEject">[S-21763] The one icon selected stands for a removable drive that is there.</param>
+public readonly record struct DeskMenuFacts(bool CanEmptyBin, bool CanEditLayout, bool ClipboardHasFiles, bool WidgetsLocked = false, bool CanEject = false);
 
 /// <summary>
 /// [S-5582] The menu for a selection of desktop icons: its lines (the icon row's commands among them,
@@ -194,7 +212,9 @@ public static class DesktopCommands
     /// <item>One own icon: Rename and Delete (its label, its widget) in the row; Open (off while it
     /// opens nothing), what its kind of target offers (a layout its editor; a web address or Settings
     /// page its address to copy; a path its location and its path; a Windows location its path, the
-    /// Recycle Bin also Empty Recycle Bin…), Properties… (its page).</item>
+    /// Recycle Bin also Empty Recycle Bin…), Properties… (its page). [S-21763] One that stands for a drive or a device: Rename
+    /// in the row; Open, a drive its Eject (a removable one that is there) and Windows' Properties, a device its page; Remove
+    /// from desktop, which does nothing to the thing.</item>
     /// <item>Several own icons: Open, Copy path where every one has a path, Delete.</item>
     /// <item>Both sources: Open and, where every one has a path, Copy path.</item>
     /// </list>
@@ -229,6 +249,19 @@ public static class DesktopCommands
             }
 
             lines.Add(new(FileCommand.Properties));
+        }
+        else if (selection is [{ Thing: true } thing])
+        {
+            lines.Add(new(FileCommand.Rename));
+            lines.Add(new(FileCommand.Open));
+            if (thing.Kind == DeskIconKind.OwnDrive && facts.CanEject)
+            {
+                lines.Add(new(FileCommand.Eject));
+            }
+
+            lines.Add(new(thing.Kind == DeskIconKind.OwnDrive ? FileCommand.Properties : FileCommand.IconProperties));
+            lines.Add(FileMenuLine.Separator);
+            lines.Add(new(FileCommand.RemoveFromDesktop));
         }
         else if (selection.Count == 1)
         {
@@ -274,7 +307,7 @@ public static class DesktopCommands
             if (selection.All(icon => icon.Own))
             {
                 lines.Add(FileMenuLine.Separator);
-                lines.Add(new(FileCommand.Delete));
+                lines.Add(new(selection.Any(icon => icon.Thing) ? FileCommand.RemoveFromDesktop : FileCommand.Delete));
             }
         }
 

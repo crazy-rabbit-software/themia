@@ -2,5 +2,7 @@
   "desktop.add.folder": "ಡೆಸ್ಕ್‌ಟಾಪ್‌ನಲ್ಲಿ",
   "desktop.rename.clash": "ಈ ಹೆಸರಿನ ಐಟಂ ಈಗಾಗಲೇ ಇಲ್ಲಿದೆ.",
   "desktop.delete.fromView": "ಈ ವೀಕ್ಷಣೆಯಿಂದ ತೆಗೆದುಹಾಕು",
-  "desktop.automation.list": "ಡೆಸ್ಕ್‌ಟಾಪ್"
+  "desktop.automation.list": "ಡೆಸ್ಕ್‌ಟಾಪ್",
+  "desktop.thing.connected": "ಸಂಪರ್ಕಗೊಂಡಿದೆ",
+  "desktop.thing.unknownDevice": "ಅಜ್ಞಾತ ಸಾಧನ"
 }

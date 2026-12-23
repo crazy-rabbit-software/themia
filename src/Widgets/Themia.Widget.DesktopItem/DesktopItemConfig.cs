@@ -65,6 +65,12 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
     /// <summary>[S-1405] The app layout's pane tree, or null.</summary>
     public LayoutNode? Layout { get; set; }
 
+    /// <summary>
+    /// [S-21760] The live thing an own icon stands for (a drive, a device), or null. With one the icon has no target and no
+    /// layout; its name, picture, name lines and click stay the user's to choose.
+    /// </summary>
+    public DeskThing? Thing { get; set; }
+
     /// <summary>[S-11204] The name's lines under the icon, 1 or 2; the cell's height follows. Both sources.</summary>
     public int LabelLines { get; set; } = 2;
 
@@ -82,9 +88,17 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
     [JsonIgnore]
     public bool IsLayout => !IsDesktopItem && Layout is not null;
 
-    /// <summary>Whether an own icon opens nothing yet: neither a target nor a layout.</summary>
+    /// <summary>Whether this own icon stands for a live thing, chosen or not.</summary>
     [JsonIgnore]
-    public bool OpensNothing => !IsDesktopItem && Layout is null && string.IsNullOrWhiteSpace(Target);
+    public bool IsThing => !IsDesktopItem && Thing is not null;
+
+    /// <summary>Whether an own icon opens nothing yet: no thing chosen, neither a target nor a layout.</summary>
+    [JsonIgnore]
+    public bool OpensNothing => IsThing ? !Thing!.Chosen : WaitsForTarget;
+
+    /// <summary>[S-9508] Whether an own icon waits for the file, the address or the layout it opens: what a drop onto it can set. A drive or a device is chosen on its page.</summary>
+    [JsonIgnore]
+    public bool WaitsForTarget => !IsDesktopItem && Thing is null && Layout is null && string.IsNullOrWhiteSpace(Target);
 
     /// <inheritdoc />
     [JsonIgnore]
@@ -104,7 +118,12 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
     bool ISetupRule.SetsUpInPlace => true;
 
     /// <summary>[S-1862] What the Set up row says while it opens nothing.</summary>
-    string? ISetupRule.SetupSentence => DesktopItemStr.Shortcut_Setup.Text();
+    string? ISetupRule.SetupSentence => Thing?.Kind switch
+    {
+        null => DesktopItemStr.Shortcut_Setup.Text(),
+        DeskThingKind.Drive => DesktopItemStr.DriveIcon_Setup.Text(),
+        _ => DesktopItemStr.DeviceIcon_Setup.Text(),
+    };
 
     /// <summary>[S-1411] This icon, for the host's one layout editor, while it is the layout with this id.</summary>
     public IAppLayoutItem? FindLayout(string itemId) => IsLayout && string.Equals(ItemId, itemId, StringComparison.Ordinal) ? this : null;
@@ -170,11 +189,12 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
         // One source: a desktop item is the shell's own, with nothing of an own icon beside its key.
         if (IsDesktopItem)
         {
-            if (Target.Length > 0 || Label.Length > 0 || Layout is not null || IconPath is not null || IconPicture is not null || IconEmoji is not null)
+            if (Target.Length > 0 || Label.Length > 0 || Layout is not null || Thing is not null || IconPath is not null || IconPicture is not null || IconEmoji is not null)
             {
                 Target = string.Empty;
                 Label = string.Empty;
                 Layout = null;
+                Thing = null;
                 IconPath = null;
                 IconPicture = null;
                 IconEmoji = null;
@@ -182,6 +202,26 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
             }
 
             return repairs;
+        }
+
+        // [S-21760] A thing is the icon's one source: no target and no layout beside it.
+        if (Thing is not null && !Thing.Repair(repairs))
+        {
+            Thing = null;
+        }
+
+        if (Thing is not null && (Target.Length > 0 || Layout is not null || IconPath is not null))
+        {
+            Target = string.Empty;
+            Layout = null;
+            IconPath = null;
+            repairs.Add("desktop icon of a drive or device also held a target; dropped");
+        }
+
+        // [S-21764] Its cell has one name line and one for the fact: no setting of its own.
+        if (Thing is not null)
+        {
+            LabelLines = DesktopCell.ClampLines(2);
         }
 
         // [S-1406] A layout's tree is made honest; its target is never launched, so it is blank.
@@ -217,6 +257,7 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
         IconPicture = IconPicture,
         IconEmoji = IconEmoji,
         Layout = Layout?.Clone(),
+        Thing = Thing?.Clone(),
         LabelLines = LabelLines,
         ClickMode = ClickMode,
     };

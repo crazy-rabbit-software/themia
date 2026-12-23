@@ -2,5 +2,7 @@
   "desktop.add.folder": "A kan tebur",
   "desktop.rename.clash": "Akwai wani abu mai wannan suna a nan tuni.",
   "desktop.delete.fromView": "Cire daga wannan duba",
-  "desktop.automation.list": "Tebur"
+  "desktop.automation.list": "Tebur",
+  "desktop.thing.connected": "An haɗa",
+  "desktop.thing.unknownDevice": "Na'ura da ba a sani ba"
 }

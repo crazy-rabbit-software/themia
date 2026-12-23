@@ -2,5 +2,7 @@
   "desktop.add.folder": "डेस्कटॉपवर",
   "desktop.rename.clash": "येथे या नावाचा आयटम आधीच आहे.",
   "desktop.delete.fromView": "या दृश्यातून काढा",
-  "desktop.automation.list": "डेस्कटॉप"
+  "desktop.automation.list": "डेस्कटॉप",
+  "desktop.thing.connected": "कनेक्ट केलेले",
+  "desktop.thing.unknownDevice": "अज्ञात डिव्हाइस"
 }

@@ -5,6 +5,7 @@ using Themia.Sdk.Kit;
 namespace Themia.Core.Widgets;
 
 /// <summary>[S-4650] What kind of drive Windows says a letter is (<c>GetDriveTypeW</c>), as a closed set.</summary>
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<VolumeKind>))]
 public enum VolumeKind
 {
     Unknown = 0,

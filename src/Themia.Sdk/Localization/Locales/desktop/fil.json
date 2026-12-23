@@ -2,5 +2,7 @@
   "desktop.add.folder": "Sa desktop",
   "desktop.rename.clash": "May item na may ganitong pangalan na rito.",
   "desktop.delete.fromView": "Alisin sa view na ito",
-  "desktop.automation.list": "Desktop"
+  "desktop.automation.list": "Desktop",
+  "desktop.thing.connected": "Nakakonekta",
+  "desktop.thing.unknownDevice": "Hindi kilalang device"
 }

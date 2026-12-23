@@ -2,5 +2,7 @@
   "desktop.add.folder": "ডেস্কটপে",
   "desktop.rename.clash": "এখানে এই নামে ইতিমধ্যে একটি আইটেম আছে।",
   "desktop.delete.fromView": "এই ভিউ থেকে সরান",
-  "desktop.automation.list": "ডেস্কটপ"
+  "desktop.automation.list": "ডেস্কটপ",
+  "desktop.thing.connected": "সংযুক্ত",
+  "desktop.thing.unknownDevice": "অজানা ডিভাইস"
 }

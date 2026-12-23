@@ -45,6 +45,7 @@ namespace Themia.Widget.DesktopItem;
 /// Split by concern: this file owns the lifecycle, the gestures, the drawing and the rename box;
 /// <c>.Own.cs</c> an own icon's checks and tooltip ([S-9504], [S-9510]); <c>.Icon.cs</c> the icon
 /// ([S-5609], [S-9503]); <c>.Drop.cs</c> the drops ([S-5587], [S-9508]); <c>.Links.cs</c> its view's links;
+/// <c>.Thing.cs</c> the drive or device an own icon stands for ([S-21760]);
 /// <c>.Layout.cs</c> the icon layout and icon only's name past the cell ([S-13970]..[S-13975]).
 /// </para>
 /// </summary>
@@ -253,7 +254,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>The config changed (the page, a drop, a rename, the reconcile): an own icon's target is classified again, its checks follow it, and the icon is drawn anew.</summary>
     private void Changed()
     {
-        _target = Own && !_config.IsLayout ? LaunchTargets.Classify(_config.Target) : default;
+        _target = Own && !_config.IsLayout && !_config.IsThing ? LaunchTargets.Classify(_config.Target) : default;
         _health = TargetHealth.Unknown;
         _facts = null;
         _factsRequest++;
@@ -287,6 +288,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         _healthTick = null;
         _healthGeneration++;
         WatchBin(false);
+        WatchThing();
         _pressed = false;
         CloseBox();
         _cell.Icon.Cancel();
@@ -362,7 +364,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     }
 
     /// <summary>[S-11878] Whether a drop of files on this icon goes somewhere: its target's shell drop target, or an own icon waiting for its target.</summary>
-    public bool TakesDrops => Acts && ((Own && _config.OpensNothing) || ForwardTarget() is not null);
+    public bool TakesDrops => Acts && ((Own && _config.WaitsForTarget) || ForwardTarget() is not null);
 
     /// <summary>
     /// [S-5549] One drag, from the host's beginning (the selection rule, what it offers, the icons
@@ -499,7 +501,8 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         _scrim.Background = ink.GroundText && ground is not null ? ground.Ground : Family.Brush(ColourRole.OnWallpaperShadow);
 
         var faded = _fixture.On ? _fixture.Faded : !Own && (desk.IsCut(key) || Item?.Hidden == true);
-        _cell.Icon.Opacity = faded ? SelectionLook.Faded : 1;
+        // [S-21762] A thing that is away has its picture faded, its words never.
+        _cell.Icon.Opacity = faded || _face?.Faded == true ? SelectionLook.Faded : 1;
 
         // [S-5608] Told to a screen reader: the selection as it changes, the focus as it arrives.
         var focused = Acts && desk.IsFocused(key);
@@ -537,6 +540,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
             Relook(look);
         }
 
+        TakeFace();
         _name.Text = ShownName;
         _name.MaxLines = look.NameLines(_config.LabelLines);
         _name.TextMaxWidth = _look.NameWidth(ActualWidth);

@@ -27,6 +27,9 @@ internal sealed partial class DesktopItemAutomationPeer(DesktopItemView owner)
 
     protected override string GetNameCore() => owner.ShownName;
 
+    /// <summary>[S-21762] What the icon of a drive or a device says of it, beside its name.</summary>
+    protected override string GetItemStatusCore() => owner.Fact ?? string.Empty;
+
     protected override bool IsKeyboardFocusableCore() => owner.Acts;
 
     protected override bool HasKeyboardFocusCore() => owner.Acts && Desk.IsFocused(owner.Key);

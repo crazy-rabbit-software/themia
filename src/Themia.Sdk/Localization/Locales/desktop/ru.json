@@ -2,5 +2,7 @@
   "desktop.add.folder": "На рабочем столе",
   "desktop.rename.clash": "Здесь уже есть элемент с таким именем.",
   "desktop.delete.fromView": "Убрать из этого вида",
-  "desktop.automation.list": "Рабочий стол"
+  "desktop.automation.list": "Рабочий стол",
+  "desktop.thing.connected": "Подключено",
+  "desktop.thing.unknownDevice": "Неизвестное устройство"
 }

@@ -1289,7 +1289,7 @@ internal sealed partial class AppHost : IDesktopDesk
             return AppIcons.ToBitmap(picture);
         }
 
-        return OwnIconOf(key) is { Layout: null } own && LaunchTargets.Classify(own.Target) is { Kind: LaunchKind.LocalPath or LaunchKind.ShellNamespace } target && LaunchTargets.MayProbe(target)
+        return OwnIconOf(key) is { Layout: null, Thing: null } own && LaunchTargets.Classify(own.Target) is { Kind: LaunchKind.LocalPath or LaunchKind.ShellNamespace } target && LaunchTargets.MayProbe(target)
             ? await AppIconSource.GetAsync(target.Value, pixels, LogoTheme.Dark).ConfigureAwait(true)
             : null;
     }

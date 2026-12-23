@@ -29,7 +29,7 @@ public static class OwnIconRules
     /// <summary>
     /// [S-9502] The name under the icon: the user's label, else the target's own (a site's host without
     /// <c>www.</c>, a Windows location's or a Settings page's name, a file's name without its extension),
-    /// else "App layout" for a layout nobody named; the kind's own name while it opens nothing yet.
+    /// [S-21761] a drive's or a device's as it is or was last called, else "App layout" for a layout nobody named; the kind's own name while it opens nothing yet.
     /// </summary>
     public static string Name(DesktopItemConfig config)
     {
@@ -41,7 +41,9 @@ public static class OwnIconRules
     public static string DerivedName(DesktopItemConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return config.IsLayout ? LayoutKindLabel()
+        return config.Thing is { } thing
+            ? thing.Name.Length > 0 ? thing.Name : (thing.Kind == DeskThingKind.Drive ? DesktopItemStr.DriveIcon_Label : DesktopItemStr.DeviceIcon_Label).Text()
+            : config.IsLayout ? LayoutKindLabel()
             : string.IsNullOrWhiteSpace(config.Target) ? DesktopItemStr.Shortcut_Label.Text()
             : LaunchTargets.DisplayName(null, config.Target);
     }

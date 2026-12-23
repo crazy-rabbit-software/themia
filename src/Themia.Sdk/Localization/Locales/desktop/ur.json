@@ -2,5 +2,7 @@
   "desktop.add.folder": "ڈیسک ٹاپ پر",
   "desktop.rename.clash": "یہاں اس نام کا آئٹم پہلے سے موجود ہے۔",
   "desktop.delete.fromView": "اس منظر سے ہٹائیں",
-  "desktop.automation.list": "ڈیسک ٹاپ"
+  "desktop.automation.list": "ڈیسک ٹاپ",
+  "desktop.thing.connected": "منسلک",
+  "desktop.thing.unknownDevice": "نامعلوم آلہ"
 }

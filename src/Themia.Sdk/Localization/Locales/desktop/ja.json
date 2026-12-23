@@ -2,5 +2,7 @@
   "desktop.add.folder": "デスクトップ上",
   "desktop.rename.clash": "この名前の項目は既にここにあります。",
   "desktop.delete.fromView": "このビューから削除",
-  "desktop.automation.list": "デスクトップ"
+  "desktop.automation.list": "デスクトップ",
+  "desktop.thing.connected": "接続済み",
+  "desktop.thing.unknownDevice": "不明なデバイス"
 }

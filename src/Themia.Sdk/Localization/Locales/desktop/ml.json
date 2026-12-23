@@ -2,5 +2,7 @@
   "desktop.add.folder": "ഡെസ്‌ക്‌ടോപ്പിൽ",
   "desktop.rename.clash": "ഈ പേരിൽ ഇവിടെ ഇതിനകം ഒരു ഇനമുണ്ട്.",
   "desktop.delete.fromView": "ഈ കാഴ്ചയിൽ നിന്ന് നീക്കം ചെയ്യുക",
-  "desktop.automation.list": "ഡെസ്‌ക്‌ടോപ്പ്"
+  "desktop.automation.list": "ഡെസ്‌ക്‌ടോപ്പ്",
+  "desktop.thing.connected": "കണക്റ്റ് ചെയ്തു",
+  "desktop.thing.unknownDevice": "അജ്ഞാത ഉപകരണം"
 }

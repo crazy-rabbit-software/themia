@@ -2,5 +2,7 @@
   "desktop.add.folder": "Masaüstünde",
   "desktop.rename.clash": "Burada bu adda bir öğe zaten var.",
   "desktop.delete.fromView": "Bu görünümden kaldır",
-  "desktop.automation.list": "Masaüstü"
+  "desktop.automation.list": "Masaüstü",
+  "desktop.thing.connected": "Bağlı",
+  "desktop.thing.unknownDevice": "Bilinmeyen cihaz"
 }
