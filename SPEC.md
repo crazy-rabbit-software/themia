@@ -6082,6 +6082,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   value's place; an end button (Join) is never what an item is about. At its natural size it is the row a list draws, at scale 1; a
   list's rows keep their one size ([S-14810]). The item is the whole card ([S-20520]), its parts centred down it. The status mark
   stands before the value on the row's line, in the card's corner otherwise. Tests `RowFormsTests.S20604_`.
+- **[S-20606]** **One set of boxes to review a kind at** (`--sizes matrix`, `SizeFit.CheckedMatrix`): 21 boxes from 20 x 20 to
+  800 x 800, strips, columns, squares and the kind's natural, on one labelled sheet that wraps. Test `RowFormsTests.S20606_`.
 - **[S-2438]** A kind states its size as a pure function of its config (`WidgetDescriptor.Sizing`, a `WidgetSizing`): `Natural`
   (`SizeDip`, a width and a height), what a new card gets, in DIPs of the card's box at widget scale 1 (`WidgetSizing.Of`). `Min`
   and `Max` are the shared ones ([S-20601]), a desktop icon's its natural. A size is fitted axis by axis (`WidgetSizing.Fit`);

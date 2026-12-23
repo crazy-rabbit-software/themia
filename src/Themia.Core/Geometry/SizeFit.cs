@@ -177,6 +177,25 @@ public static class SizeFit
         return Of(config);
     }
 
+    /// <summary>
+    /// [S-20606] The one set of boxes every kind is reviewed at (<c>--sizes matrix</c>): the least, the tiny ones, strips, columns
+    /// and squares, its natural, large and very large, and the shapes far from any widget's. The small ones first, so a sheet
+    /// packs them.
+    /// </summary>
+    public static IReadOnlyList<CheckedSize> CheckedMatrix(WidgetSizing sizing)
+    {
+        ArgumentNullException.ThrowIfNull(sizing);
+        static CheckedSize Box(double width, double height) => new($"{width:0}x{height:0}", width, height);
+        return
+        [
+            Box(20, 20), Box(40, 20), Box(80, 20), Box(200, 20), Box(600, 20),
+            Box(40, 40), Box(60, 60), Box(100, 30), Box(110, 100), Box(160, 60), Box(20, 80), Box(60, 160), Box(240, 120), Box(300, 100),
+            new(CheckedSize.Natural, sizing.Natural.Width, sizing.Natural.Height),
+            Box(120, 240), Box(30, 400), Box(400, 400), Box(800, 200),
+            Box(200, 800), Box(800, 800),
+        ];
+    }
+
     /// <summary>[S-2448] The sizes a kind is checked at: its range, its Min, its Natural and its Max, named so.</summary>
     public static IReadOnlyList<CheckedSize> CheckedAt(WidgetSizing sizing)
     {
