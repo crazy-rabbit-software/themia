@@ -87,7 +87,7 @@ internal sealed partial class PictureFoot : Panel
                 else
                 {
                     _item!.ArrangeRow(box.Width, box.Height);
-                    own = _item.FitRow(box.Width, box.Height);
+                    own = Fit(box);
                 }
 
                 if (At is { } at)
@@ -108,6 +108,23 @@ internal sealed partial class PictureFoot : Panel
         return finalSize;
     }
 
+    /// <summary>The form the item takes in <paramref name="box"/>; the whole line ([S-20884]) is the one of a box wide enough for any text.</summary>
+    private double Fit(Size box) => _item!.FitRow(At is { Whole: true } ? Math.Max(box.Width, AnyWidth) : box.Width, box.Height);
+
+    private const double AnyWidth = 1000;
+
+    /// <summary>
+    /// Before the item is shown anew: lay it on its line. A stack's controls keep a gap over them that the row counts as their own height
+    /// when it measures the next item, and the stack would change its form with every track.
+    /// </summary>
+    public void Renew()
+    {
+        if (Fits && At is not { Listed: true } && _item?.Item is not null)
+        {
+            _item.FitRow(AnyWidth, PictureLayout.Band);
+        }
+    }
+
     private Size Box(Size room) => At is { } at ? new Size(at.Width, at.Height) : room;
 
     /// <summary>The room the item is laid in: this one over the scale of the form it takes in it.</summary>
@@ -124,7 +141,7 @@ internal sealed partial class PictureFoot : Panel
             return room;
         }
 
-        var scale = _item!.FitRow(room.Width, room.Height);
+        var scale = Fit(room);
         return new Size(room.Width / scale, room.Height / scale);
     }
 }

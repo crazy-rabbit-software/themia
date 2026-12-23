@@ -28,6 +28,68 @@ public sealed class MusicFormsTests
         Assert.Equal((ItemBase.Row, at, 60.0), (place.Spec.Item, place.Spec.At, place.Spec.ItemRoom));
     }
 
+    /// <summary>What the lone row makes of the box a card gives it: an ordinary track is never cut in its title, whichever parts the user shows.</summary>
+    [Theory]
+    [InlineData(MusicStyle.Stacked, false)]
+    [InlineData(MusicStyle.Stacked, true)]
+    [InlineData(MusicStyle.FullArt, false)]
+    [InlineData(MusicStyle.FullArt, true)]
+    public void S20879_the_row_draws_the_title_whole_in_the_room_the_card_gives_it(MusicStyle style, bool pressed)
+    {
+        MusicPart[] shown = pressed ? [MusicPart.Title, MusicPart.Artist, MusicPart.Album, MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next] : [.. All];
+        var failed = new List<string>();
+        for (var width = 20; width <= 800; width += width < 240 ? 20 : 80)
+        {
+            for (var height = 20; height <= 800; height += height < 240 ? 20 : 80)
+            {
+                var place = MusicForms.Fit(style, shown, width, height);
+                if (place.Spec.Item != ItemBase.Row || PictureLayout.Lay(place.Spec, width, height).Item is not { } room)
+                {
+                    continue;
+                }
+
+                var at = place.Spec.ItemFit;
+                var (across, down) = at is { } box ? (box.Width, box.Height) : (room.Width, room.Height);
+                var fit = RowForms.Fit(Sample(place.Parts), at is { Whole: true } ? 1000 : across, down);
+                var drawn = fit.Scale * (at?.Scale ?? 1);
+                var rest = fit.Across && place.Spec.Controls > 0 ? FamilySpace.S3 + ItemControls.SlotWidth(place.Spec.Controls) : 0;
+                if (drawn * 14 < ScaleFloor.Text - 0.05 || (!fit.Wraps && fit.Scale * (102 + rest) > across - (2 * FamilySpace.LeastInset)) || fit is { Title: false, Form: not RowForm.Bare }
+                    || (place.Parts.Contains(MusicPart.PlayPause) && !fit.Controls))
+                {
+                    failed.Add($"{width}x{height}: {fit.Form} at {drawn:0.00}, wraps {fit.Wraps}, box {across:0}x{down:0}");
+                }
+            }
+        }
+
+        Assert.True(failed.Count == 0, $"{failed.Count}: {string.Join("; ", failed.Take(12))}");
+    }
+
+    /// <summary>"Northern Lights" of the Aurora Quartet as the row measures it.</summary>
+    private static RowParts Sample(IReadOnlyCollection<MusicPart> parts)
+    {
+        var second = parts.Contains(MusicPart.Artist);
+        var buttons = parts.Count(p => p is MusicPart.Previous or MusicPart.PlayPause or MusicPart.Next);
+        var times = parts.Contains(MusicPart.Elapsed);
+        return new RowParts
+        {
+            Title = 102,
+            Subtitle = second ? 160 : 0,
+            Inline = second && parts.Contains(MusicPart.Bar),
+            End = times ? 72 : 0,
+            EndHeight = times ? 20 : 0,
+            EndText = times ? 14 : 0,
+            Controls = ItemControls.SlotWidth(buttons),
+            ControlsHeight = buttons > 0 ? ItemControls.SlotSquare : 0,
+            Slider = parts.Contains(MusicPart.Bar) ? ItemSliders.Least : 0,
+            Line = 36,
+            Wrapped =
+            [
+                new RowWrap(64, 63, 40, second ? 64 : 0, second ? 48 : 0), new RowWrap(96, 63, 40, second ? 90 : 0, second ? 32 : 0),
+                new RowWrap(144, 102, 20, second ? 90 : 0, second ? 32 : 0), new RowWrap(192, 102, 20, second ? 160 : 0, second ? 16 : 0),
+            ],
+        };
+    }
+
     [Fact]
     public void S20879_the_times_leave_first_then_the_buttons_the_progress_and_the_artist_and_the_title_last()
     {

@@ -112,10 +112,11 @@ public static class MusicForms
     /// <param name="Named">Whether the artist has the room of its start; false where it is what the title leaves of a narrow line.</param>
     /// <param name="Grown">How much larger than the base its own size is: the thin row's small buttons have no glyph to read under it.</param>
     /// <param name="Shift">How far its parts stand off the middle of a box as wide as they are.</param>
-    private sealed record Shape(ItemBase On, double Least, double Whole, double Most, double Height, double Floor, bool Named, double Grown, double Shift);
+    /// <param name="Ways">The rooms the lone row asks for with the set's texts on more lines, where it lays the parts itself; null: this shape states the box.</param>
+    private sealed record Shape(ItemBase On, double Least, double Whole, double Most, double Height, double Floor, bool Named, double Grown, double Shift, IReadOnlyList<FormNeed>? Ways = null);
 
     /// <summary>A shape in a card: where, how wide the item's room is, at what scale and what it leaves of the cover.</summary>
-    private sealed record Stand(Shape Form, PictureItemAt At, double Room, double Scale, bool Shapely);
+    private sealed record Stand(Shape Form, PictureItemAt At, double Room, double Scale, bool Shapely, double Tall = 0);
 
     /// <summary>More of a cover first (Full art's is the card, so its item lies over it wherever it can), then a readable artist, then the larger text.</summary>
     private static bool Better(Stand one, Stand other, MusicStyle style)
@@ -130,6 +131,16 @@ public static class MusicForms
 
     private static IEnumerable<Stand> Stands(Shape form, MusicStyle style, bool covered, double width, double height)
     {
+        if (form.Ways is { } ways)
+        {
+            foreach (var stand in Free(form, ways, style, covered, width, height))
+            {
+                yield return stand;
+            }
+
+            yield break;
+        }
+
         if (!covered)
         {
             if (Scale(form, width, height) is { } scale)
@@ -154,6 +165,53 @@ public static class MusicForms
         }
     }
 
+    /// <summary>A set the lone row lays itself ([S-20609]): the rooms it is whole in at a legible size, with an ordinary track's names.</summary>
+    private static IEnumerable<Stand> Free(Shape form, IReadOnlyList<FormNeed> ways, MusicStyle style, bool covered, double width, double height)
+    {
+        if (!covered)
+        {
+            if (Held(ways, width, height) is { } card)
+            {
+                yield return new Stand(form, PictureItemAt.Under, width, card.Scale, true, height);
+            }
+
+            yield break;
+        }
+
+        if (Held(ways, width, height * FootShare) is { } foot)
+        {
+            var tall = Math.Min(height * FootShare, Card(foot.Need.Height * foot.Scale));
+            yield return new Stand(form, style == MusicStyle.FullArt ? PictureItemAt.Over : PictureItemAt.Under, width, foot.Scale, Shapely(width, height - tall), tall);
+        }
+
+        foreach (var way in ways)
+        {
+            var cover = Math.Min(height, width - Card(way.Width * Least(way)));
+            if (cover >= Card(way.Height * Least(way)) - Close && Held(ways, width - cover, height) is { } beside)
+            {
+                yield return new Stand(form, PictureItemAt.Beside, width - cover, beside.Scale, Shapely(cover, height), height);
+            }
+        }
+    }
+
+    /// <summary>The way that is drawn largest in a room and its scale; null where none reads.</summary>
+    private static (FormNeed Need, double Scale)? Held(IReadOnlyList<FormNeed> ways, double width, double height)
+    {
+        (FormNeed Need, double Scale)? best = null;
+        foreach (var way in ways)
+        {
+            var scale = FormFit.ScaleOf(way, width, height);
+            if (scale + Close >= Least(way) && scale > (best?.Scale ?? 0))
+            {
+                best = (way, scale);
+            }
+        }
+
+        return best;
+    }
+
+    private static double Least(FormNeed way) => Math.Max(ScaleFloor.Text / way.Text, way.Glyph > 0 ? ScaleFloor.Glyph / way.Glyph : 0);
+
     private static bool Shapely(double width, double height) => Math.Min(width, height) >= CoverShare * Math.Max(width, height);
 
     /// <summary>
@@ -169,15 +227,15 @@ public static class MusicForms
 
     private static PictureSpec Spec(Stand stand, IReadOnlyCollection<MusicPart> parts, bool covered, double height)
     {
-        var (form, at, room, scale, _) = stand;
+        var (form, at, room, scale, _, tall) = stand;
         return new PictureSpec(
             Item: form.On,
             At: at,
             Shape: Shaped(parts, form.On),
             Controls: parts.Count(p => Buttons.Contains(p)))
         {
-            ItemRoom = !covered ? height : at == PictureItemAt.Beside ? room : form.Height * scale,
-            ItemFit = new PictureItemFit(Math.Min(room / scale, form.Most), form.Height, scale, form.Shift),
+            ItemRoom = !covered ? height : at == PictureItemAt.Beside ? room : form.Ways is null ? form.Height * scale : tall,
+            ItemFit = form.Ways is null ? new PictureItemFit(Math.Min(room / scale, form.Most), form.Height, scale, form.Shift) { Whole = double.IsPositiveInfinity(form.Most) && form.Grown <= 1 && parts.Any(p => p == MusicPart.Bar || Buttons.Contains(p)) } : null,
         };
     }
 
@@ -230,8 +288,8 @@ public static class MusicForms
             yield return Line(parts, ItemBase.Thin, whole);
         }
 
-        // The times never stand over the title, and a stack has its buttons under the names.
-        if (Named(parts) && parts.Any(p => Buttons.Contains(p)) && !parts.Any(p => Times.Contains(p)))
+        // The times never stand over the title; a progress alone under a name is the line's.
+        if (Named(parts) && !parts.Any(p => Times.Contains(p)) && (parts.Any(p => Buttons.Contains(p)) || !parts.Contains(MusicPart.Bar)))
         {
             yield return Stack(parts);
         }
@@ -287,20 +345,26 @@ public static class MusicForms
             Card(item.Line * grown), whole ? Math.Max(1, Floor(text, item)) : Floor(text, item), true, grown, bare ? -FamilySpace.S3 / 2 * grown : 0);
     }
 
+    /// <summary>The names on as many lines as they need, the progress and the buttons under them: the lone row's own arrangement, whole.</summary>
     private static Shape Stack(IReadOnlyCollection<MusicPart> parts)
     {
         var item = Measure(parts, ItemBase.Row);
-        var need = RowForms.Need(item, RowForm.FullStack)!.Value;
-        var least = Math.Max(Name(1), Math.Max(item.Controls, item.Slider));
+        var second = item.Subtitle > 0 ? Name(parts.Count(p => Names.Contains(p))) * FamilyType.Caption.FontSize / FamilyType.Body.FontSize : 0;
+        var pressed = item.Controls > 0;
+        FormNeed Way(double most)
+        {
+            var text = Math.Ceiling(item.Title / most) * FamilyType.Body.LineHeight + (Math.Ceiling(second / most) * FamilyType.Caption.LineHeight);
+            var rest = (item.Slider > 0 ? ItemSliders.Band : 0) + (pressed ? FamilySpace.S3 + item.ControlsHeight : 0);
+            return new FormNeed(0, Math.Max(Math.Max(Math.Min(item.Title, most), Math.Min(second, most)), Math.Max(item.Slider, item.Controls)),
+                pressed ? text + rest : second <= 0 ? text : Math.Max(item.Line, text), second > 0 ? FamilyType.Caption.FontSize : FamilyType.Body.FontSize, pressed ? FamilyShape.Icon : 0)
+            {
+                // A title alone is the row's name alone, which keeps the smaller inset.
+                Centred = !pressed && second <= 0,
+            };
+        }
 
-        // Under the width the row's own line would stand in (its slider, else the start of its title), or it takes that and cuts the title.
-        // An item shown again counts the gap over its stacked buttons as their height, so the line has to lose to that stack too.
-        var line = Math.Max(item.Slider, RowForms.NameLeast) + FamilySpace.S3 + item.Controls;
-        var most = Math.Max(least, (line * need.Height / (need.Height + FamilySpace.S3)) - (2 * LayoutMath.Tolerance));
-
-        // Over the slider the artist follows the title: the text grows only once that line is as wide as it gets.
-        var whole = item.Slider > 0 ? most : least;
-        return new Shape(ItemBase.Row, Card(least), Card(whole), Card(most), Card(need.Height), Floor(item.Subtitle > 0 && item.Slider <= 0 ? FamilyType.Caption.FontSize : FamilyType.Body.FontSize, item), item.Slider <= 0 || item.Subtitle <= 0, 1, 0);
+        // Its two words under each other is the narrowest an ordinary title goes.
+        return new Shape(ItemBase.Row, 0, 0, 0, 0, 0, true, 1, 0, [.. RowForms.Wraps.Prepend(Math.Ceiling(Name(1) / 2)).Select(Way)]);
     }
 
     /// <summary>The least scale a text of <paramref name="text"/> and the item's buttons read at; a slider's thumb keeps half its size.</summary>

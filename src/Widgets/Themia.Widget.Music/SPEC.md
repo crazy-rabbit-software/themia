@@ -77,7 +77,7 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   ([S-20881]). `MusicFace.Picture`, `MusicView` (`PictureView`). Tests `MusicFaceTests.S16522_`.
 - **[S-20874]** **Stacked and Full art at every size** (WR-157, 2026-12-23; `MusicForms`): the track wins. What shows is a set of
   [S-20879]; it stands on a line (the row, or the thin row for a set without buttons) or under each other (title, progress,
-  buttons), where the cover leaves room: **under** the cover (Stacked) or **over** its foot (Full art), at most half the card's
+  buttons, its texts on as many lines as they need: the lone row's own stack, root [S-20609]), where the cover leaves room: **under** the cover (Stacked) or **over** its foot (Full art), at most half the card's
   height either way, or **beside** it, the cover then a square of the strip's height as far as the item leaves it that.
   Full art lies over its cover wherever it can; Stacked takes the place that leaves the cover the better shape
   (`CoverShare`), then the larger text. A track's names may be cut at the artist only; over the natural size the text grows
@@ -86,11 +86,13 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
 - **[S-20879]** **One order, and growing never takes a part away** (`MusicForms.GiveWay`, `Sets`): in both styles the times leave
   first, then previous and next, then play, then the progress, then the artist and album, then the title; the cover stays.
   A set shows in every box that holds it with its text at 9 and its glyphs at 12 (`ScaleFloor`) and an ordinary title (16
-  characters, [S-16520]) whole; what holds it in one box holds it in every wider or higher one, and both styles show the same
+  characters, [S-16520]) whole, on one line or its two words under each other; what holds it in one box holds it in every wider or higher one, and both styles show the same
   parts in the same box. A title that would not be whole is left out: the cover alone, never a stub. The times show from
   the row's own size up. Tests `MusicFormsTests.S20879_` (every box from 20 to 800, every setting of the parts).
 - **[S-20880]** **The item is drawn as the form says** (root [S-20884], `PictureSpec.ItemFit`): its box at scale 1 and one scale,
-  so nothing playing, a long name or no artist stands like any other track; an empty second line keeps its room.
+  so nothing playing, a long name or no artist stands like any other track; an empty second line keeps its room. A line with a
+  progress or buttons is stated `Whole`; a stack is not stated, the lone row lays it in the room it is given. Tests
+  `MusicFormsTests.S20879_the_row_draws_the_title_whole_in_the_room_the_card_gives_it`.
 - **[S-20881]** **Parts switched off** keep to the same forms with the card in place of the cover: no cover is drawn, and no
   button stands without a name the user shows. The smallest forms: a title (with or without buttons) its first two words'
   letters, then the title from about 100 x 20; buttons alone the music glyph, then play alone, centred, from 30 x 30,
