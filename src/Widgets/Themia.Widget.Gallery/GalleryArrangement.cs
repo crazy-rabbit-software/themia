@@ -123,7 +123,11 @@ public static class GalleryArrangement
             var scale = MinPrintScale + (random.NextDouble() * (MaxPrintScale - MinPrintScale));
             var tilt = (random.NextDouble() - 0.5) * 2 * MaxTilt;
 
-            prints[i] = new ScatterPrint(x, y, Math.Min(largest, Math.Min(cellWidth, cellHeight) * scale), tilt);
+            // [S-20877] Whole on the card: a turned square reaches this much past half its side, so its centre stays that far in.
+            var turned = Math.Cos(tilt * Math.PI / 180) + Math.Sin(Math.Abs(tilt) * Math.PI / 180);
+            var side = Math.Min(Math.Min(largest, Math.Min(width, height) / turned), Math.Min(cellWidth, cellHeight) * scale);
+            var reach = Math.Min(side * turned, Math.Min(width, height)) / 2;
+            prints[i] = new ScatterPrint(Math.Clamp(x, reach, width - reach), Math.Clamp(y, reach, height - reach), side, tilt);
         }
 
         return prints;

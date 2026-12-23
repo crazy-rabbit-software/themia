@@ -60,16 +60,59 @@ public sealed record GalleryPlan(
 
         return config.Style switch
         {
-            GalleryStyle.Grid => Many(GalleryMode.Grid, Cells(area.Width, GalleryConfig.DefaultColumns) * Cells(area.Height, GalleryConfig.DefaultRows), area, available) with
-            {
-                Columns = Cells(area.Width, GalleryConfig.DefaultColumns),
-                Rows = Cells(area.Height, GalleryConfig.DefaultRows),
-            },
-            GalleryStyle.Scatter => Many(GalleryMode.Scatter, ShownIn(area), area, available),
+            GalleryStyle.Grid => Grid(area, available),
+            GalleryStyle.Scatter => Many(GalleryMode.Scatter, Scatters(area) ? ShownIn(area) : 1, area, available),
             GalleryStyle.Mosaic => Many(GalleryMode.Mosaic, ShownIn(area), area, available),
             _ => new GalleryPlan(GalleryMode.Slideshow, 1, true, area.Width, area.Height),
         };
     }
+
+    /// <summary>[S-20876] The grid's plan: every cell a picture, the tiles sharing the card evenly.</summary>
+    private static GalleryPlan Grid(WidgetArea area, int available)
+    {
+        var (columns, rows) = GridOf(area, available);
+        return Many(GalleryMode.Grid, columns * rows, area, available) with { Columns = columns, Rows = rows };
+    }
+
+    /// <summary>
+    /// [S-20876] The grid's columns and rows: as many tiles of <see cref="CellSide"/> as the card holds, sharing it evenly, so a
+    /// tile is between that side and just under two of them and no room is left over. With fewer pictures than cells the grid
+    /// is a smaller one with every cell filled: the tiles closest to square that leave out the fewest pictures.
+    /// </summary>
+    public static (int Columns, int Rows) GridOf(WidgetArea area, int available)
+    {
+        var across = Cells(area.Width, GalleryConfig.DefaultColumns);
+        var down = Cells(area.Height, GalleryConfig.DefaultRows);
+        var most = Math.Clamp(available, 1, GalleryArrangement.MaxTiles);
+        if (across * down <= most || !area.IsMeasured)
+        {
+            return (across, down);
+        }
+
+        var best = (Columns: 1, Rows: 1);
+        var least = double.MaxValue;
+        for (var columns = 1; columns <= Math.Min(across, most); columns++)
+        {
+            for (var rows = 1; rows <= Math.Min(down, most / columns); rows++)
+            {
+                var shape = ((area.Width + Gap) / columns - Gap) / ((area.Height + Gap) / rows - Gap);
+                var left = 1 - ((double)columns * rows / most);
+                var score = Math.Abs(Math.Log(shape)) + (LeftOut * left);
+                if (score < least)
+                {
+                    (best, least) = ((columns, rows), score);
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>[S-20876] What leaving out every picture weighs against a tile's shape (the logarithm of its width over its height).</summary>
+    private const double LeftOut = 1.5;
+
+    /// <summary>[S-20877] Whether a card is deep enough to scatter prints in: half a tile on its shorter side; under that one picture fills it.</summary>
+    public static bool Scatters(WidgetArea area) => Math.Min(area.Width, area.Height) >= CellSide / 2;
 
     private static GalleryPlan Many(GalleryMode mode, int wanted, WidgetArea area, int available)
     {
