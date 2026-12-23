@@ -21,6 +21,8 @@ public sealed class ArrangementScaleTests
     private static ScaleScreen Screen(int w, int h, int bar = 48)
         => ScaleScreen.Of(new ScreenMetrics(w, h) { Allowed = new FracRect(0, 0, 1, (h - bar) / (double)h) });
 
+    private static ScaleScreen At(Random random) => Sizes[random.Next(Sizes.Length)] is var (w, h) ? Screen(w, h) : default;
+
     private static ScaleItem Card(int x, int y, int w, int h, int least = 2) => new(new CellBox(x, y, w, h), least, least);
 
     private static ScaleItem Icon(int x, int y) => new(new CellBox(x, y, 8, 9), 8, 9) { Icon = true };
@@ -179,6 +181,44 @@ public sealed class ArrangementScaleTests
     {
         var boxes = ArrangementScale.Boxes([Card(20, 20, 40, 40), Card(61, 20, 40, 40)], Screen(3840, 2160), Screen(1280, 720));
         Assert.Equal(boxes[0].Right + 1, boxes[1].X);
+    }
+
+    [Fact]
+    public void S20892_two_that_met_on_a_cell_of_edge_still_meet_and_not_at_a_corner()
+    {
+        // Seen: 30 pairs in 3,000 random desks of cards ended corner to corner.
+        var random = new Random(2089);
+        for (var run = 0; run < 3000; run++)
+        {
+            var (from, to) = (At(random), At(random));
+            var items = Random(random, from).Where(i => !i.Icon).ToList();
+            var boxes = ArrangementScale.Boxes(items, from, to);
+            for (var i = 0; i < items.Count; i++)
+            {
+                for (var j = 0; j < items.Count; j++)
+                {
+                    var (a, b, p, q) = (items[i].Box, items[j].Box, boxes[i], boxes[j]);
+                    Assert.True(a.Right != b.X || Math.Min(a.Bottom, b.Bottom) <= Math.Max(a.Y, b.Y) || (p.Right == q.X && Math.Min(p.Bottom, q.Bottom) > Math.Max(p.Y, q.Y)), $"run {run}: {a} | {b} came to {p} | {q}");
+                    Assert.True(a.Bottom != b.Y || Math.Min(a.Right, b.Right) <= Math.Max(a.X, b.X) || (p.Bottom == q.Y && Math.Min(p.Right, q.Right) > Math.Max(p.X, q.X)), $"run {run}: {a} / {b} came to {p} / {q}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S20892_two_equal_cards_beside_columns_of_icons_stay_equal_where_there_is_room()
+    {
+        // Seen: 15 and 21 cells wide on 1366 x 768, with room free at the right.
+        ScaleItem[] items =
+        [
+            .. Enumerable.Range(0, 5).Select(i => Icon(1, 1 + (i * 9))), .. Enumerable.Range(0, 5).Select(i => Icon(9, 1 + (i * 9))),
+            Card(18, 2, 40, 45), Card(60, 2, 40, 45),
+        ];
+        foreach (var (w, h) in new[] { (1920, 1080), (1536, 864), (1366, 768), (1280, 720) })
+        {
+            var boxes = ArrangementScale.Boxes(items, Screen(2560, 1440), Screen(w, h));
+            Assert.True(boxes[10].W == boxes[11].W, $"{w} x {h}: {boxes[10].W} and {boxes[11].W} wide");
+        }
     }
 
     [Fact]

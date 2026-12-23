@@ -8202,9 +8202,10 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   ([S-13040]). Pure and deterministic. Tests `ArrangementScaleTests.S20891_`, `ScaledArrangementsTests.S20891_`.
 - **[S-20892]** **What the scale keeps**, in this order, as far as the screen has the cells: everything inside the screen and what was flush
   with an edge flush; each widget's least size ([S-20600]); the order of the lines, so nothing comes over anything it did not lie over;
-  a cell of room where widgets had room between them. Widgets that met always meet. Among all whole lines that keep these it takes those whose
+  a cell of room where cards had room between them (none between a card and an icon: a gap kept there would not come back from
+  a finer screen as it was, [S-20893]). Widgets that met always meet, on a cell of edge at the least, never at a corner alone. Among all whole lines that keep these it takes those whose
   farthest line is nearest its scaled place (`AxisScale`). Then equal gaps of up to four cells and equal sizes stay
-  equal where no line goes more than a cell and a half from its place for it; where one would, one of them is a cell larger than another. A widget
+  equal where no line goes more than a cell and a half from its place for it; where the scaled size cannot be had by all, the nearest one that can is taken; with none, one of them is a cell or more larger than another. A widget
   hung over an edge hangs over it there, its visible minimum kept ([S-6608]). Tests `ArrangementScaleTests.S20892_`.
 - **[S-20893]** **Coarse to fine and back is the same arrangement**: scaled to a finer screen and from there to the first, every widget
   stands where it stood (`AxisScale.Map` checks a grown axis against its way back and takes the even form only where that holds). So

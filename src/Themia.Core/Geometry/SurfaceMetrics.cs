@@ -10,7 +10,7 @@ namespace Themia.Core.Geometry;
 /// </summary>
 public readonly record struct SurfaceMetrics(string ViewId, ScreenMetrics Screen, double DisplayScale, bool Settled)
 {
-    /// <summary>[S-19301] Whether the surface is the primary display's: what a view shown on several first takes its made-on screen from.</summary>
+    /// <summary>Whether the surface is the primary display's: listed first where a view is shown on several.</summary>
     public bool Primary { get; init; }
 
     /// <summary>[S-20890] The widget grid of <see cref="Screen"/> in whole cells: which says whether a surface shows its view's design or it scaled.</summary>
