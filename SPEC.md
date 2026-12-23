@@ -11842,7 +11842,9 @@ Tests: `MultiSelectPlacementTests`, `WidgetClipboardTests`, `WidgetTransferTests
   press does (`DesktopPicks.PicksOnPress`, `AppHost.DeskPick`); that press is not the widget's (no open, no row, no
   move), and the desktop takes the keys from it as from a press on an icon or on empty desktop ([S-5550], [S-14320]:
   Delete, Escape, the arrows and the Menu key reach what it picked; before 2026-11-20 the press ended the desktop's hold on
-  the keys and nothing had them); a plain press stays the widget's. With Lock widgets on no widget card is picked at all, icons alone ([S-12953]).
+  the keys and nothing had them); a plain press stays the widget's,
+  and so does any press in a text being typed in, whose Shift+click extends the text's selection (issue 217).
+  With Lock widgets on no widget card is picked at all, icons alone ([S-12953]).
   Before, a card reached the selection by the band alone, and the band and the move died on the first press after
   another app ([S-13017]). Tests `DesktopGridTests.S11879_`.
 - **[S-11885]** *(Retired 2026-11-17 with the groups, [S-2450]: the locked desktop moves and selects exactly what is

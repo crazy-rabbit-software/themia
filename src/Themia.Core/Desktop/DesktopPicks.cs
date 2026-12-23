@@ -1,4 +1,5 @@
 using Themia.Core.Model;
+using Themia.Core.Widgets;
 using Themia.Sdk;
 
 namespace Themia.Core.Desktop;
@@ -61,10 +62,11 @@ public static class DesktopPicks
     /// [S-11879] Whether a press on a widget card (not a desktop icon, whose own press picks it) goes to the desktop's one
     /// selection: outside edit mode, the left button, with Ctrl (toggle) or Shift (the range). A plain press stays the
     /// widget's own (its content, its click, its move). [S-12953] Never while Lock widgets is on
-    /// (<paramref name="widgetsLocked"/>): a locked widget is not picked at all, the press stays its own.
+    /// (<paramref name="widgetsLocked"/>): a locked widget is not picked at all, the press stays its own. Never in a text
+    /// being typed in (<paramref name="part"/>) either: the press is the caret's, and the text keeps the keys (issue #217).
     /// </summary>
-    public static bool PicksOnPress(bool editMode, bool leftButton, bool ctrl, bool shift, bool widgetsLocked = false)
-        => !editMode && leftButton && (ctrl || shift) && WidgetLock.Selectable(widgetsLocked, isIcon: false);
+    public static bool PicksOnPress(bool editMode, bool leftButton, bool ctrl, bool shift, bool widgetsLocked = false, PressPart part = PressPart.Ground)
+        => !editMode && part != PressPart.Typing && leftButton && (ctrl || shift) && WidgetLock.Selectable(widgetsLocked, isIcon: false);
 
     /// <summary>
     /// [S-11879] What a move of the widget <paramref name="heldId"/> on the locked desktop carries: every

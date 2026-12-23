@@ -323,6 +323,20 @@ public sealed class DesktopGridTests
         Assert.Equal(["b", "c"], DesktopPicks.Moving(view.Design, selection, "c", KeyOf));
     }
 
+    /// <summary>
+    /// Issue #217: in a text being typed in, Shift+click extends the text's selection. Taken as a pick it gave the desktop
+    /// the keys, and the next arrow moved the icons' selection. A box at rest is picked like the rest of the card.
+    /// </summary>
+    [Fact]
+    public void S11879_issue_217_a_press_in_a_text_being_typed_in_is_never_a_pick()
+    {
+        Assert.False(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: false, shift: true, part: PressPart.Typing));
+        Assert.False(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: true, shift: false, part: PressPart.Typing));
+        Assert.All(
+            Enum.GetValues<PressPart>().Where(p => p != PressPart.Typing),
+            p => Assert.True(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: false, shift: true, part: p)));
+    }
+
     [Fact]
     public void S11879_widgets_are_picked_with_ctrl_or_shift_and_move_as_one_block_while_unlocked()
     {

@@ -59,8 +59,9 @@ internal sealed partial class WidgetCard
 
         _host.KeyboardPress(this);
 
+        var part = WidgetPress.Part(source as DependencyObject, this, focused);
         if (_view is not IDesktopIconView && !_host.IsPreview
-            && Themia.Core.Desktop.DesktopPicks.PicksOnPress(editMode: false, left, ctrl, shift, _host.WidgetsLocked)
+            && Themia.Core.Desktop.DesktopPicks.PicksOnPress(editMode: false, left, ctrl, shift, _host.WidgetsLocked, part)
             && _host.DeskPick(this, ctrl, shift))
         {
             _openArmed = false;
@@ -74,7 +75,6 @@ internal sealed partial class WidgetCard
             _openArmed = false;
         }
 
-        var part = WidgetPress.Part(source as DependencyObject, this, focused);
         _moveArmed = CardGestures.MovesLocked(
             editMode: false,
             preview: _host.IsPreview,
