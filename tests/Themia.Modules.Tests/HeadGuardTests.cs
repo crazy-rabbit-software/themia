@@ -27,6 +27,21 @@ public partial class HeadGuardTests
         Assert.True(wrong.Count == 0, "a head and a message, but the message is not placed with HeadFrame.Message or HeadView.Under: " + string.Join(", ", wrong));
     }
 
+    [Fact]
+    public void S21188_a_frame_on_the_cards_top_edge_is_in_a_view_that_says_it_owns_it()
+    {
+        // Said by the frame alone the card still adds its inset over it: a message without a bar over it hung half of that too low.
+        var owners = RepoFiles.CSharp(RepoFiles.SdkWinUI).Concat(RepoFiles.WidgetModules().SelectMany(RepoFiles.CSharp))
+            .Select(f => (File: f, Source: File.ReadAllText(f)))
+            .Where(f => f.Source.Contains("new(ownsTopEdge: true", StringComparison.Ordinal) || f.Source.Contains("new HeadFrame(ownsTopEdge: true", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.Contains(owners, o => Path.GetFileName(o.File) == "AnswerView.cs");
+        Assert.All(owners, o => Assert.True(
+            o.Source.Contains("IWidgetTopEdge", StringComparison.Ordinal) && o.Source.Contains("bool OwnsTopEdge => true;", StringComparison.Ordinal),
+            RepoFiles.Relative(o.File)));
+    }
+
     /// <summary>Whether a source holds a head of its own: its frame.</summary>
     private static bool Headed(string source) => HeadField().IsMatch(source);
 
