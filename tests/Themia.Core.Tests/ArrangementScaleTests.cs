@@ -137,7 +137,20 @@ public sealed class ArrangementScaleTests
     {
         var on = Screen(1920, 1080);
         var items = new[] { Card(3, 5, 1, 1), Card(-4, 100, 30, 30), Icon(0, 0) };
-        Same([.. items.Select(i => i.Box)], ArrangementScale.Boxes(items, on, Screen(1920, 1080, 0)), "the same grid, another taskbar");
+        Same([.. items.Select(i => i.Box)], ArrangementScale.Boxes(items, on, on), "the same screen");
+    }
+
+    [Fact]
+    public void S20892_a_taskbar_on_a_screen_of_the_same_grid_brings_in_what_stood_there()
+    {
+        // Seen: made on 2560 x 1440 without a taskbar, a card at the foot stayed under one on 3440 x 1440.
+        var items = new[] { Card(10, 132, 40, 12), Card(10, 20, 40, 30), Card(200, 60, 56, 20) };
+        foreach (var (w, h) in new[] { (2560, 1440), (3440, 1440) })
+        {
+            var boxes = ArrangementScale.Boxes(items, Screen(2560, 1440, 0), Screen(w, h));
+            Assert.Equal(139, boxes[0].Bottom);
+            Assert.True(w != 2560 || (boxes[0].X, boxes[0].W, boxes[2].Right) == (10, 40, 256));
+        }
     }
 
     [Fact]

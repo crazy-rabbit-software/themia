@@ -47,10 +47,10 @@ internal static class AxisScale
     /// <summary>[S-6608] The visible minimum in cells, which a widget hung over an edge keeps on the screen.</summary>
     private static readonly int Visible = GridSpace.Up(GridGeometry.MinVisibleDip / GridGeometry.CellDip);
 
-    /// <summary>[S-20891] <paramref name="spans"/> of <paramref name="from"/> as they stand on <paramref name="to"/>; as they are on one of as many lines.</summary>
+    /// <summary>[S-20891] <paramref name="spans"/> of <paramref name="from"/> as they stand on <paramref name="to"/>; as they are on one of as many lines, as many of them visible.</summary>
     public static AxisSpan[] Map(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, ScaleAxis from, ScaleAxis to)
     {
-        if (to.Lines == from.Lines || spans.Length == 0)
+        if (to == from || spans.Length == 0)
         {
             return [.. spans];
         }

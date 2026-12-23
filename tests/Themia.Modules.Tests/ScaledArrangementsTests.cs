@@ -74,7 +74,7 @@ public sealed class ScaledArrangementsTests
             DesktopFences.Lay(View.Arrangement, ArrangementScreens.Of(View.Arrangement, Surfaces).Screen);
         }
 
-        public void Refresh() => Scaled.Refresh(State, a => Surfaces.Where(s => ArrangementScreens.Shows(s, a)).Select(s => new ArrangementMetrics(s.Screen, 1, s.Settled)).FirstOrDefault());
+        public void Refresh() => Scaled.Refresh(State, Surfaces);
     }
 
     private static CellBox Cells(WidgetInstance widget, GridSpace grid)
@@ -588,6 +588,7 @@ public sealed class ScaledArrangementsTests
             foreach (var (w, h) in Sizes.Append((1024, 600)).Append((640, 480)))
             {
                 var world = new World(made, Screen(w, h));
+                world.Change(_ => { }); // the area learnt on a display of its own grid ([S-20901])
                 var before = JsonSerializer.Serialize(world.State, StateJson.AppState);
                 var cells = Boxes(world.On(0));
                 said.AddRange(from a in cells from b in cells where string.CompareOrdinal(a.Key, b.Key) < 0 && a.Value.Overlaps(b.Value) select $"{made.Name} {w}x{h}: {made.Find(a.Key)!.Kind.Value} {a.Value} over {made.Find(b.Key)!.Kind.Value} {b.Value}");
@@ -603,6 +604,92 @@ public sealed class ScaledArrangementsTests
     }
 
     [Fact]
+    public void S20896_a_taskbar_that_comes_or_goes_on_a_display_of_the_designs_own_grid_stores_nothing_and_brings_the_widgets_in()
+    {
+        // Seen: a taskbar that arrived moved an icon and a tile in the stored view, with no undo step, and its going left them there.
+        var bare = new ScreenMetrics(2560, 1440);
+        var random = new Random(20896);
+        for (var run = 0; run < 100; run++)
+        {
+            var world = new World(Random(random, bare), bare);
+            var stored = JsonSerializer.Serialize(world.State, StateJson.AppState);
+            var design = Boxes(world.On(0));
+            Assert.Same(world.View.Design, world.On(0));
+
+            world.Surfaces = [world.Surfaces[0] with { Screen = Qhd }];
+            world.Refresh();
+            Assert.Empty(world.Change(_ => { }));
+            var shown = Boxes(world.On(0));
+            Assert.All(world.On(0).Widgets.Where(w => !Held(world.View, w)), w => Assert.True(GridBoxes.Cells(FenceCells.Standing(w, world.On(0).Grid), world.On(0).Grid).Box.Bottom <= 139, $"run {run}: {w.Id} is behind the taskbar"));
+            Assert.Equal(stored, JsonSerializer.Serialize(world.State, StateJson.AppState));
+
+            // It hides, and comes back: nothing moves ([S-19100]).
+            world.Surfaces = [world.Surfaces[0] with { Screen = bare }];
+            world.Refresh();
+            Assert.Equal(shown, Boxes(world.On(0)));
+
+            // The next start without it: the design again.
+            var next = new World(world.View, bare);
+            Assert.Same(world.View.Design, next.On(0));
+            Assert.Equal(design, Boxes(next.On(0)));
+            Assert.Equal(stored, JsonSerializer.Serialize(world.State, StateJson.AppState));
+        }
+    }
+
+    [Fact]
+    public void S20901_a_view_that_does_not_know_its_visible_area_learns_it_once_from_the_first_display_of_its_grid()
+    {
+        // Seen: a card flush on the main display's taskbar stood four rows over it on 1920 x 1080.
+        var view = ViewState.Create("Desk", new GridSpace(256, 144));
+        view.Add(Card(Clock, "flush", view.Design.Grid, new CellBox(100, 119, 40, 20)));
+        Assert.Null(view.Design.KnownArea);
+
+        // A display of another grid teaches it nothing, metrics not settled neither.
+        var world = new World(view, Full);
+        world.Change(_ => { });
+        world.Surfaces = [world.Surfaces[0] with { Screen = new ScreenMetrics(2560, 1440), Settled = false }];
+        world.Change(_ => { });
+        Assert.Null(view.Design.KnownArea);
+
+        var stored = JsonSerializer.SerializeToNode(world.State, StateJson.AppState)!;
+        world.Surfaces = [world.Surfaces[0] with { Screen = Qhd, Settled = true }];
+        Assert.True(ScaledArrangements.Learns(world.State, world.Surfaces));
+        world.Change(_ => { });
+        Assert.Equal(new GridSpace(256, 139), view.Design.KnownArea);
+        Assert.False(ScaledArrangements.Learns(world.State, world.Surfaces));
+
+        // That and nothing else is stored.
+        var learnt = JsonSerializer.SerializeToNode(world.State, StateJson.AppState)!;
+        Assert.True(learnt["views"]![0]!["arrangement"]!.AsObject().Remove("area"));
+        Assert.Equal(stored.ToJsonString(), learnt.ToJsonString());
+
+        // Flush there is flush everywhere, and another taskbar teaches nothing more.
+        Assert.Equal(103, Boxes(new World(view, Full).On(0))["flush"].Bottom);
+        world.Surfaces = [world.Surfaces[0] with { Screen = new ScreenMetrics(2560, 1440) { Allowed = new FracRect(0, 0, 1, 130 / 144.0) } }];
+        world.Change(_ => { });
+        Assert.Equal((139, 130), (view.Design.Area.Rows, Boxes(world.On(0))["flush"].Bottom));
+    }
+
+    [Fact]
+    public void S20901_a_widget_out_of_reach_behind_the_first_displays_taskbar_is_shown_scaled_in_and_one_hung_over_it_stays()
+    {
+        var view = ViewState.Create("Desk", new GridSpace(256, 144));
+        view.Add(Card(Clock, "hung", view.Design.Grid, new CellBox(10, 122, 40, 20)));
+        var world = new World(view, Qhd);
+        world.Change(_ => { });
+        Assert.Equal((139, 142), (view.Design.Area.Rows, Boxes(world.On(0))["hung"].Bottom));
+        Assert.Same(view.Design, world.On(0));
+
+        view = ViewState.Create("Desk", new GridSpace(256, 144));
+        view.Add(Card(Clock, "lost", view.Design.Grid, new CellBox(10, 138, 40, 6)));
+        view.Add(Icon("low", view.Design.Grid, 100, 134, Qhd));
+        world = new World(view, Qhd);
+        world.Change(_ => { });
+        Assert.Equal((144, 138, 134), (view.Design.Area.Rows, Boxes(view.Design)["lost"].Y, Boxes(view.Design)["icon-low"].Y));
+        Assert.All(Boxes(world.On(0)).Values, box => Assert.True(box.Bottom <= 139));
+    }
+
+    [Fact]
     public void S20896_a_display_that_settles_after_it_was_first_shown_stores_nothing()
     {
         // Seen: the ready-made Home on 640 x 480 took that display's grid, its meters moved off a taskbar the first metrics did not know.
@@ -613,6 +700,7 @@ public sealed class ScaledArrangementsTests
             {
                 var settled = Screen(w, h);
                 var world = new World(made, settled);
+                ScaledArrangements.Learn(world.State, world.Surfaces);
                 var before = JsonSerializer.Serialize(world.State, StateJson.AppState);
                 world.Surfaces = [world.Surfaces[0] with { Screen = new ScreenMetrics(w, h), Settled = false }];
                 _ = world.On(0); // ignore: made on the metrics before the first layout

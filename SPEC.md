@@ -7835,11 +7835,9 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   size (a gesture may leave the rest of it behind the taskbar, [S-6608]; a placement lands clear, [S-11]), and one
   dragged just past the taskbar's edge lands on the last grid line before it ([S-6609]); every rule that stores geometry
   counts the work area in grid lines (`ScreenMetrics.GridArea`, [S-19624]), chrome the work area itself (the display's own
-  DIPs, its strip past the last cell included: `GridGeometry.WorkAreaDips`). A widget that a taskbar at the right or the foot
-  later grows over **stays where it is** ([S-19104]; from 2026-11-20 to 2026-12-12 it moved clear), the part past the
-  work area clipped ([S-851]): load validation keeps it in reach of the whole screen only, and the settle on settled metrics slides back only one that would be lost; a
-  desktop icon's widget, of either source, follows the work area by its own rules as Explorer's icons do ([S-5562],
-  [S-11887]). For a view shown on several displays the work area is the part every one of them holds ([S-855], [S-19101]). An unusable work area
+  DIPs, its strip past the last cell included: `GridGeometry.WorkAreaDips`). A widget or icon that a taskbar at the right or the foot
+  later grows over **stays where it is stored** ([S-19104]) and is shown scaled clear of it ([S-20891]); the part of one the user hung over
+  the taskbar is clipped ([S-851]): load validation keeps it in reach of the whole screen only. For a view shown on several displays the work area is the part every one of them holds ([S-855], [S-19101]). An unusable work area
   (non-finite, empty, off the monitor) allows the whole screen. An auto-hidden taskbar reserves
   nothing, so the whole screen is allowed.
 - **[S-842]** A display's id is its monitor **device interface path** (from
@@ -7911,7 +7909,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   surface is settled once its root has loaded with a positive rasterization scale (`SurfaceMetrics.SettledScale`,
   `DesktopWindow.TrySettleMetrics`), and unsettled again by a scale change until the display pass that
   puts its window back ([S-849]). A layout may be drawn at provisional metrics; nothing that stores a rect
-  runs by them: the icons' alignment ([S-5589]), the displays' stand-ins and work-area moves ([S-5560]..[S-5562]),
+  runs by them: the icons' alignment ([S-5589]), the displays' stand-ins ([S-5560]..[S-5562]),
   the reconcile's arrivals ([S-5520]: a read of the desktop before then waits, its renames kept) and an
   icon-size rescale run only when every live surface has settled (`SurfaceMetrics.AllSettled`); a refit
   ([S-2447]) waits for the surface showing its view. The settle is one event per surface
@@ -7935,7 +7933,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   `BlockGeometry.PlaceAt`/`Land`: a new widget, a paste, a ready-made group, a hand-off, [S-11], [S-77]), so nothing
   lands hidden behind one; a side that is the display's own edge is still hung over. An auto-hidden taskbar reserves
   nothing: its edge is the monitor's. (3) **What is stored is settled by one rule** (`WorkAreaSettle`, in every
-  mutation, on settled metrics [S-854]; a display pass or a work-area change runs one): **nothing is lost**: every
+  mutation, on settled metrics [S-854]; a display pass or a work-area change runs none, [S-20896]): **nothing is lost**: every
   widget keeps the visible minimum on its view's work area on each axis, sliding back only that far (a set of touching
   widgets by one translation where one does it); everything else stays where it is ([S-19104]). A refit that grows a
   card keeps it clear of a taskbar it was clear of ([S-2447]). The desktop's icons keep their own settle ([S-11887]);
@@ -8170,9 +8168,9 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   to be stable in every circumstance."). The rule of 2026-11-20 that moved a widget clear of a taskbar a change of the
   area would newly hide (the whole view by one translation, else each touching set), and the area a view remembered for
   it (`ViewState.WorkArea`, `workArea` in the file), are gone: with the layout begun at the visible corner a taskbar at
-  the left or top hides nothing, and one that grows at the right or foot, or a second display with less room, leaves
-  the widgets past it where they are, the part past the work area clipped ([S-851]), until the user moves them. Only a
-  widget that would be lost keeps the visible minimum ([S-855] (3)). Dropping the push-in rule is the builder's reading
+  the left or top hides nothing, and one that grows at the right or foot, or a second display with less room, changes nothing
+  stored: the view is shown scaled onto what is visible, so nothing stands behind it, and as it was once the room is back ([S-20891],
+  [S-20896]; until 2026-12-23 what stood past it stayed there, clipped). Dropping the push-in rule is the builder's reading
   of "stable in every circumstance", not the owner's sentence. Tests `TaskbarSidesTests.S19104_` (the owner's view
   through every display and taskbar side unchanged; a taskbar that grew).
 
@@ -8191,13 +8189,14 @@ a screen it should be tried so that the grid still aligns with all the widgets."
 - **[S-20890]** **One arrangement a view** (`ViewState.Design`, an `Arrangement`): a box a widget in whole cells, their drawing order, the
   grid it was made on (`Grid`, columns and rows of 10-DIP cells, [S-19621]) and how much of that grid was visible (`Area`: what lies past it was
   behind a taskbar). The file (schema 4) holds it as the view's `"arrangement": { grid: { columns, rows }, area?: { columns, rows },
-  boxes: [{ id, column, row, columns, rows }] }`, `area` only where a taskbar took cells. Only its own schema is read
+  boxes: [{ id, column, row, columns, rows }] }`, `area` once it is known ([S-20901]). Only its own schema is read
   ([S-1050]). A ready-made view is made on 256 x 144 cells (`Arrangement.DesignGrid`, [S-893]), a new empty view on the grid of the display it is
   made on, and an empty view takes the grid of the display its first widget is placed on. Tests `ArrangementFileTests.S20890_`, `ViewInvariantsTests.S20890_`.
 - **[S-20891]** **Shown on a screen of another size, the arrangement is scaled to it** (`ArrangementScale.Boxes`, `ArrangementScaling.Derive`): a
   cell stays 10 DIP and nothing is zoomed; a widget gets more or fewer cells. Each axis is scaled on its own, over the visible part of
   the one screen onto that of the other, and what is scaled is **lines**, not boxes: every edge at one line is one line there too. On a
-  screen of the same grid the boxes are the stored ones, exactly; on an axis of as many cells that axis is. A desktop icon keeps
+  screen of the same grid and the same visible part the boxes are the stored ones, exactly, and an axis that is the same on both is as it is; a
+  taskbar on a display of the design's own grid brings in what stood where it is now, shown and never stored. A desktop icon keeps
   its size, and icons that stand together keep their places to each other while the cards make room beside them; a rolled-up head keeps its height, its open box scaled for when it
   unrolls; a fence is scaled as any widget, on whole cells, never held to whole icon boxes, and lays its icons in what it got
   ([S-13040]). Pure and deterministic. Tests `ArrangementScaleTests.S20891_`, `ScaledArrangementsTests.S20891_`.
@@ -8233,10 +8232,17 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   rearranged the main display.) Test `ScaledArrangementsTests.S20900_` (random desks, up to 33 icons).
 - **[S-20896]** **A scaled arrangement is held and never stored** (`ScaledArrangements`): one a view and grid, so displays of one size share it; it follows its
   design in place after every change (a card keeps its placement, `WidgetLiveness.Reconcile`, `WidgetCard.Rebind`) and goes when no display
-  shows it. **A display that changes size, scale or resolution, comes or goes writes nothing.** A taskbar or dock that hides and comes back moves
-  nothing on a scaled display: the least area seen is kept ([S-19100]). What was scaled before a display's metrics settled ([S-854]) is
+  shows it. **A display that changes size, scale or resolution, comes or goes writes nothing, a taskbar that comes, goes, moves or grows neither, on a display of the design's own grid as on any**
+  (but for the one fact of [S-20901], and the stand-ins of a display unplugged, [S-5560]). A taskbar or dock that hides and comes back moves
+  nothing: the least area seen while a display shows the view is kept ([S-19100]). What was scaled before a display's metrics settled ([S-854]) is
   scaled again on the real ones before anything is settled or written (until then the first change stored widgets moved off a taskbar
   the first metrics did not know). Tests `ScaledArrangementsTests.S20896_`, `.S20891_`.
+- **[S-20901]** **The one thing a show may store: the visible area of a view that does not know it.** A ready-made view and a file with no
+  `area` count their whole grid as visible until a settled display of their own grid shows them; that display's visible area is then
+  stored, once, and no box changes (`ScaledArrangements.Learn`). Where a widget would be out of reach behind the taskbar there (an icon not whole, any
+  other without its visible minimum, [S-6608]) the area reaches as far as that widget, so the display shows it scaled in. A display of
+  another grid teaches nothing, an undo forgets nothing. An edit that puts the design on another screen's grid takes that screen's area
+  with it. Tests `ScaledArrangementsTests.S20901_`.
 - **[S-20897]** **An undo puts back the arrangement with its grid** ([S-19612]): an edit on a finer screen that moved the design to that grid is taken back whole. Tests
   `ArrangementUndoTests.S20897_`.
 - **[S-20898]** **To look at it**: `Themia.exe --render scaled <outDir> [--displays WxH,..]` (Debug, `ScaledRender`) draws Home, Work and a sample desktop as
@@ -14478,9 +14484,9 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   anchor's grid spot inside the inset area ([S-11888]), **pushed down its column (or along its row) past the icons
   in the way**, the way the first one in the way says, as long as no widget is in the way; else **the nearest free
   spot** ([S-11876]). Never on a widget, never across the screen while a near spot is free. **The settle pass**
-  (`DesktopGrid.Settle` through `DesktopDisplays.Plan`, at start on settled metrics [S-854], on a display or
-  work-area change, after an icon-size change): an icon is valid when its rect is the icon's box ([S-11875]),
-  whole inside the work area on the grid ([S-19624]), and overlaps no icon before it in reading order; **valid icons
+  (`DesktopGrid.Settle` through `DesktopDisplays.Plan`, at start on settled metrics [S-854], after a read of the desktop and
+  after an icon-size change; on the screen the view was made on, so no display or taskbar that changes moves a stored icon, [S-20896]): an icon is valid when its rect is the icon's box ([S-11875]),
+  whole inside the view's visible area on the grid ([S-19624]), and overlaps no icon before it in reading order; **valid icons
   are never written** (an icon the user dropped on a widget or against the edge stays); an icon off the grid is judged
   at its nearest cell and goes there when it is valid there ([S-19624], once, logged as any icon the settle moves; until
   2026-12-16 an icon off the grid stayed, the owner's three Home icons at 39.33, 119.33 and 199.33 DIPs among them); the rest (another box, a stored size of an

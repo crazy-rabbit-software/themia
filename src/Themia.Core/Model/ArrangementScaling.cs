@@ -28,7 +28,7 @@ public static class ArrangementScaling
     /// <summary>
     /// [S-20891] Lay <paramref name="target"/> as <paramref name="design"/> stands on <paramref name="on"/>: a placement of every
     /// widget of the design in its drawing order (the target's own of a widget where it has one, so a card showing it keeps
-    /// it), each on whole cells of that screen; on a screen of the design's own grid its very boxes.
+    /// it), each on whole cells of that screen; on a screen of the design's own grid and visible area its very boxes.
     /// <paramref name="shows"/>: which items a searched fence shows (<see cref="DesktopFences.Lay"/>).
     /// </summary>
     public static void Derive(Arrangement design, Arrangement target, ScaleTarget on, Func<string, string, bool>? shows = null)
@@ -44,7 +44,8 @@ public static class ArrangementScaling
         var placed = design.Widgets.Select(w => had.TryGetValue(w.Widget, out var kept) ? kept : new WidgetInstance(w.Widget)).ToList();
         target.MadeOn(on.Screen.Grid, on.Screen.Area);
         target.Hold(placed);
-        if (on.Screen.Grid == design.Grid)
+        var from = new ScaleScreen(design.Grid, design.Area);
+        if (on.Screen == from)
         {
             for (var i = 0; i < placed.Count; i++)
             {
@@ -54,7 +55,6 @@ public static class ArrangementScaling
             return;
         }
 
-        var from = new ScaleScreen(design.Grid, design.Area);
         var held = HeldIcons(design);
         var free = Enumerable.Range(0, placed.Count).Where(i => !held.Contains(design.Widgets[i])).ToList();
         var items = free.Select(i => Item(design.Widgets[i], design.Grid, on)).ToList();
@@ -181,7 +181,7 @@ public static class ArrangementScaling
         (Arrangement Made, CellBox[] Cells, CellBox[] Got, (int Off, int Others) Cost) Try(CellBox[] cells)
         {
             var arrangement = new Arrangement(shown.View);
-            arrangement.MadeOn(design.Grid, design.Area);
+            arrangement.MadeOn(design.Grid, design.KnownArea);
             var touched = new HashSet<int>(edited);
             arrangement.Hold(widgets.Select((w, i) => new WidgetInstance(w.Widget) { Rect = touched.Contains(i) ? design.Grid.Frac(cells[i]) : had[w.Widget].Rect }));
             _ = DesktopFences.Lay(arrangement, new ScaleScreen(arrangement.Grid, arrangement.Area).Metrics); // ignore: whether an icon of a fence moved
@@ -250,7 +250,20 @@ public static class ArrangementScaling
             }
         }
 
-        return best.Made;
+        // [S-11887] Never an icon on an icon in the design: the nearest free cells there instead.
+        var clear = (CellBox[])best.Cells.Clone();
+        foreach (var i in free.Where(i => Icon(i) && Enumerable.Range(0, now.Length).Any(j => Icon(j) && !held.Contains(widgets[j]) && !edited.Contains(j) && made[j] is { } other && clear[i].Overlaps(other) && !now[i].Overlaps(now[j]))))
+        {
+            var screen = ArrangementScreens.Own(design);
+            var taken = Occupancy.Of([.. Enumerable.Range(0, now.Length).Where(j => j != i && !held.Contains(widgets[j])).Select(j => design.Grid.Frac(edited.Contains(j) ? clear[j] : made[j]!.Value))], screen);
+            var at = design.Grid.Frac(clear[i]);
+            if (DesktopGrid.NearestFree((at.W, at.H), at.X, at.Y, taken, screen) is { } spot)
+            {
+                clear[i] = GridBoxes.Cells(spot, design.Grid).Box;
+            }
+        }
+
+        return clear.SequenceEqual(best.Cells) ? best.Made : Try(clear).Made;
 
         // The scaled place of a widget, its design size kept where it was moved whole.
         static (int At, int Size) Plain(int at, int size, int? made, bool whole, int there, int design)
@@ -313,7 +326,7 @@ public static class ArrangementScaling
 
     private static void Take(Arrangement design, Arrangement made)
     {
-        design.MadeOn(made.Grid, made.Area);
+        design.MadeOn(made.Grid, made.KnownArea);
         Boxes(design, made);
     }
 
@@ -470,7 +483,7 @@ public static class ArrangementScaling
         }
 
         var was = GridBoxes.Cells(widget.Rect, from.Grid).Box;
-        var scaled = from.Grid.Rows == on.Screen.Grid.Rows ? was.H : was.H * on.Screen.Area.Rows / (double)from.Area.Rows;
+        var scaled = from.Down == on.Screen.Down ? was.H : was.H * on.Screen.Area.Rows / (double)from.Area.Rows;
         var height = Math.Max(stands.H, GridSpace.Nearest(scaled));
         var foot = FenceCells.AtFoot(widget.Config);
         return stands with { Y = foot ? stands.Bottom - height : stands.Y, H = height };

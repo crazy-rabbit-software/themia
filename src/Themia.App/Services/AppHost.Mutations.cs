@@ -339,30 +339,16 @@ internal sealed partial class AppHost
     private (Arrangement Arrangement, ScreenMetrics Screen) WorkedOn(ViewState view)
     {
         var showing = SurfacesNow().Where(s => s.Writable && string.Equals(s.ViewId, view.Id, StringComparison.Ordinal)).ToList();
-        var on = showing.Count == 0 || showing.Exists(s => s.Grid == view.Design.Grid) ? view.Design : ShownArrangement(view, showing[0]);
+        var on = showing.Count == 0 || showing.Exists(s => ReferenceEquals(ShownArrangement(view, s), view.Design)) ? view.Design : ShownArrangement(view, showing[0]);
         return (on, ArrangementMetricsOf(on).Screen);
     }
 
     /// <summary>
     /// [S-20891] Every scaled arrangement derived again from its view's design, in place (the cards showing it keep their
     /// placements, at new boxes), on the metrics of a display that shows it; one no display shows any more is dropped. Whether a
-    /// widget stands elsewhere for it.
+    /// widget stands elsewhere for it or a display shows another arrangement.
     /// </summary>
-    private bool RefreshScaled() => _scaled.Refresh(State, ScaledMetrics);
-
-    /// <summary>[S-20891] The metrics of the first live display that shows <paramref name="scaled"/>, or null.</summary>
-    private ArrangementMetrics? ScaledMetrics(Arrangement scaled)
-    {
-        foreach (var window in _windows)
-        {
-            if (Shows(window, scaled) && window.Surface is var surface)
-            {
-                return new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled);
-            }
-        }
-
-        return null;
-    }
+    private bool RefreshScaled() => _scaled.Refresh(State, SurfacesNow());
 
     /// <summary>[S-20895] Debug: every scaled arrangement's boxes before a change, for <see cref="GuardScaled"/>; empty in Release.</summary>
     private IReadOnlyList<(Arrangement Scaled, FracRect[] Boxes)> ScaledMarks()
@@ -450,10 +436,10 @@ internal sealed partial class AppHost
         }
 
         // [S-13040] A fence is laid on its display's icon grid at the real metrics (a start, another resolution or scale);
-        // [S-855] a widget a change of the work area would hide behind a taskbar moves clear of it; [S-11892] a card off its
-        // display's grid lines is put on them.
+        // [S-20901] a view that does not know its visible area learns it from the first display of its grid, no box changing;
+        // [S-11892] a card off its display's grid lines is put on them. [S-20896] A taskbar that came or went writes nothing.
         if (State.Views.Exists(v => v.Widgets.Any(w => w.Config is IHoldsDesktopItems))
-            || WorkAreaSettle.Waits(State, SurfacesNow()) || GridSettle.Waits(State, SurfacesNow()))
+            || ScaledArrangements.Learns(State, SurfacesNow()) || GridSettle.Waits(State, SurfacesNow()))
         {
             Mutate(_ => { }, undo: null);
         }

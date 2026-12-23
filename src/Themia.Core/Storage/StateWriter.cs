@@ -205,7 +205,7 @@ public sealed class StateWriter
 
             view.Rest();
             view.Arrange(widgets);
-            view.Design.MadeOn(wasView.Design.Grid, wasView.Design.Area);
+            view.Design.MadeOn(wasView.Design.Grid, wasView.Design.KnownArea);
             plans.Add(new PlacementPlan(view, [.. wasView.Design.Widgets.Select(w => (taken[w.Widget], w.Rect))]));
             views.Add(view);
         }

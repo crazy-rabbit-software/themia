@@ -60,17 +60,6 @@ public static class WorkAreaSettle
         return moved;
     }
 
-    /// <summary>[S-855] Whether <see cref="Apply"/> would move a widget.</summary>
-    public static bool Waits(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
-    {
-        ArgumentNullException.ThrowIfNull(state);
-        return Shown(state, surfaces).Any(shown =>
-        {
-            IReadOnlyList<FracRect> rects = [.. shown.Layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect)];
-            return !ReferenceEquals(Settle(rects, shown.Screen), rects);
-        });
-    }
-
     /// <summary>
     /// [S-855] The arrangement each view is worked on (<see cref="ViewState.Arrangement"/>) where a surface shows it as it is
     /// (<see cref="ArrangementScreens.Shows"/>), with the screen of the first such surface as every one showing it shares it

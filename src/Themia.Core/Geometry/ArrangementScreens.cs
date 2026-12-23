@@ -32,13 +32,14 @@ public static class ArrangementScreens
     public static ArrangementMetrics Unshown(Arrangement layout) => new(Own(layout), 1, Settled: true);
 
     /// <summary>
-    /// [S-20891] Whether <paramref name="surface"/> shows <paramref name="layout"/> as it is: the surface shows its view and is
-    /// of its grid (<see cref="SurfaceMetrics.Grid"/>). On a display of another grid it is shown scaled.
+    /// [S-20891] Whether <paramref name="surface"/> shows <paramref name="layout"/> as it is: the surface shows its view, is of
+    /// its grid (<see cref="SurfaceMetrics.Grid"/>) and has all of its area visible. On any other display it is shown scaled.
     /// </summary>
     public static bool Shows(SurfaceMetrics surface, Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
-        return string.Equals(surface.ViewId, layout.View.Id, StringComparison.Ordinal) && surface.Grid == layout.Grid;
+        return string.Equals(surface.ViewId, layout.View.Id, StringComparison.Ordinal) && surface.Grid == layout.Grid
+            && (layout.KnownArea is null || (ScaleScreen.Of(surface.Screen).Area is var area && area.Cols >= layout.Area.Cols && area.Rows >= layout.Area.Rows));
     }
 
     /// <summary>
