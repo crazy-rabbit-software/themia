@@ -6634,6 +6634,8 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
 - **[S-21516]** **Rows under the strip** are facts ([S-21003]) or the kind's own table: whole ones, facts never a single one and with a caption over
   them once three fit, a table from its heading and one row, in the place of the strip it says again where it has the room; from 560 wide
   in a column of their own.
+- **[S-21550]** **A timer's time in the smallest boxes** (`ShortSpan`): alone in a box 20 wide "5′" (whole minutes begun), "1h" from an hour, "42″" under a
+  minute; in one 40 wide "5:47", from an hour "1:02h", the seconds gone. Tests `ShortSpanTests`.
 
 ### What the calendar and meeting cards share (SCHEDULE)
 
