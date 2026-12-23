@@ -17915,6 +17915,8 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   the host to every `IHeaded` kind; `SharedSettings.HeadPlacement`, `HeadRollUp`, `HeadPeek`): **Title bar** (Top, Bottom, Hidden; never "Header",
   a widget's name), **Roll up on click** (greyed while hidden: "The title bar is hidden.") and, while that is on, **Open on hover**. Tests `HeadedConfigTests.S20293_`, `RollUpsTests.S20293_`, `SharedSettingsTests.S11752_`, `S11753_`.
 - **[S-20294]** **The status** (problem glyph, ring) stands in the head; with it hidden, at the list's top end as in a list without one.
+  In the head it is centred on the search icon in every kind, on the arrows' line (7.33 to 23.33 of a head of 30), whether the kind's view
+  owns the card's top edge or lifts its head onto it. Before, a lifted head's mark (every kind but Notes) stood 4.67 lower, on the underline.
 - **[S-20295]** **A search is the kind's choice** (owner, 2026-12-22: "not all of the headers have to implement search"):
   `Head.Searchable = false` and there is no icon, no Search in the menu and no gap for it; the last part ends the row. Tests `HeadGuardTests.S20295_`.
 - **[S-20300]** **A list with no name of its own** (`HeadFrame.Titled`) is titled with its kind's label, or what its source calls

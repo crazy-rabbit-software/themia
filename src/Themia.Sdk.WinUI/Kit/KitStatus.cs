@@ -147,7 +147,10 @@ public sealed partial class KitStatus : StackPanel
         var box = end.TransformToVisual(view).TransformBounds(new Windows.Foundation.Rect(0, 0, end.ActualWidth, end.ActualHeight));
         var slot = Microsoft.UI.Xaml.Controls.Primitives.LayoutInformation.GetLayoutSlot(this);
         var right = Math.Max(FamilySpace.Inset, slot.Right - box.Left + FamilySpace.S2);
-        var top = Math.Max(0, box.Top - slot.Top + ((box.Height - ActualHeight) / 2));
+
+        // Over the view's top where the end stands there: a head (or a list) on the card's top edge is lifted by the inset the
+        // card gives the view (ListEdge), so the top is negative; held at 0 the mark stood under the middle of the row.
+        var top = box.Top - slot.Top + ((box.Height - ActualHeight) / 2);
         if (Math.Abs(Margin.Right - right) > LayoutMath.Tolerance || Math.Abs(Margin.Top - top) > LayoutMath.Tolerance)
         {
             Margin = Margin with { Top = top, Right = right };
