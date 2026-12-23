@@ -17310,6 +17310,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
   the last on the right inset. Numbers, dates and phone numbers stand right with their titles. The name is Body, every other cell Caption on
   its base line, a reading Body with its bar 40 before it.
 - **[S-21609]** **A heading in a list is 30 tall** in every item size (`KitPlanner.Heading`, `KitHeights`), whole cells, the items after it touching it.
+- **[S-21610]** **From where a card is a list** (`HeadForms.IsList`): 160 wide and 100 tall, or 110 wide and 200 tall. A smaller one is the kind's own
+  small face over the whole card (`HeadFrame.SmallFace`) in place of the title bar and the items; a message, a rolled-up widget, an open search and
+  a rename win over it.
 - **[S-21612]** **A context before the end** (`ItemLines.Before`: "Contoso Chat · 3m"): on line 1 from 240 wide, whole or not at all, gone where the
   name would keep less than 96, and in a card of 600 and more where the item says it under its name. The end is never cut for it.
 - **[S-21613]** **A reading's arrow** (`ItemEnd.Arrow`) stands before its figure, secondary; one whose way is not known yet takes no room.

@@ -60,6 +60,17 @@ public sealed class HeadFormsTests
         }
     }
 
+    [Theory]
+    [InlineData(160, 100, true)]
+    [InlineData(150, 100, false)]
+    [InlineData(150, 200, true)]
+    [InlineData(110, 200, true)]
+    [InlineData(110, 190, false)]
+    [InlineData(100, 400, false)]
+    [InlineData(600, 90, false)]
+    public void S21610_a_card_is_a_list_from_160_by_100_or_110_by_200(double width, double height, bool list)
+        => Assert.Equal(list, HeadForms.IsList(width, height));
+
     /// <summary>A body with small forms of its own (the forecast's curve) is drawn at every size, the bar only over its real form.</summary>
     [Theory]
     [InlineData(300, 196, HeadForm.Bar)]

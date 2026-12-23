@@ -55,6 +55,29 @@ public sealed partial class HeadFrame
     }
 
     /// <summary>
+    /// [S-21610] The kind's <paramref name="face"/> for a small card: where <paramref name="takes"/> says so of the card's size, it stands over the whole
+    /// card in place of the head, the block and the body, with insets of its own. A message, a rolled-up widget, an open search and a rename win over it.
+    /// A kind with one never shows the frame's own headline, and where its face does not stand its title bar and its body do.
+    /// </summary>
+    public void SmallFace(FrameworkElement face, Func<SizeDip, bool> takes)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        ArgumentNullException.ThrowIfNull(takes);
+        if (_small is not null)
+        {
+            Children.Remove(_small);
+        }
+
+        (_small, _takes) = (face, takes);
+        SetRowSpan(face, 2);
+        Children.Add(face);
+        Refit();
+    }
+
+    private FrameworkElement? _small;
+    private Func<SizeDip, bool>? _takes;
+
+    /// <summary>
     /// [S-20793] The kind's own headline (the next meeting, today's temperature), read as the overview is told; null, or null
     /// from it: the title with the overview's number.
     /// </summary>
@@ -110,12 +133,15 @@ public sealed partial class HeadFrame
     private void Fit()
     {
         var keeps = !_card.IsMeasured || _up || _opening is not null || _config.RolledUp || Head.Searching || Head.Renaming;
-        _form = keeps ? HeadForm.Bar : HeadForms.Fit(
-            _card.Width,
-            CardHeight,
-            HeadLayout.Height(_card.Grid(Raster), _place),
-            Head.TitleRoom,
-            _messages.Count > 0 && !_always ? HeadForms.Message : _least?.Invoke() ?? AnyBody);
+        _form = keeps ? HeadForm.Bar
+            : _takes is { } takes && _messages.Count == 0
+            ? takes(new SizeDip(_card.Width, CardHeight)) ? HeadForm.Headline : _place == HeadPlace.Hidden ? HeadForm.Body : HeadForm.Bar
+            : HeadForms.Fit(
+                _card.Width,
+                CardHeight,
+                HeadLayout.Height(_card.Grid(Raster), _place),
+                Head.TitleRoom,
+                _messages.Count > 0 && !_always ? HeadForms.Message : _least?.Invoke() ?? AnyBody);
         Head.Mute = _messages.Count > 0;
         FitBlock();
         Stand();
@@ -150,7 +176,7 @@ public sealed partial class HeadFrame
     {
         var was = (Head.Visibility, Body.Visibility, _alone);
         var bar = _place != HeadPlace.Hidden && _form == HeadForm.Bar;
-        _alone = _form == HeadForm.Headline && _host is not null && _messages.Count == 0;
+        _alone = _form == HeadForm.Headline && (_small ?? (object?)_host) is not null && _messages.Count == 0;
         Show(Head, bar);
         Show(Body, !_alone && !_roll.BodyHidden);
         if (_block is { } block)
@@ -158,7 +184,7 @@ public sealed partial class HeadFrame
             Show(block, _blockRoom > 0 && Body.Visibility == Visibility.Visible);
         }
 
-        if (_alone)
+        if (_alone && _small is null)
         {
             BuildHeadline();
             DrawHeadline();
@@ -167,7 +193,12 @@ public sealed partial class HeadFrame
 
         if (_face is { } face)
         {
-            Show(face, _alone);
+            Show(face, _alone && _small is null);
+        }
+
+        if (_small is { } small)
+        {
+            Show(small, _alone);
         }
 
         GiveStatus();
