@@ -42,6 +42,7 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 
 ### Changed
 
+- Mail, Meetings and Notifications as a Grid show their entries as icons the size of desktop icons, with Item style and Item size on the Layout tab, as Contacts does.
 - Mail, contacts, tasks, calendars and meetings share one way to choose accounts, and show all of them unless you pick some.
 - The General settings are in tabs: General, Updates, Themia Pro, Data, Versions and About. Nothing is folded away, and texts that only explained are gone.
 - Support and Privacy policy are entries of their own under About.

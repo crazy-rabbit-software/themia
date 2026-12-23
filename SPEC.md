@@ -17156,8 +17156,8 @@ view (current bluetooth))". The device items below became the item base; their r
   `ItemBaseTests.S17740_`.
 - **[S-17741]** **A card is one size on the base, a column one width** (WR-19, owner, 2026-12-08: "a lot of the widgets that
   have the same underlying kind have a different size in the preview you just gave me, this should not be"; WR-6): every kind
-  on the base's cells (the devices, the network adapters, Bluetooth, the meetings, the contacts, mail, notifications) lays its
-  grid's tiles 110 × 100 (`TileLayout`, [S-18646]) whatever parts it draws: every item of one list the same size (its row
+  on the base's cells whose grid stands tiles lays them 110 × 100 (`TileLayout`, [S-18646]) whatever parts it draws (a Grid of
+  desktop icon cells stands the icon's cell instead, [S-19900], WR-116: the contacts, mail, the meetings and the notifications among them): every item of one list the same size (its row
   list's 80 × 240 columns went with the column item, 2026-12-09, WR-40). A kind with its own column or card (`ItemCells`,
   the forecast's 60 and 96) keeps its parts' measures. A grid keeps its whole cells with the room past them at the right, never stretched (owner, 2026-11-23,
   of the item base's Grid: "Fixed, gap at right"). Tests `ItemBaseTests.S17741_`.
