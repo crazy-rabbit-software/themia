@@ -24,14 +24,8 @@ public sealed class CalendarSizingTests
     private static WidgetSizing Of(CalendarKindConfig config) => KindOf(config).Sizing(config);
 
     [Fact]
-    public void S11540_S14500_S17796_the_agenda_is_six_rows_of_its_lines_new_and_every_cell_from_its_first_item_up()
-    {
-        var config = new CalendarAgendaConfig();
-        Assert.Equal(new SizeDip(300, 30 + (6 * 30)), Of(config).Natural);
-
-        // [S-17796] Its least is its first item in view: the day's heading and one event's row (at 30 only the heading showed).
-        Assert.Equal(30 + (6 * 40), Of(new CalendarAgendaConfig { Lines = 2 }).Natural.Height);
-    }
+    public void S21895_the_agenda_is_300_by_240_new()
+        => Assert.Equal(new SizeDip(300, 240), Of(new CalendarAgendaConfig()).Natural);
 
     [Fact]
     public void S11540_the_agenda_plans_one_column_of_its_lines_at_every_width()
@@ -87,56 +81,6 @@ public sealed class CalendarSizingTests
     }
 
     [Fact]
-    public void S11543_S14502_a_day_is_its_band_line_over_its_hours_and_its_hours_what_the_card_holds()
-    {
-        // A new one's eight hours at their optimal (30) under its band row; [S-14810] [S-15671] the hours shown after are every
-        // whole one its timeline holds, 1..24 (a day's).
-        var config = new CalendarDayConfig { Style = DayStyle.Timeline };
-        // [S-20230] Under the head (30).
-        Assert.Equal(30 + 30 + (8 * 30), Of(config).Natural.Height); // [S-15789] the band's row an hour's size
-        var grid = Themia.Core.Widgets.ItemGrid.Default();
-        Assert.Equal((1, 8, 9, 24), (CalendarSizing.HoursIn(10, grid), CalendarSizing.HoursIn(240, grid), CalendarSizing.HoursIn(270, grid), CalendarSizing.HoursIn(2000, grid)));
-        Assert.Equal(8, CalendarSizing.HoursIn(269, grid)); // [S-20822] whole hours only
-        Assert.Equal(new DayBandFit(0, 0, false), CalendarSizing.DayBand(0));
-        Assert.Equal(new DayBandFit(1, CalendarFit.DayBar, true), CalendarSizing.DayBand(3));
-    }
-
-    [Fact]
-    public void S15671_S20822_the_days_hours_are_whole_rows_alike_sharing_the_room_from_the_band_row_to_the_foot()
-    {
-        var grid = Themia.Core.Widgets.ItemGrid.Default();
-
-        // [S-15789] The band's row on the card's top edge: an hour's one size (30), its line centred in it; none without an item.
-        Assert.Equal(30, CalendarSizing.DayBandRow(CalendarSizing.DayBand(1), grid));
-        Assert.Equal(30, CalendarSizing.DayBandRow(CalendarSizing.DayBand(2), grid));
-        Assert.Equal(0, CalendarSizing.DayBandRow(CalendarSizing.DayBand(0), grid));
-
-        // 162 tall under its band row of 30: four rows share the 132, the last to the foot.
-        var hours = CalendarSizing.DayHours(162 - 30, grid);
-        Assert.Equal((33.0, 4), (hours.Pitch, hours.Shown));
-        Assert.Equal(132, hours.Start(3) + hours.Height(3), 6);
-
-        // Exactly whole: rows of 30; shorter: at least one; taller than a day: 24 sharing it.
-        Assert.Equal((30.0, 4), (CalendarSizing.DayHours(120, grid).Pitch, CalendarSizing.DayHours(120, grid).Shown));
-        Assert.Equal(1, CalendarSizing.DayHours(50, grid).Shown);
-        Assert.Equal(1, CalendarSizing.DayHours(0, grid).Shown);
-        Assert.Equal(24, CalendarSizing.DayHours(900, grid).Shown);
-        Assert.Equal(1, CalendarSizing.DayHours(double.NaN, grid).Shown);
-    }
-
-    [Fact]
-    public void S11543_the_hours_are_the_counts_around_the_focus_or_the_wanted_day_grown_evenly()
-    {
-        // [S-14810] Every hour at its one fixed size, whatever the timeline's height.
-        var focused = CalendarFit.HoursOf(4, 30, earliestHour: 9, latestHour: 17, focusHour: 14);
-        Assert.Equal((13, 4, 30.0), (focused.First, focused.Count, focused.HourHeight));
-
-        var whole = CalendarFit.HoursOf(16, 30, 9, 17, 14);
-        Assert.Equal((6, 16), (whole.First, whole.Count));
-        Assert.True(whole.End <= 24);
-    }
-
-    [Fact]
     public void S11544_S14500_a_month_of_dots_is_six_weeks_of_three_cells()
     {
         // The head (30), the weekday line (20), six weeks of three cells; every cell from there.
@@ -188,49 +132,14 @@ public sealed class CalendarSizingTests
     }
 
     [Fact]
-    public void S11546_S17685_S17793_the_weeks_columns_are_its_seven_days_96_a_column_new_and_the_hours_follow_the_card()
-    {
-        var sizing = Of(new CalendarWeekConfig());
-
-        // [S-17793] The hour labels' column at the left, the days to the card's right edge (no inset there), the hours from a
-        // grid line (90: the head, the days' heads, the band) at 30 each to the card's foot (no inset under them).
-        Assert.Equal(FamilySpace.Inset + CalendarSizing.HourLabels + (7 * 96), sizing.Natural.Width);
-        Assert.Equal(60, CalendarSizing.WeekHoursOver);
-        Assert.Equal(90 + (CalendarSizing.WeekNaturalHours * 30), sizing.Natural.Height);
-
-    }
-
-    [Fact]
-    public void S17793_S20822_the_weeks_hours_run_to_the_foot_whole()
-    {
-        // 480 beside the head: the hours from 60 to the foot, 420, are fourteen whole rows; 490 shares its 430 among them.
-        var grid = ItemGrid.Default();
-        Assert.Equal(14, CalendarSizing.DayHours(480 - CalendarSizing.WeekHoursOver, grid).Shown);
-        Assert.Equal(14, CalendarSizing.DayHours(490 - CalendarSizing.WeekHoursOver, grid).Shown);
-        Assert.Equal(15, CalendarSizing.DayHours(510 - CalendarSizing.WeekHoursOver, grid).Shown);
-    }
-
-    [Fact]
-    public void S17686_the_days_list_is_its_rows_under_the_head()
-    {
-        var config = new CalendarDayConfig();
-        Assert.Equal(DayStyle.List, config.Style);
-        var sizing = Of(config);
-        Assert.Equal(new SizeDip(300, HeadLayout.NaturalBand + (5 * 30)), sizing.Natural);
-        Assert.Empty(config.ShownSettings);
-        Assert.Empty(new CalendarDayConfig { Style = DayStyle.Timeline }.ShownSettings);
-    }
-
-    [Fact]
     public void S20230_every_kind_the_agenda_too_counts_the_head_over_its_content()
     {
         // The head base's band from the card's top edge (30 on the default grid; the period's line before it took 40).
         Assert.Equal(30, HeadLayout.NaturalBand);
         Assert.Equal(30 + CalendarSizing.MonthOver + (6 * 30), Of(new CalendarWidgetConfig()).Natural.Height);
         Assert.Equal(30 + CalendarSizing.StripBand(ItemGrid.Default()) + (3 * 30), Of(new CalendarStripConfig()).Natural.Height);
-        Assert.Equal(30 + 30 + (8 * 30), Of(new CalendarDayConfig { Style = DayStyle.Timeline }).Natural.Height); // [S-15789]
         Assert.Equal(30 + (3 * CalendarSizing.YearCell(CalendarSizing.Year(false)).Height), Of(new CalendarYearConfig()).Natural.Height);
-        Assert.Equal(30 + (6 * 30d), Of(new CalendarAgendaConfig()).Natural.Height);
+        Assert.Equal(new SizeDip(300, 240), Of(new CalendarAgendaConfig()).Natural);
     }
 
     [Fact]
@@ -244,7 +153,6 @@ public sealed class CalendarSizingTests
         Assert.Equal(WeekFirstDay.Today, copy.WeekFrom);
         Assert.Equal(WeekFirstDay.Today, ((CalendarWeekConfig)new CalendarWeekConfig { WeekFrom = WeekFirstDay.Today }.Clone()).WeekFrom);
         Assert.Equal(MonthStyle.Events, ((CalendarWidgetConfig)new CalendarWidgetConfig { Style = MonthStyle.Events }.Clone()).Style);
-        Assert.Equal(DayStyle.Timeline, ((CalendarDayConfig)new CalendarDayConfig { Style = DayStyle.Timeline }.Clone()).Style);
         Assert.True(((CalendarYearConfig)new CalendarYearConfig { HiddenParts = [] }.Clone()).DrawsNumbers);
     }
 

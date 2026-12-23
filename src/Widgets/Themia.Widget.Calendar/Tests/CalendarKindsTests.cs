@@ -86,12 +86,19 @@ public sealed class CalendarKindsTests
     }
 
     [Fact]
-    public void S19201_the_week_offers_no_style_its_columns_are_the_week()
+    public void S21890_the_week_is_its_tracks_or_its_hours_and_the_day_has_one_look()
     {
-        Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarWeekConfig)));
+        var module = new CalendarWeekModule().Descriptor;
+        Assert.Equal(WeekStyle.Tracks, new CalendarWeekConfig().Style);
+        var week = new CalendarWeekConfig { Style = WeekStyle.Hours };
+        Assert.Equal(WeekStyle.Hours, Assert.IsType<CalendarWeekConfig>(week.Clone()).Style);
+        Assert.Equal([CalendarSetting.WeekFrom], week.ShownSettings);
+        Assert.Equal((new Themia.Sdk.SizeDip(300, 230), new Themia.Sdk.SizeDip(770, 430)), (module.Sizing(new CalendarWeekConfig()).Natural, module.Sizing(week).Natural));
         Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarStripConfig)));
-        Assert.Equal([CalendarSetting.WeekFrom], new CalendarWeekConfig().ShownSettings);
-        Assert.Equal(CalendarSizing.Sizing(new CalendarWeekConfig()).Natural, new CalendarWeekModule().Descriptor.Sizing(new CalendarWeekConfig()).Natural);
+
+        var day = new CalendarDayModule().Descriptor;
+        Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarDayConfig)));
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 340), day.Sizing(new CalendarDayConfig()).Natural);
     }
 
     [Fact]

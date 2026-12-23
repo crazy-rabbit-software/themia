@@ -70,16 +70,20 @@ public sealed class CalendarHostTests
     }
 
     [Fact]
-    public void S19201_a_stored_week_style_is_dropped_and_a_strip_week_becomes_the_columns()
+    public void S21890_S21884_a_saved_week_is_its_tracks_and_a_saved_day_has_its_one_look()
     {
-        // [S-19201] No migration (unreleased): the week has no style, so a stored one is an unknown key, dropped loudly.
-        var parsed = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","style":"strip","weekFrom":"today","weekRows":5}""").ToJsonString());
+        var parsed = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","weekFrom":"today"}""").ToJsonString());
+        Assert.Equal((WeekStyle.Tracks, WeekFirstDay.Today), (ConfigOf<CalendarWeekConfig>(parsed, Week).Style, ConfigOf<CalendarWeekConfig>(parsed, Week).WeekFrom));
 
-        Assert.Equal(ParseRefusal.None, parsed.Refusal);
-        var week = ConfigOf<CalendarWeekConfig>(parsed, Week);
-        Assert.Equal(WeekFirstDay.Today, week.WeekFrom);
-        Assert.Contains(parsed.Repairs, r => r.Contains("unknown config key 'style'", StringComparison.Ordinal));
-        Assert.Contains(parsed.Repairs, r => r.Contains("unknown config key 'weekRows'", StringComparison.Ordinal));
+        var hours = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","style":"hours"}""").ToJsonString());
+        Assert.Equal(WeekStyle.Hours, ConfigOf<CalendarWeekConfig>(hours, Week).Style);
+
+        // A day saved as a list or as a timeline: the key is dropped, said in the log.
+        var kind = new WidgetId("calendarDay");
+        var day = StateDocument.Parse(StateWith(kind, """{"kind":"calendarDay","style":"list","showBirthdays":false}""").ToJsonString());
+        Assert.Equal(ParseRefusal.None, day.Refusal);
+        Assert.False(ConfigOf<CalendarDayConfig>(day, kind).ShowBirthdays);
+        Assert.Contains(day.Repairs, r => r.Contains("unknown config key 'style'", StringComparison.Ordinal));
     }
 
     [Fact]

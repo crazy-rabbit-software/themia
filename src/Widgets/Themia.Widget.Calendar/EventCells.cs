@@ -117,23 +117,6 @@ public static class EventCells
         return next >= 0 && items.Count > held && (always || next >= held) ? [.. items.Where(i => !Over(i, now))] : items;
     }
 
-    /// <summary>
-    /// [S-20839] An agenda's first page in columns <paramref name="height"/> tall, <paramref name="columns"/> of them, its rows and its
-    /// days' headings <paramref name="row"/> each, as the kit's list lays it.
-    /// </summary>
-    public static IReadOnlyList<(DateOnly Day, DayItem Item)> Page(IReadOnlyList<(DateOnly Day, DayItem Item)> items, double height, double heading, double row, int columns)
-    {
-        ArgumentNullException.ThrowIfNull(items);
-        var keys = items.Select(i => i.Day.ToString("O", System.Globalization.CultureInfo.InvariantCulture)).ToList();
-        var at = 0;
-        for (var c = 0; c < Math.Max(1, columns) && at < items.Count; c++)
-        {
-            at += KitPages.Fit(keys, at, height, heading, row, firstHeading: true);
-        }
-
-        return [.. items.Take(at)];
-    }
-
     /// <summary>[S-20839] The columns a list of events stands in: a row 280 wide says its name and its time next to it; three at most.</summary>
     public static int Columns(double width) => Math.Clamp((int)Math.Floor((width + LayoutMath.Tolerance) / ColumnWidth), 1, 3);
 

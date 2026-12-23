@@ -420,6 +420,7 @@
           "scale": 1,
           "config": {
             "kind": "calendarWeek",
+            "style": "tracks",
             "weekFrom": "week",
             "accountIds": [
               "google:1234"
@@ -452,6 +453,7 @@
           "scale": 1,
           "config": {
             "kind": "calendarWeek",
+            "style": "tracks",
             "weekFrom": "week",
             "accountIds": [],
             "calendars": {},

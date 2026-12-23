@@ -70,7 +70,7 @@ public sealed class CalendarModule : CalendarKindModule
     };
 }
 
-/// <summary>[S-17685] [S-19201] The week (kind <c>calendarWeek</c>): its seven days as columns over the hours.</summary>
+/// <summary>[S-17685] [S-19201] The week (kind <c>calendarWeek</c>): its seven days, a track each or as columns over the hours.</summary>
 public sealed class CalendarWeekModule : CalendarKindModule
 {
     public override WidgetDescriptor Descriptor { get; } = new()
@@ -112,7 +112,7 @@ public sealed class CalendarStripModule : CalendarKindModule
     };
 }
 
-/// <summary>[S-17686] The day (kind <c>calendarDay</c>): one day's events as a list or on its hours.</summary>
+/// <summary>[S-17686] The day (kind <c>calendarDay</c>): what is left of one day, on its hours.</summary>
 public sealed class CalendarDayModule : CalendarKindModule
 {
     public override WidgetDescriptor Descriptor { get; } = new()

@@ -18,7 +18,7 @@ public sealed class CalendarFormsTests
     private static readonly CalendarKindConfig[] Kinds =
     [
         new CalendarWidgetConfig(), new CalendarWidgetConfig { Style = MonthStyle.Events }, new CalendarDayConfig(),
-        new CalendarDayConfig { Style = DayStyle.Timeline }, new CalendarWeekConfig(), new CalendarStripConfig(), new CalendarYearConfig(),
+        new CalendarWeekConfig(), new CalendarWeekConfig { Style = WeekStyle.Hours }, new CalendarStripConfig(), new CalendarYearConfig(),
         new CalendarAgendaConfig(),
     ];
 
@@ -35,7 +35,8 @@ public sealed class CalendarFormsTests
             var natural = CalendarSizing.Sizing(config).Natural;
             var shape = Of(config, natural.Width, natural.Height);
             Assert.Equal((CalendarForm.Headed, true, true), (shape.Form, shape.Arrows, shape.Search));
-            Assert.All(new[] { (20, 20), (80, 20), (20, 80), (60, 60) }, box => Assert.Equal(CalendarForm.Headline, Of(config, box.Item1, box.Item2).Form));
+            var least = CalendarForms.Boarded(config) ? CalendarForm.Bare : CalendarForm.Headline;
+            Assert.All(new[] { (20, 20), (80, 20), (20, 80), (60, 60) }, box => Assert.Equal(least, Of(config, box.Item1, box.Item2).Form));
         }
     }
 
@@ -70,9 +71,8 @@ public sealed class CalendarFormsTests
                         Assert.True(Rank(large.Form) >= Rank(small.Form), $"{config.GetType().Name} {length} with {other}: {small.Form} then {large.Form}");
                         Assert.True((large.Arrows || !small.Arrows) && (large.Search || !small.Search));
 
-                        // The week's strip and its hours, a list's cells and its rows: never back and forth.
-                        Assert.False(small.Face == CalendarFaceKind.Week && large.Face == CalendarFaceKind.Strip, $"{length} with {other}");
-                        Assert.False(small.Face is CalendarFaceKind.Rows or CalendarFaceKind.Hours && large.Face == CalendarFaceKind.Cells, $"{length} with {other}");
+                        // The agenda's small forms and its list: never back and forth.
+                        Assert.False(small.Face == CalendarFaceKind.Rows && large.Face == CalendarFaceKind.Board, $"{length} with {other}");
                     }
                 }
             }
@@ -92,17 +92,6 @@ public sealed class CalendarFormsTests
         var may = HeroFit.Ems(CalendarRules.Title(CalendarStyle.Month, new DateOnly(2026, 5, 1), Today, new CalendarPeriod(WeekStartDay.Sunday, 7, WeekFirstDay.Week), Locale.En)) * FamilyType.BodyStrong.FontSize;
         Assert.True(widest > may);
         Assert.Equal((true, true), CalendarForms.HeadButtons(200, widest));
-    }
-
-    [Fact]
-    public void S20824_a_week_is_its_strip_until_its_hours_hold_all_seven_days()
-    {
-        Assert.Equal(CalendarFaceKind.Week, Of(new CalendarWeekConfig(), 400, 400).Face);
-        Assert.All(new[] { (120, 240), (200, 160), (240, 180), (300, 200), (200, 800), (399, 800), (400, 200), (400, 269) }, box => Assert.Equal(CalendarFaceKind.Strip, Of(new CalendarWeekConfig(), box.Item1, box.Item2).Face));
-        for (var width = 400; width < 900; width++)
-        {
-            Assert.True(CalendarForms.WeekGutter(width) + (7 * CalendarForms.LeastDay) <= width + LayoutMath.Tolerance);
-        }
     }
 
     // ---- a day's cell ([S-20821]) -----------------------------------------------------------------------
@@ -270,32 +259,22 @@ public sealed class CalendarFormsTests
     private static HashSet<string> Said(CalendarKindConfig config, double width, double height)
     {
         var zone = TimeZoneInfo.Local;
-        IReadOnlyList<(DateOnly, IReadOnlyList<DayItem>)> days = config is CalendarAgendaConfig
-            ? CalendarRules.Agenda(Days, [], Today, Today.AddDays(13), zone, 50, Now)
-            : [(Today, CalendarRules.DayItems(Days, [], Today, zone))];
+        IReadOnlyList<(DateOnly, IReadOnlyList<DayItem>)> days = [(Today, CalendarRules.DayItems(Days, [], Today, zone))];
         var shape = Of(config, width, height);
         var room = height - (shape.Form == CalendarForm.Headed ? HeadLayout.NaturalBand : 0);
-        var strip = shape.Face == CalendarFaceKind.Strip;
-        if (strip && shape.Form > CalendarForm.Bare)
+        if (shape.Form > CalendarForm.Bare)
         {
             return [];
         }
 
         IEnumerable<DayItem> said;
-        if (shape.Face is CalendarFaceKind.Rows or CalendarFaceKind.Hours || (strip && CalendarForms.StripRows(config, width, height)))
+        if (CalendarForms.StripRows(config, width, height))
         {
-            said = CalendarShown.Listed(config, width, height, days, Today, Now).Select(i => i.Item);
-        }
-        else if (shape.Face == CalendarFaceKind.Week)
-        {
-            // The week's hours: today's among them, its all-day events in the band.
-            var hours = CalendarSizing.DayHours(room - CalendarSizing.WeekHoursOver, ItemGrid.Default());
-            var window = CalendarFit.HoursOf(hours.Shown, hours.Pitch, 9, 17, 11);
-            said = days[0].Item2.Where(i => i.Event!.AllDay || CalendarFit.Place(i.Event.Start, i.Event.End, Today, zone, window) is not null);
+            said = CalendarShown.Listed(config, width, height, days, Now).Select(i => i.Item);
         }
         else
         {
-            var under = strip ? room - CalendarSizing.StripIn(room, ItemGrid.Default()).Band : room;
+            var under = room - CalendarSizing.StripIn(room, ItemGrid.Default()).Band;
             var words = CalendarShown.Words(config, width, height, days, Today, Now, Locale.En);
             said = CalendarShown.Cells(width, under, words).Select(c => c.Words.Item);
         }
@@ -306,7 +285,7 @@ public sealed class CalendarFormsTests
     [Fact]
     public void S20839_an_event_a_card_says_is_still_there_wider_taller_and_both()
     {
-        CalendarKindConfig[] kinds = [new CalendarAgendaConfig(), new CalendarAgendaConfig { Lines = 2 }, new CalendarDayConfig(), new CalendarDayConfig { Style = DayStyle.Timeline }, new CalendarStripConfig(), new CalendarWeekConfig()];
+        CalendarKindConfig[] kinds = [new CalendarStripConfig()];
         foreach (var config in kinds)
         {
             var said = new Dictionary<(int, int), HashSet<string>>();
@@ -323,15 +302,6 @@ public sealed class CalendarFormsTests
             }
         }
     }
-
-    [Theory]
-    [InlineData(160, 80, 3)]
-    [InlineData(200, 100, 4)]
-    [InlineData(240, 120, 5)]
-    [InlineData(280, 140, 5)]
-    [InlineData(300, 210, 5)]
-    public void S20839_the_agenda_from_a_small_card_to_a_new_one(double width, double height, int events)
-        => Assert.Equal(events, Said(new CalendarAgendaConfig(), width, height).Count);
 
     [Fact]
     public void S20839_a_months_dots_and_weekdays_never_leave_as_its_title_comes()
@@ -380,7 +350,6 @@ public sealed class CalendarFormsTests
         Assert.Equal((CalendarForms.MarkRoom, 0.0), CalendarForms.MarkBeside(CalendarFaceKind.Month, 110, 80));
         Assert.Equal((0.0, CalendarForms.MarkRoom), CalendarForms.MarkBeside(CalendarFaceKind.Month, 100, 100));
         Assert.Null(CalendarForms.MarkBeside(CalendarFaceKind.Month, 100, 80));
-        Assert.Equal((CalendarForms.MarkRoom, 0.0), CalendarForms.MarkBeside(CalendarFaceKind.Hours, 110, 150));
 
         // Under a head the title is whole beside it, or the head leaves.
         var least = CalendarForms.Need(new CalendarWidgetConfig(), Title).Width;

@@ -1,0 +1,162 @@
+using Themia.Core.Localization;
+using Themia.Core.Office;
+using Themia.Core.Widgets;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Schedule;
+
+namespace Themia.Widget.Calendar.Boards;
+
+/// <summary>
+/// [S-21895] The agenda where no list has room: how long until the next event, then its time, then its name. From 180 by 90 it is its list. Pure.
+/// </summary>
+public static class AgendaBoard
+{
+    /// <summary>[S-21895] Whether a body of this size is the list's.</summary>
+    public static bool Lists(double width, double height) => width >= BoardSheet.Of(180) && height >= BoardSheet.Of(90);
+
+    /// <summary>[S-21895] The board in a body <paramref name="width"/> by <paramref name="height"/>; <paramref name="lines"/>: the agenda's own.</summary>
+    public static IReadOnlyList<BoardPart> Of(BoardFacts facts, IReadOnlyList<EventLine> lines, double width, double height)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        ArgumentNullException.ThrowIfNull(lines);
+        var sheet = new BoardSheet();
+        if (facts.Next is not { } next)
+        {
+            Nothing(sheet, facts, lines, width, height);
+            return sheet.Parts;
+        }
+
+        var row = EventRows.Of(next, facts.Scope, next);
+        var when = ScheduleWords.When(facts.Locale, next, facts.Scope.Now, facts.Scope.Zone);
+        var side = BoardSheet.Side;
+        var room = width - (2 * side);
+        var body = BoardSheet.LineOf(FamilyType.Body);
+        var caption = BoardSheet.Caption;
+        if (height < BoardSheet.Of(30) || (width < BoardSheet.Of(100) && height < BoardSheet.Of(48)) || width < BoardSheet.Of(40))
+        {
+            var number = Short(facts, next);
+            BoardWords.Centre(sheet, width, height, facts, (when, number), (number, number), (Bare(facts, next), Bare(facts, next)));
+        }
+        else if (width < BoardSheet.Of(100))
+        {
+            var top = Math.Round((height - body - caption) / 2);
+            var inner = width - FamilySpace.S1;
+            if (facts.Wide(row.Start, FamilyType.BodyStrong) > inner)
+            {
+                // "11:00 AM" where only "11:00" would stand: how long until says it all.
+                BoardWords.Centre(sheet, width, height, facts, (when, Short(facts, next)), (Short(facts, next), Short(facts, next)));
+                return sheet.Parts;
+            }
+
+            var second = BoardWords.Pick([when, Short(facts, next)], FamilyType.Caption, inner, facts.Wide) ?? Bare(facts, next);
+            sheet.Text(FamilySpace.S1 / 2, top, inner, FamilyType.BodyStrong, row.Start, align: BoardAlign.Centre);
+            sheet.Text(FamilySpace.S1 / 2, top + body, inner, FamilyType.Caption, second, ColourRole.TextSecondary, BoardAlign.Centre);
+        }
+        else if (height < BoardSheet.Of(48))
+        {
+            var wide = facts.Wide(when, BoardWords.Strong);
+            var shows = wide + BoardSheet.Of(60) <= room;
+            sheet.Add(new BoardFill(new GraphBox(side, (height - BoardSheet.Of(16)) / 2, 2, BoardSheet.Of(16)), BoardPaint.Calendar, Colour: row.Colour, Radius: 1));
+            sheet.Text(side + FamilySpace.S2, (height - body) / 2, room - FamilySpace.S2 - (shows ? wide + FamilySpace.S2 : 0), FamilyType.Body, [new EventPiece(row.Name, ColourRole.TextPrimary)], opens: next);
+            if (shows)
+            {
+                sheet.Text(width - side - wide, (height - caption) / 2, wide, BoardWords.Strong, [new EventPiece(when, ColourRole.TextPrimary, true)], BoardAlign.End);
+            }
+        }
+        else if (width >= BoardSheet.Of(180))
+        {
+            var high = EventRowLayout.Regular <= height ? EventRowLayout.Regular : EventRowLayout.Dense;
+            sheet.Add(new BoardRow(new GraphBox(0, (height - high) / 2, width, high), row, Joins: true));
+        }
+        else if (height < BoardSheet.Of(90))
+        {
+            var start = facts.Wide(row.Start, FamilyType.BodyStrong);
+            var both = facts.Wide(when, BoardWords.Strong) + start + FamilySpace.S2 <= room;
+            var two = height >= body + (2 * caption);
+            var top = Math.Round((height - body - ((two ? 2 : 1) * caption)) / 2);
+            sheet.Text(side, top, start, FamilyType.BodyStrong, row.Start);
+            if (both)
+            {
+                sheet.Text(side + start + FamilySpace.S2, top + ((body - caption) / 2), room - start - FamilySpace.S2, BoardWords.Strong, [new EventPiece(when, ColourRole.TextPrimary, true)]);
+            }
+
+            sheet.Text(side, top + body, room, FamilyType.Caption, [new EventPiece(row.Name, ColourRole.TextSecondary)], lines: two ? 2 : 1, opens: next);
+        }
+        else
+        {
+            Tile(sheet, facts, lines, row, when, width, height);
+        }
+
+        return sheet.Parts;
+    }
+
+    /// <summary>A column of 100 to 179: the next event as a tile, from 200 high what follows it as rows.</summary>
+    private static void Tile(BoardSheet sheet, BoardFacts facts, IReadOnlyList<EventLine> lines, EventRow row, string when, double width, double height)
+    {
+        var (side, caption) = (BoardSheet.Side, BoardSheet.Caption);
+        var room = width - (2 * side);
+        sheet.Text(side, BoardSheet.Of(8), room, FamilyType.BodyStrong, row.Start);
+        sheet.Text(side, BoardSheet.Of(28), room, BoardWords.Strong, [new EventPiece(when, ColourRole.TextPrimary, true)]);
+        var named = Math.Clamp((int)Math.Floor((height - BoardSheet.Of(44) - FamilySpace.S1) / caption), 1, 3);
+        named = Math.Min(named, (int)Math.Max(1, Math.Ceiling(facts.Wide(row.Name, FamilyType.Caption) * 1.2 / Math.Max(1, room))));
+        sheet.Text(side, BoardSheet.Of(44), room, FamilyType.Caption, [new EventPiece(row.Name, ColourRole.TextSecondary)], lines: named, opens: row.Event);
+        if (height < BoardSheet.Of(200))
+        {
+            return;
+        }
+
+        var after = lines.SkipWhile(l => l.Row is not { Next: true }).Skip(1).ToList();
+        var top = BoardSheet.Of(44) + (named * caption) + FamilySpace.S2;
+        BoardRows.Lay(sheet, facts, after, 0, new GraphBox(0, top, width, height - top - FamilySpace.S1), l => BoardRows.HeightOf(l, width, EventRowLayout.Dense, EventRowLayout.Regular));
+    }
+
+    /// <summary>Nothing with a time to come: the first entry of whole days there is, else that nothing comes.</summary>
+    private static void Nothing(BoardSheet sheet, BoardFacts facts, IReadOnlyList<EventLine> lines, double width, double height)
+    {
+        var none = CalendarStr.Calendar_Board_NothingComing.Text(facts.Locale);
+        var free = CalendarStr.Calendar_Board_Free.Text(facts.Locale);
+        var nought = LocaleFormat.Integer(facts.Locale, 0);
+        if (width >= BoardSheet.Of(180) && height >= BoardSheet.Of(48) && lines.FirstOrDefault(l => l.IsItem) is { } first)
+        {
+            var step = FamilyType.Body;
+            var y = Math.Round((height - BoardSheet.LineOf(step) - EventRowLayout.QuietLine) / 2);
+            sheet.Text(BoardSheet.Side, y, width - (2 * BoardSheet.Side), step, LocaleFormat.Date(facts.Locale, first.Day, DateStyle.WeekdayMonthDayShort), ColourRole.TextSecondary);
+            sheet.Add(new BoardRow(new GraphBox(0, y + BoardSheet.LineOf(step), width, EventRowLayout.QuietLine), first.Row!, Joins: false));
+            return;
+        }
+
+        BoardWords.Centre(sheet, width, height, facts, (none, string.Empty), (free, string.Empty), (nought, nought));
+    }
+
+    /// <summary>How long until it starts in one unit: "18m", "2h", "3d"; "now".</summary>
+    private static string Short(BoardFacts facts, CalendarEvent next)
+    {
+        var until = ScheduleWords.Until(next.Start, facts.Scope.Now);
+        return until <= TimeSpan.Zero ? Strings.Get(facts.Locale, Str.Schedule_Now) : BoardWords.Hours(facts.Locale, until);
+    }
+
+    /// <summary>The countdown in 20: "18′", "2h", "3d".</summary>
+    private static string Bare(BoardFacts facts, CalendarEvent next)
+    {
+        var until = ScheduleWords.Until(next.Start, facts.Scope.Now);
+        return until <= TimeSpan.Zero ? Strings.Get(facts.Locale, Str.Schedule_Now) : until < TimeSpan.FromDays(1) ? ShortSpan.One(facts.Locale, until) : BoardWords.Hours(facts.Locale, until);
+    }
+
+    /// <summary>[S-21896] What the title bar says beside the agenda's day: "4 left · 2h 45m" of today.</summary>
+    public static IReadOnlyList<EventPiece> Figure(BoardFacts facts)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        var left = BusyTime.Left(facts.Events, facts.Today, facts.Today, facts.Scope.Now, facts.Scope.Zone);
+        if (left.Count == 0)
+        {
+            return [];
+        }
+
+        return
+        [
+            new EventPiece(ScheduleWords.Left(facts.Locale, left.Count), ColourRole.TextPrimary, Strong: true),
+            new EventPiece(ScheduleWords.Dot + ScheduleWords.Length(facts.Locale, left.Time), ColourRole.TextSecondary),
+        ];
+    }
+}

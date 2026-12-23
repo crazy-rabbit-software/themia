@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Calendar;
@@ -30,14 +31,13 @@ public enum CalendarForm
 public enum CalendarFaceKind
 {
     Month,
-    Hours,
     Strip,
-    Week,
     Year,
-    Rows,
 
-    /// <summary>[S-20829] A list or a timeline too narrow for its rows: its events with their times over their names.</summary>
-    Cells,
+    /// <summary>[S-21880] A board of the day, the week or the agenda's small forms (<see cref="Boards.BoardSheet"/>), at every size.</summary>
+    Board,
+
+    Rows,
 }
 
 /// <summary>[S-20820] A calendar's form in its card, the face it draws there and what its head has room for.</summary>
@@ -73,23 +73,8 @@ public readonly record struct DayCell(DayCellForm Form, double Number, double Le
 /// </summary>
 public static class CalendarForms
 {
-    /// <summary>[S-20839] The least hours a day's timeline is worth: half a working day; under it the next events say more.</summary>
-    public const int LeastHours = 5;
-
-    /// <summary>[S-20824] A day's column of the week's hours is never narrower: an event's block holds about five letters of its name.</summary>
-    public const double LeastDay = 52;
-
     /// <summary>[S-20829] The narrowest a row says an event's name and its time beside it; narrower, its cells (<see cref="EventCells"/>).</summary>
     public const double TimedRowWidth = 170;
-
-    /// <summary>[S-20824] The hour labels' column in a narrow week: "07".</summary>
-    public const double NarrowGutter = FamilySpace.Inset + 24;
-
-    /// <summary>[S-20822] A timeline of one day needs this beside its hours.</summary>
-    public const double LeastHoursWidth = 110;
-
-    /// <summary>[S-20824] The hours a tall week strip shows under it at least, in place of the chosen day's rows.</summary>
-    public const int StripHours = 8;
 
     /// <summary>The narrowest card seven days stand in a row in, each number whole.</summary>
     public static double LeastWeek => 7 * MonthLayouts.LeastCellWidth;
@@ -106,22 +91,32 @@ public static class CalendarForms
     /// timeline with its band and its least hours. A head too narrow for its widest title <paramref name="title"/> (beside the mark
     /// of a failed sync, <paramref name="marked"/>) has none.
     /// </summary>
-    public static HeadItem Need(CalendarKindConfig config, double title, bool marked = false)
+    public static HeadItem Need(CalendarKindConfig config, double title, bool marked = false, double width = double.PositiveInfinity)
     {
         ArgumentNullException.ThrowIfNull(config);
+
+        // [S-21883] The boards draw every size themselves: a bar from 170 high; in a column under 180 wide from 200, never over a day's,
+        // whose own headline it would repeat.
+        if (Boarded(config))
+        {
+            var column = CardForms.Of(180);
+            return config is CalendarDayConfig ? new HeadItem(column, CardForms.Of(140), Own: true)
+                : new HeadItem(CardForms.Of(100), CardForms.Of(width < column ? 170 : 140), Own: true);
+        }
+
         var squares = CalendarSizing.YearCell(CalendarSizing.Year(numbers: false));
-        var hour = ItemSize.Optimal(CalendarSizing.Hour, ItemGrid.Default());
         var (across, down) = config switch
         {
             CalendarYearConfig => (squares.Width, squares.Height),
-            CalendarAgendaConfig or CalendarDayConfig { Lists: true } => (EventCells.CellWidth, CalendarSizing.BodySizing(config).Natural.Height),
-            CalendarDayConfig => (LeastHoursWidth, CalendarSizing.DayOver + (LeastHours * hour)),
-            CalendarStripConfig or CalendarWeekConfig => (EventCells.CellWidth, CalendarSizing.StripNatural),
+            CalendarStripConfig => (EventCells.CellWidth, CalendarSizing.StripNatural),
             _ => (LeastWeek, MonthLayouts.LeastHeadedMonth),
         };
         var mark = marked && config is not CalendarYearConfig ? HeadMark : 0;
         return new HeadItem(Math.Max(across, HeadWidth(title * TitleShare, buttons: 0) + mark), down, Own: true);
     }
+
+    /// <summary>[S-21880] Whether the kind is drawn from boards, its own small forms among them.</summary>
+    public static bool Boarded(CalendarKindConfig config) => config is CalendarDayConfig or CalendarWeekConfig or CalendarAgendaConfig;
 
     /// <summary>What a head keeps free for the mark of a failed sync: its glyph and the family's 8 and 4.</summary>
     private const double HeadMark = FamilyShape.Icon + FamilySpace.S2 + FamilySpace.S1;
@@ -131,8 +126,7 @@ public static class CalendarForms
     /// for its hours keeps the cells until they come, which say the same events.
     /// </summary>
     public static bool StripRows(CalendarKindConfig config, double width, double height)
-        => width >= TimedRowWidth && height + LayoutMath.Tolerance >= Full(config)
-            && !(config is CalendarWeekConfig && width + LayoutMath.Tolerance >= LeastWeekHours);
+        => width >= TimedRowWidth && height + LayoutMath.Tolerance >= Full(config);
 
     /// <summary>[S-20839] The height from which the kind stands as in a new card: its body's need, under its head where it has one.</summary>
     public static double Full(CalendarKindConfig config) => Need(config, 0).Height + (config.Head.Place == HeadPlace.Hidden ? 0 : HeadLayout.NaturalBand);
@@ -145,15 +139,19 @@ public static class CalendarForms
     {
         ArgumentNullException.ThrowIfNull(config);
         var head = config.Head.Place == HeadPlace.Hidden ? 0 : HeadLayout.NaturalBand;
-        var full = height + LayoutMath.Tolerance >= Full(config);
-        var hour = ItemSize.Optimal(CalendarSizing.Hour, ItemGrid.Default());
+        if (Boarded(config))
+        {
+            var bar = HeadForms.Fit(width, height, head, title * TitleShare, Need(config, title, marked, width)) == HeadForm.Bar;
+            var wide = width >= CardForms.Of(180);
+            var (turns, finds) = HeadButtons(width - (marked ? HeadMark : 0), title);
+            var lists = config is CalendarAgendaConfig && Boards.AgendaBoard.Lists(width, height - (bar ? head : 0));
+            return new CalendarShape(bar ? CalendarForm.Headed : CalendarForm.Bare, lists ? CalendarFaceKind.Rows : CalendarFaceKind.Board, wide && turns, wide && finds);
+        }
+
         var kind = config switch
         {
             CalendarYearConfig => CalendarFaceKind.Year,
-            CalendarAgendaConfig or CalendarDayConfig { Lists: true } => full && width >= TimedRowWidth ? CalendarFaceKind.Rows : CalendarFaceKind.Cells,
-            CalendarDayConfig => width >= LeastHoursWidth && height + LayoutMath.Tolerance >= LeastHours * hour ? CalendarFaceKind.Hours : CalendarFaceKind.Cells,
             CalendarStripConfig => CalendarFaceKind.Strip,
-            CalendarWeekConfig => WeekFace(width, height, head),
             _ => CalendarFaceKind.Month,
         };
         var (arrows, search) = HeadButtons(width - (marked ? HeadMark : 0), title);
@@ -171,10 +169,10 @@ public static class CalendarForms
             CalendarFaceKind.Strip => (LeastWeek, CalendarSizing.LeastStrip),
             _ => (0, 0),
         };
-        var week = kind is CalendarFaceKind.Month or CalendarFaceKind.Strip or CalendarFaceKind.Week or CalendarFaceKind.Year;
+        var week = kind is CalendarFaceKind.Month or CalendarFaceKind.Strip or CalendarFaceKind.Year;
         (CalendarForm Form, FormNeed Need)[] forms =
         [
-            .. kind == CalendarFaceKind.Cells ? ((CalendarForm, FormNeed)[])[] : [(CalendarForm.Bare, Least(3, across, down))],
+            (CalendarForm.Bare, Least(3, across, down)),
             .. week ? [(CalendarForm.WeekRow, Least(2, LeastWeek, MonthLayouts.LeastCellHeight + FamilySpace.S2)), (CalendarForm.WeekColumn, Least(1, MonthLayouts.LeastCellWidth, LeastWeekHeight))]
                 : ((CalendarForm, FormNeed)[])[],
             (CalendarForm.Headline, new FormNeed(0, 0, 0, 0)),
@@ -202,25 +200,6 @@ public static class CalendarForms
     /// <summary>[S-20823] Whether back and forward, and the search, stand beside a title at most <paramref name="title"/> wide: the search is the first to leave.</summary>
     public static (bool Arrows, bool Search) HeadButtons(double width, double title)
         => (width >= HeadWidth(title * TitleShare, buttons: 2), width >= HeadWidth(title * TitleShare, buttons: 3));
-
-    // ---- the week ([S-20824]) ----------------------------------------------------------------------------
-
-    /// <summary>The narrowest week of hours: its seven days, or a wider card would show fewer of them than a narrower one.</summary>
-    public static double LeastWeekHours => NarrowGutter + (CalendarSizing.WeekDays * LeastDay);
-
-    /// <summary>
-    /// [S-20824] [S-20839] The week's face: its hours where they hold its seven days and, under the head, as many hours as a new
-    /// card's, or the strip under it said more of the day; else its strip (every day's marks over the chosen day's rows or hours).
-    /// </summary>
-    private static CalendarFaceKind WeekFace(double width, double height, double head)
-    {
-        var hours = head + CalendarSizing.WeekHoursOver + (CalendarSizing.WeekNaturalHours * ItemSize.Optimal(CalendarSizing.Hour, ItemGrid.Default()));
-        return width + LayoutMath.Tolerance >= LeastWeekHours && height + LayoutMath.Tolerance >= hours ? CalendarFaceKind.Week : CalendarFaceKind.Strip;
-    }
-
-    /// <summary>[S-20824] The hour labels' column in a week <paramref name="width"/> wide: the long "07:00" where seven days still fit beside it.</summary>
-    public static double WeekGutter(double width)
-        => width >= CalendarSizing.WeekGutter + (CalendarSizing.WeekDays * LeastDay) ? CalendarSizing.WeekGutter : NarrowGutter;
 
     // ---- a day in a cell ([S-20821]) ----------------------------------------------------------------------
 
@@ -356,7 +335,7 @@ public static class CalendarForms
         if (layout == CalendarStyle.Agenda)
         {
             // One word, never a longer one to leave room for: whole.
-            most = HeroFit.Ems(CalendarStr.Styles_Calendar_Agenda.Text()) / TitleShare;
+            most = Enumerable.Range(1, 12).Max(m => HeroFit.Ems(CalendarStr.Calendar_Board_TodayTitle.Format(locale, ("date", LocaleFormat.Date(locale, new DateOnly(year, m, 28), DateStyle.MonthDayShort)))));
         }
         else
         {

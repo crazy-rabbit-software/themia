@@ -21,6 +21,7 @@ using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Calendar;
+using Themia.Widget.Calendar.Boards;
 
 namespace Themia.App.Widgets;
 
@@ -113,6 +114,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _forward = _paging.Add(LinePartKind.Button, ToolLine.Button(ChevronRight, CalendarStr.Common_Next.Text(), () => Navigate(1)));
         _paging.Want(_back, false);
         _paging.Want(_forward, false);
+        _paging.Add(LinePartKind.Label, _figure);
+        _paging.Want(_figure, false);
 
         _days = FollowLinks();
         _agenda = NewAgenda(host);
@@ -131,7 +134,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _frame.Message(_state);
 
         // [S-20839] The head stands where the body under it shows no less than it did alone.
-        _frame.Least(() => CalendarForms.Need(_config, WidestTitle, _problems.Count > 0));
+        _frame.Least(() => CalendarForms.Need(_config, WidestTitle, _problems.Count > 0, _card.Width));
         _frame.BodySized = slot =>
         {
             _area = slot;
@@ -148,7 +151,16 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     }
 
     /// <summary>[S-20167] The head's hairline follows what the calendar stands on.</summary>
-    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+    public void ApplyGround(WidgetGround ground)
+    {
+        _frame.Ground = ground;
+        var bare = ground == WidgetGround.Transparent;
+        if (bare != _bareGround)
+        {
+            _bareGround = bare;
+            Render();
+        }
+    }
 
     /// <summary>[S-7077] The screen the last load calls for, worded now ([S-1109]).</summary>
     /// <summary>[S-3567] The named accounts signed in with calendars switched off say so, not that they are signed out.</summary>
@@ -175,9 +187,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     private DateOnly Today => DateOnly.FromDateTime(_clock().LocalDateTime);
 
     private CalendarStyle Layout => _config.Layout;
-
-    /// <summary>[S-17686] Whether the day lists its events (its List style) rather than lays them on its hours.</summary>
-    private bool DayLists => _config is CalendarDayConfig { Lists: true };
 
     public void Bind(IWidgetSurface surface)
     {
@@ -332,7 +341,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>Everything that changes what is asked: accounts, calendars, birthdays and the range.</summary>
     private string RequestKey()
     {
-        var range = Range();
+        var range = Asked();
         var calendars = string.Join(";", _config.Calendars.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{kv.Key}={string.Join(",", kv.Value)}"));
         return $"{string.Join(",", _config.AccountIds)}|{calendars}|{_config.ShowBirthdays}|{range.First}|{range.Last}";
     }
@@ -358,7 +367,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return OfficeLoad<CalendarSlice>.Of(OfficeLoadState.NoAccounts);
         }
 
-        var range = Range();
+        var range = Asked();
         return (await data.LoadAsync(_config, range.First, range.Last, force, token).ConfigureAwait(true)).AsLoad();
     }
 
@@ -414,6 +423,13 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
     /// <summary>[S-568] The days the layout covers, which is what is drawn.</summary>
     private (DateOnly First, DateOnly Last) Range() => CalendarRules.ViewRange(Layout, _anchor, Today, Shown);
+
+    /// <summary>[S-21887] The days asked for: those on screen, and after a day those its card lists beside it.</summary>
+    private (DateOnly First, DateOnly Last) Asked()
+    {
+        var (first, last) = Range();
+        return (first, Layout == CalendarStyle.Day ? last.AddDays(DayBoard.DaysAhead(_card.Width, _card.Height)) : last);
+    }
 
     /// <summary>Whether a day is in the period on screen, so the today button can hide when it would do nothing.</summary>
     private bool InView(DateOnly day) => CalendarRules.InView(Layout, _anchor, Today, Shown, day);
@@ -561,6 +577,12 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _card = area;
         Stand();
         Render();
+
+        // [S-21887] A larger day lists more of the days after it.
+        if (_poll is not null && RequestKey() != _requestKey)
+        {
+            _ = RefreshAsync(force: false);
+        }
     }
 
     /// <summary>
@@ -638,7 +660,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         var screen = Screen;
         var ready = screen.Kind == Themia.Sdk.Kit.KitScreenKind.Items;
         // The agenda, the week strip ([S-2285]), a day's list and what a search found draw their rows themselves; no other style has any.
-        if (!ready || !(Finding || Layout is CalendarStyle.Agenda or CalendarStyle.Week || DayLists))
+        if (!ready || !(Finding || Layout is CalendarStyle.Agenda or CalendarStyle.Week))
         {
             HideAgenda();
         }
@@ -646,10 +668,12 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         // [S-20230] The head is part of the face: it stands in every state, the state's message under it. [S-568] It says the
         // period; the agenda, which always starts today, its name.
         Head.Title = Layout == CalendarStyle.Agenda
-            ? CalendarStr.Styles_Calendar_Agenda.Text()
+            ? CalendarStr.Calendar_Board_TodayTitle.Format(("date", LocaleFormat.Date(Strings.Current, Today, DateStyle.MonthDayShort)))
+            : _config is CalendarWeekConfig ? BoardWords.Span(Range().First, Range().Last, Strings.Current)
             : CalendarRules.Title(Layout, _anchor, Today, Shown, Strings.Current);
         UpdateState();
         UpdateOverview();
+        ShowFigure(ready);
 
         // [S-12832] [S-18672] No account, an account gone or a problem with nothing held is the message in place of the face
         // (owner, 2026-12-10, WR-44); events held and a sync that failed keep the face with the head's glyph (WR-54);
@@ -694,6 +718,15 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return;
         }
 
+        // [S-21880] The day, the week and the small agenda are boards.
+        if (Boarded && !(Layout == CalendarStyle.Agenda && AgendaBoard.Lists(width, height)))
+        {
+            HideAgenda();
+            DrawBoard(screen, width, height);
+            ShowNavigation(ready);
+            return;
+        }
+
         // [S-20930] The mark of a failed sync has its own room beside a face without a head, or the face gives way to a smaller one.
         if (Marked && _shape is { Form: CalendarForm.Bare, Face: not CalendarFaceKind.Year })
         {
@@ -717,29 +750,10 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return;
         }
 
-        // [S-20829] Too narrow for rows or hours: the same cells under the head.
-        if (_shape.Face == CalendarFaceKind.Cells)
-        {
-            HideAgenda();
-            var room = new Grid();
-            _content.Children.Add(room);
-            DrawEvents(room, width, height);
-            ShowNavigation(ready);
-            return;
-        }
-
         switch (Layout)
         {
             case CalendarStyle.Week:
                 DrawWeek(width, height);
-                break;
-
-            case CalendarStyle.Day when DayLists:
-                DrawDayList(width, height);
-                break;
-
-            case CalendarStyle.Day:
-                _content.Children.Add(DayHours(_anchor, width, height));
                 break;
 
             case CalendarStyle.Year:
@@ -765,8 +779,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// </summary>
     private void ShowNavigation(bool ready)
     {
-        // An agenda's cells are its next events: they have no pages.
-        var turns = _shape.Arrows && !(_config is CalendarAgendaConfig && _shape.Face == CalendarFaceKind.Cells && !Finding);
+        // [S-21895] An agenda with no room for its list has no pages.
+        var turns = _shape.Arrows && !(_config is CalendarAgendaConfig && _shape.Face == CalendarFaceKind.Board && !Finding);
         _paging.Want(_back, ready && turns);
         _paging.Want(_forward, ready && turns);
 

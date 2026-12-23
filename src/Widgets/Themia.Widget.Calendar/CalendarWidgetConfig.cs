@@ -62,15 +62,15 @@ public enum MonthStyle
     Events = 1,
 }
 
-/// <summary>[S-17686] The day's two looks: its events as a list in time order, or on its hours.</summary>
-[JsonConverter(typeof(StyleJsonConverter<DayStyle>))]
-public enum DayStyle
+/// <summary>[S-21890] The week's two looks: a track a day, or its hours.</summary>
+[JsonConverter(typeof(StyleJsonConverter<WeekStyle>))]
+public enum WeekStyle
 {
-    /// <summary>The day's events as rows, the all-day ones first, then by start.</summary>
-    List = 0,
+    /// <summary>Each day a track over the same hours: where there is room in the week.</summary>
+    Tracks = 0,
 
-    /// <summary>The all-day band over the day's hours, the timed events at their times ([S-11543]).</summary>
-    Timeline = 1,
+    /// <summary>The days as columns over the hours, from the first event's to the last's.</summary>
+    Hours = 1,
 }
 
 /// <summary>
@@ -152,12 +152,34 @@ public abstract class CalendarWeekDaysConfig : CalendarKindConfig
 }
 
 /// <summary>
-/// [S-17685] [S-19201] The week calendar (kind <c>calendarWeek</c>): the week's seven days as columns over the hours, every
-/// event of the week ([S-11546]). No style: the strip was other content, so it is the week strip's own kind (WR-85).
+/// [S-17685] [S-21890] The week calendar (kind <c>calendarWeek</c>): when the week has room, its days as tracks (a new one's) or
+/// as columns over the hours. The strip shows one day's events under the week, so it is a kind of its own (WR-85).
 /// </summary>
-public sealed class CalendarWeekConfig : CalendarWeekDaysConfig
+public sealed class CalendarWeekConfig : CalendarWeekDaysConfig, IStyled
 {
-    public override WidgetConfig Clone() => CopyWeekTo(new CalendarWeekConfig());
+    private static readonly StyleOption[] WeekStyles =
+    [
+        StyleOption.Of(WeekStyle.Tracks, CalendarStr.Styles_Calendar_Tracks.Local(), 0xE8FD),
+        StyleOption.Of(WeekStyle.Hours, CalendarStr.Styles_Calendar_Hours.Local(), 0xE8BF),
+    ];
+
+    /// <summary>[S-21890] Tracks or Hours.</summary>
+    public WeekStyle Style { get; set; } = WeekStyle.Tracks;
+
+    IReadOnlyList<StyleOption> IStyled.Styles => WeekStyles;
+
+    int IStyled.StyleValue
+    {
+        get => (int)Style;
+        set => Style = (WeekStyle)value;
+    }
+
+    public override WidgetConfig Clone()
+    {
+        var copy = CopyWeekTo(new CalendarWeekConfig());
+        copy.Style = Style;
+        return copy;
+    }
 }
 
 /// <summary>
@@ -172,41 +194,15 @@ public sealed class CalendarStripConfig : CalendarWeekDaysConfig
 }
 
 /// <summary>
-/// [S-17686] The day calendar (kind <c>calendarDay</c>): one day, today until paged, its events as a list (a new one's) or
-/// on its hours.
+/// [S-17686] [S-21884] The day calendar (kind <c>calendarDay</c>): one day, today until paged, on its hours. One look: a list of
+/// a day's events is the agenda's.
 /// </summary>
-public sealed class CalendarDayConfig : CalendarKindConfig, IStyled
+public sealed class CalendarDayConfig : CalendarKindConfig
 {
-    private static readonly StyleOption[] DayStyles =
-    [
-        StyleOption.Of(DayStyle.List, CalendarStr.Styles_Calendar_List.Local(), 0xE8FD),
-        StyleOption.Of(DayStyle.Timeline, CalendarStr.Styles_Calendar_Timeline.Local(), 0xE8BF),
-    ];
-
-    /// <summary>[S-17686] List or Timeline.</summary>
-    public DayStyle Style { get; set; } = DayStyle.List;
-
-    IReadOnlyList<StyleOption> IStyled.Styles => DayStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (DayStyle)value;
-    }
-
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Day;
 
-    /// <summary>[S-17686] Whether it lists the day's events.</summary>
-    [JsonIgnore]
-    public bool Lists => Style == DayStyle.List;
-
-    public override WidgetConfig Clone()
-    {
-        var copy = CopyKindTo(new CalendarDayConfig());
-        copy.Style = Style;
-        return copy;
-    }
+    public override WidgetConfig Clone() => CopyKindTo(new CalendarDayConfig());
 }
 
 /// <summary>[S-19000] A part of the year's months that can be left out.</summary>
