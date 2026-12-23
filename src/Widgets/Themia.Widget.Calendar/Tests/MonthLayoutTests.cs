@@ -19,7 +19,7 @@ public sealed class MonthLayoutTests
     [Theory]
     [InlineData(340, 340)]
     [InlineData(520, 400)]
-    [InlineData(420, 600)]
+    [InlineData(420, 460)]
     [InlineData(900, 300)]
     [InlineData(333, 247)]
     public void S11544_S14500_the_days_tile_the_card_edge_to_edge_and_top_to_foot(double width, double height)
@@ -39,21 +39,71 @@ public sealed class MonthLayoutTests
     }
 
     [Fact]
-    public void S11544_a_short_card_shows_the_weeks_it_holds_the_anchors_among_them()
+    public void S20822_a_short_dots_month_is_still_six_weeks_its_dots_leave_then_its_weekday_letters()
     {
-        var month = MonthLayouts.Plan(300, 120, 36, Grid, anchorRow: 4, mostItems: 0);
+        var dotted = MonthLayouts.Plan(300, 200, 0, Grid, anchorRow: 4, mostItems: 3);
+        Assert.Equal((MonthFace.Dots, 6, true), (dotted.Face, dotted.Rows, dotted.KeepsDots));
 
-        Assert.InRange(month.Rows, 1, 5);
-        Assert.InRange(4, month.FirstRow, month.FirstRow + month.Rows - 1);
-        Assert.True(month.RowHeight >= MonthLayouts.LeastRow);
+        var bare = MonthLayouts.Plan(300, 100, 0, Grid, anchorRow: 4, mostItems: 3);
+        Assert.Equal((MonthFace.Number, 6, 0), (bare.Face, bare.Rows, bare.FirstRow));
+        Assert.True(bare.HeaderHeight > 0);
+
+        var least = MonthLayouts.Plan(MonthLayouts.LeastCellWidth * 7, MonthLayouts.LeastMonth, 0, Grid, anchorRow: 4, mostItems: 3);
+        Assert.Equal((0.0, 6), (least.HeaderHeight, least.Rows));
+        Assert.Equal(MonthLayouts.LeastNumberLine, least.NumberLine, 6);
+        Assert.True(MonthLayouts.NumberFits(least.LeastColumn) >= least.NumberLine - 1e-6);
     }
 
     [Fact]
-    public void S17681_each_style_keeps_its_face_at_every_size()
+    public void S20822_an_events_month_too_small_for_its_lines_is_the_dots_month()
+    {
+        // Wide and low: the weeks it holds, the anchor's among them, three at least.
+        var weeks = MonthLayouts.Plan(800, 170, 0, Grid, anchorRow: 4, mostItems: 3, events: true);
+        Assert.Equal(MonthFace.Chips, weeks.Face);
+        Assert.InRange(weeks.Rows, MonthLayouts.LeastEventWeeks, 5);
+        Assert.InRange(4, weeks.FirstRow, weeks.FirstRow + weeks.Rows - 1);
+
+        // Lower, or narrower than a chip's column: every week of the dots month.
+        Assert.Equal((MonthFace.Number, 6), (MonthLayouts.Plan(800, 100, 0, Grid, 4, 3, events: true).Face, MonthLayouts.Plan(800, 100, 0, Grid, 4, 3, events: true).Rows));
+        Assert.Equal(MonthFace.Dots, MonthLayouts.Plan(200, 400, 0, Grid, 4, 3, events: true).Face);
+    }
+
+    [Fact]
+    public void S20822_a_tall_dots_month_leaves_whole_rows_for_its_chosen_days_events()
+    {
+        var tall = MonthLayouts.Plan(200, 800, 0, Grid, anchorRow: 2, mostItems: 3);
+        Assert.True(tall.UnderHeight >= MonthLayouts.LeastUnderRows * 30);
+        Assert.Equal(0, tall.UnderHeight % 30, 6);
+        Assert.Equal(800, tall.HeaderHeight + (6 * tall.RowHeight) + tall.UnderHeight, 6);
+
+        // The weeks lose nothing to them: the numbers already filled their columns.
+        Assert.Equal(Math.Floor(MonthLayouts.NumberFits(tall.LeastColumn)), tall.NumberLine);
+        Assert.Equal(0, MonthLayouts.Plan(300, 230, 0, Grid, anchorRow: 2, mostItems: 3).UnderHeight);
+    }
+
+    [Fact]
+    public void S20822_growing_never_takes_a_dots_months_parts_away()
+    {
+        foreach (var width in new[] { 105.0, 160, 300, 600 })
+        {
+            var (number, dots, header) = (0.0, false, false);
+            for (var height = 72.0; height <= 900; height += 2)
+            {
+                var month = MonthLayouts.Plan(width, height, 0, Grid, anchorRow: 2, mostItems: 3);
+                Assert.True(month.NumberLine >= number - 1e-6, $"{width} x {height}: {month.NumberLine} after {number}");
+                Assert.True(month.KeepsDots || !dots, $"{width} x {height}: dots gone");
+                Assert.True(month.HeaderHeight > 0 || !header, $"{width} x {height}: weekdays gone");
+                (number, dots, header) = (month.NumberLine, month.KeepsDots, month.HeaderHeight > 0);
+            }
+        }
+    }
+
+    [Fact]
+    public void S17681_S20822_each_style_keeps_its_face_from_its_least_cell_up()
     {
         // [S-17681] (WR-18: "a widget should not change its layout with its size") Events lists lines in every cell from its
         // least to a wall-sized card; Dots keeps its dots however wide its columns are.
-        foreach (var (width, height) in new[] { (392.0, 300.0), (910.0, 540.0), (1820.0, 1080.0), (7 * 56.0, 60 + (6 * 40.0)) })
+        foreach (var (width, height) in new[] { (392.0, 300.0), (910.0, 540.0), (1820.0, 1080.0), (7 * 56.0, 60 + (6 * 50.0)) })
         {
             var events = MonthLayouts.Plan(width, height, 36, Grid, anchorRow: 0, mostItems: 3, events: true);
             Assert.Equal(MonthFace.Chips, events.Face);
@@ -91,8 +141,8 @@ public sealed class MonthLayoutTests
             var month = MonthLayouts.Plan(width, height, top, Grid, anchorRow: 2, mostItems: 3);
             var cell = MonthLayouts.DotCellOf(month.RowHeight, month.NumberLine);
             Assert.True(cell.Apart, $"{width} x {height}: number {cell.NumberTop}..{cell.NumberBottom}, dots from {cell.DotTop}");
-            Assert.True(cell.NumberTop >= FamilySpace.S1 - 1e-6);
-            Assert.True(cell.DotTop + cell.DotHeight <= month.RowHeight - FamilySpace.S1 + 1e-6, $"{width} x {height}: dots past the cell's padding");
+            Assert.True(!month.KeepsDots || cell.NumberTop >= 0, $"{width} x {height}: number over its cell");
+            Assert.True(!month.KeepsDots || cell.DotTop + cell.DotHeight <= month.RowHeight + 1e-6, $"{width} x {height}: dots past their cell");
         }
     }
 
@@ -165,9 +215,10 @@ public sealed class MonthLayoutTests
         Assert.True(MonthLayouts.NumberFits(least.LeastColumn) >= FamilyType.Caption.LineHeight);
     }
 
-    /// <summary>[S-16449] A day's dots stand whole in its cell's padding: as many a line as fit, the "more" one among them.</summary>
+    /// <summary>[S-16449] [S-20822] A day's dots stand whole in its cell, 12 from the next day's: as many a line as fit, the "more" one among them.</summary>
     [Theory]
-    [InlineData(160.0 / 7, 2)]
+    [InlineData(160.0 / 7, 1)]
+    [InlineData(200.0 / 7, 2)]
     [InlineData(32, 3)]
     [InlineData(100, 4)]
     [InlineData(10, 1)]

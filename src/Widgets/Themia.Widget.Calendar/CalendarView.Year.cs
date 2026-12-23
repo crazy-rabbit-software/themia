@@ -29,10 +29,16 @@ internal sealed partial class CalendarView
 
     private void DrawYear(double width, double height)
     {
+        // [S-20825] Months with numbers where one stands whole, else as squares.
         var fit = Themia.Widget.Calendar.CalendarSizing.Year(_config is Themia.Core.Model.CalendarYearConfig { DrawsNumbers: true });
+        var one = Themia.Widget.Calendar.CalendarSizing.YearCell(fit);
+        if (fit.Numbers && _area.IsMeasured && (width < one.Width || height < one.Height))
+        {
+            fit = Themia.Widget.Calendar.CalendarSizing.Year(numbers: false);
+        }
+
         var start = _config.EffectiveWeekStart;
         var today = Today;
-        var firstMonth = CalendarFit.FirstMonth(_anchor, fit.Months);
         var year = _anchor.Year;
         var showColors = ShowColors;
         var byDay = CalendarFit.ByDay(Events, Birthdays, new DateOnly(year, 1, 1), new DateOnly(year, 12, 31), TimeZoneInfo.Local);
@@ -44,7 +50,11 @@ internal sealed partial class CalendarView
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 0);
         var reach = Themia.Widget.Calendar.CalendarSizing.YearCells(fit, width, height, cells);
         var across = reach.Columns;
-        var lines = (fit.Months + across - 1) / across;
+
+        // [S-20825] Whole months only; where not all twelve stand, the ones today's (or the first) is among.
+        var lines = Math.Min((fit.Months + across - 1) / across, Math.Max(1, (int)Math.Floor((height + LayoutMath.Tolerance) / reach.Down.Pitch)));
+        var shown = Math.Min(fit.Months, across * lines);
+        var from = Themia.Widget.Calendar.CalendarSizing.YearFrom(shown, across, today.Year == year ? today.Month : 1);
         var down = reach.Down with { Shown = lines };
 
         var grid = new Grid { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
@@ -63,9 +73,9 @@ internal sealed partial class CalendarView
             : miniWidth >= FamilyType.EstimateWidth(FamilyType.Caption, 3) ? NameWidth.Short
             : NameWidth.Narrow;
 
-        for (var i = 0; i < fit.Months; i++)
+        for (var i = 0; i < shown; i++)
         {
-            var month = firstMonth + i;
+            var month = from + i;
             var mini = MiniMonth(year, month, start, fit, nameWidth, today, byDay, showColors, cells.Raster);
             mini.VerticalAlignment = VerticalAlignment.Center;
             var cell = new Border
