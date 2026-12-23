@@ -167,6 +167,41 @@ public sealed class ContactsMenuTests
     }
 
     [Fact]
+    public void S20521_a_contact_with_no_one_picked_waits_to_be_set_up_and_says_what_is_missing()
+    {
+        // WR-44, WR-47: the set-up message in place of the face, single items too.
+        var config = new ContactConfig();
+        ISetupRule rule = config;
+        Assert.True(rule.NeedsSetup(HostFeatures.Contacts));
+        Assert.False(rule.SetsUpInPlace);
+        Assert.Equal(ContactsStr.Contacts_Setup_Person.Text(), rule.SetupSentence);
+
+        // Someone picked: only an account can still be missing.
+        config.Person = "1";
+        Assert.False(rule.NeedsSetup(HostFeatures.Contacts));
+        Assert.True(rule.NeedsSetup(FeatureSet.None));
+        Assert.Equal(ContactsStr.Contacts_Setup_Sentence.Text(), rule.SetupSentence);
+
+        // The list keeps its own line under its head ([S-15785]).
+        Assert.True(((ISetupRule)new ContactsConfig()).SetsUpInPlace);
+        Assert.False(((ISetupRule)new ContactsConfig()).NeedsSetup(HostFeatures.Contacts));
+    }
+
+    [Fact]
+    public void S20521_set_up_opens_the_contacts_person_or_the_accounts_while_none_brings_people()
+    {
+        string SetsUp(ContactConfig config, IReadOnlyList<AccountInfo> accounts)
+        {
+            var lines = new WidgetMenuLines(() => { });
+            ContactsMenu.Lines(lines, config, accounts);
+            return string.Join('|', lines.Lines.Where(l => l.SetsUp).Select(l => l.Text));
+        }
+
+        Assert.Equal(ContactsStr.Contacts_Person.Text(), SetsUp(new ContactConfig(), Work));
+        Assert.Equal(Str.WidgetUi_AccountsLabel.Text(), SetsUp(new ContactConfig(), []));
+    }
+
+    [Fact]
     public async Task S20385_the_person_is_looked_up_by_name_among_the_people_read_last()
     {
         var before = ContactsSeen.Last;

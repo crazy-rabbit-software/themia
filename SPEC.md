@@ -15955,7 +15955,7 @@ gallery ([S-1863]).
   for every kind by one pure rule, `WidgetSetup.Needed(config, signed-in features)`, which asks the
   widget's own config (`ISetupRule`, [S-6906]): Countdown with no
   target ([S-6036]); Quote with no quote left; Feed with no feed
-  address; Stocks with no symbol; Weather (now and forecast), Air quality and Rain with no place; Video stream with no
+  address; Stocks with no symbol; Contact with no one picked ([S-20521]); Weather (now and forecast), Air quality and Rain with no place; Video stream with no
   address; an own desktop icon that opens nothing yet (no target and no layout, [S-9511]; a desktop item never waits); Pictures with no folder (folder source) or no
   file (file source). "Nothing right now" (no unread
   mail, no events today, an empty folder) is not setup, and neither is set-up-but-wrong (a symbol

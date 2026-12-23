@@ -224,9 +224,9 @@ internal sealed partial class WidgetCard
     {
         ArgumentNullException.ThrowIfNull(drawn);
         var signedIn = SignedIn();
-        // Only where the state's config is what makes it wait (the card's own does not): a preview runs every account widget
-        // past its line on fixture data ([S-2711]), and that stays so.
-        if (!_host.IsPreview || _setup is not null || IsFaulted || WidgetSetup.Needed(Model.Config, signedIn)
+        // Only a state that draws a config of its own: a preview runs every account widget past its line on fixture data
+        // ([S-2711]), and that stays so.
+        if (!_host.IsPreview || _setup is not null || IsFaulted
             || !WidgetSetup.Needed(drawn, signedIn) || WidgetLiveness.SetUpInPlace(drawn))
         {
             return;

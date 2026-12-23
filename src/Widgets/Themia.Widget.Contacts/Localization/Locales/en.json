@@ -5,7 +5,8 @@
     "contacts.pick",
     "contacts.single.label",
     "contacts.single.desc",
-    "contacts.person"
+    "contacts.person",
+    "contacts.setup.person"
   ],
   "contacts.noContacts": "No contacts found.",
   "ctxMenu.call": "Call",
@@ -19,6 +20,7 @@
   "widgetsA.contacts.none": "No contacts",
   "widgetsA.contacts.readFailed": "Could not read contacts. See themia.log.",
   "contacts.setup.sentence": "Add an account to show your contacts",
+  "contacts.setup.person": "Choose a person",
   "contacts.part.role": "Role",
   "contacts.pick": "No one picked",
   "contacts.single.label": "Contact",
