@@ -35,6 +35,33 @@ public readonly record struct ScaleItem(CellBox Box, int LeastW, int LeastH)
 }
 
 /// <summary>
+/// [S-20902] The boxes last scaled for one display and what they came from: asked for the same again, they are the answer, so a
+/// setting changed or a card drawn again scales nothing.
+/// </summary>
+public sealed class ScaleSolution
+{
+    private (ScaleItem[] Items, ScaleScreen From, ScaleScreen To, CellBox[] Boxes)? _last;
+
+    /// <summary>How often it was worked out.</summary>
+    internal int Solved { get; private set; }
+
+    /// <summary><see cref="ArrangementScale.Boxes"/>, worked out where an item or a screen is another than the last time.</summary>
+    public IReadOnlyList<CellBox> Boxes(IReadOnlyList<ScaleItem> items, ScaleScreen from, ScaleScreen to)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        if (_last is { } last && last.From == from && last.To == to && last.Items.AsSpan().SequenceEqual([.. items]))
+        {
+            return last.Boxes;
+        }
+
+        Solved++;
+        CellBox[] boxes = [.. ArrangementScale.Boxes(items, from, to)];
+        _last = ([.. items], from, to, boxes);
+        return boxes;
+    }
+}
+
+/// <summary>
 /// [S-20891] [S-20892] An arrangement made on one screen's grid put on another's, every box on whole cells there: each axis on
 /// its own (<see cref="AxisScale"/>). Nothing is zoomed: a cell is 10 DIPs on every screen ([S-19621]), a widget gets more
 /// or fewer of them. A desktop icon keeps its size and icons that stand together their places to each other. [S-20894] On a
@@ -63,6 +90,7 @@ public static class ArrangementScale
         CellBox Whole(int i) => block[i] >= 0 ? whole[block[i]] : items[i].Box;
 
         var boxes = new CellBox[items.Count];
+        var said = (Across: across.ToHashSet(), Down: down.ToHashSet());
         for (var round = 0; round < MostRounds; round++)
         {
             var xs = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.X, i.Box.Right, i.LeastW, Block: block[n]))], across, from.Across, to.Across);
@@ -75,7 +103,7 @@ public static class ArrangementScale
             }
 
             // An icon keeps its size where the rest shrinks: what came over one is told to stay beside it, and all laid again.
-            if (!PartIcons(items, boxes, Whole, across, down))
+            if (!PartIcons(items, boxes, Whole, across, down, said))
             {
                 break;
             }
@@ -163,7 +191,7 @@ public static class ArrangementScale
     /// other: on the axis they did, on both that on which the icon's whole block and the widget were farther apart (a card
     /// beside a column of icons is beside every one of them). Whether there was one not told yet.
     /// </summary>
-    private static bool PartIcons(IReadOnlyList<ScaleItem> items, CellBox[] boxes, Func<int, CellBox> whole, List<AxisPair> across, List<AxisPair> down)
+    private static bool PartIcons(IReadOnlyList<ScaleItem> items, CellBox[] boxes, Func<int, CellBox> whole, List<AxisPair> across, List<AxisPair> down, (HashSet<AxisPair> Across, HashSet<AxisPair> Down) said)
     {
         var told = false;
         for (var i = 0; i < items.Count; i++)
@@ -180,8 +208,8 @@ public static class ArrangementScale
                 var x = Order(i, j, a.X, a.Right, b.X, b.Right);
                 var y = Order(i, j, a.Y, a.Bottom, b.Y, b.Bottom);
                 var beside = y is null || (x is not null && Room(p.X, p.Right, q.X, q.Right) >= Room(p.Y, p.Bottom, q.Y, q.Bottom));
-                var (pair, on) = beside ? (x!.Value, across) : (y!.Value, down);
-                if (!on.Contains(pair))
+                var (pair, on, known) = beside ? (x!.Value, across, said.Across) : (y!.Value, down, said.Down);
+                if (known.Add(pair))
                 {
                     on.Add(pair);
                     told = true;
@@ -231,16 +259,19 @@ public static class ArrangementScale
 
         var screen = to.Metrics;
         var occupied = Occupancy.Of([.. taken.Select(t => to.Grid.Frac(boxes[t]))], screen);
+        var full = new HashSet<(int W, int H)>(); // the sizes with no free cells left: none comes free
         foreach (var i in homeless)
         {
             var box = to.Grid.Frac(boxes[i]);
-            if (DesktopGrid.NearestFree((box.W, box.H), box.X, box.Y, occupied, screen) is { } free)
+            if (!full.Contains((boxes[i].W, boxes[i].H))
+                && DesktopGrid.NearestFree((box.W, box.H), box.X, box.Y, occupied, screen) is { } free)
             {
                 occupied.Add(free);
                 boxes[i] = GridBoxes.Cells(free, to.Grid).Box;
             }
             else
             {
+                full.Add((boxes[i].W, boxes[i].H));
                 boxes[i] = boxes[i] with { X = Math.Max(0, Math.Min(boxes[i].X, to.Area.Cols - boxes[i].W)), Y = Math.Max(0, Math.Min(boxes[i].Y, to.Area.Rows - boxes[i].H)) };
             }
         }

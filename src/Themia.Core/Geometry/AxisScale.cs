@@ -207,17 +207,38 @@ internal static class AxisScale
         }
 
         // 3. The order of the lines.
+        var ordered = true;
         for (var i = 1; i < lines.Count; i++)
         {
-            held.Least(lineNode[lines[i - 1]], lineNode[lines[i]], 0);
+            ordered &= held.Least(lineNode[lines[i - 1]], lineNode[lines[i]], 0);
         }
 
-        // 4. Room stays room, and nothing comes over an icon.
+        // 4. Room stays room, and nothing comes over an icon. Of the cards after one line the first says it for all, by the order.
+        var rooms = new Dictionary<(int U, int V), int>();
+        var first = new Dictionary<int, int>();
         foreach (var pair in pairs)
         {
             var (a, b) = (spans[pair.A], spans[pair.B]);
-            var room = b.Start - a.End;
-            held.Least(End(a).Node, Start(b).Node, End(a).Off - Start(b).Off + (room > 0 && !a.IsIcon && !b.IsIcon ? 1 : 0));
+            var (u, v) = (End(a), Start(b));
+            var by = u.Off - v.Off + (b.Start > a.End && !a.IsIcon && !b.IsIcon ? 1 : 0);
+            if (u.Node == v.Node || (ordered && !a.IsIcon && !b.IsIcon && by == 0))
+            {
+                continue;
+            }
+
+            rooms[(u.Node, v.Node)] = rooms.TryGetValue((u.Node, v.Node), out var known) ? Math.Max(known, by) : by;
+            if (!a.IsIcon && !b.IsIcon)
+            {
+                first[u.Node] = first.TryGetValue(u.Node, out var near) ? Math.Min(near, v.Node) : v.Node;
+            }
+        }
+
+        foreach (var ((u, v), by) in rooms)
+        {
+            if (!ordered || u > lines.Count || v > lines.Count || first[u] == v)
+            {
+                held.Least(u, v, by);
+            }
         }
 
         if (even)
@@ -275,59 +296,73 @@ internal static class AxisScale
     }
 
     /// <summary>
-    /// What the lines keep: for each pair of nodes the least one stands past the other (the longest path through everything
-    /// said, kept whole as each is added, so whether one more can hold is one look-up). Node 0 is the screen's first line.
+    /// What the lines keep: how far one stands past another at the least, each said as an edge of a graph beside one set of
+    /// places that keep them all, so whether one more can hold is a push from its end alone. Node 0 is the screen's first
+    /// line. The places wanted are taken in 1024ths of a cell: every sum of them is exact.
     /// </summary>
     private sealed class Constraints(int nodes)
     {
-        private const int None = int.MinValue / 4;
+        private readonly List<(int U, int V, int By, int Next)> _said = [];
+        private readonly int[] _first = Enumerable.Repeat(-1, nodes).ToArray();
+        private readonly Queue<int> _pushed = new();
+        private int[] _kept = new int[nodes];
 
-        private int[] _past = Fresh(nodes);
+        public (int Said, int[] Kept) Save() => (_said.Count, [.. _kept]);
 
-        private static int[] Fresh(int nodes)
+        public void Restore((int Said, int[] Kept) saved)
         {
-            var past = new int[nodes * nodes];
-            Array.Fill(past, None);
-            for (var i = 0; i < nodes; i++)
+            for (var i = _said.Count - 1; i >= saved.Said; i--)
             {
-                past[(i * nodes) + i] = 0;
+                _first[_said[i].U] = _said[i].Next;
             }
 
-            return past;
+            _said.RemoveRange(saved.Said, _said.Count - saved.Said);
+            _kept = [.. saved.Kept];
         }
-
-        public int[] Save() => [.. _past];
-
-        public void Restore(int[] saved) => _past = saved;
 
         /// <summary><paramref name="v"/> stands at least <paramref name="by"/> past <paramref name="u"/>; false, and nothing said, where what is said already forbids it.</summary>
         public bool Least(int u, int v, int by)
         {
-            if (_past[(u * nodes) + v] >= by)
+            if (u == v)
             {
-                return true;
+                return by <= 0;
             }
 
-            if (_past[(v * nodes) + u] is var back and > None && back + by > 0)
+            if (_kept[v] < _kept[u] + by && !Push(u, v, by))
             {
                 return false;
             }
 
-            for (var i = 0; i < nodes; i++)
-            {
-                var to = _past[(i * nodes) + u];
-                if (to == None)
-                {
-                    continue;
-                }
+            _said.Add((u, v, by, _first[u]));
+            _first[u] = _said.Count - 1;
+            return true;
+        }
 
-                for (var j = 0; j < nodes; j++)
+        /// <summary>The kept places with <paramref name="v"/> pushed <paramref name="by"/> past <paramref name="u"/>, and what stands after it; false, as they were, where that pushes <paramref name="u"/> itself.</summary>
+        private bool Push(int u, int v, int by)
+        {
+            int[] was = [.. _kept];
+            _kept[v] = _kept[u] + by;
+            _pushed.Clear();
+            _pushed.Enqueue(v);
+            while (_pushed.TryDequeue(out var at))
+            {
+                for (var i = _first[at]; i >= 0; i = _said[i].Next)
                 {
-                    var on = _past[(v * nodes) + j];
-                    if (on != None && to + by + on > _past[(i * nodes) + j])
+                    var (_, on, past, _) = _said[i];
+                    if (_kept[on] >= _kept[at] + past)
                     {
-                        _past[(i * nodes) + j] = to + by + on;
+                        continue;
                     }
+
+                    if (on == u)
+                    {
+                        _kept = was;
+                        return false;
+                    }
+
+                    _kept[on] = _kept[at] + past;
+                    _pushed.Enqueue(on);
                 }
             }
 
@@ -337,8 +372,14 @@ internal static class AxisScale
         /// <summary><paramref name="v"/> stands exactly <paramref name="by"/> past <paramref name="u"/>; false, and nothing said, where it cannot.</summary>
         public bool Equal(int u, int v, int by)
         {
-            var (ahead, back) = (_past[(u * nodes) + v], _past[(v * nodes) + u]);
-            return (ahead == None || ahead <= by) && (back == None || back <= -by) && Least(u, v, by) && Least(v, u, -by);
+            var before = Save();
+            if (Least(u, v, by) && Least(v, u, -by))
+            {
+                return true;
+            }
+
+            Restore(before);
+            return false;
         }
 
         /// <summary>Whole lines that keep everything said, the farthest from its wanted place as near as it can be.</summary>
@@ -349,36 +390,76 @@ internal static class AxisScale
 
         private (double[] At, double Farthest) Halfway(double[] wanted)
         {
+            // How low and how high the screen's first line lets each one stand.
+            var (low, high) = (new double[nodes], new double[nodes]);
+            Array.Fill(low, double.NegativeInfinity);
+            Array.Fill(high, double.PositiveInfinity);
+            (low[0], high[0]) = (0, 0);
+            Forward(low);
+            Backward(high);
+
             var held = new double[nodes];
             for (var i = 0; i < nodes; i++)
             {
-                var (low, high) = (_past[i], _past[i * nodes]);
-                held[i] = Math.Max(low == None ? double.NegativeInfinity : low, Math.Min(high == None ? double.PositiveInfinity : -high, wanted[i]));
+                held[i] = Math.Max(low[i], Math.Min(high[i], Exact(wanted[i])));
             }
 
+            double[] forward = [.. held], backward = [.. held];
+            Forward(forward);
+            Backward(backward);
             var at = new double[nodes];
             var farthest = 0.0;
             for (var i = 0; i < nodes; i++)
             {
-                var (forward, backward) = (held[i], held[i]);
-                for (var j = 0; j < nodes; j++)
-                {
-                    if (_past[(j * nodes) + i] is var from and > None)
-                    {
-                        forward = Math.Max(forward, held[j] + from);
-                    }
-
-                    if (_past[(i * nodes) + j] is var on and > None)
-                    {
-                        backward = Math.Min(backward, held[j] - on);
-                    }
-                }
-
-                at[i] = (forward + backward) / 2;
-                farthest = Math.Max(farthest, Math.Abs(at[i] - wanted[i]));
+                at[i] = (forward[i] + backward[i]) / 2;
+                farthest = Math.Max(farthest, Math.Abs(at[i] - Exact(wanted[i])));
             }
 
             return (at, farthest);
+        }
+
+        private static double Exact(double cells) => Math.Round(cells * 1024) / 1024;
+
+        /// <summary>Every place pushed on past what stands before it: up the lines and down them till nothing moves.</summary>
+        private void Forward(double[] at)
+        {
+            for (var moved = true; moved;)
+            {
+                moved = false;
+                for (var n = 0; n < 2 * nodes; n++)
+                {
+                    var u = n < nodes ? n : (2 * nodes) - 1 - n;
+                    for (var i = _first[u]; i >= 0; i = _said[i].Next)
+                    {
+                        var (_, v, by, _) = _said[i];
+                        if (at[u] + by > at[v])
+                        {
+                            (at[v], moved) = (at[u] + by, true);
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>Every place pulled back before what stands after it.</summary>
+        private void Backward(double[] at)
+        {
+            for (var moved = true; moved;)
+            {
+                moved = false;
+                for (var n = 0; n < 2 * nodes; n++)
+                {
+                    var u = n < nodes ? nodes - 1 - n : n - nodes;
+                    for (var i = _first[u]; i >= 0; i = _said[i].Next)
+                    {
+                        var (_, v, by, _) = _said[i];
+                        if (at[v] - by < at[u])
+                        {
+                            (at[u], moved) = (at[v] - by, true);
+                        }
+                    }
+                }
+            }
         }
     }
 }

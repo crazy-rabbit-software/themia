@@ -8243,6 +8243,12 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   other without its visible minimum, [S-6608]) the area reaches as far as that widget, so the display shows it scaled in. A display of
   another grid teaches nothing, an undo forgets nothing. An edit that puts the design on another screen's grid takes that screen's area
   with it. Tests `ScaledArrangementsTests.S20901_`.
+- **[S-20902]** **An arrangement is worked out once a change of it or of the display's metrics, and quickly.** What a display shows is kept with what
+  it came from (`ScaleSolution`: each widget's box, least size and hold, both screens): a setting changed, a card drawn again or a display pass that changes
+  nothing scales nothing, and a change that moved no widget is written nowhere. The solver holds its lines as a graph with one set of places
+  that keep it (`AxisScale.Constraints`), so one more thing to keep is a push from its line alone. In Release, 250 widgets take
+  under 0.05 s, 30 about 5 ms (until 2026-12-23 every setting changed worked it out again, 250 widgets in up to a half second).
+  Tests `ScaledArrangementsTests.S20902_`.
 - **[S-20897]** **An undo puts back the arrangement with its grid** ([S-19612]): an edit on a finer screen that moved the design to that grid is taken back whole. Tests
   `ArrangementUndoTests.S20897_`.
 - **[S-20898]** **To look at it**: `Themia.exe --render scaled <outDir> [--displays WxH,..]` (Debug, `ScaledRender`) draws Home, Work and a sample desktop as

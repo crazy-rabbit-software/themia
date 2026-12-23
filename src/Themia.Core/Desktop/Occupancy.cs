@@ -92,6 +92,28 @@ public sealed class Occupancy
         return first == int.MaxValue ? null : _rects[first];
     }
 
+    /// <summary>Whether no rect added overlaps <paramref name="rect"/>: <see cref="Blocker"/> null, known at the first that does.</summary>
+    public bool IsFree(FracRect rect)
+    {
+        if (!rect.IsFinite || Span(rect) is not var (c0, c1, r0, r1))
+        {
+            return true;
+        }
+
+        for (var r = r0; r <= r1; r++)
+        {
+            for (var c = c0; c <= c1; c++)
+            {
+                if (_cells[(r * _cols) + c] is { } filed && filed.Exists(i => Overlaps(rect, _rects[i])))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>The one overlap rule, the lattice's ([S-11893]): the two share more than an edge.</summary>
     internal static bool Overlaps(FracRect rect, FracRect other) => Lattice.Overlaps(rect, other);
 
