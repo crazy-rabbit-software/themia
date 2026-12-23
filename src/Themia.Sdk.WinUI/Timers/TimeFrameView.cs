@@ -26,7 +26,7 @@ public sealed partial class TimeFrameView : Grid
 {
     private readonly TimeFace _face = new();
     private readonly StackPanel _words = new() { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S2, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(HeadLayout.PartGap, 0, 0, 0) };
-    private readonly LineParts _glyphs = new();
+    private readonly StackPanel _glyphs = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
     private readonly List<FrameworkElement> _bar = [];
 
     private WidgetArea _area;
@@ -100,6 +100,7 @@ public sealed partial class TimeFrameView : Grid
     {
         var barred = _area.IsMeasured && _slot.Height < _area.Height;
         _face.Under(barred, barred ? _area.Height - _slot.Height : 0);
+        Fold();
     }
 
     /// <summary>Draw <paramref name="shown"/>; <paramref name="aside"/> stands after the title ("2 of 4", "paused").</summary>
@@ -130,11 +131,7 @@ public sealed partial class TimeFrameView : Grid
             _shape = shape;
             _bar.Clear();
             _words.Children.Clear();
-            foreach (var old in _glyphs.Children.OfType<FrameworkElement>().ToList())
-            {
-                _glyphs.Want(old, false);
-            }
-
+            _glyphs.Children.Clear();
             Head.Head.Trail = null;
             var glyphs = shape.Length > 0 && shape.All(c => c == 'g');
             for (var i = 0; i < actions.Count; i++)
@@ -157,6 +154,29 @@ public sealed partial class TimeFrameView : Grid
                 TimeButtons.Tell(_bar[i], actions[i], Look(actions[i]));
             }
         }
+
+        Fold();
+    }
+
+    /// <summary>The bar's glyph buttons that stand at the card's width (<see cref="TimeFrameLayout.BarButtons"/>).</summary>
+    private void Fold()
+    {
+        if (_glyphs.Children.Count == 0 || !_area.IsMeasured)
+        {
+            return;
+        }
+
+        var chevron = Head.Head.Rolled is null ? 0 : FamilyShape.LineButton;
+        var stand = TimeFrameLayout.BarButtons(_area.Width - (2 * HeadLayout.SideInset(Head.Head.EdgeToEdge)) - chevron, Head.Head.TitleRoom, _glyphs.Children.Count);
+        for (var i = 0; i < _glyphs.Children.Count; i++)
+        {
+            _glyphs.Children[i].Visibility = i < stand ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        _glyphs.Visibility = stand > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // The last glyph stands on the inset, its button's padding past it; before the chevron it is a button beside a button.
+        _glyphs.Margin = new Thickness(HeadLayout.PartGap, 0, chevron > 0 ? 0 : -HeadLayout.Overhang(Head.Head.EdgeToEdge), 0);
     }
 
     private static TimeButtonLook Look(TimeAction action) => action.On is not null ? TimeButtonLook.Switch : action.Word is null ? TimeButtonLook.Glyph : TimeButtonLook.Word;
@@ -176,13 +196,9 @@ public sealed partial class TimeFrameView : Grid
 
     private Border Line(int index, TimeAction action)
     {
-        if (index < _glyphs.Children.Count && _glyphs.Children[index] is Border known)
-        {
-            _glyphs.Want(known, true);
-            return known;
-        }
-
-        return _glyphs.Add(LinePartKind.Button, ToolLine.Button(action.Glyph, action.Name, () => Press(index)));
+        var tool = ToolLine.Button(action.Glyph, action.Name, () => Press(index));
+        _glyphs.Children.Add(tool);
+        return tool;
     }
 
     private static void Tell(Border tool, TimeAction action)
