@@ -115,6 +115,9 @@ internal static unsafe partial class DragDropInterop
         return items;
     }
 
+    /// <summary>[S-21091] The name the shell shows for <paramref name="item"/> (an <c>IShellItem</c>), or null.</summary>
+    internal static string? NameOf(nint item) => DisplayName(item, SigdnNormalDisplay);
+
     /// <summary><c>IShellItem::GetDisplayName</c> (slot 5), or null when the item has no such name.</summary>
     private static string? DisplayName(nint item, uint form)
     {

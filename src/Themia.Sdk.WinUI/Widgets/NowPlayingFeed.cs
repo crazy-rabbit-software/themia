@@ -158,7 +158,8 @@ public sealed class NowPlayingFeed : IDisposable
         CanPrevious: true,
         CanSeek: true,
         Artist: "Aurora Quartet",
-        Album: "Long Winter");
+        Album: "Long Winter",
+        Player: "Windows Media Player");
 
     /// <summary>Debug renders: show <paramref name="sample"/> and stop reading the session over it.</summary>
     public void Show(NowPlaying sample)
