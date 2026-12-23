@@ -55,8 +55,8 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
 - **[S-17153]** **One size and place of words at one size of tile.** (Owner, 2026-11-23: *"at the same size the text and
   icon size for the toggle widgets and power widgets should be the same regardless of the amount of text."*; *"they should
   also be at the same location, the text should not wrap"*.) A Tile's or Round's words are planned in one box whatever they
-  say: the widest quick setting's or power button's name in the language on one Body line (`TileRules.WordsRoom`,
-  `TileBlock.Plan`), the name on one line, never wrapped (cut with its ellipsis only where the inset is narrower than the
+  say: the widest quick setting's or power button's name in the language on one Body line (`TileBlock.Words`,
+  `ButtonForms.Face`), the name on one line, never wrapped (cut with its ellipsis only where the inset is narrower than the
   scaled box allows); the fit takes that box whole (`PlannedFace`), so two tiles of one size draw glyph and name on one scale
   and at one place, a toggle as a power button. Tests `FamilyBlockRulesTests.S17153_`.
 - **[S-16706]** **The Switch style on the thin row base.** (Design-system round, 2026-12-16; WR-22, WR-25.) The Switch style
@@ -66,7 +66,7 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   glyph and the switch, the name cut and then gone ([S-17150], [S-18656]). A press anywhere on the card switches it as before
   (the `ToggleGate`, Space/Enter, edit mode inert); the switch is a second way in, the same press. The card lights as the one
   item under the pointer only while a click switches it (WR-92). Every target is one size (planned on the widest name of the
-  language, WR-19). Tile and Round stay the button ([S-18657]): 100 x 100 at first, down to 20 x 20. Tests
+  language, WR-19). Tile and Round stay the button ([S-18657]): 100 x 100 at first, any size from 20 x 20 in the forms of [S-20705]. Tests
   `QuickToggleTests.S16706_`.
 
 The thirteen kinds it replaced, each its own module and config until 2026-11-23 (owner, that day: *"they should actually be

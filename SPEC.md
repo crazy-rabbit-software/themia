@@ -1379,7 +1379,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   is gone. A widget's state is the message base in place of its face ([S-18670]; owner, 2026-12-10, WR-44: "it should show a
   separate base design of the error message or of the setup prompt"), its tone by the one rule ([S-18672]).
 - **[S-6715]** **Tile** (`TileBlock`), a one-readout widget's body: the glyph centred on the step its
-  box holds (`TileRules.Face`, [S-11882]) above its label (Body, 8 under it) and its state line (Caption), in
+  box holds (`ButtonForms.Face`, [S-20705]) above its label (Body, 8 under it) and its state line (Caption), in
   the card's inset of 12. On,
   the **whole tile** is the accent with the text and glyph on it; Round puts the glyph in a circle
   (the accent when on, the item layer's tile otherwise) at the largest family glyph size within half
@@ -10384,7 +10384,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   offset); the **Date** widget (`src/Widgets/Themia.Widget.Date`, [S-10800]..[S-10804]) shows today, Long, Short,
   Numbers or a calendar Page. The ready-made group My day places a Date (Small, Long) joined under its clock.
   Tests the clock's `S6011_the_clock_has_no_date_style_and_no_date_line`, the Date module's.
-- **[S-12806]** *(Amended 2026-11-23 by [S-16705]: the least is now the 12 glyph in the 4 inset, 20, not the 32.)*
+- **[S-12806]** *(Amended 2026-11-23 by [S-16705]: the least is now the 12 glyph in the 4 inset, 20, not the 32. The faces are
+  [S-20705]'s since 2026-12-23.)*
   **A quick toggle or power button has no real minimum** (owner, 2026-11-17: "the buttons like the
   night mode toggle should be able to be smaller than they are now, they should not really have a smallest size
   at all"; WR-14, 2026-11-19: "for the widgets that can scale there should basically be no lower limit except for one
@@ -10395,7 +10396,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   box and the inset the rest (`TileFace.Mark`, `.Inset`), so every box from the floor draws its glyph whole, growing
   with the box; the name and state are its tooltip and fill there. Test `FamilyBlockRulesTests.S12806_`; render
   `--render widget quickToggle --config {"target":"nightLight"} --sizes 10x10,16x16,24x24,40x40`.
-- **[S-16705]** **A tile's least is its face at its floor** (owner, 2026-11-23: *"the toggle buttons should be possible to
+- **[S-16705]** *(Amended 2026-12-23 by [S-20705]: a 16 glyph in an inset of 2.)* **A tile's least is its face at its floor** (owner, 2026-11-23: *"the toggle buttons should be possible to
   be even smaller"*; the gallery's smaller quick settings stood at four cells, the 32 of [S-12806] rounded up): a quick
   setting's and a power button's Tile and Round looks go down to the glyph at its floor, 12 (`ScaleFloor.Glyph`), in the
   least inset, 4: 20 DIPs, two cells of the grid (`TileRules.MinSide`), under the grid's least widget of WR-14 (32) by the
@@ -13111,7 +13112,8 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   Large) and the fixed card it named are gone; the card is resized freely.)*
 - **[S-11312]** *(Retired 2026-11-15 by [S-11882]: the glyph alone is now what a box too small for the words
   shows, not a Size.)*
-- **[S-11882]** **A quick toggle and a power button have no size limits** (owner, 2026-11-15: "widgets like
+- **[S-11882]** *(Amended 2026-12-23 by [S-20705]: what the button draws in its box is its forms'.)*
+  **A quick toggle and a power button have no size limits** (owner, 2026-11-15: "widgets like
   the toggle buttons should not have size limitations"): the twenty kinds' card is resized freely on both
   axes (`TileRules.Sizing`, a range, on whole grid cells as every widget's, [S-11807]): the Tile and Round
   looks from the 16 glyph alone in the inset (**40**, `TileRules.MinSide`, [S-12806]; was the 28 glyph's 52) to 480 on either axis
@@ -13139,7 +13141,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   is fitted and centred on the glyph's own ink. Visible and empty, it had read as ink across the mark's whole width, and a
   glyph whose ink stands off its em box's middle (the speaker, the microphone, the moon, the power glyphs) stood off centre
   across (the gap check's "reading off centre sides" on 20 tile kinds' sweeps).
-- **[S-15755]** **A tile's name is planned on the lines it takes** ([S-15741]): the name (a power button's sentence: its
+- **[S-15755]** *(Superseded by [S-17153] and [S-20705].)* **A tile's name is planned on the lines it takes** ([S-15741]): the name (a power button's sentence: its
   name, "Click again to restart", a failure) is measured at the inset's width on Body (`TileBlock.NameLines`: 1, or 2
   where it wraps) and the face planned on that (`TileRules.Face(…, nameLines)`); a power button lays its face again when
   its sentence takes other lines. A short name in a wide, short card (a power button at 350 × 70, a toggle at 350 × 80)
@@ -13148,7 +13150,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 - **[S-15756]** **A power button's failure render is one its action can have**: sleep and hibernate a suspend refused, the
   session's ends (shut down, restart, sign out) the privilege denied by policy, the rest access denied; restart's had read
   "Windows refused to sleep".
-- **[S-15763]** **A tile is one plan scaled as one** (WR-7: "A reading and its caption stay together and scale up"): the
+- **[S-15763]** *(Amended 2026-12-23 by [S-20705], [S-20706].)* **A tile is one plan scaled as one** (WR-7: "A reading and its caption stay together and scale up"): the
   quick toggles and the power buttons plan the 28 glyph, the name on Body and the state line on Caption at every size
   (`TileRules.Face`), and the tile's fit scales that block as one; the glyph no longer climbs the Hero steps ahead of its
   words (a caption a fifth of its glyph at 520 × 600). The words stay while they are read at 9, judged on their own
@@ -17345,6 +17347,16 @@ item base's machinery above draws them; what each base is stands in one place, t
   scaled with its card down to its glyph alone (20 x 20, [S-12806]). It is the base of the quick toggles' and the power
   buttons' Tile and Round styles ([S-3916], [S-1919], [S-17152]); the icon base ([S-15000]..[S-15006]) is that face without
   words. No item: no row, subtitle or control; their thin row styles are the thin row item ([S-16706], [S-17403]).
+- **[S-20705]** **The button takes these forms** (WR-156, WR-157; `ButtonForms` over `FormFit`, [S-20602]; replaces
+  `TileRules.Face`): the glyph over the name, as at its natural 100 x 100, or beside it in a card wider than tall. A power button's
+  why line ([S-15764]) is the first to go, whole beside the glyph and on two lines under it; then the name; then the glyph stands
+  alone, as large as the card holds. The fill or the circle says on or off at every size, and the whole card is the button at every
+  size. Every button of one size has one plan, made on the family's widest name ([S-17153]); a name is cut before the block gets
+  smaller. A round button's glyph is half its circle, and in a small one as much more as keeps it at 12, at most three quarters. At
+  the least size the inset is 2 ([S-20603]; was 4), the glyph or circle 16. Tests `ButtonFormsTests.S20705_`.
+- **[S-20706]** **A tall button's glyph takes the height left**: where the words' width sets the scale, the glyph or circle grows
+  from 28 up to 72 at scale 1 into the height over 20 the block leaves. The natural card leaves none, so its face is unchanged.
+  Test `ButtonFormsTests.S20706_`.
 - **[S-18648]** **The thin row's button has its own size** (owner, 2026-12-10, WR-45, shown a thin row whose button filled its
   30 height: "in the thin row the button should have a different size."): the action at a thin row's end (a meeting's Join,
   a state's Retry) is 22 tall (`FamilyShape.SmallButton`), its words Caption, 8 either side, centred on the row's line with 4
@@ -17419,18 +17431,6 @@ item base's machinery above draws them; what each base is stands in one place, t
   the family's and the tile keeps its proportions. The type steps are the tile's own scaled (WR-51: one value step per kind;
   WR-56 holds). A list's tiles (the Grid) keep their fixed cells (WR-4, owner 2026-11-23); the row and thin row items are
   unchanged. Tests `ItemBasesTests.S18685_`.
-- **[S-19408]** *(Retired 2026-12-23, WR-156, by [S-20600]: a tile's card is any size.)* A single item's tile kept its 110:100 shape as it was resized. Its parts
-  still scale together, centred in the card (`TileLayout.Centred`, [S-18685]).
-- **[S-18690]** **The controls part** (owner, 2026-12-11, WR-59 and WR-63: "you dont have to follow the perfect base design, you
-  may also create a new base design for these types of widgets or multiple base designs"; the design is the session lead's
-  call, picked from three drawn variants): an item may carry controls (`Item.Controls`, `ItemControl`: a glyph, a name that is
-  its tooltip, accessible name and menu line, whether it acts now, a switch's state, what it does), the first the primary.
-  Where they stand is its base's (`ItemControls.Place`), from the most its kind ever shows (`ItemShape.Controls`), so a card
-  never changes its size with a state; a face that has no room for all keeps the lowest `Keep`s in their own order
-  (`ItemControls.Shown`) and **every control is a line of the card's menu** (`ItemControlsPanel.Actions`: one list feeds the
-  face and the menu; a control that does nothing now is greyed on the face, WR-12, and left out of the menu). Built once per
-  shape and updated in place: a tick never makes a button again. The timers are its kinds (Stopwatch, Pomodoro, Alarm, Focus
-  session). Tests `ItemControlsTests.S18690_`.
 - **[S-20700]** **A single item's tile takes these forms** (WR-156, WR-157; `TileForms` over `FormFit`, [S-20602]; drawn by
   `ItemView.Tile.cs`'s `TilePanel`; every single metric's Tile style, the clock's, date's, timers', stock's, sound's and light's).
   At its natural size and just over it, it is the tile a grid draws ([S-18646]), scaled as one. A larger card, or one far from
@@ -17454,6 +17454,18 @@ item base's machinery above draws them; what each base is stands in one place, t
   without its unit, because the widest value of the kind (a countdown's "888d 23h", a stopwatch's hours) is not legible there, the
   value the item says now is measured instead and drawn, at most at its own size. A longer value later takes the figure's or the
   lead's form again. Test `TileFormsTests.S20703_`.
+- **[S-19408]** *(Retired 2026-12-23, WR-156, by [S-20600]: a tile's card is any size.)* A single item's tile kept its 110:100 shape as it was resized. Its parts
+  still scale together, centred in the card (`TileLayout.Centred`, [S-18685]).
+- **[S-18690]** **The controls part** (owner, 2026-12-11, WR-59 and WR-63: "you dont have to follow the perfect base design, you
+  may also create a new base design for these types of widgets or multiple base designs"; the design is the session lead's
+  call, picked from three drawn variants): an item may carry controls (`Item.Controls`, `ItemControl`: a glyph, a name that is
+  its tooltip, accessible name and menu line, whether it acts now, a switch's state, what it does), the first the primary.
+  Where they stand is its base's (`ItemControls.Place`), from the most its kind ever shows (`ItemShape.Controls`), so a card
+  never changes its size with a state; a face that has no room for all keeps the lowest `Keep`s in their own order
+  (`ItemControls.Shown`) and **every control is a line of the card's menu** (`ItemControlsPanel.Actions`: one list feeds the
+  face and the menu; a control that does nothing now is greyed on the face, WR-12, and left out of the menu). Built once per
+  shape and updated in place: a tick never makes a button again. The timers are its kinds (Stopwatch, Pomodoro, Alarm, Focus
+  session). Tests `ItemControlsTests.S18690_`.
 - **[S-18691]** **On the row item**, on the value's row at its right edge (WR-64, owner 2026-12-11: "the buttons generally
   should be all the way on the right side, for the views where it makes sense"; WR-67: "the buttons for the focus widget
   should not be on the row under the time. they should be on the same row as the time all the way on the right side.",
