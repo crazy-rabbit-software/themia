@@ -82,6 +82,10 @@ public sealed class StreamChromeTests
         }
     }
     [Fact]
+    public void S20878_a_new_stream_fills_its_card()
+        => Assert.Equal(StreamFit.Cover, new VideoStreamConfig().EffectiveFit);
+
+    [Fact]
     public void S1312_the_defaults_are_hover_on_and_status_off()
     {
         var config = new VideoStreamConfig();

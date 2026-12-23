@@ -67,7 +67,8 @@ public sealed class VideoStreamConfig : WidgetConfig, ISetupRule, IHasParts<Vide
     /// <summary>The stream address, exactly as typed. Never repaired; never normalised, because cameras route on the query.</summary>
     public string Url { get; set; } = string.Empty;
 
-    public StreamFit Fit { get; set; } = StreamFit.Contain;
+    /// <summary>[S-466] [S-20878] How the picture fills the card: a new one's fills it, cropped where its shape is not the stream's.</summary>
+    public StreamFit Fit { get; set; } = StreamFit.Cover;
 
     public StreamRotation Rotation { get; set; } = StreamRotation.None;
 

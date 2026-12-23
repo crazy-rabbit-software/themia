@@ -27,7 +27,10 @@ releases everything.
   original's `contextActions`); rotation is a setting (and an overlay button), not a menu entry ([S-1746]). Refresh reconnects at once with the backoff reset.
   Context actions are a card-level hook: a view implements `IWidgetContextActions` and the card lists
   them in the list under the icon row ([S-1743]), read fresh each time the menu opens.
-- **[S-466]** Fit: whole picture (letterbox, default), fill and crop, stretch (was [S-16]). One
+- **[S-20878]** **The stream fills its card** (WR-156, WR-157, 2026-12-23): a new stream's Fit is fill and crop, so a card of any
+  shape is picture edge to edge; at a new card's own size (16:9) that is the whole picture as before. A stored Fit stands.
+  The strip's controls and the chip leave as the card narrows (root [S-20872]). Tests `StreamChromeTests.S20878_`.
+- **[S-466]** Fit: whole picture (letterbox), fill and crop (the default, [S-20878]), stretch (was [S-16]). One
   `Stretch` mapping drives both the decoded-frame `Image` and the video player.
 - **[S-467]** The stream address is checked by `WebInput.Url` on every read — http/https only, no
   credentials, no UNC, refused rather than repaired — and the menu's address box explains a refusal as it is typed (was
