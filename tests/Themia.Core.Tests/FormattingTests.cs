@@ -27,6 +27,19 @@ public class FormattingTests
         Assert.Equal("1.4 GB", Formatting.Bytes(1.44 * 1024 * 1024 * 1024));
     }
 
+    [Theory]
+    [InlineData(2.2, 8, "2.2", "8 GB")]
+    [InlineData(2, 7.99, "2.0", "8 GB")]
+    [InlineData(21.4, 36.5, "21", "37 GB")]
+    [InlineData(9.97, 16, "10", "16 GB")]
+    [InlineData(0.2, 16, "0.2", "16 GB")]
+    [InlineData(0.001, 16, "0.1", "16 GB")]
+    [InlineData(0, 16, "0", "16 GB")]
+    [InlineData(0.5, 5.5, "0.5", "5.5 GB")]
+    [InlineData(512, 2048, "0.5", "2 TB")]
+    public void S21385_a_part_of_a_whole_is_written_in_the_wholes_unit(double part, double whole, string figure, string total)
+        => Assert.Equal((figure, total), Formatting.BytesOf(Locale.En, part * (1L << 30), whole * (1L << 30)));
+
     [Fact]
     public void Bytes_never_runs_out_of_units()
     {
