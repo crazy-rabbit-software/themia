@@ -112,6 +112,39 @@ public sealed class PictureBaseTests
     }
 
     [Fact]
+    public void S20872_across_the_card_the_items_controls_leave_first_then_the_item_and_nothing_is_cut()
+    {
+        foreach (var spec in new[] { ThinOver, RowOver, new PictureSpec(Item: ItemBase.Thin, Controls: 3, Titled: false) })
+        {
+            var forms = PictureLayout.FootForms(spec);
+            Assert.Equal(spec.Titled ? [3, 1, 0] : [3, 1], forms.Select(f => f.Controls).ToArray());
+            Assert.All(forms.Zip(forms.Skip(1)), p => Assert.True(p.First.Width > p.Second.Width));
+            foreach (var form in forms)
+            {
+                Assert.Equal(form.Controls, PictureLayout.Lay(spec, form.Width, 400).Controls);
+                Assert.NotNull(PictureLayout.Lay(spec, form.Width, 400).Item);
+            }
+
+            Assert.Null(PictureLayout.Lay(spec, forms[^1].Width - 1, 400).Item);
+        }
+
+        Assert.True(PictureLayout.HoldsChip(100, 84));
+        Assert.False(PictureLayout.HoldsChip(99, 84));
+    }
+
+    [Fact]
+    public void S20873_an_item_with_a_stated_room_has_it_over_under_or_beside_the_picture()
+    {
+        var beside = PictureLayout.Lay(RowUnder with { At = PictureItemAt.Beside, ItemRoom = 200 }, 300, 100);
+        Assert.Equal((new Themia.Core.Geometry.DipRect(0, 0, 100, 100), new Themia.Core.Geometry.DipRect(100, 0, 200, 100)), (beside.Picture, beside.Item!.Value));
+        var under = PictureLayout.Lay(RowUnder with { ItemRoom = 90 }, 300, 400);
+        Assert.Equal((310, 90), (under.Picture.Height, under.Item!.Value.Height));
+        var over = PictureLayout.Lay(RowOver with { ItemRoom = 90 }, 300, 400);
+        Assert.Equal((400, 90), (over.Picture.Height, over.Item!.Value.Height));
+        Assert.True(over.Over);
+    }
+
+    [Fact]
     public void S18715_a_new_card_holds_every_part_whole()
     {
         Assert.Equal(new SizeDip(320, 180), PictureLayout.Sizing(ThinOver, 320, 180).Natural);

@@ -1,0 +1,85 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Themia.Sdk.WinUI.Items;
+using Windows.Foundation;
+
+namespace Themia.Sdk.WinUI.Bases.Picture;
+
+/// <summary>
+/// [S-20873] The foot item's room on the picture base: its light and the item over it, both filling it. The item stands as a
+/// list draws it, or (<see cref="Fits"/>) as a lone row in the form and at the scale its room holds ([S-20604]).
+/// </summary>
+internal sealed partial class PictureFoot : Panel
+{
+    private ItemView? _item;
+
+    /// <summary>Whether the item is fitted to the room.</summary>
+    public bool Fits
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    /// <summary>Hold <paramref name="item"/> in place of the one before; null: none.</summary>
+    public void Take(ItemView? item)
+    {
+        if (_item is not null)
+        {
+            Children.Remove(_item);
+        }
+
+        _item = item;
+        if (item is not null)
+        {
+            Children.Add(item);
+        }
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var room = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : 0, double.IsFinite(availableSize.Height) ? availableSize.Height : 0);
+        foreach (var child in Children)
+        {
+            child.Measure(ReferenceEquals(child, _item) ? Of(room) : room);
+        }
+
+        return room;
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        foreach (var child in Children)
+        {
+            if (Fits && ReferenceEquals(child, _item))
+            {
+                child.Measure(Of(finalSize));
+                _item!.ArrangeRow(finalSize.Width, finalSize.Height);
+            }
+            else
+            {
+                child.Arrange(new Rect(0, 0, finalSize.Width, finalSize.Height));
+            }
+        }
+
+        return finalSize;
+    }
+
+    /// <summary>The room the item is laid in: this one over the scale of the form it takes in it.</summary>
+    private Size Of(Size room)
+    {
+        if (!Fits || room.Width <= 0 || room.Height <= 0)
+        {
+            return room;
+        }
+
+        var scale = _item!.FitRow(room.Width, room.Height);
+        return new Size(room.Width / scale, room.Height / scale);
+    }
+}

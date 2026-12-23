@@ -35,7 +35,7 @@ public sealed partial class PictureView : Grid
     private readonly Ellipse _chipDot;
     private readonly FontIcon _chipGlyph;
     private readonly TextBlock _chipText;
-    private readonly Grid _foot = new() { VerticalAlignment = VerticalAlignment.Bottom };
+    private readonly PictureFoot _foot = new() { VerticalAlignment = VerticalAlignment.Bottom };
 
     /// <summary>[S-18721] The foot item's light: the item layer's fill over the scrim and under the item, its band edge to edge.</summary>
     private readonly Border _footLight = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
@@ -45,6 +45,9 @@ public sealed partial class PictureView : Grid
     private ItemView? _item;
     private ItemBase? _itemBase;
     private Item? _shown;
+
+    /// <summary>[S-20872] How many of the item's controls the card's width holds; -1: not laid yet.</summary>
+    private int _controls = -1;
 
     /// <summary>[S-18719] How the widget draws its item (its held value, [S-19407]); null: the spec's parts.</summary>
     private ItemDraw? _draw;
@@ -63,6 +66,8 @@ public sealed partial class PictureView : Grid
 
         _body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         _body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(0) });
+        _body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0) });
 
         // [S-18712] The chip: a dot (or a glyph) and its words on the scrim, the family's radius, 8 and 4 inside.
         _chipDot = new Ellipse { Width = PictureLayout.ChipDot, Height = PictureLayout.ChipDot, VerticalAlignment = VerticalAlignment.Center };
@@ -144,32 +149,23 @@ public sealed partial class PictureView : Grid
         {
             if (_item is not null)
             {
-                _foot.Children.Remove(_item);
+                _foot.Take(null);
             }
 
             _item = spec.Item is { } itemBase && itemBase != ItemBase.Tile ? new ItemView(_host, ItemBases.Style(itemBase)) : null;
             _itemBase = _item is null ? null : spec.Item;
             if (_item is not null)
             {
-                _foot.Children.Add(_item);
-                if (_shown is { } item)
-                {
-                    _item.Show(item, Draw());
-                }
+                _foot.Take(_item);
+                ShowShown();
             }
-        }
-
-        var height = PictureLayout.ItemHeight(spec);
-        _foot.Height = height;
-        if (_item is not null)
-        {
-            _item.Height = height;
         }
 
         // [S-18713] Over the picture on the scrim; under it on the card's ground.
         var over = spec.At == PictureItemAt.Over;
         _foot.Background = over ? Family.Brush(ColourRole.Scrim) : null;
-        Grid.SetRow(_foot, over ? 0 : 1);
+        Grid.SetRow(_foot, spec.At == PictureItemAt.Under ? 1 : 0);
+        Grid.SetColumn(_foot, spec.At == PictureItemAt.Beside ? 1 : 0);
         Lay();
     }
 
@@ -203,12 +199,21 @@ public sealed partial class PictureView : Grid
     {
         _shown = item;
         _draw = draw;
-        if (item is not null && _item is not null)
+        ShowShown();
+        Lay();
+    }
+
+    /// <summary>[S-20872] Draw the item in hand with the controls the card's width holds.</summary>
+    private void ShowShown()
+    {
+        if (_shown is not { } item || _item is null)
         {
-            _item.Show(item, Draw());
+            return;
         }
 
-        Lay();
+        var fewer = _controls >= 0 && _controls < item.Controls.Count && _spec.ItemRoom is null;
+        _item.Show(fewer ? item with { Controls = ItemControls.Kept(item.Controls, _controls) } : item, Draw());
+        _foot.InvalidateMeasure();
     }
 
     /// <summary>[S-18713] Show a hover item as under the pointer (a widget's preview of it), or let it follow the pointer again.</summary>
@@ -267,12 +272,34 @@ public sealed partial class PictureView : Grid
         var lay = PictureLayout.Lay(_spec, ActualWidth, ActualHeight);
         var under = _spec.At == PictureItemAt.Under && lay.Item is not null;
         _body.RowDefinitions[1].Height = new GridLength(under ? lay.Item!.Value.Height : 0);
-        _chip.Visibility = _chipShown is not null && lay.Chip is not null ? Visibility.Visible : Visibility.Collapsed;
-        _chip.MaxWidth = Math.Max(0, ActualWidth - (2 * PictureLayout.ChipInset));
+        _body.ColumnDefinitions[1].Width = new GridLength(_spec.At == PictureItemAt.Beside && lay.Item is { } beside ? beside.Width : 0);
+        _chip.Visibility = _chipShown is not null && lay.Chip is not null && PictureLayout.HoldsChip(ActualWidth, ChipWidth()) ? Visibility.Visible : Visibility.Collapsed;
+        if (lay.Item is { } at)
+        {
+            _foot.Fits = _spec.ItemRoom is not null;
+            _foot.Height = at.Height;
+            if (lay.Controls != _controls)
+            {
+                _controls = lay.Controls;
+                ShowShown();
+            }
+        }
 
         var item = _item is not null && _shown is not null && lay.Item is not null
             && (_spec.Shown == PictureItemShown.Always || Revealed);
         _foot.Visibility = item ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>The chip's width with its words whole, its insets not counted.</summary>
+    private double ChipWidth()
+    {
+        if (_chipShown is null)
+        {
+            return 0;
+        }
+
+        _chip.Child.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return _chip.Child.DesiredSize.Width + (2 * PictureLayout.ChipPadding);
     }
 
     private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
