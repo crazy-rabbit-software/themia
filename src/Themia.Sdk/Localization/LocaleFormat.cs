@@ -172,6 +172,26 @@ public static class LocaleFormat
         => Time(locale, TimeOnly.FromDateTime(value), cycle, seconds);
 
     /// <summary>
+    /// [S-21878] A full hour as an axis writes it, on the user's clock without its minutes: "08" · "8 AM". 0 to 24; the end of a day is 24 on the
+    /// 24-hour clock.
+    /// </summary>
+    public static string Hour(Locale locale, int hour)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(hour);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(hour, 24);
+        var data = LocaleData.For(locale);
+        var use24 = RegionFormat.Uses24Hour(locale);
+        if (use24 && hour == 24)
+        {
+            return Digits(locale, "24");
+        }
+
+        // The minutes go with the mark before them ("h:mm a", "HH.mm").
+        var pattern = use24 ? data.Time24 : data.Time12;
+        return Render(data, pattern.Remove(pattern.IndexOf("mm", StringComparison.Ordinal) - 1, 3), default, new TimeOnly(hour % 24, 0));
+    }
+
+    /// <summary>
     /// [S-1107] "3 minutes ago" / "in 2 days" for <paramref name="then"/> seen from <paramref name="now"/>.
     /// Counts in whole units, truncated (1 h 59 min is "1 hour ago"): under a minute is "now", then
     /// minutes, hours, days, weeks (from 7 days), months of 30 days (from 30), years of 365 (from 365).

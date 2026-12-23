@@ -25,20 +25,6 @@ public static class ScheduleWords
         return item.End > item.Start ? $"{Clock(locale, item.Start, zone)}–{Clock(locale, item.End, zone)}" : Clock(locale, item.Start, zone);
     }
 
-    /// <summary>A full hour as an axis writes it: "08", "8 AM"; the hour after the last is 24 on the 24-hour clock.</summary>
-    public static string Hour(Locale locale, int hour)
-    {
-        var text = LocaleFormat.Time(locale, new TimeOnly(hour % 24, 0));
-        if (hour == 24 && RegionFormat.Uses24Hour(locale) && !LocaleFormat.HasNativeDigits(locale))
-        {
-            return "24";
-        }
-
-        // The minutes and the mark before them go: they are "00" on every full hour.
-        var at = text.LastIndexOf("00", StringComparison.Ordinal);
-        return at > 1 && !char.IsAsciiDigit(text[at - 1]) ? text.Remove(at - 1, 3) : text;
-    }
-
     /// <summary>"45 min", "1 h", "1 h 30", from two days on "2 days"; whole minutes.</summary>
     public static string Length(Locale locale, TimeSpan time)
     {

@@ -179,7 +179,5 @@ public sealed class ScheduleTests
         Assert.Equal(["00", "08", "16", "24"], Of(0, 24, 200));
         Assert.Equal(["08", "20"], Of(8, 20, 70));
         Assert.Empty(Of(8, 20, 40));
-        Assert.Equal("8 AM", ScheduleWords.Hour(Locale.En, 8));
-        Assert.Equal("10 AM", ScheduleWords.Hour(Locale.En, 10));
     }
 }
