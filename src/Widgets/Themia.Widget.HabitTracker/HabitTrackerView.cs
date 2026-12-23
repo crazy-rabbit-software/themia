@@ -61,6 +61,14 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     private HabitForm _form;
     private readonly ItemFace _headline;
 
+    /// <summary>[S-20837] The habits as cells, in a card too small for the list.</summary>
+    private readonly Grid _cells = new() { Visibility = Visibility.Collapsed };
+
+    /// <summary>[S-20837] How many are done, at the head's end while not every habit stands under it.</summary>
+    private readonly LineParts _trail = new();
+    private readonly TextBlock _done = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
+    private readonly Border _doneCount;
+
     /// <summary>[S-20831] The head of a card with no room for one.</summary>
     private static readonly HeadConfig NoHead = new() { Place = HeadPlace.Hidden };
     private HabitLayoutPlan? _plan;
@@ -93,6 +101,10 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         };
         _frame.Titled(static () => HabitTrackerStr.WidgetsA_Catalog_Habits_Label.Text());
         _frame.Over(_list);
+        _frame.Add(_cells);
+        _doneCount = _trail.Add(LinePartKind.Count, ToolLine.Count(_done));
+        _trail.Want(_doneCount, false);
+        _frame.Head.Trail = _trail;
         Children.Add(_frame);
         _headline = new ItemFace(host) { Visibility = Visibility.Collapsed };
         _headline.List.Arrangement = Themia.Sdk.Items.ItemStyle.List;
@@ -132,8 +144,8 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as HabitTrackerConfig ?? new HabitTrackerConfig();
-        Stand();
         ResolveList();
+        Stand();
 
         if (Resubscribe())
         {
@@ -154,7 +166,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     private void Stand()
     {
         var up = !_card.IsMeasured || RollUps.IsUp(_config.Head);
-        _form = up ? HabitForm.Adding : HabitForms.Of(_config, _card.Width, _card.Height + FamilySpace.ContentTop);
+        _form = up ? HabitForm.Adding : HabitForms.Of(_config, _card.Width, _card.Height + FamilySpace.ContentTop, Habits.Count);
         _frame.Show(_form <= HabitForm.Headed ? _config.Head : NoHead);
         _area = _frame.Size(_card);
     }
@@ -249,6 +261,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         }
 
         _current = Bucket(DateTimeOffset.Now);
+        Stand();
 
         var habits = Habits;
 
@@ -274,6 +287,16 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
         // [S-20831] Too small for two rows: how many are done.
         var headline = _form == HabitForm.Headline && habits.Count > 0;
+        var small = habits.Count > 0 && _form is HabitForm.Headed or HabitForm.Bare or HabitForm.Strip or HabitForm.Column;
+        _list.Visibility = small ? Visibility.Collapsed : Visibility.Visible;
+        _cells.Visibility = small ? Visibility.Visible : Visibility.Collapsed;
+        _cells.Children.Clear();
+        _trail.Want(_doneCount, false);
+        if (small)
+        {
+            DrawCells(habits);
+        }
+
         _frame.Visibility = headline ? Visibility.Collapsed : Visibility.Visible;
         _headline.Visibility = headline ? Visibility.Visible : Visibility.Collapsed;
         if (headline)
@@ -294,7 +317,17 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         {
             var locale = Strings.Current;
             var cadence = _config.Cadence;
-            _list.Show([.. habits.Select(h => HabitSpec.Item(h, HabitRules.Log(h.Log), _current, cadence, plan, locale))], kitPlan, _area, DateTimeOffset.Now);
+            // [S-20834] Without the sliver of a last row: the area less it.
+            var area = _area;
+            var foot = kitPlan.FootHeight;
+            var rows = KitPlanner.ListHeight(area) - foot;
+            var whole = area.IsMeasured ? HabitForms.Unslivered(rows, kitPlan.RowHeight, habits.Count) : rows;
+            if (whole < rows)
+            {
+                area = area with { Height = area.Height - (rows - whole) };
+            }
+
+            _list.Show([.. habits.Select(h => HabitSpec.Item(h, HabitRules.Log(h.Log), _current, cadence, plan, locale))], kitPlan, area, DateTimeOffset.Now);
         }
 
         if (habits.Count == 0)
@@ -422,7 +455,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && (_list.Editing || _heading));
 
     /// <summary>[S-1428] The kit's one key map over the rows.</summary>
-    public bool HandleKey(WidgetKey key) => !_detached && !_frame.TakesNoKeys && _list.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => !_detached && !_frame.TakesNoKeys && _list.Visibility == Visibility.Visible && _list.HandleKey(key);
 
     public void Detach()
     {

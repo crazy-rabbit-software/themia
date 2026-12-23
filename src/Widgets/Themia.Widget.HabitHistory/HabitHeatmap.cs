@@ -104,7 +104,8 @@ public static class HabitHeatmap
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         height = double.IsFinite(height) ? Math.Max(0, height) : 0;
         var (box, shared) = (BoxOf(perHabit, grid), BoxOf(false, grid));
-        if (FormFit.Fit([Least(LeastWeeks * box, BlockOf(perHabit, grid)), default], width, height).Index == 0)
+        var narrowest = perHabit ? LeastNameWidth : Rows * box;
+        if (FormFit.Fit([Least(narrowest, BlockOf(perHabit, grid)), default], width, height).Index == 0 || (!perHabit && height < BlockOf(false, grid) + box && FormFit.Fit([Least(LeastWeeks * box, BlockOf(false, grid)), default], width, height).Index == 0))
         {
             var gap = perHabit ? 0 : BandSpace;
             return new HabitHeatmapPlan(perHabit, Whole(width, box), box, perHabit ? NameOf(grid) : 0)
@@ -117,6 +118,9 @@ public static class HabitHeatmap
         var (across, down) = (Whole(width, shared), Whole(height, shared));
         return across * down >= LeastPeriods ? new HabitHeatmapPlan(false, across, shared) { Lines = 1, Bands = down } : null;
     }
+
+    /// <summary>[S-20838] The narrowest a habit's own grid stands under its name, about five letters of it; narrower, the list's one grid.</summary>
+    public const double LeastNameWidth = 80;
 
     /// <summary>[S-20832] The room between two bands of weeks: a grid cell.</summary>
     public const double BandSpace = 10;
