@@ -10,8 +10,10 @@ using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Message;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Bases.Picture;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 
@@ -64,6 +66,12 @@ internal static class ItemDump
             // [S-14301] Where the card's content stands across: the alignment it draws where its kind aligns in its style
             // ([S-6583]), else centred (the owner's "Centred is fine": the leftover shared alike on both sides).
             w.WriteString("align", Across(card.Model));
+
+            // [S-20606] For the design check: the whole card is one button (a quick setting, a power button).
+            if (card.View is IWidgetButton)
+            {
+                w.WriteBoolean("button", true);
+            }
 
             var items = new List<(FrameworkElement Item, Rect Box, bool Cut)>();
             var ink = new List<(FrameworkElement Part, Rect Box)>();
@@ -128,6 +136,12 @@ internal static class ItemDump
                 if (item is Themia.Sdk.WinUI.Items.ItemView { Arrangement: Themia.Sdk.Items.ItemStyle.Grid or Themia.Sdk.Items.ItemStyle.RowList })
                 {
                     w.WriteBoolean("cell", true);
+                }
+
+                // [S-20606] An item on a ground of its own: on a Transparent card its edge is what lines up, not its text.
+                if (Grounded(item))
+                {
+                    w.WriteBoolean("fill", true);
                 }
 
                 if (cut)
@@ -324,7 +338,7 @@ internal static class ItemDump
             w.WriteStartArray("pictureBase");
             if (card.View is { } faced)
             {
-                foreach (var pv in Bases(faced))
+                foreach (var pv in Under<PictureView>(faced))
                 {
                     if (Shown(pv) && Place(card, pv.Picture) is { } picture)
                     {
@@ -347,6 +361,31 @@ internal static class ItemDump
 
                         w.WriteEndObject();
                     }
+                }
+            }
+
+            w.WriteEndArray();
+
+            // [S-20606] For the design check: the title bar where it is drawn, with its words, and each item's picture (an app's
+            // or a file's icon, a person's monogram) as it shows; a lead that is a font glyph is dumped with the texts.
+            if (card.View is { } headed && Under<HeadView>(headed).FirstOrDefault(Shown) is { } head && Place(card, head) is { } bar
+                && Intersect(bar, Seen(card, head)) is { } barShown)
+            {
+                w.WritePropertyName("head");
+                w.WriteStartObject();
+                Box(w, barShown);
+                w.WriteString("tx", Shown(head.Words) ? head.Title : string.Empty);
+                w.WriteEndObject();
+            }
+
+            w.WriteStartArray("leads");
+            foreach (var picture in card.View is { } led ? Leads(led) : [])
+            {
+                if (Shown(picture) && Place(card, picture) is { } whole && Intersect(whole, Seen(card, picture)) is not null)
+                {
+                    w.WriteStartObject();
+                    Box(w, whole);
+                    w.WriteEndObject();
                 }
             }
 
@@ -460,22 +499,80 @@ internal static class ItemDump
         return height > 0 ? new Rect(box.X, box.Y + (line.Over * k), box.Width, height) : null;
     }
 
-    /// <summary>[S-18720] The picture bases under <paramref name="node"/>.</summary>
-    private static IEnumerable<PictureView> Bases(DependencyObject node)
+    /// <summary>Every <typeparamref name="T"/> under <paramref name="node"/>, itself included.</summary>
+    private static IEnumerable<T> Under<T>(DependencyObject node)
+        where T : DependencyObject
     {
-        if (node is PictureView view)
+        if (node is T found)
         {
-            yield return view;
+            yield return found;
         }
 
         var n = VisualTreeHelper.GetChildrenCount(node);
         for (var i = 0; i < n; i++)
         {
-            foreach (var inner in Bases(VisualTreeHelper.GetChild(node, i)))
+            foreach (var inner in Under<T>(VisualTreeHelper.GetChild(node, i)))
             {
                 yield return inner;
             }
         }
+    }
+
+    /// <summary>
+    /// [S-20606] The pictures the items under <paramref name="node"/> lead with: a lead slot that draws one (never its glyph
+    /// alone), and any other image in an item. Outside the items an image is the card's ink.
+    /// </summary>
+    private static IEnumerable<FrameworkElement> Leads(DependencyObject node, bool insideItem = false)
+    {
+        if (node is ItemLeadSlot slot)
+        {
+            if (slot.Children.OfType<FrameworkElement>().Any(c => c is not FontIcon && Shown(c) && (c is not Themia.Sdk.WinUI.IconSlot { Source: null })))
+            {
+                yield return slot;
+            }
+
+            yield break;
+        }
+
+        insideItem |= ItemMark.IsItem(node);
+        if (insideItem && node is Image { Source: not null } or Shape { Fill: ImageBrush } or Border { Background: ImageBrush })
+        {
+            yield return (FrameworkElement)node;
+            yield break;
+        }
+
+        var n = VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < n; i++)
+        {
+            foreach (var inner in Leads(VisualTreeHelper.GetChild(node, i), insideItem))
+            {
+                yield return inner;
+            }
+        }
+    }
+
+    /// <summary>[S-20606] Whether <paramref name="item"/> draws a ground of its own (a fill that is not clear).</summary>
+    private static bool Grounded(FrameworkElement item)
+        => item switch
+        {
+            Panel panel => panel.Background,
+            Border border => border.Background,
+            Control control => control.Background,
+            _ => null,
+        } is { Opacity: > 0 } brush && brush is not SolidColorBrush { Color.A: 0 };
+
+    /// <summary>[S-20606] Whether <paramref name="part"/> stands in a control that is pressed: a button, a switch, a tool (a named square on its glyph).</summary>
+    private static bool InButton(UIElement card, DependencyObject part)
+    {
+        for (DependencyObject? node = part; node is not null && !ReferenceEquals(node, card); node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is ButtonBase or ToggleSwitch || (node is Border { Child: FontIcon, Width: > 0 } tool && ToolTipService.GetToolTip(tool) is not null))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Whether <paramref name="element"/> and every element over it show (visible, with a size).</summary>
@@ -626,7 +723,8 @@ internal static class ItemDump
     /// smallest run's; <c>fx</c>, its largest's where they differ), how much of its ink is hidden at its left, top, right and
     /// foot (<c>hid</c>) by what it is seen through (<c>see</c>), the letters that stand before its ellipsis (<c>kept</c>, a text of one line), and the
     /// width it needs and the one it has where it is cut without one (<c>need</c>: the whole line, or the longest word of a
-    /// text that wraps).
+    /// text that wraps). For the design check, the size it is set at where a scale round it draws it at another (<c>set</c>), and
+    /// whether it stands in a button (<c>btn</c>).
     /// </summary>
     private static void Read(Utf8JsonWriter w, UIElement card, FrameworkElement part)
     {
@@ -653,10 +751,24 @@ internal static class ItemDump
             w.WriteEndObject();
         }
 
+        if (InButton(card, part))
+        {
+            w.WriteBoolean("btn", true);
+        }
+
+        void Set(double size)
+        {
+            if (Math.Abs(scale - 1) > 0.002)
+            {
+                w.WriteNumber("set", Math.Round(size, 2));
+            }
+        }
+
         if (part is FontIcon icon)
         {
             w.WriteString("gl", Code(icon.Glyph));
             w.WriteNumber("fs", Math.Round(icon.FontSize * scale, 2));
+            Set(icon.FontSize);
             return;
         }
 
@@ -666,6 +778,7 @@ internal static class ItemDump
         w.WriteString(IsSymbol(text) ? "gl" : "tx", IsSymbol(text) ? Code(words) : words.Length > 80 ? words[..80] : words);
         var sizes = runs.Count > 0 ? runs.Select(r => r.FontSize).ToList() : [text.FontSize];
         w.WriteNumber("fs", Math.Round(sizes.Min() * scale, 2));
+        Set(sizes.Min());
         if (sizes.Max() > sizes.Min())
         {
             w.WriteNumber("fx", Math.Round(sizes.Max() * scale, 2));
@@ -796,7 +909,7 @@ internal static class ItemDump
         var u = Math.Clamp(line.Under - margin.Bottom, 0, text.ActualHeight - o);
         try
         {
-            return text.TransformToVisual(card).TransformBounds(new Rect(l, o, text.ActualWidth - l - r, text.ActualHeight - o - u));
+            return text.TransformToVisual(card).TransformBounds(new Rect(LinesAt(text) + l, o, text.ActualWidth - l - r, text.ActualHeight - o - u));
         }
         catch (ArgumentException)
         {
@@ -806,17 +919,21 @@ internal static class ItemDump
     }
 
     /// <summary>
-    /// [S-20606] Where the lines of a text start in its own box: a text that fills its slot is as wide as its lines by its
-    /// <see cref="FrameworkElement.ActualWidth"/>, and draws them in the middle or at the end of the slot.
+    /// [S-20606] Where the lines of a text start in its own box: a text that fills its slot, or one held to a least width (a
+    /// value in the room of its widest), is as wide as its lines by its <see cref="FrameworkElement.ActualWidth"/>, and
+    /// draws them in the middle or at the end of that room.
     /// </summary>
     private static double LinesAt(FrameworkElement fe)
     {
-        if (fe is not TextBlock { HorizontalAlignment: HorizontalAlignment.Stretch } text)
+        if (fe is not TextBlock text)
         {
             return 0;
         }
 
-        var spare = Math.Max(0, LayoutInformation.GetLayoutSlot(text).Width - text.Margin.Left - text.Margin.Right - text.ActualWidth);
+        var laid = text.HorizontalAlignment == HorizontalAlignment.Stretch
+            ? LayoutInformation.GetLayoutSlot(text).Width - text.Margin.Left - text.Margin.Right
+            : double.IsFinite(text.Width) ? text.Width : text.MinWidth;
+        var spare = Math.Max(0, laid - text.ActualWidth);
         return text.TextAlignment switch
         {
             TextAlignment.Center => spare / 2,
