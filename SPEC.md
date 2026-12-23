@@ -6070,18 +6070,21 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   metric in both styles and every kind of one item on the base): the whole item; without its second line, bar and
   slider; its icon and its value (its trend arrow gives way with the name); for an item with buttons, or an end that is no reading (a
   phone number, a track's times), name and value without them (a button's glyph under 12 is too small to press); its value; the figure
-  without its unit; its icon. The first three also stand up (the icon, the value at 28, the name, the second line, the buttons),
-  taken where that draws the value larger. An item without a reading has its name in the value's place; an end button (Join) is never what an item
+  without its unit; the start of it ([S-20607]); for an item without a reading its icon. The first three also stand up (the icon, the value at 20, the name, the second line, the buttons),
+  taken where the card's shape asks for it ([S-20613]). An item without a reading has its name in the value's place; an end button (Join) is never what an item
   is about, nor are its buttons while its name can be read. At its natural size it is the row a list draws, at scale 1; a
   list's rows keep their one size ([S-14810]). The item is the whole card ([S-20520]), its parts centred down it. The status mark
-  stands before the value on the row's line, in the card's corner otherwise. Tests `RowFormsTests.S20604_`.
+  has its own rule ([S-20612]). Tests `RowFormsTests.S20604_`.
 - **[S-20607]** **The last form is the one thing the item is about**: a reading's figure in the room it takes now, not the kind's
   widest, so "52" stands in 20 x 20 where "100" would not; this form and the column ([S-20608]) may therefore change as the digits do,
   every other one holds the widest (WR-15). An item without a reading may state a short word (`Item.Brief`): a meeting's is
   when it starts ("18" minutes within the hour, else "11:00"), drawn before a name too short to know it by; a person's icon already is
-  that, and a toggle's, which tells whether it is on: neither is a cut name. The icon is last, for an item without one its first button. Tests `RowFormsTests.S20607_`.
+  that, and a toggle's, which tells whether it is on: neither is a cut name. The
+  icon is last, for an item without one its first button. A reading ends in its own start, never in its kind's icon (`RowForms.Least`):
+  a time's first two parts under each other, the days of "3d 5h", an amount rounded ("419" of 418.62) and in thousands from 1000 on
+  ("4k"). Where neither icon nor bar is drawn the figure takes the critical or caution colour they told. Tests `RowFormsTests.S20607_`.
 - **[S-20608]** **A card at least twice as tall as wide stands a figure's parts under each other** (`RowForm.Column`): the icon, the
-  figure (a time a line for each part, "9" over "24"), its unit no wider than the figure, as large as the width allows, the height left
+  figure (a time a line for each part, "9" over "24"), its unit no wider than the figure, as large as the width allows up to the size a wider card draws it at ([S-20613]), the height left
   shared evenly over, between and under the icon and the figure. A stack in a card more than twice its own height puts the rest between its
   parts the same way, from nothing on, so no size makes it jump. Tests `RowFormsTests.S20608_`.
 - **[S-20609]** **A lone row's text is cut only at its natural size** (WR-157): larger, the block is drawn as large as its whole texts
@@ -6098,6 +6101,11 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   before the value on the row's line, in the card's top end corner over a stack. A card that has no room for it beside its icon and
   value, or under whose corner a part stands, does not draw it (`KitStatus.Holds`). A second line under a name is cut to no less
   than 80; with less room it leaves with its form. Tests `RowFormsTests.S20612_`.
+- **[S-20613]** **What a single row is about never shrinks as its card grows, and the card's shape says how it stands** (`RowForms`). At
+  each size the richest form is taken that draws the reading (the name of an item without one) no smaller than any smaller card does; a
+  form that leaves something out stops growing at a fixed size, so a bigger card adds what is missing before it adds size. A card at
+  least twice as wide as tall stands the parts beside each other, any other under each other, whatever the texts. Tests
+  `RowFormsTests.S20613_`.
 - **[S-20606]** **One set of boxes to review a kind at** (`--sizes matrix`, `SizeFit.CheckedMatrix`): 21 boxes from 20 x 20 to
   800 x 800, strips, columns, squares and the kind's natural, on one labelled sheet that wraps. Test `RowFormsTests.S20606_`.
 - **[S-20840]** **Forms of parts that keep one size** (`OneSize`, for a folder, a fence, a note, a scratchpad): items, lines and tools
