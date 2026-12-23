@@ -1,6 +1,5 @@
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Kit;
 using Themia.Widget.Scratchpad;
 
 namespace Themia.App.Widgets;
@@ -17,7 +16,7 @@ internal sealed partial class ScratchpadView
     {
         if (_area is { } area)
         {
-            var form = PadForms.Fit(_config, area.Width, area.Height + FamilySpace.Inset, InkPalette.Inks.Count, InkPalette.Widths.Count);
+            var form = PadForms.Fit(_config, area.Width, area.Height, InkPalette.Inks.Count, InkPalette.Widths.Count);
             _form = _hold.Holds(_config.Head, room: form != PadForm.Pad) && form == PadForm.Pad ? PadForm.Titled : form;
         }
 
