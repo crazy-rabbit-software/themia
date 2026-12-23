@@ -1,0 +1,143 @@
+using Themia.App.Widgets.Meters;
+using Themia.App.Services;
+using Themia.App.Services.SystemData;
+using Themia.Core.Localization;
+using Themia.Core.SystemData;
+using Themia.Core.Widgets;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
+using Xunit;
+
+namespace Themia.Widget.Disk.Tests;
+
+/// <summary>[S-21414]..[S-21417] What the disk widgets say of a drive, as the system meters' facts.</summary>
+public sealed class DiskCardTests
+{
+    private const double Mb = 1024 * 1024;
+    private static readonly DateTimeOffset Now = new(2026, 12, 23, 10, 42, 0, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 12, 23)));
+
+    /// <summary>An hour at one rate with one burst <paramref name="ago"/> seconds before now, ending in <paramref name="now"/>.</summary>
+    private static MeterSpan Hour(double steady, double burst, int ago, double now)
+    {
+        var values = Enumerable.Repeat(steady, 3600).ToArray();
+        values[^(ago + 1)] = burst;
+        values[^1] = now;
+        var track = new MeterSpanTrack(3600, 1);
+        track.Take(values, values.Length);
+        return track.Read();
+    }
+
+    private static DiskShown Busy(string? letter = "C:") => new(letter, letter is null ? "All drives" : "System", new DiskRates(12.6 * Mb, 3.1 * Mb), Hour(3 * Mb, 83 * Mb, 2940, 12.6 * Mb), Hour(Mb, 24 * Mb, 600, 3.1 * Mb))
+    {
+        Others = [new("Data (D:)", new DiskRates(0, 5 * Mb))],
+    };
+
+    private static MeterFacts Card(DiskRole role, DiskShown shown) => DiskCard.Of(Locale.En, role, shown, Now);
+
+    private static IEnumerable<(string Name, string Value)> Said(IEnumerable<MeterRow> rows) => rows.Select(r => (r.Fact.Name, r.Fact.Values[0].Text));
+
+    [Fact]
+    public void S21414_both_directions_stand_apart_and_no_sum_is_said_anywhere()
+    {
+        var card = Card(DiskRole.Both, Busy());
+        Assert.Equal(("Disk (C:)", "Other drives"), (card.Title, card.OthersTitle));
+        Assert.Equal([("Read", "R", "13"), ("Write", "W", "3.1")], card.Directions.Select(d => (d.Name, d.Mark, d.Figure.Value)));
+        Assert.Equal("Read, peak 83 MB/s in the last hour", card.Directions[0].Contexts[0].Text);
+        Assert.Equal("Write, peak 24 MB/s in the last hour", card.Directions[1].Contexts[0].Text);
+        Assert.DoesNotContain("16 MB/s", card.Tooltip, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S21414_each_direction_has_its_own_graph_scale_peak_average_and_amount()
+    {
+        var both = Card(DiskRole.Both, Busy()).Directions;
+        Assert.Equal((83 * Mb, 24 * Mb), (both[0].Plot!.Span.Highest, both[1].Plot!.Span.Highest));
+        Assert.All(both, d => Assert.Null(d.Plot!.Top));
+        Assert.Equal("Peak at " + LocaleFormat.Time(Locale.En, new TimeOnly(9, 53)), both[0].PeakAt);
+        Assert.Equal("Peak at " + LocaleFormat.Time(Locale.En, new TimeOnly(10, 32)), both[1].PeakAt);
+        Assert.Equal([("Average", "3.0 MB/s"), ("Read", "10.6 GB")], Said(both[0].Rows));
+        Assert.Equal([("Average", "1.0 MB/s"), ("Written", "3.5 GB")], Said(both[1].Rows));
+        Assert.Equal(["10.6 GB read", "3.5 GB written"], both.Select(d => d.Moved));
+    }
+
+    [Theory]
+    [InlineData(DiskRole.Read, "Disk read (C:)", "Read (C:)", "13", "10.6 GB read in the last hour", "Peak 83 MB/s in the last hour", "Writing now", "3.1 MB/s", "Data (D:), reading now", "0 MB/s")]
+    [InlineData(DiskRole.Write, "Disk write (C:)", "Write (C:)", "3.1", "3.5 GB written in the last hour", "Peak 24 MB/s in the last hour", "Reading now", "13 MB/s", "Data (D:), writing now", "5.0 MB/s")]
+    public void S21414_one_direction_leads_with_its_rate_and_says_the_other_as_a_row(
+        object role, string title, string brief, string figure, string context, string aside, string other, string rate, string drive, string its)
+    {
+        var card = Card((DiskRole)role, Busy());
+        Assert.Equal((title, brief, figure), (card.Title, card.ShortTitles[0], card.Figure.Value));
+        Assert.Empty(card.Directions);
+        Assert.Equal((context, aside), (card.Contexts[0].Text, card.Asides[0].Text));
+        Assert.Equal([(other, rate), (drive, its)], Said(card.Rows).Skip(1));
+        Assert.Equal("Data (D:)", card.Rows[^1].Short);
+    }
+
+    [Fact]
+    public void S21415_every_drive_together_is_disk_and_lists_each_drive()
+    {
+        var card = Card(DiskRole.Both, Busy(null));
+        Assert.Equal(("Disk", "By drive"), (card.Title, card.OthersTitle));
+        Assert.Equal([("Data (D:)", "0 MB/s")], Said(card.Directions[0].Others));
+        Assert.Equal([("Data (D:)", "5.0 MB/s")], Said(card.Directions[1].Others));
+        Assert.Equal(("Disk write", "Write"), (Card(DiskRole.Write, Busy(null)).Title, Card(DiskRole.Write, Busy(null)).ShortTitles[0]));
+    }
+
+    [Fact]
+    public void S21414_a_direction_at_rest_says_for_how_long_in_place_of_the_amount()
+    {
+        var values = Enumerable.Repeat(Mb, 3600).ToArray();
+        Array.Fill(values, 0, 3600 - 200, 200);
+        var track = new MeterSpanTrack(3600, 1);
+        track.Take(values, values.Length);
+        var card = Card(DiskRole.Read, Busy() with { Now = new DiskRates(0, Mb), Read = track.Read() });
+        Assert.Equal(("0", "Quiet for 3 min", "Quiet"), (card.Figure.Value, card.Contexts[0].Text, card.Contexts[^1].Text));
+    }
+
+    [Fact]
+    public void S21416_a_murmur_stays_a_line_at_the_foot()
+        => Assert.Equal(DiskRules.ChartFloor, Card(DiskRole.Read, Busy()).Plot!.Floor);
+
+    [Theory]
+    [InlineData(DiskRole.Both)]
+    [InlineData(DiskRole.Read)]
+    [InlineData(DiskRole.Write)]
+    public void S21417_without_a_rate_the_card_keeps_its_name_and_says_why_and_draws_nothing_else(object role)
+    {
+        var waiting = Card((DiskRole)role, new DiskShown("C:", "System", null, MeterSpan.Empty, MeterSpan.Empty));
+        Assert.True(waiting.Bare);
+        Assert.Equal(("--", "Reading…"), (waiting.Figure.Value, Assert.Single(waiting.Contexts).Text));
+        Assert.Empty(waiting.Directions);
+        Assert.Null(waiting.Plot);
+
+        var gone = Card((DiskRole)role, new DiskShown("E:", string.Empty, null, MeterSpan.Empty, MeterSpan.Empty) { Reason = "Drive E: is not answering" });
+        Assert.Equal(["Drive E: is not answering", "Not connected"], gone.Contexts.Select(c => c.Text));
+        Assert.Contains("(E:)", gone.Title, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S15166_the_reads_are_the_total_less_the_writes_and_a_point_without_its_writes_is_a_gap()
+    {
+        var point = new SeriesPoint(4_000_000, 1_000_000);
+        Assert.Equal((3_000_000d, 1_000_000d), (DiskCard.RateIn(DiskRole.Read, point), DiskCard.RateIn(DiskRole.Write, point)));
+
+        // Counters read a moment apart may give more writes than the total: nothing was read then, never less.
+        Assert.Equal(0, DiskCard.RateIn(DiskRole.Read, new SeriesPoint(1_000_000, 1_500_000)));
+        Assert.True(double.IsNaN(DiskCard.RateIn(DiskRole.Read, new SeriesPoint(4_000_000))));
+        Assert.True(double.IsNaN(DiskCard.RateIn(DiskRole.Write, new SeriesPoint(4_000_000))));
+    }
+
+    [Fact]
+    public void S21415_the_others_are_the_drives_windows_lists_and_the_counters_read_but_its_own_in_windows_order()
+    {
+        var snapshot = new DiskSnapshot(
+            [new("C:\\", "System", false), new("D:\\", "Data", false), new("E:\\", string.Empty, true), new("F:\\", "Unread", false)],
+            new DiskActivity(new Dictionary<string, DiskRates> { ["C:"] = new(1, 2), ["E:"] = new(5, 6), ["D:"] = new(3, 4) }));
+        Assert.Equal(["Data (D:)", "USB Drive (E:)"], DiskCard.Others(Locale.En, "C:", snapshot).Select(o => o.Name));
+        Assert.Equal(new DiskRates(3, 4), DiskCard.Others(Locale.En, "C:", snapshot)[0].Rates);
+        Assert.Equal(3, DiskCard.Others(Locale.En, null, snapshot).Count);
+        Assert.Empty(DiskCard.Others(Locale.En, "C:", null));
+        Assert.Equal(("System", "All drives", ""), (DiskCard.Label(Locale.En, "C:", snapshot), DiskCard.Label(Locale.En, null, snapshot), DiskCard.Label(Locale.En, "Z:", snapshot)));
+    }
+}

@@ -282,7 +282,7 @@ public static class SharedSettings
     public static IReadOnlyList<SharedSetting> All { get; } =
     [
         Place, CalendarAccounts, MailAccounts, ContactAccounts, DiskScope, Drive, Day, NetworkAdapter, PingHost, GpuAdapter, AudioOutput,
-        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricSpan, ListLines, ListDensity, ItemBase, HeadPlacement, HeadRollUp, HeadPeek, HideWhenIdle,
+        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricSpan, TimeSpan, ListLines, ListDensity, ItemBase, HeadPlacement, HeadRollUp, HeadPeek, HideWhenIdle,
         .. HostCadences.All.Select(Refresh),
     ];
 

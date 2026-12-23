@@ -88,6 +88,14 @@
           "scale": 1,
           "config": {
             "kind": "disk",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "spanSeconds": 3600,
             "scope": 0,
             "drive": ""
           }
