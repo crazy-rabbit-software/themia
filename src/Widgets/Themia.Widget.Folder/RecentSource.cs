@@ -27,6 +27,9 @@ internal sealed partial class RecentSource(IWidgetHost host) : FileListSource(ho
 
     public override CardOpen? Opens => RecentFilesModule.Opens;
 
+    /// <inheritdoc />
+    public override FolderEntry? Headline => _snapshot.Entries.Count == 0 ? null : _snapshot.Entries.MaxBy(e => e.Modified);
+
     public override DateTimeOffset Now => _held ?? DateTimeOffset.Now;
 
     public override string Nothing => FolderStr.RecentFiles_Empty.Text();

@@ -42,6 +42,13 @@ public static class FolderColumns
     /// <summary>The Name column never sheds below this; a name cut to three letters is no listing.</summary>
     public const double NameMinWidth = 120;
 
+    /// <summary>
+    /// [S-20843] The order columns leave a narrow table in: what few files have (a count, git, the cloud), then the date, the
+    /// size, the type; the folder a file is in last, and the name never.
+    /// </summary>
+    public static IReadOnlyList<FolderColumn> Leaves { get; } =
+        [FolderColumn.ItemCount, FolderColumn.Git, FolderColumn.Cloud, FolderColumn.Modified, FolderColumn.Size, FolderColumn.Type, FolderColumn.Folder];
+
     /// <summary>The gap between two columns: the family's column gap ([S-6703]).</summary>
     public const double Gap = Themia.Sdk.Kit.FamilySpace.ColumnGap;
 

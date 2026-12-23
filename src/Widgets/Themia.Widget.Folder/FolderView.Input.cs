@@ -339,7 +339,7 @@ internal partial class FolderView
     /// <inheritdoc />
     public bool HandleKey(WidgetKey key)
     {
-        if (_frame.TakesNoKeys)
+        if (_frame.TakesNoKeys || IsAlone)
         {
             return false;
         }
