@@ -29,6 +29,9 @@ public static class MusicFace
     /// <summary>The cover lead's key: the view draws the picture in the lead's slot (<c>ItemList.Lead</c>).</summary>
     public const string CoverKey = "cover";
 
+    /// <summary>[S-20880] A second line with nothing to say, its room kept: a space that is not trimmed.</summary>
+    private const string NoSecond = "\u00A0";
+
     /// <summary>[S-16518] The seek slider's step on its 0..100: a tenth of a percent, a second of a track of a quarter hour.</summary>
     public const double SeekStep = 0.1;
 
@@ -324,6 +327,15 @@ public static class MusicFace
         var titled = Has(MusicPart.Title);
         var name = titled ? title : subShown ? subtitle.Length > 0 ? subtitle : title : string.Empty;
         var under = titled && subShown ? subtitle : string.Empty;
+        if (style is MusicStyle.Stacked or MusicStyle.FullArt)
+        {
+            // [S-20882] Their one short title says it: no "--" before it that squeezes the words, the reason in the tooltip.
+            name = !track ? MusicWords.Nothing(now.State) : name;
+
+            // [S-20880] An empty second line keeps its room, so the parts stand alike with and without an artist.
+            under = titled && subShown && (!track || under.Length == 0) ? NoSecond : under;
+        }
+
 
         var (elapsed, length) = MusicWords.Times(now, position);
         var times = Times(elapsed, length, Has(MusicPart.Elapsed), Has(MusicPart.Length));

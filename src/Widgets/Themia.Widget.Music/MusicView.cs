@@ -164,7 +164,8 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
     {
         _config = config;
         var shown = PartRules.Shown(config);
-        _onBase = MusicFace.OnBase(config.Style, shown);
+        // [S-20881] Stacked and Full art keep their forms with the cover switched off: the item is then the card.
+        _onBase = config.Style is MusicStyle.Side or MusicStyle.Strip && MusicFace.OnBase(config.Style, shown);
         _itemFace.Visibility = _onBase ? Visibility.Visible : Visibility.Collapsed;
         _pictureView.Visibility = _onBase ? Visibility.Collapsed : Visibility.Visible;
         if (_onBase)
@@ -251,7 +252,8 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
             return;
         }
 
-        if (_art is { } art)
+        // [S-20881] A cover switched off is never drawn, whatever picture the track brought.
+        if (_art is { } art && PartRules.Shows(_config, MusicPart.Cover))
         {
             _pictureView.Picture.Hold(null);
             _pictureView.Picture.Source = art;
@@ -278,7 +280,12 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         var lay = PictureLayout.Lay(_pictureView.Spec, _area.Width, _area.Height);
         var box = lay.Picture;
         var clear = _pictureView.Spec.At == PictureItemAt.Over && lay.Item is { } foot ? box.Height - foot.Height : box.Height;
-        var letters = _feed.Now.HasTrack && _pictureView.Spec.Item is null ? MusicForms.Letters(_feed.Now.Title) : string.Empty;
+        var shown = PartRules.Shown(_config);
+
+        // [S-20881] No cover, so no ground of one: the letters or the glyph stand on the card's.
+        _placeholder.Background = shown.Contains(MusicPart.Cover) ? Family.Brush(ColourRole.Control) : null;
+        var named = shown.Contains(MusicPart.Title) || shown.Contains(MusicPart.Cover);
+        var letters = _feed.Now.HasTrack && named && _pictureView.Spec.Item is null ? MusicForms.Letters(_feed.Now.Title) : string.Empty;
         _letters.Text = letters;
         _letters.FontSize = MusicForms.LettersSize(letters, box.Width, box.Height);
         _glyph.FontSize = _glyph.Width = _glyph.Height = MusicForms.GlyphSize(box.Width, clear);
