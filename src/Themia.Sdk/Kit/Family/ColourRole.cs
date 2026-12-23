@@ -58,6 +58,9 @@ public enum ColourRole
 
     ControlStroke,
 
+    /// <summary>[S-21040] The outline of a round button that is off: the line Windows draws its own switch with while it is off.</summary>
+    ControlStrongStroke,
+
     /// <summary>
     /// [S-6733] A name on no card, straight over the wallpaper (a desktop item's): light in either theme,
     /// as Windows' desktop draws its icons' names, legible through <see cref="OnWallpaperShadow"/>.
@@ -102,6 +105,7 @@ public static class ColourRoles
         [ColourRole.Clear] = "SubtleFillColorTransparentBrush",
         [ColourRole.Control] = "ControlFillColorDefaultBrush",
         [ColourRole.ControlStroke] = "ControlStrokeColorDefaultBrush",
+        [ColourRole.ControlStrongStroke] = "ControlStrongStrokeColorDefaultBrush",
         [ColourRole.OnWallpaper] = "ThemiaOnWallpaperBrush",
         [ColourRole.OnWallpaperShadow] = "ThemiaOnWallpaperShadowBrush",
         [ColourRole.Scrim] = "ThemiaScrimBrush",

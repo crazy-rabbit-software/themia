@@ -142,6 +142,35 @@ public static class BluetoothReadings
     }
 
     /// <summary>
+    /// [S-21041] The devices connected now, each once: a headset that speaks both Classic and LE is enumerated twice under one
+    /// name, and is connected where either entry is, its battery the entry's that has one. Nameless devices are never folded
+    /// into each other. In the order they came.
+    /// </summary>
+    public static IReadOnlyList<BluetoothDeviceEntry> Connected(IEnumerable<BluetoothDeviceEntry> devices)
+    {
+        ArgumentNullException.ThrowIfNull(devices);
+        var folded = new List<BluetoothDeviceEntry>();
+        foreach (var device in devices)
+        {
+            var name = device.Name?.Trim() ?? string.Empty;
+            var at = name.Length == 0 ? -1 : folded.FindIndex(d => string.Equals(d.Name.Trim(), name, StringComparison.OrdinalIgnoreCase));
+            if (at < 0)
+            {
+                folded.Add(device with { Name = name });
+                continue;
+            }
+
+            folded[at] = folded[at] with
+            {
+                Connected = folded[at].Connected || device.Connected,
+                BatteryPercent = device.BatteryPercent ?? folded[at].BatteryPercent,
+            };
+        }
+
+        return [.. folded.Where(d => d.Connected)];
+    }
+
+    /// <summary>
     /// [S-1256] A Bluetooth address as the 48-bit number an advertisement carries, from the
     /// association endpoint's "aa:bb:cc:dd:ee:ff" (or bare hex), or null for anything else.
     /// </summary>

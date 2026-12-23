@@ -2933,7 +2933,7 @@ colours and parts. This section is what a module author uses; the reasons are in
 | a value's unit, its line under | `FamilyType.Unit(step)`, `FamilyType.Under(step)` | 28→14 / Caption, 40→20 / Body, 68→28 / Body, 96 and 136→40 / Title, 192→68 / Title |
 | space | `FamilySpace.S1`, `S2`, `S3`, `S4`, `S6`; `Inset`, `HeaderLine`, `HeaderGap`, `ContentTop`, `GlyphGap`, `ColumnGap`, `TextEdge` | 4, 8, 12, 16, 24; 12, 20, 4, 12 (the inset), 8, 12, 36 |
 | shapes | `FamilyShape.Row1`/`Row2`/`Row3` (`RowHeight(lines)`), `Icon`/`IconLarge`/`IconHuge`, `Radius`, `Round(w, h)`, `Stroke`, `Track`, `Hairline`, `Wash`, `Button`, `ButtonPadding`, `IconButton`, `HeaderButton` | 28/40/56, 16/32/48, 4, half the short side, 2, 4, 1, 0.16, 28, 12, 28, 24 |
-| colour | `ColourRole` (`ColourRoles.Key`): `TextPrimary`, `TextSecondary`, `TextTertiary`, `TextDisabled`, `Accent`, `TextOnAccent`, `TextOnAccentSecondary`, `Caution`, `Critical`, `Track`, `Solid`, `Subtle`, `SubtlePressed`, `Clear`, `Control`, `ControlStroke` | the theme's brushes |
+| colour | `ColourRole` (`ColourRoles.Key`): `TextPrimary`, `TextSecondary`, `TextTertiary`, `TextDisabled`, `Accent`, `TextOnAccent`, `TextOnAccentSecondary`, `Caution`, `Critical`, `Track`, `Solid`, `Subtle`, `SubtlePressed`, `Clear`, `Control`, `ControlStroke`, `ControlStrongStroke` | the theme's brushes |
 
 In WinUI: `Family.Text(step, role, text)` (a one-line text, its line exact), `Family.Step(block, step)`,
 `Family.Run(step, role, text)`, `Family.Glyph(glyph, size, role)`, `Family.Brush(role)`,
@@ -3062,7 +3062,7 @@ family has no token for, the shell's alone (the guard fails on a module or a blo
 | what | token | for |
 |---|---|---|
 | measurements | `ShellMetrics` (`Themia.Sdk/Kit/Family/ShellTokens.cs`): `OverlayRadius`, `Chevron`, `Shadow.*`, `Bar.*`, `Flyout.*`, `Page.*`, `Inline.*`, `ViewBar.*`, `Notice.*`, `Details.*`, `Window.*`, `LayoutEditor.*`, `Picker.*` | Windows' and Karpo's measures, each with its source: the edit bar's 48 and its 256 selection room, a flyout's 580 and its 8 beak, a page's 48 and 60 rows (pinned by `ShellTokensTests`), the view bar's squares, the toast's 364, the settings page's 48 title bar and 36 inset |
-| colours | `ShellRole` (`ShellRoles.Key`, drawn by `ShellBrush.Of`): `Flyout`, `FlyoutStroke`, `Acrylic`, `Raised`, `Layer`, `CardBase`, `CardFill`, `CardStroke`, `AccentText`, `AccentHover`, `AccentPressed`, `AccentDisabled`, `TextOnAccentDisabled`, `ControlHover`, `ControlStrokeHover`, `SwitchTrack`(`Disabled`), `SwitchRim`(`Disabled`), `StrongFill` | the chrome's sheets, the card's own brushes, the accent's states, a drawn switch |
+| colours | `ShellRole` (`ShellRoles.Key`, drawn by `ShellBrush.Of`): `Flyout`, `FlyoutStroke`, `Acrylic`, `Raised`, `Layer`, `CardBase`, `CardFill`, `CardStroke`, `AccentText`, `AccentHover`, `AccentPressed`, `AccentDisabled`, `TextOnAccentDisabled`, `ControlHover`, `ControlStrokeHover`, `SwitchTrack`(`Disabled`), `SwitchRimDisabled`, `StrongFill` | the chrome's sheets, the card's own brushes, the accent's states, a drawn switch |
 | fixed colours | `ShellColours`: `Shadow`, `None`, `WindowsAccent`, the motion palettes (`Phosphor`, `Space`, `Star`) | colours no role or data gives; with `HexBrush` (data, the user's design, `Wash`, `Ink`) the only places a colour is made from numbers |
 
 The card's fault and waiting states and the Set up row are the Status block ([S-6714]); a notice's
