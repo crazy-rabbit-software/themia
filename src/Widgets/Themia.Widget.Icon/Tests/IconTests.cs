@@ -16,7 +16,7 @@ public sealed class IconTests
 
         Assert.IsAssignableFrom<IconModule>(module);
         Assert.Equal("icon", module.Descriptor.Id.Value);
-        Assert.Equal(IconRules.Sizing().Natural, module.Descriptor.Natural);
+        Assert.Equal(new SizeDip(80, 80), module.Descriptor.Natural);
         Assert.Equal(AddFolderId.Notes, module.Descriptor.Add.Shelf);
         Assert.Null(module.Kind.Opens);
     }
@@ -26,6 +26,19 @@ public sealed class IconTests
     {
         Assert.Equal(Glyphs.Important, IconChoice.Drawn(new IconWidgetConfig().Glyph, IconWidgetModule.Default));
         Assert.Equal(Glyphs.Sun, IconChoice.Drawn(Glyphs.Sun, IconWidgetModule.Default));
+    }
+
+    [Fact]
+    public void S15013_its_name_is_one_short_line_kept_by_a_copy_and_none_by_default()
+    {
+        Assert.Equal(string.Empty, new IconWidgetConfig().Name);
+        Assert.Equal("Tax papers", IconChoice.Named("  Tax\r\npapers "));
+
+        var odd = new IconWidgetConfig { Name = "Tax\npapers" };
+        Assert.Single(odd.Repair());
+        Assert.Equal("Tax papers", odd.Name);
+        Assert.Equal("Tax papers", ((IconWidgetConfig)odd.Clone()).Name);
+        Assert.Equal(IconChoice.MostName, IconChoice.Named(new string('x', 200)).Length);
     }
 
     [Theory]

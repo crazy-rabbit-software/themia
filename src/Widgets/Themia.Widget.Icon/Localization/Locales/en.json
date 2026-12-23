@@ -1,5 +1,9 @@
 {
-  "$englishOnly": [],
-  "icon.desc": "One icon you pick, as large as its card",
-  "icon.label": "Icon"
+  "$englishOnly": [
+    "icon.about",
+    "icon.name"
+  ],
+  "icon.label": "Icon",
+  "icon.about": "One icon you pick, with a name if you like",
+  "icon.name": "Name"
 }

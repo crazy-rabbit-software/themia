@@ -7,8 +7,8 @@ namespace Themia.Sdk.WinUI;
 
 /// <summary>
 /// [S-15003] One kind of an icon family as a module: its descriptor made from its <see cref="IconKind"/> (the one sizing,
-/// <see cref="IconRules.Sizing"/>; a one-readout face with its one item, at home in its family's add-page folder, in the
-/// family's order), its menu (the family's lines: a place, when it hides, which icon) and its view (the family's, over the
+/// <see cref="IconArrangement.NaturalSide"/>; a one-readout face with its one item, at home in its family's add-page folder, in the
+/// family's order), its menu (the family's lines: which icon, its name) and its view (the family's, over the
 /// one face, <c>IconView</c>). A family's kinds are sealed modules of this, one per id.
 /// </summary>
 public abstract class IconModule : IWidgetModule
@@ -33,7 +33,7 @@ public abstract class IconModule : IWidgetModule
             Label = kind.Label,
             Description = kind.Description,
             Glyph = kind.Glyph,
-            Sizing = _ => IconRules.Sizing(),
+            Sizing = _ => WidgetSizing.Of(IconArrangement.NaturalSide, IconArrangement.NaturalSide),
             Traits = WidgetTraits.HasItems | WidgetTraits.OneReadout,
             Add = new(folder, group, rank, popular),
             Merges = merges ?? [],
