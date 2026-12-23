@@ -146,11 +146,13 @@ public static class Formatting
 
     /// <summary>
     /// [S-22030] A length of time in hours and minutes, one of none left out: <c>4h 20m</c>, <c>3h</c>, <c>35m</c>; never in days
-    /// (<c>27h 15m</c>), <c>0m</c> under a minute, <c>--</c> for none. What is under a minute is cut, not rounded: a caller that
-    /// counts a begun minute whole rounds its span itself.
+    /// (<c>27h 15m</c>), <c>&lt;1m</c> for some of less than a minute, <c>--</c> for none. What is under the last minute is cut, not
+    /// rounded: a caller that counts a begun minute whole rounds its span itself.
     /// </summary>
     public static string Duration(Locale locale, TimeSpan span)
-        => span <= TimeSpan.Zero ? "--" : Units(locale, [0, (long)span.TotalHours, span.Minutes], 2, zeros: false);
+        => span <= TimeSpan.Zero ? "--"
+            : span < TimeSpan.FromMinutes(1) ? Strings.Format(locale, Str.WidgetsB_Units_UnderMinute, ("minutes", 1))
+            : Units(locale, [0, (long)span.TotalHours, span.Minutes], 2, zeros: false);
 
     /// <summary>
     /// [S-22030] A length of time from days to seconds: at most <paramref name="parts"/> units that follow one another, from the

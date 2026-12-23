@@ -73,6 +73,7 @@
   "widgetsB.units.days": "{days}일",
   "widgetsB.units.hours": "{hours}시간",
   "widgetsB.units.secondsWhole": "{seconds}초",
+  "widgetsB.units.underMinute": "<{minutes}분",
   "widgetsB.units.join": "{larger} {smaller}",
   "widgetsB.units.minutes": "{minutes}분",
   "widgetsB.time.minutesCompact": "{count}분",

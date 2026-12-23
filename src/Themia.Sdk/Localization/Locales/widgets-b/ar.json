@@ -98,6 +98,7 @@
   "widgetsB.units.days": "{days} ي",
   "widgetsB.units.hours": "{hours} س",
   "widgetsB.units.secondsWhole": "{seconds} ث",
+  "widgetsB.units.underMinute": "<{minutes} د",
   "widgetsB.units.join": "{larger} {smaller}",
   "widgetsB.units.minutes": "{minutes} د",
   "widgetsB.time.minutesCompact": "{count} د",

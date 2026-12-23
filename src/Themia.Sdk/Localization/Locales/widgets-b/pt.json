@@ -78,6 +78,7 @@
   "widgetsB.units.days": "{days} d",
   "widgetsB.units.hours": "{hours} h",
   "widgetsB.units.secondsWhole": "{seconds} s",
+  "widgetsB.units.underMinute": "<{minutes} min",
   "widgetsB.units.join": "{larger} {smaller}",
   "widgetsB.units.minutes": "{minutes} min",
   "widgetsB.time.minutesCompact": "{count} min",

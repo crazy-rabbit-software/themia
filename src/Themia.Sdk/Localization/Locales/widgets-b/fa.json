@@ -78,6 +78,7 @@
   "widgetsB.units.days": "{days} روز",
   "widgetsB.units.hours": "{hours} ساعت",
   "widgetsB.units.secondsWhole": "{seconds} ثانیه",
+  "widgetsB.units.underMinute": "زیر {minutes} دقیقه",
   "widgetsB.units.join": "{larger} {smaller}",
   "widgetsB.units.minutes": "{minutes} دقیقه",
   "widgetsB.time.minutesCompact": "{count} دقیقه",

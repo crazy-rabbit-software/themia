@@ -78,6 +78,7 @@
   "widgetsB.units.days": "{days} دن",
   "widgetsB.units.hours": "{hours} گھ",
   "widgetsB.units.secondsWhole": "{seconds} س",
+  "widgetsB.units.underMinute": "<{minutes} من",
   "widgetsB.units.join": "{larger} {smaller}",
   "widgetsB.units.minutes": "{minutes} من",
   "widgetsB.time.minutesCompact": "{count} من",

@@ -13222,7 +13222,8 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
   functions; overloads without a locale use `Strings.Current`. Arabic relative times say one and two
   in words ("قبل دقيقتين"), as CLDR does.
 - **[S-22030]** **A length of time is written one way** (`Formatting.Duration`), a unit of none left out: hours and minutes
-  ("4h 20m", "3h", "35m"), never days unless the caller asks ("27h 15m"), "--" for none. A caller that states how many units gets
+  ("4h 20m", "3h", "35m"), never days unless the caller asks ("27h 15m"), "<1m" for some of less than a minute, "--" for none (a
+  caller for which none is a reading says its own "0m"). A caller that states how many units gets
   that many at most that follow one another, from the largest there is, days down to seconds: two say "3d 5h", "3d", "1h 5m",
   "12m 5s", "42s", "0s" at none; a figure that ticks may keep its zeros ("12m 0s"). What is under the last unit is cut, not rounded.
   Units and the way two are joined are each language's own (`widgetsB.units.*`). Tests `FormattingTests.S22030_`.

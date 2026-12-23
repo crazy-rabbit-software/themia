@@ -78,6 +78,7 @@
   "widgetsB.units.days": "{days}நா",
   "widgetsB.units.hours": "{hours}ம",
   "widgetsB.units.secondsWhole": "{seconds}வி",
+  "widgetsB.units.underMinute": "<{minutes}நி",
   "widgetsB.units.join": "{larger} {smaller}",
   "widgetsB.units.minutes": "{minutes}நி",
   "widgetsB.time.minutesCompact": "{count}நி",
