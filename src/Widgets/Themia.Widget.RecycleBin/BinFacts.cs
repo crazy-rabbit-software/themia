@@ -13,11 +13,12 @@ namespace Themia.Widget.RecycleBin;
 /// <param name="Value">The size's figure ("1.2").</param>
 /// <param name="Unit">Its unit, the space before it included (" GB").</param>
 /// <param name="Count">"37 items".</param>
-/// <param name="Number">The count's figure alone ("37", "0"); empty while it is not known.</param>
+/// <param name="Least">The size's figure in at most two digits, for the least boxes ("1.2", "0.6" for 640 MB), an empty bin's "0"; empty while it is not known.</param>
+/// <param name="LeastUnit">Its unit (" GB").</param>
 /// <param name="Cause">What the size comes from ("Lisbon offsite is half of it"), else the oldest; empty where the items are not known.</param>
 /// <param name="Oldest">"Oldest from Nov 12"; empty where the items are not known.</param>
 /// <param name="Rows">How many items there are to list.</param>
-public sealed record BinWords(string Name, string Short, string Value, string Unit = "", string Count = "", string Number = "", string Cause = "", string Oldest = "", int Rows = 0, bool Quiet = false);
+public sealed record BinWords(string Name, string Short, string Value, string Unit = "", string Count = "", string Least = "", string LeastUnit = "", string Cause = "", string Oldest = "", int Rows = 0, bool Quiet = false);
 
 /// <summary>[S-21693] One row of the card's lists: its name and its end, under them a fact left and a fact right.</summary>
 public sealed record BinRow(RecycleBinItem Item, string Name, string End, string Under, string UnderEnd);
@@ -42,10 +43,11 @@ public static class BinFacts
 
         if (bin.IsEmpty)
         {
-            return new BinWords(name, small, RecycleBinStr.RecycleBin_EmptyWord.Text(locale), Number: LocaleFormat.Integer(locale, 0), Quiet: true);
+            return new BinWords(name, small, RecycleBinStr.RecycleBin_EmptyWord.Text(locale), Least: LocaleFormat.Integer(locale, 0), Quiet: true);
         }
 
         var size = ReadoutRules.Split(Formatting.Bytes(locale, bin.Bytes));
+        var least = Least(locale, bin.Bytes);
         var known = items ?? [];
         var oldest = Oldest(locale, known, now);
         return new BinWords(
@@ -54,10 +56,32 @@ public static class BinFacts
             size.Value,
             size.Unit,
             RecycleBinStr.RecycleBin_Items.Plural(locale, bin.Items),
-            LocaleFormat.Integer(locale, bin.Items),
+            least.Value,
+            least.Unit,
             Cause(locale, known, bin.Bytes) ?? oldest,
             oldest,
             known.Count);
+    }
+
+    /// <summary>The size in at most two digits: three ("640 MB") are said in the next unit ("0.6 GB").</summary>
+    private static (string Value, string Unit) Least(Locale locale, long bytes)
+    {
+        var unit = 1024d;
+        while (bytes >= unit * 1024)
+        {
+            unit *= 1024;
+        }
+
+        // What rounds to three digits has three.
+        var own = bytes < unit ? 1 : unit;
+        if (bytes >= own * 99.5)
+        {
+            var (part, whole) = Formatting.BytesOf(locale, bytes, own * 1024);
+            return (part, ReadoutRules.Split(whole).Unit);
+        }
+
+        var size = ReadoutRules.Split(Formatting.Bytes(locale, bytes));
+        return (size.Value, size.Unit);
     }
 
     /// <summary>"Lisbon offsite is half of it", for the largest item from a third of the whole up; null where none is, or where the bin holds one item.</summary>

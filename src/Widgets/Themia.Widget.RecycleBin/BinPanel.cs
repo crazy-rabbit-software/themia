@@ -12,6 +12,7 @@ namespace Themia.App.Widgets;
 internal sealed partial class BinPanel : PlacedPanel
 {
     private readonly Dictionary<BinPart, TextBlock> _texts = [];
+    private readonly Dictionary<BinPart, (string Text, string Unit, TypeStep Step, BinSide Side, ColourRole Role)> _said = [];
     private readonly TextRuler _ruler = new();
 
     /// <summary>What the card says; null before it is first told.</summary>
@@ -58,6 +59,7 @@ internal sealed partial class BinPanel : PlacedPanel
         }
     }
 
+    /// <summary>The part's text, written only where it says or looks other than it did: a write in every pass would measure without end.</summary>
     private TextBlock Text(BinPlace place, BinWords words)
     {
         if (!_texts.TryGetValue(place.Part, out var text))
@@ -66,6 +68,13 @@ internal sealed partial class BinPanel : PlacedPanel
             Family.Figures(text);
         }
 
+        var said = (Words(place), place.Unit, place.Step, place.Side, Role(place, words));
+        if (_said.TryGetValue(place.Part, out var before) && before == said)
+        {
+            return text;
+        }
+
+        _said[place.Part] = said;
         Family.Step(text, place.Step);
         text.TextAlignment = place.Side switch
         {
@@ -76,9 +85,9 @@ internal sealed partial class BinPanel : PlacedPanel
         text.Foreground = Family.Brush(Role(place, words));
         text.Inlines.Clear();
         text.Inlines.Add(Family.Run(place.Step, Role(place, words), Words(place)));
-        if (place.Part == BinPart.Figure && words.Unit.Length > 0)
+        if (place.Unit.Length > 0)
         {
-            text.Inlines.Add(Family.Run(BinCard.Unit(place.Step), ColourRole.TextSecondary, words.Unit));
+            text.Inlines.Add(Family.Run(BinCard.Unit(place.Step), ColourRole.TextSecondary, place.Unit));
         }
 
         return text;
@@ -96,7 +105,7 @@ internal sealed partial class BinPanel : PlacedPanel
     private ColourRole Role(BinPlace place, BinWords words) => place.Part switch
     {
         BinPart.Figure => words.Quiet ? ColourRole.TextSecondary : ColourRole.TextPrimary,
-        BinPart.Number => ColourRole.TextPrimary,
+        BinPart.Number => words.Least.Length > 0 ? ColourRole.TextPrimary : ColourRole.TextSecondary,
 
         // Over the size the name is its label; beside it, the line's first word.
         BinPart.Name => place.Step == FamilyType.Caption && _card >= CardForms.Head ? ColourRole.TextSecondary : ColourRole.TextPrimary,

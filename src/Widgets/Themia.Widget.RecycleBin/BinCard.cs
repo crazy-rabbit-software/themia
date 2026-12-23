@@ -18,11 +18,17 @@ public enum BinPart
     /// <summary>"37 items".</summary>
     Count,
 
-    /// <summary>The count's figure alone.</summary>
+    /// <summary>The size's figure in a box too narrow for its unit beside it.</summary>
     Number,
 
-    /// <summary>What the size comes from, or the oldest.</summary>
+    /// <summary>The unit under that figure.</summary>
+    Unit,
+
+    /// <summary>What the size comes from, else the oldest.</summary>
     Line,
+
+    /// <summary>The oldest, where the cause stands in the line.</summary>
+    Oldest,
 
     /// <summary>"The Recycle Bin is empty", in place of the block.</summary>
     Message,
@@ -48,8 +54,8 @@ public enum BinSide
     Right,
 }
 
-/// <summary>[S-21694] One part where the rule puts it: its box, its words and their step (a list has neither).</summary>
-public readonly record struct BinPlace(BinPart Part, GraphBox Box, string Text = "", TypeStep Step = default, BinSide Side = BinSide.Left);
+/// <summary>[S-21694] One part where the rule puts it: its box, its words and their step (a list has neither), a figure's unit.</summary>
+public readonly record struct BinPlace(BinPart Part, GraphBox Box, string Text = "", TypeStep Step = default, BinSide Side = BinSide.Left, string Unit = "");
 
 /// <summary>[S-21694] What the rule measures a text by: its width on a step, whole.</summary>
 public delegate double BinRuler(string text, TypeStep step);
@@ -57,7 +63,7 @@ public delegate double BinRuler(string text, TypeStep step);
 /// <summary>
 /// [S-21694] [S-21695] The one rule of the Recycle Bin's card: which parts show in a box, where, on which step. A strip is a line of
 /// Caption, a row a line of Body, a small square a stack in its middle, a tile the size on the inset; from 180 by 90 the card has the
-/// title bar and under it the block that does not scroll (the size and the count on one base line, one line of context), then the
+/// title bar and under it the block that does not scroll (the size and the count on one base line, its context), then the
 /// rows. A larger card never says less nor says it smaller. Pure: whole DIPs, no WinUI type.
 /// </summary>
 public static class BinCard
@@ -143,7 +149,9 @@ public static class BinCard
         [
             (card.Words.Name, FamilyType.BodyStrong, far, true),
             (card.Words.Name, FamilyType.BodyStrong, far, false),
+            (card.Words.Name, FamilyType.Caption, far, false),
             (card.Words.Name, FamilyType.Caption, near, false),
+            (card.Words.Short, FamilyType.Caption, far, false),
             (card.Words.Short, FamilyType.Caption, near, false),
         ];
         foreach (var form in forms)
@@ -162,7 +170,7 @@ public static class BinCard
             var places = new List<BinPlace>
             {
                 new(BinPart.Name, new GraphBox(side, top, said, High(name)), form.Name, name),
-                new(BinPart.Figure, new GraphBox(card.Width - side - figure, top + Base(name) - Base(step), figure, High(step)), card.Words.Value, step, BinSide.Right),
+                new(BinPart.Figure, new GraphBox(card.Width - side - figure, top + Base(name) - Base(step), figure, High(step)), card.Words.Value, step, BinSide.Right, card.Words.Unit),
             };
             if (counted)
             {
@@ -175,14 +183,45 @@ public static class BinCard
         return Least(card, step);
     }
 
-    /// <summary>The figure alone, else the count's, else what there is of it.</summary>
+    /// <summary>
+    /// The size alone in its shortest whole form: as it is, in two digits, those over their unit, those. One too wide says only that
+    /// there is one: a cut figure would be another figure.
+    /// </summary>
     private static List<BinPlace> Least(Card card, TypeStep step)
     {
-        var room = card.Width - (2 * card.Side(BareSide));
-        var number = Strong(FamilyType.Caption);
-        var whole = card.Figure(step) <= room || card.Words.Number.Length == 0;
-        var (part, text, at) = whole ? (BinPart.Figure, card.Words.Value, step) : (BinPart.Number, card.Words.Number, number);
-        return [new BinPlace(part, new GraphBox(card.Side(BareSide), CardForms.Middle(card.Height, High(at)), room, High(at)), text, at, BinSide.Middle)];
+        var side = card.Side(BareSide);
+        var room = card.Width - (2 * side);
+        var (words, caption) = (card.Words, FamilyType.Caption);
+        BinPlace One(BinPart part, string text, string unit, TypeStep at)
+            => new(part, new GraphBox(side, CardForms.Middle(card.Height, High(at)), room, High(at)), text, at, BinSide.Middle, unit);
+        if (card.Figure(step) <= room)
+        {
+            return [One(BinPart.Figure, words.Value, words.Unit, step)];
+        }
+
+        if (words.LeastUnit.Length > 0 && card.Wide(words.Least, Strong(caption)) + card.Wide(words.LeastUnit, caption) <= room)
+        {
+            return [One(BinPart.Figure, words.Least, words.LeastUnit, Strong(caption))];
+        }
+
+        var number = card.Wide(words.Least, Strong(caption)) <= room ? Strong(caption) : caption;
+        if (words.Least.Length == 0 || card.Wide(words.Least, number) > room)
+        {
+            return [One(BinPart.Number, "…", string.Empty, caption)];
+        }
+
+        var (unit, line) = (words.LeastUnit.Trim(), High(caption));
+        if (unit.Length == 0 || card.Height < CardForms.Of(40) || card.Wide(unit, caption) > room)
+        {
+            return [One(BinPart.Number, words.Least, string.Empty, number)];
+        }
+
+        var top = Math.Min(FamilySpace.Inset, CardForms.Middle(card.Height, 2 * line));
+        return
+        [
+            new BinPlace(BinPart.Number, new GraphBox(side, top, room, line), words.Least, number, BinSide.Middle),
+            new BinPlace(BinPart.Unit, new GraphBox(side, top + line, room, line), unit, caption, BinSide.Middle),
+        ];
     }
 
     // ---- 60 to 90 high, and anything narrow ([S-21694]) -------------------------------------------------
@@ -207,7 +246,7 @@ public static class BinCard
                 var places = new List<BinPlace>
                 {
                     new(BinPart.Name, new GraphBox(side, top, said, High(body)), card.Words.Name, body),
-                    new(BinPart.Figure, new GraphBox(card.Width - side - figure, CardForms.Middle(card.Height, High(step)), figure, High(step)), card.Words.Value, step, BinSide.Right),
+                    new(BinPart.Figure, new GraphBox(card.Width - side - figure, CardForms.Middle(card.Height, High(step)), figure, High(step)), card.Words.Value, step, BinSide.Right, card.Words.Unit),
                 };
                 if (counted)
                 {
@@ -244,7 +283,7 @@ public static class BinCard
         var places = new List<BinPlace>
         {
             new(BinPart.Name, new GraphBox(left, top, room, High(caption)), name, caption, BinSide.Middle),
-            new(BinPart.Figure, new GraphBox(left, top + High(caption), room, High(step)), card.Words.Value, step, BinSide.Middle),
+            new(BinPart.Figure, new GraphBox(left, top + High(caption), room, High(step)), card.Words.Value, step, BinSide.Middle, card.Words.Unit),
         };
         if (count)
         {
@@ -266,15 +305,15 @@ public static class BinCard
         var high = High(caption) + High(step) + (card.Words.Count.Length > 0 ? FamilySpace.S1 + High(caption) : 0);
         var y = Math.Min(FamilySpace.Inset, CardForms.Middle(card.Height, high));
         var places = new List<BinPlace>();
-        void Add(BinPart part, string text, TypeStep at, double gap = 0)
+        void Add(BinPart part, string text, TypeStep at, double gap = 0, string unit = "")
         {
             y += gap;
-            places.Add(new BinPlace(part, new GraphBox(side, y, room, High(at)), text, at));
+            places.Add(new BinPlace(part, new GraphBox(side, y, room, High(at)), text, at, Unit: unit));
             y += High(at);
         }
 
         Add(BinPart.Name, name, caption);
-        Add(BinPart.Figure, card.Words.Value, step);
+        Add(BinPart.Figure, card.Words.Value, step, unit: card.Words.Unit);
         if (card.Words.Count.Length > 0)
         {
             Add(BinPart.Count, card.Words.Count, caption, FamilySpace.S1);
@@ -295,7 +334,7 @@ public static class BinCard
     {
         if (card.Words.Quiet)
         {
-            return card.Words.Number.Length > 0 ? FamilyType.BodyStrong : FamilyType.Body;
+            return card.Words.Least.Length > 0 ? FamilyType.BodyStrong : FamilyType.Body;
         }
 
         return card.Figure(FamilyType.Big28) <= room ? FamilyType.Big28
@@ -311,7 +350,7 @@ public static class BinCard
         var words = card.Words;
 
         // Empty: one sentence in the middle, in place of the block.
-        if (words.Quiet && words.Number.Length > 0)
+        if (words.Quiet && words.Least.Length > 0)
         {
             var line = High(FamilyType.Body);
             return [new BinPlace(BinPart.Message, new GraphBox(side, CardForms.Middle(card.Height, line), card.Width - (2 * side), line), string.Empty, FamilyType.Body, BinSide.Middle)];
@@ -320,7 +359,7 @@ public static class BinCard
         var listed = height >= Listed && words.Rows > 0;
         var beside = listed && card.Width >= CardForms.Of(760) && height < CardForms.Of(300);
         var wide = (beside ? CardForms.Of(240) : card.Width) - (2 * side);
-        var places = Head(card, side, wide, listed ? words.Oldest : words.Cause);
+        var places = Head(card, side, wide, beside);
         if (!listed)
         {
             return places;
@@ -348,8 +387,11 @@ public static class BinCard
         }
     }
 
-    /// <summary>The block: 4 over it, the size and the count on one base line, the line under them.</summary>
-    private static List<BinPlace> Head(Card card, double side, double room, string context)
+    /// <summary>
+    /// The block: 4 over it, the size and the count on one base line, under them what the size comes from and after it the oldest where
+    /// both stand whole; a block beside the rows (<paramref name="tall"/>) has a line for each.
+    /// </summary>
+    private static List<BinPlace> Head(Card card, double side, double room, bool tall)
     {
         var words = card.Words;
         var step = words.Quiet ? FamilyType.Body : Largest(card, room);
@@ -357,17 +399,38 @@ public static class BinCard
         var (top, under) = (FamilySpace.S1, FamilySpace.S1 + High(FamilyType.Big28));
         var figure = Math.Min(room, card.Figure(step));
         var count = card.Wide(words.Count, caption);
-        var places = new List<BinPlace> { new(BinPart.Figure, new GraphBox(side, top + Base(big) - Base(step), figure, High(step)), words.Value, step) };
+        var places = new List<BinPlace> { new(BinPart.Figure, new GraphBox(side, top + Base(big) - Base(step), figure, High(step)), words.Value, step, Unit: words.Unit) };
         var on = count > 0 && figure + FamilySpace.ColumnGap + count <= room;
         if (on)
         {
             places.Add(new BinPlace(BinPart.Count, new GraphBox(side + figure + FamilySpace.ColumnGap, top + Base(big) - Base(caption), count, High(caption)), words.Count, caption));
         }
 
-        var line = on || count <= 0 ? (BinPart.Line, context) : (BinPart.Count, words.Count);
-        if (line.Item2.Length > 0)
+        if (!on && count > 0)
         {
-            places.Add(new BinPlace(line.Item1, new GraphBox(side, under, room, High(caption)), line.Item2, caption));
+            places.Add(new BinPlace(BinPart.Count, new GraphBox(side, under, room, High(caption)), words.Count, caption));
+            under += High(caption);
+            if (!tall)
+            {
+                return places;
+            }
+        }
+
+        if (words.Cause.Length == 0)
+        {
+            return places;
+        }
+
+        var (cause, oldest) = (card.Wide(words.Cause, caption), words.Oldest == words.Cause ? 0 : card.Wide(words.Oldest, caption));
+        var both = oldest > 0 && cause + FamilySpace.ColumnGap + oldest <= room;
+        places.Add(new BinPlace(BinPart.Line, new GraphBox(side, under, both ? cause : room, High(caption)), words.Cause, caption));
+        if (both)
+        {
+            places.Add(new BinPlace(BinPart.Oldest, new GraphBox(side + cause + FamilySpace.ColumnGap, under, oldest, High(caption)), words.Oldest, caption));
+        }
+        else if (tall && oldest > 0)
+        {
+            places.Add(new BinPlace(BinPart.Oldest, new GraphBox(side, under + High(caption), room, High(caption)), words.Oldest, caption));
         }
 
         return places;

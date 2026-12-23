@@ -13,7 +13,7 @@ public sealed class BinCardTests
 
     private static readonly BinWords Full = BinFacts.Words(Locale.En, BinSample.State, BinSample.Items(), Themia.Sdk.Samples.SampleDay.Now);
 
-    private static readonly BinWords Wide = Full with { Value = "1023", Unit = " MB", Count = "9,999 items", Number = "9,999" };
+    private static readonly BinWords Wide = Full with { Value = "1023", Unit = " MB", Count = "9,999 items", Least = "1.0", LeastUnit = " GB" };
 
     private static readonly BinWords Empty = BinFacts.Words(Locale.En, new RecycleBinState(0, 0), [], Themia.Sdk.Samples.SampleDay.Now);
 
@@ -42,9 +42,10 @@ public sealed class BinCardTests
     private static BinPlace Part(double width, double height, BinPart part) => Lay(width, height, Full).Single(p => p.Part == part);
 
     [Fact]
-    public void S21694_the_small_boxes_say_the_count_the_size_then_the_name_with_it()
+    public void S21694_the_small_boxes_say_the_size_then_the_name_with_it()
     {
-        Assert.Equal([BinPart.Number], Parts(20, 20));
+        Assert.Equal("1.2", Lay(20, 20, Full).Single().Text);
+        Assert.Equal(["1.2", "GB"], Lay(20, 80, Full).Select(p => p.Text));
         Assert.Equal([BinPart.Figure], Parts(40, 20));
 
         var strip = Lay(80, 20, Full);
@@ -55,6 +56,15 @@ public sealed class BinCardTests
         Assert.Equal([BinPart.Name, BinPart.Figure], Parts(60, 60));
         Assert.Equal((12d, 28d), (Part(60, 60, BinPart.Name).Box.Y, Part(60, 60, BinPart.Figure).Box.Y));
         Assert.Equal(12, Part(60, 300, BinPart.Name).Box.Y);
+    }
+
+    [Fact]
+    public void S21694_a_figure_too_wide_for_its_box_is_never_cut()
+    {
+        Assert.Equal("1.0", Lay(20, 20, Wide).Single().Text);
+        Assert.Equal(("1.0", " GB"), (Lay(40, 20, Wide).Single().Text, Lay(40, 20, Wide).Single().Unit));
+        Assert.Equal(["1.0", "GB"], Lay(20, 80, Wide).Select(p => p.Text));
+        Assert.Equal("…", Lay(40, 20, Counting).Single().Text);
     }
 
     [Fact]
@@ -88,14 +98,27 @@ public sealed class BinCardTests
     }
 
     [Fact]
-    public void S21695_rows_from_130_high_then_the_oldest_in_the_causes_place()
+    public void S21695_rows_from_130_high_under_the_block()
     {
         Assert.DoesNotContain(BinPart.Largest, Parts(300, 129));
         var card = Lay(300, 130, Full);
-        Assert.Equal("Oldest from", card.Single(p => p.Part == BinPart.Line).Text[..11]);
+        Assert.Equal("Lisbon offsite is half of it", card.Single(p => p.Part == BinPart.Line).Text);
         Assert.Equal(new GraphBox(0, 60, 300, 40), card.Single(p => p.Part == BinPart.Largest).Box);
         Assert.Equal(1, BinCard.Fit(40));
         Assert.Equal(2, BinCard.Fit(41));
+    }
+
+    [Fact]
+    public void S21692_the_oldest_stands_after_the_cause_where_both_fit_under_it_beside_the_rows_and_alone_without_one()
+    {
+        var both = Lay(400, 400, Full);
+        Assert.Equal(["Lisbon offsite is half of it", "Oldest from Nov 12"], both.Where(p => p.Part is BinPart.Line or BinPart.Oldest).Select(p => p.Text));
+        Assert.Equal(both.Single(p => p.Part == BinPart.Line).Box.Y, both.Single(p => p.Part == BinPart.Oldest).Box.Y);
+        Assert.DoesNotContain(BinPart.Oldest, Parts(200, 400));
+
+        var low = Lay(800, 200, Full);
+        Assert.Equal(low.Single(p => p.Part == BinPart.Line).Box.Y + 16, low.Single(p => p.Part == BinPart.Oldest).Box.Y);
+        Assert.Equal("Oldest from Nov 12", Lay(400, 400, Full with { Cause = Full.Oldest }).Single(p => p.Part == BinPart.Line).Text);
     }
 
     [Fact]
@@ -208,9 +231,7 @@ public sealed class BinCardTests
             // The title bar says the name.
             BinPart.Name => barred || card.Any(p => p.Part == BinPart.Name && p.Text.Length >= place.Text.Length),
             BinPart.Number => Has(BinPart.Number, 0) || Has(BinPart.Figure, 0),
-
-            // The largest item stands in the rows itself.
-            BinPart.Line => Has(BinPart.Line, place.Step.FontSize) || Has(BinPart.Largest, 0),
+            BinPart.Unit => Has(BinPart.Unit, 0) || Has(BinPart.Figure, 0),
             _ => Has(place.Part, place.Step.FontSize),
         };
     }
