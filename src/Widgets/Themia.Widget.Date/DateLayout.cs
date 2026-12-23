@@ -63,67 +63,29 @@ public static class DateLayout
     public static string Full(Locale locale, DateOnly day) => LocaleFormat.Date(locale, day, DateStyle.Full);
 
     /// <summary>
-    /// [S-12833] The text sizes of the face (<see cref="FaceFloor"/>): the date's one line. [S-15813] The page is one block
-    /// that scales down as one (WR-7, owner 2026-11-19: "Keep them together"; "All together, scaled"): its smallest text, the
-    /// weekday's and the month's line, sets how small it goes (9, WR-14), so nothing of it gives way; its least card is the
-    /// whole page at that floor.
-    /// </summary>
-    public static IReadOnlyList<double> PartSizes(DateConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        return config.Style != DateWidgetStyle.Page ? [LineStep.FontSize] : [FamilyType.Under(NumberStep).FontSize];
-    }
-
-    /// <summary>
     /// [S-10802] The face's box at its natural size: the widest day of the language in the style on its step (the
     /// page: the number's step and the weekday's and month's line under it, the widest of the three), no inset.
     /// </summary>
-    public static SizeDip Face(DateConfig config, Locale locale) => Face(config, locale, lines: true).Box;
-
-    /// <summary>
-    /// [S-12833] The face as it is drawn where the room keeps the parts of at least <paramref name="floor"/> DIP: the page
-    /// its number alone once its weekday and month gave way.
-    /// </summary>
-    public static SizeDip Face(DateConfig config, Locale locale, double floor)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        return Face(config, locale, Lines(config, floor)).Box;
-    }
-
-    /// <summary>[S-12833] Whether the page draws its weekday and month where the room keeps the parts of at least <paramref name="floor"/>.</summary>
-    public static bool Lines(DateConfig config, double floor)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        return config.Style == DateWidgetStyle.Page && FamilyType.Under(NumberStep).FontSize >= floor;
-    }
-
-    /// <summary>The face's box and its ink's height (the box less the leading over its first capitals and under its last baseline).</summary>
-    private static (SizeDip Box, double Ink) Face(DateConfig config, Locale locale, bool lines)
+    public static SizeDip Face(DateConfig config, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(config);
         if (config.Style == DateWidgetStyle.Page)
         {
             var number = NumberStep;
             var digits = HeroFit.Ems("88") * number.FontSize;
-            if (!lines)
-            {
-                return (new SizeDip(Math.Ceiling(digits), number.LineHeight), number.LineHeight - LineInk.Of(number).Over - LineInk.Of(number).Under);
-            }
-
             var line = FamilyType.Under(number);
             var words = Math.Max(WidestOf(locale, DateWidgetStyle.Page, 0, line), WidestOf(locale, DateWidgetStyle.Page, 1, line));
             var tall = number.LineHeight + (2 * line.LineHeight);
-            return (new SizeDip(Math.Ceiling(Math.Max(words, digits)), tall), tall - LineInk.Of(line).Over - LineInk.Of(line).Under);
+            return new SizeDip(Math.Ceiling(Math.Max(words, digits)), tall);
         }
 
         var step = LineStep;
-        return (new SizeDip(Math.Ceiling(WidestOf(locale, config.Style, 0, step)), step.LineHeight), step.LineHeight - LineInk.Of(step).Over - LineInk.Of(step).Under);
+        return new SizeDip(Math.Ceiling(WidestOf(locale, config.Style, 0, step)), step.LineHeight);
     }
 
     /// <summary>
     /// [S-10802] The sizing: the face in the card's inset of 12 on every side, one height by the style; a larger box scales the face
-    /// up to fill it ([S-10803]). [S-12833] A smaller box scales it down as one, its line to the legibility floor,
-    /// the page whole with its weekday and month at it ([S-15813]).
+    /// up to fill it ([S-10803]), and every box takes the form it holds (<see cref="DateForms"/>).
     /// </summary>
     public static WidgetSizing Sizing(DateConfig config, Locale locale)
     {

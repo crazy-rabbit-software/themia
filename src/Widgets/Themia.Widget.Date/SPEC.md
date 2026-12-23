@@ -5,7 +5,7 @@ The module `date` ([S-6911]). Its tags are [S-10800]..[S-10899], this file's alo
 clock's does, [S-12804]).
 
 Owning files: everything in this folder: `DateModule.cs` (descriptor, view factory, JSON
-context), `DateConfig.cs` (`DateWidgetStyle`, the config), `DateLayout.cs` (the words and the sizes, pure),
+context), `DateConfig.cs` (`DateWidgetStyle`, the config), `DateLayout.cs` (the words and the sizes, pure), `DateForms.cs` (what a card holds of a date, pure),
 `DateView.cs`, `Samples/`, `Preview/`. Tests: `Tests/DateTests.cs` (run by `tests/Themia.Modules.Tests`).
 
 - **[S-10800]** Today's date, a widget of its own (owner, 2026-11-17: "the clock widget should not have a date
@@ -21,16 +21,18 @@ context), `DateConfig.cs` (`DateWidgetStyle`, the config), `DateLayout.cs` (the 
   widget"; [S-2449] retired): a one-line style is planned on 28, the page's number on 68 with its words on the
   step's line under (`DateLayout.LineStep`, `NumberStep`). The natural size (`DateLayout.Sizing`) is the face in the
   inset of 12: as wide as the language's widest day in the style (measured over two whole years: every weekday with
-  every month and day), widened up to twice that (beside a wider mate, under a clock); the card is the user's past
-  that. It scales down to its main reading at 9 DIP in the inset (root [S-12833], decided by its `ReadingFit` on the face as drawn): a line to its
-  widest day at 9 by 32, the page whole with its weekday and month at 9 ([S-15813]) (owner, 2026-11-19: "for the widgets that can scale there should basically be no lower
-  limit except for one that makes sense so you can still see the widget"). It has no menu lines of its own. A stored
+  every month and day). What another card holds is its forms ([S-20770]). It has no menu lines of its own. A stored
   `size` is an unknown key, dropped loudly on load.
-- **[S-10803]** **It fills its card** (root [S-12804]): the face is laid out at its step, held to the language's widest
-  day ([S-15804]), and scaled up as one to the card (`ReadingFit`, uniform; down only as [S-12833] says), so the widest
-  day's line reaches the sides where the width stops it, today's standing in its box by the widget's alignment ([S-6581],
-  centred by default); the family's inset at the sides and the foot, joined or alone
-  ([S-12483]).
+- **[S-10803]** **It fills its card** (root [S-12804]): the form its card holds ([S-20770]) is laid at its steps, held to the language's widest day
+  ([S-15804]), and scaled as one to the card (`ReadingFit`, uniform), so the widest day's line reaches the sides where the width stops
+  it, today's standing in its box by the widget's alignment ([S-6581], centred by default).
+- **[S-20770]** **The date's forms** (WR-156, WR-157; `DateForms`, data over `FormFit`, root [S-20602]), each style's own. The day of the month is the
+  one thing; the weekday, the month and the year are details. **Long** and **Short**: on one line; the weekday over the day; the weekday,
+  the number and the month under each other, whichever draws the words larger; then with the language's short names; then without the
+  weekday; then the number. **Numbers**: on one line; the day and the year under each other (the year first where the language
+  writes it so); without the year; the number. **Page**: its three lines; in a strip the number with the weekday over the month beside it;
+  with the short names; the number over the month; the number. Every part is held to its widest over two years, so neither the form nor the size
+  changes with the day. Tests `DateFormsTests.S20770_`.
 - **[S-15804]** **The date never changes size with the day** (WR-15, owner 2026-11-20: "the clock right now changes its
   layout depending on the time that it shows"). Each line is held to its template, the language's widest text of it over
   two whole years (`DateLayout.HeldLine`, `HeldPage`: the widest weekday, day number and month for the page): today's
@@ -38,11 +40,8 @@ context), `DateConfig.cs` (`DateWidgetStyle`, the config), `DateLayout.cs` (the 
   face by the template every day, as the clock's figures by "88:88" ([S-14319]); the gap check judges its sides there.
   Before, each day was its own box ([S-14308], retired here): at 388 × 60 "Sunday, November 22" stood 36 tall and
   "Wednesday, September 30" 29.4. Tests `DateTests.S15804_`; the Debug state `longest` beside `sample` shows one box.
-- **[S-15813]** **The page scales down as one** (WR-7, owner 2026-11-19: "Keep them together"; "All together, scaled";
-  WR-14): its weekday, number and month are one block whose smallest text, the weekday's and the month's line, sets how
-  small it goes (`DateLayout.PartSizes`: that line's size alone, so nothing gives way): its least card is the whole page
-  with those lines at 9 (`DateLayout.Sizing`), and a card is never smaller. Before, its weekday and month gave way under 9
-  (350 × 70, 350 × 80, 35 × 32) and the "22" alone grew back into the room. Tests `DateTests.S15813_`.
+- **[S-15813]** *(Retired by [S-20770], 2026-12-23: the page was one block down to a least card with its words at 9; a smaller card writes the short
+  names, then the number and its month.)*
 - **[S-15700]** **The page's three lines each stand on their own ink** (WR-3, [S-14301]): the weekday, the number and the
   month are the fit's parts, each placed across by its own ink where the alignment puts it, not the three in one box
   centred by its widest. A number whose figures ink off their box's middle (the 22nd's "22", 3 DIP right at 900 x 300)

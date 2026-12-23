@@ -20,26 +20,18 @@ namespace Themia.Widget.Date;
 /// ink fills the card (<see cref="ReadingFit"/>, [S-12808]), so a larger card is a larger date, never a band round it.
 /// [S-15804] Each line is held to the language's widest day in the style (WR-15: a running reading never moves): the face is
 /// sized and stood by that template, today's text drawn in its box at the widget's alignment, so the date keeps its size
-/// and place from one day to the next. The family's inset at the sides and the foot (the card gives the top); a mate
-/// joined under it takes the foot ([S-12483]). Turns over within a minute of midnight. [S-12833] A smaller card scales it
-/// down as one to its main reading at the legibility floor, the page's weekday and month giving way first.
+/// and place from one day to the next. [S-20770] What it says and how it stands is the
+/// card's form (<see cref="DateForms"/>). Turns over within a minute of midnight.
 /// [S-10805] The Thin row, Row and Tile styles draw no face of the date's: its one item on that base (<see cref="DateItem"/>), in
 /// the base's own view (<see cref="ItemFace"/>), which lays it out.
 /// </summary>
 internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware
 {
-    private readonly Held _line = new(FamilyType.Big40, ColourRole.TextPrimary);
-    private readonly Held _weekday = new(FamilyType.Body, ColourRole.TextSecondary);
-    private readonly Held _number = new(FamilyType.Hero68, ColourRole.TextPrimary);
-    private readonly Held _month = new(FamilyType.Body, ColourRole.TextSecondary);
     private readonly ReadingFit _fit = new() { Margin = default };
 
-    /// <summary>
-    /// [S-15700] The page's weekday and month, each a part of the fit in a box of its own that gives way as a whole: each
-    /// line stands centred on its own ink (a "22" whose figures ink off its box's middle), not the three on the widest box.
-    /// </summary>
-    private readonly Border _weekdayBox;
-    private readonly Border _monthBox;
+    /// <summary>[S-20770] The lines of the form the card holds, top to bottom, and the page's number before them on a wide card.</summary>
+    private readonly List<(DatePart Part, Held Line)> _lines = [];
+    private DateForm? _form;
     private DateConfig _config = new();
     private ContentAlign _align = ContentAlign.Center;
     private WidgetArea _area;
@@ -57,9 +49,6 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
     public DateView(IWidgetHost host)
     {
         _host = host;
-        var under = FamilyType.Under(DateLayout.NumberStep).FontSize;
-        _weekdayBox = _fit.GivesWayBox(_weekday.Cell, under);
-        _monthBox = _fit.GivesWayBox(_month.Cell, under);
         Children.Add(_fit);
     }
 
@@ -102,7 +91,6 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
             Children.Add(_face);
         }
 
-        Padding = default;
         _fit.Visibility = Visibility.Collapsed;
         _face.Visibility = Visibility.Visible;
         _face.In(_config);
@@ -140,40 +128,61 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
             return;
         }
 
-        // The family's inset at the sides and the foot (the card gives the top).
-        Padding = Family.SideInset with { Bottom = FamilySpace.Inset };
         _fit.Visibility = Visibility.Visible;
         if (_face is not null)
         {
             _face.Visibility = Visibility.Collapsed;
         }
 
-        // [S-12833] The page's weekday and month give way where the card would draw them under the floor, decided by the fit
-        // on the face as it is drawn (today's words, measured), as every block's.
-        _fit.Face = BlockFace.Of(DateLayout.PartSizes(_config));
-        _fit.Parts.Clear();
-
-        _fit.Align = _align;
+        // [S-20770] The form the card holds, from its top edge: the face stands over the inset the card gives.
         var locale = Strings.Current;
-        if (_config.Style == DateWidgetStyle.Page)
+        var natural = DateLayout.Sizing(_config, locale).Natural;
+        var (width, height) = _area.IsMeasured ? (_area.Width, _area.Height + FamilySpace.Inset) : (natural.Width, natural.Height);
+        var plan = DateForms.Fit(_config.Style, locale, width, height);
+        _fit.Margin = new Thickness(plan.InsetX, plan.InsetY - FamilySpace.Inset, plan.InsetX, plan.InsetY);
+        _fit.Align = _align;
+        if (_form != plan.Form)
         {
-            var number = DateLayout.NumberStep;
-            var held = DateLayout.HeldPage(locale);
-            _number.Lay(number, held.Number, _align);
-            _weekday.Lay(FamilyType.Under(number), held.Weekday, _align);
-            _month.Lay(FamilyType.Under(number), held.Month, _align);
-
-            _fit.Parts.Add(_weekdayBox);
-            _fit.Parts.Add(_number.Cell);
-            _fit.Parts.Add(_monthBox);
+            _form = plan.Form;
+            Compose(plan.Form);
         }
-        else
+
+        var align = plan.Form.Lead is null ? _align : ContentAlign.Left;
+        foreach (var ((part, line), row) in _lines.Zip(plan.Form.Lead is { } lead ? [lead, .. plan.Form.Rows] : plan.Form.Rows))
         {
-            _line.Lay(DateLayout.LineStep, DateLayout.HeldLine(_config.Style, locale), _align);
-            _fit.Parts.Add(_line.Cell);
+            line.Lay(row.Step, DateForms.HeldText(part, locale), align);
         }
 
         Render();
+    }
+
+    /// <summary>[S-20770] The parts of <paramref name="form"/>: each line a part of the fit; a number before its words one part with them, on their middle.</summary>
+    private void Compose(DateForm form)
+    {
+        _fit.Parts.Clear();
+        _lines.Clear();
+        var rows = form.Rows.Select(row => (row.Part, Line: new Held(row.Step, row.Quiet ? ColourRole.TextSecondary : ColourRole.TextPrimary))).ToList();
+        if (form.Lead is not { } lead)
+        {
+            foreach (var row in rows)
+            {
+                _lines.Add(row);
+                _fit.Parts.Add(row.Line.Cell);
+            }
+
+            return;
+        }
+
+        var number = new Held(lead.Step, ColourRole.TextPrimary);
+        _lines.Add((lead.Part, number));
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        foreach (var row in rows)
+        {
+            _lines.Add(row);
+            words.Children.Add(row.Line.Cell);
+        }
+
+        _fit.Parts.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = DateForms.Gap, Children = { number.Cell, words } });
     }
 
     private void Render()
@@ -187,16 +196,9 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
             return;
         }
 
-        if (_config.Style == DateWidgetStyle.Page)
+        foreach (var (part, line) in _lines)
         {
-            var (weekday, number, month) = DateLayout.Page(locale, day);
-            _weekday.Shown.Text = weekday;
-            _number.Shown.Text = number;
-            _month.Shown.Text = month;
-        }
-        else
-        {
-            _line.Shown.Text = DateLayout.Line(_config.Style, locale, day);
+            line.Shown.Text = DateForms.Text(part, locale, day);
         }
 
         ToolTipService.SetToolTip(this, DateLayout.Full(locale, day));
