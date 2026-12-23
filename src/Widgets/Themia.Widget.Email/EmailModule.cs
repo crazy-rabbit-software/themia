@@ -22,7 +22,10 @@ namespace Themia.Widget.Email;
 /// <summary>Email: recent mail of the signed-in accounts on the item base, in any of its arrangements. SPEC.md beside this file.</summary>
 public sealed class EmailModule : IWidgetModule
 {
-    /// <summary>[S-16971] [S-18840] The list's sizing: the item base's in its arrangement, the head's band over it (root [S-18801]).</summary>
+    /// <summary>
+    /// [S-16971] [S-18840] The list's sizing: the item base's in its arrangement (a Grid's in desktop icon cells, [S-20535]), the
+    /// head's band over it (root [S-18801]).
+    /// </summary>
     internal static WidgetSizing Sizing(EmailConfig config, WidgetGround ground = WidgetGround.Card)
         => Themia.Sdk.Bases.Head.HeadLayout.Over(ItemLayout.Sizing(config, MailSpec.Parts, cells: config.Cells(), ground: ground), config.Head);
 

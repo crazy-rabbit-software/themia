@@ -72,10 +72,9 @@ public sealed class EmailMenuTests
     [Fact]
     public void S20117_the_preview_is_not_offered_nor_drawn_where_no_look_draws_it()
     {
-        // [S-19990] A Grid is of words, no icon cells: what an item shows, no item style or size; its tile has no room for a preview.
+        // [S-20535] A Grid's icon cell draws the monogram and the sender alone: no subject's line, so no preview after it.
         var grid = new EmailConfig { Style = ItemStyle.Grid, HiddenDetails = [] };
-        Assert.Equal([Str.Items_Parts.Text()], Build(grid).StyleLines.Select(l => l.Text));
-        Assert.DoesNotContain("Preview", Shows(grid, Build(grid)));
+        Assert.DoesNotContain(Build(grid).StyleLines, l => l.Text == Str.Items_Parts.Text());
         Assert.False(PartRules.Shows(grid, EmailDetail.Preview));
 
         // Without the subject there is no line it follows; what is stored stays for when there is again.
@@ -124,8 +123,42 @@ public sealed class EmailMenuTests
         var config = new EmailConfig { Density = ItemDensity.Compact };
         Assert.Equal(ItemStyle.ColumnList, ((IItemList)config).Arrangement);
         config.Style = ItemStyle.Grid;
-        Assert.Equal((ItemStyle.Grid, ItemCells.Base), (((IItemList)config).Arrangement, config.Cells()));
+        Assert.Equal(ItemStyle.Grid, ((IItemList)config).Arrangement);
     }
+
+    [Fact]
+    public void S20535_a_grids_messages_stand_in_the_desktops_icon_cells_at_its_item_style_and_item_size()
+    {
+        var config = new EmailConfig { Style = ItemStyle.Grid };
+
+        // A new grid: Medium, the name below the icon. The head's 30 over two cells at its least, three by two as a new card.
+        Assert.Equal(new ItemIconCell(DesktopIconSize.Medium, DesktopIconLayout.Below), config.Cells().Icon);
+        Assert.Equal((new SizeDip(160, 130), new SizeDip(240, 230)), (EmailModule.Sizing(config).Min, EmailModule.Sizing(config).Natural));
+
+        // The Layout tab's two lines are a Grid's, and what they set is what the cells follow.
+        var lines = Build(config).StyleLines;
+        Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()], lines.Select(l => l.Text));
+        Pick(lines[1], Str.Items_ItemSize_Large.Text());
+        Assert.Equal(new ItemIconCell(DesktopIconSize.Large, DesktopIconLayout.Below), config.Cells().Icon);
+        Assert.Equal(new SizeDip(390, 330), EmailModule.Sizing(config).Natural);
+        Pick(lines[1], Str.Items_ItemSize_Small.Text());
+        Pick(lines[0], Str.Items_ItemStyle_IconOnly.Text());
+        Assert.Equal((new ItemIconCell(DesktopIconSize.Small, DesktopIconLayout.IconOnly), 3), (config.Cells().Icon, _saves));
+        Assert.Equal(new SizeDip(150, 130), EmailModule.Sizing(config).Natural);
+
+        // A List and a Table stand no icon cells and offer neither line.
+        foreach (var style in new[] { ItemStyle.List, ItemStyle.Table })
+        {
+            config.Style = style;
+            Assert.Null(config.Cells().Icon);
+            Assert.DoesNotContain(Build(config).StyleLines, l => l.Text == Str.Items_ItemStyle.Text() || l.Text == Str.Items_ItemSize.Text());
+        }
+
+        var copy = (EmailConfig)new EmailConfig { IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large }.Clone();
+        Assert.Equal((DesktopIconLayout.Beside, DesktopIconSize.Large), (copy.IconLayout, copy.IconSize));
+    }
+
+    private static void Pick(SettingsLine line, string option) => Assert.Single(Assert.IsType<SettingsChoice>(line).Options, o => o.Text == option).Pick();
 
     [Fact]
     public void S7512_S20373_with_no_account_chosen_there_is_no_folder_to_pick()
