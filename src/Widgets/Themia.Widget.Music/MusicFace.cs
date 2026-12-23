@@ -312,7 +312,7 @@ public static class MusicFace
 
     /// <summary>
     /// [S-16518] [S-16508] The track as the base's item at <paramref name="position"/> (a held thumb's while scrubbing): its lines
-    /// (no title shown: the artist and album in its place, secondary; nothing playing: "--" and why, [S-16508]), the cover lead
+    /// (no title shown: the artist and album in its place, secondary; nothing playing: said there in one short title, [S-20882]), the cover lead
     /// (Side), the times, the seek slider (acting where <paramref name="canSeek"/>), the transport as the session allows it
     /// (disabled, never gone, WR-12). A part left out is none of the item's.
     /// </summary>
@@ -323,15 +323,14 @@ public static class MusicFace
         bool Has(MusicPart part) => shown.Contains(part);
         var track = now.HasTrack;
         var subShown = Has(MusicPart.Artist) || Has(MusicPart.Album);
-        var (title, subtitle) = MusicWords.Lines(now, Has(MusicPart.Artist), Has(MusicPart.Album), subShown);
+        var (title, subtitle) = MusicWords.Lines(now, Has(MusicPart.Artist), Has(MusicPart.Album));
         var titled = Has(MusicPart.Title);
+
+        // [S-20882] Nothing playing: one short title says it in every style, no "--" before it that squeezes the words, the reason in the tooltip.
         var name = titled ? title : subShown ? subtitle.Length > 0 ? subtitle : title : string.Empty;
         var under = titled && subShown ? subtitle : string.Empty;
         if (style is MusicStyle.Stacked or MusicStyle.FullArt)
         {
-            // [S-20882] Their one short title says it: no "--" before it that squeezes the words, the reason in the tooltip.
-            name = !track ? MusicWords.Nothing(now.State) : name;
-
             // [S-20880] An empty second line keeps its room, so the parts stand alike with and without an artist.
             under = titled && subShown && (!track || under.Length == 0) ? NoSecond : under;
         }

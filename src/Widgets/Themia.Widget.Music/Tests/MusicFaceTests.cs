@@ -113,10 +113,10 @@ public sealed class MusicFaceTests
     }
 
     [Fact]
-    public void S16508_with_nothing_to_play_the_item_keeps_its_face_with_dashes_and_why()
+    public void S16508_with_nothing_to_play_the_item_keeps_its_face()
     {
         var idle = MusicFace.Item(MusicStyle.Side, All, NowPlaying.Of(MusicState.Idle), TimeSpan.Zero, true, None);
-        Assert.Equal((MusicWords.NoReading, MusicRules.StatusMessage(MusicState.Idle)), (idle.Title, idle.Subtitle));
+        Assert.Equal(MusicRules.StatusMessage(MusicState.Idle), idle.Title);
         Assert.True(idle.Muted);
         Assert.Equal("-:-- / -:--", idle.End?.Value);
         Assert.Equal(ColourRole.TextDisabled, idle.End?.Role);
@@ -125,9 +125,9 @@ public sealed class MusicFaceTests
         Assert.False(idle.Slider!.Enabled);
         Assert.Equal(0, idle.Slider.Percent);
 
-        // Without the line under it, why stands in the title's place.
+        // Without the line under it the title says the same, and why is the tooltip's.
         var bare = MusicFace.Item(MusicStyle.Strip, Without(MusicPart.Artist, MusicPart.Album), NowPlaying.Of(MusicState.NoSession), TimeSpan.Zero, true, None);
-        Assert.Equal(MusicRules.StatusMessage(MusicState.NoSession), bare.Title);
+        Assert.Equal((MusicRules.StatusMessage(MusicState.Idle), MusicRules.StatusMessage(MusicState.NoSession)), (bare.Title, bare.Tooltip));
     }
 
     [Fact]
