@@ -398,14 +398,22 @@ public static class DavDiscovery
 
     /// <summary>
     /// [S-567] The Depth-1 listing of the calendar or address-book home set <paramref name="collection"/>
-    /// belongs to: the home set it names itself, or its principal's. Null when there is none to list. Never
-    /// follows a home set or principal to another origin: the account's password goes only where the
-    /// account lives ([S-578]). A request that fails throws, or its answer reads as naming nothing.
+    /// belongs to: the home set it names itself, or its principal's, else the folder it stands in when that
+    /// lists it. A collection stands right in its home set, and a server need not name one on the
+    /// collection: iCloud's calendars name neither, so ten came down to the stored one (issue #161). Null
+    /// when there is none to list. Never follows a home set or principal to another origin: the account's
+    /// password goes only where the account lives ([S-578]).
     /// </summary>
-    public static async Task<DavReply?> ListHomeAsync(Uri collection, DavKind kind, Propfind propfind, CancellationToken cancellation)
+    /// <param name="collection">The collection the account was set up with.</param>
+    /// <param name="kind">Calendars or address books.</param>
+    /// <param name="propfind">A request the server owes an answer: a failure is the account's.</param>
+    /// <param name="guess">The request for the folder, which nobody named: a refusal says nothing about the account.</param>
+    /// <param name="cancellation">Ends the walk.</param>
+    public static async Task<DavReply?> ListHomeAsync(Uri collection, DavKind kind, Propfind propfind, Propfind guess, CancellationToken cancellation)
     {
         ArgumentNullException.ThrowIfNull(collection);
         ArgumentNullException.ThrowIfNull(propfind);
+        ArgumentNullException.ThrowIfNull(guess);
 
         var probe = await propfind(collection, DiscoveryBody(kind), 0, cancellation).ConfigureAwait(false);
 
@@ -420,13 +428,26 @@ public static class DavDiscovery
             home = DavUrls.Resolve(answer.FinalUrl, DavXml.HomeSet(answer.Body, kind));
         }
 
-        if (home is null || !RedirectRules.SameOrigin(home, collection))
+        if (home is not null && RedirectRules.SameOrigin(home, collection))
+        {
+            return await propfind(home, ListBody(kind), 1, cancellation).ConfigureAwait(false);
+        }
+
+        var folder = new Uri(collection, collection.AbsolutePath.EndsWith('/') ? "../" : "./");
+        if (folder == collection)
         {
             return null;
         }
 
-        return await propfind(home, ListBody(kind), 1, cancellation).ConfigureAwait(false);
+        var listing = await guess(folder, ListBody(kind), 1, cancellation).ConfigureAwait(false);
+        return IsOk(listing.Status) && Lists(listing, collection, kind) ? listing : null;
     }
+
+    /// <summary>Whether a Depth-1 listing holds this very collection.</summary>
+    private static bool Lists(DavReply listing, Uri collection, DavKind kind)
+        => DavXml.Responses(listing.Body).Any(r => r.HasResourceType(DavXml.CollectionType(kind))
+            && DavUrls.Resolve(listing.FinalUrl, r.Href) is { } url
+            && string.Equals(url.AbsoluteUri.TrimEnd('/'), collection.AbsoluteUri.TrimEnd('/'), StringComparison.Ordinal));
 
     public static bool IsOk(int status) => status is >= 200 and < 300;
 

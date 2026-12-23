@@ -287,7 +287,7 @@ public class AccountDavTests
         => Naming($"""<calendar-home-set xmlns="urn:ietf:params:xml:ns:caldav"><href xmlns="DAV:">{href}</href></calendar-home-set>""");
 
     private static Task<DavReply?> ListHome(FakeServer server)
-        => DavDiscovery.ListHomeAsync(new Uri(Base + "/123/calendars/6F9A-11/"), DavKind.Calendar, server.Propfind, CancellationToken.None);
+        => DavDiscovery.ListHomeAsync(new Uri(Base + "/123/calendars/6F9A-11/"), DavKind.Calendar, server.Propfind, server.Propfind, CancellationToken.None);
 
     [Fact]
     public async Task S567_the_home_set_is_found_through_the_calendars_principal()
@@ -307,5 +307,46 @@ public class AccountDavTests
 
         Assert.Null(await ListHome(server));
         Assert.DoesNotContain(server.Asked, a => a.Url.Contains("evil", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task S567_issue_161_a_calendar_that_names_no_home_is_listed_with_its_neighbours()
+    {
+        // iCloud: the account was found under its home set, but the calendar itself names neither the home
+        // set nor the signed-in principal, so ten calendars came down to the stored one, named by its UUID
+        // (issue #161), and one shared by somebody else was never seen (issue #138). A calendar stands right
+        // in its home set, so the folder it is in is asked.
+        var server = new FakeServer()
+            .At("/123/calendars/6F9A-11/", 207, Naming("<resourcetype><collection/></resourcetype>"))
+            .At("/123/calendars/", 207, Calendars);
+
+        var listing = await ListHome(server);
+
+        Assert.NotNull(listing);
+        Assert.Equal(["Home", "Family"], DavXml.Collections(listing.Value.Body, DavKind.Calendar).Select(c => c.Name));
+    }
+
+    [Fact]
+    public async Task S567_issue_161_so_is_one_whose_home_set_is_on_another_origin()
+    {
+        var server = new FakeServer()
+            .At("/123/calendars/6F9A-11/", 207, HomeSet("https://p42.cloud.example/123/calendars/"))
+            .At("/123/calendars/", 207, Calendars);
+
+        Assert.Equal(Calendars, (await ListHome(server))?.Body);
+        Assert.DoesNotContain(server.Asked, a => a.Url.Contains("p42", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(401, "")]
+    [InlineData(404, "")]
+    [InlineData(207, "<multistatus xmlns=\"DAV:\"/>")]
+    public async Task S567_a_folder_that_does_not_hold_the_calendar_is_no_home_set(int status, string body)
+    {
+        var server = new FakeServer()
+            .At("/123/calendars/6F9A-11/", 207, Naming("<resourcetype><collection/></resourcetype>"))
+            .At("/123/calendars/", status, body);
+
+        Assert.Null(await ListHome(server));
     }
 }

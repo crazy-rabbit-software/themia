@@ -5945,7 +5945,9 @@ hub. Pure rules in `Themia.Core/Office` (tested), one shared source in `Services
 - **[S-567]** Several calendars per account: under each chosen account ([S-20037]) the menu's Calendars line lists its
   calendars (Graph `/me/calendars`, Google `calendarList`, CalDAV home-set listing, read as [S-3746] says), a
   switch each, then under Calendar colors the shown ones' colours (Automatic or one of the six); an account with one
-  calendar has its colour line alone. No selection means the default calendar;
+  calendar has its colour line alone. A CalDAV calendar's home set is the one it names, or its principal's; when it names
+  neither (iCloud, issue 161) or one on another origin, the folder it stands in, if that lists it, and a refusal there is
+  never the account's problem (`DavDiscovery.ListHomeAsync`). No selection means the default calendar;
   deselecting the last one goes back to it. Google signs in with `calendar.calendarlist.readonly`
   beside `calendar.events.readonly`, which reads events but cannot list calendars (original PR
   #172); a sign-in not granted the list scope (403) is offered its primary calendar.
