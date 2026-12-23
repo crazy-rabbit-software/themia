@@ -1,6 +1,7 @@
-"""[S-12815] [S-12831] The gap check: every widget kind, in every state its renders offer, at its range (its least size,
-its natural and its large) and at real desktop sizes, measured for the empty band between its ink and its card's
-edges, against the owner's rules as worded in docs/WIDGET-RULES.md. Needs a Debug build of the app.
+"""[S-12815] [S-12831] The gap check: every widget kind, in every state its renders offer, at the size matrix (21 boxes from
+20 x 20 to 800 x 800, [S-20606]) and at its range, measured for the empty band between its ink and its card's edges, against
+the owner's rules as worded in docs/WIDGET-RULES.md. The inset is the side's own ([S-20603], scripts/sizing.py): 12 from 54 DIP
+up, 5 at 30, 2 at 20. Needs a Debug build of the app.
 
 usage: python scripts/gap-check.py [--exe <Themia.exe>] [--out <dir>] [--kinds a,b] [--jobs 4] [--timeout 120]
        python scripts/gap-check.py --self-test   # the judge's rules on made-up cards, no render
@@ -8,11 +9,10 @@ usage: python scripts/gap-check.py [--exe <Themia.exe>] [--out <dir>] [--kinds a
 For each kind (`--changed`, the default, `--kinds` or `--all`) it draws each state the build's catalog lists, and
 [S-14814] each other style it lists in its first state, once a build for every check (scripts/renders.py, [S-14341]
 [S-14342]),
-with `--render widget <kind> <png> --state <s> --sizes range --transparent --layout-json <json>` and again at the desktop
-sizes below, crops every card at the box the render laid it in (the layout's x, y, w, h: [S-14300]), finds its first and
+with `--render widget <kind> <png> --state <s> --sizes matrix --transparent --layout-json <json>` and again at `range`, crops every card at the box the render laid it in (the layout's x, y, w, h: [S-14300]), finds its first and
 last row and column of ink (a pixel off the card's own colour), and judges:
 
-- WR-1 top: the band over the first ink is at most the inset (12, the padding inside an item, WR-3) and the 4 DIP the
+- WR-1 top: the band over the first ink is at most the inset (the padding inside an item, WR-3) and the 4 DIP the
   measure may be off by (antialiasing, a glyph's own room in its box). Where the card's items stand on its top edge
   (the layout's item boxes, `ItemMark`), the band over the ink is the item's own padding and the item check
   (scripts/item-check.py) judges the boxes instead.
@@ -31,7 +31,8 @@ last row and column of ink (a pixel off the card's own colour), and judges:
   the layout's `setup`). Where it does, the plot is the card's top and foot (WR-1, WR-4: a line chart's line stands
   where its value is, its plot still reaches the edges) and, where it reaches the card's left and right edges, its sides
   too (WR-3: a flat zero line with only a status text over it is a plot edge to edge); a graph kind drawn with no plot is
-  a finding (WR-10). [S-17601] A graph under its items (owner, 2026-12-08: "one design should be the graph behind the
+  a finding (WR-10) from its natural size up; a smaller card may show its reading alone ([S-20602]). A reading may stand
+  beside its plot in a low card, the plot from the reading's end to the other three edges. [S-17601] A graph under its items (owner, 2026-12-08: "one design should be the graph behind the
   widget and one design should be the graph underneath") starts on the foot of the items standing on the card's top
   edge: its sides and foot are the card's as any plot's.
 - [S-14303] a free field (`fields` in the layout: the note's editor, the scratchpad's pad) holds what its person put in
@@ -52,9 +53,15 @@ last row and column of ink (a pixel off the card's own colour), and judges:
 - [S-14304] a text cut with its ellipsis at the width it was given (`cuts`) ends where its last whole letter and the
   ellipsis fit: where it ends the card's ink, the room after it is the cut's (less than the next letter), not a band, and
   the end side is read as on the inset.
+- [S-20604] a reading (a card with no item, or whose one item is the whole card: `sizing.lone`; no plot, no field) takes its
+  form from the card and stands in its middle: down its two bands alike, across where its alignment puts it. From its
+  natural size up it reaches the inset on one axis at least (docs/WIDGET-KIT.md 17.4: "the block's ink reaches the inset on
+  at least one axis. What is left on the other is shared evenly on both sides"). How much is left is listed by the size
+  check (scripts/size-check.py), never judged here.
 - [S-14312] a lower bound: no text's ink stands inside the inset. Each text the layout names (`ink` and `texts`: every
   TextBlock, outside items and in them) is measured on the PNG within its own box (its ink against the box's own ground),
-  and ink closer than the inset less the tolerance to a card edge is a finding ("text in the inset"); a text in a plot or
+  and ink closer than the inset, less a third of it, to a card edge is a finding ("text in the inset"; a block in the middle of
+  its card has a centred form's inset, a tenth of the side); a text in a plot or
   a free field, and a picture's or a desktop icon's card, are not judged (the plot, the field, the picture own the edge),
   nor a text in an item against a card edge the item's own box is (its padding stands there in the inset's place, WR-3:
   the item check judges the box), nor [S-14314] a text in a column's head (`heads`: the month's weekday letters, whose
@@ -65,15 +72,10 @@ The exemptions the owner granted (docs/WIDGET-RULES.md "Exemptions"): a kind who
 filling the card edge to edge meets WR-1..WR-4 by that picture: [S-16514] [S-18720] a face whose layout names a picture
 (`pictures`: the picture base's, now playing's cover alone, its Full art) reaching every edge of its card, with the picture
 base's item under it counted in (`pictureBase`'s foot), by the face, never by a kind's name; a desktop icon keeps
-Windows' icon cell (not judged); a tile (quick toggles, power buttons) and a one-line face (clock, date, header) may
-stand centred (a card of theirs that paints an item is a card of items as any other's, [S-14305]): the bands over and
-under the face alike (within the tolerance), and [S-14305] its sides judged as any
-card's (WR-3: each band beside it within the inset; tiles: "nothing else of WR-1..WR-4 is relaxed"); a one-line face or
-[S-14306] a tile's face that fills the height (it grows as one until the height stops it) stands across where its
-card's alignment puts it (a tile: centred), as a reading does ([S-14301]); a reading (a card
-with no item and no plot) whose ink reaches the edges of one axis may stand centred on the other ([S-14301], owner
-2026-11-20: "Centred is fine"): the two bands of that axis alike, not within the inset. Across, a reading that fills the
-height stands where its card's alignment puts it (the layout's `align`, [S-6583]: a kind that aligns in its style draws
+Windows' icon cell (not judged); a tile's face (quick toggles, power buttons) is planned in one box whatever its name says
+([S-17153]) and judged down alone: the bands over and under it alike. A reading stands centred ([S-14301], owner
+2026-11-20: "Centred is fine"): the two bands of an axis alike, not within the inset. Across it stands where its card's
+alignment puts it (the layout's `align`, [S-6583]: a kind that aligns in its style draws
 the alignment shown, any other is centred): centred, its two side bands alike; at the start, its left band within the
 inset and its right free; at the end, mirrored. Down it is always centred. [S-16517] Now playing's transport alone (every
 ink inside its buttons) stands at the end whatever the alignment (owner, 2026-11-23: "right align them"). Every render runs
@@ -89,14 +91,13 @@ import sys
 import numpy as np
 from PIL import Image
 
+import ink
 import messages
 import renders
+import sizing
 
-INSET = 12.0
 TOLERANCE = 4.0  # DIP the ink measure may be off by
-SCALE = 1.5  # the renders' raster scale
-# Desktop sizes, a few to a render so the page fits the screen and keeps the raster scale.
-SIZES = ['330x130,350x70,350x80', '330x140,300x164,600x200', '520x600', '900x300']
+SIZES = ['matrix', 'range']
 
 # docs/WIDGET-RULES.md, "Exemptions granted by the owner": a picture or a video filling the card edge to edge. [S-16514]
 # [S-18720] A face says so in its layout (`pictures`: the picture base's picture, now playing's cover alone, its Full art)
@@ -105,10 +106,9 @@ SIZES = ['330x130,350x70,350x80', '330x140,300x164,600x200', '520x600', '900x300
 # docs/WIDGET-RULES.md, "Exemptions granted by the owner" (2026-11-19): desktop icons keep Windows' icon cell.
 WINDOWS_LOOK = {'desktopItem': "a desktop icon is drawn as Windows' own: icon and name in its cell"}
 
-# docs/WIDGET-RULES.md, "Exemptions granted by the owner" (2026-11-19): a tile's face and a one-line face stand centred.
+# docs/WIDGET-RULES.md, "Exemptions granted by the owner" (2026-11-19): a tile's face stands centred.
 TILE = re.compile(r'Toggle$')
 POWER = {'power'}
-ONE_LINE = {'clock', 'date', 'header'}
 
 # docs/WIDGET-RULES.md, "Exemptions granted by the owner" (2026-11-23): Now playing's transport stands right-aligned ("move
 # the action buttons on the right side of the text and right align them"), alone too. [S-16517]
@@ -125,20 +125,17 @@ NOT_GRAPHS = {'habitHistory'}
 # show the default values in the graph"); its Row, Thin row and Tile are the item bases' without a plot, as every metric's.
 GRAPH_STYLES = {'rainNextHour': ('', 'graphBelow', 'graphBehind')}
 EDGE = 0.5  # DIP: layout rounding
-RIM = 4.0  # DIP: the card's own rim the measure leaves out (its outline and antialiased corners)
 
 
 def classify(kind, style=''):
     """[S-14305] The one place a kind's class is read, from its name (and its style, for a kind that is a graph
-    in some styles alone): 'windows' (the owner's exemption, not judged; a picture's is read from the face, `picture_box`), 'tile' and 'one-line' (centred
-    down, judged across), 'graph' (its plot edge to edge) or 'card' (any other). A catalog of the kinds' traits can stand in
+    in some styles alone): 'windows' (the owner's exemption, not judged; a picture's is read from the face, `picture_box`), 'tile' (centred, judged
+    down alone), 'graph' (its plot edge to edge) or 'card' (any other). A catalog of the kinds' traits can stand in
     for it here alone."""
     if kind in WINDOWS_LOOK:
         return 'windows'
     if TILE.search(kind) or kind in POWER:
         return 'tile'
-    if kind in ONE_LINE:
-        return 'one-line'
     if (GRAPH.search(kind) and kind not in NOT_GRAPHS) or kind in GRAPHS or (style or '') in GRAPH_STYLES.get(kind, ()):
         return 'graph'
     return 'card'
@@ -187,44 +184,27 @@ def field_box(layout):
             max(f['x'] + f['w'] for f in fields), max(f['y'] + f['h'] for f in fields))
 
 
-def measure(path, layouts):
+def measure(path, page):
     """[S-14300] Each card's bands, measured inside the card's own box as the render laid it (the layout's x, y, w, h in
     the page's DIPs): never a card found by its alpha, which took a size label over a card for its top rows and skipped a
-    card under 20 px (a quick toggle's least, 10x10), pairing every later card with the wrong layout. [S-14302] Its marks
+    small card, pairing every later card with the wrong layout. [S-14302] Its marks
     (the problem glyph over the content's top end) left out."""
-    im = np.asarray(Image.open(path).convert('RGBA')).astype(int)
+    im = np.asarray(Image.open(path).convert('RGBA'))
+    scale = sizing.raster(im.shape[1], page)
     out = []
-    for card in layouts:
-        scale = card.get('scale', SCALE)
-        l, t = int(round(card['x'] * scale)), int(round(card['y'] * scale))
-        r, b = int(round((card['x'] + card['w']) * scale)), int(round((card['y'] + card['h']) * scale))
+    for card in page['cards']:
         w, h = card['w'], card['h']
-        # The card's own rim (its outline and its antialiased corners) is not ink: a band of 4 DIP, at most a third of
-        # a small card's side so the least cards are measured too.
-        edge = max(1, min(int(round(4 * scale)), (r - l) // 3, (b - t) // 3))
-        sub = im[t + edge:b - edge, l + edge:r - edge, :3]
-        if sub.size == 0:
-            out.append((w, h, None, None, None, None))
-            continue
-        # The card's own colour: its commonest. Packed to one number a pixel (R, then G, then B: the same order, so the
-        # same pick on a tie), as sorting rows of three took most of a sweep's time.
-        flat = sub.reshape(-1, 3)
-        keys, counts = np.unique((flat[:, 0] << 16) | (flat[:, 1] << 8) | flat[:, 2], return_counts=True)
-        top = keys[counts.argmax()]
-        bg = np.array([top >> 16, (top >> 8) & 255, top & 255])
-        mask = np.abs(sub - bg).sum(axis=2) > 30
+        # The card's own rim (its outline and its rounded corners) is not ink.
+        mask = ink.ink_of(ink.crop(im, card, scale), scale, 30)
         # [S-14302] A mark over the content (the problem glyph) is not the content's ink.
         for m in card.get('marks', []):
-            y0, x0 = int(m['y'] * scale) - edge, int(m['x'] * scale) - edge
-            y1, x1 = int(np.ceil((m['y'] + m['h']) * scale)) - edge, int(np.ceil((m['x'] + m['w']) * scale)) - edge
-            mask[max(0, y0):max(0, y1), max(0, x0):max(0, x1)] = False
-        rows = np.where(mask.any(axis=1))[0]
-        cols = np.where(mask.any(axis=0))[0]
-        if len(rows) == 0:
+            y1, x1 = int(np.ceil((m['y'] + m['h']) * scale)), int(np.ceil((m['x'] + m['w']) * scale))
+            mask[max(0, int(m['y'] * scale)):max(0, y1), max(0, int(m['x'] * scale)):max(0, x1)] = False
+        bands_seen = ink.bands_of(mask, scale)
+        if bands_seen is None:
             out.append((w, h, None, None, None, None))
             continue
-        left, right = (cols[0] + edge) / scale, ((r - l) - (cols[-1] + 1 + edge)) / scale
-        top, foot = (rows[0] + edge) / scale, ((b - t) - (rows[-1] + 1 + edge)) / scale
+        left, top, right, foot = bands_seen
         out.append((w, h) + held(w, h, top, foot, left, right, card.get('holds', []) or []))
     return out
 
@@ -243,7 +223,9 @@ def held(w, h, top, foot, left, right, holds):
     return top, foot, left, right
 
 
-def judge(kind, card, layout, style=''):
+def judge(kind, card, layout, style='', natural=None):
+    """The findings of one card; `natural`: the kind's natural size, from which up a graph shows its plot and a reading
+    reaches the inset on one axis (None: judged as such a card)."""
     w, h, top, foot, left, right = with_rings(card, layout)
     # [S-18675] The message base in place of the face: judged by its own rules (inset from every edge, centred, its action
     # whole), never as the face's top and foot.
@@ -254,46 +236,37 @@ def judge(kind, card, layout, style=''):
     kind_class = classify(kind, style)
     if kind_class == 'windows':
         return []
-    # [S-14305] A one-line or a tile kind in a style of the item bases (the clock's and the date's Row, Thin row and Tile,
-    # the power button's Thin row, the quick setting's Switch: the card paints an item) is a card of items as any other
-    # kind's, judged below and by the item check, never as a centred face: its row stands at the card's top and a taller card
-    # leaves the room under it empty (WR-153, [S-20191]). The face says it, not the kind's name.
-    if kind_class in ('one-line', 'tile') and (layout or {}).get('items'):
+    # [S-14305] A tile kind in a style of the item bases (the power button's Thin row, the quick setting's Switch: the card
+    # paints an item) is a card of items as any other kind's. The face says it, not the kind's name.
+    if kind_class == 'tile' and (layout or {}).get('items'):
         kind_class = 'card'
+    grown = natural is None or w >= natural[0] - EDGE and h >= natural[1] - EDGE
     # [S-16514] A picture the face draws from the card's edges to its edges (a cover alone, Full art's band): the face is
     # that picture, which meets WR-1..WR-4 by itself (the owner's exemption for a picture filling the card).
     if edge_to_edge(picture_box(layout), layout):
         return []
     found = []
-    limit = INSET + TOLERANCE
+    limit, deep = sizing.inset_at(w) + TOLERANCE, sizing.inset_at(h) + TOLERANCE
     # [S-14304] A text cut to the width it was given that ends the content's ink: the room after it is the cut's.
     cw = (layout or {}).get('w', w)
     if any(c['x'] + c['w'] >= cw - right - TOLERANCE for c in (layout or {}).get('cuts', [])):
         # Read as no more than the start's band, or the inset: a centred cut line leaves its room alike either side.
-        right = min(right, max(INSET, left))
-    if kind_class in ('tile', 'one-line'):
-        # Centred, as the owner granted: the bands over and under the face alike. [S-14305] Its sides as any card's (tiles:
-        # "nothing else of WR-1..WR-4 is relaxed"): it reaches them, or [S-14306] it fills the height (a one-line face, a
-        # tile's face scaled up as one, WR-7) and stands across where its alignment puts it, as a reading ([S-14301]).
+        right = min(right, max(sizing.inset_at(w), left))
+    if kind_class == 'tile':
+        # Centred, as the owner granted: the bands over and under the face alike.
         if abs(top - foot) > TOLERANCE:
             found.append(f'centred face off centre {top:.1f}/{foot:.1f}')
         # [S-17153] A quick setting's and a power button's face is planned in one box whatever its name says (owner,
         # 2026-11-23: "at the same size the text and icon size for the toggle widgets and power widgets should be the same
         # regardless of the amount of text"; "they should also be at the same location, the text should not wrap"): the
         # room either side of a short name is that box's, and its glyph's own shape sets its ink across. Judged down only.
-        if kind_class == 'tile':
-            return found
-        if left <= limit and right <= limit:
-            return found
-        if top <= limit and foot <= limit:
-            return found + across(left, right, (layout or {}).get('align', 'center'), limit)
-        return found + [f'WR-3 sides {left:.1f}/{right:.1f}']
+        return found
     items = (layout or {}).get('items', [])
     on_top = any(i['y'] <= 0.5 for i in items)
     # [S-6754] A graph's plot reaches every edge of its card; where it does, it is the card's top and foot.
     plot = plot_box(layout)
     plot_top = plot_foot = False
-    if layout is not None and graph(kind, style) and plot is None:
+    if layout is not None and graph(kind, style) and plot is None and grown:
         found.append('WR-10 no plot')
     plot_sides = False
     if plot is not None:
@@ -304,11 +277,13 @@ def judge(kind, card, layout, style=''):
         # design should be the graph underneath"): the items stand on the card's top edge and the plot starts on the foot
         # of the last of them, running to the card's foot and both edges.
         under_items = on_top and any(abs(i['y'] + i['h'] - t) <= EDGE for i in items)
-        if l > EDGE or r < cw - EDGE or (t > top_edge and not under_items) or b < ch - EDGE:
+        # A low card's reading stands beside its plot: the plot starts where the reading's box ends.
+        beside = any(i['x'] <= EDGE and abs(i['x'] + i['w'] - l) <= EDGE for i in items)
+        if (l > EDGE and not beside) or r < cw - EDGE or (t > top_edge and not under_items) or b < ch - EDGE:
             found.append(f'plot not edge to edge {l:.1f}..{r:.1f} x {t:.1f}..{b:.1f} of {cw:.0f}x{ch:.0f}')
         plot_top, plot_foot = t <= top_edge, b >= ch - EDGE
         # [S-6754] A plot from the card's left edge to its right is the card's sides, as it is its top and foot (WR-3).
-        plot_sides = l <= EDGE and r >= cw - EDGE
+        plot_sides = (l <= EDGE or beside) and r >= cw - EDGE
     # [S-14303] A free field (an editor, a drawing pad) is the card's content: what stands in it is its person's, where
     # they put it. Where the field reaches the card's sides and foot it is them (and its top where it starts there).
     field = field_box(layout)
@@ -321,20 +296,26 @@ def judge(kind, card, layout, style=''):
         field_top = t <= layout.get('setup', 0) + EDGE
         if not field_sides:
             found.append(f'field not edge to edge {l:.1f}..{r:.1f} x {t:.1f}..{b:.1f} of {cw:.0f}x{ch:.0f}')
-    # [S-14301] A reading (no item, no plot) that fills one axis stands centred on the other (owner, 2026-11-20:
-    # "Centred is fine"): that axis's bands alike, not within the inset; across, where its card's alignment puts it.
-    if not items and plot is None and field is None:
-        tall = top <= limit and foot <= limit
+    # [S-14301] [S-20604] A reading (no item, or the one that is the card; no plot) stands in the middle of its card (owner,
+    # 2026-11-20: "Centred is fine"): an axis's bands alike, not within the inset; across, where its card's alignment puts
+    # it. From its natural size up it reaches the inset on one axis.
+    if (not items or sizing.lone(layout) is not None) and plot is None and field is None:
+        if items and natural is not None and abs(w - natural[0]) <= EDGE and abs(h - natural[1]) <= EDGE:
+            return found  # The natural card is the base's own design, its item's padding and glyphs as drawn.
+        tall = top <= deep and foot <= deep
         wide = left <= limit and right <= limit
-        if tall and not wide:
-            align = 'right' if transport_alone(kind, layout) else (layout or {}).get('align', 'center')
-            return found + across(left, right, align, limit)
-        if wide and not tall:
-            return found + ([] if abs(top - foot) <= TOLERANCE else [f'reading off centre top/foot {top:.1f}/{foot:.1f}'])
-    if top > limit and not on_top and not plot_top and not field_top:
+        align = 'right' if transport_alone(kind, layout) else (layout or {}).get('align', 'center')
+        if not wide:
+            found += across(left, right, align, limit)
+        if not tall and abs(top - foot) > TOLERANCE:
+            found.append(f'reading off centre top/foot {top:.1f}/{foot:.1f}')
+        if grown and not tall and not wide and not found:
+            found.append(f'reading short of the inset on both axes {left:.1f}/{right:.1f}, {top:.1f}/{foot:.1f}')
+        return found
+    if top > deep and not on_top and not plot_top and not field_top:
         found.append(f'WR-1 top {top:.1f}')
     # Under a card's items the room left is theirs (WR-4, WR-5: the last cut, or empty under a short list): the item check's.
-    if foot > limit and not items and not plot_foot and not field_foot:
+    if foot > deep and not items and not plot_foot and not field_foot:
         found.append(f'WR-4 foot {foot:.1f}')
     # Item boxes from the card's left edge to its right: the item check's box rule judges them (WR-3), not their ink.
     width = (layout or {}).get('w', w)
@@ -413,24 +394,25 @@ def spans(items, width):
     return any(i['x'] <= 0.5 for i in items) and any(i['x'] + i['w'] >= width - 0.5 for i in items)
 
 
-def texts_in_inset(path, layouts, kind):
+def texts_in_inset(path, page, kind, measured):
     """[S-14312] Per card, the texts whose ink stands inside the inset: each text box measured on the PNG within its box."""
+    layouts = page['cards']
     if classify(kind) == 'windows':
         return [[] for _ in layouts]
     im = np.asarray(Image.open(path).convert('RGBA')).astype(int)
+    scale = sizing.raster(im.shape[1], page)
     out = []
-    for card in layouts:
+    for card, bands_seen in zip(layouts, measured):
         # [S-18720] A face that is its picture edge to edge owns the edge (the picture base's chip and item stand on it).
         if edge_to_edge(picture_box(card), card):
             out.append([])
             continue
-        scale = card.get('scale', SCALE)
         owners = (card.get('plots', []) or []) + (card.get('fields', []) or [])
         inks = []
         # A glyph's own text (the FontIcon's template draws it in a TextBlock of its box) is no text.
         glyphs = [g for g in (card.get('ink', []) or []) if g.get('t') == 'FontIcon']
         # The card's own rim (its outline, its antialiased corners) is no ink, as in the measure.
-        rim = max(1, min(int(round(4 * scale)), int(card['w'] * scale) // 3, int(card['h'] * scale) // 3))
+        rim = int(np.ceil(ink.LINE * scale))
         cl, ct = int(round(card['x'] * scale)) + rim, int(round(card['y'] * scale)) + rim
         cr, cb = int(round((card['x'] + card['w']) * scale)) - rim, int(round((card['y'] + card['h']) * scale)) - rim
         for t in (card.get('ink', []) or []) + (card.get('texts', []) or []):
@@ -447,14 +429,15 @@ def texts_in_inset(path, layouts, kind):
             # An item's own box edge on a card edge is the item's: its padding stands there in the inset's place (a row centres
             # its text in its band, a month's cell holds its number in its corner). [S-14314] So is a column's head's (the
             # month's weekday letters, on their column's padding in line with its numbers).
-            held = [i for i in (card.get('items', []) or []) + (card.get('heads', []) or []) + bands(card.get('items', []) or [])
+            # An item that is the whole card is the card: its text keeps the card's inset.
+            held = [i for i in ([] if sizing.lone(card) else card.get('items', []) or []) + (card.get('heads', []) or []) + bands(card.get('items', []) or [])
                     if inside(t, i)]
             # [S-14810] A text in an item whose list runs on past it to the card's foot (the last item cut there, WR-4), or whose
             # item ends less than the inset over the foot (the room under a short list's last item, WR-5), has the item's own
             # padding or the next item under it, not the inset: the foot is the items' (the item check's).
             items = card.get('items', []) or []
             runs_on = held and (any(i.get('cut') and i['y'] + i['h'] >= card['h'] - EDGE for i in items)
-                                or any(i['y'] + i['h'] >= card['h'] - INSET for i in held))
+                                or any(i['y'] + i['h'] >= card['h'] - sizing.inset_at(card['h']) for i in held))
             # A list scrolled to bring a later item into sight has its first item cut at the card's top: the top is the items'.
             scrolled = held and any(i.get('cut') and i['y'] <= EDGE for i in items)
             free = {'left': not any(i['x'] <= EDGE for i in held), 'top': not scrolled and not any(i['y'] <= EDGE for i in held),
@@ -476,7 +459,7 @@ def texts_in_inset(path, layouts, kind):
             inks.append((max(0, x0) / scale - card['x'] + cols[0] / scale, max(0, y0) / scale - card['y'] + rows[0] / scale,
                          max(0, x0) / scale - card['x'] + (cols[-1] + 1) / scale, max(0, y0) / scale - card['y'] + (rows[-1] + 1) / scale,
                          free))
-        out.append(inset_findings(card['w'], card['h'], inks))
+        out.append(inset_findings(card['w'], card['h'], inks, bands_seen))
     return out
 
 
@@ -541,14 +524,23 @@ def with_rings(card, layout):
     return w, h, top, foot, left, right
 
 
-def inset_findings(w, h, inks):
-    """[S-14312] The texts' ink boxes (left, top, right, bottom in the card's DIPs) that stand inside the inset."""
-    floor = INSET - TOLERANCE
+def inset_findings(w, h, inks, measured=None):
+    """[S-14312] The texts' ink boxes (left, top, right, bottom in the card's DIPs) that stand inside the inset of their side:
+    a centred form's (`measured`, the card's bands, alike on that axis) or the family's, less what the measure may be off by."""
+    top, foot, left, right = measured[2:] if measured and measured[2] is not None else (0, 99, 0, 99)
+
+    def floor(length, low, high):
+        inset = sizing.inset_at(length)
+        inset = min(inset, sizing.centred_inset_at(length)) if abs(low - high) <= 2 else inset
+        return inset - sizing.slack(inset)
+
+    floors = {'left': floor(w, left, right), 'top': floor(h, top, foot)}
+    floors.update(right=floors['left'], foot=floors['top'])
     found = []
     for l, t, r, b, *rest in inks:
         free = rest[0] if rest else {}
         bands = {'left': l, 'top': t, 'right': w - r, 'foot': h - b}
-        near = [f'{edge} {band:.1f}' for edge, band in bands.items() if band < floor and free.get(edge, True)]
+        near = [f'{edge} {band:.1f}' for edge, band in bands.items() if band < floors[edge] and free.get(edge, True)]
         if near:
             found.append('text in the inset ' + ', '.join(near))
     return sorted(set(found))
@@ -556,7 +548,7 @@ def inset_findings(w, h, inks):
 
 def sets():
     """The size sets every state is drawn at, by their labels."""
-    return [('range', 'range')] + [(f'desk{i}', group) for i, group in enumerate(SIZES)]
+    return [(size, size) for size in SIZES]
 
 
 def check(kind, looks, drawn, out):
@@ -578,12 +570,14 @@ def check(kind, looks, drawn, out):
                 lines.append((kind, state_label, label, '-', '-', '-', ['render wrote no layout']))
                 continue
             with open(layout_path, encoding='utf-8') as f:
-                layouts = json.load(f).get('cards', [])
-            for card, layout, inset in zip(measure(png, layouts), layouts, texts_in_inset(png, layouts, kind)):
+                page = json.load(f)
+            natural = next(((c['w'], c['h']) for c in page['cards'] if c['tier'] == 'natural'), None)
+            measured = measure(png, page)
+            for card, layout, inset in zip(measured, page['cards'], texts_in_inset(png, page, kind, measured)):
                 w, h, top, foot = card[:4]
                 box = f'{w:.0f}x{h:.0f}'
                 fmt = lambda v: '-' if v is None else f'{v:.1f}'
-                lines.append((kind, state_label, label, box, fmt(top), fmt(foot), judge(kind, card, layout, style) + inset))
+                lines.append((kind, state_label, label, box, fmt(top), fmt(foot), judge(kind, card, layout, style, natural) + inset))
     return lines
 
 
@@ -663,7 +657,7 @@ def self_test():
         ('a short title, not cut', card(350, 70, 12, 12, 15.3, 39.3), [], True),
         ('a centred name cut on its second line', card(200, 200, 12, 12, 36.7, 36.0, cuts=[{'x': 30, 'y': 120, 'w': 140, 'h': 60}]), ['power'], False),
         ('an editor short of the foot', card(520, 600, 12, 416.7, 12, 14, fields=[{'x': 0, 'y': 34, 'w': 520, 'h': 400}]), [], True),
-        # [S-14305] A tile and a one-line face: centred down, their sides judged as any card's.
+        # [S-14305] [S-17153] A tile, judged down alone; the clock and the date are readings as any other's.
         ('a tile centred both ways', card(100, 100, 30, 30, 30, 30), ['quickToggle'], False),
         ('a tile off centre down', card(100, 100, 20, 40, 30, 30), ['quickToggle'], True),
         ('a tile whose face fills its width', card(160, 100, 30, 31, 12, 12), ['quickToggle'], False),
@@ -673,9 +667,9 @@ def self_test():
         ('a clock line the height stops, centred', card(900, 160, 12, 12, 200, 201, align='center'), ['clock'], False),
         ('a clock line the height stops, aligned left but centred', card(900, 160, 12, 12, 200, 201, align='left'), ['clock'], True),
         ('a short date line in a wide card', card(600, 200, 50, 50, 150, 150), ['date'], True),
-        # [S-14305] A one-line kind on an item base: its lead's glyph inside its box, its tile's reading over its name.
-        ('a date on the row item', card(220, 60, 17.3, 15.3, 17.3, 12.7, items=[{'x': 0, 'y': 0, 'w': 220, 'h': 60}]), ['date'], False),
-        ('a clock on the tile', card(110, 100, 22.0, 40.0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 110, 'h': 100}]), ['clock'], False),
+        # A kind on an item base at its natural size: its lead's glyph inside its box, its tile's reading over its name.
+        ('a date on the row item', card(220, 60, 17.3, 15.3, 17.3, 12.7, items=[{'x': 0, 'y': 0, 'w': 220, 'h': 60}], tier='natural'), ['date'], False),
+        ('a clock on the tile', card(110, 100, 22.0, 40.0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 110, 'h': 100}], tier='natural'), ['clock'], False),
         # [S-14305] [S-20191] A tile kind on an item base: its one row at the top of a taller card, the room under it empty.
         ('a power button on the thin row in a taller card', card(330, 130, 7.3, 106.7, 14, 265.3,
                                                                  items=[{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 330, 'h': 30}]), ['power@thin'], False),
@@ -695,17 +689,17 @@ def self_test():
                                                                        pictureBase=[{'over': True}]), ['anyPicture'], True),
     ]
     # [S-15675] A held stacked clock at 520 x 600: "10" over "42 AM", its template "88" over "88 AM" (round under the
-    # baseline) centred; the drawn "42" sits flat, 4.6 higher. Read by its template's ink down it is centred; a template
+    # baseline) centred; the drawn "42" sits flat, higher. Read by its template's ink down it is centred; a template
     # standing off centre is still a finding; a hold with no ink measured down is read by the drawn ink.
     stacked = {'x': 30, 'y': 0, 'w': 460, 'h': 588, 'ink': {'x': 30, 'y': 10.7, 'w': 460, 'h': 600 - 21.4}}
     cases += [
         ('a held stacked clock, flat figures over the foot of its template',
-         ((520, 600) + held(520, 600, 10.7, 15.3, 30, 30, [stacked]), {'w': 520, 'h': 600, 'items': [], 'plots': []}), ['clock'], False),
+         ((520, 600) + held(520, 600, 10.7, 25.0, 30, 30, [stacked]), {'w': 520, 'h': 600, 'items': [], 'plots': []}), ['clock'], False),
         ('a held stacked clock whose template stands off centre',
          ((520, 600) + held(520, 600, 10.7, 25.0, 30, 30, [dict(stacked, ink={'x': 30, 'y': 10.7, 'w': 460, 'h': 600 - 35.7})]),
           {'w': 520, 'h': 600, 'items': [], 'plots': []}), ['clock'], True),
         ('a hold with no ink down: the drawn ink',
-         ((520, 600) + held(520, 600, 10.7, 15.3, 30, 30, [{'x': 30, 'y': 0, 'w': 460, 'h': 588}]),
+         ((520, 600) + held(520, 600, 10.7, 25.0, 30, 30, [{'x': 30, 'y': 0, 'w': 460, 'h': 588}]),
           {'w': 520, 'h': 600, 'items': [], 'plots': []}), ['clock'], True),
     ]
     # [S-16517] Now playing's transport alone stands at the right inset (the owner, 2026-11-23); its buttons' marks only.
@@ -761,6 +755,27 @@ def self_test():
         ('a message on the card top', card(300, 300, 49, 151, 100, 100, messages=[stack]), ['email'], True),
         ('a message with its action cut', card(300, 198, 49, 49, 100, 100, messages=[dict(stack, actionCut=True)]), ['email'], True),
     ]
+    # [S-20603] [S-20604] The inset of a small side, an item that is its card, a graph under its natural size.
+    whole = [{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 60, 'h': 60}]
+    small = [
+        ('a reading in the middle of a small card', card(60, 60, 20, 21, 12, 13, items=whole), 'cpu', None, False),
+        ('a reading at the top of a small card', card(60, 60, 8, 34, 12, 13, items=whole), 'cpu', None, True),
+        ('a reading small in a large card', card(60, 60, 22, 22, 20, 20, items=whole), 'cpu', (30, 30), True),
+        ('a reading smaller than its natural, off both insets', card(60, 60, 22, 22, 20, 20, items=whole), 'cpu', (300, 60), False),
+        ('a graph under its natural with its reading alone', card(60, 60, 12, 12, 12, 12, items=whole), 'cpuHistory', (300, 120), False),
+        ('a graph from its natural up with no plot', card(400, 200, 12, 12, 12, 12), 'cpuHistory', (300, 120), True),
+        ('a graph beside its reading', card(600, 20, 2, 0, 2, 0, items=[{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 100, 'h': 20}],
+                                            plots=[{'x': 100, 'y': 0, 'w': 500, 'h': 20}]), 'cpuHistory', None, False),
+    ]
+    for name, (measured, layout), kind, natural, finds in small:
+        found = judge(kind, measured, layout, '', natural)
+        if bool(found) != finds:
+            failed_bands += 1
+            print(f'FAIL {name}: {found}')
+    for name, side, near, finds in [('a text 2 in at 20', 20, 2, False), ('a text 1 in at 20', 20, 1, True), ('a text 5 in at 60', 60, 5, True)]:
+        if bool(inset_findings(side, side, [(near, near, side - near - 3, side - near - 3)])) != finds:
+            failed_bands += 1
+            print(f'FAIL {name}')
     # A kind that is a graph in some of its styles alone: the rain's plot is its Graph below (the default) and Graph behind.
     if (not graph('rainNextHour') or not graph('rainNextHour', 'graphBehind') or graph('rainNextHour', 'row')
             or graph('rainNextHour', 'thinRow') or graph('rainNextHour', 'tile')):
@@ -777,7 +792,7 @@ def self_test():
         measured, layout = card_layout
         kind = kinds[0] if kinds else 'anyHistory' if layout['plots'] else 'notes' if layout.get('fields') else 'recycleBin'
         kind, _, style = kind.partition('@')
-        found = judge(kind, measured, layout, style)
+        found = judge(kind, measured, layout, style, measured[:2] if layout.get('tier') == 'natural' else None)
         if bool(found) != finds:
             failed += 1
             print(f'FAIL {name}: {found}')

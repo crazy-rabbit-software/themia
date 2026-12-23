@@ -1,7 +1,7 @@
 """[S-12831] [S-14813] The item check: the owner's rules on a widget's items (docs/WIDGET-RULES.md WR-1..WR-6), measured
-on the item boxes the render lays out, every kind, every state its renders offer, at its range, cell by cell round its
-natural (`--sizes steps`: one to five cells more and fewer on each axis and odd heights of 11, 13 and 17 cells, [S-14500])
-and at desktop sizes. Needs a Debug build of the app.
+on the item boxes the render lays out, every kind, every state its renders offer, at the size matrix (21 boxes from
+20 x 20 to 800 x 800, [S-20606]), at its range, and cell by cell round its natural (`--sizes steps`: one to five cells more
+and fewer on each axis and odd heights of 11, 13 and 17 cells, [S-14500]). Needs a Debug build of the app.
 
 usage: python scripts/item-check.py --exe <Themia.exe> [--changed [range] | --kinds a,b | --all] [--out <dir>]
                                     [--sizes s1;s2] [--jobs 2] [--timeout 120] [--cache <dir>]
@@ -13,11 +13,15 @@ catalog; the renders come from the one cached pass every check shares (scripts/r
 state: a style's items (a forecast's grid, a folder's tiles) are judged as the default's.
 Each render is drawn with `--render widget <kind> <png> --sizes <s> --transparent [--state <s>] [--style <s>] --layout-json <json>`: the
 JSON holds every card's box, its grid pitch, its items (rows, cells, tiles: `ItemMark`) as they show in it, grouped by
-the panel that lays them, and the ink outside every item. For every group of items it judges:
+the panel that lays them, and the ink outside every item.
+
+[S-20604] An item that is alone in its card (a reading, a tile, a list's headline: `sizing.lone`) is the card: it takes its form
+from the card's size, so nothing below is asked of it; what it shows at that size is the size check's
+(scripts/size-check.py). So is the one item over or beside a graph: its size is its form's. For every group of items it judges:
 
 - WR-3 edge to edge: the items of a column (a list) run from the card's left edge to its right edge; the items of a
   row (a strip, a week's days) start on the card's left edge (WR-4: the last one its right edge reaches is cut by it,
-  fewer leave the room past the last empty); a grid's rows do both.
+  fewer leave the room past the last empty); a grid's rows do both. A reading with its graph beside it ends on the graph.
 - WR-2 touching: along the axis they repeat, each item starts where the one before it ends (no gap, no overlap).
 - WR-1 / WR-5 nothing above the first item: the first item of a column stands on the card's top edge, or directly
   under what stands over it in the card (a tool line, a search box: the ink outside the items right over it). A list's
@@ -32,7 +36,8 @@ the panel that lays them, and the ink outside every item. For every group of ite
   icons (the sliver a box does not fill, the boxes no icon stands in) the desktop's empty grid.
 - WR-4 / WR-5 only the last item is cut: along the axis they repeat, the last item may be cut by the card's foot (its
   right edge for a row of items) or by its list's viewport, the first by a list scrolled to bring a later item into
-  sight; any other item cut is a finding. The band under the last
+  sight; any other item cut is a finding, and so is a cut item of which less than a third shows ([S-14810]: it is not
+  drawn). The band under the last
   item is the card's: empty room (a list shorter than its card) or the cut item, never judged as leftover.
 - no mark outside the items (a status glyph, a busy ring) stands over an item's text (a stale facts list's warning
   over its first value); [S-14317] the text is its letters' box where the dump writes it (`ink`), not the side bearings
@@ -56,10 +61,11 @@ import sys
 
 import messages
 import renders
+import sizing
 
-TOL = 0.5  # DIP: layout rounding
+TOL = sizing.TOL
 PX = 1.0 + TOL  # DIP: items on whole pixels at a fractional scale differ by a pixel at most
-SIZES = ['range', 'steps', '330x130,350x70,350x80', '330x140,300x164,600x200', '520x600', '900x300', '300x100,300x200,300x300']
+SIZES = ['matrix', 'steps', 'range']
 
 
 def near(a, b):
@@ -100,8 +106,10 @@ def footed(items, card, groups, g):
 def judge_column(items, card, ink, found, sliver=0.0, foot=False):
     w, h = card['w'], card['h']
     items = sorted(items, key=lambda i: i['y'])
+    beside = [p['x'] for p in card.get('plots') or [] if len(items) == 1]
     for i in items:
-        if i['x'] > TOL or i['x'] + i['w'] < w - TOL - sliver:
+        end = i['x'] + i['w']
+        if i['x'] > TOL or end < w - TOL - sliver and not any(near(end, x) for x in beside):
             found.append(f"WR-3 not edge to edge: {i['t']} spans {i['x']:.1f}..{i['x'] + i['w']:.1f} of {w:.1f}")
             break
     for a, b in zip(items, items[1:]):
@@ -118,7 +126,8 @@ def judge_column(items, card, ink, found, sliver=0.0, foot=False):
     sizes = [full_h(i) for i in items]
     if max(sizes) - min(sizes) > PX:
         found.append(f"WR-6 items unlike: {min(sizes):.1f}..{max(sizes):.1f}")
-    optimal(items, found)
+    if len(items) > 1 or not card.get('plots'):
+        optimal(items, found)
     cut(items, found)
     last = items[-1]
     if last['y'] + last['h'] > h + TOL:
@@ -146,6 +155,11 @@ def cut(items, found, axis='column'):
     for i in items[1:-1]:
         if i.get('cut') and along(i):
             found.append(f"an item other than the last is cut ({i['t']} at {i['x']:.0f},{i['y']:.0f})")
+            break
+    for i in items:
+        share = sizing.sliver(i) if along(i) else None
+        if share is not None:
+            found.append(f"a sliver of an item: {share:.0%} of it shows ({i['t']} at {i['x']:.0f},{i['y']:.0f})")
             break
 
 
@@ -213,7 +227,7 @@ def judge(card, kind=None):
     theirs = [id(i) for i in base_items(card, foot)] if foot is not None else []
     groups = {}
     for i in card.get('items', []):
-        if id(i) in theirs:
+        if id(i) in theirs or i is sizing.lone(card):
             continue
         groups.setdefault(i['g'], []).append(i)
     groups = merge_rows(groups)
@@ -342,7 +356,7 @@ def check(kind, looks, drawn, out, sizes):
     results = []
     for state, style in looks:
         for n, size in enumerate(sizes):
-            label = size if size in ('range', 'steps') else f'set{n}'
+            label = size if size in SIZES else f'set{n}'
             job = renders.Job(kind, state, size, style=style)
             png = os.path.join(out, 'png', f'{kind}.{job.label}.{label}.png')
             layout = png + '.layout.json'
@@ -385,12 +399,20 @@ def self_test():
         ('a space over the first row', card([row(10), row(40)]), False),
         ('a gap between rows', card([row(0), row(34)]), False),
         ('columns of 60 from the left edge, the last cut by the right edge',
-         dict(card([col(x) for x in (0.0, 60.0, 120.0, 180.0, 240.0)] + [col(300.0, w=10.0, fw=60.0, cut=True)]), w=310.0), True),
+         dict(card([col(x) for x in (0.0, 60.0, 120.0, 180.0, 240.0)] + [col(300.0, w=30.0, fw=60.0, cut=True)]), w=330.0), True),
         ('columns of 60 from the left edge, fewer than the width', card([col(x) for x in (0.0, 60.0, 120.0)]), True),
         ('a column in the middle cut', card([col(0.0), col(60.0, w=30.0, fw=60.0, cut=True), col(90.0)]), False),
         # [S-18646] A narrow card's grid: tiles of 110 one column wide, the room at the right the list's.
         ('tiles of 110 down a 300 card, room at the right',
          card([row(0, h=50, o=50, w=110, cell=True), row(50, h=50, o=50, w=110, cell=True)]), True),
+        # [S-20604] An item alone in its card is the card: its size is the card's, whatever its natural.
+        ('one item that is the whole card', card([row(0, h=110)]), True),
+        ('one row of a list at another size than its own', card([row(0, h=50)]), False),
+        ('a reading over its graph', dict(card([row(0, h=50)]), plots=[{'x': 0, 'y': 50, 'w': 300, 'h': 60}]), True),
+        ('a reading beside its graph', dict(card([row(0, w=100, h=20)], h=20.0), plots=[{'x': 100, 'y': 0, 'w': 200, 'h': 20}]), True),
+        ('a reading short of its graph', dict(card([row(0, w=80, h=20)], h=20.0), plots=[{'x': 100, 'y': 0, 'w': 200, 'h': 20}]), False),
+        # [S-14810] A cut item shows a third of itself or is not drawn.
+        ('rows of 30 in 94, 4 of the fourth', card([row(0), row(30), row(60), row(90, h=4, fh=30, cut=True)], h=94.0), False),
         ('rows of 160 down a 300 card (not cells)', card([row(0, w=160), row(30, w=160)]), False),
     ]
     failed = 0
@@ -473,7 +495,7 @@ def main():
     ap = argparse.ArgumentParser()
     renders.add_arguments(ap)
     ap.add_argument('--out', default=os.path.join(root, 'TestResults', 'item-check'))
-    ap.add_argument('--sizes', help='size sets separated by ";" (default: range and desktop sizes)')
+    ap.add_argument('--sizes', help='size sets separated by ";" (default: the matrix, the steps round the natural, the range)')
     a = ap.parse_args()
     shared = renders.open_renders(a)
     kinds, _ = renders.pick(a, shared)
