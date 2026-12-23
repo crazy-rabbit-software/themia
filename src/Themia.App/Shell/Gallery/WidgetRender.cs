@@ -261,17 +261,18 @@ internal static class WidgetRender
 
             if (state is not null)
             {
+                // [S-2711] A preview state draws over fixture data: no account is needed. All cards at once, one wait for them.
+                var waiting = cards.Where(c => c.View is IWidgetPreviewState && c.ShowsSetup).ToList();
+                if (waiting.Count > 0)
+                {
+                    waiting.ForEach(c => c.RunForPreview());
+                    await RenderHarness.SettleAsync(page, shot).ConfigureAwait(true);
+                }
+
                 foreach (var card in cards)
                 {
                     if (card.View is IWidgetPreviewState preview)
                     {
-                        // [S-2711] A preview state draws over fixture data: no account is needed.
-                        if (card.ShowsSetup)
-                        {
-                            card.RunForPreview();
-                            await RenderHarness.SettleAsync(page, shot).ConfigureAwait(true);
-                        }
-
                         if (!preview.PreviewStates.Contains(state, StringComparer.Ordinal))
                         {
                             Console.WriteLine($"widget: {kind} has no state '{state}' (has: {string.Join(", ", preview.PreviewStates)})");
