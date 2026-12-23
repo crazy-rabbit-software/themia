@@ -29,19 +29,6 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class GalleryView
 {
-    /// <summary>
-    /// [S-769] [S-18713] The slideshow's hover bar on the picture base: its foot item in the thin row over the picture's foot, shown
-    /// under the pointer and with the keyboard focus, no words ([S-2760]: none on a picture), its controls Previous, Pause or
-    /// Resume (the primary, in the accent where it stands) and Next (<see cref="GalleryControls.Slideshow"/>).
-    /// </summary>
-    private static readonly PictureSpec SlideshowSpec = new(
-        Item: ItemBase.Thin,
-        At: PictureItemAt.Over,
-        Shown: PictureItemShown.Pointer,
-        Shape: new ItemShape(Lead: false, Subtitle: false, End: false, Bar: false, Note: false),
-        Controls: 3,
-        Titled: false);
-
     private void BuildCommands()
     {
         RightTapped += OnRightTapped;
@@ -78,12 +65,13 @@ internal sealed partial class GalleryView
             return;
         }
 
-        if (_view.Spec != SlideshowSpec)
+        var bar = GalleryControls.BarAt(_area);
+        if (_view.Spec != bar)
         {
-            _view.Use(SlideshowSpec);
+            _view.Use(bar);
         }
 
-        _view.ShowItem(new Item("slideshow", string.Empty) { Controls = GalleryControls.Slideshow(_paused, Previous, TogglePause, Next) });
+        _view.ShowItem(bar.Item is null ? null : new Item("slideshow", string.Empty) { Controls = ItemControls.Kept(GalleryControls.Slideshow(_paused, Previous, TogglePause, Next), bar.Controls) });
     }
 
     /// <summary>Give a new frame its pointer behaviour: open on double-tap.</summary>

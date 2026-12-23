@@ -170,9 +170,10 @@ internal sealed partial class GalleryView
         var scale = XamlRoot?.RasterizationScale ?? 1;
         var width = frame.Host.Width;
         var height = frame.Host.Height;
+        var stroke = GalleryPlan.OutlineAt(_config.EffectiveOutlineWidth, width, height);
         var key = string.Create(
             CultureInfo.InvariantCulture,
-            $"{path}|{_config.EffectiveOutlineColor}|{_config.EffectiveOutlineWidth}|{_config.EffectiveRotation}|{scale}|{Math.Ceiling(width / 32)}|{Math.Ceiling(height / 32)}");
+            $"{path}|{_config.EffectiveOutlineColor}|{Math.Round(stroke)}|{_config.EffectiveRotation}|{scale}|{Math.Ceiling(width / 32)}|{Math.Ceiling(height / 32)}");
 
         if (string.Equals(frame.OutlineKey, key, StringComparison.Ordinal))
         {
@@ -189,15 +190,15 @@ internal sealed partial class GalleryView
         frame.OutlineKey = key;
         var cts = new CancellationTokenSource();
         frame.OutlinePending = cts;
-        _ = OutlineAsync(frame, path, width, height, scale, cts);
+        _ = OutlineAsync(frame, path, width, height, scale, stroke, cts);
     }
 
-    private async Task OutlineAsync(GalleryFrame frame, string path, double width, double height, double scale, CancellationTokenSource cts)
+    private async Task OutlineAsync(GalleryFrame frame, string path, double width, double height, double scale, double stroke, CancellationTokenSource cts)
     {
         try
         {
             var outline = await StickerOutline.BuildAsync(path, width, height, scale, _config.EffectiveRotation,
-                _config.EffectiveOutlineWidth, _config.EffectiveOutlineColor, cts.Token).ConfigureAwait(true);
+                stroke, _config.EffectiveOutlineColor, cts.Token).ConfigureAwait(true);
 
             if (_detached || cts.IsCancellationRequested || !ReferenceEquals(frame.OutlinePending, cts))
             {

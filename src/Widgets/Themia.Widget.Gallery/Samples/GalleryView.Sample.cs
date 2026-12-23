@@ -13,6 +13,9 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class GalleryView : IWidgetSample
 {
+    /// <summary>[S-20886] The seed the sample's scatter and mosaic are dealt from.</summary>
+    private const int SampleSeed = 7;
+
     public Task ShowSampleAsync() => ShowSamplePicturesAsync(GallerySource.Folder, _config.Style);
 
     /// <summary>The sample pictures from <paramref name="source"/> (a folder of them, or the first as a file) in <paramref name="layout"/>.</summary>
@@ -37,6 +40,9 @@ internal sealed partial class GalleryView : IWidgetSample
         _watch = null;
         _config = new GalleryConfig { Source = source, Style = layout, Path = folder, FilePath = paths.FirstOrDefault() ?? string.Empty, Shuffle = false };
         _scan = new GalleryScan(paths.Count == 0 ? GalleryStatus.NoImages : GalleryStatus.Ok, paths);
+
+        // [S-20886] One deal of the scatter and the mosaic, so the sample is the same picture every time.
+        _seed = SampleSeed;
         Select(keepPath: null, index: 0);
         _slideTimer?.Stop();
         Lay();

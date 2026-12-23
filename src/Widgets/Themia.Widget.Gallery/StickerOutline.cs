@@ -29,6 +29,9 @@ internal static class StickerOutline
     /// <summary>Past this a file is not read for its outline (the picture itself still shows).</summary>
     private const long MaxFileBytes = 64L * 1024 * 1024;
 
+    /// <summary>[S-20885] The most a picture smaller than its frame is grown to work its outline out.</summary>
+    private const double MostGrown = 4;
+
     /// <summary>
     /// Work out the outline of the picture at <paramref name="path"/>, fitted into a
     /// <paramref name="frameWidth"/> x <paramref name="frameHeight"/> DIP frame turned by
@@ -75,8 +78,8 @@ internal static class StickerOutline
                 return null;
             }
 
-            // Never scaled up: an outline worked out at more pixels than the picture has is no sharper.
-            var scale = Math.Min(1.0, longest / (double)Math.Max(decoder.PixelWidth, decoder.PixelHeight));
+            // [S-20885] A small picture on a large card is worked out at more pixels than it has, or its outline is drawn in steps.
+            var scale = Math.Min(MostGrown, longest / (double)Math.Max(decoder.PixelWidth, decoder.PixelHeight));
             using var bitmap = await decoder.GetSoftwareBitmapAsync(
                 BitmapPixelFormat.Bgra8,
                 BitmapAlphaMode.Premultiplied,
