@@ -782,6 +782,20 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   delete my data in form of a toggle switch when uninstalling, it should probably just ask or you should have two
   uninstall buttons." "uninstall should not be an expand section. just one entry with a button you can click. then one
   final system modal if you are sure and thats it."
+- **WR-164 The Versions tab is short: every version opens and closes, and holds bullet points only.** 2026-12-23: "the
+  versions tab should be kept way shorter. all versions should be expandable / collapsable, even the current one, it
+  should just be a list of bullet points with the newest updates."
+- **WR-165 No "earlier Themia app".** 2026-12-23: "it should not be called the earlier themia app, the versions say it
+  already."
+- **WR-166 In development the Pro tab shows both its contents.** 2026-12-23: "for development show the non pro tab and pro
+  tab contents as well. underneath each other, so that i can debug this as well."
+  My reading, not his words: "development" is the unpackaged build he runs; the Store build shows the one real state.
+- **WR-167 An account type shows its provider's logo.** 2026-12-23: "for the microsoft account or also other account
+  types add the microsoft logo"
+  My reading, not his words: a Microsoft account shows the Microsoft logo, and every other account type its own
+  provider's.
+- **WR-168 A stock's graph takes the colour of gain or loss.** 2026-12-23: "stock chart should change the graph color
+  depending on win or loss"
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
