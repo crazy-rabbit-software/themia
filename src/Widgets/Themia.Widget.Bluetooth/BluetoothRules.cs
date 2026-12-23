@@ -17,17 +17,6 @@ namespace Themia.Core.Widgets;
 public static class BluetoothRules
 {
     /// <summary>
-    /// Guess what a device is from its name.
-    /// <para>
-    /// A guess, and deliberately only used to pick an icon. Windows exposes a class-of-device for
-    /// Classic devices and an appearance value for LE ones, but neither is populated for every
-    /// paired device, and a list where half the rows have an icon and half do not looks broken in a
-    /// way that a slightly wrong icon does not.
-    /// </para>
-    /// </summary>
-    public static BluetoothDeviceKind Classify(string? name) => (BluetoothDeviceKind)DeviceKinds.FromName(name);
-
-    /// <summary>
     /// What to call a device. A paired device with no name is common enough — some LE peripherals
     /// simply do not advertise one — and an empty row is indistinguishable from a rendering bug.
     /// <para>
@@ -36,22 +25,7 @@ public static class BluetoothRules
     /// </para>
     /// </summary>
     public static string DisplayName(string? raw, Locale locale)
-    {
-        if (string.IsNullOrWhiteSpace(raw))
-        {
-            return BluetoothStr.WidgetsA_Bluetooth_UnknownDevice.Text(locale);
-        }
-
-        var words = raw.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-        if (words.Length == 0)
-        {
-            return BluetoothStr.WidgetsA_Bluetooth_UnknownDevice.Text(locale);
-        }
-
-        var collapsed = string.Join(' ', words);
-        return collapsed.Length <= 64 ? collapsed : collapsed[..64];
-    }
+        => DeviceRules.DisplayName(raw) is { Length: > 0 } name ? name : BluetoothStr.WidgetsA_Bluetooth_UnknownDevice.Text(locale);
 
     /// <summary>
     /// The battery column, or null when the device does not report one — which is most of them.
@@ -62,12 +36,6 @@ public static class BluetoothRules
     /// </summary>
     public static string? BatteryLabel(int? percent, Locale locale)
         => percent is >= 0 and <= 100 ? LocaleFormat.Percent(locale, percent.Value) : null;
-
-    /// <summary>[S-3254] At or below this the battery is drawn in the critical colour, as the tray does.</summary>
-    public const int LowBattery = 20;
-
-    /// <summary>[S-3254] Whether a reported battery is low. No reading is never low.</summary>
-    public static bool IsLowBattery(int? percent) => percent is >= 0 and <= LowBattery;
 
     /// <summary>
     /// [S-1256] The signal column, or null. Real RSSI sits between about -100 and -20 dBm; zero is
@@ -155,73 +123,9 @@ public static class BluetoothRules
         _ => BluetoothStr.WidgetsA_Bluetooth_Status_None,
     }).Text(locale);
 
-    /// <summary>
-    /// Merge, filter and order what the two enumerations returned.
-    /// <para>
-    /// The merge is the part that matters: a headset that supports both Classic and LE is enumerated
-    /// twice, under one name, and showing it twice makes the list look like it is double-counting.
-    /// The LE entry is the one that carries a GATT battery reading, so where the two disagree the
-    /// richer answer wins rather than whichever happened to be enumerated first.
-    /// </para>
-    /// <para>
-    /// Connected devices first, then by name, so the order is stable between polls — a list that
-    /// reshuffles every thirty seconds cannot be read.
-    /// </para>
-    /// </summary>
-    public static List<BluetoothDeviceEntry> Arrange(
-        IEnumerable<BluetoothDeviceEntry> devices,
-        bool connectedOnly,
-        Locale locale)
-    {
-        ArgumentNullException.ThrowIfNull(devices);
-
-        var merged = new List<BluetoothDeviceEntry>();
-
-        foreach (var device in devices)
-        {
-            var name = DisplayName(device.Name, locale);
-            var normalised = device with { Name = name, Kind = device.Kind == BluetoothDeviceKind.Unknown ? Classify(name) : device.Kind };
-
-            // Nameless devices are not merged with each other: they all normalise to the same
-            // string, and folding four unnamed peripherals into one row would hide three devices.
-            var index = string.IsNullOrWhiteSpace(device.Name)
-                ? -1
-                : merged.FindIndex(existing => existing.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-
-            if (index < 0)
-            {
-                merged.Add(normalised);
-                continue;
-            }
-
-            var current = merged[index];
-
-            merged[index] = current with
-            {
-                Connected = current.Connected || normalised.Connected,
-                BatteryPercent = normalised.BatteryPercent ?? current.BatteryPercent,
-                SignalDbm = normalised.SignalDbm ?? current.SignalDbm,
-            };
-        }
-
-        if (connectedOnly)
-        {
-            merged.RemoveAll(device => !device.Connected);
-        }
-
-        merged.Sort(static (left, right) =>
-        {
-            if (left.Connected != right.Connected)
-            {
-                return left.Connected ? -1 : 1;
-            }
-
-            return string.Compare(left.Name, right.Name, StringComparison.OrdinalIgnoreCase);
-        });
-
-
-        return merged;
-    }
+    /// <summary>The devices merged, filtered and ordered (<see cref="DeviceRules.Arrange"/>), a nameless one called "Unknown device".</summary>
+    public static List<BluetoothDeviceEntry> Arrange(IEnumerable<BluetoothDeviceEntry> devices, bool connectedOnly, Locale locale)
+        => DeviceRules.Arrange(devices, connectedOnly, BluetoothStr.WidgetsA_Bluetooth_UnknownDevice.Text(locale));
 
     /// <summary>
     /// [S-22131] Every device a list can show, in its order: <see cref="Arrange"/>'s, the emptiest battery first, then the connected that tell

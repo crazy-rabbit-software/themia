@@ -68,7 +68,7 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   255, out-of-range or a non-integer value is no reading. No reading is no figure and no bar, never "–" or 0%. A failed property query is logged and the list still shows.
 - **[S-3253]** *(Retired: where the battery stands is the shared item's, root [S-22121].)*
 - **[S-3254]** 20% and below is low: the battery's figure and its bar are in the Critical role, as the tray draws it, and the item says
-  "Low" (`BluetoothRules.IsLowBattery`).
+  "Low" (`DeviceRules.IsLowBattery`).
 - **[S-3961]** No connection dot and no count badge: a device not connected is quieter and says so; every other one is connected, and the
   title bar counts them ([S-22132]).
 - **[S-1569]** *(Retired: no Bluetooth detail panel. A short list on a large tile stays the list;
