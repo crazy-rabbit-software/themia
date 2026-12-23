@@ -10,7 +10,9 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.Bases.Head;
 using Themia.Widget.HabitTracker;
 using Themia.Sdk.Parts;
 
@@ -53,6 +55,14 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
     private HabitList? _habitList;
     private WidgetArea _area;
+
+    /// <summary>[S-20831] The card's whole slot, the form the tracker stands in there, and the headline of the least of them.</summary>
+    private WidgetArea _card;
+    private HabitForm _form;
+    private readonly ItemFace _headline;
+
+    /// <summary>[S-20831] The head of a card with no room for one.</summary>
+    private static readonly HeadConfig NoHead = new() { Place = HeadPlace.Hidden };
     private HabitLayoutPlan? _plan;
 
     /// <summary>The period every row is drawn against, read from the clock once per render.</summary>
@@ -84,6 +94,10 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _frame.Titled(static () => HabitTrackerStr.WidgetsA_Catalog_Habits_Label.Text());
         _frame.Over(_list);
         Children.Add(_frame);
+        _headline = new ItemFace(host) { Visibility = Visibility.Collapsed };
+        _headline.List.Arrangement = Themia.Sdk.Items.ItemStyle.List;
+        _headline.List.Alone = true;
+        Children.Add(_headline);
         _list.Overlay(_state);
 
         // [S-18801] The state stands in the list's slot beside the head, never in the head's band.
@@ -118,7 +132,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as HabitTrackerConfig ?? new HabitTrackerConfig();
-        _frame.Show(_config.Head);
+        Stand();
         ResolveList();
 
         if (Resubscribe())
@@ -131,8 +145,18 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
     public void ApplySize(WidgetArea area)
     {
-        _area = _frame.Size(area);
+        _card = area;
+        Stand();
         Render();
+    }
+
+    /// <summary>[S-20831] Take the form the card holds; rolled up (or not measured yet) the widget keeps its head.</summary>
+    private void Stand()
+    {
+        var up = !_card.IsMeasured || RollUps.IsUp(_config.Head);
+        _form = up ? HabitForm.Adding : HabitForms.Of(_config, _card.Width, _card.Height + FamilySpace.ContentTop);
+        _frame.Show(_form <= HabitForm.Headed ? _config.Head : NoHead);
+        _area = _frame.Size(_card);
     }
 
     private void OnLanguage(Locale locale)
@@ -234,7 +258,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
             n => HabitTrackerStr.HabitTracker_Head_Open.Format(("count", LocaleFormat.Integer(n)), ("when", HabitPeriods.CurrentNoun(period))));
 
         // [S-11531] What each row shows is the config's: its parts, its lines, the run's words.
-        var plan = HabitLayout.Plan(new HabitLayoutInput(habits.Count, Writable, PartRules.Shows(_config, HabitTrackerPart.Streak), HistoryDots,
+        var plan = HabitLayout.Plan(new HabitLayoutInput(habits.Count, Writable, PartRules.Shows(_config, HabitTrackerPart.Streak) && !(_area.IsMeasured && _area.Width < HabitForms.StreakFrom), HistoryDots,
             Lines: _config.Lines, RunWords: _config.RunWords));
         _plan = plan;
 
@@ -244,9 +268,23 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         var kitPlan = KitPlanner.Plan(_area, HabitSpec.Spec, new KitChoices(KitShow.Subtitle | (plan.Streak ? KitShow.When : KitShow.None))
         {
             Count = habits.Count,
-            CanAdd = plan.AddRow,
+            CanAdd = plan.AddRow && _form == HabitForm.Adding,
             Rows = new KitRowsChoice(HabitTrackerConfig.NaturalItems, plan.Lines),
         });
+
+        // [S-20831] Too small for two rows: how many are done.
+        var headline = _form == HabitForm.Headline && habits.Count > 0;
+        _frame.Visibility = headline ? Visibility.Collapsed : Visibility.Visible;
+        _headline.Visibility = headline ? Visibility.Visible : Visibility.Collapsed;
+        if (headline)
+        {
+            var words = Strings.Current;
+            var done = habits.Count - HabitSpec.Open(habits, _current);
+            _headline.Show(
+                HabitHeadline.Item(words, HabitTrackerModule.Glyph, HeadLayout.Title(_config.Head.Title, HabitTrackerStr.WidgetsA_Catalog_Habits_Label.Text()), HabitPeriods.CurrentNoun(period), done, habits.Count),
+                new ItemDraw([], HabitHeadline.Shape) { Held = HabitHeadline.Widest(words, habits.Count) });
+            _headline.Size(_card);
+        }
 
         if (_habitList is null)
         {

@@ -114,6 +114,13 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   (`HabitLists.ReorderHabits`: the same order writes nothing).
   In edit mode the card takes the press and the widget moves instead.
 
+- **[S-20830]** **The headline** (`HabitHeadline`, the SDK's, the habit history's too): how many of the list's habits are done in
+  the current period of how many ("3/5"), one item alone on the row base with the widget's glyph, its name and the period; its
+  room is that of all of them done, so it never moves as habits are ticked. Test `HabitFormsTests.S20830_`.
+- **[S-20831]** **The tracker's forms** (WR-156, WR-157; `HabitForms`): the head, the rows and Add a habit (from 120 tall); the head
+  and the rows (90); the rows alone (60, two rows); under that, or narrower than 100, the headline. The rows keep their
+  size; their run of dots shows from 150 wide. Tests `HabitFormsTests.S20831_`.
+
 Needs a manual pass: the widget on a live desktop ([S-1425], [S-1428], [S-1429], [S-1430], [S-1621]:
 a tick seen in a second widget of the same list, adding, renaming and deleting a habit in place, a
 drag, the keys through the lease, the properties menu's lists and its data folder), never in a render or

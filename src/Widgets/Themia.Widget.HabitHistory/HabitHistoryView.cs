@@ -13,6 +13,7 @@ using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Message;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.HabitHistory;
 
@@ -55,7 +56,10 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
     private readonly Canvas _heat = new() { Visibility = Visibility.Collapsed, Margin = ListEdge.Margin };
     private readonly List<Border> _heatCells = [];
     private readonly List<TextBlock> _heatNames = [];
-    private (bool PerHabit, int Weeks, double Box, int Habits) _heatShape;
+    private (bool PerHabit, int Weeks, int Lines, double Box, int Grids) _heatShape;
+
+    /// <summary>[S-20832] The headline of a card too small for a week of cells.</summary>
+    private readonly ItemFace _headline;
 
     /// <summary>[S-19227] Why there is no grid: no pool, no list, no habit.</summary>
     private readonly MessageView _message = new();
@@ -81,6 +85,10 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         _host = host;
         Children.Add(_heat);
         Children.Add(_message);
+        _headline = new ItemFace(host) { Visibility = Visibility.Collapsed };
+        _headline.List.Arrangement = Themia.Sdk.Items.ItemStyle.List;
+        _headline.List.Alone = true;
+        Children.Add(_headline);
     }
 
     /// <inheritdoc />
@@ -208,10 +216,17 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
     /// <summary>Show the grid (or not) and draw it at the card's size.</summary>
     private void LayHeatmap(int count)
     {
-        var show = count > 0 && _area.IsMeasured;
+        // [S-19223] The canvas stands on the card's top edge (ListEdge): its room is the card's whole box, clipped there.
+        var width = Math.Max(0, _area.Width);
+        var height = Math.Max(0, _area.Height + FamilySpace.Inset);
+        var grid = ItemGrids.Of(this);
+        var measured = count > 0 && _area.IsMeasured;
+        var held = measured ? HabitHeatmap.Plan(width, height, _config.PerHabit, grid) : null;
+        ShowHeadline(measured && held is null, count);
+        var show = held is not null;
         _heat.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 
-        if (!show)
+        if (held is not { } plan)
         {
             if (_heatCells.Count > 0)
             {
@@ -221,33 +236,32 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
             return;
         }
 
-        // [S-19223] The canvas stands on the card's top edge (ListEdge): its room is the card's whole box, clipped there.
-        var width = Math.Max(0, _area.Width);
-        var height = Math.Max(0, _area.Height + FamilySpace.Inset);
         _heat.Width = width;
         _heat.Height = height;
         _heat.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, width, height) };
 
-        var grid = ItemGrids.Of(this);
-        var plan = HabitHeatmap.Plan(width, _config.PerHabit, grid);
         var habits = Habits;
         var cadence = _config.Cadence;
         var firstDay = LocaleFormat.FirstDayOfWeek(Strings.Current);
-        // [S-19224] The history's whole weeks, then the next week's periods still to come in a column the right edge cuts.
-        var periods = (IReadOnlyList<HabitBucket?>)[.. HabitHeatmap.Cells(_current, cadence, TimeZoneInfo.Local, plan.History, firstDay), .. Enumerable.Repeat<HabitBucket?>(null, (plan.Weeks - plan.History) * HabitHeatmap.Rows)];
+        var zone = TimeZoneInfo.Local;
+
+        // [S-20832] The bands' periods run on from one to the next: calendar weeks, or in a low card the last days.
+        var periods = plan.Lines == HabitHeatmap.Rows
+            ? HabitHeatmap.Cells(_current, cadence, zone, plan.Weeks * plan.Bands, firstDay)
+            : HabitHeatmap.Last(_current, cadence, zone, plan.Weeks * plan.Bands);
+        var each = plan.Weeks * plan.Lines;
         var logs = habits.Select(h => HabitRules.Log(h.Log)).ToList();
 
-        // [S-19223] A grid per habit: every habit's block the card reaches, touching, the last cut by its foot.
-        var grids = plan.PerHabit ? HabitHeatmap.Blocks(height, count, plan) : 1;
-        var shape = (plan.PerHabit, plan.Weeks, plan.Box, grids);
+        // [S-19223] A grid per habit: every habit's whole block the card holds, touching.
+        var grids = plan.PerHabit ? HabitHeatmap.Blocks(height, count, plan) : plan.Bands;
+        var shape = (plan.PerHabit, plan.Weeks, plan.Lines, plan.Box, grids);
         if (shape != _heatShape)
         {
             BuildHeatCells(plan, grids);
             _heatShape = shape;
         }
 
-        // [S-19222] [S-19223] [S-19224] The weeks from the card's left edge, touching, the last cut by its right edge (WR-3,
-        // WR-4); the rows from the top edge down, each box on a whole pixel.
+        // [S-19222] [S-19223] [S-19224] The whole weeks from the card's left edge, touching (WR-3); the rows from the top edge down, each box on a whole pixel.
         var scale = grid.Raster;
         var y = 0.0;
         for (var g = 0; g < grids; g++)
@@ -263,12 +277,14 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
                 y += plan.Name;
             }
 
-            for (var i = 0; i < periods.Count; i++)
+            // The newest weeks first, the days of a low card in reading order.
+            var band = plan.PerHabit ? 0 : plan.Lines == HabitHeatmap.Rows ? grids - 1 - g : g;
+            for (var i = 0; i < each; i++)
             {
-                var cell = _heatCells[(g * periods.Count) + i];
+                var cell = _heatCells[(g * each) + i];
                 // Each box from its edge on whole device pixels to the next one's, so boxes whose length is not whole pixels
                 // (a cell of 10 DIP at 125 %) still touch.
-                var (column, line) = (i / HabitHeatmap.Rows, i % HabitHeatmap.Rows);
+                var (column, line) = (i / plan.Lines, i % plan.Lines);
                 var left = ItemSize.OnPixels(column * plan.Box, scale);
                 var top = ItemSize.OnPixels(y + (line * plan.Box), scale);
                 Canvas.SetLeft(cell, left);
@@ -277,7 +293,7 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
                 cell.Height = ItemSize.OnPixels(y + ((line + 1) * plan.Box), scale) - top;
 
                 cell.Visibility = Visibility.Visible;
-                if (periods[i] is not { } period)
+                if (periods[(band * each) + i] is not { } period)
                 {
                     // [S-19224] A period still to come: an empty track, saying nothing and ticking nothing.
                     Shade(cell, 0);
@@ -313,8 +329,25 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
                 }
             }
 
-            y += plan.GridHeight;
+            y += plan.GridHeight + plan.BandGap;
         }
+    }
+
+    /// <summary>[S-20832] How many of the list's habits are done in the current period, alone in the card.</summary>
+    private void ShowHeadline(bool shown, int count)
+    {
+        _headline.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+        if (!shown)
+        {
+            return;
+        }
+
+        var locale = Strings.Current;
+        var done = Habits.Count(h => HabitRules.IsDone(HabitRules.Log(h.Log), _current));
+        _headline.Show(
+            HabitHeadline.Item(locale, HabitHistoryModule.Glyph, HabitHistoryStr.HabitHistory_Label.Text(), HabitPeriods.CurrentNoun(_config.Cadence.Period), done, count),
+            new ItemDraw([], HabitHeadline.Shape) { Held = HabitHeadline.Widest(locale, count) });
+        _headline.Size(_area);
     }
 
     /// <summary>
@@ -352,7 +385,7 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
                 _heat.Children.Add(name);
             }
 
-            for (var i = 0; i < plan.Weeks * HabitHeatmap.Rows; i++)
+            for (var i = 0; i < plan.Weeks * plan.Lines; i++)
             {
                 var radius = HabitHeatmap.Radius(plan.Cell);
 
