@@ -5401,7 +5401,11 @@ Ported from `widgets/system/{gpu,mixer,screentime}` on `main`. Owning files:
 - **[S-21385]** **A part of a whole is written in the whole's unit**, once (`Formatting.BytesOf`): "2.2 of 8 GB", "0.2 of 16 GB",
   one decimal under 10 and none from 10, the whole without a decimal that says nothing; a part that is something never reads
   "0". The words round the two are the widget's. Tests `FormattingTests.S21385_`.
-- [S-432], [S-433], [S-436], [S-6320], [S-6321]: moved with the GPU widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Gpu/`).
+- **[S-21400]** **The GPU and the ping card have one design, no styles** (owner, 2026-12-23: "you can leave out types / styles as
+  you may"): Value, Gauge, Graph behind, Graph below and Gauge, graph behind are gone, the graph's type with them. A widget
+  saved in one loads as the one design: its `style` and `chart` are unknown keys, dropped and logged ([S-1050]). Tests
+  `OneDesignMetersTests.S21400_`.
+- [S-432], [S-433], [S-436]: moved with the GPU widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Gpu/`).
 - **[S-434]** A counter instance belongs to the adapter whose `luid_...` token it carries, found
   anywhere in the name (engine instances start with `pid_...`, which the original's "starts with"
   match missed). Load is the **busiest engine**: per-engine sums across processes, then the
@@ -9444,7 +9448,6 @@ ring, the disk's bars) retired 2026-12-09 (WR-28). The hub, the series and their
 - [S-6270]: moved with the Network widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Network/`).
 - **[S-6271]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the disk's styles are Number, Graph behind and Graph below ([S-1168]); `DiskRules.BarShares` is gone.)*
 - [S-6272]: moved with the Battery widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Battery/`).
-- [S-6273]: moved with the Ping widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Ping/`).
 
 ## GPU and screen time: the whole tile (SYS-P4)
 
@@ -9452,7 +9455,7 @@ Code: the GPU module (`src/Widgets/Themia.Widget.Gpu`: `GpuView.cs` + `GpuView.P
 menu), `Services/GpuSampler.cs`, the SDK's `GpuRules` and `MeterFace`;
 `Widgets/ScreenTimeView*.cs` (+ `.Footer.cs`), Core `ScreenTimeRules`. Tests `GpuRulesTests`, `ScreenTimeRulesTests` (`S12xx_`).
 
-- [S-1200], [S-1201]: moved with the GPU widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Gpu/`).
+- [S-1200]: moved with the GPU widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Gpu/`).
 - **[S-1207]** *(Retired: one adapter per widget, [S-433]; nothing shares the tile.)*
 - **[S-1210]** The ring's total stands in its hole on the family's Readout steps (`ScreenTimeRules.Figure`,
   [S-6702]): the larger of 28 and, on a large ring, 40 ([S-11515]) whose line,
@@ -17669,7 +17672,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   a history that rose to it. Tests `UnavailableTests.S20747_`, `ScreenTimeDaysTests.S15774_`.
 - **[S-20749]** **A short sentence for a narrow card** (`MetricView`, `MetricShown.TileName`): a read with a short title ([S-19846]) draws it in every
   card narrower than its natural width too, where the whole one would be cut.
-- **[S-17603]** **The readings' graph styles** (CPU, Memory and Network have none since 2026-12-23: the meters' card, [S-20959]): GPU, Disk and Ping offer Value (the item alone, the
+- **[S-17603]** **The readings' graph styles** (the meters have none since 2026-12-23: their one card, [S-20959]): Screen time offers Value (the item alone, the
   default, stored `number`), Graph behind (`graphBehind`) and Graph below (`graphBelow`) before their other styles
   (`MeterLook.GraphBehind`, `MeterLook.GraphUnder`, `MeterSizing.Item(look)`), the labels shared (`styles.reading.*`). The
   graph is the history the hub already keeps for the meter's series over its span (60 points), on the meter's own scale
@@ -17682,11 +17685,10 @@ every list, one height a size: a larger size buys lines, never size. What stands
   the item base's `ItemGraphView` at `ItemGraphAt.Behind`): the card's whole box edge to edge, faint (`ItemGraphs.BehindStrength`),
   under the ring and its text, or the upright bar; not in a flat strip or behind a value alone ([S-20725]), where its line would lie on the
   bar's track or on the figure; nothing of the gauge moves or scales for it (WR-18) and its sizing is the gauge's
-  (`MeterSizing.Reading`, `MeterLook.GaugeGraphBehind`). The readings on the gauge (GPU; CPU and Memory until 2026-12-23) offer it as the style
+  (`MeterSizing.Reading`, `MeterLook.GaugeGraphBehind`). The readings on the gauge (CPU, Memory and GPU, until 2026-12-23) offered it as the style
   **Gauge, graph behind** (`gaugeGraphBehind`, after Gauge; `styles.reading.gaugeGraphBehind`), their graph's type its setting
   as for the row's graph styles ([S-17720]); the graph is the same history ([S-17603]). No gauge with its graph under it: a
-  plot under the ring would change the gauge's sizing. Its strength is one rule (`GaugeForms.Behind`). Tests `GaugeGraphBehindTests.S18910_`, `GaugeFormsTests.S18910_`,
-  `ReadingGraphStylesTests.S18910_`.
+  plot under the ring would change the gauge's sizing. Its strength is one rule (`GaugeForms.Behind`). Tests `GaugeGraphBehindTests.S18910_`, `GaugeFormsTests.S18910_`.
 - **[S-17720]** **A graph's type** (owner, 2026-12-08: "there should also be different graph types for the graph versions of
   the base widget. like bar graph, candlestick, filled area and the line one."): every graphed item (the readings) draws its graph as the filled **Area** (the default, the graph until now), the **Line** alone, **Bars** (a
   column per slot) or **Candles** (`ItemGraph.Type`, one of `ChartLooks.Graphs`, on the one chart, [S-6750]). A price's

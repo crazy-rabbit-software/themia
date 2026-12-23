@@ -1,5 +1,4 @@
 {
   "shell.meters.gpuDescription": "Last einer Grafikkarte",
-  "styles.gpu.gauge": "Tacho",
   "widgetsA.catalog.gpu.label": "GPU"
 }

@@ -148,8 +148,6 @@
           "scale": 1,
           "config": {
             "kind": "ping",
-            "chart": "Area",
-            "style": "graphBehind",
             "host": "example.com"
           }
         },
@@ -169,9 +167,7 @@
           "scale": 1,
           "config": {
             "kind": "gpu",
-            "chart": "Area",
-            "adapter": 1,
-            "style": "gauge"
+            "adapter": 1
           }
         },
         {

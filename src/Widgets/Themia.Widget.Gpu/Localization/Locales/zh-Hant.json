@@ -1,5 +1,4 @@
 {
   "shell.meters.gpuDescription": "單張顯示卡的負載",
-  "styles.gpu.gauge": "儀表",
   "widgetsA.catalog.gpu.label": "GPU"
 }

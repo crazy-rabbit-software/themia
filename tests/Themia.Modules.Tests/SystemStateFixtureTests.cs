@@ -84,9 +84,9 @@ public sealed class SystemStateFixtureTests
         Assert.Equal((DiskScope.OneDrive, "D:\\"), (disk.Scope, disk.Drive));
         Assert.IsType<NetworkConfig>(configs[4]);
         var ping = Assert.IsType<PingConfig>(configs[5]);
-        Assert.Equal((PingStyle.GraphBehind, "example.com"), (ping.Style, ping.Host));
+        Assert.Equal("example.com", ping.Host);
         var gpu = Assert.IsType<GpuConfig>(configs[6]);
-        Assert.Equal((GpuStyle.Gauge, 1), (gpu.Style, gpu.Adapter));
+        Assert.Equal(1, gpu.Adapter);
 
         // The facts are single metrics, each with the settings of its own (the host and the window, the adapter).
         Assert.Equal(("9.9.9.9", 120), (Assert.IsType<Themia.Widget.PingFacts.PingLossConfig>(configs[15]).Host, Assert.IsType<Themia.Widget.PingFacts.PingLossConfig>(configs[15]).Window));

@@ -161,7 +161,7 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14713] GPU: the reading with its history under its item (WR-58).</summary>
     public static ReadyMadeGroup Gpu { get; } = Headed(new("gpu", Str.Groups_Recipe_Gpu, Str.Groups_Recipe_GpuAbout, Glyphs.Gpu, AddFolderId.System,
     [
-        new("gpu", new(0, 0, 240, 120), Config: GraphBelow),
+        new("gpu", new(0, 0, 240, 120)),
     ]));
 
     /// <summary>[S-11090] [S-14607] GPU details: the reading over its facts, a single metric each.</summary>

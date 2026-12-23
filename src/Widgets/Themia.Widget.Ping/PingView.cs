@@ -8,11 +8,9 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
-using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Bases.Gauge;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
@@ -26,8 +24,8 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class PingView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IMeterFace, IWidgetInset, IWidgetGroundAware
 {
-    /// <summary>[S-20056] The item keeps its sides' inset; a graph and the gauge keep the card's box and move their words out themselves.</summary>
-    public ContentInset Inset => _list is null ? ContentInset.None : ContentInset.Rows;
+    /// <summary>[S-20056] The item keeps its sides' inset.</summary>
+    public ContentInset Inset => ContentInset.Rows;
 
     private WidgetGround _ground;
 
@@ -45,16 +43,15 @@ internal sealed partial class PingView : Grid, IWidgetView, IWidgetOpens, IWidge
     // nothing while it does or while the first probe is out (no success green, [S-6706]).
     private readonly FontIcon _problem = ToolLine.Problem(string.Empty);
 
-    private MeterLook? _look;
-    private FrameworkElement? _shown;
-    private ItemList? _list;
-    private ItemGraphFace? _graph;
-    private GaugeView? _gauge;
+    // [S-15745] The card lights as one (its click opens something): the list's own light is off.
+    private readonly ItemList _list;
     private WidgetArea _area;
 
     public PingView(IWidgetHost host)
     {
         _host = host;
+        _list = new ItemList(_host) { LightsItems = false, Alone = true };
+        Children.Add(_list);
         _feed = new MeterFeed(host, this, new PingMeter(), this);
         _problem.Visibility = Visibility.Collapsed;
         _problem.HorizontalAlignment = HorizontalAlignment.Right;
@@ -74,13 +71,11 @@ internal sealed partial class PingView : Grid, IWidgetView, IWidgetOpens, IWidge
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
-        Use(config);
         _feed.Attach(config);
     }
 
     public void ApplyConfig(WidgetConfig config)
     {
-        Use(config);
         _feed.ApplyConfig(config);
     }
 
@@ -93,59 +88,11 @@ internal sealed partial class PingView : Grid, IWidgetView, IWidgetOpens, IWidge
 
     public void Detach() => _feed.Detach();
 
-    /// <summary>[S-6300] The base the config's style draws on, built once a style; the last one let go ([S-6005]).</summary>
-    private void Use(WidgetConfig config)
-    {
-        var look = _feed.Source.Look(config);
-        if (look == _look)
-        {
-            return;
-        }
-
-        _look = look;
-        if (_shown is not null)
-        {
-            Children.Remove(_shown);
-        }
-
-        _list = null;
-        _graph = null;
-        _gauge = null;
-        if (look == MeterLook.Gauge)
-        {
-            _gauge = new GaugeView();
-            _gauge.Use(new GaugeSpec(MeterSizing.Identified(look, _feed.Source.Reading)));
-            _shown = _gauge;
-        }
-        else if (MeterSizing.GraphAt(look) is { } at)
-        {
-            _graph = new ItemGraphFace(_host, at);
-            _graph.List.LightsItems = false;
-            _shown = _graph;
-        }
-        else
-        {
-            // [S-15745] The card lights as one (its click opens something): the list's own light is off.
-            _list = new ItemList(_host) { LightsItems = false, Alone = true };
-            _shown = _list;
-        }
-
-        Children.Insert(0, _shown);
-        Lay();
-    }
-
     private void Lay()
     {
-        _gauge?.ApplyGround(_ground);
-        if (!_area.IsMeasured)
+        if (_area.IsMeasured)
         {
-            return;
-        }
-
-        _list?.Size(_area);
-        if (_graph is not null)
-        {
-            GraphEdges.Size(_graph, _area, _ground);
+            _list.Size(_area);
         }
     }
 
@@ -157,48 +104,22 @@ internal sealed partial class PingView : Grid, IWidgetView, IWidgetOpens, IWidge
         _problem.Visibility = offline ? Visibility.Visible : Visibility.Collapsed;
         ToolTipService.SetToolTip(_problem, offline ? PingStats.StatusText(PingStatus.Offline) : null);
 
-        if (_gauge is { } gauge)
-        {
-            gauge.Show(_feed.Gauge(reading, role));
-            ToolTipService.SetToolTip(gauge, _feed.Tip(reading));
-            return;
-        }
-
-        Draw(_feed.Source.Items(reading, role), role);
+        Draw(_feed.Source.Items(reading, role));
     }
 
     /// <summary>[S-11912] [S-11914] The reading at a moment pointed at: its value then, its time beside it or as the item's detail.</summary>
     public void Moment(string value, string caption)
     {
-        if (_gauge is { } gauge)
+        if (_feed.Items(value, caption) is { } items)
         {
-            gauge.Show(_feed.Gauge(value, caption));
-        }
-        else if (_feed.Items(value, caption) is { } items)
-        {
-            Draw(items, ColourRole.Accent);
+            Draw(items);
         }
     }
 
-    /// <summary>[S-12814] The gauge keeps its scale while it stands at a moment; an item has one size.</summary>
+    /// <summary>[S-12814] An item has one size: nothing to hold.</summary>
     public void Hold(bool held)
     {
-        if (_gauge is { } gauge)
-        {
-            gauge.Hold = held;
-        }
     }
 
-    private void Draw(IReadOnlyList<Item> items, ColourRole role)
-    {
-        var draw = MeterFeed.Draw(items);
-        if (_graph is { } graph)
-        {
-            graph.Show(items, draw, [_feed.Graph(role)]);
-        }
-        else
-        {
-            _list?.Show(items, draw);
-        }
-    }
+    private void Draw(IReadOnlyList<Item> items) => _list.Show(items, MeterFeed.Draw(items));
 }
