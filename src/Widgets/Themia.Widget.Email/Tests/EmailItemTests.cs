@@ -61,7 +61,7 @@ public sealed class EmailItemTests
         foreach (var style in new[] { ItemStyle.List, ItemStyle.Table, ItemStyle.Grid })
         {
             var config = new EmailConfig { Style = style };
-            var body = ItemLayout.Sizing(config, MailSpec.Parts);
+            var body = ItemLayout.Sizing(config, MailSpec.Parts, cells: config.Cells());
             var sizing = new EmailModule().Descriptor.Sizing(config);
             Assert.Equal((body.Min.Height + 30, body.Natural.Height + 30), (sizing.Min.Height, sizing.Natural.Height));
             Assert.Equal((body.Min.Width, body.Natural.Width), (sizing.Min.Width, sizing.Natural.Width));

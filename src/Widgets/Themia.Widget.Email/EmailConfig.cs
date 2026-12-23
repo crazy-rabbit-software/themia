@@ -41,10 +41,10 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
     public List<EmailDetail> HiddenDetails { get; set; } = Themia.Sdk.Parts.PartRules.Initial<EmailDetail, EmailDetails>();
 
     /// <summary>
-    /// [S-20117] The preview follows the subject on its line: with the subject left out there is no such line, and a Grid's tile
-    /// is too narrow for more than the subject. There it is neither drawn nor offered (WR-136).
+    /// [S-20117] The preview follows the subject on its line: with the subject left out there is no such line, nor in an icon cell,
+    /// which draws the monogram and the sender alone. There it is neither drawn nor offered (WR-136).
     /// </summary>
-    bool Themia.Sdk.Parts.IHasDetails<EmailDetail>.Offers(EmailDetail detail) => Style != ItemStyle.Grid && !HiddenParts.Contains(ItemPart.Subtitle);
+    bool Themia.Sdk.Parts.IHasDetails<EmailDetail>.Offers(EmailDetail detail) => !this.StandsIcons() && !HiddenParts.Contains(ItemPart.Subtitle);
 
     /// <summary>[S-19990] The kind of list (WR-117): List on a new one. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
@@ -52,19 +52,16 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
     /// <summary>[S-19991] A List's density, its own line under the kind (WR-114): Dense on a new list.</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Dense;
 
-    /// <summary>[S-19925] Every item list's item style; no kind here stands icon cells, so nothing offers or draws it.</summary>
+    /// <summary>[S-20535] A Grid's item style, the desktop's icon layouts (WR-117): the sender below the monogram on a new one.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
-    /// <summary>[S-19925] Every item list's item size, as <see cref="IconLayout"/>.</summary>
+    /// <summary>[S-20535] A Grid's item size, the desktop's choice (WR-116: "including the size selector"): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 
-    /// <summary>[S-19990] List, Grid and Table: a message is text, and a Horizontal list stands icons with a name.</summary>
+    /// <summary>[S-19990] List, Grid and Table; the Horizontal list, one line of the Grid's cells, is not offered.</summary>
     IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
 
     private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table);
-
-    /// <summary>[S-19990] Its Grid keeps the item base's tile: its words, no icon cell.</summary>
-    bool IListIcons.OffersIcons => false;
 
     /// <summary>
     /// [S-16946] [S-12801] The parts left out: the account (a choice for an inbox of several accounts; on every message of one

@@ -45,21 +45,30 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   ([S-544]), Delete deletes it where its account allows. Tests `EmailItemTests`, `EmailMenuTests`.
 - **[S-19990]** **The kind of list first** (WR-117, WR-122: "now go ahead and apply this to all the other list widgets as
   well."): **List type** (root [S-19926]) offers **List** (a new one), **Grid** and **Table** (`EmailConfig` is an
-  `IItemListLayout`, root [S-19925]). No Horizontal list: it stands desktop icons with a name, and a message is text; for the
-  same reason a Grid keeps the item base's tile and offers no item style or size (`IListIcons.OffersIcons`). Dense list and
-  Compact list are no styles any more: a stored one is repaired to List ([S-6004]). Tests `EmailMenuTests.S19990_`.
+  `IItemListLayout`, root [S-19925]). The Horizontal list, one line of the Grid's cells (root [S-19940]), is not offered.
+  Dense list and Compact list are no styles any more: a stored one is repaired to List ([S-6004]). Tests
+  `EmailMenuTests.S19990_`.
+- **[S-20535]** **A Grid's messages are desktop icons** (WR-116: "the grid items should be redesigned, the should have the same
+  size as the desktop icons (including the size selector that the ones on the desktop have as well)"): each stands in the
+  desktop's icon cell (`ListLayouts.Cells`, root [S-19900]), the sender's monogram its icon and the sender its name. The item
+  style is `EmailConfig.IconLayout` (the name below the monogram on a new grid, beside it, or the monogram alone), the item size
+  `EmailConfig.IconSize` (Small, Medium on a new grid, Large). The card's sizing is the cells' under the
+  head (root [S-19900], [S-18801]). The subject, the date and the account it came to are the tooltip's. An unread message
+  keeps its look on the name ([S-2270]: strong and primary, a read one plain and secondary); Icon only draws no name, so
+  there read and unread look alike. Renders `--style grid --config {"iconSize":"small"}`, `{"iconLayout":"beside"}`. Tests
+  `EmailMenuTests.S20535_`.
 - **[S-19991]** **A List's density** (WR-114): `EmailConfig.Density`, Dense on a new list (40 tall, the monogram 24), Regular
   60, Compact 30 on one line; a value that is no density is repaired to Dense, a config stored before it gets Dense. Tests
   `EmailItemTests.S16971_`, `EmailMenuTests.S19990_S19991_`.
 - **[S-19992]** **The Layout tab** (every list's lines, `ListLayoutLines.Add`, root [S-19927]): under List type a List's
-  **Density** and **Each item shows**, a Grid's **Each item shows**, a Table's **Columns** and **Column titles**; the
-  preview's switch is one of what each item shows ([S-20116]) and there is no Details card. The other tab keeps Accounts and
+  **Density** and **Each item shows**, a Grid's **Item style** and **Item size** ([S-20535]), a Table's
+  **Columns** and **Column titles**; the preview's switch is one of what each item shows ([S-20116]) and there is no Details card. The other tab keeps Accounts and
   Folder. Tests `EmailMenuTests.S19992_`.
 - **[S-20116]** **Preview is in Each item shows** (owner, 2026-12-22, WR-139: "for the mail the Details preview should go into
   the each item shows section."): a row with its box right under Subject, wherever the parts' order puts that (a Table's:
   under Columns), as its words end the subject's line. It has no place of its own to drag (root [S-20115]). Tests `EmailMenuTests.S19992_S20116_`, `S20116_`.
-- **[S-20117]** **Where the preview is never drawn it is not offered** (WR-136; `EmailConfig`'s `Offers`): in a Grid, whose tile
-  is too narrow for more than the subject, and with Subject left out, whose line it ends. What is stored stays for the looks that draw it: a
+- **[S-20117]** **Where the preview is never drawn it is not offered** (WR-136; `EmailConfig`'s `Offers`): in a Grid, whose
+  icon cells draw no subject ([S-20535]), and with Subject left out, whose line it ends. What is stored stays for the looks that draw it: a
   List in every density and a Table. Tests `EmailMenuTests.S20117_`.
 - **[S-544]** Message right-click: Open, Reply, Mark read/unread, Archive, Move to Junk, Copy subject,
   Delete [S-21], built by the kit's one menu builder ([S-7011], [S-7013]: Reply an OpenTo, the marks,
