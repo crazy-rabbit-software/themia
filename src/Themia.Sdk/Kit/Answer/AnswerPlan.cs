@@ -196,7 +196,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
         {
             if (wordings.Count > 0)
             {
-                var (text, step, width) = Best(wordings, box.Width - (2 * inset), [AnswerType.CaptionStrong]);
+                var (text, step, width) = Best(wordings, box.Width - (2 * inset), [AnswerType.CaptionStrong, AnswerType.Least]);
                 Put(text, step, (box.Width - width) / 2, (band - step.LineHeight) / 2, width, ColourRole.TextPrimary);
             }
         }
