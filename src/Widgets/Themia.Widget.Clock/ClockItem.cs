@@ -55,12 +55,13 @@ public static class ClockItem
     /// [S-6026] Whether its item has its lead on <paramref name="itemBase"/>: always on a row; on the tile only where its widest time
     /// (<see cref="Worst"/>) fits the band beside it at the tile's smallest value step (<see cref="TileLayout.Fits"/>). A 12-hour
     /// time with its meridiem does not ("10:42 AM" was cut to "10:42..."), so there the glyph gives way and the time takes the
-    /// band's whole width: the time is the widget, the glyph only says what it is, which its title says too.
+    /// band's whole width: the time is the widget, the glyph only says what it is, which its title says too. The item keeps its
+    /// lead either way: [S-20700] the tile's other shapes have the room for it, and the least card has room for it alone.
     /// </summary>
     public static bool Lead(ClockConfig config, ItemBase itemBase, Locale locale, bool use24Hour)
         => itemBase != ItemBase.Tile || TileLayout.Fits(Worst(config, locale, use24Hour), lead: true);
 
-    /// <summary>[S-6026] Its item's parts on <paramref name="itemBase"/>: <see cref="Shape"/>, its lead as <see cref="Lead"/> says.</summary>
+    /// <summary>[S-6026] Its item's parts on <paramref name="itemBase"/>: <see cref="Shape"/>, its lead as <see cref="Lead"/> says of the base's own shape.</summary>
     public static ItemShape ShapeOn(ClockConfig config, ItemBase itemBase, Locale locale, bool use24Hour)
         => Shape with { Lead = Lead(config, itemBase, locale, use24Hour) };
 
@@ -76,7 +77,7 @@ public static class ClockItem
         return new Item(
             "clock",
             title,
-            Lead(config, itemBase, locale, use24Hour) ? new ItemLead(Themia.App.Shell.Glyphs.Clock, ColourRole.TextPrimary) : null,
+            new ItemLead(Themia.App.Shell.Glyphs.Clock, ColourRole.TextPrimary),
             subtitle,
             ItemEnd.Reading(reading.Time, unit),
             Tooltip: tip);

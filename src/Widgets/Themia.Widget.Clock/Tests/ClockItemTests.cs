@@ -82,7 +82,8 @@ public sealed class ClockItemTests
         Assert.True(ClockItem.Lead(config, ItemBase.Tile, Locale.En, use24Hour: true));
         Assert.False(ClockItem.Lead(config, ItemBase.Tile, Locale.En, use24Hour: false));
         Assert.True(ClockItem.Lead(config, ItemBase.Row, Locale.En, use24Hour: false));
-        Assert.Null(ClockItem.Item(At, config, ItemBase.Tile, Locale.En, use24Hour: false).Lead);
+        Assert.NotNull(ClockItem.Item(At, config, ItemBase.Tile, Locale.En, use24Hour: false).Lead);
+        Assert.False(ClockItem.ShapeOn(config, ItemBase.Tile, Locale.En, use24Hour: false).Lead);
 
         // Where the glyph went the widest time fits the tile's band (WR-51: one value size, never cut).
         Assert.True(TileLayout.LineWidth(TileLayout.ValueStep(ClockItem.Worst(config, Locale.En, false), lead: false), ClockItem.Worst(config, Locale.En, false))
