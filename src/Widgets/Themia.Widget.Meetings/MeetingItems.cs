@@ -7,6 +7,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Schedule;
 
 namespace Themia.Widget.Meetings;
 
@@ -14,12 +15,12 @@ namespace Themia.Widget.Meetings;
 /// [S-16960]..[S-16963] The meetings on the item base (owner, 2026-11-23: "the meetings should get a join button on the right side
 /// for example instead of the percent thingy"): which meetings a list shows and in what order, which one a Meeting shows,
 /// and a meeting as an item: its title the subject, its subtitle when (the time range, the day where it is not today, how
-/// long until it where it is soon or under way), its end Join where it has a join link and is not over (else nothing), its bar how far an under-way one has run, its note the place and the organiser. Pure.
+/// long until it where it is soon or under way), its end Join where it has a join link and is not over (else nothing), its note the place and the organiser. Pure.
 /// </summary>
 public static class MeetingItems
 {
     /// <summary>[S-16963] The parts a meeting item has, in its own order.</summary>
-    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End];
+    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End];
 
     /// <summary>A meeting's fingerprint: its account, its provider's id and its start (an id may be long).</summary>
     public static string Id(CalendarEvent meeting)
@@ -114,9 +115,9 @@ public static class MeetingItems
 
     /// <summary>
     /// [S-16963] A meeting as an item at <paramref name="now"/>: the subject (or "No title"), its lead the meeting's glyph (an
-    /// online one's, else the calendar's), its subtitle when ("11:00 – 11:45"; "Tomorrow · 9:30 – 10:00" on another day; "in 18
-    /// min · 11:00 – 11:45" soon or under way, link or none), its end Join where it has a join link and is not over, else
-    /// nothing, its bar how far an under-way one has run, its note the place and the organiser
+    /// online one's, else the calendar's), its subtitle when ("11:00 – 11:45"; "Tomorrow · 9:30 – 10:00" on another day; "in
+    /// 18m · 11:00 – 11:45" soon or under way, link or none), its end Join where it has a join link and is not over, else
+    /// nothing, its note the place and the organiser
     /// as <paramref name="config"/> shows its details ([S-19012]); under way strong.
     /// </summary>
     public static Item Item(CalendarEvent meeting, MeetingsBaseConfig config, DateTimeOffset now, TimeZoneInfo zone, Locale locale)
@@ -126,14 +127,14 @@ public static class MeetingItems
         ArgumentNullException.ThrowIfNull(zone);
 
         var title = string.IsNullOrWhiteSpace(meeting.Subject) ? Strings.Get(locale, Str.Calendar_NoTitle) : meeting.Subject;
-        var range = NextMeetingRules.Range(locale, meeting, zone);
+        var range = ScheduleWords.Range(locale, meeting, zone);
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
         var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(meeting.Start, zone).DateTime);
         var dayed = day == today ? range : $"{Formatting.DayHeading(locale, day, today)} · {range}";
         var over = meeting.End <= now;
         var running = !over && meeting.Start <= now;
         var soon = Soon(meeting, now);
-        var when = NextMeetingRules.When(locale, meeting, now, zone);
+        var when = ScheduleWords.When(locale, meeting, now, zone);
         var join = !over && meeting.JoinUrl is not null;
 
         // [S-16963] WR-21: how long until it stands at one place, leading the line under the subject, link or none; the end is
@@ -153,15 +154,13 @@ public static class MeetingItems
         }
 
         var note = string.Join(" · ", notes);
-        var length = (meeting.End - meeting.Start).TotalSeconds;
-        ItemBar? bar = running && length > 0 ? new ItemBar(Math.Clamp((now - meeting.Start).TotalSeconds / length, 0, 1)) : null;
         return new Item(
             Id(meeting),
             title,
             new ItemLead(meeting.JoinUrl is null ? Glyphs.Calendar : Glyphs.Meeting, running ? ColourRole.TextPrimary : ColourRole.TextSecondary),
             subtitle,
             end,
-            bar,
+            null,
             note,
             Tooltip: string.Join(Environment.NewLine, new[] { title, dayed, note }.Where(t => t.Length > 0)),
             Strong: running,
@@ -191,13 +190,12 @@ public static class MeetingItems
     /// <summary>[S-14262] No meeting keeps the face: one item, the calendar's glyph, "--" and why (WR-10).</summary>
     public static Item Nothing(string why) => new(string.Empty, MetricRules.Default, new ItemLead(Glyphs.Calendar), why, Tooltip: why, Muted: true);
 
-    /// <summary>[S-16963] A meeting item's words for its parts: "Meeting", "When", "Join", "Progress", "Where".</summary>
+    /// <summary>[S-16963] A meeting item's words for its parts: "Meeting", "When", "Join", "Where".</summary>
     public static string PartName(ItemPart part, Locale locale) => part switch
     {
         ItemPart.Title => MeetingsStr.Meetings_Part_Title.Text(locale),
         ItemPart.Subtitle => MeetingsStr.Meetings_Part_Subtitle.Text(locale),
         ItemPart.End => MeetingsStr.Meetings_Part_End.Text(locale),
-        ItemPart.Bar => MeetingsStr.Meetings_Part_Bar.Text(locale),
         ItemPart.Note => MeetingsStr.Meetings_Part_Note.Text(locale),
         _ => Strings.Get(locale, Str.Items_Part_Lead),
     };
@@ -217,8 +215,7 @@ public static class MeetingItems
 
     /// <summary>
     /// [S-16965] A table's least width: its row's insets, then each column shown (in the user's order) as wide as its head
-    /// (where the titles are on) and a sample cell ("Design review", "11:00 AM – 11:45 AM", "Room 4.12", Join's button), the
-    /// lead's glyph and a bar's most where they are shown, the gaps between them; estimated by <see cref="HeroFit.Ems"/>.
+    /// (where the titles are on) and a sample cell ("Design review", "11:00 AM – 11:45 AM", "Room 4.12", Join's button), the gaps between them; estimated by <see cref="HeroFit.Ems"/>.
     /// </summary>
     public static double TableLeast(MeetingsConfig config, Locale locale)
     {
@@ -227,14 +224,12 @@ public static class MeetingItems
         double Text(string text, TypeStep step) => Math.Ceiling(HeroFit.Ems(text) * step.FontSize);
         double Cell(ItemPart part) => part switch
         {
-            ItemPart.Lead => FamilyShape.Icon,
-            ItemPart.Bar => ItemRows.TableBar,
             ItemPart.Title => Text("Design review", FamilyType.Body),
             ItemPart.Subtitle => Text(range, FamilyType.Body),
             ItemPart.Note => Text("Room 4.12", FamilyType.Caption),
             _ => Text(MeetingsStr.Meeting_Join.Text(locale), FamilyType.Body) + (2 * (FamilyShape.ButtonPadding + FamilyShape.Hairline)),
         };
-        double Column(ItemPart part) => part is ItemPart.Lead or ItemPart.Bar || !config.ColumnTitles
+        double Column(ItemPart part) => !config.ColumnTitles
             ? Cell(part)
             : Math.Max(Cell(part), Text(PartName(part, locale), FamilyType.Caption) + FamilySpace.S1);
 
@@ -242,7 +237,7 @@ public static class MeetingItems
         var width = 2 * FamilySpace.Inset;
         for (var i = 0; i < shown.Count; i++)
         {
-            width += Column(shown[i]) + (i == 0 ? 0 : shown[i - 1] == ItemPart.Lead ? FamilySpace.GlyphGap : FamilySpace.ColumnGap);
+            width += Column(shown[i]) + (i == 0 ? 0 : FamilySpace.ColumnGap);
         }
 
         return Math.Ceiling(width);

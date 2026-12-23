@@ -47,10 +47,10 @@ public enum MeetingOrder
 
 /// <summary>
 /// [S-16960] What both meeting widgets share: the calendar accounts and calendars every calendar widget chooses ([S-562],
-/// [S-567]; never birthdays: all-day, never a meeting), the item base's parts ([S-16950]) and the meeting's own details: its
-/// place and its organiser in the note ([S-11407], [S-19012]). Every property is stored; copy each in <see cref="CopyMeetingTo"/>.
+/// [S-567]; never birthdays: all-day, never a meeting) and the meeting's own details: its
+/// place and its organiser ([S-11407], [S-19012]). Every property is stored; copy each in <see cref="CopyMeetingTo"/>.
 /// </summary>
-public abstract class MeetingsBaseConfig : CalendarConfig, IItemParts, Themia.Sdk.Parts.IHasDetails<MeetingDetail>
+public abstract class MeetingsBaseConfig : CalendarConfig, Themia.Sdk.Parts.IHasDetails<MeetingDetail>
 {
     protected MeetingsBaseConfig()
     {
@@ -65,17 +65,9 @@ public abstract class MeetingsBaseConfig : CalendarConfig, IItemParts, Themia.Sd
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Agenda;
 
-    /// <summary>[S-11407] [S-19012] The details left out of its note: its place, who organised it. Both shown on a new card.</summary>
+    /// <summary>[S-11407] [S-19012] The details left out: its place, who organised it. Both shown on a new card.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<MeetingDetail>))]
     public List<MeetingDetail> HiddenDetails { get; set; } = [];
-
-    /// <summary>[S-16946] The parts left out: the lead and the bar by default (a meeting needs no icon, owner 2026-11-23).</summary>
-    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<ItemPart> HiddenParts { get; set; } = [ItemPart.Lead, ItemPart.Bar];
-
-    /// <summary>[S-16950] The parts' order: a table's columns.</summary>
-    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<ItemPart> PartOrder { get; set; } = [];
 
     protected override void RepairOwn(List<string> repairs)
     {
@@ -85,9 +77,7 @@ public abstract class MeetingsBaseConfig : CalendarConfig, IItemParts, Themia.Sd
             ShowBirthdays = false;
         }
 
-        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, Kind.Value));
         repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<MeetingDetail, MeetingDetails>(this, Kind.Value));
-        PartOrder = ItemOrder.Repaired(PartOrder, Kind.Value, repairs);
         RepairMeeting(repairs);
     }
 
@@ -100,13 +90,11 @@ public abstract class MeetingsBaseConfig : CalendarConfig, IItemParts, Themia.Sd
     {
         CopySharedTo(copy);
         copy.HiddenDetails = [.. HiddenDetails ?? []];
-        copy.HiddenParts = [.. HiddenParts];
-        copy.PartOrder = [.. PartOrder];
         return copy;
     }
 }
 
-/// <summary>[S-19012] A meeting's own details in its note, beside the item base's parts.</summary>
+/// <summary>[S-19012] A meeting's own details.</summary>
 public enum MeetingDetail
 {
     /// <summary>Where it is.</summary>
@@ -137,18 +125,12 @@ public sealed class MeetingDetails : Themia.Sdk.Parts.IPartTable<MeetingDetail>
 }
 
 /// <summary>
-/// [S-16960] The Meeting widget: one meeting on the item base's face, the next one or one the user picked (owner, 2026-11-23:
+/// [S-16960] The Meeting widget: one meeting on a card of its own, the next one or one the user picked (owner, 2026-11-23:
 /// "there should also be a single meeting that you can place (you can choose it to show your next meeting for example)").
 /// A placed Next meeting becomes it, showing the next meeting ([S-16964]).
 /// </summary>
-public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Bases.IItemBase
+public sealed class MeetingConfig : MeetingsBaseConfig
 {
-    /// <summary>[S-18649] Its tiles carry no reading (WR-51): its end is the Join button.</summary>
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
-
-    /// <summary>[S-18645] The item base its item is drawn in.</summary>
-    public Themia.Sdk.Bases.ItemBase Base { get; set; }
-
     /// <summary>[S-16960] The next meeting, or the one picked.</summary>
     public MeetingPick Pick { get; set; } = MeetingPick.Next;
 
@@ -169,7 +151,6 @@ public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Bases.IItemBa
         var copy = CopyMeetingTo(new MeetingConfig());
         copy.Pick = Pick;
         copy.Chosen = Chosen;
-        copy.Base = Base;
         return copy;
     }
 }
@@ -187,7 +168,7 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
     /// <summary>[S-18649] Its items carry no reading (WR-51): their end is the Join button.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
 
-    private static readonly IReadOnlyList<StyleOption> ListKinds = ItemStyles.Of(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table);
+    private static readonly IReadOnlyList<StyleOption> ListKinds = ItemStyles.Of(ItemStyle.List, ItemStyle.Table);
 
     /// <summary>[S-16962] The days it reaches, today counting as one: the choices.</summary>
     public static IReadOnlyList<int> Spans { get; } = [1, 2, 7, 14];
@@ -197,6 +178,14 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
 
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
+
+    /// <summary>[S-16946] The parts left out: none on a new card.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
+    public List<ItemPart> HiddenParts { get; set; } = [];
+
+    /// <summary>[S-16950] The parts' order: a table's columns.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
+    public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-16962] Coming up, past or both.</summary>
     public MeetingWhen When { get; set; } = MeetingWhen.Future;
@@ -210,7 +199,7 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
     /// <summary>[S-16962] The next meeting left out (it stands in a Meeting over the list): After this's own rule ([S-11408]).</summary>
     public bool AfterNext { get; set; }
 
-    /// <summary>[S-20000] The kind of list: List (a new one), Grid or Table. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
+    /// <summary>[S-20000] The kind of list: List (a new one) or Table; a stored Grid is a List ([S-21920]). How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
 
     /// <summary>[S-20001] A List's density: Regular on a new one, the rows a List has always drawn; Compact is what the Column list was.</summary>
@@ -225,7 +214,7 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
     /// <summary>[S-16952] A table's column titles.</summary>
     public bool ColumnTitles { get; set; } = true;
 
-    /// <summary>[S-20000] List, Grid and Table: the Horizontal list is not offered.</summary>
+    /// <summary>[S-20000] List and Table: a meeting is a time and a name, which no cell holds.</summary>
     IReadOnlyList<StyleOption> IItemListLayout.Kinds => ListKinds;
 
     /// <summary>[S-19929] A new card stands three meetings.</summary>
@@ -251,6 +240,8 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
 
     protected override void RepairMeeting(List<string> repairs)
     {
+        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, Kind.Value));
+        PartOrder = ItemOrder.Repaired(PartOrder, Kind.Value, repairs);
         repairs.AddRange(ListLayouts.Repair(this, "meetings", ItemDensity.Regular));
         if (!Spans.Contains(Days))
         {
@@ -262,6 +253,8 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
     public override WidgetConfig Clone()
     {
         var copy = CopyMeetingTo(new MeetingsConfig());
+        copy.HiddenParts = [.. HiddenParts];
+        copy.PartOrder = [.. PartOrder];
         copy.When = When;
         copy.Order = Order;
         copy.Days = Days;

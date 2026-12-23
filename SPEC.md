@@ -12387,7 +12387,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   eight history atoms and the cores); a list's
   lines per row where they are the user's (`IKitRows.OffersLines`), shared only
   among lists, and its density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); the item base a single item is drawn in (`IItemBase`, while its look draws the item: Bluetooth device,
-  Battery, Contact, Meeting, Weather summary's Standard, [S-18645]; the stock holds it but offers it in its
+  Battery, Contact, Weather summary's Standard, [S-18645]; the stock holds it but offers it in its
   Style picker, [S-18686]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
   shared: the units and formats, which the widgets follow ([S-3590]); how often a source is asked is shared by every widget
   it feeds (`IInterests.Cadence`, one entry a cadence, [S-20660]); a list's own source (a feed, a folder, a task list).
@@ -17091,7 +17091,7 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
 ## Next meeting (NEXT-MEETING)
 
 The widgets are the module family `meeting` and `meetings` (`src/Widgets/Themia.Widget.Meetings/`, its `SPEC.md`: the
-configs, the views on the item base, the hover link, the page; Next meeting and After this were replaced by them, [S-16964]). What it shares stays here: the SDK's rules it is drawn
+configs, the Meeting's card, the list on the item base, the hover link, the page; Next meeting and After this were replaced by them, [S-16964]). What it shares stays here: the SDK's rules it is drawn
 by. Owning files: `Themia.Sdk/Widgets/NextMeetingRules.cs`, `Themia.Sdk/Office/MeetingLinks.cs`;
 tests `DeskInfoWidgetsTests` (Core).
 
@@ -17831,7 +17831,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   lead its 16 and its glyph gap, every cell its fixed width (its worst-case text) a column's gap apart, the last on the row's
   end, the title what the row leaves (nothing in a row narrower than its cells). The row is the item base's table row
   (`ItemView`, Table): no row of the kind's own. Tests `ItemBaseTests.S16976_`.
-- **[S-16957]** **One item's face** (`ItemFace`): a kind that shows one item (Drive, a Bluetooth device, the Meeting, the
+- **[S-16957]** **One item's face** (`ItemFace`): a kind that shows one item (Drive, a Bluetooth device, the
   Contact) draws one List item from the card's top edge, its card one item tall (`ItemLayout.Face`), so an item looks the
   same alone as in its list ([S-16637]).
 
@@ -18068,7 +18068,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   density, the Row list a kind's own columns (the forecast's days, [S-16942]) and the Table the special case (each part a
   column across every row). An item of a list and the same item alone are one size and one look (WR-19).
 - **[S-18645]** **A single item picks its base.** Every single-item kind (Bluetooth device, Battery, Contact,
-  Meeting, Weather summary, the stock and the exchange rate; the single metrics in their own Style picker, [S-19400]) holds one shared setting, **Style** ([S-18686]; `IItemBase`, `itemBase`,
+  Weather summary, the stock and the exchange rate; the single metrics in their own Style picker, [S-19400]) holds one shared setting, **Style** ([S-18686]; `IItemBase`, `itemBase`,
   `ItemMenuLines.Base`, the same line on every kind but the stock, whose one Style picker holds it): Row (the default), Thin row, Tile (a stored base that is none of them,
   the removed Column and Narrow column, is repaired to the default on load). Its face is
   `ItemFace` in that base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card
@@ -18118,7 +18118,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   gone.)* **A single item's tile changes its size** (owner, 2026-12-11, WR-60: "the base tile should be able to change its
   size. for example the weather summary is now not able to change its size, this should not be."; the session lead's call
   on WR-60's choice: the tile itself scales, for every single-item kind on the tile base, no weather style of its own): a
-  single item drawn in the tile (Battery, Bluetooth device, Contact, Meeting, the stock's Number, Weather
+  single item drawn in the tile (Battery, Bluetooth device, Contact, the stock's Number, Weather
   summary; `ItemFace.InBase`, `ItemList.Alone`) is no fixed card. Its natural box is its tiles at 110 × 100 (the
   stock's two side by side 220 × 100); in a larger card its tiles share the width alike and each takes the
   whole height (`TileLayout.Alone`); a tile's parts inside the inset scale as one, glyph, value, name and bar together, by

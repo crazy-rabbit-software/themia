@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Services.Office;
@@ -10,36 +11,41 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Items;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Message;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Schedule;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Message;
-using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Schedule;
 
 namespace Themia.Widget.Meetings;
 
 /// <summary>
-/// [S-16960] One meeting on the item base's face (<see cref="ItemFace"/>, [S-16957]): the next one or the one picked, its subject,
-/// when, its place and organiser, Join at its end where it has a join link (owner, 2026-11-23: "the meetings should get a
-/// join button on the right side for example instead of the percent thingy"). It reads the meeting widgets' one feed
-/// (<see cref="MeetingFeed"/> over <see cref="IWidgetHost.Office"/>, on the calendars' 5-minute poll and the accounts' change
-/// event) and redraws every minute. A click on the meeting opens it in its calendar, Join joins it; with no meeting the face
-/// stays, "--" and why (WR-10), and a click on it opens nothing ([S-2041], WR-113). The card lights as the one meeting, for
-/// the same meeting pointed at elsewhere on the view too ([S-4825]).
+/// [S-16960] [S-21900] One meeting on a card of its own: the next one or the one picked, how long until it first, then as the card grows its place,
+/// who with, what comes after it, the day and the meetings that follow (<see cref="MeetingCard"/>, <see cref="MeetingWords"/>). It reads the
+/// meeting widgets' one feed (<see cref="MeetingFeed"/> over <see cref="IWidgetHost.Office"/>, on the calendars' 5-minute poll and the accounts'
+/// change event) and redraws every minute. A click on a meeting opens it in its calendar, Join joins it, the rest of the card opens nothing
+/// ([S-2041], WR-113). A meeting lights for itself alone, for the same one pointed at elsewhere on the view too ([S-4825]).
 /// </summary>
-internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware
+internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetGroundAware, IWidgetTopEdge, IWidgetInset
 {
     private static readonly TimeSpan Poll = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan Minute = TimeSpan.FromMinutes(1);
 
     private readonly IWidgetHost _host;
-    private readonly ItemFace _face;
+    private readonly MeetingFace _face = new();
+    private readonly MeetingThenView _then = new();
+    private readonly DayTrackView _track = new();
+    private readonly TextRuler _ruler = new();
     private readonly MeetingFeed _feed;
-    private readonly OpensLight _opensLight;
     private readonly WidgetLinks _links = new();
-    private LinkCard<EventLink>? _card;
+    private readonly LinkLights<EventLink> _lights;
+    private readonly Dictionary<FrameworkElement, CalendarEvent> _rows = [];
+    private readonly Dictionary<bool, Button> _joins = [];
     private IWidgetSurface? _surface;
     private MeetingConfig _config = new();
     private IDisposable? _poll;
@@ -55,22 +61,39 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         _host = host;
         _feed = new MeetingFeed(() => _config);
         _feed.Changed += Render;
-        _face = new ItemFace(host);
-        _face.List.Opened = _ => OpenMeeting();
-        _face.List.Acted = _ => Join();
-        _face.List.CanOpen = () => _shown is not null && _surface is not { EditMode: true } && !_host.IsPreview;
+        _lights = new LinkLights<EventLink>(_links, LinkTopics.HoveredEvent);
+        _face.Track = _track;
+        _face.Then = _then;
+        _face.ThenAs = _then.As;
+        _face.Item.Tapped += (_, args) => args.Handled = Open(_shown);
+        _then.Made = Hook;
+        _then.Shown = Row;
+        _then.Joined = row => Join(row.Event);
         Children.Add(_face);
+
+        // The view has the whole card already: no top inset for the message to take back.
+        _message.Margin = default;
         Children.Add(_message);
-        // [S-2041] The card lights where a click on it acts (WR-92): with a meeting on it, which the click opens.
-        _opensLight = new OpensLight(this, () => _shown is not null && _surface?.EditMode != true);
     }
 
-    private LinkCard<EventLink> Card => _card ??= new LinkCard<EventLink>(_links, LinkTopics.HoveredEvent, this);
-
-    /// <summary>Refresh, as every calendar widget has.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => [new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => _ = _feed.RefreshAsync(force: true))];
+    /// <summary>Refresh, as every calendar widget has, with the age of what is shown.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions
+        => [new(Glyphs.Refresh, KitFreshness.RefreshLabel(Strings.Current, _feed.Outcomes, _clock()), () => _ = _feed.RefreshAsync(force: true))];
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
+
+    /// <summary>The card's arrangement is of its whole box.</summary>
+    public bool OwnsTopEdge => true;
+
+    /// <summary>[S-20055] What it keeps at its sides it leaves out itself on a transparent card: nothing for the card to take back.</summary>
+    public ContentInset Inset => ContentInset.None;
+
+    /// <summary>Transparent, its texts reach the card's sides.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        _face.Bare = ground == WidgetGround.Transparent;
+        Render();
+    }
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
@@ -79,8 +102,6 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _links.Join(_surface?.Links);
-        Card.Publishes(this);
-        _opensLight.Attach();
         _feed.Start();
         if (_surface is not { IsPreview: true })
         {
@@ -99,7 +120,10 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         _ = _feed.RefreshAsync(force: false);
     }
 
-    public void ApplySize(WidgetArea area) => _face.Size(area);
+    /// <summary>The face lays itself in whatever box it gets.</summary>
+    public void ApplySize(WidgetArea area)
+    {
+    }
 
     public void Detach()
     {
@@ -115,9 +139,8 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         _tick?.Dispose();
         _tick = null;
         _feed.Stop();
-        Card.Release();
+        _lights.Clear();
         _links.Leave();
-        _opensLight.Detach();
     }
 
     private void OnLanguage(Locale locale) => Render();
@@ -127,9 +150,9 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
     private KitStatePanel? _ways;
 
     /// <summary>
-    /// [S-18673] The one rule over the kit's screen for a face that is one item: an account to mend or a load that failed with
-    /// nothing held is the message (its way out the kit's); loading and nothing to show keep the face with why (WR-53, WR-48);
-    /// no account at all is the card's Set up ([S-1862]). True when the message shows.
+    /// [S-18673] The one rule over the kit's screen: an account to mend or a load that failed with nothing held is the message (its way out the
+    /// kit's); loading and nothing to show keep the face with why (WR-53, WR-48); no account at all is the card's Set up ([S-1862]). True when the
+    /// message shows.
     /// </summary>
     private bool Stated(KitScreen screen)
     {
@@ -145,11 +168,11 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
             _message.Hide();
         }
 
-        _face.Visibility = shown ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
+        _face.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
         return shown;
     }
 
-    /// <summary>[S-16960] The meeting picked (else the next) on the face; none: the face with why (WR-10).</summary>
+    /// <summary>[S-16960] The meeting picked (else the next) on the card; none: why (WR-10).</summary>
     private void Render()
     {
         if (!_attached)
@@ -171,36 +194,80 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
             MeetingsSeen.Last = _feed.Events;
         }
 
+        _lights.Clear();
+        _rows.Clear();
         _shown = screen.Kind == KitScreenKind.Items ? MeetingItems.Pick(_feed.Events, _config, now) : null;
-        var item = _shown is { } meeting
-            ? MeetingItems.Item(meeting, _config, now, TimeZoneInfo.Local, locale)
-            : MeetingItems.Nothing(screen.Kind == KitScreenKind.Items ? MeetingsStr.Meeting_None.Text(locale) : screen.Sentence);
-        Card.Key = _shown is { } key ? CalendarShare.Key(key) : null;
-        _face.In(_config);
-        _face.Show(item, new ItemDraw(_config.HiddenParts, ItemShape.Of(MeetingItems.Parts, _config.HiddenParts, action: true)));
+        if (_shown is not { } meeting)
+        {
+            _face.Join = null;
+            ToolTipService.SetToolTip(_face.Item, null);
+            _face.Show(screen.Kind is KitScreenKind.Items or KitScreenKind.Empty ? MeetingWords.Nothing(locale) : MeetingWords.Waiting(screen.Sentence));
+            return;
+        }
+
+        var colours = CalendarRules.ShowColors(_feed.Targets, _config.CalendarColors);
+        string? Colour(CalendarEvent item) => colours
+            ? CalendarRules.ResolveColor(CalendarRules.ColorKey(item.AccountId, item.CalendarId), item.SourceIndex, _config.CalendarColors)
+            : null;
+        var scope = new EventScope(now, TimeZoneInfo.Local, locale, Colour, item => _feed.Labels.GetValueOrDefault(item.AccountId));
+        var events = _feed.Events;
+        var day = CalendarRules.StartDay(meeting, scope.Zone);
+        _track.Show(DayTrack.Of(events, day, DaySpan.Of(events, [day], scope.Zone), now, scope.Zone, Colour), axis: true);
+
+        var then = MeetingWords.Then(meeting, events, scope);
+        _then.Show(then, MeetingsStr.Meeting_Then.Text(locale), MeetingWords.MoreToday(then, scope), _face.Bare);
+        var problems = KitFreshness.Lines(locale, _feed.Outcomes, now);
+        _face.Join = MeetingWords.Joins(meeting, now) ? JoinButton(MeetingWords.Near(meeting, now)) : null;
+        ToolTipService.SetToolTip(_face.Item, string.Join(Environment.NewLine, [MeetingItems.Item(meeting, _config, now, scope.Zone, locale).Tooltip, .. problems]));
+        _lights.Row(_face.Item, CalendarShare.Key(meeting));
+        _face.Show(MeetingWords.Of(meeting, events, _config, scope, JoinSize(), DayTrackView.HeightOf(axis: true), then.Count > 0, problems.Count > 0));
+    }
+
+    private (double Width, double Height) JoinSize()
+        => (Math.Max(CardForms.Of(EventRowLayout.JoinWidth), _ruler.Wide(Str.Schedule_Join.Text(), FamilyType.Caption) + (2 * FamilySpace.S2)), CardForms.Of(EventRowLayout.JoinHeight));
+
+    /// <summary>The Join of its look: a button's style is set once, so the plain one and the one in the accent are two.</summary>
+    private Button JoinButton(bool near) => _joins.TryGetValue(near, out var button) ? button : _joins[near] = ScheduleParts.Join(near, () => Join(_shown));
+
+    /// <summary>A row of the meetings after it: its click opens the meeting it shows then.</summary>
+    private void Hook(FrameworkElement item) => item.Tapped += (_, args) => args.Handled = Open(_rows.GetValueOrDefault(item));
+
+    private void Row(FrameworkElement item, CalendarEvent meeting)
+    {
+        if (_rows.TryGetValue(item, out var held) && CalendarShare.Key(held).Equals(CalendarShare.Key(meeting)))
+        {
+            return;
+        }
+
+        _rows[item] = meeting;
+        ToolTipService.SetToolTip(item, MeetingItems.Item(meeting, _config, _clock(), TimeZoneInfo.Local, Strings.Current).Tooltip);
+        _lights.Row(item, CalendarShare.Key(meeting));
     }
 
     /// <summary>[S-16948] Join: the meeting's link through the host's launcher; a render joins nothing.</summary>
-    private void Join()
+    private void Join(CalendarEvent? meeting)
     {
-        if (!_host.IsPreview && _shown?.JoinUrl is { } link)
+        if (!_host.IsPreview && _surface is not { EditMode: true } && meeting?.JoinUrl is { } link)
         {
             _host.Launcher.OpenMeetingLink(link);
         }
     }
 
-    /// <summary>[S-1268] A click on the meeting opens it in its calendar, as a calendar widget's does.</summary>
-    private void OpenMeeting()
+    /// <summary>[S-1268] A click on a meeting opens it in its calendar, as a calendar widget's does. True when something was opened.</summary>
+    private bool Open(CalendarEvent? meeting)
     {
-        if (_shown is not { } item)
+        if (meeting is null || _host.IsPreview || _surface is { EditMode: true })
         {
-            return;
+            return false;
         }
 
-        ProviderId? provider = _feed.Providers.TryGetValue(item.AccountId, out var known) ? known : null;
-        if (CalendarLinks.Open(item, provider, provider == HostProviders.Microsoft && _host.Launcher.OutlookInstalled) is { } link)
+        ProviderId? provider = _feed.Providers.TryGetValue(meeting.AccountId, out var known) ? known : null;
+        if (CalendarLinks.Open(meeting, provider, provider == HostProviders.Microsoft && _host.Launcher.OutlookInstalled) is not { } link)
         {
-            _host.Launcher.OpenCalendarLink(link);
+            return false;
         }
+
+        _host.Launcher.OpenCalendarLink(link);
+        return true;
     }
 }
