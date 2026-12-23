@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "రీసైకిల్ బిన్ ఎంత నిండి ఉంది, ఖాళీ చేయి బటన్‌తో",
-  "recycleBin.isEmpty": "అంశాలు లేవు",
   "recycleBin.items": {
     "one": "{count} అంశం",
     "other": "{count} అంశాలు"

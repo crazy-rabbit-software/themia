@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "ری سائیکل بن کتنا بھرا ہے، خالی کریں کے ساتھ",
-  "recycleBin.isEmpty": "کوئی آئٹم نہیں",
   "recycleBin.items": {
     "one": "{count} آئٹم",
     "other": "{count} آئٹمز"

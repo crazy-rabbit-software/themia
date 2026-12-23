@@ -12411,7 +12411,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   eight history atoms and the cores); a list's
   lines per row where they are the user's (`IKitRows.OffersLines`), shared only
   among lists, and its density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); the item base a single item is drawn in (`IItemBase`, while its look draws the item: Bluetooth device,
-  Battery, Recycle Bin, Contact, Meeting, Weather summary's Standard, [S-18645]; the stock holds it but offers it in its
+  Battery, Contact, Meeting, Weather summary's Standard, [S-18645]; the stock holds it but offers it in its
   Style picker, [S-18686]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
   shared: the units and formats, which the widgets follow ([S-3590]); how often a source is asked is shared by every widget
   it feeds (`IInterests.Cadence`, one entry a cadence, [S-20660]); a list's own source (a feed, a folder, a task list).
@@ -17998,7 +17998,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   item down, the Grid the tile in whole cells (`ItemBases.Style`, `ItemBases.Of`); the Dense list's two-line row is a
   density, the Row list a kind's own columns (the forecast's days, [S-16942]) and the Table the special case (each part a
   column across every row). An item of a list and the same item alone are one size and one look (WR-19).
-- **[S-18645]** **A single item picks its base.** Every single-item kind (Bluetooth device, Battery, Recycle Bin, Contact,
+- **[S-18645]** **A single item picks its base.** Every single-item kind (Bluetooth device, Battery, Contact,
   Meeting, Weather summary, the stock and the exchange rate; the single metrics in their own Style picker, [S-19400]) holds one shared setting, **Style** ([S-18686]; `IItemBase`, `itemBase`,
   `ItemMenuLines.Base`, the same line on every kind but the stock, whose one Style picker holds it): Row (the default), Thin row, Tile (a stored base that is none of them,
   the removed Column and Narrow column, is repaired to the default on load). Its face is
@@ -18049,7 +18049,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   gone.)* **A single item's tile changes its size** (owner, 2026-12-11, WR-60: "the base tile should be able to change its
   size. for example the weather summary is now not able to change its size, this should not be."; the session lead's call
   on WR-60's choice: the tile itself scales, for every single-item kind on the tile base, no weather style of its own): a
-  single item drawn in the tile (Battery, Bluetooth device, Contact, Meeting, Recycle Bin, the stock's Number, Weather
+  single item drawn in the tile (Battery, Bluetooth device, Contact, Meeting, the stock's Number, Weather
   summary; `ItemFace.InBase`, `ItemList.Alone`) is no fixed card. Its natural box is its tiles at 110 × 100 (the
   stock's two side by side 220 × 100); in a larger card its tiles share the width alike and each takes the
   whole height (`TileLayout.Alone`); a tile's parts inside the inset scale as one, glyph, value, name and bar together, by
@@ -18208,8 +18208,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   draws its value at the largest step that widest fits beside the lead at the tile's one width (`TileLayout.ValueStep`: the
   value's own 16, then 14, then 12, semibold, the unit at the number's size), whatever the value is now: it never changes
   while running, and a grid of one kind's tiles is equal by construction. A value still wider at the smallest step is cut
-  with its ellipsis (`TileLayout.Fits`): the stock's prices and rates over their currency (its usual "418.62 USD" too), a
-  network adapter's rate of four figures ("1023 MB/s") and the Recycle Bin's size of four figures ("1023 MB"); those three
+  with its ellipsis (`TileLayout.Fits`): the stock's prices and rates over their currency (its usual "418.62 USD" too), and a
+  network adapter's rate of four figures ("1023 MB/s"); those two
   kinds draw at the smallest step. The step is chosen in the language's own figures (an estimate, wider than other scripts'
   figures draw, so a percentage in Arabic figures draws smaller than in Latin ones). This replaces the per-tile fit of the value's own text (`TileLayout.ValueSize`, the widget
   audit's, 2026-12-10). Tests `ItemBasesTests.S18649_`, `TileValueTests.S18649_`.

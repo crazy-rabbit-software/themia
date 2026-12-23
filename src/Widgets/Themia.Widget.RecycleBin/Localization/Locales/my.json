@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Recycle Bin မည်မျှ ပြည့်နေသည်၊ ရှင်းရန် ခလုတ်နှင့်",
-  "recycleBin.isEmpty": "အရာ မရှိပါ",
   "recycleBin.items": {
     "other": "{count} ခု"
   },

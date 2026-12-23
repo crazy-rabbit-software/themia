@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Yadda Kwandon Shara ya cika, tare da Wofintar",
-  "recycleBin.isEmpty": "Babu abubuwa",
   "recycleBin.items": {
     "one": "Abu {count}",
     "other": "Abubuwa {count}"

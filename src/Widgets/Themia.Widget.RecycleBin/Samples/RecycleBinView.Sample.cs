@@ -1,17 +1,18 @@
 using Themia.Core.Widgets;
+using Themia.Sdk.Samples;
+using Themia.Widget.RecycleBin;
 
 namespace Themia.App.Widgets;
 
-/// <summary>[S-11850] [S-1917] The bin's sample: a fixed bin (37 items, 1.2 GB), never this PC's.</summary>
+/// <summary>[S-11850] [S-1917] [S-21697] The bin's sample: the sample day's, never this PC's.</summary>
 internal sealed partial class RecycleBinView : IWidgetSample
 {
-    public Task ShowSampleAsync() => ShowBin(new RecycleBinState(37, 1_288_490_189));
+    public Task ShowSampleAsync() => ShowBin(BinSample.State, BinSample.Items());
 
-    /// <summary>Show <paramref name="bin"/> in place of the shell's.</summary>
-    internal Task ShowBin(RecycleBinState bin)
+    /// <summary>Show <paramref name="bin"/> and <paramref name="items"/> in place of the host's (null: not known yet).</summary>
+    internal Task ShowBin(RecycleBinState? bin, IReadOnlyList<RecycleBinItem>? items)
     {
-        RecycleBinState? fixture = bin;
-        _state = () => fixture;
+        _held = (bin, items, SampleDay.Now);
         Render();
         return Task.CompletedTask;
     }

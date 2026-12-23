@@ -1,0 +1,220 @@
+using Themia.Core.Localization;
+using Themia.Core.Widgets;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Xunit;
+
+namespace Themia.Widget.RecycleBin.Tests;
+
+/// <summary>[S-21694] [S-21695] The Recycle Bin's card at every size: which parts, where, how large.</summary>
+public sealed class BinCardTests
+{
+    private const double Bar = 30;
+
+    private static readonly BinWords Full = BinFacts.Words(Locale.En, BinSample.State, BinSample.Items(), Themia.Sdk.Samples.SampleDay.Now);
+
+    private static readonly BinWords Wide = Full with { Value = "1023", Unit = " MB", Count = "9,999 items", Number = "9,999" };
+
+    private static readonly BinWords Empty = BinFacts.Words(Locale.En, new RecycleBinState(0, 0), [], Themia.Sdk.Samples.SampleDay.Now);
+
+    private static readonly BinWords Counting = BinFacts.Words(Locale.En, null, null, Themia.Sdk.Samples.SampleDay.Now);
+
+    public static TheoryData<string> Bins => ["full", "wide", "empty", "counting", "unlisted"];
+
+    private static BinWords Of(string bin) => bin switch
+    {
+        "full" => Full,
+        "wide" => Wide,
+        "empty" => Empty,
+        "counting" => Counting,
+        _ => Full with { Cause = "", Oldest = "", Rows = 0 },
+    };
+
+    /// <summary>About Segoe's own advances.</summary>
+    private static double Ruler(string text, TypeStep step)
+        => Math.Ceiling(text.Sum(c => char.IsDigit(c) ? 0.54 : c is '.' or ',' or ' ' or 'i' or 'l' ? 0.26 : char.IsUpper(c) ? 0.66 : 0.5) * step.FontSize * (step.SemiBold ? 1.04 : 1));
+
+    private static IReadOnlyList<BinPlace> Lay(double width, double height, BinWords words, bool bare = false)
+        => BinCard.Lay(width, height, BinCard.Large(width, height) ? height - Bar : height, words, Ruler, bare);
+
+    private static BinPart[] Parts(double width, double height, BinWords? words = null) => [.. Lay(width, height, words ?? Full).Select(p => p.Part)];
+
+    private static BinPlace Part(double width, double height, BinPart part) => Lay(width, height, Full).Single(p => p.Part == part);
+
+    [Fact]
+    public void S21694_the_small_boxes_say_the_count_the_size_then_the_name_with_it()
+    {
+        Assert.Equal([BinPart.Number], Parts(20, 20));
+        Assert.Equal([BinPart.Figure], Parts(40, 20));
+
+        var strip = Lay(80, 20, Full);
+        Assert.Equal([BinPart.Name, BinPart.Figure], strip.Select(p => p.Part));
+        Assert.Equal("Bin", strip[0].Text);
+        Assert.Equal((5d, 75d), (strip[0].Box.X, strip[1].Box.X + strip[1].Box.Width));
+
+        Assert.Equal([BinPart.Name, BinPart.Figure], Parts(60, 60));
+        Assert.Equal((12d, 28d), (Part(60, 60, BinPart.Name).Box.Y, Part(60, 60, BinPart.Figure).Box.Y));
+        Assert.Equal(12, Part(60, 300, BinPart.Name).Box.Y);
+    }
+
+    [Fact]
+    public void S21694_a_row_has_the_size_at_its_end_the_count_beside_or_under_the_name()
+    {
+        Assert.Equal([BinPart.Name, BinPart.Figure, BinPart.Count], Parts(300, 30));
+        Assert.Equal((12d, 288d), (Part(300, 30, BinPart.Name).Box.X, Part(300, 30, BinPart.Figure).Box.X + Part(300, 30, BinPart.Figure).Box.Width));
+
+        Assert.Equal((12d, 12d, FamilyType.Body), (Part(300, 60, BinPart.Name).Box.X, Part(300, 60, BinPart.Name).Box.Y, Part(300, 60, BinPart.Name).Step));
+        Assert.Equal(32, Part(300, 60, BinPart.Count).Box.Y);
+        Assert.Equal(FamilyType.Title, Part(300, 60, BinPart.Figure).Step);
+        Assert.Equal(FamilyType.BodyStrong, Part(190, 60, BinPart.Figure).Step);
+    }
+
+    [Fact]
+    public void S21694_a_tile_stands_on_the_inset_name_size_count()
+    {
+        Assert.Equal([BinPart.Name, BinPart.Figure, BinPart.Count], Parts(110, 100));
+        Assert.Equal((12d, 28d, 68d), (Part(110, 100, BinPart.Name).Box.Y, Part(110, 100, BinPart.Figure).Box.Y, Part(110, 100, BinPart.Count).Box.Y));
+        Assert.Equal(FamilyType.Big28, Part(110, 100, BinPart.Figure).Step);
+    }
+
+    [Fact]
+    public void S21694_under_the_title_bar_the_block_is_60_and_never_says_the_name()
+    {
+        var card = Lay(200, 100, Full);
+        Assert.Equal([BinPart.Figure, BinPart.Count, BinPart.Line], card.Select(p => p.Part));
+        Assert.Equal((4d, 40d), (card[0].Box.Y, card[2].Box.Y));
+        Assert.Equal("Lisbon offsite is half of it", card[2].Text);
+        Assert.True(card.Max(p => p.Box.Y + p.Box.Height) <= BinCard.Block);
+    }
+
+    [Fact]
+    public void S21695_rows_from_130_high_then_the_oldest_in_the_causes_place()
+    {
+        Assert.DoesNotContain(BinPart.Largest, Parts(300, 129));
+        var card = Lay(300, 130, Full);
+        Assert.Equal("Oldest from", card.Single(p => p.Part == BinPart.Line).Text[..11]);
+        Assert.Equal(new GraphBox(0, 60, 300, 40), card.Single(p => p.Part == BinPart.Largest).Box);
+        Assert.Equal(1, BinCard.Fit(40));
+        Assert.Equal(2, BinCard.Fit(41));
+    }
+
+    [Fact]
+    public void S21695_two_columns_from_600_the_block_beside_them_from_760_in_a_low_card()
+    {
+        Assert.DoesNotContain(BinPart.Last, Parts(599, 400));
+        var wide = Lay(600, 400, Full);
+        Assert.Equal(new GraphBox(0, 90, 300, 280), wide.Single(p => p.Part == BinPart.Largest).Box);
+        Assert.Equal(new GraphBox(300, 90, 300, 280), wide.Single(p => p.Part == BinPart.Last).Box);
+        Assert.Equal((12d, 312d), (wide.Single(p => p.Part == BinPart.LargestHead).Box.X, wide.Single(p => p.Part == BinPart.LastHead).Box.X));
+
+        var low = Lay(800, 200, Full);
+        Assert.Equal(new GraphBox(240, 30, 280, 140), low.Single(p => p.Part == BinPart.Largest).Box);
+        Assert.Equal(new GraphBox(520, 30, 280, 140), low.Single(p => p.Part == BinPart.Last).Box);
+
+        // One item is one list.
+        Assert.DoesNotContain(BinPart.Last, Parts(800, 400, Full with { Rows = 1 }));
+    }
+
+    [Fact]
+    public void S21692_an_empty_bin_is_a_word_in_the_small_forms_and_a_sentence_under_the_title_bar()
+    {
+        Assert.Equal([BinPart.Number], Parts(20, 20, Empty));
+        Assert.Equal(["Recycle Bin", "Empty"], Lay(300, 60, Empty).Select(p => p.Text));
+        Assert.Equal(FamilyType.Body, Lay(300, 60, Empty)[1].Step);
+        Assert.Equal(FamilyType.BodyStrong, Lay(110, 100, Empty)[1].Step);
+        Assert.Equal([BinPart.Message], Parts(300, 200, Empty));
+        Assert.Equal("Counting…", Lay(300, 200, Counting).Single().Text);
+    }
+
+    [Theory]
+    [MemberData(nameof(Bins))]
+    public void S21694_every_part_stands_whole_on_whole_dips_over_no_other_with_equal_sides(string bin)
+    {
+        var words = Of(bin);
+        double[] steps = [.. FamilyType.Sizes];
+        for (var width = 20; width <= 800; width += 5)
+        {
+            for (var height = 20; height <= 800; height += 5)
+            {
+                foreach (var bare in new[] { false, true })
+                {
+                    var room = BinCard.Large(width, height) ? height - Bar : height;
+                    var card = Lay(width, height, words, bare);
+                    Assert.NotEmpty(card);
+                    foreach (var (part, box, text, step, side) in card)
+                    {
+                        var at = $"{part} in {width} x {height}, bare {bare}: {box}";
+                        Assert.True(box.X == Math.Floor(box.X) && box.Y == Math.Floor(box.Y) && box.Width == Math.Floor(box.Width) && box.Height == Math.Floor(box.Height), at);
+                        Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width && box.Y + box.Height <= room, at);
+                        if (part is not (BinPart.Largest or BinPart.Last))
+                        {
+                            Assert.True(steps.Contains(step.FontSize), at);
+                        }
+                    }
+
+                    for (var a = 0; a < card.Count; a++)
+                    {
+                        for (var b = a + 1; b < card.Count; b++)
+                        {
+                            Assert.False(Over(card[a].Box, card[b].Box), $"{card[a].Part} over {card[b].Part} in {width} x {height}");
+                        }
+                    }
+
+                    // The first ink stands as far from its edge as the last does from the other, where a part stands at that end.
+                    if (card.FirstOrDefault(p => p.Side == BinSide.Right) is { Text.Length: > 0 } end)
+                    {
+                        Assert.Equal(card.Min(p => p.Box.X), width - end.Box.X - end.Box.Width);
+                    }
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Bins))]
+    public void S21694_a_larger_card_never_says_less_nor_says_it_smaller(string bin)
+    {
+        var words = Of(bin);
+        var less = new List<string>();
+        for (var width = 20; width <= 800; width += 5)
+        {
+            for (var height = 20; height <= 800; height += 5)
+            {
+                var small = Lay(width, height, words);
+                foreach (var (w, h) in new[] { (width + 5, height), (width, height + 5) })
+                {
+                    var large = Lay(w, h, words);
+                    foreach (var place in small)
+                    {
+                        if (!Says(large, place, BinCard.Large(w, h)))
+                        {
+                            less.Add($"{place.Part} '{place.Text}' of {width} x {height} is gone or smaller in {w} x {h}: {string.Join(", ", large.Select(p => $"{p.Part} {p.Step.FontSize}"))}");
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(less.Count == 0, $"{less.Count}: {string.Join("; ", less.Take(12))}");
+    }
+
+    /// <summary>Whether <paramref name="card"/> says what <paramref name="place"/> does, at least as large.</summary>
+    private static bool Says(IReadOnlyList<BinPlace> card, BinPlace place, bool barred)
+    {
+        bool Has(BinPart part, double size) => card.Any(p => p.Part == part && p.Step.FontSize >= size);
+        var message = card.Any(p => p.Part == BinPart.Message);
+        return message || place.Part switch
+        {
+            // The title bar says the name.
+            BinPart.Name => barred || card.Any(p => p.Part == BinPart.Name && p.Text.Length >= place.Text.Length),
+            BinPart.Number => Has(BinPart.Number, 0) || Has(BinPart.Figure, 0),
+
+            // The largest item stands in the rows itself.
+            BinPart.Line => Has(BinPart.Line, place.Step.FontSize) || Has(BinPart.Largest, 0),
+            _ => Has(place.Part, place.Step.FontSize),
+        };
+    }
+
+    private static bool Over(GraphBox a, GraphBox b)
+        => a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
+}

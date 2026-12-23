@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Geri Dönüşüm Kutusu'nun doluluğu, Boşalt düğmesiyle",
-  "recycleBin.isEmpty": "Öğe yok",
   "recycleBin.items": {
     "one": "{count} öğe",
     "other": "{count} öğe"

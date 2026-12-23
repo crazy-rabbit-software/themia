@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Наскільки заповнений кошик, з кнопкою «Очистити»",
-  "recycleBin.isEmpty": "Немає елементів",
   "recycleBin.items": {
     "one": "{count} елемент",
     "few": "{count} елементи",

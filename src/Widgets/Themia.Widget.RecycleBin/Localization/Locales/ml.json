@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "റീസൈക്കിൾ ബിൻ എത്ര നിറഞ്ഞു, ശൂന്യമാക്കൽ ബട്ടണോടെ",
-  "recycleBin.isEmpty": "ഇനങ്ങളില്ല",
   "recycleBin.items": {
     "one": "{count} ഇനം",
     "other": "{count} ഇനങ്ങൾ"

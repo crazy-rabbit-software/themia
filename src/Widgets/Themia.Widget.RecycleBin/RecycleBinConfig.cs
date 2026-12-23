@@ -1,13 +1,15 @@
+using Themia.Sdk.Bases.Head;
+
 namespace Themia.Core.Model;
 
-/// <summary>[S-4860] Recycle Bin: the item base it is drawn in ([S-18645]).</summary>
-public sealed class RecycleBinConfig : WidgetConfig, Themia.Sdk.Bases.IItemBase
+/// <summary>[S-4860] Recycle Bin: one design, so nothing to choose of its look ([S-21696]); what its title bar remembers.</summary>
+public sealed class RecycleBinConfig : WidgetConfig, IHeaded
 {
-    /// <summary>[S-18649] Its tiles' widest value (WR-51): its size, "1023 MB".</summary>
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Size(locale);
+    /// <summary>[S-20160] [S-20290] [S-20299] Where its title bar stands, whether and how it rolls up, the user's name for it.</summary>
+    public HeadConfig Head { get; set; } = new();
 
-    /// <summary>[S-18645] The item base its item is drawn in.</summary>
-    public Themia.Sdk.Bases.ItemBase Base { get; set; }
+    /// <summary>[S-20160] The title bar repaired.</summary>
+    public override IReadOnlyList<string> Repair() => [.. RollUps.Repair(this, "recycleBin")];
 
-    public override WidgetConfig Clone() => new RecycleBinConfig { Base = Base };
+    public override WidgetConfig Clone() => new RecycleBinConfig { Head = Head.Clone() };
 }

@@ -42,10 +42,10 @@ public sealed class SharedSettingsTests
         ["listDensity"] = ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fileQuery", "folder", "habitTracker", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
         // [S-18645] The single items on the item bases.
         // [S-20293] Every kind with a head; how it rolls up is the fence's by default, the others hold it once it is on.
-        ["headPlace"] = ["airQuality", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "recentFiles", "rss", "scratchpad", "screenTimeApps", "stock", "tasks", "topProcesses", "weatherForecast"],
-        ["headRollUp"] = ["airQuality", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "recentFiles", "rss", "scratchpad", "screenTimeApps", "stock", "tasks", "topProcesses", "weatherForecast"],
+        ["headPlace"] = ["airQuality", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTimeApps", "stock", "tasks", "topProcesses", "weatherForecast"],
+        ["headRollUp"] = ["airQuality", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTimeApps", "stock", "tasks", "topProcesses", "weatherForecast"],
         ["headPeek"] = ["fence"],
-        ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "recycleBin", "weatherNow"],
+        ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "weatherNow"],
         ["hideWhenIdle"] = ["music"],
         // [S-20660] What each cadence feeds; contacts and exchange rates are asked at fixed intervals.
         ["refresh/weather"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airPollen", "airQuality", "airRagweed", "airUv", "rainNextHour", "weatherCloudCover", "weatherFeelsLike", "weatherForecast", "weatherGusts", "weatherHighLow", "weatherHumidity", "weatherNow", "weatherPrecipitation", "weatherPressure", "weatherSunrise", "weatherSunset", "weatherTemperature", "weatherUv", "weatherWind"],
@@ -287,7 +287,7 @@ public sealed class SharedSettingsTests
     public void S2379_the_item_base_is_the_style_tabs_for_one_kind_and_shared_for_several_kinds()
     {
         var view = ViewState.Create("v");
-        view.AddRange([Widget("battery", "b1"), Widget("battery", "b2"), Widget("recycleBin", "bin"), Widget("clock", "c1"), Widget("clock", "c2")]);
+        view.AddRange([Widget("battery", "b1"), Widget("battery", "b2"), Widget("contact", "bin"), Widget("clock", "c1"), Widget("clock", "c2")]);
         ((Themia.Sdk.Bases.IItemBase)view.Find("b2")!.Config).Base = Themia.Sdk.Bases.ItemBase.Tile;
         var state = new AppState { Views = [view] };
 
