@@ -17310,6 +17310,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
   (`HeadFrame.Block`): an answer that is none of its items (the bin's size), under the title bar, never scrolled, while one item stands whole
   under it (`HeadLayout.Block`). It stands beside the frame's body: the body's rows are the kind's own (the file lists' path, titles and items).
   Check `--check list-draw` (a folder's rows end on the card's foot).
+- **[S-22480]** **A phrase of several parts** (`HeadPhrase.Of`, an `ItemFact`): "1 late · 1 today", each part in its own role, so only the part that is
+  wrong is coloured; the separator is always quiet, a part that is nothing is left out with it, and all parts stand or none ([S-21603]). A plain
+  text is one quiet run (`ItemFact.Of`). Test `ListItemTests.S22480_`.
 - **[S-21604]** **A cell of a Grid or a Horizontal list** (`ItemRows.Cell`): the desktop icon's cell, its picture 32, 32 and 48, never more. Below: the
   name in Caption (Body in Large) on up to two lines, then a figure or facts as its size has room. Beside: the name with one, two or four facts.
   A fact that stands whole goes before one that would be cut.
