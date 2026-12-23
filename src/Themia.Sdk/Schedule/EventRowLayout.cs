@@ -109,7 +109,7 @@ public static class EventRowLayout
         var side = CardForms.Side(bare);
         if (width < TimesFrom)
         {
-            return Narrow(row, width, height, side);
+            return Narrow(row, width, height, side, wide);
         }
 
         return row.AllDay ? Whole(row, width, height, times, side, bare, wide) : Timed(row, width, height, times, side, bare, join, wide);
@@ -332,30 +332,37 @@ public static class EventRowLayout
     {
         var step = height < Compact ? FamilyType.Caption : FamilyType.Body;
         var line = Math.Ceiling(step.LineHeight);
-        var top = CardForms.Middle(height, line);
         var texts = new List<EventText>();
-        var timed = width >= JoinFrom;
+        var timed = width >= JoinFrom || height >= Compact;
         var word = Str.Schedule_AllDay.Text();
         if (timed && wide(word, FamilyType.Caption) <= times + BarBefore)
         {
             texts.Add(Plain(EventPart.Start, new GraphBox(side, CardForms.Middle(height, Caption), times + BarBefore, Caption), FamilyType.Caption, word, Second(row)));
         }
 
-        // In a list its text starts where every item's does; the small quiet line under a picture starts at the inset on a narrow card.
-        var column = timed || height >= Compact;
-        var bar = column ? side + times + BarBefore : side;
-        var x = column ? TextStart(times, bare) : side + BarWide + BarAfter;
-        texts.Add(Plain(EventPart.Name, new GraphBox(x, top, Math.Max(0, width - side - x), line), step, row.Name, Second(row), struck: row.Declined));
+        // In a list its text starts where every item's does; the small quiet line under a picture stands at the inset on a narrow card.
+        var bar = timed ? side + times + BarBefore : side;
+        var x = timed ? TextStart(times, bare) : side + BarWide + BarAfter;
+
+        // It has no place to say, so a long name takes the second line too.
+        var room = Math.Max(0, width - side - x);
+        var lines = height >= 2 * line && wide(row.Name, step) > room ? 2 : 1;
+        texts.Add(Plain(EventPart.Name, new GraphBox(x, CardForms.Middle(height, lines * line), room, lines * line), step, row.Name, Second(row), lines: lines, struck: row.Declined));
         var tall = height < Compact ? height - CardForms.Of(6) : CardForms.Of(16);
         return new EventRowFit(texts, new GraphBox(bar, CardForms.Middle(height, tall), BarWide, tall), default);
     }
 
     /// <summary>A column under 180 wide: the colour bar at the inset, the time over the name; a row of one line the name alone.</summary>
-    private static EventRowFit Narrow(EventRow row, double width, double height, double side)
+    private static EventRowFit Narrow(EventRow row, double width, double height, double side, Func<string, TypeStep, double> wide)
     {
         var x = side + BarWide + BarAfter;
         var room = Math.Max(0, width - side - x);
-        var when = row.AllDay || height < Dense ? string.Empty : row.Soon.Length > 0 ? row.Soon : row.End.Length > 0 ? $"{row.Start}–{row.End}" : row.Start;
+
+        // A time is never cut: how long until, else the range, else the start, else the name alone.
+        var soon = row.Soon.Length > 0 && wide(row.Soon, CaptionStrong) <= room;
+        var when = row.AllDay || height < Dense ? string.Empty
+            : soon ? row.Soon
+            : First(row.End.Length > 0 ? [$"{row.Start}–{row.End}", row.Start] : [row.Start], room, wide);
         var texts = new List<EventText>();
         if (when.Length == 0)
         {
@@ -367,7 +374,7 @@ public static class EventRowLayout
         {
             var lines = Math.Clamp((int)Math.Floor((height - Caption - CardForms.Of(4)) / Caption), 1, 3);
             var top = CardForms.Middle(height, (1 + lines) * Caption);
-            texts.Add(row.Soon.Length > 0
+            texts.Add(soon
                 ? new EventText(EventPart.Facts, new GraphBox(x, top, room, Caption), FamilyType.Caption, [new EventPiece(when, ColourRole.TextPrimary, Strong: true)])
                 : Plain(EventPart.Start, new GraphBox(x, top, room, Caption), FamilyType.Caption, when, Second(row)));
             texts.Add(Plain(EventPart.Name, new GraphBox(x, top + Caption, room, lines * Caption), row.Next ? CaptionStrong : FamilyType.Caption, row.Name, Main(row), lines: lines, struck: row.Declined));

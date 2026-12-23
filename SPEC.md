@@ -6672,7 +6672,8 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
 - **[S-21872]** **Where a row's facts stand** (`EventRowLayout`, `EventRowView`): 12, the time column, the calendar's colour 2 wide, the text, 12. 30
   high one line, 40 also the end and where, 60 also the length and who. The state never changes the height. From 260 wide Join in a row of 60,
   from 360 in every row with the length at the right; from 600 the place in a column of its own; under 260 a row of 60 folds a long name;
-  under 180 the time stands over the name.
+  under 180 the time stands over the name: its range where it fits, else its start, never cut. An entry of whole days says "all day" in the time
+  column and folds a long name where its row has two lines.
 - **[S-21873]** **The time column** is one width in every row: 40, on the 12-hour clock 60, more only where the language's times need it.
 - **[S-21874]** **Join** is 24 high and plain; it takes the accent from 5 minutes before the start until the end.
 
