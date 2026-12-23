@@ -720,7 +720,7 @@ internal static class WidgetRender
 
         foreach (var element in VisualTreeHelper.FindElementsInHostCoordinates(host, card))
         {
-            if (PointerPreview.Show(element, pressed))
+            if (PointerPreview.Show(element, pressed, host))
             {
                 return;
             }

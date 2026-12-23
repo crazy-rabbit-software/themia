@@ -222,6 +222,28 @@ public sealed class ItemBaseTests
         }
     }
 
+    [Theory]
+    [InlineData(ItemStyle.List, 60)]
+    [InlineData(ItemStyle.ColumnList, 30)]
+    public void S20520_in_a_card_taller_than_its_item_only_the_item_is_pointed_at(ItemStyle style, double foot)
+    {
+        // WR-13, WR-153: a contact in a 300 x 200 card lit all of it, though the person is its top 60.
+        var lay = Lay(style, 1, 300, 200, shape: ItemShape.Device);
+        Assert.Equal(foot, lay.Foot);
+        Assert.True(ItemPointer.On(0, lay.Foot));
+        Assert.True(ItemPointer.On(foot - 1, lay.Foot));
+        Assert.False(ItemPointer.On(foot, lay.Foot));
+        Assert.False(ItemPointer.On(140, lay.Foot));
+    }
+
+    [Fact]
+    public void S20520_two_items_a_card_lights_as_one_end_at_the_second_and_a_face_that_is_no_item_is_the_whole_card()
+    {
+        Assert.Equal(120, Lay(ItemStyle.List, 2, 300, 300, shape: ItemShape.Device).Foot);
+        Assert.Null(Lay(ItemStyle.List, 0, 300, 200, shape: ItemShape.Device).Foot);
+        Assert.True(ItemPointer.On(199, null));
+    }
+
     [Fact]
     public void S16955_a_scrolled_list_starts_at_its_first_line_whole_and_never_past_its_last()
     {

@@ -53,7 +53,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     private readonly MetricKind _kind;
     private readonly KitStatus _status;
 
-    /// <summary>[S-14705] The card's one item, edge to edge: what lights under the pointer, the base's face inside it.</summary>
+    /// <summary>[S-14705] The card's one item, edge to edge ([S-20520] a row its own height): what lights under the pointer, the base's face inside it.</summary>
     private readonly Border _item = new();
     private readonly ItemLight _light;
 
@@ -82,6 +82,8 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         _kind = kind ?? throw new ArgumentNullException(nameof(kind));
         _status = new KitStatus(host);
         _light = new ItemLight(_item);
+        SizeChanged += (_, _) => Round();
+        _item.SizeChanged += (_, _) => Round();
         Children.Add(_item);
         Children.Add(_fault);
         _status.Place(this);
@@ -174,7 +176,17 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     }
 
     /// <summary>[S-11883] The hover fill reaches the card's edges: it takes the card's corners.</summary>
-    public void ApplyCorners(CornerRadius corners) => _item.CornerRadius = corners;
+    public void ApplyCorners(CornerRadius corners)
+    {
+        _corners = corners;
+        Round();
+    }
+
+    private CornerRadius _corners;
+
+    /// <summary>[S-20520] The item's foot takes the card's corners only where it is the card's foot.</summary>
+    private void Round()
+        => _item.CornerRadius = _item.ActualHeight < ActualHeight - LayoutMath.Tolerance ? new CornerRadius(_corners.TopLeft, _corners.TopRight, 0, 0) : _corners;
 
     /// <summary>[S-14707] Enter opens the source while the card has the keyboard; nothing else is the metric's.</summary>
     public bool HandleKey(WidgetKey key) => key == WidgetKey.Enter && Open();
@@ -290,6 +302,9 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         }
 
         _built = style;
+
+        // [S-20520] A row is as tall as it is, at the card's top: the item is its box, never the room under it in a taller card.
+        _item.VerticalAlignment = style is MetricStyle.Row or MetricStyle.ThinRow ? VerticalAlignment.Top : VerticalAlignment.Stretch;
         if (MetricRules.GraphAt(style) is { } at)
         {
             _face = null;

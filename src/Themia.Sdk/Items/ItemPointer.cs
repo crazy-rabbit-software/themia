@@ -22,4 +22,11 @@ public static class ItemPointer
     /// on it <paramref name="acts"/>; at rest where it does not.
     /// </summary>
     public static ItemState Under(bool acts, bool pressed) => !acts ? ItemState.Rest : pressed ? ItemState.Pressed : ItemState.Hover;
+
+    /// <summary>
+    /// [S-20520] Whether a point <paramref name="y"/> down a card that is one item is on that item: over its
+    /// <paramref name="foot"/>. The room a taller card leaves under it (WR-153) is no part of it (WR-13), so nothing there
+    /// lights or opens. Null: the card's face is the item, the whole card.
+    /// </summary>
+    public static bool On(double y, double? foot) => foot is not { } end || y < end;
 }

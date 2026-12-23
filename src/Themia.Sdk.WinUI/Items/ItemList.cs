@@ -545,6 +545,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
     }
 
+    /// <summary>
+    /// [S-20520] Where the item its card lights as (<see cref="LightsItems"/> off) ends, in this list's DIPs
+    /// (<see cref="CardItem"/>); null for a list whose items light themselves, or one in a state.
+    /// </summary>
+    internal double? CardFoot => LightsItems || _state is not null ? null : _lay.Foot;
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : ItemLayout.NaturalWidth;
@@ -571,7 +577,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
 
         _titles.Measure(new Size(width, lay.Header));
-        return new Size(width, height);
+
+        // [S-20520] The item a card is asks for its own height alone: a face that stands at the card's top is the item's box.
+        return new Size(width, !LightsItems && _state is null && lay.Foot is { } foot ? Math.Min(height, foot) : height);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -896,7 +904,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     private void OnPressed(object sender, PointerRoutedEventArgs args)
     {
-        if (sender is ItemView view && ActsNow)
+        if (sender is ItemView view && LightsItems && ActsNow)
         {
             _pressed = view;
             ItemFill.Paint(view, ItemRole.Row, ItemState.Pressed);

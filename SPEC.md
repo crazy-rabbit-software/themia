@@ -7195,6 +7195,14 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
 - **[S-15748]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the bar rows' look is gone; the item's value standing in its column is [S-17190]'s.)*
 - **[S-15752]** *(Retired 2026-12-08 with the Number look, [S-17190]: a reading is the item, of fixed sizes.)* **A
   meter's number scales down whole**: the Number look's glyph, figures and unit were one block scaled down together.
+- **[S-20520]** **In a card taller than its item, the item alone is lit and clicked** (WR-13: "Hover lights exactly the item under the
+  pointer, edge to edge"; WR-92, WR-113). A card of one item may be left taller than it (WR-153, [S-20191]); the room under the
+  item is the card's: the pointer there lights nothing and points at nothing on the view, a click there opens nothing and
+  switches nothing, and a press there still moves the card. One answer says where the item ends, read from the item list as it is
+  laid (`CardItem`, `ItemLay.Foot`, `ItemPointer.On`), for the card's fill (hover, pressed, a view link), `OpensLight`, `LinkCard`, the
+  card's open, the thin rows of the toggles and power buttons and the pointer renders; a single metric's row is its own height
+  (`MetricView`). Two items a card lights as one (a network's download and upload) end at the second. A tile, a gauge, a graph,
+  a picture and a message fill the card and are lit as before. Before, a contact in 300 x 200 lit all 200. Tests `ItemBaseTests.S20520_`.
 - **[S-15754]** **The whole view is the item that lights** ([S-15745]; WR-3, WR-13): `OpensLight` gives a view with no
   fill the clear one, so the pointer anywhere on it (not only over its centred block) lights the card; the disk and the
   drive had lit nothing at 172 × 130, 172 × 200 and 200 × 200 with the pointer over the card above their block.

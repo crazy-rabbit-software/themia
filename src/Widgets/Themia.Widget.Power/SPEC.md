@@ -26,8 +26,8 @@ from the host's table, the kind's name and its Action line). Tests: `Tests/Power
 - **[S-17403]** **The Thin row style.** (Design-system round, 2026-12-16; WR-22, WR-25.) A third style, **Thin row** (`thin`),
   is one item of the thin row base (`PowerButtonFace`), 30 tall: the action's glyph, its name and the why line
   ([S-1913]..[S-1915]) after it, glyph and line critical while armed or failed, all disabled and muted where the machine
-  cannot. Its least is the glyph alone, the words cut and then gone ([S-18656]). The whole card is the button and arming is
-  unchanged; the card lights as the one item under the pointer. No row item style: a 60-tall row with the name alone reads
+  cannot. Its least is the glyph alone, the words cut and then gone ([S-18656]). The row is the button (the room under it in a taller card is not, root
+  [S-20520]) and arming is unchanged; the card lights as the one item under the pointer. No row item style: a 60-tall row with the name alone reads
   empty and its title moves up when the why line comes. Tile and Round stay the button ([S-18657], [S-17152]). Tests
   `PowerTests.S17403_`.
 

@@ -10,8 +10,9 @@ namespace Themia.App.Widgets;
 /// pointer, its pressed fill pressed (WR-13, owner 2026-11-19: "when hovering over a widget it also does not show the hover
 /// effect"; WR-12: only the fill changes), through <see cref="LinkLook.Opens"/>; registered for the renders' <c>--hover</c>
 /// and <c>--pressed</c> (<see cref="PointerPreview"/>). It lights only while <c>lights</c> says the card opens something
-/// now and is not in edit mode (where the press selects it). Four events, as a row's hover, and the press seen even when a
-/// part took it. [S-18721] A view whose own picture covers the card's light (now playing's Full art) hands in where the light
+/// now and is not in edit mode (where the press selects it). The events of a row's hover, the pointer's moves, and the press seen even when a
+/// part took it. [S-20520] In a card taller than its item only the item is lit, and only the pointer on it lights it
+/// (<see cref="CardItem"/>). [S-18721] A view whose own picture covers the card's light (now playing's Full art) hands in where the light
 /// is painted instead (<c>paint</c>: the picture base's foot item, <c>PictureView.LightItem</c>).
 /// </summary>
 public sealed class OpensLight
@@ -40,7 +41,13 @@ public sealed class OpensLight
         {
             panel.Background = Themia.Sdk.WinUI.Kit.Family.Brush(Themia.Sdk.Kit.ColourRole.Clear);
         }
-        _pressed = (_, _) => Paint(ItemState.Pressed);
+        _pressed = (_, args) =>
+        {
+            if (CardItem.Holds(_view, args))
+            {
+                Paint(ItemState.Pressed);
+            }
+        };
         _released = (_, _) => Paint(_pointed ? ItemState.Hover : ItemState.Rest);
     }
 
@@ -53,13 +60,14 @@ public sealed class OpensLight
         }
 
         _attached = true;
-        _view.PointerEntered += OnEntered;
+        _view.PointerEntered += OnPointed;
+        _view.PointerMoved += OnPointed;
         _view.PointerExited += OnGone;
         _view.PointerCaptureLost += OnGone;
         _view.PointerCanceled += OnGone;
         _view.AddHandler(UIElement.PointerPressedEvent, _pressed, handledEventsToo: true);
         _view.AddHandler(UIElement.PointerReleasedEvent, _released, handledEventsToo: true);
-        PointerPreview.Register(_view, pressed => Paint(pressed ? ItemState.Pressed : ItemState.Hover));
+        PointerPreview.Register(_view, pressed => Paint(pressed ? ItemState.Pressed : ItemState.Hover), at => CardItem.Holds(_view, at));
     }
 
     /// <summary>Let go of the pointer and of the light (the view's Detach).</summary>
@@ -71,7 +79,8 @@ public sealed class OpensLight
         }
 
         _attached = false;
-        _view.PointerEntered -= OnEntered;
+        _view.PointerEntered -= OnPointed;
+        _view.PointerMoved -= OnPointed;
         _view.PointerExited -= OnGone;
         _view.PointerCaptureLost -= OnGone;
         _view.PointerCanceled -= OnGone;
@@ -82,10 +91,15 @@ public sealed class OpensLight
         Paint(ItemState.Rest);
     }
 
-    private void OnEntered(object sender, PointerRoutedEventArgs args)
+    /// <summary>The pointer came onto the item, or left it for the room under it.</summary>
+    private void OnPointed(object sender, PointerRoutedEventArgs args)
     {
-        _pointed = true;
-        Paint(ItemState.Hover);
+        var on = CardItem.Holds(_view, args);
+        if (on != _pointed)
+        {
+            _pointed = on;
+            Paint(on ? ItemState.Hover : ItemState.Rest);
+        }
     }
 
     private void OnGone(object sender, PointerRoutedEventArgs args)
