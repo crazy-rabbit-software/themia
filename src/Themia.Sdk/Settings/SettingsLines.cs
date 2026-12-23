@@ -5,7 +5,8 @@ namespace Themia.Core.Settings;
 
 /// <summary>
 /// [S-3581] A picture a line of the settings menu shows in its icon column instead of a glyph: the
-/// app's own mark and the studio's, drawn by the app from the files beside <c>Themia.exe</c>.
+/// app's own mark and the studio's, drawn by the app from the files beside <c>Themia.exe</c>, and the logos of the
+/// services an account is with, drawn from their shapes ([S-20650], <see cref="BrandLogos"/>).
 /// </summary>
 public enum MenuPicture
 {
@@ -14,6 +15,12 @@ public enum MenuPicture
 
     /// <summary><c>Assets/lometics.svg</c>, the studio's mark.</summary>
     Lometics,
+
+    /// <summary>[S-20650] Microsoft's four squares.</summary>
+    MicrosoftLogo,
+
+    /// <summary>[S-20650] Google's G.</summary>
+    GoogleLogo,
 }
 
 /// <summary>

@@ -2635,7 +2635,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   sample world gone as edit mode ends ([S-2364]). Tests `AppearanceBentoTests.S2311_`,
   `AppearanceBentoKindsTests.S2311_`.
 - **[S-2312]** **Accounts** (Karpo's Accounts page, `Karpo.Core/OptionAccountRows.cs` `Page`): under **Your accounts**
-  every account a card (its provider's icon, or the warning while it needs signing in again; its name; its address
+  every account a card (its provider's logo or glyph, [S-20650], or the warning while it needs signing in again; its name; its address
   and provider under it, its provider alone where its name is its address; at its end what it holds
   ("1,240 messages · 386 events") or Sign in again; **Sign out** its icon button, asked first in place in its card,
   [S-2351]). Opened: what holds
@@ -2643,6 +2643,13 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   Nickname, how a sign-out went. "No account yet" where there is none. Under **Add an account** each way in a card
   named for its provider or server, its kinds under its name ("Mail, Calendar, Contacts, Tasks"), opening on the browser's
   sign-in or the form's fields ([S-20337]). Nothing is a page of its own.
+- **[S-20650]** **An account shows its service's own logo** (owner, 2026-12-23, WR-167: "for the microsoft account or also other account
+  types add the microsoft logo"; read as: every account type its provider's own logo wherever it shows an icon): on its card under
+  Your accounts and on the card that adds one. A provider states its logo (`IProviderModule.Logo`, a `MenuPicture`): **Microsoft**'s
+  four squares, **Google**'s G. A type that is a protocol and no brand (IMAP, CalDAV, CardDAV) keeps its glyph; an account that needs
+  signing in again keeps the warning in the logo's place. The shapes and their colours stand in one place (`BrandLogos`), the
+  brands' own on light and dark, never theme tokens; drawn as vectors in the icon's slot (`MenuPictures`), so sharp at every scale
+  and no row moves. Tests `SettingsMenuTests.S20650_`.
 - **[S-2313]** **Views** (Karpo's Layouts, `LayoutsRows`): under **Your views** every view in the user's order a card:
   its mark in its colour, its name, under it where it is shown ("Shown on this display, LG HDR WQHD"; "Not shown on a
   display") and its widgets; at its head's end **Show on this display** ([S-20334]), **Duplicate view** ([S-900]) and **Delete view** (Delete; asked first

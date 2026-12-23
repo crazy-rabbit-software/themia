@@ -125,6 +125,9 @@ public static partial class SettingsMenu
         return new SettingsSubmenu(key, account.Label, account.NeedsSignIn ? Glyphs.Warning : ProviderGlyph(account.Provider), lines)
         {
             Card = true,
+
+            // [S-20650] The service's own logo; a warning stands in its place while the account needs signing in again.
+            Picture = account.NeedsSignIn ? null : ProviderCatalog.Of(account.Provider).Logo,
             Caption = string.Equals(account.Label, account.Address, StringComparison.Ordinal)
                 ? provider
                 : Str.Shell_Accounts_Detail.Format(("address", account.Address), ("provider", provider)),
@@ -235,7 +238,7 @@ public static partial class SettingsMenu
         }
 
         // [S-3729] A token's section opens in the card.
-        return new SettingsSubmenu(row, provider.Label.Text(), ProviderGlyph(provider.Id), ways) { Card = true, Inline = true, Caption = Brings(provider.Id) };
+        return new SettingsSubmenu(row, provider.Label.Text(), ProviderGlyph(provider.Id), ways) { Card = true, Inline = true, Picture = provider.Logo, Caption = Brings(provider.Id) };
     }
 
     /// <summary>
@@ -443,7 +446,7 @@ public static partial class SettingsMenu
         _ => Glyphs.Task,
     };
 
-    /// <summary>A provider's glyph: Microsoft's cloud, Google's globe, a server's kind.</summary>
+    /// <summary>A provider's glyph where it shows no logo ([S-20650]): a server's kind; the cloud and the globe for a service.</summary>
     public static string ProviderGlyph(ProviderId provider) => provider switch
     {
         var pid when pid == HostProviders.Microsoft => Glyphs.Cloud,

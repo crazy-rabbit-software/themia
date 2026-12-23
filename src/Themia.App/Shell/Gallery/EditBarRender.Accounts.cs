@@ -131,6 +131,7 @@ internal static partial class EditBarRender
             new(MicrosoftId, HostProviders.Microsoft, "alex@contoso.com", "Alex Wilber", null, null, null) { Off = HostFeatures.Tasks },
             new(ImapId, HostProviders.Imap, "alex@fabrikam.example", "alex@fabrikam.example", "Fabrikam mail", null,
                 Str.Shell_Accounts_MailPasswordRefused.Text()),
+            new("render-google", HostProviders.Google, "alex@northwind.example", "Alex at Northwind", null, null, null),
             new(DavId, HostProviders.CalDav, "alex@fabrikam.example", "alex@fabrikam.example", null, "https://dav.fabrikam.example/calendars/alex/home/", null),
         ];
 

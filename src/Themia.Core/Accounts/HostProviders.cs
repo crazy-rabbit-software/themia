@@ -1,5 +1,6 @@
 using Themia.Core.Accounts;
 using Themia.Core.Localization;
+using Themia.Core.Settings;
 using Themia.Sdk;
 using Themia.Sdk.Services;
 
@@ -18,6 +19,8 @@ public sealed class MicrosoftProvider : IProviderModule
 
     public LocalText Label { get; } = LocalText.Fixed("Microsoft");
 
+    public MenuPicture? Logo => MenuPicture.MicrosoftLogo;
+
     public FeatureSet Features => HostProviders.Office;
 
     public AccountAuth Auth => AccountAuth.OAuthRefresh;
@@ -35,6 +38,8 @@ public sealed class GoogleProvider : IProviderModule
     public ProviderId Id => HostProviders.Google;
 
     public LocalText Label { get; } = LocalText.Fixed("Google");
+
+    public MenuPicture? Logo => MenuPicture.GoogleLogo;
 
     public FeatureSet Features => HostProviders.Office;
 
