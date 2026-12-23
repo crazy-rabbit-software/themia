@@ -397,6 +397,7 @@ internal static class ShellLauncher
             using var process = Process.Start(new ProcessStartInfo
             {
                 FileName = value,
+                WorkingDirectory = LaunchTargets.StartFolder(value),
                 UseShellExecute = true,
             });
 

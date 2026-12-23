@@ -336,7 +336,7 @@ internal static unsafe partial class ShellFileOps
         try
         {
             // using: ShellExecute returns a process handle even when nothing waits on it.
-            using var process = Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
+            using var process = Process.Start(new ProcessStartInfo { FileName = path, WorkingDirectory = LaunchTargets.StartFolder(path), UseShellExecute = true });
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
         {

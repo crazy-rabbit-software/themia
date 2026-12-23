@@ -398,4 +398,18 @@ public class LaunchTargetTests
     [InlineData(null, null)]
     public void S1402_issue_189_a_start_menu_items_parsing_name_gives_its_apps_folder_target(string? parsing, string? expected)
         => Assert.Equal(expected, LaunchTargets.AppsFolderTarget(parsing));
+
+    [Theory]
+    [InlineData(@"C:\Tools\DeepSeek\DeepSeek.exe", @"C:\Tools\DeepSeek")]
+    [InlineData(@"C:\Users\Ann\Desktop\Game.lnk", @"C:\Users\Ann\Desktop")]
+    [InlineData(@"\\nas\share\setup.exe", @"\\nas\share")]
+    [InlineData(@"C:\setup.exe", @"C:\")]
+    [InlineData(@"C:\", "")]
+    [InlineData("https://example.com/a", "")]
+    [InlineData("shell:RecycleBinFolder", "")]
+    [InlineData("ms-settings:display", "")]
+    [InlineData("mailto:ann@example.com", "")]
+    [InlineData("", "")]
+    public void S6913_issue_206_a_program_starts_in_its_own_folder_as_from_explorer(string target, string expected)
+        => Assert.Equal(expected, LaunchTargets.StartFolder(target));
 }
