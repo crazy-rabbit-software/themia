@@ -11,6 +11,13 @@ internal static class ConfigJson
 {
     public static WidgetConfig Read(string widgetKind, string configJson)
     {
+        var state = Parse(widgetKind, configJson).State ?? throw new InvalidOperationException("the state did not parse");
+        return state.Views[0].Find("w")!.Config;
+    }
+
+    /// <summary>The same state file whole, with what its load repaired; the widget is <c>w</c>.</summary>
+    public static ParseResult Parse(string widgetKind, string configJson)
+    {
         var json = $$"""
             {
               "schemaVersion": 4,
@@ -22,7 +29,6 @@ internal static class ConfigJson
             }
             """;
 
-        var state = StateDocument.Parse(json).State ?? throw new InvalidOperationException("the state did not parse");
-        return state.Views[0].Find("w")!.Config;
+        return StateDocument.Parse(json);
     }
 }
