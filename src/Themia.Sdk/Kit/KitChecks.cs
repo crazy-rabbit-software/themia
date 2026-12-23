@@ -52,7 +52,7 @@ public static class KitChecks
             : adds ? ItemSize.RowsAboveOf(Math.Max(0, area.Height), natural, area.Grid())
             : ItemSize.RowsOf(Math.Max(0, area.Height), natural, area.Grid());
         var columns = KitPlanner.ColumnsOf(area, spec, sized);
-        return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, rowLines, true, (rowLines >= 2 || sized.Density == Items.ItemDensity.Compact) && Has(KitShow.Subtitle), false, Has(KitShow.When), HeadingHeight: reach.Pitch)
+        return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, rowLines, true, (rowLines >= 2 || sized.Density == Items.ItemDensity.Compact) && Has(KitShow.Subtitle), false, Has(KitShow.When), HeadingHeight: KitPlanner.Heading(area))
         {
             AddRow = adds,
             Headings = true,

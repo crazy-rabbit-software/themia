@@ -45,8 +45,8 @@ public sealed class FixedItemKindsTests
 
         Assert.Equal(4, plan.Reach.Shown);
         Assert.Equal(30, plan.RowHeight, 9);
-        Assert.All(Enumerable.Range(0, 4), i => Assert.Equal(30, plan.RowAt(i), 9));
-        Assert.Equal(90, plan.LineStart(3), 9);
+        Assert.All(Enumerable.Range(0, 4), i => Assert.Equal(30, new KitHeights(plan, new bool[4]).Height(i), 9));
+        Assert.Equal(90, new KitHeights(plan, new bool[4]).Start(3), 9);
     }
 
     [Fact]

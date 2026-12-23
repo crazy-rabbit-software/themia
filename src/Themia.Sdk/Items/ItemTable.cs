@@ -17,12 +17,25 @@ public readonly record struct ItemColumn(ItemPart Part, double X, double Width, 
 /// cell that holds it where it is none of the parts themselves (<see cref="Item.Cells"/>), its column's title where it is not the part's
 /// name, and whether it stands at the column's right (a number, a date, a phone number).
 /// </summary>
-public sealed record ItemField(ItemPart Part, int Cell = -1, string? Title = null, bool Right = false);
+public sealed record ItemField(ItemPart Part, int Cell = -1, string? Title = null, bool Right = false)
+{
+    /// <summary>
+    /// [S-21614] The width it stands from where it may be cut (a mail's subject 120, its first words 160): it takes the spare room before the gaps
+    /// share it. 0: whole or not at all.
+    /// </summary>
+    public double Least { get; init; }
+
+    /// <summary>
+    /// [S-21614] A wording whose width the column keeps whether or not a value stands in it ("888 MB/s" for a rate that is nothing at rest), so no
+    /// column comes and goes with a tick. Empty: as wide as its longest value.
+    /// </summary>
+    public string Hold { get; init; } = string.Empty;
+}
 
 /// <summary>
 /// [S-16945] [S-21606] A table's columns (owner, 2026-11-23: "there should also be a base style where this data is shown as a
 /// table and not the list"), the same for every row. The name leads, after the lead's 16; every other column stands only where its longest
-/// value fits whole beside the ones that matter more, one too wide is skipped and never cut; the room left is shared evenly between the
+/// value fits whole beside the ones that matter more, one too wide is skipped and never cut (unless it states an <see cref="ItemField.Least"/>); the room left is shared evenly between the
 /// columns, the last ending on the row's end. Pure.
 /// </summary>
 public static class ItemTable
@@ -63,11 +76,12 @@ public static class ItemTable
 
         foreach (var at in Enumerable.Range(0, texts.Count).Where(i => i != name && texts[i].Widest > 0).OrderBy(i => importance(texts[i].Field)))
         {
-            var needs = texts[at].Widest + (kept.Count > 0 ? FamilySpace.ColumnGap : 0);
+            var least = texts[at].Field.Least is > 0 and var from ? Math.Min(from, texts[at].Widest) : texts[at].Widest;
+            var needs = least + (kept.Count > 0 ? FamilySpace.ColumnGap : 0);
             if (used + needs <= room)
             {
                 kept.Add(at);
-                widths[at] = texts[at].Widest;
+                widths[at] = least;
                 used += needs;
             }
         }
@@ -80,12 +94,22 @@ public static class ItemTable
             widths[first] = used = room;
         }
 
-        // The name first grows to its longest, then every gap by the same.
+        // The name first grows to its longest, then what else may be cut, as it matters, then every gap by the same.
         var spare = room - used;
         if (name >= 0)
         {
-            var grown = kept.Count == 1 ? spare : Math.Min(spare, texts[name].Widest - widths[name]);
-            widths[name] += grown;
+            Grow(name, kept.Count == 1 ? spare : texts[name].Widest - widths[name]);
+        }
+
+        foreach (var at in kept.Where(i => i != name && texts[i].Field.Least > 0).OrderBy(i => importance(texts[i].Field)))
+        {
+            Grow(at, texts[at].Widest - widths[at]);
+        }
+
+        void Grow(int at, double by)
+        {
+            var grown = Math.Min(spare, Math.Max(0, by));
+            widths[at] += grown;
             spare -= grown;
         }
 

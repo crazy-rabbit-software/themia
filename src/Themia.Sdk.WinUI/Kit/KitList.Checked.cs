@@ -204,29 +204,33 @@ public sealed partial class KitList
         }
 
         var (places, lines) = KitChecks.Places([.. panel.Children.Select(c => c is not Border)], panel.Columns);
-        var bottoms = new List<double>(lines);
-        var headings = new List<bool>(lines);
-        var total = 0.0;
-        for (var line = 0; line < lines; line++)
-        {
-            var at = line;
-            var heading = Enumerable.Range(0, places.Count).Any(i => places[i].Line == at && panel.Children[i] is not Border);
-            total += _plan.RowAt(line);
-            bottoms.Add(total);
-            headings.Add(heading);
-        }
+        var headings = HeadingLines(panel, places, lines);
+        var heights = new KitHeights(_plan, headings);
+        var total = heights.Total;
 
         // [S-14811] Less the add row under them, at its own size.
         var room = KitPlanner.ListHeight(_area) - (_addRow?.Element.Visibility == Visibility.Visible ? _plan.FootHeight : 0);
 
         // [S-14810] The lines keep their size: a longer list's viewport is the room, the last line in it cut by its end, never
         // ending in a heading ([S-639], KitChecks.ViewEnd).
-        _scroll.MaxHeight = total <= room + LayoutMath.Tolerance ? double.PositiveInfinity : KitChecks.ViewEnd(bottoms, room, headings);
+        _scroll.MaxHeight = total <= room + LayoutMath.Tolerance ? double.PositiveInfinity : KitChecks.ViewEnd([.. headings.Select((_, line) => heights.Start(line + 1))], room, headings);
+    }
+
+    /// <summary>Per line, whether it is a heading ([S-21609]).</summary>
+    private static bool[] HeadingLines(KitRowsPanel panel, IReadOnlyList<(int Line, int Column)> places, int lines)
+    {
+        var headings = new bool[lines];
+        for (var i = 0; i < places.Count; i++)
+        {
+            headings[places[i].Line] |= panel.Children[i] is not Border;
+        }
+
+        return headings;
     }
 
     /// <summary>
     /// [S-12834] [S-14810] The rows and headings standing take the plan's pitch (built, or a new size under an editor or a
-    /// drag): each line its one fixed size on whole device pixels (<see cref="KitPlan.RowAt"/>), the add row its own.
+    /// drag): each line its one fixed size on whole device pixels (<see cref="KitHeights"/>), the add row its own.
     /// </summary>
     private void Repitch()
     {
@@ -235,10 +239,11 @@ public sealed partial class KitList
             return;
         }
 
-        var (places, _) = KitChecks.Places([.. panel.Children.Select(c => c is not Border)], panel.Columns);
+        var (places, lines) = KitChecks.Places([.. panel.Children.Select(c => c is not Border)], panel.Columns);
+        var heights = new KitHeights(_plan, HeadingLines(panel, places, lines));
         for (var k = 0; k < panel.Children.Count; k++)
         {
-            var height = _plan.RowAt(places[k].Line);
+            var height = heights.Height(places[k].Line);
             switch (panel.Children[k])
             {
                 case Border { Child: RowBlock row }:

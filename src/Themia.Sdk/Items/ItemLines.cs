@@ -78,10 +78,17 @@ public static class ItemLeads
 
     /// <summary>Whether a lead has a picture of its own: a drive's, or one its widget draws. A kind that knows there is none (a program without an icon) gives no key.</summary>
     public static bool Pictured(ItemLead? lead) => lead is { Key: not null } or { Drive: not null };
+
+    /// <summary>[S-21606] Whether a table of <paramref name="items"/> has a column of leads: 16 of it hold a glyph or a picture, never a person's initials.</summary>
+    public static bool InTable(IEnumerable<Item> items) => OfList(items) is not (ItemLeadKind.None or ItemLeadKind.Person);
 }
 
 /// <summary>[S-21592] A piece of a text in one role; <paramref name="Strong"/>: at 600 whatever its line's step is.</summary>
-public readonly record struct ItemRun(string Text, ColourRole Role = ColourRole.TextSecondary, bool Strong = false);
+public readonly record struct ItemRun(string Text, ColourRole Role = ColourRole.TextSecondary, bool Strong = false)
+{
+    /// <summary>[S-21613] A glyph of the icon font (a reading's arrow), not a word.</summary>
+    public bool Icon { get; init; }
+}
 
 /// <summary>[S-21592] One fact of an item in its runs ("Low" in the warning's colour behind "Mouse · "): a plain text is one run, secondary.</summary>
 public sealed record ItemFact(IReadOnlyList<ItemRun> Runs)
@@ -91,8 +98,11 @@ public sealed record ItemFact(IReadOnlyList<ItemRun> Runs)
     {
     }
 
-    /// <summary>Its words.</summary>
-    public string Text => Runs.Count == 1 ? Runs[0].Text : string.Concat(Runs.Select(r => r.Text));
+    /// <summary>Its words, without a glyph among them.</summary>
+    public string Text => Runs.Count == 1 ? Runs[0].Text : string.Concat(Runs.SkipWhile(r => r.Icon || r.Text == " ").Where(r => !r.Icon).Select(r => r.Text));
+
+    /// <summary>All it draws, its glyphs too: what its element holds.</summary>
+    public string Drawn => Runs.Count == 1 ? Runs[0].Text : string.Concat(Runs.Select(r => r.Text));
 
     public bool IsEmpty => Runs.All(r => string.IsNullOrEmpty(r.Text));
 
@@ -165,6 +175,18 @@ public sealed record ItemLines
     /// <summary>The least width <see cref="Also"/> stands in.</summary>
     public double AlsoFrom { get; init; }
 
+    /// <summary>
+    /// [S-21612] A context before the end on line 1, with its own "·" (<see cref="Context"/>: "Contoso Chat ·" before "3m"): from
+    /// <see cref="BeforeFrom"/> wide, whole or not at all, and gone where the name would keep less than 96. The end is never cut for it.
+    /// </summary>
+    public ItemFact? Before { get; init; }
+
+    /// <summary>The least width <see cref="Before"/> stands in: a rule of the item's width, never of a text's length.</summary>
+    public double BeforeFrom { get; init; } = ItemRows.Narrow;
+
+    /// <summary>[S-21612] A context as it stands before an end; null where there is nothing to say.</summary>
+    public static ItemFact? Context(string? text) => string.IsNullOrWhiteSpace(text) ? null : new ItemFact(text.Trim() + " ·");
+
     /// <summary>Compact: the item's bar stands on the line, this wide, 12 before the end; 0 for none.</summary>
     public double LineBar { get; init; }
 
@@ -179,6 +201,12 @@ public sealed record ItemLines
 
     /// <summary>The end stands at the right of the last line, for every item of the list (the sentence kinds and a folder's Regular).</summary>
     public bool EndLast { get; init; }
+
+    /// <summary>
+    /// Its lines say the item's end themselves (a phone number under the name in a narrow card, at the left as every fact there): it is not
+    /// drawn at the right as well.
+    /// </summary>
+    public bool SaysEnd { get; init; }
 
     /// <summary>What it says under 240 wide where that is another choice of facts; null: the same lines without their right parts.</summary>
     public ItemLines? Slim { get; init; }

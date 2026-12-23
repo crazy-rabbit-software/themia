@@ -19,7 +19,8 @@ public readonly record struct ItemMeasure(Func<string, TypeStep, double> Wide, F
         var width = 0.0;
         foreach (var run in fact.Runs)
         {
-            width += run.Text.Length == 0 ? 0 : Wide(run.Text, step with { SemiBold = run.Strong });
+            // [S-21613] A glyph of the icon font is as wide as it is tall.
+            width += run.Text.Length == 0 ? 0 : run.Icon ? Math.Ceiling(step.FontSize) : Wide(run.Text, step with { SemiBold = run.Strong });
         }
 
         return width;
@@ -36,6 +37,9 @@ public enum ItemPieceAt
 
     /// <summary>The item's end, on line 1 or, where it moved, on the last line.</summary>
     End,
+
+    /// <summary>[S-21612] The context before the end ("Contoso Chat ·" before "3m").</summary>
+    Before,
 
     Second,
 
@@ -119,7 +123,8 @@ public static class ItemRows
 
     /// <summary>
     /// [S-21593] An end as a fact: a reading's figure strong and primary (or in its warning's colour) and its unit after it, a context
-    /// secondary, a second value after it.
+    /// secondary, a second value after it. [S-21613] A reading's arrow leads it, secondary; one whose way is not known takes no room, as the
+    /// end stands on the right.
     /// </summary>
     public static ItemFact? EndFact(ItemEnd? end)
     {
@@ -135,7 +140,8 @@ public static class ItemRows
 
         var unit = end.Unit.Trim();
         var parts = unit.Length > 0 ? [(end.Value, true), (" " + unit, false)] : ReadoutRules.Parts(end.Value);
-        return new ItemFact([.. parts.Select(p => p.Item2 ? new ItemRun(p.Item1, end.Role, true) : new ItemRun(p.Item1))]);
+        var words = parts.Select(p => p.Item2 ? new ItemRun(p.Item1, end.Role, true) : new ItemRun(p.Item1));
+        return new ItemFact(end.Arrow is { Length: > 0 } arrow ? [new ItemRun(arrow) { Icon = true }, new ItemRun(" "), .. words] : [.. words]);
     }
 
     /// <summary>
@@ -200,10 +206,11 @@ public static class ItemRows
 
         var start = inset + (side > 0 ? side + FamilySpace.GlyphGap : 0);
         var right = Math.Max(start, width - inset);
-        var end = EndOf(item, hidden);
+        var end = lines.SaysEnd ? null : EndOf(item, hidden);
         var bar = hidden.Contains(ItemPart.Bar) || item.Slider is not null ? null : item.Bar;
         var pieces = new List<ItemPiece>();
         GraphBox? button = null, buttons = null, track = null, slider = null;
+        (ItemFact Words, double Wide)? context = null;
 
         // ---- what stands centred at the right: a button, the controls. The lines end 12 before it.
         if (end is { Kind: ItemEndKind.Action } && !narrow)
@@ -233,6 +240,15 @@ public static class ItemRows
         var name = Name(item);
         var nameStep = body with { SemiBold = item.Strong };
         var wide_ = !narrow && width >= WideFrom ? lines.Wide : null;
+
+        // [S-21612] A context before the end, whole or not at all; a wide item that says it under its name does not say it twice.
+        if (onFirst && lines.Before is { IsEmpty: false } before && width >= lines.BeforeFrom && (wide_?.Under is null || density == ItemDensity.Compact)
+            && measure.Of(before, caption) is var needed && first - needed - FamilySpace.S1 - (wide_ is null ? start : AsideText()) >= TextLeast)
+        {
+            context = (before, needed);
+            first -= needed + FamilySpace.S1;
+        }
+
         if (wide_ is not null)
         {
             Aside(wide_, first);
@@ -392,8 +408,20 @@ public static class ItemRows
             {
                 var step = EndStep(end!);
                 pieces.Add(new ItemPiece(ItemPieceAt.End, new GraphBox(right - wideWords, y + (step == caption ? Drop() : 0), wideWords, step.LineHeight), words!, step, Align: InkAlign.End));
+                Before(y);
             }
         }
+
+        void Before(double y)
+        {
+            if (context is { } said)
+            {
+                pieces.Add(new ItemPiece(ItemPieceAt.Before, new GraphBox(right - wideWords - FamilySpace.S1 - said.Wide, y + Drop(), said.Wide, caption.LineHeight), said.Words, caption, Align: InkAlign.End));
+            }
+        }
+
+        // Where a wide sentence item's text starts, after its name's column.
+        double AsideText() => start + (width >= WiderFrom ? WiderColumn : WideColumn) + FamilySpace.S4;
 
         // How far under the name's line a Caption line starts so that both stand on one base line.
         double Drop() => Whole(measure.Baseline(body) - measure.Baseline(caption));
@@ -460,10 +488,13 @@ public static class ItemRows
         void Aside(ItemWide aside, double edge)
         {
             var column = width >= WiderFrom ? WiderColumn : WideColumn;
-            var text = start + column + FamilySpace.S4;
+            var text = AsideText();
             var compact = density == ItemDensity.Compact;
             var tail = onLast ? right - wideWords - Gap : right;
-            var sentence = density == ItemDensity.Regular && lines.Sentence && aside.Words is null && measure.Of(aside.Text, body) > (onFirst ? edge : tail) - text;
+
+            // A larger card never says less: the text has as many lines as the item gives it when it is narrower.
+            var most = lines.Sentence ? 2 : Math.Max(lines.Second?.Rows ?? 1, lines.Third?.Rows ?? 1);
+            var sentence = density == ItemDensity.Regular && most > 1 && aside.Words is null && measure.Of(aside.Text, body) > (onFirst ? edge : tail) - text;
             var rows = density == ItemDensity.Regular && aside.Words is { } long_ && measure.Of(long_, caption) > tail - text ? 2 : 1;
             var tall = compact ? body.LineHeight
                 : (body.LineHeight * (sentence ? 2 : 1)) + (aside.Words is not null ? caption.LineHeight * rows : sentence || aside.Under is null ? 0 : caption.LineHeight);
@@ -488,6 +519,7 @@ public static class ItemRows
             // The end on the first line, whatever line it takes narrower: the text's column has its own second line.
             var step = EndStep(end!);
             pieces.Add(new ItemPiece(ItemPieceAt.End, new GraphBox(right - wideWords, y + (step == caption ? Drop() : 0), wideWords, step.LineHeight), words, step, Align: InkAlign.End));
+            Before(y);
         }
     }
 
@@ -627,7 +659,10 @@ public static class ItemRows
         var barTall = FamilyShape.Track + (2 * FamilySpace.S1);
         var top = beside ? 0 : CellOver + side + CellUnder;
         var used = (nameStep.LineHeight * nameLines) + (figure is null ? 0 : figureStep.LineHeight) + (bar ? barTall : 0);
-        var shown = facts.Where(f => !f.IsEmpty).Take(Math.Max(0, Math.Min(most, (int)Math.Floor((height - top - used + LayoutMath.Tolerance) / caption.LineHeight)))).ToList();
+        // A fact that stands whole goes before one that would be cut; where none does, the first, cut.
+        var said = facts.Where(f => !f.IsEmpty).ToList();
+        var whole = said.Where(f => measure.Of(f, caption) <= room).ToList();
+        var shown = (whole.Count > 0 ? whole : said.Take(1)).Take(Math.Max(0, Math.Min(most, (int)Math.Floor((height - top - used + LayoutMath.Tolerance) / caption.LineHeight)))).ToList();
         used += shown.Count * caption.LineHeight;
 
         var y = beside ? Whole(Math.Max(0, (height - used) / 2)) : top;

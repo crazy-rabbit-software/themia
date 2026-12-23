@@ -8,6 +8,7 @@ using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
 
@@ -20,7 +21,8 @@ namespace Themia.App.Shell.Gallery;
 /// card's box holds are drawn (a read of 300 drew 300 until 2026-12-17, which was most of the app's processor time at rest),
 /// the ones a scroll brings in are drawn as they come, and every item the card shows is the item of its place. It also says
 /// what a read costs on the UI thread (the median of thirty; said, not judged: a Debug build's times are not a release's).
-/// PASS or FAIL.
+/// [S-21594] Then one list in every arrangement, of items with every sort of end (a reading, one with an arrow, a text, a button) and every
+/// other part (a bar, a slider, facts): each is built, laid and drawn, and each item's end stands in it once. PASS or FAIL.
 /// </summary>
 internal static class ListDrawCheck
 {
@@ -35,7 +37,8 @@ internal static class ListDrawCheck
         """
         a list handed far more items than its card holds (the process list over 300 processes): each read draws only the
         items the box holds, a scroll draws the ones it brings in, every item shown is its place's; and what a read costs
-        on the UI thread, PASS or FAIL [S-16639]
+        on the UI thread; then a list in every arrangement with every sort of end, each drawn once, and a folder's rows down to the
+        card's foot, PASS or FAIL [S-16639] [S-21594] [S-21603]
         """,
         run => RunAsync(run, run.PathArg(0)));
 
@@ -55,6 +58,8 @@ internal static class ListDrawCheck
             harness.UseServices(sampleMachine: true);
             var host = harness.CardHost();
 
+            await EndsAsync(report, page, new CardWidgetHost(host)).ConfigureAwait(true);
+            await FootAsync(report, page, host).ConfigureAwait(true);
             if (!ModuleCatalog.TryFind(Kind, out var picked))
             {
                 report.Fail($"{Kind}: no such kind");
@@ -162,6 +167,140 @@ internal static class ListDrawCheck
         var wrong = list.Lay.Boxes.Count(b => b.Index >= views.Count || !Equals(views[b.Index].Item, list.Items[b.Index]));
         report.Expect(wrong == 0, $"{when}: every item the card shows is the item of its place ({list.Lay.Boxes.Count} shown, {wrong} wrong)");
         report.Expect(fresh <= drawn, $"{when}: drew {fresh} of {list.Items.Count} items, the card holding {list.Lay.Boxes.Count} (at most {drawn})");
+    }
+
+    /// <summary>
+    /// [S-21594] A list in every arrangement, of an item with each sort of end: a part given two places throws where the item is built, and an
+    /// end drawn twice or not at all is counted.
+    /// </summary>
+    private static async Task EndsAsync(CheckReport report, Canvas page, IWidgetHost host)
+    {
+        Item[] items =
+        [
+            new("reading", "Reading", new ItemLead(Glyphs.File), "Subtitle", ItemEnd.Reading("45", "%"), new ItemBar(0.45), "Note"),
+            new("arrow", "Arrow", new ItemLead(Glyphs.File), "Subtitle", ItemEnd.Reading("3.4", "MB/s") with { Arrow = Glyphs.TrendDown }),
+            new("text", "Text", new ItemLead(Glyphs.File), "Subtitle", ItemEnd.Text("3m")),
+            new("before", "Before", new ItemLead(Glyphs.File), End: ItemEnd.Text("4m")) { Lines = new ItemLines { Before = ItemLines.Context("Outlook"), Second = new ItemLine(new ItemFact("Subtitle")) } },
+            new("button", "Button", new ItemLead(Glyphs.File), "Subtitle", ItemEnd.Action("Join")),
+            new("slider", "Slider", new ItemLead(Glyphs.File), "Subtitle", ItemEnd.Text("70 %")) { Slider = new ItemSlider(70, static _ => { }) },
+        ];
+        ItemPart[] parts = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar, ItemPart.Note];
+        (string Name, ItemStyle Style, ItemCells Cells)[] arrangements =
+        [
+            ("Compact", ItemStyle.ColumnList, ItemCells.Base),
+            ("Dense", ItemStyle.DenseList, ItemCells.Base),
+            ("Regular", ItemStyle.List, ItemCells.Base),
+            ("Table", ItemStyle.Table, ItemCells.Base),
+            ("Grid", ItemStyle.Grid, ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Below, value: true)),
+            ("Horizontal list", ItemStyle.RowList, ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below, value: true)),
+        ];
+        foreach (var (name, style, cells) in arrangements)
+        {
+            const double Width = 800, Height = 400;
+            var list = new ItemList(host) { Arrangement = style, Cells = cells, Width = Width, Height = Height };
+            page.Children.Add(list);
+            list.Size(new WidgetArea(Width, Height));
+            list.Show(items, new ItemDraw([], ItemShape.Of(parts, [], action: true) with { Flow = ItemFlow.One }), parts);
+            await RenderHarness.SettleAsync(page, $"{Scope} {name}").ConfigureAwait(true);
+            list.UpdateLayout();
+            var views = list.Children.OfType<ItemView>().ToList();
+            foreach (var item in items)
+            {
+                // A cell has no button: its end is a figure or a text.
+                var cell = style is ItemStyle.Grid or ItemStyle.RowList;
+                var words = item.End!.Kind == ItemEndKind.Action ? item.End.Value : ItemRows.EndFact(item.End)!.Drawn;
+                var view = views.FirstOrDefault(v => v.Item?.Id == item.Id);
+                var said = view is null ? 0 : Texts(view).Count(text => text == words);
+                var once = cell && item.End.Kind == ItemEndKind.Action ? 0 : 1;
+                report.Expect(said == once, $"{name}: the item's {item.Id} stands in it {once} times ({said})");
+            }
+
+            page.Children.Remove(list);
+        }
+    }
+
+    /// <summary>
+    /// [S-21603] A kind that defines rows on its frame's body (the file lists: the path, the titles, the items) has them alone: its list ends on the
+    /// card's foot, and a table's titles stand over its rows.
+    /// </summary>
+    private static async Task FootAsync(CheckReport report, Canvas page, IWidgetCardHost host)
+    {
+        const string Files = "folder", Sample = "sample";
+        if (!ModuleCatalog.TryFind(Files, out var files))
+        {
+            report.Fail($"{Files}: no such kind");
+            return;
+        }
+
+        foreach (var style in new[] { FolderStyle.List, FolderStyle.Details })
+        {
+            var cards = new List<WidgetCard>();
+            try
+            {
+                WidgetRender.Place(page, host, files.Id, (int)style, [new CheckedSize("foot", 300, 250)], cards);
+                await RenderHarness.SettleAsync(page, $"{Scope} {Files}").ConfigureAwait(true);
+                if (cards[0].View is IWidgetPreviewState preview)
+                {
+                    await preview.ShowPreviewStateAsync(Sample).ConfigureAwait(true);
+                    await RenderHarness.SettleAsync(page, $"{Scope} {Files}").ConfigureAwait(true);
+                }
+
+                cards[0].UpdateLayout();
+                var foot = cards[0].ActualHeight;
+                var lists = All<ScrollViewer>(cards[0]).Where(v => v is { Visibility: Visibility.Visible, ActualHeight: > 0 }).Select(v => v.TransformToVisual(cards[0]).TransformBounds(new Windows.Foundation.Rect(0, 0, v.ActualWidth, v.ActualHeight))).ToList();
+                var ends = lists.Count == 0 ? 0 : lists.Max(b => b.Bottom);
+                report.Expect(Math.Abs(ends - foot) <= 2, $"{Files} {style}: its rows end on the card's foot ({ends:0} of {foot:0})");
+            }
+            finally
+            {
+                foreach (var card in cards)
+                {
+                    card.Detach();
+                    page.Children.Remove(card);
+                }
+            }
+        }
+    }
+
+    private static IEnumerable<T> All<T>(DependencyObject node)
+        where T : DependencyObject
+    {
+        if (node is T found)
+        {
+            yield return found;
+        }
+
+        var count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < count; i++)
+        {
+            foreach (var under in All<T>(Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(node, i)))
+            {
+                yield return under;
+            }
+        }
+    }
+
+    /// <summary>The texts an element shows: its visible text blocks' that have a size.</summary>
+    private static IEnumerable<string> Texts(DependencyObject node)
+    {
+        if (node is UIElement { Visibility: Visibility.Collapsed })
+        {
+            yield break;
+        }
+
+        if (node is TextBlock { ActualWidth: > 0 } text)
+        {
+            yield return text.Text;
+        }
+
+        var count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < count; i++)
+        {
+            foreach (var words in Texts(Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(node, i)))
+            {
+                yield return words;
+            }
+        }
     }
 
     private static ItemList? Find(DependencyObject node)

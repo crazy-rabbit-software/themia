@@ -66,6 +66,7 @@ public sealed class KitDraw
         Plan = plan;
         Now = now;
         Grid = grid;
+        Height = plan.RowHeight;
         _time = time;
         _site = site;
         _check = check;
@@ -87,11 +88,8 @@ public sealed class KitDraw
     /// <summary>The item's place in the list.</summary>
     public int Index { get; internal set; }
 
-    /// <summary>The line the row stands on, down its column: its height is the plan's <see cref="KitPlan.RowAt"/>.</summary>
-    public int Line { get; internal set; }
-
-    /// <summary>The row's one fixed size ([S-14810]).</summary>
-    public double Height => Plan.RowAt(Line);
+    /// <summary>The row's one fixed size ([S-14810]) on the line it stands on (<see cref="KitHeights"/>).</summary>
+    public double Height { get; internal set; }
 
     /// <summary>The item's title, or the spec's "Untitled" for one that has none.</summary>
     public string Title(KitItem item) => item.Title.Length > 0 ? item.Title : Spec.Untitled();

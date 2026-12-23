@@ -287,8 +287,9 @@ public sealed partial class KitList : Grid, IStatusRoom
     /// <summary>Whether the rows stand under their groups' headings: a list whose items name them.</summary>
     private bool Sectioned => _items.Any(i => i.Group?.Heading is not null);
 
-    /// <summary>The bottom of each line of a sectioned list and whether it is a heading, for the viewport's whole-line end.</summary>
-    private readonly List<(double Bottom, bool Heading)> _lines = [];
+    /// <summary>Per line of the list, whether it is a heading, for the viewport's whole-line end; and where the lines stand.</summary>
+    private bool[] _lines = [];
+    private KitHeights _heights = new(default, []);
 
     /// <summary>
     /// [S-7060] The scroll of rows: in the plan's columns read left to right and then down, each group's heading over
@@ -309,46 +310,52 @@ public sealed partial class KitList : Grid, IStatusRoom
         bool Heads(int i) => sectioned && _items[i].Group is { Heading: not null } group && (i == 0 || _items[i - 1].Group?.Key != group.Key);
         var (places, lines) = KitChecks.Places([.. Enumerable.Range(0, _items.Count).SelectMany(i => Heads(i) ? [true, false] : (bool[])[false])], columns);
         var at = 0;
+        _lines = new bool[lines];
+        for (var i = 0; i < _items.Count; i++)
+        {
+            if (Heads(i))
+            {
+                _lines[places[at++].Line] = true;
+            }
+
+            at++;
+        }
+
+        _heights = new KitHeights(_plan, _lines);
+        for (var line = 0; line < lines; line++)
+        {
+            _rows.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
+
+        at = 0;
         for (var i = 0; i < _items.Count; i++)
         {
             var item = _items[i];
             if (Heads(i))
             {
                 var group = item.Group!.Value;
-                draw.Line = places[at].Line;
                 var heading = _look.Heading(group, draw);
-                heading.Height = _plan.RowAt(draw.Line);
+                heading.Height = _heights.Height(places[at].Line);
                 DecorateHeading?.Invoke(group, heading);
                 AddLine(heading, places[at++].Line, 0, columns);
             }
 
             draw.Index = i;
-            draw.Line = places[at].Line;
+            draw.Height = _heights.Height(places[at].Line);
             var row = Item(_look.Draw(item, draw), item, i);
-            row.Height = _plan.RowAt(draw.Line);
+            row.Height = draw.Height;
             _rowElements.Add(row);
 
             // [S-21600] Every item one column wide, a last line the list does not fill left open at its end.
             AddLine(row, places[at].Line, places[at++].Column, 1);
         }
 
-        FitRows(lines);
+        FitRows();
         _fade?.Refresh();
     }
 
     private void AddLine(FrameworkElement element, int line, int column, int span)
     {
-        while (_lines.Count <= line)
-        {
-            _rows.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            _lines.Add((_plan.LineStart(_lines.Count + 1), false));
-        }
-
-        if (element is not Border)
-        {
-            _lines[line] = (_lines[line].Bottom, true);
-        }
-
         SetRow(element, line);
         SetColumn(element, column);
         SetColumnSpan(element, span);
@@ -375,7 +382,7 @@ public sealed partial class KitList : Grid, IStatusRoom
             var item = _items[i];
             var row = _rowElements[i];
             draw.Index = i;
-            draw.Line = i / columns;
+            draw.Height = _heights.Height(i / columns);
             if (row.Child is not RowBlock block || !_look.Update(block, was[i], item, draw))
             {
                 if (row.Child is RowBlock old)
@@ -500,7 +507,7 @@ public sealed partial class KitList : Grid, IStatusRoom
     /// [S-639] [S-6712] [S-14810] The list is given its lines' height (each of the plan's one fixed size), at most its room:
     /// a longer list's last line in sight is cut by the card's foot, never ending in a heading, the rest a scroll away.
     /// </summary>
-    private void FitRows(int lines)
+    private void FitRows()
     {
         if (!_area.IsMeasured || _rowElements.Count == 0)
         {
@@ -508,11 +515,11 @@ public sealed partial class KitList : Grid, IStatusRoom
             return;
         }
 
-        var content = _plan.LineStart(lines);
+        var content = _heights.Total;
         var room = KitPlanner.ListRoom(_plan, KitPlanner.ListHeight(_area), _area.Grid());
-        _scroll.Height = content <= room + LayoutMath.Tolerance || !_lines.Any(l => l.Heading)
+        _scroll.Height = content <= room + LayoutMath.Tolerance || !_lines.Contains(true)
             ? Math.Min(content, room)
-            : KitChecks.ViewEnd([.. _lines.Take(lines).Select(l => l.Bottom)], room, [.. _lines.Take(lines).Select(l => l.Heading)]);
+            : KitChecks.ViewEnd([.. _lines.Select((_, line) => _heights.Start(line + 1))], room, _lines);
     }
 
     /// <summary>A full-width item around a row: the item layer's fill and hover, its tag, menu, tooltip and pointer.</summary>
@@ -651,7 +658,8 @@ public sealed partial class KitList : Grid, IStatusRoom
         }
 
         _rowElements.Clear();
-        _lines.Clear();
+        _lines = [];
+        _heights = new KitHeights(_plan, []);
         _drawn = null;
         _roomed = null;
         _checksByRow.Clear();

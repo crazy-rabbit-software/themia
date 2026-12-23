@@ -49,6 +49,9 @@ public sealed class ItemKit
     /// <summary>Its items end with an action's button.</summary>
     public bool Action { get; }
 
+    /// <summary>[S-21600] How its items stand in a wide card: a sentence (a mail, a notification) keeps one column, so its wide form is drawn ([S-21601]).</summary>
+    public ItemFlow Flow { get; init; }
+
     /// <summary>[S-16948] The end's button of an item was pressed (Join); not in edit mode.</summary>
     public Action<KitItem>? Acted { get; set; }
 
@@ -106,14 +109,20 @@ public sealed class ItemKit
             mapped.Add(Map(kit, now));
         }
 
-        List.Show(mapped, _config(), Offered, action: Action);
+        Draw(mapped);
+    }
+
+    private void Draw(IReadOnlyList<Item> items)
+    {
+        var config = _config();
+        List.Show(items, config, Offered, ItemShape.Of(Offered, config.HiddenParts, action: Action) with { Flow = Flow });
     }
 
     /// <summary>Nothing drawn (the message stands in place of the list).</summary>
     internal void Clear()
     {
         _byId.Clear();
-        List.Show([], _config(), Offered, action: Action);
+        Draw([]);
     }
 
     internal void Detach() => _detached = true;
