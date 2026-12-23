@@ -82,6 +82,38 @@ public sealed class StreamChromeTests
         }
     }
     [Fact]
+    public void S20887_the_foot_says_less_as_it_narrows_and_never_a_part_of_a_word()
+    {
+        StreamFoot? At(double width) => StreamChromeRules.Foot(width, "LIVE", "LIVE · now", "LIVE · now", "1280×720 · 12 fps");
+        Assert.Equal(new StreamFoot(true, "LIVE · now", "1280×720 · 12 fps", 3), At(320));
+        Assert.Equal(new StreamFoot(true, "LIVE · now", string.Empty, 3), At(240));
+        Assert.Equal(new StreamFoot(true, "LIVE · now", string.Empty, 1), At(160));
+        Assert.Equal(1, At(120)!.Value.Controls);
+        Assert.Equal("LIVE", At(60)!.Value.Title);
+        Assert.Null(At(20));
+
+        var before = (0, 0, 0, false);
+        for (var width = 20; width <= 800; width += 2)
+        {
+            var foot = At(width) ?? default;
+            var now = (foot.Controls, foot.Title?.Length ?? 0, foot.Details?.Length ?? 0, foot.Lead);
+            Assert.True(now.Item1 >= before.Item1 && now.Item2 >= before.Item2 && now.Item3 >= before.Item3 && (now.Lead || !before.Item4), $"{width}: {now} after {before}");
+            before = now;
+        }
+    }
+
+    [Fact]
+    public void S20887_an_age_that_ticks_moves_no_button()
+    {
+        for (var width = 20; width <= 800; width += 4)
+        {
+            var now = StreamChromeRules.Foot(width, "LIVE", "LIVE · now", "LIVE · now", "1280×720 · 12 fps");
+            var later = StreamChromeRules.Foot(width, "LIVE", "LIVE · now", "LIVE · 59 min ago", "1280×720 · 12 fps");
+            Assert.Equal((now?.Controls, now?.Lead), (later?.Controls, later?.Lead));
+        }
+    }
+
+    [Fact]
     public void S20878_a_new_stream_fills_its_card()
         => Assert.Equal(StreamFit.Cover, new VideoStreamConfig().EffectiveFit);
 

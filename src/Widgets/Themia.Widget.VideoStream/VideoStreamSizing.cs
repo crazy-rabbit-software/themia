@@ -34,6 +34,9 @@ public static class VideoStreamSizing
 {
     public const double LeastWidth = 160;
 
+    /// <summary>[S-20884] A new card of an ordinary camera (16:9): the foot is a list's row on it and grows from there.</summary>
+    public static readonly SizeDip Still = new(320, 180);
+
     public static readonly SizeDip Least = new(160, 120), Natural = new(320, 240), Largest = new(800, 600);
 
     /// <summary>[S-11208] Width over height of <paramref name="aspect"/>, turned by <paramref name="rotation"/>; null for Free.</summary>

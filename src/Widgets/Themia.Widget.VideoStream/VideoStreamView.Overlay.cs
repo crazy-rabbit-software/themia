@@ -108,16 +108,24 @@ internal sealed partial class VideoStreamView
         }
 
         _chrome = StreamChromeRules.Chrome(PartRules.Shows(_config, VideoStreamPart.Controls), PartRules.Shows(_config, VideoStreamPart.Status));
-        var spec = StreamChromeRules.Spec(_chrome);
-        if (spec != _view.Spec)
-        {
-            _view.Use(spec);
-        }
-
         var configured = _config.ResolvedUrl.IsValid;
         var live = _phase == StreamPhase.Live && !_config.Paused && (_session is not null || _still);
         var status = _config.Paused ? VideoStreamStr.WidgetsC_VideoStream_Status_Paused.Text() : StreamChromeRules.Status(live, _reconnects, _config.EffectiveRefreshSeconds);
         var dot = StreamChromeRules.DotRole(live, _config.Paused);
+
+        var title = live && _rate.Last is { } last ? $"{status} · {StreamChromeRules.FrameAge(_clock.Elapsed - last)}" : status;
+        var details = _chrome.HoverDetails && live ? Details() : string.Empty;
+
+        // [S-20884] [S-20887] The foot at the card's size: a new card's before it has one.
+        var width = _area.IsMeasured ? _area.Width : VideoStreamSizing.Natural.Width;
+        var height = _area.IsMeasured ? _area.Height : VideoStreamSizing.Natural.Height;
+        var foot = StreamChromeRules.Foot(width, status, live ? $"{status} · {StreamChromeRules.FrameAge(TimeSpan.Zero)}" : status, title, details);
+        var spec = StreamChromeRules.Spec(_chrome);
+        spec = spec.Item is null || foot is null ? spec with { Item = null } : spec.Banded(width, height, VideoStreamSizing.Still);
+        if (spec != _view.Spec)
+        {
+            _view.Use(spec);
+        }
 
         // [S-1312] [S-18712] The chip: the user's choice, and only once there is a stream to describe; never over the message,
         // which says the state itself ([S-1314]).
@@ -129,13 +137,12 @@ internal sealed partial class VideoStreamView
         // [S-1312] [S-18713] The hover item: the state and the frame's age, the details after it, the three controls.
         var item = _chrome.HoverStrip && configured;
         var shown = item && _view.Revealed;
-        if (item)
+        if (item && foot is { } says && spec.Item is not null)
         {
-            var title = live && _rate.Last is { } last ? $"{status} · {StreamChromeRules.FrameAge(_clock.Elapsed - last)}" : status;
-            var details = _chrome.HoverDetails && live ? Details() : string.Empty;
-            _view.ShowItem(new Item("stream", title, new ItemLead(VideoStreamModule.Glyph, dot), details, Tooltip: details.Length > 0 ? $"{title} · {details}" : title)
+            var buttons = _chrome.HoverDetails && PictureSpec.FootPressed(height) ? says.Controls : 0;
+            _view.ShowItem(new Item("stream", says.Title, says.Lead ? new ItemLead(VideoStreamModule.Glyph, dot) : null, says.Details, Tooltip: details.Length > 0 ? $"{title} · {details}" : title)
             {
-                Controls = _chrome.HoverDetails ? Controls() : [],
+                Controls = ItemControls.Kept(Controls(), buttons),
             });
         }
         else

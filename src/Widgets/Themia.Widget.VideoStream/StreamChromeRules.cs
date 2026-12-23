@@ -95,6 +95,9 @@ public enum StreamAction
 /// <summary>[S-1314] How the Status row says a stream with no picture: plain or a problem, and its one action.</summary>
 public readonly record struct StreamLook(StatusKind Kind, StreamAction Action);
 
+/// <summary>[S-20887] What a stream's foot draws at a width: its camera, its words, its details (empty: none) and how many buttons.</summary>
+public readonly record struct StreamFoot(bool Lead, string Title, string Details, int Controls);
+
 /// <summary>[S-1312]/[S-1313] The camera's chrome: which parts show at a size, and their words.</summary>
 public static class StreamChromeRules
 {
@@ -182,6 +185,65 @@ public static class StreamChromeRules
         Shown: PictureItemShown.Pointer,
         Shape: ItemShape,
         Controls: chrome.HoverDetails ? Controls : 0);
+
+    /// <summary>[S-20887] How wide a character of body text is in ems: Segoe UI's advances by class (a hero's table, <see cref="HeroFit"/>, is of its widest weight).</summary>
+    private static double Advance(char c) => c switch
+    {
+        ' ' or '·' or '.' or ',' or 'I' or 'i' or 'j' or 'l' => 0.27,
+        'f' or 'r' or 't' or '-' => 0.36,
+        'L' => 0.47,
+        'E' or 'F' or 'c' or 's' or 'z' => 0.51,
+        >= '0' and <= '9' => 0.54,
+        'm' or 'M' or 'W' => 0.9,
+        'w' or '×' => 0.72,
+        < '\u0250' => char.IsUpper(c) ? 0.66 : 0.58,
+        < '\u1100' => 0.66,
+        _ => 1,
+    };
+
+    /// <summary>
+    /// [S-20887] What the foot says in a card <paramref name="width"/> wide, the richest first, every word whole: the camera, the state
+    /// with the frame's age, the details and three buttons; without the details; with Pause alone; without the age; without the
+    /// camera; the state alone. Under the last nothing. The same words stand in a strip too low for buttons. The form is
+    /// chosen on a frame just come (<paramref name="now"/>), so an age that ticks moves no button; one that would not stand
+    /// whole leaves the details out, then itself.
+    /// </summary>
+    public static StreamFoot? Foot(double width, string status, string now, string aged, string details)
+    {
+        static double Wide(string text) => text.Sum(Advance) * FamilyType.Body.FontSize;
+        const double Lead = FamilyShape.Icon + FamilySpace.GlyphGap;
+        double Buttons(int count) => count == 0 ? 0 : FamilySpace.S3 + Themia.Sdk.Bases.ItemControls.Width(count);
+        var room = FamilySpace.Within(width);
+        foreach (var foot in new StreamFoot[]
+        {
+            new(true, now, details, Controls),
+            new(true, now, string.Empty, Controls),
+            new(true, now, string.Empty, 1),
+            new(true, status, string.Empty, 1),
+            new(false, status, string.Empty, 1),
+            new(false, status, string.Empty, 0),
+        })
+        {
+            if (!Holds(foot))
+            {
+                continue;
+            }
+
+            if (foot.Title != now || Holds(foot with { Title = aged }))
+            {
+                return foot.Title == now ? foot with { Title = aged } : foot;
+            }
+
+            return Holds(foot with { Title = aged, Details = string.Empty })
+                ? foot with { Title = aged, Details = string.Empty }
+                : foot with { Title = status };
+        }
+
+        return null;
+
+        bool Holds(StreamFoot foot)
+            => (foot.Lead ? Lead : 0) + Wide(foot.Title) + (foot.Details.Length > 0 ? FamilySpace.S2 + Wide(foot.Details) : 0) + Buttons(foot.Controls) <= room;
+    }
 
     /// <summary>
     /// [S-1313] The status words: "LIVE" for an open stream, "every 10 s" for an interval grab,
