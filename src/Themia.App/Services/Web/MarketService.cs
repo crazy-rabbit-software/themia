@@ -164,31 +164,32 @@ internal static class MarketService
             return Fetched<TickerQuote>.Failed(FetchStatus.Empty, "no result for that symbol", now);
         }
 
-        var price = Sane(meta.RegularMarketPrice);
-        var baseline = MarketQuote.ListedBaseline(range, Sane(meta.ChartPreviousClose), Sane(meta.PreviousClose));
         var series = result.Indicators?.Quote is { Count: > 0 } quotes ? quotes[0] : null;
         var bars = MarketQuote.Bars(result.Timestamp, series?.Close, series?.Open, series?.High, series?.Low);
 
-        // A quote with no price at all is not a quote. Falling back to the last bar is the
-        // documented behaviour and covers an instrument between sessions.
-        price ??= bars.Count > 0 ? bars[^1].Close : null;
+        // [S-20920] The one place a listed quote enters: in the whole currency from here on, never in pence.
+        var listed = MarketQuote.Listed(
+            range,
+            meta.Currency,
+            meta.PriceHint,
+            Sane(meta.RegularMarketPrice),
+            Sane(meta.ChartPreviousClose),
+            Sane(meta.PreviousClose),
+            bars);
 
-        if (price is null)
+        if (listed is null)
         {
             return Fetched<TickerQuote>.Failed(FetchStatus.Empty, "the reply carried no price", now);
         }
 
-        // [S-2775] The change and the line on one baseline: the line starts where the change is measured from.
-        var trace = MarketQuote.Trace(bars, price, baseline);
-
         var quote = new TickerQuote(
             symbol,
             Name(meta),
-            price,
-            trace.ChangePercent,
-            (meta.Currency ?? "USD").Trim().ToUpperInvariant(),
-            meta.PriceHint,
-            trace.Bars,
+            listed.Price,
+            listed.ChangePercent,
+            listed.Currency,
+            listed.PriceHint,
+            listed.Bars,
             Sessions(meta.CurrentTradingPeriod))
         {
             ExchangeOffset = ExchangeTime.Offset(meta.GmtOffset),

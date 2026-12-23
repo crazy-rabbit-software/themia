@@ -224,6 +224,64 @@ public static class MarketQuote
     }
 
     /// <summary>
+    /// [S-20920] A listed symbol's reply as the app keeps it: its price (the last bar's without one), the change and
+    /// the line on one baseline ([S-2775]), all in the whole currency. A venue that quotes in hundredths (London's pence
+    /// "GBp") is counted over here, where the quote enters, so nothing after it sees a minor unit. Null without a price.
+    /// </summary>
+    public static ListedQuote? Listed(
+        QuoteRange range,
+        string? currency,
+        int? priceHint,
+        double? price,
+        double? chartPreviousClose,
+        double? previousClose,
+        IReadOnlyList<QuoteBar> bars)
+    {
+        ArgumentNullException.ThrowIfNull(bars);
+
+        // A quote with no price at all is not a quote. Falling back to the last bar is the
+        // documented behaviour and covers an instrument between sessions.
+        if ((price ?? (bars.Count > 0 ? bars[^1].Close : null)) is not { } last)
+        {
+            return null;
+        }
+
+        var trace = Trace(bars, last, ListedBaseline(range, chartPreviousClose, previousClose));
+        var (code, hundredths) = WholeCurrency(currency);
+
+        if (!hundredths)
+        {
+            return new ListedQuote(last, trace.ChangePercent, code, priceHint, trace.Bars);
+        }
+
+        // The tick keeps its size: two decimals of a penny are four of a pound.
+        var hint = priceHint is >= 0 and <= 6 ? priceHint + 2 : priceHint;
+        return new ListedQuote(last / 100, trace.ChangePercent, code, hint, [.. trace.Bars.Select(Whole)]);
+
+        static QuoteBar Whole(QuoteBar bar) => new(
+            bar.Time,
+            bar.Close / 100,
+            bar.Ohlc is { } c ? new Themia.Sdk.Kit.Candle(c.Open / 100, c.High / 100, c.Low / 100, c.Close / 100) : null);
+    }
+
+    /// <summary>
+    /// [S-20920] The whole currency behind the code a venue quotes in, and whether its prices are hundredths of it. The
+    /// case matters before it is folded: "GBp" is pence and "GBP" pounds.
+    /// </summary>
+    private static (string Code, bool Hundredths) WholeCurrency(string? currency)
+    {
+        var code = (currency ?? "USD").Trim();
+        return code switch
+        {
+            "GBp" or "GBX" => ("GBP", true),
+            "ZAc" or "ZAC" => ("ZAR", true),
+            "ILA" => ("ILS", true),
+            "USX" => ("USD", true),
+            _ => (code.ToUpperInvariant(), false),
+        };
+    }
+
+    /// <summary>
     /// [S-2775] A coin's change over the chart it draws: from the series' first price. CoinGecko's
     /// 24-hour change is the stand-in only on the one-day range and only without a series.
     /// </summary>

@@ -223,11 +223,12 @@ public sealed class StockTests
     }
 
     [Fact]
-    public void S20091_a_price_in_hundredths_names_its_unit_beside_a_worth_in_the_whole_currency()
+    public void S20091_a_price_quoted_in_pence_reads_in_pounds_as_its_worth_does()
     {
-        var held = new StockHeld(1000, StockHolding.Worth(1000, 412.34, "GBp")!.Value, null);
-        var item = StockLayout.Holding(Locale.En, held, "VOD.L", "412.34", "GBp", null, string.Empty);
-        Assert.Equal(("4,123.40", "GBP", "412.34 GBp"), (item.End!.Value, item.End.Unit, item.Subtitle));
+        var quote = MarketQuote.Listed(QuoteRange.Day, "GBp", 2, 412.34, null, null, [])!;
+        var held = new StockHeld(1000, StockHolding.Worth(1000, quote.Price, quote.Currency)!.Value, null);
+        var item = StockLayout.Holding(Locale.En, held, "VOD.L", MarketQuote.Price(Locale.En, quote.Price, quote.PriceHint), quote.Currency, null, string.Empty);
+        Assert.Equal(("4,123.40", "GBP", "4.1234"), (item.End!.Value, item.End.Unit, item.Subtitle));
     }
 
     [Fact]

@@ -132,15 +132,12 @@ public sealed class StockHoldingTests
     }
 
     [Fact]
-    public void S2776_a_price_in_pence_is_counted_in_pounds()
+    public void S2776_a_holding_quoted_in_pence_is_worth_pounds()
     {
-        Assert.Equal(new Money(4123.40, "GBP"), StockHolding.Worth(1000, 412.34, "GBp"));
-        Assert.Equal(new Money(41.23, "GBP"), StockHolding.Worth(10, 412.34, "GBX"));
-        Assert.Equal("ZAR", StockHolding.Currency("ZAc").Code);
-        Assert.Equal("ILS", StockHolding.Currency("ILA").Code);
+        var quote = MarketQuote.Listed(QuoteRange.Day, "GBp", 2, 412.34, 400, null, [])!;
 
-        // Case matters: GBP is already pounds.
-        Assert.Equal(new Money(4123.40, "GBP"), StockHolding.Worth(10, 412.34, "GBP"));
+        Assert.Equal(new Money(4123.40, "GBP"), StockHolding.Worth(1000, quote.Price, quote.Currency));
+        Assert.Equal(new Money(123.40, "GBP"), StockHolding.Change(1000, quote.Price, quote.ChangePercent, quote.Currency));
     }
 
     [Fact]

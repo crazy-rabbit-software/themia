@@ -82,8 +82,8 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
 - **[S-20091]** **A held stock's item** (`StockLayout.Holding`): the lead and the name are the price's (the logo or the markets
   glyph, "MSFT"); at its end what the shares are worth, to the cent, over the worth's currency ("4,202.70 USD"); under the
   name, smaller, the price and its move ("420.27 · +1.51%"), then the session where **Market hours** asks for it. The move is
-  the percentage, which is the price's and the holding's alike; Critical on a fall, the whole line, as every item's. The price
-  names its unit only where the worth is counted in another ("412.34 GBp" beside pounds, [S-2776]). How many are held ("10
+  the percentage, which is the price's and the holding's alike; Critical on a fall, the whole line, as every item's. The
+  price's unit is the worth's, named once (a price quoted in pence is in pounds already, root [S-20920]). How many are held ("10
   held") and how much money they moved ("+62.52") are on the hover. The line is held whole, as a price cut short reads as
   another: a new card is every single item's 300 (WR-19), its least too; with the session or the extended print in the line
   the card is as much wider as they take. No quote: the price's "--" and why ([S-1311]). (Tests `S20091_`.)
@@ -176,8 +176,8 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   its decimals; anything else is put back to the last good value. Empty or 0 is no
   holding (null, not shown). At load a negative, non-finite or too-large amount is repaired to none
   and logged; 0 to none silently. The worth is amount × price in the quote's currency, never
-  converted, to the cent; a price in hundredths is counted in the whole currency (GBp/GBX → GBP,
-  ZAc → ZAR, ILA → ILS) (`StockHolding.Worth`). Its move is amount × (price − the change's baseline,
+  converted, to the cent (`StockHolding.Worth`); the quote is in the whole currency whatever its venue
+  quotes in (root [S-20920]). Its move is amount × (price − the change's baseline,
   [S-2775]), so its sign is always the percent's: the day's move on the default 1-day period
   (`StockHolding.Change`).
 - **[S-2777]** *(Replaced 2026-12-22 by [S-20091]: the holding was an item under the price.)* Its words stay on the held stock's

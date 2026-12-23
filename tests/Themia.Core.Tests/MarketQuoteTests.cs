@@ -13,6 +13,51 @@ public class MarketQuoteTests
 {
     private static DateTimeOffset At(long epochSeconds) => DateTimeOffset.FromUnixTimeSeconds(epochSeconds);
 
+    // ---- [S-20920] a minor unit ------------------------------------------------------------
+
+    private static ListedQuote Listed(string? currency, double? price = 1234, int? hint = 2)
+        => MarketQuote.Listed(QuoteRange.Day, currency, hint, price, 1200, 1100, MarketQuote.Bars([1_759_500_000, 1_759_500_300], [1210, 1234], [1205, 1210], [1220, 1240], [1202, 1208]))!;
+
+    [Theory]
+    [InlineData("GBp", "GBP")]
+    [InlineData("GBX", "GBP")]
+    [InlineData("ZAc", "ZAR")]
+    [InlineData("ILA", "ILS")]
+    [InlineData("USX", "USD")]
+    public void S20920_AQuoteInAMinorUnitEntersInTheWholeCurrency(string quoted, string whole)
+    {
+        var quote = Listed(quoted);
+
+        Assert.Equal((whole, 12.34), (quote.Currency, quote.Price));
+        Assert.Equal([12.0, 12.1, 12.34], quote.Bars.Select(b => b.Close));
+        Assert.Equal(new Themia.Sdk.Kit.Candle(12.1, 12.4, 12.08, 12.34), quote.Bars[^1].Ohlc);
+
+        // The move is the same in either unit, and the tick keeps its size.
+        Assert.Equal(Listed("USD").ChangePercent, quote.ChangePercent);
+        Assert.Equal(4, quote.PriceHint);
+    }
+
+    [Fact]
+    public void S20920_AMinorUnitWithoutAPriceTakesItsLastBarInTheWholeCurrency()
+        => Assert.Equal((12.34, "GBP"), (Listed("GBp", price: null).Price, Listed("GBp", price: null).Currency));
+
+    [Theory]
+    [InlineData("GBP", "GBP")]
+    [InlineData(" usd ", "USD")]
+    [InlineData("ZAR", "ZAR")]
+    [InlineData(null, "USD")]
+    public void S20920_AQuoteInAWholeCurrencyStaysAsItCame(string? quoted, string whole)
+    {
+        var quote = Listed(quoted);
+
+        Assert.Equal((whole, 1234.0, 2), (quote.Currency, quote.Price, quote.PriceHint));
+        Assert.Equal([1200.0, 1210, 1234], quote.Bars.Select(b => b.Close));
+    }
+
+    [Fact]
+    public void S20920_NoPriceAndNoBarsIsNoQuote()
+        => Assert.Null(MarketQuote.Listed(QuoteRange.Day, "GBp", 2, null, 1200, 1100, []));
+
     // ---- classification --------------------------------------------------------------------
 
     [Theory]
