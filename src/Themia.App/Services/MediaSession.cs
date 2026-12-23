@@ -249,7 +249,8 @@ internal sealed class MediaSession : IMediaSession
                 Album: MusicRules.Album(properties?.Artist, properties?.AlbumTitle),
                 Origin: raw?.StartTime ?? TimeSpan.Zero,
                 AppId: session.SourceAppUserModelId ?? string.Empty,
-                Media: media);
+                Media: media,
+                Player: MediaPlayerNames.Of(session.SourceAppUserModelId ?? string.Empty));
         }
         catch (OperationCanceledException)
         {

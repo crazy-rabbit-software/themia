@@ -30,6 +30,7 @@ public enum MediaTransport
 /// changed" notices, so a part that reads more of them than this snapshot holds (the cover's picture) reads again when
 /// they change though the track's key did not. A browser hands over a video's picture a moment after its title.
 /// </param>
+/// <param name="Player">[S-21091] The display name of the app that owns the session, as Windows has it; empty where it has none.</param>
 public readonly record struct NowPlaying(
     MusicState State,
     string Title,
@@ -45,7 +46,8 @@ public readonly record struct NowPlaying(
     string Album = "",
     TimeSpan Origin = default,
     string AppId = "",
-    int Media = 0)
+    int Media = 0,
+    string Player = "")
 {
     /// <summary>A state with nothing in it. Used for loading and for every flavour of idle.</summary>
     public static NowPlaying Of(MusicState state) => new(
