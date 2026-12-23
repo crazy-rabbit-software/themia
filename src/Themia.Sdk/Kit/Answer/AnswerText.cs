@@ -72,6 +72,9 @@ public static class AnswerType
 
     public static TypeStep CaptionStrong => FamilyType.Caption with { SemiBold = true };
 
+    /// <summary>[S-21181] The least a reading is written, in a box narrower than it is at Caption ("118" in 20): the legible floor.</summary>
+    public static TypeStep Least => new(ScaleFloor.Text, FamilyType.CaptionLine / FamilyType.CaptionSize * ScaleFloor.Text, true);
+
     public static TypeStep Strong => FamilyType.BodyStrong;
 
     public static TypeStep Title => FamilyType.Title;

@@ -280,4 +280,19 @@ public sealed class AnswerPlanTests
     [Fact]
     public void S21186_an_old_reading_names_its_time_by_the_language()
         => Assert.StartsWith("From 8:12", AnswerSay.From(Locale.En, new TimeOnly(8, 12)), StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData("118")]
+    [InlineData("-12°")]
+    public void S21181_a_reading_too_wide_for_the_dot_goes_down_to_the_legible_floor(string reading)
+    {
+        // The widths Segoe UI Variable has at 600: a figure 0.56 em, a minus 0.4, a degree 0.38.
+        static double Real(AnswerText text, TypeStep step) => text.Words.Sum(c => c == '-' ? 0.4 : c == '°' ? 0.38 : 0.56) * step.FontSize;
+        AnswerPiece Only(double width) => Assert.Single(AnswerPlan.Lay(Full with { Dot = [reading] }, new AnswerBox(width, 20, 0, false), Real).Pieces);
+
+        var small = Only(20);
+        Assert.Equal(ScaleFloor.Text, small.Step.FontSize);
+        Assert.True(small.X >= 1 && small.Right <= 19, $"{small.X} to {small.Right}");
+        Assert.Equal(AnswerType.CaptionStrong, Only(30).Step);
+    }
 }
