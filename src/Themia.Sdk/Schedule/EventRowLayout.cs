@@ -14,7 +14,7 @@ public enum EventPart
     Length,
     Name,
 
-    /// <summary>Behind the name in a row of one line: "in 18 min".</summary>
+    /// <summary>Behind the name in a row of one line: "in 18m".</summary>
     Also,
 
     /// <summary>The second line: when, what it runs into, where.</summary>
@@ -83,7 +83,7 @@ public static class EventRowLayout
     /// <summary>How much of the text's width the name has where the place stands in a column after it.</summary>
     private const double PlaceShare = 0.55;
 
-    /// <summary>The Caption step in the strong weight: "in 18 min".</summary>
+    /// <summary>The Caption step in the strong weight: "in 18m".</summary>
     public static TypeStep CaptionStrong => FamilyType.Caption with { SemiBold = true };
 
     /// <summary>[S-21873] The time column's width in this language and on this clock, the same in every row: "11:00" takes 40, "11:00 AM" 60.</summary>
@@ -154,7 +154,7 @@ public static class EventRowLayout
 
         if (three && width >= JoinFrom)
         {
-            // It may reach to the bar: "1 h 30" is wider than the clock over it in some languages.
+            // It may reach to the bar: "1h 30m" is wider than the clock over it in some languages.
             Add(texts, Plain(EventPart.Length, new GraphBox(side, third, times + BarBefore, Caption), FamilyType.Caption, row.Length, ColourRole.TextTertiary));
         }
 
@@ -162,13 +162,16 @@ public static class EventRowLayout
         var last = end - (ends || !three ? clear : 0);
         if (ends && !three)
         {
+            // One line has the one place: what runs into another, how long until, how long.
             var clash = height < Dense && row.Clash.Length > 0;
-            var said = clash ? Str.Schedule_OverlapsShort.Text() : row.Length;
+            var soon = height < Dense && !clash && row.Soon.Length > 0;
+            var said = clash ? Str.Schedule_OverlapsShort.Text() : soon ? row.Soon : row.Length;
             if (said.Length > 0)
             {
-                var needs = Math.Ceiling(wide(said, FamilyType.Caption));
+                var needs = Math.Ceiling(wide(said, soon ? CaptionStrong : FamilyType.Caption));
                 var top = name + CardForms.Middle(Body, Caption);
-                texts.Add(Plain(EventPart.Length, new GraphBox(last - needs, top, needs, Caption), FamilyType.Caption, said, clash ? ColourRole.Caution : Second(row), atEnd: true));
+                var role = clash ? ColourRole.Caution : soon ? ColourRole.TextPrimary : Second(row);
+                texts.Add(new EventText(EventPart.Length, new GraphBox(last - needs, top, needs, Caption), FamilyType.Caption, [new EventPiece(said, role, soon)], AtEnd: true));
                 last -= needs + FamilySpace.ColumnGap;
             }
         }
@@ -179,10 +182,10 @@ public static class EventRowLayout
         var apart = width >= PlaceFrom && row.Places.Count > 0;
         if (apart)
         {
-            stop = PlaceApart(texts, row, x, last, name, wide);
+            stop = PlaceApart(texts, row, x, end, last, name, wide);
         }
 
-        if (!two && !three)
+        if (!two && !three && !ends)
         {
             stop = Also(texts, row, x, stop, name, needed, wide);
         }
@@ -225,16 +228,17 @@ public static class EventRowLayout
     }
 
     /// <summary>From 600 the place in a column on the name's line, as a mail's text has one. Answers where what stands before it stops.</summary>
-    private static double PlaceApart(List<EventText> texts, EventRow row, double x, double last, double top, Func<string, TypeStep, double> wide)
+    private static double PlaceApart(List<EventText> texts, EventRow row, double x, double end, double last, double top, Func<string, TypeStep, double> wide)
     {
-        var column = x + Math.Round((last - x) * PlaceShare);
+        // From the row's own end: every row of a list has its place at the same x, with a button or without.
+        var column = x + Math.Round((end - x) * PlaceShare);
         var room = last - column;
         var where = First(row.Places, room, wide) is { Length: > 0 } fits ? fits : row.Places[^1];
         texts.Add(Plain(EventPart.Place, new GraphBox(column, top + CardForms.Middle(Body, Caption), room, Caption), FamilyType.Caption, where, Second(row)));
         return column - FamilySpace.ColumnGap;
     }
 
-    /// <summary>A row of one line: behind the name "in 18 min", where it stands whole. Answers where the name stops.</summary>
+    /// <summary>A row of one line: behind the name "in 18m", where it stands whole. Answers where the name stops.</summary>
     private static double Also(List<EventText> texts, EventRow row, double x, double stop, double top, double needed, Func<string, TypeStep, double> wide)
     {
         if (row.Soon.Length == 0)

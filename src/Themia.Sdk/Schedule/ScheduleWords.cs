@@ -1,11 +1,12 @@
 using Themia.Core.Localization;
 using Themia.Core.Office;
+using Themia.Core.Widgets;
 
 namespace Themia.Sdk.Schedule;
 
 /// <summary>
 /// [S-21864] The one form in which every calendar and meeting widget says a time, a length and how long until: "11:00" or "11:00 AM" by the
-/// region, "45 min", "1 h 30", "in 18 min", "tomorrow", "in 3 days". Pure.
+/// region, "45m", "1h 30m", "in 18m", "Tomorrow", "in 3 days". Pure.
 /// </summary>
 public static class ScheduleWords
 {
@@ -25,17 +26,11 @@ public static class ScheduleWords
         return item.End > item.Start ? $"{Clock(locale, item.Start, zone)}–{Clock(locale, item.End, zone)}" : Clock(locale, item.Start, zone);
     }
 
-    /// <summary>"45 min", "1 h", "1 h 30", from two days on "2 days"; whole minutes.</summary>
+    /// <summary>The app's one wording of a length of time (<see cref="Formatting.Duration(Locale, TimeSpan)"/>, "1h 30m"), a minute at least; from two days on "2 days".</summary>
     public static string Length(Locale locale, TimeSpan time)
     {
-        var minutes = (long)Math.Round(Math.Max(0, time.TotalMinutes));
-        return minutes switch
-        {
-            < 60 => Strings.Format(locale, Str.Schedule_Minutes, ("minutes", minutes)),
-            >= 2 * 24 * 60 => Strings.Plural(locale, Str.Schedule_Days, minutes / (24 * 60)),
-            _ when minutes % 60 == 0 => Strings.Format(locale, Str.Schedule_Hours, ("hours", minutes / 60)),
-            _ => Strings.Format(locale, Str.Schedule_HoursMinutes, ("hours", minutes / 60), ("minutes", LocaleFormat.Digits(locale, (minutes % 60).ToString("00", System.Globalization.CultureInfo.InvariantCulture)))),
-        };
+        var minutes = Math.Max(1, (long)Math.Round(time.TotalMinutes));
+        return minutes >= 2 * 24 * 60 ? Strings.Plural(locale, Str.Schedule_Days, minutes / (24 * 60)) : Formatting.Duration(locale, TimeSpan.FromMinutes(minutes));
     }
 
     /// <summary>The minutes the wall clock still has to run to <paramref name="then"/>: at 10:42:30 it is 18 to 11:00, as the clock beside it says.</summary>
@@ -43,7 +38,7 @@ public static class ScheduleWords
         => TimeSpan.FromMinutes(Math.Max(0, Math.Floor(then.UtcTicks / (double)TimeSpan.TicksPerMinute) - Math.Floor(now.UtcTicks / (double)TimeSpan.TicksPerMinute)));
 
     /// <summary>
-    /// [S-21864] How long until <paramref name="item"/>: "in 18 min", "in 2 h" today and within the hour, "tomorrow", "in 3 days"; "now" while it
+    /// [S-21864] How long until <paramref name="item"/>: "in 18m", "in 2h 5m" today and within the hour, "Tomorrow", "in 3 days"; "now" while it
     /// runs (from its first minute), "ended" after.
     /// </summary>
     public static string When(Locale locale, CalendarEvent item, DateTimeOffset now, TimeZoneInfo zone)
@@ -68,45 +63,43 @@ public static class ScheduleWords
         }
 
         var day = CalendarRules.StartDay(item, zone);
-        return day == today || until < TimeSpan.FromHours(1) ? In(locale, Length(locale, until)) : Day(locale, day, today);
+        return day == today || until < TimeSpan.FromHours(1) ? Strings.Format(locale, Str.Schedule_In, ("duration", Length(locale, until))) : Day(locale, day, today);
     }
 
-    /// <summary>[S-21864] How far off a day is: "now" on it or before, "tomorrow", "in 3 days", from <see cref="WeeksFrom"/> "in 6 weeks".</summary>
+    /// <summary>[S-21864] How far off a day is: "now" on it or before, "Tomorrow", "in 3 days", from <see cref="WeeksFrom"/> "in 6 weeks".</summary>
     public static string Day(Locale locale, DateOnly day, DateOnly today) => BusyTime.DaysUntil(day, today) switch
     {
         <= 0 => Strings.Get(locale, Str.Schedule_Now),
-        1 => Strings.Get(locale, Str.Schedule_Tomorrow),
-        var days when days < WeeksFrom => In(locale, Strings.Plural(locale, Str.Schedule_Days, days)),
-        var days => In(locale, Strings.Plural(locale, Str.Schedule_Weeks, (long)Math.Round(days / 7.0))),
+        1 => Strings.Get(locale, Str.Common_Tomorrow),
+        var days when days < WeeksFrom => LocaleFormat.Relative(locale, RelativeUnit.Day, days),
+        var days => LocaleFormat.Relative(locale, RelativeUnit.Week, (long)Math.Round(days / 7.0)),
     };
 
-    /// <summary>"Now, 25 min left", for an event under way.</summary>
+    /// <summary>"Now, 25m left", for an event under way.</summary>
     public static string NowLeft(Locale locale, CalendarEvent item, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(item);
         return Strings.Format(locale, Str.Schedule_NowLeft, ("time", Length(locale, Until(item.End, now))));
     }
 
-    private static string In(Locale locale, string time) => Strings.Format(locale, Str.Schedule_In, ("time", time));
-
     /// <summary>"4 left".</summary>
     public static string Left(Locale locale, int count) => Strings.Format(locale, Str.Schedule_Left, ("count", count));
 
-    /// <summary>"4 left · 2 h 45"; without booked time the count alone.</summary>
+    /// <summary>"4 left · 2h 45m"; without booked time the count alone.</summary>
     public static string Left(Locale locale, TimeLeft left)
         => left.Time > TimeSpan.Zero ? Left(locale, left.Count) + Dot + Length(locale, left.Time) : Left(locale, left.Count);
 
-    /// <summary>"3 events · 1 h 15".</summary>
+    /// <summary>"3 events · 1h 15m".</summary>
     public static string Events(Locale locale, int count, TimeSpan booked)
     {
         var events = Strings.Plural(locale, Str.Schedule_Events, count);
         return booked > TimeSpan.Zero ? events + Dot + Length(locale, booked) : events;
     }
 
-    /// <summary>"2 h 45 to come".</summary>
+    /// <summary>"2h 45m to come".</summary>
     public static string ToCome(Locale locale, TimeSpan time) => Strings.Format(locale, Str.Schedule_ToCome, ("time", Length(locale, time)));
 
-    /// <summary>"45 min free".</summary>
+    /// <summary>"45m free".</summary>
     public static string Free(Locale locale, TimeSpan time) => Strings.Format(locale, Str.Schedule_Free, ("time", Length(locale, time)));
 
     /// <summary>"free until 11:00".</summary>

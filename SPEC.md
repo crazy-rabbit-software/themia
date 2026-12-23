@@ -6650,11 +6650,11 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
   (`BookedBySource`) the overlap goes to the event that began first, so the parts add up to the whole.
 - **[S-21861]** **Free time**: the gaps between a day's events of 30 min or more (`Gaps`), of today only those still to come; `FreeUntil` is the
   next start while nothing runs; `DoneAt` the end of the day's last event.
-- **[S-21862]** **What is left** (`BusyTime.Left`): the events not over with the time still booked ("4 left · 2 h 45"), of a running one what is
+- **[S-21862]** **What is left** (`BusyTime.Left`): the events not over with the time still booked ("4 left · 2h 45m"), of a running one what is
   left of it; `First` a day's first event.
 - **[S-21863]** **An overlap is said once** (`Overlaps`), by the event that starts later, naming the one that runs; events that touch do not
   overlap.
-- **[S-21864]** **One form of words** (`ScheduleWords`): times by the region's clock (`LocaleFormat`), "45 min", "1 h", "1 h 30", "in 18 min" by the
+- **[S-21864]** **One form of words** (`ScheduleWords`): times by the region's clock (`LocaleFormat`), "45m", "1h 30m" (`Formatting.Duration`), "in 18m" by the
   clock's minutes, "now", "ended", another day "tomorrow", "in 3 days", from 28 days "in 6 weeks"; a birthday "Mia Chen turns 32", without a year
   "Jonas Weber's birthday".
 - **[S-21865]** **A day's hours** (`DaySpan.Of`): 08 to 20 (no working day is known to the app), widened to whole hours round the earliest and
@@ -6664,9 +6664,9 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
   today and inside the hours.
 - **[S-21867]** **Its hours**: the two ends and up to two whole hours between at their own places; one with no room is left out.
 - **[S-21870]** **An event is said one way** (`EventRow`): start, end, length, name, place (shorter by whole parts from its end), organiser, else
-  "Home calendar"; the next event (`NextMeetingRules.Pick`) strong with "in 18 min", a running one "Now, 25 min left"; a declined one struck and
+  "Home calendar"; the next event (`NextMeetingRules.Pick`) strong with "in 18m", a running one "Now, 25m left"; a declined one struck and
   quiet, never next.
-- **[S-21871]** **Lines of a list of events** (`EventRows.Lines`): a day's heading ("Tomorrow", its date, "3 events · 1 h 15"), its events by start,
+- **[S-21871]** **Lines of a list of events** (`EventRows.Lines`): a day's heading ("Tomorrow", its date, "3 events · 1h 15m"), its events by start,
   today's free time between them as quiet lines that are no items, then its entries of whole days and birthdays; an event over several days
   stands once, on the first of its days shown; a day with nothing has no heading.
 - **[S-21872]** **Where a row's facts stand** (`EventRowLayout`, `EventRowView`): 12, the time column, the calendar's colour 2 wide, the text, 12. 30
