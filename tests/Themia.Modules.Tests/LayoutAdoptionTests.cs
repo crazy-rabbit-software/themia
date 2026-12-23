@@ -10,7 +10,7 @@ namespace Themia.Modules.Tests;
 
 /// <summary>
 /// [S-19604] Every geometry write on a display that shows a preview saves it: the write's layout is the preview object
-/// adopted inside the write (<see cref="LayoutPreviews.Adopt"/>, the host's <c>EditLayout</c>), so the view stores exactly
+/// adopted inside the write (<see cref="LayoutPreviews.Adopt"/>, the host's <c>EditArrangement</c>), so the view stores exactly
 /// the preview plus the edit, in the write's one undo step, and its undo removes that layout alone. One test per write path,
 /// each over the Core call the host's path makes inside its <c>Mutate</c>.
 /// </summary>
@@ -40,7 +40,7 @@ public sealed class LayoutAdoptionTests : IDisposable
         }
     }
 
-    private sealed record World(AppState State, ViewState View, StateWriter Writer, LayoutPreviews Previews, ViewLayout Preview, ViewState Other);
+    private sealed record World(AppState State, ViewState View, StateWriter Writer, LayoutPreviews Previews, Arrangement Preview, ViewState Other);
 
     private static WidgetInstance Natural(WidgetId kind, double x, double y, ScreenMetrics screen)
     {
@@ -84,15 +84,15 @@ public sealed class LayoutAdoptionTests : IDisposable
         var writer = new StateWriter(state, new AppStateStore(Path.Combine(_dir, "state.json")), () => { });
         writer.StartHistory();
         var previews = new LayoutPreviews();
-        var preview = previews.Shown(view, new LayoutMetrics(Here, 1, Settled: true), Cell);
+        var preview = previews.Shown(view, new ArrangementMetrics(Here, 1, Settled: true), Cell);
         Assert.True(previews.IsPreview(preview));
         return new World(state, view, writer, previews, preview, other);
     }
 
-    private static Dictionary<string, FracRect> Boxes(ViewLayout layout) => layout.Widgets.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
+    private static Dictionary<string, FracRect> Boxes(Arrangement layout) => layout.Widgets.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
 
-    private static Func<ViewLayout, LayoutMetrics> MetricsOf(World world)
-        => layout => ReferenceEquals(layout, world.Preview) || layout.Grid == GridGeometry.GridDims(Here) ? new LayoutMetrics(Here, 1, Settled: true) : LayoutScreens.Unshown(layout);
+    private static Func<Arrangement, ArrangementMetrics> MetricsOf(World world)
+        => layout => ReferenceEquals(layout, world.Preview) || layout.Grid == GridGeometry.GridDims(Here) ? new ArrangementMetrics(Here, 1, Settled: true) : ArrangementScreens.Unshown(layout);
 
     /// <summary>
     /// The path <paramref name="edit"/> as the host runs it: one write that resolves its layout by adopting the preview, then
@@ -100,7 +100,7 @@ public sealed class LayoutAdoptionTests : IDisposable
     /// (each checked by <paramref name="check"/>), the saved layout's other boxes untouched; one undo step, whose undo leaves the view as it
     /// was (its one layout, its boxes).
     /// </summary>
-    private static void Adopts(World world, UndoAction action, Action<AppState, ViewLayout> edit, IReadOnlyCollection<string> edited, Action<ViewLayout>? check = null)
+    private static void Adopts(World world, UndoAction action, Action<AppState, Arrangement> edit, IReadOnlyCollection<string> edited, Action<Arrangement>? check = null)
     {
         var (state, view, writer, previews, preview, _) = world;
         var shown = Boxes(preview);
@@ -383,7 +383,7 @@ public sealed class LayoutAdoptionTests : IDisposable
 
         Assert.True(world.Writer.Write(s => s.FindView("v")!.Remove(gone), UndoAction.Delete));
         Assert.True(world.Writer.Write(s => s.FindView("v")!.Find(ClockId(world, 0))!.Scale = 2, UndoAction.Change));
-        world.Previews.Refresh(world.State, _ => new LayoutMetrics(Here, 1, Settled: true), Cell);
+        world.Previews.Refresh(world.State, _ => new ArrangementMetrics(Here, 1, Settled: true), Cell);
 
         Assert.Single(world.View.Layouts);
         Assert.True(world.Previews.IsPreview(world.Preview));

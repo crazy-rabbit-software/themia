@@ -393,7 +393,7 @@ public sealed class ViewsMenuTests
         work.FirstLayout.Bind(Full);
         if (wide)
         {
-            var big = new ViewLayout(work);
+            var big = new Arrangement(work);
             big.Bind(Wide);
             big.Place(new WidgetInstance(work.Find("w")!) { Rect = new FracRect(0.5, 0.5, 0.1, 0.1) });
             work.AddLayout(big);

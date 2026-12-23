@@ -27,10 +27,10 @@ namespace Themia.App.Shell;
 /// <summary>[S-14916] What the gallery asks of its surface.</summary>
 /// <param name="Drag">Widgets of the screen shown (<c>screen</c>, the one layout of a view of new widgets on their cells) picked up at a point of the surface (DIPs): the placement starts.</param>
 /// <param name="TakeKeys">[S-16557] The keyboard taken out of the search box back to the surface (a press on the cards): the arrows, Enter and Escape are the gallery's again.</param>
-internal sealed record WidgetGalleryCommands(Action<ViewLayout, IReadOnlyList<string>, Point> Drag, Action TakeKeys)
+internal sealed record WidgetGalleryCommands(Action<Arrangement, IReadOnlyList<string>, Point> Drag, Action TakeKeys)
 {
     /// <summary>[S-13018] Enter's pick put where the gallery was opened for (a lassoed area) at once; false: it is placed as a drag is.</summary>
-    public Func<ViewLayout, IReadOnlyList<string>, bool>? PlaceHere { get; init; }
+    public Func<Arrangement, IReadOnlyList<string>, bool>? PlaceHere { get; init; }
 
     /// <summary>[S-16727] The Not on view tab's page: the desktop's icons this display's view does not place (null: no such tab).</summary>
     public Func<UnplacedPageView>? Unplaced { get; init; }
@@ -180,7 +180,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     /// <summary>[S-17161] How far the sheet is scrolled across, in columns of cells (a curated tab wider than the well).</summary>
     private int _scrollX;
-    private ViewLayout _screen = Empty();
+    private Arrangement _screen = Empty();
 
     /// <summary>[S-16407] The tile the keys stand on (the pick's), or null.</summary>
     private int? _cursor;
@@ -379,7 +379,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     internal int MostScrollAcross => _laid is { Cols: > 0 } sheet ? WidgetGallery.MaxScroll(sheet.Cols, _view.W) : 0;
 
     /// <summary>The widgets of the sheet shown, on the cells they stand on now: what a drag picks up.</summary>
-    internal ViewLayout Screen => _screen;
+    internal Arrangement Screen => _screen;
 
     /// <summary>[S-14912] The widgets of the piece <paramref name="id"/> belongs to: itself, or its ready-made group's every widget.</summary>
     internal IReadOnlyList<string> PieceOf(string id) => [.. Mates(id)];
@@ -928,7 +928,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
                         Math.Max(1, (int)Math.Round(laid[i].W * cols)), Math.Max(1, (int)Math.Round(laid[i].H * rows)));
                     members[i].Rect = RectOf(box);
                     _placed[members[i].Id] = (t, box);
-                    view.View.Add(members[i], view, LayoutScreens.Unshown);
+                    view.View.Add(members[i], view, ArrangementScreens.Unshown);
                     made.Add(members[i]);
                 }
             }
@@ -958,7 +958,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
                 widget.Rect = RectOf(held);
 
                 _placed[widget.Id] = (t, held);
-                view.View.Add(widget, view, LayoutScreens.Unshown);
+                view.View.Add(widget, view, ArrangementScreens.Unshown);
                 made.Add(widget);
             }
         }
@@ -1626,7 +1626,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _sheet.Opacity = picture is null ? 1 : 0;
     }
 
-    private static ViewLayout Empty() => new ViewState { Id = ScreenViewId, Name = string.Empty }.Layouts.Single();
+    private static Arrangement Empty() => new ViewState { Id = ScreenViewId, Name = string.Empty }.Layouts.Single();
 
     private static void SetBox(FrameworkElement element, DipRect box)
     {

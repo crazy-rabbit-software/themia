@@ -8,7 +8,7 @@ namespace Themia.Core.Storage;
 /// every one by id (<c>layouts[].boxes[]</c>: id, column, row, columns, rows: whole cells of the layout's <c>grid</c> or
 /// <c>design</c>, [S-19601]).
 /// </summary>
-internal static class StateLayouts
+internal static class StateArrangements
 {
     /// <summary>The id a raw widget or box names, or null.</summary>
     public static string? IdOf(JsonNode? node)
@@ -71,7 +71,7 @@ internal static class StateLayouts
         var layout = (view["layouts"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault();
         var grid = layout?["grid"] as JsonObject ?? layout?["design"] as JsonObject;
         var (cols, rows) = (grid is null ? 0 : Number(grid, "columns"), grid is null ? 0 : Number(grid, "rows"));
-        return cols >= 1 && rows >= 1 ? (cols, rows) : (Model.ViewLayout.DesignGrid.Cols, Model.ViewLayout.DesignGrid.Rows);
+        return cols >= 1 && rows >= 1 ? (cols, rows) : (Model.Arrangement.DesignGrid.Cols, Model.Arrangement.DesignGrid.Rows);
     }
 
     /// <summary>Whether a pass moved or sized the widget off the box it was flattened from: a box it left is left as the file held it, for the typed read to judge.</summary>
@@ -110,7 +110,7 @@ internal static class StateLayouts
                 if (boxes?.OfType<JsonObject>().FirstOrDefault(b => IdOf(b) == id) is { } box && Moved(widget, box, cols, rows))
                 {
                     // [S-19601] Back on whole cells of the layout's grid: a fold's union of touching boxes is on them already.
-                    var cells = Geometry.LayoutGrids.Cells(
+                    var cells = Geometry.GridBoxes.Cells(
                         new Geometry.FracRect(Number(widget, "x"), Number(widget, "y"), Number(widget, "w"), Number(widget, "h")),
                         new Geometry.GridSpace((int)cols, (int)rows)).Box;
                     box["column"] = cells.X;

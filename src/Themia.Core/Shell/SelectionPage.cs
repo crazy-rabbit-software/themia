@@ -127,7 +127,7 @@ public static class SelectionPage
     /// [S-11754] The page's model for the selection on the display showing <paramref name="shown"/> (the layout it shows, its
     /// widgets in that layout's order: the first holder is the first there): null while nothing of it is in that view.
     /// </summary>
-    public static SelectionModel? Of(AppState state, WidgetSelection selection, ViewLayout? shown)
+    public static SelectionModel? Of(AppState state, WidgetSelection selection, Arrangement? shown)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(selection);

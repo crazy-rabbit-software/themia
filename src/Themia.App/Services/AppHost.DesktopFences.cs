@@ -161,11 +161,11 @@ internal sealed partial class AppHost : IDesktopFences
     }
 
     /// <summary>[S-13042] Which widgets of <paramref name="layout"/> the surface draws no card for now: the icons its fences do not show.</summary>
-    internal HashSet<string> FenceHidden(ViewLayout layout, ScreenMetrics metrics)
+    internal HashSet<string> FenceHidden(Arrangement layout, ScreenMetrics metrics)
         => FencesOf(layout) is { HasFences: true } fences ? DesktopFences.Hidden(fences, metrics, FenceShows) : [];
 
     /// <summary>[S-13042] The icons <paramref name="fenceId"/> of <paramref name="layout"/> holds, by widget id: they move with it.</summary>
-    internal IEnumerable<string> FenceIconsOf(ViewLayout layout, string fenceId)
+    internal IEnumerable<string> FenceIconsOf(Arrangement layout, string fenceId)
         => FencesOf(layout).Members.Where(m => string.Equals(m.Value.Fence.Widget.Id, fenceId, StringComparison.Ordinal)).Select(m => m.Key);
 
     /// <summary>
@@ -173,7 +173,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// and undo step forgets them, <see cref="ForgetFences"/>), or until the layout's widget list is another: a drag step, the
     /// paint order and what the fences hide read them without walking the layout. Inside a change, looked up afresh.
     /// </summary>
-    internal FenceIndex FencesOf(ViewLayout layout)
+    internal FenceIndex FencesOf(Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
         if (_writing > 0)
@@ -192,7 +192,7 @@ internal sealed partial class AppHost : IDesktopFences
     }
 
     /// <summary>[S-15666] The layouts' fences as last looked up, with the widget list and count they were looked up from.</summary>
-    private readonly Dictionary<ViewLayout, (FenceIndex Index, IReadOnlyList<WidgetInstance> Widgets, int Count)> _fenceIndexes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Arrangement, (FenceIndex Index, IReadOnlyList<WidgetInstance> Widgets, int Count)> _fenceIndexes = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>[S-15666] How deep changes are being written: what is asked of the fences then is looked up afresh.</summary>
     private int _writing;
@@ -205,7 +205,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// the desktop's drop: a fence, or an icon a fence holds (<see cref="DesktopFences.FenceAt"/>: the fence takes the icons by its
     /// cells, as the move does), unless it is a search's.
     /// </summary>
-    internal bool FenceTakesDeskDrag(ViewLayout layout, string widgetId)
+    internal bool FenceTakesDeskDrag(Arrangement layout, string widgetId)
         => FencesOf(layout).FenceAt(widgetId) is { } fence && fence.Fence.Source != FenceSource.Search;
 
     /// <summary>
@@ -304,7 +304,7 @@ internal sealed partial class AppHost : IDesktopFences
         }
 
         var (x, y) = Fraction(dip, metrics);
-        foreach (var on in DesktopFences.On(ShownLayout(State.ViewForMonitor(surface.Monitor.Id), surface.Surface)).Reverse())
+        foreach (var on in DesktopFences.On(ShownArrangement(State.ViewForMonitor(surface.Monitor.Id), surface.Surface)).Reverse())
         {
             var r = on.Widget.Rect;
             if (!RollUps.IsUp(on.Fence) && on.Fence.Source != FenceSource.Search && x >= r.X && x < r.X + r.W && y >= r.Y && y < r.Y + r.H)
@@ -441,7 +441,7 @@ internal sealed partial class AppHost : IDesktopFences
             : _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.CurrentViewId, view.Id, StringComparison.Ordinal));
         Mutate(_ =>
         {
-            var layout = surface is null ? at.Layout : EditLayout(view, surface.Surface);
+            var layout = surface is null ? at.Layout : EditArrangement(view, surface.Surface);
             if (layout is not null)
             {
                 DesktopFences.MoveIn(layout, fenceId, listed, at.Fence.Fence.Items.Count, FenceIcon);
@@ -535,7 +535,7 @@ internal sealed partial class AppHost : IDesktopFences
         var view = State.ViewForMonitor(surface.Monitor.Id);
         var set = new HashSet<string>(keys, DesktopItemKeys.Comparer);
         var free = DesktopViews.Free(view);
-        var rects = ShownLayout(view, surface.Surface).Widgets.Where(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && set.Contains(c.Item) && free.Contains(c.Item)).Select(w => w.Rect).ToList();
+        var rects = ShownArrangement(view, surface.Surface).Widgets.Where(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && set.Contains(c.Item) && free.Contains(c.Item)).Select(w => w.Rect).ToList();
         if (rects.Count == 0)
         {
             // Every one is in a fence already: the new one stands at the menu's place.
@@ -577,12 +577,12 @@ internal sealed partial class AppHost : IDesktopFences
         Mutate(_ =>
         {
             // [S-19604] [S-19606] Made on the layout the display edits (a preview saved by it); spread to the view's others.
-            if (EditLayout(view, surface.Surface) is not { } layout)
+            if (EditArrangement(view, surface.Surface) is not { } layout)
             {
                 return;
             }
 
-            view.Add(widget, layout, LayoutMetricsOf);
+            view.Add(widget, layout, ArrangementMetricsOf);
             if (keys.Count > 0)
             {
                 DesktopFences.MoveIn(layout, widget.Id, keys, 0, FenceIcon);
@@ -677,7 +677,7 @@ internal sealed partial class AppHost : IDesktopFences
         {
             var items = keys.Select(key => HostDesktopItems.Instance.Find(key)).OfType<DesktopItem>().ToList();
             var left = DesktopFences.LetGo(layout, items, null, null, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height),
-                (item, rect) => NewItemWidget(kind.Id, item, rect), LayoutMetricsOf);
+                (item, rect) => NewItemWidget(kind.Id, item, rect), ArrangementMetricsOf);
             if (left.Count > 0)
             {
                 Log.Info(Scope, $"{left.Count} item(s) a fence let go found no free spot; Add widget lists them");

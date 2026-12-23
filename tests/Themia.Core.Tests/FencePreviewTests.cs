@@ -26,7 +26,7 @@ public sealed class FencePreviewTests
     private static WidgetInstance Icon(string name, FracRect rect) => new() { Id = "icon-" + name, Config = new DeskIconFake { Item = Desk + name }, Rect = rect };
 
     /// <summary>A view with one fence holding a, b, c, ... and the free icons x, y and z beside it, laid.</summary>
-    private static (ViewLayout Layout, WidgetInstance Fence, FenceFake Config) Made(ItemStyle kind, bool transparent, int count, int scroll = 0, DesktopIconSize size = DesktopIconSize.Medium, HeadPlace head = HeadPlace.Top)
+    private static (Arrangement Layout, WidgetInstance Fence, FenceFake Config) Made(ItemStyle kind, bool transparent, int count, int scroll = 0, DesktopIconSize size = DesktopIconSize.Medium, HeadPlace head = HeadPlace.Top)
     {
         var view = ViewState.Create("Home", Grid);
         var config = new FenceFake { Items = [.. Enumerable.Range(0, count).Select(i => Desk + (char)('a' + i))], Style = kind, IconSize = size, Scroll = scroll, Head = new HeadConfig { Place = head, RollUp = true } };
@@ -51,7 +51,7 @@ public sealed class FencePreviewTests
     private static string Id(string name) => "icon-" + name;
 
     /// <summary>The held icon over the fence's place <paramref name="slot"/>, the others of <paramref name="names"/> moved with it as a block.</summary>
-    private static Dictionary<string, FracRect> Over(ViewLayout layout, WidgetInstance fence, FenceFake config, int slot, params string[] names)
+    private static Dictionary<string, FracRect> Over(Arrangement layout, WidgetInstance fence, FenceFake config, int slot, params string[] names)
     {
         var cells = FenceCells.Of(fence, config, Screen).Clamped(config.Items.Count);
         var held = layout.Find(Id(names[0]))!.Rect;
@@ -60,7 +60,7 @@ public sealed class FencePreviewTests
         return names.ToDictionary(Id, n => layout.Find(Id(n))!.Rect is var r ? r with { X = r.X + at.X - held.X, Y = r.Y + at.Y - held.Y } : default, StringComparer.Ordinal);
     }
 
-    private static FencePreview? Preview(ViewLayout layout, Dictionary<string, FracRect> landed, string held)
+    private static FencePreview? Preview(Arrangement layout, Dictionary<string, FracRect> landed, string held)
         => DesktopFences.Preview(FenceIndex.Of(layout), landed, Id(held), Screen, Box);
 
     public static TheoryData<ItemStyle, bool, int, string, HeadPlace> Moves()
@@ -150,7 +150,7 @@ public sealed class FencePreviewTests
     }
 
     /// <summary>x held with its middle at (<paramref name="cx"/>, <paramref name="cy"/>), the preview there, and the layout after letting it go there.</summary>
-    private static FencePreview Drop(ViewLayout layout, double cx, double cy)
+    private static FencePreview Drop(Arrangement layout, double cx, double cy)
     {
         var x = layout.Find(Id("x"))!;
         var free = new FracRect(cx - (Box.W / 2), cy - (Box.H / 2), Box.W, Box.H);

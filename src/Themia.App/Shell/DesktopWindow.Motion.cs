@@ -23,7 +23,7 @@ internal sealed partial class DesktopWindow
     /// [S-1001] Called at the end of every layout pass. Spends the arm only on a pass the user can see
     /// — the surface is loaded and has a size — so the startup intro is not played to nobody.
     /// </summary>
-    private void PlayArmedIntro(ViewLayout layout)
+    private void PlayArmedIntro(Arrangement layout)
     {
         if (_closed || _suspended || !_root.IsLoaded || !Metrics.IsUsable)
         {
@@ -71,7 +71,7 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    private bool Play(IntroMode mode, ViewLayout layout)
+    private bool Play(IntroMode mode, Arrangement layout)
     {
         var style = IntroMotion.StyleFor(Design, mode);
         if (!IntroMotion.Plays(style, SystemMotion.AnimationsEnabled))
@@ -117,7 +117,7 @@ internal sealed partial class DesktopWindow
     /// <summary>
     /// [S-1002] The cards, in the layout's drawing order — the cascade's order.
     /// </summary>
-    private List<MotionActor> Actors(ViewLayout layout)
+    private List<MotionActor> Actors(Arrangement layout)
     {
         var actors = new List<MotionActor>(_cards.Count);
         foreach (var model in layout.Widgets)

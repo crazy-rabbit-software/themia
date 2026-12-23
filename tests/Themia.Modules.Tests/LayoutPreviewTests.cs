@@ -52,13 +52,13 @@ public sealed class LayoutPreviewTests
             ((IDesktopItemConfig)icon.Config).Item = @"C:\Users\a\Desktop\file" + i;
             return icon;
         }).ToList();
-        var view = ViewState.Create("v", LayoutGrids.Of(Made)).Holding([pair1, pair2, lone, fence, .. icons]);
+        var view = ViewState.Create("v", GridBoxes.Of(Made)).Holding([pair1, pair2, lone, fence, .. icons]);
         return (view, pair1, pair2, lone, icons);
     }
 
-    private static LayoutMetrics On(double width, double height) => new(Display(width, height), 1, Settled: true);
+    private static ArrangementMetrics On(double width, double height) => new(Display(width, height), 1, Settled: true);
 
-    private static FracRect[] Boxes(ViewLayout layout) => [.. layout.Widgets.Select(w => w.Rect)];
+    private static FracRect[] Boxes(Arrangement layout) => [.. layout.Widgets.Select(w => w.Rect)];
 
     // ---- [S-19603] the fit ---------------------------------------------------------------------------------------
 
@@ -139,7 +139,7 @@ public sealed class LayoutPreviewTests
         var b = new LayoutPreviews().Shown(view, On(2560, 1600), Cell);
         Assert.Equal(Boxes(a), Boxes(b));
 
-        var same = new ViewLayout(view);
+        var same = new Arrangement(view);
         same.KeyFrom(view.OnlyLayout().Grid, bound: true);
         LayoutFit.Derive(view.OnlyLayout(), same, Display(Made.Width, Made.Height), 1, Cell);
         Assert.Equal(Boxes(view.OnlyLayout()), Boxes(same));
@@ -160,11 +160,11 @@ public sealed class LayoutPreviewTests
         => $"{r.X * grid.Cols:0.##},{r.Y * grid.Rows:0.##} {r.W * grid.Cols:0.##}x{r.H * grid.Rows:0.##}";
 
     /// <summary>The preview of <paramref name="view"/>'s one layout on a screen of <paramref name="cols"/> x <paramref name="rows"/> cells, at medium icons.</summary>
-    private static ViewLayout Preview(ViewState view, int cols, int rows)
-        => new LayoutPreviews().Shown(view, new LayoutMetrics(OfGrid(cols, rows), 1, Settled: true), Medium);
+    private static Arrangement Preview(ViewState view, int cols, int rows)
+        => new LayoutPreviews().Shown(view, new ArrangementMetrics(OfGrid(cols, rows), 1, Settled: true), Medium);
 
     /// <summary>No two cards of <paramref name="preview"/> overlap that did not in <paramref name="source"/> (icons aside).</summary>
-    private static void NoNewOverlap(ViewLayout source, ViewLayout preview, string what)
+    private static void NoNewOverlap(Arrangement source, Arrangement preview, string what)
     {
         var cards = preview.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
         for (var i = 0; i < cards.Count; i++)
@@ -180,7 +180,7 @@ public sealed class LayoutPreviewTests
     }
 
     /// <summary>Every fence of <paramref name="layout"/> is its title rows and whole icon boxes on its grid.</summary>
-    private static void FencesWhole(ViewLayout layout, string what)
+    private static void FencesWhole(Arrangement layout, string what)
     {
         var screen = OfGrid(layout.Grid.Cols, layout.Grid.Rows);
         foreach (var fence in layout.Widgets.Where(w => w.Config is IHoldsDesktopItems))
@@ -290,9 +290,9 @@ public sealed class LayoutPreviewTests
 
     // ---- [S-19603] the source ------------------------------------------------------------------------------------
 
-    private static ViewLayout AddLayout(ViewState view, GridSpace grid)
+    private static Arrangement AddLayout(ViewState view, GridSpace grid)
     {
-        var layout = new ViewLayout(view);
+        var layout = new Arrangement(view);
         layout.Bind(grid);
         foreach (var placed in view.Layouts[0].Widgets)
         {
@@ -484,7 +484,7 @@ public sealed class LayoutPreviewTests
     {
         var view = ViewState.Create("v");
         var design = view.OnlyLayout();
-        var screen = Display(ViewLayout.DesignGrid.Cols * GridGeometry.CellDip, ViewLayout.DesignGrid.Rows * GridGeometry.CellDip);
+        var screen = Display(Arrangement.DesignGrid.Cols * GridGeometry.CellDip, Arrangement.DesignGrid.Rows * GridGeometry.CellDip);
         var a = Natural(Clock, 0.1, 0.1, screen);
         var b = Natural(Clock, a.Rect.Right, 0.1, screen);
         view.AddRange([a, b]);
@@ -509,14 +509,14 @@ public sealed class LayoutPreviewTests
     public void S19613_a_design_bound_to_its_own_grid_keeps_its_boxes()
     {
         var view = ViewState.Create("v");
-        var screen = Display(ViewLayout.DesignGrid.Cols * GridGeometry.CellDip, ViewLayout.DesignGrid.Rows * GridGeometry.CellDip);
+        var screen = Display(Arrangement.DesignGrid.Cols * GridGeometry.CellDip, Arrangement.DesignGrid.Rows * GridGeometry.CellDip);
         view.Add(Natural(Clock, 0.3, 0.3, screen));
         var was = Boxes(view.OnlyLayout());
 
         LayoutFit.Bind(view.OnlyLayout(), screen, 1, Cell);
 
         Assert.Equal(was, Boxes(view.OnlyLayout()));
-        Assert.Equal(ViewLayout.DesignGrid, view.OnlyLayout().Grid);
+        Assert.Equal(Arrangement.DesignGrid, view.OnlyLayout().Grid);
         Assert.True(view.OnlyLayout().Bound);
     }
 }

@@ -17,10 +17,10 @@ public sealed class LayoutsUndoTests
     private const string Desk = @"C:\Users\a\Desktop\";
 
     /// <summary>A view of clocks a, b and c on two layouts of two grids, every box whole cells of its own.</summary>
-    private static (AppState State, ViewState View, ViewLayout A, ViewLayout B) TwoLayouts()
+    private static (AppState State, ViewState View, Arrangement A, Arrangement B) TwoLayouts()
     {
         var view = ViewState.Create("Desk", new GridSpace(100, 100));
-        var b = new ViewLayout(view);
+        var b = new Arrangement(view);
         b.Bind(new GridSpace(100, 20));
         view.AddLayout(b);
         foreach (var (id, x, y) in new[] { ("a", 0.1, 0.2), ("b", 0.3, 0.4), ("c", 0.5, 0.6) })
@@ -34,7 +34,7 @@ public sealed class LayoutsUndoTests
         return (new AppState { Views = [view], ActiveViewId = view.Id }, view, view.Layouts[0], b);
     }
 
-    private static FracRect Box(ViewLayout layout, string id) => layout.Find(id)!.Rect;
+    private static FracRect Box(Arrangement layout, string id) => layout.Find(id)!.Rect;
 
     [Fact]
     public void S19612_an_undo_of_a_gesture_on_one_layout_keeps_what_the_system_changed_on_another_since()
@@ -129,7 +129,7 @@ public sealed class LayoutsUndoTests
         var aWas = Box(a, "a");
 
         // The step saves a third layout (a preview adopted with its edit), put first in the list so no index matches.
-        var c = new ViewLayout(view);
+        var c = new Arrangement(view);
         c.Bind(new GridSpace(50, 50));
         foreach (var placed in a.Widgets)
         {
@@ -186,7 +186,7 @@ public sealed class LayoutsUndoTests
         var wide = new ScreenMetrics(1920, 1080);
         var small = new ScreenMetrics(1280, 800);
         var view = ViewState.Create("Desk", GridGeometry.GridDims(wide));
-        var b = new ViewLayout(view);
+        var b = new Arrangement(view);
         b.Bind(GridGeometry.GridDims(small));
         view.AddLayout(b);
         var a = view.Layouts[0];

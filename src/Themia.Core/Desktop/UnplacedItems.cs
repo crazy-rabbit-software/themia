@@ -45,7 +45,7 @@ public static class UnplacedItems
     /// listed nowhere, a fence and a card are no icon: none of them. An icon a fence holds counts only when its fence is not
     /// moving too (a fence moves its icons with it, [S-13042]: dragging a fence over the page empties nothing).
     /// </summary>
-    public static IReadOnlyList<string> Taken(ViewLayout layout, IEnumerable<string> moving)
+    public static IReadOnlyList<string> Taken(Arrangement layout, IEnumerable<string> moving)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(moving);

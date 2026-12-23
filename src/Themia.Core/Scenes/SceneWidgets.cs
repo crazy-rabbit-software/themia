@@ -88,7 +88,7 @@ public static class SceneWidgets
     }
 
     /// <summary>[S-1077] The selection a scene draws: the widgets marked selected.</summary>
-    public static WidgetSelection Selection(Scene scene, ViewLayout layout)
+    public static WidgetSelection Selection(Scene scene, Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(layout);

@@ -84,10 +84,10 @@ internal static partial class DeskSelectCheck
                 held.Items.Clear();
                 (held.IconSize, held.Scroll, held.Name) = (DesktopIconSize.Large, 0, "Work");
                 (fence.Background, fence.ItemBackground, fence.ItemTextColor) = (ground, FillChoice.Of("#2D6A4F", 1), "#FFD166");
-                surface.Layout.Find(fence.Id)!.Rect = LayoutGrids.OnLines(new FracRect(0.25, 0.10, 0.45, 0.62), surface.Layout.Grid);
+                surface.Layout.Find(fence.Id)!.Rect = GridBoxes.OnLines(new FracRect(0.25, 0.10, 0.45, 0.62), surface.Layout.Grid);
                 foreach (var icon in icons)
                 {
-                    ScratchViews.Place(view, new WidgetInstance(icon.Widget) { Rect = LayoutGrids.OnLines(icon.Rect, ScratchViews.Layout(view).Grid) });
+                    ScratchViews.Place(view, new WidgetInstance(icon.Widget) { Rect = GridBoxes.OnLines(icon.Rect, ScratchViews.Layout(view).Grid) });
                 }
 
                 held.Items.AddRange(Enumerable.Range(0, 6).Select(Key));
@@ -178,7 +178,7 @@ internal static partial class DeskSelectCheck
             foreach (var (hover, place) in new[] { (false, HeadPlace.Top), (true, HeadPlace.Top), (false, HeadPlace.Bottom) })
             {
                 held.Items.RemoveAll(key => DesktopItemKeys.Comparer.Equals(key, Key(6)));
-                host.Mutate(_ => surface.Layout.Find(icons[6].Id)!.Rect = LayoutGrids.OnLines(icons[6].Rect, surface.Layout.Grid), undo: null);
+                host.Mutate(_ => surface.Layout.Find(icons[6].Id)!.Rect = GridBoxes.OnLines(icons[6].Rect, surface.Layout.Grid), undo: null);
                 held.Head.HoverPeek = hover;
                 held.Head.Place = place;
                 host.RollUp(fence.Id, rolledUp: true);

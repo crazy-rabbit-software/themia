@@ -38,7 +38,7 @@ public static class DesktopPicks
     /// <summary>
     /// The ids of the widgets of <paramref name="layout"/> the selection holds, in the layout's order.
     /// </summary>
-    public static List<string> Selected(ViewLayout layout, DesktopSelection selection, Func<WidgetInstance, string?> keyOf)
+    public static List<string> Selected(Arrangement layout, DesktopSelection selection, Func<WidgetInstance, string?> keyOf)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(selection);
@@ -73,7 +73,7 @@ public static class DesktopPicks
     /// [S-12950] With Lock widgets on (<paramref name="lockWidgets"/>) only desktop icons move
     /// (<see cref="WidgetLock.Movable"/>): a mixed selection's widgets stay put; a held widget never starts a move.
     /// </summary>
-    public static List<string> Moving(ViewLayout layout, DesktopSelection selection, string heldId, Func<WidgetInstance, string?> keyOf, bool lockWidgets = false)
+    public static List<string> Moving(Arrangement layout, DesktopSelection selection, string heldId, Func<WidgetInstance, string?> keyOf, bool lockWidgets = false)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(heldId);

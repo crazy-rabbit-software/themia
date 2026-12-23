@@ -168,7 +168,7 @@ public static class StateDocument
 
         var viewKeys = Keys(StateJson.Options.GetTypeInfo(typeof(ViewState)));
         var widgetKeys = Keys(StateJson.ViewWidget);
-        var layoutKeys = Keys(StateJson.Options.GetTypeInfo(typeof(StoredLayout)));
+        var layoutKeys = Keys(StateJson.Options.GetTypeInfo(typeof(StoredArrangement)));
         var boxKeys = Keys(StateJson.Options.GetTypeInfo(typeof(StoredBox)));
         foreach (var view in views.OfType<JsonObject>())
         {
@@ -496,7 +496,7 @@ public static class StateDocument
             }
 
             // [S-19600] Their boxes go with them: the line above says the widget, not each layout's box of it.
-            StateLayouts.DropBoxes(entry, [.. unknown.Select(StateLayouts.IdOf).OfType<string>()]);
+            StateArrangements.DropBoxes(entry, [.. unknown.Select(StateArrangements.IdOf).OfType<string>()]);
         }
 
         foreach (var (kind, which) in gone)

@@ -68,7 +68,7 @@ internal sealed partial class AppHost
     }
 
     /// <summary>[S-19623] Debug checks only: whether <paramref name="layout"/> is a preview the host holds (never to be stored).</summary>
-    internal bool HoldsPreviewForCheck(ViewLayout layout) => _previews.IsPreview(layout);
+    internal bool HoldsPreviewForCheck(Arrangement layout) => _previews.IsPreview(layout);
 
     /// <summary>[S-19623] Debug checks only: a read of the desktop that lists <paramref name="items"/>, as the shell's listing hands it on.</summary>
     internal void ListDesktopForCheck(IReadOnlyList<Themia.Sdk.DesktopItem> items)

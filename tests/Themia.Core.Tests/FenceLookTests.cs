@@ -36,7 +36,7 @@ public sealed class FenceLookTests
         return (view, fence, config);
     }
 
-    private static FracRect Icon(ViewLayout layout, int index) => layout.Find($"icon-{index}")!.Rect;
+    private static FracRect Icon(Arrangement layout, int index) => layout.Find($"icon-{index}")!.Rect;
 
     [Theory]
     [InlineData(ItemStyle.Grid)]

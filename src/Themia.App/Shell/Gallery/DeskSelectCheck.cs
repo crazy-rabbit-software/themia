@@ -144,7 +144,7 @@ internal static partial class DeskSelectCheck
             foreach (var item in items)
             {
                 // [S-19620] On the lines of the view's design, as every box of a layout stands; the display binds it at its first show.
-                item.Widget.Rect = LayoutGrids.OnLines(item.Widget.Rect, ScratchViews.Layout(view).Grid);
+                item.Widget.Rect = GridBoxes.OnLines(item.Widget.Rect, ScratchViews.Layout(view).Grid);
                 ScratchViews.Place(view, item.Widget);
             }
 

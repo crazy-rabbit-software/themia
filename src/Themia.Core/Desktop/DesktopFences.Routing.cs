@@ -75,7 +75,7 @@ public static partial class DesktopFences
     /// <see cref="LetGo"/>); an item another fence of that view holds now is not in it. Nothing listed is never taken: an
     /// item not in the listing stays for the reconcile ([S-13003]).
     /// </summary>
-    public static IReadOnlyList<(ViewLayout Layout, IReadOnlyList<string> Keys)> Collect(AppState state, IReadOnlyList<DesktopItem> listing, Func<string, WidgetInstance?>? icon = null)
+    public static IReadOnlyList<(Arrangement Layout, IReadOnlyList<string> Keys)> Collect(AppState state, IReadOnlyList<DesktopItem> listing, Func<string, WidgetInstance?>? icon = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(listing);
@@ -85,7 +85,7 @@ public static partial class DesktopFences
             listed.TryAdd(item.Key, item);
         }
 
-        var released = new List<(ViewLayout, IReadOnlyList<string>)>();
+        var released = new List<(Arrangement, IReadOnlyList<string>)>();
         foreach (var layout in state.Views.SelectMany(v => v.Layouts))
         {
             var letGo = new List<string>();
@@ -142,14 +142,14 @@ public static partial class DesktopFences
     /// Returns the items that found no spot (they stay off the free desktop; Add widget lists them).
     /// </summary>
     public static IReadOnlyList<DesktopItem> LayFree(
-        ViewLayout layout,
+        Arrangement layout,
         IReadOnlyList<DesktopItem> items,
         double? x,
         double? y,
         ScreenMetrics screen,
         (double Width, double Height) cellDip,
         Func<DesktopItem, FracRect, WidgetInstance> create,
-        Func<ViewLayout, LayoutMetrics>? metricsOf = null)
+        Func<Arrangement, ArrangementMetrics>? metricsOf = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(items);
@@ -164,8 +164,8 @@ public static partial class DesktopFences
         var unplaced = new List<DesktopItem>();
         var shown = new HashSet<string>(DesktopViews.Shown(layout.View), DesktopItemKeys.Comparer);
         // [S-19610] Laid here; every other layout of the view gives it its own arrival on its grid, on the screen metricsOf
-        // gives it (the display's that shows it, else its own grid's screen, LayoutScreens.WriteScreen).
-        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), l => ReferenceEquals(l, layout) ? screen : LayoutScreens.WriteScreen(l, metricsOf));
+        // gives it (the display's that shows it, else its own grid's screen, ArrangementScreens.WriteScreen).
+        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), l => ReferenceEquals(l, layout) ? screen : ArrangementScreens.WriteScreen(l, metricsOf));
         foreach (var item in items)
         {
             // [S-13015] One icon per item on a view: one shown already keeps its place.
@@ -193,14 +193,14 @@ public static partial class DesktopFences
     /// left where a fence had them. Returns the items that found no spot (Add widget lists them).
     /// </summary>
     public static IReadOnlyList<DesktopItem> LetGo(
-        ViewLayout layout,
+        Arrangement layout,
         IReadOnlyList<DesktopItem> items,
         double? x,
         double? y,
         ScreenMetrics screen,
         (double Width, double Height) cellDip,
         Func<DesktopItem, FracRect, WidgetInstance> create,
-        Func<ViewLayout, LayoutMetrics>? metricsOf = null)
+        Func<Arrangement, ArrangementMetrics>? metricsOf = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(items);
@@ -219,7 +219,7 @@ public static partial class DesktopFences
     /// icon taken away with the fence (deleted with it) stays away. Returns how many icons found no free spot on a layout and
     /// stay where they were there (overlapping, as widgets may); 0 when the view has no such fence.
     /// </summary>
-    public static int PutBack(ViewState view, string fenceId, Func<ViewLayout, ScreenMetrics> screenOf, SizeDip cellDip)
+    public static int PutBack(ViewState view, string fenceId, Func<Arrangement, ScreenMetrics> screenOf, SizeDip cellDip)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(screenOf);

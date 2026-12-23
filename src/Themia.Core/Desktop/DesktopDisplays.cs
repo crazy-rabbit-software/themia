@@ -5,7 +5,7 @@ using Themia.Sdk;
 namespace Themia.Core.Desktop;
 
 /// <summary>[S-5560] The layout a connected display shows now, with that display's metrics (DIPs and work area).</summary>
-public readonly record struct DesktopShownView(ViewLayout Layout, ScreenMetrics Screen)
+public readonly record struct DesktopShownView(Arrangement Layout, ScreenMetrics Screen)
 {
     /// <summary>The view the display shows.</summary>
     public string ViewId => Layout.View.Id;
@@ -15,7 +15,7 @@ public readonly record struct DesktopShownView(ViewLayout Layout, ScreenMetrics 
 /// [S-5560] [S-19610] A stand-in item widget to lay into the primary display's view: the layout that display shows, the item
 /// and its cell there.
 /// </summary>
-public readonly record struct DesktopFallbackAdd(ViewLayout Layout, DesktopItem Item, FracRect Rect)
+public readonly record struct DesktopFallbackAdd(Arrangement Layout, DesktopItem Item, FracRect Rect)
 {
     /// <summary>The view it is laid into.</summary>
     public string ViewId => Layout.View.Id;
@@ -159,7 +159,7 @@ public static class DesktopDisplays
 
         // (3) The work area: an item widget the taskbar now covers moves to a free cell inside it.
         var moves = new List<(WidgetInstance, FracRect)>();
-        var fitted = new HashSet<ViewLayout>(ReferenceEqualityComparer.Instance);
+        var fitted = new HashSet<Arrangement>(ReferenceEqualityComparer.Instance);
         foreach (var view in shown.Where(s => s.Screen.IsUsable))
         {
             // [S-19602] Each layout shown once; a display showing a preview has nothing to settle: the preview is the fit's,
@@ -194,7 +194,7 @@ public static class DesktopDisplays
     /// [S-5560]..[S-5562] Carry out <paramref name="plan"/>: stand-ins taken away, widgets moved, new
     /// stand-ins made by <paramref name="create"/> and recorded with their cells.
     /// </summary>
-    public static void Apply(AppState state, DesktopDisplayPlan plan, (double Width, double Height) cellDip, Func<DesktopItem, FracRect, WidgetInstance> create, Func<ViewLayout, LayoutMetrics>? metricsOf = null)
+    public static void Apply(AppState state, DesktopDisplayPlan plan, (double Width, double Height) cellDip, Func<DesktopItem, FracRect, WidgetInstance> create, Func<Arrangement, ArrangementMetrics>? metricsOf = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
@@ -227,7 +227,7 @@ public static class DesktopDisplays
 
         // [S-19610] A stand-in gets a cell on every layout of its view: the primary's at the plan's cell, the others by the
         // arrival rule on the screens metricsOf gives them (the displays' that show them, else their own grids').
-        var arrivals = DesktopArrivals.On(new SizeDip(cellDip.Width, cellDip.Height), metricsOf ?? LayoutScreens.Unshown);
+        var arrivals = DesktopArrivals.On(new SizeDip(cellDip.Width, cellDip.Height), metricsOf ?? ArrangementScreens.Unshown);
 
         var records = new List<DesktopFallback>(plan.Kept);
         foreach (var add in plan.Adds)
@@ -268,7 +268,7 @@ public static class DesktopDisplays
     }
 
     /// <summary>[S-19610] The layout <paramref name="record"/> was given on: the one of its view on its grid, or null.</summary>
-    private static ViewLayout? LayoutOf(AppState state, DesktopFallback record)
+    private static Arrangement? LayoutOf(AppState state, DesktopFallback record)
         => state.FindView(record.View)?.Layouts.FirstOrDefault(l => l.Grid.Cols == record.Columns && l.Grid.Rows == record.Rows);
 
     private static bool Holds(ViewState? view, string key, IReadOnlySet<string>? except)

@@ -16,37 +16,37 @@ namespace Themia.Core.Desktop;
 public sealed class DesktopArrivals
 {
     private readonly SizeDip _cell;
-    private readonly Func<ViewLayout, ScreenMetrics> _screenOf;
-    private readonly Dictionary<ViewLayout, Occupancy> _rooms = new(ReferenceEqualityComparer.Instance);
+    private readonly Func<Arrangement, ScreenMetrics> _screenOf;
+    private readonly Dictionary<Arrangement, Occupancy> _rooms = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Arrivals at the icon's cell <paramref name="cell"/> (DIPs), each layout laid out on <paramref name="screenOf"/>'s screen.</summary>
-    public DesktopArrivals(SizeDip cell, Func<ViewLayout, ScreenMetrics> screenOf)
+    public DesktopArrivals(SizeDip cell, Func<Arrangement, ScreenMetrics> screenOf)
     {
         ArgumentNullException.ThrowIfNull(screenOf);
         (_cell, _screenOf) = (cell, screenOf);
     }
 
     /// <summary>
-    /// [S-19605] Arrivals on the metrics <paramref name="metricsOf"/> gives each layout (<see cref="LayoutScreens.Of"/>): those
+    /// [S-19605] Arrivals on the metrics <paramref name="metricsOf"/> gives each layout (<see cref="ArrangementScreens.Of"/>): those
     /// that may write geometry and are of the layout's grid, else the layout's own grid's screen ([S-854]).
     /// </summary>
-    public static DesktopArrivals On(SizeDip cell, Func<ViewLayout, LayoutMetrics> metricsOf)
+    public static DesktopArrivals On(SizeDip cell, Func<Arrangement, ArrangementMetrics> metricsOf)
     {
         ArgumentNullException.ThrowIfNull(metricsOf);
-        return new DesktopArrivals(cell, layout => LayoutScreens.WriteScreen(layout, metricsOf));
+        return new DesktopArrivals(cell, layout => ArrangementScreens.WriteScreen(layout, metricsOf));
     }
 
     /// <summary>The screen <paramref name="layout"/>'s arrivals are laid out on.</summary>
-    public ScreenMetrics ScreenOf(ViewLayout layout) => _screenOf(layout);
+    public ScreenMetrics ScreenOf(Arrangement layout) => _screenOf(layout);
 
     /// <summary>An icon's box on <paramref name="layout"/>: the cell in whole grid cells there (<see cref="DesktopGrid.IconSize"/>).</summary>
-    public (double W, double H) SizeOn(ViewLayout layout) => DesktopGrid.IconSize(_cell, ScreenOf(layout));
+    public (double W, double H) SizeOn(Arrangement layout) => DesktopGrid.IconSize(_cell, ScreenOf(layout));
 
     /// <summary>
     /// [S-11876] The spot an icon arrives at on <paramref name="layout"/> (at the point, or the first free one), taken in the
     /// pass's room; null when the layout has none.
     /// </summary>
-    public FracRect? Spot(ViewLayout layout, double? x, double? y)
+    public FracRect? Spot(Arrangement layout, double? x, double? y)
     {
         ArgumentNullException.ThrowIfNull(layout);
         var screen = ScreenOf(layout);
@@ -59,7 +59,7 @@ public sealed class DesktopArrivals
     /// <paramref name="create"/> at its spot on the first layout that had one and joined there; a full layout takes the
     /// relative place of that spot. Null, and nothing joins, when no layout has a free spot.
     /// </summary>
-    public WidgetInstance? Arrive(ViewState view, ViewLayout? at, double? x, double? y, Func<FracRect, WidgetInstance> create)
+    public WidgetInstance? Arrive(ViewState view, Arrangement? at, double? x, double? y, Func<FracRect, WidgetInstance> create)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(create);
@@ -70,7 +70,7 @@ public sealed class DesktopArrivals
             return null;
         }
 
-        var boxes = new Dictionary<ViewLayout, FracRect>(ReferenceEqualityComparer.Instance);
+        var boxes = new Dictionary<Arrangement, FracRect>(ReferenceEqualityComparer.Instance);
         foreach (var (layout, spot) in spots)
         {
             boxes[layout] = spot ?? Relative(first, layout);
@@ -86,7 +86,7 @@ public sealed class DesktopArrivals
     /// fence let go of it), joins its view: every other layout gives it a spot by the arrival rule, a full one the relative
     /// place of its box. Its box on <paramref name="on"/> is taken in the pass's room there.
     /// </summary>
-    public void Join(WidgetInstance icon, ViewLayout on)
+    public void Join(WidgetInstance icon, Arrangement on)
     {
         ArgumentNullException.ThrowIfNull(icon);
         ArgumentNullException.ThrowIfNull(on);
@@ -103,7 +103,7 @@ public sealed class DesktopArrivals
     /// that fence's corner there, its box the one it has on <paramref name="on"/> on that layout's lines; the fence lays it on
     /// its cell in the same change.
     /// </summary>
-    public static void IntoFence(WidgetInstance icon, ViewLayout on, string fenceId)
+    public static void IntoFence(WidgetInstance icon, Arrangement on, string fenceId)
     {
         ArgumentNullException.ThrowIfNull(icon);
         ArgumentNullException.ThrowIfNull(on);
@@ -115,10 +115,10 @@ public sealed class DesktopArrivals
     /// <summary>
     /// [S-19610] The icons <paramref name="ids"/> of <paramref name="layout"/> left their fence on another layout: here they
     /// stand on that fence's cells no more, so each takes the first free spot by the arrival rule, at the desktop's box
-    /// <paramref name="box"/> there ([S-19953]: never the fence's), on <paramref name="screen"/> (the layout's, <see cref="LayoutScreens.WriteScreen"/>), in reading order; with none free it
+    /// <paramref name="box"/> there ([S-19953]: never the fence's), on <paramref name="screen"/> (the layout's, <see cref="ArrangementScreens.WriteScreen"/>), in reading order; with none free it
     /// stays where it is.
     /// </summary>
-    public static void StandFree(ViewLayout layout, IReadOnlySet<string> ids, ScreenMetrics screen, (double W, double H) box)
+    public static void StandFree(Arrangement layout, IReadOnlySet<string> ids, ScreenMetrics screen, (double W, double H) box)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(ids);
@@ -138,15 +138,15 @@ public sealed class DesktopArrivals
     }
 
     /// <summary>The relative place of <paramref name="box"/> (fractions of another layout) on <paramref name="layout"/>: its corner there, an icon's box, on the lines.</summary>
-    private FracRect Relative(FracRect box, ViewLayout layout)
+    private FracRect Relative(FracRect box, Arrangement layout)
     {
         var (w, h) = SizeOn(layout);
         var x = Math.Clamp(box.X, 0, Math.Max(0, 1 - w));
         var y = Math.Clamp(box.Y, 0, Math.Max(0, 1 - h));
-        return LayoutGrids.OnLines(new FracRect(x, y, w, h), layout.Grid);
+        return GridBoxes.OnLines(new FracRect(x, y, w, h), layout.Grid);
     }
 
-    private Occupancy Room(ViewLayout layout)
+    private Occupancy Room(Arrangement layout)
     {
         if (!_rooms.TryGetValue(layout, out var room))
         {

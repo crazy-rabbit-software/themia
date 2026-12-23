@@ -37,7 +37,7 @@ public static class WidgetLock
     /// Whether the widget <paramref name="widgetId"/> of <paramref name="layout"/> cannot be moved now: the lock holds
     /// it. False for an id the view does not hold.
     /// </summary>
-    public static bool Pins(ViewLayout layout, string widgetId, bool lockWidgets, bool editMode)
+    public static bool Pins(Arrangement layout, string widgetId, bool lockWidgets, bool editMode)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(widgetId);
@@ -53,7 +53,7 @@ public static class WidgetLock
     /// What of <paramref name="ids"/> (a move's widgets) may move: all of them unless the lock holds, then only the
     /// desktop icons, in their order.
     /// </summary>
-    public static List<string> Movable(ViewLayout layout, IReadOnlyList<string> ids, bool lockWidgets, bool editMode)
+    public static List<string> Movable(Arrangement layout, IReadOnlyList<string> ids, bool lockWidgets, bool editMode)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(ids);

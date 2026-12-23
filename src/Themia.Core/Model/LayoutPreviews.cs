@@ -16,18 +16,18 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class LayoutPreviews
 {
-    private readonly Dictionary<(string View, GridSpace Grid), ViewLayout> _held = [];
-    private readonly List<ViewLayout> _adopting = [];
+    private readonly Dictionary<(string View, GridSpace Grid), Arrangement> _held = [];
+    private readonly List<Arrangement> _adopting = [];
 
     /// <summary>The previews held now, each a layout of its view that its view does not hold.</summary>
-    public IReadOnlyCollection<ViewLayout> Held => _held.Values;
+    public IReadOnlyCollection<Arrangement> Held => _held.Values;
 
     /// <summary>
     /// [S-19602] [S-19603] The layout a display of <paramref name="metrics"/> (its screen, its widget scale) shows of
     /// <paramref name="view"/>: the view's saved layout of that screen's grid, else the preview of that grid (made the first
     /// time it is asked for). <paramref name="iconCell"/> is the desktop's icon cell in DIPs.
     /// </summary>
-    public ViewLayout Shown(ViewState view, LayoutMetrics metrics, SizeDip iconCell)
+    public Arrangement Shown(ViewState view, ArrangementMetrics metrics, SizeDip iconCell)
     {
         ArgumentNullException.ThrowIfNull(view);
         var grid = GridGeometry.GridDims(metrics.Screen);
@@ -41,7 +41,7 @@ public sealed class LayoutPreviews
             return held;
         }
 
-        var preview = new ViewLayout(view);
+        var preview = new Arrangement(view);
         preview.KeyFrom(grid, bound: true);
         LayoutFit.Derive(Source(view, grid), preview, metrics.Screen, metrics.Scale, iconCell);
         _held[(view.Id, grid)] = preview;
@@ -49,14 +49,14 @@ public sealed class LayoutPreviews
     }
 
     /// <summary>[S-19602] The layout of <paramref name="grid"/> <paramref name="view"/> has saved, or null: a screen's, never a design.</summary>
-    public static ViewLayout? Saved(ViewState view, GridSpace grid)
+    public static Arrangement? Saved(ViewState view, GridSpace grid)
     {
         ArgumentNullException.ThrowIfNull(view);
         return view.Layouts.FirstOrDefault(l => l.Bound && l.Grid == grid);
     }
 
     /// <summary>Whether <paramref name="layout"/> is a preview held here (not one its view holds).</summary>
-    public bool IsPreview(ViewLayout layout)
+    public bool IsPreview(Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
         return _held.TryGetValue((layout.View.Id, layout.Grid), out var held) && ReferenceEquals(held, layout);
@@ -67,13 +67,13 @@ public sealed class LayoutPreviews
     /// within about 1 % of the grid's), then of the closest size (the least |ln| of the ratio of their areas), then the
     /// earliest in the view's list. A design (a view's only layout until a display binds it) is a source like any.
     /// </summary>
-    public static ViewLayout Source(ViewState view, GridSpace grid)
+    public static Arrangement Source(ViewState view, GridSpace grid)
     {
         ArgumentNullException.ThrowIfNull(view);
         static double Shape(GridSpace g) => g.Cols / (double)Math.Max(1, g.Rows);
         static double Area(GridSpace g) => Math.Max(1.0, g.Cols) * Math.Max(1.0, g.Rows);
         var shape = Shape(grid);
-        ViewLayout? best = null;
+        Arrangement? best = null;
         (bool Same, double Size) bestKey = default;
         foreach (var layout in view.Layouts)
         {
@@ -92,7 +92,7 @@ public sealed class LayoutPreviews
     /// cards showing its placements keep them), pending until the change it is made in is written (<see cref="Settle"/>).
     /// Returns it.
     /// </summary>
-    public ViewLayout Adopt(ViewLayout preview)
+    public Arrangement Adopt(Arrangement preview)
     {
         ArgumentNullException.ThrowIfNull(preview);
         if (!IsPreview(preview))
@@ -132,7 +132,7 @@ public sealed class LayoutPreviews
     /// <paramref name="metricsOf"/> gives it (those of a display that shows it). One no display shows any more (null), one of
     /// a view gone, and one of a grid its view has saved since are dropped.
     /// </summary>
-    public void Refresh(AppState state, Func<ViewLayout, LayoutMetrics?> metricsOf, SizeDip iconCell)
+    public void Refresh(AppState state, Func<Arrangement, ArrangementMetrics?> metricsOf, SizeDip iconCell)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(metricsOf);
@@ -153,7 +153,7 @@ public sealed class LayoutPreviews
     public void Clear() => _held.Clear();
 
     /// <summary>[S-19604] Debug: every held preview's boxes as they are, for <see cref="Moved"/>.</summary>
-    public IReadOnlyList<(ViewLayout Preview, FracRect[] Boxes)> Marks()
+    public IReadOnlyList<(Arrangement Preview, FracRect[] Boxes)> Marks()
         => [.. _held.Values.Select(p => (p, p.Widgets.Select(w => w.Rect).ToArray()))];
 
     /// <summary>
@@ -161,7 +161,7 @@ public sealed class LayoutPreviews
     /// (a geometry write that did not resolve its layout through the host's edit layout), each named with its view and grid;
     /// empty when none did.
     /// </summary>
-    public IReadOnlyList<string> Moved(IReadOnlyList<(ViewLayout Preview, FracRect[] Boxes)> marks)
+    public IReadOnlyList<string> Moved(IReadOnlyList<(Arrangement Preview, FracRect[] Boxes)> marks)
     {
         ArgumentNullException.ThrowIfNull(marks);
         return [.. marks

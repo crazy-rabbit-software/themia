@@ -74,7 +74,7 @@ internal static class FirstRunDesktop
             if (Build(seed) is { } widget)
             {
                 // A new view's one layout, which no display shows yet: nothing to spread to.
-                view.Add(widget, view.FirstLayout, LayoutScreens.Unshown);
+                view.Add(widget, view.FirstLayout, ArrangementScreens.Unshown);
             }
         }
 
@@ -108,7 +108,7 @@ internal static class FirstRunDesktop
         return widget;
     }
 
-    /// <summary>A rect on the 2560×1440 grid the first-run views are designs on ([S-19620], <see cref="ViewLayout.DesignGrid"/>), as fractions: whole cells of it.</summary>
+    /// <summary>A rect on the 2560×1440 grid the first-run views are designs on ([S-19620], <see cref="Arrangement.DesignGrid"/>), as fractions: whole cells of it.</summary>
     private static FracRect Grid(double x, double y, double w, double h) => new(x / 2560, y / 1440, w / 2560, h / 1440);
 
     private static FracRect Meter(int i) => Grid(2250, 920 + (120 * i), 310, 110);

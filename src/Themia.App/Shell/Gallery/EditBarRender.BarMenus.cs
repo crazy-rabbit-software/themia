@@ -169,7 +169,7 @@ internal static partial class EditBarRender
             {
                 layouts.FirstLayout.Bind(Wide);
                 var previews = new LayoutPreviews();
-                var second = previews.Shown(layouts, new LayoutMetrics(new ScreenMetrics(1920, 1080), 1, Settled: true), new SizeDip(76, 84));
+                var second = previews.Shown(layouts, new ArrangementMetrics(new ScreenMetrics(1920, 1080), 1, Settled: true), new SizeDip(76, 84));
                 previews.Adopt(second);
                 previews.Settle(written: true);
             }

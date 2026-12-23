@@ -8,9 +8,9 @@ namespace Themia.Core.Model;
 /// (<see cref="Grid"/>, <c>"grid"</c>) or a design's no display has bound yet (<see cref="Design"/>, <c>"design"</c>):
 /// exactly one of the two; and a box for every widget of the view in drawing order, each naming its widget by id and
 /// standing on whole cells of that grid. Read only to be bound to the view's widgets (<see cref="ViewState"/>'s read); the
-/// live layout is a <see cref="ViewLayout"/>.
+/// live layout is a <see cref="Arrangement"/>.
 /// </summary>
-internal sealed class StoredLayout
+internal sealed class StoredArrangement
 {
     private const string Scope = "store";
 
@@ -28,13 +28,13 @@ internal sealed class StoredLayout
     /// rule that writes geometry puts it on the lines, so one is a bug) is logged as an error naming the widget, the
     /// layout and its DIPs, and written on its nearest lines.
     /// </summary>
-    public static StoredLayout Of(ViewLayout layout)
+    public static StoredArrangement Of(Arrangement layout)
     {
         var grid = new StoredGrid { Columns = layout.Grid.Cols, Rows = layout.Grid.Rows };
         var boxes = new List<StoredBox>(layout.Widgets.Count);
         foreach (var placed in layout.Widgets)
         {
-            var (cells, whole) = LayoutGrids.Cells(placed.Rect, layout.Grid);
+            var (cells, whole) = GridBoxes.Cells(placed.Rect, layout.Grid);
             if (!whole)
             {
                 var extent = layout.Extent;

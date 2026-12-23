@@ -193,9 +193,9 @@ public sealed partial class WidgetInstance
 public sealed partial class ViewState : IJsonOnDeserialized
 {
     private readonly List<ViewWidget> _widgets = [];
-    private readonly List<ViewLayout> _layouts;
+    private readonly List<Arrangement> _layouts;
 
-    public ViewState() => _layouts = [new ViewLayout(this)];
+    public ViewState() => _layouts = [new Arrangement(this)];
 
     public required string Id { get; set; }
 
@@ -217,7 +217,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
     /// [S-19600] The view's widgets, each once: what every layout of the view shares of it (its id, config and own look),
     /// in the order they joined the view. Read only: a widget joins and leaves the view through <see cref="Add"/>,
     /// <see cref="Remove"/> and <see cref="RemoveAll"/>. Where a widget stands and what paints over what is a layout's
-    /// (<see cref="Layouts"/>, <see cref="ViewLayout.Find"/>).
+    /// (<see cref="Layouts"/>, <see cref="Arrangement.Find"/>).
     /// </summary>
     [JsonIgnore]
     public IReadOnlyList<ViewWidget> Widgets => _widgets;
@@ -237,7 +237,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
     /// </summary>
     [JsonInclude]
     [JsonPropertyName("layouts")]
-    internal IReadOnlyList<StoredLayout> StoredLayouts { get => [.. _layouts.Select(StoredLayout.Of)]; init => _readLayouts = value; }
+    internal IReadOnlyList<StoredArrangement> StoredLayouts { get => [.. _layouts.Select(StoredArrangement.Of)]; init => _readLayouts = value; }
 
     /// <summary>
     /// [S-5525] Which desktop items this view shows: All (the default, left out of the file), Chosen or None.
@@ -251,15 +251,15 @@ public sealed partial class ViewState : IJsonOnDeserialized
     /// [S-19613]). Each holds a placement of every one of <see cref="Widgets"/>.
     /// </summary>
     [JsonIgnore]
-    public IReadOnlyList<ViewLayout> Layouts => _layouts;
+    public IReadOnlyList<Arrangement> Layouts => _layouts;
 
     /// <summary>
     /// [S-19600] The view's first saved layout: the one a rule goes by on purpose where no display decides (a widget's page
     /// with no display, a scratch view of one layout a render or check builds). Every other reader asks for the layout a
-    /// display shows (the host's <c>ShownLayout</c>) or goes through every layout.
+    /// display shows (the host's <c>ShownArrangement</c>) or goes through every layout.
     /// </summary>
     [JsonIgnore]
-    public ViewLayout FirstLayout => _layouts[0];
+    public Arrangement FirstLayout => _layouts[0];
 
     /// <summary>
     /// [S-889] Take every stored property of <paramref name="source"/> but its id, its widgets and its layouts (the caller
@@ -275,7 +275,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
         DesktopIcons = source.DesktopIcons;
     }
 
-    /// <summary>The widget <paramref name="id"/> of this view, its shared part, or null. Its box is a layout's (<see cref="ViewLayout.Find"/>).</summary>
+    /// <summary>The widget <paramref name="id"/> of this view, its shared part, or null. Its box is a layout's (<see cref="Arrangement.Find"/>).</summary>
     public ViewWidget? Find(string? id)
         => string.IsNullOrEmpty(id) ? null : _widgets.Find(w => string.Equals(w.Id, id, StringComparison.Ordinal));
 
@@ -284,9 +284,9 @@ public sealed partial class ViewState : IJsonOnDeserialized
 
     /// <summary>
     /// [S-19606] <paramref name="widget"/>, placed on <paramref name="on"/> (its box there), joins the view: see
-    /// <see cref="Add(IReadOnlyList{WidgetInstance}, ViewLayout, Func{ViewLayout, LayoutMetrics}, Func{ViewLayout, (double X, double Y)?}?)"/>.
+    /// <see cref="Add(IReadOnlyList{WidgetInstance}, Arrangement, Func{Arrangement, ArrangementMetrics}, Func{Arrangement, (double X, double Y)?}?)"/>.
     /// </summary>
-    public void Add(WidgetInstance widget, ViewLayout on, Func<ViewLayout, LayoutMetrics> metricsOf)
+    public void Add(WidgetInstance widget, Arrangement on, Func<Arrangement, ArrangementMetrics> metricsOf)
     {
         ArgumentNullException.ThrowIfNull(widget);
         Add([widget], on, metricsOf);
@@ -301,7 +301,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
     /// places every widget; what puts back boxes it knows (an undo, a change taken back, a duplicate, the file's read) builds
     /// the layouts whole instead.
     /// </summary>
-    public void Add(IReadOnlyList<WidgetInstance> block, ViewLayout on, Func<ViewLayout, LayoutMetrics> metricsOf, Func<ViewLayout, (double X, double Y)?>? cornerOf = null)
+    public void Add(IReadOnlyList<WidgetInstance> block, Arrangement on, Func<Arrangement, ArrangementMetrics> metricsOf, Func<Arrangement, (double X, double Y)?>? cornerOf = null)
     {
         ArgumentNullException.ThrowIfNull(block);
         ArgumentNullException.ThrowIfNull(on);
@@ -345,10 +345,10 @@ public sealed partial class ViewState : IJsonOnDeserialized
     /// [S-19610] <paramref name="widget"/>, placed on <paramref name="on"/> (its box there, this very object), joins the view,
     /// last in every layout's drawing order; every other layout places it at the box <paramref name="boxOn"/> gives it there
     /// (a desktop icon's: the arrival rule on that layout's grid, <see cref="Desktop.DesktopArrivals"/>). The one add whose
-    /// caller names every layout's box; the block spread (<see cref="Add(IReadOnlyList{WidgetInstance}, ViewLayout, Func{ViewLayout, LayoutMetrics}, Func{ViewLayout, (double X, double Y)?}?)"/>)
+    /// caller names every layout's box; the block spread (<see cref="Add(IReadOnlyList{WidgetInstance}, Arrangement, Func{Arrangement, ArrangementMetrics}, Func{Arrangement, (double X, double Y)?}?)"/>)
     /// is every other widget's.
     /// </summary>
-    public void Add(WidgetInstance widget, ViewLayout on, Func<ViewLayout, FracRect> boxOn)
+    public void Add(WidgetInstance widget, Arrangement on, Func<Arrangement, FracRect> boxOn)
     {
         ArgumentNullException.ThrowIfNull(widget);
         ArgumentNullException.ThrowIfNull(on);
@@ -399,7 +399,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
     /// [S-19604] Take <paramref name="layout"/>, made for this view, as one of its layouts: a preview saved by its first edit
     /// (<see cref="LayoutPreviews.Adopt"/>), placing every widget of the view already.
     /// </summary>
-    internal void AddLayout(ViewLayout layout)
+    internal void AddLayout(Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
         if (!ReferenceEquals(layout.View, this))
@@ -415,7 +415,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
     /// its one caller; a view keeps at least one layout. An undo, a change taken back and the file's read build the layouts
     /// whole instead (<see cref="Arrange"/>). A layout is never removed by anything else.
     /// </summary>
-    internal void RemoveLayout(ViewLayout layout)
+    internal void RemoveLayout(Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
         if (_layouts.Count <= 1)
@@ -435,7 +435,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
     /// put back, the objects they reuse included. The caller hands a whole arrangement; <see cref="CheckInvariants"/> says
     /// when it is not.
     /// </summary>
-    internal void Arrange(IReadOnlyList<ViewWidget> widgets, IReadOnlyList<ViewLayout> layouts)
+    internal void Arrange(IReadOnlyList<ViewWidget> widgets, IReadOnlyList<Arrangement> layouts)
     {
         ArgumentNullException.ThrowIfNull(widgets);
         ArgumentNullException.ThrowIfNull(layouts);
@@ -457,7 +457,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
 
     /// <summary>
     /// A new empty view named <paramref name="name"/>: [S-19620] its one layout of <paramref name="grid"/>, the grid of the
-    /// display it is made for; with none named, a design (<see cref="ViewLayout.DesignGrid"/>) the first display that shows
+    /// display it is made for; with none named, a design (<see cref="Arrangement.DesignGrid"/>) the first display that shows
     /// it binds.
     /// </summary>
     public static ViewState Create(string name, GridSpace? grid = null)

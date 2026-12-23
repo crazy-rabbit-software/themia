@@ -23,7 +23,7 @@ public static partial class DesktopFences
     /// The fences of <paramref name="layout"/>, in its drawing order (the order a rule is looked for in), each its placement
     /// in the layout.
     /// </summary>
-    public static IEnumerable<FenceOn> On(ViewLayout layout)
+    public static IEnumerable<FenceOn> On(Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
         foreach (var widget in layout.Widgets)

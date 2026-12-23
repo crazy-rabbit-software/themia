@@ -26,7 +26,7 @@ public static class LayoutFit
     /// the target is shown on ([S-850]), <paramref name="iconCell"/> the desktop's icon cell in DIPs. A source of the
     /// target's own grid gives its boxes as they are.
     /// </summary>
-    public static void Derive(ViewLayout source, ViewLayout target, ScreenMetrics screen, double scale, SizeDip iconCell)
+    public static void Derive(Arrangement source, Arrangement target, ScreenMetrics screen, double scale, SizeDip iconCell)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
@@ -69,7 +69,7 @@ public static class LayoutFit
         var free = new HashSet<WidgetInstance>(DesktopFences.FreeIcons(source), ReferenceEqualityComparer.Instance);
         var freeAt = Enumerable.Range(0, placed.Count).Where(i => free.Contains(source.Widgets[i])).ToList();
         var others = cards.Select(i => FenceCells.Standing(placed[i].Rect, placed[i].Config, screen, WidgetScale.For(placed[i], s))).ToList();
-        var moved = DesktopGrid.Rescale([.. freeAt.Select(i => source.Widgets[i].Rect)], others, DesktopGrid.IconSize(iconCell, LayoutScreens.Own(source)), box, screen);
+        var moved = DesktopGrid.Rescale([.. freeAt.Select(i => source.Widgets[i].Rect)], others, DesktopGrid.IconSize(iconCell, ArrangementScreens.Own(source)), box, screen);
         for (var k = 0; k < freeAt.Count; k++)
         {
             placed[freeAt[k]].Rect = moved[k];
@@ -79,7 +79,7 @@ public static class LayoutFit
         {
             if (source.Widgets[i].Config is IDesktopItemConfig && !free.Contains(source.Widgets[i]))
             {
-                placed[i].Rect = LayoutGrids.OnLines(new FracRect(source.Widgets[i].Rect.X, source.Widgets[i].Rect.Y, box.W, box.H), target.Grid);
+                placed[i].Rect = GridBoxes.OnLines(new FracRect(source.Widgets[i].Rect.X, source.Widgets[i].Rect.Y, box.W, box.H), target.Grid);
             }
         }
 
@@ -91,7 +91,7 @@ public static class LayoutFit
     /// display that first shows it on settled metrics: its boxes the fit's (<see cref="Derive"/>; a design of that grid keeps
     /// them as they are), the layout of that grid from now on. Its placements stay the same objects.
     /// </summary>
-    public static void Bind(ViewLayout design, ScreenMetrics screen, double scale, SizeDip iconCell)
+    public static void Bind(Arrangement design, ScreenMetrics screen, double scale, SizeDip iconCell)
     {
         ArgumentNullException.ThrowIfNull(design);
         if (design.Bound)
@@ -100,12 +100,12 @@ public static class LayoutFit
         }
 
         var grid = GridGeometry.GridDims(screen);
-        if (!LayoutGrids.IsSane(grid))
+        if (!GridBoxes.IsSane(grid))
         {
             throw new ArgumentOutOfRangeException(nameof(screen), grid, "a screen of no or of an absurd grid");
         }
 
-        var scratch = new ViewLayout(design.View);
+        var scratch = new Arrangement(design.View);
         scratch.KeyFrom(grid, bound: true);
         Derive(design, scratch, screen, scale, iconCell);
         var boxes = new Dictionary<ViewWidget, FracRect>(ReferenceEqualityComparer.Instance);

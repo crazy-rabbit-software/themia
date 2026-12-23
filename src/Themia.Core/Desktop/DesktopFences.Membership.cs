@@ -24,7 +24,7 @@ public static partial class DesktopFences
     }
 
     /// <summary>[S-13001] The fence of <paramref name="layout"/> that holds <paramref name="key"/>, or null.</summary>
-    public static FenceOn? Holding(ViewLayout layout, string key)
+    public static FenceOn? Holding(Arrangement layout, string key)
     {
         ArgumentNullException.ThrowIfNull(layout);
         foreach (var on in On(layout))
@@ -43,10 +43,10 @@ public static partial class DesktopFences
     /// own icons: that fence itself, or the fence that holds that icon (its cell); null for any other widget. A move or a drag of
     /// the desktop's icons over either lands on the fence's cells, never in a fenced icon as a drop target.
     /// </summary>
-    public static FenceOn? FenceAt(ViewLayout layout, string widgetId) => FenceIndex.Of(layout).FenceAt(widgetId);
+    public static FenceOn? FenceAt(Arrangement layout, string widgetId) => FenceIndex.Of(layout).FenceAt(widgetId);
 
     /// <summary>The fence widget <paramref name="fenceId"/> and the first layout that places it (its view's first), or null.</summary>
-    public static (ViewLayout Layout, FenceOn Fence)? Find(AppState state, string fenceId)
+    public static (Arrangement Layout, FenceOn Fence)? Find(AppState state, string fenceId)
     {
         ArgumentNullException.ThrowIfNull(state);
         foreach (var layout in state.Views.SelectMany(v => v.Layouts))
@@ -72,7 +72,7 @@ public static partial class DesktopFences
     /// icons, shell items' keys aside, are never keys here (the caller passes desktop items only). Returns how many keys the
     /// fence holds that it did not hold before.
     /// </summary>
-    public static int MoveIn(ViewLayout layout, string fenceId, IReadOnlyList<string> keys, int index, Func<string, WidgetInstance?>? icon = null)
+    public static int MoveIn(Arrangement layout, string fenceId, IReadOnlyList<string> keys, int index, Func<string, WidgetInstance?>? icon = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(keys);
@@ -179,7 +179,7 @@ public static partial class DesktopFences
     }
 
     /// <summary>[S-13015] Each desktop item's icon on <paramref name="layout"/> by its key (the first, the one a view keeps).</summary>
-    private static Dictionary<string, WidgetInstance> IconsByKey(ViewLayout layout)
+    private static Dictionary<string, WidgetInstance> IconsByKey(Arrangement layout)
     {
         var icons = new Dictionary<string, WidgetInstance>(DesktopItemKeys.Comparer);
         foreach (var widget in layout.Widgets)
@@ -197,10 +197,10 @@ public static partial class DesktopFences
     /// [S-13042] The icons of <paramref name="layout"/> its fences hold, by widget id: the fence and the item's place in its
     /// order. Every other item widget of the view is a free icon.
     /// </summary>
-    public static IReadOnlyDictionary<string, (FenceOn Fence, int Index)> Members(ViewLayout layout) => FenceIndex.Of(layout).Members;
+    public static IReadOnlyDictionary<string, (FenceOn Fence, int Index)> Members(Arrangement layout) => FenceIndex.Of(layout).Members;
 
     /// <summary>[S-13042] The free desktop icons of <paramref name="layout"/> (an own icon too): every item widget no fence holds.</summary>
-    public static List<WidgetInstance> FreeIcons(ViewLayout layout) => FenceIndex.Of(layout).FreeIcons();
+    public static List<WidgetInstance> FreeIcons(Arrangement layout) => FenceIndex.Of(layout).FreeIcons();
 
     /// <summary>
     /// [S-13002] Load: every fence's items made whole and no item in two places of one view. In each fence an invalid key

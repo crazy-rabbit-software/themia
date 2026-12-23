@@ -18,7 +18,7 @@ public sealed class FenceIndex
     private readonly Dictionary<string, FenceOn> _fencesById;
     private readonly Dictionary<string, FenceOn> _holding;
 
-    private FenceIndex(ViewLayout layout, List<FenceOn> fences, Dictionary<string, WidgetInstance> icons, Dictionary<string, (FenceOn, int)> members, Dictionary<string, FenceOn> byId, Dictionary<string, FenceOn> holding)
+    private FenceIndex(Arrangement layout, List<FenceOn> fences, Dictionary<string, WidgetInstance> icons, Dictionary<string, (FenceOn, int)> members, Dictionary<string, FenceOn> byId, Dictionary<string, FenceOn> holding)
     {
         Layout = layout;
         Fences = fences;
@@ -29,7 +29,7 @@ public sealed class FenceIndex
     }
 
     /// <summary>The layout it was built from.</summary>
-    public ViewLayout Layout { get; }
+    public Arrangement Layout { get; }
 
     /// <summary>The view's fences, in its widgets' order.</summary>
     public IReadOnlyList<FenceOn> Fences { get; }
@@ -41,7 +41,7 @@ public sealed class FenceIndex
     public IReadOnlyDictionary<string, (FenceOn Fence, int Index)> Members => _members;
 
     /// <summary>The layout's fences and their icons, read now.</summary>
-    public static FenceIndex Of(ViewLayout layout)
+    public static FenceIndex Of(Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
 

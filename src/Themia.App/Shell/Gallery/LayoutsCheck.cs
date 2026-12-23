@@ -199,8 +199,8 @@ internal static partial class LayoutsCheck
 
             // A ready-made view (a design, [S-19613]) laid on its design's lines: two clocks that touch, a list, a fence and
             // three desktop icons.
-            var design = ViewLayout.DesignGrid;
-            FracRect At(double x, double y, double w, double h) => LayoutGrids.OnLines(new FracRect(x, y, w, h), design);
+            var design = Arrangement.DesignGrid;
+            FracRect At(double x, double y, double w, double h) => GridBoxes.OnLines(new FracRect(x, y, w, h), design);
             var laid = new (string Name, WidgetInstance Widget)[]
             {
                 ("clockA", WidgetInstance.Create(new WidgetId("clock"), At(0.10, 0.12, 0.07, 0.05))),
@@ -486,7 +486,7 @@ internal static partial class LayoutsCheck
             {
                 // The gallery's cards stand on the display's own grid ([S-19341]): a drag off it is the placement of its payload.
                 var gallery = ViewState.Create("gallery", Wide.Surface.Surface.Grid);
-                var card = WidgetInstance.Create(new WidgetId("clock"), LayoutGrids.OnLines(new FracRect(0.2, 0.2, 0.07, 0.05), gallery.FirstLayout.Grid));
+                var card = WidgetInstance.Create(new WidgetId("clock"), GridBoxes.OnLines(new FracRect(0.2, 0.2, 0.07, 0.05), gallery.FirstLayout.Grid));
                 ScratchViews.Place(gallery, card);
                 var metrics = Wide.Surface.Metrics;
                 if (PlacementPayload.ForGallery(gallery.FirstLayout, [card.Id], 0.23, 0.22, new SizeDip(metrics.Width, metrics.Height)) is { } payload)
@@ -926,7 +926,7 @@ internal static partial class LayoutsCheck
                 {
                     foreach (var widget in layout.Widgets)
                     {
-                        if (!LayoutGrids.Cells(widget.Rect, layout.Grid).Whole)
+                        if (!GridBoxes.Cells(widget.Rect, layout.Grid).Whole)
                         {
                             var w = layout.Grid.Cols * GridGeometry.CellDip;
                             var h = layout.Grid.Rows * GridGeometry.CellDip;
@@ -997,7 +997,7 @@ internal static partial class LayoutsCheck
         private void Overlaps(string step)
         {
             var off = new List<string>();
-            var seen = new HashSet<ViewLayout>(ReferenceEqualityComparer.Instance);
+            var seen = new HashSet<Arrangement>(ReferenceEqualityComparer.Instance);
             foreach (var display in Displays)
             {
                 var shown = Shown(display);
@@ -1021,7 +1021,7 @@ internal static partial class LayoutsCheck
         /// layout the fit made it from (each card in the box it stands in, <see cref="FenceCells.Standing"/>): a preview and a
         /// remade layout are the same fit, so both are held to it.
         /// </summary>
-        private List<string> NewOverlaps(ViewLayout laid, ViewLayout source, string what)
+        private List<string> NewOverlaps(Arrangement laid, Arrangement source, string what)
         {
             var off = new List<string>();
             var cards = laid.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
@@ -1061,7 +1061,7 @@ internal static partial class LayoutsCheck
             {
                 foreach (var layout in view.Layouts)
                 {
-                    layouts[(view.Id, layout.Grid)] = (layout.Bound, string.Join(",", Order(layout)), layout.Widgets.ToDictionary(w => w.Id, w => LayoutGrids.Cells(w.Rect, layout.Grid).Box, StringComparer.Ordinal));
+                    layouts[(view.Id, layout.Grid)] = (layout.Bound, string.Join(",", Order(layout)), layout.Widgets.ToDictionary(w => w.Id, w => GridBoxes.Cells(w.Rect, layout.Grid).Box, StringComparer.Ordinal));
                 }
             }
 
@@ -1223,16 +1223,16 @@ internal static partial class LayoutsCheck
         // Small helpers
         // ---------------------------------------------------------------------------------------------------------------
 
-        private ViewLayout Shown(Display display) => Host.ShownLayout(Host.State.ViewForMonitor(display.Surface.Monitor.Id), display.Surface.Surface);
+        private Arrangement Shown(Display display) => Host.ShownArrangement(Host.State.ViewForMonitor(display.Surface.Monitor.Id), display.Surface.Surface);
 
-        private static FracRect Box(ViewLayout layout, string id) => layout.Find(id)?.Rect ?? default;
+        private static FracRect Box(Arrangement layout, string id) => layout.Find(id)?.Rect ?? default;
 
-        private static Dictionary<string, FracRect> Boxes(ViewLayout layout) => layout.Widgets.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
+        private static Dictionary<string, FracRect> Boxes(Arrangement layout) => layout.Widgets.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
 
         private static bool Same(Dictionary<string, FracRect> a, Dictionary<string, FracRect> b)
             => a.Count == b.Count && a.All(pair => b.TryGetValue(pair.Key, out var other) && other == pair.Value);
 
-        private static List<string> Order(ViewLayout layout) => [.. layout.Widgets.Select(w => w.Id)];
+        private static List<string> Order(Arrangement layout) => [.. layout.Widgets.Select(w => w.Id)];
 
         private string Json() => JsonSerializer.Serialize(Host.State, StateJson.AppState);
 
@@ -1244,11 +1244,11 @@ internal static partial class LayoutsCheck
         private DipRect Expected(Display display, string id) => Shown(display).Find(id) is { } widget ? Expected(display, widget, Shown(display)) : default;
 
         /// <summary>[S-19622] Where <paramref name="widget"/>'s box (as it stands, [S-13012]) is painted: each edge its line's pixel.</summary>
-        private static DipRect Expected(Display display, WidgetInstance widget, ViewLayout layout)
+        private static DipRect Expected(Display display, WidgetInstance widget, Arrangement layout)
         {
             var metrics = display.Surface.Metrics;
             var scale = display.Surface.BandScale;
-            var (cells, _) = LayoutGrids.Cells(FenceCells.Standing(widget, layout.Grid), layout.Grid);
+            var (cells, _) = GridBoxes.Cells(FenceCells.Standing(widget, layout.Grid), layout.Grid);
             var left = GridGeometry.LinePixel(cells.X, true, metrics, scale);
             var top = GridGeometry.LinePixel(cells.Y, false, metrics, scale);
             var right = GridGeometry.LinePixel(cells.X + cells.W, true, metrics, scale);
@@ -1266,7 +1266,7 @@ internal static partial class LayoutsCheck
         private static string Dips(DipRect r) => $"{r.X:0.###},{r.Y:0.###} {r.Width:0.###}x{r.Height:0.###}";
 
         /// <summary>[S-6608] In reach on its layout's screen: at least the visible minimum (or all of it, when smaller) on each axis.</summary>
-        private static bool InReach(FracRect box, ViewLayout layout)
+        private static bool InReach(FracRect box, Arrangement layout)
         {
             var w = layout.Grid.Cols * GridGeometry.CellDip;
             var h = layout.Grid.Rows * GridGeometry.CellDip;

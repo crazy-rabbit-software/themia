@@ -9,7 +9,7 @@ namespace Themia.Core.Model;
 internal static class ViewLayouts
 {
     /// <summary>The view's layout, asserting it has exactly one: a test built on one layout says so.</summary>
-    public static ViewLayout OnlyLayout(this ViewState view)
+    public static Arrangement OnlyLayout(this ViewState view)
     {
         ArgumentNullException.ThrowIfNull(view);
         return Assert.Single(view.Layouts);
@@ -22,7 +22,7 @@ internal static class ViewLayouts
     public static void Add(this ViewState view, WidgetInstance widget)
     {
         ArgumentNullException.ThrowIfNull(view);
-        view.Add(widget, view.OnlyLayout(), Themia.Core.Geometry.LayoutScreens.Unshown);
+        view.Add(widget, view.OnlyLayout(), Themia.Core.Geometry.ArrangementScreens.Unshown);
     }
 
     /// <summary>[S-19600] <paramref name="view"/> with each of <paramref name="widgets"/> joined, in order: a view written whole in an initialiser.</summary>

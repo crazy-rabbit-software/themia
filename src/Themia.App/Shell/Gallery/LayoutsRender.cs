@@ -104,7 +104,7 @@ internal static class LayoutsRender
                 await desk.ReadyAsync($"{view.Name} settled").ConfigureAwait(true);
                 var name = $"{Safe(view.Name)}-{width}x{height}@{scale.ToString("0.##", CultureInfo.InvariantCulture)}";
                 await RenderHarness.SaveAsync(surface.DebugRoot, Path.Combine(outDir, name + ".png"), Scope).ConfigureAwait(true);
-                Write(w, name, view, host.ShownLayout(view, surface.Surface), surface.Metrics);
+                Write(w, name, view, host.ShownArrangement(view, surface.Surface), surface.Metrics);
             }
         }
         finally
@@ -114,7 +114,7 @@ internal static class LayoutsRender
     }
 
     /// <summary>The picture's entry: the grid, and each widget's kind, cells and whether it is wholly inside the area on the grid.</summary>
-    private static void Write(Utf8JsonWriter w, string name, ViewState view, ViewLayout layout, ScreenMetrics metrics)
+    private static void Write(Utf8JsonWriter w, string name, ViewState view, Arrangement layout, ScreenMetrics metrics)
     {
         var grid = layout.Grid;
         var area = metrics.GridArea;

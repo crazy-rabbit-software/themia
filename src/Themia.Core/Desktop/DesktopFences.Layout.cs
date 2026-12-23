@@ -74,7 +74,7 @@ public static partial class DesktopFences
     /// </summary>
     /// <param name="shows">[S-18810] Which of a fence's items its head's search finds (the fence's id, the item's key); null:
     /// no fence is searched. A searched fence lays the items it finds on its first cells, in its order, and tucks the rest.</param>
-    public static bool Lay(ViewLayout layout, ScreenMetrics screen, Func<string, string, bool>? shows = null)
+    public static bool Lay(Arrangement layout, ScreenMetrics screen, Func<string, string, bool>? shows = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         var changed = false;
@@ -159,7 +159,7 @@ public static partial class DesktopFences
     /// [S-13042] [S-13043] The widget ids of the icons <paramref name="layout"/>'s fences do not show now (scrolled away, rolled
     /// up): no surface draws them, nothing selects them.
     /// </summary>
-    public static HashSet<string> Hidden(ViewLayout layout, ScreenMetrics screen, Func<string, string, bool>? shows = null)
+    public static HashSet<string> Hidden(Arrangement layout, ScreenMetrics screen, Func<string, string, bool>? shows = null)
         => Hidden(FenceIndex.Of(layout), screen, shows);
 
     /// <summary>
@@ -200,7 +200,7 @@ public static partial class DesktopFences
     /// [S-13042] The order <paramref name="layout"/>'s widgets are painted in: the view's own ([S-874]), each fence's icons
     /// right over their fence, in its order.
     /// </summary>
-    public static List<WidgetInstance> PaintOrder(ViewLayout layout) => PaintOrder(FenceIndex.Of(layout));
+    public static List<WidgetInstance> PaintOrder(Arrangement layout) => PaintOrder(FenceIndex.Of(layout));
 
     /// <summary>[S-15666] The paint order of the view whose fences were already looked up (<paramref name="fences"/>).</summary>
     public static List<WidgetInstance> PaintOrder(FenceIndex fences)
@@ -247,7 +247,7 @@ public static partial class DesktopFences
     /// does not show; [S-20460] in the empty room under its items the end's, along a line by where it is. Anywhere else, [S-20461]
     /// the title bar of a rolled-up fence included, the landing itself. Both are cells of the one grid.
     /// </summary>
-    public static FracRect DropCell(ViewLayout layout, FracRect landing, ScreenMetrics screen, IReadOnlySet<string> moving)
+    public static FracRect DropCell(Arrangement layout, FracRect landing, ScreenMetrics screen, IReadOnlySet<string> moving)
         => DropCell(FenceIndex.Of(layout), landing, screen, moving);
 
     /// <summary>[S-15666] The one drop computation over a view whose fences were already looked up (a move asks it at every step).</summary>
@@ -369,7 +369,7 @@ public static partial class DesktopFences
     /// </summary>
     /// <param name="searched">[S-18810] The fences whose head's search holds words: they take no drop while it does.</param>
     /// <param name="pointer">[S-20461] Where the pointer let go, as a fraction of the screen; null where none holds the icon.</param>
-    public static int Land(ViewLayout layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, Func<ViewLayout, LayoutMetrics>? metricsOf = null, IReadOnlySet<string>? searched = null, (double X, double Y)? pointer = null)
+    public static int Land(Arrangement layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, Func<Arrangement, ArrangementMetrics>? metricsOf = null, IReadOnlySet<string>? searched = null, (double X, double Y)? pointer = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(moved);
@@ -404,7 +404,7 @@ public static partial class DesktopFences
         {
             foreach (var other in layout.View.Layouts.Where(l => !ReferenceEquals(l, layout)))
             {
-                var there = LayoutScreens.WriteScreen(other, metricsOf);
+                var there = ArrangementScreens.WriteScreen(other, metricsOf);
                 DesktopArrivals.StandFree(other, left, there, BoxOn(box, screen, there));
             }
         }
@@ -434,7 +434,7 @@ public static partial class DesktopFences
     }
 
     /// <summary>Where each of <paramref name="keys"/> stands among <paramref name="layout"/>'s fences: the fence's id and the place, or none.</summary>
-    private static Dictionary<string, (string? Fence, int At)> Places(ViewLayout layout, IEnumerable<string> keys)
+    private static Dictionary<string, (string? Fence, int At)> Places(Arrangement layout, IEnumerable<string> keys)
     {
         var places = new Dictionary<string, (string?, int)>(DesktopItemKeys.Comparer);
         foreach (var key in keys)

@@ -46,7 +46,7 @@ public sealed class LayoutsRestoreTests : IDisposable
             view.Add(widget);
         }
 
-        var second = new ViewLayout(view);
+        var second = new Arrangement(view);
         second.Bind(new GridSpace(100, 20));
         foreach (var (id, y) in new[] { ("c", 0.6), ("a", 0.2), ("b", 0.4) })
         {
@@ -63,10 +63,10 @@ public sealed class LayoutsRestoreTests : IDisposable
         => [.. view.Layouts.Select(l => $"{(l.Bound ? "grid" : "design")} {l.Grid}: {string.Join("; ", l.Widgets.Select(w => $"{w.Id} {w.Rect}"))}")];
 
     /// <summary>The objects of the view: its shared parts, its layouts and each layout's placements.</summary>
-    private static (List<ViewWidget> Widgets, List<ViewLayout> Layouts, List<List<WidgetInstance>> Placed) Objects(ViewState view)
+    private static (List<ViewWidget> Widgets, List<Arrangement> Layouts, List<List<WidgetInstance>> Placed) Objects(ViewState view)
         => ([.. view.Widgets], [.. view.Layouts], [.. view.Layouts.Select(l => l.Widgets.ToList())]);
 
-    private static void SameObjects((List<ViewWidget> Widgets, List<ViewLayout> Layouts, List<List<WidgetInstance>> Placed) was, ViewState view)
+    private static void SameObjects((List<ViewWidget> Widgets, List<Arrangement> Layouts, List<List<WidgetInstance>> Placed) was, ViewState view)
     {
         Assert.Equal(was.Widgets.Count, view.Widgets.Count);
         Assert.All(was.Widgets.Zip(view.Widgets), pair => Assert.Same(pair.First, pair.Second));
