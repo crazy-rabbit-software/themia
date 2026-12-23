@@ -8,13 +8,14 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Widget.AudioVisualizer;
 
 [assembly: ThemiaWidget("audioVisualizer", typeof(AudioVisualizerModule))]
 
 namespace Themia.Widget.AudioVisualizer;
 
-/// <summary>[S-3200] What the speakers play, as a spectrum in one of six styles: bars, mirrored, a wave, LEDs, a ring or a waveform. SPEC.md beside this file.</summary>
+/// <summary>[S-3200] What the speakers play and what it is called: its spectrum as a wave, bars or a ring. SPEC.md beside this file.</summary>
 public sealed class AudioVisualizerModule : IWidgetModule
 {
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
@@ -24,20 +25,25 @@ public sealed class AudioVisualizerModule : IWidgetModule
         ConfigType = typeof(AudioVisualizerConfig),
         CreateDefault = () => new AudioVisualizerConfig(),
         Json = AudioVisualizerJsonContext.Default,
-        // [S-3216] The six former visualizer widgets' names and words find the one visualizer.
         Keywords =
         [
-            "spectrum", "equalizer", "equaliser", "visualiser", "bars", "audio", "sound", "music", "mirrored",
-            "symmetric", "wave", "waveform", "curve", "led", "dots", "vu meter", "circle", "radial", "ring",
-            "oscilloscope", "line", "ecg",
+            "spectrum", "equalizer", "equaliser", "visualiser", "bars", "audio", "sound", "music", "wave", "waveform",
+            "curve", "oscilloscope", "led", "vu meter", "circle", "radial", "ring", "track", "now playing",
         ],
         Label = AudioVisualizerStr.Styles_AudioVisualizer_Label.Local(),
         Description = AudioVisualizerStr.Styles_AudioVisualizer_Desc.Local(),
         Glyph = Glyphs.Visualizer,
-        Sizing = _ => WidgetSizing.Of(320, 160),
+        Sizing = c => VisualizerArrangement.Sizing((AudioVisualizerConfig)c),
         Traits = WidgetTraits.None,
         Add = new(AddFolderId.Media, 0, 1),
     };
+
+    /// <summary>[S-21336] Its one line beside the style: whether it says what is playing.</summary>
+    public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        PartLines.Add<VisualizerPart, VisualizerParts>(menu, (AudioVisualizerConfig)config);
+    }
 
     public FrameworkElement CreateView(IWidgetHost host) => new AudioVisualizerView(host);
 }

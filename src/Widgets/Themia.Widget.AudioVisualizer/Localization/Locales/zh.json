@@ -1,11 +1,10 @@
 {
   "styles.audioVisualizer.bars": "条形",
-  "styles.audioVisualizer.desc": "以条形、波浪或线条显示此电脑正在播放的声音",
+  "styles.audioVisualizer.desc": "以波浪、条形或圆环显示此电脑正在播放的声音",
   "styles.audioVisualizer.label": "音频可视化",
-  "styles.audioVisualizer.led": "LED",
-  "styles.audioVisualizer.mirrored": "镜像",
-  "styles.audioVisualizer.radial": "环形",
+  "styles.audioVisualizer.quiet": "安静",
+  "styles.audioVisualizer.ring": "圆环",
+  "styles.audioVisualizer.showPlaying": "正在播放的内容",
   "styles.audioVisualizer.wave": "波浪",
-  "styles.audioVisualizer.waveform": "波形",
   "widgetsC.visualizer.unavailable": "音频输出不可用"
 }

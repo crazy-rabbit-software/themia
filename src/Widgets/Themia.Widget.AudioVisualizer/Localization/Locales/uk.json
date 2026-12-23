@@ -1,11 +1,10 @@
 {
   "styles.audioVisualizer.bars": "Стовпчики",
-  "styles.audioVisualizer.desc": "Усе, що відтворює цей ПК, у вигляді рухомих стовпчиків, хвилі або лінії",
+  "styles.audioVisualizer.desc": "Усе, що відтворює цей ПК, у вигляді рухомої хвилі, стовпчиків або кільця",
   "styles.audioVisualizer.label": "Аудіовізуалізатор",
-  "styles.audioVisualizer.led": "LED",
-  "styles.audioVisualizer.mirrored": "Дзеркальний",
-  "styles.audioVisualizer.radial": "Радіальний",
+  "styles.audioVisualizer.quiet": "Тихо",
+  "styles.audioVisualizer.ring": "Кільце",
+  "styles.audioVisualizer.showPlaying": "Що відтворюється",
   "styles.audioVisualizer.wave": "Хвиля",
-  "styles.audioVisualizer.waveform": "Осцилограма",
   "widgetsC.visualizer.unavailable": "Аудіовихід недоступний"
 }

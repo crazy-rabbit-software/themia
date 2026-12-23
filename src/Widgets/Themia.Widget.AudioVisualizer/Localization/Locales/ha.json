@@ -1,11 +1,10 @@
 {
   "styles.audioVisualizer.bars": "Sanduna",
-  "styles.audioVisualizer.desc": "Abin da wannan kwamfuta ke kunnawa, a matsayin sanduna, igiya ko layi",
+  "styles.audioVisualizer.desc": "Abin da wannan kwamfuta ke kunnawa, a matsayin igiya, sanduna ko zobe",
   "styles.audioVisualizer.label": "Mai nuna sauti",
-  "styles.audioVisualizer.led": "LED",
-  "styles.audioVisualizer.mirrored": "Madubi",
-  "styles.audioVisualizer.radial": "Zobe",
+  "styles.audioVisualizer.quiet": "Shiru",
+  "styles.audioVisualizer.ring": "Zobe",
+  "styles.audioVisualizer.showPlaying": "Abin da ake kunnawa",
   "styles.audioVisualizer.wave": "Igiya",
-  "styles.audioVisualizer.waveform": "Siffar sauti",
   "widgetsC.visualizer.unavailable": "Babu fitarwar sauti"
 }

@@ -1,11 +1,10 @@
 {
   "styles.audioVisualizer.bars": "Bare",
-  "styles.audioVisualizer.desc": "Orice redă acest PC, ca bare în mișcare, undă sau linie",
+  "styles.audioVisualizer.desc": "Orice redă acest PC, ca undă în mișcare, bare sau inel",
   "styles.audioVisualizer.label": "Vizualizator audio",
-  "styles.audioVisualizer.led": "LED",
-  "styles.audioVisualizer.mirrored": "În oglindă",
-  "styles.audioVisualizer.radial": "Radial",
+  "styles.audioVisualizer.quiet": "Liniște",
+  "styles.audioVisualizer.ring": "Inel",
+  "styles.audioVisualizer.showPlaying": "Ce se redă",
   "styles.audioVisualizer.wave": "Undă",
-  "styles.audioVisualizer.waveform": "Formă de undă",
   "widgetsC.visualizer.unavailable": "Ieșire audio indisponibilă"
 }

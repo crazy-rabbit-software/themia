@@ -1,11 +1,10 @@
 {
   "styles.audioVisualizer.bars": "Çubuklar",
-  "styles.audioVisualizer.desc": "Bu bilgisayarın çaldığı ses; çubuk, dalga ya da çizgi olarak",
+  "styles.audioVisualizer.desc": "Bu bilgisayarın çaldığı ses; dalga, çubuk ya da halka olarak",
   "styles.audioVisualizer.label": "Ses görselleştirici",
-  "styles.audioVisualizer.led": "LED",
-  "styles.audioVisualizer.mirrored": "Yansımalı",
-  "styles.audioVisualizer.radial": "Dairesel",
+  "styles.audioVisualizer.quiet": "Sessiz",
+  "styles.audioVisualizer.ring": "Halka",
+  "styles.audioVisualizer.showPlaying": "Çalan parça",
   "styles.audioVisualizer.wave": "Dalga",
-  "styles.audioVisualizer.waveform": "Dalga biçimi",
   "widgetsC.visualizer.unavailable": "Ses çıkışı kullanılamıyor"
 }

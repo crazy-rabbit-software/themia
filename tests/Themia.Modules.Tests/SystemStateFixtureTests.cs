@@ -13,7 +13,7 @@ namespace Themia.Modules.Tests;
 /// real file): every meter's style and span, the disk's drive and the ping's host, the GPU adapter, the
 /// process list's ranking, the public address switch, the ping window, the drive card's drive and
 /// style, the brightness screens, the mixer's and the volume's device and switches, music's style and
-/// hide-when-idle, the visualizer's waveform. Each widget now reads it from its own module's JSON
+/// hide-when-idle, the visualizer's bars. Each widget now reads it from its own module's JSON
 /// context; this pins that the file loads with nothing repaired (its facts as the single metrics they are now), reads the
 /// same values, and that what it writes back loads again with no repair and writes back byte for byte.
 /// </summary>
@@ -89,6 +89,6 @@ public sealed class SystemStateFixtureTests
         Assert.Equal(("{0.0.0.00000000}.{volume}", "Speakers", false), (volume.DeviceId, volume.DeviceName, volume.AllowControl));
         var music = Assert.IsType<MusicConfig>(configs[23]);
         Assert.Equal(MusicHideWhenIdle.NotPlaying, music.HideWhenIdle);
-        Assert.Equal(AudioVisualizerStyle.Waveform, Assert.IsType<AudioVisualizerConfig>(configs[24]).Style);
+        Assert.Equal(AudioVisualizerStyle.Bars, Assert.IsType<AudioVisualizerConfig>(configs[24]).Style);
     }
 }

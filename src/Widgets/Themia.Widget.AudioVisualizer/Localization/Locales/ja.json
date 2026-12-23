@@ -1,11 +1,10 @@
 {
   "styles.audioVisualizer.bars": "バー",
-  "styles.audioVisualizer.desc": "この PC で再生中の音を、バー、波、線で表示",
+  "styles.audioVisualizer.desc": "この PC で再生中の音を、波、バー、リングで表示",
   "styles.audioVisualizer.label": "オーディオ ビジュアライザー",
-  "styles.audioVisualizer.led": "LED",
-  "styles.audioVisualizer.mirrored": "ミラー",
-  "styles.audioVisualizer.radial": "円形",
+  "styles.audioVisualizer.quiet": "無音",
+  "styles.audioVisualizer.ring": "リング",
+  "styles.audioVisualizer.showPlaying": "再生中の内容",
   "styles.audioVisualizer.wave": "ウェーブ",
-  "styles.audioVisualizer.waveform": "波形",
   "widgetsC.visualizer.unavailable": "オーディオ出力を利用できません"
 }
