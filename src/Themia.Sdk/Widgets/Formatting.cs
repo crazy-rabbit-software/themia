@@ -136,21 +136,56 @@ public static class Formatting
         return Strings.Format(locale, Str.WidgetsB_Units_Seconds, ("value", LocaleFormat.Number(locale, milliseconds / 1000, 1)));
     }
 
-    /// <summary>A duration as <c>4h 20m</c> / <c>35m</c>, for battery time remaining.</summary>
+    private static readonly Str[] SpanUnits =
+        [Str.WidgetsB_Units_Days, Str.WidgetsB_Units_Hours, Str.WidgetsB_Units_Minutes, Str.WidgetsB_Units_SecondsWhole];
+
+    private static readonly string[] SpanNames = ["days", "hours", "minutes", "seconds"];
+
+    /// <summary><see cref="Duration(Locale, TimeSpan)"/> in the language in use.</summary>
     public static string Duration(TimeSpan span) => Duration(Strings.Current, span);
 
-    /// <summary><see cref="Duration(TimeSpan)"/> in <paramref name="locale"/>.</summary>
+    /// <summary>
+    /// [S-22030] A length of time in hours and minutes, one of none left out: <c>4h 20m</c>, <c>3h</c>, <c>35m</c>; never in days
+    /// (<c>27h 15m</c>), <c>0m</c> under a minute, <c>--</c> for none. What is under a minute is cut, not rounded: a caller that
+    /// counts a begun minute whole rounds its span itself.
+    /// </summary>
     public static string Duration(Locale locale, TimeSpan span)
+        => span <= TimeSpan.Zero ? "--" : Units(locale, [0, (long)span.TotalHours, span.Minutes], 2, zeros: false);
+
+    /// <summary>
+    /// [S-22030] A length of time from days to seconds: at most <paramref name="parts"/> units that follow one another, from the
+    /// largest it has, one of none left out: <c>3d 5h</c>, <c>3d</c>, <c>1h 5m</c>, <c>12m 5s</c>, <c>42s</c> in two;
+    /// <c>0s</c> at none, <c>--</c> below it. What is under the last unit is cut, not rounded: a caller that counts a begun minute
+    /// whole rounds its span itself.
+    /// </summary>
+    /// <param name="zeros">A figure that ticks says every one of its units, so that none comes and goes (<c>12m 0s</c>, <c>3d 0h 18m</c>).</param>
+    public static string Duration(Locale locale, TimeSpan span, int parts, bool zeros = false)
     {
-        if (span <= TimeSpan.Zero)
+        ArgumentOutOfRangeException.ThrowIfLessThan(parts, 1);
+        return span < TimeSpan.Zero ? "--" : Units(locale, [span.Days, span.Hours, span.Minutes, span.Seconds], parts, zeros);
+    }
+
+    /// <summary>The units of <paramref name="counts"/> (days first) in one text; the last alone where every one is none.</summary>
+    private static string Units(Locale locale, ReadOnlySpan<long> counts, int parts, bool zeros)
+    {
+        var first = 0;
+        while (first < counts.Length - 1 && counts[first] == 0)
         {
-            return "--";
+            first++;
         }
 
-        var hours = (int)span.TotalHours;
-        return hours > 0
-            ? Strings.Format(locale, Str.WidgetsB_Units_HoursMinutes, ("hours", hours), ("minutes", span.Minutes))
-            : Strings.Format(locale, Str.WidgetsB_Units_Minutes, ("minutes", span.Minutes));
+        var text = Unit(first, counts[first]);
+        for (var i = first + 1; i < counts.Length && i - first < parts; i++)
+        {
+            if (zeros || counts[i] > 0)
+            {
+                text = Strings.Format(locale, Str.WidgetsB_Units_Join, ("larger", text), ("smaller", Unit(i, counts[i])));
+            }
+        }
+
+        return text;
+
+        string Unit(int unit, long count) => Strings.Format(locale, SpanUnits[unit], (SpanNames[unit], count));
     }
 
     /// <summary>

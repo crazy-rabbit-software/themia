@@ -82,7 +82,7 @@ public sealed class EventRowTests
     public void S21872_one_line_says_how_long_until_and_places_stand_in_one_column()
     {
         Assert.Equal("in 18m", EventRowLayout.Of(Row(1), 400, 30, 40, Wide).Of(EventPart.Length)!.Text);
-        Assert.Equal("1h 0m", EventRowLayout.Of(Row(2), 400, 30, 40, Wide).Of(EventPart.Length)!.Text);
+        Assert.Equal("1h", EventRowLayout.Of(Row(2), 400, 30, 40, Wide).Of(EventPart.Length)!.Text);
         Assert.Single(new[] { Row(1), Row(2) }.Select(row => EventRowLayout.Of(row, 800, 40, 40, Wide, row.Joins).Of(EventPart.Place)!.Box.X).Distinct());
     }
 
