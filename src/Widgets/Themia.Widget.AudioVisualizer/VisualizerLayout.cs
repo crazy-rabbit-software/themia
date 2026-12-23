@@ -19,6 +19,7 @@ namespace Themia.Core.Widgets;
 /// <param name="Radius">The inner ring the spokes stand on (<see cref="AudioVisualizerStyle.Radial"/>), DIPs.</param>
 /// <param name="CenterX">The ring's centre, DIPs from the box's left.</param>
 /// <param name="CenterY">The ring's centre, DIPs from the box's top.</param>
+/// <param name="Share">[S-20871] How much of the trace the waveform shows (its start): all of it, or less in a box too narrow for its swings.</param>
 /// <param name="Run">[S-3213] The waveform's run along the long side (<see cref="AudioVisualizerStyle.Waveform"/>), DIPs; <see cref="Bars"/> is its point count there.</param>
 public readonly record struct VisualizerPlan(
     AudioVisualizerStyle Style,
@@ -32,26 +33,38 @@ public readonly record struct VisualizerPlan(
     double Radius = 0,
     double CenterX = 0,
     double CenterY = 0,
-    double Run = 0);
+    double Run = 0,
+    double Share = 1);
 
 /// <summary>
-/// [S-3205] [S-3216] The audio visualizer's layout. The tile is the spectrum and nothing else, so the
-/// ladder has one part and the size decides its grain: the bands run along the tile's long side, as
-/// many as fit at <see cref="MinThickness"/> from <see cref="Counts"/>, and then they get thicker. The
-/// analyser has <see cref="Spectrum.Bands"/> bands, so a larger tile draws the same bands larger
-/// rather than inventing detail between them ([S-666]). Every design is one plan here and one
+/// [S-3205] [S-3216] [S-20870] The audio visualizer's layout. The tile is the spectrum and nothing else, so
+/// it has one form and no scale: the size decides its grain. The bands run along the width, as many as fit at
+/// <see cref="MinThickness"/> from <see cref="Counts"/>, three in the least widget; a card wide enough for more bars
+/// than the analyser's <see cref="Spectrum.Bands"/> draws bars between them (<see cref="Between"/>, <see cref="Group"/>). Every design is one plan here and one
 /// drawing in the App's <c>SpectrumCanvas</c>; the rules with a number in them are tested.
 /// </summary>
 public static class VisualizerLayout
 {
     /// <summary>The bar counts, most first. Every one divides <see cref="Spectrum.Bands"/>.</summary>
-    public static IReadOnlyList<int> Counts { get; } = [24, 12, 8, 6];
+    public static IReadOnlyList<int> Counts { get; } = [24, 12, 8, 6, 4, 3];
+
+    /// <summary>[S-20870] The bars of a card wider than the bands fill at <see cref="MinBetween"/>, most first: the bands and the bars between them.</summary>
+    public static IReadOnlyList<int> Between { get; } = [96, 48];
+
+    /// <summary>The most bars any card draws.</summary>
+    public static int MostBars => Between[0];
+
+    /// <summary>[S-20870] The least thickness of a bar where bars stand between the bands: a wide card gets more bars, never a fence.</summary>
+    public const double MinBetween = 10;
+
+    /// <summary>The least gap between two bars or cells.</summary>
+    public const double LeastGap = 2;
 
     /// <summary>A bar thinner than this reads as a hairline, not a bar.</summary>
     public const double MinThickness = 6;
 
     /// <summary>An LED cell smaller than this reads as noise, not as a light: the columns are fewer instead.</summary>
-    public const double MinLed = 10;
+    public const double MinLed = 8;
 
     /// <summary>A spoke thinner than this is lost around the ring.</summary>
     public const double MinSpoke = 3;
@@ -60,7 +73,13 @@ public static class VisualizerLayout
     public const double Baseline = FamilyShape.Track;
 
     /// <summary>The most LED cells in one column: past it the cells only grow.</summary>
-    public const int MaxCells = 24;
+    public const int MaxCells = 48;
+
+    /// <summary>[S-20870] A column's cells in a flat card, where square ones would be too few to show a level: this many, each at least <see cref="MinCell"/> long.</summary>
+    public const int FlatCells = 5;
+
+    /// <summary>[S-20870] The least length of a cell in a flat card.</summary>
+    public const double MinCell = 5;
 
     /// <summary>The ring the spokes stand on, as a share of the room from the centre to the nearer edge.</summary>
     public const double RingShare = 0.42;
@@ -88,9 +107,12 @@ public static class VisualizerLayout
     public const double ScopeStep = FamilySpace.S1;
 
     /// <summary>[S-3213] Fewer points than this and a waveform is a zigzag.</summary>
-    public const int MinScopePoints = 16;
+    public const int MinScopePoints = 6;
 
-    /// <summary>[S-3213] From this short side the waveform's line is the family's track (4) instead of its stroke (2).</summary>
+    /// <summary>[S-20871] The width that shows the whole trace; a narrower card shows its start at the same grain, never the whole of it squeezed to a scribble.</summary>
+    public const double ScopeRun = 80;
+
+    /// <summary>[S-3213] From this shorter side the waveform's line is the family's track (4) instead of its stroke (2).</summary>
     public const double ThickLineFrom = 240;
 
     /// <summary>
@@ -111,8 +133,8 @@ public static class VisualizerLayout
         var along = area.Width;
         var across = area.Height;
         var points = Math.Clamp((int)Math.Floor(along / ScopeStep) + 1, MinScopePoints, Oscilloscope.Points);
-        var line = across >= ThickLineFrom ? FamilyShape.Track : FamilyShape.Stroke;
-        return new VisualizerPlan(AudioVisualizerStyle.Waveform, points, line, 0, across, 0, Run: along);
+        var line = Math.Min(along, across) >= ThickLineFrom ? FamilyShape.Track : FamilyShape.Stroke;
+        return new VisualizerPlan(AudioVisualizerStyle.Waveform, points, line, 0, across, 0, Run: along, Share: Math.Min(1, along / ScopeRun));
     }
 
     private static VisualizerPlan PlanLinear(WidgetArea area, AudioVisualizerStyle style)
@@ -121,17 +143,18 @@ public static class VisualizerLayout
         var across = area.Height;
 
         // The gap grows with the run, so a large tile does not read as a fence of thin slits.
-        var gap = Math.Clamp(Math.Round(along / 100), 2, 6);
-        var bars = Counts[^1];
-        var least = style == AudioVisualizerStyle.Led ? MinLed : MinThickness;
-
-        foreach (var count in Counts)
+        var gap = Math.Clamp(Math.Round(along / 100), LeastGap, 6);
+        if (style == AudioVisualizerStyle.Led)
         {
-            if (Thickness(along, count, gap) >= least)
-            {
-                bars = count;
-                break;
-            }
+            // Its cells are as far apart down as across, so a flat card keeps the room for more than one.
+            gap = Math.Min(gap, Math.Clamp(Math.Round(across / 20), LeastGap, 6));
+        }
+
+        // Counted at the least gap, which a run too short for its own keeps: a wider card never loses a bar to a wider gap.
+        var bars = LinearCount(along, gap, style);
+        if (Thickness(along, bars, gap) < (style == AudioVisualizerStyle.Led ? MinLed : MinThickness))
+        {
+            gap = LeastGap;
         }
 
         var thickness = Math.Max(0, Thickness(along, bars, gap));
@@ -140,7 +163,7 @@ public static class VisualizerLayout
         {
             // Square cells where they fit, stretched a little so the column ends at the edge exactly.
             var cells = across > 0 && thickness > 0
-                ? Math.Clamp((int)Math.Floor((across + gap + LayoutMath.Tolerance) / (thickness + gap)), 1, MaxCells)
+                ? Math.Clamp(Math.Max(Along(across, thickness, gap), Math.Min(FlatCells, Along(across, MinCell, gap))), 1, MaxCells)
                 : 1;
             var cell = Math.Max(0, (across - (gap * (cells - 1))) / cells);
             return new VisualizerPlan(style, bars, thickness, gap, across, 1.0 / cells, cells, cell);
@@ -149,6 +172,27 @@ public static class VisualizerLayout
         var floor = across > 0 ? Math.Min(1, Baseline / across) : 1;
         return new VisualizerPlan(style, bars, thickness, gap, across, floor);
     }
+
+    /// <summary>[S-20870] How many bars, columns or curve points stand along the width.</summary>
+    private static int LinearCount(double along, double gap, AudioVisualizerStyle style)
+    {
+        if (style == AudioVisualizerStyle.Wave)
+        {
+            // A curve has no thickness: its points are as far apart as a bar is thick.
+            return Counts.FirstOrDefault(n => along / (n - 1) >= MinThickness, Counts[^1]);
+        }
+
+        if (style == AudioVisualizerStyle.Led)
+        {
+            return Counts.FirstOrDefault(n => Thickness(along, n, LeastGap) >= MinLed, Counts[^1]);
+        }
+
+        var between = Between.FirstOrDefault(n => Thickness(along, n, gap) >= MinBetween);
+        return between > 0 ? between : Counts.FirstOrDefault(n => Thickness(along, n, LeastGap) >= MinThickness, Counts[^1]);
+    }
+
+    /// <summary>How many parts of <paramref name="size"/>, <paramref name="gap"/> apart, stand in <paramref name="length"/>.</summary>
+    private static int Along(double length, double size, double gap) => (int)Math.Floor((length + gap + LayoutMath.Tolerance) / (size + gap));
 
     private static VisualizerPlan PlanRadial(WidgetArea area)
     {
@@ -235,7 +279,8 @@ public static class VisualizerLayout
     /// <summary>
     /// Fold the analyser's bands into <paramref name="bars"/>: each bar is the loudest band of its
     /// group, so a kick that lights one band is not averaged away by its quiet neighbours. A level
-    /// outside 0..1 (or not a number) is clamped, never drawn past the tile.
+    /// outside 0..1 (or not a number) is clamped, never drawn past the tile. [S-20870] More bars than bands: the
+    /// first and the last are the first and last band, the others stand on the line between their two neighbours.
     /// </summary>
     public static void Group(ReadOnlySpan<float> bands, Span<float> bars)
     {
@@ -247,6 +292,19 @@ public static class VisualizerLayout
         if (bands.Length == 0)
         {
             bars.Clear();
+            return;
+        }
+
+        if (bars.Length > bands.Length)
+        {
+            for (var i = 0; i < bars.Length; i++)
+            {
+                var at = (float)i * (bands.Length - 1) / (bars.Length - 1);
+                var from = Math.Min((int)at, bands.Length - 1);
+                var to = Math.Min(from + 1, bands.Length - 1);
+                bars[i] = float.Lerp(Level(bands[from]), Level(bands[to]), at - from);
+            }
+
             return;
         }
 
@@ -265,4 +323,6 @@ public static class VisualizerLayout
             bars[i] = Math.Clamp(peak, 0, 1);
         }
     }
+
+    private static float Level(float level) => float.IsFinite(level) ? Math.Clamp(level, 0, 1) : 0;
 }

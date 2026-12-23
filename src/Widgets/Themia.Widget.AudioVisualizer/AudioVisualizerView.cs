@@ -130,6 +130,12 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
     {
         _area = area;
         _bars.Arrange(VisualizerLayout.Plan(area, _style));
+
+        // [S-20870] Another width, another count of bars: the newest frame is grouped for it at once.
+        if (_available && _last is { } frame)
+        {
+            _bars.SetFrame(frame);
+        }
     }
 
     /// <summary>
