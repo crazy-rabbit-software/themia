@@ -28,7 +28,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The gallery marks widgets that are experimental.
 - Tasks can show several accounts and lists, and the lists on this PC, together in one widget.
 - Each account has switches for mail, calendar, contacts and tasks, so you can turn off what you don't want synced.
-- A view keeps a layout for each screen size, so your widgets keep their size when you change displays.
+- Every widget can be resized in every direction, from a tiny square to the whole screen. It shows what fits and uses the room it gets.
+- A view is one arrangement. On a screen of another size it is scaled to fit, with every widget still on the grid.
 - Readings such as processor, memory, network and stocks can draw their history behind or below them, as an area, a line, bars or candlesticks.
 - Stocks show the company's logo.
 - New widgets: Disk read, Disk write, Screen time apps and Habit history.
@@ -63,7 +64,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A transparent widget's title bar has no line under it.
 - In a wide fence shown as a list, the whole row can be clicked and dragged, not only its left part.
 - Displays: a display's card starts with "Show Themia here"; switched off, it shows nothing else. The view bar is one switch with its settings under it, and with one view nothing asks which view to show.
-- Views: "Show on this display" is a button on the view's head, its icons are a searchable list in its card, and its layouts are a section with a "Remake from" button each.
+- Views: "Show on this display" is a button on the view's head, and its icons are a searchable list in its card.
 - Accounts: every way to add an account is a card that opens. A server's own fields stand under "Set the server myself", and the port is a number box.
 - Appearance shows only settings that do something: a border's lines only with a border, the glass's only with Liquid glass, the frost's only while Blur behind widgets is on. A setting switched off from elsewhere is greyed and says why.
 - Appearance has fewer groups: Theme and colours, Widget cards and Surfaces. "Divider strength" is now "Line between cards", under Glass.
@@ -115,7 +116,6 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A desktop icon in a fence could show an error instead of itself after a start.
 - Bars in a graph that has just begun are no longer too wide and no longer overlap.
 - Rolling up a fence with a click could not be switched off.
-- Delete on a view's layout no longer closes the view's card.
 - Pomodoro: opening one phase no longer opens every phase of the same name.
 - A reading drawn as a gauge no longer offers Trend, which did nothing there.
 - An icon dropped in the empty room of a fence, below its items, now goes into the fence.
