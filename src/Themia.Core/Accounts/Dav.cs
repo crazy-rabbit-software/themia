@@ -396,6 +396,38 @@ public static class DavDiscovery
             .FirstOrDefault(u => u is not null);
     }
 
+    /// <summary>
+    /// [S-567] The Depth-1 listing of the calendar or address-book home set <paramref name="collection"/>
+    /// belongs to: the home set it names itself, or its principal's. Null when there is none to list. Never
+    /// follows a home set or principal to another origin: the account's password goes only where the
+    /// account lives ([S-578]). A request that fails throws, or its answer reads as naming nothing.
+    /// </summary>
+    public static async Task<DavReply?> ListHomeAsync(Uri collection, DavKind kind, Propfind propfind, CancellationToken cancellation)
+    {
+        ArgumentNullException.ThrowIfNull(collection);
+        ArgumentNullException.ThrowIfNull(propfind);
+
+        var probe = await propfind(collection, DiscoveryBody(kind), 0, cancellation).ConfigureAwait(false);
+
+        Uri? home = null;
+        if (DavUrls.Resolve(probe.FinalUrl, DavXml.HomeSet(probe.Body, kind)) is { } direct)
+        {
+            home = direct;
+        }
+        else if (DavUrls.Resolve(probe.FinalUrl, DavXml.Principal(probe.Body)) is { } principal && RedirectRules.SameOrigin(principal, collection))
+        {
+            var answer = await propfind(principal, HomeBody(kind), 0, cancellation).ConfigureAwait(false);
+            home = DavUrls.Resolve(answer.FinalUrl, DavXml.HomeSet(answer.Body, kind));
+        }
+
+        if (home is null || !RedirectRules.SameOrigin(home, collection))
+        {
+            return null;
+        }
+
+        return await propfind(home, ListBody(kind), 1, cancellation).ConfigureAwait(false);
+    }
+
     public static bool IsOk(int status) => status is >= 200 and < 300;
 
     /// <summary>Depth 0 on the typed URL: what it is, who is signed in, and the home set if it knows.</summary>
