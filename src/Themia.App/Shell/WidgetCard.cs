@@ -418,6 +418,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         {
             FitContent();
             DrawStroke();
+            PaintLinkFill();
         };
 
         // [S-1113] The card's content (the view, its menus) flows with the language; the resize
@@ -1232,7 +1233,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         var armed = _openArmed;
         _openArmed = false;
 
-        if (!armed || _view is not IWidgetOpens opens)
+        // [S-20520] The room under the item of a taller card opens nothing.
+        if (!armed || _view is not IWidgetOpens opens || !CardItem.Holds(_view, e.GetPosition(_view)))
         {
             return;
         }
@@ -1523,7 +1525,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     /// <summary>
     /// [S-11903] [S-11963] The card lit as one item (a drive's card under the pointer, or its drive pointed at
-    /// elsewhere): one layer over the card's material and under the view, the whole content area edge to edge,
+    /// elsewhere): one layer over the card's material and under the view, the item's box ([S-20520]: the whole content area
+    /// where the card is no taller) edge to edge,
     /// clipped to the card's corners by the surface, so the band is the card and never the view's box (which stops
     /// at the inset the card gives its top). Not in edit mode, where the view takes no pointer ([S-1751]).
     /// </summary>
@@ -1542,6 +1545,11 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         if (lit)
         {
             ItemFill.Paint(_linkFill, ItemRole.Row, _linkState);
+
+            // [S-20520] WR-13: the item's box alone, where the card is taller than its item.
+            var foot = CardItem.Foot(_view, _surface);
+            _linkFill.Height = foot ?? double.NaN;
+            _linkFill.VerticalAlignment = foot is null ? VerticalAlignment.Stretch : VerticalAlignment.Top;
         }
 
         _linkFill.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;

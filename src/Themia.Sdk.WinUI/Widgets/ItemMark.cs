@@ -132,14 +132,19 @@ public static class HoldMark
 /// </summary>
 public static class PointerPreview
 {
-    private static readonly ConditionalWeakTable<UIElement, Action<bool>> Looks = [];
+    private static readonly ConditionalWeakTable<UIElement, Pointed> Looks = [];
 
-    /// <summary>Register <paramref name="look"/> (pressed or not) as what <paramref name="element"/> shows under the pointer.</summary>
-    public static void Register(UIElement element, Action<bool> look)
+    private sealed record Pointed(Action<bool> Look, Func<Windows.Foundation.Point, bool>? On);
+
+    /// <summary>
+    /// Register <paramref name="look"/> (pressed or not) as what <paramref name="element"/> shows under the pointer;
+    /// <paramref name="on"/>: whether a point of it (its own DIPs) is on what lights ([S-20520]), null for all of it.
+    /// </summary>
+    public static void Register(UIElement element, Action<bool> look, Func<Windows.Foundation.Point, bool>? on = null)
     {
         ArgumentNullException.ThrowIfNull(element);
         ArgumentNullException.ThrowIfNull(look);
-        Looks.AddOrUpdate(element, look);
+        Looks.AddOrUpdate(element, new Pointed(look, on));
     }
 
     /// <summary>Forget <paramref name="element"/>'s look.</summary>
@@ -149,16 +154,17 @@ public static class PointerPreview
         Looks.Remove(element);
     }
 
-    /// <summary>Show <paramref name="element"/>'s look under the pointer, if it has one.</summary>
-    public static bool Show(UIElement element, bool pressed)
+    /// <summary>Show <paramref name="element"/>'s look under the pointer at <paramref name="at"/> (the window's DIPs), if it has one there.</summary>
+    public static bool Show(UIElement element, bool pressed, Windows.Foundation.Point at)
     {
         ArgumentNullException.ThrowIfNull(element);
-        if (!Looks.TryGetValue(element, out var look))
+        if (!Looks.TryGetValue(element, out var pointed)
+            || (pointed.On is { } on && !on(element.TransformToVisual(null).Inverse.TransformPoint(at))))
         {
             return false;
         }
 
-        look(pressed);
+        pointed.Look(pressed);
         return true;
     }
 }

@@ -56,7 +56,8 @@ public sealed class LinkCard<T>
         }
 
         _parts.Add(part);
-        part.PointerEntered += OnEntered;
+        part.PointerEntered += OnPointed;
+        part.PointerMoved += OnPointed;
         part.PointerExited += OnLeft;
         part.PointerCanceled += OnLeft;
         part.PointerCaptureLost += OnLeft;
@@ -67,7 +68,8 @@ public sealed class LinkCard<T>
     {
         foreach (var part in _parts)
         {
-            part.PointerEntered -= OnEntered;
+            part.PointerEntered -= OnPointed;
+            part.PointerMoved -= OnPointed;
             part.PointerExited -= OnLeft;
             part.PointerCanceled -= OnLeft;
             part.PointerCaptureLost -= OnLeft;
@@ -78,9 +80,25 @@ public sealed class LinkCard<T>
         Light();
     }
 
-    private void OnEntered(object sender, PointerRoutedEventArgs args)
+    /// <summary>The pointer is on a part; [S-20520] on the card itself it is on its thing only over its item.</summary>
+    private void OnPointed(object sender, PointerRoutedEventArgs args)
     {
-        _state.Enter(wholeCard: ReferenceEquals(sender, _card));
+        var card = ReferenceEquals(sender, _card);
+        var on = !card || CardItem.Holds(_card, args);
+        if (on == _state.Pointing)
+        {
+            return;
+        }
+
+        if (on)
+        {
+            _state.Enter(wholeCard: card);
+        }
+        else
+        {
+            _state.Leave();
+        }
+
         Light();
     }
 

@@ -152,6 +152,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
         // [S-1881] Subscribed here, not in the constructor: a handler roots the view from the native
         // side, and a view parked under the Set up button is built but never attached or detached.
         PointerEntered += OnPointerEntered;
+        PointerMoved += OnPointerMoved;
         PointerExited += OnPointerExited;
         PointerPressed += OnPointerPressed;
         PointerReleased += OnPointerReleased;
@@ -166,7 +167,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
             _hover = !Inert;
             _pressed = pressed && _hover;
             Paint();
-        });
+        }, at => CardItem.Holds(this, at));
 
         if (_expiry is not null)
         {
@@ -226,6 +227,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
 
         _detached = true;
         PointerEntered -= OnPointerEntered;
+        PointerMoved -= OnPointerMoved;
         PointerExited -= OnPointerExited;
         PointerPressed -= OnPointerPressed;
         PointerReleased -= OnPointerReleased;
@@ -333,8 +335,22 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     {
         // [S-1914] A capability change (powercfg /h on) shows the next time the pointer comes by.
         _button?.Refresh();
-        _hover = !Inert;
+        _hover = Hovers(e);
         Paint();
+    }
+
+    /// <summary>[S-20520] Whether the pointer is on something a click acts on: in a card taller than its thin row, on the row.</summary>
+    private bool Hovers(PointerRoutedEventArgs e) => !Inert && CardItem.Holds(this, e);
+
+    private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        // A press holds its look until it lets go.
+        var hover = Hovers(e);
+        if (!_pressed && hover != _hover)
+        {
+            _hover = hover;
+            Paint();
+        }
     }
 
     private void OnPointerExited(object sender, PointerRoutedEventArgs e)
@@ -348,7 +364,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
 
     private void OnPointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        if (Inert || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (Inert || !CardItem.Holds(this, e) || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
         }
@@ -371,7 +387,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
 
         // A press that slid off the tile before release is not a click, as with any button.
         var at = e.GetCurrentPoint(this).Position;
-        var inside = at.X >= 0 && at.Y >= 0 && at.X <= ActualWidth && at.Y <= ActualHeight;
+        var inside = at.X >= 0 && at.Y >= 0 && at.X <= ActualWidth && at.Y <= ActualHeight && CardItem.Holds(this, at);
 
         if (inside && !Inert)
         {

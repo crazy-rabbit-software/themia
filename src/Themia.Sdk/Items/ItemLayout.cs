@@ -65,6 +65,9 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
     /// <summary>A line's step: its pitch and the gap after it.</summary>
     public double Step => Pitch + Gap;
 
+    /// <summary>[S-20520] Where the items end: the lowest edge of the boxes the card reaches; null with none laid.</summary>
+    public double? Foot => Boxes.Count == 0 ? null : Boxes.Max(b => b.Bottom);
+
     /// <summary>The furthest first line: the step that brings the last line to the far edge (0: they all show).</summary>
     public int LastFirst => ItemScroll.LastFirst(Lines, Step, Viewport + Gap);
 }
