@@ -1,3 +1,5 @@
+using Themia.Core.Localization;
+
 namespace Themia.Core.Settings;
 
 /// <summary>How Themia takes itself off the PC. [S-1552]</summary>
@@ -17,9 +19,38 @@ public enum UninstallRoute
     OpenInstalledApps,
 }
 
-/// <summary>One thing the uninstall does after Themia has closed. [S-1071]</summary>
+/// <summary>[S-20681] What the uninstall's one dialog was answered.</summary>
+public enum UninstallAnswer
+{
+    /// <summary>Cancel, Escape or the dialog closed: nothing happens.</summary>
+    Cancel,
+
+    /// <summary>Uninstall, the widgets, settings and accounts left on this PC (loose builds).</summary>
+    KeepData,
+
+    /// <summary>Uninstall, the widgets, settings and accounts too (packaged: the only way).</summary>
+    DeleteData,
+}
+
+/// <summary>[S-20681] A button of the uninstall's dialog that uninstalls: its words, and the answer it gives.</summary>
+public sealed record UninstallButton(UninstallAnswer Answer, string Text);
+
+/// <summary>
+/// [S-20681] The one question before an uninstall, as Windows' dialog asks it: its title, the question, what happens and the
+/// buttons that uninstall. Cancel stands after them, Windows' own button and the default: Enter, Escape or closing the dialog
+/// never uninstalls.
+/// </summary>
+public sealed record UninstallDialog(string Title, string Question, string Detail, IReadOnlyList<UninstallButton> Buttons);
+
+/// <summary>One thing the uninstall does once its dialog is answered, in the plan's order. [S-1071]</summary>
 public enum UninstallStep
 {
+    /// <summary>[S-1554] Open <see cref="UninstallPlan.Survey"/>, while there is still a process to open it.</summary>
+    OpenSurvey,
+
+    /// <summary>Close every surface and save; what follows runs after the last write.</summary>
+    Close,
+
     /// <summary>Switch "start with Windows" off (Run value or StartupTask).</summary>
     RemoveAutostart,
 
@@ -37,14 +68,14 @@ public enum UninstallStep
 }
 
 /// <summary>
-/// What pressing "Uninstall" will do, worked out before anything happens so the confirmation can say
-/// it and the tests can pin it. [S-1552..S-1554]
+/// What uninstalling asks and does on this install, worked out before anything happens so the tests can pin it:
+/// <see cref="Dialog"/>, then the <see cref="Steps"/> of its answer, and nothing before it. [S-1552]..[S-1555] [S-20681]
 /// </summary>
 /// <param name="Route">How the app itself goes.</param>
 /// <param name="FoldersToDelete">
 /// The user's own data: <c>%APPDATA%\Themia</c> and <c>%LOCALAPPDATA%\Themia</c>, never anything
-/// else — see <see cref="DataFolders"/>. Loose builds: only when the user ticked the box. Packaged:
-/// always ([S-1070]), see <see cref="DataGoesWithPackage"/>.
+/// else — see <see cref="DataFolders"/>. Loose builds: they go only when the answer is
+/// <see cref="UninstallAnswer.DeleteData"/>. Packaged: always ([S-1070]), see <see cref="DataGoesWithPackage"/>.
 /// </param>
 /// <param name="Survey">The goodbye survey, as the original installer opened it on an interactive uninstall.</param>
 /// <param name="Fallback">Where to send the user when removing the package itself fails.</param>
@@ -64,16 +95,49 @@ public sealed record UninstallPlan(
     public bool DataGoesWithPackage => Route == UninstallRoute.RemovePackage;
 
     /// <summary>
-    /// [S-1071] What happens after the app has closed and saved, in order. Autostart is cleared
+    /// [S-20681] The one question. Packaged, Uninstall alone (the data goes with it); loose, keep the data or delete it, a
+    /// choice only where there are folders to delete.
+    /// </summary>
+    public UninstallDialog Dialog()
+    {
+        UninstallButton[] buttons = (DataGoesWithPackage, FoldersToDelete.Count > 0) switch
+        {
+            (true, _) => [new(UninstallAnswer.DeleteData, Str.Shell_Uninstall_Action.Text())],
+            (false, true) =>
+            [
+                new(UninstallAnswer.KeepData, Str.Shell_Uninstall_KeepData.Text()),
+                new(UninstallAnswer.DeleteData, Str.Shell_Uninstall_DeleteData.Text()),
+            ],
+            (false, false) => [new(UninstallAnswer.KeepData, Str.Shell_Uninstall_Action.Text())],
+        };
+        return new UninstallDialog(
+            Str.Shell_Uninstall_Title.Text(),
+            Str.Shell_Uninstall_Confirm.Text(),
+            DataGoesWithPackage ? Str.Shell_Uninstall_Package.Text() : Str.Shell_Uninstall_InstalledApps.Text(),
+            buttons);
+    }
+
+    /// <summary>
+    /// [S-1071] Everything that happens after <paramref name="answer"/>, in order; nothing at all after Cancel. The survey
+    /// opens, the app closes and saves; then autostart is cleared
     /// first, whatever else fails: a loose build would otherwise leave a Run entry pointing at a
     /// removed exe (a packaged StartupTask goes with the package anyway; clearing it is harmless).
     /// Packaged, the data goes before the package because removing the package ends this process.
     /// </summary>
-    public IReadOnlyList<UninstallStep> Steps => Route == UninstallRoute.RemovePackage
-        ? [UninstallStep.RemoveAutostart, UninstallStep.DeleteDataNow, UninstallStep.RemovePackage]
-        : FoldersToDelete.Count > 0
-            ? [UninstallStep.RemoveAutostart, UninstallStep.StartDataPurge, UninstallStep.OpenInstalledApps]
-            : [UninstallStep.RemoveAutostart, UninstallStep.OpenInstalledApps];
+    public IReadOnlyList<UninstallStep> Steps(UninstallAnswer answer)
+    {
+        if (answer == UninstallAnswer.Cancel)
+        {
+            return [];
+        }
+
+        UninstallStep[] rest = DataGoesWithPackage
+            ? [UninstallStep.DeleteDataNow, UninstallStep.RemovePackage]
+            : answer == UninstallAnswer.DeleteData && FoldersToDelete.Count > 0
+                ? [UninstallStep.StartDataPurge, UninstallStep.OpenInstalledApps]
+                : [UninstallStep.OpenInstalledApps];
+        return [UninstallStep.OpenSurvey, UninstallStep.Close, UninstallStep.RemoveAutostart, .. rest];
+    }
 
     /// <summary>Windows Settings › Apps › Installed apps.</summary>
     public static readonly Uri InstalledApps = new("ms-settings:appsfeatures");
@@ -85,21 +149,19 @@ public sealed record UninstallPlan(
     /// The plan for this install.
     /// </summary>
     /// <param name="packaged">Whether the process runs with package identity.</param>
-    /// <param name="deleteData">The user ticked "also delete my widgets, settings and accounts" (loose builds; packaged, the data always goes).</param>
     /// <param name="roamingRoot"><c>%APPDATA%</c>.</param>
     /// <param name="localRoot"><c>%LOCALAPPDATA%</c>.</param>
     /// <param name="folderName">The app's folder name in both (<c>AppStateStore.FolderName</c>).</param>
     /// <param name="version">The running version, for the survey.</param>
     public static UninstallPlan Create(
         bool packaged,
-        bool deleteData,
         string? roamingRoot,
         string? localRoot,
         string folderName,
         string? version)
         => new(
             packaged ? UninstallRoute.RemovePackage : UninstallRoute.OpenInstalledApps,
-            deleteData || packaged ? DataFolders(roamingRoot, localRoot, folderName) : [],
+            DataFolders(roamingRoot, localRoot, folderName),
             SurveyUrl(version),
             packaged ? OwnAppPage : InstalledApps);
 

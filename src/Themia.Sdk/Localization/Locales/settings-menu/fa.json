@@ -9,7 +9,5 @@
   "settingsMenu.imported": "وارد شد. تنظیمات قبلی شما با نام {backup} نگه داشته می‌شود.",
   "settingsMenu.resetDone": "بازنشانی شد. تنظیمات قبلی شما با نام {backup} نگه داشته می‌شود.",
   "settingsMenu.purchasing": "در انتظار Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "حذف نصب…",
-  "settingsMenu.uninstallDataGoes": "ویجت‌ها، تنظیمات و حساب‌های شما هم حذف می‌شوند.",
-  "settingsMenu.uninstallDeleteData": "داده‌هایم هم حذف شوند"
+  "settingsMenu.uninstallEllipsis": "حذف نصب…"
 }

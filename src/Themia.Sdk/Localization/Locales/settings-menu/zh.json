@@ -9,7 +9,5 @@
   "settingsMenu.imported": "已导入。之前的设置已保留为 {backup}。",
   "settingsMenu.resetDone": "已重置。之前的设置已保留为 {backup}。",
   "settingsMenu.purchasing": "正在等待 Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "卸载…",
-  "settingsMenu.uninstallDataGoes": "你的小组件、设置和帐户也会被删除。",
-  "settingsMenu.uninstallDeleteData": "同时删除我的数据"
+  "settingsMenu.uninstallEllipsis": "卸载…"
 }

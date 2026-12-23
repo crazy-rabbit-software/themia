@@ -271,22 +271,9 @@ internal static partial class EditBarRender
             // ignore: a render opens no page.
         }
 
-        /// <summary>A Store install, or a loose one (a folder's copy).</summary>
-        public bool Packaged { get; init; }
-
-        public UninstallPlan Uninstall => UninstallPlan.Create(Packaged, deleteData: true, @"C:\Users\Alex\AppData\Roaming", @"C:\Users\Alex\AppData\Local", "Themia", Version);
-
-        public bool DeleteData { get; set; }
-
-        public void SetDeleteData(bool on)
+        public void AskUninstall()
         {
-            DeleteData = on;
-            Page?.Show();
-        }
-
-        public void UninstallNow(bool deleteData)
-        {
-            // ignore: a render never uninstalls ([S-1555]).
+            // ignore: a render never asks to uninstall ([S-1555]).
         }
     }
 }

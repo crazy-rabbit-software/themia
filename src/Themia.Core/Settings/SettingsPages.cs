@@ -108,7 +108,7 @@ public static class SettingsPages
             ]),
             Of(SettingsMenu.OnlineUpdates(host)),
             Of(SettingsMenu.Pro(host)),
-            Of(SettingsMenu.Backup(host), SettingsMenu.Uninstall(host)),
+            Of(SettingsMenu.Backup(host), new SettingsSeparator(SettingsMenu.Keys.Uninstall + "/-"), SettingsMenu.Uninstall(host)),
             Of(SettingsMenu.Versions(host)),
             Of(SettingsMenu.About(host)),
         ]);

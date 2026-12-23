@@ -48,28 +48,20 @@ public sealed partial class SettingsMenuTests
         public void Reset() => Asked.Add("reset");
     }
 
-    /// <summary>An install of the test's own: packaged or loose, and what was opened or uninstalled.</summary>
+    /// <summary>An install of the test's own: what was opened, and how often the uninstall was asked for.</summary>
     private sealed class FakeAbout : IAboutMenuHost
     {
-        public bool Packaged { get; set; }
-
         public string Version => "1.2.3";
 
         public string Runtime => ".NET 10.0.0 · Windows App SDK 1.8";
 
         public List<Uri> Opened { get; } = [];
 
-        public List<bool> Uninstalled { get; } = [];
+        public int AskedUninstall { get; private set; }
 
         public void Open(Uri page) => Opened.Add(page);
 
-        public UninstallPlan Uninstall => UninstallPlan.Create(Packaged, deleteData: true, @"C:\Users\Alex\AppData\Roaming", @"C:\Users\Alex\AppData\Local", "Themia", Version);
-
-        public bool DeleteData { get; set; }
-
-        public void SetDeleteData(bool on) => DeleteData = on;
-
-        public void UninstallNow(bool deleteData) => Uninstalled.Add(deleteData);
+        public void AskUninstall() => AskedUninstall++;
     }
 
     private static string[] KeysOf(SettingsSubmenu submenu) => [.. submenu.Lines.Select(l => l is SettingsSeparator ? "-" : l.Key)];
@@ -389,49 +381,19 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S3582_a_packaged_uninstall_offers_no_choice_and_its_data_goes()
+    public void S20680_uninstall_is_the_data_tabs_last_row_with_one_button_that_only_asks()
     {
         var host = new FakeHost();
-        host.FakeAbout.Packaged = true;
-        var uninstall = At<SettingsSubmenu>(host, SettingsMenu.Keys.Uninstall);
+        var data = SettingsPages.General(host).Sections.Last(s => s.Key.StartsWith(SettingsMenu.Keys.Backup, StringComparison.Ordinal));
 
-        Assert.Equal(["uninstall/now"], KeysOf(uninstall));
+        var row = Assert.IsType<SettingsReading>(data.Lines[^1]);
+        Assert.Equal(("uninstall", "Uninstall Themia"), (row.Key, row.Text));
+        Assert.Equal("Uninstall…", row.Beside?.Text);
+        Assert.Null(row.Beside?.Confirm);
 
-        var now = At<SettingsCommand>(host, "uninstall", "uninstall/now");
-        Assert.Equal(SettingsRowKind.Ask, SettingsRows.KindOf(now));
-        now.Run();
-        Assert.Empty(host.FakeAbout.Uninstalled);
-        var asked = Assert.IsType<SettingsConfirm>(now.Confirm);
-        Assert.True(asked.Danger);
-        Assert.Equal(Str.Shell_Uninstall_Confirm.Text(), asked.Question);
-        Assert.Equal(Str.Shell_Uninstall_Action.Text(), asked.Accept);
-        Assert.Equal(Str.Shell_Uninstall_Package.Text(), asked.Detail);
-
-        asked.Done();
-        Assert.Equal([false], host.FakeAbout.Uninstalled);
-    }
-
-    [Fact]
-    public void S3582_a_loose_uninstall_offers_also_delete_unticked_and_ticked_its_question_names_the_folders()
-    {
-        var host = new FakeHost();
-        var keys = KeysOf(At<SettingsSubmenu>(host, "uninstall"));
-        Assert.Equal(["uninstall/data", "uninstall/now"], keys);
-
-        var data = At<SettingsToggle>(host, "uninstall", "uninstall/data");
-        Assert.False(data.On);
-        Assert.Equal("Also delete my data", data.Text);
-        Assert.Equal(Str.Shell_Uninstall_InstalledApps.Text(), At<SettingsCommand>(host, "uninstall", "uninstall/now").Confirm?.Detail);
-
-        data.Set(true);
-        var asked = Assert.IsType<SettingsConfirm>(At<SettingsCommand>(host, "uninstall", "uninstall/now").Confirm);
-        Assert.Equal(
-            [Str.Shell_Uninstall_InstalledApps.Text(), Str.SettingsMenu_UninstallDataGoes.Text(), @"C:\Users\Alex\AppData\Roaming\Themia", @"C:\Users\Alex\AppData\Local\Themia"],
-            asked.Detail!.Split('\n'));
-        Assert.Empty(host.FakeAbout.Uninstalled);
-
-        asked.Done();
-        Assert.Equal([true], host.FakeAbout.Uninstalled);
+        row.Beside!.Run();
+        Assert.Equal(1, host.FakeAbout.AskedUninstall);
+        Assert.Equal(0, host.Mutations);
     }
 
     [Fact]

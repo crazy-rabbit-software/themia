@@ -10,7 +10,5 @@
   "settingsMenu.imported": "Nastavení importováno. Ta původní jsou uložená jako {backup}.",
   "settingsMenu.resetDone": "Nastavení obnoveno. Ta původní jsou uložená jako {backup}.",
   "settingsMenu.purchasing": "Čeká se na Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Odinstalovat…",
-  "settingsMenu.uninstallDataGoes": "Odstraní se i tvoje widgety, nastavení a účty.",
-  "settingsMenu.uninstallDeleteData": "Odstranit i moje data"
+  "settingsMenu.uninstallEllipsis": "Odinstalovat…"
 }

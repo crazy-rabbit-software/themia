@@ -6,12 +6,12 @@ using Themia.Core.Storage;
 namespace Themia.App.Services;
 
 /// <summary>
-/// [S-1552]..[S-1555] Themia taking itself off the PC, once settings › General › Data › Uninstall Themia ›
-/// Uninstall… has been answered ([S-3582]): the goodbye survey opens (as the original's installer
-/// opened it on an interactive uninstall), Themia closes and saves, and only after that, so the
+/// [S-1552]..[S-1555] [S-20681] Themia taking itself off the PC: settings › General › Data › Uninstall Themia asks in
+/// Windows' one dialog, and only its answer does anything (<see cref="UninstallPlan.Steps"/>): the goodbye survey opens (as
+/// the original's installer opened it on an interactive uninstall), Themia closes and saves, and only after that, so the
 /// final save cannot write the folders back, the data goes (when asked) and the app itself: a
 /// Store/MSIX install removes its own package, a loose build opens Windows' Installed apps for the
-/// user to finish. Nothing is removed or deleted before that answer.
+/// user to finish.
 /// </summary>
 internal static partial class Uninstaller
 {
@@ -26,42 +26,75 @@ internal static partial class Uninstaller
     /// <summary>This process's package full name, read once: null when it runs without package identity.</summary>
     private static readonly Lazy<string?> Package = new(PackageFullName);
 
-    /// <summary>
-    /// [S-1552] [S-1553] What uninstalling would do here, the data folders named as if they went (what
-    /// the menu shows once "Also delete" is ticked; packaged, they always go, [S-1070]).
-    /// </summary>
-    public static UninstallPlan Preview { get; } = UninstallPlan.Create(
-        packaged: Package.Value is not null,
-        deleteData: true,
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        AppStateStore.FolderName,
-        AppInfo.Version);
+    /// <summary>[S-20670] Whether this process runs from a package (the Store's build).</summary>
+    public static bool Packaged => Package.Value is not null;
 
-    /// <summary>[S-1552] Uninstall, the data too where <paramref name="deleteData"/> (packaged: always). Already asked.</summary>
-    public static void Run(AppHost host, bool deleteData)
+    /// <summary>Whether the dialog is up: every display's page has the button, and there is one question. UI thread only.</summary>
+    private static bool _asking;
+
+    /// <summary>
+    /// [S-20681] Ask, over <paramref name="owner"/> (the page's window), and do what is answered. Cancel, a closed dialog and
+    /// one that could not be shown leave everything as it was. An async void: nothing may escape it.
+    /// </summary>
+    public static async void Ask(AppHost host, nint owner)
     {
         ArgumentNullException.ThrowIfNull(host);
+        if (_asking)
+        {
+            return;
+        }
 
-        // [S-1070] Packaged, the data goes with the package whatever was ticked (nothing was offered).
-        var plan = deleteData || Preview.DataGoesWithPackage ? Preview : Preview with { FoldersToDelete = [] };
-        Log.Info(Scope, $"uninstalling ({plan.Route}, delete data: {plan.FoldersToDelete.Count > 0})");
+        _asking = true;
+        try
+        {
+            var plan = UninstallPlan.Create(
+                Packaged,
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                AppStateStore.FolderName,
+                AppInfo.Version);
+            var dialog = plan.Dialog();
+            var pressed = await Interop.TaskDialog.AskAsync(owner, dialog.Title, dialog.Question, dialog.Detail, [.. dialog.Buttons.Select(b => b.Text)]).ConfigureAwait(true);
+            Run(host, plan, pressed is { } at ? dialog.Buttons[at].Answer : UninstallAnswer.Cancel);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, "the uninstall stopped before Themia closed", ex);
+        }
+        finally
+        {
+            _asking = false;
+        }
+    }
 
-        // [S-1554] The survey first, while there is still a process to open it.
-        Open(plan.Survey);
+    /// <summary>The answer's steps: those before the app closes now, the rest once it has closed and saved. None (Cancel): nothing.</summary>
+    private static void Run(AppHost host, UninstallPlan plan, UninstallAnswer answer)
+    {
+        var steps = plan.Steps(answer);
+        if (steps.Count == 0)
+        {
+            return;
+        }
+
+        Log.Info(Scope, $"uninstalling ({plan.Route}, {answer})");
+        if (steps.Contains(UninstallStep.OpenSurvey))
+        {
+            Open(plan.Survey);
+        }
 
         var packageName = Package.Value;
-        host.RequestExit(() => FinishAsync(plan, packageName));
+        UninstallStep[] after = [.. steps.SkipWhile(s => s != UninstallStep.Close).Skip(1)];
+        host.RequestExit(() => FinishAsync(plan, after, packageName));
     }
 
     /// <summary>
-    /// [S-1071] After the app has closed and saved: <see cref="UninstallPlan.Steps"/>, in order —
+    /// [S-1071] After the app has closed and saved: the rest of <see cref="UninstallPlan.Steps"/>, in order —
     /// autostart off, then the data, then the app itself. A failing step is logged and the next one
     /// still runs, except that a failed package removal falls back to the app's page in Settings.
     /// </summary>
-    private static async Task FinishAsync(UninstallPlan plan, string? packageName)
+    private static async Task FinishAsync(UninstallPlan plan, IReadOnlyList<UninstallStep> steps, string? packageName)
     {
-        foreach (var step in plan.Steps)
+        foreach (var step in steps)
         {
             switch (step)
             {

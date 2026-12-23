@@ -10,7 +10,5 @@
   "settingsMenu.imported": "Settings imported. The ones you had are kept as {backup}.",
   "settingsMenu.resetDone": "Settings reset. The ones you had are kept as {backup}.",
   "settingsMenu.purchasing": "Waiting for the Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Uninstall…",
-  "settingsMenu.uninstallDataGoes": "Your widgets, settings and accounts are deleted too.",
-  "settingsMenu.uninstallDeleteData": "Also delete my data"
+  "settingsMenu.uninstallEllipsis": "Uninstall…"
 }

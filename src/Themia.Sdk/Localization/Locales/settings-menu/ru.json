@@ -9,7 +9,5 @@
   "settingsMenu.imported": "Импортировано. Прежние параметры сохранены как {backup}.",
   "settingsMenu.resetDone": "Сброшено. Прежние параметры сохранены как {backup}.",
   "settingsMenu.purchasing": "Ожидание Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Удалить…",
-  "settingsMenu.uninstallDataGoes": "Ваши виджеты, параметры и учетные записи тоже будут удалены.",
-  "settingsMenu.uninstallDeleteData": "Также удалить мои данные"
+  "settingsMenu.uninstallEllipsis": "Удалить…"
 }

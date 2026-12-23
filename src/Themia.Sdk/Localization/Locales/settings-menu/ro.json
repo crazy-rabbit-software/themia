@@ -9,7 +9,5 @@
   "settingsMenu.imported": "Setările au fost importate. Cele vechi sunt păstrate ca {backup}.",
   "settingsMenu.resetDone": "Setările au fost resetate. Cele vechi sunt păstrate ca {backup}.",
   "settingsMenu.purchasing": "Se așteaptă Microsoft Store…",
-  "settingsMenu.uninstallEllipsis": "Dezinstalează…",
-  "settingsMenu.uninstallDataGoes": "Widgeturile, setările și conturile tale se șterg și ele.",
-  "settingsMenu.uninstallDeleteData": "Șterge și datele mele"
+  "settingsMenu.uninstallEllipsis": "Dezinstalează…"
 }
