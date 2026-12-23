@@ -3348,14 +3348,16 @@ without one is held by the kind's own tests.
 
 These are common to every widget; the layout is each widget's own. The reason follows each rule.
 
-- **D1 The theme stays.** Card, colours, fonts, weights, radius, the lists' title bar and row heights, a fence's cells, the 10
-  DIP grid and the spacing between items and between widgets are as they are. No new colour, font, shadow, gradient, border or
-  card shape. *Why: the owner likes the look; only the inside was wrong (WR-170).*
+- **D1 The theme stays.** Card, colours, fonts, weights, radius, the lists' title bar and their three item heights (30, 40 and
+  60), a fence's cells, the 10 DIP grid and the spacing between items and between widgets are as they are. No new colour, font,
+  shadow, gradient, border or card shape. *Why: the owner likes the look; only the inside was wrong (WR-170).*
 - **D2 Type stands on steps and never scales with the card.** Caption 12, Body 14 (Strong at 600), Title 20, Big 28, Big 40. A
   card uses at most three steps, four above 400 x 300. A figure is Body Strong in a line, Title or Big 28 in a block, Big 40 at
   most. Only a face read from across the room (a clock, a date page, a running timer, the user's own Text, Quote, Header, Icon)
-  uses the Hero steps (68, 96, 136, 192), and then a step chosen by the box, never a free scale. *Why: neighbouring cards then
-  share their sizes.*
+  uses the Hero steps (68, 96, 136, 192), and then a step chosen by the box, never a free scale. Caption is the least step for
+  words at a card's natural size and above. In a box too small for Caption a least form may go down to 9 as the box shrinks
+  ([S-21181]), so that a very small card still says its figure; nothing is drawn under 9, and nothing between the steps above
+  12. *Why: neighbouring cards then share their sizes.*
 - **D3 An icon is never a filler and never the part that grows.** A glyph stands only as a button; as a state (warning,
   charging, muted, stale); as the thing itself (a file's or an app's icon, a person's picture or initials, a stock's logo, the
   sky, the moon's phase); or alone in the very smallest boxes of a kind that has no figure. Never a kind's glyph beside its own
@@ -3366,9 +3368,10 @@ These are common to every widget; the layout is each widget's own. The reason fo
   that never changes, or means nothing alone, is never a headline. *Why: a bare "3.41 GHz" answers nobody's question.*
 - **D5 A larger card adds, it never inflates.** A kind has an ordered ladder of facts; a larger box takes the next: a context
   fact, a trend, a scale on the graph, a longer history, a few causes, more rows. Nothing a smaller box shows is missing in a
-  larger one. When the ladder is used up the graph or the list takes the room, up to its own limit; what is left stays empty at
-  the foot or the right. Type and icons never grow to fill it. *Why: the same two facts drawn larger are no reason for a larger
-  card.*
+  larger one. A larger box is filled with facts first, everything the kind knows that is worth saying, then by the graph or the
+  list up to its own limit: "try to minimize empty spaces as well when they are big" (WR-158). Only what is left after that
+  stays empty, at the foot: "worst case you have empty space which is fine" (WR-153). It is never filled by scaling type, icons
+  or pictures. *Why: the same two facts drawn larger are no reason for a larger card.*
 - **D6 One frame.** Content starts one inset from the card's edges (12, less in small boxes by [S-20603]), on the left edge of
   the title bar's text. Left equals right, in every card and every item. In a row the name stands left and the figure right, in
   digits of one width. A graph runs edge to edge at the foot. Alignment does not flip between sizes. *Why: unequal sides look
@@ -3376,20 +3379,22 @@ These are common to every widget; the layout is each widget's own. The reason fo
 - **D7 The title bar is the lists' own.** The lists keep it; the system meters have it (WR-172); another kind takes it where it
   is a panel of several facts; a single small fact has none. The body never repeats the name, with the bar shown or hidden.
   *Why: a name is said once.*
-- **D8 Colour means something.** Accent: pressable, on, selected, the user's own mark. Green and red: gain and loss, fine and
-  broken. Amber: needs a look. Everything else stands in the text levels. A full accent fill is only on a control that is on. A
-  healthy level of a meter or a one-fact card takes no colour. *Why: one bright blue for everything says nothing.*
+- **D8 Colour means something.** Accent: pressable, on, selected, the user's own mark, and the data itself: a graph's measured
+  line and a level's fill. Green stands only where a thing is judged good against bad by its sign (a rising price and its
+  graph), never for "fine" on a meter. Red: loss and broken. Amber: needs a look. Everything else stands in the text levels. A
+  full accent fill is only on a control that is on. A healthy reading takes no other colour than the accent of its line or fill.
+  *Why: one bright blue for everything says nothing.*
 - **D9 A small box says one useful thing, with its subject.** 20 x 20: the short figure or the state. 40 x 20: figure and unit.
   From about 80 x 20: name and figure. Never a lone glyph where a figure fits, never an ellipsis alone. *Why: "useful
   information even when they are very very small" (WR-158).*
 - **D10 A style exists only where it shows something different.** Sizes of one design are no styles (20.8). *Why: WR-173.*
-- **D11 A list keeps its look and gains inside the item.** Title bar, row heights and spacing stay; an item says more facts, on
-  two or three lines or in columns, with equal sides and a bounded picture, and has only the buttons it needs (20.10). *Why:
-  WR-174.*
+- **D11 A list keeps its look and gains inside the item.** Title bar, the item heights 30, 40 and 60 and the spacing stay; an
+  item says more facts, on two or three lines or in columns, with equal sides and a bounded picture, and has only the buttons it
+  needs (20.10). *Why: WR-174.*
 - **D12 Purpose first.** A widget answers one question at a glance, its SPEC names the question, and the first thing the eye
   reads is the answer. *Why: what does not help the answer is a filler.*
 - **D13 At home on the grid.** A natural size is whole cells and looks right beside a fence and a list of the same width: 300 is
-  the common width, rows are 30 and 60 high. *Why: widgets are seen together, never alone.*
+  the common width, items are 30, 40 or 60 high. *Why: widgets are seen together, never alone.*
 - **D14 Real data.** A design uses facts the module already reads. One that needs new plumbing is left out until it is there,
   and the card stands without it. *Why: a place kept for a fact that never comes is an empty place.*
 - **D15 Words.** Short, plain, sentence case, numbers with units, times relative where that is what the user wants ("in 12m");
@@ -3417,9 +3422,10 @@ These are common to every widget; the layout is each widget's own. The reason fo
 
 ### 20.4 Where content stands
 
-- **Lines of words start at the top inset; the bare room is at the foot**, never in the middle of a card.
-- **A single object is centred**: a dial, a clock's digits, a calendar page, a picture, a gauge. So is a least form of one word
-  or one line.
+- **From two lines of words on, content starts at the top inset; the bare room is at the foot**, never in the middle of a card.
+- **A single object is centred**: a dial, a clock's digits, a calendar page, a picture, a gauge. So is a least form, which is
+  one object: one figure or word, or one figure with a single line under or over it (the press face under 100 wide, a timer's
+  least form, the one-fact card's low forms).
 - **What follows, follows at the gap.** A control row, a slider, a progress line, a strip or a block stands at the family's gap
   under what it belongs to, at every size. It is never pinned to the foot with bare room over it; a line at the foot is for
   forms whose content reaches the foot.
@@ -3627,13 +3633,13 @@ its own. No title bar and no glyph before the name at any size: the first line n
 
 | Box | What stands there |
 |---|---|
-| under 30 wide, or under 60 wide and 40 high | the shortest figure |
-| under 60 wide, from 40 high | the tag over the figure |
-| under 50 high | one line: tag or name and figure; from 260 wide the context between them |
+| under 30 wide, or under 60 wide and 40 high | the shortest figure, centred |
+| under 60 wide, from 40 high | the tag over the figure, centred as one |
+| under 50 high | one line, centred in the height: tag or name and figure; from 260 wide the context between them |
 | 60 to 99 wide | tag, figure, up to five short lines of context; under 90 high a small picture stands instead of the context |
-| 100 to 259 wide, under 88 high | the name; under it the figure and what context fits |
+| 100 to 259 wide, under 88 high | the name; under it the figure and what context fits; the two lines centred in the height as one |
 | 100 to 259 wide, from 88 high | name, figure, up to three lines of context, a bare picture or graph at the foot; the ladder from 160 high |
-| from 260 wide, 50 to 129 high | the head of 60; from 88 high the ladder under it |
+| from 260 wide, 50 to 129 high | the head of 60, under 88 high centred in the height as one; from 88 high at the top, the ladder under it |
 | from 260 wide, from 130 high | the larger head, the ladder under it |
 
 - **The ladder** adds the kind's picture, its partner facts as rows of 30, its causes, the one graph. Its own graph on a card
