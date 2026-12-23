@@ -18,7 +18,7 @@ public sealed partial class AnswerFace : PlacedPanel
 {
     private readonly TextRuler _ruler = new();
     private readonly List<TextBlock> _words = [];
-    private readonly List<FactRowsView> _facts = [];
+    private readonly List<(FactRowsView Rows, List<Border> Leads)> _facts = [];
     private readonly Border _picture = new();
     private readonly Border _mark = new();
     private readonly Border _graph = new();
@@ -37,6 +37,9 @@ public sealed partial class AnswerFace : PlacedPanel
 
     /// <summary>The small graph at a tile's foot, in its box.</summary>
     public Func<double, double, FrameworkElement>? TileFoot { get; set; }
+
+    /// <summary>The 16 mark before a fact's name, for a row that has one (<see cref="FactRow.Led"/>: a coming phase's disc): a new element each time it is asked.</summary>
+    public Func<FactRow, FrameworkElement?>? Lead { get; set; }
 
     /// <summary>What it draws now; null before the first.</summary>
     public AnswerPlan? Plan { get; private set; }
@@ -85,9 +88,15 @@ public sealed partial class AnswerFace : PlacedPanel
                     Put(text, box);
                     break;
                 case AnswerPart.Facts:
-                    var rows = At(_facts, facts++, () => new FactRowsView());
+                    var (rows, leads) = At(_facts, facts++, () => (new FactRowsView(), []));
                     rows.Bare = _box.Bare;
-                    rows.Show(piece.Facts);
+                    for (var i = 0; i < piece.Facts.Count; i++)
+                    {
+                        At(leads, i, () => new Border()).Child = piece.Facts[i].Led ? Lead?.Invoke(piece.Facts[i]) : null;
+                    }
+
+                    // The rows ask again in every pass and keep what they were given: each has one holder, only its mark is another.
+                    rows.Show(piece.Facts, Lead is null ? null : i => leads[i]);
                     Put(rows, box);
                     break;
                 case AnswerPart.Picture:
