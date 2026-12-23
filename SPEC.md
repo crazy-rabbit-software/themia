@@ -17163,7 +17163,7 @@ view (current bluetooth))". The device items below became the item base; their r
   size at most; a wider card never writes smaller than a narrower one of its height. A card 1.6 times as tall as wide stands
   the item up (at most half the card under Graph below), and so does one a little too narrow for a row that says as much; every other
   card keeps the row, so a card growing in its shape never turns it twice. The same in Graph below and Graph behind. Its box
-  stands on whole device pixels. Tests `GraphFormsTests.S20743_`.
+  is laid in steps of 4, whole device pixels at every screen scale (an item fitted to a box the layout rounds never settles). Tests `GraphFormsTests.S20743_`.
 - **[S-20741]** **An item's columns are slim** (owner, 2026-12-22: "the bars are way to wide"; `ItemGraphs.Model`): never wider than 8 on any card
   (`ItemGraphs.ColumnMost`), so a week's seven days or two hours' eight quarters are no slabs; their slots are 4 at least, twice a line's, more
   neighbours folded into one where the plot is narrower, so a gap stays between two and a tall narrow plot is no block. They

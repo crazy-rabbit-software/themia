@@ -164,8 +164,7 @@ Needs a live pass: the widget against the real service (1 and 14 days), offline 
 - **[S-20799]** **Its headline** (root [S-20793]) is today's high under its sky, in every style but the curve, which has its own small forms;
   the curve asks for 96 by 84 under a head (root [S-20791]) and has the whole card below that. Its grid's, columns' and table's days
   stand whole (root [S-20795]).
-- **[S-20748]** **The days before the title bar, and a column of days** (`ForecastCurve.Heads`, `ForecastCurveForm.Column`): the title bar stands
-  over the curve only where what is left under it is still a curve, so 300 x 100 shows five days as 240 x 120 shows four; a
-  rolled up card is its bar. A card too narrow for two days beside each other stacks them, each its name over its high, as
-  many as its height holds at 36 (three at least), sharing it. Today alone gives up its low before its high loses the degree
-  sign. Tests `ForecastCurveTests.S20748_`.
+- **[S-20748]** **The days before the title bar, and a column of days** (`ForecastCurve.Room`, `ForecastCurveForm.Column`): the title bar gives
+  way (root [S-20791]) where what is left under it is no curve, so 300 x 100 shows five days as 240 x 120 shows four. A card too narrow for two days beside each other stacks them, each its name over its high, as
+  many as its height holds at 40 (a gap between two, three at least), sharing it. Today alone gives up its low before its high loses the degree
+  sign. In a tall card the lines rise no higher than the card is wide, the wash running on to its foot. Tests `ForecastCurveTests.S20748_`.

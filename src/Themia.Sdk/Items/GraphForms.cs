@@ -69,7 +69,7 @@ public static class GraphForms
     public const double RowWidest = RowLine + FamilySpace.GlyphGap + RowForms.NameMost + FamilySpace.ColumnGap + ValueWidest;
 
     /// <summary>[S-20743] A lone item stood up, whole (its lead, value, bar, name and second line), and the width its texts keep.</summary>
-    public const double StackLine = 138, StackWidest = RowForms.NameStack;
+    public const double StackLine = 138, StackWidest = 144;
 
     private const double ValueWidest = 98;
 
@@ -82,7 +82,7 @@ public static class GraphForms
             // On the smallest cards a line behind the figure is noise; a strip or a column has room for it past the figure.
             var room = (height >= PlotLeast && width >= BehindLeastWide) || height >= UnderLeast || width >= BesideLeast(item);
             return room
-                ? new GraphFit(GraphForm.Behind, new GraphBox(0, 0, width, Head(item, width, height, height, 0)), card)
+                ? new GraphFit(GraphForm.Behind, new GraphBox(0, 0, width, Math.Min(height, Whole(Head(item, width, height, height, 0)))), card)
                 : new GraphFit(GraphForm.Alone, card, default);
         }
 
@@ -94,15 +94,27 @@ public static class GraphForms
 
         if (!tall)
         {
-            return new GraphFit(GraphForm.Alone, card, default);
+            // No taller than the item is in the first card with a plot, where it would say more: the plot costs it no part then.
+            var kept = height > ItemLeast && Says(item, width, height) > Says(item, width, ItemLeast) ? new GraphBox(0, Down((height - ItemLeast) / 2), width, ItemLeast) : card;
+            return new GraphFit(GraphForm.Alone, kept, default);
         }
 
-        var over = Tall(item, width, Head(item, width, height, Math.Max(ItemLeast, height / 2), PlotLeast));
+        var over = Whole(Tall(item, width, Head(item, width, height, Math.Max(ItemLeast, Down(height / 2)), PlotLeast)));
+        // Rounded up it may not take the plot's least.
+        over = Math.Min(over, Down(height - PlotLeast));
         return new GraphFit(GraphForm.Under, new GraphBox(0, 0, width, over), new GraphBox(0, over, width, height - over));
     }
 
-    /// <summary>The width from which a plot stands beside <paramref name="item"/>: its row whole at the natural size, and the least plot.</summary>
-    public static double BesideLeast(RowParts item) => (RowForms.Need(item, RowForm.Full)?.Width ?? 0) + (2 * FamilySpace.Inset) + PlotLeastWide;
+    /// <summary>What an item beside its plot takes of a wide card at most.</summary>
+    private const double BesideShare = 0.6;
+
+    /// <summary>What a name asks for beside a plot: a longer one is cut there, so the plot keeps its share of the card.</summary>
+    private const double NameBeside = RowForms.NameMost - Cell;
+
+    /// <summary>The width from which a plot stands beside <paramref name="item"/>: its row whole at the natural size, a long name as far as <see cref="NameBeside"/>, and the least plot.</summary>
+    public static double BesideLeast(RowParts item)
+        => (RowForms.Need(item with { Title = Math.Min(item.Title, NameBeside), Subtitle = Math.Min(item.Subtitle, NameBeside) }, RowForm.Full)?.Width ?? 0)
+            + (2 * FamilySpace.Inset) + PlotLeastWide;
 
     /// <summary>[S-20743] How far a row grows in a card of that size, 1 to <see cref="ItemMost"/>: the box's word alone.</summary>
     public static double RowScale(double width, double height)
@@ -122,21 +134,41 @@ public static class GraphForms
         var row = Math.Min(RowHeight(RowScale(width, height)), Math.Max(ItemLeast, height - plot));
         row = Math.Min(row, height);
         var stood = Math.Floor(Math.Min(most, (StackLine * Math.Clamp((width - (2 * FamilySpace.Inset)) / StackWidest, 1, ItemMost)) + (2 * FamilySpace.Inset)));
+        stood = stood > row ? Best(item, width, Down(stood)) : stood;
         return stood > row && (height >= Upright * width || Says(item, width, stood) > Says(item, width, row)) ? stood : row;
     }
 
+    /// <summary>
+    /// The height up to <paramref name="most"/> at which an item stood up says most. A little more height may draw its value larger in place of a part
+    /// (<see cref="RowForms"/>, [S-20613]): over a plot the part stays.
+    /// </summary>
+    private static double Best(RowParts item, double width, double most)
+    {
+        var said = Says(item, width, most);
+        for (var less = most - Pixels; said < WholeDetail && less >= ItemLeast; less -= Pixels)
+        {
+            if (Says(item, width, less) > said)
+            {
+                return less;
+            }
+        }
+
+        return most;
+    }
+
     private static int Says(RowParts item, double width, double height)
-        => RowForms.Need(item, RowForms.Fit(item, width, height).Form)?.Detail ?? 0;
+        => RowForms.Fit(item, width, height).Need.Detail;
 
     /// <summary>The row at the start, in the card's middle, and the plot from where it ends: about half the card, never less than its whole row.</summary>
     private static GraphFit Beside(RowParts item, double width, double height)
     {
         var half = Math.Max(width / 2, BesideLeast(item) - PlotLeastWide);
         var scale = Math.Clamp(Math.Max(RowScale(width, height), Across(half)), 1, ItemMost);
-        var tall = Math.Min(height, RowHeight(Math.Min(scale, Math.Max(1, (height - (2 * FamilySpace.Inset)) / RowLine))));
+        var tall = Math.Min(height, Whole(RowHeight(Math.Min(scale, Math.Max(1, (height - (2 * FamilySpace.Inset)) / RowLine)))));
         var most = Math.Min(width - PlotLeastWide, Math.Max(half, (RowWidest * scale) + (2 * FamilySpace.Inset)));
-        var wide = Wide(item, most, tall);
-        return new GraphFit(GraphForm.Beside, new GraphBox(0, Math.Floor((height - tall) / 2), wide, tall), new GraphBox(wide, 0, width - wide, height));
+        most = Math.Min(most, Down(Math.Max(width * BesideShare, BesideLeast(item) - PlotLeastWide)));
+        var wide = Whole(Wide(item, most, tall));
+        return new GraphFit(GraphForm.Beside, new GraphBox(0, Down((height - tall) / 2), wide, tall), new GraphBox(wide, 0, width - wide, height));
     }
 
     /// <summary>What an item stood up fills of <paramref name="most"/>: what its width leaves over is the plot's. A row keeps its box.</summary>
@@ -148,19 +180,42 @@ public static class GraphForms
             return most;
         }
 
-        var used = Math.Ceiling((RowForms.Need(item, fit.Form) is { } need ? need.Height * fit.Scale : most) + (2 * fit.Inset.Y));
+        var used = Math.Ceiling((fit.Need.Height * fit.Scale) + (2 * fit.Inset.Y));
         return used < most && RowForms.Fit(item, width, used).Form == fit.Form ? used : most;
     }
+
+    /// <summary>What a form that leaves nothing out says (<see cref="FormNeed.Detail"/>).</summary>
+    private const int WholeDetail = 14;
 
     /// <summary>The width the item fills of <paramref name="most"/>, in whole cells: what its height leaves over is the plot's.</summary>
     private static double Wide(RowParts item, double most, double height)
     {
         var fit = RowForms.Fit(item, most, height);
-        var used = (RowForms.Need(item, fit.Form) is { } need ? need.Width * fit.Scale : most) + (2 * fit.Inset.X);
+        var used = (fit.Need.Width * fit.Scale) + (2 * fit.Inset.X);
         used = Math.Ceiling(used / Cell) * Cell;
-        return used < most && RowForms.Fit(item, used, height).Form == fit.Form ? used : most;
+        for (; used < most; used += Cell)
+        {
+            // A row grows with its card's width too ([S-20613]): no narrower than keeps its size.
+            var narrow = RowForms.Fit(item, used, height);
+            if (narrow.Form == fit.Form && narrow.Scale >= fit.Scale - 0.001)
+            {
+                return used;
+            }
+        }
+
+        return most;
     }
 
     /// <summary>Whole cells, so a digit more in its second line does not move the plot's edge.</summary>
-    private const double Cell = 10;
+    private const double Cell = 12;
+
+    /// <summary>
+    /// [S-20743] The item's box in steps of 4 DIPs: whole device pixels at every screen scale of Windows (125, 150, 175 %). An item
+    /// fitted to a box the layout rounds takes a new scale at each pass and never settles.
+    /// </summary>
+    private const double Pixels = FamilySpace.S1;
+
+    private static double Down(double length) => Math.Floor((length + LayoutMath.Tolerance) / Pixels) * Pixels;
+
+    private static double Whole(double length) => Math.Ceiling((length - LayoutMath.Tolerance) / Pixels) * Pixels;
 }

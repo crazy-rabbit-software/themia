@@ -95,8 +95,8 @@ public static class ForecastCurve
     /// <summary>[S-20748] The fewest days a column stacks; with room for fewer it shows today and its sky.</summary>
     public const int LeastStacked = 3;
 
-    /// <summary>[S-20748] A stacked day at its natural size: its name's line and its high's.</summary>
-    public static double StackedDay => FamilyType.Caption.LineHeight + FamilyType.Body.LineHeight;
+    /// <summary>[S-20748] A stacked day at its natural size: its name's line, its high's and the gap to the next day.</summary>
+    public static double StackedDay => FamilyType.Caption.LineHeight + FamilyType.Body.LineHeight + FamilySpace.S1;
 
     /// <summary>[S-20748] What a column of stacked days keeps over the first and under the last.</summary>
     public const double StackedPad = FamilySpace.S2;
@@ -160,7 +160,10 @@ public static class ForecastCurve
 
         var icon = form != ForecastCurveForm.Line;
         var rain = form == ForecastCurveForm.Full;
-        return new ForecastCurvePlan(form, days, area.Width / days, icon, form <= ForecastCurveForm.Temperatures, rain, height - Parts(rain, icon));
+
+        // [S-20748] The lines rise no higher than the card is wide: in a tall card the highs and the lows stay one picture, the wash runs on to the foot.
+        var chart = Math.Min(height - Parts(rain, icon), Math.Max(ChartStart, area.Width + Figures));
+        return new ForecastCurvePlan(form, days, area.Width / days, icon, form <= ForecastCurveForm.Temperatures, rain, chart);
     }
 
     /// <summary>
