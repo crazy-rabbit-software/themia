@@ -32,7 +32,7 @@ namespace Themia.App.Shell.Gallery;
 /// <c>displays.txt</c> (PASS or FAIL per check) and <c>display-left.png</c> / <c>display-right.png</c> (the first view,
 /// the dragged widgets over the taskbars) and <c>display-left-work.png</c> / <c>display-right-work.png</c> (the second),
 /// each taskbar's strip tinted. [S-20891] [S-20895] At the end a view laid on the left display is shown on a coarser and on a
-/// finer one: showing stores nothing, every card there on that display's grid lines, a widget dragged there lands exactly where it was
+/// finer one: showing stores nothing, every card there on that display's grid lines, a widget dragged there lands where it was
 /// dropped with nothing else moved there, one undo takes it back, and a display gone stores nothing
 /// (<c>display-coarser.png</c>, <c>display-finer.png</c>). Nothing reaches the real displays or the user's state.
 /// </summary>
@@ -313,11 +313,14 @@ internal static class DisplaysCheck
         await stand.ReadyAsync("the view of other sizes").ConfigureAwait(true);
         host.SettleSurfaces();
 
+        Arrangement Design() => host.State.FindView(view.Id)!.Design;
         string Stored()
         {
-            var design = host.State.FindView(view.Id)!.Design;
+            var design = Design();
             return $"{design.Grid} {design.Area}: {string.Join("; ", design.Widgets.Select(w => $"{w.Id} {GridBoxes.Cells(w.Rect, design.Grid)}"))}";
         }
+
+        string Others(string id) => $"{Design().Grid} {Design().Area}: {string.Join("; ", Design().Widgets.Where(w => w.Id != id).Select(w => $"{w.Id} {w.Rect}"))}";
 
         foreach (var (name, width, height) in new[] { ("coarser", 1366, 768), ("finer", 1920, 1080) })
         {
@@ -340,11 +343,20 @@ internal static class DisplaysCheck
             var moved = Shown().Widgets[^1];
             var (cells, _) = GridBoxes.Cells(moved.Rect, Shown().Grid);
             var to = Shown().Grid.Frac(cells with { X = Shown().Grid.Cols - cells.W - 3, Y = cells.Y - 9 });
+            var kept = Others(moved.Id);
             host.Land(surface, [new Landing(moved.Id, to)], UndoAction.Move);
             host.SettleSurfaces();
             await stand.ReadyAsync($"a widget moved on the {name} display").ConfigureAwait(true);
-            check(Shown().Find(moved.Id)!.Rect == to, $"  {name}: the widget stands exactly where it was dropped");
+            // [S-20900] On a coarser display the nearest place a design box shows; on a finer one the very drop.
+            var (stands, dropped) = (GridBoxes.Cells(Shown().Find(moved.Id)!.Rect, Shown().Grid).Box, GridBoxes.Cells(to, Shown().Grid).Box);
+            var most = name == "coarser" ? 1 : 0;
+            check(Math.Abs(stands.X - dropped.X) <= most && Math.Abs(stands.Y - dropped.Y) <= most, $"  {name}: the widget stands where it was dropped, {most} cell(s) off at the most ({stands.X}, {stands.Y} for {dropped.X}, {dropped.Y})");
             check(Shown().Widgets.All(w => w.Id == moved.Id || w.Rect == before[w.Id]), $"  {name}: nothing else moved there");
+            if (name == "coarser")
+            {
+                check(Others(moved.Id) == kept, $"  {name}: no other widget's stored box changed, the grid the same");
+            }
+
             check(Stored() != stored, $"  {name}: the move is stored, on {host.State.FindView(view.Id)!.Design.Grid}");
             OnLines(name + ", edited", surface, Shown(), check);
             OnLines("left, following", left, host.ShownArrangement(host.State.FindView(view.Id)!, left.Surface), check);

@@ -8183,16 +8183,21 @@ a screen it should be tried so that the grid still aligns with all the widgets."
 - **[S-20894]** **A screen too small for it all**: the least sizes win over the gaps, and then over the order: a widget keeps its least size inside
   the screen and may lie over another, rather than leave the screen. An icon with no room where it would stand takes the nearest free cells
   in reading order; with none free it stays, inside the screen, over what is there. Tests `ArrangementScaleTests.S20894_`.
-- **[S-20895]** **An edit lands on the screen it is made on, exactly, and moves nothing else there** (`ArrangementScaling.WriteBack`). A change
+- **[S-20895]** **An edit made on any screen goes into the one arrangement, in the same step** (`ArrangementScaling.WriteBack`). A change
   works on the view as the display shows it (`AppHost.EditArrangement`, `ScaledArrangements.Open`; a change that names no display on the
-  design, or on what the first display shows where none is of its grid) and goes into the one arrangement in the same step. On an axis on
-  which that screen has at least the design's cells the design takes that screen's grid and the boxes shown: nothing is lost
-  ([S-20893]). On a coarser axis the design keeps its finer grid and every line the change left alone; a line it moved takes the design
-  line of what it meets there now, else its scaled place; what that shows there is checked and corrected, and where no design on the
-  finer grid shows the edit exactly, the design moves to that screen's grid whole, its finer places given up. So the design's grid is the finest it was edited on, but
-  for that last case. The other displays follow at once and may shift by a cell. A write that moves a
-  scaled arrangement without asking for it is taken back and logged in a Debug build (`AppHost.GuardScaled`). Tests `ScaledArrangementsTests.S20895_`
-  (1,200 random arrangements, displays and edits).
+  design, or on what the first display shows where none is of its grid). On a screen at least as fine as the design, across and down, the
+  design takes that screen's grid and the boxes shown: the edit lands exactly, nothing else moves, nothing is lost ([S-20893]). On any other
+  screen [S-20900] holds. So the design's grid is the finest it was edited on, and never becomes a coarser one. The other displays follow at
+  once and may shift by a cell. A write that moves a scaled arrangement without asking for it is taken back and logged in a Debug build
+  (`AppHost.GuardScaled`). Tests `ScaledArrangementsTests.S20895_`.
+- **[S-20900]** **An edit on a coarser screen changes the design box of the edited widget and nothing else.** The design keeps its grid and
+  the box of every widget the change left alone, bit for bit: the places a small screen forces are never taken as the design. The edited widget gets
+  the design box whose place on that screen is nearest to the drop (`ArrangementScaling.Nearest`: it begins at the lines it meets there,
+  beside the icons it stands by, or at its scaled place, is put right by what it misses, and tries the boxes round the nearest; one that came over
+  another widget in the design alone weighs against it), and settles there: the drop itself or a cell beside it, except on a desk full of icons,
+  where it may be a few. Moved whole it keeps its design size. Another widget may shift there by a cell, for the lines between are
+  shared. (Until 2026-12-23 the design took the coarser screen's grid where no design box showed the drop exactly: a nudge on a laptop
+  rearranged the main display.) Test `ScaledArrangementsTests.S20900_` (random desks, up to 33 icons).
 - **[S-20896]** **A scaled arrangement is held and never stored** (`ScaledArrangements`): one a view and grid, so displays of one size share it; it follows its
   design in place after every change (a card keeps its placement, `WidgetLiveness.Reconcile`, `WidgetCard.Rebind`) and goes when no display
   shows it. **A display that changes size, scale or resolution, comes or goes writes nothing.** A taskbar or dock that hides and comes back moves
@@ -8205,7 +8210,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   displays of seven sizes show them: the real cards with the grid over them, and a sheet a view with every display beside the design,
   each box named with its cells, a kept seam green, a lost one red, what is off its cells, outside or over another outlined red; it fails
   where showing stored anything. `--check displays` shows a view on a coarser and a finer stand-in display: nothing stored, every card
-  painted on its display's grid lines, a widget dropped there exactly where it was let go with nothing else moved, one undo, the
+  painted on its display's grid lines, a widget dropped there where it was let go with nothing else moved (on the coarser within a cell, no other stored box changed), one undo, the
   display gone with nothing stored.
 - **[S-20899]** **Nothing of the layouts per screen size is left**: `OneArrangementGuardTests.S20899_` fails on the names of its types, commands and strings.
 - **[S-19600]** **A view owns its widgets; its arrangement holds their boxes.** Which widgets a view has, each one's config and its own look

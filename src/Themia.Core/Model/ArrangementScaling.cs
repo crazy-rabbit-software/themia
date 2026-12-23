@@ -19,8 +19,11 @@ public readonly record struct ScaleTarget(ScaleScreen Screen, double Scale);
 /// </summary>
 public static class ArrangementScaling
 {
-    /// <summary>[S-20895] How often a design's lines are corrected by what they miss there before the design moves to that screen's grid.</summary>
-    private const int MostCorrections = 4;
+    /// <summary>[S-20900] How often an edited widget's design lines are put right by what they miss there.</summary>
+    private const int MostCorrections = 3;
+
+    /// <summary>[S-20900] How many design boxes an edit tries at the most.</summary>
+    private const int MostTries = 24;
 
     /// <summary>
     /// [S-20891] Lay <paramref name="target"/> as <paramref name="design"/> stands on <paramref name="on"/>: a placement of every
@@ -76,14 +79,12 @@ public static class ArrangementScaling
     }
 
     /// <summary>
-    /// [S-20895] What a change made of <paramref name="shown"/> (the view as <paramref name="on"/> shows it, whose boxes were
-    /// <paramref name="before"/>, by widget) written into the view's design, so that it shows there exactly as the change left
-    /// it: nothing the user did not move stands elsewhere. On an axis on which that screen has at least the design's cells the
-    /// design moves to that screen's grid, its boxes the shown ones: nothing is lost, for growing and shrinking back is the
-    /// identity ([S-20893]). On a coarser axis the design keeps its grid and every line the change left alone; a line it moved
-    /// goes to the design line of what it meets there now, else to its scaled place. What that shows is looked at each time and
-    /// corrected; where no design on the finer grid shows it exactly, the design moves to that screen's grid whole. Returns
-    /// which of these it was.
+    /// [S-20895] [S-20900] What a change made of <paramref name="shown"/> (the view as <paramref name="on"/> shows it, whose boxes were
+    /// <paramref name="before"/>, by widget) written into the view's design. On a screen at least as fine as the design's, across
+    /// and down, the design moves to that screen's grid, its boxes the shown ones: nothing is lost, for growing and shrinking
+    /// back is the identity ([S-20893]). On any other the design keeps its grid and every box the change left alone, whatever
+    /// that screen forced them to: only the widgets the change moved, sized or placed get a design box, the one whose place there
+    /// is nearest to where they were left (<see cref="Nearest"/>). Returns which of these it was.
     /// </summary>
     public static WrittenBack WriteBack(Arrangement shown, IReadOnlyDictionary<ViewWidget, FracRect> before, ScaleTarget on)
     {
@@ -95,74 +96,192 @@ public static class ArrangementScaling
             throw new ArgumentException("a design has nothing to be written back into itself", nameof(shown));
         }
 
-        var probe = new Arrangement(shown.View);
-        if (Shows(design, shown, probe, on))
-        {
-            return WrittenBack.Nothing;
-        }
-
         // Nothing stood on the design yet: it is made here.
-        var (finerX, finerY) = (on.Screen.Grid.Cols >= design.Grid.Cols, on.Screen.Grid.Rows >= design.Grid.Rows);
-        if ((finerX && finerY) || before.Count == 0)
+        var there = on.Screen;
+        if (before.Count == 0 || (there.Grid.Cols >= design.Grid.Cols && there.Grid.Rows >= design.Grid.Rows && there.Area.Cols >= design.Area.Cols && there.Area.Rows >= design.Area.Rows))
         {
+            if (Shows(design, shown, new Arrangement(shown.View), on))
+            {
+                return WrittenBack.Nothing;
+            }
+
             Take(design, shown, on);
             return WrittenBack.OnThatGrid;
         }
 
-        var made = new Arrangement(shown.View);
-        made.MadeOn(
-            new GridSpace(finerX ? on.Screen.Grid.Cols : design.Grid.Cols, finerY ? on.Screen.Grid.Rows : design.Grid.Rows),
-            new GridSpace(finerX ? on.Screen.Area.Cols : design.Area.Cols, finerY ? on.Screen.Area.Rows : design.Area.Rows));
-
-        var had = design.Widgets.ToDictionary(w => w.Widget, w => GridBoxes.Cells(w.Rect, design.Grid).Box, (IEqualityComparer<ViewWidget>)ReferenceEqualityComparer.Instance);
-        var now = shown.Widgets.Select(w => GridBoxes.Cells(w.Rect, shown.Grid).Box).ToArray();
-        CellBox? Was(int i) => before.TryGetValue(shown.Widgets[i].Widget, out var rect) ? GridBoxes.Cells(rect, shown.Grid).Box : null;
-        CellBox? Had(int i) => had.TryGetValue(shown.Widgets[i].Widget, out var box) && before.ContainsKey(shown.Widgets[i].Widget) ? box : null;
-        var across = finerX
-            ? [.. now.Select(b => (b.X, b.Right))]
-            : Lines([.. now.Select((b, i) => new Edited(b.X, b.Right, b.Y, b.Bottom, Was(i) is { } w ? (w.X, w.Right) : null, Had(i) is { } h ? (h.X, h.Right) : null))], on.Screen.Area.Cols, design.Area.Cols);
-        var down = finerY
-            ? [.. now.Select(b => (b.Y, b.Bottom))]
-            : Lines([.. now.Select((b, i) => new Edited(b.Y, b.Bottom, b.X, b.Right, Was(i) is { } w ? (w.Y, w.Bottom) : null, Had(i) is { } h ? (h.Y, h.Bottom) : null))], on.Screen.Area.Rows, design.Area.Rows);
-
-        var cells = now.Select((_, i) => new CellBox(across[i].Start, down[i].Start, Math.Max(1, across[i].End - across[i].Start), Math.Max(1, down[i].End - down[i].Start))).ToArray();
-        for (var i = 0; i < cells.Length; i++)
+        var had = design.Widgets.ToDictionary(w => w.Widget, w => w, (IEqualityComparer<ViewWidget>)ReferenceEqualityComparer.Instance);
+        var edited = Enumerable.Range(0, shown.Widgets.Count)
+            .Where(i => shown.Widgets[i] is var w && (!had.ContainsKey(w.Widget) || !before.TryGetValue(w.Widget, out var was) || !Lattice.Same(was, w.Rect))).ToList();
+        if (edited.Count == 0 && design.Widgets.Select(w => w.Widget).SequenceEqual(shown.Widgets.Select(w => w.Widget), ReferenceEqualityComparer.Instance))
         {
-            // An icon is its box on every screen.
-            if (shown.Widgets[i].Config is IDesktopItemConfig)
-            {
-                cells[i] = cells[i] with { W = now[i].W, H = now[i].H };
-            }
+            return WrittenBack.Nothing;
         }
 
-        for (var correction = 0; correction <= MostCorrections; correction++)
-        {
-            made.Hold(shown.Widgets.Select((w, i) => new WidgetInstance(w.Widget) { Rect = made.Grid.Frac(cells[i]) }));
-            DesktopFences.Lay(made, new ScaleScreen(made.Grid, made.Area).Metrics);
-            if (Shows(made, shown, probe, on))
-            {
-                Take(design, made);
-                return WrittenBack.OnItsGrid;
-            }
-
-            // Each line by as much as it is off there, in the design's cells.
-            for (var i = 0; i < cells.Length; i++)
-            {
-                var got = GridBoxes.Cells(probe.Widgets[i].Rect, probe.Grid).Box;
-                var (left, right) = (Off(now[i].X - got.X, finerX, design.Area.Cols, on.Screen.Area.Cols), Off(now[i].Right - got.Right, finerX, design.Area.Cols, on.Screen.Area.Cols));
-                var (top, bottom) = (Off(now[i].Y - got.Y, finerY, design.Area.Rows, on.Screen.Area.Rows), Off(now[i].Bottom - got.Bottom, finerY, design.Area.Rows, on.Screen.Area.Rows));
-                cells[i] = shown.Widgets[i].Config is IDesktopItemConfig
-                    ? cells[i] with { X = cells[i].X + left, Y = cells[i].Y + top }
-                    : new CellBox(cells[i].X + left, cells[i].Y + top, Math.Max(1, cells[i].W + right - left), Math.Max(1, cells[i].H + bottom - top));
-            }
-        }
-
-        Take(design, shown, on);
-        return WrittenBack.OnThatGrid;
-
-        static int Off(int cells, bool finer, int design, int there)
-            => finer ? 0 : cells == 0 ? 0 : Math.Sign(cells) * Math.Max(1, GridSpace.Nearest(Math.Abs(cells) * design / (double)there));
+        Take(design, Nearest(design, shown, had, before, edited, on));
+        return WrittenBack.OnItsGrid;
     }
+
+    /// <summary>
+    /// [S-20900] The design with the widgets of <paramref name="edited"/> (their places in <paramref name="shown"/>) on the boxes that
+    /// show them nearest to where the change left them, every other widget on its own box. A line begins at what it meets there
+    /// (<see cref="Lines"/>), is put right by what it misses, and where that ends beside the drop the boxes a cell or two round
+    /// it are tried. A widget moved whole keeps its size in the design.
+    /// </summary>
+    private static Arrangement Nearest(Arrangement design, Arrangement shown, Dictionary<ViewWidget, WidgetInstance> had, IReadOnlyDictionary<ViewWidget, FracRect> before, List<int> edited, ScaleTarget on)
+    {
+        var widgets = shown.Widgets;
+        var now = widgets.Select(w => GridBoxes.Cells(w.Rect, shown.Grid).Box).ToArray();
+        var was = widgets.Select(w => before.TryGetValue(w.Widget, out var rect) ? GridBoxes.Cells(rect, shown.Grid).Box : (CellBox?)null).ToArray();
+        var made = widgets.Select((w, i) => was[i] is not null && had.TryGetValue(w.Widget, out var placed) ? GridBoxes.Cells(placed.Rect, design.Grid).Box : (CellBox?)null).ToArray();
+        var across = Lines([.. now.Select((b, i) => new Edited(b.X, b.Right, b.Y, b.Bottom, was[i] is { } w ? (w.X, w.Right) : null, made[i] is { } h ? (h.X, h.Right) : null))], on.Screen.Area.Cols, design.Area.Cols);
+        var down = Lines([.. now.Select((b, i) => new Edited(b.Y, b.Bottom, b.X, b.Right, was[i] is { } w ? (w.Y, w.Bottom) : null, made[i] is { } h ? (h.Y, h.Bottom) : null))], on.Screen.Area.Rows, design.Area.Rows);
+
+        var held = HeldIcons(shown);
+        var free = edited.Where(i => !held.Contains(widgets[i])).ToList();
+        bool Icon(int i) => widgets[i].Config is IDesktopItemConfig;
+        bool Whole(int i, bool wide) => Icon(i) || (was[i] is { } w && (wide ? w.W == now[i].W : w.H == now[i].H));
+
+        // How many widgets left alone it would come over in the design that it is clear of there.
+        int Over(int i, CellBox cells) => Enumerable.Range(0, now.Length).Count(j => made[j] is { } other && !held.Contains(widgets[j]) && !edited.Contains(j) && cells.Overlaps(other) && !now[i].Overlaps(now[j]));
+
+        // Where to begin: at the lines it meets there; beside the icons it stands by, which keep their places to each other
+        // on every screen; at its scaled place.
+        var (lined, beside, plain) = (new CellBox[now.Length], new CellBox[now.Length], new CellBox[now.Length]);
+        foreach (var i in edited)
+        {
+            var (x, w) = Plain(now[i].X, now[i].W, made[i]?.W, Whole(i, wide: true), on.Screen.Area.Cols, design.Area.Cols);
+            var (y, h) = Plain(now[i].Y, now[i].H, made[i]?.H, Whole(i, wide: false), on.Screen.Area.Rows, design.Area.Rows);
+            // An icon is its box on every screen.
+            plain[i] = Icon(i) ? new CellBox(x, y, now[i].W, now[i].H) : new CellBox(x, y, w, h);
+            lined[i] = Icon(i) ? new CellBox(across[i].Start, down[i].Start, now[i].W, now[i].H)
+                : new CellBox(across[i].Start, down[i].Start, Sized(across[i], w), Sized(down[i], h));
+            beside[i] = Icon(i) && By(i) is { } j ? plain[i] with { X = made[j]!.Value.X + now[i].X - now[j].X, Y = made[j]!.Value.Y + now[i].Y - now[j].Y } : lined[i];
+        }
+
+        // The icon left alone nearest to icon i, within half a box of it (one block, ArrangementScale).
+        int? By(int i)
+        {
+            int? near = null;
+            for (var j = 0; j < now.Length; j++)
+            {
+                if (j != i && Icon(j) && made[j] is not null && !held.Contains(widgets[j]) && !edited.Contains(j)
+                    && 2 * Gap(i, j, across: true) < now[i].W && 2 * Gap(i, j, across: false) < now[i].H
+                    && (near is not { } n || Gap(i, j, across: true) + Gap(i, j, across: false) < Gap(i, n, across: true) + Gap(i, n, across: false)))
+                {
+                    near = j;
+                }
+            }
+
+            return near;
+        }
+
+        int Gap(int i, int j, bool across) => Math.Max(0, across ? Math.Max(now[j].X - now[i].Right, now[i].X - now[j].Right) : Math.Max(now[j].Y - now[i].Bottom, now[i].Y - now[j].Bottom));
+
+        var probe = new Arrangement(shown.View);
+        (Arrangement Made, CellBox[] Cells, CellBox[] Got, (int Off, int Others) Cost) Try(CellBox[] cells)
+        {
+            var arrangement = new Arrangement(shown.View);
+            arrangement.MadeOn(design.Grid, design.Area);
+            var touched = new HashSet<int>(edited);
+            arrangement.Hold(widgets.Select((w, i) => new WidgetInstance(w.Widget) { Rect = touched.Contains(i) ? design.Grid.Frac(cells[i]) : had[w.Widget].Rect }));
+            _ = DesktopFences.Lay(arrangement, new ScaleScreen(arrangement.Grid, arrangement.Area).Metrics); // ignore: whether an icon of a fence moved
+            Derive(arrangement, probe, on);
+            var got = probe.Widgets.Select(w => GridBoxes.Cells(w.Rect, probe.Grid).Box).ToArray();
+            return (arrangement, cells, got, (free.Sum(i => Miss(got[i], now[i]) + (Covering * Over(i, cells[i]))), Enumerable.Range(0, now.Length).Where(i => !touched.Contains(i) && !held.Contains(widgets[i])).Sum(i => Miss(got[i], now[i]))));
+        }
+
+        var best = Try(lined);
+        var tries = 1;
+        foreach (var start in new[] { beside, plain })
+        {
+            if (best.Cost.Off > 0 && !start.SequenceEqual(lined))
+            {
+                tries++;
+                best = Try(start) is var tried && tried.Cost.CompareTo(best.Cost) < 0 ? tried : best;
+            }
+        }
+
+        for (var at = best; at.Cost.Off > 0 && tries <= MostCorrections; tries++)
+        {
+            // Each line by as much as it is off there, in the design's cells.
+            var cells = (CellBox[])at.Cells.Clone();
+            foreach (var i in free)
+            {
+                var got = at.Got[i];
+                var (left, right) = (Off(now[i].X - got.X, design.Area.Cols, on.Screen.Area.Cols), Off(now[i].Right - got.Right, design.Area.Cols, on.Screen.Area.Cols));
+                var (top, bottom) = (Off(now[i].Y - got.Y, design.Area.Rows, on.Screen.Area.Rows), Off(now[i].Bottom - got.Bottom, design.Area.Rows, on.Screen.Area.Rows));
+                cells[i] = Pushed(cells[i], left, Whole(i, wide: true) ? left : right, top, Whole(i, wide: false) ? top : bottom);
+            }
+
+            at = Try(cells);
+            if (at.Cost.CompareTo(best.Cost) < 0)
+            {
+                best = at;
+            }
+        }
+
+        // Still beside it: a cell or two round the nearest one, one line after the other, as long as that comes nearer.
+        for (var nearer = true; nearer && best.Cost.Off > 0;)
+        {
+            nearer = false;
+            foreach (var (left, right, top, bottom) in Steps)
+            {
+                if (tries >= MostTries || best.Cost.Off == 0)
+                {
+                    break;
+                }
+
+                if ((left != right && free.TrueForAll(i => Whole(i, wide: true))) || (top != bottom && free.TrueForAll(i => Whole(i, wide: false))))
+                {
+                    continue;
+                }
+
+                var cells = (CellBox[])best.Cells.Clone();
+                foreach (var i in free)
+                {
+                    cells[i] = Pushed(cells[i], left, Whole(i, wide: true) ? left : right, top, Whole(i, wide: false) ? top : bottom);
+                }
+
+                tries++;
+                if (Try(cells) is var tried && tried.Cost.CompareTo(best.Cost) < 0)
+                {
+                    (best, nearer) = (tried, true);
+                }
+            }
+        }
+
+        return best.Made;
+
+        // The scaled place of a widget, its design size kept where it was moved whole.
+        static (int At, int Size) Plain(int at, int size, int? made, bool whole, int there, int design)
+        {
+            var scaled = whole && made is { } kept ? kept : Math.Max(1, GridSpace.Nearest(size * design / (double)there));
+            var (room, off) = (there - size, design - scaled);
+            return (at <= 0 || room <= 0 ? Math.Min(at, 0) : at >= room ? off + at - room : GridSpace.Nearest(at * off / (double)room), scaled);
+        }
+
+        // The size between two lines met, unless they stand far closer or farther apart in the design than there.
+        static int Sized((int Start, int End) line, int scaled)
+            => line.End - line.Start is var size && size >= 1 && Math.Abs(size - scaled) <= Math.Max(2, scaled / 4) ? size : scaled;
+
+        static int Miss(CellBox a, CellBox b) => Math.Abs(a.X - b.X) + Math.Abs(a.Right - b.Right) + Math.Abs(a.Y - b.Y) + Math.Abs(a.Bottom - b.Bottom);
+
+        static CellBox Pushed(CellBox box, int left, int right, int top, int bottom)
+            => new(box.X + left, box.Y + top, Math.Max(1, box.W + right - left), Math.Max(1, box.H + bottom - top));
+
+        static int Off(int cells, int design, int there)
+            => cells == 0 ? 0 : Math.Sign(cells) * Math.Max(1, GridSpace.Nearest(Math.Abs(cells) * design / (double)there));
+    }
+
+    /// <summary>[S-20900] What coming over another widget in the design alone weighs, in cells an edge is off the drop: one two cells off is taken first.</summary>
+    private const int Covering = 6;
+
+    /// <summary>[S-20900] The steps tried round the nearest design box: whole, then one edge of one sized.</summary>
+    private static readonly (int Left, int Right, int Top, int Bottom)[] Steps =
+    [
+        (-1, -1, 0, 0), (1, 1, 0, 0), (0, 0, -1, -1), (0, 0, 1, 1), (-2, -2, 0, 0), (2, 2, 0, 0), (0, 0, -2, -2), (0, 0, 2, 2),
+        (0, -1, 0, 0), (0, 1, 0, 0), (0, 0, 0, -1), (0, 0, 0, 1), (-1, 0, 0, 0), (1, 0, 0, 0), (0, 0, -1, 0), (0, 0, 1, 0),
+    ];
 
     /// <summary>Whether <paramref name="design"/> shows on <paramref name="on"/> just as <paramref name="shown"/> stands (its fences' icons aside: they are laid by their fence); it is laid on <paramref name="probe"/>.</summary>
     private static bool Shows(Arrangement design, Arrangement shown, Arrangement probe, ScaleTarget on)

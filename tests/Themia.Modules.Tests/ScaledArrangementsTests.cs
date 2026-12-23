@@ -12,8 +12,8 @@ namespace Themia.Modules.Tests;
 
 /// <summary>
 /// [S-20891] [S-20893] [S-20895] [S-20896] A view of real widgets shown on displays of other grids and edited there: what is
-/// shown stands on that display's grid and stores nothing; an edit lands exactly where it was made and moves nothing else
-/// there; the view stores one arrangement. The sweeps run what the host runs round a change (<see cref="World.Change"/>).
+/// shown stands on that display's grid and stores nothing; an edit on a finer display lands exactly where it was made, one on a
+/// coarser display changes the design box of the edited widget alone; the view stores one arrangement. The sweeps run what the host runs round a change (<see cref="World.Change"/>).
 /// </summary>
 public sealed class ScaledArrangementsTests
 {
@@ -29,6 +29,8 @@ public sealed class ScaledArrangementsTests
 
     /// <summary>A display of <paramref name="width"/> × <paramref name="height"/> DIPs, a taskbar of 48 at its foot.</summary>
     private static ScreenMetrics Screen(double width, double height) => new(width, height) { Allowed = new FracRect(0, 0, 1, Math.Floor((height - 48) / 10) * 10 / height) };
+
+    private static ScreenMetrics Screen((int W, int H) size) => Screen(size.W, size.H);
 
     /// <summary>One view on one display or several, and what the host does round a change.</summary>
     private sealed class World
@@ -103,7 +105,7 @@ public sealed class ScaledArrangementsTests
     /// A view made on <paramref name="screen"/>: cards of three kinds laid apart or touching, some rolled up, two fences with
     /// items or none, a few free icons in columns; every box as the host would store it.
     /// </summary>
-    private static ViewState Random(Random random, ScreenMetrics screen, bool fences = true, bool icons = true)
+    private static ViewState Random(Random random, ScreenMetrics screen, bool fences = true, bool icons = true, int more = 0)
     {
         var made = ScaleScreen.Of(screen);
         var grid = made.Grid;
@@ -127,7 +129,7 @@ public sealed class ScaledArrangementsTests
             return null;
         }
 
-        for (var i = 0; i < 2 + random.Next(6); i++)
+        for (var i = 0; i < 2 + (more / 3) + random.Next(6); i++)
         {
             var kind = random.Next(3) switch { 0 => Clock, 1 => Notes, _ => new WidgetId("header") };
             if (Room(8 + random.Next(28), 6 + random.Next(24)) is { } box)
@@ -166,7 +168,7 @@ public sealed class ScaledArrangementsTests
         }
 
         var (iconW, iconH) = DesktopGrid.IconSize(IconCell, screen);
-        for (var i = 0; icons && i < random.Next(8); i++)
+        for (var i = 0; icons && i < more + random.Next(8); i++)
         {
             if (Room(grid.Col(iconW), grid.Row(iconH)) is { } box)
             {
@@ -208,58 +210,108 @@ public sealed class ScaledArrangementsTests
     }
 
     [Fact]
-    public void S20895_an_edit_on_any_display_lands_exactly_there_moves_nothing_else_there_and_one_arrangement_is_stored()
+    public void S20895_an_edit_on_a_finer_display_lands_exactly_there_and_moves_nothing_else_there()
     {
         var random = new Random(20895);
-        var coarser = new Dictionary<WrittenBack, int>();
-        for (var run = 0; run < 1200; run++)
+        for (var run = 0; run < 600; run++)
         {
-            var (mw, mh) = Sizes[random.Next(Sizes.Length)];
-            var (tw, th) = Sizes[random.Next(Sizes.Length)];
-            var world = new World(Random(random, Screen(mw, mh)), Screen(tw, th));
-            if (world.View.Design.Grid == GridGeometry.GridDims(world.Surfaces[0].Screen) || world.View.Widgets.Count == 0)
+            var (made, there) = (Screen(Sizes[random.Next(Sizes.Length)]), Screen(Sizes[random.Next(Sizes.Length)]));
+            var world = new World(Random(random, made), there);
+            if (Coarser(world) || world.View.Widgets.Count == 0)
+            {
+                continue;
+            }
+
+            Dictionary<string, CellBox> after = [];
+            string? edited = null;
+            var before = Boxes(world.On(0));
+            world.Change(on =>
+            {
+                edited = Edit(random, on, there, run);
+                DesktopFences.Lay(on, there);
+                after = Boxes(on);
+            });
+
+            var now = Boxes(world.On(0));
+            Assert.Equal(after, now);
+            Assert.All(now, w => Assert.True(!Untouched(w.Key, edited!) || !before.TryGetValue(w.Key, out var was) || was == w.Value, $"run {run}: {w.Key} moved with the edit of {edited}"));
+        }
+    }
+
+    /// <summary>Whether the display is coarser than the view's design on an axis.</summary>
+    private static bool Coarser(World world)
+    {
+        var (there, design) = (ScaleScreen.Of(world.Surfaces[0].Screen), world.View.Design);
+        return there.Grid.Cols < design.Grid.Cols || there.Grid.Rows < design.Grid.Rows || there.Area.Cols < design.Area.Cols || there.Area.Rows < design.Area.Rows;
+    }
+
+    /// <summary>Whether an edit of <paramref name="edited"/> left widget <paramref name="id"/> alone: every other but the icons an edited fence lays.</summary>
+    private static bool Untouched(string id, string edited)
+        => id != edited && !(edited.StartsWith("fence", StringComparison.Ordinal) && id.StartsWith("icon-held", StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(8)]
+    [InlineData(25)]
+    public void S20900_an_edit_on_a_coarser_display_changes_the_design_box_of_the_edited_widget_alone(int more)
+    {
+        // Seen: one nudge on 1536 x 864 put the design on that display's grid, an icon from 1,73 to 27,128 on the main display.
+        var random = new Random(20900 + more);
+        var (near, others) = (new SortedDictionary<int, int>(), new SortedDictionary<int, int>());
+        var over = 0;
+        for (var run = 0; run < (more == 0 ? 600 : 120); run++)
+        {
+            var (made, there) = (Screen(Sizes[random.Next(Sizes.Length)]), Screen(Sizes[random.Next(Sizes.Length)]));
+            var world = new World(Random(random, made, more: more), there);
+            if (!Coarser(world) || world.View.Widgets.Count == 0)
             {
                 continue;
             }
 
             for (var step = 0; step < 3; step++)
             {
-                var foreign = world.View.Design.Grid != GridGeometry.GridDims(world.Surfaces[0].Screen);
-                var finer = world.On(0).Grid.Cols >= world.View.Design.Grid.Cols && world.On(0).Grid.Rows >= world.View.Design.Grid.Rows;
-                Dictionary<string, CellBox> after = [];
+                var (grid, area, design) = (world.View.Design.Grid, world.View.Design.Area, world.View.Design.Widgets.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal));
                 string? edited = null;
+                CellBox? left = null;
                 var before = Boxes(world.On(0));
-                var written = world.Change(on =>
+                Dictionary<string, CellBox> after = [];
+                world.Change(on =>
                 {
-                    edited = Edit(random, on, world.Surfaces[0].Screen, run * 10 + step);
-                    DesktopFences.Lay(on, world.Surfaces[0].Screen);
+                    edited = Edit(random, on, there, (run * 10) + step);
+                    left = on.Find(edited) is { } widget ? Cells(widget, on.Grid) : null;
                     after = Boxes(on);
                 });
 
-                var now = Boxes(world.On(0));
-                Assert.Equal(after.Count, now.Count);
-                foreach (var (id, box) in after)
+                Assert.Equal((grid, area), (world.View.Design.Grid, world.View.Design.Area));
+                foreach (var widget in world.View.Design.Widgets.Where(w => Untouched(w.Id, edited!)))
                 {
-                    Assert.True(now[id] == box, $"run {run}.{step}: {mw}x{mh} edited on {tw}x{th} ({edited}): {id} was left at {box}, shows at {now[id]}");
-                    if (id != edited && before.TryGetValue(id, out var was) && !(edited!.StartsWith("fence", StringComparison.Ordinal) && id.StartsWith("icon-held", StringComparison.Ordinal)))
-                    {
-                        Assert.True(now[id] == was, $"run {run}.{step}: {id} moved with the edit of {edited}");
-                    }
+                    Assert.True(widget.Rect == design[widget.Id], $"run {run}.{step}: {widget.Id} moved in the design with the edit of {edited}");
                 }
 
-                if (foreign)
+                var now = Boxes(world.On(0));
+                foreach (var (id, box) in now.Where(n => Untouched(n.Key, edited!) && !n.Key.StartsWith("icon-held", StringComparison.Ordinal)))
                 {
-                    var took = written.Count == 0 ? WrittenBack.Nothing : written[0].How;
-                    if (!finer)
-                    {
-                        coarser[took] = coarser.GetValueOrDefault(took) + 1;
-                    }
+                    others[Off(box, before[id])] = others.GetValueOrDefault(Off(box, before[id])) + 1;
+                }
+
+                if (left is { } dropped)
+                {
+                    near[Off(now[edited!], dropped)] = near.GetValueOrDefault(Off(now[edited!], dropped)) + 1;
+                    var stored = Boxes(world.View.Design);
+                    over += stored.Count(w => Untouched(w.Key, edited!) && w.Value.Overlaps(stored[edited!]) && !after[w.Key].Overlaps(dropped)) > 0 ? 1 : 0;
                 }
             }
         }
 
-// The design keeps its finer grid in most edits made on a coarser display; the rest move it there whole.
-        Assert.True(coarser[WrittenBack.OnItsGrid] > 3 * coarser[WrittenBack.OnThatGrid], string.Join(", ", coarser));
+        // Where it stands there: the drop or a cell beside it, nearly always; on a desk full of icons, dropped anywhere, mostly.
+        var found = $"dropped: {string.Join(", ", near)}; others: {string.Join(", ", others)}; over another in the design alone: {over}";
+        Assert.True(Within(near, 1) >= (more == 0 ? 0.97 : 0.85), found);
+        Assert.True(Within(others, 1) >= 0.97, found);
+        Assert.True(over <= 0.03 * near.Values.Sum(), found);
+
+        static double Within(SortedDictionary<int, int> cells, int most) => cells.Where(c => c.Key <= most).Sum(c => c.Value) / (double)cells.Values.Sum();
+
+        static int Off(CellBox a, CellBox b) => new[] { a.X - b.X, a.Y - b.Y, a.Right - b.Right, a.Bottom - b.Bottom }.Max(Math.Abs);
     }
 
     /// <summary>One edit as a gesture leaves it, on whole cells inside the display: a move, a resize, a widget placed, one deleted, a head rolled.</summary>
