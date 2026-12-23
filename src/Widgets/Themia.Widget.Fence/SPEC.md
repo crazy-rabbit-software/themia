@@ -24,8 +24,8 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
 - **[S-10901]** **Its size is the user's** (the kind's sizing, relaxed, [S-12411]): at least two icon boxes across and one
   under its title bar, naturally the size that shows six items without scrolling (`FenceGrid.Around`), both its title bar
   and its boxes on the grid's whole cells as a picture lays them (`FenceGrid.OnGrid`, [S-14500]: 160 x 130 and 240 x 230
-  at Medium with the name below; its own item size and style, never the desktop's, root [S-19950]; a List's and a Horizontal list's own, [S-19960]), as large as the work area holds, every cell between ([S-14501]); on the desktop the host lays
-  it to whole boxes ([S-13040]). Rolled up its sizing is the same (its
+  at Medium with the name below; its own item size and style, never the desktop's, root [S-19950]; a List's and a Horizontal list's own, [S-19960]), as large as the work area holds, every whole cell between ([S-20845]); a small one takes the
+  forms of [S-20844]. Rolled up its sizing is the same (its
   layouts keep its open box, [S-13012]); the host stands it in that box's title bar rows (`FenceGrid.TitleCells`, three on
   every display) and a gesture on it takes those rows' height alone, its width as it was. It joins no widget it touches (`WidgetTraits.NeverJoins`): its title bar is its own edge. The title bar
   is the card's top edge (`IWidgetTopEdge`): the card adds no inset above it. Its tile is in Add widget's Files, beside the
@@ -150,5 +150,5 @@ Needs a manual pass on the live desktop: its min, natural and max on the showcas
 fence, inside it and out of it with no jump at the edge; the fence moved with its icons; the band reaching into a fence;
 F2 in a fence; a drag off the desktop onto Explorer; a drop from Explorer onto it (and a right-drag with the shell's
 menu); a folder icon taking a drop; roll-up by a click and hover peek with the pointer over its icons; the wheel's scroll
-and its thumb; a resize snapping to whole boxes; Remove fence's question; two displays of different scale; the light
+and its thumb; a resize landing on any whole cells; Remove fence's question; two displays of different scale; the light
 theme's labels over a light card.

@@ -180,7 +180,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     private CornerRadius _corners;
 
     /// <summary>[S-20291] Where the body starts in the fence: under its title bar, or on its top edge with the bar at the foot or hidden.</summary>
-    private double BodyTop => _config.Head.Place == HeadPlace.Bottom ? 0 : Cells.Title;
+    private double BodyTop => _config.Head.Place == HeadPlace.Bottom ? 0 : Bar;
 
     private bool Apart => ItemLayout.Apart(ItemLook.Kind, _ground);
 
@@ -190,7 +190,8 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         List<DipRect>? grounds = null;
         if (Apart)
         {
-            grounds = [.. boxes];
+            // [S-20844] As one item it is one card, all of it.
+            grounds = _form == FenceForm.Alone ? [new DipRect(0, 0, Math.Max(0, ActualWidth), Math.Max(0, ActualHeight))] : [.. boxes];
             if (count == 0 && !RollUps.IsUp(_config) && layout.Rows > 0)
             {
                 grounds.Add(new DipRect(0, BodyTop, layout.Width, layout.CellHeight));
@@ -325,7 +326,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     }
 
     /// <summary>[S-10911] Rename, while there is a title bar to rename in.</summary>
-    private WidgetAction[] Renaming => _config.Head.Place == HeadPlace.Hidden ? [] : [new(Glyphs.Rename, FenceStr.Fence_Rename.Text(), OpenTitleBox)];
+    private WidgetAction[] Renaming => !HasBar ? [] : [new(Glyphs.Rename, FenceStr.Fence_Rename.Text(), OpenTitleBox)];
 
     /// <summary>
     /// [S-13009] Remove fence: never a file. With items, it asks first ("Put the 3 items back on the desktop?", Put back
@@ -336,7 +337,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         try
         {
             var count = _config.Items.Count;
-            if (count == 0 || await ConfirmFlyout.AskAsync(_config.Head.Place == HeadPlace.Hidden ? this : Head, FenceStr.Fence_PutBack.Plural(count), FenceStr.Fence_PutBack_Action.Text()).ConfigureAwait(true))
+            if (count == 0 || await ConfirmFlyout.AskAsync(!HasBar ? this : Head, FenceStr.Fence_PutBack.Plural(count), FenceStr.Fence_PutBack_Action.Text()).ConfigureAwait(true))
             {
                 Fences.Remove(id, putBack: true);
             }
@@ -356,7 +357,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// </summary>
     private void OpenTitleBox()
     {
-        if (Head.Renaming || (!Acts && !_fixture.On))
+        if (Head.Renaming || !HasBar || (!Acts && !_fixture.On))
         {
             return;
         }
@@ -456,7 +457,6 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         // [S-14315] The title bar is its display's title rows, never past the card's foot (the frame's rule).
         _frame.Band = Cells.Title;
         _frame.Apart = Apart;
-        _frame.Show(_config.Head);
         Head.Title = HeadLayout.Title(_config.Name, FenceStr.Fence_Label.Text());
 
         // [S-20166] Rolled up, some of what it holds: the desktop's items by their keys, else what it draws itself.
@@ -489,7 +489,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
         if (_taken is { } light)
         {
-            light.Height = Cells.Title;
+            light.Height = _form == FenceForm.Alone ? ActualHeight : Cells.Title;
             light.VerticalAlignment = _config.Head.Place == HeadPlace.Bottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
             light.CornerRadius = _corners;
             light.Visibility = taken ? Visibility.Visible : Visibility.Collapsed;
@@ -522,7 +522,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     private FenceGrid.Layout CellLayout(int count, int scroll = 0)
     {
         var cells = Cells;
-        return FenceGrid.Body(ItemLook.Kind, 0, 0, Math.Max(0, ActualWidth), RollUps.IsUp(_config) ? 0 : Math.Max(0, ActualHeight - cells.Title), cells.Box.Width, cells.Box.Height, scroll, cells.Gap.Width, cells.Gap.Height)
+        return FenceGrid.Body(ItemLook.Kind, 0, 0, Math.Max(0, ActualWidth), _form == FenceForm.Alone || RollUps.IsUp(_config) ? 0 : Math.Max(0, ActualHeight - Bar), cells.Box.Width, cells.Box.Height, scroll, cells.Gap.Width, cells.Gap.Height)
             .Clamped(count);
     }
 
@@ -532,6 +532,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// </summary>
     private void Layout()
     {
+        Stand();
         var count = LaidCount();
         var layout = CellLayout(count, Searches ? _foundScroll : _fixture.On ? 0 : _config.Scroll);
         if (Searches)
@@ -555,9 +556,13 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
             }
         }
 
-        // [S-14264] In a List's row, 30 at its lowest, the sentence is one line; in a taller box it wraps.
-        _empty.MaxLines = ItemLook.IsRow ? 1 : 0;
-        _emptyRow.Height = layout.CellHeight;
+        // [S-14264] In a List's row, 30 at its lowest, the sentence is one line; in a taller box, and in a List too narrow for
+        // it on one line, it wraps.
+        _empty.MaxLines = 0;
+        _empty.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        var oneLine = ItemLook.IsRow && _empty.DesiredSize.Width <= ActualWidth;
+        _empty.MaxLines = oneLine ? 1 : 0;
+        _emptyRow.Height = ItemLook.IsRow && !oneLine ? layout.Height : layout.CellHeight;
         _canvas.Width = Math.Max(0, ActualWidth);
         _canvas.Height = Math.Max(0, layout.Height);
         _canvas.Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, _canvas.Width, _canvas.Height) };
