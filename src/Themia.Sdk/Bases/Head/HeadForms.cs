@@ -51,6 +51,18 @@ public static class HeadForms
     public static readonly HeadItem Message = new(8 * FamilySpace.S3, 4 * FamilySpace.S3, Own: true);
 
     /// <summary>
+    /// [S-21610] Whether a card <paramref name="width"/> by <paramref name="height"/> is a list, its title bar over its items: from 160 wide and 100 tall,
+    /// a narrow one from 110 wide and 200 tall. Smaller is the kind's small forms (<c>HeadFrame.SmallFace</c>).
+    /// </summary>
+    public static bool IsList(double width, double height)
+    {
+        bool Holds(double w, double h) => width + LayoutMath.Tolerance >= w && height + LayoutMath.Tolerance >= h;
+        return Holds(ListWide, ListTall) || Holds(NarrowWide, NarrowTall);
+    }
+
+    private const double ListWide = 160, ListTall = 100, NarrowWide = 110, NarrowTall = 200;
+
+    /// <summary>
     /// The form of a box <paramref name="width"/> by <paramref name="height"/>: the bar <paramref name="band"/> high (0: hidden) with
     /// a title <paramref name="title"/> wide at its natural type, over a body whose one item is <paramref name="item"/>.
     /// </summary>
