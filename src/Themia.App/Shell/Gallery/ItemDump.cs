@@ -703,8 +703,9 @@ internal static class ItemDump
                 w.WriteNumber("kept", CutLetters.Kept(words, Width, room + 0.5));
             }
         }
-        else
+        else if (text.TextWrapping != TextWrapping.WrapWholeWords || text.TextTrimming == TextTrimming.None)
         {
+            // (Whole words with a trimming: a word too long for its line ends with an ellipsis there, as Windows names a file.)
             var needs = text.TextWrapping == TextWrapping.NoWrap
                 ? words.Split('\n').Max(Width)
                 : words.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Width).DefaultIfEmpty(0).Max();
@@ -804,11 +805,31 @@ internal static class ItemDump
         }
     }
 
+    /// <summary>
+    /// [S-20606] Where the lines of a text start in its own box: a text that fills its slot is as wide as its lines by its
+    /// <see cref="FrameworkElement.ActualWidth"/>, and draws them in the middle or at the end of the slot.
+    /// </summary>
+    private static double LinesAt(FrameworkElement fe)
+    {
+        if (fe is not TextBlock { HorizontalAlignment: HorizontalAlignment.Stretch } text)
+        {
+            return 0;
+        }
+
+        var spare = Math.Max(0, LayoutInformation.GetLayoutSlot(text).Width - text.Margin.Left - text.Margin.Right - text.ActualWidth);
+        return text.TextAlignment switch
+        {
+            TextAlignment.Center => spare / 2,
+            TextAlignment.Right or TextAlignment.End => spare,
+            _ => 0,
+        };
+    }
+
     private static Rect? Place(UIElement card, FrameworkElement fe)
     {
         try
         {
-            return fe.TransformToVisual(card).TransformBounds(new Rect(0, 0, fe.ActualWidth, fe.ActualHeight));
+            return fe.TransformToVisual(card).TransformBounds(new Rect(LinesAt(fe), 0, fe.ActualWidth, fe.ActualHeight));
         }
         catch (ArgumentException)
         {
