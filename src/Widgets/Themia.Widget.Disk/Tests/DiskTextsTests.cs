@@ -10,11 +10,11 @@ namespace Themia.Widget.Disk.Tests;
 public sealed class DiskTextsTests
 {
     [Fact]
-    public void S18902_the_title_brackets_the_drive_as_windows_writes_it()
+    public void S21413_the_title_brackets_the_drive_as_windows_writes_it_and_every_drive_is_the_name_alone()
     {
-        Assert.Equal("C:", DiskTexts.Thing(Locale.En, DiskScope.OneDrive, @"C:\"));
-        Assert.Equal("Disk (D:)", Themia.Sdk.Items.ReadingTexts.Title(Locale.En, "Disk", DiskTexts.Thing(Locale.En, DiskScope.OneDrive, @"D:\")));
-        Assert.Equal(Strings.Get(Locale.En, Str.WidgetsB_Disk_AllDrives), DiskTexts.Thing(Locale.En, DiskScope.AllDrives, @"C:\"));
+        Assert.Equal("C:", DiskTexts.Thing(DiskScope.OneDrive, @"C:\"));
+        Assert.Equal("Disk read (D:)", Themia.Sdk.Items.ReadingTexts.Title(Locale.En, "Disk read", DiskTexts.Thing(DiskScope.OneDrive, @"D:\")));
+        Assert.Null(DiskTexts.Thing(DiskScope.AllDrives, @"C:\"));
     }
 
     [Fact]

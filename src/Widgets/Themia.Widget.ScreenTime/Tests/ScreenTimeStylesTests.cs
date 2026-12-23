@@ -40,22 +40,20 @@ public sealed class ScreenTimeStylesTests
     }
 
     [Fact]
-    public void S19240_the_styles_are_disks_by_their_words_glyphs_and_order()
+    public void S19240_the_styles_are_the_readings_by_their_words_and_order()
     {
-        // WR-87: "the screentime widget should have the same styles as the disk widget"; Disk's words, so the forty languages have them.
+        // WR-87: "the screentime widget should have the same styles as the disk widget", as Disk's were then; it has one design now ([S-21412]).
         var screenTime = ((IStyled)new ScreenTimeConfig()).Styles;
-        var disk = ((IStyled)new DiskConfig()).Styles;
-        Assert.Equal(disk.Select(s => (s.Name, s.Label.Text(), s.Glyph)), screenTime.Select(s => (s.Name, s.Label.Text(), s.Glyph)));
+        Assert.Equal(["Value", "Graph behind", "Graph below"], screenTime.Select(s => s.Label.Text()));
         Assert.Equal(["number", "graphBehind", "graphBelow"], screenTime.Select(s => s.Name));
         Assert.Equal(ScreenTimeStyle.Number, new ScreenTimeConfig().Style);
     }
 
     [Fact]
-    public void S19240_it_is_a_graphed_reading_as_disk_its_chart_type_disks_default_offered_while_its_style_draws_the_graph()
+    public void S19240_it_is_a_graphed_reading_its_chart_type_offered_while_its_style_draws_the_graph()
     {
         Assert.IsAssignableFrom<GraphedReadingConfig>(new ScreenTimeConfig());
-        Assert.Equal(new DiskConfig().Chart, new ScreenTimeConfig().Chart);
-        Assert.Equal(((IChartLooks)new DiskConfig()).ChartTypes, ((IChartLooks)new ScreenTimeConfig()).ChartTypes);
+        Assert.Equal(ChartType.Area, new ScreenTimeConfig().Chart);
         foreach (var style in Enum.GetValues<ScreenTimeStyle>())
         {
             var config = new ScreenTimeConfig { Style = style };

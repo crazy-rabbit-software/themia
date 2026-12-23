@@ -20,12 +20,11 @@ public sealed class ChartLooksTests
     /// </remarks>
     private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal)
     {
-        ["cpu"] = ChartType.Area, ["gpu"] = ChartType.Area, ["memory"] = ChartType.Area, ["disk"] = ChartType.Area,
-        ["diskRead"] = ChartType.Area, ["diskWrite"] = ChartType.Area,
+        ["cpu"] = ChartType.Area, ["gpu"] = ChartType.Area, ["memory"] = ChartType.Area,
         ["ping"] = ChartType.Area, ["network"] = ChartType.Area, ["networkDownload"] = ChartType.Area, ["networkUpload"] = ChartType.Area,
         ["stock"] = ChartType.Area,
 
-        // [S-19240] Screen time's days drew columns of their own until 2026-12-12; as a graphed reading its new one is Disk's (WR-87).
+        // [S-19240] Screen time's days drew columns of their own until 2026-12-12; as a graphed reading its new one is the readings' (WR-87).
         ["screenTime"] = ChartType.Area,
     };
 

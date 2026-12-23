@@ -35,6 +35,24 @@ public sealed class SystemStateFixtureTests
         Assert.Contains("style", repair, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("number")]
+    [InlineData("graphBehind")]
+    [InlineData("graphBelow")]
+    public void S21412_a_placed_disk_of_an_old_style_loads_as_the_one_design_and_says_what_it_dropped(string style)
+    {
+        var old = Fixture().Replace("\"kind\": \"disk\",", $"\"kind\": \"disk\",\n            \"chart\": \"Bars\",\n            \"style\": \"{style}\",", StringComparison.Ordinal);
+        foreach (var kind in new[] { "disk", "diskRead", "diskWrite" })
+        {
+            var parsed = StateDocument.Parse(old.Replace("\"kind\": \"disk\",", $"\"kind\": \"{kind}\",", StringComparison.Ordinal));
+
+            // Its drive stays; the two keys that are gone are said, one line each, nothing else of the file touched.
+            var disk = Assert.IsAssignableFrom<DiskRateConfig>(Assert.Single(parsed.State!.Views).Widgets[3].Config);
+            Assert.Equal((kind, "D:\\"), (disk.Kind.Value, disk.Drive));
+            Assert.Equal(["chart", "style"], parsed.Repairs.Select(r => r.Split('\'')[^2]).Order(StringComparer.Ordinal));
+        }
+    }
+
     [Fact]
     public void S44_the_system_widgets_configured_state_loads_as_it_is_and_writes_back_unchanged()
     {
@@ -64,7 +82,7 @@ public sealed class SystemStateFixtureTests
         // [S-17182] The battery is a device item now: its parts, no style.
         Assert.Empty(Assert.IsType<BatteryConfig>(configs[2]).HiddenParts);
         var disk = Assert.IsType<DiskConfig>(configs[3]);
-        Assert.Equal((DiskStyle.GraphBelow, DiskScope.OneDrive, "D:\\"), (disk.Style, disk.Scope, disk.Drive));
+        Assert.Equal((DiskScope.OneDrive, "D:\\"), (disk.Scope, disk.Drive));
         Assert.IsType<NetworkConfig>(configs[4]);
         var ping = Assert.IsType<PingConfig>(configs[5]);
         Assert.Equal((PingStyle.GraphBehind, "example.com"), (ping.Style, ping.Host));

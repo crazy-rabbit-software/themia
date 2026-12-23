@@ -8,40 +8,11 @@ using Themia.Widget.Disk;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-6271] The disk reading's drawings: the item alone, or with its history behind it or under it (the bars retired 2026-12-09).</summary>
-[JsonConverter(typeof(StyleJsonConverter<DiskStyle>))]
-public enum DiskStyle
-{
-    /// <summary>[S-1820] Reads and writes together, the rate alone at 28.</summary>
-    Number = 0,
-
-
-    /// <summary>[S-17603] The item with the reading's history faint behind it, edge to edge.</summary>
-    GraphBehind = 2,
-
-    /// <summary>[S-17603] The item with the reading's history under it, to the card's foot.</summary>
-    GraphBelow = 3,
-}
-
-/// <summary>[S-1165] The reads' and the writes' drawings: the item alone, or with its history behind it or under it.</summary>
-[JsonConverter(typeof(StyleJsonConverter<DiskRateStyle>))]
-public enum DiskRateStyle
-{
-    /// <summary>[S-1165] The item alone, its rate at the end.</summary>
-    Number = 0,
-
-    /// <summary>[S-17603] The item with its history faint behind it, edge to edge.</summary>
-    GraphBehind = 1,
-
-    /// <summary>[S-17603] The item with its history under it, to the card's foot.</summary>
-    GraphBelow = 2,
-}
-
 /// <summary>
 /// [S-1822] [S-1165] What the disk's three widgets share (the reads and writes together, the reads, the writes): the drive they
-/// are about, one drive or every drive together, its series of the hub and the graph's type.
+/// are about, one drive or every drive together, its series of the hub.
 /// </summary>
-public abstract class DiskRateConfig : GraphedReadingConfig, IReadsSystem, IDiskScope
+public abstract class DiskRateConfig : ReadingConfig, IReadsSystem, IDiskScope
 {
     /// <summary>[S-1822] One drive (<see cref="Drive"/>) or every drive together.</summary>
     public DiskScope Scope { get; set; } = DiskScope.OneDrive;
@@ -62,72 +33,24 @@ public abstract class DiskRateConfig : GraphedReadingConfig, IReadsSystem, IDisk
         ArgumentNullException.ThrowIfNull(copy);
         copy.Scope = Scope;
         copy.Drive = Drive;
-        copy.Chart = Chart;
         return copy;
     }
 }
 
-/// <summary>[S-1820] Disk throughput (reads and writes) of one drive or every drive: the reading alone. Its history is the Disk history atom's.</summary>
-public sealed class DiskConfig : DiskRateConfig, IStyled
+/// <summary>[S-1820] A drive's reads and writes, each with a figure of its own. One design, no styles ([S-21412]).</summary>
+public sealed class DiskConfig : DiskRateConfig
 {
-    private static readonly StyleOption[] DiskStyles =
-    [
-        StyleOption.Of(DiskStyle.Number, Str.Styles_Reading_Value.Local(), 0xE8EF),
-        StyleOption.Of(DiskStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
-        StyleOption.Of(DiskStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
-
-    ];
-
-    /// <summary>[S-6271] The reading's drawing.</summary>
-    public DiskStyle Style { get; set; } = DiskStyle.Number;
-
-    IReadOnlyList<StyleOption> IStyled.Styles => DiskStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (DiskStyle)value;
-    }
-
-    /// <inheritdoc />
-    protected override bool GraphStyle => Style is DiskStyle.GraphBehind or DiskStyle.GraphBelow;
-
-    public override WidgetConfig Clone() => CopyInto(new DiskConfig { Style = Style });
-}
-
-/// <summary>[S-1165] The reads or the writes alone: one item, in the readings' three styles (no Bars: one rate is one item).</summary>
-public abstract class DiskSideConfig : DiskRateConfig, IStyled
-{
-    private static readonly StyleOption[] SideStyles =
-    [
-        StyleOption.Of(DiskRateStyle.Number, Str.Styles_Reading_Value.Local(), 0xE8EF),
-        StyleOption.Of(DiskRateStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
-        StyleOption.Of(DiskRateStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
-    ];
-
-    /// <summary>[S-1165] The item's drawing.</summary>
-    public DiskRateStyle Style { get; set; } = DiskRateStyle.Number;
-
-    IReadOnlyList<StyleOption> IStyled.Styles => SideStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (DiskRateStyle)value;
-    }
-
-    /// <inheritdoc />
-    protected override bool GraphStyle => Style is DiskRateStyle.GraphBehind or DiskRateStyle.GraphBelow;
+    public override WidgetConfig Clone() => CopyInto(new DiskConfig());
 }
 
 /// <summary>[S-1165] The drive's reads per second alone (the <c>diskRead</c> widget).</summary>
-public sealed class DiskReadConfig : DiskSideConfig
+public sealed class DiskReadConfig : DiskRateConfig
 {
-    public override WidgetConfig Clone() => CopyInto(new DiskReadConfig { Style = Style });
+    public override WidgetConfig Clone() => CopyInto(new DiskReadConfig());
 }
 
 /// <summary>[S-1165] The drive's writes per second alone (the <c>diskWrite</c> widget).</summary>
-public sealed class DiskWriteConfig : DiskSideConfig
+public sealed class DiskWriteConfig : DiskRateConfig
 {
-    public override WidgetConfig Clone() => CopyInto(new DiskWriteConfig { Style = Style });
+    public override WidgetConfig Clone() => CopyInto(new DiskWriteConfig());
 }

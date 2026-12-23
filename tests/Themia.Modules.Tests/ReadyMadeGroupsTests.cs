@@ -272,7 +272,7 @@ public sealed class ReadyMadeGroupsTests
         // [S-14713] Each reading draws its history under its item (WR-58); [S-1194] the network's is the Download widget's under it.
         var recipe = ReadyMadeGroups.ThisPc;
         Assert.Equal(["header", "cpu", "memory", "disk", "network", "networkDownload"], recipe.Widgets.Select(w => w.Kind));
-        Assert.All(recipe.Widgets.Where(w => w.Kind is "cpu" or "memory" or "disk" or "networkDownload"), w => Assert.Contains("\"style\": \"graphBelow\"", w.Config!, StringComparison.Ordinal));
+        Assert.All(recipe.Widgets.Where(w => w.Kind is "cpu" or "memory" or "networkDownload"), w => Assert.Contains("\"style\": \"graphBelow\"", w.Config!, StringComparison.Ordinal));
         Assert.Null(recipe.Widgets.Single(w => w.Kind == "network").Config);
 
         // One left edge, one width, each box right under the one before it.

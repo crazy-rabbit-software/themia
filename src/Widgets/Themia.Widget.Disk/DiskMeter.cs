@@ -11,7 +11,7 @@ using Themia.Widget.Disk;
 
 namespace Themia.App.Widgets.Meters;
 
-/// <summary>[S-1820] Disk activity, the reading as an item, with its graph or without ([S-6271]); the drive's watch is the SDK's <see cref="DiskPart"/>.</summary>
+/// <summary>[S-1820] Disk activity, the drive's reads and writes; the drive's watch is the SDK's <see cref="DiskPart"/>.</summary>
 internal sealed class DiskMeter(IWidgetHost host) : DiskPart(host)
 {
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
@@ -21,16 +21,6 @@ internal sealed class DiskMeter(IWidgetHost host) : DiskPart(host)
     public override LinkTopic<DriveLink>? Drive => LinkTopics.HoveredDrive;
 
     public override WidgetId Kind => new WidgetId("disk");
-
-    public override MeterLook Look(WidgetConfig config) => Look((config as DiskConfig)?.Style ?? DiskStyle.Number);
-
-    /// <summary>[S-6271] The drawing a style is.</summary>
-    internal static MeterLook Look(DiskStyle style) => style switch
-    {
-        DiskStyle.GraphBehind => MeterLook.GraphBehind,
-        DiskStyle.GraphBelow => MeterLook.GraphUnder,
-        _ => MeterLook.Item,
-    };
 
     /// <summary>[S-20104] The writes' part of the total: its graph draws the reads and the writes in two shades.</summary>
     public override double GraphSecond(SeriesPoint point) => point.Second;
@@ -57,11 +47,10 @@ internal static class DiskTexts
             : DiskStr.Styles_Disk_Write.Format(("rate", Formatting.Rate(rates.Write)));
 
     /// <summary>
-    /// The drive as Windows writes it ("C:") for the title's brackets, the one the config names or the system's; every drive
-    /// together "All drives".
+    /// [S-21413] The drive as Windows writes it ("C:") for the title's brackets, the one the config names or the system's; none for
+    /// every drive together, whose card is "Disk" alone.
     /// </summary>
-    public static string Thing(Locale locale, DiskScope scope, string root)
-        => scope == DiskScope.AllDrives ? Strings.Get(locale, Str.WidgetsB_Disk_AllDrives) : DiskRules.Instance(root);
+    public static string? Thing(DiskScope scope, string root) => scope == DiskScope.AllDrives ? null : DiskRules.Instance(root);
 }
 
 /// <summary>
