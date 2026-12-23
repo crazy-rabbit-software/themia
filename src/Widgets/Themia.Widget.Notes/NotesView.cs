@@ -178,6 +178,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             UpdateKeyboard();
         };
 
+        _frame.Least(static () => OneSize.FormsDecide);
         _frame.Add(_editor.Box);
         _frame.Add(_found);
         _frame.Add(_message);

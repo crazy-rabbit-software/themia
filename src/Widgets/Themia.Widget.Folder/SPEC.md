@@ -61,7 +61,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   file's own 16 icon, the name primary, the date modified at the end where its part Date modified shows, [S-19017]), Regular the List item of 60
   (the icon at 28, the name over the file's type, the date at the end). Details' rows are the item base's table row, one line of 28
   (root [S-16976], `ItemView` in Table): the file's own 16 icon as the lead, the name primary as its title taking what the row leaves, every
-  chosen column a cell of the row (`Item.Cells`, `ItemTable.Cells`: Body secondary, each its worst-case width, 12 apart; [S-20843] the first of them leave a narrow card), the titles over the same columns. No row of the widget's own. The Grid's are desktop icon cells
+  chosen column a cell of the row (`Item.Cells`, `ItemTable.Cells`: Body secondary, each its worst-case width, Type its longest written out, 12 apart; [S-20843] the first of them leave a narrow card), the titles over the same columns. No row of the widget's own. The Grid's are desktop icon cells
   ([S-19962]): the icon (or the picture's thumbnail) at the folder's item size, its name by its item style (the whole name on
   selection, [S-6629]); each cell's box one size (60 × 90 in a new Grid) from the card's left edge, touching; the entries run into lines, so only the whole columns the
   width holds, the room past the last (less than a cell) left at the right edge ([S-16438], owner 2026-11-23: "Fixed size,
@@ -96,7 +96,11 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-20843]** **Columns and the date leave a narrow card** in one order (`FolderColumns.Leaves`): item count, git, cloud, type (the
   icon says it), size, date modified, folder; the name stays, and none is hidden while the name has its 120. A List's date leaves where the name would have
   less. The user's own choice of columns is untouched. Tests `FolderFormsTests.S20843_`.
-  A table whose name has more than 240 writes its types out, up to 180 (`FolderColumns.Widths`).
+  The Type column is as wide as the longest type in the list, 120 at least (`FolderColumns.Width`), at every size: a type is written out or
+  its column is not there.
+- **[S-20857]** **Items too large for a small card are drawn smaller** (`FolderForms.Stands`; a Grid): where no two whole cells of the folder's
+  own item size stand under the title bar, they are Medium ones, else Small ones, before the names go ([S-20842]). The setting
+  is untouched. Tests `FolderFormsTests.S20857_`.
 - **[S-20851]** **A Transparent file list keeps its cells in the card**: only rows run their inset past its edges, so their words line up with the
   card's; a Grid's cells, icons without names and a list drawn as one item have no such inset and stay inside, the first on the edge.
 - **[S-14102]** **The folder's rows reach its foot** ([S-14500]): in the list and the table the path and

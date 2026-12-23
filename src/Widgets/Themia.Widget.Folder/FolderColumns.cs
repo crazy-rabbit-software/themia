@@ -68,15 +68,12 @@ public static class FolderColumns
         _ => 72,
     };
 
-    /// <summary>The widest a type is written out in ("Microsoft Excel Worksheet"), and the name it leaves before it grows to that.</summary>
-    private const double TypeWhole = 180, NameWhole = 2 * NameMinWidth;
-
     /// <summary>
-    /// [S-20843] The widths of <paramref name="columns"/> in a table whose name has <paramref name="name"/> beside them at their own
-    /// widths: a table with room to spare writes its types out.
+    /// [S-20843] A column's width in a table whose longest type is <paramref name="type"/> wide (0: not known): types are written out,
+    /// so their column is whole or, where the name would have too little beside it, not there.
     /// </summary>
-    public static double[] Widths(IReadOnlyList<FolderColumn> columns, double name)
-        => [.. columns.Select(c => Width(c) + (c == FolderColumn.Type ? Math.Clamp(name - NameWhole, 0, TypeWhole - Width(c)) : 0))];
+    public static double Width(FolderColumn column, double type)
+        => column == FolderColumn.Type ? Math.Max(Width(column), Math.Ceiling(type)) : Width(column);
 
     /// <param name="opened">The list's dates are when each file was opened ([S-20252]).</param>
     public static string Title(FolderColumn column, bool opened = false) => column switch

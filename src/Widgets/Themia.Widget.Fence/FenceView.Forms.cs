@@ -49,6 +49,9 @@ internal sealed partial class FenceView
     private void Stand()
     {
         _form = FormNow();
+
+        // [S-20217] Edge to edge over items' cards alone: a form without icon boxes is one card, and its bar has that card's insets.
+        _frame.Apart = Apart && FenceForms.HoldsIcons(_form);
         if (HasBar || _config.Head.Place == HeadPlace.Hidden)
         {
             _frame.Show(_config.Head);
@@ -58,6 +61,13 @@ internal sealed partial class FenceView
             var hidden = _config.Head.Clone();
             hidden.Place = HeadPlace.Hidden;
             _frame.Show(hidden);
+        }
+
+        // The bar's insets and what it leaves out are its card's width's; its height is the display's title rows.
+        if (ActualWidth > 0 && ActualHeight > 0)
+        {
+            _frame.Size(new WidgetArea(ActualWidth, ActualHeight));
+            _frame.Band = Cells.Title;
         }
 
         var small = _form is FenceForm.Marks or FenceForm.Strip or FenceForm.Alone;
