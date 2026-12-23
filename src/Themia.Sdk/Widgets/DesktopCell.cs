@@ -63,8 +63,19 @@ public readonly record struct DesktopLook(DesktopIconSize Size, DesktopIconLayou
     /// <summary>[S-19957] Where the name stands by the icon: the icon layout, in a row always beside it.</summary>
     public DesktopIconLayout Drawn => IsRow ? DesktopIconLayout.Beside : Layout;
 
-    /// <summary>[S-5593] [S-19957] The icon's side: the icon size's, a row's its density's lead (36, 24, 16).</summary>
-    public double IconSide => IsRow ? ItemLayout.LeadSide(Density) : DesktopCell.Icon(Size);
+    /// <summary>[S-5593] [S-19957] The icon's side: the icon size's, a row's its density's (<see cref="RowIcon"/>).</summary>
+    public double IconSide => IsRow ? RowIcon(Density) : DesktopCell.Icon(Size);
+
+    /// <summary>
+    /// [S-21590] A fence's row icon in <paramref name="density"/>: Regular 36, Dense 24, Compact 16. The fence's own sizes, not a
+    /// list item's lead: a change of the list item never moves a fence's icon.
+    /// </summary>
+    public static double RowIcon(ItemDensity density) => density switch
+    {
+        ItemDensity.Compact => FamilyShape.Icon,
+        ItemDensity.Dense => FamilyShape.Icon + FamilySpace.S2,
+        _ => FamilyShape.IconLarge + FamilySpace.S1,
+    };
 
     /// <summary>[S-19957] The name's type: Caption in an icon cell, as Explorer's; Body in a row, as every item's title.</summary>
     public TypeStep NameType => IsRow ? FamilyType.Body : FamilyType.Caption;
