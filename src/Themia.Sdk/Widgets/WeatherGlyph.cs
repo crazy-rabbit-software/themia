@@ -18,4 +18,11 @@ public static class WeatherGlyph
         WeatherLook.Thunderstorm => Glyphs.Thunderstorm,
         _ => Glyphs.Weather,
     };
+
+    /// <summary>[S-21190] The sky now: a clear one at <paramref name="night"/> is the moon.</summary>
+    public static string Of(WeatherLook look, bool night) => night && look == WeatherLook.Clear ? Glyphs.Moon : Of(look);
+
+    /// <summary>[S-21190] Whether <paramref name="now"/> (the place's clock) is before the day's sunrise or after its sunset; a day that names neither is day.</summary>
+    public static bool IsNight(ForecastDay? today, TimeOnly now)
+        => today is { Sunrise: { } rise, Sunset: { } set } && (now < rise || now >= set);
 }
