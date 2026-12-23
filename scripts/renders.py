@@ -1,9 +1,9 @@
 """[S-14341] The renders the widget checks share: one render pass, many judges.
 
-The gap check (scripts/gap-check.py), the item check (scripts/item-check.py) and the widget audit
-(.claude/workflows/widget-audit.js) look at the same pictures: a kind in a state at a set of sizes, drawn by
-`Themia.exe --render widget <kind> <png> --sizes <s> --transparent --layout-json <json> [--state <s>]`. This module draws
-each of them once per build and keeps it:
+The gap check (scripts/gap-check.py), the item check (scripts/item-check.py), the size check (scripts/size-check.py) and
+the widget audit (.claude/workflows/widget-audit.js) look at the same pictures: a kind in a state at a set of sizes, drawn by
+`Themia.exe --render widget <kind> <png> --sizes <s> --transparent --layout-json <json> --state <s> --machine sample` (always
+a state and the sample machine: a render never reads this PC). This module draws each of them once per build and keeps it:
 
 - one process for many pictures: the jobs go to `Themia.exe --render widget-batch <jobs.json>` ([S-14340]) in chunks, a few
   workers at a time (default 2: the PC hard-hung under ~16 renders at once), so WinUI starts once a chunk, not once a
@@ -14,8 +14,8 @@ each of them once per build and keeps it:
   (or --cache / THEMIA_RENDER_CACHE), one folder a build, the newest few kept;
 - the kinds and their states from the build's own catalog (`Themia.exe --render catalog`, [S-14342]), asked once a
   build and kept with the renders: never a folder name or a regex over the sources;
-- one sweep drawing at a time on this PC: a second waits for the first (a lock in the user's home folder, released
-  when its process ends however it ends).
+- at most four render processes on this PC at once, whoever starts them (`Slot`): each takes one of four lock files, in
+  ~/.themia-render-slots or the folder THEMIA_RENDER_SLOTS names, released when its process ends however it ends.
 
 usage, beside the checks:  python scripts/renders.py [--exe <Themia.exe>] (--kinds a,b | --changed [range] | --all)
                                                      [--state s] [--sizes s1;s2] [--flags="--hover 0.5,0.3"] [--out <dir>]
@@ -69,39 +69,36 @@ def find_exe(root, exe=None):
 EVERY_STATE_STYLES = {'music'}
 
 
-class Lock:
-    """One sweep drawing at a time on this PC (the PC hard-hung under ~16 renders at once): the second waits, saying
-    whose sweep it waits for. An OS lock on a file in the user's home folder, so a killed sweep never leaves it held."""
+class Slot:
+    """[S-14341] One of the four render processes this PC runs at once (it hard-hung under many WinUI renders): every
+    process that draws holds one, so any number of checks may run side by side. OS locks on files, so a killed check never
+    leaves one held."""
 
-    def __init__(self, say):
+    COUNT = 4
+
+    def __init__(self, say, folder=None):
         self.say = say
-        self.path = os.environ.get('THEMIA_RENDER_LOCK') or os.path.join(os.path.expanduser('~'), '.themia-renders.lock')
+        self.folder = folder or os.environ.get('THEMIA_RENDER_SLOTS') or os.path.join(os.path.expanduser('~'), '.themia-render-slots')
         self.handle = None
 
     def __enter__(self):
         import msvcrt
-        self.handle = open(self.path, 'a+b')
+        os.makedirs(self.folder, exist_ok=True)
         waited = False
         while True:
-            try:
-                self.handle.seek(0)
-                msvcrt.locking(self.handle.fileno(), msvcrt.LK_NBLCK, 1)
-                break
-            except OSError:
-                if not waited:
-                    self.say(f'renders: another sweep is drawing ({self._holder()}); waiting for it')
-                    waited = True
-                time.sleep(2)
-        with open(self.path + '.who', 'w', encoding='utf-8') as f:
-            f.write(f'pid {os.getpid()} in {repo_root()} since {time.strftime("%H:%M:%S")}')
-        return self
-
-    def _holder(self):
-        try:
-            with open(self.path + '.who', encoding='utf-8') as f:
-                return f.read().strip()
-        except OSError:
-            return 'unknown'
+            for i in range(self.COUNT):
+                handle = open(os.path.join(self.folder, f'slot{i}.lock'), 'a+b')
+                try:
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    self.handle = handle
+                    return self
+                except OSError:
+                    handle.close()  # ignore: another render holds this one; the next is tried
+            if not waited:
+                self.say(f'renders: {self.COUNT} renders are running on this PC; waiting for one to end')
+                waited = True
+            time.sleep(0.5)
 
     def __exit__(self, *exc):
         import msvcrt
@@ -141,10 +138,10 @@ class Job:
         return hashlib.sha1(json.dumps(parts).encode('utf-8')).hexdigest()[:20]
 
     def args(self, png):
-        """What follows `--render widget` for this job, as the checks have always drawn it."""
-        args = [self.kind, png, '--sizes', self.sizes, *self.flags, '--layout-json', png + '.layout.json']
-        if self.state:
-            args += ['--state', self.state]
+        """What follows `--render widget` for this job: always a state and the sample machine, so nothing of this PC is read
+        (a kind that offers no state says so and draws its default)."""
+        args = [self.kind, png, '--sizes', self.sizes, *self.flags, '--layout-json', png + '.layout.json',
+                '--machine', 'sample', '--state', self.state or 'sample']
         if self.style:
             args += ['--style', self.style]
         return args
@@ -179,7 +176,7 @@ class Renders:
     def __init__(self, exe, cache=None, workers=2, timeout=120, theme='dark', chunk=CHUNK, say=None):
         self.exe = exe
         self.theme = theme
-        self.workers = max(1, workers)
+        self.workers = min(Slot.COUNT, max(1, workers))
         self.timeout = timeout
         self.chunk = max(1, chunk)
         self.say = say or (lambda text: print(text, file=sys.stderr, flush=True))
@@ -229,13 +226,14 @@ class Renders:
         os.replace(tmp, meta)
 
     def catalog(self):
-        """[S-14342] Every kind of this build: [{id, project, traits, styles, states}], asked once a build."""
+        """[S-14342] Every kind of this build: [{id, project, traits, styles, resizes, naturals, states}], asked once a build."""
         path = os.path.join(self.dir, 'catalog.json')
         if not os.path.exists(path):
             tmp = path + '.tmp.json'
             try:
-                p = subprocess.run([self.exe, '--render', 'catalog', tmp], capture_output=True, text=True, encoding='utf-8',
-                                   errors='replace', timeout=300)
+                with Slot(self.say):
+                    p = subprocess.run([self.exe, '--render', 'catalog', tmp], capture_output=True, text=True,
+                                       encoding='utf-8', errors='replace', timeout=300)
             except subprocess.TimeoutExpired:
                 sys.exit(f'{self.exe} --render catalog timed out')
             if p.returncode != 0 or not os.path.exists(tmp):
@@ -251,6 +249,12 @@ class Renders:
         for k in self.catalog():
             out.setdefault(k['project'], []).append(k['id'])
         return out
+
+    def natural(self, kind, style=''):
+        """[S-20607] The size a new card of a kind gets in a style ('': its default config's), as (width, height) in DIPs."""
+        naturals = next(k['naturals'] for k in self.catalog() if k['id'] == kind)
+        width, height = naturals[style].split('x')
+        return float(width), float(height)
 
     def states(self, kinds):
         """Every kind's states, from the catalog: [''] (its default alone) for a kind that offers none."""
@@ -285,8 +289,7 @@ class Renders:
                 todo.append(job)
         if not todo:
             return results
-        with Lock(self.say):
-            self._draw(todo, results)
+        self._draw(todo, results)
         return results
 
     def _draw(self, todo, results):
@@ -329,7 +332,8 @@ class Renders:
         job alone; the rest go on in a new process."""
         remaining = list(chunk)
         while remaining:
-            remaining = self._batch(remaining, finished)
+            with Slot(self.say):
+                remaining = self._batch(remaining, finished)
 
     def _batch(self, jobs, finished):
         ids = {str(i): job for i, job in enumerate(jobs)}
@@ -450,14 +454,14 @@ def add_arguments(ap):
                     help='the kinds a git range touches (the default; with no range the branch against winui, '
                          'uncommitted changes included; "since-sweep": since the last full sweep in this checkout)')
     ap.add_argument('--all', action='store_true', help='every kind: the full sweep (recorded for --changed since-sweep)')
-    ap.add_argument('--jobs', type=int, default=2, help='render processes at once (default 2)')
+    ap.add_argument('--jobs', type=int, default=2, help='render processes at once (default 2, at most 4)')
     ap.add_argument('--timeout', type=int, default=120, help='seconds a picture may take')
     ap.add_argument('--cache', help='the render cache (default TestResults/renders, or THEMIA_RENDER_CACHE)')
 
 
-def open_renders(a):
+def open_renders(a, theme='dark'):
     root = repo_root()
-    return Renders(find_exe(root, a.exe), cache=a.cache, workers=a.jobs, timeout=a.timeout)
+    return Renders(find_exe(root, a.exe), cache=a.cache, workers=a.jobs, timeout=a.timeout, theme=theme)
 
 
 def pick(a, renders):
