@@ -260,4 +260,52 @@ public class AccountDavTests
     [InlineData("   ", null)]
     public void S516_typed_addresses_become_urls(string typed, string? expected)
         => Assert.Equal(expected, DavUrls.FromTyped(typed)?.AbsoluteUri);
+
+    // ---- [S-567] The home set a stored calendar belongs to -----------------------------------------
+
+    private const string Calendars = """
+        <multistatus xmlns="DAV:">
+          <response><href>/123/calendars/</href>
+            <propstat><prop><resourcetype><collection/></resourcetype></prop><status>HTTP/1.1 200 OK</status></propstat></response>
+          <response><href>/123/calendars/6F9A-11/</href>
+            <propstat><prop><displayname>Home</displayname>
+              <resourcetype><collection/><calendar xmlns="urn:ietf:params:xml:ns:caldav"/></resourcetype></prop>
+              <status>HTTP/1.1 200 OK</status></propstat></response>
+          <response><href>/123/calendars/77B0-22/</href>
+            <propstat><prop><displayname>Family</displayname>
+              <resourcetype><collection/><calendar xmlns="urn:ietf:params:xml:ns:caldav"/><shared xmlns="http://calendarserver.org/ns/"/></resourcetype></prop>
+              <status>HTTP/1.1 200 OK</status></propstat></response>
+        </multistatus>
+        """;
+
+    private static string Naming(string property) => $"""
+        <multistatus xmlns="DAV:"><response><href>/</href>
+          <propstat><prop>{property}</prop><status>HTTP/1.1 200 OK</status></propstat></response></multistatus>
+        """;
+
+    private static string HomeSet(string href)
+        => Naming($"""<calendar-home-set xmlns="urn:ietf:params:xml:ns:caldav"><href xmlns="DAV:">{href}</href></calendar-home-set>""");
+
+    private static Task<DavReply?> ListHome(FakeServer server)
+        => DavDiscovery.ListHomeAsync(new Uri(Base + "/123/calendars/6F9A-11/"), DavKind.Calendar, server.Propfind, CancellationToken.None);
+
+    [Fact]
+    public async Task S567_the_home_set_is_found_through_the_calendars_principal()
+    {
+        var server = new FakeServer()
+            .At("/123/calendars/6F9A-11/", 207, Naming("<current-user-principal><href>/123/principal/</href></current-user-principal>"))
+            .At("/123/principal/", 207, HomeSet(Base + ":443/123/calendars/"))
+            .At("/123/calendars/", 207, Calendars);
+
+        Assert.Equal(Calendars, (await ListHome(server))?.Body);
+    }
+
+    [Fact]
+    public async Task S578_a_home_set_on_another_origin_is_never_asked()
+    {
+        var server = new FakeServer().At("/123/calendars/6F9A-11/", 207, HomeSet("https://evil.example/123/calendars/"));
+
+        Assert.Null(await ListHome(server));
+        Assert.DoesNotContain(server.Asked, a => a.Url.Contains("evil", StringComparison.Ordinal));
+    }
 }
