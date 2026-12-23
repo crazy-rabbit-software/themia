@@ -19,7 +19,7 @@ public sealed class Arrangement
 
     /// <summary>
     /// [S-19620] [S-20890] The grid the boxes are whole cells of ([S-19621]: 10 DIPs a cell on every screen): the design grid
-    /// of a view's stored arrangement (the finest screen it was edited on, each axis on its own), the display's own of one it
+    /// of a view's stored arrangement (the finest screen it was edited on), the display's own of one it
     /// shows scaled.
     /// </summary>
     public Geometry.GridSpace Grid { get; private set; } = DesignGrid;
