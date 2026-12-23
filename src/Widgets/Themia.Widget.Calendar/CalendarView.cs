@@ -116,7 +116,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
         _days = FollowLinks();
         _agenda = NewAgenda(host);
-        _headline = NewHeadline(host);
         FillHead();
     }
 
@@ -131,7 +130,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _frame.Add(RowsHost());
         _frame.Message(_state);
         Children.Add(_frame);
-        Children.Add(_headline);
 
         // [S-12481] The problem glyph and the ring, in the head before its search icon.
         _status.Place(this);
@@ -375,24 +373,29 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     {
         var screen = Screen;
         var ready = screen.Kind == Themia.Sdk.Kit.KitScreenKind.Items;
+        var marked = _problems.Count > 0;
         _problems = ready ? Themia.Sdk.Kit.KitFreshness.Lines(Strings.Current, _feed.Outcomes, _clock()) : [];
+        if (marked != _problems.Count > 0)
+        {
+            Stand();
+        }
 
-        // [S-20827] Without the head only rows leave the mark room; over a day's cells it would cover their numbers.
+
+        // [S-20827] Without the head the face gives the mark a place of its own as it is drawn; the ring stands in a head only.
         var room = _shape.Form == CalendarForm.Headed || _shape is { Form: CalendarForm.Bare, Face: CalendarFaceKind.Rows };
-        _status.Show(room ? _problems : [], room && _feed.Busy, ready && screen.OffersAccounts);
+        _status.StandAt(_shape.Form == CalendarForm.Bare ? ((ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default()) - KitStatus.Side) / 2) - FamilySpace.ContentTop : null);
+        if (room || _problems.Count == 0)
+        {
+            _status.Show(_problems, room && _feed.Busy, ready && screen.OffersAccounts);
+        }
     }
 
     // -----------------------------------------------------------------------------------------
     // Navigation
     // -----------------------------------------------------------------------------------------
 
-    /// <summary>
-    /// [S-568] [S-17685] What the card shows of its period: the config's; [S-20824] a week of hours in a narrow card the days it
-    /// holds from today on, the title, the paging and the load following them.
-    /// </summary>
-    private CalendarPeriod Shown => _shape.Face == CalendarFaceKind.Week && _shape.Days < CalendarSizing.WeekDays
-        ? _config.Period with { WeekDays = _shape.Days, WeekFrom = WeekFirstDay.Today }
-        : _config.Period;
+    /// <summary>[S-568] [S-17685] What the card shows of its period: the config's at every size.</summary>
+    private CalendarPeriod Shown => _config.Period;
 
     /// <summary>[S-568] The days the layout covers, which is what is drawn.</summary>
     private (DateOnly First, DateOnly Last) Range() => CalendarRules.ViewRange(Layout, _anchor, Today, Shown);
@@ -543,13 +546,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _card = area;
         Stand();
         Render();
-
-        // [S-20824] A narrower week shows other days than were loaded.
-        if (_data is not null && _requestKey.Length > 0 && RequestKey() != _requestKey)
-        {
-            PublishRange();
-            _ = RefreshAsync(force: false);
-        }
     }
 
     /// <summary>
@@ -566,6 +562,14 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
         var title = CalendarForms.WidestTitle(Layout, _anchor.Year, _config.Period.Days, Strings.Current);
         var shape = CalendarForms.Of(_config, _card.Width, _card.Height + FamilySpace.ContentTop, title);
+
+        // [S-20827] A failed sync's mark takes a button's room from the head's end: the title stays, a button leaves.
+        if (_problems.Count > 0)
+        {
+            var (arrows, search) = CalendarForms.HeadButtons(_card.Width - FamilyShape.LineButton - FamilySpace.S3, title);
+            shape = shape with { Arrows = arrows, Search = search };
+        }
+
         var moved = (shape.Form == CalendarForm.Headed) != (_shape.Form == CalendarForm.Headed);
         _shape = shape;
         if (moved)
@@ -631,10 +635,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
         var stated = _state.Visibility == Visibility.Visible;
 
-        // [S-20820] A card too small for its face says the one thing; a message has its own small forms.
-        var headline = !stated && !Finding && _shape.Form == CalendarForm.Headline;
-        _frame.Visibility = headline ? Visibility.Collapsed : Visibility.Visible;
-        _headline.Visibility = headline ? Visibility.Visible : Visibility.Collapsed;
         _content.Visibility = stated ? Visibility.Collapsed : Visibility.Visible;
         if (stated)
         {
@@ -653,17 +653,22 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return;
         }
 
-        if (headline)
+        // [S-20820] A card too small for its face; a message has its own small forms.
+        if (_shape.Form > CalendarForm.Bare)
         {
             HideAgenda();
-            DrawHeadline();
+            DrawSmall(_shape.Form, width, height);
             return;
         }
 
-        if (_shape.Form == CalendarForm.WeekRow)
+        // [S-20829] Too narrow for rows or hours: the same cells under the head.
+        if (_shape.Face == CalendarFaceKind.Cells)
         {
             HideAgenda();
-            DrawWeekRow(width, height);
+            var room = new Grid();
+            _content.Children.Add(room);
+            DrawEvents(room, width, height);
+            ShowNavigation(ready);
             return;
         }
 
@@ -678,7 +683,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
                 break;
 
             case CalendarStyle.Day:
-                DrawDay(width, height);
+                _content.Children.Add(DayHours(_anchor, width, height));
                 break;
 
             case CalendarStyle.Year:

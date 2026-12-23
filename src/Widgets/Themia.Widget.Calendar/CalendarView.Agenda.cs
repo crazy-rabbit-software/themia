@@ -34,13 +34,19 @@ internal sealed partial class CalendarView
     /// </summary>
     private readonly Border _rowsTop = new() { Height = 0 };
 
+    /// <summary>[S-20835] The room before the rows: the month's, where they stand beside it.</summary>
+    private readonly ColumnDefinition _rowsBefore = new() { Width = new GridLength(0) };
+
     /// <summary>The rows under <see cref="_rowsTop"/>; with no background, so a click over the strip reaches it.</summary>
     private Grid RowsHost()
     {
         var host = new Grid();
         host.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         host.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        host.ColumnDefinitions.Add(_rowsBefore);
+        host.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         SetRow(_agenda, 1);
+        SetColumn(_agenda, 1);
         host.Children.Add(_rowsTop);
         host.Children.Add(_agenda);
         return host;
@@ -93,8 +99,9 @@ internal sealed partial class CalendarView
 
         var area = RowsArea(width, height);
         // [S-11540] The config's rows and lines at every size: the height was made for them.
-        var plan = KitPlanner.Plan(area, AgendaSpec.Spec, new KitChoices(KitShow.None) { Rows = Themia.Widget.Calendar.CalendarSizing.AgendaShown(agenda) });
+        (area, var plan) = PlanRows(area, new KitChoices(KitShow.None) { Rows = Themia.Widget.Calendar.CalendarSizing.AgendaShown(agenda) }, items.Count + groups.Count);
 
+        _rowsBefore.Width = new GridLength(0);
         _rowsTop.Height = FamilySpace.ContentTop;
         _agenda.Visibility = Visibility.Visible;
         _agenda.Page = _agendaPage;
@@ -118,6 +125,21 @@ internal sealed partial class CalendarView
     /// <summary>The box the kit's list draws its rows in, <paramref name="height"/> tall from the head's foot: the list counts the inset it is lifted by itself.</summary>
     private WidgetArea RowsArea(double width, double height)
         => _area with { Width = width, Height = Math.Max(0, height - FamilySpace.Inset), Scale = XamlRoot?.RasterizationScale ?? 1 };
+
+    /// <summary>The rows' plan in <paramref name="area"/>, [S-20834] without the sliver of a last one: the area less it.</summary>
+    private static (WidgetArea Area, KitPlan Plan) PlanRows(WidgetArea area, KitChoices choices, int lines)
+    {
+        var plan = KitPlanner.Plan(area, AgendaSpec.Spec, choices);
+        var room = KitPlanner.ListHeight(area);
+        var whole = area.IsMeasured ? CalendarSizing.Unslivered(room, plan.RowHeight, lines) : room;
+        if (whole >= room)
+        {
+            return (area, plan);
+        }
+
+        area = area with { Height = area.Height - (room - whole) };
+        return (area, KitPlanner.Plan(area, AgendaSpec.Spec, choices));
+    }
 
     // ---- the search ([S-20232]) ----------------------------------------------------------------------
 
@@ -171,7 +193,8 @@ internal sealed partial class CalendarView
 
         var area = RowsArea(width, height);
         var agenda = _config as CalendarAgendaConfig ?? new CalendarAgendaConfig();
-        var plan = KitPlanner.Plan(area, AgendaSpec.Spec, new KitChoices(KitShow.None) { Rows = CalendarSizing.AgendaShown(agenda) });
+        (area, var plan) = PlanRows(area, new KitChoices(KitShow.None) { Rows = CalendarSizing.AgendaShown(agenda) }, found.Count + found.Select(f => f.Day).Distinct().Count());
+        _rowsBefore.Width = new GridLength(0);
         _rowsTop.Height = FamilySpace.ContentTop;
         _agenda.Visibility = Visibility.Visible;
         _agenda.Page = _foundPage;

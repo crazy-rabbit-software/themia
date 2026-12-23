@@ -39,10 +39,24 @@ public sealed class MonthLayoutTests
     }
 
     [Fact]
+    public void S20835_a_month_with_its_day_beside_it_keeps_its_six_weeks_and_no_rows_under_it()
+    {
+        var width = MonthLayouts.BesideFrom - MonthLayouts.BesideList;
+        Assert.Equal(0, MonthLayouts.Plan(width, 770, 0, Grid, anchorRow: 4, mostItems: 3, beside: true).UnderHeight);
+        Assert.True(MonthLayouts.Plan(width, 770, 0, Grid, anchorRow: 4, mostItems: 3).UnderHeight > 0);
+        Assert.True(MonthLayouts.Plan(width, 170, 0, Grid, anchorRow: 4, mostItems: 3, beside: true).KeepsDots);
+    }
+
+    [Fact]
     public void S20822_a_short_dots_month_is_still_six_weeks_its_dots_leave_then_its_weekday_letters()
     {
         var dotted = MonthLayouts.Plan(300, 200, 0, Grid, anchorRow: 4, mostItems: 3);
         Assert.Equal((MonthFace.Dots, 6, true), (dotted.Face, dotted.Rows, dotted.KeepsDots));
+
+        // Its rows wherever a number of 10.5 and its dots stand in them.
+        Assert.True(MonthLayouts.Plan(300, 170, 0, Grid, anchorRow: 4, mostItems: 3).KeepsDots);
+        Assert.True(MonthLayouts.Plan(480, 170, 0, Grid, anchorRow: 4, mostItems: 3).KeepsDots);
+        Assert.False(MonthLayouts.Plan(300, 130, 0, Grid, anchorRow: 4, mostItems: 3).KeepsDots);
 
         var bare = MonthLayouts.Plan(300, 100, 0, Grid, anchorRow: 4, mostItems: 3);
         Assert.Equal((MonthFace.Number, 6, 0), (bare.Face, bare.Rows, bare.FirstRow));
@@ -62,6 +76,10 @@ public sealed class MonthLayoutTests
         Assert.Equal(MonthFace.Chips, weeks.Face);
         Assert.InRange(weeks.Rows, MonthLayouts.LeastEventWeeks, 5);
         Assert.InRange(4, weeks.FirstRow, weeks.FirstRow + weeks.Rows - 1);
+
+        // [S-20822] A column holds five letters of a title, or the day's dots.
+        Assert.Equal(MonthFace.Dots, MonthLayouts.Plan(400, 400, 0, Grid, 4, 3, events: true).Face);
+        Assert.Equal(MonthFace.Chips, MonthLayouts.Plan(600, 400, 0, Grid, 4, 3, events: true).Face);
 
         // Lower, or narrower than a chip's column: every week of the dots month.
         Assert.Equal((MonthFace.Number, 6), (MonthLayouts.Plan(800, 100, 0, Grid, 4, 3, events: true).Face, MonthLayouts.Plan(800, 100, 0, Grid, 4, 3, events: true).Rows));
@@ -103,7 +121,7 @@ public sealed class MonthLayoutTests
     {
         // [S-17681] (WR-18: "a widget should not change its layout with its size") Events lists lines in every cell from its
         // least to a wall-sized card; Dots keeps its dots however wide its columns are.
-        foreach (var (width, height) in new[] { (392.0, 300.0), (910.0, 540.0), (1820.0, 1080.0), (7 * 56.0, 60 + (6 * 50.0)) })
+        foreach (var (width, height) in new[] { (504.0, 300.0), (910.0, 540.0), (1820.0, 1080.0), (7 * 72.0, 60 + (6 * 50.0)) })
         {
             var events = MonthLayouts.Plan(width, height, 36, Grid, anchorRow: 0, mostItems: 3, events: true);
             Assert.Equal(MonthFace.Chips, events.Face);

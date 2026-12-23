@@ -20,7 +20,7 @@ languages). Tests: the rules' are Core's; the config's are the module host's (`C
 `OfficeConfigTests`); the agenda's items (and the narrow week's rows) are `Tests/AgendaSpecTests.cs`; the week's fit is Core's `CalendarFitTests`; the menu's `Tests/CalendarMenuTests.cs`; the sizes'
 `Tests/CalendarSizingTests.cs`; the month with titles' `Tests/MonthPlanTests.cs`; the month's cells
 `Tests/MonthLayoutTests.cs`; the search `Tests/CalendarFindTests.cs`; the kinds' spans `Tests/CalendarKindsTests.cs`; what a
-card shows at its size (`CalendarForms.cs`, `CalendarHeadline.cs`, `CalendarView.Small.cs`) `Tests/CalendarFormsTests.cs`.
+card shows at its size (`CalendarForms.cs`, `EventCells.cs`, `CalendarView.Small.cs`) `Tests/CalendarFormsTests.cs`.
 
 **Sizes** (owner decision 2026-11-12, [S-2438]; *what a small card shows is [S-20820]'s since 2026-12-23*): each style's size follows its own settings and never
 the box; no `Disclosure`, no tier, no width decides what a style shows (the weekday names and a
@@ -431,38 +431,56 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 ## Every size ([S-20600])
 
 - **[S-20820]** **A calendar's forms** (WR-156, WR-157; `CalendarForms`, over `FormFit`): the kind's face under its head; the face
-  alone from the card's top edge; the week as one row of seven days (the month, the week, the strip); the headline
-  ([S-20826]). A face is items of one size, never scaled, so a form's need is the least card that holds one unit of it whole:
-  a month of cells of 15 × 12 (105 × 72), one of the year's months (80 × 80), three rows of events (100 × 90), three hours
-  (110 × 90), the strip's band (105 × 100). Each form holds what the next one shows, so growing a card never takes anything
-  away. Tests `CalendarFormsTests.S20820_`.
-- **[S-20821]** **The week as one row**: its seven days across the card, today's number in its pill: the weekday's letter over
-  the number over its dots, the letters and the number, the letters beside it (a strip with room across only), the number
-  alone; one scale for the row, no text under 9. A tap on a day selects it as in the month. Test `CalendarFormsTests.S20821_`.
+  alone from the card's top edge; the week as a row ([S-20821]) or a column ([S-20828]) of its seven days (the month, the
+  week, the strip, the year); one day, or the next events ([S-20826]). A face is items of one size, never scaled, so a form's
+  need is the least card that holds one unit of it whole: a month of its six weeks, one of the year's months (80 x 80), three
+  rows of events, three hours, the strip's band. Every larger card holds a smaller one's form, so growing a card never takes
+  anything away. Tests `CalendarFormsTests.S20820_`.
+- **[S-20821]** **A day in a cell** (`CalendarForms.CellOf`): its weekday over its number over its dots; the three beside each other
+  in a low wide cell; the weekday beside or over the number; the number alone. The seven cells of a week are alike, today's
+  number in its pill, the selected day ringed; a day alone in its card grows to 24. A larger cell never loses a part or draws
+  a smaller number, no text is under 9. A tap on a day selects it as in the month. Tests `CalendarFormsTests.S20821_`.
 - **[S-20822]** **The month and the hours give way in whole units.** A dots month is its six weeks at every size: under rows of
-  30 its dots leave, under 92 its weekday letters; a number never shrinks as its card grows. An events month shows three
-  weeks of lines at least, in columns of 52 at least; a smaller one is the dots month. The dots stand right under their
-  number and 12 from the next day's. A dots month taller than its numbers can use (they fill their columns) gives the rest,
-  at most half, to the chosen day's events (today's without one), three rows at least. A timeline's hours are whole ones,
-  30 at least, sharing its room: none is cut by the foot ([S-15671], [S-17793] before). Tests `MonthLayoutTests.S20822_`,
-  `CalendarSizingTests.S15671_S20822_`, `S17793_S20822_`.
+  20 its dots leave, then its weekday letters; a number never shrinks as its card grows. An events month shows three weeks of
+  lines at least, in columns of 72 at least, about five letters of a title, their times from 120; a smaller one is the dots
+  month. The dots stand right under their number and clear of the next day's. A dots month taller than its numbers can use
+  (they fill their columns) gives the rest, at most half, to the chosen day's events (today's without one), three rows at
+  least. A timeline's hours are whole ones, 30 at least, sharing its room: none is cut by the foot ([S-15671], [S-17793]
+  before). Tests `MonthLayoutTests.S20822_`, `CalendarSizingTests.S15671_S20822_`, `S17793_S20822_`.
 - **[S-20823]** **The head gives way by its widest title** of the year in the language, never by the month on screen, so nothing
-  comes or goes as the calendar pages: back and forward leave first, then the search, then the head. Test
-  `CalendarFormsTests.S20823_`.
-- **[S-20824]** **A narrow week of hours** shows fewer whole days, from today, each 44 wide at least and three at least, its
-  range, its title and its paging with them; its hour labels are "07" where the long ones would cost a day. Narrower or lower
-  it is the strip: every day's marks over the chosen day's rows. Test `CalendarFormsTests.S20824_`.
+  comes or goes as the calendar pages: the search leaves first, then back and forward, then the head. A card 200 wide has them
+  all beside the longest month. Test `CalendarFormsTests.S20823_`.
+- **[S-20824]** **A week shows its seven days at every size.** Its hours stand from days of 52 (400 wide), their labels "07" where
+  the long ones would cost a day; a narrower or lower card is the strip over the chosen day's rows, and from eight hours of
+  room under it that day's hours. Test `CalendarFormsTests.S20824_`.
 - **[S-20825]** **A small year** shows whole lines of its months, today's among them, never the first months of the year cut; its
   day numbers turn into the squares where one numbered month does not fit. The months keep their size, the gap at the right
-  and under them ([S-16438]). Test `CalendarFormsTests.S20825_`.
-- **[S-20826]** **The headline** (`CalendarHeadline`, one item alone on the row base, `ItemFace`): the day and the agenda say the
-  next event, its time (with the weekday on another day) over its name: the first timed event of the days loaded not
-  over, else the first day's all-day one; a tap opens it. Every other calendar, and those two where no event comes or its
-  time does not fit, says today's date: the number, its weekday and its month. Tests `CalendarFormsTests.S20826_`.
-
-- **[S-20827]** **A failed sync on a small card**: under a head its glyph stands there ([S-20230]); bare rows leave it room at
-  their top end; the headline is led by it, its lines in the tooltip; the other bare faces and the week's row draw none (it
-  covered their days), their Refresh line in the menu says the age. Test `CalendarFormsTests.S20827_`.
+  and under them ([S-16438]); a whole year stands in even lines (6 and 6, 4 and 4 and 4) where the card has the height. Tests
+  `CalendarFormsTests.S20825_`.
+- **[S-20826]** **The next events in a small card** (`EventCells`): of the day or the agenda those not over, a day's timed ones
+  first, then what lasts it whole; under each other, beside each other in a strip, as many whole ones as fit. Each says its
+  time (with the weekday on another day) and its name behind its calendar's bar, on two or three lines in a narrow card; where
+  less than five letters of a name fit, the times alone. A tap opens the event. With no event the card says that; where not
+  even that fits, the date. Tests `CalendarFormsTests.S20826_`.
+- **[S-20827]** **A failed sync has its glyph on every card** but one of 20 x 20 or 40 x 20, in a place of its own that covers no
+  day: under a head there ([S-20230]); on bare rows at the first one's end; at the end of a month's weekday line, over the
+  hours' labels, over the strip's last day; in a row, a column or a headline in room those leave it at their end or top.
+  Test `CalendarFormsTests.S20827_`.
+- **[S-20828]** **The week as a column**: in a card too narrow for its row the seven days stand under each other, from 84 tall.
+  Tests `CalendarFormsTests.S20820_S20828_`.
+- **[S-20829]** **Rows of events need 170, a day's hours 110**: a narrower card with room for the head has the cells of [S-20826]
+  under it, so a time is never lost to a name. Test `CalendarFormsTests.S20820_growing_a_card_never_takes_a_form_a_face_or_a_button_back`.
+- **[S-20833]** **The strip in a low card** (`CalendarSizing.StripIn`) gives up the room over its weekdays, then its "+3" counts. Under
+  a row of room one line of the chosen day's next event stands below it; in a week of nothing the strip says so. Test
+  `CalendarFormsTests.S20833_`.
+- **[S-20834]** **No sliver of a row**: a list's last row of which a third or less would show is not drawn; the room stays free at the
+  foot. Test `CalendarFormsTests.S20834_`.
+- **[S-20835]** **A wide dots month** (760) has the chosen day's events beside it, 280 wide, in place of under it, so its numbers and dots
+  keep a month's shape. Test `MonthLayoutTests.S20835_`.
+- **[S-20836]** **What a small face says is whole**: a list of fewer rows than a new card's leaves out the day's events that are over; a
+  timed block narrower than five letters is its colour alone, its time the span, else the start, else none; an empty day's
+  sentence stands between two hours' lines, off the line of now, and in a card under 200 wide in place of the hours. Needs a
+  manual pass (the views' measuring).
 
 ## The calendar header (`calendarHeader`, retired)
 

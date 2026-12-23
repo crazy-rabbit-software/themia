@@ -11,6 +11,7 @@ using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Calendar;
 
@@ -27,9 +28,12 @@ internal sealed partial class CalendarView
     /// <summary>[S-2718] A span bar names its dates beside its title from this width.</summary>
     private const double SpanDatesFrom = 200;
 
-    private void DrawDay(double width, double height)
+    /// <summary>[S-20836] The narrowest timeline whose hours hold "No events today" beside their labels.</summary>
+    private const double EmptyHoursFrom = 200;
+
+    /// <summary>The hours of <paramref name="day"/> in a room of <paramref name="width"/> by <paramref name="height"/>.</summary>
+    private Grid DayHours(DateOnly day, double width, double height)
     {
-        var day = _anchor;
         var zone = TimeZoneInfo.Local;
         var showColors = ShowColors;
         var items = CalendarRules.DayItems(Events, Birthdays, day, zone);
@@ -41,6 +45,7 @@ internal sealed partial class CalendarView
         // hour's one fixed size, every one the card reaches, the last cut by its foot (WR-4, WR-6).
         var band = CalendarSizing.DayBand(allDay.Count);
         var gutter = width >= HourLabelsLongFrom ? HourLabelWidth : HourLabelNarrowWidth;
+
         var timelineWidth = Math.Max(0, width - gutter - FamilySpace.Inset);
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
 
@@ -51,6 +56,15 @@ internal sealed partial class CalendarView
         }
 
         var bandRow = CalendarSizing.DayBandRow(band, cells);
+
+        // [S-20836] A day of nothing in a narrow card is that sentence: it has no room between two hours' lines.
+        if (items.Count == 0 && width < EmptyHoursFrom)
+        {
+            var quiet = new MessageView { Margin = default };
+            quiet.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, NothingOn(day));
+            return new Grid { Children = { quiet } };
+        }
+
         var hours = CalendarSizing.DayHours(height - bandRow, cells);
 
         var root = new Grid { Background = Family.Brush(ColourRole.Clear) };
@@ -80,6 +94,12 @@ internal sealed partial class CalendarView
         var (earliest, latest) = CalendarFit.EventHours(timed, day, zone);
         var window = CalendarFit.HoursOf(hours.Shown, hours.Pitch, earliest, latest, CalendarFit.FocusHour(timed, day, Today, _clock(), zone));
 
+        // [S-20827] The mark of a failed sync over the hours' labels where the band leaves it, else between the first two.
+        if (Marked && _shape.Face == CalendarFaceKind.Hours)
+        {
+            MarkAt(FamilySpace.Inset - 1, bandRow > 0 ? (bandRow - KitStatus.Side) / 2 : hours.Height(0) - (KitStatus.Side / 2), width);
+        }
+
         // The hours' rows, the first one's rule left out where it would stand on the card's top edge.
         var rows = new StackPanel { VerticalAlignment = VerticalAlignment.Top };
         if (bandItem is not null)
@@ -108,15 +128,21 @@ internal sealed partial class CalendarView
         if (items.Count == 0)
         {
             var none = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
-            none.Text = (day == Today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text();
+            none.Text = NothingOn(day);
             none.HorizontalAlignment = HorizontalAlignment.Center;
-            none.VerticalAlignment = VerticalAlignment.Center;
-            none.Margin = new Thickness(FamilySpace.Inset + gutter, bandRow, FamilySpace.Inset, 0);
+            none.VerticalAlignment = VerticalAlignment.Top;
+
+            // [S-20836] In the middle one of the hours, between its lines; not in the one the line of now runs through.
+            var at = window.Count / 2;
+            at += day == Today && window.First + at == _clock().LocalDateTime.Hour ? 1 : 0;
+            at = Math.Min(at, window.Count - 1);
+            var over = hours.Start(at) + ((hours.Height(at) - FamilyType.Body.LineHeight) / 2);
+            none.Margin = new Thickness(FamilySpace.Inset + gutter, over, FamilySpace.Inset, 0);
             SetRow(none, 1);
             root.Children.Add(none);
         }
 
-        _content.Children.Add(root);
+        return root;
     }
 
     /// <summary>
@@ -332,12 +358,16 @@ internal sealed partial class CalendarView
     /// ([S-1266]) gives a long title its second line ([S-2717]), then where and who; one a line tall
     /// keeps the title only (<see cref="CalendarFit.BlockParts"/>).
     /// </summary>
-    private Border TimedBlock(CalendarEvent e, bool showColors, double height, double width)
+    private Border TimedBlock(CalendarEvent e, bool showColors, double height, double width, bool small)
     {
-        var line = FamilyType.Caption.LineHeight;
+        // [S-20836] In a column of under a title's five letters its words are a step smaller.
+        var step = small ? CalendarForms.SmallWords : FamilyType.Caption;
+        var line = step.LineHeight;
         var stack = new StackPanel();
+        var inner = width - (2 * FamilySpace.S1) - FamilyShape.Stroke;
 
         var title = Family.Text(FamilyType.Caption);
+        Family.Step(title, step);
         title.Text = Title(e);
         title.FontWeight = FontWeights.SemiBold;
         stack.Children.Add(title);
@@ -346,17 +376,25 @@ internal sealed partial class CalendarView
 
         // The block's padding and coloured edge come off the title's line.
         var lines = LayoutMath.WholeLines(height, line);
-        var parts = CalendarFit.BlockParts(lines, Overflows(title, width - (2 * FamilySpace.S1) - FamilyShape.Stroke), meta.Length > 0);
+        var parts = CalendarFit.BlockParts(lines, Overflows(title, inner), meta.Length > 0);
 
         if (parts.TitleLines > 1)
         {
             WrapTitle(title);
         }
 
-        if (parts.Time)
+        // [S-20836] The whole span, else the start; never a time cut.
+        var span = e.End > e.Start ? $"{Clock(e.Start)}–{Clock(e.End)}" : Clock(e.Start);
+        var said = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, span);
+        Family.Step(said, step);
+        if (Overflows(said, inner))
         {
-            var time = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
-            time.Text = e.End > e.Start ? $"{Clock(e.Start)}–{Clock(e.End)}" : Clock(e.Start);
+            said.Text = Clock(e.Start);
+        }
+
+        if (parts.Time && !Overflows(said, inner))
+        {
+            var time = said;
             Typography.SetNumeralAlignment(time, FontNumeralAlignment.Tabular);
             stack.Children.Add(time);
         }
@@ -364,13 +402,15 @@ internal sealed partial class CalendarView
         if (parts.Meta)
         {
             var where = Family.Text(FamilyType.Caption, ColourRole.TextTertiary);
+            Family.Step(where, step);
             where.Text = meta;
             stack.Children.Add(where);
         }
 
         var block = new Border
         {
-            Child = stack,
+            // [S-20836] Under five letters of its name a block is its calendar's bar alone, its words in its tooltip.
+            Child = inner >= EventCells.LeastName - FamilySpace.S1 ? stack : null,
             Padding = new Thickness(FamilySpace.S1, 0, FamilySpace.S1, 0),
             CornerRadius = Family.Radius,
             BorderThickness = new Thickness(FamilyShape.Stroke, 0, 0, 0),

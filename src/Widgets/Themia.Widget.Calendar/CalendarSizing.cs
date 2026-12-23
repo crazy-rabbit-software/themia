@@ -156,6 +156,24 @@ public static class CalendarSizing
         return Math.Clamp(((line - held + 1) * across) + 1, 1, 13 - shown);
     }
 
+    /// <summary>
+    /// [S-20825] How many months a line has where <paramref name="columns"/> stand across and <paramref name="lines"/> down: where
+    /// all twelve stand, the most that leaves every line even (6 + 6, 4 + 4 + 4, never 10 + 2); else every one that stands.
+    /// </summary>
+    public static int YearAcross(int columns, int lines)
+    {
+        columns = Math.Clamp(columns, 1, 12);
+        for (var across = columns; across >= 1; across--)
+        {
+            if (12 % across == 0 && 12 / across <= lines)
+            {
+                return across;
+            }
+        }
+
+        return columns;
+    }
+
     // ---- [S-11543] day --------------------------------------------------------------------------------
 
     /// <summary>[S-11543] An hour of a timeline the config sizes: a row of the family's.</summary>
@@ -270,6 +288,46 @@ public static class CalendarSizing
     /// at the card's inset over their marks, grown to end on a grid line, the chosen day's rows right under it.
     /// </summary>
     public static double StripBand(ItemGrid grid) => grid.Whole(FamilySpace.Inset + Strip);
+
+    /// <summary>[S-20833] The lowest strip: 2 over its heads and as much under three marks; its "+n" from <see cref="CountedStrip"/> on.</summary>
+    public static double LeastStrip => WeekHead + CalendarFit.MarksHeight([CalendarFit.WeekMarks]) + FamilySpace.S1;
+
+    /// <summary>[S-20833] The lowest strip that says how many more a day has under its marks.</summary>
+    public static double CountedStrip => Strip + FamilySpace.S1;
+
+    /// <summary>[S-20833] The least height under the strip that one line of the chosen day's next event stands in.</summary>
+    public const double StripLine = 18;
+
+    /// <summary>
+    /// [S-20833] The strip's band in a card <paramref name="height"/> tall (<see cref="StripBand"/> where that and a line under it
+    /// stand; else the whole card) and the room over its heads: the card's inset, less in a lower card.
+    /// </summary>
+    public static (double Band, double Top) StripIn(double height, ItemGrid grid)
+    {
+        var whole = StripBand(grid);
+        if (height + LayoutMath.Tolerance >= whole + StripLine)
+        {
+            return (whole, FamilySpace.Inset);
+        }
+
+        var held = height + LayoutMath.Tolerance >= CountedStrip ? Strip : LeastStrip - FamilySpace.S1;
+        return (height, Math.Clamp((height - held) / 2, FamilySpace.S1 / 2, FamilySpace.Inset + FamilySpace.S1));
+    }
+
+    /// <summary>
+    /// [S-20834] The room of a list whose <paramref name="lines"/> lines, <paramref name="pitch"/> each, run past it, without the
+    /// sliver of a last line of which less than a third would show: that little stays free at the foot.
+    /// </summary>
+    public static double Unslivered(double room, double pitch, int lines)
+    {
+        if (!(pitch > 0) || !double.IsFinite(room) || (lines * pitch) <= room + LayoutMath.Tolerance)
+        {
+            return room;
+        }
+
+        var over = room % pitch;
+        return over <= (pitch / 3) + LayoutMath.Tolerance && room > pitch ? room - over : room;
+    }
 
     /// <summary>[S-11545] The day strip's height over the chosen day's rows: its band on the default grid (100).</summary>
     public static double WeekRowsOver => StripBand(ItemGrid.Default());
