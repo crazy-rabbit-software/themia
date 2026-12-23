@@ -1,5 +1,8 @@
-using Themia.Core.Localization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Core.Storage;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -8,8 +11,7 @@ using Xunit;
 namespace Themia.Widget.Quote.Tests;
 
 /// <summary>
-/// [S-1495] [S-6404] [S-6405] The quote: the original's bundled rotation (its keys are the text base's
-/// step, [S-14945], TextRulesTests), its styles, and its list through the real state file. Moved with the widget from Core's
+/// [S-1495] [S-21290] The quote: the original's bundled rotation, its one design, and its list through the real state file. Moved with the widget from Core's
 /// DeskParityTests, WidgetKeyMapTests, ListStylesTests and DeskSketchConfigTests, unchanged in what
 /// they assert.
 /// </summary>
@@ -54,13 +56,25 @@ public sealed class QuoteTests
     public void S1495_one_quote_has_nowhere_to_shuffle_to()
         => Assert.Equal(0, QuoteRotation.RandomStep(1, 5, 0, shuffle: false, roll: 3));
 
-    [Fact]
-    public void S6404_plain_quotes_in_the_language_marks_and_large_marks_leave_the_text_bare()
+    [Theory]
+    [InlineData("plain")]
+    [InlineData("marks")]
+    public void S21290_a_saved_quote_naming_either_old_style_loads_as_the_one_design_and_says_so(string style)
     {
-        Assert.Equal("“Less is more.”", QuoteText.Set(Locale.En, " Less is more. ", QuoteStyle.Plain));
-        Assert.Equal("„Weniger ist mehr.“", QuoteText.Set(Locale.De, "Weniger ist mehr.", QuoteStyle.Plain));
-        Assert.Equal("Less is more.", QuoteText.Set(Locale.En, " Less is more. ", QuoteStyle.Marks));
-        Assert.Equal(string.Empty, QuoteText.Set(Locale.En, "   ", QuoteStyle.Marks));
+        var widget = WidgetInstance.Create(Id, new FracRect(0.1, 0.1, 0.2, 0.2));
+        widget.Id = "w";
+        ((QuoteConfig)widget.Config).Shuffle = true;
+        var view = ViewState.Create("v");
+        view.Add(widget);
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+        var root = JsonNode.Parse(JsonSerializer.Serialize(state, StateJson.AppState))!;
+        root["views"]![0]!["widgets"]![0]!["config"]!.AsObject()["style"] = style;
+
+        var read = StateDocument.Parse(root.ToJsonString());
+
+        Assert.True(Assert.IsType<QuoteConfig>(read.State!.Views[0].Widgets[0].Config).Shuffle);
+        Assert.Contains(read.Repairs, r => r.Contains("unknown config key 'style'", StringComparison.Ordinal) && r.Contains("'w'", StringComparison.Ordinal));
+        Assert.False(WidgetStyles.Offers(Id));
     }
 
     [Fact]
@@ -79,7 +93,7 @@ public sealed class QuoteTests
             Cadence = QuoteCadence.Hourly,
             Shuffle = true,
             Seed = 42,
-            HiddenParts = [Themia.Core.Model.QuotePart.Author],
+            HiddenParts = [Themia.Core.Model.QuotePart.Author, Themia.Core.Model.QuotePart.Next],
             Quotes = [new QuoteItem { Text = "Measure twice.", Author = "Anyone" }],
         };
 
@@ -87,6 +101,7 @@ public sealed class QuoteTests
 
         Assert.Equal(QuoteCadence.Hourly, reloaded.Cadence);
         Assert.True(reloaded.Shuffle);
+        Assert.Equal([Themia.Core.Model.QuotePart.Author, Themia.Core.Model.QuotePart.Next], reloaded.HiddenParts);
         Assert.Equal(42, reloaded.Seed);
         Assert.False(Themia.Sdk.Parts.PartRules.Shows(reloaded, Themia.Core.Model.QuotePart.Author));
         var quote = Assert.Single(reloaded.EffectiveQuotes);

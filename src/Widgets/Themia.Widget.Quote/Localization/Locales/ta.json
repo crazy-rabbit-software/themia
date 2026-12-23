@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "மீண்டும் கலை",
   "widgetsC.quote.settings.cadence.manual": "கிளிக் செய்தால் மட்டும்",
   "widgetsC.quote.settings.cadence.hourly": "ஒவ்வொரு மணிநேரமும்",
-  "widgetsC.quote.settings.cadence.daily": "ஒவ்வொரு நாளும்",
-  "styles.quote.plain": "எளிமை",
-  "styles.quote.marks": "பெரிய மேற்கோள் குறிகள்"
+  "widgetsC.quote.settings.cadence.daily": "ஒவ்வொரு நாளும்"
 }

@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Neu mischen",
   "widgetsC.quote.settings.cadence.manual": "Nur per Klick",
   "widgetsC.quote.settings.cadence.hourly": "Stündlich",
-  "widgetsC.quote.settings.cadence.daily": "Täglich",
-  "styles.quote.plain": "Schlicht",
-  "styles.quote.marks": "Große Anführungszeichen"
+  "widgetsC.quote.settings.cadence.daily": "Täglich"
 }

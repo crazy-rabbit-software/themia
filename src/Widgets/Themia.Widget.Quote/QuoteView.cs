@@ -1,5 +1,7 @@
+using Microsoft.UI.Xaml.Input;
 using Themia.App.Services;
 using Themia.App.Shell;
+using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -9,24 +11,25 @@ using Themia.Widget.Quote;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// A line worth rereading, on a rotation: a face of the text base (<see cref="TextView"/>), which lays it out; this view picks
-/// the quote and maps it to the base's record (<see cref="QuoteText"/>).
+/// A line worth rereading, on a rotation: this view picks the quote; what stands where is <see cref="QuoteArrangement"/>'s.
 /// <para>
 /// Offline by construction: the quotes are the user's own list, seeded with a bundled set, and
 /// which one shows is a pure function of the clock, the seed and how many times the widget has been
-/// clicked — see <see cref="QuoteRotation"/>. There is no quote service and nothing to be signed in
+/// clicked (<see cref="QuoteRotation"/>). There is no quote service and nothing to be signed in
 /// to, which is why this widget is as good on a train as on a desk.
 /// </para>
 /// <para>
-/// Clicking shows the next one (the base's step, [S-14945]). That step is deliberately <b>not</b> persisted: it is a nudge,
+/// Clicking shows the next one. That step is deliberately <b>not</b> persisted: it is a nudge,
 /// not a setting, and writing to the state file every time someone clicks a quote would be a file write per click for
 /// something that is supposed to come back to today's quote in the morning.
 /// </para>
 /// </summary>
-internal sealed partial class QuoteView : TextView
+internal sealed partial class QuoteView : WordsView, IWidgetAligned, IWidgetKeys, IWidgetContextActions
 {
+    private readonly IWidgetHost _host;
     private QuoteConfig _config = new();
     private Ticker? _ticker;
+    private QuoteWords _words = new(string.Empty, string.Empty, string.Empty, string.Empty);
 
     /// <summary>The ticker subscription at the cadence the view needs now (<see cref="Ticker.Slot"/>).</summary>
     private readonly Ticker.Slot _tick = new();
@@ -37,63 +40,100 @@ internal sealed partial class QuoteView : TextView
     /// </summary>
     private long _step;
 
-    /// <summary>[S-11850] The bundled quote a sample or a debug render pins in place of the day's; null on the desktop.</summary>
-    private int? _pinned;
+    /// <summary>[S-11850] The moment a sample or a debug render stands at in place of now; null on the desktop.</summary>
+    private DateTimeOffset? _pinned;
 
-    private bool _detached;
+    private bool _detached = true;
 
     public QuoteView(IWidgetHost host)
-        : base(host, QuoteText.Kind)
     {
+        _host = host ?? throw new ArgumentNullException(nameof(host));
+
+        // [S-1990] Tapped, not the press, so the card's own drag in edit mode (which captures the pointer on the press) never steps it.
+        Tapped += OnTapped;
     }
 
-    /// <summary>
-    /// [S-5711] [S-12481] Show another quote on the card's right-click menu, with two quotes or more (a click
-    /// on the quote does the same).
-    /// </summary>
-    protected override IReadOnlyList<WidgetAction> OwnActions => !_detached && _config.EffectiveQuotes.Count > 1
-        ? [new(Glyphs.Reset, QuoteStr.WidgetsC_Quote_ShowAnother.Text(), OnAnother)]
-        : [];
+    private DateTimeOffset Now => _pinned ?? DateTimeOffset.Now;
 
-    protected override void OnAttach(Ticker ticker, WidgetConfig config)
+    private long Turn => QuoteRotation.Period(Now, _config.Cadence) + _step;
+
+    private int Index => QuoteRotation.Select(_config.EffectiveQuotes.Count, Turn, _config.Seed, _config.Shuffle);
+
+    /// <summary>[S-1990] Only a list with somewhere to go steps (and takes the keyboard on a click).</summary>
+    public bool WantsKeys => !_detached && _config.EffectiveQuotes.Count > 1;
+
+    /// <summary>[S-5711] [S-21297] On the card's right-click menu: another quote, with two or more; and this one copied, with who said it.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions =>
+    [
+        .. WantsKeys ? (WidgetAction[])[new(Glyphs.Reset, QuoteStr.WidgetsC_Quote_ShowAnother.Text(), OnAnother)] : [],
+        .. _words.Quote.Length > 0 ? (WidgetAction[])[new(Glyphs.Copy, QuoteStr.Quote_Copy.Text(), OnCopy)] : [],
+    ];
+
+    protected override void OnAttach(Ticker ticker)
     {
+        _detached = false;
         _ticker = ticker;
-        OnApply(config);
     }
 
-    /// <summary>A config (or [S-1110] another language: the base asks again, the marks the new language's).</summary>
+    /// <summary>A config (or [S-1110] another language: the marks are the new language's).</summary>
     protected override void OnApply(WidgetConfig config)
     {
         _config = config as QuoteConfig ?? new QuoteConfig();
-        Subscribe();
-        Render();
+        if (!_detached)
+        {
+            // Wake only as often as the cadence needs, and not at all for a quote that only changes when it is clicked.
+            _ = _tick.Set(_ticker, _config.TickInterval, Turned);
+        }
+
+        Turned();
     }
 
     protected override void OnDetach()
     {
-        if (_detached)
-        {
-            return;
-        }
-
         _detached = true;
         _tick.Dispose();
         _ticker = null;
-        Steps(null);
     }
 
+    protected override WordPlan Arrange(double width, double height, WordMeasure measure)
+        => QuoteArrangement.Arrange(_words with { Align = Align, Bare = Bare }, width, height, measure);
+
+    protected override string Whole => _words.Author.Length > 0 ? $"{_words.Quote}\n{_words.Author}" : _words.Quote;
+
     /// <summary>
-    /// Wake only as often as the cadence needs, and not at all for a quote that only changes when it
-    /// is clicked. A widget that is a sentence has no business waking the process once a second.
+    /// Pick the quote for right now. Cheap enough to run on every tick, because choosing is arithmetic; drawn again only where
+    /// the words changed. An empty list draws nothing: the card says so with the message base's Set up in the face's place ([S-1862], WR-44).
     /// </summary>
-    private void Subscribe()
+    private void Turned()
     {
-        if (_detached)
+        LightsUp(WantsKeys);
+        var words = QuoteText.Said(_config, Index, Turn, Now, Strings.Current);
+        if (words.Quote != _words.Quote || words.Author != _words.Author || words.Foot != _words.Foot || !words.Next.SequenceEqual(_words.Next))
         {
-            return;
+            _words = words;
+            Draw();
+        }
+    }
+
+    /// <summary>[S-1990] A click, Right, Space or Enter the next quote, Left the one before.</summary>
+    public bool HandleKey(WidgetKey key)
+    {
+        var by = key switch { WidgetKey.Right or WidgetKey.Space or WidgetKey.Enter => 1, WidgetKey.Left => -1, _ => 0 };
+        return by != 0 && Step(by);
+    }
+
+    private void OnTapped(object sender, TappedRoutedEventArgs args) => args.Handled |= Step(1);
+
+    private bool Step(int by)
+    {
+        if (!WantsKeys)
+        {
+            return false;
         }
 
-        _ = _tick.Set(_ticker, _config.TickInterval, Render);
+        _step += by;
+        Turned();
+        return true;
     }
 
     /// <summary>
@@ -102,53 +142,19 @@ internal sealed partial class QuoteView : TextView
     /// </summary>
     private void OnAnother()
     {
-        if (_detached)
+        if (WantsKeys)
         {
-            return;
+            _step += QuoteRotation.RandomStep(_config.EffectiveQuotes.Count, Turn, _config.Seed, _config.Shuffle, Random.Shared.Next());
+            Turned();
         }
-
-        var count = _config.EffectiveQuotes.Count;
-        var period = QuoteRotation.Period(DateTimeOffset.Now, _config.Cadence) + _step;
-        _step += QuoteRotation.RandomStep(count, period, _config.Seed, _config.Shuffle, Random.Shared.Next());
-        Render();
     }
 
-    /// <summary>[S-1990] [S-14945] A click, Right, Space or Enter the next quote, Left the one before.</summary>
-    private void Step(int by)
+    /// <summary>[S-21297] The quote in its marks and who said it on the clipboard.</summary>
+    private void OnCopy()
     {
-        if (_detached)
+        if (!_host.CopyText(Whole))
         {
-            return;
+            Log.Warn("quote", "the quote was not copied");
         }
-
-        _pinned = null;
-        _step += by;
-        Render();
-    }
-
-    /// <summary>
-    /// Pick the quote for right now and hand it to the face. Cheap enough to run on every tick, because choosing is
-    /// arithmetic and the face's parts are already built.
-    /// </summary>
-    private void Render()
-    {
-        if (_detached)
-        {
-            return;
-        }
-
-        // [S-11306] The face for the config: its lines, its author's line, its style's mark, set for the whole list.
-        Shape(QuoteText.Face(_config));
-
-        // [S-1990] Only a list with somewhere to go steps (and takes the keyboard on a click).
-        var quotes = _config.EffectiveQuotes;
-        Steps(quotes.Count > 1 ? Step : null);
-
-        var period = QuoteRotation.Period(DateTimeOffset.Now, _config.Cadence) + _step;
-        var index = _pinned is { } pinned && pinned < quotes.Count ? pinned : QuoteRotation.Select(quotes.Count, period, _config.Seed, _config.Shuffle);
-
-        // An empty list is a real state (the user cleared it), not a failure to load: the card says so with the message
-        // base's Set up in the face's place ([S-1862], WR-44), so the face under it shows nothing of its own.
-        Present(index < 0 ? new TextShown(string.Empty) : QuoteText.Shown(quotes[index], _config.Style, Strings.Current));
     }
 }

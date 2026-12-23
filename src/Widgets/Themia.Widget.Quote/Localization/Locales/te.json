@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "మళ్లీ షఫుల్ చేయి",
   "widgetsC.quote.settings.cadence.manual": "క్లిక్‌పై మాత్రమే",
   "widgetsC.quote.settings.cadence.hourly": "ప్రతి గంట",
-  "widgetsC.quote.settings.cadence.daily": "ప్రతి రోజు",
-  "styles.quote.plain": "సాదా",
-  "styles.quote.marks": "పెద్ద ఉల్లేఖన గుర్తులు"
+  "widgetsC.quote.settings.cadence.daily": "ప్రతి రోజు"
 }

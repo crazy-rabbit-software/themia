@@ -8,17 +8,6 @@ using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-6404] The quote's styles: the same quote and attribution, two ways of setting them.</summary>
-[JsonConverter(typeof(StyleJsonConverter<QuoteStyle>))]
-public enum QuoteStyle
-{
-    /// <summary>The quote in the language's own inline marks (“…”, „…“, « … »).</summary>
-    Plain = 0,
-
-    /// <summary>[S-6405] One large opening mark in the accent above the quote, which then has no inline marks.</summary>
-    Marks = 1,
-}
-
 /// <summary>[S-6074] The quote's rows that depend on another setting, in menu order.</summary>
 public enum QuoteSetting
 {
@@ -51,7 +40,7 @@ public sealed class QuoteItem
 /// with no network and keeps working on a laptop in a tunnel.
 /// </para>
 /// </summary>
-public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSetting>, IContentAligned, ISetupRule, IHasParts<QuotePart>
+public sealed class QuoteConfig : WidgetConfig, IShownSettings<QuoteSetting>, IContentAligned, ISetupRule, IHasParts<QuotePart>
 {
     /// <summary>[S-6906] It waits for setup while this holds.</summary>
     public bool NeedsSetup(FeatureSet signedIn) => EffectiveQuotes.Count == 0;
@@ -67,30 +56,13 @@ public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSet
         }
     }
 
-    /// <summary>[S-6404] Plain or large marks: the widget's style.</summary>
-    public QuoteStyle Style { get; set; } = QuoteStyle.Plain;
-
-    private static readonly StyleOption[] QuoteStyles =
-    [
-        StyleOption.Of(QuoteStyle.Plain, QuoteStr.Styles_Quote_Plain.Local(), 0xEC34),
-        StyleOption.Of(QuoteStyle.Marks, QuoteStr.Styles_Quote_Marks.Local(), 0xE9B2),
-    ];
-
-    IReadOnlyList<StyleOption> IStyled.Styles => QuoteStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (QuoteStyle)value;
-    }
-
     /// <summary>The user's list, in order.</summary>
     public List<QuoteItem> Quotes { get; set; } = [];
 
     /// <summary>How often it turns over on its own.</summary>
     public QuoteCadence Cadence { get; set; } = QuoteCadence.Daily;
 
-    /// <summary>Walk the list in order, or hash the period so consecutive turns are unrelated.</summary>
+    /// <summary>Walk the list in order, or each lap through it in an order of its own ([S-21296]).</summary>
     public bool Shuffle { get; set; }
 
     /// <summary>Which shuffle. Changing it reshuffles the whole rotation, deterministically.</summary>
@@ -109,6 +81,9 @@ public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSet
     /// <summary>[S-19000] The parts left out.</summary>
     [JsonConverter(typeof(PartsJsonConverter<QuotePart>))]
     public List<QuotePart> HiddenParts { get; set; } = [];
+
+    /// <summary>[S-19002] With one quote or none nothing comes next.</summary>
+    public bool Offers(QuotePart part) => part != QuotePart.Next || EffectiveQuotes.Count > 1;
 
     /// <summary>
     /// The quotes that are actually showable: blank rows in the editor are not quotes, and a list
@@ -146,7 +121,6 @@ public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSet
         // Not the seeding constructor: see ColorSwatchConfig.Clone.
         var copy = new QuoteConfig
         {
-            Style = Style,
             Cadence = Cadence,
             Shuffle = Shuffle,
             Seed = Seed,
@@ -169,9 +143,12 @@ public enum QuotePart
 {
     /// <summary>Who said it, under the quote.</summary>
     Author = 0,
+
+    /// <summary>[S-21294] On a large card, the quotes that come next; without them it says when the quote turns.</summary>
+    Next = 1,
 }
 
-/// <summary>[S-19001] The quote's part table: who said it is a detail.</summary>
+/// <summary>[S-19001] The quote's part table: who said it and what comes next are details.</summary>
 public sealed class QuoteParts : IPartTable<QuotePart>
 {
     private QuoteParts()
@@ -180,11 +157,12 @@ public sealed class QuoteParts : IPartTable<QuotePart>
 
     public static PartGroup Group(QuotePart part) => part switch
     {
-        QuotePart.Author => PartGroup.Details,
+        QuotePart.Author or QuotePart.Next => PartGroup.Details,
     };
 
     public static string Name(QuotePart part) => part switch
     {
         QuotePart.Author => QuoteStr.WidgetsC_Quote_Settings_ShowAuthor_Label.Text(),
+        QuotePart.Next => QuoteStr.Quote_Next.Text(),
     };
 }

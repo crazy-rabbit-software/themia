@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "വീണ്ടും ഷഫിൾ ചെയ്യുക",
   "widgetsC.quote.settings.cadence.manual": "ക്ലിക്ക് ചെയ്യുമ്പോൾ മാത്രം",
   "widgetsC.quote.settings.cadence.hourly": "ഓരോ മണിക്കൂറിലും",
-  "widgetsC.quote.settings.cadence.daily": "എല്ലാ ദിവസവും",
-  "styles.quote.plain": "ലളിതം",
-  "styles.quote.marks": "വലിയ ഉദ്ധരണി ചിഹ്നങ്ങൾ"
+  "widgetsC.quote.settings.cadence.daily": "എല്ലാ ദിവസവും"
 }

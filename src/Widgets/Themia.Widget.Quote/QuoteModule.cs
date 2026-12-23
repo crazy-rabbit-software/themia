@@ -15,9 +15,7 @@ using Themia.Sdk.Kit;
 namespace Themia.Widget.Quote;
 
 /// <summary>
-/// [S-1495] The quote: a line worth rereading, from the user's own list, on a rotation. SPEC.md beside this file. [S-11306] A face
-/// of the text base driven from its own module, not a <see cref="TextModule"/>: its sizing is its config's (its list,
-/// its author, its style), where a text module's is its kind's alone, and its menu and styles are its own.
+/// [S-1495] The quote: a line worth rereading, from the user's own list, on a rotation. SPEC.md beside this file.
 /// </summary>
 public sealed class QuoteModule : IWidgetModule
 {
@@ -25,15 +23,15 @@ public sealed class QuoteModule : IWidgetModule
     public WidgetDescriptor Descriptor { get; } = new()
     {
         Id = new("quote"),
-        ConfigType = QuoteText.Kind.ConfigType,
-        CreateDefault = QuoteText.Kind.Create,
+        ConfigType = typeof(QuoteConfig),
+        CreateDefault = () => new QuoteConfig(),
         Json = QuoteJsonContext.Default,
-        Keywords = QuoteText.Kind.Keywords,
-        Label = QuoteText.Kind.Label,
-        Description = QuoteText.Kind.Description,
-        Glyph = QuoteText.Kind.Glyph,
+        Keywords = ["inspiration", "daily quote", "saying", "motivation"],
+        Label = QuoteStr.WidgetsA_Catalog_Quote_Label.Local(),
+        Description = QuoteStr.WidgetsA_Catalog_Quote_Description.Local(),
+        Glyph = Glyphs.Quote,
 
-        Sizing = c => QuoteText.Sizing((QuoteConfig)c),
+        Sizing = _ => WidgetSizing.Of(300, 130),
         Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Notes, 1, 2),
     };

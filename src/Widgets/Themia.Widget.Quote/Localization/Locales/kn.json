@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "ಮರು ಕಲಸು",
   "widgetsC.quote.settings.cadence.manual": "ಕ್ಲಿಕ್ ಮಾಡಿದಾಗ ಮಾತ್ರ",
   "widgetsC.quote.settings.cadence.hourly": "ಪ್ರತಿ ಗಂಟೆ",
-  "widgetsC.quote.settings.cadence.daily": "ಪ್ರತಿದಿನ",
-  "styles.quote.plain": "ಸರಳ",
-  "styles.quote.marks": "ದೊಡ್ಡ ಉದ್ಧರಣ ಚಿಹ್ನೆಗಳು"
+  "widgetsC.quote.settings.cadence.daily": "ಪ್ರತಿದಿನ"
 }

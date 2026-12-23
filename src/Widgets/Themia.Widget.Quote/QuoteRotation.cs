@@ -98,16 +98,15 @@ public static class QuoteRotation
     /// The index to show, or -1 when there is nothing to show.
     /// <para>
     /// With <paramref name="shuffle"/> off the list is walked in order, which is what someone who
-    /// arranged their own quotes expects. With it on the period is run through a hash first, so
-    /// consecutive days are unrelated quotes rather than the next one down — and still the same
-    /// unrelated quote every time that day comes round, because the hash is of the period and the
-    /// seed and nothing else.
+    /// arranged their own quotes expects. With it on every lap through the list is an order of its own
+    /// ([S-21296]): each quote once a lap, never one twice in a row, and still the same quote for the same
+    /// day, because the order is of the lap and the seed and nothing else.
     /// </para>
     /// </summary>
     /// <param name="count">How many quotes there are. Zero is a real answer, not an error.</param>
     /// <param name="period">The period index, from <see cref="Period"/>, plus any manual steps.</param>
     /// <param name="seed">The user's shuffle seed. Changing it reshuffles the whole rotation.</param>
-    /// <param name="shuffle">Whether to walk the list in order or to hash the period.</param>
+    /// <param name="shuffle">Whether to walk the list in order or each lap in an order of its own.</param>
     public static int Select(int count, long period, int seed, bool shuffle)
         => SelectCore(count, period, seed, shuffle);
 
@@ -127,17 +126,9 @@ public static class QuoteRotation
         var current = SelectCore(count, period, seed, shuffle);
         var first = 1 + (long)((uint)roll % (uint)(count - 1));
 
-        // In order, any step short of a full lap is another quote. Shuffled, a step can hash back to
-        // the same one, so walk on until it does not: a few tries at most, bounded all the same.
-        for (var step = first; step < first + (count * 4L); step++)
-        {
-            if (SelectCore(count, period + step, seed, shuffle) != current)
-            {
-                return step;
-            }
-        }
-
-        return first;
+        // In order, any step short of a full lap is another quote. Shuffled, a step into the next lap can
+        // land on this one again: no lap shows a quote twice in a row, so the step after it does not.
+        return SelectCore(count, period + first, seed, shuffle) != current ? first : first + 1;
     }
 
     private static int SelectCore(int count, long period, int seed, bool shuffle)
@@ -154,11 +145,49 @@ public static class QuoteRotation
             return 0;
         }
 
-        var index = shuffle ? (long)(Mix((ulong)period, (ulong)(uint)seed) % (ulong)count) : period % count;
+        // Rounded towards minus infinity: a period before 1970 is negative, and C#'s % keeps the sign.
+        var lap = Math.DivRem(period, count, out var at);
+        if (at < 0)
+        {
+            (lap, at) = (lap - 1, at + count);
+        }
 
-        // A period before 1970 is negative, and C#'s % keeps the sign. Without this the widget
-        // would index backwards off the front of the list.
-        return (int)(((index % count) + count) % count);
+        return shuffle ? Order(count, lap, seed)[at] : (int)at;
+    }
+
+    /// <summary>
+    /// [S-21296] The order of one lap through <paramref name="count"/> quotes: a Fisher-Yates shuffle dealt by the lap and the
+    /// seed, its first exchanged with its second where the lap before ended on it. Two quotes only take turns.
+    /// </summary>
+    internal static int[] Order(int count, long lap, int seed)
+    {
+        if (count == 2)
+        {
+            var first = seed & 1;
+            return [first, 1 - first];
+        }
+
+        var order = Dealt(count, lap, seed);
+
+        // The exchange never reaches the last of a lap, so the lap before ends as it was dealt.
+        if (order[0] == Dealt(count, lap - 1, seed)[^1])
+        {
+            (order[0], order[1]) = (order[1], order[0]);
+        }
+
+        return order;
+    }
+
+    private static int[] Dealt(int count, long lap, int seed)
+    {
+        var order = Enumerable.Range(0, count).ToArray();
+        for (var i = count - 1; i > 0; i--)
+        {
+            var with = (int)(Mix(((ulong)lap * MaxQuotes) + (ulong)i, (ulong)(uint)seed) % (ulong)(i + 1));
+            (order[i], order[with]) = (order[with], order[i]);
+        }
+
+        return order;
     }
 
     /// <summary>

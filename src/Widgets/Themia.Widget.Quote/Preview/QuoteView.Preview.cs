@@ -1,30 +1,38 @@
+using Themia.Core.Model;
+
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// Debug renders only ([S-1917]): the quote shown is the rotation's of the day, so a render pins one: <c>sample</c> the
-/// quote's sample (<see cref="ShowSampleAsync"/>), <c>tree</c> the longest bundled one (the plant-a-tree proverb), so the
-/// face compares across runs and days; the text base adds <c>long</c> ([S-14936]: the sample six times over, cut at its lines).
+/// Debug renders only ([S-1917]): <c>sample</c> the quote's sample (<see cref="ShowSampleAsync"/>), <c>tree</c> the longest bundled one
+/// (the plant-a-tree proverb), <c>long</c> a paragraph, <c>unsigned</c> one nobody's name stands under, <c>off</c> the sample with
+/// What comes next off.
 /// </summary>
 internal sealed partial class QuoteView
 {
-    /// <summary>The bundled quote the <c>tree</c> state pins: the longest of the sixteen.</summary>
-    private const int TreeQuote = 13;
+    /// <summary>The days after the sample's on which the bundled order reaches the longest of the sixteen.</summary>
+    private const int TreeDays = 10;
 
-    protected override IReadOnlyList<string> OwnPreviewStates { get; } = ["sample", "tree"];
+    protected override IReadOnlyList<string> OwnPreviewStates { get; } = ["sample", "tree", "long", "unsigned", "off"];
 
     protected override Task ShowOwnPreviewStateAsync(string state)
     {
-        if (state == "sample")
+        var shown = (QuoteConfig)_config.Clone();
+        if (state is "long" or "unsigned")
         {
-            return ShowSampleAsync();
+            foreach (var quote in shown.Quotes)
+            {
+                quote.Text = state == "long" ? string.Join(' ', Enumerable.Repeat(quote.Text, 6)) : quote.Text;
+                quote.Author = state == "long" ? quote.Author : string.Empty;
+            }
         }
 
-        if (state == "tree")
+        if (state == "off")
         {
-            _pinned = TreeQuote;
-            Render();
+            shown.HiddenParts = [QuotePart.Next];
         }
 
+        ApplyConfig(shown);
+        Pin(state == "tree" ? SampleDay.AddDays(TreeDays) : SampleDay);
         return Task.CompletedTask;
     }
 }

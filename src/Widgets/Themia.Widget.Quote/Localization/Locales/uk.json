@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Перемішувати",
   "widgetsC.quote.settings.cadence.manual": "Лише за клацанням",
   "widgetsC.quote.settings.cadence.hourly": "Щогодини",
-  "widgetsC.quote.settings.cadence.daily": "Щодня",
-  "styles.quote.plain": "Простий",
-  "styles.quote.marks": "Великі лапки"
+  "widgetsC.quote.settings.cadence.daily": "Щодня"
 }

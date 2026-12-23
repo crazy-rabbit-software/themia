@@ -14,7 +14,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Rawak semula",
   "widgetsC.quote.settings.cadence.manual": "Apabila diklik sahaja",
   "widgetsC.quote.settings.cadence.hourly": "Setiap jam",
-  "widgetsC.quote.settings.cadence.daily": "Setiap hari",
-  "styles.quote.plain": "Biasa",
-  "styles.quote.marks": "Tanda petikan besar"
+  "widgetsC.quote.settings.cadence.daily": "Setiap hari"
 }

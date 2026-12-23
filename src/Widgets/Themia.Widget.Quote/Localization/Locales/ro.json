@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Reamestecă",
   "widgetsC.quote.settings.cadence.manual": "Doar la clic",
   "widgetsC.quote.settings.cadence.hourly": "La fiecare oră",
-  "widgetsC.quote.settings.cadence.daily": "Zilnic",
-  "styles.quote.plain": "Simplu",
-  "styles.quote.marks": "Ghilimele mari"
+  "widgetsC.quote.settings.cadence.daily": "Zilnic"
 }

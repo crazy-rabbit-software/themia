@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Rimescola",
   "widgetsC.quote.settings.cadence.manual": "Solo al clic",
   "widgetsC.quote.settings.cadence.hourly": "Ogni ora",
-  "widgetsC.quote.settings.cadence.daily": "Ogni giorno",
-  "styles.quote.plain": "Semplice",
-  "styles.quote.marks": "Virgolette grandi"
+  "widgetsC.quote.settings.cadence.daily": "Ogni giorno"
 }

@@ -114,6 +114,35 @@ public class QuoteRotationTests
         Assert.NotEqual(withOne, withTwo);
     }
 
+    /// <summary>[S-21296] Before 1970 (a clock set wrong) as after it, for every length a list has and several seeds.</summary>
+    [Fact]
+    public void S21296_a_shuffled_lap_shows_every_quote_once_and_none_twice_in_a_row()
+    {
+        foreach (var count in (int[])[2, 3, 4, 7, 16])
+        {
+            foreach (var seed in (int[])[0, 1, 2, 99, -5])
+            {
+                var previous = -1;
+                for (var lap = -6; lap < 40; lap++)
+                {
+                    var shown = Enumerable.Range(0, count).Select(i => QuoteRotation.Select(count, ((long)lap * count) + i, seed, shuffle: true)).ToList();
+
+                    Assert.Equal(count, shown.Distinct().Count());
+                    Assert.NotEqual(previous, shown[0]);
+                    previous = shown[^1];
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21296_a_lap_of_three_or_more_is_not_the_same_order_every_time()
+    {
+        var orders = Enumerable.Range(0, 30).Select(lap => string.Join(',', QuoteRotation.Order(5, lap, 1))).Distinct().Count();
+
+        Assert.True(orders > 20, $"{orders} orders in 30 laps");
+    }
+
     // -----------------------------------------------------------------------------------------
     // Periods
     // -----------------------------------------------------------------------------------------

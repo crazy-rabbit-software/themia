@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "다시 섞기",
   "widgetsC.quote.settings.cadence.manual": "클릭할 때만",
   "widgetsC.quote.settings.cadence.hourly": "매시간",
-  "widgetsC.quote.settings.cadence.daily": "매일",
-  "styles.quote.plain": "기본",
-  "styles.quote.marks": "큰 따옴표"
+  "widgetsC.quote.settings.cadence.daily": "매일"
 }

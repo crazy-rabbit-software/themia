@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "再シャッフル",
   "widgetsC.quote.settings.cadence.manual": "クリック時のみ",
   "widgetsC.quote.settings.cadence.hourly": "1 時間ごと",
-  "widgetsC.quote.settings.cadence.daily": "毎日",
-  "styles.quote.plain": "シンプル",
-  "styles.quote.marks": "大きな引用符"
+  "widgetsC.quote.settings.cadence.daily": "毎日"
 }

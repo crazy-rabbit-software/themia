@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "ફરી શફલ કરો",
   "widgetsC.quote.settings.cadence.manual": "ફક્ત ક્લિક પર",
   "widgetsC.quote.settings.cadence.hourly": "દર કલાકે",
-  "widgetsC.quote.settings.cadence.daily": "દરરોજ",
-  "styles.quote.plain": "સાદું",
-  "styles.quote.marks": "મોટાં અવતરણ ચિહ્નો"
+  "widgetsC.quote.settings.cadence.daily": "દરરોજ"
 }

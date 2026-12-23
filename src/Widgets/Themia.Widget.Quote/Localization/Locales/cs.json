@@ -14,7 +14,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Znovu zamíchat",
   "widgetsC.quote.settings.cadence.manual": "Jen po kliknutí",
   "widgetsC.quote.settings.cadence.hourly": "Každou hodinu",
-  "widgetsC.quote.settings.cadence.daily": "Každý den",
-  "styles.quote.plain": "Prosté",
-  "styles.quote.marks": "Velké uvozovky"
+  "widgetsC.quote.settings.cadence.daily": "Každý den"
 }

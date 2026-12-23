@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "पुन्हा शफल करा",
   "widgetsC.quote.settings.cadence.manual": "फक्त क्लिक केल्यावर",
   "widgetsC.quote.settings.cadence.hourly": "दर तासाला",
-  "widgetsC.quote.settings.cadence.daily": "दररोज",
-  "styles.quote.plain": "साधे",
-  "styles.quote.marks": "मोठी अवतरण चिन्हे"
+  "widgetsC.quote.settings.cadence.daily": "दररोज"
 }

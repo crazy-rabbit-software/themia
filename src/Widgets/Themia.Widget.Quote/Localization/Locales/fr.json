@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Remélanger",
   "widgetsC.quote.settings.cadence.manual": "Au clic uniquement",
   "widgetsC.quote.settings.cadence.hourly": "Toutes les heures",
-  "widgetsC.quote.settings.cadence.daily": "Tous les jours",
-  "styles.quote.plain": "Sobre",
-  "styles.quote.marks": "Grands guillemets"
+  "widgetsC.quote.settings.cadence.daily": "Tous les jours"
 }

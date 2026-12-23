@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Yeniden karıştır",
   "widgetsC.quote.settings.cadence.manual": "Yalnızca tıklayınca",
   "widgetsC.quote.settings.cadence.hourly": "Her saat",
-  "widgetsC.quote.settings.cadence.daily": "Her gün",
-  "styles.quote.plain": "Sade",
-  "styles.quote.marks": "Büyük tırnak işaretleri"
+  "widgetsC.quote.settings.cadence.daily": "Her gün"
 }

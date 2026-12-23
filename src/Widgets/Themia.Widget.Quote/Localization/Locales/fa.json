@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "درهم کردن دوباره",
   "widgetsC.quote.settings.cadence.manual": "فقط با کلیک",
   "widgetsC.quote.settings.cadence.hourly": "هر ساعت",
-  "widgetsC.quote.settings.cadence.daily": "هر روز",
-  "styles.quote.plain": "ساده",
-  "styles.quote.marks": "گیومه‌های بزرگ"
+  "widgetsC.quote.settings.cadence.daily": "هر روز"
 }
