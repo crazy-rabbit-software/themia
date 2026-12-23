@@ -1,0 +1,732 @@
+using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Timers;
+
+/// <summary>
+/// [S-21510] The one frame of the alarm, the countdown, the stopwatch, the pomodoro and the focus session: what stands where for a card
+/// of any size. From 200 by 130 a panel under the lists' title bar (the figure, two facts beside or under it, the strip that shows the
+/// whole span, rows of what comes after); smaller, a tile, a row, a line, the figure alone. Every size is a step of
+/// <see cref="TimeSteps"/>, nothing is scaled, and what is left over stays empty at the foot. The five kinds fill it
+/// (<see cref="TimeShown"/>) and lay nothing out themselves. Pure.
+/// </summary>
+public static class TimeFrameLayout
+{
+    /// <summary>The card a panel begins at.</summary>
+    public const double PanelWidth = 200, PanelHeight = 130;
+
+    /// <summary>The width a row has its buttons from.</summary>
+    public const double ButtonsFrom = 260;
+
+    /// <summary>A card from this wide with rows stands them in a column of their own; from <see cref="TimeSteps.HeroAlone"/> the first column is the wider one.</summary>
+    public const double ColumnsFrom = 560;
+
+    /// <summary>The first column, and in the widest cards.</summary>
+    private const double Column = 264, WideColumn = 376;
+
+    /// <summary>A column narrower than this (a card under 260) says less in a line.</summary>
+    public const double NarrowColumn = ButtonsFrom - (2 * FamilySpace.Inset);
+
+    /// <summary>The card a figure may take its longer form from.</summary>
+    public const double LongFrom = TimeSteps.HeroWidth;
+
+    /// <summary>A row of facts and the heading over them, at 100 % text.</summary>
+    public const double RowHeight = 30, Heading = 20;
+
+    /// <summary>A switch's box.</summary>
+    public const double SwitchWidth = ControlsRules.SwitchWidth, SwitchHeight = 20;
+
+    /// <summary>What a word button keeps either side of its word, in a line of 22 and at 28 high.</summary>
+    private const double SmallPadding = FamilySpace.S2, Padding = FamilyShape.ButtonPadding;
+
+    private const double Inset = FamilySpace.Inset;
+
+    /// <summary>The facts' most width beside the figure, and their one line's height.</summary>
+    private const double FactsMost = 240, FactLine = 20;
+
+    /// <summary>[S-21510] The room the title bar leaves the body before it stands: a card of 200 by 130 has it, a smaller one is a tile or a row without.</summary>
+    public static HeadItem Body { get; } = new(PanelWidth, PanelHeight - HeadLayout.NaturalBand, Own: true);
+
+    /// <summary>The card laid out, <paramref name="width"/> by <paramref name="height"/> the body's (the card's less a standing title bar).</summary>
+    public static TimePlan Lay(TimeShown shown, double width, double height, TimeMeasures m)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        ArgumentNullException.ThrowIfNull(m);
+        (width, height) = (Math.Floor(width), Math.Floor(height));
+        var card = height + (m.Barred ? m.Band : 0);
+
+        // Larger text makes a card read as a smaller one, as the controls' cards do (CardForms).
+        double G(double length) => m.Of(length);
+        return width < 40 ? Alone(TimeForm.Dot, shown.Tiny, shown, width, height, m)
+            : shown.Says is { } says && (m.Barred || (width >= G(100) && height >= G(30))) ? Sentence(shown, says, width, height, card, m)
+            : m.Barred || (width >= PanelWidth && card >= PanelHeight) ? Panel(shown, width, height, card, m)
+            : height < G(40) && width < G(80) ? Short(shown, width, height, m)
+            : height < G(30) || (height < G(40) && width < G(100)) ? Line(shown, width, height, m)
+            : width < G(100) ? Mini(shown, width, height, m)
+            : height < G(50) ? Thin(shown, width, height, m) ?? (height < G(40) ? Line(shown, width, height, m) : Mini(shown, width, height, m))
+            : height < G(90) ? Row(shown, width, height, m) ?? Mini(shown, width, height, m)
+            : Tile(shown, width, height, m);
+    }
+
+    // ---- the smallest forms -----------------------------------------------------------------------------
+
+    private static ColourRole FigureRole(TimeShown shown, TimeWord word) => word.Role ?? (shown.Dim ? ColourRole.TextSecondary : ColourRole.TextPrimary);
+
+    /// <summary>One word or glyph in the middle; in the least card a word too wide goes under the smallest step, the one place a text does.</summary>
+    private static TimePlan Alone(TimeForm form, TimeWord word, TimeShown shown, double width, double height, TimeMeasures m)
+    {
+        var role = FigureRole(shown, word);
+        if (word.Glyph)
+        {
+            var side = FamilyShape.Icon;
+            var glyph = new TimeText(word.Text, side, false, role, new GraphBox(Math.Round((width - side) / 2), Math.Round((height - side) / 2), side, side), TimeAlign.Middle, TimePart.Glyph) { Glyph = true };
+            return new TimePlan(form) { Texts = [glyph] };
+        }
+
+        var size = FamilyType.CaptionSize;
+        while (size > ScaleFloor.Text && m.Wide(word.Text, size, true) > width)
+        {
+            size--;
+        }
+
+        var line = Math.Min(m.Line(FamilyType.CaptionSize), height);
+        return new TimePlan(form) { Texts = [new TimeText(word.Text, size, true, role, new GraphBox(0, Math.Round((height - line) / 2), width, line), TimeAlign.Middle, TimePart.Figure)] };
+    }
+
+    private static TimePlan Short(TimeShown shown, double width, double height, TimeMeasures m)
+        => Alone(TimeForm.Short, m.Wide(shown.Short.Text, FamilyType.CaptionSize, true) <= width - (2 * FamilySpace.LeastInset) ? shown.Short : shown.Tiny, shown, width, height, m);
+
+    private static TimePlan Line(TimeShown shown, double width, double height, TimeMeasures m)
+    {
+        const double Side = 5;
+        var side = m.Edgeless ? 0 : Side;
+        var (subject, figure) = (shown.Line.Subject, shown.Line.Figure);
+        var line = Math.Min(m.Line(FamilyType.CaptionSize), height);
+        var y = Math.Round((height - line) / 2);
+        var wide = m.Wide(figure.Text, FamilyType.CaptionSize, true);
+        var room = width - (2 * side) - wide - FamilySpace.S1;
+        if (room < Least(subject.Text, FamilyType.CaptionSize, m))
+        {
+            return Short(shown, width, height, m);
+        }
+
+        return new TimePlan(TimeForm.Line)
+        {
+            Texts =
+            [
+                new TimeText(subject.Text, FamilyType.CaptionSize, false, subject.Role ?? ColourRole.TextSecondary, new GraphBox(side, y, room, line), TimeAlign.Start, TimePart.Name) { Cuts = true },
+                new TimeText(figure.Text, FamilyType.CaptionSize, true, FigureRole(shown, figure), new GraphBox(width - side - wide, y, wide, line), TimeAlign.End, TimePart.Figure),
+            ],
+        };
+    }
+
+    /// <summary>The least of a name worth its place: about four letters of it, a shorter one whole.</summary>
+    private static double Least(string name, double size, TimeMeasures m) => Math.Min(m.Wide(name, size, false), 2.5 * size * m.TextScale);
+
+    private static TimePlan Mini(TimeShown shown, double width, double height, TimeMeasures m)
+    {
+        var (subject, figure) = (shown.Mini.Subject, shown.Mini.Figure);
+        var (over, under) = (m.Line(FamilyType.CaptionSize), m.Line(FamilyType.BodySize));
+        if (over + under > height)
+        {
+            return Short(shown, width, height, m);
+        }
+
+        const double Side = FamilySpace.S1;
+        var top = Math.Round((height - over - under) / 2);
+        var size = m.Wide(figure.Text, FamilyType.BodySize, true) <= width - (2 * FamilySpace.LeastInset) ? FamilyType.BodySize : FamilyType.CaptionSize;
+        return new TimePlan(TimeForm.Mini)
+        {
+            Texts =
+            [
+                new TimeText(subject.Text, FamilyType.CaptionSize, false, subject.Role ?? ColourRole.TextSecondary, new GraphBox(Side, top, width - (2 * Side), over), TimeAlign.Middle, TimePart.Name) { Cuts = true },
+                new TimeText(figure.Text, size, true, FigureRole(shown, figure), new GraphBox(0, top + over, width, under), TimeAlign.Middle, TimePart.Figure),
+            ],
+        };
+    }
+
+    // ---- the rows ---------------------------------------------------------------------------------------
+
+    private static IReadOnlyList<TimeRun> Widest(TimeShown shown, string figure, bool own) => TimeFigure.Runs(FigureTemplate.Of(own && shown.Widest is { Length: > 0 } widest ? widest : figure));
+
+    private static ColourRole Role(TimeShown shown) => shown.Dim ? ColourRole.TextSecondary : ColourRole.TextPrimary;
+
+    /// <summary>The first wording that fits whole in <paramref name="room"/>, else none.</summary>
+    private static string? Says(IReadOnlyList<string> wordings, double room, TimeMeasures m, double glyph = 0)
+        => wordings.FirstOrDefault(w => w.Length > 0 && m.Wide(w, FamilyType.CaptionSize, false) + glyph <= room);
+
+    /// <summary>The context's line at <paramref name="x"/>, its caution glyph before it.</summary>
+    private static IEnumerable<TimeText> Context(TimeShown shown, IReadOnlyList<string> wordings, double x, double y, double room, TimeMeasures m)
+    {
+        var glyph = shown.ContextWarning is null ? 0 : FamilyShape.Icon + FamilySpace.S1;
+        if (Says(wordings, room, m, glyph) is not { } words)
+        {
+            yield break;
+        }
+
+        var line = m.Line(FamilyType.CaptionSize);
+        if (shown.ContextWarning is { } warning)
+        {
+            yield return Warning(warning, x, y, line);
+        }
+
+        yield return new TimeText(words, FamilyType.CaptionSize, false, ColourRole.TextSecondary, new GraphBox(x + glyph, y, m.Wide(words, FamilyType.CaptionSize, false), line), TimeAlign.Start, TimePart.Context);
+    }
+
+    private static TimeText Warning(string glyph, double x, double y, double line)
+        => new(glyph, FamilyShape.Icon, false, ColourRole.Caution, new GraphBox(x, y + Math.Round((line - FamilyShape.Icon) / 2), FamilyShape.Icon, FamilyShape.Icon), TimeAlign.Middle, TimePart.Glyph) { Glyph = true };
+
+    /// <summary>The running line at the foot (<see cref="RunningLine"/>): one share as it is, several segments in its box.</summary>
+    private static TimePlan Footed(TimePlan plan, TimeShown shown, double width, double height, TimeMeasures m)
+    {
+        var box = RunningLine.Box(width, height, m.Edgeless);
+        return shown.Foot switch
+        {
+            [] => plan,
+            [var one] => plan with { Running = box, Share = one.Tone == TimeTone.Ahead ? 0 : Math.Clamp(one.Filled, 0, 1) },
+            _ => plan with { Bars = [.. plan.Bars, .. TimeStripLayout.Bars(shown.Foot, box.X, box.Y, box.Width, box.Height, TimeStripLayout.FootGap, TimePart.Foot)] },
+        };
+    }
+
+    /// <summary>One line: the name, what it means, the figure and the buttons at the end; null where the name has no room.</summary>
+    private static TimePlan? Thin(TimeShown shown, double width, double height, TimeMeasures m)
+    {
+        var side = m.Edgeless ? 0 : Inset;
+        var buttons = width >= ButtonsFrom ? Buttons(shown, tall: false, m) : [];
+        var figure = Widest(shown, shown.Figure, own: true);
+        var end = width - side - Wide(buttons) - (buttons.Count > 0 ? FamilySpace.S3 : 0);
+        var wide = m.Wide(figure, FamilyType.BodySize);
+        var name = shown.LineName ?? shown.Name;
+        var room = end - wide - FamilySpace.S2 - side;
+        if (room < Least(name, FamilyType.BodySize, m))
+        {
+            return null;
+        }
+
+        var runs = TimeFigure.Runs(shown.Figure);
+        var own = Math.Min(m.Wide(name, FamilyType.BodySize, false), room);
+        var body = m.Line(FamilyType.BodySize);
+        var y = Math.Round((height - body) / 2);
+        var context = Context(shown, shown.LineContext ?? shown.Context, side + own + FamilySpace.S2, y + Drop(FamilyType.BodySize, FamilyType.CaptionSize, m), room - own - FamilySpace.S2, m);
+        return Figured(Footed(new TimePlan(TimeForm.Thin)
+        {
+            Texts = [new TimeText(name, FamilyType.BodySize, false, ColourRole.TextPrimary, new GraphBox(side, y, own, body), TimeAlign.Start, TimePart.Name) { Cuts = true }, .. context],
+            Buttons = [.. Stand(buttons, width - side - Wide(buttons), height / 2)],
+        }, shown, width, height, m), runs, FamilyType.BodySize, end - m.Wide(runs, FamilyType.BodySize), height / 2, m);
+    }
+
+    /// <summary>Two lines, the figure and the buttons at the end; null where the name has no room.</summary>
+    private static TimePlan? Row(TimeShown shown, double width, double height, TimeMeasures m)
+    {
+        var side = m.Edgeless ? 0 : Inset;
+        var few = width < ButtonsFrom;
+        var size = few ? FamilyType.BodySize : FamilyType.TitleSize;
+        var buttons = few ? [] : Buttons(shown, tall: true, m);
+
+        // Two words to answer with leave no room for the figure under 400.
+        var figured = few || shown.Answers.Count < 2 || width >= TimeSteps.HeroWidth;
+        var end = width - side - Wide(buttons) - (buttons.Count > 0 ? FamilySpace.S3 : 0);
+        var wide = figured ? m.Wide(Widest(shown, shown.Figure, own: true), size) + FamilySpace.S3 : 0;
+        var room = end - wide - side;
+        var name = shown.RowName ?? shown.Name;
+        if (room < Least(name, FamilyType.BodySize, m))
+        {
+            return null;
+        }
+
+        var (first, second) = (m.Line(FamilyType.BodySize), m.Line(FamilyType.CaptionSize));
+        var context = Context(shown, shown.RowContext ?? shown.Context, side, 0, room, m).ToList();
+        var top = Math.Round((height - first - (context.Count > 0 ? second : 0)) / 2);
+        var runs = TimeFigure.Runs(shown.Figure);
+        var plan = Footed(new TimePlan(TimeForm.Row)
+        {
+            Texts =
+            [
+                new TimeText(name, FamilyType.BodySize, false, ColourRole.TextPrimary, new GraphBox(side, top, Math.Min(room, m.Wide(name, FamilyType.BodySize, false)), first), TimeAlign.Start, TimePart.Name) { Cuts = true },
+                .. context.Select(t => t with { Box = t.Box with { Y = t.Box.Y + top + first } }),
+            ],
+            Buttons = [.. Stand(buttons, width - side - Wide(buttons), height / 2)],
+        }, shown, width, height, m);
+        return figured ? Figured(plan, runs, size, end - m.Wide(runs, size), height / 2, m) : plan;
+    }
+
+    /// <summary>The figure's digits centred on <paramref name="middle"/>, from <paramref name="x"/>.</summary>
+    private static TimePlan Figured(TimePlan plan, IReadOnlyList<TimeRun> runs, double size, double x, double middle, TimeMeasures m)
+    {
+        var digits = TimeSteps.Height(size, m.TextScale);
+        return plan with { Size = size, Runs = runs, Figure = new GraphBox(x, Math.Round(middle - (digits / 2)), m.Wide(runs, size), digits) };
+    }
+
+    /// <summary>How much lower a smaller step's line starts beside a larger one's on the same baseline.</summary>
+    private static double Drop(double over, double under, TimeMeasures m) => Math.Round((m.Line(over) - m.Line(under)) * LineInk.FaceBaseline);
+
+    // ---- the tile ---------------------------------------------------------------------------------------
+
+    private static TimePlan Tile(TimeShown shown, double width, double height, TimeMeasures m)
+    {
+        const double FirstLine = FamilyShape.SmallButton, Band = 36;
+        var side = m.Edgeless ? 0 : Inset;
+        var across = width - (2 * side);
+        var (body, small) = (m.Line(FamilyType.BodySize), m.Line(FamilyType.CaptionSize));
+        var narrow = width < 160;
+        var answers = shown.Answers.Count > 0;
+        var toggle = !answers && narrow && shown.Actions is [{ On: not null }];
+
+        // On the first line: every button (one in a narrow tile), a word as its glyph where it leaves the name no room. The answers
+        // stand at the foot, the first over the whole width, the second its glyph on the first line; side by side where both fit.
+        var beside = answers || toggle ? [] : Buttons(shown, tall: false, m).Take(narrow ? 1 : int.MaxValue).ToList();
+        var called = shown.ShortName ?? shown.Name;
+        if (beside.Exists(b => b.Look == TimeButtonLook.Word) && m.Wide(called, FamilyType.BodySize, false) + FamilySpace.S2 + Wide(beside) > across)
+        {
+            beside = [.. beside.Select(b => b with { Look = TimeButtonLook.Glyph, Width = FamilyShape.SmallButton })];
+        }
+
+        List<Sized> foot = [];
+        if (answers)
+        {
+            foot = [.. shown.Answers.Select((a, i) => Word(a, i, true, tall: false, m))];
+            if (foot.Count > 1 && Wide(foot) > across)
+            {
+                beside = [new Sized(1, true, TimeButtonLook.Glyph, FamilyShape.SmallButton)];
+                foot = [foot[0] with { Width = across }];
+            }
+            else if (foot.Count == 1 && narrow)
+            {
+                foot = [foot[0] with { Width = across }];
+            }
+        }
+        else if (toggle)
+        {
+            foot = [new Sized(0, false, TimeButtonLook.Switch, SwitchWidth, SwitchHeight)];
+        }
+
+        var last = foot.Count > 0 ? Math.Max(small, foot[0].Look == TimeButtonLook.Switch ? SwitchHeight : FamilyShape.SmallButton) : small;
+        var first = foot.Count > 0 && beside.Count == 0 ? Math.Max(body, SwitchHeight) : Math.Max(body, FirstLine);
+        var free = height - Inset - first - last - (shown.Foot.Count > 0 && !answers ? FamilySpace.S2 : foot.Count > 0 ? FamilySpace.LeastInset : 0);
+        var band = Math.Max(TimeSteps.Height(FamilyType.BodySize, m.TextScale), Math.Min(Band, free));
+        var gap = foot.Count > 0 ? Math.Clamp(free - band, 0, FamilySpace.LeastInset) : 0;
+        var y = Inset + first + band + gap;
+
+        var room = across - (beside.Count > 0 ? Wide(beside) + FamilySpace.S2 : 0);
+        var name = m.Wide(shown.Name, FamilyType.BodySize, false) <= room ? shown.Name : called;
+        var widest = Widest(shown, shown.Figure, own: true);
+        var size = TimeSteps.Tile.FirstOrDefault(s => m.Wide(widest, s) <= across && TimeSteps.Height(s, m.TextScale) <= band, FamilyType.BodySize);
+        var runs = TimeFigure.Runs(shown.Figure);
+        var texts = new List<TimeText>
+        {
+            new(name, FamilyType.BodySize, false, ColourRole.TextPrimary, new GraphBox(side, Inset + Math.Round((first - body) / 2), Math.Min(room, m.Wide(name, FamilyType.BodySize, false)), body), TimeAlign.Start, TimePart.Name) { Cuts = true },
+        };
+        var beforeSwitch = across - (toggle ? SwitchWidth + FamilySpace.S2 : 0);
+        if (!answers && y + last <= height)
+        {
+            texts.AddRange(Context(shown, shown.Context, side, y + Math.Round((last - small) / 2), beforeSwitch, m));
+        }
+
+        var plan = new TimePlan(TimeForm.Tile)
+        {
+            Texts = texts,
+            Buttons =
+            [
+                .. Stand(beside, width - side - Wide(beside), Inset + (first / 2)),
+                .. Stand(foot, toggle ? width - side - SwitchWidth : side, y + (last / 2)),
+            ],
+        };
+        return Figured(answers ? plan : Footed(plan, shown, width, height, m), runs, size, side, Inset + first + (band / 2), m);
+    }
+
+    // ---- a card that only says something -------------------------------------------------------------------
+
+    /// <summary>
+    /// The sentence whole, in as many lines as it needs, and the buttons the title bar does not hold: beside it in a row, under it where the
+    /// card is higher. Where it has no room the buttons stand alone, and with none the smaller form's words.
+    /// </summary>
+    private static TimePlan Sentence(TimeShown shown, string says, double width, double height, double card, TimeMeasures m)
+    {
+        var side = m.Edgeless ? 0 : Inset;
+        var across = width - (2 * side);
+        var low = !m.Barred && height < m.Of(90);
+        var form = !low ? (width >= PanelWidth && card >= PanelHeight ? TimeForm.Panel : TimeForm.Tile) : height < m.Of(50) ? TimeForm.Thin : TimeForm.Row;
+        var buttons = m.Barred && shown.Name.Length > 0 ? [] : Buttons(shown, tall: height >= m.Of(50), m);
+        var named = !m.Barred && shown.Name.Length > 0 && form != TimeForm.Thin;
+        var size = named ? FamilyType.CaptionSize : FamilyType.BodySize;
+        var (first, line) = (named ? m.Line(FamilyType.BodySize) : 0, m.Line(size));
+        var wide = m.Wide(says, size, false);
+        var tall = buttons.Count > 0 ? buttons.Max(b => b.Height) : 0;
+
+        var room = low && buttons.Count > 0 ? across - Wide(buttons) - FamilySpace.S3 : across;
+        var lines = Broken(says, size, room, m);
+        var free = height - (low ? 2 * FamilySpace.LeastInset : Inset + FamilySpace.S2) - first - (low || buttons.Count == 0 ? 0 : Inset + tall);
+        var fits = lines * line <= free;
+        if (!fits && (buttons.Count == 0 || Wide(buttons) > across || tall > height))
+        {
+            return Mini(shown, width, height, m);
+        }
+
+        var block = first + (fits ? lines * line : 0);
+        var top = low ? Math.Round((height - block) / 2) : Inset;
+        List<TimeText> texts = [];
+        if (named && (fits || !low))
+        {
+            texts.Add(new TimeText(shown.Name, FamilyType.BodySize, false, ColourRole.TextPrimary, new GraphBox(side, top, Math.Min(room, m.Wide(shown.Name, FamilyType.BodySize, false)), first), TimeAlign.Start, TimePart.Name) { Cuts = true });
+        }
+
+        if (fits)
+        {
+            texts.Add(new TimeText(says, size, false, ColourRole.TextSecondary, new GraphBox(side, top + first, lines > 1 ? room : wide, lines * line), TimeAlign.Start, TimePart.Sentence) { Wraps = lines > 1 });
+        }
+
+        var middle = low ? height / 2 : Math.Min(top + block + (block > 0 ? Inset : 0) + (tall / 2), height - (tall / 2));
+        return new TimePlan(form) { Texts = texts, Buttons = [.. Stand(buttons, low && texts.Count > 0 ? width - side - Wide(buttons) : side, middle)] };
+    }
+
+    /// <summary>How many lines <paramref name="says"/> breaks into at its spaces; one with a word wider than <paramref name="room"/> has none that hold it.</summary>
+    private static double Broken(string says, double size, double room, TimeMeasures m)
+    {
+        var (lines, line) = (1, string.Empty);
+        foreach (var word in says.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (m.Wide(word, size, false) > room)
+            {
+                return double.PositiveInfinity;
+            }
+
+            var longer = line.Length == 0 ? word : line + " " + word;
+            if (m.Wide(longer, size, false) > room)
+            {
+                (lines, line) = (lines + 1, word);
+            }
+            else
+            {
+                line = longer;
+            }
+        }
+
+        return lines;
+    }
+
+    // ---- the buttons ------------------------------------------------------------------------------------
+
+    private readonly record struct Sized(int Index, bool Answer, TimeButtonLook Look, double Width, double Height = FamilyShape.SmallButton);
+
+    /// <summary>The answers as words, else the buttons, in a row or a tile. <paramref name="tall"/>: words 28 high (a row of 60, the panel).</summary>
+    private static List<Sized> Buttons(TimeShown shown, bool tall, TimeMeasures m)
+        => shown.Answers.Count > 0
+            ? [.. shown.Answers.Select((a, i) => Word(a, i, true, tall, m))]
+            : [.. shown.Actions.Select((a, i) => a.On is not null ? new Sized(i, false, TimeButtonLook.Switch, SwitchWidth, SwitchHeight)
+                : a.Word is not null ? Word(a, i, false, tall, m)
+                : new Sized(i, false, TimeButtonLook.Glyph, FamilyShape.SmallButton))];
+
+    private static Sized Word(TimeAction action, int index, bool answer, bool tall, TimeMeasures m, bool wordy = false)
+    {
+        var word = wordy && action.LongWord is { } longer ? longer : action.Word ?? action.Name;
+        return new Sized(index, answer, wordy && action.LongWord is not null ? TimeButtonLook.LongWord : TimeButtonLook.Word, WordWidth(word, tall, m), tall ? FamilyShape.Button : FamilyShape.SmallButton);
+    }
+
+    /// <summary>[S-21513] A word button's width: its word, its padding and its stroke, either side.</summary>
+    public static double WordWidth(string word, bool tall, TimeMeasures m)
+    {
+        ArgumentNullException.ThrowIfNull(m);
+        return m.Wide(word, FamilyType.BodySize, false) + (2 * ((tall ? Padding : SmallPadding) + FamilyShape.Hairline));
+    }
+
+    private static double Gap(Sized button) => button.Look is TimeButtonLook.Word or TimeButtonLook.LongWord ? FamilySpace.S2 : FamilySpace.S1;
+
+    private static double Wide(IReadOnlyList<Sized> buttons) => buttons.Sum(b => b.Width) + buttons.Skip(1).Sum(Gap);
+
+    private static IEnumerable<TimeButton> Stand(IReadOnlyList<Sized> buttons, double x, double middle)
+    {
+        for (var i = 0; i < buttons.Count; i++)
+        {
+            var b = buttons[i];
+            x += i > 0 ? Gap(b) : 0;
+            yield return new TimeButton(b.Index, b.Answer, b.Look, new GraphBox(x, Math.Round(middle - (b.Height / 2)), b.Width, b.Height));
+            x += b.Width;
+        }
+    }
+
+    // ---- the panel --------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The panel that says most: what must be answered and the facts first, then a figure of 40 at best, then the strip and the rows, then
+    /// the hero step, then two columns. So a larger card never loses its facts to a larger figure, nor its strip to the hero step.
+    /// </summary>
+    private static TimePlan Panel(TimeShown shown, double width, double height, double card, TimeMeasures m)
+    {
+        TimePlan? best = null;
+        foreach (var columns in width >= ColumnsFrom && shown.Rows is not null ? [true, false] : new[] { false })
+        {
+            foreach (var step in TimeSteps.Panel(width, card))
+            {
+                if (Laid(shown, width, height, card, step, columns, m) is { } plan && (best is null || Weight(plan).CompareTo(Weight(best)) > 0))
+                {
+                    best = plan;
+                }
+            }
+        }
+
+        return best ?? Laid(shown, width, height, card, FamilyType.BodySize, false, m, force: true)!;
+    }
+
+    private static (int Said, double Size, int More, double Hero) Weight(TimePlan plan)
+        => ((plan.Buttons.Any(b => b.Answer) ? 2 : 0) + (plan.Texts.Any(t => t.Part == TimePart.FactValue) ? 1 : 0),
+            Math.Min(plan.Size, FamilyType.BigCap),
+            (plan.Stripped ? 2 : 0) + (plan.Rows is not null ? 1 : 0),
+            plan.Size);
+
+    private static TimePlan? Laid(TimeShown shown, double width, double height, double card, double step, bool columns, TimeMeasures m, bool force = false)
+    {
+        var side = m.Edgeless ? 0 : Inset;
+        var hero = step > FamilyType.BigCap;
+        var across = width - (2 * side);
+
+        // With the title bar hidden the buttons stand at the end of the figure's own line (its column's), and the facts under it.
+        var own = m.Barred || shown.Answers.Count > 0 ? [] : Buttons(shown, tall: false, m);
+        var figure = Widest(shown, shown.Figure, own: true);
+        var need = m.Wide(figure, step);
+        var column = columns ? Math.Max(width >= TimeSteps.HeroAlone ? WideColumn : Column, Math.Min(need, WideColumn)) : across;
+        var lane = column - (own.Count == 0 ? 0 : Wide(own) + FamilySpace.S3);
+        if (need > lane && !force)
+        {
+            return null;
+        }
+
+        var facts = shown.Facts;
+        var factLine = Math.Max(FactLine, m.Line(FamilyType.BodySize));
+        var tall = facts.Count * factLine;
+        var factsWide = facts.Select(f => FactWidth(f, m)).DefaultIfEmpty(0).Max();
+        var beside = facts.Count > 0 && own.Count == 0 && column >= NarrowColumn && need + FamilySpace.S6 + factsWide <= column;
+        var under = facts.Count > 0 && !beside;
+        var says = shown.Figure;
+
+        // One unit more never costs the facts their place beside the figure.
+        if (shown.LongFigure is { } longer && width >= LongFrom && m.Wide(Widest(shown, longer, own: false), step) is var wanted && wanted <= lane
+            && (facts.Count == 0 || own.Count > 0 || wanted + FamilySpace.S6 + factsWide <= column))
+        {
+            (says, need) = (longer, wanted);
+        }
+
+        var digits = TimeSteps.Height(step, m.TextScale);
+        var top = hero ? FamilySpace.S4 + FamilySpace.S1 : Inset;
+        var band = Math.Max(hero ? 48 : under ? 28 : 40, Math.Max(digits, beside ? tall : 0));
+        var room = height - FamilySpace.S2;
+        var texts = new List<TimeText>();
+        var bars = new List<TimeBar>();
+        var buttons = new List<TimeButton>();
+        var answers = Answers(shown, column, m);
+        var stripGap = hero || under ? FamilySpace.S4 : Inset;
+
+        // The answers come before the facts: under a figure that leaves room for one of the two the facts go.
+        if (under && answers.Count > 0 && top + band + Inset + tall + stripGap + FamilyShape.Button > room + FamilySpace.S1)
+        {
+            (facts, under, band, stripGap) = ([], false, Math.Max(40, digits), Inset);
+        }
+
+        // A figure alone where even the facts have no room under it.
+        if (under && top + band + Inset + tall > room)
+        {
+            if (step > FamilyType.TitleSize && !force)
+            {
+                return null;
+            }
+
+            (facts, under) = ([], false);
+        }
+
+        if (beside)
+        {
+            var wide = Math.Min(FactsMost, column - need - FamilySpace.S6);
+            texts.AddRange(Facts(facts, side + column - wide, top + Math.Round((band - tall) / 2), wide, factLine, m));
+        }
+        else if (under)
+        {
+            texts.AddRange(Facts(facts, side, top + band + Inset, column, factLine, m));
+        }
+
+        var y = top + band + (under ? Inset + tall : 0);
+        var at = new TimeRoom(column, width, card, columns);
+        var stripped = false;
+        var footed = false;
+        var strips = shown.Strip?.Invoke(at);
+
+        // A table that says what the strip draws takes its place, wherever it has the room.
+        TimeRowsPlan? inPlace = null;
+        if (!columns && answers.Count == 0 && shown.Rows?.Invoke(at) is { ForStrip: true } table)
+        {
+            inPlace = Rows(table, side, y + Inset, column, room - y - Inset, m);
+        }
+
+        if (answers.Count > 0)
+        {
+            if (y + stripGap + FamilyShape.Button <= room + FamilySpace.S1)
+            {
+                buttons.AddRange(Stand(answers, side, y + stripGap + (FamilyShape.Button / 2)));
+                y += stripGap + FamilyShape.Button;
+                stripped = true;
+            }
+        }
+        else if (inPlace is not null)
+        {
+            stripped = true;
+        }
+        else if (strips is { } strip)
+        {
+            var needs = TimeStripLayout.Height(strip, m.TextScale);
+            if (y + stripGap + needs <= room + FamilySpace.S1)
+            {
+                y += stripGap;
+                if (strip.Says is { } sentence)
+                {
+                    var wide = m.Wide(sentence, FamilyType.CaptionSize, false);
+                    if (wide <= column)
+                    {
+                        texts.Add(new TimeText(sentence, FamilyType.CaptionSize, false, ColourRole.TextSecondary, new GraphBox(side, y, wide, needs), TimeAlign.Start, TimePart.StripLabel));
+                    }
+                }
+                else
+                {
+                    bars.AddRange(TimeStripLayout.Bars(strip.Segments, side, y, column, FamilyShape.Track, TimeStripLayout.Gap, TimePart.Strip));
+                    texts.AddRange(TimeStripLayout.Labels(strip, side, y + FamilyShape.Track + FamilySpace.S1, column, m));
+                }
+
+                y += needs;
+                stripped = true;
+            }
+            else
+            {
+                footed = true;
+            }
+        }
+        else
+        {
+            // A kind whose rows say it all has no strip and misses none.
+            stripped = shown.Rows is not null;
+        }
+
+        TimeRowsPlan? rows = null;
+        TimeRows? said = null;
+        if (shown.Rows is { } listed && answers.Count == 0 && !footed)
+        {
+            var x = columns ? side + column + FamilySpace.S6 : side;
+            var start = columns ? Inset : y + (strips is null || inPlace is not null ? Inset : FamilySpace.S2);
+            var wide = width - side - x;
+            said = listed(at with { Width = wide });
+            rows = inPlace ?? (said is { ForStrip: true } && !columns ? null : Rows(said, x, start, wide, room - start, m));
+        }
+
+        if (shown.Tail is { } tail && stripped && tail(at) is { } ends)
+        {
+            texts.AddRange(Tail(ends, side, y + Inset, column, room, m));
+        }
+
+        if (own.Count > 0)
+        {
+            buttons.AddRange(Stand(own, side + column - Wide(own), top + (FamilyShape.SmallButton / 2)));
+        }
+
+        if (rows is { Heading: true } headed && said?.Heading is { } heading)
+        {
+            texts.Add(new TimeText(heading, FamilyType.CaptionSize, false, ColourRole.TextSecondary, new GraphBox(headed.Box.X, headed.Box.Y, Math.Min(headed.Box.Width, m.Wide(heading, FamilyType.CaptionSize, false)), m.Line(FamilyType.CaptionSize)), TimeAlign.Start, TimePart.Heading));
+        }
+
+        var plan = new TimePlan(TimeForm.Panel) { Texts = texts, Bars = bars, Buttons = buttons, Rows = rows, Listed = rows is { Heading: true } && said?.Under is { } shorter ? said with { Facts = shorter } : said, Columns = columns, Stripped = stripped };
+        return Figured(
+            footed ? Footed(plan, shown, width, height, m) : plan,
+            TimeFigure.Runs(says),
+            step,
+            side,
+            top + (band / 2),
+            m);
+    }
+
+    /// <summary>The answers in the strip's place: in full, else shorter, else the second as its glyph.</summary>
+    private static List<Sized> Answers(TimeShown shown, double width, TimeMeasures m)
+    {
+        if (shown.Answers.Count == 0)
+        {
+            return [];
+        }
+
+        foreach (var wordy in new[] { true, false })
+        {
+            List<Sized> words = [.. shown.Answers.Select((a, i) => Word(a, i, true, tall: true, m, wordy))];
+            if (Wide(words) <= width)
+            {
+                return words;
+            }
+        }
+
+        var first = Word(shown.Answers[0], 0, true, tall: true, m);
+        var glyphs = shown.Answers.Skip(1).Select((_, i) => new Sized(i + 1, true, TimeButtonLook.Glyph, FamilyShape.IconButton, FamilyShape.Button)).ToList();
+        return [first with { Width = Math.Min(first.Width, width - glyphs.Sum(g => g.Width + FamilySpace.S1)) }, .. glyphs];
+    }
+
+    private static double FactWidth(TimeFact fact, TimeMeasures m)
+        => m.Wide(fact.Label, FamilyType.CaptionSize, false) + FamilySpace.ColumnGap + m.Wide(fact.Value, FamilyType.BodySize, false) + (fact.Warning is null ? 0 : FamilyShape.Icon + FamilySpace.S1);
+
+    private static IEnumerable<TimeText> Facts(IReadOnlyList<TimeFact> facts, double x, double y, double width, double line, TimeMeasures m)
+    {
+        var (body, small) = (m.Line(FamilyType.BodySize), m.Line(FamilyType.CaptionSize));
+        for (var i = 0; i < facts.Count; i++)
+        {
+            var top = y + (i * line) + Math.Round((line - body) / 2);
+            var value = Math.Min(width, m.Wide(facts[i].Value, FamilyType.BodySize, false));
+            var warned = facts[i].Warning is null ? 0 : FamilyShape.Icon + FamilySpace.S1;
+            var room = width - value - warned - FamilySpace.S2;
+
+            // A label that has no room beside its value leaves; it is never cut.
+            var label = m.Wide(facts[i].Label, FamilyType.CaptionSize, false);
+            if (label <= room)
+            {
+                yield return new TimeText(facts[i].Label, FamilyType.CaptionSize, false, ColourRole.TextSecondary, new GraphBox(x, top + Drop(FamilyType.BodySize, FamilyType.CaptionSize, m), label, small), TimeAlign.Start, TimePart.FactLabel);
+            }
+
+            if (facts[i].Warning is { } glyph)
+            {
+                yield return Warning(glyph, x + width - value - warned, top, body);
+            }
+
+            yield return new TimeText(facts[i].Value, FamilyType.BodySize, false, ColourRole.TextPrimary, new GraphBox(x + width - value, top, value, body), TimeAlign.End, TimePart.FactValue);
+        }
+    }
+
+    /// <summary>Whole rows: facts from two rows' room on, a table from its heading and one; the heading where it is a table's, or once three rows fit under it.</summary>
+    private static TimeRowsPlan? Rows(TimeRows? need, double x, double y, double width, double room, TimeMeasures m)
+    {
+        var (row, over) = (m.Of(RowHeight), m.Of(Heading));
+        var all = need is null ? 0 : need.Table > 0 ? need.Table : need.Facts.Count;
+        if (all == 0 || room < (need!.Table > 0 ? (need.Headed ? over : 0) + row : 2 * row))
+        {
+            return null;
+        }
+
+        var heading = need.Table > 0 ? need.Headed : (need.Heading is not null && room - over >= 3 * row);
+        var count = Math.Min(all, (int)Math.Floor((room - (heading ? over : 0)) / row));
+        return count < 1 ? null : new TimeRowsPlan(new GraphBox(x, y, width, (heading ? over : 0) + (count * row)), count, heading ? over : 0);
+    }
+
+    /// <summary>The last line: its two ends side by side, or one over the other in a narrow column; what does not fit whole is left out.</summary>
+    private static IEnumerable<TimeText> Tail((string Start, string End) ends, double x, double y, double width, double room, TimeMeasures m)
+    {
+        var line = m.Line(FamilyType.CaptionSize);
+        var (first, second) = (m.Wide(ends.Start, FamilyType.CaptionSize, false), m.Wide(ends.End, FamilyType.CaptionSize, false));
+        var together = width >= NarrowColumn && first + FamilySpace.S3 + second <= width;
+        if (y + (together ? line : 2 * line) > room)
+        {
+            yield break;
+        }
+
+        TimeText At(string text, double left, double top, double wide) => new(text, FamilyType.CaptionSize, false, ColourRole.TextSecondary, new GraphBox(left, top, wide, line), TimeAlign.Start, TimePart.Tail);
+        if (first <= width && first > 0)
+        {
+            yield return At(ends.Start, x, y, first);
+        }
+
+        if (second <= width && second > 0)
+        {
+            yield return At(ends.End, together ? x + width - second : x, together ? y : y + line, second);
+        }
+    }
+}
