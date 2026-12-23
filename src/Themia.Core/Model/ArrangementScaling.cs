@@ -25,6 +25,9 @@ public static class ArrangementScaling
     /// <summary>[S-20900] How many design boxes an edit tries at the most.</summary>
     private const int MostTries = 24;
 
+    /// <summary>[S-20902] The widgets scaled in all the tries of one edit, about: past sixty of them each more takes from the tries.</summary>
+    private const int MostScaled = 1500;
+
     /// <summary>
     /// [S-20891] Lay <paramref name="target"/> as <paramref name="design"/> stands on <paramref name="on"/>: a placement of every
     /// widget of the design in its drawing order (the target's own of a widget where it has one, so a card showing it keeps
@@ -221,13 +224,16 @@ public static class ArrangementScaling
             }
         }
 
+        // Each try scales the whole view: on a crowded desk fewer, so a drop there does not wait ([S-20902]).
+        var most = Math.Clamp(MostScaled / Math.Max(1, now.Length), 6, MostTries);
+
         // Still beside it: a cell or two round the nearest one, one line after the other, as long as that comes nearer.
         for (var nearer = true; nearer && best.Cost.Off > 0;)
         {
             nearer = false;
             foreach (var (left, right, top, bottom) in Steps)
             {
-                if (tries >= MostTries || best.Cost.Off == 0)
+                if (tries >= most || best.Cost.Off == 0)
                 {
                     break;
                 }

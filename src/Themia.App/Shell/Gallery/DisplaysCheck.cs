@@ -279,6 +279,7 @@ internal static class DisplaysCheck
             }
 
             await OtherSizesAsync(stand, left, outDir, Say, Check).ConfigureAwait(true);
+            await TaskbarAsync(stand, outDir, Say, Check).ConfigureAwait(true);
         }
         catch (Exception ex)
         {
@@ -338,7 +339,7 @@ internal static class DisplaysCheck
             check(Stored() == stored, $"  {name}: showing it stores nothing");
             OnLines(name + ", shown", surface, Shown(), check);
 
-            // The third card to a free place there, as a drag lands.
+            // The last card to a free place there, as a drag lands.
             var before = Shown().Widgets.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
             var moved = Shown().Widgets[^1];
             var (cells, _) = GridBoxes.Cells(moved.Rect, Shown().Grid);
@@ -373,6 +374,64 @@ internal static class DisplaysCheck
             await stand.ReadyAsync($"the {name} display gone").ConfigureAwait(true);
             check(Stored() == stored, $"  {name}: the display gone stores nothing");
         }
+    }
+
+    /// <summary>[S-20896] [S-20901] A taskbar that comes, hides and comes back on a display of the very grid its view was made on; and a view that learns its visible area there.</summary>
+    private static async Task TaskbarAsync(StandInDesktop stand, string outDir, Action<string> say, Action<bool, string> check)
+    {
+        var host = stand.Host;
+        const string id = "displays-check-taskbar";
+        var bounds = StandInDesktop.OffScreen(1920, 1080, left: 6000);
+        var grid = new GridSpace(192, 108);
+        var made = ViewState.Create("Bare", grid, grid);
+        var learner = ViewState.Create("Learner", grid);
+        foreach (var view in new[] { made, learner })
+        {
+            foreach (var (kind, box) in new (string, CellBox)[] { ("clock", new(2, 3, 41, 17)), ("notes", new(43, 3, 31, 40)), ("clock", new(2, 91, 41, 17)), ("notes", new(43, 68, 31, 40)) })
+            {
+                ScratchViews.Place(view, WidgetInstance.Create(new WidgetId(kind), grid.Frac(box)));
+            }
+        }
+
+        host.Mutate(s => { s.Views.Add(made); s.Views.Add(learner); s.ShowViewOn(id, made.Id); }, undo: null);
+        var surface = stand.AddAtHundred(StandInDesktop.Display(id, bounds, taskbar: 0));
+        stand.Show(surface);
+        await stand.ReadyAsync("the display without a taskbar").ConfigureAwait(true);
+        host.SettleSurfaces();
+
+        Arrangement Shown(ViewState view) => host.ShownArrangement(host.State.FindView(view.Id)!, surface.Surface);
+        string Stored(ViewState view) => host.State.FindView(view.Id)!.Design is var design ? $"{design.Grid} {design.KnownArea}: {Placed(design)}" : string.Empty;
+        static string Placed(Arrangement on) => string.Join("; ", on.Widgets.Select(w => $"{w.Id} {GridBoxes.Cells(w.Rect, on.Grid)}"));
+
+        say("  a taskbar on a display of the grid the view was made on:");
+        var stored = Stored(made);
+        check(ReferenceEquals(Shown(made), host.State.FindView(made.Id)!.Design), "  without one: the view as it is stored");
+        host.ChangeMonitorForCheck(surface, StandInDesktop.Display(id, bounds, taskbar: 48));
+        await stand.ReadyAsync("the taskbar there").ConfigureAwait(true);
+        var brought = Placed(Shown(made));
+        var foot = Shown(made).Widgets.Max(w => GridBoxes.Cells(w.Rect, grid).Box.Bottom);
+        check(foot == 103, $"  it came: the lowest card ends on it (line {foot} of 103)");
+        check(Stored(made) == stored, "  it came: nothing stored");
+        OnLines("it came", surface, Shown(made), check);
+        await Picture(surface, Path.Combine(outDir, "display-taskbar.png")).ConfigureAwait(true);
+
+        host.ChangeMonitorForCheck(surface, StandInDesktop.Display(id, bounds, taskbar: 0));
+        await stand.ReadyAsync("the taskbar hidden").ConfigureAwait(true);
+        host.ChangeMonitorForCheck(surface, StandInDesktop.Display(id, bounds, taskbar: 48));
+        await stand.ReadyAsync("the taskbar back").ConfigureAwait(true);
+        check(Placed(Shown(made)) == brought && Stored(made) == stored, "  it hid and came back: nothing moved, nothing stored");
+
+        var before = Placed(host.State.FindView(learner.Id)!.Design);
+        host.Mutate(s => s.ShowViewOn(id, learner.Id), undo: null);
+        await stand.ReadyAsync("the view that learns").ConfigureAwait(true);
+        host.SettleSurfaces();
+        await stand.ReadyAsync("the view that learnt").ConfigureAwait(true);
+        var learnt = host.State.FindView(learner.Id)!.Design;
+        check(learnt.KnownArea == new GridSpace(192, 103) && Placed(learnt) == before, $"  a view that did not know its visible area learnt it ({learnt.KnownArea}) and no box changed");
+
+        stand.Remove(surface);
+        await stand.ReadyAsync("the display gone").ConfigureAwait(true);
+        check(Stored(made) == stored, "  the display gone stores nothing");
     }
 
     /// <summary>Every card of <paramref name="surface"/> painted on the pixels of its box's grid lines, whole cells of the display's grid.</summary>

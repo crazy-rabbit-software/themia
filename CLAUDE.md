@@ -89,9 +89,9 @@ Themia.exe --check displays <outDir>   # one view on two stand-in displays, the 
            # through a real host and surfaces: the layout begun at each display's visible corner, every card clear of both
            # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),
            # a view shown on the other display with nothing stored moved; then a view on a coarser and a finer display: scaled with
-           # nothing stored, a widget dropped there where it was let go and no other stored box changed, one undo; PASS or FAIL [S-855] [S-19100] [S-19104] [S-20898]
-Themia.exe --render scaled <outDir> [--displays WxH,..] [--raster 100] [--machine sample]   # Home, Work and a sample desktop as displays of other
-           # sizes show them (default 2560x1440 down to 640x480, in DIPs): <view>-<w>x<h>.png the real cards with the grid over them,
+           # nothing stored, a widget dropped there where it was let go and no other stored box changed, one undo; a taskbar that comes on a display of the view's own grid; PASS or FAIL [S-855] [S-19100] [S-19104] [S-20898]
+Themia.exe --render scaled <outDir> [--displays WxH[+bar],..] [--raster 100] [--machine sample]   # Home, Work and a sample desktop as displays of other
+           # sizes show them (default 2560x1440 down to 640x480, in DIPs; +bar: its taskbar's height, 48): <view>-<w>x<h>.png the real cards with the grid over them,
            # <view>-sheet.png every display beside the design, each box with its cells, a kept seam green, a lost one or a box off its
            # cells, outside or over another red; FAIL where showing stored anything [S-20891] [S-20898]
 Themia.exe --render layout-editor <out.png> [waitMs] [--empty] [--choose]   # --choose: the last pane chosen, its Opens open
@@ -214,9 +214,9 @@ surface that is the desktop itself ([S-5501]), clipped with `SetWindowRgn` to th
 ([S-19620], [S-20890]) and held in memory as fractions of that grid's screen (the whole monitor in whole cells), counted from
 the corner of the display's visible desktop (`ScreenMetrics.Origin`, [S-19100]): a point of a surface becomes a place in the arrangement only through
 `GridGeometry.FractionAt`/`FractionOf`/`PointAt`, a card's box only through `PaintedCell`. A view owns its widgets and
-holds one arrangement, made on one grid ([S-19600], [S-20890]): a display of that grid shows it as it is, any other shows it
+holds one arrangement, made on one grid ([S-19600], [S-20890]): a display of that grid with as much of it visible shows it as it is, any other (its taskbar larger, too) shows it
 scaled line by line onto its own (`AppHost.ShownArrangement`, `ArrangementScale`, `ScaledArrangements`; at zoom 1, held and never
-stored, [S-20891]..[S-20896]); every geometry write takes its boxes inside its `Mutate` from `AppHost.EditArrangement`, and what
+stored, [S-20891]..[S-20896], [S-20901], [S-20902]); every geometry write takes its boxes inside its `Mutate` from `AppHost.EditArrangement`, and what
 it leaves on a scaled one goes into the view's arrangement in the same undo step ([S-20895]).
 
 Adding a widget or a provider is creating its folder: run `scripts/new-module.ps1` (it writes the

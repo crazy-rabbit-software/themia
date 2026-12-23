@@ -8228,7 +8228,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   the design box whose place on that screen is nearest to the drop (`ArrangementScaling.Nearest`: it begins at the lines it meets there,
   beside the icons it stands by, or at its scaled place, is put right by what it misses, and tries the boxes round the nearest; one that came over
   another widget in the design alone weighs against it), and settles there: the drop itself or a cell beside it, except on a desk full of icons,
-  where it may be a few. Moved whole it keeps its design size. Another widget may shift there by a cell, for the lines between are
+  where it may be a few (past sixty widgets fewer boxes are tried, [S-20902]). Moved whole it keeps its design size. Another widget may shift there by a cell, for the lines between are
   shared. (Until 2026-12-23 the design took the coarser screen's grid where no design box showed the drop exactly: a nudge on a laptop
   rearranged the main display.) Test `ScaledArrangementsTests.S20900_` (random desks, up to 33 icons).
 - **[S-20896]** **A scaled arrangement is held and never stored** (`ScaledArrangements`): one a view and grid, so displays of one size share it; it follows its
@@ -8252,12 +8252,12 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   Tests `ScaledArrangementsTests.S20902_`.
 - **[S-20897]** **An undo puts back the arrangement with its grid** ([S-19612]): an edit on a finer screen that moved the design to that grid is taken back whole. Tests
   `ArrangementUndoTests.S20897_`.
-- **[S-20898]** **To look at it**: `Themia.exe --render scaled <outDir> [--displays WxH,..]` (Debug, `ScaledRender`) draws Home, Work and a sample desktop as
+- **[S-20898]** **To look at it**: `Themia.exe --render scaled <outDir> [--displays WxH[+bar],..]` (Debug, `ScaledRender`) draws Home, Work and a sample desktop as
   displays of seven sizes show them: the real cards with the grid over them, and a sheet a view with every display beside the design,
   each box named with its cells, a kept seam green, a lost one red, what is off its cells, outside or over another outlined red; it fails
   where showing stored anything. `--check displays` shows a view on a coarser and a finer stand-in display: nothing stored, every card
   painted on its display's grid lines, a widget dropped there where it was let go with nothing else moved (on the coarser within a cell, no other stored box changed), one undo, the
-  display gone with nothing stored.
+  display gone with nothing stored; and a taskbar that comes, hides and comes back on a display of the view's own grid ([S-20896], [S-20901]).
 - **[S-20899]** **Nothing of the layouts per screen size is left**: `OneArrangementGuardTests.S20899_` fails on the names of its types, commands and strings.
 - **[S-19600]** **A view owns its widgets; its arrangement holds their boxes.** Which widgets a view has, each one's config and its own look
   (background, scale, alignment) are the view's, stored once (`ViewState.Widgets`, the shared `ViewWidget`). The arrangement is one box a

@@ -186,12 +186,24 @@ public sealed class ArrangementScaleTests
     [Fact]
     public void S20892_two_that_met_on_a_cell_of_edge_still_meet_and_not_at_a_corner()
     {
-        // Seen: 30 pairs in 3,000 random desks of cards ended corner to corner.
+        // Seen, and 30 like it in 3,000 random desks of cards: two that shared a cell of edge ended corner to corner. Many small cards alone show it.
         var random = new Random(2089);
-        for (var run = 0; run < 3000; run++)
+        for (var run = 0; run < 600; run++)
         {
             var (from, to) = (At(random), At(random));
-            var items = Random(random, from).Where(i => !i.Icon).ToList();
+            var items = new List<ScaleItem>();
+            for (var n = 0; n < 60; n++)
+            {
+                var (w, h) = (random.Next(4, 22), random.Next(4, 20));
+                var box = items.Count > 0 && random.Next(3) > 0 && items[random.Next(items.Count)].Box is var by
+                    ? random.Next(2) == 0 ? new CellBox(by.Right, by.Y + random.Next(1 - h, by.H), w, h) : new CellBox(by.X + random.Next(1 - w, by.W), by.Bottom, w, h)
+                    : new CellBox(random.Next(from.Area.Cols - w), random.Next(from.Area.Rows - h), w, h);
+                if (box.X >= 0 && box.Y >= 0 && box.Right <= from.Area.Cols && box.Bottom <= from.Area.Rows && !items.Exists(i => i.Box.Overlaps(box)))
+                {
+                    items.Add(new ScaleItem(box, 2, 2));
+                }
+            }
+
             var boxes = ArrangementScale.Boxes(items, from, to);
             for (var i = 0; i < items.Count; i++)
             {
@@ -211,13 +223,13 @@ public sealed class ArrangementScaleTests
         // Seen: 15 and 21 cells wide on 1366 x 768, with room free at the right.
         ScaleItem[] items =
         [
-            .. Enumerable.Range(0, 5).Select(i => Icon(1, 1 + (i * 9))), .. Enumerable.Range(0, 5).Select(i => Icon(9, 1 + (i * 9))),
-            Card(18, 2, 40, 45), Card(60, 2, 40, 45),
+            .. Enumerable.Range(0, 18).Select(i => Icon(1 + (8 * (i / 9)), 1 + (9 * (i % 9)))),
+            Card(18, 1, 40, 30), Card(59, 1, 40, 30), Card(18, 32, 40, 30),
         ];
         foreach (var (w, h) in new[] { (1920, 1080), (1536, 864), (1366, 768), (1280, 720) })
         {
             var boxes = ArrangementScale.Boxes(items, Screen(2560, 1440), Screen(w, h));
-            Assert.True(boxes[10].W == boxes[11].W, $"{w} x {h}: {boxes[10].W} and {boxes[11].W} wide");
+            Assert.True(boxes[18].W == boxes[19].W, $"{w} x {h}: {boxes[18].W} and {boxes[19].W} wide");
         }
     }
 

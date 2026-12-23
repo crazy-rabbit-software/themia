@@ -66,6 +66,14 @@ internal sealed partial class AppHost
         SettleSurfaces();
     }
 
+    /// <summary>[S-20896] Debug checks only: a stand-in display that changed (its taskbar came, went or grew), as the display pass takes it.</summary>
+    internal void ChangeMonitorForCheck(DesktopWindow window, MonitorTarget monitor)
+    {
+        window.UpdateMonitor(monitor);
+        ForgetMetrics();
+        SettleSurfaces();
+    }
+
     /// <summary>[S-20898] Debug checks only: a read of the desktop that lists <paramref name="items"/>, as the shell's listing hands it on.</summary>
     internal void ListDesktopForCheck(IReadOnlyList<Themia.Sdk.DesktopItem> items)
     {
