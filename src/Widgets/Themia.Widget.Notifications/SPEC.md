@@ -34,15 +34,26 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   however much of it is drawn (`KitItem.Search`, root [S-20452]), whether the app's name is shown or not. Tests `NotificationsTests.S20437_`.
 - **[S-19995]** **The kind of list first** (WR-117, WR-122: "now go ahead and apply this to all the other list widgets as
   well."): **List type** (root [S-19926]) offers **List** (a new one), **Grid** and **Table** (`NotificationsConfig` is an
-  `IItemListLayout`, root [S-19925]). No Horizontal list: it stands desktop icons with a name, and a notification is text; for
-  the same reason a Grid keeps the item base's tile and offers no item style or size (`IListIcons.OffersIcons`). Dense list and
+  `IItemListLayout`, root [S-19925]); the Horizontal list is not offered. A Grid stands icon cells ([S-20545]). Dense list and
   Compact list are no styles any more: a stored one is repaired to List ([S-6004]). Tests `NotificationsTests.S19995_`.
 - **[S-19996]** **A List's density** (WR-114): `NotificationsConfig.Density`, Dense on a new list (40 tall, the app's icon 24),
   Regular 60, Compact 30 on one line; a value that is no density is repaired to Dense, a config stored before it gets
   Dense. Tests `NotificationsTests.S16970_`, `S19995_S19996_`.
 - **[S-19997]** **The Layout tab** (every list's lines, `ListLayoutLines.Add`, root [S-19927]): under List type a List's
-  **Density** and **Each item shows**, a Grid's **Each item shows**, a Table's **Columns** and **Column titles**. Tests
+  **Density** and **Each item shows**, a Grid's **Item style** and **Item size**, a Table's **Columns** and **Column titles**. Tests
   `NotificationsTests.S16970_S19997_`.
+- **[S-20545]** **A Grid of desktop icon cells** (WR-116: "the grid items should be redesigned, the should have the same size
+  as the desktop icons (including the size selector that the ones on the desktop have as well)"): a notification stands in
+  the desktop's icon cell (`ListLayouts.Cells`, root [S-19900]) at the widget's own **Item style**
+  (`NotificationsConfig.IconLayout`: the name below the icon, a new grid's; beside it; the icon alone) and **Item size**
+  (`IconSize`: Small 32, Medium 48, a new grid's, Large 96). The icon is its app's ([S-2271]), asked for in the pixels it is
+  drawn at or more, the bell that stands in at the cell's glyph size (48 at most); the name is its title as the List shows
+  it. The body, the app's name and the time are not drawn there. Grouped by app orders a Grid as it orders a List, cell after
+  cell along the lines: no heading and no gap between two apps. Renders `--style grid --config {"iconSize":"large"}`,
+  `{"iconLayout":"beside"}`. Tests `NotificationsTests.S20545_`.
+- **[S-20546]** **A cell's tooltip** says everything the notification says, a line each: its title, its body, its app and
+  when it came (the cell draws the title at most, icon only no word). A List's and a Table's stays "Open" with the app's
+  name. Tests `NotificationsTests.S20546_`.
 - **[S-11404]** *(Retired by [S-16970]: rows of one or two lines and the app headings with their "See more" folds are the
   item base's arrangements and the Grouped by app order now; a stored `lines` or `appHeadings` is dropped at load.)*
 - **[S-4404]** *(Retired by [S-11404].)*

@@ -87,7 +87,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
 
     /// <summary>[S-16970] A notification as its item, at the draw's moment.</summary>
     private Item Map(KitItem item, DateTimeOffset now)
-        => _source.Of(item.Id) is { } notification ? NotificationsSpec.Item(notification, now, Strings.Current) : new Item(item.Id, item.Title);
+        => _source.Of(item.Id) is { } notification ? NotificationsSpec.Item(notification, now, Strings.Current, _config.StandsIcons()) : new Item(item.Id, item.Title);
 
     /// <summary>[S-4402] [S-12481] The head's own, and Clear all while Windows allows reading and there is something to clear.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
@@ -240,11 +240,11 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         }
     }
 
-    /// <summary>[S-4405] The sender's icon at the lead's side: the bell until one comes, and where none does.</summary>
+    /// <summary>[S-4405] The sender's icon at the lead's side: the bell until one comes, and where none does ([S-20545] in an icon cell at the cell's glyph size).</summary>
     private Grid AppIcon(string appId, double side)
     {
         var host = new Grid { Width = side, Height = side, VerticalAlignment = VerticalAlignment.Center };
-        var fallback = Family.Glyph(NotificationsModule.Glyph, Math.Min(side, FamilyShape.IconLarge));
+        var fallback = Family.Glyph(NotificationsModule.Glyph, _config.Cells().Icon?.Glyph ?? Math.Min(side, FamilyShape.IconLarge));
         host.Children.Add(fallback);
 
         if (_source.Live && NotificationRules.AppTarget(appId) is { } target)
@@ -259,7 +259,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     {
         try
         {
-            var image = await AppIconSource.GetAsync(target, (int)Math.Ceiling(side * 2), AppIconSource.ThemeOf(this)).ConfigureAwait(true);
+            var image = await AppIconSource.GetAsync(target, (int)Math.Ceiling(side * Math.Max(2, XamlRoot?.RasterizationScale ?? 2)), AppIconSource.ThemeOf(this)).ConfigureAwait(true);
             if (image is null || !_attached)
             {
                 return;
