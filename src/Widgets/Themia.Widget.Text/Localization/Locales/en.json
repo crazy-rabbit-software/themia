@@ -3,10 +3,22 @@
     "text.label",
     "text.desc",
     "text.words",
-    "text.why"
+    "text.why",
+    "text.more",
+    "text.weight",
+    "text.semibold",
+    "text.regular",
+    "text.headline",
+    "text.sample"
   ],
   "text.label": "Text",
-  "text.desc": "A line of your own words",
+  "text.desc": "Your own words, large or small",
   "text.words": "Words",
-  "text.why": "No words yet: type them under Words"
+  "text.why": "Add your words",
+  "text.more": "{count} more",
+  "text.weight": "Weight",
+  "text.semibold": "Semibold",
+  "text.regular": "Regular",
+  "text.headline": "First line as headline",
+  "text.sample": "Back at 14:00\nLunch, then the dentist."
 }
