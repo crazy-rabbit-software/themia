@@ -211,6 +211,22 @@ public sealed partial class ItemView
 /// </summary>
 internal sealed partial class ItemSliderLine(bool oneLine) : Panel
 {
+    /// <summary>[S-20604] The texts and the slider on one line (the thin row), or the slider under them; a lone row's stacked form changes it.</summary>
+    public bool OneLine
+    {
+        get => _oneLine;
+        set
+        {
+            if (value != _oneLine)
+            {
+                _oneLine = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private bool _oneLine = oneLine;
+
     private bool Sliding => Children.Count > 1 && Children[1].Visibility == Visibility.Visible;
 
     /// <summary>[S-19784] Whether the line's texts draw a name (the last measure's).</summary>
@@ -241,7 +257,7 @@ internal sealed partial class ItemSliderLine(bool oneLine) : Panel
         }
 
         var slider = Children[1];
-        if (oneLine)
+        if (_oneLine)
         {
             // [S-19784] A row with no name to draw gives its slider the whole line.
             texts.Measure(new Size(double.PositiveInfinity, availableSize.Height));
@@ -277,7 +293,7 @@ internal sealed partial class ItemSliderLine(bool oneLine) : Panel
         }
 
         var slider = Children[1];
-        if (oneLine)
+        if (_oneLine)
         {
             // The name from the line's start, the slider on the line's end before the value block: every row's at one place.
             var (name, track) = Split(finalSize.Width);

@@ -6074,6 +6074,14 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
 - **[S-20603]** **One inset at every size** (`FamilySpace.InsetAt`): the family's 12 on an axis of 54 and more, less on a smaller
   one (5 on a thin row's 30), never under 2. A form of a few parts in the middle of its card keeps a tenth of the side, between the
   same limits (`FamilySpace.CentredInsetAt`, `FormNeed.Centred`): it lines up with no neighbour. Tests `FormFitTests.S20603_`.
+- **[S-20604]** **A row and a thin row alone in a card take these forms** (`RowForms`, drawn by `ItemView.FitRow`; every single
+  metric in both styles and every kind of one item on the base): the whole item; without its second line, bar and
+  slider; its icon and its value; for an item with buttons, name and value without them (a button's glyph under 12 is too small
+  to press); its value; the figure without its unit; its icon. The first three also stand up (the icon, the value at 28, the
+  name, the second line, the buttons), taken where that draws the value larger. An item without a value has its name in the
+  value's place; an end button (Join) is never what an item is about. At its natural size it is the row a list draws, at scale 1; a
+  list's rows keep their one size ([S-14810]). The item is the whole card ([S-20520]), its parts centred down it. The status mark
+  stands before the value on the row's line, in the card's corner otherwise. Tests `RowFormsTests.S20604_`.
 - **[S-2438]** A kind states its size as a pure function of its config (`WidgetDescriptor.Sizing`, a `WidgetSizing`): `Natural`
   (`SizeDip`, a width and a height), what a new card gets, in DIPs of the card's box at widget scale 1 (`WidgetSizing.Of`). `Min`
   and `Max` are the shared ones ([S-20601]), a desktop icon's its natural. A size is fitted axis by axis (`WidgetSizing.Fit`);
@@ -7190,8 +7198,8 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   item is the card's: the pointer there lights nothing and points at nothing on the view, a click there opens nothing and
   switches nothing, and a press there still moves the card. One answer says where the item ends, read from the item list as it is
   laid (`CardItem`, `ItemLay.Foot`, `ItemPointer.On`), for the card's fill (hover, pressed, a view link), `OpensLight`, `LinkCard`, the
-  card's open, the thin rows of the toggles and power buttons and the pointer renders; a single metric's row is its own height
-  (`MetricView`). Two items a card lights as one (a price and its holding) end at the second. A tile, a gauge, a graph,
+  card's open, the thin rows of the toggles and power buttons and the pointer renders; a lone row or thin row is its
+  whole card ([S-20604], 2026-12-23), so no room is left under it. Two items a card lights as one (a price and its holding) end at the second. A tile, a gauge, a graph,
   a picture and a message fill the card and are lit as before. Before, a contact in 300 x 200 lit all 200. Tests `ItemBaseTests.S20520_`.
 - **[S-15754]** **The whole view is the item that lights** ([S-15745]; WR-3, WR-13): `OpensLight` gives a view with no
   fill the clear one, so the pointer anywhere on it (not only over its centred block) lights the card; the disk and the

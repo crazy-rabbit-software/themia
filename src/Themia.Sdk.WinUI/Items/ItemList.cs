@@ -177,6 +177,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     private bool _alone;
 
+    /// <summary>[S-20604] Whether it is a single item's row or thin row, which takes its form and scale from its card; a list's rows never.</summary>
+    private bool LoneRow => _alone && _items.Count == 1 && _state is null && ItemDensities.IsRow(_style);
+
     /// <summary>Take every item view down: they are made again in the list's arrangement and bar place.</summary>
     private void Unmake()
     {
@@ -317,8 +320,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
         _draw = draw with { Widest = TileWidest };
         _parts = parts ?? [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End];
 
-        // [S-17180] An item's bar place is how it is built: made again where it moves.
-        if (_views.Count > 0 && _views[0].BarAt != draw.Shape.BarAt)
+        // [S-17180] An item's bar place is how it is built: made again where it moves. [S-20604] So is a row that was one item's
+        // alone and is one of several now, or the other way round.
+        if (_views.Count > 0 && (_views[0].BarAt != draw.Shape.BarAt || (_views[0].Fitted is not null && !LoneRow)))
         {
             Unmake();
         }
@@ -536,6 +540,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         => _items.Count == 0 && _style == ItemStyle.RowList ? new ItemLay(_style, true, 1, 0, 0, 0, 0, 0, []) { Viewport = width }
             : _alone && _style == ItemStyle.Grid && !OwnCell
             ? new ItemLay(_style, true, Math.Max(1, _items.Count), width / Math.Max(1, _items.Count), 0, 1, 0, 0, Themia.Sdk.Bases.TileLayout.Alone(_items.Count, width, height)) { Viewport = width }
+            : LoneRow ? new ItemLay(_style, false, 1, height, 0, 1, 0, 0, [new ItemPlace(0, 0, 0, width, height)]) { Viewport = height }
             : ItemLayout.Lay(_style, _items.Count, width, height, _ground, _draw.Shape, _cells, Grid(), _first, Titles && _style == ItemStyle.Table && PartTitle is not null);
 
     /// <summary>[S-2139] [S-20495] The design's divider over every row that follows another the card shows (<see cref="RowDividers.Over"/>).</summary>
@@ -575,7 +580,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         Divide(lay);
         for (var i = 0; i < _views.Count; i++)
         {
-            _views[i].Measure(sizes[i]);
+            _views[i].Measure(LoneRow ? Fitted(_views[i], sizes[i]) : sizes[i]);
         }
 
         _titles.Measure(new Size(width, lay.Header));
@@ -609,6 +614,13 @@ public sealed partial class ItemList : Panel, IStatusRoom
         foreach (var box in boxes)
         {
             var view = _views[box.Index];
+            if (LoneRow)
+            {
+                view.Measure(Fitted(view, new Size(box.Width, box.Height)));
+                view.ArrangeRow(box.Width, box.Height);
+                continue;
+            }
+
             if (late)
             {
                 view.Measure(new Size(box.Width, box.Height));
@@ -723,6 +735,13 @@ public sealed partial class ItemList : Panel, IStatusRoom
         // [S-18676] A last column cut by the card's edge shows only what reaches it; a table under its titles: the titles' end.
         var before = top?.Room(_statusRoom, box is { } shown ? _arranged.Width - shown.X : double.PositiveInfinity);
         KitStatus.Before(this, titled ? TitlesRoom(_statusRoom) : before);
+    }
+
+    /// <summary>[S-20604] The room a lone row is laid in: its card's over the scale of the form it takes there.</summary>
+    private static Size Fitted(ItemView view, Size card)
+    {
+        var scale = view.FitRow(card.Width, card.Height);
+        return new Size(card.Width / scale, card.Height / scale);
     }
 
     private ItemGrid Grid() => _area.Grid(XamlRoot?.RasterizationScale ?? 1);
