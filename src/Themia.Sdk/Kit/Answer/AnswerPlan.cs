@@ -516,6 +516,9 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             Block(box.Bar > 0 ? sheet.BarAnswer ?? sheet.Answer : sheet.Answer, box.Bar > 0 ? sheet.BarLine ?? sheet.Line : sheet.Line, keeps: false);
             var columns = Reach >= ThreeColumns ? 3 : Reach >= TwoColumns ? 2 : 1;
             var facts = sheet.Facts(columns);
+
+            // Fewer groups than the width has columns for share all of it.
+            columns = Math.Clamp(facts.Count, 1, columns);
             if (Reach < FigureWidth && sheet.FigureFacts.Count > 0)
             {
                 facts = [[.. sheet.FigureFacts, .. facts.Count > 0 ? facts[0] : []], .. facts.Skip(1)];

@@ -198,6 +198,17 @@ public sealed class AnswerPlanTests
     }
 
     [Fact]
+    public void S21185_two_groups_of_facts_share_the_width_of_three_columns()
+    {
+        var two = Full with { Facts = _ => [[.. Rows(3)], [.. Rows(5)]] };
+        var facts = Lay(800, 400, two).Pieces.Where(p => p.Part == AnswerPart.Facts).ToList();
+        Assert.Equal([(0.0, 400.0), (400.0, 800.0)], facts.Select(f => (f.X, f.Right)));
+
+        var one = Full with { Facts = _ => [[.. Rows(3)]] };
+        Assert.Equal((0, 800), Lay(800, 400, one).Pieces.Where(p => p.Part == AnswerPart.Facts).Select(f => (f.X, f.Right)).Single());
+    }
+
+    [Fact]
     public void S21185_a_panel_too_narrow_for_the_figure_has_it_as_its_first_row()
     {
         Assert.Equal("Today", Lay(200, 300).Pieces.First(p => p.Part == AnswerPart.Facts).Facts[0].Name);
