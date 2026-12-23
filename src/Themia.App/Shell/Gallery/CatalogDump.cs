@@ -15,8 +15,8 @@ namespace Themia.App.Shell.Gallery;
 /// [S-14342] Debug only: every widget kind this build has, for the checks and the widget audit, from the catalog itself
 /// (never a folder name or a regex over the sources, which missed the families' own ids).
 /// <c>Themia.exe --render catalog &lt;out.json&gt;</c> writes <c>{"kinds": [{"id", "project", "traits", "styles",
-/// "rooms", "states"}]}</c>: the kind's id, the module project that declares it (a family declares several), its traits, its
-/// styles, [S-19322] each look's sizing room by style name (and the axes it keeps: <c>"Standard keepsHeight"</c>) ("" its default config's) and the states its renders offer (<c>--state</c>): each kind's card is built at its natural size with its
+/// "resizes", "naturals", "states"}]}</c>: the kind's id, the module project that declares it (a family declares several), its traits, its
+/// styles, whether it resizes, each look's natural size by style name ("" its default config's: <c>"300x60"</c>) and the states its renders offer (<c>--state</c>): each kind's card is built at its natural size with its
 /// default config on a preview host, as a render builds it, and asked once it has loaded (a card that shows its Set up
 /// is run for the preview first, as a render does). [S-69] <c>Themia.exe --render states &lt;Kind&gt;</c> prints one
 /// kind's entry the same way, on stdout: never scrape a render's error text for them.

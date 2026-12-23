@@ -37,14 +37,14 @@ internal static class WidgetRender
     private const string Scope = "widget-render";
 
     /// <summary>What follows <c>--render widget</c>.</summary>
-    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps|matrix] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--trend none|arrow] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
+    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps|matrix|wrap] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--trend none|arrow] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "widget",
         Usage,
         """
-        one widget in a real card on a preview host [S-1917]: at its min, natural and max side by side, or at w h, or --sizes (range, steps: cell by cell round its natural, matrix: the review's set of boxes)
+        one widget in a real card on a preview host [S-1917]: at its min, natural and max side by side, or at w h, or --sizes (range, steps: cell by cell round its natural, matrix: the review's set of boxes; wrap: the boxes named on a sheet that wraps)
         --state: a preview state (a wrong one prints the kind's states; --render states <Kind>); --style: a styled kind's look [S-6006]
         --design border=dashed,radius=4,preset=Midnight,vibrancy=1,...: any look token by its key [S-2142]; --chart/--detail: a graph's chart look [S-6752]
         --trend/--span: a single metric drawing that trend (the arrow; its graph is a --style, graphBehind or graphBelow), its graph over that span [S-19400]; --config <json>: a config fragment over the kind's default [S-14962]
@@ -511,7 +511,7 @@ internal static class WidgetRender
         (page.Width, page.Height) = PageSize(tiers);
     }
 
-    /// <summary>[S-20606] How wide the page may be before its next card starts a new row: a matrix's sheet wraps, any other page is one row.</summary>
+    /// <summary>[S-20606] How wide the page may be before its next card starts a new row: a matrix's sheet wraps, and one asked to (<c>wrap</c>), any other page is one row.</summary>
     private static double _wrap = double.PositiveInfinity;
 
     private const double MatrixWidth = 1560;
@@ -701,6 +701,13 @@ internal static class WidgetRender
             if (item.Equals("matrix", StringComparison.OrdinalIgnoreCase))
             {
                 tiers.AddRange(SizeFit.CheckedMatrix(sizing));
+                _wrap = MatrixWidth;
+                continue;
+            }
+
+            // [S-20606] Any boxes on a sheet that wraps as the matrix's does: one page for a check's many.
+            if (item.Equals("wrap", StringComparison.OrdinalIgnoreCase))
+            {
                 _wrap = MatrixWidth;
                 continue;
             }

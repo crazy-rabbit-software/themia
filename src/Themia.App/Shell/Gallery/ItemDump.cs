@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Widgets;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Message;
 using Themia.Sdk.WinUI.Bases.Message;
@@ -34,6 +35,13 @@ internal static class ItemDump
         w.WriteStartObject();
         w.WriteString("kind", kind);
         w.WriteString("state", state ?? string.Empty);
+
+        // [S-20606] The page in DIPs: a picture past the renderer's longest side comes back scaled down, so what a check
+        // measures on it is the picture's width over this, never the raster scale alone.
+        w.WriteStartArray("page");
+        w.WriteNumberValue(Math.Round(page.ActualSize.X, 2));
+        w.WriteNumberValue(Math.Round(page.ActualSize.Y, 2));
+        w.WriteEndArray();
         w.WriteStartArray("cards");
         for (var i = 0; i < cards.Count; i++)
         {
@@ -159,6 +167,7 @@ internal static class ItemDump
                     w.WriteEndObject();
                 }
 
+                Read(w, card, part);
                 w.WriteEndObject();
             }
 
@@ -181,6 +190,7 @@ internal static class ItemDump
                     w.WriteEndObject();
                 }
 
+                Read(w, card, part);
                 w.WriteEndObject();
             }
 
@@ -609,6 +619,159 @@ internal static class ItemDump
             Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
         }
     }
+
+    /// <summary>
+    /// [S-20606] What a text or a glyph reads as, for the size check (<c>scripts/size-check.py</c>), in the card's DIPs: its
+    /// words (<c>tx</c>) or its glyph's code (<c>gl</c>), the size it is drawn at with every scale round it (<c>fs</c>, its
+    /// smallest run's; <c>fx</c>, its largest's where they differ), how much of its ink is hidden at its left, top, right and
+    /// foot (<c>hid</c>) by what it is seen through (<c>see</c>), the letters that stand before its ellipsis (<c>kept</c>, a text of one line), and the
+    /// width it needs and the one it has where it is cut without one (<c>need</c>: the whole line, or the longest word of a
+    /// text that wraps).
+    /// </summary>
+    private static void Read(Utf8JsonWriter w, UIElement card, FrameworkElement part)
+    {
+        if (part is not (TextBlock or FontIcon) || ScaleIn(card, part) is not { } scale || Place(card, part) is not { } whole)
+        {
+            return;
+        }
+
+        var ink = Letters(card, part) ?? whole;
+        var seen = Seen(card, part);
+        var hidden = new[] { seen.X - ink.X, seen.Y - ink.Y, ink.Right - seen.Right, ink.Bottom - seen.Bottom };
+        if (hidden.Any(h => h > 0.3))
+        {
+            w.WriteStartArray("hid");
+            foreach (var h in hidden)
+            {
+                w.WriteNumberValue(Math.Round(Math.Max(0, h), 2));
+            }
+
+            w.WriteEndArray();
+            w.WritePropertyName("see");
+            w.WriteStartObject();
+            Box(w, seen);
+            w.WriteEndObject();
+        }
+
+        if (part is FontIcon icon)
+        {
+            w.WriteString("gl", Code(icon.Glyph));
+            w.WriteNumber("fs", Math.Round(icon.FontSize * scale, 2));
+            return;
+        }
+
+        var text = (TextBlock)part;
+        var runs = text.Inlines.OfType<Microsoft.UI.Xaml.Documents.Run>().Where(r => !string.IsNullOrWhiteSpace(r.Text)).ToList();
+        var words = text.Text.Length > 0 ? text.Text : string.Concat(text.Inlines.OfType<Microsoft.UI.Xaml.Documents.Run>().Select(r => r.Text));
+        w.WriteString(IsSymbol(text) ? "gl" : "tx", IsSymbol(text) ? Code(words) : words.Length > 80 ? words[..80] : words);
+        var sizes = runs.Count > 0 ? runs.Select(r => r.FontSize).ToList() : [text.FontSize];
+        w.WriteNumber("fs", Math.Round(sizes.Min() * scale, 2));
+        if (sizes.Max() > sizes.Min())
+        {
+            w.WriteNumber("fx", Math.Round(sizes.Max() * scale, 2));
+        }
+
+        // A text of several looks (a value and its unit) is never cut by its letters: only one look is measured.
+        if (runs.Count != 1 || IsSymbol(text))
+        {
+            return;
+        }
+
+        double Width(string letters)
+        {
+            var probe = new TextBlock
+            {
+                Text = letters,
+                FontFamily = runs[0].FontFamily,
+                FontSize = runs[0].FontSize,
+                FontWeight = runs[0].FontWeight,
+                FontStyle = runs[0].FontStyle,
+                FontStretch = text.FontStretch,
+                CharacterSpacing = text.CharacterSpacing,
+            };
+            Microsoft.UI.Xaml.Documents.Typography.SetNumeralAlignment(probe, Microsoft.UI.Xaml.Documents.Typography.GetNumeralAlignment(text));
+            probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return probe.DesiredSize.Width;
+        }
+
+        var room = Math.Max(0, text.ActualWidth - text.Padding.Left - text.Padding.Right);
+        if (text.IsTextTrimmed)
+        {
+            // A text of several lines says more than its last one cuts: only one line's letters are counted.
+            if (text.ActualHeight < text.FontSize * 2)
+            {
+                w.WriteNumber("kept", CutLetters.Kept(words, Width, room + 0.5));
+            }
+        }
+        else
+        {
+            var needs = text.TextWrapping == TextWrapping.NoWrap
+                ? words.Split('\n').Max(Width)
+                : words.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Width).DefaultIfEmpty(0).Max();
+            if (needs > room + 1)
+            {
+                w.WriteStartArray("need");
+                w.WriteNumberValue(Math.Round(needs * scale, 2));
+                w.WriteNumberValue(Math.Round(room * scale, 2));
+                w.WriteEndArray();
+            }
+        }
+    }
+
+    private static bool IsSymbol(TextBlock text)
+        => text.FontFamily?.Source is { } family && (family.Contains("Icons", StringComparison.OrdinalIgnoreCase) || family.Contains("MDL2", StringComparison.OrdinalIgnoreCase));
+
+    private static string Code(string glyph)
+        => glyph.Length > 0 ? char.ConvertToUtf32(glyph, 0).ToString("X4", System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+
+    /// <summary>What <paramref name="fe"/> is scaled by in the card (its height's, turned or not); null for a part not in its tree.</summary>
+    private static double? ScaleIn(UIElement card, FrameworkElement fe)
+    {
+        try
+        {
+            return fe.TransformToVisual(card).TransformBounds(new Rect(0, 0, 100, 100)).Height / 100;
+        }
+        catch (ArgumentException)
+        {
+            // ignore: not in the card's tree any more (a closing popup's part); it reads as nothing
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The part of the card <paramref name="part"/> can show in: the card, cut to every scroller and clip over the part and to
+    /// the slot of each element laid out larger than its slot (the layout cuts such an element there; one that fits, one a
+    /// canvas holds or one moved by a transform is not cut).
+    /// </summary>
+    private static Rect Seen(UIElement card, FrameworkElement part)
+    {
+        var seen = new Rect(0, 0, card.ActualSize.X, card.ActualSize.Y);
+        for (DependencyObject? node = part; node is not null && !ReferenceEquals(node, card); node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is not FrameworkElement fe || Place(card, fe) is not { } box)
+            {
+                continue;
+            }
+
+            if (!ReferenceEquals(fe, part) && (fe is ScrollViewer or ScrollContentPresenter || fe.Clip is not null))
+            {
+                seen = Cut(seen, box);
+            }
+
+            if (VisualTreeHelper.GetParent(fe) is UIElement parent and not (Canvas or ScrollContentPresenter) && fe.RenderTransform is null)
+            {
+                var slot = LayoutInformation.GetLayoutSlot(fe);
+                if (fe.ActualWidth + fe.Margin.Left + fe.Margin.Right > slot.Width + 0.5 || fe.ActualHeight + fe.Margin.Top + fe.Margin.Bottom > slot.Height + 0.5)
+                {
+                    seen = Cut(seen, parent.TransformToVisual(card).TransformBounds(slot));
+                }
+            }
+        }
+
+        return seen;
+    }
+
+    private static Rect Cut(Rect a, Rect b) => Intersect(a, b) ?? new Rect(b.X, b.Y, 0, 0);
 
     /// <summary>
     /// [S-14317] A text's letters as they show in the card: its box less its side bearings (<see cref="Ink.Of"/>) and
