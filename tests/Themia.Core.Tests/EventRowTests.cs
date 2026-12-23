@@ -86,6 +86,42 @@ public sealed class EventRowTests
         Assert.Single(new[] { Row(1), Row(2) }.Select(row => EventRowLayout.Of(row, 800, 40, 40, Wide, row.Joins).Of(EventPart.Place)!.Box.X).Distinct());
     }
 
+    [Theory]
+    [InlineData("11:00", "11:45")]
+    [InlineData("11:00 AM", "11:45 AM")]
+    public void S21872_a_narrow_columns_time_is_never_cut(string start, string end)
+    {
+        var row = Row(2) with { Start = start, End = end };
+        var said = new List<string>();
+        for (var width = 40.0; width < EventRowLayout.TimesFrom; width++)
+        {
+            var fit = EventRowLayout.Of(row, width, 60, 40, Wide);
+            if (fit.Of(EventPart.Start) is { } time)
+            {
+                Assert.True(Wide(time.Text, time.Step) <= time.Box.Width, $"{width}: {time.Text}");
+            }
+
+            said.Add(fit.Of(EventPart.Start)?.Text ?? string.Empty);
+        }
+
+        Assert.Equal([string.Empty, start, $"{start}–{end}"], said.Distinct());
+    }
+
+    [Fact]
+    public void S21872_an_entry_of_whole_days_says_so_and_takes_a_second_line_before_it_is_cut()
+    {
+        var row = EventRows.Of(new Birthday("Jonas Weber", 12, 26, null), Today.AddDays(3), Scope);
+        foreach (var height in new[] { 30.0, 40, 60 })
+        {
+            Assert.Equal("all day", EventRowLayout.Of(row, 200, height, 60, Wide).Of(EventPart.Start)!.Text);
+        }
+
+        Assert.Equal(2, EventRowLayout.Of(row, 200, 40, 60, (text, _) => text.Length * 7).Of(EventPart.Name)!.Lines);
+        Assert.Equal(1, EventRowLayout.Of(row, 200, 30, 60, (text, _) => text.Length * 7).Of(EventPart.Name)!.Lines);
+        Assert.Equal(1, EventRowLayout.Of(row, 400, 40, 60, (text, _) => text.Length * 7).Of(EventPart.Name)!.Lines);
+        Assert.Null(EventRowLayout.Of(row, 200, 20, 60, Wide).Of(EventPart.Start));
+    }
+
     [Fact]
     public void S21872_the_overlap_names_the_other_or_its_start()
     {
