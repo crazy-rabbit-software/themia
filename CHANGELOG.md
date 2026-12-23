@@ -6,7 +6,6 @@ Versions tab, and the Store's "What's new in this version" is taken from it.
 Every version has a line `## [1.2.3] - 2026-12-31`, if you like one sentence under it, then its notes
 under Added, Changed, Fixed or Removed. A note is plain text (no bold, code or links) in the words the
 app uses. What is not released yet stands under Unreleased; a release moves it under its number.
-The 0.x versions are the earlier Themia app, which today's app replaced.
 
 ## [Unreleased]
 
@@ -42,6 +41,10 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 
 ### Changed
 
+- How often weather, stocks, feeds, mail, calendars and tasks refresh is now set on the widgets themselves, marked as a setting for all of them; the Updates tab is gone.
+- Every kind of source offers the same row of refresh intervals, from every minute to every day, as far as its service allows.
+- Uninstall Themia is one button that asks once, with a choice to keep or delete your data.
+- The Versions tab is a short list: every version opens and closes and shows its main points.
 - A stock's graph is green while the price is up and red while it is down; an exchange rate's graph does the same.
 - Mail, Meetings and Notifications as a Grid show their entries as icons the size of desktop icons, with Item style and Item size on the Layout tab, as Contacts does.
 - Mail, contacts, tasks, calendars and meetings share one way to choose accounts, and show all of them unless you pick some.
@@ -185,7 +188,7 @@ The first version in the Microsoft Store, built from scratch for Windows 11.
 
 ### Removed
 
-- From the earlier app: the GitHub, Claude usage, Mood tracker, calculator and web search widgets, the tray icon and the anonymous usage data.
+- The GitHub, Claude usage, Mood tracker, calculator and web search widgets, the tray icon and the anonymous usage data.
 
 ## [0.15.1] - 2026-08-11
 
