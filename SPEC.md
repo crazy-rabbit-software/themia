@@ -7201,7 +7201,7 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   switches nothing, and a press there still moves the card. One answer says where the item ends, read from the item list as it is
   laid (`CardItem`, `ItemLay.Foot`, `ItemPointer.On`), for the card's fill (hover, pressed, a view link), `OpensLight`, `LinkCard`, the
   card's open, the thin rows of the toggles and power buttons and the pointer renders; a single metric's row is its own height
-  (`MetricView`). Two items a card lights as one (a network's download and upload) end at the second. A tile, a gauge, a graph,
+  (`MetricView`). Two items a card lights as one (a price and its holding) end at the second. A tile, a gauge, a graph,
   a picture and a message fill the card and are lit as before. Before, a contact in 300 x 200 lit all 200. Tests `ItemBaseTests.S20520_`.
 - **[S-15754]** **The whole view is the item that lights** ([S-15745]; WR-3, WR-13): `OpensLight` gives a view with no
   fill the clear one, so the pointer anywhere on it (not only over its centred block) lights the card; the disk and the
