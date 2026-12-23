@@ -42,10 +42,6 @@ public sealed class AirOutlookTests
     }
 
     [Fact]
-    public void S21230_a_dip_to_better_air_does_not_end_fine_air()
-        => Assert.Equal(new DateTime(2026, 12, 23, 23, 0, 0), Look(25, Hours((25, 5), (12, 5), (25, 4), (55, 60))).Until);
-
-    [Fact]
     public void S21230_bad_air_holds_until_the_first_better_hour_a_worse_one_does_not_end_it()
     {
         var air = Look(72, Hours((72, 4), (90, 4), (50, 30), (72, 20)));
@@ -55,17 +51,6 @@ public sealed class AirOutlookTests
         Assert.Equal("Then moderate", Said(AirText.Follows(air, Clean)));
         Assert.Equal("Then moderate", Said(AirText.Coming(air, Clean with { Pollen = new Dictionary<PollenType, double> { [PollenType.Birch] = 140 } })));
     }
-
-    [Theory]
-    [InlineData(6, 25, true)]   // six hours, then fair again
-    [InlineData(7, 25, false)]  // longer than a few
-    [InlineData(3, 70, false)]  // short, but poor straight after it: "for a few hours" would hide that
-    public void S21230_a_few_hours_is_at_most_six_with_nothing_worse_after_them(int hours, double after, bool brief)
-        => Assert.Equal(brief, Look(25, Hours((25, 10), (46, hours), (after, 20))).Brief);
-
-    [Fact]
-    public void S21230_a_spell_the_hours_do_not_see_the_end_of_is_not_called_short()
-        => Assert.False(Look(25, Hours((25, 10), (46, 3))).Brief);
 
     [Theory]
     [InlineData(7, null)]            // to 15:00 today
@@ -102,25 +87,6 @@ public sealed class AirOutlookTests
         Assert.Equal("Birch pollen high", Said(AirText.Follows(Look(25, null), birch)));
         Assert.Equal("UV Low, 1", Said(AirText.Follows(Look(25, null), Clean with { Uv = 1.1 })));
         Assert.Empty(AirText.Follows(Look(25, null), Clean));
-    }
-
-    [Fact]
-    public void S21230_the_hour_under_way_is_the_readings_and_past_hours_say_nothing()
-    {
-        // The forecast had 55 for the hour under way and for those before it; the reading says 25.
-        var air = Look(25, Hours((55, 2), (25, 90)));
-        Assert.Null(air.Until);
-        Assert.Equal((new DateTime(2026, 12, 23, 10, 0, 0), 25), (air.Hours[0].At, air.Hours[0].Index));
-
-        // An old answer whose last hours are past holds nothing about the days ahead.
-        Assert.Empty(Look(25, Hours((25, 40)), Now.AddDays(4)).Hours);
-    }
-
-    [Fact]
-    public void S21230_an_hour_without_the_index_is_skipped()
-    {
-        var hours = Hours((25, 10), (46, 3), (25, 80)).Hours.Select((h, i) => i == 11 ? h with { EuropeanAqi = null } : h);
-        Assert.True(Look(25, new AirHours([.. hours])).Brief);
     }
 
     [Fact]

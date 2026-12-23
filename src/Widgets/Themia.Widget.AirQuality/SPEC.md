@@ -7,7 +7,7 @@ SDK's `AirQuality.cs`, the air hours [S-14603], the stale rule [S-5160], the off
 the online widgets' message [S-6734]). One reading a widget (UV, a pollutant, a pollen) is the `airFacts` module's.
 
 Owning files, all in this folder: `AirQualityModule.cs` (descriptor, view factory, JSON context, its glyph),
-`AirQualityConfig.cs`, `AirQualityMenu.cs`, `AirLayout.cs` (its size); the pure rules `AirOutlook.cs` (what the hours say),
+`AirQualityConfig.cs`, `AirQualityMenu.cs`, `AirLayout.cs` (its size); the pure rules (what the hours say is the SDK's, `Widgets/AirOutlook.cs`)
 `AirText.cs` (every word), `AirFacts.cs` (the facts and their columns), `AirSheet.cs` (what the card says in each form),
 `AirCurve.cs` (the curve and the band marks); `AirQualityView.cs` (reads the reading and the air hours through
 `IWidgetHost.Weather`, the SDK's `SkyFeed`, and draws the curve and the marks); `Samples/`, `Preview/` (Debug renders:
@@ -37,7 +37,7 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
 - **[S-5108]** Its options are all on the properties menu ([S-3719]); it has no settings page: Appearance ([S-3723]), the title bar
   ([S-21238]), then behind a divider each Location (the weather family's search, [S-3722]) and Index (Auto / European / US, [S-20384]
   a plain choice), and last the credit of its data (root [S-20393]): the Copernicus service (CAMS) and Open-Meteo.
-- **[S-21230]** **What the coming hours say** (`AirOutlook`, pure). Fine air (the first two bands) holds until the first hour in a
+- **[S-21230]** **What the coming hours say** (`AirOutlook` in the SDK, pure: one rule for every widget that says it; tests `AirOutlookTests` in Core). Fine air (the first two bands) holds until the first hour in a
   worse band, a dip to a better one ends nothing; any other air holds until the first hour in a better one, a worse one ends
   nothing. What follows is "for a few hours" only where it is over within six, the hours show its end, and nothing worse comes
   straight after it. With no change in the hours held the card says no more than they do: "through Saturday", the last day whose night
