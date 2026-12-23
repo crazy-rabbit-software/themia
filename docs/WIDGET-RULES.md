@@ -829,6 +829,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   also the paddings on the sides are not equal everywhere as well so it look off to some extent. here it is the items
   themselves that maybe should get an overhaul. also the icons are just very large when you have large items, the icon
   is basically the thing that scales the most, which i dont like."
+- **WR-175 An icon version of a widget, where it makes sense.** 2026-12-23: "for all the widgets where it makes sense
+  i also want you to create a version that is and behaves like a dekstop icon, transparent per default, and can be
+  moved, fenced, deleted like a desktop icon. for example for a device like headphones ir drives i want this feature."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
