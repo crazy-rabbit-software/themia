@@ -246,9 +246,9 @@ public static class ChartPlot
 
     /// <summary>
     /// [S-6750] A column's or a candle's width in its cell: its share of the cell, at least the stroke, at most a large icon's
-    /// half; [S-20100] never wider than the cell, so two never overlap.
+    /// half or, in a wide cell, a quarter of it ([S-20741]); [S-20100] never wider than the cell, so two never overlap.
     /// </summary>
-    public static double BarWidth(double cell) => Math.Min(Math.Max(0, cell), Math.Clamp(cell * 0.6, FamilyShape.Stroke, FamilyShape.IconLarge / 2));
+    public static double BarWidth(double cell) => Math.Min(Math.Max(0, cell), Math.Clamp(cell * 0.6, FamilyShape.Stroke, Math.Max(FamilyShape.IconLarge / 2, cell / 4)));
 
     /// <summary>[S-20100] The slots a model's plot stands for: its own, never fewer than its samples.</summary>
     private static int SlotsOf(ChartModel model) => Math.Max(1, Math.Max(model.Slots, model.Series.Count));

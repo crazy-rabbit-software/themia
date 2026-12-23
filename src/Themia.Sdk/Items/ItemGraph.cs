@@ -61,11 +61,10 @@ public sealed record ItemGraph(
 }
 
 /// <summary>
-/// [S-17601] [S-17602] The item base's graphs: their sizes and the chart model each draws (pure). <b>Behind</b> the item: the
-/// item's own sizing, the plot its box edge to edge (the card's, one item tall), drawn faint (<see cref="BehindStrength"/>) so
-/// every word and number in front reads. <b>Under</b> the items: the item rows on top as they are, under them a plot of
-/// <see cref="UnderNatural"/> (whole grid cells), its least <see cref="UnderLeast"/> and its most <see cref="UnderMost"/>; a
-/// taller card makes the plot taller, nothing else (WR-18).
+/// [S-17601] [S-17602] The item base's graphs: a new card's size and the chart model each draws (pure); where the item and its plot
+/// stand in a card of any size is <see cref="GraphForms"/>'. <b>Behind</b> the item: the item's own size, the plot the card's box,
+/// drawn faint (<see cref="BehindStrength"/>) so every word and number in front reads. <b>Under</b> it: the item's row and a plot
+/// of <see cref="UnderNatural"/>.
 /// </summary>
 public static class ItemGraphs
 {
@@ -96,27 +95,6 @@ public static class ItemGraphs
     }
 
     /// <summary>
-    /// [S-17601] [S-17602] The box (top and height, DIPs from the card's top edge) of graph <paramref name="index"/> in a card
-    /// <paramref name="height"/> tall whose <paramref name="items"/> rows are <paramref name="pitch"/> each: behind, each item's
-    /// own row (the last to the card's foot); under, one plot from the rows' foot to the card's.
-    /// </summary>
-    public static (double Top, double Height) Plot(ItemGraphAt at, int index, int items, double pitch, double height)
-    {
-        items = Math.Max(1, items);
-        pitch = double.IsFinite(pitch) ? Math.Max(0, pitch) : 0;
-        height = double.IsFinite(height) ? Math.Max(0, height) : 0;
-        if (at == ItemGraphAt.Under)
-        {
-            var rows = Math.Min(height, items * pitch);
-            return (rows, height - rows);
-        }
-
-        index = Math.Clamp(index, 0, items - 1);
-        var top = Math.Min(height, index * pitch);
-        return (top, index == items - 1 ? height - top : Math.Min(pitch, height - top));
-    }
-
-    /// <summary>
     /// [S-17601] <paramref name="graph"/> on the one chart ([S-6750]) <paramref name="width"/> wide: in its type ([S-17720]: the
     /// area line unless it says another), Simple, no words written. A span of more values than the plot has slots for (<see cref="MeterTiming.MinSlotWidth"/> each) folds
     /// neighbours into one (<see cref="MeterTiming.Fold"/>: their peak on a <see cref="ItemGraphScale.Peak"/> scale, their mean
@@ -138,7 +116,8 @@ public static class ItemGraphs
 
         var window = Math.Max(2, graph.Slots > 0 ? graph.Slots : graph.Values.Count);
         var peak = graph.Scale == ItemGraphScale.Peak;
-        var size = MeterTiming.BucketSize(window, width);
+        // [S-20741] A column needs a gap beside it: half as many slots as a line has points, or a tall narrow plot is one block.
+        var size = MeterTiming.BucketSize(window, graph.Type == ChartType.Bars ? width / 2 : width);
         var count = size > 1 ? MeterTiming.Slots(window, size) : window;
         model = model with { Slots = count };
         var added = graph.Added > 0 ? graph.Added : graph.Values.Count;

@@ -42,110 +42,99 @@ public sealed partial class ItemGraphView : Grid
 }
 
 /// <summary>
-/// [S-17601] [S-17602] Items with their graphs, a reusable face of the item base (the readings', a quote's): the items as the
-/// one list draws them (<see cref="List"/>, standing on the card's top edge) and each its history behind it (one graph per
-/// item, its row's box edge to edge, the last to the card's foot), or under them one plot from the rows' foot to the card's
-/// foot and both edges (the first graph). The items are the same items, the same
-/// size and in the same place as without a graph: nothing of them moves for it (WR-18).
+/// [S-17601] [S-17602] [S-20740] One item with its graph, a reusable face of the item base (the readings', a quote's): the item as
+/// a lone row (<see cref="List"/>, [S-20604]) and its history behind it, or under or beside it, as <see cref="GraphForms"/> shares
+/// the card between the two. At the natural size the item is the very row it is without a graph (WR-18).
 /// </summary>
 public sealed partial class ItemGraphFace : Panel
 {
-    private readonly List<ItemGraphView> _graphs = [];
-    private WidgetArea _area;
-    private ItemShape _shape = ItemShape.Device;
-    private int _items = 1;
+    private readonly ItemGraphView _graph;
+    private GraphFit? _fit;
 
     public ItemGraphFace(IWidgetHost host, ItemGraphAt at)
     {
         At = at;
-        List = new ItemList(host) { Margin = default };
+        List = new ItemList(host) { Margin = default, Alone = true };
+        _graph = new ItemGraphView(at);
         ListEdge.Apply(this);
         Background = Family.Brush(ColourRole.Clear);
+        Children.Add(_graph);
         Children.Add(List);
     }
 
-    /// <summary>Where its graphs stand.</summary>
+    /// <summary>Where its graph stands.</summary>
     public ItemGraphAt At { get; }
 
-    /// <summary>The items' list: its lights, opening and menus are the list's.</summary>
+    /// <summary>The item's list: its lights, opening and menus are the list's.</summary>
     public ItemList List { get; }
 
-    /// <summary>
-    /// Show <paramref name="items"/> as <paramref name="draw"/> says, and <paramref name="graphs"/>: behind, the graph of each
-    /// item by its index (the last for items past them); under, the first.
-    /// </summary>
+    /// <summary>Show the one of <paramref name="items"/> as <paramref name="draw"/> says, and the first of <paramref name="graphs"/>.</summary>
     public void Show(IReadOnlyList<Item> items, ItemDraw draw, IReadOnlyList<ItemGraph> graphs)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(draw);
         ArgumentNullException.ThrowIfNull(graphs);
         List.Show(items, draw);
-        var recount = Math.Max(1, items.Count) != _items || draw.Shape != _shape;
-        (_items, _shape) = (Math.Max(1, items.Count), draw.Shape);
-
-        var wanted = At == ItemGraphAt.Behind ? _items : 1;
-        while (_graphs.Count > wanted)
-        {
-            Children.Remove(_graphs[^1]);
-            _graphs.RemoveAt(_graphs.Count - 1);
-        }
-
-        while (_graphs.Count < wanted)
-        {
-            var graph = new ItemGraphView(At);
-
-            // Behind the list: first in the panel's children.
-            Children.Insert(0, graph);
-            _graphs.Add(graph);
-        }
-
-        for (var i = 0; i < _graphs.Count; i++)
-        {
-            _graphs[i].Show(graphs.Count == 0 ? ItemGraph.Empty : graphs[Math.Min(i, graphs.Count - 1)]);
-        }
-
-        if (recount)
-        {
-            InvalidateArrange();
-        }
+        _graph.Show(graphs.Count == 0 ? ItemGraph.Empty : graphs[0]);
+        InvalidateMeasure();
     }
 
     /// <summary>The card's box (the face stands on its top edge).</summary>
     public void Size(WidgetArea area)
     {
-        _area = area;
         List.Size(area);
         InvalidateMeasure();
     }
-
-    /// <summary>One item row's height on the card's grid.</summary>
-    private double Pitch => ItemLayout.Size(ItemStyle.List, _shape, ItemCells.Base, _area.Grid(XamlRoot?.RasterizationScale ?? 1)).Height;
 
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;
         var height = double.IsFinite(availableSize.Height) ? availableSize.Height : 0;
-        var (top, plot) = ItemGraphs.Plot(At, 0, _items, Pitch, height);
-        List.Measure(new Size(width, At == ItemGraphAt.Under ? top : height));
-        foreach (var graph in _graphs)
+        if (Part(width, height) is null)
         {
-            graph.Measure(new Size(width, plot));
+            // Not drawn yet: its first measure draws it, and its parts can be read.
+            List.Measure(new Size(width, height));
         }
 
+        _fit = Part(width, height);
+        var (item, plot) = Boxes(width, height);
+        List.Measure(new Size(item.Width, item.Height));
+        _graph.Visibility = plot.Width > 0 && plot.Height > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _graph.Measure(new Size(plot.Width, plot.Height));
         return new Size(width, height);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var pitch = Pitch;
-        var (rows, _) = ItemGraphs.Plot(ItemGraphAt.Under, 0, _items, pitch, finalSize.Height);
-        List.Arrange(new Rect(0, 0, finalSize.Width, At == ItemGraphAt.Under ? rows : finalSize.Height));
-        for (var i = 0; i < _graphs.Count; i++)
+        _fit = Part(finalSize.Width, finalSize.Height) ?? _fit;
+        var (item, plot) = Boxes(finalSize.Width, finalSize.Height);
+        List.Arrange(item);
+        _graph.Arrange(plot);
+        return finalSize;
+    }
+
+    /// <summary>[S-20056] What the item reaches past the card's sides (a transparent card, whose padding is outside it).</summary>
+    private double Side => -List.Margin.Left;
+
+    private GraphFit? Part(double width, double height)
+        => List.Children.OfType<ItemView>().FirstOrDefault()?.LoneParts is { } parts ? GraphForms.Fit(parts, At, width + (2 * Side), height) : null;
+
+    /// <summary>The item's slot (its margin takes it past the card's sides) and the plot's box, in the face's DIPs.</summary>
+    private (Rect Item, Rect Plot) Boxes(double width, double height)
+    {
+        if (_fit is not { } fit)
         {
-            var (top, height) = ItemGraphs.Plot(At, i, _items, pitch, finalSize.Height);
-            _graphs[i].Arrange(new Rect(0, top, finalSize.Width, Math.Max(0, height)));
+            return (new Rect(0, 0, width, height), default);
         }
 
-        return finalSize;
+        var item = new Rect(fit.Item.X, fit.Item.Y, Math.Max(0, fit.Item.Width - (2 * Side)), fit.Item.Height);
+        if (fit.Form == GraphForm.Alone)
+        {
+            return (item, default);
+        }
+
+        var left = Math.Max(0, fit.Plot.X - Side);
+        var right = Math.Min(width, fit.Plot.X + fit.Plot.Width - Side);
+        return (item, new Rect(left, fit.Plot.Y, Math.Max(0, right - left), Math.Max(0, fit.Plot.Height)));
     }
 }

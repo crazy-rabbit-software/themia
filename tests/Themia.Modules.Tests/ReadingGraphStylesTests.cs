@@ -9,9 +9,8 @@ namespace Themia.Modules.Tests;
 
 /// <summary>
 /// [S-17603] The readings' three item styles (owner, 2026-12-08: "i want a graph there as well. one design should be the graph
-/// behind the widget and one design should be the graph underneath."; WR-18: "a widget should not change its layout with its
-/// size"): Value, Graph behind and Graph below draw the same item rows, of the same size, at the card's top; behind them the
-/// card is the item's own, under them a plot of 30 to 180 takes what the card has past the rows.
+/// behind the widget and one design should be the graph underneath."): in a new card Value, Graph behind and Graph below draw the
+/// same item row; behind it the card is the item's own, under it a plot of 60. Other sizes: <c>GraphFormsTests</c>.
 /// </summary>
 public sealed class ReadingGraphStylesTests
 {
@@ -50,19 +49,12 @@ public sealed class ReadingGraphStylesTests
             var sizing = pick.Descriptor.Sizing(config);
             var (_, reading) = Styled(memory, memorys);
             Assert.Equal(reading.Natural.Height, sizing.Natural.Height);
-
-            // At its natural and its most the item stands at the card's top at its one size (60); only the plot follows.
-            foreach (var height in new[] { sizing.Natural.Height, sizing.Max.Height })
-            {
-                Assert.Equal((60.0, height - 60), ItemGraphs.Plot(ItemGraphAt.Under, 0, 1, 60, height));
-                Assert.Equal((0.0, height), ItemGraphs.Plot(ItemGraphAt.Behind, 0, 1, 60, height));
-            }
         }
     }
 
     [Theory]
     [MemberData(nameof(Kinds))]
-    public void S17603_a_readings_three_styles_draw_the_same_items_at_every_size(string id, int items)
+    public void S17603_a_readings_three_styles_draw_the_same_items_in_a_new_card(string id, int items)
     {
         var kind = ModuleCatalog.Of(new WidgetId(id));
         var styles = ((IStyled)kind.CreateDefault()).Styles;
@@ -81,18 +73,6 @@ public sealed class ReadingGraphStylesTests
 
         // Under them a plot of 60 in a new card, the width the item's.
         Assert.Equal(new SizeDip(value.Natural.Width, rows + 60), below.Natural);
-
-        // From its natural up the rows stand at the card's top at their one size, and the plot (behind:
-        // each row's own box; under: the room past them) is all that follows the card.
-        foreach (var height in new[] { below.Natural.Height, rows + 180 })
-        {
-            Assert.Equal((rows, height - rows), ItemGraphs.Plot(ItemGraphAt.Under, 0, items, 60, height));
-        }
-
-        for (var i = 0; i < items; i++)
-        {
-            Assert.Equal((i * 60.0, 60.0), ItemGraphs.Plot(ItemGraphAt.Behind, i, items, 60, rows));
-        }
     }
 
     /// <summary>[S-17720] Every widget on the item base's graph: the readings and the Stocks widget.</summary>

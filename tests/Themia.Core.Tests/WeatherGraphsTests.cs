@@ -109,13 +109,14 @@ public sealed class WeatherGraphsTests
     }
 
     [Fact]
-    public void S14220_a_column_keeps_between_the_stroke_and_half_a_large_icon()
+    public void S14220_a_column_keeps_between_the_stroke_and_half_a_large_icon_or_a_quarter_of_a_wide_cell()
     {
         // [S-20100] Never wider than its cell: two columns never overlap.
         Assert.Equal(1, ChartPlot.BarWidth(1));
         Assert.Equal(FamilyShape.Stroke, ChartPlot.BarWidth(3));
         Assert.Equal(6, ChartPlot.BarWidth(10));
-        Assert.Equal(FamilyShape.IconLarge / 2, ChartPlot.BarWidth(100));
+        Assert.Equal(FamilyShape.IconLarge / 2, ChartPlot.BarWidth(60));
+        Assert.Equal(25, ChartPlot.BarWidth(100));
     }
 
     // ---- offline store -------------------------------------------------------------------------
