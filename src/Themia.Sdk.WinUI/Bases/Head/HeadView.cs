@@ -896,7 +896,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
 
         var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || !_searchable);
-        KitStatus.Quiet(this, !whole && _box is null);
+        KitStatus.Holds(this, whole || _box is not null);
         return line;
     }
 

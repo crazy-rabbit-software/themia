@@ -336,6 +336,12 @@ public sealed record Item(
     /// </summary>
     public bool SmallSubtitle { get; init; }
 
+    /// <summary>
+    /// [S-20607] What it is about in a word, for an item whose end is no reading: drawn alone in a card too small for its name
+    /// (when a meeting starts); null where its lead already is that (a person's monogram).
+    /// </summary>
+    public ReadoutText? Brief { get; init; }
+
     /// <summary>[S-16946] Whether the item has <paramref name="part"/> to draw.</summary>
     public bool Has(ItemPart part) => part switch
     {
