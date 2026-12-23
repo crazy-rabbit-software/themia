@@ -18,12 +18,13 @@ and the text base's `long`. Tests: `Tests/HeaderTests.cs` (run by
   level with its ellipsis; the caption in Caption, tertiary) as a face of the text base (owner, 2026-12-16, WR-101:
   "you should basically move all to a similar design"): `HeaderView` is a `TextView` that lays nothing out;
   `HeaderText` maps its config to the base's record (its face: the header's type, its icon the lead, its caption the
-  line under, its strip's band, its line kept at its own size, [S-14946]..[S-14949]; what it shows: the title, the
+  line under, its strip's band, its line kept on one line, [S-14946]..[S-14949]; what it shows: the title, the
   place's city after it, the caption). Sized as a thin strip (`HeaderText.Sizing`): the card's inset over it, the line of 20, a Caption line with a caption, and the
   header's gap of 4 under it. Any width from 96 to 960, natural 240; the relaxed range lets it be stretched
   ([S-12411]). Test `HeaderTests.S9601_`. [S-12483] The block stands in the middle of the whole strip (the card's top inset given back),
   joined to the cards under it or alone alike, the band over and under its line's ink alike (11 at 36). [S-14307] In a
-  larger card the line grows as one (`ReadingFit`) until the width stops it, centred top and foot.
+  larger card the line grows as one (`ReadingFit`) until the width stops it, centred top and foot; in a card it would be far smaller in on one
+  line it wraps ([S-14949]), and the caption and the icon leave a small one ([S-20761]).
 - **[S-9602]** Its page: Title and Caption, each typed in place in its box (owner, 2026-11-19: "the title and
   caption for example should show inline not under the additional menu"; `WidgetMenuLines.Text`, [S-2332]; empty
   clears it, kept as load repair keeps it), and Icon, the one icon picker ([S-1803]) inline in its card

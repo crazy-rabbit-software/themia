@@ -10714,9 +10714,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   whose one line grows until the width stops it"). The Header's face (the text base's, [S-14946]..[S-14949]) stands in a `ReadingFit`: scaled up as one until its
   ink fills the card's height or its width, centred top and foot, across where its alignment puts it. Its natural strip
   ([S-9601], `HeaderText.Height`) keeps the line at its own size: the band over and under the line is what that strip
-  leaves round the title's size (11, the face's band, [S-14948]). A title longer than the card is cut with its ellipsis
-  at its own size at every alignment (the face keeps its size, [S-14949]; before 2026-12-16 a long title at the middle or
-  the end ran past both edges uncut and lost its glyph). A glyph the meter measures says where its own ink is beside a
+  leaves round the title's size (11, the face's band, [S-14948]). A title longer than its card is drawn smaller on its line, then wraps
+  ([S-14949]; before 2026-12-16 a long title at the middle or the end ran past both edges uncut and lost its glyph). A glyph the meter measures says where its own ink is beside a
   text (`Ink`; the Header's glyph stands over its title's capitals). Before, the line stayed at its own size in any
   card (a 900x300 header 12 from the start and 818 from the end).
 - **[S-14308]** *(The date's part retired by the date's [S-15804], WR-15: the date is held to the language's widest day,
@@ -10843,13 +10842,10 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   one-line faces the owner lets stand centred on the axis they do not fill. Its least
   box is the main reading alone at 9 in the card's inset, which does not scale (what holds a reading,
   no longer a card's least: [S-20601]): the clock 48 × 32 (Digital, Minimal; 60 with seconds), Stacked 35 × 43
-  (55 with seconds), Flip 51..58 × 36..37 (its cards' room), Words 87 × 66, whatever its meridiem and line under; the dial goes down
-  to its floor (`ClockFace.DialFloor`, 20 since the clock's [S-15815]) in the inset, 44 × 44; the date's line its widest day at 9 by 32, its page
-  whole with its weekday and month at 9 (the date's [S-15813]). Seconds are figures and never give way; the clock is planned in its natural box at every
-  size, never folded (never stacked, never without its seconds). Tests `BlockFillTests.S12833_` (the floor, scaling
+  (55 with seconds), Flip 51..58 × 36..37 (its cards' room), Words 87 × 66, whatever its meridiem and line under; what the clock and the
+  date draw in a smaller card, or one of another shape, is their forms (the clock's [S-20763], the date's [S-20770]). Tests `BlockFillTests.S12833_` (the floor, scaling
   down, monotonic), `FaceFloorTests.S12833_` (the main reading's floor, parts giving way smallest first, never drawn
-  under 9, the scale only falling), `ClockFaceTests.S6011_S12833_`, `.S6741_S12833_` (each style's least height, the figures at 9, every part at
-  the natural box, monotonic), `DateTests.S10802_S12833_`. **Every one-reading face states its parts** (owner, 2026-11-19:
+  under 9, the scale only falling). **Every one-reading face states its parts** (owner, 2026-11-19:
   "do this for the other widgets too"): its kind's `FaceParts` (rows of pieces, each with the text size it gives way
   at: a Readout's lead glyph as the text it reads like, `ScaleFloor.AsText`, a 16 glyph as 12, its unit and line under;
   a Controls row at Body, `ControlsRules.Row`; a caption, a name, an end column), one set for its sizing
@@ -12494,18 +12490,24 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   alignment puts it (`IContentAligned`, Left by default, [S-6581]); on the other axis it stands centred (owner,
   2026-11-19: "Centred is fine").
 - **[S-14931]** **One face** (`TextView`): the kind's glyph leading its line where the kind has one ([S-14934]), and its
-  text, one block in the inset (`ReadingFit`). The line takes the width the box gives it at the scale the height gives it
-  (`TextRules.Room`: the room's width at its own size or larger, wider where a shorter box draws it smaller, never past
-  the floor's scale), so a text longer than the card is cut with its ellipsis at the card's edge (its whole text the
-  tooltip) and a shorter one grows until one axis stops it; a kind of two lines wraps by words first. Somebody else's
-  string is one line (`TextRules.Line`). A family subclasses the face for its data and hands each read to it
-  (`TextShown`); the face, its fit and what a click opens are the base's alone.
+  text, one block in the inset (`ReadingFit`), in the form its card holds ([S-20761]). A text cut there is its tooltip whole.
+  Somebody else's string is one line of text (`TextRules.Line`). A family subclasses the face for its data and hands each read
+  to it (`TextShown`); the face, its fit and what a click opens are the base's alone.
+- **[S-20760]** **Words fill their card** (WR-156..WR-158; `TextFill`, the pure rule; `Wrapped`, its measuring): a text that wraps is set at
+  the width at which the whole of it, drawn as one block, is largest in its room, between its longest word and one line; a word is never
+  broken, a script without spaces breaks at any character. The lines its own card gives it are kept while the text is about as large
+  on them (`TextFill.Hold`; a text kind 0.9, `TextForms.Hold`), so a new card is drawn as it always was and the lines stay from one size to
+  the next. Tests `TextFormsTests.S20760_`.
+- **[S-20761]** **A text face's forms** (WR-156, WR-157; `TextForms`, data over `FormFit`, [S-20602]), the richest its card holds legible: the whole
+  text wrapped, with its line under and its lead or mark; the lead or mark leaves first where it is under 12, the line under where it is
+  under 9; then the whole text turned a quarter ([S-20762]); then the text cut at a word at the floor, 9, on as many lines as stand there; in a
+  card no word is read in, the widget's glyph. Never cut while the whole text stands at 9. Tests `TextFormsTests.S20761_`.
+- **[S-20762]** **A column turns its words** (`Turned`): in a card narrower than 48 a text that is twice as large along the card's length is
+  written from the top down, as on a book's spine; a wider card turns only a text it cannot hold upright. The card's own box is turned, so
+  its insets, its alignment and its fit are the same rule on the other axis.
 - **[S-15715]** *(Retired by [S-15720]: a long text cut at the height's scale read "O." at 240 × 170.)*
-- **[S-15720]** **A text stays read: whole down to the floor, cut only past it** (WR-7, WR-14: "sized down to where its
-  smallest text is still read (9 DIP)"; the third audit, 2026-11-22): a one-line text is drawn whole at the scale the
-  width gives it, never over the height's, shrunk as far as the legibility floor; only a text that would stand whole
-  under the floor is cut, at the floor, its start kept, the same at every card size (`TextRules.Room` with its own
-  width). "Overcast" fills a 240 × 130 card; a condition six times as long stands at 9 DIP, cut at the card's end.
+- **[S-15720]** *(Retired by [S-20761], 2026-12-23, WR-156..WR-158: a one-line text shrunk to the floor to stand whole on one line; it wraps
+  to its card now, and is cut only where it is under the floor wrapped.)*
 - **[S-14932]** **Defaults, never hidden** (WR-10): without a text the face stays, the kind's words for none ("No album",
   `TextKind.None`) or the family's why ("Nothing playing", "Set a place") drawn unavailable, why its tooltip
   (`TextRules.Drawn`); a text kept through a failed refresh stays and the status's problem glyph says so, the block
@@ -12545,9 +12547,8 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   `TextRules.MostLines`), never narrower than a text that fits a new card's room on one line asks, its line under whole,
   held to the base's 160..420 card; its lines then the most any text takes there (a list of short texts is one line tall).
   Measured on the family's widest advances (`HeroFit.Ems`, `TextRules.Count`), so the drawn lines never need more. The card
-  is that width and height in the inset (`TextFace.Set`) and every card size draws the same lines: under its natural the
-  block scales down as one to its least, over it up as one until one axis stops it; a text is cut (its last line with a
-  word ellipsis) only where it needs more than the face's lines even at 420, never because the card got smaller. Tests
+  is that width and height in the inset (`TextFace.Set`) and a card of about its
+  shape draws the same lines; one of another shape sets them anew ([S-20760]). The face's most lines set a new card's size alone. Tests
   `TextRulesTests.S14938_`.
 - **[S-14939]** **A mark over the text** (`TextFace.Mark`): a glyph (the quote's opening mark) at the step's size
   (`TextRules.MarkSize`), secondary (disabled with the text), its ink 8 over the text's capitals (`TextRules.MarkGap`: a
@@ -12556,7 +12557,7 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
 - **[S-14946]** **A face's own type** (`TextFace.Type`, a `TextType`): a family whose face is not on its kind's tone's step
   states its line's step and level, its lead glyph's size and its line under's step and level (the Header: BodyStrong
   secondary, a 16 glyph, the caption in Caption, tertiary, `HeaderText.Type`); its room and its lead's room are reckoned on
-  them (`TextRules.Room`, `LeadRoom`, `StepOf`, `UnderStepOf`). Without one the face is its kind's, unchanged. A face of
+  them (`TextRules.LeadRoom`, `StepOf`, `UnderStepOf`). Without one the face is its kind's, unchanged. A face of
   its own type states its sizing in its family (the Header's strip, [S-9601]): `TextRules.Sizing` is the Title step's.
   Where a face has a line under and no set width, the block grows only as far as its wider line lets it (the line under's
   own width counts, so a caption wider than its title is never cut in a card that holds it). Tests `TextRulesTests.S14946_`.
@@ -12564,18 +12565,18 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   Header's icon), drawn while `TextFace.Lead` holds, gone with none; at its type's size, centred in a box of the line's
   height (its padding, so the ink walk reads where the glyph inks). Null: the kind's glyph.
 - **[S-14948]** **A band of its own** (`TextFace.Band`, `TextRules.Over`): the room over and under the block from the
-  card's edges where it is not the inset (the Header's strip: 11 at 36, what the strip leaves round its line's size).
+  card's edges where it is not the inset (the Header's strip: 11 at 36, what the strip leaves round its line's size). What it is more than the inset is part of the block and scales with it (`TextRules.Pad`).
   Test `TextRulesTests.S14948_`.
-- **[S-14949]** **A line that keeps its size** (`TextFace.Keeps`): a text longer than the card is cut with its ellipsis at
-  its own size, never shrunk towards the floor to stand whole first ([S-15720] holds for every other face); it still grows
-  until one axis stops it (the Header, [S-14307]). Test `TextRulesTests.S14949_`.
+- **[S-14949]** **A text that is a line** (`TextFace.Keeps`, the Header, [S-14307]): it stays on one line until that draws it under two thirds of
+  what it is wrapped (`TextRules.KeepLine`), then it wraps as every text does. It had been cut at its own size however tall its
+  card (retired 2026-12-23, WR-156).
 - **[S-14945]** **A press that steps** (`TextView.Steps`): a family whose face shows one of several texts hands the base a
   step; then a click (Tapped, so a drag in edit mode never steps it), Right, Space and Enter show its next text and Left its
   last (`TextRules.Press`, `TextPress`), the item lit under the pointer as one that opens (WR-92: a click acts), in place of
   opening its kind's source (the press is one action). Without a step the press opens as [S-14935]. Test
   `TextRulesTests.S14945_`.
 - **[S-14936]** Debug renders: every family's own states (sample, idle, dry, stale, failed, ...) and `long`: the sample's
-  text six times over, cut with its ellipsis at the card's edge.
+  text six times over; own text also `word`, one word.
 - **[S-14944]** **The groups**: *(Now playing and Now playing, large: retired 2026-11-22, the owner reset the widget to
   its pre-19-Nov form: "before 19th. but the single metric widgets stay"; they hold the one widget now, [S-16512]. The
   Rain group and the Weather station's rain sentence retired the same day: Rain next hour is one widget again, its [S-5126].)*
