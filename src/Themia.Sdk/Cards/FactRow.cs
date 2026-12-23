@@ -65,6 +65,15 @@ public sealed record FactValue(IReadOnlyList<FactPiece> Pieces)
 /// <param name="Values">The value, the longest way first; empty: none.</param>
 public sealed record FactRow(string Name, params IReadOnlyList<FactValue> Values)
 {
+    /// <summary>
+    /// [S-21003] Shorter ways to say the name, the longest first ("First light tomorrow", then "First light"); empty: only
+    /// <paramref name="Name"/>. One is taken only where no way to say the value fits beside a longer one.
+    /// </summary>
+    public IReadOnlyList<string> Shorter { get; init; } = [];
+
+    /// <summary>Every way to say the name, the longest first.</summary>
+    public IReadOnlyList<string> Names => [Name, .. Shorter];
+
     /// <summary>[S-21003] A bar before the value, 0..1; null: none. It is read, never dragged.</summary>
     public double? Share { get; init; }
 
@@ -79,7 +88,11 @@ public sealed record FactRow(string Name, params IReadOnlyList<FactValue> Values
 }
 
 /// <summary>[S-21003] Where a row's parts stand along its width; an empty box is not drawn. <paramref name="Said"/>: which of its values it says (-1: none).</summary>
-public readonly record struct FactRowBoxes(GraphBox Lead, GraphBox Name, GraphBox Bar, GraphBox Value, int Said);
+public readonly record struct FactRowBoxes(GraphBox Lead, GraphBox Name, GraphBox Bar, GraphBox Value, int Said)
+{
+    /// <summary>Which of the row's names it says (<see cref="FactRow.Names"/>).</summary>
+    public int Named { get; init; }
+}
 
 /// <summary>
 /// [S-21003] The rows of facts under a card's head line, or in its right half: 30 high, whole or not at all, never faded nor scrolled (they are
@@ -97,13 +110,18 @@ public static class FactRows
     public static int Count(int rows, double height)
         => double.IsFinite(height) ? (int)Math.Clamp(Math.Floor(height / CardForms.Row), 0, Math.Max(0, rows)) : Math.Max(0, rows);
 
-    /// <summary>
-    /// A row's parts in <paramref name="width"/>: its name <paramref name="name"/> wide whole, its values' widths <paramref name="values"/>
-    /// (the longest way first), <paramref name="column"/> the room its rows share for a value after a bar, so their bars end on one line.
-    /// </summary>
+    /// <summary>A row with one name, <paramref name="name"/> wide.</summary>
     public static FactRowBoxes Of(FactRow row, double width, double name, IReadOnlyList<double> values, double column = 0, bool bare = false)
+        => Of(row, width, [name], values, column, bare);
+
+    /// <summary>
+    /// A row's parts in <paramref name="width"/>: its names' widths <paramref name="names"/> and its values' widths <paramref name="values"/>
+    /// (each the longest way first: the longest name that stands whole beside a value, with the longest such value), <paramref name="column"/> the room its rows share for a value after a bar, so their bars end on one line.
+    /// </summary>
+    public static FactRowBoxes Of(FactRow row, double width, IReadOnlyList<double> names, IReadOnlyList<double> values, double column = 0, bool bare = false)
     {
         ArgumentNullException.ThrowIfNull(row);
+        ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(values);
         var side = CardForms.Side(bare);
         var line = Math.Ceiling(FamilyType.Body.LineHeight);
@@ -112,12 +130,18 @@ public static class FactRows
         var bar = row.Share is null ? 0 : width >= Room ? Bar : values.Count == 0 && width >= ShortRoom ? ShortBar : 0;
         var end = width - side;
         var before = bar > 0 ? bar + FamilySpace.ColumnGap : 0;
-        var said = -1;
-        for (var i = 0; i < values.Count; i++)
+
+        // What stands after the name: a value with its bar, or the bar alone, or nothing.
+        double[] after = values.Count > 0
+            ? [.. values.Select(v => FamilySpace.ColumnGap + before + Math.Max(v, bar > 0 ? column : 0))]
+            : [before];
+        var (named, said) = (Math.Max(0, names.Count - 1), values.Count - 1);
+        for (var i = 0; i < names.Count * after.Length; i++)
         {
-            said = i;
-            if (x + name + FamilySpace.ColumnGap + before + Math.Max(values[i], bar > 0 ? column : 0) <= end)
+            var (n, v) = Math.DivRem(i, after.Length);
+            if (x + names[n] + after[v] <= end)
             {
+                (named, said) = (n, values.Count > 0 ? v : -1);
                 break;
             }
         }
@@ -141,6 +165,6 @@ public static class FactRows
             new GraphBox(x, top, Math.Max(0, end - x), line),
             bars,
             value,
-            said);
+            said) { Named = named };
     }
 }

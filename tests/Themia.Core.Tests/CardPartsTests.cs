@@ -114,6 +114,20 @@ public sealed class CardPartsTests
     }
 
     [Fact]
+    public void S21003_a_name_is_said_in_the_longest_way_that_stands_whole_beside_a_value()
+    {
+        var row = new FactRow("First light tomorrow", FactValue.Plain("in 9 h 12 min"), FactValue.Plain("06:58")) { Shorter = ["First light"] };
+        (int, int) At(double width) => (FactRows.Of(row, width, [130, 66], [90, 36]).Named, FactRows.Of(row, width, [130, 66], [90, 36]).Said);
+
+        // 12 at each side and 12 between: the value gives way first, then the name, and the short name has the long value again where it fits.
+        Assert.Equal([(0, 0), (0, 1), (1, 0), (1, 1), (1, 1)], new double[] { 256, 255, 201, 191, 100 }.Select(At));
+
+        var alone = new FactRow("Tomorrow") { Shorter = ["Thu"] };
+        Assert.Equal((0, 1), (FactRows.Of(alone, 84, [60, 24], []).Named, FactRows.Of(alone, 83, [60, 24], []).Named));
+        Assert.Equal(-1, FactRows.Of(alone, 83, [60, 24], []).Said);
+    }
+
+    [Fact]
     public void S21003_the_bar_is_60_from_260_on_and_short_only_where_no_figure_stands()
     {
         var app = new FactRow("Spotify") { Share = 0.8, Led = true, Main = true };

@@ -74,9 +74,9 @@ public sealed partial class FactRowsView : PlacedPanel
             }
 
             var (row, part) = (_rows[i], _drawn[i]);
-            var boxes = FactRows.Of(row, width, _ruler.Wide(row.Name, FamilyType.Body), [.. row.Values.Select(Wide)], column, _bare);
+            var boxes = FactRows.Of(row, width, [.. row.Names.Select(n => _ruler.Wide(n, FamilyType.Body))], [.. row.Values.Select(Wide)], column, _bare);
             var down = i * CardForms.Row;
-            part.Name.Text = row.Name;
+            part.Name.Text = row.Names[boxes.Named];
             part.Name.Foreground = Family.Brush(row.Main ? ColourRole.TextPrimary : ColourRole.TextSecondary);
             Put(part.Name, Down(boxes.Name, down));
             if (boxes.Said >= 0)
