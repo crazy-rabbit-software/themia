@@ -110,8 +110,9 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   stands alone, from one line of it up. Under a title bar the text starts 5 below it, where a list's first line
   stands in its row, not the 12 of a card without one. Under 200 across the
   title bar's picker and "…" leave before its name is cut ([S-20236] above that). Tests `NoteFormsTests`. Renders `--state sample|long|empty|gone|notsaved`.
-- **[S-20853]** **A title that would not hold its words is smaller** (`NoteForms.HeadingSize`): where its mark and first word, or its longest word, do
+- **[S-20853]** **A title that would not hold its words, or would fill the card, is smaller** (`NoteForms.HeadingSize`, `HeadingSizeIn`): where its mark and first word, or its longest word, do
   not stand on one line it takes a smaller size, down to the text's. A mark never stands alone and no word is broken.
+  It also gives way down to that size where all of it would take more than half of the text's room.
 - **[S-20854]** **A note too small to write in shows its words** (`NoteGlance`, `NoteGlanceView`): its lines without their markdown marks, headings
   semibold, done tasks secondary; 14 from three lines of it, else 12, down to 9 for the first line's longest word to stay whole; in a
   low card one line, the lines after each other; in a narrow tall one that line turned a quarter; in the smallest the first letter.

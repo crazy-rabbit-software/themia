@@ -42,8 +42,9 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware, IWidgetContextActions, IWidgetKeys
 {
-    /// <summary>[S-20055] The editor pads all four sides itself ([S-14770]); the edge the head stands on has the head, not the editor's padding ([S-20296]).</summary>
-    public ContentInset Inset => (_form == NoteForm.Titled ? _config.Head.Place : HeadPlace.Hidden) switch
+    /// <summary>[S-20055] The editor pads all four sides itself ([S-14770]); the edge the head stands on has the head, not the editor's
+    /// padding ([S-20296]). By the config alone, never the form: the card asks once, not at every size.</summary>
+    public ContentInset Inset => _config.Head.Place switch
     {
         HeadPlace.Top => ContentInset.Face with { Top = 0 },
         HeadPlace.Bottom => ContentInset.Face with { Foot = 0 },

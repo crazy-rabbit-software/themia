@@ -181,12 +181,12 @@ internal sealed class MarkdownEditor
         }
     }
 
-    /// <summary>[S-20853] How wide the text's lines are, for its headings to hold their words in; 0: not known.</summary>
-    public double Room
+    /// <summary>[S-20853] The room the text shows in, for its headings to hold their words in and to leave some of it to the rest; 0: not known.</summary>
+    public (double Width, double Height) Room
     {
         set
         {
-            if (Math.Abs(value - _room) < 0.5)
+            if (Math.Abs(value.Width - _room.Width) < 0.5 && Math.Abs(value.Height - _room.Height) < 0.5)
             {
                 return;
             }
@@ -200,7 +200,7 @@ internal sealed class MarkdownEditor
         }
     }
 
-    private double _room;
+    private (double Width, double Height) _room;
 
     public bool Wrap
     {
@@ -506,13 +506,14 @@ internal sealed class MarkdownEditor
     private double LineOf(NoteLine line)
         => IsTitle(line) ? TitleSize(line) * FamilyType.Title.LineHeight / FamilyType.Title.FontSize : _fontSize * FamilyType.Body.LineHeight / FamilyType.Body.FontSize;
 
-    /// <summary>[S-20853] A title's size: its step, less where its mark and first word, or its longest word, would not stand on one line.</summary>
+    /// <summary>[S-20853] A title's size: its step, less where its mark and first word, or its longest word, would not stand on one line, or all of it would take most of the card.</summary>
     private double TitleSize(NoteLine line)
     {
         var text = line.Source;
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var ems = words.Length < 2 ? 0 : Math.Max(HeroFit.Ems(words[0] + " " + words[1]), HeroFit.Ems(NoteGlance.LongestWord(text)));
-        return NoteForms.HeadingSize(_room, ems, _fontSize * FamilyType.Title.FontSize / FamilyType.Body.FontSize, _fontSize);
+        var size = NoteForms.HeadingSize(_room.Width, ems, _fontSize * FamilyType.Title.FontSize / FamilyType.Body.FontSize, _fontSize);
+        return NoteForms.HeadingSizeIn(_room.Width, _room.Height, HeroFit.Ems(text), size, _fontSize);
     }
 
     private FormatKey KeyFor(NoteLine line, NoteSpan span)

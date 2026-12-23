@@ -42,6 +42,15 @@ public sealed class NoteFormsTests
         Assert.Equal(20, NoteForms.HeadingSize(0, 8, 20, 14));
     }
 
+    [Fact]
+    public void S20853_a_long_heading_shrinks_in_a_low_card_and_a_short_one_does_not()
+    {
+        Assert.Equal(20, NoteForms.HeadingSizeIn(216, 73, 7, 20, 14));
+        Assert.Equal(14, NoteForms.HeadingSizeIn(216, 73, 30, 20, 14));
+        Assert.Equal(20, NoteForms.HeadingSizeIn(276, 400, 30, 20, 14));
+        Assert.Equal(20, NoteForms.HeadingSizeIn(0, 0, 30, 20, 14));
+    }
+
     [Theory]
     [InlineData(20, 20, false, GlanceWay.Letter, GlanceMark.None)]
     [InlineData(20, 80, false, GlanceWay.Turned, GlanceMark.None)]
