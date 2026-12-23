@@ -50,14 +50,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private double _statusRoom;
     private ItemView? _roomed;
 
+    /// <summary>[S-21605] The graph's room at the foot as arranged; 0 for none.</summary>
+    private double _graphRoom;
+
     /// <summary>[S-16639] The items of this read not drawn yet: one is drawn when its place comes into the card.</summary>
     private readonly ItemDue _due = new();
-
-    /// <summary>[S-17181] The items whose ends are held to one width, in their order: the ones the card held when it was set.</summary>
-    private int[] _evened = [];
-
-    /// <summary>[S-17181] An item was drawn since the ends were held: its end may be the widest now.</summary>
-    private bool _unevened;
 
     /// <summary>WR-44, WR-46: the state the list is in with nothing to list (null: it lists its items).</summary>
     private ItemListState? _state;
@@ -141,8 +138,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 return new HeadItem(width, height);
             }
 
-            var lead = !_draw.Shape.Lead ? 0 : _style == ItemStyle.Table ? FamilyShape.Icon : ItemLayout.LeadSide(ItemDensities.Of(_style));
-            return HeadItem.Row(RowNarrow.Named(lead), height, lead > 0 && Told());
+            // [S-21594] Under 160 a list's item is its name alone; a table keeps its leads beside the names.
+            return HeadItem.Row(RowNarrow.Named(_draw.Shape.Lead && _style == ItemStyle.Table ? FamilyShape.Icon : 0), height, _draw.Shape.Lead && Told());
         }
     }
 
@@ -169,6 +166,44 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     /// <summary>The layout as last arranged.</summary>
     public ItemLay Lay => _lay;
+
+    /// <summary>
+    /// [S-21606] What the kind's table can say, in the order it matters (the room is given out in it): its parts and its items' cells; null: the
+    /// item's own parts (<see cref="ItemTable.Fields"/>). The columns stand in the user's order of the parts.
+    /// </summary>
+    public IReadOnlyList<ItemField>? Fields { get; set; }
+
+    /// <summary>
+    /// [S-21605] The graph under the list, for a kind whose list is short by nature and whose figure has a course (<see cref="ListGraph"/>); it is
+    /// drawn where every item stands whole over it (<see cref="ItemLayout.GraphRoom"/>), at the foot from edge to edge. Null for none.
+    /// </summary>
+    public ListGraph? Graph
+    {
+        get => _graph;
+        set
+        {
+            if (!ReferenceEquals(value, _graph))
+            {
+                if (_graph is not null)
+                {
+                    Children.Remove(_graph);
+                }
+
+                _graph = value;
+                if (value is not null)
+                {
+                    Children.Add(value);
+                }
+
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private ListGraph? _graph;
+
+    /// <summary>The graph's room under <paramref name="lay"/> in a list <paramref name="height"/> tall.</summary>
+    private double GraphRoom(ItemLay lay, double height) => _graph is null || _state is not null || _alone ? 0 : ItemLayout.GraphRoom(lay, _items.Count, height);
 
     /// <summary>[S-16955] Whether there is anything to walk or scroll to: a click takes the keyboard then.</summary>
     public bool WantsKeys => _state is null && _items.Count > 0;
@@ -204,12 +239,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
         {
             if (value != _alone)
             {
+                // [S-21594] A lone item draws the face of its base, a list's the list item: made again.
                 _alone = value;
-                foreach (var view in _views)
-                {
-                    view.ScalesTile = value;
-                }
-
+                Unmake();
                 InvalidateMeasure();
             }
         }
@@ -230,7 +262,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
 
         _views.Clear();
-        _widths = default;
     }
 
     /// <summary>[S-16953] The kind's own measures (a row list's column, a grid's card); the base's by default.</summary>
@@ -310,6 +341,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 }
             }
 
+            if (_graphRoom > 0)
+            {
+                grounds.Add(new DipRect(0, height - _graphRoom, width, _graphRoom));
+            }
+
             return grounds;
         }
     }
@@ -360,11 +396,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         var was = _items.Count;
         _items = items;
-        if (_draw.Shape != draw.Shape || !_draw.Hidden.SequenceEqual(draw.Hidden))
-        {
-            _widths = default;
-        }
-
         _draw = draw with { Widest = TileWidest };
         _parts = parts ?? [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End];
 
@@ -385,7 +416,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         while (_views.Count < items.Count)
         {
-            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell, _cells.Icon) { ScalesTile = _alone };
+            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell, _cells.Icon, listed: !_alone) { ScalesTile = _alone };
             view.Lead.Own = Lead;
             Hook(view);
             _views.Add(view);
@@ -418,7 +449,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     /// <summary>
     /// [S-16951] [S-17180] Show <paramref name="items"/> as <paramref name="config"/> arranges them, drawn as
-    /// <paramref name="shape"/> says (the devices': a reading at the end, the bar standing beside it, even columns).
+    /// <paramref name="shape"/> says (the devices': a reading at the end, the bar standing beside it).
     /// </summary>
     public void Show(IReadOnlyList<Item> items, IItemList config, IReadOnlyList<ItemPart> offered, ItemShape shape, bool stock = false)
     {
@@ -441,55 +472,33 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// </summary>
     private void Draw()
     {
-        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = 0 };
+        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), Led = Leads() };
         _due.Reset(Math.Min(_items.Count, _views.Count));
-        _evened = [];
-        _unevened = true;
         ShowTitles(_draw);
 
         // Never arranged yet: the first measure draws what its box holds.
         if (_arranged.Width > 0 && _arranged.Height > 0)
         {
-            Bring(LayIn(_arranged.Width, _arranged.Height), even: true);
+            Bring(LayIn(_arranged.Width, _arranged.Height));
         }
     }
 
     /// <summary>
-    /// [S-16639] Draw the items <paramref name="lay"/> places that are still due. <paramref name="even"/> (the card's own
-    /// lay: a read, the arrange): [S-17181] where the columns are even, every List or Column list item the card holds has its
-    /// end held to the widest end among them, set again when an item was drawn or other items stand in the card. Returns
-    /// whether an item was drawn or an end held anew: those items are to measure again.
+    /// [S-16639] Draw the items <paramref name="lay"/> places that are still due. Returns whether one was drawn: it is to measure again.
     /// </summary>
-    private bool Bring(ItemLay lay, bool even)
+    private bool Bring(ItemLay lay)
     {
         var placed = lay.Boxes.Where(b => b.Index < _views.Count && b.Index < _items.Count).Select(b => b.Index).ToArray();
         var drawn = _due.Take(placed);
         foreach (var i in drawn)
         {
             _views[i].Show(_items[i], _draw);
-            Widen(_views[i]);
             Paint(_views[i]);
             Decorate?.Invoke(_items[i], _views[i]);
             Preview(_views[i]);
         }
 
-        _unevened |= drawn.Count > 0;
-        if (!even || !_draw.Shape.Even || !ItemDensities.IsRow(_style) || _items.Count <= 1
-            || (!_unevened && placed.AsSpan().SequenceEqual(_evened)))
-        {
-            return drawn.Count > 0;
-        }
-
-        var end = ItemLayout.EvenEnd(placed.Select(i => _views[i].EndWidth()));
-        _draw = _draw with { EndWidth = end };
-        foreach (var i in placed)
-        {
-            _views[i].HoldEnd(end);
-        }
-
-        _evened = placed;
-        _unevened = false;
-        return true;
+        return drawn.Count > 0;
     }
 
     /// <summary>The card's box: the items are laid in it from its top edge (the list stands the inset over the view).</summary>
@@ -514,43 +523,67 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private IReadOnlyList<ItemColumn> TableColumns(out double inner)
     {
         inner = FamilySpace.Within(_area.IsMeasured ? _area.Width : ItemLayout.NaturalWidth);
-        var shown = _parts.Where(p => !_draw.Hidden.Contains(p) && _items.Any(i => i.Has(p))).ToList();
-        var measure = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
-        Family.Figures(measure);
-        double Width(string text, TypeStep step)
-        {
-            if (text.Length == 0)
-            {
-                return 0;
-            }
+        var measure = ItemRuler.Measure;
+        var over = Titles && UnderTitles(_area);
+        var all = TableFields();
 
-            Family.Step(measure, step);
-            measure.Text = text;
-            measure.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            return measure.DesiredSize.Width;
+        double Widest(ItemField field)
+        {
+            var widest = _items.Select(item => Cell(item, field)).DefaultIfEmpty(0).Max();
+
+            // The column titles are part of their column's widest, where the card has room for them over a row.
+            return widest > 0 && over && PartTitle is { } title ? Math.Max(widest, ItemRuler.Measure.Wide(field.Title ?? title(field.Part), FamilyType.Caption)) : widest;
         }
 
-        double Widest(ItemPart part) => part switch
+        double Cell(Item item, ItemField field)
         {
-            ItemPart.Title => _items.Select(i => Width(i.Title, i.Strong ? FamilyType.BodyStrong : FamilyType.Body)).DefaultIfEmpty(0).Max(),
-            ItemPart.Subtitle => _items.Select(i => Width(i.Subtitle, FamilyType.Body)).DefaultIfEmpty(0).Max(),
-            ItemPart.Note => _items.Select(i => Width(i.Note, FamilyType.Caption)).DefaultIfEmpty(0).Max(),
-            ItemPart.End => _items.Select(i => i.End is { } end
-                ? end.Kind == ItemEndKind.Action
-                    ? Width(end.Value, FamilyType.Body) + (2 * (FamilyShape.ButtonPadding + FamilyShape.Hairline)) // the button's padding and its border either side
-                    : end.Kind == ItemEndKind.Reading
-                        ? Width(end.Unit.Trim().Length > 0 ? $"{end.Value} {end.Unit.Trim()}" : end.Value, ItemLayout.ValueTypeOf(ItemLayout.ValueDensity(ItemStyle.Table)))
-                        : Width(end.Value, FamilyType.Body) + (end.Second.Length > 0 ? FamilySpace.S2 + Width(end.Second, FamilyType.Body) : 0)
-                : 0).DefaultIfEmpty(0).Max(),
-            _ => 0,
-        };
+            if (field.Cell >= 0)
+            {
+                return field.Cell >= item.Cells.Count ? 0 : item.Cells[field.Cell].Glyph is not null ? FamilyShape.Icon : measure.Wide(item.Cells[field.Cell].Text, FamilyType.Caption);
+            }
 
-        // The column titles are part of their column's widest, where the card has room for them over a row.
-        var over = Titles && UnderTitles(_area);
-        double Titled(ItemPart part) => Math.Max(Widest(part), over && PartTitle is { } title && part is not (ItemPart.Lead or ItemPart.Bar) ? Width(title(part), FamilyType.Caption) + FamilySpace.S1 : 0);
-        var widest = shown.Select(p => (p, Titled(p))).ToList();
-        return ItemTable.Fit(widest, inner, _draw.Shape.Even);
+            return field.Part switch
+            {
+                ItemPart.Title => measure.Of(ItemRows.Name(item), FamilyType.Body),
+                ItemPart.Subtitle => measure.Wide(item.Subtitle, FamilyType.Caption),
+                ItemPart.Note => measure.Wide(item.Note, FamilyType.Caption),
+                ItemPart.Bar => item.Bar is null ? 0 : ItemRows.TableBar,
+                ItemPart.End when item.End is { Kind: ItemEndKind.Action } action => ItemRows.ButtonWide(action.Value, measure),
+                ItemPart.End => ItemRows.EndWide(ItemRows.EndOf(item, _draw.Hidden), measure) is var end && item.Bar is not null && !_draw.Hidden.Contains(ItemPart.Bar)
+                    ? ItemRows.TableBar + (end > 0 ? FamilySpace.S2 + end : 0) : end,
+                _ => 0,
+            };
+        }
+
+        ItemPart[] order = [.. _parts];
+
+        // In the user's order of the parts; what one part has several of, in the kind's.
+        var shown = all.Where(f => _parts.Contains(f.Part)).OrderBy(f => Array.IndexOf(order, f.Part)).Select(f => (f, Widest(f))).ToList();
+        var lead = _parts.Contains(ItemPart.Lead) && !_draw.Hidden.Contains(ItemPart.Lead) && ItemLeads.OfList(_items) != ItemLeadKind.None;
+        return ItemTable.Choose(shown, f => all.IndexOf(f), inner, lead);
     }
+
+    /// <summary>[S-21606] What the table can say now: the kind's fields less the parts the user left out; a bar without its reading has a column of its own.</summary>
+    private List<ItemField> TableFields()
+    {
+        List<ItemField> fields = [.. (Fields ?? ItemTable.Fields).Where(f => !_draw.Hidden.Contains(f.Part))];
+        if (_draw.Hidden.Contains(ItemPart.End) && !_draw.Hidden.Contains(ItemPart.Bar) && _items.Any(i => i.Bar is not null))
+        {
+            fields.Add(new ItemField(ItemPart.Bar));
+        }
+
+        return fields;
+    }
+
+    private ItemField? FieldOf(ItemColumn column) => (Fields ?? ItemTable.Fields).FirstOrDefault(f => f.Part == column.Part && f.Cell == column.Cell);
+
+    /// <summary>[S-21591] The list's one class of lead (<see cref="ItemLeads.OfList"/>).</summary>
+    private ItemLeadKind? Leads() => _draw.Hidden.Contains(ItemPart.Lead) || _items.Count == 0 ? null : ItemLeads.OfList(_items);
+
+    /// <summary>[S-21593] The widest end where the items' one line has a bar or a slider before it; 0 for any other list.</summary>
+    private double LineEnd()
+        => _style == ItemStyle.ColumnList && _items.Any(i => i.Slider is not null || i.Lines?.LineBar > 0)
+            ? _items.Max(i => ItemRows.EndWide(ItemRows.EndOf(i, _draw.Hidden), ItemRuler.Measure)) : 0;
 
     /// <summary>[S-16952] A table's column titles: each its part's words over its column, Caption secondary, the band one row tall.</summary>
     private void ShowTitles(ItemDraw draw)
@@ -574,14 +607,17 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 continue;
             }
 
-            var title = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, PartTitle!(column.Part));
+            // [S-21606] Its words over the column, at the end its cells stand at.
+            var field = FieldOf(column);
+            var end = field?.Right == true;
+            var title = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, field?.Title ?? PartTitle!(column.Part));
             title.TextTrimming = TextTrimming.CharacterEllipsis;
             title.MaxLines = 1;
             title.VerticalAlignment = VerticalAlignment.Center;
             title.Margin = new Thickness(column.X, 0, Math.Max(0, draw.Inner - column.Right), 0);
-            title.Tag = column.Part;
-            title.HorizontalAlignment = column.Part == ItemPart.End ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-            title.TextAlignment = column.Part == ItemPart.End ? TextAlignment.Right : TextAlignment.Left;
+            title.Tag = (column.Part, column.Cell);
+            title.HorizontalAlignment = end ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+            title.TextAlignment = end ? TextAlignment.Right : TextAlignment.Left;
             _titles.Children.Add(title);
         }
     }
@@ -603,7 +639,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         foreach (var box in lay.Boxes.Where(b => b.Index < _views.Count))
         {
-            _views[box.Index].Divided = RowDividers.Over(box.Index, lay, _ground);
+            _views[box.Index].Divided = RowDividers.Over(box, lay, _ground);
         }
     }
 
@@ -625,14 +661,13 @@ public sealed partial class ItemList : Panel, IStatusRoom
         var lay = LayIn(width, height);
 
         // [S-16639] An item whose place came into the box (the first layout, a resize) is drawn before it is measured.
-        Bring(lay, even: false);
+        Bring(lay);
         var sizes = new Size[_views.Count];
         foreach (var box in lay.Boxes.Where(b => b.Index < sizes.Length))
         {
             sizes[box.Index] = new Size(box.Width, box.Height);
         }
 
-        Narrow(lay);
         Divide(lay);
         for (var i = 0; i < _views.Count; i++)
         {
@@ -641,6 +676,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
 
         _titles.Measure(new Size(width, lay.Header));
+        _graph?.Measure(new Size(width, GraphRoom(lay, height)));
 
         // [S-20520] The item a card is asks for its own height alone: a face that stands at the card's top is the item's box.
         return new Size(width, !LightsItems && _state is null && lay.Foot is { } foot ? Math.Min(height, foot) : height);
@@ -664,10 +700,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
             _views[box.Index].Visibility = Visibility.Visible;
         }
 
-        // [S-16639] An item a scroll brought in (or one this box holds and the measure's did not) is drawn here, and with
-        // [S-17181] the ends held anew every item the card holds is measured again in its box before it is arranged.
-        var late = Bring(_lay, even: true);
-        late |= Narrow(_lay);
+        // [S-16639] An item a scroll brought in (or one this box holds and the measure's did not) is drawn here, and
+        // measured in its box before it is arranged.
+        var late = Bring(_lay);
         Divide(_lay);
         foreach (var box in boxes)
         {
@@ -687,7 +722,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             view.Arrange(new Rect(box.X, box.Y, box.Width, box.Height));
 
             // [S-1281] The rows near the foot fade while more are below, as the kit's lists do.
-            view.Opacity = down && box.Index != boxes[0].Index ? ListFade.Opacity(box.Y, box.Bottom, viewBottom, more) : 1;
+            view.Opacity = down && box.Y > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(box.Y, box.Bottom, viewBottom, more) : 1;
         }
 
         for (var i = 0; i < _views.Count; i++)
@@ -703,10 +738,18 @@ public sealed partial class ItemList : Panel, IStatusRoom
         // [S-20795] Titles with no room for a row under them leave to the rows.
         _titles.Opacity = _lay.Header > 0 ? 1 : 0;
         _titles.Arrange(new Rect(0, 0, finalSize.Width, _lay.Header));
+        var graphWas = _graphRoom;
+        _graphRoom = GraphRoom(_lay, finalSize.Height);
+        if (_graph is not null)
+        {
+            _graph.Opacity = _graphRoom > 0 ? 1 : 0;
+            _graph.Arrange(new Rect(0, finalSize.Height - _graphRoom, finalSize.Width, _graphRoom));
+        }
+
         _message.Arrange(_state is null ? default : new Rect(0, 0, finalSize.Width, finalSize.Height));
         ApplyRoom();
         Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Rect(0, 0, finalSize.Width, finalSize.Height) };
-        if (Apart && (resized || !SameBoxes(before, _lay)))
+        if (Apart && (resized || graphWas != _graphRoom || !SameBoxes(before, _lay)))
         {
             GroundsChanged?.Invoke();
         }
@@ -751,7 +794,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     /// <summary>
     /// [S-18676] The column titles over a table take the mark's room as its rows do: from the widest flexible column, the end's
-    /// title where every row's end is; the mark stands before it.
+    /// title where every row's end is; the mark stands before the last title, or in the corner where that is the name's.
     /// </summary>
     private FrameworkElement? TitlesRoom(double room)
     {
@@ -759,14 +802,14 @@ public sealed partial class ItemList : Panel, IStatusRoom
         FrameworkElement? end = null;
         foreach (var title in _titles.Children.OfType<TextBlock>())
         {
-            if (title.Tag is ItemPart part && laid.FirstOrDefault(c => c.Part == part) is { Width: > 0 } column)
+            if (title.Tag is (ItemPart part, int cell) && laid.FirstOrDefault(c => c.Part == part && c.Cell == cell) is { Width: > 0 } column)
             {
                 title.Margin = new Thickness(column.X, 0, Math.Max(0, _titleInner - column.Right), 0);
-                end = part == ItemPart.End ? title : end;
+                end = title;
             }
         }
 
-        return room > 0 ? end : null;
+        return room > 0 && _titles.Children.Count > 1 ? end : null;
     }
 
     /// <summary>The room laid on the item (or the titles) at the card's top end corner, the one before let go.</summary>
@@ -795,51 +838,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
         // [S-18676] A last column cut by the card's edge shows only what reaches it; a table under its titles: the titles' end.
         var before = top?.Room(_statusRoom, box is { } shown ? _arranged.Width - shown.X : double.PositiveInfinity);
         KitStatus.Before(this, titled ? TitlesRoom(_statusRoom) : before);
-    }
-
-    // ---- a narrow list ([S-20794]) ---------------------------------------------------------------
-
-    /// <summary>
-    /// The widest any row was since the list last changed its parts: a row scrolled in widens it, none narrows it again, so the rows
-    /// keep what they show while the list is read and walked.
-    /// </summary>
-    private RowWidths _widths;
-
-    private void Widen(ItemView view)
-    {
-        if (ItemDensities.IsRow(_style) && !_alone)
-        {
-            _widths = _widths.With(view.Widths());
-        }
-    }
-
-    /// <summary>Every row down to what the list's width keeps; whether one changed.</summary>
-    private bool Narrow(ItemLay lay)
-    {
-        if (_alone || lay.Boxes.Count == 0)
-        {
-            return false;
-        }
-
-        var width = lay.Boxes[0].Width;
-        var changed = false;
-        if (_style == ItemStyle.Table)
-        {
-            foreach (var view in _views)
-            {
-                view.Inset(FamilySpace.InsetAt(width));
-            }
-        }
-        else if (ItemDensities.IsRow(_style))
-        {
-            var keep = RowNarrow.Fit(width, _widths);
-            foreach (var box in lay.Boxes.Where(b => b.Index < _views.Count))
-            {
-                changed |= _views[box.Index].Narrow(keep, width);
-            }
-        }
-
-        return changed;
     }
 
     /// <summary>[S-20604] The room a lone row is laid in: its card's over the scale of the form it takes there.</summary>
@@ -902,14 +900,18 @@ public sealed partial class ItemList : Panel, IStatusRoom
             return false;
         }
 
-        var columns = Math.Max(1, _lay.Columns);
+        // [S-21602] Items running down their columns: Down is the next, a step across is a whole column.
+        var columns = _lay.Down ? 1 : Math.Max(1, _lay.Columns);
+        var aside = _lay.Down ? Math.Max(1, _lay.Lines) : 1;
         var page = Math.Max(1, ItemScroll.Page(_lay.Step, _lay.Viewport + _lay.Gap)) * columns;
         int? next = key switch
         {
             WidgetKey.Down when columns > 1 => _cursor < 0 ? 0 : _cursor + columns,
             WidgetKey.Up when columns > 1 => _cursor < 0 ? 0 : _cursor - columns,
-            WidgetKey.Down or WidgetKey.Right => _cursor < 0 ? 0 : _cursor + 1,
-            WidgetKey.Up or WidgetKey.Left => _cursor < 0 ? 0 : _cursor - 1,
+            WidgetKey.Right => _cursor < 0 ? 0 : _cursor + aside,
+            WidgetKey.Left => _cursor < 0 ? 0 : _cursor - aside,
+            WidgetKey.Down => _cursor < 0 ? 0 : _cursor + 1,
+            WidgetKey.Up => _cursor < 0 ? 0 : _cursor - 1,
             WidgetKey.PageDown => _cursor < 0 ? 0 : _cursor + page,
             WidgetKey.PageUp => _cursor < 0 ? 0 : _cursor - page,
             WidgetKey.Home => 0,

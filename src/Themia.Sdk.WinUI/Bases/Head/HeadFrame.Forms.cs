@@ -84,7 +84,28 @@ public sealed partial class HeadFrame
     private double CardHeight => _card.Height - Margin.Top;
 
     /// <summary>The slot the head's form leaves to the body.</summary>
-    private WidgetArea Slot => HeadLayout.Body(_card, Raster, _form == HeadForm.Bar ? _place : HeadPlace.Hidden);
+    private WidgetArea Slot => Under is var slot && slot.IsMeasured && _blockRoom > 0 ? slot with { Height = Math.Max(0, slot.Height - _blockRoom) } : slot;
+
+    /// <summary>The slot under the head, the block over the list still in it.</summary>
+    private WidgetArea Under => HeadLayout.Body(_card, Raster, _form == HeadForm.Bar ? _place : HeadPlace.Hidden);
+
+    /// <summary>[S-21603] The block over the list stands or gives its room to the items.</summary>
+    private void FitBlock()
+    {
+        var stands = _block is not null && _card.IsMeasured && _messages.Count == 0 && _form != HeadForm.Headline
+            && HeadLayout.Block(Under.Height - Margin.Top, _blockTall + BlockGap, _least?.Invoke().Height ?? 0) > 0;
+        _blockRoom = stands ? _blockTall + BlockGap : 0;
+        if (_over.Height.Value != _blockRoom)
+        {
+            _over.Height = new GridLength(_blockRoom);
+        }
+
+        if (_block is { } block)
+        {
+            block.Height = _blockTall;
+            Show(block, stands);
+        }
+    }
 
     /// <summary>The form of the card as last sized.</summary>
     private void Fit()
@@ -96,6 +117,8 @@ public sealed partial class HeadFrame
             HeadLayout.Height(_card.Grid(Raster), _place),
             Head.TitleRoom,
             _messages.Count > 0 && !_always ? HeadForms.Message : _least?.Invoke() ?? AnyBody);
+        Head.Mute = _messages.Count > 0;
+        FitBlock();
         Stand();
     }
 

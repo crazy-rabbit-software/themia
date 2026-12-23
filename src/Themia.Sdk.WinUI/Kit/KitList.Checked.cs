@@ -203,13 +203,14 @@ public sealed partial class KitList
             return;
         }
 
-        var lines = KitChecks.LinesFor(panel.Children.Count, panel.Columns);
+        var (places, lines) = KitChecks.Places([.. panel.Children.Select(c => c is not Border)], panel.Columns);
         var bottoms = new List<double>(lines);
         var headings = new List<bool>(lines);
         var total = 0.0;
         for (var line = 0; line < lines; line++)
         {
-            var heading = panel.Children[line] is not Border;
+            var at = line;
+            var heading = Enumerable.Range(0, places.Count).Any(i => places[i].Line == at && panel.Children[i] is not Border);
             total += _plan.RowAt(line);
             bottoms.Add(total);
             headings.Add(heading);
@@ -234,10 +235,10 @@ public sealed partial class KitList
             return;
         }
 
-        var columns = Math.Max(1, panel.Columns);
+        var (places, _) = KitChecks.Places([.. panel.Children.Select(c => c is not Border)], panel.Columns);
         for (var k = 0; k < panel.Children.Count; k++)
         {
-            var height = _plan.RowAt(k / columns);
+            var height = _plan.RowAt(places[k].Line);
             switch (panel.Children[k])
             {
                 case Border { Child: RowBlock row }:
@@ -256,7 +257,7 @@ public sealed partial class KitList
         }
 
         // [S-17332] The add row's + on the rows' lead column, its words on their titles' line.
-        _addRow?.LeadSide(_plan.Density is { } density ? KitItemFace.LeadSide(density) : FamilyShape.Icon);
+        _addRow?.LeadSide(FamilyShape.Icon);
 
         CapToWholeLines();
     }

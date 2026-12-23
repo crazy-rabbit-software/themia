@@ -64,7 +64,7 @@ public sealed class ListDensityKindsTests
     }
 
     [Fact]
-    public void S17470_WR19_at_one_density_every_lists_row_has_one_height_and_one_lead()
+    public void S17470_WR19_at_one_density_every_lists_row_has_one_height()
     {
         var kinds = Kinds();
         Assert.Equal(
@@ -73,9 +73,8 @@ public sealed class ListDensityKindsTests
 
         foreach (var density in Enum.GetValues<ItemDensity>())
         {
-            // The one place: the row's height and its lead per density, the kit's faces drawing from it.
+            // The one place: the row's height per density.
             var row = ItemSize.Optimal(ItemLayout.RowNatural(density), Grid);
-            Assert.Equal(ItemLayout.LeadSide(density), KitItemFace.LeadSide(density));
             foreach (var kind in kinds)
             {
                 Assert.True(row == RowOf(kind, density), $"{kind.Id} in {density}: a row of {RowOf(kind, density)}, the density's is {row}");
@@ -83,7 +82,6 @@ public sealed class ListDensityKindsTests
         }
 
         Assert.Equal((60.0, 40.0, 30.0), (ItemSize.Optimal(ItemLayout.RowNatural(ItemDensity.Regular), Grid), ItemSize.Optimal(ItemLayout.RowNatural(ItemDensity.Dense), Grid), ItemSize.Optimal(ItemLayout.RowNatural(ItemDensity.Compact), Grid)));
-        Assert.Equal((36.0, 24.0, 16.0), (ItemLayout.LeadSide(ItemDensity.Regular), ItemLayout.LeadSide(ItemDensity.Dense), ItemLayout.LeadSide(ItemDensity.Compact)));
     }
 
     [Theory]

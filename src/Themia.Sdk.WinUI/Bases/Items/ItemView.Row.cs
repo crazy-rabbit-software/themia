@@ -612,4 +612,7 @@ public sealed partial class ItemView
     }
 
     private double _mark;
+
+    /// <summary>[S-20612] The part of the mark's room that stands before the end.</summary>
+    private double _room;
 }

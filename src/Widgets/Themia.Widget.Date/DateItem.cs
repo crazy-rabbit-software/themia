@@ -15,7 +15,7 @@ namespace Themia.Core.Widgets;
 public static class DateItem
 {
     /// <summary>[S-10806] Its item's parts: the lead, the title with its subtitle, the day as a reading; no bar, no controls.</summary>
-    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false, Even = false };
+    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false };
 
     /// <summary>[S-10806] [S-15804] The widest value it is sized on (WR-51): the language's widest day of the month.</summary>
     public static ReadoutText Worst(Locale locale) => new(DateLayout.HeldPage(locale).Number, OneReadout: true);

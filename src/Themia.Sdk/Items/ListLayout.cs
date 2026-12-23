@@ -78,24 +78,40 @@ public interface IItemListLayout : IItemList, IListLayout, IListDensity, IListIc
         }
     }
 
-    ItemStyle? IListLayout.ListKind => ItemDensities.IsRow(Style) ? ItemStyle.List : Style;
+    /// <summary>[S-21607] The kind of list it draws: the stored one where it offers it, else the nearest (<see cref="ListLayouts.Nearest"/>).</summary>
+    ItemStyle Kind => ListLayouts.Nearest(Kinds, Style);
+
+    ItemStyle? IListLayout.ListKind => ItemDensities.IsRow(Kind) ? ItemStyle.List : Kind;
 
     IReadOnlyList<StyleOption> IStyled.Styles => Kinds;
 
     int IStyled.StyleValue
     {
-        get => (int)Style;
+        get => (int)Kind;
         set => Style = (ItemStyle)value;
     }
 
-    ItemStyle IItemList.Arrangement => ListLayouts.Arrangement(Style, Density);
+    ItemStyle IItemList.Arrangement => ListLayouts.Arrangement(Kind, this.Drawn());
 
-    bool IListDensity.OffersDensity => Style == ItemStyle.List;
+    bool IListDensity.OffersDensity => Kind == ItemStyle.List;
 }
 
 /// <summary>[S-19925] What a list's stored layout draws, and its repair: one rule for every list widget.</summary>
 public static class ListLayouts
 {
+    /// <summary>
+    /// [S-21607] The kind of list drawn for a <paramref name="stored"/> one that is not among <paramref name="kinds"/>: a Horizontal list reads as the
+    /// Grid where there is one, everything else as the List. What is no kind of list at all stays what it is, so the load repairs it.
+    /// </summary>
+    public static ItemStyle Nearest(IReadOnlyList<StyleOption> kinds, ItemStyle stored)
+    {
+        ArgumentNullException.ThrowIfNull(kinds);
+        bool Has(ItemStyle kind) => kinds.Any(k => k.Value == (int)kind);
+        return Has(stored) || stored is not (ItemStyle.List or ItemStyle.RowList or ItemStyle.Grid or ItemStyle.Table) ? stored
+            : stored == ItemStyle.RowList && Has(ItemStyle.Grid) ? ItemStyle.Grid
+            : Has(ItemStyle.List) ? ItemStyle.List : (ItemStyle)kinds[0].Value;
+    }
+
     /// <summary>The item base's arrangement of a <paramref name="kind"/> of list: a List's is its density's (<see cref="ItemDensities.Style"/>), every other its own.</summary>
     public static ItemStyle Arrangement(ItemStyle kind, ItemDensity density) => kind == ItemStyle.List ? ItemDensities.Style(density) : kind;
 

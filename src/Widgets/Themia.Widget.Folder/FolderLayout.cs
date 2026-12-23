@@ -40,7 +40,11 @@ public sealed record FolderPlan(
     FolderForm Form = FolderForm.Whole,
     HeadPlace Place = HeadPlace.Top,
     double Start = 0,
-    DesktopLook Look = default);
+    DesktopLook Look = default)
+{
+    /// <summary>[S-21600] The columns its list's rows stand in: more than one from 600 on; a table and a grid state their own.</summary>
+    public int Lanes { get; init; } = 1;
+}
 
 /// <summary>
 /// [S-1323] [S-11203] Every file list's layout ([S-20250]) on the family's blocks ([S-6711], [S-6713]): rows of 28
@@ -125,7 +129,10 @@ public static class FolderLayout
             stands,
             place,
             marks && grid is { } cells ? MarkForms.Start(cells, area.Width, stands == FolderForm.TitledMarks) : 0,
-            marks ? new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly) : look);
+            marks ? new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly) : look)
+        {
+            Lanes = grid is null && config.Style == FolderStyle.List ? ItemLayout.Columns(area.Width, ItemFlow.Across) : 1,
+        };
     }
 
     /// <summary>[S-20842] The form <paramref name="area"/> (the card less its top inset) holds.</summary>
@@ -158,7 +165,7 @@ public static class FolderLayout
     public static double NameStartOf(FileListConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return config.Style == FolderStyle.List ? RowRules.NameStart(ItemLayout.LeadSide(config.Density)) : NameStart;
+        return config.Style == FolderStyle.List ? ItemLeads.TextStart(ItemLeads.Side(ItemLeadKind.Picture, config.Drawn())) - FamilySpace.Inset : NameStart;
     }
 
     /// <summary>What a list's row <paramref name="width"/> wide leaves its name with no date beside it.</summary>
@@ -289,7 +296,7 @@ public static class FolderLayout
     public static double RowOf(FileListConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return config.Style == FolderStyle.List ? ItemLayout.RowNatural(config.Density) : RowHeight;
+        return config.Style == FolderStyle.List ? ItemLayout.RowNatural(config.Drawn()) : RowHeight;
     }
 
     /// <summary>

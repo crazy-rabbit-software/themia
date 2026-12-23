@@ -34,6 +34,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
     private readonly TextBlock _title = Family.Text(FamilyType.BodyStrong);
     private readonly Border _trail = new() { VerticalAlignment = VerticalAlignment.Center };
 
+    /// <summary>[S-21603] The one phrase at the line's end.</summary>
+    private readonly TextBlock _phrase = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
+
     /// <summary>Everything between the title and the search icon: the overview or the kind's parts, then the chevron.</summary>
     private readonly StackPanel _tail = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 
@@ -109,7 +112,11 @@ public sealed partial class HeadView : Grid, IStatusRoom
         _chevron.Width = FamilyShape.LineButton;
         _chevron.VerticalAlignment = VerticalAlignment.Center;
         _chevron.Visibility = Visibility.Collapsed;
+        _phrase.VerticalAlignment = VerticalAlignment.Center;
+        _phrase.Visibility = Visibility.Collapsed;
+        Family.Figures(_phrase);
         _tail.Children.Add(_overview);
+        _tail.Children.Add(_phrase);
         _tail.Children.Add(_trail);
         _tail.Children.Add(_chevron);
         SetColumn(_tail, 1);
@@ -180,6 +187,40 @@ public sealed partial class HeadView : Grid, IStatusRoom
         _title.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = _name });
         _title.Inlines.Add(Family.Run(FamilyType.Body, ColourRole.TextSecondary, " " + _aside));
     }
+
+    /// <summary>
+    /// [S-21603] One phrase in Caption at the line's end, before its buttons ("3 of 8 done", "42.8 GB free"): the kind's answer over its items, at most
+    /// one; whole or not at all, it leaves before the title is cut. None while the search is open, the widget rolled up or a message in the body's
+    /// place; empty for none.
+    /// </summary>
+    public string Phrase
+    {
+        get => _phrase.Text;
+        set
+        {
+            var words = value ?? string.Empty;
+            if (_phrase.Text != words)
+            {
+                _phrase.Text = words;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    /// <summary>[S-21603] A message stands in the body's place: there is nothing the phrase could be about.</summary>
+    internal bool Mute
+    {
+        set
+        {
+            if (_mute != value)
+            {
+                _mute = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private bool _mute;
 
     /// <summary>The title's words: what the search and a rename stand in for.</summary>
     public TextBlock Words => _title;
@@ -919,10 +960,22 @@ public sealed partial class HeadView : Grid, IStatusRoom
             parts.Fold(Math.Max(0, free - HeadLayout.ButtonOverhang), TitleWidth());
         }
 
+        // [S-21603] The phrase stands whole beside the whole title, or leaves.
+        var parted = _trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } some && (some is not LineParts told || told.Any);
+        var follows = parted || chevron > 0 || search > 0 || _statusRoom > 0;
+        var phrased = _phrase.Text.Length > 0 && !_mute && _box is null && _rolled != true && line.Title
+            && HeadForms.Phrase(free, TitleWidth(), _trailWide, ItemRuler.Measure.Wide(_phrase.Text, FamilyType.Caption), follows);
+        Shown(_phrase, phrased);
+        var phraseAt = new Thickness(HeadForms.PhraseGap, 0, follows ? HeadForms.PhraseEnd : 0, 0);
+        if (_phrase.Margin != phraseAt)
+        {
+            _phrase.Margin = phraseAt;
+        }
+
         // The chevron stands in a line button's box, right beside the icon as a button does.
         var afterButton = _rolled is not null || Trail is LineParts { EndsInButton: true };
         var hasTrail = _rolled is not null || Trail is { Visibility: Visibility.Visible } trail && (trail is not LineParts lp || lp.Any);
-        var gap = hasTrail ? HeadLayout.GapBeforeSearch(afterButton) : HeadLayout.PartGap - HeadLayout.ButtonOverhang;
+        var gap = hasTrail ? HeadLayout.GapBeforeSearch(afterButton) : phrased ? 0 : HeadLayout.PartGap - HeadLayout.ButtonOverhang;
         var margin = new Thickness(Math.Max(0, gap), 0, -overhang, 0);
         if (_search.Margin != margin)
         {
@@ -952,6 +1005,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             trail = part.DesiredSize.Width;
         }
 
+        _trailWide = trail;
         var line = HeadForms.Bar(
             room,
             NaturalTitle(),
@@ -979,6 +1033,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
         KitStatus.Holds(this, whole || _box is not null);
         return line;
     }
+
+    /// <summary>The kind's parts' width as last folded.</summary>
+    private double _trailWide;
 
     private double NaturalTitle() => TitleWidth() * FamilyType.BodyStrong.FontSize / Math.Max(1, _title.FontSize);
 

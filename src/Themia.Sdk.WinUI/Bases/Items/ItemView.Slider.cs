@@ -65,8 +65,33 @@ public sealed partial class ItemView
             line.InvalidateMeasure();
         }
 
-        slider.StepFrequency = double.IsFinite(part.Step) && part.Step > 0 ? part.Step : 1;
+        Slide(slider, part);
         slider.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>[S-21594] A list item's slider: made with the item's parts, standing where <see cref="ItemRows"/> puts it.</summary>
+    private void ShowListedSlider(Item item)
+    {
+        _sliding = _icon is null && _style != ItemStyle.Table ? item.Slider : null;
+        if (_sliding is null)
+        {
+            return;
+        }
+
+        if (_slider is null)
+        {
+            _slider = MakeSlider();
+            _slider.VerticalAlignment = VerticalAlignment.Top;
+            _listed!.Children.Add(_slider);
+        }
+
+        Slide(_slider, _sliding);
+    }
+
+    /// <summary>The slider at the part's level, never under a held thumb.</summary>
+    private void Slide(Slider slider, ItemSlider part)
+    {
+        slider.StepFrequency = double.IsFinite(part.Step) && part.Step > 0 ? part.Step : 1;
         slider.IsEnabled = part.Enabled;
         AutomationProperties.SetName(slider, part.Name);
         if (!_thumbHeld)
@@ -79,6 +104,21 @@ public sealed partial class ItemView
 
     /// <summary>Make the slider and stand it with the texts in one line of their own (<see cref="ItemSliderLine"/>), once.</summary>
     private void AttachSlider()
+    {
+        var slider = _slider = MakeSlider();
+        var texts = _texts!;
+        var row = GetRow(texts);
+        var column = GetColumn(texts);
+        var at = Children.IndexOf(texts);
+        Children.RemoveAt(at);
+        var line = new ItemSliderLine(oneLine: _style == ItemStyle.ColumnList) { VerticalAlignment = VerticalAlignment.Center, Children = { texts, slider } };
+        SetRow(line, row);
+        SetColumn(line, column);
+        Children.Insert(at, line);
+    }
+
+    /// <summary>The family's row slider, its value and its thumb told to the part that is drawn.</summary>
+    private Slider MakeSlider()
     {
         var slider = ControlsBlock.RowSlider(0, 100, 0);
         slider.StepFrequency = 1;
@@ -98,17 +138,7 @@ public sealed partial class ItemView
         slider.AddHandler(PointerReleasedEvent, release, true);
         slider.AddHandler(PointerCaptureLostEvent, release, true);
         slider.AddHandler(PointerCanceledEvent, release, true);
-        _slider = slider;
-
-        var texts = _texts!;
-        var row = GetRow(texts);
-        var column = GetColumn(texts);
-        var at = Children.IndexOf(texts);
-        Children.RemoveAt(at);
-        var line = new ItemSliderLine(oneLine: _style == ItemStyle.ColumnList) { VerticalAlignment = VerticalAlignment.Center, Children = { texts, slider } };
-        SetRow(line, row);
-        SetColumn(line, column);
-        Children.Insert(at, line);
+        return slider;
     }
 
     /// <summary>[S-19782] The row's title and subtitle on one line (the thin row's line panel, the subtitle in Body); null: stacked.</summary>

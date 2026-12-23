@@ -24,7 +24,7 @@ public sealed partial class ItemView
     private void ShowControls(Item item, ItemDraw draw)
     {
         var stated = draw.Shape.Controls > 0 ? draw.Shape.Controls : item.Controls.Count;
-        var place = _vertical || _style is ItemStyle.Table or ItemStyle.DenseList ? ControlsPlace.None
+        var place = _vertical ? ControlsPlace.None
             : ItemBases.Of(_style) is { } itemBase ? ItemControls.Place(itemBase, stated) : ControlsPlace.None;
         if (place == ControlsPlace.None)
         {

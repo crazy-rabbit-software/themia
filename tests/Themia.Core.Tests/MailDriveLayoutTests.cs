@@ -90,6 +90,17 @@ public sealed class MailDriveLayoutTests
     }
 
     [Fact]
+    public void S21608_a_last_row_that_stands_whole_is_plain_though_more_follow()
+    {
+        // A card of 90 under its title bar: three rows of 30, the third on the edge.
+        foreach (var view in new[] { 30.0, 60, 90, 200 })
+        {
+            Assert.Equal(1, ListFade.Opacity(view - 30, view, view, moreBelow: true, ListFade.DepthIn(view)));
+            Assert.InRange(ListFade.Opacity(view - 20, view + 10, view, moreBelow: true, ListFade.DepthIn(view)), ListFade.Floor, 0.99);
+        }
+    }
+
+    [Fact]
     public void S1281_rows_fade_toward_the_bottom_only_while_more_is_below()
     {
         Assert.Equal(1, ListFade.Opacity(0, 40, 200, moreBelow: true));

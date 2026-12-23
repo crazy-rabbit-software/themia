@@ -54,7 +54,7 @@ public sealed class HorizontalListTests
     [InlineData(DesktopIconSize.Large, DesktopIconLayout.Beside, 1, 280)]
     [InlineData(DesktopIconSize.Small, DesktopIconLayout.IconOnly, 5, 250)]
     [InlineData(DesktopIconSize.Medium, DesktopIconLayout.IconOnly, 5, 350)]
-    [InlineData(DesktopIconSize.Large, DesktopIconLayout.IconOnly, 4, 480)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.IconOnly, 5, 350)]
     public void S19940_a_new_one_stands_the_whole_cells_its_natural_width_holds(DesktopIconSize size, DesktopIconLayout layout, int across, double width)
     {
         var cells = Icons(size, layout);

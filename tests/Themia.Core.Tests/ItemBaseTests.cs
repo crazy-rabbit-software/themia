@@ -21,7 +21,7 @@ public sealed class ItemBaseTests
     private static readonly ItemGrid Grid = ItemGrid.Default();
 
     /// <summary>A device item with its bar under the row: the base's measures of a bar under (the meetings', the forecast's).</summary>
-    private static readonly ItemShape BarUnder = ItemShape.Device with { BarAt = ItemBarAt.Under, Even = false };
+    private static readonly ItemShape BarUnder = ItemShape.Device with { BarAt = ItemBarAt.Under };
 
     private static ItemLay Lay(ItemStyle style, int count, double width, double height, WidgetGround ground = WidgetGround.Card, ItemShape? shape = null, ItemCells? cells = null, int first = 0, bool titles = false)
         => ItemLayout.Lay(style, count, width, height, ground, shape ?? BarUnder, cells ?? ItemCells.Base, Grid, first, titles);
@@ -83,7 +83,9 @@ public sealed class ItemBaseTests
     {
         // Owner, 2026-11-23: "there is no proper spacing between the bottom border and the progress bar".
         Assert.Equal(12 + 36 + 12 + 4 + 12, ItemLayout.ListNatural(BarUnder));
-        Assert.Equal((240.0, 80.0), ItemLayout.Size(ItemStyle.List, BarUnder, ItemCells.Base, Grid));
+
+        // [S-21591] A list's item is its item size's height whatever it has; the bar stands between its lines.
+        Assert.Equal(60, ItemLayout.Size(ItemStyle.List, BarUnder, ItemCells.Base, Grid).Height);
     }
 
     [Fact]
@@ -109,18 +111,18 @@ public sealed class ItemBaseTests
     [Fact]
     public void S16633_items_stand_down_from_the_top_edge_touching_the_last_cut()
     {
-        var lay = Lay(ItemStyle.List, 5, 300, 200);
+        var lay = Lay(ItemStyle.List, 5, 300, 210);
 
         Assert.False(lay.Across);
-        Assert.Equal(new ItemPlace[] { new(0, 0, 0, 300, 80), new(1, 0, 80, 300, 80), new(2, 0, 160, 300, 80) }, lay.Boxes);
+        Assert.Equal(new ItemPlace[] { new(0, 0, 0, 300, 60), new(1, 0, 60, 300, 60), new(2, 0, 120, 300, 60), new(3, 0, 180, 300, 60) }, lay.Boxes);
     }
 
     [Fact]
     public void S20054_items_stand_one_block_apart_on_a_transparent_widget_and_touch_on_its_card()
     {
-        Assert.Equal(new[] { 0.0, 90.0, 180.0 }, Lay(ItemStyle.List, 3, 300, 400, WidgetGround.Transparent).Boxes.Select(s => s.Y));
-        Assert.All(Lay(ItemStyle.List, 3, 300, 400, WidgetGround.Transparent).Boxes, s => Assert.Equal(80, s.Height));
-        Assert.Equal(new[] { 0.0, 80.0, 160.0 }, Lay(ItemStyle.List, 3, 300, 400).Boxes.Select(s => s.Y));
+        Assert.Equal(new[] { 0.0, 70.0, 140.0 }, Lay(ItemStyle.List, 3, 300, 400, WidgetGround.Transparent).Boxes.Select(s => s.Y));
+        Assert.All(Lay(ItemStyle.List, 3, 300, 400, WidgetGround.Transparent).Boxes, s => Assert.Equal(60, s.Height));
+        Assert.Equal(new[] { 0.0, 60.0, 120.0 }, Lay(ItemStyle.List, 3, 300, 400).Boxes.Select(s => s.Y));
 
         foreach (var style in Enum.GetValues<ItemStyle>())
         {
@@ -132,25 +134,11 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
-    public void S16633_a_card_one_item_tall_and_wide_lays_list_items_across_the_last_cut_by_its_right_edge()
-    {
-        var lay = Lay(ItemStyle.List, 3, 600, 100);
-        Assert.True(lay.Across);
-        Assert.Equal(new ItemPlace[] { new(0, 0, 0, 240, 80), new(1, 240, 0, 240, 80), new(2, 480, 0, 240, 80) }, lay.Boxes);
-        Assert.Equal(new[] { 0.0, 250.0, 500.0 }, Lay(ItemStyle.List, 3, 600, 100, WidgetGround.Transparent).Boxes.Select(s => s.X));
-
-        // One item, or a card too narrow for two, or tall enough for two: down.
-        Assert.False(Lay(ItemStyle.List, 1, 600, 100).Across);
-        Assert.False(Lay(ItemStyle.List, 3, 470, 100).Across);
-        Assert.False(Lay(ItemStyle.List, 3, 600, 170).Across);
-    }
-
-    [Fact]
     public void S16633_a_list_shows_one_item_at_least_and_none_past_its_edge()
     {
         Assert.Single(Lay(ItemStyle.List, 4, 300, 40).Boxes);
         Assert.Empty(Lay(ItemStyle.List, 0, 300, 400).Boxes);
-        Assert.Equal(2, Lay(ItemStyle.List, 4, 300, 160).Boxes.Count);
+        Assert.Equal(2, Lay(ItemStyle.List, 4, 300, 120).Boxes.Count);
     }
 
     [Fact]
@@ -291,35 +279,6 @@ public sealed class ItemBaseTests
         var bare = ItemTable.Cells(100, lead: false, [72, 96]);
         Assert.Equal((0.0, 0.0), (bare[0].X, bare[0].Width));
         Assert.Equal(new[] { 72.0, 96.0 }, bare.Skip(1).Select(c => c.Width));
-
-        // A part's own column draws no cell.
-        Assert.All(ItemTable.Columns([(ItemPart.Title, 40), (ItemPart.End, 52)], 200), c => Assert.Equal(-1, c.Cell));
-    }
-
-    [Fact]
-    public void S16956_a_tables_columns_line_up_the_bar_takes_what_the_row_leaves()
-    {
-        // The forecast's row: the sky, the day, the range bar, "low high"; the bar starts and ends at one x on every row.
-        var columns = ItemTable.Columns([(ItemPart.Lead, 0), (ItemPart.Title, 40), (ItemPart.Bar, 0), (ItemPart.End, 52)], 276);
-        Assert.Equal(new[] { ItemPart.Lead, ItemPart.Title, ItemPart.Bar, ItemPart.End }, columns.Select(c => c.Part));
-        Assert.Equal((0.0, 16.0), (columns[0].X, columns[0].Width));
-        Assert.Equal(24, columns[1].X);
-        Assert.Equal(276, columns[^1].Right);
-        Assert.Equal(276 - 16 - 8 - 40 - 52 - 24, columns[2].Width);
-
-        // Never under its floor: the title gives way.
-        var narrow = ItemTable.Columns([(ItemPart.Title, 200), (ItemPart.Bar, 0), (ItemPart.End, 52)], 260);
-        Assert.Equal(ItemTable.BarFloor(260), narrow[1].Width);
-        Assert.Equal(260, narrow[^1].Right);
-        Assert.True(narrow[0].Width < 200);
-
-        // The widest text gives way first: a short day's name stays whole beside a long sentence.
-        var squeezed = ItemTable.Columns([(ItemPart.Title, 40), (ItemPart.Subtitle, 300), (ItemPart.End, 52)], 260);
-        Assert.Equal((40.0, 260.0), (squeezed[0].Width, squeezed[^1].Right));
-
-        // No bar: the title takes what is left, so the end stands on the row's end.
-        var plain = ItemTable.Columns([(ItemPart.Title, 50), (ItemPart.End, 40)], 300);
-        Assert.Equal((248.0, 300.0), (plain[0].Width, plain[1].Right));
     }
 
     [Theory]
@@ -356,8 +315,8 @@ public sealed class ItemBaseTests
     public void S16634_S16954_a_lists_sizing_is_its_items_with_the_gap_between_in_its_arrangement()
     {
         var plain = ItemLayout.Sizing(ItemStyle.List, 3, BarUnder);
-        Assert.Equal((300.0, 240.0), (plain.Natural.Width, plain.Natural.Height));
-        Assert.Equal(260, ItemLayout.Sizing(ItemStyle.List, 3, BarUnder, ground: WidgetGround.Transparent).Natural.Height);
+        Assert.Equal((300.0, 180.0), (plain.Natural.Width, plain.Natural.Height));
+        Assert.Equal(200, ItemLayout.Sizing(ItemStyle.List, 3, BarUnder, ground: WidgetGround.Transparent).Natural.Height);
 
         var row = ItemLayout.Sizing(ItemStyle.RowList, 3, BarUnder, new ItemCells(AcrossWidth: 56));
         Assert.Equal(3 * 60, row.Natural.Width);
@@ -405,7 +364,7 @@ public sealed class ItemBaseTests
         Assert.Equal(12 + 36 + 12, ItemLayout.ListNatural(device));
         Assert.Equal(36, ItemLayout.ValueBand);
         Assert.Equal(ItemLayout.ListNatural(DeviceItems.Shape([ItemPart.Bar])), ItemLayout.ListNatural(device));
-        Assert.Equal((240.0, 60.0), ItemLayout.Size(ItemStyle.List, device, ItemCells.Base, Grid));
+        Assert.Equal((0.0, 60.0), ItemLayout.Size(ItemStyle.List, device, ItemCells.Base, Grid));
         Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, device, ItemCells.Base, Grid).Height);
         Assert.Equal(ItemLayout.CompactNatural(DeviceItems.Shape([ItemPart.Bar])), ItemLayout.CompactNatural(device));
 
@@ -516,27 +475,6 @@ public sealed class ItemBaseTests
         Assert.Equal(ItemLayout.BlockSide(ItemDensity.Regular), ItemLayout.EndSlot(DeviceItems.Shape([])));
     }
 
-    [Fact]
-    public void S17181_a_device_lists_columns_are_one_width()
-    {
-        // Owner, 2026-11-23: "the columns in the device view should also all get the same width."
-        Assert.True(DeviceItems.Shape([]).Even);
-        var columns = ItemTable.Columns([(ItemPart.Lead, 0), (ItemPart.Title, 120), (ItemPart.Subtitle, 30), (ItemPart.End, 40), (ItemPart.Bar, 0)], 300, even: true);
-        Assert.Equal((0.0, 16.0), (columns[0].X, columns[0].Width));
-        Assert.Equal(24, columns[1].X);
-        Assert.All(columns.Skip(1).SkipLast(1), c => Assert.Equal(60, c.Width));
-        Assert.Equal(300, columns[^1].Right);
-        Assert.InRange(columns[^1].Width, 60, 63);
-
-        // Without the lead every column shares the row; one column takes it whole.
-        var plain = ItemTable.Columns([(ItemPart.Title, 10), (ItemPart.End, 200)], 212, even: true);
-        Assert.Equal((100.0, 112.0, 212.0), (plain[0].Width, plain[1].X, plain[1].Right));
-
-        // A List's end column: the widest end of its items, whole DIPs; none drawn, none held.
-        Assert.Equal(57, ItemLayout.EvenEnd([40, 56.2, 12]));
-        Assert.Equal(0, ItemLayout.EvenEnd([]));
-    }
-
     private sealed class DeviceList : IItemList
     {
         public ItemStyle Arrangement => ItemStyle.List;
@@ -572,21 +510,20 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
-    public void S17470_the_dense_row_is_two_lines_in_four_cells_with_a_24_lead()
+    public void S17470_the_dense_row_is_two_lines_in_four_cells()
     {
         // Two whole lines, a Body title over a Caption subtitle with 2 over and under: 40, four cells, whatever a kit row has.
         Assert.Equal(FamilyType.BodyLine + FamilyType.CaptionLine + 4, ItemLayout.RowNatural(ItemDensity.Dense));
         Assert.Equal(40, ItemLayout.RowNatural(ItemDensity.Dense));
         Assert.Equal(40, ItemSize.Optimal(ItemLayout.RowNatural(ItemDensity.Dense), Grid));
-        Assert.Equal((24.0, 20.0), (ItemLayout.LeadSide(ItemDensity.Dense), ItemLayout.LeadGlyph(ItemDensity.Dense)));
         Assert.Equal((36.0, 28.0), (ItemLayout.LeadSide(ItemDensity.Regular), ItemLayout.LeadGlyph(ItemDensity.Regular)));
         Assert.Equal((16.0, 16.0), (ItemLayout.LeadSide(ItemDensity.Compact), ItemLayout.LeadGlyph(ItemDensity.Compact)));
 
-        // The Dense list: every item that row (a bar under its lead stands in it; under the row it adds its 8), stacked, the last cut.
+        // The Dense list: every item that row (a bar stands in it), stacked, the last cut.
         var parts = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End], []);
         Assert.Equal(40, ItemLayout.Size(ItemStyle.DenseList, parts, ItemCells.Base, Grid).Height);
         Assert.Equal(40, ItemLayout.Size(ItemStyle.DenseList, ItemShape.Device, ItemCells.Base, Grid).Height);
-        Assert.Equal(50, ItemLayout.Size(ItemStyle.DenseList, BarUnder, ItemCells.Base, Grid).Height);
+        Assert.Equal(40, ItemLayout.Size(ItemStyle.DenseList, BarUnder, ItemCells.Base, Grid).Height);
         var lay = Lay(ItemStyle.DenseList, 10, 300, 100, shape: parts);
         Assert.Equal(new[] { 0.0, 40.0, 80.0 }, lay.Boxes.Select(b => b.Y));
         Assert.All(lay.Boxes, b => Assert.Equal(40, b.Height));

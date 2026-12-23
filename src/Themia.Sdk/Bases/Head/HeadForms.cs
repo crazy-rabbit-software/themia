@@ -72,6 +72,17 @@ public static class HeadForms
 
     private const double SmallestType = ScaleFloor.Text;
 
+    /// <summary>[S-21603] The least gap between the title and the phrase, and what the phrase keeps before a button's box or the status mark.</summary>
+    public const double PhraseGap = FamilySpace.ColumnGap, PhraseEnd = FamilySpace.S2;
+
+    /// <summary>
+    /// [S-21603] Whether the title bar's phrase ("3 of 8 done"), <paramref name="phrase"/> wide, stands whole in <paramref name="room"/> (the line between its insets
+    /// less the buttons at its end) beside a title <paramref name="title"/> wide and the kind's parts <paramref name="parts"/>; it leaves before anything is cut.
+    /// </summary>
+    /// <param name="follows">Whether a button or the status mark stands after it.</param>
+    public static bool Phrase(double room, double title, double parts, double phrase, bool follows)
+        => phrase > 0 && title + PhraseGap + phrase + (follows ? PhraseEnd : 0) + Math.Max(0, parts) <= room + LayoutMath.Tolerance;
+
     /// <summary>
     /// [S-20792] What stands on the bar's line in <paramref name="room"/>, the title <paramref name="title"/> wide at its natural type
     /// and the kind's parts <paramref name="parts"/>: the search leaves first, then the chevron, then a rolled-up bar's overview

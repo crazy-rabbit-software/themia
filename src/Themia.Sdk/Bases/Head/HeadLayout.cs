@@ -55,6 +55,13 @@ public static class HeadLayout
         => card.IsMeasured ? card with { Height = Math.Max(0, card.Height - Height(card.Grid(scale), place)) } : card;
 
     /// <summary>
+    /// [S-21603] The room a block over the list takes in a body <paramref name="body"/> tall (the forecast's sentence, the bin's size: an answer that is
+    /// none of the list's items): its own <paramref name="block"/> where one <paramref name="item"/> still stands whole under it, else none.
+    /// </summary>
+    public static double Block(double body, double block, double item)
+        => double.IsFinite(body) && block > 0 && body + LayoutMath.Tolerance >= block + Math.Max(0, item) ? block : 0;
+
+    /// <summary>
     /// [S-18800] How far the search icon reaches past the inset: a line button (24) holding a 16 glyph, the glyph on the
     /// inset, as a tool line's last button.
     /// </summary>

@@ -222,7 +222,7 @@ public static class RowForms
     public const double StackLead = 44;
 
     /// <summary>The lead slot's side on a row's one line of text (<see cref="RowForm.Name"/>, <see cref="RowForm.Brief"/>).</summary>
-    public const double LineLead = ItemLayout.DenseLead;
+    public const double LineLead = 2 * FamilySpace.S3;
 
     /// <summary>[S-20609] The widths a stack's texts are wrapped at: the one its card draws largest is taken.</summary>
     public static IReadOnlyList<double> Wraps { get; } = [96, 144, 192];

@@ -27,17 +27,16 @@ public interface IKitRows
 
 /// <summary>
 /// [S-2440] What a kit list with rows of its own shows, for its plan: rows of a number of lines (its
-/// <paramref name="Rows"/> its natural height's), in <paramref name="Columns"/> columns where a style asks for them, at every
-/// width ([S-17943]), with a table's column titles over them where
+/// <paramref name="Rows"/> its natural height's), with a table's column titles over them where
 /// <paramref name="ColumnTitles"/> ([S-11401]).
 /// </summary>
 /// <param name="Density">[S-17332] The rows are the item base's row in this density (its lines follow: Regular two, Compact one, its
 /// height the row's, <see cref="Items.ItemLayout.RowNatural"/>); null: the family's rows of <paramref name="Lines"/> lines.</param>
-public readonly record struct KitRowsChoice(int Rows, int Lines, int Columns = 1, bool ColumnTitles = false, Items.ItemDensity? Density = null)
+public readonly record struct KitRowsChoice(int Rows, int Lines, bool ColumnTitles = false, Items.ItemDensity? Density = null)
 {
     /// <summary>[S-17332] The choice's rows in <paramref name="density"/>: its lines follow it.</summary>
-    public static KitRowsChoice Of(int rows, Items.ItemDensity density, int columns = 1)
-        => new(KitSizing.ClampRows(rows), Items.ItemDensities.Lines(density), columns, Density: density);
+    public static KitRowsChoice Of(int rows, Items.ItemDensity density)
+        => new(KitSizing.ClampRows(rows), Items.ItemDensities.Lines(density), Density: density);
 
     /// <summary>[S-17332] One row's natural height: the density's row, else the family's row of its lines.</summary>
     public double RowNatural => Density is { } density ? Items.ItemLayout.RowNatural(density) : FamilyShape.RowHeight(Lines);
@@ -67,24 +66,18 @@ public static class KitSizing
     /// <summary>[S-11400] The most lines a row has: the title, the subtitle and the preview.</summary>
     public const int MaxLines = 3;
 
-    /// <summary>[S-11400] The most columns a list shows side by side.</summary>
-    public const int MaxColumns = 2;
-
     /// <summary>Lines held to 1 or 2.</summary>
     public static int ClampLines(int lines) => Math.Clamp(lines, 1, 2);
 
     /// <summary>[S-11400] Lines held to 1..<paramref name="most"/> (a kind whose rows have a third line: 3).</summary>
     public static int ClampLines(int lines, int most) => Math.Clamp(lines, 1, Math.Clamp(most, 1, MaxLines));
 
-    /// <summary>[S-11400] Columns held to 1 or 2.</summary>
-    public static int ClampColumns(int columns) => Math.Clamp(columns, 1, MaxColumns);
-
     /// <summary>[S-2440] The config's choice, held to its ranges: one column. [S-17330] A list in a density lays its rows.</summary>
     public static KitRowsChoice Choice(IKitRows rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
         return rows is Items.IListDensity { OffersDensity: true } list
-            ? KitRowsChoice.Of(rows.Rows, list.Density)
+            ? KitRowsChoice.Of(rows.Rows, Items.ItemDensities.Drawn(list))
             : new(ClampRows(rows.Rows), ClampLines(rows.Lines, MaxLines));
     }
 

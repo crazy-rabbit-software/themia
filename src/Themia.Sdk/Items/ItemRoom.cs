@@ -13,8 +13,8 @@ public static class ItemRoom
 {
     /// <summary>
     /// [S-18676] A table row's <paramref name="columns"/> with <paramref name="room"/> taken from its widest flexible column (the bar
-    /// or the title) before the end: that column narrower, those between it and the end moved back by as much, the lead, the end
-    /// and every column after the end where they were. Without such a column, as they were.
+    /// or the title) before the last one: that column narrower, those between it and the last moved back by as much, the lead and the
+    /// last where they were; a title that is the last itself ends that much sooner. Without such a column, as they were.
     /// </summary>
     public static IReadOnlyList<ItemColumn> Table(IReadOnlyList<ItemColumn> columns, double room)
     {
@@ -25,7 +25,12 @@ public static class ItemRoom
             return columns;
         }
 
-        var end = Enumerable.Range(0, columns.Count).FirstOrDefault(i => columns[i].Part == ItemPart.End, columns.Count);
+        var end = columns.Count - 1;
+        if (end >= 0 && ItemTable.IsName(new ItemField(columns[end].Part, columns[end].Cell)))
+        {
+            return [.. columns.Take(end), columns[end] with { Width = Math.Max(0, columns[end].Width - room) }];
+        }
+
         var flex = Enumerable.Range(0, end).Where(i => columns[i].Part is ItemPart.Bar or ItemPart.Title)
             .OrderByDescending(i => columns[i].Width).DefaultIfEmpty(-1).First();
         if (flex < 0)

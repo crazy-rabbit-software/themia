@@ -10,7 +10,7 @@ public sealed class KitRowsTests
 {
     private static readonly KitSpec Checks = new(KitRowLook.Check, KitShow.Subtitle | KitShow.When, () => "Untitled", () => "Empty");
 
-    private static readonly KitSpec Rich = new(KitRowLook.Rich, KitShow.All, () => "Untitled", () => "Empty", MaxColumns: 3);
+    private static readonly KitSpec Rich = new(KitRowLook.Rich, KitShow.All, () => "Untitled", () => "Empty") { Flow = ItemFlow.Across };
 
     /// <summary>[S-2440] [S-14500] The rows and the add footer at their optimal (30 and 40 on the default grid): no inset over or under them; every cell from one row up.</summary>
     [Theory]
@@ -79,37 +79,22 @@ public sealed class KitRowsTests
         Assert.Equal(2, KitSizing.ClampLines(3));
         Assert.Equal(1, KitSizing.ClampLines(-1));
     }
-    [Fact]
-    public void S11400_S17943_a_list_a_style_puts_in_two_columns_reaches_twice_as_wide()
-    {
-        var one = KitSizing.Sizing(new KitRowsChoice(5, 2), addFooter: false);
-        var two = KitSizing.Sizing(new KitRowsChoice(5, 2, Columns: 2), addFooter: false);
-
-        // The same least and natural; the largest twice one column's.
-        Assert.Equal(one.Natural.Width, two.Natural.Width);
-        Assert.Equal(one.Natural.Height, two.Natural.Height);
-
-        var plan = KitPlanner.Plan(new WidgetArea(600, 300), Rich, new KitChoices(KitShow.All) { Rows = new KitRowsChoice(5, 2, Columns: 2) });
-        Assert.Equal(2, plan.Columns);
-        Assert.Equal(300, plan.ColumnWidth);
-
-        // A list that may not stand in two never does, however wide.
-        Assert.Equal(1, KitPlanner.Plan(new WidgetArea(600, 300), Rich, new KitChoices(KitShow.All) { Rows = new KitRowsChoice(5, 2) }).Columns);
-    }
 
     [Theory]
-    [InlineData(220)]
-    [InlineData(300)]
-    [InlineData(440)]
-    [InlineData(600)]
-    [InlineData(900)]
-    public void S17943_the_columns_never_follow_the_cards_width(double width)
+    [InlineData(300, 1)]
+    [InlineData(599, 1)]
+    [InlineData(600, 2)]
+    [InlineData(899, 2)]
+    [InlineData(900, 3)]
+    public void S21600_short_items_stand_in_columns_from_600_sentences_never(double width, int columns)
     {
-        // WR-18 (owner, 2026-12-08): no part "moves to another place when the card is resized". A default list is one column
-        // at every width; a style that asks for two has two at every width.
         var area = new WidgetArea(width, 300);
+        var choices = new KitChoices(KitShow.All) { Rows = KitRowsChoice.Of(5, ItemDensity.Compact) };
+        Assert.Equal(columns, KitPlanner.Plan(area, Rich, choices).Columns);
+        Assert.Equal(1, KitPlanner.Plan(area, Rich with { Flow = ItemFlow.One }, choices).Columns);
+
+        // A list of the family's own rows (no item size) keeps one.
         Assert.Equal(1, KitPlanner.Plan(area, Rich, new KitChoices(KitShow.All) { Rows = new KitRowsChoice(5, 2) }).Columns);
-        Assert.Equal(2, KitPlanner.Plan(area, Rich, new KitChoices(KitShow.All) { Rows = new KitRowsChoice(5, 2, Columns: 2) }).Columns);
     }
 
     [Fact]
@@ -120,7 +105,6 @@ public sealed class KitRowsTests
         Assert.True(plan.Subtitle && plan.Preview);
         Assert.Equal(4 * 60, KitSizing.Sizing(new KitRowsChoice(4, 3), false).Natural.Height);
         Assert.Equal(3, KitSizing.ClampLines(9, KitSizing.MaxLines));
-        Assert.Equal(2, KitSizing.ClampColumns(5));
     }
 
     [Fact]
@@ -137,7 +121,7 @@ public sealed class KitRowsTests
     [Fact]
     public void S11541_a_schedule_with_rows_is_one_column_of_its_lines_at_every_size()
     {
-        var schedule = new KitSpec(KitRowLook.Schedule, KitShow.None, () => "Untitled", () => "Empty", MaxColumns: 2);
+        var schedule = new KitSpec(KitRowLook.Schedule, KitShow.None, () => "Untitled", () => "Empty");
         foreach (var lines in new[] { 1, 2 })
         {
             var choices = new KitChoices(KitShow.None) { Rows = new KitRowsChoice(6, lines) };
@@ -160,22 +144,6 @@ public sealed class KitRowsTests
         // A schedule that names no rows of its own is the kit's default rows: one column too ([S-11580]).
         Assert.Equal(1, KitPlanner.Plan(new WidgetArea(900, 700), schedule, KitShow.None).Columns);
     }
-
-    /// <summary>
-    /// [S-14266] A list in columns whose last line it does not fill (seven items in two): that line's last item takes the rest
-    /// of it, so every line reaches the end edge; a list that fills its lines, and every other item, take one column.
-    /// </summary>
-    [Theory]
-    [InlineData(6, 7, 2, 2)]
-    [InlineData(5, 7, 2, 1)]
-    [InlineData(7, 8, 3, 2)]
-    [InlineData(6, 7, 3, 3)]
-    [InlineData(5, 6, 2, 1)]
-    [InlineData(5, 6, 3, 1)]
-    [InlineData(0, 1, 1, 1)]
-    [InlineData(0, 1, 2, 2)]
-    public void S14266_the_last_item_of_a_line_the_list_does_not_fill_takes_the_rest_of_it(int index, int count, int columns, int span)
-        => Assert.Equal(span, KitPlanner.ColumnSpan(index, count, columns));
 
     /// <summary>[S-17332] A list in a density: its rows the item base's row (Regular 60, Compact 30), their lines following it.</summary>
     [Theory]

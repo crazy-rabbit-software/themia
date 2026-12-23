@@ -53,7 +53,7 @@ public static class MeterSizing
     /// </remarks>
     public static WidgetSizing Item(ReadoutText worst, int items = 1, MeterLook look = MeterLook.Item)
     {
-        var face = ItemLayout.Face(ItemShape.Device with { Even = false }, ItemLayout.WidestLine(["000.0 GB of 000 GB"]), ItemLayout.ValueWidth(worst with { Lead = false }), items);
+        var face = ItemLayout.Face(ItemShape.Device, ItemLayout.WidestLine(["000.0 GB of 000 GB"]), ItemLayout.ValueWidth(worst with { Lead = false }), items);
         return GraphAt(look) is { } at ? ItemGraphs.Sizing(face, at) : face;
     }
 

@@ -13,208 +13,116 @@ public readonly record struct ItemColumn(ItemPart Part, double X, double Width, 
 }
 
 /// <summary>
-/// [S-16945] [S-16956] [S-16590] A table's columns (owner, 2026-11-23: "there should also be a base style where this data is shown as a
-/// table and not the list"; "the current weather forecast row view will be the new table view"): each part shown a column in
-/// the parts' order, every row's the same, so a bar starts and ends at the same x on every row ("the temperature bars should
-/// be aligned to each other"). The lead its glyph's 16, every text column its widest text, the bar what the row leaves and
-/// never under its floor (a share of the row); with no bar the title takes what is left, so the end stands on the row's end.
-/// Where the texts do not fit, the widest give way first, each held to one width (cut with its ellipsis), so a short one stays whole. The
-/// family's column gap between two columns, the glyph gap after the lead. Pure.
+/// [S-21606] One thing a table can say of its items: the item's part it comes from (which the user may leave out and move), the item's
+/// cell that holds it where it is none of the parts themselves (<see cref="Item.Cells"/>), its column's title where it is not the part's
+/// name, and whether it stands at the column's right (a number, a date, a phone number).
+/// </summary>
+public sealed record ItemField(ItemPart Part, int Cell = -1, string? Title = null, bool Right = false);
+
+/// <summary>
+/// [S-16945] [S-21606] A table's columns (owner, 2026-11-23: "there should also be a base style where this data is shown as a
+/// table and not the list"), the same for every row. The name leads, after the lead's 16; every other column stands only where its longest
+/// value fits whole beside the ones that matter more, one too wide is skipped and never cut; the room left is shared evenly between the
+/// columns, the last ending on the row's end. Pure.
 /// </summary>
 public static class ItemTable
 {
-    /// <summary>[S-725] A bar's share of the row and its cap: its floor where it shares the row with texts.</summary>
-    public const double BarShare = 0.32, BarMost = 140;
-
-    /// <summary>[S-12403] The bar's floor in a row <paramref name="inner"/> wide: its share, at most <see cref="BarMost"/>.</summary>
-    public static double BarFloor(double inner) => Math.Min(BarMost, Math.Floor(Math.Max(0, inner) * BarShare));
+    /// <summary>[S-21606] What a name longer than it keeps before another column stands beside it.</summary>
+    public const double NameLeast = 10 * FamilySpace.S3;
 
     /// <summary>
-    /// [S-16956] Lay <paramref name="parts"/> (each with its widest content, the lead and the bar's ignored) across a row
-    /// <paramref name="inner"/> wide (inside its side insets). [S-17181] <paramref name="even"/>: every column but the lead's
-    /// the same width (owner, 2026-11-23: "the columns in the device view should also all get the same width").
+    /// [S-21606] The columns of a row <paramref name="inner"/> wide (inside its side insets), in the order of <paramref name="fields"/> as the user has
+    /// them, each with its widest value or title.
     /// </summary>
-    public static IReadOnlyList<ItemColumn> Columns(IReadOnlyList<(ItemPart Part, double Widest)> parts, double inner, double? barFloor = null, bool even = false)
+    /// <param name="importance">Where a field stands among them when the room is given out: the least first; the name before all.</param>
+    /// <param name="lead">Whether the rows have a lead.</param>
+    public static IReadOnlyList<ItemColumn> Choose(IReadOnlyList<(ItemField Field, double Widest)> fields, Func<ItemField, int> importance, double inner, bool lead)
     {
-        if (parts is [{ Part: ItemPart.Lead }])
+        ArgumentNullException.ThrowIfNull(fields);
+        ArgumentNullException.ThrowIfNull(importance);
+        inner = double.IsFinite(inner) ? Math.Max(0, Math.Floor(inner)) : 0;
+        var start = lead ? FamilyShape.Icon + FamilySpace.GlyphGap : 0;
+        var room = inner - start;
+        if (lead && room < RowNarrow.NameLeast)
         {
             // [S-20795] The leads alone stand in the middle, a column of marks.
             return [new ItemColumn(ItemPart.Lead, Math.Max(0, Math.Floor((inner - FamilyShape.Icon) / 2)), FamilyShape.Icon)];
         }
 
-        ArgumentNullException.ThrowIfNull(parts);
-        inner = double.IsFinite(inner) ? Math.Max(0, inner) : 0;
-        if (even)
+        var texts = fields.Where(f => f.Field.Part != ItemPart.Lead).Select(f => (f.Field, Widest: Math.Ceiling(double.IsFinite(f.Widest) ? Math.Max(0, f.Widest) : 0))).ToList();
+        var name = texts.FindIndex(f => IsName(f.Field));
+        var kept = new HashSet<int>();
+        var widths = new double[texts.Count];
+        var used = 0.0;
+        if (name >= 0)
         {
-            return Even(parts, inner);
+            kept.Add(name);
+            widths[name] = Math.Min(room, Math.Min(texts[name].Widest, NameLeast));
+            used = widths[name];
         }
 
-        var floor = barFloor ?? BarFloor(inner);
-        var widths = new double[parts.Count];
-        var gaps = 0.0;
-        for (var i = 0; i < parts.Count; i++)
+        foreach (var at in Enumerable.Range(0, texts.Count).Where(i => i != name && texts[i].Widest > 0).OrderBy(i => importance(texts[i].Field)))
         {
-            var (part, widest) = parts[i];
-            widths[i] = part switch
+            var needs = texts[at].Widest + (kept.Count > 0 ? FamilySpace.ColumnGap : 0);
+            if (used + needs <= room)
             {
-                ItemPart.Lead => FamilyShape.Icon,
-                ItemPart.Bar => 0,
-                _ => Math.Ceiling(double.IsFinite(widest) ? Math.Max(0, widest) : 0),
-            };
+                kept.Add(at);
+                widths[at] = texts[at].Widest;
+                used += needs;
+            }
+        }
+
+        if (kept.Count == 0 && texts.Count > 0)
+        {
+            // No name, and nothing fits whole: what matters most, cut.
+            var first = Enumerable.Range(0, texts.Count).MinBy(i => importance(texts[i].Field));
+            kept.Add(first);
+            widths[first] = used = room;
+        }
+
+        // The name first grows to its longest, then every gap by the same.
+        var spare = room - used;
+        if (name >= 0)
+        {
+            var grown = kept.Count == 1 ? spare : Math.Min(spare, texts[name].Widest - widths[name]);
+            widths[name] += grown;
+            spare -= grown;
+        }
+
+        var columns = new List<ItemColumn>(kept.Count + 1);
+        if (lead)
+        {
+            columns.Add(new ItemColumn(ItemPart.Lead, 0, FamilyShape.Icon));
+        }
+
+        var order = Enumerable.Range(0, texts.Count).Where(kept.Contains).ToList();
+        var each = order.Count > 1 ? Math.Floor(spare / (order.Count - 1)) : 0;
+        var x = start;
+        for (var i = 0; i < order.Count; i++)
+        {
+            var at = order[i];
             if (i > 0)
             {
-                gaps += parts[i - 1].Part == ItemPart.Lead ? FamilySpace.GlyphGap : FamilySpace.ColumnGap;
-            }
-        }
-
-        var bar = Index(parts, ItemPart.Bar);
-        var rest = inner - gaps - widths.Sum();
-        if (bar >= 0)
-        {
-            widths[bar] = Math.Max(floor, Math.Floor(rest));
-            rest = inner - gaps - widths.Sum();
-        }
-        else if (Index(parts, ItemPart.Title) is var title and >= 0 && rest > 0)
-        {
-            widths[title] += rest;
-            rest = 0;
-        }
-
-        // The texts give way where the row cannot hold them, the widest first: every text column is held to one width, the
-        // most that lets them all fit, so a short one (a day's name) stays whole while a long one is cut.
-        if (rest < 0)
-        {
-            var texts = Enumerable.Range(0, parts.Count).Where(i => parts[i].Part is ItemPart.Title or ItemPart.Subtitle or ItemPart.Note).ToList();
-            var room = texts.Sum(i => widths[i]) + rest;
-            var cap = Cap([.. texts.Select(i => widths[i])], Math.Max(0, room));
-            foreach (var i in texts)
-            {
-                widths[i] = Math.Floor(Math.Min(widths[i], cap));
-            }
-        }
-
-        var columns = new List<ItemColumn>(parts.Count);
-        var x = 0.0;
-        for (var i = 0; i < parts.Count; i++)
-        {
-            if (i > 0)
-            {
-                x += parts[i - 1].Part == ItemPart.Lead ? FamilySpace.GlyphGap : FamilySpace.ColumnGap;
+                x += FamilySpace.ColumnGap + each;
             }
 
-            columns.Add(new ItemColumn(parts[i].Part, x, widths[i]));
-            x += widths[i];
+            // What the shares round off goes before the last column, so it ends on the row's end.
+            x = i > 0 && i == order.Count - 1 ? inner - widths[at] : x;
+            columns.Add(new ItemColumn(texts[at].Field.Part, x, widths[at], texts[at].Field.Cell));
+            x += widths[at];
         }
 
         return columns;
     }
 
-    /// <summary>[S-20795] The least of a text column worth drawing, as a row's name (<see cref="RowNarrow.NameLeast"/>).</summary>
-    private const double TextLeast = RowNarrow.NameLeast;
-
-    /// <summary>[S-20795] A short title (a day's name) is whole before a bar or a second text stands beside it.</summary>
-    private const double TitleLeast = 6 * FamilySpace.S3;
+    /// <summary>Whether <paramref name="field"/> is the item's name.</summary>
+    public static bool IsName(ItemField field) => field is { Part: ItemPart.Title, Cell: < 0 };
 
     /// <summary>
-    /// [S-20795] The columns a row <paramref name="inner"/> wide keeps, each at least worth reading: the note leaves first, then the
-    /// bar, then the second text, then the end; the lead, or without one the title, is the last. Every row keeps the same.
+    /// [S-21606] What a kind that names no fields of its own can say, in the order it matters: its name, its end with the bar, its subtitle, its note.
     /// </summary>
-    public static IReadOnlyList<(ItemPart Part, double Widest)> Kept(IReadOnlyList<(ItemPart Part, double Widest)> parts, double inner, bool even = false)
-    {
-        ArgumentNullException.ThrowIfNull(parts);
-        var kept = parts.ToList();
-        var lead = parts.Any(p => p.Part == ItemPart.Lead);
-        ItemPart[] order = [ItemPart.Note, ItemPart.Bar, ItemPart.Subtitle, ItemPart.End, .. lead ? (ItemPart[])[ItemPart.Title] : []];
-        foreach (var part in order)
-        {
-            if (Holds(kept, inner, even))
-            {
-                break;
-            }
-
-            if (kept.Count > 1)
-            {
-                kept.RemoveAll(p => p.Part == part);
-            }
-        }
-
-        return kept;
-    }
-
-    /// <summary>
-    /// [S-20795] The kept columns laid. Even columns that would lose the end give way to fitted ones while those hold the name and
-    /// the end: a device's charge stands beside its name before the columns are alike.
-    /// </summary>
-    public static IReadOnlyList<ItemColumn> Fit(IReadOnlyList<(ItemPart Part, double Widest)> parts, double inner, bool even = false)
-    {
-        var kept = Kept(parts, inner, even);
-        if (even && !kept.Any(p => p.Part == ItemPart.End) && parts.Any(p => p.Part == ItemPart.End))
-        {
-            var pair = parts.Where(p => p.Part is ItemPart.Lead or ItemPart.Title or ItemPart.End).ToList();
-            if (Holds(pair, inner, even: false))
-            {
-                return Columns(pair, inner);
-            }
-        }
-
-        return Columns(kept, inner, even: even);
-    }
-
-    private static bool Holds(List<(ItemPart Part, double Widest)> parts, double inner, bool even)
-    {
-        var gaps = 0.0;
-        for (var i = 1; i < parts.Count; i++)
-        {
-            gaps += parts[i - 1].Part == ItemPart.Lead ? FamilySpace.GlyphGap : FamilySpace.ColumnGap;
-        }
-
-        var beside = parts.Any(p => p.Part is ItemPart.Bar or ItemPart.Subtitle or ItemPart.Note);
-        double Least((ItemPart Part, double Widest) p) => p.Part switch
-        {
-            ItemPart.Lead => FamilyShape.Icon,
-            ItemPart.Bar => BarFloor(inner),
-            ItemPart.Title => Math.Min(beside ? TitleLeast : TextLeast, Math.Ceiling(p.Widest)),
-            ItemPart.End => Math.Ceiling(p.Widest),
-            _ => Math.Min(TextLeast, Math.Ceiling(p.Widest)),
-        };
-        var room = inner - gaps + LayoutMath.Tolerance;
-        var shared = parts.Where(p => p.Part != ItemPart.Lead).ToList();
-        return even && shared.Count > 0
-            ? (room - ((parts.Count - shared.Count) * FamilyShape.Icon)) / shared.Count >= shared.Max(Least)
-            : parts.Sum(Least) <= room;
-    }
-
-    /// <summary>
-    /// [S-17181] Even columns: the lead its glyph's 16, every other column one share of what the row leaves after the lead and
-    /// the gaps (whole DIPs), the last running to the row's end so the end stands on it.
-    /// </summary>
-    private static IReadOnlyList<ItemColumn> Even(IReadOnlyList<(ItemPart Part, double Widest)> parts, double inner)
-    {
-        var gaps = 0.0;
-        for (var i = 1; i < parts.Count; i++)
-        {
-            gaps += parts[i - 1].Part == ItemPart.Lead ? FamilySpace.GlyphGap : FamilySpace.ColumnGap;
-        }
-
-        var leads = parts.Count(p => p.Part == ItemPart.Lead);
-        var shared = parts.Count - leads;
-        var each = shared > 0 ? Math.Floor(Math.Max(0, inner - gaps - (leads * FamilyShape.Icon)) / shared) : 0;
-        var columns = new List<ItemColumn>(parts.Count);
-        var x = 0.0;
-        for (var i = 0; i < parts.Count; i++)
-        {
-            if (i > 0)
-            {
-                x += parts[i - 1].Part == ItemPart.Lead ? FamilySpace.GlyphGap : FamilySpace.ColumnGap;
-            }
-
-            var width = parts[i].Part == ItemPart.Lead ? FamilyShape.Icon : i == parts.Count - 1 ? Math.Max(0, inner - x) : each;
-            columns.Add(new ItemColumn(parts[i].Part, x, width));
-            x += width;
-        }
-
-        return columns;
-    }
+    public static IReadOnlyList<ItemField> Fields { get; } =
+        [new(ItemPart.Title), new(ItemPart.End, Right: true), new(ItemPart.Subtitle), new(ItemPart.Note)];
 
     /// <summary>
     /// [S-16976] A table of a lead, the title and cells of fixed widths (a folder's details: its size, date and type, each as wide
@@ -247,37 +155,5 @@ public static class ItemTable
         }
 
         return columns;
-    }
-
-    /// <summary>The width every one of <paramref name="widths"/> is held to so that together they take <paramref name="room"/>.</summary>
-    private static double Cap(IReadOnlyList<double> widths, double room)
-    {
-        var sorted = widths.OrderBy(w => w).ToList();
-        var left = room;
-        for (var i = 0; i < sorted.Count; i++)
-        {
-            var share = left / (sorted.Count - i);
-            if (sorted[i] > share)
-            {
-                return share;
-            }
-
-            left -= sorted[i];
-        }
-
-        return double.MaxValue;
-    }
-
-    private static int Index(IReadOnlyList<(ItemPart Part, double Widest)> parts, ItemPart part)
-    {
-        for (var i = 0; i < parts.Count; i++)
-        {
-            if (parts[i].Part == part)
-            {
-                return i;
-            }
-        }
-
-        return -1;
     }
 }

@@ -1,0 +1,457 @@
+using Themia.Core.Localization;
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>[S-21591]..[S-21607] The one list item: where each of its parts stands, at every size and width.</summary>
+public sealed class ListItemTests
+{
+    private static readonly ItemGrid Grid = ItemGrid.Default();
+
+    /// <summary>Half a letter's size each, a strong one a little more: what matters is the rule, not the font.</summary>
+    private static readonly ItemMeasure Measure = new(
+        (text, step) => Math.Ceiling(text.Length * step.FontSize * (step.SemiBold ? 0.54 : 0.5)),
+        step => step.LineHeight * 0.75);
+
+    private static readonly ItemDensity[] Sizes = [ItemDensity.Compact, ItemDensity.Dense, ItemDensity.Regular];
+
+    private static double Height(ItemDensity density) => ItemLayout.RowNatural(density) is var h && density == ItemDensity.Compact ? 30 : h;
+
+    private static ItemRowLay Lay(Item item, ItemDensity density, double width, double mark = 0, IReadOnlyCollection<ItemPart>? hidden = null)
+        => ItemRows.Lay(item, item.Lines ?? ItemLines.Of(item, density, hidden ?? []), density, width, Height(density), Measure, hidden, mark);
+
+    private static ItemLine Two(string left, string right) => new(new ItemFact(left), new ItemFact(right));
+
+    /// <summary>One of each: a person, a drive with a bar, a program with a reading, a mail, a meeting with its button, a file, a plain name.</summary>
+    private static IEnumerable<(string Name, Func<ItemDensity, Item> Item)> Kinds()
+    {
+        yield return ("person", d => new Item("p", "Katherine Johnson-Whitfield", new ItemLead("", Monogram: "KJ"), End: ItemEnd.Text("+1 555 010 9988"))
+        {
+            Lines = new ItemLines { Lead = ItemLeadKind.Person, Also = new ItemFact("Northwind Traders"), Second = Two("Head of Design · Northwind Traders", "katherine@northwind.example"), Third = Two("katherine@northwind.example", "Dec 25") },
+        });
+        yield return ("drive", d => new Item("d", "Windows (C:)", new ItemLead("", Key: "c"), "512 GB free of 931 GB", ItemEnd.Reading("45", "%"), new ItemBar(0.45))
+        {
+            Lines = new ItemLines { Lead = ItemLeadKind.Picture, LineBar = 48, Second = new ItemLine(new ItemFact("419 GB free")), Third = Two("419 GB free of 931 GB", "NTFS") },
+        });
+        yield return ("program", d => new Item("a", "Visual Studio Code", new ItemLead("", Key: "code"), "12 processes", ItemEnd.Reading("12.4", "%"))
+        {
+            Lines = ItemLines.Of(new Item("a", "Visual Studio Code", Subtitle: "12 processes"), d, []) with { Lead = ItemLeadKind.Picture, KeepsLead = true },
+        });
+        yield return ("mail", d => new Item("m", "Ada Lovelace", new ItemLead("", Monogram: "AL"), End: ItemEnd.Text("4m"), Strong: true)
+        {
+            Lines = new ItemLines { Lead = ItemLeadKind.Person, Also = new ItemFact("The engine is ready to be looked at this week"), AlsoCuts = true, Second = new ItemLine(new ItemFact("The engine is ready")) { After = new ItemFact("Hello Charles, I have finished the notes you asked for") }, Third = new ItemLine(new ItemFact("Hello Charles, I have finished the notes")), EndLast = true },
+        });
+        yield return ("meeting", d => new Item("e", "Design review", null, "10:00 to 10:45 · Room 4", ItemEnd.Action("Join")));
+        yield return ("news", d => new Item("n", "A headline that is a good deal longer than one line of a card of this width can ever hold", null, "The Paper", ItemEnd.Text("3h"))
+        {
+            Lines = new ItemLines { Sentence = true, EndLast = true, Second = new ItemLine(new ItemFact("The Paper")), Third = new ItemLine(new ItemFact("The Paper")) },
+        });
+        yield return ("name", d => new Item("x", "Paper"));
+    }
+
+    private static IEnumerable<(string Name, ItemDensity Density, double Width, Item Item)> Every()
+        => from kind in Kinds()
+           from density in Sizes
+           from width in Enumerable.Range(0, 79).Select(i => 20.0 + (i * 10)).Concat([159, 239, 399, 599, 719])
+           select (kind.Name, density, width, kind.Item(density));
+
+    [Fact]
+    public void S21594_every_part_stands_on_whole_dips_inside_the_item_over_nothing_else_at_every_size_from_20_to_800()
+    {
+        foreach (var (name, density, width, item) in Every())
+        {
+            var lay = Lay(item, density, width);
+            var at = $"{name} {density} at {width}";
+            var boxes = lay.Pieces.Select(p => (Part: p.At.ToString(), p.Box)).ToList();
+            foreach (var (part, box) in new[] { ("lead", lay.Lead), ("bar", lay.Bar), ("button", lay.Button), ("controls", lay.Controls) })
+            {
+                if (box is { } stands)
+                {
+                    boxes.Add((part, stands));
+                }
+            }
+
+            Assert.True(boxes.Count > 0, $"{at}: nothing");
+            foreach (var (part, box) in boxes)
+            {
+                Assert.True(box.X == Math.Round(box.X) && box.Y == Math.Round(box.Y) && box.Width == Math.Round(box.Width), $"{at}: {part} at {box}");
+                Assert.True(box.X >= 0 && box.X + box.Width <= width && box.Y >= 0 && box.Y + box.Height <= Height(density), $"{at}: {part} {box} outside");
+            }
+
+            for (var i = 0; i < boxes.Count; i++)
+            {
+                for (var j = i + 1; j < boxes.Count; j++)
+                {
+                    var (a, b) = (boxes[i].Box, boxes[j].Box);
+                    var meet = a.Width > 0 && b.Width > 0 && a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
+                    Assert.False(meet, $"{at}: {boxes[i].Part} {a} over {boxes[j].Part} {b}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21593_what_stands_at_the_right_ends_as_far_from_the_edge_as_the_first_part_stands_from_the_left()
+    {
+        // Owner, 2026-12-23: "the paddings on the sides are not equal everywhere as well so it look off".
+        foreach (var (name, density, width, item) in Every().Where(e => e.Width >= 160))
+        {
+            var lay = Lay(item, density, width);
+            var left = Math.Min(lay.Lead?.X ?? width, lay.Pieces.Min(p => p.Box.X));
+            Assert.True(left == 12, $"{name} {density} at {width}: {left} at the left");
+
+            var ends = lay.Pieces.Where(p => p.Align == InkAlign.End).Select(p => p.Box.X + p.Box.Width).ToList();
+            if (lay.Button is { } button)
+            {
+                ends = [button.X + button.Width];
+            }
+
+            Assert.All(ends, e => Assert.True(e == width - 12, $"{name} {density} at {width}: ends at {e}"));
+        }
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(1.75)]
+    public void S21594_a_right_end_never_passes_the_inset_on_a_scaled_display(double scale)
+    {
+        foreach (var (_, density, width, item) in Every().Where(e => e.Width >= 160))
+        {
+            foreach (var piece in Lay(item, density, width).Pieces.Where(p => p.Align == InkAlign.End))
+            {
+                var (x, wide) = CardPixels.On(piece.Box.X, piece.Box.Width, scale, fromEnd: true);
+                Assert.True(x + wide <= width - 12 + 1e-6, $"{density} at {width}: ends at {x + wide}");
+                Assert.True(x + wide > width - 12 - (1 / scale) - 1e-6);
+                Assert.True(wide >= piece.Box.Width - 1e-6);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(ItemLeadKind.None, 12, 12, 12)]
+    [InlineData(ItemLeadKind.Mark, 36, 36, 36)]
+    [InlineData(ItemLeadKind.Picture, 36, 36, 52)]
+    [InlineData(ItemLeadKind.Person, 12, 52, 52)]
+    public void S21591_the_text_starts_at_one_place_for_each_class_of_lead(ItemLeadKind kind, double compact, double dense, double regular)
+    {
+        double[] starts = [compact, dense, regular];
+        foreach (var (density, start) in Sizes.Zip(starts))
+        {
+            // Also where the item's own lead is missing.
+            foreach (var lead in new[] { new ItemLead(""), null })
+            {
+                var lay = Lay(new Item("a", "Name", lead) { Lines = new ItemLines { Lead = kind } }, density, 300);
+                Assert.Equal(start, lay.TextStart);
+                Assert.Equal(start, lay[ItemPieceAt.Name]!.Box.X);
+            }
+
+            Assert.Equal(12, Lay(new Item("a", "Name", new ItemLead("")) { Lines = new ItemLines { Lead = kind } }, density, 300, hidden: [ItemPart.Lead]).TextStart);
+        }
+
+        // Never more than 32: "the icon is basically the thing that scales the most, which i dont like".
+        Assert.All(Sizes, d => Assert.True(ItemLeads.Side(kind, d) <= 32));
+    }
+
+    [Fact]
+    public void S21591_pictures_lead_a_list_only_where_one_of_its_items_has_one()
+    {
+        // Owner, 2026-12-23: "icons should not just be used as fillers": a column of one placeholder glyph is no lead.
+        var with = new Item("a", "Code", new ItemLead("", Key: "code")) { Lines = new ItemLines { Lead = ItemLeadKind.Picture } };
+        var without = new Item("b", "svchost", new ItemLead("")) { Lines = new ItemLines { Lead = ItemLeadKind.Picture } };
+        Assert.Equal(ItemLeadKind.None, ItemLeads.OfList([without, without]));
+        Assert.Equal(ItemLeadKind.Picture, ItemLeads.OfList([without, with, without]));
+        Assert.Equal(ItemLeadKind.Picture, ItemLeads.OfList([with, with]));
+
+        // Marks and people say something by themselves.
+        var ring = new Item("c", "Task", new ItemLead("")) { Lines = new ItemLines { Lead = ItemLeadKind.Mark } };
+        var person = new Item("d", "Ada", new ItemLead("", Monogram: "AL"));
+        Assert.Equal(ItemLeadKind.Mark, ItemLeads.OfList([ring, ring]));
+        Assert.Equal(ItemLeadKind.Person, ItemLeads.OfList([person, ring]));
+        Assert.Equal(ItemLeadKind.None, ItemLeads.OfList([]));
+        Assert.Equal(ItemLeadKind.None, ItemLeads.OfList([new Item("e", "Text")]));
+    }
+
+    [Fact]
+    public void S21592_an_items_height_is_its_sizes_whatever_it_says()
+    {
+        foreach (var shape in new[] { ItemShape.Device, ItemShape.Of([ItemPart.Title], []), ItemShape.Of([ItemPart.Title, ItemPart.End], [], action: true) })
+        {
+            Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, shape, ItemCells.Base, Grid).Height);
+            Assert.Equal(40, ItemLayout.Size(ItemStyle.DenseList, shape, ItemCells.Base, Grid).Height);
+            Assert.Equal(60, ItemLayout.Size(ItemStyle.List, shape, ItemCells.Base, Grid).Height);
+        }
+    }
+
+    [Fact]
+    public void S21592_the_lines_are_one_stack_in_the_middle()
+    {
+        // A name alone stands in the middle, two lines 2 from the top of 40, three lines 4 from the top of 60.
+        var name = new Item("a", "Name") { Lines = new ItemLines() };
+        Assert.Equal(new[] { 5.0, 10, 20 }, Sizes.Select(d => Lay(name, d, 300)[ItemPieceAt.Name]!.Box.Y));
+        var two = Lay(name with { Lines = new ItemLines { Second = Two("a", "b") } }, ItemDensity.Dense, 300);
+        Assert.Equal((2.0, 22.0), (two[ItemPieceAt.Name]!.Box.Y, two[ItemPieceAt.Second]!.Box.Y));
+        var three = Lay(name with { Lines = new ItemLines { Second = Two("a", "b"), Third = Two("c", "d") } }, ItemDensity.Regular, 300);
+        Assert.Equal((4.0, 24.0, 40.0), (three[ItemPieceAt.Name]!.Box.Y, three[ItemPieceAt.Second]!.Box.Y, three[ItemPieceAt.Third]!.Box.Y));
+
+        // A bar between the name and its fact, 4 high.
+        var bar = Lay(Kinds().First(k => k.Name == "drive").Item(ItemDensity.Regular), ItemDensity.Regular, 300);
+        Assert.Equal((4.0, 30.0, 4.0, 40.0), (bar[ItemPieceAt.Name]!.Box.Y, bar.Bar!.Value.Y, bar.Bar.Value.Height, bar[ItemPieceAt.Third]!.Box.Y));
+        Assert.Equal((52.0, 288.0), (bar.Bar.Value.X, bar.Bar.Value.X + bar.Bar.Value.Width));
+    }
+
+    [Fact]
+    public void S21592_the_fact_behind_a_name_and_a_lines_left_stand_whole_or_not_at_all()
+    {
+        foreach (var width in Enumerable.Range(160, 440))
+        {
+            var person = Lay(Kinds().First().Item(ItemDensity.Compact), ItemDensity.Compact, width);
+            if (person[ItemPieceAt.Also] is { } also)
+            {
+                Assert.True(also.Box.Width >= Measure.Of(also.Words, also.Step), $"cut at {width}");
+            }
+
+            // A text may be cut, but not to a stump.
+            var mail = Lay(Kinds().First(k => k.Name == "mail").Item(ItemDensity.Compact), ItemDensity.Compact, width);
+            Assert.True(mail[ItemPieceAt.Also] is not { } text || text.Box.Width >= Math.Min(ItemRows.TextLeast, Measure.Of(text.Words, text.Step)), $"a stump at {width}");
+        }
+    }
+
+    [Fact]
+    public void S21593_the_longest_wording_that_fits_stands_and_the_right_part_is_never_cut()
+    {
+        var item = new Item("a", "Ada") { Lines = new ItemLines { Second = new ItemLine([new ItemFact("Head of Design · Northwind"), new ItemFact("Northwind"), new ItemFact("Design")], new ItemFact("ada@example.org")) { Whole = true } } };
+        string? Left(double width) => Lay(item, ItemDensity.Dense, width)[ItemPieceAt.Second]?.Words.Text;
+        Assert.Equal("Head of Design · Northwind", Left(320));
+        Assert.Equal("Northwind", Left(240));
+        foreach (var width in Enumerable.Range(240, 200))
+        {
+            var right = Lay(item, ItemDensity.Dense, width)[ItemPieceAt.SecondEnd]!;
+            Assert.Equal(Measure.Of(right.Words, right.Step), right.Box.Width);
+        }
+    }
+
+    [Fact]
+    public void S21596_under_240_the_lead_leaves_and_the_end_moves_to_the_last_line_under_160_it_goes()
+    {
+        var program = Kinds().First(k => k.Name == "drive").Item(ItemDensity.Dense);
+        var wide = Lay(program, ItemDensity.Dense, 240);
+        Assert.NotNull(wide.Lead);
+        Assert.Equal(wide[ItemPieceAt.Name]!.Box.Y, wide[ItemPieceAt.End]!.Box.Y);
+        Assert.NotNull(wide.Bar);
+
+        var narrow = Lay(program, ItemDensity.Dense, 230);
+        Assert.Null(narrow.Lead);
+        Assert.Null(narrow.Bar);
+        Assert.Equal((12.0, 22.0), (narrow.TextStart, narrow[ItemPieceAt.End]!.Box.Y));
+        Assert.Equal(FamilyType.Caption, narrow[ItemPieceAt.End]!.Step);
+
+        Assert.Null(Lay(program, ItemDensity.Dense, 150)[ItemPieceAt.End]);
+
+        // A ring, a file's and a program's icon stay, at 16.
+        var file = Kinds().First(k => k.Name == "program").Item(ItemDensity.Regular);
+        Assert.Equal(16, Lay(file, ItemDensity.Regular, 230).Lead!.Value.Width);
+        Assert.Null(Lay(file, ItemDensity.Regular, 150).Lead);
+    }
+
+    [Fact]
+    public void S21595_the_bar_on_a_dense_items_second_line_is_60_and_from_400_120()
+    {
+        var drive = Kinds().First(k => k.Name == "drive").Item(ItemDensity.Dense);
+        var bar = Lay(drive, ItemDensity.Dense, 399).Bar!.Value;
+        Assert.Equal((60.0, 4.0, 28.0, 387.0), (bar.Width, bar.Height, bar.Y, bar.X + bar.Width));
+        Assert.Equal(120, Lay(drive, ItemDensity.Dense, 400).Bar!.Value.Width);
+        Assert.Equal(48, Lay(drive, ItemDensity.Compact, 300).Bar!.Value.Width);
+    }
+
+    [Fact]
+    public void S21597_a_button_stands_at_the_right_in_the_middle_and_the_lines_end_before_it()
+    {
+        foreach (var density in Sizes)
+        {
+            var lay = Lay(new Item("e", "Design review with a name that is much too long for it", null, "10:00 to 10:45 · Room 4 · with a great many people", ItemEnd.Action("Join")), density, 300);
+            var button = lay.Button!.Value;
+            Assert.Equal((288.0, Height(density) / 2), (button.X + button.Width, button.Y + (button.Height / 2)));
+            Assert.All(lay.Pieces, p => Assert.True(p.Box.X + p.Box.Width <= button.X - 12));
+        }
+    }
+
+    [Theory]
+    [InlineData(300, 1)]
+    [InlineData(599, 1)]
+    [InlineData(600, 2)]
+    [InlineData(899, 2)]
+    [InlineData(900, 3)]
+    [InlineData(1200, 4)]
+    public void S21600_short_items_stand_in_equal_columns_from_600_across_then_down_one_line_a_scroll_step(double width, int columns)
+    {
+        Assert.Equal(columns, ItemLayout.Columns(width));
+        Assert.Equal(1, ItemLayout.Columns(width, ItemFlow.One));
+        var lay = ItemLayout.Lay(ItemStyle.DenseList, 20, width, 100, WidgetGround.Card, ItemShape.Device, ItemCells.Base, Grid);
+        Assert.Equal(columns, lay.Columns);
+
+        // Equal shares, every edge on a pixel.
+        double Edge(int i) => Math.Round(width * i / columns, MidpointRounding.AwayFromZero);
+        Assert.All(lay.Boxes, b => Assert.Equal((Edge(b.Index % columns), Edge((b.Index % columns) + 1), 40.0, b.Index / columns * 40.0), (b.X, b.X + b.Width, b.Height, b.Y)));
+
+        // One step on: the first line gone, not one item.
+        var on = ItemLayout.Lay(ItemStyle.DenseList, 20, width, 100, WidgetGround.Card, ItemShape.Device, ItemCells.Base, Grid, first: 1);
+        Assert.Equal(columns, on.Boxes[0].Index);
+
+        // How many there are never counts: one item stands in the first column.
+        var one = ItemLayout.Lay(ItemStyle.DenseList, 1, width, 100, WidgetGround.Card, ItemShape.Device, ItemCells.Base, Grid);
+        Assert.Equal(Edge(1), Assert.Single(one.Boxes).Width);
+    }
+
+    [Fact]
+    public void S21602_days_run_down_each_column_the_same_whole_number_in_each()
+    {
+        var shape = ItemShape.Device with { Flow = ItemFlow.Down };
+        var lay = ItemLayout.Lay(ItemStyle.List, 9, 600, 250, WidgetGround.Card, shape, ItemCells.Base, Grid);
+        Assert.Equal(8, lay.Boxes.Count);
+        Assert.Equal(new[] { 0.0, 0, 0, 0, 300, 300, 300, 300 }, lay.Boxes.Select(b => b.X));
+        Assert.Equal(new[] { 0.0, 60, 120, 180, 0, 60, 120, 180 }, lay.Boxes.Select(b => b.Y));
+        Assert.Equal(0, lay.LastFirst);
+    }
+
+    [Fact]
+    public void S21601_a_sentence_item_gives_its_name_a_column_from_600_at_the_same_height()
+    {
+        var mail = Kinds().First(k => k.Name == "mail").Item(ItemDensity.Dense);
+        mail = mail with { Lines = mail.Lines! with { Wide = new ItemWide(new ItemFact("The engine is ready"), new ItemFact("Work"), new ItemFact("Hello Charles")) } };
+        Assert.Null(Lay(mail, ItemDensity.Dense, 590)[ItemPieceAt.Text]);
+        var wide = Lay(mail, ItemDensity.Dense, 600);
+        Assert.Equal((52.0, 160.0, 228.0), (wide[ItemPieceAt.Name]!.Box.X, wide[ItemPieceAt.Name]!.Box.Width, wide[ItemPieceAt.Text]!.Box.X));
+        Assert.Equal((200.0, 268.0), (Lay(mail, ItemDensity.Dense, 720)[ItemPieceAt.Name]!.Box.Width, Lay(mail, ItemDensity.Dense, 720)[ItemPieceAt.Text]!.Box.X));
+        Assert.Equal(588, wide[ItemPieceAt.End]!.Box.X + wide[ItemPieceAt.End]!.Box.Width);
+    }
+
+    [Theory]
+    [InlineData(240 + 79, 0)]
+    [InlineData(240 + 80, 80)]
+    [InlineData(240 + 130, 130)]
+    [InlineData(240 + 400, 170)]
+    [InlineData(230, 0)]
+    public void S21605_a_graph_stands_under_a_list_with_80_left_under_its_last_whole_item(double height, double room)
+    {
+        ItemLay Of(double width) => ItemLayout.Lay(ItemStyle.List, 4, width, height, WidgetGround.Card, ItemShape.Device, ItemCells.Base, Grid);
+        Assert.Equal(room, ItemLayout.GraphRoom(Of(300), 4, height));
+
+        // Never in columns, in another list type or under nothing.
+        Assert.Equal(0, ItemLayout.GraphRoom(Of(600), 4, height));
+        Assert.Equal(0, ItemLayout.GraphRoom(ItemLayout.Lay(ItemStyle.Table, 4, 300, height, WidgetGround.Card, ItemShape.Device, ItemCells.Base, Grid), 4, height));
+        Assert.Equal(0, ItemLayout.GraphRoom(Of(300), 0, height));
+    }
+
+    [Fact]
+    public void S21606_a_tables_columns_stand_whole_in_the_kinds_order_of_importance_the_spare_shared_between_them()
+    {
+        (ItemField Field, double Widest)[] fields =
+        [
+            (new(ItemPart.Title), 130), (new(ItemPart.End, Right: true), 90), (new(ItemPart.Note), 170), (new(ItemPart.Subtitle), 80),
+        ];
+        int Rank(ItemField f) => Array.FindIndex(fields, x => x.Field == f);
+        IReadOnlyList<ItemColumn> At(double inner) => ItemTable.Choose(fields, Rank, inner, lead: false);
+
+        // 300: the name, the phone, and the company, whose turn comes after the mail that is too wide.
+        Assert.Equal(new[] { ItemPart.Title, ItemPart.End }, At(230).Select(c => c.Part));
+        Assert.Equal(new[] { ItemPart.Title, ItemPart.End, ItemPart.Subtitle }, At(330).Select(c => c.Part));
+        Assert.Equal(new[] { ItemPart.Title, ItemPart.End, ItemPart.Note, ItemPart.Subtitle }, At(520).Select(c => c.Part));
+
+        foreach (var inner in Enumerable.Range(60, 700))
+        {
+            var columns = At(inner);
+            Assert.Equal(0, columns[0].X);
+            Assert.True(columns.Count == 1 || columns[^1].Right == inner, $"ends at {columns[^1].Right} of {inner}");
+            foreach (var (before, after) in columns.Zip(columns.Skip(1)))
+            {
+                Assert.True(after.X - before.Right >= 12, $"at {inner}: {after.X - before.Right} between two columns");
+            }
+
+            // Only the first is ever cut.
+            Assert.All(columns.Skip(1), c => Assert.Equal(fields.First(f => f.Field.Part == c.Part).Widest, c.Width));
+        }
+
+        // What nobody has something to say in is no column.
+        Assert.DoesNotContain(ItemTable.Choose([.. fields.Take(3), (new(ItemPart.Subtitle), 0)], Rank, 700, false), c => c.Part == ItemPart.Subtitle);
+    }
+
+    [Theory]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Below)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Below)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Beside)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Beside)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Beside)]
+    public void S21604_a_cells_parts_stand_inside_it_the_picture_never_over_48(DesktopIconSize size, DesktopIconLayout layout)
+    {
+        foreach (var value in new[] { false, true })
+        {
+            var cell = ItemCells.Icons(size, layout, value).Icon!;
+            var (width, height) = ItemLayout.Size(ItemStyle.Grid, ItemShape.Device, ItemCells.Icons(size, layout, value), Grid);
+            var item = new Item("a", "A name of several words", new ItemLead("", Key: "a"), "Head of Design", ItemEnd.Reading("45", "%"), new ItemBar(0.45), "ada@example.org")
+            {
+                Facts = [new ItemFact("Head of Design"), new ItemFact("Northwind"), new ItemFact("+1 555 0100"), new ItemFact("ada@example.org")],
+            };
+            var lay = ItemRows.Cell(item, cell, width, height, Measure);
+            Assert.True(lay.Lead!.Value.Width <= 48);
+            var foot = 0.0;
+            foreach (var piece in lay.Pieces)
+            {
+                Assert.True(piece.Box.X >= 4 && piece.Box.X + piece.Box.Width <= width - 4 && piece.Box.Y >= foot && piece.Box.Y + piece.Box.Height <= height, $"{size} {layout}: {piece.At} {piece.Box} in {width} x {height}");
+                foot = piece.Box.Y + piece.Box.Height;
+            }
+
+            Assert.Equal(value, lay[ItemPieceAt.End] is not null);
+        }
+    }
+
+    [Fact]
+    public void S21607_a_size_or_a_list_type_a_kind_no_longer_offers_draws_the_nearest_and_stays_stored()
+    {
+        Assert.Equal(ItemDensity.Compact, ItemDensities.Nearest([ItemDensity.Compact, ItemDensity.Regular], ItemDensity.Dense));
+        Assert.Equal(ItemDensity.Dense, ItemDensities.Nearest([ItemDensity.Compact, ItemDensity.Dense], ItemDensity.Regular));
+        Assert.Equal(ItemDensity.Regular, ItemDensities.Nearest([ItemDensity.Regular, ItemDensity.Compact], ItemDensity.Dense));
+        Assert.All(Sizes, d => Assert.Equal(d, ItemDensities.Nearest(ItemDensities.All, d)));
+        Assert.Equal(ItemStyle.Grid, ListLayouts.Nearest(Offers(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table), ItemStyle.RowList));
+        Assert.Equal(ItemStyle.List, ListLayouts.Nearest(Offers(ItemStyle.List, ItemStyle.Table), ItemStyle.RowList));
+        Assert.Equal(ItemStyle.List, ListLayouts.Nearest(Offers(ItemStyle.List, ItemStyle.Table), ItemStyle.Grid));
+
+        static StyleOption[] Offers(params ItemStyle[] kinds) => [.. kinds.Select(k => new StyleOption((int)k, $"{k}", default, 0))];
+    }
+
+    [Fact]
+    public void S21603_a_title_bars_phrase_stands_whole_or_not_at_all_and_leaves_before_the_title_is_cut()
+    {
+        Assert.True(HeadForms.Phrase(200, 100, 0, 80, follows: true));
+        Assert.False(HeadForms.Phrase(199, 100, 0, 80, follows: true));
+        Assert.True(HeadForms.Phrase(192, 100, 0, 80, follows: false));
+        Assert.False(HeadForms.Phrase(200, 100, 0, 0, follows: false));
+
+        // A block over the list: only where an item still stands whole under it.
+        Assert.Equal(56, HeadLayout.Block(116, 56, 60));
+        Assert.Equal(0, HeadLayout.Block(115, 56, 60));
+    }
+
+    [Fact]
+    public void S21593_an_age_a_share_and_a_length_of_time_are_worded_by_the_apps_one_formatter()
+    {
+        var now = new DateTimeOffset(2026, 12, 23, 18, 0, 0, TimeSpan.Zero);
+        foreach (var locale in new[] { Locale.En, Locale.De })
+        {
+            Assert.Equal(KitText.Compact(locale, now.AddMinutes(-4), now), ItemEnd.Age(locale, now.AddMinutes(-4), now).Value);
+            Assert.Equal(Formatting.Duration(locale, TimeSpan.FromMinutes(260)), ItemEnd.Length(locale, TimeSpan.FromMinutes(260)).Value);
+            Assert.Equal(Letters(Formatting.Percent(locale, 0.45)), Letters(ItemRows.EndFact(ItemEnd.Percent(locale, 0.45))!.Text));
+        }
+
+        static string Letters(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
+    }
+}

@@ -63,7 +63,7 @@ public static class KitMenuLines
     /// <summary>
     /// [S-17330] [S-17470] A list's Density, the one shared setting (owner, 2026-12-08: "One row component with two densities: Regular
     /// ... and Compact ... Each list picks a sensible default; user can switch."; and "create a dense version"): Compact, Dense or
-    /// Regular, tightest first.
+    /// Regular, tightest first, the ones the kind offers ([S-21607]).
     /// </summary>
     public static SettingsLine Density(WidgetMenuLines menu, IListDensity config)
     {
@@ -72,8 +72,15 @@ public static class KitMenuLines
         return WidgetMenuLines.Shared(SharedSettings.ListDensity, menu.Choice(
             Glyphs.Density,
             Str.Kit_Density.Text(),
-            [((int)ItemDensity.Compact, Str.Kit_DensityCompact.Text()), ((int)ItemDensity.Dense, Str.Kit_DensityDense.Text()), ((int)ItemDensity.Regular, Str.Kit_DensityRegular.Text())],
-            (int)config.Density,
+            [.. ItemDensities.All.Where(config.Densities.Contains).Select(d => ((int)d, Word(d)))],
+            (int)config.Drawn(),
             v => config.Density = Enum.IsDefined((ItemDensity)v) ? (ItemDensity)v : ItemDensity.Dense));
     }
+
+    private static string Word(ItemDensity density) => (density switch
+    {
+        ItemDensity.Compact => Str.Kit_DensityCompact,
+        ItemDensity.Dense => Str.Kit_DensityDense,
+        _ => Str.Kit_DensityRegular,
+    }).Text();
 }

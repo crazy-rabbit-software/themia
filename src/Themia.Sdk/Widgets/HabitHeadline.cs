@@ -12,7 +12,7 @@ namespace Themia.Core.Habits;
 public static class HabitHeadline
 {
     /// <summary>[S-20830] Its parts: the lead, the widget's name over the period, the count.</summary>
-    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false, Even = false };
+    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false };
 
     /// <summary>[S-20830] The widest its count gets, all of <paramref name="count"/> done: it never moves as habits are ticked.</summary>
     public static ReadoutText Widest(Locale locale, int count) => new(LocaleFormat.Integer(locale, count), Of(locale, count));

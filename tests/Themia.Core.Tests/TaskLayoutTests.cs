@@ -55,11 +55,16 @@ public sealed class TaskLayoutTests
     }
 
     [Fact]
-    public void S782_rows_fill_columns_top_to_bottom()
+    public void S782_S21600_rows_fill_columns_across_and_then_down_a_heading_over_all_of_them()
     {
-        Assert.Equal(0, KitChecks.LinesFor(0, 2));
-        Assert.Equal(7, KitChecks.LinesFor(7, 1));
-        Assert.Equal(4, KitChecks.LinesFor(7, 2));
+        Assert.Equal(0, KitChecks.Places([], 2).Lines);
+        Assert.Equal(7, KitChecks.Places(new bool[7], 1).Lines);
+        Assert.Equal(4, KitChecks.Places(new bool[7], 2).Lines);
+
+        // Two groups, three and two items: each heading starts a line of its own, the items after it from the first column.
+        var (at, lines) = KitChecks.Places([true, false, false, false, true, false, false], 2);
+        Assert.Equal(new[] { (0, 0), (1, 0), (1, 1), (2, 0), (3, 0), (4, 0), (4, 1) }, at);
+        Assert.Equal(5, lines);
         Assert.Equal(400, KitChecks.ColumnWidth(800, 2));   // rows carry their inset: no gap between columns
     }
 
@@ -90,7 +95,7 @@ public sealed class TaskLayoutTests
     {
         Assert.Equal(1, ListFade.Opacity(80, 120, 120, moreBelow: false));
         Assert.Equal(1, ListFade.Opacity(0, 40, 120, moreBelow: true));
-        var last = ListFade.Opacity(80, 120, 120, moreBelow: true);
+        var last = ListFade.Opacity(90, 130, 120, moreBelow: true);
         Assert.InRange(last, ListFade.Floor, 0.7);
         Assert.Equal(ListFade.Floor, ListFade.Opacity(120, 140, 120, moreBelow: true));
     }

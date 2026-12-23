@@ -125,10 +125,9 @@ public sealed class ForecastItemsTests
 
         // The range bar is the row base's bar part, under the figures at the day's end, every end one width (WR-21).
         var shape = ForecastItems.Shape(ForecastStyle.List, [], precipitation: true);
-        Assert.Equal((true, false, true), (shape.AtValue, shape.Under, shape.Even));
+        Assert.Equal((true, false, ItemFlow.Down), (shape.AtValue, shape.Under, shape.Flow));
 
-        // The table, the row list and the grid keep their own.
-        Assert.False(ForecastItems.Shape(ForecastStyle.Table, [], true).Even);
+        // The row list and the grid keep their own.
         Assert.True(ForecastItems.Shape(ForecastStyle.RowList, [], true).Under);
     }
 
