@@ -13590,11 +13590,12 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   not fit is the short one, else none. Tests `PressLayoutTests` walk every box from 20 to 800: whole DIPs, inside the card, nothing on another part,
   never less said in a larger one. The card is one press and nothing on it an item, so its page has no lines for items (`WidgetTraits.HasItems` is gone
   from both kinds).
-- **[S-21051]** The forms, by the table the controls share ([S-21000]): **under 30 high** the button and the name in Caption, or the button filling
-  the card in its corners; **under 60** one Body line: the glyph (its button 20), the name, the short fact at the right inset; **under 100 wide**
+- **[S-21051]** The forms, by the table the controls share ([S-21000]): **under 30 high** the button and the name in Caption, or the button alone,
+  round in its middle; **under 60** one Body line: the glyph (its button 20), the name, the short fact at the right inset; **under 100 wide**
   the only centred one: glyph (its button 28) over the name, on two lines where one does not hold it; a **tile** the glyph (its button 32) at the inset, the
-  name (Caption, semibold) from 52 and the short fact under it; **larger** the 60 high line of glyph, name and long fact, which stays at the top of
-  every larger card. Where no whole name fits a form the card takes the next smaller one.
+  name (Caption, of the same weight as on a line) from 52 and the short fact under it; **larger** the 60 high line of glyph, name and long fact, which stays at the top of
+  every larger card. Where no whole name fits a form the card takes the next smaller one. From 600 wide the line and the rows
+  stand in two halves with the two insets between them, on a transparent card too.
 - **[S-21052]** **Rows of facts** ([S-21003]) stand under the line from 60 on, or in the right half of a card from 600 wide, whole ones only, with 4
   kept over the foot. A row the long fact says already is left out where that one stands.
 - **[S-21061]** A power button too low for glyph and name says its name in the middle where it fits, else shows the glyph: a glyph alone does not

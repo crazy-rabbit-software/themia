@@ -4,11 +4,10 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
 
-/// <summary>[S-21050] The three steps a pressed card writes in.</summary>
+/// <summary>[S-21050] The two steps a pressed card writes in.</summary>
 public enum PressStep
 {
     Caption,
-    CaptionStrong,
     Body,
 }
 
@@ -64,9 +63,6 @@ public sealed record PressPlan
 {
     /// <summary>The glyph's box: the round button's, or for a bare glyph the box it is centred in.</summary>
     public GraphBox? Mark { get; init; }
-
-    /// <summary>The round button fills the whole card, in its corners.</summary>
-    public bool Fills { get; init; }
 
     public PressText? Name { get; init; }
 

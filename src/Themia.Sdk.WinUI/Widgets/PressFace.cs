@@ -40,8 +40,6 @@ internal sealed partial class PressFace : PlacedPanel
     /// <summary>[S-21053] The switch's outline while its state is not read yet.</summary>
     private const double WaitingOutline = 0.45;
 
-    private static readonly TypeStep Strong = FamilyType.Caption with { SemiBold = true };
-
     private readonly Border _disc = new();
     private readonly FontIcon _glyph = Family.Glyph(string.Empty);
     private readonly TextBlock _name = Family.Text(FamilyType.Caption);
@@ -71,8 +69,8 @@ internal sealed partial class PressFace : PlacedPanel
 
     private readonly TextRuler _ruler = new();
     private Func<double, double, PressMeasures, PressPlan>? _layout;
+    private (double Width, double Height, PressPlan Plan)? _laid;
     private PressInk _ink = new(string.Empty, ColourRole.TextPrimary);
-    private CornerRadius _corners;
 
     public PressFace()
     {
@@ -81,13 +79,6 @@ internal sealed partial class PressFace : PlacedPanel
 
         // Whichever of the two is shown first: the glyph stands on its button.
         Canvas.SetZIndex(_glyph, 1);
-    }
-
-    /// <summary>Set the card's corners, which a button that fills the card takes.</summary>
-    public void Rounded(CornerRadius corners)
-    {
-        _corners = corners;
-        Again();
     }
 
     /// <summary>[S-20055] Whether the card is Transparent: nothing keeps an inset then.</summary>
@@ -99,6 +90,7 @@ internal sealed partial class PressFace : PlacedPanel
             if (value != _rows.Bare)
             {
                 _rows.Bare = value;
+                _laid = null;
                 Again();
             }
         }
@@ -109,6 +101,7 @@ internal sealed partial class PressFace : PlacedPanel
     {
         _layout = layout;
         _ink = ink;
+        _laid = null;
         Again();
     }
 
@@ -125,52 +118,62 @@ internal sealed partial class PressFace : PlacedPanel
             return;
         }
 
-        var plan = layout(width, height, new PressMeasures(Wide, Bare));
+        // The parts are written on a new size or new words only, else placed: writing in every pass would ask for the next one.
+        var fresh = _laid is not { } laid || laid.Width != width || laid.Height != height;
+        var plan = fresh ? layout(width, height, new PressMeasures(Wide, Bare)) : _laid!.Value.Plan;
+        _laid = (width, height, plan);
+        if (fresh)
+        {
+            Write(plan);
+        }
+
         if (plan.Mark is { } mark)
         {
             if (_ink.Disc != DiscLook.None)
             {
-                Paint(mark, plan.Fills);
                 Put(_disc, mark);
             }
 
+            Put(_glyph, mark);
+        }
+
+        Put(_name, plan.Name?.Box ?? default);
+        Put(_fact, plan.Fact?.Box ?? default);
+        Put(_warning, plan.Warning ?? default);
+        Put(_ink.SwitchOn is null ? _waiting : _switch, plan.Switch ?? default);
+        Put(_rows, plan.Rows ?? default);
+        Put(_run, plan.Run ?? default);
+    }
+
+    /// <summary>What the parts say and how they are coloured.</summary>
+    private void Write(PressPlan plan)
+    {
+        if (plan.Mark is { } mark)
+        {
+            Paint(mark);
             _glyph.Glyph = _ink.Glyph;
             _glyph.Foreground = Family.Brush(_ink.GlyphRole);
-            Put(_glyph, mark);
         }
 
         Write(_name, plan.Name, _ink.Name);
         Write(_fact, plan.Fact, _ink.Fact);
-        Put(_warning, plan.Warning ?? default);
-        if (_ink.SwitchOn is { } on)
+        if (_ink.SwitchOn is { } on && _switch.IsOn != on)
         {
-            if (_switch.IsOn != on)
-            {
-                _switch.IsOn = on;
-            }
-
-            Put(_switch, plan.Switch ?? default);
-        }
-        else
-        {
-            Put(_waiting, plan.Switch ?? default);
+            _switch.IsOn = on;
         }
 
-        if (plan.Rows is { } rows)
+        if (plan.Rows is not null)
         {
             _rows.Show(plan.RowsShown);
-            Put(_rows, rows);
         }
-
-        Put(_run, plan.Run ?? default);
     }
 
-    private void Paint(GraphBox box, bool fills)
+    private void Paint(GraphBox box)
     {
         _disc.Background = _ink.Disc switch { DiscLook.On => Family.Brush(ColourRole.Accent), DiscLook.Waiting => Family.Brush(ColourRole.Subtle), _ => null };
         _disc.BorderBrush = _ink.Disc == DiscLook.Off ? Family.Brush(ColourRole.ControlStrongStroke) : null;
         _disc.BorderThickness = new Thickness(_ink.Disc == DiscLook.Off ? FamilyShape.Hairline : 0);
-        _disc.CornerRadius = fills ? _corners : Family.Round(box.Width, box.Height);
+        _disc.CornerRadius = Family.Round(box.Width, box.Height);
     }
 
     private void Write(TextBlock block, PressText? text, ColourRole role)
@@ -187,13 +190,11 @@ internal sealed partial class PressFace : PlacedPanel
         block.TextWrapping = TextWrapping.NoWrap;
         block.TextTrimming = text.Whole ? TextTrimming.None : TextTrimming.CharacterEllipsis;
         block.MaxLines = text.Lines;
-        Put(block, text.Box);
     }
 
     private static TypeStep StepOf(PressStep step) => step switch
     {
         PressStep.Body => FamilyType.Body,
-        PressStep.CaptionStrong => Strong,
         _ => FamilyType.Caption,
     };
 

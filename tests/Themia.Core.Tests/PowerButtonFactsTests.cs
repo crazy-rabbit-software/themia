@@ -39,6 +39,14 @@ public sealed class PowerButtonFactsTests
         Assert.Equal(["Battery: 78%, 3h 41m left"], Rows(PowerAction.Sleep));
         Assert.Equal("78%", Assert.Single(Card(PowerAction.Hibernate).Facts.Rows).Values[1].Text);
 
+        // The time left and the time running are the app's one wording, in any language.
+        foreach (var locale in new[] { Locale.En, Locale.De })
+        {
+            Assert.Contains(Formatting.Duration(locale, TimeSpan.FromMinutes(221)), Assert.Single(Card(PowerAction.Sleep, locale: locale).Facts.Rows).Values[0].Text);
+            Assert.Contains(LocaleFormat.Percent(locale, 78), Assert.Single(Card(PowerAction.Sleep, locale: locale).Facts.Rows).Values[1].Text);
+            Assert.Equal(CpuRules.Uptime(locale, All.Uptime!.Value), Card(PowerAction.Shutdown, locale: locale).Facts.Rows[1].Values[0].Text);
+        }
+
         // Nothing plays: the next row moves up. No battery: no row.
         Assert.Equal(["Running for: 2d 5h"], Rows(PowerAction.Shutdown, All with { Playing = [] }));
         Assert.Empty(Rows(PowerAction.Sleep, new PowerFeeds(new BatteryPower(false, null, true, false, null))));
@@ -65,6 +73,19 @@ public sealed class PowerButtonFactsTests
         var failed = Card(PowerAction.Lock, PowerLook.Failed);
         Assert.Equal(("Could not lock", "Lock", "Access denied"), (failed.Names.Name, failed.Names.Tile, failed.Facts.Short));
         Assert.False(failed.WordFirst);
+
+        // A tile says the reason in a few words, the wider card the whole of it.
+        foreach (var (failure, code, words) in new[]
+        {
+            (PowerFailure.HibernateUnavailable, 0, "Off on this PC"), (PowerFailure.NotAllowed, 0, "Not allowed"), (PowerFailure.SleepRefused, 0, "Windows refused"),
+            (PowerOutcome.Error(1300).Failure, 1300, "Not allowed"), (PowerOutcome.Error(1115).Failure, 1115, "Shutting down"),
+        })
+        {
+            var outcome = new PowerOutcome(failure, code);
+            Assert.Equal(words, PowerActionRules.ShortReason(Locale.En, outcome));
+            Assert.NotEqual(words, PowerActionRules.FailureReason(Locale.En, outcome));
+        }
+
         foreach (var locale in Enum.GetValues<Locale>())
         {
             Assert.DoesNotContain("{", PowerActionRules.FailureTitle(locale, PowerAction.Lock), StringComparison.Ordinal);

@@ -56,7 +56,7 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   state that shows it and while the card has a place for a fact. Wi-Fi: "Connected" and its own adapter's link speed, rows Link speed, Download, Upload, never
   the PC's sum; "Not connected" with no wireless adapter up. The network's name is not said: Windows gives it only with the location permission.
 - **[S-21045]** Bluetooth: how many are connected, each device once (**[S-21041]**, `BluetoothReadings.Connected`: a headset of both radios is enumerated twice), and the lowest battery; a row with its bar for each that reports one, the lowest first, in the
-  caution role under 20 %.
+  caution role under 20 %. Over a row the line says how many alone: the lowest is the first row's. Tests `QuickToggleFactsTests.S21045_`, `PressLayoutTests.S21045_`.
 - **[S-21046]** Energy saver: the charge left, "High savings", the time left. Night light: "Since 07:30", from a day on the date. Do not disturb: priority or
   alarms only. Sound: "At 62%", "Speakers muted". Microphone: whether apps hear you. Spatial sound: its format. Airplane mode, rotation lock, mono audio, color
   filters, game mode: what it does while on. One that cannot be switched says why, short on a tile.

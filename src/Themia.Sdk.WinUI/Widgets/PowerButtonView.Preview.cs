@@ -16,7 +16,7 @@ public sealed partial class PowerButtonView : IWidgetPreviewState
     [
         "sample", "hover", "pressed",
         .. PowerActionRules.NeedsArming(_action) ? ["armed"] : Array.Empty<string>(),
-        "failed",
+        "running", "failed",
         .. PowerActionRules.Available(_action, canHibernate: false) ? Array.Empty<string>() : ["unavailable"],
     ];
 
@@ -50,6 +50,17 @@ public sealed partial class PowerButtonView : IWidgetPreviewState
 
                 break;
 
+            case "running":
+                // On its way: the inert backend takes longer than a render does.
+                _button = new PowerButton(_action, new PreviewBackend(canHibernate: true, PowerOutcome.Ok, TimeSpan.FromSeconds(30)));
+                if (PowerActionRules.NeedsArming(_action))
+                {
+                    await _button.PressAsync(now).ConfigureAwait(true);
+                }
+
+                _ = _button.PressAsync(now + TimeSpan.FromSeconds(1));
+                break;
+
             case "failed":
                 // [S-15756] A failure this action can have: a suspend refused for sleep and hibernate, the privilege denied
                 // by policy for the session's ends, access denied for the rest (restart's had read "Windows refused to sleep").
@@ -79,11 +90,15 @@ public sealed partial class PowerButtonView : IWidgetPreviewState
     }
 
     /// <summary>A backend that answers what the preview asks for and touches nothing.</summary>
-    private sealed class PreviewBackend(bool canHibernate, PowerOutcome outcome) : IPowerBackend
+    private sealed class PreviewBackend(bool canHibernate, PowerOutcome outcome, TimeSpan takes = default) : IPowerBackend
     {
         public bool CanHibernate => canHibernate;
 
-        public PowerOutcome Run(PowerAction action) => outcome;
+        public PowerOutcome Run(PowerAction action)
+        {
+            Thread.Sleep(takes);
+            return outcome;
+        }
     }
 }
 #endif

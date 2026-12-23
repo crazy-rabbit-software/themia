@@ -45,8 +45,8 @@ public static class PressLayout
         => CardForms.For(width, height, BlockReach.Tile) is CardForm.Head or CardForm.Halves && Fit(1, width, height) > 0;
 
     /// <summary>
-    /// Too low for a line: the button at the left edge and the name in Caption, or, where that does not fit, the button filling the
-    /// card. A power button at rest says its name in the middle where it fits, else shows its glyph.
+    /// Too low for a line: the button at the left edge and the name in Caption, or, where that does not fit, the button alone
+    /// in the middle. A power button at rest says its name in the middle where it fits, else shows its glyph.
     /// </summary>
     private static PressPlan Low(PressCard card, double width, double height, PressMeasures m)
     {
@@ -76,8 +76,13 @@ public static class PressLayout
             };
         }
 
-        // [S-21065] Armed, a bare glyph leaves the running line under it free.
-        return new PressPlan { Mark = new GraphBox(0, 0, width, card.Runs && height < CardForms.Row ? height - 3 : height), Fills = card.Disc };
+        // The round button stays round at every size, in the middle; [S-21065] armed, a bare glyph leaves the running line under it free.
+        return new PressPlan
+        {
+            Mark = card.Disc
+                ? new GraphBox(Math.Floor((width - LowDisc) / 2), side, LowDisc, LowDisc)
+                : new GraphBox(0, 0, width, card.Runs && height < CardForms.Row ? height - 3 : height),
+        };
     }
 
     /// <summary>Lower than a small card's form, the name too long for a line beside the button: under it where both have the room.</summary>
@@ -162,13 +167,13 @@ public static class PressLayout
         var (inset, room) = (m.Inset, width - (2 * m.Inset));
         var names = card.Names;
         var whole = names.Tile ?? names.Name;
-        var name = m.First(PressStep.CaptionStrong, room, whole, names.Small);
+        var name = m.First(PressStep.Caption, room, whole, names.Small);
         var fact = names.TileFact ?? card.Facts.Short;
         var y = inset + TileName;
         return new PressPlan
         {
             Mark = Head(card, inset, inset),
-            Name = new PressText(name ?? whole, PressStep.CaptionStrong, new GraphBox(inset, y, room, PressMeasures.Caption), Whole: name is not null),
+            Name = new PressText(name ?? whole, PressStep.Caption, new GraphBox(inset, y, room, PressMeasures.Caption), Whole: name is not null),
             Fact = Under(fact, inset, y + PressMeasures.Caption, room, height - FamilySpace.S1, m),
         };
     }
@@ -185,7 +190,7 @@ public static class PressLayout
     /// <summary>The 60 high line and its rows, under it or in the right half; null where no name fits it whole and the card is still narrow.</summary>
     private static PressPlan? Wide(PressCard card, double width, double height, PressMeasures m)
     {
-        var half = width >= CardForms.Wide && card.Facts.Rows.Count > 0 ? CardForms.Halves(width, height).Left.Width : width;
+        var half = width >= CardForms.Wide && card.Facts.Rows.Count > 0 ? CardForms.Halves(width, height, m.Bare).Left.Width : width;
         return Lined(card.Names, card.Names.Tile, card.Facts, half, width, m, card.Disc ? Disc : FamilyShape.Icon) is { } line
             ? Rows(new PressPlan { Mark = line.Frame.Mark, Name = line.Name, Fact = line.Fact }, card.Facts, width, height, m)
             : null;
@@ -216,7 +221,7 @@ public static class PressLayout
     private static int Fit(int rows, double width, double height)
         => FactRows.Count(rows, width >= CardForms.Wide ? height - (2 * CardForms.HalfTop) : height - CardForms.Head - RowRoom);
 
-    /// <summary>[S-21052] The rows a card has room for, whole ones only: under the line, or beside it from 600 on. A row the long fact says already is left out where that one stands.</summary>
+    /// <summary>[S-21052] The rows a card has room for, whole ones only: under the line, or beside it from 600 on. A row the long fact says already is left out where that one stands, or the line says the short one.</summary>
     internal static PressPlan Rows(PressPlan plan, CardFacts facts, double width, double height, PressMeasures m)
     {
         var said = plan.Fact is { } fact && fact.Text == facts.Long && facts.Long != facts.Short;
@@ -228,9 +233,10 @@ public static class PressLayout
         }
 
         var tall = fit * CardForms.Row;
-        var right = CardForms.Halves(width, height).Right;
+        var right = CardForms.Halves(width, height, m.Bare).Right;
         return plan with
         {
+            Fact = said && facts.RowsSay ? plan.Fact! with { Text = facts.Short } : plan.Fact,
             RowsShown = [.. rows.Take(fit)],
             Rows = width >= CardForms.Wide ? new GraphBox(right.X, CardForms.HalfTop, right.Width, tall) : new GraphBox(0, CardForms.Head, width, tall),
         };

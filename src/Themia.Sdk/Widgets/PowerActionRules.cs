@@ -217,6 +217,17 @@ public static class PowerActionRules
     public static string? FailureReason(Locale locale, PowerOutcome outcome)
         => Reason(locale, outcome) is { Length: > 0 } reason ? char.ToUpperInvariant(reason[0]) + reason[1..] : null;
 
+    /// <summary>[S-21066] <see cref="FailureReason"/> where only a few words fit; the reason itself where it is that short already.</summary>
+    public static string ShortReason(Locale locale, PowerOutcome outcome)
+        => (outcome.Failure, outcome.Win32Error) switch
+        {
+            (PowerFailure.HibernateUnavailable, _) => Strings.Get(locale, Str.WidgetsC_Power_OffHere),
+            (PowerFailure.NotAllowed, _) or (_, PrivilegeNotHeld or NotAllAssigned) => Strings.Get(locale, Str.WidgetsC_Power_Reason_NotAllowedShort),
+            (PowerFailure.SleepRefused, _) => Strings.Get(locale, Str.WidgetsC_Power_Reason_Refused),
+            (_, ShutdownInProgress) => Strings.Get(locale, Str.WidgetsC_Power_Reason_ShuttingDownShort),
+            _ => FailureReason(locale, outcome) ?? string.Empty,
+        };
+
     private static string? Reason(Locale locale, PowerOutcome outcome)
         => outcome.Failure switch
         {

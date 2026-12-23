@@ -432,7 +432,9 @@ public sealed partial class ModuleConformanceTests
         return parts;
     }
 
-    private static string Code(string file) => string.Join('\n', File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
+    /// <summary>A file's code without its comments and without the light of the whole card (<c>LinkLook.Opens</c>, [S-15745]): the card's, not an item's.</summary>
+    private static string Code(string file)
+        => string.Join('\n', File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal))).Replace("LinkLook.Opens(", "(", StringComparison.Ordinal);
 
     [Theory]
     [MemberData(nameof(WidgetsOrNone))]
