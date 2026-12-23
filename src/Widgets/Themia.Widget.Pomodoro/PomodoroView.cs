@@ -16,8 +16,14 @@ namespace Themia.App.Widgets;
 /// [S-18704] The Pomodoro: its one item on the base its Style picks (<see cref="PomodoroFace"/>), its controls on the item and
 /// every one of them on the card's menu. The cycle (its phases, the flip and its sound, a nudge, Skip, Reset) is as before.
 /// </summary>
-internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions
+internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions, IWidgetInset, IWidgetGroundAware
 {
+    /// <summary>[S-20055] The item keeps its base's inset; [S-20720] the gauge its form's, in the card's whole box.</summary>
+    public ContentInset Inset => _config.OnBase is null ? ContentInset.None : ContentInset.Of(_config);
+
+    /// <summary>[S-20056] On its card, or transparent without padding.</summary>
+    public void ApplyGround(WidgetGround ground) => _face.ApplyGround(ground);
+
     private readonly ItemFace _face;
 
     private Ticker? _ticker;

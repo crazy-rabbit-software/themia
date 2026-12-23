@@ -123,7 +123,7 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
             ToolTipService.SetToolTip(this, nothing.Tooltip);
             if (gauge)
             {
-                _gauge.Show(new GaugeFill(null, "--", Title: AirQualityStr.Online_Air_Label.Text(), Segments: AirLayout.Bands(scale), ValueRole: ColourRole.TextDisabled));
+                _gauge.Show(new GaugeFill(null, "--", Title: AirQualityStr.Online_Air_Label.Text(), Segments: AirLayout.Bands(scale), ValueRole: ColourRole.TextDisabled) { Mark = AirQualityModule.Glyph });
                 return;
             }
 
@@ -149,6 +149,6 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
             AirText.Index(index),
             " " + AirText.ScaleUnit(scale),
             Title: AirQualityStr.Online_Air_Label.Text(),
-            Segments: AirLayout.Bands(scale)));
+            Segments: AirLayout.Bands(scale)) { Mark = AirQualityModule.Glyph });
     }
 }

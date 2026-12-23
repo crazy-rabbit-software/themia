@@ -33,7 +33,7 @@ namespace Themia.App.Widgets;
 public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetCorners, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware
 {
     /// <summary>[S-20055] Its fill reaches the card's edges, its face stands inside it, by its base; [S-20056] a graph keeps the card's box.</summary>
-    public ContentInset Inset => MetricRules.GraphAt(DrawnStyle) is not null ? ContentInset.None : ContentInset.Of(MetricRules.Base(DrawnStyle));
+    public ContentInset Inset => DrawnStyle == MetricStyle.Gauge || MetricRules.GraphAt(DrawnStyle) is not null ? ContentInset.None : ContentInset.Of(MetricRules.Base(DrawnStyle));
 
     private WidgetGround _ground;
 
@@ -41,6 +41,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     public void ApplyGround(WidgetGround ground)
     {
         _ground = ground;
+        _face?.ApplyGround(ground);
         if (_area.IsMeasured)
         {
             ApplySize(_area);
@@ -315,6 +316,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         {
             _graphed = null;
             _face = new ItemFace(_host);
+            _face.ApplyGround(_ground);
             _face.List.Margin = default;
             _item.Child = _face;
         }

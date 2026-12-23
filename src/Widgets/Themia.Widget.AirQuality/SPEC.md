@@ -55,8 +55,8 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   its bar standing at the item's side, [S-17180]; its number over its scale, [S-17600]), from the least that holds the leaf, the band's start and "500 US AQI" to a relaxed most;
   extra width is room between the texts and the index; it no longer scales as one. The gauge the gauge base's sizing
   ([S-17861]): its ring holding "500 US AQI" at 28 and the kind's name under it, one block centred in the ring, in the
-  inset at its natural (220 × 170, whole cells, [S-17840]), scaled as one down to where the name's Caption is 9 with every
-  part drawn (170 × 140, [S-17842]: the index, its scale and the name at every size). In a group the block stands against a side a mate joins ([S-12483]).
+  inset at its natural (220 × 170, whole cells, [S-17840]), in every other card in the gauge base's forms
+  (root [S-20720]). In a group the block stands against a side a mate joins ([S-12483]).
 - **[S-5108]** Its options are all on the properties menu ([S-3719]); it has no settings page:
   Appearance ([S-3723]), then behind a divider each Location (the weather family's search, [S-3722])
   and Index (Auto / European / US, the current one with the dot), [S-20384] a plain choice,

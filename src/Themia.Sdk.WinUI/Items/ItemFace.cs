@@ -42,6 +42,15 @@ public sealed partial class ItemFace : Grid
 
     private Themia.Sdk.WinUI.Bases.Gauge.GaugeView? _gauge;
 
+    private Themia.Core.Model.WidgetGround _ground;
+
+    /// <summary>[S-20056] [S-20720] On its card or transparent: the gauge takes the card's whole box and its insets itself.</summary>
+    public void ApplyGround(Themia.Core.Model.WidgetGround ground)
+    {
+        _ground = ground;
+        _gauge?.ApplyGround(ground);
+    }
+
     /// <summary>[S-18700] Whether the item is drawn on the gauge base (<see cref="InGauge"/>).</summary>
     public bool OnGauge => _gauge is { Visibility: Microsoft.UI.Xaml.Visibility.Visible };
 
@@ -57,6 +66,7 @@ public sealed partial class ItemFace : Grid
             Children.Add(_gauge);
         }
 
+        _gauge.ApplyGround(_ground);
         _gauge.Use(spec);
         _gauge.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
         List.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
