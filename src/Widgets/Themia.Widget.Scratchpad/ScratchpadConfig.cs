@@ -48,7 +48,8 @@ public sealed class InkStroke
 /// a PNG can only be replaced.
 /// </para>
 /// <para>
-/// The <i>path</i> is normalised to the pad's unit square so it scales with the widget; the pen
+/// The <i>path</i> is normalised to the unit square of the pad it was drawn on, whose proportions are kept beside it
+/// (<see cref="Shape"/>), so it scales with the widget as one and is never stretched; the pen
 /// <i>width</i> stays in pixels, because a pen has a nib and a wider widget should show more
 /// drawing rather than a fatter line.
 /// </para>
@@ -61,6 +62,9 @@ public sealed class ScratchpadConfig : WidgetConfig, IHeaded, IHasParts<Scratchp
 
     /// <summary>The drawing, oldest stroke first. Drawing order is paint order.</summary>
     public List<InkStroke> Strokes { get; set; } = [];
+
+    /// <summary>[S-20855] The width over the height of the pad the drawing's unit square is; 0: a new pad's.</summary>
+    public double Shape { get; set; }
 
     /// <summary>The ink colour, as <c>#RRGGBB</c>.</summary>
     public string PenColor { get; set; } = DefaultPenColor;
@@ -101,6 +105,7 @@ public sealed class ScratchpadConfig : WidgetConfig, IHeaded, IHasParts<Scratchp
     {
         var copy = new ScratchpadConfig
         {
+            Shape = Shape,
             PenColor = PenColor,
             PenWidth = PenWidth,
             HiddenParts = [.. HiddenParts ?? []],

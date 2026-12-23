@@ -701,6 +701,7 @@
           "config": {
             "kind": "scratchpad",
             "strokes": [],
+            "shape": 0,
             "penColor": "#0078D4",
             "penWidth": 3,
             "hiddenParts": [],

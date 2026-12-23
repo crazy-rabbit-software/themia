@@ -162,9 +162,9 @@ internal sealed partial class ScratchpadView
             return;
         }
 
-        // [S-11205] The bar is the Ink bar setting's; [S-20848] its groups leave a narrow card, the nibs first, then the inks.
-        var tools = PartRules.Shows(_config, ScratchpadPart.Tools) && _form <= PadForm.Tools;
-        _inks.Visibility = Shown(_form <= PadForm.Inks);
+        // [S-11205] The bar is the Ink bar setting's; [S-20848] its nibs leave a narrow card first, then all of it: what stays can always draw.
+        var tools = PartRules.Shows(_config, ScratchpadPart.Tools) && _form <= PadForm.Inks;
+        _inks.Visibility = Shown(tools);
         _nibs.Visibility = Shown(_form == PadForm.Whole);
         _barRow.Visibility = Shown(tools);
 
