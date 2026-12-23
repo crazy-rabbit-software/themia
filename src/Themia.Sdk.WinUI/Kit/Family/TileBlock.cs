@@ -9,7 +9,7 @@ namespace Themia.Sdk.WinUI.Kit;
 
 /// <summary>
 /// [S-6715] [S-11882] The Tile block, a one-readout widget's whole body: the glyph centred on the step
-/// its box holds (<see cref="TileRules.Face"/>), its label 8 under it and its state line under that, the
+/// its box holds (<see cref="ButtonForms.Face"/>), its label 8 under it and its state line under that, the
 /// words growing with the glyph (Body and Caption, Title and Body past 68). On, <see cref="TileLook.Tile"/> fills the whole tile with the accent and
 /// draws on it in the on-accent roles; <see cref="TileLook.Round"/> puts the glyph in a circle (the
 /// accent when on). Not on, the
@@ -37,6 +37,9 @@ public sealed partial class TileBlock : Grid
     private readonly Border _overlay = new() { IsHitTestVisible = false };
     private readonly StackPanel _stack;
 
+    /// <summary>[S-20705] The name and the state line, under the glyph or beside it.</summary>
+    private readonly StackPanel _words;
+
     /// <summary>[S-14201] [S-14306] The face centred on its ink in the tile's inset, scaled up as one to fill it.</summary>
     private readonly ReadingFit _fit = new() { Margin = default };
 
@@ -58,8 +61,10 @@ public sealed partial class TileBlock : Grid
     private double _planWidth;
     private int _stateLines = 1;
 
-    /// <summary>[S-12806] The glyph's box when the face gives one smaller than its step's, else 0.</summary>
+    /// <summary>[S-20705] The glyph's box and the glyph in it where a button's face gives them, else 0: the step's own.</summary>
     private double _mark0;
+    private double _glyph0;
+    private bool _beside;
     private readonly TextBlock _label;
     private readonly TextBlock _state;
     private readonly bool _ringed;
@@ -67,9 +72,6 @@ public sealed partial class TileBlock : Grid
     private TileState _tone;
     private ItemState _face = ItemState.Rest;
     private TypeStep _step = FamilyType.Big28;
-    private TypeStep _nameStep = FamilyType.Body;
-    private TypeStep _stateStep = FamilyType.Caption;
-    private double _width;
     private bool _planLabel = true;
     private bool _planState = true;
 
@@ -93,13 +95,13 @@ public sealed partial class TileBlock : Grid
 
         _label = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
         _label.HorizontalAlignment = HorizontalAlignment.Center;
-        _label.Margin = new Thickness(0, FamilySpace.S2, 0, 0);
         _state = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
         _state.HorizontalAlignment = HorizontalAlignment.Center;
 
         // [S-15710] A state line longer than the tile's inset (an icon's why) is cut with its ellipsis, never past the edge.
         _state.TextTrimming = TextTrimming.CharacterEllipsis;
-        _stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _mark, _label, _state } };
+        _words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _label, _state } };
+        _stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _mark, _words } };
 
         _plannedFace.Children.Add(_stack);
         _fit.Parts.Add(_plannedFace);
@@ -111,23 +113,20 @@ public sealed partial class TileBlock : Grid
     }
 
     /// <summary>
-    /// [S-15755] The lines <paramref name="name"/> takes under a tile's glyph at <paramref name="width"/> (the inset's), on
-    /// the Body step it is planned at: 1, or 2 where it wraps (<see cref="TileRules.NameLines"/> at most).
+    /// [S-17153] [S-20705] What a button's face is planned on: the widest name a quick setting or a power button has in this
+    /// language, so every button of one size draws its glyph and name alike and at one place, none wrapped; and its why line
+    /// (<paramref name="why"/>), on one line and on the lines it takes under the glyph in an inset <paramref name="inner"/> wide.
     /// </summary>
-    public static int NameLines(string name, double width) => Lines(name, width, FamilyType.Body);
-
-    /// <summary>
-    /// [S-15764] The words' plan in an inset <paramref name="inner"/> wide: their box as wide as the widest of the name (Body)
-    /// and every sentence the state line may say (<paramref name="states"/>, Caption) on one line, at most the inset; the
-    /// name's lines and the state line's lines (the most any sentence takes) at that width.
-    /// </summary>
-    public static (double Width, int NameLines, int StateLines) Plan(string name, IEnumerable<string> states, double inner)
+    public static ButtonWords Words(string why, double inner)
     {
-        // [S-17153] One box whatever the words say: the widest name a quick setting or a power button has in this language on
-        // one line, so every tile of one size draws its glyph and name alike and at one place, none wrapped.
-        var width = TileRules.WordsRoom(inner, WidestName());
-        var stateLines = states.Where(s => !string.IsNullOrEmpty(s)).Select(s => Lines(s, width, FamilyType.Caption)).DefaultIfEmpty(1).Max();
-        return (width, 1, stateLines);
+        var name = WidestName();
+        if (string.IsNullOrEmpty(why))
+        {
+            return new ButtonWords(name);
+        }
+
+        var (lines, width) = LinesAndWidth(why, Math.Max(ButtonForms.NameLeast, Math.Min(name, inner)), FamilyType.Caption);
+        return new ButtonWords(name, Math.Ceiling(width) + 1, lines);
     }
 
     /// <summary>[S-17153] The widest quick setting's or power button's name on one Body line in the current language (measured once a language).</summary>
@@ -157,11 +156,8 @@ public sealed partial class TileBlock : Grid
         }
     }
 
-    /// <summary>[S-15764] The lines <paramref name="text"/> takes at <paramref name="width"/> on <paramref name="step"/> (1 or 2), and its one-line width.</summary>
-    public static int Lines(string text, double width, TypeStep step) => LinesAndWidth(text, width, step).Lines;
-
-    /// <summary>[S-15764] <see cref="Lines"/>, with the width the text takes on one line.</summary>
-    public static (int Lines, double Width) LinesAndWidth(string text, double width, TypeStep step)
+    /// <summary>[S-15764] The lines <paramref name="text"/> takes at <paramref name="width"/> on <paramref name="step"/> (1 or 2), and the width it takes on one line.</summary>
+    private static (int Lines, double Width) LinesAndWidth(string text, double width, TypeStep step)
     {
         if (string.IsNullOrEmpty(text))
         {
@@ -216,23 +212,25 @@ public sealed partial class TileBlock : Grid
         }
     }
 
-    /// <summary>
-    /// [S-11882] Lay the glyph out on <paramref name="step"/>, chosen by the box (<see cref="TileRules.Face"/>),
-    /// in a box <paramref name="width"/> wide, planned for a <paramref name="label"/>
-    /// on <paramref name="name"/>'s step and a <paramref name="state"/> line on <paramref name="stateStep"/>'s
-    /// (Body and Caption when not given) whether or not they say anything now.
-    /// </summary>
-    public void Use(TypeStep step, double width, bool label = true, bool state = true, TypeStep? name = null, TypeStep? stateStep = null, double mark = 0, double planWidth = 0, int stateLines = 1)
+    /// <summary>[S-15000] The glyph alone on <paramref name="step"/>, scaled to its padding's room (the icon base).</summary>
+    public void Use(TypeStep step)
     {
-        _planWidth = planWidth;
-        _stateLines = Math.Clamp(stateLines, 1, TileRules.NameLines);
-        _mark0 = mark;
-        _width = width;
-        _planLabel = label;
-        _planState = state;
+        _planWidth = 0;
+        (_mark0, _glyph0, _beside) = (0, 0, false);
+        (_planLabel, _planState) = (false, false);
         _step = step;
-        _nameStep = name ?? FamilyType.Body;
-        _stateStep = stateStep ?? FamilyType.Caption;
+        Apply();
+    }
+
+    /// <summary>[S-20705] Lay the button out as <paramref name="face"/> says: its form, its glyph and its words' one box.</summary>
+    public void Use(ButtonFace face)
+    {
+        Padding = new Thickness(face.InsetX, face.InsetY, face.InsetX, face.InsetY);
+        _planWidth = face.Words;
+        _stateLines = Math.Max(1, face.WhyLines);
+        (_mark0, _glyph0, _beside) = (face.Mark, face.Glyph, face.Form.Beside);
+        (_planLabel, _planState) = (face.Form.Named, face.Form.Why);
+        _step = FamilyType.Big28;
         Apply();
     }
 
@@ -288,8 +286,13 @@ public sealed partial class TileBlock : Grid
             _overlay.Background = null;
         }
 
-        _label.Margin = new Thickness(0, FamilySpace.S2, 0, 0);
-        _label.HorizontalAlignment = HorizontalAlignment.Center;
+        // [S-20705] Beside the glyph the words start at one edge; under it they are centred.
+        var across = _beside ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        var text = _beside ? TextAlignment.Left : TextAlignment.Center;
+        _stack.Orientation = _beside ? Orientation.Horizontal : Orientation.Vertical;
+        _words.Margin = _beside ? new Thickness(FamilySpace.GlyphGap, 0, 0, 0) : new Thickness(0, FamilySpace.S2, 0, 0);
+        _words.Visibility = _planLabel || _planState ? Visibility.Visible : Visibility.Collapsed;
+        _label.HorizontalAlignment = across;
 
         // [S-11804] Under the glyph a long name ("Do not disturb") wraps to a second line, which the tile's
         // square holds (TileRules.SideAt), before it is cut.
@@ -298,23 +301,23 @@ public sealed partial class TileBlock : Grid
         _label.TextWrapping = oneLine ? TextWrapping.NoWrap : TextWrapping.WrapWholeWords;
         _label.MaxLines = oneLine ? 1 : TileRules.NameLines;
         _label.TextTrimming = TextTrimming.CharacterEllipsis;
-        _label.TextAlignment = TextAlignment.Center;
+        _label.TextAlignment = text;
         _state.HorizontalAlignment = _label.HorizontalAlignment;
         _label.Visibility = _planLabel ? Visibility.Visible : Visibility.Collapsed;
         _state.Visibility = _planState ? Visibility.Visible : Visibility.Collapsed;
 
         // [S-11882] The words on the steps the box gives them.
-        Family.Step(_label, _nameStep);
-        Family.Step(_state, _stateStep);
+        Family.Step(_label, FamilyType.Body);
+        Family.Step(_state, FamilyType.Caption);
 
         // A planned line keeps its height while it says nothing (a reading not answered yet); [S-15764] on the lines its longest
         // sentence takes, cut with its ellipsis past them.
         var stateLines = _stateLines;
-        _state.Height = stateLines * _stateStep.LineHeight;
+        _state.Height = stateLines * FamilyType.Caption.LineHeight;
         _state.TextWrapping = stateLines > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
         _state.MaxLines = stateLines;
         _state.TextTrimming = TextTrimming.CharacterEllipsis;
-        _state.TextAlignment = TextAlignment.Center;
+        _state.TextAlignment = text;
         _label.Foreground = Family.Brush(roles.Label);
         _state.Foreground = Family.Brush(roles.State);
         // [S-12806] A box too small for the step's glyph draws it in a smaller mark (the face's).
@@ -341,7 +344,7 @@ public sealed partial class TileBlock : Grid
                 _circleOverlay.Background = null;
             }
 
-            var inner = TileRules.RoundGlyph(size);
+            var inner = _glyph0 > 0 ? _glyph0 : ButtonForms.GlyphIn(_look, size, 1);
             _glyph.FontSize = inner;
             _glyph.Width = inner;
             _glyph.Height = inner;
@@ -378,10 +381,10 @@ public sealed partial class TileBlock : Grid
         // its widest part (the glyph, a wrapped name, the state line), so the fit scales it until the width stops it.
         // [S-15764] A planned width holds the words in one box in every state.
         var planned = _planWidth > 0 && (_planLabel || _planState);
-        var wrap = planned ? _planWidth : _planLabel || _planState ? Math.Max(size, _width) : double.PositiveInfinity;
+        var wrap = planned ? _planWidth : double.PositiveInfinity;
         _label.MaxWidth = wrap;
         _state.MaxWidth = wrap;
-        _stack.MinWidth = planned ? Math.Max(size, _planWidth) : 0;
+        _words.MinWidth = planned ? _planWidth : 0;
 
         Plan(planned && _planLabel);
 

@@ -342,7 +342,7 @@ public abstract partial class IconView : Grid, IWidgetView, IWidgetOpens, IWidge
         if (beside is { } at)
         {
             _tile.Padding = new Thickness(at.GlyphLeft, inset, width - at.GlyphLeft - at.Glyph, inset);
-            _tile.Use(IconRules.Step(at.GlyphHeight, at.GlyphHeight), at.Glyph, label: false, state: false);
+            _tile.Use(IconRules.Step(at.GlyphHeight, at.GlyphHeight));
             _beside.HorizontalAlignment = HorizontalAlignment.Left;
             _beside.VerticalAlignment = VerticalAlignment.Center;
             _beside.Margin = new Thickness(at.TextLeft, 0, 0, 0);
@@ -372,7 +372,7 @@ public abstract partial class IconView : Grid, IWidgetView, IWidgetOpens, IWidge
         _tile.Padding = under is { } block
             ? new Thickness(inset, block.GlyphTop, inset, block.GlyphBottom)
             : new Thickness(edges.Left, edges.Top, edges.Right, edges.Bottom);
-        _tile.Use(IconRules.Step(width, height - band), width - edges.Left - edges.Right, label: false, state: false);
+        _tile.Use(IconRules.Step(width, height - band));
     }
 
     /// <summary>[S-15716] A glyph's ink, its width over its height, as the meter measures it (1 where it cannot).</summary>

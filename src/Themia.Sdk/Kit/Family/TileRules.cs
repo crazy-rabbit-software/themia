@@ -40,18 +40,6 @@ public enum TileState
 public readonly record struct TileRoles(ColourRole? Fill, ColourRole? Circle, ColourRole Glyph, ColourRole Label, ColourRole State);
 
 /// <summary>
-/// [S-11882] What a Tile or Round tile draws in its box: its glyph's step, whether its name (and a
-/// toggle's state line) stand under it, and their steps. [S-12806] Under the inset's room for the 28 glyph the
-/// glyph's box is <see cref="Mark"/> (28 or 16, the family's smallest glyph) in an inset of <see cref="Inset"/>
-/// (down to 4): 0 for <see cref="Mark"/> is the step's own size.
-/// </summary>
-public readonly record struct TileFace(TypeStep Glyph, bool Texted, TypeStep Name, TypeStep State, double Mark = 0, double Inset = FamilySpace.Inset)
-{
-    /// <summary>The glyph's box: <see cref="Mark"/>, or the step's size.</summary>
-    public double MarkSize => Mark > 0 ? Mark : Glyph.FontSize;
-}
-
-/// <summary>
 /// [S-6715] The Tile block, for the one-readout widgets (the thirteen quick toggles, the seven power
 /// buttons): the glyph centred on the Readout and Hero steps, one Body label under it 8 below, one
 /// Caption state line. On is the whole tile in the accent (text and glyph on it), never a tinted
@@ -70,13 +58,6 @@ public static class TileRules
     /// <summary>The label and state lines under a Tile's glyph, with the gap above them.</summary>
     public static double Below(bool label, bool state)
         => (label || state ? FamilySpace.S2 : 0) + (label ? FamilyType.Body.LineHeight : 0) + (state ? FamilyType.Caption.LineHeight : 0);
-
-    /// <summary>
-    /// [S-6715] A Round tile's glyph inside its circle of <paramref name="circle"/>: the largest of the
-    /// family's glyph sizes (16, 32, a Readout or Hero step) at most half the circle, 16 at least; [S-16705] never wider
-    /// than the circle itself (a circle under 16, at the tile's least, holds its glyph edge to edge, as the 16 circle did).
-    /// </summary>
-    public static double RoundGlyph(double circle) => double.IsFinite(circle) && circle > 0 ? Math.Min(circle, Largest(circle / 2)) : Largest(circle / 2);
 
     /// <summary>
     /// [S-15740] A ringed tile's arm ring (a power button's) round its glyph of <paramref name="glyph"/>: the glyph is
@@ -116,89 +97,6 @@ public static class TileRules
     /// </summary>
     public static double NameRoom(TypeStep name) => 76 * name.FontSize / FamilyType.BodySize;
 
-    /// <summary>
-    /// [S-17153] The one box a Tile's words are planned in, whatever they say (owner, 2026-11-23: "at the same size the text and
-    /// icon size for the toggle widgets and power widgets should be the same regardless of the amount of text"; "they should
-    /// also be at the same location, the text should not wrap"): the widest name of the family (<paramref name="widest"/>, a
-    /// quick setting's or a power button's on one Body line), less in a narrower inset, never under the 28 glyph; one line.
-    /// </summary>
-    public static double WordsRoom(double inner, double widest)
-    {
-        var room = double.IsFinite(widest) && widest > 0 ? widest : NameRoom(FamilyType.Body);
-        return Math.Max(FamilyType.Big28.FontSize, double.IsFinite(inner) && inner > 0 ? Math.Min(inner, room) : room);
-    }
-
-    /// <summary>
-    /// [S-11882] The name's and the state line's steps under a glyph of <paramref name="glyph"/>: Body
-    /// and Caption under the Readout steps and 68, Title (regular) and Body under the larger Hero steps,
-    /// so the words grow with the glyph.
-    /// </summary>
-    public static (TypeStep Name, TypeStep State) TextAt(TypeStep glyph)
-        => FamilyType.BaseOf(glyph) > 68 ? (FamilyType.Regular(FamilyType.Title), FamilyType.Body) : (FamilyType.Body, FamilyType.Caption);
-
-    /// <summary>
-    /// [S-11882] What a Tile or Round tile draws in a box of <paramref name="width"/> × <paramref name="height"/>
-    /// DIPs (its card, the inset all round): the largest glyph step whose glyph, its name on
-    /// <see cref="NameLines"/> lines and (<paramref name="stateLine"/>: a toggle's) its state line fit, the
-    /// words on <see cref="TextAt"/>'s steps; where no step fits with its words, the glyph alone (the name
-    /// is the tooltip, the state the fill, as Windows' own quick-settings buttons) on the largest step at
-    /// most a third of the inset box's short side, never under 28, so a box that grows into its words
-    /// never sees its glyph shrink. Centred both ways in the box by the block.
-    /// </summary>
-    public static TileFace Face(double width, double height, bool stateLine = true, int nameLines = NameLines, double nameWidth = 0, int stateLines = 1, bool ringed = false)
-    {
-        // [S-15755] The name's lines as it stands at the inset's width (1 or 2): a short name in a wide card takes one.
-        nameLines = Math.Clamp(nameLines, 1, NameLines);
-        // [S-12806] A box too small for the 28 glyph in the inset: the glyph alone, as large as it can be (28, else the
-        // family's smallest, 16) with the inset given up down to 4 round it; [S-16705] under the 16's room (24) the glyph is
-        // the rest of the 4 inset down to its floor, 12, at the tile's least (20); under that (a render's box under the
-        // least) two thirds of the box, the inset the rest.
-        var side = Math.Min(double.IsFinite(width) ? width : 0, double.IsFinite(height) ? height : 0);
-        if (side < GlyphAloneSide)
-        {
-            var mark = side - (2 * TightInset) >= FamilyType.Big28.FontSize ? FamilyType.Big28.FontSize
-                : side - (2 * TightInset) >= FamilyShape.Icon ? FamilyShape.Icon
-                : side - (2 * TightInset) >= ScaleFloor.Glyph ? Math.Floor(side - (2 * TightInset))
-                : Math.Max(0, Math.Floor(side * 2 / 3));
-            var inset = Math.Clamp(Math.Floor((side - mark) / 2), 0, FamilySpace.Inset);
-            var (name, state) = TextAt(FamilyType.Big28);
-            return new TileFace(FamilyType.Big28, false, name, state, mark, inset);
-        }
-
-        // [S-15763] One plan at every size: the 28 glyph, its name on Body and its state line on Caption, one block the tile's
-        // ReadingFit scales as one (WR-7: "A reading and its caption stay together and scale up"). The glyph had climbed the
-        // Hero steps faster than its words (a caption a fifth of its glyph at 520 x 600, a third at 350 x 70). The words stay
-        // while they are read at 9 (WR-14); under that the glyph stands alone.
-        var w = (double.IsFinite(width) ? width : 0) - (2 * FamilySpace.Inset);
-        var h = (double.IsFinite(height) ? height : 0) - (2 * FamilySpace.Inset);
-        return new TileFace(FamilyType.Big28, WordsKept(w, h, stateLine, nameLines, nameWidth, stateLines, ringed), FamilyType.Body, FamilyType.Caption);
-    }
-
-    /// <summary>
-    /// [S-15741] Whether the 28 glyph, its name on <see cref="NameLines"/> lines and (<paramref name="stateLine"/>) its state
-    /// line, scaled down as one block into an inset box <paramref name="w"/> × <paramref name="h"/>, draw their smallest
-    /// text at <see cref="ScaleFloor.Text"/> or more.
-    /// </summary>
-    public static bool WordsKept(double w, double h, bool stateLine, int nameLines = NameLines, double nameWidth = 0, int stateLines = 1, bool ringed = false)
-    {
-        stateLines = Math.Clamp(stateLines, 1, NameLines);
-        nameLines = Math.Clamp(nameLines, 1, NameLines);
-        var (name, state) = TextAt(FamilyType.Big28);
-
-        // [S-15763] The words' own width where the view measured it (a short "Restart" in a 70 wide card), else a short name's.
-        // [S-15764] A ringed glyph's mark is its ring, always laid out; the state line planned on the lines its longest
-        // sentence takes.
-        var mark = ringed ? RingAround(FamilyType.Big28.FontSize) : FamilyType.Big28.FontSize;
-        var blockWidth = Math.Max(mark, nameWidth > 0 && double.IsFinite(nameWidth) ? nameWidth : NameRoom(name));
-        var blockHeight = mark + FamilySpace.S2 + (nameLines * name.LineHeight) + (stateLine ? stateLines * state.LineHeight : 0);
-        var smallest = stateLine ? state.FontSize : name.FontSize;
-        var scale = Math.Min(1, Math.Min(w / blockWidth, h / blockHeight));
-        return w > 0 && h > 0 && scale * smallest >= ScaleFloor.Text - 1e-9;
-    }
-
-    /// <summary>[S-11882] The box that holds the 28 glyph alone in the family's inset, 52: under it the inset gives way ([S-12806]).</summary>
-    public static double GlyphAloneSide => (2 * FamilySpace.Inset) + FamilyType.Big28.FontSize;
-
     /// <summary>[S-12806] The least inset round a glyph in a box too small for the family's: 4.</summary>
     public const double TightInset = FamilySpace.S1;
 
@@ -209,29 +107,14 @@ public static class TileRules
     /// </summary>
     public static double NaturalSide(bool stateLine = true)
     {
-        var (name, state) = TextAt(FamilyType.Big28);
+        var (name, state) = (FamilyType.Body, FamilyType.Caption);
         var needed = (2 * FamilySpace.Inset) + FamilyType.Big28.FontSize + FamilySpace.S2 + (NameLines * name.LineHeight) + (stateLine ? state.LineHeight : 0);
         return Math.Max(100, Math.Ceiling(needed / FamilySpace.S1) * FamilySpace.S1);
     }
 
     /// <summary>
     /// [S-11882] A new quick toggle's or power button's card: <see cref="NaturalSide"/> square (<paramref name="stateLine"/>: a
-    /// toggle's, which says on or off under its name), both looks the same. What it draws in its box is <see cref="Face"/>.
+    /// toggle's, which says on or off under its name), both looks the same. What it draws in its box is <see cref="ButtonForms.Face"/>.
     /// </summary>
     public static WidgetSizing Sizing(TileLook look, bool stateLine = true) => WidgetSizing.Of(NaturalSide(stateLine), NaturalSide(stateLine));
-
-    /// <summary>The largest of the family's glyph sizes at most <paramref name="room"/>, 16 at least.</summary>
-    private static double Largest(double room)
-    {
-        var best = FamilyShape.Icon;
-        foreach (var size in FamilyShape.Icons.Concat(FamilyType.Big.Concat(FamilyType.Hero).Select(s => s.FontSize)))
-        {
-            if (size <= room && size > best)
-            {
-                best = size;
-            }
-        }
-
-        return best;
-    }
 }

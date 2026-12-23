@@ -184,10 +184,9 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     // ---- layout ------------------------------------------------------------------------------
 
     /// <summary>
-    /// [S-3906] [S-11882] The Tile block in the card's inset, centred in its box: the glyph on the step the
-    /// box holds above the name and the state line (<see cref="TileRules.Face"/>), both planned whatever
-    /// they say so switching moves nothing. A box with no room for the words is the glyph alone (the name
-    /// is the tooltip, the state the fill). [S-16706] The thin row is laid by its base: only drawn again.
+    /// [S-3906] [S-20705] The Tile block in the form its box holds (<see cref="ButtonForms.Face"/>): the glyph over the name or
+    /// beside it, planned the same whatever it says so switching moves nothing. A box with no room for the name is the glyph
+    /// alone (the name is the tooltip, the state the fill). [S-16706] The thin row is laid by its base: only drawn again.
     /// </summary>
     private void Lay()
     {
@@ -206,12 +205,7 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
         var (width, height) = _area.IsMeasured ? (_area.Width, _area.Height) : (natural.Width, natural.Height);
         // [S-17151] The name alone, no On/Off line under it in any look (owner, 2026-11-23: "from the toggles and the buttons
         // remove the on/off text in general"): the fill, the circle or the switch says the state, the tooltip in words.
-        var locale = Strings.Current;
-        var plan = TileBlock.Plan(QuickToggleRules.Name(locale, _toggle), [], width - (2 * FamilySpace.Inset));
-        var face = TileRules.Face(width, height, stateLine: false, nameLines: plan.NameLines, nameWidth: plan.Width, stateLines: 0);
-        // [S-12806] A box too small for the family's inset gives it up round the glyph.
-        _tile.Padding = new Thickness(face.Inset);
-        _tile.Use(face.Glyph, width - (2 * FamilySpace.Inset), label: face.Texted, state: false, face.Name, face.State, face.Mark, plan.Width, 0);
+        _tile.Use(ButtonForms.Face(_tile.Look, width, height, TileBlock.Words(string.Empty, FamilySpace.Within(width))));
         Paint();
     }
 

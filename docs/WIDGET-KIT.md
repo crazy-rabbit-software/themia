@@ -2959,7 +2959,7 @@ is `TextDisabled` (`UnavailableLook`).
 | Readout | `ReadoutBlock` | `Show(value, unit, under, delta, deltaRole, lead, valueRole)`, `Use(step)` (28, 40 where the kind states it, or a one-readout widget's Size) | `ReadoutRules.Width`, `Height`, `Fold`, `Split` |
 | Chart | `ChartSeries`, `ChartBar` (`vertical`: a column), `ChartRing` (`half`: a gauge) | `Show(values, second)` or `Show(points, second)` / `Show(to, from)` / `Show(fraction)`, `Role(role)` | `ChartRules.Role(reading, caution, critical)`, `Line`, `Y`, `Bar`, `Sweep`, `GaugeSweep`, `GaugeHeight` |
 | Message (a base, [S-18670]; was the Status block) | `MessageView` (`Themia.Sdk.WinUI.Bases.Message`) | `Show(ItemListState)` or `Show(kind, glyph, sentence, action, run)`, `Hide`; in place of the face, laid in the card's whole box | `MessageLayout.Lay` (stack, centred row, line), `MessageRules.Of` (the one data rule), `StatusRules.Look(kind)` |
-| Tile | `TileBlock(look, ringed)` | `Show(glyph, label, state, tone)` (`TileState`: off, on, unknown, unavailable, critical), `Use(step, width, label, state, name, stateStep)`, `Corners(corners)`, `Face(itemState)`, `Look`, `Ring` (`Drain(remaining, left)`, `Stop`) | `TileRules.Face(width, height, stateLine)`, `Sizing(look, stateLine)`, `RoundGlyph`, `RingGlyph`, `Switch`, `Roles(look, tone)` |
+| Tile | `TileBlock(look, ringed)` | `Show(glyph, label, state, tone)` (`TileState`: off, on, unknown, unavailable, critical), `Use(face)` (a button's `ButtonForms.Face`), `Use(step)` (an icon's glyph alone), `Corners(corners)`, `Face(itemState)`, `Look`, `Ring` (`Drain(remaining, left)`, `Stop`) | `ButtonForms.Face(look, width, height, words)`, `TileRules.Sizing(look, stateLine)`, `Roles(look, tone)` |
 | Controls | `ControlsBlock` | `Main(label, run)` or `MainIcon(glyph, tooltip, run)` (a transport's Play), `Button(label, run)`, `Icon(glyph, tooltip, run)`, `Slider(min, max, value, changed)`, `Switch(on, name, changed)` (and `Set` to show a state read back); `Relabel`/`Reglyph` (Start → Pause); `ControlsBlock.TextButton`/`IconButton`/`RailSlider` alone (a control in a row's meter place) | `ControlsRules.Check` (one main action), `Shown` (the main action and the switch stay) |
 
 Layout around them is the family's too: content from the card's inset (12, joined to another card or
@@ -2995,10 +2995,10 @@ failure stays on screen and the header's problem glyph (`OnlineParts.Problems`) 
 ### 16.2c The Tile, for a one-readout widget (G4, 2026-10-29)
 
 A widget that is one glyph and its name (the quick toggles, the power buttons) is a `TileBlock` filling
-the view in the card's inset (`Padding = Family.Inset`): the view keeps the whole slot as its hit target
-(its background `Family.Brush(ColourRole.Clear)`), lays the block out on the step its box holds
-(`IWidgetSizeAware`: `Use(face.Glyph, width, label, state, face.Name, face.State)` from `TileRules.Face`, both lines
-planned so a change of state moves nothing), takes the card's corners for its fill (`IWidgetCorners`), and on
+the view: the view keeps the whole slot as its hit target
+(its background `Family.Brush(ColourRole.Clear)`), lays the block out in the form its box holds
+(`IWidgetSizeAware`: `Use(ButtonForms.Face(look, width, height, TileBlock.Words(why, inner)))`, [S-20705]; planned on the
+family's widest name so a change of state moves nothing), takes the card's corners for its fill (`IWidgetCorners`), and on
 every change calls `Show(glyph, name, state, tone)` and `Face(pointer)`. The tone says it all: on is the
 accent tile (or circle), off the item layer's, not known secondary, unavailable disabled, critical (a
 power button armed or failed) the glyph, the text and the ring in Critical; no Status row, the tile shows
@@ -3119,7 +3119,7 @@ FormChoice choice = FormFit.Fit(forms, cardWidth, cardHeight);         // choice
 
 How to put a face on it:
 
-1. **List its forms in a pure class beside its layout** (`RowForms` is the model): an enum, and a function from the measured
+1. **List its forms in a pure class beside its layout** (`RowForms` is the model; `TileForms` and `ButtonForms` are the tile's and the button's): an enum, and a function from the measured
    parts to a `FormNeed` or null (this item has nothing for that form). Three to five are enough: everything; without the second
    line; icon and value; the value; and a stacked variant where the box can be far from the natural shape. Drop in this order:
    what decorates (a bar beside a number, a second line), names, icons; the value goes last.

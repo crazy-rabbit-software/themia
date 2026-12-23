@@ -64,16 +64,16 @@ public sealed class ToggleStylesTests
     [Fact]
     public void S3916_every_style_is_a_look_of_the_tile_block_planned_in_the_cards_inset()
     {
-        // One inset for every style and box ([S-6703]); the glyph's step is the box's ([S-11882]), so the
-        // round circle grows with it and its glyph stays half the circle.
+        // One inset for every style and box ([S-6703], less in a small one, [S-20603]); the round circle grows with the glyph in it.
         foreach (var side in new[] { 52.0, 116, 200, 480 })
         {
-            var face = Themia.Sdk.Kit.TileRules.Face(side, side);
-            var h = side - (2 * Themia.Sdk.Kit.FamilySpace.Inset);
-            var step = face.Glyph.FontSize;
-            var below = face.Texted ? Themia.Sdk.Kit.FamilySpace.S2 + (2 * face.Name.LineHeight) + face.State.LineHeight : 0;
-            Assert.True(step + below <= h, side.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            Assert.True(Themia.Sdk.Kit.TileRules.RoundGlyph(step) <= Math.Max(Themia.Sdk.Kit.FamilyShape.Icon, step / 2), side.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            foreach (var look in new[] { Themia.Sdk.Kit.TileLook.Tile, Themia.Sdk.Kit.TileLook.Round })
+            {
+                var face = Themia.Sdk.Kit.ButtonForms.Face(look, side, side, new(98));
+                var below = face.Form.Named ? Themia.Sdk.Kit.FamilySpace.S2 + Themia.Sdk.Kit.FamilyType.Body.LineHeight : 0;
+                Assert.True((face.Mark + below) * face.Scale <= side - (2 * face.InsetY) + 0.001, $"{look} {side}");
+                Assert.True(face.Glyph <= face.Mark, $"{look} {side}");
+            }
         }
     }
 }

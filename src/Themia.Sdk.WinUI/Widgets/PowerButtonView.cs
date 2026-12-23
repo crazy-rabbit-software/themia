@@ -248,10 +248,9 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     // ---- layout ------------------------------------------------------------------------------
 
     /// <summary>
-    /// [S-1912] [S-11882] The Tile block in the card's inset, ringed, centred in its box: the glyph on the step
-    /// the box holds inside its ring's room, the name under it (<see cref="TileRules.Face"/>); no state line.
-    /// The armed sentence and a failure take the name's line, so arming moves nothing. A box with no room for
-    /// the name is the glyph alone: what the next click does is its tooltip, arming its ring. [S-17403] The thin row is laid by
+    /// [S-1912] [S-20705] The Tile block in the form its box holds (<see cref="ButtonForms.Face"/>): the glyph over the name or
+    /// beside it, and the why line with it while it has something to say. A box with no room for the name is the glyph alone:
+    /// what the next click does is its tooltip and its colour. [S-17403] The thin row is laid by
     /// its base: only drawn again.
     /// </summary>
     private void Lay()
@@ -276,12 +275,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
         // centred on what it draws (the tile exemption's bands alike). Its ring is always laid out, so arming never
         // shrinks the glyph for it.
         _planned = Why(DateTimeOffset.UtcNow).Why;
-        var why = _planned.Length > 0;
-        var plan = TileBlock.Plan(PowerActionRules.Label(_action), why ? [_planned] : [], width - (2 * FamilySpace.Inset));
-        var face = TileRules.Face(width, height, stateLine: why, nameLines: plan.NameLines, nameWidth: plan.Width, stateLines: plan.StateLines);
-        // [S-12806] A box too small for the family's inset gives it up round the glyph.
-        _tile.Padding = new Thickness(face.Inset);
-        _tile.Use(face.Glyph, width - (2 * FamilySpace.Inset), label: face.Texted, state: face.Texted && why, face.Name, face.State, face.Mark, plan.Width, plan.StateLines);
+        _tile.Use(ButtonForms.Face(_tile.Look, width, height, TileBlock.Words(_planned, FamilySpace.Within(width))));
         Paint();
     }
 
