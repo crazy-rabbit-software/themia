@@ -300,9 +300,9 @@ internal static class ItemDump
                     }
                 }
 
-                var natural = lay.Form == MessageForm.Line ? m.SmallAction : m.Action;
-                w.WriteBoolean("actionCut", m.HasAction && lay.Action.Width + 0.5 < natural);
-                w.WriteBoolean("sentenceCut", (lay.Sentence.Width * lay.SentenceLines) + 0.5 < m.Sentence);
+                var natural = (lay.Small ? m.SmallAction : m.Action) * lay.Scale;
+                w.WriteBoolean("actionCut", lay.Action.Width > 0 && lay.Action.Width + 0.5 < natural);
+                w.WriteBoolean("sentenceCut", lay.Says > 0 && (lay.Sentence.Width * lay.SentenceLines) + 0.5 < m.Sentence * lay.Scale);
                 w.WriteNumber("lines", lay.SentenceLines);
                 w.WriteEndObject();
             }

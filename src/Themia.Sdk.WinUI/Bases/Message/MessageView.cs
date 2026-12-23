@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
 using Themia.Core.Widgets;
@@ -148,23 +149,27 @@ public sealed partial class MessageView : Panel
         var lay = MessageLayout.Lay(width, height, Measured);
         Laid = lay;
 
-        _glyph.FontSize = lay.GlyphSize;
-        _glyph.Width = lay.GlyphSize;
-        _glyph.Height = lay.GlyphSize;
-        _glyph.Measure(Of(lay.Glyph));
+        // [S-20790] A failed load whose words do not fit says so with the warning mark, not with its kind's glyph.
+        _glyph.Glyph = lay.Form == MessageForm.Icon && _state.Kind == StatusKind.Problem ? Glyphs.Warning : _state.Glyph;
+        _grown.ScaleX = _grown.ScaleY = lay.Scale;
+        if (lay.GlyphSize > 0)
+        {
+            _glyph.FontSize = _glyph.Width = _glyph.Height = lay.GlyphSize / lay.Scale;
+        }
 
-        var stacked = lay.Form == MessageForm.Stack;
+        _glyph.Measure(Of(lay.Glyph, lay.Scale));
+
+        var centred = lay.Form is MessageForm.Stack or MessageForm.Text;
         _sentence.TextWrapping = lay.SentenceLines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
-        _sentence.MaxLines = lay.SentenceLines;
-        _sentence.TextAlignment = stacked ? TextAlignment.Center : TextAlignment.Left;
-        _sentence.Measure(Of(lay.Sentence));
+        _sentence.MaxLines = Math.Max(1, lay.SentenceLines);
+        _sentence.TextAlignment = centred ? TextAlignment.Center : TextAlignment.Left;
+        _sentence.Measure(Of(lay.Sentence, lay.Scale));
 
-        Family.Step(_detail, lay.Form == MessageForm.Line ? FamilyType.Body : FamilyType.Caption);
-        _detail.TextAlignment = stacked ? TextAlignment.Center : TextAlignment.Left;
-        _detail.Measure(Of(lay.Detail));
+        _detail.TextAlignment = centred ? TextAlignment.Center : TextAlignment.Left;
+        _detail.Measure(Of(lay.Detail, lay.Scale));
 
-        _action?.Measure(lay.Form == MessageForm.Line ? default : Of(lay.Action));
-        _small?.Measure(lay.Form == MessageForm.Line ? Of(lay.Action) : default);
+        _action?.Measure(lay.Small ? default : Of(lay.Action, lay.Scale));
+        _small?.Measure(lay.Small ? Of(lay.Action, lay.Scale) : default);
         return new Size(width, height);
     }
 
@@ -175,35 +180,71 @@ public sealed partial class MessageView : Panel
             return finalSize;
         }
 
-        _glyph.Arrange(Rect(lay.Glyph));
-        _sentence.Arrange(Rect(lay.Sentence));
-        _detail.Arrange(Rect(lay.Detail));
         // Shown or not by opacity, never collapsed: the next measure reads every part's natural width.
-        Show(_detail, lay.Detail.Width > 0);
-        var line = lay.Form == MessageForm.Line;
-        if (_action is not null)
-        {
-            Show(_action, !line);
-            _action.Arrange(line ? default : Rect(lay.Action));
-        }
-
-        if (_small is not null)
-        {
-            Show(_small, line);
-            _small.Arrange(line ? Rect(lay.Action) : default);
-        }
-
+        Stand(_glyph, lay.Glyph, lay.Scale);
+        Stand(_sentence, lay.Sentence, lay.Scale);
+        Stand(_detail, lay.Detail, lay.Scale);
+        Stand(_action, lay.Small ? default : lay.Action, lay.Scale);
+        Stand(_small, lay.Small ? lay.Action : default, lay.Scale);
         Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Rect(0, 0, finalSize.Width, finalSize.Height) };
         return finalSize;
     }
 
-    /// <summary>Each part on one line at its type, the way the layout reads them.</summary>
+    /// <summary>The one scale every part is drawn at, from its own box's corner.</summary>
+    private readonly Microsoft.UI.Xaml.Media.ScaleTransform _grown = new();
+
+    private void Stand(FrameworkElement? part, DipRect box, double scale)
+    {
+        if (part is null)
+        {
+            return;
+        }
+
+        var shown = box.Width > 0 && box.Height > 0;
+        part.Opacity = shown ? 1 : 0;
+        part.IsHitTestVisible = shown;
+        part.RenderTransform = _grown;
+        part.Arrange(new Rect(box.X, box.Y, Math.Max(0, box.Width / scale), Math.Max(0, box.Height / scale)));
+    }
+
+    /// <summary>Each part on one line at its type, and the sentence's words, the way the layout reads them.</summary>
     private MessageMeasure Measures()
     {
         var sentence = Natural(_sentence, FamilyType.Body);
         var detail = _detail.Text.Length > 0 ? Natural(_detail, FamilyType.Caption) : 0;
-        var lineDetail = _detail.Text.Length > 0 ? Natural(_detail, FamilyType.Body) : 0;
-        return new MessageMeasure(sentence, detail, lineDetail, ButtonWidth(_action), ButtonWidth(_small));
+        if (_wordsOf != (_sentence.Text, _sentence.FontSize))
+        {
+            _wordsOf = (_sentence.Text, _sentence.FontSize);
+            Words();
+        }
+
+        return new MessageMeasure(sentence, detail, ButtonWidth(_action), ButtonWidth(_small)) { Words = _words, Space = _space };
+    }
+
+    private (string Text, double Size) _wordsOf;
+    private IReadOnlyList<double> _words = [];
+    private double _space;
+
+    /// <summary>The widths the sentence may break between: its words, or in a script that breaks without spaces its letters.</summary>
+    private void Words()
+    {
+        var probe = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
+        double Wide(string text)
+        {
+            probe.Text = text;
+            return Natural(probe, FamilyType.Body);
+        }
+
+        var words = new List<double>();
+        foreach (var word in _sentence.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var wide = Wide(word);
+            var letters = word.Any(c => c is >= '\u2E80' or (>= '\u0E00' and <= '\u0EFF')) ? word.Length : 1;
+            words.AddRange(Enumerable.Repeat(wide / letters, letters));
+        }
+
+        _words = words;
+        _space = Math.Max(0, Wide("n n") - Wide("nn"));
     }
 
     private static double Natural(TextBlock text, TypeStep step)
@@ -226,13 +267,5 @@ public sealed partial class MessageView : Panel
         return Math.Ceiling(button.DesiredSize.Width);
     }
 
-    private static void Show(UIElement part, bool shown)
-    {
-        part.Opacity = shown ? 1 : 0;
-        part.IsHitTestVisible = shown;
-    }
-
-    private static Size Of(DipRect box) => new(Math.Max(0, box.Width), Math.Max(0, box.Height));
-
-    private static Rect Rect(DipRect box) => new(box.X, box.Y, Math.Max(0, box.Width), Math.Max(0, box.Height));
+    private static Size Of(DipRect box, double scale) => new(Math.Max(0, box.Width / scale), Math.Max(0, box.Height / scale));
 }

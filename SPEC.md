@@ -17609,10 +17609,16 @@ item base's machinery above draws them; what each base is stands in one place, t
   right-click: a coordinator's call, the message has one action). Every state path draws it: the kit's panel, `ItemList`, the
   card's Set up, the forecast, the online readings, the calendar, the gallery, notes, the video stream, the visualizer.
 - **[S-18671]** **Stacked and centred** (owner, 2026-12-10, WR-52: "V3 Stacked centred"): the glyph (32) over the sentence (up
-  to two lines) over the detail over the action, centred on both axes, one inset inside every edge; where that stack does not
-  fit, the same parts as one row as wide as they are, centred, where it leaves its words at least 48 (`MessageLayout.MinText`);
-  else the tight stack (16 glyph, small gaps, one line); in a card less tall than a row, one line centred down it with the thin
-  row item's small action ([S-18648], WR-45). `MessageLayout.Lay`; tests `MessageBaseTests.S18671_`.
+  to two lines) over the detail over the action, centred on both axes; where that stack does not fit, the same parts as one
+  row as wide as they are, centred. Both at their natural size; a card that holds neither whole takes a form ([S-20790]).
+  `MessageLayout.Lay`; tests `MessageBaseTests.S18671_`.
+- **[S-20790]** **The message in a small card and in a large one** (WR-157). A card too small for the whole message takes a form
+  through `FormFit`, its parts leaving in one order: the detail line, the glyph, the action, at last the words, and then the
+  glyph stands alone (a problem's is the warning mark, its sentence the tip). Each form has its arrangements (a stack, a row, a
+  strip with the small glyph and the small button, the sentence on one line to eight); of those that say the same the one with
+  the larger type wins. The sentence wraps between its words, which the view measures, and is never cut; the action never stands
+  without it; nothing is drawn under the legible floor. A message is a note, not a reading, so it does not fill a card: past
+  three times its size it grows, to at most twice its type. Tests `MessageBaseTests.S20790_`.
 - **[S-18672]** **One rule for a widget's data** (`MessageRules`, owner, 2026-12-10): data from before and a refresh that
   failed, for any reason, is the face from the old data with the small warning glyph in the card's corner (`KitStatus`, its
   tooltip why and how old, `KitFreshness`), never the message (WR-54: "they should as good as possible keep their old state and

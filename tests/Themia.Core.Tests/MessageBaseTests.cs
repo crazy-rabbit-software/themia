@@ -16,77 +16,120 @@ public sealed class MessageBaseTests
     private static readonly MessageMeasure Quiet = new(Sentence: 150);
 
     /// <summary>With a detail line under the sentence.</summary>
-    private static readonly MessageMeasure Detailed = new(Sentence: 180, Detail: 120, LineDetail: 140, Action: 64, SmallAction: 44);
+    private static readonly MessageMeasure Detailed = new(Sentence: 180, Detail: 120, Action: 64, SmallAction: 44);
 
-    public static TheoryData<double, double> Sizes() => new()
+    /// <summary>The same as words, as the view measures them.</summary>
+    private static readonly MessageMeasure Worded = Failed with { Words = [52, 38, 24, 48, 48], Space = 5 };
+
+    private static readonly double[] Widths = [20, 30, 40, 60, 80, 100, 110, 160, 200, 240, 300, 440, 600, 800];
+
+    private static readonly double[] Heights = [20, 30, 40, 60, 80, 100, 130, 160, 240, 400, 800];
+
+    [Fact]
+    public void S20790_every_part_stands_inside_every_card_centred_legible_and_apart()
     {
-        { 220, 30 }, { 220, 60 }, { 110, 100 }, { 80, 100 }, { 160, 130 }, { 320, 240 }, { 440, 120 },
-    };
+        foreach (var m in new[] { Failed, Quiet, Detailed, Worded })
+        {
+            foreach (var width in Widths)
+            {
+                foreach (var height in Heights)
+                {
+                    var lay = MessageLayout.Lay(width, height, m);
+                    var at = $"{width}x{height} {lay}";
+                    var boxes = Drawn(lay).ToList();
+                    Assert.NotEmpty(boxes);
+                    foreach (var box in boxes)
+                    {
+                        Assert.True(box.X >= FamilySpace.CentredInsetAt(width) - 0.01 && box.Right <= width - FamilySpace.CentredInsetAt(width) + 0.01, at);
+                        Assert.True(box.Y >= FamilySpace.CentredInsetAt(height) - 0.01 && box.Bottom <= height - FamilySpace.CentredInsetAt(height) + 0.01, at);
+                    }
+
+                    var block = lay.Block;
+                    Assert.Equal(width - block.Right, block.X, 3);
+                    Assert.Equal(height - block.Bottom, block.Y, 3);
+                    Assert.True(lay.GlyphSize is 0 or >= ScaleFloor.Glyph - LayoutMath.Tolerance, at);
+                    Assert.True(lay.SentenceLines == 0 || FamilyType.Body.FontSize * lay.Scale >= ScaleFloor.Text - LayoutMath.Tolerance, at);
+                    Assert.True(lay.Detail.Width <= 0 || FamilyType.Caption.FontSize * lay.Scale >= ScaleFloor.Text - LayoutMath.Tolerance, at);
+                    Assert.True(lay.Scale is > 0 and <= MessageLayout.MostScale, at);
+
+                    // The button never stands without the words that say what it does.
+                    Assert.True(lay.Action.Width <= 0 || lay.Sentence.Width > 0, at);
+                    for (var i = 0; i < boxes.Count; i++)
+                    {
+                        for (var j = i + 1; j < boxes.Count; j++)
+                        {
+                            Assert.True(boxes[i].Right <= boxes[j].X + 0.01 || boxes[j].Right <= boxes[i].X + 0.01
+                                || boxes[i].Bottom <= boxes[j].Y + 0.01 || boxes[j].Bottom <= boxes[i].Y + 0.01, at);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S20790_a_larger_card_never_says_less()
+    {
+        foreach (var m in new[] { Failed, Quiet, Detailed, Worded })
+        {
+            for (var width = 20.0; width < 800; width += 10)
+            {
+                foreach (var height in Heights)
+                {
+                    var here = MessageLayout.Lay(width, height, m).Says;
+                    Assert.True(MessageLayout.Lay(width + 10, height, m).Says >= here, $"{width}x{height}, wider");
+                    Assert.True(MessageLayout.Lay(width, height + 10, m).Says >= here, $"{width}x{height}, taller");
+                }
+            }
+        }
+    }
 
     [Theory]
-    [MemberData(nameof(Sizes))]
-    public void S18671_every_part_stands_one_inset_inside_the_card_and_the_block_is_centred(double width, double height)
+    [InlineData(20, 20, MessageForm.Icon)]
+    [InlineData(40, 20, MessageForm.Icon)]
+    [InlineData(30, 400, MessageForm.Icon)]
+    [InlineData(600, 20, MessageForm.Line)]
+    [InlineData(300, 30, MessageForm.Line)]
+    [InlineData(110, 100, MessageForm.Stack)]
+    [InlineData(800, 60, MessageForm.Row)]
+    [InlineData(400, 400, MessageForm.Stack)]
+    public void S20790_the_parts_leave_in_one_order(double width, double height, MessageForm form)
     {
-        foreach (var m in new[] { Failed, Quiet, Detailed })
-        {
-            var lay = MessageLayout.Lay(width, height, m);
-            foreach (var box in Drawn(lay))
-            {
-                Assert.True(box.X >= FamilySpace.Inset - 0.01, $"{width}x{height}: {box} left of the inset");
-                Assert.True(box.Right <= width - FamilySpace.Inset + 0.01, $"{width}x{height}: {box} right of the inset");
-
-                // A line's card is one line tall: centred down, inside the card; else one inset from the top and the foot.
-                var edge = lay.Form == MessageForm.Line ? 0 : FamilySpace.Inset;
-                Assert.True(box.Y >= edge - 0.01, $"{width}x{height}: {box} over the top");
-                Assert.True(box.Bottom <= height - edge + 0.01, $"{width}x{height}: {box} under the foot");
-            }
-
-            var block = lay.Block;
-            Assert.Equal(width - block.Right, block.X, 3);
-            Assert.Equal(height - block.Bottom, block.Y, 3);
-        }
+        var lay = MessageLayout.Lay(width, height, Worded);
+        Assert.True(form == lay.Form, lay.ToString());
     }
 
     [Fact]
-    public void S18671_a_card_one_line_tall_holds_the_message_as_one_line_with_the_small_action_at_its_end()
-    {
-        var lay = MessageLayout.Lay(220, 30, Detailed);
-        Assert.Equal(MessageForm.Line, lay.Form);
-        Assert.Equal(MessageLayout.LineGlyph, lay.GlyphSize);
-        Assert.Equal(MessageLayout.SmallActionHeight, lay.Action.Height);
-        Assert.True(lay.Action.X >= lay.Sentence.Right, "the action stands after the words");
-
-        // The detail is cut first: the sentence keeps its room, the detail has what is left (none here).
-        Assert.True(lay.Sentence.Width > 0);
-        Assert.True(lay.Detail.Width < Detailed.LineDetail);
-    }
-
-    [Fact]
-    public void S18671_it_stacks_where_the_card_holds_the_stack_and_lies_as_a_centred_row_where_it_does_not()
+    public void S18671_it_stacks_at_its_type_where_the_card_holds_the_stack_and_lies_as_a_centred_row_where_it_does_not()
     {
         // Owner, 2026-12-10, WR-52: "V3 Stacked centred".
-        var gauge = MessageLayout.Lay(200, 150, Failed);
-        Assert.Equal(MessageForm.Stack, gauge.Form);
-        Assert.Equal(MessageLayout.Glyph, gauge.GlyphSize);
-        Assert.True(gauge.Glyph.Bottom <= gauge.Sentence.Y && gauge.Sentence.Bottom <= gauge.Action.Y, "glyph over sentence over action");
-        Assert.Equal(200 - gauge.Action.Right, gauge.Action.X, 6);
+        var stack = MessageLayout.Lay(300, 200, Failed);
+        Assert.Equal((MessageForm.Stack, 1.0, MessageLayout.Glyph), (stack.Form, stack.Scale, stack.GlyphSize));
+        Assert.True(stack.Glyph.Bottom <= stack.Sentence.Y && stack.Sentence.Bottom <= stack.Action.Y, "glyph over sentence over action");
+        Assert.Equal(MessageLayout.ActionHeight, stack.Action.Height, 6);
 
-        // A 60 row is less tall than the stack: the row, as wide as its parts, centred.
+        // Under about 100 tall: the row, as wide as its parts, centred.
         var row = MessageLayout.Lay(440, 60, Failed);
-        Assert.Equal(MessageForm.Row, row.Form);
-        Assert.Equal(Failed.Sentence, row.Sentence.Width);
+        Assert.Equal((MessageForm.Row, 1.0), (row.Form, row.Scale));
+        Assert.Equal(Failed.Sentence, row.Sentence.Width, 6);
     }
 
     [Fact]
-    public void S18671_a_card_too_narrow_for_a_rows_words_takes_the_tight_stack()
+    public void S20790_a_large_card_grows_the_message_gently()
     {
-        // The tile and the forecast grid's day, 100 tall: no room for the large glyph's stack, and a row would leave its words none.
-        foreach (var width in new[] { 110.0, 80.0 })
-        {
-            var lay = MessageLayout.Lay(width, 100, Failed);
-            Assert.Equal(MessageForm.Stack, lay.Form);
-            Assert.Equal(MessageLayout.LineGlyph, lay.GlyphSize);
-        }
+        Assert.Equal(1, MessageLayout.Lay(400, 400, Failed).Scale);
+        Assert.InRange(MessageLayout.Lay(800, 800, Quiet).Scale, 1.01, MessageLayout.MostScale);
+        Assert.Equal(MessageLayout.MostScale, MessageLayout.Lay(3000, 3000, Quiet).Scale);
+    }
+
+    [Fact]
+    public void S20790_the_sentence_wraps_between_its_words_and_no_line_is_cut()
+    {
+        Assert.Equal(Worded.Sentence, MessageLayout.Wrapped(Worded, 1));
+
+        // "Couldn't reach the" 124, "weather service" 101: a spare one for the text's own rounding.
+        Assert.InRange(MessageLayout.Wrapped(Worded, 2), 124, 127);
+        Assert.True(MessageLayout.Wrapped(Worded, 8) >= Worded.Words!.Max());
     }
 
     [Fact]
@@ -95,8 +138,6 @@ public sealed class MessageBaseTests
         var lay = MessageLayout.Lay(320, 240, Quiet);
         Assert.Equal(default, lay.Action);
         Assert.Equal(default, lay.Detail);
-        Assert.Equal(MessageLayout.Glyph, MessageLayout.RowHeight(Quiet));
-        Assert.Equal(FamilyType.Body.LineHeight + FamilyType.Caption.LineHeight, MessageLayout.RowHeight(Detailed));
     }
 
     [Theory]
@@ -180,9 +221,9 @@ public sealed class MessageBaseTests
     [Fact]
     public void S18670_a_line_holds_its_small_action_whole()
     {
-        var lay = MessageLayout.Lay(300, 30, Failed);
-        Assert.Equal(MessageForm.Line, lay.Form);
-        Assert.Equal(Failed.SmallAction, lay.Action.Width, 3);
+        var lay = MessageLayout.Lay(400, 30, Failed);
+        Assert.True(lay is { Form: MessageForm.Line, Small: true }, lay.ToString());
+        Assert.Equal(Failed.SmallAction * lay.Scale, lay.Action.Width, 3);
     }
 
     private static IEnumerable<DipRect> Drawn(MessageLay lay)
