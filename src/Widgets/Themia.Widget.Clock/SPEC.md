@@ -197,7 +197,8 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   sentence, else as the line under.
 - **[S-20765]** **The dial's card**: the dial as large as the card's shorter side in the inset, from 160 drawn with its marks and hands
   larger as one, as a real one is; under 28 the time in figures. In a card far wider or taller than the dial the time in figures over its
-  line stands beside or under it, never taking anything from the dial, in one place from the size it joins at. Tests `ClockFormsTests.S20765_`.
+  line stands beside or under it, never taking anything from the dial, in one place from the size it joins at; their box counts as
+  drawn from edge to edge, so the dial and its figures stand in the card's middle, whole. Tests `ClockFormsTests.S20765_`.
 - **[S-6744]** *(Retired by [S-12805]: the Date style is the Date widget, `src/Widgets/Themia.Widget.Date`.)*
 - **[S-1489]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
 - **[S-5300]**..**[S-5304]** *(Retired by [S-12805]: the clock's Date style went to its own widget again,

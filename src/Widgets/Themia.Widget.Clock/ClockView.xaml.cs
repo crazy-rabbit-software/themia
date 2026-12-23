@@ -111,6 +111,7 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
     private readonly List<FlipCard> _flipCards = [];
 
     /// <summary>[S-6743] The dial and its line, under it or beside it.</summary>
+    private readonly Filled _figuresBox = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel _dialLine = new();
     private readonly Canvas _dial = new() { FlowDirection = FlowDirection.LeftToRight, VerticalAlignment = VerticalAlignment.Center };
 
@@ -161,6 +162,7 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
         _light = new ItemLight(_item);
         _fit.Margin = Family.Inset;
         _fit.Parts.Add(_stack);
+        _figuresBox.Children.Add(_figures);
         _item.Child = _fit;
         Root.Children.Add(_item);
         _under.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -271,7 +273,9 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
         var form = _fitted.Form;
         _fit.Most = _fitted.Held ? _fitted.Scale : double.PositiveInfinity;
         var (before, after) = form.HasDial || form.HasWords || form.Cards ? default : Overhang(_fitted.Scale);
-        _fit.Margin = new Thickness(_fitted.InsetX + before, _fitted.InsetY, _fitted.InsetX + (form.Meridiem || form.Shape == ClockShape.Line ? 0 : after), _fitted.InsetY);
+        // Its AM ends a pixel within a card with no inset: a letter drawn small is a hair wider than it measures, and the card's edge cut it.
+        after = form.Meridiem || form.Shape == ClockShape.Line ? _bare ? 1 : 0 : after;
+        _fit.Margin = new Thickness(_fitted.InsetX + before, _fitted.InsetY, _fitted.InsetX + after, _fitted.InsetY);
 
         // [S-20763] A world clock's dial moves its second hand only where it says whose time it is.
         _dialSeconds = _config.DrawsSeconds && (form.Under || !wantsLine);
@@ -567,10 +571,18 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
             _figures.Most = fit.Held ? fit.Scale / larger : double.PositiveInfinity;
             _underWidth = room.Width / Math.Max(0.01, fit.Scale);
             _figures.Parts.Add(LayTime(fit.Form));
-            _dialLine.Children.Add(_figures);
+            _dialLine.Children.Add(_figuresBox);
         }
 
         _stack.Children.Add(_dialLine);
+    }
+
+    /// <summary>[S-20765] The box of the figures with a dial: their ink fills it, whatever scale they are drawn at in it (read through them, their lines' room at their own size stood the face off its middle).</summary>
+    private sealed partial class Filled : Grid, IInked
+    {
+        public LineInk Ink => LineInk.None;
+
+        public bool IsRow => false;
     }
 
     /// <summary>[S-1484] Left, centre or right ([S-6583]) for the face and every line of it.</summary>
