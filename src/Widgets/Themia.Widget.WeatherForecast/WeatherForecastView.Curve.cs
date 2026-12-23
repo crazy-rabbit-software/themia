@@ -1,7 +1,10 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
@@ -102,6 +105,24 @@ internal sealed partial class WeatherForecastView
         grid.Children.Insert(0, chart);
         columns.Children.Add(grid);
         return columns;
+    }
+
+    /// <summary>[S-20742] No room for a curve: today alone, a lone item in the forms of [S-20604], lit and linked as its column is.</summary>
+    private void Headline(IReadOnlyList<ForecastDay> days, DateOnly today, WidgetArea area)
+    {
+        var day = days.FirstOrDefault(d => d.Day == today) ?? days[0];
+        var hit = new Border { Background = Family.Brush(ColourRole.Clear) };
+        ToolTipService.SetToolTip(hit, Describe(day));
+        LinkDay(hit, day.Day);
+        ItemMark.Mark(hit);
+        var face = new ItemFace(_host) { IsHitTestVisible = false };
+        face.List.Arrangement = ItemStyle.List;
+        face.List.Alone = true;
+        face.List.Margin = default;
+        face.Size(area);
+        face.Show(ForecastItems.Headline(day, today, _config.DrawsPrecipitation, Strings.Current), new ItemDraw([], ItemShape.Device with { Bar = false, Even = false }));
+        _plot.Children.Add(hit);
+        _plot.Children.Add(face);
     }
 
     /// <summary>[S-16441] WR-54: the last day's title on the curve: a stale forecast's mark stands before it, over no part.</summary>

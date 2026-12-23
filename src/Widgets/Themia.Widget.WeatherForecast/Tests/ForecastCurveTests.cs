@@ -101,7 +101,7 @@ public sealed class ForecastCurveTests
     }
 
     [Fact]
-    public void S11146_S14810_the_curve_shows_the_days_its_width_reaches_each_a_column_of_its_one_width_and_every_part()
+    public void S11146_the_curve_shows_the_days_its_width_holds_in_like_columns_and_every_part()
     {
         var config = new WeatherForecastConfig { Style = ForecastStyle.Curve };
         var plan = ForecastCurve.Plan(new WidgetArea(300, 160), config);
@@ -129,6 +129,50 @@ public sealed class ForecastCurveTests
 
         // [S-14502] A card two days wider shows seven days; its height is the chart's, never a count.
         Assert.Equal(7, ForecastCurve.Plan(new WidgetArea(7 * 60, 300), config).Days);
+    }
+
+    [Fact]
+    public void S20742_the_curve_gives_up_the_rain_the_lows_and_the_skies_in_order_and_ends_with_today()
+    {
+        var config = new WeatherForecastConfig { Style = ForecastStyle.Curve };
+        ForecastCurvePlan At(double width, double height) => ForecastCurve.Plan(new WidgetArea(width, height), config);
+
+        var last = ForecastCurveForm.Today;
+        for (var height = 10.0; height <= 800; height += 10)
+        {
+            var plan = At(300, height);
+            Assert.True(plan.Form <= last, $"{height}: {plan.Form} after {last}");
+            last = plan.Form;
+            if (plan.Form != ForecastCurveForm.Today)
+            {
+                // The parts and the chart fill the slot to its inset, the lines never flatter than their least.
+                Assert.Equal(height - 12, ForecastCurve.Parts(plan.Precipitation, plan.Icon) + plan.ChartHeight, 6);
+                Assert.True(plan.Bottom - plan.Top >= ForecastCurve.LinesLeast - FamilyShape.Stroke, $"{height}: {plan}");
+            }
+        }
+
+        Assert.Equal(ForecastCurveForm.Full, last);
+        Assert.Equal([ForecastCurveForm.Today, ForecastCurveForm.Line, ForecastCurveForm.Highs, ForecastCurveForm.Temperatures],
+            new[] { 60.0, 80, 100, 120 }.Select(h => At(300, h).Form));
+
+        // Rain left out by the user: nothing to give up first.
+        config.HiddenDetails = [ForecastDetail.Precipitation];
+        Assert.Equal(ForecastCurveForm.Temperatures, At(300, 400).Form);
+    }
+
+    [Theory]
+    [InlineData(90, 0)]
+    [InlineData(100, 2)]
+    [InlineData(300, 5)]
+    [InlineData(350, 5)]
+    [InlineData(800, 13)]
+    [InlineData(3840, 14)]
+    public void S20742_the_days_share_the_width_and_none_is_cut(double width, int days)
+    {
+        var plan = ForecastCurve.Plan(new WidgetArea(width, 400), new WeatherForecastConfig { Style = ForecastStyle.Curve });
+        Assert.Equal(days == 0 ? ForecastCurveForm.Today : ForecastCurveForm.Full, plan.Form);
+        Assert.Equal(Math.Max(1, days), plan.Days);
+        Assert.Equal(width, plan.Days * plan.ColumnWidth, 6);
     }
 
     [Fact]
