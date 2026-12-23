@@ -188,6 +188,7 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   minutes) or, in a strip, with the city and the offset after the time ([S-1484]), whichever draws the time larger; the Stacked
   style keeps its stack until one line draws the time 1.6 times as large. Flip's cards, the sentence and the dial give way to the plain
   figures where they cannot be read, so every clock tells the time at 20 × 20. Measured on the widest time, so nothing moves as it runs.
+  A new card draws its style whole at its own size in the inset of 12; a card that holds less of it stands on the smaller inset.
   Where the seconds left, the clock wakes once a minute ([S-52]). Tests `ClockFormsTests.S20763_`.
 - **[S-20764]** **The sentence fills its card** (root [S-20760]): wrapped at the width it is largest at and scaled as one, each sentence for
   itself; whether a card shows the sentence or the figures is judged on the language's longest one at 9, so it does not come and go

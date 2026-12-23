@@ -64,6 +64,9 @@ public static class ClockForms
     /// <summary>A strip's line after the time may not make the time smaller than this share of what it is alone.</summary>
     public const double LineHold = 0.8;
 
+    /// <summary>The sentence keeps its own card's lines while it is at least this share of the largest it could be.</summary>
+    public const double WordsHold = 0.75;
+
     /// <summary>The most of its line under a stack makes room for; a longer one is its city, then cut.</summary>
     public const double UnderMost = 120;
 
@@ -84,10 +87,11 @@ public static class ClockForms
             return new ClockFit(sentence, 1, FamilySpace.InsetAt(width), FamilySpace.InsetAt(height));
         }
 
-        FormNeed Needs(ClockForm form) => Need(figure, form);
-        double Alone(ClockForm form) => FormFit.ScaleOf(Needs(form with { Shape = ClockShape.Row, Under = false }), width, height);
-        var forms = Of(figure).Where(f => f.Shape != ClockShape.Line || FormFit.ScaleOf(Needs(f), width, height) >= LineHold * Alone(f)).ToList();
-        var needs = forms.Select(Needs).ToList();
+        // Of the card's shape alone, no inset in it: what a strip says does not come and go as it grows as one.
+        double Drawn(ClockForm form) => Need(figure, form) is var need ? Math.Min(width / need.Width, height / need.Height) : 0;
+        double Alone(ClockForm form) => Drawn(form with { Shape = ClockShape.Row, Under = false });
+        var forms = Of(figure).Where(f => f.Shape != ClockShape.Line || Drawn(f) >= LineHold * Alone(f)).ToList();
+        var needs = forms.Select(f => Need(figure, f)).ToList();
         var chosen = FormFit.Fit(needs, width, height);
         var need = needs[chosen.Index];
         return new ClockFit(forms[chosen.Index], chosen.Scale, need.InsetAt(width), need.InsetAt(height));
@@ -190,7 +194,9 @@ public static class ClockForms
 
         var text = Math.Min(form.Meridiem ? unit.FontSize : step.FontSize, form.Under ? form.Shape == ClockShape.Line ? LineStep.FontSize : under.FontSize : step.FontSize);
         var held = figure.Style == ClockStyle.Stacked && form.Stacked ? StackHold : 1;
-        return new FormNeed(detail, width, height, text) { Centred = true, Reads = step.FontSize * held };
+        // A face its card holds less of than its config asks stands on the smaller inset; a whole one on the family's, as in its own card.
+        var whole = !Plain(figure, form) && form.Seconds == figure.Seconds && form.Meridiem == (figure.Meridiem.Length > 0) && form.Under == (figure.Line > 0);
+        return new FormNeed(detail, width, height, text) { Centred = !whole, Reads = step.FontSize * held };
     }
 
     private static FormNeed Dial(ClockForm form, double line, int detail)

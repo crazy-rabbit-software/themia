@@ -349,7 +349,7 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
         var step = ClockFace.Words;
         var line = under ? FamilyType.Under(step) : step;
         var more = (under ? line.LineHeight : 0) - LineInk.Of(step).Over - LineInk.Of(line).Under;
-        return Wrapped.Fit(_wordsProbe, text, width - (2 * FamilySpace.InsetAt(width)), height - (2 * FamilySpace.InsetAt(height)), (_, lines) => (lines.Width, lines.Height + more), ClockFace.WordsWidth);
+        return Wrapped.Fit(_wordsProbe, text, width - (2 * FamilySpace.InsetAt(width)), height - (2 * FamilySpace.InsetAt(height)), (_, lines) => (lines.Width, lines.Height + more), ClockFace.WordsWidth, ClockForms.WordsHold);
     }
 
     /// <summary>[S-6013] The sentence, set for the card.</summary>

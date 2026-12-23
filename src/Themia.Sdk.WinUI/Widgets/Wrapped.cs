@@ -15,16 +15,16 @@ public static class Wrapped
 
     /// <summary>
     /// The set of <paramref name="text"/> in <paramref name="width"/> by <paramref name="height"/>. <paramref name="block"/>: what
-    /// the block it stands in takes (its own width and its ink's height) with the text's lines so wide and so tall, set at a width. <paramref name="held"/>: its own card's set, kept while it is about as large.
+    /// the block it stands in takes (its own width and its ink's height) with the text's lines so wide and so tall, set at a width. <paramref name="held"/>: its own card's set, kept while it is at least <paramref name="hold"/> of the largest.
     /// </summary>
-    public static TextSet Fit(TextBlock probe, string text, double width, double height, Func<double, Size, (double Width, double Height)> block, double held = 0)
+    public static TextSet Fit(TextBlock probe, string text, double width, double height, Func<double, Size, (double Width, double Height)> block, double held = 0, double hold = TextFill.Hold)
     {
         ArgumentNullException.ThrowIfNull(probe);
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(block);
         var whole = Measure(probe, text, double.PositiveInfinity).Width;
         var least = Longest(probe, text);
-        return TextFill.Fit(width, height, least, Math.Max(least, whole), set => block(set, Measure(probe, text, set)), held);
+        return TextFill.Fit(width, height, least, Math.Max(least, whole), set => block(set, Measure(probe, text, set)), held, hold);
     }
 
     /// <summary>The widest word of <paramref name="text"/>: the narrowest its lines are set. A script written without spaces breaks between any two characters.</summary>
