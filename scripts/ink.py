@@ -54,9 +54,14 @@ def depth(shape, most):
 
 
 def ink_of(pixels, scale, least=60):
-    """The card's ink: its pixels off its own colour, its rim (the outline, the rounded corners) left out."""
+    """The card's ink: its pixels off its own colour, its rim (the outline, the rounded corners) left out, and a
+    pixel on its own (a speck at the border of a scaled picture)."""
     rim = max(2, int(np.ceil(LINE * scale)))
-    return off_ground(pixels, least) & (depth(shape_of(pixels), rim) >= rim)
+    ink = off_ground(pixels, least) & (depth(shape_of(pixels), rim) >= rim)
+    padded = np.pad(ink, 1).astype(int)
+    h, w = ink.shape
+    round_it = sum(padded[1 + dy:1 + dy + h, 1 + dx:1 + dx + w] for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+    return ink & (round_it > 1)
 
 
 def bands_of(ink, scale):

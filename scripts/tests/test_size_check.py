@@ -51,6 +51,8 @@ class Insets(unittest.TestCase):
         whole = {'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 100, 'h': 60}
         self.assertIs(whole, sizing.lone(card(items=[whole])))
         self.assertIsNone(sizing.lone(card(items=[dict(whole, h=30)])))
+        scaled = {'x': 0, 'y': 0, 'w': 798.2, 'h': 798.2, 'fw': 799.0, 'fh': 798.2, 'cut': True}
+        self.assertIs(scaled, sizing.lone(card(items=[scaled], w=800.0, h=800.0)))
         self.assertIsNone(sizing.lone(card(items=[whole, whole])))
 
     def test_S14810_a_sliver_is_under_a_third(self):
@@ -94,8 +96,10 @@ class OneCard(unittest.TestCase):
         self.assertEqual([], check.cuts(card(last, items=items, w=200.0, h=100.0)))
         self.assertEqual(1, len(check.cuts(card(dict(last, hid=[0, 0, 6, 0]), items=items, w=200.0, h=100.0))))
 
-    def test_S14810_a_sliver_is_a_finding(self):
-        self.assertIn('sliver', check.cuts(card(items=rows(4, h=95.0), w=200.0, h=95.0))[0]['what'])
+    def test_S20606_an_item_larger_than_its_card_is_no_cut_row(self):
+        item = {'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 200, 'h': 20, 'fw': 200, 'fh': 26, 'cut': True}
+        found = check.cuts(card(text('10:42 AM', x=44, y=0, w=108, h=20, hid=[0, 2.8, 0, 2.7]), items=[item], w=200.0, h=20.0))
+        self.assertEqual(['"10:42 AM" cut flat'], [f['what'] for f in found])
 
     def test_S20606_marks_and_texts_over_one_another(self):
         mark = {'x': 20, 'y': 20, 'w': 16, 'h': 16}
@@ -190,13 +194,20 @@ class Pixels(unittest.TestCase):
         p[20:40, 90:, 3] = 255
         self.assertIn('at the right', check.edge_ink(p, card(), 1)['what'])
 
+    def test_S14810_a_sliver_is_a_finding_where_it_draws(self):
+        p = self.picture(w=100, h=80)
+        cut = {'t': 'RowBlock', 'g': 0, 'x': 0, 'y': 72, 'w': 100, 'h': 8, 'fw': 100, 'fh': 30, 'cut': True}
+        self.assertIsNone(check.slivers(card(items=[cut], h=80.0), ink.ink_of(p, 1), 1))
+        p[74:77, 12:28, :3] = 255
+        self.assertIn('27%', check.slivers(card(items=[cut], h=80.0), ink.ink_of(p, 1), 1)['value'])
+
     def test_S14810_a_cut_items_first_pixels_are_a_sliver(self):
         p = self.picture(w=100, h=80)
         cut = {'t': 'RowBlock', 'g': 0, 'x': 0, 'y': 60, 'w': 100, 'h': 14, 'fw': 100, 'fh': 30, 'cut': True}
         p[72:74, 12:28, :3] = 255
-        self.assertIn('sliver', check.crumbs(card(items=[cut], h=80.0), ink.ink_of(p, 1), 1)['what'])
+        self.assertIn('sliver', check.slivers(card(items=[cut], h=80.0), ink.ink_of(p, 1), 1)['what'])
         p[64:74, 12:28, :3] = 255
-        self.assertIsNone(check.crumbs(card(items=[cut], h=80.0), ink.ink_of(p, 1), 1))
+        self.assertIsNone(check.slivers(card(items=[cut], h=80.0), ink.ink_of(p, 1), 1))
 
     def test_S20606_a_text_the_picture_does_not_show_is_none(self):
         p = self.picture()

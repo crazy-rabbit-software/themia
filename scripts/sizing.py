@@ -28,16 +28,23 @@ def slack(inset, most=4.0):
     return min(most, inset / 3)
 
 
+def scaled(side):
+    """How far an item scaled up to its card may end short of it: it is laid on whole pixels before the scale."""
+    return TOL + side / 200
+
+
 def lone(card):
     """The one item that is the whole card (a reading, a tile, a list's headline): it takes its form from the card
     ([S-20604]), so what holds for a list's repeated items (their fixed size, from the top edge, the last cut) is not asked
-    of it. None for a card of several items, or of one that leaves room (a list of one)."""
+    of it; nor does the card's edge cut it as it cuts a list's last item: one too large for its card is a fault. None for a
+    card of several items, or of one that leaves room (a list of one)."""
     items = card.get('items') or []
     if len(items) != 1:
         return None
     i = items[0]
-    whole = i['x'] <= TOL and i['y'] <= TOL and i['x'] + i['w'] >= card['w'] - TOL and i['y'] + i['h'] >= card['h'] - TOL
-    return i if whole and not i.get('cut') else None
+    wide, tall = scaled(card['w']), scaled(card['h'])
+    whole = i['x'] <= TOL and i['y'] <= TOL and i['x'] + i['w'] >= card['w'] - wide and i['y'] + i['h'] >= card['h'] - tall
+    return i if whole else None
 
 
 def repeated(card):
@@ -47,7 +54,7 @@ def repeated(card):
     count = {}
     for i in items:
         count[i['g']] = count.get(i['g'], 0) + 1
-    return [i for i in items if count[i['g']] > 1 or i.get('cell') or i.get('cut') or i['t'] == 'HeadView']
+    return [i for i in items if i is not lone(card) and (count[i['g']] > 1 or i.get('cell') or i.get('cut') or i['t'] == 'HeadView')]
 
 
 def sliver(item):
@@ -58,6 +65,13 @@ def sliver(item):
     shares = [item[a] / whole for a, whole in (('h', item.get('fh', item['h'])), ('w', item.get('fw', item['w']))) if whole > 0]
     least = min(shares, default=1.0)
     return least if least < LEAST_SHOWN - 0.01 else None
+
+
+def draws(card, item):
+    """Whether what shows of an item holds any text, glyph or picture."""
+    return any(min(p['x'] + p['w'], item['x'] + item['w']) - max(p['x'], item['x']) > 1
+               and min(p['y'] + p['h'], item['y'] + item['h']) - max(p['y'], item['y']) > 1
+               for p in card.get('ink', []) + card.get('texts', []))
 
 
 def raster(image_width, layout):

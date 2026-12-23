@@ -306,8 +306,8 @@ def judge(kind, card, layout, style='', natural=None):
         wide = left <= limit and right <= limit
         align = 'right' if transport_alone(kind, layout) else (layout or {}).get('align', 'center')
         if not wide:
-            found += across(left, right, align, limit)
-        if not tall and abs(top - foot) > TOLERANCE:
+            found += across(left, right, align, limit, w)
+        if not tall and not alike(top, foot, h):
             found.append(f'reading off centre top/foot {top:.1f}/{foot:.1f}')
         if grown and not tall and not wide and not found:
             found.append(f'reading short of the inset on both axes {left:.1f}/{right:.1f}, {top:.1f}/{foot:.1f}')
@@ -379,14 +379,20 @@ def wrapped(items, width):
     return -EDGE <= width - reach < cell
 
 
-def across(left, right, align, limit):
+def alike(a, b, side):
+    """Whether two bands across from one another are the same: within what the measure may be off by, or a twentieth of the
+    card's side (letters stand off the middle of their line's box, further the larger they are)."""
+    return abs(a - b) <= max(TOLERANCE, side / 20)
+
+
+def across(left, right, align, limit, width):
     """[S-14301] The side bands of a reading that fills its card's height, judged by where its alignment puts it: centred,
     the two alike; at the start, the left within the inset and the right free; at the end, the right within it."""
     if align == 'left':
         return [] if left <= limit else [f'reading off the start {left:.1f}/{right:.1f}']
     if align == 'right':
         return [] if right <= limit else [f'reading off the end {left:.1f}/{right:.1f}']
-    return [] if abs(left - right) <= TOLERANCE else [f'reading off centre sides {left:.1f}/{right:.1f}']
+    return [] if alike(left, right, width) else [f'reading off centre sides {left:.1f}/{right:.1f}']
 
 
 def spans(items, width):

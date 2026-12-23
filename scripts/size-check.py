@@ -10,8 +10,9 @@ at the 21 boxes of the size matrix, and each style's first state at a walk of bo
 pass the checks share (scripts/renders.py: cached by build, at most four render processes on the PC, a hard timeout a
 picture). It judges the render's own facts (`--layout-json`: every text and glyph with its words, the size it is drawn at, its
 letters' box, what is hidden of it, the letters left before its ellipsis; items, plots, pictures, fields, marks, messages) and
-the picture's pixels where the facts do not say. `--ground transparent` draws the Transparent card, whose content has the same
-edges and nothing behind it. The rules, each finding naming kind, style, state, theme, box and the value:
+the picture's pixels where the facts do not say. `--ground transparent` draws the Transparent card, whose content runs to the
+card's edges by design: its cuts are judged, not its insets or ink on the edge. The rules, each finding naming kind, style,
+state, theme, box and the value:
 
 - `blank` (a): no ink in the card; or an ellipsis or a button as the only thing; as a warning, no word or figure in a box of
   80 x 30 or more where the natural size has some.
@@ -55,7 +56,7 @@ WALK = [(w, w) for w in (30, 50, 70, 80, 90, 100, 130, 160, 200, 300, 600)] \
     + [(w, 20) for w in (60, 120, 300)] + [(w, 30) for w in (60, 160, 300)] \
     + [(w, 60) for w in (80, 100, 130, 200, 240, 300, 400)] + [(w, 100) for w in (80, 130, 160, 200, 240, 400, 600)] \
     + [(20, 40), (20, 200), (40, 80), (40, 160), (60, 100), (60, 300), (110, 40), (110, 80), (110, 160), (160, 240), (200, 400),
-       (240, 80), (240, 160), (240, 240), (240, 400), (400, 200), (600, 400)]
+       (300, 110), (240, 80), (240, 160), (240, 240), (240, 400), (400, 200), (600, 400)]
 LARGE = {(800, 800), (800, 200), (200, 800), (30, 400), (600, 20)}
 PAGE = (1560, 2600)  # DIP: a sheet that wraps, and the most of it that comes back at the raster scale (4096 px)
 STUB = 5
@@ -154,13 +155,13 @@ def panels(card):
 
 # ---- the rules on one card
 
-def judge(card, natural_says=True, ink=None, bands=None):
+def judge(card, natural_says=True, ink=None, bands=None, bare=False):
     """The findings of one card by its facts, and by what was measured on the picture: `ink`, the share of its pixels with
-    ink, and `bands`, the empty bands round it."""
+    ink, and `bands`, the empty bands round it. `bare`: the Transparent card, which keeps no inset."""
     found = blank(card, natural_says, ink)
     if any(f['what'] == 'nothing drawn' for f in found):
         return found
-    return found + cuts(card) + insets(card, bands) + small(card) + stubs(card)
+    return found + cuts(card) + ([] if bare else insets(card, bands)) + small(card) + stubs(card)
 
 
 def blank(card, natural_says=True, ink=None):
@@ -189,7 +190,7 @@ SIDES = ('left', 'top', 'right', 'foot')
 def cuts(card):
     found = []
     drawn = parts(card)
-    rows = [i for i in card.get('items', []) if i.get('cut')]
+    rows = [i for i in card.get('items', []) if i.get('cut') and i is not sizing.lone(card)]
     for p in drawn:
         # What a list's cut item loses with it is the list's (WR-4), on the axis the item is cut; a field scrolls its text.
         row = next((i for i in rows if middle_in(i, p) or holds(i, p)), None)
@@ -220,11 +221,6 @@ def cuts(card):
         b = next((b for b in letters[n + 1:] if min(overlap(a['box'], b['box'])) > 2), None)
         if b is not None:
             found.append(finding('cut', 'two texts over one another', f'{name(a)} and {name(b)}'))
-            break
-    for i in card.get('items', []):
-        share = sizing.sliver(i)
-        if share is not None:
-            found.append(finding('cut', 'a sliver of the next item', f'{share:.0%} of it shows'))
             break
     return found
 
@@ -355,15 +351,23 @@ def lost(a, b, natural=None):
 
 # ---- the pixels
 
-def crumbs(card, ink, scale):
-    """A cut item of which only the first pixels of its icon or letters show: under CRUMB DIP of ink at the card's foot. (Its
-    box may show more than a third: its padding does.)"""
+def slivers(card, ink, scale):
+    """A cut item of which too little shows: less than a third of it, or only the first pixels of its icon or letters (under
+    CRUMB DIP of ink at the card's foot; its box may show more than a third, its padding does). One whose part in the card
+    draws nothing is none."""
     for i in card.get('items', []):
-        if not i.get('cut') or i.get('fh', i['h']) - i['h'] <= sizing.TOL or i['y'] <= sizing.TOL or sizing.sliver(i) is not None:
+        if not i.get('cut') or i['y'] <= sizing.TOL:
             continue
-        rows = np.nonzero(ink[int(i['y'] * scale):int(foot(i) * scale), max(0, int(i['x'] * scale)):int(right(i) * scale)].any(axis=1))[0]
-        if len(rows) and foot(i) - i['y'] - rows[0] / scale < CRUMB:
-            return finding('cut', 'a sliver of the next item', f"{foot(i) - i['y'] - rows[0] / scale:.1f} DIP of what it shows")
+        shown = ink[int(i['y'] * scale):int(foot(i) * scale), max(0, int(i['x'] * scale)):int(right(i) * scale)]
+        rows = np.nonzero(shown.any(axis=1))[0]
+        if len(rows) == 0:
+            continue
+        share = sizing.sliver(i)
+        if share is not None:
+            return finding('cut', 'a sliver of the next item', f'{share:.0%} of it shows')
+        left = foot(i) - i['y'] - rows[0] / scale
+        if i.get('fh', i['h']) - i['h'] > sizing.TOL and left < CRUMB:
+            return finding('cut', 'a sliver of the next item', f'{left:.1f} DIP of what it shows')
     return None
 
 
@@ -495,7 +499,8 @@ def check(kind, look, sets, shared, results_of, ground, out, reference):
         png = os.path.join(out, 'png', f'{kind}.{label}.{theme}.{n}.png')
         renders.place(result, png)
         if not result.drawn or not result.laid_out:
-            why = 'timed out' if result.timed_out else 'failed'
+            said = [line.split('failed:', 1)[1].strip() for line in result.output.splitlines() if 'failed:' in line]
+            why = ' '.join(['timed out' if result.timed_out else 'failed', *said[-1:]])
             results.append(dict(row, box=sizes[:40], **finding('render', f'the render {why}', result.crashed)))
             continue
         with open(result.layout, encoding='utf-8') as f:
@@ -512,11 +517,11 @@ def check(kind, look, sets, shared, results_of, ground, out, reference):
     drawn_ink = [inks.ink_of(image, scale) for image, scale in zip(pixels, scales)]
     cards = [measured(drawn(card, image, scale), ink, scale) for card, image, ink, scale in zip(cards, pixels, drawn_ink, scales)]
     for card, image, ink, scale in zip(cards, pixels, drawn_ink, scales):
-        found = judge(card, says, float(ink.mean()), inks.bands_of(ink, scale))
-        crumb = crumbs(card, ink, scale)
-        if crumb is not None:
-            found.append(crumb)
-        edge = edge_ink(image, card, scale)
+        found = judge(card, says, float(ink.mean()), inks.bands_of(ink, scale), bare=bool(ground))
+        next_item = slivers(card, ink, scale)
+        if next_item is not None:
+            found.append(next_item)
+        edge = None if ground else edge_ink(image, card, scale)
         # What the facts already name as cut, or as inside the inset at that side, is not told twice.
         if edge is not None and not any('cut flat' in f['what'] or f['rule'] == 'inset' and f['what'][-4:] == edge['what'][-4:] for f in found):
             found.append(edge)
