@@ -3068,150 +3068,118 @@ family has no token for, the shell's alone (the guard fails on a module or a blo
 The card's fault and waiting states and the Set up row are the Status block ([S-6714]); a notice's
 severity is the accent, Caution or Critical (never `Gain`, which is a price's graph's only, [S-20691]).
 
-## 17. Sizing: how a kind states its sizes
+## 17. Sizing: every size, a few forms
 
-Owner's decision 2026-11-12: **content decides a widget's size; the size never decides its content.**
-A kind states the sizes it may take, the host keeps it inside them, and inside its range it shows the
-same thing. SPEC "Widget sizing (SIZE)", [S-2438]..[S-2449], [S-11800]. Clock, Memory and Tasks are
-the references. Every kind is on this one path; there is no other (no legacy sizing, no tiers, no
-ladder), and `OnePathSizingTests` fail on the old names.
+Owner's order 2026-12-23 (docs/WIDGET-RULES.md WR-156, WR-157): every widget is resizable in every direction; "the layout does
+not set the size now, the layout just gives a few different options of how a widget can look like, you may add / remove details
+depending on size, but try to keep it to a minimum"; "design them in a way that they still show useful information even when
+they are very very small. try to minimize empty spaces as well when they are big." SPEC "Widget sizing (SIZE)",
+[S-20600]..[S-20606]. There is one path; `OnePathSizingTests` fail on the names of the old ones.
 
 ### 17.1 The contract (`Themia.Sdk`, pure)
 
 ```csharp
-public readonly record struct SizeDip(double Width, double Height);          // DIPs of the card's box,
-                                                                              // header included, scale 1
-public sealed record WidgetSizing                                             // Min <= Natural <= Max
+public sealed record WidgetSizing
 {
-    SizeDip Min, Natural, Max;                                                // all finite, no steps:
-                                                                              // every grid cell between
-    bool FixedWidth, FixedHeight;                                             // Min == Max: no handle
-    bool KeepsHeight;                                                         // content of one height
-    static WidgetSizing Range(SizeDip min, SizeDip natural, SizeDip max);
-    static WidgetSizing Fixed(SizeDip size);
-    SizeDip Fit(SizeDip wanted);  IReadOnlyList<string> Problems();
+    const double Least = 20, Ceiling = 3840;       // every kind's, on both axes ([S-20601])
+    SizeDip Natural;                               // what a new card gets; all a kind states
+    static WidgetSizing Of(double width, double height);
+    static WidgetSizing Fixed(SizeDip size);       // a desktop icon alone
 }
 
 // on WidgetDescriptor:
-required Func<WidgetConfig, WidgetSizing> Sizing { get; init; }               // pure, from the config
-WidgetSizing SizingOf(WidgetConfig? config = null);  SizeDip Natural { get; } // [S-10] where it lands
+required Func<WidgetConfig, WidgetSizing> Sizing { get; init; }   // pure, from the config
 ```
 
-The sizing is the card's box with no header ([S-12480]): the content starts at the card's inset
-(`FamilySpace.ContentTop` is the inset). It may read ambient facts the host owns (the language, the
-region's 12/24-hour time, the text size) but nothing of the instance (not its rect, scale or joins).
-Joining another card never reaches the view ([S-12483]): the card's chrome joins (square inner corners, one
-outline, one glass body), the content is laid out exactly as alone; there is no join hook for a view.
+A card is any whole number of cells from 2 x 2 up. The host adds a kind at Natural, resizes it one cell at a time on each axis,
+paints the stored rect, and leaves the size alone when a setting changes ([S-20068]). Natural may read the config and ambient
+facts the host owns (language, 12/24-hour time, text size), never the instance (rect, scale, joins). Natural is a new widget's
+alone: a setting that moves nothing but Natural does nothing on a placed card, so do not offer one.
 
-### 17.2 What the host does with it (nothing for a kind to write)
+### 17.2 Forms: what shows at a size ([S-20602])
 
-- **Add** at `Natural`. **Resize**: the moved edge stops at Min and Max and lands on any grid line between, one
-  cell at a time on every axis (SPEC [S-14500]), a fixed axis has no handle; Shift+arrows the same, a cell per press.
-- **Layout**: the stored fraction is painted fitted into the sizing on that display (DIP x the
-  display's and the widget's scale, plus the gap), anchored top-left, kept in reach. Being shown never
-  rewrites the stored rect; a gesture or a config change does.
-- **Config change**: the card keeps its size (SPEC [S-20068]). Only an axis the new sizing does not hold moves, to the
-  nearest size that does: up to the new Min, or down to what a face's shape or a kept width takes (`MostHeight`,
-  `KeepsWidth`); content lower than the card leaves empty room under it (SPEC [S-20191]); in the same mutation, one undo step (SPEC [S-20069]). Natural is a new widget's alone, so a setting that
-  moves nothing but Natural does nothing on a placed card: do not offer one.
-- **No count is stored**: a resize stores the rect alone; how many of the same item stand is what the card holds
-  as it is laid out (SPEC [S-14502]).
-- **Renders**: `--render widget <Kind>` draws a kind at min, natural and max (`SizeFit.CheckedAt`;
-  `--sizes range|WxH`); the showcase views and the family check walk the range.
+A view or base states its forms as data and asks one function:
 
-### 17.3 Stating a kind's sizes, step by step
+```csharp
+new FormNeed(Detail: 2, Width: 182, Height: 20, Text: 14, Glyph: 16)   // needs at scale 1, inside the insets
+{
+    Cut = 150,        // the width it still stands in with its long text cut (0: nothing is cut)
+    Reads = 14,       // the size of what the widget is about (its value); decides between two forms of one Detail
+    Centred = true,   // a few parts in the middle of the card: the smaller inset
+};
 
-1. **Decide what it shows, as config.** Everything that used to appear with size becomes a setting or
-   goes: lines per row, which facts. A kind that shows several things that each
-   want their own size is split into small widgets (atoms), each converted alone.
-2. **State the sizing** on the descriptor, `Sizing = c => ...`, from the config only. Measure on the
-   family's tokens (`FamilySpace.ContentTop`, `Inset`, `FamilyShape.RowHeight(lines)`,
-   `FamilyType.*.LineHeight`, `ReadoutRules.Width` / `HeroFit.Ems` on the widest text). Choose a width
-   range in which nothing has to drop (look at min and max); a height that is one size when nothing in
-   the card can use more. Run `WidgetSizingTests` (module host): it checks the invariants for the
-   defaults and every style.
-3. **Lay the view out from its config.** No "largest step that fits", nothing chosen by the box: it
-   lays out its fixed parts in the box it is given (`IWidgetSizeAware.ApplySize` only where it measures
-   the box: a graph's length, a grid's cells, a text's wrap; `LayoutMath` for whole lines). Text wraps or is cut with its ellipsis; a graph gets longer; nothing appears or
-   disappears. A data widget's number is the family's 28 (`FamilyType.Big28`; 40 only where the kind
-   states it); a one-readout widget plans its face on the family's one-readout step (68) and has **no Size setting**
-   (SPEC [S-2449] retired, owner 2026-11-20: "the size should not be settable, it is set by the size of the
-   widget"): its natural size is that face, its Min the face scaled to its smallest text's floor (`ScalesDown`), and
-   its view scales the block with the card (`ReadingFit`). How many of the same item it shows (days, hours,
-   laps, columns, tiles) is the card's too: the view shows every one its box reaches at their one fixed size (their
-   natural in whole cells, `ItemSize.Optimal`, `Count`), the last cut by the card's edge, with no count line in its menu
-   and nothing stored by a resize; what the items are and a chart's span stay
-   settings; a list has no Rows setting (SPEC [S-20070], WR-124; [S-14410], [S-14500], [S-14502], [S-14810]).
-4. **A list**: on the kit, implement `IKitRows` on the config (`Rows`, how many a new card stands: the kind's
-   own number, get-only, never stored and never a line, SPEC [S-19929]; `Lines` 1 or 2, copied in `Clone`, held to range in
-   `Repair` where they are the user's) and `IListLayout` for its Layout tab, state
-   `Sizing = c => KitSizing.Sizing(choice, addFooter)` where `choice` is the rows as
-   drawn (a one-line style has one line), say when its lines are the user's (`IKitRows.OffersLines`,
-   true unless its look draws one line or its lines are fixed) and add `KitMenuLines.Lines(menu, config)`
-   to its lines then. An `IKitConfig` passes its rows to the plan by itself (`IKitConfig.Choices`); a view that
-   plans itself passes `KitChoices.Rows`. The kit then plans one column, its lines, every field it has
-   on, at every size; the rows keep their one size, the last one the card reaches cut by its foot; more items scroll
-   inside them (SPEC [S-14810]).
-5. **Test it at its range** (`SizeFit.CheckedAt`: its min, natural and max): what it shows is the same
-   at each, and the box holds it.
-6. **Renders**: `--render widget <Kind> <out.png> --theme dark|light` (its range, every style) before and
-   after; a store scene with the kind (`--render scene store/scenes.json <scene> <out.png>`) shows it
-   fitted: say what moved.
-7. **SPEC**: the kind's own `SPEC.md` says its sizing (ranges, what is one size, its settings) on the
-   tag that describes its layout, and that nothing appears or disappears with its size.
+FormChoice choice = FormFit.Fit(forms, cardWidth, cardHeight);         // choice.Index, choice.Scale
+```
 
-Pitfalls: the sizing must not depend on the instance (header, scale, rect): the host adds those. A
-planner that picks "the largest that fits" on an exact box picks a smaller step after pixel rounding:
-give 2 DIPs of slack (`ClockFace.Slack`) or plan from the config, not the box. A value that changes
-the sizing must live in the config (or be ambient), or the refit never runs.
+- The richest form (`Detail`) whose smallest text is at least 9 and smallest glyph at least 12 at its scale wins. Two forms of
+  the same `Detail` are two arrangements of the same parts (a row and a stack): the one that draws `Reads` larger wins. If none is
+  legible the last is drawn: end the list with the one thing the kind is about.
+- The scale is the largest the box holds. There is no upper stop.
+- The insets are `form.InsetAt(length)` per axis: 12 from 54 up, 5 at 30, 2 at 20.
 
-### 17.4 The relaxed range and items of one size (SPEC [S-12410], [S-12411], [S-14810])
+How to put a face on it:
 
-Owner, 2026-11-15: relax the size limits and run the items to the card's edge. Owner, 2026-11-20: "the widget
-items should actually have a fixed size. then when you change the height of a widget the items should not grow
-or shrink to fit all the way from the top to the bottom, they should just keep their size and the last item
-will be cutoff to some extent then." One rule, no per-widget code where a block does it:
+1. **List its forms in a pure class beside its layout** (`RowForms` is the model): an enum, and a function from the measured
+   parts to a `FormNeed` or null (this item has nothing for that form). Three to five are enough: everything; without the second
+   line; icon and value; the value; and a stacked variant where the box can be far from the natural shape. Drop in this order:
+   what decorates (a bar beside a number, a second line), names, icons; the value goes last.
+2. **Measure widths on the widest value the kind states** (WR-15), not the reading of the moment, so nothing jumps as it runs.
+3. **At the natural size the first form must come out at scale 1.** State its height as `FamilySpace.Within(natural height)`.
+4. **In the view**: fit in the measure pass, show the parts of the form, lay them in `card / scale` and draw them under a
+   `ScaleTransform` (`ItemView.FitRow` and `ArrangeRow`), or give the scale to `ScaleBox`. Never compare a width with a number, never
+   pick a type step by size, never clip.
+5. **Buttons**: a control whose glyph would be under 12 is left out with its form; a button never stands for the widget.
+6. **What has no scale** (a list, a graph, a month, an editor): more items, more points, more text as the box grows; at a small
+   box its last form is its headline as a row (the next meeting, the graph's value, the count), drawn through
+   `ItemList.Alone` / `ItemFace`, which already has every form of [S-20604].
 
-- **The range is relaxed for you.** A kind states the range its *content* needs (17.3). The descriptor
-  hands out `SizeStretch.Relax` of it (`WidgetDescriptor.Sizing`): no practical maximum, Max on every axis
-  (a fixed one included) raised to `SizeStretch.Ceiling` (3840 DIPs), the work
-  area the bound: how large is the user's to decide ([S-12411]). Min and Natural stay. The room is
-  `WidgetSizing.Room`, set where the sizing is made: `Standard` (text, readouts, facts), `List`
-  (`KitSizing`), `Picture` (a chart, a history, a tile, a cover, a gallery:
-  `MeterSizing.History/Columns/Tiles/Graphs`, `TileRules.Sizing`), `None` (the desktop icon's cell: not
-  relaxed). Renders check a kind at its min, natural and a large size, twice the natural (`SizeStretch.Large`; content of
-  one height at that height).
-- **Growth only as far as the content uses it** (SPEC [S-17100]..[S-17102], docs/WIDGET-RULES.md WR-17). Say how your
-  content fills an axis, once, where the sizing is made: a face that scales as one (a one-readout block, a clock, a tile's
-  face) is `ScalesAsOne()` (any `ScalesDownTo` already is; `ScalesAsOne(face)` where the arrangement it fills is not its
-  natural): its width stays relaxed, its height stops at its shape at that width (`MostHeight`); content of a fixed extent on
-  an axis (one item, a row of controls, a set number of rows) says so (`with { KeepsHeight = true }`, `KeepsWidth`): a width
-  stays at its natural, a height is only what a new card has, content standing at the top of a taller one (SPEC [S-20191]); content that grows (a list, a graph, a picture, a grid of the card, an editor) states nothing more. The host
-  honours it everywhere it fits a size (`SizeLimits.At(width)`); a kind never writes numbers of its own for it.
-- **Repeated items keep one size, the last is cut** (`ItemSize` in `Themia.Sdk/Widgets`, whole device pixels):
-  `Lay(available, items, grid)` for a stack, `Reach(available, natural, grid)` and `Rows` for like rows (each at its
-  optimal, `Optimal`, as many as the room reaches, `Count`, the last cut by its end; `RowReach.Span` a list's viewport,
-  SPEC [S-14810]). Per block:
+A single item on the row or thin row base has all of this for nothing: every `MetricView` kind and every `ItemFace`.
 
-  | Block | Its size | Beyond it |
-  |---|---|---|
-  | Row (`RowBlock`) | its optimal: its natural in whole cells, at every card size, texts centred; the rows touch from the content's top ([S-12807], [S-14810]) | empty room under the last, or the last cut by the card's foot (`SpreadStack`, `ItemSize.Lay`) |
-  | Kit list, custom row lists | rows at their optimal from the card's top edge, as many as it reaches (`KitPlanner.Reach`, `ItemSize.Rows`, `RowsAbove`, [S-14810]), headings and the add row at their own ([S-14811]) | the last row cut by the card's foot or the add row; a shorter list leaves the room under it empty |
-  | Grid cell (calendar month) | its share of the card, the month being a grid of the card and not a list: the weeks from under the weekday line to the foot, the columns edge to edge ([S-14101], [S-14500], WR-9) | none: the cells touch |
-  | Readout, Status, Controls, Header | never (text stays on the family's steps) | [S-12808] the block's parts together, planned at the natural box (`ReadingFit`) and scaled up as one until the card's height or width stops it (`BlockFit`); one line alone centred by its ink (`MeterView.CentringTop`) |
-  | Clock face (planned on its natural box) | scaled as one with the card, up and down to its floor (`ReadingFit`) | spacing round it |
-  | Chart, dial, tile, picture | the box | none |
+### 17.3 Items of one size (SPEC [S-14810])
 
-- **No inset to the card's border.** The card has no padding ([S-6711]); each block decides: rows, list
-  rows and their hover/selected fills run edge to edge and carry the 12 side inset as their own padding,
-  so the text never touches the border; a list's first row's text stands on the content's top and its last
-  row's on the foot's inset, their bands reaching into the insets ([S-12807]); a chart, a history, a tile, a cover run edge to edge as
-  before; the header keeps its own inset; a readout block keeps the 12 on its sides (its text would touch
-  the border otherwise). A fill at a card corner takes the card's corners: rows' square fills through the
-  card's rounded clip, a tile's own round fill through `IWidgetCorners` ([S-11883]).
-- Check a kind at min, natural, max and cell by cell round its natural (`--sizes range`, `--sizes steps`, an odd
-  height such as 11 cells): nothing huddled in a corner, nothing clipped, nothing past its cap, its items alike,
-  touching, never under their optimal, the natural box as before (`scripts/item-check.py`).
+Repeated items never scale with the card. `ItemSize` (`Themia.Sdk/Widgets`, whole device pixels): `Optimal` (the natural in
+whole cells), `Lay` for a stack, `Rows` / `Reach` / `Count` for like rows, `RowReach.Span` a list's viewport.
+
+| Block | Its size | Beyond it |
+|---|---|---|
+| Row (`RowBlock`), kit list, item list | its optimal, touching, from the content's top ([S-12807], [S-14810]) | the last cut by the card's foot or the add row; empty room under a shorter list |
+| Calendar month | a grid of the card: its cells fill it ([S-14101], WR-9) | none |
+| Readout, single item, tile, gauge, clock | its form at its form's scale | shared evenly round it |
+| Chart, picture | the box | none |
+
+**A list**: on the kit, implement `IKitRows` on the config (`Rows`, how many a new card stands: the kind's
+own number, get-only, never stored and never a line, SPEC [S-19929]; `Lines` 1 or 2, copied in `Clone`, held to range in
+`Repair` where they are the user's) and `IListLayout` for its Layout tab, state
+`Sizing = c => KitSizing.Sizing(choice, addFooter)` (its natural) where `choice` is the rows as
+drawn (a one-line style has one line), say when its lines are the user's (`IKitRows.OffersLines`,
+true unless its look draws one line or its lines are fixed) and add `KitMenuLines.Lines(menu, config)`
+to its lines then. An `IKitConfig` passes its rows to the plan by itself (`IKitConfig.Choices`); a view that
+plans itself passes `KitChoices.Rows`. The kit then plans one column, its lines, every field it has
+on, at every size; the rows keep their one size, the last one the card reaches cut by its foot; more items scroll
+inside them (SPEC [S-14810]).
+
+Rows, list rows and their fills run edge to edge and carry the 12 side inset as their own padding; a chart, a tile's ground
+and a cover run edge to edge. A fill at a card corner takes the card's corners (`IWidgetCorners`, [S-11883]).
+
+### 17.4 Good enough, in numbers
+
+- **20 x 20**: the value's figure at 9 or more, or, where the kind's widest value cannot be, its icon at 12 or more. Never an
+  ellipsis alone, never a blank card.
+- **From 80 x 30 up**: something in words or figures, at 9 or more, nothing clipped and nothing past the insets.
+- **Growing never takes away**: a card wider and taller than another shows at least the same parts.
+- **Above natural**: the block's ink reaches the inset on at least one axis. What is left on the other is shared evenly on both
+  sides. If more than about half of a box between 1:3 and 3:1 is empty, the kind needs a stacked form (or more items).
+- **At natural**: exactly the design as it is.
+
+### 17.5 Test it, look at it
+
+- **Tests** (pure, no window): the form at a handful of boxes; a sweep over widths and heights that every chosen form fits inside
+  its insets and is legible; that a larger box never says less; scale 1 at natural. Copy `RowFormsTests`.
+- **The matrix** ([S-20606]): `Themia.exe --render widget <Kind> <out.png> [--style <name>] --state sample --machine sample
+  --sizes matrix [--theme light]`, one labelled sheet of 21 boxes (20 x 20 to 800 x 800, strips, columns, squares, natural).
+  Look at it before and after; one dark and one light. `--sizes 60x60,30x400` draws single boxes, `--sizes steps` the natural
+  cell by cell.
+- **SPEC**: the kind's own `SPEC.md` states its natural and its forms on the tag of its layout.
 
 ## 18. Ready-made groups (recipes)
 
