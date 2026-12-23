@@ -385,7 +385,7 @@ internal static class WidgetRender
         catch (Exception ex)
         {
             Log.Error(Scope, "rendering the widget failed", ex);
-            Console.WriteLine($"widget: failed: {ex.Message}");
+            Console.WriteLine($"widget: failed: {ex.GetType().Name} 0x{ex.HResult:X8} {ex.Message}");
             return false;
         }
     }
