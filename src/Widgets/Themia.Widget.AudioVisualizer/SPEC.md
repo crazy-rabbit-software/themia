@@ -23,7 +23,7 @@ drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|notra
 - **[S-21333]** **The arrangement is one pure rule** (`VisualizerArrangement.For`): under 100 wide or 60 high the graph has the
   whole card; from there the track's name stands over it (Strong; Caption under 140 wide), the artist at its line's end from
   200 wide in a card under 100 high, under it from 100 high; from 400 × 200 Title and Body. The album follows the artist from
-  300 wide, only where both stand whole. A larger card never says less nor smaller. Where a large text size leaves the graph
+  300 wide, the two one text that may end in an ellipsis. A larger card never says less nor smaller. Where a large text size leaves the graph
   under 16 the words go. Words keep 12 from both sides on every ground; the wave runs to the card's edges.
 - **[S-21334]** **Wave and Bars.** The wave: one point every 8 wide, 5 to the analyser's 24, a curve through them clamped into its
   box, its 2 line over the 16 % wash to the card's foot. Bars: one every 12, 3 to 24, 4 apart (every 6, 2 apart under 50 wide),
