@@ -25,11 +25,10 @@ renders), `Localization/Locales/` (its own `MoonStr`). Tests: `Tests/MoonTests.c
   nothing, so the item stays at rest under the pointer (WR-92, [S-16939]).
 - **[S-11121]** **Sizes** (`MoonLayout.Sizing`): the item base's one face (`ItemLayout.Face`: one item tall,
   a taller card leaving room under it (root [S-20191]), a new one 300 wide, its least holding the moon, the line's start and "100%").
-- **[S-20780]** **The moon's forms** (WR-156, WR-157; `MoonForms`, data over `FormFit`, root [S-20602]): in a card of a row's shape, its new one, the
-  item ([S-11120]); in any other the moon drawn at its phase, as large as its words leave it, with the phase, the share and the next full or
-  new moon beside it or under it; then the phase and the share; then the share; at the least the moon alone. The words leave in that order
-  as they fall under 9. A next event of the phase's own name (the days before a full moon) stands as its day alone. Tests
-  `MoonFormsTests.S20780_`.
+- **[S-20780]** **The moon's forms** (WR-156, WR-157; `MoonForms`, data over `FormGrowth`, root [S-20767]): the moon drawn at its phase is the one thing. The share joins it, then the phase's
+  name, then the next full or new moon, and stay; beside it, under it or on one line after it, whichever draws the moon largest. A card of its new one's shape is the
+  item ([S-11120]), which stands apart from that growth. A next event of the phase's own name (the days before a full moon) stands as its day alone, on the item too
+  (`MoonLayout.Upcoming`). Tests `MoonFormsTests.S20780_`.
 - **[S-6050]** *(Retired 2026-12-09, owner: "moon phase month should be removed" (WR-28): the moon has one look, the disc's item, and no Style choice.)*
 - **[S-15673]** *(Retired by [S-15805]: the month's discs no longer stand on a fixed pitch whose box was its ink; its
   cells are the card's grid.)*
