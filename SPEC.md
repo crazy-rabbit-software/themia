@@ -1775,7 +1775,7 @@ Module sections live in `src/Widgets/*/SPEC.md` and `src/Providers/*/SPEC.md` ([
 - **[S-6910]** Providers are modules too (`IProviderModule`, `[assembly: ThemiaProvider(id, typeof(M))]`):
   each states its id, its name (`LocalText`), the features its accounts offer, how they sign in
   (`AccountAuth`), its place in ⚙ › Accounts › Add account and whether it is offered there
-  ([S-3562]), and its own Updates row or none
+  ([S-3562]), and its own cadence row or none
   (its accounts follow the host's Accounts row, [S-3780]). The host installs them into
   `ProviderCatalog` with the widgets, checking each id against its attribute; every question about a
   provider is answered there. A widget's descriptor names the providers whose accounts it reads by id
@@ -2146,7 +2146,7 @@ service layer knows strategies, never services: a service is a descriptor that p
   provider's `Retry-After` or rate-limit reset, `RateLimitRules`) holds its schedule until then, never shorter
   than the back-off, and the user's Refresh does not jump it ([S-2609]).
 - **[S-9902]** A kit service is a `ServiceDescriptor`, data its provider module hands the host
-  (`IProviderModule.Service`): its provider and feature, its Updates row, its transport (`RestJson`,
+  (`IProviderModule.Service`): its provider and feature, its cadence row, its transport (`RestJson`,
   `GraphQL`, `FormPost`), its https API root (fixed or the account's own), its sign-in members, the
   headers every request carries (never a credential), its rate-limit and error schemes, its
   freshness, whether public data may be read without an account, its page and item bounds, the
@@ -2233,7 +2233,7 @@ service layer knows strategies, never services: a service is a descriptor that p
   interests of every view, shown or not ([S-2608]), and the widgets on screen say which entries exist:
   one per provider, account (every account of the provider when the widget names none, [S-7041];
   anonymous only where public reads are allowed) and query, shared by every widget that reads it, at
-  the largest count any of them shows. An entry is asked on its provider's Updates row (never below
+  the largest count any of them shows. An entry is asked on its provider's cadence row (never below
   the service's floor, [S-9908]), backs off and wakes as every synced thing does ([S-2609]), goes at
   once on Refresh unless its provider said "slow down", is not asked for an account only the user
   can mend, and is let go when no widget reads it. A widget reads its accounts' items merged
@@ -2274,7 +2274,7 @@ service layer knows strategies, never services: a service is a descriptor that p
   - **[S-9930]** Descriptors: every sign-in member names https addresses (no user info) and a
     client; a loopback's fixed ports are user ports; a pasted token's shape is sound; a provider asks
     the build for a secret exactly when a browser member needs one, under a key the one rule accepts;
-    no two providers share an Updates row or a secret key; a kit service is its provider's (one
+    no two providers share a cadence row or a secret key; a kit service is its provider's (one
     feature, the provider's id, offered by its accounts), https at its root, with its members, its
     hosts (names, not addresses), no credential among its pinned headers, a 429 among its throttle
     statuses, sane bounds and floors, a cadence default among its choices, and a GraphQL service
@@ -2514,8 +2514,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   each tab its lines parted by the one rule ([S-2301]), so what was a folded section stands open on its tab under its words. A
   deep link opens the tab its row stands on. Tests of [S-20122]..[S-20128]: `SettingsInputTests`, `SettingsMenuTests.S20128_`,
   `WidgetMenuLinesTests.S2012x_`, `SharedRowLinesTests.S20122_`.
-- **[S-20310]** **The General page is six tabs** (owner, 2026-12-22, WR-131: "the general settings should get tabs as well and
-  expand the individual sections more then"): **General** ([S-2315]), **Updates** ([S-3530]), **Themia Pro** ([S-3570]), **Data**
+- **[S-20310]** **The General page is five tabs** (owner, 2026-12-22, WR-131: "the general settings should get tabs as well and
+  expand the individual sections more then"): **General** ([S-2315]), **Themia Pro** ([S-3570]), **Data**
   (the settings file, [S-3575], then Uninstall Themia, [S-3582]), **Versions** ([S-20314]) and **About** ([S-3580]). A tab of one
   subject shows its rows directly; the General and Data tabs head their groups; nothing is folded away but the versions
   before this one. The strip fits the flyout's 580.
@@ -2527,7 +2527,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   something stands or went. An action of a tab is a row of its siblings' shape, its words before a button at its end.
 - **[S-2306]** Every setting has **exactly one page** (`SettingsMenuTests.S2306_`): every setting line of
   the section builders, Display ▾'s and View ▾'s lines stands once on one page, and the ownership guard
-  ([S-3592]) walks the pages, each section a level of its own. A deep link names a row by its key
+  ([S-3592]) walks the pages, each section a level of its own. One stored setting is on no page of the bar: how often a source
+  is asked, on the pages of the widgets it feeds ([S-20660]). A deep link names a row by its key
   (`SettingsPages.PathTo`: its section, the rows down to it).
 - **[S-2307]** A sub-page's **back head**: Escape or the head goes back to the page it stands on.
 - **[S-2308]** The **inline pickers** (Karpo's §670–§676): every choice of one, every colour, every font,
@@ -2788,7 +2789,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   displays; `-add*`, the add page, [S-11712]; `-placing`), every page's flyout hung from its entry over a busy
   stand-in wallpaper, opened at a row as a deep link opens it, its picker open (`page-<theme>-general`,
   `-general-end`, `-general-motion`, `-general-language`, `-general-language-find`, `-general-advice`,
-  `-general-temperature`, `-general-formats-own`, `-general-online`, `-general-versions`, `-general-versions-open`, `-general-pro-*`, `-general-backup*`,
+  `-general-temperature`, `-general-formats-own`, `-general-versions`, `-general-versions-open`, `-general-pro-*`, `-general-backup*`,
   `-general-about`, `-general-uninstall-*`; `-appearance`, `-appearance-style`, `-theme`, `-accent`,
   `-background`, `-border`, `-font`, `-replace`; `-accounts`, `-accounts-account`, `-accounts-add`,
   `-accounts-imap*`, `-accounts-caldav`; `-views`, `-views-icon`, `-colour`, `-rename`, `-delete`,
@@ -2893,8 +2894,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   "Windows (Dark)", an exchange pair's base "Windows (CHF)"; plain "Windows" where a swatch or
   the row itself shows it (the accent's, the font drawn in itself and found by its name alone, the item surfaces, Formats while all follow). While it holds, the line says the same words at its end. A value set says itself. The rules hold it
   ([S-2374] R18). Tests `SettingsMenuTests.S3536_`.
-- **[S-2373]** *(Retired 2026-12-22: the intervals are the Updates tab's own rows ([S-3530], [S-20310]), each saying its value; no
-  card holds them. The rules still hold every card that holds settings to saying what it holds, [S-2374] R4.)*
+- **[S-2373]** *(Retired 2026-12-22: no card holds the intervals; since 2026-12-23 each is a line of the widgets it feeds, [S-20660]. The rules still hold every card that holds settings to saying what it holds, [S-2374] R4.)*
 - **[S-2371]** **Every number says its unit** (owner, 2026-11-19, as [S-2370]; Karpo's §302, "make sure that all
   properties that have a unit also have it in the ui", `MenuConventionTests.EveryNumberSaysItsUnit`): a count says what
   it counts ("5 rows", "2 columns", "3 lines", "50 items", "7 days", "8 hours"; `KitMenuLines.Count` says its Rows,
@@ -2905,7 +2905,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   `MenuRulesTests`, `MenuConventionTests`): Core's `MenuRules` reads a page's rows as the user sees them (a neutral
   `RuleRow` made of a settings line or a widget's entry; a card's lines without the glyph [S-2348] leaves off) and names
   what breaks: **R3** no choice of two with Off (a switch); **R4** a choice and a number say what holds, a card holding
-  settings says it at its end; **R7** one word per concept (Place, never Location; Update interval; Reset all; Duration)
+  settings says it at its end; **R7** one word per concept (Place, never Location; Refresh; Reset all; Duration)
   and a title no sentence; **R8** "and" never "&", "Add a …", sentence case; **R10** a heading over rows of its own;
   **R11** a reset is Reset all and last; **R12** nothing destructive mid-level; **R13** no icon twice on a level; **R14**
   a value at most 24 characters (inside "Windows (…)"), a title never cut; **R18** "Windows (…)" ([S-2372]); **R20** a
@@ -4055,7 +4055,7 @@ Since 2026-11-12 these sections are the edit bar's General, Accounts and Appeara
 (EDITBAR-PAGES, [S-2300]); the ⚙ drop-down and its menu engine are gone, and "⚙ › X" below names
 the section X of its page. The app's settings moved out of the settings window into the edit bar, as Karpo's did (`karpo-app`,
 `docs/widgets.md` §335–§341; user request 2026-10-25), one part at a time: General, Appearance,
-Accounts (SETTINGS-ACCOUNTS, [S-3550]), the language and formats, the online update intervals, and Themia
+Accounts (SETTINGS-ACCOUNTS, [S-3550]), the language and formats, and Themia
 Pro, Data and About (SETTINGS-ABOUT, [S-3570]) are here; then the window, empty, went
 ([S-3585]): every way into settings opens the edit bar's menus ([S-3534]). The Displays and Views pages are the bar's
 Display and View menus (BAR-MENUS, [S-3540]). Owning files: Core `Settings/SettingsMenu.cs` (the lines' vocabulary, the
@@ -4068,7 +4068,7 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
 - **[S-3521]** *(Retired by [S-2327]: one flyout at a time, closed on its entry, Escape, a press elsewhere, the add menu, a placement or Done.)*
 - **[S-3522]** *(Retired by [S-2325]: a flyout hangs from its entry by a beak (`FlyoutPlacement`); `DropDownPlacement` is gone.)*
 - **[S-3523]** *(Retired by [S-2327]: the keyboard in a flyout reaches no edit key of the selection but Undo, Redo and F6.)*
-- **[S-3524]** The settings' sections are Core lines (`SettingsMenu.General`, `.Language`, `.OnlineUpdates`,
+- **[S-3524]** The settings' sections are Core lines (`SettingsMenu.General`, `.Language`,
   `.Motion`, `.Backup`, `.Pro`, `.About`, `.Accounts`, `.Appearance`, over an
   `ISettingsMenuHost`: `SettingsToggle`, `SettingsChoice` of `SettingsRadio`s, `SettingsSlider`,
   `SettingsColour`, `SettingsFill`, `SettingsFont`, `SettingsSubmenu`, `SettingsCommand`, `SettingsNote`,
@@ -4114,17 +4114,13 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   under them the switch **Smooth graphs** ([S-6334], off by default): the one line for live values, which otherwise
   never move ([S-6330]; the old Smooth value changes switch is gone).
   A new style or length is stored and played on the desktop at once. Which of its lines are there: [S-20353].
-- **[S-3530]** **Updates**, a tab of the General page ([S-20310], [S-3780]): one line per cadence row (the host's, then any
-  provider's own, [S-6910]), a slider whose steps are the
-  row's intervals, the one that holds said at its end ("Every 30 minutes", [S-20122]), each a card on the tab; no
-  note (owner, 2026-12-22: "remove texts like these: How often widgets ask online services. Refresh on a widget asks at
-  once"). An interval picked is stored with no relayout.
+- **[S-3530]** *(Retired 2026-12-23, WR-161: there is no Updates tab; each interval stands on the pages of the widgets it is for, [S-20660].)*
 - **[S-3531]** The menu follows the state: every change (its own, an undo, an import, another
   display's) is written into its rows in place, so the open level, a slider and the focus stay
   where they are; what Windows reports (start with Windows, the desktop icons, game mode holding the
   widgets) updates it the same way. A language switch writes its words in the new language and keeps
   what is open open: the lines' keys do not change. A change of its own that lays no card out again (Lock widgets, a
-  format, an update interval, a view's colour, the view a new display shows) is written into its rows too: the pages'
+  format, how often a source is asked, a view's colour, the view a new display shows) is written into its rows too: the pages'
   hosts draw the open page again after it (until 2026-11-20 General's Lock widgets switch stood as it was after a click,
   seen by `--check ui-bench`: no drawing).
 - **[S-3532]** *(Retired 2026-11-15, the owner: "dont show quit themia"; Karpo's Quit Karpo goes too.)* No page
@@ -4225,7 +4221,9 @@ tests `WidgetMenuLinesTests` (`S3749_`), Core `SettingsMenuTests.Ownership.cs` a
   sets it. A lower level that follows something a higher one owns **just follows it**: no copy and no
   link row to it (owner, 2026-11-16: "links to temperature unit and update interval should not be shown in the
   settings menu … actually all links"; the link rows of [S-3749] that named a followed setting are gone): no widget
-  carries its own clock format, start of week, temperature unit, update interval or accounts. Nor is one thing set twice at one level: the header's title is the
+  carries its own clock format, start of week, temperature unit or accounts, and none keeps an update interval of its own. **One exception**, and it is marked: a
+  setting stored once for all the widgets of a kind of data, which no page of the bar holds, stands on each of those
+  widgets' pages and says whom it is for ([S-20660], [S-20661]). It is still one stored value. Nor is one thing set twice at one level: the header's title is the
   Header row's Title alone ([S-3704]; the weather's Location name switch, [S-2849], and the sky's
   Place name line, [S-3101], set it a second time and are gone). A card's own look (the Appearance
   foot, [S-3739]) is a level of its own over the look every widget shares (⚙ › Appearance): its
@@ -4235,10 +4233,11 @@ tests `WidgetMenuLinesTests` (`S3749_`), Core `SettingsMenuTests.Ownership.cs` a
 - **[S-3591]** Who sets what, after the audit of every bar menu and every widget's menu (2026-10-26):
   ⚙ (Themia as a whole): start with Windows, the desktop icons, pausing in full screen, the look every
   widget shares, the accounts, the language and the regional formats (time format, start of week,
-  temperature unit), how often each kind of online source is asked, the licence, the settings file.
+  temperature unit), the licence, the settings file.
   Display ▾ (one display): the view it shows, its widget scale, its view bar; and what every display
   shares (new displays, where Themia is on). View ▾ (one view): its name, icon, colour, order.
-  The edit bar: snap. A widget's menu: what is its own (its place, its zone, its feeds, its look's
+  The edit bar: snap. A widget's page: how often its source is asked, for every
+  widget of that source ([S-20660]); and what is its own (its place, its zone, its feeds, its look's
   options, its card's own look). What went: Snap in ⚙ › Appearance › Layout and in the surface menu
   ([S-3516]); the app-wide widget scale (`Design.UiScale`, the display's scale for every display
   under the same words, [S-6532]); switching views in View ▾ (Display ▾'s, [S-3543]); "Duplicate
@@ -4248,20 +4247,21 @@ tests `WidgetMenuLinesTests` (`S3749_`), Core `SettingsMenuTests.Ownership.cs` a
   just follows them. Followed now
   that was not: the alarm's days start on the start of the week ([S-4631]), a note's own font size
   composes with the text size ([S-1349]). Left as they are, each the one place it is set: the
-  screen-time hidden apps (one store, set from any screen-time widget's menu, each saying
-  it is shared, [S-3322]); a clipboard widget's Entries kept (its own, the history keeping the most
+  screen-time hidden apps (one store, set from any screen-time widget's menu, marked for all of
+  them, [S-20661]); a clipboard widget's Entries kept (its own, the history keeping the most
   any widget asks); a quote's change cadence and a video stream's refresh (their own, no ⚙ row).
 - **[S-3592]** The guard (Karpo's `NoSettingIsSetAtTwoLevels`): Core runs every setting line of ⚙,
   Display ▾ and View ▾ and the bar's Snap one at a time on a state of its own and reads what each
   wrote off the state file's shape: no field is written from two levels (a view's name, on its Name
   row and its row of Manage views, is View ▾'s twice by design), every field of the look and the
-  behaviour has its level, no two menus call a setting by the same words, and snap is the bar's
+  behaviour has its level (`refresh` alone is written by none of them: its level is the widgets' pages, [S-20660]), no two menus call a setting by the same words, and snap is the bar's
   alone. Modules builds every widget's menu: no line sets something under the words of a setting the
   bar's menus or the card's own rows set, and no widget's line links to one either: its only link rows lead to
   an account ([S-3749]) (a focus session's Length is its own),
   and no widget's config has a field of a type only a higher level holds (a temperature scale, a
   clock, a week start, a cadence, a theme, a language). No shared setting's contract ([S-11750]) reads
-  such a type, each is held by a widget's config (`S3592_a_shared_setting_is_the_widgets_own…`).
+  such a type, each is held by a widget's config (`S3592_a_shared_setting_is_the_widgets_own…`). A line stored once for all
+  is marked so, and no other is ([S-20661]).
 - **[S-3593]** Edit mode's menus live only while edit mode does (user request 2026-10-26: "release
   the edit-mode menus when edit mode ends"). The bar's buttons and its add menu are built as edit
   mode starts (`EditBar.Fill`), a page's flyout as it opens (`OpenPage`, `OpenSelectionPage`) and
@@ -5490,7 +5490,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   by the tracker on its flush ([S-459]). So every face always adds up to the same figures, and app keys never travel with
   a layout or an export. Every screen-time widget's page shows them ([S-3323]) and
   writes them through `IScreenTimeSource.SetPreferences`, which replaces the whole set and redraws
-  every widget. On load, blank keys are dropped and a key the file holds that this build does not know (the retired
+  every widget; the line is marked **All screen time widgets** ([S-20661]). On load, blank keys are dropped and a key the file holds that this build does not know (the retired
   limits, [S-457]) is dropped, named in the log, and the file saved again without it; preferences changed
   before the file was read win the merge. Right-click "Hide from list" works on an app's item, never on Other.
 - **[S-3323]** The shared lines (`ScreenTimeMenuLines`, user request 2026-10-19: no settings page),
@@ -5500,7 +5500,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   ([S-2352]): every app of the last month's history and every hidden app it no longer knows, by name
   (`ScreenTimeRules.ShownApps`), each ticked while it is shown; a click hides it or shows it again; the box finds one by
   its name; at the card's end how many are hidden. Nothing else (the Limits went, [S-457]; no Show again, no "No hidden
-  apps" note, no shared note). Last, under another divider, the privacy note. Without a tracker the lines are the
+  apps" note; whom it is for is its mark, [S-20661]). Last, under another divider, the privacy note. Without a tracker the lines are the
   not-recording and privacy notes alone. Every change replaces the whole set through the tracker. Tests
   `ScreenTimeAppsMenuTests.S455_`, `ScreenTimeRulesTests.S455_`.
 - **[S-3324]** The tracker tells its widgets only what changed (CPU audit 2026-10-26: it said "changed"
@@ -12174,7 +12174,8 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
 
 - **[S-11750]** **Shared settings** (`SharedSettings.All`): a setting several kinds hold is one entry
   over one config contract (`SharedSetting<T>`: its key, whether a config holds it, whether two hold the
-  same, a copy from one onto another), never matched by a line's words. A setting is shared among the
+  same, a copy from one onto another; `OneForAll`: one stored value the widgets only use, never Mixed, nothing to
+  copy, [S-20661]), never matched by a line's words. A setting is shared among the
   widgets selected when two or more hold it (`Among`), and applies to exactly those; they read as one
   value or Mixed (`Read`); one value is set on every holder (`Spread`).
 - **[S-11751]** **For all of them**: every setting two or more of the selected widgets share, once, in the
@@ -12204,7 +12205,8 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   among lists, and its density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); the item base a single item is drawn in (`IItemBase`, while its look draws the item: Bluetooth device,
   Battery, Recycle Bin, Contact, Meeting, Weather summary's Standard, [S-18645]; the stock holds it but offers it in its
   Style picker, [S-18686]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
-  shared: the units and formats, which the widgets follow ([S-3590]); a list's own source (a feed, a folder, a task list).
+  shared: the units and formats, which the widgets follow ([S-3590]); how often a source is asked is shared by every widget
+  it feeds (`IInterests.Cadence`, one entry a cadence, [S-20660]); a list's own source (a feed, a folder, a task list).
 - **[S-11753]** Each shared setting's standard line marks the setting it sets (`ItemMenuEntry.Shares`,
   `WidgetMenuLines.Shared`): the place rows, the calendar and mail and contacts Accounts blocks ([S-20030]), the disk and
   drive choices, the network adapter, the ping host, the GPU adapter, the output device, the pair, the symbol and timeframe,
@@ -16630,7 +16632,7 @@ What every widget shares instead of carrying its own copy, and the audit of ever
 moved it there. Core: `RegionFormat` (`Localization/RegionFormat.cs`), `UpdateCadence`
 (`Sync/UpdateCadence.cs`), `RegionPreferences` / `RefreshPreferences` (`Model/AppPreferences.cs`).
 Core `Settings/SettingsMenu.Language.cs` (⚙ › General › Formats, [S-3536]),
-`Settings/SettingsMenu.Online.cs` (⚙ › General › Updates, [S-3530]), `AppHost.Region.cs`,
+`Settings/RefreshLine.cs` (on the widgets' pages, [S-20660]), `AppHost.Region.cs`,
 `Interop/SystemRegion.cs`.
 Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPreferencesTests` (`S37xx_`).
 
@@ -16651,21 +16653,38 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   so every time a widget prints (clock, agenda, mail, countdown, sun, freshness lines) follows one
   switch. Before that (and in the tests) it is the language's habit.
 - **[S-3780]** How often online sources are asked is `AppPreferences.Refresh`, one cadence per kind of
-  source, set in ⚙ › General › Updates ([S-3530]): Weather (now and forecast, rain, air quality: [S-5101]), Stocks, News feeds, and
-  Mail, calendars and tasks. No widget has a refresh setting for an online source. Each row is a
+  source, set on the page of any widget it feeds ([S-20660]): Weather (now and forecast, rain, air quality: [S-5101]), Stocks, News feeds, and
+  Mail, calendars and tasks. No widget has one of its own. Each row is a
   `CadenceRow` (the host's four are `HostCadences`; a provider module may add its own, [S-6910]) and
   `Refresh` is a map from the row's `CadenceId` to minutes: `"refresh": { "weather": 30, "markets": 5,
   "feeds": 30, "accounts": 2 }` (schema changed in place, [S-1050]: the four `…Minutes` properties of
   before are entries no row has, dropped on load, so those cadences start at their defaults again).
-- **[S-3781]** The choices, in minutes: weather 15, 30, 60, 120 (default 30; open-meteo publishes every
-  15); stocks 1, 5, 15, 30, 60 (default 5); feeds 15, 30, 60, 120 (default 30); accounts 1, 2, 5, 15,
-  30 (default 2). A stored value off the list snaps to the nearest choice, a tie to the slower one,
-  and says so. An entry that is no row's id is dropped and said; a row without an entry follows its
-  default (not a repair). A new state writes the host's four at their defaults.
+- **[S-3781]** The choices are the one row of [S-20662], from the least each service takes: weather 15 minutes (open-meteo
+  publishes every 15; default 30), stocks 1 (default 5), feeds 15 (default 30), accounts 1 (default 2). No default is
+  under its least, and none changed with the row. A stored value off the list snaps to the nearest step, a tie to the
+  slower one, and says so (the 2 hours of before 2026-12-23 become 3). An entry that is no row's id is dropped and said; a
+  row without an entry follows its default (not a repair). A new state writes the host's four at their defaults.
 - **[S-3782]** The accounts cadence probes every mail folder, asks the calendars' near window and
   every task list (`SyncInterests.AccountInterval`); contacts stay at 15 minutes and the calendar's
   whole window at 6 hours. The sync reads the cadences from the state itself
   (`SyncInterests.From`), so a change is heard on the same state change.
+- **[S-20660]** **Refresh, on the widgets' pages** (owner, 2026-12-23, WR-161: "Updates tab in General settings should be removed, these
+  settings should go into the widgets but should be marked as global settings somewhere"): the Content tab of every widget
+  whose data has a cadence has one line **Refresh** (`RefreshLine`, a slider of steps, [S-20122]), after the widget's own lines
+  in a card of its own, before the source's credit where there is one. Which widgets is not a list: each config that
+  asks for data names its cadence (`IInterests.Cadence`, a required member), the host adds the line (`HostLines`), and
+  `RefreshLineTests.S20660_` changes every cadence under every kind and preset and holds the name against what the sync
+  then asks for. No line: exchange rates (every 3 hours, [S-5147]), contacts ([S-3782]), tasks kept on this PC alone. Air
+  quality and the air readings follow the weather's cadence from an hour on ([S-5101]): their slider starts at "Every hour" and
+  says what they are asked at. A pick is stored with no relayout and every open page shows it.
+- **[S-20661]** **The mark of a setting for all**: under its name a small globe and whom it is for, "All weather widgets", "All
+  stock widgets", "All news feed widgets", "All mail, calendar and task widgets" (`SettingsLine.ForAll`, drawn by `RowFrame.Lay` alone,
+  so it is the same everywhere; a screen reader says it with the name). Every line of a widget's page that is stored once for
+  all of them has it: Refresh, and the screen time's Hidden apps ([S-3322], "All screen time widgets"). Several widgets
+  selected: Refresh stands once among what they share, never Mixed (`SharedSetting.OneForAll`, [S-11751]).
+- **[S-20662]** **One row of intervals** (WR-161: "the intervalls that can be selected should be the same for all the different
+  types"): 1, 2, 5, 15 and 30 minutes, 1, 3, 6 and 12 hours, 1 day (`UpdateCadence.Steps`). A service that may not be asked so often
+  has the same row without the steps below its least ([S-3781]).
 - **[S-3790]** Stocks has no market choice. A search pick sets the symbol, its service (Yahoo or
   CoinGecko) and its name together (`StocksConfig.Choose`); a symbol typed in full is a listed one
   (`ChooseTyped`: Yahoo quotes coins too, as `BTC-USD`) and drops the old name. The name row is gone:

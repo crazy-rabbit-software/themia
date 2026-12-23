@@ -19,6 +19,9 @@ public sealed class WeatherNowConfig : WeatherConfig, IInterests, Themia.Sdk.Bas
     [System.Text.Json.Serialization.JsonIgnore]
     public override bool ReadsWeather => true;
 
+    /// <summary>[S-20660] The weather's shared cadence.</summary>
+    CadenceUse? IInterests.Cadence => new(HostCadences.Weather);
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)
     {

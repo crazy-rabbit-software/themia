@@ -102,7 +102,7 @@ public sealed partial class SettingsMenuTests
     private static IReadOnlyList<SettingsLine> Root(FakeHost host) =>
     [
         .. SettingsMenu.General(host), .. SettingsMenu.Desktop(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
-        SettingsMenu.OnlineUpdates(host), SettingsMenu.Motion(host),
+        SettingsMenu.Motion(host),
         SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.Uninstall(host), SettingsMenu.Versions(host), SettingsMenu.About(host),
     ];
 
@@ -561,49 +561,6 @@ public sealed partial class SettingsMenuTests
         Assert.True(host.State.Design.Clone().SmoothGraphs);
         Assert.True(At<SettingsToggle>(host, "motion", "motion/smoothGraphs").On);
     }
-
-    // ---- [S-3530] Online updates -------------------------------------------------------------------
-
-    [Fact]
-    public void S3530_online_updates_has_one_slider_per_cadence_with_its_intervals_as_steps_and_no_note()
-    {
-        var host = new FakeHost();
-        var online = At<SettingsSubmenu>(host, "online");
-        var rows = online.Lines.OfType<SettingsSteps>().ToList();
-
-        Assert.Equal(UpdateCadence.Rows.Select(r => "online/" + r.Id.Value), rows.Select(r => r.Key));
-        foreach (var (row, line) in UpdateCadence.Rows.Zip(rows))
-        {
-            Assert.Equal(row.Label.Text(), line.Text);
-            Assert.Equal(row.Choices.Select(UpdateCadence.Every), line.Stops.Select(o => o.Text));
-            Assert.Equal(UpdateCadence.Every(UpdateCadence.Minutes(host.State.Preferences.Refresh, row)), line.Value);
-        }
-
-        Assert.Equal(rows.Count, online.Lines.Count);
-    }
-
-    [Fact]
-    public void S3530_an_interval_picked_is_stored_without_a_relayout()
-    {
-        var host = new FakeHost();
-        var weather = At<SettingsSteps>(host, "online", "online/weather");
-        weather.Stops.Single(o => o.Text == UpdateCadence.Every(120)).Pick();
-
-        Assert.Equal(120, UpdateCadence.Minutes(host.State.Preferences.Refresh, HostCadences.Weather));
-        Assert.Equal([false], host.RelayoutFlags);
-
-        weather = At<SettingsSteps>(host, "online", "online/weather");
-        weather.Stops[weather.At].Pick();
-        Assert.Equal(1, host.Mutations);
-    }
-
-    [Theory]
-    [InlineData(1, "Every minute")]
-    [InlineData(5, "Every 5 minutes")]
-    [InlineData(60, "Every hour")]
-    [InlineData(120, "Every 2 hours")]
-    public void S3530_an_interval_reads_as_windows_writes_one(int minutes, string text)
-        => Assert.Equal(text, UpdateCadence.Every(minutes));
 
     /// <summary>The lines that dress a card and nothing else, by key; the blur's, under the Background that decides it, is left out instead.</summary>
     private static readonly string[] OfCards =

@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["stocks.marketOpen", "desktop.menu.properties", "common.windows"],
+  "$englishOnly": ["screentime.cfg.allWidgets", "stocks.marketOpen", "desktop.menu.properties", "common.windows"],
   "common.add": "Add",
   "common.back": "Back",
   "common.cancel": "Cancel",
@@ -224,6 +224,7 @@
   "screentime.cfg.period": "Period",
   "screentime.cfg.periodDay": "Day",
   "screentime.cfg.hidden": "Hidden apps",
+  "screentime.cfg.allWidgets": "All screen time widgets",
   "account.signOut": "Sign out",
   "shortcut.copyPath": "Copy path",
   "shortcut.copyUrl": "Copy URL",

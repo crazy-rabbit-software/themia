@@ -111,7 +111,7 @@ public static class MenuRules
     public static readonly IReadOnlyList<(string Word, string[] Not)> Glossary =
     [
         ("Place", ["Location"]),
-        ("Update interval", ["How often it updates", "Refresh interval", "Refresh every"]),
+        ("Refresh", ["Update interval", "How often it updates", "Refresh interval", "Refresh every"]),
         ("Reset all", ["Reset to defaults", "Reset colors", "Reset colours", "Reset everything"]),
         ("Duration", ["How long"]),
         ("Animations", ["Transitions"]),

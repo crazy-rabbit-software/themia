@@ -172,6 +172,9 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
         }
     }
 
+    /// <summary>[S-20660] The quotes' shared cadence; a rate's table is asked at a fixed interval ([S-5147]).</summary>
+    CadenceUse? IInterests.Cadence => Shows == StockShows.ExchangeRate ? null : new(HostCadences.Markets);
+
     /// <summary>[S-17700] [S-2608] What the sync keeps fresh for it: the quote of a stock, the one rates table for a rate.</summary>
     void IInterests.AddInterests(InterestsBuilder interests)
     {

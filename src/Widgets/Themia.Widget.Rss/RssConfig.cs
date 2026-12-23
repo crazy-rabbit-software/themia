@@ -71,6 +71,9 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     string? ISetupRule.SetupSentence => RssStr.WidgetsC_Rss_Settings_Add_Title.Text();
 
+    /// <summary>[S-20660] The feeds' shared cadence.</summary>
+    CadenceUse? IInterests.Cadence => new(HostCadences.Feeds);
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)
     {
@@ -142,7 +145,7 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     [JsonIgnore]
     public IReadOnlyList<string> FeedUrls => [.. ResolvedFeeds.Where(r => r.IsValid).Select(r => r.Url)];
 
-    /// <summary>[S-3780] The shared feeds cadence (General › Updates).</summary>
+    /// <summary>[S-3780] The shared feeds cadence.</summary>
     [JsonIgnore]
     public TimeSpan TickInterval => Sync.UpdateCadence.Interval(Sync.HostCadences.Feeds);
 

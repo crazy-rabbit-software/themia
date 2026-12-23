@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Sdk;
 
 namespace Themia.Core.Sync;
 
@@ -10,7 +11,31 @@ namespace Themia.Core.Sync;
 /// </summary>
 public interface IInterests
 {
+    /// <summary>
+    /// [S-20660] The shared cadence its data is asked at, whose Refresh line its page has; null for data with none (a table
+    /// asked at a fixed interval, a list kept on this PC). Implemented explicitly: it is nothing a config stores.
+    /// </summary>
+    CadenceUse? Cadence { get; }
+
     void AddInterests(InterestsBuilder interests);
+}
+
+/// <summary>
+/// [S-20660] A widget's use of a shared cadence: the row, and the fewest minutes this widget's own source takes where that is
+/// more than the row's (air quality on the weather's cadence is never asked more than hourly, [S-5101]).
+/// </summary>
+public sealed record CadenceUse(CadenceRow Row, int LeastMinutes)
+{
+    public CadenceUse(CadenceRow row)
+        : this(row, row?.LeastMinutes ?? throw new ArgumentNullException(nameof(row)))
+    {
+    }
+
+    /// <summary>The steps this widget's page offers.</summary>
+    public IReadOnlyList<int> Choices => UpdateCadence.From(Math.Max(LeastMinutes, Row.LeastMinutes));
+
+    /// <summary>How often this widget's source is asked under <paramref name="preferences"/>.</summary>
+    public int Minutes(RefreshPreferences preferences) => Math.Max(LeastMinutes, UpdateCadence.Minutes(preferences, Row));
 }
 
 /// <summary>

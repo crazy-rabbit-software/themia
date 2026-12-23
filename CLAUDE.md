@@ -479,7 +479,9 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   Appearance), and that page alone sets it; a lower level that follows it just follows it: no copy and no
   link row ([S-3749]: the only link rows lead where the user must go to do something, an account to add or
   manage, `WidgetMenuLines.AccountsLine`), and no widget config holds a format, cadence, theme or language of
-  its own. The guard tests (`S3592_`, `S2306_`) fail on a setting set twice, a widget's link to a setting it
+  its own. One kind of setting is on several pages: one stored value for all the
+  widgets of a kind of data (Refresh, screen time's Hidden apps), on each of their pages, marked for all (`SettingsLine.ForAll`,
+  [S-20660], [S-20661]). The guard tests (`S3592_`, `S2306_`) fail on a setting set twice, a widget's link to a setting it
   follows, or a setting without a page.
 - **The app's settings are the edit bar's pages** ([S-2300]..[S-2309]), never a window. A page is Core
   lines (`SettingsMenu.<Section>.cs`: `SettingsToggle`, `SettingsChoice`, `SettingsSteps`, `SettingsSlider`, `SettingsMoment`, `SettingsDuration`, `SettingsColour`,

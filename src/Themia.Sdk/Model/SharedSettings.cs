@@ -1,3 +1,4 @@
+using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -27,6 +28,12 @@ public abstract class SharedSetting
 
     /// <summary>Write <paramref name="from"/>'s value onto <paramref name="to"/>: whether <paramref name="to"/> changed.</summary>
     public abstract bool Copy(WidgetConfig from, WidgetConfig to);
+
+    /// <summary>
+    /// [S-20661] Whether the value is stored once for every widget rather than on each: the widgets always agree, and a pick on
+    /// its line is stored by the line itself, so there is nothing to copy.
+    /// </summary>
+    public bool OneForAll { get; init; }
 
     public override string ToString() => Key;
 }
@@ -266,11 +273,32 @@ public static class SharedSettings
             to.DeviceName = from.DeviceName;
         });
 
+    /// <summary>[S-20660] The key of <paramref name="row"/>'s Refresh line, its mark on every page that has it.</summary>
+    public static string RefreshKey(Themia.Sdk.CadenceRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return "refresh/" + row.Id.Value;
+    }
+
+    /// <summary>[S-20660] How often a source the widgets share is asked, one per cadence: the one stored value of all its widgets.</summary>
+    private static SharedSetting<IInterests> Refresh(Themia.Sdk.CadenceRow row) => new(
+        RefreshKey(row),
+        (_, _) => true,
+        (_, _) =>
+        {
+            // ignore: one value for all, stored by the line; there is no copy on a widget to write.
+        },
+        held => held.Cadence?.Row == row)
+    {
+        OneForAll = true,
+    };
+
     /// <summary>[S-11750] Every shared setting, in the order a group's page shows them: what a widget is about first, then how it shows it.</summary>
     public static IReadOnlyList<SharedSetting> All { get; } =
     [
         Place, CalendarAccounts, MailAccounts, ContactAccounts, DiskScope, Drive, Day, NetworkAdapter, PingHost, GpuAdapter, AudioOutput,
         ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricTrend, MetricSpan, ListLines, ListDensity, ItemBase, HeadPlacement, HeadRollUp, HeadPeek, HideWhenIdle,
+        .. HostCadences.All.Select(Refresh),
     ];
 
     /// <summary>The shared setting named <paramref name="key"/>, or null.</summary>

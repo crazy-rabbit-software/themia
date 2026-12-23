@@ -63,6 +63,9 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     string? ISetupRule.SetupSentence => TasksStr.Tasks_Setup_Sentence.Text();
 
+    /// <summary>[S-20660] The accounts' shared cadence, while a list of an account is shown.</summary>
+    CadenceUse? IInterests.Cadence => Source == TaskSource.Local ? null : new(HostCadences.Accounts);
+
     /// <summary>
     /// [S-2608] [S-18855] What the background sync keeps fresh for it: each list of each account it names; over every account
     /// each one's default list (an empty account and list), and the lists named besides.
@@ -232,7 +235,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     /// </summary>
     public static bool HasImportance(ProviderId? provider) => provider is not { } known || known == HostProviders.Microsoft || known == HostProviders.CalDav;
 
-    /// <summary>[S-591] [S-3780] How often an account list is asked: the shared accounts cadence (General › Updates).</summary>
+    /// <summary>[S-591] [S-3780] How often an account list is asked: the shared accounts cadence.</summary>
     [JsonIgnore]
     public TimeSpan RefreshInterval => Sync.UpdateCadence.Interval(Sync.HostCadences.Accounts);
 

@@ -144,9 +144,11 @@ public sealed class WidgetPreferencesTests
     [InlineData("weather", 0, 15)]
     [InlineData("weather", 5, 15)]
     [InlineData("weather", 45, 60)]
-    [InlineData("weather", 99999, 120)]
+    [InlineData("weather", 99999, 1440)]
+    [InlineData("weather", 120, 180)]
+    [InlineData("feeds", 2, 15)]
     [InlineData("markets", -3, 1)]
-    [InlineData("markets", 3, 5)]
+    [InlineData("markets", 3, 2)]
     [InlineData("accounts", 10, 15)]
     public void S3781_a_value_off_the_list_snaps_to_the_nearest_choice_ties_going_slower(string cadence, int stored, int expected)
     {

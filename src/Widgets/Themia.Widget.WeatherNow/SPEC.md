@@ -44,8 +44,9 @@ sample|stale|failed`, the SDK's `SampleWeather` at `SamplePlace`), `Localization
 - **[S-6174]** Its options are all on the properties menu ([S-3719]); it has no settings page. Its **Item** base
   ([S-18645]) and Appearance ([S-3723]), then behind a divider **Location**, the weather family's search ([S-3722],
   `WeatherPlaceRows`, Clear location under it, [S-2848]). What it follows and does not set, the
-  temperature unit (⚙ › Language & region) and the update interval (General › Updates › Weather), has no
-  line, no link row either ([S-3590], [S-3749]). (Tests `WeatherNowMenuTests`.)
+  temperature unit (⚙ › Language & region), has no
+  line, no link row either ([S-3590], [S-3749]); how often the weather is asked is its Refresh line, one value for
+  every weather widget (root [S-20660]). (Tests `WeatherNowMenuTests`.)
 - **[S-2035]** A click on the card ([S-2000]) opens MSN Weather's forecast for the widget's place,
   in the UI language's market and the unit shown ([S-2006], `WeatherNowModule.Opens`); nothing while
   it has no place (it shows Set up then).

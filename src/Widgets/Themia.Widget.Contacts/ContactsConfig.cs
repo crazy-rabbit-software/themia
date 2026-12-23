@@ -24,6 +24,9 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
     /// <summary>The sentence of its kind; never a public property, which the state file would store ([S-44]).</summary>
     protected virtual string? SetupLine => ContactsStr.Contacts_Setup_Sentence.Text();
 
+    /// <summary>[S-20660] None: contacts are asked at a fixed interval ([S-3782]).</summary>
+    CadenceUse? IInterests.Cadence => null;
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests) => interests.Of<ContactsInterest>().Add(new ContactsInterest([.. AccountIds]));
 

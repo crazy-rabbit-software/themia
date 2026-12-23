@@ -1,4 +1,3 @@
-using Themia.Sdk.WinUI.Items;
 using Microsoft.UI.Xaml;
 using Themia.App.Modules;
 using Themia.Core.Model;
@@ -30,7 +29,7 @@ internal static class ModuleHost
     /// stores it; or [S-11751] a scratch copy whose save sets what it holds on every widget selected that holds it),
     /// what they ask asked in place ([S-2351]). A module that throws is logged and has none.
     /// [S-3749] <paramref name="openSetting"/> opens the level a link row leads to (settings › Accounts,
-    /// [S-3558]; a format; an update interval).
+    /// [S-3558]).
     /// </summary>
     public static WidgetMenuLines? MenuLines(WidgetId kind, WidgetConfig config, Action save, Action<SettingLink>? openSetting = null)
     {
@@ -47,11 +46,8 @@ internal static class ModuleHost
         {
             Module(kind).MenuLines(lines, config);
 
-            // [S-20293] A head's lines are the head base's, the same on every kind that has one: after the kind's own.
-            if (config is IHeaded headed)
-            {
-                ListLayoutLines.Head(lines, headed);
-            }
+            // [S-20293] [S-20660] Then the lines that follow from what the config is.
+            HostLines.Add(lines, config);
         }
         catch (Exception ex)
         {

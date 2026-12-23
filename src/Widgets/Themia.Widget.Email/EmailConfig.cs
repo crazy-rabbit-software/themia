@@ -77,6 +77,9 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     string? ISetupRule.SetupSentence => EmailStr.Email_Setup_Sentence.Text();
 
+    /// <summary>[S-20660] The accounts' shared cadence.</summary>
+    CadenceUse? IInterests.Cadence => new(HostCadences.Accounts);
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests) => interests.Of<MailInterest>().Add(new MailInterest([.. EffectiveAccountIds], Folder, FetchCount));
 

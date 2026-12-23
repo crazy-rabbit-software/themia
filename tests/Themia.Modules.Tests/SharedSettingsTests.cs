@@ -47,6 +47,11 @@ public sealed class SharedSettingsTests
         ["headPeek"] = ["fence"],
         ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "recycleBin", "weatherNow"],
         ["hideWhenIdle"] = ["music"],
+        // [S-20660] What each cadence feeds; contacts and exchange rates are asked at fixed intervals.
+        ["refresh/weather"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airPollen", "airQuality", "airRagweed", "airUv", "rainNextHour", "weatherCloudCover", "weatherFeelsLike", "weatherForecast", "weatherGusts", "weatherHighLow", "weatherHumidity", "weatherNow", "weatherPrecipitation", "weatherPressure", "weatherSunrise", "weatherSunset", "weatherTemperature", "weatherUv", "weatherWind"],
+        ["refresh/markets"] = ["stock"],
+        ["refresh/feeds"] = ["rss"],
+        ["refresh/accounts"] = ["calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "email", "meeting", "meetings", "tasks"],
         ["metricTrend"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airRagweed", "airUv", "batteryRate", "batteryTemperature", "batteryTime", "batteryVoltage", "cpuHandles", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "driveFree", "driveUsed", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature", "memoryAvailable", "memoryCached", "memoryCommitted", "memoryNonPagedPool", "memoryPageFile", "memoryPagedPool", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "rainNextHour", "weatherCloudCover", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-14711] Every single metric whose graph offers a choice of span.
         ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
@@ -132,7 +137,8 @@ public sealed class SharedSettingsTests
     [Fact]
     public void S11752_each_shared_setting_reads_and_writes_on_a_real_config_of_every_kind_that_holds_it()
     {
-        foreach (var setting in SharedSettings.All)
+        // One value for all has no copy on a config to write ([S-20661]; RefreshLineTests).
+        foreach (var setting in SharedSettings.All.Where(s => !s.OneForAll))
         {
             var holders = Picks().Where(p => setting.Holds(p.Make())).ToList();
             foreach (var (kind, make) in holders)
@@ -225,11 +231,7 @@ public sealed class SharedSettingsTests
             var config = module.Descriptor.CreateDefault();
             var menu = new WidgetMenuLines(() => { }) { OpenSetting = _ => { } };
             module.MenuLines(menu, config);
-            if (config is IHeaded headed)
-            {
-                // [S-20293] As the host does after every headed kind's own lines (ModuleHost.MenuLines).
-                Themia.Sdk.WinUI.Items.ListLayoutLines.Head(menu, headed);
-            }
+            HostLines.Add(menu, config);
 
             var marked = menu.StyleLines.Concat(menu.Lines).Select(l => l.Shares).OfType<string>().ToHashSet(StringComparer.Ordinal);
             foreach (var setting in SharedSettings.All.Where(s => s.Holds(config)))

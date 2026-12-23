@@ -80,6 +80,9 @@ public static class ScreenTimeMenuLines
         return new SettingsTicks(Str.Screentime_Cfg_Hidden.Text(), Str.Screentime_Cfg_Hidden.Text(), Glyphs.Hidden, Str.Menu_Filter.Text(), lines)
         {
             Value = hidden.Count > 0 ? LocaleFormat.Integer(hidden.Count) : null,
+
+            // [S-20661] One set for the machine, whichever widget's page it is changed on.
+            ForAll = Str.Screentime_Cfg_AllWidgets.Text(),
         };
     }
 

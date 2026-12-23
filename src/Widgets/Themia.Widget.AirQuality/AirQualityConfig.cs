@@ -29,6 +29,9 @@ public sealed class AirQualityConfig : WeatherConfig, IStyled, IContentAligned, 
     [JsonIgnore]
     public override string DataSource => "Copernicus Atmosphere Monitoring Service (CAMS) · Open-Meteo";
 
+    /// <summary>[S-20660] The weather's shared cadence, hourly at the most ([S-5101]).</summary>
+    CadenceUse? IInterests.Cadence => OnlineCadence.AirUse;
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)
     {
