@@ -105,6 +105,7 @@ public static class FocusSessionLayout
     public static GaugeFill Fill(FocusSessionConfig config, FocusSnapshot snapshot, DateTimeOffset now, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return new GaugeFill(snapshot.Session.Running ? snapshot.Session.Progress(now) : 0, Clock(config, snapshot, now), Title: Status(config, snapshot, locale)) { Mark = FocusSessionModule.Glyph };
+        var clock = Clock(config, snapshot, now);
+        return new GaugeFill(snapshot.Session.Running ? snapshot.Session.Progress(now) : 0, clock, Title: Status(config, snapshot, locale)) { Mark = FocusSessionModule.Glyph, Short = GaugeForms.First(locale, clock) };
     }
 }

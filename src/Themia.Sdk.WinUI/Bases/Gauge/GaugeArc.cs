@@ -45,6 +45,7 @@ public sealed partial class GaugeArc : Canvas
     private IReadOnlyList<GaugeSegment> _segments = [];
     private double _share = double.NaN;
     private double _pixels = 1;
+    private double _stroke = GaugeLayout.Stroke;
     private ColourRole? _role;
     private Line _as;
 
@@ -70,6 +71,20 @@ public sealed partial class GaugeArc : Canvas
                 {
                     Draw(track: true);
                 }
+            }
+        }
+    }
+
+    /// <summary>[S-20725] The stroke in the scale the arc is drawn at: the track's 4 in the gauge's natural proportions.</summary>
+    internal double Stroke
+    {
+        get => _stroke;
+        set
+        {
+            if (Math.Abs(value - _stroke) > 0.001)
+            {
+                _stroke = value;
+                Draw(track: true);
             }
         }
     }
@@ -167,8 +182,8 @@ public sealed partial class GaugeArc : Canvas
     }
 
     /// <summary>The ring's radius at the stroke's middle, as wide as the box; a bar's is the one its length is the sweep of.</summary>
-    private double Radius => _as == Line.Arc ? (ActualWidth - GaugeLayout.Stroke) / 2
-        : Math.Max(0, (_as == Line.Across ? ActualWidth : ActualHeight) - GaugeLayout.Stroke) / (GaugeLayout.Sweep * Math.PI / 180);
+    private double Radius => _as == Line.Arc ? (ActualWidth - Stroke) / 2
+        : Math.Max(0, (_as == Line.Across ? ActualWidth : ActualHeight) - Stroke) / (GaugeLayout.Sweep * Math.PI / 180);
 
     /// <summary>The arc from <paramref name="from"/> to <paramref name="to"/> degrees, clockwise.</summary>
     private PathGeometry Arc(double from, double to)
@@ -178,14 +193,14 @@ public sealed partial class GaugeArc : Canvas
         {
             Point On(double degrees)
             {
-                var along = (GaugeLayout.Stroke / 2) + (r * (degrees - GaugeLayout.Start) * Math.PI / 180);
+                var along = (Stroke / 2) + (r * (degrees - GaugeLayout.Start) * Math.PI / 180);
                 return _as == Line.Across ? new(along, ActualHeight / 2) : new(ActualWidth / 2, ActualHeight - along);
             }
 
             return new PathGeometry { Figures = { new PathFigure { StartPoint = On(from), IsFilled = false, Segments = { new LineSegment { Point = On(to) } } } } };
         }
 
-        var (cx, cy) = (ActualWidth / 2, (GaugeLayout.Stroke / 2) + r);
+        var (cx, cy) = (ActualWidth / 2, (Stroke / 2) + r);
         Point At(double degrees) => new(cx + (r * Math.Cos(degrees * Math.PI / 180)), cy + (r * Math.Sin(degrees * Math.PI / 180)));
 
         // A full sweep's two ends would meet: never drawn quite to it.
@@ -195,10 +210,10 @@ public sealed partial class GaugeArc : Canvas
         return new PathGeometry { Figures = { figure } };
     }
 
-    private static Path Stroked(ColourRole role, bool roundStart, bool roundEnd) => new()
+    private Path Stroked(ColourRole role, bool roundStart, bool roundEnd) => new()
     {
         Stroke = Family.Brush(role),
-        StrokeThickness = GaugeLayout.Stroke,
+        StrokeThickness = Stroke,
         StrokeStartLineCap = roundStart ? PenLineCap.Round : PenLineCap.Flat,
         StrokeEndLineCap = roundEnd ? PenLineCap.Round : PenLineCap.Flat,
     };

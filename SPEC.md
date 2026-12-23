@@ -9376,29 +9376,40 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-19680]** *(Retired 2026-12-23 by [S-20720]. Owner, 2026-12-16, WR-99: "also allow the gauge base widgets to be made
   smaller (like cpu gauge)"; the name line first, "Yes, drop the name". Every size is allowed now ([S-20601]) and the name goes
   with its form: `GaugeLayout.Least`, `Titled` and `Draws` are gone.)*
-- **[S-20720]** **The gauge's forms** (WR-156, WR-157; `GaugeForms`, pure, over `FormFit`, [S-20602]; drawn by `GaugeView`, so every
-  kind on the base has them). The arc is its look, so it stays while its stroke (1.5 DIP) and its value (9) are read; then it is
-  drawn out as a bar; then the value stands alone. Richest first: **Full** (the gauge as it is: value, name and controls in the
-  arc and at its foot), **Beside** (a wide box: the arc, the value over the name beside it, the controls at the right) and
-  **Column** (a tall one: the same under each other), both with the kind's glyph in the arc the value left (`GaugeFill.Mark`);
-  **Strip** (name, flat bar, value on one line); **Ring** (the arc round its value, no name); **Upright** (a narrow column: an
-  upright bar over the value, or over its figure where the unit does not fit); **Value**; **Figure** (without its unit);
-  **Mark** (the kind's glyph). Full, Beside, Column and Strip drop the controls where a button's glyph would be under 12, never
-  the reading for them. The value leaves the arc only where it is drawn a third larger outside it (`GaugeForms.Outside`). The bar is the same
-  segments and value arc, straight; the warning and critical colours stand in every form that draws the arc or the bar, the value's in all. A
-  strip is taken only in a box as wide as Beside needs, so a taller card never says less. Where the widest time a timer states
-  ("88:88:88") cannot be read as a figure, the one now is (`GaugeParts.Now`). A value
-  longer than its kind's widest (a focus session over an hour) takes the form it fits (`GaugeForms.Holding`). Tests `GaugeFormsTests.S20720_`.
-- **[S-20721]** **Its place in the card**: the gauge's view is the whole card and keeps the form's own insets ([S-20603]), so the
-  block grows to the inset at every size, its stroke, segments, type and controls in proportion; a bar takes the length of the
-  room. On a transparent card the insets go as every kind's do ([S-20056]). At its natural size it stands and measures as before.
-  Tests `GaugeFormsTests.S20721_`.
-- **[S-20722]** **A long name is drawn smaller before it is cut**: beside, under and in a strip down to 9 DIP; in the arc only on a
-  card larger than its natural, and never under the size it has there (`GaugeForms.NameSize`). Tests `GaugeFormsTests.S20722_`.
+- **[S-20720]** **The gauge in every card** (WR-156, WR-157; `GaugeForms`, pure; drawn by `GaugeView`, so every kind on the base has
+  it). At its natural size it is the gauge as it was, and at three quarters of that and over it keeps those proportions; in every
+  other card it stands as [S-20725] says. A value longer than its kind's widest (a focus session over an hour) takes the room it
+  needs (`GaugeForms.Holding`). Tests `GaugeFormsTests.S20720_`.
+- **[S-20721]** **Its place in the card**: the gauge's view is the whole card and keeps the inset of a face of few parts ([S-20603]), so
+  the block grows to the inset at every size, no text under 9 DIP, no part outside the inset or over another; a bar takes the length
+  of the room. On a transparent card the insets go as every kind's do ([S-20056]). Tests `GaugeFormsTests.S20721_`.
+- **[S-20722]** *(Replaced 2026-12-23 by [S-20728].)*
 - **[S-20723]** **A glyph leads the value in the arc only where both have room inside it** (`GaugeForms.Leads`, by the kind's widest
   value): a drive's "888 GB" stands alone, its glyph crossed the arc. Test `GaugeFormsTests.S20723_`.
 - **[S-20724]** **A span's figure alone is its first unit** ("3d 5h" says "3d"), another value's the number a row's figure is
-  (`GaugeForms.Figure`, `RowForms.Number`). Test `GaugeFormsTests.S20724_`.
+  (`GaugeForms.Figure`, `RowForms.Number`); where even that is too wide, its whole number (`GaugeForms.Digits`: "120" of "120.5").
+  Tests `GaugeFormsTests.S20724_`.
+- **[S-20725]** **Growth is monotone**: as a card grows on either axis the arc and the value never get smaller and no form comes back.
+  So a form is chosen by the card's shape and by the arc it can draw, not by a score (`FormFit`, [S-20602], cannot promise this: its
+  highest detail that fits may be a smaller drawing). **Arc**, the gauge's own form, is every card's that is neither clearly
+  wide nor clearly tall: the value and the name inside the arc, from an arc of 48 DIP (a 60 x 60 card) up. The value inside is one
+  rule of the arc's diameter: as large as it fits to 21 DIP, then in the natural proportions; a unit with no room there ("25
+  EAQI") leaves until the whole value has that size. **Beside**, where the width holds the arc of the whole height with the value next to it at
+  the size it has inside: the arc with the kind's glyph (`GaugeFill.Mark`; as faint as the value without a reading), the value over
+  the name, the controls. **Column**, a room half as tall again as wide (and at least 60 wide): the same under each other. Under 60
+  wide it is **Upright**, the arc drawn out as an upright bar over the value; under the height of an arc of 48 it is
+  **Strip**, name, flat bar and value on one line. Where no bar of 24 fits, the value stands **Alone**. The upright bar replaces a
+  small arc in a card that grows taller; it is the one place where the arc's width falls. Tests `GaugeFormsTests.S20725_`: squares,
+  rows, columns and both strips from 20 to 800.
+- **[S-20726]** **A control is at least 20 DIP square or not drawn.** With controls the arc is at least 90 (`GaugeForms.PressedArc`), and the
+  arc without them never larger than that, so it does not shrink when they come. None in a 20 high strip. Tests `GaugeFormsTests.S20726_`.
+- **[S-20727]** **A timer always shows a figure.** Where its time cannot be read it shows its first unit: the minutes ("24"), the hours with their
+  unit ("1h"; `GaugeForms.First`, `GaugeFill.Short`), held at one width, so the form is the same before and after the hour. A time or a span
+  is held at its own shape (`GaugeForms.Shape`: "9:24" as "88:88"), so it is as large as it fits and changes only when a unit comes or
+  goes; a stopped stopwatch's tenth is shown only in the natural proportions, so a pause changes nothing. Tests `GaugeFormsTests.S20727_`.
+- **[S-20728]** **A name is whole or not there**: drawn smaller down to 9 DIP, then under the arc across the card where the height
+  has a line, or on two lines beside or under the arc ("Short break · 4 of 8" broken at its point); else it leaves. A name of the user's (`GaugeFill.Own`, a countdown's) too long for any of these is cut, and in
+  its natural proportions the gauge always says its name. Tests `GaugeFormsTests.S20728_`.
 - **[S-18660]** **The gauge's segments, an optional part** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): a fill may
   give the arc a list of segments (`GaugeFill.Segments`, `GaugeSegment`: a range of the share, from..to inside 0..1, and
   an optional colour role, none the neutral track), in order and none overlapping the next (touching is fine;
@@ -17141,7 +17152,8 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-18910]** **The gauge with its graph behind** (WR-76, owner 2026-12-11: "gauge base style should also have the option
   to have the graph behind"): the gauge base may draw the reading's history behind it as the row item does (`GaugeView.Behind`,
   the item base's `ItemGraphView` at `ItemGraphAt.Behind`): the card's whole box edge to edge, faint (`ItemGraphs.BehindStrength`),
-  under the ring and its text and under every form ([S-20720]); nothing of the gauge moves or scales for it (WR-18) and its sizing is the gauge's
+  under the ring and its text, or the upright bar; not in a flat strip or behind a value alone ([S-20725]), where its line would lie on the
+  bar's track or on the figure; nothing of the gauge moves or scales for it (WR-18) and its sizing is the gauge's
   (`MeterSizing.Reading`, `MeterLook.GaugeGraphBehind`). The readings on the gauge (CPU, GPU, Memory) offer it as the style
   **Gauge, graph behind** (`gaugeGraphBehind`, after Gauge; `styles.reading.gaugeGraphBehind`), their graph's type its setting
   as for the row's graph styles ([S-17720]); the graph is the same history ([S-17603]). No gauge with its graph under it: a

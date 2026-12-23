@@ -44,6 +44,12 @@ public sealed record GaugeFill(
     /// <summary>[S-20720] The kind's glyph, drawn in the arc where its value stands outside it, and alone where not even its figure is legible; null: <see cref="Glyph"/>.</summary>
     public string? Mark { get => field ?? Glyph; init; }
 
+    /// <summary>[S-20728] Whether the line under the value is the user's own text (a countdown's name), of any length: it may be cut where no size shows it whole.</summary>
+    public bool Own { get; init; }
+
+    /// <summary>[S-20727] The value's first unit alone, shown where the whole one is not legible ("24" of "24:10", "1h" of "1:02:03"); null: its figure (<see cref="GaugeForms.Figure"/>).</summary>
+    public string Short { get => field ?? GaugeForms.Figure(Value); init; }
+
     /// <summary>[S-18660] The segments as given, checked: a list out of order or overlapping is the widget's bug and throws.</summary>
     public IReadOnlyList<GaugeSegment> Segments { get; init; } = GaugeSegments.Checked(Segments);
 

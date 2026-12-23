@@ -21,8 +21,8 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// [S-6302]) round its text, the value at 28 (the unit at its size, [S-17841]) and at most one line under it, one block centred
 /// on the ring's centre; its track in the fill's segments where it has any, the value drawn in the same segments, each stretch
 /// in its own segment's colour ([S-18660], [S-18661], [S-18663]); [S-18910] optionally the reading's history faint behind it,
-/// edge to edge (<see cref="Behind"/>). [S-20720] Its card picks the form (<see cref="GaugeForms.Fit"/>) and the scale it is drawn at
-/// as one; the parts stand where <see cref="GaugeForms.Place"/> puts them. A widget hands it its <see cref="GaugeSpec"/> once
+/// edge to edge (<see cref="Behind"/>). [S-20720] Its card picks the form and where each part of it stands
+/// (<see cref="GaugeForms.Fit"/>). A widget hands it its <see cref="GaugeSpec"/> once
 /// (<see cref="Use"/>) and a <see cref="GaugeFill"/> a reading (<see cref="Show"/>); it lays nothing out of its own.
 /// </summary>
 public sealed partial class GaugeView : Grid
@@ -35,6 +35,7 @@ public sealed partial class GaugeView : Grid
         // The card's whole box: the card (or its view) gives a top inset, which the form's own insets replace.
         Margin = ListEdge.Margin;
         Children.Add(_face);
+        _face.Formed += ShowBehind;
     }
 
     /// <summary>[S-6583] Where the face stands across a card wider than it: centred, or at the alignment its kind draws.</summary>
@@ -106,6 +107,16 @@ public sealed partial class GaugeView : Grid
         }
 
         _behind.Show(graph);
+        ShowBehind();
+    }
+
+    /// <summary>[S-18910] The graph stands behind an arc or an upright bar; behind a flat strip its line would lie on the bar's track, behind a value alone on the value.</summary>
+    private void ShowBehind()
+    {
+        if (_behind is not null)
+        {
+            _behind.Opacity = _face.Form is GaugeForm.Strip or GaugeForm.Alone ? 0 : 1;
+        }
     }
 
     /// <summary>
@@ -127,7 +138,7 @@ public sealed partial class GaugeView : Grid
 
     /// <summary>
     /// [S-20720] [S-20721] The gauge's parts in the form its card holds: measured and arranged in the card over the form's scale,
-    /// drawn under that one scale.
+    /// drawn under that one scale: the value's, so its type is always the family's 28.
     /// </summary>
     private sealed partial class Face : Panel
     {
@@ -136,22 +147,20 @@ public sealed partial class GaugeView : Grid
         private readonly TextBlock _name = Family.Text(FamilyType.Caption, ColourRole.TextPrimary);
         private readonly FontIcon _mark = Family.Glyph(string.Empty, FamilyShape.Icon, ColourRole.TextSecondary);
         private readonly ScaleTransform _scale = new();
+        private readonly ScaleTransform _pressed = new();
         private ItemControlsPanel? _controls;
         private GaugeSpec? _spec;
         private GaugeFill _fill = new(null, "--", ValueRole: ColourRole.TextDisabled);
 
-        // The name's width at Caption, and the widest shown so far: a line that changes as it runs (a lap's) never makes the
-        // face smaller and larger again.
+        // The name's width at Caption, every figure of it an 8: a line that counts (a lap's) never makes the face smaller and larger again.
         private (string Text, TypeStep Step, double Width)? _named;
-        private double _widest;
 
         private GaugeFit? _fit;
         private Size _fitted;
         private GaugeParts _parts;
-        private GaugePlaces _places;
 
         // What was drawn last: a measure that finds the same again sets nothing, so it never asks for another.
-        private (GaugeFill Fill, GaugeFit Fit, GaugePlaces Places, GaugeSpec Spec, double Name, TypeStep Step)? _drawn;
+        private (GaugeFill Fill, GaugeFit Fit, GaugeSpec Spec, double Name, TypeStep Step)? _drawn;
 
         public Face()
         {
@@ -163,6 +172,14 @@ public sealed partial class GaugeView : Grid
                 Add(part);
             }
         }
+
+        /// <summary>Raised when the form changed.</summary>
+        public event Action? Formed;
+
+        public GaugeForm Form => _fit?.Form ?? GaugeForm.Arc;
+
+        /// <summary>The scale the face is drawn at: its value's.</summary>
+        private double Zoom => (_fit?.Text ?? FamilyType.Big28.FontSize) / FamilyType.Big28.FontSize;
 
         public ContentAlign Align { get; set; } = ContentAlign.Center;
 
@@ -186,11 +203,10 @@ public sealed partial class GaugeView : Grid
             }
 
             _spec = spec;
-            _widest = 0;
             _named = null;
             if (spec.Controls > 0 && _controls is null)
             {
-                _controls = new ItemControlsPanel();
+                _controls = new ItemControlsPanel { RenderTransform = _pressed };
                 Add(_controls);
             }
 
@@ -218,22 +234,23 @@ public sealed partial class GaugeView : Grid
             }
         }
 
-        private static string Now(GaugeFill fill) => FigureTemplate.Of(GaugeForms.Figure(fill.Value));
-
-        /// <summary>The name's width to fit by; without a reading its line says why, which holds no later one's room.</summary>
+        /// <summary>The name's width to fit by.</summary>
         private double Named()
         {
-            var text = _fill.Title ?? string.Empty;
+            var text = FigureTemplate.Of(_fill.Title ?? string.Empty);
             if (_named is not { } named || named.Text != text || named.Step != FamilyType.Caption)
             {
+                // Collapsed, as in a form without it, it would measure 0.
+                _name.Visibility = Visibility.Visible;
                 Family.Step(_name, FamilyType.Caption);
+                _name.TextWrapping = TextWrapping.NoWrap;
                 _name.Text = text;
                 _name.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 _drawn = null;
                 _named = named = (text, FamilyType.Caption, text.Length > 0 ? Math.Ceiling(_name.DesiredSize.Width) + 1 : 0);
             }
 
-            return _fill.Share is null ? named.Width : _widest = Math.Max(_widest, named.Width);
+            return named.Width;
         }
 
         protected override Size MeasureOverride(Size availableSize)
@@ -243,25 +260,28 @@ public sealed partial class GaugeView : Grid
                 return default;
             }
 
-            spec = GaugeForms.Holding(spec, FigureTemplate.Of(_fill.Value));
             var name = Named();
-            var (width, height) = (Over(availableSize.Width), Over(availableSize.Height));
             if (_fit is null || !Hold || _fitted != availableSize)
             {
+                var form = _fit?.Form;
                 _fitted = availableSize;
-                _parts = new GaugeParts(spec, name, GaugeForms.Figure(spec.Worst.Value), _fill.Mark is { Length: > 0 }) { Now = Now(_fill) };
-                _fit = GaugeForms.Fit(_parts, width, height);
+                _parts = new GaugeParts(spec, name, _fill.Value) { Marked = _fill.Mark is { Length: > 0 }, Half = GaugeForms.Halved(_fill.Title), Own = _fill.Own };
+                _fit = GaugeForms.Fit(_parts, Over(availableSize.Width), Over(availableSize.Height), Align);
+                if (form != _fit.Value.Form)
+                {
+                    Formed?.Invoke();
+                }
             }
 
-            _places = GaugeForms.Place(_parts, _fit.Value, width, height, Align);
+            var fit = _fit.Value;
             Draw();
-            Fit(_arc, _places.Arc);
-            Fit(_value, _places.Value);
-            Fit(_name, _places.Name);
-            Fit(_mark, _places.Mark);
+            Fit(_arc, fit.Arc, Zoom);
+            Fit(_value, Line(fit.Value), Zoom);
+            Fit(_name, fit.Name, Zoom);
+            Fit(_mark, fit.Mark, Zoom);
             if (_controls is not null)
             {
-                Fit(_controls, _places.Controls);
+                Fit(_controls, fit.Controls, fit.Square / ItemControls.Square);
             }
 
             return default;
@@ -270,7 +290,14 @@ public sealed partial class GaugeView : Grid
         /// <summary>[S-20056] The length the form is picked for: a bare card's grown by the inset, which so falls on its edges.</summary>
         private double Over(double length) => Bare ? length + (2 * FamilySpace.CentredInsetAt(length)) : length;
 
-        private static void Fit(UIElement part, DipRect box)
+        /// <summary>The value's whole line round its type.</summary>
+        private static DipRect Line(DipRect value)
+        {
+            var line = value.Height * FamilyType.Big28.LineHeight / FamilyType.Big28.FontSize;
+            return new(value.X, value.Y - ((line - value.Height) / 2), value.Width, line);
+        }
+
+        private static void Fit(UIElement part, DipRect box, double scale)
         {
             var visibility = box is { Width: > 0, Height: > 0 } ? Visibility.Visible : Visibility.Collapsed;
             if (part.Visibility != visibility)
@@ -280,7 +307,7 @@ public sealed partial class GaugeView : Grid
 
             if (visibility == Visibility.Visible)
             {
-                part.Measure(new Size(box.Width, box.Height));
+                part.Measure(new Size(box.Width / scale, box.Height / scale));
             }
         }
 
@@ -293,30 +320,39 @@ public sealed partial class GaugeView : Grid
             }
 
             var spec = _parts.Spec;
-            var drawn = (_fill, fit, _places, spec, _named?.Width ?? 0, FamilyType.Caption);
+            var drawn = (_fill, fit, spec, _named?.Width ?? 0, FamilyType.Caption);
             if (_drawn == drawn)
             {
                 return;
             }
 
             _drawn = drawn;
-            _arc.As = !fit.Bar ? GaugeArc.Line.Arc : fit.Up ? GaugeArc.Line.Up : GaugeArc.Line.Across;
+            _arc.As = fit.Form switch
+            {
+                GaugeForm.Strip => GaugeArc.Line.Across,
+                GaugeForm.Upright => GaugeArc.Line.Up,
+                _ => GaugeArc.Line.Arc,
+            };
+            if (fit.Stroke > 0)
+            {
+                _arc.Stroke = fit.Stroke / Zoom;
+            }
+
             DrawValue(spec, fit);
             DrawName(fit);
             _mark.Glyph = _fill.Mark ?? string.Empty;
-            if (_places.Mark.Width > 0)
+            if (fit.Mark.Width > 0)
             {
-                _mark.FontSize = _mark.Width = _mark.Height = _places.Mark.Width;
+                _mark.FontSize = _mark.Width = _mark.Height = fit.Mark.Width / Zoom;
             }
 
-            _mark.Foreground = Family.Brush(_fill.GlyphRole);
+            // [S-20725] Without a reading the glyph is as faint as the value that says so.
+            _mark.Foreground = Family.Brush(_fill.ValueRole == ColourRole.TextDisabled ? ColourRole.TextDisabled : _fill.GlyphRole);
         }
 
         private void DrawValue(GaugeSpec spec, GaugeFit fit)
         {
-            var full = fit.Form == GaugeForm.Full;
-            var figure = fit.Figure;
-            var lead = full && GaugeForms.Leads(spec) ? _fill.Glyph : null;
+            var lead = fit.Natural && GaugeForms.Leads(spec) ? _fill.Glyph : null;
             var align = fit.Form switch
             {
                 GaugeForm.Beside => HorizontalAlignment.Left,
@@ -327,7 +363,7 @@ public sealed partial class GaugeView : Grid
             // [S-19407] A held value after its glyph is padded at its start (WR-15), alone it stands where the form aligns it.
             if (lead is null)
             {
-                _value.Use(fit.Bar ? GaugeForms.LineValue : FamilyType.Big28, align);
+                _value.Use(FamilyType.Big28, align);
             }
             else
             {
@@ -335,46 +371,66 @@ public sealed partial class GaugeView : Grid
             }
 
             _value.HorizontalAlignment = align;
-            var held = !spec.Held ? string.Empty : FigureTemplate.Of(figure ? fit.Now ? _parts.Now ?? _parts.Figure : _parts.Figure : spec.Worst.Value);
-            _value.Hold(held, spec.Held && !figure ? spec.Worst.Unit : string.Empty, aligned: lead is null);
+            var held = !spec.Held ? string.Empty : FigureTemplate.Of(fit.Whole ? spec.Worst.Value : GaugeForms.Figure(spec.Worst.Value));
+            _value.Hold(held, spec.Held && fit.Whole ? spec.Worst.Unit : string.Empty, aligned: lead is null);
 
             // [S-11914] A moment's time beside the value in the arc, in the name's place where the value stands outside it.
             var role = _fill.ValueColour;
             _value.Show(
-                figure ? GaugeForms.Figure(_fill.Value) : _fill.Value,
-                figure ? string.Empty : _fill.Unit,
-                delta: full ? _fill.Aside : null,
+                fit.Whole ? fit.Natural ? _fill.Value : GaugeForms.Seconds(_fill.Value) : First(fit.Value.Width / Zoom),
+                fit.Whole ? _fill.Unit : string.Empty,
+                delta: fit.Natural ? _fill.Aside : null,
                 lead: lead,
                 valueRole: role,
                 leadRole: _fill.GlyphRole,
                 unitRole: GaugeSegments.Warns(role) ? role : null);
         }
 
+        /// <summary>[S-20727] The value's first unit; its whole number where its fraction or its language's unit is wider than the card.</summary>
+        private string First(double room)
+            => ReadoutRules.Width(FamilyType.Big28, new ReadoutText(_fill.Short)) <= room ? _fill.Short : GaugeForms.Digits(_fill.Short);
+
         private void DrawName(GaugeFit fit)
         {
-            var full = fit.Form == GaugeForm.Full;
-            var step = fit.Form == GaugeForm.Strip ? FamilyType.Body : FamilyType.Caption;
-            Family.Step(_name, step);
-            _name.Text = (full ? null : _fill.Aside) ?? _fill.Title ?? string.Empty;
-            var whole = (_named?.Width ?? 0) * step.FontSize / FamilyType.Caption.FontSize;
-            var (room, least) = (_places.Name.Width, full ? step.FontSize : ScaleFloor.Text);
-            var size = GaugeForms.NameSize(step, whole, room, fit.Scale, least);
-            _name.FontSize = size;
+            Family.Step(_name, FamilyType.Caption);
+            _name.Text = (fit.Natural ? null : _fill.Aside) ?? _fill.Title ?? string.Empty;
+            if (fit.NameLines > 1)
+            {
+                _name.Text = GaugeForms.Broken(_name.Text);
+            }
 
-            // The font is drawn wider the smaller it is (its optical sizes): what the first size leaves over is taken off again, with one to spare for rounding.
-            for (var i = 0; i < 3 && size < step.FontSize; i++)
+            _name.TextAlignment = fit.Form is GaugeForm.Beside or GaugeForm.Strip ? TextAlignment.Left : TextAlignment.Center;
+            _name.TextWrapping = fit.NameLines > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
+            _name.MaxLines = Math.Max(1, fit.NameLines);
+            if (fit.NameSize <= 0)
+            {
+                return;
+            }
+
+            _name.Visibility = Visibility.Visible;
+            var size = fit.NameSize;
+            Size(size);
+            var whole = (_named?.Width ?? 0) * size / FamilyType.Caption.FontSize <= fit.Name.Width;
+
+            // The font is drawn wider the smaller it is (its optical sizes): what is left over is taken off again, down to the least.
+            for (var i = 0; i < 4 && whole && fit.NameLines <= 1 && size > ScaleFloor.Text; i++)
             {
                 _name.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                var next = GaugeForms.NameSize(step, _name.DesiredSize.Width * step.FontSize / size, room - 1, fit.Scale, least);
-                if (next >= size)
+                var wide = _name.DesiredSize.Width * Zoom;
+                if (wide <= fit.Name.Width)
                 {
                     break;
                 }
 
-                _name.FontSize = size = next;
+                size = Math.Max(ScaleFloor.Text, size * (fit.Name.Width - 0.5) / wide);
+                Size(size);
             }
 
-            _name.TextAlignment = fit.Form is GaugeForm.Beside or GaugeForm.Strip ? TextAlignment.Left : TextAlignment.Center;
+            void Size(double drawn)
+            {
+                _name.FontSize = drawn / Zoom;
+                _name.LineHeight = _name.FontSize * FamilyType.Caption.LineHeight / FamilyType.Caption.FontSize;
+            }
         }
 
         protected override Size ArrangeOverride(Size finalSize)
@@ -384,27 +440,28 @@ public sealed partial class GaugeView : Grid
                 return finalSize;
             }
 
-            _scale.ScaleX = _scale.ScaleY = fit.Scale;
+            _scale.ScaleX = _scale.ScaleY = Zoom;
+            _pressed.ScaleX = _pressed.ScaleY = Math.Max(0.01, fit.Square / ItemControls.Square / Zoom);
 
             // [S-20056] A bare card's form was laid out over its edges: its insets stand outside the card.
-            var dx = (Over(_fitted.Width) - _fitted.Width) / 2 / fit.Scale;
-            var dy = (Over(_fitted.Height) - _fitted.Height) / 2 / fit.Scale;
-            void At(UIElement? part, DipRect box)
+            var dx = (Over(_fitted.Width) - _fitted.Width) / 2;
+            var dy = (Over(_fitted.Height) - _fitted.Height) / 2;
+            void At(UIElement? part, DipRect box, double scale)
             {
                 if (part is { Visibility: Visibility.Visible })
                 {
-                    part.Arrange(new Rect(box.X - dx, box.Y - dy, box.Width, box.Height));
+                    part.Arrange(new Rect((box.X - dx) / Zoom, (box.Y - dy) / Zoom, box.Width / scale, box.Height / scale));
                 }
             }
 
-            At(_arc, _places.Arc);
-            At(_value, _places.Value);
-            At(_name, _places.Name);
-            At(_mark, _places.Mark);
-            At(_controls, _places.Controls);
+            At(_arc, fit.Arc, Zoom);
+            At(_value, Line(fit.Value), Zoom);
+            At(_name, fit.Name, Zoom);
+            At(_mark, fit.Mark, Zoom);
+            At(_controls, fit.Controls, fit.Square / ItemControls.Square);
 
             // [S-18661] The gaps between the arc's segments are whole device pixels as drawn.
-            _arc.Pixels = fit.Scale * (XamlRoot?.RasterizationScale ?? 1);
+            _arc.Pixels = Zoom * (XamlRoot?.RasterizationScale ?? 1);
             return finalSize;
         }
     }
