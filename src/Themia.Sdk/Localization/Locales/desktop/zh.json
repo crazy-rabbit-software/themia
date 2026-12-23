@@ -2,5 +2,7 @@
   "desktop.add.folder": "桌面上",
   "desktop.rename.clash": "此处已有同名项目。",
   "desktop.delete.fromView": "从此视图中移除",
-  "desktop.automation.list": "桌面"
+  "desktop.automation.list": "桌面",
+  "desktop.thing.connected": "已连接",
+  "desktop.thing.unknownDevice": "未知设备"
 }

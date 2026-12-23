@@ -15484,6 +15484,39 @@ module's `FenceTests`.
 - **[S-21753]** **A fence taken away, or one that lets go, keeps its own icons**: they move onto the free desktop where it showed
   them ([S-13009]), also where its desktop items' icons leave the view; never removed, never made anew. Tests
   `FenceGridTests.S21753_`, `DesktopFencesTests.S21753_`.
+- **[S-21760]** **An icon that stands for a live thing** (owner, 2026-12-23: "a version that is and behaves like a desktop icon,
+  transparent per default, and can be moved, fenced, deleted like a desktop icon. for example for a device like headphones or
+  drives"): an own icon whose config holds a `Thing` (`DeskThing`: a drive, a Bluetooth device, a device whose battery Windows
+  reports) beside or in place of a target. It is the third source of the one kind `desktopItem`, so selection, the icon grid,
+  drag, fences ([S-21750]), copy, paste, delete and undo are an own icon's, with no code of their own; it is never resized and
+  never joins. A drive is known by its root: the drive list holds no id of the volume's own, so another stick given the same
+  letter shows under the same icon. A Bluetooth device is known by its endpoint id, as the Bluetooth list keys it, found by either
+  radio's entry; a battery device by its container, else its reading's id. An unknown kind of thing is refused at load as every
+  unknown value of a closed set; an unusable id is no choice, and the icon waits for one. With a thing the icon has no target and
+  no layout. Tests `DeskThingsTests.S21760_`.
+- **[S-21761]** **A thing that is away keeps its icon**: the config remembers what the thing was last called and what it was
+  (`DeskThing.Name`, `Volume`, `Device`), so it keeps its name and its picture; the icon never goes and never moves by itself.
+  What a device is comes from its list's own field, never read off its name by the icon. The rules every view of a peripheral
+  shares are `DeviceRules`. Tests `DeskThingsTests.S21761_`.
+- **[S-21762]** **What it says** is one pure face (`DeskThings.Drive`, `Bluetooth`, `Battery` to `DeskThingFace`) over the feed its
+  card reads (`IDrives`, `IBluetoothDevices`, `IDeviceBatteries`), at that card's cadence; an icon on a view that is not shown
+  watches nothing. A drive says its free space and its used share, coloured as its card ([S-4653]); a battery what is left, low by
+  the lists' rule ([S-3254]). Sizes, percents and why a drive has no figures are the very texts its card and its row write
+  (`Formatting`, `LocaleFormat.Percent`, `DriveRules.SpaceLine`), so an icon and a card of one drive never disagree. Nothing is
+  claimed before the first read, and no share is no level, never an empty one. A read that only counted other bytes loads no
+  picture. The tip is a fact a line. Tests `DeskThingsTests.S21762_`.
+- **[S-21763]** **What it opens and its menu**: opened as every desktop icon ([S-9505]), a drive at its root through the host's
+  launcher, a device at Windows' Bluetooth & devices page. Menu: Rename (the icon's own name; empty is the thing's), Open, for a
+  removable drive that is there Eject, Properties (a drive's are Windows', a device's the icon's page), Remove from desktop. That
+  and Delete take the icon away and do nothing to the thing; Undo brings it back. It takes no file drops. Tests
+  `DeskThingsTests.S21763_`, `DesktopCommandsTests.S21763_`.
+- **[S-21764]** **Its settings are the thing, the name and, for a device, a picture** (seven, or Automatic: by what its list says it
+  is), the way out where Windows does not know the type. It has no name lines of its own: its second line is the fact's. Tests
+  `DeskThingsTests.S21764_`.
+- **[S-21765]** **The words that fit**: a face gives its fact in several wordings, the longest first, and the cell draws the longest
+  that fits whole (`DeskThings.Fit`), measured, so it holds in every language; a battery is measured as if it were full, so its
+  wording never changes while it runs down. A name too long loses a drive's brackets, then its letter leads and is never cut; a
+  device's loses its maker. A name the user gave is only ever cut. Tests `DeskThingsTests.S21765_`.
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
   how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style

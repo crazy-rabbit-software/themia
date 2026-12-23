@@ -2,5 +2,7 @@
   "desktop.add.folder": "Pe desktop",
   "desktop.rename.clash": "Aici există deja un element cu acest nume.",
   "desktop.delete.fromView": "Elimină din această vizualizare",
-  "desktop.automation.list": "Desktop"
+  "desktop.automation.list": "Desktop",
+  "desktop.thing.connected": "Conectat",
+  "desktop.thing.unknownDevice": "Dispozitiv necunoscut"
 }

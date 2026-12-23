@@ -57,6 +57,7 @@ internal sealed partial class DesktopItemView
         }
 
         WatchBin(IsBin);
+        WatchThing();
     }
 
     /// <summary>[S-9510] Hold the host's Recycle Bin answer while the shortcut is the bin, and let go of it otherwise.</summary>
@@ -198,6 +199,10 @@ internal sealed partial class DesktopItemView
         {
             tip = Item is { } item ? DesktopTip.Item(Strings.Current, item, _facts, cut) : null;
         }
+        else if (_config.IsThing)
+        {
+            tip = ThingTip(name, cut);
+        }
         else if (_config.IsLayout)
         {
             tip = cut ? $"{name}\n{LayoutPlan.Summary(_config.Layout)}" : LayoutPlan.Summary(_config.Layout);
@@ -226,7 +231,7 @@ internal sealed partial class DesktopItemView
         }
 
         // [S-20169] In a fence of icons alone a tip says only that the icon does not work: never its name, nor facts beside none.
-        var fails = Own && !_config.IsLayout && !string.IsNullOrWhiteSpace(_config.Target) && (!_target.IsValid || (!IsBin && _health == TargetHealth.Missing));
+        var fails = Away || (Own && !_config.IsLayout && !string.IsNullOrWhiteSpace(_config.Target) && (!_target.IsValid || (!IsBin && _health == TargetHealth.Missing)));
         ToolTipService.SetToolTip(this, DesktopCell.Silent(NamePlace, _config.HeldLook is not null) && !fails ? null : tip);
     }
 }

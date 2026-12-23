@@ -27,6 +27,7 @@ internal sealed partial class DesktopItemView : IWidgetSample
     private void ShowOwn(Action<DesktopItemConfig> set)
     {
         var shown = new DesktopItemConfig { LabelLines = _config.LabelLines, ClickMode = _config.ClickMode, HeldLook = _config.HeldLook };
+        _heldFace = null;
         set(shown);
         _config = shown;
         _fixture.Rest(null);

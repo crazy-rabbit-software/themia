@@ -2,5 +2,7 @@
   "desktop.add.folder": "على سطح المكتب",
   "desktop.rename.clash": "يوجد بالفعل عنصر بهذا الاسم هنا.",
   "desktop.delete.fromView": "إزالة من طريقة العرض هذه",
-  "desktop.automation.list": "سطح المكتب"
+  "desktop.automation.list": "سطح المكتب",
+  "desktop.thing.connected": "متصل",
+  "desktop.thing.unknownDevice": "جهاز غير معروف"
 }

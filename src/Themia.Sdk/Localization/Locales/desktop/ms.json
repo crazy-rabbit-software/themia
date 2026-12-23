@@ -3,5 +3,7 @@
   "desktop.add.folder": "Pada desktop",
   "desktop.rename.clash": "Sudah ada item dengan nama ini di sini.",
   "desktop.delete.fromView": "Alih keluar daripada paparan ini",
-  "desktop.automation.list": "Desktop"
+  "desktop.automation.list": "Desktop",
+  "desktop.thing.connected": "Disambungkan",
+  "desktop.thing.unknownDevice": "Peranti tidak diketahui"
 }

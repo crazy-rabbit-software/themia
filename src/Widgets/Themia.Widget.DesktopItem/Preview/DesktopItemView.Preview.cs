@@ -1,7 +1,9 @@
 using Themia.App.Shell.Gallery;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 
 namespace Themia.Widget.DesktopItem;
 
@@ -21,7 +23,7 @@ namespace Themia.Widget.DesktopItem;
 /// Settings page, <c>layout</c> an app layout of three panes, <c>emoji</c> an icon of the user's,
 /// <c>ownTwoWords</c> and <c>ownLongName</c> the names, <c>missing</c> a target that is gone, <c>refused</c>
 /// one the rule refuses, <c>waiting</c> one that opens nothing yet, and <c>ownSelected</c>, <c>ownInactive</c>,
-/// <c>ownFocus</c>, <c>ownEditing</c>, <c>ownDropTarget</c>. A fixture is applied, never saved.
+/// <c>ownFocus</c>, <c>ownEditing</c>, <c>ownDropTarget</c>; <c>drive…</c> and <c>device…</c> the icon of a made-up drive and device. A fixture is applied, never saved.
 /// </para>
 /// </summary>
 internal sealed partial class DesktopItemView : IWidgetPreviewState
@@ -32,6 +34,8 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         "hover", "selected", "selectedHover", "inactive", "focus", "editing", "editingLong", "dropTarget", "cut", "hidden",
         "web", "ownFolder", "app", "settings", "layout", "emoji", "ownTwoWords", "ownLongName", "missing", "refused", "waiting",
         "ownSelected", "ownInactive", "ownFocus", "ownEditing", "ownDropTarget",
+        "drive", "driveSystem", "driveFull", "driveShare", "driveAway", "driveSelected", "driveWaiting",
+        "device", "deviceLow", "deviceNoReading", "deviceAway", "deviceLongName", "deviceWaiting",
     ];
 
     public async Task ShowPreviewStateAsync(string state)
@@ -118,6 +122,43 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
             case "waiting":
                 ShowOwn(_ => { });
                 break;
+            // ---- a drive, a device ([S-21760]) ----
+            case "drive" or "driveSelected":
+                ShowDrive(new DriveEntry(@"E:\", VolumeKind.Removable, DriveState.Ready, "Photos", "exFAT", 128_000_000_000, 41_000_000_000));
+                break;
+            case "driveSystem":
+                ShowDrive(new DriveEntry(@"C:\", VolumeKind.Fixed, DriveState.Ready, "System", "NTFS", 1_000_000_000_000, 450_000_000_000));
+                break;
+            case "driveFull":
+                ShowDrive(new DriveEntry(@"D:\", VolumeKind.Fixed, DriveState.Ready, "Games", "NTFS", 2_000_000_000_000, 90_000_000_000));
+                break;
+            case "driveShare":
+                ShowDrive(new DriveEntry(@"Z:\", VolumeKind.Network, DriveState.Ready, Total: 8_000_000_000_000, Free: 3_100_000_000_000, Share: @"\\nas\media"));
+                break;
+            case "driveAway":
+                ShowThing(new DeskThing { Kind = DeskThingKind.Drive, Id = @"E:\", Name = "Photos (E:)", Volume = VolumeKind.Removable }, thing => DeskThings.Drive(Strings.Current, thing, [], read: true));
+                break;
+            case "driveWaiting":
+                ShowThing(new DeskThing { Kind = DeskThingKind.Drive }, thing => DeskThings.Drive(Strings.Current, thing, [], read: true));
+                break;
+            case "device":
+                ShowDevice("Headphones", BluetoothDeviceKind.Audio, connected: true, 80);
+                break;
+            case "deviceLow":
+                ShowDevice("Travel mouse", BluetoothDeviceKind.Mouse, connected: true, 12);
+                break;
+            case "deviceNoReading":
+                ShowDevice("Desk keyboard", BluetoothDeviceKind.Keyboard, connected: true, null);
+                break;
+            case "deviceAway":
+                ShowDevice("Headphones", BluetoothDeviceKind.Audio, connected: false, null);
+                break;
+            case "deviceLongName":
+                ShowDevice("Noise cancelling headphones of the meeting room on floor two", BluetoothDeviceKind.Audio, connected: true, 64);
+                break;
+            case "deviceWaiting":
+                ShowThing(new DeskThing { Kind = DeskThingKind.Bluetooth }, thing => DeskThings.Bluetooth(Strings.Current, thing, BluetoothSnapshot.Of(BluetoothStatus.Ok)));
+                break;
             case "ownSelected" or "ownInactive" or "ownFocus" or "ownEditing" or "ownDropTarget":
                 ShowOwn(config => config.Target = LaunchTargets.ShellTarget("Personal"));
                 break;
@@ -125,7 +166,7 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
                 return;
         }
 
-        _fixture.Selected = state is "selected" or "selectedHover" or "inactive" or "focus" or "editing" or "editingLong" or "ownSelected" or "ownInactive" or "ownFocus" or "ownEditing";
+        _fixture.Selected = state is "selected" or "selectedHover" or "inactive" or "focus" or "editing" or "editingLong" or "ownSelected" or "ownInactive" or "ownFocus" or "ownEditing" or "driveSelected";
         _fixture.Inactive = state is "inactive" or "ownInactive";
         _fixture.Focused = state is "focus" or "ownFocus";
         _fixture.Renaming = state is "editing" or "editingLong" or "ownEditing";
@@ -143,6 +184,22 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         _fixture.Rest(item);
         Changed();
     }
+
+    /// <summary>[S-21760] Draw the icon of a made-up drive, never one of this PC's.</summary>
+    private void ShowDrive(DriveEntry drive) => ShowThing(DeskThings.Of(Strings.Current, drive), thing => DeskThings.Drive(Strings.Current, thing, [drive], read: true));
+
+    /// <summary>[S-21760] Draw the icon of a made-up device.</summary>
+    private void ShowDevice(string name, BluetoothDeviceKind kind, bool connected, int? battery)
+    {
+        var device = new BluetoothDeviceEntry(name, "sample-device", connected, kind, battery);
+        ShowThing(DeskThings.Of(device), thing => DeskThings.Bluetooth(Strings.Current, thing, new BluetoothSnapshot(BluetoothStatus.Ok, [device])));
+    }
+
+    private void ShowThing(DeskThing thing, Func<DeskThing, DeskThingFace> face) => ShowOwn(config =>
+    {
+        config.Thing = thing;
+        _heldFace = face(thing);
+    });
 
     /// <summary>[S-1405] A demo app layout: Notepad on the left 60 %, Explorer over the Windows folder on the right. Never launched.</summary>
     private static LayoutNode DemoLayout() => new()

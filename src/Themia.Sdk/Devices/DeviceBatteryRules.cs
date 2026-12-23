@@ -4,6 +4,7 @@ namespace Themia.Sdk.Devices;
 /// What a peripheral is, as far as its icon is concerned. A closed set: the glyph tables cover every
 /// case at compile time. The Bluetooth widget's own kind has the same members in the same order.
 /// </summary>
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DeviceKind>))]
 public enum DeviceKind
 {
     Unknown = 0,

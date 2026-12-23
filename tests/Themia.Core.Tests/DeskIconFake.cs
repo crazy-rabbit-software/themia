@@ -18,6 +18,8 @@ internal sealed class DeskIconFake : WidgetConfig, IDesktopItemConfig
 
     public LayoutNode? Layout { get; set; }
 
+    public DeskThing? Thing { get; set; }
+
     public ItemClickMode ClickMode { get; set; }
 
     public Themia.Sdk.DesktopLook? HeldLook { get; set; }
@@ -47,6 +49,7 @@ internal sealed class DeskIconFake : WidgetConfig, IDesktopItemConfig
         Target = Target,
         Label = Label,
         Layout = Layout?.Clone(),
+        Thing = Thing?.Clone(),
         ClickMode = ClickMode,
     };
 }

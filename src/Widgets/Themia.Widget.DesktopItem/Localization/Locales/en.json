@@ -1,6 +1,10 @@
 {
   "$englishOnly": [
     "desktopItem.nameLines",
+    "deviceIcon.label",
+    "deviceIcon.setup",
+    "driveIcon.label",
+    "driveIcon.setup",
     "shortcut.desc",
     "shortcut.kind.settings",
     "shortcut.label",
@@ -33,5 +37,9 @@
   "widgetsC.shortcuts.menu.addLink": "Web address or path",
   "widgetsC.shortcuts.settings.locations": "Windows locations",
   "widgetsC.shortcuts.settings.pick.folder": "Folder…",
-  "widgetsC.shortcuts.tooltip.missing": "{name} (target missing)\n{target}"
+  "widgetsC.shortcuts.tooltip.missing": "{name} (target missing)\n{target}",
+  "driveIcon.label": "Drive icon",
+  "driveIcon.setup": "Choose the drive",
+  "deviceIcon.label": "Device icon",
+  "deviceIcon.setup": "Choose the device"
 }

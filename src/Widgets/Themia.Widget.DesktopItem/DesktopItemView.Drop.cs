@@ -51,7 +51,7 @@ internal sealed partial class DesktopItemView
                 return DropEffect.None;
             }
 
-            if (Own && _config.OpensNothing)
+            if (Own && _config.WaitsForTarget)
             {
                 var effect = SetupEffect(drag);
                 if (effect != DropEffect.None)
@@ -80,7 +80,7 @@ internal sealed partial class DesktopItemView
         }
 
         drag.Place = ShownName;
-        if (Own && _config.OpensNothing)
+        if (Own && _config.WaitsForTarget)
         {
             return SetupEffect(drag);
         }
@@ -159,7 +159,7 @@ internal sealed partial class DesktopItemView
             return;
         }
 
-        if (!_attached || !_config.OpensNothing)
+        if (!_attached || !_config.WaitsForTarget)
         {
             return;
         }

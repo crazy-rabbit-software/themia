@@ -10,7 +10,8 @@ namespace Themia.Core.Model;
 /// (<see cref="Themia.Sdk.DesktopItemKeys"/>). The host's reconcile reads and rewrites it in every view
 /// (a rename, a removal, a new file) without knowing the module that draws it;</item>
 /// <item>an <b>own icon</b>: <see cref="Item"/> is empty and the icon holds what it opens itself
-/// (<see cref="Target"/> or <see cref="Layout"/>). The reconcile never touches these.</item>
+/// (<see cref="Target"/> or <see cref="Layout"/>), or [S-21760] the live thing it stands for (<see cref="Thing"/>: a drive, a
+/// device). The reconcile never touches these.</item>
 /// </list>
 /// The host's one desktop selection and its commands treat both alike through this contract.
 /// </summary>
@@ -27,6 +28,9 @@ public interface IDesktopItemConfig
 
     /// <summary>[S-1405] An own icon's app layout, or null.</summary>
     LayoutNode? Layout { get; }
+
+    /// <summary>[S-21760] The live thing an own icon stands for, or null: it opens the thing (<see cref="Themia.Sdk.Devices.DeskThings.Target"/>) and has no target nor layout.</summary>
+    DeskThing? Thing { get; set; }
 
     /// <summary>[S-9505] How an own icon opens: a double click as the desktop's, or a single one.</summary>
     ItemClickMode ClickMode { get; }

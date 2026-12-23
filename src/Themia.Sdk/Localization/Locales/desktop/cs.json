@@ -3,5 +3,7 @@
   "desktop.add.folder": "Na ploše",
   "desktop.rename.clash": "Položka s tímto názvem tu už je.",
   "desktop.delete.fromView": "Odebrat z tohoto pohledu",
-  "desktop.automation.list": "Plocha"
+  "desktop.automation.list": "Plocha",
+  "desktop.thing.connected": "Připojeno",
+  "desktop.thing.unknownDevice": "Neznámé zařízení"
 }

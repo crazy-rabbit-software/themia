@@ -2,5 +2,7 @@
   "desktop.add.folder": "En el escritorio",
   "desktop.rename.clash": "Ya hay un elemento con este nombre aquí.",
   "desktop.delete.fromView": "Quitar de esta vista",
-  "desktop.automation.list": "Escritorio"
+  "desktop.automation.list": "Escritorio",
+  "desktop.thing.connected": "Conectado",
+  "desktop.thing.unknownDevice": "Dispositivo desconocido"
 }

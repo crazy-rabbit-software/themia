@@ -2,5 +2,7 @@
   "desktop.add.folder": "Na pulpicie",
   "desktop.rename.clash": "Element o tej nazwie już tu istnieje.",
   "desktop.delete.fromView": "Usuń z tego widoku",
-  "desktop.automation.list": "Pulpit"
+  "desktop.automation.list": "Pulpit",
+  "desktop.thing.connected": "Połączono",
+  "desktop.thing.unknownDevice": "Nieznane urządzenie"
 }

@@ -2,5 +2,7 @@
   "desktop.add.folder": "Kwenye eneo-kazi",
   "desktop.rename.clash": "Tayari kuna kipengee chenye jina hili hapa.",
   "desktop.delete.fromView": "Ondoa kwenye mwonekano huu",
-  "desktop.automation.list": "Eneo-kazi"
+  "desktop.automation.list": "Eneo-kazi",
+  "desktop.thing.connected": "Imeunganishwa",
+  "desktop.thing.unknownDevice": "Kifaa kisichojulikana"
 }

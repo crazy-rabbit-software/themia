@@ -57,6 +57,12 @@ public enum FileCommand
     /// <summary>[S-5582] A desktop icon of Themia's own: its page, in edit mode.</summary>
     IconProperties,
 
+    /// <summary>[S-21763] "Eject", on the desktop icon of a removable drive: the shell's own.</summary>
+    Eject,
+
+    /// <summary>[S-21763] "Remove from desktop": the desktop icon of a drive or a device goes, the thing stays as it is.</summary>
+    RemoveFromDesktop,
+
     /// <summary>[S-65] "Edit mode" (unchecked here): edit mode on, from a desktop icon's menu.</summary>
     EditMode,
 
@@ -237,7 +243,7 @@ public static class FileMenu
         FileCommand.Paste when place == FileMenuPlace.Folder => KeyChord.Ctrl(ChordKey.V),
         FileCommand.SelectAll when place == FileMenuPlace.Folder => KeyChord.Ctrl(ChordKey.A),
         FileCommand.Rename => KeyChord.Plain(ChordKey.F2),
-        FileCommand.Delete => KeyChord.Plain(ChordKey.Delete),
+        FileCommand.Delete or FileCommand.RemoveFromDesktop => KeyChord.Plain(ChordKey.Delete),
         FileCommand.CopyAsPath when place == FileMenuPlace.Folder => KeyChord.CtrlShift(ChordKey.C),
         FileCommand.Properties or FileCommand.IconProperties => KeyChord.Alt(ChordKey.Enter),
         FileCommand.ShowMoreOptions => KeyChord.Shift(ChordKey.F10),

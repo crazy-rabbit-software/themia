@@ -2,5 +2,7 @@
   "desktop.add.folder": "Op het bureaublad",
   "desktop.rename.clash": "Er is hier al een item met deze naam.",
   "desktop.delete.fromView": "Uit deze weergave verwijderen",
-  "desktop.automation.list": "Bureaublad"
+  "desktop.automation.list": "Bureaublad",
+  "desktop.thing.connected": "Verbonden",
+  "desktop.thing.unknownDevice": "Onbekend apparaat"
 }

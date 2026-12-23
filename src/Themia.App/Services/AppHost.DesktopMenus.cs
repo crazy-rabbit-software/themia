@@ -8,6 +8,7 @@ using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Windows.Foundation;
 
 namespace Themia.App.Services;
@@ -37,11 +38,12 @@ internal sealed partial class AppHost
         ShowDeskMenu(screenX, screenY, owner, classic);
     }
 
-    /// <summary>[S-5582] What the selection's menu depends on now.</summary>
-    private DeskMenuFacts DeskFacts()
+    /// <summary>[S-5582] What the menu of <paramref name="icons"/> depends on now.</summary>
+    private DeskMenuFacts DeskFacts(IReadOnlyList<DeskIcon> icons)
     {
         var bin = HostRecycleBin.Instance;
-        return new DeskMenuFacts(RecycleBinState.CanEmpty(bin.Current, bin.Emptying), HostAppLayouts.Instance.CanEdit, HostFileClipboard.Instance.HasFiles, State.Preferences.LockWidgets);
+        return new DeskMenuFacts(RecycleBinState.CanEmpty(bin.Current, bin.Emptying), HostAppLayouts.Instance.CanEdit, HostFileClipboard.Instance.HasFiles, State.Preferences.LockWidgets,
+            CanEject: icons is [{ Kind: DeskIconKind.OwnDrive } drive] && DeskThings.CanEject(drive.Value, AppServices.Drives.Drives));
     }
 
     /// <summary>Whether the desktop item <paramref name="key"/> is a folder, as the listing has it.</summary>
@@ -56,7 +58,7 @@ internal sealed partial class AppHost
     private void ShowDeskMenu(int screenX, int screenY, nint owner, bool classic)
     {
         var icons = DeskIcons(_desk.Selected);
-        var menu = DesktopCommands.Menu(icons, DeskFacts(), IsDeskFolder);
+        var menu = DesktopCommands.Menu(icons, DeskFacts(icons), IsDeskFolder);
         if (menu.Lines.Count == 0)
         {
             return;
@@ -133,7 +135,13 @@ internal sealed partial class AppHost
             case FileCommand.Rename:
                 BeginRename(first.Key, null);
                 break;
-            case FileCommand.Delete:
+            case FileCommand.Eject:
+                HostLauncher.Instance.Eject(first.Value);
+                break;
+            case FileCommand.Properties when first.Kind == DeskIconKind.OwnDrive:
+                HostFileOps.Instance.Properties([first.Value]);
+                break;
+            case FileCommand.Delete or FileCommand.RemoveFromDesktop:
                 DeleteSelection(permanent: false);
                 break;
             case FileCommand.Open or FileCommand.OpenLayout:

@@ -731,4 +731,47 @@ public sealed class DesktopCommandsTests
     [Fact]
     public void S5587_a_layout_takes_no_drop()
         => Assert.Null(DesktopCommands.DropTarget(Layout(App)));
+
+    // ---- [S-21763] a drive, a device --------------------------------------------------------------
+
+    private static DeskIcon Thing(DeskThingKind kind, string id)
+        => DeskIcon.Of(new DeskIconFake { ItemId = "thing", Thing = new DeskThing { Kind = kind, Id = id } }, _ => throw new InvalidOperationException("a thing is never probed"));
+
+    [Fact]
+    public void S21763_a_drives_icon_opens_its_root_and_a_devices_the_devices_page()
+    {
+        var drive = Thing(DeskThingKind.Drive, @"E:\");
+        var device = Thing(DeskThingKind.Bluetooth, "endpoint");
+
+        Assert.Equal((DeskIconKind.OwnDrive, @"E:\", true), (drive.Kind, drive.Value, drive.Opens));
+        Assert.Equal((DeskIconKind.OwnDevice, "ms-settings:bluetooth", true), (device.Kind, device.Value, device.Opens));
+        Assert.Equal((DeskIconKind.OwnWaiting, false), (Thing(DeskThingKind.Drive, string.Empty).Kind, Thing(DeskThingKind.Drive, string.Empty).Opens));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S21763_the_menu_of_a_drive_ejects_only_what_can_be_and_removes_the_icon_never_deletes(bool ejects)
+    {
+        var commands = Menu([Thing(DeskThingKind.Drive, @"E:\")], AllOn with { CanEject = ejects }).Lines.Select(l => l.Command).ToList();
+
+        Assert.Equal(ejects, commands.Contains(FileCommand.Eject));
+        Assert.Contains(FileCommand.Open, commands);
+        Assert.Contains(FileCommand.Properties, commands);
+        Assert.Contains(FileCommand.Rename, commands);
+        Assert.Contains(FileCommand.RemoveFromDesktop, commands);
+        Assert.Empty(commands.Intersect([FileCommand.Delete, FileCommand.Cut, FileCommand.Copy, FileCommand.Paste, FileCommand.CopyAsPath]));
+    }
+
+    [Fact]
+    public void S21763_a_devices_menu_has_its_page_and_a_selection_with_one_never_says_delete()
+    {
+        var device = Menu([Thing(DeskThingKind.Bluetooth, "endpoint")]).Lines.Select(l => l.Command).ToList();
+        Assert.Contains(FileCommand.IconProperties, device);
+        Assert.DoesNotContain(FileCommand.Eject, device);
+
+        var several = Menu([Thing(DeskThingKind.Bluetooth, "endpoint"), Own(App)]).Lines.Select(l => l.Command).ToList();
+        Assert.Contains(FileCommand.RemoveFromDesktop, several);
+        Assert.DoesNotContain(FileCommand.Delete, several);
+    }
 }

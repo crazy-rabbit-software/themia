@@ -2,5 +2,7 @@
   "desktop.add.folder": "ဒက်စ်တော့ပေါ်တွင်",
   "desktop.rename.clash": "ဤနေရာတွင် ဤအမည်ဖြင့် အရာတစ်ခု ရှိပြီးဖြစ်သည်။",
   "desktop.delete.fromView": "ဤမြင်ကွင်းမှ ဖယ်ရှားရန်",
-  "desktop.automation.list": "ဒက်စ်တော့"
+  "desktop.automation.list": "ဒက်စ်တော့",
+  "desktop.thing.connected": "ချိတ်ဆက်ထားသည်",
+  "desktop.thing.unknownDevice": "မသိသော စက်ပစ္စည်း"
 }

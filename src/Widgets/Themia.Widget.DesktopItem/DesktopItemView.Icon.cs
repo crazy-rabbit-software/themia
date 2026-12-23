@@ -173,7 +173,8 @@ internal sealed partial class DesktopItemView
     }
 
     /// <summary>The glyph that stands for the shortcut until its real icon arrives, or for good when it has none.</summary>
-    private string GlyphNow() => _config.IsLayout ? Glyphs.AppLayout
+    private string GlyphNow() => _face is { } face ? face.Picture.Glyph
+        : _config.IsLayout ? Glyphs.AppLayout
         : string.IsNullOrWhiteSpace(_config.Target) ? DesktopItemModule.Glyph
         : _target.Kind switch
         {
@@ -245,6 +246,11 @@ internal sealed partial class DesktopItemView
                         source = await AppIconSource.GetAsync(named.Value, pixels, AppIconSource.ThemeOf(this)).ConfigureAwait(true);
                         break;
                 }
+            }
+
+            if (source is null && _face is { } face)
+            {
+                source = await ThingPictureAsync(face, pixels).ConfigureAwait(true);
             }
 
             if (source is null && config.IsLayout)

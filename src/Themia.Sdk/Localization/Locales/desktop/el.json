@@ -2,5 +2,7 @@
   "desktop.add.folder": "Στην επιφάνεια εργασίας",
   "desktop.rename.clash": "Υπάρχει ήδη στοιχείο με αυτό το όνομα εδώ.",
   "desktop.delete.fromView": "Κατάργηση από αυτή την προβολή",
-  "desktop.automation.list": "Επιφάνεια εργασίας"
+  "desktop.automation.list": "Επιφάνεια εργασίας",
+  "desktop.thing.connected": "Συνδεδεμένο",
+  "desktop.thing.unknownDevice": "Άγνωστη συσκευή"
 }
