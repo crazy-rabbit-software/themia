@@ -6158,7 +6158,12 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   matrix and at boxes between, by [S-20602] and [S-20603]: nothing drawn; letters or glyphs cut, ink on the card's edge, a mark or a text
   over a text, a sliver of an item; content inside the inset; a text under 9 or a glyph under 12; a text cut to fewer than 5 letters; a card
   that shows less than a smaller one. It lists the empty share of the large boxes, never as a finding. Tests
-  `CutLettersTests.S20606_`, `scripts/tests/test_size_check.py`.
+  `CutLettersTests.S20606_`, `scripts/tests/test_size_check.py`. `scripts/design-check.py` holds the same pictures and facts
+  (`scripts/cardfacts.py`, the one way to read a card) to the design rules that can be measured (WR-170..WR-174, docs/WIDGET-KIT.md 17.6): type and
+  glyphs on their steps, no glyph the largest or the part that grows most, a large box that adds instead of inflating, equal
+  sides on the title's edge, one alignment, no word of the title bar twice. For it the dump also gives the title bar with its words
+  (`head`), each item's picture (`leads`), an item's own ground (`fill`), a card that is one button (`button`), a text or glyph in a
+  button (`btn`) and the size it is set at under a scale (`set`). Tests `scripts/tests/test_design_check.py`.
 - **[S-20840]** **Forms of parts that keep one size** (`OneSize`, for a folder, a fence, a note, a scratchpad): items, lines and tools
   are never scaled, a larger card shows more of them. Such a form states the card it needs, insets included (`OneSize.Need`), and
   `FormFit.Fit` picks among them as among any others ([S-20602]). A title bar needs 96 across (`OneSize.BarLeast`: the insets, the start
