@@ -228,12 +228,22 @@ public static class StockLayout
 
     /// <summary>
     /// [S-17703] A price's or a rate's history (oldest first) as its item's graph: on the Values scale (the drawn values' own low
-    /// to their high), the values spanning the plot, in the role the old charts drew it: the accent while the change rose or
-    /// held, Critical while it fell ([S-6706]). Gaps (non-finite values) are left out by the model.
+    /// to their high), the values spanning the plot, in its change's role (<see cref="GraphRole"/>). Gaps (non-finite values) are left out by the model.
     /// </summary>
     /// <remarks>[S-17720] <paramref name="periods"/>: a stock's real open, high, low and close, one per value, for the candles; a rate has none.</remarks>
     public static ItemGraph Graph(IReadOnlyList<double> history, double? changePercent, IReadOnlyList<Candle>? periods = null)
-        => new(history ?? [], Scale: ItemGraphScale.Values, Role: changePercent < 0 ? ColourRole.Critical : ColourRole.Accent, Ohlc: periods);
+        => new(history ?? [], Scale: ItemGraphScale.Values, Role: GraphRole(changePercent), Ohlc: periods);
+
+    /// <summary>
+    /// [S-20690] The graph's colour (WR-168), by the change the item states: Gain while it is up, Critical while it is down, the
+    /// accent while it is unchanged or unknown.
+    /// </summary>
+    public static ColourRole GraphRole(double? changePercent) => changePercent switch
+    {
+        > 0 => ColourRole.Gain,
+        < 0 => ColourRole.Critical,
+        _ => ColourRole.Accent,
+    };
 }
 
 /// <summary>[S-20091] The shares owned and what they are worth: the held stock's main reading.</summary>

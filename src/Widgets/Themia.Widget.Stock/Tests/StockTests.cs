@@ -343,10 +343,10 @@ public sealed class StockTests
     }
 
     [Fact]
-    public void S17703_a_rising_history_is_its_graph_on_its_own_low_to_high_in_the_accent()
+    public void S17703_a_rising_history_is_its_graph_on_its_own_low_to_high()
     {
         var graph = StockLayout.Graph([410, 415, 420.5], 1.2);
-        Assert.Equal((ItemGraphScale.Values, ColourRole.Accent), (graph.Scale, graph.Role));
+        Assert.Equal(ItemGraphScale.Values, graph.Scale);
 
         var model = ItemGraphs.Model(graph, 300);
         Assert.Equal((410, 420.5), (model.Low, model.High));
@@ -356,15 +356,10 @@ public sealed class StockTests
     }
 
     [Fact]
-    public void S17703_a_falling_history_is_critical_a_flat_one_a_level_line_and_none_or_one_its_baseline()
+    public void S17703_a_falling_history_keeps_its_scale_a_flat_one_is_a_level_line_and_none_or_one_its_baseline()
     {
         var falling = StockLayout.Graph([1.08, 1.07, 1.05], -0.8);
-        Assert.Equal(ColourRole.Critical, falling.Role);
         Assert.Equal((1.05, 1.08), (ItemGraphs.Model(falling, 300).Low, ItemGraphs.Model(falling, 300).High));
-
-        // An unchanged day is no fall: the accent.
-        Assert.Equal(ColourRole.Accent, StockLayout.Graph([1, 2], 0).Role);
-        Assert.Equal(ColourRole.Accent, StockLayout.Graph([1, 2], null).Role);
 
         var flat = ItemGraphs.Model(StockLayout.Graph([5, 5, 5], 0), 300);
         Assert.Equal((5, 5), (flat.Low, flat.High));
@@ -378,6 +373,19 @@ public sealed class StockTests
         var gapped = ItemGraphs.Model(StockLayout.Graph([1, double.NaN, 3], 1), 300);
         Assert.Equal(2, gapped.Series.Count);
         Assert.Equal((1, 3), (gapped.Low, gapped.High));
+    }
+
+    [Theory]
+    [InlineData(1.2, ColourRole.Gain)]
+    [InlineData(-0.8, ColourRole.Critical)]
+    [InlineData(0.0, ColourRole.Accent)]
+    [InlineData(null, ColourRole.Accent)]
+    [InlineData(double.NaN, ColourRole.Accent)]
+    public void S20690_the_graph_takes_the_gain_or_the_loss_of_the_stated_change_and_neither_when_flat_or_unknown(double? change, ColourRole role)
+    {
+        // By the change alone, whichever way the drawn values run.
+        Assert.Equal(role, StockLayout.Graph([1, 2, 3], change).Role);
+        Assert.Equal(role, StockLayout.Graph([3, 2, 1], change).Role);
     }
 
     private static SyncInterests Wants(StockConfig config)
