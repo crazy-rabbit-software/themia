@@ -9564,7 +9564,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   whole desktop grid cells (10): every step of one cell is a whole cell, and the face is fitted inside
   the card (the block rule, centred on the axis it does not fill, under one cell of room), never the card to the face. The
   meters' dials and the air index's gauge are whole. Tests
-  `SystemAtomsTests.S17844_`, `ReadingFaceFloorTests.S17842_`.
+  `SystemAtomsTests.S17844_`.
 - **[S-17841]** **A reading's unit at the value's size** (WR-21, owner 2026-12-09: "the unit should be shown in the same
   font size as the value itself"): a meter's reading in every look that draws it (the gauge; the item's value block draws it so too) draws its unit on the value's line at the value's size, regular and secondary, as the
   item's value block does ([S-17730]): `ReadoutBlock.UnitAtValue`, measured so (`ReadoutText.UnitAtValue`,
@@ -9575,7 +9575,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   text reaches the legibility floor (`FaceParts.WholeLeastBox`, [S-12833]'s 9 DIP), so no unit, glyph or caption gives way
   inside its range; the range starts there, raised over the stated least where that one would cut a part. The gauge base
   takes its forms instead ([S-20720], WR-157). Tests
-  `ReadingFaceFloorTests.S17842_`, the kinds' tests.
+  the kinds' tests.
 - **[S-17843]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no bar rows are left; `MeterSizing.RowsHead` and `RowHeight` are gone.)*
 - **[S-17844]** **A dial and its reading scale as one** (WR-7, WR-14, owner 2026-11-19: "All together, scaled"; "you should
   be able to make the clock even smaller"): the gauge and its reading (glyph, number, unit) are one face, the
@@ -9598,7 +9598,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   part optional (`GaugeFill`). **One line under the value at most** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): the
   base has no detail line; the air index's band is said by its segments and the value's colour over them ([S-18660], [S-18663]), never by a
   word in the gauge. A widget maps its reading to that record and lays nothing out: the CPU's, the memory's and the
-  GPU's gauge and the air index's ([S-6170]) are drawn on it; a change to the base changes them all. **The kind's name
+  GPU's gauge are drawn on it; a change to the base changes them all. **The kind's name
   under the arc** (owner, 2026-12-09, WR-33: "for gauge i like name under arc, but the arc should actually go over the name as well if the space allows it"): the
   meters' gauge and the air index's carry no glyph and name their kind on the title line ("CPU", "Memory", "GPU", "Air
   quality"; `MeterSource.ReadingName`, `MeterSizing.Gauge`); this is his exception to [S-12801] (no kind's own name;
@@ -11197,8 +11197,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   times are its reading: nothing gives way, 156 × 32), next meeting (its title: 116 × 32; its lines and the end column
   give way); the meters' Number look until 2026-12-08 (cpu, gpu, memory, ping 40 × 32, disk 48 × 32; now the item, [S-17190]). Was:
   each at its Caption's floor, three quarters of its natural box (a recycle bin 135 × 84, a countdown 345 × 104).
-  Tests `FaceFloorTests.S12833_` (a Readout's parts, a Controls row, a stated face only shrinking),
-  `ReadingFaceFloorTests.S12833_` (each kind's least height bound, every part at its natural box, monotonic).
+  Tests `FaceFloorTests.S12833_` (a Readout's parts, a Controls row, a stated face only shrinking).
 - **[S-14240]** **A lead glyph stands its ink on the insets, not its box** (owner, 2026-11-19, WR-1: "there should not
   be a space at the top"; WR-3, WR-4). A FontIcon's box is its em (Segoe Fluent Icons: ascent the em, descent 0), but
   most glyphs ink only part of it: the memory chip leaves an eighth over and under, the drive is a flat bar through
@@ -12816,7 +12815,7 @@ the one face), `Modules/TextModule.cs`, `Widgets/ItemLight.cs` (the one item's l
 families are their projects: Now playing (`Themia.Widget.Music`, [S-14920], retired 2026-11-22: Now playing is one
 widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
 [S-14940]), each a `ThemiaWidgetFamily` ([S-6901]) with its own `SPEC.md`. Tests: `TextRulesTests` (Core), each family's,
-`ReadingFaceFloorTests`, `ReadyMadeGroupsTests`.
+`ReadyMadeGroupsTests`.
 
 - **[S-14930]** **Its size is its line in the inset.** A text kind's card is its line (or its lines, one to six,
   `TextKind.Lines`) on the Title step (20 on a 28 line) in the family's inset on every side: one line 52 tall, two 80;
@@ -18280,7 +18279,7 @@ module. Tests `OnlineWidgetsTests` (`S51xx_`), the side-by-side ones in the modu
 
 Air quality (`AirQuality`, 128):
 
-- [S-5100], [S-5101], [S-5103], [S-5104], [S-5105], [S-5106], [S-5107], [S-5108], [S-5109], [S-6169], [S-6170]: moved with the Air quality widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.AirQuality/`).
+- [S-5100], [S-5101], [S-5103], [S-5104], [S-5105], [S-5106], [S-5108]: with the Air quality widget in its module's `SPEC.md` (`src/Widgets/Themia.Widget.AirQuality/`).
 - **[S-5102]** open-meteo's air-quality API (`air-quality-api.open-meteo.com/v1/air-quality`,
   `current=european_aqi,us_aqi,pm2_5,pm10,ozone,uv_index` and the six pollen fields, unix time).
   `AirQualityWire.Parse`: not JSON, not an object, an error document, or no timed `current` block is

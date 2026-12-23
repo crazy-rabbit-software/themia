@@ -2,7 +2,7 @@
   "titles": true,
   "columns": [
     {
-      "width": 27,
+      "width": 30,
       "sections": [
         {
           "widgets": [
@@ -14,26 +14,18 @@
               "h": 6
             },
             {
-              "pick": "airQuality",
+              "pick": "moon",
               "x": 0,
               "y": 10,
               "w": 27,
               "h": 6
             },
             {
-              "pick": "moon",
+              "pick": "airQuality",
               "x": 0,
               "y": 20,
-              "w": 27,
-              "h": 6
-            },
-            {
-              "pick": "airQuality",
-              "style": "gauge",
-              "x": 0,
-              "y": 30,
-              "w": 22,
-              "h": 17
+              "w": 30,
+              "h": 16
             }
           ]
         }

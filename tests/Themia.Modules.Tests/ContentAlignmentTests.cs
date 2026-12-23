@@ -67,11 +67,11 @@ public sealed partial class ContentAlignmentTests
     [Fact]
     public void S6581_readouts_align_and_lists_charts_and_buttons_do_not()
     {
-        WidgetId[] aligned = [new WidgetId("clock"), new WidgetId("date"), new WidgetId("quote"), new WidgetId("airQuality"), new WidgetId("header"),
+        WidgetId[] aligned = [new WidgetId("clock"), new WidgetId("date"), new WidgetId("quote"), new WidgetId("header"),
             new WidgetId("text")];
         Assert.Equal(aligned.Order(), ContentAlignment.All);
 
-        foreach (var kind in (WidgetId[])[new WidgetId("tasks"), new WidgetId("email"), new WidgetId("calendar"), new WidgetId("cpu"), new WidgetId("mixer"), new WidgetId("quickToggle"), new WidgetId("power"), new WidgetId("folder"), new WidgetId("stock"), new WidgetId("moon")])
+        foreach (var kind in (WidgetId[])[new WidgetId("tasks"), new WidgetId("email"), new WidgetId("calendar"), new WidgetId("cpu"), new WidgetId("mixer"), new WidgetId("quickToggle"), new WidgetId("power"), new WidgetId("folder"), new WidgetId("stock"), new WidgetId("moon"), new WidgetId("airQuality")])
         {
             Assert.False(ContentAlignment.Offers(kind), $"{kind}");
             Assert.False(ContentAlignment.Applies(Widget(kind)), $"{kind}");
@@ -88,39 +88,35 @@ public sealed partial class ContentAlignmentTests
             Assert.Equal(!onBase, ContentAlignment.Applies(Widget(new WidgetId("clock"), (int)style)));
         }
 
-        // [S-723] [S-16957] An item's parts stand where the item base puts them: the weather summary (an item alone) and the
-        // air's Number take none; the air's gauge does.
+        // [S-723] [S-16957] An item's parts stand where the item base puts them: the weather summary (an item alone) takes none.
         Assert.False(ContentAlignment.Applies(Widget(new WidgetId("weatherNow"))));
-        Assert.False(ContentAlignment.Applies(Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number)));
-        Assert.True(ContentAlignment.Applies(Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Gauge)));
     }
 
     [Fact]
     public void S6582_without_a_choice_each_widget_sits_where_it_always_did()
     {
         Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("clock"))));
-        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Gauge)));
         Assert.Equal(ContentAlign.Left, ContentAlignment.Shown(Widget(new WidgetId("quote"))));
         // [S-18703] A timer is an item on a base now: the base places its parts, it takes no alignment.
         Assert.False(ContentAlignment.Applies(Widget(new WidgetId("countdown"))));
 
         // A new widget stores no choice: its default follows its style.
-        Assert.Null(Widget(new WidgetId("airQuality")).Align);
+        Assert.Null(Widget(new WidgetId("clock")).Align);
     }
 
     [Fact]
     public void S6583_the_card_draws_the_choice_only_where_the_style_takes_one()
     {
-        var gauge = Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Gauge);
-        gauge.Align = ContentAlign.Right;
-        Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(gauge));
+        var digital = Widget(new WidgetId("clock"), (int)ClockStyle.Digital);
+        digital.Align = ContentAlign.Right;
+        Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(digital));
 
-        // The air's Number keeps the choice, and draws its own default, until the gauge is back.
-        var air = Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number);
-        air.Align = ContentAlign.Right;
-        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(air));
-        Assert.True(WidgetStyles.Set(air.Config, (int)AirQualityStyle.Gauge));
-        Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(air));
+        // The clock's row item keeps the choice, and draws its own default, until a face that aligns is back.
+        var item = Widget(new WidgetId("clock"), (int)ClockStyle.Row);
+        item.Align = ContentAlign.Right;
+        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(item));
+        Assert.True(WidgetStyles.Set(item.Config, (int)ClockStyle.Digital));
+        Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(item));
 
         // A value outside the set never reaches a view.
         var clock = Widget(new WidgetId("clock"));
@@ -164,7 +160,7 @@ public sealed partial class ContentAlignmentTests
     {
         var quote = Widget(new WidgetId("quote"));
         quote.Align = ContentAlign.Right;
-        var (state, view, selection) = Selected(Widget(new WidgetId("clock")), quote, Widget(new WidgetId("tasks")), Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number));
+        var (state, view, selection) = Selected(Widget(new WidgetId("clock")), quote, Widget(new WidgetId("tasks")), Widget(new WidgetId("clock"), (int)ClockStyle.Row));
 
         var offer = QuickSet.For(state, selection, view.Id);
         Assert.True(offer.CanAlign);
@@ -194,8 +190,8 @@ public sealed partial class ContentAlignmentTests
         var (state, view, selection) = Selected(Widget(new WidgetId("tasks")));
         Assert.False(QuickSet.For(state, selection, view.Id).CanAlign);
 
-        // The air quality aligns, only not in its Number style: no line either.
-        (state, view, selection) = Selected(Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number));
+        // The clock aligns, only not as an item: no line either.
+        (state, view, selection) = Selected(Widget(new WidgetId("clock"), (int)ClockStyle.Row));
         Assert.False(QuickSet.For(state, selection, view.Id).CanAlign);
     }
 
@@ -213,10 +209,10 @@ public sealed partial class ContentAlignmentTests
         Assert.Null(tasks.Align);
 
         // A choice on a style that does not take it is kept for the style that does.
-        var air = Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number);
-        air.Align = ContentAlign.Left;
-        Assert.Null(ContentAlignment.Repair(air));
-        Assert.Equal(ContentAlign.Left, air.Align);
+        var item = Widget(new WidgetId("clock"), (int)ClockStyle.Row);
+        item.Align = ContentAlign.Left;
+        Assert.Null(ContentAlignment.Repair(item));
+        Assert.Equal(ContentAlign.Left, item.Align);
 
         var none = Widget(new WidgetId("clock"));
         Assert.Null(ContentAlignment.Repair(none));

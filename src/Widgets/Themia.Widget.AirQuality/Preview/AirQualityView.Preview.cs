@@ -20,15 +20,15 @@ internal sealed partial class AirQualityView : IWidgetPreviewState
             case "sample":
                 return ShowSampleAsync();
             case "poor":
-                HoldSample(SampleReading(poor: true), FetchStatus.Ok);
+                HoldSample(SampleReading(poor: true), SampleAhead(poor: true), FetchStatus.Ok);
                 break;
             case "stale":
                 // [S-7042] The answer on screen, and the last refresh failed: the status's problem glyph.
-                HoldSample(SampleReading(poor: false).Stale(FetchStatus.Offline, null), FetchStatus.Ok);
+                HoldSample(SampleReading(poor: false).Stale(FetchStatus.Offline, null), SampleAhead(poor: false), FetchStatus.Ok);
                 break;
             case "failed":
                 // [S-6734] failed: no answer, and the service out of reach: the Status row.
-                HoldSample(null, FetchStatus.Unreachable);
+                HoldSample(null, null, FetchStatus.Unreachable);
                 break;
         }
 
