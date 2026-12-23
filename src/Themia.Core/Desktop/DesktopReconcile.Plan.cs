@@ -87,9 +87,10 @@ public static partial class DesktopReconcile
             }
         }
 
-        // [S-13003] Every fence's items, by the key they will have after the renames: the same rule as a widget's.
+        // [S-13003] Every fence's items, by the key they will have after the renames: the same rule as a widget's. [S-21752] An
+        // own icon is in no listing: Windows never reports it gone.
         var fenceGone = new HashSet<string>(DesktopItemKeys.Comparer);
-        foreach (var held in DesktopFences.AllHeld(state))
+        foreach (var held in DesktopFences.AllHeld(state).Where(key => !DesktopItemKeys.IsOwn(key)))
         {
             var key = renamedTo.TryGetValue(held, out var renamed) ? renamed : held;
             if (!listed.ContainsKey(key) && expected?.Contains(key) != true)

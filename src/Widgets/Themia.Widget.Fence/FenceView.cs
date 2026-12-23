@@ -392,7 +392,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     private int FoundCount()
         => Head.Query.Length == 0
             ? _config.Items.Count
-            : _config.Items.Count(key => HeadSearch.Matches(Head.Query, _host.DesktopItems.Find(key)?.Name ?? DesktopItemKeys.FallbackName(key)));
+            : _config.Items.Count(key => HeadSearch.Matches(Head.Query, Fences.ItemOf(key).Name));
 
     /// <summary>
     /// [S-13020] A left press on the fence's empty body (between its icons, past its last) starts the desktop's band there,
@@ -462,7 +462,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         Head.Title = HeadLayout.Title(_config.Name, FenceStr.Fence_Label.Text());
 
         // [S-20166] Rolled up, some of what it holds: the desktop's items by their keys, else what it draws itself.
-        var held = Searches || _fixture.On ? all : [.. _config.Items.Take(HeadOverview.Most).Select(_host.DesktopItems.Find).OfType<DesktopItem>()];
+        var held = Searches || _fixture.On ? all : [.. _config.Items.Take(HeadOverview.Most).Select(Fences.ItemOf)];
         Head.Overview([.. held.Take(HeadOverview.Most).Select(i => i.Key)], (i, side) => OverviewIcon(held[i], side));
 
         // The empty sentence, centred, would stand over the title bar in a row of no height: it goes while rolled up.

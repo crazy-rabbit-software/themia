@@ -68,8 +68,8 @@ public static partial class DesktopFences
     /// before item <paramref name="index"/> of it (clamped; the order of <paramref name="keys"/> kept): each leaves the free
     /// desktop of that view and every other fence there, and one already in this fence moves to the new place. [S-13042]
     /// Its icon is its item widget on that view, kept (the fence lays it on its cell, <see cref="Lay"/>); one with no icon
-    /// there gets one from <paramref name="icon"/> (none given: it is not held, as <see cref="Lay"/> would drop it). Own
-    /// icons, shell items' keys aside, are never keys here (the caller passes desktop items only). Returns how many keys the
+    /// there gets one from <paramref name="icon"/> (none given: it is not held, as <see cref="Lay"/> would drop it; [S-21750] an own
+    /// icon is its widget, so none is ever made for its key). Returns how many keys the
     /// fence holds that it did not hold before.
     /// </summary>
     public static int MoveIn(Arrangement layout, string fenceId, IReadOnlyList<string> keys, int index, Func<string, WidgetInstance?>? icon = null)
@@ -110,7 +110,7 @@ public static partial class DesktopFences
                 continue;
             }
 
-            if (icon?.Invoke(key) is { } made)
+            if (!DesktopItemKeys.IsOwn(key) && icon?.Invoke(key) is { } made)
             {
                 // Into the fence at its corner, laid on its cell by the fence.
                 made.Rect = made.Rect with { X = target.Widget.Rect.X, Y = target.Widget.Rect.Y };
@@ -179,19 +179,47 @@ public static partial class DesktopFences
         return state.Views.SelectMany(Holders).SelectMany(on => on.Fence.Items);
     }
 
-    /// <summary>[S-13015] Each desktop item's icon on <paramref name="layout"/> by its key (the first, the one a view keeps).</summary>
+    /// <summary>[S-13015] Each desktop icon of <paramref name="layout"/> by its key (the first, the one a view keeps); [S-21750] an own icon by its own.</summary>
     private static Dictionary<string, WidgetInstance> IconsByKey(Arrangement layout)
     {
         var icons = new Dictionary<string, WidgetInstance>(DesktopItemKeys.Comparer);
         foreach (var widget in layout.Widgets)
         {
-            if (widget.Config is IDesktopItemConfig { Item.Length: > 0 } config)
+            if (widget.Config is IDesktopItemConfig config)
             {
-                icons.TryAdd(config.Item, widget);
+                icons.TryAdd(DesktopItemKeys.Of(config), widget);
             }
         }
 
         return icons;
+    }
+
+    /// <summary>[S-21751] The widget ids of the own icons the fences among <paramref name="ids"/> hold on <paramref name="layout"/>: what goes with a fence that is copied or cut.</summary>
+    public static IEnumerable<string> OwnIconsOf(Arrangement layout, IReadOnlyCollection<string> ids)
+        => Members(layout).Where(m => ids.Contains(m.Value.Fence.Widget.Id, StringComparer.Ordinal) && layout.Find(m.Key)?.Config is IDesktopItemConfig { Item.Length: 0 })
+            .Select(m => m.Key);
+
+    /// <summary>
+    /// [S-21751] Widgets copied together (<paramref name="copies"/>: each config and its copy): a copied own icon has an id of
+    /// its own, so a copied fence holds its icons by the copies' keys, in its order, and lets go of an own icon that was not
+    /// copied with it (that one stays the first fence's). The desktop items' keys are the same on every copy.
+    /// </summary>
+    public static void Rekey(IReadOnlyList<(WidgetConfig Was, WidgetConfig Made)> copies)
+    {
+        ArgumentNullException.ThrowIfNull(copies);
+        var keys = new Dictionary<string, string>(DesktopItemKeys.Comparer);
+        foreach (var (was, made) in copies)
+        {
+            if (was is IDesktopItemConfig { Item.Length: 0 } before && made is IDesktopItemConfig after)
+            {
+                keys.TryAdd(DesktopItemKeys.Of(before), DesktopItemKeys.Of(after));
+            }
+        }
+
+        foreach (var fence in copies.Select(c => c.Made).OfType<IHoldsDesktopItems>())
+        {
+            fence.Items = [.. fence.Items.Select(key => !DesktopItemKeys.IsOwn(key) ? key : keys.GetValueOrDefault(key)).OfType<string>()];
+        }
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml.Media;
 using Themia.App.Interop;
 using Themia.App.Services.Files;
 using Themia.App.Shell;
@@ -10,6 +11,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.WinUI;
 using Windows.Foundation;
 using Themia.Core.Storage;
 
@@ -794,7 +796,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
         foreach (var layout in State.Views.Select(v => v.Arrangement))
         {
-            if (layout.Find(widgetId)?.Config is IDesktopItemConfig { Item.Length: > 0 } icon && DesktopFences.Holding(layout, icon.Item) is { } fence)
+            if (layout.Find(widgetId)?.Config is IDesktopItemConfig icon && DesktopFences.Holding(layout, DesktopItemKeys.Of(icon)) is { } fence)
             {
                 return fence.Widget.Id;
             }
@@ -1241,11 +1243,7 @@ internal sealed partial class AppHost : IDesktopDesk
         }
 
         // An own icon sorts with the files, by its name as drawn.
-        var items = widgets.Select(pair => HostDesktopItems.Instance.Find(pair.Key)
-            ?? (pair.Value.Config is IDesktopItemConfig { Item.Length: 0 } own
-                ? new DesktopItem(pair.Key, own.OwnName, DesktopItemKind.File)
-                : new DesktopItem(pair.Key, DesktopItemKeys.FallbackName(pair.Key), DesktopItemKind.File)));
-        var ordered = DesktopSort.Order(items, by, item => SortFacts(item, widgets));
+        var ordered = DesktopSort.Order(widgets.Keys.Select(ItemOf), by, SortFacts);
         var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
         var cells = DesktopSort.Arrange(ordered.Count, others, DeskIconSize(metrics), metrics);
 
@@ -1270,20 +1268,45 @@ internal sealed partial class AppHost : IDesktopDesk
         }, undo: UndoAction.Move);
     }
 
+    /// <summary>[S-5540] The own icon <paramref name="key"/> names, on whichever view it is, or null.</summary>
+    private IDesktopItemConfig? OwnIconOf(string key)
+        => !DesktopItemKeys.IsOwn(key) ? null
+            : State.Views.SelectMany(v => v.Widgets).Select(w => w.Config).OfType<IDesktopItemConfig>()
+                .FirstOrDefault(c => c.Item.Length == 0 && DesktopItemKeys.Comparer.Equals(DesktopItemKeys.Of(c), key));
+
+    /// <summary>[S-21750] The icon <paramref name="key"/> names as a sort, a fence's search and its layout read it: the listing's item, an own icon with the files under its name as drawn, else what the key says.</summary>
+    public DesktopItem ItemOf(string key)
+        => HostDesktopItems.Instance.Find(key) ?? new DesktopItem(key, OwnIconOf(key)?.OwnName ?? DesktopItemKeys.FallbackName(key), DesktopItemKind.File);
+
+    /// <summary>
+    /// [S-21750] An own icon's picture where its fence draws it small (its marks, the rolled-up title bar): the one its view on
+    /// the desktop keeps ([S-5564]), else the shell's icon of a local target; a network path is never looked at ([S-9504]).
+    /// </summary>
+    public async Task<ImageSource?> OwnPictureAsync(string key, int pixels)
+    {
+        if (Surfaces.Select(s => s.PictureOf(key)).FirstOrDefault(p => p is not null) is { } picture)
+        {
+            return AppIcons.ToBitmap(picture);
+        }
+
+        return OwnIconOf(key) is { Layout: null } own && LaunchTargets.Classify(own.Target) is { Kind: LaunchKind.LocalPath or LaunchKind.ShellNamespace } target && LaunchTargets.MayProbe(target)
+            ? await AppIconSource.GetAsync(target.Value, pixels, LogoTheme.Dark).ConfigureAwait(true)
+            : null;
+    }
+
     /// <summary>
     /// [S-5555] What a sort reads of one item: a file's size, extension and last write, a folder's last
     /// write. An own icon has its target's while that is a local file or folder that is there, else none.
     /// An item that cannot be read (gone a moment ago, no access) has none, logged without its name.
     /// </summary>
-    private static DesktopSortFacts SortFacts(DesktopItem item, Dictionary<string, WidgetInstance> widgets)
+    private DesktopSortFacts SortFacts(DesktopItem item)
     {
         try
         {
             var path = item.Key;
             if (DesktopItemKeys.IsOwn(path))
             {
-                if (!widgets.TryGetValue(path, out var widget) || widget.Config is not IDesktopItemConfig own
-                    || DeskIcon.Of(own, PathExists).FilePath is not { } target)
+                if (OwnIconOf(path) is not { } own || DeskIcon.Of(own, PathExists).FilePath is not { } target)
                 {
                     return DesktopSortFacts.None;
                 }

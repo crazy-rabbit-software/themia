@@ -29,7 +29,8 @@ public static partial class DesktopFences
     /// <summary>A landing decided: the icons that land in reading order, the fence that takes them, the new order of every fence it changes, the boxes of the free ones.</summary>
     private sealed record Landing(List<WidgetInstance> Icons, FenceOn? Target, FracRect Cell, Dictionary<string, List<string>> Items, Dictionary<string, FracRect> Free, bool AtHead);
 
-    private static string KeyOf(WidgetInstance icon) => ((IDesktopItemConfig)icon.Config).Item;
+    /// <summary>[S-21750] The key a fence holds <paramref name="icon"/> by: a desktop item's own, an own icon's.</summary>
+    private static string KeyOf(WidgetInstance icon) => DesktopItemKeys.Of((IDesktopItemConfig)icon.Config);
 
     /// <summary>
     /// [S-13041] [S-16461] The landing of the widgets of <paramref name="landed"/> (widget id to the rect it was let go at), as
@@ -43,8 +44,8 @@ public static partial class DesktopFences
 
         // The moving icons that land (both sources): not one its own moving fence carries.
         var icons = layout.Widgets
-            .Where(w => set.Contains(w.Id) && w.Config is IDesktopItemConfig config
-                && !(config.Item.Length > 0 && fences.Holding(config.Item) is { } holder && set.Contains(holder.Widget.Id)))
+            .Where(w => set.Contains(w.Id) && w.Config is IDesktopItemConfig
+                && !(fences.Holding(KeyOf(w)) is { } holder && set.Contains(holder.Widget.Id)))
             .OrderBy(w => landed[w.Id].Y).ThenBy(w => landed[w.Id].X).ThenBy(w => w.Id, StringComparer.Ordinal)
             .ToList();
         if (icons.Count == 0)
@@ -56,8 +57,7 @@ public static partial class DesktopFences
         var lead = held is null ? icons[0] : icons.Find(w => string.Equals(w.Id, held, StringComparison.Ordinal));
         var target = lead is null ? null : Under(fences, landed[lead.Id], screen, set, searched, pointer);
 
-        var keyed = icons.Where(w => KeyOf(w).Length > 0).ToList();
-        var keys = new HashSet<string>(keyed.Select(KeyOf), DesktopItemKeys.Comparer);
+        var keys = new HashSet<string>(icons.Select(KeyOf), DesktopItemKeys.Comparer);
         var items = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var on in fences.Fences.Where(on => on.Fence.Items.Exists(keys.Contains)))
         {
@@ -68,24 +68,25 @@ public static partial class DesktopFences
         if (target is { } at)
         {
             // The block in reading order, the held icon on its cell where the fence's order allows it.
-            var ahead = lead is null ? 0 : keyed.Count(w => icons.IndexOf(w) < icons.IndexOf(lead));
+            var ahead = lead is null ? 0 : icons.IndexOf(lead);
             if (!items.TryGetValue(at.Fence.Widget.Id, out var into))
             {
                 items[at.Fence.Widget.Id] = into = [.. at.Fence.Fence.Items];
             }
 
-            into.InsertRange(at.AtHead ? into.Count : Math.Clamp(Math.Max(at.Layout.First, at.Slot - ahead), 0, into.Count), keyed.Select(KeyOf));
-            free = [.. icons.Except(keyed)];
+            into.InsertRange(at.AtHead ? into.Count : Math.Clamp(Math.Max(at.Layout.First, at.Slot - ahead), 0, into.Count), icons.Select(KeyOf));
+            free = [];
         }
 
-        // [S-19953] What is free now stands in the desktop's box, not in the box of a fence it left.
+        // [S-19953] What is free now stands in the desktop's box, not in the box of a fence it left; an own icon no fence held
+        // keeps the box of its own name lines.
         var boxes = free.ToDictionary(w => w.Id, w => landed[w.Id], StringComparer.Ordinal);
-        TakeBox(boxes, [.. free.Where(w => KeyOf(w).Length > 0).Select(w => w.Id)], box, screen);
+        TakeBox(boxes, [.. free.Where(w => !DesktopItemKeys.IsOwn(KeyOf(w)) || ((IDesktopItemConfig)w.Config).HeldLook is not null || fences.Holding(KeyOf(w)) is not null).Select(w => w.Id)], box, screen);
 
         // [S-16463] A free icon never stays under a fence: one whose centre stands on a fence steps to the nearest free cell.
         foreach (var icon in clear ? free.Where(w => OnFence(fences, boxes[w.Id], set)) : [])
         {
-            var room = layout.Widgets.Where(w => !ReferenceEquals(w, icon) && (target is null || !keyed.Contains(w)))
+            var room = layout.Widgets.Where(w => !ReferenceEquals(w, icon) && (target is null || !icons.Contains(w)))
                 .Select(w => FenceCells.Standing(boxes.TryGetValue(w.Id, out var now) ? now : landed.TryGetValue(w.Id, out now) ? now : w.Rect, w.Config, layout.Grid)).ToList();
             var from = boxes[icon.Id];
             if (DesktopGrid.NearestFree((from.W, from.H), from.X, from.Y, room, screen) is { } spot)

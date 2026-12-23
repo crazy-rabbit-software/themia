@@ -202,7 +202,12 @@ public static partial class DesktopFences
         var keys = new HashSet<string>(items.Select(i => i.Key), DesktopItemKeys.Comparer);
         TakeOut(layout.View, keys);
         layout.View.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && keys.Contains(c.Item));
-        return LayFree(layout, items, x, y, screen, cellDip, create);
+
+        // [S-21753] An own icon is its widget: it moves, and stays where it was when nothing is free.
+        var icons = IconsByKey(layout);
+        _ = StandFree(layout, [.. items.Where(i => DesktopItemKeys.IsOwn(i.Key) && icons.ContainsKey(i.Key)).Select(i => (icons[i.Key], x, y))],
+            DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), screen), screen); // ignore: an icon with no free spot stays shown, over another
+        return LayFree(layout, [.. items.Where(i => !DesktopItemKeys.IsOwn(i.Key))], x, y, screen, cellDip, create);
     }
 
     /// <summary>
@@ -242,7 +247,18 @@ public static partial class DesktopFences
             .Where(p => icons.ContainsKey(p.Key) && !(alike && Shown(p.Index)))
             .OrderBy(p => Shown(p.Index) ? 0 : 1)
             .Select(p => (Icon: icons[p.Key], At: Shown(p.Index) ? FenceCells.Cell(cells, p.Index) : fence))
+            .Select(p => (p.Icon, (double?)(p.At.X + (size.W / 2)), (double?)(p.At.Y + (size.H / 2))))
             .ToList();
+        return StandFree(layout, away, size, screen);
+    }
+
+    /// <summary>
+    /// [S-13009] [S-21753] The icons of <paramref name="away"/>, no fence's any more, on the free desktop of <paramref name="layout"/>:
+    /// each in the desktop's box <paramref name="size"/> at the free spot nearest its point (none: the first in reading order), one after
+    /// another. Returns how many found none and stay where they were, in that box.
+    /// </summary>
+    private static int StandFree(Arrangement layout, IReadOnlyList<(WidgetInstance Icon, double? X, double? Y)> away, (double W, double H) size, ScreenMetrics screen)
+    {
         if (away.Count == 0 || !screen.IsUsable)
         {
             return away.Count;
@@ -250,9 +266,9 @@ public static partial class DesktopFences
 
         var left = 0;
         var room = Occupancy.Of(DesktopGrid.Occupied(layout, away.Select(p => p.Icon.Id).ToHashSet(StringComparer.Ordinal)), screen);
-        foreach (var (icon, at) in away)
+        foreach (var (icon, x, y) in away)
         {
-            if (DesktopGrid.Arrive(room, size, at.X + (size.W / 2), at.Y + (size.H / 2), screen) is { } spot)
+            if (DesktopGrid.Arrive(room, size, x, y, screen) is { } spot)
             {
                 icon.Rect = spot;
             }

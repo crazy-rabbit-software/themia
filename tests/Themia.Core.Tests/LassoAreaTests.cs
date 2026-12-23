@@ -1,6 +1,7 @@
 using Themia.Core.Desktop;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Sdk;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -46,10 +47,12 @@ public sealed class LassoAreaTests
         view.Add(Icon("in.txt", new FracRect(0.21, 0.21, 0.04, 0.05)));
         view.Add(Icon("edge.txt", new FracRect(0.37, 0.21, 0.04, 0.05)));
         view.Add(Icon("out.txt", new FracRect(0.6, 0.6, 0.04, 0.05)));
-        view.Add(new WidgetInstance { Id = "card", Config = new DeskIconFake { Target = @"C:\Tools\app.exe" }, Rect = new FracRect(0.22, 0.3, 0.04, 0.05) });
+        var own = new DeskIconFake { Target = @"C:\Tools\app.exe" };
+        view.Add(new WidgetInstance { Id = "own", Config = own, Rect = new FracRect(0.22, 0.3, 0.04, 0.05) });
 
         var inside = LassoArea.IconsInside(view.Design, new FracRect(0.2, 0.2, 0.2, 0.2));
 
-        Assert.Equal([Desk + "in.txt", Desk + "edge.txt"], inside);
+        // [S-21750] An own icon goes in as a desktop item does.
+        Assert.Equal([Desk + "in.txt", Desk + "edge.txt", DesktopItemKeys.Of(own)], inside);
     }
 }

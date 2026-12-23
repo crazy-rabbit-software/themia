@@ -44,7 +44,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// <summary>[S-13042] A new icon for the desktop item <paramref name="key"/>, at the corner of nothing yet: the fence lays it.</summary>
     private WidgetInstance? FenceIcon(string key)
         => ItemKind is { } kind
-            ? NewItemWidget(kind.Id, HostDesktopItems.Instance.Find(key) ?? new DesktopItem(key, DesktopItemKeys.FallbackName(key), DesktopItemKind.File), new FracRect(0, 0, 0, 0))
+            ? NewItemWidget(kind.Id, ItemOf(key), new FracRect(0, 0, 0, 0))
             : null;
 
     /// <summary>
@@ -92,7 +92,7 @@ internal sealed partial class AppHost : IDesktopFences
     private bool _iconsRedressed;
 
     /// <summary>[S-13013] <paramref name="items"/> as <paramref name="fence"/> keeps them: in its standing sort, or as they are.</summary>
-    private static IReadOnlyList<string> Sorted(IHoldsDesktopItems fence, IReadOnlyList<string> items)
+    private IReadOnlyList<string> Sorted(IHoldsDesktopItems fence, IReadOnlyList<string> items)
         => fence.Sort is { } by && items.Count > 1 ? Order(items, by) : items;
 
     /// <summary>
@@ -126,15 +126,14 @@ internal sealed partial class AppHost : IDesktopFences
             : new HeldIconLook(DesktopLook.Desktop, null);
 
     /// <summary>[S-13013] A fence's standing sort: its items in the order of <paramref name="by"/>, by Core's one sort (<see cref="DesktopSort.Order"/>).</summary>
-    private static IReadOnlyList<string> Order(IReadOnlyList<string> keys, DesktopSortBy by)
+    private IReadOnlyList<string> Order(IReadOnlyList<string> keys, DesktopSortBy by)
     {
         if (!Enum.IsDefined(by))
         {
             return keys;
         }
 
-        var items = keys.Select(key => HostDesktopItems.Instance.Find(key) ?? new DesktopItem(key, DesktopItemKeys.FallbackName(key), DesktopItemKind.File)).ToList();
-        return [.. DesktopSort.Order(items, by, item => SortFacts(item, [])).Select(item => item.Key)];
+        return [.. DesktopSort.Order(keys.Select(ItemOf), by, SortFacts).Select(item => item.Key)];
     }
 
     /// <summary>
@@ -323,7 +322,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// <summary>[S-18810] Which of a fence's items its search finds, by the item's name; null while no fence searches.</summary>
     private Func<string, string, bool>? FenceShows => _fenceSearches.Count == 0 ? null : (fenceId, key)
         => !_fenceSearches.TryGetValue(fenceId, out var query)
-            || Themia.Sdk.Bases.Head.HeadSearch.Matches(query, HostDesktopItems.Instance.Find(key)?.Name ?? DesktopItemKeys.FallbackName(key));
+            || Themia.Sdk.Bases.Head.HeadSearch.Matches(query, ItemOf(key).Name);
 
     /// <summary>
     /// [S-18810] A fence's head searches: its icons laid again (the ones found on its first cells, the others drawn by no
@@ -370,8 +369,8 @@ internal sealed partial class AppHost : IDesktopFences
 
     /// <summary>
     /// [S-13009] A fence goes, never a file: with <paramref name="putBack"/> its items stay on its view's free desktop where
-    /// it showed them, the ones it did not show at the free spots nearest its corner ([S-11876]); else their icons leave the
-    /// view. One undo step whose undo brings the fence back with its items (its config, holding them, comes back with it,
+    /// it showed them, the ones it did not show at the free spots nearest its corner ([S-11876]); else the desktop items' icons leave
+    /// the view ([S-21753] its own icons stay). One undo step whose undo brings the fence back with its items (its config, holding them, comes back with it,
     /// [S-13010]).
     /// </summary>
     public void Remove(string fenceId, bool putBack)
@@ -385,15 +384,13 @@ internal sealed partial class AppHost : IDesktopFences
         var count = fence.Items.Count;
         Mutate(_ =>
         {
-            if (putBack)
+            if (!putBack)
             {
-                PutBackFenceItems(view, widget.Id);
-            }
-            else
-            {
-                view.Remove(widget.Id);
                 DesktopViews.Hide(view, fence.Items);
             }
+
+            // [S-21753] An own icon is on no list to be taken from again: it stays on the desktop whichever way the fence goes.
+            PutBackFenceItems(view, widget.Id);
         }, undo: UndoAction.Delete);
         OfferUndo(putBack && count > 0 ? Str.Desktop_Fence_Removed.Plural(count) : Str.Shell_Undo_DeletedWidgets.Plural(1));
     }
@@ -516,13 +513,13 @@ internal sealed partial class AppHost : IDesktopFences
     internal static List<ItemMenuEntry> FenceCreateEntries(Action create) => [new(Glyphs.Group, Str.Desktop_Fence_CreateHere.Text(), create)];
 
     /// <summary>
-    /// [S-13008] "Create fence from selection": a fence made round the selected desktop items of the view the menu opened
+    /// [S-13008] "Create fence from selection": a fence made round the selected desktop icons of the view the menu opened
     /// on (their free icons' box with the title bar above, at least what shows them all), the items moved into it in the
     /// selection's order.
     /// </summary>
     private void CreateFenceFromSelection()
     {
-        var keys = _desk.Selected.Where(key => HostDesktopItems.Instance.Find(key) is not null).ToList();
+        var keys = _desk.Selected.Where(key => DeskIconOf(key) is not null).ToList();
         var surface = _windows.FirstOrDefault(w => w.IsAlive && w.Hwnd == _deskMenuAt.Owner) ?? KeyboardSurface ?? DesktopKeysSurface;
         if (keys.Count == 0 || surface is null || !surface.Metrics.IsUsable)
         {
@@ -531,8 +528,7 @@ internal sealed partial class AppHost : IDesktopFences
 
         var view = State.ViewForMonitor(surface.Monitor.Id);
         var set = new HashSet<string>(keys, DesktopItemKeys.Comparer);
-        var free = DesktopViews.Free(view);
-        var rects = ShownArrangement(view, surface.Surface).Widgets.Where(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && set.Contains(c.Item) && free.Contains(c.Item)).Select(w => w.Rect).ToList();
+        var rects = DesktopFences.FreeIcons(ShownArrangement(view, surface.Surface)).Where(w => set.Contains(DesktopItemKeys.Of((IDesktopItemConfig)w.Config))).Select(w => w.Rect).ToList();
         if (rects.Count == 0)
         {
             // Every one is in a fence already: the new one stands at the menu's place.
@@ -679,7 +675,7 @@ internal sealed partial class AppHost : IDesktopFences
 
         foreach (var (layout, keys) in DesktopFences.Collect(state, listing, FenceIcon))
         {
-            var items = keys.Select(key => HostDesktopItems.Instance.Find(key)).OfType<DesktopItem>().ToList();
+            var items = keys.Where(key => DesktopItemKeys.IsOwn(key) || HostDesktopItems.Instance.Find(key) is not null).Select(ItemOf).ToList();
             var left = DesktopFences.LetGo(layout, items, null, null, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height),
                 (item, rect) => NewItemWidget(kind.Id, item, rect));
             if (left.Count > 0)

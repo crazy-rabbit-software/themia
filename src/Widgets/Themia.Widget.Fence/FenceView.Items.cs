@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Files;
@@ -192,7 +193,7 @@ internal sealed partial class FenceView
     /// <summary>[S-20166] An item's icon in the rolled-up title bar's overview, as the desktop draws it.</summary>
     private IconSlot OverviewIcon(DesktopItem item, double side)
     {
-        var icon = new IconSlot(side);
+        var icon = new IconSlot(side, DesktopItemKeys.IsOwn(item.Key) ? Family.Glyph(Glyphs.File, side) : null);
         var pixels = DesktopIconPixels.For(side, XamlRoot?.RasterizationScale ?? 1.0);
         if (_host.DesktopItems.TryIcon(item, pixels, out var cached) && cached is not null)
         {

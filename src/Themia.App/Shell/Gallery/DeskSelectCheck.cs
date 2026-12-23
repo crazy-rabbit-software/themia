@@ -534,7 +534,7 @@ internal static partial class DeskSelectCheck
 
                 // [S-16461] [S-16463] Two icons into the fence, one's box entering it before the pointer (owner, 2026-11-23: "when moving
                 // multiple desktop icons into a fence it does not always work, sometimes when one desktop icon enters first before the
-                // mouse entered it does not move one of the widgets inside"): two desktop items (own icons are never a fence's) put
+                // mouse entered it does not move one of the widgets inside"): two desktop items put
                 // out of the fence, twinU right above twinP, twinP held. Let go with twinU's box on the fence's body and the pointer
                 // below it: none is the fence's, and twinU is not left under the fence. Then by the same stop on into the fence's
                 // first row (twinU above it, outside): both are the fence's.
@@ -576,6 +576,26 @@ internal static partial class DeskSelectCheck
                 var firstRow = PointerFor(body.X + (body.Width * 0.3), body.Y + title + (cellB.Height * 0.5));
                 await MoveSeveralAsync("twinP", ["twinU"], _ => firstRow, "first-in",
                     () => Fenced("twinU") && Fenced("twinP"), via: _ => outsideAt, viaTag: "first-via").ConfigureAwait(true);
+
+                // [S-21750] An own icon is a fence's as a desktop item is: into the fence, to another place in it, out again, by the
+                // same move each time; then back where it was, for the steps after.
+                var ownHome = Model(Index("iconA")).Rect;
+                int PlaceOf(string name) => Themia.Core.Desktop.DesktopFences.Holding(surface.Layout, KeyOf(name)) is { } on
+                    ? on.Fence.Items.FindIndex(key => DesktopItemKeys.Comparer.Equals(key, KeyOf(name)))
+                    : -1;
+                Point In(double x, double y) => new(body.X + (body.Width * x), body.Y + title + ((body.Height - title) * y));
+                async Task OwnAsync(Point at, string tag, Func<bool> landed)
+                {
+                    await PutAsync("iconA", at).ConfigureAwait(true);
+                    await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, $".own-{tag}.png"), Scope).ConfigureAwait(true);
+                    report.Expect(landed(), $"own icon iconA {tag}: its place in the fence {PlaceOf("iconA")}, at {Model(Index("iconA")).Rect}");
+                }
+
+                var firstCell = CellOf(Card("twinU").Visibility == Visibility.Visible ? Card("twinU") : Card("twinP"));
+                await OwnAsync(In(0.9, 0.9), "in-fence", () => Fenced("iconA") && PlaceOf("iconA") > 0).ConfigureAwait(true);
+                await OwnAsync(new Point(firstCell.X + (firstCell.Width / 2), firstCell.Y + (firstCell.Height / 2)), "moved-in-fence", () => PlaceOf("iconA") == 0).ConfigureAwait(true);
+                await OwnAsync(new Point((ownHome.X + (ownHome.W / 2)) * metrics.Width, (ownHome.Y + (ownHome.H / 2)) * metrics.Height), "out-of-fence",
+                    () => !Fenced("iconA") && !Overlaps(Model(Index("iconA")).Rect, Model(Index("fence")).Rect)).ConfigureAwait(true);
 
                 // [S-14310] Edit mode, the same rule: two selected show no marks and no grips of their own and the frame in its
                 // edit look (hairline, markers, grips) round them; every card not selected keeps its own; one selected again

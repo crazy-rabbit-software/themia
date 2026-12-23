@@ -188,7 +188,9 @@ public sealed class PlacementPayload
             throw new ArgumentException("a payload taken from a view copies or moves; it does not create", nameof(mode));
         }
 
-        var roots = SelectionRules.InView(layout, ids);
+        // [S-21751] A fence takes its own icons with it: they are widgets of this view, and no listing makes them anew elsewhere.
+        var picked = ids.ToList();
+        var roots = SelectionRules.InView(layout, [.. picked, .. Desktop.DesktopFences.OwnIconsOf(layout, picked)]);
         if (roots.Count == 0)
         {
             return null;
@@ -203,6 +205,9 @@ public sealed class PlacementPayload
                 return snapshot;
             })
             .ToList();
+
+        // [S-21751] A fence's snapshot holds the snapshots of its own icons.
+        Desktop.DesktopFences.Rekey([.. roots.Select((id, i) => (layout.Find(id)!.Config, widgets[i].Config))]);
 
         return new PlacementPayload(mode, null, widgets, roots, 0, 0)
         {
@@ -341,6 +346,7 @@ public sealed class PlacementPayload
             copy.Rect = BlockGeometry.Land(carried[i], at, screen);
             return copy;
         }).ToList();
+        Desktop.DesktopFences.Rekey([.. _widgets.Select((w, i) => (w.Config, added[i].Config))]);
 
         return new PastePlan(added, [.. _roots.Select(r => ids[r])], move ? [.. _roots] : [])
         {

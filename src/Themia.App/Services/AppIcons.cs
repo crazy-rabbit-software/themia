@@ -305,6 +305,15 @@ internal static partial class AppIcons
         }
     }
 
+    /// <summary>[S-21750] A picture an icon's view keeps, as an image.</summary>
+    internal static WriteableBitmap ToBitmap(Themia.Core.Files.GhostIcon picture)
+    {
+        var bitmap = new WriteableBitmap(picture.Width, picture.Height);
+        picture.Bgra.CopyTo(bitmap.PixelBuffer);
+        bitmap.Invalidate();
+        return bitmap;
+    }
+
     private static WriteableBitmap ToBitmap(Pixels pixels)
     {
         var bitmap = new WriteableBitmap(pixels.Width, pixels.Height);

@@ -63,6 +63,9 @@ internal interface IDesktopDesk
 
     /// <summary>[S-13000] The fences' side of the desktop.</summary>
     IDesktopFences Fences { get; }
+
+    /// <summary>[S-21750] The picture of the own icon under <paramref name="key"/> at <paramref name="pixels"/>, or null when it has none.</summary>
+    Task<ImageSource?> OwnPictureAsync(string key, int pixels);
 }
 
 /// <summary>
@@ -272,6 +275,11 @@ internal sealed class HostDesktopItems : IDesktopItems
     public Task<ImageSource?> IconAsync(DesktopItem item, int pixels)
     {
         ArgumentNullException.ThrowIfNull(item);
+        if (DesktopItemKeys.IsOwn(item.Key))
+        {
+            return Desk?.OwnPictureAsync(item.Key, pixels) ?? Task.FromResult<ImageSource?>(null);
+        }
+
         return LoadWatch.Of(_icons.GetAsync(IconKey(item, pixels), () => AppIcons.LoadOverlaidAsync(item.Key, item.Name, item.Kind, pixels)));
     }
 
@@ -458,6 +466,9 @@ internal sealed class NoFences : IDesktopFences
     public bool DeskDragRunning => false;
 
     public string? DesktopFolder => null;
+
+    public DesktopItem ItemOf(string key)
+        => HostDesktopItems.Instance.Find(key) ?? new DesktopItem(key, DesktopItemKeys.FallbackName(key), DesktopItemKind.File);
 
     public void Scroll(string fenceId, int rows)
     {
