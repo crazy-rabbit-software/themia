@@ -242,6 +242,10 @@ internal partial class FolderView
         }
     }
 
+    /// <summary>[S-20851] Where the icons without names start: under the title bar's name, which a Transparent card has on its edge.</summary>
+    private double StartOf(FolderPlan? plan)
+        => plan is null ? 0 : _bare && plan.Form == FolderForm.TitledMarks ? Math.Max(0, plan.Start - FamilySpace.Inset) : plan.Start;
+
     /// <summary>[S-20842] The plan of the card's size: its form first, the head standing or gone with it.</summary>
     private FolderPlan PlanNow()
     {
@@ -281,7 +285,7 @@ internal partial class FolderView
         // [S-6712] [S-6713] [S-14816] The items from their top to the card's foot: rows, or cells from the card's left edge,
         // touching, the last line in sight cut by the foot.
         var height = FolderLayout.ItemsHeight(_area, plan.ColumnHeader, plan.Breadcrumb, rows: true, plan.Place);
-        _items.Margin = new Thickness(plan.Start, 0, 0, 0);
+        _items.Margin = new Thickness(StartOf(plan), 0, 0, 0);
         if (plan.Grid is not null)
         {
             _scroll.Padding = new Thickness(0);
@@ -618,7 +622,7 @@ internal partial class FolderView
             ? new TilePanel(grid)
             : new StackPanel();
 
-        _items.Margin = new Thickness(_plan?.Start ?? 0, 0, 0, 0);
+        _items.Margin = new Thickness(StartOf(_plan), 0, 0, 0);
         _scrollContent.Children.Insert(0, _items);
         _fade = new ScrollFade(_scroll, _items);
     }
