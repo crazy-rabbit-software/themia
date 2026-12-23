@@ -19,13 +19,14 @@ public static class ListFade
 
     /// <summary>
     /// A row's opacity: 1 when nothing is below the viewport or the row's middle is at least
-    /// <see cref="Depth"/> above its bottom; down to <see cref="Floor"/> at (or past) the edge.
+    /// <paramref name="depth"/> above its bottom; down to <see cref="Floor"/> at (or past) the edge.
     /// </summary>
     /// <param name="rowTop">The row's top in the list's own coordinates.</param>
     /// <param name="rowBottom">The row's bottom in the list's own coordinates.</param>
     /// <param name="viewBottom">The viewport's bottom in the same coordinates (scroll offset + viewport height).</param>
     /// <param name="moreBelow">Whether the list continues past the viewport.</param>
-    public static double Opacity(double rowTop, double rowBottom, double viewBottom, bool moreBelow)
+    /// <param name="depth">How far above the bottom edge it reaches (<see cref="DepthIn"/>).</param>
+    public static double Opacity(double rowTop, double rowBottom, double viewBottom, bool moreBelow, double depth = Depth)
     {
         if (!moreBelow || !double.IsFinite(rowTop) || !double.IsFinite(rowBottom) || !double.IsFinite(viewBottom))
         {
@@ -33,13 +34,19 @@ public static class ListFade
         }
 
         var distance = viewBottom - ((rowTop + rowBottom) / 2);
-        if (distance >= Depth)
+        if (distance >= depth)
         {
             return 1;
         }
 
-        return Floor + ((1 - Floor) * Math.Max(0, distance) / Depth);
+        return Floor + ((1 - Floor) * Math.Max(0, distance) / depth);
     }
+
+    /// <summary>
+    /// [S-20846] How far the fade reaches in a viewport <paramref name="viewport"/> tall: a third of a short one, so the one or two
+    /// rows a small card shows are not dimmed as if they were off.
+    /// </summary>
+    public static double DepthIn(double viewport) => double.IsFinite(viewport) ? Math.Clamp(viewport / 3, 1, Depth) : Depth;
 
     /// <summary>Whether a list of <paramref name="extent"/> continues past a viewport ending at <paramref name="viewBottom"/>.</summary>
     public static bool MoreBelow(double viewBottom, double extent) => viewBottom < extent - LayoutMath.Tolerance;

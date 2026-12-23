@@ -89,7 +89,7 @@ public sealed class ScrollFade : IDisposable
         foreach (var child in _list.Children)
         {
             var top = child.ActualOffset.Y;
-            child.Opacity = ListFade.Opacity(top, top + child.ActualSize.Y, viewBottom, more);
+            child.Opacity = ListFade.Opacity(top, top + child.ActualSize.Y, viewBottom, more, ListFade.DepthIn(_scroll.ViewportHeight));
         }
     }
 }

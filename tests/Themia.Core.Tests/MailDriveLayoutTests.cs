@@ -72,6 +72,14 @@ public sealed class MailDriveLayoutTests
     // ---- [S-1281] fade -----------------------------------------------------------------------------
 
     [Fact]
+    public void S20846_the_one_row_a_small_card_shows_is_not_dimmed()
+    {
+        Assert.Equal(1, ListFade.Opacity(0, 30, 30, moreBelow: true, ListFade.DepthIn(30)));
+        Assert.Equal(ListFade.Depth, ListFade.DepthIn(144));
+        Assert.Equal(ListFade.Depth, ListFade.DepthIn(double.PositiveInfinity));
+    }
+
+    [Fact]
     public void S1281_rows_fade_toward_the_bottom_only_while_more_is_below()
     {
         Assert.Equal(1, ListFade.Opacity(0, 40, 200, moreBelow: true));
