@@ -86,11 +86,12 @@ public static class CardForms
             : CardForm.Head;
     }
 
-    /// <summary>[S-21000] The two halves of a card <paramref name="width"/> wide: each keeps its own inset, so two of them lie between.</summary>
-    public static (GraphBox Left, GraphBox Right) Halves(double width, double height)
+    /// <summary>[S-21000] The two halves of a card <paramref name="width"/> wide: each keeps its own inset, so two of them lie between; on a transparent card (<paramref name="bare"/>), whose halves keep none, that room is left between them.</summary>
+    public static (GraphBox Left, GraphBox Right) Halves(double width, double height, bool bare = false)
     {
-        var half = Math.Floor(width / 2);
-        return (new GraphBox(0, 0, half, height), new GraphBox(half, 0, width - half, height));
+        var gap = bare ? 2 * FamilySpace.Inset : 0;
+        var half = Math.Floor((width - gap) / 2);
+        return (new GraphBox(0, 0, half, height), new GraphBox(half + gap, 0, width - half - gap, height));
     }
 
     /// <summary>[S-21000] The inset at the sides: the family's, none on a transparent card, whose content reaches its edges (WR-127).</summary>

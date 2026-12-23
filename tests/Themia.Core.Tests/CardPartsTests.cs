@@ -42,6 +42,11 @@ public sealed class CardPartsTests
             var (left, right) = CardForms.Halves(width, 200);
             Assert.Equal((0, left.Width, width), (left.X, right.X, right.X + right.Width));
             Assert.Equal(Math.Round(right.X), right.X);
+
+            // On a transparent card, whose halves keep no side of their own, the same room lies between them.
+            var (first, second) = CardForms.Halves(width, 200, bare: true);
+            Assert.Equal((0, first.Width + 24, width), (first.X, second.X, second.X + second.Width));
+            Assert.Equal(Math.Round(second.X), second.X);
         }
     }
 
