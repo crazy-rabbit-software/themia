@@ -156,17 +156,20 @@ internal sealed partial class ScratchpadView
         if (IsFullScreen)
         {
             // [S-1499] Full screen shows the whole bar on its own toolbar.
+            _inks.Visibility = Visibility.Visible;
             _nibs.Visibility = Visibility.Visible;
             UpdateBar();
             return;
         }
 
-        // [S-11205] The bar is the Ink bar setting's, whole or not at all; the card is never narrower than it.
-        _nibs.Visibility = Shown(PartRules.Shows(_config, ScratchpadPart.Tools));
-        _barRow.Visibility = Shown(PartRules.Shows(_config, ScratchpadPart.Tools));
+        // [S-11205] The bar is the Ink bar setting's; [S-20848] its groups leave a narrow card, the nibs first, then the inks.
+        var tools = PartRules.Shows(_config, ScratchpadPart.Tools) && _form <= PadForm.Tools;
+        _inks.Visibility = Shown(_form <= PadForm.Inks);
+        _nibs.Visibility = Shown(_form == PadForm.Whole);
+        _barRow.Visibility = Shown(tools);
 
         // A hidden eraser must not leave the pad in erase mode with no way out of it.
-        if (!PartRules.Shows(_config, ScratchpadPart.Tools))
+        if (!tools)
         {
             SetEraser(false);
         }

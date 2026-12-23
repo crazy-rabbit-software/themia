@@ -160,7 +160,12 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     }
 
     /// <inheritdoc />
-    public void ApplySize(WidgetArea area) => _frame.Size(area);
+    public void ApplySize(WidgetArea area)
+    {
+        _area = area;
+        Stand();
+        _frame.Size(area);
+    }
 
     /// <summary>[S-20167] The head's hairline follows what the pad stands on.</summary>
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
@@ -233,13 +238,11 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
             _config = incoming;
         }
 
-        _frame.Show(_config.Head);
-
         // [S-1501] Show tools: the ink bar, undo and full screen its last group. Full screen keeps its own toolbar.
 
         RenderAll();
         UpdateCommands();
-        LayBar();
+        Stand();
     }
 
     public void Detach()
@@ -712,6 +715,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         if (points.Count == 1)
         {
             // A tap. A polyline of one point draws nothing at all, so a dot is a dot.
+            width = Drawn(width);
             var dot = new Ellipse
             {
                 Width = width,
@@ -737,10 +741,10 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         return line;
     }
 
-    private static Polyline NewLine(Brush brush, double width) => new()
+    private Polyline NewLine(Brush brush, double width) => new()
     {
         Stroke = brush,
-        StrokeThickness = width,
+        StrokeThickness = Drawn(width),
         StrokeLineJoin = PenLineJoin.Round,
         StrokeStartLineCap = PenLineCap.Round,
         StrokeEndLineCap = PenLineCap.Round,
