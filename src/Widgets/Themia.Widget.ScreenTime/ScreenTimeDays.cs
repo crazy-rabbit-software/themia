@@ -28,11 +28,12 @@ public static class ScreenTimeDays
     /// <summary>
     /// [S-19241] [S-15774] The days <paramref name="values"/> as the item's graph: a sample each, the window its slots (so a
     /// week's seven days span the plot), from nothing to the busiest day (an empty window lies at its baseline, WR-10), in
-    /// <paramref name="type"/>, the accent's role (screen time has no pressure).
+    /// <paramref name="type"/>, the accent's role (screen time has no pressure); [S-20747] disabled while nothing is
+    /// <paramref name="recorded"/>.
     /// </summary>
-    public static ItemGraph Graph(IReadOnlyList<long> values, ChartType type)
+    public static ItemGraph Graph(IReadOnlyList<long> values, ChartType type, bool recorded = true)
     {
         ArgumentNullException.ThrowIfNull(values);
-        return new ItemGraph([.. values.Select(v => (double)v)], Low: 0, High: 1, Scale: ItemGraphScale.Peak, Role: ColourRole.Accent, Slots: values.Count, Type: type);
+        return new ItemGraph([.. values.Select(v => (double)v)], Low: 0, High: 1, Scale: ItemGraphScale.Peak, Role: recorded ? ColourRole.Accent : ColourRole.TextDisabled, Slots: values.Count, Type: type);
     }
 }

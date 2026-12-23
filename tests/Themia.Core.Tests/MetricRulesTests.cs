@@ -62,29 +62,29 @@ public sealed class MetricRulesTests
     }
 
     [Fact]
-    public void S19843_a_series_of_shares_stands_on_the_fixed_scale_and_every_slot_rests()
+    public void S19843_S20745_a_series_of_shares_stands_on_its_peak_never_under_the_least_and_every_slot_rests()
     {
         var rain = new MetricKind("probe", "probe", "", MetricHistory.Series, default, default, default, [], () => new Probe(MetricHistory.Series)) { Graph = MetricGraph.Minutes() };
         var dry = new MetricShown(new MetricValue("0 mm", 0)) { Series = [0, 0, 0, 0, 0, 0, 0, 0] };
 
         var graph = MetricRules.Graph(rain, dry, ChartType.Bars, 8);
-        Assert.Equal((0.0, 1.0, ItemGraphScale.Fixed, true), (graph.Low, graph.High, graph.Scale, graph.Rests));
+        Assert.Equal((0.0, MetricGraph.SharesLeast, ItemGraphScale.Peak, true), (graph.Low, graph.High, graph.Scale, graph.Rests));
 
-        // Every quarter is a sample, a dry one at nothing (drawn as its rest), on the fixed scale, not the values' own.
+        // Every quarter is a sample, a dry one at nothing (drawn as its rest).
         var model = ItemGraphs.Model(graph, 300);
         Assert.True(model.Rests);
         Assert.Equal(8, model.Series.Count);
-        Assert.Equal((0.0, 1.0), (model.Low, model.High));
+        Assert.Equal((0.0, MetricGraph.SharesLeast), (model.Low, model.High));
         var wet = ItemGraphs.Model(MetricRules.Graph(rain, dry with { Series = [0, 0, 0.2, 0.5, 0.5, 0.2, 0, 0] }, ChartType.Bars, 8), 300);
-        Assert.Equal((0.0, 1.0), (wet.Low, wet.High));
+        Assert.Equal((0.0, 0.5), (wet.Low, wet.High));
 
-        // Its rests and its columns' feet stand clear of the card's foot; another graph keeps its foot on the band's.
-        Assert.Equal((ItemGraphs.RestRoom, ItemGraphs.RestRoom), (model.FootRoom, wet.FootRoom));
+        // The rain fills the plot by its amounts; a drizzle alone stays low.
+        var drizzle = ItemGraphs.Model(MetricRules.Graph(rain, dry with { Series = [0, 0.08, 0, 0, 0, 0, 0, 0] }, ChartType.Bars, 8), 300);
+        Assert.True(drizzle.Fraction(0.08) < 0.4);
 
         // A series of the hub's keeps its own range and draws no rests.
         var hub = MetricRules.Graph(new Probe(MetricHistory.Series).OwnKind, dry with { Series = [1, 2, 3] }, ChartType.Area, 3);
         Assert.Equal((ItemGraphScale.Values, false), (hub.Scale, hub.Rests));
-        Assert.Equal(0, ItemGraphs.Model(hub, 300).FootRoom);
     }
 
     [Fact]

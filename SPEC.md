@@ -865,10 +865,10 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   own item in its disabled state) and the power buttons (already so). The Battery is a device item: no battery is its
   line saying so, no reading ([S-17182]).
 - **[S-1941]** What the content stands at (`Unavailable`): a level part (a slider's thumb, a battery's
-  fill, a ring's sweep, a gauge, a meter's history) at the middle, `Share` 0.5 (`Percent` 50 on a
+  fill, a ring's sweep, a gauge) at the middle, `Share` 0.5 (`Percent` 50 on a
   slider), claiming neither empty nor full; a number is never made up: the figure reads "--" ([S-82]).
   Only a thing not on the machine stands at the middle; one that is there but unreadable right now is
-  [S-82]'s dimmed "--" with an empty part.
+  [S-82]'s dimmed "--" with an empty part. A meter's history is an empty plot ([S-20747]).
 - **[S-1942]** A detail widget's sheet for a thing not on this machine (`Unavailable.Sheet`): the hero
   "--" and the facts it leads with when the thing is there, each "--", labels and figures dimmed, the
   reason the tile's tooltip (battery: time left, health, full charge and design capacity, cycle count,
@@ -1439,7 +1439,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   arrows), shaded spans, the days' hairlines, now, the figures (`ChartMark`), a value's words, the times and the
   window's two ends (`Ends`, written at the foot when Simple). Its geometry is `ChartPlot`'s, tested: the outline (a
   line, or the line closed down to the foot for its wash), the runs (a gap breaks the line, a lone sample a dot when
-  asked), the worse role of a piece's two ends, a column's width (60 % of its slot's cell, the stroke to half a large icon or a quarter of a wide cell, never wider than the cell, [S-20100], [S-20741])
+  asked), the worse role of a piece's two ends, a column's width (60 % of its slot's cell, the stroke to half a large icon, never wider than the cell, [S-20100], or the width its owner laid it out at, [S-20741])
   and the candles. **The types** (`ChartType`, owner: "more configuration options like area like now or just line
   graph", "a candle stick chart type for stock widgets"): **Area** (the stroke over the 16 % wash), **Line** (the
   stroke alone), **Bars** (a round column per sample from the foot; with none over 0 the foot's Track hairline) and
@@ -12306,12 +12306,11 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
 - **[S-19842]** **A kind's description may write figures** (`MetricKind.DescriptionFacts`, the module's
   `WidgetDescriptor.DescriptionFacts`): "in 15-minute steps".
 - **[S-19843]** **A graph of shares** (`MetricGraph.Shares`, the nowcast's quarters, `MetricGraph.Minutes`): its points are
-  shares of a fixed 0..1 (heavy rain fills the plot, a drizzle is never drawn as a downpour) and every slot always shows, one
+  shares of heavy rain, the plot's top their highest and never under a quarter ([S-20745]), and every slot always shows, one
   at nothing its rest (`ItemGraph.Rests`, `ChartModel.Rests`, [S-19110]; owner, 2026-11-19: "even if there is no rain in the
   next two hours ... it should show the default values in the graph"); every other graph stands on its points' own range.
-  Its plot reaches the card's foot, so it keeps room under its columns (`ItemGraphs.RestRoom`, 8, `ChartModel.FootRoom`): every
-  rest and every column's rounded foot stands whole inside the card, clear of its border and corners, in Graph below and Graph
-  behind; an area or a line of another metric still reaches the card's foot. Tests `MetricRulesTests.S19843_`.
+  Its columns stand on the card's foot as every graph's do, clear of its corners ([S-20741]); until 2026-12-23 they floated 8
+  over it. Tests `MetricRulesTests.S19843_`.
 - **[S-19844]** **A reading may carry a detail** (`MetricShown.Detail`): what it says besides its figure where its family has
   more to say (the rain's intensity and the hour's chance) is the item's subtitle while there is a reading (the row's second
   line, the tooltip; the thin row's one line and the tile carry their title and value alone, `MetricView`, [S-19846]), in
@@ -17138,7 +17137,7 @@ view (current bluetooth))". The device items below became the item base; their r
   series ever had); its chart is the one chart's ([S-6750]) area line, Simple, no words (`ItemGraphs.Model`): the newest at
   the right edge, a history still filling growing in from the right, a span longer than the plot's slots folded (a rate's
   peak, else the mean, [S-1121]), a gap left out, under two values the plot at its baseline (WR-10); columns (the bars chart)
-  stand on their slots edge to edge, the first's left side on the plot's left edge and the last's right side on its right,
+  stand on their slots from side to side, clear of the card's round corners ([S-20741]),
   each whole (`ChartPlot.BarX`; the chart stands a column against the edge rather than cut it). Where it stands is
   `ItemGraphAt`: **Behind** the item, the card's box edge to edge, drawn at `ItemGraphs.BehindStrength` (0.3 of the chart's own line and wash) so every word and number in front reads in
   both themes (owner, 2026-12-09, asked "Graph behind: may the line run under the item's text?": "Yes, keep it"; not read
@@ -17151,18 +17150,36 @@ view (current bluetooth))". The device items below became the item base; their r
   shows a larger plot and, where the data has them, more points; the item is a lone row in its box and takes the forms of
   [S-20604] there.
   **Graph below** stands three ways. *Under*: the item on top, the plot to the foot, in any card of 70 and taller; the item takes
-  60 in a new card (120), at least 48 in a smaller one (every part of a row still reads there, so the plot costs it none), and
-  a quarter of the height a card has over its natural, less where its width stops it first: what it leaves is the plot's, so
-  the plot is never the smaller half. *Beside*: the item at the start in the width it fills, at most half or its whole row's, and the plot to the
+  60, at least 48 in a card too low for that and the least plot (every part of a row still reads there, so the plot costs it none), and more
+  by [S-20743]. *Beside*: the item at the start, in the card's middle, in the width it fills, and the plot to the
   card's end, in a card four times as wide as tall or too low for a plot under the item, wide enough for the whole row at its
-  natural size and a plot of 80. *Alone*: the item without a plot in what is left.
-  **Graph behind** keeps the item over the whole card and its plot at every size but the least: under 22 tall or 40 wide a line
+  natural size, no text cut, and a plot of 80. *Alone*: the item without a plot in what is left.
+  **Graph behind** keeps the item at the card's top and its plot the whole card at every size but the least: under 22 tall or 40 wide a line
   behind the figure is noise, unless the card is a strip or a column with room past it. The least heights are said once
   (`GraphForms.PlotLeast`, `ItemLeast`). A larger card never loses the plot nor a part of the item. Tests `GraphFormsTests.S20740_`.
-- **[S-20741]** **Columns on a narrow and on a wide plot**: a graph's columns have slots of 4 at least, twice a line's, more
-  neighbours folded into one where the plot is narrower, so a gap stays between two and a tall narrow plot is no block; a
-  few columns on a wide plot grow with it, a quarter of their cell once that is over half a large icon (16), sticks no
-  more and no slabs (`ChartPlot.BarWidth`). Tests `GraphFormsTests.S20741_`, `WeatherGraphsTests.S14220_`.
+- **[S-20743]** **The item over a graph is a head, never a headline** (WR-157; `GraphForms.RowScale`): its height is the box's alone,
+  not its texts', so two readings in boxes of one size have heads of one size. It is the natural row until both the widest
+  row (a 192 name beside a 98 value) fits the width and 35 % of the height is over the row's 60, then grows to twice its natural
+  size at most; a wider card never writes smaller than a narrower one of its height. A card 1.6 times as tall as wide stands
+  the item up (at most half the card under Graph below), and so does one a little too narrow for a row that says as much; every other
+  card keeps the row, so a card growing in its shape never turns it twice. The same in Graph below and Graph behind. Its box
+  stands on whole device pixels. Tests `GraphFormsTests.S20743_`.
+- **[S-20741]** **An item's columns are slim** (owner, 2026-12-22: "the bars are way to wide"; `ItemGraphs.Model`): never wider than 8 on any card
+  (`ItemGraphs.ColumnMost`), so a week's seven days or two hours' eight quarters are no slabs; their slots are 4 at least, twice a line's, more
+  neighbours folded into one where the plot is narrower, so a gap stays between two and a tall narrow plot is no block. They
+  stand on the plot's foot, 8 in from its sides (a fifth of the width on the narrowest), clear of the card's round corners.
+  Tests `GraphFormsTests.S20741_`, `ItemGraphTests.S20741_`.
+- **[S-20744]** **Candles keep a body** (`ItemGraphs.Model`): periods that opened, closed and stood at one price are points and are made
+  into candles as any values are, four a candle at least, so a wide card draws no specks; a plot with room for fewer than six
+  candles draws the line. Tests `ItemGraphTests.S20744_`.
+- **[S-20745]** **Shares are drawn to their own peak** (`MetricGraph.SharesLeast`): a graph of shares ([S-19843]) has its highest value at the
+  plot's top, at least a quarter of the scale, so light rain fills its plot by its amounts and a drizzle alone stays low.
+  Tests `MetricRulesTests.S19843_S20745_`.
+- **[S-20747]** **A graph with nothing to read is an empty plot** (`Unavailable.History`): a thing not on this machine and a screen time that is
+  not recorded are a disabled line along the plot's foot; a level at the middle read as a steady load. The preview state `critical` draws
+  a history that rose to it. Tests `UnavailableTests.S20747_`, `ScreenTimeDaysTests.S15774_`.
+- **[S-20749]** **A short sentence for a narrow card** (`MetricView`, `MetricShown.TileName`): a read with a short title ([S-19846]) draws it in every
+  card narrower than its natural width too, where the whole one would be cut.
 - **[S-17603]** **The readings' graph styles**: CPU, GPU, Memory, Disk, Ping and Network offer Value (the item alone, the
   default, stored `number`), Graph behind (`graphBehind`) and Graph below (`graphBelow`) before their other styles
   (`MeterLook.GraphBehind`, `MeterLook.GraphUnder`, `MeterSizing.Item(look)`), the labels shared (`styles.reading.*`). The

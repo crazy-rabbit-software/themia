@@ -124,7 +124,7 @@ public static class RainText
     }
 
     /// <summary>
-    /// [S-19851] The window's quarters as the graph's series: each its share of the fixed scale (<see cref="RainRules.BarShare"/>; a dry
+    /// [S-19851] The window's quarters as the graph's series: each its share of heavy rain (<see cref="RainRules.BarShare"/>; a dry
     /// one nothing, drawn as its rest), always <see cref="RainRules.WindowSteps"/> of them (a short window's missing ones dry).
     /// </summary>
     public static IReadOnlyList<double?> Quarters(RainOutlook? outlook)

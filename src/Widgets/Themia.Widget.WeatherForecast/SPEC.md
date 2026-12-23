@@ -158,9 +158,14 @@ Needs a live pass: the widget against the real service (1 and 14 days), offline 
 - **[S-20742]** **The curve at every size** (WR-157; `ForecastCurve.Plan`, `ForecastCurveForm`): a curve is a chart, so its days share the
   card's width from edge to edge, one a 60 column (14 at most, two from 96 wide), none cut and no plot past the last. By its
   height it is the days, their skies, highs, lows and rain; without the rain; without the lows; without the skies; its
-  lines never less than 22 between the warmest and the coldest. A smaller box, or one too narrow for two days, is today
+  lines never less than 22 between the warmest and the coldest. A smaller box is today
   alone as a lone row ([S-20604]): its sky, its name, the sky in words, the high with the low beside it, at the least the high's
   figure. Its natural (five days, 300 x 196 and its head) is unchanged. Tests `ForecastCurveTests.S20742_`.
 - **[S-20799]** **Its headline** (root [S-20793]) is today's high under its sky, in every style but the curve, which has its own small forms;
   the curve asks for 96 by 84 under a head (root [S-20791]) and has the whole card below that. Its grid's, columns' and table's days
   stand whole (root [S-20795]).
+- **[S-20748]** **The days before the title bar, and a column of days** (`ForecastCurve.Heads`, `ForecastCurveForm.Column`): the title bar stands
+  over the curve only where what is left under it is still a curve, so 300 x 100 shows five days as 240 x 120 shows four; a
+  rolled up card is its bar. A card too narrow for two days beside each other stacks them, each its name over its high, as
+  many as its height holds at 36 (three at least), sharing it. Today alone gives up its low before its high loses the degree
+  sign. Tests `ForecastCurveTests.S20748_`.

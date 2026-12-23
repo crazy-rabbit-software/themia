@@ -233,34 +233,36 @@ public static class ChartPlot
     /// on the plot's left edge, the last's right side on its right, the middles alike apart, each column the one bar look's
     /// width (<see cref="BarWidth"/> of its cell). One slot stands in the middle.
     /// </summary>
-    public static double BarX(int index, int count, double width)
+    public static double BarX(int index, int count, double width) => BarX(index, count, width, count > 0 ? BarWidth(width / count) : 0);
+
+    /// <summary>The same with columns <paramref name="bar"/> wide ([S-20741]).</summary>
+    public static double BarX(int index, int count, double width, double bar)
     {
         if (count <= 0 || !(width > 0))
         {
             return 0;
         }
 
-        var bar = BarWidth(width / count);
         return count == 1 ? width / 2 : (bar / 2) + (index * (width - bar) / (count - 1));
     }
 
     /// <summary>
     /// [S-6750] A column's or a candle's width in its cell: its share of the cell, at least the stroke, at most a large icon's
-    /// half or, in a wide cell, a quarter of it ([S-20741]); [S-20100] never wider than the cell, so two never overlap.
+    /// half; [S-20100] never wider than the cell, so two never overlap.
     /// </summary>
-    public static double BarWidth(double cell) => Math.Min(Math.Max(0, cell), Math.Clamp(cell * 0.6, FamilyShape.Stroke, Math.Max(FamilyShape.IconLarge / 2, cell / 4)));
+    public static double BarWidth(double cell) => Math.Min(Math.Max(0, cell), Math.Clamp(cell * 0.6, FamilyShape.Stroke, FamilyShape.IconLarge / 2));
 
     /// <summary>[S-20100] The slots a model's plot stands for: its own, never fewer than its samples.</summary>
     private static int SlotsOf(ChartModel model) => Math.Max(1, Math.Max(model.Slots, model.Series.Count));
 
     /// <summary>
     /// [S-20100] How wide every column of <paramref name="model"/> is on a plot <paramref name="width"/> wide: its share of one
-    /// slot's cell (<see cref="ChartModel.Slots"/>), the same from the first sample on.
+    /// slot's cell (<see cref="ChartModel.Slots"/>), the same from the first sample on; or the width its owner set ([S-20741]).
     /// </summary>
     public static double ColumnWidth(ChartModel model, double width)
     {
         ArgumentNullException.ThrowIfNull(model);
-        return BarWidth(width / SlotsOf(model));
+        return model.Column > 0 ? model.Column : BarWidth(width / SlotsOf(model));
     }
 
     /// <summary>

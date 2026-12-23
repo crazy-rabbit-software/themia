@@ -120,9 +120,59 @@ internal sealed partial class WeatherForecastView
         face.List.Alone = true;
         face.List.Margin = default;
         face.Size(area);
-        face.Show(ForecastItems.Headline(day, today, _config.DrawsPrecipitation, Strings.Current), new ItemDraw([], ItemShape.Device with { Bar = false, Even = false }));
+        face.Show(ForecastItems.Headline(day, today, _config.DrawsPrecipitation, Strings.Current, area.Width), new ItemDraw([], ItemShape.Device with { Bar = false, Even = false }));
         _plot.Children.Add(hit);
         _plot.Children.Add(face);
+    }
+
+    /// <summary>[S-20748] The widest of the days' names in Caption, as drawn.</summary>
+    private static double NameWidth(IReadOnlyList<ForecastDay> days, DateOnly today)
+    {
+        var widest = 0.0;
+        foreach (var day in days.Take(DayOfWeekCount))
+        {
+            var name = Family.Text(FamilyType.Caption, ColourRole.TextPrimary, WeatherReport.DayLabel(day.Day, today));
+            name.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            widest = Math.Max(widest, name.DesiredSize.Width);
+        }
+
+        return widest;
+    }
+
+    private const int DayOfWeekCount = 7;
+
+    /// <summary>[S-20748] The days under each other, each its name over its high, sharing the column's height; each lit and linked as its column is.</summary>
+    private Grid BuildColumn(IReadOnlyList<ForecastDay> days, DateOnly today, ForecastCurvePlan plan)
+    {
+        var scale = ForecastCurve.StackedScale(_laid.Width, NameWidth(days, today));
+        var column = new Grid { Padding = new Thickness(0, ForecastCurve.StackedPad, 0, ForecastCurve.StackedPad) };
+        var row = 0;
+        foreach (var day in days.Take(plan.Days))
+        {
+            column.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            var hit = new Border { Background = Family.Brush(ColourRole.Clear) };
+            ToolTipService.SetToolTip(hit, Describe(day));
+            LinkDay(hit, day.Day);
+            ItemMark.Mark(hit);
+            Grid.SetRow(hit, row);
+            column.Children.Add(hit);
+
+            var parts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+            parts.Children.Add(Line(FamilyType.Caption, ColourRole.TextSecondary, WeatherReport.DayLabel(day.Day, today)));
+            parts.Children.Add(Line(day.Day == today ? FamilyType.BodyStrong : FamilyType.Body, ColourRole.TextPrimary, WeatherReport.Degrees(day.High)));
+            Grid.SetRow(parts, row++);
+            column.Children.Add(parts);
+        }
+
+        return column;
+
+        TextBlock Line(TypeStep step, ColourRole role, string text)
+        {
+            var line = Family.Text(step, role, text);
+            (line.FontSize, line.LineHeight) = (step.FontSize * scale, step.LineHeight * scale);
+            line.HorizontalAlignment = HorizontalAlignment.Center;
+            return line;
+        }
     }
 
     /// <summary>[S-16441] WR-54: the last day's title on the curve: a stale forecast's mark stands before it, over no part.</summary>

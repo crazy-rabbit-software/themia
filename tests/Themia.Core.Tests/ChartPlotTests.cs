@@ -81,8 +81,7 @@ public sealed class ChartPlotTests
         var flat = ChartPlot.Shape(new Candle(10, 10, 10, 10), 20, 100, v => 100 - v);
         Assert.Equal(FamilyShape.Stroke, flat.BodyHeight);
         Assert.Equal(90 - (FamilyShape.Stroke / 2), flat.BodyTop);
-        // [S-20741] A quarter of a cell this wide.
-        Assert.Equal(25, flat.BodyWidth);
+        Assert.Equal(FamilyShape.IconLarge / 2, flat.BodyWidth);
     }
 
     [Theory]

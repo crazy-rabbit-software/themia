@@ -33,7 +33,10 @@ public enum ForecastCurveForm
     /// <summary>The days and the highs.</summary>
     Line,
 
-    /// <summary>Today alone, as an item: no box for a curve.</summary>
+    /// <summary>[S-20748] The days under each other, each its name over its high: a column too narrow for two of the curve's.</summary>
+    Column,
+
+    /// <summary>Today alone, as an item: no box for a curve or for three days.</summary>
     Today,
 }
 
@@ -89,6 +92,22 @@ public static class ForecastCurve
     /// <summary>[S-20742] The fewest days a curve runs through.</summary>
     public const int LeastDays = 2;
 
+    /// <summary>[S-20748] The fewest days a column stacks; with room for fewer it shows today and its sky.</summary>
+    public const int LeastStacked = 3;
+
+    /// <summary>[S-20748] A stacked day at its natural size: its name's line and its high's.</summary>
+    public static double StackedDay => FamilyType.Caption.LineHeight + FamilyType.Body.LineHeight;
+
+    /// <summary>[S-20748] What a column of stacked days keeps over the first and under the last.</summary>
+    public const double StackedPad = FamilySpace.S2;
+
+    /// <summary>[S-20748] About as wide as a day's name in Caption ("Today"), for a plan made before one is measured.</summary>
+    public static double NameWidth => FamilyType.EstimateWidth(FamilyType.Caption, 5);
+
+    /// <summary>[S-20748] What a stacked day <paramref name="name"/> wide is drawn at in a card <paramref name="width"/> wide, at most its natural size.</summary>
+    public static double StackedScale(double width, double name)
+        => name > 0 ? Math.Min(1, Math.Max(0, width - (2 * FamilySpace.CentredInsetAt(width))) / name) : 1;
+
     /// <summary>[S-11146] What a column holds besides the chart: the day, the 16 glyph and the rain if on, 4 apart.</summary>
     public static double Parts(bool precipitation, bool icon = true)
         => FamilyType.Body.LineHeight + Gap + (icon ? FamilyShape.Icon + Gap : 0) + (precipitation ? FamilyType.Caption.LineHeight + Gap : 0);
@@ -112,20 +131,30 @@ public static class ForecastCurve
     /// [S-6164] [S-11146] [S-14502] [S-20742] The curve for the box: the days its width holds, their columns sharing it from edge to
     /// edge, none cut; the richest form its height holds, the chart taking what the form's parts leave.
     /// </summary>
-    public static ForecastCurvePlan Plan(WidgetArea area, WeatherForecastConfig config)
+    public static ForecastCurvePlan Plan(WidgetArea area, WeatherForecastConfig config, double? name = null)
     {
         ArgumentNullException.ThrowIfNull(config);
         var days = DaysIn(area.Width, area.Grid());
         // The slot is less the top inset already.
         var height = WeatherForecastLayout.ContentHeight(area);
         var form = config.DrawsPrecipitation ? ForecastCurveForm.Full : ForecastCurveForm.Temperatures;
-        while (form < ForecastCurveForm.Today && height + LayoutMath.Tolerance < Need(form))
+        while (form < ForecastCurveForm.Column && height + LayoutMath.Tolerance < Need(form))
         {
             form++;
         }
 
-        if (days == 0 || form == ForecastCurveForm.Today)
+        if (days == 0 || form == ForecastCurveForm.Column)
         {
+            // [S-20748] No room for two columns side by side: as many days as the height holds under each other.
+            // The parts are few and stand in the middle, so the column keeps 8 over and under them, not the inset.
+            var room = height + (2 * (FamilySpace.Inset - StackedPad));
+            var stacked = days > 0 || FamilyType.Caption.FontSize * StackedScale(area.Width, name ?? NameWidth) + LayoutMath.Tolerance < ScaleFloor.Text
+                ? 0 : Math.Min(WeatherForecastConfig.MostDays, (int)Math.Floor((room + LayoutMath.Tolerance) / StackedDay));
+            if (stacked >= LeastStacked)
+            {
+                return new ForecastCurvePlan(ForecastCurveForm.Column, stacked, area.Width, false, false, false, room / stacked);
+            }
+
             return new ForecastCurvePlan(ForecastCurveForm.Today, 1, area.Width, true, true, false, 0);
         }
 
@@ -133,6 +162,12 @@ public static class ForecastCurve
         var rain = form == ForecastCurveForm.Full;
         return new ForecastCurvePlan(form, days, area.Width / days, icon, form <= ForecastCurveForm.Temperatures, rain, height - Parts(rain, icon));
     }
+
+    /// <summary>
+    /// [S-20791] The room the curve needs under a title bar: two of its columns, their names, figures and lines. In a smaller card the bar
+    /// gives way, as it names the widget and the days are what it is for; the curve has its own forms for that card.
+    /// </summary>
+    public static Themia.Sdk.Bases.Head.HeadItem Room { get; } = new(LeastDays * ColumnMin, 84, Own: true);
 
     /// <summary>
     /// The smooth line of a run as straight steps for the Chart block: its start, then

@@ -68,12 +68,14 @@ public sealed record ItemGraph(
 /// </summary>
 public static class ItemGraphs
 {
-    /// <summary>
-    /// [S-19843] The room a graph of slots keeps under its columns (<see cref="ChartModel.FootRoom"/>): the item's graph reaches
-    /// the card's foot, so its rests and its columns' rounded feet stand this far over it, clear of the card's border and its
-    /// corners. Only a graph of slots: an area or a line reaching the card's foot stays as it is.
-    /// </summary>
-    public const double RestRoom = FamilySpace.S2;
+    /// <summary>[S-20741] The widest column of an item's graph: a week's seven days are seven slim columns on any card, never slabs.</summary>
+    public const double ColumnMost = FamilySpace.S2;
+
+    /// <summary>[S-20741] What a plot keeps free of columns at its sides, clear of the card's round corners: this, or a share of a narrow plot.</summary>
+    public const double ColumnSide = FamilySpace.S2, ColumnSideShare = 0.2;
+
+    /// <summary>[S-20744] The fewest candles that read as a price's course; a plot with room for fewer draws the line.</summary>
+    public const int CandlesLeast = 6;
 
     /// <summary>[S-17602] A plot under the items at a new card's: one item's height (60), the card two items tall.</summary>
     public const double UnderNatural = 60;
@@ -100,7 +102,7 @@ public static class ItemGraphs
     /// neighbours into one (<see cref="MeterTiming.Fold"/>: their peak on a <see cref="ItemGraphScale.Peak"/> scale, their mean
     /// otherwise); the newest on the right edge, a history still filling its slots growing in from the right ([S-6331]); a gap
     /// left out; with fewer than two values the plot lies at its baseline (WR-10). Columns (<see cref="ChartType.Bars"/>) stand on
-    /// their slots edge to edge, each whole inside the plot (<see cref="ChartPlot.BarX"/>), from the first value on and as wide
+    /// their slots, each whole inside the plot and clear of its sides ([S-20741]), from the first value on and as wide
     /// as with the span full ([S-20100]: <see cref="ChartModel.Slots"/>). [S-20103] Two readings together are a pair
     /// (<see cref="ChartModel.Pair"/>): stacked on an area and bars, so their top stays the value; two lines at their own values;
     /// candles, a period of one value, draw the two together.
@@ -108,7 +110,12 @@ public static class ItemGraphs
     public static ChartModel Model(ItemGraph graph, double width)
     {
         ArgumentNullException.ThrowIfNull(graph);
-        var model = new ChartModel { Type = graph.Type, Detail = ChartDetail.Simple, Low = graph.Low, High = Math.Max(graph.Low, graph.High), Rests = graph.Rests, FootRoom = graph.Rests ? RestRoom : 0 };
+        if (graph.Type == ChartType.Candles && width < CandlesLeast * ChartPlot.CandleSlot)
+        {
+            graph = graph with { Type = ChartType.Line };
+        }
+
+        var model = new ChartModel { Type = graph.Type, Detail = ChartDetail.Simple, Low = graph.Low, High = Math.Max(graph.Low, graph.High), Rests = graph.Rests };
         if (!(width > 0) || !double.IsFinite(width))
         {
             return model;
@@ -117,7 +124,9 @@ public static class ItemGraphs
         var window = Math.Max(2, graph.Slots > 0 ? graph.Slots : graph.Values.Count);
         var peak = graph.Scale == ItemGraphScale.Peak;
         // [S-20741] A column needs a gap beside it: half as many slots as a line has points, or a tall narrow plot is one block.
-        var size = MeterTiming.BucketSize(window, graph.Type == ChartType.Bars ? width / 2 : width);
+        var side = graph.Type == ChartType.Bars ? Math.Min(ColumnSide, width * ColumnSideShare) : 0;
+        var inner = width - (2 * side);
+        var size = MeterTiming.BucketSize(window, graph.Type == ChartType.Bars ? inner / 2 : width);
         var count = size > 1 ? MeterTiming.Slots(window, size) : window;
         model = model with { Slots = count };
         var added = graph.Added > 0 ? graph.Added : graph.Values.Count;
@@ -147,9 +156,10 @@ public static class ItemGraphs
         var xs = SparkSlots.Layout(first.Length, first.Length, 1, count, width, FamilyShape.Stroke).X;
         if (graph.Type == ChartType.Bars)
         {
-            // Columns stand whole inside the plot (owner, 2026-11-19: "Plot edge to edge"): the first's left side on its left
-            // edge, the last's right side on its right, never a column's middle on an edge, half of it cut ([S-16450]).
-            xs = [.. xs.Select((_, i) => ChartPlot.BarX(count - xs.Length + i, count, width))];
+            // [S-20741] Columns stand whole inside the plot, clear of the card's round corners, from side to side.
+            var column = Math.Min(ColumnMost, ChartPlot.BarWidth(inner / count));
+            model = model with { Column = column };
+            xs = [.. xs.Select((_, i) => side + ChartPlot.BarX(count - xs.Length + i, count, inner, column))];
         }
 
         ChartSample[] Trace(double[] values)
@@ -168,7 +178,8 @@ public static class ItemGraphs
         };
 
         // [S-17720] Candles of a price's real periods where it has them; else the chart makes them of the series' values.
-        var ohlc = graph.Type == ChartType.Candles && graph.Ohlc is { Count: > 0 } periods ? periods : null;
+        // [S-20744] Periods that opened, closed and stood at one price are points: they are made into candles as values are.
+        var ohlc = graph.Type == ChartType.Candles && graph.Ohlc is { Count: > 0 } periods && periods.Any(p => p.High > p.Low) ? periods : null;
 
         // [S-6334] A line whose series says how many values it ever had is a live history: its newest slot and the slots' spacing.
         ChartLive? live = graph.Added > 0 && xs.Length > 1 && graph.Type is ChartType.Area or ChartType.Line

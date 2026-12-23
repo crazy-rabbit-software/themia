@@ -24,8 +24,7 @@ languages). Tests: `Tests/RainNextHourTests.cs`, `Tests/RainNextHourMenuTests.cs
   and its picker's first, [S-19841]: it was a chart widget), Thin row, Row, Tile, Graph behind; no gauge (an amount has no
   stated range). Its sizing is the base's (`MetricRules.SizingOf`: a new card the row item over a plot of 60, 300 × 120; it
   was 300 × 148 of its own). Its graph is the one graph's (`MetricGraph.Minutes`): a column a quarter hour over the two hours,
-  the bars by default (Area and Line on the page), each its share of the fixed scale (`RainRules.BarShare`: heavy rain fills the
-  plot), a dry quarter its rest ([S-19843]); its one span is the window, no span line. The arrow trend compares the total
+  the bars by default (Area and Line on the page), each its share of heavy rain (`RainRules.BarShare`, [S-5125]), a dry quarter its rest ([S-19843]); its one span is the window, no span line. The arrow trend compares the total
   with the reading before, as every metric's ([S-14603]). The old layout of its own (`RainLayout`: the sentence on a Title
   line over its Body caption over the columns, the window's ends "Now" and the time two hours on under them) is gone; an
   item's graph writes no words, so the ends are not drawn ([S-17601]). Tests `RainNextHourTests.S19850_`.
@@ -38,11 +37,10 @@ languages). Tests: `Tests/RainNextHourTests.cs`, `Tests/RainNextHourMenuTests.cs
   with Retry (WR-44, [S-18673]); a place cleared the card's set-up message ([S-1862]); a nowcast kept through a failed refresh
   stays, the status's problem glyph saying so ([S-7042]). **The tile** ([S-19846]) draws the sentence's short form as its title,
   on its two title lines uncut ("Rain in 15 min", "Stops in 30 min", "Rain for 2 hours", "Dry for 2 hours";
-  `RainText.TileHeadline`), no detail, the total its value; an outdated window keeps the kind's name there. Tests
+  `RainText.TileHeadline`; root [S-20749]: a narrow card of any style too), no detail, the total its value; an outdated window keeps the kind's name there. Tests
   `RainNextHourTests.S19851_`.
-- **[S-5125]** **A quarter's column is its share of a fixed scale** (`RainRules.BarShare`): heavy rain (7.6 mm/h) fills the
-  plot, a wet quarter is never under 8 %, a dry one nothing (drawn as its rest, [S-19843]), so the same rain is the same column
-  on every card. Test `OnlineWidgetsTests.S5125_`.
+- **[S-5125]** **A quarter's value is its share of heavy rain** (`RainRules.BarShare`: 7.6 mm/h is 1, a wet quarter never under 8 %,
+  a dry one nothing, drawn as its rest, [S-19843]); the plot's top is the window's highest, at least a quarter of it (root [S-20745]). Test `OnlineWidgetsTests.S5125_`.
 - **[S-5126]** *(Retired 2026-12-16 by [S-19850]: no layout of its own.)* The plot was the card's whole box, the sentence on
   one Title line at the inset over it, the caption under it, the time line at the card's foot.
 - **[S-16435]** **The card lights under the pointer** (WR-13, [S-15745]): it is one item that opens the forecast on a click

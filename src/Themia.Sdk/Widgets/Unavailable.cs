@@ -37,11 +37,11 @@ public static class Unavailable
         => percent is { } p && double.IsFinite(p) ? Math.Clamp(p, 0, 100) : Percent;
 
     /// <summary>
-    /// [S-1941] A meter's history for a thing not on this machine: a flat line at the middle across the
-    /// whole chart, so the chart is drawn (dimmed) where it would be, never an empty band.
+    /// [S-1941] [S-20747] A meter's history for a thing not on this machine: nothing, a dimmed line along the plot's foot. A
+    /// level at the middle read as a steady load.
     /// </summary>
     public static IReadOnlyList<SeriesPoint> History(int points)
-        => [.. Enumerable.Repeat(new SeriesPoint(Share), Math.Max(0, points))];
+        => [.. Enumerable.Repeat(new SeriesPoint(0), Math.Max(0, points))];
 
     /// <summary>
     /// [S-1942] A detail sheet for a thing that is not on this machine: the hero "--", the facts the widget

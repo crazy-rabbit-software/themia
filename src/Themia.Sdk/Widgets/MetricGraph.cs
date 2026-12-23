@@ -51,11 +51,14 @@ public sealed record MetricGraph
     public bool Peak { get; init; }
 
     /// <summary>
-    /// [S-19843] Its points are shares of a fixed scale, 0..1 (the rain's quarters on <c>RainRules.BarShare</c>: heavy rain
-    /// fills the plot), and every slot always shows, one at nothing its rest (owner, 2026-11-19: "even if there is no rain in
+    /// [S-19843] Its points are shares of heavy rain (the rain's quarters, <c>RainRules.BarShare</c>), the plot's top their highest,
+    /// at least <see cref="SharesLeast"/> ([S-20745]), and every slot always shows, one at nothing its rest (owner, 2026-11-19: "even if there is no rain in
     /// the next two hours ... it should show the default values in the graph"); else its points' own range.
     /// </summary>
     public bool Shares { get; init; }
+
+    /// <summary>[S-20745] The least a graph of shares' top stands for: a drizzle never fills the plot as a downpour does.</summary>
+    public const double SharesLeast = 0.25;
 
     /// <summary>[S-14711] The weather graphs' windows, in hours.</summary>
     public static IReadOnlyList<int> HourSpans { get; } = [12, 24, 48];
@@ -96,8 +99,8 @@ public sealed record MetricGraph
 
     /// <summary>
     /// [S-14710] A nowcast's minutes: a column a quarter hour over the next two hours (the rain's, [S-5124]), the bars by
-    /// default; the generic graph hosts it as it hosts the hours, a point a <see cref="QuarterMinutes"/>, each a share of the
-    /// fixed scale ([S-19843]).
+    /// default; the generic graph hosts it as it hosts the hours, a point a <see cref="QuarterMinutes"/>, each a share
+    /// of heavy rain ([S-19843]).
     /// </summary>
     public static MetricGraph Minutes(int span = 120) => new()
     {

@@ -199,6 +199,9 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   (`ExchangePairs.EffectiveQuote`).
 - **[S-5144]** Repair at load: a base or quote that is not a published code follows its default,
   said; a published one is upper-cased (`ExchangePairs.Repair`).
+- **[S-20746]** **The way it goes** (`StockLayout`, WR-157): a price that is down leads with the falling line in Critical
+  (`Glyphs.MarketDown`), as the lead may stand beside the figure alone; the least cards end in the figure (root [S-20607]). Tests
+  `StockTests.S20746_`.
 - **[S-5146]** The rate is the item ([S-17701], `StockLayout.Rate`): the exchange glyph, the pair as its name ("EUR per
   CHF"), the day change as its line ("+0.21%"; no earlier day: the rate's day, "ECB, 5 December") and the rate over the
   quote currency at its end. No table yet, or the latest day lacking either code: the face stays, "--" at its end and the
