@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Widgets;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
@@ -117,7 +118,26 @@ public sealed partial class ItemGraphFace : Panel
     private double Side => -List.Margin.Left;
 
     private GraphFit? Part(double width, double height)
-        => List.Children.OfType<ItemView>().FirstOrDefault()?.LoneParts is { } parts ? GraphForms.Fit(parts, At, width + (2 * Side), height) : null;
+    {
+        if (List.Children.OfType<ItemView>().FirstOrDefault()?.LoneParts is not { } parts)
+        {
+            return null;
+        }
+
+        // The same texts in the same box stand the same: a reading that ticks every second is not fitted anew.
+        width += 2 * Side;
+        if (_held is not { } held || held.Width != width || held.Height != height || !Same(held.Parts, parts))
+        {
+            _held = held = (parts, width, height, GraphForms.Fit(parts, At, width, height));
+        }
+
+        return held.Fit;
+    }
+
+    private (RowParts Parts, double Width, double Height, GraphFit Fit)? _held;
+
+    private static bool Same(RowParts a, RowParts b)
+        => a with { Wrapped = null } == b with { Wrapped = null } && (a.Wrapped ?? []).SequenceEqual(b.Wrapped ?? []);
 
     /// <summary>The item's slot (its margin takes it past the card's sides) and the plot's box, in the face's DIPs.</summary>
     private (Rect Item, Rect Plot) Boxes(double width, double height)

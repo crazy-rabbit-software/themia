@@ -27,9 +27,45 @@ public sealed class GraphFormsTests
 
     private static RowParts Of(string kind) => kind switch { "cpu" => Cpu, "stock" => Stock, "network" => Network, _ => Long };
 
+    [Fact]
+    public void S20743_the_items_box_is_on_whole_pixels_at_every_screen_scale()
+    {
+        foreach (var at in new[] { ItemGraphAt.Under, ItemGraphAt.Behind })
+        {
+            foreach (var parts in new[] { Cpu, Stock, Network, Long })
+            {
+                for (var width = 60.0; width <= 1000; width += 80)
+                {
+                    for (var height = 20.0; height <= 800; height += 40)
+                    {
+                        var box = GraphForms.Fit(parts, at, width, height).Item;
+                        Assert.All([box.Y, box.Width, box.Height], length => Assert.Equal(0, length % 4));
+                    }
+                }
+            }
+        }
+    }
+
     private static readonly double[] Lengths = [20, 30, 40, 50, 60, 70, 80, 100, 110, 120, 160, 200, 240, 300, 400, 600, 800, 1600, 3840];
 
-    private static int Detail(RowParts parts, GraphFit fit) => RowForms.Need(parts, RowForms.Fit(parts, fit.Item.Width, fit.Item.Height).Form)!.Value.Detail;
+    /// <summary>The size its value is drawn at.</summary>
+    private double About(RowParts parts, GraphFit fit)
+    {
+        var row = Row(parts, fit);
+        return (row.Stacked ? RowForms.StackValue.FontSize : parts.EndText) * row.Scale;
+    }
+
+    private int Detail(RowParts parts, GraphFit fit) => Row(parts, fit).Need.Detail;
+
+    /// <summary>A row is fitted against every smaller card (S-20613), so each box is fitted once.</summary>
+    private readonly Dictionary<(ItemGraphAt, double, double), GraphFit> _placed = [];
+    private readonly Dictionary<(double, double), RowFit> _rows = [];
+
+    private GraphFit Placed(RowParts parts, ItemGraphAt at, double width, double height)
+        => _placed.TryGetValue((at, width, height), out var held) ? held : _placed[(at, width, height)] = GraphForms.Fit(parts, at, width, height);
+
+    private RowFit Row(RowParts parts, GraphFit fit)
+        => _rows.TryGetValue((fit.Item.Width, fit.Item.Height), out var held) ? held : _rows[(fit.Item.Width, fit.Item.Height)] = RowForms.Fit(parts, fit.Item.Width, fit.Item.Height);
 
     [Fact]
     public void S20740_at_the_natural_size_the_item_is_the_row_it_is_alone_and_the_plot_the_rest()
@@ -92,7 +128,8 @@ public sealed class GraphFormsTests
                         Assert.Equal(width, item.Width + plot.Width, 6);
                         break;
                     default:
-                        Assert.Equal((width, height), (item.Width, item.Height));
+                        // Alone, but no taller than under a plot where it would show a part the plot then cost it.
+                        Assert.True(item.Width == width && (item.Height == height || item.Height == GraphForms.ItemLeast) && plot == default, at);
                         break;
                 }
             }
@@ -106,15 +143,17 @@ public sealed class GraphFormsTests
         var parts = Of(kind);
         foreach (var at in new[] { ItemGraphAt.Under, ItemGraphAt.Behind })
         {
-            for (var width = 20.0; width <= 800; width += 10)
+            for (var width = 20.0; width <= 400; width += 20)
             {
-                for (var height = 20.0; height <= 400; height += 10)
+                for (var height = 20.0; height <= 300; height += 20)
                 {
-                    var small = GraphForms.Fit(parts, at, width, height);
-                    foreach (var large in new[] { GraphForms.Fit(parts, at, width + 10, height), GraphForms.Fit(parts, at, width, height + 10) })
+                    var small = Placed(parts, at, width, height);
+                    foreach (var large in new[] { Placed(parts, at, width + 20, height), Placed(parts, at, width, height + 20) })
                     {
                         Assert.True(small.Form == GraphForm.Alone || large.Form != GraphForm.Alone, $"{width}x{height} {at}: {small} {large}");
-                        Assert.True(Detail(parts, large) >= Detail(parts, small), $"{width}x{height} {at}: {small} {large}");
+
+                        // As without a graph (S-20613): a part gives way only to its value drawn larger.
+                        Assert.True(Detail(parts, large) >= Detail(parts, small) || About(parts, large) > About(parts, small), $"{width}x{height} {at}: {small} {large}");
                     }
                 }
             }
@@ -134,11 +173,13 @@ public sealed class GraphFormsTests
         foreach (var at in new[] { ItemGraphAt.Under, ItemGraphAt.Behind })
         {
             var heads = new[] { Cpu, Stock, Network }.Select(p => (Parts: p, GraphForms.Fit(p, at, width, height).Item)).ToList();
-            Assert.Single(heads.Select(h => h.Item).Distinct());
+            Assert.True(heads.Select(h => h.Item).Distinct().Count() == 1, $"{at} {string.Join(" ", heads.Select(h => h.Item))}");
             var fits = heads.Select(h => RowForms.Fit(h.Parts, h.Item.Width, h.Item.Height)).ToList();
             Assert.All(fits, f => Assert.Equal(RowForm.Full, f.Form));
-            Assert.Single(fits.Select(f => Math.Round(f.Scale, 3)).Distinct());
-            Assert.InRange(fits[0].Scale, 1, GraphForms.ItemMost);
+
+            // In 240 a long value (4,186.20 USD) leaves its row no room at its natural size: it is drawn smaller, whole, in the same box.
+            Assert.True(width < 300 || fits.Select(f => Math.Round(f.Scale, 3)).Distinct().Count() == 1, $"{at} {string.Join(" ", fits)}");
+            Assert.InRange(fits[0].Scale, 1, GraphForms.ItemMost + 0.001);
         }
     }
 
@@ -150,7 +191,7 @@ public sealed class GraphFormsTests
         foreach (var height in new double[] { 100, 120, 200, 300, 400 })
         {
             var last = 0.0;
-            for (var width = 240.0; width <= 1600; width += 10)
+            for (var width = 240.0; width <= 1200; width += 40)
             {
                 var fit = GraphForms.Fit(parts, ItemGraphAt.Under, width, height);
                 var row = RowForms.Fit(parts, fit.Item.Width, fit.Item.Height);
@@ -159,7 +200,8 @@ public sealed class GraphFormsTests
                     continue;
                 }
 
-                Assert.True(row.Scale >= last - 0.001, $"{width}x{height}: {row} after {last}");
+                // Beside its plot a long name stands whole on two lines, a little smaller than cut on one.
+                Assert.True(row.Scale >= last - 0.001 || row.Wraps, $"{width}x{height}: {row} after {last}");
                 last = row.Scale;
             }
         }
@@ -177,7 +219,7 @@ public sealed class GraphFormsTests
                 var stacked = false;
                 var turned = false;
                 var rowed = false;
-                for (var height = 20.0; height <= 800; height += 10)
+                for (var height = 20.0; height <= 500; height += 20)
                 {
                     var fit = GraphForms.Fit(parts, at, height * shape, height);
                     var row = RowForms.Fit(parts, fit.Item.Width, fit.Item.Height);

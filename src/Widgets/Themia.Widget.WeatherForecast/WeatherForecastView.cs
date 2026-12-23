@@ -330,10 +330,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
         // [S-16441] WR-54: the curve's columns reach the card's end; the mark stands before the last day's title, never over it;
         // [S-20294] with a head, in it.
-        if (_config.Head.Place == HeadPlace.Hidden)
-        {
-            KitStatus.Before(curve, problems.Count > 0 ? _lastTitle : null);
-        }
+        KitStatus.Before(curve, _frame.Head.Visibility != Visibility.Visible && problems.Count > 0 ? _lastTitle : null);
     }
 
     /// <summary>

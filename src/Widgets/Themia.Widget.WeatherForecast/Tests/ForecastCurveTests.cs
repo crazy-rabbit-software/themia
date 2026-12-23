@@ -1,6 +1,7 @@
 using Themia.Core.Model;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Xunit;
 using static Themia.Core.Tests.StyleTiers;
@@ -172,7 +173,7 @@ public sealed class ForecastCurveTests
     {
         var plan = ForecastCurve.Plan(new WidgetArea(width, 400), new WeatherForecastConfig { Style = ForecastStyle.Curve });
         Assert.Equal(days == 0 ? ForecastCurveForm.Column : ForecastCurveForm.Full, plan.Form);
-        Assert.Equal(days == 0 ? 11 : days, plan.Days);
+        Assert.Equal(days == 0 ? 9 : days, plan.Days);
         Assert.Equal(width, days == 0 ? plan.ColumnWidth : plan.Days * plan.ColumnWidth, 6);
     }
 
@@ -180,8 +181,8 @@ public sealed class ForecastCurveTests
     [InlineData(20, 80, ForecastCurveForm.Today, 1)]
     [InlineData(20, 400, ForecastCurveForm.Today, 1)]
     [InlineData(60, 60, ForecastCurveForm.Today, 1)]
-    [InlineData(60, 160, ForecastCurveForm.Column, 4)]
-    [InlineData(40, 400, ForecastCurveForm.Column, 11)]
+    [InlineData(60, 160, ForecastCurveForm.Column, 3)]
+    [InlineData(40, 400, ForecastCurveForm.Column, 9)]
     [InlineData(90, 1200, ForecastCurveForm.Column, 14)]
     public void S20748_a_narrow_column_stacks_its_days(double width, double height, ForecastCurveForm form, int days)
     {
@@ -198,7 +199,18 @@ public sealed class ForecastCurveTests
     [InlineData(240, 120, true)]
     [InlineData(300, 230, true)]
     public void S20748_the_title_bar_gives_way_before_the_days_do(double width, double height, bool head)
-        => Assert.Equal(head, ForecastCurve.Heads(new WidgetArea(width, height), new WeatherForecastConfig { Style = ForecastStyle.Curve }));
+        => Assert.Equal(head, Headed(width, height));
+
+    /// <summary>Whether the frame stands the title bar over the curve in that card ([S-20791]).</summary>
+    private static bool Headed(double width, double height)
+        => HeadForms.Fit(width, height, HeadLayout.NaturalBand, 60, ForecastCurve.Room) == HeadForm.Bar;
+
+    [Fact]
+    public void S20748_in_a_tall_card_the_lines_rise_no_higher_than_it_is_wide()
+    {
+        var plan = ForecastCurve.Plan(new WidgetArea(200, 760), new WeatherForecastConfig { Style = ForecastStyle.Curve });
+        Assert.Equal((3, 200 + ForecastCurve.Figures), (plan.Days, plan.ChartHeight));
+    }
 
     [Fact]
     public void S20748_a_wider_card_never_shows_fewer_days_for_its_title_bar()
@@ -209,8 +221,10 @@ public sealed class ForecastCurveTests
             var last = 0;
             for (var width = 100.0; width <= 800; width += 10)
             {
-                var card = new WidgetArea(width, height);
-                var plan = ForecastCurve.Plan(ForecastCurve.Heads(card, config) ? Themia.Sdk.Bases.Head.HeadLayout.Body(card) : card, config);
+                var slot = new WidgetArea(width, height - FamilySpace.Inset);
+                var headed = Headed(width, height);
+                var plan = ForecastCurve.Plan(headed ? HeadLayout.Body(slot) : slot, config);
+                Assert.True(!headed || plan.Form < ForecastCurveForm.Column, $"{width}x{height}: a title bar over {plan.Form}");
                 Assert.True(plan.Days >= last, $"{width}x{height}: {plan.Days} after {last}");
                 last = plan.Days;
             }
