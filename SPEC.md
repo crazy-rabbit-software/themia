@@ -13241,6 +13241,11 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
   Windows' fa-IR and th-TH default to (the app draws no other calendar). Pure
   functions; overloads without a locale use `Strings.Current`. Arabic relative times say one and two
   in words ("قبل دقيقتين"), as CLDR does.
+- **[S-22030]** **A length of time is written one way** (`Formatting.Duration`), a unit of none left out: hours and minutes
+  ("4h 20m", "3h", "35m"), never days unless the caller asks ("27h 15m"), "--" for none. A caller that states how many units gets
+  that many at most that follow one another, from the largest there is, days down to seconds: two say "3d 5h", "3d", "1h 5m",
+  "12m 5s", "42s", "0s" at none; a figure that ticks may keep its zeros ("12m 0s"). What is under the last unit is cut, not rounded.
+  Units and the way two are joined are each language's own (`widgetsB.units.*`). Tests `FormattingTests.S22030_`.
 - **[S-1107]** Relative time (`LocaleFormat.Relative`): under 1 min "now", then whole minutes, hours,
   days, weeks (from 7 d), 30-day months (from 30 d), 365-day years (from 365 d), truncated; past
   "… ago", future "in …"; long and short styles, plural-correct.

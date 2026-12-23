@@ -92,10 +92,68 @@ public class FormattingTests
     [InlineData(90, "1m")]
     [InlineData(2100, "35m")]
     [InlineData(15600, "4h 20m")]
-    public void Duration_reads_as_time_remaining(int seconds, string expected)
+    [InlineData(7200, "2h")]
+    [InlineData(30, "0m")]
+    [InlineData(277200, "77h")]
+    [InlineData(98100, "27h 15m")]
+    [InlineData(9900, "2h 45m")]
+    public void S22030_the_default_is_hours_and_minutes_and_never_days(int seconds, string expected)
     {
         Assert.Equal(expected, Formatting.Duration(TimeSpan.FromSeconds(seconds)));
     }
+
+    [Theory]
+    [InlineData(3, 5, 18, 7, 1, "3d", "3 T")]
+    [InlineData(3, 5, 18, 7, 2, "3d 5h", "3 T 5 h")]
+    [InlineData(3, 5, 18, 7, 3, "3d 5h 18m", "3 T 5 h 18 min")]
+    [InlineData(3, 5, 18, 7, 4, "3d 5h 18m 7s", "3 T 5 h 18 min 7 s")]
+    [InlineData(0, 20, 3, 9, 2, "20h 3m", "20 h 3 min")]
+    [InlineData(0, 1, 2, 3, 3, "1h 2m 3s", "1 h 2 min 3 s")]
+    [InlineData(0, 0, 12, 5, 2, "12m 5s", "12 min 5 s")]
+    [InlineData(0, 0, 0, 45, 2, "45s", "45 s")]
+    [InlineData(0, 2, 0, 9, 2, "2h", "2 h")]
+    [InlineData(0, 2, 0, 9, 3, "2h 9s", "2 h 9 s")]
+    [InlineData(3, 0, 18, 0, 2, "3d", "3 T")]
+    [InlineData(3, 0, 18, 0, 3, "3d 18m", "3 T 18 min")]
+    [InlineData(0, 0, 0, 0, 2, "0s", "0 s")]
+    [InlineData(0, 0, -5, 0, 2, "--", "--")]
+    public void S22030_a_length_is_its_largest_units_without_the_ones_of_none(int days, int hours, int minutes, int seconds, int parts, string english, string german)
+    {
+        var span = new TimeSpan(days, hours, minutes, seconds);
+        Assert.Equal((english, german), (Formatting.Duration(Locale.En, span, parts), Formatting.Duration(Locale.De, span, parts)));
+    }
+
+    [Theory]
+    [InlineData(3, 0, 18, 0, 3, "3d 0h 18m")]
+    [InlineData(0, 0, 12, 0, 2, "12m 0s")]
+    [InlineData(0, 1, 0, 0, 2, "1h 0m")]
+    [InlineData(0, 0, 0, 5, 2, "5s")]
+    public void S22030_a_ticking_figure_keeps_every_one_of_its_units(int days, int hours, int minutes, int seconds, int parts, string said)
+        => Assert.Equal(said, Formatting.Duration(Locale.En, new TimeSpan(days, hours, minutes, seconds), parts, zeros: true));
+
+    [Theory]
+    [InlineData(Locale.Ja, "3日5時間", "3日", "2時間")]
+    [InlineData(Locale.Pl, "3 d 5 godz.", "3 d", "2 godz.")]
+    [InlineData(Locale.Id, "3h 5j", "3h", "2j")]
+    [InlineData(Locale.Ar, "٣ ي ٥ س", "٣ ي", "٢ س")]
+    public void S22030_a_language_keeps_its_units_and_its_spacing(Locale locale, string daysHours, string days, string hours)
+        => Assert.Equal((daysHours, days, hours), (Formatting.Duration(locale, new TimeSpan(3, 5, 0, 0), 2), Formatting.Duration(locale, TimeSpan.FromDays(3), 2),
+            Formatting.Duration(locale, TimeSpan.FromHours(2))));
+
+    /// <summary>A unit alone and one beside another are written alike in every language: the joined ones are the language's own sentences for the pair.</summary>
+    [Fact]
+    public void S22030_joined_units_read_as_each_languages_own_pairs()
+    {
+        foreach (var locale in Enum.GetValues<Locale>())
+        {
+            Assert.Equal(Strings.Format(locale, Str.WidgetsB_Units_HoursMinutes, ("hours", 4), ("minutes", 20)), Formatting.Duration(locale, new TimeSpan(4, 20, 0)));
+            Assert.Equal(Strings.Format(locale, Str.WidgetsB_Units_DaysHours, ("days", 3), ("hours", 5)), Formatting.Duration(locale, new TimeSpan(3, 5, 0, 0), 2));
+        }
+    }
+
+    [Fact]
+    public void S22030_a_length_has_one_unit_at_least()
+        => Assert.Throws<ArgumentOutOfRangeException>(() => Formatting.Duration(Locale.En, TimeSpan.FromHours(1), 0));
 
     // ---- relative timestamps ----------------------------------------------------------------
 
