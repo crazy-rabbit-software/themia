@@ -6589,7 +6589,7 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
 - **[S-21003]** **A row of facts** (`FactRow`, `FactRows`, `FactRowsView`): 30 high, the name secondary at the start (primary where the row is
   about it), the value at the end, its figures primary, its unit and the words round it secondary; it says the longest way that fits beside
   its whole name. A name may have shorter ways too (`Shorter`): the longest that stands whole beside some way to say the value.
-  A bar before the value is 60 wide from 260 on, 32 under that and only without a figure. Rows stand whole or not at all;
+  What is read may carry a role's colour that means something (`FactValue.In`), its unit never. A bar before the value is 60 wide from 260 on, 32 under that and only without a figure. Rows stand whole or not at all;
   they are no list: no fade, no scrolling.
 - **[S-21004]** **What plays, in words** (`PlayingApps`): the apps sounding and not muted, by name, Windows' own sounds never: "Microsoft Edge
   and 2 more", "Edge and 2 more", "3 apps", the first that fits; a narrow card says the count.

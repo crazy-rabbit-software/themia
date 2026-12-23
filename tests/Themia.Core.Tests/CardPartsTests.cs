@@ -128,6 +128,15 @@ public sealed class CardPartsTests
     }
 
     [Fact]
+    public void S21003_what_is_read_can_carry_a_colour_its_unit_never()
+    {
+        var plain = FactValue.Figure("91 %");
+        Assert.Equal([ColourRole.TextPrimary, ColourRole.TextSecondary], plain.Pieces.Select(p => p.Ink()));
+        Assert.Equal([ColourRole.Accent, ColourRole.TextSecondary], plain.In(ColourRole.Accent).Pieces.Select(p => p.Ink()));
+        Assert.Equal(plain.Text, plain.In(ColourRole.Accent).Text);
+    }
+
+    [Fact]
     public void S21003_the_bar_is_60_from_260_on_and_short_only_where_no_figure_stands()
     {
         var app = new FactRow("Spotify") { Share = 0.8, Led = true, Main = true };
