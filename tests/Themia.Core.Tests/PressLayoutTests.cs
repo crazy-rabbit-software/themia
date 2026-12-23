@@ -17,9 +17,9 @@ public sealed class PressLayoutTests
     private static readonly DateTimeOffset Now = new(2026, 10, 14, 9, 30, 0, TimeSpan.FromHours(2));
 
     /// <summary>About Segoe UI's widths, a shade wide.</summary>
-    private static readonly PressMeasures Ruler = new((text, step) => Math.Ceiling(text.Length * step switch { PressStep.Body => 7.1, PressStep.CaptionStrong => 6.4, _ => 6.1 }));
+    private static readonly PressMeasures Ruler = new((text, step) => Math.Ceiling(text.Length * (step == PressStep.Body ? 7.1 : 6.1)));
 
-    private static IEnumerable<double> Sides => Enumerable.Range(0, 79).Select(i => 20.0 + (10 * i));
+    private static IEnumerable<double> Sides => [.. Enumerable.Range(0, 45).Select(i => 20.0 + (10 * i)), 590, 600, 610, 700, 790, 800];
 
     private static readonly PowerFeeds Power = new(new BatteryPower(true, 78, false, false, TimeSpan.FromMinutes(221)), TimeSpan.FromHours(53), ["Edge and 2 more", "3 apps"]);
 
@@ -54,12 +54,12 @@ public sealed class PressLayoutTests
 
     private static IEnumerable<(string Name, Func<double, double, PressPlan> Plan)> Plans()
     {
-        foreach (var (name, card) in Cards())
+        foreach (var (name, card, m) in Cards().SelectMany(c => new[] { (c.Name, c.Card, Ruler), ("transparent " + c.Name, c.Card, Ruler with { Bare = true }) }))
         {
-            yield return (name, (w, h) => PressLayout.Of(card, w, h, Ruler));
+            yield return (name, (w, h) => PressLayout.Of(card, w, h, m));
             if (card.Disc)
             {
-                yield return ($"switch {name}", (w, h) => SwitchLayout.Of(card, able: !name.Contains("Unavailable", StringComparison.Ordinal), refused: name.EndsWith("True", StringComparison.Ordinal), w, h, Ruler));
+                yield return ($"switch {name}", (w, h) => SwitchLayout.Of(card, able: !name.Contains("Unavailable", StringComparison.Ordinal), refused: name.EndsWith("True", StringComparison.Ordinal), w, h, m));
             }
         }
     }
@@ -187,6 +187,26 @@ public sealed class PressLayoutTests
         }
     }
 
+    [Fact]
+    public void S21051_the_two_halves_of_a_transparent_card_keep_the_room_between_them()
+    {
+        foreach (var bare in new[] { false, true })
+        {
+            var plan = SwitchLayout.Of(Wifi, able: true, refused: false, 800, 200, Ruler with { Bare = bare });
+            var inset = bare ? 0 : FamilySpace.Inset;
+            Assert.Equal((2 * FamilySpace.Inset, 800.0), (plan.Rows!.Value.X + inset - plan.Switch!.Value.X - plan.Switch.Value.Width, plan.Rows.Value.X + plan.Rows.Value.Width));
+        }
+    }
+
+    [Fact]
+    public void S21045_a_line_over_the_row_of_the_lowest_battery_does_not_say_it_again()
+    {
+        var card = QuickToggleFacts.Card(Locale.En, QuickToggle.Bluetooth, ToggleReading.Of(true), ToggleLook.On, false, Feeds, Now);
+        Assert.Equal("3 connected, lowest 18%", PressLayout.Of(card, 300, 60, Ruler).Fact!.Text);
+        var rows = PressLayout.Of(card, 300, 130, Ruler);
+        Assert.Equal(("3 connected", "Slim Pen 2"), (rows.Fact!.Text, rows.RowsShown[0].Name));
+    }
+
     private static PressCard Wifi => QuickToggleFacts.Card(Locale.En, QuickToggle.Wifi, ToggleReading.Of(true), ToggleLook.On, false, Feeds, Now);
 
     [Fact]
@@ -195,8 +215,8 @@ public sealed class PressLayoutTests
         PressPlan Of(double w, double h) => PressLayout.Of(Wifi, w, h, Ruler);
 
         // The button fills a card too small for the name, else stands at its left edge.
-        Assert.Equal((true, new GraphBox(0, 0, 40, 20), null), (Of(40, 20).Fills, Of(40, 20).Mark!.Value, Of(40, 20).Name));
-        Assert.Equal((false, new GraphBox(0, 0, 20, 20), "Wi-Fi", 23.0), (Of(80, 20).Fills, Of(80, 20).Mark!.Value, Of(80, 20).Name!.Text, Of(80, 20).Name!.Box.X));
+        Assert.Equal((new GraphBox(10, 0, 20, 20), null), (Of(40, 20).Mark!.Value, Of(40, 20).Name));
+        Assert.Equal((new GraphBox(0, 0, 20, 20), "Wi-Fi", 23.0), (Of(80, 20).Mark!.Value, Of(80, 20).Name!.Text, Of(80, 20).Name!.Box.X));
 
         // The small card: centred, 4 between.
         Assert.Equal((new GraphBox(16, 6, 28, 28), new GraphBox(0, 38, 60, 16), true), (Of(60, 60).Mark!.Value, Of(60, 60).Name!.Box, Of(60, 60).Name!.Centred));
@@ -206,7 +226,7 @@ public sealed class PressLayoutTests
 
         // The tile.
         var tile = Of(110, 100);
-        Assert.Equal((new GraphBox(12, 12, 32, 32), PressStep.CaptionStrong, new GraphBox(12, 52, 86, 16)), (tile.Mark!.Value, tile.Name!.Step, tile.Name.Box));
+        Assert.Equal((new GraphBox(12, 12, 32, 32), PressStep.Caption, new GraphBox(12, 52, 86, 16)), (tile.Mark!.Value, tile.Name!.Step, tile.Name.Box));
         Assert.Equal(("Connected", new GraphBox(12, 68, 86, 16)), (tile.Fact!.Text, tile.Fact.Box));
 
         // One line: the short fact at the right inset.
@@ -266,7 +286,7 @@ public sealed class PressLayoutTests
         PressPlan Of(PowerAction action, double w, double h) => PressLayout.Of(Button(action), w, h, Ruler);
 
         Assert.Equal((null, "Lock"), (Of(PowerAction.Lock, 40, 20).Mark, Of(PowerAction.Lock, 40, 20).Name!.Text));
-        Assert.Equal((new GraphBox(0, 0, 40, 20), null, false), (Of(PowerAction.Hibernate, 40, 20).Mark!.Value, Of(PowerAction.Hibernate, 40, 20).Name, Of(PowerAction.Hibernate, 40, 20).Fills));
+        Assert.Equal((new GraphBox(0, 0, 40, 20), null), (Of(PowerAction.Hibernate, 40, 20).Mark!.Value, Of(PowerAction.Hibernate, 40, 20).Name));
 
         // The glyph's middle where a round button's is.
         Assert.Equal(new GraphBox(12, 20, 16, 16), Of(PowerAction.Lock, 110, 100).Mark!.Value);

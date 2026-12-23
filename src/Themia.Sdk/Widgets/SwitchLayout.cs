@@ -85,13 +85,13 @@ public static class SwitchLayout
     private static PressPlan Tile(PressCard card, bool able, bool refused, double width, double height, PressMeasures m)
     {
         var (inset, room) = (m.Inset, width - (2 * m.Inset));
-        var name = m.First(PressStep.CaptionStrong, room, card.Names.Name, card.Names.Small);
+        var name = m.First(PressStep.Caption, room, card.Names.Name, card.Names.Small);
         var top = height - inset - Height;
         var fact = card.Facts.Short;
         var under = inset + PressMeasures.Caption;
         return new PressPlan
         {
-            Name = new PressText(name ?? card.Names.Name, PressStep.CaptionStrong, new GraphBox(inset, inset, room, PressMeasures.Caption), Whole: name is not null),
+            Name = new PressText(name ?? card.Names.Name, PressStep.Caption, new GraphBox(inset, inset, room, PressMeasures.Caption), Whole: name is not null),
             Fact = fact.Length == 0 || under + PressMeasures.Caption > top ? null
                 : new PressText(fact, PressStep.Caption, new GraphBox(inset, under, room, PressMeasures.Caption), Whole: m.Width(fact, PressStep.Caption) <= room),
             Switch = SwitchAt(able, inset, top + (Height / 2)),
@@ -101,7 +101,7 @@ public static class SwitchLayout
 
     private static PressPlan? Wide(PressCard card, bool able, bool refused, double end, double width, double height, PressMeasures m)
     {
-        var half = width >= CardForms.Wide && card.Facts.Rows.Count > 0 ? CardForms.Halves(width, height).Left.Width : width;
+        var half = width >= CardForms.Wide && card.Facts.Rows.Count > 0 ? CardForms.Halves(width, height, m.Bare).Left.Width : width;
         if (PressLayout.Lined(card.Names, null, card.Facts, half, width, m, end: end, endHeight: Height) is not { } line)
         {
             return null;

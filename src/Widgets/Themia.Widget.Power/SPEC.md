@@ -35,6 +35,6 @@ from the host's table, the kind's name and its Action line). Tests: `Tests/Power
   row has room.
 - **[S-21064]** **Armed** the name is "Click again to shut down" where it fits, "Click again" on a tile with "to shut down" under it (a language
   without that phrase: the action's name), "Again?" where neither fits; the consequence stays under a line.
-- **[S-21066]** A failure is its title and its reason apart (`PowerActionRules.FailureTitle`, `FailureReason`), each a sentence of its own.
+- **[S-21066]** A failure is its title and its reason apart (`PowerActionRules.FailureTitle`, `FailureReason`), each a sentence of its own; a tile says the reason in a few words (`ShortReason`).
 
 Needs a manual pass: each action itself on a real desktop (never in a render or a test, [S-1251]).

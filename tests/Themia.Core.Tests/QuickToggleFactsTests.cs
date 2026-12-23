@@ -75,6 +75,7 @@ public sealed class QuickToggleFactsTests
         var facts = On(QuickToggle.Bluetooth, feeds: new ToggleFeeds(Bluetooth: devices));
 
         Assert.Equal(("4 connected", "4 connected, lowest 18%"), (facts.Short, facts.Long));
+        Assert.True(facts.RowsSay);
         Assert.Equal([("Pen", 0.18, ColourRole.Caution), ("Mouse", 0.2, ColourRole.Accent), ("Headphones", 0.8, ColourRole.Accent)], facts.Rows.Select(r => (r.Name, r.Share!.Value, r.BarRole)));
 
         Assert.Equal("Not connected", On(QuickToggle.Bluetooth, feeds: new ToggleFeeds(Bluetooth: new(BluetoothStatus.Ok, []))).Short);

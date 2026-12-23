@@ -7,7 +7,8 @@ namespace Themia.Core.Widgets;
 /// rows for a larger card. Empty texts are not drawn: a card says nothing rather than "On", "Off" or "--".
 /// </summary>
 /// <param name="Said">How many of the first rows the long fact says already: they stand only where the card shows the short one.</param>
-public sealed record CardFacts(string Short, string Long, IReadOnlyList<FactRow> Rows, int Said = 0)
+/// <param name="RowsSay">The first row says what the long fact adds to the short one: over a row the line says the short one.</param>
+public sealed record CardFacts(string Short, string Long, IReadOnlyList<FactRow> Rows, int Said = 0, bool RowsSay = false)
 {
     /// <summary>Nothing to say: the name stands alone.</summary>
     public static CardFacts None { get; } = new(string.Empty, string.Empty, []);

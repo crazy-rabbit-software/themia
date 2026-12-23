@@ -35,7 +35,7 @@ namespace Themia.App.Widgets;
 /// inert until the card says this is a real widget on the desktop ([S-1251]).
 /// </para>
 /// </summary>
-public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetCorners, IWidgetInset, IWidgetGroundAware
+public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
 {
     /// <summary>[S-20055] The card's drawing reaches every edge itself and leaves its inset out on a transparent card (<see cref="ApplyGround"/>).</summary>
     public ContentInset Inset => ContentInset.None;
@@ -180,9 +180,6 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
         Heard();
         Paint();
     }
-
-    /// <inheritdoc />
-    public void ApplyCorners(CornerRadius corners) => _face.Rounded(corners);
 
     /// <inheritdoc />
     public void ApplyGround(WidgetGround ground) => _face.Bare = ground == WidgetGround.Transparent;

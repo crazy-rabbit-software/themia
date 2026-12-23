@@ -228,7 +228,8 @@ public static class QuickToggleFacts
             {
                 Share = d.BatteryPercent.Value / 100.0,
                 BarRole = d.BatteryPercent < LowBattery ? ColourRole.Caution : ColourRole.Accent,
-            })]);
+            })],
+            RowsSay: true);
     }
 
     /// <summary>The charge left and the time it lasts; a PC without a battery says nothing.</summary>
