@@ -13628,7 +13628,8 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   the Tile block): `PressLayout` and `SwitchLayout` (pure) give a `PressPlan` for the card's box from the names, the facts and how wide
   each text is drawn; `PressFace` draws it. The glyph is 16 and the steps are the family's at every size: a larger card adds facts and never makes
   one larger, and what is left stays empty at the foot. A name is drawn whole or a shorter one is ([S-21047]); a long fact that does
-  not fit is the short one, else none. Tests `PressLayoutTests` walk every box from 20 to 800: whole DIPs, inside the card, nothing on another part,
+  not fit is the short one, else none. Under a tile's width (160) the short one alone, and a name that would take the fact's place
+  waits until both stand. Tests `PressLayoutTests` walk every box from 20 to 800: whole DIPs, inside the card, nothing on another part,
   never less said in a larger one. The card is one press and nothing on it an item, so its page has no lines for items (`WidgetTraits.HasItems` is gone
   from both kinds).
 - **[S-21051]** The forms, by the table the controls share ([S-21000]): **under 30 high** the button and the name in Caption, or the button alone,

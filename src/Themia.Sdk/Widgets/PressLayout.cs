@@ -96,21 +96,14 @@ public static class PressLayout
         var mark = card.Disc ? LowDisc : FamilyShape.Icon;
         var x = m.Inset + mark + FamilySpace.S2;
         var room = width - x - m.Inset;
-        if (m.First(PressStep.Body, room, card.Names.Name, card.Names.Tile, card.Names.Small) is not { } name)
+        var fact = card.Facts.Short;
+        var wide = fact.Length > 0 ? m.Width(fact, PressStep.Caption) : 0;
+        if (Named(card.Names, card.Names.Tile, wide, FamilySpace.S4, room, m) is not { } name)
         {
             return null;
         }
 
         var said = m.Width(name, PressStep.Body);
-        var fact = card.Facts.Short;
-        var wide = fact.Length > 0 ? m.Width(fact, PressStep.Caption) : 0;
-
-        // A name so much longer than the next one that it takes the fact's place waits until both stand: the narrower card says that one and the fact.
-        if (wide > 0 && said + FamilySpace.S4 + wide > room && card.Names.Tile is { } shorter && shorter != name
-            && m.Width(shorter, PressStep.Body) is var brief && brief + FamilySpace.S4 + wide <= said)
-        {
-            (name, said) = (shorter, brief);
-        }
 
         return new PressPlan
         {
@@ -120,6 +113,21 @@ public static class PressLayout
                 ? new PressText(fact, PressStep.Caption, new GraphBox(width - m.Inset - wide, Math.Floor((height - PressMeasures.Caption) / 2), wide, PressMeasures.Caption))
                 : null,
         };
+    }
+
+    /// <summary>
+    /// The name of a card of one line: the longest that fits <paramref name="room"/>. One so much longer than the next that it takes the
+    /// place of the fact (<paramref name="fact"/> wide, <paramref name="gap"/> after the name) waits until both stand: the narrower card says the next one and the fact.
+    /// </summary>
+    internal static string? Named(PressNames names, string? tile, double fact, double gap, double room, PressMeasures m)
+    {
+        if (m.First(PressStep.Body, room, names.Name, tile, names.Small) is not { } name)
+        {
+            return null;
+        }
+
+        var said = m.Width(name, PressStep.Body);
+        return fact > 0 && said + gap + fact > room ? m.First(PressStep.Body, said - gap - fact, tile, names.Small) ?? name : name;
     }
 
     /// <summary>A small card: the glyph over the name in the middle, the only centred form; the name on two lines where it fits no other way, or none.</summary>
@@ -210,7 +218,8 @@ public static class PressLayout
             return null;
         }
 
-        var fact = m.First(PressStep.Caption, room, facts.Long, facts.Short);
+        // Under a tile's width the short one alone, as the tile says that one: a higher card would say less.
+        var fact = m.First(PressStep.Caption, room, width < CardForms.Of(BlockReach.Tile.Under) ? null : facts.Long, facts.Short);
         var frame = TopLine.Of(half, mark, FamilySpace.S2, fact is not null, end, endHeight, m.Bare);
         return (
             frame,
