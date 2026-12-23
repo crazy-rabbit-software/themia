@@ -1,0 +1,272 @@
+using Themia.Core.Localization;
+using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Kit;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>[S-21180]..[S-21188] The weather group's one arrangement, walked box by box with a measure of its own (half an em a letter).</summary>
+public sealed class AnswerPlanTests
+{
+    private static double Measure(AnswerText text, TypeStep step) => text.Runs.Sum(r => r.Text.Length * r.On(step).FontSize * 0.52);
+
+    private static readonly AnswerSheet Full = new()
+    {
+        Dot = ["9°"],
+        Tag = [AnswerText.Figure("9", " °C")],
+        PairName = ["9°"],
+        PairValue = ["Rain at 11"],
+        PairKeepsName = true,
+        Stack = [AnswerLine.Strong("9°") with { Picture = true }, AnswerLine.Caption("Rain"), AnswerLine.Caption("11 AM")],
+        StackMore = [AnswerLine.Caption("Feels 8°"), AnswerLine.Caption("High 13°"), AnswerLine.Caption("Low 6°")],
+        Tile = [AnswerLine.Title("9 °C") with { Picture = true }, AnswerLine.Strong("Overcast"), AnswerLine.Caption("Rain 11 AM"), AnswerLine.Caption("Feels 8°")],
+        TileFoot = 16,
+        Answer = ["9 °C, overcast", "9°, overcast"],
+        Line = ["Rain from 11 AM, feels 8°", "Rain from 11 AM", "Feels 8°"],
+        Figure = AnswerText.Figure("13", " °C"),
+        FigureLine = "Low 6°",
+        Picture = true,
+        Graph = true,
+        Facts = columns => columns switch
+        {
+            1 => [[.. Rows(6)]],
+            2 => [[.. Rows(5)], [.. Rows(6)]],
+            _ => [[.. Rows(5)], [.. Rows(4)], [.. Rows(4)]],
+        },
+        FigureFacts = [new FactRow("Today", FactValue.Plain("13° 6°"))],
+    };
+
+    private static IEnumerable<FactRow> Rows(int count) => Enumerable.Range(1, count).Select(i => new FactRow("Fact " + i, FactValue.Plain("Value")));
+
+    /// <summary>How much a plan says: its pieces, each fact for itself.</summary>
+    private static int Said(AnswerPlan plan) => plan.Pieces.Sum(p => p.Part == AnswerPart.Facts ? p.Facts.Count : 1);
+
+    private static AnswerPlan Lay(double width, double height, AnswerSheet? sheet = null, bool bare = false)
+        => AnswerPlan.Lay(sheet ?? Full, new AnswerBox(width, height, AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? 30 : 0, bare), Measure);
+
+    [Theory]
+    [InlineData(20, 20, AnswerForm.Dot)]
+    [InlineData(20, 400, AnswerForm.Dot)]
+    [InlineData(40, 20, AnswerForm.Tag)]
+    [InlineData(80, 20, AnswerForm.Pair)]
+    [InlineData(300, 30, AnswerForm.Strip)]
+    [InlineData(60, 60, AnswerForm.Stack)]
+    [InlineData(100, 60, AnswerForm.TwoLines)]
+    [InlineData(110, 100, AnswerForm.Tile)]
+    [InlineData(300, 60, AnswerForm.Row)]
+    [InlineData(200, 100, AnswerForm.Block)]
+    [InlineData(160, 130, AnswerForm.Panel)]
+    [InlineData(159, 130, AnswerForm.Tile)]
+    [InlineData(800, 129, AnswerForm.Block)]
+    public void S21181_the_box_alone_chooses_the_form(double width, double height, AnswerForm form) => Assert.Equal(form, AnswerPlan.FormOf(width, height));
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void S21181_every_piece_stands_on_whole_DIPs_inside_the_card_and_over_no_other(bool bare, bool stale)
+    {
+        var sheet = stale ? Full with { Stale = "From 8:12 AM" } : Full;
+        for (var width = 20; width <= 800; width += 10)
+        {
+            for (var height = 20; height <= 800; height += 10)
+            {
+                var plan = Lay(width, height, sheet, bare);
+                var body = height - (plan.Form == AnswerForm.Panel ? 30 : 0);
+                foreach (var piece in plan.Pieces)
+                {
+                    var at = $"{width}x{height} {piece.Part} '{piece.Text}' {piece.X},{piece.Y} {piece.Width}x{piece.Height}";
+                    Assert.True(piece.X == Math.Round(piece.X) && piece.Y == Math.Round(piece.Y), at);
+                    Assert.True(piece.X >= 0 && piece.Y >= 0 && piece.Right <= width && piece.Bottom <= body, at);
+                }
+
+                for (var i = 0; i < plan.Pieces.Count; i++)
+                {
+                    foreach (var other in plan.Pieces.Skip(i + 1))
+                    {
+                        var piece = plan.Pieces[i];
+                        var apart = piece.Right <= other.X || other.Right <= piece.X || piece.Bottom <= other.Y + 4 || other.Bottom <= piece.Y + 4;
+                        Assert.True(apart, $"{width}x{height}: {piece.Part} '{piece.Text}' over {other.Part} '{other.Text}'");
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21181_a_larger_box_of_a_form_never_says_less()
+    {
+        for (var width = 20; width <= 800; width += 10)
+        {
+            for (var height = 20; height <= 790; height += 10)
+            {
+                var plan = Lay(width, height);
+                var taller = Lay(width, height + 10);
+                if (plan.Form == taller.Form)
+                {
+                    Assert.True(Said(taller) >= Said(plan), $"{width}x{height}: {Said(plan)} said, {Said(taller)} at {height + 10}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21182_the_longest_wording_at_Title_then_the_longest_at_Strong_then_the_last_resort()
+    {
+        var sheet = new AnswerSheet { Answer = ["Air is unhealthy until Friday", "Air is unhealthy"], AnswerElse = ["Unhealthy"], Line = ["Then fair"] };
+
+        (string? Words, double Size) At(double width)
+        {
+            var piece = AnswerPlan.Lay(sheet, new AnswerBox(width, 130, 30), Measure).Pieces.First(p => p.Part == AnswerPart.Text);
+            return (piece.Text!.Words, piece.Step.FontSize);
+        }
+
+        Assert.Equal(("Air is unhealthy until Friday", 20), At(400));
+        Assert.Equal(("Air is unhealthy", 20), At(220));
+
+        var narrow = sheet with { Answer = ["Unhealthy for sensitive groups until Friday", "Unhealthy for sensitive groups"] };
+        AnswerPiece Said(AnswerSheet of, double width) => AnswerPlan.Lay(of, new AnswerBox(width, 130, 30), Measure).Pieces.First(p => p.Part == AnswerPart.Text);
+
+        // 30 letters are 312 at Title and 219 at Strong: the full sentence at Strong stands before the bare word at Title.
+        Assert.Equal(("Unhealthy for sensitive groups", 14), (Said(narrow, 250).Text!.Words, Said(narrow, 250).Step.FontSize));
+        Assert.Equal(("Unhealthy", 20), (Said(narrow, 200).Text!.Words, Said(narrow, 200).Step.FontSize));
+        Assert.Equal(("Unhealthy for sensitive groups", 12), (Said(narrow with { AnswerElse = [] }, 214).Text!.Words, Said(narrow with { AnswerElse = [] }, 214).Step.FontSize));
+    }
+
+    [Fact]
+    public void S21182_the_last_resort_stands_in_the_strip_the_row_and_a_small_forms_line()
+    {
+        var sheet = new AnswerSheet
+        {
+            Answer = ["Unhealthy for sensitive groups"],
+            AnswerElse = ["Sensitive"],
+            Line = ["Then fair"],
+            Stack = [AnswerLine.Strong("Unhealthy") with { Else = ["72"] }],
+        };
+
+        Assert.Contains(Lay(180, 30, sheet).Pieces, p => p.Text?.Words == "Sensitive");
+        Assert.Contains(Lay(180, 60, sheet).Pieces, p => p.Text?.Words == "Sensitive");
+        Assert.Equal("72", Lay(60, 60, sheet).Pieces[0].Text!.Words);
+        Assert.Equal("Unhealthy", Lay(90, 60, sheet).Pieces[0].Text!.Words);
+    }
+
+    [Fact]
+    public void S21182_the_figure_goes_before_the_sentence_is_let_go()
+    {
+        var sheet = Full with { Picture = false, Answer = ["Unhealthy for sensitive groups"], FigureLine = null };
+        Assert.Contains(Lay(400, 300, sheet).Pieces, p => p.Text == Full.Figure);
+        var narrow = Lay(260, 300, sheet);
+        Assert.DoesNotContain(narrow.Pieces, p => p.Text == Full.Figure);
+        Assert.Equal("Unhealthy for sensitive groups", narrow.Pieces[0].Text!.Words);
+    }
+
+    [Fact]
+    public void S21185_rows_stand_between_the_answer_and_the_graph_and_leave_it_its_least()
+    {
+        for (var height = 130; height <= 800; height += 10)
+        {
+            var plan = Lay(300, height);
+            var graph = Assert.Single(plan.Pieces, p => p.Part == AnswerPart.Graph);
+            var rows = plan.Pieces.SingleOrDefault(p => p.Part == AnswerPart.Facts);
+            Assert.Equal(Math.Clamp((height - 86 - 74) / 30, 0, 6), rows?.Facts.Count ?? 0);
+            Assert.True(graph.Height is >= 44 and <= AnswerPlan.GraphMost && (rows is null || graph.Height >= AnswerPlan.GraphLeast), $"{height}: {graph.Height}");
+            Assert.Equal((0, 300, height - 30), (graph.X, graph.Width, graph.Bottom));
+            Assert.True(rows is null || (rows.Y == 56 && rows.Bottom <= graph.Y && rows.X == 0 && rows.Right == 300 && rows.Height == rows.Facts.Count * CardForms.Row));
+        }
+    }
+
+    [Theory]
+    [InlineData(559, 1)]
+    [InlineData(560, 2)]
+    [InlineData(759, 2)]
+    [InlineData(760, 3)]
+    public void S21185_facts_stand_in_columns_that_end_on_the_inset(double width, int columns)
+    {
+        // The shared rows keep their own 12 at each side, so on a card the columns meet; on none 24 stand between them.
+        foreach (var bare in new[] { false, true })
+        {
+            var facts = Lay(width, 400, bare: bare).Pieces.Where(p => p.Part == AnswerPart.Facts).ToList();
+            Assert.Equal(columns, facts.Count);
+            Assert.Equal((0, width), (facts[0].X, facts[^1].Right));
+            for (var i = 1; i < facts.Count; i++)
+            {
+                Assert.Equal(bare ? 24 : 0, facts[i].X - facts[i - 1].Right);
+            }
+        }
+    }
+
+    [Fact]
+    public void S21185_a_panel_too_narrow_for_the_figure_has_it_as_its_first_row()
+    {
+        Assert.Equal("Today", Lay(200, 300).Pieces.First(p => p.Part == AnswerPart.Facts).Facts[0].Name);
+        Assert.Equal("Fact 1", Lay(300, 300).Pieces.First(p => p.Part == AnswerPart.Facts).Facts[0].Name);
+    }
+
+    [Fact]
+    public void S21186_an_old_reading_is_marked_once_where_no_bar_says_it()
+    {
+        var old = Full with { Stale = "From 8:12 AM" };
+        int Marks(double width, double height) => Lay(width, height, old).Pieces.Count(p => p.Part == AnswerPart.Stale);
+
+        Assert.Equal(0, Marks(300, 200));
+        Assert.Equal(1, Marks(200, 100));
+        Assert.Equal(1, Marks(110, 100));
+        Assert.Equal(1, Marks(300, 60));
+        Assert.Equal(0, Marks(60, 60));
+        Assert.Equal(0, Marks(300, 30));
+
+        var row = Lay(300, 60, old).Pieces;
+        Assert.Contains(row, p => p.Text?.Words == "From 8:12 AM");
+        Assert.DoesNotContain(row, p => p.Text == Full.Figure);
+        Assert.DoesNotContain(Lay(110, 100, old).Pieces, p => p.Part == AnswerPart.Picture);
+
+        var hidden = AnswerPlan.Lay(old, new AnswerBox(300, 200), Measure);
+        Assert.Single(hidden.Pieces, p => p.Part == AnswerPart.Stale);
+    }
+
+    [Fact]
+    public void S21187_nothing_held_says_two_dashes_and_why_and_nothing_else()
+    {
+        var nothing = AnswerSheet.Nothing("Loading");
+        for (var width = 20; width <= 800; width += 20)
+        {
+            for (var height = 20; height <= 800; height += 20)
+            {
+                var plan = Lay(width, height, nothing);
+                Assert.Contains(plan.Pieces, p => p.Text?.Words == "--");
+                Assert.All(plan.Pieces, p => Assert.True(p.Part == AnswerPart.Text && p.Text!.Words is "--" or "Loading"));
+            }
+        }
+    }
+
+    [Fact]
+    public void S21183_labels_keep_the_inset_and_one_too_near_is_left_out()
+    {
+        AnswerLabel[] labels = [new(0, "Now", Now: true), new(40, "11 AM"), new(150, "Noon"), new(300, "Sunset", AnswerAnchor.End, Held: true)];
+        var laid = AnswerAxis.Lay(labels, 300, Measure);
+        Assert.Equal(["Now", "Noon", "Sunset"], laid.Select(l => l.Label.Text));
+        Assert.Equal((12, 288), (laid[0].Left, laid[^1].Right));
+        for (var i = 1; i < laid.Count; i++)
+        {
+            Assert.True(laid[i].Left - laid[i - 1].Right >= AnswerAxis.Gap);
+        }
+
+        Assert.Equal(21, AnswerAxis.Band);
+    }
+
+    [Fact]
+    public void S21180_a_part_is_marked_where_the_language_put_it()
+    {
+        var text = AnswerText.Marked("Gefühlt 8°, Regen ab 11:00", "Regen ab 11:00");
+        Assert.Equal("Gefühlt 8°, Regen ab 11:00", text.Words);
+        Assert.Equal([null, ColourRole.TextPrimary], text.Runs.Select(r => r.Role));
+        Assert.Equal("Dry", AnswerText.Marked("Dry", "Rain").Words);
+        Assert.Equal(AnswerText.Figure("2.6", " mm"), AnswerText.Figure("2.6", " mm"));
+    }
+
+    [Fact]
+    public void S21186_an_old_reading_names_its_time_by_the_language()
+        => Assert.StartsWith("From 8:12", AnswerSay.From(Locale.En, new TimeOnly(8, 12)), StringComparison.Ordinal);
+}
