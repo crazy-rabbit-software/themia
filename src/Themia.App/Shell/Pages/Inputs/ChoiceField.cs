@@ -100,5 +100,5 @@ internal static class ChoiceField
     }
 
     /// <summary>[S-20120] An option's sides: its dot in the icon column on the page, where its level's words start in what a row opened.</summary>
-    public static Thickness OptionMargin(PageRow row) => new(row.Level > 0 ? P.WordsAt(row.Level) : P.IconAt, 0, P.EndInset, 0);
+    public static Thickness OptionMargin(PageRow row) => new(row.Inside ? P.WordsAt(row.Level) : P.IconAt, 0, P.EndInset, 0);
 }

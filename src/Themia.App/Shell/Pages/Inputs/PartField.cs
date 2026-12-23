@@ -24,7 +24,7 @@ internal static class PartField
         var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space1 };
         foreach (var tool in row.Tools ?? [])
         {
-            tools.Children.Add(ToolButton(page, row, tool, inside: row.Level > 0));
+            tools.Children.Add(ToolButton(page, row, tool, inside: row.Inside));
         }
 
         var item = new ContentControl
@@ -55,7 +55,7 @@ internal static class PartField
 
             if (row.Tools?.FirstOrDefault(t => t.Shortcut == e.Key && !t.Disabled) is { } keyed)
             {
-                page.UseTool(row, keyed, inside: row.Level > 0);
+                page.UseTool(row, keyed, inside: row.Inside);
                 e.Handled = true;
             }
         };

@@ -262,7 +262,7 @@ internal sealed partial class PageView
         var part = asked.Question is { } question
             ? AskField.Question(key, question, () => Answer(key, question), () => CloseAsk())
             : AskField.Line(key, asked.Edit!, row.Text, _typed.GetValueOrDefault(key + "#ask"), typed => _typed[key + "#ask"] = typed, typed => Give(key, asked.Edit!, typed), () => CloseAsk());
-        var section = Opened(Within(part, row.Level + 1), inside: row.Level > 0);
+        var section = Opened(Within(part, row.Level + 1), inside: row.Inside);
         section.Tag = asked.Key + "#ask";
         return section;
     }

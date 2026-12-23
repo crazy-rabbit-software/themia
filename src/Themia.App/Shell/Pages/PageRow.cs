@@ -49,6 +49,9 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// </summary>
     public int Level { get; init; }
 
+    /// <summary>[S-2303] It stands in what a card opened, not on the page, given as it is drawn.</summary>
+    public bool Inside { get; init; }
+
     /// <summary>A toggle's state.</summary>
     public bool On { get; init; }
 

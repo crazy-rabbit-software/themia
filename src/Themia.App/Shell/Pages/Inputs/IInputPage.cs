@@ -20,7 +20,7 @@ internal interface IInputPage
     /// <summary>[S-2361] The same rows drawn again after the event that asked, then <paramref name="after"/>.</summary>
     void Redraw(Action? after = null);
 
-    /// <summary>A row that goes with an input, drawn at <paramref name="level"/>.</summary>
+    /// <summary>A row that goes with an input, drawn at <paramref name="level"/> in the card the input opened in.</summary>
     FrameworkElement RowOf(PageRow row, int level, bool first);
 
     /// <summary>[S-3549] A row's icon button used: it does its thing, or asks first in its card.</summary>
