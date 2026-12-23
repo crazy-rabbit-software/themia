@@ -8928,7 +8928,8 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
   the week's column head and the narrow week's head (its marks publish only), the year's day (a plain
   number the row's, a square without events the chip's hover fill; today's disc and a square in its event's
   colour keep their face and publish only), the day view whole (its one day, as a card that is the match,
-  [S-11903]), and the agenda's day heading (its event rows are their events, [S-3623], never their day, [S-11965]).
+  [S-11903]), and the agenda's day heading (its event rows are their events, [S-3623], never their day, [S-11965]; a click on
+  it does nothing, so its own pointer publishes the day and leaves it unlit, WR-92: it lights only while another widget points at its day).
   A day redrawn under the pointer lets its hover go.
 - **[S-11924]** `weatherForecast` publishes and lights a day's row, column, cell or (curve) column marker
   behind the line (`screenTime`'s days no longer: they are the one chart, which has no pointed day, 2026-12-11);

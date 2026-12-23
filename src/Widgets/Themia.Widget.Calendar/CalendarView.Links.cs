@@ -153,21 +153,30 @@ internal sealed partial class CalendarView
     private void PublishDay(FrameworkElement element, DateOnly day)
     {
         var link = new DateLink(day);
-        element.PointerEntered += (_, _) => _days.Point(link);
-        element.PointerExited += (_, _) =>
+        void Left()
         {
             if (link.Equals(_days.Pointed))
             {
                 _days.Point(null);
             }
-        };
+        }
+
+        element.PointerEntered += (_, _) => _days.Point(link);
+        element.PointerExited += (_, _) => Left();
+        element.PointerCanceled += (_, _) => Left();
+        element.PointerCaptureLost += (_, _) => Left();
     }
 
-    /// <summary>[S-11923] An agenda heading for its day; forgotten when the kit's list draws its rows again.</summary>
+    /// <summary>
+    /// [S-11923] An agenda heading for its day; forgotten when the kit's list draws its rows again. A click on it does nothing,
+    /// so it never lights under its own pointer (WR-92): it only publishes its day, and lights while that day is pointed at
+    /// in another widget.
+    /// </summary>
     private void LinkRowDay(FrameworkElement element, DateOnly day)
     {
         _rowDays.Add(element);
-        LinkDay(element, day);
+        _days.Row(element, new DateLink(day), publishes: false);
+        PublishDay(element, day);
     }
 
     /// <summary>The kit's list draws its rows again: the old rows' days are forgotten.</summary>
