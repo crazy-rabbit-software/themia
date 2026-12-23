@@ -438,7 +438,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
             tabTitle = tab.Title;
             var strip = PageTabButton.Strip(model.Tabs.Select(t => (t.Key, t.Title)), tab.Key, key =>
             {
-                _nav.ChooseTab(key);
+                _nav.ChooseTab(Nav(_model!), key);
                 _question = null;
                 Redraw();
             });
@@ -824,6 +824,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
         {
             static NavRow Of(PageRow row) => new(row.Key, row.Kind, [.. (row.Rows ?? []).Select(Of)])
             {
+                StartsOpen = row.StartsOpen,
                 Tools = row.Tools is { Count: > 0 } tools ? [.. tools.Select(t => t.Key)] : [],
             };
 
@@ -877,7 +878,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
     /// <summary>[S-2345] A render's click on the tab keyed <paramref name="key"/>.</summary>
     internal void DebugTab(string key)
     {
-        _nav.ChooseTab(key);
+        _nav.ChooseTab(Nav(_model ??= _build()), key);
         _question = null;
         Redraw();
     }

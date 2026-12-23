@@ -126,14 +126,6 @@ public sealed class VersionNotesTests
         Assert.Null(entries[0].DateText);
         Assert.Equal("1.0.1", entries[1].Name);
         Assert.Equal(LocaleFormat.Date(new DateOnly(2026, 12, 7), DateStyle.Long), entries[1].DateText);
-        Assert.Equal(4, Enum.GetValues<VersionNoteKind>().Select(k => new VersionNoteGroup(k, ["A."]).Heading).Distinct().Count());
-    }
-
-    [Fact]
-    public void S20205_the_zero_versions_are_the_earlier_app()
-    {
-        Assert.Contains(VersionNotes.All, e => e.IsEarlierApp);
-        Assert.All(VersionNotes.All, e => Assert.Equal(e.Number is { Major: 0 }, e.IsEarlierApp));
     }
 
     [Fact]

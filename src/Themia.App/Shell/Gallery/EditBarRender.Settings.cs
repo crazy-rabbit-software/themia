@@ -52,6 +52,7 @@ internal static partial class EditBarRender
 
             // [S-20314] A version before this one opened in its card.
             ("general-versions-open", SettingsMenu.Keys.Versions + "/0.15.1"),
+            ("general-versions-more", SettingsMenu.Keys.Versions + "/1.0.0/more"),
 
             // [S-3534] A deep link to the temperature unit's row: lit, its picker open, scrolled only as far as it takes ([S-2347]).
             ("general-temperature", SettingsMenu.Keys.Temperature),

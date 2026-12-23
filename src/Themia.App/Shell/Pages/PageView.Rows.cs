@@ -2,6 +2,7 @@ using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
@@ -128,6 +129,11 @@ internal sealed partial class PageView
             return Lay(row, End(row.Value, null, row.Disabled), row.Caption);
         }
 
+        if (row.Bullet)
+        {
+            return Point(row, first);
+        }
+
         var words = first ? Fluent.Text(FamilyType.Body, row.Danger ? "SystemFillColorCriticalBrush" : "TextFillColorSecondaryBrush") : CaptionText(row.Text, row.Danger);
         words.Text = row.Text;
         words.TextWrapping = TextWrapping.Wrap;
@@ -146,6 +152,26 @@ internal sealed partial class PageView
         panel.Children.Add(words);
         words.MaxWidth = P.WordsRoom(row.Level);
         return panel;
+    }
+
+    /// <summary>[S-20683] A point of a list: a bullet, then its words, a long one going on under them.</summary>
+    private static Grid Point(PageRow row, bool first)
+    {
+        var bullet = Fluent.Text(FamilyType.Body);
+        bullet.Text = "\u2022";
+        AutomationProperties.SetAccessibilityView(bullet, AccessibilityView.Raw);
+        var words = Fluent.Text(FamilyType.Body);
+        words.Text = row.Text;
+        words.TextWrapping = TextWrapping.Wrap;
+        words.IsTextSelectionEnabled = true;
+        Grid.SetColumn(words, 1);
+        return new Grid
+        {
+            ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition() },
+            ColumnSpacing = Fluent.Space2,
+            Padding = new Thickness(P.WordsAt(row.Level), first ? Fluent.Space3 : 0, P.EndInset, Fluent.Space2),
+            Children = { bullet, words },
+        };
     }
 
     /// <summary>A heading over the rows of its card (a group of a sub-page).</summary>

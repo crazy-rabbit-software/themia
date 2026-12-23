@@ -2588,8 +2588,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   digits, one decimal mark of either kind, a minus; "42 %" is 0.42 of a fraction, "1.5 s" 1500 ms), then
   held to the range and the grain (`MenuSlider.Snap`); nothing that reads as a number restores the box.
 - **[S-2310]** **Things** (Karpo's `OptionThing`, `karpo-app` `Karpo.Core/BarLooks.cs`, docs/widgets.md §585, §638):
-  one of the user's own (a view, a display, an account) and, on the Versions tab, a version before
-  this one ([S-20314]) is a card that opens in place on its section (`SettingsSubmenu.Card`), never a
+  one of the user's own (a view, a display, an account) and, on the Versions tab, a version
+  ([S-20314]) is a card that opens in place on its section (`SettingsSubmenu.Card`), never a
   section of its own: its head the icon, the name, a caption under it (`Caption`: where a view is shown, a
   display's resolution), what it holds at its end in Caption, open as shut ([S-20467]),
   its icon buttons (`Tools`: a view's Duplicate and Delete, an account's Sign out; their keys work while the head
@@ -2789,7 +2789,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   displays; `-add*`, the add page, [S-11712]; `-placing`), every page's flyout hung from its entry over a busy
   stand-in wallpaper, opened at a row as a deep link opens it, its picker open (`page-<theme>-general`,
   `-general-end`, `-general-motion`, `-general-language`, `-general-language-find`, `-general-advice`,
-  `-general-temperature`, `-general-formats-own`, `-general-versions`, `-general-versions-open`, `-general-pro-*`, `-general-backup*`,
+  `-general-temperature`, `-general-formats-own`, `-general-versions`, `-general-versions-open`, `-general-versions-more`, `-general-pro-*`, `-general-backup*`,
   `-general-about`, `-general-uninstall-*`; `-appearance`, `-appearance-style`, `-theme`, `-accent`,
   `-background`, `-border`, `-font`, `-replace`; `-accounts`, `-accounts-account`, `-accounts-add`,
   `-accounts-imap*`, `-accounts-caldav`; `-views`, `-views-icon`, `-colour`, `-rename`, `-delete`,
@@ -11871,20 +11871,25 @@ tab that shows them is the General page's ([S-20314]).
 - **[S-20203]** **This version**: a build whose file has unreleased notes holds those changes, so Unreleased is its own
   entry, whatever its number; otherwise it is the entry of its number, or none. The commit behind the number (`1.0.1+…`)
   does not decide it: the .NET SDK writes one into a release's build too.
-- **[S-20204]** The words around the notes (the kinds, "This version", "Unreleased", "The earlier Themia app") are `Str`
+- **[S-20204]** The words around the notes ("This version", "Unreleased") are `Str`
   keys `versions.*`, the dates `LocaleFormat`'s long ones. The notes are English in every language: a translation would be
   a file of the same shape beside it (`CHANGELOG.<code>.md`), embedded with it and chosen in `VersionNotes.Load`.
-- **[S-20205]** The 0.x versions are the earlier (Tauri) app's, as it told them itself (`src/changelog.ts` on `main`; 0.15.0,
-  0.15.1, 0.4.0 and 0.4.1 from their GitHub releases); `VersionEntry.IsEarlierApp` tells them apart.
+- **[S-20205]** The 0.x versions are the Tauri app's, as it told them itself (`src/changelog.ts` on `main`; 0.15.0,
+  0.15.1, 0.4.0 and 0.4.1 from their GitHub releases). Nothing on the page says so (owner, 2026-12-23, WR-165: "it should not be called the earlier
+  themia app, the versions say it already"): they stand in the one list by their numbers.
 - **[S-20206]** The version `Package.appxmanifest` names ([S-1060]) has an entry, or the tests fail.
 - **[S-20207]** A release ([S-1081]) has nothing left under Unreleased: the pipeline's tests fail on its tag otherwise. A
   trial tag may.
-- **[S-20314]** **The Versions tab** of the General page ([S-20310]; `SettingsMenu.Versions.cs`): what is not released yet first, a
-  section standing open under "Unreleased"; then the version of the build's number, open too, headed by its number, "This
-  version" and its date (here a snapshot is not marked by its Unreleased entry, [S-20203], but by its number); then every
-  other version, newest first, a closed card with its date at its end that opens in place (`versions/<number>`), the 0.x ones
-  under the heading "The earlier Themia app". An entry is its sentence, then its notes as plain lines under the heading of
-  their kind. The tab explains nothing.
+- **[S-20314]** **The Versions tab** of the General page ([S-20310]; `SettingsMenu.Versions.cs`; owner, 2026-12-23, WR-164: "all
+  versions should be expandable / collapsable, even the current one"): one list of cards, newest first, what is not released yet
+  before them all, each named by its number with its date at its end ("This version · " before it on the build's own number; a
+  snapshot is not marked by its Unreleased entry, [S-20203], but by its number), each opening and closing in place
+  (`versions/<number>`). The tab explains nothing.
+- **[S-20683]** **A version is a short list of points** (WR-164: "way shorter", "just be a list of bullet points with the newest
+  updates"): its sentence and its notes, each a bullet, in the changelog's order, no kind named and no paragraph; the first
+  eight (`SettingsMenu.VersionPoints`), then "and 23 more", which unfolds the rest where it stands. Not the owner's words but
+  this rule's reading of them: the newest version is the one open as the tab opens (`StartsOpen`), and the cap. What
+  matters most of a version is written first in `CHANGELOG.md`: nothing in the file marks a highlight.
 
 ## Multi-select and the placement session (MULTISELECT-PLACEMENT)
 

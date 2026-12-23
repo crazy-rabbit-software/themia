@@ -4,8 +4,9 @@ using Themia.Core.Versions;
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-20314] Versions, a tab of the General page (owner, 2026-12-22, WR-131: "there should also be a versions tab which has
-/// all the version notes and changelog"): every version of <see cref="VersionNotes"/>, newest first.
+/// [S-20314] [S-20683] Versions, a tab of the General page (owner, 2026-12-23, WR-164: "all versions should be expandable /
+/// collapsable, even the current one, it should just be a list of bullet points with the newest updates"): every version of
+/// <see cref="VersionNotes"/>, newest first.
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -16,59 +17,47 @@ public static partial class SettingsMenu
         return new SettingsSubmenu(Keys.Versions, Str.SettingsPages_General_Versions.Text(), null, VersionLines(VersionNotes.All, host.About.Version));
     }
 
+    /// <summary>[S-20683] How many of a version's points its card shows before the rest folds away.</summary>
+    public const int VersionPoints = 8;
+
     /// <summary>
-    /// [S-20314] What is not released yet, a section standing open under its name; then <paramref name="build"/>'s own
-    /// version, open too, marked "This version"; then every other version a closed card that opens in place, the 0.x ones
-    /// under "The earlier Themia app".
+    /// [S-20314] Every version a card that opens in place, newest first, what is not released yet before them; the first is open
+    /// as the tab opens. The one of <paramref name="build"/>'s number says "This version" before its date.
     /// </summary>
     public static IReadOnlyList<SettingsLine> VersionLines(IReadOnlyList<VersionEntry> entries, string build)
     {
         ArgumentNullException.ThrowIfNull(entries);
 
         // [S-20203] says Unreleased is a snapshot's own entry; here it stands under its own name, so the number's is the one marked.
-        var released = entries.Where(e => !e.IsUnreleased).ToList();
-        var own = VersionNotes.CurrentOf(released, build);
-        var lines = new List<SettingsLine>();
-        foreach (var open in entries.Where(e => e.IsUnreleased || e == own))
+        var own = VersionNotes.CurrentOf([.. entries.Where(e => !e.IsUnreleased)], build);
+        return [.. entries.Select((entry, i) =>
         {
-            string?[] said = [open.Name, open == own ? Str.Versions_ThisVersion.Text() : null, open.DateText];
-            lines.Add(new SettingsSubmenu(VersionKey(open), string.Join(" · ", said.OfType<string>()), null, NoteLines(open)));
-        }
-
-        var earlier = false;
-        foreach (var entry in released.Where(e => e != own))
-        {
-            if (entry.IsEarlierApp && !earlier)
+            string?[] said = [entry == own ? Str.Versions_ThisVersion.Text() : null, entry.DateText];
+            return new SettingsSubmenu(VersionKey(entry), entry.Name, null, Points(entry))
             {
-                earlier = true;
-                lines.Add(new SettingsHeading(Keys.Versions + "/earlier", Str.Versions_EarlierApp.Text()));
-            }
-
-            lines.Add(new SettingsSubmenu(VersionKey(entry), entry.Name, null, NoteLines(entry)) { Card = true, Value = entry.DateText });
-        }
-
-        return lines;
+                Card = true,
+                Inline = true,
+                StartsOpen = i == 0,
+                Value = said.Any(s => s is not null) ? string.Join(" · ", said.OfType<string>()) : null,
+            };
+        })];
     }
 
     private static string VersionKey(VersionEntry entry) => Keys.Versions + "/" + entry.Id;
 
-    /// <summary>[S-20314] A version's sentence, then its notes under the heading of their kind, each a line of plain words.</summary>
-    private static List<SettingsLine> NoteLines(VersionEntry entry)
+    /// <summary>
+    /// [S-20683] A version as bullet points and nothing else: its sentence, then its notes in the changelog's order of kinds, no
+    /// kind named; past <see cref="VersionPoints"/> of them "and 23 more", which unfolds the rest where it stands.
+    /// </summary>
+    private static List<SettingsLine> Points(VersionEntry entry)
     {
         var key = VersionKey(entry);
-        var lines = new List<SettingsLine>();
-        if (entry.Title is { } title)
-        {
-            lines.Add(new SettingsNote(key + "/title", title));
-        }
-
-        foreach (var group in entry.Groups)
-        {
-            var at = key + "/" + group.Kind.ToString().ToLowerInvariant();
-            lines.Add(new SettingsHeading(at, group.Heading));
-            lines.AddRange(group.Notes.Select((note, i) => new SettingsNote(at + "/" + i, note)));
-        }
-
-        return lines;
+        string?[] title = [entry.Title];
+        var points = title.OfType<string>().Concat(entry.Groups.SelectMany(g => g.Notes))
+            .Select((text, i) => (SettingsLine)new SettingsNote(key + "/" + i, text) { Bullet = true })
+            .ToList();
+        return points.Count <= VersionPoints
+            ? points
+            : [.. points.Take(VersionPoints), new SettingsSubmenu(key + "/more", Str.Shell_About_AndMore.Plural(points.Count - VersionPoints), null, points[VersionPoints..]) { Inline = true }];
     }
 }

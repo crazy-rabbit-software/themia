@@ -16,41 +16,48 @@ public sealed partial class SettingsMenuTests
     private static readonly VersionEntry Earliest = new(new Version(0, 1, 0), new DateOnly(2026, 4, 5), "The oldest.", []);
 
     [Fact]
-    public void S20314_what_is_unreleased_and_this_version_stand_open_every_other_is_a_closed_card()
+    public void S20314_every_version_is_a_card_newest_first_and_only_the_first_starts_open()
     {
         var lines = SettingsMenu.VersionLines([Next, Third, Second, First, Earlier, Earliest], "1.0.1+4c8da2a2d");
 
-        Assert.Equal(
-            ["versions/unreleased", "versions/1.0.1", "versions/1.1.0", "versions/1.0.0", "versions/earlier", "versions/0.15.1", "versions/0.1.0"],
-            lines.Select(l => l.Key));
-        var sections = SettingsPages.Sectioned(lines, null, SettingsMenu.Keys.Versions);
-        Assert.Equal(
-            ["Unreleased", "1.0.1 · This version · " + Second.DateText, null, "The earlier Themia app"],
-            sections.Select(s => s.Heading));
-        Assert.All(sections[2].Lines.Concat(sections[3].Lines), l => Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(l)));
-        Assert.Equal(("1.0.0", First.DateText), sections[2].Lines.OfType<SettingsSubmenu>().Where(s => s.Text == "1.0.0").Select(s => (s.Text, s.Value)).Single());
+        var cards = lines.Cast<SettingsSubmenu>().ToList();
+        Assert.Equal(["Unreleased", "1.1.0", "1.0.1", "1.0.0", "0.15.1", "0.1.0"], cards.Select(c => c.Text));
+        Assert.All(cards, c => Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(c)));
+        Assert.Equal([true, false, false, false, false, false], cards.Select(c => c.StartsOpen));
+        Assert.Equal([null, Third.DateText, "This version · " + Second.DateText, First.DateText, Earlier.DateText, Earliest.DateText], cards.Select(c => c.Value));
+
+        // One list: no version stands under a heading of its own.
+        Assert.Null(Assert.Single(SettingsPages.Sectioned(lines, null, SettingsMenu.Keys.Versions)).Heading);
     }
 
     [Fact]
-    public void S20314_an_entry_is_its_sentence_then_its_notes_under_their_kinds()
+    public void S20683_a_version_is_its_points_and_nothing_else()
     {
-        var lines = SettingsMenu.VersionLines([Next, Second], "1.0.1");
+        var lines = SettingsMenu.VersionLines([Next, Second], "1.0.1").Cast<SettingsSubmenu>().ToList();
 
-        var next = Assert.IsType<SettingsSubmenu>(lines[0]);
-        Assert.Equal(
-            ["versions/unreleased/added", "versions/unreleased/added/0", "versions/unreleased/fixed", "versions/unreleased/fixed/0", "versions/unreleased/fixed/1"],
-            next.Lines.Select(l => l.Key));
-        Assert.Equal([Str.Versions_Added.Text(), Str.Versions_Fixed.Text()], next.Lines.OfType<SettingsHeading>().Select(h => h.Text));
-        Assert.Equal(["A new thing.", "A fix.", "Another."], next.Lines.OfType<SettingsNote>().Select(n => n.Text));
-        Assert.Equal(["One sentence."], Assert.IsType<SettingsSubmenu>(lines[1]).Lines.OfType<SettingsNote>().Select(n => n.Text));
+        Assert.Equal(["A new thing.", "A fix.", "Another."], lines[0].Lines.Select(l => Assert.IsType<SettingsNote>(l)).Select(n => n.Text));
+        Assert.All(lines.SelectMany(l => l.Lines), l => Assert.True(Assert.IsType<SettingsNote>(l).Bullet));
+        Assert.Equal("One sentence.", Assert.IsType<SettingsNote>(Assert.Single(lines[1].Lines)).Text);
+    }
+
+    [Theory]
+    [InlineData(8, 0)]
+    [InlineData(9, 1)]
+    [InlineData(31, 23)]
+    public void S20683_past_eight_points_the_rest_folds_under_one_line(int points, int more)
+    {
+        var entry = Third with { Groups = [new(VersionNoteKind.Added, [.. Enumerable.Range(1, points).Select(i => $"Point {i}.")])] };
+        var card = Assert.IsType<SettingsSubmenu>(Assert.Single(SettingsMenu.VersionLines([entry], "dev")));
+
+        Assert.Equal(Enumerable.Range(1, 8).Select(i => $"Point {i}."), card.Lines.OfType<SettingsNote>().Select(n => n.Text));
+        var rest = card.Lines.OfType<SettingsSubmenu>().SingleOrDefault();
+        Assert.Equal(more == 0 ? null : $"and {more} more", rest?.Text);
+        Assert.Equal(Enumerable.Range(9, more).Select(i => $"Point {i}."), rest?.Lines.Cast<SettingsNote>().Select(n => n.Text) ?? []);
     }
 
     [Fact]
-    public void S20314_a_release_has_no_unreleased_section_and_an_unknown_build_marks_none()
-    {
-        Assert.Equal("1.1.0 · This version · " + Third.DateText, Assert.IsType<SettingsSubmenu>(SettingsMenu.VersionLines([Third, Second], "1.1.0")[0]).Text);
-        Assert.All(SettingsMenu.VersionLines([Third, Second], "dev").OfType<SettingsSubmenu>(), s => Assert.True(s.Card));
-    }
+    public void S20314_an_unknown_build_marks_none()
+        => Assert.Equal([Third.DateText, Second.DateText], SettingsMenu.VersionLines([Third, Second], "dev").Cast<SettingsSubmenu>().Select(s => s.Value));
 
     [Fact]
     public void S20314_the_tab_holds_every_version_the_build_ships()
