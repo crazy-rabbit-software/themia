@@ -13202,15 +13202,7 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
   new worker, told to subscribers once per change, and at once to one joining a failed worker).
 - **[S-3210]** *(Retired: six designs as six kinds, `VisualizerStyle` from the kind; they are one
   kind with six styles, [S-3216].)*
-- **[S-3214]** The shared feed carries the trace (one path, no second capture): each worker frame is
-  an `AudioFrame(Bands, Trace)`, the trace read from the same 1024-sample analysis window the FFT
-  reads. `Oscilloscope.Trace` shows the newest 512 samples (about 11 ms at 48 kHz) from the newest
-  rising zero crossing that still leaves a whole span after it (else the newest span), so a steady
-  tone stands still; each point is the loudest sample of its stretch, square-root compressed with
-  its sign, as the bands are; bad samples are silence. The other designs read the bands only.
-- **[S-3215]** While sound arrives the line is the fresh trace; when it stops the line fades ×0.8 a
-  frame and points under 0.01 are zero, so it lies flat (the design's idle, [S-3206]) in about half
-  a second; the worker delivers while the line or a bar moves, then goes idle as before ([S-3202]).
+- [S-3214], [S-3215]: retired 2026-12-23: the feed carried the sound's own trace for the Waveform style, which is gone.
 - Not live-verified: loopback capture against real output and device-switch healing, the
   unavailable sentence on a machine with no output device, the idle cadence's CPU cost, and the
   capture stopping under game mode.

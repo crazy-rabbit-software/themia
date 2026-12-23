@@ -8,9 +8,7 @@ namespace Themia.App.Services;
 /// <summary>
 /// [S-3201]..[S-3204] The spectrum of whatever the PC is playing: a WASAPI loopback capture of the
 /// default output device, analysed into <see cref="Spectrum.Bands"/> levels about thirty times a
-/// second, shared by every audio visualizer. [S-3214] Each frame carries the waveform's trace
-/// (<see cref="Oscilloscope"/>) beside the bands, read from the same analysis window: one capture
-/// for all six designs.
+/// second, shared by every audio visualizer.
 /// <para>
 /// <b>Cheap by construction.</b> One worker thread for all tiles, started by the first subscriber and
 /// stopped by the last ([S-3203]); a tile subscribes only while it is on screen, so a hidden view,
@@ -38,7 +36,7 @@ internal static unsafe partial class AudioLoopback
     private static Worker? _worker;
 
     /// <summary>
-    /// Receive frames (the bands, 0..1, and the trace, −1..1: <see cref="AudioFrame"/>) on the capture
+    /// Receive frames (the bands, 0..1: <see cref="AudioFrame"/>) on the capture
     /// thread until the returned handle is disposed. A frame is shared between subscribers: read it,
     /// do not keep or change it. <paramref name="onAvailability"/> hears whether the output device can be
     /// captured ([S-3204]): on every change, and at once when a running worker already failed. Both
@@ -341,8 +339,6 @@ internal static unsafe partial class AudioLoopback
             var filled = 0;
             var fresh = new float[Spectrum.Bands];
             var shown = new float[Spectrum.Bands];
-            var trace = new float[Oscilloscope.Points];
-            var shownTrace = new float[Oscilloscope.Points];
             var scratch = new float[4096];
             var lit = false;
             var wait = Spectrum.FrameMs;
@@ -401,9 +397,6 @@ internal static unsafe partial class AudioLoopback
                 if (arrived)
                 {
                     spectrum.Analyze(window.AsSpan(Spectrum.FftSize - filled), fresh);
-
-                    // [S-3214] The waveform from the same window: the trigger finds its own start.
-                    Oscilloscope.Trace(window, trace);
                 }
                 else
                 {
@@ -411,12 +404,11 @@ internal static unsafe partial class AudioLoopback
                 }
 
                 Spectrum.Settle(shown, fresh, Fall);
-                var moving = Oscilloscope.Settle(shownTrace, trace, arrived);
 
-                var any = moving || Array.Exists(shown, level => level > 0);
+                var any = Array.Exists(shown, level => level > 0);
                 if (any || lit)
                 {
-                    Deliver(new AudioFrame((float[])shown.Clone(), (float[])shownTrace.Clone()));
+                    Deliver(new AudioFrame((float[])shown.Clone()));
                 }
 
                 lit = any;
