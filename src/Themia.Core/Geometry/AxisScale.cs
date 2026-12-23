@@ -41,6 +41,9 @@ internal static class AxisScale
     /// <summary>[S-20892] How far, in cells, a line may go from its scaled place to keep equal gaps and equal sizes equal.</summary>
     private const double Give = 1.5;
 
+    /// <summary>[S-20892] How many cells from the scaled size, at the most, one size for a group is looked for.</summary>
+    private const int MostSteps = 6;
+
     /// <summary>[S-20892] The widest room between two widgets that is a gap, whose equality shows; more is just room.</summary>
     private const int WidestGap = 4;
 
@@ -48,7 +51,7 @@ internal static class AxisScale
     private static readonly int Visible = GridSpace.Up(GridGeometry.MinVisibleDip / GridGeometry.CellDip);
 
     /// <summary>[S-20891] <paramref name="spans"/> of <paramref name="from"/> as they stand on <paramref name="to"/>; as they are on one of as many lines, as many of them visible.</summary>
-    public static AxisSpan[] Map(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, ScaleAxis from, ScaleAxis to)
+    public static AxisSpan[] Map(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, IReadOnlyList<AxisPair> meets, ScaleAxis from, ScaleAxis to)
     {
         if (to == from || spans.Length == 0)
         {
@@ -57,17 +60,17 @@ internal static class AxisScale
 
         if (to.Area >= from.Area)
         {
-            return Grow(spans, pairs, from, to);
+            return Grow(spans, pairs, meets, from, to);
         }
 
-        var plain = Solve(spans, pairs, from, to, even: false);
-        return Same(Grow(plain, pairs, to, from), spans) ? plain : Solve(spans, pairs, from, to, even: true);
+        var plain = Solve(spans, pairs, meets, from, to, even: false);
+        return Same(Grow(plain, pairs, meets, to, from), spans) ? plain : Solve(spans, pairs, meets, from, to, even: true);
     }
 
-    private static AxisSpan[] Grow(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, ScaleAxis from, ScaleAxis to)
+    private static AxisSpan[] Grow(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, IReadOnlyList<AxisPair> meets, ScaleAxis from, ScaleAxis to)
     {
-        var even = Solve(spans, pairs, from, to, even: true);
-        return Same(Solve(even, pairs, to, from, even: false), spans) ? even : Solve(spans, pairs, from, to, even: false);
+        var even = Solve(spans, pairs, meets, from, to, even: true);
+        return Same(Solve(even, pairs, meets, to, from, even: false), spans) ? even : Solve(spans, pairs, meets, from, to, even: false);
     }
 
     private static bool Same(AxisSpan[] a, AxisSpan[] b)
@@ -90,7 +93,7 @@ internal static class AxisScale
             : x <= from.Lines ? to.Area + ((x - from.Area) * (to.Lines - to.Area) / (from.Lines - from.Area))
             : to.Lines + (x - from.Lines);
 
-    private static AxisSpan[] Solve(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, ScaleAxis from, ScaleAxis to, bool even)
+    private static AxisSpan[] Solve(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, IReadOnlyList<AxisPair> meets, ScaleAxis from, ScaleAxis to, bool even)
     {
         // The nodes: the screen's first line, each line a card has an edge on, each block of icons.
         var lines = spans.Where(s => !s.IsIcon).SelectMany(s => new[] { s.Start, s.End }).Distinct().Order().ToList();
@@ -241,6 +244,14 @@ internal static class AxisScale
             }
         }
 
+        // 5. Two that touch beside each other on the other axis share a cell of edge on this one, never a corner alone.
+        foreach (var pair in meets)
+        {
+            var (a, b) = (spans[pair.A], spans[pair.B]);
+            held.Least(lineNode[b.Start], lineNode[a.End], 1);
+            held.Least(lineNode[a.Start], lineNode[b.End], 1);
+        }
+
         if (even)
         {
             Even(spans, pairs, held, wanted, (to.Area) / (double)Math.Max(1, from.Area), s => lineNode[s.Start], s => lineNode[s.End]);
@@ -256,7 +267,7 @@ internal static class AxisScale
 
     /// <summary>
     /// [S-20892] Equal gaps and equal sizes stay equal: each group (the widgets facing each other one gap apart, the cards of
-    /// one size) takes one size there, the scaled one's nearest or the next, all of it or none.
+    /// one size) takes one size there, the nearest to the scaled one that can be, all of it or none.
     /// </summary>
     private static void Even(AxisSpan[] spans, IReadOnlyList<AxisPair> pairs, Constraints held, double[] wanted, double scale, Func<AxisSpan, int> start, Func<AxisSpan, int> end)
     {
@@ -280,10 +291,18 @@ internal static class AxisScale
 
         void Take(List<(int From, int To)> group, int size, int least)
         {
+            // The scaled size's nearest first, then ever farther from it: where icons push, one a few cells less is still one size.
             var near = Math.Max(least, GridSpace.Nearest(size * scale));
-            var next = Math.Max(least, size * scale > near ? near + 1 : near - 1);
-            foreach (var to in near == next ? [near] : new[] { near, next })
+            var side = size * scale > near ? 1 : -1;
+            var next = 0;
+            foreach (var to in Enumerable.Range(0, 1 + (2 * Math.Clamp((int)give, 1, MostSteps))).Select(i => Math.Max(least, near + ((i + 1) / 2 * (i % 2 == 1 ? side : -side)))))
             {
+                if (to == next)
+                {
+                    continue; // the least again
+                }
+
+                next = to;
                 var before = held.Save();
                 if (group.TrueForAll(g => held.Equal(g.From, g.To, to)) && held.Farthest(wanted) <= give + Lattice.Epsilon)
                 {

@@ -85,6 +85,7 @@ public static class ArrangementScale
 
         var block = Blocks(items);
         var (across, down) = Facing(items);
+        var (touchDown, touchAcross) = Touching(items, across, down);
         var whole = Enumerable.Range(0, items.Count).Where(i => block[i] >= 0).GroupBy(i => block[i])
             .ToDictionary(g => g.Key, g => Around([.. g.Select(i => items[i].Box)]));
         CellBox Whole(int i) => block[i] >= 0 ? whole[block[i]] : items[i].Box;
@@ -93,8 +94,8 @@ public static class ArrangementScale
         var said = (Across: across.ToHashSet(), Down: down.ToHashSet());
         for (var round = 0; round < MostRounds; round++)
         {
-            var xs = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.X, i.Box.Right, i.LeastW, Block: block[n]))], across, from.Across, to.Across);
-            var ys = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.Y, i.Box.Bottom, i.LeastH, i.KeepsHeight, block[n]))], down, from.Down, to.Down);
+            var xs = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.X, i.Box.Right, i.LeastW, Block: block[n]))], across, touchAcross, from.Across, to.Across);
+            var ys = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.Y, i.Box.Bottom, i.LeastH, i.KeepsHeight, block[n]))], down, touchDown, from.Down, to.Down);
             for (var i = 0; i < boxes.Length; i++)
             {
                 var (x, w) = Held(items[i], items[i].LeastW, items[i].Box.W, xs[i], to.Across);
@@ -185,6 +186,10 @@ public static class ArrangementScale
 
         return (across, down);
     }
+
+    /// <summary>[S-20892] The cards that touch side by side (they share an edge down the screen) and one over the other (an edge across it).</summary>
+    private static (List<AxisPair> Down, List<AxisPair> Across) Touching(IReadOnlyList<ScaleItem> items, List<AxisPair> across, List<AxisPair> down)
+        => ([.. across.Where(p => items[p.A].Box.Right == items[p.B].Box.X)], [.. down.Where(p => items[p.A].Box.Bottom == items[p.B].Box.Y)]);
 
     /// <summary>
     /// Each icon and widget (or icon of another block) that came to overlap and did not before, told to stand one after the
