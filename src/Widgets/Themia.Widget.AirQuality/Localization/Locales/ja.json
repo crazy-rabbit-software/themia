@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "多い",
   "online.air.pollenLevel.low": "少ない",
   "online.air.pollenLevel.moderate": "やや多い",
+  "online.air.pollenName.alder": "ハンノキ",
+  "online.air.pollenName.birch": "シラカバ",
+  "online.air.pollenName.grass": "イネ科",
+  "online.air.pollenName.mugwort": "ヨモギ",
+  "online.air.pollenName.olive": "オリーブ",
+  "online.air.pollenName.ragweed": "ブタクサ",
   "online.air.settings.index.auto": "自動: ヨーロッパでは欧州指数",
   "online.air.settings.index.european": "欧州 (EAQI)",
   "online.air.settings.index.label": "指数",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "強い",
   "online.air.uvLevel.low": "弱い",
   "online.air.uvLevel.moderate": "中程度",
-  "online.air.uvLevel.veryHigh": "非常に強い",
-  "styles.air.number": "数値"
+  "online.air.uvLevel.veryHigh": "非常に強い"
 }

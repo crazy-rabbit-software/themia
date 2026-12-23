@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "ಹೆಚ್ಚು",
   "online.air.pollenLevel.low": "ಕಡಿಮೆ",
   "online.air.pollenLevel.moderate": "ಮಧ್ಯಮ",
+  "online.air.pollenName.alder": "ಆಲ್ಡರ್",
+  "online.air.pollenName.birch": "ಬರ್ಚ್",
+  "online.air.pollenName.grass": "ಹುಲ್ಲು",
+  "online.air.pollenName.mugwort": "ಮಗ್‌ವರ್ಟ್",
+  "online.air.pollenName.olive": "ಆಲಿವ್",
+  "online.air.pollenName.ragweed": "ರ‍್ಯಾಗ್‌ವೀಡ್",
   "online.air.settings.index.auto": "ಸ್ವಯಂಚಾಲಿತ: ಯುರೋಪ್‌ನಲ್ಲಿ ಯುರೋಪಿಯನ್",
   "online.air.settings.index.european": "ಯುರೋಪಿಯನ್ (EAQI)",
   "online.air.settings.index.label": "ಸೂಚ್ಯಂಕ",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "ಹೆಚ್ಚು",
   "online.air.uvLevel.low": "ಕಡಿಮೆ",
   "online.air.uvLevel.moderate": "ಮಧ್ಯಮ",
-  "online.air.uvLevel.veryHigh": "ತುಂಬಾ ಹೆಚ್ಚು",
-  "styles.air.number": "ಸಂಖ್ಯೆ"
+  "online.air.uvLevel.veryHigh": "ತುಂಬಾ ಹೆಚ್ಚು"
 }

@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "مرتفعة",
   "online.air.pollenLevel.low": "منخفضة",
   "online.air.pollenLevel.moderate": "متوسطة",
+  "online.air.pollenName.alder": "الجار",
+  "online.air.pollenName.birch": "البتولا",
+  "online.air.pollenName.grass": "الأعشاب",
+  "online.air.pollenName.mugwort": "الشيح",
+  "online.air.pollenName.olive": "الزيتون",
+  "online.air.pollenName.ragweed": "الأمبروسيا",
   "online.air.settings.index.auto": "تلقائي: الأوروبي في أوروبا",
   "online.air.settings.index.european": "الأوروبي (EAQI)",
   "online.air.settings.index.label": "المؤشر",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "مرتفع",
   "online.air.uvLevel.low": "منخفض",
   "online.air.uvLevel.moderate": "متوسط",
-  "online.air.uvLevel.veryHigh": "مرتفع جدًا",
-  "styles.air.number": "رقم"
+  "online.air.uvLevel.veryHigh": "مرتفع جدًا"
 }

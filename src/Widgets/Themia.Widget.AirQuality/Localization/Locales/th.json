@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "สูง",
   "online.air.pollenLevel.low": "ต่ำ",
   "online.air.pollenLevel.moderate": "ปานกลาง",
+  "online.air.pollenName.alder": "ต้นอัลเดอร์",
+  "online.air.pollenName.birch": "ต้นเบิร์ช",
+  "online.air.pollenName.grass": "หญ้า",
+  "online.air.pollenName.mugwort": "โกฐจุฬาลัมพา",
+  "online.air.pollenName.olive": "มะกอก",
+  "online.air.pollenName.ragweed": "แร็กวีด",
   "online.air.settings.index.auto": "อัตโนมัติ: ยุโรปเมื่ออยู่ในยุโรป",
   "online.air.settings.index.european": "ยุโรป (EAQI)",
   "online.air.settings.index.label": "ดัชนี",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "สูง",
   "online.air.uvLevel.low": "ต่ำ",
   "online.air.uvLevel.moderate": "ปานกลาง",
-  "online.air.uvLevel.veryHigh": "สูงมาก",
-  "styles.air.number": "ตัวเลข"
+  "online.air.uvLevel.veryHigh": "สูงมาก"
 }

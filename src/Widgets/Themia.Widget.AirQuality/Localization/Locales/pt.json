@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "Alto",
   "online.air.pollenLevel.low": "Baixo",
   "online.air.pollenLevel.moderate": "Moderado",
+  "online.air.pollenName.alder": "Amieiro",
+  "online.air.pollenName.birch": "Bétula",
+  "online.air.pollenName.grass": "Gramíneas",
+  "online.air.pollenName.mugwort": "Artemísia",
+  "online.air.pollenName.olive": "Oliveira",
+  "online.air.pollenName.ragweed": "Ambrósia",
   "online.air.settings.index.auto": "Automático: europeu na Europa",
   "online.air.settings.index.european": "Europeu (EAQI)",
   "online.air.settings.index.label": "Índice",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "Alto",
   "online.air.uvLevel.low": "Baixo",
   "online.air.uvLevel.moderate": "Moderado",
-  "online.air.uvLevel.veryHigh": "Muito alto",
-  "styles.air.number": "Número"
+  "online.air.uvLevel.veryHigh": "Muito alto"
 }

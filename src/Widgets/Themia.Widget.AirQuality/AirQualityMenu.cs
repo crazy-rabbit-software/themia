@@ -19,7 +19,7 @@ internal static class AirQualityMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        // The look (Style, Appearance), then behind a divider each: the place; the index it is read on.
+        // Appearance, then behind a divider each: the place; the index it is read on.
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, config));
         menu.Lines.Add(SettingsLine.Separator);

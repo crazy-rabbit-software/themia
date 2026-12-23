@@ -32,12 +32,12 @@ public sealed class AirOutlookTests
         var air = Look(25, Hours((25, 57), (46, 4), (30, 40)));
 
         Assert.Equal(new DateTime(2026, 12, 25, 18, 0, 0), air.Until);
-        Assert.Equal((AirBand.Third, true, false), (air.Next, air.Brief, air.Lasts));
+        Assert.Equal((AirBand.Third, true, false), (air.Next, air.Brief, air.Week));
         Assert.Equal("Fair until Friday evening | Fair until Friday", Said(AirText.Answer(air, named: false)));
         Assert.Equal("Air is fair until Friday evening | Air is fair until Friday", Said(AirText.Answer(air, named: true)));
         Assert.Equal("Then moderate for a few hours | Then moderate", Said(AirText.Follows(air, Clean)));
         Assert.Equal("Moderate on Friday evening | Moderate on Friday", Said(AirText.Coming(air, Clean)));
-        Assert.Equal("Until Friday evening | Until Friday", Said(AirText.Ends(air)));
+        Assert.Equal("Until Friday evening | Until Friday | Until Fri", Said(AirText.Ends(air)));
         Assert.Equal((new DateTime(2026, 12, 25, 18, 0, 0), 46), (air.Highest!.Value.At, air.Highest.Value.Index));
     }
 
@@ -53,8 +53,7 @@ public sealed class AirOutlookTests
         Assert.Equal(new DateTime(2026, 12, 23, 17, 0, 0), air.Until);
         Assert.Equal("Poor until tonight", Said(AirText.Answer(air, named: false)));
         Assert.Equal("Then moderate", Said(AirText.Follows(air, Clean)));
-        Assert.Equal("Moderate tonight", Said(AirText.Coming(air, Clean)));
-        Assert.Equal("Birch pollen high", Said(AirText.Coming(air, Clean with { Pollen = new Dictionary<PollenType, double> { [PollenType.Birch] = 140 } })));
+        Assert.Equal("Then moderate", Said(AirText.Coming(air, Clean with { Pollen = new Dictionary<PollenType, double> { [PollenType.Birch] = 140 } })));
     }
 
     [Theory]
@@ -68,19 +67,23 @@ public sealed class AirOutlookTests
     public void S21230_a_spell_the_hours_do_not_see_the_end_of_is_not_called_short()
         => Assert.False(Look(25, Hours((25, 10), (46, 3))).Brief);
 
-    [Fact]
-    public void S21230_no_change_is_all_week_only_with_three_days_of_hours()
+    [Theory]
+    [InlineData(7, null)]            // to 15:00 today
+    [InlineData(16, null)]           // to midnight: today, and that is no news
+    [InlineData(37, null)]           // to 21:00 tomorrow: not its night
+    [InlineData(38, "tomorrow")]
+    [InlineData(64, "Friday")]
+    [InlineData(98, "Saturday")]     // to 10:00 on Sunday
+    [InlineData(168, "Tuesday")]     // one hour short of a week
+    [InlineData(170, "all week")]
+    public void S21230_with_no_change_the_card_claims_no_day_the_hours_do_not_reach(int count, string? day)
     {
-        var week = Look(25, Hours((25, 98)));
-        Assert.True(week.Lasts);
-        Assert.Equal("Fair all week", Said(AirText.Answer(week, named: false)));
-        Assert.Equal("Air is fair all week", Said(AirText.Answer(week, named: true)));
-        Assert.Empty(AirText.Ends(week));
-
-        var day = Look(25, Hours((25, 24)));
-        Assert.Equal((false, null), (day.Lasts, day.Until));
-        Assert.Equal("Fair", Said(AirText.Answer(day, named: false)));
-        Assert.Equal("Air is fair", Said(AirText.Answer(day, named: true)));
+        var air = Look(25, Hours((25, count)));
+        Assert.Null(air.Until);
+        var how = day is null ? "" : day == "all week" ? " all week" : " through " + day;
+        Assert.Equal("Fair" + how, Said(AirText.Answer(air, named: false)));
+        Assert.Equal("Air is fair" + how, Said(AirText.Answer(air, named: true)));
+        Assert.Equal(day is null ? "" : day == "all week" ? "All week" : "Through " + day, AirText.Ends(air).FirstOrDefault() ?? "");
     }
 
     [Fact]
@@ -127,15 +130,15 @@ public sealed class AirOutlookTests
         var air = Look(62, Hours((25, 57), (46, 4), (30, 40)), scale: AirQualityScale.Us);
         Assert.Equal((AirBand.Second, AirBand.Third), (air.Band, air.Next));
         Assert.Equal("Moderate until Friday evening | Moderate until Friday", Said(AirText.Answer(air, named: false)));
-        Assert.Equal("Then unhealthy for sensitive groups for a few hours | Then unhealthy for sensitive groups", Said(AirText.Follows(air, Clean)));
+        Assert.Equal("Then risky for a few hours | Then risky", Said(AirText.Follows(air, Clean)));
     }
 
     [Theory]
-    [InlineData("2026-12-23T10:42", "2026-12-23T15:00", "3:00 PM", "3:00 PM")]
+    [InlineData("2026-12-23T10:42", "2026-12-23T15:00", "3 PM", "3 PM")]
     [InlineData("2026-12-23T10:42", "2026-12-23T17:00", "tonight", "tonight")]
     [InlineData("2026-12-23T10:42", "2026-12-24T02:00", "tonight", "tonight")]
-    [InlineData("2026-12-23T20:10", "2026-12-23T22:00", "10:00 PM", "10:00 PM")]
-    [InlineData("2026-12-24T01:10", "2026-12-24T04:00", "4:00 AM", "4:00 AM")]
+    [InlineData("2026-12-23T20:10", "2026-12-23T22:00", "10 PM", "10 PM")]
+    [InlineData("2026-12-24T01:10", "2026-12-24T04:00", "4 AM", "4 AM")]
     [InlineData("2026-12-23T10:42", "2026-12-24T05:00", "tomorrow morning", "tomorrow")]
     [InlineData("2026-12-23T10:42", "2026-12-24T13:00", "tomorrow afternoon", "tomorrow")]
     [InlineData("2026-12-23T10:42", "2026-12-25T01:00", "tomorrow night", "tomorrow")]
@@ -149,25 +152,43 @@ public sealed class AirOutlookTests
     }
 
     [Fact]
-    public void S21232_every_band_has_a_short_word_and_the_long_ones_a_shorter_one()
+    public void S21231_an_hour_is_the_apps_own_full_hour_and_a_time_off_the_hour_keeps_its_minutes()
+    {
+        var at = new DateTime(2026, 12, 25, 19, 0, 0);
+        foreach (var locale in new[] { Locale.En, Locale.De })
+        {
+            Assert.Equal(LocaleFormat.HourSaid(locale, 19), AirText.Time(locale, at));
+            Assert.Equal(LocaleFormat.Time(locale, new TimeOnly(19, 30)), AirText.Time(locale, at.AddMinutes(30)));
+        }
+    }
+
+    [Fact]
+    public void S21232_the_card_has_one_short_name_for_a_band_in_every_sentence_and_row()
     {
         foreach (var scale in new[] { AirQualityScale.European, AirQualityScale.Us })
         {
-            Assert.All(Enum.GetValues<AirBand>(), band => Assert.InRange(AirText.Short(scale, band).Length, 1, "Very poor".Length));
+            foreach (var band in Enum.GetValues<AirBand>())
+            {
+                var word = AirText.Short(scale, band);
+                Assert.InRange(word.Length, 1, "Very poor".Length);
+                var air = new AirOutlook(scale, 0, band, Now.DateTime);
+                Assert.Equal(word, Assert.Single(AirText.Bare(air, named: false)));
+                Assert.Equal("Air is " + word.ToLowerInvariant(), Assert.Single(AirText.Bare(air, named: true)));
+            }
         }
 
-        Assert.Equal("Air is extremely poor", Said(AirText.Bare(Look(130, null), named: true)));
-        Assert.Equal("Extremely poor | Extreme", Said(AirText.Bare(Look(130, null), named: false)));
+        Assert.All(AirText.Worst(AirQualityScale.Us, 118), said => Assert.StartsWith("Risky, ", said, StringComparison.Ordinal));
+        Assert.Equal("Unhealthy for sensitive groups", AirText.Band(AirQualityScale.Us, AirBand.Third));
     }
 
     [Fact]
     public void S21234_the_peak_says_its_word_its_index_and_when()
     {
         var air = Look(25, Hours((25, 58), (46, 4), (30, 40)));
-        Assert.Equal("Moderate, 46 on Friday, 7:00 PM | 46 on Friday, 7:00 PM | 46, Fri 7:00 PM | 46, Fri", Said(AirText.Highest(air, air.Highest!.Value)));
+        Assert.Equal("Moderate, 46 on Friday, 7 PM | 46 on Friday, 7 PM | 46, Fri 7 PM | 46, Fri", Said(AirText.Highest(air, air.Highest!.Value)));
 
         var today = Look(25, Hours((25, 5), (30, 1), (25, 90)));
-        Assert.Equal("Fair, 30 today, 2:00 PM | 30 today, 2:00 PM | 30, 2:00 PM", Said(AirText.Highest(today, today.Highest!.Value)));
+        Assert.Equal("Fair, 30 today, 2 PM | 30 today, 2 PM | 30, 2 PM | 30 today", Said(AirText.Highest(today, today.Highest!.Value)));
     }
 
     [Fact]
@@ -192,6 +213,7 @@ public sealed class AirOutlookTests
     {
         var days = AirFacts.Of(Look(25, Hours((60, 1), (25, 57), (46, 4), (30, 40))), Clean).Days;
         Assert.Equal(["Today", "Tomorrow", "Friday", "Saturday"], days.Select(d => d.Name));
+        Assert.Equal([null, "Thu", "Fri", "Sat"], days.Select(d => d.Short));
         Assert.Equal(["Fair, up to 25", "Fair, up to 25", "Moderate, up to 46", "Fair, up to 30"], days.Select(d => d.Values[0]));
     }
 

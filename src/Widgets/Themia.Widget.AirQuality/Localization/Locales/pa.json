@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "ਉੱਚਾ",
   "online.air.pollenLevel.low": "ਘੱਟ",
   "online.air.pollenLevel.moderate": "ਦਰਮਿਆਨਾ",
+  "online.air.pollenName.alder": "ਐਲਡਰ",
+  "online.air.pollenName.birch": "ਭੋਜ",
+  "online.air.pollenName.grass": "ਘਾਹ",
+  "online.air.pollenName.mugwort": "ਨਾਗਦੌਨਾ",
+  "online.air.pollenName.olive": "ਜ਼ੈਤੂਨ",
+  "online.air.pollenName.ragweed": "ਰੈਗਵੀਡ",
   "online.air.settings.index.auto": "ਆਟੋਮੈਟਿਕ: ਯੂਰਪ ਵਿੱਚ ਯੂਰਪੀ",
   "online.air.settings.index.european": "ਯੂਰਪੀ (EAQI)",
   "online.air.settings.index.label": "ਸੂਚਕਾਂਕ",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "ਉੱਚਾ",
   "online.air.uvLevel.low": "ਘੱਟ",
   "online.air.uvLevel.moderate": "ਦਰਮਿਆਨਾ",
-  "online.air.uvLevel.veryHigh": "ਬਹੁਤ ਉੱਚਾ",
-  "styles.air.number": "ਸੰਖਿਆ"
+  "online.air.uvLevel.veryHigh": "ਬਹੁਤ ਉੱਚਾ"
 }

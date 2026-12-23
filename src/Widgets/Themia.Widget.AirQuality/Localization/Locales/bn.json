@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "বেশি",
   "online.air.pollenLevel.low": "কম",
   "online.air.pollenLevel.moderate": "মাঝারি",
+  "online.air.pollenName.alder": "অ্যাল্ডার",
+  "online.air.pollenName.birch": "বার্চ",
+  "online.air.pollenName.grass": "ঘাস",
+  "online.air.pollenName.mugwort": "নাগদানা",
+  "online.air.pollenName.olive": "জলপাই",
+  "online.air.pollenName.ragweed": "র‍্যাগউইড",
   "online.air.settings.index.auto": "স্বয়ংক্রিয়: ইউরোপে ইউরোপীয়",
   "online.air.settings.index.european": "ইউরোপীয় (EAQI)",
   "online.air.settings.index.label": "সূচক",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "বেশি",
   "online.air.uvLevel.low": "কম",
   "online.air.uvLevel.moderate": "মাঝারি",
-  "online.air.uvLevel.veryHigh": "খুব বেশি",
-  "styles.air.number": "সংখ্যা"
+  "online.air.uvLevel.veryHigh": "খুব বেশি"
 }

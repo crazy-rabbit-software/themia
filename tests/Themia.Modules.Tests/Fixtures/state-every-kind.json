@@ -1569,6 +1569,13 @@
           "config": {
             "kind": "airQuality",
             "style": "number",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "scale": "Auto",
             "locationName": "",
             "useDeviceLocation": false

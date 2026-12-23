@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "ከፍተኛ",
   "online.air.pollenLevel.low": "ዝቅተኛ",
   "online.air.pollenLevel.moderate": "መካከለኛ",
+  "online.air.pollenName.alder": "አልደር",
+  "online.air.pollenName.birch": "በርች",
+  "online.air.pollenName.grass": "ሣር",
+  "online.air.pollenName.mugwort": "ሙግዎርት",
+  "online.air.pollenName.olive": "ወይራ",
+  "online.air.pollenName.ragweed": "ራግዊድ",
   "online.air.settings.index.auto": "ራስ-ሰር፦ በአውሮፓ የአውሮፓው",
   "online.air.settings.index.european": "የአውሮፓ (EAQI)",
   "online.air.settings.index.label": "መረጃ ጠቋሚ",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "ከፍተኛ",
   "online.air.uvLevel.low": "ዝቅተኛ",
   "online.air.uvLevel.moderate": "መካከለኛ",
-  "online.air.uvLevel.veryHigh": "በጣም ከፍተኛ",
-  "styles.air.number": "ቁጥር"
+  "online.air.uvLevel.veryHigh": "በጣም ከፍተኛ"
 }

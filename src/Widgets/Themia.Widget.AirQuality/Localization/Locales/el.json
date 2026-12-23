@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "Υψηλή",
   "online.air.pollenLevel.low": "Χαμηλή",
   "online.air.pollenLevel.moderate": "Μέτρια",
+  "online.air.pollenName.alder": "Σκλήθρο",
+  "online.air.pollenName.birch": "Σημύδα",
+  "online.air.pollenName.grass": "Αγρωστώδη",
+  "online.air.pollenName.mugwort": "Αρτεμισία",
+  "online.air.pollenName.olive": "Ελιά",
+  "online.air.pollenName.ragweed": "Αμβροσία",
   "online.air.settings.index.auto": "Αυτόματα: ευρωπαϊκός στην Ευρώπη",
   "online.air.settings.index.european": "Ευρωπαϊκός (EAQI)",
   "online.air.settings.index.label": "Δείκτης",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "Υψηλός",
   "online.air.uvLevel.low": "Χαμηλός",
   "online.air.uvLevel.moderate": "Μέτριος",
-  "online.air.uvLevel.veryHigh": "Πολύ υψηλός",
-  "styles.air.number": "Αριθμός"
+  "online.air.uvLevel.veryHigh": "Πολύ υψηλός"
 }

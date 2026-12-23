@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "जास्त",
   "online.air.pollenLevel.low": "कमी",
   "online.air.pollenLevel.moderate": "मध्यम",
+  "online.air.pollenName.alder": "अल्डर",
+  "online.air.pollenName.birch": "भूर्जपत्र",
+  "online.air.pollenName.grass": "गवत",
+  "online.air.pollenName.mugwort": "दवणा",
+  "online.air.pollenName.olive": "ऑलिव्ह",
+  "online.air.pollenName.ragweed": "रॅगवीड",
   "online.air.settings.index.auto": "स्वयंचलित: युरोपमध्ये युरोपियन",
   "online.air.settings.index.european": "युरोपियन (EAQI)",
   "online.air.settings.index.label": "निर्देशांक",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "जास्त",
   "online.air.uvLevel.low": "कमी",
   "online.air.uvLevel.moderate": "मध्यम",
-  "online.air.uvLevel.veryHigh": "खूप जास्त",
-  "styles.air.number": "संख्या"
+  "online.air.uvLevel.veryHigh": "खूप जास्त"
 }

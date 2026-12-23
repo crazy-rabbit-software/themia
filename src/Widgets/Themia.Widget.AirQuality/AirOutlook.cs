@@ -66,8 +66,8 @@ public sealed record AirOutlook(AirQualityScale Scale, double Index, AirBand Ban
     /// <summary>The longest spell called "a few hours".</summary>
     public const int FewHours = 6;
 
-    /// <summary>The hours that have to be held, none of them a change, before the card says "all week": three days.</summary>
-    public const int WeekHours = 72;
+    /// <summary>The hours that have to be held, none of them a change, before the card says "all week": seven days.</summary>
+    public const int WeekHours = 7 * 24;
 
     /// <summary>The days whose worst index is listed.</summary>
     public const int ListedDays = 4;
@@ -84,8 +84,11 @@ public sealed record AirOutlook(AirQualityScale Scale, double Index, AirBand Ban
     /// <summary>What follows is over within <see cref="FewHours"/> and nothing worse comes straight after it.</summary>
     public bool Brief { get; private init; }
 
-    /// <summary>No change in enough hours to say that it lasts.</summary>
-    public bool Lasts { get; private init; }
+    /// <summary>With no change in the hours held, the last day they reach the night of, after today: the card claims no more. Null: none.</summary>
+    public DateOnly? Through { get; private init; }
+
+    /// <summary>No change in a whole week of hours.</summary>
+    public bool Week { get; private init; }
 
     /// <summary>The highest index ahead, the first hour that has it.</summary>
     public AirPoint? Highest { get; private init; }
@@ -126,7 +129,13 @@ public sealed record AirOutlook(AirQualityScale Scale, double Index, AirBand Ban
         };
         if (at < 0)
         {
-            return outlook with { Lasts = held[^1].At - now >= TimeSpan.FromHours(WeekHours - 1) };
+            var last = points[^1].At;
+            var day = DateOnly.FromDateTime(last).AddDays(last.Hour >= AirMoment.Night ? 0 : -1);
+            return outlook with
+            {
+                Through = day > DateOnly.FromDateTime(clock) ? day : null,
+                Week = held[^1].At - now >= TimeSpan.FromHours(WeekHours - 1),
+            };
         }
 
         var next = BandAt(at);

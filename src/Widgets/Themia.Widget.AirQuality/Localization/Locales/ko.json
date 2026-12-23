@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "높음",
   "online.air.pollenLevel.low": "낮음",
   "online.air.pollenLevel.moderate": "보통",
+  "online.air.pollenName.alder": "오리나무",
+  "online.air.pollenName.birch": "자작나무",
+  "online.air.pollenName.grass": "잔디",
+  "online.air.pollenName.mugwort": "쑥",
+  "online.air.pollenName.olive": "올리브",
+  "online.air.pollenName.ragweed": "돼지풀",
   "online.air.settings.index.auto": "자동: 유럽에서는 유럽 지수",
   "online.air.settings.index.european": "유럽 (EAQI)",
   "online.air.settings.index.label": "지수",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "높음",
   "online.air.uvLevel.low": "낮음",
   "online.air.uvLevel.moderate": "보통",
-  "online.air.uvLevel.veryHigh": "매우 높음",
-  "styles.air.number": "숫자"
+  "online.air.uvLevel.veryHigh": "매우 높음"
 }

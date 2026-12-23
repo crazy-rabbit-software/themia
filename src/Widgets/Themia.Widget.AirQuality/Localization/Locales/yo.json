@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "Ga",
   "online.air.pollenLevel.low": "Kéré",
   "online.air.pollenLevel.moderate": "Àárín",
+  "online.air.pollenName.alder": "Igi álídà",
+  "online.air.pollenName.birch": "Igi bẹ́ẹ̀ṣì",
+  "online.air.pollenName.grass": "Koríko",
+  "online.air.pollenName.mugwort": "Ewé mọ́gwọ̀ọ̀tì",
+  "online.air.pollenName.olive": "Igi ólífì",
+  "online.air.pollenName.ragweed": "Ewé rágíwíìdì",
   "online.air.settings.index.auto": "Aládàáṣe: ti Yúróòpù ní Yúróòpù",
   "online.air.settings.index.european": "Ti Yúróòpù (EAQI)",
   "online.air.settings.index.label": "Atọ́ka",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "Ga",
   "online.air.uvLevel.low": "Kéré",
   "online.air.uvLevel.moderate": "Àárín",
-  "online.air.uvLevel.veryHigh": "Ga gan-an",
-  "styles.air.number": "Nọ́mbà"
+  "online.air.uvLevel.veryHigh": "Ga gan-an"
 }

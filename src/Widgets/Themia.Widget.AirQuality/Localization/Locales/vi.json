@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "Cao",
   "online.air.pollenLevel.low": "Thấp",
   "online.air.pollenLevel.moderate": "Trung bình",
+  "online.air.pollenName.alder": "Tống quán sủi",
+  "online.air.pollenName.birch": "Bạch dương",
+  "online.air.pollenName.grass": "Cỏ",
+  "online.air.pollenName.mugwort": "Ngải cứu",
+  "online.air.pollenName.olive": "Ô liu",
+  "online.air.pollenName.ragweed": "Cỏ phấn hương",
   "online.air.settings.index.auto": "Tự động: chỉ số châu Âu ở châu Âu",
   "online.air.settings.index.european": "Châu Âu (EAQI)",
   "online.air.settings.index.label": "Chỉ số",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "Cao",
   "online.air.uvLevel.low": "Thấp",
   "online.air.uvLevel.moderate": "Trung bình",
-  "online.air.uvLevel.veryHigh": "Rất cao",
-  "styles.air.number": "Con số"
+  "online.air.uvLevel.veryHigh": "Rất cao"
 }

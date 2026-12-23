@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "વધુ",
   "online.air.pollenLevel.low": "ઓછું",
   "online.air.pollenLevel.moderate": "મધ્યમ",
+  "online.air.pollenName.alder": "આલ્ડર",
+  "online.air.pollenName.birch": "બર્ચ",
+  "online.air.pollenName.grass": "ઘાસ",
+  "online.air.pollenName.mugwort": "મગવર્ટ",
+  "online.air.pollenName.olive": "ઑલિવ",
+  "online.air.pollenName.ragweed": "રૅગવીડ",
   "online.air.settings.index.auto": "સ્વચાલિત: યુરોપમાં યુરોપિયન",
   "online.air.settings.index.european": "યુરોપિયન (EAQI)",
   "online.air.settings.index.label": "સૂચકાંક",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "ઊંચો",
   "online.air.uvLevel.low": "ઓછો",
   "online.air.uvLevel.moderate": "મધ્યમ",
-  "online.air.uvLevel.veryHigh": "ખૂબ ઊંચો",
-  "styles.air.number": "સંખ્યા"
+  "online.air.uvLevel.veryHigh": "ખૂબ ઊંચો"
 }

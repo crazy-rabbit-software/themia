@@ -29,24 +29,27 @@ public sealed record AirCurve(double Width, double Base, IReadOnlyList<ChartPoin
     /// <summary>The colour of a forecast course while the air stays fine: quiet, the accent is for now (the group's rule).</summary>
     public const ColourRole Course = ColourRole.TextSecondary;
 
-    /// <summary>[S-21236] Where the dot at now stands: on the line, whole inside the card's edge.</summary>
-    public ChartPoint Now
+    /// <summary>[S-21236] Where the dot at now stands: the course begins at it, for before now there is none.</summary>
+    public ChartPoint Now => Line[0];
+
+    /// <summary>The dot's half: how far in from the edge its middle is, so that it is whole.</summary>
+    public const double DotReach = FamilySpace.S2 / 2;
+
+    /// <summary>
+    /// [S-21236] The axis: "Now" and each midnight's day where it has its room, and the midnights that get a tick, those with their day's
+    /// name alone: a tick with no name says nothing.
+    /// </summary>
+    public (IReadOnlyList<AnswerLabel> Labels, IReadOnlyList<double> Ticks) Axis(string now, Func<DayOfWeek, string> name, AnswerMeasure measure, double inset)
     {
-        get
-        {
-            var (from, to) = (Line[0], Line[1]);
-            for (var i = 1; i < Line.Count - 1 && Line[i].X < DotReach; i++)
-            {
-                (from, to) = (Line[i], Line[i + 1]);
-            }
-
-            var x = Math.Min(DotReach, to.X);
-            return new ChartPoint(x, from.Y + ((x - from.X) / (to.X - from.X) * (to.Y - from.Y)));
-        }
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(measure);
+        var named = Midnights
+            .Select(m => (m.X, Label: new AnswerLabel(m.X + FamilySpace.S1, name(m.Day), AnswerAnchor.Start)))
+            .Where(m => m.Label.At + measure(m.Label.Text, AnswerType.Caption) + inset <= Width)
+            .ToList();
+        IReadOnlyList<AnswerLabel> labels = [.. AnswerAxis.Lay([new(0, now, AnswerAnchor.Start, Now: true), .. named.Select(m => m.Label)], Width, measure, inset).Select(b => b.Label)];
+        return (labels, [.. named.Where(m => labels.Contains(m.Label)).Select(m => m.X)]);
     }
-
-    /// <summary>The dot's half: how far in from the edge its middle is.</summary>
-    private const double DotReach = FamilySpace.S2 / 2;
 
     /// <summary>What the limit's word keeps over its hairline.</summary>
     public const double WordOver = 1;
@@ -67,7 +70,7 @@ public sealed record AirCurve(double Width, double Base, IReadOnlyList<ChartPoin
     {
         ArgumentNullException.ThrowIfNull(hours);
         IReadOnlyList<AirPoint> drawn = [.. hours.Take(width < WideFrom ? NarrowHours : WideHours)];
-        if (drawn.Count < 2 || width <= 0 || height <= FamilySpace.S1)
+        if (drawn.Count < 2 || width <= DotReach || height <= FamilySpace.S1)
         {
             return null;
         }
@@ -81,7 +84,7 @@ public sealed record AirCurve(double Width, double Base, IReadOnlyList<ChartPoin
         // By the clock, not by the count: an hour the answer left out leaves its room.
         var first = drawn[0].At;
         var span = (drawn[^1].At - first).TotalHours;
-        double Across(DateTime at) => (at - first).TotalHours / span * width;
+        double Across(DateTime at) => DotReach + ((at - first).TotalHours / span * (width - DotReach));
         List<ChartPoint> line = [.. drawn.Select(h => new ChartPoint(Across(h.At), Down(h.Index)))];
 
         List<(double X, DayOfWeek Day)> midnights = [];

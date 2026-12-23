@@ -12,6 +12,12 @@
   "online.air.pollenLevel.high": "ഉയർന്നത്",
   "online.air.pollenLevel.low": "കുറവ്",
   "online.air.pollenLevel.moderate": "മിതം",
+  "online.air.pollenName.alder": "ആൽഡർ",
+  "online.air.pollenName.birch": "ബിർച്ച്",
+  "online.air.pollenName.grass": "പുല്ല്",
+  "online.air.pollenName.mugwort": "മഗ്‌വോർട്ട്",
+  "online.air.pollenName.olive": "ഒലിവ്",
+  "online.air.pollenName.ragweed": "റാഗ്‌വീഡ്",
   "online.air.settings.index.auto": "സ്വയമേവ: യൂറോപ്പിൽ യൂറോപ്യൻ",
   "online.air.settings.index.european": "യൂറോപ്യൻ (EAQI)",
   "online.air.settings.index.label": "സൂചിക",
@@ -26,6 +32,5 @@
   "online.air.uvLevel.high": "ഉയർന്നത്",
   "online.air.uvLevel.low": "കുറവ്",
   "online.air.uvLevel.moderate": "മിതം",
-  "online.air.uvLevel.veryHigh": "വളരെ ഉയർന്നത്",
-  "styles.air.number": "സംഖ്യ"
+  "online.air.uvLevel.veryHigh": "വളരെ ഉയർന്നത്"
 }

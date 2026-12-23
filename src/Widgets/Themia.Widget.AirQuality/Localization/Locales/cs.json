@@ -13,6 +13,12 @@
   "online.air.pollenLevel.high": "Vysoký",
   "online.air.pollenLevel.low": "Nízký",
   "online.air.pollenLevel.moderate": "Střední",
+  "online.air.pollenName.alder": "Olše",
+  "online.air.pollenName.birch": "Bříza",
+  "online.air.pollenName.grass": "Tráva",
+  "online.air.pollenName.mugwort": "Pelyněk",
+  "online.air.pollenName.olive": "Olivovník",
+  "online.air.pollenName.ragweed": "Ambrozie",
   "online.air.settings.index.auto": "Automaticky: v Evropě evropská",
   "online.air.settings.index.european": "Evropská (EAQI)",
   "online.air.settings.index.label": "Stupnice",
@@ -27,6 +33,5 @@
   "online.air.uvLevel.high": "Vysoký",
   "online.air.uvLevel.low": "Nízký",
   "online.air.uvLevel.moderate": "Střední",
-  "online.air.uvLevel.veryHigh": "Velmi vysoký",
-  "styles.air.number": "Číslo"
+  "online.air.uvLevel.veryHigh": "Velmi vysoký"
 }

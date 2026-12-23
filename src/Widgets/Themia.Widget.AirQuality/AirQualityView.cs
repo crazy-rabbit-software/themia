@@ -102,7 +102,7 @@ internal sealed partial class AirQualityView : AnswerView
 
     // ---- what only the air draws ------------------------------------------------------------------------
 
-    /// <summary>[S-21236] The coming hours: the quiet curve over its wash, a dot at now, the hairline where the fine bands end with the word for what begins there, a tick at each midnight.</summary>
+    /// <summary>[S-21236] The coming hours: the quiet curve over its wash, a dot at now, the hairline where the fine bands end with the word for what begins there, a tick at each midnight named.</summary>
     private void Draw(AnswerGraph graph)
     {
         if (_air is not { } air || AirCurve.Of(air.Scale, air.Hours, graph.Width, graph.Foot) is not { } curve)
@@ -119,22 +119,17 @@ internal sealed partial class AirQualityView : AnswerView
 
         graph.Dot(curve.Now.X, curve.Now.Y, ColourRole.Accent);
 
-        var word = AirText.Band(air.Scale, AirBand.Third);
+        var word = AirText.Short(air.Scale, AirBand.Third);
         var wide = Face.Measured(word, AnswerType.Caption);
         if (graph.Tall && curve.WordSide(graph.Inset, wide) is { } side)
         {
             graph.Words(word, side == AnswerAnchor.Start ? 0 : graph.Width, curve.Limit - AnswerType.Caption.LineHeight - AirCurve.WordOver, ColourRole.TextTertiary, side);
         }
 
-        List<AnswerLabel> labels = [new(0, AnswerSay.Now(Strings.Current), AnswerAnchor.Start, Now: true)];
-        foreach (var (x, day) in curve.Midnights)
+        var (labels, ticks) = curve.Axis(AnswerSay.Now(Strings.Current), day => LocaleFormat.WeekdayName(Strings.Current, day, NameWidth.Short), Face.Measured, graph.Inset);
+        foreach (var x in ticks)
         {
             graph.Tick(x);
-            var label = LocaleFormat.WeekdayName(Strings.Current, day, NameWidth.Short);
-            if (x + FamilySpace.S1 + Face.Measured(label, AnswerType.Caption) + graph.Inset <= graph.Width)
-            {
-                labels.Add(new AnswerLabel(x + FamilySpace.S1, label, AnswerAnchor.Start));
-            }
         }
 
         graph.Axis(labels);
