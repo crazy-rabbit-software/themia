@@ -112,6 +112,53 @@ public sealed class AnswerPlanTests
         }
     }
 
+    [Theory]
+    [InlineData(30, false)]
+    [InlineData(0, false)]
+    [InlineData(30, true)]
+    [InlineData(0, true)]
+    public void S21181_a_box_that_contains_another_never_loses_the_figure_the_card_keeps(double bar, bool bare)
+    {
+        var sheet = new AnswerSheet
+        {
+            Dot = ["25"],
+            Tag = ["25"],
+            PairName = ["Air"],
+            PairValue = ["Fair 25", "25"],
+            Stack = [AnswerLine.Caption("Air"), AnswerLine.Strong("Fair") with { Else = ["25"] }, AnswerLine.Caption("25")],
+            TwoLines = [AnswerLine.Caption("Air quality", "Air"), AnswerLine.Strong("Fair 25")],
+            Tile = [AnswerLine.Caption("Air quality", "Air"), AnswerLine.Title("Fair"), AnswerLine.Caption("Until tomorrow", "Until Thu")],
+            TileFoot = 16,
+            Answer = ["Air is fair until tomorrow evening", "Air is fair"],
+            AnswerElse = ["Fair"],
+            Line = ["Then good, 14 EU index at the least", "Then good"],
+            Figure = "25",
+            FigureLine = "EU index",
+            RowFigure = "25 EU index",
+            RowMark = (80, 4),
+            KeepsFigure = true,
+            FigureFacts = [new FactRow("EU index", FactValue.Plain("25"))],
+            Facts = Full.Facts,
+            Graph = true,
+        };
+        bool Shows(int width, int height) => AnswerPlan.Lay(sheet, new AnswerBox(width, height, AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? bar : 0, bare), Measure)
+            .Pieces.Any(p => p.Part == AnswerPart.TileFoot || p.Text?.Words.Contains("25", StringComparison.Ordinal) == true || p.Facts.Any(f => f.Values.Any(v => v.Text == "25")));
+
+        for (var width = 20; width <= 800; width += 10)
+        {
+            for (var height = 20; height <= 800; height += 10)
+            {
+                if (Shows(width, height))
+                {
+                    Assert.True(width == 800 || Shows(width + 10, height), $"{width}x{height} shows it, {width + 10} wide not");
+                    Assert.True(height == 800 || Shows(width, height + 10), $"{width}x{height} shows it, {height + 10} high not");
+                }
+            }
+        }
+
+        Assert.All(new[] { (160, 160), (240, 160), (200, 100), (120, 90), (120, 240), (160, 60) }, box => Assert.True(Shows(box.Item1, box.Item2), $"{box}"));
+    }
+
     [Fact]
     public void S21182_the_longest_wording_at_Title_then_the_longest_at_Strong_then_the_last_resort()
     {

@@ -176,6 +176,10 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 ?? AnswerType.Fit(sheet.AnswerElse, room, steps, measure)
                 ?? Best([.. wordings, .. sheet.AnswerElse], room, [AnswerType.CaptionStrong]);
 
+        /// <summary>The sentence beside what stands at its end; a figure the card keeps (<see cref="AnswerSheet.KeepsFigure"/>) stands before the longer words.</summary>
+        private (AnswerText Text, TypeStep Step, double Width)? Beside(IReadOnlyList<AnswerText> wordings, double room, IReadOnlyList<TypeStep> steps, bool figured)
+            => AnswerType.Fit(wordings, room, steps, measure) ?? (figured && sheet.KeepsFigure ? AnswerType.Fit(sheet.AnswerElse, room, steps, measure) : null);
+
         private (AnswerText Text, TypeStep Step, double Width) Best(IReadOnlyList<AnswerText> wordings, double room, IReadOnlyList<TypeStep> steps)
             => AnswerType.Fit(wordings, room, steps, measure) ?? (wordings[^1], steps[^1], Math.Ceiling(measure(wordings[^1], steps[^1])));
 
@@ -245,7 +249,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var figure = sheet.NoStripFigure ? null : sheet.StripFigure ?? sheet.Figure;
             var end = figure is null ? 0 : Math.Ceiling(measure(figure, AnswerType.Strong));
             var taken = end > 0 ? end + FamilySpace.S3 : 0;
-            var answer = AnswerType.Fit(sheet.Answer, right - left - taken, [AnswerType.Strong], measure);
+            var answer = Beside(sheet.Answer, right - left - taken, [AnswerType.Strong], taken > 0);
             if (answer is null)
             {
                 (figure, taken) = (null, 0);
@@ -283,24 +287,33 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 Stale();
             }
 
-            // The words first: the graph has what they leave of the tile, never one of their lines.
-            var foot = Lines(sheet.Tile, _inset, _inset, box.Body);
+            // The words first: the graph has what they leave of the tile, never one of their lines. A foot that holds the figure the card
+            // keeps stands before the last of them, and over the graph where that has the tile's foot.
+            var over = sheet.TileFootEdge || box.Bare ? 0 : TileFootOver;
+            var top = Math.Floor(box.Body - over - sheet.TileFoot);
+            var keeps = sheet.KeepsFigure && sheet.TileFoot > 0;
+            var foot = Lines(sheet.Tile, _inset, _inset, keeps ? top : box.Body);
+            var under = keeps ? foot + FamilySpace.S1 + sheet.TileFoot + FamilySpace.S2 : foot;
             var graph = sheet.Graph && Tall >= GraphTile
-                ? Math.Floor(Math.Min(Math.Min(TileGraph, sheet.GraphMost) * Scale, box.Body - Math.Max(TileHeight * Scale, foot)))
+                ? Math.Floor(Math.Min(Math.Min(TileGraph, sheet.GraphMost) * Scale, box.Body - Math.Max(TileHeight * Scale, under)))
                 : 0;
             if (graph > 0)
             {
                 Graph(graph);
-            }
-            else if (sheet.TileFoot > 0)
-            {
-                var over = sheet.TileFootEdge || box.Bare ? 0 : TileFootOver;
-                var top = Math.Floor(box.Body - over - sheet.TileFoot);
-                if (top >= foot)
+                if (keeps)
                 {
-                    var side = sheet.TileFootEdge ? 0 : _inset;
-                    Pieces.Add(new AnswerPiece(AnswerPart.TileFoot, side, top, box.Width - (2 * side), sheet.TileFoot));
+                    Foot(foot + FamilySpace.S1);
                 }
+            }
+            else if (sheet.TileFoot > 0 && top >= foot)
+            {
+                Foot(top);
+            }
+
+            void Foot(double at)
+            {
+                var side = sheet.TileFootEdge ? 0 : _inset;
+                Pieces.Add(new AnswerPiece(AnswerPart.TileFoot, side, at, box.Width - (2 * side), sheet.TileFoot));
             }
         }
 
@@ -402,6 +415,17 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 sub = AnswerType.Fit(lines, room, [AnswerType.Caption], measure);
             }
 
+            // Too narrow for the whole end: a figure the card keeps stands alone beside the sentence, the line under both.
+            if (end <= 0 && sheet is { KeepsFigure: true, Stale: null, Figure: { } kept })
+            {
+                var alone = Math.Ceiling(measure(kept, figured));
+                if (Beside(sheet.Answer, room - alone - FamilySpace.S3, [AnswerType.Strong], figured: true) is { } beside)
+                {
+                    answer = beside;
+                    PutEnd(kept, figured, right, top + AnswerType.Drop(AnswerType.Strong, figured), sheet.QuietFigure ? ColourRole.TextSecondary : ColourRole.TextPrimary);
+                }
+            }
+
             var said = answer ?? Sentence(sheet.Answer, room, [AnswerType.Strong]);
             Put(said.Text, said.Step, left, top + AnswerType.Drop(AnswerType.Strong, said.Step), said.Width, ColourRole.TextPrimary);
             if (sub is { } second)
@@ -477,7 +501,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var end = figure is null ? 0 : Math.Ceiling(measure(figure, figured));
             var room = right - left;
             IReadOnlyList<TypeStep> steps = [title, AnswerType.Strong];
-            var answer = AnswerType.Fit(answers, room - (end > 0 ? end + FamilySpace.S3 : 0), steps, measure);
+            var answer = Beside(answers, room - (end > 0 ? end + FamilySpace.S3 : 0), steps, end > 0);
             if (answer is null)
             {
                 (figure, end) = (null, 0);
@@ -513,22 +537,25 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
         /// <summary>[S-21185] The panel: the block, the rows of facts, the graph at the foot; what is left stays empty between the rows and the graph.</summary>
         public void Panel()
         {
-            Block(box.Bar > 0 ? sheet.BarAnswer ?? sheet.Answer : sheet.Answer, box.Bar > 0 ? sheet.BarLine ?? sheet.Line : sheet.Line, keeps: false);
             var columns = Reach >= ThreeColumns ? 3 : Reach >= TwoColumns ? 2 : 1;
             var facts = sheet.Facts(columns);
 
             // Fewer groups than the width has columns for share all of it.
             columns = Math.Clamp(facts.Count, 1, columns);
-            if (Reach < FigureWidth && sheet.FigureFacts.Count > 0)
+            var row = CardForms.Row;
+            var room = box.Body - BlockBand;
+            var least = sheet.Graph ? sheet.GraphLeast * Scale : 0;
+            var holds = Math.Max(0, (int)Math.Floor((room - least + LayoutMath.Tolerance) / row));
+
+            // The figure is the first row where the block is too narrow for it; with no room for a row a kept one stays in the block.
+            var rowed = Reach < FigureWidth && holds > 0 && sheet.FigureFacts.Count > 0;
+            Block(box.Bar > 0 ? sheet.BarAnswer ?? sheet.Answer : sheet.Answer, box.Bar > 0 ? sheet.BarLine ?? sheet.Line : sheet.Line, sheet.KeepsFigure && !rowed);
+            if (rowed)
             {
                 facts = [[.. sheet.FigureFacts, .. facts.Count > 0 ? facts[0] : []], .. facts.Skip(1)];
             }
 
-            var row = CardForms.Row;
-            var room = box.Body - BlockBand;
-            var least = sheet.Graph ? sheet.GraphLeast * Scale : 0;
-            var most = facts.Count == 0 ? 0 : facts.Max(f => f.Count);
-            var rows = Math.Clamp((int)Math.Floor((room - least + LayoutMath.Tolerance) / row), 0, most);
+            var rows = facts.Count == 0 ? 0 : Math.Min(holds, facts.Max(f => f.Count));
             var gap = FamilySpace.S6;
             var width = Math.Floor((box.Width - (2 * _inset) - (gap * (columns - 1))) / columns);
             for (var c = 0; c < facts.Count && c < columns; c++)
