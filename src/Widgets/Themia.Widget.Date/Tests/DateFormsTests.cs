@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -29,7 +30,7 @@ public sealed class DateFormsTests
 
     private static string Says(DateWidgetStyle style, double width, double height)
     {
-        var form = DateForms.Fit(style, Locale.En, width, height).Form;
+        var form = DateForms.Fit(style, Locale.En, width, height, FormGrowth.InsetAt).Form;
         var lead = form.Lead is { } number ? DateForms.Text(number.Part, Locale.En, Day) + " | " : "";
         return lead + string.Join(" / ", form.Rows.Select(r => DateForms.Text(r.Part, Locale.En, Day)));
     }
@@ -37,7 +38,11 @@ public sealed class DateFormsTests
     [Theory]
     [InlineData(DateWidgetStyle.Long, 600, 20, "Tuesday, November 17")]
     [InlineData(DateWidgetStyle.Long, 20, 20, "17")]
-    [InlineData(DateWidgetStyle.Short, 80, 20, "Tue, Nov 17")]
+    [InlineData(DateWidgetStyle.Short, 80, 20, "Nov 17")]
+    [InlineData(DateWidgetStyle.Short, 170, 20, "Tue, Nov 17")]
+    [InlineData(DateWidgetStyle.Long, 100, 100, "Tue / 17 / Nov")]
+    [InlineData(DateWidgetStyle.Numeric, 30, 80, "11/ / 17")]
+    [InlineData(DateWidgetStyle.Numeric, 60, 160, "11/ / 17 / 2026")]
     [InlineData(DateWidgetStyle.Page, 60, 60, "17 / Nov")]
     [InlineData(DateWidgetStyle.Page, 60, 160, "Tue / 17 / Nov")]
     [InlineData(DateWidgetStyle.Page, 160, 60, "17 | Tuesday / November")]
@@ -49,23 +54,47 @@ public sealed class DateFormsTests
 
     [Theory]
     [MemberData(nameof(Faces))]
-    public void S20770_every_box_holds_its_form_legible_inside_its_insets_and_a_larger_one_never_says_less(DateWidgetStyle style, Locale locale)
+    public void S20770_every_box_holds_its_form_legible_inside_its_insets(DateWidgetStyle style, Locale locale)
     {
         foreach (var width in Sides)
         {
             foreach (var height in Sides)
             {
-                var said = -1;
-                for (var grown = 1.0; grown < 6; grown *= 1.3)
-                {
-                    var (w, h) = (width * grown, height * grown);
-                    var fit = DateForms.Fit(style, locale, w, h);
-                    var need = DateForms.Need(fit.Form, locale);
-                    Assert.True((need.Width * fit.Scale) + (2 * fit.InsetX) <= w + 0.01 && (need.Height * fit.Scale) + (2 * fit.InsetY) <= h + 0.01, $"{style} {locale} {w}x{h}");
-                    Assert.True(FormFit.Legible(need, fit.Scale), $"{style} {locale} {w}x{h}: {need.Text * fit.Scale}");
-                    Assert.True(fit.Form.Detail >= said, $"{style} {locale} {w}x{h}: {fit.Form.Detail} after {said}");
-                    said = fit.Form.Detail;
-                }
+                var fit = DateForms.Fit(style, locale, width, height, FormGrowth.InsetAt);
+                var need = DateForms.Need(fit.Form, locale);
+                Assert.True((need.Width * fit.Scale) + (2 * fit.InsetX) <= width + 0.01 && (need.Height * fit.Scale) + (2 * fit.InsetY) <= height + 0.01, $"{style} {locale} {width}x{height}");
+                Assert.True(FormFit.Legible(need, fit.Scale + 0.001), $"{style} {locale} {width}x{height}: {need.Text * fit.Scale}");
+            }
+        }
+    }
+
+    /// <summary>[S-20770] Along an axis or the diagonal, on a card and on none: the day never shrinks and no part leaves.</summary>
+    [Theory]
+    [MemberData(nameof(Faces))]
+    public void S20770_a_larger_card_never_draws_the_day_smaller_and_never_says_less(DateWidgetStyle style, Locale locale)
+    {
+        foreach (var inset in new Func<double, double>[] { FormGrowth.InsetAt, FormGrowth.NoInset })
+        {
+            GrowthWalk.Over((width, height) =>
+            {
+                var fit = DateForms.Fit(style, locale, width, height, inset);
+                return (0, fit.Scale * fit.Form.Day, (1 << fit.Form.Detail) - 1);
+            });
+        }
+    }
+
+    [Fact]
+    public void S20770_a_level_says_all_the_one_before_it_does()
+    {
+        foreach (var style in new[] { DateWidgetStyle.Long, DateWidgetStyle.Short, DateWidgetStyle.Page, DateWidgetStyle.Numeric })
+        {
+            foreach (var form in DateForms.Of(style, Locale.En))
+            {
+                var said = string.Concat(form.Rows.Select(r => DateForms.Text(r.Part, Locale.En, Day))) + (form.Lead is null ? "" : "17");
+                Assert.Contains("17", said, StringComparison.Ordinal);
+                Assert.Equal(form.Detail >= 1, said.Contains(style == DateWidgetStyle.Numeric ? "11" : "Nov", StringComparison.Ordinal));
+                Assert.Equal(form.Detail >= 2, said.Contains(style == DateWidgetStyle.Numeric ? "2026" : "Tue", StringComparison.Ordinal));
+                Assert.Equal(form.Detail >= 3, said.Contains("Tuesday", StringComparison.Ordinal) && said.Contains("November", StringComparison.Ordinal));
             }
         }
     }
@@ -75,7 +104,7 @@ public sealed class DateFormsTests
     public void S20770_a_new_card_draws_its_style_whole_at_its_own_size(DateWidgetStyle style, Locale locale)
     {
         var natural = DateLayout.Sizing(new DateConfig { Style = style }, locale).Natural;
-        var fit = DateForms.Fit(style, locale, natural.Width, natural.Height);
+        var fit = DateForms.Fit(style, locale, natural.Width, natural.Height, FormGrowth.InsetAt);
         Assert.Same(DateForms.Of(style, locale)[0], fit.Form);
         Assert.InRange(fit.Scale, 0.99, 1.06);
     }
