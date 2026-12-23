@@ -28,7 +28,6 @@ public class QuoteTextTests
     {
         Assert.Equal(FamilyType.Title, TextRules.Step);
         Assert.Null(typeof(QuoteConfig).GetProperty("Size"));
-        Assert.Equal(3, new QuoteConfig().Lines);
         Assert.False(QuoteText.Kind.Lead);
         Assert.Null(QuoteText.Kind.Opens);
     }
@@ -75,7 +74,6 @@ public class QuoteTextTests
     public void S11306_its_lines_are_the_most_a_quote_takes_a_list_of_short_ones_is_one_line_tall()
     {
         var shorts = Of(("Less is more.", "Mies"), ("Done.", string.Empty));
-        shorts.Lines = 6;
 
         Assert.Equal(1, QuoteText.Face(shorts, Locale.En).Lines);
         Assert.Equal(12 + 28 + 16 + 12, QuoteText.Sizing(shorts).Natural.Height);
@@ -85,10 +83,9 @@ public class QuoteTextTests
     public void S11306_a_quote_longer_than_its_lines_at_the_widest_card_is_cut_at_its_lines()
     {
         var config = Of((string.Join(' ', Enumerable.Repeat("everything", 80)), "Anyone"));
-        config.Lines = 2;
         var face = QuoteText.Face(config, Locale.En);
 
-        Assert.Equal(2, face.Lines);
+        Assert.Equal(3, face.Lines);
         Assert.Equal(TextRules.MaxWidth - 24, face.Set);
     }
 
@@ -100,17 +97,6 @@ public class QuoteTextTests
         // The bundled list's natural: the widest of the sixteen on its three lines (the tree proverb), its author under.
         Assert.Equal(12 + (3 * 28) + 16 + 12, sizing.Natural.Height);
         Assert.Empty(sizing.Problems());
-    }
-
-    [Fact]
-    public void S11306_lines_out_of_range_are_repaired_and_copied()
-    {
-        var config = new QuoteConfig { Lines = 40 };
-        Assert.NotEmpty(config.Repair());
-        Assert.Equal(6, config.Lines);
-
-        var copy = (QuoteConfig)new QuoteConfig { Lines = 2 }.Clone();
-        Assert.Equal(2, copy.Lines);
     }
 
     // -----------------------------------------------------------------------------------------

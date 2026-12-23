@@ -10,7 +10,7 @@ public readonly record struct TextSet(double Width, double Scale);
 /// </summary>
 public static class TextFill
 {
-    /// <summary>The widths tried: each halves what is left between a column and a line.</summary>
+    /// <summary>The sizes tried: each halves what is left between a line's and a column's.</summary>
     private const int Steps = 12;
 
     /// <summary>The share of the largest size at which a text keeps the lines it was given (<c>held</c>): its own card's.</summary>
@@ -54,24 +54,28 @@ public static class TextFill
         var given = best;
 
         // On one line it fills the height, or its longest word fills the width: nothing between is larger.
-        var (low, high) = (Math.Min(least, whole), whole);
-        if (Tall(high) || !Tall(low))
+        if (Tall(whole) || !Tall(Math.Min(least, whole)))
         {
             return Chosen();
         }
 
-        for (var i = 0; i < Steps && high - low > 0.5; i++)
+        // The larger it is drawn the narrower its lines are set and the more of them there are: one largest size holds the height.
+        var beside = at(whole).Width - whole;
+        var (low, high) = (width / (whole + beside), width / (Math.Min(least, whole) + beside));
+        for (var i = 0; i < Steps; i++)
         {
-            var middle = (low + high) / 2;
-            (low, high) = Tall(middle) ? (middle, high) : (low, middle);
+            var middle = Math.Sqrt(low * high);
+            var set = Math.Max(least, (width / middle) - beside);
+            (low, high) = at(set).Height * middle <= height ? (middle, high) : (low, middle);
         }
 
+        _ = Tall(Math.Max(least, (width / low) - beside));
         return Chosen();
 
         TextSet Chosen() => given.Scale > 0 && given.Scale >= hold * best.Scale ? given : best.Scale > 0 ? best : new TextSet(whole, 1);
     }
 
-    /// <summary>The pieces of <paramref name="text"/> a line never breaks inside: its words, and each character of a script written without spaces (Chinese, Japanese, Thai).</summary>
+    /// <summary>The pieces of <paramref name="text"/> a line never breaks inside: its words (a hyphenated one's parts, each with its hyphen), and each character of a script written without spaces (Chinese, Japanese, Thai).</summary>
     public static IEnumerable<string> Words(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -80,6 +84,13 @@ public static class TextFill
             var from = 0;
             for (var i = 0; i < word.Length; i++)
             {
+                if (word[i] == '-' && i > from && i < word.Length - 1)
+                {
+                    yield return word[from..(i + 1)];
+                    from = i + 1;
+                    continue;
+                }
+
                 if (!Breaks(word[i]))
                 {
                     continue;
@@ -100,6 +111,35 @@ public static class TextFill
             }
         }
     }
+
+    /// <summary>The first word of <paramref name="text"/>, with the ellipsis a cut puts after it where there are more.</summary>
+    public static string First(string text)
+    {
+        var words = Words(text).Take(2).ToList();
+        return words.Count == 0 ? string.Empty : words.Count == 1 ? words[0] : words[0] + Ellipsis;
+    }
+
+    /// <summary><paramref name="text"/> up to its first word <paramref name="fits"/> refuses, ending in the ellipsis; whole where it takes all; empty where it refuses the first.</summary>
+    public static string Held(string text, Func<string, bool> fits)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(fits);
+        var from = 0;
+        foreach (var word in Words(text))
+        {
+            var at = text.IndexOf(word, from, StringComparison.Ordinal);
+            if (!fits(word))
+            {
+                return at == 0 || text[..at].Trim().Length == 0 ? string.Empty : text[..at].TrimEnd().TrimEnd(',', ';', ':', '-') + Ellipsis;
+            }
+
+            from = at + word.Length;
+        }
+
+        return text;
+    }
+
+    private const string Ellipsis = "\u2026";
 
     private static bool Breaks(char c) => c is >= '\u0E00' and <= '\u0EFF' or >= '\u1000' and <= '\u109F' or >= '\u2E80' and <= '\u9FFF';
 }

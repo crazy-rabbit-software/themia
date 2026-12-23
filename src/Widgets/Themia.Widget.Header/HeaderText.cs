@@ -9,8 +9,8 @@ namespace Themia.Widget.Header;
 /// [S-9601] The Header widget mapped to the text base's record (<see cref="TextFace"/>, <see cref="TextShown"/>): no layout of
 /// its own. Its face is the text base's with its own type ([S-14946]: the name in BodyStrong at the secondary level, a 16 glyph
 /// and its 8, the caption the line under in Caption, tertiary), its own lead ([S-14947]: the config's icon, none without one),
-/// its strip's band ([S-14948]: what the strip leaves round its line's size, 11 at 36) and its line kept at its own size
-/// ([S-14949]: a title longer than the card cut with its ellipsis, never shrunk). Its card is a thin strip, as a card's header
+/// its strip's band ([S-14948]: what the strip leaves round its line's size, 11 at 36) and a title longer than its
+/// line shrinks and wraps ([S-20766]; under a caption it is cut at its own size). Its card is a thin strip, as a card's header
 /// was: the card's inset over it, one line of 20 (the family's header line), one Caption line more with a caption, and the
 /// header's gap of 4 under it to the content of the mate it heads; a new one as tall as its lines. Here too the text
 /// rules of its config (one line, at most <see cref="MostText"/> characters; a glyph one Segoe Fluent character).
@@ -52,7 +52,7 @@ public static class HeaderText
 
     /// <summary>
     /// [S-9601] The face for <paramref name="config"/>: one line on the header's type, led by its icon while it has one, its
-    /// caption the line under while it has one, in the strip's band, kept at its own size.
+    /// caption the line under while it has one, in the strip's band.
     /// </summary>
     public static TextFace Face(HeaderConfig config)
     {
@@ -63,7 +63,6 @@ public static class HeaderText
             Glyph = config.Glyph,
             Under = config.HasCaption,
             Band = Band,
-            Keeps = true,
         };
     }
 

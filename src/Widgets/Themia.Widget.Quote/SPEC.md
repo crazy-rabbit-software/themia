@@ -38,21 +38,20 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 - **[S-11306]** **A face of the text base** (owner, 2026-12-16: "a look is a base or it does not exist"; root SPEC TEXTS):
   the quote is a text kind (`QuoteText.Kind`: no lead, the Title step, opening nothing) whose view (`QuoteView : TextView`)
   picks the quote and hands the base its record (`QuoteText.Shown`: the quote as its style sets it, its attribution the
-  line under) and its face for the config (`QuoteText.Face`): **Lines** (2 to 6, a new one 3; under its Style, no Size
-  since 2026-11-20, [S-2449] retired) the most lines a quote takes, its author the base's line under ([S-14937]; Caption,
+  line under) and its face for the config (`QuoteText.Face`): a quote takes at most three
+  lines in a new card (`QuoteText.MostLines`; its Lines setting retired 2026-12-23: the card's size says how many, WR-156), its author the base's line under ([S-14937]; Caption,
   secondary) while its part `QuotePart.Author` shows (SPEC PARTS, [S-19000]), kept even for a quote without an author so
   nothing moves as the quotes turn, the Marks style's mark over it ([S-14939]). Its own module, not a `TextModule`: its
   card is its config's. **The card is set for its whole list** ([S-14938], WR-15: it does not change from quote to quote):
-  the least width at which every quote wraps into its Lines (never narrower than a quote that fits a new card on one line
+  the least width at which every quote wraps into three lines (never narrower than a quote that fits a new card on one line
   asks, its author whole), 160 to 420 wide (the base's; it was 200..520), as tall as the most lines any quote takes there
   (a list of short quotes is one line tall), the author's line and the mark over them (`QuoteText.Sizing`, the base's
-  `TextRules.Sizing`); a changed list or Lines keeps the card's size (root [S-20068]). In any other card the quote wraps to it and its type
-  fills it, each quote for itself (root [S-20760], [S-20761]): the mark leaves first, the author second, and a quote is cut (a word ellipsis)
-  only where it is under 9 whole. Its Lines set a new card's size alone. No tier ladder is left. Tests `QuoteTextTests.S11306_`.
-- **[S-20396]** **Refresh and Lines are sliders with their steps** (WR-129): Refresh Every hour, Every day, and last On click
-  only; Lines "2 lines" to "6 lines". Tests `QuoteMenuTests.S20396_`, `S1502_`.
+  `TextRules.Sizing`); a changed list keeps the card's size (root [S-20068]). In any other card the quote wraps to it and its type
+  fills it, each quote for itself (root [S-20760], [S-20761], [S-20766]): the author stays before the mark, and a quote is cut at a word (an ellipsis). No tier ladder is left. Tests `QuoteTextTests.S11306_`.
+- **[S-20396]** **Refresh is a slider with its steps** (WR-129): Refresh Every hour, Every day, and last On click
+  only. Tests `QuoteMenuTests.S20396_`, `S1502_`.
 - **[S-1502]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
-  has no settings page. Under its Style its parts' card, Details holding **Show author** ([S-19003]), and **Lines** ([S-11306]), Appearance ([S-3723]), then **Quotes**, the editable list ([S-3729]) in the
+  has no settings page. Under its Style its parts' card, Details holding **Show author** ([S-19003]), Appearance ([S-3723]), then **Quotes**, the editable list ([S-3729]) in the
   rotation's order: each quote by its text, a submenu of Rename… (its text; never empty), Author…
   (empty takes it off; the author at the end of its line) and Remove, the lines dragged to reorder ([S-3732]); while there
   are none the sentence that the widget will say so; Add… asks for a new quote's text (256 at most).
