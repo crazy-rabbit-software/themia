@@ -73,22 +73,18 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
     private readonly Line _horizon = new() { StrokeThickness = FamilyShape.Hairline };
     private readonly Ellipse _sun = new() { Width = SunLayout.Dot, Height = SunLayout.Dot };
 
-    /// <summary>[S-20778] Sunrise and sunset, written into a plot with room for them.</summary>
-    private readonly TextBlock _riseAt = Family.Text(SunForms.StripStep, ColourRole.TextSecondary);
-    private readonly TextBlock _setAt = Family.Text(SunForms.StripStep, ColourRole.TextSecondary);
+    /// <summary>[S-20775] [S-20778] Sunrise and sunset; where one alone is said, the next event's in the first.</summary>
+    private readonly TextBlock _riseAt = Family.Text(SunForms.TimeStep, ColourRole.TextSecondary);
+    private readonly TextBlock _setAt = Family.Text(SunForms.TimeStep, ColourRole.TextSecondary);
+
+    /// <summary>[S-20775] The glyph of a card too small for a drawing.</summary>
+    private readonly FontIcon _glyph = Family.Glyph(Glyphs.Sun, role: ColourRole.TextPrimary);
 
     /// <summary>[S-6046] [S-15812] The day bar, across the card or down it.</summary>
     private readonly SunBar _bar = new();
 
-    // [S-20776] The strip: sunrise, the daylight as a bar with the sun on it, sunset, scaled as one.
-    private readonly SunBar _between = new();
-    private readonly TextBlock _rise = Family.Text(SunForms.StripStep, ColourRole.TextPrimary);
-    private readonly TextBlock _set = Family.Text(SunForms.StripStep, ColourRole.TextPrimary);
-    private readonly StackPanel _stripRow = new() { Orientation = Orientation.Horizontal, Spacing = SunForms.StripGap, FlowDirection = FlowDirection.LeftToRight };
-    private readonly ReadingFit _strip = new() { Visibility = Visibility.Collapsed };
-
     /// <summary>[S-20775] The form the card holds.</summary>
-    private SunForm _form;
+    private SunFit _fitted;
 
     private SunConfig _config = new();
 
@@ -113,7 +109,7 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
         _nightTrack.Stroke = track;
         _horizon.Stroke = track;
 
-        foreach (var shape in (UIElement[])[_elapsedFill, _dayTrack, _nightTrack, _doneTrack, _horizon, _sun, _bar.Root, _riseAt, _setAt])
+        foreach (var shape in (UIElement[])[_elapsedFill, _dayTrack, _nightTrack, _doneTrack, _horizon, _sun, _bar.Root, _riseAt, _setAt, _glyph])
         {
             _plot.Children.Add(shape);
         }
@@ -121,14 +117,6 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
         // [S-15812] The plot is the card's whole box: the view owns the card's top edge (IWidgetTopEdge).
         PlotMark.Mark(_plot);
         Children.Add(_plot);
-        foreach (var part in (FrameworkElement[])[_rise, _between.Root, _set])
-        {
-            part.VerticalAlignment = VerticalAlignment.Center;
-            _stripRow.Children.Add(part);
-        }
-
-        _strip.Parts.Add(_stripRow);
-        Children.Add(_strip);
         Children.Add(_face);
 
         // Nothing shows until the first lay.
@@ -193,7 +181,7 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
         // [S-19860] A base style: the item, never the plot.
         if (SunFace.BaseOf(_config.Style) is not null)
         {
-            _plot.Visibility = _strip.Visibility = Visibility.Collapsed;
+            _plot.Visibility = Visibility.Collapsed;
             _face.Visibility = Visibility.Visible;
             _face.Margin = default;
             _face.In(_config);
@@ -202,38 +190,24 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
             return;
         }
 
-        // [S-20775] The form the card holds; in one too small for a drawing the next event as the thin row draws it, whose
-        // list stands on the card's top edge over an inset the card does not give a plot.
-        _form = SunForms.Fit(_config.Style, _area.Width, _area.Height, Times() is null ? 0 : TimeWidth());
-        _face.Visibility = Show(_form == SunForm.Next);
-        _strip.Visibility = Show(_form == SunForm.Strip);
-        if (_form == SunForm.Next)
-        {
-            _plot.Visibility = Visibility.Collapsed;
-            _face.Margin = new Thickness(0, FamilySpace.Inset, 0, 0);
-            _face.List.Arrangement = Themia.Sdk.Bases.ItemBases.Style(ItemBase.Thin);
-            _face.List.Alone = true;
-            _face.Size(_area with { Height = Math.Max(1, _area.Height - FamilySpace.Inset) });
-            Refresh();
-            return;
-        }
-
-        if (_form == SunForm.Strip)
-        {
-            _plot.Visibility = Visibility.Collapsed;
-            Refresh();
-            return;
-        }
-
-        var bar = _form != SunForm.Arc;
+        // [S-20775] The form the card holds.
+        _face.Visibility = Visibility.Collapsed;
+        var (time, figures) = TimeWidths();
+        _fitted = SunForms.Fit(_config.Style, _area.Width, _area.Height, time, figures, Times() is not null);
+        var arc = _fitted.Form is SunForm.Arc or SunForm.ArcOver;
 
         // [S-6005] One style's shapes, never the other's.
         foreach (var shape in (UIElement[])[_elapsedFill, _dayTrack, _nightTrack, _doneTrack, _horizon, _sun])
         {
-            shape.Visibility = Show(!bar);
+            shape.Visibility = Show(arc);
         }
 
-        _bar.Root.Visibility = Show(bar);
+        _bar.Root.Visibility = Show(!arc && !_fitted.Next && _fitted.Form != SunForm.Glyph);
+        _glyph.Visibility = Show(_fitted.Next || _fitted.Form == SunForm.Glyph);
+        _riseAt.Visibility = Show(_fitted.Time > 0);
+        _setAt.Visibility = Show(_fitted.Both);
+        var role = Family.Brush(_fitted.Form is SunForm.Strip or SunForm.Upright || _fitted.Next ? ColourRole.TextPrimary : ColourRole.TextSecondary);
+        _riseAt.Foreground = _setAt.Foreground = role;
 
         // The card's whole box, which the card hands the view (it owns the top edge).
         _box = (_area.Width, _area.Height);
@@ -253,17 +227,10 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
             return;
         }
 
-        switch (_form)
+        Redraw();
+        if (_area.IsMeasured)
         {
-            case SunForm.Next:
-                ShowItem(ItemBase.Thin);
-                break;
-            case SunForm.Strip:
-                DrawStrip();
-                break;
-            default:
-                Redraw();
-                break;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(this, SunFace.Item(Strings.Current, _now, _config.EffectiveLatitude, _config.EffectiveLongitude, TimeZoneInfo.Local).Tooltip);
         }
     }
 
@@ -280,42 +247,11 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
     private (DateTimeOffset Rise, DateTimeOffset Set)? Times()
         => SolarPosition.TimesFor(_now, _config.EffectiveLatitude, _config.EffectiveLongitude) is { Sunrise: { } rise, Sunset: { } set } && set > rise ? (rise, set) : null;
 
-    /// <summary>The widest time of day of the language at the strip's step: held, so the strip never changes with the season.</summary>
-    private static double TimeWidth()
+    /// <summary>The widest time of day of the language for each DIP of its size, whole and without its AM or PM: held, so no form changes with the season.</summary>
+    private static (double Time, double Figures) TimeWidths()
     {
         var worst = SunFace.Worst(Strings.Current);
-        return HeroFit.Ems(worst.Value + worst.Unit) * SunForms.StripStep.FontSize;
-    }
-
-    /// <summary>[S-20776] The strip: the times at the scale the card's height gives them, the daylight's bar the rest of the width.</summary>
-    private void DrawStrip()
-    {
-        if (Times() is not { } day)
-        {
-            Lay();
-            return;
-        }
-
-        var (width, height) = (_area.Width, _area.Height);
-        var need = SunForms.StripNeed(TimeWidth());
-        var scale = SunForms.StripScale(TimeWidth(), width, height);
-        var (x, y) = (need.InsetAt(width), need.InsetAt(height));
-        _strip.Margin = new Thickness(x, y, x, y);
-        _rise.Text = SunFace.Clock(Strings.Current, day.Rise, TimeZoneInfo.Local);
-        _set.Text = SunFace.Clock(Strings.Current, day.Set, TimeZoneInfo.Local);
-        var times = 0.0;
-        foreach (var text in new[] { _rise, _set })
-        {
-            text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            times += Math.Ceiling(text.DesiredSize.Width) + SunForms.StripGap;
-        }
-
-        // The stretch the sun has done is the accent, as the arc's; before sunrise and after sunset it waits at the bar's end.
-        var share = Math.Clamp((_now - day.Rise) / (day.Set - day.Rise), 0, 1);
-        var up = _now >= day.Rise && _now <= day.Set;
-        var length = Math.Max(SunForms.StripBar, Math.Floor(((width - (2 * x)) / scale) - times));
-        _between.Draw(length, SunLayout.Dot, (0, up ? share : 0), share, up, 1, down: false, wash: false);
-        _strip.Refit();
+        return (HeroFit.Ems(worst.Value + worst.Unit), HeroFit.Ems(worst.Value));
     }
 
     /// <summary>
@@ -333,19 +269,36 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
         var latitude = _config.EffectiveLatitude;
         var longitude = _config.EffectiveLongitude;
 
-        if (_form != SunForm.Arc)
+        if (_fitted.Next || _fitted.Form == SunForm.Glyph)
+        {
+            DrawNext(width, height);
+            return;
+        }
+
+        if (_fitted.Form is SunForm.Strip or SunForm.Upright)
+        {
+            DrawStrip(width, height);
+            return;
+        }
+
+        if (_fitted.Form is not (SunForm.Arc or SunForm.ArcOver))
         {
             // [S-6046] [S-15812] Midnight to midnight, the daylight lit over a wash of it, now a dot. A bar's marks grow with its breadth.
             var plan = SunDayBar.Of(_now, SolarPosition.TimesFor(_now, latitude, longitude), TimeZoneInfo.Local);
-            var down = _form == SunForm.Column;
+            var down = _fitted.Form == SunForm.Column;
             var line = SunLayout.Natural(SunStyle.DayBar);
             var (length, breadth) = down ? (height, width) : (width, height);
-            _bar.Draw(width, height, plan.Daylight, plan.Now, plan.NowLit, SunForms.Marks(length, breadth, line.Width, line.Height), down, wash: true);
-            WriteTimes(plan.Daylight);
+            Canvas.SetLeft(_bar.Root, 0);
+            Canvas.SetTop(_bar.Root, 0);
+            _bar.Draw(width, height, plan.Daylight, plan.Now, plan.NowLit, SunForms.Marks(length, breadth, line.Width, line.Height), down, WriteTimes(plan.Daylight));
             return;
         }
 
         WriteTimes(default);
+        if (_fitted.Form == SunForm.ArcOver)
+        {
+            height -= Ink + (2 * SunForms.PlotInset(width));
+        }
 
         // [S-20777] The marks with the card.
         var sky = SunLayout.Natural(SunStyle.Arc);
@@ -384,58 +337,157 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
         _sun.Fill = Family.Brush(position.Up ? ColourRole.Accent : ColourRole.TextTertiary);
     }
 
-    /// <summary>[S-20778] The day's two times in the plot, scaled with its marks; <paramref name="daylight"/>: the bar's lit stretch.</summary>
-    private void WriteTimes((double From, double To) daylight)
+    /// <summary>The capitals' height of a time as it is drawn.</summary>
+    private double Ink => _fitted.Time * LineInk.FaceCap;
+
+    /// <summary>[S-20775] The glyph and the next event's time, the pair in the card's middle; the glyph as large as the time leaves it.</summary>
+    private void DrawNext(double width, double height)
     {
-        var (width, height) = _box;
-        var day = Times();
-        var scale = day is null ? 0 : SunForms.TimesScale(_form, width, height, TimeWidth());
-        _riseAt.Visibility = _setAt.Visibility = Show(scale > 0);
-        if (day is not { } today || scale <= 0)
+        var room = Math.Min(width - (2 * FamilySpace.CentredInsetAt(width)), height - (2 * FamilySpace.CentredInsetAt(height)));
+        if (_fitted.Form == SunForm.Glyph)
         {
+            Stand(Math.Max(SunForms.GlyphLeast, room), width / 2, height / 2);
             return;
         }
 
-        _riseAt.Text = SunFace.Clock(Strings.Current, today.Rise, TimeZoneInfo.Local);
-        _setAt.Text = SunFace.Clock(Strings.Current, today.Set, TimeZoneInfo.Local);
-        var (rise, line) = Sized(_riseAt);
-        var (set, _) = Sized(_setAt);
+        var item = SunFace.Item(Strings.Current, _now, _config.EffectiveLatitude, _config.EffectiveLongitude, TimeZoneInfo.Local);
+        _riseAt.Text = item.End?.Value ?? string.Empty;
+        var wide = Sized(_riseAt);
+        if (_fitted.Form == SunForm.NextBeside)
+        {
+            var gap = Math.Min(FamilySpace.S2, Math.Max(SunForms.GlyphGap, (width - (2 * SunForms.PairInset) - SunForms.GlyphLeast - wide) / 3));
+            var glyph = Math.Max(SunForms.GlyphLeast, Math.Min(Math.Min(room, _fitted.Time * 1.5), width - (2 * SunForms.PairInset) - wide - gap));
+            var start = (width - glyph - gap - wide) / 2;
+            Stand(glyph, start + (glyph / 2), height / 2);
+            At(_riseAt, start + glyph + gap, (height - Ink) / 2);
+            return;
+        }
+
+        var between = Math.Max(SunForms.GlyphGap, Math.Min(FamilySpace.S2, height / 12));
+        var over = Math.Max(SunForms.GlyphLeast, Math.Min(room - between - Ink, 3 * _fitted.Time));
+        var top = (height - over - between - Ink) / 2;
+        Stand(over, width / 2, top + (over / 2));
+        At(_riseAt, (width - wide) / 2, top + over + between);
+
+        void Stand(double size, double x, double y)
+        {
+            (_glyph.FontSize, _glyph.Width, _glyph.Height) = (size, size, size);
+            Canvas.SetLeft(_glyph, x - (size / 2));
+            Canvas.SetTop(_glyph, y - (size / 2));
+        }
+    }
+
+    /// <summary>[S-20776] Sunrise, the daylight's bar with the sun on it, sunset: across the card, or down it.</summary>
+    private void DrawStrip(double width, double height)
+    {
+        if (Times() is not { } day)
+        {
+            Lay();
+            return;
+        }
+
+        _riseAt.Text = Said(day.Rise);
+        _setAt.Text = Said(day.Set);
+        var (rise, set) = (Sized(_riseAt), Sized(_setAt));
+
+        // The stretch the sun has done is the accent, as the arc's; before sunrise and after sunset it waits at the bar's end.
+        var share = Math.Clamp((_now - day.Rise) / (day.Set - day.Rise), 0, 1);
+        var up = _now >= day.Rise && _now <= day.Set;
+        var stretch = (0.0, up ? share : 0);
+        if (_fitted.Form == SunForm.Strip)
+        {
+            const double inset = FamilySpace.Inset, gap = SunForms.StripGap;
+            At(_riseAt, inset, (height - Ink) / 2);
+            At(_setAt, width - inset - set, (height - Ink) / 2);
+            Bar(inset + rise + gap, (height - SunLayout.Dot) / 2, Math.Max(1, width - (2 * inset) - rise - set - (2 * gap)), SunLayout.Dot, down: false);
+            return;
+        }
+
+        var foot = Math.Clamp(height / 20, FamilySpace.S1, FamilySpace.Inset);
+        At(_riseAt, (width - rise) / 2, foot);
+        At(_setAt, (width - set) / 2, height - foot - Ink);
+        var from = foot + Ink + FamilySpace.S2;
+        Bar((width - SunLayout.Dot) / 2, from, SunLayout.Dot, Math.Max(1, height - (2 * from)), down: true);
+
+        void Bar(double x, double y, double wide, double tall, bool down)
+        {
+            Canvas.SetLeft(_bar.Root, x);
+            Canvas.SetTop(_bar.Root, y);
+            _bar.Draw(wide, tall, stretch, share, up, 1, down, 0);
+        }
+    }
+
+    /// <summary>[S-20778] The day's two times in the plot; <paramref name="daylight"/>: the bar's lit stretch. The height the daylight's wash has: over times it would run half behind.</summary>
+    private double WriteTimes((double From, double To) daylight)
+    {
+        if (!_fitted.Both || Times() is not { } today)
+        {
+            _riseAt.Visibility = _setAt.Visibility = Visibility.Collapsed;
+            return _box.Height;
+        }
+
+        var (width, height) = _box;
+        _riseAt.Text = Said(today.Rise);
+        _setAt.Text = Said(today.Set);
+        var (rise, set) = (Sized(_riseAt), Sized(_setAt));
         const double inset = FamilySpace.Inset;
-        switch (_form)
+        switch (_fitted.Form)
         {
             case SunForm.Arc:
                 // The corners over the path: it leaves the horizon at either edge.
                 At(_riseAt, inset, inset);
                 At(_setAt, width - inset - set, inset);
                 break;
+            case SunForm.ArcOver:
+                // Under the path's feet.
+                var side = SunForms.PlotInset(width);
+                At(_riseAt, side, height - side - Ink);
+                At(_setAt, width - side - set, height - side - Ink);
+                break;
             case SunForm.Column:
-                At(_riseAt, inset, Math.Max(inset, (daylight.From * height) - line - FamilySpace.S1));
-                At(_setAt, inset, Math.Min(height - inset - line, (daylight.To * height) + FamilySpace.S1));
+                At(_riseAt, inset, Math.Max(inset, (daylight.From * height) - Ink - FamilySpace.S2));
+                At(_setAt, inset, Math.Min(height - inset - Ink, (daylight.To * height) + FamilySpace.S2));
                 break;
             default:
-                if (SunForms.TimesAt(daylight, width, rise, set, FamilySpace.S2) is not { } at)
+                // Under the bar's ends, in the middle of what its dot leaves there; in a tall card near its foot.
+                var at = SunForms.TimesAt(daylight, width, rise, set, FamilySpace.S2, SunForms.PlotInset(width));
+                var line = SunLayout.Natural(SunStyle.DayBar);
+                var dot = (height + (SunLayout.Dot * SunForms.Marks(width, height, line.Width, line.Height))) / 2;
+                var y = Math.Max((dot + height - Ink) / 2, height - inset - Ink);
+                At(_riseAt, at.Rise, y);
+                At(_setAt, at.Set, y);
+                if (height > line.Height && (at.Rise + rise > daylight.From * width || at.Set < daylight.To * width))
                 {
-                    _riseAt.Visibility = _setAt.Visibility = Visibility.Collapsed;
-                    break;
+                    return y - FamilySpace.S1;
                 }
 
-                At(_riseAt, at.Rise, height - inset - line);
-                At(_setAt, at.Set, height - inset - line);
                 break;
         }
 
-        (double Width, double Height) Sized(TextBlock text)
-        {
-            text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            text.RenderTransform = new ScaleTransform { ScaleX = scale, ScaleY = scale };
-            return (text.DesiredSize.Width * scale, text.DesiredSize.Height * scale);
-        }
+        return height;
+    }
 
-        static void At(TextBlock text, double x, double y)
-        {
-            Canvas.SetLeft(text, x);
-            Canvas.SetTop(text, y);
-        }
+    /// <summary>A time as the form says it: whole, or its figures.</summary>
+    private string Said(DateTimeOffset at)
+    {
+        var time = SunFace.Clock(Strings.Current, at, TimeZoneInfo.Local);
+        return _fitted.Meridiem ? time : SunFace.Split(time).Value;
+    }
+
+    /// <summary>Draw <paramref name="text"/> at the form's size; its width there.</summary>
+    private double Sized(TextBlock text)
+    {
+        var scale = _fitted.Time / SunForms.TimeStep.FontSize;
+        text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        text.RenderTransform = new ScaleTransform { ScaleX = scale, ScaleY = scale };
+        return text.DesiredSize.Width * scale;
+    }
+
+    /// <summary>Stand a sized time with its capitals' top at <paramref name="y"/>.</summary>
+    private void At(TextBlock text, double x, double y)
+    {
+        Canvas.SetLeft(text, x);
+        Canvas.SetTop(text, y - (LineInk.Of(SunForms.TimeStep).Over * _fitted.Time / SunForms.TimeStep.FontSize));
     }
 
     private static void Place(Ellipse dot, PlotPoint centre)

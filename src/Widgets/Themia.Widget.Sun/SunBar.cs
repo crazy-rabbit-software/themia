@@ -28,9 +28,9 @@ internal sealed class SunBar
 
     /// <summary>
     /// Draw a bar in <paramref name="width"/> by <paramref name="height"/>: lit from <paramref name="from"/> to
-    /// <paramref name="to"/> of it, the dot at <paramref name="now"/>, its marks <paramref name="marks"/> times their own size.
+    /// <paramref name="to"/> of it, the dot at <paramref name="now"/>, its marks <paramref name="marks"/> times their own size, the wash behind the lit stretch to <paramref name="washed"/> down (0: none).
     /// </summary>
-    public void Draw(double width, double height, (double From, double To) stretch, double now, bool dotLit, double marks, bool down, bool wash)
+    public void Draw(double width, double height, (double From, double To) stretch, double now, bool dotLit, double marks, bool down, double washed)
     {
         (Root.Width, Root.Height) = (width, height);
         var (length, breadth) = down ? (height, width) : (width, height);
@@ -39,10 +39,10 @@ internal sealed class SunBar
         Lay(_track, 0, length);
         Lay(_lit, stretch.From * length, stretch.To * length);
         _lit.Visibility = Show(lit);
-        _wash.Visibility = Show(lit && wash);
+        _wash.Visibility = Show(lit && washed > 0);
 
-        var washed = Math.Max(0, (stretch.To - stretch.From) * length);
-        (_wash.Width, _wash.Height) = down ? (breadth, washed) : (washed, breadth);
+        var along = Math.Max(0, (stretch.To - stretch.From) * length);
+        (_wash.Width, _wash.Height) = down ? (breadth, along) : (along, washed);
         Canvas.SetLeft(_wash, down ? 0 : stretch.From * length);
         Canvas.SetTop(_wash, down ? stretch.From * length : 0);
 
