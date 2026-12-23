@@ -162,10 +162,10 @@ public static class DateForms
     };
 
     /// <summary>The form of <paramref name="style"/> a card of <paramref name="width"/> by <paramref name="height"/> holds.</summary>
-    public static DateFit Fit(DateWidgetStyle style, Locale locale, double width, double height)
+    public static DateFit Fit(DateWidgetStyle style, Locale locale, double width, double height, bool bare = false)
     {
         var forms = Of(style, locale);
-        var needs = forms.Select(f => Need(f, locale)).ToList();
+        var needs = forms.Select(f => Need(f, locale).On(bare)).ToList();
         var chosen = FormFit.Fit(needs, width, height);
         var need = needs[chosen.Index];
         return new DateFit(forms[chosen.Index], chosen.Scale, need.InsetAt(width), need.InsetAt(height));

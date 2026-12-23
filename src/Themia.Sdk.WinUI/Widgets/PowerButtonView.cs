@@ -40,8 +40,11 @@ namespace Themia.App.Widgets;
 /// target, so arming, edit mode and the click are one path.
 /// </para>
 /// </summary>
-public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetCorners
+public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetCorners, IWidgetInset
 {
+    /// <summary>[S-20055] A button's drawing reaches every edge itself; the thin row keeps its sides' inset, which a transparent card takes back.</summary>
+    public Themia.Sdk.Bases.ContentInset Inset => _thin ? Themia.Sdk.Bases.ContentInset.Rows : Themia.Sdk.Bases.ContentInset.None;
+
     /// <summary>[S-5700] The button owns its top edge, centred in its own inset; [S-17403] the thin row stands under the card's.</summary>
     public bool OwnsTopEdge => !_thin;
 

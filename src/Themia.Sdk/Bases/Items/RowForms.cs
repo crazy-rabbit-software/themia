@@ -53,6 +53,9 @@ public enum RowForm
 /// <summary>[S-20604] What an item draws, as its row face measured it at scale 1. 0 is a part it does not draw.</summary>
 public readonly record struct RowParts
 {
+    /// <summary>[S-20611] Whether it stands on a transparent card, which takes back the inset at its sides (the room over and under a row is its height).</summary>
+    public bool Bare { get; init; }
+
     /// <summary>Whether it is the thin row (one line of text) or the row.</summary>
     public bool Thin { get; init; }
 
@@ -154,6 +157,25 @@ public readonly record struct RowFit(RowForm Form, double Scale)
     /// <summary>[S-20609] Whether its texts run over as many lines as they need, never cut.</summary>
     public bool Wraps { get; init; }
 
+    /// <summary>
+    /// [S-20609] The lines a line's name and second line may take: one each at the natural height; the height a taller card has left goes to
+    /// the name first (two at most), then to its second line, so a text too long for the card is cut as late as it can be.
+    /// </summary>
+    public (int Title, int Subtitle) Lines
+    {
+        get
+        {
+            if (!Across || Wraps)
+            {
+                return (1, 1);
+            }
+
+            var title = Spare >= FamilyType.Body.LineHeight ? 2 : 1;
+            var left = Spare - ((title - 1) * FamilyType.Body.LineHeight);
+            return (title, 1 + (int)(left / FamilyType.Caption.LineHeight));
+        }
+    }
+
     /// <summary>[S-20612] Whether the card has room for its status mark.</summary>
     public bool Marked { get; init; }
 
@@ -239,13 +261,13 @@ public static class RowForms
         }
 
         var marked = Of(parts, width, height, mark);
-        return marked.Need.Detail >= Math.Min(MarkDetail, plain.Need.Detail) && (marked.Across || Corner(parts, marked, width, mark))
+        return marked.Need.Detail >= Math.Min(PairDetail, plain.Need.Detail) && (marked.Across || Corner(parts, marked, width, mark))
             ? marked with { Marked = true }
             : plain;
     }
 
     /// <summary>The icon and the value: what a card keeps beside its status mark.</summary>
-    private const int MarkDetail = 6;
+    internal const int PairDetail = 6;
 
     /// <summary>Whether a mark in the card's top end corner stands over none of the parts down its middle.</summary>
     private static bool Corner(RowParts parts, RowFit fit, double width, double mark)
@@ -290,11 +312,11 @@ public static class RowForms
             : !parts.Reading ? FamilyType.Body.FontSize
             : new RowFit(form, 1).Stacked ? StackValue.FontSize : parts.EndText;
 
-    /// <summary>What <paramref name="form"/> needs of <paramref name="parts"/>, its texts whole on one line each; null where the item has nothing to draw it with.</summary>
+    /// <summary>What <paramref name="form"/> needs of <paramref name="parts"/>, its texts on one line each, with the least they can be cut to (<see cref="FormNeed.Cut"/>); null where the item has nothing to draw it with.</summary>
     public static FormNeed? Need(RowParts parts, RowForm form)
     {
         var one = parts with { Wrapped = [new RowWrap(double.PositiveInfinity, parts.Title, FamilyType.Body.LineHeight, parts.Subtitle, parts.Subtitle > 0 ? (parts.Thin ? FamilyType.Body : FamilyType.Caption).LineHeight : 0)] };
-        return Needs(one, form).Select(n => (FormNeed?)n.Need).FirstOrDefault();
+        return Needs(one, form).Select(n => (FormNeed?)n.Need).OrderByDescending(n => n!.Value.Cut > 0).FirstOrDefault();
     }
 
     /// <summary>The lead slot's side in <paramref name="form"/>.</summary>

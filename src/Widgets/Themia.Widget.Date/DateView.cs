@@ -138,7 +138,7 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
         var locale = Strings.Current;
         var natural = DateLayout.Sizing(_config, locale).Natural;
         var (width, height) = _area.IsMeasured ? (_area.Width, _area.Height + FamilySpace.Inset) : (natural.Width, natural.Height);
-        var plan = DateForms.Fit(_config.Style, locale, width, height);
+        var plan = DateForms.Fit(_config.Style, locale, width, height, _area.Bare);
         _fit.Margin = new Thickness(plan.InsetX, plan.InsetY - FamilySpace.Inset, plan.InsetX, plan.InsetY);
         _fit.Align = _align;
         if (_form != plan.Form)

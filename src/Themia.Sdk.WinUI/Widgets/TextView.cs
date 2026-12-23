@@ -405,6 +405,7 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
             Hold = _faceParts.Keeps ? TextRules.KeepLine : TextForms.Hold,
             Pad = TextRules.Pad(_faceParts),
             Natural = TextRules.Natural(_faceParts),
+            Bare = _area.Bare,
         };
     }
 

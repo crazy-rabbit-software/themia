@@ -26,25 +26,33 @@ internal sealed class RowPlan
     /// <summary>For each way, the least it may draw what the item is about at.</summary>
     private readonly double[] _least;
 
+    /// <summary>The same with every way that says as much: a stack drawn smaller than that lies down where it can, for a smaller card may hold the line alone.</summary>
+    private readonly double[] _alike;
+
     /// <summary>For each pair of <see cref="Sides"/>, the size the item is drawn at there: the least of every larger card's.</summary>
     private readonly double[,] _most;
 
     /// <summary>
     /// For each detail, the height from which a line as wide as <see cref="RowForms.LineShape"/> says shows it: a stack says no more than a line does in a card
-    /// of its height, or one kind would stand up where its neighbours lie, for its texts and not for the card's shape.
+    /// of its height, or one kind would stand up where its neighbours lie, for its texts and not for the card's shape. An icon and a value alone stand wherever they can be read.
     /// </summary>
     private readonly Dictionary<int, double> _from = [];
 
     private readonly double _mark, _natural;
 
+    /// <summary>[S-20611] Whether the card takes the inset at its sides back: the parts have its whole width.</summary>
+    private readonly bool _bare;
+
     public RowPlan(RowParts parts, double mark)
     {
         _ways = [.. RowForms.Ways(parts)];
         _mark = mark;
+        _bare = parts.Bare;
         _natural = parts.Reading ? parts.EndText : FamilyType.Body.FontSize;
-        _least = [.. _ways.Select(w => _ways.Where(o => o.Need.Detail <= w.Need.Detail && (o == w || o.Form != RowForm.Column)).Max(o => o.Least))];
+        _least = [.. _ways.Select(w => _ways.Where(o => o == w || (o.Need.Detail < (w.Line ? w.Need.Detail + 1 : w.Need.Detail) && o.Form != RowForm.Column)).Max(o => o.Least))];
+        _alike = [.. _ways.Select(w => _ways.Where(o => o.Need.Detail <= w.Need.Detail && o.Form != RowForm.Column).Select(o => o.Least).DefaultIfEmpty(0).Max())];
 
-        foreach (var detail in _ways.Where(w => w.Line).Select(w => w.Need.Detail).Distinct().ToList())
+        foreach (var detail in _ways.Where(w => w.Line && w.Need.Detail > RowForms.PairDetail).Select(w => w.Need.Detail).Distinct().ToList())
         {
             _from[detail] = LineFrom(detail);
         }
@@ -84,26 +92,29 @@ internal sealed class RowPlan
             return new RowFit(RowForm.Full, 1);
         }
 
+        // Everything is held against the card, which a view that stands over its edges is wider than.
+        var view = width;
+        width = _bare ? FamilySpace.Within(view) : view;
         var room = Array.ConvertAll(_ways, way => (Across(way, width), Down(way, height)));
         var size = SizeAt(width, height);
         var taken = Best(room, width, height, size, wholeFirst: true);
         var scale = taken < 0 ? 0 : Scale(room[taken]);
         taken = taken < 0 ? _ways.Length - 1 : taken;
         var way = _ways[taken];
-        scale = scale > 0 ? scale : FormFit.ScaleOf(way.Need with { Cut = 0 }, width, height);
+        scale = scale > 0 ? scale : FormFit.ScaleOf((way.Need with { Cut = 0 }).On(_bare), view, height);
         scale = way.Main > 0 && double.IsFinite(size) ? Math.Min(scale, size / way.Main) : scale;
         var need = way.Need;
         if (way.Line && _mark > 0)
         {
             // As wide as its card must be over the mark's room, which is not drawn at the line's scale.
-            var inner = width - (2 * need.InsetAt(width));
+            var inner = InnerWidth(way, width);
             var more = inner / Math.Max(1, inner - _mark);
             need = need with { Width = need.Width * more, Cut = need.Cut * more };
         }
 
         return new RowFit(way.Form, scale)
         {
-            Inset = (need.InsetAt(width), need.InsetAt(height)),
+            Inset = (need.On(_bare).InsetAt(view), need.InsetAt(height)),
             Need = need,
             Spare = scale > 0 ? Math.Max(0, ((height - (2 * need.InsetAt(height))) / scale) - need.Height) : 0,
             Wraps = way.Wraps,
@@ -112,16 +123,14 @@ internal sealed class RowPlan
 
     /// <summary>
     /// The size the item is drawn at in any card, also one between two of <see cref="Sides"/> (a view scaled to another display): what the card gives by
-    /// itself, never under the smaller one's nor over the larger one's. Over 400 the sides are far apart: the smaller one's holds up to the next.
+    /// itself, never over the larger one's. Over 400 the sides are far apart: the smaller one's holds up to the next.
     /// </summary>
     private double SizeAt(double width, double height)
     {
         static int Under(double length) => Math.Max(0, Array.FindLastIndex(Sides, side => side <= length + Noise));
         var (x, y) = (Under(width), Under(height));
         (width, height) = (width > Close ? Sides[x] : width, height > Close ? Sides[y] : height);
-        var alone = Alone(Array.ConvertAll(_ways, way => (Across(way, width), Down(way, height))), width, height);
-        var over = _most[width > Sides[x] + Noise ? x + 1 : x, height > Sides[y] + Noise ? y + 1 : y];
-        return Math.Max(_most[x, y], Math.Min(alone, over));
+        return Math.Min(Alone(Array.ConvertAll(_ways, way => (Across(way, width), Down(way, height))), width, height), _most[width > Sides[x] + Noise ? x + 1 : x, height > Sides[y] + Noise ? y + 1 : y]);
     }
 
     /// <summary>Up to here every cell of the grid is compared.</summary>
@@ -137,10 +146,13 @@ internal sealed class RowPlan
         }
 
         // Never under its natural size where another way of saying as much keeps that: a name is cut, or a stack lies down.
-        if (Size(best, room) < _natural - Noise && Best(room, width, height, _natural, wholeFirst: false) is >= 0 and var natural
-            && _ways[natural].Need.Detail == _ways[best].Need.Detail && (_ways[natural].Line || !_ways[best].Line))
+        foreach (var size in new[] { _alike[best], _natural })
         {
-            best = natural;
+            if (Size(best, room) < size - Noise && Best(room, width, height, size, wholeFirst: false) is >= 0 and var other
+                && _ways[other].Need.Detail == _ways[best].Need.Detail && (_ways[other].Line || !_ways[best].Line))
+            {
+                best = other;
+            }
         }
 
         return Size(best, room);
@@ -201,9 +213,11 @@ internal sealed class RowPlan
             && (way.Main <= 0 || way.Form == RowForm.Column || (way.Line ? room[i].Across : Scale(room[i])) * way.Main >= _least[i] - Noise);
     }
 
+    private double InnerWidth(RowForms.Way way, double width) => _bare ? width : width - (2 * way.Need.InsetAt(width));
+
     private double Across(RowForms.Way way, double width)
     {
-        var inner = Math.Max(0, width - (2 * way.Need.InsetAt(width)) - (way.Line ? _mark : 0));
+        var inner = Math.Max(0, InnerWidth(way, width) - (way.Line ? _mark : 0));
         return way.Cuts ? Math.Min(1, inner / way.Need.Cut) : way.Need.Width > 0 ? inner / way.Need.Width : double.PositiveInfinity;
     }
 

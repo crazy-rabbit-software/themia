@@ -51,11 +51,12 @@ public static class FamilySpace
         => double.IsFinite(length) ? Math.Clamp(length / 10, LeastInset, Inset) : Inset;
 
     /// <summary>
-    /// [S-20611] How far a view on a transparent card may stand over each end of an axis <paramref name="length"/> long: no more than the
-    /// inset it keeps in the larger box that makes, whichever of the two it keeps (<see cref="CentredInsetAt"/> is the less).
+    /// [S-20611] How far a view on a transparent card stands over each end of an axis <paramref name="length"/> long: exactly the inset it keeps in the
+    /// larger box that makes, <see cref="InsetAt"/> solved for it (12 from 30 on). A form in the middle of its card keeps that one there too
+    /// (<see cref="Themia.Core.Widgets.FormNeed.On"/>), so there is one inset to take back.
     /// </summary>
     public static double TakenAt(double length)
-        => double.IsFinite(length) ? Math.Clamp(length / 8, LeastInset, Inset) : Inset;
+        => double.IsFinite(length) ? Math.Clamp(((length * InsetSlope) - InsetStart) / (1 - (2 * InsetSlope)), LeastInset, Inset) : Inset;
 
     /// <summary>[S-20603] What the insets leave of an axis <paramref name="length"/> long.</summary>
     public static double Within(double length) => Math.Max(0, length - (2 * InsetAt(length)));

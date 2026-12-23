@@ -51,7 +51,8 @@ public sealed partial class ItemView
     internal double FitRow(double width, double height)
     {
         var read = _parts is null;
-        var parts = _parts ??= ReadParts();
+        var parts = (_parts ?? ReadParts()) with { Bare = Bare };
+        _parts = parts;
         var fit = Pick(parts, width, height);
         if (!(fit.Scale > 0))
         {
@@ -66,6 +67,29 @@ public sealed partial class ItemView
 
         return fit.Scale;
     }
+
+    /// <summary>[S-20611] Whether its card is transparent and it stands over the card's edges.</summary>
+    internal bool Bare
+    {
+        get => _bare;
+        set
+        {
+            if (_bare == value)
+            {
+                return;
+            }
+
+            // Its card may be the size it was: what was measured on the other ground is measured again.
+            _bare = value;
+            InvalidateMeasure();
+            foreach (var panel in Children.OfType<TilePanel>())
+            {
+                panel.InvalidateMeasure();
+            }
+        }
+    }
+
+    private bool _bare;
 
     /// <summary>The form for the card, asked for again only where the card or a part's room is another: a tick mostly changes neither.</summary>
     private RowFit Pick(RowParts parts, double width, double height)
@@ -120,6 +144,7 @@ public sealed partial class ItemView
         natural = ItemGrid.Default().Whole(natural);
         var parts = new RowParts
         {
+            Bare = Bare,
             Thin = _style == ItemStyle.ColumnList,
             Inline = _oneLine is not null,
             Lead = _drawnLead ? _lead.Width : 0,
@@ -247,7 +272,7 @@ public sealed partial class ItemView
             return new Size(Math.Ceiling(text.DesiredSize.Width) + 1, text.DesiredSize.Height);
         }
 
-        Wrap(true);
+        Wrap(0, 0);
         var (word, under) = (LongestWord(_title, _drawnTitle), LongestWord(_subtitle, _drawnSubtitle));
 
         // As narrow as its longest word too: a name in a narrow card is a word a line.
@@ -265,7 +290,7 @@ public sealed partial class ItemView
             wraps.Add(new RowWrap(most, title.Width, title.Height, subtitle.Width, subtitle.Height));
         }
 
-        Wrap(false);
+        Wrap(1, 1);
         return wraps;
     }
 
@@ -288,12 +313,20 @@ public sealed partial class ItemView
         return Math.Ceiling(longest) + 1;
     }
 
-    private void Wrap(bool wraps)
+    private void Wrap(RowFit fit)
     {
-        foreach (var text in new[] { _title, _subtitle })
+        // Two texts side by side have one line; one over the other have the lines the card's height leaves them.
+        var (title, subtitle) = fit.Wraps ? (0, 0) : _texts is ItemLinePanel || _slider is not null ? (1, 1) : fit.Lines;
+        Wrap(title, subtitle);
+    }
+
+    /// <summary>The lines the texts may take; 0: as many as they need.</summary>
+    private void Wrap(int title, int subtitle)
+    {
+        foreach (var (text, lines) in new[] { (_title, title), (_subtitle, subtitle) })
         {
-            text.TextWrapping = wraps ? TextWrapping.Wrap : TextWrapping.NoWrap;
-            text.MaxLines = wraps ? 0 : 1;
+            text.TextWrapping = lines == 1 ? TextWrapping.NoWrap : TextWrapping.Wrap;
+            text.MaxLines = lines;
         }
     }
 
@@ -420,7 +453,7 @@ public sealed partial class ItemView
     private void Lay(RowFit fit)
     {
         Parts(fit);
-        Wrap(fit.Wraps);
+        Wrap(fit);
         _figure.MaxLines = fit.Form is RowForm.Column or RowForm.Least ? 0 : 1;
         var across = fit.Across;
         RowDefinitions.Clear();

@@ -11,6 +11,9 @@ namespace Themia.Core.Widgets;
 /// <param name="Scale">[S-14810] The display's raster scale: the pixels the items' edges fall on.</param>
 public readonly record struct WidgetArea(double Width, double Height, double Cell = ItemGrid.DefaultCell, double Scale = 1)
 {
+    /// <summary>[S-20611] Whether the card is transparent and its view stands over the card's edges by the inset it keeps (<see cref="Themia.Sdk.Kit.FamilySpace.TakenAt"/>).</summary>
+    public bool Bare { get; init; }
+
     /// <summary>[S-12830] The grid the view's items lay on, at <paramref name="scale"/> (none given: the area's own).</summary>
     public ItemGrid Grid(double scale = 0)
         => new(Cell, double.IsFinite(scale) && scale > 0 ? scale : Scale);
