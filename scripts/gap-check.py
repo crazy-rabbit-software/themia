@@ -66,7 +66,8 @@ filling the card edge to edge meets WR-1..WR-4 by that picture: [S-16514] [S-187
 (`pictures`: the picture base's, now playing's cover alone, its Full art) reaching every edge of its card, with the picture
 base's item under it counted in (`pictureBase`'s foot), by the face, never by a kind's name; a desktop icon keeps
 Windows' icon cell (not judged); a tile (quick toggles, power buttons) and a one-line face (clock, date, header) may
-stand centred: the bands over and under the face alike (within the tolerance), and [S-14305] its sides judged as any
+stand centred (a card of theirs that paints an item is a card of items as any other's, [S-14305]): the bands over and
+under the face alike (within the tolerance), and [S-14305] its sides judged as any
 card's (WR-3: each band beside it within the inset; tiles: "nothing else of WR-1..WR-4 is relaxed"); a one-line face or
 [S-14306] a tile's face that fills the height (it grows as one until the height stops it) stands across where its
 card's alignment puts it (a tile: centred), as a reading does ([S-14301]); a reading (a card
@@ -253,9 +254,11 @@ def judge(kind, card, layout, style=''):
     kind_class = classify(kind, style)
     if kind_class == 'windows':
         return []
-    # [S-14305] A one-line kind in a style of the item bases (the clock's and the date's Row, Thin row and Tile: the card
-    # paints an item) is a card of items as any other kind's, judged below and by the item check, never as a centred line.
-    if kind_class == 'one-line' and (layout or {}).get('items'):
+    # [S-14305] A one-line or a tile kind in a style of the item bases (the clock's and the date's Row, Thin row and Tile,
+    # the power button's Thin row, the quick setting's Switch: the card paints an item) is a card of items as any other
+    # kind's, judged below and by the item check, never as a centred face: its row stands at the card's top and a taller card
+    # leaves the room under it empty (WR-153, [S-20191]). The face says it, not the kind's name.
+    if kind_class in ('one-line', 'tile') and (layout or {}).get('items'):
         kind_class = 'card'
     # [S-16514] A picture the face draws from the card's edges to its edges (a cover alone, Full art's band): the face is
     # that picture, which meets WR-1..WR-4 by itself (the owner's exemption for a picture filling the card).
@@ -673,6 +676,12 @@ def self_test():
         # [S-14305] A one-line kind on an item base: its lead's glyph inside its box, its tile's reading over its name.
         ('a date on the row item', card(220, 60, 17.3, 15.3, 17.3, 12.7, items=[{'x': 0, 'y': 0, 'w': 220, 'h': 60}]), ['date'], False),
         ('a clock on the tile', card(110, 100, 22.0, 40.0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 110, 'h': 100}]), ['clock'], False),
+        # [S-14305] [S-20191] A tile kind on an item base: its one row at the top of a taller card, the room under it empty.
+        ('a power button on the thin row in a taller card', card(330, 130, 7.3, 106.7, 14, 265.3,
+                                                                 items=[{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 330, 'h': 30}]), ['power@thin'], False),
+        ('a quick setting on the switch row in a taller card', card(330, 130, 4.0, 106.0, 12, 12,
+                                                                    items=[{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 330, 'h': 30}]), ['quickToggle@switch'], False),
+        ('a power button\'s face, no item, at the top of a taller card', card(330, 130, 7.3, 106.7, 14, 265.3), ['power'], True),
         # [S-16514] A face that is its picture edge to edge (now playing's cover alone, a placeholder fill with its glyph in
         # the middle); a picture inside the card waives nothing.
         ('a cover alone edge to edge', card(160, 160, 50, 50, 50, 50, pictures=[{'x': 0, 'y': 0, 'w': 160, 'h': 160}]), ['music'], False),
