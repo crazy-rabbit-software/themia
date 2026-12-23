@@ -572,7 +572,7 @@ internal sealed partial class AppHost : IDesktopFences
         var view = State.ViewForMonitor(surface.Monitor.Id);
         var widget = WidgetInstance.Create(kind.Id, snapped);
 
-        // [S-13040] A new one on whole icon boxes; every size after that is the user's.
+        // [S-20845] A new one on whole icon boxes; every size after that is the user's.
         if (widget.Config is IHoldsDesktopItems made)
         {
             widget.Rect = FenceCells.Boxed(snapped, surface.Metrics, made, FenceCells.GroundOf(widget));

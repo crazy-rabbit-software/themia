@@ -6323,8 +6323,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   `FixedItemKindsTests.S14500_` (a ready-made group), `GridFitTests.S14500_`,
   `SizeFitTests.S14500_`; renders judged by `scripts/item-check.py` ([S-14813]; its `steps` size set walks one to five cells either side of the natural on each axis
   and odd heights of 11, 13 and 17 cells, `SizeFit.CheckedCells`).
-- **[S-14501]** **A fence steps by one cell** ([S-14500]): its box takes any whole cells from its title bar's rows and
-  one icon box down and `MinAcross` boxes across (rolled up, its title bar alone: `FenceCells.Standing`); its
+- **[S-14501]** **A fence steps by one cell** ([S-14500]): its box takes any whole cells ([S-20845]; rolled up, its title bar alone: `FenceCells.Standing`); its
   boxes stand on the desktop icon grid from the body's start (`FenceGrid.Layout`, `DesktopFences.Lay`, [S-13040]), and
   the room past the last whole box at the far edge and at the foot stays empty, a desktop icon keeping Windows' look
   (the owner's exemption in docs/WIDGET-RULES.md). `FenceGrid.Steps` is gone. Tests
@@ -15075,9 +15074,18 @@ module's `FenceTests`.
   basically just be a helper to align the icon on the underlying engine without this transition in between."): its title
   bar is `FenceGrid.TitleCells` (3) rows of the widget grid ([S-06]) and its body under it whole icon boxes of its own item size
   and style ([S-19950]; whole cells of that grid, [S-11875]), so its frame and every cell of it stand on grid lines. `DesktopFences.Lay` (in every change of the state, `AppHost.LayFences`, and once
-  the displays' metrics are real) snaps the fence's rect to the grid (`FenceCells.Snap`: whole cells, never held to whole icon boxes; a new one is made on whole boxes, `FenceCells.Boxed`) and stands each item's icon on its cell in the fence's order (reading order,
+  the displays' metrics are real) snaps the fence's rect to the grid (`FenceCells.Snap`: whole cells, [S-20845], never held to whole icon boxes; a new one is made on whole boxes, `FenceCells.Boxed`) and stands each item's icon on its cell in the fence's order (reading order,
   as many to a row as the body holds, `FenceGrid.Layout`, the one layout). There is no layout of a fence's items of its own.
   Tests `FenceGridTests.S13040_`, `FenceRulesTests.S13040_`.
+- **[S-20844]** **A small fence** (`FenceForms`, [S-20840]; its icons keep the size the user picked): its title bar and whole icon
+  boxes; the boxes alone where the bar and one box do not both fit; under one box the fence as one item (`ItemFace`): its glyph, name
+  and count, an empty one its message. Rolled up it is its title bar at every width. One function answers for the host, which
+  stands the icons (`FenceCells.Form`, `FenceCells.Of`), and for the view (`FenceView.Forms.cs`), so they never disagree. As one item its
+  icons are hidden and it takes an icon let go anywhere on it, at the end of its items, lit as a title bar is ([S-20461]).
+  Tests `FenceFormsTests.S20844_`.
+- **[S-20845]** **A fence takes every whole cell** ([S-14501], [S-20600]): the lay holds its box to the grid's cells, never to whole icon boxes
+  (`FenceCells.Snap`), so a resize lands where it was let go. A new fence is made on whole icon boxes (`FenceCells.Boxed`). On
+  another screen it is scaled as any card is ([S-20891]). Changing a fence's item size or ground no longer changes its box. Tests `FenceFormsTests.S20845_`.
 - **[S-14263]** **A fence is its title bar and rows of boxes, a picture too** (owner, 2026-11-20, WR-5: "now the
   weather forecast widget always has one block space at the bottom. this should obviously not be"; 2026-11-19: "no
   this is fine if it happens, but there should not be a space at the top"; amended 2026-11-20 by [S-14501]: its box
