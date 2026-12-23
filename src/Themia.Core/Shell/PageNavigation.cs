@@ -7,6 +7,9 @@ public sealed record NavRow(string Key, SettingsRowKind Kind, IReadOnlyList<NavR
 {
     /// <summary>[S-2351] The keys of its tools: a tool that asks first holds its section in this row's card.</summary>
     public IReadOnlyList<string> Tools { get; init; } = [];
+
+    /// <summary>[S-20683] Its card is the one open as its tab opens.</summary>
+    public bool StartsOpen { get; init; }
 }
 
 /// <summary>[S-2301] A section of a page as its navigation sees it: its key over its rows.</summary>
@@ -65,6 +68,10 @@ public sealed record NavPage(IReadOnlyList<NavSection> Sections, IReadOnlyList<N
 
         return Sections.Select(s => In(s.Rows, key)).FirstOrDefault(r => r is not null);
     }
+
+    /// <summary>[S-20683] The card that is open as the sections keyed <paramref name="sections"/> are shown; null for none.</summary>
+    public string? StartsOpen(IReadOnlyList<string> sections)
+        => Sections.Where(s => sections.Contains(s.Key)).SelectMany(s => s.Rows).FirstOrDefault(r => r.StartsOpen)?.Key;
 
     /// <summary>The keys from the page's own row down to the row keyed <paramref name="key"/> (the row's last); empty where it is not there.</summary>
     public IReadOnlyList<string> PathTo(string key)
@@ -160,6 +167,11 @@ public sealed class PageNavigation
         if (path.Count > 0 && page.Tabs.FirstOrDefault(t => t.Sections.Contains(path[0])) is { } holding)
         {
             Tab = holding.Key;
+            if (path.Count == 1)
+            {
+                // [S-20683] A way in to the tab itself finds it as a click on it does.
+                Fold(page.StartsOpen(holding.Sections));
+            }
         }
 
         var rows = page.Sections.FirstOrDefault(s => path.Count > 0 && s.Key == path[0])?.Rows;
@@ -281,12 +293,13 @@ public sealed class PageNavigation
         }
     }
 
-    /// <summary>[S-2345] A tab chosen: no card open, nothing asked on it.</summary>
-    public void ChooseTab(string key)
+    /// <summary>[S-2345] A tab chosen: nothing asked on it and no card open, but [S-20683] the one it opens with.</summary>
+    public void ChooseTab(NavPage page, string key)
     {
+        ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(key);
         Tab = key;
-        Fold(null);
+        Fold(page.Tabs.FirstOrDefault(t => t.Key == key) is { } tab ? page.StartsOpen(tab.Sections) : null);
         Asks.Cancel();
     }
 

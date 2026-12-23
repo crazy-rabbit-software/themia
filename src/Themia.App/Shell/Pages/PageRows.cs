@@ -159,7 +159,7 @@ internal static class PageRows
         {
             SettingsSeparator => row,
             SettingsHeading heading => row with { Text = heading.Text },
-            SettingsNote note => row with { Text = note.Text, Danger = note.Critical, Busy = note.Busy },
+            SettingsNote note => row with { Text = note.Text, Danger = note.Critical, Busy = note.Busy, Bullet = note.Bullet },
             SettingsReading reading => row with
             {
                 Text = reading.Text,
@@ -293,6 +293,7 @@ internal static class PageRows
                 Icon = Icon(submenu.Glyph, submenu.GlyphColour),
                 Rows = Under(submenu.Lines, key),
                 Run = submenu.Run,
+                StartsOpen = submenu.StartsOpen,
 
                 // [S-3732] A widget's list item does not carry its place to its row (as before the one row model): its
                 // line holds it, its card draws no grip yet.

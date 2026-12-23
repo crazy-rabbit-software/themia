@@ -145,6 +145,7 @@ internal sealed class PageBinding
         Field(row.Disabled);
         Field(row.Danger);
         Field(row.Busy);
+        Field(row.Bullet);
         Field(row.Filter);
         Field(row.Keywords);
         Field(row.Owner);

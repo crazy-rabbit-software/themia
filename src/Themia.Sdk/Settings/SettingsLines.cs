@@ -90,6 +90,9 @@ public sealed record SettingsNote(string Key, string Text) : SettingsLine(Key)
 
     /// <summary>[S-3561] Something is being done (a sign-in waiting): a ring before the words.</summary>
     public bool Busy { get; init; }
+
+    /// <summary>[S-20683] A point of a list: a bullet before the words.</summary>
+    public bool Bullet { get; init; }
 }
 
 /// <summary>
@@ -257,6 +260,9 @@ public sealed record SettingsSubmenu(string Key, string Text, string? Glyph, IRe
     /// display, an account: Karpo's thing, §585), never a section of its own.
     /// </summary>
     public bool Card { get; init; }
+
+    /// <summary>[S-20683] Its card is the one open as its tab opens (the newest version).</summary>
+    public bool StartsOpen { get; init; }
 
     /// <summary>[S-2310] A line under its name (a thing's: where a view is shown, a display's resolution).</summary>
     public string? Caption { get; init; }

@@ -49,7 +49,7 @@ public sealed partial class SettingsMenuTests
             On(SettingsMenu.Keys.General).Select(l => l.Key));
         Assert.Equal([SettingsMenu.Keys.Backup], page.Tabs[2].Sections);
 
-        // Nothing is folded away but the versions before this one.
+        // Nothing is folded away but the versions.
         Assert.All(page.Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>(), s => Assert.StartsWith("versions/", s.Key, StringComparison.Ordinal));
         Assert.DoesNotContain(SettingsPages.Lines(page), l => l.Key.StartsWith(SettingsMenu.Keys.Motion, StringComparison.Ordinal));
     }

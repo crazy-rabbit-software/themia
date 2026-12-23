@@ -139,7 +139,7 @@ public sealed class PageNavigationTests
         nav.ToggleCard("views", inside: false);
         nav.Asks.Show("views/name");
 
-        nav.ChooseTab("second");
+        nav.ChooseTab(Page(), "second");
         Assert.Null(nav.Open);
         Assert.Null(nav.Asks.Open);
         Assert.Equal("second", nav.ShownTab(Page())!.Key);
@@ -204,12 +204,38 @@ public sealed class PageNavigationTests
         Assert.Null(nav.Open);
     }
 
+    [Fact]
+    public void S20683_a_tab_opens_with_the_card_that_starts_open_and_a_closed_one_stays_closed()
+    {
+        var page = new NavPage(
+            [new NavSection("a", [Row("a/1", SettingsRowKind.Toggle)]), new NavSection("b", [Row("b/1", SettingsRowKind.Expander) with { StartsOpen = true }, Row("b/2", SettingsRowKind.Expander)])],
+            [new NavTab("a", ["a"]), new NavTab("b", ["b"])]);
+        var nav = new PageNavigation();
+
+        nav.ChooseTab(page, "b");
+        Assert.Equal("b/1", nav.Open);
+
+        // Closed by a click it stays so, whatever the page draws again.
+        nav.ToggleCard("b/1", inside: false);
+        nav.Prune(page);
+        Assert.Null(nav.Open);
+
+        nav.ChooseTab(page, "a");
+        Assert.Null(nav.Open);
+
+        // A way in to the tab opens it, one to another card opens that alone.
+        nav.Enter(page, ["b"]);
+        Assert.Equal("b/1", nav.Open);
+        nav.Enter(page, ["b", "b/2"]);
+        Assert.Equal("b/2", nav.Open);
+    }
+
     /// <summary>[S-20312] An import's question, asked once its file is read, stands in sight whichever tab was shown meanwhile.</summary>
     [Fact]
     public void S20312_a_question_asked_at_a_row_shows_the_tab_the_row_stands_on()
     {
         var nav = new PageNavigation();
-        nav.ChooseTab("first");
+        nav.ChooseTab(Page(), "first");
 
         nav.AskAt(Page(), "look/reset");
 
