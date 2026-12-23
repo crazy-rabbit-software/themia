@@ -185,12 +185,6 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         _title.Text = words.Title;
         _artist.Text = face.Album ? words.ArtistAndAlbum : words.Artist;
         var room = face.Artist.Width;
-        if (face.Album && WidthOf(_artist) > room)
-        {
-            // The album only where it stands whole beside the artist.
-            _artist.Text = words.Artist;
-        }
-
         var title = face.Title;
         if (face.OneLine)
         {

@@ -21,7 +21,7 @@ public readonly record struct VisualizerBox(double X, double Y, double Width, do
 /// <param name="TitleStep">The name's type step.</param>
 /// <param name="Artist">Where the artist stands; none in a low box too narrow for both. In a low box it shares the name's line, at its right end.</param>
 /// <param name="ArtistStep">The artist's type step.</param>
-/// <param name="Album">Whether the album may follow the artist, where the two stand whole.</param>
+/// <param name="Album">Whether the album follows the artist, the two one text that may end in an ellipsis.</param>
 /// <param name="Graph">The graph's box.</param>
 /// <param name="Marks">How many bands, bars or spokes it draws.</param>
 /// <param name="Gap">The room between two bars; 0 for the wave and the ring.</param>
@@ -70,7 +70,7 @@ public static class VisualizerArrangement
     /// <summary>From this width a low box has room for the artist at its end, and a ring stands beside its words.</summary>
     public const double PairWidth = 200;
 
-    /// <summary>From this width the album may follow the artist.</summary>
+    /// <summary>From this width the album follows the artist.</summary>
     public const double AlbumWidth = 300;
 
     /// <summary>From this box the name is on Title and the artist on Body.</summary>
