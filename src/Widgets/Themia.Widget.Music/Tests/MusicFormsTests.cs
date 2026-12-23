@@ -125,6 +125,13 @@ public sealed class MusicFormsTests
                 Assert.True(fit.Width * fit.Scale <= lay.Item!.Value.Width + 1e-3 && fit.Height * fit.Scale <= lay.Item.Value.Height + 1e-3, $"{box}: over its room");
                 Assert.Equal(shown.Contains(MusicPart.Cover), lay.Picture.Width * lay.Picture.Height > 1);
 
+                // A stack's box is too narrow for the row's own line, which would put the buttons beside a cut title.
+                if (double.IsFinite(fit.Width) && fit.Height > 60 && place.Parts.Contains(MusicPart.Title) && place.Spec.Controls == 3)
+                {
+                    var stack = FamilySpace.Within(fit.Height);
+                    Assert.True(FamilySpace.Within(fit.Width) / (RowForms.NameLeast + FamilySpace.S3 + ItemControls.SlotWidth(3)) < stack / (stack + FamilySpace.S3), $"{box}: the row's line takes the stack");
+                }
+
                 // What stands on the title's line leaves it an ordinary title whole.
                 var stacked = double.IsFinite(fit.Width) && fit.Height > 60;
                 var beside = stacked ? 0 : (place.Spec.Controls > 0 ? FamilySpace.S3 + (place.Spec.Item == ItemBase.Thin ? ItemControls.Width(place.Spec.Controls) : ItemControls.SlotWidth(place.Spec.Controls)) : 0)
@@ -176,6 +183,16 @@ public sealed class MusicFormsTests
             Assert.Equal(MusicRules.StatusMessage(state), item.Tooltip);
         }
     }
+
+    [Theory]
+    [InlineData(20, 20, 0)]
+    [InlineData(30, 30, 1)]
+    [InlineData(40, 40, 1)]
+    [InlineData(90, 30, 1)]
+    [InlineData(100, 30, 3)]
+    [InlineData(110, 100, 3)]
+    public void S20881_buttons_alone_show_as_soon_as_they_read(double width, double height, int buttons)
+        => Assert.Equal(buttons, MusicForms.Fit(MusicStyle.Stacked, [MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next], width, height).Spec.Controls);
 
     [Fact]
     public void S20874_a_part_hidden_is_in_no_form_and_buttons_alone_still_show()

@@ -93,8 +93,8 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   so nothing playing, a long name or no artist stands like any other track; an empty second line keeps its room.
 - **[S-20881]** **Parts switched off** keep to the same forms with the card in place of the cover: no cover is drawn, and no
   button stands without a name the user shows. The smallest forms: a title (with or without buttons) its first two words'
-  letters, then the title from about 100 x 20; buttons alone the music glyph, then play alone, centred, from 32 x 32,
-  all three from 96 x 32; the progress alone the music glyph, then the slider from 68 x 20, its times beside it from there
+  letters, then the title from about 100 x 20; buttons alone the music glyph, then play alone, centred, from 30 x 30,
+  all three from 99 x 30; the progress alone the music glyph, then the slider from 68 x 20, its times beside it from there
   as the width allows. Tests `MusicFormsTests.S20879_`, `.S20881_`.
 - **[S-20882]** **Nothing playing in Stacked and Full art** is said in the title's place, "Nothing playing" with a player or without
   one, no "--" before it ([S-16508]'s stays the Side's and the Strip's); the reason is the tooltip. Tests
