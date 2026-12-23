@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Themia.Core.Geometry;
 using Themia.Core.Icons;
 using Themia.Core.Model;
@@ -134,6 +135,44 @@ public sealed class WidgetStylesTests
         config.Style = (ClockStyle)42;
         Assert.NotNull(WidgetStyles.Repair(config));
         Assert.Equal(ClockStyle.Digital, config.Style);
+    }
+
+    [JsonConverter(typeof(StyleJsonConverter<Kept, Dropped>))]
+    private enum Kept
+    {
+        First = 0,
+        Second = 1,
+    }
+
+    private sealed class Dropped : IRetiredStyles<Kept>
+    {
+        public static IReadOnlyDictionary<string, Kept> Retired { get; } = new Dictionary<string, Kept>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["gone"] = Kept.First,
+            ["alsoGone"] = Kept.Second,
+        };
+    }
+
+    [Theory]
+    [InlineData("\"gone\"", 0)]
+    [InlineData("\"alsoGone\"", 1)]
+    [InlineData("\"ALSOGONE\"", 1)]
+    [InlineData("\"sundial\"", null)]
+    [InlineData("3", null)]
+    public void S21330_a_retired_name_reads_as_its_successor_to_put_in_and_never_as_a_style(string stored, int? successor)
+    {
+        var read = JsonSerializer.Deserialize<Kept>(stored);
+
+        Assert.False(Enum.IsDefined(read));
+        Assert.Equal(successor, StyleJson.Successor((int)read));
+    }
+
+    [Fact]
+    public void S21330_a_style_still_there_reads_and_writes_as_its_name()
+    {
+        Assert.Equal(Kept.Second, JsonSerializer.Deserialize<Kept>("\"second\""));
+        Assert.Equal("\"second\"", JsonSerializer.Serialize(Kept.Second));
+        Assert.Null(StyleJson.Successor((int)Kept.Second));
     }
 
     [Fact]

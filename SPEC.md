@@ -4922,6 +4922,11 @@ widget on the properties panel ([S-6007], its one place, [S-6536]). Owning files
   one config refuses the whole state file). An unknown name, a number or any other token reads as
   unknown, and load validation (`WidgetStyles.Repair`, for every styled kind at once) sets the
   kind's first style and logs the repair.
+- **[S-21330]** **A style that goes names the one that took its place** (`IRetiredStyles<T>`, read by
+  `StyleJsonConverter<T, TRetired>`): a kind that drops styles lists their wire names with their successors, a closed set
+  beside its enum. A stored retired name reads as a value that is no style's, and `WidgetStyles.Repair` puts the successor in
+  and logs it once ("... style retired; many"); the state is then saved with the successor's name. Without a line there the name is unknown and the kind's
+  first style takes over ([S-6004]). Tests `WidgetStylesTests.S21330_` and one per name in the kind's own.
 - **[S-6005]** A view receives a style change like any config change (`ApplyConfig`): it re-lays
   itself for the style on the same responsive ladder ([S-660]..[S-666], concise first), and lets go
   of whatever the previous style built or subscribed.
