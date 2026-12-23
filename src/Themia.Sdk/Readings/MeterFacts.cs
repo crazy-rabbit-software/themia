@@ -6,9 +6,9 @@ namespace Themia.Sdk.Readings;
 
 /// <summary>
 /// [S-20952] One wording of a text, tried longest first and drawn only whole. <paramref name="Held"/> is the widest it can become ("Average
-/// 100%" for "Average 5%"), so a changing figure never changes the wording.
+/// 100%" for "Average 5%"), so a changing figure never changes the wording. <paramref name="Span"/>: it says the span ("in the last hour"), which a card says once.
 /// </summary>
-public readonly record struct MeterWording(string Text, string Held)
+public readonly record struct MeterWording(string Text, string Held, bool Span = false)
 {
     public static implicit operator MeterWording(string text) => FromString(text);
 
@@ -39,23 +39,24 @@ public sealed record MeterWord(string Value, string Unit = "", string? Brief = n
     }
 }
 
-/// <summary>[S-20953] One of the cards' rows (<see cref="FactRow"/>) with what a meter adds: the name's short wording, and the program it is.</summary>
+/// <summary>[S-20953] One of the cards' rows (<see cref="FactRow"/>) with what a meter adds: the program it is.</summary>
 /// <param name="Fact">The row.</param>
-/// <param name="Short">The name's short wording.</param>
 /// <param name="App">The executable whose own icon leads it (empty: one not known); null: it is no program.</param>
-public sealed record MeterRow(FactRow Fact, string? Short = null, string? App = null)
+public sealed record MeterRow(FactRow Fact, string? App = null)
 {
     /// <summary>A fact: its name in the secondary text, its value a figure with its unit; <paramref name="share"/>: its bar.</summary>
     public static MeterRow Of(string name, string value, string? brief = null, double? share = null)
-        => new(new FactRow(name, FactValue.Figure(value)) { Share = share }, brief);
+        => new(new FactRow(name, FactValue.Figure(value)) { Share = share, Shorter = Shorter(brief) });
 
     /// <summary>A thing of its own (another drive, a connection): its name in the primary text.</summary>
     public static MeterRow Thing(string name, string value, string? brief = null, double? share = null)
-        => new(new FactRow(name, FactValue.Figure(value)) { Main = true, Share = share }, brief);
+        => new(new FactRow(name, FactValue.Figure(value)) { Main = true, Share = share, Shorter = Shorter(brief) });
 
     /// <summary>A program under its own icon, 16.</summary>
     public static MeterRow Program(string name, string value, string app, string? brief = null)
-        => new(new FactRow(name, FactValue.Figure(value)) { Main = true, Led = true }, brief, app);
+        => new(new FactRow(name, FactValue.Figure(value)) { Main = true, Led = true, Shorter = Shorter(brief) }, app);
+
+    private static IReadOnlyList<string> Shorter(string? brief) => brief is null ? [] : [brief];
 }
 
 /// <summary>[S-20954] One direction of a kind that has two (read and write, down and up): a headline, a graph and rows of its own, never added to the other's.</summary>
@@ -67,9 +68,6 @@ public sealed record MeterDirection(string Name, string Mark, double Now, MeterW
 {
     /// <summary>"Down, peak 8.9 MB/s in the last hour", as many wordings in each direction.</summary>
     public IReadOnlyList<MeterWording> Contexts { get; init; } = [];
-
-    /// <summary>"4.1 GB received", at the context's end where no row says it.</summary>
-    public string Moved { get; init; } = string.Empty;
 
     /// <summary>Its facts, the same ones in the same order in each direction.</summary>
     public IReadOnlyList<MeterRow> Rows { get; init; } = [];
@@ -108,6 +106,9 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
 
     /// <summary>Whether <see cref="Figure"/> stands at the lead's end as well (a memory's, a battery's and a drive's share).</summary>
     public bool FigureAtEnd { get; init; }
+
+    /// <summary>What the share at the end is ("used"), under it beside a short lead's "free".</summary>
+    public string ShareName { get; init; } = string.Empty;
 
     /// <summary>The share a track shows; null: none.</summary>
     public double? Share { get; init; }
@@ -162,7 +163,7 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>"Using it most".</summary>
     public IReadOnlyList<MeterWording> ProgramsTitles { get; init; } = [];
 
-    /// <summary>Its two directions, in place of everything above but the titles and <see cref="SmallContexts"/>; empty: one figure.</summary>
+    /// <summary>Its two directions, in place of everything above but the titles; empty: one figure.</summary>
     public IReadOnlyList<MeterDirection> Directions { get; init; } = [];
 
     /// <summary>"Other drives", "By connection".</summary>

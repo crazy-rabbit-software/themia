@@ -67,7 +67,7 @@ internal sealed partial class MeterPanel : PlacedPanel
                     written.Show(text);
 
                     // A letter's side may stand past its width: a text that is whole is never cut by a part of a DIP.
-                    Put(written.Text, text.Cut ? text.Box : text.Box with { Width = text.Box.Width + 2 });
+                    Put(written.Text, text.Cut ? text.Box : text.Box with { X = text.Box.X - (text.AtEnd ? 2 : 0), Width = text.Box.Width + 2 });
                     break;
                 case MeterGraph graph:
                     var plot = Next(_plots, ref plots, static () => new MeterPlotView());
@@ -120,6 +120,7 @@ internal sealed partial class MeterPanel : PlacedPanel
 
         public void Show(MeterText text)
         {
+            Text.TextAlignment = text.AtEnd ? TextAlignment.Right : TextAlignment.Left;
             if (ReferenceEquals(_type, FamilyLook.Type) && text.Runs.SequenceEqual(_runs))
             {
                 return;

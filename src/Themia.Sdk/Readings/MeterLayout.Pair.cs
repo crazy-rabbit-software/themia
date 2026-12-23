@@ -33,7 +33,7 @@ public static partial class MeterLayout
             {
                 PairLine();
             }
-            else if (!bar && (_w < CardWidth || (_w < NameBeside && _h < RowHeight)))
+            else if (!bar && (_w < CardWidth || (_h < RowHeight && room.Named && (_w < NameBeside || !Beside(1))) || (_h < RowHeight && _w < NameBeside)))
             {
                 PairNarrow();
             }
@@ -47,7 +47,24 @@ public static partial class MeterLayout
             }
         }
 
-        private void MarkAndRate(MeterDirection d, string mark, List<MeterRun> rate, double x, double y, double width)
+        /// <summary>
+        /// Both rates over each other after their marks, in the fullest writing whose mark stands clear of its figure in either direction: whole,
+        /// with the brief unit, without one; null: not even that has room. The unit goes before the gap.
+        /// </summary>
+        private List<MeterRun>[]? Marked(double width)
+        {
+            foreach (var word in new Func<MeterDirection, MeterWord>[] { d => d.Figure, d => Brief(d.Figure), Least })
+            {
+                if (f.Directions.All(d => Wide(d.Mark, MeterStep.Caption) + FamilySpace.S1 + Held([word(d)], MeterStep.CaptionStrong) <= width))
+                {
+                    return [.. f.Directions.Select(d => Figure([word(d)], MeterStep.CaptionStrong, ColourRole.TextPrimary))];
+                }
+            }
+
+            return null;
+        }
+
+        private void MarkAndRate(string mark, List<MeterRun> rate, double x, double y, double width)
         {
             Text(mark, MeterStep.Caption, ColourRole.TextSecondary, x, y);
             TextAtEnd(rate, x + width, y, Small);
@@ -56,7 +73,7 @@ public static partial class MeterLayout
         private void PairAlone()
         {
             var least = f.Directions.Select(d => Figure([Least(d)], MeterStep.CaptionStrong, ColourRole.TextPrimary)).ToList();
-            if (_w >= 30 && _h >= G(120))
+            if (_w >= 30 && _h >= G(160))
             {
                 var half = Math.Floor(_h / 2);
                 for (var i = 0; i < 2; i++)
@@ -70,14 +87,9 @@ public static partial class MeterLayout
                 return;
             }
 
-            if (_w >= G(36) && _h >= G(36))
+            if (_w >= G(36) && _h >= G(36) && Marked(_w - (2 * LineSide)) is not null)
             {
-                var side = Math.Min(3, _side);
-                for (var i = 0; i < 2; i++)
-                {
-                    MarkAndRate(f.Directions[i], f.Directions[i].Mark, least[i], side, Math.Floor(_h / 2) - Small + (i * Small), _w - (2 * side));
-                }
-
+                Stacked();
                 return;
             }
 
@@ -86,16 +98,44 @@ public static partial class MeterLayout
             InTheMiddle(brief ? Rate(busy, MeterStep.CaptionStrong, brief: true) : Figure([Least(busy)], MeterStep.CaptionStrong, ColourRole.TextPrimary), Math.Floor((_h - Small) / 2), Small);
         }
 
+        /// <summary>Both rates over each other at the end, their marks before them, the name beside them where they keep their units.</summary>
+        private void Stacked()
+        {
+            var side = LineSide;
+            var width = _w - (2 * side);
+            var whole = f.Directions.Max(d => Wide(d.Mark, MeterStep.Caption) + FamilySpace.S1 + HeldRate(d, MeterStep.CaptionStrong));
+            var name = First(Names, width - whole - FamilySpace.S1, MeterStep.Caption) ?? string.Empty;
+            var each = name.Length > 0 ? whole : width;
+            Text(name, MeterStep.Caption, ColourRole.TextSecondary, side, Math.Floor((_h - Small) / 2));
+            var rates = Marked(each);
+            for (var i = 0; i < 2; i++)
+            {
+                MarkAndRate(rates is null ? string.Empty : f.Directions[i].Mark, rates?[i] ?? Figure([Least(f.Directions[i])], MeterStep.CaptionStrong, ColourRole.TextPrimary), _w - side - each, Math.Floor(_h / 2) - Small + (i * Small), each);
+            }
+        }
+
         private void PairLine()
         {
-            var thin = _h < Row || _w < NameBeside;
+            var side = LineSide;
+            var width = _w - (2 * side);
+            var words = false;
+            string Mark(MeterDirection d) => words ? d.Name : d.Mark;
+            double All(MeterStep figure, MeterStep mark, MeterStep title) => f.Directions.Sum(d => Wide(Mark(d), mark) + Gap + HeldRate(d, figure)) + Between + (Longest.Length > 0 ? Wide(Longest, title) + Side : 0);
+            if (_h >= G(36) && All(MeterStep.CaptionStrong, MeterStep.Caption, MeterStep.Caption) > width)
+            {
+                Stacked();
+                return;
+            }
+
+            var thin = _h < Row || _w < NameBeside || All(MeterStep.BodyStrong, MeterStep.Body, MeterStep.BodyStrong) > width;
             var (step, word, line) = thin ? (MeterStep.CaptionStrong, MeterStep.Caption, Small) : (MeterStep.BodyStrong, MeterStep.Body, MeterSteps.Line(MeterStep.BodyStrong));
             var nameStep = thin ? MeterStep.Caption : MeterStep.BodyStrong;
-            var side = _w < CardWidth ? Math.Min(3, _side) : _side;
-            var (width, gap) = (_w - (2 * side), thin ? FamilySpace.S1 : Gap);
+            var gap = thin ? FamilySpace.S1 : Gap;
+            words = true;
+            words = All(step, word, nameStep) <= width;
             var brief = false;
-            List<MeterRun> One(MeterDirection d) => [new(_w >= G(260) ? d.Name : d.Mark, word, ColourRole.TextSecondary), .. Rate(d, step, brief)];
-            double WideOf(MeterDirection d) => Wide(_w >= G(260) ? d.Name : d.Mark, word) + gap + HeldRate(d, step, brief);
+            List<MeterRun> One(MeterDirection d) => [new(Mark(d), word, ColourRole.TextSecondary), .. Rate(d, step, brief)];
+            double WideOf(MeterDirection d) => Wide(Mark(d), word) + gap + HeldRate(d, step, brief);
             var y = Math.Floor((_h - line) / 2);
             void Put(MeterDirection d, double x)
             {
@@ -107,12 +147,16 @@ public static partial class MeterLayout
             var shown = f.Directions;
             var held = shown.Sum(WideOf) + Between;
             var name = held <= width ? First(Names, width - held - Side, nameStep) ?? string.Empty : string.Empty;
-            if (held > width)
+
+            // Both only with the name: a shorter line says the name and the busier.
+            if (held > width || (name.Length == 0 && Shortest.Length > 0))
             {
+                // The shortest name: a longer one would be given up for the other rate.
                 shown = [Busier];
-                brief = WideOf(Busier) > width;
+                brief = f.Directions.Max(WideOf) > width;
+                held = f.Directions.Max(WideOf);
+                name = Wide(Shortest, nameStep) + Head + held <= width ? Shortest : string.Empty;
                 held = WideOf(Busier);
-                name = First(Names, width - held - Head, nameStep) ?? string.Empty;
             }
 
             Text(name, nameStep, ColourRole.TextPrimary, side, y);
@@ -135,12 +179,13 @@ public static partial class MeterLayout
                 Parts.Add(new MeterText(new(side, Math.Min(Head, y - Small), Math.Min(width, Wide(name, MeterStep.Caption)), Small), [new(name, MeterStep.Caption, ColourRole.TextSecondary)], Cut: true));
             }
 
-            var each = _h >= G(120) ? Math.Floor((_h - y) / 2) : Small;
+            var each = _h >= G(160) ? Math.Floor((_h - y) / 2) : Small;
+            var rates = Marked(width);
             for (var i = 0; i < 2; i++)
             {
                 var d = f.Directions[i];
                 var top = y + (i * each);
-                MarkAndRate(d, d.Mark, Rate(d, MeterStep.CaptionStrong, brief: true), side, top, width);
+                MarkAndRate(rates is null ? string.Empty : d.Mark, rates?[i] ?? Figure([Least(d)], MeterStep.CaptionStrong, ColourRole.TextPrimary), side, top, width);
                 if (each > G(40))
                 {
                     Graph(d.Plot, 0, top + Small + FamilySpace.S1, _w, each - Small - Gap);
@@ -148,41 +193,30 @@ public static partial class MeterLayout
             }
         }
 
+        /// <summary>What a row of two needs beside the whole name: a column of both rates, or each in a cell of its own from 260 wide.</summary>
+        private bool Beside(int cells) => Wide(Longest, MeterStep.BodyStrong) + Side + (cells * G(80)) + ((cells - 1) * Between) <= _w - (2 * _side);
+
         private void PairRow()
         {
-            var narrow = _w < G(260);
+            var narrow = _w < G(260) || !Beside(2);
             var width = _w - (2 * _side);
-            var cell = narrow ? Math.Min(width, G(80)) : G(80);
-            var taken = narrow ? cell + Side : (2 * cell) + Between + Side;
             var line = MeterSteps.Line(MeterStep.BodyStrong);
-            if (room.Named)
-            {
-                var name = First(Names, width - taken, MeterStep.BodyStrong) ?? Shortest;
-                var context = narrow ? string.Empty : First(f.SmallContexts, width - taken);
-                var y = Math.Floor((_h - line - (context.Length > 0 ? Small : 0)) / 2);
-                if (Wide(name, MeterStep.BodyStrong) <= width - taken)
-                {
-                    Text(name, MeterStep.BodyStrong, ColourRole.TextPrimary, _side, y);
-                }
-
-                Text(context, MeterStep.Caption, ColourRole.TextSecondary, _side, y + line);
-            }
-
+            Text(Longest, MeterStep.BodyStrong, ColourRole.TextPrimary, _side, Math.Floor((_h - line) / 2));
             for (var i = 0; i < 2; i++)
             {
                 var d = f.Directions[i];
                 if (narrow)
                 {
-                    var wide = room.Named ? cell : width;
-                    var whole = Wide(d.Mark, MeterStep.Caption) + FamilySpace.S1 + HeldRate(d, MeterStep.BodyStrong) <= wide;
+                    var wide = room.Named ? Math.Min(width, G(80)) : width;
+                    var one = f.Directions.All(o => Wide(o.Mark, MeterStep.Caption) + FamilySpace.S1 + HeldRate(o, MeterStep.BodyStrong) <= wide) ? MeterStep.BodyStrong : MeterStep.CaptionStrong;
                     var at = Math.Floor(_h / 2) - line + (i * line);
                     Text(d.Mark, MeterStep.Caption, ColourRole.TextSecondary, _w - _side - wide, at + 2);
-                    TextAtEnd(Rate(d, MeterStep.BodyStrong, brief: !whole), _w - _side, at, line);
+                    TextAtEnd(Rate(d, one), _w - _side, at + Math.Floor((line - MeterSteps.Line(one)) / 2), MeterSteps.Line(one));
                     continue;
                 }
 
-                var x = _w - _side - (2 * cell) - Between + (i * (cell + Between));
-                var step = f.Directions.All(o => HeldRate(o, MeterStep.Title) <= cell) ? MeterStep.Title : MeterStep.BodyStrong;
+                var x = _w - _side - (2 * G(80)) - Between + (i * (G(80) + Between));
+                var step = f.Directions.All(o => HeldRate(o, MeterStep.Title) <= G(80)) ? MeterStep.Title : MeterStep.BodyStrong;
                 var tall = MeterSteps.Line(MeterStep.Title);
                 var top = Math.Floor((_h - tall - Small) / 2);
                 Text(Rate(d, step), x, top + tall - MeterSteps.Line(step), MeterSteps.Line(step));
@@ -193,7 +227,7 @@ public static partial class MeterLayout
         private void PairCard()
         {
             var half = Math.Floor(_h / 2);
-            if (_card >= G(220) && (_w < G(260) || Facts(Math.Floor(_w / 2) - (2 * Side), _h) < Facts(_w - (2 * _side), half)))
+            if (_card >= G(220) && (_w < G(260) || Tells(_w - (2 * _side), half).IsProperSupersetOf(Tells(Math.Floor(_w / 2) - (2 * Side), _h))))
             {
                 Lane(0, _side, _side, _w, 0, half);
                 Parts.Add(new MeterRule(new(_side, half, _w - (2 * _side), FamilyShape.Hairline)));
@@ -206,15 +240,21 @@ public static partial class MeterLayout
                 var width = _w - (2 * _side);
                 var each = Math.Min(MeterSteps.Line(MeterStep.Title), Math.Floor(_h / 2));
                 var y = Math.Floor(Math.Min(Gap, (_h - (2 * each)) / 2));
+                var band = _h >= G(120) ? Math.Floor(_h / 2) : each;
                 var words = _w >= G(140);
-                var step = f.Directions.All(d => HeldRate(d, MeterStep.Title) + Side + Wide(words ? d.Name : d.Mark, MeterStep.Caption) <= width) ? MeterStep.Title : MeterStep.BodyStrong;
+                var step = f.Directions.All(d => HeldRate(d, MeterStep.Title) + Side + Wide(words ? d.Name : d.Mark, MeterStep.Caption) <= width) ? MeterStep.Title
+                    : f.Directions.All(d => HeldRate(d, MeterStep.BodyStrong) + FamilySpace.S1 + Wide(words ? d.Name : d.Mark, MeterStep.Caption) <= width) ? MeterStep.BodyStrong : MeterStep.CaptionStrong;
                 for (var i = 0; i < 2; i++)
                 {
                     var d = f.Directions[i];
-                    var top = y + (i * each);
+                    var top = (band > each ? FamilySpace.S1 : y) + (i * band);
                     var line = Math.Min(each, MeterSteps.Line(step));
                     Text(words ? d.Name : d.Mark, MeterStep.Caption, ColourRole.TextSecondary, _side, top + Math.Floor((each - Small) / 2) + 2);
                     TextAtEnd(Rate(d, step), _w - _side, top + Math.Floor((each - line) / 2), line);
+                    if (band > each)
+                    {
+                        Graph(d.Plot, 0, top + each, _w, band - each - Gap);
+                    }
                 }
 
                 return;
@@ -243,23 +283,21 @@ public static partial class MeterLayout
             var kept = Kept(shared);
             var (rows, others) = Under(shared, tall);
 
-            var last = f.Directions.Min(o => o.Contexts.Count) - 1;
-            var said = Enumerable.Range(0, last + 1).FirstOrDefault(i => f.Directions.All(o => Held(o.Contexts[i]) <= shared), last);
+            var legend = Legended(tall, rows, others);
+            var said = Told(shared, legend);
             var context = top + Head + Lead;
             if (said >= 0)
             {
                 Text(d.Contexts[said].Text, MeterStep.Caption, ColourRole.TextSecondary, x + left, context);
             }
 
-            if (said == 0 && rows < 2 && f.Directions.All(o => Held(o.Contexts[0]) + Between + Wide(FigureTemplate.Of(o.Moved), MeterStep.Caption) <= shared))
-            {
-                TextAtEnd(d.Moved, MeterStep.Caption, ColourRole.TextTertiary, x + wide - right, context);
-            }
-
             var y = context + Small;
             if (rows > 0)
             {
-                Lines(kept.Take(rows).Select(i => d.Rows[i]), x + left, y + Head, width);
+                // One name for one fact: where either direction needs the shorter one, both say it.
+                MeterRow Alike(int i) => f.Directions.All(o => Wide(o.Rows[i].Fact.Name, MeterStep.Body) + FamilySpace.ColumnGap + Wide(FigureTemplate.Of(o.Rows[i].Fact.Values[0].Text), MeterStep.Body) <= shared)
+                    ? d.Rows[i] : d.Rows[i] with { Fact = d.Rows[i].Fact with { Name = d.Rows[i].Fact.Names[^1], Shorter = [] } };
+                Lines(kept.Take(rows).Select(Alike), x + left, y + Head, width);
                 y += Head + (rows * Row);
             }
 
@@ -275,7 +313,6 @@ public static partial class MeterLayout
                 return;
             }
 
-            var legend = foot - y >= G(72);
             if (legend)
             {
                 Legends(f.LegendStart, [d.PeakAt], x + left, y + Gap, width);
@@ -293,22 +330,50 @@ public static partial class MeterLayout
 
         /// <summary>The rows whose name and widest value are whole in <paramref name="width"/> in both directions, by their place.</summary>
         private List<int> Kept(double width) => [.. Enumerable.Range(0, f.Directions.Min(d => d.Rows.Count))
-            .Where(i => f.Directions.All(d => Wide(d.Rows[i].Short ?? d.Rows[i].Fact.Name, MeterStep.Body) + FamilySpace.ColumnGap + Wide(FigureTemplate.Of(d.Rows[i].Fact.Values[0].Text), MeterStep.Body) <= width))];
+            .Where(i => f.Directions.All(d => Wide(d.Rows[i].Fact.Names[^1], MeterStep.Body) + FamilySpace.ColumnGap + Wide(FigureTemplate.Of(d.Rows[i].Fact.Values[0].Text), MeterStep.Body) <= width))];
 
         /// <summary>How many facts a direction has room for under its headline and over its graph, and under all of them how many of the others.</summary>
         private (int Rows, int Others) Under(double width, double tall)
         {
             var kept = Kept(width).Count;
-            var rows = tall >= G(160) ? Math.Clamp((int)Math.Floor((tall - G(132)) / Row), 0, kept) : 0;
+            var rows = tall >= G(160) ? Math.Clamp((int)Math.Floor((tall - G(136)) / Row), 0, kept) : 0;
             var left = tall - Head - Headline - (rows > 0 ? Head + (rows * Row) : 0);
             var others = rows == kept && width >= G(140) ? Math.Clamp((int)Math.Floor((left - G(144)) / Row), 0, f.Directions.Min(d => d.Others.Count)) : 0;
             return (rows, others);
         }
 
-        private int Facts(double width, double tall)
+        /// <summary>Whether the graph under so many facts has its legend: in both directions or in neither.</summary>
+        private bool Legended(double tall, int rows, int others)
+            => f.Directions.All(d => d.Plot is not null)
+                && tall - Head - Headline - (rows > 0 ? Head + (rows * Row) : 0) - (others > 0 ? Gap + Small + (others * Row) : 0) >= G(72);
+
+        /// <summary>The longest wording of the context: under it a legend says the span, so the context does not.</summary>
+        private int FirstTold(bool legend)
+        {
+            var last = f.Directions.Min(o => o.Contexts.Count) - 1;
+            return legend ? Enumerable.Range(0, last + 1).FirstOrDefault(i => f.Directions.All(o => !o.Contexts[i].Span), last) : Math.Min(0, last);
+        }
+
+        /// <summary>Which wording of the context both directions have room for; -1: a direction has none.</summary>
+        private int Told(double width, bool legend)
+        {
+            var last = f.Directions.Min(o => o.Contexts.Count) - 1;
+            return last < 0 ? last : Enumerable.Range(FirstTold(legend), last + 1 - FirstTold(legend)).FirstOrDefault(i => f.Directions.All(o => Held(o.Contexts[i]) <= width), last);
+        }
+
+        /// <summary>What a direction says in a lane of that size: its rows by their place, the others after them, and -1 more than its name.</summary>
+        private HashSet<int> Tells(double width, double tall)
         {
             var (rows, others) = Under(width, tall);
-            return rows + others;
+            var legend = Legended(tall, rows, others);
+            var said = Told(width, legend);
+            HashSet<int> tells = [.. Kept(width).Take(rows), .. Enumerable.Range(100, others)];
+            if (said >= 0 && said < f.Directions.Min(d => d.Contexts.Count) - 1)
+            {
+                tells.Add(-1);
+            }
+
+            return tells;
         }
     }
 }

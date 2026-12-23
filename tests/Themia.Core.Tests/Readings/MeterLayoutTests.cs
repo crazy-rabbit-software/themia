@@ -26,11 +26,14 @@ public sealed class MeterLayoutTests
         return track.Read();
     }
 
+    /// <summary>A sentence over the span, then without it, as the words of the span come.</summary>
+    private static MeterWording[] Hour(string text) => [MeterWording.FromString(text + " in the last hour") with { Span = true }, text];
+
     private static readonly MeterFacts Load = new("CPU", MeterWord.Of("31%"))
     {
         Contexts = ["Average 30%, 52 °C", "Average 30%"],
-        RowsContexts = ["Average 30% in the last hour", "Average 30%"],
-        Asides = ["Peak 74% in the last hour", "Peak 74% in 1 h", "Peak 74%"],
+        RowsContexts = Hour("Average 30%"),
+        Asides = Hour("Peak 74%"),
         Plot = Plot,
         Share = 0.31,
         LegendStart = "Last hour",
@@ -47,10 +50,15 @@ public sealed class MeterLayoutTests
         Figure = MeterWord.Of("52%"),
         Lead = [new MeterWord("15", " GB free")],
         ShortLead = [new MeterWord("15", " GB")],
-        ShortLeadContexts = ["free, 52% used"],
+        ShortLeadContexts = ["free, 52% used", "free, 52%", "free"],
+        ShareName = "used",
         SmallContexts = ["15 GB free"],
         FigureAtEnd = true,
         RowsFirst = 1,
+        Contexts = ["of 32 GB"],
+        BesideContexts = ["52% used of 32 GB", "of 32 GB"],
+        RowsContexts = null,
+        Rows = [MeterRow.Of("Committed", "21 of 37 GB", share: 0.57), MeterRow.Of("Cached, freed when needed", "10 GB", "Cached"), MeterRow.Of("Average", "50%")],
     };
 
     private static readonly MeterFacts Download = Load with
@@ -59,6 +67,9 @@ public sealed class MeterLayoutTests
         ShortTitles = ["Down"],
         Figure = new MeterWord("286", " KB/s", " K", "0.3"),
         Share = null,
+        Contexts = Hour("4.1 GB received"),
+        RowsContexts = null,
+        Rows = [MeterRow.Of("Average", "1.2 MB/s"), MeterRow.Of("Upload now", "286 KB/s"), MeterRow.Of("Since Themia started", "6.9 GB")],
         Programs = [],
         TwoRowsEarly = true,
     };
@@ -68,7 +79,7 @@ public sealed class MeterLayoutTests
         ShortTitles = ["C:"],
         Lead = [new MeterWord("419", " GB free")],
         ShortLead = [new MeterWord("419", " GB")],
-        ShortLeadContexts = ["free, 55% used"],
+        ShortLeadContexts = ["free, 55% used", "free, 55%", "free"],
         SmallContexts = ["419 GB free"],
         Contexts = ["of 931 GB"],
         Asides = ["512 GB used"],
@@ -82,9 +93,8 @@ public sealed class MeterLayoutTests
 
     private static MeterDirection Way(string name, string mark, double now, MeterWord figure) => new(name, mark, now, figure)
     {
-        Contexts = [$"{name}, peak 8.9 MB/s in the last hour", $"{name}, peak 8.9 MB/s in 1 h", $"{name}, peak 8.9 MB/s", name],
-        Moved = "4.1 GB received",
-        Rows = [MeterRow.Of("Average", "1.2 MB/s"), MeterRow.Of(name + "loaded in 1 h", "4.1 GB"), MeterRow.Of("Since Themia started", "6.9 GB")],
+        Contexts = [.. Hour($"{name}, peak 8.9 MB/s"), name],
+        Rows = [MeterRow.Of("Average", "1.2 MB/s"), MeterRow.Of(name + "loaded", "4.1 GB"), MeterRow.Of("Since Themia started", "6.9 GB")],
         Others = [MeterRow.Thing("Wi-Fi", "3.4 MB/s"), MeterRow.Thing("Ethernet", "0 MB/s")],
         Plot = Plot,
         PeakAt = "Peak at 9:47",
@@ -93,7 +103,6 @@ public sealed class MeterLayoutTests
     private static readonly MeterFacts Both = new("Network (Wi-Fi)", new MeterWord("--"))
     {
         ShortTitles = ["Network", "Net"],
-        SmallContexts = ["Wi-Fi"],
         Directions = [Way("Down", "↓", 3.4, new("3.4", " MB/s", " M", "3.4")), Way("Up", "↑", 0.3, new("286", " KB/s", " K", "0.3"))],
         LegendStart = "Last hour",
         OthersTitle = "By connection",
@@ -101,9 +110,24 @@ public sealed class MeterLayoutTests
 
     private static readonly MeterFacts None = new("GPU", new MeterWord("--")) { Contexts = ["No graphics adapter to read", "No adapter"], Bare = true };
 
-    public static TheoryData<string> Kinds => ["load", "memory", "download", "drive", "both", "none"];
+    /// <summary>A disk's: names of three lengths, a mark as wide as a W and a figure with a decimal.</summary>
+    private static readonly MeterFacts DiskRead = Download with
+    {
+        Title = "Disk read (C:)",
+        ShortTitles = ["Read (C:)", "Read"],
+        Figure = new MeterWord("13", " MB/s", " M", "13"),
+    };
 
-    private static MeterFacts Of(string kind) => kind switch { "load" => Load, "memory" => Memory, "download" => Download, "drive" => Drive, "both" => Both, _ => None };
+    private static readonly MeterFacts Disk = Both with
+    {
+        Title = "Disk (C:)",
+        ShortTitles = ["Disk"],
+        Directions = [Way("Read", "R", 13, new("13", " MB/s", " M", "13")), Way("Write", "W", 3.1, new("3.1", " MB/s", " M", "3.1"))],
+    };
+
+    public static TheoryData<string> Kinds => ["load", "memory", "download", "drive", "both", "none", "read", "disk"];
+
+    private static MeterFacts Of(string kind) => kind switch { "load" => Load, "memory" => Memory, "download" => Download, "drive" => Drive, "both" => Both, "read" => DiskRead, "disk" => Disk, _ => None };
 
     private static MeterRoom Room(double w, double h, bool hidden = false, bool edgeless = false)
         => new(w, h, !hidden && w >= MeterLayout.Body.Width && h - HeadLayout.NaturalBand >= MeterLayout.Body.Height ? HeadLayout.NaturalBand : 0, !hidden, edgeless);
@@ -178,6 +202,71 @@ public sealed class MeterLayoutTests
         }
     }
 
+    /// <summary>What a kind's card can say, each with the ways it is written.</summary>
+    private static (string Thing, string[] Ways)[] Things(string kind) => kind switch
+    {
+        "load" => [("the figure", ["31"]), ("the average", ["Average"]), ("the temperature", ["°C"]), ("the peak", ["Peak"])],
+        "memory" => [("what is free", ["15 GB"]), ("the share", ["52"]), ("the whole", ["of 32 GB"]), ("the peak", ["Peak"])],
+        "download" => [("the figure", ["286", "0.3"]), ("what was moved", ["4.1 GB"]), ("the peak", ["Peak"])],
+        "drive" => [("what is free", ["419 GB"]), ("the share", ["55"]), ("the whole", ["of 931 GB"]), ("what is used", ["512 GB used"])],
+        "both" => [("down", ["3.4"]), ("up", ["286", "0.3"]), ("the peak", ["peak", "Peak"]), ("what was moved", ["4.1 GB"])],
+        "read" => [("the figure", ["13"]), ("what was moved", ["4.1 GB"]), ("the peak", ["Peak"])],
+        "disk" => [("read", ["13"]), ("write", ["3.1"]), ("the peak", ["peak", "Peak"]), ("what was moved", ["4.1 GB"])],
+        _ => [("the reason", ["No"])],
+    };
+
+    /// <summary>The things a card of a size says: its name (in the bar or in the body), the kind's own, a graph, a track.</summary>
+    private static HashSet<string> Says(string kind, double w, double h, bool hidden)
+    {
+        var (facts, room) = (Of(kind), Room(w, h, hidden));
+        var face = MeterLayout.Fit(facts, room, Ruler);
+        var said = Said(face) + string.Concat(face.Parts.OfType<MeterLines>().SelectMany(l => l.Rows).Select(r => $" {r.Fact.Name} {string.Concat(r.Fact.Values.Select(v => v.Text))}"));
+        var things = Things(kind).Where(t => t.Ways.Any(way => said.Contains(way, StringComparison.Ordinal))).Select(t => t.Thing).ToHashSet();
+        if (new[] { "%", "KB/s", "MB/s" }.Any(unit => said.Contains(unit, StringComparison.Ordinal)))
+        {
+            things.Add("the unit");
+        }
+
+        // A name says its shorter wordings too: a longer one is never given up.
+        string[] names = [facts.Title, .. facts.ShortTitles];
+        var name = hidden ? -1 : room.Bar > 0 ? 0 : Array.FindIndex(names, n => said.Contains(n, StringComparison.Ordinal));
+        things.UnionWith(name < 0 ? [] : names[name..].Select(n => $"the name {n}"));
+
+        if (face.Parts.Any(p => p is MeterGraph))
+        {
+            things.Add("the graph");
+        }
+
+        return things;
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20959_a_box_that_holds_another_never_says_less(string kind)
+    {
+        var less = new List<(string Lost, string At)>();
+        foreach (var hidden in new[] { false, true })
+        {
+            for (var w = 20.0; w < 800; w += 10)
+            {
+                for (var h = 20.0; h < 800; h += 10)
+                {
+                    var here = Says(kind, w, h, hidden);
+                    foreach (var (dw, dh) in new[] { (10, 0), (0, 10) })
+                    {
+                        var lost = here.Except(Says(kind, w + dw, h + dh, hidden)).ToList();
+                        if (lost.Count > 0)
+                        {
+                            less.Add(($"{(hidden ? "no bar, " : string.Empty)}{(dw > 0 ? "wider" : "taller")} loses {string.Join(", ", lost)}", $"{w}x{h}"));
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(less.Count == 0, $"{kind}: {string.Join("; ", less.GroupBy(l => l.Lost).Select(g => $"{g.Key} ({g.Count()}) at {string.Join(" ", g.Select(l => l.At).Take(12))}"))}");
+    }
+
     [Theory]
     [MemberData(nameof(Kinds))]
     public void S20959_what_is_written_keeps_the_same_sides(string kind)
@@ -199,12 +288,56 @@ public sealed class MeterLayoutTests
     }
 
     [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20956_a_card_says_its_span_once(string kind)
+    {
+        foreach (var hidden in new[] { false, true })
+        {
+            for (var w = 20.0; w <= 800; w += 10)
+            {
+                for (var h = 20.0; h <= 800; h += 10)
+                {
+                    var face = MeterLayout.Fit(Of(kind), Room(w, h, hidden), Ruler);
+                    var said = $"{Said(face)} {string.Join(" ", face.Parts.OfType<MeterLines>().SelectMany(l => l.Rows).Select(r => r.Fact.Name))}";
+                    var (legends, phrases) = (said.Split("Last hour").Length - 1, said.Split("last hour").Length - 1);
+                    var cards = Of(kind).Directions.Count > 1 ? 2 : 1;
+                    Assert.True(legends <= cards && phrases <= cards && (legends == 0 || phrases == 0), $"{kind} {w}x{h}: {said}");
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("both")]
+    [InlineData("disk")]
+    public void S20963_a_mark_stands_clear_of_its_figure(string kind)
+    {
+        var marks = Of(kind).Directions.Select(d => d.Mark).ToHashSet();
+        for (var w = 20.0; w <= 800; w++)
+        {
+            foreach (var h in new[] { 20.0, 30, 40, 50, 60, 70, 80, 89, 90, 100, 120, 130, 160, 220, 400 })
+            {
+                foreach (var hidden in new[] { false, true })
+                {
+                    var texts = MeterLayout.Fit(Of(kind), Room(w, h, hidden), Ruler).Parts.OfType<MeterText>().ToList();
+                    foreach (var mark in texts.Where(t => marks.Contains(t.Runs[0].Text)))
+                    {
+                        var figure = texts.Where(t => t != mark && t.Box.X > mark.Box.X && t.Box.Y < mark.Box.Y + mark.Box.Height && mark.Box.Y < t.Box.Y + t.Box.Height).MinBy(t => t.Box.X);
+                        Assert.True(figure is null || figure.Box.X - mark.Box.X - mark.Box.Width >= FamilySpace.S1, $"{kind} {w}x{h}: {mark.Runs[0].Text} at {mark.Box} touches {figure?.Runs[0].Text} at {figure?.Box}");
+                    }
+                }
+            }
+        }
+    }
+
+    [Theory]
     [InlineData("load", 20, 20, "31")]
     [InlineData("load", 40, 20, "31%")]
     [InlineData("load", 80, 20, "CPU | 31%")]
     [InlineData("load", 60, 60, "CPU | 31% | track")]
     [InlineData("load", 300, 130, "31% | Average 30%, 52 °C | Peak 74% in the last hour | graph")]
     [InlineData("memory", 80, 20, "RAM | 52%")]
+    [InlineData("memory", 140, 100, "15 GB | 52% | free | used")]
     [InlineData("download", 20, 20, "0.3")]
     [InlineData("download", 40, 20, "286 K")]
     [InlineData("both", 20, 20, "3.4")]

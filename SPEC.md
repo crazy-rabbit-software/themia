@@ -6734,20 +6734,24 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   100 %, a rate against its own peak. Always the accent, no axis; over it, where 72 are free, the span and the peak in words, and a dot on it.
 - **[S-20952]** **Facts, not layout** (`MeterFacts`): a kind maps what it read onto a figure, what it means, its peak, its rows, its programs.
   A text has wordings from long to short and is drawn whole in the longest that fits at its widest value (`MeterWording.Held`), so a changing
-  figure never changes the wording. Only a program's, drive's or connection's name may end in an ellipsis.
-- **[S-20953]** **Its rows are the cards' rows** ([S-21003]) with a short name where the long one does not fit, and a program's own icon.
+  figure never changes the wording; the last one only needs its own digits' room, so the line itself is never lost to a value it does not have. Only a program's, drive's or connection's name may end in an ellipsis.
+- **[S-20953]** **Its rows are the cards' rows** ([S-21003]) with a shorter name where the long one does not fit (`FactRow.Shorter`), and a program's own icon.
 - **[S-20954]** **Two directions are never added up** (`MeterDirection`): each has its figure, its meaning, its rows, its graph and its scale.
+  A mark keeps 4 from its figure: the figure's unit goes first.
 - **[S-20955]** **The figure warns, nothing else** (`MeterWarning`): Caution or Critical at the pressure rule's levels ([S-1123]), at every
   size, and the track that shows the same share. Unit, share, words and graph never.
-- **[S-20956]** **The words of the span** (`MeterWords`): "in the last hour", "in 1 h"; another span or one still filling says its minutes
-  ("Last 12 min"); a peak says when it was, or "now".
+- **[S-20956]** **The words of the span** (`MeterWords`): said once in a card (`MeterWording.Span`): by the legend over the graph where one stands, else by the
+  headline's line, "in the last hour", where that is whole, never by a row; another span or one still filling says its length
+  ("Last 12m"); a peak says when it was, or "now". A length of time, a clock time, a percent and a size are the app's own formatter's
+  (`Formatting`, `LocaleFormat`), never worded here.
 - **[S-20957]** **Numbers**: a rate has three digits at most (under 10 with one decimal, 1000 KB/s is "1.0 MB/s"); an amount moved keeps one
   decimal from a gigabyte on. Under half a kilobyte a second is nothing: written "0 MB/s" and at rest (`MeterWords.AtRest`).
 - **[S-20958]** **The card** (`MeterFrame`, `MeterPanel`): the lists' title bar ([S-20290]), without search, over the body one rule lays
   (`MeterLayout.Fit`), every part on the family's steps and on whole DIPs. The bar stands from 100 wide and 90 high; under that the name
   stands in the body. Hidden by the user, the name is said nowhere. On a transparent card what is written reaches the edges (WR-127).
-- **[S-20959]** **The ladder.** Natural 300 x 130. Under 60 wide the figure alone; under 50 high a line; under 100 wide the name over the
-  figure; under 90 high a row. A larger card never has a smaller figure nor fewer rows.
+- **[S-20959]** **The ladder.** Natural 300 x 130. A name is never shortened and a unit never dropped by a larger figure or a part that comes later. Under 60 wide the figure alone; under 50 high a line; under 100 wide the name over the
+  figure; under 90 high a row. A larger card never has a smaller figure nor fewer rows,
+  and a box that holds another never says less than it: not the name, the figure, the context, the peak, a row nor the graph.
 - **[S-20960]** **The card's form**: the lead at 28 with its share at the end, one line of what it means and its peak, then as the room
   under them grows: the graph from 28, its legend from 72, two rows from 100, more rows from 200, the programs last. Rolled up, the bar says
   the figure.

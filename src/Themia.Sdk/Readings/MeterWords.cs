@@ -9,8 +9,11 @@ public static class MeterWords
 {
     private const double Step = 1024;
 
-    /// <summary>[S-20957] Under half a kilobyte a second is nothing: written as 0, and at rest for "Quiet for 3 min".</summary>
+    /// <summary>[S-20957] Under half a kilobyte a second is nothing: written as 0, and at rest for "Quiet for 3m".</summary>
     public const double AtRest = Step / 2;
+
+    /// <summary>[S-20956] A length of time as the whole desktop writes it: "12m", "3h 41m".</summary>
+    public static string Length(Locale locale, TimeSpan length) => Formatting.Duration(locale, length);
 
     private static readonly Str[] Units =
         [Str.WidgetsB_Units_Kilobytes, Str.WidgetsB_Units_Megabytes, Str.WidgetsB_Units_Gigabytes, Str.WidgetsB_Units_Terabytes, Str.WidgetsB_Units_Petabytes];
@@ -31,19 +34,18 @@ public static class MeterWords
 
     public static string Amount(double bytes) => Amount(Strings.Current, bytes);
 
-    /// <summary>[S-20957] "21 of 37 GB": the unit once where both have the same.</summary>
+    /// <summary>[S-20957] "21 of 37 GB": a part of a whole in the whole's one unit ([S-21385]).</summary>
     public static string Of(Locale locale, double part, double whole)
     {
-        var (used, total) = (Formatting.Bytes(locale, part), Formatting.Bytes(locale, whole));
-        var (a, b) = (ReadoutRules.Split(used), ReadoutRules.Split(total));
-        return Strings.Format(locale, Str.Readings_Of, ("used", a.Unit == b.Unit ? a.Value : used), ("total", total));
+        var (used, total) = Formatting.BytesOf(locale, part, whole);
+        return Strings.Format(locale, Str.Readings_Of, ("used", used), ("total", total));
     }
 
     /// <summary>"Average 30%, 52 °C".</summary>
     public static MeterWording And(Locale locale, MeterWording first, MeterWording second)
     {
         string Both(string a, string b) => Strings.Format(locale, Str.Readings_And, ("first", a), ("second", b));
-        return new(Both(first.Text, second.Text), Both(first.Held, second.Held));
+        return new(Both(first.Text, second.Text), Both(first.Held, second.Held), first.Span || second.Span);
     }
 
     /// <summary>[S-20957] A rate as a card's figure: its unit's first letter where the unit has no room, and in the least card the whole in MB/s ("0.3" beside "3.4").</summary>
@@ -93,15 +95,14 @@ public static class MeterWords
             : Math.Max(1, (int)Math.Round(span.Filled.TotalMinutes));
     }
 
-    /// <summary>"Last hour", "Last 15 min"; filling after a start "Last 12 min".</summary>
+    /// <summary>"Last hour", "Last 15m"; filling after a start "Last 12m".</summary>
     public static string Legend(Locale locale, MeterSpan span) => Said(locale, span, Str.Readings_LegendHour, Str.Readings_LegendMinutes);
 
-    /// <summary><paramref name="what"/> over the span, longest first: "Peak 74% in the last hour", "Peak 74% in 1 h", "Peak 74%".</summary>
-    public static IReadOnlyList<MeterWording> During(Locale locale, MeterSpan span, MeterWording what, bool alone = true)
+    /// <summary><paramref name="what"/> over the span, the span left out where it has no room: "Peak 74% in the last hour", "Peak 74%".</summary>
+    public static IReadOnlyList<MeterWording> During(Locale locale, MeterSpan span, MeterWording what)
     {
-        MeterWording Of(Str hour, Str minutes) => new(Said(locale, span, hour, minutes, what.Text), Said(locale, span, hour, minutes, what.Held));
-        var (whole, brief) = (Of(Str.Readings_DuringHour, Str.Readings_DuringMinutes), Of(Str.Readings_DuringHourShort, Str.Readings_DuringMinutesShort));
-        return alone ? [whole, brief, what] : [whole, brief];
+        string Over(string text) => Said(locale, span, Str.Readings_DuringHour, Str.Readings_DuringMinutes, text);
+        return [new(Over(what.Text), Over(what.Held), Span: true), what];
     }
 
     /// <summary>"Peak 74%", held at the widest <paramref name="held"/> it can be.</summary>
@@ -131,11 +132,10 @@ public static class MeterWords
             ? [.. During(locale, span, new MeterWording(Strings.Format(locale, Str.Readings_DirectionPeak, ("name", name), ("value", peak)), Strings.Format(locale, Str.Readings_DirectionPeak, ("name", name), ("value", held)))), name]
             : [name];
 
-    /// <summary>The row "Average, last hour", short "Average".</summary>
-    public static MeterRow AverageRow(Locale locale, MeterSpan span, string value)
-        => MeterRow.Of(Said(locale, span, Str.Readings_AverageRowHour, Str.Readings_AverageRowMinutes), value, Strings.Get(locale, Str.Readings_AverageRow));
+    /// <summary>The row "Average": the legend over the graph says of what.</summary>
+    public static MeterRow AverageRow(Locale locale, string value) => MeterRow.Of(Strings.Get(locale, Str.Readings_AverageRow), value);
 
-    /// <summary>"Quiet for 3 min", "Quiet"; none while it is not at rest.</summary>
+    /// <summary>"Quiet for 3m", "Quiet"; none while it is not at rest.</summary>
     public static IReadOnlyList<MeterWording> Quiet(Locale locale, MeterSpan span)
     {
         ArgumentNullException.ThrowIfNull(span);
@@ -143,7 +143,7 @@ public static class MeterWords
         var minutes = (int)span.Quiet.TotalMinutes;
         return !span.HasReadings || span.Quiet <= TimeSpan.Zero ? []
             : minutes < 1 ? [quiet]
-            : [Strings.Format(locale, Str.Readings_QuietFor, ("time", Strings.Format(locale, Str.Readings_Minutes, ("count", LocaleFormat.Integer(locale, minutes))))), quiet];
+            : [Strings.Format(locale, Str.Readings_QuietFor, ("time", Length(locale, TimeSpan.FromMinutes(minutes)))), quiet];
     }
 
     private static string Said(Locale locale, MeterSpan span, Str hour, Str minutes, string what = "")
@@ -151,6 +151,6 @@ public static class MeterWords
         var count = Minutes(span);
         return count == 60
             ? Strings.Format(locale, hour, ("what", what))
-            : Strings.Format(locale, minutes, ("what", what), ("count", LocaleFormat.Integer(locale, count)));
+            : Strings.Format(locale, minutes, ("what", what), ("time", Length(locale, TimeSpan.FromMinutes(count))));
     }
 }
