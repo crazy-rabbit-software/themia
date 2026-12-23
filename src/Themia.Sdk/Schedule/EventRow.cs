@@ -25,8 +25,11 @@ public sealed record EventRow
     /// <summary>The birthday; null for an event.</summary>
     public Birthday? Birthday { get; init; }
 
-    /// <summary>What it is called; a span of days says its last day after it ("Weekend in the mountains · until Sun").</summary>
+    /// <summary>What it is called.</summary>
     public required string Name { get; init; }
+
+    /// <summary>Of a span of days its last one, "until Sun"; empty for any other.</summary>
+    public string Until { get; init; } = string.Empty;
 
     /// <summary>Its start, its end and its length: "11:00", "11:45", "45m". Empty for an entry of whole days.</summary>
     public string Start { get; init; } = string.Empty;
@@ -146,7 +149,7 @@ public static class EventRows
             var last = item.EndDay.AddDays(-1);
             var first = shownFrom is { } from && from > item.FirstDay ? from : item.FirstDay;
             return last > first
-                ? plain with { Name = plain.Name + ScheduleWords.Dot + Strings.Format(locale, Str.Schedule_Until, ("day", DayOf(locale, last, scope.Today))) }
+                ? plain with { Until = Strings.Format(locale, Str.Schedule_Until, ("day", DayOf(locale, last, scope.Today))) }
                 : plain;
         }
 

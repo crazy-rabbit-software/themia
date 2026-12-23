@@ -15,7 +15,7 @@ namespace Themia.Sdk.WinUI.Schedule;
 /// [S-21872] An event's row drawn (<see cref="EventRowLayout"/>) in the box it is given: 30, 40 or 60 high (20 for the quiet line of an entry of
 /// whole days). It keeps its own sides, so its box is the card's (or a column's) whole width. Its owner takes the click and the hover.
 /// </summary>
-public sealed partial class EventRowView : PlacedPanel
+public sealed partial class EventRowView : SchedulePanel
 {
     private readonly TextRuler _ruler = new();
     private readonly Dictionary<EventPart, TextBlock> _texts = [];
@@ -34,7 +34,7 @@ public sealed partial class EventRowView : PlacedPanel
             if (value != _bare)
             {
                 _bare = value;
-                Again();
+                Changed();
             }
         }
     }
@@ -48,10 +48,10 @@ public sealed partial class EventRowView : PlacedPanel
         ArgumentNullException.ThrowIfNull(row);
         _row = row;
         _joined = join;
-        Again();
+        Changed();
     }
 
-    protected override void Lay(double width, double height)
+    protected override void Write(double width, double height)
     {
         if (_row is not { } row)
         {
@@ -61,19 +61,19 @@ public sealed partial class EventRowView : PlacedPanel
         var fit = EventRowLayout.Of(row, width, height, EventRowLayout.TimeColumn(Strings.Current, _ruler.Wide), _ruler.Wide, _joined is not null, _bare);
         _bar.Background = EventColours.Of(row);
         _bar.Opacity = row.Quiet ? DayTrack.OverShade : 1;
-        Put(_bar, fit.Bar);
+        Stand(_bar, fit.Bar);
         foreach (var text in fit.Texts)
         {
-            Write(text);
+            Text(text);
         }
 
         if (fit.Join.Width > 0)
         {
-            Put(Join(row.Near), fit.Join);
+            Stand(Join(row.Near), fit.Join);
         }
     }
 
-    private void Write(EventText text)
+    private void Text(EventText text)
     {
         if (!_texts.TryGetValue(text.Part, out var block))
         {
@@ -92,7 +92,7 @@ public sealed partial class EventRowView : PlacedPanel
             block.Inlines.Add(Family.Run(text.Step with { SemiBold = piece.Strong }, piece.Role, piece.Text));
         }
 
-        Put(block, text.Box);
+        Stand(block, text.Box);
     }
 
     /// <summary>The Join of its look: a button's style is set once, so the plain one and the one in the accent are two.</summary>

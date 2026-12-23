@@ -344,10 +344,19 @@ public static class EventRowLayout
         var bar = timed ? side + times + BarBefore : side;
         var x = timed ? TextStart(times, bare) : side + BarWide + BarAfter;
 
-        // It has no place to say, so a long name takes the second line too.
+        // It has no place to say: the second line is its last day's, whole, or a long name's.
         var room = Math.Max(0, width - side - x);
-        var lines = height >= 2 * line && wide(row.Name, step) > room ? 2 : 1;
-        texts.Add(Plain(EventPart.Name, new GraphBox(x, CardForms.Middle(height, lines * line), room, lines * line), step, row.Name, Second(row), lines: lines, struck: row.Declined));
+        var both = row.Until.Length > 0 ? row.Name + ScheduleWords.Dot + row.Until : row.Name;
+        var one = wide(both, step) <= room;
+        var folds = !one && height >= 2 * line && wide(row.Name, step) > room;
+        var under = !one && !folds && height >= line + Caption && row.Until.Length > 0 && wide(row.Until, FamilyType.Caption) <= room;
+        var tops = CardForms.Middle(height, folds ? 2 * line : under ? line + Caption : line);
+        if (under)
+        {
+            texts.Add(Plain(EventPart.Facts, new GraphBox(x, tops + line, room, Caption), FamilyType.Caption, row.Until, Second(row)));
+        }
+
+        texts.Add(Plain(EventPart.Name, new GraphBox(x, tops, room, (folds ? 2 : 1) * line), step, one ? both : row.Name, Second(row), lines: folds ? 2 : 1, struck: row.Declined));
         var tall = height < Compact ? height - CardForms.Of(6) : CardForms.Of(16);
         return new EventRowFit(texts, new GraphBox(bar, CardForms.Middle(height, tall), BarWide, tall), default);
     }
