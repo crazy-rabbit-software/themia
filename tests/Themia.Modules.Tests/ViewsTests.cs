@@ -44,7 +44,7 @@ public sealed class ViewsTests
         Assert.Equal("", copy.Icon);
         Assert.Single(copy.Widgets);
         Assert.NotEqual(clock.Id, copy.Widgets[0].Id);
-        Assert.Equal(clock.Rect, copy.OnlyLayout().Widgets[0].Rect);
+        Assert.Equal(clock.Rect, copy.Design.Widgets[0].Rect);
         Assert.NotSame(clock.Config, copy.Widgets[0].Config);
         Assert.Single(source.Widgets);
     }

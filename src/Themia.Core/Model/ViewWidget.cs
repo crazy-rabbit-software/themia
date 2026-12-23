@@ -4,7 +4,7 @@ using Themia.Sdk;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-19600] What every layout of a view shares of one widget: its id, its config ([S-13]) and its own look (background,
+/// [S-19600] What a view's arrangement and every one scaled from it share of one widget: its id, its config ([S-13]) and its own look (background,
 /// item fill, text colour, scale, alignment). A layout places it through a <see cref="WidgetInstance"/>, which holds the
 /// box alone and forwards the rest here, so a config or look written through any placement is the widget's.
 /// </summary>

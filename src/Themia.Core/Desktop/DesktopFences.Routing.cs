@@ -86,7 +86,7 @@ public static partial class DesktopFences
         }
 
         var released = new List<(Arrangement, IReadOnlyList<string>)>();
-        foreach (var layout in state.Views.SelectMany(v => v.Layouts))
+        foreach (var layout in state.Views.Select(v => v.Arrangement))
         {
             var letGo = new List<string>();
             foreach (var on in On(layout).ToList())
@@ -148,8 +148,7 @@ public static partial class DesktopFences
         double? y,
         ScreenMetrics screen,
         (double Width, double Height) cellDip,
-        Func<DesktopItem, FracRect, WidgetInstance> create,
-        Func<Arrangement, ArrangementMetrics>? metricsOf = null)
+        Func<DesktopItem, FracRect, WidgetInstance> create)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(items);
@@ -163,9 +162,6 @@ public static partial class DesktopFences
         var occupied = Occupancy.Of(DesktopGrid.Occupied(layout), screen);
         var unplaced = new List<DesktopItem>();
         var shown = new HashSet<string>(DesktopViews.Shown(layout.View), DesktopItemKeys.Comparer);
-        // [S-19610] Laid here; every other layout of the view gives it its own arrival on its grid, on the screen metricsOf
-        // gives it (the display's that shows it, else its own grid's screen, ArrangementScreens.WriteScreen).
-        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), l => ReferenceEquals(l, layout) ? screen : ArrangementScreens.WriteScreen(l, metricsOf));
         foreach (var item in items)
         {
             // [S-13015] One icon per item on a view: one shown already keeps its place.
@@ -176,7 +172,7 @@ public static partial class DesktopFences
 
             if (DesktopGrid.Arrive(occupied, size, x, y, screen) is { } spot)
             {
-                arrivals.Join(create(item, spot), layout);
+                layout.View.Add(create(item, spot));
             }
             else
             {
@@ -199,84 +195,72 @@ public static partial class DesktopFences
         double? y,
         ScreenMetrics screen,
         (double Width, double Height) cellDip,
-        Func<DesktopItem, FracRect, WidgetInstance> create,
-        Func<Arrangement, ArrangementMetrics>? metricsOf = null)
+        Func<DesktopItem, FracRect, WidgetInstance> create)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(items);
         var keys = new HashSet<string>(items.Select(i => i.Key), DesktopItemKeys.Comparer);
         TakeOut(layout.View, keys);
         layout.View.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && keys.Contains(c.Item));
-        return LayFree(layout, items, x, y, screen, cellDip, create, metricsOf);
+        return LayFree(layout, items, x, y, screen, cellDip, create);
     }
 
     /// <summary>
-    /// [S-13009] [S-19610] The fence <paramref name="fenceId"/> leaves <paramref name="view"/> (every layout) and puts its items
-    /// back where it stood on each layout: the icons it showed there stay on their cells (free icons now, exactly where they
-    /// were; [S-19953] from a fence of another item size than the desktop's, in the desktop's box at the free spot nearest their
-    /// cell), the ones it did not show there (scrolled away, rolled up) take the free spots nearest its corner there, on the
-    /// screen <paramref name="screenOf"/> gives the layout (<paramref name="cellDip"/>: an icon's cell), none on another. An
-    /// icon taken away with the fence (deleted with it) stays away. Returns how many icons found no free spot on a layout and
-    /// stay where they were there (overlapping, as widgets may); 0 when the view has no such fence.
+    /// [S-13009] The fence <paramref name="fenceId"/> leaves <paramref name="view"/> and puts its items back where it stood: the
+    /// icons it showed stay on their cells (free icons now, exactly where they were; [S-19953] from a fence of another item size
+    /// than the desktop's, in the desktop's box at the free spot nearest their cell), the ones it did not show (scrolled away,
+    /// rolled up) take the free spots nearest its corner, on <paramref name="screen"/>, none on another
+    /// (<paramref name="cellDip"/>: an icon's cell). An icon taken away with the fence (deleted with it) stays away. Returns how
+    /// many icons found no free spot and stay where they were (overlapping, as widgets may); 0 when the view has no such fence.
     /// </summary>
-    public static int PutBack(ViewState view, string fenceId, Func<Arrangement, ScreenMetrics> screenOf, SizeDip cellDip)
+    public static int PutBack(ViewState view, string fenceId, ScreenMetrics screen, SizeDip cellDip)
     {
         ArgumentNullException.ThrowIfNull(view);
-        ArgumentNullException.ThrowIfNull(screenOf);
-        if (view.Find(fenceId) is not { } widget)
+        var layout = view.Arrangement;
+        if (layout.Find(fenceId) is not { } widget)
         {
             return 0;
         }
 
-        var stood = view.Layouts.Select(l => (Layout: l, Box: l.Find(fenceId)!.Rect, Ground: FenceCells.GroundOf(l.Find(fenceId)!))).ToList();
+        var (fence, ground) = (widget.Rect, FenceCells.GroundOf(widget));
         view.Remove(fenceId);
         if (widget.Config is not IHoldsDesktopItems held || held.Items.Count == 0)
         {
             return 0;
         }
 
-        var left = 0;
-        foreach (var (layout, fence, ground) in stood)
+        var size = DesktopGrid.IconSize(cellDip, screen);
+        var icons = IconsByKey(layout);
+        var cells = FenceCells.Of(fence, held, screen, ground).Clamped(held.Items.Count);
+
+        // [S-19953] The desktop's box and the fence's are one: what it showed stays exactly there. Else each takes the
+        // desktop's box near its cell, those it showed first.
+        var alike = Lattice.Same(cells.CellWidth, size.W) && Lattice.Same(cells.CellHeight, size.H);
+        bool Shown(int index) => !Themia.Sdk.Bases.Head.RollUps.IsUp(held) && screen.IsUsable && cells.Shows(index);
+        var away = held.Items
+            .Select((key, i) => (Key: key, Index: i))
+            .Where(p => icons.ContainsKey(p.Key) && !(alike && Shown(p.Index)))
+            .OrderBy(p => Shown(p.Index) ? 0 : 1)
+            .Select(p => (Icon: icons[p.Key], At: Shown(p.Index) ? FenceCells.Cell(cells, p.Index) : fence))
+            .ToList();
+        if (away.Count == 0 || !screen.IsUsable)
         {
-            var screen = screenOf(layout);
-            var size = DesktopGrid.IconSize(cellDip, screen);
-            var icons = IconsByKey(layout);
-            var cells = FenceCells.Of(fence, held, screen, ground).Clamped(held.Items.Count);
+            return away.Count;
+        }
 
-            // [S-19953] The desktop's box and the fence's are one: what it showed stays exactly there. Else each takes the
-            // desktop's box near its cell, those it showed first.
-            var alike = Lattice.Same(cells.CellWidth, size.W) && Lattice.Same(cells.CellHeight, size.H);
-            bool Shown(int index) => !Themia.Sdk.Bases.Head.RollUps.IsUp(held) && screen.IsUsable && cells.Shows(index);
-            var away = held.Items
-                .Select((key, i) => (Key: key, Index: i))
-                .Where(p => icons.ContainsKey(p.Key) && !(alike && Shown(p.Index)))
-                .OrderBy(p => Shown(p.Index) ? 0 : 1)
-                .Select(p => (Icon: icons[p.Key], At: Shown(p.Index) ? FenceCells.Cell(cells, p.Index) : fence))
-                .ToList();
-            if (away.Count == 0)
+        var left = 0;
+        var room = Occupancy.Of(DesktopGrid.Occupied(layout, away.Select(p => p.Icon.Id).ToHashSet(StringComparer.Ordinal)), screen);
+        foreach (var (icon, at) in away)
+        {
+            if (DesktopGrid.Arrive(room, size, at.X + (size.W / 2), at.Y + (size.H / 2), screen) is { } spot)
             {
-                continue;
+                icon.Rect = spot;
             }
-
-            if (!screen.IsUsable)
+            else
             {
-                left += away.Count;
-                continue;
-            }
-
-            var room = Occupancy.Of(DesktopGrid.Occupied(layout, away.Select(p => p.Icon.Id).ToHashSet(StringComparer.Ordinal)), screen);
-            foreach (var (icon, at) in away)
-            {
-                if (DesktopGrid.Arrive(room, size, at.X + (size.W / 2), at.Y + (size.H / 2), screen) is { } spot)
-                {
-                    icon.Rect = spot;
-                }
-                else
-                {
-                    icon.Rect = icon.Rect with { W = size.W, H = size.H };
-                    room.Add(icon.Rect);
-                    left++;
-                }
+                icon.Rect = icon.Rect with { W = size.W, H = size.H };
+                room.Add(icon.Rect);
+                left++;
             }
         }
 

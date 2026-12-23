@@ -7,7 +7,7 @@ namespace Themia.Core.Model;
 
 /// <summary>
 /// One widget as one layout places it ([S-19600]): its box, fractional ([S-01]), here; its id, config ([S-13]) and own
-/// look are its <see cref="Widget"/>'s, shared by every layout of its view, and every member below forwards to it.
+/// look are its <see cref="Widget"/>'s, shared by its arrangement and every one scaled from it, and every member below forwards to it.
 /// </summary>
 public sealed partial class WidgetInstance
 {
@@ -25,7 +25,7 @@ public sealed partial class WidgetInstance
         Widget = widget;
     }
 
-    /// <summary>[S-19600] The widget this places: what every layout of its view shares. Never null.</summary>
+    /// <summary>[S-19600] The widget this places: what its view's arrangement and every one scaled from it share. Never null.</summary>
     [JsonIgnore]
     public ViewWidget Widget { get; }
 
@@ -187,15 +187,15 @@ public sealed partial class WidgetInstance
 
 /// <summary>
 /// A named desktop. Views are switched as a whole; each holds its own widgets once (<see cref="Widgets"/>, their shared
-/// parts: id, config, look) and places them by its layouts ([S-19600], <see cref="Layouts"/>: one for now), each a box
-/// for every widget and their drawing order.
+/// parts: id, config, look) and places them by its one arrangement ([S-20890], <see cref="Design"/>): a box for every
+/// widget and their drawing order.
 /// </summary>
 public sealed partial class ViewState : IJsonOnDeserialized
 {
     private readonly List<ViewWidget> _widgets = [];
-    private readonly List<Arrangement> _layouts;
+    private Arrangement? _working;
 
-    public ViewState() => _layouts = [new Arrangement(this)];
+    public ViewState() => Design = new Arrangement(this);
 
     public required string Id { get; set; }
 
@@ -214,30 +214,29 @@ public sealed partial class ViewState : IJsonOnDeserialized
     public string? Color { get; set; }
 
     /// <summary>
-    /// [S-19600] The view's widgets, each once: what every layout of the view shares of it (its id, config and own look),
+    /// [S-19600] The view's widgets, each once: what is its own wherever it stands (its id, config and own look),
     /// in the order they joined the view. Read only: a widget joins and leaves the view through <see cref="Add"/>,
-    /// <see cref="Remove"/> and <see cref="RemoveAll"/>. Where a widget stands and what paints over what is a layout's
-    /// (<see cref="Layouts"/>, <see cref="Arrangement.Find"/>).
+    /// <see cref="Remove"/> and <see cref="RemoveAll"/>. Where a widget stands and what paints over what is the
+    /// arrangement's (<see cref="Arrangement"/>, <see cref="Model.Arrangement.Find"/>).
     /// </summary>
     [JsonIgnore]
     public IReadOnlyList<ViewWidget> Widgets => _widgets;
 
     /// <summary>
     /// [S-19600] The file's widgets of the view: each once, its id, config and own look, in the order they joined. Set once,
-    /// as the file is read; bound to the file's layouts when the read is done (<see cref="Bind"/>).
+    /// as the file is read; bound to the file's arrangement when the read is done (<see cref="Bind"/>).
     /// </summary>
     [JsonInclude]
     [JsonPropertyName("widgets")]
     internal IReadOnlyList<ViewWidget> StoredWidgets { get => _widgets; init => _readWidgets = value; }
 
     /// <summary>
-    /// [S-19600] [S-19620] The file's layouts of the view: each its grid (a screen's or a design's) and a box for every widget,
-    /// by id, in whole cells of that grid, in drawing order.
-    /// Set once, as the file is read; bound to the file's widgets when the read is done (<see cref="Bind"/>).
+    /// [S-20890] The file's arrangement of the view: its grid and a box for every widget, by id, in whole cells of that grid,
+    /// in drawing order. Set once, as the file is read; bound to the file's widgets when the read is done (<see cref="Bind"/>).
     /// </summary>
     [JsonInclude]
-    [JsonPropertyName("layouts")]
-    internal IReadOnlyList<StoredArrangement> StoredLayouts { get => [.. _layouts.Select(StoredArrangement.Of)]; init => _readLayouts = value; }
+    [JsonPropertyName("arrangement")]
+    internal StoredArrangement? StoredDesign { get => StoredArrangement.Of(Design); init => _readDesign = value; }
 
     /// <summary>
     /// [S-5525] Which desktop items this view shows: All (the default, left out of the file), Chosen or None.
@@ -247,22 +246,37 @@ public sealed partial class ViewState : IJsonOnDeserialized
     public ViewDesktopIcons DesktopIcons { get; set; }
 
     /// <summary>
-    /// [S-19600] [S-19602] The view's layouts, one per screen size it was edited on (a design alone until a display binds it,
-    /// [S-19613]). Each holds a placement of every one of <see cref="Widgets"/>.
+    /// [S-20890] The view's stored arrangement: every one of <see cref="Widgets"/> placed, on the grid it was made on. What the
+    /// file, the undo history and a copy of the view hold.
     /// </summary>
     [JsonIgnore]
-    public IReadOnlyList<Arrangement> Layouts => _layouts;
+    public Arrangement Design { get; }
 
     /// <summary>
-    /// [S-19600] The view's first saved layout: the one a rule goes by on purpose where no display decides (a widget's page
-    /// with no display, a scratch view of one layout a render or check builds). Every other reader asks for the layout a
-    /// display shows (the host's <c>ShownArrangement</c>) or goes through every layout.
+    /// [S-20895] The arrangement a change works on: <see cref="Design"/>, or, while a change edits the view as a display of
+    /// another grid shows it, that scaled one (<see cref="ScaledArrangements"/>, which writes it back into the design before
+    /// the change is over). Outside a change it is the design.
     /// </summary>
     [JsonIgnore]
-    public Arrangement FirstLayout => _layouts[0];
+    public Arrangement Arrangement => _working ?? Design;
+
+    /// <summary>[S-20895] Work on <paramref name="scaled"/>, this view as a display shows it, until <see cref="Rest"/>.</summary>
+    internal void WorkOn(Arrangement scaled)
+    {
+        ArgumentNullException.ThrowIfNull(scaled);
+        if (!ReferenceEquals(scaled.View, this))
+        {
+            throw new ArgumentException("an arrangement of another view", nameof(scaled));
+        }
+
+        _working = ReferenceEquals(scaled, Design) ? null : scaled;
+    }
+
+    /// <summary>[S-20895] Work on the design again.</summary>
+    internal void Rest() => _working = null;
 
     /// <summary>
-    /// [S-889] Take every stored property of <paramref name="source"/> but its id, its widgets and its layouts (the caller
+    /// [S-889] Take every stored property of <paramref name="source"/> but its id, its widgets and its arrangement (the caller
     /// lays those): a guard test fails on a stored property it leaves out.
     /// </summary>
     public void CopyFrom(ViewState source)
@@ -275,107 +289,39 @@ public sealed partial class ViewState : IJsonOnDeserialized
         DesktopIcons = source.DesktopIcons;
     }
 
-    /// <summary>The widget <paramref name="id"/> of this view, its shared part, or null. Its box is a layout's (<see cref="Arrangement.Find"/>).</summary>
+    /// <summary>The widget <paramref name="id"/> of this view, its shared part, or null. Its box is the arrangement's (<see cref="Model.Arrangement.Find"/>).</summary>
     public ViewWidget? Find(string? id)
         => string.IsNullOrEmpty(id) ? null : _widgets.Find(w => string.Equals(w.Id, id, StringComparison.Ordinal));
 
-    // [S-19600] Membership: the only way a widget joins or leaves the view. Every layout holds every widget, so a widget
-    // joins every layout and leaves every layout at once.
+    // [S-19600] Membership: the only way a widget joins or leaves the view, its placement with it.
 
-    /// <summary>
-    /// [S-19606] <paramref name="widget"/>, placed on <paramref name="on"/> (its box there), joins the view: see
-    /// <see cref="Add(IReadOnlyList{WidgetInstance}, Arrangement, Func{Arrangement, ArrangementMetrics}, Func{Arrangement, (double X, double Y)?}?)"/>.
-    /// </summary>
-    public void Add(WidgetInstance widget, Arrangement on, Func<Arrangement, ArrangementMetrics> metricsOf)
+    /// <summary>[S-19600] <paramref name="widget"/>, placed on <see cref="Arrangement"/> (its box there, this very object), joins the view, last in the drawing order.</summary>
+    public void Add(WidgetInstance widget)
     {
         ArgumentNullException.ThrowIfNull(widget);
-        Add([widget], on, metricsOf);
-    }
-
-    /// <summary>
-    /// [S-19600] [S-19606] The widgets of <paramref name="block"/>, placed on <paramref name="on"/> (each its box there, these
-    /// very objects), join the view, last in every layout's drawing order, in their order: <paramref name="on"/> takes them
-    /// as they are; every other layout a placement of each at the box the spread gives it there (<see cref="LayoutSpread"/>,
-    /// the block as one, on the metrics <paramref name="metricsOf"/> gives the layout; at the corner
-    /// <paramref name="cornerOf"/> names for it, where it names one). The one way a widget joins a view, so every layout
-    /// places every widget; what puts back boxes it knows (an undo, a change taken back, a duplicate, the file's read) builds
-    /// the layouts whole instead.
-    /// </summary>
-    public void Add(IReadOnlyList<WidgetInstance> block, Arrangement on, Func<Arrangement, ArrangementMetrics> metricsOf, Func<Arrangement, (double X, double Y)?>? cornerOf = null)
-    {
-        ArgumentNullException.ThrowIfNull(block);
-        ArgumentNullException.ThrowIfNull(on);
-        ArgumentNullException.ThrowIfNull(metricsOf);
-        if (!_layouts.Contains(on))
-        {
-            throw new ArgumentException("a layout that is not one of this view's", nameof(on));
-        }
-
-        if (block.Any(w => w is null || _widgets.Contains(w.Widget)) || block.Select(w => w.Widget).Distinct(ReferenceEqualityComparer.Instance).Count() != block.Count)
-        {
-            throw new ArgumentException("a widget the view holds already, or one twice", nameof(block));
-        }
-
-        if (block.Count == 0)
-        {
-            return;
-        }
-
-        // The boxes elsewhere first, each layout as it stood: the block is spread on none of them yet.
-        var elsewhere = _layouts.Where(l => !ReferenceEquals(l, on))
-            .Select(l => (Layout: l, Boxes: LayoutSpread.Boxes(block, on.Grid, l, metricsOf(l), cornerOf?.Invoke(l))))
-            .ToList();
-
-        _widgets.AddRange(block.Select(w => w.Widget));
-        foreach (var widget in block)
-        {
-            on.Place(widget);
-        }
-
-        foreach (var (layout, boxes) in elsewhere)
-        {
-            for (var i = 0; i < block.Count; i++)
-            {
-                layout.Place(new WidgetInstance(block[i].Widget) { Rect = boxes[i] });
-            }
-        }
-    }
-
-    /// <summary>
-    /// [S-19610] <paramref name="widget"/>, placed on <paramref name="on"/> (its box there, this very object), joins the view,
-    /// last in every layout's drawing order; every other layout places it at the box <paramref name="boxOn"/> gives it there
-    /// (a desktop icon's: the arrival rule on that layout's grid, <see cref="Desktop.DesktopArrivals"/>). The one add whose
-    /// caller names every layout's box; the block spread (<see cref="Add(IReadOnlyList{WidgetInstance}, Arrangement, Func{Arrangement, ArrangementMetrics}, Func{Arrangement, (double X, double Y)?}?)"/>)
-    /// is every other widget's.
-    /// </summary>
-    public void Add(WidgetInstance widget, Arrangement on, Func<Arrangement, FracRect> boxOn)
-    {
-        ArgumentNullException.ThrowIfNull(widget);
-        ArgumentNullException.ThrowIfNull(on);
-        ArgumentNullException.ThrowIfNull(boxOn);
-        if (!_layouts.Contains(on))
-        {
-            throw new ArgumentException("a layout that is not one of this view's", nameof(on));
-        }
-
         if (_widgets.Contains(widget.Widget))
         {
             throw new ArgumentException("a widget the view holds already", nameof(widget));
         }
 
-        var elsewhere = _layouts.Where(l => !ReferenceEquals(l, on)).Select(l => (Layout: l, Box: boxOn(l))).ToList();
         _widgets.Add(widget.Widget);
-        on.Place(widget);
-        foreach (var (layout, box) in elsewhere)
+        Arrangement.Place(widget);
+    }
+
+    /// <summary>[S-19600] Each of <paramref name="widgets"/> joins the view, in order (<see cref="Add"/>).</summary>
+    public void AddRange(IEnumerable<WidgetInstance> widgets)
+    {
+        ArgumentNullException.ThrowIfNull(widgets);
+        foreach (var widget in widgets)
         {
-            layout.Place(new WidgetInstance(widget.Widget) { Rect = box });
+            Add(widget);
         }
     }
 
-    /// <summary>[S-19600] Widget <paramref name="id"/> leaves the view, out of every layout. False when the view has none.</summary>
+    /// <summary>[S-19600] Widget <paramref name="id"/> leaves the view. False when the view has none.</summary>
     public bool Remove(string id) => RemoveAll(w => string.Equals(w.Id, id, StringComparison.Ordinal)) > 0;
 
-    /// <summary>[S-19600] Every widget that matches leaves the view, out of every layout; how many went.</summary>
+    /// <summary>[S-19600] Every widget that matches leaves the view; how many went.</summary>
     public int RemoveAll(Predicate<ViewWidget> match)
     {
         ArgumentNullException.ThrowIfNull(match);
@@ -387,80 +333,28 @@ public sealed partial class ViewState : IJsonOnDeserialized
         }
 
         _widgets.RemoveAll(gone.Contains);
-        foreach (var layout in _layouts)
-        {
-            layout.Take(gone);
-        }
-
+        Design.Take(gone);
+        _working?.Take(gone);
         return gone.Count;
     }
 
     /// <summary>
-    /// [S-19604] Take <paramref name="layout"/>, made for this view, as one of its layouts: a preview saved by its first edit
-    /// (<see cref="LayoutPreviews.Adopt"/>), placing every widget of the view already.
+    /// [S-884] [S-889] Make the view hold exactly <paramref name="widgets"/>, in that order; the caller gives the design their
+    /// placements (<see cref="Model.Arrangement.Hold"/>): what an undo, a change taken back, a duplicate and the file's read
+    /// put together whole. <see cref="CheckInvariants"/> says when it is not.
     /// </summary>
-    internal void AddLayout(Arrangement layout)
-    {
-        ArgumentNullException.ThrowIfNull(layout);
-        if (!ReferenceEquals(layout.View, this))
-        {
-            throw new ArgumentException("a layout made for another view", nameof(layout));
-        }
-
-        _layouts.Add(layout);
-    }
-
-    /// <summary>
-    /// [S-19611] <paramref name="layout"/> leaves the view: the user's Delete on the Views page (<see cref="LayoutCommands.Delete"/>),
-    /// its one caller; a view keeps at least one layout. An undo, a change taken back and the file's read build the layouts
-    /// whole instead (<see cref="Arrange"/>). A layout is never removed by anything else.
-    /// </summary>
-    internal void RemoveLayout(Arrangement layout)
-    {
-        ArgumentNullException.ThrowIfNull(layout);
-        if (_layouts.Count <= 1)
-        {
-            throw new InvalidOperationException($"view '{Id}' keeps at least one layout");
-        }
-
-        if (!_layouts.Remove(layout))
-        {
-            throw new ArgumentException("a layout that is not one of this view's", nameof(layout));
-        }
-    }
-
-    /// <summary>
-    /// [S-884] [S-889] Make the view hold exactly <paramref name="widgets"/>, in that order, placed by exactly
-    /// <paramref name="layouts"/> (this view's, each already holding its placements): what an undo and a change taken back
-    /// put back, the objects they reuse included. The caller hands a whole arrangement; <see cref="CheckInvariants"/> says
-    /// when it is not.
-    /// </summary>
-    internal void Arrange(IReadOnlyList<ViewWidget> widgets, IReadOnlyList<Arrangement> layouts)
+    internal void Arrange(IReadOnlyList<ViewWidget> widgets)
     {
         ArgumentNullException.ThrowIfNull(widgets);
-        ArgumentNullException.ThrowIfNull(layouts);
-        if (layouts.Count == 0)
-        {
-            throw new ArgumentException("a view holds at least one layout", nameof(layouts));
-        }
-
-        if (layouts.FirstOrDefault(l => !ReferenceEquals(l.View, this)) is not null)
-        {
-            throw new ArgumentException("a layout made for another view", nameof(layouts));
-        }
-
         _widgets.Clear();
         _widgets.AddRange(widgets);
-        _layouts.Clear();
-        _layouts.AddRange(layouts);
     }
 
     /// <summary>
-    /// A new empty view named <paramref name="name"/>: [S-19620] its one layout of <paramref name="grid"/>, the grid of the
-    /// display it is made for; with none named, a design (<see cref="Arrangement.DesignGrid"/>) the first display that shows
-    /// it binds.
+    /// A new empty view named <paramref name="name"/>, made on <paramref name="grid"/> (the display's it is made for; none
+    /// named, <see cref="Model.Arrangement.DesignGrid"/>), <paramref name="area"/> of it visible.
     /// </summary>
-    public static ViewState Create(string name, GridSpace? grid = null)
+    public static ViewState Create(string name, GridSpace? grid = null, GridSpace? area = null)
     {
         var view = new ViewState
         {
@@ -468,29 +362,23 @@ public sealed partial class ViewState : IJsonOnDeserialized
             Name = name,
         };
 
-        if (grid is { } g)
+        if (grid is { } made)
         {
-            view.FirstLayout.Bind(g);
+            view.Design.MadeOn(made, area);
         }
 
         return view;
     }
 
     /// <summary>
-    /// [S-19600] What is wrong with how this view's layouts hold its widgets, one line each; empty when nothing is. The
-    /// view holds each of its widgets once, and every layout holds every one of them exactly once (no widget twice, none
+    /// [S-19600] What is wrong with how this view's arrangement holds its widgets, one line each; empty when nothing is. The
+    /// view holds each of its widgets once, and its arrangement every one of them exactly once (no widget twice, none
     /// missing) and no instance whose shared part is not one of them. The host checks it after every change in a Debug
     /// build.
     /// </summary>
     public IReadOnlyList<string> CheckInvariants()
     {
         var problems = new List<string>();
-        if (_layouts.Count == 0)
-        {
-            problems.Add($"view '{Id}' has no layout");
-            return problems;
-        }
-
         var widgets = new HashSet<ViewWidget>(ReferenceEqualityComparer.Instance);
         foreach (var widget in _widgets)
         {
@@ -504,37 +392,31 @@ public sealed partial class ViewState : IJsonOnDeserialized
             }
         }
 
-        for (var l = 0; l < _layouts.Count; l++)
+        if (_working is not null)
         {
-            var layout = _layouts[l];
-            if (!ReferenceEquals(layout.View, this))
-            {
-                problems.Add($"view '{Id}': layout {l} is another view's");
-            }
+            problems.Add($"view '{Id}' still works on a scaled arrangement");
+        }
 
-            var placed = new HashSet<ViewWidget>(ReferenceEqualityComparer.Instance);
-            foreach (var instance in layout.Widgets)
+        var placed = new HashSet<ViewWidget>(ReferenceEqualityComparer.Instance);
+        foreach (var instance in Design.Widgets)
+        {
+            if (instance is null)
             {
-                if (instance is null)
-                {
-                    problems.Add($"view '{Id}': layout {l} holds a null instance");
-                    continue;
-                }
-
-                if (!widgets.Contains(instance.Widget))
-                {
-                    problems.Add($"view '{Id}': layout {l} holds an instance of widget '{instance.Id}' whose shared part is not the view's");
-                }
-                else if (!placed.Add(instance.Widget))
-                {
-                    problems.Add($"view '{Id}': layout {l} holds widget '{instance.Id}' more than once");
-                }
+                problems.Add($"view '{Id}': the arrangement holds a null instance");
             }
-
-            foreach (var missing in _widgets.Where(w => w is not null && !placed.Contains(w)))
+            else if (!widgets.Contains(instance.Widget))
             {
-                problems.Add($"view '{Id}': layout {l} misses widget '{missing.Id}'");
+                problems.Add($"view '{Id}': the arrangement holds an instance of widget '{instance.Id}' whose shared part is not the view's");
             }
+            else if (!placed.Add(instance.Widget))
+            {
+                problems.Add($"view '{Id}': the arrangement holds widget '{instance.Id}' more than once");
+            }
+        }
+
+        foreach (var missing in _widgets.Where(w => w is not null && !placed.Contains(w)))
+        {
+            problems.Add($"view '{Id}': the arrangement misses widget '{missing.Id}'");
         }
 
         return problems;
@@ -679,7 +561,7 @@ public sealed partial class DesignState
 public sealed class AppState
 {
     /// <summary>Bumped whenever the shape changes. Only this version is read; there is no upgrade path.</summary>
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 

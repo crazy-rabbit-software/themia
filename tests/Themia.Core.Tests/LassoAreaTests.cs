@@ -48,7 +48,7 @@ public sealed class LassoAreaTests
         view.Add(Icon("out.txt", new FracRect(0.6, 0.6, 0.04, 0.05)));
         view.Add(new WidgetInstance { Id = "card", Config = new DeskIconFake { Target = @"C:\Tools\app.exe" }, Rect = new FracRect(0.22, 0.3, 0.04, 0.05) });
 
-        var inside = LassoArea.IconsInside(view.OnlyLayout(), new FracRect(0.2, 0.2, 0.2, 0.2));
+        var inside = LassoArea.IconsInside(view.Design, new FracRect(0.2, 0.2, 0.2, 0.2));
 
         Assert.Equal([Desk + "in.txt", Desk + "edge.txt"], inside);
     }

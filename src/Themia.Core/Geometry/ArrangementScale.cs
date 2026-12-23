@@ -23,22 +23,15 @@ public readonly record struct ScaleScreen(GridSpace Grid, GridSpace Area)
     internal ScaleAxis Down => new(Grid.Rows, Area.Rows);
 }
 
-/// <summary>[S-20891] A lead and a whole pitch in cells: what a fence's size counts in (<see cref="AxisPitch"/>).</summary>
-public readonly record struct CellPitch(int Lead, int Pitch);
-
 /// <summary>
 /// [S-20891] A widget as the scale takes it: the box it stands in, in whole cells of the screen it was made on, the least
-/// cells it is given, and what holds its size: an icon keeps it, a rolled-up head its height, a fence whole icon boxes.
+/// cells it is given, and what holds its size: an icon keeps it, a rolled-up head its height.
 /// </summary>
 public readonly record struct ScaleItem(CellBox Box, int LeastW, int LeastH)
 {
     public bool Icon { get; init; }
 
     public bool KeepsHeight { get; init; }
-
-    public CellPitch? Across { get; init; }
-
-    public CellPitch? Down { get; init; }
 }
 
 /// <summary>
@@ -72,8 +65,8 @@ public static class ArrangementScale
         var boxes = new CellBox[items.Count];
         for (var round = 0; round < MostRounds; round++)
         {
-            var xs = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.X, i.Box.Right, i.LeastW, i.Across?.Lead ?? 0, i.Across?.Pitch ?? 0, Block: block[n]))], across, from.Across, to.Across);
-            var ys = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.Y, i.Box.Bottom, i.LeastH, i.Down?.Lead ?? 0, i.KeepsHeight ? 0 : i.Down?.Pitch ?? 0, i.KeepsHeight, block[n]))], down, from.Down, to.Down);
+            var xs = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.X, i.Box.Right, i.LeastW, Block: block[n]))], across, from.Across, to.Across);
+            var ys = AxisScale.Map([.. items.Select((i, n) => new AxisSpan(i.Box.Y, i.Box.Bottom, i.LeastH, i.KeepsHeight, block[n]))], down, from.Down, to.Down);
             for (var i = 0; i < boxes.Length; i++)
             {
                 var (x, w) = Held(items[i], items[i].LeastW, items[i].Box.W, xs[i], to.Across);

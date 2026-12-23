@@ -47,8 +47,8 @@ public static class KindFolds
 
             var viewName = entry["name"] is JsonValue nameValue && nameValue.TryGetValue<string>(out var viewText) ? viewText : "?";
 
-            // [S-19600] The parts' places are the view's first layout's boxes: a fold reads and writes them there, and a
-            // part folded away leaves every layout.
+            // [S-19600] The parts' places are the view's arrangement's boxes: a fold reads and writes them there, and a
+            // part folded away leaves the arrangement.
             var before = StateArrangements.Ids(entry);
             var flat = StateArrangements.Flatten(entry);
             foreach (var into in folds.Values.Select(f => f.Into).Distinct(StringComparer.Ordinal).ToList())

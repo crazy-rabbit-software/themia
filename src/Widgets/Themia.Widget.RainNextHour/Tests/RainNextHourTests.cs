@@ -135,13 +135,13 @@ public sealed class RainNextHourTests
                 { "id": "g", "config": { "kind": "rainNextHour", "latitude": 47.4, "longitude": 8.5 } },
                 { "id": "t", "config": { "kind": "rainTotal", "latitude": 47.4, "longitude": 8.5, "trend": "None" } },
                 { "id": "lone", "config": { "kind": "rainTotal" } }
-            ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "o", "column": 100, "row": 100, "columns": 200, "rows": 50 }, { "id": "g", "column": 100, "row": 150, "columns": 200, "rows": 80 }, { "id": "t", "column": 100, "row": 230, "columns": 200, "rows": 30 }, { "id": "lone", "column": 600, "row": 600, "columns": 200, "rows": 30 } ] } ] } ] }
+            ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "o", "column": 100, "row": 100, "columns": 200, "rows": 50 }, { "id": "g", "column": 100, "row": 150, "columns": 200, "rows": 80 }, { "id": "t", "column": 100, "row": 230, "columns": 200, "rows": 30 }, { "id": "lone", "column": 600, "row": 600, "columns": 200, "rows": 30 } ] } } ] }
             """)!;
 
         var notes = KindMerges.Replace(document);
 
         var widgets = document["views"]![0]!["widgets"]!.AsArray();
-        var boxes = document["views"]![0]!["layouts"]![0]!["boxes"]!.AsArray();
+        var boxes = document["views"]![0]!["arrangement"]!["boxes"]!.AsArray();
         (string, string, double, double, double, double) Row(JsonNode? w)
         {
             var b = boxes.Single(b => (string)b!["id"]! == (string)w!["id"]!)!;

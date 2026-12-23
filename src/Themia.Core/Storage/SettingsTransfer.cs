@@ -369,10 +369,10 @@ public static class SettingsTransfer
         return parts.Count == 0 ? null : string.Join(Strings.Get(locale, Str.Shell_Transfer_ListSeparator), parts);
     }
 
-    /// <summary>A widget whole: its shared part and its box in each of its view's layouts.</summary>
+    /// <summary>A widget whole: its shared part and its box in its view's arrangement.</summary>
     private static string Fingerprint(ViewState view, ViewWidget widget)
         => JsonSerializer.Serialize(widget, StateJson.ViewWidget)
-            + string.Join(';', view.Layouts.Select(l => l.Find(widget.Id) is { } placed ? JsonSerializer.Serialize(placed, StateJson.WidgetInstance) : string.Empty));
+            + (view.Design.Find(widget.Id) is { } placed ? JsonSerializer.Serialize(placed, StateJson.WidgetInstance) : string.Empty);
 
     private static void CompareDesign(Locale locale, DesignState old, DesignState @new, List<string> changes)
     {

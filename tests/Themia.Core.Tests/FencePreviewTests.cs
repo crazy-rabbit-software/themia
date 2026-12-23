@@ -43,7 +43,7 @@ public sealed class FencePreviewTests
             view.Add(Icon("xyz"[i].ToString(), new FracRect(5.0 / Grid.Cols, (5.0 / Grid.Rows) + (i * Box.H), Box.W, Box.H)));
         }
 
-        var layout = view.OnlyLayout();
+        var layout = view.Design;
         DesktopFences.Lay(layout, Screen);
         return (layout, fence, config);
     }

@@ -45,11 +45,11 @@ public static partial class DesktopFences
     /// </summary>
     public static FenceOn? FenceAt(Arrangement layout, string widgetId) => FenceIndex.Of(layout).FenceAt(widgetId);
 
-    /// <summary>The fence widget <paramref name="fenceId"/> and the first layout that places it (its view's first), or null.</summary>
+    /// <summary>The fence widget <paramref name="fenceId"/> and the arrangement that places it, or null.</summary>
     public static (Arrangement Layout, FenceOn Fence)? Find(AppState state, string fenceId)
     {
         ArgumentNullException.ThrowIfNull(state);
-        foreach (var layout in state.Views.SelectMany(v => v.Layouts))
+        foreach (var layout in state.Views.Select(v => v.Arrangement))
         {
             foreach (var widget in layout.Widgets)
             {
@@ -112,8 +112,9 @@ public static partial class DesktopFences
 
             if (icon?.Invoke(key) is { } made)
             {
-                // [S-19610] Into the fence on every layout: at its corner there, laid on its cell by the fence.
-                DesktopArrivals.IntoFence(made, layout, fenceId);
+                // Into the fence at its corner, laid on its cell by the fence.
+                made.Rect = made.Rect with { X = target.Widget.Rect.X, Y = target.Widget.Rect.Y };
+                layout.View.Add(made);
                 icons[key] = made;
             }
             else

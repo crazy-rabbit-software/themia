@@ -40,7 +40,7 @@ public sealed record PastePlan(
     IReadOnlyList<string> RemoveIds)
 {
     /// <summary>
-    /// [S-19606] For a copy, each new widget's id to the id of the widget it is a copy of: a paste into the originals' view
+    /// [S-20891] For a copy, each new widget's id to the id of the widget it is a copy of: a paste into the originals' view
     /// is placed on its other layouts at the originals there (<see cref="WidgetTransfer.ApplyPlacement"/>). Empty otherwise.
     /// </summary>
     public IReadOnlyDictionary<string, string> CopiedFrom { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -126,7 +126,7 @@ public sealed class PlacementPayload
     /// <summary>
     /// [S-19340] The screen (DIPs) the snapshots' rects are fractions of: the made-on screen of the view they were taken
     /// from, the display's own for the widget gallery's cards. Landing on a view made on another, each keeps its size in
-    /// DIPs of content and is fitted to that layout's grid (<see cref="Carry"/>). Null: carried as they are.
+    /// DIPs of content and is fitted to that arrangement's grid (<see cref="Carry"/>). Null: carried as they are.
     /// </summary>
     public SizeDip? Basis { get; private init; }
 
@@ -207,7 +207,7 @@ public sealed class PlacementPayload
         return new PlacementPayload(mode, null, widgets, roots, 0, 0)
         {
             AnchorId = anchorId is not null && roots.Contains(anchorId) ? anchorId : null,
-            Basis = layout.Screen,
+            Basis = layout.Extent,
         };
     }
 
@@ -237,7 +237,7 @@ public sealed class PlacementPayload
         ArgumentNullException.ThrowIfNull(gallery);
         ArgumentNullException.ThrowIfNull(ids);
         return FromView(gallery, ids, PlacementMode.Copy) is { } made
-            ? new PlacementPayload(PlacementMode.Create, null, made._widgets, made._roots, 0, 0) { HeldAt = (heldX, heldY), Basis = basis ?? gallery.Screen }
+            ? new PlacementPayload(PlacementMode.Create, null, made._widgets, made._roots, 0, 0) { HeldAt = (heldX, heldY), Basis = basis ?? gallery.Extent }
             : null;
     }
 

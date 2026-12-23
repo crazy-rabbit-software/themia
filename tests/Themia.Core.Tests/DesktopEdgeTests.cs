@@ -192,22 +192,22 @@ public sealed class DesktopEdgeTests
         var c = Item("c.txt", 0.5, 0.2);
         side.AddRange([b, c]);
 
-        Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
+        Settle(state, ["main"], new DesktopShownView(home.Design, Screen));
 
         // [S-11876] The primary's first free spots after a.txt in reading order, in the side view's order (c above b in one column).
         Assert.Equal([Desk + "a.txt", Desk + "c.txt", Desk + "b.txt"], Keys(home));
         // One cell off the top edge ([S-11888]).
-        Assert.Equal(0.1, home.OnlyLayout().Widgets[1].Rect.X, 6);
-        Assert.Equal(1 / 110.0, home.OnlyLayout().Widgets[1].Rect.Y, 6);
-        Assert.Equal(0.2, home.OnlyLayout().Widgets[2].Rect.X, 6);
-        Assert.Equal(1 / 110.0, home.OnlyLayout().Widgets[2].Rect.Y, 6);
+        Assert.Equal(0.1, home.Design.Widgets[1].Rect.X, 6);
+        Assert.Equal(1 / 110.0, home.Design.Widgets[1].Rect.Y, 6);
+        Assert.Equal(0.2, home.Design.Widgets[2].Rect.X, 6);
+        Assert.Equal(1 / 110.0, home.Design.Widgets[2].Rect.Y, 6);
 
         // The side view itself is untouched, and the stand-ins are recorded.
         Assert.Equal(new FracRect(0.5, 0.5, 0.1, 0.1), b.Rect);
         Assert.Equal(2, state.Desktop.Fallbacks!.Count);
 
         // Settled: a second pass changes nothing.
-        Assert.False(DesktopDisplays.Plan(state, ["main"], [new(home.OnlyLayout(), Screen)], new(home.OnlyLayout(), Screen), [File("a.txt"), File("b.txt"), File("c.txt")], Cell).Changes(state));
+        Assert.False(DesktopDisplays.Plan(state, ["main"], [new(home.Design, Screen)], new(home.Design, Screen), [File("a.txt"), File("b.txt"), File("c.txt")], Cell).Changes(state));
     }
 
     [Fact]
@@ -215,14 +215,14 @@ public sealed class DesktopEdgeTests
     {
         var state = TwoDisplays(out var home, out var side);
         side.Add(Item("b.txt", 0.5, 0.5));
-        Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
+        Settle(state, ["main"], new DesktopShownView(home.Design, Screen));
         Assert.Single(home.Widgets);
 
-        Settle(state, ["main", "side"], new DesktopShownView(home.OnlyLayout(), Screen), new DesktopShownView(side.OnlyLayout(), Screen));
+        Settle(state, ["main", "side"], new DesktopShownView(home.Design, Screen), new DesktopShownView(side.Design, Screen));
 
         Assert.Empty(home.Widgets);
         Assert.Equal([Desk + "b.txt"], Keys(side));
-        Assert.Equal(new FracRect(0.5, 0.5, 0.1, 0.1), side.OnlyLayout().Widgets[0].Rect);
+        Assert.Equal(new FracRect(0.5, 0.5, 0.1, 0.1), side.Design.Widgets[0].Rect);
         Assert.Null(state.Desktop.Fallbacks);
     }
 
@@ -231,10 +231,10 @@ public sealed class DesktopEdgeTests
     {
         var state = TwoDisplays(out var home, out var side);
         side.Add(Item("b.txt", 0.5, 0.5));
-        Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
-        home.OnlyLayout().Widgets[0].Rect = new FracRect(0.3, 0.3, 0.1, 0.1);
+        Settle(state, ["main"], new DesktopShownView(home.Design, Screen));
+        home.Design.Widgets[0].Rect = new FracRect(0.3, 0.3, 0.1, 0.1);
 
-        Settle(state, ["main", "side"], new DesktopShownView(home.OnlyLayout(), Screen), new DesktopShownView(side.OnlyLayout(), Screen));
+        Settle(state, ["main", "side"], new DesktopShownView(home.Design, Screen), new DesktopShownView(side.Design, Screen));
 
         Assert.Equal([Desk + "b.txt"], Keys(home));
         Assert.Null(state.Desktop.Fallbacks);
@@ -250,7 +250,7 @@ public sealed class DesktopEdgeTests
         state.Views.Add(spare);
         side.Add(Item("b.txt", 0, 0));
 
-        Settle(state, ["main", "side"], new DesktopShownView(home.OnlyLayout(), Screen), new DesktopShownView(side.OnlyLayout(), Screen));
+        Settle(state, ["main", "side"], new DesktopShownView(home.Design, Screen), new DesktopShownView(side.Design, Screen));
 
         Assert.Empty(home.Widgets);
     }
@@ -263,7 +263,7 @@ public sealed class DesktopEdgeTests
         side.Add(Item("b.txt", 0.5, 0.5));
         side.Add(Item("gone.txt", 0.5, 0.1)); // not listed: the reconcile's to remove, never a stand-in
 
-        Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
+        Settle(state, ["main"], new DesktopShownView(home.Design, Screen));
 
         Assert.Equal([Desk + "b.txt"], Keys(home));
         Assert.Null(state.Desktop.Fallbacks);
@@ -274,18 +274,18 @@ public sealed class DesktopEdgeTests
     {
         var view = ViewState.Create("Home");
         var state = new AppState { Views = [view], ActiveViewId = view.Id };
-        var (cols, rows) = (view.OnlyLayout().Grid.Cols, view.OnlyLayout().Grid.Rows);
+        var (cols, rows) = (view.Design.Grid.Cols, view.Design.Grid.Rows);
         state.Desktop.Fallbacks =
         [
             new DesktopFallback { Widget = "w", View = view.Id, Columns = cols, Rows = rows, Item = Desk + "a.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
             new DesktopFallback { Widget = "", View = view.Id, Columns = cols, Rows = rows, Item = Desk + "b.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
             new DesktopFallback { Widget = "x", View = view.Id, Columns = cols, Rows = rows, Item = Desk + "c.txt", Rect = new FracRect(double.NaN, 0, 0.1, 0.1) },
-            // [S-19610] A record of a layout its view does not have (no grid named, or another grid's) is dropped too.
+            // [S-5560] A record of another grid than its view's (or naming none) is dropped too.
             new DesktopFallback { Widget = "y", View = view.Id, Item = Desk + "d.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
             new DesktopFallback { Widget = "z", View = view.Id, Columns = cols + 1, Rows = rows, Item = Desk + "e.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
         ];
 
-        Assert.Equal(["4 desktop stand-in record(s) were incomplete or of a layout their view does not have; dropped"], DesktopDisplays.RepairFallbacks(state));
+        Assert.Equal(["4 desktop stand-in record(s) were incomplete or of a grid their view is not on; dropped"], DesktopDisplays.RepairFallbacks(state));
         Assert.Equal("w", Assert.Single(state.Desktop.Fallbacks).Widget);
 
         state.Desktop.Fallbacks = [];
@@ -305,7 +305,7 @@ public sealed class DesktopEdgeTests
 
         // The taskbar now takes the bottom tenth.
         var shrunk = new ScreenMetrics(900, 1100) { Allowed = new FracRect(0, 0, 1, 0.9) };
-        Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), shrunk));
+        Settle(state, ["main"], new DesktopShownView(home.Design, shrunk));
 
         // [S-11887] Laid by the one rule: inside, one cell off the edges ([S-11888]).
         Assert.True(low.Rect.Bottom <= 0.9 - (1 / 110.0) + 1e-9, $"{low.Rect}");
@@ -322,7 +322,7 @@ public sealed class DesktopEdgeTests
         var item = Item("a.txt", 0.3, 0.4);
         home.Add(item);
 
-        var plan = Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
+        var plan = Settle(state, ["main"], new DesktopShownView(home.Design, Screen));
 
         Assert.Empty(plan.Moves);
         Assert.Equal(new FracRect(0.3, 0.4, 0.1, 0.1), item.Rect);

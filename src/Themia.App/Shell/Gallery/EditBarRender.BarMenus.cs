@@ -19,9 +19,7 @@ namespace Themia.App.Shell.Gallery;
 /// wallpaper, hung as the surface hangs them: <c>page-&lt;theme&gt;-views.png</c> (five views, every one a card),
 /// <c>-views-open</c> (Work's card opened), <c>-views-icon</c> (scrolled to its icon picker), <c>-views-colour</c>,
 /// <c>-views-icons</c> (its Desktop icons choice open: Work shows Chosen ones), <c>-views-chosen</c> (Work's list of the
-/// desktop's items, three of seven on, [S-5529]), <c>-views-layouts</c> (Work's Layouts: 2,560 × 1,440 shown here and on the
-/// LG, 1,920 × 1,080 shown nowhere, the laptop's preview from 1,920 × 1,080, [S-19611]), <c>-views-remake</c> (its Remake
-/// from in sight), <c>-views-layout-delete</c> (a layout's Delete asked in place), <c>-views-delete</c> (its Delete's "are you sure?" in
+/// desktop's items, three of seven on, [S-5529]), <c>-views-delete</c> (its Delete's "are you sure?" in
 /// place in its card, [S-2351]), <c>-views-many</c> (40 views: the page scrolls),
 /// <c>-views-many-end</c>; <c>page-&lt;theme&gt;-display.png</c> (three displays, one switched off, every one a card),
 /// <c>-display-open</c> (this display's card opened), <c>-display-bar</c> (scrolled to its view bar),
@@ -43,9 +41,6 @@ internal static partial class EditBarRender
             ("-colour", 5, ViewsMenu.Keys.Colour("work"), null),
             ("-icons", 5, ViewsMenu.Keys.DesktopIcons("work"), null),
             ("-chosen", 5, ViewsMenu.Keys.ChosenIcons("work"), null),
-            ("-layouts", 5, ViewsMenu.Keys.Preview("work", RenderViewsHost.Laptop), null),
-            ("-remake", 5, ViewsMenu.Keys.Remake("work", RenderViewsHost.Wide, RenderViewsHost.Full), null),
-            ("-layout-delete", 5, ViewsMenu.Keys.Layouts("work"), "<tool>" + ViewsMenu.Keys.Layout("work", RenderViewsHost.Full) + "|0"),
             ("-delete", 5, null, "<tool>" + work + "|2"),
             ("-many", 40, null, null),
             ("-many-end", 40, null, "<end>"),
@@ -163,31 +158,11 @@ internal static partial class EditBarRender
                 bare.DesktopIcons = ViewDesktopIcons.None;
             }
 
-            // [S-19611] Work has two layouts: 2560 × 1440 (this display at 150 % and the LG show it) and 1920 × 1080, saved
-            // from a preview by its first edit; the laptop shows a preview of it.
-            if (State.FindView("work") is { } layouts)
-            {
-                layouts.FirstLayout.Bind(Wide);
-                var previews = new LayoutPreviews();
-                var second = previews.Shown(layouts, new ArrangementMetrics(new ScreenMetrics(1920, 1080), 1, Settled: true), new SizeDip(76, 84));
-                previews.Adopt(second);
-                previews.Settle(written: true);
-            }
-
             State.ActiveViewId = "work";
             State.MonitorViews[DisplayId] = "work";
             State.MonitorViews["render-2"] = "work";
             State.MonitorViews["render-3"] = "work";
         }
-
-        /// <summary>[S-19611] 2560 × 1440: this display's size (3840 × 2160 at 150 %) and the LG's.</summary>
-        internal static GridSpace Wide { get; } = new(256, 144);
-
-        /// <summary>[S-19611] 1920 × 1080, a size no connected display has.</summary>
-        internal static GridSpace Full { get; } = new(192, 108);
-
-        /// <summary>[S-19611] The laptop's 1366 × 768 in whole cells.</summary>
-        internal static GridSpace Laptop { get; } = new(136, 76);
 
         public PageView? Page { get; set; }
 
@@ -201,23 +176,6 @@ internal static partial class EditBarRender
             new("render-2", "LG HDR WQHD", "LG HDR WQHD — 2560 × 1440", new DisplayInfo("render-2", true, new DeviceRect(3840, 0, 2560, 1440), new DeviceRect(3840, 0, 2560, 1392), false)),
             new("render-3", "Laptop screen", "Laptop screen — 1366 × 768", new DisplayInfo("render-3", true, new DeviceRect(6400, 0, 1366, 768), new DeviceRect(6400, 0, 1366, 720), false)),
         ];
-
-        public GridSpace? Grid(string displayId) => displayId switch
-        {
-            "render-display" or "render-2" => Wide,
-            "render-3" => Laptop,
-            _ => null,
-        };
-
-        public void DeleteLayout(string viewId, GridSpace grid)
-        {
-            // ignore: a render deletes no layout.
-        }
-
-        public void RemakeLayout(string viewId, GridSpace grid, GridSpace from)
-        {
-            // ignore: a render remakes no layout.
-        }
 
         public void Show(string viewId) => Mutate(s => s.ShowViewOn(DisplayId, viewId));
 

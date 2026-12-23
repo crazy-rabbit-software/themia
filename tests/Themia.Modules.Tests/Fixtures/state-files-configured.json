@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "views": [
     {
       "id": "v00",
@@ -252,7 +252,7 @@
             "kind": "desktopItem",
             "item": "",
             "itemId": "j1",
-            "label": "News ✓",
+            "label": "News \u2713",
             "target": "C:\\Users\\me\\Desktop\\Game.url",
             "iconPath": "C:\\Games\\game.ico",
             "labelLines": 2,
@@ -338,79 +338,77 @@
           }
         }
       ],
-      "layouts": [
-        {
-          "grid": {
-            "columns": 1000,
-            "rows": 1000
+      "arrangement": {
+        "grid": {
+          "columns": 1000,
+          "rows": 1000
+        },
+        "boxes": [
+          {
+            "id": "w00",
+            "column": 20,
+            "row": 50,
+            "columns": 140,
+            "rows": 250
           },
-          "boxes": [
-            {
-              "id": "w00",
-              "column": 20,
-              "row": 50,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w01",
-              "column": 180,
-              "row": 50,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w02",
-              "column": 340,
-              "row": 50,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w03",
-              "column": 500,
-              "row": 50,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w04",
-              "column": 660,
-              "row": 50,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w05",
-              "column": 820,
-              "row": 50,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w06",
-              "column": 20,
-              "row": 350,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w07",
-              "column": 180,
-              "row": 350,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w08",
-              "column": 340,
-              "row": 350,
-              "columns": 40,
-              "rows": 100
-            }
-          ]
-        }
-      ]
+          {
+            "id": "w01",
+            "column": 180,
+            "row": 50,
+            "columns": 140,
+            "rows": 250
+          },
+          {
+            "id": "w02",
+            "column": 340,
+            "row": 50,
+            "columns": 140,
+            "rows": 250
+          },
+          {
+            "id": "w03",
+            "column": 500,
+            "row": 50,
+            "columns": 140,
+            "rows": 250
+          },
+          {
+            "id": "w04",
+            "column": 660,
+            "row": 50,
+            "columns": 140,
+            "rows": 250
+          },
+          {
+            "id": "w05",
+            "column": 820,
+            "row": 50,
+            "columns": 140,
+            "rows": 250
+          },
+          {
+            "id": "w06",
+            "column": 20,
+            "row": 350,
+            "columns": 140,
+            "rows": 250
+          },
+          {
+            "id": "w07",
+            "column": 180,
+            "row": 350,
+            "columns": 140,
+            "rows": 250
+          },
+          {
+            "id": "w08",
+            "column": 340,
+            "row": 350,
+            "columns": 40,
+            "rows": 100
+          }
+        ]
+      }
     }
   ],
   "activeViewId": "v00",

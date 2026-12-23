@@ -179,18 +179,30 @@ internal sealed partial class AppHost
         ForgetMetrics();
         ForgetFences();
 
-        // [S-19602] The previews follow the views as the step left them (an undone adoption's display shows one again).
-        RefreshPreviews();
+        // [S-20891] The scaled arrangements follow the views as the step left them, and what follows works on the views as shown.
+        _ = RefreshScaled(); // ignore: every surface is drawn after this whatever moved
+        try
+        {
+            OpenShown();
 
-        // [S-5520] A widget the step brought back whose item has gone from the desktop goes again ([S-5597]: one being put back stays).
-        ForgetSurvivors();
-        ReconcileDesktopAfterStep();
+            // [S-5520] A widget the step brought back whose item has gone from the desktop goes again ([S-5597]: one being put back stays).
+            ForgetSurvivors();
+            ReconcileDesktopAfterStep();
 
-        // [S-855] What the step brought back is clear of the taskbars of the displays showing it now.
-        SettleOnWorkAreas();
+            // [S-855] What the step brought back is clear of the taskbars of the displays showing it now.
+            SettleOnWorkAreas();
 
-        // [S-19951] What the step brought back or let go wears its fence's look, or the desktop's.
-        DressIcons();
+            // [S-19951] What the step brought back or let go wears its fence's look, or the desktop's.
+            DressIcons();
+            CloseShown();
+        }
+        finally
+        {
+            // [S-20895] No view is left working on a scaled arrangement, whatever threw.
+            _scaled.Drop();
+        }
+
+        _ = RefreshScaled(); // ignore: every surface is drawn after this whatever moved
         _history.Rebase(State);
 
         // [S-15660] The step restored the state outside a write: the writer marks it again and the surfaces draw it whole.

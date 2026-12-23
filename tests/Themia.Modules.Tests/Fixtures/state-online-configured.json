@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "views": [
     {
       "id": "v00",
@@ -24,7 +24,7 @@
             "base": "Row",
             "latitude": 47.3667,
             "longitude": 8.55,
-            "locationName": "Zürich, Zurich, Switzerland",
+            "locationName": "Z\u00FCrich, Zurich, Switzerland",
             "useDeviceLocation": false
           }
         },
@@ -178,58 +178,56 @@
           }
         }
       ],
-      "layouts": [
-        {
-          "grid": {
-            "columns": 1000,
-            "rows": 1000
+      "arrangement": {
+        "grid": {
+          "columns": 1000,
+          "rows": 1000
+        },
+        "boxes": [
+          {
+            "id": "w00",
+            "column": 50,
+            "row": 50,
+            "columns": 200,
+            "rows": 200
           },
-          "boxes": [
-            {
-              "id": "w00",
-              "column": 50,
-              "row": 50,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w01",
-              "column": 150,
-              "row": 50,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w02",
-              "column": 250,
-              "row": 50,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w03",
-              "column": 350,
-              "row": 50,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w04",
-              "column": 450,
-              "row": 50,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w05",
-              "column": 550,
-              "row": 50,
-              "columns": 200,
-              "rows": 200
-            }
-          ]
-        }
-      ]
+          {
+            "id": "w01",
+            "column": 150,
+            "row": 50,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w02",
+            "column": 250,
+            "row": 50,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w03",
+            "column": 350,
+            "row": 50,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w04",
+            "column": 450,
+            "row": 50,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w05",
+            "column": 550,
+            "row": 50,
+            "columns": 200,
+            "rows": 200
+          }
+        ]
+      }
     }
   ],
   "activeViewId": "v00",

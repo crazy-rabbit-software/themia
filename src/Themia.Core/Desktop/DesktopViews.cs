@@ -87,8 +87,7 @@ public static class DesktopViews
         IEnumerable<DesktopItem> items,
         ScreenMetrics screen,
         (double Width, double Height) cellDip,
-        Func<DesktopItem, FracRect, WidgetInstance> create,
-        Func<Arrangement, ArrangementMetrics>? metricsOf = null)
+        Func<DesktopItem, FracRect, WidgetInstance> create)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(items);
@@ -113,14 +112,11 @@ public static class DesktopViews
         var size = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), screen);
         var occupied = DesktopGrid.Occupied(layout);
         var unplaced = new List<DesktopItem>();
-        // [S-19610] Laid here; every other layout of the view gives it its own arrival on its grid, on the screen metricsOf
-        // gives it (the display's that shows it, else its own grid's screen, ArrangementScreens.WriteScreen).
-        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), l => ReferenceEquals(l, layout) ? screen : ArrangementScreens.WriteScreen(l, metricsOf));
         foreach (var item in missing)
         {
             if (DesktopGrid.Arrive(occupied, size, null, null, screen) is { } free)
             {
-                arrivals.Join(create(item, free), layout);
+                layout.View.Add(create(item, free));
             }
             else
             {

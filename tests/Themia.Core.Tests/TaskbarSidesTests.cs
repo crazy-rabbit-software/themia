@@ -397,7 +397,7 @@ public sealed class TaskbarSidesTests
     {
         // Owner, 2026-12-12: "the location of the widgets need to be stable in every circumstance."
         var state = Owners();
-        var before = state.Views[0].OnlyLayout().Widgets.Select(w => w.Rect).ToList();
+        var before = state.Views[0].Design.Widgets.Select(w => w.Rect).ToList();
 
         Assert.False(WorkAreaSettle.Waits(state, OwnersDisplays()));
         Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays()));
@@ -408,7 +408,7 @@ public sealed class TaskbarSidesTests
             Assert.Equal(0, WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", display, 1, true)]));
         }
 
-        Assert.Equal(before, state.Views[0].OnlyLayout().Widgets.Select(w => w.Rect).ToList());
+        Assert.Equal(before, state.Views[0].Design.Widgets.Select(w => w.Rect).ToList());
     }
 
     [Fact]
@@ -425,8 +425,8 @@ public sealed class TaskbarSidesTests
         // The taskbar grew from 48 to 72 pixels.
         Assert.Equal(0, WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", BottomBar, 1, true)]));
 
-        Assert.Equal(flush, view.OnlyLayout().Widgets[0].Rect);
-        Assert.Equal(hung, view.OnlyLayout().Widgets[1].Rect);
+        Assert.Equal(flush, view.Design.Widgets[0].Rect);
+        Assert.Equal(hung, view.Design.Widgets[1].Rect);
     }
 
     [Fact]
@@ -435,16 +435,16 @@ public sealed class TaskbarSidesTests
         var state = Owners();
         var view = state.Views[0];
         view.Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
-        var others = view.OnlyLayout().Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList();
+        var others = view.Design.Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList();
 
         Assert.True(WorkAreaSettle.Waits(state, OwnersDisplays()));
         Assert.Equal(1, WorkAreaSettle.Apply(state, OwnersDisplays()));
 
-        var r = view.OnlyLayout().Find("hidden")!.Rect;
+        var r = view.Design.Find("hidden")!.Rect;
         Assert.Equal(Keep(Both(LeftBar)).X, Visible(r, Both(LeftBar)).X, 6);
         Assert.True(r.X < 0, "pulled wholly clear: only the visible minimum is the settle's");
         Assert.Equal((0.06, 0.5), (r.W, r.Y));
-        Assert.Equal(others, view.OnlyLayout().Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList());
+        Assert.Equal(others, view.Design.Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList());
         Assert.False(WorkAreaSettle.Waits(state, OwnersDisplays()));
     }
 
@@ -453,10 +453,10 @@ public sealed class TaskbarSidesTests
     {
         var state = Owners();
         state.Views[0].Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
-        var before = state.Views[0].OnlyLayout().Widgets.Select(w => w.Rect).ToList();
+        var before = state.Views[0].Design.Widgets.Select(w => w.Rect).ToList();
 
         Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays(settled: false)));
-        Assert.Equal(before, state.Views[0].OnlyLayout().Widgets.Select(w => w.Rect).ToList());
+        Assert.Equal(before, state.Views[0].Design.Widgets.Select(w => w.Rect).ToList());
     }
 
     [Fact]

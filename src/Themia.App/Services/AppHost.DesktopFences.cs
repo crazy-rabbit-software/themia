@@ -70,11 +70,8 @@ internal sealed partial class AppHost : IDesktopFences
                 }
             }
 
-            foreach (var layout in view.Layouts)
-            {
-                // [S-19610] Each layout on its display's metrics; one no display shows on its own grid's screen.
-                DesktopFences.Lay(layout, DeskScreenOf(layout), FenceShows);
-            }
+            // On its display's metrics; one no display shows on the screen it was made on.
+            DesktopFences.Lay(view.Arrangement, DeskScreenOf(view.Arrangement), FenceShows);
         }
     }
 
@@ -209,8 +206,8 @@ internal sealed partial class AppHost : IDesktopFences
         => FencesOf(layout).FenceAt(widgetId) is { } fence && fence.Fence.Source != FenceSource.Search;
 
     /// <summary>
-    /// [S-13012] [S-20162] Roll a widget with a head up to it or let it down, on every layout of its view (<see cref="RollUps.Roll"/>:
-    /// its config alone; every layout keeps its open box, [S-19610]). Not an undo step: a look, as Fences' own roll-up; its
+    /// [S-13012] [S-20162] Roll a widget with a head up to it or let it down, on every screen that shows its view (<see cref="RollUps.Roll"/>:
+    /// its config alone; the arrangement keeps its open box, [S-19610]). Not an undo step: a look, as Fences' own roll-up; its
     /// card stands in its head's rows while it is rolled up, and a fence's icons go from the surface.
     /// </summary>
     public void RollUp(string widgetId, bool rolledUp) => Roll(widgetId, config => RollUps.Roll(config, rolledUp));
@@ -232,7 +229,7 @@ internal sealed partial class AppHost : IDesktopFences
 
     /// <summary>
     /// [S-13028] [S-20162] The one way a widget rolls: <paramref name="change"/> on its config (false: nothing to do), a fence's icons
-    /// laid with it, and each display that shows a layout of its view gliding its card from the box it stood in.
+    /// laid with it, and each display that shows its view gliding its card from the box it stood in.
     /// </summary>
     private void Roll(string widgetId, Func<HeadConfig, bool> change)
     {
@@ -242,7 +239,7 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var before = _windows.Where(w => w.IsAlive && view.Layouts.Any(l => Shows(w, l)))
+        var before = _windows.Where(w => w.IsAlive && string.Equals(w.CurrentViewId, view.Id, StringComparison.Ordinal))
             .Select(w => (Surface: w, Rect: w.CardFor(widgetId)?.LiveRect)).ToList();
         var changed = false;
         if (!Mutate(_ => changed = change(config), relayout: false, undo: null) || !changed)
@@ -402,12 +399,12 @@ internal sealed partial class AppHost : IDesktopFences
     }
 
     /// <summary>
-    /// [S-13009] [S-19610] The fence <paramref name="fenceId"/> leaves <paramref name="view"/>, its items back on its free desktop
-    /// where it stood on each layout (<see cref="DesktopFences.PutBack"/>, each layout on its own metrics). Inside the caller's change.
+    /// [S-13009] The fence <paramref name="fenceId"/> leaves <paramref name="view"/>, its items back on its free desktop
+    /// where it stood (<see cref="DesktopFences.PutBack"/>). Inside the caller's change.
     /// </summary>
     private void PutBackFenceItems(ViewState view, string fenceId)
     {
-        if (DesktopFences.PutBack(view, fenceId, DeskScreenOf, DeskCellDip) is var left and > 0)
+        if (DesktopFences.PutBack(view, fenceId, DeskScreenOf(view.Arrangement), DeskCellDip) is var left and > 0)
         {
             Log.Info(Scope, $"{left} icon(s) of a removed fence found no free spot and stay where it kept them");
         }
@@ -433,15 +430,15 @@ internal sealed partial class AppHost : IDesktopFences
             return false;
         }
 
-        // [S-19604] On the layout the display showing the fence's view shows (the one under the pointer first): a preview
-        // there is saved by the move in; with no display, the layout the fence was found on.
+        // [S-20895] On what the display showing the fence's view shows (the one under the pointer first); with no display, on
+        // the view's design.
         var view = at.Layout.View;
         var surface = SurfaceUnderCursor() is { } under && string.Equals(under.CurrentViewId, view.Id, StringComparison.Ordinal)
             ? under
             : _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.CurrentViewId, view.Id, StringComparison.Ordinal));
         Mutate(_ =>
         {
-            var layout = surface is null ? at.Layout : EditArrangement(view, surface.Surface);
+            var layout = surface is null ? view.Arrangement : EditArrangement(view, surface.Surface);
             if (layout is not null)
             {
                 DesktopFences.MoveIn(layout, fenceId, listed, at.Fence.Fence.Items.Count, FenceIcon);
@@ -574,15 +571,22 @@ internal sealed partial class AppHost : IDesktopFences
 
         var view = State.ViewForMonitor(surface.Monitor.Id);
         var widget = WidgetInstance.Create(kind.Id, snapped);
+
+        // [S-13040] A new one on whole icon boxes; every size after that is the user's.
+        if (widget.Config is IHoldsDesktopItems made)
+        {
+            widget.Rect = FenceCells.Boxed(snapped, surface.Metrics, made, FenceCells.GroundOf(widget));
+        }
+
         Mutate(_ =>
         {
-            // [S-19604] [S-19606] Made on the layout the display edits (a preview saved by it); spread to the view's others.
+            // [S-20895] Made on what the display shows.
             if (EditArrangement(view, surface.Surface) is not { } layout)
             {
                 return;
             }
 
-            view.Add(widget, layout, ArrangementMetricsOf);
+            view.Add(widget);
             if (keys.Count > 0)
             {
                 DesktopFences.MoveIn(layout, widget.Id, keys, 0, FenceIcon);
@@ -677,7 +681,7 @@ internal sealed partial class AppHost : IDesktopFences
         {
             var items = keys.Select(key => HostDesktopItems.Instance.Find(key)).OfType<DesktopItem>().ToList();
             var left = DesktopFences.LetGo(layout, items, null, null, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height),
-                (item, rect) => NewItemWidget(kind.Id, item, rect), ArrangementMetricsOf);
+                (item, rect) => NewItemWidget(kind.Id, item, rect));
             if (left.Count > 0)
             {
                 Log.Info(Scope, $"{left.Count} item(s) a fence let go found no free spot; Add widget lists them");

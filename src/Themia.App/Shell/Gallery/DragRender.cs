@@ -389,7 +389,7 @@ internal static class DragRender
         Icon(Cells(1 + ((wide + 1) * across), 1 + title, 0, 0), "document");
         Fence(Cells(2 + ((wide + 2) * across), 1, wide * box.W, 0), 6, ["document"], f => RollUps.Roll(f.Head, up: true));
         Fence(Cells(2 + ((wide + 2) * across), 1 + (2 * title), wide * box.W, (title / (double)rows) + (2 * box.H)), 20, ["document", "folder", "link", "twoWords", "longName"], f => f.Scroll = 1);
-        var layout = view.Layouts.Single();
+        var layout = view.Design;
         foreach (var on in DesktopFences.On(layout))
         {
             // [S-13012] A rolled-up fence keeps its open box too: it stands in its title rows.
@@ -482,7 +482,7 @@ internal static class DragRender
                 held.Items.AddRange(Enumerable.Range(0, count).Select(i => ((IDesktopItemConfig)Icon(looks[i % looks.Length]).Config).Item));
             }
 
-            var layout = view.Layouts.Single();
+            var layout = view.Design;
             DesktopFences.Dress(view);
             DesktopFences.Lay(layout, metrics);
             var inks = fences.ToDictionary(f => f.Id, f => ItemLook.OnFence(design, f), StringComparer.Ordinal);

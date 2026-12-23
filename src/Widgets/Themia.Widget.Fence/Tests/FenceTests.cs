@@ -303,21 +303,21 @@ public sealed class FenceTests
         var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
 
         // Into the fence: its icon is the fence's, laid on its first cell; one step of the arrangement.
-        DesktopFences.MoveIn(home.OnlyLayout(), fence.Id, [Desk + "a.txt"], 0);
-        DesktopFences.Lay(home.OnlyLayout(), screen);
+        DesktopFences.MoveIn(home.Design, fence.Id, [Desk + "a.txt"], 0);
+        DesktopFences.Lay(home.Design, screen);
         Assert.True(history.Commit(state, UndoAction.Move));
         Assert.Equal(2, home.Widgets.Count);
-        var laid = home.OnlyLayout().Widgets.Single(w => w.Id == item.Id).Rect;
+        var laid = home.Design.Widgets.Single(w => w.Id == item.Id).Rect;
         Assert.NotEqual(new FracRect(0.01, 0.01, 0.08, 0.125), laid);
 
         // Its undo: the free icon back where it stood and the fence empty again; its redo: in the fence, on its cell.
         Assert.Equal(UndoAction.Move, history.Undo(state));
         Assert.Equal(2, home.Widgets.Count);
         Assert.Empty(((FenceConfig)home.Widgets.Single(w => w.Id == fence.Id).Config).Items);
-        Assert.Equal(new FracRect(0.01, 0.01, 0.08, 0.125), home.OnlyLayout().Widgets.Single(w => w.Id == item.Id).Rect);
+        Assert.Equal(new FracRect(0.01, 0.01, 0.08, 0.125), home.Design.Widgets.Single(w => w.Id == item.Id).Rect);
         Assert.Equal(UndoAction.Move, history.Redo(state));
         Assert.Equal([Desk + "a.txt"], ((FenceConfig)home.Widgets.Single(w => w.Id == fence.Id).Config).Items);
-        Assert.Equal(laid, home.OnlyLayout().Widgets.Single(w => w.Id == item.Id).Rect);
+        Assert.Equal(laid, home.Design.Widgets.Single(w => w.Id == item.Id).Rect);
     }
 
     [Fact]
@@ -337,14 +337,14 @@ public sealed class FenceTests
             ((FenceConfig)fence.Config).Items.Add(Desk + name);
         }
 
-        DesktopFences.Lay(home.OnlyLayout(), screen);
+        DesktopFences.Lay(home.Design, screen);
         var history = new LayoutHistory(state);
-        var cells = home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect).ToList();
+        var cells = home.Design.Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect).ToList();
 
         // Removed: the icons it showed stay where they stood, free now.
-        DesktopFences.PutBack(home, fence.Id, _ => screen, new SizeDip(76, 100));
+        DesktopFences.PutBack(home, fence.Id, screen, new SizeDip(76, 100));
         Assert.True(history.Commit(state, UndoAction.Delete));
-        Assert.Equal(cells, home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect));
+        Assert.Equal(cells, home.Design.Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect));
         Assert.Equal(2, DesktopViews.Free(home).Count);
 
         Assert.Equal(UndoAction.Delete, history.Undo(state));
@@ -363,7 +363,7 @@ public sealed class FenceTests
         var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
         var fence = WidgetInstance.Create(new WidgetId("fence"), grid.Frac(new Themia.Core.Widgets.CellBox(50, 10, 30, 30)));
         home.Add(fence);
-        var layout = home.OnlyLayout();
+        var layout = home.Design;
         var config = (FenceConfig)fence.Config;
         DesktopFences.Lay(layout, screen);
         var open = fence.Rect;
@@ -412,7 +412,7 @@ public sealed class FenceTests
             ((FenceConfig)fence.Config).Items.Add(Desk + name);
         }
 
-        var layout = home.OnlyLayout();
+        var layout = home.Design;
         DesktopFences.Lay(layout, screen);
         var first = icons[0].Rect;
 

@@ -229,22 +229,20 @@ public static class DesktopGrid
     }
 
     /// <summary>
-    /// [S-5594] [S-19610] Auto arrange over every layout <paramref name="surfaces"/> show (<paramref name="layoutOf"/>: the
-    /// host's, a preview included; none given, the saved layout each shows, <see cref="ArrangementScreens.Shows"/>): each layout
-    /// once, for the first writable surface showing it (list the primary first; [S-854]: a surface not settled is left alone),
-    /// its free icons packed (<see cref="Pack"/>) at <paramref name="cell"/>. A layout no surface shows keeps its icons where
-    /// they are. Pure.
+    /// [S-5594] Auto arrange over every view <paramref name="surfaces"/> show, as the change works on it
+    /// (<see cref="ViewState.Arrangement"/>): each once, for the first writable surface of its grid (list the primary first;
+    /// [S-854]: a surface not settled is left alone), its free icons packed (<see cref="Pack"/>) at <paramref name="cell"/>. A
+    /// view no surface shows keeps its icons where they are. Pure.
     /// </summary>
-    public static List<(WidgetInstance Widget, FracRect Rect)> Packs(AppState state, IReadOnlyList<SurfaceMetrics> surfaces, SizeDip cell, Func<SurfaceMetrics, Arrangement?>? layoutOf = null)
+    public static List<(WidgetInstance Widget, FracRect Rect)> Packs(AppState state, IReadOnlyList<SurfaceMetrics> surfaces, SizeDip cell)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(surfaces);
-        layoutOf ??= surface => state.FindView(surface.ViewId)?.Layouts.FirstOrDefault(l => ArrangementScreens.Shows(surface, l));
         var moves = new List<(WidgetInstance Widget, FracRect Rect)>();
         var seen = new HashSet<Arrangement>(ReferenceEqualityComparer.Instance);
         foreach (var surface in surfaces)
         {
-            if (!surface.Writable || layoutOf(surface) is not { } layout || !seen.Add(layout))
+            if (!surface.Writable || state.FindView(surface.ViewId)?.Arrangement is not { } layout || !ArrangementScreens.Shows(surface, layout) || !seen.Add(layout))
             {
                 continue;
             }
@@ -312,7 +310,7 @@ public static class DesktopGrid
 
         var box = IconSize(to, screen);
         var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig)
-            .Select(w => FenceCells.Standing(w.Config is IHoldsDesktopItems fence ? FenceCells.Snap(w, fence, screen) : w.Rect, w.Config, screen, WidgetScale.For(w, 1))).ToList();
+            .Select(w => FenceCells.Standing(w.Config is IHoldsDesktopItems ? FenceCells.Snap(w.Rect, screen) : w.Rect, w.Config, screen, WidgetScale.For(w, 1))).ToList();
         var rescaled = Rescale([.. icons.Select(w => w.Rect)], others, IconSize(from, screen), box, screen);
         var moved = false;
         for (var i = 0; i < icons.Count; i++)

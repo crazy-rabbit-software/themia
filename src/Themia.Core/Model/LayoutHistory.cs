@@ -4,9 +4,9 @@ using Themia.Sdk;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-886] One widget as an undo snapshot sees it, what every layout of its view shares: a copy of its shared part that
-/// keeps its id (<see cref="ViewWidget.CopyLookFrom"/>: its own look), and its config by reference. Its boxes are its
-/// layouts' (<see cref="ArrangementBoxes"/>).
+/// [S-886] One widget as an undo snapshot sees it, what is its own wherever it stands: a copy of its shared part that
+/// keeps its id (<see cref="ViewWidget.CopyLookFrom"/>: its own look), and its config by reference. Its box is its
+/// view's arrangement's (<see cref="ArrangementBoxes"/>).
 /// </summary>
 /// <param name="Look">The copy: every stored property of the widget's shared part, its config the widget's own object.</param>
 /// <param name="Held">
@@ -42,38 +42,30 @@ public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held, D
     }
 }
 
-/// <summary>[S-19600] One widget's box in one layout, as an undo snapshot sees it.</summary>
+/// <summary>[S-19600] One widget's box in its view's arrangement, as an undo snapshot sees it.</summary>
 public readonly record struct BoxShape(string Id, FracRect Box);
 
 /// <summary>
-/// [S-19600] One layout of a view as an undo snapshot sees it: every widget's box, in drawing order, and the grid it belongs
-/// to ([S-19620]).
+/// [S-20890] A view's arrangement as an undo snapshot sees it: every widget's box, in drawing order, and the grid they are
+/// cells of.
 /// </summary>
-/// <param name="Grid">
-/// [S-19620] The grid it belongs to, carried so a layout an undo brings back has it again. [S-19354] One screen's grid
-/// changed for another ("Fit to this display") is the arrangement: compared, and put back by its undo.
-/// </param>
-/// <param name="Bound">
-/// Whether <paramref name="Grid"/> is a screen's, not a design's. An undo never unbinds a layout (a view's first display
-/// binds it by itself, [S-19301]): a design's snapshot put back on a bound layout is put on that layout's lines.
-/// </param>
+/// <param name="Grid">The grid, compared and put back by an undo: an edit on a finer screen put the arrangement on that one's ([S-20895]).</param>
+/// <param name="Area">How much of the grid was visible: put back with the grid, never a change of its own.</param>
 /// <param name="Boxes">Each widget's box, in drawing order.</param>
-public sealed record ArrangementBoxes(GridSpace Grid, bool Bound, IReadOnlyList<BoxShape> Boxes)
+public sealed record ArrangementBoxes(GridSpace Grid, GridSpace Area, IReadOnlyList<BoxShape> Boxes)
 {
-    /// <summary>Whether the two place the same widgets alike, in the same order, on the same grid where both are bound.</summary>
+    /// <summary>Whether the two place the same widgets alike, in the same order, on the same grid.</summary>
     public bool SameLayout(ArrangementBoxes other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        return (!Bound || !other.Bound || Grid == other.Grid)
-            && Boxes.SequenceEqual(other.Boxes);
+        return Grid == other.Grid && Boxes.SequenceEqual(other.Boxes);
     }
 }
 
 /// <summary>
-/// One view as an undo snapshot sees it: its widgets' shared parts in the order they joined it, and its layouts, each
-/// with its widgets' boxes in drawing order.
+/// One view as an undo snapshot sees it: its widgets' shared parts in the order they joined it, and its arrangement.
 /// </summary>
-public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyList<WidgetShape> Widgets, IReadOnlyList<ArrangementBoxes> Layouts)
+public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyList<WidgetShape> Widgets, ArrangementBoxes Arrangement)
 {
     /// <summary>[S-3810] The icon's colour, or null for the theme's.</summary>
     public string? Color { get; init; }
@@ -84,7 +76,7 @@ public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyLi
 
 /// <summary>
 /// [S-886] The part of the state an undo restores: the views (name, icon, colour, which desktop icons
-/// they show, order), every widget's own look (<see cref="WidgetShape"/>) and every layout's boxes and drawing order
+/// they show, order), every widget's own look (<see cref="WidgetShape"/>) and every arrangement's boxes and drawing order
 /// (<see cref="ArrangementBoxes"/>), but no widget's config.
 /// <para>
 /// <b>Not</b> the widgets' content. A config is the widget's own data — the text of a note, a
@@ -130,20 +122,14 @@ public sealed class LayoutShape
                 widgets[i] = WidgetShape.Of(view.Widgets[i]);
             }
 
-            var layouts = new ArrangementBoxes[view.Layouts.Count];
-            for (var l = 0; l < layouts.Length; l++)
+            var design = view.Design;
+            var boxes = new BoxShape[design.Widgets.Count];
+            for (var i = 0; i < boxes.Length; i++)
             {
-                var layout = view.Layouts[l];
-                var boxes = new BoxShape[layout.Widgets.Count];
-                for (var i = 0; i < boxes.Length; i++)
-                {
-                    boxes[i] = new BoxShape(layout.Widgets[i].Id, layout.Widgets[i].Rect);
-                }
-
-                layouts[l] = new ArrangementBoxes(layout.Grid, layout.Bound, boxes);
+                boxes[i] = new BoxShape(design.Widgets[i].Id, design.Widgets[i].Rect);
             }
 
-            views.Add(new ViewShape(view.Id, view.Name, view.Icon, widgets, layouts)
+            views.Add(new ViewShape(view.Id, view.Name, view.Icon, widgets, new ArrangementBoxes(design.Grid, design.Area, boxes))
             {
                 Color = view.Color,
                 DesktopIcons = view.DesktopIcons,
@@ -168,7 +154,7 @@ public sealed class LayoutShape
             var mine = Views[v];
             var theirs = other.Views[v];
             if (mine.Id != theirs.Id || mine.Name != theirs.Name || mine.Icon != theirs.Icon || mine.Color != theirs.Color || mine.DesktopIcons != theirs.DesktopIcons
-                || mine.Widgets.Count != theirs.Widgets.Count || mine.Layouts.Count != theirs.Layouts.Count)
+                || mine.Widgets.Count != theirs.Widgets.Count || !mine.Arrangement.SameLayout(theirs.Arrangement))
             {
                 return false;
             }
@@ -176,14 +162,6 @@ public sealed class LayoutShape
             for (var w = 0; w < mine.Widgets.Count; w++)
             {
                 if (!mine.Widgets[w].SameLayout(theirs.Widgets[w]))
-                {
-                    return false;
-                }
-            }
-
-            for (var l = 0; l < mine.Layouts.Count; l++)
-            {
-                if (!mine.Layouts[l].SameLayout(theirs.Layouts[l]))
                 {
                     return false;
                 }
@@ -197,7 +175,7 @@ public sealed class LayoutShape
     /// Make <paramref name="state"/> arranged as this snapshot is.
     /// <para>
     /// Objects are reused by their keys (<see cref="ArrangementReuse"/>): a view by its id, a widget's shared part by its id
-    /// (and so its current config), a layout by its view and place, a placement by its layout and id. One that survives
+    /// (and so its current config), a placement by its view and id. One that survives
     /// keeps its object, and so its card on screen, which the surface matches by reference; one that comes back is rebuilt
     /// from the snapshot. Every reference to a view that goes is repaired as a delete repairs it ([S-902]): no display,
     /// active view, new-display default or view bar is left pointing at nothing.
@@ -210,7 +188,7 @@ public sealed class LayoutShape
         var reuse = ArrangementReuse.Of(state);
         var restored = new List<ViewState>(Views.Count);
         var returning = new HashSet<string>(StringComparer.Ordinal);
-        var plans = new List<LayoutPlacements>();
+        var plans = new List<PlacementPlan>();
 
         foreach (var shape in Views)
         {
@@ -253,22 +231,9 @@ public sealed class LayoutShape
                 byId.TryAdd(w.Id, widget);
             }
 
-            // [S-19354] [S-19620] A screen's grid comes back with the arrangement laid on it; a design's snapshot never unbinds
-            // a layout the view's display has bound since: its boxes go on that layout's lines.
-            var bound = reuse.View(shape.Id) is { } live && ReferenceEquals(live, view) && live.Layouts is [{ Bound: true } only]
-                ? only.Grid
-                : (GridSpace?)null;
-            var keys = shape.Layouts.Select(e => !e.Bound && bound is { } g ? (g, true) : (e.Grid, e.Bound)).ToList();
-            var layouts = reuse.Layouts(view, keys);
-            for (var l = 0; l < layouts.Count; l++)
-            {
-                var entry = shape.Layouts[l];
-                var onto = !entry.Bound && layouts[l].Bound ? layouts[l].Grid : (GridSpace?)null;
-                plans.Add(new LayoutPlacements(layouts[l], view.Id, l,
-                    [.. entry.Boxes.Select(b => (byId[b.Id], onto is { } grid ? GridBoxes.OnLines(b.Box, grid) : b.Box))]));
-            }
-
-            view.Arrange(widgets, layouts);
+            view.Design.MadeOn(shape.Arrangement.Grid, shape.Arrangement.Area);
+            view.Arrange(widgets);
+            plans.Add(new PlacementPlan(view, [.. shape.Arrangement.Boxes.Select(b => (byId[b.Id], b.Box))]));
             restored.Add(view);
         }
 
@@ -311,14 +276,14 @@ public sealed class LayoutShape
 /// <summary>
 /// [S-19612] One step of the history: the arrangement before it and after it. An undo writes the before-values of exactly
 /// what differs between the two onto the arrangement as it is now (<see cref="Scoped"/>), a redo the after-values; every
-/// other part (another layout's boxes the system moved since, a widget an arrival added) stays as it is now.
+/// other part (a box the system moved since, a widget an arrival added) stays as it is now.
 /// </summary>
 public sealed record StepShapes(LayoutShape Before, LayoutShape After)
 {
     /// <summary>
     /// [S-19612] <paramref name="now"/> with every part a step changed from <paramref name="from"/> to <paramref name="to"/>
     /// put to <paramref name="to"/>'s: the views (which, their order, each one's name, icon, colour and desktop icons), every
-    /// widget's membership and own look (a fence's items with it), and per layout its grid, each widget's box and the drawing
+    /// widget's membership and own look (a fence's items with it), and the arrangement's grid, each widget's box and the drawing
     /// order. A part the step left alone keeps <paramref name="now"/>'s. With nothing changed since the step,
     /// <paramref name="now"/> is <paramref name="from"/> and the result is <paramref name="to"/>.
     /// </summary>
@@ -375,95 +340,26 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
             ? t
             : nowW.TryGetValue(id, out var n) ? n : toW[id]).ToList();
 
-        // The layouts, matched by their grid (never by their place in the list): one the step saved comes (a preview adopted,
-        // [S-19604]), one it took goes, every other as it is now with the step's own changes to it.
-        var layouts = Layouts(now.Layouts, from.Layouts, to.Layouts, order);
-        return new ViewShape(now.Id, props.Name, props.Icon, widgets, layouts) { Color = props.Color, DesktopIcons = props.DesktopIcons };
+        var placed = Placed(now.Arrangement, from.Arrangement, to.Arrangement, new HashSet<string>(order, StringComparer.Ordinal));
+        return new ViewShape(now.Id, props.Name, props.Icon, widgets, placed) { Color = props.Color, DesktopIcons = props.DesktopIcons };
     }
 
-    /// <summary>
-    /// [S-19612] The layouts of a view put to what a step made of them, each matched by its key (<see cref="Keys"/>): in the
-    /// order they are in now, the one the step saved where <paramref name="to"/> has it and the one it took left out. Every
-    /// widget of <paramref name="members"/> has a box on each: one a layout misses (a widget that joined since, on a layout the
-    /// step brings back) stands at its box on another layout, on this one's lines.
-    /// </summary>
-    private static List<ArrangementBoxes> Layouts(IReadOnlyList<ArrangementBoxes> now, IReadOnlyList<ArrangementBoxes> from, IReadOnlyList<ArrangementBoxes> to, IReadOnlyList<string> members)
-    {
-        var (nowK, fromK, toK) = Keys(now, from, to);
-        var order = Order(nowK.Keys, fromK.Keys, toK.Keys, fromK.ContainsKey, toK.ContainsKey);
-        var memberSet = new HashSet<string>(members, StringComparer.Ordinal);
-        var layouts = new List<ArrangementBoxes>(order.Count);
-        foreach (var key in order)
-        {
-            fromK.TryGetValue(key, out var was);
-            toK.TryGetValue(key, out var target);
-            nowK.TryGetValue(key, out var current);
-            layouts.Add(was is not null && target is not null
-                ? Layout(current ?? target, was, target, memberSet)
-                : (target ?? current)!);
-        }
-
-        // Each layout holds every member: a box it misses comes from another layout's, on its own lines.
-        for (var l = 0; l < layouts.Count; l++)
-        {
-            var layout = layouts[l];
-            var have = new HashSet<string>(layout.Boxes.Select(b => b.Id), StringComparer.Ordinal);
-            var boxes = layout.Boxes.Where(b => memberSet.Contains(b.Id)).ToList();
-            foreach (var id in members.Where(id => !have.Contains(id)))
-            {
-                if (layouts.Concat(now).Concat(to).SelectMany(o => o.Boxes).FirstOrDefault(b => b.Id == id) is { Id: not null } other)
-                {
-                    boxes.Add(new BoxShape(id, GridBoxes.OnLines(other.Box, layout.Grid)));
-                }
-            }
-
-            layouts[l] = boxes.Count == layout.Boxes.Count && have.SetEquals(boxes.Select(b => b.Id)) ? layout : layout with { Boxes = boxes };
-        }
-
-        return layouts;
-    }
-
-    /// <summary>
-    /// [S-19612] [S-19613] Each side's layouts by their key: a screen's grid. A design is its view's only layout, and the one
-    /// layout of a side that holds a design is that design on another side (the view's first display bound it between
-    /// them), so there the one layout of each side is keyed alike.
-    /// </summary>
-    private static (Dictionary<string, ArrangementBoxes> Now, Dictionary<string, ArrangementBoxes> From, Dictionary<string, ArrangementBoxes> To) Keys(
-        IReadOnlyList<ArrangementBoxes> now, IReadOnlyList<ArrangementBoxes> from, IReadOnlyList<ArrangementBoxes> to)
-    {
-        var design = new[] { now, from, to }.Any(side => side.Count == 1 && !side[0].Bound);
-        string Key(IReadOnlyList<ArrangementBoxes> side, ArrangementBoxes layout)
-            => design && side.Count == 1 ? "design" : $"{layout.Grid.Cols}x{layout.Grid.Rows}";
-        Dictionary<string, ArrangementBoxes> Of(IReadOnlyList<ArrangementBoxes> side)
-        {
-            var keyed = new Dictionary<string, ArrangementBoxes>(StringComparer.Ordinal);
-            foreach (var layout in side)
-            {
-                keyed.TryAdd(Key(side, layout), layout);
-            }
-
-            return keyed;
-        }
-
-        return (Of(now), Of(from), Of(to));
-    }
-
-    private static ArrangementBoxes Layout(ArrangementBoxes now, ArrangementBoxes from, ArrangementBoxes to, IReadOnlySet<string> members)
+    /// <summary>[S-19612] The arrangement put to what a step made of it: the boxes, the order and the grid the step changed, every other box as it is now.</summary>
+    private static ArrangementBoxes Placed(ArrangementBoxes now, ArrangementBoxes from, ArrangementBoxes to, IReadOnlySet<string> members)
     {
         var fromB = from.Boxes.ToDictionary(b => b.Id, b => b.Box, StringComparer.Ordinal);
         var toB = to.Boxes.ToDictionary(b => b.Id, b => b.Box, StringComparer.Ordinal);
         var nowB = now.Boxes.ToDictionary(b => b.Id, b => b.Box, StringComparer.Ordinal);
-        var regrid = from.Grid != to.Grid || from.Bound != to.Bound;
-        var (grid, bound) = regrid ? (to.Grid, to.Bound) : (now.Grid, now.Bound);
+        var (grid, area) = from.Grid != to.Grid ? (to.Grid, to.Area) : (now.Grid, now.Area);
 
-        // A box of the step's on a layout of another grid since (a design bound between them) is put on this one's lines.
+        // A box of the step's where the arrangement is on another grid since is put on this one's lines.
         FracRect Onto(FracRect box, GridSpace of) => of == grid ? box : GridBoxes.OnLines(box, grid);
         var order = Order(now.Boxes.Select(b => b.Id), from.Boxes.Select(b => b.Id), to.Boxes.Select(b => b.Id), fromB.ContainsKey, toB.ContainsKey)
             .Where(members.Contains);
         var boxes = order.Select(id => new BoxShape(id, toB.TryGetValue(id, out var t) && (!fromB.TryGetValue(id, out var f) || f != t)
             ? Onto(t, to.Grid)
             : nowB.TryGetValue(id, out var n) ? Onto(n, now.Grid) : Onto(toB[id], to.Grid))).ToList();
-        return new ArrangementBoxes(grid, bound, boxes);
+        return new ArrangementBoxes(grid, area, boxes);
     }
 
     /// <summary>
@@ -626,7 +522,7 @@ public sealed class LayoutHistory
         }
 
         // [S-19612] Exactly what the step changed goes back (an undo) or comes again (a redo); what changed since without a
-        // step (an arrival, a settle, a refit on another layout) stays.
+        // step (an arrival, a settle) stays.
         var (from, to) = undo ? (step.State.After, step.State.Before) : (step.State.Before, step.State.After);
         StepShapes.Scoped(_baseline, from, to).RestoreInto(state);
         _baseline = LayoutShape.Capture(state);

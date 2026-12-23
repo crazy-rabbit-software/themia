@@ -173,7 +173,7 @@ public sealed class StateWriter
     private static void Restore(AppState live, AppState was, ArrangementReuse before)
     {
         var views = new List<ViewState>(was.Views.Count);
-        var plans = new List<LayoutPlacements>();
+        var plans = new List<PlacementPlan>();
         foreach (var wasView in was.Views)
         {
             var view = wasView;
@@ -203,15 +203,10 @@ public sealed class StateWriter
                 taken[wasWidget] = widget;
             }
 
-            var layouts = before.Layouts(view, [.. wasView.Layouts.Select(w => (w.Grid, w.Bound))]);
-            for (var l = 0; l < layouts.Count; l++)
-            {
-                var wasLayout = wasView.Layouts[l];
-                layouts[l].KeyFrom(wasLayout.Grid, wasLayout.Bound);
-                plans.Add(new LayoutPlacements(layouts[l], view.Id, l, [.. wasLayout.Widgets.Select(w => (taken[w.Widget], w.Rect))]));
-            }
-
-            view.Arrange(widgets, layouts);
+            view.Rest();
+            view.Arrange(widgets);
+            view.Design.MadeOn(wasView.Design.Grid, wasView.Design.Area);
+            plans.Add(new PlacementPlan(view, [.. wasView.Design.Widgets.Select(w => (taken[w.Widget], w.Rect))]));
             views.Add(view);
         }
 

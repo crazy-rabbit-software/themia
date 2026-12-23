@@ -9,20 +9,14 @@ namespace Themia.Core.Geometry;
 public readonly record struct PlacementSizes(double Scale);
 
 /// <summary>
-/// [S-19603] An axis whose sizes on a grid are a lead and one or more whole pitches after it, in fractions of the screen:
-/// a fence's width whole icon boxes (no lead), its height its title rows and whole icon boxes under them
+/// [S-13040] An axis whose sizes on a grid are a lead and one or more whole pitches after it, in fractions of the screen:
+/// what a new fence is made at, its width whole icon boxes (no lead), its height its title rows and whole icon boxes under them
 /// (<see cref="Desktop.FenceCells.Pitches"/>). Both are whole cells of the grid, so every size it gives is too.
 /// </summary>
 public readonly record struct AxisPitch(double Lead, double Pitch)
 {
     /// <summary>The size nearest <paramref name="size"/>: the lead and the nearest whole pitches, at least one.</summary>
     public double Nearest(double size) => Lead + (Math.Max(1, GridSpace.Nearest((size - Lead) / Pitch)) * Pitch);
-
-    /// <summary>The largest size no larger than <paramref name="size"/>: the lead and the whole pitches it holds, at least one.</summary>
-    public double Within(double size) => Lead + (Math.Max(1, GridSpace.Down((size - Lead) / Pitch)) * Pitch);
-
-    /// <summary>The same pitch in other units (<paramref name="unit"/> of them to a fraction of the screen).</summary>
-    internal AxisPitch In(double unit) => new(Lead * unit, Pitch * unit);
 }
 
 /// <summary>
@@ -93,12 +87,9 @@ public static class GridFit
     /// nearest line. <paramref name="asked"/>, when given, is the size (W, H, fractions)
     /// each box asks for in place of its own (a recipe's box is its card's DIPs: its cell at the
     /// display's content scale plus the gap is bigger, [S-11809]). A box with no limits keeps what it
-    /// asks (whole cells of it on the grid). [S-19603] <paramref name="pitches"/>, when given, are the sizes a box takes on
-    /// this grid where it has them (a fence: whole icon boxes, <see cref="AxisPitch"/>): its own size the nearest of them, the
-    /// size it is laid at the largest of them its span holds, so the box the block's edges are settled with is the box it
-    /// ends with. No usable screen: the boxes as they are.
+    /// asks (whole cells of it on the grid). No usable screen: the boxes as they are.
     /// </summary>
-    public static IReadOnlyList<FracRect> Layout(IReadOnlyList<FracRect> boxes, IReadOnlyList<SizeLimits?> limits, ScreenMetrics screen, IReadOnlyList<(double W, double H)>? asked = null, IReadOnlyList<(AxisPitch? W, AxisPitch? H)>? pitches = null)
+    public static IReadOnlyList<FracRect> Layout(IReadOnlyList<FracRect> boxes, IReadOnlyList<SizeLimits?> limits, ScreenMetrics screen, IReadOnlyList<(double W, double H)>? asked = null)
     {
         ArgumentNullException.ThrowIfNull(boxes);
         ArgumentNullException.ThrowIfNull(limits);
@@ -108,10 +99,9 @@ public static class GridFit
         }
 
         (double W, double H) Asked(int i) => asked is not null && i < asked.Count ? asked[i] : (boxes[i].W, boxes[i].H);
-        (AxisPitch? W, AxisPitch? H) Pitch(int i) => pitches is not null && i < pitches.Count ? pitches[i] : default;
         var (cols, rows) = GridGeometry.GridDims(screen);
-        var xs = LayoutAxis([.. boxes.Select((b, i) => (b.X, b.Right, Asked(i).W))], [.. boxes.Select((_, i) => i < limits.Count ? limits[i]?.Width : null)], [.. boxes.Select((_, i) => Pitch(i).W)], cols);
-        var ys = LayoutAxis([.. boxes.Select((b, i) => (b.Y, b.Bottom, Asked(i).H))], [.. boxes.Select((_, i) => i < limits.Count ? limits[i]?.Height : null)], [.. boxes.Select((_, i) => Pitch(i).H)], rows);
+        var xs = LayoutAxis([.. boxes.Select((b, i) => (b.X, b.Right, Asked(i).W))], [.. boxes.Select((_, i) => i < limits.Count ? limits[i]?.Width : null)], cols);
+        var ys = LayoutAxis([.. boxes.Select((b, i) => (b.Y, b.Bottom, Asked(i).H))], [.. boxes.Select((_, i) => i < limits.Count ? limits[i]?.Height : null)], rows);
         return [.. boxes.Select((_, i) => new FracRect(xs[i].Start, ys[i].Start, xs[i].Size, ys[i].Size))];
     }
 
@@ -120,28 +110,19 @@ public static class GridFit
     /// fractions off it: each distinct edge, in order, gets a place no nearer the one before than the
     /// space between them (its nearest whole cells on the grid), and far enough on for every box ending
     /// there to get its own size (a longest path over the edges). A box then spans from its start's place
-    /// to its end's, held to its limits where they allow less, never past its end's place; a box with a pitch at the largest
-    /// of its sizes that place holds (its own size is one of them, so it holds one).
+    /// to its end's, held to its limits where they allow less, never past its end's place.
     /// </summary>
-    private static (double Start, double Size)[] LayoutAxis((double Start, double End, double Asked)[] spans, AxisLimits?[] limits, AxisPitch?[] pitches, int lines)
+    private static (double Start, double Size)[] LayoutAxis((double Start, double End, double Asked)[] spans, AxisLimits?[] limits, int lines)
     {
         var grid = lines > 0;
         double unit = grid ? lines : 1;
         double Snap(double v) => grid ? GridSpace.Nearest(v) : v;
 
-        // A box's own size for a span (in fractions), in units: what its limits hold it to, on its pitch where it has one.
-        double Own(int i, double span)
-        {
-            var size = Snap((limits[i] is { } l ? l.Range(span) : grid ? Up(span, lines) : span) * unit);
-            return pitches[i] is { } p ? p.In(unit).Nearest(size) : size;
-        }
+        // A box's own size for a span (in fractions), in units: what its limits hold it to.
+        double Own(int i, double span) => Snap((limits[i] is { } l ? l.Range(span) : grid ? Up(span, lines) : span) * unit);
 
         // What a box is laid at in its place: its own size there, no larger than the place.
-        double Laid(int i, double span)
-        {
-            var size = Own(i, span / unit);
-            return pitches[i] is { } p && size > span + Lattice.Epsilon ? p.In(unit).Within(span) : Math.Min(span, size);
-        }
+        double Laid(int i, double span) => Math.Min(span, Own(i, span / unit));
 
         // [S-11893] The edges as the lattice tells them apart: values within float noise are one edge.
         var edges = Lattice.Edges(spans.SelectMany(s => new[] { s.Start, s.End }));

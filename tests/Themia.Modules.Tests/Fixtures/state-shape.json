@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "views": [
     {
       "id": "v-home",
@@ -58,45 +58,41 @@
           }
         }
       ],
-      "layouts": [
-        {
-          "grid": {
-            "columns": 200,
-            "rows": 100
+      "arrangement": {
+        "grid": {
+          "columns": 200,
+          "rows": 100
+        },
+        "boxes": [
+          {
+            "id": "w-clock",
+            "column": 20,
+            "row": 20,
+            "columns": 30,
+            "rows": 10
           },
-          "boxes": [
-            {
-              "id": "w-clock",
-              "column": 20,
-              "row": 20,
-              "columns": 30,
-              "rows": 10
-            },
-            {
-              "id": "w-note",
-              "column": 60,
-              "row": 40,
-              "columns": 40,
-              "rows": 25
-            }
-          ]
-        }
-      ],
+          {
+            "id": "w-note",
+            "column": 60,
+            "row": 40,
+            "columns": 40,
+            "rows": 25
+          }
+        ]
+      },
       "desktopIcons": "Chosen"
     },
     {
       "id": "v-work",
       "name": "Work",
       "widgets": [],
-      "layouts": [
-        {
-          "design": {
-            "columns": 256,
-            "rows": 144
-          },
-          "boxes": []
-        }
-      ]
+      "arrangement": {
+        "grid": {
+          "columns": 256,
+          "rows": 144
+        },
+        "boxes": []
+      }
     }
   ],
   "activeViewId": "v-home",

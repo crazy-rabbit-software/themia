@@ -60,17 +60,16 @@ public sealed partial class ViewState
                 repairs.Add("widget had a missing or duplicate id");
             }
 
-            // Its own look once, through its first layout's placement; then its box in every layout.
-            var placements = _layouts.Select(l => (Layout: l, Placed: l.Widgets.FirstOrDefault(p => ReferenceEquals(p.Widget, widget)))).Where(p => p.Placed is not null).ToList();
-            repairs.AddRange((placements.FirstOrDefault().Placed ?? new WidgetInstance(widget)).RepairLook());
-            foreach (var (layout, placement) in placements.Where(p => _unboxed?.Contains(p.Placed!) != true && _spread?.Exists(s => ReferenceEquals(s.Placed, p.Placed)) != true))
+            // Its own look, then its box.
+            var placed = Design.Widgets.FirstOrDefault(p => ReferenceEquals(p.Widget, widget));
+            repairs.AddRange((placed ?? new WidgetInstance(widget)).RepairLook());
+            if (placed is not null && _unboxed?.Contains(placed) != true)
             {
-                repairs.AddRange(placement!.RepairBox(layout));
+                repairs.AddRange(placed.RepairBox(Design));
             }
         }
 
-        // [S-19606] The boxes a layout of the file missed: spread from another layout's, then laid anew where none had one.
-        LaySpread();
+        // The boxes the file missed, laid anew.
         LayUnboxed();
         return repairs;
     }

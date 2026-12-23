@@ -151,7 +151,7 @@ internal static partial class DeskSelectCheck
             // [S-13046] The fence last in the view's paint order, as one made after its icons: an icon moved onto it stood under its body.
             var fenceWidget = items.First(i => i.Name == "fence").Widget;
             ((IHoldsDesktopItems)fenceWidget.Config).Style = fenceKind;
-            view.Layouts.Single().BringToFront(fenceWidget.Id);
+            view.Design.BringToFront(fenceWidget.Id);
             state.ShowViewOn(DisplayId, view.Id);
 
             var bounds = live
@@ -270,7 +270,7 @@ internal static partial class DeskSelectCheck
                 Expect("click twinP, shift+click twinU", ["twinU", "twinP"]);
                 host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
                 host.DesktopBandBegin(ctrl: false, shift: false);
-                // [S-19613] Round the twins where the seed's fit put them on this display's grid.
+                // [S-20891] Round the twins where the scale put them on this display's grid.
                 var (twinU, twinP) = (Model(Index("twinU")).Rect, Model(Index("twinP")).Rect);
                 var (bandX0, bandY0) = (Math.Min(twinU.X, twinP.X) - 0.005, Math.Min(twinU.Y, twinP.Y) - 0.005);
                 var (bandX1, bandY1) = (Math.Max(twinU.Right, twinP.Right) + 0.005, Math.Max(twinU.Bottom, twinP.Bottom) + 0.005);

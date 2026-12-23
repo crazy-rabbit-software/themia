@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "views": [
     {
       "id": "v00",
@@ -525,191 +525,189 @@
           }
         }
       ],
-      "layouts": [
-        {
-          "grid": {
-            "columns": 1000,
-            "rows": 1000
+      "arrangement": {
+        "grid": {
+          "columns": 1000,
+          "rows": 1000
+        },
+        "boxes": [
+          {
+            "id": "w00",
+            "column": 20,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
           },
-          "boxes": [
-            {
-              "id": "w00",
-              "column": 20,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w01",
-              "column": 150,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w02",
-              "column": 280,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w03",
-              "column": 410,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w04",
-              "column": 540,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w05",
-              "column": 670,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w06",
-              "column": 800,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w07-cpuUptime",
-              "column": 20,
-              "row": 350,
-              "columns": 120,
-              "rows": 94
-            },
-            {
-              "id": "w07-cpuSpeed",
-              "column": 20,
-              "row": 444,
-              "columns": 120,
-              "rows": 94
-            },
-            {
-              "id": "w08-memoryPageFile",
-              "column": 150,
-              "row": 350,
-              "columns": 120,
-              "rows": 94
-            },
-            {
-              "id": "w08-memoryAvailable",
-              "column": 150,
-              "row": 444,
-              "columns": 120,
-              "rows": 94
-            },
-            {
-              "id": "w09",
-              "column": 280,
-              "row": 350,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w10-networkPublicAddress",
-              "column": 410,
-              "row": 350,
-              "columns": 120,
-              "rows": 94
-            },
-            {
-              "id": "w10-networkLocalAddress",
-              "column": 410,
-              "row": 444,
-              "columns": 120,
-              "rows": 94
-            },
-            {
-              "id": "w11-batteryCycles",
-              "column": 540,
-              "row": 350,
-              "columns": 120,
-              "rows": 144
-            },
-            {
-              "id": "w12-pingLoss",
-              "column": 670,
-              "row": 350,
-              "columns": 120,
-              "rows": 94
-            },
-            {
-              "id": "w12-pingAverage",
-              "column": 670,
-              "row": 444,
-              "columns": 120,
-              "rows": 94
-            },
-            {
-              "id": "w13-gpuTemperature",
-              "column": 800,
-              "row": 350,
-              "columns": 120,
-              "rows": 144
-            },
-            {
-              "id": "w14",
-              "column": 20,
-              "row": 650,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w15",
-              "column": 150,
-              "row": 650,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w16",
-              "column": 280,
-              "row": 650,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w17",
-              "column": 410,
-              "row": 650,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w18",
-              "column": 540,
-              "row": 650,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w19",
-              "column": 670,
-              "row": 650,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w20",
-              "column": 800,
-              "row": 650,
-              "columns": 120,
-              "rows": 250
-            }
-          ]
-        }
-      ]
+          {
+            "id": "w01",
+            "column": 150,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w02",
+            "column": 280,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w03",
+            "column": 410,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w04",
+            "column": 540,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w05",
+            "column": 670,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w06",
+            "column": 800,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w07-cpuUptime",
+            "column": 20,
+            "row": 350,
+            "columns": 120,
+            "rows": 94
+          },
+          {
+            "id": "w07-cpuSpeed",
+            "column": 20,
+            "row": 444,
+            "columns": 120,
+            "rows": 94
+          },
+          {
+            "id": "w08-memoryPageFile",
+            "column": 150,
+            "row": 350,
+            "columns": 120,
+            "rows": 94
+          },
+          {
+            "id": "w08-memoryAvailable",
+            "column": 150,
+            "row": 444,
+            "columns": 120,
+            "rows": 94
+          },
+          {
+            "id": "w09",
+            "column": 280,
+            "row": 350,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w10-networkPublicAddress",
+            "column": 410,
+            "row": 350,
+            "columns": 120,
+            "rows": 94
+          },
+          {
+            "id": "w10-networkLocalAddress",
+            "column": 410,
+            "row": 444,
+            "columns": 120,
+            "rows": 94
+          },
+          {
+            "id": "w11-batteryCycles",
+            "column": 540,
+            "row": 350,
+            "columns": 120,
+            "rows": 144
+          },
+          {
+            "id": "w12-pingLoss",
+            "column": 670,
+            "row": 350,
+            "columns": 120,
+            "rows": 94
+          },
+          {
+            "id": "w12-pingAverage",
+            "column": 670,
+            "row": 444,
+            "columns": 120,
+            "rows": 94
+          },
+          {
+            "id": "w13-gpuTemperature",
+            "column": 800,
+            "row": 350,
+            "columns": 120,
+            "rows": 144
+          },
+          {
+            "id": "w14",
+            "column": 20,
+            "row": 650,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w15",
+            "column": 150,
+            "row": 650,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w16",
+            "column": 280,
+            "row": 650,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w17",
+            "column": 410,
+            "row": 650,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w18",
+            "column": 540,
+            "row": 650,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w19",
+            "column": 670,
+            "row": 650,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w20",
+            "column": 800,
+            "row": 650,
+            "columns": 120,
+            "rows": 250
+          }
+        ]
+      }
     }
   ],
   "activeViewId": "v00",

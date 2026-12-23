@@ -37,7 +37,7 @@ public sealed class FenceTitleUndoTests
         view.Add(fence);
         view.AddRange("abc".Select(c => Icon(c, default)));
         view.AddRange("xyz".Select((c, i) => Icon(c, new FracRect(5.0 / Grid.Cols, (5.0 / Grid.Rows) + (i * Box.H), Box.W, Box.H))));
-        var layout = view.OnlyLayout();
+        var layout = view.Design;
         DesktopFences.Lay(layout, Screen);
         var state = new AppState { Views = [view] };
         var history = new LayoutHistory(state);
@@ -67,7 +67,7 @@ public sealed class FenceTitleUndoTests
         Assert.True(history.Commit(state, UndoAction.Move));
         Assert.Equal(1, history.UndoCount);
         Assert.Equal(UndoAction.Move, history.Undo(state));
-        var back = state.Views[0].OnlyLayout();
+        var back = state.Views[0].Design;
         Assert.Equal(["a", "b", "c"], ((FenceConfig)back.Find("fence")!.Config).Items.Select(k => k[^1..]));
         DesktopFences.Lay(back, Screen);
         Assert.All(home, was => Assert.True(Lattice.Same(was.Value, back.Find(was.Key)!.Rect)));

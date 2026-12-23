@@ -47,14 +47,7 @@ public readonly record struct AxisLimits(double Min, double Max, int Lines = 0)
 }
 
 /// <summary>[S-2444] A widget's sizing on one display, as fractions of that screen's cell: each axis on its own ([S-20600]).</summary>
-public sealed record SizeLimits(AxisLimits Width, AxisLimits Height)
-{
-    /// <summary>
-    /// The limits of a card <paramref name="width"/> wide: these, whatever the width ([S-20600]: no axis follows the other).
-    /// Kept for the gallery's page, its one caller.
-    /// </summary>
-    public SizeLimits At(double width) => this;
-}
+public sealed record SizeLimits(AxisLimits Width, AxisLimits Height);
 
 /// <summary>
 /// [S-2444]..[S-2447] The host's side of the sizing contract ([S-2438]): a kind's sizing turned into the

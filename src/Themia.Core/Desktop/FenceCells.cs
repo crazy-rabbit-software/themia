@@ -75,8 +75,8 @@ public static class FenceCells
 
     /// <summary>
     /// [S-13019] [S-19345] <paramref name="config"/>'s fence's title bar's height and one icon box (<see cref="Box"/>) in the DIPs of
-    /// its card's content on the display <paramref name="screen"/> is its view's metrics on: the layout's DIPs, as that
-    /// display draws its cells (at zoom 1 on square cells, [S-19602]). Each display its own layout.
+    /// its card's content on the display <paramref name="screen"/> is its view's metrics on: the arrangement's DIPs, as that
+    /// display draws its cells.
     /// </summary>
     public static (double Title, SizeDip Box) InContent(ScreenMetrics screen, IHoldsDesktopItems config)
     {
@@ -128,7 +128,7 @@ public static class FenceCells
     }
 
     /// <summary>[S-20292] Whether <paramref name="config"/>'s head stands on its foot edge, which rolling up keeps.</summary>
-    private static bool AtFoot(WidgetConfig config) => config is IHeaded { Head.Place: HeadPlace.Bottom };
+    internal static bool AtFoot(WidgetConfig config) => config is IHeaded { Head.Place: HeadPlace.Bottom };
 
     /// <summary>[S-13012] <see cref="Standing(FracRect, WidgetConfig, GridSpace, double)"/> on <paramref name="screen"/>'s grid; the stored box on an unusable one.</summary>
     public static FracRect Standing(FracRect stored, WidgetConfig config, ScreenMetrics screen, double scale = 1)
@@ -184,11 +184,27 @@ public static class FenceCells
     }
 
     /// <summary>
-    /// [S-13040] [S-13012] A fence's rect as the grid holds it: its corner on the nearest grid lines, its width whole boxes
-    /// (at least one), its height its title bar's rows and whole boxes under it (at least one): its open box, rolled up or
-    /// not ([S-19610]). Unchanged on an unusable screen or box. [S-20210] On <paramref name="ground"/>, its card unless said.
+    /// [S-13040] A fence's rect as the grid holds it: its corner on the nearest grid lines, its width and height the nearest whole
+    /// cells, at least one: its open box, rolled up or not ([S-19610]). A fence takes every size, as any widget; its icon boxes stand
+    /// whole in it from its body's start. Unchanged on an unusable screen.
     /// </summary>
-    public static FracRect Snap(FracRect fence, ScreenMetrics screen, IHoldsDesktopItems config, WidgetGround ground = WidgetGround.Card)
+    public static FracRect Snap(FracRect fence, ScreenMetrics screen)
+    {
+        if (!screen.IsUsable || !fence.IsFinite)
+        {
+            return fence;
+        }
+
+        var grid = GridGeometry.GridDims(screen);
+        return new FracRect(grid.X(grid.Col(fence.X)), grid.Y(grid.Row(fence.Y)), Math.Max(1, GridSpace.Nearest(fence.W * grid.Cols)) / (double)grid.Cols, Math.Max(1, GridSpace.Nearest(fence.H * grid.Rows)) / (double)grid.Rows);
+    }
+
+    /// <summary>
+    /// [S-13040] A fence's rect put on whole icon boxes, what a new one is made at: its corner on the nearest grid lines, its
+    /// width whole boxes (at least one), its height its title bar's rows and whole boxes under it (at least one). Unchanged on
+    /// an unusable screen or box. [S-20210] On <paramref name="ground"/>, its card unless said.
+    /// </summary>
+    public static FracRect Boxed(FracRect fence, ScreenMetrics screen, IHoldsDesktopItems config, WidgetGround ground = WidgetGround.Card)
     {
         var box = Box(config, screen);
         if (!screen.IsUsable || !fence.IsFinite || !(box.W > 0) || !(box.H > 0))
@@ -201,19 +217,12 @@ public static class FenceCells
         return new FracRect(grid.X(grid.Col(fence.X)), grid.Y(grid.Row(fence.Y)), w.Nearest(fence.W), h.Nearest(fence.H));
     }
 
-    /// <summary>[S-20210] The rect of <paramref name="fence"/>, whose config is <paramref name="config"/>, as the grid holds it on what it stands on now.</summary>
-    public static FracRect Snap(WidgetInstance fence, IHoldsDesktopItems config, ScreenMetrics screen)
-    {
-        ArgumentNullException.ThrowIfNull(fence);
-        return Snap(fence.Rect, screen, config, GroundOf(fence));
-    }
-
     /// <summary>
-    /// [S-13040] [S-19603] The sizes <paramref name="config"/>'s fence takes on <paramref name="screen"/>'s grid: across whole boxes, down its title rows and whole boxes under them, at least one each. What
-    /// <see cref="Snap(WidgetInstance, IHoldsDesktopItems, ScreenMetrics)"/> holds a fence to, and what a fit lays one at (<see cref="GridFit.Layout"/>), so the two agree. [S-20210] With a room between two boxes
+    /// [S-13040] The sizes <see cref="Boxed"/> puts a new fence at on <paramref name="screen"/>'s grid: across whole boxes, down its
+    /// title rows and whole boxes under them, at least one each. [S-20210] With a room between two boxes
     /// on <paramref name="ground"/> (<see cref="Gap"/>) each further one takes both, the first its box alone.
     /// </summary>
-    public static (AxisPitch W, AxisPitch H) Pitches(ScreenMetrics screen, IHoldsDesktopItems config, WidgetGround ground = WidgetGround.Card)
+    private static (AxisPitch W, AxisPitch H) Pitches(ScreenMetrics screen, IHoldsDesktopItems config, WidgetGround ground = WidgetGround.Card)
     {
         var (box, gap) = (Box(config, screen), Gap(config, screen, ground));
         return (new AxisPitch(-gap.W, box.W + gap.W), new AxisPitch(TitleHeight(config, screen) - gap.H, box.H + gap.H));

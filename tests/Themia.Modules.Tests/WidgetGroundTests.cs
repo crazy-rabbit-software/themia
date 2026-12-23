@@ -281,7 +281,7 @@ public sealed class WidgetGroundTests
         var (listed, drives, _) = Page(FillChoice.Default(), WidgetInstance.Create(new WidgetId("drives"), new FracRect(0, 0, 0.1, 0.1)));
         listed.Design.ItemBackground = FillChoice.Of("#204060", 1);
         Assert.True(new AppearanceReach(listed) is { ThemeItems: false, LitItems: false });
-        drives.FirstLayout.Widgets[0].ItemBackground = FillChoice.Transparent();
+        drives.Design.Widgets[0].ItemBackground = FillChoice.Transparent();
         Assert.True(new AppearanceReach(listed) is { ThemeItems: false, LitItems: true });
     }
 }

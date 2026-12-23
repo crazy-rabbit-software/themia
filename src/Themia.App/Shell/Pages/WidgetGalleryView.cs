@@ -928,7 +928,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
                         Math.Max(1, (int)Math.Round(laid[i].W * cols)), Math.Max(1, (int)Math.Round(laid[i].H * rows)));
                     members[i].Rect = RectOf(box);
                     _placed[members[i].Id] = (t, box);
-                    view.View.Add(members[i], view, ArrangementScreens.Unshown);
+                    view.View.Add(members[i]);
                     made.Add(members[i]);
                 }
             }
@@ -958,7 +958,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
                 widget.Rect = RectOf(held);
 
                 _placed[widget.Id] = (t, held);
-                view.View.Add(widget, view, ArrangementScreens.Unshown);
+                view.View.Add(widget);
                 made.Add(widget);
             }
         }
@@ -1048,8 +1048,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         return room with
         {
             W = Math.Max(1, (int)Math.Round(w * cols)),
-            // [S-17100] A face's height is held to what its width takes.
-            H = Math.Max(1, (int)Math.Round(limits.At(w).Height.Range(room.H / (double)rows) * rows)),
+            H = Math.Max(1, (int)Math.Round(limits.Height.Range(room.H / (double)rows) * rows)),
         };
     }
 
@@ -1626,7 +1625,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _sheet.Opacity = picture is null ? 1 : 0;
     }
 
-    private static Arrangement Empty() => new ViewState { Id = ScreenViewId, Name = string.Empty }.Layouts.Single();
+    private static Arrangement Empty() => new ViewState { Id = ScreenViewId, Name = string.Empty }.Design;
 
     private static void SetBox(FrameworkElement element, DipRect box)
     {

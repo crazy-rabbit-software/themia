@@ -8,11 +8,10 @@ public readonly record struct ScaleAxis(int Lines, int Area);
 
 /// <summary>
 /// [S-20891] One widget on one axis, in whole cells: where it starts and ends, the least cells it is given, and what holds
-/// its size: <paramref name="Fixed"/> as it is (a rolled-up head), <paramref name="Pitch"/> above 0 a lead and whole pitches
-/// (a fence's icon boxes), or <paramref name="Block"/> 0 or more, a desktop icon, which keeps its size and its place in its
+/// its size: <paramref name="Fixed"/> as it is (a rolled-up head), or <paramref name="Block"/> 0 or more, a desktop icon, which keeps its size and its place in its
 /// block of icons.
 /// </summary>
-internal readonly record struct AxisSpan(int Start, int End, int Least = 1, int Lead = 0, int Pitch = 0, bool Fixed = false, int Block = -1)
+internal readonly record struct AxisSpan(int Start, int End, int Least = 1, bool Fixed = false, int Block = -1)
 {
     public int Size => End - Start;
 
@@ -177,7 +176,7 @@ internal static class AxisScale
             }
         }
 
-        // 2. The sizes: what keeps its size, a fence's whole boxes, every other widget's least.
+        // 2. The sizes: what keeps its size, every other widget's least.
         var ends = spans.Where(s => !s.IsIcon).SelectMany(s => new[] { s.Start, s.End }).GroupBy(l => l).ToDictionary(g => g.Key, g => g.Count());
         foreach (var s in spans)
         {
@@ -187,22 +186,18 @@ internal static class AxisScale
             }
 
             var (a, b) = (lineNode[s.Start], lineNode[s.End]);
-            if (s.Fixed || s.Pitch > 0)
+            if (s.Fixed)
             {
-                var size = s.Fixed ? s.Size : Pitched(Wanted(s.End, from, to) - Wanted(s.Start, from, to), s);
-                while (!held.Equal(a, b, size) && !s.Fixed && size - s.Pitch > s.Lead)
-                {
-                    size -= s.Pitch;
-                }
+                _ = held.Equal(a, b, s.Size); // ignore: a screen with no cells for it (Held gives it its least)
 
                 // An end no other widget has goes where the size puts it, so the widget's start is not pulled along.
                 if (ends[s.End] == 1 && s.End != from.Area)
                 {
-                    wanted[b] = wanted[a] + size;
+                    wanted[b] = wanted[a] + s.Size;
                 }
                 else if (ends[s.Start] == 1 && s.Start != 0)
                 {
-                    wanted[a] = wanted[b] - size;
+                    wanted[a] = wanted[b] - s.Size;
                 }
             }
             else
@@ -238,9 +233,6 @@ internal static class AxisScale
         })];
     }
 
-    /// <summary>The lead and whole pitches nearest <paramref name="size"/>, at least one.</summary>
-    private static int Pitched(double size, AxisSpan s) => s.Lead + (Math.Max(1, GridSpace.Nearest((size - s.Lead) / s.Pitch)) * s.Pitch);
-
     /// <summary>
     /// [S-20892] Equal gaps and equal sizes stay equal: each group (the widgets facing each other one gap apart, the cards of
     /// one size) takes one size there, the scaled one's nearest or the next, all of it or none.
@@ -257,7 +249,7 @@ internal static class AxisScale
             Take([.. group.Select(g => (g.From, g.To))], group.Key, 1);
         }
 
-        var sizes = spans.Where(s => !s.IsIcon && !s.Fixed && s.Pitch == 0)
+        var sizes = spans.Where(s => !s.IsIcon && !s.Fixed)
             .Select(s => (s.Size, Least: Math.Max(1, Math.Min(s.Least, s.Size)), From: start(s), To: end(s)))
             .Distinct().GroupBy(s => s.Size).Where(g => g.Count() > 1).OrderByDescending(g => g.Count()).ThenBy(g => g.Key);
         foreach (var group in sizes)

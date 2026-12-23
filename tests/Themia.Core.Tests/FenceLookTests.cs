@@ -30,9 +30,10 @@ public sealed class FenceLookTests
         var view = ViewState.Create("Home", Grid);
         var config = new FenceFake { Style = kind, Items = [.. Enumerable.Range(0, count).Select(i => $"{Desk}{i}")] };
         var fence = new WidgetInstance { Id = "fence", Config = config, Rect = Grid.Frac(new CellBox(20, 10, cols, rows)), Background = background };
+        fence.Rect = FenceCells.Boxed(fence.Rect, Screen, config, FenceCells.GroundOf(fence));
         view.Add(fence);
         view.AddRange(config.Items.Select((key, i) => new WidgetInstance { Id = $"icon-{i}", Config = new DeskIconFake { Item = key }, Rect = new FracRect(0, 0, 0, 0) }));
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         return (view, fence, config);
     }
 
@@ -47,7 +48,7 @@ public sealed class FenceLookTests
         foreach (var (background, block) in new[] { (FillChoice.Default(), 0), (FillChoice.Transparent(), 1) })
         {
             var (view, fence, config) = Made(kind, background, 40, 40, 12);
-        var layout = view.OnlyLayout();
+        var layout = view.Design;
             var body = FenceCells.Of(fence, config, Screen);
             var (first, second) = (Icon(layout, 0), Icon(layout, 1));
             if (kind == ItemStyle.List)
@@ -86,7 +87,7 @@ public sealed class FenceLookTests
     public void S20210_an_apart_fence_scrolls_by_whole_rows()
     {
         var (view, fence, config) = Made(ItemStyle.Grid, FillChoice.Transparent(), 30, 30, 30);
-        var layout = view.OnlyLayout();
+        var layout = view.Design;
         var body = FenceCells.Of(fence, config, Screen);
         Assert.True(body.MaxScroll(30) > 0);
         config.Scroll = 1;
@@ -118,7 +119,7 @@ public sealed class FenceLookTests
     public void S20211_a_drop_in_an_apart_fence_takes_the_cell_it_is_laid_on()
     {
         var (view, fence, config) = Made(ItemStyle.Grid, FillChoice.Transparent(), 50, 40, 3);
-        var layout = view.OnlyLayout();
+        var layout = view.Design;
         var body = FenceCells.Of(fence, config, Screen);
         var target = FenceCells.Cell(body, 1);
         var icon = new WidgetInstance { Id = "x", Config = new DeskIconFake { Item = Desk + "x" }, Rect = target };

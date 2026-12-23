@@ -116,10 +116,10 @@ public sealed class DrivesShowsTests
     public void S17424_a_state_with_usb_sticks_network_drives_and_removable_drives_lists_loads_them_as_drive_lists_showing_them()
     {
         var json = """
-            { "schemaVersion": 3, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
+            { "schemaVersion": 4, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
               { "id": "u", "config": { "kind": "usbSticks", "hidden": ["E:\\"] } },
               { "id": "n", "config": { "kind": "networkDrives" } },
-              { "id": "r", "config": { "kind": "removableDrives" } } ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "u", "column": 100, "row": 200, "columns": 100, "rows": 100 }, { "id": "n", "column": 300, "row": 200, "columns": 100, "rows": 100 }, { "id": "r", "column": 500, "row": 200, "columns": 100, "rows": 100 } ] } ] } ] }
+              { "id": "r", "config": { "kind": "removableDrives" } } ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "u", "column": 100, "row": 200, "columns": 100, "rows": 100 }, { "id": "n", "column": 300, "row": 200, "columns": 100, "rows": 100 }, { "id": "r", "column": 500, "row": 200, "columns": 100, "rows": 100 } ] } } ] }
             """;
         var result = StateDocument.Parse(json);
 

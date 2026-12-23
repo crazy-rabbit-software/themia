@@ -75,7 +75,7 @@ public static class BlockGeometry
     }
 
     /// <summary>
-    /// [S-19603] The translation that keeps a block where it stands but held, on each side of <paramref name="held"/>,
+    /// [S-20892] The translation that keeps a block where it stands but held, on each side of <paramref name="held"/>,
     /// wholly inside the area on the grid: the shortest way back by whole cells, as <see cref="PlaceAt"/>'s held sides do;
     /// a block larger than the area on an axis held both ways starts at the area's left or top. Every other side keeps the
     /// visible minimum alone (<see cref="Move"/>).

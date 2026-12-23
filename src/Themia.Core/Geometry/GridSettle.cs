@@ -10,7 +10,7 @@ namespace Themia.Core.Geometry;
 /// this configuraiton. the borders dont nicely connect."; 2026-12-16: "sometimes the grid or the widgets slightly move a
 /// few pixels and are not aligned with the grid anymore … it should not happen"): a stored box off the lines is put on
 /// them, every edge on its nearest line. No rule stores a box between lines ([S-19624]), so a box off them is never a
-/// place anyone chose: a layout made on another display's grid, a hand edit, or what a rule stored before 2026-12-16 (the
+/// place anyone chose: a hand edit, or what a rule stored before 2026-12-16 (the
 /// magnet flush on a dock's edge, a slide to 32 DIPs).
 /// <para>
 /// One translation of every equal edge: edges that are one value (a join, an alignment) go to one line together, so
@@ -75,7 +75,7 @@ public static class GridSettle
 
     /// <summary>
     /// [S-11892] [S-19624] Settle every view a settled surface shows (on the first surface's grid, the area every display
-    /// showing it holds, as <see cref="WorkAreaSettle.LayoutsShown"/>): its cards, each kept at least its kind's minimum there, a
+    /// showing it holds, as <see cref="WorkAreaSettle.Shown"/>): its cards, each kept at least its kind's minimum there, a
     /// fence staying where its rule lays it, the desktop's icons left to their own rule (<c>DesktopGrid.Settle</c>, which puts
     /// an icon off the grid on its nearest cell, [S-11887]). One note a card put on the lines, as the load's repairs are.
     /// </summary>
@@ -110,7 +110,7 @@ public static class GridSettle
     /// <summary>Each shown layout's cards (no desktop icon) and where <see cref="Settle"/> puts them.</summary>
     private static IEnumerable<(Arrangement Layout, ScreenMetrics Screen, List<WidgetInstance> Cards, IReadOnlyList<FracRect> Settled)> Pending(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
-        foreach (var (layout, screen) in WorkAreaSettle.LayoutsShown(state, surfaces))
+        foreach (var (layout, screen) in WorkAreaSettle.Shown(state, surfaces))
         {
             var scale = surfaces.First(s => string.Equals(s.ViewId, layout.View.Id, StringComparison.Ordinal)).DisplayScale;
             var cards = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();

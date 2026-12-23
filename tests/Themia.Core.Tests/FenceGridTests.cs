@@ -55,7 +55,7 @@ public sealed class FenceGridTests
         Assert.Equal(Box.H, rect.H, 9);
     }
 
-    private static WidgetInstance IconOf(ViewState view, string name) => IconOn(view.OnlyLayout(), name);
+    private static WidgetInstance IconOf(ViewState view, string name) => IconOn(view.Design, name);
 
     private static WidgetInstance IconOn(Arrangement layout, string name) => layout.Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == Desk + name);
 
@@ -64,14 +64,14 @@ public sealed class FenceGridTests
     {
         var (view, fence, config) = Fenced(30, 8, 3, 2, "a", "b", "c", "d", "e");
 
-        // Off its lines and a box and a half wide: laid, it is whole grid rows and whole boxes.
-        fence.Rect = new FracRect(fence.X + 0.0013, fence.Y + 0.0021, 3.4 * Box.W, Title + (1.6 * Box.H));
-        Assert.True(DesktopFences.Lay(view.OnlyLayout(), Screen));
+        // Off its lines and a box and a half wide: laid, it is whole cells and holds whole boxes.
+        fence.Rect = new FracRect(fence.X + 0.0013, fence.Y + 0.0021, 3.4 * Box.W, Title + (2.6 * Box.H));
+        Assert.True(DesktopFences.Lay(view.Design, Screen));
 
         Assert.True(OnGrid(fence.X, Grid.Cols) && OnGrid(fence.Y, Grid.Rows));
         Assert.Equal(FenceGrid.TitleCells, Title * Grid.Rows, 9);
-        Assert.Equal(3, fence.W / Box.W, 9);
-        Assert.Equal(2, (fence.H - Title) / Box.H, 9);
+        Assert.True(OnGrid(fence.W, Grid.Cols) && OnGrid(fence.H, Grid.Rows));
+        Assert.Equal((3, 2), (FenceCells.Of(fence, config, Screen).Columns, FenceCells.Of(fence, config, Screen).Rows));
 
         // Each icon on a cell of the grid, box against box under the title bar: the cell a free icon would have there.
         for (var i = 0; i < config.Items.Count; i++)
@@ -86,14 +86,14 @@ public sealed class FenceGridTests
         }
 
         // Laid already: a second pass changes nothing.
-        Assert.False(DesktopFences.Lay(view.OnlyLayout(), Screen));
+        Assert.False(DesktopFences.Lay(view.Design, Screen));
     }
 
     [Fact]
     public void S13041_an_icons_cell_is_the_same_before_and_after_crossing_the_fence_edge()
     {
         var (view, fence, config) = Fenced(40, 10, 3, 2);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var first = FenceCells.Cell(FenceCells.Of(fence.Rect, config, Screen), 0);
 
         // A free icon one box left of the fence's first cell, on the same row of the grid.
@@ -101,11 +101,11 @@ public sealed class FenceGridTests
         var icon = Icon("x", outside);
         view.Add(icon);
         var moving = new HashSet<string>([icon.Id], StringComparer.Ordinal);
-        Assert.Equal(outside, DesktopFences.DropCell(view.OnlyLayout(), outside, Screen, moving));
+        Assert.Equal(outside, DesktopFences.DropCell(view.Design, outside, Screen, moving));
 
         // Moved one box right, the grid's move lands it on the fence's first cell, with the fence's helper or without.
         var plain = new BlockMove([outside], Screen);
-        var helped = new BlockMove([outside], Screen, 0, landing => DesktopFences.DropCell(view.OnlyLayout(), landing, Screen, moving));
+        var helped = new BlockMove([outside], Screen, 0, landing => DesktopFences.DropCell(view.Design, landing, Screen, moving));
         plain.Step(Box.W, 0);
         helped.Step(Box.W, 0);
         Assert.Equal(plain.At(outside, plain.Landing).X, helped.At(outside, helped.Landing).X, 1.0 / Screen.Width);
@@ -116,17 +116,17 @@ public sealed class FenceGridTests
         // Let go: it is the fence's, and laid it stands exactly where it was dropped. No jump.
         icon.Rect = helped.At(outside, helped.Landing);
         var dropped = icon.Rect;
-        Assert.Equal(1, DesktopFences.Land(view.OnlyLayout(), [icon.Id], icon.Id, Screen, Box));
+        Assert.Equal(1, DesktopFences.Land(view.Design, [icon.Id], icon.Id, Screen, Box));
         Assert.Equal([Desk + "x"], config.Items);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         Assert.Equal(dropped.X, icon.Rect.X, 9);
         Assert.Equal(dropped.Y, icon.Rect.Y, 9);
 
         // Back out over the edge: a free icon again, on the cell it left, still there after the fences are laid.
         icon.Rect = outside;
-        Assert.Equal(1, DesktopFences.Land(view.OnlyLayout(), [icon.Id], icon.Id, Screen, Box));
+        Assert.Equal(1, DesktopFences.Land(view.Design, [icon.Id], icon.Id, Screen, Box));
         Assert.Empty(config.Items);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         Assert.Equal(outside, icon.Rect);
         Assert.Contains(Desk + "x", DesktopViews.Free(view));
     }
@@ -135,7 +135,7 @@ public sealed class FenceGridTests
     public void S13041_the_drop_cell_is_one_function_for_the_desktop_and_a_fence()
     {
         var (view, fence, config) = Fenced(40, 10, 3, 2, "a", "b");
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var layout = FenceCells.Of(fence.Rect, config, Screen);
         var x = Icon("x", Nowhere);
         view.Add(x);
@@ -143,30 +143,30 @@ public sealed class FenceGridTests
 
         // Away from every fence: the grid's own landing, untouched.
         var away = new FracRect(5 / (double)Grid.Cols, 60 / (double)Grid.Rows, Box.W, Box.H);
-        Assert.Equal(away, DesktopFences.DropCell(view.OnlyLayout(), away, Screen, moving));
+        Assert.Equal(away, DesktopFences.DropCell(view.Design, away, Screen, moving));
 
         // On an item's cell: that cell (the item steps on); past the last item: the next cell it fills, never a gap.
-        Assert.Equal(FenceCells.Cell(layout, 1), DesktopFences.DropCell(view.OnlyLayout(), FenceCells.Cell(layout, 1), Screen, moving));
-        Assert.Equal(FenceCells.Cell(layout, 2), DesktopFences.DropCell(view.OnlyLayout(), FenceCells.Cell(layout, 4), Screen, moving));
+        Assert.Equal(FenceCells.Cell(layout, 1), DesktopFences.DropCell(view.Design, FenceCells.Cell(layout, 1), Screen, moving));
+        Assert.Equal(FenceCells.Cell(layout, 2), DesktopFences.DropCell(view.Design, FenceCells.Cell(layout, 4), Screen, moving));
 
         // Dropped on b's cell it takes b's place; laid, b stands on the next cell.
-        x.Rect = DesktopFences.DropCell(view.OnlyLayout(), FenceCells.Cell(layout, 1), Screen, moving);
-        DesktopFences.Land(view.OnlyLayout(), [x.Id], x.Id, Screen, Box);
+        x.Rect = DesktopFences.DropCell(view.Design, FenceCells.Cell(layout, 1), Screen, moving);
+        DesktopFences.Land(view.Design, [x.Id], x.Id, Screen, Box);
         Assert.Equal([Desk + "a", Desk + "x", Desk + "b"], config.Items);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         Assert.Equal(FenceCells.Cell(layout, 1), x.Rect);
         Assert.Equal(FenceCells.Cell(layout, 2), IconOf(view, "b").Rect);
 
         // One of the fence's own moved inside it: counted among the items that stay.
         var a = IconOf(view, "a");
         var own = new HashSet<string>([a.Id], StringComparer.Ordinal);
-        a.Rect = DesktopFences.DropCell(view.OnlyLayout(), FenceCells.Cell(layout, 5), Screen, own);
+        a.Rect = DesktopFences.DropCell(view.Design, FenceCells.Cell(layout, 5), Screen, own);
         Assert.Equal(FenceCells.Cell(layout, 2), a.Rect);
-        DesktopFences.Land(view.OnlyLayout(), [a.Id], a.Id, Screen, Box);
+        DesktopFences.Land(view.Design, [a.Id], a.Id, Screen, Box);
         Assert.Equal([Desk + "x", Desk + "b", Desk + "a"], config.Items);
 
         // A fence that moves carries its icons: none of them lands anywhere else.
-        Assert.Equal(0, DesktopFences.Land(view.OnlyLayout(), [fence.Id, a.Id, x.Id], fence.Id, Screen, Box));
+        Assert.Equal(0, DesktopFences.Land(view.Design, [fence.Id, a.Id, x.Id], fence.Id, Screen, Box));
     }
 
     /// <summary>A free icon <paramref name="name"/> added to <paramref name="view"/> at <paramref name="rect"/>.</summary>
@@ -185,18 +185,18 @@ public sealed class FenceGridTests
         // Owner, 2026-11-23: "when moving multiple desktop icons into a fence it does not always work". The held icon x on the
         // fence's first cell, y one box left of it (the block's shape): y's box is outside the fence, the pointer inside.
         var (view, fence, config) = Fenced(40, 10, 3, 2, "a");
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var layout = FenceCells.Of(fence.Rect, config, Screen);
         var moving = new HashSet<string>(["icon-x", "icon-y"], StringComparer.Ordinal);
-        var x = Free(view, "x", DesktopFences.DropCell(view.OnlyLayout(), FenceCells.Cell(layout, 0), Screen, moving));
+        var x = Free(view, "x", DesktopFences.DropCell(view.Design, FenceCells.Cell(layout, 0), Screen, moving));
         var y = Free(view, "y", Beside(x.Rect, -1, 0));
         Assert.True(DesktopGrid.Free(y.Rect, [fence.Rect]));
 
-        Assert.Equal(2, DesktopFences.Land(view.OnlyLayout(), [x.Id, y.Id], x.Id, Screen, Box));
+        Assert.Equal(2, DesktopFences.Land(view.Design, [x.Id, y.Id], x.Id, Screen, Box));
 
         // Both are the fence's, the block in reading order from where it was dropped; laid, each on a cell of its own.
         Assert.Equal([Desk + "y", Desk + "x", Desk + "a"], config.Items);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         Assert.Equal(FenceCells.Cell(layout, 0), y.Rect);
         Assert.Equal(FenceCells.Cell(layout, 1), x.Rect);
         Assert.Equal(FenceCells.Cell(layout, 2), IconOf(view, "a").Rect);
@@ -208,17 +208,17 @@ public sealed class FenceGridTests
         // The case the owner described: y (right of the held x) entered the fence's body before the pointer did; then the
         // pointer came in and x stands on the fence's last column, y past its right edge. Both land in the fence.
         var (view, fence, config) = Fenced(40, 10, 3, 2, "a", "b");
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var layout = FenceCells.Of(fence.Rect, config, Screen);
         var moving = new HashSet<string>(["icon-x", "icon-y"], StringComparer.Ordinal);
-        var x = Free(view, "x", DesktopFences.DropCell(view.OnlyLayout(), FenceCells.Cell(layout, 2), Screen, moving));
+        var x = Free(view, "x", DesktopFences.DropCell(view.Design, FenceCells.Cell(layout, 2), Screen, moving));
         var y = Free(view, "y", Beside(x.Rect, 1, 0));
         Assert.True(DesktopGrid.Free(y.Rect, [fence.Rect]));
 
-        DesktopFences.Land(view.OnlyLayout(), [y.Id, x.Id], x.Id, Screen, Box);
+        DesktopFences.Land(view.Design, [y.Id, x.Id], x.Id, Screen, Box);
 
         Assert.Equal([Desk + "a", Desk + "b", Desk + "x", Desk + "y"], config.Items);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         Assert.Equal(FenceCells.Cell(layout, 2), x.Rect);
         Assert.Equal(FenceCells.Cell(layout, 3), y.Rect);
     }
@@ -229,13 +229,13 @@ public sealed class FenceGridTests
         // The other way round: the pointer (the held x) below the fence's body, y's box still inside it. None is the fence's;
         // y does not stay hidden under the fence's body either: it steps to the nearest free cell of the free desktop.
         var (view, fence, config) = Fenced(40, 10, 3, 2, "a");
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var layout = FenceCells.Of(fence.Rect, config, Screen);
         var x = Free(view, "x", Beside(FenceCells.Cell(layout, 3), 0, 1));
         var y = Free(view, "y", FenceCells.Cell(layout, 3));
         var dropped = x.Rect;
 
-        DesktopFences.Land(view.OnlyLayout(), [x.Id, y.Id], x.Id, Screen, Box);
+        DesktopFences.Land(view.Design, [x.Id, y.Id], x.Id, Screen, Box);
 
         Assert.Equal([Desk + "a"], config.Items);
         Assert.Equal(dropped, x.Rect);
@@ -251,22 +251,22 @@ public sealed class FenceGridTests
         // A fence of two cells holding one item; three icons moved in by the pointer on its second cell: all three are the
         // fence's (it scrolls by rows to the ones its body does not show), none lost, none left outside.
         var (view, fence, config) = Fenced(40, 10, 2, 1, "a");
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var layout = FenceCells.Of(fence.Rect, config, Screen);
         var moving = new HashSet<string>(["icon-x", "icon-y", "icon-z"], StringComparer.Ordinal);
-        var x = Free(view, "x", DesktopFences.DropCell(view.OnlyLayout(), FenceCells.Cell(layout, 1), Screen, moving));
+        var x = Free(view, "x", DesktopFences.DropCell(view.Design, FenceCells.Cell(layout, 1), Screen, moving));
         var y = Free(view, "y", Beside(x.Rect, 1, 0));
         var z = Free(view, "z", Beside(x.Rect, 2, 0));
 
-        DesktopFences.Land(view.OnlyLayout(), [x.Id, y.Id, z.Id], x.Id, Screen, Box);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Land(view.Design, [x.Id, y.Id, z.Id], x.Id, Screen, Box);
+        DesktopFences.Lay(view.Design, Screen);
 
         Assert.Equal([Desk + "a", Desk + "x", Desk + "y", Desk + "z"], config.Items);
         Assert.Equal(FenceCells.Cell(layout, 1), x.Rect);
-        Assert.Equal(["icon-y", "icon-z"], DesktopFences.Hidden(view.OnlyLayout(), Screen).Order());
-        Assert.All(new[] { x, y, z }, icon => Assert.Same(icon, view.OnlyLayout().Find(icon.Id)));
+        Assert.Equal(["icon-y", "icon-z"], DesktopFences.Hidden(view.Design, Screen).Order());
+        Assert.All(new[] { x, y, z }, icon => Assert.Same(icon, view.Design.Find(icon.Id)));
         config.Scroll = 1;
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         Assert.Equal(FenceCells.Cell(layout, 0), y.Rect);
         Assert.Equal(FenceCells.Cell(layout, 1), z.Rect);
     }
@@ -276,12 +276,12 @@ public sealed class FenceGridTests
     {
         // Icons nudged with the keys have no pointer: the block's first icon in reading order says where it lands.
         var (view, fence, config) = Fenced(40, 10, 3, 2);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var layout = FenceCells.Of(fence.Rect, config, Screen);
         var x = Free(view, "x", FenceCells.Cell(layout, 2));
         var y = Free(view, "y", Beside(x.Rect, 1, 0));
 
-        DesktopFences.Land(view.OnlyLayout(), [y.Id, x.Id], null, Screen, Box);
+        DesktopFences.Land(view.Design, [y.Id, x.Id], null, Screen, Box);
 
         Assert.Equal([Desk + "x", Desk + "y"], config.Items);
     }
@@ -292,7 +292,7 @@ public sealed class FenceGridTests
         string[] names = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
         var (view, fence, config) = Fenced(40, 10, 3, 2, names);
         config.Scroll = 1;
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var top = FenceCells.Cell(FenceCells.Of(fence.Rect, config, Screen) with { Scroll = 0 }, 0);
 
         // Scrolled a row: the first row it shows stands at the body's top; every icon it shows on a grid cell.
@@ -302,26 +302,26 @@ public sealed class FenceGridTests
             AssertGridCell(IconOf(view, name).Rect);
         }
 
-        var hidden = DesktopFences.Hidden(view.OnlyLayout(), Screen);
+        var hidden = DesktopFences.Hidden(view.Design, Screen);
         Assert.Equal(["icon-0", "icon-1", "icon-2", "icon-9"], hidden.Order());
 
         // The icons it does not show wait inside it, taking no room of the free desktop.
-        Assert.All(hidden, id => Assert.True(view.OnlyLayout().Find(id)!.Rect.X >= fence.X - 1e-9 && view.OnlyLayout().Find(id)!.Rect.Bottom <= fence.Rect.Bottom + 1e-9));
+        Assert.All(hidden, id => Assert.True(view.Design.Find(id)!.Rect.X >= fence.X - 1e-9 && view.Design.Find(id)!.Rect.Bottom <= fence.Rect.Bottom + 1e-9));
 
-        // Past its last row: shown at the last ([S-19610]: the scroll is the view's, each layout shows it clamped to its own
+        // Past its last row: shown at the last ([S-19610]: the scroll is the view's, each screen shows it clamped to its own
         // box and no lay writes it).
         config.Scroll = 99;
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         Assert.Equal(99, config.Scroll);
         Assert.Equal(top, IconOf(view, "6").Rect);
 
         // Rolled up: it stands in its title bar's grid rows alone ([S-13012]: its box stays the open one), no icon shown.
         var open = fence.Rect;
         config.Head.RolledUp = true;
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         Assert.Equal(open, fence.Rect);
         Assert.Equal(FenceGrid.TitleCells, FenceCells.Standing(fence, Grid).H * Grid.Rows, 9);
-        Assert.Equal(names.Length, DesktopFences.Hidden(view.OnlyLayout(), Screen).Count);
+        Assert.Equal(names.Length, DesktopFences.Hidden(view.Design, Screen).Count);
     }
 
     [Fact]
@@ -330,7 +330,7 @@ public sealed class FenceGridTests
         var (view, _, config) = Fenced(40, 10, 3, 2, "a", "b");
         view.Remove(IconOf(view, "a").Id);
 
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
 
         Assert.Equal([Desk + "b"], config.Items);
     }
@@ -342,76 +342,32 @@ public sealed class FenceGridTests
         var free = Icon("free", Nowhere);
         var clock = new WidgetInstance { Id = "clock", Config = new OtherConfig(), Rect = Nowhere };
         view.Add(free);
-        view.OnlyLayout().SendToBack(free.Id);
+        view.Design.SendToBack(free.Id);
         view.Add(clock);
 
-        Assert.Equal(["icon-free", "fence", "icon-b", "icon-a", "clock"], DesktopFences.PaintOrder(view.OnlyLayout()).Select(w => w.Id));
+        Assert.Equal(["icon-free", "fence", "icon-b", "icon-a", "clock"], DesktopFences.PaintOrder(view.Design).Select(w => w.Id));
     }
 
     [Fact]
     public void S13009_a_removed_fence_leaves_the_icons_it_showed_where_they_stand()
     {
         var (view, fence, _) = Fenced(40, 10, 3, 1, "a", "b", "c", "d", "e");
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var shown = IconOf(view, "b").Rect;
 
-        var left = DesktopFences.PutBack(view, fence.Id, _ => Screen, new SizeDip(76, 100));
+        var left = DesktopFences.PutBack(view, fence.Id, Screen, new SizeDip(76, 100));
 
         // The row it showed stays put, free now; the two it had scrolled away are laid at free spots, none on another.
         Assert.Null(view.Find(fence.Id));
         Assert.Equal(0, left);
         Assert.Equal(shown, IconOf(view, "b").Rect);
-        var icons = view.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
+        var icons = view.Design.Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
         Assert.Equal(5, icons.Count);
         for (var i = 0; i < icons.Count; i++)
         {
             for (var j = i + 1; j < icons.Count; j++)
             {
                 Assert.True(DesktopGrid.Free(icons[i].Rect, [icons[j].Rect]), $"{icons[i].Id} on {icons[j].Id}");
-            }
-        }
-    }
-
-    [Fact]
-    public void S19610_a_removed_fence_of_icons_partly_scrolled_away_leaves_each_on_a_free_whole_cell_on_every_layout()
-    {
-        // Five icons in a fence of 3 x 1 boxes on the first layout and of 2 x 1 on a second, scrolled a row: d and e shown on
-        // the first, c and d on the second, the rest away.
-        var (view, fence, config) = Fenced(40, 10, 3, 1, "a", "b", "c", "d", "e");
-        var screen = new ScreenMetrics(1280, 720);
-        var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
-        var second = new Arrangement(view);
-        second.Bind(GridGeometry.GridDims(screen));
-        var narrow = new FracRect(0.3, 0.2, 2 * box.W, FenceCells.TitleHeight(screen) + box.H);
-        foreach (var widget in view.Widgets)
-        {
-            second.Place(new WidgetInstance(widget) { Rect = ReferenceEquals(widget, fence.Widget) ? narrow : Nowhere });
-        }
-
-        view.AddLayout(second);
-        Assert.Empty(view.CheckInvariants());
-        config.Scroll = 1;
-        DesktopFences.Lay(view.Layouts[0], Screen);
-        DesktopFences.Lay(second, screen);
-        var (shownHere, shownThere) = (IconOn(view.Layouts[0], "d").Rect, second.Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == Desk + "c").Rect);
-
-        Assert.Equal(0, DesktopFences.PutBack(view, fence.Id, l => ReferenceEquals(l, second) ? screen : Screen, new SizeDip(76, 100)));
-
-        Assert.Null(view.Find(fence.Id));
-        Assert.Empty(view.CheckInvariants());
-        Assert.Equal(shownHere, IconOn(view.Layouts[0], "d").Rect);
-        Assert.Equal(shownThere, second.Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == Desk + "c").Rect);
-        foreach (var layout in view.Layouts)
-        {
-            var icons = layout.Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
-            Assert.Equal(5, icons.Count);
-            Assert.All(icons, icon => Assert.True(GridBoxes.Cells(icon.Rect, layout.Grid).Whole, $"{icon.Id} is off {layout.Grid}'s cells"));
-            for (var i = 0; i < icons.Count; i++)
-            {
-                for (var j = i + 1; j < icons.Count; j++)
-                {
-                    Assert.True(DesktopGrid.Free(icons[i].Rect, [icons[j].Rect]), $"{icons[i].Id} on {icons[j].Id} on {layout.Grid}");
-                }
             }
         }
     }
@@ -461,23 +417,23 @@ public sealed class FenceGridTests
     {
         // A fence holding a folder and an app's shortcut (each takes a drop of files), a free folder beside it, and a card.
         var (view, fence, _) = Fenced(40, 10, 3, 2, "folder", "app");
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var free = Icon("loose", new FracRect(0.1, 0.1, Box.W, Box.H));
         var card = new WidgetInstance { Id = "card", Config = new OtherConfig(), Rect = new FracRect(0.5, 0.1, 0.1, 0.1) };
         view.Add(free);
         view.Add(card);
 
         // The fence and every icon it holds stand for the fence; a free icon and a card for none.
-        Assert.Same(fence, DesktopFences.FenceAt(view.OnlyLayout(), fence.Id)?.Widget);
-        Assert.Same(fence, DesktopFences.FenceAt(view.OnlyLayout(), IconOf(view, "folder").Id)?.Widget);
-        Assert.Same(fence, DesktopFences.FenceAt(view.OnlyLayout(), IconOf(view, "app").Id)?.Widget);
-        Assert.Null(DesktopFences.FenceAt(view.OnlyLayout(), free.Id));
-        Assert.Null(DesktopFences.FenceAt(view.OnlyLayout(), card.Id));
+        Assert.Same(fence, DesktopFences.FenceAt(view.Design, fence.Id)?.Widget);
+        Assert.Same(fence, DesktopFences.FenceAt(view.Design, IconOf(view, "folder").Id)?.Widget);
+        Assert.Same(fence, DesktopFences.FenceAt(view.Design, IconOf(view, "app").Id)?.Widget);
+        Assert.Null(DesktopFences.FenceAt(view.Design, free.Id));
+        Assert.Null(DesktopFences.FenceAt(view.Design, card.Id));
 
         // The regression: an icon moved over a fenced folder became the shell's drag (another picture under the pointer)
         // halfway into the fence. Now it stays the move there; over a free folder it is handed over as before.
         bool HandsOver(string id) => DesktopDragOut.Starts(heldIsIcon: true, carriesFiles: true, overDesktop: true,
-            overDropTarget: DesktopDragOut.DropTarget(takesDrops: true, fenced: DesktopFences.FenceAt(view.OnlyLayout(), id) is not null));
+            overDropTarget: DesktopDragOut.DropTarget(takesDrops: true, fenced: DesktopFences.FenceAt(view.Design, id) is not null));
         Assert.False(HandsOver(IconOf(view, "folder").Id));
         Assert.False(HandsOver(IconOf(view, "app").Id));
         Assert.False(HandsOver(fence.Id));
@@ -495,7 +451,7 @@ public sealed class FenceGridTests
     public void S13012_rolled_up_a_fence_keeps_its_open_box_and_stands_in_its_title_rows()
     {
         var (view, fence, config) = Fenced(40, 10, 3, 2, "a", "b");
-        var layout = view.OnlyLayout();
+        var layout = view.Design;
         DesktopFences.Lay(layout, Screen);
         var open = fence.Rect;
 
@@ -529,7 +485,7 @@ public sealed class FenceGridTests
     public void S13012_a_move_and_a_resize_of_a_rolled_up_fence_keep_the_height_it_unrolls_to()
     {
         var (view, fence, config) = Fenced(40, 10, 3, 2, "a");
-        var layout = view.OnlyLayout();
+        var layout = view.Design;
         DesktopFences.Lay(layout, Screen);
         var open = fence.Rect;
         RollUps.Roll(config.Head, true);
@@ -559,62 +515,5 @@ public sealed class FenceGridTests
         // An open fence lands as the gesture left it.
         var taller = fence.Rect with { H = fence.H + Box.H };
         Assert.Equal(taller, FenceCells.Landed(fence, taller));
-    }
-
-    [Fact]
-    public void S19610_the_scroll_is_the_views_and_each_layout_shows_it_clamped_to_its_own_box()
-    {
-        // Ten icons in a fence of 3 x 2 boxes on the first layout (rows 0..3, the last it scrolls to is 2) and of 3 x 3 on a
-        // second (the last is 1).
-        string[] names = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-        var (view, fence, config) = Fenced(40, 10, 3, 2, names);
-        var screen = new ScreenMetrics(1280, 720);
-        var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
-        var second = new Arrangement(view);
-        second.Bind(GridGeometry.GridDims(screen));
-        var tall = new FracRect(0.2, 0.1, 3 * box.W, FenceCells.TitleHeight(screen) + (3 * box.H));
-        foreach (var widget in view.Widgets)
-        {
-            second.Place(new WidgetInstance(widget) { Rect = ReferenceEquals(widget, fence.Widget) ? tall : Nowhere });
-        }
-
-        view.AddLayout(second);
-        Assert.Empty(view.CheckInvariants());
-        config.Scroll = 2;
-
-        // The fence of more rows laid first, then the one of fewer: neither writes the scroll, each shows it as it can.
-        DesktopFences.Lay(second, screen);
-        DesktopFences.Lay(view.Layouts[0], Screen);
-        Assert.Equal(2, config.Scroll);
-        var first = FenceCells.Of(fence.Rect, config, Screen);
-        Assert.Equal(FenceCells.Cell(first with { Scroll = 0 }, 0), IconOn(view.Layouts[0], "6").Rect);
-        var there = FenceCells.Of(second.Find(fence.Id)!.Rect, config, screen).Clamped(names.Length);
-        Assert.Equal(1, there.Scroll);
-        Assert.Equal(FenceCells.Cell(there with { Scroll = 0 }, 0), second.Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == Desk + "3").Rect);
-    }
-
-    [Fact]
-    public void S19610_rolled_up_is_the_views_on_every_layout_each_keeping_its_own_open_box()
-    {
-        var (view, fence, config) = Fenced(40, 10, 3, 2, "a");
-        var small = new GridSpace(100, 60);
-        var second = new Arrangement(view);
-        second.Bind(small);
-        foreach (var widget in view.Widgets)
-        {
-            second.Place(new WidgetInstance(widget) { Rect = small.Frac(new CellBox(10, 10, 20, 20)) });
-        }
-
-        view.AddLayout(second);
-        Assert.Empty(view.CheckInvariants());
-        var (first, there) = (fence.Rect, second.Find(fence.Id)!.Rect);
-
-        RollUps.Roll(config.Head, true);
-
-        // Each layout keeps its box; each stands it in its own grid's title rows.
-        Assert.Equal(first, view.Layouts[0].Find(fence.Id)!.Rect);
-        Assert.Equal(there, second.Find(fence.Id)!.Rect);
-        Assert.Equal(there with { H = FenceGrid.TitleCells / 60.0 }, FenceCells.Standing(second.Find(fence.Id)!, small));
-        Assert.Equal(first with { H = FenceGrid.TitleCells / (double)Grid.Rows }, FenceCells.Standing(view.Layouts[0].Find(fence.Id)!, Grid));
     }
 }

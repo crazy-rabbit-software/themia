@@ -34,10 +34,11 @@ internal sealed partial class AppHost
     /// Returns false then.
     /// </para>
     /// <para>
-    /// [S-19604] A preview a geometry write saved (<see cref="EditArrangement"/>) is the view's layout from this change on, its
-    /// adoption and the edit one step; taken back with a change that throws. Every preview is derived again after the change
-    /// (<see cref="RefreshPreviews"/>). In a Debug build a change that moved a preview's boxes without saving it is a bug of
-    /// its path (<paramref name="path"/>): it is taken back and logged.
+    /// [S-20895] The change works on each view as a display shows it (<see cref="ScaledArrangements.Open"/>, <see cref="EditArrangement"/>);
+    /// what it leaves on a screen of another grid is written into the view's design in the same step (<see cref="SettleChange"/>),
+    /// and every scaled arrangement is derived again after it (<see cref="RefreshScaled"/>). In a Debug build a change that
+    /// moved a scaled arrangement's boxes without working on it is a bug of its path (<paramref name="path"/>): it is taken
+    /// back and logged.
     /// </para>
     /// </summary>
     public bool Mutate(Action<AppState> change, bool relayout = true, UndoAction? undo = UndoAction.Change, IUndoEffect? effect = null, [System.Runtime.CompilerServices.CallerMemberName] string path = "")
@@ -47,19 +48,22 @@ internal sealed partial class AppHost
         // [S-15666] What the change asks of the fences is looked up afresh; what was looked up before it is forgotten after.
         _writing++;
         var written = false;
-        var marks = PreviewMarks();
+        var marks = ScaledMarks();
         try
         {
             written = _writer.Write(
                 state =>
                 {
+                    OpenShown();
                     change(state);
 
-                    // [S-19604] Debug: a preview moved and not saved is a write that skipped EditArrangement.
-                    GuardPreviews(marks, path);
+                    // [S-20895] Debug: a scaled arrangement moved and not worked on is a write that skipped EditArrangement.
+                    GuardScaled(marks, path);
 
-                    // [S-15668] The change may show another view on a display: every surface's metrics are made again.
+                    // [S-15668] The change may show another view on a display: every surface's metrics are made again, and
+                    // what follows works on that view as it is shown there.
                     ForgetMetrics();
+                    OpenShown();
 
                     // [S-13022] [S-13023] Fences that show by a rule show it after every change, in the same step.
                     CollectFences(state);
@@ -74,7 +78,8 @@ internal sealed partial class AppHost
             ForgetFences();
             if (_writing == 0)
             {
-                _previews.Settle(written);
+                // [S-889] Nothing stays open after a change that threw.
+                _scaled.Drop();
             }
         }
 
@@ -84,10 +89,10 @@ internal sealed partial class AppHost
             return false;
         }
 
-        CheckLayouts();
+        CheckArrangements();
 
-        // [S-19603] Every preview follows the layout it is made from as that stands now.
-        RefreshPreviews();
+        // [S-20891] Every scaled arrangement follows its view's design as that stands now.
+        _ = RefreshScaled(); // ignore: every surface is drawn after this whatever moved
 
         // [S-1583] A deleted or moved widget leaves the selection with the change that removed it.
         ChangeSelection(Selection.Prune(State));
@@ -122,8 +127,7 @@ internal sealed partial class AppHost
             state =>
             {
                 var view = viewId is null ? null : state.FindView(viewId);
-                // [S-19604] On the layout the surface shows (a preview saved by this landing). A widget's page has no
-                // surface: its widget on every layout its view's displays show, else on the view's first saved layout.
+                // [S-20895] On what the surface shows. A widget's page has no surface: its widget as the change works on its view.
                 var layout = view is null || surface is null ? null : EditArrangement(view, surface.Surface);
                 if (surface is not null && layout is null)
                 {
@@ -132,7 +136,7 @@ internal sealed partial class AppHost
 
                 foreach (var landing in landings)
                 {
-                    if ((layout is not null ? layout.Find(landing.Id) : PageLayout(landing.Id)?.Find(landing.Id)) is not { } widget)
+                    if ((layout is not null ? layout.Find(landing.Id) : Find(landing.Id)?.View.Arrangement.Find(landing.Id)) is not { } widget)
                     {
                         continue;
                     }
@@ -173,7 +177,7 @@ internal sealed partial class AppHost
 
         ChangeSelection(Selection.Prune(State));
         ForgetMetrics();
-        RefreshPreviews();
+        _ = RefreshScaled(); // ignore: every surface is drawn after this whatever moved
 
         // [S-15660] The writer took it back: drawn whole.
         StateChanged?.Invoke(_writer.TakeChange());
@@ -193,10 +197,6 @@ internal sealed partial class AppHost
         // [S-20060] Another app-wide fill is in force before anything below reads what a widget stands on.
         WidgetGrounds.Apply(State.Design.Background);
 
-        // [S-19613] A ready-made view a settled display shows for the first time is bound to that display's grid, before
-        // anything below writes geometry by the layouts' metrics.
-        BindSeeds();
-
         // [S-11892] [S-19624] Every card on its display's grid lines: an edge stored off its line put on the nearest.
         SettleOnGrid();
 
@@ -206,6 +206,20 @@ internal sealed partial class AppHost
         SettleOnWorkAreas();
 
         // [S-13040] [S-13042] Every fence laid on its display's grid, its icons on its cells, in the same step.
+        LayFencesOrSay();
+
+        // [S-20895] What the change left on a screen of another grid goes into the views' designs, once the outermost change
+        // is done; a display of a design's own grid then settles it as any change.
+        if (_writing == 1)
+        {
+            CloseShown();
+        }
+
+        return adopted;
+    }
+
+    private void LayFencesOrSay()
+    {
         try
         {
             LayFences(State);
@@ -214,8 +228,27 @@ internal sealed partial class AppHost
         {
             Log.Error(Scope, "laying the fences threw; their icons stay where they were", ex);
         }
+    }
 
-        return adopted;
+    /// <summary>[S-20895] Every view worked on as the displays show it, from here to <see cref="CloseShown"/> or a drop.</summary>
+    private void OpenShown() => _scaled.Open(State, SurfacesNow());
+
+    /// <summary>[S-20895] What the change left on a scaled arrangement written into its view's design, each said in the log, and the designs settled on their own displays.</summary>
+    private void CloseShown()
+    {
+        if (_scaled.Close(State) is not { Count: > 0 } written)
+        {
+            return;
+        }
+
+        foreach (var (view, how) in written)
+        {
+            Log.Info(Scope, $"view '{view.Name}': an edit on another screen size written into its arrangement of {view.Design.Grid.Cols} x {view.Design.Grid.Rows} cells ({how})");
+        }
+
+        SettleOnGrid();
+        SettleOnWorkAreas();
+        LayFencesOrSay();
     }
 
     /// <summary>[S-11892] [S-19624] The cards of every shown view whose edges are off their display's grid lines put on them (<see cref="GridSettle"/>), loudly.</summary>
@@ -249,11 +282,11 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-855] [S-19101] [S-19609] <paramref name="own"/> (the asking display's metrics) as <paramref name="viewId"/> lays
+    /// [S-855] [S-19101] <paramref name="own"/> (the asking display's metrics) as <paramref name="viewId"/> lays
     /// out on it: the display's own screen in whole cells, nothing stretched, and the area new geometry may use the part of
-    /// it every live display showing the same layout (the view, on a display of the same grid) holds on its visible desktop,
-    /// so what is placed, moved or resized on one is never under another's taskbar. A display of another size shows another
-    /// layout and shares nothing.
+    /// it every live display showing the same arrangement (the view, on a display of the same grid) holds on its visible desktop,
+    /// so what is placed, moved or resized on one is never under another's taskbar. A display of another size shows the
+    /// view scaled to its own and shares nothing.
     /// </summary>
     internal ScreenMetrics SharedLayout(string viewId, ScreenMetrics own)
     {
@@ -265,22 +298,21 @@ internal sealed partial class AppHost
             .Append(own));
     }
 
-    /// <summary>[S-19602] [S-19603] The previews the displays show: one per view and grid the view has no layout of.</summary>
-    private readonly LayoutPreviews _previews = new();
+    /// <summary>[S-20891] What the displays of another grid than a view's design show of it, and the ones a change works on.</summary>
+    private readonly ScaledArrangements _scaled;
 
     /// <summary>
-    /// [S-19601] [S-19602] The layout <paramref name="surface"/> shows of <paramref name="view"/>, the view it shows: the
-    /// view's layout of the display's grid, else the preview of that grid (<see cref="LayoutPreviews.Shown"/>, made from the
-    /// nearest saved layout by the fit), held here and never stored. Displays of one size showing one view share it.
+    /// [S-20891] What <paramref name="surface"/> shows of <paramref name="view"/>, the view it shows: the view's design on a display
+    /// of the design's grid, else the design scaled to this one's (<see cref="ScaledArrangements.On"/>), held here and never stored.
+    /// Displays of one size showing one view share it.
     /// </summary>
     internal Arrangement ShownArrangement(ViewState view, SurfaceMetrics surface)
-        => _previews.Shown(view, new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled), DeskCellDip);
+        => _scaled.On(view, new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled));
 
     /// <summary>
-    /// [S-19604] The layout a gesture or command on <paramref name="surface"/> writes the boxes of, resolved inside its
-    /// change (<see cref="Mutate"/>): the one it shows; a preview is saved here, the same object becoming the view's layout of
-    /// that grid, so the edit and the saving are one undo step. Null where nothing may be written: the display's metrics have
-    /// not settled ([S-854]), or the view is a design its display has yet to bind ([S-19613]).
+    /// [S-20895] The arrangement a gesture or command on <paramref name="surface"/> writes the boxes of, resolved inside its
+    /// change (<see cref="Mutate"/>): the one it shows, which the view is worked on from here to the change's end. Null where
+    /// nothing may be written: the display's metrics have not settled ([S-854]).
     /// </summary>
     internal Arrangement? EditArrangement(ViewState view, SurfaceMetrics surface)
     {
@@ -293,74 +325,37 @@ internal sealed partial class AppHost
 
         if (_writing == 0)
         {
-            Log.Error(Scope, $"view '{view.Name}': a layout to edit asked outside a change");
+            Log.Error(Scope, $"view '{view.Name}': an arrangement to edit asked outside a change");
         }
 
-        BindSeeds();
-        var shown = ShownArrangement(view, surface);
-        if (!_previews.IsPreview(shown))
-        {
-            return shown;
-        }
-
-        if (LayoutSeed.Design(view) is not null)
-        {
-            Log.Info(Scope, $"nothing written on view '{view.Name}': it waits to be bound to its first display");
-            return null;
-        }
-
-        Log.Info(Scope, $"view '{view.Name}': the preview of {shown.Grid.Cols} x {shown.Grid.Rows} cells saved by its first edit");
-        return _previews.Adopt(shown);
+        return _scaled.Edit(State, view, surface);
     }
 
     /// <summary>
-    /// [S-19604] The layout a widget's page writes <paramref name="widgetId"/>'s box on (a change with no display): the layout
-    /// a display showing its view shows where that is a saved one, else the view's first saved layout (<see cref="ViewState.FirstLayout"/>).
+    /// [S-20895] What a change that names no display works on of <paramref name="view"/> (<see cref="ScaledArrangements.Open"/>) and
+    /// the screen it is laid out on: the design where a display shows it as it is or none shows the view, else what the first
+    /// display that shows it shows.
     /// </summary>
-    private Arrangement? PageLayout(string widgetId)
+    private (Arrangement Arrangement, ScreenMetrics Screen) WorkedOn(ViewState view)
     {
-        if (Find(widgetId)?.View is not { } view)
-        {
-            return null;
-        }
-
-        foreach (var surface in SurfacesNow())
-        {
-            if (view.Layouts.FirstOrDefault(l => ArrangementScreens.Shows(surface, l)) is { } shown)
-            {
-                return shown;
-            }
-        }
-
-        return view.FirstLayout;
+        var showing = SurfacesNow().Where(s => s.Writable && string.Equals(s.ViewId, view.Id, StringComparison.Ordinal)).ToList();
+        var on = showing.Count == 0 || showing.Exists(s => s.Grid == view.Design.Grid) ? view.Design : ShownArrangement(view, showing[0]);
+        return (on, ArrangementMetricsOf(on).Screen);
     }
 
     /// <summary>
-    /// [S-19613] Every ready-made view a settled display shows bound to that display's grid (<see cref="LayoutSeed.Bind"/>):
-    /// the one write a display causes, once a view.
+    /// [S-20891] Every scaled arrangement derived again from its view's design, in place (the cards showing it keep their
+    /// placements, at new boxes), on the metrics of a display that shows it; one no display shows any more is dropped. Whether a
+    /// widget stands elsewhere for it.
     /// </summary>
-    private void BindSeeds()
-    {
-        if (LayoutSeed.Bind(State, SurfacesNow(), DeskCellDip) is { Count: > 0 } bound)
-        {
-            ForgetMetrics();
-            Log.Info(Scope, $"bound to a display: {string.Join("; ", bound.Select(m => $"view '{m.View.Name}' {m.Grid.Cols} x {m.Grid.Rows} cells"))}");
-        }
-    }
+    private bool RefreshScaled() => _scaled.Refresh(State, ScaledMetrics);
 
-    /// <summary>
-    /// [S-19603] Every preview derived again from the layout it is made from, in place (the cards showing it keep their
-    /// placements, at new boxes), on the metrics of a display that shows it; one no display shows any more is dropped.
-    /// </summary>
-    private void RefreshPreviews()
-        => _previews.Refresh(State, PreviewMetrics, DeskCellDip);
-
-    /// <summary>[S-19603] The metrics of the first live display that shows <paramref name="preview"/>, or null.</summary>
-    private ArrangementMetrics? PreviewMetrics(Arrangement preview)
+    /// <summary>[S-20891] The metrics of the first live display that shows <paramref name="scaled"/>, or null.</summary>
+    private ArrangementMetrics? ScaledMetrics(Arrangement scaled)
     {
         foreach (var window in _windows)
         {
-            if (window.IsAlive && string.Equals(window.CurrentViewId, preview.View.Id, StringComparison.Ordinal) && window.Surface is var surface && surface.Grid == preview.Grid)
+            if (Shows(window, scaled) && window.Surface is var surface)
             {
                 return new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled);
             }
@@ -369,39 +364,40 @@ internal sealed partial class AppHost
         return null;
     }
 
-    /// <summary>[S-19604] Debug: every preview's boxes before a change, for <see cref="GuardPreviews"/>; empty in Release.</summary>
-    private IReadOnlyList<(Arrangement Preview, FracRect[] Boxes)> PreviewMarks()
+    /// <summary>[S-20895] Debug: every scaled arrangement's boxes before a change, for <see cref="GuardScaled"/>; empty in Release.</summary>
+    private IReadOnlyList<(Arrangement Scaled, FracRect[] Boxes)> ScaledMarks()
     {
 #if DEBUG
-        return _previews.Marks();
+        return _scaled.Marks();
 #else
         return [];
 #endif
     }
 
     /// <summary>
-    /// [S-19604] Debug: a change that moved a preview's boxes without saving it wrote geometry past <see cref="EditArrangement"/>:
-    /// logged as an error naming its path and thrown, so the writer takes the change back whole; the previews are made again.
+    /// [S-20895] Debug: a change that moved a scaled arrangement's boxes without working on it wrote geometry past
+    /// <see cref="EditArrangement"/>, where nothing keeps it: logged as an error naming its path and thrown, so the writer takes
+    /// the change back whole; the scaled ones are made again.
     /// </summary>
     [System.Diagnostics.Conditional("DEBUG")]
-    private void GuardPreviews(IReadOnlyList<(Arrangement Preview, FracRect[] Boxes)> marks, string path)
+    private void GuardScaled(IReadOnlyList<(Arrangement Scaled, FracRect[] Boxes)> marks, string path)
     {
-        if (_previews.Moved(marks) is { Count: > 0 } moved)
+        if (_scaled.Moved(marks) is { Count: > 0 } moved)
         {
-            _previews.Clear();
-            var text = $"'{path}' moved a preview it did not save ({string.Join("; ", moved)}): taken back";
+            _scaled.Clear();
+            var text = $"'{path}' moved a scaled arrangement it did not work on ({string.Join("; ", moved)}): taken back";
             Log.Error(Scope, text);
             throw new InvalidOperationException(text);
         }
     }
 
-    /// <summary>[S-19601] Whether <paramref name="window"/> shows <paramref name="layout"/>, by the one rule (<see cref="ArrangementScreens.Shows"/>).</summary>
+    /// <summary>[S-20891] Whether <paramref name="window"/> shows <paramref name="layout"/> as it is, by the one rule (<see cref="ArrangementScreens.Shows"/>).</summary>
     private static bool Shows(DesktopWindow window, Arrangement layout)
         => window.IsAlive && ArrangementScreens.Shows(window.Surface, layout);
 
     /// <summary>
-    /// [S-19605] [S-19606] The metrics <paramref name="layout"/> is laid out on, by the one rule (<see cref="ArrangementScreens.Of"/>):
-    /// the display's that shows it, else its own grid's screen. What a widget added elsewhere is spread on.
+    /// [S-19605] The metrics <paramref name="layout"/> is laid out on, by the one rule (<see cref="ArrangementScreens.Of"/>):
+    /// the display's that shows it, else the screen it was made on.
     /// </summary>
     internal ArrangementMetrics ArrangementMetricsOf(Arrangement layout) => ArrangementScreens.Of(layout, SurfacesNow());
 
@@ -413,17 +409,17 @@ internal sealed partial class AppHost
         => _windows.FirstOrDefault(w => Shows(w, layout))?.Metrics;
 
     /// <summary>
-    /// [S-19600] Debug: every layout of every view holds every widget of its view exactly once after a change. One that does
+    /// [S-19600] Debug: every view's arrangement holds every widget of its view exactly once after a change. One that does
     /// not is a bug of the change: logged and thrown at once, not met later as a card drawn twice or an undo that loses one.
     /// </summary>
     [System.Diagnostics.Conditional("DEBUG")]
-    private void CheckLayouts()
+    private void CheckArrangements()
     {
         if (State.Views.SelectMany(v => v.CheckInvariants()).ToList() is { Count: > 0 } problems)
         {
             var text = string.Join("; ", problems);
-            Log.Error(Scope, $"a change broke how the layouts hold their views' widgets: {text}");
-            throw new InvalidOperationException($"a change broke how the layouts hold their views' widgets: {text}");
+            Log.Error(Scope, $"a change broke how the arrangements hold their views' widgets: {text}");
+            throw new InvalidOperationException($"a change broke how the arrangements hold their views' widgets: {text}");
         }
     }
 
@@ -447,10 +443,16 @@ internal sealed partial class AppHost
             return;
         }
 
+        // [S-20891] What was scaled on the metrics before the first layout knew no taskbar: scaled again on the real ones, and drawn.
+        if (RefreshScaled())
+        {
+            StateChanged?.Invoke(StateChange.None);
+        }
+
         // [S-13040] A fence is laid on its display's icon grid at the real metrics (a start, another resolution or scale);
         // [S-855] a widget a change of the work area would hide behind a taskbar moves clear of it; [S-11892] a card off its
         // display's grid lines is put on them.
-        if (State.Views.Exists(v => v.Widgets.Any(w => w.Config is IHoldsDesktopItems)) || LayoutSeed.Waits(State, SurfacesNow())
+        if (State.Views.Exists(v => v.Widgets.Any(w => w.Config is IHoldsDesktopItems))
             || WorkAreaSettle.Waits(State, SurfacesNow()) || GridSettle.Waits(State, SurfacesNow()))
         {
             Mutate(_ => { }, undo: null);
@@ -687,10 +689,10 @@ internal sealed partial class AppHost
         string? id = null;
         Mutate(state =>
         {
-            // [S-19620] A new view's one layout is of the grid of the display it is made on, where that display has settled.
+            // [S-20890] A new view's arrangement is of the grid of the display it is made on, where that display has settled.
             var on = _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.Monitor.Id, monitorId, StringComparison.Ordinal));
-            var grid = on is { Surface.Writable: true } ? GridGeometry.GridDims(on.OwnMetrics) : (GridSpace?)null;
-            var created = ViewState.Create(Str.App_ViewN.Format(("n", state.Views.Count + 1)), grid is { } g && GridBoxes.IsSane(g) ? g : null);
+            var made = on is { Surface.Writable: true } && ScaleScreen.Of(on.OwnMetrics) is var screen && GridBoxes.IsSane(screen.Grid) ? screen : (ScaleScreen?)null;
+            var created = ViewState.Create(Str.App_ViewN.Format(("n", state.Views.Count + 1)), made?.Grid, made?.Area);
             state.Views.Add(created);
             id = created.Id;
             state.ShowViewOn(monitorId, created.Id);

@@ -90,8 +90,8 @@ public sealed class AppStateStoreTests : IDisposable
     {
         var state = AppState.CreateDefault();
         var view = state.ActiveView();
-        var widget = view.OnlyLayout().Widgets[0];
-        // [S-19601] Whole cells of the layout's grid (a first run's design, 256 x 144): the file holds them as cells.
+        var widget = view.Design.Widgets[0];
+        // [S-20890] Whole cells of the arrangement's grid (a first run's design, 256 x 144): the file holds them as cells.
         var rect = Arrangement.DesignGrid.Frac(new Themia.Core.Widgets.CellBox(28, 32, 84, 63));
         widget.Rect = rect;
         widget.Background = FillChoice.Transparent();
@@ -108,7 +108,7 @@ public sealed class AppStateStoreTests : IDisposable
         var loaded = NewStore().Load();
 
         Assert.Equal(LoadOutcome.Loaded, loaded.Outcome);
-        var reloaded = loaded.State.ActiveView().OnlyLayout().Widgets[0];
+        var reloaded = loaded.State.ActiveView().Design.Widgets[0];
         Assert.Equal(rect, reloaded.Rect);
         Assert.Equal(FillKind.Transparent, reloaded.Background.Kind);
         var config = Assert.IsType<ClockConfig>(reloaded.Config);
@@ -125,7 +125,7 @@ public sealed class AppStateStoreTests : IDisposable
         // [S-12480] A widget has no title of its own (the Header widget is the title): a file that still stores one
         // loads with the key dropped, said in the log (StateDocument.DropUnknownKeys), and never writes it again.
         var state = AppState.CreateDefault();
-        var widget = state.ActiveView().OnlyLayout().Widgets[0];
+        var widget = state.ActiveView().Design.Widgets[0];
         var json = System.Text.Json.Nodes.JsonNode.Parse(SettingsTransfer.Serialize(state))!;
         var stored = json["views"]![0]!["widgets"]![0]!.AsObject();
         stored["label"] = "Bedside";
@@ -134,7 +134,7 @@ public sealed class AppStateStoreTests : IDisposable
 
         Assert.Equal(ParseRefusal.None, parsed.Refusal);
         Assert.Contains(parsed.Repairs, r => r.Contains($"widget '{widget.Id}'", StringComparison.Ordinal) && r.Contains("dropped the unknown key 'label'", StringComparison.Ordinal));
-        Assert.Equal(widget.Rect, parsed.State!.ActiveView().OnlyLayout().Widgets[0].Rect);
+        Assert.Equal(widget.Rect, parsed.State!.ActiveView().Design.Widgets[0].Rect);
         Assert.DoesNotContain("\"label\"", SettingsTransfer.Serialize(parsed.State), StringComparison.Ordinal);
     }
 
@@ -230,7 +230,7 @@ public sealed class AppStateStoreTests : IDisposable
     {
         var state = AppState.CreateDefault();
         var view = state.ActiveView();
-        var clone = view.OnlyLayout().Widgets[0].Clone();
+        var clone = view.Design.Widgets[0].Clone();
         clone.Id = view.Widgets[0].Id;
         view.Add(clone);
 
@@ -256,12 +256,12 @@ public sealed class AppStateStoreTests : IDisposable
     public void Validate_S6608_pulls_an_off_screen_widget_back_into_reach()
     {
         var state = AppState.CreateDefault();
-        var widget = state.ActiveView().OnlyLayout().Widgets[0];
+        var widget = state.ActiveView().Design.Widgets[0];
         widget.Rect = new FracRect(5, -5, 0.2, 0.2);
 
         StateRepair.Repair(state);
 
-        // [S-19620] Against the screen of its layout's grid (a first run's design, 2560 × 1440): the visible minimum stays
+        // [S-19620] Against the screen of its arrangement's grid (a first run's design, 2560 × 1440): the visible minimum stays
         // on it, no more, and the box is back on the layout's lines (its width of 51.2 cells is 51).
         // [S-19624] The visible minimum is whole cells: 4 of 10 DIPs (40), the fewest that hold 32.
         Assert.Equal(1 - (40.0 / 2560), widget.Rect.X, 9);
@@ -273,7 +273,7 @@ public sealed class AppStateStoreTests : IDisposable
     public void Validate_S6608_leaves_a_widget_hanging_over_the_edge_where_it_is()
     {
         var state = AppState.CreateDefault();
-        var widget = state.ActiveView().OnlyLayout().Widgets[0];
+        var widget = state.ActiveView().Design.Widgets[0];
         var overhanging = new FracRect(-0.1, 0.9, 0.2, 0.2);
         widget.Rect = overhanging;
 
@@ -377,7 +377,7 @@ public sealed class AppStateStoreTests : IDisposable
     /// </summary>
     private const string UnknownNamesDocument = """
         {
-          "schemaVersion": 3,
+          "schemaVersion": 4,
           "activeViewId": "v",
           "design": { "borderStyle": "wavy", "fontScale": 1.25 },
           "preferences": { "language": "klingon", "lockWidgets": true },
@@ -389,7 +389,7 @@ public sealed class AppStateStoreTests : IDisposable
               "widgets": [
                 { "id": "c", "align": "diagonal", "config": { "kind": "clock" } },
                 { "id": "d", "config": { "kind": "clock", "offsetMode": "sideways" } }
-              ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "c", "column": 100, "row": 100, "columns": 200, "rows": 200 }, { "id": "d", "column": 400, "row": 100, "columns": 200, "rows": 200 } ] } ]
+              ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "c", "column": 100, "row": 100, "columns": 200, "rows": 200 }, { "id": "d", "column": 400, "row": 100, "columns": 200, "rows": 200 } ] }
             }
           ]
         }
@@ -428,7 +428,7 @@ public sealed class AppStateStoreTests : IDisposable
     /// </summary>
     private const string WrongTypesDocument = """
         {
-          "schemaVersion": 3,
+          "schemaVersion": 4,
           "activeViewId": "v",
           "views": [
             {
@@ -437,7 +437,7 @@ public sealed class AppStateStoreTests : IDisposable
               "widgets": [
                 { "id": "b", "config": { "kind": "bluetooth", "connectedOnly": 1 } },
                 { "id": "c", "config": { "kind": "clock", "timeZoneId": 3 } }
-              ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "b", "column": 100, "row": 100, "columns": 200, "rows": 200 }, { "id": "c", "column": 400, "row": 100, "columns": 200, "rows": 200 } ] } ]
+              ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "b", "column": 100, "row": 100, "columns": 200, "rows": 200 }, { "id": "c", "column": 400, "row": 100, "columns": 200, "rows": 200 } ] }
             }
           ]
         }
@@ -469,7 +469,7 @@ public sealed class AppStateStoreTests : IDisposable
     /// </summary>
     private const string RemovedKindsDocument = """
         {
-          "schemaVersion": 3,
+          "schemaVersion": 4,
           "activeViewId": "v",
           "views": [
             {
@@ -479,7 +479,7 @@ public sealed class AppStateStoreTests : IDisposable
                 { "id": "calc", "kind": "Calculator", "config": { "kind": "calculator", "decimals": 4 } },
                 { "id": "g", "kind": "Group", "header": "Left", "config": { "kind": "group", "collapsed": true } },
                 { "id": "member", "kind": "Clock", "parentId": "g", "config": { "kind": "clock" } }
-              ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "calc", "column": 100, "row": 100, "columns": 200, "rows": 200 }, { "id": "g", "column": 400, "row": 100, "columns": 400, "rows": 500 }, { "id": "member", "column": 450, "row": 200, "columns": 200, "rows": 150 } ] } ]
+              ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "calc", "column": 100, "row": 100, "columns": 200, "rows": 200 }, { "id": "g", "column": 400, "row": 100, "columns": 400, "rows": 500 }, { "id": "member", "column": 450, "row": 200, "columns": 200, "rows": 150 } ] }
             }
           ]
         }
@@ -491,7 +491,7 @@ public sealed class AppStateStoreTests : IDisposable
         var result = StateDocument.Parse(RemovedKindsDocument);
 
         Assert.Equal(ParseRefusal.None, result.Refusal);
-        var kept = Assert.Single(result.State!.Views[0].OnlyLayout().Widgets);
+        var kept = Assert.Single(result.State!.Views[0].Design.Widgets);
         Assert.Equal("member", kept.Id);
         Assert.Equal(new WidgetId("clock"), kept.Kind);
         Assert.Equal(new FracRect(0.45, 0.2, 0.2, 0.15), kept.Rect);

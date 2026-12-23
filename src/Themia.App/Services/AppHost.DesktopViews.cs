@@ -19,7 +19,7 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-19605] The metrics <paramref name="layout"/> is laid out on (<see cref="ArrangementMetricsOf"/>): the display's that shows
-    /// it, else its own grid's screen, so what is written there stays on the layout's own lines.
+    /// it, else the screen it was made on, so what is written there stays on its own lines.
     /// </summary>
     private ScreenMetrics DeskScreenOf(Arrangement layout) => ArrangementMetricsOf(layout).Screen;
 
@@ -44,11 +44,8 @@ internal sealed partial class AppHost
 
             if (value == ViewDesktopIcons.All && ItemKind is { } kind && HostDesktopItems.Instance.HasListing)
             {
-                foreach (var layout in view.Layouts)
-                {
-                    unplaced = DesktopViews.Fill(layout, HostDesktopItems.Instance.Items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height),
-                        (item, rect) => NewItemWidget(kind.Id, item, rect), ArrangementMetricsOf);
-                }
+                unplaced = DesktopViews.Fill(view.Arrangement, HostDesktopItems.Instance.Items, DeskScreenOf(view.Arrangement), (DeskCellDip.Width, DeskCellDip.Height),
+                    (item, rect) => NewItemWidget(kind.Id, item, rect));
             }
         });
 
@@ -103,9 +100,9 @@ internal sealed partial class AppHost
         IReadOnlyList<DesktopItem> unplaced = [];
         Mutate(state =>
         {
-            foreach (var layout in state.FindView(viewId)?.Layouts ?? [])
+            if (state.FindView(viewId)?.Arrangement is { } layout)
             {
-                unplaced = DesktopViews.Fill(layout, items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height), (it, rect) => NewItemWidget(kind.Id, it, rect), ArrangementMetricsOf);
+                unplaced = DesktopViews.Fill(layout, items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height), (it, rect) => NewItemWidget(kind.Id, it, rect));
             }
         }, undo: UndoAction.Add);
 

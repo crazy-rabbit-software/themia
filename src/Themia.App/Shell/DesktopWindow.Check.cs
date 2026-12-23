@@ -6,17 +6,17 @@ using Windows.Foundation;
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-19623] Debug only: the user's gestures that arrive with a pointer or a key event (a grip's resize, the selection's
-/// frame, the arrow keys) entered at the step the event hands on, for the grid-lock check (<c>--check layouts</c>), and the
+/// [S-20898] Debug only: the user's gestures that arrive with a pointer or a key event (a grip's resize, the selection's
+/// frame, the arrow keys) entered at the step the event hands on, for the checks (<c>--check displays</c>), and the
 /// display's scale a stand-in renders at.
 /// </summary>
 internal sealed partial class DesktopWindow
 {
-    /// <summary>[S-19623] The scale a stand-in display is laid out at in place of its window's own (null: the window's).</summary>
+    /// <summary>[S-20898] The scale a stand-in display is laid out at in place of its window's own (null: the window's).</summary>
     private double? _scaleForCheck;
 
     /// <summary>
-    /// [S-19623] A stand-in display at <paramref name="scale"/> (null: the scale its window renders at): its metrics, cards and
+    /// [S-20898] A stand-in display at <paramref name="scale"/> (null: the scale its window renders at): its metrics, cards and
     /// chrome follow as on a display whose scale changed, after the display pass has put the window back over its monitor
     /// (the check settles the host after it, as the pass does). The window itself keeps rendering at its own scale.
     /// </summary>

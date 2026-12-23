@@ -91,9 +91,8 @@ public static class DesktopDisplays
         // (1) The records first: a stand-in whose item is back in a shown view goes.
         foreach (var record in state.Desktop.Fallbacks ?? [])
         {
-            // [S-19610] A record's cell is the layout's it was given on (its grid names it): moved off it there, the stand-in is
-            // the user's own; the view's other layouts placed it by the arrival rule and are not compared.
-            var widget = LayoutOf(state, record)?.Find(record.Widget);
+            // A record names a cell of its view's arrangement: moved off it, the stand-in is the user's own.
+            var widget = Standing(state, record);
             if (widget?.Config is not IDesktopItemConfig config || !DesktopItemKeys.Comparer.Equals(config.Item, record.Item) || !Lattice.Same(widget.Rect, record.Rect))
             {
                 continue;
@@ -135,8 +134,7 @@ public static class DesktopDisplays
             var added = new HashSet<string>(DesktopItemKeys.Comparer);
             foreach (var view in stranded)
             {
-                // In the stranded view's order on its first saved layout: which of its layouts its display showed is not kept.
-                foreach (var widget in view.FirstLayout.Widgets.OrderBy(w => Math.Round(w.Rect.X, 6)).ThenBy(w => Math.Round(w.Rect.Y, 6)))
+                foreach (var widget in view.Design.Widgets.OrderBy(w => Math.Round(w.Rect.X, 6)).ThenBy(w => Math.Round(w.Rect.Y, 6)))
                 {
                     if (widget.Config is not IDesktopItemConfig { Item: { Length: > 0 } key }
                         || !listed.TryGetValue(key, out var item)
@@ -162,9 +160,8 @@ public static class DesktopDisplays
         var fitted = new HashSet<Arrangement>(ReferenceEqualityComparer.Instance);
         foreach (var view in shown.Where(s => s.Screen.IsUsable))
         {
-            // [S-19602] Each layout shown once; a display showing a preview has nothing to settle: the preview is the fit's,
-            // never stored.
-            if (state.FindView(view.ViewId) is not { } held || !held.Layouts.Contains(view.Layout) || !fitted.Add(view.Layout))
+            // Each view once, as the change works on it: a display of another grid shows it scaled from there.
+            if (state.FindView(view.ViewId) is not { } held || !ReferenceEquals(held.Arrangement, view.Layout) || !fitted.Add(view.Layout))
             {
                 continue;
             }
@@ -194,7 +191,7 @@ public static class DesktopDisplays
     /// [S-5560]..[S-5562] Carry out <paramref name="plan"/>: stand-ins taken away, widgets moved, new
     /// stand-ins made by <paramref name="create"/> and recorded with their cells.
     /// </summary>
-    public static void Apply(AppState state, DesktopDisplayPlan plan, (double Width, double Height) cellDip, Func<DesktopItem, FracRect, WidgetInstance> create, Func<Arrangement, ArrangementMetrics>? metricsOf = null)
+    public static void Apply(AppState state, DesktopDisplayPlan plan, (double Width, double Height) cellDip, Func<DesktopItem, FracRect, WidgetInstance> create)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
@@ -208,7 +205,6 @@ public static class DesktopDisplays
             }
         }
 
-        // The moves are of the shown layouts' icons, each on its own layout.
         foreach (var (widget, rect) in plan.Moves)
         {
             if (plan.Removes.Contains(widget.Id))
@@ -218,28 +214,24 @@ public static class DesktopDisplays
 
             widget.Rect = rect;
 
-            // A stand-in moved by the system on the layout of its record keeps its record, at its new cell.
-            if (plan.Kept.FirstOrDefault(r => r.Widget == widget.Id) is { } record && ReferenceEquals(LayoutOf(state, record)?.Find(widget.Id), widget))
+            // A stand-in the system moved keeps its record, at its new cell.
+            if (plan.Kept.FirstOrDefault(r => r.Widget == widget.Id) is { } record && state.FindView(record.View) is { } on && ReferenceEquals(on.Arrangement.Find(widget.Id), widget))
             {
-                record.Rect = rect;
+                (record.Columns, record.Rows, record.Rect) = (on.Arrangement.Grid.Cols, on.Arrangement.Grid.Rows, rect);
             }
         }
-
-        // [S-19610] A stand-in gets a cell on every layout of its view: the primary's at the plan's cell, the others by the
-        // arrival rule on the screens metricsOf gives them (the displays' that show them, else their own grids').
-        var arrivals = DesktopArrivals.On(new SizeDip(cellDip.Width, cellDip.Height), metricsOf ?? ArrangementScreens.Unshown);
 
         var records = new List<DesktopFallback>(plan.Kept);
         foreach (var add in plan.Adds)
         {
             // [S-13015] One icon per item on a view: never a stand-in for one the view shows already.
-            if (state.FindView(add.ViewId) is not { } view || !view.Layouts.Contains(add.Layout) || DesktopViews.ShowsItem(view, add.Item.Key))
+            if (state.FindView(add.ViewId) is not { } view || !ReferenceEquals(view.Arrangement, add.Layout) || DesktopViews.ShowsItem(view, add.Item.Key))
             {
                 continue;
             }
 
             var widget = create(add.Item, add.Rect);
-            arrivals.Join(widget, add.Layout);
+            view.Add(widget);
             records.Add(new DesktopFallback { Widget = widget.Id, View = view.Id, Columns = add.Layout.Grid.Cols, Rows = add.Layout.Grid.Rows, Item = add.Item.Key, Rect = add.Rect });
         }
 
@@ -248,7 +240,7 @@ public static class DesktopDisplays
 
     /// <summary>
     /// [S-5560] [S-19610] Keep the stand-in records whole at load: one with an empty id, view or key, a cell that is no finite
-    /// rect, or a layout its view does not have (by its grid), is dropped loudly; an empty list is no list.
+    /// rect, or a grid its view is not on, is dropped loudly; an empty list is no list.
     /// </summary>
     public static IReadOnlyList<string> RepairFallbacks(AppState state)
     {
@@ -261,15 +253,21 @@ public static class DesktopDisplays
         var kept = records.Where(r => r is not null
             && !string.IsNullOrWhiteSpace(r.Widget) && !string.IsNullOrWhiteSpace(r.View) && DesktopItemKeys.IsValid(r.Item)
             && double.IsFinite(r.Rect.X) && double.IsFinite(r.Rect.Y) && double.IsFinite(r.Rect.W) && double.IsFinite(r.Rect.H)
-            && r.Rect.W > 0 && r.Rect.H > 0 && LayoutOf(state, r) is not null).ToList();
+            && r.Rect.W > 0 && r.Rect.H > 0 && state.FindView(r.View)?.Design.Grid == new GridSpace(r.Columns, r.Rows)).ToList();
         var dropped = records.Count - kept.Count;
         state.Desktop.Fallbacks = kept.Count > 0 ? kept : null;
-        return dropped > 0 ? [$"{dropped} desktop stand-in record(s) were incomplete or of a layout their view does not have; dropped"] : [];
+        return dropped > 0 ? [$"{dropped} desktop stand-in record(s) were incomplete or of a grid their view is not on; dropped"] : [];
     }
 
-    /// <summary>[S-19610] The layout <paramref name="record"/> was given on: the one of its view on its grid, or null.</summary>
-    private static Arrangement? LayoutOf(AppState state, DesktopFallback record)
-        => state.FindView(record.View)?.Layouts.FirstOrDefault(l => l.Grid.Cols == record.Columns && l.Grid.Rows == record.Rows);
+    /// <summary>[S-5560] The stand-in of <paramref name="record"/> on the grid the record names: as the change works on its view, else on its design ([S-20895]: a record names a cell of the design between two changes); null where neither is of it.</summary>
+    private static WidgetInstance? Standing(AppState state, DesktopFallback record)
+    {
+        var grid = new GridSpace(record.Columns, record.Rows);
+        return state.FindView(record.View) is not { } view ? null
+            : view.Arrangement.Grid == grid ? view.Arrangement.Find(record.Widget)
+            : view.Design.Grid == grid ? view.Design.Find(record.Widget)
+            : null;
+    }
 
     private static bool Holds(ViewState? view, string key, IReadOnlySet<string>? except)
         => view is not null && view.Widgets.Any(w => (except is null || !except.Contains(w.Id))

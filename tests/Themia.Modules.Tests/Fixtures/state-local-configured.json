@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "views": [
     {
       "id": "v00",
@@ -141,7 +141,7 @@
               "fri"
             ],
             "on": true,
-            "label": "Gym 🏋",
+            "label": "Gym \uD83C\uDFCB",
             "sound": "marimba",
             "volume": 40,
             "snoozeMinutes": 5
@@ -337,100 +337,98 @@
           }
         }
       ],
-      "layouts": [
-        {
-          "grid": {
-            "columns": 1000,
-            "rows": 1000
+      "arrangement": {
+        "grid": {
+          "columns": 1000,
+          "rows": 1000
+        },
+        "boxes": [
+          {
+            "id": "w00",
+            "column": 20,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
           },
-          "boxes": [
-            {
-              "id": "w00",
-              "column": 20,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w01",
-              "column": 180,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w02",
-              "column": 340,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w03",
-              "column": 500,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w04",
-              "column": 660,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w05",
-              "column": 820,
-              "row": 50,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w06",
-              "column": 20,
-              "row": 500,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w07",
-              "column": 180,
-              "row": 500,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w08",
-              "column": 340,
-              "row": 500,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w09",
-              "column": 500,
-              "row": 500,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w10",
-              "column": 660,
-              "row": 500,
-              "columns": 120,
-              "rows": 250
-            },
-            {
-              "id": "w11",
-              "column": 820,
-              "row": 500,
-              "columns": 120,
-              "rows": 250
-            }
-          ]
-        }
-      ]
+          {
+            "id": "w01",
+            "column": 180,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w02",
+            "column": 340,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w03",
+            "column": 500,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w04",
+            "column": 660,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w05",
+            "column": 820,
+            "row": 50,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w06",
+            "column": 20,
+            "row": 500,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w07",
+            "column": 180,
+            "row": 500,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w08",
+            "column": 340,
+            "row": 500,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w09",
+            "column": 500,
+            "row": 500,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w10",
+            "column": 660,
+            "row": 500,
+            "columns": 120,
+            "rows": 250
+          },
+          {
+            "id": "w11",
+            "column": 820,
+            "row": 500,
+            "columns": 120,
+            "rows": 250
+          }
+        ]
+      }
     }
   ],
   "activeViewId": "v00",

@@ -51,7 +51,7 @@ internal sealed class StandInDesktop : IDisposable
     }
 
     /// <summary>
-    /// [S-19623] <see cref="Add"/> with the surface's window rendering at 100 % whatever the PC's scale (its thread made
+    /// [S-20898] <see cref="Add"/> with the surface's window rendering at 100 % whatever the PC's scale (its thread made
     /// DPI-unaware while it is built, as <c>--raster 100</c> does): a stand-in of a 100 % display.
     /// </summary>
     public DesktopWindow AddAtHundred(MonitorTarget monitor)
@@ -71,7 +71,7 @@ internal sealed class StandInDesktop : IDisposable
         }
     }
 
-    /// <summary>[S-19623] A stand-in display gone: its surface closed and dropped, as the display pass does for a display no longer reported.</summary>
+    /// <summary>[S-20898] A stand-in display gone: its surface closed and dropped, as the display pass does for a display no longer reported.</summary>
     public void Remove(DesktopWindow surface)
     {
         if (_surfaces.Remove(surface))
