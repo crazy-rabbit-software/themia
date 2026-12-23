@@ -13,166 +13,94 @@ folded part keeping what it showed is the load's ([S-16511]).
 
 Owning files: everything in this folder: `MusicModule.cs` (descriptor, view factory, menu lines, the parts it folds back,
 JSON context), `MusicConfig.cs` (its styles, its parts (`MusicPart`, `MusicParts`) and their repair, when it hides), `MusicWords.cs`
-(what the face says), `MusicFace.cs` (every style as the bases' records, pure: the Side cover and the Strip the item bases'
-item, [S-16518], Stacked, Full art and a cover alone the picture base's, [S-16522]), `MusicView.cs` (the item on its base or
-the picture base, the session, the light, the art, the keys), `MusicMenu.cs` (its page's lines), `Samples/` (the add
+(what the card says), `MusicLayout.cs` (which parts stand in a box, where and on which type step, pure), `MusicView.cs` (puts them
+there; the session, the light, the art, the keys), `MusicMenu.cs` (its page's lines), `Samples/` (the add
 page's picture), `Preview/` (Debug renders: `--state sample|playing|noArt|long|idle|noSession`), `Localization/Locales/`
-(its own `MusicStr`, forty languages, its styles' and elements' names included). The bases and the
-session's connection (`NowPlayingFeed`) are the SDK's. Tests: `Tests/MusicFaceTests.cs`, `Tests/MusicConfigTests.cs`,
-`Tests/MusicMenuTests.cs`, `Tests/MusicOpenTests.cs` (run by `tests/Themia.Modules.Tests`); its config under the root's
-rules is the module host's `MusicHostTests`, the owner's desktop folding back `ResetFoldTests`.
+(its own `MusicStr`, forty languages, its styles' and elements' names included). The shared card parts (`PlacedPanel`,
+`TextRuler`, the running line, the form table's steps, root [S-21000]..[S-21006]) and the session's connection
+(`NowPlayingFeed`) are the SDK's; the player's name is the host's (`MediaPlayerNames`, [S-21091]). Tests:
+`Tests/MusicLayoutTests.cs`, `Tests/MusicConfigTests.cs`, `Tests/MusicMenuTests.cs`, `Tests/MusicOpenTests.cs` (run by
+`tests/Themia.Modules.Tests`); its config under the root's rules is the module host's `MusicHostTests`, the owner's desktop
+folding back `ResetFoldTests`.
 
-- **[S-16500]** **One widget, a few styles** (`MusicConfig.Style`, `MusicStyle`, `"style": "side"`; [S-6000]): **Side
-  cover** ([S-16503], a new card's), **Stacked** ([S-16504]), **Full art** ([S-16505]) and **Strip** ([S-16506]), each a
-  layout of its own of the same track and controls, scaling with its card without changing its arrangement. It reads the
-  session through one `NowPlayingFeed` for the whole widget: one media session, one snapshot, the cover, the texts, the
-  times and the transport at the same moment. It starts without a header. Tests `MusicConfigTests.S16500_`.
+- **[S-16500]** **One widget, two styles** (`MusicConfig.Style`, `MusicStyle`, `"style": "side"`; [S-6000]): **Side**
+  (a new card's, 300 x 60: the cover at the left, the names, the time and the buttons beside it) and **Cover** (300 x 380: the cover
+  from edge to edge over a band with them, [S-21086]). It reads the session through one `NowPlayingFeed` for the whole widget: one
+  media session, one snapshot, the cover, the texts, the times and the buttons at the same moment. Tests `MusicConfigTests.S16500_`.
+- **[S-21080]** **The cut styles** (2026-12-23, WR-172): a saved **Stacked** or **Full art** loads as Cover, a **Strip** as Side
+  without its cover, said in the log (`MusicStyleJson`, `MusicConfig.Repair`); the card keeps its box. An unknown name is Side.
+  Tests `MusicConfigTests.S21080_`.
+- **[S-21081]** **One rule arranges the card** (`MusicLayout.Fit`, WR-171: rules in place of a base): from the style, the parts shown,
+  what the track says and the box it gives every part its box in whole DIPs, its type step and its role; the view draws that and decides
+  nothing. A part it leaves out is not drawn; every "if it fits" measures the text as it is drawn. No part stands over another but the
+  play button and the thin line on an edge-to-edge cover. Tests `MusicLayoutTests.S21081_` (every box from 20 to 800, every set of parts).
+- **[S-21082]** **A larger card says more, never the same larger.** Under 30 high one Caption line (the title from 100 wide, before that the
+  cover with the time left or the play glyph; both words from 180 wide); under 60 one Body line (the artist from 260, the play button at the end); a small box
+  as high as wide its cover with the play button on the corner, the names under it from 80 high; under 160 wide and from 100 high a tile (the cover 32 and
+  the button on one line, the names under them; from 160 high the cover as wide as the insets). From 110 x 60 the 60 high line: the cover 36 from 200 wide,
+  the title over the artist, play at the end, all three buttons from 260, the time left from 400; it stays at the top as the card grows.
+  From 100 high the buttons go under it, from 130 (160 wide and more) the slider with its times stands over them ([S-21084]), from 160
+  the cover takes the room ([S-21085]). From 60 x 60 up no wider and no higher card loses a fact but the cover ([S-21092]). Tests `MusicLayoutTests.S21082_`.
+- **[S-21083]** **Fixed sizes** (WR-170): type on the family's steps (Caption, Body, Title), the glyphs 16, the play button 28 (24 on a
+  picture, 22 in a line) in the accent, previous and next bare glyphs in a 28 box whose ink stands on the inset. The buttons stand at the right
+  of the texts, right-aligned, on the 60 high line (owner, 2026-11-23); in a deck they stand in the middle. Previous, play and
+  next run left to right in every language. Tests `MusicLayoutTests.S21083_`.
+- **[S-21084]** **The progress is read on a small card and dragged on a larger one**: the running line at the foot (root [S-21002]), then the
+  seek slider with the elapsed time and the time left ([S-16519]): Side from 130 high, Cover from 200. A deck under 220 wide stands
+  the times over the buttons. A session that takes no position has the 4 high bar in the slider's place, no thumb (nothing greyed). A stream
+  without a length has no line, no slider and no times. Tests `MusicLayoutTests.S21084_`.
+- **[S-21085]** **The cover takes the room**: square, as large as the card lets it while the names keep their column beside it, or over
+  the names where that lets it be larger; a card 192 wider than high gives it its whole height. The picture is cropped to fill, in the one
+  radius. A track without one has the music note on the subtle fill, 16, and 32 from a cover of 96. Beside a large cover the album has its own line, then the
+  player's name ([S-21091]). Tests `MusicLayoutTests.S21085_`.
+- **[S-21086]** **Cover**: the picture from edge to edge down to a band on the card's own ground, nothing over it but the least card's
+  play button; the band 44, 56 from 170 wide with a line along its seam, and from 200 high the slider, the times and the
+  buttons. Under 100 high, past 2.6 times as wide as high, without a picture or with the cover switched off it is drawn as Side. Tests
+  `MusicLayoutTests.S21086_`.
+- **[S-21087]** **A part switched off closes up**: a hidden title leaves its place to the artist, that to the album; without the cover the
+  texts stand on the inset; buttons alone or the progress alone stand in the card's middle. Under the title one line holds the artist and the time
+  left or the album after it, whichever the width takes whole. Tests `MusicLayoutTests.S21087_`.
+- **[S-21088]** **The words**: "1:14" and "2:28 left" (the length less the position, never under zero). Each time has the room of the
+  track's length with every figure an 8 (WR-15), so a second moves nothing. Tests `MusicConfigTests.S21088_`.
+- **[S-21089]** **Nothing playing is one quiet line**: "Nothing playing" over "Start a song in any player", "No music" where that does not fit,
+  the note in the least box; no buttons, no bar, no grey square. A player without a track and no player say the same; before the first
+  reading it says that it reads. The reason is the tooltip. Tests `MusicLayoutTests.S21089_`, `MusicConfigTests.S21089_`.
+- **[S-21090]** **Transparent** (WR-127): the arrangement takes back the inset its form keeps, so the parts reach the card's edges; an
+  edge-to-edge cover stands as it does. Tests `MusicLayoutTests.S21090_`.
+- **[S-21092]** **Which parts a row shows is the box's alone, never the song's**: one width a part (every form with the cover before the names
+  on one line: 20, 30 and 60 high, and the head over the buttons). Under 200 wide no cover: the title, the artist under it where the row
+  has two lines, the play button; from 200 the cover, always, and a title too long is cut with an ellipsis; from 260 the skip buttons, out
+  of the title's room; from 400 the time left. A line too narrow for a name (20 high under 100 wide, 30 high under 160) has the cover in
+  its place. In a Cover band the button stands on the picture under 170 wide. The album alone follows the artist only where the line
+  holds both. A name wraps at its words only; a word wider than its line is cut, never broken. Tests `MusicLayoutTests.S21092_`, `.S21087_`.
+- **[S-21093]** **A card much higher than its content keeps it together**: slider and buttons stand at the foot while the room over them is at most
+  half the cover's height (72 with a small cover or none); past that they follow the names, 16 under them, and the empty room is at the
+  foot, as under a short list. Tests `MusicLayoutTests.S21093_`.
+- **[S-21091]** **The player's name** (`NowPlaying.Player`): what the shell calls the session's app in its Apps folder, asked once
+  an app by the host; an app it does not know has no name and its line is left out. The name is never logged.
 - **[S-16501]** **Every part hidden on its own**, on the parts' one contract (SPEC PARTS, [S-19000]..[S-19006]): `MusicPart`
   (the cover, the title, the artist, the album, the elapsed time, the progress bar, the length, previous, play/pause and
   next) and its table `MusicParts`; the config holds the parts left out, `"hiddenParts": ["album", "next"]`; a new card shows
   every one. On its page under the Style picker the parts' builder's cards of switches (`PartLines`, [S-19003]): Content (the
-  cover, where the style draws one: never in Strip, `Offers`; the title, the artist, the album), Progress (the elapsed time,
-  the progress bar, the length) and Controls (previous, play or pause, next); then Hide when idle ([S-1479]). Its face is
+  cover, the title, the artist, the album), Progress (the elapsed time,
+  the progress bar, the time left (`length` in the file)) and Controls (previous, play or pause, next); then Hide when idle ([S-1479]). Its face is
   its parts (`KeepsOne`): the last part shown cannot be switched off; a stored list with an unknown or repeated part drops
   it, loudly, and one that hides every part the style draws shows every one again ([S-19006]).
   Tests `MusicConfigTests.S16501_`, `MusicMenuTests.S16501_`.
-- **[S-16518]** **The Side cover and the Strip are the item bases'** (owner, 2026-12-16, WR-101: "well you should basically
-  move all to a similar design"; shown both beside their own layouts on 2026-12-17: "Take the rows"; `MusicFace`, pure,
-  drawn by the SDK's `ItemFace`): the Strip is the thin row (30), the Side
-  cover the row item (60), each one item that its card holds (`ItemBases.Face`: its height its item's, its width 220..520
-  and never under its least, WR-17, WR-19). The track maps to the item: the cover is the row's lead (36, the picture in the
-  lead's slot, the music glyph on the control fill without one; the strip draws none), the title (BodyStrong) and the artist
-  and album (secondary) its lines (no title shown: the artist and album in its place, secondary; none: no name), the seek
-  bar its slider part ([S-16519]; on the row item under the title and the artist on one line, `ItemSlider.KeepsSubtitle`;
-  on the thin row between the name and the value, the name first, `ItemSlider.NameWhole`), the elapsed time and the length
-  its value ("1:14 / 3:42", or the one shown; the quiet part, [S-16520]; held to the track's template, [S-16510]), previous, play/pause (the primary, in the accent) and next its controls at
-  the row's end on its right inset ([S-16517]). Every part is an option (WR-81): one left out is none of the item's and its
-  room closes. The card's least is what is left when its parts have given way ([S-16521]). Stacked and Full art draw
-  this item on the picture base ([S-16522]), a cover alone the picture base bare ([S-16507]). Its light is the base's: the card lights as the one item while a click
-  opens the player ([S-16509]). Tests `MusicFaceTests.S16518_`, `.S16501_`, `.S16517_`, `.S16508_`, `.S16510_`, `.S16520_`.
-- **[S-16520]** **The natural holds an ordinary track whole, the times are the quiet part** (lead, 2026-12-16: "At its
-  natural size the widget cuts its own sample"; "The times are louder than the title"): the card's natural width is its
-  least and the room its middle needs past that to hold the line of an ordinary track whole (`MusicFace.Line`: 16
-  characters, `OrdinaryName`, for each of the title, the artist and the album it shows, in Body by the family's
-  `FamilyType.EstimateWidth`, the title's gap; on the row over the slider, on the thin row the name first beside the
-  slider's least); a longer name still cuts with its ellipsis. The times are the base's text end
-  (Body, regular) in the secondary role (disabled with no track), never the row's value type, held to the template as a
-  reading is (`ItemEnd.Holds`). Tests `MusicFaceTests.S16520_`.
-- **[S-16521]** **As the row narrows its parts give way, in order** (lead, 2026-12-16: the least came down to no more than the
-  old Side's 226 and Strip's 327, so a card standing at 300 today still fits; owner, 2026-11-23: "move the action buttons on
-  the right side of the text and right align them", "hide almost every element separately"): under the base's least for
-  every part shown (`MusicFace.Need`: the line's start, the slider's least, the widest times, the transport) the times go
-  first; under the least for what is left, previous and next (the transport's `Keep` 1); play/pause and the title stay last
-  (`MusicFace.GiveWay`, `Fit`, the view drawing the parts its width holds). Between the steps the base gives way on its own:
-  the artist and album cut by the line's ellipsis, the slider down to its least. A step that would leave the item nothing
-  to draw is never taken. The item's least is what is left after every step, the line down to the slider's least travel
-  (`MusicFace.Least`); Side and Strip hold the row's floor of 220 over it, the picture base takes it as the item's own
-  ([S-16523], [S-18719]). Tests `MusicFaceTests.S16521_`.
-- **[S-16522]** **Stacked and Full art are the picture base** (owner, 2026-12-17: "Take the rows", of the picture base:
-  "Looks good"; SPEC PICTURE, [S-18710]..[S-18719]): the cover is the picture, cropped to fill, edge to edge with the card's
-  corners (the music glyph on the control fill without one, [S-16508]); the item is the Side's row item ([S-16518]) without
-  its lead, one mapping with one parameter (no lead where the cover is the picture): **Stacked** stands it under the
-  cover, **Full art** over the cover's foot on the base's scrim, where it reads as on its card. Its parts give way by
-  [S-20874]; a part hidden closes its room; with the cover hidden there is no picture and the item is the card
-  ([S-20881]). `MusicFace.Picture`, `MusicView` (`PictureView`). Tests `MusicFaceTests.S16522_`.
-- **[S-20874]** **Stacked and Full art at every size** (WR-157, 2026-12-23; `MusicForms`): the track wins. What shows is a set of
-  [S-20879]; it stands on a line (the row, or the thin row for a set without buttons) or under each other (title, progress,
-  buttons, its texts on as many lines as they need: the lone row's own stack, root [S-20609]), where the cover leaves room: **under** the cover (Stacked) or **over** its foot (Full art), at most half the card's
-  height either way, or **beside** it, the cover then a square of the strip's height as far as the item leaves it that.
-  Full art lies over its cover wherever it can; Stacked takes the place that leaves the cover the better shape
-  (`CoverShare`), then the larger text. A track's names may be cut at the artist only; over the natural size the text grows
-  once ordinary names are whole. Forms are chosen on ordinary names and the widest times, so a new track or a second moves
-  nothing (WR-15). This replaces [S-16521]'s steps for the two styles. Tests `MusicFormsTests.S20874_`.
-- **[S-20879]** **One order, and growing never takes a part away** (`MusicForms.GiveWay`, `Sets`): in both styles the times leave
-  first, then previous and next, then play, then the progress, then the artist and album, then the title; the cover stays.
-  A set shows in every box that holds it with its text at 9 and its glyphs at 12 (`ScaleFloor`) and an ordinary title (16
-  characters, [S-16520]) whole, on one line or its two words under each other; what holds it in one box holds it in every wider or higher one, and both styles show the same
-  parts in the same box. A title that would not be whole is left out: the cover alone, never a stub. The times show from
-  the row's own size up. Tests `MusicFormsTests.S20879_` (every box from 20 to 800, every setting of the parts).
-- **[S-20880]** **The item is drawn as the form says** (root [S-20884], `PictureSpec.ItemFit`): its box at scale 1 and one scale,
-  so nothing playing, a long name or no artist stands like any other track; an empty second line keeps its room. A line is
-  drawn as a list draws it (`Listed`), every part of its set on it and a long name cut, so none is left out for a larger title;
-  a stack is the lone row's, its box stated at the least scale it reads at, so a long name keeps the other parts as long as they read; a title alone is the lone row's own. Tests
-  `MusicFormsTests.S20879_the_row_draws_the_title_whole_in_the_room_the_card_gives_it`.
-- **[S-20881]** **Parts switched off** keep to the same forms with the card in place of the cover: no cover is drawn, and no
-  button stands without a name the user shows. The smallest forms: a title (with or without buttons) its first two words'
-  letters, then the title from about 100 x 20; buttons alone the music glyph, then play alone, centred, from 30 x 30,
-  all three from 99 x 30; the progress alone the music glyph, then the slider from 68 x 20, its times beside it from there
-  as the width allows. Tests `MusicFormsTests.S20879_`, `.S20881_`.
-- **[S-20882]** **Nothing playing, in every style,** is said in the title's place, "Nothing playing" with a player or without
-  one, no "--" before it; the reason is the tooltip. Tests
-  `MusicFormsTests.S20882_`.
-- **[S-20875]** **A cover that is missing** is the music glyph, as large as its box asks (32 at the natural size), in the middle, or
-  higher where Full art's foot would cover it (`MusicForms.GlyphLift`); where only the
-  cover is drawn it is the first letters of the title's first two words, so the least card still says what plays. Tests
-  `MusicFormsTests.S20875_`.
-- **[S-16523]** **The picture cards' sizes** (WR-17, [S-18718]): the least is the item's own least
-  ([S-16521]: Stacked and Full art 156 wide, were 190 and 169), its height the cover's whole ([S-16524]); the natural as
-  wide as every part's least with an ordinary title whole (16 characters, [S-16520]: the artist and album may cut there),
-  the cover square (Stacked 383 × 443, Full art 383 × 383; were 244 × 320 and 300 × 224, the old plan's column scaled
-  down: the item's least alone is wider than that column); the height stops where the cover is square at the card's
-  width, the item under it adding its 60 (`PictureLayout.Shaped`). The ready-made `nowPlayingLarge` is 244 × 304 and the
-  gallery's Media tab draws Stacked 25 × 31 cells: a box taller than the square cover would leave an empty band. Tests
-  `MusicFaceTests.S16523_`.
-- **[S-16524]** **At its least the cover is whole** (lead, 2026-12-17: "at the least size the cover is a sliver ... A
-  picture style whose picture is a strip is no picture style, and a cut glyph is a fault"): the card is never shorter
-  than the cover square at the least width, the item under it adding its 60: Stacked's least 156 × 216 (was 190 × 247),
-  Full art's 156 × 156 (was 169 × 97, taller: accepted by the lead). Wider, the card may be shorter than its shape down to
-  that height, the cover cropped to fill; the no-art glyph stands whole in the picture's room at every size the card
-  takes. Tests `MusicFaceTests.S16524_`.
-- **[S-16525]** **One row tall whatever shows** (WR-11, WR-19; the audit of 2026-12-17: the play button, the title, the
-  progress or the transport alone stood 50): on the row item the lines' room is two lines whatever parts are shown (the
-  shape's subtitle room, `MusicFace.Shape`; a subtitle is drawn only where the artist or album shows), and the item holds
-  that room with what it draws centred in it ([S-18650], `ItemDraw.HoldsLine`): Side's card and Stacked's and Full art's
-  item are 60 with any set of parts, the Strip 30; the widths are unchanged. Tests `MusicFaceTests.S16525_`.
 - **[S-16519]** **The seek slider** ([S-1465]): a drag holds the thumb, the elapsed time follows it and the track is sought
   where it is let go; a click on the track (on the release, [S-13060]) seeks there; while the thumb is held the position's
-  tick never moves it. It acts where the session can seek, and never in a preview (greyed, never gone, WR-12); its step
+  tick never moves it. In a preview it looks as it does and takes no pointer; its step
   is a tenth of a percent. Shift+Left/Right still nudge ([S-1468]).
-- **[S-16502]** *(Retired 2026-12-17: the plan went with the picture base, [S-16522]; `MusicPlan` is gone)*
-- **[S-17103]** *(Retired 2026-12-17: the Side cover and the Strip are one item tall, [S-16518]; Stacked and Full art stop at their square cover, [S-16523])*
-- **[S-16517]** **The transport stands right of the texts, right-aligned** (owner, 2026-11-23: "for the now playing
-  widget move the action buttons on the right side of the text and right align them"): in every style the item's controls
-  at the row's end on its right inset, previous, play/pause (the primary) and next, left to right in every language;
-  hidden ones close up. Tests `MusicFaceTests.S16517_`.
-- **[S-16516]** *(Retired 2026-12-17: no face of its own to measure: the bases lay it, [S-16518], [S-16522])*
-- **[S-16503]** **Side cover**: the row item ([S-16518]): the cover its 36 lead, as tall as its texts' two lines, in the one
-  radius. A new card one row (60) tall. Tests `MusicFaceTests.S16518_`.
-- **[S-16504]** **Stacked**: the picture base, the cover a square edge to edge over the row item ([S-16522], [S-16523]).
-  Tests `MusicFaceTests.S16522_`.
-- **[S-16505]** **Full art**: the picture base, the cover filling the card edge to edge, the row item over its foot on the
-  base's scrim ([S-16522], [S-16523]; [S-18716]: the card's ground at 0.85, so the item keeps its roles in either theme).
-  Tests `MusicFaceTests.S16522_`.
-- **[S-16506]** **Strip**: the thin row ([S-16518]), no cover: the title (semibold) and after it the artist and album
-  (secondary) in the name's share, the seek slider, the times, the transport at the line's end on the inset ([S-16517]). A new
-  card one thin row (30) tall. Tests `MusicFaceTests.S16518_`, `MusicMenuTests.S16506_`.
-- **[S-19335]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; the plan it laid is gone, [S-16522].)*
-- **[S-16507]** **A cover alone** (nothing else shown, in any style): the picture is the card, edge to edge (the owner's
-  exemption for a picture filling the card), a new card a square of 160, down to the grid's least widget (32); what
-  a lone `musicCover` card becomes ([S-16513]); the picture base with no item (`PictureSpec.Bare`). Tests `MusicFaceTests.S16507_`.
-- **[S-16508]** **Nothing playing keeps the face** (WR-10, owner 2026-11-19: "it should show the default values"; the
-  audit of 2026-11-22: the idle card had swapped its face for "Nothing playing" filling the card): the title's place says
-  so ([S-20882], disabled). Both times say "-:--", the bar is empty, every
-  button is there, disabled; the cover is the placeholder (the music glyph on the control fill). A stream with no end shows
-  "-:--" for its length. `MusicWords`. Tests `MusicConfigTests.S16508_`.
+- **[S-16507]** **A cover alone** (nothing else shown, in either style): the picture is the card, edge to edge (the owner's
+  exemption for a picture filling the card), a new card a square of 160; what a lone `musicCover` card becomes ([S-16513]).
+  Tests `MusicConfigTests.S16518_`.
 - **[S-16509]** **The hover lights what opens** (WR-13; the audit of 2026-11-22: the hover lit nothing): the face is one
   item, the card edge to edge (`ItemMark`), whose light (the item layer's row fill, over the art and under the texts)
   shows at rest, under the pointer and pressed while a click opens the player ([S-2030]); with nothing to open it is
   clear. A button or the seek bar under the pointer lights alone: the face's light goes back to rest there. The item
   background reaches the light, the item text nothing (`IDrawsItems.DrawsItemText` false). It is no item of a list to the
   layout dump ([S-16514]): the checks measure the face's parts, and the cover is a picture (`PictureMark`). Renders' `--hover` light the
-  face or a button's own hover state (a preview's bar seeks nothing and takes no pointer: the face lights over it). **Full
-  art** (the audit of 2026-12-17: its hover changed a 1-px column at the card's edge, the cover hiding the card's light):
-  the item over the cover's foot lights instead, edge to edge over the scrim, its pressed fill pressed ([S-18721],
-  `MusicFace.LightsFoot`, `PictureView.LightItem`); the card's own light stays at rest. Stacked's item stands on the card's
-  ground and the card lights as before. Tests `ItemKindsHostTests.S6570_S16509_`, `MusicFaceTests.S16509_`.
-- **[S-16510]** **The times never move and are never cut** (WR-15, owner 2026-11-20: "the clock right now changes its
-  layout depending on the time that it shows"; the audit of 2026-11-22: the length had dropped out of the least card and
-  lost the tail of its "2" at rest, and moved under the pointer): the elapsed time and the length each stand in a box of
-  the track length's template (every figure an 8: "8:88", "88:88" past ten minutes or for a stream, "8:88:88" past the
-  hour; `MusicFace.TimeTemplate`) with a slack of 2, held as the item's value ([S-16518], `ItemEnd.Holds`); the elapsed time ticks once a second while a track plays (from the session's
-  anchor, and nothing at rest) and follows the pointer while scrubbing ([S-1465]); a new template (another track) lays
-  the line again, a second never does. Tests `MusicFaceTests.S16510_`.
+  face or a button's own hover state (a preview's bar seeks nothing and takes no pointer: the face lights over it). Tests `ItemKindsHostTests.S6570_S16509_`.
 - **[S-16515]** **Every state in every style, and the element sets as states** (the audit of 2026-11-23: the other
   styles had been drawn in their sample alone, and only the whole set): the checks draw `music` in every state in every
   style (`EVERY_STATE_STYLES` in `scripts/renders.py`), and its Debug states hold the sets the folds and the page make,
@@ -233,6 +161,14 @@ Retired:
 - **[S-15108]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* Every part an atom on the universal spacing.
 - **[S-15109]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* The elapsed time following a scrub through the view's links; the elapsed time
   follows its own scrub ([S-16510], [S-1465]).
+- **[S-16502]**, **[S-17103]**, **[S-16516]**, **[S-19335]** *(Retired 2026-12-16 and 2026-12-17 with the plan of its own, [S-16500].)*
+- **[S-16503]**, **[S-16504]**, **[S-16505]**, **[S-16506]** *(Retired 2026-12-23, WR-172: the four styles Side cover, Stacked, Full art and
+  Strip; two are left, [S-16500], [S-21080].)*
+- **[S-16518]**, **[S-16520]**, **[S-16521]**, **[S-16522]**, **[S-16523]**, **[S-16524]**, **[S-16525]**, **[S-16517]** *(Retired 2026-12-23, WR-171: the row item, the
+  thin row and the picture base; the card's own arrangement is [S-21081], its buttons' place [S-21083].)*
+- **[S-20874]**, **[S-20875]**, **[S-20879]**, **[S-20880]**, **[S-20881]**, **[S-20882]** *(Retired 2026-12-23, WR-170: the forms that scaled the item over
+  the picture; [S-21082], [S-21085], [S-21087], [S-21089].)*
+- **[S-16508]**, **[S-16510]** *(Retired 2026-12-23: the greyed idle face, [S-21089]; the times' template is [S-21088]'s.)*
 
 Needs a manual pass: the widget on a live desktop (a player started, paused, skipped and sought, a stream with nothing to
 seek, art and no art, each style, hide when idle, the hover over the face and over a button), and the owner's folded card.

@@ -14,43 +14,18 @@
               "h": 6
             },
             {
-              "pick": "music",
-              "style": "strip",
-              "x": 0,
-              "y": 13,
-              "w": 40,
-              "h": 3
-            },
-            {
               "pick": "mixer",
               "x": 0,
-              "y": 23,
+              "y": 13,
               "w": 40,
               "h": 15
             },
             {
               "pick": "audioVisualizer",
               "x": 0,
-              "y": 42,
+              "y": 32,
               "w": 40,
               "h": 12
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 25,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "music",
-              "style": "stacked",
-              "x": 0,
-              "y": 0,
-              "w": 25,
-              "h": 31
             }
           ]
         }
@@ -63,16 +38,25 @@
           "widgets": [
             {
               "pick": "music",
-              "style": "fullArt",
+              "style": "cover",
               "x": 0,
               "y": 0,
               "w": 30,
-              "h": 23
-            },
+              "h": 38
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 30,
+      "sections": [
+        {
+          "widgets": [
             {
               "pick": "videoStream",
               "x": 0,
-              "y": 27,
+              "y": 0,
               "w": 30,
               "h": 17
             }

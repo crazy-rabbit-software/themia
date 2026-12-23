@@ -1,40 +1,57 @@
 using System.Globalization;
 using Themia.App.Services;
-using Themia.Core.Model;
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
-using Themia.Sdk;
-using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Music;
 
-/// <summary>[S-16508] What Now playing's texts and times say, pure: the track's, or its face kept with nothing to play (WR-10).</summary>
+/// <summary>[S-21087] [S-21088] What Now playing's card has to say, whatever its size: the track's names and times, or that nothing plays.</summary>
+/// <param name="Track">Whether a track is there; else only the idle words are drawn.</param>
+/// <param name="Covered">Whether the track has a cover picture.</param>
+/// <param name="Timed">Whether the track has a length: a stream without one has no line, no slider and no times.</param>
+/// <param name="ElapsedWidest">The elapsed time with every figure an 8: the room it is given, so a second never moves it (WR-15).</param>
+/// <param name="LeftWidest">The same for the time left.</param>
+public sealed record MusicSays(bool Track, bool Covered, bool Timed, string Title, string Artist, string Album, string Player, string Elapsed, string Left, string ElapsedWidest, string LeftWidest)
+{
+    /// <summary>The idle card's line, its word for a small box and the hint under it.</summary>
+    public string Nothing { get; init; } = string.Empty;
+
+    public string Nobody { get; init; } = string.Empty;
+
+    public string Hint { get; init; } = string.Empty;
+}
+
+/// <summary>[S-21088] Now playing's words, pure.</summary>
 public static class MusicWords
 {
-    /// <summary>[S-16508] A time it does not have, in a time's own shape.</summary>
-    public const string NoTime = "-:--";
+    /// <summary>What the card says of <paramref name="now"/> at <paramref name="position"/>.</summary>
+    public static MusicSays Says(NowPlaying now, TimeSpan position, bool covered) => Says(now, position, covered, Strings.Current);
 
-    /// <summary>
-    /// [S-16508] The title and the line under it: the track's title and its artist and album, whichever of the two shows; with
-    /// no track that nothing plays, in the title's place ([S-20882]), the line under it empty.
-    /// </summary>
-    public static (string Title, string Subtitle) Lines(NowPlaying now, bool artist, bool album)
+    /// <inheritdoc cref="Says(NowPlaying, TimeSpan, bool)"/>
+    public static MusicSays Says(NowPlaying now, TimeSpan position, bool covered, Locale locale)
     {
-        if (now.HasTrack)
+        var length = now.Timeline.Duration;
+        var widest = Widest(length);
+        return new MusicSays(
+            now.HasTrack, covered, now.HasTrack && length > TimeSpan.Zero,
+            now.Title, now.Artist, now.Album, now.Player,
+            MusicRules.Clock(position), Left(position, length, locale), widest, MusicStr.Music_TimeLeft.Format(locale, ("time", widest)))
         {
-            var sub = artist && album ? now.Subtitle : MusicRules.Subtitle(artist ? now.Artist : null, album ? now.Album : null);
-            return (now.Title, sub);
-        }
-
-        return (Nothing(now.State), string.Empty);
+            Nothing = Nothing(now.State, locale),
+            Nobody = MusicStr.Music_NoMusic.Text(locale),
+            Hint = now.State == MusicState.Loading ? string.Empty : MusicStr.Music_StartSong.Text(locale),
+        };
     }
 
-    /// <summary>[S-20882] Nothing playing in a title's room: with a player or without one the same short words; else what it is doing.</summary>
-    public static string Nothing(MusicState state) => MusicRules.StatusMessage(state == MusicState.NoSession ? MusicState.Idle : state);
+    /// <summary>[S-21088] "2:28 left": the length less the position, both in whole seconds as they are said (the two times always add up), never under zero.</summary>
+    public static string Left(TimeSpan position, TimeSpan length, Locale locale)
+        => MusicStr.Music_TimeLeft.Format(locale, ("time", MusicRules.Clock(TimeSpan.FromSeconds(Math.Max(0, Math.Floor(length.TotalSeconds) - Math.Floor(position.TotalSeconds))))));
 
-    /// <summary>[S-16508] The elapsed time and the length: the track's (a stream with no end has no length), or none with no track.</summary>
-    public static (string Elapsed, string Length) Times(NowPlaying now, TimeSpan position)
-        => !now.HasTrack ? (NoTime, NoTime)
-            : (MusicRules.Clock(position), now.Timeline.Duration > TimeSpan.Zero ? MusicRules.Clock(now.Timeline.Duration) : NoTime);
+    /// <summary>[S-21088] The track's length with every figure an 8 (WR-15): no time of the track is wider.</summary>
+    public static string Widest(TimeSpan length) => new([.. MusicRules.Clock(length).Select(c => char.IsDigit(c) ? '8' : c)]);
+
+    /// <summary>[S-21089] Nothing playing, with a player or without one; before the first reading, that it reads.</summary>
+    public static string Nothing(MusicState state, Locale locale) => MusicRules.StatusMessage(state == MusicState.Loading ? state : MusicState.Idle, locale);
 
     /// <summary>
     /// [S-11321] What the cover's picture was read for: the track and the reading of the session's media properties

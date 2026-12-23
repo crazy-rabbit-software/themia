@@ -18,7 +18,7 @@ using Themia.Sdk.Kit;
 namespace Themia.Widget.Music;
 
 /// <summary>
-/// [S-16500] Now playing: what Windows is playing, through Windows' own media session, as one widget in a few styles, every
+/// [S-16500] Now playing: what Windows is playing, through Windows' own media session, as one widget in two styles, every
 /// element of its face shown or hidden on its own. SPEC.md beside this file.
 /// </summary>
 public sealed class MusicModule : IWidgetModule
@@ -38,7 +38,12 @@ public sealed class MusicModule : IWidgetModule
         Label = MusicStr.WidgetsA_Catalog_Music_Label.Local(),
         Description = MusicStr.WidgetsA_Catalog_Music_Description.Local(),
         Glyph = Glyphs.Music,
-        Sizing = c => MusicFace.Card(((MusicConfig)c).Style, PartRules.Shown((MusicConfig)c)),
+        Sizing = c =>
+        {
+            var config = (MusicConfig)c;
+            var (width, height) = MusicLayout.Natural(config.Style, PartRules.Shown(config));
+            return WidgetSizing.Of(width, height);
+        },
 
         // [S-16509] Its face is one item that lights where a click opens the player.
         Traits = WidgetTraits.HasItems,

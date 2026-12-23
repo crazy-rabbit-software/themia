@@ -1,18 +1,20 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Services;
 using Themia.App.Shell;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Bases;
-using Themia.Sdk.Bases.Picture;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Bases.Picture;
-using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Music;
 
@@ -20,61 +22,63 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-16500] Now playing: whatever Windows is playing, from Windows' own media session (one <see cref="NowPlayingFeed"/> for
-/// the whole widget; no account, no token, no per-player integration). [S-16518] [S-16522] It is drawn on the bases and lays
-/// nothing out: the Side cover and the Strip are one item of the item bases (<see cref="MusicFace"/>, drawn by an
-/// <see cref="ItemFace"/>: the row item, the thin row); Stacked, Full art and a cover alone stand on the picture base
-/// (<see cref="PictureView"/>), the cover its picture and the same item under it or over its foot. Event-driven: it redraws
-/// when the session says something changed; the one thing on a clock is the position, a second while a track plays.
-/// [S-16509] The card lights as one item where a click opens the player; a button or the slider under the pointer lights alone.
+/// the whole widget; no account, no token, no per-player integration). [S-21081] A view of its own: <see cref="MusicLayout"/> says
+/// which parts stand in the card's box, where and on which type step, and the view puts them there and decides nothing.
+/// Event-driven: it redraws when the session says something changed; the one thing on a clock is the position, a second while a
+/// track plays. [S-16509] The card lights as one item where a click opens the player; a button or the slider under the pointer
+/// lights alone.
 /// </summary>
-internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetKeys, IWidgetTopEdge, IWidgetCorners, IWidgetSizeAware, IWidgetInset
+internal sealed partial class MusicView : PlacedPanel, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetKeys, IWidgetTopEdge, IWidgetCorners, IWidgetInset, IWidgetGroundAware
 {
-    /// <summary>[S-20055] The item keeps its base's padding; the picture base's picture none.</summary>
-    public ContentInset Inset => _onBase ? ContentInset.Of(MusicFace.Base(_config.Style)) : ContentInset.None;
+    /// <summary>[S-21090] The arrangement keeps its own insets and takes them back itself on a transparent card.</summary>
+    public ContentInset Inset => ContentInset.None;
 
-    /// <summary>
-    /// [S-16522] The picture base's picture runs to the card's edges: it owns its top edge. [S-16518] The item on its base
-    /// stands under the card's top inset as every item does.
-    /// </summary>
-    public bool OwnsTopEdge => !_onBase;
+    /// <summary>[S-21090] The arrangement is given the whole box.</summary>
+    public bool OwnsTopEdge => true;
 
     /// <inheritdoc />
     public CardOpen? Opens => MusicModule.Opens(_feed.Now);
 
+    /// <summary>[S-1465] The seek slider's step on its 0..100: a tenth of a percent, a second of a track of a quarter hour.</summary>
+    private const double SeekStep = 0.1;
+
+    /// <summary>[S-21085] The side a missing cover's note is drawn at 32 from; 16 under it.</summary>
+    private const double LargeNote = 96;
+
     private readonly NowPlayingFeed _feed;
-
-    /// <summary>[S-16518] The Side cover and the Strip: one item on its base.</summary>
-    private readonly ItemFace _itemFace;
-
-    /// <summary>[S-16522] Stacked, Full art and a cover alone: the picture base, the cover its picture.</summary>
-    private readonly PictureView _pictureView;
-
     private readonly OpensLight _opensLight;
 
-    /// <summary>[S-16518] The cover in the item's lead: the placeholder glyph on the control fill, the picture over it.</summary>
-    private readonly Border _leadCover = new();
-    private readonly Image _leadPicture = new() { Stretch = Stretch.UniformToFill, Visibility = Visibility.Collapsed };
-    private readonly FontIcon _leadPlaceholder;
+    /// <summary>[S-21085] The cover: the picture cropped to fill its box, over the music note on the subtle fill for a track without one.</summary>
+    private readonly Border _cover = new();
+    private readonly Image _picture = new() { Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    private readonly FontIcon _missing = Family.Glyph(Glyphs.Music, FamilyShape.Icon, ColourRole.TextTertiary);
 
-    /// <summary>[S-16522] The picture base's placeholder without a cover: the music glyph on the control fill ([S-16508]).</summary>
-    private readonly Border _placeholder = new();
+    /// <summary>[S-21089] The note alone, in a box no word fits.</summary>
+    private readonly FontIcon _note = Family.Glyph(Glyphs.Music, FamilyShape.Icon, ColourRole.TextTertiary);
 
-    /// <summary>[S-16518] Whether the style and the set are drawn on the item bases now (else the picture base).</summary>
-    private bool _onBase;
+    private readonly Dictionary<MusicSlot, TextBlock> _texts = [];
 
-    /// <summary>[S-1465] The seek slider's thumb is held, and where it was dragged to (0..1; null: not moved yet).</summary>
-    private bool _seekHeld;
+    private readonly Button _previous;
+    private readonly Button _next;
+
+    /// <summary>[S-21083] Play or pause in the accent, and as the bare glyph of the least boxes.</summary>
+    private readonly Button _play;
+    private readonly Button _playBare;
+
+    /// <summary>[S-21084] The progress as it is only read: the 4 bar of a session that takes no position, and the 2 line of a small card.</summary>
+    private readonly ChartBar _bar = new();
+    private readonly RunningLineView _line = new();
+
+    /// <summary>[S-1465] [S-21006] The seek slider: a drag seeks when it is let go, a click or a key at once; what the session says never moves a held thumb.</summary>
+    private readonly LevelSlider _slider = new() { Step = SeekStep };
+
+    private readonly TextRuler _ruler = new();
+
+    /// <summary>[S-1465] Where the held thumb of the seek slider was dragged to (0..1; null: not moved yet).</summary>
     private double? _scrub;
 
-    /// <summary>[S-16521] The card's box (the last one's); not measured before the first.</summary>
-    private WidgetArea _area;
-
-    /// <summary>[S-20874] What Stacked and Full art show in that box; null on the item bases and before the first box.</summary>
-    private MusicPlace? _place;
-
-    /// <summary>[S-20875] The first letters of a track without a cover, where the cover is all the card holds.</summary>
-    private readonly TextBlock _letters = Family.Text(FamilyType.BodyStrong, ColourRole.TextSecondary);
-    private readonly FontIcon _glyph;
+    private bool _bare;
+    private CornerRadius _corners;
 
     private Ticker? _ticker;
 
@@ -84,8 +88,6 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
     private IWidgetSurface? _surface;
     private CancellationTokenSource? _artwork;
     private string _artKey = string.Empty;
-    private ImageSource? _art;
-    private MusicActions? _actions;
     private bool _preview;
     private bool _hidden;
 
@@ -96,44 +98,38 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         // [S-1113] Media transport and its timeline keep their order and direction in every language.
         FlowDirection = FlowDirection.LeftToRight;
 
-        // [S-16518] The item on its base: the cover in its lead.
-        _leadPlaceholder = Family.Glyph(Glyphs.Music, FamilyShape.Icon, ColourRole.TextTertiary);
-        _leadPlaceholder.HorizontalAlignment = HorizontalAlignment.Center;
-        _leadPlaceholder.VerticalAlignment = VerticalAlignment.Center;
-        _leadCover.Child = new Grid { Children = { _leadPlaceholder, _leadPicture } };
-        _leadCover.Background = Family.Brush(ColourRole.Control);
-        _leadCover.CornerRadius = Family.Radius;
-        _itemFace = new ItemFace(host);
-        _itemFace.List.Lead = (_, _) => LeadCover();
-        _itemFace.Visibility = Visibility.Collapsed;
-        Children.Add(_itemFace);
+        foreach (var glyph in new[] { _missing, _note })
+        {
+            glyph.HorizontalAlignment = HorizontalAlignment.Center;
+            glyph.VerticalAlignment = VerticalAlignment.Center;
+        }
 
-        // [S-16522] The picture base: the cover cropped to fill (a square in a square), the placeholder without one.
-        _glyph = Family.Glyph(Glyphs.Music, FamilyShape.IconLarge, ColourRole.TextTertiary);
-        _glyph.HorizontalAlignment = HorizontalAlignment.Center;
-        _glyph.VerticalAlignment = VerticalAlignment.Center;
-        _letters.HorizontalAlignment = HorizontalAlignment.Center;
-        _letters.VerticalAlignment = VerticalAlignment.Center;
-        _letters.TextWrapping = TextWrapping.NoWrap;
-        _letters.LineHeight = 0; // the font's own line: the size follows the cover, no step
-        _placeholder.Child = new Grid { Children = { _glyph, _letters } };
-        _placeholder.Background = Family.Brush(ColourRole.Control);
-        _pictureView = new PictureView(host) { Visibility = Visibility.Collapsed };
-        _pictureView.Picture.Fit = PictureFill.Cover;
-        Children.Add(_pictureView);
+        _cover.Child = new Grid { Children = { _missing, _picture } };
+        PictureMark.Mark(_cover);
 
-        _opensLight = new OpensLight(this, () => Opens is not null && _surface?.EditMode != true, Light);
+        // Under whatever stands on it, whichever part is drawn first.
+        Canvas.SetZIndex(_cover, -1);
+
+        _slider.Moved += Seek;
+        _slider.HeldChanged += HoldSeek;
+
+        _previous = Bare(ControlsBlock.IconButton(Glyphs.Previous, MusicStr.WidgetsB_Music_Previous.Text(), () => _feed.Press(MediaTransport.Previous)));
+        _next = Bare(ControlsBlock.IconButton(Glyphs.Next, MusicStr.WidgetsB_Music_Next.Text(), () => _feed.Press(MediaTransport.Next)));
+        _play = ControlsBlock.IconButton(Glyphs.Play, MusicStr.WidgetsB_Music_Play.Text(), () => _feed.Press(MediaTransport.PlayPause), main: true);
+        _playBare = Bare(ControlsBlock.IconButton(Glyphs.Play, MusicStr.WidgetsB_Music_Play.Text(), () => _feed.Press(MediaTransport.PlayPause)));
+        _opensLight = new OpensLight(this, () => Opens is not null && _surface?.EditMode != true);
     }
 
-    /// <summary>
-    /// [S-16509] [S-18721] The light where a click opens the player: Full art's item over the cover's foot (the cover hides the
-    /// card's own light), else the card; the other one is let go.
-    /// </summary>
-    private void Light(ItemState state)
+    /// <summary>[S-21083] A button that is its glyph alone at rest and disabled; its fill comes with the pointer.</summary>
+    private static Button Bare(Button button)
     {
-        var foot = MusicFace.LightsFoot(_config.Style, PartRules.Shown(_config));
-        LinkLook.Opens(this, foot ? ItemState.Rest : state);
-        _pictureView.LightItem(foot ? state : ItemState.Rest);
+        button.BorderThickness = new Thickness(0);
+        foreach (var state in new[] { string.Empty, "Disabled" })
+        {
+            button.Resources["ButtonBackground" + state] = Family.Brush(ColourRole.Clear);
+        }
+
+        return button;
     }
 
     public void Bind(IWidgetSurface surface)
@@ -142,6 +138,9 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         _surface = surface;
         _preview = surface.IsPreview;
         _feed.Preview = surface.IsPreview;
+
+        // A preview's slider looks as the real one and takes no pointer.
+        _slider.IsHitTestVisible = !surface.IsPreview;
     }
 
     public void Attach(Ticker ticker, WidgetConfig config)
@@ -149,167 +148,160 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         _ticker = ticker;
         _feed.Attach(DispatcherQueue);
         _opensLight.Attach();
+
+        // [S-1110] The words follow the app's language. A static event: Detach unsubscribes.
+        Strings.Changed -= OnLanguage;
+        Strings.Changed += OnLanguage;
         ApplyConfig(config);
     }
 
+    private void OnLanguage(Locale locale) => Draw();
+
     public void ApplyConfig(WidgetConfig config)
     {
-        Use(config as MusicConfig ?? new MusicConfig());
+        _config = config as MusicConfig ?? new MusicConfig();
         _feed.Reload();
         Present();
     }
 
-    /// <summary>[S-16518] [S-16522] Draw <paramref name="config"/>: on its item base (the Side cover, the Strip), or the picture base.</summary>
-    private void Use(MusicConfig config)
+    /// <summary>[S-21090] The ground it stands on changed.</summary>
+    public void ApplyGround(WidgetGround ground)
     {
-        _config = config;
-        var shown = PartRules.Shown(config);
-        // [S-20881] Stacked and Full art keep their forms with the cover switched off: the item is then the card.
-        _onBase = config.Style is MusicStyle.Side or MusicStyle.Strip && MusicFace.OnBase(config.Style, shown);
-        _itemFace.Visibility = _onBase ? Visibility.Visible : Visibility.Collapsed;
-        _pictureView.Visibility = _onBase ? Visibility.Collapsed : Visibility.Visible;
-        if (_onBase)
+        var bare = ground == WidgetGround.Transparent;
+        if (bare != _bare)
         {
-            _itemFace.In(new ItemBaseOf(MusicFace.Base(config.Style)));
+            _bare = bare;
+            Draw();
         }
-        else
-        {
-            Place();
-        }
-
-        ShowItem();
-        ShowPicture();
     }
 
-    /// <summary>[S-16518] The card's box: the item stands from its top. [S-16521] [S-20874] Its size says what gives way.</summary>
-    public void ApplySize(WidgetArea area)
+    /// <summary>[S-11883] A cover that reaches the card's edges takes its corners there.</summary>
+    public void ApplyCorners(CornerRadius corners)
     {
-        _itemFace.Size(area);
-        if (area.Width.Equals(_area.Width) && area.Height.Equals(_area.Height))
-        {
-            return;
-        }
-
-        _area = area;
-        if (!_onBase)
-        {
-            Place();
-            ShowPicture();
-        }
-
-        ShowItem();
+        _corners = corners;
+        Draw();
     }
 
-    /// <summary>[S-20874] Give the picture base the form the card's box holds.</summary>
-    private void Place()
-    {
-        var shown = PartRules.Shown(_config);
-        _place = _area.IsMeasured ? MusicForms.Fit(_config.Style, shown, _area.Width, _area.Height) : null;
-        _pictureView.Use(_place?.Spec ?? MusicFace.Picture(_config.Style, shown));
-    }
+    private void Draw() => Again();
 
-    /// <summary>[S-16518] The lead's picture: the one cover element, taken from a lead the list made before.</summary>
-    private FrameworkElement LeadCover()
-    {
-        if (_leadCover.Parent is Panel panel)
-        {
-            panel.Children.Remove(_leadCover);
-        }
-
-        return _leadCover;
-    }
-
-    /// <summary>[S-16518] [S-16522] The track as the bases' item, the held thumb's time while scrubbing ([S-1465]).</summary>
-    private void ShowItem()
+    /// <summary>[S-21081] The track, the time and the box in hand put where the arrangement says; a part it leaves out is not drawn.</summary>
+    protected override void Lay(double width, double height)
     {
         var now = _feed.Now;
-        var all = PartRules.Shown(_config);
-        var shown = _onBase ? MusicFace.Fit(_config.Style, all, _area.IsMeasured ? _area.Width : double.NaN) : _place?.Parts ?? all;
         var position = _scrub is { } at ? MusicRules.SeekTarget(at, now.Timeline.Duration) : _feed.Position();
-        var item = MusicFace.Item(_config.Style, shown, now, position, now.CanSeek && !_preview, _actions ??= new MusicActions(
-            () => _feed.Press(MediaTransport.Previous),
-            () => _feed.Press(MediaTransport.PlayPause),
-            () => _feed.Press(MediaTransport.Next),
-            Seek,
-            HoldSeek));
-        ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
-        var draw = new ItemDraw([], _onBase ? MusicFace.Shape(_config.Style, shown) : _pictureView.Spec.Shape) { Held = MusicFace.Held(MusicFace.TimeTemplate(now.Timeline.Duration), shown), HoldsLine = true };
-        if (_onBase)
-        {
-            _itemFace.Show(item, draw);
-        }
-        else
-        {
-            _pictureView.ShowItem(_pictureView.Spec.Item is null ? null : item, draw);
-        }
-    }
-
-    /// <summary>[S-16522] The picture base's picture: the cover, or the placeholder without one.</summary>
-    private void ShowPicture()
-    {
-        if (_onBase)
-        {
-            return;
-        }
-
-        // [S-20881] A cover switched off is never drawn, whatever picture the track brought.
-        if (_art is { } art && PartRules.Shows(_config, MusicPart.Cover))
-        {
-            _pictureView.Picture.Hold(null);
-            _pictureView.Picture.Source = art;
-        }
-        else
-        {
-            _pictureView.Picture.Source = null;
-            _pictureView.Picture.Hold(_placeholder);
-            Placeholder();
-        }
-    }
-
-    /// <summary>
-    /// [S-20875] The placeholder as large as its box asks: the music glyph; for a track where nothing but the cover is drawn, its
-    /// title's first letters, so even the least card says what plays.
-    /// </summary>
-    private void Placeholder()
-    {
-        if (!_area.IsMeasured)
-        {
-            return;
-        }
-
-        var lay = PictureLayout.Lay(_pictureView.Spec, _area.Width, _area.Height);
-        var box = lay.Picture;
-        var clear = _pictureView.Spec.At == PictureItemAt.Over && lay.Item is { } foot ? box.Height - foot.Height : box.Height;
+        var says = MusicWords.Says(now, position, _picture.Source is not null);
         var shown = PartRules.Shown(_config);
+        var lay = _bare ? MusicLayout.FitBare(_config.Style, shown, says, width, height, _ruler.Wide)
+            : MusicLayout.Fit(_config.Style, shown, says, width, height, _ruler.Wide);
+        ShowProgress(MusicRules.Progress(position, now.Timeline.Duration), now.CanSeek);
+        foreach (var spot in lay.Spots)
+        {
+            var part = Part(spot, now, width, height);
 
-        // [S-20881] No cover, so no ground of one: the letters or the glyph stand on the card's.
-        _placeholder.Background = shown.Contains(MusicPart.Cover) ? Family.Brush(ColourRole.Control) : null;
-        var named = shown.Contains(MusicPart.Title) || shown.Contains(MusicPart.Cover);
-        var letters = _feed.Now.HasTrack && named && _pictureView.Spec.Item is null ? MusicForms.Letters(_feed.Now.Title) : string.Empty;
-        _letters.Text = letters;
-        _letters.FontSize = MusicForms.LettersSize(letters, box.Width, box.Height);
-        _glyph.FontSize = _glyph.Width = _glyph.Height = MusicForms.GlyphSize(box.Width, clear);
-        var lift = MusicForms.GlyphLift(box.Height, clear, _glyph.Height);
-        _glyph.Margin = new Thickness(0, 0, 0, lift + lift); // centred: a margin moves it by half
-        _glyph.Visibility = letters.Length > 0 ? Visibility.Collapsed : Visibility.Visible;
+            // The slider's thumb is a hair taller than its band: it stands on the band's middle.
+            var tall = part is LevelSlider ? Math.Max(spot.Height, LevelSlider.Band) : spot.Height;
+            Put(part, new GraphBox(spot.X, spot.Y + ((spot.Height - tall) / 2), spot.Width, tall));
+        }
+
+        var tip = now.HasTrack ? $"{now.Title}\n{now.Subtitle}".Trim() : MusicRules.StatusMessage(now.State);
+        ToolTipService.SetToolTip(this, tip.Length > 0 ? tip : null);
     }
 
-    /// <summary>[S-16518] The base a style draws its item on, as the item face reads it (no tile: no tile value).</summary>
-    private sealed class ItemBaseOf(Themia.Sdk.Bases.ItemBase on) : Themia.Sdk.Bases.IItemBase
+    /// <summary>The element a spot is drawn by, dressed for it.</summary>
+    private FrameworkElement Part(MusicSpot spot, NowPlaying now, double width, double height)
     {
-        public Themia.Sdk.Bases.ItemBase Base { get; set; } = on;
+        switch (spot.Slot)
+        {
+            case MusicSlot.Cover:
+                _missing.FontSize = _missing.Width = _missing.Height = Math.Min(spot.Width, spot.Height) >= LargeNote ? FamilyShape.IconLarge : FamilyShape.Icon;
+                _cover.Background = _picture.Source is null ? Family.Brush(ColourRole.Subtle) : null;
+                _cover.CornerRadius = spot.Edge ? EdgeCorners(spot, width, height) : Family.Radius;
+                return _cover;
+            case MusicSlot.Note:
+                return _note;
+            case MusicSlot.Slider:
+                return now.CanSeek ? _slider : _bar;
+            case MusicSlot.Line:
+                return _line;
+            case MusicSlot.Previous:
+                return Dressed(_previous, spot, Glyphs.Previous, MusicStr.WidgetsB_Music_Previous.Text(), now.CanPrevious);
+            case MusicSlot.Next:
+                return Dressed(_next, spot, Glyphs.Next, MusicStr.WidgetsB_Music_Next.Text(), now.CanNext);
+            case MusicSlot.PlayPause:
+                var playing = now.State == MusicState.Playing;
+                return Dressed(spot.Bare ? _playBare : _play, spot, playing ? Glyphs.Pause : Glyphs.Play, (playing ? MusicStr.WidgetsB_Music_Pause : MusicStr.WidgetsB_Music_Play).Text(), now.CanPlayPause);
+            default:
+                return Words(spot);
+        }
+    }
 
-        public ReadoutText? TileWidest(Themia.Core.Localization.Locale locale) => null;
+    private static Button Dressed(Button button, MusicSpot spot, string glyph, string name, bool enabled)
+    {
+        ControlsBlock.Reglyph(button, glyph, name);
+        if (AutomationProperties.GetName(button) != name)
+        {
+            // [S-1110] The same glyph in another language.
+            ToolTipService.SetToolTip(button, name);
+            AutomationProperties.SetName(button, name);
+        }
+
+        (button.Width, button.Height) = (spot.Width, spot.Height);
+        button.IsEnabled = enabled;
+        return button;
+    }
+
+    private TextBlock Words(MusicSpot spot)
+    {
+        if (!_texts.TryGetValue(spot.Slot, out var text))
+        {
+            text = Family.Text(spot.Step!.Value);
+            if (spot.Slot is not (MusicSlot.Title or MusicSlot.Album or MusicSlot.Player or MusicSlot.Say or MusicSlot.Hint))
+            {
+                Family.Figures(text);
+            }
+
+            _texts[spot.Slot] = text;
+        }
+
+        Family.Step(text, spot.Step!.Value);
+        text.Text = spot.Text;
+        text.Foreground = Family.Brush(spot.Role);
+        text.TextWrapping = spot.Lines > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
+        text.MaxLines = spot.Lines;
+        text.TextAlignment = spot.Align switch
+        {
+            MusicAlign.Centre => TextAlignment.Center,
+            MusicAlign.End => TextAlignment.Right,
+            _ => TextAlignment.Left,
+        };
+        return text;
+    }
+
+    /// <summary>[S-11883] The card's corners where the cover stands on them, square where it ends inside the card.</summary>
+    private CornerRadius EdgeCorners(MusicSpot spot, double width, double height)
+    {
+        var (right, foot) = (spot.Right >= width - 0.5, spot.Bottom >= height - 0.5);
+        return new CornerRadius(_corners.TopLeft, right ? _corners.TopRight : 0, right && foot ? _corners.BottomRight : 0, foot ? _corners.BottomLeft : 0);
+    }
+
+    private void ShowProgress(double done, bool seeks)
+    {
+        _bar.Show(done);
+        _line.Show(done);
+        if (seeks)
+        {
+            _slider.Show(done * 100, name: MusicStr.Music_Element_Bar.Text());
+        }
     }
 
     /// <summary>[S-1465] The seek slider moved (0..100): dragged, the time follows it and it seeks when let go; a click or a key seeks now.</summary>
     private void Seek(double percent)
     {
         var fraction = Math.Clamp(percent / 100, 0, 1);
-        if (_seekHeld)
+        if (_slider.Held)
         {
             _scrub = fraction;
-            ShowItem();
+            Draw();
             return;
         }
 
@@ -321,23 +313,18 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
     {
         if (held)
         {
-            _seekHeld = true;
             _scrub = null;
             return;
         }
 
-        _seekHeld = false;
         if (_scrub is { } at)
         {
             _scrub = null;
             _feed.Seek(MusicRules.SeekTarget(at, _feed.Now.Timeline.Duration));
         }
 
-        ShowItem();
+        Draw();
     }
-
-    /// <summary>[S-11883] The picture and its scrim reach the card's edges: they take its corners.</summary>
-    public void ApplyCorners(CornerRadius corners) => _pictureView.Corners(corners);
 
     /// <summary>Put the snapshot in hand on screen and hide or show the card.</summary>
     private void Present()
@@ -352,19 +339,19 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
             _surface?.SetHidden(hide);
         }
 
-        ShowItem();
+        Draw();
         Artwork(now);
         // A render's sample stands still (its clock frozen with its feed): the picture settles.
-        Resubscribe(now.State == MusicState.Playing && !_hidden && !_feed.Frozen && (PartRules.Shows(_config, MusicPart.Elapsed) || PartRules.Shows(_config, MusicPart.Bar)));
+        Resubscribe(now.State == MusicState.Playing && !_hidden && !_feed.Frozen && (PartRules.Shows(_config, MusicPart.Elapsed) || PartRules.Shows(_config, MusicPart.Bar) || PartRules.Shows(_config, MusicPart.Length)));
     }
 
     /// <summary>The second's tick only while a track plays and a time or the bar shows; nothing otherwise.</summary>
-    private void Resubscribe(bool wanted) => _ = _tick.Set(_ticker, wanted ? TimeSpan.FromSeconds(1) : TimeSpan.Zero, ShowItem);
+    private void Resubscribe(bool wanted) => _ = _tick.Set(_ticker, wanted ? TimeSpan.FromSeconds(1) : TimeSpan.Zero, Draw);
 
     /// <summary>[S-11321] The cover's picture: read once per track and per reading of its media properties, where a cover shows.</summary>
     private void Artwork(NowPlaying now)
     {
-        var cover = PartRules.Shows(_config, MusicPart.Cover) && (_config.Style == MusicStyle.Side || !_onBase);
+        var cover = PartRules.Shows(_config, MusicPart.Cover);
         if (!cover || !now.HasTrack)
         {
             _artwork?.Cancel();
@@ -411,15 +398,15 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
     }
 
-    /// <summary>The picture, or the placeholder (the music glyph on the control fill) without one.</summary>
+    /// <summary>The picture, or the placeholder (the music note on the subtle fill) without one.</summary>
     private void ShowArt(ImageSource? image, string key)
     {
-        _art = image;
-        _leadPicture.Source = image;
-        _leadPicture.Visibility = image is null ? Visibility.Collapsed : Visibility.Visible;
-        _leadPlaceholder.Visibility = image is null ? Visibility.Visible : Visibility.Collapsed;
         _artKey = key;
-        ShowPicture();
+        if (!ReferenceEquals(_picture.Source, image))
+        {
+            _picture.Source = image;
+            Draw();
+        }
     }
 
     /// <summary>[S-1468] Only a tile with a track takes the keyboard on a click.</summary>
@@ -464,9 +451,8 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         _artwork?.Cancel();
         _artwork = null;
         _feed.Dispose();
-        _art = null;
-        _pictureView.Picture.Source = null;
-        _leadPicture.Source = null;
+        _picture.Source = null;
+        Strings.Changed -= OnLanguage;
         _artKey = string.Empty;
         _opensLight.Detach();
     }

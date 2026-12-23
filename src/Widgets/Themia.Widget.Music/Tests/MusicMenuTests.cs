@@ -30,13 +30,6 @@ public sealed class MusicMenuTests
     }
 
     [Fact]
-    public void S16506_the_strips_page_offers_no_cover()
-    {
-        var lines = Build(new MusicConfig { Style = MusicStyle.Strip });
-        Assert.DoesNotContain(MusicStr.Music_Element_Cover.Text(), lines.StyleLines.SelectMany(l => l.Children!).Select(l => l.Text));
-    }
-
-    [Fact]
     public void S16501_a_part_toggled_off_is_hidden_and_saved_and_the_last_one_stays()
     {
         var config = new MusicConfig();
