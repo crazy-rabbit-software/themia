@@ -25,17 +25,53 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// (<see cref="GaugeForms.Fit"/>). A widget hands it its <see cref="GaugeSpec"/> once
 /// (<see cref="Use"/>) and a <see cref="GaugeFill"/> a reading (<see cref="Show"/>); it lays nothing out of its own.
 /// </summary>
-public sealed partial class GaugeView : Grid
+public sealed partial class GaugeView : Grid, IStatusRoom
 {
     private readonly Face _face = new();
     private ItemGraphView? _behind;
+
+    // The status's width over the card's corner; 0: none shown.
+    private double _status;
 
     public GaugeView()
     {
         // The card's whole box: the card (or its view) gives a top inset, which the form's own insets replace.
         Margin = ListEdge.Margin;
         Children.Add(_face);
-        _face.Formed += ShowBehind;
+        _face.Fitted += () =>
+        {
+            ShowBehind();
+            ShowStatus();
+        };
+        Loaded += (_, _) => KitStatus.Ask(this);
+
+        // Hidden for another face (its row, a message), it leaves the mark as that one has it.
+        RegisterPropertyChangedCallback(VisibilityProperty, (_, _) =>
+        {
+            if (Visibility == Visibility.Visible)
+            {
+                ShowStatus();
+            }
+            else
+            {
+                KitStatus.Holds(this, true);
+            }
+        });
+    }
+
+    /// <summary>[S-20729] The status's room, 8 of it before the mark; the gauge gives way for none, so the mark is drawn where it stands clear of it.</summary>
+    public void StatusRoom(double width)
+    {
+        _status = double.IsFinite(width) ? Math.Max(0, width - FamilySpace.S2) : 0;
+        ShowStatus();
+    }
+
+    private void ShowStatus()
+    {
+        if (Visibility == Visibility.Visible)
+        {
+            KitStatus.Holds(this, _status <= 0 || _face.Clears(_status));
+        }
     }
 
     /// <summary>[S-6583] Where the face stands across a card wider than it: centred, or at the alignment its kind draws.</summary>
@@ -110,12 +146,12 @@ public sealed partial class GaugeView : Grid
         ShowBehind();
     }
 
-    /// <summary>[S-18910] The graph stands behind an arc or an upright bar; behind a flat strip its line would lie on the bar's track, behind a value alone on the value.</summary>
+    /// <summary>[S-18910] The graph stands behind an arc or an upright bar; its strength is the form's (<see cref="GaugeForms.Behind"/>).</summary>
     private void ShowBehind()
     {
         if (_behind is not null)
         {
-            _behind.Opacity = _face.Form is GaugeForm.Strip or GaugeForm.Alone ? 0 : 1;
+            _behind.Opacity = GaugeForms.Behind(_face.Form);
         }
     }
 
@@ -173,10 +209,27 @@ public sealed partial class GaugeView : Grid
             }
         }
 
-        /// <summary>Raised when the form changed.</summary>
-        public event Action? Formed;
+        /// <summary>Raised when the face was fitted anew.</summary>
+        public event Action? Fitted;
 
         public GaugeForm Form => _fit?.Form ?? GaugeForm.Arc;
+
+        /// <summary>[S-20729] Whether a status <paramref name="wide"/> stands clear of the parts in the card's top end corner (<see cref="KitStatus"/>'s place).</summary>
+        public bool Clears(double wide)
+        {
+            if (_fit is not { } fit)
+            {
+                return true;
+            }
+
+            var (dx, dy) = Out();
+            var mark = new DipRect(_fitted.Width - FamilySpace.Inset - wide, FamilySpace.Inset + FamilySpace.S1, wide, KitStatus.Side);
+            return mark.X >= 0 && mark.Bottom <= _fitted.Height
+                && GaugeForms.Clears(fit, new DipRect(mark.X + dx, mark.Y + dy, mark.Width, mark.Height), Over(_fitted.Width), Over(_fitted.Height));
+        }
+
+        /// <summary>[S-20056] How far a bare card's insets stand outside it at each end: its form was laid out over its edges.</summary>
+        private (double X, double Y) Out() => ((Over(_fitted.Width) - _fitted.Width) / 2, (Over(_fitted.Height) - _fitted.Height) / 2);
 
         /// <summary>The scale the face is drawn at: its value's.</summary>
         private double Zoom => (_fit?.Text ?? FamilyType.Big28.FontSize) / FamilyType.Big28.FontSize;
@@ -263,14 +316,10 @@ public sealed partial class GaugeView : Grid
             var name = Named();
             if (_fit is null || !Hold || _fitted != availableSize)
             {
-                var form = _fit?.Form;
                 _fitted = availableSize;
                 _parts = new GaugeParts(spec, name, _fill.Value) { Marked = _fill.Mark is { Length: > 0 }, Half = GaugeForms.Halved(_fill.Title), Own = _fill.Own };
                 _fit = GaugeForms.Fit(_parts, Over(availableSize.Width), Over(availableSize.Height), Align);
-                if (form != _fit.Value.Form)
-                {
-                    Formed?.Invoke();
-                }
+                Fitted?.Invoke();
             }
 
             var fit = _fit.Value;
@@ -288,7 +337,7 @@ public sealed partial class GaugeView : Grid
         }
 
         /// <summary>[S-20056] The length the form is picked for: a bare card's grown by the inset, which so falls on its edges.</summary>
-        private double Over(double length) => Bare ? length + (2 * FamilySpace.CentredInsetAt(length)) : length;
+        private double Over(double length) => Bare ? GaugeForms.Over(length) : length;
 
         /// <summary>The value's whole line round its type.</summary>
         private static DipRect Line(DipRect value)
@@ -443,9 +492,7 @@ public sealed partial class GaugeView : Grid
             _scale.ScaleX = _scale.ScaleY = Zoom;
             _pressed.ScaleX = _pressed.ScaleY = Math.Max(0.01, fit.Square / ItemControls.Square / Zoom);
 
-            // [S-20056] A bare card's form was laid out over its edges: its insets stand outside the card.
-            var dx = (Over(_fitted.Width) - _fitted.Width) / 2;
-            var dy = (Over(_fitted.Height) - _fitted.Height) / 2;
+            var (dx, dy) = Out();
             void At(UIElement? part, DipRect box, double scale)
             {
                 if (part is { Visibility: Visibility.Visible })

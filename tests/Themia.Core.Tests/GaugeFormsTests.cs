@@ -4,12 +4,13 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-20720]..[S-20728] The forms of the gauge, from the least size to the largest and at every shape.</summary>
+/// <summary>[S-20720]..[S-20729] The forms of the gauge, from the least size to the largest and at every shape.</summary>
 public sealed class GaugeFormsTests
 {
     private static readonly GaugeParts Cpu = Parts(new(new ReadoutText("100", "%"), Title: true), 26, "31");
@@ -332,6 +333,83 @@ public sealed class GaugeFormsTests
     [InlineData("--", "--")]
     [InlineData(null, "")]
     public void S20724_a_figure_alone_is_the_first_of_a_span(string? value, string figure) => Assert.Equal(figure, GaugeForms.Figure(value));
+
+    [Theory]
+    [InlineData(GaugeForm.Arc, true)]
+    [InlineData(GaugeForm.Beside, true)]
+    [InlineData(GaugeForm.Column, true)]
+    [InlineData(GaugeForm.Upright, true)]
+    [InlineData(GaugeForm.Strip, false)]
+    [InlineData(GaugeForm.Alone, false)]
+    public void S18910_the_graph_behind_the_gauge_is_never_drawn_stronger_than_behind_any_item(GaugeForm form, bool drawn)
+        => Assert.Equal(drawn ? ItemGraphs.BehindStrength : 0, GaugeForms.Behind(form));
+
+    [Fact]
+    public void S20056_a_transparent_cards_gauge_stands_on_the_cards_edges_at_every_size()
+    {
+        foreach (var length in Every())
+        {
+            var over = GaugeForms.Over(length);
+            Assert.Equal(length, over - (2 * FamilySpace.CentredInsetAt(over)), 6);
+        }
+    }
+
+    /// <summary>The status mark as it stands on a card: 16 square, 12 in from the end, 16 under the top.</summary>
+    private static DipRect Mark(double width) => new(width - FamilySpace.Inset - FamilyShape.Icon, FamilySpace.Inset + FamilySpace.S1, FamilyShape.Icon, FamilyShape.Icon);
+
+    private static bool Marked(GaugeParts parts, double width, double height) => GaugeForms.Clears(GaugeForms.Fit(parts, width, height), Mark(width), width, height);
+
+    [Theory]
+    [InlineData("airQuality")]
+    [InlineData("airIndex")]
+    [InlineData("cpu")]
+    public void S20729_the_status_mark_is_drawn_only_where_it_has_room_of_its_own(string kind)
+    {
+        var parts = Of(kind);
+        foreach (var (width, height) in new[] { (20, 20), (40, 20), (20, 80), (200, 20), (600, 20), (30, 400), (60, 60), (110, 100) })
+        {
+            Assert.False(Marked(parts, width, height), $"{kind} {width}x{height}");
+        }
+
+        var natural = GaugeLayout.Sizing(parts.Spec).Natural;
+        foreach (var (width, height) in new[] { (natural.Width, natural.Height), (120, 240), (240, 240), (300, 100) })
+        {
+            Assert.True(Marked(parts, width, height), $"{kind} {width}x{height}");
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20729_a_drawn_mark_stands_on_the_card_and_over_no_part(string kind)
+    {
+        var parts = Of(kind);
+        foreach (var width in Sides())
+        {
+            foreach (var height in Sides())
+            {
+                var fit = GaugeForms.Fit(parts, width, height);
+                var mark = Mark(width);
+                if (!GaugeForms.Clears(fit, mark, width, height))
+                {
+                    continue;
+                }
+
+                var at = $"{kind} {width}x{height} {fit.Form}";
+                Assert.True(mark.X >= 0 && mark.Right <= width && mark.Bottom <= height, at);
+                Assert.False(Meets(fit.Controls, mark) || Meets(fit.Name, mark) || (fit.Form != GaugeForm.Arc && Meets(fit.Held > 0 ? fit.Value with { Width = fit.Held } : fit.Value, mark)) || (fit.Bar && Meets(fit.Arc, mark)), at);
+                if (!fit.Bar && fit.Arc.Width > 0)
+                {
+                    // The corner nearest to the ring's centre is outside the ring.
+                    var radius = fit.Arc.Width / 2;
+                    var (x, y) = (fit.Arc.X + radius, fit.Arc.Y + radius);
+                    Assert.True(Math.Pow(Math.Clamp(x, mark.X, mark.Right) - x, 2) + Math.Pow(Math.Clamp(y, mark.Y, mark.Bottom) - y, 2) >= radius * radius, at);
+                }
+            }
+        }
+    }
+
+    private static bool Meets(DipRect part, DipRect mark)
+        => part is { Width: > 0, Height: > 0 } && part.X < mark.Right && mark.X < part.Right && part.Y < mark.Bottom && mark.Y < part.Bottom;
 
     /// <summary>Every DIP of the drag, for the squares and the strips.</summary>
     private static IEnumerable<double> Every() => Enumerable.Range(20, 781).Select(i => (double)i);
