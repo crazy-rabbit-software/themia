@@ -51,7 +51,15 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     };
 
     /// <summary>[S-20167] The head's hairline follows what the note stands on.</summary>
-    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+    public void ApplyGround(WidgetGround ground)
+    {
+        _frame.Ground = ground;
+        _bare = ground == WidgetGround.Transparent;
+        if (_glance is { Visibility: Visibility.Visible })
+        {
+            UpdateBody();
+        }
+    }
 
     /// <summary>[S-20164] The card menu's lines: the head's own.</summary>
     public IReadOnlyList<WidgetAction> ContextActions => _frame.Actions;
@@ -400,22 +408,23 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         {
             _message.Hide();
             _editor.Box.Visibility = Visibility.Collapsed;
-            ShowAlone(false);
+            ShowGlance([]);
             ShowFound();
             return;
         }
 
+        var lines = _form == NoteForm.Glance ? NoteGlance.LinesOf(_editor.Text) : [];
         var sentence = _state switch
         {
             NoteState.Deleted => NotesStr.Notes_NoteGone.Text(),
             NoteState.Unreadable => NotesStr.WidgetsC_Notes_Unreadable.Text(),
             NoteState.Unavailable => NotesStr.WidgetsC_Notes_Unavailable.Text(),
             // [S-20847] The hint an empty note's text field gives, where the card has no room for the field.
-            _ when _form == NoteForm.Alone && NoteSearch.FirstLine(_editor.Text).Length == 0 => NotesStr.Notes_Placeholder.Text(),
+            _ when _form == NoteForm.Glance && lines.Count == 0 => NotesStr.Notes_Placeholder.Text(),
             _ => null,
         };
 
-        ShowAlone(_form == NoteForm.Alone && sentence is null);
+        ShowGlance(sentence is null ? lines : []);
         if (sentence is null)
         {
             _message.Hide();
@@ -494,7 +503,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         var foot = inset + NotesLayout.CutLine(room, _editor.LineBottoms(room));
         if (Math.Abs(box.Padding.Bottom - foot) > 0.01)
         {
-            box.Padding = new Thickness(inset, TextTop, inset, foot);
+            box.Padding = new Thickness(inset, TextTop, TextEnd, foot);
         }
     }
 
@@ -513,6 +522,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _editorFocused = false;
         Flush();
         UpdateKeyboard();
+        StopWriting();
     }
 
     /// <summary>Typing asks for the keyboard: the editor, and the head's boxes.</summary>
@@ -555,8 +565,22 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     /// [S-1362] "Not saved" while the note's last write failed, as the head's problem glyph (its tooltip says it), and nothing
     /// at all otherwise: no word or character count, no "Saved" (user requirement).
     /// </summary>
-    private void UpdateStatus()
-        => _status.Show(_state == NoteState.Ready && _pool?.WriteFailed == true ? [NotesStr.WidgetsC_Notes_NotSaved.Text()] : [], busy: false, false);
+    private void UpdateStatus() => ShowUnsaved(_state == NoteState.Ready && _pool?.WriteFailed == true);
+
+    private void ShowUnsaved(bool unsaved)
+    {
+        var words = unsaved ? NotesStr.WidgetsC_Notes_NotSaved.Text() : string.Empty;
+        var changed = words != _unsaved;
+        _unsaved = words;
+
+        // [S-20854] Where the words are drawn without the text they have the mark in a place of its own.
+        _status.Show(unsaved && _form != NoteForm.Glance ? [words] : [], busy: false, false);
+        if (changed)
+        {
+            PadText();
+            UpdateBody();
+        }
+    }
 
     // -----------------------------------------------------------------------------------------
     // The head

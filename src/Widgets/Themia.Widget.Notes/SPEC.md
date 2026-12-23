@@ -91,8 +91,8 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   as the editor's own padding (12, [S-6703]; 5 under a title bar, [S-20847]), at least a title's line and one more. The widget is
   the one note at every size: there is no note list beside the text, at any size (user decision; the head's picker
   switches notes; its search shows the notes it found while it has words in it, [S-20237]). The note is drawn in the family's
-  steps ([S-6700]): a first-level heading (the note's title) Title, 20 on its 28 line, at every width
-  ([S-11206]); every other line Body,
+  steps ([S-6700]): a first-level heading (the note's title) Title, 20 on its 28 line, smaller where
+  its words need it ([S-20853]); every other line Body,
   14 on 20, lower headings BodyStrong; two weights (a bold span 600); the markdown marks tertiary, a done
   task, code and a quote secondary, everything else primary, given to the RichEdit as the roles' opaque
   colours on the card ([S-6738]). A note it cannot show (deleted, unreadable, no notes on this PC) is a
@@ -105,12 +105,19 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-11206]** Converted to the sizing ([S-2438]): the text in a free range, 160..600 wide and 80..600 high (a new one
   300 × 200), under the head's band ([S-20235]: 160 × 110 at least, 300 × 230 new, `NotesLayout.Sizing`); the text
   wraps and scrolls. What a small card leaves out is [S-20847].
-- **[S-20847]** **A small note** (`NoteForms`, root [S-20840]; the text keeps its type size): the title bar and the text; the text alone where
-  the bar and a first line do not both fit; under 96 across, or with no room for
-  its first line (two of a heading's under 140 across, its mark never alone), that line as one item (`NoteSearch.FirstLine`,
-  its markdown marks left out), an empty note its hint. Under a title bar the text starts 5 below it, where a list's first line
-  stands in its row, not the 12 of a card without one. Under 144 across the
-  title bar's picker and "…" leave before its name ([S-20236] above that). Tests `NoteFormsTests`. Renders `--state sample|long|empty|gone`.
+- **[S-20847]** **A small note** (`NoteForms`, root [S-20840]; the text it is written in keeps its size): the title bar and the text, from 140
+  across and with room under the bar for a heading and two lines; else its words to read ([S-20854]). Where the user has hidden the title bar the text
+  stands alone, from one line of it up. Under a title bar the text starts 5 below it, where a list's first line
+  stands in its row, not the 12 of a card without one. Under 200 across the
+  title bar's picker and "…" leave before its name is cut ([S-20236] above that). Tests `NoteFormsTests`. Renders `--state sample|long|empty|gone|notsaved`.
+- **[S-20853]** **A title that would not hold its words is smaller** (`NoteForms.HeadingSize`): where its mark and first word, or its longest word, do
+  not stand on one line it takes a smaller size, down to the text's. A mark never stands alone and no word is broken.
+- **[S-20854]** **A note too small to write in shows its words** (`NoteGlance`, `NoteGlanceView`): its lines without their markdown marks, headings
+  semibold, done tasks secondary; 14 from three lines of it, else 12, down to 9 for the first line's longest word to stay whole; in a
+  low card one line, the lines after each other; in a narrow tall one that line turned a quarter; in the smallest the first letter.
+  A line with a word too long for the card is cut at its end. The mark of a note not saved ([S-1362]) has its own place beside or under the words,
+  and in a card for one of the two it stands alone. A click in a card of 96 × 52 or more opens the text to write in, until the keys leave it.
+  An empty note keeps its hint.
 - **[S-1365]** A format runs on the note's selection: the selection's bar takes no focus, and a format from either
   menu gives the note the focus back first. Bold, italic, strikethrough, code, bulleted list, checklist and quote are
   Segoe Fluent glyphs checked against the font; heading and numbered list are lettered ("H", "1.", in the text's face,

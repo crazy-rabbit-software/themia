@@ -181,6 +181,27 @@ internal sealed class MarkdownEditor
         }
     }
 
+    /// <summary>[S-20853] How wide the text's lines are, for its headings to hold their words in; 0: not known.</summary>
+    public double Room
+    {
+        set
+        {
+            if (Math.Abs(value - _room) < 0.5)
+            {
+                return;
+            }
+
+            var before = _lines.Where(IsTitle).Select(TitleSize).ToList();
+            _room = value;
+            if (!before.SequenceEqual(_lines.Where(IsTitle).Select(TitleSize)))
+            {
+                Restyle();
+            }
+        }
+    }
+
+    private double _room;
+
     public bool Wrap
     {
         set
@@ -483,11 +504,20 @@ internal sealed class MarkdownEditor
 
     /// <summary>The line a note's line stands on, in DIPs: the title's or the body's, at the note's text size.</summary>
     private double LineOf(NoteLine line)
-        => _fontSize * (IsTitle(line) ? FamilyType.Title.LineHeight : FamilyType.Body.LineHeight) / FamilyType.Body.FontSize;
+        => IsTitle(line) ? TitleSize(line) * FamilyType.Title.LineHeight / FamilyType.Title.FontSize : _fontSize * FamilyType.Body.LineHeight / FamilyType.Body.FontSize;
+
+    /// <summary>[S-20853] A title's size: its step, less where its mark and first word, or its longest word, would not stand on one line.</summary>
+    private double TitleSize(NoteLine line)
+    {
+        var text = line.Source;
+        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var ems = words.Length < 2 ? 0 : Math.Max(HeroFit.Ems(words[0] + " " + words[1]), HeroFit.Ems(NoteGlance.LongestWord(text)));
+        return NoteForms.HeadingSize(_room, ems, _fontSize * FamilyType.Title.FontSize / FamilyType.Body.FontSize, _fontSize);
+    }
 
     private FormatKey KeyFor(NoteLine line, NoteSpan span)
     {
-        var scale = IsTitle(line) ? FamilyType.Title.FontSize / FamilyType.Body.FontSize : 1.0;
+        var size = IsTitle(line) ? TitleSize(line) : _fontSize;
 
         // [S-6700] Two weights: a heading and a bold span are 600, everything else 400.
         var heading = line.Kind is NoteLineKind.Heading1 or NoteLineKind.Heading2 or NoteLineKind.Heading3;
@@ -500,7 +530,7 @@ internal sealed class MarkdownEditor
             : Ink.Primary;
 
         // RichEdit sizes are points; the note's size is DIPs (96 per inch, 72 points per inch).
-        return new FormatKey((float)(_fontSize * scale * 0.75), weight, span.Has(NoteSpanStyle.Italic), span.Has(NoteSpanStyle.Strike), mono, ink);
+        return new FormatKey((float)(size * 0.75), weight, span.Has(NoteSpanStyle.Italic), span.Has(NoteSpanStyle.Strike), mono, ink);
     }
 
     private ITextCharacterFormat Format(FormatKey key)
