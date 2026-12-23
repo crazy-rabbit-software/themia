@@ -51,7 +51,7 @@ internal static partial class EditBarRender
         selection's frame (marks-*-block*, [S-2460]); a flyout following its page as a card opens and closes (-follow-*, [S-2350]);
         each flyout's hit probe and press check said beside its picture [S-2346]. There is no settings window [S-3585]
         --only indents: no picture; every row that opens on every page and every kind's, opened and measured, exit 1 where what it
-        opens is not one step in from its name [S-20642]
+        opens does not start where its name does [S-20642]
         --only: one group of pictures; --case: with --only select, the one selection case of that name (weather-location-picked);
         --raster 100: drawn at 100 % whatever the display's scale [S-2377]
         """,

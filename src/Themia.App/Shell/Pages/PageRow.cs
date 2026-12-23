@@ -44,8 +44,8 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     public bool Inset { get; init; }
 
     /// <summary>
-    /// [S-20120] How far in it stands, given as it is drawn: 0 on the page, one more for each row it is opened under
-    /// (<see cref="SettingsRows.Levels"/>). Everything it draws stands at its level's x, what it opens at the next one's.
+    /// [S-20120] How far in it stands, given as it is drawn: 0 on the page and in what a card there opens, one more for each child
+    /// section it is in (<see cref="SettingsRows.Levels"/>). Everything it draws and what it opens stand at its level's x.
     /// </summary>
     public int Level { get; init; }
 

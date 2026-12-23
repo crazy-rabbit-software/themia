@@ -151,19 +151,19 @@ internal sealed partial class PageView
     }
 
     /// <summary>
-    /// [S-2308] What an opened card holds, one level further in than the row it opened under ([S-20120]);
+    /// [S-2308] What an opened card holds, from where the name of the row it opened under starts ([S-20120]);
     /// <paramref name="inside"/> a card, a picker's body square at its foot (more rows follow).
     /// </summary>
     private FrameworkElement Body(PageRow row, bool inside = false)
     {
-        var level = row.Level + 1;
+        var level = SettingsRows.Opened(row.Level);
         if (row.Kind == SettingsRowKind.Expander)
         {
-            // [S-2303] An expander's rows on its own card, one level in; [S-20037] a row belonging to the one before it (an account's
-            // calendars) one more.
+            // [S-2303] An expander's rows on its own card, their names under its own; [S-20037] a row belonging to the one before it (an account's
+            // calendars) one step further in.
             var rows = new StackPanel();
             var inner = row.Rows ?? [];
-            var levels = SettingsRows.Levels(inner, level, r => r.Inset);
+            var levels = SettingsRows.Levels(inner, row.Level, r => r.Inset);
             for (var i = 0; i < inner.Count; i++)
             {
                 if (inner[i].Kind == SettingsRowKind.Break)

@@ -29,21 +29,20 @@ public sealed class SettingsInputTests
     [Fact]
     public void S20501_a_button_alone_in_an_opened_card_starts_its_words_where_the_rows_names_do()
     {
-        foreach (var level in new[] { 1, 2, 3 })
+        foreach (var level in new[] { 0, 1, 2 })
         {
-            Assert.Equal(Page.WordsAt(level), Page.FootAt(level) + Page.FootPad(level));
+            Assert.Equal(Page.WordsAt(level), Page.FootAt(level) + Page.FootPad);
         }
-
-        Assert.Equal(0, Page.FootAt(0) + Page.FootPad(0));
     }
 
-    /// <summary>[S-20640] [S-20641] What a row opens is one step in from its name, on the page and in a card, dragged or not.</summary>
+    /// <summary>[S-20640] [S-20641] What a row opens starts where its name does, on the page and in a section a step in, dragged or not.</summary>
     [Fact]
-    public void S20640_every_opened_level_is_one_step_in_and_a_handle_moves_no_name()
+    public void S20640_what_a_row_opens_starts_at_its_name_and_a_handle_moves_no_name()
     {
-        foreach (var level in new[] { 0, 1, 2, 3 })
+        foreach (var level in new[] { 0, 1, 2 })
         {
-            Assert.Equal(Page.IndentStep, Page.WordsAt(level + 1) - Page.WordsAt(level));
+            Assert.Equal(Page.WordsAt(level), Page.WordsAt(SettingsRows.Opened(level)));
+            Assert.Equal(Page.IndentStep, Page.WordsAt(SettingsRows.Opened(level, inset: true)) - Page.WordsAt(level));
         }
 
         Assert.True(Page.HandleIn + Page.Handle <= Page.IconAt, "the handle runs into the icon");

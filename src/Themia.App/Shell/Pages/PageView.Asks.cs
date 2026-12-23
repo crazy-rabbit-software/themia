@@ -253,8 +253,8 @@ internal sealed partial class PageView
     }
 
     /// <summary>
-    /// [S-2351] The section as its card's inner level: under the card's hairline on the secondary card fill, its parts one
-    /// level further in than the row that asks ([S-20120]), to 16 from the card's end; square at its foot inside a card.
+    /// [S-2351] The section as its card's inner level: under the card's hairline on the secondary card fill, its parts from
+    /// where the name of the row that asks starts ([S-20120]) to 16 from the card's end; square at its foot inside a card.
     /// </summary>
     private Border AskSection(Asked asked, PageRow row)
     {
@@ -262,7 +262,7 @@ internal sealed partial class PageView
         var part = asked.Question is { } question
             ? AskField.Question(key, question, () => Answer(key, question), () => CloseAsk())
             : AskField.Line(key, asked.Edit!, row.Text, _typed.GetValueOrDefault(key + "#ask"), typed => _typed[key + "#ask"] = typed, typed => Give(key, asked.Edit!, typed), () => CloseAsk());
-        var section = Opened(Within(part, row.Level + 1), inside: row.Inside);
+        var section = Opened(Within(part, SettingsRows.Opened(row.Level)), inside: row.Inside);
         section.Tag = asked.Key + "#ask";
         return section;
     }

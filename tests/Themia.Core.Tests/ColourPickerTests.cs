@@ -40,9 +40,9 @@ public sealed class ColourPickerTests
     }
 
     [Fact]
-    public void S20120_one_and_two_levels_in_six_swatches_still_stand_on_a_line()
+    public void S20120_under_a_name_and_up_to_two_steps_in_six_swatches_still_stand_on_a_line()
     {
-        foreach (var level in new[] { 1, 2 })
+        foreach (var level in new[] { 0, 1, 2 })
         {
             var width = Themia.Sdk.Kit.ShellMetrics.Page.WordsRoom(level);
             var plan = ColourPicker.Lay(width, first: 2, presets: 12, sliders: 2);

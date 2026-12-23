@@ -300,23 +300,23 @@ public static class ShellMetrics
 
         public const double EndInset = 16;
 
-        /// <summary>[S-2349] [S-20120] One level: how much further in what belongs to a row stands than the row (Karpo's <c>IndentStep</c>).</summary>
+        /// <summary>[S-2349] [S-20120] One level: how much further in a child section stands than the row it belongs to (Karpo's <c>IndentStep</c>).</summary>
         public const double IndentStep = 28;
 
         /// <summary>[S-20120] How far in level <paramref name="level"/> stands: one step for each level, the same everywhere.</summary>
         public static double Indent(int level) => Math.Max(0, level) * IndentStep;
 
-        /// <summary>[S-20120] Where the words of a row of <paramref name="level"/> start, and where what a row of the level above opens does.</summary>
+        /// <summary>[S-20120] Where the words of a row of <paramref name="level"/> start, and what such a row opens (<c>SettingsRows.Opened</c>).</summary>
         public static double WordsAt(int level) => NameAt + Indent(level);
 
         /// <summary>
-        /// [S-20501] Inside a button that stands alone, before and after its words: 12 in an opened card, none on a page, where its
-        /// words start at the cards' edge.
+        /// [S-20501] Inside a button that stands alone in an opened card, before and after its words (on a page it has none: its
+        /// words start at the cards' edge).
         /// </summary>
-        public static double FootPad(int level) => level > 0 ? Label : 0;
+        public const double FootPad = Label;
 
-        /// <summary>[S-20501] Where that button starts, so that its words start where the names of its level's rows do (on a page at the cards' edge).</summary>
-        public static double FootAt(int level) => level > 0 ? WordsAt(level) - FootPad(level) : 0;
+        /// <summary>[S-20501] Where that button starts, so that its words start where the names of its level's rows do.</summary>
+        public static double FootAt(int level) => WordsAt(level) - FootPad;
 
         /// <summary>
         /// [S-20500] Where the middle of a slider's thumb stands at stop <paramref name="stop"/> of <paramref name="stops"/>: the thumb
@@ -449,7 +449,7 @@ public static class ShellMetrics
         /// <summary>
         /// [S-2317] A thing put in order's handle at its row's start (Karpo's §551 <c>Handle</c>): 16 wide.
         /// [S-20641] At the card's edge, before the icon: its thing's icon and name stand where
-        /// every row's do, so what the thing opens is one step in from its name as everywhere.
+        /// every row's do, so what the thing opens starts at its name as everywhere.
         /// </summary>
         public const double Handle = 16;
 

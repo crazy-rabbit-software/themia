@@ -21,7 +21,7 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-20642] Every page a render draws is measured as laid out: for each row that stands open, where its name starts in its card
 /// and where the first mark of what it opened does (a radio's circle, a check, a box, a row's words), said beside the picture,
-/// FAILED where that is not one step (<c>ShellMetrics.Page.IndentStep</c>) or an option's name stands out of its column.
+/// FAILED where the two are not one edge ([S-20640]) or an option's name stands out of its column.
 /// </summary>
 internal static partial class EditBarRender
 {
@@ -131,7 +131,7 @@ internal static partial class EditBarRender
             view.Close();
         }
 
-        Console.WriteLine($"indents: {rows} opened rows on {pages.Count} pages, {wrong} not one step in: {(wrong == 0 ? "PASS" : "FAIL")}");
+        Console.WriteLine($"indents: {rows} opened rows on {pages.Count} pages, {wrong} not in line with their name: {(wrong == 0 ? "PASS" : "FAIL")}");
         return wrong == 0;
     }
 
@@ -223,12 +223,12 @@ internal static partial class EditBarRender
 
                 var first = opened.Min();
 
-                // A line stands on a step, one or (a row of the row before it) more; an option of a second column is its column's.
+                // A line stands at the name or (a child section, a row of the row before it) steps further in; an option of a second column is its column's.
                 var odd = Lines(body).Where(l => l is not RadioButton).Select(l => LineAt(l, At)).Where(x => !double.IsNaN(x))
                     .Select(x => x - from).Where(x => Math.Abs(x - (P.IndentStep * Math.Round(x / P.IndentStep))) > IndentSlack).Distinct().ToList();
                 var names = Under<RadioButton>(body).Select(r => (Mark: At(Marks(r).First()), Name: At(Marks(r).First(m => m is TextBlock)))).ToList();
                 var uneven = names.GroupBy(n => Math.Round(n.Mark)).Any(c => c.Max(n => n.Name) - c.Min(n => n.Name) > IndentSlack);
-                var ok = Math.Abs(first - from - P.IndentStep) <= IndentSlack && !uneven && odd.Count == 0;
+                var ok = Math.Abs(first - from) <= IndentSlack && !uneven && odd.Count == 0;
                 var options = names.Count == 0 ? string.Empty
                     : ", option names at " + string.Join(" / ", names.Select(n => Math.Round(n.Name, 1)).Distinct().Order().Select(x => x.ToString(CultureInfo.InvariantCulture)));
                 yield return (string.Create(CultureInfo.InvariantCulture,
