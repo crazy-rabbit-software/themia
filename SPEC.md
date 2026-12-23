@@ -6121,7 +6121,14 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   directions. A card at least twice as wide as tall stands the parts beside each other, any other under each other, whatever the texts: a
   stack says no more than a line does in a card of its height and twice as wide. Tests `RowFormsTests.S20613_`.
 - **[S-20606]** **One set of boxes to review a kind at** (`--sizes matrix`, `SizeFit.CheckedMatrix`): 21 boxes from 20 x 20 to
-  800 x 800, strips, columns, squares and the kind's natural, on one labelled sheet that wraps. Test `RowFormsTests.S20606_`.
+  800 x 800, strips, columns, squares and the kind's natural, on one labelled sheet that wraps (`--sizes wrap,WxH,..`: any boxes on
+  such a sheet). Test `RowFormsTests.S20606_`. The layout dump ([S-12831]) says of each text and glyph its words or code, the size it is
+  drawn at with every scale round it, how much of its letters is hidden and by what, the letters left before its ellipsis
+  (`CutLetters`) and a width it needs and has not. `scripts/size-check.py` judges a kind on that and on the pixels, at the
+  matrix and at boxes between, by [S-20602] and [S-20603]: nothing drawn; letters or glyphs cut, ink on the card's edge, a mark or a text
+  over a text, a sliver of an item; content inside the inset; a text under 9 or a glyph under 12; a text cut to fewer than 5 letters; a card
+  that shows less than a smaller one. It lists the empty share of the large boxes, never as a finding. Tests
+  `CutLettersTests.S20606_`, `scripts/tests/test_size_check.py`.
 - **[S-20840]** **Forms of parts that keep one size** (`OneSize`, for a folder, a fence, a note, a scratchpad): items, lines and tools
   are never scaled, a larger card shows more of them. Such a form states the card it needs, insets included (`OneSize.Need`), and
   `FormFit.Fit` picks among them as among any others ([S-20602]). A title bar needs 96 across (`OneSize.BarLeast`: the insets, the start
@@ -6445,7 +6452,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   edge across, the first from the top; along the axis they repeat only the last item may be cut, by the card's foot
   (its right edge for columns) or its list's viewport, and the first by a list scrolled to bring a later item into
   sight; the band under the last item is the card's, empty room or a cut item, never judged as leftover (the stretch's
-  "nothing left over" rule is gone). `scripts/gap-check.py` leaves the foot band of a card with items to it, as before,
+  "nothing left over" rule is gone). A cut item of which less than a third shows is a finding ([S-14810]). An item that is alone in its
+  card, or over or beside a graph, takes its form from the card ([S-20604]) and is asked none of it. `scripts/gap-check.py` leaves the foot band of a card with items to it, as before,
   and a text in an item over a cut last item has that item under it, not the inset. Tests: the checks' own cases
   (`python scripts/item-check.py --self-test`, `python scripts/gap-check.py --self-test`).
 - **[S-14814]** **The checks draw every style** (owner, 2026-11-21: "the weather forecast widget grid view items do not
@@ -7347,16 +7355,17 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
   stdout (`batch: start <id>`, its render's lines, `batch: done <id> ok|failed`); a job still drawing at the timeout
   ends the process (`batch: timeout <id>`, exit 3), and the caller goes on in a new process from the next job, as it
   does when a job holds the UI thread and the process prints nothing more.
-- **[S-14341]** **One render pass, many judges** (`scripts/renders.py`). The item check, the gap check and the widget
-  audit read the same pictures: each is drawn once a build, through batches of 40 jobs, two processes at a time
-  (`--jobs`; the PC hard-hung under ~16 renders at once) and one sweep at a time on the PC (an OS lock on
-  `~/.themia-renders.lock`: a second sweep waits, saying whose it waits for), and kept in a cache keyed by the build
+- **[S-14341]** **One render pass, many judges** (`scripts/renders.py`). The item check, the gap check, the size check
+  and the widget audit read the same pictures: each is drawn once a build, through batches of 40 jobs, two processes at a time
+  (`--jobs`, at most four) and never more than four render processes on the PC, whoever starts them (it hard-hung under more): each
+  takes one of four slots, OS locks in `~/.themia-render-slots` (`THEMIA_RENDER_SLOTS` names another folder), and waits for a free
+  one. Every render is drawn on the sample machine (`--machine sample`). The pictures are kept in a cache keyed by the build
   (a stamp of its binaries' paths, sizes and times) and the job (kind, state, sizes, theme, flags), under
   `TestResults/renders` (`--cache`), the newest four builds kept: a second check on the same build draws nothing.
   A check links the pictures into its `--out` as before. Without `--exe` a check takes the one Debug build under
   `artifacts/` and refuses to pick among several (other branches' builds land there too).
 - **[S-14342]** **The kinds a check judges.** The kinds and their states are the build's own:
-  `Themia.exe --render catalog <out.json>` writes every kind (`id`, the module `project`, `traits`, `styles` and the
+  `Themia.exe --render catalog <out.json>` writes every kind (`id`, the module `project`, `traits`, `styles`, `resizes`, `naturals` and the
   `states` its renders offer, read from each kind's card on a preview host as a render builds it: the states
   `--render widget … --state <unknown>` lists, for every kind), never a folder name (which missed the 84 kinds the
   family projects declare) or a regex over the sources; a kind the build does not have fails the check, the family
@@ -10722,13 +10731,13 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   WR-13). A render writes its cards' item boxes beside it (`--render widget … --layout-json <out.json>`, Debug,
   `ItemDump`): each card's box and grid pitch, every item (`ItemMark`: a family row, a list's row, a fact row, an add
   row, a month's day cell) as the box it shows in the card, grouped by the panel that lays it, and the ink outside every
-  item. `scripts/item-check.py` judges them for every kind, every state, at its range and at desktop sizes: the items
+  item. `scripts/item-check.py` judges them for every kind, every state, at the size matrix ([S-20606]) and its range: the items
   of a column reach the card's left and right edges (WR-3), touch along the axis they repeat (WR-2), the first stands
   on the card's top edge or right under what stands over it (WR-1, WR-5), all alike and at their fixed size (WR-6,
   [S-14813]: a family row's `o` in the dump), none cut but the last, by the card's foot or its viewport (WR-4; drawn
   cell by cell round the natural too, `--sizes steps`); it writes
   `items.json` and `items.md` and exits 1 on any finding. `scripts/gap-check.py` judges the ink against the card's
-  edges: the band over the first ink and under the last at most the inset (the padding inside an item, WR-3) and the
+  edges: the band over the first ink and under the last at most the inset of that side ([S-20603]; the padding inside an item, WR-3) and the
   4 DIP the measure may be off by, but where the card's items stand on its top edge (their boxes are the item check's);
   beside the ink the same, but where the card's item boxes reach both its edges (a list's short titles leave the right
   band wide inside rows that span the card: the item check judges the boxes; owner, 2026-11-20, "you should choose what
