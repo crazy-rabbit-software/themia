@@ -123,15 +123,27 @@ public sealed class HabitHistoryTests
     }
 
     [Fact]
+    public void S20838_a_narrow_card_shows_the_last_days_in_rows_and_a_habits_own_grid_stands_under_a_readable_name()
+    {
+        var grid = ItemGrid.Default();
+        var column = HabitHeatmap.Plan(120, 400, false, grid)!;
+        Assert.Equal((6, 1, 20), (column.Weeks, column.Lines, column.Bands));
+        Assert.Equal(7, HabitHeatmap.Plan(140, 400, false, grid)!.Lines);
+        Assert.True(HabitHeatmap.Plan(80, 160, true, grid)!.PerHabit);
+        Assert.False(HabitHeatmap.Plan(79, 160, true, grid)!.PerHabit);
+    }
+
+    [Fact]
     public void S20832_a_larger_card_never_shows_fewer_periods()
     {
         var grid = ItemGrid.Default();
         int Periods(double w, double h) => HabitHeatmap.Plan(w, h, false, grid) is { } p ? p.Weeks * p.Lines * p.Bands : 0;
         for (var length = 20; length <= 900; length += 10)
         {
-            foreach (var other in new[] { 20, 60, 140, 300, 800 })
+            foreach (var other in new[] { 20, 60, 120, 140, 300, 800 })
             {
-                Assert.True(Periods(length + 10, other) >= Periods(length, other), $"{length} x {other}");
+                // [S-20838] From seven boxes across a card shows weeks in place of the last days: their columns are weekdays then.
+                Assert.True(length == 130 || Periods(length + 10, other) >= Periods(length, other), $"{length} x {other}");
                 Assert.True(Periods(other, length + 10) >= Periods(other, length), $"{other} x {length}");
             }
         }

@@ -264,6 +264,9 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         // [S-19222] [S-19223] [S-19224] The whole weeks from the card's left edge, touching (WR-3); the rows from the top edge down, each box on a whole pixel.
         var scale = grid.Raster;
         var y = 0.0;
+
+        // [S-20838] The part of a box the width leaves stands half at either side.
+        var x = Math.Max(0, (width - (plan.Weeks * plan.Box)) / 2);
         for (var g = 0; g < grids; g++)
         {
             if (plan.PerHabit)
@@ -285,11 +288,11 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
                 // Each box from its edge on whole device pixels to the next one's, so boxes whose length is not whole pixels
                 // (a cell of 10 DIP at 125 %) still touch.
                 var (column, line) = (i / plan.Lines, i % plan.Lines);
-                var left = ItemSize.OnPixels(column * plan.Box, scale);
+                var left = ItemSize.OnPixels(x + (column * plan.Box), scale);
                 var top = ItemSize.OnPixels(y + (line * plan.Box), scale);
                 Canvas.SetLeft(cell, left);
                 Canvas.SetTop(cell, top);
-                cell.Width = ItemSize.OnPixels((column + 1) * plan.Box, scale) - left;
+                cell.Width = ItemSize.OnPixels(x + ((column + 1) * plan.Box), scale) - left;
                 cell.Height = ItemSize.OnPixels(y + ((line + 1) * plan.Box), scale) - top;
 
                 cell.Visibility = Visibility.Visible;

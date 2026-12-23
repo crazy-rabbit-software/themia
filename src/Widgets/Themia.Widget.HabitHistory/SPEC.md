@@ -62,10 +62,13 @@ Tests: `Tests/HabitHistoryTests.cs` (run by `tests/Themia.Modules.Tests`).
   the next one's, so boxes of a stretched length still touch. Tests `HabitHistoryTests.S19332_`.
 
 - **[S-20832]** **The history at every size** (WR-156, WR-157): its cells keep their size and a card shows as many whole weeks as it
-  holds, three at least; a taller one the weeks before them in more bands of seven rows, 10 apart, the newest band first; a
-  card too low or too narrow for three weeks the last days in rows, today's the last, seven at least; under that how many
-  habits are done ([S-20830]). A grid per habit shows whole blocks only. A larger card never shows fewer periods. Tests
-  `HabitHistoryTests.S20832_`, `S19223_S20832_`.
+  holds, from seven boxes across; a taller one the weeks before them in more bands of seven rows, 10 apart, the newest band
+  first; a card too low or too narrow for them the last days in rows, today's the last, seven at least; under that how many
+  habits are done ([S-20830]). A grid per habit shows whole blocks only. A larger card never shows fewer periods, but where
+  the days in rows turn into weeks. Tests `HabitHistoryTests.S20832_`, `S19223_S20832_`.
+- **[S-20838]** **The history in a narrow card**: under seven boxes across every height is filled with the last days in rows; a habit's
+  own grid stands from 80 wide, about five letters of its name, a narrower card has the list's one grid. The part of a box
+  the width leaves stands half at either side. Test `HabitHistoryTests.S20838_`.
 
 Needs a manual pass: its min, natural and max on the live desktop (showcase views, [S-1810]); a tick in the tracker seen
 in the grid at once, and a tap on a habit's current cell seen in the tracker.
