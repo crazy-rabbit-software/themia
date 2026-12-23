@@ -90,7 +90,10 @@ public sealed record AnswerSheet
     /// <summary>Two quiet captions rather than a figure ("High 13°" over "Low 6°").</summary>
     public bool QuietFigure { get; init; }
 
-    /// <summary>The figure also stands in a block narrower than it needs by the frame's rule (the air at 200 x 100).</summary>
+    /// <summary>
+    /// [S-21181] The figure is half of the reading (the air's index): it stands in every form from a strip on, narrow ones too, before the longer
+    /// words (<see cref="AnswerElse"/> beside it). Its <see cref="TileFoot"/> holds it in a tile and so stays over the graph.
+    /// </summary>
     public bool KeepsFigure { get; init; }
 
     /// <summary>A strip's figure where it is another; <see cref="NoStripFigure"/>: none.</summary>

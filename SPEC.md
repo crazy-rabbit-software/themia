@@ -1697,6 +1697,8 @@ One frame for the cards that answer a question from data over time (the weather,
   Strip (from 160); under 100 wide Stack; under 160 wide Two lines, from 90 high Tile; from 160 wide Row, Block (from 100 high), Panel (from 130).
   The limits grow with the user's text size. Every length is a whole DIP; no piece stands over another; a taller box of a form never says less.
   A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9).
+  A kind whose figure is half of its reading (`KeepsFigure`, the air's index) has it in every form from the Strip on, before the longer words: a box
+  that contains another never loses it. A tile's foot that holds it stays over the graph; a panel without room for a row has it in the block.
 - **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture of 32 before it from 200 wide, the figure over
   its line at its right end from 260. A wording is chosen by its measured width: every one on Title, every one on Strong, the same with the figure gone,
   then the kind's last resort (`AnswerElse`, a line's `Else`) on the same steps. Nothing ends in an ellipsis.
