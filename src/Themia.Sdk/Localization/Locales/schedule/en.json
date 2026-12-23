@@ -1,0 +1,62 @@
+{
+  "$comment": "[S-21864] What every calendar and meeting widget says of the user's time, in one form.",
+  "$englishOnly": [
+    "schedule.allDay",
+    "schedule.birthday",
+    "schedule.calendar",
+    "schedule.days",
+    "schedule.doneAt",
+    "schedule.ended",
+    "schedule.events",
+    "schedule.free",
+    "schedule.freeUntil",
+    "schedule.hours",
+    "schedule.hoursMinutes",
+    "schedule.in",
+    "schedule.join",
+    "schedule.left",
+    "schedule.minutes",
+    "schedule.now",
+    "schedule.nowLeft",
+    "schedule.overlaps",
+    "schedule.overlapsShort",
+    "schedule.toCome",
+    "schedule.tomorrow",
+    "schedule.turns",
+    "schedule.until",
+    "schedule.weeks"
+  ],
+  "schedule.allDay": "all day",
+  "schedule.birthday": "{name}'s birthday",
+  "schedule.calendar": "{name} calendar",
+  "schedule.days": {
+    "one": "{count} day",
+    "other": "{count} days"
+  },
+  "schedule.doneAt": "done at {time}",
+  "schedule.ended": "ended",
+  "schedule.events": {
+    "one": "{count} event",
+    "other": "{count} events"
+  },
+  "schedule.free": "{time} free",
+  "schedule.freeUntil": "free until {time}",
+  "schedule.hours": "{hours} h",
+  "schedule.hoursMinutes": "{hours} h {minutes}",
+  "schedule.in": "in {time}",
+  "schedule.join": "Join",
+  "schedule.left": "{count} left",
+  "schedule.minutes": "{minutes} min",
+  "schedule.now": "now",
+  "schedule.nowLeft": "Now, {time} left",
+  "schedule.overlaps": "Overlaps",
+  "schedule.overlapsShort": "overlaps",
+  "schedule.toCome": "{time} to come",
+  "schedule.tomorrow": "tomorrow",
+  "schedule.turns": "{name} turns {age}",
+  "schedule.until": "until {day}",
+  "schedule.weeks": {
+    "one": "{count} week",
+    "other": "{count} weeks"
+  }
+}
