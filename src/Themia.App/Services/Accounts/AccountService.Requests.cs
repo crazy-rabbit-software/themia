@@ -212,11 +212,21 @@ internal sealed partial class AccountService
         ArgumentNullException.ThrowIfNull(request);
 
         var account = Require(accountId);
+        return Judged(account, await AskAsync(account, request, cancellation).ConfigureAwait(false));
+    }
+
+    /// <summary>One request with the account's proof, and the answer as it came, whatever its status.</summary>
+    private async Task<AccountReply> AskAsync(Account account, RequestTemplate request, CancellationToken cancellation)
+    {
         var (kind, token, sealedToken) = await ProofAsync(account, cancellation).ConfigureAwait(false);
 
-        var reply = await SendRenewingAsync(account, token, sealedToken,
+        return await SendRenewingAsync(account, token, sealedToken,
             proof => AccountHttp.SendAsync(request, kind, r => Authorize(r, account, proof), cancellation, ServerGrant(account)), cancellation).ConfigureAwait(false);
+    }
 
+    /// <summary>The answer when it is one, else its failure in the one vocabulary; a refused proof is the account's problem.</summary>
+    private AccountReply Judged(Account account, AccountReply reply)
+    {
         // A 304 answers the caller's own conditional request: its copy is current. [S-625]
         if (reply.IsSuccess || reply.IsNotModified)
         {
@@ -404,6 +414,20 @@ internal sealed partial class AccountService
                 : throw new AccountException(AccountError.Refused, $"{account.Label} has no DAV address."));
 
         return SendAsync(accountId, DavRequest(method, target, xmlBody, depth), cancellation);
+    }
+
+    /// <summary>
+    /// [S-567] <see cref="DavAsync"/> for an address no server named: "not here" and "not for you" (a 4xx) come
+    /// back as they are and never mark the account, whose password the address it lives at accepts. A
+    /// throttle, a server error or no answer at all is a failure like any other, so what is known of the
+    /// account stays until the next round.
+    /// </summary>
+    public async Task<AccountReply> DavGuessAsync(string accountId, string method, Uri url, string? xmlBody, int depth, CancellationToken cancellation = default)
+    {
+        var account = Require(accountId);
+        var reply = await AskAsync(account, DavRequest(method, url, xmlBody, depth), cancellation).ConfigureAwait(false);
+        var refused = reply.Status is >= 400 and < 500 and not 408 && RateLimitRules.PlainThrottle(reply.Status, reply.Headers, Now) is null;
+        return refused ? reply : Judged(account, reply);
     }
 
     /// <summary>

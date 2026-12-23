@@ -143,6 +143,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Tasks over all accounts shows each task's list name in small type after its title.
 - Japanese mail in the older ISO-2022-JP encoding shows its text instead of signs such as "$B%[%C".
 - A program opened from a desktop icon, a fence, a folder or a shortcut starts in its own folder, as it does from Explorer.
+- iCloud and other CalDAV accounts list all their calendars by name, where only one with a cryptic name was offered.
 
 ### Removed
 

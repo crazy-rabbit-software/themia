@@ -18,11 +18,17 @@ internal static class DavHomes
         ArgumentNullException.ThrowIfNull(accounts);
         ArgumentNullException.ThrowIfNull(collection);
 
-        return await DavDiscovery.ListHomeAsync(collection, DavKind.Calendar, Ask, ct).ConfigureAwait(false);
+        return await DavDiscovery.ListHomeAsync(collection, DavKind.Calendar, Ask, Guess, ct).ConfigureAwait(false);
 
         async Task<DavReply> Ask(Uri url, string body, int depth, CancellationToken token)
         {
             var reply = await accounts.DavAsync(accountId, "PROPFIND", url, body, depth, token).ConfigureAwait(false);
+            return new DavReply(reply.Status, reply.Body, reply.FinalUrl);
+        }
+
+        async Task<DavReply> Guess(Uri url, string body, int depth, CancellationToken token)
+        {
+            var reply = await accounts.DavGuessAsync(accountId, "PROPFIND", url, body, depth, token).ConfigureAwait(false);
             return new DavReply(reply.Status, reply.Body, reply.FinalUrl);
         }
     }
