@@ -39,7 +39,7 @@ public static class ViewOps
         }
 
         copy.Arrange(widgets);
-        copy.Design.MadeOn(source.Design.Grid, source.Design.Area);
+        copy.Design.MadeOn(source.Design.Grid, source.Design.KnownArea);
         copy.Design.Hold(source.Design.Widgets.Select(placed => new WidgetInstance(copies[placed.Widget]) { Rect = placed.Rect }));
 
         state.Views.Insert(index + 1, copy);

@@ -328,7 +328,7 @@ internal sealed partial class AppHost
         var plan = DesktopDisplays.Plan(State, [.. _displays.Select(d => d.Id)], shown, primary, HostDesktopItems.Instance.Items, (DeskCellDip.Width, DeskCellDip.Height));
         if (plan.Changes(State))
         {
-            Log.Info(Scope, $"desktop items on the displays: +{plan.Adds.Count} stand-in(s), -{plan.Removes.Count}, {plan.Moves.Count} moved into the work area");
+            Log.Info(Scope, $"desktop items on the displays: +{plan.Adds.Count} stand-in(s), -{plan.Removes.Count}, {plan.Moves.Count} laid on a free cell");
             Mutate(state => DesktopDisplays.Apply(state, plan, (DeskCellDip.Width, DeskCellDip.Height), (item, rect) => NewItemWidget(kind.Id, item, rect)), undo: null);
         }
 

@@ -16,7 +16,7 @@ internal sealed class StoredArrangement
     /// <summary>[S-20890] The grid the boxes are whole cells of.</summary>
     public StoredGrid? Grid { get; init; }
 
-    /// <summary>[S-20890] How much of <see cref="Grid"/> was visible; null (left out) where all of it was.</summary>
+    /// <summary>[S-20890] How much of <see cref="Grid"/> was visible; null (left out) where that is not known yet ([S-20901]).</summary>
     public StoredGrid? Area { get; init; }
 
     /// <summary>A box for every widget of the view, in drawing order (the first drawn first).</summary>
@@ -51,7 +51,7 @@ internal sealed class StoredArrangement
         return new()
         {
             Grid = new StoredGrid { Columns = made.Grid.Cols, Rows = made.Grid.Rows },
-            Area = made.Area == made.Grid ? null : new StoredGrid { Columns = made.Area.Cols, Rows = made.Area.Rows },
+            Area = made.KnownArea is { } area ? new StoredGrid { Columns = area.Cols, Rows = area.Rows } : null,
             Boxes = boxes,
         };
     }

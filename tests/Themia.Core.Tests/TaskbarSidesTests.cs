@@ -399,7 +399,6 @@ public sealed class TaskbarSidesTests
         var state = Owners();
         var before = state.Views[0].Design.Widgets.Select(w => w.Rect).ToList();
 
-        Assert.False(WorkAreaSettle.Waits(state, OwnersDisplays()));
         Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays()));
 
         // Shown on one display alone, on a bare one, under a top taskbar: the same.
@@ -437,7 +436,6 @@ public sealed class TaskbarSidesTests
         view.Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
         var others = view.Design.Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList();
 
-        Assert.True(WorkAreaSettle.Waits(state, OwnersDisplays()));
         Assert.Equal(1, WorkAreaSettle.Apply(state, OwnersDisplays()));
 
         var r = view.Design.Find("hidden")!.Rect;
@@ -445,7 +443,6 @@ public sealed class TaskbarSidesTests
         Assert.True(r.X < 0, "pulled wholly clear: only the visible minimum is the settle's");
         Assert.Equal((0.06, 0.5), (r.W, r.Y));
         Assert.Equal(others, view.Design.Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList());
-        Assert.False(WorkAreaSettle.Waits(state, OwnersDisplays()));
     }
 
     [Fact]

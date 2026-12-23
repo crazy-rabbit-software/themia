@@ -22,6 +22,12 @@ public sealed class ScaledArrangements
     private readonly Dictionary<(string View, GridSpace Grid), Shown> _held = [];
     private readonly List<Work> _open = [];
 
+    /// <summary>
+    /// [S-19100] [S-20896] The least visible area seen of each view and grid while a display shows it: a taskbar or a dock that hides
+    /// and comes back moves no widget, on a display of the design's own grid as on any.
+    /// </summary>
+    private readonly Dictionary<(string View, GridSpace Grid), GridSpace> _least = [];
+
     private readonly Func<Func<string, string, bool>?>? _fenceShows;
 
     /// <summary>What the displays show; <paramref name="fenceShows"/> gives which items a searched fence shows now ([S-18810]; null: no fence is searched).</summary>
@@ -29,10 +35,7 @@ public sealed class ScaledArrangements
 
     private Func<string, string, bool>? FenceShows => _fenceShows?.Invoke();
 
-    /// <summary>
-    /// One scaled arrangement and what it was scaled for. <paramref name="Target"/>'s area is the least seen while it is held:
-    /// a taskbar or a dock that hides and comes back moves no widget ([S-19100]).
-    /// </summary>
+    /// <summary>One scaled arrangement and what it was scaled for.</summary>
     private sealed record Shown(Arrangement Arrangement, ScaleTarget Target);
 
     /// <summary>A scaled arrangement a change works on, and the boxes it had when it began.</summary>
@@ -50,13 +53,19 @@ public sealed class ScaledArrangements
 
     /// <summary>
     /// [S-20891] What a display of <paramref name="metrics"/> shows of <paramref name="view"/>: its design where the display is of
-    /// the design's grid, else the design scaled to it.
+    /// the design's grid and visible area, else the design scaled to it.
     /// </summary>
     public Arrangement On(ViewState view, ArrangementMetrics metrics)
     {
         ArgumentNullException.ThrowIfNull(view);
         var grid = GridGeometry.GridDims(metrics.Screen);
-        if (grid == view.Design.Grid || !metrics.Screen.IsUsable || !GridBoxes.IsSane(grid))
+        if (!metrics.Screen.IsUsable || !GridBoxes.IsSane(grid))
+        {
+            return view.Design;
+        }
+
+        var target = Target(view, metrics);
+        if (target.Screen == new ScaleScreen(view.Design.Grid, view.Design.Area))
         {
             return view.Design;
         }
@@ -66,14 +75,14 @@ public sealed class ScaledArrangements
             return held.Arrangement;
         }
 
-        var scaled = new Shown(new Arrangement(view), Target(metrics, null));
+        var scaled = new Shown(new Arrangement(view), target);
         ArrangementScaling.Derive(view.Design, scaled.Arrangement, scaled.Target, FenceShows);
         _held[(view.Id, grid)] = scaled;
         return scaled.Arrangement;
     }
 
     /// <summary>
-    /// [S-20895] Work on every view as it is shown, as a change begins: one shown on no display of its design's grid is worked on
+    /// [S-20895] Work on every view as it is shown, as a change begins: one no display shows as its design stands is worked on
     /// as the first display (<paramref name="surfaces"/>: the primary first) that may write geometry shows it, so what the
     /// change lays there (an icon that arrives, a sort, a fence) is laid on a screen the user sees. The rest on the design.
     /// </summary>
@@ -81,9 +90,10 @@ public sealed class ScaledArrangements
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(surfaces);
+        Learn(state, surfaces);
         foreach (var showing in surfaces.Where(s => s.Writable).GroupBy(s => s.ViewId, StringComparer.Ordinal))
         {
-            if (state.FindView(showing.Key) is { } view && ReferenceEquals(view.Arrangement, view.Design) && !showing.Any(s => s.Grid == view.Design.Grid))
+            if (state.FindView(showing.Key) is { } view && ReferenceEquals(view.Arrangement, view.Design) && !showing.Any(s => ReferenceEquals(On(view, Metrics(s)), view.Design)))
             {
                 _ = Edit(state, view, showing.First()); // ignore: the view works on it, which is all that is asked
             }
@@ -98,7 +108,7 @@ public sealed class ScaledArrangements
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(view);
-        var shown = On(view, new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled));
+        var shown = On(view, Metrics(surface));
         if (ReferenceEquals(shown, view.Arrangement))
         {
             return shown;
@@ -110,7 +120,7 @@ public sealed class ScaledArrangements
             _ = WriteBack(state, other); // ignore: what the design shows now is asked again below
             _open.Remove(other);
             ScaleAgain(view);
-            shown = On(view, new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled));
+            shown = On(view, Metrics(surface));
         }
 
         if (IsScaled(shown))
@@ -118,7 +128,7 @@ public sealed class ScaledArrangements
             // As the design and the display stand now: the change may have written the one before it came here, and the display
             // may have settled since it was first shown ([S-854]), its taskbar known only now.
             var had = _held[(view.Id, shown.Grid)];
-            var held = had with { Target = Target(new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled), had.Target) };
+            var held = had with { Target = Target(view, Metrics(surface)) };
             _held[(view.Id, shown.Grid)] = held;
             ArrangementScaling.Derive(view.Design, held.Arrangement, held.Target, FenceShows);
             _open.Add(new Work(held, Boxes(shown)));
@@ -161,36 +171,95 @@ public sealed class ScaledArrangements
     }
 
     /// <summary>
-    /// [S-20891] Every held arrangement scaled again from its view's design as the state is now, in place, on the metrics
-    /// <paramref name="metricsOf"/> gives it (those of a display that shows it). One no display shows any more (null), one of a
-    /// view gone, and one of the grid its design has taken since are dropped. Returns whether a widget of one kept stands elsewhere now.
+    /// [S-20891] Every held arrangement scaled again from its view's design as the state and <paramref name="surfaces"/> are now, in
+    /// place. One no display shows any more, one of a view gone, and one whose display shows the design itself now are
+    /// dropped, and a display that shows its view scaled from now on gets its own. Returns whether a widget stands elsewhere now
+    /// or a display shows another arrangement.
     /// </summary>
-    public bool Refresh(AppState state, Func<Arrangement, ArrangementMetrics?> metricsOf)
+    public bool Refresh(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
         ArgumentNullException.ThrowIfNull(state);
-        ArgumentNullException.ThrowIfNull(metricsOf);
-        var moved = false;
-        foreach (var ((viewId, grid), held) in _held.ToList())
+        ArgumentNullException.ThrowIfNull(surfaces);
+        var showing = surfaces.GroupBy(s => (s.ViewId, s.Grid)).ToDictionary(g => g.Key, g => g.First());
+        foreach (var key in _least.Keys.Where(k => !showing.ContainsKey(k)).ToList())
         {
-            if (state.FindView(viewId) is not { } view || !ReferenceEquals(view, held.Arrangement.View) || view.Design.Grid == grid
-                || metricsOf(held.Arrangement) is not { } metrics || GridGeometry.GridDims(metrics.Screen) != grid)
+            _least.Remove(key);
+        }
+
+        var held = _held.Values.Select(h => h.Arrangement).ToHashSet<Arrangement>(ReferenceEqualityComparer.Instance);
+        var moved = false;
+        foreach (var (key, shown) in _held.ToList())
+        {
+            if (state.FindView(key.View) is not { } view || !ReferenceEquals(view, shown.Arrangement.View) || !showing.TryGetValue(key, out var surface)
+                || !surface.Screen.IsUsable || Target(view, Metrics(surface)) is var target && target.Screen == new ScaleScreen(view.Design.Grid, view.Design.Area))
             {
-                _held.Remove((viewId, grid));
+                _held.Remove(key);
                 continue;
             }
 
-            var now = held with { Target = Target(metrics, held.Target) };
+            var now = shown with { Target = target };
             var stood = Boxes(now.Arrangement);
             ArrangementScaling.Derive(view.Design, now.Arrangement, now.Target, FenceShows);
             moved |= now.Arrangement.Widgets.Any(w => !stood.TryGetValue(w.Widget, out var rect) || rect != w.Rect);
-            _held[(viewId, grid)] = now;
+            _held[key] = now;
         }
 
-        return moved;
+        foreach (var surface in showing.Values)
+        {
+            if (state.FindView(surface.ViewId) is { } view)
+            {
+                _ = On(view, Metrics(surface)); // ignore: made now where it is not held yet
+            }
+        }
+
+        return moved || !held.SetEquals(_held.Values.Select(h => h.Arrangement));
+    }
+
+    /// <summary>
+    /// [S-20901] A design that does not know how much of its grid was visible (a ready-made view, a converted one) learns it from
+    /// the first settled display of its own grid that shows it, once: that fact is stored and no box changes. It is the
+    /// display's visible area; where a widget would be out of reach behind the taskbar there (an icon not whole, any other
+    /// without its visible minimum, [S-6608]), as far as that widget reaches, so the display shows it scaled in.
+    /// </summary>
+    public static void Learn(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
+    {
+        foreach (var (view, surface) in Learners(state, surfaces).ToList())
+        {
+            var (grid, area) = (view.Design.Grid, ScaleScreen.Of(surface.Screen).Area);
+            foreach (var widget in view.Design.Widgets)
+            {
+                var stands = FenceCells.Standing(widget, grid);
+                var box = GridBoxes.Cells(stands, grid).Box;
+                var (_, hiX, _, hiY) = GridGeometry.Reach(surface.Screen, stands.W, stands.H);
+                var icon = widget.Config is IDesktopItemConfig;
+                area = new GridSpace(
+                    icon || stands.X > hiX + Lattice.Epsilon ? Math.Clamp(box.Right, area.Cols, grid.Cols) : area.Cols,
+                    icon || stands.Y > hiY + Lattice.Epsilon ? Math.Clamp(box.Bottom, area.Rows, grid.Rows) : area.Rows);
+            }
+
+            view.Design.MadeOn(grid, area);
+        }
+    }
+
+    /// <summary>[S-20901] Whether <see cref="Learn"/> has something to learn.</summary>
+    public static bool Learns(AppState state, IReadOnlyList<SurfaceMetrics> surfaces) => Learners(state, surfaces).Any();
+
+    private static IEnumerable<(ViewState View, SurfaceMetrics Surface)> Learners(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(surfaces);
+        return surfaces.Where(s => s.Writable).GroupBy(s => (s.ViewId, s.Grid)).Select(g => g.First())
+            .Select(s => (View: state.FindView(s.ViewId), Surface: s))
+            .Where(s => s.View is { Design: { KnownArea: null } design } && design.Grid == s.Surface.Grid)
+            .Select(s => (s.View!, s.Surface));
     }
 
     /// <summary>Forget every one: they are made again as they are asked for.</summary>
-    public void Clear() => _held.Clear();
+    public void Clear()
+    {
+        _held.Clear();
+        _least.Clear();
+    }
 
     /// <summary>Debug: the boxes of every held arrangement no change works on, for <see cref="Moved"/>.</summary>
     public IReadOnlyList<(Arrangement Scaled, FracRect[] Boxes)> Marks()
@@ -209,18 +278,24 @@ public sealed class ScaledArrangements
             .Select(m => $"view '{m.Scaled.View.Name}' on {m.Scaled.Grid.Cols} x {m.Scaled.Grid.Rows}")];
     }
 
-    private static ScaleTarget Target(ArrangementMetrics metrics, ScaleTarget? before)
+    private static ArrangementMetrics Metrics(SurfaceMetrics surface) => new(surface.Screen, surface.DisplayScale, surface.Settled);
+
+    /// <summary>What a display of <paramref name="metrics"/> shows <paramref name="view"/> on: its grid and the least area seen of it.</summary>
+    private ScaleTarget Target(ViewState view, ArrangementMetrics metrics)
     {
         var screen = ScaleScreen.Of(metrics.Screen);
-        if (before is { } had && had.Screen.Grid == screen.Grid)
+        var key = (view.Id, screen.Grid);
+        var own = screen.Grid == view.Design.Grid;
+        if (!metrics.Settled || (own && view.Design.KnownArea is null))
         {
-            // Metrics not settled yet know no work area: what is held stays.
-            var area = metrics.Settled ? new GridSpace(Math.Min(had.Screen.Area.Cols, screen.Area.Cols), Math.Min(had.Screen.Area.Rows, screen.Area.Rows)) : had.Screen.Area;
-            screen = screen with { Area = area };
+            // Metrics not settled yet know no work area, and a design that has not learnt its own is shown as it is.
+            screen = screen with { Area = _least.TryGetValue(key, out var seen) ? seen : own ? view.Design.Area : screen.Grid };
         }
-        else if (!metrics.Settled)
+        else
         {
-            screen = screen with { Area = screen.Grid };
+            var area = _least.TryGetValue(key, out var seen) ? new GridSpace(Math.Min(seen.Cols, screen.Area.Cols), Math.Min(seen.Rows, screen.Area.Rows)) : screen.Area;
+            _least[key] = area;
+            screen = screen with { Area = area };
         }
 
         return new ScaleTarget(screen, double.IsFinite(metrics.Scale) && metrics.Scale > 0 ? metrics.Scale : 1);
@@ -230,7 +305,7 @@ public sealed class ScaledArrangements
     {
         foreach (var (key, shown) in _held.Where(h => ReferenceEquals(h.Value.Arrangement.View, view)).ToList())
         {
-            if (key.Grid == view.Design.Grid)
+            if (shown.Target.Screen == new ScaleScreen(view.Design.Grid, view.Design.Area))
             {
                 _held.Remove(key);
             }

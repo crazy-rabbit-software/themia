@@ -47,11 +47,11 @@ public static class ArrangementScale
     /// <summary>How often an arrangement is laid again to part its icons from what came over them, at the most.</summary>
     private const int MostRounds = 4;
 
-    /// <summary>[S-20891] The box of each of <paramref name="items"/> on <paramref name="to"/>; as they are where the two are one grid.</summary>
+    /// <summary>[S-20891] The box of each of <paramref name="items"/> on <paramref name="to"/>; as they are where the two are one, grid and visible area.</summary>
     public static IReadOnlyList<CellBox> Boxes(IReadOnlyList<ScaleItem> items, ScaleScreen from, ScaleScreen to)
     {
         ArgumentNullException.ThrowIfNull(items);
-        if (from.Grid == to.Grid || items.Count == 0)
+        if (from == to || items.Count == 0)
         {
             return [.. items.Select(i => i.Box)];
         }

@@ -50,9 +50,9 @@ public readonly record struct BoxShape(string Id, FracRect Box);
 /// cells of.
 /// </summary>
 /// <param name="Grid">The grid, compared and put back by an undo: an edit on a finer screen put the arrangement on that one's ([S-20895]).</param>
-/// <param name="Area">How much of the grid was visible: put back with the grid, never a change of its own.</param>
+/// <param name="Area">How much of the grid was visible: put back with the grid, never a change of its own; null while it is not known.</param>
 /// <param name="Boxes">Each widget's box, in drawing order.</param>
-public sealed record ArrangementBoxes(GridSpace Grid, GridSpace Area, IReadOnlyList<BoxShape> Boxes)
+public sealed record ArrangementBoxes(GridSpace Grid, GridSpace? Area, IReadOnlyList<BoxShape> Boxes)
 {
     /// <summary>Whether the two place the same widgets alike, in the same order, on the same grid.</summary>
     public bool SameLayout(ArrangementBoxes other)
@@ -129,7 +129,7 @@ public sealed class LayoutShape
                 boxes[i] = new BoxShape(design.Widgets[i].Id, design.Widgets[i].Rect);
             }
 
-            views.Add(new ViewShape(view.Id, view.Name, view.Icon, widgets, new ArrangementBoxes(design.Grid, design.Area, boxes))
+            views.Add(new ViewShape(view.Id, view.Name, view.Icon, widgets, new ArrangementBoxes(design.Grid, design.KnownArea, boxes))
             {
                 Color = view.Color,
                 DesktopIcons = view.DesktopIcons,
@@ -231,7 +231,8 @@ public sealed class LayoutShape
                 byId.TryAdd(w.Id, widget);
             }
 
-            view.Design.MadeOn(shape.Arrangement.Grid, shape.Arrangement.Area);
+            // [S-20901] What the view has learnt since of the same grid is not forgotten.
+            view.Design.MadeOn(shape.Arrangement.Grid, shape.Arrangement.Area ?? (view.Design.Grid == shape.Arrangement.Grid ? view.Design.KnownArea : null));
             view.Arrange(widgets);
             plans.Add(new PlacementPlan(view, [.. shape.Arrangement.Boxes.Select(b => (byId[b.Id], b.Box))]));
             restored.Add(view);

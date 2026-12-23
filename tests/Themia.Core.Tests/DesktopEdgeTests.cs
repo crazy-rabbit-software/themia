@@ -38,8 +38,8 @@ public sealed class DesktopEdgeTests
     /// <summary>Two displays: "main" shows Home, "side" shows Side.</summary>
     private static AppState TwoDisplays(out ViewState home, out ViewState side)
     {
-        home = ViewState.Create("Home");
-        side = ViewState.Create("Side");
+        home = ViewState.Create("Home", GridGeometry.GridDims(Screen));
+        side = ViewState.Create("Side", GridGeometry.GridDims(Screen));
         var state = new AppState { Views = [home, side], ActiveViewId = home.Id };
         state.MonitorViews["main"] = home.Id;
         state.MonitorViews["side"] = side.Id;
@@ -296,22 +296,19 @@ public sealed class DesktopEdgeTests
     // ---- [S-5562] the work area ----------------------------------------------------------------
 
     [Fact]
-    public void S5562_an_item_the_taskbar_now_covers_moves_to_a_free_cell_inside_the_work_area()
+    public void S5562_a_taskbar_that_now_covers_an_item_stores_nothing()
     {
         var state = TwoDisplays(out var home, out _);
         var low = Item("a.txt", 0, 0.9);
         var other = new WidgetInstance { Id = "clock", Config = new OtherConfig(), Rect = new FracRect(0.5, 0.85, 0.3, 0.15) };
         home.AddRange([low, other]);
 
-        // The taskbar now takes the bottom tenth.
+        // The taskbar now takes the bottom tenth: the display shows the view scaled clear of it ([S-20896]).
         var shrunk = new ScreenMetrics(900, 1100) { Allowed = new FracRect(0, 0, 1, 0.9) };
-        Settle(state, ["main"], new DesktopShownView(home.Design, shrunk));
+        var plan = Settle(state, ["main"], new DesktopShownView(home.Design, shrunk));
 
-        // [S-11887] Laid by the one rule: inside, one cell off the edges ([S-11888]).
-        Assert.True(low.Rect.Bottom <= 0.9 - (1 / 110.0) + 1e-9, $"{low.Rect}");
-        Assert.Equal(1 / 90.0, low.Rect.X, 6);
-
-        // Only item widgets follow the work area ([S-841] for every other widget).
+        Assert.Empty(plan.Moves);
+        Assert.Equal((0, 0.9), (low.Rect.X, low.Rect.Y));
         Assert.Equal(new FracRect(0.5, 0.85, 0.3, 0.15), other.Rect);
     }
 

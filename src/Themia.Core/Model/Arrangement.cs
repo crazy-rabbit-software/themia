@@ -26,9 +26,13 @@ public sealed class Arrangement
 
     /// <summary>
     /// [S-20890] How much of <see cref="Grid"/> was visible where the boxes were laid: its first columns and rows, the rest
-    /// behind a taskbar. What is flush on the visible part's edge is flush on it on every other screen ([S-20892]).
+    /// behind a taskbar. What is flush on the visible part's edge is flush on it on every other screen ([S-20892]). All of it
+    /// while nothing says (<see cref="KnownArea"/>).
     /// </summary>
-    public Geometry.GridSpace Area { get; private set; } = DesignGrid;
+    public Geometry.GridSpace Area => KnownArea ?? Grid;
+
+    /// <summary>[S-20901] <see cref="Area"/> where it is known; null in a ready-made view and one no display of its grid has shown yet, which learns it then (<see cref="ScaledArrangements.Learn"/>).</summary>
+    public Geometry.GridSpace? KnownArea { get; private set; }
 
     /// <summary>[S-20890] The grid of an arrangement nothing names one for: 256 × 144 cells, a 2560 × 1440 screen at 100 %.</summary>
     public static Geometry.GridSpace DesignGrid { get; } = new(256, 144);
@@ -37,8 +41,8 @@ public sealed class Arrangement
     public Themia.Sdk.SizeDip Extent => new(Grid.Cols * Geometry.GridGeometry.CellDip, Grid.Rows * Geometry.GridGeometry.CellDip);
 
     /// <summary>
-    /// [S-20890] The boxes are of <paramref name="grid"/> from here on, <paramref name="area"/> of it visible (all of it where
-    /// none is named; never more than the grid): the caller lays them on it.
+    /// [S-20890] The boxes are of <paramref name="grid"/> from here on, <paramref name="area"/> of it visible (never more than
+    /// the grid; null: not known, <see cref="KnownArea"/>): the caller lays them on it.
     /// </summary>
     internal void MadeOn(Geometry.GridSpace grid, Geometry.GridSpace? area = null)
     {
@@ -47,8 +51,7 @@ public sealed class Arrangement
             throw new ArgumentOutOfRangeException(nameof(grid), grid, "a grid of no or of an absurd size");
         }
 
-        var visible = area ?? grid;
-        (Grid, Area) = (grid, new(Math.Clamp(visible.Cols, 1, grid.Cols), Math.Clamp(visible.Rows, 1, grid.Rows)));
+        (Grid, KnownArea) = (grid, area is { } visible ? new(Math.Clamp(visible.Cols, 1, grid.Cols), Math.Clamp(visible.Rows, 1, grid.Rows)) : null);
     }
 
     private readonly List<WidgetInstance> _widgets = [];

@@ -24,7 +24,7 @@ public readonly record struct DesktopFallbackAdd(Arrangement Layout, DesktopItem
 /// <summary>
 /// [S-5560]..[S-5562] What the displays as they are now change in the item widgets, worked out before
 /// anything is mutated: stand-ins to lay in for a display unplugged, stand-ins to take away for one
-/// back, item widgets to move off a work area that shrank, and the stand-in records once applied.
+/// back, icons that may not stand where they do, and the stand-in records once applied.
 /// </summary>
 public sealed record DesktopDisplayPlan(
     IReadOnlyList<DesktopFallbackAdd> Adds,
@@ -63,11 +63,10 @@ public static class DesktopDisplays
     /// shows are stranded: each listed item placed there and in no shown view gets a stand-in in the
     /// primary display's view at the first free spot of the widget grid ([S-11876]), in the stranded view's own order (down
     /// each column, then the next).</item>
-    /// <item>In every shown view, the icons are settled (<see cref="DesktopGrid.Settle"/>, [S-11887]): an icon
-    /// no longer whole inside its display's work area (the taskbar moved, grew or stopped hiding), not at the
-    /// icon's box, or overlapping an icon before it is laid by the one collision rule round the valid ones, so
-    /// no icon is lost under the taskbar and none overlaps another; a valid layout (a work area that grows)
-    /// moves nothing.</item>
+    /// <item>In every shown view, the icons are settled (<see cref="DesktopGrid.Settle"/>, [S-11887]) on the screen the view
+    /// was made on: an icon not whole inside its visible area, not at the icon's box, or overlapping an icon before it is
+    /// laid by the one collision rule round the valid ones. No display decides it ([S-20896]): a taskbar that moves, grows or
+    /// stops hiding stores nothing, the view is shown scaled clear of it.</item>
     /// </list>
     /// Pure: nothing in <paramref name="state"/> changes.
     /// </summary>
@@ -155,7 +154,7 @@ public static class DesktopDisplays
             }
         }
 
-        // (3) The work area: an item widget the taskbar now covers moves to a free cell inside it.
+        // (3) The icons' own rule: one no arrangement may hold as it stands goes to a free cell.
         var moves = new List<(WidgetInstance, FracRect)>();
         var fitted = new HashSet<Arrangement>(ReferenceEqualityComparer.Instance);
         foreach (var view in shown.Where(s => s.Screen.IsUsable))
@@ -166,14 +165,15 @@ public static class DesktopDisplays
                 continue;
             }
 
-            // [S-11887] The view's icons settled by the one rule: valid ones stay, an icon outside the work area,
-            // of another box or on another icon is laid round them, the widgets and the stand-ins just laid in.
-            var size = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), view.Screen);
+            // [S-11887] The view's icons settled by the one rule: valid ones stay, an icon outside the visible area the view
+            // was made on, of another box or on another icon is laid round them, the widgets and the stand-ins just laid in.
+            var own = ArrangementScreens.Own(view.Layout);
+            var size = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), own);
             // [S-13042] A fence's icons are its own to lay: the settle moves the free ones.
             var icons = DesktopFences.FreeIcons(view.Layout).Where(w => !removes.Contains(w.Id)).ToList();
             var others = view.Layout.Widgets.Where(w => !removes.Contains(w.Id) && w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
             others.AddRange(adds.Where(a => ReferenceEquals(a.Layout, view.Layout)).Select(a => a.Rect));
-            var settled = DesktopGrid.Settle([.. icons.Select(w => w.Rect)], others, size, view.Screen);
+            var settled = DesktopGrid.Settle([.. icons.Select(w => w.Rect)], others, size, own);
             for (var i = 0; i < icons.Count; i++)
             {
                 // No room inside: it stays where it was rather than cover another.
@@ -264,7 +264,7 @@ public static class DesktopDisplays
     {
         var grid = new GridSpace(record.Columns, record.Rows);
         return state.FindView(record.View) is not { } view ? null
-            : view.Arrangement.Grid == grid ? view.Arrangement.Find(record.Widget)
+            : view.Arrangement.Grid == grid && view.Arrangement.Find(record.Widget) is { } worked && (Lattice.Same(worked.Rect, record.Rect) || view.Design.Grid != grid) ? worked
             : view.Design.Grid == grid ? view.Design.Find(record.Widget)
             : null;
     }
