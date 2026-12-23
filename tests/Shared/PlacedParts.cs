@@ -71,27 +71,6 @@ internal static class PlacedParts
         }
     }
 
-    /// <summary>A card that contains another says all of it: <paramref name="says"/> names what a card of a size says, every fact alike however it is worded.</summary>
-    public static void Contain(string what, Func<double, double, IEnumerable<string>> says)
-    {
-        var said = new Dictionary<(int, int), HashSet<string>>();
-        for (var w = 2; w <= 80; w++)
-        {
-            for (var h = 2; h <= 80; h++)
-            {
-                said[(w, h)] = [.. says(w * 10, h * 10)];
-            }
-        }
-
-        var lost = said.SelectMany(at => new[] { (at.Key.Item1 + 1, at.Key.Item2), (at.Key.Item1, at.Key.Item2 + 1) }
-            .Where(said.ContainsKey)
-            .SelectMany(next => at.Value.Except(said[next]).Select(fact => (Fact: fact, Says: $"{fact}: {at.Key.Item1 * 10}x{at.Key.Item2 * 10} says it, {next.Item1 * 10}x{next.Item2 * 10} does not"))))
-            .GroupBy(l => l.Fact)
-            .Select(g => $"{g.First().Says} ({g.Count()} such)")
-            .ToList();
-        Assert.True(lost.Count == 0, $"{what}: {string.Join("; ", lost)}");
-    }
-
     /// <summary>Every width and height from 20 to 800, a step of 10, and the edges of the forms.</summary>
     public static IEnumerable<(double Width, double Height)> Boxes()
     {
