@@ -107,9 +107,10 @@ def judge_column(items, card, ink, found, sliver=0.0, foot=False):
     w, h = card['w'], card['h']
     items = sorted(items, key=lambda i: i['y'])
     beside = [p['x'] for p in card.get('plots') or [] if len(items) == 1]
+    short = sizing.scaled(w) if len(items) == 1 else TOL
     for i in items:
         end = i['x'] + i['w']
-        if i['x'] > TOL or end < w - TOL - sliver and not any(near(end, x) for x in beside):
+        if i['x'] > TOL or end < w - short - sliver and not any(near(end, x) for x in beside):
             found.append(f"WR-3 not edge to edge: {i['t']} spans {i['x']:.1f}..{i['x'] + i['w']:.1f} of {w:.1f}")
             break
     for a, b in zip(items, items[1:]):
@@ -128,7 +129,7 @@ def judge_column(items, card, ink, found, sliver=0.0, foot=False):
         found.append(f"WR-6 items unlike: {min(sizes):.1f}..{max(sizes):.1f}")
     if len(items) > 1 or not card.get('plots'):
         optimal(items, found)
-    cut(items, found)
+    cut(items, card, found)
     last = items[-1]
     if last['y'] + last['h'] > h + TOL:
         found.append(f"item past the card's foot ({last['y'] + last['h']:.1f} of {h:.1f})")
@@ -145,7 +146,7 @@ def optimal(items, found):
             break
 
 
-def cut(items, found, axis='column'):
+def cut(items, card, found, axis='column'):
     """WR-4 (2026-11-20: "the last item will be cutoff to some extent then"): along the axis the items repeat, the last
     item may be cut (by the card or its list's viewport), and the first by a list scrolled to bring a later item into
     sight ("the cut item is part of the scroll view"); any other is a finding. A cut across that axis (a row of cells on
@@ -157,7 +158,7 @@ def cut(items, found, axis='column'):
             found.append(f"an item other than the last is cut ({i['t']} at {i['x']:.0f},{i['y']:.0f})")
             break
     for i in items:
-        share = sizing.sliver(i) if along(i) else None
+        share = sizing.sliver(i) if along(i) and sizing.draws(card, i) else None
         if share is not None:
             found.append(f"a sliver of an item: {share:.0%} of it shows ({i['t']} at {i['x']:.0f},{i['y']:.0f})")
             break
@@ -176,7 +177,7 @@ def judge_row(items, card, found, line=None, sliver=0.0):
     sizes = [full_w(i) for i in items]
     if max(sizes) - min(sizes) > PX:
         found.append(f"WR-6 items unlike: {min(sizes):.1f}..{max(sizes):.1f} wide{line or ''}")
-    cut(items, found, 'row')
+    cut(items, card, found, 'row')
 
 
 def judge_grid(items, card, ink, found, sliver=(0.0, 0.0)):
@@ -364,7 +365,7 @@ def check(kind, looks, drawn, out, sizes):
             renders.place(result, png)
             row = {'kind': kind, 'state': job.label, 'sizes': size}
             if result.timed_out or not os.path.exists(layout):
-                row['error'] = 'render timed out' if result.timed_out else 'render failed'
+                row['error'] = ' '.join(['render timed out' if result.timed_out else 'render failed', *result.output.splitlines()[-1:]])
                 results.append(row)
                 continue
             with open(layout, encoding='utf-8') as f:
@@ -412,7 +413,9 @@ def self_test():
         ('a reading beside its graph', dict(card([row(0, w=100, h=20)], h=20.0), plots=[{'x': 100, 'y': 0, 'w': 200, 'h': 20}]), True),
         ('a reading short of its graph', dict(card([row(0, w=80, h=20)], h=20.0), plots=[{'x': 100, 'y': 0, 'w': 200, 'h': 20}]), False),
         # [S-14810] A cut item shows a third of itself or is not drawn.
-        ('rows of 30 in 94, 4 of the fourth', card([row(0), row(30), row(60), row(90, h=4, fh=30, cut=True)], h=94.0), False),
+        ('rows of 30 in 94, 4 of the fourth', dict(card([row(0), row(30), row(60), row(90, h=4, fh=30, cut=True)], h=94.0),
+                                                   ink=[{'t': 'Image', 'x': 12, 'y': 90, 'w': 16, 'h': 4}]), False),
+        ('rows of 30 in 94, nothing drawn of the fourth', card([row(0), row(30), row(60), row(90, h=4, fh=30, cut=True)], h=94.0), True),
         ('rows of 160 down a 300 card (not cells)', card([row(0, w=160), row(30, w=160)]), False),
     ]
     failed = 0
