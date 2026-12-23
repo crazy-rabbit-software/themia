@@ -1,52 +1,68 @@
+using Themia.App.Shell;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.WinUI;
 using Xunit;
 
 namespace Themia.Widget.Text.Tests;
 
-/// <summary>[S-10100]..[S-10102] The design elements: own text (the Icon widget, [S-15010], is one too).</summary>
+/// <summary>[S-10100]..[S-10102] [S-21282]..[S-21288] Own text: its words, its settings and what it says before any.</summary>
 public sealed class ElementsTests
 {
     [Fact]
-    public void S10100_a_copy_of_an_element_is_a_config_of_its_own()
+    public void S10100_a_copy_keeps_everything_and_is_a_config_of_its_own()
     {
-        var config = WidgetConfig.CreateDefault(new WidgetId("text"));
+        var config = new TextElementConfig { Text = "a\nb", Weight = TextWeight.Regular, Headline = false };
+        var copy = (TextElementConfig)config.Clone();
 
-        Assert.NotSame(config, config.Clone());
-        Assert.Equal(config.GetType(), config.Clone().GetType());
+        Assert.NotSame(config, copy);
+        Assert.Equal((config.Text, config.Weight, config.Headline), (copy.Text, copy.Weight, copy.Headline));
     }
 
     [Fact]
-    public void S10101_own_text_is_one_line_kept_through_a_copy()
+    public void S21282_line_breaks_are_kept_and_split_the_words_into_the_typed_lines()
     {
-        var text = new TextElementConfig { Text = "Zurich\nweek" };
-
-        Assert.NotEmpty(text.Repair());
-        Assert.Equal("Zurich week", text.Text);
-        Assert.Equal("Zurich week", ((TextElementConfig)text.Clone()).Text);
-        Assert.Equal("Rain", TextElementConfig.Clean("  Rain \r\n"));
-        Assert.Empty(new TextElementConfig { Text = "Rain" }.Repair());
+        Assert.Equal("Back at 14:00\nLunch", TextElementConfig.Clean("  Back at 14:00\r\nLunch \r\n"));
+        Assert.Equal("a\nb", TextElementConfig.Clean("a\rb"));
+        Assert.Equal(["a", "", "b"], TextElementConfig.Lines("a \n\n b"));
+        Assert.Empty(TextElementConfig.Lines(" \n "));
     }
 
     [Fact]
-    public void S16430_own_text_stands_centred_until_an_alignment_is_chosen()
+    public void S21288_its_settings_are_the_words_in_several_lines_the_weight_and_the_headline()
     {
-        var kind = new WidgetId("text");
+        var config = new TextElementConfig { Text = "a" };
+        var saved = 0;
+        var menu = new WidgetMenuLines(() => saved++);
+        new TextElementModule().MenuLines(menu, config);
 
-        Assert.Equal(ContentAlign.Center, ContentAlignment.Default(kind, null));
-        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(new WidgetInstance { Id = "a", Config = new TextElementConfig { Text = "Zurich" } }));
-        Assert.Equal(ContentAlign.Left, ContentAlignment.Shown(new WidgetInstance { Id = "b", Config = new TextElementConfig(), Align = ContentAlign.Left }));
+        var words = Assert.Single(menu.Lines.OfType<SettingsAsk>());
+        Assert.True(words.Lines);
+        words.Done("a\r\nb");
+        Assert.Equal("a\nb", config.Text);
+        Assert.Single(menu.Lines.OfType<SettingsChoice>());
+        Assert.Single(menu.Lines.OfType<SettingsToggle>());
+        Assert.Equal(1, saved);
     }
 
     [Fact]
-    public void S16431_own_text_without_words_says_why_beside_its_name()
+    public void S16430_own_text_stands_at_the_left_until_an_alignment_is_chosen()
     {
-        var none = ElementKinds.Shown(new TextElementConfig());
-        var some = ElementKinds.Shown(new TextElementConfig { Text = "Zurich" });
+        Assert.Equal(ContentAlign.Left, ContentAlignment.Shown(new WidgetInstance { Id = "a", Config = new TextElementConfig { Text = "Zurich" } }));
+        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(new WidgetInstance { Id = "b", Config = new TextElementConfig(), Align = ContentAlign.Center }));
+    }
 
-        Assert.Equal((ElementKinds.Text.Label.Text(), false), (none.Text, none.Available));
-        Assert.False(string.IsNullOrWhiteSpace(none.Why));
-        Assert.Equal(("Zurich", true, (string?)null), (some.Text, some.Available, some.Why));
+    [Fact]
+    public void S16431_without_words_it_says_its_name_and_to_add_them()
+    {
+        var none = TextElementView.Said(new TextElementConfig());
+        var some = TextElementView.Said(new TextElementConfig { Text = "Zurich" });
+
+        Assert.True(none.Unset);
+        Assert.Equal(["Text", "Add your words"], none.Lines);
+        Assert.False(some.Unset);
+        Assert.Equal(["Zurich"], some.Lines);
     }
 }

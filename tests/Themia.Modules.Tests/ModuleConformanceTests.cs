@@ -389,8 +389,8 @@ public sealed partial class ModuleConformanceTests
     [GeneratedRegex(@"\bItemFill\.|\bFluent\.(Row|Hover)\(")]
     private static partial Regex PaintsDirectly();
 
-    /// <summary>[S-14934] A view over the text or the metric base: its name.</summary>
-    [GeneratedRegex(@"partial class (\w+)\s*:\s*(?:TextView|MetricView)\b")]
+    /// <summary>[S-19400] A view over the metric base: its name.</summary>
+    [GeneratedRegex(@"partial class (\w+)\s*:\s*MetricView\b")]
     private static partial Regex BasedView();
 
     [GeneratedRegex(@"^(?:internal |public )?(?:sealed |static |abstract )*(?:partial )?(?:class|struct|record(?: struct)?) (\w+)", RegexOptions.Multiline)]
@@ -451,11 +451,10 @@ public sealed partial class ModuleConformanceTests
             .Where(f => !f.StartsWith(tests, StringComparison.OrdinalIgnoreCase) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
             .Select(Code).ToList();
 
-        // [S-14934] A family of several bases (the rain's graph beside its sentence and its total): the views over the text
-        // and metric bases are those kinds', so a kind of its own is judged by its own code alone.
-        // A widget of its own module over the text base (the quote, [S-11306]) is that base's face: its view paints the item.
-        var family = ModuleRegistry.Widgets.Any(m => m.GetType().Assembly == Module(id).GetType().Assembly && m is TextModule or MetricModule);
-        if (Module(id) is not (TextModule or MetricModule) && family)
+        // [S-19400] A family of several bases (the rain's graph beside its sentence and its total): the views over the
+        // metric base are those kinds', so a kind of its own is judged by its own code alone.
+        var family = ModuleRegistry.Widgets.Any(m => m.GetType().Assembly == Module(id).GetType().Assembly && m is MetricModule);
+        if (Module(id) is not MetricModule && family)
         {
             var based = code.SelectMany(c => BasedView().Matches(c).Select(m => m.Groups[1].Value)).ToHashSet(StringComparer.Ordinal);
             code = [.. code.Where(c => !based.Any(v => Regex.IsMatch(c, $@"partial class {v}\b")))];
@@ -465,11 +464,11 @@ public sealed partial class ModuleConformanceTests
         var paints = code.Any(c => PaintsDirectly().IsMatch(c) || parts.Any(p => Regex.IsMatch(c, $@"\b{p}\b")));
 
         // A family's project is its kinds' code together ([S-6901]): it paints items exactly when one of its kinds says it has
-        // them (the weather now's sky does not, its own text kinds are judged alone). A kind on the text or metric base is
-        // judged alone, and the family's own kinds without them ([S-14934]: their views are those bases').
-        var kinds = Module(id) is TextModule or MetricModule
+        // them (the weather now's sky does not). A kind on the metric base is
+        // judged alone, and the family's own kinds without them (their views are that base's).
+        var kinds = Module(id) is MetricModule
             ? [Module(id)]
-            : ModuleRegistry.Widgets.Where(m => m.GetType().Assembly == Module(id).GetType().Assembly && m is not (TextModule or MetricModule)).ToList();
+            : ModuleRegistry.Widgets.Where(m => m.GetType().Assembly == Module(id).GetType().Assembly && m is not MetricModule).ToList();
         Assert.Equal(paints, kinds.Any(m => m.Descriptor.Traits.HasFlag(WidgetTraits.HasItems)));
     }
 
@@ -482,7 +481,7 @@ public sealed partial class ModuleConformanceTests
             "clock", "date",
             "quickToggle",
             "power",
-            // [S-14930] [S-15003] [S-10101] The text kind's one face (own text) and the icon kind's (the Icon widget).
+            // [S-15003] [S-10101] The person's own words and the Icon widget.
             "icon", "text",
         ];
 

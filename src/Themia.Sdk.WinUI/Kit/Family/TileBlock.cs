@@ -101,7 +101,7 @@ public sealed partial class TileBlock : Grid
         _state = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
         _state.HorizontalAlignment = HorizontalAlignment.Center;
 
-        // [S-15710] A state line longer than the tile's inset (an icon's why) is cut with its ellipsis, never past the edge.
+        // [S-15710] A state line longer than the tile's inset is cut with its ellipsis, never past the edge.
         _state.TextTrimming = TextTrimming.CharacterEllipsis;
         _words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _label, _state } };
         _stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _mark, _words } };

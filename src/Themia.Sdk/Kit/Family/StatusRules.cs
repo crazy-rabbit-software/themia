@@ -29,7 +29,7 @@ public static class StatusRules
 {
     /// <summary>
     /// The least room words are worth drawing in: about twelve characters of Body (a tile's name and state,
-    /// <see cref="TileRules"/>; a face's why line, WhyLine).
+    /// <see cref="TileRules"/>).
     /// </summary>
     public const double MinSentence = 96;
 
