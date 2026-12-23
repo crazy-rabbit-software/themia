@@ -124,6 +124,15 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Renaming an item in a folder's grid no longer makes its name thinner and narrower.
 - Text you edit in place (a rename, a title, a new task) no longer jumps by a pixel when the box opens.
 - Renaming an item in a folder's grid no longer nudges its icon at 100 % display scale.
+- The warning sign of a calendar, contacts, tasks, mail or feed list that could not be refreshed stands in line with the other icons in the title bar.
+- The calendars' back and forward arrows stay in the title bar at every size; an arrow with nowhere to go is greyed out.
+- The agenda's day headings no longer light up under the pointer, since clicking them does nothing.
+- An agenda with nothing coming up says so in the middle of the widget.
+- When a widget is taller than its one item, only the item lights up under the pointer, and only a click on the item opens it.
+- The Contact widget asks you to choose a person, with a Set up button, instead of showing an empty "--" entry.
+- In lists that update all the time, such as Network adapters, the entry under the pointer stays lit.
+- An empty Recent files list says "Nothing opened recently" and a File query without a match says "No file matches", instead of "This folder is empty."
+- Tasks over all accounts shows each task's list name in small type after its title.
 
 ### Removed
 
