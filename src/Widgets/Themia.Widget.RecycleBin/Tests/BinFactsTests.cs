@@ -20,11 +20,25 @@ public sealed class BinFactsTests
     {
         var words = BinFacts.Words(Locale.En, new RecycleBinState(37, 1_288_490_189), [Item("a.txt", 10), Item("b.txt", 10, hoursAgo: 24 * 41)], Now);
 
-        Assert.Equal(("1.2", " GB", "37 items", "37"), (words.Value, words.Unit, words.Count, words.Number));
+        Assert.Equal(("1.2", " GB", "37 items", "1.2"), (words.Value, words.Unit, words.Count, words.Least));
         Assert.Equal("Oldest from Nov 12", words.Oldest);
         Assert.Equal(words.Oldest, words.Cause);
         Assert.Equal((2, false), (words.Rows, words.Quiet));
         Assert.Equal("1 item", BinFacts.Words(Locale.En, new RecycleBinState(1, 10), null, Now).Count);
+    }
+
+    [Theory]
+    [InlineData(57L * Mb, "57", " MB")]
+    [InlineData(99L * Mb, "99", " MB")]
+    [InlineData(640L * Mb, "0.6", " GB")]
+    [InlineData(1023L * Mb, "1.0", " GB")]
+    [InlineData(1024L * Mb, "1.0", " GB")]
+    [InlineData(500L, "0.5", " KB")]
+    [InlineData(42L, "42", " B")]
+    public void S21692_the_least_size_has_two_digits_at_most_three_are_said_in_the_next_unit(long bytes, string value, string unit)
+    {
+        var words = BinFacts.Words(Locale.En, new RecycleBinState(3, bytes), null, Now);
+        Assert.Equal((value, unit), (words.Least, words.LeastUnit));
     }
 
     [Theory]
@@ -38,7 +52,6 @@ public sealed class BinFactsTests
 
         Assert.Equal(Formatting.Bytes(locale, 1_288_490_189), words.Value + words.Unit);
         Assert.Equal(RecycleBinStr.RecycleBin_Items.Plural(locale, 1234), words.Count);
-        Assert.Equal(LocaleFormat.Integer(locale, 1234), words.Number);
         Assert.EndsWith(day, words.Oldest, StringComparison.Ordinal);
         Assert.Equal((Formatting.Bytes(locale, item.Size), day), (BinFacts.LargestRow(locale, item, Now).End, BinFacts.LargestRow(locale, item, Now).UnderEnd));
         Assert.Equal(KitText.Compact(locale, item.DeletedAt, Now), BinFacts.LastRow(locale, item, Now).End);
@@ -48,10 +61,10 @@ public sealed class BinFactsTests
     public void S21692_an_empty_bin_says_so_and_never_0_B_one_not_counted_yet_that_it_is_counting()
     {
         var empty = BinFacts.Words(Locale.En, new RecycleBinState(0, 0), [], Now);
-        Assert.Equal(("Empty", "", "", "0", true), (empty.Value, empty.Unit, empty.Count, empty.Number, empty.Quiet));
+        Assert.Equal(("Empty", "", "", "0", true), (empty.Value, empty.Unit, empty.Count, empty.Least, empty.Quiet));
 
         var counting = BinFacts.Words(Locale.En, null, null, Now);
-        Assert.Equal(("Counting…", "", "", "", true), (counting.Value, counting.Unit, counting.Count, counting.Number, counting.Quiet));
+        Assert.Equal(("Counting…", "", "", "", true), (counting.Value, counting.Unit, counting.Count, counting.Least, counting.Quiet));
     }
 
     [Fact]

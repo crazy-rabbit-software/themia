@@ -19,18 +19,20 @@ Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view
   something to empty, off while an empty is out. Windows asks, once ([S-4863]); the widget asks nothing itself.
 - **[S-21692]** **What it says** (`BinFacts.Words`): the size ("1.2 GB") and the count ("37 items"); the oldest ("Oldest from Nov 12", another year's
   with its year); the cause, the largest item from a third of the whole up: "a third of it", from 45 % "half of it", from 60 %
-  "most of it" (none among fewer than two items; none so large: the oldest). Empty it is "Empty", under a title bar "The Recycle
+  "most of it" (none among fewer than two items). The cause leads and the oldest stands after it where both
+  fit, under it in a block beside the rows; without a cause the oldest alone. Empty it is "Empty", under a title bar "The Recycle
   Bin is empty" and no button, never "0 B"; before the first answer "Counting…". Not listed yet, it says no context.
 - **[S-21693]** **Which items** (`BinFacts.Largest`, `Latest`, `Split`): the largest first (alike: the one deleted last, then by name); in two
   columns the largest, as many as the column begins and at most half of all, and every other one by when it was deleted: no item
   in both. A folder counts with all it holds. Names stand without their extension, a folder's whole.
-- **[S-21694]** **The card by its box** (`BinCard.Lay`): 20 x 20 the count, 40 x 20 the size, 80 x 20 "Bin" and the size; from 30 high the name Strong,
+- **[S-21694]** **The card by its box** (`BinCard.Lay`): 20 x 20 the size's figure in two digits ("1.2", 640 MB as
+  "0.6"; over its unit from 40 high; never cut: one that does not fit is "…"), 40 x 20 the size with its unit, 80 x 20 "Bin" and the size; from 30 high the name Strong,
   the count beside it where it fits, the size Strong at the end; under 100 wide a stack in the middle, at the top of a higher box; from 60
   high the name over the count, the size a Title at the end (Strong under 200 wide); 100 to 179 wide from 90 high a tile on the
   inset: name, size at Big 28 (a Title or Strong where it does not fit), count. From 180 by 90 the title bar, and under it the block,
-  60 high, which does not scroll: the size, the count on its base line (under it where the line is full), one line of context. The bin's
+  60 high, which does not scroll: the size, the count on its base line (under it where the line is full), the context. The bin's
   glyph is the button's alone. A larger card never says less nor says it smaller; on no card the sides have no inset. Natural 300 x 60.
-- **[S-21695]** **The rows** stand under the block from 130 high, the context then the oldest (the cause stands in the first row); from 600 wide with
+- **[S-21695]** **The rows** stand under the block from 130 high; from 600 wide with
   180 under the title bar in two columns headed "Largest" and "Deleted last"; from 760 wide and under 300 high the block stands
   beside them, 240 wide.
 - **[S-21696]** **One design**: the item bases Row, Thin and Tile are gone. A placed bin that still names one (`base`) loads as the one design, the key
