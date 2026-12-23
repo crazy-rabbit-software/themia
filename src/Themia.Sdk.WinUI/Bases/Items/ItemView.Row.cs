@@ -168,7 +168,9 @@ public sealed partial class ItemView
             Bar = _drawnBar && _atValue ? _bar.Width : 0,
             Under = _drawnBar && !_atValue ? FamilySpace.S3 + FamilyShape.Track : 0,
             Controls = controls,
-            ControlsHeight = controls > 0 ? _controls!.DesiredSize.Height : 0,
+
+            // Without the gap a stack keeps over them, which its form counts itself: the next item is measured as the first was.
+            ControlsHeight = controls > 0 ? _controls!.DesiredSize.Height - _controls.Margin.Top - _controls.Margin.Bottom : 0,
             Switch = _controls is { Shown: [{ IsSwitch: true }] },
             Slider = _drawnSlider ? ItemSliders.Least : 0,
             Line = FamilySpace.Within(natural),
