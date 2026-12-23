@@ -66,7 +66,7 @@ public sealed class FenceItemLookTests
 
     private static FenceGrid.Layout CellsOf(WidgetInstance fence) => FenceCells.Of(fence.Rect, (FenceFake)fence.Config, Screen);
 
-    private static FracRect RectOf(ViewLayout layout, string name) => layout.Find("icon-" + name)!.Rect;
+    private static FracRect RectOf(Arrangement layout, string name) => layout.Find("icon-" + name)!.Rect;
 
     private static void AssertFreeBoxes(IReadOnlyList<FracRect> icons)
     {
@@ -171,7 +171,7 @@ public sealed class FenceItemLookTests
         var fence = Fence("fence", 100, 10, size, layout, "a", "b", "c");
         var view = View(fence);
         var other = new ScreenMetrics(1280, 720);
-        var second = new ViewLayout(view);
+        var second = new Arrangement(view);
         second.Bind(GridGeometry.GridDims(other));
         foreach (var widget in view.Widgets)
         {

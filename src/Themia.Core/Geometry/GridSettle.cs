@@ -108,7 +108,7 @@ public static class GridSettle
     }
 
     /// <summary>Each shown layout's cards (no desktop icon) and where <see cref="Settle"/> puts them.</summary>
-    private static IEnumerable<(ViewLayout Layout, ScreenMetrics Screen, List<WidgetInstance> Cards, IReadOnlyList<FracRect> Settled)> Pending(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
+    private static IEnumerable<(Arrangement Layout, ScreenMetrics Screen, List<WidgetInstance> Cards, IReadOnlyList<FracRect> Settled)> Pending(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
         foreach (var (layout, screen) in WorkAreaSettle.LayoutsShown(state, surfaces))
         {

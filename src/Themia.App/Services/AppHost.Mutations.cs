@@ -34,7 +34,7 @@ internal sealed partial class AppHost
     /// Returns false then.
     /// </para>
     /// <para>
-    /// [S-19604] A preview a geometry write saved (<see cref="EditLayout"/>) is the view's layout from this change on, its
+    /// [S-19604] A preview a geometry write saved (<see cref="EditArrangement"/>) is the view's layout from this change on, its
     /// adoption and the edit one step; taken back with a change that throws. Every preview is derived again after the change
     /// (<see cref="RefreshPreviews"/>). In a Debug build a change that moved a preview's boxes without saving it is a bug of
     /// its path (<paramref name="path"/>): it is taken back and logged.
@@ -55,7 +55,7 @@ internal sealed partial class AppHost
                 {
                     change(state);
 
-                    // [S-19604] Debug: a preview moved and not saved is a write that skipped EditLayout.
+                    // [S-19604] Debug: a preview moved and not saved is a write that skipped EditArrangement.
                     GuardPreviews(marks, path);
 
                     // [S-15668] The change may show another view on a display: every surface's metrics are made again.
@@ -124,7 +124,7 @@ internal sealed partial class AppHost
                 var view = viewId is null ? null : state.FindView(viewId);
                 // [S-19604] On the layout the surface shows (a preview saved by this landing). A widget's page has no
                 // surface: its widget on every layout its view's displays show, else on the view's first saved layout.
-                var layout = view is null || surface is null ? null : EditLayout(view, surface.Surface);
+                var layout = view is null || surface is null ? null : EditArrangement(view, surface.Surface);
                 if (surface is not null && layout is null)
                 {
                     return;
@@ -273,8 +273,8 @@ internal sealed partial class AppHost
     /// view's layout of the display's grid, else the preview of that grid (<see cref="LayoutPreviews.Shown"/>, made from the
     /// nearest saved layout by the fit), held here and never stored. Displays of one size showing one view share it.
     /// </summary>
-    internal ViewLayout ShownLayout(ViewState view, SurfaceMetrics surface)
-        => _previews.Shown(view, new LayoutMetrics(surface.Screen, surface.DisplayScale, surface.Settled), DeskCellDip);
+    internal Arrangement ShownArrangement(ViewState view, SurfaceMetrics surface)
+        => _previews.Shown(view, new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled), DeskCellDip);
 
     /// <summary>
     /// [S-19604] The layout a gesture or command on <paramref name="surface"/> writes the boxes of, resolved inside its
@@ -282,7 +282,7 @@ internal sealed partial class AppHost
     /// that grid, so the edit and the saving are one undo step. Null where nothing may be written: the display's metrics have
     /// not settled ([S-854]), or the view is a design its display has yet to bind ([S-19613]).
     /// </summary>
-    internal ViewLayout? EditLayout(ViewState view, SurfaceMetrics surface)
+    internal Arrangement? EditArrangement(ViewState view, SurfaceMetrics surface)
     {
         ArgumentNullException.ThrowIfNull(view);
         if (!surface.Writable)
@@ -297,7 +297,7 @@ internal sealed partial class AppHost
         }
 
         BindSeeds();
-        var shown = ShownLayout(view, surface);
+        var shown = ShownArrangement(view, surface);
         if (!_previews.IsPreview(shown))
         {
             return shown;
@@ -317,7 +317,7 @@ internal sealed partial class AppHost
     /// [S-19604] The layout a widget's page writes <paramref name="widgetId"/>'s box on (a change with no display): the layout
     /// a display showing its view shows where that is a saved one, else the view's first saved layout (<see cref="ViewState.FirstLayout"/>).
     /// </summary>
-    private ViewLayout? PageLayout(string widgetId)
+    private Arrangement? PageLayout(string widgetId)
     {
         if (Find(widgetId)?.View is not { } view)
         {
@@ -326,7 +326,7 @@ internal sealed partial class AppHost
 
         foreach (var surface in SurfacesNow())
         {
-            if (view.Layouts.FirstOrDefault(l => LayoutScreens.Shows(surface, l)) is { } shown)
+            if (view.Layouts.FirstOrDefault(l => ArrangementScreens.Shows(surface, l)) is { } shown)
             {
                 return shown;
             }
@@ -356,13 +356,13 @@ internal sealed partial class AppHost
         => _previews.Refresh(State, PreviewMetrics, DeskCellDip);
 
     /// <summary>[S-19603] The metrics of the first live display that shows <paramref name="preview"/>, or null.</summary>
-    private LayoutMetrics? PreviewMetrics(ViewLayout preview)
+    private ArrangementMetrics? PreviewMetrics(Arrangement preview)
     {
         foreach (var window in _windows)
         {
             if (window.IsAlive && string.Equals(window.CurrentViewId, preview.View.Id, StringComparison.Ordinal) && window.Surface is var surface && surface.Grid == preview.Grid)
             {
-                return new LayoutMetrics(surface.Screen, surface.DisplayScale, surface.Settled);
+                return new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled);
             }
         }
 
@@ -370,7 +370,7 @@ internal sealed partial class AppHost
     }
 
     /// <summary>[S-19604] Debug: every preview's boxes before a change, for <see cref="GuardPreviews"/>; empty in Release.</summary>
-    private IReadOnlyList<(ViewLayout Preview, FracRect[] Boxes)> PreviewMarks()
+    private IReadOnlyList<(Arrangement Preview, FracRect[] Boxes)> PreviewMarks()
     {
 #if DEBUG
         return _previews.Marks();
@@ -380,11 +380,11 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-19604] Debug: a change that moved a preview's boxes without saving it wrote geometry past <see cref="EditLayout"/>:
+    /// [S-19604] Debug: a change that moved a preview's boxes without saving it wrote geometry past <see cref="EditArrangement"/>:
     /// logged as an error naming its path and thrown, so the writer takes the change back whole; the previews are made again.
     /// </summary>
     [System.Diagnostics.Conditional("DEBUG")]
-    private void GuardPreviews(IReadOnlyList<(ViewLayout Preview, FracRect[] Boxes)> marks, string path)
+    private void GuardPreviews(IReadOnlyList<(Arrangement Preview, FracRect[] Boxes)> marks, string path)
     {
         if (_previews.Moved(marks) is { Count: > 0 } moved)
         {
@@ -395,21 +395,21 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>[S-19601] Whether <paramref name="window"/> shows <paramref name="layout"/>, by the one rule (<see cref="LayoutScreens.Shows"/>).</summary>
-    private static bool Shows(DesktopWindow window, ViewLayout layout)
-        => window.IsAlive && LayoutScreens.Shows(window.Surface, layout);
+    /// <summary>[S-19601] Whether <paramref name="window"/> shows <paramref name="layout"/>, by the one rule (<see cref="ArrangementScreens.Shows"/>).</summary>
+    private static bool Shows(DesktopWindow window, Arrangement layout)
+        => window.IsAlive && ArrangementScreens.Shows(window.Surface, layout);
 
     /// <summary>
-    /// [S-19605] [S-19606] The metrics <paramref name="layout"/> is laid out on, by the one rule (<see cref="LayoutScreens.Of"/>):
+    /// [S-19605] [S-19606] The metrics <paramref name="layout"/> is laid out on, by the one rule (<see cref="ArrangementScreens.Of"/>):
     /// the display's that shows it, else its own grid's screen. What a widget added elsewhere is spread on.
     /// </summary>
-    internal LayoutMetrics LayoutMetricsOf(ViewLayout layout) => LayoutScreens.Of(layout, SurfacesNow());
+    internal ArrangementMetrics ArrangementMetricsOf(Arrangement layout) => ArrangementScreens.Of(layout, SurfacesNow());
 
     /// <summary>
     /// [S-855] The metrics <paramref name="layout"/> is laid out on: those of the first live display showing it (every
     /// display showing it shares them, <see cref="SharedLayout"/>), or null where none shows it.
     /// </summary>
-    private ScreenMetrics? MetricsOf(ViewLayout layout)
+    private ScreenMetrics? MetricsOf(Arrangement layout)
         => _windows.FirstOrDefault(w => Shows(w, layout))?.Metrics;
 
     /// <summary>
@@ -690,7 +690,7 @@ internal sealed partial class AppHost
             // [S-19620] A new view's one layout is of the grid of the display it is made on, where that display has settled.
             var on = _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.Monitor.Id, monitorId, StringComparison.Ordinal));
             var grid = on is { Surface.Writable: true } ? GridGeometry.GridDims(on.OwnMetrics) : (GridSpace?)null;
-            var created = ViewState.Create(Str.App_ViewN.Format(("n", state.Views.Count + 1)), grid is { } g && LayoutGrids.IsSane(g) ? g : null);
+            var created = ViewState.Create(Str.App_ViewN.Format(("n", state.Views.Count + 1)), grid is { } g && GridBoxes.IsSane(g) ? g : null);
             state.Views.Add(created);
             id = created.Id;
             state.ShowViewOn(monitorId, created.Id);

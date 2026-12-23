@@ -12,21 +12,21 @@ namespace Themia.Core.Model;
 public static class LayoutCommands
 {
     /// <summary>[S-19611] The view's saved layouts (a screen's, never a design) in the view's order: what its card lists.</summary>
-    public static IReadOnlyList<ViewLayout> Saved(ViewState view)
+    public static IReadOnlyList<Arrangement> Saved(ViewState view)
     {
         ArgumentNullException.ThrowIfNull(view);
         return [.. view.Layouts.Where(l => l.Bound)];
     }
 
     /// <summary>[S-19611] Whether <paramref name="layout"/> may be deleted: a saved layout of its view, not its only one.</summary>
-    public static bool CanDelete(ViewLayout layout)
+    public static bool CanDelete(Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
         return layout.Bound && layout.View.Layouts.Count > 1 && layout.View.Layouts.Contains(layout);
     }
 
     /// <summary>[S-19611] The layouts <paramref name="layout"/> may be remade from: its view's other saved layouts, in its order.</summary>
-    public static IReadOnlyList<ViewLayout> RemakeSources(ViewLayout layout)
+    public static IReadOnlyList<Arrangement> RemakeSources(Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
         return layout.Bound ? [.. Saved(layout.View).Where(l => !ReferenceEquals(l, layout))] : [];
@@ -51,11 +51,11 @@ public static class LayoutCommands
     /// <summary>
     /// [S-19611] Lay <paramref name="view"/>'s layout of <paramref name="grid"/> again as the fit from its layout of
     /// <paramref name="from"/> (<see cref="LayoutFit.Derive"/>: its own placements, the source's drawing order, the fit's
-    /// boxes) on <paramref name="metrics"/>, the metrics it is laid out on (<see cref="LayoutScreens.Of"/>; ones not settled or
-    /// of another grid give way to its own grid's screen, <see cref="LayoutScreens.Unshown"/>). <paramref name="iconCell"/> is
+    /// boxes) on <paramref name="metrics"/>, the metrics it is laid out on (<see cref="ArrangementScreens.Of"/>; ones not settled or
+    /// of another grid give way to its own grid's screen, <see cref="ArrangementScreens.Unshown"/>). <paramref name="iconCell"/> is
     /// the desktop's icon cell in DIPs. False (nothing changed) where either is not a saved layout or they are one.
     /// </summary>
-    public static bool Remake(ViewState view, GridSpace grid, GridSpace from, LayoutMetrics metrics, SizeDip iconCell)
+    public static bool Remake(ViewState view, GridSpace grid, GridSpace from, ArrangementMetrics metrics, SizeDip iconCell)
     {
         ArgumentNullException.ThrowIfNull(view);
         if (grid == from || LayoutPreviews.Saved(view, grid) is not { } target || LayoutPreviews.Saved(view, from) is not { } source)
@@ -63,7 +63,7 @@ public static class LayoutCommands
             return false;
         }
 
-        var on = metrics.Writable && GridGeometry.GridDims(metrics.Screen) == grid ? metrics : LayoutScreens.Unshown(target);
+        var on = metrics.Writable && GridGeometry.GridDims(metrics.Screen) == grid ? metrics : ArrangementScreens.Unshown(target);
         LayoutFit.Derive(source, target, on.Screen, on.Scale, iconCell);
         return true;
     }

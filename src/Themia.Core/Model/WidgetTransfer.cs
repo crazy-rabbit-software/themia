@@ -38,14 +38,14 @@ public static class WidgetTransfer
     /// </para>
     /// <para>
     /// [S-19606] The widgets that join the target view are placed on its other layouts by the spread, as one block
-    /// (<see cref="ViewState.Add(IReadOnlyList{WidgetInstance}, ViewLayout, Func{ViewLayout, LayoutMetrics}, Func{ViewLayout, (double X, double Y)?}?)"/>,
+    /// (<see cref="ViewState.Add(IReadOnlyList{WidgetInstance}, Arrangement, Func{Arrangement, ArrangementMetrics}, Func{Arrangement, (double X, double Y)?}?)"/>,
     /// on the metrics <paramref name="metricsOf"/> gives each): copies pasted into their originals' view at the originals
     /// there, the paste's offset from them in cells kept; anything else at its relative place. A move inside one view
     /// moves on the layout it lands on alone: the view's other layouts keep their boxes. [S-19607] A move out of a view
     /// leaves every layout of it.
     /// </para>
     /// </summary>
-    public static void ApplyPlacement(this AppState state, PastePlan plan, string targetViewId, Func<ViewState, ViewLayout?> layoutOf, Func<ViewLayout, LayoutMetrics> metricsOf)
+    public static void ApplyPlacement(this AppState state, PastePlan plan, string targetViewId, Func<ViewState, Arrangement?> layoutOf, Func<Arrangement, ArrangementMetrics> metricsOf)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
@@ -129,7 +129,7 @@ public static class WidgetTransfer
     /// corner there, moved by as many cells as the paste stands from them on <paramref name="pasted"/>. Null (each at its
     /// relative place) when none of their originals is in the view.
     /// </summary>
-    private static Func<ViewLayout, (double X, double Y)?>? AtOriginals(ViewLayout pasted, IReadOnlyList<WidgetInstance> copies, IReadOnlyDictionary<string, string> copiedFrom)
+    private static Func<Arrangement, (double X, double Y)?>? AtOriginals(Arrangement pasted, IReadOnlyList<WidgetInstance> copies, IReadOnlyDictionary<string, string> copiedFrom)
     {
         var originals = copies.Select(w => copiedFrom.TryGetValue(w.Id, out var from) ? from : null)
             .OfType<string>()
@@ -156,7 +156,7 @@ public static class WidgetTransfer
     /// another view): the view keeps one icon of it. Its free icon moves to where this one was put; one in a fence stays in
     /// its fence. Returns whether the landing widget is absorbed so (and is not to be added).
     /// </summary>
-    private static bool OneIconPerItem(ViewLayout target, WidgetInstance landing)
+    private static bool OneIconPerItem(Arrangement target, WidgetInstance landing)
     {
         if (landing.Config is not IDesktopItemConfig { Item.Length: > 0 } config || !Desktop.DesktopViews.ShowsItem(target.View, config.Item))
         {

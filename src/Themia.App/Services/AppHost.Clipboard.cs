@@ -23,7 +23,7 @@ internal sealed partial class AppHost
             ?? new SurfaceMetrics(Selection.ViewId ?? string.Empty, default, 1, Settled: false);
 
     /// <summary>[S-19601] The layout the selection is in: the one its surface shows (<see cref="SelectionSurface"/>), or null with nothing selected.</summary>
-    private ViewLayout? SelectionLayout => SelectionView is { } view ? ShownLayout(view, SelectionSurface) : null;
+    private Arrangement? SelectionLayout => SelectionView is { } view ? ShownArrangement(view, SelectionSurface) : null;
 
     /// <summary>[S-72] Snapshot the selection onto the clipboard.</summary>
     public void CopySelected()
@@ -108,7 +108,7 @@ internal sealed partial class AppHost
         }
 
         var surface = SelectionSurface;
-        var ids = SelectionRules.InView(ShownLayout(view, surface), Selection.Ids);
+        var ids = SelectionRules.InView(ShownArrangement(view, surface), Selection.Ids);
         if (!front)
         {
             ids.Reverse();
@@ -117,7 +117,7 @@ internal sealed partial class AppHost
         Mutate(state =>
         {
             // [S-19604] The drawing order is the layout's: a preview is saved by it.
-            if (EditLayout(view, surface) is not { } layout)
+            if (EditArrangement(view, surface) is not { } layout)
             {
                 return;
             }

@@ -92,7 +92,7 @@ internal interface IWidgetCardHost
     void RequestPaste();
 
     /// <summary>The layout these cards are drawn from, so a card can ask where it sits in the paint order.</summary>
-    ViewLayout? LayoutForCards { get; }
+    Arrangement? LayoutForCards { get; }
 
     bool CanPaste { get; }
 

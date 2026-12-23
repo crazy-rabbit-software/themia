@@ -18,10 +18,10 @@ internal sealed partial class AppHost
         => (_windows.FirstOrDefault(w => w.IsAlive && w.Monitor.IsPrimary) ?? _windows.FirstOrDefault(w => w.IsAlive))?.Metrics ?? default;
 
     /// <summary>
-    /// [S-19605] The metrics <paramref name="layout"/> is laid out on (<see cref="LayoutMetricsOf"/>): the display's that shows
+    /// [S-19605] The metrics <paramref name="layout"/> is laid out on (<see cref="ArrangementMetricsOf"/>): the display's that shows
     /// it, else its own grid's screen, so what is written there stays on the layout's own lines.
     /// </summary>
-    private ScreenMetrics DeskScreenOf(ViewLayout layout) => LayoutMetricsOf(layout).Screen;
+    private ScreenMetrics DeskScreenOf(Arrangement layout) => ArrangementMetricsOf(layout).Screen;
 
     /// <summary>
     /// [S-5528] Set which desktop icons a view shows, one undo step: to None its item widgets go; to All every listed item
@@ -47,7 +47,7 @@ internal sealed partial class AppHost
                 foreach (var layout in view.Layouts)
                 {
                     unplaced = DesktopViews.Fill(layout, HostDesktopItems.Instance.Items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height),
-                        (item, rect) => NewItemWidget(kind.Id, item, rect), LayoutMetricsOf);
+                        (item, rect) => NewItemWidget(kind.Id, item, rect), ArrangementMetricsOf);
                 }
             }
         });
@@ -105,7 +105,7 @@ internal sealed partial class AppHost
         {
             foreach (var layout in state.FindView(viewId)?.Layouts ?? [])
             {
-                unplaced = DesktopViews.Fill(layout, items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height), (it, rect) => NewItemWidget(kind.Id, it, rect), LayoutMetricsOf);
+                unplaced = DesktopViews.Fill(layout, items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height), (it, rect) => NewItemWidget(kind.Id, it, rect), ArrangementMetricsOf);
             }
         }, undo: UndoAction.Add);
 

@@ -40,7 +40,7 @@ public static class LassoArea
     /// The free desktop items of <paramref name="layout"/> whose icon's middle lies inside <paramref name="area"/>, in the
     /// layout's order: what a fence made on the area takes in (the snapped area may reach icons the band itself missed).
     /// </summary>
-    public static IReadOnlyList<string> IconsInside(ViewLayout layout, FracRect area)
+    public static IReadOnlyList<string> IconsInside(Arrangement layout, FracRect area)
     {
         ArgumentNullException.ThrowIfNull(layout);
         return [.. layout.Widgets

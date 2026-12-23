@@ -21,17 +21,17 @@ public sealed class LayoutCommandsTests
     private static readonly SizeDip IconCell = new(76, 84);
 
     /// <summary>A view of clocks a, b and c on 1920 × 1080 and 2560 × 1440, each layout's boxes and drawing order its own.</summary>
-    private static (AppState State, ViewState View, ViewLayout Full, ViewLayout Wide) TwoLayouts()
+    private static (AppState State, ViewState View, Arrangement Full, Arrangement Wide) TwoLayouts()
     {
         var view = ViewState.Create("Desk", Full);
-        var wide = new ViewLayout(view);
+        var wide = new Arrangement(view);
         wide.Bind(Wide);
         view.AddLayout(wide);
         foreach (var (id, x, y) in new[] { ("a", 0.1, 0.2), ("b", 0.3, 0.4), ("c", 0.5, 0.6) })
         {
-            var widget = WidgetInstance.Create(Clock, LayoutGrids.OnLines(new FracRect(x, 0.1, 0.1, 0.1), Full));
+            var widget = WidgetInstance.Create(Clock, GridBoxes.OnLines(new FracRect(x, 0.1, 0.1, 0.1), Full));
             widget.Id = id;
-            view.Add(widget, view.FirstLayout, _ => LayoutGrids.OnLines(new FracRect(0.7, y, 0.2, 0.15), Wide));
+            view.Add(widget, view.FirstLayout, _ => GridBoxes.OnLines(new FracRect(0.7, y, 0.2, 0.15), Wide));
         }
 
         Assert.True(wide.BringToFront("a"));
@@ -39,7 +39,7 @@ public sealed class LayoutCommandsTests
         return (new AppState { Views = [view], ActiveViewId = view.Id }, view, view.FirstLayout, wide);
     }
 
-    private static List<(string Id, FracRect Box)> Boxes(ViewLayout layout) => [.. layout.Widgets.Select(w => (w.Id, w.Rect))];
+    private static List<(string Id, FracRect Box)> Boxes(Arrangement layout) => [.. layout.Widgets.Select(w => (w.Id, w.Rect))];
 
     [Fact]
     public void S19611_delete_takes_the_layout_out_and_an_undo_brings_it_back_with_its_boxes_and_order()
@@ -95,9 +95,9 @@ public sealed class LayoutCommandsTests
         var held = wide.Widgets.ToList();
 
         // What the fit makes of Full on Wide's own screen (no display shows it), laid on a scratch layout of the same grid.
-        var fit = new ViewLayout(view);
+        var fit = new Arrangement(view);
         fit.KeyFrom(Wide, bound: true);
-        var own = LayoutScreens.Unshown(wide);
+        var own = ArrangementScreens.Unshown(wide);
         LayoutFit.Derive(full, fit, own.Screen, own.Scale, IconCell);
 
         Assert.Equal([full], LayoutCommands.RemakeSources(wide));
@@ -118,7 +118,7 @@ public sealed class LayoutCommandsTests
     public void S19611_remake_needs_two_saved_layouts_of_the_view()
     {
         var (_, view, _, _) = TwoLayouts();
-        var own = new LayoutMetrics(new ScreenMetrics(2560, 1440), 1, Settled: true);
+        var own = new ArrangementMetrics(new ScreenMetrics(2560, 1440), 1, Settled: true);
 
         Assert.False(LayoutCommands.Remake(view, Wide, Wide, own, IconCell));
         Assert.False(LayoutCommands.Remake(view, Wide, new GridSpace(136, 76), own, IconCell));

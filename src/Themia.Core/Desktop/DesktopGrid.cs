@@ -51,7 +51,7 @@ public static class DesktopGrid
     }
 
     /// <summary>The widgets of <paramref name="layout"/> as the room they take (a rolled-up fence its title rows, <see cref="FenceCells.Standing(WidgetInstance, GridSpace)"/>), leaving out <paramref name="except"/>.</summary>
-    public static List<FracRect> Occupied(ViewLayout layout, IReadOnlySet<string>? except = null)
+    public static List<FracRect> Occupied(Arrangement layout, IReadOnlySet<string>? except = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         return [.. layout.Widgets.Where(w => except is null || !except.Contains(w.Id)).Select(w => FenceCells.Standing(w, layout.Grid))];
@@ -230,18 +230,18 @@ public static class DesktopGrid
 
     /// <summary>
     /// [S-5594] [S-19610] Auto arrange over every layout <paramref name="surfaces"/> show (<paramref name="layoutOf"/>: the
-    /// host's, a preview included; none given, the saved layout each shows, <see cref="LayoutScreens.Shows"/>): each layout
+    /// host's, a preview included; none given, the saved layout each shows, <see cref="ArrangementScreens.Shows"/>): each layout
     /// once, for the first writable surface showing it (list the primary first; [S-854]: a surface not settled is left alone),
     /// its free icons packed (<see cref="Pack"/>) at <paramref name="cell"/>. A layout no surface shows keeps its icons where
     /// they are. Pure.
     /// </summary>
-    public static List<(WidgetInstance Widget, FracRect Rect)> Packs(AppState state, IReadOnlyList<SurfaceMetrics> surfaces, SizeDip cell, Func<SurfaceMetrics, ViewLayout?>? layoutOf = null)
+    public static List<(WidgetInstance Widget, FracRect Rect)> Packs(AppState state, IReadOnlyList<SurfaceMetrics> surfaces, SizeDip cell, Func<SurfaceMetrics, Arrangement?>? layoutOf = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(surfaces);
-        layoutOf ??= surface => state.FindView(surface.ViewId)?.Layouts.FirstOrDefault(l => LayoutScreens.Shows(surface, l));
+        layoutOf ??= surface => state.FindView(surface.ViewId)?.Layouts.FirstOrDefault(l => ArrangementScreens.Shows(surface, l));
         var moves = new List<(WidgetInstance Widget, FracRect Rect)>();
-        var seen = new HashSet<ViewLayout>(ReferenceEqualityComparer.Instance);
+        var seen = new HashSet<Arrangement>(ReferenceEqualityComparer.Instance);
         foreach (var surface in surfaces)
         {
             if (!surface.Writable || layoutOf(surface) is not { } layout || !seen.Add(layout))
@@ -301,7 +301,7 @@ public static class DesktopGrid
     /// stands: its box and its icons' follow its own item size and style ([S-19950]), so nothing of a fence changes here. The one path every change of the cell takes.
     /// Returns whether any icon moved.
     /// </summary>
-    public static bool Rebox(ViewLayout layout, SizeDip from, SizeDip to, ScreenMetrics screen)
+    public static bool Rebox(Arrangement layout, SizeDip from, SizeDip to, ScreenMetrics screen)
     {
         ArgumentNullException.ThrowIfNull(layout);
         var icons = DesktopFences.FreeIcons(layout);

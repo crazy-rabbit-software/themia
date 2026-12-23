@@ -19,8 +19,8 @@ public sealed class LayoutGridTests
     private static SurfaceMetrics Surface(string view, double width, double height)
         => new(view, new ScreenMetrics(width, height), 1.0, Settled: true) { Primary = true };
 
-    private static bool OnLines(ViewLayout layout)
-        => layout.Widgets.All(w => LayoutGrids.Cells(w.Rect, layout.Grid).Whole);
+    private static bool OnLines(Arrangement layout)
+        => layout.Widgets.All(w => GridBoxes.Cells(w.Rect, layout.Grid).Whole);
 
     [Fact]
     public void S19620_a_first_runs_views_are_designs_on_256_by_144_whole_cells()
@@ -105,7 +105,7 @@ public sealed class LayoutGridTests
     public void S19620_a_box_bound_onto_a_grid_keeps_at_least_one_cell()
     {
         var view = ViewState.Create("v");
-        view.Add(WidgetInstance.Create(new WidgetId("clock"), ViewLayout.DesignGrid.Frac(new CellBox(10, 10, 1, 1))));
+        view.Add(WidgetInstance.Create(new WidgetId("clock"), Arrangement.DesignGrid.Frac(new CellBox(10, 10, 1, 1))));
 
         view.OnlyLayout().Bind(new GridSpace(64, 36));
 
@@ -163,10 +163,10 @@ public sealed class LayoutGridTests
     [Fact]
     public void S19620_a_grid_past_any_screen_is_no_grid()
     {
-        Assert.True(LayoutGrids.IsSane(new GridSpace(1, 1)));
-        Assert.True(LayoutGrids.IsSane(new GridSpace(2048, 2048)));
-        Assert.False(LayoutGrids.IsSane(new GridSpace(0, 108)));
-        Assert.False(LayoutGrids.IsSane(new GridSpace(2049, 108)));
+        Assert.True(GridBoxes.IsSane(new GridSpace(1, 1)));
+        Assert.True(GridBoxes.IsSane(new GridSpace(2048, 2048)));
+        Assert.False(GridBoxes.IsSane(new GridSpace(0, 108)));
+        Assert.False(GridBoxes.IsSane(new GridSpace(2049, 108)));
         Assert.Throws<ArgumentOutOfRangeException>(() => ViewState.Create("v").OnlyLayout().Bind(new GridSpace(-1, 5)));
     }
 }

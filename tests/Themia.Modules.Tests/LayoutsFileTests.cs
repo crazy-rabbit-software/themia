@@ -45,7 +45,7 @@ public sealed class LayoutsFileTests
         return (view, result.Repairs);
     }
 
-    private static string Order(ViewLayout layout) => string.Join(",", layout.Widgets.Select(w => w.Id));
+    private static string Order(Arrangement layout) => string.Join(",", layout.Widgets.Select(w => w.Id));
 
     [Fact]
     public void S19600_a_view_with_two_layouts_round_trips_its_widgets_once_and_each_layouts_boxes_and_order()
@@ -58,7 +58,7 @@ public sealed class LayoutsFileTests
             view.Add(widget);
         }
 
-        var second = new ViewLayout(view);
+        var second = new Arrangement(view);
         second.Bind(new GridSpace(200, 100));
         second.Place(new WidgetInstance(view.Find("b")!) { Rect = new FracRect(0.5, 0.5, 0.2, 0.2) });
         second.Place(new WidgetInstance(view.Find("a")!) { Rect = new FracRect(0.6, 0.2, 0.2, 0.2) });
@@ -114,7 +114,7 @@ public sealed class LayoutsFileTests
         Assert.Equal(("a,b", "b,a"), (Order(view.Layouts[0]), Order(view.Layouts[1])));
         // From column 120 of 200 and row 10 of 100: column 60 and row 10 of the first layout's 100 x 100, clear of a,
         // fitted to its sizing on that grid's screen, on its lines.
-        var (box, whole) = LayoutGrids.Cells(view.Layouts[0].Find("b")!.Rect, view.Layouts[0].Grid);
+        var (box, whole) = GridBoxes.Cells(view.Layouts[0].Find("b")!.Rect, view.Layouts[0].Grid);
         Assert.True(whole);
         Assert.Equal((60, 10), (box.X, box.Y));
         var limits = SizeFit.Limits(view.Layouts[0].Find("b")!, new ScreenMetrics(1000, 1000), 1)!;
@@ -136,7 +136,7 @@ public sealed class LayoutsFileTests
         var sizing = SizeFit.Of(view.OnlyLayout().Find("b")!);
         var limits = SizeFit.Limits(sizing, new ScreenMetrics(1920, 1080), 1)!;
         // [S-19620] On the layout's own grid's screen (1920 x 1080), on its lines.
-        Assert.Equal(LayoutGrids.OnLines(new FracRect(b.X, b.Y, limits.Width.Range(sizing.Natural.Width / 1920), limits.Height.Range(sizing.Natural.Height / 1080)), new GridSpace(192, 108)), b);
+        Assert.Equal(GridBoxes.OnLines(new FracRect(b.X, b.Y, limits.Width.Range(sizing.Natural.Width / 1920), limits.Height.Range(sizing.Natural.Height / 1080)), new GridSpace(192, 108)), b);
         Assert.Contains(repairs, r => r.Contains("had no box for widget 'b'; it is laid at its natural size", StringComparison.Ordinal));
         Assert.DoesNotContain(repairs, r => r.Contains("'b' was off-screen", StringComparison.Ordinal));
     }
@@ -164,7 +164,7 @@ public sealed class LayoutsFileTests
 
         var box = view.OnlyLayout().Find("a")!.Rect;
         Assert.True(box.W > 0 && box.H > 0);
-        Assert.True(LayoutGrids.Cells(box, new GridSpace(100, 100)).Whole);
+        Assert.True(GridBoxes.Cells(box, new GridSpace(100, 100)).Whole);
         Assert.Contains(repairs, r => r.Contains("had a box of no cell for widget 'a'", StringComparison.Ordinal));
     }
 
@@ -179,7 +179,7 @@ public sealed class LayoutsFileTests
         var box = view.OnlyLayout().Find("a")!.Rect;
         Assert.InRange(box.X, -box.W, 1);
         Assert.InRange(box.Y, -box.H, 1);
-        Assert.True(LayoutGrids.Cells(box, new GridSpace(100, 100)).Whole);
+        Assert.True(GridBoxes.Cells(box, new GridSpace(100, 100)).Whole);
         Assert.Contains(repairs, r => r.Contains("widget 'a' was off-screen or below the size floor", StringComparison.Ordinal));
     }
 
@@ -192,8 +192,8 @@ public sealed class LayoutsFileTests
         var (view, repairs) = Read(Document(Widget("a"), On(columns, rows, Box("a", 10))));
 
         Assert.False(view.OnlyLayout().Bound);
-        Assert.Equal(ViewLayout.DesignGrid, view.OnlyLayout().Grid);
-        Assert.True(LayoutGrids.Cells(view.OnlyLayout().Find("a")!.Rect, ViewLayout.DesignGrid).Whole);
+        Assert.Equal(Arrangement.DesignGrid, view.OnlyLayout().Grid);
+        Assert.True(GridBoxes.Cells(view.OnlyLayout().Find("a")!.Rect, Arrangement.DesignGrid).Whole);
         Assert.Contains(repairs, r => r.Contains($"had a grid of no or of an absurd size ({columns} x {rows})", StringComparison.Ordinal));
     }
 
@@ -256,7 +256,7 @@ public sealed class LayoutsFileTests
         var (view, repairs) = Read(Document(Widget("a"), string.Empty));
 
         Assert.False(view.OnlyLayout().Bound);
-        Assert.True(LayoutGrids.Cells(view.OnlyLayout().Find("a")!.Rect, ViewLayout.DesignGrid).Whole);
+        Assert.True(GridBoxes.Cells(view.OnlyLayout().Find("a")!.Rect, Arrangement.DesignGrid).Whole);
         Assert.Contains(repairs, r => r.Contains("had no layout; its widgets are laid anew on a design", StringComparison.Ordinal));
     }
 

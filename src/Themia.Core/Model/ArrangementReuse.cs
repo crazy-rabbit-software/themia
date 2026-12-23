@@ -12,7 +12,7 @@ internal sealed class ArrangementReuse
 {
     private readonly Dictionary<string, ViewState> _views = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ViewWidget> _widgets = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, ViewLayout[]> _layouts = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Arrangement[]> _layouts = new(StringComparer.Ordinal);
     private readonly Dictionary<(string View, GridSpace Grid, bool Bound, string Id), WidgetInstance> _placed = [];
     private readonly Dictionary<ViewWidget, List<WidgetInstance>> _ofWidget = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<ViewWidget> _claimed = new(ReferenceEqualityComparer.Instance);
@@ -68,19 +68,19 @@ internal sealed class ArrangementReuse
     /// [S-19620] A layout for <paramref name="view"/> of each of <paramref name="keys"/> (a grid and whether it is a
     /// screen's): its own of before of that grid, a new one of it where it had none.
     /// </summary>
-    public List<ViewLayout> Layouts(ViewState view, IReadOnlyList<(GridSpace Grid, bool Bound)> keys)
+    public List<Arrangement> Layouts(ViewState view, IReadOnlyList<(GridSpace Grid, bool Bound)> keys)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(keys);
 
         var had = (_layouts.GetValueOrDefault(view.Id) ?? []).Where(l => ReferenceEquals(l.View, view)).ToList();
-        var layouts = new List<ViewLayout>(keys.Count);
+        var layouts = new List<Arrangement>(keys.Count);
         foreach (var (grid, bound) in keys)
         {
             var layout = had.Find(l => l.Grid == grid && l.Bound == bound);
             if (layout is null)
             {
-                layout = new ViewLayout(view);
+                layout = new Arrangement(view);
                 layout.KeyFrom(grid, bound);
             }
             else
@@ -150,4 +150,4 @@ internal sealed class ArrangementReuse
 /// <param name="ViewId">Its view's id, a placement's key with <paramref name="Index"/>.</param>
 /// <param name="Index">Its place in its view's list of layouts.</param>
 /// <param name="Boxes">The widgets it places and where, in drawing order.</param>
-internal readonly record struct LayoutPlacements(ViewLayout Layout, string ViewId, int Index, IReadOnlyList<(ViewWidget Widget, FracRect Box)> Boxes);
+internal readonly record struct LayoutPlacements(Arrangement Layout, string ViewId, int Index, IReadOnlyList<(ViewWidget Widget, FracRect Box)> Boxes);

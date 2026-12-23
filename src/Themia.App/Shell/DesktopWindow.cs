@@ -450,7 +450,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     }
 
     /// <inheritdoc />
-    public ViewLayout? LayoutForCards => _closed ? null : Layout;
+    public Arrangement? LayoutForCards => _closed ? null : Layout;
 
     /// <summary>A widget edited its own config. Persist it, but do not re-lay-out: see [S-128].</summary>
     public void RequestSaveConfig() => _host.SaveSoon();

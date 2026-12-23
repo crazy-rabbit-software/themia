@@ -254,7 +254,7 @@ internal static partial class LayoutsCheck
         // ---------------------------------------------------------------------------------------------------------------
 
         /// <summary>[S-19603] What the fit makes of <paramref name="source"/> on <paramref name="display"/>'s metrics, on a scratch layout.</summary>
-        private static ViewLayout Fit(ViewLayout source, Display display)
+        private static Arrangement Fit(Arrangement source, Display display)
         {
             var surface = display.Surface.Surface;
             var scratch = ViewState.Create("layouts-check scratch", surface.Grid).FirstLayout;

@@ -8,7 +8,7 @@ public sealed partial class ViewState
     private IReadOnlyList<ViewWidget>? _readWidgets;
 
     /// <summary>The file's layouts, until the read binds them (<see cref="Bind"/>).</summary>
-    private IReadOnlyList<StoredLayout>? _readLayouts;
+    private IReadOnlyList<StoredArrangement>? _readLayouts;
 
     /// <summary>What the bind had to mend, until the repair says it (<see cref="Repair"/>).</summary>
     private List<string>? _readProblems;
@@ -66,13 +66,13 @@ public sealed partial class ViewState
         if (stored is null || stored.Count == 0)
         {
             problems.Add($"view '{Id}' had no layout; its widgets are laid anew on a design");
-            stored = [new StoredLayout { Design = new StoredGrid { Columns = ViewLayout.DesignGrid.Cols, Rows = ViewLayout.DesignGrid.Rows } }];
+            stored = [new StoredArrangement { Design = new StoredGrid { Columns = Arrangement.DesignGrid.Cols, Rows = Arrangement.DesignGrid.Rows } }];
         }
 
         // [S-19620] Each layout's grid: one of a screen or a design's, of a sane size; a view holds one layout of a grid, and
         // a design only alone (the first display that shows it binds it).
         var keys = new List<(GridSpace Grid, bool Bound, double Across, double Down)>(stored.Count);
-        var kept = new List<StoredLayout?>(stored.Count);
+        var kept = new List<StoredArrangement?>(stored.Count);
         for (var l = 0; l < stored.Count; l++)
         {
             var key = Key(stored[l], l, problems);
@@ -100,12 +100,12 @@ public sealed partial class ViewState
         }
 
         // The boxes the file gave, layout by layout: a widget a layout misses takes its box from the first that has one.
-        var layouts = new List<ViewLayout>(kept.Count);
+        var layouts = new List<Arrangement>(kept.Count);
         var boxed = new List<Dictionary<string, WidgetInstance>>(kept.Count);
         for (var l = 0; l < kept.Count; l++)
         {
             var (grid, bound, across, down) = keys[l];
-            var layout = new ViewLayout(this);
+            var layout = new Arrangement(this);
             layout.KeyFrom(grid, bound);
             var placed = new Dictionary<string, WidgetInstance>(StringComparer.Ordinal);
             if (kept[l] is null)
@@ -136,7 +136,7 @@ public sealed partial class ViewState
                 {
                     // A grid read as another (one of no sane size): the box keeps its place on the screen, on the new lines.
                     var rect = new FracRect(box.Column * across, box.Row * down, box.Columns * across, box.Rows * down);
-                    var instance = new WidgetInstance(widget) { Rect = LayoutGrids.OnLines(rect, grid) };
+                    var instance = new WidgetInstance(widget) { Rect = GridBoxes.OnLines(rect, grid) };
                     placed[id] = instance;
                     layout.Place(instance);
                 }
@@ -178,12 +178,12 @@ public sealed partial class ViewState
     /// [S-19620] The grid stored layout <paramref name="l"/> belongs to and whether it is a screen's, with what a stored
     /// cell is as a fraction of the screen across and down (a cell of the stored grid). A layout naming both a screen's grid
     /// and a design is its screen's; naming neither, or a grid of no or of an absurd size, it is a design on
-    /// <see cref="ViewLayout.DesignGrid"/>: its boxes keep their place where the stored grid was a size, else are read as
+    /// <see cref="Arrangement.DesignGrid"/>: its boxes keep their place where the stored grid was a size, else are read as
     /// cells of the design. Each said.
     /// </summary>
-    private (GridSpace Grid, bool Bound, double Across, double Down) Key(StoredLayout? stored, int l, List<string> problems)
+    private (GridSpace Grid, bool Bound, double Across, double Down) Key(StoredArrangement? stored, int l, List<string> problems)
     {
-        var design = ViewLayout.DesignGrid;
+        var design = Arrangement.DesignGrid;
         if (stored is null)
         {
             return (design, false, 1.0 / design.Cols, 1.0 / design.Rows);
@@ -202,7 +202,7 @@ public sealed partial class ViewState
         }
 
         var grid = new GridSpace(named.Columns, named.Rows);
-        if (LayoutGrids.IsSane(grid))
+        if (GridBoxes.IsSane(grid))
         {
             return (grid, bound, 1.0 / grid.Cols, 1.0 / grid.Rows);
         }
@@ -228,7 +228,7 @@ public sealed partial class ViewState
                 continue;
             }
 
-            placed.Rect = LayoutSpread.Boxes([from], grid, layout, LayoutScreens.Unshown(layout))[0];
+            placed.Rect = LayoutSpread.Boxes([from], grid, layout, ArrangementScreens.Unshown(layout))[0];
         }
 
         _spread = null;

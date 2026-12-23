@@ -38,10 +38,10 @@ internal sealed partial class DesktopWindow
     private ViewState ViewForThisMonitor(AppState state) => state.ViewForMonitor(_monitor.Id);
 
     /// <summary>
-    /// [S-19601] [S-19602] The layout this display shows of its view (<see cref="AppHost.ShownLayout"/>): the view's layout of
+    /// [S-19601] [S-19602] The layout this display shows of its view (<see cref="AppHost.ShownArrangement"/>): the view's layout of
     /// this display's size, or a preview of one. The cards are its widgets, in its drawing order, at its boxes.
     /// </summary>
-    internal ViewLayout Layout => _host.ShownLayout(ViewForThisMonitor(_host.State), Surface);
+    internal Arrangement Layout => _host.ShownArrangement(ViewForThisMonitor(_host.State), Surface);
 
     /// <summary>
     /// [S-854] This surface's metrics are the real ones: its root loaded with the scale it renders at
@@ -202,7 +202,7 @@ internal sealed partial class DesktopWindow
     /// the tree, so nothing is unloaded and reloaded — a view that reacts to Unloaded would otherwise
     /// restart.
     /// </summary>
-    private void ApplyPaintOrder(ViewLayout layout)
+    private void ApplyPaintOrder(Arrangement layout)
     {
         var order = Themia.Core.Desktop.DesktopFences.PaintOrder(_host.FencesOf(layout));
         for (var i = 0; i < order.Count; i++)

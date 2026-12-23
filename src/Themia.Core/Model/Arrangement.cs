@@ -6,9 +6,9 @@ namespace Themia.Core.Model;
 /// (<see cref="ViewState.Layouts"/>); a display shows its view's layout through the host, and every rule that places a
 /// widget writes a layout's boxes.
 /// </summary>
-public sealed class ViewLayout
+public sealed class Arrangement
 {
-    internal ViewLayout(ViewState view)
+    internal Arrangement(ViewState view)
     {
         ArgumentNullException.ThrowIfNull(view);
         View = view;
@@ -44,20 +44,20 @@ public sealed class ViewLayout
 
     /// <summary>
     /// [S-19620] Bind this layout to <paramref name="grid"/>: every box goes to the nearest lines of the new grid, keeping
-    /// its place and size relative to the screen (<see cref="Geometry.LayoutGrids.OnLines"/>), at least one cell; a grid equal
+    /// its place and size relative to the screen (<see cref="Geometry.GridBoxes.OnLines"/>), at least one cell; a grid equal
     /// to the one it has moves nothing. A bound layout's grid changes only by a fit, whose boxes are laid by it first
     /// (<see cref="ViewFit.Fit"/>).
     /// </summary>
     public void Bind(Geometry.GridSpace grid)
     {
-        if (!Geometry.LayoutGrids.IsSane(grid))
+        if (!Geometry.GridBoxes.IsSane(grid))
         {
             throw new ArgumentOutOfRangeException(nameof(grid), grid, "a grid of no or of an absurd size");
         }
 
         foreach (var placed in _widgets)
         {
-            placed.Rect = Geometry.LayoutGrids.OnLines(placed.Rect, grid);
+            placed.Rect = Geometry.GridBoxes.OnLines(placed.Rect, grid);
         }
 
         (Grid, Bound) = (grid, true);

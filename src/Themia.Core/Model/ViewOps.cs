@@ -40,7 +40,7 @@ public static class ViewOps
 
         var layouts = source.Layouts.Select(layout =>
         {
-            var made = new ViewLayout(copy);
+            var made = new Arrangement(copy);
             made.KeyFrom(layout.Grid, layout.Bound);
             made.Hold(layout.Widgets.Select(placed => new WidgetInstance(copies[placed.Widget]) { Rect = placed.Rect }));
             return made;

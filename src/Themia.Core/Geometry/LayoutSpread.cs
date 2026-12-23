@@ -14,7 +14,7 @@ namespace Themia.Core.Geometry;
 /// <item>the same relative place (the block's corner as a fraction of the layout it was placed on, on <c>L</c>'s nearest
 /// lines), or the corner the caller names (a paste into its originals' view: at the originals there, the paste's offset
 /// kept), and the same size in cells (a cell is 10 DIP on every layout, [S-19621]: the count carries, the fraction does not);</item>
-/// <item>fitted to each kind's sizing on <c>L</c>'s metrics (<see cref="LayoutScreens"/>) at the widget scale of a display that
+/// <item>fitted to each kind's sizing on <c>L</c>'s metrics (<see cref="ArrangementScreens"/>) at the widget scale of a display that
 /// shows it, as one block (<see cref="GridFit.Layout"/>: touching widgets still touch); a desktop icon keeps its cells, its
 /// box being the desktop grid's ([S-11887]);</item>
 /// <item>landed as a placement lands a block (<see cref="BlockGeometry.PlaceAt"/>, <see cref="BlockGeometry.Land"/>): on
@@ -35,7 +35,7 @@ public static class LayoutSpread
     /// metrics; ones that may not write geometry yet stand aside for <paramref name="to"/>'s own grid's screen). With
     /// <paramref name="corner"/> (fractions of <paramref name="to"/>) the block's corner goes there instead of its relative place.
     /// </summary>
-    public static IReadOnlyList<FracRect> Boxes(IReadOnlyList<WidgetInstance> block, GridSpace from, ViewLayout to, LayoutMetrics on, (double X, double Y)? corner = null)
+    public static IReadOnlyList<FracRect> Boxes(IReadOnlyList<WidgetInstance> block, GridSpace from, Arrangement to, ArrangementMetrics on, (double X, double Y)? corner = null)
     {
         ArgumentNullException.ThrowIfNull(block);
         ArgumentNullException.ThrowIfNull(to);
@@ -49,7 +49,7 @@ public static class LayoutSpread
         var screen = metrics.Screen;
 
         // 1. The block's corner at its relative place (or the one named), each member at its offset and size in cells.
-        var cells = block.Select(w => LayoutGrids.Cells(w.Rect, from).Box).ToList();
+        var cells = block.Select(w => GridBoxes.Cells(w.Rect, from).Box).ToList();
         var (left, top) = (cells.Min(c => c.X), cells.Min(c => c.Y));
         var (x, y) = corner ?? (from.X(left), from.Y(top));
         var (col, row) = (grid.Col(x), grid.Row(y));
@@ -77,24 +77,24 @@ public static class LayoutSpread
         }
 
         // [S-19620] Whole cells of the layout: float noise of the sums above taken off, so a box equals itself on every read.
-        return [.. landed.Select(r => LayoutGrids.OnLines(r, grid))];
+        return [.. landed.Select(r => GridBoxes.OnLines(r, grid))];
     }
 
     /// <summary>
     /// The metrics a spread lays out on for <paramref name="to"/>: <paramref name="on"/> where they may write geometry and are
     /// of its grid, else its own grid's screen ([S-854]: a display not settled yet writes nothing by its metrics).
     /// </summary>
-    private static LayoutMetrics Usable(ViewLayout to, LayoutMetrics on)
+    private static ArrangementMetrics Usable(Arrangement to, ArrangementMetrics on)
     {
         if (!on.Writable)
         {
-            return LayoutScreens.Unshown(to);
+            return ArrangementScreens.Unshown(to);
         }
 
         if (GridGeometry.GridDims(on.Screen) != to.Grid)
         {
             Log.Warn(Scope, $"view '{to.View.Id}': the metrics given for its layout of {to.Grid.Cols} x {to.Grid.Rows} cells are of another grid ({on.Screen.Width} x {on.Screen.Height} DIPs); spread on its own grid's screen");
-            return LayoutScreens.Unshown(to);
+            return ArrangementScreens.Unshown(to);
         }
 
         return on;

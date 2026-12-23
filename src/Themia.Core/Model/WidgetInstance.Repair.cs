@@ -84,15 +84,15 @@ public sealed partial class WidgetInstance
     /// [S-44] The part of <see cref="Repair"/> that is this layout's: the box, in reach of the screen and over the size floor;
     /// [S-19620] in <paramref name="layout"/> on its grid's screen and back on its lines.
     /// </summary>
-    public IReadOnlyList<string> RepairBox(ViewLayout? layout = null)
+    public IReadOnlyList<string> RepairBox(Arrangement? layout = null)
     {
         var repairs = new List<string>();
-        var screen = layout is null ? UnitScreen : LayoutScreens.Own(layout);
+        var screen = layout is null ? UnitScreen : ArrangementScreens.Own(layout);
         var settled = GridGeometry.Clamp(Rect, screen);
         if (layout is not null && settled != Rect)
         {
             // Brought into reach: back on the layout's lines, as every box of it stands.
-            settled = LayoutGrids.OnLines(settled, layout.Grid);
+            settled = GridBoxes.OnLines(settled, layout.Grid);
         }
 
         if (settled != Rect)
@@ -109,11 +109,11 @@ public sealed partial class WidgetInstance
     /// on the grid) at the free spot nearest the top left of <paramref name="layout"/> on its grid's screen, the
     /// other placements counted; that corner when none is free.
     /// </summary>
-    internal FracRect Natural(ViewLayout layout)
+    internal FracRect Natural(Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
 
-        var screen = LayoutScreens.Own(layout);
+        var screen = ArrangementScreens.Own(layout);
         var sizing = SizeFit.Of(this);
         var size = SizeFit.Limits(sizing, screen, Scale) is { } limits
             ? (limits.Width.Range(sizing.Natural.Width * Scale / screen.Width), limits.Height.Range(sizing.Natural.Height * Scale / screen.Height))
@@ -123,6 +123,6 @@ public sealed partial class WidgetInstance
         var others = layout.Widgets.Where(w => !ReferenceEquals(w, this)).Select(w => w.Rect).ToList();
         var at = Desktop.DesktopGrid.NearestFree(size, area.X, area.Y, others, screen)
             ?? GridGeometry.Clamp(new FracRect(area.X, area.Y, size.Item1, size.Item2), screen);
-        return LayoutGrids.OnLines(at, layout.Grid);
+        return GridBoxes.OnLines(at, layout.Grid);
     }
 }

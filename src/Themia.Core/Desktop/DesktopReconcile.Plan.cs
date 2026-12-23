@@ -137,8 +137,8 @@ public static partial class DesktopReconcile
         (double Width, double Height) cellDip,
         Func<DesktopItem, FracRect, WidgetInstance> create,
         IReadOnlyList<DesktopLandingSpot?>? spots = null,
-        Func<ViewLayout, ScreenMetrics?>? screenOf = null,
-        Func<ViewState, GridSpace, ViewLayout?>? layoutOf = null)
+        Func<Arrangement, ScreenMetrics?>? screenOf = null,
+        Func<ViewState, GridSpace, Arrangement?>? layoutOf = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
@@ -186,7 +186,7 @@ public static partial class DesktopReconcile
         // shows on its own grid's screen ([S-19605]); with no screenOf at all, every layout on the primary display's.
         var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), layout => screenOf is null
             ? screen
-            : screenOf(layout) is { IsUsable: true } on ? on : LayoutScreens.Own(layout));
+            : screenOf(layout) is { IsUsable: true } on ? on : ArrangementScreens.Own(layout));
         var shown = new Dictionary<ViewState, HashSet<string>>(ReferenceEqualityComparer.Instance);
         HashSet<string> ShownOn(ViewState view)
         {
@@ -215,7 +215,7 @@ public static partial class DesktopReconcile
         }
 
         // [S-19610] On the free desktop: a cell on every layout of the view, the drop's layout at the drop.
-        void Land(ViewState view, ViewLayout? at, DesktopItem item, double? x, double? y)
+        void Land(ViewState view, Arrangement? at, DesktopItem item, double? x, double? y)
         {
             if (ShownOn(view).Contains(item.Key))
             {
@@ -300,7 +300,7 @@ public static partial class DesktopReconcile
     /// [S-5591] [S-19610] The layout of <paramref name="view"/> a spot's point is on: the saved layout of its grid (none: the
     /// display showed a preview); a spot of no display, the view's first saved layout (<see cref="ViewState.FirstLayout"/>).
     /// </summary>
-    private static ViewLayout? DroppedOn(ViewState view, DesktopLandingSpot spot)
+    private static Arrangement? DroppedOn(ViewState view, DesktopLandingSpot spot)
         => spot.Grid is { } grid ? view.Layouts.FirstOrDefault(l => l.Bound && l.Grid == grid) : view.FirstLayout;
 
     /// <summary>

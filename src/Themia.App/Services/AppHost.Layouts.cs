@@ -36,7 +36,7 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-19611] Lay <paramref name="viewId"/>'s layout of <paramref name="grid"/> again as the fit from its layout of
-    /// <paramref name="from"/> (<see cref="LayoutCommands.Remake"/>), on the metrics it is laid out on (<see cref="LayoutMetricsOf"/>):
+    /// <paramref name="from"/> (<see cref="LayoutCommands.Remake"/>), on the metrics it is laid out on (<see cref="ArrangementMetricsOf"/>):
     /// one undo step.
     /// </summary>
     public void RemakeLayout(string viewId, GridSpace grid, GridSpace from)
@@ -44,7 +44,7 @@ internal sealed partial class AppHost
         var remade = false;
         Mutate(
             state => remade = state.FindView(viewId) is { } view && LayoutPreviews.Saved(view, grid) is { } layout
-                && LayoutCommands.Remake(view, grid, from, LayoutMetricsOf(layout), DeskCellDip),
+                && LayoutCommands.Remake(view, grid, from, ArrangementMetricsOf(layout), DeskCellDip),
             undo: UndoAction.Change);
         Log.Info(Scope, remade
             ? $"view '{viewId}': the layout of {grid.Cols} x {grid.Rows} cells remade from {from.Cols} x {from.Rows}"

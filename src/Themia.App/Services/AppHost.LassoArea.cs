@@ -42,7 +42,7 @@ internal sealed partial class AppHost
         {
             if (State.FindView(viewId) is { } view)
             {
-                CreateFence(surface, area, LassoArea.IconsInside(ShownLayout(view, surface.Surface), area));
+                CreateFence(surface, area, LassoArea.IconsInside(ShownArrangement(view, surface.Surface), area));
             }
         };
 
@@ -87,9 +87,9 @@ internal sealed partial class AppHost
             {
                 // [S-19604] [S-19606] Laid on the layout the display edits (a preview saved by it); spread to the view's others.
                 var view = state.FindView(viewId) ?? state.ActiveView();
-                if (EditLayout(view, surface.Surface) is { } layout)
+                if (EditArrangement(view, surface.Surface) is { } layout)
                 {
-                    view.Add(widget, layout, LayoutMetricsOf);
+                    view.Add(widget, layout, ArrangementMetricsOf);
                 }
             },
             undo: UndoAction.Add);

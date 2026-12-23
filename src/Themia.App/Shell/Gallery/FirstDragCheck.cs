@@ -515,7 +515,7 @@ internal static partial class FirstDragCheck
                 }
 
                 // [S-19620] On the lines of the view's design, as every box of a layout stands; the display binds it at its first show.
-                var widget = WidgetInstance.Create(kind.Id, LayoutGrids.OnLines(new FracRect(x / W, y / H, natural.Width / W, natural.Height / H), ScratchViews.Layout(view).Grid));
+                var widget = WidgetInstance.Create(kind.Id, GridBoxes.OnLines(new FracRect(x / W, y / H, natural.Width / W, natural.Height / H), ScratchViews.Layout(view).Grid));
                 ScratchViews.Place(view, widget);
                 placed.Add((kind, widget));
                 x += natural.Width + 240;

@@ -219,7 +219,7 @@ internal sealed partial class AppHost : IDesktopDesk
     /// what it carries (<see cref="DesktopPicks.Moving"/>), and the press that began it no longer narrows
     /// the selection on its release.
     /// </summary>
-    public List<string> DeskMoving(ViewLayout layout, string heldId)
+    public List<string> DeskMoving(Arrangement layout, string heldId)
     {
         LayoutDesk();
         _desk.CancelPress();
@@ -1094,7 +1094,7 @@ internal sealed partial class AppHost : IDesktopDesk
         Mutate(state =>
         {
             // [S-19604] On the layout the target display shows (a preview saved by the drop).
-            if (EditLayout(targetView, target.Surface) is not { } layout)
+            if (EditArrangement(targetView, target.Surface) is not { } layout)
             {
                 return;
             }
@@ -1120,7 +1120,7 @@ internal sealed partial class AppHost : IDesktopDesk
                 }
 
                 // [S-19606] At its spot on the layout it was dropped on; spread to the view's others.
-                targetView.Add(new WidgetInstance(widget.Widget) { Rect = spots[i] }, layout, LayoutMetricsOf);
+                targetView.Add(new WidgetInstance(widget.Widget) { Rect = spots[i] }, layout, ArrangementMetricsOf);
             }
 
             // [S-13041] [S-16461] Into a fence or out of one, all of them by where the held icon lands; one that left its view
@@ -1156,7 +1156,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
         var sourceView = State.ViewForMonitor(sourceSurface.Monitor.Id);
         var targetView = State.ViewForMonitor(target.Monitor.Id);
-        var moving = ShownLayout(sourceView, sourceSurface.Surface).Widgets.Where(w => DeskKey(w) is { } key && drag.Keys.Contains(key)).ToList();
+        var moving = ShownArrangement(sourceView, sourceSurface.Surface).Widgets.Where(w => DeskKey(w) is { } key && drag.Keys.Contains(key)).ToList();
         var held = moving.FindIndex(w => DesktopItemKeys.Comparer.Equals(DeskKey(w), drag.Held));
         if (moving.Count == 0 || held < 0)
         {
@@ -1199,7 +1199,7 @@ internal sealed partial class AppHost : IDesktopDesk
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
         if (moving.TrueForAll(w => w.Config is IDesktopItemConfig))
         {
-            var cell = DesktopFences.DropCell(FenceIndex.Of(ShownLayout(targetView, target.Surface)), spots[held], to, ids, SearchedFences);
+            var cell = DesktopFences.DropCell(FenceIndex.Of(ShownArrangement(targetView, target.Surface)), spots[held], to, ids, SearchedFences);
             var (dx, dy) = (cell.X - spots[held].X, cell.Y - spots[held].Y);
             spots = [.. spots.Select(r => r with { X = r.X + dx, Y = r.Y + dy })];
         }
@@ -1222,7 +1222,7 @@ internal sealed partial class AppHost : IDesktopDesk
             return;
         }
 
-        var layout = ShownLayout(State.ViewForMonitor(surface.Monitor.Id), surface.Surface);
+        var layout = ShownArrangement(State.ViewForMonitor(surface.Monitor.Id), surface.Surface);
         var widgets = new Dictionary<string, WidgetInstance>(DesktopItemKeys.Comparer);
 
         // [S-13042] A fence's icons are its own to order (its Sort by): the free ones are sorted.
@@ -1256,7 +1256,7 @@ internal sealed partial class AppHost : IDesktopDesk
             state.Desktop.Sort = by;
 
             // [S-19604] On the layout the display shows: a preview is saved by the sort (the same object, its icons the ones sorted).
-            if (EditLayout(layout.View, surface.Surface) is not { } edit)
+            if (EditArrangement(layout.View, surface.Surface) is not { } edit)
             {
                 return;
             }

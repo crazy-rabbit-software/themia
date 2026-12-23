@@ -27,30 +27,30 @@ public sealed class DesktopLayoutsTests
     private static WidgetInstance Create(DesktopItem item, FracRect rect) => new() { Id = Guid.NewGuid().ToString("n"), Config = new DeskIconFake { Item = item.Key }, Rect = rect };
 
     /// <summary>A view whose first layout is <see cref="Wide"/>'s grid and whose second is <see cref="Small"/>'s.</summary>
-    private static (AppState State, ViewState View, ViewLayout A, ViewLayout B) TwoLayouts()
+    private static (AppState State, ViewState View, Arrangement A, Arrangement B) TwoLayouts()
     {
         var view = ViewState.Create("Home", GridGeometry.GridDims(Wide));
-        var b = new ViewLayout(view);
+        var b = new Arrangement(view);
         b.Bind(GridGeometry.GridDims(Small));
         view.AddLayout(b);
         return (new AppState { Views = [view], ActiveViewId = view.Id }, view, view.Layouts[0], b);
     }
 
-    private static ScreenMetrics? ScreenOf(ViewLayout layout) => layout.Grid == GridGeometry.GridDims(Wide) ? Wide : Small;
+    private static ScreenMetrics? ScreenOf(Arrangement layout) => layout.Grid == GridGeometry.GridDims(Wide) ? Wide : Small;
 
     private static (double W, double H) Size(ScreenMetrics screen) => DesktopGrid.IconSize(new SizeDip(Cell.W, Cell.H), screen);
 
     private static FracRect FirstFree(IReadOnlyList<FracRect> occupied, ScreenMetrics screen)
         => DesktopGrid.Arrive([.. occupied], Size(screen), null, null, screen)!.Value;
 
-    private static WidgetInstance IconOf(ViewLayout layout, string name)
+    private static WidgetInstance IconOf(Arrangement layout, string name)
         => layout.Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == Desk + name);
 
-    private static void Whole(ViewLayout layout)
+    private static void Whole(Arrangement layout)
     {
         foreach (var widget in layout.Widgets.Where(w => w.Config is IDesktopItemConfig))
         {
-            Assert.True(LayoutGrids.Cells(widget.Rect, layout.Grid).Whole, $"{widget.Id} is not whole cells of {layout.Grid}");
+            Assert.True(GridBoxes.Cells(widget.Rect, layout.Grid).Whole, $"{widget.Id} is not whole cells of {layout.Grid}");
         }
     }
 
@@ -85,7 +85,7 @@ public sealed class DesktopLayoutsTests
         var onA = IconOf(a, "a.txt").Rect;
         Assert.Equal(FirstFree([a.Find("wall")!.Rect], Wide), onA);
         var (w, h) = Size(Small);
-        Assert.Equal(LayoutGrids.OnLines(new FracRect(onA.X, onA.Y, w, h), b.Grid), IconOf(b, "a.txt").Rect);
+        Assert.Equal(GridBoxes.OnLines(new FracRect(onA.X, onA.Y, w, h), b.Grid), IconOf(b, "a.txt").Rect);
         Whole(b);
     }
 
@@ -123,15 +123,15 @@ public sealed class DesktopLayoutsTests
         var (state, view, a, b) = TwoLayouts();
         var there = new ScreenMetrics(1440, 900);
         var previews = new LayoutPreviews();
-        var preview = previews.Shown(view, new LayoutMetrics(there, 1, Settled: true), new SizeDip(Cell.W, Cell.H));
+        var preview = previews.Shown(view, new ArrangementMetrics(there, 1, Settled: true), new SizeDip(Cell.W, Cell.H));
         var asked = new List<GridSpace>();
-        ViewLayout? LayoutOf(ViewState v, GridSpace grid)
+        Arrangement? LayoutOf(ViewState v, GridSpace grid)
         {
             asked.Add(grid);
             return grid == preview.Grid ? previews.Adopt(preview) : null;
         }
 
-        ScreenMetrics? On(ViewLayout layout) => ReferenceEquals(layout, preview) ? there : ScreenOf(layout);
+        ScreenMetrics? On(Arrangement layout) => ReferenceEquals(layout, preview) ? there : ScreenOf(layout);
 
         var plan = DesktopReconcile.Plan(state, [File("x.png")], []);
         DesktopReconcile.Apply(state, plan, Wide, Cell, Create, [new DesktopLandingSpot(view.Id, 0.5, 0.5) { Grid = preview.Grid }], On, LayoutOf);
@@ -244,7 +244,7 @@ public sealed class DesktopLayoutsTests
         Assert.Equal((a.Grid.X(10), a.Grid.Y(80)), (IconOf(a, "a.txt").Rect.X, IconOf(a, "a.txt").Rect.Y));
         var onB = IconOf(b, "a.txt").Rect;
         Assert.True(DesktopGrid.Free(onB, [b.Find("fence")!.Rect]), $"{onB} stays under the fence on B");
-        Assert.Equal(DesktopGrid.Arrive([b.Find("fence")!.Rect], (onB.W, onB.H), null, null, LayoutScreens.Own(b)), onB);
+        Assert.Equal(DesktopGrid.Arrive([b.Find("fence")!.Rect], (onB.W, onB.H), null, null, ArrangementScreens.Own(b)), onB);
         Assert.Single(DesktopFences.FreeIcons(b));
     }
 

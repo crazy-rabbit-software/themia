@@ -35,12 +35,12 @@ public sealed class WidgetClipboard
     /// <summary>
     /// [S-72]/[S-1588] Snapshot the picked widgets of one layout of a view. Returns false, leaving the clipboard as it was, when none of them is in the view.
     /// </summary>
-    public bool Copy(ViewLayout layout, IEnumerable<string> ids) => Set(layout, ids, ClipboardMode.Copy);
+    public bool Copy(Arrangement layout, IEnumerable<string> ids) => Set(layout, ids, ClipboardMode.Copy);
 
     /// <summary>[S-73] As <see cref="Copy"/>, but the paste moves the originals instead of copying them.</summary>
-    public bool Cut(ViewLayout layout, IEnumerable<string> ids) => Set(layout, ids, ClipboardMode.Cut);
+    public bool Cut(Arrangement layout, IEnumerable<string> ids) => Set(layout, ids, ClipboardMode.Cut);
 
-    private bool Set(ViewLayout layout, IEnumerable<string> ids, ClipboardMode mode)
+    private bool Set(Arrangement layout, IEnumerable<string> ids, ClipboardMode mode)
     {
         var payload = PlacementPayload.FromView(layout, ids, mode == ClipboardMode.Cut ? PlacementMode.Move : PlacementMode.Copy);
         if (payload is null)

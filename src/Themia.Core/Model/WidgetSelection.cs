@@ -138,7 +138,7 @@ public sealed class WidgetSelection
     /// [S-1973] Tab in edit mode: the widget after the primary in reading order, alone; Shift+Tab goes back.
     /// False when there is nothing to land on.
     /// </summary>
-    public bool Cycle(ViewLayout layout, bool backwards, IReadOnlySet<string>? hidden = null)
+    public bool Cycle(Arrangement layout, bool backwards, IReadOnlySet<string>? hidden = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         return SelectionRules.Cycle(layout, SameView(layout.View) ? Primary : null, backwards, hidden) is { } next && Replace(layout.View.Id, [next]);
@@ -216,7 +216,7 @@ public static class SelectionRules
     /// (<see cref="Geometry.Lattice.Overlaps(FracRect, FracRect)"/>: more than float noise), in view order. <paramref name="hidden"/> are left out (cards that draw nothing). A band of no
     /// area touches nothing.
     /// </summary>
-    public static List<string> Lasso(ViewLayout layout, FracRect band, IReadOnlySet<string>? hidden = null)
+    public static List<string> Lasso(Arrangement layout, FracRect band, IReadOnlySet<string>? hidden = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
 
@@ -279,7 +279,7 @@ public static class SelectionRules
     }
 
     /// <summary>[S-1582] Ctrl+A: every widget of the view, less the hidden ones.</summary>
-    public static List<string> All(ViewLayout layout, IReadOnlySet<string>? hidden = null)
+    public static List<string> All(Arrangement layout, IReadOnlySet<string>? hidden = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         return [.. layout.Widgets.Where(w => hidden?.Contains(w.Id) != true).Select(w => w.Id)];
@@ -291,7 +291,7 @@ public static class SelectionRules
     /// not in the view) Tab lands on the first, Shift+Tab on the last. Hidden widgets are skipped;
     /// null when the view has none to land on.
     /// </summary>
-    public static string? Cycle(ViewLayout layout, string? currentId, bool backwards, IReadOnlySet<string>? hidden = null)
+    public static string? Cycle(Arrangement layout, string? currentId, bool backwards, IReadOnlySet<string>? hidden = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
 
@@ -323,7 +323,7 @@ public static class SelectionRules
     /// [S-1584]/[S-1588] The selected widgets that are in the view, in view order: what a drag moves
     /// and what a copy or move takes. Ids not in the view are ignored.
     /// </summary>
-    public static List<string> InView(ViewLayout layout, IEnumerable<string> ids)
+    public static List<string> InView(Arrangement layout, IEnumerable<string> ids)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(ids);

@@ -169,7 +169,7 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-13042] The icons no card draws now: the ones their fences do not show, [S-20220] as a held move would leave them.</summary>
-    private HashSet<string> HiddenByFences(Themia.Core.Model.ViewLayout layout)
+    private HashSet<string> HiddenByFences(Themia.Core.Model.Arrangement layout)
     {
         var hidden = _host.FenceHidden(layout, Metrics);
         if (_fencing is { } fencing)

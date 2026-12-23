@@ -24,7 +24,7 @@ public sealed class LayoutSpreadTests
         var view = ViewState.Create("Desk", grids[0]);
         foreach (var grid in grids.Skip(1))
         {
-            var layout = new ViewLayout(view);
+            var layout = new Arrangement(view);
             layout.Bind(grid);
             view.AddLayout(layout);
         }
@@ -40,7 +40,7 @@ public sealed class LayoutSpreadTests
     }
 
     /// <summary>A new clock <paramref name="id"/> at its natural cells from (<paramref name="col"/>, <paramref name="row"/>) of <paramref name="on"/>.</summary>
-    private static WidgetInstance At(string id, ViewLayout on, int col, int row)
+    private static WidgetInstance At(string id, Arrangement on, int col, int row)
     {
         var (w, h) = Natural();
         var widget = WidgetInstance.Create(Clock, on.Grid.Frac(new CellBox(col, row, w, h)));
@@ -49,14 +49,14 @@ public sealed class LayoutSpreadTests
     }
 
     /// <summary>Widget <paramref name="id"/>'s box on <paramref name="layout"/> as cells, asserting it is whole cells.</summary>
-    private static CellBox Cells(ViewLayout layout, string id)
+    private static CellBox Cells(Arrangement layout, string id)
     {
-        var (box, whole) = LayoutGrids.Cells(layout.Find(id)!.Rect, layout.Grid);
+        var (box, whole) = GridBoxes.Cells(layout.Find(id)!.Rect, layout.Grid);
         Assert.True(whole, $"'{id}' stands off the lines of {layout.Grid}: {layout.Find(id)!.Rect}");
         return box;
     }
 
-    private static List<string> Order(ViewLayout layout) => [.. layout.Widgets.Select(w => w.Id)];
+    private static List<string> Order(Arrangement layout) => [.. layout.Widgets.Select(w => w.Id)];
 
     /// <summary>Every layout: its grid, then each widget's id and box in drawing order.</summary>
     private static List<string> Shape(ViewState view)
@@ -69,7 +69,7 @@ public sealed class LayoutSpreadTests
         var (w, h) = Natural();
         var clock = At("x", view.Layouts[0], 96, 27);
 
-        view.Add(clock, view.Layouts[0], LayoutScreens.Unshown);
+        view.Add(clock, view.Layouts[0], ArrangementScreens.Unshown);
 
         Assert.Same(clock, view.Layouts[0].Find("x"));
         Assert.Equal(new CellBox(96, 27, w, h), Cells(view.Layouts[0], "x"));
@@ -90,11 +90,11 @@ public sealed class LayoutSpreadTests
         clock.Id = "x";
 
         // The second layout shown on a display whose widgets are at 200 %: the clock's content takes twice the DIPs there.
-        view.Add(clock, view.Layouts[0], l => ReferenceEquals(l, second) ? new LayoutMetrics(LayoutScreens.Own(l), 2, Settled: true) : LayoutScreens.Unshown(l));
+        view.Add(clock, view.Layouts[0], l => ReferenceEquals(l, second) ? new ArrangementMetrics(ArrangementScreens.Own(l), 2, Settled: true) : ArrangementScreens.Unshown(l));
 
-        CellBox Least(ViewLayout layout, double scale)
+        CellBox Least(Arrangement layout, double scale)
         {
-            var limits = SizeFit.Limits(clock, LayoutScreens.Own(layout), scale)!;
+            var limits = SizeFit.Limits(clock, ArrangementScreens.Own(layout), scale)!;
             var w = GridSpace.Nearest(limits.Width.Min * layout.Grid.Cols);
             return new CellBox(0, 0, w, GridSpace.Nearest(limits.At(limits.Width.Min).Height.Min * layout.Grid.Rows));
         }
@@ -113,7 +113,7 @@ public sealed class LayoutSpreadTests
         var second = view.Layouts[1];
         var (w, h) = Natural();
 
-        view.Add(At("x", view.Layouts[0], 96, 27), view.Layouts[0], l => ReferenceEquals(l, second) ? new LayoutMetrics(LayoutScreens.Own(l), 2, Settled: false) : LayoutScreens.Unshown(l));
+        view.Add(At("x", view.Layouts[0], 96, 27), view.Layouts[0], l => ReferenceEquals(l, second) ? new ArrangementMetrics(ArrangementScreens.Own(l), 2, Settled: false) : ArrangementScreens.Unshown(l));
 
         Assert.Equal(new CellBox(128, 36, w, h), Cells(second, "x"));
     }
@@ -124,10 +124,10 @@ public sealed class LayoutSpreadTests
         var (_, view) = View(A, B);
         var second = view.Layouts[1];
         var (w, h) = Natural();
-        view.Add(At("y", second, 128, 36), second, LayoutScreens.Unshown);
+        view.Add(At("y", second, 128, 36), second, ArrangementScreens.Unshown);
 
         // Placed where y stands on the first layout (the user's own choice there); on the second its place is y's.
-        view.Add(At("x", view.Layouts[0], 96, 27), view.Layouts[0], LayoutScreens.Unshown);
+        view.Add(At("x", view.Layouts[0], 96, 27), view.Layouts[0], ArrangementScreens.Unshown);
 
         var (x, y) = (Cells(second, "x"), Cells(second, "y"));
         Assert.Equal(new CellBox(128, 36, w, h), y);
@@ -145,9 +145,9 @@ public sealed class LayoutSpreadTests
         var (w, h) = Natural();
         var wall = WidgetInstance.Create(new WidgetId("notes"), full.Grid.Frac(new CellBox(0, 0, 60, 40)));
         wall.Id = "wall";
-        view.Add(wall, full, LayoutScreens.Unshown);
+        view.Add(wall, full, ArrangementScreens.Unshown);
 
-        view.Add(At("x", view.Layouts[0], 96, 27), view.Layouts[0], LayoutScreens.Unshown);
+        view.Add(At("x", view.Layouts[0], 96, 27), view.Layouts[0], ArrangementScreens.Unshown);
 
         Assert.Equal(new CellBox(30, 10, w, h), Cells(full, "x"));
         Assert.True(Cells(full, "x").Overlaps(Cells(full, "wall")));
@@ -160,7 +160,7 @@ public sealed class LayoutSpreadTests
         var (w, h) = Natural();
         var block = new[] { At("x", view.Layouts[0], 10, 10), At("y", view.Layouts[0], 10 + w, 10) };
 
-        view.Add(block, view.Layouts[0], LayoutScreens.Unshown);
+        view.Add(block, view.Layouts[0], ArrangementScreens.Unshown);
 
         var (x, y) = (Cells(view.Layouts[1], "x"), Cells(view.Layouts[1], "y"));
         // The block's corner at its relative place (10/192 and 10/108 of the second's 256 x 144), the offsets kept.
@@ -175,10 +175,10 @@ public sealed class LayoutSpreadTests
         var (_, view) = View(A, C);
         var narrow = view.Layouts[1];
 
-        view.Add(At("x", view.Layouts[0], 190, 106), view.Layouts[0], LayoutScreens.Unshown);
+        view.Add(At("x", view.Layouts[0], 190, 106), view.Layouts[0], ArrangementScreens.Unshown);
 
         var box = narrow.Find("x")!.Rect;
-        Assert.Equal(GridGeometry.Clamp(box, LayoutScreens.Own(narrow)), box);
+        Assert.Equal(GridGeometry.Clamp(box, ArrangementScreens.Own(narrow)), box);
         Cells(narrow, "x");
     }
 
@@ -189,7 +189,7 @@ public sealed class LayoutSpreadTests
         var clock = At("x", view.Layouts[0], 96, 27);
         var box = clock.Rect;
 
-        view.Add(clock, view.Layouts[0], LayoutScreens.Unshown);
+        view.Add(clock, view.Layouts[0], ArrangementScreens.Unshown);
 
         Assert.Same(clock, Assert.Single(view.OnlyLayout().Widgets));
         Assert.Equal(box, clock.Rect);
@@ -200,20 +200,20 @@ public sealed class LayoutSpreadTests
     {
         var (_, view) = View(A, B);
         var clock = At("x", view.Layouts[0], 96, 27);
-        view.Add(clock, view.Layouts[0], LayoutScreens.Unshown);
+        view.Add(clock, view.Layouts[0], ArrangementScreens.Unshown);
 
-        Assert.Throws<ArgumentException>(() => view.Add(clock, view.Layouts[0], LayoutScreens.Unshown));
-        Assert.Throws<ArgumentException>(() => view.Add(At("y", view.Layouts[0], 0, 0), ViewState.Create("Other", A).Layouts[0], LayoutScreens.Unshown));
+        Assert.Throws<ArgumentException>(() => view.Add(clock, view.Layouts[0], ArrangementScreens.Unshown));
+        Assert.Throws<ArgumentException>(() => view.Add(At("y", view.Layouts[0], 0, 0), ViewState.Create("Other", A).Layouts[0], ArrangementScreens.Unshown));
         Assert.Empty(view.CheckInvariants());
     }
 
     /// <summary>The plan of a paste of <paramref name="ids"/> taken from <paramref name="from"/>, landing with its corner at (col, row) of <paramref name="on"/>.</summary>
-    private static PastePlan Paste(ViewLayout from, string[] ids, PlacementMode mode, ViewLayout on, int col, int row)
+    private static PastePlan Paste(Arrangement from, string[] ids, PlacementMode mode, Arrangement on, int col, int row)
     {
         var payload = PlacementPayload.FromView(from, ids, mode)!;
         var bounds = BlockGeometry.Bounds([.. payload.Widgets.Select(w => w.Rect)]);
         var (x, y) = (on.Grid.X(col) + (bounds.W / 2), on.Grid.Y(row) + (bounds.H / 2));
-        return payload.Plan(x, y, LayoutScreens.Own(on));
+        return payload.Plan(x, y, ArrangementScreens.Own(on));
     }
 
     [Fact]
@@ -221,11 +221,11 @@ public sealed class LayoutSpreadTests
     {
         var (state, view) = View(A, B, C);
         var (w, h) = Natural();
-        view.Add(At("x", view.Layouts[0], 10, 10), view.Layouts[0], LayoutScreens.Unshown);
+        view.Add(At("x", view.Layouts[0], 10, 10), view.Layouts[0], ArrangementScreens.Unshown);
         view.Layouts[1].Find("x")!.Rect = B.Frac(new CellBox(150, 100, w, h));
 
         var plan = Paste(view.Layouts[0], ["x"], PlacementMode.Copy, view.Layouts[0], 10 + w + 5, 10);
-        state.ApplyPlacement(plan, view.Id, v => v.Layouts[0], LayoutScreens.Unshown);
+        state.ApplyPlacement(plan, view.Id, v => v.Layouts[0], ArrangementScreens.Unshown);
 
         var copy = Assert.Single(plan.Roots);
         Assert.Equal(new CellBox(10 + w + 5, 10, w, h), Cells(view.Layouts[0], copy));
@@ -241,12 +241,12 @@ public sealed class LayoutSpreadTests
         var (state, view) = View(A, B);
         var (source, _) = View(A);
         var from = source.Views[0];
-        from.Add(At("x", from.Layouts[0], 96, 27), from.Layouts[0], LayoutScreens.Unshown);
+        from.Add(At("x", from.Layouts[0], 96, 27), from.Layouts[0], ArrangementScreens.Unshown);
         state.Views.Add(from);
         var (w, h) = Natural();
 
         var plan = Paste(from.Layouts[0], ["x"], PlacementMode.Copy, view.Layouts[0], 20, 20);
-        state.ApplyPlacement(plan, view.Id, v => v.Layouts[0], LayoutScreens.Unshown);
+        state.ApplyPlacement(plan, view.Id, v => v.Layouts[0], ArrangementScreens.Unshown);
 
         var copy = Assert.Single(plan.Roots);
         Assert.Equal(new CellBox(20, 20, w, h), Cells(view.Layouts[0], copy));
@@ -259,13 +259,13 @@ public sealed class LayoutSpreadTests
     {
         var (state, view) = View(A, B);
         var (w, h) = Natural();
-        view.Add([At("x", view.Layouts[0], 10, 10), At("y", view.Layouts[0], 100, 60)], view.Layouts[0], LayoutScreens.Unshown);
+        view.Add([At("x", view.Layouts[0], 10, 10), At("y", view.Layouts[0], 100, 60)], view.Layouts[0], ArrangementScreens.Unshown);
         var placed = view.Layouts.Select(l => l.Find("x")).ToList();
         var elsewhere = view.Layouts[1].Find("x")!.Rect;
         var orderThere = Order(view.Layouts[1]);
 
         var plan = Paste(view.Layouts[0], ["x"], PlacementMode.Move, view.Layouts[0], 60, 40);
-        state.ApplyPlacement(plan, view.Id, v => v.Layouts[0], LayoutScreens.Unshown);
+        state.ApplyPlacement(plan, view.Id, v => v.Layouts[0], ArrangementScreens.Unshown);
 
         Assert.Equal(new CellBox(60, 40, w, h), Cells(view.Layouts[0], "x"));
         Assert.Equal(["y", "x"], Order(view.Layouts[0]));
@@ -279,7 +279,7 @@ public sealed class LayoutSpreadTests
     public void S19607_a_widget_handed_to_another_view_leaves_every_layout_of_its_own_and_one_undo_brings_it_back_on_each()
     {
         var (state, view) = View(A, B);
-        view.Add([At("x", view.Layouts[0], 10, 10), At("y", view.Layouts[0], 100, 60)], view.Layouts[0], LayoutScreens.Unshown);
+        view.Add([At("x", view.Layouts[0], 10, 10), At("y", view.Layouts[0], 100, 60)], view.Layouts[0], ArrangementScreens.Unshown);
         Assert.True(view.Layouts[1].SendToBack("y"));
         view.Layouts[1].Find("x")!.Rect = B.Frac(new CellBox(150, 100, 20, 10));
         var (target, _) = View(A, C);
@@ -290,7 +290,7 @@ public sealed class LayoutSpreadTests
 
         // A drag handed to a display showing the other view: a move, landing on its first layout.
         var plan = Paste(view.Layouts[0], ["x"], PlacementMode.Move, other.Layouts[0], 40, 20);
-        state.ApplyPlacement(plan, other.Id, v => v.Layouts[0], LayoutScreens.Unshown);
+        state.ApplyPlacement(plan, other.Id, v => v.Layouts[0], ArrangementScreens.Unshown);
         Assert.True(history.Commit(state, UndoAction.Move));
         var after = (Shape(view), Shape(other));
 
@@ -315,7 +315,7 @@ public sealed class LayoutSpreadTests
     {
         var (state, view) = View(A, B);
         var (w, h) = Natural();
-        view.Add([At("x", view.Layouts[0], 10, 10), At("y", view.Layouts[0], 100, 60), At("z", view.Layouts[0], 10, 60)], view.Layouts[0], LayoutScreens.Unshown);
+        view.Add([At("x", view.Layouts[0], 10, 10), At("y", view.Layouts[0], 100, 60), At("z", view.Layouts[0], 10, 60)], view.Layouts[0], ArrangementScreens.Unshown);
         Assert.True(view.Layouts[1].SendToBack("y"));
         view.Layouts[1].Find("y")!.Rect = B.Frac(new CellBox(200, 100, w, h));
         var before = Shape(view);
@@ -342,7 +342,7 @@ public sealed class LayoutSpreadTests
     public void S19612_a_duplicated_view_copies_every_layout_with_its_grid_boxes_and_order_under_new_ids()
     {
         var (state, view) = View(A, B);
-        view.Add([At("x", view.Layouts[0], 10, 10), At("y", view.Layouts[0], 100, 60)], view.Layouts[0], LayoutScreens.Unshown);
+        view.Add([At("x", view.Layouts[0], 10, 10), At("y", view.Layouts[0], 100, 60)], view.Layouts[0], ArrangementScreens.Unshown);
         Assert.True(view.Layouts[1].SendToBack("y"));
         view.Layouts[1].Find("x")!.Rect = B.Frac(new CellBox(150, 100, 30, 12));
 
@@ -370,6 +370,6 @@ public sealed class LayoutSpreadTests
         var copy = ViewOps.Duplicate(state, state.Views[0].Id)!;
 
         Assert.False(copy.OnlyLayout().Bound);
-        Assert.Equal(ViewLayout.DesignGrid, copy.OnlyLayout().Grid);
+        Assert.Equal(Arrangement.DesignGrid, copy.OnlyLayout().Grid);
     }
 }

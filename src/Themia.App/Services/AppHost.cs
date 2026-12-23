@@ -235,7 +235,7 @@ internal sealed partial class AppHost : IDisposable
 
     /// <summary>
     /// Locate a widget by id across every view: its view and its shared part (its box is a layout's,
-    /// <see cref="ViewLayout.Find"/>). Returns null when it no longer exists.
+    /// <see cref="Arrangement.Find"/>). Returns null when it no longer exists.
     /// </summary>
     public (ViewState View, ViewWidget Widget)? Find(string? widgetId)
     {

@@ -57,7 +57,7 @@ public sealed class FenceGridTests
 
     private static WidgetInstance IconOf(ViewState view, string name) => IconOn(view.OnlyLayout(), name);
 
-    private static WidgetInstance IconOn(ViewLayout layout, string name) => layout.Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == Desk + name);
+    private static WidgetInstance IconOn(Arrangement layout, string name) => layout.Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == Desk + name);
 
     [Fact]
     public void S13040_a_fences_cells_are_desktop_grid_cells()
@@ -380,7 +380,7 @@ public sealed class FenceGridTests
         var (view, fence, config) = Fenced(40, 10, 3, 1, "a", "b", "c", "d", "e");
         var screen = new ScreenMetrics(1280, 720);
         var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
-        var second = new ViewLayout(view);
+        var second = new Arrangement(view);
         second.Bind(GridGeometry.GridDims(screen));
         var narrow = new FracRect(0.3, 0.2, 2 * box.W, FenceCells.TitleHeight(screen) + box.H);
         foreach (var widget in view.Widgets)
@@ -405,7 +405,7 @@ public sealed class FenceGridTests
         {
             var icons = layout.Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
             Assert.Equal(5, icons.Count);
-            Assert.All(icons, icon => Assert.True(LayoutGrids.Cells(icon.Rect, layout.Grid).Whole, $"{icon.Id} is off {layout.Grid}'s cells"));
+            Assert.All(icons, icon => Assert.True(GridBoxes.Cells(icon.Rect, layout.Grid).Whole, $"{icon.Id} is off {layout.Grid}'s cells"));
             for (var i = 0; i < icons.Count; i++)
             {
                 for (var j = i + 1; j < icons.Count; j++)
@@ -570,7 +570,7 @@ public sealed class FenceGridTests
         var (view, fence, config) = Fenced(40, 10, 3, 2, names);
         var screen = new ScreenMetrics(1280, 720);
         var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
-        var second = new ViewLayout(view);
+        var second = new Arrangement(view);
         second.Bind(GridGeometry.GridDims(screen));
         var tall = new FracRect(0.2, 0.1, 3 * box.W, FenceCells.TitleHeight(screen) + (3 * box.H));
         foreach (var widget in view.Widgets)
@@ -598,7 +598,7 @@ public sealed class FenceGridTests
     {
         var (view, fence, config) = Fenced(40, 10, 3, 2, "a");
         var small = new GridSpace(100, 60);
-        var second = new ViewLayout(view);
+        var second = new Arrangement(view);
         second.Bind(small);
         foreach (var widget in view.Widgets)
         {

@@ -49,8 +49,8 @@ public static class KindFolds
 
             // [S-19600] The parts' places are the view's first layout's boxes: a fold reads and writes them there, and a
             // part folded away leaves every layout.
-            var before = StateLayouts.Ids(entry);
-            var flat = StateLayouts.Flatten(entry);
+            var before = StateArrangements.Ids(entry);
+            var flat = StateArrangements.Flatten(entry);
             foreach (var into in folds.Values.Select(f => f.Into).Distinct(StringComparer.Ordinal).ToList())
             {
                 Alone(placed, into, folds, viewName, notes);
@@ -58,7 +58,7 @@ public static class KindFolds
                 Touching(placed, into, folds, selves.TryGetValue(into, out var self) ? self : null, viewName, notes);
             }
 
-            StateLayouts.Unflatten(entry, before, flat);
+            StateArrangements.Unflatten(entry, before, flat);
         }
 
         return notes;

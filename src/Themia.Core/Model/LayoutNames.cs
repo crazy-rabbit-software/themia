@@ -24,7 +24,7 @@ public static class LayoutNames
             ("height", LocaleFormat.Integer((long)(grid.Rows * GridGeometry.CellDip))));
 
     /// <summary>[S-19611] <paramref name="layout"/>'s name, or null for a design (no screen's yet).</summary>
-    public static string? Of(ViewLayout layout)
+    public static string? Of(Arrangement layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
         return layout.Bound ? Of(layout.Grid) : null;

@@ -7,7 +7,7 @@ namespace Themia.Core.Geometry;
 /// and is put on a grid's lines (<see cref="OnLines"/>). A layout's grid is whole 10-DIP cells of a screen
 /// ([S-19621]); its boxes are fractions of that screen on its lines, stored as cells ([S-19601]).
 /// </summary>
-public static class LayoutGrids
+public static class GridBoxes
 {
     /// <summary>
     /// [S-19620] The most cells a grid has on an axis: 2048, a screen of 20480 DIPs, far past any display (an 8K panel at

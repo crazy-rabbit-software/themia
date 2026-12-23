@@ -85,7 +85,7 @@ internal sealed partial class AppHost
         {
             // [S-854] A layout on a display whose metrics are provisional rescales nothing. [S-19602] Every saved layout, each
             // on its own metrics (a preview is made again from them at the new box).
-            if (LayoutMetricsOf(saved) is not { Writable: true } metrics)
+            if (ArrangementMetricsOf(saved) is not { Writable: true } metrics)
             {
                 continue;
             }
@@ -285,12 +285,12 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-19604] The layout a drop on <paramref name="grid"/> lands on where the display of that grid showing
-    /// <paramref name="view"/> shows a preview: that preview, saved by this change (<see cref="EditLayout"/>); null when no such
+    /// <paramref name="view"/> shows a preview: that preview, saved by this change (<see cref="EditArrangement"/>); null when no such
     /// display is there or it may not write.
     /// </summary>
-    private ViewLayout? DropLayout(ViewState view, GridSpace grid)
+    private Arrangement? DropLayout(ViewState view, GridSpace grid)
         => SurfacesNow().FirstOrDefault(s => string.Equals(s.ViewId, view.Id, StringComparison.Ordinal) && s.Grid == grid) is { } surface
-            ? EditLayout(view, surface)
+            ? EditArrangement(view, surface)
             : null;
 
     /// <summary>
@@ -316,21 +316,21 @@ internal sealed partial class AppHost
         }
 
         var shown = surfaces.Where(s => State.FindView(s.ViewId) is not null)
-            .Select(s => new DesktopShownView(ShownLayout(State.FindView(s.ViewId)!, s), s.Screen)).ToList();
+            .Select(s => new DesktopShownView(ShownArrangement(State.FindView(s.ViewId)!, s), s.Screen)).ToList();
 
         // [S-19602] A stand-in joins a saved layout: the primary's where it shows one, else its view's first, on its metrics.
         DesktopShownView? primary = null;
         if (alive.FirstOrDefault(w => w.Monitor.IsPrimary) is { } main && State.FindView(main.CurrentViewId) is { } mainView)
         {
-            var layout = ShownLayout(mainView, main.Surface);
-            primary = mainView.Layouts.Contains(layout) ? new DesktopShownView(layout, main.Metrics) : new DesktopShownView(mainView.FirstLayout, LayoutMetricsOf(mainView.FirstLayout).Screen);
+            var layout = ShownArrangement(mainView, main.Surface);
+            primary = mainView.Layouts.Contains(layout) ? new DesktopShownView(layout, main.Metrics) : new DesktopShownView(mainView.FirstLayout, ArrangementMetricsOf(mainView.FirstLayout).Screen);
         }
 
         var plan = DesktopDisplays.Plan(State, [.. _displays.Select(d => d.Id)], shown, primary, HostDesktopItems.Instance.Items, (DeskCellDip.Width, DeskCellDip.Height));
         if (plan.Changes(State))
         {
             Log.Info(Scope, $"desktop items on the displays: +{plan.Adds.Count} stand-in(s), -{plan.Removes.Count}, {plan.Moves.Count} moved into the work area");
-            Mutate(state => DesktopDisplays.Apply(state, plan, (DeskCellDip.Width, DeskCellDip.Height), (item, rect) => NewItemWidget(kind.Id, item, rect), LayoutMetricsOf), undo: null);
+            Mutate(state => DesktopDisplays.Apply(state, plan, (DeskCellDip.Width, DeskCellDip.Height), (item, rect) => NewItemWidget(kind.Id, item, rect), ArrangementMetricsOf), undo: null);
         }
 
     }
@@ -357,7 +357,7 @@ internal sealed partial class AppHost
             // [S-19604] A layout the arrange moves icons on is saved where it is a preview (the same object: the moves stand).
             foreach (var surface in surfaces)
             {
-                if (ShownOn(surface) is { } shown && moves.Exists(m => shown.Widgets.Contains(m.Widget)) && EditLayout(shown.View, surface) is null)
+                if (ShownOn(surface) is { } shown && moves.Exists(m => shown.Widgets.Contains(m.Widget)) && EditArrangement(shown.View, surface) is null)
                 {
                     moves.RemoveAll(m => shown.Widgets.Contains(m.Widget));
                 }
@@ -368,7 +368,7 @@ internal sealed partial class AppHost
     }
 
     /// <summary>[S-19602] The layout <paramref name="surface"/> shows of its view (a preview included), or null for no view.</summary>
-    private ViewLayout? ShownOn(SurfaceMetrics surface) => State.FindView(surface.ViewId) is { } view ? ShownLayout(view, surface) : null;
+    private Arrangement? ShownOn(SurfaceMetrics surface) => State.FindView(surface.ViewId) is { } view ? ShownArrangement(view, surface) : null;
 
     private static void MoveDesktopIcons(List<(WidgetInstance Widget, FracRect Rect)> moves)
     {
@@ -419,7 +419,7 @@ internal sealed partial class AppHost
         foreach (var widget in widgets)
         {
             // The holder's one layout, no display's: nothing to spread to.
-            holder.Add(widget, holder.FirstLayout, LayoutScreens.Unshown);
+            holder.Add(widget, holder.FirstLayout, ArrangementScreens.Unshown);
         }
 
         // [S-13710] Named by the icons' own names: the hint says what is placed.

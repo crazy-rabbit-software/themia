@@ -92,7 +92,7 @@ public sealed class AppStateStoreTests : IDisposable
         var view = state.ActiveView();
         var widget = view.OnlyLayout().Widgets[0];
         // [S-19601] Whole cells of the layout's grid (a first run's design, 256 x 144): the file holds them as cells.
-        var rect = ViewLayout.DesignGrid.Frac(new Themia.Core.Widgets.CellBox(28, 32, 84, 63));
+        var rect = Arrangement.DesignGrid.Frac(new Themia.Core.Widgets.CellBox(28, 32, 84, 63));
         widget.Rect = rect;
         widget.Background = FillChoice.Transparent();
         ((ClockConfig)widget.Config).HiddenParts = [];

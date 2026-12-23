@@ -244,7 +244,7 @@ public static class ArrangementScale
             if (DesktopGrid.NearestFree((box.W, box.H), box.X, box.Y, occupied, screen) is { } free)
             {
                 occupied.Add(free);
-                boxes[i] = LayoutGrids.Cells(free, to.Grid).Box;
+                boxes[i] = GridBoxes.Cells(free, to.Grid).Box;
             }
             else
             {

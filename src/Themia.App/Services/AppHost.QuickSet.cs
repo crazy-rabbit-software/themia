@@ -17,7 +17,7 @@ internal sealed partial class AppHost
     public QuickSetOffer QuickSetFor(string shownViewId) => QuickSet.For(State, Selection, shownViewId);
 
     /// <summary>[S-11754] The selection page's model on the display showing <paramref name="shown"/>; null while nothing there is selected.</summary>
-    public SelectionModel? SelectionModelFor(ViewLayout? shown) => SelectionPage.Of(State, Selection, shown);
+    public SelectionModel? SelectionModelFor(Arrangement? shown) => SelectionPage.Of(State, Selection, shown);
 
     /// <summary>[S-20051] What the widgets stand on, their card or nothing, in one step.</summary>
     public void SetGround(IReadOnlyList<string> ids, WidgetGround ground) => Change(ids, (view, of) => QuickSet.SetGround(view, of, State.Design.Background, ground));

@@ -178,7 +178,7 @@ public sealed class PlacementPayload
     /// [S-1588] A snapshot of the picked widgets of one layout of a view, in its order, with their original ids.
     /// Null when none of the ids is in the view.
     /// </summary>
-    public static PlacementPayload? FromView(ViewLayout layout, IEnumerable<string> ids, PlacementMode mode, string? anchorId = null)
+    public static PlacementPayload? FromView(Arrangement layout, IEnumerable<string> ids, PlacementMode mode, string? anchorId = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(ids);
@@ -215,7 +215,7 @@ public sealed class PlacementPayload
     /// [S-13705] [S-13710] Unplaced desktop icons placed as new item widgets: <paramref name="holder"/>'s widgets (one per icon,
     /// laid as one block), fresh ids on every landing as a copy's, named by <paramref name="names"/>. Null when it holds none.
     /// </summary>
-    public static PlacementPayload? ForIcons(ViewLayout holder, IReadOnlyList<string> names)
+    public static PlacementPayload? ForIcons(Arrangement holder, IReadOnlyList<string> names)
     {
         ArgumentNullException.ThrowIfNull(holder);
         ArgumentNullException.ThrowIfNull(names);
@@ -232,7 +232,7 @@ public sealed class PlacementPayload
     /// [S-19341] <paramref name="basis"/> is the screen the gallery's cards stand on (the display's own, at no view's zoom):
     /// on a view made on another screen they come out at their size in that view's layout, held where the pointer held them.
     /// </summary>
-    public static PlacementPayload? ForGallery(ViewLayout gallery, IEnumerable<string> ids, double heldX, double heldY, SizeDip? basis = null)
+    public static PlacementPayload? ForGallery(Arrangement gallery, IEnumerable<string> ids, double heldX, double heldY, SizeDip? basis = null)
     {
         ArgumentNullException.ThrowIfNull(gallery);
         ArgumentNullException.ThrowIfNull(ids);

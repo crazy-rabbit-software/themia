@@ -95,7 +95,7 @@ public sealed class FenceSourceTests
         var (first, _) = Fence("first", FenceSource.Desktop, FenceFileType.Images);
         var (second, _) = Fence("second", FenceSource.Desktop, FenceFileType.Images);
         view.AddRange([first, second]);
-        var other = new ViewLayout(view);
+        var other = new Arrangement(view);
         other.Bind(new GridSpace(128, 72));
         foreach (var placed in view.Layouts[0].Widgets)
         {

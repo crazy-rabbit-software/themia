@@ -30,9 +30,9 @@ public sealed class ViewInvariantsTests
     }
 
     /// <summary>A second layout of <paramref name="view"/> placing <paramref name="widgets"/>, taken by the view.</summary>
-    private static ViewLayout SecondLayout(ViewState view, params ViewWidget[] widgets)
+    private static Arrangement SecondLayout(ViewState view, params ViewWidget[] widgets)
     {
-        var layout = new ViewLayout(view);
+        var layout = new Arrangement(view);
         foreach (var widget in widgets)
         {
             layout.Place(new WidgetInstance(widget) { Rect = new FracRect(0.5, 0.5, 0.1, 0.1) });
@@ -119,9 +119,9 @@ public sealed class ViewInvariantsTests
         var view = TwoWidgets();
         var second = SecondLayout(view, view.Widgets[0], view.Widgets[1]);
         var added = Widget("c", 0.5);
-        var spread = LayoutSpread.Boxes([added], view.Layouts[0].Grid, second, LayoutScreens.Unshown(second));
+        var spread = LayoutSpread.Boxes([added], view.Layouts[0].Grid, second, ArrangementScreens.Unshown(second));
 
-        view.Add(added, view.Layouts[0], LayoutScreens.Unshown);
+        view.Add(added, view.Layouts[0], ArrangementScreens.Unshown);
 
         Assert.Same(added.Widget, view.Widgets[^1]);
         Assert.Same(added, view.Layouts[0].Widgets[^1]);
@@ -152,7 +152,7 @@ public sealed class ViewInvariantsTests
     {
         var view = TwoWidgets();
 
-        Assert.Throws<ArgumentException>(() => view.AddLayout(new ViewLayout(ViewState.Create("Other"))));
+        Assert.Throws<ArgumentException>(() => view.AddLayout(new Arrangement(ViewState.Create("Other"))));
         Assert.Single(view.Layouts);
     }
 }
