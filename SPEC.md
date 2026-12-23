@@ -6062,6 +6062,18 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   read at the least type size (9, `ScaleFloor.Text`) inside the least inset, so nothing larger is needed; one cell holds no
   readable number. It is the host's floor too (`GridGeometry.MinWidgetDip`), so a stored card of any size at or over it loads and
   draws as stored. Tests `WidgetSizingTests.S20601_`, `TenDipCellTests.S19621_S20601_`.
+- **[S-20602]** **What a widget shows at a size is a list of forms, data in the SDK** (WR-157: "you may add / remove details
+  depending on size, but try to keep it to a minimum"). A base or a view states its forms (`FormNeed`: how much it says, the room
+  its parts need at scale 1, its smallest text and glyph), the richest first, and one function picks (`FormFit.Fit`): the richest
+  whose smallest text is 9 or more and whose smallest glyph is 12 or more (`ScaleFloor`) at the scale the box holds; of two
+  that say the same (a row and a stack), the one that draws what the widget is about larger; where none is legible, the last, so
+  a card is never empty. The scale is the largest that fits, with no upper stop: a block stops growing only where it reaches the
+  inset on one axis, and what is left on the other is shared evenly round it. A long text is cut before its form is drawn under
+  its natural size (`FormNeed.Cut`). No view compares its size with a number of its own to choose what it shows. A form depends on
+  the widest value its kind states (WR-15), never on the reading of the moment. Tests `FormFitTests.S20602_`.
+- **[S-20603]** **One inset at every size** (`FamilySpace.InsetAt`): the family's 12 on an axis of 54 and more, less on a smaller
+  one (5 on a thin row's 30), never under 2. A form of a few parts in the middle of its card keeps a tenth of the side, between the
+  same limits (`FamilySpace.CentredInsetAt`, `FormNeed.Centred`): it lines up with no neighbour. Tests `FormFitTests.S20603_`.
 - **[S-2438]** A kind states its size as a pure function of its config (`WidgetDescriptor.Sizing`, a `WidgetSizing`): `Natural`
   (`SizeDip`, a width and a height), what a new card gets, in DIPs of the card's box at widget scale 1 (`WidgetSizing.Of`). `Min`
   and `Max` are the shared ones ([S-20601]), a desktop icon's its natural. A size is fitted axis by axis (`WidgetSizing.Fit`);
@@ -6072,7 +6084,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
 - **[S-2440]** **A list of rows** (`IKitRows` on its config: `Rows`, how many a new card stands, the kind's own number and never
   a setting, [S-19929]; `Lines` per row, 1 or 2): its natural height is its rows at their optimal (each row's 28 or 40, [S-6704], grown to whole grid
   cells, [S-14500]) from the card's top edge to its foot edge, a table's titles over them and the add footer under
-  them where it adds in place; its least is one row; its width 220..520, a new one 300 (`KitSizing`). The card resizes
+  them where it adds in place; a new one is 300 wide (`KitSizing`). The card resizes
   by one grid cell ([S-14500]); its rows, the add row and the titles keep their size, the last row the card reaches cut
   by its foot or the add row ([S-14810], [S-14811]); no rows are stored ([S-14502]); more items than the rows shown scroll inside
   them (the wheel as before). Its plan is the same

@@ -29,6 +29,30 @@ public static class FamilySpace
     /// <summary>The card's edge to its content, every side, every tier.</summary>
     public const double Inset = S3;
 
+    /// <summary>[S-20603] The least inset: what a widget at the shared least still keeps between its ink and its edge.</summary>
+    public const double LeastInset = 2;
+
+    /// <summary>[S-20603] The share of a side its inset grows by, and where that line starts: 5 in a thin row's 30, 2 at the least, the family's 12 from 54 on.</summary>
+    private const double InsetSlope = 0.3, InsetStart = 4;
+
+    /// <summary>
+    /// [S-20603] The inset at both ends of an axis <paramref name="length"/> long: the family's (<see cref="Inset"/>) on anything
+    /// from 54 up, less on a smaller one, never under <see cref="LeastInset"/>. One rule for every kind that draws small.
+    /// </summary>
+    public static double InsetAt(double length)
+        => double.IsFinite(length) ? Math.Clamp((length * InsetSlope) - InsetStart, LeastInset, Inset) : Inset;
+
+    /// <summary>
+    /// [S-20603] The inset of a form that stands its last few parts in the middle of the card (<see cref="Themia.Core.Widgets.FormNeed.Centred"/>):
+    /// nothing in it lines up with a neighbour's edge, so a small card gives more of itself to the text. A tenth of the side,
+    /// between the same two limits.
+    /// </summary>
+    public static double CentredInsetAt(double length)
+        => double.IsFinite(length) ? Math.Clamp(length / 10, LeastInset, Inset) : Inset;
+
+    /// <summary>[S-20603] What the insets leave of an axis <paramref name="length"/> long.</summary>
+    public static double Within(double length) => Math.Max(0, length - (2 * InsetAt(length)));
+
     /// <summary>[S-9601] The Header widget's line, and a tool line's ([S-12481]): one BodyStrong (or Body) line.</summary>
     public const double HeaderLine = 20;
 
