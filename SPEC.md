@@ -2403,23 +2403,25 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   16, its name at 48, its control ending 16 from the card's edge. The page is drawn again on every change
   of the state; what is open, the sub-page, the scroll and the keyboard's place (a box's caret too) are
   kept by the rows' keys.
-- **[S-20120]** **One level, one step** (owner, 2026-12-22, WR-128, WR-129: "different indentations even though they are the
-  same", "they should also be properly indented because they are in a child section"): a row's words stand at 48 and one step
-  of 28 further in for each row it is opened under (`ShellMetrics.Page.WordsAt`, the one place an indent comes from):
-  a card's own row level 0, a row a section opened level 1, one belonging to the row
-  before it ([S-20037]) level 2 (`SettingsRows.Levels`). **What a row opens stands one level further in than the row**,
-  whatever it is: a choice's and a lookup's options (the dot where the level's words start), a colour's swatches and mixer,
-  the font and the icon picker, a line of text or a question asked in place; never at the card's edge. Its ground, the
-  secondary fill, still runs across the card. Tests `SettingsMenuTests.S20120_`.
-- **[S-20640]** **The first mark of what a row opens stands one step in from that row's name** (owner, 2026-12-23, WR-160: "the
-  indents of the select boxes are wrong at some places. fix everywhere."): 28, at every level, whether the row has an icon or
+- **[S-20120]** **What a row opens stands at that row's name; only a child section steps in** (owner, 2026-12-23, WR-169: "they
+  sould be inline with the name, not indented, but if the section is indented they should be too of course."): a row's words
+  stand at 48, and one step of 28 further in for each child section it is in (`ShellMetrics.Page.WordsAt`, the one place an
+  indent comes from). What a row opens keeps the row's own level (`SettingsRows.Opened`), whatever it is: a card's rows, a
+  choice's and a lookup's options (the dot where the name starts), a colour's swatches and mixer, a moment's days and hours, the
+  font and the icon picker, a line of text or a question asked in place; never at the card's edge. A **child section** is what
+  belongs to the row before it (`SettingsLine.Inset`, [S-20037]: an account's calendars, what a switch brings): it stands one step
+  further in (`SettingsRows.Levels`; WR-129: "properly indented because they are in a child section"), and in it names and
+  options share one edge again. The ground of what opened, the secondary fill, still runs across the card. *(Until 2026-12-23 every
+  row opened one step further in than its opener.)* Tests `SettingsMenuTests.S20120_`.
+- **[S-20640]** **The first mark of what a row opens starts where that row's name does** (owner, 2026-12-23, WR-169; WR-160: "the
+  indents of the select boxes are wrong at some places. fix everywhere."): at every level, whether the row has an icon or
   none: a radio's circle, a ticked line's check (or its empty room), a box, a font's name, a row's words. The names of one
   choice's options stand in one column: where some of them have an icon and some have none, the ones without keep its room.
-  So stand a version's bullets ([S-20683]) and what unfolds past them, under a name without an icon too; the mark of a setting for
+  So stand a version's bullets ([S-20683]) and what unfolds past them, at a name without an icon too; the mark of a setting for
   all widgets ([S-20661]) starts where the setting's name does.
-  A ground that shows under the pointer runs a button's room before the mark (`FootAt`, `FootPad`). Test `SettingsMenuTests.S20640_`.
+  A ground that shows under the pointer runs a button's room before the mark (`FootAt`, `FootPad`). Tests `SettingsInputTests.S20640_`, `SettingsMenuTests.S20640_`.
 - **[S-20641]** **A handle moves nothing**: the grip of a thing put in order ([S-2317]) stands at its card's edge, before the
-  icon; the icon stays at 16 and the name at 48, as on every card, so what the thing opens is one step in from its name.
+  icon; the icon stays at 16 and the name at 48, as on every card, so what the thing opens starts at its name.
 - **[S-20642]** Debug's `--render editbar <dir> --only indents` opens every row that opens on every page (the app's, every widget
   kind's and style's, several widgets', the layout editor's), measures it as laid out, each tab as it opens too, and fails where [S-20640] does not hold or a name stands off its level.
 - **[S-20121]** **An input is one component, a file each** (owner, 2026-12-22, WR-128: "creating reusable components and use
@@ -2427,7 +2429,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   draws every row kind of the row model ([S-2302]), one component a file (`SwitchField`, `NumberField`, `TextField`, `ChoiceField`,
   `LookupField`, `ColourField`, `PickerField` for a font or an icon, `CommandField`, `LinkField`, `PartField`, `AskField`, the looks as
   pictures `StyleGallery`, the tab strip `PageTabButton`), over
-  the one frame of a row (`RowFrame`: icon, name, caption, what stands at its end, the chevron, the level's indent). `PageView`
+  the one frame of a row (`RowFrame`: icon, name, caption, what stands at its end, the chevron, the level's indent; what a row opens stands at the row's own level, [S-20120]). `PageView`
   lays them out in cards and is what they ask of (`IInputPage`: what is typed and refused, drawing again, the focus); it
   builds no input itself.
 - **[S-20122]** **An amount picked from an ordered row of them is a slider with the steps** (owner, 2026-12-22, WR-129: "these
@@ -2553,8 +2555,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-2308]** The **inline pickers** (Karpo's §670–§676): every choice of one, every colour, every font,
   every icon and every lookup is a card that opens, never a popup or a drop-down: its head shows the
   icon, the name, what holds (a colour's swatch and words, a choice's words) and a chevron (up while
-  open); opened, the picker stands inside the card under a hairline on Windows' secondary card fill, one level
-  in ([S-20120]). One card is open at a time, scrolled to the top of the flyout as it opens. A **choice**: radio rows
+  open); opened, the picker stands inside the card under a hairline on Windows' secondary card fill, from
+  the row's name in ([S-20120]). One card is open at a time, scrolled to the top of the flyout as it opens. A **choice**: radio rows
   36 tall, more than six in up to three columns of at least 180. A **lookup** (the language, a place, a
   time zone): a search box over at most eight results and a status line ("3 found", "No results",
   "Searching…"), the card the same height whatever is typed; its own options filtered as typed
@@ -2614,7 +2616,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   its icon buttons (`Tools`: a view's Duplicate and Delete, an account's Sign out; their keys work while the head
   has the keyboard) and, where it is put in order (`Order`), Windows' gripper at its head's start (Karpo's §551
   handle, moving nothing, [S-20641]): the whole card dragged by it, or
-  Ctrl+Up / Down on its head. Opened, its rows one level in ([S-2303]); a picker inside is folded ([S-2348]).
+  Ctrl+Up / Down on its head. Opened, its rows' names under its own ([S-20120]); a picker inside is folded ([S-2348]).
   Nothing on a page acts on "the selected" view, display or account.
 - **[S-2311]** The Appearance's **preview** (Karpo's §592, §613, §671; `AppearancePreview`): first on the page and
   bare (no card), the page's width and as tall as its picture at that width (it keeps its aspect), radius 4 with the
@@ -6976,7 +6978,7 @@ is gone ([S-3585]). Owning files: `Shell/ColorChoice.cs`, `Interop/ScreenColorPi
   types a colour in its hex box, §523.)* Colour tables: Windows' 48 accent colours and the neutrals
   (`ColorPresets.Windows`, `.Neutrals`, `.Surfaces`) name a colour that is one of them.
 - **[S-1574]** **The picker as Karpo's** (karpo-app docs/widgets.md §523, §627, §670, §682, §690;
-  `SettingsPanel.Picker.cs`), inline in its card ([S-2308]), from one level in ([S-20120]) to the
+  `SettingsPanel.Picker.cs`), inline in its card ([S-2308]), from the row's name ([S-20120]) to the
   controls' end, the rule `ColourPicker.Lay`: **the swatches' column** at the left — 36 DIP swatches 4
   apart, six to a line (fewer where fewer fit): the first line Default (the options' label; none where a
   colour is required) and a fill's Transparent (slashed), then the recent colours ([S-1575]), one line

@@ -10,7 +10,7 @@ using P = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.App.Shell;
 
-/// <summary>[S-2308] [S-20121] A choice's options, standing in the card they opened in: radio rows a level in.</summary>
+/// <summary>[S-2308] [S-20121] A choice's options, standing in the card they opened in: radio rows, their circles where the choice's name starts ([S-20640]).</summary>
 internal static class ChoiceField
 {
     /// <summary>
@@ -99,6 +99,6 @@ internal static class ChoiceField
         return radio;
     }
 
-    /// <summary>[S-20120] An option's sides: its dot in the icon column on the page, where its level's words start in what a row opened.</summary>
+    /// <summary>[S-20120] An option's sides: its dot in the icon column on the page, where its level's names start in what a row opened.</summary>
     public static Thickness OptionMargin(PageRow row) => new(row.Inside ? P.WordsAt(row.Level) : P.IconAt, 0, P.EndInset, 0);
 }

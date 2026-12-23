@@ -79,7 +79,7 @@ internal static class CommandField
         button.VerticalContentAlignment = VerticalAlignment.Center;
 
         // [S-20501] After Plain, which clears the padding: its words start where the names of the rows round it do.
-        button.Padding = new Thickness(P.FootPad(row.Level), 0, P.FootPad(row.Level), 0);
+        button.Padding = row.Inside ? new Thickness(P.FootPad, 0, P.FootPad, 0) : new Thickness(0);
         button.Margin = row.Inside ? new Thickness(P.FootAt(row.Level), Fluent.Space1, 0, Fluent.Space1) : new Thickness(0);
         button.Resources["ButtonForegroundDisabled"] = ThemeBrush.Of("TextFillColorDisabledBrush", Colors.Gray);
         AutomationProperties.SetName(button, Said(row));

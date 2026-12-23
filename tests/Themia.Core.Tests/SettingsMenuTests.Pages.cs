@@ -111,7 +111,7 @@ public sealed partial class SettingsMenuTests
         var versions = SettingsMenu.Versions(host).Lines.OfType<SettingsSubmenu>().ToList();
         Assert.NotEmpty(versions);
         IReadOnlyList<SettingsLine>[] opened = [.. versions.Select(v => v.Lines), .. versions.SelectMany(v => v.Lines.OfType<SettingsSubmenu>()).Select(m => m.Lines), .. SettingsMenu.Pro(host).Lines.OfType<SettingsSubmenu>().Select(s => s.Lines)];
-        Assert.All(opened, lines => Assert.All(SettingsRows.Levels(lines, 1, l => l.Inset), level => Assert.Equal(1, level)));
+        Assert.All(opened, lines => Assert.All(SettingsRows.Levels(lines, 0, l => l.Inset), level => Assert.Equal(0, level)));
     }
 
     [Fact]
@@ -254,7 +254,7 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S20120_a_level_is_one_step_under_a_section_and_the_row_it_belongs_to()
+    public void S20120_what_a_row_opens_stands_at_its_name_and_only_a_child_section_steps_in()
     {
         static SettingsToggle Row(string key, bool inset = false) => new(key, key, null, true, _ => { }) { Inset = inset };
         SettingsLine[] rows =
@@ -262,7 +262,12 @@ public sealed partial class SettingsMenuTests
             Row("a"), Row("a/of", inset: true), new SettingsSeparator("-"), Row("b"), new SettingsHeading("p", "P"), Row("c"),
         ];
 
-        Assert.Equal([1, 2, 1, 1, 1, 1], SettingsRows.Levels(rows, 1, l => l.Inset));
+        // On the page and in a section that is itself a step in: at the opened row's own name, a row's child section one step further.
+        foreach (var level in new[] { 0, 1, 2 })
+        {
+            Assert.Equal(ShellMetrics.Page.WordsAt(level), ShellMetrics.Page.WordsAt(SettingsRows.Opened(level)));
+            Assert.Equal([level, level + 1, level, level, level, level], SettingsRows.Levels(rows, level, l => l.Inset));
+        }
 
         // One step a level, from the words of a row on the page.
         Assert.Equal(ShellMetrics.Page.NameAt, ShellMetrics.Page.WordsAt(0));

@@ -452,7 +452,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   `SettingsSubmenu`, `SettingsCommand`, `SettingsNote`, `SettingsField`, ...) keyed by paths that are the same
   in every language, grouped by one rule (`SettingsPages.Sectioned`) and tested in Core (`SettingsMenuTests`);
   the app draws them as Karpo's/Windows' settings cards (`Shell/Pages/PageView` lays them out; every input is one component in
-  `Shell/Pages/Inputs/` over `RowFrame`, one indent step a level, [S-20120], [S-20121]: a page or a widget asks for an input by
+  `Shell/Pages/Inputs/` over `RowFrame`, what a row opens at the row's own name, a child section alone one step in, [S-20120], [S-20121]: a page or a widget asks for an input by
   what it holds and never builds a control, `SettingsInputGuardTests`; Karpo's components one to one:
   the table in [S-2317]; a row that acts a card with a button of its words, one with nothing to say its button
   alone, [S-2318]): a row 48 tall (60 with a caption), at most two levels (a card and one level opened inside it; deeper is a sub-page behind a back

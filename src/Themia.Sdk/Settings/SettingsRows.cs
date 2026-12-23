@@ -199,14 +199,17 @@ public static class SettingsRows
     }
 
     /// <summary>
-    /// [S-20120] The level of each of <paramref name="rows"/>, the rows a row of the level above opened: <paramref name="level"/>,
-    /// one further in where a row belongs to the one before it (<paramref name="inset"/>, [S-20037]).
+    /// [S-20120] The level of what a row of <paramref name="level"/> opens: the row's own, so it starts where the row's name does; one
+    /// further in for a child section (<paramref name="inset"/>, a row belonging to the one before it, [S-20037]).
     /// </summary>
+    public static int Opened(int level, bool inset = false) => level + (inset ? 1 : 0);
+
+    /// <summary>[S-20120] The level of each of <paramref name="rows"/>, the rows a row of <paramref name="level"/> opened (<see cref="Opened"/>).</summary>
     public static IReadOnlyList<int> Levels<T>(IReadOnlyList<T> rows, int level, Func<T, bool> inset)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(inset);
-        return [.. rows.Select(r => level + (inset(r) ? 1 : 0))];
+        return [.. rows.Select(r => Opened(level, inset(r)))];
     }
 
     /// <summary>

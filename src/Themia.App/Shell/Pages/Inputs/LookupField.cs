@@ -197,7 +197,7 @@ internal sealed class LookupField
         button.VerticalContentAlignment = VerticalAlignment.Center;
 
         // [S-20640] After Plain, which clears the padding: its check starts where a radio's circle does, its ground a button's room before it.
-        button.Padding = new Thickness(P.FootPad(row.Level), 0, 0, 0);
+        button.Padding = new Thickness(P.FootPad, 0, 0, 0);
         AutomationProperties.SetName(button, row.Text);
         button.Click += (_, _) => Do(row.Toggle is { } flip ? () => flip(!row.On) : null);
         return button;
