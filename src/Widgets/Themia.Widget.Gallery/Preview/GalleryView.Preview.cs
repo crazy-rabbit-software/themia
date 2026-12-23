@@ -13,7 +13,7 @@ internal sealed partial class GalleryView : IWidgetPreviewState
     /// <summary>Where the empty, missing and failed states say they looked: a name only, never a folder of this PC.</summary>
     private const string PreviewFolder = @"C:\Users\Robin\Pictures";
 
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "slideshow", "grid", "scatter", "mosaic", "file", "sticker", "controls", "empty", "missing", "failed"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "slideshow", "grid", "file", "sticker", "controls", "empty", "missing", "failed"];
 
     public async Task ShowPreviewStateAsync(string state)
     {
@@ -29,8 +29,8 @@ internal sealed partial class GalleryView : IWidgetPreviewState
             return;
         }
 
-        // [S-769] [S-18713] The hover item, as the pointer over a slideshow shows it.
-        _view.Reveal(state == "controls");
+        // [S-769] The buttons, as the pointer over a slideshow shows them.
+        _plate.Reveal(state == "controls");
 
         if (state == "sticker")
         {
@@ -58,8 +58,6 @@ internal sealed partial class GalleryView : IWidgetPreviewState
         {
             "slideshow" or "controls" => (GallerySource.Folder, GalleryStyle.Slideshow),
             "grid" => (GallerySource.Folder, GalleryStyle.Grid),
-            "scatter" => (GallerySource.Folder, GalleryStyle.Scatter),
-            "mosaic" => (GallerySource.Folder, GalleryStyle.Mosaic),
             "file" => (GallerySource.File, GalleryStyle.Slideshow),
             _ => ((GallerySource?)null, GalleryStyle.Slideshow),
         };

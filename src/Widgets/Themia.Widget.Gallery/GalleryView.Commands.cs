@@ -1,5 +1,4 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Services;
@@ -7,10 +6,6 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Bases;
-using Themia.Sdk.Bases.Picture;
-using Themia.Sdk.Items;
-using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Sdk.WinUI.Kit;
@@ -19,7 +14,7 @@ using Themia.Widget.Gallery;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// What a person can do to the gallery while looking at it: the slideshow's hover item, opening a
+/// What a person can do to the gallery while looking at it: the slideshow's buttons, opening a
 /// picture, the picture's own menu and the widget's menu entries.
 /// <para>
 /// Keyboard ([S-29] in the original, [S-811] here): Left / Right step the slideshow and Space pauses
@@ -29,8 +24,12 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class GalleryView
 {
+    /// <summary>[S-769] [S-21341] The slideshow's buttons, over the pictures while the pointer is.</summary>
+    private readonly PicturePlate _plate;
+
     private void BuildCommands()
     {
+        Children.Add(_plate);
         RightTapped += OnRightTapped;
     }
 
@@ -39,40 +38,19 @@ internal sealed partial class GalleryView
         RightTapped -= OnRightTapped;
     }
 
-    /// <summary>The hover item where the plan offers it (a slideshow of more than one picture); none elsewhere.</summary>
-    private void PlaceControls(GalleryPlan plan)
-    {
-        _ = plan;
-        UpdateControls();
-    }
+    private void HideControls() => _plate.Show([]);
 
-    private void HideControls()
-    {
-        if (_view.Spec != PictureSpec.Bare)
-        {
-            _view.Use(PictureSpec.Bare);
-        }
-
-        _view.ShowItem(null);
-    }
-
-    private void UpdateControls()
-    {
-        var shown = IsSlideshow && _plan is { Controls: true, Mode: GalleryMode.Slideshow };
-        if (!shown)
-        {
-            HideControls();
-            return;
-        }
-
-        var bar = GalleryControls.BarAt(_area);
-        if (_view.Spec != bar)
-        {
-            _view.Use(bar);
-        }
-
-        _view.ShowItem(bar.Item is null ? null : new Item("slideshow", string.Empty) { Controls = ItemControls.Kept(GalleryControls.Slideshow(_paused, Previous, TogglePause, Next), bar.Controls) });
-    }
+    /// <summary>[S-769] Previous, Pause or Resume, Next in a slideshow of more than one picture; none elsewhere.</summary>
+    private void UpdateControls() => _plate.Show(IsSlideshow && _plan is not null
+        ?
+        [
+            new PlateButton(Glyphs.ChevronLeft, GalleryStr.WidgetsB_Gallery_Previous.Text(), Previous),
+            _paused
+                ? new PlateButton(Glyphs.Play, GalleryStr.WidgetsB_Gallery_Resume.Text(), TogglePause, Main: true)
+                : new PlateButton(Glyphs.Pause, GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause, Main: true),
+            new PlateButton(Glyphs.ChevronRight, GalleryStr.WidgetsB_Gallery_Next.Text(), Next),
+        ]
+        : []);
 
     /// <summary>Give a new frame its pointer behaviour: open on double-tap.</summary>
     private void WireFrame(GalleryFrame frame)
@@ -92,7 +70,7 @@ internal sealed partial class GalleryView
     /// <summary>
     /// [S-811]/[S-1992] A key from the shell's keyboard lease (<see cref="ControlKeys.Slideshow"/>):
     /// Left / Right step, Space pauses the slideshow, Home / End go to the first and last picture,
-    /// Enter opens the one shown. The other layouts show every picture at once and have nothing to step.
+    /// Enter opens the one shown. Many pictures at once have nothing to step.
     /// </summary>
     public bool WantsKeys => _config.Style == GalleryStyle.Slideshow && _pictures.Count > 0;
 
@@ -163,7 +141,7 @@ internal sealed partial class GalleryView
         UpdateControls();
     }
 
-    /// <summary>[S-773] Read the source again now, and deal a fresh scatter or mosaic.</summary>
+    /// <summary>[S-773] Read the source again now, and deal a shuffled folder again.</summary>
     private void RefreshNow() => _watch?.RefreshNow();
 
     /// <summary>

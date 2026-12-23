@@ -42,8 +42,7 @@ internal static class GalleryMenu
                 config.Fit, value => config.Fit = value));
         }
 
-        // [S-14410] [S-20190] The grid's columns and rows, the scatter's and the mosaic's pictures and its cells' size are the
-        // card's ([S-2449] retired): no line sets them.
+        // [S-20190] How many pictures stand at once and how large is the card's: no line sets it.
         var lines = menu.Lines;
 
         // [S-778] After the look, each group behind a divider: where the pictures come from (the

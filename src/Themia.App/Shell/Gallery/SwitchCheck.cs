@@ -478,14 +478,14 @@ internal static class SwitchCheck
     }
 
     /// <summary>
-    /// [S-6601] The user's kind of desktop: seven galleries in every style over one picture folder on
+    /// [S-6601] The user's kind of desktop: seven galleries in both styles over one picture folder on
     /// one display; on the other a video stream (when given), the visualizer, top processes and the
     /// system meters.
     /// </summary>
     private static (ViewState Galleries, ViewState Feeds) BusyViews(string pictures, string? stream)
     {
         var galleries = ViewState.Create("Busy galleries");
-        string[] styles = ["slideshow", "grid", "scatter", "mosaic", "slideshow", "grid", "mosaic"];
+        string[] styles = ["slideshow", "grid", "slideshow", "grid", "slideshow", "grid", "grid"];
         FracRect[] places =
         [
             new(0.02, 0.04, 0.30, 0.30), new(0.34, 0.04, 0.30, 0.45), new(0.66, 0.04, 0.32, 0.30),

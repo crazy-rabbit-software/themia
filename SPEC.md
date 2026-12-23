@@ -11013,7 +11013,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   to fill a box in some of its looks only (now playing's cover alone, its Full art) marks it (`PictureMark`), the layout
   dump writes its box (`pictures`), and the gap check takes a picture reaching every edge of its card as the card's top,
   foot and sides; a picture inside the card (the side cover's square) waives nothing and is judged as any part. No
-  kind-name list is left: the gallery, the video stream and now playing's picture styles are on the picture base, whose picture marks itself
+  kind-name list is left: the gallery and now playing's picture styles are on the picture base, whose picture marks itself
   ([S-18720]);
   `musicCover` left it with its kind ([S-16513]). A face that opens one thing but is no item of a list is no item to the dump either (`WidgetItems`, not
   `ItemMark`): a card-sized item waived every band (the audit of 2026-11-23 on now playing's light, [S-16509]). Tests:

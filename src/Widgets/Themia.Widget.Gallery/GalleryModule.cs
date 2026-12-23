@@ -14,7 +14,7 @@ using Themia.Widget.Gallery;
 
 namespace Themia.Widget.Gallery;
 
-/// <summary>[S-760] Pictures from a folder, one file or Bing's photo of the day: a slideshow, a grid, a scatter of prints or a mosaic, or a sticker. SPEC.md beside this file.</summary>
+/// <summary>[S-760] Pictures from a folder, one file or Bing's photo of the day: one at a time or many at once, or a sticker. SPEC.md beside this file.</summary>
 public sealed class GalleryModule : IWidgetModule
 {
     /// <summary>Its glyph, the module's own (U+E91B).</summary>
@@ -27,11 +27,11 @@ public sealed class GalleryModule : IWidgetModule
         ConfigType = typeof(GalleryConfig),
         CreateDefault = () => new GalleryConfig(),
         Json = GalleryJsonContext.Default,
-        Keywords = ["photos", "pictures", "images", "slideshow", "wallpaper", "bing"],
+        Keywords = ["photos", "pictures", "images", "slideshow", "wallpaper", "bing", "grid", "mosaic", "scatter", "photo wall"],
         Label = GalleryStr.Widget_Gallery_Label.Local(),
         Description = GalleryStr.WidgetsA_Catalog_Gallery_Description.Local(),
         Glyph = Glyph,
-        Sizing = c => GalleryPlan.Sizing((GalleryConfig)c),
+        Sizing = _ => GalleryPlan.Sizing,
         Traits = WidgetTraits.None,
         Add = new(AddFolderId.Media, 1, 0),
     };

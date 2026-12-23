@@ -259,7 +259,7 @@
             "path": "D:\\Pictures\\Holidays",
             "filePath": "",
             "recursive": true,
-            "style": "mosaic",
+            "style": "grid",
             "fit": "Fit",
             "shuffle": false,
             "slideshowSeconds": 30,

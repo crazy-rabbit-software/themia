@@ -64,7 +64,7 @@ public sealed class LocalStateFixtureTests
         var apps = Assert.IsType<Themia.Widget.ScreenTimeApps.ScreenTimeAppsConfig>(configs[8]);
         Assert.Equal((ScreenTimePeriod.Month, false, true), (apps.Period, Themia.Sdk.Parts.PartRules.Shows(apps, Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart.Average), Themia.Sdk.Parts.PartRules.Shows(apps, Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart.Percent)));
         var folder = Assert.IsType<GalleryConfig>(configs[9]);
-        Assert.Equal((GallerySource.Folder, @"D:\Pictures\Holidays", true, GalleryStyle.Mosaic, GalleryFit.Fit, false, 30, 12),
+        Assert.Equal((GallerySource.Folder, @"D:\Pictures\Holidays", true, GalleryStyle.Grid, GalleryFit.Fit, false, 30, 12),
             (folder.Source, folder.Path, folder.Recursive, folder.Style, folder.Fit, folder.Shuffle, folder.SlideshowSeconds, folder.MaxImages));
         var sticker = Assert.IsType<GalleryConfig>(configs[10]);
         Assert.Equal((GallerySource.File, @"D:\Pictures\logo.png", -12, true, "#FFCC00", 8),
