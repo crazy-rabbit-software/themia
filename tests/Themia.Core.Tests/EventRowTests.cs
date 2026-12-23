@@ -26,10 +26,10 @@ public sealed class EventRowTests
     public void S21870_the_next_event_says_how_long_until()
     {
         var row = Row(1);
-        Assert.Equal((true, "in 18 min", "45 min", true, false), (row.Next, row.Soon, row.Length, row.Joins, row.Near));
+        Assert.Equal((true, "in 18m", "45m", true, false), (row.Next, row.Soon, row.Length, row.Joins, row.Near));
         Assert.Equal(["Room 4.12 · Microsoft Teams", "Room 4.12"], row.Places);
         Assert.True(Row(1, Scope with { Now = At(10, 55) }).Near);
-        Assert.Equal("Now, 25 min left", Row(1, Scope with { Now = At(11, 20) }).Soon);
+        Assert.Equal("Now, 25m left", Row(1, Scope with { Now = At(11, 20) }).Soon);
         Assert.False(Row(1, Scope with { Now = At(11, 46) }).Joins);
         Assert.False(Row(2).Next);
         Assert.Equal("Home calendar", Row(2).Calendar);
@@ -50,8 +50,8 @@ public sealed class EventRowTests
     {
         var lines = EventRows.Lines(Sample, [new Birthday("Mia Chen", 12, 23, 1994), new Birthday("Jonas Weber", 12, 26, null)], Today, Today.AddDays(9), Scope, new EventListing(Gaps: true));
         Assert.Equal(
-            ["Design review", "45 min free", "Lunch", "30 min free", "1:1", "1 h 30 free", "Budget", "Mia Chen turns 32",
-             "Tomorrow|Thu, Dec 24|3 events · 1 h 15", "Standup 2", "Northwind", "Release", "Sat, Dec 26||", "Mountains · until Sun", "Jonas Weber's birthday"],
+            ["Design review", "45m free", "Lunch", "30m free", "1:1", "1h 30m free", "Budget", "Mia Chen turns 32",
+             "Tomorrow|Thu, Dec 24|3 events · 1h 15m", "Standup 2", "Northwind", "Release", "Sat, Dec 26||", "Mountains · until Sun", "Jonas Weber's birthday"],
             lines.Select(l => l.Kind == EventLineKind.Heading ? $"{l.Text}|{l.Unit}|{l.End}" : l.Row?.Name ?? l.Text));
         Assert.Equal("Northwind", lines.First(l => l.Row?.Name == "Release").Row!.Clash);
         Assert.Equal(10, lines.Count(l => l.IsItem));
@@ -74,8 +74,16 @@ public sealed class EventRowTests
         Assert.Equal(new GraphBox(12, 22, 40, 16), fit.Of(EventPart.End)!.Box);
         Assert.Equal(new GraphBox(56, 5, 2, 30), fit.Bar);
         Assert.Equal(66, fit.Of(EventPart.Name)!.Box.X);
-        Assert.Equal("in 18 min · Room 4.12", fit.Of(EventPart.Facts)!.Text);
+        Assert.Equal("in 18m · Room 4.12", fit.Of(EventPart.Facts)!.Text);
         Assert.Equal(default, fit.Join);
+    }
+
+    [Fact]
+    public void S21872_one_line_says_how_long_until_and_places_stand_in_one_column()
+    {
+        Assert.Equal("in 18m", EventRowLayout.Of(Row(1), 400, 30, 40, Wide).Of(EventPart.Length)!.Text);
+        Assert.Equal("1h 0m", EventRowLayout.Of(Row(2), 400, 30, 40, Wide).Of(EventPart.Length)!.Text);
+        Assert.Single(new[] { Row(1), Row(2) }.Select(row => EventRowLayout.Of(row, 800, 40, 40, Wide, row.Joins).Of(EventPart.Place)!.Box.X).Distinct());
     }
 
     [Fact]

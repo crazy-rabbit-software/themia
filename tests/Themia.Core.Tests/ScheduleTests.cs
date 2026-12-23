@@ -1,6 +1,7 @@
 using Themia.Core.Localization;
 using Themia.Core.Office;
 using Themia.Sdk.Schedule;
+using Themia.Core.Widgets;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -112,28 +113,34 @@ public sealed class ScheduleTests
     }
 
     [Theory]
-    [InlineData(45, "45 min")]
-    [InlineData(60, "1 h")]
-    [InlineData(90, "1 h 30")]
-    [InlineData(165, "2 h 45")]
-    [InlineData(125, "2 h 05")]
-    [InlineData(2880, "2 days")]
-    public void S21864_a_length_has_one_form(int minutes, string text) => Assert.Equal(text, ScheduleWords.Length(Locale.En, TimeSpan.FromMinutes(minutes)));
+    [InlineData(Locale.En)]
+    [InlineData(Locale.De)]
+    public void S21864_a_length_is_the_apps_one_wording(Locale locale)
+    {
+        foreach (var minutes in new[] { 1, 45, 60, 90, 125, 2879 })
+        {
+            Assert.Equal(Formatting.Duration(locale, TimeSpan.FromMinutes(minutes)), ScheduleWords.Length(locale, TimeSpan.FromMinutes(minutes)));
+        }
+
+        Assert.Equal(Formatting.Duration(locale, TimeSpan.FromMinutes(1)), ScheduleWords.Length(locale, TimeSpan.Zero));
+        Assert.Equal("2 days", ScheduleWords.Length(Locale.En, TimeSpan.FromDays(2)));
+    }
 
     [Fact]
     public void S21864_when_an_event_is()
     {
         string When(DateTimeOffset start, int minutes = 30, DateTimeOffset? now = null) => ScheduleWords.When(Locale.En, Timed("x", start, minutes), now ?? Now, Zone);
-        Assert.Equal("in 18 min", When(At(11)));
-        Assert.Equal("in 18 min", When(At(11), now: Now.AddSeconds(30)));
+        Assert.Equal("in 18m", When(At(11)));
+        Assert.Equal("in 18m", When(At(11), now: Now.AddSeconds(30)));
         Assert.Equal("now", When(At(10, 30)));
         Assert.Equal("ended", When(At(9)));
-        Assert.Equal("in 5 h 18", When(At(16)));
-        Assert.Equal("tomorrow", When(At(9, 0, 1)));
-        Assert.Equal("in 40 min", When(At(0, 10, 1), now: At(23, 30)));
+        Assert.Equal("in 5h 18m", When(At(16)));
+        Assert.Equal("Tomorrow", When(At(9, 0, 1)));
+        Assert.Equal("in 40m", When(At(0, 10, 1), now: At(23, 30)));
         Assert.Equal("in 3 days", ScheduleWords.Day(Locale.En, Today.AddDays(3), Today));
+        Assert.Equal(LocaleFormat.Relative(Locale.De, TimeSpan.FromDays(3)), ScheduleWords.Day(Locale.De, Today.AddDays(3), Today));
         Assert.Equal("in 6 weeks", ScheduleWords.Day(Locale.En, Today.AddDays(40), Today));
-        Assert.Equal("Now, 25 min left", ScheduleWords.NowLeft(Locale.En, Timed("x", At(11), 45), At(11, 20)));
+        Assert.Equal("Now, 25m left", ScheduleWords.NowLeft(Locale.En, Timed("x", At(11), 45), At(11, 20)));
     }
 
     [Fact]

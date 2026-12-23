@@ -28,7 +28,7 @@ public sealed record EventRow
     /// <summary>What it is called; a span of days says its last day after it ("Weekend in the mountains · until Sun").</summary>
     public required string Name { get; init; }
 
-    /// <summary>Its start, its end and its length: "11:00", "11:45", "45 min". Empty for an entry of whole days.</summary>
+    /// <summary>Its start, its end and its length: "11:00", "11:45", "45m". Empty for an entry of whole days.</summary>
     public string Start { get; init; } = string.Empty;
 
     public string End { get; init; } = string.Empty;
@@ -44,7 +44,7 @@ public sealed record EventRow
     /// <summary>"Home calendar".</summary>
     public string Calendar { get; init; } = string.Empty;
 
-    /// <summary>"in 18 min" for the next event, "Now, 25 min left" for a running one; empty for any other, and for a next one on a later day (its day's heading says when).</summary>
+    /// <summary>"in 18m" for the next event, "Now, 25m left" for a running one; empty for any other, and for a next one on a later day (its day's heading says when).</summary>
     public string Soon { get; init; } = string.Empty;
 
     /// <summary>The event it runs into (<see cref="BusyTime.Overlaps"/>) and that one's start; empty: none.</summary>
@@ -96,9 +96,9 @@ public enum EventLineKind
 }
 
 /// <summary>[S-21871] One line of a list of events.</summary>
-/// <param name="Text">A heading's day ("Tomorrow"), or a free line's words ("45 min free").</param>
+/// <param name="Text">A heading's day ("Tomorrow"), or a free line's words ("45m free").</param>
 /// <param name="Unit">A heading's date after it ("Thu, Dec 24"); empty where the day's name says it.</param>
-/// <param name="End">A heading's count at the right ("3 events · 1 h 15"); empty without events.</param>
+/// <param name="End">A heading's count at the right ("3 events · 1h 15m"); empty without events.</param>
 /// <param name="Row">The event of an item; null for the other lines.</param>
 public sealed record EventLine(EventLineKind Kind, DateOnly Day, string Text = "", string Unit = "", string End = "", EventRow? Row = null)
 {
