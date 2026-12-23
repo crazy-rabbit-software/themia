@@ -178,17 +178,21 @@ public static class ItemMenuLines
 
     /// <summary>
     /// [S-19902] A grid's item style, the desktop's icon layouts (WR-117: "the item style, like Icon only"): the icon with its
-    /// name below it, the name beside the icon, or the icon alone.
+    /// name below it, the name beside the icon, or the icon alone; [S-22482] those of them the kind has (<paramref name="offered"/>).
     /// </summary>
-    public static SettingsLine IconLayout(WidgetMenuLines menu, DesktopIconLayout layout, Action<DesktopIconLayout> set)
+    public static SettingsLine IconLayout(WidgetMenuLines menu, IReadOnlyList<DesktopIconLayout> offered, DesktopIconLayout layout, Action<DesktopIconLayout> set)
     {
         ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(offered);
         ArgumentNullException.ThrowIfNull(set);
         (int, string)[] options =
         [
-            ((int)DesktopIconLayout.Below, Str.Items_ItemStyle_Below.Text()),
-            ((int)DesktopIconLayout.Beside, Str.Items_ItemStyle_Beside.Text()),
-            ((int)DesktopIconLayout.IconOnly, Str.Items_ItemStyle_IconOnly.Text()),
+            .. offered.Select(l => ((int)l, (l switch
+            {
+                DesktopIconLayout.Beside => Str.Items_ItemStyle_Beside,
+                DesktopIconLayout.IconOnly => Str.Items_ItemStyle_IconOnly,
+                _ => Str.Items_ItemStyle_Below,
+            }).Text())),
         ];
         return menu.Choice(Glyphs.View, Str.Items_ItemStyle.Text(), options, (int)layout,
             v => set(Enum.IsDefined((DesktopIconLayout)v) ? (DesktopIconLayout)v : DesktopIconLayout.Below));
