@@ -47,14 +47,14 @@ public static class SwitchLayout
     private static PressPlan? OneLine(PressCard card, bool able, bool refused, double end, double width, double height, PressMeasures m)
     {
         var room = TopLine.Room(width, m.Inset, end, m.Bare);
-        if (m.First(PressStep.Body, room, card.Names.Name, card.Names.Small) is not { } name)
+        var fact = card.Facts.Short;
+        var wide = fact.Length > 0 ? m.Width(fact, PressStep.Caption) : 0;
+        if (PressLayout.Named(card.Names, null, wide, FamilySpace.S3, room, m) is not { } name)
         {
             return null;
         }
 
         var said = m.Width(name, PressStep.Body);
-        var fact = card.Facts.Short;
-        var wide = fact.Length > 0 ? m.Width(fact, PressStep.Caption) : 0;
         var middle = Math.Floor(height / 2);
         return new PressPlan
         {
