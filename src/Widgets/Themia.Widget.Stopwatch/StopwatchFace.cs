@@ -99,7 +99,7 @@ public static class StopwatchFace
     public static Item Item(Locale locale, StopwatchState state, TimeSpan now, IReadOnlyList<ItemControl> controls)
     {
         ArgumentNullException.ThrowIfNull(controls);
-        return new Item("stopwatch", StopwatchStr.Stopwatch_Label.Text(locale), new ItemLead(StopwatchModule.Glyph), LapLine(locale, state, now), ItemEnd.Reading(Value(locale, state, now), string.Empty))
+        return new Item("stopwatch", StopwatchStr.Stopwatch_Label.Text(locale), new ItemLead(StopwatchModule.Glyph), LapLine(locale, state, now), ItemEnd.Reading(Value(locale, state, now), string.Empty) with { Span = true })
         {
             Controls = controls,
         };

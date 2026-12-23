@@ -86,7 +86,7 @@ public static class PomodoroFace
             PomodoroCycle.Caption(locale, phases, at),
             new ItemLead(GlyphOf(kind)),
             phases.Count > 1 ? PomodoroCycle.NextLine(locale, config, at) : string.Empty,
-            ItemEnd.Reading(PomodoroCycle.Clock(remaining), string.Empty),
+            ItemEnd.Reading(PomodoroCycle.Clock(remaining), string.Empty) with { Span = true },
             new ItemBar(progress, Role: PomodoroSections.Role(kind))
             {
                 // [S-8115] WR-66: the bar at the item's foot is the whole cycle, a segment a phase.

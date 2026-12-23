@@ -4,181 +4,257 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-20700]..[S-20702] The forms of a single item's tile, from the least size to the largest and at every shape.</summary>
+/// <summary>[S-20700]..[S-20709] The forms of a single item's tile, from the least size to the largest and at every shape.</summary>
 public sealed class TileFormsTests
 {
-    /// <summary>A short value with its name: a temperature, a load.</summary>
-    private static readonly TileParts Short = new()
+    /// <summary>A text's width for one DIP of type, near enough Segoe UI's.</summary>
+    private static double Em(string text) => text.Sum(c => c switch
     {
-        Lead = 20, TileLead = true, Value = 56, Text = 29, Figure = 17, Unit = 13, Title = 80, TileText = 14,
+        ' ' or '.' or ',' or ':' or '·' or 'i' or 'l' or 't' => 0.28,
+        '°' or '-' or '/' or 'r' or 'f' => 0.4,
+        'M' or 'W' or 'm' or '%' or 'w' => 0.9,
+        >= '0' and <= '9' => 0.58,
+        _ => 0.56,
+    }) + 0.04;
+
+    private static TileParts Of(string value, string unit, string name, string second = "", bool bar = false, double control = 0, bool span = false, double lead = 20)
+    {
+        var words = TileWords.Of(value, unit, span);
+        var whole = Em(unit.Length > 0 ? value + " " + unit : value);
+        var lines = words.Lines is { } two ? Math.Max(Em(two.First), Em(two.Second)) : 0;
+        return new TileParts
+        {
+            Lead = lead, Least = Em(words.Least), Short = Em(words.Short), Whole = whole, Lines = lines < whole ? lines : 0,
+            Title = Em(name), TitleLines = name.Contains(' ') ? TileWords.OnLines(name, Em) : 0, Subtitle = second.Length > 0 ? Em(second) : 0, Bar = bar,
+            Control = control, ControlHeight = control > 0 ? 22 : 0, ControlGlyph = control > 0 ? 16 : 0,
+        };
+    }
+
+    public static TheoryData<string> Kinds => ["temperature", "speed", "address", "pagefile", "date", "countdown", "stopwatch", "volume", "drive", "moon", "clock", "arrow", "missing", "picture", "name"];
+
+    private static TileParts Kind(string kind) => kind switch
+    {
+        "temperature" => Of("-28", "°C", "Temperature"),
+        "speed" => Of("8.88", "GHz", "Speed"),
+        "address" => Of("255.255.255.255", "", "Public address"),
+        "pagefile" => Of("888 MB / 88.8 GB", "", "Page file"),
+        "date" => Of("30", "", "Wednesday", "September 2026"),
+        "countdown" => Of("88d 23h", "", "Release", "Dec 26, 4:00 PM", bar: true),
+        "stopwatch" => Of("88:88:88", "", "Stopwatch", "Lap 2 · 0:41", control: 22, span: true),
+        "volume" => Of("100", "%", "Volume", bar: true, control: 22),
+        "drive" => Of("Local Disk · NTFS", "", "Type"),
+        "moon" => Of("Thu, Dec 24", "", "Next full moon"),
+        "clock" => Of("10:42", "AM", "Local time"),
+        "arrow" => Of("888", "ms", "Average") with { Arrow = 24 / 14.0 },
+        "missing" => Of("88 %", "", "Battery health") with { Missing = true },
+        "picture" => Of("-28", "°C", "Zurich", "Partly cloudy", lead: 28),
+        _ => new TileParts { Title = Em("A name and no value"), TitleLines = Em("A name and") },
     };
 
-    /// <summary>A value the tile's own band cuts: a public address.</summary>
-    private static readonly TileParts Long = Short with { Value = 190, Text = 96, Figure = 96, Unit = 0, Title = 90, Subtitle = 80, Cut = true };
+    private static double Glyph(TilePlan plan) => plan.Lead.Shown ? plan.Lead.Size : 0;
 
-    /// <summary>A meter: a bar and a second line.</summary>
-    private static readonly TileParts Meter = Short with { Subtitle = 82, Bar = true };
-
-    /// <summary>A timer: its value and three buttons.</summary>
-    private static readonly TileParts Timer = Short with { Value = 78, Text = 40, Figure = 40, Unit = 0, Title = 52, Control = 74, ControlHeight = 22, ControlGlyph = 16 };
-
-    /// <summary>A switch and no value: an alarm's.</summary>
-    private static readonly TileParts Switch = Short with { Value = 0, Text = 0, Figure = 0, Unit = 0, TileText = 0, Control = 40, ControlHeight = 20, ControlGlyph = 20 };
-
-    /// <summary>A name with no lead and nothing else.</summary>
-    private static readonly TileParts Name = new() { Title = 120 };
-
-    public static TheoryData<string> Kinds => ["short", "long", "meter", "timer", "switch", "name"];
-
-    private static TileParts Of(string kind) => kind switch { "short" => Short, "long" => Long, "meter" => Meter, "timer" => Timer, "switch" => Switch, _ => Name };
+    private static IEnumerable<(double Width, double Height)> Boxes()
+    {
+        double[] sides = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 140, 160, 200, 240, 300, 400, 600, 800];
+        return sides.SelectMany(w => sides.Select(h => (w, h)));
+    }
 
     [Theory]
     [MemberData(nameof(Kinds))]
     public void S20700_at_its_natural_size_it_is_the_tile_a_grid_draws(string kind)
-        => Assert.Equal(new TileFit(new TileForm(TileShows.Whole, TileShape.Tile), 1), TileForms.Fit(Of(kind), TileLayout.Width, TileLayout.Natural));
+    {
+        Assert.Null(TileForms.Fit(Kind(kind), TileLayout.Width, TileLayout.Natural));
 
-    [Theory]
-    [InlineData(20, 20, TileShows.Figure, TileShape.Line)]
-    [InlineData(80, 20, TileShows.Brief, TileShape.Line)]
-    [InlineData(600, 20, TileShows.Whole, TileShape.Line)]
-    [InlineData(30, 400, TileShows.Brief, TileShape.Column)]
-    [InlineData(60, 160, TileShows.Brief, TileShape.Column)]
-    [InlineData(120, 240, TileShows.Whole, TileShape.Stack)]
-    [InlineData(300, 100, TileShows.Whole, TileShape.Side)]
-    [InlineData(120, 100, TileShows.Whole, TileShape.Tile)]
-    [InlineData(400, 400, TileShows.Whole, TileShape.Stack)]
-    public void S20700_a_card_far_from_its_shape_stands_its_parts_another_way(double width, double height, TileShows shows, TileShape shape)
-        => Assert.Equal(new TileForm(shows, shape), TileForms.Fit(Short, width, height).Form);
+        // [S-20701] Not where that tile would cut its value.
+        Assert.NotNull(TileForms.Fit(Kind(kind) with { Cut = true }, TileLayout.Width, TileLayout.Natural));
+    }
 
     [Theory]
     [MemberData(nameof(Kinds))]
-    public void S20700_every_box_shows_something_legible_inside_it(string kind)
+    public void S20700_a_name_stands_on_the_values_line_in_a_strip_only(string kind)
     {
-        var parts = Of(kind);
-        foreach (var width in new[] { 20.0, 30, 40, 60, 80, 110, 160, 240, 300, 600, 800, 3840 })
+        Assert.NotEqual(TileShape.Line, TileForms.Fit(Kind(kind), 800, 200)!.Shape);
+        Assert.NotEqual(TileShape.Line, TileForms.Fit(Kind(kind), 300, 100)!.Shape);
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20707_a_larger_card_never_says_less_nor_draws_it_smaller(string kind)
+    {
+        var parts = Kind(kind);
+        foreach (var bare in new[] { false, true })
         {
-            foreach (var height in new[] { 20.0, 30, 40, 60, 80, 100, 160, 240, 400, 800, 2160 })
+            foreach (var other in new[] { 20.0, 40, 60, 100, 160, 300, 800 })
             {
-                var fit = TileForms.Fit(parts, width, height);
-                var need = TileForms.Need(parts, fit.Form)!.Value;
-                var least = need.Cut > 0 ? Math.Min(need.Cut, need.Width) : need.Width;
-                Assert.True(least * fit.Scale <= width - (2 * need.InsetAt(width)) + 0.001, $"{width}x{height} {fit}");
-                Assert.True(need.Height * fit.Scale <= height - (2 * need.InsetAt(height)) + 0.001, $"{width}x{height} {fit}");
-                if (width >= 80 && height >= 30)
+                Walk(side => (side, other), bare);
+                Walk(side => (other, side), bare);
+            }
+
+            foreach (var shape in new[] { 0.25, 0.5, 1.0, 2, 4 })
+            {
+                Walk(side => (side, Math.Max(20, side * shape)), bare);
+            }
+        }
+
+        void Walk(Func<double, (double Width, double Height)> box, bool bare)
+        {
+            TilePlan? before = null;
+            for (var side = 20.0; side <= 800; side += 10)
+            {
+                var (width, height) = box(side);
+                if (TileForms.Fit(parts, width, height, bare) is not { } plan)
                 {
-                    Assert.True(FormFit.Legible(need, fit.Scale), $"{width}x{height} {fit}");
-                    Assert.NotEqual(TileShows.Mark, fit.Form.Shows);
+                    // The step into the natural card keeps that card as it is.
+                    continue;
                 }
+
+                if (before is not null)
+                {
+                    var at = $"{width}x{height} bare {bare}: {before} to {plan}";
+                    if (before.Shows.Says != TileSays.Nothing)
+                    {
+                        Assert.True(plan.Size >= before.Size - 0.01, at);
+                    }
+
+                    Assert.True(plan.Shows.Says == TileSays.Nothing || before.Shows.Says == TileSays.Nothing || Glyph(plan) >= Glyph(before) - 0.01, at);
+                    Assert.True(plan.Shows.Says >= before.Shows.Says, at);
+                    Assert.True(Shown(plan).Zip(Shown(before)).All(pair => pair.First || !pair.Second), at);
+                }
+
+                before = plan;
             }
         }
+
+        static bool[] Shown(TilePlan plan) => [plan.Lead.Shown || plan.Shows is { Lead: false }, plan.Title.Shown, plan.Subtitle.Shown, plan.Bar.Shown, plan.Control.Shown];
     }
 
     [Theory]
     [MemberData(nameof(Kinds))]
-    public void S20700_a_wider_and_taller_card_never_says_less(string kind)
+    public void S20700_every_part_is_legible_whole_and_inside_the_card_on_none_other(string kind)
     {
-        var parts = Of(kind);
-        for (var side = 20.0; side < 800; side += 10)
+        var parts = Kind(kind);
+        foreach (var bare in new[] { false, true })
         {
-            foreach (var shape in new[] { 0.25, 1.0, 4.0 })
+            foreach (var (width, height) in Boxes())
             {
-                var small = TileForms.Fit(parts, side, Math.Max(20, side * shape)).Form.Shows;
-                var large = TileForms.Fit(parts, side + 10, Math.Max(20, (side + 10) * shape)).Form.Shows;
-                Assert.True(large <= small, $"{side} {shape}: {small} to {large}");
-            }
-        }
-    }
-
-    [Theory]
-    [MemberData(nameof(Kinds))]
-    public void S20700_a_forms_parts_stand_inside_its_block_and_on_none_other(string kind)
-    {
-        var parts = Of(kind);
-        foreach (var shows in Enum.GetValues<TileShows>())
-        {
-            foreach (var shape in new[] { TileShape.Stack, TileShape.Narrow, TileShape.Side, TileShape.Line, TileShape.Column })
-            {
-                var form = new TileForm(shows, shape);
-                if (TileForms.Need(parts, form) is null || (shape == TileShape.Column && shows != TileShows.Brief))
+                if (TileForms.Fit(parts, width, height, bare) is not { } plan)
                 {
                     continue;
                 }
 
-                var plan = TileForms.Lay(parts, form);
-                var boxes = new[] { plan.Lead, plan.Value, plan.Title, plan.Subtitle, plan.Bar, plan.Control }.Where(b => b.Width > 0).ToList();
+                var at = $"{width}x{height} bare {bare}: {plan}";
+                var boxes = plan.Boxes.ToList();
                 Assert.NotEmpty(boxes);
-                Assert.All(boxes, b => Assert.True(b.X >= -0.001 && b.Y >= -0.001 && b.X + b.Width <= plan.Width + 0.001 && b.Y + b.Height <= plan.Height + 0.001, $"{form} {b}"));
+                Assert.All(boxes, b => Assert.True(b.X >= -0.001 && b.Y >= -0.001 && b.X + b.Width <= width + 0.001 && b.Y + b.Height <= height + 0.001, $"{at} {b}"));
                 for (var i = 0; i < boxes.Count; i++)
                 {
                     for (var j = i + 1; j < boxes.Count; j++)
                     {
                         var (a, b) = (boxes[i], boxes[j]);
-                        Assert.True(a.X + a.Width <= b.X + 0.001 || b.X + b.Width <= a.X + 0.001 || a.Y + a.Height <= b.Y + 0.001 || b.Y + b.Height <= a.Y + 0.001, $"{form} {a} {b}");
+                        Assert.True(a.X + a.Width <= b.X + 0.01 || b.X + b.Width <= a.X + 0.01 || a.Y + a.Height <= b.Y + 0.01 || b.Y + b.Height <= a.Y + 0.01, $"{at} {a} {b}");
                     }
                 }
+
+                Assert.True(!plan.Value.Shown || kind == "name" || plan.Value.Size >= TileForms.LeastValue - 0.01, at);
+                Assert.True(!plan.Lead.Shown || plan.Lead.Size >= ScaleFloor.Glyph - LayoutMath.Tolerance, at);
+                Assert.True(!plan.Title.Shown || (plan.Title.Size >= ScaleFloor.Text - 0.01 && plan.Title.Box.Width + 0.01 >= (plan.TitleLines > 1 ? parts.TitleLines : parts.Title) * plan.Title.Size), at);
+                Assert.True(!plan.Subtitle.Shown || (plan.Subtitle.Size >= ScaleFloor.Text - 0.01 && plan.Subtitle.Box.Width + 0.01 >= parts.Subtitle * plan.Subtitle.Size), at);
             }
         }
     }
 
-    [Fact]
-    public void S20700_a_control_outlasts_the_lead_and_the_value_outlasts_the_control()
+    [Theory]
+    [InlineData("temperature", 20, 20)]
+    [InlineData("speed", 20, 20)]
+    [InlineData("address", 20, 20)]
+    [InlineData("pagefile", 20, 20)]
+    [InlineData("date", 20, 20)]
+    [InlineData("countdown", 20, 20)]
+    [InlineData("stopwatch", 20, 20)]
+    [InlineData("moon", 20, 20)]
+    [InlineData("clock", 20, 20)]
+    [InlineData("drive", 40, 20)]
+    [InlineData("volume", 20, 20)]
+    public void S20708_a_reading_ends_in_a_figure_in_the_least_card(string kind, double width, double height)
+        => Assert.True(TileForms.Fit(Kind(kind), width, height)!.Value.Shown);
+
+    [Theory]
+    [InlineData("9", "°C", false, "9°", "9°")]
+    [InlineData("-28 °C", "", false, "-28°", "-28°")]
+    [InlineData("3.41", "GHz", false, "3.4", "3.4")]
+    [InlineData("4,186.20", "", false, "4.2k", "4k")]
+    [InlineData("4\u202F186,20", "", false, "4,2k", "4k")]
+    [InlineData("418.62", "", false, "419", "419")]
+    [InlineData("1,012", "hPa", false, "1,012", "1,012")]
+    [InlineData("1012", "hPa", false, "1012", "1012")]
+    [InlineData("203.0.113.24", "", false, "113.24", "24")]
+    [InlineData("318 MB / 4.5 GB", "", false, "318 MB", "318")]
+    [InlineData("H 13°  L 6°", "", false, "13° 6°", "13°")]
+    [InlineData("25 · Fair", "", false, "25", "25")]
+    [InlineData("Local Disk · NTFS", "", false, "NTFS", "NTFS")]
+    [InlineData("Thu, Dec 24", "", false, "Dec 24", "24")]
+    [InlineData("3d 5h", "", false, "3d", "3d")]
+    [InlineData("12 days", "", false, "12 days", "12")]
+    [InlineData("10:42:18", "AM", false, "10:42", "10")]
+    [InlineData("10.42", "", false, "10.42", "10")]
+    [InlineData("1:02:03", "", true, "1:02", "1h")]
+    [InlineData("12:41", "", true, "12:41", "12m")]
+    [InlineData("0:07", "", true, "0:07", "07s")]
+    [InlineData("--", "%", false, "--", "--")]
+    public void S20708_a_value_has_shorter_statements(string value, string unit, bool span, string shorter, string least)
     {
-        var plan = TileForms.Lay(Timer, new TileForm(TileShows.Brief, TileShape.Line));
-        Assert.True(plan.Control.Width > 0 && plan.Value.Width > 0);
-        Assert.Equal(0, plan.Lead.Width);
-        Assert.Equal(TileShows.Value, TileForms.Fit(Timer, 60, 20).Form.Shows);
+        var words = TileWords.Of(value, unit, span, dotted: value == "10.42");
+        Assert.Equal((shorter, least), (words.Short, words.Least));
     }
 
     [Fact]
-    public void S20701_a_text_the_tile_cuts_is_whole_where_another_shape_holds_it()
+    public void S20708_a_value_breaks_at_its_own_mark_and_never_starts_a_line_with_it()
     {
-        // Cut in its own shape at the natural size, as in a grid; whole once a card has the room for it.
-        Assert.Equal(TileShape.Tile, TileForms.Fit(Long, 110, 100).Form.Shape);
-        foreach (var (width, height) in new[] { (120.0, 240.0), (240, 120), (300, 100), (400, 400), (800, 200), (800, 800) })
+        Assert.Equal(("203.0.", "113.24"), TileWords.Of("203.0.113.24", "").Lines);
+        Assert.Equal(("25", "Fair"), TileWords.Of("25 · Fair", "").Lines);
+        Assert.Equal(("25", "Fair"), TileWords.Of("25", "· Fair").Lines);
+        Assert.Equal(("318 MB", "/ 4.5 GB"), TileWords.Of("318 MB / 4.5 GB", "").Lines);
+        Assert.Equal(("3.41", "GHz"), TileWords.Of("3.41", "GHz").Lines);
+        Assert.Null(TileWords.Of("9", "°C").Lines);
+        Assert.Null(TileWords.Of("9 °C", "").Lines);
+    }
+
+    [Fact]
+    public void S20704_a_transparent_card_is_filled_to_its_edges()
+    {
+        var parts = Kind("temperature");
+        foreach (var (width, height) in Boxes().Where(b => !TileForms.Natural(b.Width, b.Height)))
         {
-            var fit = TileForms.Fit(Long, width, height);
-            Assert.NotEqual(TileShape.Tile, fit.Form.Shape);
-            Assert.Equal(TileShows.Whole, fit.Form.Shows);
-            Assert.True(fit.Scale >= 0.8, $"{width}x{height} {fit}");
+            Assert.True(TileForms.Fit(parts, width, height, bare: true)!.Shows.Says >= TileForms.Fit(parts, width, height)!.Shows.Says);
         }
+
+        Assert.True(TileForms.Fit(parts, 60, 20, bare: true)!.Size > TileForms.Fit(parts, 60, 20)!.Size);
     }
 
     [Fact]
-    public void S20703_a_short_value_is_said_where_its_kinds_widest_has_no_room()
+    public void S20709_without_a_reading_the_least_card_shows_what_it_is()
+        => Assert.True(TileForms.Fit(Kind("missing"), 20, 20) is { Lead.Shown: true, Value.Shown: false });
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20702_the_status_mark_changes_no_form_and_no_size_and_stands_on_nothing(string kind)
     {
-        var countdown = Short with { Value = 150, Text = 76, Figure = 76, Unit = 0, NowText = 38, NowFigure = 38 };
-        Assert.Equal(TileShows.Mark, TileForms.Fit(countdown with { NowText = 0, NowFigure = 0 }, 40, 40).Form.Shows);
-        foreach (var (width, height) in new[] { (40.0, 40.0), (40, 20) })
+        foreach (var (width, height) in Boxes())
         {
-            var fit = TileForms.Fit(countdown, width, height);
-            Assert.True(fit is { Now: true, Form.Shows: TileShows.Value, Scale: <= 1 } && 38 * fit.Scale <= width, $"{fit}");
+            if (TileForms.Fit(Kind(kind), width, height, mark: 24) is not { } stale)
+            {
+                continue;
+            }
+
+            var fresh = TileForms.Fit(Kind(kind), width, height)!;
+            Assert.Equal((fresh.Shows, fresh.Shape, fresh.Size), (stale.Shows, stale.Shape, stale.Size));
+            if (stale.Mark is { } mark)
+            {
+                Assert.All(stale.Boxes, b => Assert.True(b.X >= 0 && (b.X + b.Width <= mark.Right - 16 || b.Y >= mark.Middle + 8), $"{width}x{height} {stale}"));
+            }
         }
 
-        // Where the widest fits, it is what is measured.
-        Assert.False(TileForms.Fit(countdown, 110, 100).Now);
-        Assert.False(TileForms.Fit(countdown, 20, 20).Now);
-    }
-
-    [Fact]
-    public void S20702_the_status_mark_keeps_the_corner_where_it_is_clear_and_else_stands_before_the_block()
-    {
-        const double mark = 24;
-
-        // The tile's own head band places it.
-        Assert.Equal(TileForms.Fit(Short, 110, 100), TileForms.Fit(Short, 110, 100, mark));
-
-        // A tall card: the corner is clear of the block.
-        Assert.False(TileForms.Fit(Short, 120, 400, mark).Marked);
-
-        // A strip: the block starts after it, and still says its value.
-        var strip = TileForms.Fit(Short, 100, 30, mark);
-        Assert.True(strip.Marked && strip.Shift == mark && strip.Form.Shows <= TileShows.Value, $"{strip}");
-
-        // A column narrower than the corner's glyph and its inset: it would be drawn cut, so it goes.
-        Assert.True(TileForms.Fit(Short, 20, 80, mark) is { Marked: true, Shift: 0 });
-
-        // The least card: the value stays, the mark gives way.
-        var least = TileForms.Fit(Short, 20, 20, mark);
-        Assert.Equal((0.0, TileShows.Figure), (least.Shift, least.Form.Shows));
+        // No room for it in the least cards: the value itself is drawn as old.
+        Assert.Null(TileForms.Fit(Kind(kind), 20, 20, mark: 24)!.Mark);
     }
 }

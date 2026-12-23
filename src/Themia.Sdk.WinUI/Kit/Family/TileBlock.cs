@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Widgets;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.WinUI.Kit;
@@ -65,6 +66,8 @@ public sealed partial class TileBlock : Grid
     private double _mark0;
     private double _glyph0;
     private bool _beside;
+    private int _nameLines = 1;
+    private bool _strip;
     private readonly TextBlock _label;
     private readonly TextBlock _state;
     private readonly bool _ringed;
@@ -122,11 +125,15 @@ public sealed partial class TileBlock : Grid
         var name = WidestName();
         if (string.IsNullOrEmpty(why))
         {
-            return new ButtonWords(name);
+            return new ButtonWords(name) { NameLines = _widest!.Value.Lines };
         }
 
-        var (lines, width) = LinesAndWidth(why, Math.Max(ButtonForms.NameLeast, Math.Min(name, inner)), FamilyType.Caption);
-        return new ButtonWords(name, Math.Ceiling(width) + 1, lines);
+        var (lines, width) = LinesAndWidth(why, Math.Min(name, inner), FamilyType.Caption);
+        return new ButtonWords(name, Math.Ceiling(width) + 1, lines)
+        {
+            NameLines = _widest!.Value.Lines,
+            WhyWord = Math.Ceiling(why.Split(' ').Max(word => LinesAndWidth(word, double.PositiveInfinity, FamilyType.Caption).Width)) + 1,
+        };
     }
 
     /// <summary>[S-17153] The widest quick setting's or power button's name on one Body line in the current language (measured once a language).</summary>
@@ -138,13 +145,16 @@ public sealed partial class TileBlock : Grid
             return known.Width;
         }
 
-        var names = QuickToggleRules.All.Select(t => QuickToggleRules.Name(locale, t)).Concat(PowerActionRules.All.Select(a => PowerActionRules.Label(locale, a)));
-        var width = Math.Ceiling(names.Select(n => LinesAndWidth(n, double.PositiveInfinity, FamilyType.Body).Width).DefaultIfEmpty(0).Max());
-        _widest = (locale, width);
+        var names = QuickToggleRules.All.Select(t => QuickToggleRules.Name(locale, t)).Concat(PowerActionRules.All.Select(a => PowerActionRules.Label(locale, a))).ToList();
+        double Wide(string text) => LinesAndWidth(text, double.PositiveInfinity, FamilyType.Body).Width;
+        var width = Math.Ceiling(names.Select(Wide).DefaultIfEmpty(0).Max());
+        var lines = Math.Ceiling(names.Select(name => TileWords.OnLines(name, Wide)).DefaultIfEmpty(0).Max()) + 1;
+        _widest = (locale, width, lines < width ? lines : 0);
         return width;
     }
 
-    private static (Locale Locale, double Width)? _widest;
+    /// <summary>The language measured last, its widest name on one line and on two (0: no name breaks).</summary>
+    private static (Locale Locale, double Width, double Lines)? _widest;
 
     /// <summary>[S-17153] Whether the fit takes the words' planned box whole (its words planned) or the stack's own ink (the glyph alone).</summary>
     private void Plan(bool planned)
@@ -216,7 +226,7 @@ public sealed partial class TileBlock : Grid
     public void Use(TypeStep step)
     {
         _planWidth = 0;
-        (_mark0, _glyph0, _beside) = (0, 0, false);
+        (_mark0, _glyph0, _beside, _nameLines, _strip) = (0, 0, false, 1, false);
         (_planLabel, _planState) = (false, false);
         _step = step;
         Apply();
@@ -230,6 +240,7 @@ public sealed partial class TileBlock : Grid
         _stateLines = Math.Max(1, face.WhyLines);
         (_mark0, _glyph0, _beside) = (face.Mark, face.Glyph, face.Form.Beside);
         (_planLabel, _planState) = (face.Form.Named, face.Form.Why);
+        (_nameLines, _strip) = (face.NameLines, face.Strip);
         _step = FamilyType.Big28;
         Apply();
     }
@@ -291,15 +302,22 @@ public sealed partial class TileBlock : Grid
         var text = _beside ? TextAlignment.Left : TextAlignment.Center;
         _stack.Orientation = _beside ? Orientation.Horizontal : Orientation.Vertical;
         _words.Margin = _beside ? new Thickness(FamilySpace.GlyphGap, 0, 0, 0) : new Thickness(0, FamilySpace.S2, 0, 0);
+        _words.Orientation = _strip ? Orientation.Horizontal : Orientation.Vertical;
+        _words.Spacing = _strip ? FamilySpace.S3 : 0;
+        _state.VerticalAlignment = VerticalAlignment.Center;
         _words.Visibility = _planLabel || _planState ? Visibility.Visible : Visibility.Collapsed;
         _label.HorizontalAlignment = across;
 
         // [S-11804] Under the glyph a long name ("Do not disturb") wraps to a second line, which the tile's
         // square holds (TileRules.SideAt), before it is cut.
         // [S-17153] Planned words keep one line (owner, 2026-11-23: "the text should not wrap"), cut with their ellipsis.
-        var oneLine = _planWidth > 0 && _planLabel;
+        // [S-20705] On two lines only in a card that holds none of the family's longest names on one, every button's then.
+        var oneLine = _planWidth > 0 && _planLabel && _nameLines == 1;
         _label.TextWrapping = oneLine ? TextWrapping.NoWrap : TextWrapping.WrapWholeWords;
         _label.MaxLines = oneLine ? 1 : TileRules.NameLines;
+        // The room of the longest name is kept under the words, not between a short name and its why line.
+        _label.Height = _nameLines > 1 && !_planState ? _nameLines * FamilyType.Body.LineHeight : double.NaN;
+        _words.MinHeight = _nameLines > 1 && _planState ? (_nameLines * FamilyType.Body.LineHeight) + (_stateLines * FamilyType.Caption.LineHeight) : 0;
         _label.TextTrimming = TextTrimming.CharacterEllipsis;
         _label.TextAlignment = text;
         _state.HorizontalAlignment = _label.HorizontalAlignment;
@@ -386,7 +404,8 @@ public sealed partial class TileBlock : Grid
         _state.MaxWidth = wrap;
         _words.MinWidth = planned ? _planWidth : 0;
 
-        Plan(planned && _planLabel);
+        // [S-20705] A button's glyph alone is drawn at the size its face gives it, not at its ink's.
+        Plan(_mark0 > 0);
 
         // [S-14201] Its ink may have moved in a box of the same size (a sentence with a descender, the ring shown, "--"
         // for "Off"), which XAML does not arrange again on its own: the fit places it again.

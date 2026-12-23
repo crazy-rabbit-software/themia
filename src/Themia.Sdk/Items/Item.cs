@@ -222,6 +222,9 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     /// </summary>
     public string? Arrow { get; init; }
 
+    /// <summary>[S-20708] Whether its value is a length of time ("1:02:03" is an hour, said shorter "1:02" or "1h"), not a time of day.</summary>
+    public bool Span { get; init; }
+
     /// <summary>
     /// [S-19407] Whether the end holds its room to the kind's widest value (<c>ItemDraw.Held</c>) where the kind states one: a
     /// reading, and a text (a quiet running value: now playing's times, WR-15); never an action's button.

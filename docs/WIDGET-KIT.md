@@ -3119,7 +3119,7 @@ FormChoice choice = FormFit.Fit(forms, cardWidth, cardHeight);         // choice
 
 How to put a face on it:
 
-1. **List its forms in a pure class beside its layout** (`RowForms` is the model; `TileForms` and `ButtonForms` are the tile's and the button's): an enum, and a function from the measured
+1. **List its forms in a pure class beside its layout** (`RowForms` is the model; the tile and the button, whose parts have sizes of their own, use `GrowingFit` instead, [S-20707]: `TileForms`, `ButtonForms`): an enum, and a function from the measured
    parts to a `FormNeed` or null (this item has nothing for that form). Three to five are enough: everything; without the second
    line; icon and value; the value; and a stacked variant where the box can be far from the natural shape. Drop in this order:
    what decorates (a bar beside a number, a second line), names, icons; the value goes last.

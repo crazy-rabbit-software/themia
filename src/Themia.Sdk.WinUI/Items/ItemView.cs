@@ -402,7 +402,7 @@ public sealed partial class ItemView : Grid, IRuledRow
             return null;
         }
 
-        // [S-20702] A lone tile in another shape than its own has no head band: its form makes the mark's room.
+        // [S-20702] A lone tile in another shape than its own has no head band: its form says where the mark stands, or that it has no room.
         panel.MarkRoom = room;
         if (!panel.OwnShape)
         {

@@ -94,7 +94,7 @@ public static class FocusSessionLayout
             FocusSessionStr.Panels_Focus_Label.Text(locale),
             new ItemLead(FocusSessionModule.Glyph, running ? ColourRole.Accent : ColourRole.TextSecondary),
             Status(config, snapshot, locale),
-            ItemEnd.Reading(Clock(config, snapshot, now), string.Empty),
+            ItemEnd.Reading(Clock(config, snapshot, now), string.Empty) with { Span = true },
             new ItemBar(running ? snapshot.Session.Progress(now) : 0))
         {
             Controls = controls,
