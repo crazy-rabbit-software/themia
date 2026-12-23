@@ -81,6 +81,59 @@ public class GalleryLayoutTests
         Assert.NotEqual(first, other);
     }
 
+    [Theory]
+    [InlineData(320, 240, 6)]
+    [InlineData(500, 500, 24)]
+    [InlineData(800, 800, 24)]
+    [InlineData(300, 100, 3)]
+    public void S764_the_prints_leave_little_of_the_card_bare(double width, double height, int count)
+    {
+        for (var seed = 0; seed < 10; seed++)
+        {
+            var prints = GalleryArrangement.Scatter(width, height, count, seed);
+            var bare = 0;
+            for (var x = 0; x < 50; x++)
+            {
+                for (var y = 0; y < 50; y++)
+                {
+                    var (px, py) = ((x + 0.5) * width / 50, (y + 0.5) * height / 50);
+                    bare += prints.Any(p => Math.Abs(px - p.CenterX) <= p.Side / 2 && Math.Abs(py - p.CenterY) <= p.Side / 2) ? 0 : 1;
+                }
+            }
+
+            Assert.True(bare < 2500 * 0.3, $"{width}x{height} seed {seed}: {bare / 25} % bare");
+        }
+    }
+
+    [Theory]
+    [InlineData(20, 20, 0)]
+    [InlineData(600, 20, 0)]
+    [InlineData(60, 60, 1)]
+    [InlineData(60, 160, 1)]
+    [InlineData(100, 30, 3)]
+    [InlineData(400, 40, 3)]
+    [InlineData(320, 240, 3)]
+    public void S769_the_slideshows_bar_holds_whole_buttons_or_none(double width, double height, int buttons)
+    {
+        var bar = GalleryControls.BarAt(new WidgetArea(width, height));
+        Assert.Equal(buttons, bar.Controls);
+        Assert.Equal(buttons > 0, bar.Item is not null);
+    }
+
+    [Fact]
+    public void S769_the_bar_is_a_lists_row_on_a_new_card_and_larger_on_a_larger()
+    {
+        Assert.Equal((30.0, 1.0), (GalleryControls.BarAt(new WidgetArea(320, 240)).ItemRoom, GalleryControls.BarAt(new WidgetArea(320, 240)).ItemFit!.Value.Scale));
+        Assert.Equal(1.6, GalleryControls.BarAt(new WidgetArea(800, 800)).ItemFit!.Value.Scale);
+    }
+
+    [Theory]
+    [InlineData(320, 240, 6)]
+    [InlineData(800, 800, 20)]
+    [InlineData(20, 400, 1)]
+    public void S20885_a_stickers_outline_is_the_same_share_of_it_at_every_size(double width, double height, double stroke)
+        => Assert.Equal(stroke, GalleryPlan.OutlineAt(6, width, height));
+
     [Fact]
     public void S764_print_size_follows_the_room_each_print_has_not_the_card_width()
     {

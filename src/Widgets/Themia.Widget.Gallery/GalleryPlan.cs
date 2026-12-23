@@ -2,6 +2,8 @@ using Themia.App.Shell;
 using Themia.Core.Model;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Picture;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Gallery;
 
@@ -139,6 +141,13 @@ public sealed record GalleryPlan(
         return Math.Clamp(Math.Max(1, Along(area.Width)) * Math.Max(1, Along(area.Height)), 1, GalleryConfig.MaxShown);
     }
 
+    /// <summary>
+    /// [S-20885] How wide a sticker's outline is drawn in a card of <paramref name="width"/> by <paramref name="height"/>: what the
+    /// setting says on a new card, the same share of a smaller or larger sticker, at least 1.
+    /// </summary>
+    public static double OutlineAt(double setting, double width, double height)
+        => Math.Max(1, setting * Math.Min(width, height) / Math.Min(Natural.Width, Natural.Height));
+
     /// <summary>[S-11207] The gap between grid cells.</summary>
     public const double Gap = FamilySpace.S1;
 
@@ -178,6 +187,42 @@ public sealed record GalleryPlan(
 /// <summary>[S-769] The slideshow's hover item's controls.</summary>
 public static class GalleryControls
 {
+    /// <summary>
+    /// [S-769] [S-18713] The slideshow's hover bar on the picture base: its foot item in the thin row over the picture's foot, shown
+    /// under the pointer and with the keyboard focus, no words ([S-2760]: none on a picture), its controls Previous, Pause or
+    /// Resume (the primary, in the accent where it stands) and Next (<see cref="Slideshow"/>).
+    /// </summary>
+    public static PictureSpec Bar { get; } = new(
+        Item: ItemBase.Thin,
+        At: PictureItemAt.Over,
+        Shown: PictureItemShown.Pointer,
+        Shape: new ItemShape(Lead: false, Subtitle: false, End: false, Bar: false, Note: false),
+        Controls: 3,
+        Titled: false);
+
+    /// <summary>
+    /// [S-20884] The bar in a card's size: its three buttons at the band's end where the band holds them, larger in a larger card;
+    /// Pause or Resume alone in the middle of a narrower one; none in a card too flat or narrow for a button.
+    /// </summary>
+    public static PictureSpec BarAt(WidgetArea area)
+    {
+        if (!PictureSpec.FootPressed(area.Height))
+        {
+            return PictureSpec.Bare;
+        }
+
+        var bar = Bar.Banded(area.Width, area.Height, GalleryPlan.Natural);
+        if (area.Width >= ItemControls.Width(Bar.Controls) + (2 * FamilySpace.InsetAt(area.Width)))
+        {
+            return bar;
+        }
+
+        // As wide as the button with the row's own insets about it: it stands in the band's middle.
+        var side = ItemControls.Square + (2 * FamilySpace.LeastInset);
+        return area.Width < side ? PictureSpec.Bare
+            : bar with { Controls = 1, ItemFit = new PictureItemFit(side + FamilySpace.S1, side + FamilySpace.S1, 1) };
+    }
+
     /// <summary>
     /// [S-769] [S-1113] Previous, Pause or Resume, Next: the order every transport has and the bar had, left to right; Pause or
     /// Resume the primary in the accent where it stands ([S-19781], <see cref="ItemControl.Main"/>).

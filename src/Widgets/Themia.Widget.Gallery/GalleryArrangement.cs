@@ -29,13 +29,13 @@ public static class GalleryArrangement
     /// </summary>
     public const int MaxTiles = 24;
 
-    /// <summary>[S-764] How far a print's centre may wander inside its cell, as a share of the cell (the middle half).</summary>
-    public const double ScatterJitter = 0.5;
+    /// <summary>[S-764] How far a print's centre may wander inside its cell, as a share of the cell ).</summary>
+    public const double ScatterJitter = 0.3;
 
-    /// <summary>[S-764] A print's side as a multiple of its cell's short side: big enough to overlap its neighbours.</summary>
-    public const double MinPrintScale = 1.05;
+    /// <summary>[S-764] A print's side as a multiple of its cell's (the square as large as the cell): big enough to overlap its neighbours.</summary>
+    public const double MinPrintScale = 1.1;
 
-    public const double MaxPrintScale = 1.4;
+    public const double MaxPrintScale = 1.35;
 
     /// <summary>[S-764] The most a print is turned either way, in degrees.</summary>
     public const double MaxTilt = 12;
@@ -91,7 +91,7 @@ public static class GalleryArrangement
     /// The original threw every print within 28% of the centre, which on a big card is a heap in
     /// the middle and a frame of empty card around it. Here the card is cut into one cell per print
     /// (the grid's shape, with the spare cells left empty at random), each print lands somewhere in
-    /// the middle half of its cell, is 1.05–1.4× the cell's short side so neighbours overlap, and is
+    /// the middle of its cell, is 1.1–1.35× the square as large as the cell so neighbours meet and little card shows, and is
     /// tilted up to ±12° as in the original. The stacking order is shuffled, so no corner is always
     /// on top.
     /// </para>
@@ -125,7 +125,7 @@ public static class GalleryArrangement
 
             // [S-20877] Whole on the card: a turned square reaches this much past half its side, so its centre stays that far in.
             var turned = Math.Cos(tilt * Math.PI / 180) + Math.Sin(Math.Abs(tilt) * Math.PI / 180);
-            var side = Math.Min(Math.Min(largest, Math.Min(width, height) / turned), Math.Min(cellWidth, cellHeight) * scale);
+            var side = Math.Min(Math.Min(largest, Math.Min(width, height) / turned), Math.Sqrt(cellWidth * cellHeight) * scale);
             var reach = Math.Min(side * turned, Math.Min(width, height)) / 2;
             prints[i] = new ScatterPrint(Math.Clamp(x, reach, width - reach), Math.Clamp(y, reach, height - reach), side, tilt);
         }

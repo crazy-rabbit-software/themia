@@ -28,7 +28,7 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   `Recursive`; File uses `FilePath`; Bing needs no setup. The properties menu shows only the lines the
   chosen source (and, for the slide time and picture size, the layout) uses ([S-778]).
 - **[S-764]** Scatter: square prints, one per cell of the grid shape for the count (spare cells left
-  empty at random), centre in the middle half of its cell, side 1.05–1.4× the cell's short side
+  empty at random), centre near the middle of its cell, side 1.1–1.35× the square as large as the cell
   (capped at 90% of the card's), tilt ±12° as in the original, stacking order shuffled. The
   original's "within 28% of the centre" heaped every print in the middle of a big card. As many
   prints as its card holds ([S-11207], [S-14410]).
@@ -82,6 +82,13 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   picture on it (the slide, the grid's tiles, the mosaic's cells, the scatter's prints) is a `PicturePart` (root [S-18711]):
   its box, corners, fit and placeholder; the arrangement stays the gallery's. The card's corners clip the pictures
   (`IWidgetCorners`).
+  At every size (root [S-20884], `GalleryControls.BarAt`): on a new card a list's thin row, larger with a larger
+  card; Pause or Resume alone, in the middle, in a card too narrow for three; none in one lower than the row (30), where no
+  glyph would read.
+- **[S-20885]** **A sticker's outline is a share of the sticker** (`GalleryPlan.OutlineAt`): the width set is a new card's (240 on its
+  shorter side), thinner in a smaller and wider in a larger one, at least 1; a picture smaller than its card is worked out
+  at up to four times its pixels, so the outline is no staircase. Tests `GalleryLayoutTests.S20885_`.
+- **[S-20886]** The sample deals its scatter and mosaic from one fixed seed: its picture is the same every time.
 - **[S-770]** The slideshow's own timer runs only while it is a folder slideshow with more than one
   picture and not paused.
 - **[S-771]** Double-click a picture opens it; right-click a picture: Open, Show in Explorer,
