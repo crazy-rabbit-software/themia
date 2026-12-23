@@ -63,19 +63,19 @@ public static partial class SettingsMenu
     ];
 
     /// <summary>
-    /// [S-2141] Glass, opened under the Material that makes it: the tint per theme (how clear, how clouded), the glow, the lens
+    /// [S-2141] Glass, there while the Material is: the tint per theme (how clear, how clouded), the glow, the lens
     /// and [S-20352] the line between cards that meet as one piece of glass.
     /// </summary>
     private static SettingsSubmenu Glass(ISettingsMenuHost host, AppearanceReach reach, string key)
         => new(key, Str.SettingsPages_Look_Glass.Text(), Glyphs.Surface,
         [
             Read(TokenSlider(host, key, "glassTintLightMin", Str.SettingsPages_Look_GlassTintLightMin, Glyphs.Sun, Percent), reach.Tint(dark: false, clearest: true)),
-            Read(TokenSlider(host, key, "glassTintLightMax", Str.SettingsPages_Look_GlassTintLightMax, Glyphs.Sun, Percent), reach.Tint(dark: false, clearest: false)),
+            Read(TokenSlider(host, key, "glassTintLightMax", Str.SettingsPages_Look_GlassTintLightMax, Glyphs.Cloudy, Percent), reach.Tint(dark: false, clearest: false)),
             Read(TokenSlider(host, key, "glassTintDarkMin", Str.SettingsPages_Look_GlassTintDarkMin, Glyphs.Moon, Percent), reach.Tint(dark: true, clearest: true)),
-            Read(TokenSlider(host, key, "glassTintDarkMax", Str.SettingsPages_Look_GlassTintDarkMax, Glyphs.Moon, Percent), reach.Tint(dark: true, clearest: false)),
-            TokenSlider(host, key, "glowStrength", Str.SettingsPages_Look_Glow, Glyphs.Brightness, Percent),
-            TokenSlider(host, key, "lensStrength", Str.SettingsPages_Look_Lens, Glyphs.Opacity, Percent),
-            TokenSlider(host, key, "dividerOpacity", Str.SettingsPages_Look_DividerOpacity, Glyphs.Opacity, Percent),
+            Read(TokenSlider(host, key, "glassTintDarkMax", Str.SettingsPages_Look_GlassTintDarkMax, Glyphs.Fog, Percent), reach.Tint(dark: true, clearest: false)),
+            TokenSlider(host, key, "glowStrength", Str.SettingsPages_Look_Glow, Glyphs.ColorFilters, Percent),
+            TokenSlider(host, key, "lensStrength", Str.SettingsPages_Look_Lens, Glyphs.Search, Percent),
+            TokenSlider(host, key, "dividerOpacity", Str.SettingsPages_Look_DividerOpacity, Glyphs.SplitSideBySide, Percent),
         ]);
 
     /// <summary>[S-2141] Edge and lift, beside it: the glass's rim (its width and light) and its lift (how far, how low, how dark).</summary>
@@ -83,10 +83,10 @@ public static partial class SettingsMenu
         => new(key, Str.SettingsPages_Look_EdgeAndLift.Text(), Glyphs.FullScreen,
         [
             TokenSlider(host, key, "rimWidth", Str.SettingsPages_Look_RimWidth, Glyphs.Fit, v => Unit(v, "px")),
-            Read(TokenSlider(host, key, "rimStrength", Str.SettingsPages_Look_RimStrength, Glyphs.Brightness, Percent), reach.Rim),
-            Read(TokenSlider(host, key, "shadowRadius", Str.SettingsPages_Look_ShadowRadius, Glyphs.Opacity, v => Unit(v, "px")), reach.Lift(shape: true)),
+            Read(TokenSlider(host, key, "rimStrength", Str.SettingsPages_Look_RimStrength, Glyphs.Opacity, Percent), reach.Rim),
+            Read(TokenSlider(host, key, "shadowRadius", Str.SettingsPages_Look_ShadowRadius, Glyphs.FullScreen, v => Unit(v, "px")), reach.Lift(shape: true)),
             Read(TokenSlider(host, key, "shadowOffset", Str.SettingsPages_Look_ShadowOffset, Glyphs.MoveDown, v => Unit(v, "px")), reach.Lift(shape: true)),
-            Read(TokenSlider(host, key, "shadowStrength", Str.SettingsPages_Look_ShadowStrength, Glyphs.Opacity, Percent), reach.Lift(shape: false)),
+            Read(TokenSlider(host, key, "shadowStrength", Str.SettingsPages_Look_ShadowStrength, Glyphs.Droplet, Percent), reach.Lift(shape: false)),
         ]);
 
     /// <summary>
@@ -221,9 +221,9 @@ public static partial class SettingsMenu
     }
 
     /// <summary>
-    /// [S-3830] [S-2123] Cards: what they are made of and, while that is glass, the glass's own values; the accent in them and
-    /// their grain; the corners; the border, its width, colour and opacity while it has one. [S-20350] Glass draws its rim in the
-    /// border's place, so a glass card has no border to set.
+    /// [S-3830] [S-2123] Cards: what they are made of; the accent in them and their grain; the corners; the border, its width,
+    /// colour and opacity while it has one; while they are glass, the glass's own values, a section each ([S-20645]). [S-20350] Glass
+    /// draws its rim in the border's place, so a glass card has no border to set.
     /// </summary>
     private static SettingsSubmenu Cards(ISettingsMenuHost host, AppearanceReach reach, string key)
     {
@@ -234,12 +234,6 @@ public static partial class SettingsMenu
                 [(CardMaterial.Solid, Str.SettingsPages_Appearance_Solid.Text()), (CardMaterial.LiquidGlass, Str.Settings_Style_Preset_Name_LiquidGlass.Text())],
                 design.Material, (s, v) => s.Design.Material = v), reach.OfCards),
         ];
-        if (reach.Glass)
-        {
-            lines.Add(Read(Glass(host, reach, key + "/glass"), reach.OfCards));
-            lines.Add(Read(EdgeAndLift(host, reach, key + "/edge"), reach.OfCards));
-        }
-
         lines.Add(Read(TokenSlider(host, key, "accentTint", Str.SettingsPages_Look_AccentTint, Glyphs.Theme, Percent), reach.ThemeFill));
         lines.Add(Read(TokenSlider(host, key, "grain", Str.SettingsPages_Look_Grain, Glyphs.Density, Percent), reach.Grain));
         lines.Add(new SettingsSlider(key + "/radius", Str.Settings_Style_CornerRadius_Label.Text(), Glyphs.Surface, design.CornerRadiusPx, DesignNumbers.CornerRadius.Min, DesignNumbers.CornerRadius.Max, DesignNumbers.CornerRadius.Step, v => Unit(v, "px"),
@@ -265,13 +259,19 @@ public static partial class SettingsMenu
             }
         }
 
+        if (reach.Glass)
+        {
+            lines.Add(Read(Glass(host, reach, key + "/glass"), reach.OfCards));
+            lines.Add(Read(EdgeAndLift(host, reach, key + "/edge"), reach.OfCards));
+        }
+
         return new SettingsSubmenu(key, Str.Shell_Appearance_Cards.Text(), Glyphs.Grid, lines);
     }
 
     /// <summary>
     /// [S-3830] Text and size: the font ([S-3528]) and the text size, the user's accessibility choice; [S-2141] the type
     /// tokens (the vibrancy of the text levels, the weight per role, the tracking, tabular figures)
-    /// and each level's own opacity in an expander, [S-20350] greyed while the text is not vibrant.
+    /// and each level's own opacity in a section of its own, [S-20350] greyed while the text is not vibrant.
     /// </summary>
     private static SettingsSubmenu TextAndSize(ISettingsMenuHost host, AppearanceReach reach, string key)
     {
@@ -294,9 +294,9 @@ public static partial class SettingsMenu
             Read(new SettingsSubmenu(levels, Str.SettingsPages_Look_TextLevels.Text(), Glyphs.FontColour,
             [
                 TokenSlider(host, levels, "labelPrimary", Str.SettingsPages_Look_LabelPrimary, Glyphs.FontColour, Percent),
-                TokenSlider(host, levels, "labelSecondary", Str.SettingsPages_Look_LabelSecondary, Glyphs.FontColour, Percent),
-                TokenSlider(host, levels, "labelTertiary", Str.SettingsPages_Look_LabelTertiary, Glyphs.FontColour, Percent),
-                TokenSlider(host, levels, "labelQuaternary", Str.SettingsPages_Look_LabelQuaternary, Glyphs.FontColour, Percent),
+                TokenSlider(host, levels, "labelSecondary", Str.SettingsPages_Look_LabelSecondary, Glyphs.AlignLeft, Percent),
+                TokenSlider(host, levels, "labelTertiary", Str.SettingsPages_Look_LabelTertiary, Glyphs.Quote, Percent),
+                TokenSlider(host, levels, "labelQuaternary", Str.SettingsPages_Look_LabelQuaternary, Glyphs.Strikethrough, Percent),
             ]), reach.TextLevels),
         ]);
     }

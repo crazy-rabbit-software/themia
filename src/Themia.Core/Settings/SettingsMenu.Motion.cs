@@ -7,7 +7,7 @@ namespace Themia.Core.Settings;
 
 /// <summary>
 /// [S-3529] Appearance › Motion: the startup, unlock and view-change intros ([S-1014]), each a
-/// submenu of the same three things (its style, its length, Play now), and any change replays that
+/// section of the same three things (its style, its length, Play now), and any change replays that
 /// moment on the desktop, so the user sees what they picked; and Smooth graphs ([S-6334]), the one
 /// switch for the widgets' live values, which step unless it is on ([S-6330]). Deliberately not part
 /// of a style preset: motion is the user's accessibility choice.
@@ -41,18 +41,17 @@ public static partial class SettingsMenu
         SettingsLine Played(SettingsLine line) => AppearanceReach.Greyed(line, why);
         return new SettingsSubmenu(key, Str.Shell_Motion_Header.Text(), Glyphs.Motion,
         [
-            Played(Moment(host, key + "/startup", IntroMode.Startup, Glyphs.Startup, Str.Shell_Motion_Startup.Text())),
-            Played(Moment(host, key + "/unlock", IntroMode.Unlock, Glyphs.Lock, Str.Shell_Motion_Unlock.Text())),
-            Played(Moment(host, key + "/transition", IntroMode.Transition, Glyphs.View, Str.Shell_Motion_Transition.Text())),
-
             // [S-6334] WR-72: the one switch for the widgets' live values: their graphs glide between two readings.
             Played(new SettingsToggle(key + "/smoothGraphs", Str.Shell_Motion_SmoothGraphs.Text(), Glyphs.ChartType, host.State.Design.SmoothGraphs,
                 on => host.Mutate(s => s.Design.SmoothGraphs = on))),
+            Played(Moment(host, key + "/startup", IntroMode.Startup, Glyphs.Startup, Str.Shell_Motion_Startup.Text())),
+            Played(Moment(host, key + "/unlock", IntroMode.Unlock, Glyphs.Lock, Str.Shell_Motion_Unlock.Text())),
+            Played(Moment(host, key + "/transition", IntroMode.Transition, Glyphs.View, Str.Shell_Motion_Transition.Text())),
         ]);
     }
 
     /// <summary>
-    /// [S-1014] One moment: its style with the dot (the line's value), its length (a slider, 100 ms to
+    /// [S-1014] [S-20645] One moment, a section: its style (a choice), its length (a slider, 100 ms to
     /// 5 s in tenths of a second) and Play now, both there while it has a style. A new style or length is stored and played at once.
     /// </summary>
     private static SettingsSubmenu Moment(ISettingsMenuHost host, string key, IntroMode mode, string glyph, string text)
@@ -66,13 +65,11 @@ public static partial class SettingsMenu
             host.ReplayIntro(mode);
         }
 
-        var lines = new List<SettingsLine>();
-        string? value = null;
+        var styles = new List<SettingsRadio>();
         foreach (var (style, label) in IntroStyles())
         {
             var holds = style == current;
-            value = holds ? label : value;
-            lines.Add(new SettingsRadio(key + "/" + style, label, holds, () =>
+            styles.Add(new SettingsRadio(key + "/style/" + style, label, holds, () =>
             {
                 if (!holds)
                 {
@@ -81,16 +78,17 @@ public static partial class SettingsMenu
             }));
         }
 
+        List<SettingsLine> lines = [new SettingsChoice(key + "/style", Str.Settings_Nav_Style.Text(), glyph, styles)];
+
         // [S-20353] No style, nothing that lasts or plays.
         if (current != IntroAnimation.None)
         {
-            lines.Add(new SettingsSeparator(key + "/-length"));
             lines.Add(new SettingsSlider(key + "/length", Str.Shell_Motion_Length.Text(), Glyphs.Timer, IntroMotion.MsFor(design, mode), DesignNumbers.AnimationMs.Min, DesignNumbers.AnimationMs.Max, DesignNumbers.AnimationMs.Step,
                 Seconds, v => Set(d => SetLength(d, mode, v))));
             lines.Add(new SettingsCommand(key + "/play", Str.Shell_Motion_PlayNow.Text(), Glyphs.Play, () => host.ReplayIntro(mode)));
         }
 
-        return new SettingsSubmenu(key, text, glyph, lines) { Value = value };
+        return new SettingsSubmenu(key, text, glyph, lines);
     }
 
     /// <summary>[S-1014] A length as the menu writes it: seconds to a tenth ("0.5 s"), short enough for the slider's value column.</summary>

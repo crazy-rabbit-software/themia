@@ -59,6 +59,16 @@ public sealed partial class SettingsMenuTests
     public void S20311_every_way_in_opens_the_tab_its_row_stands_on()
     {
         var page = SettingsPages.General(new FakeHost());
+        EveryWayIn(page);
+
+        // What asks for a row by name today: the free limit's See plans, the import's question.
+        Assert.Equal([SettingsMenu.Keys.Pro], SettingsPages.PathTo(page, SettingsMenu.Keys.Pro));
+        Assert.Equal([SettingsMenu.Keys.Backup, SettingsMenu.Keys.BackupImport], SettingsPages.PathTo(page, SettingsMenu.Keys.BackupImport));
+    }
+
+    /// <summary>[S-20311] Every key of <paramref name="page"/>, a tab's and a section's too, opens it on the tab it stands on.</summary>
+    private static void EveryWayIn(SettingsPage page)
+    {
         static NavRow Row(SettingsLine line) => new(line.Key, SettingsRows.KindOf(line), line switch
         {
             SettingsSubmenu submenu => [.. submenu.Lines.Select(Row)],
@@ -80,10 +90,6 @@ public sealed partial class SettingsMenuTests
                 Assert.True(tab.Key == nav.ShownTab(drawn)?.Key, $"{key}: on {nav.Tab}, not {tab.Key}");
             }
         }
-
-        // What asks for a row by name today: the free limit's See plans, the import's question.
-        Assert.Equal([SettingsMenu.Keys.Pro], SettingsPages.PathTo(page, SettingsMenu.Keys.Pro));
-        Assert.Equal([SettingsMenu.Keys.Backup, SettingsMenu.Keys.BackupImport], SettingsPages.PathTo(page, SettingsMenu.Keys.BackupImport));
     }
 
     /// <summary>[S-20313] No text on the General page only explains: a note says how something stands or went, or is a version's.</summary>
@@ -98,18 +104,30 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S2316_appearance_is_the_preview_bare_then_the_style_its_groups_and_motion()
+    public void S20645_appearance_is_five_tabs_under_the_preview_every_section_open()
     {
         var page = SettingsPages.Appearance(new FakeHost());
 
-        Assert.Equal(["page", "appearance/theme", "appearance/items", "appearance/cards", "appearance/text", "appearance/surfaces", SettingsMenu.Keys.Motion], page.Sections.Select(s => s.Key));
-        Assert.Null(page.Sections[0].Heading);
-        Assert.IsType<SettingsPreview>(page.Sections[0].Lines[0]);
-        Assert.Equal(SettingsRowKind.Preview, SettingsRows.KindOf(page.Sections[0].Lines[0]));
-        Assert.Equal(SettingsMenu.Keys.Appearance + "/style", page.Sections[0].Lines[1].Key);
+        Assert.Equal(["Theme", "Cards", "Items", "Text", "Motion"], page.Tabs.Select(t => t.Title));
+        Assert.Equal(["appearance", "appearance/theme"], page.Tabs[0].Sections);
+        Assert.Equal(["appearance/items", "appearance/surfaces"], page.Tabs[2].Sections);
+        Assert.Equal(["motion", "motion/startup", "motion/unlock", "motion/transition"], page.Tabs[4].Sections);
+        Assert.Equal(SettingsMenu.Keys.Appearance + "/style", page.Sections[1].Lines[0].Key);
 
-        // [S-2311] The preview is a card of its own and sets nothing.
-        Assert.Equal([[SettingsMenu.Keys.Preview]], SettingsRows.Cards(page.Sections[0].Lines).Take(1).Select(c => c.Select(l => l.Key).ToArray()));
+        // The preview stands bare in the one section of no tab, over the strip on each ([S-2311]); it sets nothing.
+        var lead = Assert.Single(page.Sections, s => !page.Tabs.Any(t => t.Sections.Contains(s.Key)));
+        Assert.Same(page.Sections[0], lead);
+        Assert.Null(lead.Heading);
+        Assert.Equal(SettingsRowKind.Preview, SettingsRows.KindOf(Assert.IsType<SettingsPreview>(Assert.Single(lead.Lines))));
+
+        Assert.All([new FakeHost(), EveryToken()], host => Assert.Empty(SettingsPages.Appearance(host).Sections.SelectMany(s => s.Lines).OfType<SettingsSubmenu>()));
+    }
+
+    [Fact]
+    public void S20645_every_way_into_appearance_opens_the_tab_its_row_stands_on()
+    {
+        EveryWayIn(SettingsPages.Appearance(new FakeHost()));
+        EveryWayIn(SettingsPages.Appearance(EveryToken()));
     }
 
     [Fact]

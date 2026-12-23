@@ -19,13 +19,9 @@ public sealed partial class SettingsMenuTests
     private static readonly HashSet<string> PagesAllowed = new(StringComparer.Ordinal)
     {
         "R13 Appearance › Style", // its icon is also Rendering, Frost saturation's
-        "R13 Appearance › Theme", // its icon is also Accent in the card's
         "R13 Appearance › Blur behind widgets", // its icon is also Frost blur's
-        "R13 Appearance › Material", // its icon is also Corner radius, Glass, Item surfaces's
-        "R13 Appearance › Border width", // its icon is also Rim width, Letter spacing, …'s
-        "R13 Appearance › Border opacity", // its icon is also Grain, Lift reach, …'s
+        "R13 Appearance › Material", // its icon is also Corner radius's
         "R13 Appearance › Header weight", // its icon is also Number weight, Text weight's
-        "R13 Appearance › Figures of one width", // its icon is also Row dividers's
     };
 
     /// <summary>[S-2374] The rules' own exceptions on the pages, each with why: not to be mended.</summary>

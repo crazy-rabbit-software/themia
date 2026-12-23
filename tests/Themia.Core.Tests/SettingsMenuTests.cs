@@ -501,10 +501,11 @@ public sealed partial class SettingsMenuTests
         string[] path = ["motion", "motion/" + name];
         var moment = At<SettingsSubmenu>(host, path);
 
-        Assert.Equal(10, moment.Lines.OfType<SettingsRadio>().Count());
-        Assert.Equal(SettingsMenu.IntroStyles().Single(s => s.Value == IntroMotion.StyleFor(host.State.Design, mode)).Text, moment.Value);
+        var styles = Assert.IsType<SettingsChoice>(moment.Lines[0]);
+        Assert.Equal(10, styles.Options.Count);
+        Assert.Equal(SettingsMenu.IntroStyles().Single(s => s.Value == IntroMotion.StyleFor(host.State.Design, mode)).Text, styles.Value);
 
-        moment.Lines.OfType<SettingsRadio>().Single(r => r.Key.EndsWith("/" + IntroAnimation.Hyperspace, StringComparison.Ordinal)).Pick();
+        styles.Options.Single(r => r.Key.EndsWith("/" + IntroAnimation.Hyperspace, StringComparison.Ordinal)).Pick();
         Assert.Equal(IntroAnimation.Hyperspace, IntroMotion.StyleFor(host.State.Design, mode));
 
         var length = At<SettingsSubmenu>(host, path).Lines.OfType<SettingsSlider>().Single();
@@ -579,6 +580,12 @@ public sealed partial class SettingsMenuTests
         Assert.Empty(Greyed(Lines(FillChoice.Default(), CardMaterial.Solid)));
         Assert.Equal(OfCards.Order(StringComparer.Ordinal), Greyed(Lines(FillChoice.Transparent(), CardMaterial.Solid)));
         Assert.DoesNotContain(Lines(FillChoice.Transparent(), CardMaterial.Solid), l => l.Key is "appearance/theme/blur" or "appearance/theme/frostBlur");
-        Assert.Superset(new HashSet<string> { "appearance/cards/material", "appearance/cards/glass", "appearance/cards/edge" }, Greyed(Lines(FillChoice.Transparent(), CardMaterial.LiquidGlass)).ToHashSet());
+
+        // [S-20646] A greyed section stands open on its tab, each line of it greyed.
+        var glass = Lines(FillChoice.Transparent(), CardMaterial.LiquidGlass);
+        Assert.Contains("appearance/cards/material", Greyed(glass));
+        var opened = glass.Where(l => l.Key.StartsWith("appearance/cards/glass/", StringComparison.Ordinal) || l.Key.StartsWith("appearance/cards/edge/", StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(opened);
+        Assert.All(opened, l => Assert.True(l is { Disabled: true, Why: not null }, l.Key));
     }
 }

@@ -230,7 +230,7 @@ public sealed partial class SettingsMenuTests
 
         // Hidden: the choice or the switch that decides stands above it.
         string[] border = ["appearance/cards/borderWidth", "appearance/cards/borderColour", "appearance/cards/borderOpacity"];
-        string[] glass = ["appearance/cards/glass", "appearance/cards/edge"];
+        string[] glass = ["appearance/cards/glass/glowStrength", "appearance/cards/edge/rimWidth"];
         string[] frost = ["appearance/theme/frostBlur", "appearance/theme/frostSaturation", "appearance/theme/frostBrightness"];
         string[] vibrant = ["appearance/surfaces/innerFill", "appearance/surfaces/innerHover", "appearance/surfaces/innerSelected", "appearance/surfaces/trackOpacity"];
         var solid = Keys(Dressed(d => d.BorderStyle = WidgetBorderStyle.Solid));
@@ -243,8 +243,8 @@ public sealed partial class SettingsMenuTests
         Assert.Empty(clear.Intersect(border.Append("appearance/cards/border")));
 
         // Greyed: a slider decides, so nothing jumps under the pointer, or a setting of another group.
-        Assert.Equal("Vibrant text is at 0", Why(Dressed(d => d.Tokens.Vibrancy = 0), "appearance/text/levels"));
-        Assert.Null(Why(Dressed(d => d.Tokens.Vibrancy = 0.5), "appearance/text/levels"));
+        Assert.Equal("Vibrant text is at 0", Why(Dressed(d => d.Tokens.Vibrancy = 0), "appearance/text/levels/labelPrimary"));
+        Assert.Null(Why(Dressed(d => d.Tokens.Vibrancy = 0.5), "appearance/text/levels/labelPrimary"));
         Assert.Equal("Border width is at 0", Why(Dressed(d => (d.BorderStyle, d.BorderWidthPx) = (WidgetBorderStyle.Solid, 0)), "appearance/cards/borderColour"));
         var opaque = Dressed(d => (d.Material, d.Background) = (CardMaterial.Solid, FillChoice.Of("#204060", 1)));
         Assert.Equal(Str.SettingsPages_Look_WhyOpacity.Text(), Why(opaque, "appearance/theme/blur"));
@@ -268,7 +268,7 @@ public sealed partial class SettingsMenuTests
     {
         var host = new FakeHost();
         host.State.Design.UnlockAnimation = IntroAnimation.None;
-        Assert.All(At<SettingsSubmenu>(host, "motion", "motion/unlock").Lines, l => Assert.IsType<SettingsRadio>(l));
+        Assert.All(At<SettingsSubmenu>(host, "motion", "motion/unlock").Lines, l => Assert.IsType<SettingsChoice>(l));
         host.State.Design.UnlockAnimation = IntroAnimation.Fade;
         Assert.Contains(At<SettingsSubmenu>(host, "motion", "motion/unlock").Lines, l => l is SettingsCommand);
         Assert.Contains(At<SettingsSubmenu>(host, "motion", "motion/unlock").Lines, l => l is SettingsSlider);

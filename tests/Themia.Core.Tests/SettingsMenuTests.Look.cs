@@ -62,18 +62,15 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S2141_the_glass_the_edge_and_the_text_levels_each_open_in_their_card()
+    public void S2141_the_glass_the_edge_and_the_text_levels_are_each_a_section_of_their_tab()
     {
         var page = SettingsPages.Appearance(EveryToken());
-        var cards = page.Sections.Single(s => s.Key == "appearance/cards");
-        var text = page.Sections.Single(s => s.Key == "appearance/text");
+        IReadOnlyList<string> On(string tab) => page.Tabs.Single(t => t.Key == tab).Sections;
 
-        // [S-20351] The glass's own values and its edge right under the Material that makes it, each text level's opacity: a
-        // card's one level inside it.
-        Assert.Equal(["appearance/cards/material", "appearance/cards/glass", "appearance/cards/edge"], cards.Lines.Take(3).Select(l => l.Key));
-        List<SettingsSubmenu> opened = [.. cards.Lines.OfType<SettingsSubmenu>(), .. text.Lines.OfType<SettingsSubmenu>()];
-        Assert.Equal(3, opened.Count);
-        Assert.All(opened, o => Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(o)));
-        Assert.All(opened.SelectMany(o => o.Lines), l => Assert.IsType<SettingsSlider>(l));
+        // [S-20645] The tab gives the room: nothing of them folded.
+        Assert.Equal(["appearance/cards", "appearance/cards/glass", "appearance/cards/edge"], On("appearance/cards"));
+        Assert.Equal(["appearance/text", "appearance/text/levels"], On("appearance/text"));
+        string[] opened = ["appearance/cards/glass", "appearance/cards/edge", "appearance/text/levels"];
+        Assert.All(page.Sections.Where(s => opened.Contains(s.Key)).SelectMany(s => s.Lines), l => Assert.IsType<SettingsSlider>(l));
     }
 }
