@@ -201,8 +201,7 @@ public sealed partial class KitList : Grid, IStatusRoom
             BuildRows(now);
         }
 
-        // [S-20794] Rows written again stand whole: the next measure narrows them. A check list's fade is its
-        // host's arrange, which rows built again at the same size would not ask for.
+        // A check list's fade is its host's arrange, which rows built again at the same size would not ask for.
         InvalidateMeasure();
         _checkHost?.InvalidateArrange();
 
@@ -260,7 +259,6 @@ public sealed partial class KitList : Grid, IStatusRoom
     private void BuildRows(DateTimeOffset now)
     {
         ClearRows();
-        _widths = default;
         InvalidateMeasure();
         var draw = NewDraw(now);
 
@@ -286,15 +284,15 @@ public sealed partial class KitList : Grid, IStatusRoom
         ApplyRoom();
     }
 
-    /// <summary>Whether the rows stand under their groups' headings: a one-column list whose items name them.</summary>
-    private bool Sectioned => Math.Max(1, _plan.Columns) == 1 && _items.Any(i => i.Group?.Heading is not null);
+    /// <summary>Whether the rows stand under their groups' headings: a list whose items name them.</summary>
+    private bool Sectioned => _items.Any(i => i.Group?.Heading is not null);
 
     /// <summary>The bottom of each line of a sectioned list and whether it is a heading, for the viewport's whole-line end.</summary>
     private readonly List<(double Bottom, bool Heading)> _lines = [];
 
     /// <summary>
-    /// [S-7060] The scroll of rows: in the plan's columns read left to right, or one column with each group's heading over
-    /// its first row ([S-4402]); each line its one fixed size ([S-14810]).
+    /// [S-7060] The scroll of rows: in the plan's columns read left to right and then down, each group's heading over
+    /// its first row and over every column ([S-4402], [S-21600]); each line its one fixed size ([S-14810]).
     /// </summary>
     private void BuildScroll(KitDraw draw)
     {
@@ -308,37 +306,33 @@ public sealed partial class KitList : Grid, IStatusRoom
         _columnHeader.Visibility = _look.Titles(_columnHeader, draw) ? Visibility.Visible : Visibility.Collapsed;
 
         var sectioned = Sectioned;
-        var line = 0;
+        bool Heads(int i) => sectioned && _items[i].Group is { Heading: not null } group && (i == 0 || _items[i - 1].Group?.Key != group.Key);
+        var (places, lines) = KitChecks.Places([.. Enumerable.Range(0, _items.Count).SelectMany(i => Heads(i) ? [true, false] : (bool[])[false])], columns);
+        var at = 0;
         for (var i = 0; i < _items.Count; i++)
         {
             var item = _items[i];
-            if (sectioned && item.Group is { Heading: not null } group && (i == 0 || _items[i - 1].Group?.Key != group.Key))
+            if (Heads(i))
             {
-                draw.Line = line;
+                var group = item.Group!.Value;
+                draw.Line = places[at].Line;
                 var heading = _look.Heading(group, draw);
-                heading.Height = _plan.RowAt(line);
+                heading.Height = _plan.RowAt(draw.Line);
                 DecorateHeading?.Invoke(group, heading);
-                AddLine(heading, line++, 0, columns);
+                AddLine(heading, places[at++].Line, 0, columns);
             }
 
             draw.Index = i;
-            draw.Line = sectioned ? line : i / columns;
+            draw.Line = places[at].Line;
             var row = Item(_look.Draw(item, draw), item, i);
             row.Height = _plan.RowAt(draw.Line);
             _rowElements.Add(row);
 
-            // [S-14266] The last item of a line the list does not fill takes the rest of it: no line ends short of the edge.
-            if (sectioned)
-            {
-                AddLine(row, line++, 0, 1);
-            }
-            else
-            {
-                AddLine(row, i / columns, i % columns, KitPlanner.ColumnSpan(i, _items.Count, columns));
-            }
+            // [S-21600] Every item one column wide, a last line the list does not fill left open at its end.
+            AddLine(row, places[at].Line, places[at++].Column, 1);
         }
 
-        FitRows(sectioned ? line : (_items.Count + columns - 1) / columns);
+        FitRows(lines);
         _fade?.Refresh();
     }
 
@@ -458,9 +452,7 @@ public sealed partial class KitList : Grid, IStatusRoom
                 return null;
             }
 
-            var order = panel.InSlotOrder().ToList();
-            var at = KitChecks.LinesFor(order.Count, panel.Columns) * (panel.Columns - 1);
-            return at < order.Count ? order[at] as FrameworkElement : null;
+            return panel.ChildAt(panel.TopEnd()) as FrameworkElement;
         }
 
         if (Paged)
@@ -474,7 +466,6 @@ public sealed partial class KitList : Grid, IStatusRoom
             return first;
         }
 
-        // [S-14266] A first line the list does not fill: its last item spans to the end corner.
         var end = Math.Min(Math.Max(1, _plan.Columns), _rowElements.Count) - 1;
         return end >= 0 ? _rowElements[end] : null;
     }
@@ -828,6 +819,12 @@ public sealed partial class KitList : Grid, IStatusRoom
 
         var had = _cursorIndex;
         var decision = KitKeys.Decide(key, _cursorIndex, _items.Count);
+
+        // [S-21600] In columns Up and Down go to the item over or under, not beside.
+        if (_plan.Columns > 1 && had >= 0 && key is WidgetKey.Down or WidgetKey.Up && decision.Command == KitKeyCommand.Focus)
+        {
+            decision = decision with { Index = Math.Clamp(had + (key == WidgetKey.Down ? _plan.Columns : -_plan.Columns), 0, _items.Count - 1) };
+        }
 
         // [S-7035] [S-7020] With nothing focused a paged list's movement key lands on the page on
         // screen: its first row, End its last.

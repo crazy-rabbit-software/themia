@@ -253,7 +253,7 @@ public sealed class KitTests
 
     // ---- [S-7030] [S-7031] the ladder -----------------------------------------------------------
 
-    private static readonly KitSpec Rich = new(KitRowLook.Rich, KitShow.All, () => "(untitled)", () => "No articles", MaxColumns: 3);
+    private static readonly KitSpec Rich = new(KitRowLook.Rich, KitShow.All, () => "(untitled)", () => "No articles");
 
     public static TheoryData<string, double, double> Tiers => new()
     {

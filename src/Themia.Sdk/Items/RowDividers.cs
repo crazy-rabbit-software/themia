@@ -19,11 +19,11 @@ public static class RowDividers
     public static bool Between(ItemStyle style, WidgetGround ground)
         => (ItemDensities.IsRow(style) || style == ItemStyle.Table) && !ItemLayout.Apart(style, ground);
 
-    /// <summary>Whether the item at <paramref name="index"/> of <paramref name="lay"/> follows a shown row: every one but the first the card shows; none where List items stand side by side.</summary>
-    public static bool Over(int index, ItemLay lay, WidgetGround ground)
+    /// <summary>Whether the item standing in <paramref name="box"/> of <paramref name="lay"/> follows a shown row: every one but the first line's, in each column.</summary>
+    public static bool Over(ItemPlace box, ItemLay lay, WidgetGround ground)
     {
         ArgumentNullException.ThrowIfNull(lay);
-        return index > lay.First && !lay.Across && Between(lay.Style, ground);
+        return box.Y > lay.Header + LayoutMath.Tolerance && !lay.Across && Between(lay.Style, ground);
     }
 
     /// <summary>

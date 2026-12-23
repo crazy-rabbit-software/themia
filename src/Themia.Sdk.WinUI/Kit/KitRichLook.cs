@@ -32,10 +32,16 @@ public sealed class KitRichLook : IKitLook
     public bool LargeOnTwoLines { get; init; }
 
     /// <summary>
-    /// [S-17332] The widget's own lead for an item at a size (a density's row: 28 in Regular, 16 in Compact), or null for
+    /// [S-17332] The widget's own lead for an item at a size (a list item's, by its class <see cref="Leads"/>), or null for
     /// the kit's; where unset a density's row asks <see cref="Lead"/>.
     /// </summary>
     public Func<KitItem, double, FrameworkElement?>? LeadAt { get; init; }
+
+    /// <summary>[S-21591] What leads the items: a glyph, a swatch (16 in every size), or a picture.</summary>
+    public ItemLeadKind Leads { get; init; } = ItemLeadKind.Mark;
+
+    /// <summary>[S-21592] What an item says on its lines in an item size, as the widget maps it; null: its subtitle and preview the plainest way.</summary>
+    public Func<KitItem, ItemDensity, ItemLines>? Lines { get; init; }
 
     /// <summary>A part at the row's end, in the meter's place, for an item, or null for none (not on a density's row).</summary>
     public Func<KitItem, KitTrail?>? Trail { get; init; }
@@ -59,7 +65,7 @@ public sealed class KitRichLook : IKitLook
             Func<double, FrameworkElement?>? own = LeadAt is { } at ? size => at(item, size)
                 : Lead is { } widgetLead ? _ => widgetLead(item)
                 : null;
-            var row = KitItemFace.Draw(item, draw, density, own);
+            var row = KitItemFace.Draw(item, draw, density, own, Leads);
             Write(row, item, draw);
             return row;
         }
@@ -151,12 +157,10 @@ public sealed class KitRichLook : IKitLook
     private void WriteFace(RowBlock block, KitItem item, KitDraw draw)
     {
         var plan = draw.Plan;
-        // [S-17332] The one second line: the subtitle, then the preview after it (" · "), or the preview alone.
         var subtitle = plan.Subtitle ? SubtitleLine(item, plan) : null;
         var preview = plan.Preview && item.Preview is { Length: > 0 } text ? text : null;
-        var second = subtitle is { Length: > 0 } && preview is not null ? $"{subtitle} · {preview}" : subtitle ?? preview;
         var when = plan.When ? item.Value ?? draw.When(item.When, draw.Spec.Time) : null;
-        var view = KitItemFace.Show(block, item, draw, second, when, KitDraw.Tone(item.Tone, ColourRole.TextSecondary), item.Emphasis, draw.Spec.Unread && !item.Emphasis);
+        var view = KitItemFace.Show(block, item, draw, subtitle, preview, when, KitDraw.Tone(item.Tone, ColourRole.TextSecondary), item.Emphasis, draw.Spec.Unread && !item.Emphasis, done: false, Leads, Lines?.Invoke(item, plan.Density!.Value));
         if (view is not null && plan.When && item.Value is null)
         {
             draw.Times(view.EndText, item.When, draw.Spec.Time);

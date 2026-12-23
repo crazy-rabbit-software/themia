@@ -47,7 +47,7 @@ public static class ListLayoutLines
         }
         else if (config.ListKind is not null)
         {
-            if (config is IListDensity { OffersDensity: true } dense)
+            if (config is IListDensity { OffersDensity: true, Densities.Count: > 1 } dense)
             {
                 lines.Add(KitMenuLines.Density(menu, dense));
             }

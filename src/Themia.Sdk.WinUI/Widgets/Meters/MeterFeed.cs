@@ -288,7 +288,7 @@ public sealed class MeterFeed : IMeterFeed
     public static ItemDraw Draw(IReadOnlyList<Item> items)
     {
         ArgumentNullException.ThrowIfNull(items);
-        return new ItemDraw([], ItemShape.Device with { Bar = items.Any(i => i.Bar is not null), Even = items.Count > 1 });
+        return new ItemDraw([], ItemShape.Device with { Bar = items.Any(i => i.Bar is not null) });
     }
 
     // ---- [S-20964] the reading as facts --------------------------------------------------------------

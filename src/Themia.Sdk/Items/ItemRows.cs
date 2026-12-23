@@ -1,0 +1,662 @@
+using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Items;
+
+/// <summary>[S-21594] How wide a text is on a step (rounded up to whole DIPs), and how far under its line's top a step's letters stand.</summary>
+public readonly record struct ItemMeasure(Func<string, TypeStep, double> Wide, Func<TypeStep, double> Baseline)
+{
+    /// <summary>A fact's width on <paramref name="step"/>, each run at its own weight.</summary>
+    public double Of(ItemFact? fact, TypeStep step)
+    {
+        if (fact is null)
+        {
+            return 0;
+        }
+
+        var width = 0.0;
+        foreach (var run in fact.Runs)
+        {
+            width += run.Text.Length == 0 ? 0 : Wide(run.Text, step with { SemiBold = run.Strong });
+        }
+
+        return width;
+    }
+}
+
+/// <summary>[S-21594] Which of an item's texts a piece is: one element of the view each.</summary>
+public enum ItemPieceAt
+{
+    Name,
+
+    /// <summary>The fact behind the name (Compact).</summary>
+    Also,
+
+    /// <summary>The item's end, on line 1 or, where it moved, on the last line.</summary>
+    End,
+
+    Second,
+
+    SecondAfter,
+
+    SecondEnd,
+
+    Third,
+
+    ThirdAfter,
+
+    ThirdEnd,
+
+    /// <summary>A sentence item's text beside its name's column (<see cref="ItemWide"/>).</summary>
+    Text,
+
+    /// <summary>The words under it.</summary>
+    Words,
+
+    /// <summary>A cell's facts under its name, and a table's cells: told apart by <see cref="ItemPiece.Index"/>.</summary>
+    Fact,
+}
+
+/// <summary>[S-21594] One text of an item where it stands: whole DIPs from the item's top left.</summary>
+/// <param name="Lines">The most lines it takes.</param>
+/// <param name="Align">Where its words stand in its box.</param>
+/// <param name="Index">Which of several <see cref="ItemPieceAt.Fact"/>s.</param>
+/// <param name="Glyph">A table's glyph cell; null for a text.</param>
+public sealed record ItemPiece(ItemPieceAt At, GraphBox Box, ItemFact Words, TypeStep Step, int Lines = 1, InkAlign Align = InkAlign.Start, int Index = 0, string? Glyph = null);
+
+/// <summary>[S-21594] An item laid: its lead, its texts, its bar, button, controls and slider, each where it stands (null: not drawn).</summary>
+public sealed record ItemRowLay(IReadOnlyList<ItemPiece> Pieces)
+{
+    public GraphBox? Lead { get; init; }
+
+    public GraphBox? Bar { get; init; }
+
+    public GraphBox? Button { get; init; }
+
+    public GraphBox? Controls { get; init; }
+
+    public GraphBox? Slider { get; init; }
+
+    /// <summary>Where its text starts, from its left edge: the design's divider starts there.</summary>
+    public double TextStart { get; init; }
+
+    public ItemPiece? this[ItemPieceAt at] => Pieces.FirstOrDefault(p => p.At == at);
+}
+
+/// <summary>
+/// [S-21591]..[S-21600] The one list item (owner, 2026-12-23: "there is just not enough information density in them. also the paddings on
+/// the sides are not equal everywhere as well ... also the icons are just very large when you have large items"): where every part of
+/// an item stands in a row of a List and of a Table. 12 left and 12 right in every size and width; each line with two ends, on whole
+/// DIPs; the lines a contiguous stack centred in the item's one height; no width changes a height. Pure.
+/// </summary>
+public static class ItemRows
+{
+    /// <summary>Under it an item is its name and the left of its second line.</summary>
+    public const double Slim = 160;
+
+    /// <summary>Under it the lead leaves and the end moves to the last line.</summary>
+    public const double Narrow = 240;
+
+    /// <summary>From it a bar on line 2 is twice as long.</summary>
+    public const double Roomy = 400;
+
+    /// <summary>[S-21601] From it a sentence item has a column for its name, from <see cref="WiderFrom"/> a wider one.</summary>
+    public const double WideFrom = ItemLayout.ColumnsFrom, WiderFrom = 720, WideColumn = 160, WiderColumn = 200;
+
+    /// <summary>The least of a cut text worth drawing behind another, and what a name keeps before its end leaves.</summary>
+    public const double TextLeast = 96;
+
+    /// <summary>[S-21595] The bar on line 2: 60, from <see cref="Roomy"/> 120.</summary>
+    public static double DenseBar(double width) => width >= Roomy ? 120 : 60;
+
+    /// <summary>The gap before an end, a button, a column.</summary>
+    private const double Gap = FamilySpace.ColumnGap;
+
+    /// <summary>The room over and under a bar between two lines.</summary>
+    private const double BarBand = 6;
+
+    /// <summary>
+    /// [S-21593] An end as a fact: a reading's figure strong and primary (or in its warning's colour) and its unit after it, a context
+    /// secondary, a second value after it.
+    /// </summary>
+    public static ItemFact? EndFact(ItemEnd? end)
+    {
+        if (end is null or { Kind: ItemEndKind.Action } || end.Value.Length == 0)
+        {
+            return null;
+        }
+
+        if (end.Kind == ItemEndKind.Text)
+        {
+            return end.Second.Length == 0 ? new ItemFact(end.Value, end.Role) : new ItemFact([new ItemRun(end.Value, end.Role), new ItemRun("  " + end.Second)]);
+        }
+
+        var unit = end.Unit.Trim();
+        var parts = unit.Length > 0 ? [(end.Value, true), (" " + unit, false)] : ReadoutRules.Parts(end.Value);
+        return new ItemFact([.. parts.Select(p => p.Item2 ? new ItemRun(p.Item1, end.Role, true) : new ItemRun(p.Item1))]);
+    }
+
+    /// <summary>
+    /// [S-21593] An item's end as it is drawn: a figure whose bar warns (a full drive's, a low battery's) wears the bar's colour, unless
+    /// its own end warns already or the bar is among <paramref name="hidden"/>.
+    /// </summary>
+    public static ItemEnd? EndOf(Item item, IReadOnlyCollection<ItemPart> hidden)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(hidden);
+        return hidden.Contains(ItemPart.End) || item.End is not { } end ? null
+            : end.Kind == ItemEndKind.Reading && !GaugeSegments.Warns(end.Role) && !hidden.Contains(ItemPart.Bar) && item.Bar is { } bar && GaugeSegments.Warns(bar.Role) ? end with { Role = bar.Role }
+            : end;
+    }
+
+    /// <summary>The step an end is drawn on: a reading Body, a context Caption unless it is <see cref="ItemEnd.Large"/>.</summary>
+    public static TypeStep EndStep(ItemEnd end)
+    {
+        ArgumentNullException.ThrowIfNull(end);
+        return end.Kind == ItemEndKind.Reading || end.Large ? FamilyType.Body : FamilyType.Caption;
+    }
+
+    /// <summary>An end's width; 0 for none or a button.</summary>
+    public static double EndWide(ItemEnd? end, ItemMeasure measure) => EndFact(end) is { } fact ? measure.Of(fact, EndStep(end!)) : 0;
+
+    /// <summary>[S-21597] A button's width for its words.</summary>
+    public static double ButtonWide(string words, ItemMeasure measure)
+    {
+        var button = ItemLayout.ActionButton(ItemStyle.ColumnList);
+        return Math.Ceiling(measure.Wide(words, button.Type) + (2 * (button.Padding + FamilyShape.Hairline)));
+    }
+
+    /// <summary>
+    /// Lay <paramref name="item"/> saying <paramref name="lines"/> in <paramref name="density"/> in a row <paramref name="width"/> x <paramref name="height"/>.
+    /// </summary>
+    /// <param name="mark">[S-12834] The room the status mark takes at the right of line 1, before the end.</param>
+    /// <param name="controls">The width of the item's controls; 0 for none.</param>
+    /// <param name="held">The widest end of the list, which a bar or a slider on line 1 stands before, so they line up; 0: the item's own.</param>
+    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(lines);
+        hidden ??= [];
+        lines = hidden.Contains(ItemPart.Lead) ? lines with { Lead = ItemLeadKind.None } : lines;
+        width = double.IsFinite(width) ? Math.Max(0, width) : 0;
+        height = double.IsFinite(height) ? Math.Max(0, height) : 0;
+        var inset = FamilySpace.InsetAt(width);
+        var narrow = width < Narrow;
+
+        // Too narrow for a word: the lead alone, in the middle.
+        if (width < RowNarrow.Named(0) && item.Lead is not null && lines.Lead != ItemLeadKind.None)
+        {
+            var alone = Math.Min(Math.Max(FamilyShape.Icon, ItemLeads.Side(lines.Lead, density)), Math.Min(FamilySpace.Within(width), height));
+            return new ItemRowLay([]) { Lead = new GraphBox(Whole((width - alone) / 2), Whole((height - alone) / 2), alone, alone), TextStart = 0 };
+        }
+
+        var side = ItemLeads.SideAt(lines.Lead, density, width, lines.KeepsLead);
+        if (narrow && lines.Slim is { } slim)
+        {
+            lines = slim;
+        }
+
+        var start = inset + (side > 0 ? side + FamilySpace.GlyphGap : 0);
+        var right = Math.Max(start, width - inset);
+        var end = EndOf(item, hidden);
+        var bar = hidden.Contains(ItemPart.Bar) || item.Slider is not null ? null : item.Bar;
+        var pieces = new List<ItemPiece>();
+        GraphBox? button = null, buttons = null, track = null, slider = null;
+
+        // ---- what stands centred at the right: a button, the controls. The lines end 12 before it.
+        if (end is { Kind: ItemEndKind.Action } && !narrow)
+        {
+            var (wide, tall) = (ButtonWide(end.Value, measure), ItemLayout.ActionButton(ItemStyle.ColumnList).Height);
+            button = new GraphBox(right - wide, Whole((height - tall) / 2), wide, tall);
+            right -= wide + Gap;
+        }
+
+        if (controls > 0 && right - start - controls - Gap >= Math.Min(TextLeast, RowNarrow.NameLeast + inset))
+        {
+            var tall = Math.Min(height, ItemControls.SlotSquare);
+            buttons = new GraphBox(right - controls, Whole((height - tall) / 2), controls, tall);
+            right -= controls + Gap;
+        }
+
+        // ---- the end: on line 1, on the last line, or gone.
+        var words = EndFact(end);
+        var wideWords = words is null ? 0 : EndWide(end, measure);
+        var onLast = words is not null && density != ItemDensity.Compact && (narrow ? width >= Slim : lines.EndLast);
+        var onFirst = words is not null && !onLast && width >= Slim && (!narrow || (density == ItemDensity.Compact && right - start - wideWords - Gap >= TextLeast));
+
+        // The first line's right edge for the name: before the end, before the mark.
+        var body = FamilyType.Body;
+        var caption = FamilyType.Caption;
+        var first = right - (onFirst ? wideWords + Gap : 0) - Math.Max(0, mark);
+        var name = Name(item);
+        var nameStep = body with { SemiBold = item.Strong };
+        var wide_ = !narrow && width >= WideFrom ? lines.Wide : null;
+        if (wide_ is not null)
+        {
+            Aside(wide_, first);
+            return Done();
+        }
+
+        if (density == ItemDensity.Compact)
+        {
+            Compact();
+            return Done();
+        }
+
+        Stack();
+        return Done();
+
+        // ---- the forms ------------------------------------------------------------------------------------
+
+        ItemRowLay Done() => new(pieces)
+        {
+            Lead = side > 0 ? LeadBox() : null,
+            Bar = track,
+            Button = button,
+            Controls = buttons,
+            Slider = slider,
+            TextStart = start,
+        };
+
+        GraphBox LeadBox()
+        {
+            // 16 stands centred on line 1, 32 in the item.
+            var line = pieces.FirstOrDefault(p => p.At == ItemPieceAt.Name)?.Box;
+            var y = side > FamilyShape.Icon || line is null ? (height - side) / 2 : line.Value.Y + ((body.LineHeight - side) / 2);
+            return new GraphBox(inset, Whole(y), side, side);
+        }
+
+        void Compact()
+        {
+            var y = Whole((height - body.LineHeight) / 2);
+            var hold = Math.Max(held, wideWords);
+            if (item.Slider is not null && first - (hold - wideWords) - start is var room && room >= ItemSliders.NameLeast + ItemSliders.Gap + ItemSliders.Least)
+            {
+                var (_, travel) = ItemSliders.Split(room);
+                var x = Whole(start + room - travel);
+                slider = new GraphBox(x, Whole((height - ItemSliders.Band) / 2), travel, ItemSliders.Band);
+                first = x - ItemSliders.Gap;
+            }
+            else if (bar is not null && lines.LineBar > 0 && !narrow)
+            {
+                var x = right - hold - Gap - lines.LineBar;
+                track = new GraphBox(x, Whole((height - FamilyShape.Track) / 2), lines.LineBar, FamilyShape.Track);
+                first = x - Gap - Math.Max(0, mark);
+            }
+
+            FirstLine(y, 1);
+            if (narrow || lines.Also is not { } also || width < lines.AlsoFrom)
+            {
+                return;
+            }
+
+            var behind = start + measure.Of(name, nameStep) + FamilySpace.S2;
+            var (left, needs) = (first - behind, measure.Of(also, caption));
+            if (needs <= left || (lines.AlsoCuts && left >= TextLeast))
+            {
+                // The name's box ends where its words do: the fact stands in the room after it.
+                pieces[0] = pieces[0] with { Box = pieces[0].Box with { Width = behind - FamilySpace.S2 - start } };
+                pieces.Add(new ItemPiece(ItemPieceAt.Also, new GraphBox(behind, y + Drop(), Math.Min(left, needs), caption.LineHeight), also, caption));
+            }
+        }
+
+        void Stack()
+        {
+            var sentence = density == ItemDensity.Regular && lines.Sentence && measure.Of(name, nameStep) > first - start;
+            var third = density == ItemDensity.Regular ? lines.Third : null;
+
+            // [S-21595] A bar on the whole width takes the room of line 2: the name, the bar, the last line.
+            var second = sentence || (density == ItemDensity.Regular && bar is not null && !narrow && third is { IsEmpty: false }) ? null : lines.Second;
+            if (item.Slider is not null)
+            {
+                second = null;
+            }
+
+            // The rows under the name: each line of facts, the bar between two of them.
+            var facts = new List<(ItemLine Line, ItemPieceAt At, bool Bar)>();
+            var beside = density == ItemDensity.Dense && bar is not null && !narrow && second?.Right is null;
+            if (second is { IsEmpty: false } || beside)
+            {
+                facts.Add((second ?? new ItemLine([]), ItemPieceAt.Second, beside));
+            }
+
+            if (third is { IsEmpty: false })
+            {
+                facts.Add((third, ItemPieceAt.Third, false));
+            }
+
+            // [S-21596] A moved end takes the last line's right, in Caption; a line of its own where the item has no other.
+            if (onLast)
+            {
+                if (facts.Count == 0)
+                {
+                    facts.Add((new ItemLine([]), ItemPieceAt.Second, false));
+                }
+
+                facts[^1] = (facts[^1].Line with { Right = words }, facts[^1].At, false);
+            }
+
+            var laid = facts.Select(f => (f.At, f.Bar, Fact: Fact(f.Line, f.Bar, moved: onLast && f.At == facts[^1].At))).ToList();
+            var under = density == ItemDensity.Regular && bar is not null && !narrow;
+            var slides = item.Slider is not null && right - start >= ItemSliders.Least;
+            var nameTall = body.LineHeight * (sentence ? 2 : 1);
+            var tall = nameTall + laid.Sum(f => f.Fact.Tall) + (slides ? ItemSliders.Band : 0)
+                + (under ? BarBand + FamilyShape.Track + (laid.Count > 0 ? BarBand : 0) : 0);
+            var y = Whole(Math.Max(0, (height - tall) / 2));
+            FirstLine(y, sentence ? 2 : 1);
+            y += nameTall;
+            if (slides)
+            {
+                slider = new GraphBox(start, y, right - start, ItemSliders.Band);
+                y += ItemSliders.Band;
+            }
+
+            // The bar stands under the name and what is on line 2, over the last line.
+            for (var i = 0; i < laid.Count; i++)
+            {
+                if (under && i == laid.Count - 1)
+                {
+                    Bar();
+                }
+
+                var (at, withBar, fact) = laid[i];
+                Put(at, fact, y);
+                if (withBar)
+                {
+                    var long_ = DenseBar(width);
+                    track = new GraphBox(right - long_, Whole(y + ((caption.LineHeight - FamilyShape.Track) / 2)), long_, FamilyShape.Track);
+                }
+
+                y += fact.Tall;
+            }
+
+            if (under && laid.Count == 0)
+            {
+                Bar();
+            }
+
+            void Bar()
+            {
+                track = new GraphBox(start, y + BarBand, right - start, FamilyShape.Track);
+                y += BarBand + FamilyShape.Track + BarBand;
+            }
+        }
+
+        // The name, and the end on its base line.
+        void FirstLine(double y, int most)
+        {
+            pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, y, Math.Max(0, first - start), body.LineHeight * most), name, nameStep, most));
+            if (onFirst)
+            {
+                var step = EndStep(end!);
+                pieces.Add(new ItemPiece(ItemPieceAt.End, new GraphBox(right - wideWords, y + (step == caption ? Drop() : 0), wideWords, step.LineHeight), words!, step, Align: InkAlign.End));
+            }
+        }
+
+        // How far under the name's line a Caption line starts so that both stand on one base line.
+        double Drop() => Whole(measure.Baseline(body) - measure.Baseline(caption));
+
+        // One line of facts: which wording stands, how wide, how tall.
+        LaidFact Fact(ItemLine line, bool withBar, bool moved)
+        {
+            var tail = narrow && !moved ? null : line.Right;
+            if (tail is null && line.Left.Count == 0)
+            {
+                tail = line.Right;
+            }
+
+            var tailWide = measure.Of(tail, caption);
+            var room = right - start - (withBar ? DenseBar(width) + Gap : tail is null ? 0 : tailWide + Gap);
+            var left = line.Left.FirstOrDefault(f => measure.Of(f, caption) <= room);
+            if (left is null && line.Left.Count > 0)
+            {
+                if (line.Whole && tail is not null && !moved)
+                {
+                    // None of them stands whole beside the right part: that alone, at the left.
+                    return new LaidFact(null, 0, tail, Math.Min(tailWide, right - start), true, null, 0, caption.LineHeight, false);
+                }
+
+                left = room >= RowNarrow.NameLeast ? line.Left[^1] : null;
+            }
+
+            if (left is null && tail is not null && line.Left.Count == 0 && !moved && !withBar)
+            {
+                return new LaidFact(null, 0, tail, Math.Min(tailWide, right - start), !ReferenceEquals(tail, words), null, 0, caption.LineHeight, false);
+            }
+
+            var needs = measure.Of(left, caption);
+            var wraps = line.Rows > 1 && needs > room;
+            var wide = Math.Min(needs, room);
+            var after = !wraps && left is not null && line.After is { IsEmpty: false } more && needs <= room && room - needs - FamilySpace.S2 >= Math.Min(TextLeast, measure.Of(more, caption)) ? more : null;
+            return new LaidFact(left, wraps ? room : wide, tail, tailWide, false, after, after is null ? 0 : Math.Min(room - needs - FamilySpace.S2, measure.Of(after, caption)), caption.LineHeight * (wraps ? line.Rows : 1), moved);
+        }
+
+        void Put(ItemPieceAt at, LaidFact fact, double y)
+        {
+            var (after, tail) = at == ItemPieceAt.Second ? (ItemPieceAt.SecondAfter, ItemPieceAt.SecondEnd) : (ItemPieceAt.ThirdAfter, ItemPieceAt.ThirdEnd);
+            if (fact.Left is { } left)
+            {
+                pieces.Add(new ItemPiece(at, new GraphBox(start, y, fact.LeftWide, fact.Tall), left, caption, (int)Math.Round(fact.Tall / caption.LineHeight)));
+            }
+
+            if (fact.After is { } more)
+            {
+                pieces.Add(new ItemPiece(after, new GraphBox(start + fact.LeftWide + FamilySpace.S2, y, fact.AfterWide, caption.LineHeight), more, caption));
+            }
+
+            if (fact.Right is { } last)
+            {
+                var wide = Math.Min(fact.RightWide, right - start);
+                var foot = y + fact.Tall - caption.LineHeight;
+                pieces.Add(fact.RightAtLeft
+                    ? new ItemPiece(tail, new GraphBox(start, foot, wide, caption.LineHeight), last, caption)
+                    : new ItemPiece(fact.Moved ? ItemPieceAt.End : tail, new GraphBox(right - wide, foot, wide, caption.LineHeight), last, caption, Align: InkAlign.End));
+            }
+        }
+
+        // [S-21601] A sentence item in a wide card.
+        void Aside(ItemWide aside, double edge)
+        {
+            var column = width >= WiderFrom ? WiderColumn : WideColumn;
+            var text = start + column + FamilySpace.S4;
+            var compact = density == ItemDensity.Compact;
+            var tail = onLast ? right - wideWords - Gap : right;
+            var sentence = density == ItemDensity.Regular && lines.Sentence && aside.Words is null && measure.Of(aside.Text, body) > (onFirst ? edge : tail) - text;
+            var rows = density == ItemDensity.Regular && aside.Words is { } long_ && measure.Of(long_, caption) > tail - text ? 2 : 1;
+            var tall = compact ? body.LineHeight
+                : (body.LineHeight * (sentence ? 2 : 1)) + (aside.Words is not null ? caption.LineHeight * rows : sentence || aside.Under is null ? 0 : caption.LineHeight);
+            var y = Whole((height - tall) / 2);
+            pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, y, column, body.LineHeight), name, nameStep));
+            pieces.Add(new ItemPiece(ItemPieceAt.Text, new GraphBox(text, y, Math.Max(0, (onFirst ? edge : right - Math.Max(0, mark) - (onLast && compact ? wideWords + Gap : 0)) - text), body.LineHeight * (sentence ? 2 : 1)), aside.Text, body, sentence ? 2 : 1));
+            if (!compact && aside.Under is { } under)
+            {
+                pieces.Add(new ItemPiece(ItemPieceAt.Second, new GraphBox(start, y + body.LineHeight, column, caption.LineHeight), under, caption));
+            }
+
+            if (!compact && aside.Words is { } words_)
+            {
+                pieces.Add(new ItemPiece(ItemPieceAt.Words, new GraphBox(text, y + body.LineHeight, Math.Max(0, tail - text), caption.LineHeight * rows), words_, caption, rows));
+            }
+
+            if (words is null)
+            {
+                return;
+            }
+
+            // The end on the first line, whatever line it takes narrower: the text's column has its own second line.
+            var step = EndStep(end!);
+            pieces.Add(new ItemPiece(ItemPieceAt.End, new GraphBox(right - wideWords, y + (step == caption ? Drop() : 0), wideWords, step.LineHeight), words, step, Align: InkAlign.End));
+        }
+    }
+
+    /// <summary>The name's words: primary, secondary where muted (read), tertiary where done.</summary>
+    public static ItemFact Name(Item item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return new ItemFact(item.Title, item.Done ? ColourRole.TextTertiary : item.Muted ? ColourRole.TextSecondary : ColourRole.TextPrimary, item.Strong);
+    }
+
+    private readonly record struct LaidFact(ItemFact? Left, double LeftWide, ItemFact? Right, double RightWide, bool RightAtLeft, ItemFact? After, double AfterWide, double Tall, bool Moved);
+
+    internal static double Whole(double v) => Math.Round(v, MidpointRounding.AwayFromZero);
+
+    // ---- a table's row ([S-21606]) ----------------------------------------------------------------------------
+
+    /// <summary>A table's bar beside its reading.</summary>
+    public const double TableBar = 40;
+
+    /// <summary>
+    /// [S-21606] A table's row: each part in its column (<see cref="ItemTable.Choose"/>, or a folder's own), the name Body, a reading Body
+    /// with its bar 40 wide at the column's start, every other cell Caption on the name's base line.
+    /// </summary>
+    public static ItemRowLay Table(Item item, IReadOnlyList<ItemColumn> columns, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double inset = FamilySpace.Inset)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(columns);
+        hidden ??= [];
+        var (body, caption) = (FamilyType.Body, FamilyType.Caption);
+        var y = Whole((height - body.LineHeight) / 2);
+        var drop = Whole(measure.Baseline(body) - measure.Baseline(caption));
+        var pieces = new List<ItemPiece>();
+        GraphBox? lead = null, button = null, track = null;
+        var text = inset;
+        foreach (var column in columns)
+        {
+            var x = inset + column.X;
+            if (column.Cell >= 0)
+            {
+                if (column.Cell < item.Cells.Count && item.Cells[column.Cell] is var cell)
+                {
+                    pieces.Add(new ItemPiece(ItemPieceAt.Fact, new GraphBox(x, cell.Glyph is null ? y + drop : Whole((height - FamilyShape.Icon) / 2), column.Width, FamilyShape.Icon), new ItemFact(cell.Text, cell.Role), caption, Align: cell.End ? InkAlign.End : InkAlign.Start, Index: column.Cell, Glyph: cell.Glyph));
+                }
+
+                continue;
+            }
+
+            switch (column.Part)
+            {
+                case ItemPart.Lead:
+                    lead = new GraphBox(x, Whole((height - FamilyShape.Icon) / 2), FamilyShape.Icon, FamilyShape.Icon);
+                    break;
+                case ItemPart.Title:
+                    text = x;
+                    pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(x, y, column.Width, body.LineHeight), Name(item), body with { SemiBold = item.Strong }));
+                    break;
+                case ItemPart.Subtitle when item.Subtitle.Length > 0:
+                    pieces.Add(new ItemPiece(ItemPieceAt.Second, new GraphBox(x, y + drop, column.Width, caption.LineHeight), new ItemFact(item.Subtitle, item.SubtitleRole), caption));
+                    break;
+                case ItemPart.Note when item.Note.Length > 0:
+                    pieces.Add(new ItemPiece(ItemPieceAt.Third, new GraphBox(x, y + drop, column.Width, caption.LineHeight), new ItemFact(item.Note), caption));
+                    break;
+                case ItemPart.End when EndOf(item, hidden) is { Kind: ItemEndKind.Action } action:
+                    var (wide, tall) = (Math.Min(column.Width, ButtonWide(action.Value, measure)), ItemLayout.ActionButton(ItemStyle.ColumnList).Height);
+                    button = new GraphBox(x + column.Width - wide, Whole((height - tall) / 2), wide, tall);
+                    break;
+                case ItemPart.End:
+                    if (item.Bar is not null && !hidden.Contains(ItemPart.Bar))
+                    {
+                        track = new GraphBox(x, Whole((height - FamilyShape.Track) / 2), Math.Min(column.Width, TableBar), FamilyShape.Track);
+                    }
+
+                    if (EndOf(item, hidden) is { } last && EndFact(last) is { } end)
+                    {
+                        var step = EndStep(last);
+                        var from = track is null ? x : x + TableBar + FamilySpace.S2;
+                        pieces.Add(new ItemPiece(ItemPieceAt.End, new GraphBox(from, y + (step == caption ? drop : 0), Math.Max(0, x + column.Width - from), step.LineHeight), end, step, Align: InkAlign.End));
+                    }
+
+                    break;
+                case ItemPart.Bar when item.Bar is not null:
+                    track = new GraphBox(x, Whole((height - FamilyShape.Track) / 2), column.Width, FamilyShape.Track);
+                    break;
+            }
+        }
+
+        return new ItemRowLay([.. pieces.Where(p => p.Box.Width > 0)]) { Lead = lead, Bar = track, Button = button, TextStart = text };
+    }
+
+    // ---- a cell of a Grid or a Horizontal list ([S-21604]) ------------------------------------------------------
+
+    /// <summary>[S-21604] A cell's own insets: 6 over the picture, 2 under it, 4 at the sides (below); 12 at the sides (beside).</summary>
+    private const double CellOver = 6, CellUnder = 2, CellSide = FamilySpace.S1;
+
+    /// <summary>
+    /// [S-21604] An item in the desktop icon's cell: its picture (never over 48), its name, then what its item size has room for: a figure
+    /// (with its bar in a Large cell) or facts, as many as stand whole down the cell.
+    /// </summary>
+    public static ItemRowLay Cell(Item item, ItemIconCell cell, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(cell);
+        hidden ??= [];
+        var (body, caption) = (FamilyType.Body, FamilyType.Caption);
+        var side = Math.Min(cell.IconSide, Math.Min(width, height));
+        if (cell.Layout == DesktopIconLayout.IconOnly)
+        {
+            return new ItemRowLay([]) { Lead = new GraphBox(Whole((width - side) / 2), Whole((height - side) / 2), side, side) };
+        }
+
+        var beside = cell.Layout == DesktopIconLayout.Beside;
+        var large = cell.Size == DesktopIconSize.Large;
+        var small = cell.Size == DesktopIconSize.Small;
+        var (x, right) = beside ? (FamilySpace.Inset + side + FamilySpace.GlyphGap, width - FamilySpace.Inset) : (CellSide, width - CellSide);
+        var room = Math.Max(0, right - x);
+        var align = beside ? InkAlign.Start : InkAlign.Center;
+
+        var nameStep = (beside ? small ? caption : large ? FamilyType.BodyStrong : body : large ? body : caption) is var step && item.Strong ? step with { SemiBold = true } : step;
+        var name = Name(item) is var words && nameStep.SemiBold ? new ItemFact(words.Text, words.Runs[0].Role, true) : words;
+        var nameLines = !beside && measure.Of(name, nameStep) > room ? 2 : 1;
+
+        var figure = cell.Value ? EndFact(EndOf(item, hidden)) : null;
+        var figureStep = small || (beside && !large) ? caption : body;
+        if (figure is not null && item.End!.Kind == ItemEndKind.Text)
+        {
+            // A figure that is a word ("--") is the figure all the same.
+            figureStep = caption;
+        }
+
+        var bar = figure is not null && large && item.Bar is not null && !hidden.Contains(ItemPart.Bar);
+        var plain = ItemLines.Of(item, ItemDensity.Regular, hidden);
+        var facts = item.Facts ?? [.. new[] { plain.Second, plain.Third }.OfType<ItemLine>().SelectMany(l => l.Left.TakeLast(1))];
+        var most = beside ? (small ? 1 : large ? 4 : 2) - (figure is null ? 0 : 1) - (bar ? 1 : 0)
+            : large ? (figure is null ? 3 : 1)
+            : figure is null && !small ? 1 : 0;
+
+        var barTall = FamilyShape.Track + (2 * FamilySpace.S1);
+        var top = beside ? 0 : CellOver + side + CellUnder;
+        var used = (nameStep.LineHeight * nameLines) + (figure is null ? 0 : figureStep.LineHeight) + (bar ? barTall : 0);
+        var shown = facts.Where(f => !f.IsEmpty).Take(Math.Max(0, Math.Min(most, (int)Math.Floor((height - top - used + LayoutMath.Tolerance) / caption.LineHeight)))).ToList();
+        used += shown.Count * caption.LineHeight;
+
+        var y = beside ? Whole(Math.Max(0, (height - used) / 2)) : top;
+        var pieces = new List<ItemPiece> { new(ItemPieceAt.Name, new GraphBox(x, y, room, nameStep.LineHeight * nameLines), name, nameStep, nameLines, align) };
+        y += nameStep.LineHeight * nameLines;
+        if (figure is not null)
+        {
+            pieces.Add(new ItemPiece(ItemPieceAt.End, new GraphBox(x, y, room, figureStep.LineHeight), figure, figureStep, Align: align));
+            y += figureStep.LineHeight;
+        }
+
+        GraphBox? track = null;
+        if (bar)
+        {
+            var (from, wide) = beside ? (x, room) : (FamilySpace.Inset, width - (2 * FamilySpace.Inset));
+            track = new GraphBox(from, y + FamilySpace.S1, wide, FamilyShape.Track);
+            y += barTall;
+        }
+
+        for (var i = 0; i < shown.Count; i++, y += caption.LineHeight)
+        {
+            pieces.Add(new ItemPiece(ItemPieceAt.Fact, new GraphBox(x, y, room, caption.LineHeight), shown[i], caption, Align: align, Index: i));
+        }
+
+        return new ItemRowLay(pieces)
+        {
+            Lead = beside ? new GraphBox(FamilySpace.Inset, Whole((height - side) / 2), side, side) : new GraphBox(Whole((width - side) / 2), CellOver, side, side),
+            Bar = track,
+            TextStart = x,
+        };
+    }
+}

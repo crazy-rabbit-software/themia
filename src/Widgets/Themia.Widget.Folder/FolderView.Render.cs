@@ -87,7 +87,20 @@ internal partial class FolderView
         /// <summary>A cell, not a row: its name may be shown in full when selected ([S-6629]).</summary>
         public bool Tile { get; init; }
 
-        public Dictionary<FolderColumn, TextBlock> Cells { get; } = [];
+        /// <summary>A table's row and the cell each of its columns stands in: what a count or a repository's state that comes in later writes to.</summary>
+        public (ItemView Row, IReadOnlyList<FolderColumn> Columns)? Table { get; init; }
+
+        /// <summary>Write <paramref name="text"/> in the cell of <paramref name="column"/>, where the table has one.</summary>
+        public void SetCell(FolderColumn column, string text)
+        {
+            for (var i = 0; Table is { } table && i < table.Columns.Count; i++)
+            {
+                if (table.Columns[i] == column)
+                {
+                    table.Row.SetCell(i, text);
+                }
+            }
+        }
 
         public bool Hovered { get; set; }
 
@@ -272,7 +285,7 @@ internal partial class FolderView
 
         // [S-16976] The table's columns are laid across the card's width: a wider card lays its rows again.
         var table = _config.Style == FolderStyle.Details ? Math.Round(_area.Width).ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
-        return $"{_config.Style}|{(plan.Form is FolderForm.Alone or FolderForm.Strip ? plan.Form : null)}|{FolderForms.IsMarks(plan.Form)}|{plan.Modified}|{string.Join(',', plan.Columns)}|{grid}|{table}";
+        return $"{_config.Style}|{(plan.Form is FolderForm.Alone or FolderForm.Strip ? plan.Form : null)}|{FolderForms.IsMarks(plan.Form)}|{plan.Modified}|{plan.Lanes}|{string.Join(',', plan.Columns)}|{grid}|{table}";
     }
 
     private void ApplyChrome(FolderPlan plan)
@@ -305,7 +318,7 @@ internal partial class FolderView
                 _rowPitch = reach.Pitch;
                 foreach (var row in _items.Children.OfType<Border>().Where(b => b.Tag is int))
                 {
-                    row.Height = reach.Height((int)row.Tag);
+                    row.Height = reach.Height((int)row.Tag / plan.Lanes);
                 }
             }
 
@@ -481,7 +494,7 @@ internal partial class FolderView
     private (double Extent, int Columns) ItemExtent()
         => _plan?.Grid is { } grid
             ? (grid.Height, Math.Max(1, grid.Columns))
-            : (_rowPitch, 1);
+            : (_rowPitch, _plan?.Lanes ?? 1);
 
     /// <summary>The DIPs of list in view: the scroller's once it is measured, the tile's before.</summary>
     private double Viewport() => _scroll.ViewportHeight > 0 ? _scroll.ViewportHeight : _area.Height;
@@ -605,7 +618,7 @@ internal partial class FolderView
         _itemsKey = string.Empty;
     }
 
-    /// <summary>A list is a stack of rows; the grid views are a <see cref="TilePanel"/>. The fade follows the panel.</summary>
+    /// <summary>A list is rows in its columns ([S-21600]); the grid views are a <see cref="TilePanel"/>. The fade follows the panel.</summary>
     private void EnsureItemsPanel()
     {
         var wantTiles = _plan?.Grid is not null;
@@ -616,6 +629,10 @@ internal partial class FolderView
             {
                 tiles.Set(g);
             }
+            else if (_items is LanePanel lanes)
+            {
+                lanes.Lanes = _plan?.Lanes ?? 1;
+            }
 
             return;
         }
@@ -625,7 +642,7 @@ internal partial class FolderView
 
         _items = wantTiles && _plan?.Grid is { } grid
             ? new TilePanel(grid)
-            : new StackPanel();
+            : new LanePanel { Lanes = _plan?.Lanes ?? 1 };
 
         _items.Margin = new Thickness(StartOf(_plan), 0, 0, 0);
         _scrollContent.Children.Insert(0, _items);
@@ -650,22 +667,19 @@ internal partial class FolderView
     // ---- rows -----------------------------------------------------------------------------------
 
     /// <summary>
-    /// [S-6711] A row: the Row block of 28, the file's own icon (16) as its lead, the name primary, and the details table's
-    /// columns in the name's place ([S-7034]). [S-17330] The list's row is the item base's one row in the list's density
-    /// (<see cref="ItemView"/> as the block's face): Compact the name and the date modified on one line, the icon at 16;
-    /// Regular the name over the file's type, the date at the end, the icon at 28. The selection's mark lies behind the
-    /// whole row, so marking it moves nothing.
+    /// [S-6711] [S-21594] A row: the one list item (<see cref="ItemView"/>), the file's own icon its lead, in the list's item size the
+    /// name, the date modified at the end and what the source says of the file under it, or the table's row with its columns
+    /// as cells. The selection's mark lies behind the whole row, so marking it moves nothing.
     /// </summary>
     private ItemVisual BuildRow(FolderEntry entry, int index, FolderPlan? plan, DateTimeOffset now)
     {
         var columns = plan?.Columns ?? [];
         var details = _config.Style == FolderStyle.Details;
-        var density = _config.Density;
-        var icon = IconBox(entry, details ? FolderLayout.Lead : KitItemFace.LeadSize(density));
+        var density = _config.Drawn();
+        var icon = IconBox(entry, details ? FolderLayout.Lead : ItemLeads.Side(ItemLeadKind.Picture, density));
 
-        // [S-17332] [S-16976] The item base's row: the list's in its density, the details' its table row; the file's icon slot
-        // (loaded and primed below) in its lead.
-        var view = new ItemView(_widgetHost, details ? ItemStyle.Table : ItemDensities.Style(density), ItemBarAt.Value) { Divided = index > 0 };
+        // [S-17332] [S-16976] The file's icon slot (loaded and primed below) in its lead.
+        var view = new ItemView(_widgetHost, details ? ItemStyle.Table : ItemDensities.Style(density), listed: true) { Divided = index >= (plan?.Lanes ?? 1) };
         view.Lead.Own = (_, _) => new Grid { Children = { icon } };
         var lead = new ItemLead(entry.IsDirectory ? Glyphs.Folder : Glyphs.File, Key: entry.FullPath);
 
@@ -689,16 +703,16 @@ internal partial class FolderView
         }
         else
         {
-            var twoLines = density != ItemDensity.Compact;
             var modified = plan?.Modified == true ? FolderFormatting.Modified(entry.Modified, now) : null;
-            view.Show(
-                new Item(
-                    entry.FullPath,
-                    FileNamesDisplay(entry),
-                    lead,
-                    twoLines ? _source.Under(entry) : string.Empty,
-                    modified is { Length: > 0 } ? ItemEnd.Text(modified) : null),
-                new ItemDraw([], default));
+            var item = new Item(
+                entry.FullPath,
+                FileNamesDisplay(entry),
+                lead,
+                density == ItemDensity.Compact ? string.Empty : _source.Under(entry),
+                modified is { Length: > 0 } ? ItemEnd.Text(modified) with { Large = density == ItemDensity.Compact } : null);
+
+            // [S-21592] What a file says on its lines; its icon stays in a narrow card.
+            view.Show(item with { Lines = ItemLines.Of(item, density, []) with { Lead = ItemLeadKind.Picture, KeepsLead = true } }, new ItemDraw([], default));
         }
 
         var name = view.TitleText;
@@ -713,20 +727,13 @@ internal partial class FolderView
         {
             Entry = entry,
             Index = index,
-            Root = new Border { Height = _rowReach.Height(index), Child = new Grid { Children = { chrome, view } }, Tag = index },
+            Root = new Border { Height = _rowReach.Height(index / (plan?.Lanes ?? 1)), Child = new Grid { Children = { chrome, view } }, Tag = index },
             Chrome = chrome,
             Content = view,
             Icon = icon,
             Name = name,
+            Table = details ? (view, columns) : null,
         };
-
-        for (var c = 0; c < columns.Count && details; c++)
-        {
-            if (view.CellText(c) is { } cell)
-            {
-                visual.Cells[columns[c]] = cell;
-            }
-        }
 
         WidgetItems.Mark(visual.Root); // [S-814] a press here is the item's, not the background's
         ItemMark.Mark(visual.Root);
@@ -805,10 +812,7 @@ internal partial class FolderView
     {
         foreach (var visual in _visuals)
         {
-            if (visual.Cells.TryGetValue(FolderColumn.Git, out var cell))
-            {
-                cell.Text = GitCode(visual.Entry);
-            }
+            visual.SetCell(FolderColumn.Git, GitCode(visual.Entry));
         }
     }
 
@@ -823,7 +827,7 @@ internal partial class FolderView
     private Border MoreRow(string text, Action? open)
     {
         var list = _config.Style == FolderStyle.List;
-        var view = new ItemView(_widgetHost, list ? ItemDensities.Style(_config.Density) : ItemStyle.ColumnList, ItemBarAt.Value) { Divided = _plan?.Grid is null && _visuals.Count > 0 };
+        var view = new ItemView(_widgetHost, list ? ItemDensities.Style(_config.Drawn()) : ItemStyle.ColumnList, listed: true) { Divided = _plan?.Grid is null && _visuals.Count > 0 };
         view.Show(new Item("more", text, new ItemLead(open is null ? Glyphs.Info : Glyphs.OpenExternal), Muted: true), new ItemDraw([], default));
         var row = new Border { Child = view, Height = list ? _rowPitch : FolderLayout.RowHeight };
         ToolTipService.SetToolTip(row, text);
@@ -975,13 +979,13 @@ internal partial class FolderView
                     visual.Icon.Show(thumb);
                 }
 
-                if (counts && visual.Entry.IsDirectory && visual.Cells.TryGetValue(FolderColumn.ItemCount, out var cell))
+                if (counts && visual.Entry.IsDirectory)
                 {
                     var count = await _widgetHost.FileIcons.CountAsync(visual.Entry).ConfigureAwait(true);
 
                     if (generation == _renderGeneration)
                     {
-                        cell.Text = FolderFormatting.ItemCount(count, _widgetHost.FileIcons.CountCap);
+                        visual.SetCell(FolderColumn.ItemCount, FolderFormatting.ItemCount(count, _widgetHost.FileIcons.CountCap));
                     }
                 }
             }
@@ -1154,7 +1158,70 @@ internal partial class FolderView
         }
     }
 
-    // ---- the tile panel -------------------------------------------------------------------------
+    // ---- the panels -------------------------------------------------------------------------
+
+    /// <summary>
+    /// [S-21600] The list's rows in its columns, across and then down, each as tall as it says; what is no item (the spacer, the
+    /// "+N more" row) under them at full width.
+    /// </summary>
+    private sealed partial class LanePanel : Panel
+    {
+        private int _lanes = 1;
+
+        public int Lanes
+        {
+            get => _lanes;
+            set
+            {
+                if (value != _lanes)
+                {
+                    _lanes = Math.Max(1, value);
+                    InvalidateMeasure();
+                }
+            }
+        }
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;
+            foreach (var child in Children)
+            {
+                child.Measure(new Size(child is FrameworkElement { Tag: int } ? width / _lanes : width, double.PositiveInfinity));
+            }
+
+            return new Size(width, Lay(width, arrange: false));
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            _ = Lay(finalSize.Width, arrange: true);
+            return finalSize;
+        }
+
+        private double Lay(double width, bool arrange)
+        {
+            var (at, top, line) = (0, 0.0, 0.0);
+            foreach (var child in Children)
+            {
+                var item = child is FrameworkElement { Tag: int };
+                var lane = item ? at++ % _lanes : 0;
+                if (lane == 0)
+                {
+                    (top, line) = (top + line, 0);
+                }
+
+                if (arrange)
+                {
+                    var (left, right) = item ? (Math.Round(width * lane / _lanes), Math.Round(width * (lane + 1) / _lanes)) : (0, width);
+                    child.Arrange(new Rect(left, top, right - left, child.DesiredSize.Height));
+                }
+
+                line = Math.Max(line, child.DesiredSize.Height);
+            }
+
+            return top + line;
+        }
+    }
 
     /// <summary>
     /// [S-6713] [S-14816] The grid views' layout: each cell's box at its one size, touching, from the card's left edge and

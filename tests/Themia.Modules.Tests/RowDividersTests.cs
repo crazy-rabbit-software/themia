@@ -17,7 +17,7 @@ public sealed class RowDividersTests
         => ItemLayout.Lay(style, 20, width, 240, ground, ItemShape.Device, ItemCells.Base, new ItemGrid(), first, titles);
 
     private static int[] Divided(ItemLay lay, WidgetGround ground = WidgetGround.Card)
-        => [.. lay.Boxes.Select(b => b.Index).Where(i => RowDividers.Over(i, lay, ground))];
+        => [.. lay.Boxes.Where(b => RowDividers.Over(b, lay, ground)).Select(b => b.Index)];
 
     [Theory]
     [InlineData(ItemStyle.List)]

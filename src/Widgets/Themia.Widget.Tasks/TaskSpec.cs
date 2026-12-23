@@ -23,6 +23,7 @@ public static class TaskSpec
     public static KitSpec Spec { get; } = new(KitRowLook.Check, KitShow.All, () => Str.WidgetsC_Tasks_UntitledTask.Text(), () => string.Empty, KitTime.None)
     {
         AddLabel = () => TasksStr.WidgetsC_Tasks_AddTask.Text(),
+        Flow = Sdk.Items.ItemFlow.Across,
     };
 
     /// <summary>

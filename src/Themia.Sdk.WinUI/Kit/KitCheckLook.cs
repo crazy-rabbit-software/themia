@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Shell;
 using Themia.App.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.WinUI.Kit;
@@ -25,6 +26,9 @@ public sealed class KitCheckLook : IKitLook
     /// <summary>A part at the row's end, in the meter's place, for an item, or null for none.</summary>
     public Func<KitItem, KitTrail?>? Trail { get; init; }
 
+    /// <summary>[S-21592] What an item says on its lines in an item size, as the widget maps it; null: its subtitle the plainest way.</summary>
+    public Func<KitItem, ItemDensity, ItemLines>? Lines { get; init; }
+
     /// <summary>
     /// [S-15771] The value's column in every row (WR-11): a list whose rows carry a trail and a value some rows lack keeps
     /// the value's room in all of them, so the trail stands in one column. <see cref="double.NaN"/>: the value's own width.
@@ -39,22 +43,16 @@ public sealed class KitCheckLook : IKitLook
         var plan = draw.Plan;
         var done = item.Lead.IsDone;
 
-        // [S-17332] A density's row is the item base's: the check its lead at the density's size, the words on its face.
+        // [S-17332] A density's row is the item base's: the check its lead, the words on its face.
         if (plan.Density is { } density)
         {
-            var check = Marker(done, item.Lead.Tone, KitItemFace.LeadSize(density));
+            // The ring is 16 in every item size ([S-21591]); under 240 it stays, so a task can always be ticked.
+            var check = Marker(done, item.Lead.Tone);
             draw.Check(check);
-            var row = KitItemFace.Draw(item, draw, density, _ => check);
-            if (KitItemFace.Show(row, item, draw, plan.Subtitle ? item.Subtitle : null, plan.When ? item.Value ?? DueText(item, plan) : null, done ? ColourRole.TextSecondary : KitDraw.Tone(item.Tone, ColourRole.TextSecondary), item.Emphasis && !done, false) is { } face)
-            {
-                // [S-186] Done is struck through and tertiary.
-                face.TitleText.TextDecorations = done ? Windows.UI.Text.TextDecorations.Strikethrough : Windows.UI.Text.TextDecorations.None;
-                if (done)
-                {
-                    face.TitleText.Foreground = Family.Brush(ColourRole.TextTertiary);
-                }
-            }
-
+            var row = KitItemFace.Draw(item, draw, density, _ => check, ItemLeadKind.Mark);
+            var subtitle = plan.Subtitle ? item.Subtitle : null;
+            var lines = Lines?.Invoke(item, density) ?? ItemLines.Of(new Item(item.Id, draw.Title(item), Subtitle: subtitle ?? string.Empty), density, []) with { Lead = ItemLeadKind.Mark, KeepsLead = true };
+            KitItemFace.Show(row, item, draw, subtitle, null, plan.When ? item.Value ?? DueText(item, plan) : null, done ? ColourRole.TextSecondary : KitDraw.Tone(item.Tone, ColourRole.TextSecondary), item.Emphasis && !done, muted: false, done, ItemLeadKind.Mark, lines);
             return row;
         }
 
@@ -113,16 +111,16 @@ public sealed class KitCheckLook : IKitLook
     }
 
     /// <summary>
-    /// [S-780] The check: drawn rather than taken from the icon font (there is no hollow circle in it), sized from the
-    /// row, never from the tile.
+    /// [S-780] The check: drawn rather than taken from the icon font (there is no hollow circle in it), one size
+    /// in every row.
     /// </summary>
-    private static Border Marker(bool done, KitTone tone, double size = FamilyShape.Icon)
+    private static Border Marker(bool done, KitTone tone)
     {
         var marker = new Border
         {
-            Width = size,
-            Height = size,
-            CornerRadius = Family.Round(size, size),
+            Width = FamilyShape.Icon,
+            Height = FamilyShape.Icon,
+            CornerRadius = Family.Round(FamilyShape.Icon, FamilyShape.Icon),
             VerticalAlignment = VerticalAlignment.Center,
         };
 

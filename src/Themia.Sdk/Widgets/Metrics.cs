@@ -293,7 +293,7 @@ public static class MetricRules
     /// [S-19401] A metric's item: the readings' item (<see cref="ItemShape.Device"/>: the lead, the title, the subtitle, the value
     /// block) with no bar, its columns its own (the stock's, <c>StockLayout.Shape</c>).
     /// </summary>
-    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false, Even = false };
+    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false };
 
     /// <summary>[S-19403] [S-18649] The widest value a metric's item states where its kind's gauge names none: three figures and a decimal over a two-letter unit, which a tile holds at its smallest step (WR-51); a wider reading is cut with its ellipsis.</summary>
     public static ReadoutText WidestValue { get; } = new("888.8", "GB");

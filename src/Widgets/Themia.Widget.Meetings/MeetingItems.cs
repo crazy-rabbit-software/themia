@@ -228,7 +228,7 @@ public static class MeetingItems
         double Cell(ItemPart part) => part switch
         {
             ItemPart.Lead => FamilyShape.Icon,
-            ItemPart.Bar => ItemTable.BarMost,
+            ItemPart.Bar => ItemRows.TableBar,
             ItemPart.Title => Text("Design review", FamilyType.Body),
             ItemPart.Subtitle => Text(range, FamilyType.Body),
             ItemPart.Note => Text("Room 4.12", FamilyType.Caption),

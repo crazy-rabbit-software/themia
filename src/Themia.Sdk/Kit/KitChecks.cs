@@ -26,7 +26,7 @@ public static class KitChecks
     /// <summary>
     /// [S-780] [S-2440] The check look's plan on the family's rows ([S-6711], [S-6712]): the list states
     /// its rows, so it shows the same at every size: its lines (the subtitle, a list's name, on the
-    /// second where it has two), one column, the add row where it can add, the due in its short words,
+    /// second where it has two), in columns from 600 ([S-21600]), the add row where it can add, the due in its short words,
     /// the done group under its heading. No tier decides it ([S-11580]).
     /// </summary>
     public static KitPlan Plan(WidgetArea area, KitSpec spec, KitChoices choices)
@@ -51,7 +51,8 @@ public static class KitChecks
         var reach = !area.IsMeasured ? ItemSize.NaturalOf(natural, area.Grid()) with { Foot = adds ? ItemSize.Optimal(FamilyShape.Row1, area.Grid()) : 0 }
             : adds ? ItemSize.RowsAboveOf(Math.Max(0, area.Height), natural, area.Grid())
             : ItemSize.RowsOf(Math.Max(0, area.Height), natural, area.Grid());
-        return new KitPlan(spec.Look, 1, Math.Max(0, area.Width), rowLines, true, (rowLines >= 2 || sized.Density == Items.ItemDensity.Compact) && Has(KitShow.Subtitle), false, Has(KitShow.When), HeadingHeight: reach.Pitch)
+        var columns = KitPlanner.ColumnsOf(area, spec, sized);
+        return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, rowLines, true, (rowLines >= 2 || sized.Density == Items.ItemDensity.Compact) && Has(KitShow.Subtitle), false, Has(KitShow.When), HeadingHeight: reach.Pitch)
         {
             AddRow = adds,
             Headings = true,
@@ -63,9 +64,29 @@ public static class KitChecks
     public static double ColumnWidth(double width, int columns)
         => columns <= 1 ? Math.Max(0, width) : Math.Max(0, (width - ((columns - 1) * ColumnGap)) / columns);
 
-    /// <summary>[S-782] Rows per column when <paramref name="count"/> rows are laid out column by column.</summary>
-    public static int LinesFor(int count, int columns)
-        => count <= 0 ? 0 : (int)Math.Ceiling(count / (double)Math.Max(1, columns));
+    /// <summary>
+    /// [S-21600] Where each element of a list stands in <paramref name="columns"/>: across and then down, a heading (<paramref name="headings"/>, one a
+    /// element) on a line of its own over all of them, the items after it from the first column again; the lines they make.
+    /// </summary>
+    public static (IReadOnlyList<(int Line, int Column)> At, int Lines) Places(IReadOnlyList<bool> headings, int columns)
+    {
+        ArgumentNullException.ThrowIfNull(headings);
+        columns = Math.Max(1, columns);
+        var at = new List<(int Line, int Column)>(headings.Count);
+        var (line, column) = (0, 0);
+        foreach (var heading in headings)
+        {
+            if ((heading && column > 0) || column == columns)
+            {
+                (line, column) = (line + 1, 0);
+            }
+
+            at.Add((line, column));
+            (line, column) = heading ? (line + 1, 0) : (line, column + 1);
+        }
+
+        return (at, column > 0 ? line + 1 : line);
+    }
 
     /// <summary>
     /// [S-781] [S-14810] The viewport's height: the room, the last line in it cut by its end (owner, 2026-11-20: "they

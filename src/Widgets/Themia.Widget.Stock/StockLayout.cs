@@ -26,7 +26,7 @@ namespace Themia.Core.Widgets;
 public static class StockLayout
 {
     /// <summary>[S-17701] The item's parts: the readings' item (<see cref="ItemShape.Device"/>) with no bar.</summary>
-    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false, Even = false };
+    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false };
 
     /// <summary>The widest change the item writes, in the language's figures.</summary>
     public static string WorstChange => MarketQuote.ChangePercent(88.88);

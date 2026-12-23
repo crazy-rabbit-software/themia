@@ -9,10 +9,9 @@ using Windows.Foundation;
 
 namespace Themia.Sdk.WinUI.Kit;
 
-/// <summary>[S-20791] [S-20794] The kit's list in a small card: the room its first row needs, and its rows down to what a narrow list keeps.</summary>
+/// <summary>[S-20791] [S-20794] The kit's list in a small card: the room its first row needs, and no sliver of a row at its foot.</summary>
 public sealed partial class KitList
 {
-    private RowWidths _widths;
     private HeadItem? _needed;
 
     internal IWidgetHost Host => _host;
@@ -24,7 +23,7 @@ public sealed partial class KitList
         {
             var density = _plan.Density ?? ItemDensity.Dense;
             var height = _plan.RowHeight > 0 ? _plan.RowHeight : ItemGrid.Default().Whole(ItemLayout.RowNatural(density));
-            return HeadItem.Row(RowNarrow.Named(ItemLayout.LeadSide(density)), height, _plan.Density is not null && _plan.Lead && !Checked && (_items.Count < 2 || _items.Any(i => i.Lead.Value != _items[0].Lead.Value)));
+            return HeadItem.Row(RowNarrow.Named(0), height, _plan.Density is not null && _plan.Lead && !Checked && (_items.Count < 2 || _items.Any(i => i.Lead.Value != _items[0].Lead.Value)));
         }
     }
 
@@ -43,11 +42,6 @@ public sealed partial class KitList
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (double.IsFinite(availableSize.Width))
-        {
-            Narrow(availableSize.Width / Math.Max(1, _plan.Columns));
-        }
-
         if (!Checked && !Paged && double.IsFinite(availableSize.Height) && _plan.RowHeight > 0)
         {
             // [S-20795] A sliver of a row at the foot is not drawn; the check look caps its own viewport.
@@ -62,29 +56,5 @@ public sealed partial class KitList
         }
 
         return base.MeasureOverride(availableSize);
-    }
-
-    private void Narrow(double width)
-    {
-        var faces = _rowElements.Select(r => r.Child is RowBlock block ? KitItemFace.FaceOf(block) : null).OfType<ItemView>().ToList();
-        foreach (var face in faces.Where(f => f.Whole))
-        {
-            _widths = _widths.With(face.Widths());
-        }
-
-        var keep = RowNarrow.Fit(width, _widths);
-        foreach (var face in faces)
-        {
-            face.Narrow(keep, width);
-        }
-
-        // [S-20794] A group's heading over a column of marks is only its room: no word of it would be whole.
-        if (_checks is { } panel)
-        {
-            foreach (var heading in panel.Children.OfType<Grid>())
-            {
-                heading.Opacity = keep == RowKeep.Mark ? 0 : 1;
-            }
-        }
     }
 }

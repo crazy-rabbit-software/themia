@@ -477,7 +477,7 @@ internal partial class FolderView
     /// <summary>[S-6623] A selection key through the one rule set, grid aware; false for any other key.</summary>
     private bool MoveCursor(WidgetKey key)
     {
-        var columns = _plan?.Grid?.Columns ?? 1;
+        var columns = _plan?.Grid?.Columns ?? _plan?.Lanes ?? 1;
         var row = _plan?.Grid?.Height ?? _rowPitch;
         var pageRows = Math.Max(1, (int)(_scroll.ViewportHeight / Math.Max(1, row)));
 

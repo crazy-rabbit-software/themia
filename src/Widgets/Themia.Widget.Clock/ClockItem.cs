@@ -17,7 +17,7 @@ namespace Themia.Core.Widgets;
 public static class ClockItem
 {
     /// <summary>[S-6026] Its item's parts: the lead, the title with its subtitle, the time as a reading; no bar, no controls.</summary>
-    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false, Even = false };
+    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false };
 
     /// <summary>[S-6026] The offsets its subtitle is sized on: the furthest from UTC either way, with minutes.</summary>
     private static readonly TimeSpan[] WidestOffsets = [new(12, 45, 0), new(-9, -30, 0)];

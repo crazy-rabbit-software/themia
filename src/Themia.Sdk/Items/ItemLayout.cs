@@ -5,26 +5,41 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Items;
 
+/// <summary>[S-21600] How the items of a List and a Table stand in a card of <see cref="ItemLayout.ColumnsFrom"/> and more.</summary>
+public enum ItemFlow
+{
+    /// <summary>In equal columns, across and then down: every short item.</summary>
+    Across = 0,
+
+    /// <summary>In equal columns, down and then across, the same whole number in each and no more: the forecast's days.</summary>
+    Down,
+
+    /// <summary>In one column at every width: a mail, a notification, a headline, a meeting.</summary>
+    One,
+}
+
 /// <summary>
 /// [S-16946] Which parts a list draws, across all its items (a part the kind offers and the user did not leave out): the
 /// items' one size follows it, so a part left out takes no room.
 /// </summary>
 /// <param name="BarAt">[S-17180] [S-17730] Where the bar stands: under the row, or under the item's value (the devices').</param>
-/// <param name="Even">[S-17181] Every column of the list the same width (the devices'): a table's columns, a row's end.</param>
 /// <param name="Controls">[S-18690] The most controls its items show (their controls part, <see cref="ItemControls"/>): where they stand and what they add.</param>
 /// <param name="Slider">[S-19744] Its items carry the slider part (<see cref="ItemSliders"/>): the least width keeps its travel.</param>
-public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool Bar, bool Note, bool Reading = false, bool Action = false, ItemBarAt BarAt = ItemBarAt.Under, bool Even = false, int Controls = 0, bool Slider = false)
+public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool Bar, bool Note, bool Reading = false, bool Action = false, ItemBarAt BarAt = ItemBarAt.Under, int Controls = 0, bool Slider = false)
 {
+    /// <summary>[S-21600] How its items stand in a wide card.</summary>
+    public ItemFlow Flow { get; init; }
+
     /// <summary>
     /// The parts of <paramref name="offered"/> not in <paramref name="hidden"/>; a reading or an action at the end where the kind
-    /// draws one, its bar where <paramref name="barAt"/> stands it, its columns <paramref name="even"/>.
+    /// draws one, its bar where <paramref name="barAt"/> stands it.
     /// </summary>
-    public static ItemShape Of(IReadOnlyCollection<ItemPart> offered, IReadOnlyCollection<ItemPart> hidden, bool reading = false, bool action = false, ItemBarAt barAt = ItemBarAt.Under, bool even = false)
+    public static ItemShape Of(IReadOnlyCollection<ItemPart> offered, IReadOnlyCollection<ItemPart> hidden, bool reading = false, bool action = false, ItemBarAt barAt = ItemBarAt.Under)
     {
         ArgumentNullException.ThrowIfNull(offered);
         ArgumentNullException.ThrowIfNull(hidden);
         bool On(ItemPart part) => offered.Contains(part) && !hidden.Contains(part);
-        return new ItemShape(On(ItemPart.Lead), On(ItemPart.Subtitle), On(ItemPart.End), On(ItemPart.Bar), On(ItemPart.Note), reading && On(ItemPart.End), action && On(ItemPart.End), barAt, even);
+        return new ItemShape(On(ItemPart.Lead), On(ItemPart.Subtitle), On(ItemPart.End), On(ItemPart.Bar), On(ItemPart.Note), reading && On(ItemPart.End), action && On(ItemPart.End), barAt);
     }
 
     /// <summary>[S-17730] Whether a bar stands under the item's value (a grid's card draws it as a track under its parts).</summary>
@@ -33,8 +48,8 @@ public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool
     /// <summary>[S-17180] Whether a bar is drawn under the row (a List or Column list item, a grid's card).</summary>
     public bool Under => Bar && BarAt == ItemBarAt.Under;
 
-    /// <summary>Every part, a reading at the end, the bar under it, the columns even: the device item.</summary>
-    public static ItemShape Device { get; } = new(true, true, true, true, false, Reading: true, BarAt: ItemBarAt.Value, Even: true);
+    /// <summary>Every part, a reading at the end, the bar under it: the device item.</summary>
+    public static ItemShape Device { get; } = new(true, true, true, true, false, Reading: true, BarAt: ItemBarAt.Value);
 }
 
 /// <summary>[S-17600] [S-17730] An item's end across its row: the value block's right edge (WR-21) and the left edge and width of the bar under the value (null: no bar).</summary>
@@ -62,6 +77,9 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
     /// <summary>The room along the axis the lines take: the card's less a table's titles.</summary>
     public double Viewport { get; init; }
 
+    /// <summary>[S-21602] The items run down a column and then on in the next (<see cref="ItemFlow.Down"/>).</summary>
+    public bool Down { get; init; }
+
     /// <summary>A line's step: its pitch and the gap after it.</summary>
     public double Step => Pitch + Gap;
 
@@ -77,9 +95,8 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 /// items should actually have a fixed size ... the last item will be cutoff to some extent then"; 2026-11-23: "optionally it
 /// should be possible to add a block gap into the widget so that they are dymanic but it looks like different widgets").
 /// Every item has one size in whole grid cells, from the parts the list draws: <b>List</b> the device item (the inset, the
-/// lead's 36 line, 12, the bar's track, the inset: 80 on the default grid), down from the card's top edge the card's whole
-/// width, or across where the card holds one item's height and two items' width; <b>Column list</b> the Compact row (28 of
-/// one line, the bar's 8 under it); <b>Row list</b> a kind's own column of the parts (the forecast's day) side by side from
+/// 36 of its lines, the inset: 60), down from the card's top edge the card's whole
+/// width, from 600 in equal columns of 300 and more ([S-21600]); <b>Column list</b> the Compact row (30), <b>Dense list</b> 40; <b>Row list</b> a kind's own column of the parts (the forecast's day) side by side from
 /// the card's left edge, or one line of the desktop's icon cells ([S-19940], the Horizontal list); <b>Grid</b> tiles of one size ([S-18646], <see cref="TileLayout"/>) from the card's left and top edges, the whole
 /// columns the width holds; <b>Table</b>
 /// rows of 28 under the column titles. On a Transparent widget the items stand one grid block apart, each on its own card (<see cref="Apart"/>; not in a table). The first line
@@ -87,11 +104,11 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 /// </summary>
 public static class ItemLayout
 {
-    /// <summary>[S-16633] A List item's natural width side by side: its icon, the reading held to "100%" and a name worth reading.</summary>
-    public const double AcrossWidth = 240;
+    /// <summary>[S-21600] From this width a List's items stand in columns, each at least this wide.</summary>
+    public const double ColumnsFrom = 600, ColumnLeast = 300;
 
-    /// <summary>[S-19940] The widest a new Horizontal list stands: two List items side by side; the user drags it wider.</summary>
-    public const double HorizontalNatural = AcrossWidth * 2;
+    /// <summary>[S-19940] The widest a new Horizontal list stands; the user drags it wider.</summary>
+    public const double HorizontalNatural = 480;
 
     /// <summary>[S-16942] A row list's standing bar.</summary>
     public const double StandingBar = FamilyShape.IconLarge;
@@ -266,14 +283,7 @@ public static class ItemLayout
     /// and under them: 40, four cells on the default grid) whatever its parts, the bar's 8 under it where it lies under the row
     /// (under the 24 lead it stands in the row).
     /// </summary>
-    public static double DenseNatural(ItemShape shape)
-        => FamilyShape.Row2 + (shape.Under ? FamilySpace.S1 + FamilyShape.Track : 0);
-
-    /// <summary>[S-17470] A Dense row's lead: its slot's side (a glyph's box, an avatar's circle, a file's or an app's icon), 24.</summary>
-    public const double DenseLead = FamilyShape.Icon + FamilySpace.S2;
-
-    /// <summary>[S-17470] A Dense row's glyph in its 24 lead: the family's 20.</summary>
-    public const double DenseGlyph = FamilyType.TitleSize;
+    public static double DenseNatural => FamilyShape.Row2;
 
     /// <summary>
     /// [S-17330] [S-17470] A row's natural height in <paramref name="density"/> where its list holds every row to one height
@@ -283,31 +293,20 @@ public static class ItemLayout
     public static double RowNatural(ItemDensity density) => density switch
     {
         ItemDensity.Compact => CompactNatural(default),
-        ItemDensity.Dense => DenseNatural(default),
+        ItemDensity.Dense => DenseNatural,
         _ => ListNatural(new ItemShape(Lead: true, Subtitle: true, End: true, Bar: false, Note: false)),
     };
 
     /// <summary>
-    /// [S-17330] [S-17470] The lead slot's side in <paramref name="density"/>, every list's alike (WR-19): Regular 36 (the reading's
-    /// line), Dense 24, Compact 16.
+    /// [S-17330] The lead slot's side of a single item (WR-19): the row item's 36 (the reading's line), the thin row's 16. A list's items
+    /// have sizes of their own (<see cref="ItemLeads"/>).
     /// </summary>
-    public static double LeadSide(ItemDensity density) => density switch
-    {
-        ItemDensity.Compact => FamilyShape.Icon,
-        ItemDensity.Dense => DenseLead,
-        _ => FamilyType.Big28.LineHeight,
-    };
+    public static double LeadSide(ItemDensity density) => density == ItemDensity.Compact ? FamilyShape.Icon : FamilyType.Big28.LineHeight;
 
     /// <summary>
-    /// [S-17330] [S-17470] The lead's glyph in <paramref name="density"/> (a widget's own picture stands at the slot's side,
-    /// <see cref="LeadSide"/>, in Dense and Compact): Regular 28, Dense 20, Compact 16.
+    /// [S-17330] A single item's glyph in its slot: the row item's 28, the thin row's 16.
     /// </summary>
-    public static double LeadGlyph(ItemDensity density) => density switch
-    {
-        ItemDensity.Compact => FamilyShape.Icon,
-        ItemDensity.Dense => DenseGlyph,
-        _ => FamilyType.Big28.FontSize,
-    };
+    public static double LeadGlyph(ItemDensity density) => density == ItemDensity.Compact ? FamilyShape.Icon : FamilyType.Big28.FontSize;
 
     /// <summary>
     /// [S-17742] The end's slot in a column or a card, as tall as the tallest end the kind's items draw (every item's end then
@@ -359,12 +358,13 @@ public static class ItemLayout
             ItemStyle.RowList when cells.Icon is { } icon => (ItemSize.Optimal(icon.Cell.Width, grid), ItemSize.Optimal(icon.Cell.Height, grid)),
             // [S-16942] A kind's own column (the forecast's 60), the stack of its parts' height: the row list has no base's cells.
             ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? throw new ArgumentException("A row list is a kind's own columns: it states their width.", nameof(cells)), grid), ItemSize.Optimal(ColumnNatural(shape), grid)),
-            ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
-            ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
+
+            // [S-21591] One height a size, whatever an item has: 30, 40, 60.
+            ItemStyle.List or ItemStyle.DenseList or ItemStyle.ColumnList => (0, ItemSize.Optimal(RowNatural(ItemDensities.Of(style)), grid)),
             // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
             ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid),
             ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
-            _ => (ItemSize.Optimal(AcrossWidth, grid), ItemSize.Optimal(ListNatural(shape), grid)),
+            _ => throw new ArgumentOutOfRangeException(nameof(style), style, "an arrangement of the item base"),
         };
     }
 
@@ -376,19 +376,6 @@ public static class ItemLayout
 
     /// <summary>[S-16634] The room between two items: one block of the grid where they stand apart (<see cref="Apart"/>), else none.</summary>
     public static double GapOf(ItemStyle style, WidgetGround ground, ItemGrid grid) => Apart(style, ground) ? grid.Pitch : 0;
-
-    /// <summary>
-    /// [S-16633] Whether <paramref name="count"/> List items stand side by side in a card <paramref name="width"/> ×
-    /// <paramref name="height"/> (from its top edge): the card holds one item's height but not two, and two items' width.
-    /// </summary>
-    public static bool Across(int count, double width, double height, WidgetGround ground, ItemShape shape, ItemGrid grid)
-    {
-        var (w, h) = Size(ItemStyle.List, shape, ItemCells.Base, grid);
-        return count > 1
-            && double.IsFinite(width) && double.IsFinite(height)
-            && height + LayoutMath.Tolerance < (2 * h) + GapOf(ItemStyle.List, ground, grid)
-            && width + LayoutMath.Tolerance >= (2 * w) + GapOf(ItemStyle.List, ground, grid);
-    }
 
     /// <summary>
     /// [S-16954] Lay <paramref name="count"/> items in a card <paramref name="width"/> × <paramref name="height"/> (the room from
@@ -426,12 +413,13 @@ public static class ItemLayout
                 header = titles && height + LayoutMath.Tolerance >= 2 * h ? h : 0;
                 (across, columns, pitch) = (false, 1, h);
                 break;
-            case ItemStyle.ColumnList or ItemStyle.DenseList:
-                (across, columns, pitch) = (false, 1, h);
-                break;
             default:
-                across = Across(count, width, height, ground, shape, grid);
-                (columns, pitch) = (1, across ? w : h);
+                (across, columns, pitch) = (false, Columns(width, shape.Flow), h);
+                if (columns > 1 && shape.Flow == ItemFlow.Down)
+                {
+                    return Down(style, count, width, height, columns, h, g, raster);
+                }
+
                 break;
         }
 
@@ -480,12 +468,72 @@ public static class ItemLayout
                 }
                 else
                 {
-                    boxes.Add(new ItemPlace(index, 0, start, width, length));
+                    var (x, wide) = Column(c, columns, width, g, raster);
+                    boxes.Add(new ItemPlace(index, x, start, wide, length));
                 }
             }
         }
 
         return lay with { First = first, Boxes = boxes };
+    }
+
+    /// <summary>
+    /// [S-21600] A List's columns in a card <paramref name="width"/> wide: one under <see cref="ColumnsFrom"/> and where its items stand in
+    /// <see cref="ItemFlow.One"/>, else as many of <see cref="ColumnLeast"/> as it holds. How many items there are never counts.
+    /// </summary>
+    public static int Columns(double width, ItemFlow flow = ItemFlow.Across)
+        => flow == ItemFlow.One || !(width + LayoutMath.Tolerance >= ColumnsFrom) || !double.IsFinite(width) ? 1 : (int)Math.Floor((width + LayoutMath.Tolerance) / ColumnLeast);
+
+    /// <summary>[S-21605] The least and the most room a graph under a list takes.</summary>
+    public const double GraphLeast = 80, GraphMost = 170;
+
+    /// <summary>
+    /// [S-21605] The room a graph under the list takes at the foot of <paramref name="lay"/> (the scheme: "lists that are short by nature and whose
+    /// figure has a course"): a List in one column whose every one of <paramref name="count"/> items stands whole, with
+    /// <see cref="GraphLeast"/> left under the last and the gap; at most <see cref="GraphMost"/>; else 0, and a list that grows takes it back.
+    /// </summary>
+    public static double GraphRoom(ItemLay lay, int count, double height)
+    {
+        ArgumentNullException.ThrowIfNull(lay);
+        if (count <= 0 || lay.Columns != 1 || !ItemDensities.IsRow(lay.Style) || !double.IsFinite(height))
+        {
+            return 0;
+        }
+
+        var left = height - (count * lay.Step);
+        return left + LayoutMath.Tolerance >= GraphLeast ? Math.Min(Math.Floor(left + LayoutMath.Tolerance), GraphMost) : 0;
+    }
+
+    /// <summary>[S-21600] The column at <paramref name="at"/>: equal shares of the width, <paramref name="gap"/> between two (items standing apart), every edge on a pixel.</summary>
+    private static (double X, double Width) Column(int at, int columns, double width, double gap, double raster)
+    {
+        if (columns <= 1)
+        {
+            return (0, width);
+        }
+
+        var each = (width - ((columns - 1) * gap)) / columns;
+        var x = ItemSize.OnPixels(at * (each + gap), raster);
+        return (x, (at == columns - 1 ? width : ItemSize.OnPixels((at * (each + gap)) + each, raster)) - x);
+    }
+
+    /// <summary>
+    /// [S-21602] Items running down each column and then on in the next, the same whole number in every column: as many as the card holds
+    /// and the items fill; what they do not is not drawn, and nothing scrolls.
+    /// </summary>
+    private static ItemLay Down(ItemStyle style, int count, double width, double height, int columns, double h, double gap, double raster)
+    {
+        var each = Math.Max(1, Math.Min((int)Math.Floor((height + gap + LayoutMath.Tolerance) / (h + gap)), count / columns));
+        var boxes = new List<ItemPlace>();
+        for (var index = 0; index < Math.Min(count, each * columns); index++)
+        {
+            var (x, wide) = Column(index / each, columns, width, gap, raster);
+            var line = index % each;
+            var y = ItemSize.OnPixels(line * (h + gap), raster);
+            boxes.Add(new ItemPlace(index, x, y, wide, ItemSize.OnPixels((line * (h + gap)) + h, raster) - y));
+        }
+
+        return new ItemLay(style, false, columns, h, gap, count == 0 ? 0 : each, 0, 0, boxes) { Viewport = Math.Max(height, each * (h + gap)), Down = true };
     }
 
     /// <summary>
@@ -542,14 +590,6 @@ public static class ItemLayout
     /// </summary>
     public static WidgetSizing Face(ItemShape shape, double widestLine, double end, int count = 1, bool whole = false)
         => ItemBases.Face(ItemBase.Row, shape, widestLine, end, count, whole);
-
-    /// <summary>
-    /// [S-17181] The one width of a list's end column where its columns are even (owner, 2026-11-23: "the columns in the device
-    /// view should also all get the same width"): the widest end any of its items draws, so every item's name and details
-    /// take the same room and their readings line up.
-    /// </summary>
-    public static double EvenEnd(IEnumerable<double> ends)
-        => Math.Ceiling((ends ?? []).Where(double.IsFinite).DefaultIfEmpty(0).Max());
 
     /// <summary>[S-16631] [S-17730] A share's widest value line ("100 %"), estimated.</summary>
     public static double ReadingWidth => ValueWidth(new ReadoutText("100", "%"));

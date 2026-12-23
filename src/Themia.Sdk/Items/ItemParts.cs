@@ -31,7 +31,7 @@ public sealed class ItemParts : IPartTable<ItemPart>
     private static ItemStyle Arrangement(IItemParts config) => config switch
     {
         IItemList list => list.Arrangement,
-        IListLayout { ListKind: { } kind } and IListDensity dense => ListLayouts.Arrangement(kind, dense.Density),
+        IListLayout { ListKind: { } kind } and IListDensity dense => ListLayouts.Arrangement(kind, dense.Drawn()),
         Themia.Sdk.Bases.IItemBase { OnBase: { } itemBase } => Themia.Sdk.Bases.ItemBases.Style(itemBase),
         _ => ItemStyle.List,
     };

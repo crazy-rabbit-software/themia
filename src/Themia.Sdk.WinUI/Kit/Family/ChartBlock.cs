@@ -102,6 +102,12 @@ public sealed partial class ChartBar : Grid
         _fill.Visibility = cut ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    /// <summary>[S-21595] The accent's strength in a list item's bar: every item has one, so none shouts.</summary>
+    private const double QuietAccent = 0.45;
+
+    /// <summary>[S-21595] A list item's bar: its accent at 45 % on the track, a warning as it is.</summary>
+    public bool Quiet { get; set; }
+
     /// <summary>The fill's role, set again only when it changes.</summary>
     public void Role(ColourRole role)
     {
@@ -110,6 +116,8 @@ public sealed partial class ChartBar : Grid
             _role = role;
             _fill.Background = Family.Brush(role);
         }
+
+        _fill.Opacity = Quiet && role == ColourRole.Accent ? QuietAccent : 1;
     }
 
     private void Draw()

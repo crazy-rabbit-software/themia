@@ -245,7 +245,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     private Grid AppIcon(string appId, double side)
     {
         var host = new Grid { Width = side, Height = side, VerticalAlignment = VerticalAlignment.Center };
-        var fallback = Family.Glyph(NotificationsModule.Glyph, _config.Cells().Icon?.Glyph ?? Math.Min(side, FamilyShape.IconLarge));
+        var fallback = Family.Glyph(NotificationsModule.Glyph, _config.Cells().Icon?.IconSide ?? Math.Min(side, FamilyShape.IconLarge));
         host.Children.Add(fallback);
 
         if (_source.Live && NotificationRules.AppTarget(appId) is { } target)

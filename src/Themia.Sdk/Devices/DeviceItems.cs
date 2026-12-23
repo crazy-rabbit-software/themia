@@ -21,11 +21,9 @@ public static class DeviceItems
     public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar];
 
     /// <summary>
-    /// [S-17180] [S-17181] What a device list draws with <paramref name="hidden"/> left out: its reading at the end, the bar
-    /// standing at the item's right side (owner, 2026-12-08: "all items, but i want the bar on the right side actually
-    /// vertically."), its columns even (2026-11-23: "the columns in the device view should also all get the same width").
+    /// [S-17180] What a device list draws with <paramref name="hidden"/> left out: its reading at the end, a single device's bar under it.
     /// </summary>
-    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(Parts, hidden, reading: true, barAt: ItemBarAt.Value, even: true);
+    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(Parts, hidden, reading: true, barAt: ItemBarAt.Value);
 
     /// <summary>[S-16634] [S-17180] A device list's sizing in its arrangement, its items drawn as <see cref="Shape"/> says, a Grid's and a Horizontal list's in <paramref name="cells"/> ([S-19900]; null: the base's).</summary>
     public static WidgetSizing Sizing(IItemList config, ItemCells? cells = null, WidgetGround ground = WidgetGround.Card)
@@ -66,7 +64,7 @@ public static class DeviceItems
     public static IReadOnlyList<ItemPart> AdapterParts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End];
 
     /// <summary>[S-17472] What an adapter list draws with <paramref name="hidden"/> left out: the device item's shape on the adapter's parts.</summary>
-    public static ItemShape AdapterShape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(AdapterParts, hidden, reading: true, barAt: ItemBarAt.Value, even: true);
+    public static ItemShape AdapterShape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(AdapterParts, hidden, reading: true, barAt: ItemBarAt.Value);
 
     /// <summary>[S-17472] An adapter list's sizing in its arrangement, its items drawn as <see cref="AdapterShape"/> says, in <paramref name="cells"/> as <see cref="Sizing"/>.</summary>
     public static WidgetSizing AdapterSizing(IItemList config, ItemCells? cells = null, WidgetGround ground = WidgetGround.Card)

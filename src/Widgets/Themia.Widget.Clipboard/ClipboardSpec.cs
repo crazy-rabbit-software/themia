@@ -29,6 +29,7 @@ public static class ClipboardSpec
         KitTime.Compact)
     {
         ClickRuns = true,
+        Flow = Sdk.Items.ItemFlow.Across,
     };
 
     /// <summary>

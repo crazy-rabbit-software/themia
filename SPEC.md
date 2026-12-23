@@ -2155,11 +2155,7 @@ The shared parts a list widget is built from, and the rules they keep (design an
   its own sentence), the data of the last load that had any, and the one stale rule's outcomes (`KitOutcome`, by the
   account's label, stamped, [S-7042]) for the status's problem glyph and the Refresh line's age. No office widget keeps
   a screen enum, a worst-problem rule or a refresh flight of its own; Tasks says its states as the kit's screens too.
-- **[S-14266]** **No line of a list in columns ends short of the edge** (owner, 2026-11-19, WR-4: "they should stretch if
-  they dont reach all the way"; WR-3). A list laid in columns read left to right whose items do not fill its last line
-  (seven in two) gives that line's last item the rest of the line (`KitPlanner.ColumnSpan`): its box, hover and menu
-  run to the card's end edge, its time at the end as every row's. Before, RSS's stale list at 600 wide ended its fourth
-  line at 300. Tests `KitRowsTests.S14266_`; renders `--render widget rss --state stale --sizes 600x200`.
+- **[S-14266]** *(Retired by [S-21600]: items stand in equal columns, a last line not filled stays open at its end.)*
 - **[S-7050]** `IKitConfig`: a kit widget's config states what it needs (a feature, or none for a
   web source), whether it is configured, the accounts it reads and the fields the user has on; its
   setup rule follows ([S-1860], [S-1861]): it waits while it has nothing to read, or while no
@@ -6189,6 +6185,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   (`BarHold`): the glide passes every height between, whose forms are not the card's. Tests `BarHoldTests.S20841_`.
 - **[S-20846]** **The bottom fade reaches a third of a short list** (`ListFade.DepthIn`, 48 from a viewport of 144 up as before): the one
   or two rows a small card shows are not dimmed as if they were off. Tests `MailDriveLayoutTests.S20846_`.
+- **[S-21608]** **Only a row the edge cuts is faded** (`ListFade.Opacity`): the last row that stands whole is drawn plain, whether or not more
+  follow; the title bar's count says that they do. Test `MailDriveLayoutTests.S21608_`.
 - **[S-20849]** **A list of files with no room for a named one shows their icons** (`MarkForms`, `MarksView`; a folder and a fence alike), 16 in
   cells of a row's side: a line or more of them under the title bar; alone, at least four, in a narrow tall card (and, where the user
   has hidden the title bar, in a low or a small one); from 200 across in a card too low for a title bar, in one line between the list's name and its
@@ -6221,17 +6219,10 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   row by the card's height and width (`KitLadder`'s legacy branch, the schedule's two columns from 720,
   `KitChecks`' tiers and Huge-wide columns, `AddFooter.Show`) is gone with its tests; `RowRules.Lines`
   went with the legacy kinds ([S-11800]). Tests `KitRowsTests`.
-- **[S-11400]** **Three lines, as a setting, and two columns, the card's.** A kit list whose rows have a preview may
+- **[S-11400]** **Three lines, as a setting.** A kit list whose rows have a preview may
   have three lines a row (the title, the subtitle, the preview; 56 a row, `KitSizing.ClampLines(lines, most)`; none offers the
-  third as a line today); a list a style puts in two columns (`KitRowsChoice.Columns`)
-  splits its width evenly at every width and reaches twice as wide; none does today. Tests `KitRowsTests.S11400_`.
-- **[S-17943]** **A list's columns never follow the card's width** (WR-18, owner 2026-12-08: "generally speaking a widget
-  should not change its layout with its size"; no part "moves to another place when the card is resized"). A kit list is
-  one column at every width; only a style the user picks may ask for columns, and then has them at every width
-  (`KitPlanner`'s rows, no width rule: `KitSizing.ColumnsFor` is gone). Searched for the owner's words allowing a list to
-  flow into columns when wide: none ([S-11400]'s "the card's width" leaned on his 2026-11-20 words on counts of the same
-  item, "how many ... follows the card's size", which WR-18 keeps as how many items show, not where they stand). Until
-  2026-12-09 RSS flowed into two columns from 440 wide. Tests `KitRowsTests.S17943_`, `RssTests.S11403_S17943_`.
+  third as a line today). Tests `KitRowsTests.S11400_`.
+- **[S-17943]** *(Retired by [S-21600]: from 600 wide a list of short items stands in columns.)*
 - **[S-11401]** **A table that states its rows** (`KitRowLook.Table` with `KitChoices.Rows`): one line
   a row, every one of the user's columns in the user's order (`KitPlanner.TableColumns`: the title, the
   time and the badge at their widths, the subtitle and the preview sharing the rest), its column titles
@@ -7105,8 +7096,8 @@ Not ported: wind in mph for °F (the original had none either); a gradient fill 
   section heading, `KitChecks.ViewEnd`; was: whole lines only.)* The list's viewport never ends in a section heading and the lines near its bottom fade while more is below: row opacity, not a
   painted gradient, because the card may be transparent. Without an add row the list's foot padding
   goes to rows.
-- **[S-782]** *(Retired by [S-11580]: one column.)* Two columns, filled top to bottom then left to right, the two cells of a line sharing
-  its height — only on a Huge-wide tile and only when one column would not hold the list.
+- **[S-782]** The kit's rows in columns ([S-21600]) are filled across and then down, a group's heading over all of them on a line of its own
+  (`KitChecks.Places`). Tests `TaskLayoutTests.S782_`.
 - **[S-783]** *(Retired: no summary strip ("7 open · 2 overdue · …") on a panel; a larger tile shows
   more tasks, not counts of them. The header badge keeps the open count.)*
 - **[S-784]** Completed tasks (when shown) follow the open ones, each part in its own order, under a
@@ -7967,8 +7958,8 @@ Shared dates and events on a view ([S-3300], [S-3311]):
 ## Mail: the whole tile
 
 - **[S-1281]** Bottom scroll fade, shared (`Widgets/ScrollFade` + Core `ListFade`): while the list
-  continues below the viewport, rows within 48px of its bottom edge fade to 0.35 opacity (the Tasks
-  depth and floor, [S-781]); scrolled to the end every row is whole. Opacity per row, never a
+  continues below the viewport, the row its bottom edge cuts fades, to 0.35 opacity at the least (the Tasks
+  floor, [S-781]); a row that stands whole is plain ([S-21608]); scrolled to the end every row is whole. Opacity per row, never a
   gradient over the list (the card can be transparent). Event-driven: scroll, size, one layout pass
   after a rebuild. Used by Mail.
 - **[S-1285]** *(Retired: no folder summary ("4 unread of 1,661 in Inbox") under a large tile's
@@ -17117,31 +17108,23 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-17330]** **One row, two densities** (owner, 2026-12-08, asked which row the list widgets should share: "Both, as a
   density": "One row component with two densities: Regular (two lines, big lead, exactly the device item) and Compact (one
   line, small lead). Each list picks a sensible default; user can switch."). `ItemDensity`: **Regular** is the List item
-  ([S-16941]: the inset, a 36 lead, the title (Body) over its subtitle (Caption), the end; 60 on the default grid,
-  `ItemLayout.RowNatural`), **Compact** the Column list's row ([S-17331]). Every list widget draws its rows as one of the two
+  ([S-16941]; 60 on the default grid, `ItemLayout.RowNatural`), **Compact** the Column list's row ([S-17331]). Every list widget draws its rows as one of the two
   through the item base's `ItemView`, the kit's lists too ([S-17332]): one row, never a second. A list holds its density as one
   shared setting, **Density** (`IListDensity`, `SharedSettings.ListDensity`, the page of several sets it once), its line
   (Compact, Dense, Regular, `KitMenuLines.Density`) on its Layout tab ([S-19927]), in place of the Lines per row a kit list had.
-  On the item base the arrangement drawn follows from it (Regular is the List, Compact the Column list, `ItemDensities`). A row without a second line in Regular stands its title
+  On the item base the arrangement drawn follows from it (Regular is the List, Compact the Column list, `ItemDensities`). A row without a second line stands its title
   centred. Column list was a compact row of one line or two (28 or 40); it became the Compact row. A third density, **Dense**
   ([S-17470]), came on the owner's word of the renders: a list has three row heights, 60, 40 and 30, one per density, whatever
   the widget. Tests `ItemBaseTests.S17330_`.
-- **[S-17331]** **The Compact row**: one line, 28 (30 on the default grid) whatever its item has: the card's inset either
-  side, a 16 lead, 8, the title (Body, cut with its ellipsis), the subtitle 8 after it on the same line in Body secondary
-  (a note after it, " · ") in the room the title leaves, dropped where that room is under 24 (`ItemLinePanel`), the end in
-  Body at the row's end; no bar ([S-18642], WR-42, 2026-12-10; until then its bar lay under the value or under the row).
-  Tests `ItemBaseTests.S16946_`.
-- **[S-20530]** **A small subtitle on the title's line** (WR-107: "the list's name small on each row"): an item may state its
-  subtitle small (`Item.SmallSubtitle`, a kit item's `KitItem.SmallSubtitle`): on a Compact row it is Caption secondary, 8 after the
-  title, on the title's baseline (`ItemLinePanel`), the row and every other part where they were. Off by default; the Tasks
-  widget's rows over every account state it (its module's [S-18856]).
+- **[S-17331]** **The Compact row**: one line, 30 on the default grid whatever its item has: the name (Body) and one fact after it, the end
+  at the right, all on one base line ([S-21592], [S-21593]). Tests `ItemBaseTests.S16946_`, `ListItemTests`.
+- **[S-20530]** *(Retired by [S-21592]: the fact behind a name is Caption in every list.)*
 - **[S-17332]** **The kit draws the item row** (a kit view builds no row of its own): a kit list in a density
   (`KitRowsChoice.Density`, `KitRowsChoice.Of`; the plan's `KitPlan.Density`, its lines following it: Regular two, Compact one,
   its rows `ItemLayout.RowNatural`'s 60 or 30, the add row 30 under them) draws each item as the item base's `ItemView` in that
   density, standing as its `RowBlock`'s face (`RowBlock.Face`, `KitItemFace`): the kit's lead (its glyph; the site's icon) or
-  the widget's own (`KitRichLook.LeadAt`, the check) in the item's lead slot at the density's glyph size (28 in Regular's 36,
-  16 in Compact), the subtitle (and its badge) under the title in Regular and after it on its line in Compact, the preview
-  where no subtitle stands (Regular only), the time or a reading in the item's end, an age rewritten on the ticker; the check
+  the widget's own (`KitRichLook.LeadAt`, the check) in the item's lead slot at its class's side ([S-21591]: `KitRichLook.Leads`), what
+  its look says on its lines (`KitRichLook.Lines`, `KitCheckLook.Lines`, [S-21592]; else the subtitle and the preview the plainest way), the time or a reading in the item's end, an age rewritten on the ticker; the check
   look's done struck through. The row keeps the kit's keyboard ring, divider, pointer, menu and keys; a rename's box stands in
   the face's title (`RowBlock.Words`). A list without a density keeps the family's rows of its lines (the agenda, habits, the
   mixer, screen time). Tests `KitRowsTests.S17332_`. The status glyph's room at the list's top end corner ([S-12813]) is the face's own (`ItemView.Room`), never its block's: taken from its texts before its end, the glyph standing there ([S-12834]), so the first row's end stands where every row's does in every state (WR-21).
@@ -17158,18 +17141,16 @@ view (current bluetooth))". The device items below became the item base; their r
   design as the rss feed there as well"; "mail is too spacious as well"; "contacts are too spacious"): the Regular row at
   another density, the same parts in the same places, tighter. 40 tall (the family's two-line row, `FamilyShape.Row2`: a Body
   line over a Caption line with 2 over and under; four cells on the default grid) whatever its item has: the card's inset either
-  side, a **24** lead (`ItemLayout.DenseLead`: a glyph at 20, a person's monogram in a 24 circle with its initials in Caption, a
-  file's, an app's or a site's icon at 24), centred down the row, 8, the title (Body, one line, cut with its ellipsis) over the
-  subtitle (Caption, secondary, the note after it " · "), the end in Caption at the row's end; a bar under the 24 lead within
-  the row, or its track 4 under the row (48, 50 on the grid). Its numbers stand with the other densities' in `ItemLayout`
-  (`RowNatural`, `DenseNatural`, `LeadSide`, `LeadGlyph`); the kit's faces read them (`KitItemFace`). On the item base it is the
+  side, the lead of its class ([S-21591]), the title (Body, one line, cut with its ellipsis) over a line of facts (Caption, [S-21592]), a bar at that
+  line's right ([S-21595]). Its numbers stand with the other densities' in `ItemLayout`
+  (`RowNatural`, `DenseNatural`) and `ItemLeads`. On the item base it is the
   **Dense list** arrangement (`ItemStyle.DenseList`, the style picker's "Dense list"; `ItemDensities`); a kit list's Density
   line offers Compact, Dense and Regular, tightest first. What each list's second line holds is its Regular row's (Feed the site
   and, with Show preview, the summary after it; Mail the subject; Notifications the text; Contacts the role, company or address;
   Recent files the folder). **Defaults**: Feed, Mail, Notifications, Contacts and Recent files start Dense (Top processes
   too until 2026-12-11, retired by [S-9701]); Clipboard, Tasks and Folder's List style start Compact; Regular stays selectable and is no list's
   default. A list that stored no density takes its kind's; a stored Regular or Compact stays. A kit list asked for two lines
-  from Compact steps to Dense (`ItemDensities.WithLines`). WR-19: at one density every list's row has one height and one lead,
+  from Compact steps to Dense (`ItemDensities.WithLines`). WR-19: at one density every list's row has one height,
   whatever the widget. Tests `ItemBaseTests.S17470_`, `ListDensityKindsTests.S17470_`.
 - **[S-16944]** **Grid**: the items as tiles of one size (the base's tile, 110 × 100, [S-18646]; a kind with its own cell,
   the forecast's day, the column's stack in it, [S-17742]), from the card's left and top edges, the
@@ -17179,11 +17160,8 @@ view (current bluetooth))". The device items below became the item base; their r
   have the same size as the desktop icons (including the size selector that the ones on the desktop have as well)"): a kind
   states its grid's cell as the desktop's icon cell at an icon size and an icon layout (`ItemCells.Icons`, `ItemIconCell`:
   `DesktopCell.Grid`, in whole grid cells as every item's one size; text below 80 × 100 at Medium, 60 × 90 at Small,
-  130 × 150 at Large; text beside 200 × 60, 160 × 40, 280 × 110; icon only 70, 50, 120 square), and its items are drawn
-  as the icon face (`ItemView.BuildIcon`, laid by `DesktopCellLayout`): the lead as the icon at the icon size (32, 48, 96;
-  a person's monogram round in it, its initials Body Strong, Title and the 40 step; a glyph at the slot's side up to 48),
-  the title as its name in Caption on up to two lines, centred below the icon or from its start beside it; icon only draws
-  no name. No other part is drawn (but a value where the kind asks, [S-19941]); the item's tooltip (else its title) says the rest. The status mark takes no room in a
+  130 × 150 at Large; text beside 200 × 60, 160 × 40, 280 × 110; icon only 70, 50 square, a Large one Medium's), and its items are laid
+  by [S-21604]; the item's tooltip (else its title) says the rest. The status mark takes no room in a
   cell. It is at least as many across as a fence's body (two; one of text beside's wide cells, `FenceGrid.MinAcross`), a
   new one its Rows in lines of three (of one for the wide cell). The tile ([S-18646]) stays every other grid's. Tests
   `ItemIconCellTests.S19900_`.
@@ -17200,11 +17178,10 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-19941]** **A value in an icon cell**: a kind whose items carry a value (a drive's share, a battery, a process's) asks
   its icon cells for it (`ItemCells.Icons(size, layout, value: true)`, `ItemIconCell.Value`; off by default: Contacts has
   none), in the grid and the horizontal list alike. The item's end, a reading's figure and unit or a text and its second,
-  then stands under the name as the cell's second line (Caption, secondary, the name's width and alignment, below the
-  icon or beside it), the name cut on its one line; the cell keeps its size. A warning keeps its colour: the value is
+  then stands under the name ([S-21604]); the cell keeps its size. A warning keeps its colour: the value is
   drawn in Caution or Critical where the item's end is, or where its bar is (a full drive's, a low battery's: the row face
   colours the bar, which the cell does not draw), unless the bar is left out; in the secondary role otherwise. An item without a value, with a button at its
-  end or with its value left out ([S-16946]) keeps two lines for its name. Icon only draws no value. The tooltip says it on a
+  end or with its value left out ([S-16946]) has none. Icon only draws no value. The tooltip says it on a
   line after the item's words wherever those do not already. A list on the shared layout ([S-19925]) asks for it with
   `IListIcons.ShowsValue`. Tests `ItemIconCellTests.S19941_`, `ListLayoutTests.S19941_`.
 - **[S-19901]** **A grid's item size** (`ItemMenuLines.IconSize`, the line "Item size": owner, 2026-12-22, WR-119: "Icon size
@@ -17241,6 +17218,56 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-19928]** **A stored layout repaired** (`ListLayouts.Repair`): a density, item style or item size this build does not
   know is a new widget's, a note each; on the item base its shared keys with it (`ItemOrder.Repair`). Tests
   `ListLayoutTests.S19928_`.
+
+**The list item.** The owner, 2026-12-23, of the lists: "for the contact ones for example there is just not enough information density in them. also the paddings on
+the sides are not equal everywhere as well so it look off to some extent"; "also the icons are just very large when you have large items, the
+icon is basically the thing that scales the most, which i dont like"; and "i love how the fences and list widgets look like". One item for
+every list, one height a size: a larger size buys lines, never size. What stands where is pure (`ItemRows`, `ItemLines`, `ItemTable`,
+`ItemLayout`), drawn by the one `ItemView`; what an item says is its widget's (`Item.Lines`, `.Facts`, `.Cells`). Tests `ListItemTests`.
+
+- **[S-21591]** **The lead by its class** (`ItemLeadKind`, `ItemLeads`), one class for the whole list, so every text starts at one place, also beside
+  a lead that is missing: a **mark** (an outline glyph, a task's ring, a swatch) 16 in every size, on line 1; a **picture** (a file's or a program's
+  icon, a drive's) 16, and 32 in Regular; a **person** (a photo, initials) 32, absent in Compact. 32 stands centred in the item. The text starts
+  at 12, 36 or 52. A picture missing beside others is its glyph, in Regular in a disc of 32; **where no item of a list has a picture there is no
+  lead**: "icons should not just be used as fillers". Marks and people always lead.
+- **[S-21592]** **What an item says on its lines** (`ItemLines`): Compact the name and one fact 8 behind it, whole or not at all (a text, as a mail's
+  subject, may be cut where 96 of it shows); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
+  its line, or a sentence on two lines over its line. The lines touch and stand in the item's middle; a line nobody has something to say on
+  leaves none behind. An item that states none is mapped the plainest way: its subtitle and its note.
+- **[S-21593]** **Every line has two ends.** The end stands on line 1 at the right inset, never cut, 12 after the name: a reading's figure Body Strong
+  (in its warning's colour) with its unit secondary, an age or a time in Caption on the name's base line. A line of facts shows the longest of its
+  left part's wordings that stands whole beside its right part, which is never cut. 12 left and 12 right at every size and width. An age, a
+  length of time and a share are worded by the app's one formatter (`ItemEnd.Age`, `.Length`, `.Percent`).
+- **[S-21594]** **Whole DIPs, and the display's own pixels** (`ItemRows.Lay`, `ItemRowPanel`): nothing overlaps from 20 to 800 wide; what stands at the right
+  holds its right edge on a pixel at or before the inset (`CardPixels.On`, [S-21005]), so no text ends past it at 125 or 150 %.
+- **[S-21595]** **An item's bar** is 4 high, quiet: the accent at 45 % on its rail (`ChartBar.Quiet`), or its warning's colour. Compact: 48 before the end where the
+  kind asks. Dense: at the right of line 2, 60 long, from 400 wide 120. Regular: from the text's start to the right inset.
+- **[S-21596]** **A narrow card.** Under 240 wide the lead leaves (a ring, a file's and a program's icon stay, at 16), the bar and every other right part
+  leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. Under 160: the name and the left of
+  its second line. The heights stay. A kind may say other facts there (`ItemLines.Slim`).
+- **[S-21597]** **A button** (a meeting's Join) stands at the right inset in the item's middle; the lines end 12 before it.
+- **[S-21600]** **Columns from 600** (`ItemLayout.Columns`, `ItemFlow`): a List of short items stands in `floor(width / 300)` equal columns, across and then
+  down, no gap and no line between them; one line of items is one step of the wheel and of the fade; a heading spans them. How many items there
+  are never counts. The kit's lists (`KitSpec.Flow`) and the file lists the same. A sentence (a mail, a notification, a headline) keeps one
+  column.
+- **[S-21601]** **A sentence in a wide card** (`ItemWide`): from 600 its name stands in a column of its own, 160 wide (200 from 720), its text 16 after it.
+- **[S-21602]** **The forecast's days run down** each column (`ItemFlow.Down`), the same whole number in each, and nothing scrolls.
+- **[S-21603]** **A phrase in the title bar** (`Head.Phrase`): one Caption line at its right ("3 of 8 done"), 8 before the first button and 12 after the
+  title, whole or not at all, gone before the title is cut and while the bar searches, waits or is rolled up. **A block over the list**
+  (`HeadFrame.Block`): an answer that is none of its items (the bin's size), under the title bar, never scrolled, while one item stands whole
+  under it (`HeadLayout.Block`).
+- **[S-21604]** **A cell of a Grid or a Horizontal list** (`ItemRows.Cell`): the desktop icon's cell, its picture 32, 32 and 48, never more. Below: the
+  name in Caption (Body in Large) on up to two lines, then a figure or facts as its size has room. Beside: the name with one, two or four facts.
+  Icon only is offered where the picture says enough (people, files). A glyph stands as itself, no disc.
+- **[S-21605]** **A graph under a list** (`ItemList.Graph`, `ItemLayout.GraphRoom`): a List in one column whose items all stand whole, with 80 or more
+  left under the last; at most 170, at the card's foot, edge to edge.
+- **[S-21606]** **A table's columns** (`ItemTable.Choose`, `ItemField`): in the kind's order of importance each stands only where its longest value and its
+  title fit whole beside those before it; one too wide is skipped, never cut; only the name is cut. The room left is shared between the columns,
+  the last on the right inset. Numbers, dates and phone numbers stand right with their titles. The name is Body, every other cell Caption on
+  its base line, a reading Body with its bar 40 before it.
+- **[S-21607]** **A stored item size or list type a kind no longer offers** draws the nearest it does (`ItemDensities.Nearest`, `ListLayouts.Nearest`) and stays in the
+  file until the user picks. A kind of one item size has no line for it.
+
 - **[S-20071]** **Every line of a list's layout has its icon** as List type, Item style and Item size have: Density is
   `Glyphs.Density`, set where the line is built (`KitMenuLines.Density`), so for every list and on the page of several. Tests
   `ListLayoutTests.S20071_`.
@@ -17462,13 +17489,7 @@ view (current bluetooth))". The device items below became the item base; their r
   open, high, low and close, and its two colours already say rise and fall. No legend and no label (no context in a
   widget). A second reading not read is the first alone; a slot of several samples keeps the total's peak. The hub's points
   carried both values already. Tests `ItemGraphTests.S20103_`.
-- **[S-17181]** **A device list's columns are one width** (owner, 2026-11-23: "the columns in the device view should also
-  all get the same width"; `ItemShape.Even`, the devices'): in a Table every column but the lead's 16 takes one share of the
-  row (`ItemTable.Columns(even)`), the last running to the row's end; in a List and a Column list every item's end (its
-  percentage) is held to the widest end among the items the card holds (`ItemLayout.EvenEnd`; the items past the card are
-  not drawn and take no part, [S-16639]), so every item's name and details take the same
-  room and the readings and the bars line up; a Row list's columns and a Grid's cards are already one width. Tests
-  `ItemBaseTests.S17181_`.
+- **[S-17181]** *(Retired by [S-21592] and [S-21606]: every end stands on the right inset, a table's columns are as wide as they need.)*
 - **[S-16950]** **Each item shows, its parts in order** (owner, 2026-11-23: "Table columns: You pick and order"): the parts
   section on every item widget's page is one checklist of the kind's parts in their order (`ItemMenuLines.Parts`; ticked
   shown; a table's dragged or Ctrl+Up/Down to order them, `IItemParts.PartOrder`, [S-20371]), then the kind's own lines; in the table each part
@@ -17491,11 +17512,8 @@ view (current bluetooth))". The device items below became the item base; their r
   touchpad a line a notch (a touchpad's small turns add up), the keys move the cursor and the list follows it (a grid's Up
   and Down a line, Page Up/Down a page, Home/End); the first line shown is whole at the card's edge, the last turn stands
   the last at the far edge; the rows fade at the foot while more are below ([S-1281]). Tests `ItemBaseTests.S16955_`.
-- **[S-16956]** **A table's columns line up** ([S-16590] for every table, `ItemTable.Columns`): every row's columns are the
-  same: the lead its 16, each text column its widest text on any row (its title's too), the end on the row's end in tabular
-  figures, the bar what the row leaves and never under its share (32 % of the row, at most 140); with no bar the title takes
-  what is left. Where the texts do not fit the widest give way first, each held to one width (cut with its ellipsis), so a short one (a day) stays whole.
-  Tests `ItemBaseTests.S16956_`.
+- **[S-16956]** **A table's columns line up** ([S-16590] for every table): every row's columns are the same (`ItemTable.Choose`, [S-21606]).
+  Tests `ListItemTests.S21606_`.
 - **[S-16976]** **A table row's cells** (`Item.Cells`, `ItemCell`, `ItemTable.Cells`): a table whose columns past the title are
   the kind's own facts, more than the base's parts (a folder's details: size, date, type, item count, git, cloud), draws them
   as the item's cells, each a text in Body in its role or a 16 glyph, at the start or (a number) the end of its column; the
@@ -17565,10 +17583,8 @@ widget's individuality, WR-16 retired; this shared design is the device family's
 - **[S-16632]** The shared mappings (`DeviceItems`): a drive (its root, its name as This PC names it, the used share, the
   space line or why, the bar in the load's role, Caution from 70 %, Critical from 90 %, [S-4653]); a peripheral's glyph by
   its kind; a battery's bar Critical at or below its low, never Caution for being full. Tests `ItemBaseTests.S16632_`.
-- **[S-16633]** **One size, the last cut** (WR-4, WR-6): an item is 60 (the inset, 36, the inset; its bar at its side in
-  that band, [S-17180]), at every size of its card. A list lays them down (each the card's whole width from its top edge,
-  touching, WR-1..WR-3, as many as the card reaches, the last cut by its foot), or across where the card holds one item's
-  height but two items' width (each 240 wide from the left edge, the last cut by the right edge) (`ItemLayout.Lay`).
+- **[S-16633]** **One size, the last cut** (WR-4, WR-6): an item is 60 (the inset, 36, the inset; its bar between its lines, [S-21592]), at every size of its card. A list lays them down (each the card's whole width from its top edge,
+  touching, WR-1..WR-3, as many as the card reaches, the last cut by its foot; in columns from 600, [S-21600]) (`ItemLayout.Lay`).
   Items past the card are scrolled to ([S-16955]). Tests `ItemBaseTests.S16633_`.
 - **[S-16634]** **A list's sizing**: the
   rows a new card stands ([S-19929]; three by default), the block between them when Transparent ([S-20059]), one item at its least, 220..520 wide, a new one 300
@@ -17974,13 +17990,12 @@ item base's machinery above draws them; what each base is stands in one place, t
   forms ([S-20604]): what its rolled-up title bar says ([S-20166]), or its kind's own (`HeadFrame.Headline`): the next meeting and
   its start, the next task and how many are due (none due: open), today's high under its sky, the process and the app that take the
   most. `HeadlineItem`; tests `HeadFormsTests.S20793_`, `RowNarrowTests.S20793_`.
-- **[S-20794]** **A narrow list's rows** (WR-157; a row keeps its height, [S-14810]): every row of a list keeps the same parts, by
-  the widest of them. The slider and the bar at a value leave first, then the buttons, then the end, then all but the lead, in the middle, at most the card's width. The inset is the family's for the width. The first row in
-  sight is never faded. An add row leaves
-  where no row stands whole over it or its words have no room. `RowNarrow`, `ItemView.Narrow`; tests `RowNarrowTests.S20794_`.
+- **[S-20794]** **A narrow list's rows** (WR-157; a row keeps its height, [S-14810]): what leaves first is [S-21596]'s; under the
+  room of some five letters the lead stands alone in the middle, at most the card's width. The first row in sight is never faded. An add
+  row leaves where no row stands whole over it or its words have no room. `RowNarrow`, `ItemRows`; tests `ListItemTests.S21594_`, `S21596_`.
 - **[S-20795]** **Whole cells and a table's columns** (WR-157): a Grid's, a Horizontal list's and a Table's items stand whole or not at
-  all (one at least); a list's last row is still cut, but one of which a third or less shows is not drawn (`ItemSize.IsSliver`). A table drops its note, its bar, its second text, then its end, then all but the lead, and its titles where no row stands whole under them.
-  `ItemLayout.Lay`, `ItemTable.Kept`, `KitChecks.ViewEnd`; tests `RowNarrowTests.S20795_`.
+  all (one at least); a list's last row is still cut, but one of which a third or less shows is not drawn (`ItemSize.IsSliver`). A table's columns stand by [S-21606], and its titles leave where no row stands whole under them.
+  `ItemLayout.Lay`, `KitChecks.ViewEnd`; tests `RowNarrowTests.S20795_`.
 - **[S-18672]** **One rule for a widget's data** (`MessageRules`, owner, 2026-12-10): data from before and a refresh that
   failed, for any reason, is the face from the old data with the small warning glyph in the card's corner (`KitStatus`, its
   tooltip why and how old, `KitFreshness`), never the message (WR-54: "they should as good as possible keep their old state and

@@ -126,7 +126,7 @@ internal sealed partial class WeatherForecastView
         face.List.Alone = true;
         face.List.Margin = default;
         face.Size(area);
-        face.Show(ForecastItems.Headline(day, today, _config.DrawsPrecipitation, Strings.Current, area.Width), new ItemDraw([], ItemShape.Device with { Bar = false, Even = false }));
+        face.Show(ForecastItems.Headline(day, today, _config.DrawsPrecipitation, Strings.Current, area.Width), new ItemDraw([], ItemShape.Device with { Bar = false }));
         _plot.Children.Add(hit);
         _plot.Children.Add(face);
     }

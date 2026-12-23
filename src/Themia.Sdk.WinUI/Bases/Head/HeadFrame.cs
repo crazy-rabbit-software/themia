@@ -52,6 +52,8 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
 
         RowDefinitions.Add(_first);
         RowDefinitions.Add(_second);
+        Body.RowDefinitions.Add(_over);
+        Body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Children.Add(Body);
         Children.Add(Head);
         _roll = new HeadRoll(this, held);
@@ -80,7 +82,46 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
     // ---- what a kind hands in -------------------------------------------------------------------------
 
     /// <summary>A part of the body: the kind's list, its editor, its grid.</summary>
-    public void Add(UIElement part) => Body.Children.Add(part);
+    public void Add(FrameworkElement part)
+    {
+        SetRow(part, 1);
+        Body.Children.Add(part);
+    }
+
+    /// <summary>
+    /// [S-21603] A block <paramref name="height"/> tall over the list, under the head, that does not scroll: for a kind whose answer is none of its items (the
+    /// forecast's sentence, the bin's size), no other. It stands while one item of the list stands whole under it (<see cref="HeadLayout.Block"/>), and not
+    /// beside a message. Null for none.
+    /// </summary>
+    public void Block(FrameworkElement? block, double height)
+    {
+        if (!ReferenceEquals(_block, block))
+        {
+            if (_block is not null)
+            {
+                Body.Children.Remove(_block);
+            }
+
+            _block = block;
+            if (block is not null)
+            {
+                block.VerticalAlignment = VerticalAlignment.Top;
+                Body.Children.Add(block);
+            }
+        }
+
+        _blockTall = block is null ? 0 : Math.Max(0, height);
+        Refit();
+    }
+
+    private readonly RowDefinition _over = new() { Height = new GridLength(0) };
+    private FrameworkElement? _block;
+    private double _blockTall;
+
+    /// <summary>The room the block takes now, the gap under it with it where the items stand apart; 0 where it does not stand.</summary>
+    private double _blockRoom;
+
+    private double BlockGap => Head.EdgeToEdge ? _card.Grid(Raster).Pitch : 0;
 
     /// <summary>
     /// [S-18801] The kind's message (its state panel, the message base in place of its list) in the body: it lifts itself onto a card's top
@@ -261,6 +302,11 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
             {
                 items.Ground = value;
             }
+
+            if (_block is not null)
+            {
+                Refit();
+            }
         }
     }
 
@@ -377,6 +423,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         }
 
         var top = Margin.Top + (_place == HeadPlace.Top && Head.Visibility == Visibility.Visible ? Head.Height : 0);
-        return [.. body.Select(r => new DipRect(r.X, r.Y + top, r.Width, r.Height))];
+        var under = body.Select(r => new DipRect(r.X, r.Y + top + _blockRoom, r.Width, r.Height));
+        return _blockRoom > 0 ? [new DipRect(0, top, ActualWidth, _blockTall), .. under] : [.. under];
     }
 }

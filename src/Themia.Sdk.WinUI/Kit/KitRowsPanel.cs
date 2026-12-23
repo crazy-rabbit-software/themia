@@ -7,8 +7,8 @@ using Windows.Foundation;
 namespace Themia.Sdk.WinUI.Kit;
 
 /// <summary>
-/// [S-7037] [S-782]/[S-786] The check look's rows: one column, or two filled column by column (reading order kept),
-/// with the two cells of a line sharing its height so a wrapped title never knocks the columns out
+/// [S-7037] [S-782]/[S-786] The check look's rows: one column, or several filled across and then down ([S-21600]; a heading
+/// over all of them), with the cells of a line sharing its height so a wrapped title never knocks the columns out
 /// of step. It also keeps the drag's state: the order rows are laid out in while one is lifted, and
 /// where the lifted row is drawn. Reordering during a drag is a change of layout order, never of the
 /// visual tree, so the lifted row keeps its pointer capture.
@@ -123,12 +123,11 @@ public sealed partial class KitRowsPanel : Panel
     public void ApplyFade(double viewBottom, bool moreBelow)
     {
         EnsureOrder();
-        var lines = KitChecks.LinesFor(_order.Count, _columns);
-
+        var (places, _) = Places();
         for (var slot = 0; slot < _order.Count; slot++)
         {
             var child = Children[_order[slot]];
-            var line = slot % Math.Max(1, lines);
+            var line = places[slot].Line;
 
             // [S-20794] The first line is never the faded one: in a card of one row it is all there is.
             if (ReferenceEquals(child, _lifted) || line == 0 || line >= _lineBottoms.Count)
@@ -140,6 +139,16 @@ public sealed partial class KitRowsPanel : Panel
             var top = _lineBottoms[line - 1];
             child.Opacity = ListFade.Opacity(top, _lineBottoms[line], viewBottom, moreBelow);
         }
+    }
+
+    /// <summary>Where each slot stands; a row is an item (a border), a heading a line of text.</summary>
+    private (IReadOnlyList<(int Line, int Column)> At, int Lines) Places() => KitChecks.Places([.. _order.Select(i => Children[i] is not Border)], _columns);
+
+    /// <summary>The slot at the top end corner: the first line's last.</summary>
+    public int TopEnd()
+    {
+        EnsureOrder();
+        return Places().At.Count(p => p.Line == 0) - 1;
     }
 
     private void EnsureOrder()
@@ -162,15 +171,15 @@ public sealed partial class KitRowsPanel : Panel
 
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;
         var columnWidth = KitChecks.ColumnWidth(width, _columns);
-        var lines = KitChecks.LinesFor(_order.Count, _columns);
+        var (places, lines) = Places();
         var heights = new double[lines];
         var rowsIn = new bool[lines];
 
         for (var slot = 0; slot < _order.Count; slot++)
         {
             var child = Children[_order[slot]];
-            child.Measure(new Size(columnWidth, double.PositiveInfinity));
-            var line = slot % lines;
+            child.Measure(new Size(child is Border ? columnWidth : width, double.PositiveInfinity));
+            var line = places[slot].Line;
             heights[line] = Math.Max(heights[line], child.DesiredSize.Height);
             rowsIn[line] |= child is Border;   // a row is an item; a heading is a line of text
         }
@@ -194,17 +203,16 @@ public sealed partial class KitRowsPanel : Panel
         EnsureOrder();
 
         var columnWidth = KitChecks.ColumnWidth(finalSize.Width, _columns);
-        var lines = KitChecks.LinesFor(_order.Count, _columns);
+        var (places, _) = Places();
         _slots.Clear();
 
         for (var slot = 0; slot < _order.Count; slot++)
         {
             var child = Children[_order[slot]];
-            var line = slot % lines;
-            var column = slot / lines;
+            var (line, column) = places[slot];
             var top = line == 0 ? 0 : (line - 1 < _lineBottoms.Count ? _lineBottoms[line - 1] : 0);
             var height = line < _lineBottoms.Count ? _lineBottoms[line] - top : child.DesiredSize.Height;
-            var box = new KitSlot(column * (columnWidth + KitChecks.ColumnGap), top, columnWidth, height);
+            var box = new KitSlot(column * (columnWidth + KitChecks.ColumnGap), top, child is Border ? columnWidth : finalSize.Width, height);
             _slots.Add(box);
 
             var rect = ReferenceEquals(child, _lifted)

@@ -67,6 +67,12 @@ public interface IListDensity
     /// <summary>Its rows' density now.</summary>
     ItemDensity Density { get; set; }
 
+    /// <summary>
+    /// [S-21607] The densities the kind offers, the one it would rather draw first where a stored one it does not offer lies between
+    /// two (<see cref="ItemDensities.Nearest"/>); all three unless it says fewer. One: the page has no line for it.
+    /// </summary>
+    IReadOnlyList<ItemDensity> Densities => ItemDensities.All;
+
     /// <summary>Whether the density is the user's to choose now (a list in its Horizontal list, Grid or Table has none).</summary>
     bool OffersDensity => true;
 }
@@ -74,6 +80,27 @@ public interface IListDensity
 /// <summary>[S-17330] An item list's arrangement as its density and back.</summary>
 public static class ItemDensities
 {
+    /// <summary>[S-21607] Every density, the tightest first, as the page lists them.</summary>
+    public static IReadOnlyList<ItemDensity> All { get; } = [ItemDensity.Compact, ItemDensity.Dense, ItemDensity.Regular];
+
+    /// <summary>
+    /// [S-21607] The density a list draws for a <paramref name="stored"/> one: itself where <paramref name="offered"/> has it, else the
+    /// nearest of them, the one named first where two are as near. What is stored stays until the user picks.
+    /// </summary>
+    public static ItemDensity Nearest(IReadOnlyList<ItemDensity> offered, ItemDensity stored)
+    {
+        ArgumentNullException.ThrowIfNull(offered);
+        static int Step(ItemDensity density) => density switch { ItemDensity.Compact => 0, ItemDensity.Dense => 1, _ => 2 };
+        return offered.Count == 0 || offered.Contains(stored) ? stored : offered.MinBy(d => Math.Abs(Step(d) - Step(stored)));
+    }
+
+    /// <summary>[S-21607] The density <paramref name="config"/> draws now.</summary>
+    public static ItemDensity Drawn(this IListDensity config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return Nearest(config.Densities, config.Density);
+    }
+
     /// <summary>The density an arrangement draws: Column list Compact, Dense list Dense, every other Regular.</summary>
     public static ItemDensity Of(ItemStyle style) => style switch
     {
@@ -222,6 +249,9 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     /// </summary>
     public string? Arrow { get; init; }
 
+    /// <summary>[S-21593] A text drawn in the Body on line 1 (a file's date in Compact); off: in Caption, as every context.</summary>
+    public bool Large { get; init; }
+
     /// <summary>[S-20708] Whether its value is a length of time ("1:02:03" is an hour, said shorter "1:02" or "1h"), not a time of day.</summary>
     public bool Span { get; init; }
 
@@ -238,7 +268,13 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
         return Reading(split.Value, split.Unit);
     }
 
-    /// <summary>A text in <paramref name="role"/>.</summary>
+    /// <summary>[S-21593] How long ago something was, or its date ("4m", "3h", "Dec 14"), in the app's one wording of an age (<see cref="KitText.Compact"/>).</summary>
+    public static ItemEnd Age(Locale locale, DateTimeOffset at, DateTimeOffset now) => Text(KitText.Compact(locale, at, now));
+
+    /// <summary>[S-21593] A length of time as a reading ("4h 20m"), in the app's one wording (<see cref="Formatting.Duration(Locale, TimeSpan)"/>).</summary>
+    public static ItemEnd Length(Locale locale, TimeSpan span) => new(ItemEndKind.Reading, Formatting.Duration(locale, span), Role: ColourRole.TextPrimary) { Span = true };
+
+    /// <summary>A text in <paramref name="role"/>; an age, a length of time and a share have their own (<see cref="Age"/>, <see cref="Length"/>, <see cref="Percent"/>).</summary>
     public static ItemEnd Text(string text, ColourRole role = ColourRole.TextSecondary, string second = "") => new(ItemEndKind.Text, text, Role: role, Second: second);
 
     /// <summary>A button of <paramref name="label"/>; drawn off where it cannot act now (<paramref name="enabled"/> false).</summary>
@@ -328,6 +364,21 @@ public sealed record Item(
     public IReadOnlyList<ItemCell> Cells { get; init; } = [];
 
     /// <summary>
+    /// [S-21592] What it says on its lines in the item size its list draws (<see cref="ItemLines"/>): the kind fills it for that size;
+    /// null: its subtitle, note, bar and end are mapped the plainest way (<see cref="ItemLines.Of"/>).
+    /// </summary>
+    public ItemLines? Lines { get; init; }
+
+    /// <summary>
+    /// [S-21604] Its facts in a cell of a Grid or a Horizontal list, the first the one that stays longest; the cell shows as many as its
+    /// size has room for; null: from its lines.
+    /// </summary>
+    public IReadOnlyList<ItemFact>? Facts { get; init; }
+
+    /// <summary>[S-186] It is done (a finished task): its name struck through, in the tertiary role.</summary>
+    public bool Done { get; init; }
+
+    /// <summary>
     /// [S-19740] Its slider part: a track the user drags, standing where its base puts it
     /// (<see cref="Themia.Sdk.Bases.ItemSliders"/>); null for an item without (every item but the levels').
     /// </summary>
@@ -415,92 +466,53 @@ public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = n
     /// icon grid has there (<see cref="DesktopCell.Grid(DesktopIconSize, DesktopIconLayout)"/>), in whole grid cells as every
     /// item's one size is; [S-19941] with an item's value under its name where <paramref name="value"/>.
     /// </summary>
+    /// <remarks>
+    /// [S-21604] A cell with a figure draws no Icon only (without the figure it says nothing): its name below. Icon only has no Large
+    /// of its own: it draws Medium's.
+    /// </remarks>
     public static ItemCells Icons(DesktopIconSize size, DesktopIconLayout layout, bool value = false)
     {
+        layout = value && layout == DesktopIconLayout.IconOnly ? DesktopIconLayout.Below : layout;
+        size = layout == DesktopIconLayout.IconOnly && size == DesktopIconSize.Large ? DesktopIconSize.Medium : size;
         var icon = new ItemIconCell(size, layout, value);
         return new ItemCells(CellWidth: icon.Cell.Width, CellHeight: icon.Cell.Height) { Icon = icon };
     }
 }
 
 /// <summary>
-/// [S-19900] A grid's item as a desktop icon (owner, 2026-12-22, WR-116: "the grid items should be redesigned, the should have
-/// the same size as the desktop icons (including the size selector that the ones on the desktop have as well)"): the lead as
-/// the icon at the desktop's icon size and the title as its name, laid as the desktop's icon layout lays them (the name
-/// below the icon, beside it, or the icon alone). Every measure is <see cref="DesktopCell"/>'s: no number of its own.
+/// [S-19900] [S-21604] A grid's item in a desktop icon's cell (owner, 2026-12-22, WR-116: "the grid items should be redesigned, the should have
+/// the same size as the desktop icons (including the size selector that the ones on the desktop have as well)"): the cell is
+/// <see cref="DesktopCell"/>'s at its size and layout; what stands in it is <see cref="ItemRows.Cell"/>'s: a picture of 32, 48 in a Large
+/// cell and never more (owner, 2026-12-23: "the icon is basically the thing that scales the most, which i dont like"), the room for words.
 /// </summary>
-/// <param name="Size">The icon's size: Small 32, Medium 48, Large 96.</param>
-/// <param name="Layout">How the name stands by the icon.</param>
-/// <param name="Value">[S-19941] An item's value (its end: a drive's share, a process's) stands under its name, as the cell's second line.</param>
+/// <param name="Size">The cell's size: Small, Medium or Large.</param>
+/// <param name="Layout">How the name stands by the picture.</param>
+/// <param name="Value">[S-19941] An item's figure (its end: a drive's share, a process's) stands under its name.</param>
 public sealed record ItemIconCell(DesktopIconSize Size, DesktopIconLayout Layout, bool Value = false)
 {
-    /// <summary>The name's lines in a cell: the desktop's two.</summary>
-    public const int NameLines = 2;
+    /// <summary>[S-21604] The picture's side: 32, 48 in a Large cell and in Icon only's Medium.</summary>
+    public double IconSide => Size == DesktopIconSize.Large || (Layout == DesktopIconLayout.IconOnly && Size != DesktopIconSize.Small) ? FamilyShape.IconHuge : FamilyShape.IconLarge;
 
-    /// <summary>The icon's side.</summary>
-    public double IconSide => DesktopCell.Icon(Size);
-
-    /// <summary>The cell before the grid fits it to whole cells: the desktop icon grid's, with both name lines.</summary>
+    /// <summary>The cell before the grid fits it to whole cells: the desktop icon grid's.</summary>
     public SizeDip Cell => DesktopCell.Grid(Size, Layout);
 
     /// <summary>Whether the cell draws the name (icon only keeps it for the tooltip).</summary>
     public bool Named => Layout != DesktopIconLayout.IconOnly;
 
     /// <summary>
-    /// [S-19941] The value <paramref name="item"/> says in the cell: its end's reading (the figure and its unit) or text (and its
-    /// second), without the parts <paramref name="hidden"/>; empty where the cell asks for none, the item has none, or its end is
-    /// a button (no value: an action).
+    /// [S-19900] [S-19941] A cell's tooltip: everything the item says (else its name), and its end's words, where the user did not leave them out
+    /// (<paramref name="hidden"/>), on a line after it where those words do not say it (a narrow cell cuts one).
     /// </summary>
-    public string ValueText(Item item, IReadOnlyCollection<ItemPart> hidden)
+    public string TooltipOf(Item item, IReadOnlyCollection<ItemPart> hidden)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(hidden);
-        if (!Value || item.End is not { } end || end.Kind == ItemEndKind.Action || hidden.Contains(ItemPart.End))
-        {
-            return string.Empty;
-        }
-
-        var after = end.Kind == ItemEndKind.Reading ? end.Unit : end.Second;
-        return $"{end.Value} {after.Trim()}".Trim();
-    }
-
-    /// <summary>
-    /// [S-19941] The value's colour in the cell: a warning (Caution, Critical) the row face shows, its end's own role, else its
-    /// bar's (a full drive's, a low battery's: the cell draws no bar, so its value carries the colour) unless the bar is among
-    /// <paramref name="hidden"/>; secondary for every other.
-    /// </summary>
-    public static ColourRole ValueRole(Item item, IReadOnlyCollection<ItemPart> hidden)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(hidden);
-        return item.End is { } end && Themia.Sdk.Bases.Gauge.GaugeSegments.Warns(end.Role) ? end.Role
-            : item.Bar is { } bar && !hidden.Contains(ItemPart.Bar) && Themia.Sdk.Bases.Gauge.GaugeSegments.Warns(bar.Role) ? bar.Role
-            : ColourRole.TextSecondary;
-    }
-
-    /// <summary>[S-19941] The name's lines over <paramref name="value"/>: one where the value takes the cell's second, else both.</summary>
-    public static int NameLinesOver(string value) => string.IsNullOrEmpty(value) ? NameLines : 1;
-
-    /// <summary>
-    /// [S-19900] [S-19941] A cell's tooltip: everything the item says (else its name), and <paramref name="value"/> on a line
-    /// after it where those words do not say it (icon only draws no value, and a narrow cell cuts one).
-    /// </summary>
-    public static string TooltipOf(Item item, string value)
-    {
-        ArgumentNullException.ThrowIfNull(item);
         var words = item.Tooltip.Length > 0 ? item.Tooltip : item.Title;
+        var value = Value && !hidden.Contains(ItemPart.End) ? ItemRows.EndFact(item.End)?.Text ?? string.Empty : string.Empty;
 
         // "55 %" and "55%" are one value: the spaces (a locale's no-break one too) do not count.
         static string Tight(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
-        return string.IsNullOrEmpty(value) || Tight(words).Contains(Tight(value), StringComparison.Ordinal) ? words
+        return value.Length == 0 || Tight(words).Contains(Tight(value), StringComparison.Ordinal) ? words
             : words.Length > 0 ? $"{words}\n{value}" : value;
     }
-
-    /// <summary>The width the name wraps at in a cell drawn <paramref name="width"/> wide.</summary>
-    public double NameWidth(double width) => DesktopCell.NameWidth(Size, Layout, width);
-
-    /// <summary>
-    /// The lead's glyph in the icon's slot (a person without a name, an item without a picture): the slot's side up to the
-    /// family's largest glyph (48), so a Large cell's glyph stands centred in its 96.
-    /// </summary>
-    public double Glyph => Math.Min(IconSide, FamilyShape.IconHuge);
 }

@@ -12,7 +12,7 @@ namespace Themia.Widget.Calendar;
 /// </summary>
 public static class AgendaSpec
 {
-    public static KitSpec Spec { get; } = new(KitRowLook.Schedule, KitShow.None, () => Str.Calendar_NoTitle.Text(), () => CalendarStr.Calendar_NoUpcoming.Text(), KitTime.None, KitOverflow.Page, MaxColumns: 2);
+    public static KitSpec Spec { get; } = new(KitRowLook.Schedule, KitShow.None, () => Str.Calendar_NoTitle.Text(), () => CalendarStr.Calendar_NoUpcoming.Text(), KitTime.None, KitOverflow.Page);
 
     /// <summary>
     /// [S-571] One agenda row: an event's part on <paramref name="day"/> (a timed event over several

@@ -131,9 +131,11 @@ public sealed record KitSpec(
     Func<string> Untitled,
     Func<string> Empty,
     KitTime Time = KitTime.Age,
-    KitOverflow Overflow = KitOverflow.Scroll,
-    int MaxColumns = 1)
+    KitOverflow Overflow = KitOverflow.Scroll)
 {
+    /// <summary>[S-21600] How its items stand in a card of 600 and more: a sentence (a headline) in one column, a short item in equal columns (<see cref="Items.ItemFlow.Across"/>).</summary>
+    public Items.ItemFlow Flow { get; init; } = Items.ItemFlow.One;
+
     /// <summary>[S-7034] A table column's title, in the current language.</summary>
     public Func<KitColumn, string>? ColumnHeading { get; init; }
 
@@ -168,7 +170,7 @@ public sealed record KitSpec(
 }
 
 /// <summary>[S-7030] What a kit list shows, the same at every size of its range; made by <see cref="KitPlanner.Plan"/>.</summary>
-/// <param name="Columns">How many columns of rows, read left to right, then down (a check look's: top to bottom, then across).</param>
+/// <param name="Columns">How many columns of rows, read left to right, then down.</param>
 /// <param name="ColumnWidth">The width one column is laid out in (0 before the box is measured).</param>
 /// <param name="Lines">[S-6712] The lines every row shows (1 to 3); its height is <see cref="RowHeight"/>.</param>
 /// <param name="Lead">The row carries its lead.</param>
@@ -284,18 +286,6 @@ public static class KitPlanner
     public static double ListHeight(WidgetArea area) => Math.Max(0, area.Height + FamilySpace.Inset);
 
     /// <summary>
-    /// [S-14266] How many columns item <paramref name="index"/> of <paramref name="count"/> takes in a list laid in
-    /// <paramref name="columns"/> read left to right: one, and the last item of a line the list does not fill the rest of that
-    /// line (owner, 2026-11-19, WR-3: "the items dont reach from edge to edge"), so every line's items run from the card's
-    /// start edge to its end edge.
-    /// </summary>
-    public static int ColumnSpan(int index, int count, int columns)
-    {
-        var across = Math.Max(1, columns);
-        return index == count - 1 && count % across != 0 ? across - (index % across) : 1;
-    }
-
-    /// <summary>
     /// [S-6712] [S-14810] The room <paramref name="plan"/>'s rows stand in down a list <paramref name="height"/> tall: under the
     /// table's column titles when it has them; the rows at their fixed size from its top, the last one its end reaches cut.
     /// </summary>
@@ -319,6 +309,10 @@ public static class KitPlanner
             : area.IsMeasured ? ItemSize.RowsOf(Math.Max(0, area.Height), rows.RowNatural, area.Grid(), reserved, edge) : ItemSize.NaturalOf(rows.RowNatural, area.Grid());
 
 
+    /// <summary>[S-21600] The columns of a list's rows in <paramref name="area"/>: the list item's rule (<see cref="Items.ItemLayout.Columns"/>), by the width alone; a family row has one.</summary>
+    internal static int ColumnsOf(WidgetArea area, KitSpec spec, KitRowsChoice rows)
+        => rows.Density is null || !area.IsMeasured ? 1 : Items.ItemLayout.Columns(area.Width, spec.Flow);
+
     private static KitPlan Rows(WidgetArea area, KitSpec spec, KitChoices choices)
     {
         var on = choices.Shows & spec.Optional;
@@ -340,9 +334,7 @@ public static class KitPlanner
         var subtitle = (has(KitShow.Subtitle) || has(KitShow.Badges)) && (lines >= 2 || rows.Density == Items.ItemDensity.Compact);
         // [S-17332] A Regular row's one second line holds the preview too, after the subtitle: no third line, no third height.
         var preview = has(KitShow.Preview) && (rows.Density is Items.ItemDensity.Regular or Items.ItemDensity.Dense || lines >= (subtitle ? 3 : 2));
-        // [S-17943] The columns a style asks for, at every width: never more as the card widens, so no item moves to
-        // another place on a resize (WR-18); a list of the default arrangement is one column.
-        var columns = KitSizing.ClampColumns(rows.Columns);
+        var columns = ColumnsOf(area, spec, rows);
         return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, lines, has(KitShow.Lead), subtitle, preview, has(KitShow.When), has(KitShow.Badges) && subtitle) { Density = rows.Density }
             .With(rows.Density is null ? Reach(area, lines) : Reach(area, rows));
     }

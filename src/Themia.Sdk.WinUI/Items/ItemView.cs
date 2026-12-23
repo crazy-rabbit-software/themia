@@ -16,7 +16,7 @@ namespace Themia.Sdk.WinUI.Items;
 /// <param name="Stock">Drives wear their kinds' stock icons (a render's).</param>
 /// <param name="Columns">A table's columns, every row's the same; empty in the other arrangements.</param>
 /// <param name="Inner">A table row's width inside its side insets: its columns' room.</param>
-/// <param name="EndWidth">[S-17181] The one width of a List or Column list item's end where the list's columns are even; 0 its own.</param>
+/// <param name="EndWidth">[S-21593] The widest end among the list's items: what a bar or a slider on an item's one line stands before, so they line up; 0 its own.</param>
 public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Shape, bool Stock = false, IReadOnlyList<ItemColumn>? Columns = null, double Inner = 0, double EndWidth = 0)
 {
     /// <summary>[S-18649] The kind's widest value (<see cref="Themia.Sdk.Bases.ITileValue"/>): a tile's value draws at the one step it fits; null for none.</summary>
@@ -35,6 +35,9 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
     /// is as tall as what the item draws.
     /// </summary>
     public bool HoldsLine { get; init; }
+
+    /// <summary>[S-21591] What leads the list's items, one class for all of them, so their texts start alike; null: each item's own.</summary>
+    public ItemLeadKind? Led { get; init; }
 
     /// <summary>Whether <paramref name="item"/> draws <paramref name="part"/>: it has one and the user did not leave it out.</summary>
     public bool Draws(Item item, ItemPart part) => item.Has(part) && !Hidden.Contains(part);
@@ -88,14 +91,17 @@ public sealed partial class ItemView : Grid, IRuledRow
     private readonly StackPanel _block;
     private readonly bool _atValue;
 
+    /// <summary>[S-19900] The desktop icon cell it is drawn in; null for every other face.</summary>
+    private readonly ItemIconCell? _icon;
+
     /// <summary>
     /// An item in <paramref name="style"/>, its bar under the row or (<paramref name="barAt"/> Value) under its value. [S-18646] A
     /// Grid's item is the tile, or, where its kind states its own cell (<paramref name="ownCell"/>: the forecast's day), the
     /// stack of its parts in that cell. [S-16942] A Row list's item is always that stack, in its kind's own column. [S-19900] A
-    /// Grid's item, and [S-19940] a Row list's, in the desktop's icon cell (<paramref name="icon"/>) is the icon face: its lead
-    /// and its name.
+    /// Grid's item, and [S-19940] a Row list's, in the desktop's icon cell (<paramref name="icon"/>), a table's row and a row of a list
+    /// (<paramref name="listed"/>) are the one list item ([S-21594], <c>ItemView.Listed.cs</c>); a row that is not is a single item's face.
     /// </summary>
-    public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under, bool ownCell = false, ItemIconCell? icon = null)
+    public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under, bool ownCell = false, ItemIconCell? icon = null, bool listed = false)
     {
         ArgumentNullException.ThrowIfNull(host);
         _style = style;
@@ -107,6 +113,7 @@ public sealed partial class ItemView : Grid, IRuledRow
         // card's parts.
         _barAt = barAt;
         _atValue = barAt == ItemBarAt.Value && style != ItemStyle.Table && !_tile;
+        listed = _icon is not null || style is ItemStyle.Table or ItemStyle.DenseList || (listed && ItemDensities.IsRow(style));
         Background = Family.Brush(ColourRole.Clear);
 
         // [S-12831] An item of its widget: the layout dump and the item check see its box.
@@ -114,27 +121,24 @@ public sealed partial class ItemView : Grid, IRuledRow
 
         var vertical = _icon is null && (style == ItemStyle.RowList || (style == ItemStyle.Grid && !_tile));
         _vertical = vertical;
-        var compact = style is ItemStyle.ColumnList or ItemStyle.Table;
-        var dense = style == ItemStyle.DenseList;
+        var compact = style == ItemStyle.ColumnList;
 
-        // [S-17330] [S-17470] A density's row takes its lead from the one place every list's does (ItemLayout).
+        // [S-17330] A single item's row takes its lead from ItemLayout, a list's item its side as it is laid (ItemLeads).
         var (side, glyph) = style switch
         {
             _ when ItemDensities.IsRow(style) => (ItemLayout.LeadSide(ItemDensities.Of(style)), ItemLayout.LeadGlyph(ItemDensities.Of(style))),
-            _ when _icon is { } cell => (cell.IconSide, cell.Glyph),
             _ when _tile => (Themia.Sdk.Bases.TileLayout.LeadSide, Themia.Sdk.Bases.TileLayout.LeadGlyph),
             _ when vertical => (FamilyShape.IconLarge, FamilyShape.IconLarge),
             _ => (FamilyShape.Icon, FamilyShape.Icon),
         };
-        _lead = new ItemLeadSlot(host, side, glyph);
+        _lead = new ItemLeadSlot(host, side, glyph, listed);
 
         _title = Line(FamilyType.Body, ColourRole.TextPrimary);
         // [S-17331] A compact row's subtitle stands on the title's line, so in its type.
         _subtitle = Line(vertical || compact ? FamilyType.Body : FamilyType.Caption, ColourRole.TextSecondary);
         _note = Line(FamilyType.Caption, ColourRole.TextSecondary);
-        // [S-17470] A dense row's end in Caption, as its second line.
-        _end = Line(dense ? FamilyType.Caption : FamilyType.Body, ColourRole.TextSecondary);
-        _second = Line(dense ? FamilyType.Caption : FamilyType.Body, ColourRole.TextSecondary);
+        _end = Line(FamilyType.Body, ColourRole.TextSecondary);
+        _second = Line(FamilyType.Body, ColourRole.TextSecondary);
         // [S-17742] An end text cut with its ellipsis where its card is narrower than it (a row's end column takes its whole width).
         _second.TextTrimming = TextTrimming.None;
         Family.Figures(_end);
@@ -142,7 +146,7 @@ public sealed partial class ItemView : Grid, IRuledRow
         _ends = new ItemEndsPanel { Children = { _end, _second } };
         _action = ControlsBlock.TextButton(string.Empty, main: true, () => Acted?.Invoke(this));
         // [S-18648] The thin row's button has its own size (WR-45): smaller type and height, centred on its one line.
-        var button = ItemLayout.ActionButton(style);
+        var button = ItemLayout.ActionButton(listed ? ItemStyle.ColumnList : style);
         _action.Height = button.Height;
         _action.Padding = new Thickness(button.Padding, 0, button.Padding, 0);
         _action.FontSize = button.Type.FontSize;
@@ -151,12 +155,23 @@ public sealed partial class ItemView : Grid, IRuledRow
             Family.Step(words, button.Type);
         }
         // [S-16942] A row list's bar under the row stands up in its column, filling from the foot.
-        _bar = new ChartBar(vertical: style == ItemStyle.RowList && !_atValue);
+        _bar = new ChartBar(vertical: _vertical && style == ItemStyle.RowList && !_atValue);
 
         // [S-17730] [S-17740] A reading's number and its unit on one line, the unit at the number's size (owner, 2026-12-09: "the
         // unit should be shown in the same font size as the value itself"), at the arrangement's density; right-aligned at the
         // item's edge, or centred over its bar where it has one (LayValue).
         var density = ItemLayout.ValueDensity(style);
+        if (listed)
+        {
+            // A list's item stands its parts itself: the value block below is a single item's.
+            _figure = _second;
+            _line = new Grid();
+            _block = new StackPanel();
+            _listed = BuildListed();
+            Children.Add(_listed);
+            return;
+        }
+
         _figure = Line(ItemLayout.ValueTypeOf(density), ColourRole.TextPrimary);
         _figure.TextTrimming = TextTrimming.None;
         Family.Figures(_figure);
@@ -190,11 +205,7 @@ public sealed partial class ItemView : Grid, IRuledRow
             _block.Children.Add(_bar);
         }
 
-        if (_icon is { } iconCell)
-        {
-            BuildIcon(iconCell);
-        }
-        else if (_tile)
+        if (_tile)
         {
             BuildTile();
         }
@@ -202,29 +213,12 @@ public sealed partial class ItemView : Grid, IRuledRow
         {
             BuildStack();
         }
-        else if (style == ItemStyle.Table)
-        {
-            Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0);
-            foreach (var part in new FrameworkElement[] { _lead, _title, _subtitle, _note, _block, _bar })
-            {
-                part.VerticalAlignment = VerticalAlignment.Center;
-                Children.Add(part);
-            }
-
-            _bar.HorizontalAlignment = HorizontalAlignment.Stretch;
-            foreach (var part in new FrameworkElement[] { _figure, _ends, _action })
-            {
-                part.HorizontalAlignment = HorizontalAlignment.Right;
-            }
-
-            _figure.TextAlignment = TextAlignment.Right;
-        }
         else
         {
             _texts = compact
                 ? new ItemLinePanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } }
                 : new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } };
-            BuildRow(compact, dense);
+            BuildRow(compact);
         }
     }
 
@@ -233,7 +227,6 @@ public sealed partial class ItemView : Grid, IRuledRow
 
     /// <summary>[S-12834] What a row with no end gives the status mark at its right (0: none).</summary>
     private double _right;
-    private double _room;
 
     /// <summary>The face's padding: the one it was built with and the status mark's room at its right.</summary>
     private void Pad()
@@ -259,23 +252,14 @@ public sealed partial class ItemView : Grid, IRuledRow
     {
         var room = double.IsFinite(width) ? Math.Max(0, width) : 0;
         _right = 0;
+        if (_listed is not null)
+        {
+            return ListedRoom(room);
+        }
+
         if (_fit is { } fit)
         {
             return RowRoom(room, fit);
-        }
-
-        if (_style == ItemStyle.Table && _columns is { } columns)
-        {
-            Pad();
-            Columns(ItemRoom.Table(columns, room), _inner);
-            return room > 0 && columns.Any(c => c.Part == ItemPart.End) ? ShownEnd() : null;
-        }
-
-        if (_icon is not null)
-        {
-            // [S-19900] An icon cell gives the mark no room: its icon and name stay where every cell's are.
-            Pad();
-            return null;
         }
 
         if (_tile)
@@ -294,12 +278,10 @@ public sealed partial class ItemView : Grid, IRuledRow
         var end = row ? ShownEnd() : null;
         _right = end is null ? room : 0;
         Pad();
-        _room = end is null ? 0 : room;
         if (row)
         {
             // [S-17740] The end column holds the one value block: the gap before it and the mark's room.
-            _block.Margin = new Thickness(FamilySpace.S3 + _room, 0, 0, 0);
-            ApplyHeld();
+            _block.Margin = new Thickness(FamilySpace.S3 + (end is null ? 0 : room), 0, 0, 0);
         }
 
         return end;
@@ -334,18 +316,13 @@ public sealed partial class ItemView : Grid, IRuledRow
     }
 
     /// <summary>[S-20495] Where its text starts, from its start edge: its title's column in a table, else past its lead.</summary>
-    internal double TextStart => _style == ItemStyle.Table
-        ? FamilySpace.Inset + (_columns?.FirstOrDefault(c => c.Part == ItemPart.Title && c.Cell < 0).X ?? 0)
-        : _kept is { Keep: RowKeep.Mark } ? 0
+    internal double TextStart => _listed is not null
+        ? _rowLay?.Lay.TextStart ?? 0
         : RowDividers.TextStart(_lead.Visibility == Visibility.Visible ? ItemLayout.LeadSide(ItemDensities.Of(_style)) : 0);
 
     void IRuledRow.Rule() => Rule();
 
     private void Rule() => RowRule.Draw(this, ref _divider, _divided, _divided ? TextStart : 0);
-
-    /// <summary>[S-18676] A table row's columns as the list laid them, before the mark's room (null: no table).</summary>
-    private IReadOnlyList<ItemColumn>? _columns;
-    private double _inner;
 
     /// <summary>
     /// [S-18676] A column's or a grid cell's title, centred at its top: moved back from the mark as far as it must while whole
@@ -461,9 +438,9 @@ public sealed partial class ItemView : Grid, IRuledRow
     /// item's value, in its end's block (<see cref="ItemLayout.EndPlace"/>), every part centred down the item; every item's
     /// end stands one inset from its right edge with a bar or without (WR-21).
     /// </summary>
-    private void BuildRow(bool compact, bool dense)
+    private void BuildRow(bool compact)
     {
-        Padding = compact || dense || _atValue
+        Padding = compact || _atValue
             ? new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0)
             : new Thickness(FamilySpace.Inset, FamilySpace.ContentTop, FamilySpace.Inset, 0);
         _block.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
@@ -481,9 +458,9 @@ public sealed partial class ItemView : Grid, IRuledRow
             _lead.VerticalAlignment = VerticalAlignment.Center;
             Place(_lead, 0, 0);
         }
-        else if (compact || dense)
+        else if (compact)
         {
-            // [S-17331] [S-17470] The Compact row's one line (a Dense row's two) centred in the row, the bar's track 4 under it
+            // [S-17331] The thin row's one line centred in the row, the bar's track 4 under it
             // (its 8 the row's natural adds).
             _lead.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
             _bar.Margin = new Thickness(0, 0, 0, FamilySpace.S1);
@@ -506,40 +483,6 @@ public sealed partial class ItemView : Grid, IRuledRow
 
         Place(_texts!, 0, 1);
         Place(_block, 0, 2);
-    }
-
-    /// <summary>
-    /// [S-17181] The width its end takes now (the value block: the reading, the text or the button, its bar, with the 12 before
-    /// it; 0 for none): a list of even columns holds every item's end to the widest, its block filling that column.
-    /// </summary>
-    public double EndWidth()
-    {
-        if (_block.Visibility != Visibility.Visible)
-        {
-            return 0;
-        }
-
-        // [S-12834] The status mark's room before the top end item's end is the texts', never the end's.
-        _block.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        return Math.Max(0, _block.DesiredSize.Width - _room);
-    }
-
-    /// <summary>[S-17181] Hold its end's column to <paramref name="width"/> (0: its own), the end on the column's end.</summary>
-    public void HoldEnd(double width)
-    {
-        _held = double.IsFinite(width) ? Math.Max(0, width) : 0;
-        ApplyHeld();
-    }
-
-    private double _held;
-
-    /// <summary>[S-12834] The held end column and the status mark's room before it: the block's own box is every item's.</summary>
-    private void ApplyHeld()
-    {
-        if (ItemDensities.IsRow(_style) && ColumnDefinitions.Count > 2)
-        {
-            ColumnDefinitions[2].MinWidth = _held > 0 && !_endLeft ? _held + _room : 0;
-        }
     }
 
     /// <summary>
@@ -611,9 +554,9 @@ public sealed partial class ItemView : Grid, IRuledRow
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(draw);
         Item = item;
-        if (_icon is { } cell)
+        if (_listed is not null)
         {
-            ShowIcon(cell, item, draw);
+            ShowListed(item, draw);
             return;
         }
 
@@ -624,9 +567,8 @@ public sealed partial class ItemView : Grid, IRuledRow
         }
         else
         {
-            // [S-16590] A table's lead column keeps its width on a row that has none; [S-17742] a card's or a column's lead its
-            // slot where its list draws leads.
-            var keeps = _style == ItemStyle.Table || ((_vertical || _tile) && draw.Shape.Lead);
+            // [S-17742] A card's or a column's lead keeps its slot where its list draws leads.
+            var keeps = (_vertical || _tile) && draw.Shape.Lead;
             _lead.Visibility = Shown(keeps);
             if (keeps)
             {
@@ -639,8 +581,7 @@ public sealed partial class ItemView : Grid, IRuledRow
         _title.Foreground = Family.Brush(item.Muted ? ColourRole.TextSecondary : ColourRole.TextPrimary);
         _title.Visibility = Shown(_vertical || _tile || draw.Draws(item, ItemPart.Title));
 
-        // The row faces and the tile carry the note on the subtitle's line; a kind's own columns and the table
-        // draw it on its own. [S-17742] A card's or a column's subtitle and note keep their lines where its list draws them, empty
+        // The row faces and the tile carry the note on the subtitle's line; a kind's own columns draw it on its own. [S-17742] A card's or a column's subtitle and note keep their lines where its list draws them, empty
         // on an item without.
         var rowFace = ItemDensities.IsRow(_style) || _tile;
         var note = draw.Draws(item, ItemPart.Note) ? item.Note : string.Empty;
@@ -672,7 +613,7 @@ public sealed partial class ItemView : Grid, IRuledRow
         ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null, unit: !bare);
         // [S-19407] The held line: the reading's figure, or a text end that holds its room (ItemEnd.Holds).
         var holding = _figure.Visibility == Visibility.Visible ? _figure : _ends.Visibility == Visibility.Visible && item.End is { Holds: true } ? _end : null;
-        HoldValue(!_tile && !_vertical && _style != ItemStyle.Table && holding is not null ? draw.Held : null, holding ?? _figure);
+        HoldValue(!_tile && !_vertical && holding is not null ? draw.Held : null, holding ?? _figure);
         if (_tile)
         {
             // [S-18649] One value size per kind (WR-51): its widest value's step, never the value's own.
@@ -721,15 +662,6 @@ public sealed partial class ItemView : Grid, IRuledRow
 
         LayValue();
 
-        if (_style == ItemStyle.Table && draw.Columns is { } columns)
-        {
-            _columns = columns;
-            _inner = draw.Inner;
-            ShowCells(item.Cells);
-            Columns(columns, draw.Inner);
-        }
-
-        HoldEnd(draw.EndWidth);
         ShowControls(item, draw);
         ShowSlider(item);
         ShowLeadPress(item);
@@ -739,13 +671,15 @@ public sealed partial class ItemView : Grid, IRuledRow
         // [S-20495] The divider starts at the text, which a lead that came or went, or other columns, moved.
         Rule();
 
-        // [S-20604] A single item's row takes its form from these parts in the next measure, [S-20794] a list's what its width keeps.
+        // [S-20604] A single item's row takes its form from these parts in the next measure.
         Drawn(draw);
-        _kept = null;
         if (ItemDensities.IsRow(_style))
         {
-            Keeps(true, Texts);
-            Keeps(_controls is { Shown.Count: > 0 }, _controls);
+            Texts.Visibility = Visibility.Visible;
+            if (_controls is not null)
+            {
+                _controls.Visibility = Shown(_controls.Shown.Count > 0);
+            }
         }
     }
 
@@ -879,115 +813,6 @@ public sealed partial class ItemView : Grid, IRuledRow
         _arrow.Opacity = arrow.Length > 0 ? 1 : 0;
     }
 
-    /// <summary>[S-16956] A table row: each part shown in its column, every row's the same; the end on its column's end.</summary>
-    private void Columns(IReadOnlyList<ItemColumn> columns, double inner)
-    {
-        FrameworkElement[] all = [_lead, _title, _subtitle, _note, _block, _bar, .. _cells];
-        var placed = new HashSet<FrameworkElement>();
-        foreach (var column in columns)
-        {
-            // [S-16976] A cell's column draws the item's cell of its index, at its column's start or end.
-            if (column.Cell >= 0)
-            {
-                if (column.Cell < _cells.Count)
-                {
-                    var cell = _cells[column.Cell];
-                    cell.Margin = new Thickness(column.X, 0, Math.Max(0, inner - column.Right), 0);
-                    placed.Add(cell);
-                }
-
-                continue;
-            }
-
-            FrameworkElement[] parts = column.Part switch
-            {
-                ItemPart.Lead => [_lead],
-                ItemPart.Title => [_title],
-                ItemPart.Subtitle => [_subtitle],
-                ItemPart.Note => [_note],
-                ItemPart.End => [_block],
-                _ => [_bar],
-            };
-            foreach (var part in parts)
-            {
-                part.Margin = new Thickness(column.X, 0, Math.Max(0, inner - column.Right), 0);
-                part.HorizontalAlignment = column.Part switch
-                {
-                    ItemPart.End => HorizontalAlignment.Right,
-                    ItemPart.Lead => HorizontalAlignment.Left,
-                    _ => HorizontalAlignment.Stretch,
-                };
-                placed.Add(part);
-            }
-        }
-
-        foreach (var part in all)
-        {
-            if (!placed.Contains(part))
-            {
-                part.Visibility = Visibility.Collapsed;
-            }
-        }
-    }
-
-    /// <summary>[S-16976] A table row's cells past its title, one element each (a text, or a glyph), in its cells' order.</summary>
-    private readonly List<FrameworkElement> _cells = [];
-
-    /// <summary>[S-16976] The text of the cell at <paramref name="index"/> (a count that arrives later sets it); null for none or a glyph's.</summary>
-    public TextBlock? CellText(int index) => index >= 0 && index < _cells.Count ? _cells[index] as TextBlock : null;
-
-    /// <summary>
-    /// [S-16976] Draw <paramref name="cells"/>: a text in Body in its role, one line cut with its ellipsis, or a 16 glyph in its
-    /// role (an empty glyph keeps its column, nothing drawn); each at its column's end where it is a number.
-    /// </summary>
-    private void ShowCells(IReadOnlyList<ItemCell> cells)
-    {
-        for (var i = 0; i < cells.Count; i++)
-        {
-            var cell = cells[i];
-            var glyph = cell.Glyph is not null;
-            if (i >= _cells.Count || (_cells[i] is FontIcon) != glyph)
-            {
-                FrameworkElement made = glyph
-                    ? Family.Glyph(Glyphs.File, FamilyShape.Icon, cell.Role)
-                    : Line(FamilyType.Body, cell.Role);
-                made.VerticalAlignment = VerticalAlignment.Center;
-                if (i < _cells.Count)
-                {
-                    Children.Remove(_cells[i]);
-                    _cells[i] = made;
-                }
-                else
-                {
-                    _cells.Add(made);
-                }
-
-                Children.Add(made);
-            }
-
-            var element = _cells[i];
-            element.HorizontalAlignment = cell.End ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-            element.Visibility = Visibility.Visible;
-            if (element is FontIcon icon)
-            {
-                icon.Glyph = cell.Glyph!.Length > 0 ? cell.Glyph : Glyphs.File;
-                icon.Opacity = cell.Glyph.Length > 0 ? 1 : 0;
-                icon.Foreground = Family.Brush(cell.Role);
-            }
-            else if (element is TextBlock text)
-            {
-                text.Text = cell.Text;
-                text.TextAlignment = cell.End ? TextAlignment.Right : TextAlignment.Left;
-                text.Foreground = Family.Brush(cell.Role);
-            }
-        }
-
-        for (var i = cells.Count; i < _cells.Count; i++)
-        {
-            _cells[i].Visibility = Visibility.Collapsed;
-        }
-    }
-
     private static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
@@ -1001,7 +826,7 @@ public sealed partial class ItemView : Grid, IRuledRow
     /// </summary>
     private void LayValue()
     {
-        if (_vertical || _tile || _style == ItemStyle.Table)
+        if (_vertical || _tile)
         {
             return;
         }

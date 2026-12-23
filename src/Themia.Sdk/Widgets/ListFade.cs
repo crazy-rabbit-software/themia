@@ -1,8 +1,8 @@
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-1281] The bottom fade of a scrolling widget list: the rows nearest the bottom edge of the
-/// viewport fade while there is more below, saying "this scrolls" without a scroll bar.
+/// [S-1281] The bottom fade of a scrolling widget list: the row the bottom edge of the viewport cuts
+/// fades, saying "this scrolls" without a scroll bar. [S-21608] A row that stands whole is drawn plain.
 /// <para>
 /// An opacity per row, not a gradient painted over the list: the card can be transparent, and a
 /// gradient to "the card's colour" would lay a band over the wallpaper. The same depth and floor as
@@ -18,7 +18,7 @@ public static class ListFade
     public const double Floor = 0.35;
 
     /// <summary>
-    /// A row's opacity: 1 when nothing is below the viewport or the row's middle is at least
+    /// A row's opacity: 1 when nothing is below the viewport, the row stands whole in it or its middle is at least
     /// <paramref name="depth"/> above its bottom; down to <see cref="Floor"/> at (or past) the edge, and none where a third
     /// of it or less shows.
     /// </summary>
@@ -29,7 +29,7 @@ public static class ListFade
     /// <param name="depth">How far above the bottom edge it reaches (<see cref="DepthIn"/>).</param>
     public static double Opacity(double rowTop, double rowBottom, double viewBottom, bool moreBelow, double depth = Depth)
     {
-        if (!moreBelow || !double.IsFinite(rowTop) || !double.IsFinite(rowBottom) || !double.IsFinite(viewBottom))
+        if (!moreBelow || !double.IsFinite(rowTop) || !double.IsFinite(rowBottom) || !double.IsFinite(viewBottom) || rowBottom <= viewBottom + LayoutMath.Tolerance)
         {
             return 1;
         }

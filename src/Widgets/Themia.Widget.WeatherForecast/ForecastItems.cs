@@ -59,7 +59,7 @@ public static class ForecastItems
     {
         IReadOnlyList<ItemPart> offered = style == ForecastStyle.RowList && precipitation ? [.. Parts, ItemPart.Note] : Parts;
         return style == ForecastStyle.List
-            ? ItemShape.Of(offered, Hidden(style, hidden), barAt: ItemBarAt.Value, even: true)
+            ? ItemShape.Of(offered, Hidden(style, hidden), barAt: ItemBarAt.Value) with { Flow = ItemFlow.Down }
             : ItemShape.Of(offered, Hidden(style, hidden));
     }
 

@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
@@ -9,8 +10,8 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.Sdk.WinUI.Items;
 
 /// <summary>
-/// [S-16947] [S-16631] [S-4657] [S-15165] An item's lead in its slot (36 in a List item, the reading's line; 24 in a dense row; 16 in a compact row
-/// and a table; 32 in a column and a card): a drive's own picture as This PC draws it (the system icon of its root, asked once
+/// [S-16947] [S-16631] [S-4657] [S-15165] An item's lead in its slot (36 in a single item's row, 16 in its thin row, 32 in a column and a
+/// card; a list's item at the side <see cref="ItemRows"/> lays it, <see cref="Fit"/>): a drive's own picture as This PC draws it (the system icon of its root, asked once
 /// per drive and medium; its kind's stock icon where the drive is a render's or not there), a person's monogram in its
 /// ring, a picture only the widget draws (an app's icon, through <see cref="Own"/>), else the glyph in its role. The glyph
 /// stands until a picture is in.
@@ -20,21 +21,28 @@ public sealed partial class ItemLeadSlot : Grid
     private readonly IWidgetHost _host;
     private readonly IconSlot _slot;
     private readonly FontIcon _glyph;
-    private readonly double _side;
+    private readonly bool _listed;
+    private readonly TranslateTransform _ink = new();
+    private double _side;
+    private bool _cell;
+    private ItemLead? _lead;
     private Border? _monogram;
     private FrameworkElement? _own;
     private string? _key;
 
     /// <param name="side">The slot's side.</param>
     /// <param name="glyph">The glyph's size in it.</param>
-    public ItemLeadSlot(IWidgetHost host, double side, double glyph)
+    /// <param name="listed">A list item's: its side is <see cref="Fit"/>'s, a glyph's ink starts on its left edge.</param>
+    public ItemLeadSlot(IWidgetHost host, double side, double glyph, bool listed = false)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _side = side;
+        _listed = listed;
         _slot = new IconSlot(side);
         _glyph = Family.Glyph(string.Empty, glyph);
         _glyph.HorizontalAlignment = HorizontalAlignment.Center;
         _glyph.VerticalAlignment = VerticalAlignment.Center;
+        _glyph.RenderTransform = _ink;
         Width = side;
         Height = side;
         Children.Add(_glyph);
@@ -42,6 +50,91 @@ public sealed partial class ItemLeadSlot : Grid
         _slot.Visibility = Visibility.Collapsed;
         VerticalAlignment = VerticalAlignment.Center;
     }
+
+    /// <summary>
+    /// [S-21591] A list item's lead at <paramref name="side"/>: a picture and a disc fill it, a glyph is 16 (at 32 in a disc, as the
+    /// initials' is), in a <paramref name="cell"/> of a Grid as large as the picture it stands for and without a disc. A picture made at
+    /// another side is drawn at this one, not asked for again.
+    /// </summary>
+    public void Fit(double side, bool cell)
+    {
+        if (side == _side && cell == _cell)
+        {
+            return;
+        }
+
+        _side = side;
+        _cell = cell;
+        Width = side;
+        Height = side;
+        _slot.Side = side;
+        if (_monogram is not null)
+        {
+            _monogram.Width = side;
+            _monogram.Height = side;
+            _monogram.CornerRadius = Family.Round(side, side);
+            Family.Step((TextBlock)_monogram.Child, Initials());
+        }
+
+        if (_own is not null)
+        {
+            ScaleOf(_own);
+        }
+
+        if (_lead is { } lead)
+        {
+            Glyph(lead);
+        }
+    }
+
+    /// <summary>The widget's picture drawn at the slot's side, whatever side it was made at.</summary>
+    private void ScaleOf(FrameworkElement own)
+    {
+        var scale = own.Width > 0 ? _side / own.Width : 1;
+        var (x, y) = (Math.Min(0, (_side - own.Width) / 2), Math.Min(0, (_side - own.Height) / 2));
+        own.Margin = new Thickness(x, y, x, y);
+        own.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
+        own.RenderTransform = scale == 1 ? null : new ScaleTransform { ScaleX = scale, ScaleY = scale };
+    }
+
+    /// <summary>A list item's glyph: its size, its disc and where its ink starts.</summary>
+    private void Glyph(ItemLead lead)
+    {
+        if (!_listed)
+        {
+            return;
+        }
+
+        var size = _cell ? _side : FamilyShape.Icon;
+        _glyph.FontSize = size;
+        _disc = !_cell && _side > FamilyShape.Icon;
+        _ink.X = !_cell && !_disc && lead.Glyph.Length > 0
+            && InkMeter.Room(new InkText(lead.Glyph, Ink.FontOf(_glyph.FontFamily), size, _glyph.FontWeight.Weight, 0)) is { } room ? -Math.Max(0, room.Left) : 0;
+        Disc();
+    }
+
+    private bool _disc;
+
+    /// <summary>[S-21591] The disc of a picture that does not exist, filled as the initials' is; none under a picture that came.</summary>
+    private void Disc()
+    {
+        CornerRadius = Family.Round(_side, _side);
+        var fill = _disc && _glyph.Visibility == Visibility.Visible;
+        if (fill != _filled)
+        {
+            _filled = fill;
+            Background = fill ? Family.Brush(ColourRole.Subtle) : null;
+        }
+    }
+
+    private bool _filled;
+
+    /// <summary>The step a person's initials stand on: a list's Caption, one step up in a Large cell's 48; a single item's grow with its circle ([S-19900]).</summary>
+    private TypeStep Initials() => _listed
+        ? _side >= FamilyShape.IconHuge ? FamilyType.BodyStrong : FamilyType.Caption
+        : _side >= FamilyShape.IconHuge ? FamilyType.Title
+        : _side >= FamilyShape.IconLarge ? FamilyType.BodyStrong
+        : FamilyType.Caption;
 
     /// <summary>A picture only the widget draws for a lead with a key (an app's icon), at the slot's side; null: the glyph.</summary>
     public Func<ItemLead, double, FrameworkElement?>? Own { get; set; }
@@ -59,11 +152,17 @@ public sealed partial class ItemLeadSlot : Grid
     public void Show(ItemLead lead, bool stock)
     {
         ArgumentNullException.ThrowIfNull(lead);
+        Draw(lead, stock);
+        _lead = lead;
+        Glyph(lead);
+    }
+
+    private void Draw(ItemLead lead, bool stock)
+    {
         _glyph.Glyph = lead.Glyph;
         _glyph.Foreground = Family.Brush(lead.Role);
 
-        // [S-586] [S-17470] A monogram where it reads (a 16 slot holds no two initials: the glyph there; a Dense row's 24 does,
-        // its initials a step down).
+        // [S-586] A monogram where it reads: a 16 slot holds no two initials, the glyph stands there.
         if (lead.Monogram is { Length: > 0 } initials && _side > FamilyShape.Icon)
         {
             ShowMonogram(initials);
@@ -129,12 +228,7 @@ public sealed partial class ItemLeadSlot : Grid
         _glyph.Visibility = Visibility.Collapsed;
         if (_monogram is null)
         {
-            // [S-19900] An icon cell's initials grow with its circle: Title in the 48, the big step in the 96.
-            var step = _side >= DesktopCell.LargeIcon ? FamilyType.Big40
-                : _side >= FamilyShape.IconHuge ? FamilyType.Title
-                : _side >= FamilyShape.IconLarge ? FamilyType.BodyStrong
-                : FamilyType.Caption;
-            var text = Family.Text(step, ColourRole.TextSecondary);
+            var text = Family.Text(Initials(), ColourRole.TextSecondary);
             text.HorizontalAlignment = HorizontalAlignment.Center;
             text.VerticalAlignment = VerticalAlignment.Center;
             text.TextTrimming = TextTrimming.None;
@@ -205,6 +299,7 @@ public sealed partial class ItemLeadSlot : Grid
         if (await _slot.LoadAsync(load).ConfigureAwait(true) && key == _key && _slot.Source is not null)
         {
             _glyph.Visibility = Visibility.Collapsed;
+            Disc();
         }
     }
 }
