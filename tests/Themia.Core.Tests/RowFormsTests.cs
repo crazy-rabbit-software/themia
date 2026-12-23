@@ -116,6 +116,9 @@ public sealed class RowFormsTests
         Assert.Equal(RowForm.Short, RowForms.Fit(soon, 40, 20).Form);
         Assert.Equal(RowForm.Mark, RowForms.Fit(Contact, 20, 20).Form);
 
+        // A day of the month has no unit to leave out: its figure alone, never an icon over a figure of no height.
+        Assert.Equal(RowForm.Bare, RowForms.Fit(Thin with { End = 17, Number = 17, ColumnWidth = 24, ColumnHeight = 28, ColumnUnit = 20 }, 20, 20).Form);
+
         // A toggle: its icon, which tells whether it is on, before a name that does not.
         var toggle = new RowParts { Thin = true, Lead = 16, Glyph = 16, Title = 34, Controls = 40, ControlsHeight = 20, Switch = true, Line = 20 };
         Assert.Equal(RowForm.Mark, RowForms.Fit(toggle, 40, 40).Form);
@@ -132,11 +135,11 @@ public sealed class RowFormsTests
     [Fact]
     public void S20608_a_card_much_taller_than_wide_stands_figure_and_unit_under_each_other()
     {
-        var column = Thin with { ColumnWidth = 48, ColumnHeight = 72 };
+        var column = Thin with { ColumnWidth = 34, ColumnHeight = 56 };
         Assert.Equal(RowForm.Column, RowForms.Fit(column, 30, 400).Form);
         Assert.Equal(RowForm.Column, RowForms.Fit(column, 20, 80).Form);
         Assert.NotEqual(RowForm.Column, RowForms.Fit(column, 300, 30).Form);
-        Assert.Equal(24, RowForms.Fit(column, 30, 400).Scale * 48, 3);
+        Assert.Equal(24, RowForms.Fit(column, 30, 400).Scale * 34, 3);
     }
 
     [Theory]
@@ -218,6 +221,104 @@ public sealed class RowFormsTests
         Assert.False(RowForms.Fit(parts, 160, 60) is { Wraps: false, Extras: true });
     }
 
+    /// <summary>Items as their faces measure them (Segoe UI Variable at scale 1).</summary>
+    private static readonly (string Name, RowParts Parts)[] Measured =
+    [
+        ("cpu", Real("CPU", 28, 138, 47, 60)),
+        ("network", Real("Network", 54, 196, 88, 0)),
+        ("disk", Real("Disk", 28, 150, 88, 0)),
+        ("battery", Real("Battery", 46, 129, 47, 60)),
+        ("stock", Real("MSFT", 40, 48, 108, 0)),
+        ("temperature", Real("Thermal zone", 90, 0, 47, 0)),
+        ("weather", Real("Weather summary", 118, 162, 50, 0)),
+        ("digit", Real("Weather summary", 118, 162, 30, 0)),
+        ("timer", Real("Focus", 80, 140, 40, 0) with { Controls = 92, ControlsHeight = 32, Under = 16, Line = 52 }),
+        ("volume", Thin with { Title = 48, End = 41, Slider = 48, ColumnWidth = 24, ColumnHeight = 56, ColumnUnit = 20, Digits = 24, Least = 17, LeastHeight = 20 }),
+        ("clock", Real("Local time", 68, 0, 78, 0)),
+    ];
+
+    private static RowParts Real(string name, double title, double subtitle, double end, double bar) => new()
+    {
+        Lead = 36, Glyph = 28, Title = title, Subtitle = subtitle, End = end, EndHeight = 24, EndText = 16, Reading = true, Number = end * 0.45, Bar = bar,
+        ColumnWidth = Math.Max(17, end * 0.55), ColumnHeight = 56, ColumnUnit = 20, Digits = Math.Max(17, end * 0.55), Least = Math.Min(24, end * 0.4), LeastHeight = 24, Line = 36,
+        Wrapped = null,
+    };
+
+    [Fact]
+    public void S20613_a_square_card_stands_an_item_without_a_reading_up()
+    {
+        var toggle = new RowParts { Thin = true, Lead = 16, Glyph = 16, Title = 34, Controls = 40, ControlsHeight = 20, Switch = true, Line = 20 };
+        Assert.True(RowForms.Fit(toggle, 110, 100).Stacked);
+        Assert.True(RowForms.Fit(Contact, 110, 100).Stacked);
+        Assert.True(RowForms.Fit(toggle, 160, 60).Controls);
+    }
+
+    [Fact]
+    public void S20613_a_taller_card_keeps_a_slider_and_an_arrow_leaves_before_the_name()
+    {
+        var volume = Measured.Single(m => m.Name == "volume").Parts;
+        Assert.All(new[] { 30.0, 60, 90, 120, 200, 300 }, height => Assert.True(RowForms.Fit(volume, 300, height).Extras, $"{height}"));
+        Assert.True(RowForms.Fit(volume, 240, 120).Extras);
+
+        var trend = Real("Thermal zone", 90, 0, 71, 0) with { Arrow = 24 };
+        Assert.Equal((true, false), (RowForms.Fit(trend, 120, 240).Title, RowForms.Fit(trend, 120, 240).Arrow));
+    }
+
+    /// <summary>The size of what the item is about.</summary>
+    private static double About(RowParts parts, RowFit fit) => (fit.Stacked ? 20 : parts.EndText) * fit.Scale;
+
+    [Fact]
+    public void S20613_what_it_is_about_never_shrinks_as_its_card_grows()
+    {
+        foreach (var (name, parts) in Measured)
+        {
+            foreach (var a in new[] { 20.0, 60, 120, 300 })
+            {
+                var (wide, tall) = (0.0, 0.0);
+                for (var b = 20.0; b <= 800; b += b < 200 ? 20 : 60)
+                {
+                    var (across, down) = (RowForms.Fit(parts, b, a), RowForms.Fit(parts, a, b));
+                    Assert.True(About(parts, across) >= wide - 0.02, $"{name} {b}x{a} {across} {wide}");
+                    Assert.True(About(parts, down) >= tall - 0.02, $"{name} {a}x{b} {down} {tall}");
+                    (wide, tall) = (About(parts, across), About(parts, down));
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S20613_kinds_side_by_side_stand_alike()
+    {
+        // At its natural size each is the row a list draws, whatever a smaller card shows.
+        Assert.All(Measured, m => Assert.Equal((RowForm.Full, 1.0), (RowForms.Fit(m.Parts, m.Parts.Controls > 0 ? 322 : 300, m.Parts.Line + 24).Form, RowForms.Fit(m.Parts, m.Parts.Controls > 0 ? 322 : 300, m.Parts.Line + 24).Scale)));
+
+        // System readings in cards of one size: beside each other from twice as wide as tall, else under each other.
+        foreach (var (width, height) in new[] { (110.0, 100.0), (160.0, 60.0), (160.0, 160.0), (200.0, 100.0), (240.0, 120.0), (240.0, 240.0), (300.0, 60.0), (300.0, 100.0), (400.0, 200.0), (400.0, 400.0), (800.0, 200.0) })
+        {
+            foreach (var (name, parts) in Measured.Take(4))
+            {
+                var fit = RowForms.Fit(parts, width, height);
+                Assert.True(fit.Across == RowForms.Fit(Measured[0].Parts, width, height).Across, $"{name} {width}x{height} {fit}");
+
+                // At 200 x 100 the stack of a narrower card already drew the value larger than a line does.
+                Assert.True((width, height) == (200, 100) || fit.Across == (width >= RowForms.LineShape * height), $"{name} {width}x{height} {fit}");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("9:24", "9|24")]
+    [InlineData("1:14:05", "1|14")]
+    [InlineData("3d 5h", "3d")]
+    [InlineData("418.62", "419")]
+    [InlineData("4,186.20", "4k")]
+    [InlineData("1012", "1k")]
+    [InlineData("0.125", "0")]
+    [InlineData("-12\u00b0", "-12")]
+    [InlineData("3.7 MB/s", "4")]
+    [InlineData("--", "")]
+    public void S20607_the_start_of_a_reading(string value, string start) => Assert.Equal(start, string.Join('|', RowForms.Least(value)));
+
     [Fact]
     public void S20611_a_transparent_card_takes_back_no_more_than_its_view_keeps()
     {
@@ -243,7 +344,7 @@ public sealed class RowFormsTests
 
         var second = Thin with { Title = 45, Subtitle = 125 };
         Assert.Equal((RowForm.Full, 1.0), (RowForms.Fit(second, 300, 30).Form, RowForms.Fit(second, 300, 30).Scale));
-        Assert.Equal(RowForm.Name, RowForms.Fit(second, 120, 30).Form);
+        Assert.Equal(RowForm.Name, RowForms.Fit(second, 140, 30).Form);
         Assert.Equal(RowForm.NameStack, RowForms.Fit(second, 110, 100).Form);
     }
 

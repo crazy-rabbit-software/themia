@@ -52,7 +52,7 @@ public sealed partial class ItemView
     {
         var read = _parts is null;
         var parts = _parts ??= ReadParts();
-        var fit = RowForms.Fit(parts, width, height, _mark);
+        var fit = Pick(parts, width, height);
         if (!(fit.Scale > 0))
         {
             fit = fit with { Scale = 1 };
@@ -66,6 +66,22 @@ public sealed partial class ItemView
 
         return fit.Scale;
     }
+
+    /// <summary>The form for the card, asked for again only where the card or a part's room is another: a tick mostly changes neither.</summary>
+    private RowFit Pick(RowParts parts, double width, double height)
+    {
+        if (_picked is { } last && last.Card == (width, height, _mark) && last.Parts with { Wrapped = null } == parts with { Wrapped = null }
+            && (last.Parts.Wrapped ?? []).SequenceEqual(parts.Wrapped ?? []))
+        {
+            return last.Fit;
+        }
+
+        var fit = RowForms.Fit(parts, width, height, _mark);
+        _picked = ((width, height, _mark), parts, fit);
+        return fit;
+    }
+
+    private ((double, double, double) Card, RowParts Parts, RowFit Fit)? _picked;
 
     /// <summary>The parts' widths at scale 1, every one whole.</summary>
     private RowParts ReadParts()
@@ -88,12 +104,14 @@ public sealed partial class ItemView
         var reading = end && _figure.Visibility == Visibility.Visible;
         var line = Wide(_line, end);
         var lineHeight = end ? _line.DesiredSize.Height : 0;
-        var (number, brief, column) = (0.0, 0.0, default(Size));
+        var (number, brief, column, least, digits) = (0.0, 0.0, default(Size), 0.0, 0.0);
         if (Figured is { } figured)
         {
             number = FigureWidth(RowForm.Number);
             brief = reading ? 0 : FigureWidth(RowForm.Short);
             column = ReadColumn(figured);
+            least = reading ? FigureWidth(RowForm.Least) : 0;
+            digits = _columnUnit > 0 ? FigureWidth(RowForm.Digits) : 0;
             Figure(RowForm.Full);
         }
 
@@ -119,6 +137,9 @@ public sealed partial class ItemView
             ColumnWidth = column.Width,
             ColumnHeight = column.Height,
             ColumnUnit = _columnUnit,
+            Digits = digits,
+            Least = least,
+            LeastHeight = _leastLines > 1 ? _leastLines * RowForms.LeastLine * _figure.FontSize : lineHeight,
             Wrapped = _drawnTitle ? ReadWraps() : null,
             Arrow = end && _drawnArrow ? ItemLayout.ArrowRoom : 0,
             Bar = _drawnBar && _atValue ? _bar.Width : 0,
@@ -176,6 +197,7 @@ public sealed partial class ItemView
     {
         Figure(form);
         _figure.MinWidth = 0;
+        _figure.MaxLines = 0;
         _figure.Visibility = Visibility.Visible;
         _figure.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         return Math.Ceiling(_figure.DesiredSize.Width) + (form == RowForm.Short ? 1 : 0);
@@ -202,7 +224,8 @@ public sealed partial class ItemView
         }
 
         var wide = unit.Length > 0 ? Wide(unit) : 0;
-        _columnUnit = wide <= figure ? RowForms.StackValue.FontSize : Math.Max(RowForms.StackValue.FontSize / 2, RowForms.StackValue.FontSize * figure / wide);
+        // Never under Body: a smaller unit would be legible only in a column drawn larger than the forms round it.
+        _columnUnit = unit.Length == 0 ? 0 : wide <= figure ? RowForms.StackValue.FontSize : Math.Max(FamilyType.Body.FontSize, RowForms.StackValue.FontSize * figure / wide);
         return new Size(
             Math.Ceiling(Math.Max(figure, wide * _columnUnit / RowForms.StackValue.FontSize)) + 1,
             (lines.Count + (unit.Length > 0 ? 1 : 0)) * RowForms.StackValue.LineHeight);
@@ -289,7 +312,7 @@ public sealed partial class ItemView
         var controls = _controls is { Shown.Count: > 0 };
         _lead.Visibility = If(_drawnLead && fit.Lead);
         var reading = end && Item?.End is { Kind: ItemEndKind.Reading };
-        var figure = Figured is not null && (reading ? form != RowForm.Mark : form is RowForm.Column or RowForm.Short or RowForm.Number);
+        var figure = Figured is not null && (reading ? form != RowForm.Mark : form is RowForm.Column or RowForm.Digits or RowForm.Short or RowForm.Number);
         _title.Visibility = If(_drawnTitle && (fit.Title || (form == RowForm.Bare && !reading)));
         _subtitle.Visibility = If(_drawnSubtitle && fit.Extras);
         _bar.Visibility = If(_drawnBar && fit.Extras);
@@ -333,25 +356,34 @@ public sealed partial class ItemView
             _figure.Foreground = Family.Brush(ColourRole.TextPrimary);
         }
 
+        else
+        {
+            // [S-20607] A state its icon or its bar told in colour is the figure's where neither is drawn.
+            var state = new RowFit(form, 1) is { Lead: false, Extras: false } && new[] { Item!.Lead?.Role, Item.Bar?.Role }.FirstOrDefault(r => r is ColourRole.Critical or ColourRole.Caution) is { } role
+                ? role
+                : Item!.End!.Role;
+            _figure.Foreground = Family.Brush(state);
+        }
+
         switch (form)
         {
+            case RowForm.Least:
+                var start = RowForms.Least(figure.Value);
+                _leastLines = start.Count;
+                Lines(start);
+                if (start.Count > 1)
+                {
+                    _figure.LineHeight = RowForms.LeastLine * _figure.FontSize;
+                }
+
+                break;
             case RowForm.Number:
                 Runs(_figure, RowForms.Number(figure.Value), string.Empty, false);
                 break;
-            case RowForm.Column:
+            case RowForm.Column or RowForm.Digits:
                 var (lines, unit) = RowForms.Column(figure.Value, figure.Unit);
-                _figure.Inlines.Clear();
-                foreach (var line in lines)
-                {
-                    if (_figure.Inlines.Count > 0)
-                    {
-                        _figure.Inlines.Add(new LineBreak());
-                    }
-
-                    _figure.Inlines.Add(new Run { Text = line });
-                }
-
-                if (unit.Length > 0)
+                Lines(lines);
+                if (unit.Length > 0 && form == RowForm.Column)
                 {
                     var under = UnitRun(unit);
                     under.FontSize = _columnUnit;
@@ -365,7 +397,23 @@ public sealed partial class ItemView
                 break;
         }
 
-        HoldValue(reading && form is not (RowForm.Number or RowForm.Column) ? _drawn?.Held : null, _figure);
+        HoldValue(reading && form is not (RowForm.Number or RowForm.Column or RowForm.Digits or RowForm.Least) ? _drawn?.Held : null, _figure);
+    }
+
+    private int _leastLines;
+
+    private void Lines(IReadOnlyList<string> lines)
+    {
+        _figure.Inlines.Clear();
+        foreach (var line in lines)
+        {
+            if (_figure.Inlines.Count > 0)
+            {
+                _figure.Inlines.Add(new LineBreak());
+            }
+
+            _figure.Inlines.Add(new Run { Text = line });
+        }
     }
 
     /// <summary>A stack's rows after the first spare one: the lead, a gap, the value, a gap, the texts, the bar under them, a gap, the controls.</summary>
@@ -375,7 +423,7 @@ public sealed partial class ItemView
     {
         Parts(fit);
         Wrap(fit.Wraps);
-        _figure.MaxLines = fit.Form == RowForm.Column ? 0 : 1;
+        _figure.MaxLines = fit.Form is RowForm.Column or RowForm.Digits or RowForm.Least ? 0 : 1;
         var across = fit.Across;
         RowDefinitions.Clear();
         RowDefinition Star() => new() { Height = new GridLength(1, GridUnitType.Star) };
