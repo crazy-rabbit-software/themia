@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
 using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
@@ -22,6 +23,9 @@ public sealed class TextRuler
     public TextRuler()
     {
         Family.Figures(_text);
+
+        // The width as it is: the ruler rounds once, itself.
+        _text.UseLayoutRounding = false;
     }
 
     /// <summary>The width of <paramref name="text"/> on <paramref name="step"/>, with the figures all of one width.</summary>
@@ -44,10 +48,13 @@ public sealed class TextRuler
         }
 
         Family.Step(_text, step);
+        return _widths[(text, step)] = RuledText.Wide(text, Laid);
+    }
 
-        // A space at an end is measured too: a unit starts with the one before it.
-        _text.Text = text.Replace(' ', '\u00A0');
+    private double Laid(string text)
+    {
+        _text.Text = text;
         _text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        return _widths[(text, step)] = Math.Ceiling(_text.DesiredSize.Width);
+        return _text.DesiredSize.Width;
     }
 }
