@@ -2,14 +2,16 @@
 `messages` the layout JSON writes for every MessageView that stands in place of a face (docs/WIDGET-RULES.md WR-44,
 WR-52): a card that shows the message shows no items and no face, so the item and gap rules do not apply to it; these do.
 
-- inset: every part (glyph, sentence, detail, action) stands at least the inset (12) inside every edge of the card (a
-  line, in a card of one line's height, inside its sides);
+- inset: every part (glyph, sentence, detail, action) stands at least the inset inside every edge of the card (a line, in a
+  card of one line's height, inside its sides): the inset of a centred form, a tenth of the side, 12 from 120 up ([S-20603],
+  scripts/sizing.py);
 - centred: the parts' block is centred across and down the card (a line down its middle);
 - the action is never cut (its natural width, the small one in a line);
 - the sentence is not cut to one line in a stack where a second line fits under it.
 """
 
-INSET = 12.0
+from sizing import centred_inset_at
+
 TOL = 0.75
 
 
@@ -33,7 +35,7 @@ def judge(card):
         bands = {'left': left, 'top': top, 'right': w - right, 'foot': h - foot}
         # A line stands in a card of one line's height: centred down it, the inset across alone.
         edges = ('left', 'right') if m.get('form') == 'line' else tuple(bands)
-        near = [f'{edge} {bands[edge]:.1f}' for edge in edges if bands[edge] < INSET - TOL]
+        near = [f'{edge} {bands[edge]:.1f}' for edge in edges if bands[edge] < centred_inset_at(w if edge in ('left', 'right') else h) - TOL]
         if near:
             found.append('message inside the inset: ' + ', '.join(near))
         # Centred in its own box (the card's, or the list's under a tool line or a search box) where the dump has it.
@@ -46,7 +48,7 @@ def judge(card):
             found.append(f"message off centre down {own['top']:.1f}/{own['foot']:.1f}")
         if m.get('actionCut'):
             found.append('message action cut')
-        if m.get('sentenceCut') and m.get('form') == 'stack' and m.get('lines', 1) < 2 and h - (foot - top) - 2 * INSET >= 20 - TOL:
+        if m.get('sentenceCut') and m.get('form') == 'stack' and m.get('lines', 1) < 2 and h - (foot - top) - 2 * centred_inset_at(h) >= 20 - TOL:
             found.append('message sentence cut where a second line fits')
     return found
 
