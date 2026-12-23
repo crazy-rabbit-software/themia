@@ -41,7 +41,7 @@ public sealed class DiskModule : IWidgetModule
         Label = DiskStr.WidgetsA_Catalog_Disk_Label.Local(),
         Description = DiskStr.WidgetsA_Catalog_Disk_Description.Local(),
         Glyph = Glyphs.Disk,
-        Sizing = c => MeterSizing.Reading(DiskMeter.Look(((DiskConfig)c).Style), ReadoutRules.Split(Formatting.Rate(1023 * 1024))),
+        Sizing = _ => MeterSizing.Reading(MeterLook.Item, ReadoutRules.Split(Formatting.Rate(1023 * 1024))),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredInstant, LinkTopicId.HoveredDrive]),
         Add = new(AddFolderId.System, 0, 3),
@@ -51,7 +51,6 @@ public sealed class DiskModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         DiskMenu.Lines(menu, (DiskConfig)config, DriveList.Now());
-        MeterMenuLines.Graph(menu, (DiskConfig)config);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new DiskView(host, new DiskMeter(host));
@@ -66,7 +65,7 @@ public abstract class DiskSideModule : IWidgetModule
 {
     private readonly DiskSide _side;
 
-    private protected DiskSideModule(DiskSide side, string id, Func<DiskSideConfig> create, LocalText label, LocalText description, int rank)
+    private protected DiskSideModule(DiskSide side, string id, Func<DiskRateConfig> create, LocalText label, LocalText description, int rank)
     {
         _side = side;
         Descriptor = new()
@@ -81,7 +80,7 @@ public abstract class DiskSideModule : IWidgetModule
             Label = label,
             Description = description,
             Glyph = Glyphs.Disk,
-            Sizing = c => MeterSizing.Reading(DiskSideMeter.Look(((DiskSideConfig)c).Style), ReadoutRules.Split(Formatting.Rate(1023 * 1024))),
+            Sizing = _ => MeterSizing.Reading(MeterLook.Item, ReadoutRules.Split(Formatting.Rate(1023 * 1024))),
             Traits = WidgetTraits.HasItems,
             Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredInstant, LinkTopicId.HoveredDrive]),
             Add = new(AddFolderId.System, 0, rank),
@@ -91,11 +90,10 @@ public abstract class DiskSideModule : IWidgetModule
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; }
 
-    /// <summary>[S-3719] The drive and the graph's type, as Disk's.</summary>
+    /// <summary>[S-3719] The drive, as Disk's.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
-        DiskMenu.Lines(menu, (DiskSideConfig)config, DriveList.Now());
-        MeterMenuLines.Graph(menu, (DiskSideConfig)config);
+        DiskMenu.Lines(menu, (DiskRateConfig)config, DriveList.Now());
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new DiskView(host, new DiskSideMeter(host, _side));

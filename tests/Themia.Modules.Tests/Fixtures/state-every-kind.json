@@ -88,8 +88,6 @@
           "scale": 1,
           "config": {
             "kind": "disk",
-            "chart": "Area",
-            "style": "number",
             "scope": 0,
             "drive": ""
           }

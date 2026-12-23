@@ -91,7 +91,7 @@ public static class ReadyMadeGroups
     [
         new("cpu", new(0, 0, 344, 120), Config: GraphBelow),
         new("memory", new(0, 120, 344, 120), Config: GraphBelow),
-        new("disk", new(0, 240, 344, 120), Config: GraphBelow),
+        new("disk", new(0, 240, 344, 120)),
         new("network", new(0, 360, 344, 60)),
         new("networkDownload", new(0, 420, 344, 120), Config: GraphBelow),
     ]) { Starter = 2 });
@@ -171,10 +171,10 @@ public static class ReadyMadeGroups
         .. Metrics(60, 370, "gpuDedicatedMemory", "gpuSharedMemory", "gpuTemperature", "gpuFan"),
     ]), Str.Groups_Recipe_Gpu);
 
-    /// <summary>[S-11090] [S-14713] Disk: the reading with its history under its item (WR-58).</summary>
+    /// <summary>[S-11090] Disk: the reads and the writes, each over its history.</summary>
     public static ReadyMadeGroup Disk { get; } = Headed(new("disk", Str.Groups_Recipe_Disk, Str.Groups_Recipe_DiskAbout, Glyphs.Disk, AddFolderId.System,
     [
-        new("disk", new(0, 0, 300, 120), Config: GraphBelow),
+        new("disk", new(0, 0, 300, 120)),
     ]));
 
     /// <summary>[S-11090] Network: download and upload together (one item, [S-1193]), over the download's own graph ([S-1194]).</summary>

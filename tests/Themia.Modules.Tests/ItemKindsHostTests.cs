@@ -88,8 +88,6 @@ public sealed class ItemKindsHostTests
     [InlineData("cpu", "gauge", true)]
     [InlineData("memory", "number", false)]
     [InlineData("memory", "gauge", true)]
-    [InlineData("disk", "number", false)]
-
     [InlineData("gpu", "number", false)]
     [InlineData("gpu", "gauge", true)]
     [InlineData("ping", "number", false)]

@@ -74,8 +74,8 @@ public sealed class DiskSideTests
     }
 
     [Theory]
-    [InlineData(DiskSide.Read, "diskRead", "Read")]
-    [InlineData(DiskSide.Write, "diskWrite", "Write")]
+    [InlineData(DiskSide.Read, "diskRead", "Disk read")]
+    [InlineData(DiskSide.Write, "diskWrite", "Disk write")]
     public void S1165_one_item_its_name_with_its_drive_its_own_rate_and_no_bar(DiskSide side, string kind, string title)
     {
         var meter = new DiskSideMeter(null!, side);
@@ -83,7 +83,7 @@ public sealed class DiskSideTests
         Assert.Equal(Formatting.Rate(side == DiskSide.Read ? 3_000_000 : 1_000_000), meter.Own(new DiskRates(3_000_000, 1_000_000)));
         Assert.Equal("--", meter.Own(null));
 
-        // Before the hub's disk snapshot: its name with its drive ("Read (C:)", [S-18902]), why there is no rate yet ([S-15167],
+        // Before the hub's disk snapshot: its name with its drive ("Disk read (C:)", [S-21413]), why there is no rate yet ([S-15167],
         // WR-10), "--", no bar.
         var reading = DiskRules.Reading(Locale.En, Rates, @"C:\");
         var item = Assert.Single(meter.Items(reading, ColourRole.Accent));
@@ -111,7 +111,7 @@ public sealed class DiskSideTests
 
         var config = kind.CreateDefault();
         Assert.IsAssignableFrom<IDiskScope>(config);
-        Assert.Equal(["number", "graphBehind", "graphBelow"], ((IStyled)config).Styles.Select(s => s.Name));
+        Assert.IsNotAssignableFrom<IStyled>(config);
         Assert.Equal(CardOpen.TaskManager, new DiskSideMeter(null!, DiskSide.Read).Opens(config));
     }
 }

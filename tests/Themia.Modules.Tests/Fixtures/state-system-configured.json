@@ -82,8 +82,6 @@
           "scale": 1,
           "config": {
             "kind": "disk",
-            "chart": "Area",
-            "style": "graphBelow",
             "scope": 0,
             "drive": "D:\\"
           }
