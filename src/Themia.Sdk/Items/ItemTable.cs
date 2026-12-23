@@ -36,6 +36,12 @@ public static class ItemTable
     /// </summary>
     public static IReadOnlyList<ItemColumn> Columns(IReadOnlyList<(ItemPart Part, double Widest)> parts, double inner, double? barFloor = null, bool even = false)
     {
+        if (parts is [{ Part: ItemPart.Lead }])
+        {
+            // [S-20795] The leads alone stand in the middle, a column of marks.
+            return [new ItemColumn(ItemPart.Lead, Math.Max(0, Math.Floor((inner - FamilyShape.Icon) / 2)), FamilyShape.Icon)];
+        }
+
         ArgumentNullException.ThrowIfNull(parts);
         inner = double.IsFinite(inner) ? Math.Max(0, inner) : 0;
         if (even)
@@ -106,6 +112,9 @@ public static class ItemTable
     /// <summary>[S-20795] The least of a text column worth drawing, as a row's name (<see cref="RowNarrow.NameLeast"/>).</summary>
     private const double TextLeast = RowNarrow.NameLeast;
 
+    /// <summary>[S-20795] A short title (a day's name) is whole before a bar or a second text stands beside it.</summary>
+    private const double TitleLeast = 5 * FamilySpace.S3;
+
     /// <summary>
     /// [S-20795] The columns a row <paramref name="inner"/> wide keeps, each at least worth reading: the note leaves first, then the
     /// bar, then the second text, then the end; the lead, or without one the title, is the last. Every row keeps the same.
@@ -132,6 +141,25 @@ public static class ItemTable
         return kept;
     }
 
+    /// <summary>
+    /// [S-20795] The kept columns laid. Even columns that would lose the end give way to fitted ones while those hold the name and
+    /// the end: a device's charge stands beside its name before the columns are alike.
+    /// </summary>
+    public static IReadOnlyList<ItemColumn> Fit(IReadOnlyList<(ItemPart Part, double Widest)> parts, double inner, bool even = false)
+    {
+        var kept = Kept(parts, inner, even);
+        if (even && !kept.Any(p => p.Part == ItemPart.End) && parts.Any(p => p.Part == ItemPart.End))
+        {
+            var pair = parts.Where(p => p.Part is ItemPart.Lead or ItemPart.Title or ItemPart.End).ToList();
+            if (Holds(pair, inner, even: false))
+            {
+                return Columns(pair, inner);
+            }
+        }
+
+        return Columns(kept, inner, even: even);
+    }
+
     private static bool Holds(List<(ItemPart Part, double Widest)> parts, double inner, bool even)
     {
         var gaps = 0.0;
@@ -140,10 +168,12 @@ public static class ItemTable
             gaps += parts[i - 1].Part == ItemPart.Lead ? FamilySpace.GlyphGap : FamilySpace.ColumnGap;
         }
 
+        var beside = parts.Any(p => p.Part is ItemPart.Bar or ItemPart.Subtitle or ItemPart.Note);
         double Least((ItemPart Part, double Widest) p) => p.Part switch
         {
             ItemPart.Lead => FamilyShape.Icon,
-            ItemPart.Bar => TextLeast,
+            ItemPart.Bar => BarFloor(inner),
+            ItemPart.Title => Math.Min(beside ? TitleLeast : TextLeast, Math.Ceiling(p.Widest)),
             ItemPart.End => Math.Ceiling(p.Widest),
             _ => Math.Min(TextLeast, Math.Ceiling(p.Widest)),
         };

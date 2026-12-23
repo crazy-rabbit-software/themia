@@ -66,3 +66,5 @@ and on a system process for the notice).
 - **[S-20413]** The list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, "Top processes" its
   title until renamed. Rolled up it says nothing beside its title: how many processes run is no news, and the busiest one's icon
   would change with every read. The head's band is counted in every size. Tests `TopProcessesTests.S9701_`.
+- **[S-20797]** **Its headline** (root [S-20793]) is the busiest process, its icon, name and load: how many run is no news there either,
+  and a card of that size has nothing beside it to flicker against.

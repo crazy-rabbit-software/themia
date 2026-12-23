@@ -164,8 +164,12 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         _list.Size(_area.IsMeasured ? _area with { Height = Math.Max(0, _area.Height - over) } : _area);
     }
 
-    /// <summary>The day line's band in whole cells of the card's grid; 0 with none.</summary>
-    private double Over() => ScreenTimeAppsModule.DayLine(_config.Period) is > 0 and var line ? _area.Grid().Whole(line) : 0;
+    /// <summary>The day line's band in whole cells of the card's grid; 0 with none, and [S-20798] where no app stands whole under it or its words have no room.</summary>
+    private double Over()
+    {
+        var line = ScreenTimeAppsModule.DayLine(_config.Period) is > 0 and var band ? _area.Grid().Whole(band) : 0;
+        return _area.IsMeasured && (_area.Height + FamilySpace.Inset < line + _list.Room.Height || _area.Width < _list.Room.Width) ? 0 : line;
+    }
 
     /// <summary>
     /// [S-11510] The items the card holds whole: the room under the day's line down to the card's foot (the area stands one inset
@@ -210,6 +214,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         _segments = ScreenTimeRules.Segments(data.Apps, data.Total, ScreenTimeRules.ListNamed(held, data.Apps.Count), Str.Screentime_Other.Text());
         var items = _segments.Take(held).Select(s => ScreenTimeAppItems.Item(s, data, _config)).ToList();
         _list.Show(items, new ItemDraw([], ScreenTimeAppItems.Shape(_config)));
+        _frame.HeadlineChanged();
         ApplyFocus();
     }
 

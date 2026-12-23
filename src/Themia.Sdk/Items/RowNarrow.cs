@@ -10,7 +10,10 @@ public enum RowKeep
     /// <summary>Every part.</summary>
     All,
 
-    /// <summary>Without its buttons, its slider and the bar at its value.</summary>
+    /// <summary>Without its slider and the bar at its value.</summary>
+    Slim,
+
+    /// <summary>Without its buttons too.</summary>
     Plain,
 
     /// <summary>The lead and the name.</summary>
@@ -33,7 +36,7 @@ public readonly record struct RowWidths(double Lead, double End, double Value, d
 
 /// <summary>
 /// [S-20794] A list's rows across a narrow list (WR-157; [S-14810]: a row keeps its height). The fields leave in one order: the
-/// buttons, the slider and the end's bar, then the end, last everything but the lead: a value never stands without its name.
+/// slider and the end's bar, then the buttons, then the end, last everything but the lead: a value never stands without its name.
 /// The rows of a list share one answer, so its columns stay columns. Pure.
 /// </summary>
 public static class RowNarrow
@@ -54,6 +57,11 @@ public static class RowNarrow
         if (room >= lead + Math.Max(NameLeast, row.Slider) + row.End + row.Controls)
         {
             return RowKeep.All;
+        }
+
+        if (room >= lead + NameLeast + row.Value + row.Controls)
+        {
+            return RowKeep.Slim;
         }
 
         if (room >= lead + NameLeast + row.Value)

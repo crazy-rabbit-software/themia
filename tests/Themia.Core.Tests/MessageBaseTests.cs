@@ -239,4 +239,13 @@ public sealed class MessageBaseTests
         var lay = MessageLayout.Lay(width, height, new MessageMeasure(120, 0, 80, 60));
         Assert.Equal((1.0, 0.0, 0.0), (lay.Scale, lay.GlyphSize, lay.Sentence.Width));
     }
+
+    /// <summary>A card with room for the sentence on one line once broke it into three, for a scale it did not use.</summary>
+    [Fact]
+    public void S20790_a_sentence_with_room_for_one_line_keeps_it()
+        => Assert.Equal((1, 1.0), MessageLayout.Lay(240, 120, new MessageMeasure(138, 0, 58, 48) { Words = [36, 37, 21, 44], Space = 4 }) is var lay ? (lay.SentenceLines, lay.Scale) : default);
+
+    [Fact]
+    public void S20790_alone_the_mark_says_what_is_missing()
+        => Assert.Equal(3, Enum.GetValues<StatusKind>().Select(MessageRules.Mark).Distinct().Count());
 }

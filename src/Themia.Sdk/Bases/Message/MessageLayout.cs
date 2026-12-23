@@ -141,6 +141,14 @@ public static class MessageLayout
 
         var forms = Forms(m).ToList();
         var chosen = FormFit.Fit([.. forms.Select(f => Need(f, m))], width, height);
+
+        // Of the arrangements that say the same, the first that stands at its natural size: not the one with the most lines.
+        var says = forms[chosen.Index].Detail;
+        if (forms.Where(f => f.Detail == says && f.Form != MessageForm.Icon).Select(f => (Parts?)f).FirstOrDefault(f => FormFit.ScaleOf(Need(f!.Value, m), width, height) >= 1 - Noise) is { } calm)
+        {
+            return Place(calm, m, width, height, 1);
+        }
+
         return Place(forms[chosen.Index], m, width, height, forms[chosen.Index].Form == MessageForm.Icon ? Math.Min(MostScale, chosen.Scale) : Math.Min(1, chosen.Scale));
     }
 

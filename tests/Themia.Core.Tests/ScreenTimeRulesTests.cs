@@ -42,7 +42,7 @@ public sealed class ScreenTimeRulesTests
     [Theory]
     [InlineData(12, 12, 12)]  // room for all: all named, no "Other"
     [InlineData(10, 12, 9)]   // ten rows for twelve apps: nine named, the tenth is "Other"
-    [InlineData(1, 12, 0)]    // one row: "Other" alone
+    [InlineData(1, 12, 1)]    // [S-20798] one row: the busiest app, never "Other" alone
     [InlineData(0, 12, 0)]
     [InlineData(4, 2, 2)]
     public void S3351_a_short_list_leaves_its_last_row_to_other(int rows, int apps, int named)

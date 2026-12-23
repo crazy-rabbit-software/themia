@@ -142,9 +142,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
             }
 
             var lead = !_draw.Shape.Lead ? 0 : _style == ItemStyle.Table ? FamilyShape.Icon : ItemLayout.LeadSide(ItemDensities.Of(_style));
-            return new HeadItem(RowNarrow.Named(lead), height, lead > 0 ? FamilyShape.Icon + (2 * FamilySpace.LeastInset) : 0);
+            return HeadItem.Row(RowNarrow.Named(lead), height, lead > 0 && Told());
         }
     }
+
+    /// <summary>[S-20791] Whether the items' leads tell them apart: a column of one glyph over and over says nothing.</summary>
+    private bool Told() => _items.Count < 2 || _items.Any(i => i.Lead is { } lead && _items[0].Lead is { } first && lead with { Role = first.Role } != first);
 
     /// <summary>[S-20791] <see cref="Need"/> is another: another arrangement, other cells, other parts.</summary>
     internal event Action? NeedChanged;
@@ -492,7 +495,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>The card's box: the items are laid in it from its top edge (the list stands the inset over the view).</summary>
     public void Size(WidgetArea area)
     {
-        var table = _style == ItemStyle.Table && !area.Width.Equals(_area.Width);
+        var table = _style == ItemStyle.Table && (!area.Width.Equals(_area.Width) || UnderTitles(area) != UnderTitles(_area));
         _area = area;
         if (table)
         {
@@ -503,6 +506,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
     }
 
     // ---- a table's columns -----------------------------------------------------------------------
+
+    /// <summary>[S-20795] Whether a table in <paramref name="area"/> has a whole row under its column titles.</summary>
+    private bool UnderTitles(WidgetArea area) => !area.IsMeasured || area.Height + FamilySpace.Inset + LayoutMath.Tolerance >= 2 * Need.Height;
 
     /// <summary>[S-16956] The table's columns over the row's width: each part shown at its widest text on any row.</summary>
     private IReadOnlyList<ItemColumn> TableColumns(out double inner)
@@ -539,17 +545,18 @@ public sealed partial class ItemList : Panel, IStatusRoom
             _ => 0,
         };
 
-        // The column titles are part of their column's widest.
-        double Titled(ItemPart part) => Math.Max(Widest(part), Titles && PartTitle is { } title && part is not (ItemPart.Lead or ItemPart.Bar) ? Width(title(part), FamilyType.Caption) + FamilySpace.S1 : 0);
+        // The column titles are part of their column's widest, where the card has room for them over a row.
+        var over = Titles && UnderTitles(_area);
+        double Titled(ItemPart part) => Math.Max(Widest(part), over && PartTitle is { } title && part is not (ItemPart.Lead or ItemPart.Bar) ? Width(title(part), FamilyType.Caption) + FamilySpace.S1 : 0);
         var widest = shown.Select(p => (p, Titled(p))).ToList();
-        return ItemTable.Columns(ItemTable.Kept(widest, inner, _draw.Shape.Even), inner, even: _draw.Shape.Even);
+        return ItemTable.Fit(widest, inner, _draw.Shape.Even);
     }
 
     /// <summary>[S-16952] A table's column titles: each its part's words over its column, Caption secondary, the band one row tall.</summary>
     private void ShowTitles(ItemDraw draw)
     {
         _titles.Children.Clear();
-        var on = _style == ItemStyle.Table && Titles && PartTitle is not null && draw.Columns is { Count: > 0 };
+        var on = _style == ItemStyle.Table && Titles && PartTitle is not null && draw.Columns is { Count: > 0 } columns && columns.Any(c => c.Part != ItemPart.Lead);
         _titles.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         if (!on)
         {
@@ -589,7 +596,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             : _alone && _style == ItemStyle.Grid && !OwnCell
             ? new ItemLay(_style, true, Math.Max(1, _items.Count), width / Math.Max(1, _items.Count), 0, 1, 0, 0, Themia.Sdk.Bases.TileLayout.Alone(_items.Count, width, height)) { Viewport = width }
             : LoneRow ? new ItemLay(_style, false, 1, height, 0, 1, 0, 0, [new ItemPlace(0, 0, 0, width, height)]) { Viewport = height }
-            : ItemLayout.Lay(_style, _items.Count, width, height, _ground, _draw.Shape, _cells, Grid(), _first, Titles && _style == ItemStyle.Table && PartTitle is not null);
+            : ItemLayout.Lay(_style, _items.Count, width, height, _ground, _draw.Shape, _cells, Grid(), _first, Titles && _style == ItemStyle.Table && PartTitle is not null && _draw.Columns is not [{ Part: ItemPart.Lead }]);
 
     /// <summary>[S-2139] [S-20495] The design's divider over every row that follows another the card shows (<see cref="RowDividers.Over"/>).</summary>
     private void Divide(ItemLay lay)

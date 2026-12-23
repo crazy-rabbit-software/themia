@@ -82,7 +82,7 @@ public sealed partial class ItemView
 
         if (_controls is { } controls)
         {
-            Keeps(controls.Shown.Count > 0 && keep == RowKeep.All, controls);
+            Keeps(controls.Shown.Count > 0 && keep <= RowKeep.Slim, controls);
         }
 
         _endLeft = keep != RowKeep.All;

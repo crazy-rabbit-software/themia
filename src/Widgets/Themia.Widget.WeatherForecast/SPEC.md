@@ -46,7 +46,7 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   flat line in the middle. A day without a value breaks the line. Time runs left to right in every
   language.
 - **[S-6171]** **Grid**: the days as the item base's cards of 80 × 100 ([S-16944]): the day, the sky's 32 glyph, the high
-  beside the low (no other fact), centred, the whole columns the width holds, the lines down, the last cut by the foot.
+  beside the low (no other fact), centred, the whole columns the width holds, the lines down, each whole.
 - **[S-6172]** *(Retired 2026-10-29, group G3: the temperature now is the current conditions' fact, not
   the forecast's ([S-666]); the curve's now mark and the dot on today's range bar are gone, and the
   forecast no longer reads the current-conditions reading.)*
@@ -161,3 +161,6 @@ Needs a live pass: the widget against the real service (1 and 14 days), offline 
   lines never less than 22 between the warmest and the coldest. A smaller box, or one too narrow for two days, is today
   alone as a lone row ([S-20604]): its sky, its name, the sky in words, the high with the low beside it, at the least the high's
   figure. Its natural (five days, 300 x 196 and its head) is unchanged. Tests `ForecastCurveTests.S20742_`.
+- **[S-20799]** **Its headline** (root [S-20793]) is today's high under its sky, in every style but the curve, which has its own small forms;
+  the curve asks for 96 by 84 under a head (root [S-20791]) and has the whole card below that. Its grid's, columns' and table's days
+  stand whole (root [S-20795]).

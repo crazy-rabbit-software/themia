@@ -11,21 +11,24 @@ public sealed class HeadFormsTests
     private const double Band = 30;
 
     /// <summary>A dense row with a lead: a column of leads down to the least size.</summary>
-    private static readonly HeadItem Row = new(96, 40, 20);
+    private static readonly HeadItem Row = HeadItem.Row(96, 40, lead: true);
 
     private static readonly HeadItem Tile = new(110, 100);
 
     [Theory]
     [InlineData(300, 230, HeadForm.Bar)]
-    [InlineData(110, 100, HeadForm.Bar)]
+    [InlineData(110, 100, HeadForm.Body)]
+    [InlineData(110, 110, HeadForm.Bar)]
+    [InlineData(110, 60, HeadForm.Headline)]
     [InlineData(160, 70, HeadForm.Bar)]
     [InlineData(160, 60, HeadForm.Body)]
     [InlineData(100, 30, HeadForm.Headline)]
     [InlineData(600, 20, HeadForm.Headline)]
     [InlineData(60, 60, HeadForm.Headline)]
     [InlineData(60, 160, HeadForm.Bar)]
-    [InlineData(60, 90, HeadForm.Body)]
-    [InlineData(20, 80, HeadForm.Body)]
+    [InlineData(60, 130, HeadForm.Body)]
+    [InlineData(20, 120, HeadForm.Body)]
+    [InlineData(20, 80, HeadForm.Headline)]
     [InlineData(20, 60, HeadForm.Headline)]
     [InlineData(20, 20, HeadForm.Headline)]
     public void S20791_content_wins_over_chrome(double width, double height, HeadForm form)

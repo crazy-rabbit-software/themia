@@ -24,7 +24,7 @@ public sealed partial class KitList
         {
             var density = _plan.Density ?? ItemDensity.Dense;
             var height = _plan.RowHeight > 0 ? _plan.RowHeight : ItemGrid.Default().Whole(ItemLayout.RowNatural(density));
-            return new HeadItem(RowNarrow.Named(ItemLayout.LeadSide(density)), height, _plan.Density is not null && _plan.Lead && !Checked ? FamilyShape.Icon + (2 * FamilySpace.LeastInset) : 0);
+            return HeadItem.Row(RowNarrow.Named(ItemLayout.LeadSide(density)), height, _plan.Density is not null && _plan.Lead && !Checked && (_items.Count < 2 || _items.Any(i => i.Lead.Value != _items[0].Lead.Value)));
         }
     }
 
@@ -54,7 +54,7 @@ public sealed partial class KitList
             var whole = Math.Floor((availableSize.Height + LayoutMath.Tolerance) / _plan.RowHeight);
             var end = whole * _plan.RowHeight;
             var left = availableSize.Height - end;
-            var most = whole >= 1 && whole * Math.Max(1, _plan.Columns) < _items.Count && left < _plan.RowHeight * ItemSize.Sliver ? end : double.PositiveInfinity;
+            var most = whole >= 1 && whole * Math.Max(1, _plan.Columns) < _items.Count && ItemSize.IsSliver(left, _plan.RowHeight) ? end : double.PositiveInfinity;
             if (_scroll.MaxHeight != most)
             {
                 _scroll.MaxHeight = most;

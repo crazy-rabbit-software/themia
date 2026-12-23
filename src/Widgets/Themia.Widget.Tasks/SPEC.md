@@ -162,3 +162,6 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
   the first card of its Content tab. It stores no rows (`IKitRows`, root [S-19929]): a new card stands six tasks, and its
   size decides how many are seen; the add row stays on its foot and the rest scroll in. A stored `rows` is an unknown key,
   dropped on load; the card keeps its size. Tests `TasksMenuTests.S602_S20044_`, `WidgetSizingTests.S20044_`.
+- **[S-20796]** **Its headline** (root [S-20793]) is the next task, a due one first, with how many are due, or with none due how many are
+  open (`TaskRules.Next`). The add row leaves a card with no room for a row over it or for its words (root [S-20794]). Tests
+  `RowNarrowTests.S20793_`.

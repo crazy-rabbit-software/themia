@@ -201,6 +201,9 @@ public sealed partial class KitList : Grid, IStatusRoom
             BuildRows(now);
         }
 
+        // [S-20794] Rows written again stand whole: the next measure narrows them.
+        InvalidateMeasure();
+
         // Last: the frame may size the list again for it.
         TellNeed();
     }
