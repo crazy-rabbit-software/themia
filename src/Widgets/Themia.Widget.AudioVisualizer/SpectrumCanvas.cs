@@ -30,7 +30,7 @@ internal sealed partial class SpectrumCanvas : Canvas
 
     /// <summary>[S-3216] An unlit LED cell: the track's role, so the column reads as a meter but stays quiet.</summary>
     private readonly Brush _unlit = Family.Brush(ColourRole.Track);
-    private readonly float[] _grouped = new float[Spectrum.Bands];
+    private readonly float[] _grouped = new float[VisualizerLayout.MostBars];
     private VisualizerPlan _plan;
 
     // Bars, mirror and radial: one rectangle per bar (two per band for radial), scaled from its base.
@@ -72,7 +72,7 @@ internal sealed partial class SpectrumCanvas : Canvas
 
         var shapes = style switch
         {
-            AudioVisualizerStyle.Bars or AudioVisualizerStyle.Mirrored => Spectrum.Bands,
+            AudioVisualizerStyle.Bars or AudioVisualizerStyle.Mirrored => VisualizerLayout.MostBars,
             AudioVisualizerStyle.Radial => 2 * Spectrum.Bands,
             _ => 0,
         };
@@ -409,7 +409,7 @@ internal sealed partial class SpectrumCanvas : Canvas
             return;
         }
 
-        Oscilloscope.Resample(_trace, _scopePoints.AsSpan(0, n));
+        Oscilloscope.Resample(_trace.AsSpan(0, Math.Clamp((int)Math.Round(_trace.Length * _plan.Share), 1, _trace.Length)), _scopePoints.AsSpan(0, n));
 
         var middle = _plan.Length / 2;
         var swing = Math.Max(0, middle - (_plan.Thickness / 2));

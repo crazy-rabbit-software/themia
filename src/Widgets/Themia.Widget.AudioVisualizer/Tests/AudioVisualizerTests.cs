@@ -95,12 +95,12 @@ public class AudioVisualizerTests
     [InlineData("Wide", 24)]
     [InlineData("Tall", 24)]
     [InlineData("L", 24)]
-    [InlineData("XL", 24)]
+    [InlineData("XL", 48)]
     public void S3205_the_bar_count_follows_the_run_along_the_long_side(string tier, int bars)
         => Assert.Equal(bars, VisualizerLayout.Plan(Tier(tier)).Bars);
 
     [Theory]
-    [InlineData("XS", 8)]
+    [InlineData("XS", 12)]
     [InlineData("S", 12)]
     [InlineData("M", 24)]
     public void S3216_led_columns_are_fewer_than_bars_so_a_cell_is_never_a_speck(string tier, int columns)
@@ -144,12 +144,12 @@ public class AudioVisualizerTests
     }
 
     [Fact]
-    public void S3205_a_larger_tile_draws_the_same_bands_thicker_with_wider_gaps()
+    public void S20870_a_wider_tile_draws_more_bars_and_they_are_never_thinner()
     {
         var m = VisualizerLayout.Plan(Tier("M"));
         var xl = VisualizerLayout.Plan(Tier("XL"));
 
-        Assert.Equal(m.Bars, xl.Bars);
+        Assert.True(xl.Bars > m.Bars);
         Assert.True(xl.Thickness > m.Thickness);
         Assert.True(xl.Gap > m.Gap);
         Assert.InRange(xl.Gap, 2, 6);
@@ -178,7 +178,7 @@ public class AudioVisualizerTests
 
         Assert.InRange(plan.Cells, 1, VisualizerLayout.MaxCells);
         Assert.Equal(plan.Length, (plan.Cells * plan.Cell) + ((plan.Cells - 1) * plan.Gap), 6);
-        Assert.True(plan.Cell >= plan.Thickness - 1e-6 || plan.Cells == VisualizerLayout.MaxCells, $"{tier}: {plan.Cell} vs {plan.Thickness}");
+        Assert.True(plan.Cell >= plan.Thickness - 1e-6 || plan.Cells <= VisualizerLayout.FlatCells || plan.Cells == VisualizerLayout.MaxCells, $"{tier}: {plan.Cell} vs {plan.Thickness}");
         Assert.True(plan.Cell < (2 * plan.Thickness) + plan.Gap || plan.Cells == VisualizerLayout.MaxCells, $"{tier}: {plan.Cell} vs {plan.Thickness}");
     }
 
@@ -264,7 +264,7 @@ public class AudioVisualizerTests
 
             // [S-3213] The waveform's count is points along its run, never fewer than its minimum.
             var tiny = VisualizerLayout.Plan(new WidgetArea(20, 20), style);
-            Assert.Equal(style == AudioVisualizerStyle.Waveform ? VisualizerLayout.MinScopePoints : VisualizerLayout.Counts[^1], tiny.Bars);
+            Assert.Equal(style switch { AudioVisualizerStyle.Waveform => VisualizerLayout.MinScopePoints, AudioVisualizerStyle.Wave => 4, _ => 3 }, tiny.Bars);
             Assert.True(tiny.Thickness >= 0);
             Assert.InRange(tiny.Floor, 0, 1);
             Assert.True(tiny.Cell >= 0);
@@ -306,6 +306,61 @@ public class AudioVisualizerTests
         var bars = new float[Spectrum.Bands];
         VisualizerLayout.Group(bands, bars);
         Assert.Equal(bands, bars);
+    }
+
+    [Fact]
+    public void S20870_every_box_draws_at_least_three_bars_and_a_wider_one_never_fewer()
+    {
+        foreach (var style in Linear.Append(AudioVisualizerStyle.Waveform))
+        {
+            var before = 0;
+            for (var width = 20; width <= 3840; width += 4)
+            {
+                var plan = VisualizerLayout.Plan(new WidgetArea(width, 60), style);
+                Assert.True(plan.Bars >= Math.Max(3, before), $"{style} {width}: {plan.Bars} after {before}");
+                before = plan.Bars;
+            }
+
+            for (var height = 20; height <= 800; height += 4)
+            {
+                Assert.True(VisualizerLayout.Plan(new WidgetArea(60, height), style).Length >= height - 0.001);
+            }
+        }
+
+        Assert.Equal(3, VisualizerLayout.Plan(new WidgetArea(20, 20)).Bars);
+    }
+
+    [Fact]
+    public void S20870_a_flat_strip_of_leds_still_shows_levels()
+    {
+        Assert.True(VisualizerLayout.Plan(new WidgetArea(20, 20), AudioVisualizerStyle.Led).Cells >= 3);
+        Assert.True(VisualizerLayout.Plan(new WidgetArea(600, 20), AudioVisualizerStyle.Led).Cells >= 3);
+        Assert.Equal(VisualizerLayout.FlatCells, VisualizerLayout.Plan(new WidgetArea(600, 40), AudioVisualizerStyle.Led).Cells);
+    }
+
+    [Fact]
+    public void S20870_bars_between_the_bands_stand_on_the_line_between_their_neighbours()
+    {
+        var bands = new float[Spectrum.Bands];
+        bands[0] = 1;
+        bands[^1] = 0.5f;
+        var bars = new float[48];
+        VisualizerLayout.Group(bands, bars);
+        Assert.Equal((1f, 0.5f), (bars[0], bars[^1]));
+        Assert.InRange(bars[1], 0.4f, 0.7f);
+        Assert.Equal(0, bars[10]);
+
+        Array.Fill(bands, float.NaN);
+        VisualizerLayout.Group(bands, bars);
+        Assert.All(bars, b => Assert.Equal(0, b));
+    }
+
+    [Fact]
+    public void S20871_a_narrow_waveform_shows_the_start_of_the_trace_at_the_same_grain()
+    {
+        Assert.Equal(1, VisualizerLayout.Plan(new WidgetArea(320, 160), AudioVisualizerStyle.Waveform).Share);
+        var narrow = VisualizerLayout.Plan(new WidgetArea(20, 400), AudioVisualizerStyle.Waveform);
+        Assert.Equal((0.25, 2.0), (narrow.Share, narrow.Thickness));
     }
 
     [Fact]
@@ -357,7 +412,7 @@ public class AudioVisualizerTests
     {
         var area = Tier(tier);
         var plan = VisualizerLayout.Plan(area, AudioVisualizerStyle.Waveform);
-        var across = area.Height;
+        var across = Math.Min(area.Width, area.Height);
         Assert.Equal(across >= VisualizerLayout.ThickLineFrom ? 4 : 2, plan.Thickness);
     }
 

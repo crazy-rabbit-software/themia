@@ -25,12 +25,18 @@ the wave and the waveform), `Preview/` (Debug renders: `--state sample|unavailab
   content area and the card's rounded corners clip what reaches them (the 16/12 DIP inset is gone).
   The linear designs stand on the card's floor along its width at every size (a column no longer
   lays them across: [S-11350]). The count is the largest
-  of 24/12/8/6 (each a whole group of the 24 bands) whose bars stay ≥ 6 DIP thick (LED columns ≥ 10:
-  XS 8, S 12, M and up 24); past 24 they only thicken, so a larger tile draws the same bands larger
-  (bars: XS 12, S and up 24). Gap = run/100,
-  2..6 DIP. A bar is the loudest band of its group; bad levels clamp to 0..1.
-- **[S-11350]** **Its size is a free range with a maximum** (owner decision 2026-11-12: content decides
-  the size): every style 160 to 800 wide and 80 to 320 tall, a new one 320 × 160; inside it nothing
+  of 24/12/8/6/4/3 (each a whole group of the 24 bands) whose bars stay ≥ 6 DIP thick (LED columns ≥ 8;
+  a wave's points ≥ 6 apart). Gap = run/100, 2..6 DIP (LED: no more than its height/20). A bar is the loudest band of its group; bad levels clamp to 0..1.
+- **[S-20870]** **No scale, more or fewer bars** (WR-157, 2026-12-23): a card of any size ([S-20600]) draws the spectrum edge to
+  edge, three bars at the least (20 × 20), never fewer as it widens. A card wide enough for more than the analyser's 24
+  bands at 10 DIP each draws 48 or 96 bars (`Between`, Bars and Mirrored): the ones between two bands stand on the line
+  between them, nothing is invented past them. A flat LED card keeps up to five cells in a column, each at least 5 long, so
+  a strip still shows levels; a tall one up to 48. The Radial's circle stands on the shorter side in the middle: it has no
+  flat look. Tests `AudioVisualizerTests.S20870_`.
+- **[S-20871]** **A narrow waveform shows the start of the trace** (`VisualizerPlan.Share`): under 80 wide its share of it, at the
+  same grain, not the whole squeezed to a scribble. Tests `AudioVisualizerTests.S20871_`.
+- **[S-11350]** **Its size is free** (owner decision 2026-11-12: content decides
+  the size; any size since [S-20600]): a new one of every style 320 × 160; nothing
   appears or goes, the spectrum only gets longer and taller (more bars as the width allows them,
   [S-3205]). One atom per style as before; it stays headerless. Tests
   `AudioVisualizerTests.S11350_`.
@@ -53,8 +59,8 @@ the wave and the waveform), `Preview/` (Debug renders: `--state sample|unavailab
   (`AccentFillColorDefaultBrush`) swinging about the centre line, like an oscilloscope. Same view,
   drawing and capture; never a header ([S-3711]).
 - **[S-3213]** Its plan (`VisualizerLayout.Plan`, `AudioVisualizerStyle.Waveform`): along the width like
-  the linear designs, a point every 4 DIP (`ScopeStep`) from 16 up to the
-  trace's 128 (`Oscilloscope.Points`), the line the family's stroke (2 DIP), its track (4) from a short
+  the linear designs, a point every 4 DIP (`ScopeStep`) from 6 up to the
+  trace's 128 (`Oscilloscope.Points`), the line the family's stroke (2 DIP), its track (4) from a shorter
   side of 240 (`ThickLineFrom`; never a thickness between, [S-6704]), the swing the short side less the
   line's half-thickness. `Oscilloscope.Resample` fits the 128-point trace to
   the plan's count keeping each stretch's signed peak. Segments are placed once per layout (a pool
@@ -66,10 +72,10 @@ the wave and the waveform), `Preview/` (Debug renders: `--state sample|unavailab
   bars growing both ways from the centre line), **Wave** (E9D9 Diagnostic, a Catmull-Rom curve
   through the bands with the chart's wash under it (16 %, [S-6717]) and its 2 DIP line; Bézier controls clamped into
   the box, so a peak never leaves it), **LED** (F232 GridViewSmall, columns of about-square cells,
-  at most 24, lit from the base in the accent, unlit cells in the track role (no opacity of their own); a level lights ceil(level × cells), at least
+  at most 48, lit from the base in the accent, unlit cells in the track role (no opacity of their own); a level lights ceil(level × cells), at least
   one), **Radial** (E706 Brightness; spokes standing on a ring at 42 % of the half short side and
   reaching the nearer edge at full level, the bands top to bottom down each side, the left the
-  right's mirror; the per-side count the largest of 24/12/8/6 whose spokes stay ≥ 3 DIP at the ring)
+  right's mirror; the per-side count the largest of 24/12/8/6/4/3 whose spokes stay ≥ 3 DIP at the ring)
   and **Waveform** ([S-3212]). A bar, spoke or cell is round while thinner than 8 DIP and has the
   family's radius 4 once thicker (`VisualizerLayout.CornerRadius`, [S-6704]). Spectrum bars, Mirrored spectrum, Spectrum wave, LED spectrum, Radial
   spectrum and Waveform were six kinds (70, 110..113, 132); a state file holding one of the five
