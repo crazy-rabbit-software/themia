@@ -4,6 +4,7 @@ using Themia.App.Services;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
@@ -16,8 +17,14 @@ namespace Themia.App.Widgets;
 /// [S-18703] Its one item on the base its Style picks (<see cref="CountdownLayout.Item"/>), or the gauge; no controls.
 /// Without a target the card asks to be set up ([S-1862]) and the face is not drawn.
 /// </summary>
-internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSizeAware
+internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
 {
+    /// <summary>[S-20055] The item keeps its base's inset; [S-20720] the gauge its form's, in the card's whole box.</summary>
+    public ContentInset Inset => _config.OnBase is null ? ContentInset.None : ContentInset.Of(_config);
+
+    /// <summary>[S-20056] On its card, or transparent without padding.</summary>
+    public void ApplyGround(WidgetGround ground) => _face.ApplyGround(ground);
+
     private readonly ItemFace _face;
 
     private Ticker? _ticker;

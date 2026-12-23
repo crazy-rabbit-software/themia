@@ -18,21 +18,35 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// [S-18661] The track is drawn in its segments (<see cref="GaugeSegments.Track"/>): a neutral one in the Track role, a
 /// coloured one in its role at <see cref="GaugeLayout.SegmentTone"/>, a gap of whole device pixels between two
 /// (<see cref="Pixels"/>), flat there, round at the arc's own ends. It is drawn again only for a new size, new segments or
-/// a new scale.
+/// a new scale. It is a canvas: a panel that lays its paths out would cut a stroke's edge that passes its box by a rounding.
 /// </para>
 /// <para>
 /// [S-18663] The value is drawn in the same segments over the track (<see cref="GaugeSegments.Value"/>, WR-43): each
 /// stretch in its own segment's colour, the gaps kept, so the segments show under the value too.
 /// </para>
 /// </summary>
-public sealed partial class GaugeArc : Grid
+public sealed partial class GaugeArc : Canvas
 {
+    /// <summary>[S-20720] How the gauge's sweep is drawn.</summary>
+    internal enum Line
+    {
+        /// <summary>The arc.</summary>
+        Arc,
+
+        /// <summary>Drawn out as a bar, from its start to its end across.</summary>
+        Across,
+
+        /// <summary>Drawn out as a bar, from its foot up.</summary>
+        Up,
+    }
+
     private readonly List<Path> _track = [];
     private readonly List<Path> _value = [];
     private IReadOnlyList<GaugeSegment> _segments = [];
     private double _share = double.NaN;
     private double _pixels = 1;
     private ColourRole? _role;
+    private Line _as;
 
     public GaugeArc()
     {
@@ -56,6 +70,20 @@ public sealed partial class GaugeArc : Grid
                 {
                     Draw(track: true);
                 }
+            }
+        }
+    }
+
+    /// <summary>[S-20720] The arc, or the same track, segments and value drawn out as a bar the length of its box.</summary>
+    internal Line As
+    {
+        get => _as;
+        set
+        {
+            if (value != _as)
+            {
+                _as = value;
+                Draw(track: true);
             }
         }
     }
@@ -138,13 +166,25 @@ public sealed partial class GaugeArc : Grid
         _track.Clear();
     }
 
-    /// <summary>The ring's radius at the stroke's middle: as wide as the box.</summary>
-    private double Radius => (ActualWidth - GaugeLayout.Stroke) / 2;
+    /// <summary>The ring's radius at the stroke's middle, as wide as the box; a bar's is the one its length is the sweep of.</summary>
+    private double Radius => _as == Line.Arc ? (ActualWidth - GaugeLayout.Stroke) / 2
+        : Math.Max(0, (_as == Line.Across ? ActualWidth : ActualHeight) - GaugeLayout.Stroke) / (GaugeLayout.Sweep * Math.PI / 180);
 
     /// <summary>The arc from <paramref name="from"/> to <paramref name="to"/> degrees, clockwise.</summary>
     private PathGeometry Arc(double from, double to)
     {
         var r = Radius;
+        if (_as != Line.Arc)
+        {
+            Point On(double degrees)
+            {
+                var along = (GaugeLayout.Stroke / 2) + (r * (degrees - GaugeLayout.Start) * Math.PI / 180);
+                return _as == Line.Across ? new(along, ActualHeight / 2) : new(ActualWidth / 2, ActualHeight - along);
+            }
+
+            return new PathGeometry { Figures = { new PathFigure { StartPoint = On(from), IsFilled = false, Segments = { new LineSegment { Point = On(to) } } } } };
+        }
+
         var (cx, cy) = (ActualWidth / 2, (GaugeLayout.Stroke / 2) + r);
         Point At(double degrees) => new(cx + (r * Math.Cos(degrees * Math.PI / 180)), cy + (r * Math.Sin(degrees * Math.PI / 180)));
 

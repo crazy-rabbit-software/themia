@@ -90,16 +90,9 @@ public sealed class GaugeBaseTests
     [MemberData(nameof(Specs))]
     public void S17861_a_new_gauge_is_whole_cells(GaugeSpec spec)
     {
-        // [S-17844] WR-7, WR-14; [S-17840] WR-6; [S-19680] WR-99: the value read at the least, 9 (its glyph 12).
+        // [S-17844] WR-7, WR-14; [S-17840] WR-6.
         var sizing = GaugeLayout.Sizing(spec);
         Assert.Empty(sizing.Problems());
-
-        var grid = ItemGrid.Default();
-
-        var least = GaugeLayout.Least(spec);
-        Assert.True(FamilyType.Big28.FontSize * least >= ScaleFloor.Text - 1e-9);
-        Assert.True(!spec.Worst.Lead || FamilyType.Big28.FontSize * least >= ScaleFloor.Glyph - 1e-9);
-        var face = GaugeLayout.Face(spec, least);
     }
 
     [Fact]
@@ -110,62 +103,6 @@ public sealed class GaugeBaseTests
         Assert.Contains(FamilyType.Caption.FontSize, parts.Sizes);
         Assert.DoesNotContain(FamilyType.Caption.FontSize, GaugeLayout.Parts(Percent).Sizes);
     }
-
-    [Fact]
-    public void S19680_the_least_scale_is_where_the_value_is_read_with_or_without_a_name_line()
-    {
-        // WR-99 (owner, 2026-12-16): "also allow the gauge base widgets to be made smaller (like cpu gauge)". The value at 28
-        // at 9 DIP sets the least; a glyph before it at 12; the name line does not hold it.
-        Assert.Equal(9.0 / 28, GaugeLayout.Least(Named), 9);
-        Assert.Equal(9.0 / 28, GaugeLayout.Least(Named with { Title = false }), 9);
-        Assert.Equal(12.0 / 28, GaugeLayout.Least(Percent), 9);
-        Assert.Equal(12.0 / 28, GaugeLayout.Least(Percent with { Title = true }), 9);
-    }
-
-    [Fact]
-    public void S19680_a_gauge_with_controls_keeps_its_least_where_its_controls_and_line_are_read()
-    {
-        // [S-18694] Its controls cannot go: their 16 glyphs at 12, its Caption line at 9.
-        Assert.Equal(0.75, GaugeLayout.Least(Named with { Controls = 3 }), 9);
-        Assert.Equal(0.75, GaugeLayout.Least(Percent with { Controls = 2 }), 9);
-    }
-
-    [Theory]
-    [InlineData(1, true)]
-    [InlineData(0.76, true)]
-    [InlineData(0.75, true)]
-    [InlineData(0.74, false)]
-    [InlineData(9.0 / 28, false)]
-    public void S19680_the_name_line_is_drawn_only_while_it_is_9_DIP_itself(double scale, bool drawn)
-    {
-        Assert.Equal(drawn, GaugeLayout.Titled(Named, scale));
-        Assert.False(GaugeLayout.Titled(Named with { Title = false }, scale));
-    }
-
-    [Fact]
-    public void S19680_without_its_name_line_the_value_alone_stands_centred_in_the_ring()
-    {
-        var natural = GaugeLayout.Natural(Named);
-        Assert.Equal(GaugeLayout.TextTop(Named), GaugeLayout.TextTop(Named, titled: true), 9);
-        Assert.Equal(natural / 2, GaugeLayout.TextTop(Named, titled: false) + (GaugeLayout.Line / 2), 9);
-    }
-
-    [Fact]
-    public void S19680_the_room_draws_the_face_at_the_scale_its_width_or_height_stops_it()
-    {
-        var face = GaugeLayout.Face(Named);
-        Assert.Equal(1, GaugeLayout.Scale(Named, face.Width, face.Height), 9);
-        Assert.Equal(0.5, GaugeLayout.Scale(Named, face.Width / 2, face.Height * 3), 9);
-        Assert.Equal(0.25, GaugeLayout.Scale(Named, face.Width * 3, face.Height / 4), 9);
-        Assert.Equal(0, GaugeLayout.Scale(Named, -5, face.Height), 9);
-    }
-
-    [Theory]
-    [InlineData(14, 0.65, true)]
-    [InlineData(14, 0.64, false)]
-    [InlineData(28, 9.0 / 28, true)]
-    public void S19680_a_text_is_drawn_while_it_is_9_DIP_at_the_faces_scale(double size, double scale, bool drawn)
-        => Assert.Equal(drawn, GaugeLayout.Draws(size, scale));
 
     private static readonly GaugeSegment[] Load =
     [

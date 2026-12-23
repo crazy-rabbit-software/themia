@@ -9,8 +9,9 @@ namespace Themia.Sdk.Bases.Gauge;
 /// 240 degrees of the track's stroke ([S-6302]), open 120 at its foot (owner, 2026-12-09, WR-36: "i like the 240 deg one.
 /// the text should be more centered though"), round its text: the value at 28 and at most one line under it (Caption, the
 /// kind's name) are one block centred on the ring's centre, every corner of it inside the ring's inner edge. The ring is as
-/// wide as that block takes. One face scaled as one ([S-17844]: WR-7, WR-14) in whole cells ([S-17840]: WR-6), every part
-/// kept down to its least ([S-17842]: WR-18), the unit at the value's size ([S-17841]: WR-21). Pure.
+/// wide as that block takes. One face scaled as one ([S-17844]: WR-7, WR-14) in whole cells ([S-17840]: WR-6), the unit
+/// at the value's size ([S-17841]: WR-21). It is the gauge at its natural size; what shows at another is <see cref="GaugeForms"/>'
+/// ([S-20720]). Pure.
 /// </summary>
 public static class GaugeLayout
 {
@@ -114,41 +115,6 @@ public static class GaugeLayout
         return ItemControls.Width(spec.Controls) <= chord ? inside : Height(diameter) + FamilySpace.S1;
     }
 
-    /// <summary>
-    /// [S-17844] [S-19680] The face's least scale (WR-99, owner 2026-12-16: "also allow the gauge base widgets to be made
-    /// smaller"): where its value is still read, the value at 28 at the floor (WR-14: 9 DIP) and its glyph at 12; the line under
-    /// it is not drawn under its own floor (<see cref="Titled"/>). [S-18694] A gauge with controls keeps them at every size:
-    /// its least stays where its smallest text (its Caption line where it has one) and its controls' 16 glyphs reach the
-    /// floor, 0.75.
-    /// </summary>
-    public static double Least(GaugeSpec spec)
-        => spec.Controls > 0
-            ? ScaleFloor.Least(spec.Lines > 0 ? FamilyType.Caption.FontSize : FamilyType.Big28.FontSize, FamilyShape.Icon)
-            : ScaleFloor.Least(FamilyType.Big28.FontSize, spec.Worst.Lead ? FamilyType.Big28.FontSize : 0);
-
-    /// <summary>
-    /// [S-19680] The scale a room of <paramref name="width"/> × <paramref name="height"/> (the face's room, inside the card's
-    /// insets) draws the face at: the face inks its whole box, so its width or its height stops it, whichever first.
-    /// </summary>
-    public static double Scale(GaugeSpec spec, double width, double height)
-    {
-        var face = Face(spec);
-        var scale = Math.Min(width / face.Width, height / face.Height);
-        return double.IsFinite(scale) ? Math.Max(0, scale) : 0;
-    }
-
-    /// <summary>[S-19680] Whether a text of <paramref name="size"/> DIP at the face's own size is drawn with the face at <paramref name="scale"/>: at the floor (WR-14: 9) or over it.</summary>
-    public static bool Draws(double size, double scale) => size * scale >= ScaleFloor.Text - FaceFloor.Hair;
-
-    /// <summary>
-    /// [S-19680] Whether the line under the value is drawn with the face at <paramref name="scale"/>: where the spec has one and
-    /// it is at least 9 DIP itself. Under that the value alone stands centred in the ring (<see cref="TextTop(GaugeSpec, bool)"/>).
-    /// </summary>
-    public static bool Titled(GaugeSpec spec, double scale) => spec.Title && Draws(FamilyType.Caption.FontSize, scale);
-
-    /// <summary>[S-19680] Where the text block's top stands at scale 1, the line under the value drawn or not: the block drawn centred on the ring's centre.</summary>
-    public static double TextTop(GaugeSpec spec, bool titled) => (Natural(spec) - Line - (titled ? LineUnder : 0)) / 2;
-
     /// <summary>[S-17844] A new gauge's card: its face at its natural in the card's inset, whole cells.</summary>
     public static WidgetSizing Sizing(GaugeSpec spec)
     {
@@ -159,7 +125,7 @@ public static class GaugeLayout
 
     /// <summary>
     /// [S-17842] [S-19680] The face's parts as a kind states them (<see cref="FaceParts"/>): the ring's box with the value at 28
-    /// and its Caption line inside it, the line giving way under its floor (<see cref="Titled"/>).
+    /// and its Caption line inside it.
     /// </summary>
     public static FaceParts Parts(GaugeSpec spec)
     {

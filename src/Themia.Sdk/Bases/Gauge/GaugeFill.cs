@@ -41,6 +41,9 @@ public sealed record GaugeFill(
     ColourRole GlyphRole = ColourRole.TextSecondary,
     string? Aside = null)
 {
+    /// <summary>[S-20720] The kind's glyph, drawn in the arc where its value stands outside it, and alone where not even its figure is legible; null: <see cref="Glyph"/>.</summary>
+    public string? Mark { get => field ?? Glyph; init; }
+
     /// <summary>[S-18660] The segments as given, checked: a list out of order or overlapping is the widget's bug and throws.</summary>
     public IReadOnlyList<GaugeSegment> Segments { get; init; } = GaugeSegments.Checked(Segments);
 

@@ -9274,16 +9274,15 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   not change its layout with its size"; WR-7): a face whose kind states its parts and keeps them has its least box with every part drawn, the whole face at the scale its smallest
   text reaches the legibility floor (`FaceParts.WholeLeastBox`, [S-12833]'s 9 DIP), so no unit, glyph or caption gives way
   inside its range; the range starts there, raised over the stated least where that one would cut a part. The gauge base
-  is the owner's one exception (2026-12-16, "Yes, drop the name"): its name line goes under 9 DIP ([S-19680], WR-99). Tests
+  takes its forms instead ([S-20720], WR-157). Tests
   `ReadingFaceFloorTests.S17842_`, the kinds' tests.
 - **[S-17843]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no bar rows are left; `MeterSizing.RowsHead` and `RowHeight` are gone.)*
 - **[S-17844]** **A dial and its reading scale as one** (WR-7, WR-14, owner 2026-11-19: "All together, scaled"; "you should
   be able to make the clock even smaller"): the gauge and its reading (glyph, number, unit) are one face, the
   dial at its natural diameter (`GaugeLayout.Natural`) with the reading at 28 in it, drawn in the one block panel
-  (`ReadingFit`) and scaled until one axis stops it, centred on the other; the arc's stroke scales with it. Its least is
-  that face where its value is still read (`GaugeLayout.Least`, [S-19680]: the value at 9, a glyph at 12; a gauge with
-  controls where they and its line are), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 70 × 60 at its least, 160 × 130 at
-  its natural (relaxed past its greatest). The rule is the gauge base's ([S-17861]). Tests `SystemAtomsTests.S17844_`, `GaugeBaseTests.S17861_`, `CpuTests.S6311_`.
+  (`ReadingFit`) and scaled until one axis stops it, centred on the other; the arc's stroke scales with it. Its natural is
+  in whole cells ([S-17840]): the CPU's gauge 160 × 130. What it is in a card of another shape or a smaller one is its form
+  ([S-20720]). The rule is the gauge base's ([S-17861]). Tests `SystemAtomsTests.S17844_`, `GaugeBaseTests.S17861_`, `CpuTests.S6311_`.
 - **[S-17862]** **No shared meter view** (owner, 2026-12-09: "the metric view should be removed as it does not fit into
   our concept. (the features of it should be moved into the individual widgets)"): `MeterView` and `MeterPart` are gone.
   Each meter widget (CPU, memory, GPU, the disks, the networks, ping) has its own view in its project that fills the bases
@@ -9313,20 +9312,35 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   edge ([S-11003]; the line cut with an ellipsis past the chord at the block's foot, `GaugeLayout.LineWidth`). The face is
   the ring's box: its width, and from its top to the arc's two ends' feet, half the radius under the centre (three
   quarters of the diameter, the stroke's halves inside, `GaugeLayout.Height`). It is scaled as one ([S-17844]) in whole
-  cells ([S-17840]) from where its value is still read ([S-19680]) up to the 296 dial;
+  cells ([S-17840]), at every size, in the form its card takes ([S-20720]);
   its parts (`GaugeLayout.Parts`) are the ring's box with the value and its Caption line in it, the line giving way. Tests
   `GaugeBaseTests.S17861_`.
-- **[S-19680]** **The gauge goes smaller; its name line goes first** (owner, 2026-12-16, WR-99: "also allow the gauge base
-  widgets to be made smaller (like cpu gauge)"; asked whether the name line may go once it is too small to read: "Yes, drop
-  the name", his exception to WR-18): a gauge's least scale is where its value is still read, the value at 28
-  at the 9 DIP floor (9/28; a glyph before it at 12, 12/28: `GaugeLayout.Least`), no longer where its name line is. The
-  name line is drawn only while it is 9 DIP or more itself (`GaugeLayout.Titled`, at 0.75 of the natural and over); under
-  that it is not drawn and the value alone stands centred on the ring's centre (`GaugeLayout.TextTop(spec, titled)`).
-  `GaugeView` follows the rule at the scale its block is laid at, as does the word beside a moment's value (Body, drawn at
-  0.65 and over, `GaugeLayout.Draws`); no widget decides it. A gauge with controls (the timers' gauge style) keeps its
-  least at 0.75: its controls' 16 glyphs and its line stay ([S-18694]). The ring's stroke and the segments' gap scale with
-  the face as before (the gap never under one device pixel, [S-18661]). Tests
-  `GaugeBaseTests.S19680_`, `SystemAtomsTests.S17844_`.
+- **[S-19680]** *(Retired 2026-12-23 by [S-20720]. Owner, 2026-12-16, WR-99: "also allow the gauge base widgets to be made
+  smaller (like cpu gauge)"; the name line first, "Yes, drop the name". Every size is allowed now ([S-20601]) and the name goes
+  with its form: `GaugeLayout.Least`, `Titled` and `Draws` are gone.)*
+- **[S-20720]** **The gauge's forms** (WR-156, WR-157; `GaugeForms`, pure, over `FormFit`, [S-20602]; drawn by `GaugeView`, so every
+  kind on the base has them). The arc is its look, so it stays while its stroke (1.5 DIP) and its value (9) are read; then it is
+  drawn out as a bar; then the value stands alone. Richest first: **Full** (the gauge as it is: value, name and controls in the
+  arc and at its foot), **Beside** (a wide box: the arc, the value over the name beside it, the controls at the right) and
+  **Column** (a tall one: the same under each other), both with the kind's glyph in the arc the value left (`GaugeFill.Mark`);
+  **Strip** (name, flat bar, value on one line); **Ring** (the arc round its value, no name); **Upright** (a narrow column: an
+  upright bar over the value, or over its figure where the unit does not fit); **Value**; **Figure** (without its unit);
+  **Mark** (the kind's glyph). Full, Beside, Column and Strip drop the controls where a button's glyph would be under 12, never
+  the reading for them. The value leaves the arc only where it is drawn a third larger outside it (`GaugeForms.Outside`). The bar is the same
+  segments and value arc, straight; the warning and critical colours stand in every form that draws the arc or the bar, the value's in all. A
+  strip is taken only in a box as wide as Beside needs, so a taller card never says less. Where the widest time a timer states
+  ("88:88:88") cannot be read as a figure, the one now is (`GaugeParts.Now`). A value
+  longer than its kind's widest (a focus session over an hour) takes the form it fits (`GaugeForms.Holding`). Tests `GaugeFormsTests.S20720_`.
+- **[S-20721]** **Its place in the card**: the gauge's view is the whole card and keeps the form's own insets ([S-20603]), so the
+  block grows to the inset at every size, its stroke, segments, type and controls in proportion; a bar takes the length of the
+  room. On a transparent card the insets go as every kind's do ([S-20056]). At its natural size it stands and measures as before.
+  Tests `GaugeFormsTests.S20721_`.
+- **[S-20722]** **A long name is drawn smaller before it is cut**: beside, under and in a strip down to 9 DIP; in the arc only on a
+  card larger than its natural, and never under the size it has there (`GaugeForms.NameSize`). Tests `GaugeFormsTests.S20722_`.
+- **[S-20723]** **A glyph leads the value in the arc only where both have room inside it** (`GaugeForms.Leads`, by the kind's widest
+  value): a drive's "888 GB" stands alone, its glyph crossed the arc. Test `GaugeFormsTests.S20723_`.
+- **[S-20724]** **A span's figure alone is its first unit** ("3d 5h" says "3d"), another value's the number a row's figure is
+  (`GaugeForms.Figure`, `RowForms.Number`). Test `GaugeFormsTests.S20724_`.
 - **[S-18660]** **The gauge's segments, an optional part** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): a fill may
   give the arc a list of segments (`GaugeFill.Segments`, `GaugeSegment`: a range of the share, from..to inside 0..1, and
   an optional colour role, none the neutral track), in order and none overlapping the next (touching is fine;
@@ -17054,7 +17068,7 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-18910]** **The gauge with its graph behind** (WR-76, owner 2026-12-11: "gauge base style should also have the option
   to have the graph behind"): the gauge base may draw the reading's history behind it as the row item does (`GaugeView.Behind`,
   the item base's `ItemGraphView` at `ItemGraphAt.Behind`): the card's whole box edge to edge, faint (`ItemGraphs.BehindStrength`),
-  under the ring and its text; nothing of the gauge moves or scales for it (WR-18) and its sizing is the gauge's
+  under the ring and its text and under every form ([S-20720]); nothing of the gauge moves or scales for it (WR-18) and its sizing is the gauge's
   (`MeterSizing.Reading`, `MeterLook.GaugeGraphBehind`). The readings on the gauge (CPU, GPU, Memory) offer it as the style
   **Gauge, graph behind** (`gaugeGraphBehind`, after Gauge; `styles.reading.gaugeGraphBehind`), their graph's type its setting
   as for the row's graph styles ([S-17720]); the graph is the same history ([S-17603]). No gauge with its graph under it: a
@@ -17457,7 +17471,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   Tests `ItemControlsTests.S18693_`.
 - **[S-18694]** **On the gauge**: icon squares 4 under the name line, between the arc's ends where they fit the ring's inner
   chord at that depth, else 4 under the ring; the face then as tall as they reach (`GaugeLayout.ControlsTop`, `GaugeSpec.Controls`,
-  the sizing follows). Tests `ItemControlsTests.S18694_`.
+  the sizing follows). In a wide, tall or flat card they stand with its form and leave where their glyph would be under 12
+  ([S-20720]). Tests `ItemControlsTests.S18694_`.
 - **[S-18700]** **The timers on the bases** (WR-59, WR-63: the owner let the lead design them): stopwatch, countdown,
   pomodoro, alarm and focus session are each one item on the bases, their Style picking it: Row (the default), Thin row,
   Tile, and Gauge where an arc means something (not the alarm). The four style options are one set (`BaseStyles.Row`,

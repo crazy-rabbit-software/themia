@@ -240,7 +240,7 @@ public sealed class MeterFeed : IMeterFeed
             Title: Source.ReadingTitle,
             Segments: Source.Sections,
             Role: ArcRole(reading, role),
-            ValueRole: reading.Available ? null : ColourRole.TextDisabled);
+            ValueRole: reading.Available ? null : ColourRole.TextDisabled) { Mark = Source.Badge(reading) };
     }
 
     /// <summary>[S-11914] A moment on the gauge base: its value in the ring, its time beside it, the name under it; the arc at the last reading's.</summary>
@@ -248,7 +248,7 @@ public sealed class MeterFeed : IMeterFeed
     {
         var split = ReadoutRules.Split(value);
         var last = Last;
-        return new GaugeFill(Share(last), split.Value, split.Unit, Title: Source.ReadingTitle, Segments: Source.Sections, Role: ArcRole(last, Role(last)), Aside: caption);
+        return new GaugeFill(Share(last), split.Value, split.Unit, Title: Source.ReadingTitle, Segments: Source.Sections, Role: ArcRole(last, Role(last)), Aside: caption) { Mark = Source.Badge(last) };
     }
 
     /// <summary>[S-1123] [S-18662] The gauge's share: as the reading reads (whole percent), so its segment is the one its pressure says ([S-1941]: the middle for a thing not here).</summary>

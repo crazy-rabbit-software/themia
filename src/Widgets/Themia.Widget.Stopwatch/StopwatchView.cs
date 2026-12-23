@@ -4,6 +4,7 @@ using Themia.App.Services;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
@@ -17,8 +18,14 @@ namespace Themia.App.Widgets;
 /// and every one of them on the card's menu. [S-18702] In the Row style its laps stand under the item as thin rows, as many
 /// as the card's height holds.
 /// </summary>
-internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions
+internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions, IWidgetInset, IWidgetGroundAware
 {
+    /// <summary>[S-20055] The item keeps its base's inset; [S-20720] the gauge its form's, in the card's whole box.</summary>
+    public ContentInset Inset => _config.OnBase is null ? ContentInset.None : ContentInset.Of(_config);
+
+    /// <summary>[S-20056] On its card, or transparent without padding.</summary>
+    public void ApplyGround(WidgetGround ground) => _face.ApplyGround(ground);
+
     private static event Action<StopwatchConfig>? Acted;
 
     private readonly ItemFace _face;
