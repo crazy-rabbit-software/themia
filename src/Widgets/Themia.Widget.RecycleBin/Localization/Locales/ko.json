@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "휴지통 사용량과 비우기 단추",
-  "recycleBin.isEmpty": "항목 없음",
   "recycleBin.items": {
     "other": "항목 {count}개"
   },

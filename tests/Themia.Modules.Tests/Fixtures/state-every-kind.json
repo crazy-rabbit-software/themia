@@ -1589,7 +1589,13 @@
           "scale": 1,
           "config": {
             "kind": "recycleBin",
-            "base": "Row"
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

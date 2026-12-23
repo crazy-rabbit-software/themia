@@ -1,12 +1,40 @@
 {
-  "$englishOnly": [],
-  "recycleBin.desc": "How full the Recycle Bin is, with Empty",
-  "recycleBin.isEmpty": "No items",
+  "$englishOnly": [
+    "recycleBin.counting",
+    "recycleBin.deletedLast",
+    "recycleBin.emptyWord",
+    "recycleBin.emptySentence",
+    "recycleBin.half",
+    "recycleBin.largest",
+    "recycleBin.most",
+    "recycleBin.notPutBack",
+    "recycleBin.notPutBack.gone",
+    "recycleBin.notPutBack.refused",
+    "recycleBin.oldest",
+    "recycleBin.putBack",
+    "recycleBin.short",
+    "recycleBin.third"
+  ],
+  "recycleBin.desc": "How much the Recycle Bin holds and what makes it so large, with Empty",
   "recycleBin.items": {
     "one": "{count} item",
     "other": "{count} items"
   },
   "recycleBin.open": "Open Recycle Bin",
   "recycleBin.emptyEllipsis": "Empty Recycle Bin…",
-  "widgetsC.location.recycleBin": "Recycle Bin"
+  "widgetsC.location.recycleBin": "Recycle Bin",
+  "recycleBin.counting": "Counting…",
+  "recycleBin.deletedLast": "Deleted last",
+  "recycleBin.emptyWord": "Empty",
+  "recycleBin.emptySentence": "The Recycle Bin is empty",
+  "recycleBin.half": "{name} is half of it",
+  "recycleBin.largest": "Largest",
+  "recycleBin.most": "{name} is most of it",
+  "recycleBin.notPutBack": "The item was not put back",
+  "recycleBin.notPutBack.gone": "It is no longer in the Recycle Bin.",
+  "recycleBin.notPutBack.refused": "Windows could not put it back. Open the Recycle Bin and restore it there.",
+  "recycleBin.oldest": "Oldest from {date}",
+  "recycleBin.putBack": "Put back",
+  "recycleBin.short": "Bin",
+  "recycleBin.third": "{name} is a third of it"
 }

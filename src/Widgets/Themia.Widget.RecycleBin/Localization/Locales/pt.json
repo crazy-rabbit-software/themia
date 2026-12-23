@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "Quanto a Lixeira ocupa, com Esvaziar",
-  "recycleBin.isEmpty": "Nenhum item",
   "recycleBin.items": {
     "one": "{count} item",
     "other": "{count} itens"

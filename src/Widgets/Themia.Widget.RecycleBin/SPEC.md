@@ -1,33 +1,42 @@
 # Recycle Bin (RECYCLE-BIN)
 
-The module `recycleBin` ([S-6911]): the Recycle Bin's size and item count, with Empty. Its tags are
-this file's alone; the root `SPEC.md` holds the host's sections: the host's one answer and its
-Empty (the Recycle Bin section, [S-4863], [S-4864]; a shortcut pointing at the bin, [S-9510]), the host's
-services on `IWidgetHost` ([S-6913]), the ladder rules [S-660]..[S-666].
+The module `recycleBin` ([S-6911]): how much the Recycle Bin holds and what makes it so large, with Empty. Its tags are
+this file's alone; the root `SPEC.md` holds the host's sections: the host's one answer, its items, Empty and Put back (the
+Recycle Bin section, [S-4863], [S-4864], [S-21690], [S-21691]; a shortcut pointing at the bin, [S-9510]), the host's
+services on `IWidgetHost` ([S-6913]), the title bar ([S-18800], [S-20290]), the cards' shared parts ([S-21000]..[S-21006]).
 
-Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view factory, JSON
-context), `RecycleBinConfig.cs`, `RecycleBinRules.cs` (`RecycleBinLayout`: the item, its texts, its sizing), `RecycleBinView.cs`,
-`Preview/` (Debug renders), `Localization/Locales/` (its own `RecycleBinStr`, 30 languages). Tests:
-`Tests/RecycleBinTests.cs` (run by `tests/Themia.Modules.Tests`).
+Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view factory, JSON context), `RecycleBinConfig.cs`,
+`BinFacts.cs` (what it says, which items), `BinCard.cs` (which parts where, pure), `BinPanel.cs` (the parts drawn),
+`RecycleBinView.cs`, `Samples/`, `Preview/` (Debug renders), `Localization/Locales/` (its own `RecycleBinStr`). Tests: `Tests/`
+(run by `tests/Themia.Modules.Tests`).
 
-- **[S-4860]** `RecycleBin` (127): the Recycle Bin's size and item count, with Empty. No settings.
+- **[S-4860]** `RecycleBin` (127): how much the Recycle Bin holds, how many items, what makes it so large, with Empty. Its only settings
+  are its title bar's.
 - **[S-4861]** The answer is the host's one answer (`IWidgetHost.RecycleBin`, the shared `RecycleBinStatus` a shortcut pointing at the bin reads too, [S-9510]):
-  `SHQueryRecycleBinW` over every drive on the thread pool, single-flight, asked when the shell says
-  the bin changed while a widget shows it. The size line is the bytes ("–" before the first answer);
-  the count "37 items", "No items" when empty.
-- **[S-4862]** One item of the item base ([S-16957], `ItemFace`; owner, 2026-12-08, of the single readings: "Same anatomy as
-  the device widgets: icon, name + detail line, big value right ... Fixed sizes, no giant icons"; the Recycle Bin is one of
-  the single readings he listed): the bin's glyph, "Recycle Bin", how many items as its line ("37 items", "No items",
-  "Loading…" before the first answer) and how much it holds as the reading at its end ("1.2 GB", "0 B" empty, "--" before
-  the first answer; `RecycleBinLayout.Size`). No bar: the bin is no share of anything. The item's end holds one thing, so
-  Empty is the card menu's alone (beside Open Recycle Bin), offered while there is something to empty and no empty is out
-  ([S-4863]); before 2026-12-09 it was the item's button at its end and the size stood in the line.
-  `RecycleBinLayout.Item`, its shape `RecycleBinLayout.Shape`.
-- **[S-11201]** Its sizing is the item base's one face (`ItemLayout.Face`): one item tall at every width, from its least (the
-  glyph, the widest line's start, the widest size "1023 MB") to a relaxed most; extra width is room between the texts and
-  the value, as the battery's. It no longer scales as one.
+  `SHQueryRecycleBinW` over every drive on the thread pool, single-flight, asked when the shell says the bin changed while a
+  widget shows it. An older answer stays while a new one is read.
+- **[S-4862]** **Empty** is the title bar's one button (the bin glyph) and a line of the card's menu, beside Open Recycle Bin: there while there is
+  something to empty, off while an empty is out. Windows asks, once ([S-4863]); the widget asks nothing itself.
+- **[S-21692]** **What it says** (`BinFacts.Words`): the size ("1.2 GB") and the count ("37 items"); the oldest ("Oldest from Nov 12", another year's
+  with its year); the cause, the largest item from a third of the whole up: "a third of it", from 45 % "half of it", from 60 %
+  "most of it" (none among fewer than two items; none so large: the oldest). Empty it is "Empty", under a title bar "The Recycle
+  Bin is empty" and no button, never "0 B"; before the first answer "Counting…". Not listed yet, it says no context.
+- **[S-21693]** **Which items** (`BinFacts.Largest`, `Latest`, `Split`): the largest first (alike: the one deleted last, then by name); in two
+  columns the largest, as many as the column begins and at most half of all, and every other one by when it was deleted: no item
+  in both. A folder counts with all it holds. Names stand without their extension, a folder's whole.
+- **[S-21694]** **The card by its box** (`BinCard.Lay`): 20 x 20 the count, 40 x 20 the size, 80 x 20 "Bin" and the size; from 30 high the name Strong,
+  the count beside it where it fits, the size Strong at the end; under 100 wide a stack in the middle, at the top of a higher box; from 60
+  high the name over the count, the size a Title at the end (Strong under 200 wide); 100 to 179 wide from 90 high a tile on the
+  inset: name, size at Big 28 (a Title or Strong where it does not fit), count. From 180 by 90 the title bar, and under it the block,
+  60 high, which does not scroll: the size, the count on its base line (under it where the line is full), one line of context. The bin's
+  glyph is the button's alone. A larger card never says less nor says it smaller; on no card the sides have no inset. Natural 300 x 60.
+- **[S-21695]** **The rows** stand under the block from 130 high, the context then the oldest (the cause stands in the first row); from 600 wide with
+  180 under the title bar in two columns headed "Largest" and "Deleted last"; from 760 wide and under 300 high the block stands
+  beside them, 240 wide.
+- **[S-21696]** **One design**: the item bases Row, Thin and Tile are gone. A placed bin that still names one (`base`) loads as the one design, the key
+  dropped with one repair line ([S-1050]).
+- **[S-21697]** The sample is the sample day's: 37 invented items, 1.2 GB. A preview reads neither the bin's answer nor its items.
 - **[S-2034]** A click on the card ([S-2000]) opens the Recycle Bin in File Explorer
   (`shell:RecycleBinFolder`); the module decides it (`RecycleBinModule.Opens`).
 
-Needs a live pass: Empty with Windows' dialog (Yes and No), deleting a file from Explorer (the count
-following within 15 s).
+Needs a live pass: Empty with Windows' dialog (Yes and No), deleting a file from Explorer (the size and the rows following).

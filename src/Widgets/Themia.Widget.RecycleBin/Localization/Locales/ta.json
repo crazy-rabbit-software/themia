@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "மறுசுழற்சி தொட்டி எவ்வளவு நிரம்பியுள்ளது, காலியாக்கு பொத்தானுடன்",
-  "recycleBin.isEmpty": "உருப்படிகள் இல்லை",
   "recycleBin.items": {
     "one": "{count} உருப்படி",
     "other": "{count} உருப்படிகள்"

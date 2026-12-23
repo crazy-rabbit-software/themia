@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "रीसायकल बिन किती भरले आहे, रिकामे करा पर्यायासह",
-  "recycleBin.isEmpty": "कोणतेही आयटम नाहीत",
   "recycleBin.items": {
     "one": "{count} आयटम",
     "other": "{count} आयटम"

@@ -1,7 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "recycleBin.desc": "Jak plný je koš, s tlačítkem Vysypat",
-  "recycleBin.isEmpty": "Žádné položky",
   "recycleBin.items": {
     "one": "{count} položka",
     "few": "{count} položky",

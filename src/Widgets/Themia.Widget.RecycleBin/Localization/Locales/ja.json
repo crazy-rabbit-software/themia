@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "ごみ箱の使用量と、空にするボタン",
-  "recycleBin.isEmpty": "項目なし",
   "recycleBin.items": {
     "other": "{count} 個の項目"
   },

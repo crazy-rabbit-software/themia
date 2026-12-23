@@ -1,6 +1,5 @@
 {
   "recycleBin.desc": "資源回收筒的已用空間，可一鍵清空",
-  "recycleBin.isEmpty": "沒有項目",
   "recycleBin.items": {
     "other": "{count} 個項目"
   },
