@@ -28,7 +28,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   card shows the message base in the face's place, "Add a quote" and Set up ([S-1862], WR-44), its least held so the
   message stands whole (`MessageLayout.Holding`, at the face's natural height: the message never scales). Debug renders:
   `--state sample|tree` pin the bundled Newton and the plant-a-tree proverb (the longest of the sixteen); the text base's
-  `long` is the sample six times over, cut at its lines.
+  `long` is the sample six times over.
 - **[S-6404]** Quote's styles ([S-6000]), `QuoteConfig.Style` (`QuoteStyle`, `"style": "plain"`):
   **Plain** (the quote in the language's own marks) and **Large quotation marks**, in that order.
 - **[S-6405]** Large quotation marks: one opening mark (the Quote glyph) in the secondary role (never the accent) over the
@@ -46,10 +46,9 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   the least width at which every quote wraps into its Lines (never narrower than a quote that fits a new card on one line
   asks, its author whole), 160 to 420 wide (the base's; it was 200..520), as tall as the most lines any quote takes there
   (a list of short quotes is one line tall), the author's line and the mark over them (`QuoteText.Sizing`, the base's
-  `TextRules.Sizing`); a changed list or Lines keeps the card's size (root [S-20068]). Every card size draws the same lines: under
-  its natural the block scales down as one to its least (the author at 9, the mark at 12: WR-14, WR-18), over it up as one. A quote is cut (its last line, a word ellipsis) only where it needs more
-  than its Lines even at 420, never because the card got smaller. A short quote in a list set for a long one stands scaled
-  until the width stops it, the room left over and under it. No tier ladder is left. Tests `QuoteTextTests.S11306_`.
+  `TextRules.Sizing`); a changed list or Lines keeps the card's size (root [S-20068]). In any other card the quote wraps to it and its type
+  fills it, each quote for itself (root [S-20760], [S-20761]): the mark leaves first, the author second, and a quote is cut (a word ellipsis)
+  only where it is under 9 whole. Its Lines set a new card's size alone. No tier ladder is left. Tests `QuoteTextTests.S11306_`.
 - **[S-20396]** **Refresh and Lines are sliders with their steps** (WR-129): Refresh Every hour, Every day, and last On click
   only; Lines "2 lines" to "6 lines". Tests `QuoteMenuTests.S20396_`, `S1502_`.
 - **[S-1502]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it

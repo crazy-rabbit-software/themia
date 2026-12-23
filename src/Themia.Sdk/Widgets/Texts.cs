@@ -47,9 +47,8 @@ public sealed record TextFace(int Lines = 1, bool Lead = true)
     public string? Mark { get; init; }
 
     /// <summary>
-    /// [S-14938] The width the text's lines are set at, at the face's own size (<see cref="TextRules.Set"/>): the card's
-    /// width follows it and every card size draws the same lines, scaled as one. 0: the lines take the room the card gives
-    /// them (<see cref="TextRules.Room"/>).
+    /// [S-14938] The width the text's lines are set at, at the face's own size (<see cref="TextRules.Set"/>): the new card's
+    /// width follows it, and a card of about its shape draws the same lines ([S-20760]). 0: one line.
     /// </summary>
     public double Set { get; init; }
 
@@ -72,8 +71,8 @@ public sealed record TextFace(int Lines = 1, bool Lead = true)
     public double Band { get; init; }
 
     /// <summary>
-    /// [S-14949] Its line keeps its own size where it is longer than the card: cut with its ellipsis at its own size, never
-    /// shrunk towards the legibility floor first ([S-15720]); it still grows until one axis stops it.
+    /// [S-14949] It is a line: it stands on one line wherever that is about as large as wrapped (<see cref="TextRules.KeepLine"/>),
+    /// and wraps to a card narrower than it otherwise.
     /// </summary>
     public bool Keeps { get; init; }
 
@@ -190,6 +189,20 @@ public static class TextRules
     {
         ArgumentNullException.ThrowIfNull(face);
         return face.Band > 0 ? face.Band : FamilySpace.Inset;
+    }
+
+    /// <summary>[S-14949] A face that keeps its line (<see cref="TextFace.Keeps"/>) wraps only where its line would be drawn under this share of the wrapped text's size.</summary>
+    public const double KeepLine = 1 / 1.5;
+
+    /// <summary>
+    /// [S-14948] What <paramref name="face"/>'s band leaves over its text beyond the inset of a strip that tall: it scales with
+    /// the text, so the strip keeps its proportions at every size.
+    /// </summary>
+    public static double Pad(TextFace face)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        var strip = (2 * face.Band) + (face.Type?.Step ?? Step).FontSize;
+        return face.Band > 0 ? Math.Max(0, face.Band - FamilySpace.InsetAt(strip)) : 0;
     }
 
     /// <summary>
@@ -453,42 +466,6 @@ public static class TextRules
     /// </summary>
     public static bool SaysWhy(double width, double height, int lines)
         => width > 0 && height > 0 && WhyLine.Fits(width - (2 * FamilySpace.Inset), height - (2 * FamilySpace.Inset), Lines(lines) * Step.LineHeight);
-
-    /// <summary>
-    /// [S-14931] [S-14934] The width the text takes at its own step in a content room <paramref name="width"/> by
-    /// <paramref name="height"/> (the card's less its inset), led by the glyph or not: the face is scaled as one until its ink
-    /// fills the height or the width stops it, so the line takes the room's width at the scale the height gives it (a room
-    /// shorter than the face's own ink widens it, never past the legibility floor's scale), never more at a scale over one: a
-    /// line that stands whole at its own size or larger is drawn whole, grown until one axis stops it. [S-15720] A one-line
-    /// text (<paramref name="natural"/>: its width at the step) is drawn whole at the scale the width gives it, shrunk as far
-    /// as the legibility floor (its 9 DIP) and cut only past that, at the floor: the reading stays read at every size (a long
-    /// condition cut at the height's scale had read "O." at 240 × 170, [S-15715] retired). A room not laid out yet is unbounded.
-    /// </summary>
-    public static double Room(double width, double height, int lines, bool lead, double natural = double.NaN)
-        => Room(width, height, new TextFace(lines, lead), natural);
-
-    /// <summary>
-    /// [S-14931] [S-14946] [S-14949] <see cref="Room(double, double, int, bool, double)"/> for <paramref name="face"/>: on its own
-    /// type's step and lead where it has one; a face that keeps its size (<see cref="TextFace.Keeps"/>) is never drawn under its
-    /// own size to stand whole, so a text longer than the room is cut at its own size.
-    /// </summary>
-    public static double Room(double width, double height, TextFace face, double natural = double.NaN)
-    {
-        ArgumentNullException.ThrowIfNull(face);
-        if (!(width > 0) || !(height > 0) || !double.IsFinite(width) || !double.IsFinite(height))
-        {
-            return double.PositiveInfinity;
-        }
-
-        var step = face.Type?.Step ?? Step;
-        var lead = LeadRoom(face);
-        var floor = face.Keeps ? 1 : ScaleFloor.Least(step.FontSize);
-        var byHeight = Math.Max(height / Ink(step, face.Lines), floor);
-        var scale = Lines(face.Lines) == 1 && double.IsFinite(natural) && natural > 0
-            ? Math.Max(Math.Min(byHeight, width / (natural + lead)), floor)
-            : Math.Min(byHeight, 1);
-        return Math.Max(0, (width / scale) - lead);
-    }
 
     /// <summary>[S-14931] Somebody else's string as one line: breaks and runs of white space one space, trimmed.</summary>
     public static string Line(string? text)

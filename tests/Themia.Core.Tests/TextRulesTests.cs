@@ -149,56 +149,7 @@ public sealed class TextRulesTests
     public void S14945_a_face_that_steps_steps_on_its_keys_else_enter_opens_its_source(WidgetKey key, bool steps, bool opens, TextPress expected)
         => Assert.Equal(expected, TextRules.Press(key, steps, opens));
 
-    // ---- [S-14931] the line's room ------------------------------------------------------------------------
-
-    [Fact]
-    public void S14931_at_its_own_size_or_larger_the_line_takes_the_room_less_its_lead()
-    {
-        var lead = TextRules.LeadRoom(lead: true);
-
-        Assert.Equal(20 + FamilySpace.GlyphGap, lead);
-        Assert.Equal(216 - lead, TextRules.Room(216, 28, 1, lead: true));
-        Assert.Equal(216 - lead, TextRules.Room(216, 400, 1, lead: true));
-        Assert.Equal(216, TextRules.Room(216, 400, 1, lead: false));
-
-        // A text that stands whole stays whole however tall the room ("Overcast" in 240 x 130).
-        Assert.Equal(80, TextRules.Room(216, 400, 1, lead: false, natural: 80), 6);
-    }
-
-    [Fact]
-    public void S15720_a_one_line_text_shrinks_to_stand_whole_down_to_the_floor_and_is_cut_only_past_it()
-    {
-        var floor = ScaleFloor.Least(TextRules.Step.FontSize);
-
-        // 300 wide stands whole in 216 at 0.72, over the floor: its whole width, whatever the height.
-        Assert.Equal(300, TextRules.Room(216, 80, 1, lead: false, natural: 300), 6);
-        Assert.Equal(300, TextRules.Room(216, 600, 1, lead: false, natural: 300), 6);
-
-        // 1000 would stand whole only under the floor: cut at the floor, the same at every height over it.
-        Assert.Equal(216 / floor, TextRules.Room(216, 80, 1, lead: false, natural: 1000), 6);
-        Assert.Equal(216 / floor, TextRules.Room(216, 600, 1, lead: false, natural: 1000), 6);
-
-        // A kind of more lines wraps first, as before.
-        Assert.Equal(216, TextRules.Room(216, 400, 2, lead: false, natural: 1000));
-    }
-
-    [Fact]
-    public void S14931_a_shorter_room_scales_the_face_down_so_its_line_may_be_as_long_as_the_width_holds_at_that_scale()
-    {
-        var half = TextRules.Ink(1) / 2;
-
-        Assert.Equal(432, TextRules.Room(216, half, 1, lead: false), 6);
-
-        // Never past the legibility floor's scale: 9 of the step's 20.
-        Assert.Equal(216 / ScaleFloor.Least(FamilyType.TitleSize), TextRules.Room(216, 1, 1, lead: false), 6);
-    }
-
-    [Fact]
-    public void S14931_a_room_not_laid_out_is_unbounded()
-    {
-        Assert.Equal(double.PositiveInfinity, TextRules.Room(0, 28, 1, lead: true));
-        Assert.Equal(double.PositiveInfinity, TextRules.Room(216, double.NaN, 1, lead: true));
-    }
+    // ---- [S-14931] somebody else's text ----------------------------------------------------------------------
 
     [Fact]
     public void S14931_somebody_elses_text_is_one_line()
@@ -317,14 +268,11 @@ public sealed class TextRulesTests
     private static readonly TextType Strip = new(FamilyType.BodyStrong, ColourRole.TextSecondary, 16, FamilyType.Caption, ColourRole.TextTertiary);
 
     [Theory]
-    [InlineData(216, 28, 1, true, 90)]
-    [InlineData(216, 28, 1, false, 90)]
-    [InlineData(216, 80, 2, true, double.NaN)]
-    [InlineData(100, 40, 1, true, 400)]
-    public void S14946_a_face_without_a_type_has_its_kinds_room_and_lead(double width, double height, int lines, bool lead, double natural)
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S14946_a_face_without_a_type_has_its_kinds_lead_and_steps(bool lead)
     {
-        var face = new TextFace(lines, lead);
-        Assert.Equal(TextRules.Room(width, height, lines, lead, natural), TextRules.Room(width, height, face, natural));
+        var face = new TextFace(1, lead);
         Assert.Equal(TextRules.LeadRoom(lead), TextRules.LeadRoom(face));
         Assert.Equal(TextRules.StepOf(TextTone.Secondary), TextRules.StepOf(face, TextTone.Secondary));
         Assert.Equal(TextRules.UnderStep, TextRules.UnderStepOf(face));
@@ -339,9 +287,6 @@ public sealed class TextRulesTests
         Assert.Equal(FamilyType.Caption, TextRules.UnderStepOf(face));
         Assert.Equal(16 + FamilySpace.GlyphGap, TextRules.LeadRoom(face));
         Assert.Equal(0, TextRules.LeadRoom(face with { Lead = false }));
-
-        // A short line in a room twice its ink's height on its own step grows to twice: the room is the width at that scale.
-        Assert.Equal((400 / 2.0) - 24, TextRules.Room(400, TextRules.Ink(FamilyType.BodyStrong, 1) * 2, face, 60), 6);
     }
 
     [Fact]
@@ -349,15 +294,10 @@ public sealed class TextRulesTests
         => Assert.Equal(11, TextRules.Over(new TextFace() { Band = 11 }));
 
     [Fact]
-    public void S14949_a_face_that_keeps_its_size_cuts_a_long_line_at_its_own_size()
+    public void S14948_a_band_is_the_strips_and_scales_with_its_text()
     {
-        var face = new TextFace(1, Lead: true) { Type = Strip, Keeps = true };
-        var ink = TextRules.Ink(FamilyType.BodyStrong, 1);
-
-        // Twice as long as the room: cut at its own size (the room less the lead), never shrunk to stand whole.
-        Assert.Equal(216 - 24, TextRules.Room(216, ink, face, 400), 6);
-
-        // The base's own rule shrinks it first (to the legibility floor), so its room is wider than the card's.
-        Assert.True(TextRules.Room(216, ink, face with { Keeps = false }, 400) > 216 - 24);
+        Assert.Equal(0, TextRules.Pad(new TextFace()));
+        var face = new TextFace { Type = Strip, Band = 11 };
+        Assert.Equal(11 - FamilySpace.InsetAt(36), TextRules.Pad(face), 6);
     }
 }

@@ -5,7 +5,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// Debug renders only ([S-1917], [S-14936]): a family's own states (its sample, none, stale, ...), and <c>long</c>: a text
-/// longer than any card holds, so a render shows the line cut with its ellipsis at the card's edge.
+/// longer than most cards hold at the size of the sample's, so a render shows how it wraps and where it is cut; <c>word</c>: one short word.
 /// </summary>
 public abstract partial class TextView : IWidgetPreviewState
 {
@@ -15,7 +15,7 @@ public abstract partial class TextView : IWidgetPreviewState
     /// <summary>Show one of <see cref="OwnPreviewStates"/>.</summary>
     protected virtual Task ShowOwnPreviewStateAsync(string state) => Task.CompletedTask;
 
-    public IReadOnlyList<string> PreviewStates => [.. OwnPreviewStates, "long"];
+    public IReadOnlyList<string> PreviewStates => [.. OwnPreviewStates, "long", "word"];
 
     public async Task ShowPreviewStateAsync(string state)
     {
@@ -28,6 +28,12 @@ public abstract partial class TextView : IWidgetPreviewState
 
             var text = string.Join(' ', Enumerable.Repeat(_shown.Text.Length > 0 ? _shown.Text : "Northern Lights", 6));
             Present(_shown with { Text = text, Available = true });
+            return;
+        }
+
+        if (state == "word")
+        {
+            Present(_shown with { Text = "Focus", Available = true });
             return;
         }
 

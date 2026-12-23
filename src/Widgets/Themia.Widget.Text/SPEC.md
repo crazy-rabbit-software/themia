@@ -11,8 +11,8 @@ Owning files: everything in this folder.
   of is one widget again, [S-6163]; the owner's 21 Nov request for own text stands, the divider went 2026-12-17, [S-10103]).
   Both, the text and the icon, are on the add page under Notes & tools. With one kind left the project is no family (a
   family declares several kinds, [S-6901]): it is `Themia.Widget.Text`, named after its id, so a stored text keeps its id.
-- **[S-10101]** **Text** (`text`): one line of the person's own words on the one text face (`TextView`, [S-14930]), no
-  lead, aligned as any text ([S-6583]); typed in place on its page (Words). With none yet it shows its name, unavailable.
+- **[S-10101]** **Text** (`text`): the person's own words on the one text face (`TextView`, [S-14930]), wrapped to the card and filling it
+  ([S-20760], [S-20761]), no lead, aligned as any text ([S-6583]); typed in place on its page (Words). With none yet it shows its name, unavailable.
 - **[S-16430]** **Own text stands centred until an alignment is chosen** (docs/WIDGET-RULES.md, owner 2026-11-20, of a
   reading that fills one axis: "Centred is fine"; "the leftover on the other axis is shared alike on both sides"): its
   default alignment is Center (`TextElementConfig.DefaultAlign`), so a line the height stops shares the width left over

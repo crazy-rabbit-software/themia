@@ -18,11 +18,10 @@ namespace Themia.App.Widgets;
 /// [S-14930]..[S-14935] The one face of every text widget (owner, 2026-11-21: "for text like the rain in x minutes or the
 /// song name or album name make a shared class in the background that all of those widgets use. similar to how the metric
 /// one works"): the kind's glyph leading its line where the kind has one, and its text on the Title step (a detail's
-/// regular, secondary), one line cut with its ellipsis or wrapping to the kind's lines. One block in the family's inset,
+/// regular, secondary), wrapped to its card and filling it ([S-20761], <see cref="TextForms"/>). One block in the family's inset,
 /// scaled as one (<see cref="ReadingFit"/>, WR-7, WR-14) until its ink fills the card's height or the width stops it, standing
 /// at the card's content alignment across ([S-6583]) and centred on the other axis (owner, 2026-11-19, of the one-line
-/// faces: "Centred is fine"); its line takes the width the box gives it at that scale (<see cref="TextRules.Room"/>), so a
-/// longer text is cut at the card's edge, never drawn past it. The whole text is one item, the card edge to edge, lit under
+/// faces: "Centred is fine"); a text the card holds only under the legibility floor is cut at a word. The whole text is one item, the card edge to edge, lit under
 /// the pointer where it opens something ([S-14935], <see cref="ItemLight"/>); a click, Enter and the card menu's first line
 /// open its kind's source. Without a text the face stays: the kind's words for none, else "--", drawn unavailable
 /// ([S-14932], [S-15713]), and a card with the room says why in one Caption line at its foot ([S-15710]); a text kept
@@ -50,6 +49,17 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     private readonly ReadingFit _fit = new();
     private readonly StackPanel _block = new() { Orientation = Orientation.Horizontal };
     private FontIcon? _lead;
+
+    /// <summary>[S-20762] The block's box, turned a quarter in a column its words are too wide for.</summary>
+    private readonly Turned _turned;
+
+    /// <summary>[S-20761] The form the card holds, and the glyph the least card shows in the text's place.</summary>
+    private TextForm? _form;
+    private FontIcon? _glyph;
+
+    /// <summary>[S-20760] The text and its line under measured off the face, for the width they are set at (never drawn).</summary>
+    private readonly TextBlock _probe = new();
+    private readonly TextBlock _underProbe = new();
 
     /// <summary>[S-14934] The lead's box (the line's height, the glyph gap after it); null while the face has no lead.</summary>
     private Border? _leadBox;
@@ -130,13 +140,13 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         }
 
         _text = Family.Text(step, Role(available: true));
-        _text.TextTrimming = TextTrimming.CharacterEllipsis;
-        _text.TextWrapping = TextRules.Lines(kind.Lines) > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
-        _text.MaxLines = TextRules.Lines(kind.Lines);
+        _text.TextTrimming = TextTrimming.WordEllipsis;
+        _text.TextWrapping = TextWrapping.Wrap;
         _block.Children.Add(_text);
         _fit.Parts.Add(_block);
         _fit.Margin = new Thickness(FamilySpace.Inset);
-        _face.Children.Add(_fit);
+        _turned = new Turned(new Grid { Children = { _fit } });
+        _face.Children.Add(_turned);
 
         // [S-15710] The why's line: at the foot of the inset, as wide as it, cut with its ellipsis; never a target of its own.
         _why.TextWrapping = TextWrapping.NoWrap;
@@ -279,11 +289,6 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         }
 
         _faceParts = face;
-        var lines = TextRules.Lines(face.Lines);
-        _text.TextWrapping = lines > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
-        _text.TextTrimming = lines > 1 ? TextTrimming.WordEllipsis : TextTrimming.CharacterEllipsis;
-        _text.MaxLines = lines;
-
         if (face.Mark is { } glyph)
         {
             _mark ??= Family.Glyph(glyph, TextRules.MarkSize, ColourRole.TextSecondary);
@@ -304,36 +309,109 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         // [S-14947] The lead's own glyph, the config's: at its type's size in a box of the line's height, gone while it has none.
         if (face.Glyph is not null)
         {
-            Lead(face.Glyph, face.Type?.LeadSize ?? step.FontSize, step.LineHeight, face.Lead && face.Glyph.Length > 0);
+            Lead(face.Glyph, face.Type?.LeadSize ?? step.FontSize, step.LineHeight);
         }
 
-        _under.TextWrapping = TextWrapping.NoWrap;
-        _under.TextTrimming = TextTrimming.CharacterEllipsis;
+        _under.TextWrapping = TextWrapping.Wrap;
         _under.MinHeight = under.LineHeight;
         _under.IsHitTestVisible = false;
 
-        // The block's parts top to bottom: the mark, the line (and its lead), the line under; the fit places each at the
-        // alignment and scales them as one.
+        // Its parts are composed for the card's form (Lay).
+        _form = null;
+        Draw();
+    }
+
+    /// <summary>
+    /// [S-20761] The parts <paramref name="form"/> draws, top to bottom: the mark, the line (and its lead), the line under; or the
+    /// glyph alone. The fit places each at the alignment and scales them as one.
+    /// </summary>
+    private void Compose(TextForm form)
+    {
+        if (form == _form)
+        {
+            return;
+        }
+
+        _form = form;
+        _turned.On = form.Turned;
+        if (_leadBox is not null)
+        {
+            _leadBox.Visibility = form.Lead ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         _fit.Parts.Clear();
-        if (face.Mark is not null && _mark is not null)
+        if (form.Shape == TextShape.Glyph)
+        {
+            _glyph ??= Family.Glyph(_kind.Glyph, TextRules.StepOf(_faceParts, _kind.Tone).FontSize, ColourRole.TextSecondary);
+            _glyph.Glyph = _faceParts is { Lead: true, Glyph.Length: > 0 } ? _faceParts.Glyph : _kind.Glyph;
+            _fit.Parts.Add(_glyph);
+            return;
+        }
+
+        if (form.Mark && _mark is not null)
         {
             _fit.Parts.Add(_mark);
         }
 
         _fit.Parts.Add(_block);
-        if (face.Under)
+        if (form.Under)
         {
             _fit.Parts.Add(_under);
         }
+    }
 
-        Draw();
+    /// <summary>[S-20761] The face's text and parts, measured as they are drawn.</summary>
+    private TextMeasure Measured()
+    {
+        var step = TextRules.StepOf(_faceParts, _kind.Tone);
+        var underStep = TextRules.UnderStepOf(_faceParts);
+        Family.Step(_probe, step);
+        Family.Step(_underProbe, underStep);
+        var text = _text.Text;
+        var under = _under.Text;
+        var lead = TextRules.LeadRoom(_faceParts);
+        var word = _faceParts.Under && under.Length > 0 ? Wrapped.Longest(_underProbe, under) : 0;
+        var underInk = Ink.Of(_underProbe).Ink;
+        var least = Wrapped.Longest(_probe, text);
+        var whole = Wrapped.Measure(_probe, text, double.PositiveInfinity).Width;
+        var ink = Ink.Of(_probe).Ink;
+        var memo = new Dictionary<double, Windows.Foundation.Size>();
+        return new TextMeasure(step, _faceParts.Under ? underStep.FontSize : 0, _faceParts.Mark is not null, least, Math.Max(least, whole), (form, set) =>
+        {
+            if (!memo.TryGetValue(set, out var lines))
+            {
+                lines = Wrapped.Measure(_probe, text, set);
+                memo[set] = lines;
+            }
+
+            var (width, height) = ((form.Lead ? lead : 0) + lines.Width, lines.Height - ink.Over);
+            if (form.Mark)
+            {
+                height += ink.Over + TextRules.MarkSize + TextRules.MarkGap;
+            }
+
+            if (!form.Under)
+            {
+                return (width, height - ink.Under);
+            }
+
+            var line = Wrapped.Measure(_underProbe, under, Math.Max(word, (form.Lead ? lead : 0) + set));
+            return (Math.Max(width, line.Width), height + Math.Max(underStep.LineHeight, line.Height) - underInk.Under);
+        })
+        {
+            Lead = lead,
+            Glyph = _faceParts.Mark is not null ? TextRules.MarkSize : lead > 0 ? _lead?.FontSize ?? 0 : 0,
+            Held = _faceParts.Set,
+            Hold = _faceParts.Keeps ? TextRules.KeepLine : TextForms.Hold,
+            Pad = TextRules.Pad(_faceParts),
+        };
     }
 
     /// <summary>
     /// [S-14947] The lead <paramref name="glyph"/> at <paramref name="size"/> in a box <paramref name="line"/> tall, made the
     /// first time: centred in it by the box's padding, so the ink walk (<see cref="Ink"/>) reads where the glyph's ink stands.
     /// </summary>
-    private void Lead(string glyph, double size, double line, bool shown)
+    private void Lead(string glyph, double size, double line)
     {
         if (_lead is null || _leadBox is null)
         {
@@ -355,7 +433,6 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         _leadBox.Height = line;
         var around = Math.Max(0, (line - size) / 2);
         _leadBox.Padding = new Thickness(0, around, 0, around);
-        _leadBox.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>The card's surface is known: a family that presses or reads the machine asks it whether this is a preview.</summary>
@@ -461,9 +538,6 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         var height = _area.IsMeasured ? _area.Height - ListEdge.Margin.Top : 0;
         var end = FamilySpace.Inset + _statusRoom;
 
-        // [S-14948] The room over and under the block: the face's band, else the inset.
-        var over = TextRules.Over(_faceParts);
-
         // [S-15710] The why's line takes its band at the foot; the face fills what is over it. [S-15716] A card too short for
         // it there says it beside the face, at the end, where the width holds it.
         var why = _whyText is not null && _area.IsMeasured && TextRules.SaysWhy(_area.Width, height, _faceParts.Lines);
@@ -498,28 +572,27 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         _why.TextAlignment = beside is not null ? TextAlignment.Left : Aligned.Text(_align);
         var whyEnd = end;
         end += beside is { } taken ? taken + FamilySpace.ColumnGap : 0;
-        _fit.Align = _align;
         _text.TextAlignment = Aligned.Text(_align);
         _under.TextAlignment = Aligned.Text(_align);
 
-        // [S-14938] A face set at its width draws the same lines at every card size (WR-18), scaled as one by the fit.
-        var room = _faceParts.Set > 0
-            ? _faceParts.Set
-            : _area.IsMeasured
-            ? TextRules.Room(_area.Width - FamilySpace.Inset - end, height - (2 * over) - band, _faceParts, Natural())
-            : double.PositiveInfinity;
-        var underRoom = room + TextRules.LeadRoom(_faceParts);
-        if (_faceParts.Under && !_under.MaxWidth.Equals(underRoom))
+        // [S-20761] The form the room over the why and before the status mark holds: its lines' width, its scale, its insets.
+        var side = end - FamilySpace.Inset;
+        var plan = _area.IsMeasured
+            ? TextForms.Fit(Measured(), Math.Max(1, _area.Width - side), Math.Max(1, height - band))
+            : new TextPlan(new TextForm(TextShape.Upright, _faceParts.Mark is not null, _faceParts.Under, _faceParts.Lead), _faceParts.Set > 0 ? _faceParts.Set : double.PositiveInfinity, 1, 0, FamilySpace.Inset, TextRules.Over(_faceParts));
+        Compose(plan.Form);
+        _fit.Align = plan.Form.Shape == TextShape.Glyph ? ContentAlign.Center : _align;
+        _text.MaxLines = plan.Lines;
+        _text.MaxWidth = plan.Set > 0 ? plan.Set : 1;
+        if (plan.Form.Under)
         {
-            _under.MaxWidth = underRoom;
+            _under.MaxWidth = Math.Max(Wrapped.Longest(_underProbe, _under.Text), plan.Set + (plan.Form.Lead ? TextRules.LeadRoom(_faceParts) : 0));
         }
 
         // [S-15713] "--" is drawn at the scale the line it stands for has in the room, never blown up by its thin ink.
-        _fit.Most = _dashes && _area.IsMeasured ? TextRules.DashScale(height - (2 * FamilySpace.Inset) - band, _faceParts.Lines) : double.PositiveInfinity;
-        if (!_text.MaxWidth.Equals(room))
-        {
-            _text.MaxWidth = room;
-        }
+        _fit.Most = plan.Form.Cuts ? plan.Scale
+            : _dashes && _area.IsMeasured ? TextRules.DashScale(height - (2 * FamilySpace.InsetAt(height)) - band, _faceParts.Lines)
+            : double.PositiveInfinity;
 
         // [S-16445] With its why at the foot the face stands on the why's line, the two one block centred in the card (WR-7:
         // the reading and its line stay together; WR-1: the height left shared alike over and under, never between them: a
@@ -533,31 +606,10 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         }
 
         _fit.Foot = why;
-        _fit.Margin = new Thickness(FamilySpace.Inset, over, end, over + band + spare);
+        _fit.Margin = plan.Form.Turned
+            ? new Thickness(plan.Along + _statusRoom, plan.Across, plan.Along + band, plan.Across + beside.GetValueOrDefault())
+            : new Thickness(plan.Along, plan.Across, plan.Along + side, plan.Across + band + spare);
         _why.Margin = beside is not null ? new Thickness(0, 0, whyEnd, 0) : new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, FamilySpace.Inset + spare);
-    }
-
-    /// <summary>
-    /// [S-15715] The text's own width at its step, uncut; [S-14937] with a line under and no set width, the line under's too
-    /// (less the lead's room it stands under), so the block grows only as far as its wider line lets it.
-    /// </summary>
-    private double Natural()
-    {
-        var max = _text.MaxWidth;
-        _text.MaxWidth = double.PositiveInfinity;
-        _text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        var natural = _text.DesiredSize.Width;
-        _text.MaxWidth = max;
-        if (_faceParts.Under && _faceParts.Set <= 0 && _under.Text.Length > 0)
-        {
-            var underMax = _under.MaxWidth;
-            _under.MaxWidth = double.PositiveInfinity;
-            _under.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-            natural = Math.Max(natural, _under.DesiredSize.Width - TextRules.LeadRoom(_faceParts));
-            _under.MaxWidth = underMax;
-        }
-
-        return natural;
     }
 
     /// <summary>
