@@ -47,12 +47,24 @@ internal static class TextField
             Width = P.ControlWide,
             MinHeight = P.Control,
             PlaceholderText = edit.Placeholder,
-            VerticalContentAlignment = VerticalAlignment.Center,
+            VerticalContentAlignment = edit.Lines ? VerticalAlignment.Top : VerticalAlignment.Center,
+            TextWrapping = edit.Lines ? TextWrapping.Wrap : TextWrapping.NoWrap,
             IsEnabled = !row.Disabled,
             InputScope = edit.Numeric ? new InputScope { Names = { new InputScopeName(InputScopeNameValue.Number) } } : null,
             Tag = row.Key + "#box",
         };
         AutomationProperties.SetName(box, row.Text);
+        if (edit.Lines)
+        {
+            // [S-21288] Set after the box takes returns: before, it would keep the text's first line alone.
+            box.AcceptsReturn = true;
+            box.Text = edit.Initial;
+            box.MinHeight = 2 * P.Control;
+            box.MaxHeight = 5 * P.Control;
+            box.Margin = new Thickness(0, Themia.Sdk.Kit.FamilySpace.S2, 0, Themia.Sdk.Kit.FamilySpace.S2);
+            ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Auto);
+        }
+
         if (edit.Live is { } live)
         {
             box.TextChanged += (_, _) => Do(() => live(box.Text));
@@ -61,7 +73,8 @@ internal static class TextField
 
         void Keep()
         {
-            var typed = box.Text.Trim();
+            // A box of several lines breaks them with carriage returns; what is kept breaks them with line feeds.
+            var typed = (edit.Lines ? box.Text.ReplaceLineEndings("\n") : box.Text).Trim();
             if (typed == edit.Initial)
             {
                 return;
@@ -82,7 +95,7 @@ internal static class TextField
         {
             switch (e.Key)
             {
-                case VirtualKey.Enter:
+                case VirtualKey.Enter when !edit.Lines:
                     Keep();
                     e.Handled = true;
                     break;

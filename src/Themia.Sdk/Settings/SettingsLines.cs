@@ -312,6 +312,9 @@ public sealed record SettingsAsk(string Key, string Text, string? Glyph, string 
 
     /// <summary>What the line says at its end (a nickname).</summary>
     public string? Value { get; init; }
+
+    /// <summary>[S-21288] A text of several lines: Enter starts the next one, and leaving the box keeps it, its breaks as line feeds.</summary>
+    public bool Lines { get; init; }
 }
 
 /// <summary>
