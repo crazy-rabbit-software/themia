@@ -175,13 +175,5 @@ public static class StockHolding
         return money.Currency.Length == 0 ? number : $"{number} {money.Currency}";
     }
 
-    /// <summary>A move, always signed, to the cent, without the code (the worth beside it names it): "+82.95".</summary>
-    public static string SignedSum(Locale locale, Money money)
-    {
-        var cents = Round(money.Value);
-        var number = LocaleFormat.Number(locale, Math.Abs(cents), MoneyDecimals);
-        return cents == 0 ? number : (cents > 0 ? "+" : "-") + number;
-    }
-
     private static double Round(double value) => Math.Round(value, MoneyDecimals, MidpointRounding.AwayFromZero);
 }

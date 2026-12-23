@@ -1,6 +1,7 @@
 using Themia.App.Services.Web;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Samples;
 
 namespace Themia.App.Widgets;
@@ -8,8 +9,7 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// [S-11850] [S-1917] [S-2056] The widget's sample, of the subject its card shows: a stock the SDK's sample quote
 /// (<see cref="SampleQuote"/>, rising, at MSFT), a rate the sample table (<see cref="SampleRates"/>, at CHF/EUR), so the item and
-/// its graph draw without a symbol, the network or the sync service. [S-11602] The card's own config (its style, its holding):
-/// the sample never adds an item the box was not sized for. Nothing is fetched or saved. The quote's bars are the last session
+/// the graph draw without a symbol, the network or the sync service. [S-11602] The card's own config (its holding, its graph's type). Nothing is fetched or saved. The quote's bars are the last session
 /// before the sample moment, a seeded walk; the table's latest day is the working day before the sample day ([S-2050]).
 /// </summary>
 internal sealed partial class StockView : IWidgetSample
@@ -29,7 +29,7 @@ internal sealed partial class StockView : IWidgetSample
     }
 
     /// <summary>
-    /// [S-2448] [S-11602] The card's own config (its style, its items, its holding) with the sample symbol; the sample quote
+    /// [S-2448] [S-11602] The card's own config (its holding, its graph's type) with the sample symbol; the sample quote
     /// that goes with it, rising or falling.
     /// </summary>
     private Fetched<TickerQuote> SampleConfig(bool rising)
@@ -37,8 +37,20 @@ internal sealed partial class StockView : IWidgetSample
         var sample = (StockConfig)_config.Clone();
         sample.Symbol = "MSFT";
         _config = sample;
-        return SampleQuote.Quote(rising);
+
+        // Each bar opens where the last one closed, so the sample has candles too.
+        var quote = SampleQuote.Quote(rising);
+        var bars = quote.Value!.Bars;
+        return quote with
+        {
+            Value = quote.Value with
+            {
+                Bars = [.. bars.Select((b, i) => b with { Ohlc = Periods(bars[Math.Max(0, i - 1)].Close, b.Close) })],
+            },
+        };
     }
+
+    private static Candle Periods(double open, double close) => new(open, Math.Max(open, close), Math.Min(open, close), close);
 
     /// <summary>The card's own config with the sample pair ([S-2448]), and <paramref name="table"/> held as its answer.</summary>
     private void HoldRates(Fetched<RateTable> table)

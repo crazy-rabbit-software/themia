@@ -49,7 +49,7 @@ public sealed class StockRateMenuTests
             lines.Lines.Where(l => l.Search is not null).Select(l => l.Text));
         Assert.True(lines.Lines[^1].Note);
 
-        // [S-18686] Its item base is a choice of its Style picker, never a line of its own.
+        // [S-17702] One arrangement: no style and no item base to choose.
         Assert.DoesNotContain(lines.Lines, l => l.Shares == SharedSettings.ItemBase.Key);
     }
 

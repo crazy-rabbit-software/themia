@@ -1252,13 +1252,13 @@ module author's guide is docs/WIDGET-KIT.md 16.
   `Family.Data(hex)`, as a 2 px bar, a dot or a series only.
 - **[S-6706]** The accent is only for **on or selected** (a toggle that is on, today's circle, a
   checked box), the **one main action** (Set up, Join, Start, Play) and **charts and meters**, never
-  for text on the card. **No success green** but on a price's graph (Gain, [S-20691]): a healthy
-  reading is the accent, a rising price's change secondary text. A **count badge is neutral**: Caption in the primary role on the subtle fill.
+  for text on the card. **No success green** but on a price's graph and its change (Gain, [S-20691]): a healthy
+  reading is the accent. A **count badge is neutral**: Caption in the primary role on the subtle fill.
   `UnavailableLook` stays: a part missing on this PC is drawn in the disabled role ([S-1940]).
-- **[S-20691]** **Gain** (`ColourRole.Gain`, the theme's `SystemFillColorSuccess`) is the colour of a price's graph while the
-  price is up (WR-168, owner, 2026-12-23: "stock chart should change the graph color depending on win or loss"), opposite
-  Critical while it is down. Only a price's graph takes it (the stock's, [S-20690]): never text, a meter, a status or a
-  healthy reading ([S-6706]). (Test `FamilyTokensTests.S20691_`.)
+- **[S-20691]** **Gain** (`ColourRole.Gain`, the theme's `SystemFillColorSuccess`) is the colour of a price's graph, and of the change
+  written beside it, while the price is up (WR-168, owner, 2026-12-23: "stock chart should change the graph color depending on win or loss"), opposite
+  Critical while it is down. Only a price's graph and change take it (the stock's, [S-20690], Stock SPEC [S-21103]): never
+  any other text, a meter, a status or a healthy reading ([S-6706]). (Test `FamilyTokensTests.S20691_`.)
 - **[S-20692]** **A price's candles rise in Gain** (`ChartModel.Rise`, `ItemGraph.Rise`): the kind states the role of a rising
   candle, so its candles have the two colours of its line, area and bars; unstated it is the accent, every other graph's. A
   falling candle is Critical always. (Test `ItemGraphTests.S20692_`; the stock's, [S-20693].)
@@ -1527,7 +1527,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   it maps the pointer to its moment (the kind's own rule), sets `HoveredInstant` with the kind's subject, and hands the
   moment shown (this chart's own while the pointer is on it, else the one followed) to the kind's mark; a moment another
   widget points at reaches the kind too (a reading standing at it, [S-11912]). The meters' histories (`MeterView`: the
-  cores' graphs) and the Stocks widget's item graphs use it (its item reads the point under the pointer, [S-17707];
+  cores' graphs) and the Stocks widget's item graphs use it (its graph reads the point under the pointer, [S-17707];
   until 2026-12-08 the price charts' panel `PriceChart`), the sample under the pointer by one rule (`LinkInstants.IndexAt`: the nearest of the samples spread evenly across it).
 - **[S-6745]** **The shell's measurements** (`ShellMetrics`, `Themia.Sdk/Kit/Family/ShellTokens.cs`): the
   app's own chrome is drawn from the family's tokens like a widget, its own spacings on the scale; what
@@ -9090,7 +9090,7 @@ Declared in data:
 A moment in time (`HoveredInstant`, `InstantLink(at, subject)`, a hover):
 
 - **[S-11910]** Every history chart publishes the moment under the pointer, with what it is of (one path, `ChartMoments`, [S-6756]):
-  the Stocks widget in a graph style (the bar under the pointer of a stock, the day of a rate at its noon, [S-17707]; until
+  the Stocks widget (the bar under the pointer of a stock, the day of a rate at its noon, [S-17707]; until
   2026-12-08 the `stockHistory` and `exchangeHistory` charts). The system histories are their metrics' graphs
   now ([S-14713]), one item that lights and opens as a whole ([S-14705]), no moment of their own.
 - **[S-11911]** Every history chart draws a hairline (`FamilyShape.Hairline`, the secondary text role) at
@@ -9983,7 +9983,7 @@ own tags in their `SPEC.md`).
   origin per session shared by every row and widget, a missing icon retried after 6 h; decoded at
   2× the 16px drawn size. A globe stands in until it arrives or when there is none.
 - [S-1302], [S-1303], [S-1305], [S-1306]: moved with the Rss widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Rss/`).
-- [S-1307], [S-1308], [S-1310], [S-1311], [S-2770], [S-6165], [S-6166], [S-2776], [S-2777]: moved with the Stocks widget into its module's `SPEC.md`, now the price's (`src/Widgets/Themia.Widget.Stock/`; its chart its graph styles, [S-17702]).
+- [S-1307], [S-1308], [S-1310], [S-1311], [S-2770], [S-6165], [S-6166], [S-2776], [S-2777]: moved with the Stocks widget into its module's `SPEC.md`, now the price's (`src/Widgets/Themia.Widget.Stock/`; its chart its graph, [S-21121]).
 - **[S-1309]** Times on the chart are the exchange's (classic S-36): Yahoo's `gmtoffset` and
   `timezone` ("EDT") — not an IANA lookup, which needs ICU the app does not ship — "09:30" for 1 day,
   "Tue 15:00" for 5 days, "Mar 4" beyond, with the year from 2 years; local time when the reply has
@@ -10503,7 +10503,7 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   (`ControlCornerRadius`) for controls and row highlights; text `TextFillColorPrimary/Secondary/
   Tertiary`; accent `AccentFillColorDefault` (Light2 dark / Dark1 light); status
   `SystemFillColorSuccess/Caution/Critical` (#6CCB5F/#FCE100/#FF99A4 dark, #0F7B0F/#9D5D00/#C42B1C
-  light); no widget paints a success green but a rising price's graph and its rising candles ([S-6706], [S-20691]: a falling price is Critical, [S-1310]). Type ramp
+  light); no widget paints a success green but a rising price's graph and its rising candles ([S-6706], [S-20691]: a price's change in the same two colours, [S-1310]). Type ramp
   and 16px inset as the Windows widget guidance (Caption 12/16 … Title 28/36, 16px margins). The
   references: [Color](https://learn.microsoft.com/windows/apps/design/style/color),
   [Geometry](https://learn.microsoft.com/windows/apps/design/signature-experiences/geometry),
@@ -17657,10 +17657,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
   plot under the ring would change the gauge's sizing. Its strength is one rule (`GaugeForms.Behind`). Tests `GaugeGraphBehindTests.S18910_`, `GaugeFormsTests.S18910_`,
   `ReadingGraphStylesTests.S18910_`.
 - **[S-17720]** **A graph's type** (owner, 2026-12-08: "there should also be different graph types for the graph versions of
-  the base widget. like bar graph, candlestick, filled area and the line one."): every graphed item (the readings, the
-  Stocks widget) draws its graph as the filled **Area** (the default, the graph until now), the **Line** alone, **Bars** (a
-  column per slot) or **Candles** (`ItemGraph.Type`, one of `ChartLooks.Graphs`, on the one chart, [S-6750]). A stock's
-  candles are its periods' real open, high, low and close (`ItemGraph.Ohlc`); a reading's and a rate's are made of their
+  the base widget. like bar graph, candlestick, filled area and the line one."): every graphed item (the readings) draws its graph as the filled **Area** (the default, the graph until now), the **Line** alone, **Bars** (a
+  column per slot) or **Candles** (`ItemGraph.Type`, one of `ChartLooks.Graphs`, on the one chart, [S-6750]). A price's
+  candles are its periods' real open, high, low and close (the Stocks widget's Line or Candles, Stock SPEC [S-17702]); a reading's are made of its
   values (`ChartPlot.Bucket`). The type is the shared chart setting `chartType` ([S-6752], [S-11750]), stored `chart`, a
   line under the Style picker while the style draws the graph (`GraphedReadingConfig.DrawsGraph`, `MeterMenuLines.Graph`;
   the config offers it only then, `IOffersShared`); no Detailed (an item's graph writes nothing on itself). It changes no
@@ -17971,9 +17970,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   settings. it should be called the same way it is called everywhere else"; the session lead's call on WR-60): the line reads
   the Style picker's own word (`Str.Styles_Label`; the `items.base` label is gone), its options keep theirs (Row, Thin row,
   Tile). A page never holds two lines called Style: a kind with a Style picker folds its base into that picker instead of
-  adding the line. The stock does (its five choices Row, Thin row, Tile, Graph behind, Graph below over its stored `style`
-  and `itemBase`, Stock SPEC [S-17702]; `IItemBase.OffersBase` false, so the page of several never adds the shared line
-  for it either). Tests `OneStyleLineTests.S18686_` (every kind in every style), `StockTests.S17702_its_one_style_picker…`.
+  adding the line (`IItemBase.OffersBase` false, so the page of several never adds the shared line for it either). Tests
+  `OneStyleLineTests.S18686_` (every kind in every style).
 - **[S-19405]** **A reading may lead its figure with an arrow.** The value block's reading has one optional part more, the
   trend arrow (`ItemEnd.Arrow`: up, down or flat, the 16 glyph in the secondary role before the figure on its line, its gap
   after it); an empty arrow keeps its room blank so the figure never moves when one arrives (WR-15), none takes no room. A
@@ -18550,7 +18548,7 @@ Rain next hour (`RainNextHour`, 129):
 
 Exchange rates (`ExchangeRates`, 130):
 
-- [S-5140], [S-5143], [S-5144], [S-5146], [S-5147], [S-5148], [S-6167], [S-6168]: moved with the Exchange rates widget into its module's `SPEC.md`, now the Stocks widget's showing an exchange rate (`src/Widgets/Themia.Widget.Stock/`, [S-17700]; its 90 days its graph styles).
+- [S-5140], [S-5143], [S-5144], [S-5146], [S-5147], [S-5148], [S-6167], [S-6168]: moved with the Exchange rates widget into its module's `SPEC.md`, now the Stocks widget's showing an exchange rate (`src/Widgets/Themia.Widget.Stock/`, [S-17700]; its 90 days its graph).
 - **[S-5141]** One document for every pair: `eurofxref-hist-90d.xml` (about 70 KB, the last 90 days,
   newest first; the daily file is the same shape). `EcbWire.Parse`: XML with DTDs prohibited and no
   resolver, at most 320 KB; no dated `Cube` is rejected; a bad date, a rate that is not a positive

@@ -1,8 +1,6 @@
 {
   "online.rates.desc": "نرخ‌های مرجع بانک مرکزی اروپا",
-  "online.rates.fix": "ECB، {date}",
   "online.rates.fixTooltip": "نرخ‌های مرجع {date} از بانک مرکزی اروپا",
-  "online.rates.perBase": "به ازای {code}",
   "widget.stocks.label": "سهام",
   "widgetsA.catalog.stocks.description": "نمادها و رمزارزها، با نمودار کوچک",
   "widgetsC.stocks.holding.amount": "{amount} در اختیار",

@@ -1,0 +1,279 @@
+using Themia.Core.Localization;
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Xunit;
+
+namespace Themia.Widget.Stock.Tests;
+
+/// <summary>[S-21120]..[S-21124] The one arrangement of the card, walked over every size.</summary>
+public sealed class StockFormsTests
+{
+    /// <summary>A little wider than Segoe UI writes: what fits by this fits there.</summary>
+    private static double Measure(string text, TypeStep step) => text.Length * step.FontSize * 0.56;
+
+    private static StockFacts Stock(double? shares = 10, string stale = "", string name = "MSFT", ChartType chart = ChartType.Line, int hours = 19)
+    {
+        var start = new DateTimeOffset(2026, 12, 21, 14, 30, 0, TimeSpan.Zero);
+        double[] walk = [412.4, 413, 412.2, 410.5, 411.8, 414, 416.6, 415.2, 417, 419.4, 421.3, 420.1, 418.62];
+        List<QuoteBar> bars =
+        [
+            new(start.ToUnixTimeSeconds(), walk[0]),
+            .. walk.Skip(1).Select((v, i) => new QuoteBar(start.AddMinutes(30 * i).ToUnixTimeSeconds(), v) { Ohlc = new Candle(walk[i], Math.Max(walk[i], v) + 0.4, Math.Min(walk[i], v) - 0.4, v) }),
+        ];
+        var sessions = new TradingSessions(null, new SessionWindow(start.ToUnixTimeSeconds(), start.AddHours(6.5).ToUnixTimeSeconds()), null);
+        var config = new StockConfig { Symbol = "MSFT", SharesOwned = shares, Chart = chart };
+        return StockFactRules.Stock(Locale.En, config, name, new TickerQuote("MSFT", "Microsoft", 418.62, 1.51, "USD", 2, bars, sessions), start.AddHours(hours), TimeZoneInfo.Utc, stale);
+    }
+
+    private static StockFacts Rate()
+    {
+        var table = SampleRates();
+        return StockFactRules.Rate(Locale.En, ExchangeRules.Cross(table, "CHF", "EUR")!, table);
+    }
+
+    private static RateTable SampleRates() => Themia.Sdk.Samples.SampleRates.Table().Value!;
+
+    public static TheoryData<string> Cases => ["stock", "price", "stale", "coin", "candles", "rate", "none"];
+
+    private static StockFacts Facts(string of) => of switch
+    {
+        "price" => Stock(shares: null),
+        "stale" => Stock(stale: "38 min ago"),
+        "coin" => Stock(shares: 0.25, name: "Wrapped staked Ethereum"),
+        "candles" => Stock(chart: ChartType.Candles),
+        "rate" => Rate(),
+        "none" => StockFactRules.Nothing("MSFT", "MSFT", "MSFT", "Microsoft", "No network"),
+        _ => Stock(),
+    };
+
+    /// <summary>The body of a card of a size, as the view hands it on.</summary>
+    private static StockPlan Plan(StockFacts facts, double width, double height, bool hidden = false, bool bare = false)
+    {
+        var bar = width >= StockForms.Least.Width && height >= StockForms.Least.Height + CardForms.Row && !hidden;
+        return StockForms.Plan(facts, new StockBox(width, bar ? height - CardForms.Row : height, bar || hidden, bare), Measure);
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void S21120_at_every_size_every_part_stands_whole_inside_the_card_and_none_over_another(string of)
+    {
+        var facts = Facts(of);
+        foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true) })
+        {
+            for (var w = 20; w <= 800; w += 10)
+            {
+                for (var h = 20; h <= 800; h += 10)
+                {
+                    var plan = Plan(facts, w, h, hidden, bare);
+                    var bar = !hidden && w >= 180 && h >= 130 ? 30 : 0;
+                    var at = $"{of} {w}x{h} hidden={hidden} bare={bare} {plan.Form}";
+                    List<(string Name, GraphBox Box)> parts = [.. plan.Lines.Select(l => (l.Text, l.Box))];
+                    if (plan.Stale is { } glyph)
+                    {
+                        parts.Add(("stale", glyph));
+                    }
+
+                    parts.AddRange(plan.Rows.Select(r => ("rows", r.Box)));
+                    if (plan.Trend is { } trend)
+                    {
+                        parts.Add(("graph", trend.Box));
+                        Assert.All(trend.Labels, l => Inside(l.Box, trend.Box.Width, trend.Box.Height, $"{at} {l.Text}"));
+                        Apart([.. trend.Labels.Select(l => (l.Text, l.Box))], at);
+                    }
+
+                    Assert.NotEmpty(plan.Lines);
+                    Assert.All(parts, p => Inside(p.Box, w, h - bar, $"{at} {p.Name}"));
+                    Apart(parts, at);
+                }
+            }
+        }
+    }
+
+    private static void Inside(GraphBox box, double width, double height, string what)
+    {
+        Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width && box.Y + box.Height <= height, $"{what} outside: {box}");
+        Assert.True(new[] { box.X, box.Y, box.Width, box.Height }.All(double.IsInteger), $"{what} on no whole DIP: {box}");
+    }
+
+    private static void Apart(List<(string Name, GraphBox Box)> parts, string at)
+    {
+        for (var i = 0; i < parts.Count; i++)
+        {
+            for (var j = i + 1; j < parts.Count; j++)
+            {
+                var (a, b) = (parts[i].Box, parts[j].Box);
+                Assert.False(a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height, $"{at}: {parts[i].Name} over {parts[j].Name}");
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void S21120_a_larger_card_never_says_less_nor_smaller(string of)
+    {
+        var facts = Facts(of);
+        var less = new List<string>();
+        foreach (var hidden in new[] { false, true })
+        {
+            for (var w = 20; w <= 800; w += 10)
+            {
+                for (var h = 20; h <= 800; h += 10)
+                {
+                    var small = Said(facts, Plan(facts, w, h, hidden));
+                    foreach (var (x, y) in new[] { (w + 10, h), (w, h + 10) })
+                    {
+                        var large = Said(facts, Plan(facts, x, y, hidden));
+                        if (small.Any(p => large.GetValueOrDefault(p.Key) < p.Value))
+                        {
+                            less.Add($"{w}x{h} [{Written(small)}] to {x}x{y} [{Written(large)}] hidden={hidden}");
+                        }
+                    }
+                }
+            }
+        }
+
+        static string Written(Dictionary<string, double> said) => string.Join(" ", said.Where(p => p.Value > 0).Select(p => $"{p.Key}={p.Value}"));
+        Assert.True(less.Count == 0, $"{of}: {less.Count} say less: {string.Join("; ", less.Take(24))}");
+    }
+
+    /// <summary>
+    /// What a plan says and how much of it: the subject (the title bar's, or hidden with it by the user), the figure and its type, the
+    /// change with its money and its span, the sentence in its place, the price beside a worth, the graph by its details, the facts by their number.
+    /// </summary>
+    private static Dictionary<string, double> Said(StockFacts facts, StockPlan plan)
+    {
+        var words = plan.Lines.SelectMany(l => l.Words).ToList();
+        bool Has(params string[] texts) => words.Any(p => texts.Any(t => t.Length > 0 && p.Text.Contains(t, StringComparison.Ordinal)));
+        double On(bool said) => said ? 1 : 0;
+        var c = facts.Change;
+        var figure = words.Where(p => p.Text == facts.Figure || p.Text == facts.Short).ToList();
+        return new Dictionary<string, double>
+        {
+            ["name"] = On(plan.Form == StockForm.Panel || words.Any(p => p.Text.Length > 0 && (facts.Title.StartsWith(p.Text, StringComparison.Ordinal) || facts.Heading.StartsWith(p.Text, StringComparison.Ordinal)))),
+            ["figure"] = On(figure.Count > 0),
+            ["exact"] = figure.Where(p => p.Text == facts.Figure).Select(p => p.Step.FontSize).DefaultIfEmpty(0).Max(),
+            ["change"] = On(c.Percent.Length > 0 && Has(c.Percent, facts.Tight, facts.Tiny)),
+            ["money"] = On(Has(c.Money)),
+            ["span"] = On(c.Percent.Length > 0 && Has(" " + c.Span, " " + c.Brief)),
+            ["instead"] = On(Has(c.Instead, c.InsteadBrief)),
+            ["detail"] = On(Has(facts.Detail)),
+            ["company"] = On(plan.Form == StockForm.Panel || Has(facts.Name)),
+            ["graph"] = On(plan.Trend is not null),
+            ["old"] = On(plan.Stale is not null || plan.Form == StockForm.Panel),
+            ["marks"] = plan.Trend?.Dots.Count ?? 0,
+            ["base"] = On(plan.Trend?.Base is not null),
+
+            // What the change counts from is a fact only while the graph has no place for its words: not one more.
+            ["facts"] = plan.Rows.Sum(r => r.Facts.Count(f => f.Name != facts.History.BaseFact?.Name)),
+        };
+    }
+
+    [Fact]
+    public void S21120_the_forms_go_by_the_box_alone()
+    {
+        StockForm Of(double w, double h) => Plan(Stock(), w, h).Form;
+        Assert.Equal(
+            [StockForm.Figure, StockForm.Strip, StockForm.Narrow, StockForm.Row, StockForm.Compact, StockForm.Panel],
+            [Of(40, 40), Of(300, 30), Of(60, 60), Of(300, 60), Of(160, 160), Of(300, 130)]);
+
+        // A new card: the headline large, the change with all it has, the graph to the foot.
+        var natural = Plan(Stock(), 300, 130);
+        Assert.Equal("4,186.20 USD", natural.Lines[0].Text);
+        Assert.Contains(natural.Lines, l => l.Text.StartsWith("+62.27 · +1.51%", StringComparison.Ordinal));
+        Assert.Equal((0, 300, 100), (natural.Trend!.Box.X, natural.Trend.Box.Width, natural.Trend.Box.Y + natural.Trend.Box.Height));
+    }
+
+    [Fact]
+    public void S21120_with_the_title_bar_hidden_the_body_repeats_no_name()
+    {
+        foreach (var (w, h) in new[] { (300, 130), (300, 300), (640, 300), (640, 200) })
+        {
+            foreach (var hidden in new[] { false, true })
+            {
+                Assert.DoesNotContain(Plan(Stock(), w, h, hidden).Lines, l => l.Text == "MSFT");
+            }
+        }
+    }
+
+    [Fact]
+    public void S21121_the_graph_adds_its_marks_then_what_the_change_counts_from_and_the_times()
+    {
+        var low = Plan(Stock(), 300, 180).Trend!;
+        Assert.Equal((0, null, 0), (low.Dots.Count, low.Base, low.Labels.Count));
+        var middle = Plan(Stock(), 300, 200).Trend!;
+        Assert.Equal((2, null, 2), (middle.Dots.Count, middle.Base, middle.Labels.Count));
+        var tall = Plan(Stock(), 400, 300).Trend!;
+        Assert.Equal(2, tall.Dots.Count);
+        Assert.NotNull(tall.Base);
+        Assert.Contains(tall.Labels, l => l.Text.StartsWith("High 421.30 at ", StringComparison.Ordinal));
+        Assert.Equal(ColourRole.Gain, tall.Role);
+
+        // Its dots stand on the line's own values.
+        Assert.True(tall.Dots[0].Y < tall.Dots[1].Y);
+    }
+
+    [Fact]
+    public void S21122_the_facts_stand_beside_the_graph_of_a_wide_card_and_under_the_headline_of_a_tall_one()
+    {
+        var wide = Plan(Stock(), 640, 400);
+        Assert.Equal(640, wide.Rows.Single().Box.X + wide.Rows.Single().Box.Width);
+        Assert.Contains(wide.Rows.Single().Facts, f => f.Name == "Trading hours");
+        var tall = Plan(Stock(), 300, 400);
+        Assert.Equal(0, tall.Rows.Single().Box.X);
+        Assert.Empty(Plan(Stock(), 300, 130).Rows);
+
+        // A rate's other currencies in two columns.
+        Assert.Equal(2, Plan(Rate(), 400, 400).Rows.Count);
+    }
+
+    [Fact]
+    public void S21123_the_change_leaves_its_span_s_length_then_its_money_then_its_span()
+    {
+        string Change(double width) => Plan(Stock(), width, 100).Lines.Single(l => l.Text.Contains('%')).Text;
+        List<string> forms = [.. Enumerable.Range(10, 30).Select(i => Change(i * 10)).Distinct()];
+        Assert.Equal("+62.27 · +1.51% yesterday", forms[^1]);
+        Assert.True(forms.FindIndex(f => f.Contains("62.27", StringComparison.Ordinal)) > forms.FindIndex(f => !f.Contains("62.27", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData(19, "yesterday", "Mon")]
+    [InlineData(2, "today", "today")]
+    public void S21103_the_day_stands_in_its_word_where_the_change_fits_whole_with_it_else_as_the_short_weekday(int hoursAfterOpening, string word, string brief)
+    {
+        var facts = Stock(hours: hoursAfterOpening);
+        string Change(double width, double height) => Plan(facts, width, height).Lines.Single(l => l.Text.Contains('%')).Text;
+        Assert.EndsWith(" " + word, Change(300, 130));
+        Assert.EndsWith(" " + brief, Change(120, 150));
+    }
+
+    [Fact]
+    public void S21122_a_fact_with_no_room_for_its_shortest_words_is_left_out_whole()
+    {
+        bool Hours(double width) => Plan(Stock(), width, 500).Rows.SelectMany(r => r.Facts).Any(f => f.Name == "Trading hours");
+        Assert.False(Hours(180));
+        Assert.True(Hours(260));
+    }
+
+    [Fact]
+    public void S21122_a_wide_low_card_s_graph_starts_24_after_its_words_column()
+    {
+        foreach (var (w, h) in new[] { (560, 130), (680, 200), (800, 250) })
+        {
+            Assert.Equal(12 + 240 + 24, Plan(Stock(), w, h).Trend!.Box.X);
+            Assert.Equal(12 + 240 + 24, Plan(Rate(), w, h).Trend!.Box.X);
+        }
+    }
+
+    [Fact]
+    public void S21107_an_old_answer_has_its_glyph_or_a_dimmed_change()
+    {
+        var stale = Stock(stale: "38 min ago");
+        Assert.NotNull(Plan(stale, 160, 160).Stale);
+        Assert.NotNull(Plan(stale, 300, 60).Stale);
+        Assert.Null(Plan(stale, 300, 130).Stale); // the title bar's
+        Assert.Equal(ColourRole.TextTertiary, Plan(stale, 40, 40).Lines.Single().Words[0].Role);
+    }
+}

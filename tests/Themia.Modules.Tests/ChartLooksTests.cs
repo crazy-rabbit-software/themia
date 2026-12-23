@@ -15,13 +15,13 @@ public sealed class ChartLooksTests
     /// the histories are their metrics' graphs now ([S-14713]), their looks their kinds' graphs' defaults (<c>MetricFitTests</c>).
     /// </summary>
     /// <remarks>
-    /// [S-17706] The stock's and the rate's histories went into the Stocks widget's graph styles. [S-17720] The item base's
-    /// graphs (the readings', the Stocks widget's) start as the filled area they were before there was a choice.
+    /// [S-17706] The stock's and the rate's histories went into the Stocks widget's graph. [S-17720] The item base's
+    /// graphs (the readings') start as the filled area they were before there was a choice.
     /// </remarks>
     private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal)
     {
         ["gpu"] = ChartType.Area, ["ping"] = ChartType.Area,
-        ["stock"] = ChartType.Area,
+        ["stock"] = ChartType.Line,
 
         // [S-19240] Screen time's days drew columns of their own until 2026-12-12; as a graphed reading its new one is the readings' (WR-87).
         ["screenTime"] = ChartType.Area,
@@ -53,10 +53,11 @@ public sealed class ChartLooksTests
     public void S17720_an_items_graph_offers_the_area_the_line_the_bars_and_the_candles()
     {
         // Owner, 2026-12-08: "there should also be different graph types for the graph versions of the base widget. like bar
-        // graph, candlestick, filled area and the line one." A reading's candles are made of its samples, a stock's are its periods.
+        // graph, candlestick, filled area and the line one."
+        // The stock left the item base ([S-17702]): its line and its candles.
         foreach (var (kind, looks) in Graphs())
         {
-            Assert.Equal(ChartLooks.Graphs, looks.ChartTypes);
+            Assert.Equal(kind == "stock" ? [ChartType.Line, ChartType.Candles] : ChartLooks.Graphs, looks.ChartTypes);
         }
     }
 

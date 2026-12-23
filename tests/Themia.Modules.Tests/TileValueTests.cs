@@ -17,7 +17,7 @@ public sealed class TileValueTests
     /// <summary>
     /// The kinds whose widest value does not fit a tile at the smallest step: a value that wide is cut with its ellipsis.
     /// </summary>
-    private static readonly HashSet<string> Cut = new(StringComparer.Ordinal) { "alarm", "countdown", "networkAdapters", "recycleBin", "stock", "sun" };
+    private static readonly HashSet<string> Cut = new(StringComparer.Ordinal) { "alarm", "countdown", "networkAdapters", "recycleBin", "sun" };
 
     [Fact]
     public void S18649_every_tile_kind_states_its_widest_value()

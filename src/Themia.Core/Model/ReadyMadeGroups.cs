@@ -284,13 +284,13 @@ public static class ReadyMadeGroups
     /// <summary>[S-11172] [S-17705] Exchange rates: a currency pair's rate today and its last 90 days under it (Graph below).</summary>
     public static ReadyMadeGroup ExchangeRates { get; } = Headed(new("exchangeRates", Str.Groups_Recipe_ExchangeRates, Str.Groups_Recipe_ExchangeRatesAbout, Glyphs.Stocks, AddFolderId.Markets,
     [
-        new("stock/exchangeRate", new(0, 0, 300, 120), Config: GraphBelow),
+        new("stock/exchangeRate", new(0, 0, 300, 130)),
     ]));
 
-    /// <summary>[S-11172] [S-17705] Stocks: a stock's or a coin's price and its period under it (Graph below).</summary>
+    /// <summary>[S-11172] [S-17705] Stocks: a stock's or a coin's price and its period.</summary>
     public static ReadyMadeGroup Stocks { get; } = Headed(new("stocks", Str.Groups_Recipe_Stocks, Str.Groups_Recipe_StocksAbout, Glyphs.Stocks, AddFolderId.Markets,
     [
-        new("stock/stock", new(0, 0, 300, 120), Config: GraphBelow),
+        new("stock/stock", new(0, 0, 300, 130)),
     ]));
 
     /// <summary>[S-17702] A reading's item with its history under it.</summary>

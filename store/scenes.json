@@ -34,12 +34,11 @@
         {
           "id": "stock",
           "kind": "stock",
-          "style": "graphBelow",
           "at": [
             1212,
             576,
             300,
-            120
+            130
           ]
         }
       ]

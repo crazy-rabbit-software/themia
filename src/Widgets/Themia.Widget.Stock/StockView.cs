@@ -10,40 +10,36 @@ using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Samples;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Message;
-using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Stock;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-17700] [S-17701] [S-17702] A stock's price or a pair's rate as the item base's item, as a reading draws it
-/// (<see cref="StockLayout"/>; the meters' <c>ItemReading</c>): the item list from the card's top edge, alone (Value) or on
-/// the item base's graphed face (<see cref="ItemGraphFace"/>: the history behind the item or under it). A stock reads its
-/// quote (<c>IWidgetHost.Quotes</c>), its bars the history; a rate the one rates table (<c>IWidgetHost.Rates</c>), its 90
-/// days the history. Only the subject's feed asks anything. With no answer the face stays, "--" and why ([S-12813]); the
-/// graph at its baseline (WR-10).
+/// [S-17700] [S-21100] A stock's price or a pair's rate under the lists' title bar (<see cref="HeadFrame"/>): the facts
+/// (<see cref="StockFactRules"/>) of its quote (<c>IWidgetHost.Quotes</c>) or of the one rates table (<c>IWidgetHost.Rates</c>),
+/// drawn for the card's size (<see cref="StockFace"/>). Only the subject's feed asks anything. With no answer the name and
+/// "--" with why stand, no graph ([S-21106]); a service that failed with nothing held says so with Retry ([S-18673]).
 /// </summary>
 internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware,
     IWidgetSizeAware, IWidgetContextActions, IWidgetInset, IWidgetGroundAware
 {
-    /// <summary>[S-20055] The item's by its base; [S-20056] with its graph, the graph keeps the card's box and the words move out.</summary>
-    public ContentInset Inset => _config.GraphAt is null ? ContentInset.Of(_config) : ContentInset.None;
-
-    private WidgetGround _ground;
+    /// <summary>[S-20056] The body keeps the card's box and stands its words in from it itself.</summary>
+    public ContentInset Inset => ContentInset.None;
 
     /// <summary>[S-20056] On its card, or transparent without padding.</summary>
     public void ApplyGround(WidgetGround ground)
     {
-        _ground = ground;
-        if (_area.IsMeasured)
-        {
-            ApplySize(_area);
-        }
+        _frame.Ground = ground;
+        _frame.Apart = ground == WidgetGround.Transparent;
+        _face.Bare = ground == WidgetGround.Transparent;
     }
 
     /// <inheritdoc />
@@ -51,8 +47,8 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     private readonly IWidgetHost _host;
 
-    /// <summary>[S-12481] The problem glyph ([S-7042]) over the content's top end: the one stale rule, no age.</summary>
-    private readonly KitStatus _mark;
+    private readonly HeadFrame _frame = new();
+    private readonly StockFace _face = new();
     private readonly OpensLight _opensLight;
 
     private readonly SkyFeed<QuoteInterest, TickerQuote> _quote;
@@ -64,16 +60,12 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
     private IWidgetSurface? _surface;
     private WidgetArea _area;
 
-    /// <summary>The face drawn now: the list alone, or the graphed face; remade when the style changes.</summary>
-    private ItemList? _plain;
-    private ItemGraphFace? _graphed;
-    private ItemGraphAt? _builtAt;
-    private bool _built;
+    /// <summary>What is shown now; the bar's end is drawn from it again as the card's width changes.</summary>
+    private StockFacts? _facts;
 
     public StockView(IWidgetHost host)
     {
         _host = host;
-        _mark = new KitStatus(host);
         _quote = new(
             () => new(h => host.Quotes.Updated += h, h => host.Quotes.Updated -= h, host.Quotes.Key, host.Quotes.Quote, host.Quotes.Show),
             () => _config.Shows == StockShows.Stock ? _config.Interest() : null,
@@ -82,20 +74,31 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             () => SkyFeeds.Rates(host.Rates),
             () => _config.Shows == StockShows.ExchangeRate ? new RatesInterest(OnlineCadence.Rates) : null,
             Render);
-        Children.Add(_fault);
-        _mark.Place(this);
+        _frame.Head.Searchable = false;
+        _frame.Head.Trail = _end;
+        _frame.Titled(BarName);
+        _frame.Least(static () => new HeadItem(StockForms.Least.Width, StockForms.Least.Height, Own: true), host);
+        _frame.BodySized = Stand;
+        _frame.Add(_face);
+        _frame.Message(_fault);
+        Children.Add(_frame);
         _opensLight = new OpensLight(this, () => _surface?.EditMode != true && Opens is not null);
         JoinInstants();
     }
 
+    /// <summary>[S-20164] The title bar's own commands, then Refresh.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. Refresh];
+
     /// <summary>[S-1311] Refresh: the network now, past the cache and any back-off.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => _config.Shows == StockShows.ExchangeRate
+    private IReadOnlyList<WidgetAction> Refresh => _config.Shows == StockShows.ExchangeRate
         ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_rates.Held), _rates.Refresh)]
         : _config.EffectiveSymbol.Length == 0 ? [] : [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_quote.Held), _quote.Refresh)];
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
-        _config = config as StockConfig ?? new StockConfig();
+        Strings.Changed -= OnLanguage;
+        Strings.Changed += OnLanguage;
+        _frame.Attach(_surface);
 
         // [S-1311] The session follows the clock, not the refresh: with a 30-minute refresh it must still say "Market closed"
         // at the bell; a rate's day and the problem glyph move between fetches. A render, never a fetch.
@@ -109,28 +112,29 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <inheritdoc />
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
-    /// <summary>The box: the items keep their one size; a graph takes what the card has.</summary>
     public void ApplySize(WidgetArea area)
     {
         _area = area;
-        if (_graphed is not null)
-        {
-            GraphEdges.Size(_graphed, area, _ground);
-        }
-
-        _plain?.Size(area);
+        Stand(_frame.Size(area));
+        DrawBar();
     }
+
+    /// <summary>[S-21120] The body's slot: the whole card where the title bar gave way in a small one, and the body then says the name.</summary>
+    private void Stand(WidgetArea slot)
+        => _face.Named = _config.Head.Place == HeadPlace.Hidden || (_area.IsMeasured && slot.Height < _area.Height);
 
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as StockConfig ?? new StockConfig();
-        Build();
+        _frame.Show(_config.Head);
         _quote.Reload();
         _rates.Reload();
     }
 
     public void Detach()
     {
+        Strings.Changed -= OnLanguage;
+        _frame.Detach();
         _links.Leave();
         _standsAt = null;
         _opensLight.Detach();
@@ -138,46 +142,10 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         _rates.Detach();
     }
 
-    /// <summary>[S-17702] The face of the style: built again only when where its graph stands changed ([S-6005]).</summary>
-    private void Build()
+    private void OnLanguage(Locale locale)
     {
-        var at = _config.GraphAt;
-        if (_built && at == _builtAt)
-        {
-            return;
-        }
-
-        if (_graphed is not null)
-        {
-            Children.Remove(_graphed);
-        }
-
-        if (_plain is not null)
-        {
-            Children.Remove(_plain);
-        }
-
-        (_graphed, _plain, _builtAt, _built) = (null, null, at, true);
-        FrameworkElement face;
-        if (at is { } where)
-        {
-            _graphed = new ItemGraphFace(_host, where);
-            _graphed.List.LightsItems = false;
-            _graphed.List.Lead = LogoLead;
-            face = _graphed;
-        }
-        else
-        {
-            _plain = new ItemList(_host) { LightsItems = false, Lead = LogoLead };
-            face = _plain;
-        }
-
-        // Under the status mark: the face first.
-        Children.Insert(0, face);
-        if (_area.IsMeasured)
-        {
-            ApplySize(_area);
-        }
+        Render();
+        _frame.Relabel();
     }
 
     /// <summary>[S-18673] The message in place of the face: a quote or a table that failed with nothing held.</summary>
@@ -185,41 +153,33 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     /// <summary>
     /// [S-18673] Nothing held: a real error (by the one rule, <see cref="OnlineParts.Fault"/>) is the message with Retry in place of
-    /// the face; loading, offline and no quote keep the face with "--" (owner, 2026-12-10, WR-53). True when the message shows.
+    /// the face; loading, offline and no quote keep the face with "--" (WR-53). True when the message shows.
     /// </summary>
     private bool Fault(FetchStatus status, Action retry)
     {
         var shown = OnlineParts.ShowFault(_fault, status, Glyphs.Stocks, retry);
-        foreach (var face in new FrameworkElement?[] { _graphed, _plain })
+        _face.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
+        if (shown)
         {
-            if (face is not null)
-            {
-                face.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
-            }
+            // The bar keeps the name alone.
+            _facts = null;
+            _end.Visibility = Visibility.Collapsed;
+            _frame.Head.More = string.Empty;
+            _frame.Retitle();
         }
 
         return shown;
     }
 
-    /// <summary>[S-20090] The one item, over its graph where the style has one.</summary>
-    private void Show(Item item, ItemGraph graph)
+    /// <summary>The facts in the body and the bar, <paramref name="problems"/> why an old answer still stands.</summary>
+    private void Show(StockFacts facts, IReadOnlyList<string> problems)
     {
         Fault(FetchStatus.Ok, static () => { });
-        var draw = new ItemDraw([], StockLayout.Shape) { Held = StockLayout.Held(item) };
-        if (_graphed is not null)
-        {
-            // [S-17720] In the graph type the config says.
-            _graphed.Show([item], draw, [graph with { Type = ChartLooks.Effective(_config) }]);
-        }
-        else
-        {
-            if (_plain is not null)
-            {
-                // [S-18645] The Number style in the item base the config names.
-                Themia.Sdk.WinUI.Items.ItemFace.InBase(_plain, _config);
-                _plain.Show([item], draw);
-            }
-        }
+        ToolTipService.SetToolTip(this, facts.Tooltip.Length > 0 ? facts.Tooltip : null);
+        _facts = facts;
+        _face.Show(facts, problems);
+        ToolTipService.SetToolTip(_end, problems.Count > 0 ? string.Join('\n', problems) : null);
+        DrawBar();
     }
 
     private void Render()
@@ -234,113 +194,95 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
     }
 
-    /// <summary>[S-5146] The pair's rate, its day on the hover; its 90 days the graph.</summary>
+    /// <summary>Now; a picture's is the sample day's.</summary>
+    private DateTimeOffset Now => _host.IsPreview ? SampleDay.Now : DateTimeOffset.Now;
+
+    /// <summary>[S-21107] How old the answer shown is, while its refresh fails; empty while it is fresh.</summary>
+    private string Age<T>(Fetched<T> held, IReadOnlyList<string> problems)
+        where T : class
+        => problems.Count > 0 ? LocaleFormat.Relative(held.At, Now, RelativeStyle.Short) : string.Empty;
+
+    /// <summary>[S-21109] The pair's rate over the table's days.</summary>
     private void RenderRate()
     {
         var held = _rates.Held;
+        var locale = Strings.Current;
         var (basis, quote) = (_config.EffectiveBase, _config.EffectiveQuote);
         var rate = held?.Value is { } table ? ExchangeRules.Cross(table, basis, quote) : null;
 
-        // [S-5145] [S-12813] No table yet: how the sync went; the latest day lacks one of the two: said. The face stays.
+        // [S-5145] No table yet: how the sync went; the latest day lacks one of the two: said.
         if (rate is null || held?.Value is not { } shown)
         {
-            _mark.Clear();
             if (held is null && Fault(_rates.Status, _rates.Refresh))
             {
                 return;
             }
 
-            var why = held is null ? OnlineParts.Caption(_rates.Status) : Str.Online_Rates_Missing.Text();
             _history = [];
-            var nothing = StockLayout.Nothing(StockShows.ExchangeRate, StockLayout.Pair(basis, quote), quote, why);
-            ToolTipService.SetToolTip(this, nothing.Tooltip);
-            Show(nothing, ItemGraph.Empty);
+            Show(
+                StockFactRules.Nothing(
+                    StockStr.Stocks_Rate_One.Format(("code", basis)),
+                    StockStr.Stocks_Rate_OneIn.Format(("code", basis), ("quote", quote)),
+                    StockFactRules.Pair(locale, basis, quote),
+                    string.Empty,
+                    held is null ? OnlineParts.Caption(_rates.Status) : Str.Online_Rates_Missing.Text()),
+                []);
             return;
         }
 
-        _mark.Show(OnlineParts.Problems(held), busy: false);
-        var day = StockStr.Online_Rates_Fix.Format(("date", LocaleFormat.Date(shown.Latest.Date, DateStyle.MonthDay)));
-        ToolTipService.SetToolTip(this, StockStr.Online_Rates_FixTooltip.Format(("date", LocaleFormat.Date(shown.Latest.Date, DateStyle.Long))));
-        var offset = DateTimeOffset.Now.Offset;
+        var problems = OnlineParts.Problems(held);
+        var offset = Now.Offset;
         _history = rate.Days is { } days && days.Count == rate.History.Count
             ? [.. rate.History.Select((v, i) => (PairRate.Noon(days[i], offset), ExchangeRules.Format(v), string.Empty))]
             : [];
-        Show(AtInstant(StockLayout.Rate(rate, day), InstantCaption.Day), StockLayout.Graph(rate.History, rate.ChangePercent));
+        Show(AtInstant(StockFactRules.Rate(locale, rate, shown, Age(held, problems)), InstantCaption.Day), problems);
     }
 
-    /// <summary>[S-1311] [S-20090] The price, or what the shares owned are worth with the price in its line; the period's bars the graph.</summary>
+    /// <summary>[S-1311] [S-20091] The price, or what the shares owned are worth; the period's bars the graph.</summary>
     private void RenderStock()
     {
         var locale = Strings.Current;
-        var name = StockLayout.Name(_config);
-        if (name.Length == 0)
-        {
-            name = StockStr.Widget_Stocks_Label.Text();
-        }
-
+        var name = Symbol();
         if (_quote.Held is not { Value: { } quote } held)
         {
-            // [S-12813] The face stays: "--", why its line (not set up says nothing: the card's Set up row says it).
-            _mark.Clear();
-            var status = _quote.Want is null ? StockQuoteLines.Unasked(_config) : _quote.Status;
+            // [S-12813] "--" and why (not set up says nothing: the card's Set up row says it).
+            var status = _config.Interest() is null ? StockQuoteLines.Unasked(_config) : _quote.Status;
             if (Fault(status, _quote.Refresh))
             {
                 return;
             }
 
             _history = [];
-            var nothing = StockLayout.Nothing(StockShows.Stock, name, string.Empty, StockQuoteLines.Caption(status, _config.Symbol));
-            ToolTipService.SetToolTip(this, nothing.Tooltip);
-            Show(nothing, ItemGraph.Empty);
+            _ = ShowLogoAsync(null);
+            var company = _config.DisplayName.Trim();
+            Show(StockFactRules.Nothing(name, name, name, string.Equals(company, name, StringComparison.OrdinalIgnoreCase) ? string.Empty : company, StockQuoteLines.Caption(status, _config.Symbol)), []);
             return;
         }
 
-        _mark.Show(OnlineParts.Problems(held), busy: false);
-        var now = DateTimeOffset.Now;
-        var phase = MarketQuote.Phase(quote.Sessions, now);
-        var extended = _config.WantsPrePost
-            ? MarketQuote.CurrentExtended(MarketQuote.ExtendedQuotesOf(quote.Bars, quote.Sessions, quote.Price), phase)
-            : null;
-
-        // [S-11800] The session after the change where the config asks for it; [S-20093] an extended print names it itself.
-        var session = _config.ShowsSession ? MarketQuote.SessionLine(phase) : string.Empty;
-        var print = extended is { } printed ? PrintOf(quote, printed, phase, now) : null;
-        var price = MarketQuote.Price(quote.Price, quote.PriceHint);
-        var logo = StockLayout.Logo(quote, _host.IsPreview);
-        var brief = StockLayout.IsBrief(_config);
-
-        // [S-20091] Shares owned: what they are worth is the reading, the price in its line.
+        var problems = OnlineParts.Problems(held);
+        _ = ShowLogoAsync(_host.IsPreview ? null : quote.Logo);
         var owned = _config.SharesOwned;
-        var shares = StockHolding.Worth(owned, quote.Price, quote.Currency) is { } worth
-            ? new StockHeld(owned!.Value, worth, StockHolding.Change(owned, quote.Price, quote.ChangePercent, quote.Currency))
-            : null;
-        var item = shares is not null
-            ? StockLayout.Holding(locale, shares, name, price, quote.Currency, quote.ChangePercent, session, logo, print, brief)
-            : StockLayout.Price(name, price, quote.Currency, quote.ChangePercent, session, logo, print, brief);
-
-        // [S-1309] The session names the exchange's zone, so "closed" reads against its clock.
-        var label = MarketQuote.PhaseLabel(phase);
-        var tip = label.Length == 0 ? item.Tooltip : StockStr.WidgetsC_Stocks_PhaseTooltip.Format(("phase", label), ("zone", ExchangeTime.ZoneNote(quote.ZoneName)));
-        var full = _config.DisplayName.Trim();
-        ToolTipService.SetToolTip(this, full.Length > 0 && full != name ? $"{full} · {tip}" : tip);
         _history = [.. quote.Bars.Select(b =>
         {
             var then = MarketQuote.Price(b.Close, quote.PriceHint);
             var at = DateTimeOffset.FromUnixTimeSeconds(b.Time);
-            return shares is not null && StockHolding.Worth(owned, b.Close, quote.Currency) is { } sum
+            return StockHolding.Worth(owned, b.Close, quote.Currency) is { } sum
                 ? (at, StockHolding.Sum(locale, sum with { Currency = string.Empty }), then)
                 : (at, then, string.Empty);
         })];
-        Show(AtInstant(item, InstantCaption.DayAndTime), StockLayout.Graph([.. quote.Bars.Select(b => b.Close)], quote.ChangePercent, [.. quote.Bars.Select(b => b.Ohlc ?? Candle.Point(b.Close))]));
+        Show(AtInstant(StockFactRules.Stock(locale, _config, name, quote, Now, TimeZoneInfo.Local, Age(held, problems)), InstantCaption.DayAndTime), problems);
     }
 
-    /// <summary>[S-1308] [S-20093] The extended print as the item says it: its session, its time in the exchange's zone, its price and its move.</summary>
-    private static StockPrint PrintOf(TickerQuote quote, ExtendedPrint p, MarketPhase phase, DateTimeOffset now)
+    /// <summary>
+    /// [S-12481] What the price is of: a listed symbol ("MSFT"); a coin, whose id is no ticker ("bitcoin"), by its name from the
+    /// search pick, else its id; the kind's own name while neither is chosen.
+    /// </summary>
+    private string Symbol()
     {
-        var session = phase == MarketPhase.Pre || (phase != MarketPhase.Post && quote.Sessions.Pre is { } pre && p.At >= pre.Start && p.At < pre.End)
-            ? Str.Stocks_PreMarket.Text()
-            : Str.Stocks_AfterHours.Text();
-        var at = ExchangeTime.Label(p.At, quote.ExchangeOffset, QuoteRange.Day, now.Offset);
-        return new StockPrint(session, at, MarketQuote.Price(p.Price, quote.PriceHint), p.ChangePercent);
+        var symbol = _config.EffectiveSymbol;
+        var named = _config.DisplayName.Trim();
+        return (_config.Market == QuoteMarket.Crypto || symbol.Length == 0) && named.Length > 0 ? named
+            : symbol.Length > 0 ? symbol
+            : StockStr.Widget_Stocks_Label.Text();
     }
 }

@@ -9,12 +9,13 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// Debug renders only ([S-1917]): <c>sample</c> is the sample of the card's subject (<see cref="ShowSampleAsync"/>);
 /// <c>falling</c> the falling session (a stock); <c>stale</c> the sample through a failed refresh; <c>held</c> the stock's
-/// sample with ten shares held, drawn in the box its line needs ([S-11603]); <c>extended</c> its sample with an after-hours
-/// print ([S-20093]).
+/// sample with ten shares held; <c>extended</c> its sample with an after-hours print ([S-20093]); <c>opens</c> and <c>closes</c>
+/// ten shares held as the service answers with its hours and the previous close, before today's opening and inside the hours;
+/// <c>loading</c> no answer yet; <c>offline</c> none at all.
 /// </summary>
 internal sealed partial class StockView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "falling", "stale", "held", "extended"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "falling", "stale", "held", "extended", "opens", "closes", "loading", "offline"];
 
     /// <inheritdoc />
     public WidgetConfig? DrawnConfig { get; private set; }
@@ -37,6 +38,19 @@ internal sealed partial class StockView : IWidgetPreviewState
                 _quote.Preview(day with { Value = AfterHours(day.Value!) }, FetchStatus.Ok);
                 break;
 
+            case "opens" or "closes" or "loading" or "offline":
+                var known = SampleConfig(rising: true);
+                (_config.SharesOwned, _config.DisplayName) = (10, known.Value!.Name);
+                DrawnConfig = _config;
+                if (state is "loading" or "offline")
+                {
+                    _quote.Preview(null, state == "loading" ? FetchStatus.Loading : FetchStatus.Offline);
+                    break;
+                }
+
+                _quote.Preview(known with { Value = WithHours(known.Value, open: state == "closes") }, FetchStatus.Ok);
+                break;
+
             case "sample":
                 return ShowSampleAsync();
 
@@ -46,15 +60,31 @@ internal sealed partial class StockView : IWidgetPreviewState
 
             case "stale" when _config.Shows == StockShows.ExchangeRate:
                 // [S-7042] The answer on screen, and the last refresh failed: the status's problem glyph.
-                HoldRates(SampleRates.Table().Stale(FetchStatus.Offline, null));
+                HoldRates(Old(SampleRates.Table()));
                 break;
 
             case "stale":
-                _quote.Preview(SampleConfig(rising: true).Stale(FetchStatus.Offline, null), FetchStatus.Ok);
+                _quote.Preview(Old(SampleConfig(rising: true)), FetchStatus.Ok);
                 break;
         }
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>The answer 38 minutes old, and its refresh offline.</summary>
+    private static Fetched<T> Old<T>(Fetched<T> held)
+        where T : class
+        => held.Stale(FetchStatus.Offline, null) with { At = SampleDay.MinutesAgo(38) };
+
+    /// <summary>The sample with what the service adds: the previous close in front of the bars, and today's hours, from now on or since two hours.</summary>
+    private static TickerQuote WithHours(TickerQuote quote, bool open)
+    {
+        var start = open ? SampleDay.HoursAgo(2) : SampleDay.TodayAt(new TimeOnly(15, 30));
+        return quote with
+        {
+            Bars = [new QuoteBar(quote.Bars[0].Time, quote.Bars[0].Close), .. quote.Bars],
+            Sessions = new TradingSessions(null, new SessionWindow(start.ToUnixTimeSeconds(), start.AddHours(6.5).ToUnixTimeSeconds()), null),
+        };
     }
 
     /// <summary>The sample session with two hours after it, each bar a little under the close.</summary>
