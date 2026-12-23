@@ -76,7 +76,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   that it shows because not all of the chars have the same width." (SPEC [S-14319]; the gap check judges a held reading
   by its template, `holds`.)
 
-- **WR-17 A widget grows only as far as its content uses the room.** 2026-11-23: "the now playing widget right now can be
+- **WR-17** *(Retired 2026-12-23 by WR-156; the code follows it until every widget resizes freely.)* **A widget grows only as far as its content uses the room.** 2026-11-23: "the now playing widget right now can be
   resized in the height as well for example, generally speaking this is good but the height resize should be limited to not
   exceed where the spacings at the bottom or top are not the same as they are in the other widgets too. to some extent limit
   the aspect ratio that the widget can have. do this for all widgets." A face that scales as one is never made taller than
@@ -360,7 +360,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   the item under the pointer'. Should hover light only items that do something on click?": "Only where a click acts".
   Meaning: in every widget an item lights under the pointer only where a click on it acts, so an item that does nothing
   on a click stays unlit (this narrows WR-13).
-- **WR-93 A layout is tied to a screen size; nothing is stretched.** 2026-12-16: "i think actually that in general it is
+- **WR-93** *(Retired 2026-12-23 by WR-159, with WR-94, WR-95, WR-96 and WR-98; the code follows them until the layouts per screen size are taken out.)* **A layout is tied to a screen size; nothing is stretched.** 2026-12-16: "i think actually that in general it is
   not possible to stretch and resize all of the elements properly for different screen sizes. i think there are just too
   many edge cases to handle. can you think about how we could implement it with the idea in mind that a layout is tied to
   a screen resolution / screen size." Shown the proposal (one view holds one layout per screen size; a screen size with
@@ -745,6 +745,43 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Meaning: an icon that comes into a fence is drawn in that fence's item size, item style and colours, not the
   desktop's. My reading, not his words: it changes as soon as it is over the fence, while still held, and changes back
   when it is dragged out again.
+- **WR-156 Every widget is resizable in every direction.** 2026-12-23: "not all of the widgets are resizable in all
+  directions. therefore we created the system where the widgets get their own layout for every screen size. this system
+  works sometimes but mostly has edge cases which are hard to fix." "i think the easier way forward is to make every
+  widgets by rule resizable in every direction. we need to redesign some of them of course but this is something i want
+  you doing now." "do this audit / redesign for all widget where it is needed / that are not scalable in all
+  directions. (except for the desktop icon ones, they still have their fixed size)"
+  Meaning: no kind holds an axis, a shape or a largest size; every card is made wider, narrower, taller and lower by the
+  user, one cell at a time. A desktop icon keeps its fixed size. This retires WR-17 (the growth limit). My reading, not
+  his words: one small least size is shared by every kind, the icons in a fence are desktop icons and keep their cells,
+  and a list's repeated items keep their one size (WR-4, WR-6): it is the card that resizes freely.
+- **WR-157 A style is a look, never a size; details may follow the size, as few as possible.** 2026-12-23: "the layout
+  does not set the size now, the layout just gives a few different options of how a widget can look like, you may add /
+  remove details depending on size, but try to keep it to a minimum."
+  Meaning: choosing a style changes how a widget looks and never what sizes it can take; every style fills every size.
+  A widget may leave a detail out when it is small and bring it back when it is large, in as few steps as possible.
+- **WR-158 Useful when very small, little empty room when large.** 2026-12-23: "design them in a way that they still show
+  useful information even when they are very very small. try to minimize empty spaces as well when they are big."
+  My reading, not his words: for a card of one item this replaces the empty room under it that WR-153 allowed; a list
+  with fewer items than its card holds still leaves the room under its last item empty (WR-5).
+- **WR-159 No layout per screen size; a view is scaled to the screen with every widget on the grid.** 2026-12-23: "after
+  that we also dont need the adaptive size system with the layouts anymore, throw all of it out. when you scale to a
+  screen it should be tried so that the grid still aligns with all the widgets. i dont know how you can do that but try
+  at least."
+  Meaning: a view has one arrangement again. On a screen of another size it is scaled, and every widget lands on whole
+  grid cells there (WR-97 stays). This retires WR-93, WR-94, WR-95, WR-96 and WR-98.
+- **WR-160 A choice's options are indented alike everywhere.** 2026-12-23, with a picture of the List type card (its
+  three options standing further in than the card's own label): "the indents of the select boxes are wrong at some
+  places. fix everywhere."
+- **WR-161 No Updates tab; the refresh settings are in the widgets, marked as global, with one row of intervals.**
+  2026-12-23: "Updates tab in General settings should be removed, these settings should go into the widgets but should
+  be marked as global settings somewhere. the intervalls that can be selected should be the same for all the different
+  types"
+- **WR-162 Appearance has tabs.** 2026-12-23: "appearance, in the global settings bar, should also get tabs"
+- **WR-163 Uninstall is one entry with a button, then one system dialog.** 2026-12-23: "there should not be the also
+  delete my data in form of a toggle switch when uninstalling, it should probably just ask or you should have two
+  uninstall buttons." "uninstall should not be an expand section. just one entry with a button you can click. then one
+  final system modal if you are sure and thats it."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
