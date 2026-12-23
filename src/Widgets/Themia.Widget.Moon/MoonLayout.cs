@@ -38,6 +38,14 @@ public static class MoonLayout
         return $"{MoonPhase.Label(locale, next.Name)} · {LocaleFormat.Date(locale, day, DateStyle.MonthDay)}";
     }
 
+    /// <summary>[S-20780] The next event after <paramref name="now"/>'s name: its day alone where the phase is called the same already.</summary>
+    public static string Upcoming(Locale locale, MoonPhaseName now, MoonEvent next, TimeZoneInfo zone)
+    {
+        ArgumentNullException.ThrowIfNull(zone);
+        return next.Name != now ? Next(locale, next, zone)
+            : LocaleFormat.Date(locale, DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(next.At, zone).DateTime), DateStyle.MonthDay);
+    }
+
     /// <summary>[S-11120] The item's title: the kind's own name ("Moon") in <paramref name="locale"/>.</summary>
     public static string Title(Locale locale) => MoonStr.WidgetsC_Moon_Label.Text(locale);
 
@@ -50,7 +58,7 @@ public static class MoonLayout
     {
         var moon = MoonPhase.At(moment);
         var title = Title(locale);
-        var line = $"{MoonPhase.Label(locale, moon.Name)} · {Next(locale, MoonPhase.NextMajor(moment), zone)}";
+        var line = $"{MoonPhase.Label(locale, moon.Name)} · {Upcoming(locale, moon.Name, MoonPhase.NextMajor(moment), zone)}";
         var end = ItemEnd.Percent(locale, moon.Illumination);
         return new Item(
             "moon",

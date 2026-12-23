@@ -6,6 +6,7 @@ using Themia.Core.Astronomy;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -21,8 +22,27 @@ namespace Themia.App.Widgets;
 /// how much is lit at its end and as its bar. [S-20780] In a card of another shape than a row's, the moon as large as its words
 /// leave it (<see cref="MoonForms"/>). The rise and set are the moon times' atom.
 /// </summary>
-internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware
+internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
 {
+    /// <summary>[S-20768] On a Transparent ground the moon fills the whole card.</summary>
+    public ContentInset Inset => _bare ? ContentInset.None : ContentInset.Face;
+
+    /// <summary>[S-20768] A Transparent card has no top inset to give.</summary>
+    public bool OwnsTopEdge => _bare;
+
+    private bool _bare;
+
+    /// <summary>[S-20768] The ground it stands on changed.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        var bare = ground == WidgetGround.Transparent;
+        if (bare != _bare)
+        {
+            _bare = bare;
+            Lay();
+        }
+    }
+
     /// <summary>[S-11120] The moon at its phase: the item's own picture, in its lead's slot.</summary>
     private readonly SkyMoonDisc _disc = new();
 
@@ -31,11 +51,10 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware
     /// <summary>[S-20780] The picture and its words where the card holds no row, one block scaled as one.</summary>
     private readonly ReadingFit _fit = new() { Visibility = Visibility.Collapsed };
     private readonly SkyMoonDisc _large = new();
-    private readonly TextBlock _phase = Family.Text(MoonForms.PhaseStep, ColourRole.TextPrimary);
-    private readonly TextBlock _share = Family.Text(MoonForms.ShareStep, ColourRole.TextPrimary);
-    private readonly TextBlock _next = Family.Text(MoonForms.NextStep, ColourRole.TextSecondary);
-    private readonly TextBlock _day = Family.Text(MoonForms.NextStep, ColourRole.TextSecondary);
-    private MoonFit _fitted;
+    private readonly TextBlock _phase = Family.Text(FamilyType.BodyStrong, ColourRole.TextPrimary);
+    private readonly TextBlock _share = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
+    private readonly TextBlock _next = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
+    private MoonForm? _form;
     private WidgetArea _area;
 
     private MoonConfig _config = new();
@@ -107,7 +126,6 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware
     public void ApplySize(WidgetArea area)
     {
         _area = area;
-        _face.Size(area);
         Lay();
     }
 
@@ -119,26 +137,41 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware
             return;
         }
 
-        var form = MoonForms.Fit(MoonForms.Words(Strings.Current), _area.Width, _area.Height + FamilySpace.Inset);
+        var over = _bare ? 0 : FamilySpace.Inset;
+        var words = MoonForms.Words(Strings.Current, Ems);
+        var natural = MoonLayout.Sizing(_config).Natural;
+        var form = MoonForms.Fit(words, _area.Width, _area.Height + over, (natural.Width, natural.Height), _bare ? FormGrowth.NoInset : FormGrowth.InsetAt);
         var row = form.Form == MoonForm.Row;
         _face.Visibility = row ? Visibility.Visible : Visibility.Collapsed;
         _fit.Visibility = row ? Visibility.Collapsed : Visibility.Visible;
-        _fit.Margin = new Thickness(form.InsetX, form.InsetY - FamilySpace.Inset, form.InsetX, form.InsetY);
+        if (row)
+        {
+            // The item keeps the family's inset itself: on no card its box reaches that far over the edges.
+            _face.Margin = _bare ? new Thickness(-FamilySpace.Inset, FamilySpace.Inset, -FamilySpace.Inset, 0) : default;
+            _face.Size(_bare ? _area with { Width = _area.Width + (2 * FamilySpace.Inset), Height = _area.Height - FamilySpace.Inset } : _area);
+        }
+
+        _fit.Margin = new Thickness(form.InsetX, form.InsetY - over, form.InsetX, form.InsetY);
+        _fit.Most = form.Scale;
+        var look = MoonForms.Of(form.Form);
         if (form.Form == MoonForm.Disc)
         {
             // Nothing to scale with it: the picture is drawn at its card's size.
-            _large.Resize(Math.Floor(Math.Min(_area.Width - (2 * form.InsetX), _area.Height + FamilySpace.Inset - (2 * form.InsetY))));
+            // An even side: a disc centred on half a DIP is drawn with a hair across it (20 x 20).
+            _large.Resize(2 * Math.Floor(look.Disc * form.Scale / 2));
+            _fit.Most = 1;
         }
 
-        if (form.Form == _fitted.Form)
+        _phase.MaxWidth = look.Wrapped ? MoonForms.Set(words, look) : double.PositiveInfinity;
+        if (form.Form == _form)
         {
             return;
         }
 
-        _fitted = form;
+        _form = form.Form;
         _fit.Parts.Clear();
         (_large.Root.Parent as Panel)?.Children.Remove(_large.Root);
-        foreach (var text in new[] { _phase, _share, _next, _day })
+        foreach (var text in new[] { _phase, _share, _next })
         {
             (text.Parent as Panel)?.Children.Remove(text);
         }
@@ -150,21 +183,28 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware
 
         if (form.Form != MoonForm.Disc)
         {
-            _large.Resize(form.Disc);
+            _large.Resize(look.Disc);
         }
 
-        TextBlock[] words = [.. form.Phase ? new[] { _phase } : [], .. form.Share ? new[] { _share } : [], .. form.Next ? new[] { _next, _day } : []];
-        foreach (var text in words)
+        var lines = new List<TextBlock>();
+        foreach (var (text, step) in new[] { (_phase, look.Phase), (_share, look.Share), (_next, look.Next) })
         {
-            text.VerticalAlignment = VerticalAlignment.Center;
-            text.HorizontalAlignment = HorizontalAlignment.Left;
+            if (step is { } own)
+            {
+                Family.Step(text, own);
+                text.VerticalAlignment = VerticalAlignment.Center;
+                text.HorizontalAlignment = HorizontalAlignment.Left;
+                lines.Add(text);
+            }
         }
 
-        _large.Root.Margin = form.Across || words.Length == 0 ? default : new Thickness(0, 0, 0, MoonForms.Gap(form.Form));
-        if (!form.Across)
+        _phase.TextWrapping = look.Wrapped ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        _phase.TextAlignment = look.Across ? TextAlignment.Left : TextAlignment.Center;
+        _large.Root.Margin = look.Across || lines.Count == 0 ? default : new Thickness(0, 0, 0, look.Gap);
+        if (!look.Across)
         {
             _fit.Parts.Add(_large.Root);
-            foreach (var text in words)
+            foreach (var text in lines)
             {
                 _fit.Parts.Add(text);
             }
@@ -173,15 +213,24 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware
         }
 
         // Beside the disc the lines under each other; on a strip one after the other.
-        var beside = form.Form is MoonForm.Beside or MoonForm.NameBeside;
-        var lines = new StackPanel { Orientation = beside ? Orientation.Vertical : Orientation.Horizontal, Spacing = beside ? 0 : FamilySpace.S3, VerticalAlignment = VerticalAlignment.Center };
-        foreach (var text in words)
+        var strip = form.Form is MoonForm.Line or MoonForm.ShareLine;
+        var said = new StackPanel { Orientation = strip ? Orientation.Horizontal : Orientation.Vertical, Spacing = strip ? MoonForms.WordGap : 0, VerticalAlignment = VerticalAlignment.Center };
+        foreach (var text in lines)
         {
-            lines.Children.Add(text);
+            said.Children.Add(text);
         }
 
-        _fit.Parts.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = MoonForms.Gap(form.Form), Children = { _large.Root, lines } });
+        _fit.Parts.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = look.Gap, Children = { _large.Root, said } });
     }
+
+    /// <summary>The width of <paramref name="text"/> as it is drawn, for each DIP of its size.</summary>
+    private double Ems(string text)
+    {
+        Family.Step(_probe, FamilyType.BodyStrong);
+        return Wrapped.Measure(_probe, text, double.PositiveInfinity).Width / FamilyType.BodyStrong.FontSize;
+    }
+
+    private readonly TextBlock _probe = new();
 
     /// <summary>Recompute the readout. Called on a tick, a config change and a language change.</summary>
     private void Refresh()
@@ -196,12 +245,10 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware
         var locale = Strings.Current;
         var next = MoonPhase.NextMajor(_now);
         _phase.Text = MoonPhase.Label(locale, moon.Name);
-        _share.Text = Formatting.Percent(locale, moon.Illumination);
-        _next.Text = MoonPhase.Label(locale, next.Name);
+        _share.Text = MoonForms.Share(locale, moon.Illumination);
 
         // The day before a full moon reads as one already: its name stands once, over the day it is on.
-        _next.Visibility = next.Name == moon.Name ? Visibility.Collapsed : Visibility.Visible;
-        _day.Text = LocaleFormat.Date(locale, DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(next.At, TimeZoneInfo.Local).DateTime), DateStyle.MonthDay);
+        _next.Text = MoonLayout.Upcoming(locale, moon.Name, next, TimeZoneInfo.Local);
         _fit.Refit();
 
         var item = MoonLayout.Item(Strings.Current, _now, TimeZoneInfo.Local);
