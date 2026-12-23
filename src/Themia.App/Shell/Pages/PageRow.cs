@@ -174,6 +174,9 @@ internal sealed record PageEdit(string Placeholder, string Initial, Action<strin
 
     public bool Numeric { get; init; }
 
+    /// <summary>[S-21288] A box of several lines.</summary>
+    public bool Lines { get; init; }
+
     public string? Accept { get; init; }
 
     /// <summary>[S-20126] A path's Browse button: Windows' picker, handed what to do with what is picked; null for none.</summary>

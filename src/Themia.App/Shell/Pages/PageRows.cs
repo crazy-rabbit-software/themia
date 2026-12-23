@@ -321,7 +321,7 @@ internal static class PageRows
             {
                 Text = text.Text,
                 Icon = Icon(text.Glyph),
-                Edit = new PageEdit(text.Placeholder, text.Initial, text.Done) { Refuse = text.Refuse, AllowEmpty = text.AllowEmpty, Browse = text.Browse },
+                Edit = new PageEdit(text.Placeholder, text.Initial, text.Done) { Refuse = text.Refuse, AllowEmpty = text.AllowEmpty, Browse = text.Browse, Lines = text.Lines },
             },
 
             // [S-2351] A line of text asked in place: its card's head (what it holds, the expand chevron) and, opened, the

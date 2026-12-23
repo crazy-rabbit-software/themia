@@ -144,6 +144,13 @@ public sealed class WidgetMenuLines
     }
 
     /// <summary>
+    /// [S-21288] A text of several lines the widget holds (own text's words), typed in place: <see cref="Text"/> with a taller
+    /// box in which Enter starts the next line; leaving it keeps the text, its breaks as line feeds.
+    /// </summary>
+    public SettingsAsk Paragraph(string? glyph, string text, string current, Action<string> set, string? placeholder = null)
+        => Text(glyph, text, current, set, placeholder) with { Lines = true };
+
+    /// <summary>
     /// A switch: on while on; a click turns it the other way and saves. Under a submenu it is
     /// best without a <paramref name="glyph"/>: Explorer's switches are a tick and words.
     /// </summary>
