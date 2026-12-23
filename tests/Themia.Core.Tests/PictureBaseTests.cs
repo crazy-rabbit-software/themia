@@ -111,6 +111,21 @@ public sealed class PictureBaseTests
         Assert.Equal(40, nothing.Picture.Height);
     }
 
+    [Theory]
+    [InlineData(320, 180, 30, 1)]
+    [InlineData(600, 20, 20, 2.0 / 3)]
+    [InlineData(400, 40, 30, 1)]
+    [InlineData(800, 800, 48, 1.6)]
+    public void S20884_a_foot_band_is_a_lists_row_smaller_only_in_a_strip(double width, double height, double room, double scale)
+    {
+        var spec = new PictureSpec(Item: ItemBase.Thin).Banded(width, height, new SizeDip(320, 180));
+        Assert.Equal(room, spec.ItemRoom!.Value, 6);
+        Assert.Equal(scale, spec.ItemFit!.Value.Scale, 6);
+        Assert.Equal(width, spec.ItemFit.Value.Width * scale, 6);
+        Assert.True(scale * Themia.Sdk.Kit.FamilyType.Body.FontSize >= ScaleFloor.Text);
+        Assert.Null(spec.Banded(width, 19, new SizeDip(320, 180)).Item);
+    }
+
     [Fact]
     public void S20872_across_the_card_the_items_controls_leave_first_then_the_item_and_nothing_is_cut()
     {

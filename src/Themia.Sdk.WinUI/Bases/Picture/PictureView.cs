@@ -277,6 +277,7 @@ public sealed partial class PictureView : Grid
         if (lay.Item is { } at)
         {
             _foot.Fits = _spec.ItemRoom is not null;
+            _foot.At = _spec.ItemFit;
             _foot.Height = at.Height;
             if (lay.Controls != _controls)
             {
