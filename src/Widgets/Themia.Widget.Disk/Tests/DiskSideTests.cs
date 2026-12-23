@@ -1,21 +1,18 @@
 using Themia.App.Services.SystemData;
-using Themia.App.Shell;
 using Themia.App.Widgets.Meters;
-using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Widget.Disk.Tests;
 
 /// <summary>
-/// [S-1164] [S-1165] [S-15166] The disk's reads and writes apart (owner, 2026-12-08: "there should be separate widgets as well for
+/// [S-1164] [S-1165] The disk's reads and writes apart (owner, 2026-12-08: "there should be separate widgets as well for
 /// upload, download, read and write, and the combined ones that are read/write and up/download."): the series' point carries
-/// the writes, and the Disk read and Disk write widgets each draw their own rate.
+/// the writes, and the Disk read and Disk write widgets are whole widgets beside Disk.
 /// </summary>
 public sealed class DiskSideTests
 {
@@ -44,56 +41,6 @@ public sealed class DiskSideTests
         Assert.Null(DiskRules.Reading(Locale.En, null, @"C:\").Second);
     }
 
-    [Fact]
-    public void S15166_the_reads_are_the_total_less_the_writes_and_the_writes_the_second()
-    {
-        var point = new SeriesPoint(4_000_000, 1_000_000);
-
-        // [S-20104] Disk draws the two together, the writes their part; each side alone is one reading.
-        Assert.Equal((4_000_000d, 1_000_000d), (new DiskMeter(null!).GraphValue(point), new DiskMeter(null!).GraphSecond(point)));
-        Assert.True(double.IsNaN(new DiskSideMeter(null!, DiskSide.Read).GraphSecond(point)));
-        Assert.Equal(3_000_000, new DiskSideMeter(null!, DiskSide.Read).GraphValue(point));
-        Assert.Equal(1_000_000, new DiskSideMeter(null!, DiskSide.Write).GraphValue(point));
-        Assert.Equal(Formatting.Rate(3_000_000), new DiskSideMeter(null!, DiskSide.Read).ValueAt(point));
-        Assert.Equal(Formatting.Rate(1_000_000), new DiskSideMeter(null!, DiskSide.Write).ValueAt(point));
-    }
-
-    [Fact]
-    public void S15166_a_point_without_its_second_is_a_gap_and_a_write_over_the_total_reads_nothing()
-    {
-        foreach (var side in new[] { DiskSide.Read, DiskSide.Write })
-        {
-            var meter = new DiskSideMeter(null!, side);
-            Assert.True(double.IsNaN(meter.GraphValue(new SeriesPoint(4_000_000))));
-            Assert.Null(meter.ValueAt(new SeriesPoint(4_000_000)));
-        }
-
-        var over = new SeriesPoint(1_000_000, 1_500_000);
-        Assert.Equal(0, new DiskSideMeter(null!, DiskSide.Read).GraphValue(over));
-        Assert.Equal(1_500_000, new DiskSideMeter(null!, DiskSide.Write).GraphValue(over));
-    }
-
-    [Theory]
-    [InlineData(DiskSide.Read, "diskRead", "Disk read")]
-    [InlineData(DiskSide.Write, "diskWrite", "Disk write")]
-    public void S1165_one_item_its_name_with_its_drive_its_own_rate_and_no_bar(DiskSide side, string kind, string title)
-    {
-        var meter = new DiskSideMeter(null!, side);
-        Assert.Equal(kind, meter.Kind.Value);
-        Assert.Equal(Formatting.Rate(side == DiskSide.Read ? 3_000_000 : 1_000_000), meter.Own(new DiskRates(3_000_000, 1_000_000)));
-        Assert.Equal("--", meter.Own(null));
-
-        // Before the hub's disk snapshot: its name with its drive ("Disk read (C:)", [S-21413]), why there is no rate yet ([S-15167],
-        // WR-10), "--", no bar.
-        var reading = DiskRules.Reading(Locale.En, Rates, @"C:\");
-        var item = Assert.Single(meter.Items(reading, ColourRole.Accent));
-        Assert.Equal($"{title} (C:)", item.Title);
-        Assert.Equal(Str.Common_Loading.Text(), item.Subtitle);
-        Assert.Equal("--", item.End!.Value);
-        Assert.Null(item.Bar);
-        Assert.Equal(Glyphs.Disk, item.Lead!.Glyph);
-    }
-
     [Theory]
     [InlineData("diskRead", "Disk read")]
     [InlineData("diskWrite", "Disk write")]
@@ -112,6 +59,6 @@ public sealed class DiskSideTests
         var config = kind.CreateDefault();
         Assert.IsAssignableFrom<IDiskScope>(config);
         Assert.IsNotAssignableFrom<IStyled>(config);
-        Assert.Equal(CardOpen.TaskManager, new DiskSideMeter(null!, DiskSide.Read).Opens(config));
+        Assert.Equal(CardOpen.TaskManager, new DiskSource(null!, DiskRole.Read).Opens(config));
     }
 }

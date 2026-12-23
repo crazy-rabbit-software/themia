@@ -1,18 +1,14 @@
-using System.Text.Json.Serialization;
-using Themia.App.Shell;
-using Themia.Core.Localization;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Widget.Disk;
 
 namespace Themia.Core.Model;
 
 /// <summary>
 /// [S-1822] [S-1165] What the disk's three widgets share (the reads and writes together, the reads, the writes): the drive they
-/// are about, one drive or every drive together, its series of the hub.
+/// are about, one drive or every drive together, its series of the hub; the title bar and the span are every system meter's (<see cref="MeterConfig"/>).
 /// </summary>
-public abstract class DiskRateConfig : ReadingConfig, IReadsSystem, IDiskScope
+public abstract class DiskRateConfig : MeterConfig, IReadsSystem, IDiskScope
 {
     /// <summary>[S-1822] One drive (<see cref="Drive"/>) or every drive together.</summary>
     public DiskScope Scope { get; set; } = DiskScope.OneDrive;
@@ -31,9 +27,8 @@ public abstract class DiskRateConfig : ReadingConfig, IReadsSystem, IDiskScope
         where T : DiskRateConfig
     {
         ArgumentNullException.ThrowIfNull(copy);
-        copy.Scope = Scope;
-        copy.Drive = Drive;
-        return copy;
+        (copy.Scope, copy.Drive) = (Scope, Drive);
+        return With(copy);
     }
 }
 
