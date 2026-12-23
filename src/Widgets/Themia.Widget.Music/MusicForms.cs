@@ -235,6 +235,32 @@ public static class MusicForms
         {
             yield return Stack(parts);
         }
+
+        // Buttons alone stand in a box of their own size where a row's height is not there.
+        if (parts.Count > 0 && parts.All(p => Buttons.Contains(p)))
+        {
+            yield return Bare(parts);
+        }
+    }
+
+    /// <summary>Nothing but buttons, close about them and at their own size at most: a small card's, the line's take over from it.</summary>
+    private static Shape Bare(IReadOnlyCollection<MusicPart> parts)
+    {
+        var item = Measure(parts, ItemBase.Row);
+        var wide = Centred(item.Controls);
+        return new Shape(ItemBase.Row, wide, double.PositiveInfinity, wide, Centred(item.ControlsHeight), Floor(0, item), false, 1, 0);
+    }
+
+    /// <summary>The box a centred content of <paramref name="content"/> stands in, <see cref="FamilySpace.CentredInsetAt"/> turned round.</summary>
+    private static double Centred(double content)
+    {
+        var box = content;
+        while (box - (2 * FamilySpace.CentredInsetAt(box)) < content - Close)
+        {
+            box += 0.5;
+        }
+
+        return box;
     }
 
     private static Shape Line(IReadOnlyCollection<MusicPart> parts, ItemBase on, bool whole)
@@ -267,8 +293,10 @@ public static class MusicForms
         var need = RowForms.Need(item, RowForm.FullStack)!.Value;
         var least = Math.Max(Name(1), Math.Max(item.Controls, item.Slider));
 
-        // Under the width the row's own line would be whole in, or it takes that.
-        var most = Math.Max(least, ItemSliders.Least + FamilySpace.S3 + item.Controls - LayoutMath.Tolerance);
+        // Under the width the row's own line would stand in (its slider, else the start of its title), or it takes that and cuts the title.
+        // An item shown again counts the gap over its stacked buttons as their height, so the line has to lose to that stack too.
+        var line = Math.Max(item.Slider, RowForms.NameLeast) + FamilySpace.S3 + item.Controls;
+        var most = Math.Max(least, (line * need.Height / (need.Height + FamilySpace.S3)) - (2 * LayoutMath.Tolerance));
 
         // Over the slider the artist follows the title: the text grows only once that line is as wide as it gets.
         var whole = item.Slider > 0 ? most : least;
