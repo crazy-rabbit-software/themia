@@ -17820,6 +17820,11 @@ item base's machinery above draws them; what each base is stands in one place, t
   playing's, [S-20874]) says how much of the card the item takes: its height over or under the picture, or its width
   **beside** it (`PictureItemAt.Beside`, a strip's). In that room the item is a lone row, in the form and at the scale it
   holds ([S-20604]; `PictureFoot`). Tests `PictureBaseTests.S20873_`.
+- **[S-20884]** **A foot item in a stated box** (`PictureSpec.ItemFit`): the widget's own forms may also say the item's box at scale 1
+  and the scale it is drawn at, in the middle of its room (now playing's, [S-20874]); or as a list draws it (`Listed`).
+  `PictureSpec.Banded` is that for a foot band over a picture (the stream's, the slideshow's): a list's thin row up to a new
+  card, up to 1.6 times it in a larger one, in a strip lower than the row the strip itself without buttons
+  (`FootPressed`), none under 20. Tests `PictureBaseTests.S20884_`.
 - **[S-20883]** **A slider's thumb is whole at both ends** (`ControlsBlock.RowSlider`): its ring stands 2 outside the thumb and was cut
   flat at 0 and at the end by the slider's own edge, which now stands 2 further out; the rail stays where it was.
 - **[S-18717]** **The base alone** (Debug): `--render picture-base <out.png> [--theme light|dark]` draws the picture base in

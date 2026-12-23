@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Themia.Sdk.Bases.Picture;
 using Themia.Sdk.WinUI.Items;
 using Windows.Foundation;
 
@@ -26,6 +28,22 @@ internal sealed partial class PictureFoot : Panel
             }
         }
     }
+
+    /// <summary>[S-20880] The box and the scale the widget's own forms give the fitted item; null: the room is its box.</summary>
+    public PictureItemFit? At
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private readonly CompositeTransform _drawn = new();
 
     /// <summary>Hold <paramref name="item"/> in place of the one before; null: none.</summary>
     public void Take(ItemView? item)
@@ -60,7 +78,26 @@ internal sealed partial class PictureFoot : Panel
             if (Fits && ReferenceEquals(child, _item))
             {
                 child.Measure(Of(finalSize));
-                _item!.ArrangeRow(finalSize.Width, finalSize.Height);
+                var box = Box(finalSize);
+                var own = 1.0;
+                if (At is { Listed: true })
+                {
+                    _item!.Arrange(new Rect(0, 0, box.Width, box.Height));
+                }
+                else
+                {
+                    _item!.ArrangeRow(box.Width, box.Height);
+                    own = _item.FitRow(box.Width, box.Height);
+                }
+
+                if (At is { } at)
+                {
+                    // One transform for the row's own scale and the widget's, about the box's top left.
+                    _drawn.ScaleX = _drawn.ScaleY = at.Scale * own;
+                    _drawn.TranslateX = ((finalSize.Width - (at.Width * at.Scale)) / 2) + (at.Shift * at.Scale);
+                    _drawn.TranslateY = (finalSize.Height - (at.Height * at.Scale)) / 2;
+                    _item.RenderTransform = _drawn;
+                }
             }
             else
             {
@@ -71,10 +108,18 @@ internal sealed partial class PictureFoot : Panel
         return finalSize;
     }
 
+    private Size Box(Size room) => At is { } at ? new Size(at.Width, at.Height) : room;
+
     /// <summary>The room the item is laid in: this one over the scale of the form it takes in it.</summary>
     private Size Of(Size room)
     {
         if (!Fits || room.Width <= 0 || room.Height <= 0)
+        {
+            return room;
+        }
+
+        room = Box(room);
+        if (At is { Listed: true })
         {
             return room;
         }
