@@ -60,10 +60,16 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   `--background transparent`.
 - **[S-19014]** *(Retired by [S-18830]: the search box detail is gone; the head's search icon is the one search.)*
 - **[S-16973]** **Contact** (`contact`, owner: "contact should get a single too"): one person the user picks (**Person**: one of
-  the people the contacts widgets read last, `ContactsSeen`), on the item base's face ([S-16957]); no one picked, or the one
-  picked no longer there, keeps the face: "--" and why (WR-10). A click writes to them, a right-click their menu; the card
+  the people the contacts widgets read last, `ContactsSeen`), on the item base's face ([S-16957]); no one picked is the
+  Set up message ([S-20521]); the one picked no longer there keeps the face: "--" and why (WR-10). A click writes to them, a right-click their menu; the card
   lights as the person ([S-11940]). Its page: Person, its parts, the accounts. Tests `ContactItemsTests.S16973_`,
   `ContactsMenuTests.S16973_`.
+- **[S-20521]** **A Contact with no one picked is not set up** (WR-44: "when there is an error or the widget is not properly setup
+  it should not show the individual items anymore"; WR-47: single items too): the card's Set up message (root [S-1862]) stands
+  in place of the face, "Choose a person" and Set up, which opens its page at Person; while no account brings people there is
+  no Person line and it opens Accounts. A picked person without a contacts account is the same message in the account's words.
+  The Contacts list keeps saying it under its head ([S-15785]). Before, the face stood there with "--" and "No one picked".
+  Render `--state nobody`. Tests `ContactsMenuTests.S20521_`.
 - **[S-20385]** **Person** is a lookup by name among those people (`WidgetMenuLines.Search`), "Pick a person" first, never a list of 200;
   someone no longer there is said so. Tests `ContactsMenuTests.S20385_`.
 - **[S-11406]** *(Retired by [S-16972]: each layout's sizes are the item base's arrangements'.)*
@@ -77,7 +83,7 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   People lines are gone ([S-16972], [S-583]).
 - **[S-2045]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]):
   neither the Contacts nor the Contact view is an `IWidgetOpens`. A person's own click writes to them, else calls them
-  ([S-1277]); a click on the head, on the room under the last person or on the Contact's face with no one on it does
+  ([S-1277]); a click on the head, on the room under the last person or on the Contact's face whose person is gone does
   nothing, and that face lights under the pointer only while it shows a person (WR-92). Before, such a click opened the
   account's contacts on the web. Tests `ContactsOpenTests.S2045_`.
 

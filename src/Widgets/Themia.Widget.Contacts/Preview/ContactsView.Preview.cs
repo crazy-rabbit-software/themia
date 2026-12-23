@@ -54,10 +54,12 @@ internal sealed partial class ContactsView : IWidgetPreviewState
     }
 }
 
-/// <summary>Debug renders only: <c>sample</c> (the first of the cast), <c>nobody</c> (none picked yet).</summary>
+/// <summary>Debug renders only: <c>sample</c> (the first of the cast), <c>nobody</c> (none picked yet: the card's Set up, [S-20521]).</summary>
 internal sealed partial class ContactView : IWidgetPreviewState
 {
     public IReadOnlyList<string> PreviewStates { get; } = ["sample", "nobody"];
+
+    public Themia.Core.Model.WidgetConfig? DrawnConfig { get; private set; }
 
     public Task ShowPreviewStateAsync(string state)
     {
@@ -68,6 +70,7 @@ internal sealed partial class ContactView : IWidgetPreviewState
 
         _feed.Held = ContactsView.SamplePeople();
         _sample = false;
+        DrawnConfig = new Themia.Core.Model.ContactConfig();
         Render();
         return Task.CompletedTask;
     }

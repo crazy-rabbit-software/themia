@@ -37,7 +37,7 @@ public static class ContactItems
             Tooltip: tooltip);
     }
 
-    /// <summary>[S-16973] A Contact with no one picked, or the one picked no longer there: "--" and why (WR-10).</summary>
+    /// <summary>[S-16973] A Contact whose person is no longer there, or not read yet: "--" and why (WR-10).</summary>
     public static Item Nobody(string why) => new(string.Empty, "--", new ItemLead(Glyphs.Contact), why, Tooltip: why, Muted: true);
 
     /// <summary>[S-16972] A person's words for their parts: Name, Role, Email, Phone.</summary>

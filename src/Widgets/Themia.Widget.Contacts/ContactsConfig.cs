@@ -18,17 +18,17 @@ namespace Themia.Core.Model;
 /// </summary>
 public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests, IChoosesAccounts, IItemParts
 {
-    /// <summary>[S-1862] What its Set up row says it waits for.</summary>
-    string? ISetupRule.SetupSentence => ContactsStr.Contacts_Setup_Sentence.Text();
+    /// <summary>[S-1862] What its Set up says it waits for.</summary>
+    public virtual string? SetupSentence => ContactsStr.Contacts_Setup_Sentence.Text();
 
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests) => interests.Of<ContactsInterest>().Add(new ContactsInterest([.. AccountIds]));
 
     /// <summary>[S-6906] It waits for setup while this holds.</summary>
-    public bool NeedsSetup(FeatureSet signedIn) => !signedIn.Has(HostFeatures.Contacts);
+    public virtual bool NeedsSetup(FeatureSet signedIn) => !signedIn.Has(HostFeatures.Contacts);
 
-    /// <summary>[S-15785] It says so in its own state's line over its items kept empty, as the calendar does: no card line over it.</summary>
-    bool ISetupRule.SetsUpInPlace => true;
+    /// <summary>[S-1881] Whether its view says so itself; by default the card's Set up message stands in place of the face.</summary>
+    public virtual bool SetsUpInPlace => false;
 
     /// <summary>The accounts to show; empty means every contacts account.</summary>
     [JsonConverter(typeof(LenientIdListConverter))]
@@ -89,6 +89,9 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeade
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): a phone number is a text at the end.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
 
+    /// <summary>[S-15785] The list says so in its own state under its head, as the calendar does: no message of the card's over it.</summary>
+    public override bool SetsUpInPlace => true;
+
     /// <summary>[S-18830] The head's title as the user renamed it; empty: the kind's own word (root [S-18802]).</summary>
     public string Title { get; set; } = string.Empty;
 
@@ -148,7 +151,7 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeade
 
 /// <summary>
 /// [S-16973] The Contact widget: one person the user picked (owner, 2026-11-23: "contact should get a single too"), on the item
-/// base's face. Empty: none picked yet (the face says so).
+/// base's face. Empty: none picked yet, so it waits to be set up ([S-20521]).
 /// </summary>
 public sealed class ContactConfig : ContactsBaseConfig, Themia.Sdk.Bases.IItemBase
 {
@@ -160,6 +163,12 @@ public sealed class ContactConfig : ContactsBaseConfig, Themia.Sdk.Bases.IItemBa
 
     /// <summary>[S-16973] The person's id in their address book; empty for none.</summary>
     public string Person { get; set; } = string.Empty;
+
+    /// <summary>[S-20521] It waits for a person as well as for an account that brings people (WR-44, WR-47).</summary>
+    public override bool NeedsSetup(FeatureSet signedIn) => Person.Length == 0 || base.NeedsSetup(signedIn);
+
+    /// <summary>[S-20521] What is missing first: the person, else the account.</summary>
+    public override string? SetupSentence => Person.Length == 0 ? ContactsStr.Contacts_Setup_Person.Text() : base.SetupSentence;
 
     public override IReadOnlyList<string> Repair() => RepairShared("contact");
 

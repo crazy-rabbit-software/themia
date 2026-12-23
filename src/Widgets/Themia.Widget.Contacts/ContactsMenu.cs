@@ -29,7 +29,7 @@ internal static class ContactsMenu
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(accounts);
 
-        AccountLine(menu, config, accounts);
+        menu.Lines.Add(AccountMenuLines.Of(menu, config, accounts));
 
         // [S-19914] The Layout tab: every list's (root [S-19927]).
         var locale = Strings.Current;
@@ -43,13 +43,16 @@ internal static class ContactsMenu
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(accounts);
 
-        AccountLine(menu, config, accounts);
+        // [S-20521] Set up opens the person; while no account brings people, the accounts.
+        var feeds = AccountMenuLines.Feeds(config.AccountIds, accounts);
+        var from = AccountMenuLines.Of(menu, config, accounts);
+        menu.Lines.Add(feeds ? from : WidgetMenuLines.SetsUp(from));
         menu.Lines.Add(SettingsLine.Separator);
 
         var locale = Strings.Current;
-        if (AccountMenuLines.Feeds(config.AccountIds, accounts))
+        if (feeds)
         {
-            menu.Lines.Add(Person(menu, config));
+            menu.Lines.Add(WidgetMenuLines.SetsUp(Person(menu, config)));
         }
 
         menu.Lines.Add(ItemMenuLines.Parts(menu, config, ContactItems.Parts, name: part => ContactItems.PartName(part, locale)));
@@ -82,7 +85,4 @@ internal static class ContactsMenu
 
     /// <summary>How many people the lookup answers at once: a list longer than the screen is a wall.</summary>
     private const int PeopleFound = 40;
-
-    private static void AccountLine(WidgetMenuLines menu, ContactsBaseConfig config, IReadOnlyList<AccountInfo> accounts)
-        => menu.Lines.Add(AccountMenuLines.Of(menu, config, accounts));
 }

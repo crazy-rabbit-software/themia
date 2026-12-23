@@ -22,8 +22,8 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// [S-16973] One person on the item base's face (<see cref="ItemFace"/>; owner, 2026-11-23: "contact should get a single too"):
 /// the person the config picks, their monogram, name, role, address and number, read through the contacts' one feed. A
-/// click writes to them (else calls them), a right-click shows their menu; no one picked, or the one picked no longer
-/// there, keeps the face: "--" and why (WR-10), and a click on it opens nothing ([S-2045], WR-113). The card lights as
+/// click writes to them (else calls them), a right-click shows their menu; no one picked is the card's Set up message in
+/// place of the face ([S-20521]); the one picked no longer there keeps the face: "--" and why (WR-10), and a click on it opens nothing ([S-2045], WR-113). The card lights as
 /// the person, for them pointed at on the view too.
 /// </summary>
 internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware
@@ -164,9 +164,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
         _shown = !ready ? null
             : _config.Person.Length > 0 ? _feed.People.FirstOrDefault(c => c.Id == _config.Person)
             : _sample ? _feed.People.FirstOrDefault() : null;
-        var why = !ready ? screen.Sentence
-            : _config.Person.Length == 0 ? ContactsStr.Contacts_Pick.Text(locale)
-            : ContactsStr.WidgetsA_Contacts_None.Text(locale);
+        var why = ready ? ContactsStr.WidgetsA_Contacts_None.Text(locale) : screen.Sentence;
         var item = _shown is { } person ? ContactItems.Item(person) : ContactItems.Nobody(why);
         Card.Key = _shown is { } key ? LinkKeys.PersonLink(key.Email, key.Name) : null;
         _face.In(_config);
