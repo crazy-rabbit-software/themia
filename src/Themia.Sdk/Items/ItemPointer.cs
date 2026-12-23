@@ -24,6 +24,18 @@ public static class ItemPointer
     public static ItemState Under(bool acts, bool pressed) => !acts ? ItemState.Rest : pressed ? ItemState.Pressed : ItemState.Hover;
 
     /// <summary>
+    /// [S-20522] What an item is drawn in whenever it is drawn, a new read of a live list among them: what it shows under the
+    /// pointer now (<paramref name="under"/>; rest where the pointer is not on it), selected where the keyboard cursor
+    /// stands on it, both where both are.
+    /// </summary>
+    public static ItemState Drawn(ItemState under, bool cursor) => !cursor ? under : under switch
+    {
+        ItemState.Rest => ItemState.Selected,
+        ItemState.Hover => ItemState.SelectedHover,
+        _ => under,
+    };
+
+    /// <summary>
     /// [S-20520] Whether a point <paramref name="y"/> down a card that is one item is on that item: over its
     /// <paramref name="foot"/>. The room a taller card leaves under it (WR-153) is no part of it (WR-13), so nothing there
     /// lights or opens. Null: the card's face is the item, the whole card.

@@ -43,7 +43,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private int _first;
     private int _carry;
     private int _cursor = -1;
-    private ItemView? _pressed;
+
+    /// <summary>[S-20522] The item under the pointer and what it shows there (hover, pressed).</summary>
+    private (ItemView? View, ItemState State) _under;
     private double _statusRoom;
     private ItemView? _roomed;
 
@@ -855,7 +857,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         if (LightsItems && Acts)
         {
-            PointerPreview.Register(view, pressed => ItemFill.Paint(view, ItemRole.Row, ItemPointer.Under(acts: true, pressed)));
+            PointerPreview.Register(view, pressed => Under(view, ItemPointer.Under(acts: true, pressed)));
         }
         else
         {
@@ -883,21 +885,37 @@ public sealed partial class ItemList : Panel, IStatusRoom
         view.RightTapped -= OnRightTapped;
         view.Acted -= OnActed;
         PointerPreview.Forget(view);
+        if (ReferenceEquals(view, _under.View))
+        {
+            _under = default;
+        }
     }
 
     private void OnEntered(object sender, PointerRoutedEventArgs args)
     {
         if (sender is ItemView view && LightsItems && ActsNow)
         {
-            ItemFill.Paint(view, ItemRole.Row, ItemState.Hover);
+            Under(view, ItemState.Hover);
         }
+    }
+
+    /// <summary>[S-20522] What <paramref name="view"/> shows under the pointer from now on, kept through every redraw until the pointer changes it.</summary>
+    private void Under(ItemView view, ItemState state)
+    {
+        _under = (view, state);
+        Paint(view);
     }
 
     private void OnLeft(object sender, PointerRoutedEventArgs args)
     {
         if (sender is ItemView view)
         {
-            _pressed = null;
+            // The next item may have the pointer already: only this one's look is let go.
+            if (ReferenceEquals(view, _under.View))
+            {
+                _under = default;
+            }
+
             Paint(view);
         }
     }
@@ -906,8 +924,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         if (sender is ItemView view && LightsItems && ActsNow)
         {
-            _pressed = view;
-            ItemFill.Paint(view, ItemRole.Row, ItemState.Pressed);
+            Under(view, ItemState.Pressed);
         }
     }
 
@@ -915,8 +932,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         if (sender is ItemView view)
         {
-            _pressed = null;
-            ItemFill.Paint(view, ItemRole.Row, LightsItems && ActsNow ? ItemState.Hover : ItemState.Rest);
+            Under(view, ItemPointer.Under(LightsItems && ActsNow, pressed: false));
         }
     }
 
@@ -971,16 +987,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
         return true;
     }
 
-    /// <summary>An item at rest: its fill, or the selected fill where the keyboard cursor stands on it.</summary>
+    /// <summary>An item as it stands: its look under the pointer, the selected fill where the keyboard cursor is on it, else its rest.</summary>
     private void Paint(ItemView view)
     {
-        if (ReferenceEquals(view, _pressed))
-        {
-            return;
-        }
-
         var at = _views.IndexOf(view);
-        ItemFill.Paint(view, ItemRole.Row, at >= 0 && at == _cursor ? ItemState.Selected : ItemState.Rest);
+        var under = ReferenceEquals(view, _under.View) ? _under.State : ItemState.Rest;
+        ItemFill.Paint(view, ItemRole.Row, ItemPointer.Drawn(under, cursor: at >= 0 && at == _cursor));
     }
 
     private void MoveCursor(int index)
