@@ -32,8 +32,9 @@ public static class TaskSpec
     /// date), the critical tone while late, the done group under its heading, and its tooltip.
     /// </summary>
     /// <param name="listName">The list it is from, for Today's rows; null otherwise.</param>
+    /// <param name="merged">[S-18856] The row is one of a list over every account: its list's name is small.</param>
     /// <param name="doneCount">How many finished tasks the list shows, for the heading.</param>
-    public static KitItem Item(TaskItem task, DateOnly today, bool showDueDate, string? listName, int doneCount)
+    public static KitItem Item(TaskItem task, DateOnly today, bool showDueDate, string? listName, bool merged, int doneCount)
     {
         ArgumentNullException.ThrowIfNull(task);
 
@@ -54,7 +55,8 @@ public static class TaskSpec
             Badges: task.Important ? [new KitBadge("!", KitTone.Critical)] : null,
             Group: task.Completed ? new KitGroup(DoneGroup, TasksStr.WidgetsC_Tasks_CompletedHeading.Format(("count", doneCount))) : null,
             Tooltip: Tooltip(task, due),
-            Due: words);
+            Due: words,
+            SmallSubtitle: merged);
     }
 
     private static string Tooltip(TaskItem task, Due? due)
