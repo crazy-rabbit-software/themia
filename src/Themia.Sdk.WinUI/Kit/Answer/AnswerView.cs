@@ -43,7 +43,8 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
                 var least = AnswerPlan.Least(HeadLayout.NaturalBand);
                 return new HeadItem(least.Width, least.Height, Own: true);
             },
-            host);
+            host,
+            always: true);
         _frame.Add(Face);
         _frame.Message(_message);
         _frame.BodySized = Lay;
