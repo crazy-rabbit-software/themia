@@ -16,7 +16,7 @@ using Themia.Sdk.Bases.Head;
 namespace Themia.App.Shell.Gallery;
 
 /// <summary>
-/// [S-20898] Debug only: <c>Themia.exe --render scaled &lt;outDir&gt; [--displays WxH,..]</c>. The ready-made views (Home, Work)
+/// [S-20898] Debug only: <c>Themia.exe --render scaled &lt;outDir&gt; [--displays WxH[+bar],..]</c>. The ready-made views (Home, Work)
 /// and a sample desktop (cards that touch, stand a cell apart and in equal columns, a rolled-up list, a fence, desktop icons),
 /// each as displays of other sizes show it: a real <see cref="Services.AppHost"/> over a detached store and one real surface a
 /// display, at 100 %, its taskbar at the foot. Per view and display the surface's own picture with its grid drawn over it
@@ -30,7 +30,7 @@ internal static class ScaledRender
     private const string Scope = "scaled-render";
     private const string Id = "scaled-render-display";
 
-    /// <summary>The taskbar at the foot of every display, DIPs.</summary>
+    /// <summary>The taskbar at the foot of every display that names none of its own (<c>+bar</c>), DIPs.</summary>
     private const int Taskbar = 48;
 
     /// <summary>A sheet's cell and its margins, DIPs; and how wide its rows of screens go.</summary>
@@ -45,9 +45,9 @@ internal static class ScaledRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "scaled",
-        "<outDir> [--displays WxH,..] [--raster 100]",
+        "<outDir> [--displays WxH[+bar],..] [--raster 100]",
         $"""
-        the ready-made views (Home, Work) and a sample desktop as displays of other sizes ({Common} by default, in DIPs) show
+        the ready-made views (Home, Work) and a sample desktop as displays of other sizes ({Common} by default, in DIPs; +bar: the height of its taskbar, 48 where none is named) show
         them: every display's own picture with its grid over it (<view>-<w>x<h>.png), and a sheet a view with all of them
         beside the design, each box on its lines with its cells, kept and lost seams and overlaps marked (<view>-sheet.png)
         [S-20891] [S-20898]
@@ -59,7 +59,7 @@ internal static class ScaledRender
         var outDir = run.PathArg(0);
         if (Parse(run.Option("--displays") ?? Common) is not { } sizes)
         {
-            Console.WriteLine($"scaled: '{run.Option("--displays")}' is not a list of WxH");
+            Console.WriteLine($"scaled: '{run.Option("--displays")}' is not a list of WxH or WxH+bar");
             return RenderCommandLine.UsageError;
         }
 
@@ -68,9 +68,9 @@ internal static class ScaledRender
         state.Views.Add(Sample());
         var made = state.Views.ToDictionary(v => v.Id, Boxes, StringComparer.Ordinal);
         var shown = state.Views.ToDictionary(v => v.Id, _ => new List<(string Name, ScaleScreen Screen, IReadOnlyList<Part> Parts)>(), StringComparer.Ordinal);
-        foreach (var (width, height) in sizes)
+        foreach (var (width, height, bar) in sizes)
         {
-            await DisplayAsync(state, width, height, outDir, run, shown).ConfigureAwait(true);
+            await DisplayAsync(state, width, height, bar, outDir, run, shown).ConfigureAwait(true);
         }
 
         using var harness = RenderHarness.Open(run);
@@ -95,22 +95,22 @@ internal static class ScaledRender
 
     /// <summary>One display of <paramref name="width"/> × <paramref name="height"/> DIPs showing each view in turn: what it shows and its picture.</summary>
     private static async Task DisplayAsync(
-        AppState state, int width, int height, string outDir, RenderRun run, Dictionary<string, List<(string, ScaleScreen, IReadOnlyList<Part>)>> shown)
+        AppState state, int width, int height, int bar, string outDir, RenderRun run, Dictionary<string, List<(string, ScaleScreen, IReadOnlyList<Part>)>> shown)
     {
         state.ShowViewOn(Id, state.Views[0].Id);
         var desk = StandInDesktop.Create(Scope, state);
         try
         {
             using var machine = RenderMachine.Install(desk.Host.Ticker, run.Dispatcher);
-            var surface = desk.AddAtHundred(StandInDesktop.Display(Id, StandInDesktop.OffScreen(width, height), Taskbar) with { IsPrimary = true });
+            var surface = desk.AddAtHundred(StandInDesktop.Display(Id, StandInDesktop.OffScreen(width, height), bar) with { IsPrimary = true });
             desk.Show();
             foreach (var view in state.Views.ToList())
             {
                 desk.Host.Mutate(s => s.ShowViewOn(Id, view.Id), undo: null);
-                var name = $"{Safe(view.Name)}-{width}x{height}";
+                var name = $"{Safe(view.Name)}-{width}x{height}{(bar == Taskbar ? string.Empty : $"-bar{bar}")}";
                 await desk.ReadyAsync(name).ConfigureAwait(true);
                 var arrangement = desk.Host.ShownArrangement(view, surface.Surface);
-                shown[view.Id].Add(($"{width} x {height}", ScaleScreen.Of(surface.Metrics), Parts(arrangement)));
+                shown[view.Id].Add(($"{width} x {height}{(bar == Taskbar ? string.Empty : $", taskbar {bar}")}", ScaleScreen.Of(surface.Metrics), Parts(arrangement)));
                 await PictureAsync(surface, System.IO.Path.Combine(outDir, name + ".png")).ConfigureAwait(true);
             }
         }
@@ -299,19 +299,21 @@ internal static class ScaledRender
     private static SolidColorBrush Brush(byte r, byte g, byte b, byte a = 255) => new(Windows.UI.Color.FromArgb(a, r, g, b));
 
     /// <summary>"2560x1440,1920x1080": the displays; null for a list that is not that.</summary>
-    private static List<(int Width, int Height)>? Parse(string text)
+    private static List<(int Width, int Height, int Bar)>? Parse(string text)
     {
-        var list = new List<(int, int)>();
+        var list = new List<(int, int, int)>();
         foreach (var part in text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         {
-            var size = part.Split('x', 'X');
+            var (screen, bar) = part.Split('+') is [var before, var after] ? (before, after) : (part, Taskbar.ToString(CultureInfo.InvariantCulture));
+            var size = screen.Split('x', 'X');
             if (size.Length != 2 || !int.TryParse(size[0], CultureInfo.InvariantCulture, out var width) || !int.TryParse(size[1], CultureInfo.InvariantCulture, out var height)
+                || !int.TryParse(bar, CultureInfo.InvariantCulture, out var taskbar) || taskbar < 0 || taskbar > 200
                 || width < 320 || height < 240 || width > 8000 || height > 8000)
             {
                 return null;
             }
 
-            list.Add((width, height));
+            list.Add((width, height, taskbar));
         }
 
         return list.Count > 0 ? list : null;
