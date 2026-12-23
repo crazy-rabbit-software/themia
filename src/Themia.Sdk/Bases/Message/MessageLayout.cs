@@ -100,8 +100,8 @@ public static class MessageLayout
     /// <summary>The sentence's lines at most at the natural size, and in a small card.</summary>
     public const int StackLines = 2, MostLines = 8;
 
-    /// <summary>[S-20790] The share of a large card its message keeps, and the most it grows to.</summary>
-    public const double LargeShare = 1.0 / 3, MostScale = 2;
+    /// <summary>[S-20790] A message grows with a card larger than this both ways (every natural card is smaller), to at most twice, and never past half of it.</summary>
+    public const double LargeCard = 400, LargeShare = 0.5, MostScale = 2;
 
     private const double Noise = 1e-6;
 
@@ -120,6 +120,12 @@ public static class MessageLayout
     /// <summary>[S-18671] Lay <paramref name="m"/> in a card <paramref name="width"/> × <paramref name="height"/>.</summary>
     public static MessageLay Lay(double width, double height, MessageMeasure m)
     {
+        // A card gliding open, or a body its head left no room, has nothing to lay it in.
+        if (!(width > 0) || !(height > 0))
+        {
+            return new MessageLay(MessageForm.Icon, 0, default, default, 0, default, default) { Scale = 1 };
+        }
+
         // The whole message at its natural size, the stack before the row.
         foreach (var whole in Whole(m))
         {
@@ -127,7 +133,8 @@ public static class MessageLayout
             var scale = FormFit.ScaleOf(need, width, height);
             if (scale >= 1 - Noise)
             {
-                var grown = Math.Min(width * LargeShare / Math.Max(1, need.Width), height * LargeShare / Math.Max(1, need.Height));
+                var share = Math.Min(width * LargeShare / Math.Max(1, need.Width), height * LargeShare / Math.Max(1, need.Height));
+                var grown = Math.Min(share, Math.Min(width, height) / LargeCard);
                 return Place(whole, m, width, height, Math.Clamp(Math.Min(grown, scale), 1, MostScale));
             }
         }

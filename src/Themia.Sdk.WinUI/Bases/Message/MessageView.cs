@@ -83,6 +83,7 @@ public sealed partial class MessageView : Panel
         ToolTipService.SetToolTip(this, state.Tooltip);
         Visibility = Visibility.Visible;
         InvalidateMeasure();
+        Tell(this);
     }
 
     /// <summary>Say <paramref name="sentence"/> as a <paramref name="kind"/> message led by <paramref name="glyph"/>, with its one action when it has one.</summary>
@@ -97,6 +98,23 @@ public sealed partial class MessageView : Panel
     {
         Visibility = Visibility.Collapsed;
         _state = null;
+        Tell(this);
+    }
+
+    /// <summary>[S-20791] What the message stands in, told as it comes and goes: a widget too small for its items shows it in the whole card.</summary>
+    private static void Tell(MessageView message)
+    {
+        static DependencyObject? Up(DependencyObject node)
+            => Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node) ?? (node as FrameworkElement)?.Parent;
+
+        for (var node = Up(message); node is not null; node = Up(node))
+        {
+            if (node is IHoldsMessage holder)
+            {
+                holder.Message(message, message.Shown);
+                return;
+            }
+        }
     }
 
     /// <summary>The action as the row's and the stack's button and as a line's small one; only the one the form uses shows.</summary>
@@ -268,4 +286,10 @@ public sealed partial class MessageView : Panel
     }
 
     private static Size Of(DipRect box, double scale) => new(Math.Max(0, box.Width / scale), Math.Max(0, box.Height / scale));
+}
+
+/// <summary>[S-20791] A part of a widget that stands differently while a message is shown somewhere in it.</summary>
+internal interface IHoldsMessage
+{
+    void Message(MessageView message, bool shown);
 }

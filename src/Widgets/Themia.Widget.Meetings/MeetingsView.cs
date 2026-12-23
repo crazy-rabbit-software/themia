@@ -10,6 +10,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -76,11 +77,19 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
         _frame.Head.PickFirst = () => kit.List.Point(0);
         _frame.Titled(static () => MeetingsStr.Meetings_List_Label.Text());
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.BodySized = _binding.Size;
         _frame.Over(kit.List);
         _frame.Message(_binding.State);
         Children.Add(_frame);
 
         // [S-20434] Rolled up, the head says how many of its meetings are left today.
+        // [S-20793] Too small for a meeting's row: the next one and when it starts.
+        _frame.Headline = () => _source.Next is { } next
+            ? HeadlineItem.Of(
+                string.IsNullOrWhiteSpace(next.Subject) ? Str.Calendar_NoTitle.Text() : next.Subject,
+                new ItemLead(Glyphs.Calendar),
+                ItemEnd.Reading(LocaleFormat.Time(Strings.Current, TimeZoneInfo.ConvertTime(next.Start, TimeZoneInfo.Local).DateTime), string.Empty))
+            : null;
         _binding.Drawn += () => _frame.Head.Overview(Glyphs.Calendar, _source.LeftToday, static n => MeetingsStr.Meetings_Head_Today.Format(("count", LocaleFormat.Integer(n))));
         _binding.Status.Place(this);
     }
@@ -282,6 +291,9 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
 
         /// <summary>[S-20434] How many of the meetings listed are left today; null while the list is not what is shown.</summary>
         public int? LeftToday => _view._binding.Last.Items.Count == 0 ? null : MeetingItems.LeftToday(_shown, _view._clock(), TimeZoneInfo.Local);
+
+        /// <summary>[S-20793] The first listed that is not over; null with none.</summary>
+        public CalendarEvent? Next => _shown.FirstOrDefault(m => m.End > _view._clock());
 
         public CalendarEvent? MeetingOf(string id) => _shown.FirstOrDefault(m => MeetingItems.Id(m) == id);
     }

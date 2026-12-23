@@ -8,6 +8,7 @@ using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -74,6 +75,10 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         _frame.Head.Searchable = false;
         _frame.Titled(static () => TopProcessesStr.Details_Catalog_Processes_Label.Text());
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+
+        // [S-20793] The process that takes the most: a count of a list that always shows as many says nothing.
+        _frame.Headline = () => _list.Items.Count > 0 ? HeadlineItem.Of(_list.Items[0]) : null;
+        _frame.HeadlineLead = (lead, side) => _list.Lead?.Invoke(lead, side);
         _frame.Over(_list);
         Children.Add(_frame);
     }
@@ -175,6 +180,7 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         _apps = items.ToDictionary(i => i.Item.Id, i => i.App, StringComparer.Ordinal);
         _list.Cells = _config.Cells();
         _list.Show([.. items.Select(i => i.Item)], _config, TopProcessesRules.Parts, TopProcessesRules.Shape(_config.HiddenParts), stock: _host.IsPreview);
+        _frame.HeadlineChanged();
     }
 
     /// <summary>[S-2017] Task Manager, through the host's launcher.</summary>

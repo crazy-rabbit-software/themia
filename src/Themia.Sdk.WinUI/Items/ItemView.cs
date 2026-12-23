@@ -336,6 +336,7 @@ public sealed partial class ItemView : Grid, IRuledRow
     /// <summary>[S-20495] Where its text starts, from its start edge: its title's column in a table, else past its lead.</summary>
     internal double TextStart => _style == ItemStyle.Table
         ? FamilySpace.Inset + (_columns?.FirstOrDefault(c => c.Part == ItemPart.Title && c.Cell < 0).X ?? 0)
+        : _kept is { Keep: RowKeep.Mark } ? 0
         : RowDividers.TextStart(_lead.Visibility == Visibility.Visible ? ItemLayout.LeadSide(ItemDensities.Of(_style)) : 0);
 
     void IRuledRow.Rule() => Rule();
@@ -537,7 +538,7 @@ public sealed partial class ItemView : Grid, IRuledRow
     {
         if (ItemDensities.IsRow(_style) && ColumnDefinitions.Count > 2)
         {
-            ColumnDefinitions[2].MinWidth = _held > 0 ? _held + _room : 0;
+            ColumnDefinitions[2].MinWidth = _held > 0 && !_endLeft ? _held + _room : 0;
         }
     }
 
@@ -738,8 +739,14 @@ public sealed partial class ItemView : Grid, IRuledRow
         // [S-20495] The divider starts at the text, which a lead that came or went, or other columns, moved.
         Rule();
 
-        // [S-20604] A single item's row takes its form from these parts in the next measure.
+        // [S-20604] A single item's row takes its form from these parts in the next measure, [S-20794] a list's what its width keeps.
         Drawn(draw);
+        _kept = null;
+        if (ItemDensities.IsRow(_style))
+        {
+            Keeps(true, Texts);
+            Keeps(_controls is { Shown.Count: > 0 }, _controls);
+        }
     }
 
     /// <summary>[S-16948] [S-17740] The end slot: a reading (the value block's line in every arrangement), a text, or the action's button.</summary>

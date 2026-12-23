@@ -8,6 +8,7 @@ using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -96,6 +97,12 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         _frame.Head.Searchable = false;
         _frame.Titled(static () => ScreenTimeAppsStr.ScreenTimeApps_Label.Text());
         _frame.Add(_content);
+        _frame.Lists(_list);
+        _frame.BodySized = Sized;
+
+        // [S-20793] The app the most time went to, as the overview's first icon.
+        _frame.Headline = () => _list.Items.Count > 0 ? HeadlineItem.Of(_list.Items[0]) : null;
+        _frame.HeadlineLead = (lead, side) => _list.Lead?.Invoke(lead, side);
         Children.Add(_frame);
     }
 
@@ -125,8 +132,14 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
 
     public void ApplySize(WidgetArea area)
     {
+        Sized(_frame.Size(area));
+    }
+
+    /// <summary>The slot beside the head.</summary>
+    private void Sized(WidgetArea body)
+    {
         var rows = Held();
-        _area = _frame.Size(area);
+        _area = body;
         Size();
         if (Held() != rows)
         {
@@ -145,6 +158,9 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     private void Size()
     {
         var over = Over();
+        _nav.Line.Opacity = over > 0 ? 1 : 0;
+        _nav.Line.IsHitTestVisible = over > 0;
+        _list.Margin = new Thickness(0, over > 0 || !_area.IsMeasured ? 0 : -_nav.Line.ActualHeight, 0, 0);
         _list.Size(_area.IsMeasured ? _area with { Height = Math.Max(0, _area.Height - over) } : _area);
     }
 

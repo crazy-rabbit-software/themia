@@ -196,12 +196,13 @@ public sealed partial class KitList : Grid, IStatusRoom
             _cursorId = _cursorIndex >= 0 ? items[_cursorIndex].Id : null;
         }
 
-        if (!Checked && !Paged && Rewrite(was, now))
+        if (Checked || Paged || !Rewrite(was, now))
         {
-            return;
+            BuildRows(now);
         }
 
-        BuildRows(now);
+        // Last: the frame may size the list again for it.
+        TellNeed();
     }
 
     /// <summary>Take every row down (an empty or problem screen is up).</summary>
@@ -254,6 +255,8 @@ public sealed partial class KitList : Grid, IStatusRoom
     private void BuildRows(DateTimeOffset now)
     {
         ClearRows();
+        _widths = default;
+        InvalidateMeasure();
         var draw = NewDraw(now);
 
         if (Checked)

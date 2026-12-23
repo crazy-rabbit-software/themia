@@ -183,14 +183,34 @@ public sealed partial class HeadView : Grid, IStatusRoom
             if (_edgeToEdge != value)
             {
                 _edgeToEdge = value;
-                var side = HeadLayout.SideInset(value);
-                Padding = new Thickness(side, 0, side, 0);
-                InvalidateMeasure();
+                Side();
             }
         }
     }
 
     private bool _edgeToEdge;
+
+    /// <summary>[S-20792] The card's width: a narrow one keeps the family's smaller inset (<see cref="FamilySpace.InsetAt"/>).</summary>
+    internal double Across
+    {
+        set
+        {
+            _across = value;
+            Side();
+        }
+    }
+
+    private double _across = double.PositiveInfinity;
+
+    private void Side()
+    {
+        var side = Math.Min(HeadLayout.SideInset(_edgeToEdge), FamilySpace.InsetAt(_across));
+        if (Padding.Left != side)
+        {
+            Padding = new Thickness(side, 0, side, 0);
+            InvalidateMeasure();
+        }
+    }
 
     /// <summary>
     /// [S-20061] The head stands over <paramref name="list"/>, the one rule for every item list with a head (contacts, email):
@@ -269,6 +289,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     {
         ArgumentNullException.ThrowIfNull(keys);
         ArgumentNullException.ThrowIfNull(icon);
+        Told = (string.Empty, keys.Count, null);
         _draw = () =>
         {
             var count = Math.Min(keys.Count, HeadOverview.Most);
@@ -290,6 +311,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     public void Overview(string glyph, int? number, Func<int, string> words)
     {
         ArgumentNullException.ThrowIfNull(words);
+        Told = (glyph, number, words);
         _draw = () =>
         {
             var shown = number is > 0 ? number.Value : 0;
@@ -306,8 +328,15 @@ public sealed partial class HeadView : Grid, IStatusRoom
         DrawOverview();
     }
 
+    /// <summary>[S-20793] What the overview was last told, shown or not: the headline of a card too small for the widget's items.</summary>
+    internal (string Glyph, int? Number, Func<int, string>? Words)? Told { get; private set; }
+
+    /// <summary>[S-20793] The overview was told again: the headline says the new one.</summary>
+    internal event Action? Retold;
+
     private void DrawOverview()
     {
+        Retold?.Invoke();
         if (_rolled == true && _draw is { } draw)
         {
             draw();
@@ -333,9 +362,10 @@ public sealed partial class HeadView : Grid, IStatusRoom
     }
 
     /// <summary>[S-20165] The overview fitted to the <paramref name="room"/> it shares with the title: whole icons, or the whole number.</summary>
-    private void FitOverview(double room)
+    private void FitOverview(double room, bool stands)
     {
         var shown = false;
+        room = stands ? room : 0;
         if (_overview.Children.Count > 0 && _icons)
         {
             var count = HeadOverview.Icons(room, TitleWidth(), _overview.Children.Count);
@@ -352,29 +382,46 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
         else if (_overview.Children.Count > 0)
         {
-            var width = HeadOverview.Gap;
-            foreach (var part in _overview.Children)
-            {
-                part.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-                width += part.DesiredSize.Width;
-            }
-
-            shown = HeadOverview.Fits(room, TitleWidth(), width);
+            shown = HeadOverview.Fits(room, TitleWidth(), NumberWidth());
         }
 
-        var stands = shown ? Visibility.Visible : Visibility.Collapsed;
-        if (_overview.Visibility != stands)
+        Shown(_overview, shown);
+    }
+
+    /// <summary>The overview's glyph and number, its gap between them; 0 for icons or none.</summary>
+    private double NumberWidth()
+    {
+        if (_icons || _overview.Children.Count == 0)
         {
-            _overview.Visibility = stands;
+            return 0;
+        }
+
+        var width = HeadOverview.Gap;
+        foreach (var part in _overview.Children)
+        {
+            part.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            width += part.DesiredSize.Width;
+        }
+
+        return width;
+    }
+
+    private static void Shown(UIElement part, bool shown)
+    {
+        var stands = shown ? Visibility.Visible : Visibility.Collapsed;
+        if (part.Visibility != stands)
+        {
+            part.Visibility = stands;
         }
     }
 
     /// <summary>[S-20295] Whether the head searches (owner, 2026-12-22: "not all of the headers have to implement search"): its icon there or not.</summary>
     public bool Searchable
     {
-        get => _search.Visibility == Visibility.Visible;
+        get => _searchable;
         set
         {
+            _searchable = value;
             _search.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
             _edge.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
             if (!value)
@@ -386,6 +433,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
             KitStatus.Ask(this);
         }
     }
+
+    private bool _searchable = true;
 
     // ---- the search ([S-18803]) -----------------------------------------------------------------
 
@@ -636,7 +685,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             return;
         }
 
-        KitStatus.Before(this, width > 0 ? Searchable ? _search : _edge : null);
+        KitStatus.Before(this, width > 0 ? _search.Visibility == Visibility.Visible ? _search : _edge : null);
         var room = double.IsFinite(width) ? Math.Max(0, width) : 0;
         if (_statusRoom != room)
         {
@@ -665,8 +714,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
     protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
     {
         var overhang = HeadLayout.Overhang(_edgeToEdge);
+        var line = Line(availableSize.Width, overhang);
         var search = _search.Visibility == Visibility.Visible ? FamilyShape.LineButton - overhang : 0;
-        var chevron = _rolled is null ? 0 : FamilyShape.LineButton;
+        var chevron = _chevron.Visibility == Visibility.Visible ? FamilyShape.LineButton : 0;
         var endsInButton = _rolled is not null || Trail is LineParts { EndsInButton: true };
 
         // [S-20295] Without the search icon the last part ends the row, a button's glyph on the inset as the icon's would be.
@@ -679,7 +729,14 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var free = availableSize.Width - Padding.Left - Padding.Right - search - tail.Right - chevron;
         if (double.IsFinite(free))
         {
-            FitOverview(Math.Max(0, free - _overview.Margin.Right));
+            if (line.Title)
+            {
+                FitOverview(Math.Max(0, free - _overview.Margin.Right), line.Overview);
+            }
+            else
+            {
+                Shown(_overview, true);
+            }
         }
 
         if (Trail is LineParts parts && double.IsFinite(availableSize.Width))
@@ -701,6 +758,58 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         return base.MeasureOverride(availableSize);
     }
+
+    /// <summary>
+    /// [S-20792] What this width leaves standing on the row (<see cref="HeadForms.Bar"/>), by the row's own parts alone: the
+    /// status comes and goes with a fetch, so it moves no part and no type, and a row that already gave something up shows none.
+    /// </summary>
+    private HeadLine Line(double width, double overhang)
+    {
+        var room = double.IsFinite(width) ? Math.Max(0, width - Padding.Left - Padding.Right) : double.PositiveInfinity;
+        var trail = 0.0;
+        if (_trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } part)
+        {
+            var button = FamilyShape.LineButton - overhang;
+            if (part is LineParts parts && double.IsFinite(room))
+            {
+                parts.Fold(Math.Max(0, room - button - HeadLayout.ButtonOverhang), NaturalTitle());
+            }
+
+            part.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            trail = part.DesiredSize.Width;
+        }
+
+        var line = HeadForms.Bar(
+            room,
+            NaturalTitle(),
+            trail,
+            _searchable ? FamilyShape.LineButton - overhang + HeadLayout.PartGap - HeadLayout.ButtonOverhang : 0,
+            _rolled is null ? 0 : FamilyShape.LineButton,
+            NumberWidth());
+
+        // An open box keeps its button, the way out of it.
+        Shown(_search, _searchable && (line.Search || _box is not null));
+        Shown(_edge, _search.Visibility != Visibility.Visible);
+        Shown(_chevron, line.Chevron);
+        if (_box is null)
+        {
+            _title.Opacity = line.Title ? 1 : 0;
+        }
+
+        if (_title.FontSize != line.Type)
+        {
+            _title.FontSize = line.Type;
+        }
+
+        var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || !_searchable);
+        KitStatus.Quiet(this, !whole && _box is null);
+        return line;
+    }
+
+    private double NaturalTitle() => TitleWidth() * FamilyType.BodyStrong.FontSize / Math.Max(1, _title.FontSize);
+
+    /// <summary>[S-20791] The title's whole width at its natural type.</summary>
+    internal double TitleRoom => NaturalTitle();
 
     /// <summary>The title's whole width, as it would stand with room to spare.</summary>
     private double TitleWidth()

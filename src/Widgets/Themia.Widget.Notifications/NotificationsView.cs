@@ -67,6 +67,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         _frame.Head.PickFirst = () => kit.List.Point(0);
         _frame.Titled(static () => NotificationsStr.Panels_Notifications_Label.Text());
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.BodySized = _binding.Size;
         _frame.Over(kit.List);
         _frame.Message(_binding.State);
         Children.Add(_frame);

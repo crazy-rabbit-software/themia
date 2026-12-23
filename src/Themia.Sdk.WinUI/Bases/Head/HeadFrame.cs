@@ -7,6 +7,8 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
@@ -24,7 +26,7 @@ namespace Themia.Sdk.WinUI.Bases.Head;
 /// <c>_frame.Attach(surface)</c>, <c>_frame.Show(config.Head)</c> first in every Attach and ApplyConfig, <c>_frame.Size(area)</c> in
 /// ApplySize, <c>_frame.Actions</c> on the card's menu, <c>_frame.Detach()</c>.
 /// </example>
-public sealed partial class HeadFrame : Grid
+public sealed partial class HeadFrame : Grid, IHoldsMessage
 {
     private readonly HeadRoll _roll;
     private readonly RowDefinition _first = new();
@@ -53,8 +55,10 @@ public sealed partial class HeadFrame : Grid
         Children.Add(Body);
         Children.Add(Head);
         _roll = new HeadRoll(this, held);
-        _roll.BodyChanged += () => GroundsChanged?.Invoke();
+        _roll.BodyChanged += Stand;
         Head.Keys = on => _surface?.RequestTextInput(on);
+        Head.BoxChanged += Refit;
+        Head.Retold += DrawHeadline;
         Place();
     }
 
@@ -99,7 +103,19 @@ public sealed partial class HeadFrame : Grid
         list.Margin = default;
         Head.Over(list);
         Add(list);
+        Lists(list);
         GiveStatus();
+    }
+
+    /// <summary>
+    /// [S-20791] <paramref name="list"/> is what the body lists, wherever in the body it stands (<see cref="Over(ItemList)"/> says it
+    /// itself): one of its items is the room the body needs, and with less the card shows the headline.
+    /// </summary>
+    public void Lists(ItemList list)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        Least(() => list.Need, list.Host);
+        list.NeedChanged += Refit;
     }
 
     /// <summary>The kit's list as the body.</summary>
@@ -109,6 +125,8 @@ public sealed partial class HeadFrame : Grid
         _rows = list;
         list.UnderLine = true;
         Add(list);
+        Least(() => list.Need, list.Host);
+        list.NeedChanged += Refit;
         GiveStatus();
     }
 
@@ -211,7 +229,15 @@ public sealed partial class HeadFrame : Grid
         }
 
         Retitle();
+        var up = RollUps.IsUp(config);
+        if (_up && !up)
+        {
+            Opening();
+        }
+
+        _up = up;
         _roll.Show(config);
+        Refit();
         if (moved)
         {
             GroundsChanged?.Invoke();
@@ -259,27 +285,38 @@ public sealed partial class HeadFrame : Grid
         SetRow(Head, foot ? 1 : 0);
         SetRow(Body, foot ? 0 : 1);
         Head.AtFoot = foot;
-        Head.Visibility = _place == HeadPlace.Hidden ? Visibility.Collapsed : Visibility.Visible;
-        GiveStatus();
+        Stand();
     }
 
     /// <summary>[S-20294] The status stands in the head; with none shown, at the list's top end, as every list without a head has it.</summary>
     private void GiveStatus()
     {
-        var hidden = _place == HeadPlace.Hidden;
+        var hidden = Head.Visibility != Visibility.Visible;
         if (hidden)
         {
             KitStatus.Before(Head, null);
         }
 
+        var body = hidden && !_alone;
         if (_items is { } items)
         {
-            items.TakesStatus = hidden;
+            items.TakesStatus = body;
+        }
+
+        // [S-20791] A row down to its name or its mark has no room for the status, nor has a headline that is not a row.
+        if (_face is { } face)
+        {
+            face.List.TakesStatus = _alone;
+        }
+
+        if (hidden)
+        {
+            KitStatus.Quiet(this, _alone ? CardHeight < HeadLayout.NaturalBand || _card.Width < 8 * FamilySpace.Inset : _least is { } least && _card.IsMeasured && _card.Width < least().Width);
         }
 
         if (_rows is { } rows)
         {
-            rows.TakesStatus = hidden;
+            rows.TakesStatus = body;
             KitStatus.Ask(rows);
         }
 
@@ -289,9 +326,11 @@ public sealed partial class HeadFrame : Grid
     /// <summary>[S-18801] The card's slot <paramref name="card"/>: the head's band laid in its whole cells, and the slot left to the body, what the kind plans on.</summary>
     public WidgetArea Size(WidgetArea card)
     {
-        var scale = XamlRoot?.RasterizationScale ?? 1;
-        Band = HeadLayout.Height(card.Grid(scale));
-        return HeadLayout.Body(card, scale, _place);
+        _card = card;
+        Band = HeadLayout.Height(card.Grid(Raster));
+        Head.Across = card.IsMeasured ? card.Width : double.PositiveInfinity;
+        Fit();
+        return _body = Slot;
     }
 
     /// <summary>The head's height; a fence's its display's title rows.</summary>
@@ -331,7 +370,13 @@ public sealed partial class HeadFrame : Grid
             return body is null ? null : [];
         }
 
-        var top = Margin.Top + (_place == HeadPlace.Top ? Head.Height : 0);
+        // [S-20791] The headline is the whole card's one item.
+        if (_alone)
+        {
+            return [new DipRect(0, Margin.Top, ActualWidth, Math.Max(0, ActualHeight))];
+        }
+
+        var top = Margin.Top + (_place == HeadPlace.Top && Head.Visibility == Visibility.Visible ? Head.Height : 0);
         return [.. body.Select(r => new DipRect(r.X, r.Y + top, r.Width, r.Height))];
     }
 }

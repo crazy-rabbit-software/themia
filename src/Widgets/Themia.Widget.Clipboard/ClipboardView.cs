@@ -56,6 +56,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
         _frame.Head.Searched += query => _binding.Query = query;
         _frame.Head.PickFirst = () => _binding.List.Focus(0);
         _frame.Titled(static () => ClipboardStr.WidgetsA_Catalog_Clipboard_Label.Text());
+        _frame.BodySized = _binding.Size;
         _frame.Over(_binding.List);
         _frame.Message(_binding.State);
         Children.Add(_frame);

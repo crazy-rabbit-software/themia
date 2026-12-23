@@ -82,6 +82,8 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         // A part of the body, not the frame's own list: its items touch on every ground, so it never hears of it.
         _list.Margin = default;
         _frame.Add(_list);
+        _frame.Lists(_list);
+        _frame.BodySized = Sized;
         Children.Add(_frame);
     }
 
@@ -120,8 +122,14 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     public void ApplySize(WidgetArea area)
     {
+        Sized(_frame.Size(area));
+    }
+
+    /// <summary>The slot beside the head.</summary>
+    private void Sized(WidgetArea body)
+    {
         var rows = Rows(_area);
-        _area = _frame.Size(area);
+        _area = body;
         _list.Size(_area);
 
         // [S-1228] More rows hold more of the quiet apps.

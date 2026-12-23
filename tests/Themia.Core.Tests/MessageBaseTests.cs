@@ -228,4 +228,15 @@ public sealed class MessageBaseTests
 
     private static IEnumerable<DipRect> Drawn(MessageLay lay)
         => new[] { lay.Glyph, lay.Sentence, lay.Detail, lay.Action }.Where(b => b.Width > 0 && b.Height > 0);
+
+    /// <summary>A body its title bar left no height once laid the message at scale 0, whose NaN boxes took the app down.</summary>
+    [Theory]
+    [InlineData(100, 0)]
+    [InlineData(0, 60)]
+    [InlineData(0, 0)]
+    public void S20790_no_room_is_no_message_and_no_NaN(double width, double height)
+    {
+        var lay = MessageLayout.Lay(width, height, new MessageMeasure(120, 0, 80, 60));
+        Assert.Equal((1.0, 0.0, 0.0), (lay.Scale, lay.GlyphSize, lay.Sentence.Width));
+    }
 }

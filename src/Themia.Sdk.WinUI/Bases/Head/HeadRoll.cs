@@ -20,7 +20,6 @@ internal sealed class HeadRoll
 {
     private readonly HeadView _head;
     private readonly HeadFrame _view;
-    private readonly FrameworkElement _body;
     private readonly Func<bool>? _held;
     private readonly HeadPeek _peek = new();
 
@@ -50,7 +49,7 @@ internal sealed class HeadRoll
     public HeadRoll(HeadFrame frame, Func<bool>? held)
     {
         ArgumentNullException.ThrowIfNull(frame);
-        (_head, _view, _body, _held) = (frame.Head, frame, frame.Body, held);
+        (_head, _view, _held) = (frame.Head, frame, held);
         (_rootMoved, _rootExited) = (OnRootMoved, OnRootExited);
         _head.TakesBack = TakeBack;
         _head.BoxChanged += Look;
@@ -58,7 +57,7 @@ internal sealed class HeadRoll
     }
 
     /// <summary>Whether the body is not drawn: rolled up and at rest.</summary>
-    public bool BodyHidden => _body.Visibility == Visibility.Collapsed;
+    public bool BodyHidden { get; private set; }
 
     /// <summary>The body went or came back (a list whose items stand on cards of their own tells its grounds again).</summary>
     public event Action? BodyChanged;
@@ -122,10 +121,9 @@ internal sealed class HeadRoll
 
     private void ShowBody(bool shown)
     {
-        var visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        if (_body.Visibility != visibility)
+        if (BodyHidden == shown)
         {
-            _body.Visibility = visibility;
+            BodyHidden = !shown;
             BodyChanged?.Invoke();
         }
     }

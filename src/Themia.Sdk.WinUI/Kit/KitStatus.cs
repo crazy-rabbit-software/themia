@@ -111,6 +111,17 @@ public sealed partial class KitStatus : StackPanel
         }
     }
 
+    /// <summary>[S-20792] <paramref name="part"/> is too small to give the status room: it is not drawn over it (the card's menu still says why).</summary>
+    public static void Quiet(FrameworkElement part, bool quiet)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        if (Over(part) is { } status && status.Opacity != (quiet ? 0 : 1))
+        {
+            status.Opacity = quiet ? 0 : 1;
+            status.IsHitTestVisible = !quiet;
+        }
+    }
+
     private void StandBefore(FrameworkElement? end)
     {
         if (ReferenceEquals(_before, end))

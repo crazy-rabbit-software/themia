@@ -89,7 +89,11 @@ public sealed class ScrollFade : IDisposable
         foreach (var child in _list.Children)
         {
             var top = child.ActualOffset.Y;
-            child.Opacity = ListFade.Opacity(top, top + child.ActualSize.Y, viewBottom, more, ListFade.DepthIn(_scroll.ViewportHeight));
+
+            // [S-20794] The first row in sight is never the faded one: in a card of one row it is all there is.
+            child.Opacity = top <= _scroll.VerticalOffset + 1
+                ? 1
+                : ListFade.Opacity(top, top + child.ActualSize.Y, viewBottom, more, ListFade.DepthIn(_scroll.ViewportHeight));
         }
     }
 }
