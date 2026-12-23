@@ -92,17 +92,18 @@ public class AudioVisualizerTests
     [InlineData("XS", 12)]
     [InlineData("S", 24)]
     [InlineData("M", 24)]
-    [InlineData("Wide", 24)]
+    [InlineData("Wide", 48)]
     [InlineData("Tall", 24)]
-    [InlineData("L", 24)]
+    [InlineData("L", 48)]
     [InlineData("XL", 48)]
     public void S3205_the_bar_count_follows_the_run_along_the_long_side(string tier, int bars)
         => Assert.Equal(bars, VisualizerLayout.Plan(Tier(tier)).Bars);
 
     [Theory]
     [InlineData("XS", 12)]
-    [InlineData("S", 12)]
+    [InlineData("S", 24)]
     [InlineData("M", 24)]
+    [InlineData("XL", 48)]
     public void S3216_led_columns_are_fewer_than_bars_so_a_cell_is_never_a_speck(string tier, int columns)
     {
         var plan = VisualizerLayout.Plan(Tier(tier), AudioVisualizerStyle.Led);
@@ -126,7 +127,7 @@ public class AudioVisualizerTests
             var along = area.Width;
             var across = area.Height;
 
-            Assert.True(plan.Thickness >= VisualizerLayout.MinThickness, $"{tier} {style}: {plan.Thickness}");
+            Assert.True(plan.Thickness >= (style == AudioVisualizerStyle.Wave ? VisualizerLayout.MinWaveStep - plan.Gap : VisualizerLayout.MinThickness), $"{tier} {style}: {plan.Thickness}");
             Assert.Equal(along, (plan.Bars * plan.Thickness) + ((plan.Bars - 1) * plan.Gap), 6);
             Assert.Equal(across, plan.Length, 6);
         }
@@ -178,8 +179,47 @@ public class AudioVisualizerTests
 
         Assert.InRange(plan.Cells, 1, VisualizerLayout.MaxCells);
         Assert.Equal(plan.Length, (plan.Cells * plan.Cell) + ((plan.Cells - 1) * plan.Gap), 6);
-        Assert.True(plan.Cell >= plan.Thickness - 1e-6 || plan.Cells <= VisualizerLayout.FlatCells || plan.Cells == VisualizerLayout.MaxCells, $"{tier}: {plan.Cell} vs {plan.Thickness}");
-        Assert.True(plan.Cell < (2 * plan.Thickness) + plan.Gap || plan.Cells == VisualizerLayout.MaxCells, $"{tier}: {plan.Cell} vs {plan.Thickness}");
+        Assert.InRange(plan.Cell / plan.Thickness, 0.4, 2);
+    }
+
+    [Fact]
+    public void S20889_a_taller_led_card_never_has_fewer_rows_and_a_new_one_keeps_its_twelve()
+    {
+        Assert.Equal((24, 12), (VisualizerLayout.Plan(new WidgetArea(320, 160), AudioVisualizerStyle.Led).Bars, VisualizerLayout.Plan(new WidgetArea(320, 160), AudioVisualizerStyle.Led).Cells));
+        for (var width = 20; width <= 800; width += 20)
+        {
+            var before = 0;
+            for (var height = 20; height <= 800; height += 10)
+            {
+                var plan = VisualizerLayout.Plan(new WidgetArea(width, height), AudioVisualizerStyle.Led);
+                Assert.True(plan.Cells >= before, $"{width}x{height}: {plan.Cells} after {before}");
+                Assert.InRange(plan.Cell, VisualizerLayout.MinCell - 1e-6, 20);
+                before = plan.Cells;
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(0.9f, 3, 3)]
+    [InlineData(0.6f, 3, 2)]
+    [InlineData(0.4f, 3, 1)]
+    [InlineData(0f, 3, 1)]
+    public void S20889_few_cells_light_the_nearest_count(float level, int cells, int lit) => Assert.Equal(lit, VisualizerLayout.LitCells(level, cells));
+
+    [Theory]
+    [InlineData(600, 20, false)]
+    [InlineData(80, 20, false)]
+    [InlineData(300, 100, false)]
+    [InlineData(20, 80, true)]
+    [InlineData(200, 800, true)]
+    public void S20888_a_strips_ring_is_opened_to_a_line_from_edge_to_edge(double width, double height, bool upright)
+    {
+        var plan = VisualizerLayout.Plan(new WidgetArea(width, height), AudioVisualizerStyle.Radial);
+        Assert.Equal((true, upright), (plan.Flat, plan.Upright));
+        Assert.Equal(Math.Min(width, height), plan.Length, 6);
+        Assert.True(plan.Thickness >= VisualizerLayout.MinThickness - 1e-6);
+        Assert.Equal(Math.Max(width, height) / 2, VisualizerLayout.OpenedOffset(plan, plan.Bars - 1) + (plan.Thickness / 2), 6);
+        Assert.False(VisualizerLayout.Plan(new WidgetArea(320, 160), AudioVisualizerStyle.Radial).Flat);
     }
 
     [Theory]
@@ -204,6 +244,12 @@ public class AudioVisualizerTests
 
         Assert.Equal(area.Width / 2, plan.CenterX, 6);
         Assert.Equal(area.Height / 2, plan.CenterY, 6);
+        if (plan.Flat)
+        {
+            Assert.Equal("Wide", tier);
+            return;
+        }
+
         Assert.Equal(Math.Min(area.Width, area.Height) / 2, plan.Radius + plan.Length, 6);
         Assert.True(plan.Thickness >= VisualizerLayout.MinSpoke, $"{tier}: {plan.Thickness}");
         Assert.Contains(plan.Bars, VisualizerLayout.Counts);
@@ -264,7 +310,7 @@ public class AudioVisualizerTests
 
             // [S-3213] The waveform's count is points along its run, never fewer than its minimum.
             var tiny = VisualizerLayout.Plan(new WidgetArea(20, 20), style);
-            Assert.Equal(style switch { AudioVisualizerStyle.Waveform => VisualizerLayout.MinScopePoints, AudioVisualizerStyle.Wave => 4, _ => 3 }, tiny.Bars);
+            Assert.Equal(style switch { AudioVisualizerStyle.Waveform => VisualizerLayout.MinScopePoints, AudioVisualizerStyle.Wave => 6, _ => 3 }, tiny.Bars);
             Assert.True(tiny.Thickness >= 0);
             Assert.InRange(tiny.Floor, 0, 1);
             Assert.True(tiny.Cell >= 0);
@@ -360,7 +406,8 @@ public class AudioVisualizerTests
     {
         Assert.Equal(1, VisualizerLayout.Plan(new WidgetArea(320, 160), AudioVisualizerStyle.Waveform).Share);
         var narrow = VisualizerLayout.Plan(new WidgetArea(20, 400), AudioVisualizerStyle.Waveform);
-        Assert.Equal((0.25, 2.0), (narrow.Share, narrow.Thickness));
+        Assert.Equal((VisualizerLayout.LeastShare, 2.0), (narrow.Share, narrow.Thickness));
+        Assert.True(narrow.Bars >= VisualizerLayout.MinScopePoints);
     }
 
     [Fact]
@@ -381,7 +428,7 @@ public class AudioVisualizerTests
         Assert.Equal(along, plan.Run);
         Assert.Equal(across, plan.Length);
         Assert.InRange(plan.Bars, VisualizerLayout.MinScopePoints, Oscilloscope.Points);
-        Assert.True(plan.Bars == Oscilloscope.Points || plan.Run / (plan.Bars - 1) >= VisualizerLayout.ScopeStep - 0.01, tier);
+        Assert.True(plan.Bars == Oscilloscope.Points || plan.Run / (plan.Bars - 1) >= (VisualizerLayout.ScopeStep / 2) - 0.01, tier);
         Assert.InRange(plan.Thickness, 2, 4);
     }
 

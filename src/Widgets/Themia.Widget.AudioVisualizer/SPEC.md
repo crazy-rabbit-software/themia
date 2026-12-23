@@ -25,16 +25,23 @@ the wave and the waveform), `Preview/` (Debug renders: `--state sample|unavailab
   content area and the card's rounded corners clip what reaches them (the 16/12 DIP inset is gone).
   The linear designs stand on the card's floor along its width at every size (a column no longer
   lays them across: [S-11350]). The count is the largest
-  of 24/12/8/6/4/3 (each a whole group of the 24 bands) whose bars stay ≥ 6 DIP thick (LED columns ≥ 8;
-  a wave's points ≥ 6 apart). Gap = run/100, 2..6 DIP (LED: no more than its height/20). A bar is the loudest band of its group; bad levels clamp to 0..1.
+  of 24/12/8/6/4/3 (each a whole group of the 24 bands) whose bars stay ≥ 6 DIP thick (LED columns too;
+  a wave's points ≥ 4 apart). Gap = run/100, 2..6 DIP (LED: no more than its height/20). A bar is the loudest band of its group; bad levels clamp to 0..1.
 - **[S-20870]** **No scale, more or fewer bars** (WR-157, 2026-12-23): a card of any size ([S-20600]) draws the spectrum edge to
   edge, three bars at the least (20 × 20), never fewer as it widens. A card wide enough for more than the analyser's 24
-  bands at 10 DIP each draws 48 or 96 bars (`Between`, Bars and Mirrored): the ones between two bands stand on the line
-  between them, nothing is invented past them. A flat LED card keeps up to five cells in a column, each at least 5 long, so
-  a strip still shows levels; a tall one up to 48. The Radial's circle stands on the shorter side in the middle: it has no
-  flat look. Tests `AudioVisualizerTests.S20870_`.
-- **[S-20871]** **A narrow waveform shows the start of the trace** (`VisualizerPlan.Share`): under 80 wide its share of it, at the
-  same grain, not the whole squeezed to a scribble. Tests `AudioVisualizerTests.S20871_`.
+  bands draws 48 bars from 6 DIP each (382 wide; LED columns from 10) and 96 from 10 (`Between`, Bars and Mirrored): the
+  ones between two bands stand on the line between them, nothing is invented past them. Tests
+  `AudioVisualizerTests.S20870_`.
+- **[S-20871]** **A narrow waveform shows the start of the trace** (`VisualizerPlan.Share`): under 80 wide its share of it, at least
+  half (`LeastShare`) and at least 12 points, so it still swings; not the whole squeezed to a scribble. Tests
+  `AudioVisualizerTests.S20871_`.
+- **[S-20888]** **The Radial in a strip is its ring opened to a line** (`VisualizerPlan.Flat`): in a card more than 2.2 times as long
+  as wide the ring would be a small wheel in an empty card, so it is cut at its foot and laid along the card: the bass in
+  the middle, the treble at both ends, every bar about the middle line, down the card where that is the long side
+  (`Upright`). A new card (two to one) keeps its ring. Tests `AudioVisualizerTests.S20888_`.
+- **[S-20889]** **The LED rows are the height's alone** (`LedStep` 13, at most 40): a taller card never has fewer rows than a lower
+  one and a cell stays between 5 and 20 long; a flat card keeps up to five of at least 5. Of five cells or fewer the
+  nearest count lights, or every column of a small card would be full. Tests `AudioVisualizerTests.S20889_`.
 - **[S-11350]** **Its size is free** (owner decision 2026-11-12: content decides
   the size; any size since [S-20600]): a new one of every style 320 × 160; nothing
   appears or goes, the spectrum only gets longer and taller (more bars as the width allows them,
@@ -59,9 +66,9 @@ the wave and the waveform), `Preview/` (Debug renders: `--state sample|unavailab
   (`AccentFillColorDefaultBrush`) swinging about the centre line, like an oscilloscope. Same view,
   drawing and capture; never a header ([S-3711]).
 - **[S-3213]** Its plan (`VisualizerLayout.Plan`, `AudioVisualizerStyle.Waveform`): along the width like
-  the linear designs, a point every 4 DIP (`ScopeStep`) from 6 up to the
+  the linear designs, a point every 4 DIP (`ScopeStep`; closing in to 2 in a card over twice as high as wide) from 12 up to the
   trace's 128 (`Oscilloscope.Points`), the line the family's stroke (2 DIP), its track (4) from a shorter
-  side of 240 (`ThickLineFrom`; never a thickness between, [S-6704]), the swing the short side less the
+  side of 200 (`ThickLineFrom`; never a thickness between, [S-6704]), the swing the short side less the
   line's half-thickness. `Oscilloscope.Resample` fits the 128-point trace to
   the plan's count keeping each stretch's signed peak. Segments are placed once per layout (a pool
   that only grows); a frame moves their points ([S-3211]).
@@ -72,7 +79,7 @@ the wave and the waveform), `Preview/` (Debug renders: `--state sample|unavailab
   bars growing both ways from the centre line), **Wave** (E9D9 Diagnostic, a Catmull-Rom curve
   through the bands with the chart's wash under it (16 %, [S-6717]) and its 2 DIP line; Bézier controls clamped into
   the box, so a peak never leaves it), **LED** (F232 GridViewSmall, columns of about-square cells,
-  at most 48, lit from the base in the accent, unlit cells in the track role (no opacity of their own); a level lights ceil(level × cells), at least
+  at most 40, [S-20889], lit from the base in the accent, unlit cells in the track role (no opacity of their own); a level lights ceil(level × cells), at least
   one), **Radial** (E706 Brightness; spokes standing on a ring at 42 % of the half short side and
   reaching the nearer edge at full level, the bands top to bottom down each side, the left the
   right's mirror; the per-side count the largest of 24/12/8/6/4/3 whose spokes stay ≥ 3 DIP at the ring)
