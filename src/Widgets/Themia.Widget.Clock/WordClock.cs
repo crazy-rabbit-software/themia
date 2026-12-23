@@ -93,47 +93,6 @@ public static class WordClock
         return longest;
     });
 
-    /// <summary>
-    /// [S-6024] The largest family step (Body, Title, the Readout's 28 and 40, then the first Hero step, 68: a
-    /// sentence, never past it) at which <paramref name="sample"/>, wrapped at words, fits the box with the line under it when the
-    /// face has one (<see cref="FamilyType.Under"/>). Never below Body. A script without spaces (Chinese,
-    /// Japanese, Thai) wraps anywhere, as the text block does.
-    /// </summary>
-    public static TypeStep Fit(double width, double height, string sample, bool under = false)
-    {
-        ArgumentNullException.ThrowIfNull(sample);
-
-        var chosen = FamilyType.Body;
-        if (!double.IsFinite(width) || !double.IsFinite(height) || width <= 0 || height <= 0)
-        {
-            return chosen;
-        }
-
-        foreach (var step in Steps)
-        {
-            if (Holds(width, height, sample, step, under))
-            {
-                chosen = step;
-            }
-        }
-
-        return chosen;
-    }
-
-    /// <summary>[S-6024] Whether <paramref name="sample"/> wrapped on <paramref name="step"/> (and the line under it) fits the box.</summary>
-    public static bool Holds(double width, double height, string sample, TypeStep step, bool under)
-    {
-        ArgumentNullException.ThrowIfNull(sample);
-
-        // The average advance is a regular weight's; the large steps are semibold and wider, and a word
-        // the estimate lets through by a hair is broken mid-word by the text block.
-        var tall = (Lines(sample, width * WidthMargin, step) * step.LineHeight) + (under ? FamilyType.Under(step).LineHeight : 0);
-        return tall <= height;
-    }
-
-    /// <summary>[S-6024] The steps the sentence may take, smallest first.</summary>
-    public static IReadOnlyList<TypeStep> Steps => [FamilyType.Body, FamilyType.Title, .. FamilyType.Big, FamilyType.Hero68];
-
     /// <summary>[S-6024] How many lines <paramref name="text"/> wraps to at <paramref name="step"/> in <paramref name="width"/>.</summary>
     public static int Lines(string text, double width, TypeStep step)
     {

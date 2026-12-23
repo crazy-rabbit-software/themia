@@ -8,31 +8,10 @@ namespace Themia.Widget.Clock.Tests;
 
 /// <summary>
 /// [S-6741]..[S-6744] The clock's faces on the family's steps: the one-readout step (no Size, [S-2449] retired),
-/// every part its config asks for, at every size of its range ([S-11800]).
+/// every part its config asks for in a new card.
 /// </summary>
 public sealed class ClockFaceTests
 {
-    /// <summary>
-    /// [S-12833] The face as its sizing states it (<see cref="ClockFace.Plan"/>, estimated) in a content box: what the least
-    /// box is made of. The view decides on the face as drawn (<c>ReadingFit</c>).
-    /// </summary>
-    private static FaceFit Fit(double width, double height, ClockConfig config, string meridiem)
-        => config.Style == ClockStyle.Analog
-            ? FaceFit.All
-            : BlockLayout.Decide(width, height, ClockFace.PartSizes(config, meridiem), floor => ClockFace.Plan(config, meridiem, floor));
-
-
-    /// <summary>
-    /// The boxes of a clock's range the face is planned in at its step: its plan box at the Natural and at the Max, twice
-    /// the card's width (under its Natural the face is the same plan scaled down, [S-12833]; [S-15801] its natural card is
-    /// the face's ink, its plan box its lines with their leading).
-    /// </summary>
-    private static IEnumerable<(double Width, double Height)> Range(ClockConfig config, string meridiem)
-    {
-        var plan = ClockFace.PlanBox(config, meridiem);
-        return [plan, ((2 * plan.Width) + (2 * FamilySpace.Inset), plan.Height)];
-    }
-
     /// <summary>Every clock a config can make: each style, seconds, 12- or 24-hour time, with or without the line under.</summary>
     private static IEnumerable<(ClockConfig Config, string Meridiem)> Clocks()
     {
@@ -49,162 +28,6 @@ public sealed class ClockFaceTests
                 }
             }
         }
-    }
-
-    [Fact]
-    public void S6743_S12833_the_dial_goes_down_to_its_floor_in_the_inset()
-    {
-        var sizing = ClockFace.Sizing(new ClockConfig { Style = ClockStyle.Analog, OffsetMode = ClockOffsetMode.Utc }, string.Empty);
-        var least = ClockFace.DialFloor + (2 * FamilySpace.Inset);
-
-        Assert.Equal(ClockFace.DialFloor, ClockFace.Dial(least - (2 * FamilySpace.Inset), least - (2 * FamilySpace.Inset), line: true).Dial);
-    }
-
-    [Fact]
-    public void S15815_the_analog_clock_goes_down_to_a_20_dial_in_a_44_card()
-    {
-        // WR-14: it had stopped at a 40 dial (64x64), twice what still reads as a clock.
-        var sizing = ClockFace.Sizing(new ClockConfig { Style = ClockStyle.Analog }, string.Empty);
-        Assert.Equal(20, ClockFace.Dial(20, 20, line: true).Dial);
-        Assert.False(ClockFace.Dial(20, 20, line: true).Line);
-    }
-
-    [Fact]
-    public void S6741_S12833_every_part_is_drawn_at_the_natural_box_and_only_the_figures_at_the_least()
-    {
-        foreach (var (config, meridiem) in Clocks().Where(c => c.Config.Style != ClockStyle.Analog))
-        {
-            var sizing = ClockFace.Sizing(config, meridiem);
-            var parts = ClockFace.PartSizes(config, meridiem);
-            var figures = parts.Max();
-
-            var natural = Fit(sizing.Natural.Width - (2 * FamilySpace.Inset), sizing.Natural.Height - (2 * FamilySpace.Inset), config, meridiem);
-            Assert.All(parts, size => Assert.True(natural.Draws(size), $"{config.Style}: {size} gave way at its natural box"));
-
-            // The figures alone at 9: the smallest box that reads them.
-            var alone = ClockFace.Plan(config, meridiem, figures);
-            var least = Fit(alone.Width * ScaleFloor.Text / figures, alone.Ink * ScaleFloor.Text / figures, config, meridiem);
-            Assert.All(parts.Where(size => size < figures), size => Assert.False(least.Draws(size)));
-            Assert.True(least.Draws(figures));
-            Assert.InRange(least.Scale * figures, ScaleFloor.Text - 1e-6, ScaleFloor.Text + 3);
-        }
-    }
-
-    [Theory]
-    [InlineData(1.0, 1.0)]
-    [InlineData(1.0, 0.0)]
-    [InlineData(0.0, 1.0)]
-    public void S6741_S12833_as_the_card_gets_smaller_no_part_comes_back_none_is_under_9_and_the_rest_fills_it(double byWidth, double byHeight)
-    {
-        // A card made smaller from its natural box to its least: proportionally, by its width or by its height alone.
-        foreach (var (config, meridiem) in Clocks().Where(c => c.Config.Style != ClockStyle.Analog))
-        {
-            var sizing = ClockFace.Sizing(config, meridiem);
-            var parts = ClockFace.PartSizes(config, meridiem);
-            var least = ScaleFloor.Least(parts.Max());
-            var alone = ClockFace.Plan(config, meridiem, parts.Max());
-            var (leastWidth, leastHeight) = (alone.Width * least, alone.Ink * least);
-            var (wholeWidth, wholeHeight) = (sizing.Natural.Width - (2 * FamilySpace.Inset), sizing.Natural.Height - (2 * FamilySpace.Inset));
-            double lastFloor = 0;
-            for (var t = 1.0; t >= 0; t -= 0.02)
-            {
-                var width = byWidth > 0 ? leastWidth + (t * (wholeWidth - leastWidth)) : wholeWidth;
-                var height = byHeight > 0 ? leastHeight + (t * (wholeHeight - leastHeight)) : wholeHeight;
-                var fit = Fit(width, height, config, meridiem);
-                var name = $"{config.Style} {config.DrawsSeconds} {config.OffsetMode} '{meridiem}' {width}x{height}";
-
-                Assert.True(fit.Floor >= lastFloor, $"{name}: a part came back");
-                Assert.All(parts.Where(fit.Draws), size => Assert.True(size * fit.Scale >= ScaleFloor.Text - 1e-6, $"{name}: {size} at {size * fit.Scale}"));
-
-                // [S-12833] What is drawn fills the room on one axis (or stands at the reading's floor).
-                var plan = ClockFace.Plan(config, meridiem, fit.Floor);
-                Assert.True(Math.Abs(fit.Scale - least) < 1e-9 || Math.Abs((fit.Scale * plan.Width) - width) < 1e-6 || Math.Abs((fit.Scale * plan.Ink) - height) < 1e-6, $"{name}: {fit.Scale} fills neither axis");
-                lastFloor = fit.Floor;
-            }
-        }
-    }
-
-    [Fact]
-    public void S6741_S12833_a_world_clock_whose_city_line_gave_way_fills_its_card()
-    {
-        // The world style at 350x70: the card gives the top inset, the view the sides and the foot, so the face's room is
-        // 326 x 46. The city line would be drawn under 9 and goes; held at the scale it went at (9 / 14) the figures stood
-        // 83 from either side and short of the top and foot. They grow back into its room until the height stops them.
-        var config = new ClockConfig { TimeZoneId = "Asia/Tokyo", OffsetMode = ClockOffsetMode.Utc, HiddenParts = [] };
-        Assert.True(config.IsWorldClock);
-        var fit = Fit(326, 46, config, "AM");
-        Assert.False(fit.Draws(FamilyType.Under(ClockFace.Step).FontSize));
-
-        var plan = ClockFace.Plan(config, "AM", fit.Floor);
-        Assert.Equal(Math.Min(326 / plan.Width, 46 / plan.Ink), fit.Scale, 6);
-        Assert.True(fit.Scale > 9 / 14.0 + 0.1);
-    }
-
-    [Fact]
-    public void S6741_S12833_the_line_under_gives_way_before_the_meridiem()
-    {
-        var config = new ClockConfig { OffsetMode = ClockOffsetMode.Utc };
-        var sizing = ClockFace.Sizing(config, "AM");
-        var step = ClockFace.Step;
-        var room = (W: sizing.Natural.Width - (2 * FamilySpace.Inset), H: sizing.Natural.Height - (2 * FamilySpace.Inset));
-
-        // Half the card: the line under (14) would be 7; the meridiem (28) still 14.
-        var half = Fit(room.W / 2, room.H / 2, config, "AM");
-        Assert.False(half.Draws(FamilyType.Under(step).FontSize));
-        Assert.True(half.Draws(FamilyType.Unit(step).FontSize));
-    }
-
-    [Fact]
-    public void S6741_the_time_faces_hold_their_step_and_every_part_at_every_size_of_their_range()
-    {
-        foreach (var style in new[] { ClockStyle.Digital, ClockStyle.Stacked, ClockStyle.Minimal })
-        {
-            foreach (var seconds in new[] { false, true })
-            {
-                var config = new ClockConfig { Style = style, HiddenParts = seconds ? [] : [Themia.Core.Model.ClockPart.Seconds], OffsetMode = ClockOffsetMode.Utc };
-                var under = style != ClockStyle.Minimal;
-                foreach (var (width, height) in Range(config, "AM"))
-                {
-                    var plan = ClockFace.Readout(width, height, style, config.DrawsSeconds, "AM", under);
-
-                    Assert.Equal(ClockFace.Step, plan.Step);
-                    Assert.Equal(style == ClockStyle.Stacked, plan.Stacked);
-                    Assert.True(plan.Meridiem, $"{style} {width}x{height}");
-                    Assert.Equal(config.DrawsSeconds, plan.Seconds);
-                    Assert.Equal(under, plan.Under);
-                }
-            }
-        }
-    }
-
-    [Fact]
-    public void S6742_the_flip_cards_hold_their_step_in_a_row_at_every_size_of_their_range()
-    {
-        var config = new ClockConfig { Style = ClockStyle.Flip, OffsetMode = ClockOffsetMode.Utc };
-        foreach (var (width, height) in Range(config, "AM"))
-        {
-            var (plan, vertical, meridiem) = ClockFace.Flip(width, height, 2, "AM", under: true);
-
-            Assert.Equal(ClockFace.Step, plan.Step);
-            Assert.False(vertical);
-            Assert.True(meridiem && plan.Under);
-            Assert.Equal(FlipRules.CardWidth(plan.Step, ClockFace.Figures), plan.CardWidth);
-        }
-    }
-
-    [Fact]
-    public void S6743_the_dial_is_its_side_and_keeps_its_line()
-    {
-        var config = new ClockConfig { Style = ClockStyle.Analog, OffsetMode = ClockOffsetMode.Utc };
-        foreach (var (width, height) in Range(config, string.Empty))
-        {
-            var plan = ClockFace.Dial(width, height, line: true);
-
-            Assert.True(plan.Line);
-            Assert.InRange(plan.Dial, ClockFace.DialSide, ClockFace.DialSide + LayoutMath.Slack);
-        }
-
-        Assert.Equal(ClockFace.DialFloor, ClockFace.Dial(8, 8, line: false).Dial);
     }
 
     [Fact]
@@ -241,13 +64,17 @@ public sealed class ClockFaceTests
         foreach (var (config, meridiem) in Clocks().Where(c => c.Config.Style != ClockStyle.Analog))
         {
             var sizing = ClockFace.Sizing(config, meridiem);
-            var plan = ClockFace.Plan(config, meridiem, 0);
-            var spare = sizing.Natural.Height - (2 * FamilySpace.Inset) - plan.Ink;
-            Assert.InRange(spare, 0, LayoutMath.Slack + 1);
+            if (config.Style == ClockStyle.Word)
+            {
+                continue;
+            }
 
-            // The face is still planned on its lines with their leading, so its step is the one-readout step's.
-            var box = ClockFace.PlanBox(config, meridiem);
-            Assert.True(box.Height > plan.Ink, $"{config.Style}");
+            // What the form it takes there needs is the card's inset box: the same ink.
+            var line = config.OffsetMode == ClockOffsetMode.None || config.Style == ClockStyle.Minimal ? 0 : 40;
+            var figure = new ClockFigure(config.Style, config.DrawsSeconds, meridiem, line);
+            var fit = ClockForms.Fit(figure, sizing.Natural.Width, sizing.Natural.Height);
+            var need = ClockForms.Need(figure, fit.Form);
+            Assert.InRange(sizing.Natural.Height - (2 * FamilySpace.Inset) - need.Height, -0.5, LayoutMath.Slack + 1);
         }
     }
 
@@ -260,13 +87,6 @@ public sealed class ClockFaceTests
         var cap = ClockFace.Step.FontSize * LineInk.FaceCap;
         Assert.True((solid.LineHeight - cap) / cap < 0.5);
 
-        // The stacked face is planned on those lines: two of them, its step the one-readout step.
-        var config = new ClockConfig { Style = ClockStyle.Stacked };
-        var box = ClockFace.PlanBox(config, "AM");
-        Assert.Equal((2 * solid.LineHeight) + LayoutMath.Slack, box.Height, 6);
-        var plan = ClockFace.Readout(box.Width, box.Height, ClockStyle.Stacked, seconds: false, "AM", under: false);
-        Assert.Equal(ClockFace.Step, plan.Step);
-        Assert.True(plan.Stacked);
     }
 
     [Fact]

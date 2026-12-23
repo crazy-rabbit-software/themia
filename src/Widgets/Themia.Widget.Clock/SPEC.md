@@ -10,7 +10,7 @@ The view is XAML (`ClockView.xaml`, compiled in this library).
 
 Owning files: everything in this folder: `ClockModule.cs` (descriptor, view factory, menu lines,
 JSON context), `ClockConfig.cs`, `ClockFormatter.cs` (the reading, the offset, the words),
-`ClockFace.cs` (the faces' steps and the line under), `WordClock.cs`, `ZoneCatalog*.cs`
+`ClockFace.cs` (the faces' steps, their sizes and the line under), `ClockForms.cs` (what a card holds of a face), `WordClock.cs`, `ZoneCatalog*.cs`
 (the zone table and picker), `ClockView.xaml(.cs)`, `ClockMenu.cs` (its properties-menu lines), `Preview/` (Debug
 renders), `Localization/Locales/` (its own `ClockStr`, 30 languages, the word clock's rules among
 them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
@@ -38,16 +38,10 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   2026-11-20, owner: "the size should not be settable, it is set by the size of the widget", [S-2449] retired). The
   clock is converted to the sizing ([S-2438], `ClockFace.Sizing`): its natural card is its face's ink plus the inset
   (and 2 of slack for pixel rounding; [S-15801]); Digital, Minimal, Stacked and Flip may be widened to twice their face (the
-  line under then takes its longer form). **It scales down to its figures at 9** (owner, 2026-11-19: "the clock has a
-  min height that is way to big"; root [S-12833], `ClockFace.Sizing`, `.Fit`): its least card is its figures (the
-  words) alone at 9 DIP in the inset, never under 32 (Digital and Minimal 48 × 32, Stacked 35 × 43, Flip about
-  53 × 37, Words 87 × 66; more with seconds), the dial its floor of 20 in the inset (44 × 44, [S-15815]); on the way down the
-  line under and then the meridiem give way where the card would draw them under 9, and the face is never drawn
-  larger for it. **The face fills its card** (owner,
+  line under then takes its longer form). What a card holds of a face is its forms ([S-20763]). **The face fills its card** (owner,
   2026-11-17: "the clock widget does not stretch out to fill the space properly, there is way too much spacing
-  in it"; root [S-12804]): planned in its natural box, it is scaled up as one to the card (`ReadingFit`, uniform; down only as
-  [S-12833] says), as a display clock is, so a larger card is a larger clock and the spare is only what the
-  card's other axis leaves; the dial is planned in the whole box (its strokes stay the family's). The
+  in it"; root [S-12804]): laid at its step, it is scaled as one to the card (`ReadingFit`, uniform), as a display clock is, so a larger card
+  is a larger clock. The
   one-step climb (`ReadoutSizes.Climb`) is gone. Every style but Minimal draws one line under its face where
   it has one: a world clock's city and the offset ([S-6741]). The settings (seconds, zone, offset, alignment)
   are the same for every style of its own. After them the item bases' three ([S-6025]).
@@ -113,12 +107,9 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   that does not exist) is never shown half-filled: that sentence is English, logged. Every
   language's strings are whole and fill all 288 steps of a day with no marker left (tested over all
   thirty).
-- **[S-6024]** The type: the largest of Body, Title, the Readout's 28 and 40 and the first Hero step,
-  68 (a sentence is never set larger, [S-2220]) at which the language's **longest** sentence of the day, wrapped at words,
-  and the line under it (Caption under Body, Title and 28; Body under 40 and 68) fit the content box
-  (`WordClock.Fit`, `WordClock.Steps`, `WordClock.Longest`), so the text keeps its size through the
-  day; Body at least. Width is estimated per character, a Han, kana or Hangul character as 1.75
-  average advances; a sentence without spaces wraps anywhere, as the text block does.
+- **[S-6024]** The type: on 40, wrapped at words and scaled to its card ([S-20764]). A new card is held to the language's **longest** sentence of
+  the day (`WordClock.Longest`), its width estimated per character, a Han, kana or Hangul character as 1.75 average advances; a
+  sentence without spaces wraps anywhere, as the text block does.
 - **[S-645]** *(Retired by [S-6703], group G5: the clock's inset is the card's 12 on every side; its
   half inset above and below went with the filled readout, [S-659].)*
 - **[S-665]** Clock: the face, then its one line ([S-6741]): the city of a world clock and the offset
@@ -178,29 +169,32 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   offered while a zone is chosen (`ClockConfig.OffersLocalOffset`), and going back to this PC's zone sets it to None
   (`ShowZone`). Test `ClockMenuTests.S20386_`.
 
-- **[S-6741]** **The digital, stacked and minimal readout** (`ClockFace.Readout`, group G5): the
-  Readout block on the largest Hero or Readout step ([S-6737]) on which the value ("88:88", ":88" more
-  with seconds) and the meridiem as its unit (the step's unit, secondary), and the line under, fit the
-  content box; never a size of its own, never filling the box. Stacked sets the hours over the
-  minutes (over the seconds), each line the step's; Digital and Minimal stack where that draws a
-  larger step, or where the row is too wide even on 28 and the stack is not. Where neither fits 28,
-  the meridiem gives way first, then the seconds (and the clock then wakes once a minute, [S-52]). The
-  one line under it is the step's line under (Caption under 28, Body under 40 and 68, Title at 400
-  under 96, 136 and 192), secondary, cut with an ellipsis: the city and the offset, " · " between them,
-  as its room holds them, else the city alone (`ClockFace.Under`); a box too short for it sheds it.
-- **[S-6742]** **Flip on the cards' steps** (`ClockFace.Flip` over `FlipRules`): the cards ("88"
-  each) on the largest step on which they, 8 apart, and the meridiem 8 after the last card on the
-  step's unit fit the width and the line under the cards fits the height; one above the other where
-  that draws a larger step (a tall column) or where a row does not fit even on 28. A meridiem that
-  does not fit beside one 28 card gives way. The card is `FlipCard` (root [S-6740]): the item layer's
+- **[S-6741]** **The digital, stacked and minimal readout**: the Readout block on the 68 step, its value ("88:88", ":88" more with
+  seconds) held to its widest, the meridiem as its unit (the step's unit, secondary), the line under on the step's (Body, secondary): the
+  city and the offset, " · " between them, as its room holds them, else the city alone (`ClockFace.Under`), cut with an ellipsis
+  past that. Stood up, the hours are over the minutes (over the seconds), the meridiem after the last. Which of them a card draws is [S-20763].
+- **[S-6742]** **Flip on the cards' step**: the cards ("88" each) on 68, 8 apart, and the meridiem 8 after the last card on the step's unit, the
+  line under them; one above the other in a card taller than wide ([S-20763]). The card is `FlipCard` (root [S-6740]): the item layer's
   chip, the one radius, the figures primary, the split a hairline in the Track role.
-- **[S-6743]** **The analog dial from the family's strokes and roles** (`ClockFace.Dial`): the rim a
+- **[S-6743]** **The analog dial from the family's strokes and roles**: the rim a
   hairline in the control stroke; twelve hour marks of stroke 2, secondary; from a dial of 160 the
   minute marks, hairlines, tertiary; the hour hand a track (4) and the minute hand a stroke (2) in the
   primary role, round; the second hand a stroke (2) in the accent, the dial's one moving meter; the
-  hub an 8 dot, primary. Its line (Body, secondary) stands 8 under the dial while the dial keeps 96,
-  else the dial is alone; the line never stands beside it ([S-11800]: no strip layout). A dial is never
-  under 20 ([S-15815]).
+  hub an 8 dot, primary. Its line (Body, secondary) stands 8 under it. How
+  large it is drawn and what stands beside it is [S-20765].
+- **[S-20763]** **The clock's forms** (WR-156, WR-157; `ClockForms`, data over `FormFit`, root [S-20602]): the time is the one thing; the line
+  under, the AM or PM and the seconds are details that leave as the card gets smaller, the seconds first, then the marker, then the line
+  (the line is under 9 first, so it leaves a card too short for it before them). Each stands on one line, stood up (the hours over the
+  minutes) or, in a strip, with the city and the offset after the time ([S-1484]), whichever draws the time larger; the Stacked
+  style keeps its stack until one line draws the time 1.6 times as large. Flip's cards, the sentence and the dial give way to the plain
+  figures where they cannot be read, so every clock tells the time at 20 × 20. Measured on the widest time, so nothing moves as it runs.
+  Where the seconds left, the clock wakes once a minute ([S-52]). Tests `ClockFormsTests.S20763_`.
+- **[S-20764]** **The sentence fills its card** (root [S-20760]): wrapped at the width it is largest at and scaled as one, each sentence for
+  itself; whether a card shows the sentence or the figures is judged on the language's longest one at 9, so it does not come and go
+  with the time.
+- **[S-20765]** **The dial's card**: the dial as large as the card's shorter side in the inset, from 160 drawn with its marks and hands
+  larger as one, as a real one is; under 28 the time in figures. In a card far wider or taller than the dial the time in figures over its
+  line stands beside or under it, never taking anything from the dial. Tests `ClockFormsTests.S20765_`.
 - **[S-6744]** *(Retired by [S-12805]: the Date style is the Date widget, `src/Widgets/Themia.Widget.Date`.)*
 - **[S-1489]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
 - **[S-5300]**..**[S-5304]** *(Retired by [S-12805]: the clock's Date style went to its own widget again,
@@ -210,13 +204,13 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   Apps-folder item); the module decides it (`ClockModule.Opens`).
 - **[S-15800]** **A stacked face's lines stand together** (WR-7, owner 2026-11-19: "Keep them together"): the hours over
   the minutes (over the seconds) are set solid, each line as tall as its figures' size (`ClockFace.Solid`: 68 on 68, not
-  the step's 92), planned and drawn so (`StackedStep`, the readout on the solid step). On the step's own line the "10"
+  the step's 92). On the step's own line the "10"
   and the "42" stood 48 apart at 160 × 210, 85 % of a figure, and the gap grew with the card. Tests
   `ClockFaceTests.S15800_`.
 - **[S-15801]** **No space over and under a new clock** (WR-8, owner 2026-11-19: "the clock widget has too big of a space
   at the top and bottom"): the natural card is the face's ink in the inset (`ClockFace.Sizing`: the figures' capitals to
-  their baseline, the line under's baseline), not its lines' leading; the face is still planned on its lines with their
-  leading (`ClockFace.PlanBox`) and scaled to the card ([S-12804]). At 256 × 118 the digits' ink had stood 32 under
+  their baseline, the line under's baseline), not its lines' leading; the face is laid on its lines with their
+  leading and scaled to the card by its ink ([S-12804]). At 256 × 118 the digits' ink had stood 32 under
   the card's top and 31 over its foot. A taller card than the face's ink leaves its room shared alike over and under
   the face where the width stops it (WR-1 exemption, owner 2026-11-20: "Centred is fine"); the word style keeps the room
   its day's longest sentence takes ([S-6024]). Tests `ClockFaceTests.S15801_`.
@@ -229,11 +223,8 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   item edge to edge (`ItemMark`, `ListEdge`), lit at hover and pressed by the item layer's row fill (`ItemLight`, as a
   single metric's or a text widget's that opens its source) and taking the card's corners (`IWidgetCorners`); only
   its fill changes (WR-12). The face stands in the inset inside it, as before.
-- **[S-15815]** **The dial goes down to 20** (WR-14, owner 2026-11-19: "for the widgets that can scale there should
-  basically be no lower limit except for one that makes sense so you can still see the widget"): its rim, hour marks, hands
-  and hub still read as a clock at 20, so the analog card's least is 44 × 44 (`ClockFace.DialFloor`); it had stopped at a
-  40 dial, 64 × 64. Under a 64 dial it marks the quarters alone (12, 3, 6, 9: twelve marks crowd into a star there,
-  `ClockFace.DialAllHours`). Tests `ClockFaceTests.S15815_`.
+- **[S-15815]** **A small dial marks the quarters alone**: under 64 it draws 12, 3, 6 and 9 (`ClockFace.DialAllHours`: twelve marks crowd into a
+  star there). *(Its floor of 20 retired by [S-20765]: under 28 the card tells the time in figures.)*
 
 Needs a manual pass: every style at every tier on the live desktop (showcase views, [S-1810]); a
 flip turning over on the minute; the zone picker with a live search.

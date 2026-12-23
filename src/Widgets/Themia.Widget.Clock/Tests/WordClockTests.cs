@@ -113,26 +113,6 @@ public sealed class WordClockTests
     }
 
     [Fact]
-    public void S6024_the_type_fits_the_longest_sentence_and_grows_with_the_box()
-    {
-        var sample = WordClock.Longest(Locale.En);
-        Assert.True(sample.Length >= "It's twenty-five past eleven".Length - 2);
-
-        var small = WordClock.Fit(150, 80, sample);
-        var large = WordClock.Fit(600, 400, sample);
-
-        Assert.True(large.FontSize > small.FontSize);
-        Assert.True(WordClock.Lines(sample, 150, small) * small.LineHeight <= 80);
-        Assert.True(WordClock.Lines(sample, 600, large) * large.LineHeight <= 400);
-
-        // [S-6024] Only the family's steps, Body to 68, never a Hero step for a sentence; the line under counted.
-        Assert.Contains(large, WordClock.Steps);
-        Assert.Equal(FamilyType.Hero68, WordClock.Fit(4000, 4000, sample));
-        Assert.Equal(FamilyType.Body, WordClock.Fit(40, 20, sample));
-        Assert.True(FamilyType.BaseOf(WordClock.Fit(600, 200, sample, under: true)) <= FamilyType.BaseOf(WordClock.Fit(600, 200, sample)));
-    }
-
-    [Fact]
     public void S6024_text_without_spaces_wraps_by_its_characters()
     {
         var step = FamilyType.Body;

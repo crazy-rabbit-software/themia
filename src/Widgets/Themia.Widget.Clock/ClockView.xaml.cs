@@ -67,6 +67,15 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
     /// <summary>[S-6013] The words.</summary>
     private readonly TextBlock _words = new() { TextWrapping = TextWrapping.Wrap, Foreground = Family.Brush(ColourRole.TextPrimary) };
 
+    /// <summary>[S-20760] The sentence measured off the face, for the width its lines are set at (never drawn).</summary>
+    private readonly TextBlock _wordsProbe = new() { LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
+
+    /// <summary>[S-20763] A strip: the time and its line after it.</summary>
+    private readonly StackPanel _strip = new() { Orientation = Orientation.Horizontal };
+
+    /// <summary>[S-20765] The figures beside a dial, in the room it leaves.</summary>
+    private readonly ReadingFit _figures = new() { Margin = default, VerticalAlignment = VerticalAlignment.Center };
+
     /// <summary>[S-6741] The line under measured off the face, for which words it holds (never drawn).</summary>
     private readonly TextBlock _underProbe = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
 
@@ -98,11 +107,12 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
 
     // The last area the card gave the view, and what was planned for it.
     private WidgetArea _area;
-    private ClockReadoutPlan _digits;
+    private ClockFit _fitted;
+    private ClockForm _digits;
+    private string _said = string.Empty;
     private bool _secondsDrawn;
     private TypeStep _underStep = FamilyType.Caption;
     private double _underWidth;
-    private bool _underShown;
     private string? _label;
     private ContentAlign _align = ContentAlign.Center;
 
@@ -133,7 +143,6 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
         _under.TextTrimming = TextTrimming.CharacterEllipsis;
         _flipMeridiem.VerticalAlignment = VerticalAlignment.Bottom;
         _flipMeridiem.Margin = new Thickness(FamilySpace.S2, 0, 0, 0);
-        _flipLine.Children.Add(_flipRow);
         _words.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
 
         Unloaded += (_, _) => Detach();
@@ -202,30 +211,17 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
     {
         _area = area;
         Lay();
+        Resubscribe();
     }
 
-    /// <summary>
-    /// The box the face is planned in: the natural box ([S-12804]: the fit scales the face from there to the card, so its
-    /// step is its Size's and a larger card is a larger face, never a band; [S-12833] a smaller one a smaller face). The dial is planned in the whole box: drawn at its
-    /// size, its hairlines stay hairlines.
-    /// </summary>
-    private (double Width, double Height) ContentBox()
-    {
-        var width = _area.Width - (2 * FamilySpace.Inset);
-        var height = _area.Height - FamilySpace.Inset;
-        if (_config.Style != ClockStyle.Analog)
-        {
-            var meridiem = RegionFormat.Current.Use24Hour ? string.Empty : ClockFormatter.WidestMeridiem(Strings.Current);
-            // [S-12833] Planned in the natural box at every size: a smaller card scales the same face down (to its figures
-            // at the floor), never a folded one (seconds kept, never stacked); only the meridiem and the line under give way (Fit).
-            // [S-15801] The face's lines with their leading: the natural card is their ink alone.
-            (width, height) = ClockFace.PlanBox(_config, meridiem);
-        }
+    /// <summary>The card, from its top edge: the item stands on it, over the inset the card gives.</summary>
+    private (double Width, double Height) Card()
+        => _area.IsMeasured ? (_area.Width, _area.Height + FamilySpace.Inset) : (ClockFace.Sizing(_config, Meridiem).Natural.Width, ClockFace.Sizing(_config, Meridiem).Natural.Height);
 
-        return (Math.Max(0, width), Math.Max(0, height));
-    }
+    /// <summary>The widest AM or PM of the language where the region writes 12-hour time, else empty.</summary>
+    private static string Meridiem => RegionFormat.Current.Use24Hour ? string.Empty : ClockFormatter.WidestMeridiem(Strings.Current);
 
-    /// <summary>Plan the face for the area and the style, then draw the instant into it.</summary>
+    /// <summary>[S-20763] Take the form the card holds (<see cref="ClockForms"/>), lay its parts, then draw the instant into it.</summary>
     private void Lay()
     {
         if (_config.OnBase is not null)
@@ -240,61 +236,136 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
             _face.Visibility = Visibility.Collapsed;
         }
 
-        var (width, height) = ContentBox();
+        var (width, height) = Card();
         var style = _config.Style;
-        var meridiem = RegionFormat.Current.Use24Hour ? string.Empty : ClockFormatter.WidestMeridiem(Strings.Current);
         var wantsLine = style != ClockStyle.Minimal && (_label is not null || _config.OffsetMode != ClockOffsetMode.None);
-        // [S-12833] The meridiem and the line under give way where the card would draw them under the legibility floor,
-        // decided by the fit on the face as it is drawn (its figures, its meridiem, its line, measured), as every block's.
-        _fit.Face = BlockFace.Of(ClockFace.PartSizes(_config, meridiem));
-        _secondsDrawn = _config.DrawsSeconds;
-        _underShown = false;
-        _underWidth = width;
+        _underStep = FamilyType.Under(style == ClockStyle.Word ? ClockFace.Words : ClockFace.Step);
+        var line = wantsLine ? Math.Max(1, Drawn(WholeLine(Now, Strings.Current) ?? string.Empty)) : 0;
+        var figure = new ClockFigure(style, _config.DrawsSeconds, Meridiem, line);
+        _fitted = ClockForms.Fit(figure, width, height, style == ClockStyle.Word ? WordsForm(width, height, line) : null);
+        var form = _fitted.Form;
+        _fit.Margin = new Thickness(_fitted.InsetX, _fitted.InsetY, _fitted.InsetX, _fitted.InsetY);
+        _secondsDrawn = form.Seconds || (form.HasDial && _config.DrawsSeconds);
+
+        // The line under may run as wide as the card at the face's scale; past that it is the city, then cut.
+        _underWidth = _fitted.Scale > 0 ? (width - (2 * _fitted.InsetX)) / _fitted.Scale : double.PositiveInfinity;
+
         // Every part leaves its last parent first: a part has one parent, and the styles share some.
         _stack.Children.Clear();
         _dialLine.Children.Clear();
+        _strip.Children.Clear();
+        _figures.Parts.Clear();
+        _flipLine.Children.Clear();
 
-        switch (style)
+        switch (form.Shape)
         {
-            case ClockStyle.Word:
-                var step = WordClock.Fit(width, height, WordClock.Longest(Strings.Current), wantsLine);
-                Family.Step(_words, step);
-                _words.MaxWidth = Math.Max(1, width);
-                _underStep = FamilyType.Under(step);
-                _underShown = wantsLine && WordClock.Holds(width, height, WordClock.Longest(Strings.Current), step, under: true);
-                _stack.Children.Add(_words);
-                AddUnder();
+            case ClockShape.Words:
+                LayWords(width, height, form.Under);
                 break;
-
-            case ClockStyle.Flip:
-                LayFlip(width, height, meridiem, wantsLine);
+            case ClockShape.Dial or ClockShape.DialRow or ClockShape.DialStack:
+                LayDial(width - (2 * _fitted.InsetX), height - (2 * _fitted.InsetY), form);
                 break;
-
-            case ClockStyle.Analog:
-                LayDial(width, height, wantsLine);
-                break;
-
             default:
-                // The readout's meridiem and line under give way as its pieces (IFacePieces).
-                _digits = ClockFace.Readout(width, height, style, _config.DrawsSeconds, meridiem, wantsLine);
-                _secondsDrawn = _config.DrawsSeconds && _digits.Seconds;
-
-                // [S-6014] The minimal clock: the same readout at the regular weight, alone. [S-15800] Stacked lines set solid.
-                var drawn = style == ClockStyle.Minimal ? FamilyType.Regular(_digits.Step) : _digits.Step;
-                _readout.Use(_digits.Stacked ? ClockFace.Solid(drawn) : drawn, Aligned.Horizontal(_align));
-
-                // [S-14319] Held to its widest time and meridiem: the face never moves or grows as the time runs.
-                var template = ClockFormatter.Template(_config, Strings.Current).Split(':');
-                var held = _digits.Seconds ? template : template[..Math.Min(2, template.Length)];
-                _readout.Hold(string.Join(_digits.Stacked ? "\n" : ":", held), _digits.Meridiem && meridiem.Length > 0 ? " " + meridiem : string.Empty);
-                _underStep = FamilyType.Under(_digits.Step);
-                _underShown = _digits.Under;
-                _stack.Children.Add(_readout);
+                LayTime(form);
                 break;
         }
 
         ApplyAlignment();
         Render();
+    }
+
+    /// <summary>The time in figures or on its cards, its line under it or, on a strip, after it.</summary>
+    private void LayTime(ClockForm form)
+    {
+        var strip = form.Under && form.Shape == ClockShape.Line;
+        FrameworkElement time;
+        if (form.Cards)
+        {
+            LayFlip(form);
+            time = _flipLine;
+        }
+        else
+        {
+            // [S-6014] The minimal clock: the same readout at the regular weight, alone. [S-15800] Stacked lines set solid.
+            LayReadout(ClockFace.Step, form, under: form.Under && !strip);
+            time = _readout;
+        }
+
+        if (!strip)
+        {
+            _stack.Children.Add(time);
+            if (form.Cards && form.Under)
+            {
+                AddUnder();
+            }
+
+            return;
+        }
+
+        _underStep = ClockForms.LineStep;
+        Family.Step(_under, _underStep);
+        _under.MaxWidth = double.PositiveInfinity;
+        _underWidth = double.PositiveInfinity;
+
+        // On the figures' baseline; beside the cards, on their middle.
+        _under.VerticalAlignment = form.Cards ? VerticalAlignment.Center : VerticalAlignment.Top;
+        _under.Margin = new Thickness(ClockForms.Beside, form.Cards ? 0 : LineInk.FaceBaseline * (ClockFace.Step.LineHeight - _underStep.LineHeight), 0, 0);
+        _strip.Children.Add(time);
+        _strip.Children.Add(_under);
+        _stack.Children.Add(_strip);
+    }
+
+    /// <summary>[S-6741] The figures on <paramref name="step"/>, held to their widest time and meridiem ([S-14319]): the face never moves or grows as the time runs.</summary>
+    private void LayReadout(TypeStep step, ClockForm form, bool under)
+    {
+        var drawn = _config.Style == ClockStyle.Minimal ? FamilyType.Regular(step) : step;
+        _digits = form with { Under = under };
+        _readout.Use(form.Stacked ? ClockFace.Solid(drawn) : drawn, Aligned.Horizontal(_align));
+        var template = ClockFormatter.Template(_config, Strings.Current).Split(':');
+        var held = form.Seconds ? template : template[..Math.Min(2, template.Length)];
+        _readout.Hold(string.Join(form.Stacked ? "\n" : ":", held), form.Meridiem ? " " + Meridiem : string.Empty);
+        _underStep = FamilyType.Under(step);
+        _readout.UnderText.TextTrimming = TextTrimming.CharacterEllipsis;
+        _readout.UnderText.MaxWidth = double.IsFinite(_underWidth) ? Math.Max(1, _underWidth) : double.PositiveInfinity;
+    }
+
+    /// <summary>[S-20764] The sentence's form in the card: whole at the floor or over it, judged on the language's longest one so it does not come and go with the time, its line under where that is legible too; null: the plain figures.</summary>
+    private ClockForm? WordsForm(double width, double height, double line)
+    {
+        var longest = WordClock.Longest(Strings.Current);
+        var step = ClockFace.Words;
+        if (line > 0 && SetWords(width, height, longest, under: true).Scale * FamilyType.Under(step).FontSize >= ScaleFloor.Text)
+        {
+            return new ClockForm(ClockShape.Words, Under: true);
+        }
+
+        return SetWords(width, height, longest, under: false).Scale * step.FontSize >= ScaleFloor.Text ? new ClockForm(ClockShape.Words) : null;
+    }
+
+    /// <summary>[S-20760] The width <paramref name="text"/> is set at in the card, measured as it is drawn.</summary>
+    private TextSet SetWords(double width, double height, string text, bool under)
+    {
+        Family.Step(_wordsProbe, ClockFace.Words);
+        var step = ClockFace.Words;
+        var line = under ? FamilyType.Under(step) : step;
+        var more = (under ? line.LineHeight : 0) - LineInk.Of(step).Over - LineInk.Of(line).Under;
+        return Wrapped.Fit(_wordsProbe, text, width - (2 * FamilySpace.InsetAt(width)), height - (2 * FamilySpace.InsetAt(height)), (_, lines) => (lines.Width, lines.Height + more), ClockFace.WordsWidth);
+    }
+
+    /// <summary>[S-6013] The sentence, set for the card.</summary>
+    private void LayWords(double width, double height, bool under)
+    {
+        Family.Step(_words, ClockFace.Words);
+        _underStep = FamilyType.Under(ClockFace.Words);
+        _said = ClockFormatter.Words(Now, _config, Strings.Current);
+        var set = SetWords(width, height, _said, under);
+        _words.MaxWidth = Math.Max(1, set.Width);
+        _underWidth = _words.MaxWidth;
+        _stack.Children.Add(_words);
+        if (under)
+        {
+            AddUnder();
+        }
     }
 
     /// <summary>[S-6025] The item on its base, the base's view laying it out; the clock's own face is hidden.</summary>
@@ -321,19 +392,15 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
     private void AddUnder()
     {
         Family.Step(_under, _underStep);
-        _fit.GivesWay(_under, _underStep.FontSize);
-        if (_underShown)
-        {
-            _stack.Children.Add(_under);
-        }
+        _under.Margin = default;
+        _under.MaxWidth = double.IsFinite(_underWidth) ? Math.Max(1, _underWidth) : double.PositiveInfinity;
+        _stack.Children.Add(_under);
     }
 
-    /// <summary>[S-6742] The cards on their step, the meridiem after the last, the line under them ([S-12833]: as the fit keeps them).</summary>
-    private void LayFlip(double width, double height, string meridiem, bool wantsLine)
+    /// <summary>[S-6742] The cards on their step, side by side or one above the other, the meridiem after the last.</summary>
+    private void LayFlip(ClockForm form)
     {
-        var count = _config.DrawsSeconds ? 3 : 2;
-        var (plan, vertical, withMeridiem) = ClockFace.Flip(width, height, count, meridiem, wantsLine);
-
+        var count = form.Seconds ? 3 : 2;
         if (_flipCards.Count != count)
         {
             _flipRow.Children.Clear();
@@ -346,50 +413,63 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
             }
         }
 
+        var step = ClockFace.Step;
         foreach (var card in _flipCards)
         {
-            card.Lay(plan);
+            card.Lay(new FlipPlan(step, FlipRules.CardWidth(step, ClockFace.Figures), form.Under));
         }
 
-        _flipRow.Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
-        Family.Step(_flipMeridiem, FamilyType.Unit(plan.Step));
-
-        // The meridiem stands after the cards where the region writes one; the fit shows it while its size is drawn.
-        _fit.GivesWay(_flipMeridiem, FamilyType.Unit(plan.Step).FontSize);
-        if (withMeridiem != _flipLine.Children.Contains(_flipMeridiem))
+        _flipRow.Orientation = form.Stacked ? Orientation.Vertical : Orientation.Horizontal;
+        Family.Step(_flipMeridiem, FamilyType.Unit(step));
+        _flipLine.Children.Add(_flipRow);
+        if (form.Meridiem)
         {
-            if (withMeridiem)
-            {
-                _flipLine.Children.Add(_flipMeridiem);
-            }
-            else
-            {
-                _flipLine.Children.Remove(_flipMeridiem);
-            }
+            _flipLine.Children.Add(_flipMeridiem);
         }
-
-        _underStep = FamilyType.Under(plan.Step);
-        _underShown = plan.Under;
-        _stack.Children.Add(_flipLine);
-        AddUnder();
     }
 
-    /// <summary>[S-6743] The dial, its line under it.</summary>
-    private void LayDial(double width, double height, bool wantsLine)
+    /// <summary>
+    /// [S-6743] The dial, its line under it; [S-20765] in a card far from square the time in figures beside it or under it, its
+    /// line with them. Over <see cref="ClockForms.DialWhole"/> it is planned at that side and drawn larger as one, so its marks
+    /// and hands grow with it; under it, at its size, so its hairlines stay hairlines.
+    /// </summary>
+    private void LayDial(double width, double height, ClockForm form)
     {
-        var plan = ClockFace.Dial(width, height, wantsLine);
-        SizeDial(plan.Dial);
-        _underStep = FamilyType.Body;
-        _underShown = plan.Line;
-        Family.Step(_under, _underStep);
-
-        _dialLine.Spacing = ClockFace.DialGap;
+        var side = ClockFace.DialSide * _fitted.Scale;
+        var larger = Math.Max(1, side / ClockForms.DialWhole);
+        SizeDial(Math.Floor(side / larger));
+        _underWidth = width / larger;
+        _dialLine.Orientation = form.Shape == ClockShape.DialRow ? Orientation.Horizontal : Orientation.Vertical;
         _dialLine.Children.Add(_dial);
-        if (plan.Line)
+        if (form.Shape == ClockShape.Dial)
         {
-            _under.VerticalAlignment = VerticalAlignment.Center;
-            _under.MaxWidth = double.PositiveInfinity;
-            _dialLine.Children.Add(_under);
+            _dialLine.Spacing = ClockFace.DialGap;
+            if (form.Under)
+            {
+                _underStep = FamilyType.Body;
+                Family.Step(_under, _underStep);
+                _under.Margin = default;
+                _under.VerticalAlignment = VerticalAlignment.Center;
+                _under.MaxWidth = _underWidth;
+                _dialLine.Children.Add(_under);
+            }
+        }
+        else
+        {
+            // The figures grow into the room the dial leaves, to a dial's width.
+            var dial = side / larger;
+            var across = form.Shape == ClockShape.DialRow;
+            _dialLine.Spacing = (across ? ClockForms.Beside : FamilySpace.S3) * dial / ClockFace.DialSide;
+            _figures.Width = Math.Clamp(across ? (width / larger) - dial - _dialLine.Spacing : dial, 1, dial);
+            _figures.Height = Math.Clamp(across ? dial : (height / larger) - dial - _dialLine.Spacing, 1, across ? dial : dial / 2);
+            _underWidth = ClockForms.UnderMost;
+            LayReadout(ClockForms.DialFigures, form, form.Under);
+            if (!_figures.Parts.Contains(_readout))
+            {
+                _figures.Parts.Add(_readout);
+            }
+
+            _dialLine.Children.Add(_figures);
         }
 
         _stack.Children.Add(_dialLine);
@@ -566,33 +646,47 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
         // places the face on its ink again, which XAML does not do while its size stays.
         _fit.Refit();
 
-        var under = _underShown ? Line(now, reading, locale) : null;
+        var under = _fitted.Form.Under ? Line(now, locale) : null;
         if (_under.Text != (under ?? string.Empty))
         {
             _under.Text = under ?? string.Empty;
         }
 
-        switch (_config.Style)
+        var form = _fitted.Form;
+        if (form.Shape == ClockShape.Words)
         {
-            case ClockStyle.Word:
-                _words.Text = ClockFormatter.Words(now, _config, locale);
+            var words = ClockFormatter.Words(now, _config, locale);
+            if (words != _said)
+            {
+                Lay();
                 return;
+            }
 
-            case ClockStyle.Flip:
-                var cards = reading.Time.Split(':');
-                for (var i = 0; i < _flipCards.Count && i < cards.Length; i++)
-                {
-                    _flipCards[i].Show(cards[i], IsLoaded);
-                }
+            _words.Text = words;
+            return;
+        }
 
-                _flipMeridiem.Text = reading.Meridiem ?? string.Empty;
+        if (form.Cards)
+        {
+            var cards = reading.Time.Split(':');
+            for (var i = 0; i < _flipCards.Count && i < cards.Length; i++)
+            {
+                _flipCards[i].Show(cards[i], IsLoaded);
+            }
+
+            _flipMeridiem.Text = reading.Meridiem ?? string.Empty;
+            return;
+        }
+
+        if (form.HasDial)
+        {
+            _hourRotation.Angle = reading.HourAngle;
+            _minuteRotation.Angle = reading.MinuteAngle;
+            _secondRotation.Angle = reading.SecondAngle;
+            if (form.Shape == ClockShape.Dial)
+            {
                 return;
-
-            case ClockStyle.Analog:
-                _hourRotation.Angle = reading.HourAngle;
-                _minuteRotation.Angle = reading.MinuteAngle;
-                _secondRotation.Angle = reading.SecondAngle;
-                return;
+            }
         }
 
         // [S-6741] The digits: one line, or the hours over the minutes (over the seconds); a part the plan folded away is not drawn.
@@ -600,15 +694,17 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
         var shown = _digits.Seconds ? parts : parts[..Math.Min(2, parts.Length)];
         var value = string.Join(_digits.Stacked ? "\n" : ":", shown);
         var unit = _digits.Meridiem && reading.Meridiem is not null ? " " + reading.Meridiem : string.Empty;
-        _readout.Show(value, unit, _digits.Under ? Line(now, reading, locale) : null);
+        _readout.Show(value, unit, _digits.Under ? Line(now, locale) : null);
     }
 
     /// <summary>[S-6741] The one line under the face, as its room holds it.</summary>
-    private string? Line(DateTimeOffset now, ClockReading reading, Locale locale)
-    {
-        var offset = _config.OffsetMode != ClockOffsetMode.None ? ClockFormatter.OffsetLine(now, _config, locale) : null;
-        return ClockFace.Under(_underWidth, Drawn, _label, offset);
-    }
+    private string? Line(DateTimeOffset now, Locale locale) => ClockFace.Under(_underWidth, Drawn, _label, Offset(now, locale));
+
+    /// <summary>The same line whole.</summary>
+    private string? WholeLine(DateTimeOffset now, Locale locale) => ClockFace.Under(double.PositiveInfinity, _ => 0, _label, Offset(now, locale));
+
+    private string? Offset(DateTimeOffset now, Locale locale)
+        => _config.OffsetMode != ClockOffsetMode.None ? ClockFormatter.OffsetLine(now, _config, locale) : null;
 
     /// <summary>[S-6741] A line under as it is drawn on its step: its width, measured.</summary>
     private double Drawn(string text)

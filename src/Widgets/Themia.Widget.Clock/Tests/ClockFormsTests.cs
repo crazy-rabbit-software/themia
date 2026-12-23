@@ -1,0 +1,120 @@
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk.Kit;
+using Xunit;
+
+namespace Themia.Widget.Clock.Tests;
+
+/// <summary>[S-20763] [S-20765] The clock in every box: the time always, its details as they fit.</summary>
+public sealed class ClockFormsTests
+{
+    private static readonly double[] Sides = [20, 24, 30, 40, 48, 60, 80, 100, 110, 160, 200, 240, 300, 400, 600, 800, 2000];
+
+    private static readonly ClockFigure Digital = new(ClockStyle.Digital, false, "AM", 0);
+
+    private static readonly ClockFigure World = new(ClockStyle.Digital, true, "AM", 80);
+
+    public static TheoryData<ClockStyle, bool, string, double> Figures()
+    {
+        var data = new TheoryData<ClockStyle, bool, string, double>();
+        foreach (var style in new[] { ClockStyle.Digital, ClockStyle.Stacked, ClockStyle.Minimal, ClockStyle.Flip, ClockStyle.Analog, ClockStyle.Word })
+        {
+            foreach (var meridiem in new[] { "", "AM" })
+            {
+                data.Add(style, false, meridiem, 0);
+                data.Add(style, true, meridiem, 80);
+            }
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [InlineData(20, 20, ClockShape.Stack, false)]
+    [InlineData(40, 20, ClockShape.Row, false)]
+    [InlineData(600, 20, ClockShape.Row, true)]
+    [InlineData(30, 400, ClockShape.Stack, false)]
+    [InlineData(160, 60, ClockShape.Row, true)]
+    [InlineData(400, 400, ClockShape.Stack, true)]
+    [InlineData(800, 200, ClockShape.Row, true)]
+    [InlineData(200, 800, ClockShape.Stack, true)]
+    public void S20763_a_digital_clock_is_a_line_where_it_is_wide_and_hours_over_minutes_where_it_is_not(double width, double height, ClockShape shape, bool meridiem)
+    {
+        var form = ClockForms.Fit(Digital, width, height).Form;
+        Assert.Equal((shape, meridiem), (form.Shape, form.Meridiem));
+    }
+
+    [Fact]
+    public void S20763_a_strip_says_the_city_after_the_time_and_a_small_card_the_time_alone()
+    {
+        var strip = ClockForms.Fit(World, 600, 20).Form;
+        Assert.Equal(ClockShape.Line, strip.Shape);
+        Assert.True(strip.Under && strip.Seconds && strip.Meridiem);
+
+        var least = ClockForms.Fit(World, 20, 20).Form;
+        Assert.False(least.Under || least.Seconds || least.Meridiem);
+    }
+
+    [Theory]
+    [MemberData(nameof(Figures))]
+    public void S20763_every_box_shows_the_time_legible_and_inside_its_insets(ClockStyle style, bool seconds, string meridiem, double line)
+    {
+        var figure = new ClockFigure(style, seconds, meridiem, line);
+        foreach (var width in Sides)
+        {
+            foreach (var height in Sides)
+            {
+                var fit = ClockForms.Fit(figure, width, height);
+                var need = ClockForms.Need(figure, fit.Form);
+                Assert.True((need.Width * fit.Scale) + (2 * fit.InsetX) <= width + 0.01 && (need.Height * fit.Scale) + (2 * fit.InsetY) <= height + 0.01, $"{style} {width}x{height}: {fit}");
+
+                // In the least cards there are the figures are as large as they stand there.
+                Assert.True(FormFit.Legible(need, fit.Scale) || Math.Min(width, height) < 24, $"{style} {width}x{height}: {need.Text * fit.Scale}");
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Figures))]
+    public void S20763_a_larger_card_never_says_less(ClockStyle style, bool seconds, string meridiem, double line)
+    {
+        var figure = new ClockFigure(style, seconds, meridiem, line);
+        foreach (var width in Sides)
+        {
+            foreach (var height in Sides)
+            {
+                var said = -1;
+                for (var grown = 1.0; grown < 6; grown *= 1.2)
+                {
+                    var detail = ClockForms.Need(figure, ClockForms.Fit(figure, width * grown, height * grown).Form).Detail;
+                    Assert.True(detail >= said, $"{style} {width * grown}x{height * grown}: {detail} after {said}");
+                    said = detail;
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S20765_a_dial_gives_way_to_the_figures_where_its_hands_cannot_be_read()
+    {
+        var analog = new ClockFigure(ClockStyle.Analog, false, "", 0);
+        Assert.False(ClockForms.Fit(analog, 20, 20).Form.HasDial);
+        Assert.Equal(ClockShape.Dial, ClockForms.Fit(analog, 40, 40).Form.Shape);
+        Assert.Equal(ClockShape.Dial, ClockForms.Fit(analog, 400, 400).Form.Shape);
+
+        // The time in figures only in the room the dial leaves.
+        Assert.Equal(ClockShape.DialRow, ClockForms.Fit(analog, 800, 200).Form.Shape);
+        Assert.Equal(ClockShape.DialStack, ClockForms.Fit(analog, 200, 800).Form.Shape);
+    }
+
+    [Fact]
+    public void S20763_the_seconds_leave_before_the_meridiem()
+    {
+        foreach (var form in ClockForms.Of(World))
+        {
+            Assert.True(!form.Seconds || form.Meridiem);
+        }
+
+        Assert.Contains(ClockForms.Of(World with { Meridiem = "" }), f => f.Seconds);
+    }
+}
