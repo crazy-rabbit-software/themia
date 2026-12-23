@@ -388,6 +388,16 @@ public sealed class StockTests
         Assert.Equal(role, StockLayout.Graph([3, 2, 1], change).Role);
     }
 
+    [Theory]
+    [InlineData(1.2)]
+    [InlineData(-0.8)]
+    [InlineData(null)]
+    public void S20693_its_candles_rise_in_the_gain_and_fall_in_the_loss_whatever_the_change(double? change)
+    {
+        var model = ItemGraphs.Model(StockLayout.Graph([1, 2, 3], change) with { Type = ChartType.Candles }, 300);
+        Assert.Equal((ColourRole.Gain, ColourRole.Critical), (model.CandleRole(rises: true), model.CandleRole(rises: false)));
+    }
+
     private static SyncInterests Wants(StockConfig config)
     {
         var view = ViewState.Create("v");

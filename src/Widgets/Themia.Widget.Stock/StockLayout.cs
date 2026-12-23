@@ -230,9 +230,9 @@ public static class StockLayout
     /// [S-17703] A price's or a rate's history (oldest first) as its item's graph: on the Values scale (the drawn values' own low
     /// to their high), the values spanning the plot, in its change's role (<see cref="GraphRole"/>). Gaps (non-finite values) are left out by the model.
     /// </summary>
-    /// <remarks>[S-17720] <paramref name="periods"/>: a stock's real open, high, low and close, one per value, for the candles; a rate has none.</remarks>
+    /// <remarks>[S-20693] Its candles rise in Gain and fall in Critical, each by its own open and close. [S-17720] <paramref name="periods"/>: a stock's real open, high, low and close, one per value, for the candles; a rate has none.</remarks>
     public static ItemGraph Graph(IReadOnlyList<double> history, double? changePercent, IReadOnlyList<Candle>? periods = null)
-        => new(history ?? [], Scale: ItemGraphScale.Values, Role: GraphRole(changePercent), Ohlc: periods);
+        => new(history ?? [], Scale: ItemGraphScale.Values, Role: GraphRole(changePercent), Ohlc: periods, Rise: ColourRole.Gain);
 
     /// <summary>
     /// [S-20690] The graph's colour (WR-168), by the change the item states: Gain while it is up, Critical while it is down, the

@@ -19,7 +19,7 @@ public enum ChartType
     /// <summary>A round column per slot, filled from the foot (the weather graphs' rain, UV and wind).</summary>
     Bars = 2,
 
-    /// <summary>A candle per period: open, high, low and close, rising in the accent and falling Critical.</summary>
+    /// <summary>A candle per period: open, high, low and close, rising in the model's <see cref="ChartModel.Rise"/> and falling Critical.</summary>
     Candles = 3,
 }
 
@@ -45,7 +45,7 @@ public readonly record struct Candle(double Open, double High, double Low, doubl
     /// <summary>A sample that is one value: a candle with no body and no wick.</summary>
     public static Candle Point(double value) => new(value, value, value, value);
 
-    /// <summary>Closed at or over its open: drawn in the accent, never green ([S-6706]); a fall is Critical.</summary>
+    /// <summary>Closed at or over its open: drawn in the model's <see cref="ChartModel.Rise"/> ([S-20692]); a fall is Critical.</summary>
     public bool Rises => Close >= Open;
 
     /// <summary>Every part finite.</summary>
