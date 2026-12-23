@@ -2,6 +2,7 @@ using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Bases.Gauge;
@@ -72,6 +73,9 @@ public readonly record struct GaugeFit(GaugeForm Form, double Text, bool Whole)
 
     public DipRect Value { get; init; }
 
+    /// <summary>Beside the arc, how much of <see cref="Value"/> the widest value takes from its start: the box is as wide as the name under it.</summary>
+    public double Held { get; init; }
+
     public DipRect Name { get; init; }
 
     public DipRect Mark { get; init; }
@@ -119,6 +123,36 @@ public static class GaugeForms
         var inset = (X: FamilySpace.CentredInsetAt(width), Y: FamilySpace.CentredInsetAt(height));
         var room = new DipRect(inset.X, inset.Y, Math.Max(1, width - (2 * inset.X)), Math.Max(1, height - (2 * inset.Y)));
         return new Core(parts, room, align).Fit();
+    }
+
+    /// <summary>[S-18910] How strong the graph behind the gauge is drawn: faint behind an arc or an upright bar; not in a flat strip, where its line would lie on the bar's track, nor behind a value alone.</summary>
+    public static double Behind(GaugeForm form) => form is GaugeForm.Strip or GaugeForm.Alone ? 0 : ItemGraphs.BehindStrength;
+
+    /// <summary>[S-20056] The length a transparent card's form is picked for: the card's grown by the inset its form keeps in the grown one, which so falls on the card's edges.</summary>
+    public static double Over(double length) => length + (2 * Math.Clamp(length / 8, FamilySpace.LeastInset, FamilySpace.Inset));
+
+    /// <summary>[S-20729] Whether the status mark in the card's top end corner, <paramref name="mark"/>, stands on the card and clear of every part of the gauge.</summary>
+    public static bool Clears(GaugeFit fit, DipRect mark, double width, double height)
+    {
+        const double Gap = FamilySpace.LeastInset;
+        bool Off(DipRect part) => part.Width <= 0 || part.Height <= 0
+            || mark.Right + Gap <= part.X || part.Right + Gap <= mark.X || mark.Bottom + Gap <= part.Y || part.Bottom + Gap <= mark.Y;
+
+        if (mark.X < 0 || mark.Y < 0 || mark.Right > width || mark.Bottom > height || !Off(fit.Name) || !Off(fit.Controls))
+        {
+            return false;
+        }
+
+        if (fit.Bar || fit.Arc.Width <= 0)
+        {
+            return Off(fit.Arc) && Off(fit.Value) && Off(fit.Mark);
+        }
+
+        // The ring is round: its box's corner is free. What stands inside it (its value, its glyph) is cleared with it.
+        var radius = fit.Arc.Width / 2;
+        var (x, y) = (fit.Arc.X + radius, fit.Arc.Y + radius);
+        var (dx, dy) = (Math.Clamp(x, mark.X, mark.Right) - x, Math.Clamp(y, mark.Y, mark.Bottom) - y);
+        return Math.Sqrt((dx * dx) + (dy * dy)) >= radius + Gap && (fit.Form == GaugeForm.Arc || Off(fit.Held > 0 ? fit.Value with { Width = Math.Min(fit.Held, fit.Value.Width) } : fit.Value));
     }
 
     /// <summary>
@@ -634,6 +668,7 @@ public static class GaugeForms
                 Stroke = Stroke(side.Diameter),
                 Arc = arc,
                 Value = At(wide, tall, start, top, column, side.Text),
+                Held = value,
                 Name = name > 0 ? At(wide, tall, start, top + side.Text, column, lines * LineOf(name)) : default,
                 NameSize = name,
                 NameLines = lines,

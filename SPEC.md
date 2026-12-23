@@ -9427,6 +9427,9 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-20728]** **A name is whole or not there**: drawn smaller down to 9 DIP, then under the arc across the card where the height
   has a line, or on two lines beside or under the arc ("Short break · 4 of 8" broken at its point); else it leaves. A name of the user's (`GaugeFill.Own`, a countdown's) too long for any of these is cut, and in
   its natural proportions the gauge always says its name. Tests `GaugeFormsTests.S20728_`.
+- **[S-20729]** **The status mark (stale, failed) has room of its own in a gauge's card or is not drawn** (`GaugeForms.Clears`,
+  `KitStatus.Holds`): it stands in the top end corner, at least 2 off the ring, the bar and every text, and wholly on the card; the gauge moves
+  and shrinks for none. The card's menu still says why. Tests `GaugeFormsTests.S20729_`.
 - **[S-18660]** **The gauge's segments, an optional part** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): a fill may
   give the arc a list of segments (`GaugeFill.Segments`, `GaugeSegment`: a range of the share, from..to inside 0..1, and
   an optional colour role, none the neutral track), in order and none overlapping the next (touching is fine;
@@ -17197,7 +17200,7 @@ view (current bluetooth))". The device items below became the item base; their r
   (`MeterSizing.Reading`, `MeterLook.GaugeGraphBehind`). The readings on the gauge (CPU, GPU, Memory) offer it as the style
   **Gauge, graph behind** (`gaugeGraphBehind`, after Gauge; `styles.reading.gaugeGraphBehind`), their graph's type its setting
   as for the row's graph styles ([S-17720]); the graph is the same history ([S-17603]). No gauge with its graph under it: a
-  plot under the ring would change the gauge's sizing. Tests `GaugeGraphBehindTests.S18910_`,
+  plot under the ring would change the gauge's sizing. Its strength is one rule (`GaugeForms.Behind`). Tests `GaugeGraphBehindTests.S18910_`, `GaugeFormsTests.S18910_`,
   `ReadingGraphStylesTests.S18910_`.
 - **[S-17720]** **A graph's type** (owner, 2026-12-08: "there should also be different graph types for the graph versions of
   the base widget. like bar graph, candlestick, filled area and the line one."): every graphed item (the readings, the
