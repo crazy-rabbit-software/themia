@@ -3201,7 +3201,7 @@ and a cover run edge to edge. A fill at a card corner takes the card's corners (
 - **Growing never takes away**: a card wider and taller than another shows at least the same parts.
 - **Above natural**: the block's ink reaches the inset on at least one axis. What is left on the other is shared evenly on both
   sides. If more than about half of a box between 1:3 and 3:1 is empty, the kind needs a stacked form (or more items).
-  *2026-12-23, WR-171: superseded for every kind that is not a list; see section 20. What is left stands empty at the foot or the right (D5).*
+  *2026-12-23, WR-171: superseded for every kind that is not a list; see section 20. What is left stands empty at the foot (D5).*
 - **At natural**: exactly the design as it is.
 
 ### 17.5 Test it, look at it
