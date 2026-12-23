@@ -223,10 +223,7 @@
             24,
             290,
             148
-          ],
-          "config": {
-            "style": "graphBelow"
-          }
+          ]
         },
         {
           "id": "gpuDedicatedMemory",

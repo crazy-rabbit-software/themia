@@ -1,5 +1,4 @@
 {
   "shell.meters.gpuDescription": "Carga de una tarjeta gráfica",
-  "styles.gpu.gauge": "Indicador",
   "widgetsA.catalog.gpu.label": "GPU"
 }

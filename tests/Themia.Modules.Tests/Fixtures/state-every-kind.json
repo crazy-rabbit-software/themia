@@ -219,8 +219,6 @@
           "scale": 1,
           "config": {
             "kind": "ping",
-            "chart": "Area",
-            "style": "number",
             "host": "1.1.1.1"
           }
         },
@@ -912,9 +910,7 @@
           "scale": 1,
           "config": {
             "kind": "gpu",
-            "chart": "Area",
-            "adapter": 0,
-            "style": "number"
+            "adapter": 0
           }
         },
         {

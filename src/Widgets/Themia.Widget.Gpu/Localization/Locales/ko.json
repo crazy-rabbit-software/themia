@@ -1,5 +1,4 @@
 {
   "shell.meters.gpuDescription": "그래픽 카드 한 개의 부하",
-  "styles.gpu.gauge": "게이지",
   "widgetsA.catalog.gpu.label": "GPU"
 }

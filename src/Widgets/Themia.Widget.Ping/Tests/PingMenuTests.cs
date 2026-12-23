@@ -32,14 +32,6 @@ public sealed class PingMenuTests
     }
 
     [Fact]
-    public void S1175_the_reading_is_one_item_tall_and_has_no_signal_bars()
-    {
-        var kind = ModuleCatalog.Of(new WidgetId("ping"));
-        Assert.Equal(["number", "graphBehind", "graphBelow"], WidgetStyles.For(new WidgetId("ping")).Select(s => s.Name));
-        Assert.Equal(60, kind.Sizing(new PingConfig()).Natural.Height);
-    }
-
-    [Fact]
     public void S1175_with_no_host_typed_the_line_says_the_default_resolver()
     {
         Assert.Equal(HostAddress.DefaultPingHost, Assert.Single(Build(new PingConfig()).Lines).Value);

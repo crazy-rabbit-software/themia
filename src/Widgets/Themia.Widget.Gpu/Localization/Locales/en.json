@@ -1,9 +1,16 @@
 {
   "$englishOnly": [
-    "styles.gpu.memoryOf"
+    "gpu.facts.memory",
+    "gpu.facts.sharedShort",
+    "gpu.facts.usedOf",
+    "gpu.context.memory",
+    "gpu.context.memoryTemperature"
   ],
   "shell.meters.gpuDescription": "Load of one graphics card",
-  "styles.gpu.gauge": "Gauge",
   "widgetsA.catalog.gpu.label": "GPU",
-  "styles.gpu.memoryOf": "{used} of {total}"
+  "gpu.facts.memory": "Memory",
+  "gpu.facts.sharedShort": "Shared",
+  "gpu.facts.usedOf": "{used} of {total}",
+  "gpu.context.memory": "{memory} memory",
+  "gpu.context.memoryTemperature": "{memory} memory, {temperature}"
 }

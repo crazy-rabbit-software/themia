@@ -1,6 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "shell.meters.gpuDescription": "Beban satu kad grafik",
-  "styles.gpu.gauge": "Tolok",
   "widgetsA.catalog.gpu.label": "GPU"
 }

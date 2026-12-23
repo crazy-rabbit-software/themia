@@ -16,7 +16,7 @@ using Themia.Widget.Ping;
 
 namespace Themia.Widget.Ping;
 
-/// <summary>[S-1172] One host's latency: the last answer over its history, or signal bars ([S-6273]); the header's dot says online or offline ([S-1170]). SPEC.md beside this file.</summary>
+/// <summary>[S-1172] One host's latency: the last answer, its last hour and its facts, in one design ([S-21400]). SPEC.md beside this file.</summary>
 public sealed class PingModule : IWidgetModule
 {
     /// <summary>[S-2020] A click on the card opens Windows' network status page.</summary>
@@ -33,7 +33,7 @@ public sealed class PingModule : IWidgetModule
         Label = PingStr.Widget_Ping_Label.Local(),
         Description = PingStr.WidgetsA_Catalog_Ping_Description.Local(),
         Glyph = Glyphs.Ping,
-        Sizing = c => MeterSizing.Reading(PingMeter.Look(((PingConfig)c).Style), PingPart.Worst),
+        Sizing = _ => MeterSizing.Reading(MeterLook.Item, PingPart.Worst),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.System, 0, 5),
@@ -43,7 +43,6 @@ public sealed class PingModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         PingMenu.Lines(menu, (PingConfig)config);
-        MeterMenuLines.Graph(menu, (PingConfig)config);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new PingView(host);

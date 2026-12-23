@@ -280,7 +280,7 @@ public sealed class NoticesBootTests : IDisposable
         Assert.IsType<WeatherNowConfig>(widgets[1].Config);
         Assert.IsType<CpuConfig>(widgets[2].Config);
         Assert.IsType<MemoryConfig>(widgets[3].Config);
-        Assert.Equal(GpuStyle.Number, Assert.IsType<GpuConfig>(widgets[4].Config).Style);
+        Assert.IsType<GpuConfig>(widgets[4].Config);
         Assert.IsType<NetworkConfig>(widgets[5].Config);
 
         // Everything but the quick settings sits on the wallpaper: no card.

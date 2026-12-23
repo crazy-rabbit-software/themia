@@ -1,5 +1,4 @@
 {
   "shell.meters.gpuDescription": "ഒരു ഗ്രാഫിക്സ് കാർഡിന്റെ ലോഡ്",
-  "styles.gpu.gauge": "ഗേജ്",
   "widgetsA.catalog.gpu.label": "GPU"
 }

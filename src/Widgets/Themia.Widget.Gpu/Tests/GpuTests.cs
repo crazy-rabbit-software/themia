@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Themia.Widget.Gpu.Tests;
 
-/// <summary>[S-433] [S-6320] The GPU meter: one adapter per widget and its styles. Moved with the widget from Core's GpuRulesTests and MeterStylesTests, unchanged in what they assert.</summary>
+/// <summary>[S-433] The GPU meter: one adapter per widget. Moved with the widget from Core's GpuRulesTests and MeterStylesTests, unchanged in what they assert.</summary>
 public sealed class GpuTests
 {
     [Fact]
@@ -22,9 +22,8 @@ public sealed class GpuTests
     [Fact]
     public void S433_the_adapter_round_trips_and_a_position_that_is_none_is_repaired_to_the_first()
     {
-        var kept = (GpuConfig)ConfigJson.Read("gpu", """{ "kind": "gpu", "adapter": 2, "style": "gauge" }""");
+        var kept = (GpuConfig)ConfigJson.Read("gpu", """{ "kind": "gpu", "adapter": 2 }""");
         Assert.Equal(2, kept.Adapter);
-        Assert.Equal(GpuStyle.Gauge, kept.Style);
 
         var bad = (GpuConfig)ConfigJson.Read("gpu", """{ "kind": "gpu", "adapter": -4 }""");
         Assert.Equal(0, bad.Adapter);
@@ -36,24 +35,5 @@ public sealed class GpuTests
     {
         var copy = (GpuConfig)new GpuConfig { Adapter = 1 }.Clone();
         Assert.Equal(1, copy.Adapter);
-    }
-
-    [Fact]
-    public void S6320_the_gpu_reading_offers_the_number_and_a_gauge_and_keeps_its_adapter_through_a_clone()
-    {
-        Assert.Equal(["number", "graphBehind", "graphBelow", "gauge", "gaugeGraphBehind"], WidgetStyles.For(new WidgetId("gpu")).Select(s => s.Name));
-
-        var gpu = new GpuConfig { Adapter = 1, Style = GpuStyle.Gauge };
-        var copy = (GpuConfig)gpu.Clone();
-        Assert.Equal(GpuStyle.Gauge, copy.Style);
-        Assert.Equal(1, copy.Adapter);
-    }
-
-    [Fact]
-    public void S6320_the_reading_is_one_height_and_the_gauge_its_dial()
-    {
-        var kind = ModuleCatalog.Of(new WidgetId("gpu"));
-        Assert.Equal(60, kind.Sizing(new GpuConfig()).Natural.Height);
-        Assert.Empty(kind.Sizing(new GpuConfig { Style = GpuStyle.Gauge }).Problems());
     }
 }

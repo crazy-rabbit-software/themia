@@ -20,7 +20,6 @@ public sealed class ChartLooksTests
     /// </remarks>
     private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal)
     {
-        ["gpu"] = ChartType.Area, ["ping"] = ChartType.Area,
         ["stock"] = ChartType.Line,
 
         // [S-19240] Screen time's days drew columns of their own until 2026-12-12; as a graphed reading its new one is the readings' (WR-87).
@@ -64,9 +63,9 @@ public sealed class ChartLooksTests
     [Fact]
     public void S6752_a_type_not_offered_is_repaired_to_the_kinds_own_loudly()
     {
-        var history = (IChartLooks)ModuleCatalog.Of(new WidgetId("ping")).CreateDefault();
+        var history = (IChartLooks)ModuleCatalog.Of(new WidgetId("screenTime")).CreateDefault();
         history.Chart = (ChartType)99;
-        Assert.Single(ChartLooks.Repair(history, "ping"));
+        Assert.Single(ChartLooks.Repair(history, "screenTime"));
         Assert.Equal(history.DefaultChart, history.Chart);
     }
 

@@ -14,7 +14,7 @@ namespace Themia.Modules.Tests;
 /// </summary>
 public sealed class ReadingGraphStylesTests
 {
-    public static TheoryData<string, int> Kinds() => new() { { "gpu", 1 }, { "ping", 1 } };
+    public static TheoryData<string, int> Kinds() => new() { { "screenTime", 1 } };
 
     private static (WidgetConfig Config, WidgetSizing Sizing) Styled(WidgetDescriptor kind, string name)
     {
@@ -48,7 +48,7 @@ public sealed class ReadingGraphStylesTests
     }
 
     /// <summary>[S-17720] Every widget on the item base's graph: the readings.</summary>
-    public static TheoryData<string> Graphed() => ["gpu", "ping"];
+    public static TheoryData<string> Graphed() => ["screenTime"];
 
     [Theory]
     [MemberData(nameof(Graphed))]
@@ -73,27 +73,5 @@ public sealed class ReadingGraphStylesTests
         looks.Chart = (ChartType)99;
         Assert.NotEmpty(config.Repair());
         Assert.Equal(ChartType.Area, looks.Chart);
-    }
-
-    /// <summary>[S-18910] The readings whose gauge has a style with its graph behind.</summary>
-    public static TheoryData<string> Gauged() => ["gpu"];
-
-    [Theory]
-    [MemberData(nameof(Gauged))]
-    public void S18910_a_gauge_reading_offers_its_gauge_with_the_graph_behind_sized_as_the_gauge(string id)
-    {
-        // Owner, 2026-12-11 (WR-76): "gauge base style should also have the option to have the graph behind".
-        var kind = ModuleCatalog.Of(new WidgetId(id));
-        var styles = ((IStyled)kind.CreateDefault()).Styles;
-        Assert.Equal(["gauge", "gaugeGraphBehind"], styles.Skip(3).Select(s => s.Name));
-        Assert.Equal("Gauge, graph behind", styles[^1].Label.Text());
-
-        var (gauge, gaugeSizing) = Styled(kind, "gauge");
-        var (behind, behindSizing) = Styled(kind, "gaugeGraphBehind");
-        Assert.Equal(gaugeSizing, behindSizing);
-
-        // Its graph's type is its setting while it draws the graph, as the row's graph styles'.
-        Assert.False(((GraphedReadingConfig)gauge).DrawsGraph);
-        Assert.True(((GraphedReadingConfig)behind).DrawsGraph);
     }
 }

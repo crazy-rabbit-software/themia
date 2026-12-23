@@ -84,9 +84,6 @@ public sealed class ItemKindsHostTests
     [InlineData("clock", "analog", false)]
     [InlineData("clock", "word", false)]
     [InlineData("clock", "flip", true)]
-    [InlineData("gpu", "number", false)]
-    [InlineData("gpu", "gauge", true)]
-    [InlineData("ping", "number", false)]
 
     [InlineData("pomodoro", "row", true)]
     [InlineData("pomodoro", "thin", true)]

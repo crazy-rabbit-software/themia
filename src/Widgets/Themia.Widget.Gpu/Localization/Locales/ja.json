@@ -1,5 +1,4 @@
 {
   "shell.meters.gpuDescription": "1 枚のグラフィックス カードの負荷",
-  "styles.gpu.gauge": "ゲージ",
   "widgetsA.catalog.gpu.label": "GPU"
 }
