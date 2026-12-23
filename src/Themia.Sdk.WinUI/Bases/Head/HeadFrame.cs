@@ -311,7 +311,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
 
         if (hidden)
         {
-            KitStatus.Quiet(this, _alone ? CardHeight < HeadLayout.NaturalBand || _card.Width < 8 * FamilySpace.Inset : _least is { } least && _card.IsMeasured && _card.Width < least().Width);
+            KitStatus.Holds(this, !(_alone ? CardHeight < HeadLayout.NaturalBand || _card.Width < 8 * FamilySpace.Inset : _least is { } least && _card.IsMeasured && _card.Width < least().Width));
         }
 
         if (_rows is { } rows)

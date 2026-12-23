@@ -292,6 +292,22 @@ public static class CardContent
             ? (-inset.Side, TopInset(ownsTopEdge) - inset.Top, -inset.Side, -inset.Foot)
             : (0, TopInset(ownsTopEdge), 0, 0);
 
+    /// <summary>
+    /// [S-20611] <see cref="Margins(bool, Themia.Sdk.Bases.ContentInset, bool)"/> on a card of <paramref name="width"/> by
+    /// <paramref name="height"/>: a view that lays itself by its size keeps less than the family's inset on a small one, so no more than that is taken back and
+    /// nothing stands past the card's edge.
+    /// </summary>
+    public static (double Left, double Top, double Right, double Bottom) Margins(bool ownsTopEdge, Themia.Sdk.Bases.ContentInset inset, bool bare, double width, double height)
+    {
+        if (!bare)
+        {
+            return Margins(ownsTopEdge, inset, bare);
+        }
+
+        var (across, down) = (Themia.Sdk.Kit.FamilySpace.TakenAt(width), Themia.Sdk.Kit.FamilySpace.TakenAt(height));
+        return Margins(ownsTopEdge, new Themia.Sdk.Bases.ContentInset(Math.Min(inset.Side, across), Math.Min(inset.Top, down), Math.Min(inset.Foot, down)), bare);
+    }
+
     /// <summary>The view's box inside a card's <paramref name="cell"/>: the cell less its top inset.</summary>
     public static DipRect Box(DipRect cell, bool ownsTopEdge)
     {
