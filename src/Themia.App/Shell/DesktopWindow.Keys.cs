@@ -197,21 +197,42 @@ internal sealed partial class DesktopWindow
         IReadOnlyList<FracRect> rects = action.Command == EditCommand.Move
             ? KeyboardNudge.Move([.. cards.Select(Standing)], action.Direction, action.Step, metrics)
             : cards.Count > 1
-                ? BlockResize.Nudge([.. cards.Select(c => c.LiveRect)], [.. cards.Select(c => c.Limits)], action.Direction, action.Step, metrics)
-                : [.. cards.Select(c => KeyboardNudge.Resize(c.LiveRect, action.Direction, action.Step, metrics, c.Limits))];
+                ? BlockResize.Nudge([.. cards.Select(Pressed)], [.. cards.Select(c => c.Limits)], action.Direction, action.Step, metrics)
+                : [.. cards.Select(c => KeyboardNudge.Resize(Pressed(c), action.Direction, action.Step, metrics, c.Limits))];
 
         for (var i = 0; i < cards.Count; i++)
         {
             // [S-2445] [S-14502] A resize by keys lands as a drag does: the rect alone, its config as it was.
             _nudged[cards[i].Model.Id] = rects[i];
-            PositionCard(cards[i], rects[i]);
         }
 
         // [S-2244] A nudge is no drag: the nudged cards join where they now stand.
+        StandNudged();
         JoinCards();
 
         _nudging = action.Command == EditCommand.Move ? UndoAction.Move : UndoAction.Resize;
         return true;
+    }
+
+    /// <summary>The rect the next resize by keys starts from: where the run has the card, not where it will stand ([S-20904]), or a step smaller than that difference would never leave it.</summary>
+    private FracRect Pressed(WidgetCard card) => _nudged.TryGetValue(card.Model.Id, out var at) ? at : card.LiveRect;
+
+    /// <summary>[S-1972] The nudged cards where the run of arrows has put them; [S-20904] where they will stand once it lands.</summary>
+    private void StandNudged()
+    {
+        if (_nudged.Count == 0)
+        {
+            return;
+        }
+
+        var places = Settle(_nudged);
+        foreach (var (id, rect) in _nudged)
+        {
+            if (CardFor(id) is { } card)
+            {
+                PositionCard(card, places?.Place(id) ?? rect);
+            }
+        }
     }
 
     /// <summary>[S-1972] The run of nudges ends: persist it as one undo step.</summary>

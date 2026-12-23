@@ -33,7 +33,7 @@ namespace Themia.App.Shell.Gallery;
 /// the dragged widgets over the taskbars) and <c>display-left-work.png</c> / <c>display-right-work.png</c> (the second),
 /// each taskbar's strip tinted. [S-20891] [S-20895] At the end a view laid on the left display is shown on a coarser and on a
 /// finer one: showing stores nothing, every card there on that display's grid lines, a widget dragged there lands where it was
-/// dropped with nothing else moved there, one undo takes it back, and a display gone stores nothing
+/// dropped with nothing else moved there, [S-20904] every gesture on the coarser one is drawn where its widget stands once it is let go, one undo takes it back, and a display gone stores nothing
 /// (<c>display-coarser.png</c>, <c>display-finer.png</c>). Nothing reaches the real displays or the user's state.
 /// </summary>
 internal static class DisplaysCheck
@@ -369,11 +369,126 @@ internal static class DisplaysCheck
             check(Shown().Widgets.All(w => w.Rect == before[w.Id]), $"  {name}: and what the display shows");
             OnLines(name + ", undone", surface, Shown(), check);
 
+            await GesturesAsync(stand, surface, Shown, name, say, check).ConfigureAwait(true);
+            await stand.ReadyAsync($"the gestures undone on the {name} display").ConfigureAwait(true);
+            check(Stored() == stored, $"  {name}: the undo of every gesture brings the stored arrangement back");
+
             stand.Remove(surface);
             host.SettleSurfaces();
             await stand.ReadyAsync($"the {name} display gone").ConfigureAwait(true);
             check(Stored() == stored, $"  {name}: the display gone stores nothing");
         }
+    }
+
+    /// <summary>[S-20904] Every gesture on <paramref name="surface"/> held until it is drawn where it will stand, then let go: it stands there. Each undone.</summary>
+    private static async Task GesturesAsync(StandInDesktop stand, DesktopWindow surface, Func<Arrangement> shown, string name, Action<string> say, Action<bool, string> check)
+    {
+        var host = stand.Host;
+        var metrics = surface.Metrics;
+        var grid = GridGeometry.GridDims(metrics);
+        host.SetEditMode(true);
+        await stand.ReadyAsync($"edit mode on the {name} display").ConfigureAwait(true);
+        var cards = shown().Widgets.Select(w => w.Id).ToList();
+        var (clock, notes, calendar, header) = (cards[0], cards[1], cards[4], cards[5]);
+        WidgetCard Card(string id) => surface.CardFor(id) ?? throw new InvalidOperationException($"no card for {id}");
+
+        // Drawn where it was let go, and beside it: how many steps the search put elsewhere than the pointer's cell.
+        var beside = 0;
+        async Task SettledAsync(string what)
+        {
+            for (var tries = 0; surface.DebugSettling && tries < 500; tries++)
+            {
+                await Task.Delay(10).ConfigureAwait(true);
+            }
+
+            check(!surface.DebugSettling, $"  {name}: {what}: where it will stand is worked out");
+        }
+
+        async Task LandedAsync(string what, IReadOnlyDictionary<string, FracRect> drawn, IReadOnlyDictionary<string, FracRect>? asked)
+        {
+            await stand.ReadyAsync($"{what} on the {name} display", looks: false).ConfigureAwait(true);
+            var off = drawn.Where(d => !Lattice.Same(d.Value, shown().Find(d.Key)!.Rect)).Select(d => $"{GridBoxes.Cells(d.Value, grid).Box} drawn, {GridBoxes.Cells(shown().Find(d.Key)!.Rect, grid).Box} landed").ToList();
+            beside += asked?.Count(a => !Lattice.Same(a.Value, drawn[a.Key])) ?? 0;
+            check(off.Count == 0, $"  {name}: {what} lands where it was drawn{string.Concat(off.Select(o => $"; {o}"))}");
+            host.Undo();
+            await stand.ReadyAsync($"{what} undone on the {name} display", looks: false).ConfigureAwait(true);
+        }
+
+        foreach (var (id, dx, dy) in new[] { (clock, 9, 22), (header, -13, 3), (notes, 5, 8), (header, -40, -21), (clock, 60, 1) })
+        {
+            host.Select(id);
+            var card = Card(id);
+            var start = card.LiveRect;
+            surface.BeginMove(card);
+            surface.PreviewMove(card, dx / (double)grid.Cols, dy / (double)grid.Rows);
+            surface.FlushMove();
+            await SettledAsync("a move").ConfigureAwait(true);
+            var drawn = new Dictionary<string, FracRect>(StringComparer.Ordinal) { [id] = card.LiveRect };
+            var asked = new Dictionary<string, FracRect>(StringComparer.Ordinal) { [id] = start with { X = start.X + (dx / (double)grid.Cols), Y = start.Y + (dy / (double)grid.Rows) } };
+            surface.CommitMove(card);
+            await LandedAsync("a move", drawn, asked).ConfigureAwait(true);
+        }
+
+        foreach (var (id, w, h) in new[] { (calendar, 3, 4), (header, 2, 1), (notes, -2, 5) })
+        {
+            host.Select(id);
+            var card = Card(id);
+            card.PreviewResize(card.GripTo(card.LiveRect, ResizeHandle.BottomRight, w / (double)grid.Cols, h / (double)grid.Rows, metrics));
+            var asked = new Dictionary<string, FracRect>(StringComparer.Ordinal) { [id] = card.LiveRect };
+            surface.OnGeometryPreview(card);
+            await SettledAsync("a resize").ConfigureAwait(true);
+            var drawn = new Dictionary<string, FracRect>(StringComparer.Ordinal) { [id] = card.LiveRect };
+            surface.OnGeometryCommitted(card);
+            await LandedAsync("a resize", drawn, asked).ConfigureAwait(true);
+        }
+
+        host.SelectMany(shown().View.Id, [calendar, header]);
+        await stand.ReadyAsync("two selected", looks: false).ConfigureAwait(true);
+        Dictionary<string, FracRect> Two() => new(StringComparer.Ordinal) { [calendar] = Card(calendar).LiveRect, [header] = Card(header).LiveRect };
+        if (surface.HoldBlockForCheck(ResizeHandle.BottomRight, new Windows.Foundation.Point(600, 500), new Windows.Foundation.Point(630, 470)))
+        {
+            await SettledAsync("a block's resize").ConfigureAwait(true);
+            var drawn = Two();
+            surface.LetBlockGoForCheck();
+            await LandedAsync("a block's resize", drawn, null).ConfigureAwait(true);
+        }
+        else
+        {
+            check(false, $"  {name}: two selected widgets have a frame to hold");
+        }
+
+        foreach (var (what, command, direction, presses) in new[] { ("a run of arrows", EditCommand.Move, NudgeDirection.Right, 3), ("a resize by keys", EditCommand.Resize, NudgeDirection.Down, 2) })
+        {
+            host.Select(header);
+            for (var i = 0; i < presses; i++)
+            {
+                surface.EditKeyForCheck(new EditKeyAction(command, direction, NudgeStep.Cell));
+            }
+
+            await SettledAsync(what).ConfigureAwait(true);
+            var drawn = new Dictionary<string, FracRect>(StringComparer.Ordinal) { [header] = Card(header).LiveRect };
+            surface.KeysUpForCheck();
+            await LandedAsync(what, drawn, null).ConfigureAwait(true);
+        }
+
+        foreach (var (x, y) in new[] { (0.62, 0.7), (0.31, 0.83) })
+        {
+            host.BeginPlacement(new WidgetPick(new WidgetId("clock")));
+            var at = GridGeometry.PointAt(x, y, metrics);
+            _ = surface.MovePlacementForCheck(new Windows.Foundation.Point(at.X, at.Y)); // ignore: read once it is worked out
+            await SettledAsync("a placement").ConfigureAwait(true);
+            var ghost = surface.MovePlacementForCheck(new Windows.Foundation.Point(at.X, at.Y))[0].Rect;
+            var before = shown().Widgets.Select(w => w.Id).ToHashSet(StringComparer.Ordinal);
+            check(host.CompletePlacement(surface, x, y), $"  {name}: a widget is placed");
+            await stand.ReadyAsync("placed", looks: false).ConfigureAwait(true);
+            var added = shown().Widgets.First(w => !before.Contains(w.Id));
+            await LandedAsync("a placement", new Dictionary<string, FracRect>(StringComparer.Ordinal) { [added.Id] = ghost }, null).ConfigureAwait(true);
+        }
+
+        say($"  {name}: {beside} of 8 moves and resizes stand beside the pointer's cell, as drawn");
+        check(name == "coarser" ? beside > 0 : beside == 0, $"  {name}: {(name == "coarser" ? "some stand beside it, or nothing was tried here" : "every one stands at it")}");
+        host.Select(null);
+        host.SetEditMode(false);
     }
 
     /// <summary>[S-20896] [S-20901] A taskbar that comes, hides and comes back on a display of the very grid its view was made on; and a view that learns its visible area there.</summary>

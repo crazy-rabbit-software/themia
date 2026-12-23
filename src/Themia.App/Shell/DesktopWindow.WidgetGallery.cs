@@ -295,13 +295,7 @@ internal sealed partial class DesktopWindow
         }
 
         var (x, y) = FractionOfDip(at);
-        var outlines = payload.Outlines(x, y, Metrics, SizesNow);
-        if (!FollowGalleryDrag(outlines))
-        {
-            ShowGhosts(outlines);
-        }
-
-        return outlines;
+        return Aim(payload, x, y);
     }
 
     /// <summary>Debug only: the pointer let go while placing, as the gallery's release lands it.</summary>

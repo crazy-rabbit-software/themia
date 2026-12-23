@@ -309,6 +309,14 @@ internal sealed partial class AppHost
     internal Arrangement ShownArrangement(ViewState view, SurfaceMetrics surface)
         => _scaled.On(view, new ArrangementMetrics(surface.Screen, surface.DisplayScale, surface.Settled));
 
+    /// <summary>[S-20904] Where the widgets a gesture on <paramref name="surface"/> has at <paramref name="places"/> will stand once it lands (<see cref="ScaledArrangements.Settle(ViewState, SurfaceMetrics, IReadOnlyDictionary{string, FracRect}, FencePreview?)"/>); null: there.</summary>
+    internal SettledPlaces? Settle(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> places, FencePreview? fences)
+        => State.FindView(surface.CurrentViewId) is { } view ? _scaled.Settle(view, surface.Surface, places, fences) : null;
+
+    /// <summary>[S-20904] The same for the placement <paramref name="plan"/> gives, asked for only where there is something to settle.</summary>
+    internal (PastePlan Plan, SettledPlaces? Places)? Settle(DesktopWindow surface, Func<PastePlan> plan)
+        => State.FindView(surface.CurrentViewId) is { } view && _scaled.Settles(view, surface.Surface) && plan() is var lands ? (lands, _scaled.Settle(view, surface.Surface, lands)) : null;
+
     /// <summary>
     /// [S-20895] The arrangement a gesture or command on <paramref name="surface"/> writes the boxes of, resolved inside its
     /// change (<see cref="Mutate"/>): the one it shows, which the view is worked on from here to the change's end. Null where

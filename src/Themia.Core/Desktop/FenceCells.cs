@@ -113,7 +113,7 @@ public static class FenceCells
     /// [S-13012] [S-20162] How many rows of the widget grid a rolled-up widget's head takes: a fence's title rows, any other
     /// kind's head (<see cref="HeadLayout.Natural"/>) at its content's <paramref name="scale"/>, whole rows as its view lays it.
     /// </summary>
-    private static int HeadRows(WidgetConfig config, double scale)
+    internal static int HeadRows(WidgetConfig config, double scale)
         => config is IHoldsDesktopItems ? FenceGrid.TitleCells
             : Math.Max(1, GridSpace.Up(HeadLayout.Natural * (double.IsFinite(scale) && scale > 0 ? scale : 1) / GridGeometry.CellDip));
 

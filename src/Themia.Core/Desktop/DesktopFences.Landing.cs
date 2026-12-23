@@ -12,6 +12,7 @@ namespace Themia.Core.Desktop;
 /// <param name="Hidden">Those of them the fence does not show there.</param>
 /// <param name="Landed">The moving icons the fence takes; the other moving icons are free.</param>
 /// <param name="AtHead">[S-20461] Whether they land on its title bar, rolled up: at the end of its items.</param>
+/// <param name="Free">[S-20904] Where letting go now puts the moving icons no fence takes, by widget id: as in <paramref name="Rects"/>, but beside a fence one stands on ([S-16463]).</param>
 /// <param name="Counts">How many items each fence the move changes shows, by the fence's widget id.</param>
 public sealed record FencePreview(
     FenceOn? Target,
@@ -19,6 +20,7 @@ public sealed record FencePreview(
     IReadOnlySet<string> Hidden,
     IReadOnlySet<string> Landed,
     IReadOnlyDictionary<string, int> Counts,
+    IReadOnlyDictionary<string, FracRect> Free,
     bool AtHead = false);
 
 /// <summary>[S-13041] [S-16461] [S-20220] Where a move of icons lands, decided and not written: the one rule of the drop and of what is shown before it.</summary>
@@ -158,7 +160,9 @@ public static partial class DesktopFences
         }
 
         var into = decided.Target is null ? [] : decided.Icons.Where(w => !decided.Free.ContainsKey(w.Id)).Select(w => w.Id);
-        return new FencePreview(decided.Target, rects, hidden, into.ToHashSet(StringComparer.Ordinal), counts, decided.AtHead);
+        var moving = new HashSet<string>(landed.Keys, StringComparer.Ordinal);
+        var free = decided.Free.Any(f => OnFence(fences, f.Value, moving)) ? Decide(fences, landed, held, screen, box, searched, clear: true, pointer)!.Free : decided.Free;
+        return new FencePreview(decided.Target, rects, hidden, into.ToHashSet(StringComparer.Ordinal), counts, free, decided.AtHead);
     }
 
     /// <summary>

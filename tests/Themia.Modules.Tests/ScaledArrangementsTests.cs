@@ -15,7 +15,7 @@ namespace Themia.Modules.Tests;
 /// shown stands on that display's grid and stores nothing; an edit on a finer display lands exactly where it was made, one on a
 /// coarser display changes the design box of the edited widget alone; the view stores one arrangement. The sweeps run what the host runs round a change (<see cref="World.Change"/>).
 /// </summary>
-public sealed class ScaledArrangementsTests
+public sealed partial class ScaledArrangementsTests
 {
     private static readonly WidgetId Clock = new("clock");
     private static readonly WidgetId Notes = new("notes");
