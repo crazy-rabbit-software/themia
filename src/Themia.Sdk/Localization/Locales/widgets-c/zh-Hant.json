@@ -128,5 +128,8 @@
   "widgetsC.webUrl.uncPath": "網路路徑不是摘要",
   "widgetsC.webUrl.credentials": "請移除使用者名稱和密碼",
   "widgetsC.webUrl.noHost": "位址缺少主機",
-  "widgetsC.webUrl.refused": "該位址遭到拒絕"
+  "widgetsC.webUrl.refused": "該位址遭到拒絕",
+  "widgetsC.power.failed": "無法{action}",
+  "widgetsC.power.clickAgain": "再按一下",
+  "widgetsC.power.again": "再按？"
 }

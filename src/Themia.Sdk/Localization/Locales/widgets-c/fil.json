@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "Hindi feed ang mga network path",
   "widgetsC.webUrl.credentials": "Alisin ang user name at password",
   "widgetsC.webUrl.noHost": "Walang host ang address na iyon",
-  "widgetsC.webUrl.refused": "Tinanggihan ang address na iyon"
+  "widgetsC.webUrl.refused": "Tinanggihan ang address na iyon",
+  "widgetsC.power.failed": "Hindi makapag-{action}",
+  "widgetsC.power.clickAgain": "I-click ulit",
+  "widgetsC.power.again": "Ulit?"
 }

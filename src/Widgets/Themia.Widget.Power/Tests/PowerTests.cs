@@ -13,7 +13,7 @@ namespace Themia.Widget.Power.Tests;
 
 /// <summary>
 /// [S-17400]..[S-17402] The power button: one kind whose config holds one of the seven actions, offered as a widget per
-/// action (its presets), and each placed button of the seven kinds that were folded into it with its action and look.
+/// action (its presets), and each placed button of the seven kinds that were folded into it with its action.
 /// </summary>
 public sealed class PowerTests
 {
@@ -27,11 +27,11 @@ public sealed class PowerTests
     {
         foreach (var action in PowerActionRules.All)
         {
-            var config = new PowerButtonConfig { Action = action, Style = PowerButtonStyle.Round };
+            var config = new PowerButtonConfig { Action = action };
             var json = JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig);
             var back = Assert.IsType<PowerButtonConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
-            Assert.Equal((action, PowerButtonStyle.Round, Kind), (back.Action, back.Style, back.Kind));
-            Assert.Equal((action, PowerButtonStyle.Round), (((PowerButtonConfig)config.Clone()).Action, ((PowerButtonConfig)config.Clone()).Style));
+            Assert.Equal((action, Kind), (back.Action, back.Kind));
+            Assert.Equal(action, ((PowerButtonConfig)config.Clone()).Action);
         }
 
         Assert.Equal(Keys.Order(), PowerActionRules.All.Select(a => (string)JsonNode.Parse(JsonSerializer.Serialize<WidgetConfig>(new PowerButtonConfig { Action = a }, StateJson.WidgetConfig))!["action"]!).Order());
@@ -78,7 +78,7 @@ public sealed class PowerTests
             Assert.Equal(pick, WidgetPick.Of(pick.CreateConfig()));
             Assert.True(WidgetPick.TryParse("power/" + pick.Preset, out var parsed));
             Assert.Equal(pick, parsed);
-            Assert.Equal(new SizeDip(100, 100), pick.Natural);
+            Assert.Equal(new SizeDip(110, 100), pick.Natural);
         }
 
         // [S-1913] Shut down, restart, sign out and hibernate still arm first.
@@ -87,7 +87,7 @@ public sealed class PowerTests
     }
 
     [Fact]
-    public void S17402_every_placed_old_power_button_becomes_the_power_button_of_its_action_in_its_box_with_its_style()
+    public void S17402_every_placed_old_power_button_becomes_the_power_button_of_its_action_in_its_box()
     {
         var placed = new JsonArray();
         for (var i = 0; i < Keys.Length; i++)
@@ -115,8 +115,7 @@ public sealed class PowerTests
             Assert.Equal(($"p{i}", 0.05 * i, 0.05, "power", Keys[i]),
                 ((string)widget["id"]!, (double)widget["x"]!, (double)widget["w"]!, (string)widget["config"]!["kind"]!, (string)widget["config"]!["action"]!));
             var config = Assert.IsType<PowerButtonConfig>(JsonSerializer.Deserialize(widget["config"]!.ToJsonString(), StateJson.WidgetConfig));
-            Assert.Equal((Keys[i], i % 2 == 0 ? PowerButtonStyle.Round : PowerButtonStyle.Tile),
-                (char.ToLowerInvariant(config.Action.ToString()[0]) + config.Action.ToString()[1..], config.Style));
+            Assert.Equal(Keys[i], char.ToLowerInvariant(config.Action.ToString()[0]) + config.Action.ToString()[1..]);
         }
     }
 
@@ -131,36 +130,20 @@ public sealed class PowerTests
 
         var widget = Assert.Single(result.State!.Views[0].Widgets);
         var config = Assert.IsType<PowerButtonConfig>(widget.Config);
-        Assert.Equal(("w1", Kind, PowerAction.SignOut, PowerButtonStyle.Round), (widget.Id, widget.Kind, config.Action, config.Style));
+        Assert.Equal(("w1", Kind, PowerAction.SignOut), (widget.Id, widget.Kind, config.Action));
         Assert.Contains(result.Repairs, r => r.Contains("signOut 'w1'", StringComparison.Ordinal));
     }
 
-    // ---- [S-17403] the Thin row style ---------------------------------------------------------------------------------
-
     [Fact]
-    public void S17403_tile_and_round_are_the_button_and_thin_the_thin_row_its_words_giving_way()
+    public void S21060_it_has_one_design_and_a_style_a_saved_button_still_names_is_not_read()
     {
-        Assert.Equal(Themia.Sdk.Kit.TileLook.Tile, new PowerButtonConfig().Look);
-        Assert.Equal(Themia.Sdk.Kit.TileLook.Round, new PowerButtonConfig { Style = PowerButtonStyle.Round }.Look);
-        Assert.Null(new PowerButtonConfig { Style = PowerButtonStyle.Thin }.Look);
-        Assert.Equal(["tile", "round", "thin"], Enum.GetValues<PowerButtonStyle>().Select(s => WidgetStyles.WireName(s)));
-
-        var thin = PowerButtonFace.Sizing(new PowerButtonConfig { Style = PowerButtonStyle.Thin }, Themia.Core.Localization.Locale.En);
-        Assert.Equal(30.0, thin.Natural.Height);
-    }
-
-    [Fact]
-    public void S17403_its_item_says_armed_and_failed_in_the_critical_role_and_unavailable_muted()
-    {
-        var en = Themia.Core.Localization.Locale.En;
-        var rest = PowerButtonFace.Item(en, PowerAction.Shutdown, Glyphs.Power, available: true, armed: false, failed: false, string.Empty, "Shut down");
-        Assert.Equal(("Shut down", string.Empty, Themia.Sdk.Kit.ColourRole.TextSecondary), (rest.Title, rest.Subtitle, rest.Lead!.Role));
-
-        var armed = PowerButtonFace.Item(en, PowerAction.Shutdown, Glyphs.Power, available: true, armed: true, failed: false, "Click again to shut down", "Click again to shut down");
-        Assert.Equal((Themia.Sdk.Kit.ColourRole.Critical, Themia.Sdk.Kit.ColourRole.Critical), (armed.Lead!.Role, armed.SubtitleRole));
-
-        var off = PowerButtonFace.Item(en, PowerAction.Hibernate, Glyphs.Hibernate, available: false, armed: false, failed: false, "Hibernation is turned off on this PC", "x");
-        Assert.Equal((true, Themia.Sdk.Kit.ColourRole.TextDisabled), (off.Muted, off.Lead!.Role));
-        Assert.Empty(off.Controls);
+        Assert.Empty(WidgetStyles.For(Kind));
+        foreach (var style in new[] { "tile", "round", "thin" })
+        {
+            var config = Assert.IsType<PowerButtonConfig>(JsonSerializer.Deserialize($$"""{"kind":"power","action":"sleep","style":"{{style}}"}""", StateJson.WidgetConfig));
+            Assert.Equal(PowerAction.Sleep, config.Action);
+            Assert.Empty(config.Repair());
+            Assert.DoesNotContain("style", JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig), StringComparison.Ordinal);
+        }
     }
 }

@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "নেটওয়ার্ক পাথ ফিড নয়",
   "widgetsC.webUrl.credentials": "ইউজার নেম ও পাসওয়ার্ড সরান",
   "widgetsC.webUrl.noHost": "এই ঠিকানায় কোনো হোস্ট নেই",
-  "widgetsC.webUrl.refused": "এই ঠিকানা প্রত্যাখ্যান করা হয়েছে"
+  "widgetsC.webUrl.refused": "এই ঠিকানা প্রত্যাখ্যান করা হয়েছে",
+  "widgetsC.power.failed": "{action} পারা যায়নি",
+  "widgetsC.power.clickAgain": "আবার ক্লিক করুন",
+  "widgetsC.power.again": "আবার?"
 }

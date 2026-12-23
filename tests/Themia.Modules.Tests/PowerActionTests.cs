@@ -53,7 +53,7 @@ public class PowerActionTests
     public void S17400_one_power_kind_holds_its_action_and_every_preset_is_one_action()
     {
         var config = Assert.IsType<PowerButtonConfig>(WidgetConfig.CreateDefault(Power));
-        Assert.Equal((PowerAction.Lock, PowerButtonStyle.Tile), (config.Action, config.Style));
+        Assert.Equal(PowerAction.Lock, config.Action);
 
         var presets = ModuleCatalog.Of(Power).Presets;
         Assert.Equal(PowerActionRules.All, presets.Select(p => ((PowerButtonConfig)new WidgetPick(Power, p.Key).CreateConfig()).Action));
@@ -307,29 +307,6 @@ public class PowerActionTests
         Assert.Equal("Click again to shut down", PowerActionRules.ArmedLabel(Locale.En, PowerAction.Shutdown));
         Assert.Equal("Click again to sign out", PowerActionRules.ArmedLabel(Locale.En, PowerAction.SignOut));
         Assert.Equal("Erneut klicken: Herunterfahren", PowerActionRules.ArmedLabel(Locale.De, PowerAction.Shutdown));
-    }
-
-    // ---- the tile ------------------------------------------------------------------------------
-
-    [Fact]
-    public void S1913_armed_and_failed_are_the_tile_in_the_critical_role_and_unavailable_is_disabled()
-    {
-        Assert.Equal(Themia.Sdk.Kit.TileState.Off, PowerActionRules.Tile(available: true, armed: false, failed: false));
-        Assert.Equal(Themia.Sdk.Kit.TileState.Critical, PowerActionRules.Tile(available: true, armed: true, failed: false));
-        Assert.Equal(Themia.Sdk.Kit.TileState.Critical, PowerActionRules.Tile(available: true, armed: false, failed: true));
-        Assert.Equal(Themia.Sdk.Kit.TileState.Unavailable, PowerActionRules.Tile(available: false, armed: false, failed: true));
-    }
-
-    [Fact]
-    public void S17152_a_power_button_lands_as_a_quick_toggle_does_on_the_same_tile()
-    {
-        // Owner, 2026-11-23: "the power buttons have a weird background rounded border or similar. remove that too. just the
-        // icon and the text. the power buttons should have the same base component as the toggle buttons"; and "from the
-        // toggles and the buttons remove the on/off text in general".
-        Assert.True(ModuleCatalog.TryGet(new WidgetId("quickToggle"), out var toggle));
-        Assert.True(ModuleCatalog.TryGet(Power, out var shutdown));
-        Assert.Equal(toggle.Natural, shutdown.Natural);
-        Assert.Equal(new SizeDip(100, 100), toggle.Natural);
     }
 
     // ---- call plan -------------------------------------------------------------------------

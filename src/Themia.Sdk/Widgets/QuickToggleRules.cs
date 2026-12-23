@@ -43,14 +43,14 @@ public enum ToggleBlock
 
 /// <summary>
 /// [S-3903] What a toggle source last read: whether the thing is on, and why it cannot be switched.
-/// <see cref="On"/> is null while it is not known.
+/// <see cref="On"/> is null while it is not known. [S-21043] <see cref="Detail"/> is what the same read said besides.
 /// </summary>
-public readonly record struct ToggleReading(bool? On, ToggleBlock Block)
+public readonly record struct ToggleReading(bool? On, ToggleBlock Block, ToggleDetail? Detail = null)
 {
     /// <summary>Nothing answered yet: what every source starts as.</summary>
     public static ToggleReading Pending { get; } = new(null, ToggleBlock.Reading);
 
-    public static ToggleReading Of(bool on) => new(on, ToggleBlock.None);
+    public static ToggleReading Of(bool on, ToggleDetail? detail = null) => new(on, ToggleBlock.None, detail);
 
     public static ToggleReading Blocked(ToggleBlock block) => new(null, block);
 
@@ -58,17 +58,17 @@ public readonly record struct ToggleReading(bool? On, ToggleBlock Block)
     public bool CanSwitch => Block == ToggleBlock.None && On is not null;
 }
 
-/// <summary>[S-3904] What the tile shows.</summary>
+/// <summary>[S-3904] What the card shows.</summary>
 public enum ToggleLook
 {
-    /// <summary>State not known yet: the off look without a state line, inert.</summary>
+    /// <summary>State not known yet, inert.</summary>
     Unknown = 0,
     Off = 1,
 
-    /// <summary>The accent-filled tile.</summary>
+    /// <summary>The accent-filled button.</summary>
     On = 2,
 
-    /// <summary>Dimmed, inert, the reason in the tooltip.</summary>
+    /// <summary>Dimmed, inert, the reason under the name and in the tooltip.</summary>
     Unavailable = 3,
 }
 
@@ -155,30 +155,6 @@ public static class QuickToggleRules
         _ => string.Empty,
     };
 
-    /// <summary>[S-3904] [S-6736] What the tile says by its colours for a look: on the accent, off the item layer's, not known secondary, unavailable disabled.</summary>
-    public static TileState Tile(ToggleLook look) => look switch
-    {
-        ToggleLook.On => TileState.On,
-        ToggleLook.Off => TileState.Off,
-        ToggleLook.Unavailable => TileState.Unavailable,
-        _ => TileState.Unknown,
-    };
-
-    /// <summary>
-    /// [S-15757] After a click Windows refused (<paramref name="refused"/>), the state line says so ("Windows did not switch
-    /// it", WR-10: the face says why), not the unchanged state it showed as if nothing had been asked.
-    /// [S-14202] What the tile's state line says: <see cref="StateText"/>, and [S-15766] while the reading is not known yet
-    /// why ("Loading", WR-10: the face says why; it had said "--" alone), so the line is drawn in every state and the face
-    /// stands centred on the same ink whether Windows has answered or not.
-    /// </summary>
-    public static string StateLine(Locale locale, ToggleLook look, bool refused = false)
-        => refused && look is ToggleLook.On or ToggleLook.Off ? Strings.Get(locale, Str.Toggles_Reason_Refused)
-            : look == ToggleLook.Unknown ? Strings.Get(locale, Str.Common_Loading) : StateText(locale, look);
-
-    /// <summary>The longest state line in a language: the face is planned for it, so switching moves nothing.</summary>
-    public static int LongestStateChars(Locale locale)
-        => new[] { ToggleLook.On, ToggleLook.Off, ToggleLook.Unavailable }.Max(l => StateText(locale, l).Length);
-
     /// <summary>[S-3903] Why it cannot be switched, for the tooltip; null where nothing is in the way.</summary>
     public static string? Reason(Locale locale, ToggleBlock block) => block switch
     {
@@ -257,6 +233,15 @@ public static class QuickToggleRules
     /// <summary>What Windows' own toggle turns on: priority notifications and alarms only.</summary>
     public const string QuietPriorityProfile = "Microsoft.QuietHoursProfile.PriorityOnly";
 
+    /// <summary>The profile that lets alarms alone through.</summary>
+    public const string QuietAlarmsProfile = "Microsoft.QuietHoursProfile.AlarmsOnly";
+
+    /// <summary>[S-21043] Which of Windows' own profiles <paramref name="active"/> is.</summary>
+    public static QuietKind Quiet(string? active)
+        => string.Equals(active, QuietPriorityProfile, StringComparison.OrdinalIgnoreCase) ? QuietKind.Priority
+            : string.Equals(active, QuietAlarmsProfile, StringComparison.OrdinalIgnoreCase) ? QuietKind.Alarms
+            : QuietKind.Other;
+
     /// <summary>
     /// [S-3913] Do not disturb from <c>IQuietHoursSettings</c>: on while the profile in force is not the
     /// off profile, whether the person chose it or a rule (the schedule, a game) laid it over.
@@ -273,6 +258,18 @@ public static class QuickToggleRules
     /// <summary>[S-3914] Whether an active spatial format is off: none at all, not a GUID, or GUID_NULL.</summary>
     public static bool SpatialIsOff(string? format)
         => string.IsNullOrEmpty(format) || !Guid.TryParse(format, out var id) || id == Guid.Empty;
+
+    /// <summary>[S-21043] Whether an energy saver status is the high savings one.</summary>
+    public static bool IsHighSavings(uint status) => status == 2;
+
+    /// <summary>
+    /// [S-21043] When night light went on, from its value's FILETIME (<c>NightLightValue.State.Changed</c>); null for 0 and for a
+    /// number no date has.
+    /// </summary>
+    public static DateTimeOffset? Changed(ulong fileTime)
+        => fileTime is > 0 and <= long.MaxValue && (long)fileTime <= DateTimeOffset.MaxValue.UtcDateTime.ToFileTimeUtc()
+            ? new DateTimeOffset(DateTime.FromFileTimeUtc((long)fileTime))
+            : null;
 
     /// <summary>
     /// [S-3915] A setting Windows keeps as a DWORD under HKCU (game mode, color filters, mono audio):

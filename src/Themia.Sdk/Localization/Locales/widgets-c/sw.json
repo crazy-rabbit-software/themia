@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "Njia za mtandao si milisho",
   "widgetsC.webUrl.credentials": "Ondoa jina la mtumiaji na nenosiri",
   "widgetsC.webUrl.noHost": "Anwani hiyo haina seva pangishi",
-  "widgetsC.webUrl.refused": "Anwani hiyo ilikataliwa"
+  "widgetsC.webUrl.refused": "Anwani hiyo ilikataliwa",
+  "widgetsC.power.failed": "Haikuweza {action}",
+  "widgetsC.power.clickAgain": "Bofya tena",
+  "widgetsC.power.again": "Tena?"
 }

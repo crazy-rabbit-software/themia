@@ -121,7 +121,15 @@ internal sealed class NightLightToggleSource : ToggleSource
 
         // The handler is only asked where the value does not read.
         var answered = stored is null ? await handler.ValueAsync().ConfigureAwait(false) : null;
-        Publish(_follow.Shown(stored, answered) is { } on ? ToggleReading.Of(on) : ToggleReading.Pending, read);
+        if (_follow.Shown(stored, answered) is not { } on)
+        {
+            Publish(ToggleReading.Pending, read);
+            return;
+        }
+
+        // [S-21043] Since when, only from a value that has caught up with the state shown.
+        var since = on && stored is { On: true } value ? QuickToggleRules.Changed(value.Changed) : null;
+        Publish(ToggleReading.Of(on, new ToggleDetail { Since = since }), read);
     }
 
     /// <summary>What the value says now; null where it is not there, or (logged once) not the shape Windows writes.</summary>

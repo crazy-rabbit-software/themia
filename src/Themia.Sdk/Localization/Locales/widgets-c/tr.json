@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "Ağ yolları akış değildir",
   "widgetsC.webUrl.credentials": "Kullanıcı adını ve parolayı kaldırın",
   "widgetsC.webUrl.noHost": "Bu adreste ana bilgisayar yok",
-  "widgetsC.webUrl.refused": "Bu adres reddedildi"
+  "widgetsC.webUrl.refused": "Bu adres reddedildi",
+  "widgetsC.power.failed": "Yapılamadı ({action})",
+  "widgetsC.power.clickAgain": "Yeniden tıklayın",
+  "widgetsC.power.again": "Yeniden?"
 }

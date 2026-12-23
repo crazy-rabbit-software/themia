@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "نیٹ ورک پاتھ فیڈ نہیں ہوتے",
   "widgetsC.webUrl.credentials": "صارف نام اور پاس ورڈ ہٹائیں",
   "widgetsC.webUrl.noHost": "اس پتے میں ہوسٹ نہیں",
-  "widgetsC.webUrl.refused": "یہ پتہ مسترد کر دیا گیا"
+  "widgetsC.webUrl.refused": "یہ پتہ مسترد کر دیا گیا",
+  "widgetsC.power.failed": "{action} میں ناکامی",
+  "widgetsC.power.clickAgain": "دوبارہ کلک کریں",
+  "widgetsC.power.again": "دوبارہ؟"
 }

@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "નેટવર્ક પાથ ફીડ નથી",
   "widgetsC.webUrl.credentials": "યુઝર નામ અને પાસવર્ડ દૂર કરો",
   "widgetsC.webUrl.noHost": "તે સરનામામાં કોઈ હોસ્ટ નથી",
-  "widgetsC.webUrl.refused": "તે સરનામું નકારવામાં આવ્યું"
+  "widgetsC.webUrl.refused": "તે સરનામું નકારવામાં આવ્યું",
+  "widgetsC.power.failed": "{action} શક્ય ન બન્યું",
+  "widgetsC.power.clickAgain": "ફરી ક્લિક કરો",
+  "widgetsC.power.again": "ફરી?"
 }

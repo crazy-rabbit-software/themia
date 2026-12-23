@@ -35,10 +35,10 @@ public sealed class QuickToggleTests
     // ---- [S-16700] one kind, its target a setting -----------------------------------------------------------------
 
     [Fact]
-    public void S16700_one_kind_wifi_tile_at_first_its_target_and_style_kept_by_clone()
+    public void S16700_one_kind_wifi_round_at_first_its_target_and_style_kept_by_clone()
     {
         var config = Assert.IsType<QuickToggleConfig>(WidgetConfig.CreateDefault(Kind));
-        Assert.Equal((QuickToggle.Wifi, QuickToggleStyle.Tile), (config.Target, config.Style));
+        Assert.Equal((QuickToggle.Wifi, QuickToggleStyle.Round), (config.Target, config.Style));
 
         config.Target = QuickToggle.DoNotDisturb;
         config.Style = QuickToggleStyle.Switch;
@@ -268,45 +268,30 @@ public sealed class QuickToggleTests
         }
     }
 
-    // ---- [S-16706] the Switch style on the thin row base -----------------------------------------------------------
+    // ---- [S-21048] [S-21054] the styles and sizes ------------------------------------------------------------------
 
     [Fact]
-    public void S16706_tile_and_round_are_the_button_and_switch_the_thin_row_under_the_ids_stored_before()
+    public void S21048_a_saved_toggle_naming_the_removed_tile_loads_as_the_round_button_and_that_is_said()
     {
-        Assert.Equal(Themia.Sdk.Kit.TileLook.Tile, new QuickToggleConfig { Style = QuickToggleStyle.Tile }.Look);
-        Assert.Equal(Themia.Sdk.Kit.TileLook.Round, new QuickToggleConfig { Style = QuickToggleStyle.Round }.Look);
-        Assert.Null(new QuickToggleConfig { Style = QuickToggleStyle.Switch }.Look);
-        Assert.Equal(["tile", "round", "switch"], Enum.GetValues<QuickToggleStyle>().Select(s => WidgetStyles.WireName(s)));
+        const string Json = """
+            { "schemaVersion": 4, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
+              { "id": "w1", "config": { "kind": "quickToggle", "target": "bluetooth", "style": "tile" } } ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w1", "column": 100, "row": 200, "columns": 50, "rows": 50 } ] } } ] }
+            """;
+        var result = StateDocument.Parse(Json);
 
-        // [S-12806] The button keeps its free box: 20 least, 100 natural.
-        var tile = QuickToggleFace.Sizing(new QuickToggleConfig(), Locale.En);
+        var config = Assert.IsType<QuickToggleConfig>(Assert.Single(result.State!.Views[0].Widgets).Config);
+        Assert.Equal((QuickToggle.Bluetooth, QuickToggleStyle.Round), (config.Target, config.Style));
+        Assert.Contains(result.Repairs, r => r.Contains("w1", StringComparison.Ordinal) && r.Contains("style", StringComparison.Ordinal));
     }
 
     [Fact]
-    public void S16706_its_thin_row_item_is_the_glyph_lit_while_on_the_name_and_the_switch_with_no_state_line()
+    public void S21054_every_target_lands_at_one_size_a_tile_as_a_button_and_a_line_with_its_switch()
     {
-        var on = QuickToggleFace.Item(Locale.En, QuickToggle.Wifi, ToggleReading.Of(true), ToggleLook.On, refused: false, () => { });
-        Assert.Equal(("Wi-Fi", string.Empty, Themia.Sdk.Kit.ColourRole.Accent, false), (on.Title, on.Subtitle, on.Lead!.Role, on.Muted));
-        var control = Assert.Single(on.Controls);
-        Assert.Equal((true, true), (control.On, control.Enabled));
-
-        var off = QuickToggleFace.Item(Locale.En, QuickToggle.Sound, ToggleReading.Of(false), ToggleLook.Off, refused: false, () => { });
-        Assert.Equal((string.Empty, Glyphs.Mute, false), (off.Subtitle, off.Lead!.Glyph, Assert.Single(off.Controls).On));
-
-        // Cannot be switched: muted, the glyph disabled, the switch inert.
-        var blocked = QuickToggleFace.Item(Locale.En, QuickToggle.Bluetooth, ToggleReading.Blocked(ToggleBlock.NoHardware), ToggleLook.Unavailable, refused: false, () => { });
-        Assert.Equal((true, Themia.Sdk.Kit.ColourRole.TextDisabled, false), (blocked.Muted, blocked.Lead!.Role, blocked.Controls[0].Enabled));
-    }
-
-    [Fact]
-    public void S17150_the_switch_row_is_one_size_for_every_target_and_narrows_to_its_glyph_and_switch()
-    {
-        var sizes = QuickToggleRules.All.Select(t => QuickToggleFace.Sizing(new QuickToggleConfig { Target = t, Style = QuickToggleStyle.Switch }, Locale.En)).Distinct().ToList();
-        var thin = Assert.Single(sizes);
-        Assert.Equal(30.0, thin.Natural.Height);
-
-        // The name gives way, and the 12 before the switch with it: the least holds the glyph and the switch alone, 8 apart.
-        var glyphAndSwitch = Themia.Sdk.Kit.FamilySpace.Inset + Themia.Sdk.Kit.FamilyShape.Icon + Themia.Sdk.Kit.FamilySpace.GlyphGap + Themia.Sdk.Kit.ControlsRules.SwitchWidth + Themia.Sdk.Kit.FamilySpace.Inset;
-        Assert.Equal(88, glyphAndSwitch);
+        var sizing = ModuleCatalog.Of(Kind).Sizing;
+        foreach (var target in QuickToggleRules.All)
+        {
+            Assert.Equal(new SizeDip(110, 100), sizing(new QuickToggleConfig { Target = target }).Natural);
+            Assert.Equal(new SizeDip(300, 30), sizing(new QuickToggleConfig { Target = target, Style = QuickToggleStyle.Switch }).Natural);
+        }
     }
 }

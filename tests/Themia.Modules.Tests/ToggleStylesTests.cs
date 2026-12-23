@@ -6,74 +6,29 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>
-/// The quick-setting toggles' and the power widgets' styles ([S-3916]..[S-3918], [S-1919]): one
-/// shared style per family, each a look of the family's Tile block ([S-6715]).
-/// </summary>
+/// <summary>[S-3916] The quick-setting toggles' two styles, one list for every target.</summary>
 public sealed class ToggleStylesTests
 {
-    // ---- one style per family ------------------------------------------------------------------
-
     [Fact]
-    public void S3916_all_thirteen_targets_share_one_list_of_styles_tile_first()
+    public void S3916_all_thirteen_targets_share_one_list_of_styles_round_first()
     {
         var first = WidgetStyles.For(new WidgetId("quickToggle"));
-        Assert.Equal(["tile", "round", "switch"], first.Select(s => s.Name));
+        Assert.Equal(["round", "switch"], first.Select(s => s.Name));
 
         foreach (var target in QuickToggleRules.All)
         {
             var config = new QuickToggleConfig { Target = target };
             Assert.Same(first, ((IStyled)config).Styles);
-            Assert.Equal(QuickToggleStyle.Tile, config.Style);
+            Assert.Equal(QuickToggleStyle.Round, config.Style);
         }
     }
 
     [Fact]
-    public void S1919_all_seven_power_widgets_share_tile_and_round_named_as_the_toggles_are()
-    {
-        var power = WidgetStyles.For(new WidgetId("power"));
-        var toggles = WidgetStyles.For(new WidgetId("quickToggle"));
-        Assert.Equal(["tile", "round", "thin"], power.Select(s => s.Name));
-
-        // The same look is the same name, label and icon in both families; [S-17403] the thin row the power button's own.
-        Assert.Equal(toggles.Take(2), power.Take(2));
-
-        foreach (var action in Enum.GetValues<PowerAction>())
-        {
-            var config = new PowerButtonConfig { Action = action };
-            Assert.Same(power, ((IStyled)config).Styles);
-            Assert.Equal(PowerButtonStyle.Tile, config.Style);
-        }
-    }
-
-    [Fact]
-    public void S3916_a_stored_toggle_style_reads_back_and_a_power_widget_refuses_switch()
+    public void S3916_a_stored_toggle_style_reads_back()
     {
         var toggle = (QuickToggleConfig)ConfigJson.Read("QuickToggle", """{"kind":"quickToggle","target":"bluetooth","style":"switch"}""");
         Assert.Equal(QuickToggleStyle.Switch, toggle.Style);
         Assert.Equal(QuickToggleStyle.Switch, ((QuickToggleConfig)toggle.Clone()).Style);
-
-        // "switch" is a toggle's look, not a power widget's: load validation sets the first; no fourth look either.
-        var shutdown = (PowerButtonConfig)ConfigJson.Read("Power", """{"kind":"power","action":"shutdown","style":"switch"}""");
-        Assert.Equal(PowerButtonStyle.Tile, shutdown.Style);
-        Assert.False(WidgetStyles.Set(shutdown, 3));
-    }
-
-    // ---- the looks -----------------------------------------------------------------------------
-
-    [Fact]
-    public void S3916_every_style_is_a_look_of_the_tile_block_planned_in_the_cards_inset()
-    {
-        // One inset for every style and box ([S-6703], less in a small one, [S-20603]); the round circle grows with the glyph in it.
-        foreach (var side in new[] { 52.0, 116, 200, 480 })
-        {
-            foreach (var look in new[] { Themia.Sdk.Kit.TileLook.Tile, Themia.Sdk.Kit.TileLook.Round })
-            {
-                var face = Themia.Sdk.Kit.ButtonForms.Face(look, side, side, new(98));
-                var below = face.Form.Named ? Themia.Sdk.Kit.FamilySpace.S2 + Themia.Sdk.Kit.FamilyType.Body.LineHeight : 0;
-                Assert.True((face.Mark + below) * face.Scale <= side - (2 * face.InsetY) + 0.001, $"{look} {side}");
-                Assert.True(face.Glyph <= face.Mark, $"{look} {side}");
-            }
-        }
+        Assert.False(WidgetStyles.Set(toggle, 2));
     }
 }

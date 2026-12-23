@@ -22,7 +22,8 @@ public sealed partial class SettingsInputGuardTests
     private static readonly string[] Faces =
     [
         "src/Themia.Sdk.WinUI/Bases/", "src/Themia.Sdk.WinUI/Kit/", "src/Themia.Sdk.WinUI/Cards/", "src/Themia.Sdk.WinUI/Timers/",
-        "src/Themia.Sdk.WinUI/Schedule/", "src/Themia.Sdk.WinUI/Readings/", "src/Widgets/Themia.Widget.Notes/MarkdownEditor.cs",
+        "src/Themia.Sdk.WinUI/Schedule/", "src/Themia.Sdk.WinUI/Readings/", "src/Themia.Sdk.WinUI/Widgets/PressFace.cs",
+        "src/Widgets/Themia.Widget.Notes/MarkdownEditor.cs",
     ];
 
     /// <summary>The SDK's components that are inputs themselves.</summary>

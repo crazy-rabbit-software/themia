@@ -14,7 +14,7 @@ public sealed partial class PowerButtonView : IWidgetPreviewState
     /// </summary>
     public IReadOnlyList<string> PreviewStates =>
     [
-        "hover", "pressed",
+        "sample", "hover", "pressed",
         .. PowerActionRules.NeedsArming(_action) ? ["armed"] : Array.Empty<string>(),
         "failed",
         .. PowerActionRules.Available(_action, canHibernate: false) ? Array.Empty<string>() : ["unavailable"],
@@ -24,8 +24,13 @@ public sealed partial class PowerButtonView : IWidgetPreviewState
     {
         var now = DateTimeOffset.UtcNow;
 
+        // Every state over the sample's facts, the apps that are heard among them.
+        await ShowSampleAsync().ConfigureAwait(true);
         switch (state)
         {
+            case "sample":
+                return;
+
             case "hover":
                 _hover = true;
                 break;
@@ -36,7 +41,7 @@ public sealed partial class PowerButtonView : IWidgetPreviewState
 
             case "armed":
                 // The inert backend: arming runs nothing, and an action that never arms does not show it.
-                // Armed two seconds ago, so the render shows the ring part drained (three fifths left).
+                // Armed two seconds ago, so the render shows the line part run out (three fifths left).
                 if (_button is { } button && PowerActionRules.NeedsArming(_action))
                 {
                     await button.PressAsync(now - TimeSpan.FromSeconds(2)).ConfigureAwait(true);
@@ -70,7 +75,7 @@ public sealed partial class PowerButtonView : IWidgetPreviewState
                 return;
         }
 
-        Lay();
+        Paint();
     }
 
     /// <summary>A backend that answers what the preview asks for and touches nothing.</summary>

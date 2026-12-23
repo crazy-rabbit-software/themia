@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "नेटवर्क पथ फ़ीड नहीं होते",
   "widgetsC.webUrl.credentials": "उपयोगकर्ता नाम और पासवर्ड हटाएँ",
   "widgetsC.webUrl.noHost": "उस पते में कोई होस्ट नहीं है",
-  "widgetsC.webUrl.refused": "वह पता अस्वीकार किया गया"
+  "widgetsC.webUrl.refused": "वह पता अस्वीकार किया गया",
+  "widgetsC.power.failed": "{action} नहीं हो सका",
+  "widgetsC.power.clickAgain": "फिर से क्लिक करें",
+  "widgetsC.power.again": "फिर से?"
 }

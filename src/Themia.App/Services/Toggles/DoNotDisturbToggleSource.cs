@@ -120,7 +120,7 @@ internal sealed unsafe class DoNotDisturbToggleSource : ToggleSource
         {
             var off = Text(settings, SlotOffProfile);
             var active = Text(settings, SlotActive) ?? off;
-            Publish(ToggleReading.Of(QuickToggleRules.DoNotDisturbOn(active, off)), read);
+            Publish(ToggleReading.Of(QuickToggleRules.DoNotDisturbOn(active, off), new ToggleDetail { Quiet = QuickToggleRules.Quiet(active) }), read);
         }
         finally
         {

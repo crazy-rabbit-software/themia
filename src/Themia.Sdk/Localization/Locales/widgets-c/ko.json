@@ -128,5 +128,8 @@
   "widgetsC.webUrl.uncPath": "네트워크 경로는 피드가 아닙니다",
   "widgetsC.webUrl.credentials": "사용자 이름과 암호를 제거하세요",
   "widgetsC.webUrl.noHost": "주소에 호스트가 없습니다",
-  "widgetsC.webUrl.refused": "주소가 거부되었습니다"
+  "widgetsC.webUrl.refused": "주소가 거부되었습니다",
+  "widgetsC.power.failed": "{action}할 수 없습니다",
+  "widgetsC.power.clickAgain": "다시 클릭하세요",
+  "widgetsC.power.again": "다시?"
 }

@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "Netwerkpaden zijn geen feeds",
   "widgetsC.webUrl.credentials": "Verwijder de gebruikersnaam en het wachtwoord",
   "widgetsC.webUrl.noHost": "Dat adres heeft geen host",
-  "widgetsC.webUrl.refused": "Dat adres is geweigerd"
+  "widgetsC.webUrl.refused": "Dat adres is geweigerd",
+  "widgetsC.power.failed": "Niet gelukt om {action}",
+  "widgetsC.power.clickAgain": "Klik nogmaals",
+  "widgetsC.power.again": "Nogmaals?"
 }

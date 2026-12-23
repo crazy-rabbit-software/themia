@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "مسیرهای شبکه خوراک نیستند",
   "widgetsC.webUrl.credentials": "نام کاربری و گذرواژه را بردارید",
   "widgetsC.webUrl.noHost": "آن نشانی میزبان ندارد",
-  "widgetsC.webUrl.refused": "آن نشانی پذیرفته نشد"
+  "widgetsC.webUrl.refused": "آن نشانی پذیرفته نشد",
+  "widgetsC.power.failed": "{action} ممکن نشد",
+  "widgetsC.power.clickAgain": "دوباره کلیک کنید",
+  "widgetsC.power.again": "دوباره؟"
 }

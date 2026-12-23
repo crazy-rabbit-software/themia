@@ -182,14 +182,6 @@ public static class PowerActionRules
     public static string ArmedLabel(Locale locale, PowerAction action)
         => Strings.Format(locale, Str.WidgetsC_Power_ConfirmHint, ("action", Verb(locale, action)));
 
-    /// <summary>
-    /// [S-1913] [S-1915] [S-6736] What a power button's tile says by its colours: disabled where the
-    /// machine cannot ([S-1914]), critical while armed or after a failure (DECISIONS 4: a Tile shows
-    /// its state in the tile), else at rest. Never on: a power button switches nothing.
-    /// </summary>
-    public static TileState Tile(bool available, bool armed, bool failed)
-        => !available ? TileState.Unavailable : armed || failed ? TileState.Critical : TileState.Off;
-
     /// <summary>[S-1914] The tooltip of a hibernate widget on a machine that cannot hibernate.</summary>
     public static string UnavailableHint => Str.WidgetsC_Power_HibernateUnavailable.Text();
 
@@ -216,8 +208,17 @@ public static class PowerActionRules
 
     /// <summary><see cref="FailureMessage(PowerAction, PowerOutcome)"/> in an explicit language.</summary>
     public static string? FailureMessage(Locale locale, PowerAction action, PowerOutcome outcome)
-    {
-        var reason = outcome.Failure switch
+        => Reason(locale, outcome) is { } reason ? Strings.Format(locale, Str.WidgetsC_Power_CouldNot, ("action", Verb(locale, action)), ("reason", reason)) : null;
+
+    /// <summary>[S-21066] A failure's first line on the card: "Could not lock".</summary>
+    public static string FailureTitle(Locale locale, PowerAction action) => Strings.Format(locale, Str.WidgetsC_Power_Failed, ("action", Verb(locale, action)));
+
+    /// <summary>[S-21066] A failure's second line, a sentence of its own: "Access denied". Null when it succeeded.</summary>
+    public static string? FailureReason(Locale locale, PowerOutcome outcome)
+        => Reason(locale, outcome) is { Length: > 0 } reason ? char.ToUpperInvariant(reason[0]) + reason[1..] : null;
+
+    private static string? Reason(Locale locale, PowerOutcome outcome)
+        => outcome.Failure switch
         {
             PowerFailure.None => null,
             PowerFailure.NotAllowed => Strings.Get(locale, Str.WidgetsC_Power_Reason_NotAllowed),
@@ -234,7 +235,4 @@ public static class PowerActionRules
                 var code => Strings.Format(locale, Str.WidgetsC_Power_Reason_WindowsError, ("code", code.ToString(System.Globalization.CultureInfo.InvariantCulture))),
             },
         };
-
-        return reason is null ? null : Strings.Format(locale, Str.WidgetsC_Power_CouldNot, ("action", Verb(locale, action)), ("reason", reason));
-    }
 }

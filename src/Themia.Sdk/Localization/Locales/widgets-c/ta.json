@@ -129,5 +129,8 @@
   "widgetsC.webUrl.uncPath": "நெட்வொர்க் பாதைகள் ஊட்டங்கள் அல்ல",
   "widgetsC.webUrl.credentials": "பயனர்பெயரையும் கடவுச்சொல்லையும் அகற்றவும்",
   "widgetsC.webUrl.noHost": "அந்த முகவரியில் ஹோஸ்ட் இல்லை",
-  "widgetsC.webUrl.refused": "அந்த முகவரி மறுக்கப்பட்டது"
+  "widgetsC.webUrl.refused": "அந்த முகவரி மறுக்கப்பட்டது",
+  "widgetsC.power.failed": "{action} முடியவில்லை",
+  "widgetsC.power.clickAgain": "மீண்டும் கிளிக் செய்யவும்",
+  "widgetsC.power.again": "மீண்டும்?"
 }
