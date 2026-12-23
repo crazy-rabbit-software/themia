@@ -10,6 +10,7 @@ import numpy as np
 SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SCRIPTS)
 
+import cardfacts  # noqa: E402
 import ink  # noqa: E402
 import sizing  # noqa: E402
 
@@ -213,7 +214,7 @@ class Pixels(unittest.TestCase):
         p = self.picture()
         p[25:35, 30:60, :3] = 200
         c = card(text('Northern Lights', x=28, y=22, w=40, h=16), text('Aurora Quartet', x=75, y=22, w=10, h=16, kept=0))
-        self.assertEqual(['Northern Lights'], [t['tx'] for t in check.drawn(c, p, 1)['ink']])
+        self.assertEqual(['Northern Lights'], [t['tx'] for t in cardfacts.drawn(c, p, 1)['ink']])
 
     def test_S20606_the_ground_is_the_cards_not_its_buttons(self):
         p = self.picture(w=40, h=40)
@@ -232,16 +233,16 @@ class Pixels(unittest.TestCase):
         p = self.picture()
         p[25:35, 30:60, :3] = 255
         t = text('42', x=10, y=20, w=80, h=20, ink={'x': 0, 'y': 20, 'w': 80, 'h': 20}, hid=[4, 0, 0, 0], see={'x': 0, 'y': 0, 'w': 100, 'h': 60})
-        got = check.measured(card(t), ink.ink_of(p, 1), 1)['ink'][0]
+        got = cardfacts.measured(card(t), ink.ink_of(p, 1), 1)['ink'][0]
         self.assertEqual((30, 25, 30, 10), tuple(got['ink'][k] for k in 'xywh'))
         self.assertEqual(0, max(got['hid']))
 
 
 class Output(unittest.TestCase):
     def test_S20606_the_walk_fits_its_pages_and_skips_the_natural(self):
-        sheets = [s.split(',') for s in check.pages(check.WALK, (300, 60))]
+        sheets = [s.split(',') for s in cardfacts.pages(cardfacts.WALK, (300, 60))]
         boxes = [b for s in sheets for b in s[1:]]
-        self.assertEqual(len(set(check.WALK) - {(300, 60)}), len(boxes))
+        self.assertEqual(len(set(cardfacts.WALK) - {(300, 60)}), len(boxes))
         self.assertTrue(all(s[0] == 'wrap' for s in sheets))
 
     def test_S20606_one_row_a_fault_with_its_boxes(self):
