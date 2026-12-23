@@ -60,6 +60,12 @@ public sealed class MeetingFeed
     /// <summary>Each account's provider, for opening an event in its calendar ([S-1268]).</summary>
     public IReadOnlyDictionary<string, ProviderId> Providers => _feed.Data?.Providers ?? new Dictionary<string, ProviderId>();
 
+    /// <summary>The calendars asked, in the order that picks their colours ([S-566]).</summary>
+    public IReadOnlyList<CalendarTarget> Targets => _feed.Data?.Targets ?? [];
+
+    /// <summary>Each account's name as the user reads it.</summary>
+    public IReadOnlyDictionary<string, string> Labels => _feed.Data?.Labels ?? new Dictionary<string, string>();
+
     /// <summary>[S-4821] The meeting that matters now.</summary>
     public CalendarEvent? Shown(DateTimeOffset now) => NextMeetingRules.Pick(Events, now);
 
