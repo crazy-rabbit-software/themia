@@ -37,15 +37,15 @@ public static class LassoArea
     }
 
     /// <summary>
-    /// The free desktop items of <paramref name="layout"/> whose icon's middle lies inside <paramref name="area"/>, in the
+    /// The desktop icons of <paramref name="layout"/> whose icon's middle lies inside <paramref name="area"/>, in the
     /// layout's order: what a fence made on the area takes in (the snapped area may reach icons the band itself missed).
     /// </summary>
     public static IReadOnlyList<string> IconsInside(Arrangement layout, FracRect area)
     {
         ArgumentNullException.ThrowIfNull(layout);
         return [.. layout.Widgets
-            .Where(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } && Inside(w.Rect, area))
-            .Select(w => ((IDesktopItemConfig)w.Config).Item)];
+            .Where(w => w.Config is IDesktopItemConfig && Inside(w.Rect, area))
+            .Select(w => DesktopItemKeys.Of((IDesktopItemConfig)w.Config))];
     }
 
     /// <summary>

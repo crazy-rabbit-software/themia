@@ -4,8 +4,8 @@ using Themia.Sdk;
 namespace Themia.Core.Desktop;
 
 /// <summary>
-/// [S-15666] One layout's fences looked up once: its fences in the layout's order, each desktop item's icon by its key (the
-/// first, the one a view keeps, [S-13015]), and the icons the fences hold by widget id with their fence and place
+/// [S-15666] One layout's fences looked up once: its fences in the layout's order, each desktop icon by its key (the
+/// first, the one a view keeps, [S-13015]; [S-21750] an own icon by its own), and the icons the fences hold by widget id with their fence and place
 /// (<see cref="Members"/>). Built from the layout as it is (<see cref="Of"/>) and read as long as it is unchanged: the
 /// host keeps one per layout between two changes of the state, so a drag step's questions (<see cref="FenceAt"/>), the
 /// surface's paint order and what the fences hide are answered without walking the layout again. A rule that changes the
@@ -57,9 +57,9 @@ public sealed class FenceIndex
                 byId.TryAdd(widget.Id, on);
             }
 
-            if (widget.Config is IDesktopItemConfig { Item.Length: > 0 } item)
+            if (widget.Config is IDesktopItemConfig icon)
             {
-                icons.TryAdd(item.Item, widget);
+                icons.TryAdd(DesktopItemKeys.Of(icon), widget);
             }
         }
 
@@ -71,9 +71,9 @@ public sealed class FenceIndex
             {
                 var key = on.Fence.Items[i];
                 holding.TryAdd(key, on);
-                if (icons.TryGetValue(key, out var icon))
+                if (icons.TryGetValue(key, out var held))
                 {
-                    members.TryAdd(icon.Id, (on, i));
+                    members.TryAdd(held.Id, (on, i));
                 }
             }
         }
@@ -81,13 +81,13 @@ public sealed class FenceIndex
         return new FenceIndex(layout, fences, icons, members, byId, holding);
     }
 
-    /// <summary>[S-13015] The icon of the desktop item <paramref name="key"/> on the view, or null.</summary>
+    /// <summary>[S-13015] The icon <paramref name="key"/> names on the view (a desktop item's, an own icon), or null.</summary>
     public WidgetInstance? Icon(string key) => _icons.TryGetValue(key, out var icon) ? icon : null;
 
     /// <summary>[S-13001] The fence of the view that holds <paramref name="key"/> (the first in the view's order), or null.</summary>
     public FenceOn? Holding(string key) => _holding.TryGetValue(key, out var fence) ? fence : null;
 
-    /// <summary>Whether the desktop item <paramref name="key"/> has an icon on the view.</summary>
+    /// <summary>Whether <paramref name="key"/> has an icon on the view.</summary>
     public bool HasIcon(string key) => _icons.ContainsKey(key);
 
     /// <summary>

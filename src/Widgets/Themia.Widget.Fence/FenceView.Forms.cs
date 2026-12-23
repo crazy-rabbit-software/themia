@@ -119,7 +119,7 @@ internal sealed partial class FenceView
 
     /// <summary>The items a small form draws itself, those the title bar's search finds.</summary>
     private List<DesktopItem> MarkItems()
-        => HeadSearch.Filter(Searches || _fixture.On ? ShownItems() : [.. _config.Items.Select(_host.DesktopItems.Find).OfType<DesktopItem>()], Head.Query, item => [item.Name]) is var found ? [.. found] : [];
+        => HeadSearch.Filter(Searches || _fixture.On ? ShownItems() : [.. _config.Items.Select(Fences.ItemOf)], Head.Query, item => [item.Name]) is var found ? [.. found] : [];
 
     /// <summary>[S-20849] The items' icons under the title bar, alone, or in one line with the fence's name and count.</summary>
     private void ShowMarks(List<DesktopItem> items, int count)

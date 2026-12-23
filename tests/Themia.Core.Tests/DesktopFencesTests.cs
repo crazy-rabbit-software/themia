@@ -356,6 +356,43 @@ public sealed class DesktopFencesTests
         Assert.False(DesktopReconcile.Plan(state, [File("a.txt"), File("back.txt")], []).Changes(state));
     }
 
+    [Fact]
+    public void S21752_the_reconcile_never_throws_an_own_icon_out_of_its_fence()
+    {
+        var home = ViewState.Create("Home");
+        var state = new AppState { Views = [home], ActiveViewId = home.Id };
+        var fence = Fence("f", "a.txt", "gone.txt");
+        var own = new DeskIconFake { Target = "https://example.com" };
+        F(fence).Items.Insert(1, DesktopItemKeys.Of(own));
+        home.Add(fence);
+        home.Add(new WidgetInstance { Id = "own", Config = own, Rect = new FracRect(0, 0, 0.05, 0.1) });
+        state.Desktop.Known = [Desk + "a.txt", Desk + "gone.txt"];
+
+        var plan = DesktopReconcile.Plan(state, [File("a.txt")], []);
+        DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
+
+        Assert.Equal([Desk + "a.txt", DesktopItemKeys.Of(own)], F(fence).Items);
+        Assert.Same(own, home.Find("own")!.Config);
+        Assert.False(DesktopReconcile.Plan(state, [File("a.txt")], []).Changes(state));
+    }
+
+    [Fact]
+    public void S21753_an_own_icon_let_go_of_moves_out_and_is_never_made_anew()
+    {
+        var home = ViewState.Create("Home");
+        var fence = Fence("f");
+        var own = new DeskIconFake { Target = "https://example.com" };
+        F(fence).Items.Add(DesktopItemKeys.Of(own));
+        home.Add(fence);
+        home.Add(new WidgetInstance { Id = "own", Config = own, Rect = fence.Rect with { W = 0.05, H = 0.1 } });
+
+        DesktopFences.LetGo(home.Design, [new DesktopItem(DesktopItemKeys.Of(own), "web", DesktopItemKind.File)], null, null, Screen, (90, 100), Create);
+
+        Assert.Empty(F(fence).Items);
+        Assert.Same(own, Assert.Single(home.Design.Widgets, w => w.Config is IDesktopItemConfig).Config);
+        Assert.False(Overlaps(home.Design.Find("own")!.Rect, fence.Rect));
+    }
+
     // ---- load ([S-13002]) -------------------------------------------------------------------------------------------
 
     [Fact]

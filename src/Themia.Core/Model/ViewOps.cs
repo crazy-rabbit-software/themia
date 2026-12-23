@@ -38,6 +38,9 @@ public static class ViewOps
             copies[was] = made;
         }
 
+        // [S-21751] A copied fence holds the copies of its own icons.
+        Desktop.DesktopFences.Rekey([.. copies.Select(pair => (pair.Key.Config, pair.Value.Config))]);
+
         copy.Arrange(widgets);
         copy.Design.MadeOn(source.Design.Grid, source.Design.KnownArea);
         copy.Design.Hold(source.Design.Widgets.Select(placed => new WidgetInstance(copies[placed.Widget]) { Rect = placed.Rect }));

@@ -19,6 +19,13 @@ public readonly record struct FenceCellsDip(double Title, SizeDip Box, SizeDip G
 /// </summary>
 public interface IDesktopFences
 {
+    /// <summary>
+    /// [S-21750] The icon <paramref name="key"/> names, of either source, as the desktop names it: a desktop item as it is listed,
+    /// an own icon under its own name. What a fence says and searches of what it holds; its picture is
+    /// <see cref="IDesktopItems.IconAsync"/>'s. An item the listing does not hold is named from its key.
+    /// </summary>
+    DesktopItem ItemOf(string key);
+
     /// <summary>[S-13043] Scroll the fence's body by <paramref name="rows"/> whole rows (down is positive), kept between its top and its last row. Not an undo step.</summary>
     void Scroll(string fenceId, int rows);
 

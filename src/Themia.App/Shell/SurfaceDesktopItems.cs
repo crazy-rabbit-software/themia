@@ -104,6 +104,8 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
 
         public FenceCellsDip Cells(string fenceId) => surface.FenceCellsHere(fenceId) ?? inner.Cells(fenceId);
 
+        public DesktopItem ItemOf(string key) => inner.ItemOf(key);
+
         public void Scroll(string fenceId, int rows) => surface.ScrollFenceHere(fenceId, rows);
 
         public void Rename(string fenceId, string name) => inner.Rename(fenceId, name);

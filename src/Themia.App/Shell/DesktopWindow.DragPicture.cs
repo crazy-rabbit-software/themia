@@ -5,6 +5,9 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Themia.Core.Diagnostics;
 using Themia.Core.Files;
+using Themia.Core.Model;
+using Themia.Sdk;
+using Themia.Sdk.WinUI;
 using Windows.Foundation;
 
 namespace Themia.App.Shell;
@@ -89,6 +92,12 @@ internal sealed partial class DesktopWindow
         image.Width = picture.Width / picture.PixelsPerDip;
         image.Height = picture.Height / picture.PixelsPerDip;
     }
+
+    /// <summary>[S-21750] The picture the icon under <paramref name="key"/> keeps on this surface ([S-5564]), or null when none is drawn here.</summary>
+    internal Themia.Core.Files.GhostIcon? PictureOf(string key)
+        => _cards.Where(c => c.Model.Config is IDesktopItemConfig icon && DesktopItemKeys.Comparer.Equals(DesktopItemKeys.Of(icon), key))
+            .Select(c => (c.View as IDesktopIconView)?.DragIcon)
+            .FirstOrDefault(p => p is { Drawable: true });
 
     private Image MakeDragImage()
     {

@@ -11,7 +11,8 @@ public readonly record struct FenceOn(WidgetInstance Widget, IHoldsDesktopItems 
 /// [S-13000]..[S-13014] [S-13040]..[S-13044] The fences' rules, pure (the owner, 2026-11-19: "a group of icons with a
 /// header … build as a widget that can be created like fences does it"; and "the fence should basically just be a helper
 /// to align the icon on the underlying engine without this transition in between"). A fence is a widget whose config holds
-/// real desktop items by their keys (<see cref="IHoldsDesktopItems"/>); it lives on one view. On that view each item it
+/// desktop icons by their keys (<see cref="IHoldsDesktopItems"/>): [S-21750] a desktop item's or an own icon's
+/// (<see cref="DesktopItemKeys.Of"/>), by the same rules; it lives on one view. On that view each item it
 /// holds is a desktop icon like any other (its item widget, [S-13015]) that the fence lays on a cell of its own item size
 /// in its body ([S-19950], <see cref="Lay"/>, <see cref="FenceCells"/>): the fence groups and constrains those cells, it draws no
 /// item of its own. Which free icons a view shows (All, Chosen, None, [S-5525]) concerns the free desktop alone: an item in
@@ -53,8 +54,8 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-19951] Every desktop icon of <paramref name="view"/> given the look it is drawn and sized in: an item's icon its
-    /// fence's own (<see cref="DesktopLook.Of(IHoldsDesktopItems)"/>), a free icon and an own icon none, so the desktop's
+    /// [S-19951] Every desktop icon of <paramref name="view"/> given the look it is drawn and sized in: an icon a
+    /// fence holds the fence's own (<see cref="DesktopLook.Of(IHoldsDesktopItems)"/>), a free one none, so the desktop's
     /// (<see cref="IDesktopItemConfig.HeldLook"/>). Never stored, so the host runs it whenever membership, a fence's item size
     /// or style, or the state's own objects may have changed: at start, in every change and after an undo step. Returns
     /// whether an icon's look is another now (the icons are drawn again then).
@@ -75,7 +76,7 @@ public static partial class DesktopFences
         var changed = false;
         foreach (var icon in view.Widgets.Select(w => w.Config).OfType<IDesktopItemConfig>())
         {
-            DesktopLook? look = icon.Item.Length > 0 && looks.TryGetValue(icon.Item, out var held) ? held : null;
+            DesktopLook? look = looks.TryGetValue(DesktopItemKeys.Of(icon), out var held) ? held : null;
             if (icon.HeldLook != look)
             {
                 icon.HeldLook = look;

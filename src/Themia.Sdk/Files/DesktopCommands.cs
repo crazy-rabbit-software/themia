@@ -198,7 +198,7 @@ public static class DesktopCommands
     /// <item>Several own icons: Open, Copy path where every one has a path, Delete.</item>
     /// <item>Both sources: Open and, where every one has a path, Copy path.</item>
     /// </list>
-    /// Every menu then holds Hide from this view while every icon is a desktop item's ([S-5527]), Edit mode ([S-65]), Lock widgets ([S-12951]) and, where the shell has a classic menu for it
+    /// Every menu then holds Create fence ([S-13008]), Hide from this view while every icon is a desktop item's ([S-5527]), Edit mode ([S-65]), Lock widgets ([S-12951]) and, where the shell has a classic menu for it
     /// (desktop items; one own icon whose path is there), Show more options last.
     /// </summary>
     public static DeskMenu Menu(IReadOnlyList<DeskIcon> selection, DeskMenuFacts facts, Func<string, bool> isFolder)
@@ -280,11 +280,12 @@ public static class DesktopCommands
 
         lines.Add(FileMenuLine.Separator);
 
+        // [S-13008] [S-21750] Into a fence of their own, made round them: every icon, of either source.
+        lines.Add(new(FileCommand.CreateFence));
+
         // [S-5527] Desktop items alone (never an own icon, which is the view's placed widget): off this view.
-        // [S-13008] And into a fence of their own, made round them.
         if (selection.All(icon => !icon.Own))
         {
-            lines.Add(new(FileCommand.CreateFence));
             lines.Add(new(FileCommand.HideFromView));
         }
 

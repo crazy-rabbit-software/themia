@@ -4,18 +4,20 @@ using Themia.Sdk.Items;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-13000] The config of a widget that holds real desktop items in a box of its own: a <b>fence</b>. The host's
+/// [S-13000] The config of a widget that holds desktop icons in a box of its own: a <b>fence</b>. The host's
 /// desktop rules (<c>DesktopFences</c>, the reconcile, the undo snapshot) read and rewrite these without knowing the
 /// module that draws it, as they do <see cref="IDesktopItemConfig"/>.
 /// <para>
 /// [S-13040] An item a fence holds is a desktop icon of the same view (one item widget, [S-13015]) that the fence lays on
 /// a cell of the fence's own size ([S-19950]) in its body; the keys are the desktop's (<see cref="DesktopItemKeys"/>), in the fence's
 /// order, each once. It is never a free icon of that view besides ([S-13001]).
+/// [S-21750] An own icon is held the same way, by its own key (<see cref="DesktopItemKeys.Own"/>); it is on no list of the
+/// shell's, so only its icon's going takes it out.
 /// </para>
 /// </summary>
 public interface IHoldsDesktopItems : IHeaded
 {
-    /// <summary>The desktop items' keys, in the order the fence lays them in its cells.</summary>
+    /// <summary>The icons' keys (<see cref="DesktopItemKeys.Of"/>), in the order the fence lays them in its cells.</summary>
     List<string> Items { get; set; }
 
     /// <summary>[S-13004] Which new desktop items arrive here instead of on the free desktop.</summary>

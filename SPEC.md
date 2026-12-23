@@ -15241,8 +15241,8 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   edit mode with that icon's widget selected, so its page opens ([S-2340], [S-9509]), as Alt+Enter with an own
   icon focused does. **Several own icons**: Open (off when none opens), Copy path where every one has a path to
   say, then Delete (one row command is no row, [S-1741]: a labelled line). **A selection of both sources**: Open
-  and, where every one has a path to say, Copy path; no Rename and no Delete. **Every menu** then holds, after a separator and while every
-  icon is a desktop item's, **Create fence from selection** ([S-13008]) and Hide from this view ([S-5527]), then
+  and, where every one has a path to say, Copy path; no Rename and no Delete. **Every menu** then holds, after a separator,
+  **Create fence from selection** ([S-13008], [S-21750]) and, while every icon is a desktop item's, Hide from this view ([S-5527]), then
   **Edit mode** ([S-65], unchecked), and last, after another, **Show more options** where the shell
   has a classic menu for the selection: for desktop items theirs, for one own icon whose path is there that
   path's (the shell's own lines for the target, its Rename and Delete the target's), for any other own icon
@@ -15410,8 +15410,8 @@ module's `FenceTests`.
   by where the pointer drops, [S-16461]); `DesktopFences.MoveIn`
   puts items in by their keys for everything else (a fence made round a selection, a collecting fence, `AppHost.PlaceInFence`
   for a command or the unplaced items' page): each leaves the free desktop and every other fence of that view, its icon kept
-  (one with none on the view gets one, [S-13042]); one already in the fence moves to the new place; own icons and cards stay
-  where they were. One undo step. Files from outside dropped on it go into the user's desktop folder through the shell's own
+  (one with none on the view gets one, [S-13042]); one already in the fence moves to the new place; cards stay
+  where they were ([S-21750]: an own icon goes in as a desktop item does). One undo step. Files from outside dropped on it go into the user's desktop folder through the shell's own
   drop target, as a drop on empty desktop ([S-5549]: copy, move, link, the right-drag menu, virtual files), and arrive in the
   fence (`DesktopLandingHint.Fence`, whatever its rules say; their icons are made at its corner and laid on its cells); so do
   a paste with the fence's lease, from one of its icons or its menu's Paste, and its New folder (with the rename box,
@@ -15427,7 +15427,7 @@ module's `FenceTests`.
   an empty fence on that rectangle snapped out to whole grid cells and at least the kind's minimum
   (`DesktopFences.FromRect`), one undo step. A plain right-click still opens the background menu. Add widget's tile
   (Files) places one as any widget. Tests `DesktopFencesTests.S13007_`.
-- **[S-13008]** **Create fence from selection**: the icon menu of a selection of desktop items ([S-5582], before Hide from
+- **[S-13008]** **Create fence from selection**: the icon menu of a selection of desktop icons ([S-5582], before Hide from
   this view) makes a fence round their free icons on the view the menu opened on: their box with the title bar above, at
   least the size that shows them all without scrolling (`FenceGrid.Around`, near square), snapped to the grid
   (`DesktopFences.AroundIcons`); the items move in, in the selection's order. One undo step. Tests
@@ -15466,6 +15466,24 @@ module's `FenceTests`.
 - **[S-13014]** **Per view**: a fence's items show only where the fence is; a fence copied or cut to another view takes
   its items with it, and the views' own rules then hold (an item both free and fenced on the new view keeps its fence at
   the next load, [S-13002]).
+- **[S-21750]** **A fence holds own icons too** (owner, 2026-12-23, of icons that stand for a drive or a device: "placeable in
+  fences as well"): `Items` holds an own icon under its selection key (`DesktopItemKeys.Of`, `*icon:<id>`) beside the desktop
+  items' keys, and every rule of a fence asks that one key (`FenceIndex`, `Land`, `DropCell`, `Preview`, `Lay`, `Dress`,
+  `LassoArea`): moved in, inside and out, laid, scrolled, rolled up, dressed in the fence's item size and style, sorted (by its
+  name as drawn, by its target's facts where that is a local file), searched by its name, made a fence of from the menu
+  ([S-13008]). What a fence says and draws small of it is the host's (`IDesktopFences.ItemOf`, `IDesktopItems.IconAsync`: the
+  picture its view keeps, else the shell's icon of a local target, else the file glyph). Its icon is its widget: none is made
+  for a key without one, and a deleted icon leaves no key (`Lay`). It is on no list of the shell's: a fence's rules and
+  Collect never take it, and a view's All, Chosen or None ([S-5525]) stays the desktop items'. Tests `FenceGridTests.S21750_`,
+  `DesktopCommandsTests`; `--check desk-select` moves one into the fence, inside it and out.
+- **[S-21751]** **A copied fence holds copies**: a copied own icon has an id of its own ([S-1411]), so a duplicated view and a
+  pasted fence hold their own icons by the copies' keys, in order (`DesktopFences.Rekey`); a fence copied or cut takes its own
+  icons with it (`OwnIconsOf`), as no listing makes them anew on the other view. Tests `FenceGridTests.S21751_`.
+- **[S-21752]** **The reconcile never touches an own icon's key**: no listing holds it ([S-13003] is the desktop items'). Tests
+  `DesktopFencesTests.S21752_`.
+- **[S-21753]** **A fence taken away, or one that lets go, keeps its own icons**: they move onto the free desktop where it showed
+  them ([S-13009]), also where its desktop items' icons leave the view; never removed, never made anew. Tests
+  `FenceGridTests.S21753_`, `DesktopFencesTests.S21753_`.
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
   how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style
@@ -15796,10 +15814,10 @@ module's `FenceTests`.
   a fence it does not always work, sometimes when one desktop icon enters first before the mouse entered it does not move
   one of the widgets inside."): where a move of desktop icons lands is decided once, for the whole move, by the icon the
   pointer holds (`DesktopFences.Land`'s `held`; icons nudged with the keys, which have no pointer: the first moving icon in
-  reading order). Dropped with the held icon on a fence's body ([S-13041], its cell by `DropCell`), every desktop item the
+  reading order). Dropped with the held icon on a fence's body ([S-13041], its cell by `DropCell`), every desktop icon the
   move carries is that fence's: the block in reading order from the place the held icon's cell stands for (the held icon on
   that cell where the icons before it fit in front of it), each on a cell of its own when the fence is laid, leaving any
-  fence it was in, whether its own box was over the fence or still outside it; own icons and cards stay free ([S-13005]).
+  fence it was in, whether its own box was over the fence or still outside it; cards stay free ([S-13005]).
   Dropped anywhere else none is a fence's ([S-16463]). Cause: `Land` asked each icon's own centre (`Under` per icon), while
   the move's block followed the held icon's cell; an icon of the block left or above the held one (the held icon on the
   fence's first column or row, or pulled back to the first free cell) or right of or below it (the held icon on the last

@@ -372,6 +372,101 @@ public sealed class FenceGridTests
         }
     }
 
+    /// <summary>[S-21750] An own icon named <paramref name="id"/>, free at <paramref name="rect"/>.</summary>
+    private static WidgetInstance OwnIcon(ViewState view, string id, FracRect rect)
+    {
+        var icon = new WidgetInstance { Id = "icon-" + id, Config = new DeskIconFake { Target = "https://example.com/" + id, Label = id }, Rect = rect };
+        view.Add(icon);
+        return icon;
+    }
+
+    private static string KeyOf(WidgetInstance icon) => DesktopItemKeys.Of((IDesktopItemConfig)icon.Config);
+
+    [Fact]
+    public void S21750_an_own_icon_lands_in_a_fence_moves_inside_it_and_out_again_as_a_desktop_item()
+    {
+        var (view, fence, config) = Fenced(40, 10, 3, 2, "a", "b");
+        DesktopFences.Lay(view.Design, Screen);
+        var cells = FenceCells.Of(fence.Rect, config, Screen);
+        var own = OwnIcon(view, "web", FenceCells.Cell(cells, 1));
+
+        Assert.Equal(1, DesktopFences.Land(view.Design, [own.Id], own.Id, Screen, Box));
+        DesktopFences.Lay(view.Design, Screen);
+        Assert.Equal([Desk + "a", KeyOf(own), Desk + "b"], config.Items);
+        Assert.Equal(FenceCells.Cell(cells, 1), own.Rect);
+        Assert.DoesNotContain(own, DesktopFences.FreeIcons(view.Design));
+
+        own.Rect = DesktopFences.DropCell(view.Design, FenceCells.Cell(cells, 5), Screen, new HashSet<string>([own.Id], StringComparer.Ordinal));
+        DesktopFences.Land(view.Design, [own.Id], own.Id, Screen, Box);
+        DesktopFences.Lay(view.Design, Screen);
+        Assert.Equal([Desk + "a", Desk + "b", KeyOf(own)], config.Items);
+
+        var out_ = new FracRect(5.0 / Grid.Cols, 5.0 / Grid.Rows, Box.W, Box.H);
+        own.Rect = out_;
+        DesktopFences.Land(view.Design, [own.Id], own.Id, Screen, Box);
+        DesktopFences.Lay(view.Design, Screen);
+        Assert.Equal([Desk + "a", Desk + "b"], config.Items);
+        Assert.Equal(out_, own.Rect);
+        Assert.Contains(DesktopFences.FreeIcons(view.Design), w => w.Id == own.Id);
+    }
+
+    [Fact]
+    public void S21750_a_deleted_own_icon_leaves_no_key_behind_in_its_fence()
+    {
+        var (view, _, config) = Fenced(40, 10, 3, 2, "a");
+        var own = OwnIcon(view, "web", Nowhere);
+        config.Items.Add(KeyOf(own));
+        DesktopFences.Lay(view.Design, Screen);
+        Assert.Equal(2, config.Items.Count);
+
+        view.Remove(own.Id);
+        DesktopFences.Lay(view.Design, Screen);
+
+        Assert.Equal([Desk + "a"], config.Items);
+    }
+
+    [Fact]
+    public void S21751_a_duplicated_view_and_a_copied_fence_hold_the_copies_of_their_own_icons()
+    {
+        var (view, fence, config) = Fenced(40, 10, 3, 2, "a");
+        var own = OwnIcon(view, "web", Nowhere);
+        config.Items.Add(KeyOf(own));
+        DesktopFences.Lay(view.Design, Screen);
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+
+        var twin = ViewOps.Duplicate(state, view.Id)!;
+        AssertCopied([.. twin.Design.Widgets], view.Design);
+
+        // The fence alone copied takes its own icon with it, and holds that copy.
+        var paste = PlacementPayload.FromView(view.Design, [fence.Id], PlacementMode.Copy)!.Plan(0.5, 0.5, Screen);
+        AssertCopied(paste.Added, view.Design);
+        Assert.Equal([Desk + "a", KeyOf(own)], config.Items);
+
+        void AssertCopied(IReadOnlyList<WidgetInstance> widgets, Arrangement source)
+        {
+            var made = widgets.Single(w => w.Config is DeskIconFake { Item.Length: 0 });
+            Assert.NotEqual(KeyOf(own), KeyOf(made));
+            Assert.Equal([Desk + "a", KeyOf(made)], widgets.Select(w => w.Config).OfType<FenceFake>().Single().Items);
+            Assert.NotNull(source.Find(own.Id));
+        }
+    }
+
+    [Fact]
+    public void S21753_a_removed_fence_leaves_its_own_icon_where_it_showed_it()
+    {
+        var (view, fence, config) = Fenced(40, 10, 3, 2, "a");
+        var own = OwnIcon(view, "web", Nowhere);
+        config.Items.Add(KeyOf(own));
+        DesktopFences.Lay(view.Design, Screen);
+        var shown = own.Rect;
+
+        Assert.Equal(0, DesktopFences.PutBack(view, fence.Id, Screen, new SizeDip(76, 100)));
+
+        Assert.Same(own.Config, view.Find(own.Id)?.Config);
+        Assert.Equal(shown, view.Design.Find(own.Id)!.Rect);
+        Assert.Contains(DesktopFences.FreeIcons(view.Design), w => w.Id == own.Id);
+    }
+
     [Fact]
     public void S14501_a_fence_takes_every_cell_its_title_bar_rows_and_its_boxes_from_the_bodys_start()
     {

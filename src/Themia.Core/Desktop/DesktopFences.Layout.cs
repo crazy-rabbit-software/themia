@@ -378,15 +378,14 @@ public static partial class DesktopFences
     /// [S-13041] [S-16461] A move of <paramref name="moved"/> (widget ids of <paramref name="layout"/>, already at the rects they
     /// landed on) let go. Where it lands is decided once, for the whole move, by the icon the pointer holds
     /// (<paramref name="held"/>; none, as for icons nudged with the keys: the first moving icon in reading order): dropped on a
-    /// fence's body, every desktop item's icon it carries is that fence's, the block in reading order from the place the held
+    /// fence's body, every desktop icon it carries (of either source, [S-21750]) is that fence's, the block in reading order from the place the held
     /// icon's cell stands for (<see cref="DropCell"/>), leaving any fence it was in, each on a cell of its own when the fence
     /// is laid, however many: one whose box was still outside the fence included ([S-16462]: a fence too small for them all
     /// takes them all and scrolls by rows to the rest). Dropped anywhere else, none is a fence's: each is a free icon where it
     /// stands ([S-16463]), and one whose centre stands on a fence (its box entered it before the pointer) steps to the nearest
     /// free cell, so no free icon is left under a fence. Never by an icon's own box (before 2026-11-23 each icon landed by
     /// its own centre, so one of several stayed outside: owner, "sometimes when one desktop icon enters first before the mouse
-    /// entered it does not move one of the widgets inside"). An icon carried with its own fence stays in it; an own icon is
-    /// never a fence's. [S-19953] A free icon takes the desktop's own box <paramref name="box"/> (an icon that left a fence of
+    /// entered it does not move one of the widgets inside"). An icon carried with its own fence stays in it. [S-19953] A free icon takes the desktop's own box <paramref name="box"/> (an icon that left a fence of
     /// another item size, <see cref="TakeBox"/>). The caller lays the fences after (<see cref="Lay"/>). Returns how many icons changed fence, place in
     /// one, or stepped off a fence. [S-20220] What it writes is decided by <see cref="Decide"/>, which a move still held asks too.
     /// </summary>
@@ -404,9 +403,8 @@ public static partial class DesktopFences
         }
 
         var icons = decided.Icons;
-        var keyed = icons.Where(w => KeyOf(w).Length > 0).ToList();
-        var before = Places(layout, keyed.Select(KeyOf));
-        TakeOut(layout.View, keyed.Select(KeyOf));
+        var before = Places(layout, icons.Select(KeyOf));
+        TakeOut(layout.View, icons.Select(KeyOf));
         if (decided.Target is { } into)
         {
             into.Fence.Items = [.. decided.Items[into.Widget.Id]];
@@ -417,10 +415,10 @@ public static partial class DesktopFences
             icon.Rect = decided.Free.TryGetValue(icon.Id, out var free) ? free : icon.Rect;
         }
 
-        var after = Places(layout, keyed.Select(KeyOf));
+        var after = Places(layout, icons.Select(KeyOf));
 
         return icons.Count(w => Changed(w) || !Lattice.Same(rects[w.Id], w.Rect));
-        bool Changed(WidgetInstance w) => KeyOf(w).Length > 0 && before[KeyOf(w)] != after[KeyOf(w)];
+        bool Changed(WidgetInstance w) => before[KeyOf(w)] != after[KeyOf(w)];
     }
 
     /// <summary>[S-16463] Whether <paramref name="rect"/>'s centre stands on a fence of <paramref name="fences"/> that does not move (its title bar or body).</summary>
