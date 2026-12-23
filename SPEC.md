@@ -16709,6 +16709,10 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   is read again on every state change. An unreadable value falls back to the app language's habit
   (`RegionFormat.Language`). An unknown stored value follows Windows again, loudly; a null block is
   the defaults.
+- **[S-21471]** **The week's number** has one rule for every widget (`WeekOfYear`, `Themia.Sdk/Time`): the calendars' week start with
+  Windows' first week of a year (`LOCALE_IFIRSTWEEKOFYEAR`: the one with 1 January, the first whole one, the first of four days;
+  `RegionValues.FirstWeek`, no setting of its own). Where Windows does not say, a week from Monday counts by ISO 8601 and any
+  other by 1 January. `WeekOfYear.DaysLeft` is the whole days after today until the year ends. Tests `WeekOfYearTests.S21471_`.
 - **[S-3773]** `HourCycle.Locale` in `LocaleFormat.Time` is the clock setting once the app has read it,
   so every time a widget prints (clock, agenda, mail, countdown, sun, freshness lines) follows one
   switch. Before that (and in the tests) it is the language's habit.
