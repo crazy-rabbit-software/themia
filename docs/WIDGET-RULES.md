@@ -796,6 +796,17 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   provider's.
 - **WR-168 A stock's graph takes the colour of gain or loss.** 2026-12-23: "stock chart should change the graph color
   depending on win or loss"
+- **WR-169 A setting's options stand in line with its name.** 2026-12-23, asked whether a settings row's options should
+  stay one step in from the row's name or stand right under it everywhere: "they sould be inline with the name, not
+  indented, but if the section is indented they should be too of course."
+- **WR-170 The widgets' design: professional, no filler icons, data with a purpose, one scheme.** 2026-12-23, of the
+  widgets as redesigned for free sizing: "from what i see in the designs i just dont like them. i think they dont look
+  good. can you help me improve them, maybe find out what we need to make better / what we have to focus on. the design
+  should be professional, icons should not just be used as fillers. the data shown needs to have a purpose. they also
+  have to fit in in the whole scheme, not just every widget individually. brainstorm with me. you have a lot of
+  flexibility in terms of design and creativity, given by me"
+  My reading, not his words: the direction is being worked out with him; until he has picked one, no further polish of
+  the present look.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
