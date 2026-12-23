@@ -1711,6 +1711,7 @@ One frame for the cards that answer a question from data over time (the weather,
   the message base in place of the face ([S-18672]).
 - **[S-21188]** The title bar is the lists' (`HeadFrame`), from 160 x 130; hidden by its setting the body moves up and the sentence names its subject.
 
+  A message in the face's place has the bar from the same box on (`HeadFrame.Least`, always).
 ## Widget modules and the registry (MODULES)
 
 Every widget is a module: an id, a descriptor and a view factory, found at build time (design:

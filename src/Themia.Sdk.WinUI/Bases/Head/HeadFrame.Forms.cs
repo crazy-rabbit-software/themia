@@ -31,6 +31,7 @@ public sealed partial class HeadFrame
     private bool _alone;
     private bool _up;
     private Func<HeadItem>? _least;
+    private bool _always;
     private IWidgetHost? _host;
     private ItemFace? _face;
     private readonly HashSet<MessageView> _messages = [];
@@ -45,11 +46,12 @@ public sealed partial class HeadFrame
     /// [S-20791] The room the body needs under a head, for a kind whose body is no list the frame knows, read at every size: a card
     /// with less gives the head's room to the body. A body with smaller forms of its own says so (<see cref="HeadItem.Own"/>) and
     /// is drawn at every size; for any other a card under it shows the headline, which needs the <paramref name="host"/>.
+    /// <paramref name="always"/>: a message in the body's place has the bar from the same box on, not from its own.
     /// </summary>
-    public void Least(Func<HeadItem> item, IWidgetHost? host = null)
+    public void Least(Func<HeadItem> item, IWidgetHost? host = null, bool always = false)
     {
         ArgumentNullException.ThrowIfNull(item);
-        (_least, _host) = (item, host ?? _host);
+        (_least, _host, _always) = (item, host ?? _host, always);
     }
 
     /// <summary>
@@ -93,7 +95,7 @@ public sealed partial class HeadFrame
             CardHeight,
             HeadLayout.Height(_card.Grid(Raster), _place),
             Head.TitleRoom,
-            _messages.Count > 0 ? HeadForms.Message : _least?.Invoke() ?? AnyBody);
+            _messages.Count > 0 && !_always ? HeadForms.Message : _least?.Invoke() ?? AnyBody);
         Stand();
     }
 
