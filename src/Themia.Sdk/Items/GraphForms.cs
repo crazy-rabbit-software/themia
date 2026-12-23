@@ -94,9 +94,7 @@ public static class GraphForms
 
         if (!tall)
         {
-            // No taller than the item is in the first card with a plot, where it would say more: the plot costs it no part then.
-            var kept = height > ItemLeast && Says(item, width, height) > Says(item, width, ItemLeast) ? new GraphBox(0, Down((height - ItemLeast) / 2), width, ItemLeast) : card;
-            return new GraphFit(GraphForm.Alone, kept, default);
+            return new GraphFit(GraphForm.Alone, card, default);
         }
 
         var over = Whole(Tall(item, width, Head(item, width, height, Math.Max(ItemLeast, Down(height / 2)), PlotLeast)));
@@ -134,26 +132,7 @@ public static class GraphForms
         var row = Math.Min(RowHeight(RowScale(width, height)), Math.Max(ItemLeast, height - plot));
         row = Math.Min(row, height);
         var stood = Math.Floor(Math.Min(most, (StackLine * Math.Clamp((width - (2 * FamilySpace.Inset)) / StackWidest, 1, ItemMost)) + (2 * FamilySpace.Inset)));
-        stood = stood > row ? Best(item, width, Down(stood)) : stood;
         return stood > row && (height >= Upright * width || Says(item, width, stood) > Says(item, width, row)) ? stood : row;
-    }
-
-    /// <summary>
-    /// The height up to <paramref name="most"/> at which an item stood up says most. A little more height may draw its value larger in place of a part
-    /// (<see cref="RowForms"/>, [S-20613]): over a plot the part stays.
-    /// </summary>
-    private static double Best(RowParts item, double width, double most)
-    {
-        var said = Says(item, width, most);
-        for (var less = most - Pixels; said < WholeDetail && less >= ItemLeast; less -= Pixels)
-        {
-            if (Says(item, width, less) > said)
-            {
-                return less;
-            }
-        }
-
-        return most;
     }
 
     private static int Says(RowParts item, double width, double height)
@@ -165,8 +144,7 @@ public static class GraphForms
         var half = Math.Max(width / 2, BesideLeast(item) - PlotLeastWide);
         var scale = Math.Clamp(Math.Max(RowScale(width, height), Across(half)), 1, ItemMost);
         var tall = Math.Min(height, Whole(RowHeight(Math.Min(scale, Math.Max(1, (height - (2 * FamilySpace.Inset)) / RowLine)))));
-        var most = Math.Min(width - PlotLeastWide, Math.Max(half, (RowWidest * scale) + (2 * FamilySpace.Inset)));
-        most = Math.Min(most, Down(Math.Max(width * BesideShare, BesideLeast(item) - PlotLeastWide)));
+        var most = Down(Math.Max(width * BesideShare, BesideLeast(item) - PlotLeastWide));
         var wide = Whole(Wide(item, most, tall));
         return new GraphFit(GraphForm.Beside, new GraphBox(0, Down((height - tall) / 2), wide, tall), new GraphBox(wide, 0, width - wide, height));
     }
@@ -183,9 +161,6 @@ public static class GraphForms
         var used = Math.Ceiling((fit.Need.Height * fit.Scale) + (2 * fit.Inset.Y));
         return used < most && RowForms.Fit(item, width, used).Form == fit.Form ? used : most;
     }
-
-    /// <summary>What a form that leaves nothing out says (<see cref="FormNeed.Detail"/>).</summary>
-    private const int WholeDetail = 14;
 
     /// <summary>The width the item fills of <paramref name="most"/>, in whole cells: what its height leaves over is the plot's.</summary>
     private static double Wide(RowParts item, double most, double height)

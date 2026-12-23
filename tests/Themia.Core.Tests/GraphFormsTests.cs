@@ -48,13 +48,6 @@ public sealed class GraphFormsTests
 
     private static readonly double[] Lengths = [20, 30, 40, 50, 60, 70, 80, 100, 110, 120, 160, 200, 240, 300, 400, 600, 800, 1600, 3840];
 
-    /// <summary>The size its value is drawn at.</summary>
-    private double About(RowParts parts, GraphFit fit)
-    {
-        var row = Row(parts, fit);
-        return (row.Stacked ? RowForms.StackValue.FontSize : parts.EndText) * row.Scale;
-    }
-
     private int Detail(RowParts parts, GraphFit fit) => Row(parts, fit).Need.Detail;
 
     /// <summary>A row is fitted against every smaller card (S-20613), so each box is fitted once.</summary>
@@ -128,8 +121,7 @@ public sealed class GraphFormsTests
                         Assert.Equal(width, item.Width + plot.Width, 6);
                         break;
                     default:
-                        // Alone, but no taller than under a plot where it would show a part the plot then cost it.
-                        Assert.True(item.Width == width && (item.Height == height || item.Height == GraphForms.ItemLeast) && plot == default, at);
+                        Assert.Equal((width, height), (item.Width, item.Height));
                         break;
                 }
             }
@@ -152,8 +144,7 @@ public sealed class GraphFormsTests
                     {
                         Assert.True(small.Form == GraphForm.Alone || large.Form != GraphForm.Alone, $"{width}x{height} {at}: {small} {large}");
 
-                        // As without a graph (S-20613): a part gives way only to its value drawn larger.
-                        Assert.True(Detail(parts, large) >= Detail(parts, small) || About(parts, large) > About(parts, small), $"{width}x{height} {at}: {small} {large}");
+                        Assert.True(Detail(parts, large) >= Detail(parts, small), $"{width}x{height} {at}: {small} {large}");
                     }
                 }
             }
@@ -175,10 +166,11 @@ public sealed class GraphFormsTests
             var heads = new[] { Cpu, Stock, Network }.Select(p => (Parts: p, GraphForms.Fit(p, at, width, height).Item)).ToList();
             Assert.True(heads.Select(h => h.Item).Distinct().Count() == 1, $"{at} {string.Join(" ", heads.Select(h => h.Item))}");
             var fits = heads.Select(h => RowForms.Fit(h.Parts, h.Item.Width, h.Item.Height)).ToList();
-            Assert.All(fits, f => Assert.Equal(RowForm.Full, f.Form));
 
-            // In 240 a long value (4,186.20 USD) leaves its row no room at its natural size: it is drawn smaller, whole, in the same box.
-            Assert.True(width < 300 || fits.Select(f => Math.Round(f.Scale, 3)).Distinct().Count() == 1, $"{at} {string.Join(" ", fits)}");
+            // 240 holds a price of 98 and its name, not its second line beside them.
+            Assert.All(fits, f => Assert.True(f.Form == RowForm.Full || (width < 300 && f.Form == RowForm.Name), $"{at} {f}"));
+
+            Assert.True(fits.Select(f => Math.Round(f.Scale, 3)).Distinct().Count() == 1, $"{at} {string.Join(" ", fits)}");
             Assert.InRange(fits[0].Scale, 1, GraphForms.ItemMost + 0.001);
         }
     }
@@ -200,8 +192,9 @@ public sealed class GraphFormsTests
                     continue;
                 }
 
-                // Beside its plot a long name stands whole on two lines, a little smaller than cut on one.
-                Assert.True(row.Scale >= last - 0.001 || row.Wraps, $"{width}x{height}: {row} after {last}");
+                // A name over the most a row keeps stands whole beside its plot, smaller than across the card.
+                // The row's plan goes in steps of its card's width (RowPlan), so a turn from under to beside may cost a twentieth.
+                Assert.True(row.Scale >= last * (fit.Form == GraphForm.Beside ? 0.95 : 0.999) || (fit.Form == GraphForm.Beside && parts.Title > RowForms.NameMost), $"{width}x{height}: {row} after {last}");
                 last = row.Scale;
             }
         }

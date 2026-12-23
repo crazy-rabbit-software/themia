@@ -17153,17 +17153,16 @@ view (current bluetooth))". The device items below became the item base; their r
   60, at least 48 in a card too low for that and the least plot (every part of a row still reads there, so the plot costs it none), and more
   by [S-20743]. *Beside*: the item at the start, in the card's middle, in the width it fills, and the plot to the
   card's end, in a card four times as wide as tall or too low for a plot under the item, wide enough for the whole row at its
-  natural size, a name cut at 180, and a plot of 80; the item takes three fifths of a wide card at most, and a long name may stand on two
-  lines there. *Alone*: the item without a plot in what is left, no taller than under a plot where it would show a part the plot then cost it.
+  natural size, a name cut at 180, and a plot of 80; the item takes three fifths of a wide card at most.
+  *Alone*: the item without a plot in what is left.
   **Graph behind** keeps the item at the card's top and its plot the whole card at every size but the least: under 22 tall or 40 wide a line
   behind the figure is noise, unless the card is a strip or a column with room past it. The least heights are said once
-  (`GraphForms.PlotLeast`, `ItemLeast`). A larger card never loses the plot, and a part of the item only to
-  its value drawn larger, as without a graph ([S-20613]). Tests `GraphFormsTests.S20740_`.
+  (`GraphForms.PlotLeast`, `ItemLeast`). A larger card never loses the plot nor a part of the item. Tests `GraphFormsTests.S20740_`.
 - **[S-20743]** **The item over a graph is a head, never a headline** (WR-157; `GraphForms.RowScale`): its height is the box's alone,
   not its texts', so two readings in boxes of one size have heads of one size. It is the natural row until both the widest
   row (a 192 name beside a 98 value) fits the width and 35 % of the height is over the row's 60, then grows to twice its natural
-  size at most; a wider card never writes smaller than a narrower one of its height. A card 1.6 times as tall as wide stands
-  the item up (at most half the card under Graph below, at the height up to that where it says most), and so does one a little too narrow for a row that says as much; every other
+  size at most; a wider card never writes smaller than a narrower one of its height (but for a name over 192, kept whole beside its plot). A card 1.6 times as tall as wide stands
+  the item up (at most half the card under Graph below), and so does one a little too narrow for a row that says as much; every other
   card keeps the row, so a card growing in its shape never turns it twice. The same in Graph below and Graph behind. Its box
   is laid in steps of 4, whole device pixels at every screen scale (an item fitted to a box the layout rounds never settles). Tests `GraphFormsTests.S20743_`.
 - **[S-20741]** **An item's columns are slim** (owner, 2026-12-22: "the bars are way to wide"; `ItemGraphs.Model`): never wider than 8 on any card
