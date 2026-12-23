@@ -44,6 +44,20 @@ public static class QuoteText
     public static TextFace Face(QuoteConfig config, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(config);
+        return Own(config, locale) with { Card = NewCard(config.Style, locale) };
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(QuoteStyle, Locale), (double, double)> Cards = new();
+
+    /// <summary>[S-20766] A new quote's card in <paramref name="style"/>: from there up a quote is never under its own size, whatever the list holds.</summary>
+    private static (double Width, double Height) NewCard(QuoteStyle style, Locale locale) => Cards.GetOrAdd((style, locale), static key =>
+    {
+        var natural = TextRules.Sizing(Own(new QuoteConfig { Style = key.Item1 }, key.Item2)).Natural;
+        return (natural.Width, natural.Height);
+    });
+
+    private static TextFace Own(QuoteConfig config, Locale locale)
+    {
         var author = PartRules.Shows(config, QuotePart.Author);
         var face = new TextFace(LinesOf(config), Lead: false)
         {

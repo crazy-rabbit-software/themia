@@ -52,6 +52,12 @@ public sealed record TextMeasure(TypeStep Step, double Under, bool Mark, double 
     /// <summary>Room the face keeps over and under its text beyond the inset, which scales with it (the Header's strip).</summary>
     public double Pad { get; init; }
 
+    /// <summary>
+    /// [S-20766] The face's own card, where it is one of several parts (a quote with its author, a title with its caption); zero:
+    /// a line alone, which shrinks and wraps.
+    /// </summary>
+    public (double Width, double Height) Natural { get; init; }
+
     /// <summary>The lead glyph's room before the text (0: the face has none).</summary>
     public double Lead { get; init; }
 
@@ -86,6 +92,11 @@ public static class TextForms
     public static TextPlan Fit(TextMeasure text, double width, double height)
     {
         ArgumentNullException.ThrowIfNull(text);
+        if (text.Natural.Width > 0 && width + LayoutMath.Tolerance >= text.Natural.Width && height + LayoutMath.Tolerance >= text.Natural.Height)
+        {
+            return Whole(text, width, height);
+        }
+
         var forms = new List<(TextForm Form, TextSet Set, FormNeed Need)>();
         foreach (var turned in height > width ? new[] { false, true } : [false])
         {
@@ -129,5 +140,28 @@ public static class TextForms
         var (run, stand) = picked.Turned ? (height, width) : (width, height);
         var most = 1 + (int)Math.Floor(Math.Max(0, ((stand - (2 * stands)) / floor) - line) / text.Step.LineHeight);
         return new TextPlan(picked, Math.Max(1, ((run - (2 * runs)) / floor)), floor, most, runs, stands);
+    }
+
+    /// <summary>The least of its own size a text in its own card counts as whole at: under it the measured lines are wider than the family's advances said.</summary>
+    private const double WholeLeast = 0.97;
+
+    /// <summary>
+    /// [S-20766] A card at least as large as the face's own: every part it has, none smaller than there. A text too long for that is
+    /// cut at a word at its own size, in as many lines as the card holds between its mark and its line under.
+    /// </summary>
+    private static TextPlan Whole(TextMeasure text, double width, double height)
+    {
+        var form = new TextForm(TextShape.Upright, text.Mark, text.Under > 0, text.Lead > 0);
+        var (x, y) = (FamilySpace.InsetAt(width), FamilySpace.InsetAt(height));
+        var (across, down) = (width - (2 * x), height - (2 * y));
+        var set = TextFill.Fit(across, down, text.Least, text.Whole, at => text.Block(form, at) is var (wide, tall) ? (wide, tall + (2 * text.Pad)) : default, text.Held > 0 ? text.Held : text.Whole, text.Hold);
+        if (set.Scale >= WholeLeast)
+        {
+            return new TextPlan(form, set.Width, set.Scale, 0, x, y + (text.Pad * set.Scale));
+        }
+
+        var one = text.Block(form, text.Whole).Height + (2 * text.Pad);
+        var lines = 1 + (int)Math.Floor(Math.Max(0, down - one + LayoutMath.Tolerance) / text.Step.LineHeight);
+        return new TextPlan(form with { Shape = TextShape.Cut }, Math.Max(1, across - text.Lead), 1, lines, x, y + text.Pad);
     }
 }
