@@ -163,7 +163,8 @@ public sealed partial class ItemView : Grid, IRuledRow
         var density = ItemLayout.ValueDensity(style);
         if (listed)
         {
-            // A list's item stands its parts itself: the value block below is a single item's.
+            // A list's item stands its parts itself, its end among them: the value block below is a single item's.
+            _ends.Children.Clear();
             _figure = _second;
             _line = new Grid();
             _block = new StackPanel();
