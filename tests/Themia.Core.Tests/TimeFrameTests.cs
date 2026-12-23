@@ -287,6 +287,74 @@ public sealed class TimeFrameTests
         Assert.Equal(1, bars[4].Opacity);
     }
 
+    [Theory]
+    [InlineData("alarm")]
+    [InlineData("countdown")]
+    [InlineData("stopwatch")]
+    public void S21514_the_strip_stands_right_under_the_last_line_at_every_height(string kind)
+    {
+        foreach (var width in new[] { 110, 120, 160, 200, 240, 300, 400, 560, 800 })
+        {
+            for (var height = 30; height <= 800; height++)
+            {
+                var plan = Card(Of(kind), width, height);
+                var bars = plan.Bars.Where(b => b.Part is TimePart.Strip or TimePart.Foot).Select(b => b.Box.Y).ToList();
+                if (plan.Running.Width > 0)
+                {
+                    bars.Add(plan.Running.Y);
+                }
+
+                if (bars.Count == 0)
+                {
+                    continue;
+                }
+
+                var top = bars.Min();
+                var over = plan.Texts.Where(t => t.Part is not (TimePart.StripLabel or TimePart.Tail or TimePart.Heading)).Select(t => t.Box).Concat(plan.Buttons.Select(b => b.Box)).Append(plan.Figure).Where(b => b.Y < top).Max(b => b.Y + b.Height);
+                Assert.True(top - over is >= 2 and <= 12, $"{kind} {width}x{height}: {top - over} over the strip");
+                Assert.True(plan.Form != TimeForm.Panel || top - over >= 8, $"{kind} {width}x{height}: {top - over} under the facts");
+                Assert.All(plan.Buttons, b => Assert.True(b.Box.Y + b.Box.Height <= top || b.Box.Y > top));
+            }
+        }
+    }
+
+    [Fact]
+    public void S21514_a_row_too_low_for_text_and_line_has_no_line()
+    {
+        Assert.Equal(0, Card(Countdown(), 300, 30).Running.Width);
+        Assert.True(Card(Countdown(), 300, 40).Running.Width > 0);
+        var low = Card(Countdown(), 200, 130);
+        Assert.True(low.Running.Width > 0);
+        Assert.Single(low.Texts, t => t.Part == TimePart.FactValue);
+    }
+
+    [Fact]
+    public void S21510_the_facts_are_one_group_beside_the_figure()
+    {
+        foreach (var width in new[] { 300, 400, 550, 800 })
+        {
+            var plan = Card(Countdown() with { LongFigure = null, Widest = "3 d 5 h" }, width, 200);
+            var facts = plan.Texts.Where(t => t.Part is TimePart.FactLabel or TimePart.FactValue).Select(t => t.Box).ToList();
+            var start = facts.Min(b => b.X);
+            Assert.InRange(start - plan.Figure.X - plan.Figure.Width, 24, 25);
+            Assert.True(facts.Max(b => b.X + b.Width) - start <= 240);
+        }
+    }
+
+    [Fact]
+    public void S21510_a_transparent_card_cuts_no_name_its_card_says_whole()
+    {
+        var shown = Unset() with { Says = null, Figure = "17:42", Name = "Focus session", ShortName = "Focus", Short = new TimeWord("17:42"), Tiny = new TimeWord("17"), Line = new TimePair(new TimeWord("Focus"), new TimeWord("17:42")), Mini = new TimePair(new TimeWord("Focus"), new TimeWord("17:42")), Actions = [] };
+        for (var width = 60; width <= 400; width += 2)
+        {
+            foreach (var height in new[] { 20, 30, 40, 60, 100, 120 })
+            {
+                bool Cut(bool bare) => Card(shown, width, height, bare: bare).Texts.Any(t => t.Part == TimePart.Name && t.Box.Width < Measures().Wide(t.Text, t.Size, t.Strong));
+                Assert.True(Cut(bare: false) || !Cut(bare: true), $"{width}x{height}");
+            }
+        }
+    }
+
     [Fact]
     public void S21514_labels_take_the_longest_wording_that_stays_apart()
     {

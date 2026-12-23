@@ -101,7 +101,7 @@ public static class TimeFrameLayout
         }
 
         var size = FamilyType.CaptionSize;
-        while (size > ScaleFloor.Text && m.Wide(word.Text, size, true) > width)
+        while (size > ScaleFloor.Text && m.Wide(word.Text, size, true) > width - 2)
         {
             size--;
         }
@@ -122,6 +122,14 @@ public static class TimeFrameLayout
         var y = Math.Round((height - line) / 2);
         var wide = m.Wide(figure.Text, FamilyType.CaptionSize, true);
         var room = width - (2 * side) - wide - FamilySpace.S1;
+
+        // The finer figure of the short card where the whole name still stands beside it.
+        var finer = m.Wide(shown.Short.Text, FamilyType.CaptionSize, true);
+        if (!shown.Short.Glyph && !figure.Glyph && finer > wide && m.Wide(subject.Text, FamilyType.CaptionSize, false) + FamilySpace.S2 + finer <= width - (2 * side))
+        {
+            (figure, room, wide) = (shown.Short, room + wide - finer, finer);
+        }
+
         if (room < Least(subject.Text, FamilyType.CaptionSize, m))
         {
             return Short(shown, width, height, m);
@@ -137,8 +145,13 @@ public static class TimeFrameLayout
         };
     }
 
-    /// <summary>The least of a name worth its place: about four letters of it, a shorter one whole.</summary>
-    private static double Least(string name, double size, TimeMeasures m) => Math.Min(m.Wide(name, size, false), 2.5 * size * m.TextScale);
+    /// <summary>The name a room gets: the form's own, else the short one where only that stands whole.</summary>
+    private static string Called(string name, TimeShown shown, double room, TimeMeasures m)
+        => m.Wide(name, FamilyType.BodySize, false) > room && shown.ShortName is { } brief && m.Wide(brief, FamilyType.BodySize, false) <= room ? brief : name;
+
+    /// <summary>The least of a name worth its place: five letters of it, a shorter one whole.</summary>
+    private static double Least(string name, double size, TimeMeasures m)
+        => name.Length <= 5 ? m.Wide(name, size, false) : Math.Min(m.Wide(name, size, false), m.Wide(name[..5] + "\u2026", size, false));
 
     private static TimePlan Mini(TimeShown shown, double width, double height, TimeMeasures m)
     {
@@ -149,9 +162,15 @@ public static class TimeFrameLayout
             return Short(shown, width, height, m);
         }
 
+        // A stub of the name, or a figure that is cut, says less than the short card's figure alone.
         const double Side = FamilySpace.S1;
+        if (Least(subject.Text, FamilyType.CaptionSize, m) > width - (2 * Side) || m.Wide(figure.Text, FamilyType.CaptionSize, true) > width - (2 * FamilySpace.LeastInset))
+        {
+            return Short(shown, width, height, m);
+        }
+
         var top = Math.Round((height - over - under) / 2);
-        var size = m.Wide(figure.Text, FamilyType.BodySize, true) <= width - (2 * FamilySpace.LeastInset) ? FamilyType.BodySize : FamilyType.CaptionSize;
+        var size = m.Wide(figure.Text, FamilyType.BodySize, true) <= width - (2 * Side) ? FamilyType.BodySize : FamilyType.CaptionSize;
         return new TimePlan(TimeForm.Mini)
         {
             Texts =
@@ -197,6 +216,15 @@ public static class TimeFrameLayout
     private static TimePlan Footed(TimePlan plan, TimeShown shown, double width, double height, TimeMeasures m)
     {
         var box = RunningLine.Box(width, height, m.Edgeless);
+
+        // It belongs to what stands over it: bare room is under it, never between them. A card too low to hold the two apart has none.
+        var over = plan.Texts.Select(t => t.Box).Concat(plan.Buttons.Select(b => b.Box)).Append(plan.Figure).Max(b => b.Y + b.Height);
+        if (over + RunningLine.Height > box.Y)
+        {
+            return plan;
+        }
+
+        box = box with { Y = Math.Min(box.Y, over + Inset) };
         return shown.Foot switch
         {
             [] => plan,
@@ -213,8 +241,8 @@ public static class TimeFrameLayout
         var figure = Widest(shown, shown.Figure, own: true);
         var end = width - side - Wide(buttons) - (buttons.Count > 0 ? FamilySpace.S3 : 0);
         var wide = m.Wide(figure, FamilyType.BodySize);
-        var name = shown.LineName ?? shown.Name;
         var room = end - wide - FamilySpace.S2 - side;
+        var name = Called(shown.LineName ?? shown.Name, shown, room, m);
         if (room < Least(name, FamilyType.BodySize, m))
         {
             return null;
@@ -225,11 +253,11 @@ public static class TimeFrameLayout
         var body = m.Line(FamilyType.BodySize);
         var y = Math.Round((height - body) / 2);
         var context = Context(shown, shown.LineContext ?? shown.Context, side + own + FamilySpace.S2, y + Drop(FamilyType.BodySize, FamilyType.CaptionSize, m), room - own - FamilySpace.S2, m);
-        return Figured(Footed(new TimePlan(TimeForm.Thin)
+        return Footed(Figured(new TimePlan(TimeForm.Thin)
         {
             Texts = [new TimeText(name, FamilyType.BodySize, false, ColourRole.TextPrimary, new GraphBox(side, y, own, body), TimeAlign.Start, TimePart.Name) { Cuts = true }, .. context],
             Buttons = [.. Stand(buttons, width - side - Wide(buttons), height / 2)],
-        }, shown, width, height, m), runs, FamilyType.BodySize, end - m.Wide(runs, FamilyType.BodySize), height / 2, m);
+        }, runs, FamilyType.BodySize, end - m.Wide(runs, FamilyType.BodySize), height / 2, m), shown, width, height, m);
     }
 
     /// <summary>Two lines, the figure and the buttons at the end; null where the name has no room.</summary>
@@ -245,7 +273,7 @@ public static class TimeFrameLayout
         var end = width - side - Wide(buttons) - (buttons.Count > 0 ? FamilySpace.S3 : 0);
         var wide = figured ? m.Wide(Widest(shown, shown.Figure, own: true), size) + FamilySpace.S3 : 0;
         var room = end - wide - side;
-        var name = shown.RowName ?? shown.Name;
+        var name = Called(shown.RowName ?? shown.Name, shown, room, m);
         if (room < Least(name, FamilyType.BodySize, m))
         {
             return null;
@@ -255,7 +283,7 @@ public static class TimeFrameLayout
         var context = Context(shown, shown.RowContext ?? shown.Context, side, 0, room, m).ToList();
         var top = Math.Round((height - first - (context.Count > 0 ? second : 0)) / 2);
         var runs = TimeFigure.Runs(shown.Figure);
-        var plan = Footed(new TimePlan(TimeForm.Row)
+        var plan = new TimePlan(TimeForm.Row)
         {
             Texts =
             [
@@ -263,8 +291,8 @@ public static class TimeFrameLayout
                 .. context.Select(t => t with { Box = t.Box with { Y = t.Box.Y + top + first } }),
             ],
             Buttons = [.. Stand(buttons, width - side - Wide(buttons), height / 2)],
-        }, shown, width, height, m);
-        return figured ? Figured(plan, runs, size, end - m.Wide(runs, size), height / 2, m) : plan;
+        };
+        return Footed(figured ? Figured(plan, runs, size, end - m.Wide(runs, size), height / 2, m) : plan, shown, width, height, m);
     }
 
     /// <summary>The figure's digits centred on <paramref name="middle"/>, from <paramref name="x"/>.</summary>
@@ -319,7 +347,7 @@ public static class TimeFrameLayout
 
         var last = foot.Count > 0 ? Math.Max(small, foot[0].Look == TimeButtonLook.Switch ? SwitchHeight : FamilyShape.SmallButton) : small;
         var first = foot.Count > 0 && beside.Count == 0 ? Math.Max(body, SwitchHeight) : Math.Max(body, FirstLine);
-        var free = height - Inset - first - last - (shown.Foot.Count > 0 && !answers ? FamilySpace.S2 : foot.Count > 0 ? FamilySpace.LeastInset : 0);
+        var free = height - Inset - first - last - (shown.Foot.Count > 0 && !answers ? FamilySpace.S2 + RunningLine.Height : foot.Count > 0 ? FamilySpace.LeastInset : 0);
         var band = Math.Max(TimeSteps.Height(FamilyType.BodySize, m.TextScale), Math.Min(Band, free));
         var gap = foot.Count > 0 ? Math.Clamp(free - band, 0, FamilySpace.LeastInset) : 0;
         var y = Inset + first + band + gap;
@@ -348,7 +376,8 @@ public static class TimeFrameLayout
                 .. Stand(foot, toggle ? width - side - SwitchWidth : side, y + (last / 2)),
             ],
         };
-        return Figured(answers ? plan : Footed(plan, shown, width, height, m), runs, size, side, Inset + first + (band / 2), m);
+        var figured = Figured(plan, runs, size, side, Inset + first + (band / 2), m);
+        return answers ? figured : Footed(figured, shown, width, height, m);
     }
 
     // ---- a card that only says something -------------------------------------------------------------------
@@ -515,27 +544,29 @@ public static class TimeFrameLayout
         var under = facts.Count > 0 && !beside;
         var says = shown.Figure;
 
-        // One unit more never costs the facts their place beside the figure.
+        // One unit more costs the facts their place beside the figure only where the card is high enough to hold them under it.
         if (shown.LongFigure is { } longer && width >= LongFrom && m.Wide(Widest(shown, longer, own: false), step) is var wanted && wanted <= lane
-            && (facts.Count == 0 || own.Count > 0 || wanted + FamilySpace.S6 + factsWide <= column))
+            && (facts.Count == 0 || own.Count > 0 || wanted + FamilySpace.S6 + factsWide <= column || card >= TimeSteps.HeroHeight))
         {
             (says, need) = (longer, wanted);
+            beside = beside && need + FamilySpace.S6 + factsWide <= column;
+            under = facts.Count > 0 && !beside;
         }
 
         var digits = TimeSteps.Height(step, m.TextScale);
         var top = hero ? FamilySpace.S4 + FamilySpace.S1 : Inset;
-        var band = Math.Max(hero ? 48 : under ? 28 : 40, Math.Max(digits, beside ? tall : 0));
+        var band = Math.Max(hero ? 48 : beside ? 40 : 28, Math.Max(digits, beside ? tall : 0));
         var room = height - FamilySpace.S2;
         var texts = new List<TimeText>();
         var bars = new List<TimeBar>();
         var buttons = new List<TimeButton>();
         var answers = Answers(shown, column, m);
-        var stripGap = hero || under ? FamilySpace.S4 : Inset;
+        const double StripGap = Inset;
 
         // The answers come before the facts: under a figure that leaves room for one of the two the facts go.
-        if (under && answers.Count > 0 && top + band + Inset + tall + stripGap + FamilyShape.Button > room + FamilySpace.S1)
+        if (under && answers.Count > 0 && top + band + Inset + tall + StripGap + FamilyShape.Button > room + FamilySpace.S1)
         {
-            (facts, under, band, stripGap) = ([], false, Math.Max(40, digits), Inset);
+            (facts, under, band) = ([], false, Math.Max(hero ? 48 : 28, digits));
         }
 
         // A figure alone where even the facts have no room under it.
@@ -552,7 +583,7 @@ public static class TimeFrameLayout
         if (beside)
         {
             var wide = Math.Min(FactsMost, column - need - FamilySpace.S6);
-            texts.AddRange(Facts(facts, side + column - wide, top + Math.Round((band - tall) / 2), wide, factLine, m));
+            texts.AddRange(Facts(facts, side + need + FamilySpace.S6, top + Math.Round((band - tall) / 2), wide, factLine, m));
         }
         else if (under)
         {
@@ -565,6 +596,16 @@ public static class TimeFrameLayout
         var footed = false;
         var strips = shown.Strip?.Invoke(at);
 
+        // The running line that stands in for the strip keeps clear of the facts; one that leaves it no room goes.
+        if (under && answers.Count == 0 && shown.Foot.Count > 0 && strips is { } later && y + StripGap + TimeStripLayout.Height(later, m.TextScale) > room + FamilySpace.S1)
+        {
+            var clear = RunningLine.Box(width, height, m.Edgeless).Y - FamilySpace.S2;
+            var whole = (int)Math.Clamp(Math.Floor((clear - top - band - Inset) / factLine), 0, facts.Count);
+            texts.Clear();
+            texts.AddRange(Facts([.. facts.Take(whole)], side, top + band + Inset, column, factLine, m));
+            y = top + band + (whole > 0 ? Inset + (whole * factLine) : 0);
+        }
+
         // A table that says what the strip draws takes its place, wherever it has the room.
         TimeRowsPlan? inPlace = null;
         if (!columns && answers.Count == 0 && shown.Rows?.Invoke(at) is { ForStrip: true } table)
@@ -574,10 +615,10 @@ public static class TimeFrameLayout
 
         if (answers.Count > 0)
         {
-            if (y + stripGap + FamilyShape.Button <= room + FamilySpace.S1)
+            if (y + StripGap + FamilyShape.Button <= room + FamilySpace.S1)
             {
-                buttons.AddRange(Stand(answers, side, y + stripGap + (FamilyShape.Button / 2)));
-                y += stripGap + FamilyShape.Button;
+                buttons.AddRange(Stand(answers, side, y + StripGap + (FamilyShape.Button / 2)));
+                y += StripGap + FamilyShape.Button;
                 stripped = true;
             }
         }
@@ -588,9 +629,9 @@ public static class TimeFrameLayout
         else if (strips is { } strip)
         {
             var needs = TimeStripLayout.Height(strip, m.TextScale);
-            if (y + stripGap + needs <= room + FamilySpace.S1)
+            if (y + StripGap + needs <= room + FamilySpace.S1)
             {
-                y += stripGap;
+                y += StripGap;
                 if (strip.Says is { } sentence)
                 {
                     var wide = m.Wide(sentence, FamilyType.CaptionSize, false);
@@ -646,13 +687,8 @@ public static class TimeFrameLayout
         }
 
         var plan = new TimePlan(TimeForm.Panel) { Texts = texts, Bars = bars, Buttons = buttons, Rows = rows, Listed = rows is { Heading: true } && said?.Under is { } shorter ? said with { Facts = shorter } : said, Columns = columns, Stripped = stripped };
-        return Figured(
-            footed ? Footed(plan, shown, width, height, m) : plan,
-            TimeFigure.Runs(says),
-            step,
-            side,
-            top + (band / 2),
-            m);
+        var figured = Figured(plan, TimeFigure.Runs(says), step, side, top + (band / 2), m);
+        return footed ? Footed(figured, shown, width, height, m) : figured;
     }
 
     /// <summary>The answers in the strip's place: in full, else shorter, else the second as its glyph.</summary>
