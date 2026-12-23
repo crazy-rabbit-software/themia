@@ -125,7 +125,8 @@ public static class WidgetStyles
 
     /// <summary>
     /// [S-6004] Load validation: a stored style that is not one of the kind's (an unknown name, a
-    /// number, a hand edit) becomes the first style. Returns what was repaired, or null.
+    /// number, a hand edit) becomes the first style; [S-21330] a retired one (<see cref="IRetiredStyles{T}"/>) the style
+    /// that took its place. Returns what was repaired, or null.
     /// </summary>
     public static string? Repair(WidgetConfig config)
     {
@@ -140,6 +141,12 @@ public static class WidgetStyles
         if (styled.Styles.Any(s => s.Value == value))
         {
             return null;
+        }
+
+        if (StyleJson.Successor(value) is { } successor && styled.Styles.Any(s => s.Value == successor))
+        {
+            styled.StyleValue = successor;
+            return $"{config.Kind} style retired; {styled.Styles.First(s => s.Value == successor).Name}";
         }
 
         var fallback = styled.Styles[0];
@@ -198,6 +205,53 @@ internal static class StyleJson
 {
     /// <summary>Never a style's value: the converter's "not a name this build knows", for the repair to report.</summary>
     public const int Unknown = -1;
+
+    /// <summary>[S-21330] The first value a retired name reads as: its successor's value counted down from here.</summary>
+    private const int FirstRetired = -2;
+
+    /// <summary>[S-21330] What a retired name reads as until the repair puts its successor in: never a style's value either.</summary>
+    public static int Retired(int successor)
+        => successor >= 0 ? FirstRetired - successor : throw new ArgumentOutOfRangeException(nameof(successor), "a style's value is not negative");
+
+    /// <summary>[S-21330] The style <paramref name="value"/> stands for when it was read from a retired name; null for any other value.</summary>
+    public static int? Successor(int value) => value <= FirstRetired ? FirstRetired - value : null;
+
+    /// <summary>[S-6004] The style a stored token names, or <see cref="Unknown"/>; <paramref name="retired"/> says what a name that is no longer one became.</summary>
+    public static T Read<T>(ref Utf8JsonReader reader, IReadOnlyDictionary<string, T>? retired)
+        where T : struct, Enum
+    {
+        if (reader.TokenType != JsonTokenType.String)
+        {
+            reader.Skip();
+            return WidgetStyles.FromInt<T>(Unknown);
+        }
+
+        // Names only: Enum.TryParse would also take "7", which is not a name this build wrote.
+        if (reader.GetString() is not { Length: > 0 } wire || !char.IsAsciiLetter(wire[0]))
+        {
+            return WidgetStyles.FromInt<T>(Unknown);
+        }
+
+        if (Enum.TryParse<T>(wire, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed))
+        {
+            return parsed;
+        }
+
+        return WidgetStyles.FromInt<T>(retired is not null && retired.TryGetValue(wire, out var successor) ? Retired(WidgetStyles.ToInt(successor)) : Unknown);
+    }
+}
+
+/// <summary>
+/// [S-21330] The styles a kind had and has no longer, each with the one that took its place: a closed set, read in one place
+/// (<see cref="StyleJsonConverter{T, TRetired}"/>), so a widget saved in a style that went loads in its successor and not in the
+/// kind's first.
+/// </summary>
+/// <typeparam name="T">The kind's style enum.</typeparam>
+public interface IRetiredStyles<T>
+    where T : struct, Enum
+{
+    /// <summary>The wire names (<c>"mosaic"</c>) that are no longer styles, and what each became. Compared without case.</summary>
+    static abstract IReadOnlyDictionary<string, T> Retired { get; }
 }
 
 /// <summary>
@@ -210,24 +264,27 @@ public sealed class StyleJsonConverter<T> : JsonConverter<T>
     where T : struct, Enum
 {
     public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        => StyleJson.Read<T>(ref reader, retired: null);
+
+    public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
     {
-        if (reader.TokenType == JsonTokenType.String)
-        {
-            var wire = reader.GetString();
-
-            // Names only: Enum.TryParse would also take "7", which is not a name this build wrote.
-            if (wire is { Length: > 0 } && char.IsAsciiLetter(wire[0])
-                && Enum.TryParse<T>(wire, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed))
-            {
-                return parsed;
-            }
-
-            return WidgetStyles.FromInt<T>(StyleJson.Unknown);
-        }
-
-        reader.Skip();
-        return WidgetStyles.FromInt<T>(StyleJson.Unknown);
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteStringValue(WidgetStyles.WireName(value));
     }
+}
+
+/// <summary>
+/// [S-21330] <see cref="StyleJsonConverter{T}"/> for a kind that dropped styles: a retired name reads as a value that is no
+/// style's, for the repair ([S-6004]) to put its successor in and log it once. Written as its name like any other.
+/// </summary>
+/// <typeparam name="T">The kind's style enum.</typeparam>
+/// <typeparam name="TRetired">What its dropped styles became.</typeparam>
+public sealed class StyleJsonConverter<T, TRetired> : JsonConverter<T>
+    where T : struct, Enum
+    where TRetired : IRetiredStyles<T>
+{
+    public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        => StyleJson.Read(ref reader, TRetired.Retired);
 
     public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
     {
