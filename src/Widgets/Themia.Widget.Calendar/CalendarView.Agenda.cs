@@ -151,11 +151,8 @@ internal sealed partial class CalendarView
         var found = CalendarFind.Of(Head.Query, Events, Birthdays, first, last, Today, TimeZoneInfo.Local);
         if (found.Count == 0)
         {
-            HideAgenda();
             _foundPages = 1;
-            var none = new MessageView { Margin = default };
-            none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, Str.Kit_HeadNoMatch.Text());
-            _content.Children.Add(none);
+            ShowNothing(Str.Kit_HeadNoMatch.Text());
             return;
         }
 
@@ -208,6 +205,16 @@ internal sealed partial class CalendarView
         {
             Open(ev);
         }
+    }
+
+    /// <summary>[S-18670] A list with nothing to show: the quiet message saying <paramref name="sentence"/> in its rows' place, under the head.</summary>
+    private MessageView ShowNothing(string sentence)
+    {
+        HideAgenda();
+        var none = new MessageView { Margin = default };
+        none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, sentence);
+        _content.Children.Add(none);
+        return none;
     }
 
     /// <summary>Take the agenda's rows down (another style, or a state with no list).</summary>

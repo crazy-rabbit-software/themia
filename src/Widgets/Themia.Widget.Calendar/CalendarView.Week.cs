@@ -11,7 +11,6 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
-using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Calendar;
@@ -230,13 +229,8 @@ internal sealed partial class CalendarView
         var items = byDay[chosen.DayNumber - start.DayNumber];
         if (items.Count == 0)
         {
-            HideAgenda();
-
             // [S-2285] [S-18670] A day with nothing says so in the quiet message in its rows' place.
-            var none = new MessageView { Margin = default };
-            SetRow(none, 1);
-            none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, (chosen == today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text());
-            _content.Children.Add(none);
+            SetRow(ShowNothing((chosen == today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text()), 1);
             return;
         }
 
@@ -285,11 +279,8 @@ internal sealed partial class CalendarView
 
         if (items.Count == 0)
         {
-            HideAgenda();
             // [S-14260] [S-18670] The quiet message in the list's place, under the head.
-            var none = new MessageView { Margin = default };
-            none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, (day == Today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text());
-            _content.Children.Add(none);
+            ShowNothing((day == Today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text());
             return;
         }
 
