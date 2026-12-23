@@ -303,8 +303,6 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
 
         _built = style;
 
-        // [S-20520] A row is as tall as it is, at the card's top: the item is its box, never the room under it in a taller card.
-        _item.VerticalAlignment = style is MetricStyle.Row or MetricStyle.ThinRow ? VerticalAlignment.Top : VerticalAlignment.Stretch;
         if (MetricRules.GraphAt(style) is { } at)
         {
             _face = null;

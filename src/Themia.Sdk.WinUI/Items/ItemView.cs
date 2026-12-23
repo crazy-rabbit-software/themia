@@ -259,6 +259,11 @@ public sealed partial class ItemView : Grid, IRuledRow
     {
         var room = double.IsFinite(width) ? Math.Max(0, width) : 0;
         _right = 0;
+        if (_fit is { } fit)
+        {
+            return RowRoom(room, fit);
+        }
+
         if (_style == ItemStyle.Table && _columns is { } columns)
         {
             Pad();
@@ -641,7 +646,7 @@ public sealed partial class ItemView : Grid, IRuledRow
 
         _note.Text = note;
         _note.Visibility = Shown(!rowFace && (note.Length > 0 || (_vertical && draw.Shape.Note)));
-        if (_lineRow)
+        if (_lineRow && _fit is null)
         {
             // [S-18650] The line's room held where the draw asks: its parts are centred in it (each part's own alignment).
             RowDefinitions[0].MinHeight = draw.HoldsLine ? ItemLayout.ListLine(draw.Shape) : 0;
@@ -723,6 +728,9 @@ public sealed partial class ItemView : Grid, IRuledRow
 
         // [S-20495] The divider starts at the text, which a lead that came or went, or other columns, moved.
         Rule();
+
+        // [S-20604] A single item's row takes its form from these parts in the next measure.
+        Drawn(draw);
     }
 
     /// <summary>[S-16948] [S-17740] The end slot: a reading (the value block's line in every arrangement), a text, or the action's button.</summary>
@@ -1046,8 +1054,38 @@ internal sealed partial class ItemLinePanel : Panel
 
     private double _subtitle;
 
+    /// <summary>[S-20604] The subtitle under the title, in a single item's stacked form; false: after it on the line.</summary>
+    public bool Stacked
+    {
+        get => _stacked;
+        set
+        {
+            if (value != _stacked)
+            {
+                _stacked = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private bool _stacked;
+
     protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
     {
+        if (_stacked)
+        {
+            var widest = 0.0;
+            var tall = 0.0;
+            foreach (var child in Children)
+            {
+                child.Measure(availableSize);
+                widest = Math.Max(widest, child.DesiredSize.Width);
+                tall += child.DesiredSize.Height;
+            }
+
+            return new Windows.Foundation.Size(widest, tall);
+        }
+
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : double.PositiveInfinity;
         var height = 0.0;
         var used = 0.0;
@@ -1082,6 +1120,18 @@ internal sealed partial class ItemLinePanel : Panel
     {
         if (Children.Count == 0)
         {
+            return finalSize;
+        }
+
+        if (_stacked)
+        {
+            var top = 0.0;
+            foreach (var child in Children)
+            {
+                child.Arrange(new Windows.Foundation.Rect(0, top, finalSize.Width, child.DesiredSize.Height));
+                top += child.DesiredSize.Height;
+            }
+
             return finalSize;
         }
 

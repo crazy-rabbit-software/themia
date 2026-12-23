@@ -83,6 +83,12 @@ public sealed partial class ItemView
                 // After every layout pass (the item's parts change after its first one): set only when it changes, so it settles.
                 LayoutUpdated += (_, _) =>
                 {
+                    if (_fit is { Across: false })
+                    {
+                        // [S-20604] Under the other parts: nothing stands before them.
+                        return;
+                    }
+
                     // The slot its card gives it: arranged narrower than it asks, its own width stays what it asked.
                     var width = Math.Min(ActualWidth, Microsoft.UI.Xaml.Controls.Primitives.LayoutInformation.GetLayoutSlot(this).Width - Margin.Left - Margin.Right);
                     var gap = BaseStyles.BeforeControls(NameRoom(width, controls));
