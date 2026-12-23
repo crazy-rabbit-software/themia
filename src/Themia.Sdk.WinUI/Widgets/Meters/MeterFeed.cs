@@ -325,7 +325,6 @@ public sealed class MeterFeed : IMeterFeed
                 {
                     Figure = Source.Figure(Source.SpanValue(_pointed, i)),
                     Contexts = [Str.Readings_At.Format(("what", d.Name), ("time", caption)), caption, d.Name],
-                    Moved = string.Empty,
                 })],
             };
         }

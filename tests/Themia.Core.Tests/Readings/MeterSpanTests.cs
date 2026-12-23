@@ -76,7 +76,7 @@ public sealed class MeterSpanTests
     {
         var span = Track([.. Enumerable.Repeat(9.0, 100), .. Enumerable.Repeat(0.0, 180)]).Read();
         Assert.Equal(TimeSpan.FromMinutes(3), span.Quiet);
-        Assert.Equal("Quiet for 3 min", MeterWords.Quiet(Locale.En, span)[0].Text);
+        Assert.Equal("Quiet for 3m", MeterWords.Quiet(Locale.En, span)[0].Text);
         Assert.Empty(MeterWords.Quiet(Locale.En, Track([1, 2]).Read()));
         Assert.False(MeterSpan.Empty.HasReadings);
         Assert.False(Track([double.NaN, double.NaN]).Read().HasReadings);
@@ -129,24 +129,40 @@ public sealed class MeterSpanTests
         Assert.Equal(new MeterWord("13", " MB/s", " M", "13"), MeterWords.RateFigure(Locale.En, 13 * Mega));
     }
 
+    [Theory]
+    [InlineData(Locale.En)]
+    [InlineData(Locale.De)]
+    public void S20956_a_length_and_a_clock_time_are_the_apps_own(Locale locale)
+    {
+        var filling = Track(Enumerable.Repeat(0.3, 720)).Read();
+        Assert.Contains(Formatting.Duration(locale, TimeSpan.FromMinutes(12)), MeterWords.Legend(locale, filling), StringComparison.Ordinal);
+        Assert.Contains(Formatting.Duration(locale, TimeSpan.FromMinutes(12)), MeterWords.During(locale, filling, "x")[0].Text, StringComparison.Ordinal);
+        var quiet = Track([9, .. Enumerable.Repeat(0.0, 180)]).Read();
+        Assert.Contains(Formatting.Duration(locale, TimeSpan.FromMinutes(3)), MeterWords.Quiet(locale, quiet)[0].Text, StringComparison.Ordinal);
+        var now = new DateTimeOffset(2026, 12, 23, 16, 40, 0, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 12, 23)));
+        var peaked = filling with { PeakPart = 60, PeakAgo = TimeSpan.FromMinutes(30) };
+        Assert.Contains(LocaleFormat.Time(locale, new TimeOnly(16, 10)), MeterWords.PeakAt(locale, peaked, now), StringComparison.Ordinal);
+        Assert.Contains(Formatting.BytesOf(locale, 3e9, 9e9).Whole, MeterWords.Of(locale, 3e9, 9e9), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void S20956_the_words_say_the_span_there_is()
     {
         var full = Track(Enumerable.Repeat(0.3, 3600)).Read();
         Assert.Equal("Last hour", MeterWords.Legend(Locale.En, full));
-        Assert.Equal(["Peak 74% in the last hour", "Peak 74% in 1 h", "Peak 74%"], MeterWords.During(Locale.En, full, MeterWords.Peak(Locale.En, "74%", "100%")).Select(w => w.Text));
+        Assert.Equal(["Peak 74% in the last hour", "Peak 74%"], MeterWords.During(Locale.En, full, MeterWords.Peak(Locale.En, "74%", "100%")).Select(w => w.Text));
         Assert.Equal("Peak 100% in the last hour", MeterWords.During(Locale.En, full, MeterWords.Peak(Locale.En, "74%", "100%"))[0].Held);
 
         var filling = Track(Enumerable.Repeat(0.3, 720)).Read();
-        Assert.Equal("Last 12 min", MeterWords.Legend(Locale.En, filling));
-        Assert.Equal("Peak 61% in 12 min", MeterWords.During(Locale.En, filling, "Peak 61%")[1].Text);
-        Assert.Equal("Last 15 min", MeterWords.Legend(Locale.En, Track(Enumerable.Repeat(0.3, 3600), 900).Read()));
+        Assert.Equal("Last 12m", MeterWords.Legend(Locale.En, filling));
+        Assert.Equal("Peak 61% in the last 12m", MeterWords.During(Locale.En, filling, "Peak 61%")[0].Text);
+        Assert.Equal("Last 15m", MeterWords.Legend(Locale.En, Track(Enumerable.Repeat(0.3, 3600), 900).Read()));
 
         var now = new DateTimeOffset(2026, 12, 23, 10, 40, 0, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 12, 23)));
         var peaked = full with { PeakPart = 60, PeakAgo = TimeSpan.FromMinutes(30) };
         Assert.Equal($"Peak 74% at {LocaleFormat.Time(Locale.En, new TimeOnly(10, 10))}", MeterWords.LegendEnds(Locale.En, peaked, "Peak 74%", now)[0].Text);
         Assert.Equal("Peak 74% now", MeterWords.LegendEnds(Locale.En, full with { PeakPart = 119 }, "Peak 74%", now)[0].Text);
-        Assert.Equal(["Down, peak 8.9 MB/s in the last hour", "Down, peak 8.9 MB/s in 1 h", "Down, peak 8.9 MB/s", "Down"], MeterWords.Direction(Locale.En, full, "Down", "8.9 MB/s", MeterWords.RateHeld(Locale.En)).Select(w => w.Text));
+        Assert.Equal(["Down, peak 8.9 MB/s in the last hour", "Down, peak 8.9 MB/s", "Down"], MeterWords.Direction(Locale.En, full, "Down", "8.9 MB/s", MeterWords.RateHeld(Locale.En)).Select(w => w.Text));
     }
 
     [Fact]
@@ -183,7 +199,7 @@ public sealed class MeterSpanTests
     {
         const double gb = 1L << 30;
         Assert.Equal("21 of 37 GB", MeterWords.Of(Locale.En, 21 * gb, 37 * gb));
-        Assert.Equal("512 MB of 8.0 GB", MeterWords.Of(Locale.En, gb / 2, 8 * gb));
+        Assert.Equal("0.5 of 8 GB", MeterWords.Of(Locale.En, gb / 2, 8 * gb));
         Assert.Equal(new MeterWord("15", " GB free"), MeterWord.In("15 GB free", "15 GB"));
         Assert.Equal(new MeterWord("Free: 15 GB"), MeterWord.In("Free: 15 GB", "15 GB"));
     }

@@ -24,7 +24,8 @@ public abstract record MeterPart(GraphBox Box);
 
 /// <param name="Runs">Its stretches, on one baseline.</param>
 /// <param name="Cut">Whether it may end in an ellipsis: a program's, a drive's or a connection's name alone.</param>
-public sealed record MeterText(GraphBox Box, IReadOnlyList<MeterRun> Runs, bool Cut = false) : MeterPart(Box);
+/// <param name="AtEnd">Whether its end is what stands on a line: it is drawn against its box's end.</param>
+public sealed record MeterText(GraphBox Box, IReadOnlyList<MeterRun> Runs, bool Cut = false, bool AtEnd = false) : MeterPart(Box);
 
 /// <param name="Marked">Whether the peak's mark stands on it: it has a legend.</param>
 public sealed record MeterGraph(GraphBox Box, MeterPlot Plot, bool Marked) : MeterPart(Box);
