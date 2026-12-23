@@ -6625,6 +6625,42 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   them once three fit, a table from its heading and one row, in the place of the strip it says again where it has the room; from 560 wide
   in a column of their own.
 
+### What the calendar and meeting cards share (SCHEDULE)
+
+What every widget about the user's time says and draws alike (WR-170, WR-171). Owning files: `Themia.Sdk/Schedule/` (the rules, pure) and
+`Themia.Sdk.WinUI/Schedule/` (their drawing); tests `ScheduleTests`, `EventRowTests`.
+
+- **[S-21860]** **Booked time** (`BusyTime.Booked`): the timed events of a day (or of any stretch), cut to it, an overlap counted once. Every
+  timed event is busy, no provider's free/busy being read; a declined one is not, an all-day one is no booked time. By calendar
+  (`BookedBySource`) the overlap goes to the event that began first, so the parts add up to the whole.
+- **[S-21861]** **Free time**: the gaps between a day's events of 30 min or more (`Gaps`), of today only those still to come; `FreeUntil` is the
+  next start while nothing runs; `DoneAt` the end of the day's last event.
+- **[S-21862]** **What is left** (`BusyTime.Left`): the events not over with the time still booked ("4 left · 2 h 45"), of a running one what is
+  left of it; `First` a day's first event.
+- **[S-21863]** **An overlap is said once** (`Overlaps`), by the event that starts later, naming the one that runs; events that touch do not
+  overlap.
+- **[S-21864]** **One form of words** (`ScheduleWords`): times by the region's clock (`LocaleFormat`), "45 min", "1 h", "1 h 30", "in 18 min" by the
+  clock's minutes, "now", "ended", another day "tomorrow", "in 3 days", from 28 days "in 6 weeks"; a birthday "Mia Chen turns 32", without a year
+  "Jonas Weber's birthday".
+- **[S-21865]** **A day's hours** (`DaySpan.Of`): 08 to 20 (no working day is known to the app), widened to whole hours round the earliest and
+  latest event of all the days one card shows, so no event is held at an edge.
+- **[S-21866]** **The day track** (`DayTrack`, `DayTrackView`): a rail 4 high; events 8 high at their true place and length, at least 2 wide, 1 free
+  before the next, ended ones at 0.45; an all-day entry colours the rail (0.3, past 0.2); now a mark 2 wide standing 3 over and under, only on
+  today and inside the hours.
+- **[S-21867]** **Its hours**: the two ends and up to two whole hours between at their own places; one with no room is left out.
+- **[S-21870]** **An event is said one way** (`EventRow`): start, end, length, name, place (shorter by whole parts from its end), organiser, else
+  "Home calendar"; the next event (`NextMeetingRules.Pick`) strong with "in 18 min", a running one "Now, 25 min left"; a declined one struck and
+  quiet, never next.
+- **[S-21871]** **Lines of a list of events** (`EventRows.Lines`): a day's heading ("Tomorrow", its date, "3 events · 1 h 15"), its events by start,
+  today's free time between them as quiet lines that are no items, then its entries of whole days and birthdays; an event over several days
+  stands once, on the first of its days shown; a day with nothing has no heading.
+- **[S-21872]** **Where a row's facts stand** (`EventRowLayout`, `EventRowView`): 12, the time column, the calendar's colour 2 wide, the text, 12. 30
+  high one line, 40 also the end and where, 60 also the length and who. The state never changes the height. From 260 wide Join in a row of 60,
+  from 360 in every row with the length at the right; from 600 the place in a column of its own; under 260 a row of 60 folds a long name;
+  under 180 the time stands over the name.
+- **[S-21873]** **The time column** is one width in every row: 40, on the 12-hour clock 60, more only where the language's times need it.
+- **[S-21874]** **Join** is 24 high and plain; it takes the accent from 5 minutes before the start until the end.
+
 ## Responsive layout (shared foundation)
 
 *Retired by [S-11800] (2026-11-12): content decides a widget's size ([S-2438]..[S-2449]); no size decides
