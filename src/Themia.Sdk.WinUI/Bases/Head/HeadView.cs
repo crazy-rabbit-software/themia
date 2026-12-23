@@ -140,8 +140,44 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>The title: the kind's own words (a fence's name, a folder's, a list's).</summary>
     public string Title
     {
-        get => _title.Text;
-        set => _title.Text = value ?? string.Empty;
+        get => _name;
+        set
+        {
+            _name = value ?? string.Empty;
+            Write();
+        }
+    }
+
+    private string _name = string.Empty;
+
+    /// <summary>[S-21515] What stands after the title in the same line, regular and secondary ("2 of 4", "paused"): a state or a place, no part of the name; empty: none.</summary>
+    public string Aside
+    {
+        get => _aside;
+        set
+        {
+            if (_aside != (value ?? string.Empty))
+            {
+                _aside = value ?? string.Empty;
+                Write();
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private string _aside = string.Empty;
+
+    private void Write()
+    {
+        if (_aside.Length == 0)
+        {
+            _title.Text = _name;
+            return;
+        }
+
+        _title.Inlines.Clear();
+        _title.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = _name });
+        _title.Inlines.Add(Family.Run(FamilyType.Body, ColourRole.TextSecondary, " " + _aside));
     }
 
     /// <summary>The title's words: what the search and a rename stand in for.</summary>
@@ -343,6 +379,24 @@ public sealed partial class HeadView : Grid, IStatusRoom
                 _overview.Children.Add(Family.Glyph(glyph, HeadOverview.Icon, ColourRole.TextSecondary));
                 _overview.Children.Add(text);
                 ToolTipService.SetToolTip(_overview, tip);
+            }
+        };
+        DrawOverview();
+    }
+
+    /// <summary>[S-20948] The overview as a reading's figure (<paramref name="words"/>: "31%") in its state's colour, no glyph: a title that names it stands before it.</summary>
+    public void Overview(string words, ColourRole role)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        Told = null;
+        (_iconOf, _marked) = (null, string.Empty);
+        _draw = () =>
+        {
+            if (Fresh($"words\n{words}\n{role}", icons: false) && words.Length > 0)
+            {
+                var text = Family.Text(FamilyType.BodyStrong, role, words);
+                text.VerticalAlignment = VerticalAlignment.Center;
+                _overview.Children.Add(text);
             }
         };
         DrawOverview();

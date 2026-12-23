@@ -6597,6 +6597,34 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
 - **[S-21006]** **Two marks, two meanings**: a slider with a thumb is dragged (`LevelSlider`), a bar without one is only read (`ChartBar`). A
   reading never moves a held thumb. The square button of a line is 22 (`CardParts.Square`).
 
+### The frame of the alarm and the timers (TIME)
+
+What the alarm, the countdown, the stopwatch, the pomodoro and the focus session share (WR-171: rules in place of a base). Owning files:
+`Themia.Sdk/Timers/` (the rules, pure) and `Themia.Sdk.WinUI/Timers/` (their drawing), on the controls' shared parts; tests `TimeFrameTests`.
+
+- **[S-21510]** **One frame, laid out by the box alone** (`TimeFrameLayout`): under 40 wide the least word or glyph, under 30 high a line,
+  under 100 wide two centred lines, under 50 high one row, under 90 a row of two lines, else a tile; from 200 by 130 a panel under the
+  lists' title bar. A kind hands it words, figures and buttons (`TimeShown`) and places nothing itself. In a panel the figure stands at the
+  top left, two facts beside it (24 clear, at most 240 wide, at the end) or, in a card under 260 or where they do not fit, under it. What
+  does not fit whole is left out, the longest wording first; only a name may end in an ellipsis. What is left over stays empty at the foot.
+- **[S-21511]** **The figure is one translated sentence** (`TimeFigure`): what holds a digit is the figure, the words round it its unit,
+  smaller and secondary, a narrow space after the digits. A card with nothing to count says one sentence whole instead
+  (`TimeShown.Says`), its buttons beside it in a row and under it in a higher card.
+- **[S-21512]** **One table of steps** (`TimeSteps`): 14 in a thin row, 20 in a row, 28 in a tile, 40 in a panel, 68 from 400 by 300 or from
+  800 wide; picked from the widest text the figure can have, the next smaller where that does not fit. A larger panel never draws the
+  figure smaller and never loses its facts or its strip to a larger one.
+- **[S-21513]** **Its buttons** (`TimeAction`): in the title bar at the bar's size; in a row at the end from 260 wide, in a tile on the first
+  line (one under 160 wide), 22 square, with the bar hidden at the end of the figure's line. A switch keeps its one size. What must be
+  answered (`Answers`) takes the strip's place in a panel, the end of a row, the foot of a tile, as words.
+- **[S-21514]** **The strip shows the whole span** (`TimeStrip`): segments 4 high, 4 apart, past ones the accent at 45 %, the present one the
+  accent, what is to come the track, what is set but off grey; its labels take the longest wording that stays 6 apart, else those in the
+  way go and never the last. A sentence may stand in its place. In rows, tiles and a panel with no room for it the span is the running
+  line at the foot ([S-21002]).
+- **[S-21515]** **A title bar's aside** (`HeadView.Aside`): regular secondary words after the title ("2 of 4", "paused"), no part of the name.
+- **[S-21516]** **Rows under the strip** are facts ([S-21003]) or the kind's own table: whole ones, facts never a single one and with a caption over
+  them once three fit, a table from its heading and one row, in the place of the strip it says again where it has the room; from 560 wide
+  in a column of their own.
+
 ## Responsive layout (shared foundation)
 
 *Retired by [S-11800] (2026-11-12): content decides a widget's size ([S-2438]..[S-2449]); no size decides
