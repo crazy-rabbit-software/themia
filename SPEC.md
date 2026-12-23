@@ -6665,7 +6665,7 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
 - **[S-21863]** **An overlap is said once** (`Overlaps`), by the event that starts later, naming the one that runs; events that touch do not
   overlap.
 - **[S-21864]** **One form of words** (`ScheduleWords`): times by the region's clock (`LocaleFormat`), "45m", "1h 30m" (`Formatting.Duration`), "in 18m" by the
-  clock's minutes, "now", "ended", another day "tomorrow", "in 3 days", from 28 days "in 6 weeks"; a birthday "Mia Chen turns 32", without a year
+  clock's minutes, "now", "ended", a range "11:00–11:45 AM" (the half of the day once where both are in it), another day "Tomorrow", "in 3 days", from 28 days "in 6 weeks"; a birthday "Mia Chen turns 32", without a year
   "Jonas Weber's birthday".
 - **[S-21865]** **A day's hours** (`DaySpan.Of`): 08 to 20 (no working day is known to the app), widened to whole hours round the earliest and
   latest event of all the days one card shows, so no event is held at an edge.

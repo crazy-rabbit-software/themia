@@ -87,11 +87,11 @@ public sealed class EventRowTests
     }
 
     [Theory]
-    [InlineData("11:00", "11:45")]
-    [InlineData("11:00 AM", "11:45 AM")]
-    public void S21872_a_narrow_columns_time_is_never_cut(string start, string end)
+    [InlineData("11:00", "11:00–11:45")]
+    [InlineData("11:00 AM", "11:00–11:45 AM")]
+    public void S21872_a_narrow_columns_time_is_never_cut(string start, string range)
     {
-        var row = Row(2) with { Start = start, End = end };
+        var row = Row(2) with { Start = start, Range = range };
         var said = new List<string>();
         for (var width = 40.0; width < EventRowLayout.TimesFrom; width++)
         {
@@ -104,7 +104,7 @@ public sealed class EventRowTests
             said.Add(fit.Of(EventPart.Start)?.Text ?? string.Empty);
         }
 
-        Assert.Equal([string.Empty, start, $"{start}–{end}"], said.Distinct());
+        Assert.Equal([string.Empty, start, range], said.Distinct());
     }
 
     [Fact]

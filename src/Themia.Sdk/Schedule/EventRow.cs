@@ -35,6 +35,9 @@ public sealed record EventRow
 
     public string Length { get; init; } = string.Empty;
 
+    /// <summary>From when to when, "11:00–11:45 AM"; its start alone where it has no length.</summary>
+    public string Range { get; init; } = string.Empty;
+
     /// <summary>Where: the whole place, then shorter ones by whole parts from its end ("Room 4.12 · Microsoft Teams", "Room 4.12"). Empty: none.</summary>
     public IReadOnlyList<string> Places { get; init; } = [];
 
@@ -155,6 +158,7 @@ public static class EventRows
             Start = ScheduleWords.Clock(locale, item.Start, zone),
             End = item.End > item.Start ? ScheduleWords.Clock(locale, item.End, zone) : string.Empty,
             Length = item.End > item.Start ? ScheduleWords.Length(locale, item.End - item.Start) : string.Empty,
+            Range = ScheduleWords.Range(locale, item, zone),
             Soon = running ? ScheduleWords.NowLeft(locale, item, now) : isNext && soonToday ? ScheduleWords.When(locale, item, now, zone) : string.Empty,
             Clash = clash is null ? string.Empty : NameOf(locale, clash),
             ClashStart = clash is null ? string.Empty : ScheduleWords.Clock(locale, clash.Start, zone),

@@ -127,6 +127,19 @@ public sealed class ScheduleTests
     }
 
     [Fact]
+    public void S21864_a_range_names_the_half_of_the_day_once()
+    {
+        string Range(Locale locale, DateTimeOffset start, int minutes) => ScheduleWords.Range(locale, Timed("x", start, minutes), Zone);
+        Assert.Equal("11:00–11:45 AM", Range(Locale.En, At(11), 45));
+        Assert.Equal("11:30 AM–1:00 PM", Range(Locale.En, At(11, 30), 90));
+        Assert.Equal("1:00 PM–2:00 PM", Range(Locale.En, At(13), 25 * 60));
+        Assert.Equal("11:00 AM", Range(Locale.En, At(11), 0));
+        Assert.Equal("11:00–11:45", Range(Locale.De, At(11), 45));
+        Assert.Equal("오후 3:00–3:45", Range(Locale.Ko, At(15), 45));
+        Assert.Equal("오전 11:30–오후 1:00", Range(Locale.Ko, At(11, 30), 90));
+    }
+
+    [Fact]
     public void S21864_when_an_event_is()
     {
         string When(DateTimeOffset start, int minutes = 30, DateTimeOffset? now = null) => ScheduleWords.When(Locale.En, Timed("x", start, minutes), now ?? Now, Zone);
