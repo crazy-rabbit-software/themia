@@ -1,6 +1,7 @@
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -20,8 +21,9 @@ public sealed class FolderFormsTests
 
     [Theory]
     [InlineData(20, 20, FolderForm.Alone)]
-    [InlineData(600, 20, FolderForm.Alone)]
-    [InlineData(100, 30, FolderForm.Items)]
+    [InlineData(600, 20, FolderForm.Strip)]
+    [InlineData(200, 40, FolderForm.Strip)]
+    [InlineData(100, 30, FolderForm.Alone)]
     [InlineData(60, 60, FolderForm.Alone)]
     [InlineData(160, 60, FolderForm.Whole)]
     [InlineData(110, 100, FolderForm.Whole)]
@@ -30,21 +32,40 @@ public sealed class FolderFormsTests
     [InlineData(60, 160, FolderForm.Marks)]
     [InlineData(300, 270, FolderForm.Whole)]
     [InlineData(800, 800, FolderForm.Whole)]
-    public void S20842_a_list_gives_up_its_head_its_names_and_itself_in_order(double width, double height, FolderForm form)
+    public void S20842_a_list_gives_up_its_names_its_head_and_itself_in_order(double width, double height, FolderForm form)
         => Assert.Equal(form, Fit(new FolderConfig(), width, height));
 
     [Fact]
-    public void S20842_the_path_and_the_titles_go_before_the_head()
+    public void S20842_the_titles_go_before_the_path_and_the_path_before_the_files()
     {
         var config = new FolderConfig { Style = FolderStyle.Details, HiddenParts = [] };
-        Assert.Equal(FolderForm.Whole, Fit(config, 400, 120));
-        Assert.Equal(FolderForm.Titled, Fit(config, 400, 110));
-        Assert.Equal(FolderForm.Items, Fit(config, 400, 50));
+        Assert.Equal(FolderForm.Whole, Fit(config, 400, 150));
+        Assert.Equal(FolderForm.Pathed, Fit(config, 400, 120));
+        Assert.Equal(FolderForm.Titled, Fit(config, 400, 80));
+        Assert.Equal(FolderForm.Strip, Fit(config, 400, 50));
 
-        var titled = Plan(config, 400, 110);
+        var titled = Plan(config, 400, 80);
         Assert.False(titled.Breadcrumb || titled.ColumnHeader);
         Assert.Equal(HeadPlace.Top, titled.Place);
         Assert.Equal(HeadPlace.Hidden, Plan(config, 400, 50).Place);
+    }
+
+    [Fact]
+    public void S20842_a_file_stands_without_the_lists_name_only_where_the_user_hid_the_title_bar()
+    {
+        Assert.Equal(FolderForm.Alone, Fit(new FolderConfig(), 100, 30));
+        var bare = new FolderConfig();
+        bare.Head.Place = HeadPlace.Hidden;
+        Assert.Equal(FolderForm.Items, Fit(bare, 160, 40));
+    }
+
+    [Fact]
+    public void S20842_a_grid_without_room_for_two_named_cells_shows_its_icons_under_the_title()
+    {
+        var config = new FolderConfig { Style = FolderStyle.Grid };
+        Assert.Equal(FolderForm.TitledMarks, Fit(config, 100, 90));
+        Assert.Equal(FolderForm.TitledMarks, Fit(config, 110, 100));
+        Assert.Equal(FolderForm.Whole, Fit(config, 240, 130));
     }
 
     [Theory]
@@ -61,7 +82,7 @@ public sealed class FolderFormsTests
                     var plan = Plan(config, width, height);
                     var area = new WidgetArea(width, height - FamilySpace.Inset);
                     var room = FolderLayout.ItemsHeight(area, plan.ColumnHeader, plan.Breadcrumb, rows: true, plan.Place);
-                    if (plan.Form == FolderForm.Alone)
+                    if (plan.Form is FolderForm.Alone or FolderForm.Strip)
                     {
                         continue;
                     }
@@ -77,20 +98,47 @@ public sealed class FolderFormsTests
         }
     }
 
+    /// <summary>
+    /// What a card shows, as numbers that may only grow: each part (the list's name, its path, its column titles, its columns, its
+    /// files' pictures and names), the whole files with a name, and, while no part changed, the files in all.
+    /// </summary>
+    private static (int[] Parts, int Named, int Files) Shown(FileListConfig config, double width, double height)
+    {
+        var plan = Plan(config, width, height);
+        var marks = FolderForms.IsMarks(plan.Form) || plan.Form == FolderForm.Strip;
+        var alone = plan.Form == FolderForm.Alone;
+        var area = new WidgetArea(width, height - FamilySpace.Inset);
+        var room = FolderLayout.ItemsHeight(area, plan.ColumnHeader, plan.Breadcrumb, rows: true, plan.Place);
+        var rows = (int)Math.Floor((room + 0.001) / (plan.Grid?.Height ?? FolderLayout.ItemPitch(config, Grid)));
+        var files = alone ? 0 : plan.Form == FolderForm.Strip ? MarkForms.Least - 1 : rows * (plan.Grid?.Columns ?? 1);
+        var name = plan.Form <= FolderForm.TitledMarks || plan.Form == FolderForm.Strip;
+        return ([name ? 1 : 0, plan.Breadcrumb ? 1 : 0, plan.ColumnHeader ? 1 : 0, plan.Columns.Count, plan.Modified && !marks && !alone ? 1 : 0, alone ? 0 : 1, marks || alone ? 0 : 1],
+            marks || alone ? 0 : files, files);
+    }
+
     [Theory]
     [MemberData(nameof(Styles))]
-    public void S20842_a_larger_card_never_says_less(FolderStyle style)
+    public void S20842_a_larger_card_never_shows_less(FolderStyle style)
     {
-        var config = new FolderConfig { Style = style, HiddenParts = [] };
-        for (var width = 20.0; width <= 800; width += 10)
+        foreach (var hidden in new List<FolderPart>[] { [], [FolderPart.Path] })
         {
-            for (var height = 20.0; height <= 400; height += 10)
+            var config = new FolderConfig { Style = style, HiddenParts = hidden };
+            for (var width = 20.0; width <= 800; width += 10)
             {
-                var here = Plan(config, width, height);
-                foreach (var larger in new[] { Plan(config, width + 10, height), Plan(config, width, height + 10) })
+                for (var height = 20.0; height <= 800; height += 10)
                 {
-                    Assert.True(larger.Form <= here.Form, $"{width}x{height}: {here.Form} then {larger.Form}");
-                    Assert.True(larger.Columns.Count >= here.Columns.Count || larger.Grid is not null, $"{width}x{height}");
+                    var here = Shown(config, width, height);
+                    foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10) })
+                    {
+                        var there = Shown(config, w, h);
+                        for (var part = 0; part < here.Parts.Length; part++)
+                        {
+                            Assert.True(there.Parts[part] >= here.Parts[part], $"{width}x{height} to {w}x{h}: part {part}, {Plan(config, width, height).Form} then {Plan(config, w, h).Form}");
+                        }
+
+                        Assert.True(there.Named >= here.Named, $"{width}x{height} to {w}x{h}: {here.Named} then {there.Named} names");
+                        Assert.True(there.Files >= here.Files || !there.Parts.SequenceEqual(here.Parts), $"{width}x{height} to {w}x{h}: {here.Files} then {there.Files} files");
+                    }
                 }
             }
         }
@@ -113,15 +161,26 @@ public sealed class FolderFormsTests
     }
 
     [Fact]
-    public void S20843_a_narrow_table_loses_the_date_the_size_and_the_type_and_the_name_stays()
+    public void S20843_a_narrow_table_loses_the_type_the_size_and_the_date_and_the_name_stays()
     {
         var config = new FolderConfig { Style = FolderStyle.Details };
         Assert.Equal([FolderColumn.Size, FolderColumn.Modified, FolderColumn.Type], Plan(config, 500, 200).Columns);
-        Assert.Equal([FolderColumn.Size, FolderColumn.Type], Plan(config, 400, 200).Columns);
-        Assert.Equal([FolderColumn.Type], Plan(config, 300, 200).Columns);
+        Assert.Equal([FolderColumn.Size, FolderColumn.Modified], Plan(config, 400, 200).Columns);
+        Assert.Equal([FolderColumn.Modified], Plan(config, 300, 200).Columns);
         Assert.Empty(Plan(config, 200, 200).Columns);
         Assert.Equal(FolderForm.Whole, Plan(config, 200, 200).Form);
         Assert.Equal(Enum.GetValues<FolderColumn>().Order(), FolderColumns.Leaves.Order());
+    }
+
+    [Fact]
+    public void S20843_a_wide_table_writes_its_types_out_and_no_other_column_grows()
+    {
+        FolderColumn[] columns = [FolderColumn.Size, FolderColumn.Type];
+        var own = columns.Select(FolderColumns.Width).ToArray();
+        Assert.Equal(own, FolderColumns.Widths(columns, 200));
+        var wide = FolderColumns.Widths(columns, 600);
+        Assert.Equal(own[0], wide[0]);
+        Assert.True(wide[1] > own[1]);
     }
 
     [Fact]

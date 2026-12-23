@@ -1,5 +1,6 @@
 using Themia.App.Services;
 using Themia.App.Services.Files;
+using Themia.App.Shell;
 using Themia.Core.Files;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -51,6 +52,12 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
         { MissingRoots: > 0 } found when _snapshot.Status == FolderListingStatus.Ok => (FolderStr.FileQuery_Missing.Plural(found.MissingRoots), FolderStr.FileQuery_Missing_Tip.Text()),
         _ => null,
     };
+
+    /// <inheritdoc />
+    public override string Glyph => Glyphs.Search;
+
+    /// <inheritdoc />
+    public override string Count(int total) => base.Count(total) + (_found is { Capped: true } ? "+" : string.Empty);
 
     public override (string Text, Action? Open)? More(int more)
         => _found is { Capped: true } ? (FolderStr.FileQuery_Capped.Text(), null)
