@@ -6076,6 +6076,14 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   stands before the value on the row's line, in the card's corner otherwise. Tests `RowFormsTests.S20604_`.
 - **[S-20606]** **One set of boxes to review a kind at** (`--sizes matrix`, `SizeFit.CheckedMatrix`): 21 boxes from 20 x 20 to
   800 x 800, strips, columns, squares and the kind's natural, on one labelled sheet that wraps. Test `RowFormsTests.S20606_`.
+- **[S-20840]** **Forms of parts that keep one size** (`OneSize`, for a folder, a fence, a note, a scratchpad): items, lines and tools
+  are never scaled, a larger card shows more of them. Such a form states the card it needs, insets included (`OneSize.Need`), and
+  `FormFit.Fit` picks among them as among any others ([S-20602]). A title bar needs 96 across (`OneSize.BarLeast`: the insets, the start
+  of its title, one button). Tests `FolderFormsTests`, `FenceFormsTests`, `NoteFormsTests`, `PadFormsTests`.
+- **[S-20841]** **A title bar that gives way to a small card's content stays while the card is rolled up into it and glides open again**
+  (`BarHold`): the glide passes every height between, whose forms are not the card's. Tests `BarHoldTests.S20841_`.
+- **[S-20846]** **The bottom fade reaches a third of a short list** (`ListFade.DepthIn`, 48 from a viewport of 144 up as before): the one
+  or two rows a small card shows are not dimmed as if they were off. Tests `MailDriveLayoutTests.S20846_`.
 - **[S-2438]** A kind states its size as a pure function of its config (`WidgetDescriptor.Sizing`, a `WidgetSizing`): `Natural`
   (`SizeDip`, a width and a height), what a new card gets, in DIPs of the card's box at widget scale 1 (`WidgetSizing.Of`). `Min`
   and `Max` are the shared ones ([S-20601]), a desktop icon's its natural. A size is fitted axis by axis (`WidgetSizing.Fit`);
