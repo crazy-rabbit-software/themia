@@ -6607,6 +6607,12 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
 - **[S-21006]** **Two marks, two meanings**: a slider with a thumb is dragged (`LevelSlider`), a bar without one is only read (`ChartBar`). A
   reading never moves a held thumb. It moves by a percent, or by the `Step` its card states (a track's 0.1).
   The square button of a line is 22 (`CardParts.Square`).
+- **[S-21007]** **A level's card** (`LevelCard`, Brightness and Volume): from its box alone, the level line (the name, its figure and its
+  context over the slider), the block in a card about as high as wide (the name, the figure large, the slider), a centred stack, one line, or the
+  figure alone; more levels and rows of facts ([S-21003]) stand under the first, whole or not at all, from 600 wide in the right half. A
+  card that contains another says all of it. No icon stands for the kind: its name does. Tests `BrightnessCardTests`, `VolumeCardTests`.
+- **[S-21008]** **It is drawn as planned** (`LevelCardView`, `CardTexts`): the view stands texts, sliders, bars and rows in the plan's boxes and
+  says what was moved, held or pressed; it reads nothing. A reading never moves a held thumb.
 
 ### The frame of the alarm and the timers (TIME)
 
