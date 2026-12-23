@@ -320,8 +320,11 @@ view), and the showcase views on the live desktop.
   today"): events alone, birthdays not counted, the ones already over counted. Only today's events that are loaded can be counted, so a calendar
   paged to days without today says nothing. Back and forward go with the body. It keeps its period and its drawing while rolled up.
   With the title bar hidden there are no arrows: the keys and the card menu's Today page it.
-- **[S-20231]** **Back and forward are the head's buttons**, before the search icon: a pair ([S-16232]), always there on a kind
-  with a period, on the agenda and among a search's finds only while there is more than one page. Today has no button (a
+- **[S-20231]** **Back and forward are the head's buttons**, before the search icon: a pair ([S-16232]), there in every
+  kind and among a search's finds at every size of the card (WR-18: how many pages there are follows the card's size, so an arrow that came
+  with a second page came and went with it). A period always steps both ways; on the agenda and among finds an arrow with no page
+  that way stays in its place, disabled ([S-20513]; `CalendarPaging`). Only a state's message (no account, a problem with nothing held) and the
+  first load have none. Tests `CalendarPagingTests.S20231_`. Today has no button (a
   head holds two at most, [S-6710]): it is the card menu's and the Home key's. On a narrow card the title is cut first, then
   the arrows go together; the state's glyph and the search icon always stay.
 - **[S-20232]** **The head's search** finds an event by its subject and its place, a birthday by its name (every word typed,

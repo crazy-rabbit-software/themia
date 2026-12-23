@@ -1275,6 +1275,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   (`LineRules`). Parts stand 4 apart, buttons side by side, a last button's glyph on the inset. A part
   with nothing to say now is not wanted and takes no room (`LineParts.Want`); a line with no label and
   no part wanted is collapsed.
+- **[S-20513]** **A tool with nothing to do now** (`ToolLine.SetEnabled`: the scratchpad's undo, the calendar head's arrows, [S-20231])
+  keeps its place, its glyph in the disabled role, and is inert: a tap does nothing and no fill shows under the pointer or pressed (WR-92).
 - **[S-16232]** **A pair of line buttons gives way together.** Back and forward on a line (the calendar's head, [S-20231])
   are a pair (`LinePart.Paired`, `LineParts.ButtonsPaired`): on a card too narrow for both, both give way, never one arrow
   alone that pages one way only (found at the calendar's least width, 2026-11-22). Unpaired buttons still give way the last

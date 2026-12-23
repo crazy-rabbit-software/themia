@@ -151,7 +151,7 @@ internal sealed partial class CalendarView
         var found = CalendarFind.Of(Head.Query, Events, Birthdays, first, last, Today, TimeZoneInfo.Local);
         if (found.Count == 0)
         {
-            _foundPages = 1;
+            (_foundPage, _foundPages) = (0, 1);
             ShowNothing(Str.Kit_HeadNoMatch.Text());
             return;
         }
