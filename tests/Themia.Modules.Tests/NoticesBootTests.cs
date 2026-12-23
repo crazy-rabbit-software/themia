@@ -290,6 +290,21 @@ public sealed class NoticesBootTests : IDisposable
         AssertInsideAndApart(widgets);
     }
 
+    /// <summary>[S-20903] The area the ready-made views state holds every box of them: their lowest and their rightmost included.</summary>
+    [Fact]
+    public void S20903_every_ready_made_view_stands_inside_the_visible_area_it_states()
+    {
+        foreach (var view in AppState.CreateDefault().Views)
+        {
+            Assert.Equal((256, 144), (view.Design.Grid.Cols, view.Design.Grid.Rows));
+            var area = Assert.NotNull(view.Design.KnownArea);
+            Assert.Equal((256, 139), (area.Cols, area.Rows));
+            var boxes = view.Design.Widgets.Select(w => Themia.Core.Geometry.GridBoxes.Cells(w.Rect, view.Design.Grid).Box).ToList();
+            Assert.InRange(boxes.Max(b => b.Bottom), 1, area.Rows);
+            Assert.InRange(boxes.Max(b => b.Right), 1, area.Cols);
+        }
+    }
+
     [Fact]
     public void S893_the_quick_settings_line_up_along_the_top_centre()
     {

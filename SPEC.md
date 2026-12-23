@@ -8207,7 +8207,7 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   grid it was made on (`Grid`, columns and rows of 10-DIP cells, [S-19621]) and how much of that grid was visible (`Area`: what lies past it was
   behind a taskbar). The file (schema 4) holds it as the view's `"arrangement": { grid: { columns, rows }, area?: { columns, rows },
   boxes: [{ id, column, row, columns, rows }] }`, `area` once it is known ([S-20901]). Only its own schema is read
-  ([S-1050]). A ready-made view is made on 256 x 144 cells (`Arrangement.DesignGrid`, [S-893]), a new empty view on the grid of the display it is
+  ([S-1050]). A ready-made view is made on 256 x 144 cells (`Arrangement.DesignGrid`, [S-893]), 139 of its rows visible ([S-20903]), a new empty view on the grid of the display it is
   made on, and an empty view takes the grid of the display its first widget is placed on. Tests `ArrangementFileTests.S20890_`, `ViewInvariantsTests.S20890_`.
 - **[S-20891]** **Shown on a screen of another size, the arrangement is scaled to it** (`ArrangementScale.Boxes`, `ArrangementScaling.Derive`): a
   cell stays 10 DIP and nothing is zoomed; a widget gets more or fewer cells. Each axis is scaled on its own, over the visible part of
@@ -8255,12 +8255,15 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   nothing: the least area seen while a display shows the view is kept ([S-19100]). What was scaled before a display's metrics settled ([S-854]) is
   scaled again on the real ones before anything is settled or written (until then the first change stored widgets moved off a taskbar
   the first metrics did not know). Tests `ScaledArrangementsTests.S20896_`, `.S20891_`.
-- **[S-20901]** **The one thing a show may store: the visible area of a view that does not know it.** A ready-made view and a file with no
-  `area` count their whole grid as visible until a settled display of their own grid shows them; that display's visible area is then
+- **[S-20901]** **The one thing a show may store: the visible area of a view that does not know it.** A view read from a file with no
+  `area` counts its whole grid as visible until a settled display of its own grid shows it; that display's visible area is then
   stored, once, and no box changes (`ScaledArrangements.Learn`). Where a widget would be out of reach behind the taskbar there (an icon not whole, any
   other without its visible minimum, [S-6608]) the area reaches as far as that widget, so the display shows it scaled in. A display of
   another grid teaches nothing, an undo forgets nothing. An edit that puts the design on another screen's grid takes that screen's area
   with it. Tests `ScaledArrangementsTests.S20901_`.
+- **[S-20903]** **A ready-made view states the visible area it was designed for** (`FirstRunDesktop.Area`): 256 x 139 cells, the design grid over a
+  taskbar of 48 DIPs. So Home's meters stand on the taskbar of every display, on a PC that never has a 2560 x 1440 one too, and it has nothing to
+  learn ([S-20901]). Every box of it is inside that area. Test `NoticesBootTests.S20903_`.
 - **[S-20902]** **An arrangement is worked out once a change of it or of the display's metrics, and quickly.** What a display shows is kept with what
   it came from (`ScaleSolution`: each widget's box, least size and hold, both screens): a setting changed, a card drawn again or a display pass that changes
   nothing scales nothing, and a change that moved no widget is written nowhere. The solver holds its lines as a graph with one set of places
@@ -13915,7 +13918,7 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
 - **[S-893]** First-run desktop (`AppState.CreateDefault`, also what a reset and a corrupt-state
   recovery show), the maker's own two views (user requirement), so switching views is discoverable:
   named Home and Work (translated, `shell.view.homeName`/`workName`); Home is active. Made on the 2560×1440 grid
-  (256 × 144 cells, [S-20890]) and scaled to each display as any view ([S-20891]). Home, clock first: Clock (digital,
+  (256 × 144 cells, [S-20890], 139 rows of it visible, [S-20903]) and scaled to each display as any view ([S-20891]). Home, clock first: Clock (digital,
   no seconds, no date) top right (2250, 0, 310×180); no shortcuts (Windows' own desktop icons are the
   desktop items, [S-5500]; the Shortcuts grid of six Windows places went with that widget, 2026-11-13); Weather now (its row item) top left (0, 0, 300×60); CPU,
   Memory, GPU and Network as graphs down the right edge (x 2250, y 920/1040/1160/1280, 310 wide,

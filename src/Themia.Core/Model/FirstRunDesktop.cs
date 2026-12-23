@@ -65,10 +65,16 @@ internal static class FirstRunDesktop
         new("notes", Grid(1310, 0, 510, 710)),
     ];
 
+    /// <summary>
+    /// [S-20903] The visible area the views are designed for: the design grid over a taskbar of 48 DIPs. Stated, so what stands
+    /// at the foot of it (Home's meters) stands on the taskbar of every display from the first show.
+    /// </summary>
+    internal static GridSpace Area { get; } = new(256, 139);
+
     /// <summary>A view named <paramref name="name"/> holding <paramref name="seeds"/>, every id new.</summary>
     internal static ViewState View(string name, IReadOnlyList<Seed> seeds)
     {
-        var view = ViewState.Create(name);
+        var view = ViewState.Create(name, Arrangement.DesignGrid, Area);
         foreach (var seed in seeds)
         {
             if (Build(seed) is { } widget)

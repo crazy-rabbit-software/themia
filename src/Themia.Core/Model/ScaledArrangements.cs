@@ -219,7 +219,7 @@ public sealed class ScaledArrangements
     }
 
     /// <summary>
-    /// [S-20901] A design that does not know how much of its grid was visible (a ready-made view, a converted one) learns it from
+    /// [S-20901] A design that does not know how much of its grid was visible (a converted one) learns it from
     /// the first settled display of its own grid that shows it, once: that fact is stored and no box changes. It is the
     /// display's visible area; where a widget would be out of reach behind the taskbar there (an icon not whole, any other
     /// without its visible minimum, [S-6608]), as far as that widget reaches, so the display shows it scaled in.

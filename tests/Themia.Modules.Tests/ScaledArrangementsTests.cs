@@ -588,7 +588,6 @@ public sealed class ScaledArrangementsTests
             foreach (var (w, h) in Sizes.Append((1024, 600)).Append((640, 480)))
             {
                 var world = new World(made, Screen(w, h));
-                world.Change(_ => { }); // the area learnt on a display of its own grid ([S-20901])
                 var before = JsonSerializer.Serialize(world.State, StateJson.AppState);
                 var cells = Boxes(world.On(0));
                 said.AddRange(from a in cells from b in cells where string.CompareOrdinal(a.Key, b.Key) < 0 && a.Value.Overlaps(b.Value) select $"{made.Name} {w}x{h}: {made.Find(a.Key)!.Kind.Value} {a.Value} over {made.Find(b.Key)!.Kind.Value} {b.Value}");
@@ -728,7 +727,6 @@ public sealed class ScaledArrangementsTests
             {
                 var settled = Screen(w, h);
                 var world = new World(made, settled);
-                ScaledArrangements.Learn(world.State, world.Surfaces);
                 var before = JsonSerializer.Serialize(world.State, StateJson.AppState);
                 world.Surfaces = [world.Surfaces[0] with { Screen = new ScreenMetrics(w, h), Settled = false }];
                 _ = world.On(0); // ignore: made on the metrics before the first layout
