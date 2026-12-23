@@ -141,6 +141,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - In lists that update all the time, such as Network adapters, the entry under the pointer stays lit.
 - An empty Recent files list says "Nothing opened recently" and a File query without a match says "No file matches", instead of "This folder is empty."
 - Tasks over all accounts shows each task's list name in small type after its title.
+- Japanese mail in the older ISO-2022-JP encoding shows its text instead of signs such as "$B%[%C".
 
 ### Removed
 

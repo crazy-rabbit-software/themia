@@ -135,7 +135,9 @@ public static class MimeText
     }
 
     /// <summary>
-    /// Bytes to text by their charset. Valid UTF-8 is read as UTF-8 whatever the label says (it
+    /// Bytes to text by their charset. A seven-bit charset that is not ASCII (ISO-2022-JP and its kind,
+    /// <see cref="SevenBit"/>) comes first: its bytes are valid UTF-8 too, escape sequences and all (issue
+    /// #212). Otherwise valid UTF-8 is read as UTF-8 whatever the label says (it
     /// covers us-ascii and every correctly labelled UTF-8 body); a Latin-1-family label goes through
     /// the Windows-1252 table, because mail labelled ISO-8859-1 that uses 0x80–0x9F is cp1252 in
     /// practice; UTF-16 and the legacy code pages (KOI8-R, windows-1251, GBK, Big5, Shift_JIS, ...) are
@@ -157,6 +159,11 @@ public static class MimeText
             {
                 // ignore: an unknown UTF-16/32 variant label falls through to the generic paths.
             }
+        }
+
+        if (SevenBit(bytes, label) is { } switched)
+        {
+            return switched;
         }
 
         try
@@ -183,6 +190,35 @@ public static class MimeText
 
         return Encoding.UTF8.GetString(bytes);
     }
+
+    /// <summary>
+    /// Bytes in a charset that writes its letters in seven bits behind escape sequences (ISO-2022-JP,
+    /// ISO-2022-KR, HZ), or null when they are not. The label names it; with no label, or a plain ASCII
+    /// one, the Japanese escapes do, because some mailers put raw ISO-2022-JP in a header or leave the
+    /// charset off. A byte above 0x7F is in none of these charsets: such mail is mislabelled, and the
+    /// ordinary reading decides.
+    /// </summary>
+    private static string? SevenBit(byte[] bytes, string label)
+    {
+        var name = label switch
+        {
+            "iso-2022-jp" or "iso-2022-jp-1" or "iso-2022-jp-2" or "iso-2022-jp-3" or "iso-2022-jp-2004" or "csiso2022jp" => Iso2022Jp,
+            "iso-2022-kr" or "csiso2022kr" => "iso-2022-kr",
+            "hz-gb-2312" => "hz-gb-2312",
+            "" or "us-ascii" or "ascii" when HasJapaneseEscape(bytes) => Iso2022Jp,
+            _ => null,
+        };
+
+        return name is not null && bytes.AsSpan().IndexOfAnyExceptInRange((byte)0, (byte)0x7F) < 0
+            ? CodePagesEncodingProvider.Instance.GetEncoding(name)?.GetString(bytes)
+            : null;
+    }
+
+    private const string Iso2022Jp = "iso-2022-jp";
+
+    /// <summary>ISO-2022-JP's switch to its two-byte letters: ESC $ B, or ESC $ @ in the older JIS C 6226.</summary>
+    private static bool HasJapaneseEscape(ReadOnlySpan<byte> bytes)
+        => bytes.IndexOf("\u001B$B"u8) >= 0 || bytes.IndexOf("\u001B$@"u8) >= 0;
 
     private static bool IsLatin1Family(string label)
         => label.StartsWith("iso-8859-1", StringComparison.Ordinal)
@@ -212,10 +248,18 @@ public static class MimeText
         return new string(chars);
     }
 
-    /// <summary>Raw header bytes as text: UTF-8 when they are, else the cp1252 reading of legacy 8-bit.</summary>
+    /// <summary>
+    /// Raw header bytes as text: ISO-2022-JP when its escapes are in them, UTF-8 when they are that, else
+    /// the cp1252 reading of legacy 8-bit.
+    /// </summary>
     public static string HeaderText(byte[] bytes)
     {
         ArgumentNullException.ThrowIfNull(bytes);
+
+        if (SevenBit(bytes, string.Empty) is { } switched)
+        {
+            return switched;
+        }
 
         try
         {
