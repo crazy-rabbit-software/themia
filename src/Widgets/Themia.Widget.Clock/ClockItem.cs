@@ -56,7 +56,7 @@ public static class ClockItem
     /// (<see cref="Worst"/>) fits the band beside it at the tile's smallest value step (<see cref="TileLayout.Fits"/>). A 12-hour
     /// time with its meridiem does not ("10:42 AM" was cut to "10:42..."), so there the glyph gives way and the time takes the
     /// band's whole width: the time is the widget, the glyph only says what it is, which its title says too. The item keeps its
-    /// lead either way: [S-20700] the tile's other shapes have the room for it, and the least card has room for it alone.
+    /// lead either way: [S-20700] the tile's other shapes have the room for it.
     /// </summary>
     public static bool Lead(ClockConfig config, ItemBase itemBase, Locale locale, bool use24Hour)
         => itemBase != ItemBase.Tile || TileLayout.Fits(Worst(config, locale, use24Hour), lead: true);

@@ -13238,7 +13238,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 - **[S-15756]** **A power button's failure render is one its action can have**: sleep and hibernate a suspend refused, the
   session's ends (shut down, restart, sign out) the privilege denied by policy, the rest access denied; restart's had read
   "Windows refused to sleep".
-- **[S-15763]** *(Amended 2026-12-23 by [S-20705], [S-20706].)* **A tile is one plan scaled as one** (WR-7: "A reading and its caption stay together and scale up"): the
+- **[S-15763]** *(Amended 2026-12-23 by [S-20705], [S-20707].)* **A tile is one plan scaled as one** (WR-7: "A reading and its caption stay together and scale up"): the
   quick toggles and the power buttons plan the 28 glyph, the name on Body and the state line on Caption at every size
   (`TileRules.Face`), and the tile's fit scales that block as one; the glyph no longer climbs the Hero steps ahead of its
   words (a caption a fifth of its glyph at 520 × 600). The words stay while they are read at 9, judged on their own
@@ -17448,16 +17448,16 @@ item base's machinery above draws them; what each base is stands in one place, t
   scaled with its card down to its glyph alone (20 x 20, [S-12806]). It is the base of the quick toggles' and the power
   buttons' Tile and Round styles ([S-3916], [S-1919], [S-17152]); the icon base ([S-15000]..[S-15006]) is that face without
   words. No item: no row, subtitle or control; their thin row styles are the thin row item ([S-16706], [S-17403]).
-- **[S-20705]** **The button takes these forms** (WR-156, WR-157; `ButtonForms` over `FormFit`, [S-20602]; replaces
-  `TileRules.Face`): the glyph over the name, as at its natural 100 x 100, or beside it in a card wider than tall. A power button's
-  why line ([S-15764]) is the first to go, whole beside the glyph and on two lines under it; then the name; then the glyph stands
-  alone, as large as the card holds. The fill or the circle says on or off at every size, and the whole card is the button at every
-  size. Every button of one size has one plan, made on the family's widest name ([S-17153]); a name is cut before the block gets
-  smaller. A round button's glyph is half its circle, and in a small one as much more as keeps it at 12, at most three quarters. At
-  the least size the inset is 2 ([S-20603]; was 4), the glyph or circle 16. Tests `ButtonFormsTests.S20705_`.
-- **[S-20706]** **A tall button's glyph takes the height left**: where the words' width sets the scale, the glyph or circle grows
-  from 28 up to 72 at scale 1 into the height over 20 the block leaves. The natural card leaves none, so its face is unchanged.
-  Test `ButtonFormsTests.S20706_`.
+- **[S-20705]** **The button takes these forms** (WR-156, WR-157; `ButtonForms` over `GrowingFit`, [S-20707]; replaces
+  `TileRules.Face`): the glyph alone; with its name, under it or beside it (beside it in a card at least 1.7 times as wide as tall,
+  where both ways hold it); and with a power button's why line ([S-15764]), whole on up to four lines under or beside the glyph, or
+  after the name on one line in a strip. The fill or the circle says on or off at every size, and the whole card is the button at
+  every size. Every button of one size has one plan, made on the family's widest name ([S-17153]): the name shows where that widest one is
+  whole at 9 or more, on two lines where a card (a column) holds none of the longest on one, so no name is cut but in the natural
+  card, which is unchanged (100 x 100, and 110 x 100). The name is 0.4 of the glyph under it and half of it beside it, smaller where its width asks for it. A round
+  button's glyph is half its circle, and in a small one as much more as keeps it at 12, at most three quarters. At
+  the least size the inset is 2 ([S-20603]; was 4), the glyph or circle 16. Tests `ButtonFormsTests.S20705_`, `.S20707_`.
+- **[S-20706]** *(Superseded the same day by [S-20707]: the glyph is the button's main size.)* A tall button's glyph took the height left.
 - **[S-18648]** **The thin row's button has its own size** (owner, 2026-12-10, WR-45, shown a thin row whose button filled its
   30 height: "in the thin row the button should have a different size."): the action at a thin row's end (a meeting's Join,
   a state's Retry) is 22 tall (`FamilyShape.SmallButton`), its words Caption, 8 either side, centred on the row's line with 4
@@ -17532,29 +17532,40 @@ item base's machinery above draws them; what each base is stands in one place, t
   the family's and the tile keeps its proportions. The type steps are the tile's own scaled (WR-51: one value step per kind;
   WR-56 holds). A list's tiles (the Grid) keep their fixed cells (WR-4, owner 2026-11-23); the row and thin row items are
   unchanged. Tests `ItemBasesTests.S18685_`.
-- **[S-20700]** **A single item's tile takes these forms** (WR-156, WR-157; `TileForms` over `FormFit`, [S-20602]; drawn by
+- **[S-20700]** **A single item's tile takes these forms** (WR-156, WR-157; `TileForms` over `GrowingFit`, [S-20707]; drawn by
   `ItemView.Tile.cs`'s `TilePanel`; every single metric's Tile style, the clock's, date's, timers', stock's, sound's and light's).
-  At its natural size and just over it, it is the tile a grid draws ([S-18646]), scaled as one. A larger card, or one far from
-  that shape, stands the same parts another way: **under each other**, centred, the value at 28 over the name (in text size where a tall card is too narrow for it); **beside each
-  other**, the lead, then the value over the name; or **on one line** in a strip. The one that draws the value largest
-  wins, so both axes are used. A smaller card gives up, in this order: the subtitle and the bar; the name (and the trend
-  arrow); the lead, where an item with a control keeps the control instead; the unit. A column too narrow for its value on one
-  line has the lead, the figure and the unit under each other, or the value over its control. Where no figure is legible the lead
-  stands alone. The value is measured at its kind's widest (WR-15), so a new reading does not change the
-  form but for [S-20703]. Tests
-  `TileFormsTests.S20700_`.
-- **[S-20701]** **What the tile cuts is whole in a larger card**: a value, name or subtitle the 110 x 100 tile cuts (a public
-  address, "Thu, Dec 24") ranks that shape under the others (`TileParts.Cut`), so it is whole as soon as one of them holds it at
-  eight tenths of its type size or more. The natural card itself is unchanged. Test `TileFormsTests.S20701_`.
-- **[S-20702]** **The status mark beside a form** (WR-54): in the tile's own shape its head band makes the room, as before. In the
-  others the mark keeps the card's corner while that is clear of the block; else the block is fitted in the width the mark leaves
-  and the mark stands before it; in a card where that would cost the value, the block keeps its room
-  and the mark is not drawn. Test
-  `TileFormsTests.S20702_`.
-- **[S-20703]** **A value now, where its kind's widest has no room**: in a card that would show the lead alone, or the figure
-  without its unit, because the widest value of the kind (a countdown's "888d 23h", a stopwatch's hours) is not legible there, the
-  value the item says now is measured instead and drawn, at most at its own size. A longer value later takes the figure's or the
-  lead's form again. Test `TileFormsTests.S20703_`.
+  The natural card (110 x 100) is the tile a grid draws ([S-18646]). Every other card draws one of a few sets of the item's parts, each
+  with all of the one before it: its shortest figure, a shorter value ([S-20708]), the whole value, its lead, its name (and the
+  trend arrow), its second line and bar; an item with a control has the control after the short value, its lead with its
+  name. They stand **under each other**, centred; **beside each other**, the lead, then the value over the name; with the lead
+  and the control on a line **over the value**; or **on one line** in a strip (a value of at most 14): the way that draws the value largest, and of ways that hold that size the
+  first under each other (beside each other in a card 1.7 times as wide as tall). Every size is stated as a share of the value's: the lead 8/7, the
+  name 0.6, the second line 0.45, a control 1.25, a bar 0.25 (the natural card's lead and texts at 14), a text at 9 or more. A name or second line too wide at its share is drawn
+  smaller, whole; a value or a name may take two lines where that draws it larger. A name joins a value of 11 or more. The bar runs from inset to inset. The value is measured at its
+  kind's widest (WR-15), so a new reading does not change the form. Tests `TileFormsTests.S20700_`.
+- **[S-20701]** **What the tile cuts is whole in every other card**, and a value the 110 x 100 tile itself would cut (a public address, a page
+  file's two sizes, "Thu, Dec 24", a value behind its trend arrow) is whole there too: that card takes a form instead of the tile's own
+  places (`TileParts.Cut`). Test `TileFormsTests.S20700_at_its_natural_size_`.
+- **[S-20702]** **The status mark beside a form** (WR-54): in the tile's own shape its head band makes the room, as before. A form's shape and sizes are the
+  same with it and without it: it stands at the card's top end corner, the parts moved aside for it where there is room beside them;
+  in a card with no such room it is not drawn and the value (or the lead where it stands alone) is in the secondary text colour (`ColourRole.TextSecondary`) while its data is
+  old (a fetch under way changes nothing). Test `TileFormsTests.S20702_`.
+- **[S-20704]** **On a Transparent card a form has no inset** ([S-20055]): it is laid in the card, not in the view, which the card makes larger by the padding
+  it takes back (its negative margins, read by `TilePanel`), so nothing stands past the card's edge. The natural card draws the tile's own places at the card's
+  width, as before. Tiles side by side (a price and its holding) keep their insets. Test `TileFormsTests.S20704_`.
+- **[S-20707]** **A larger card never says less** (`GrowingFit`; the tile's and the button's rule in place of `FormFit`'s richest legible form box by box, which lets a
+  part come back at the first box it fits and the value pay for it): as a card grows in either direction the main size (the value's,
+  a button's glyph) and the glyph never get smaller, the parts never get fewer and a text shown whole is never cut. By construction: a set of parts is
+  drawn from its **corners** on, the least cards over a few heights where it costs the main size at most its stated share, and in every card at least as wide and as tall as one of them;
+  and in a card without the set the main size is at most what it is in the first card over it that has it. The one exception is
+  the step into the natural card, which stays as it was. Tests `TileFormsTests.S20707_`, `ButtonFormsTests.S20707_` (every 10 from 20 to 800 along the width, the
+  height and five diagonals).
+- **[S-20708]** **A value's shorter statements** (`TileWords`), so a small card ends in a figure and not in a picture alone: a day and its month, then the day; the first unit of a
+  length of time ("3d", `ItemEnd.Span`: "1:02", then "1h"); the hours and minutes, then the hour; an address' last two parts, then the last; what is used of a total with its unit, then without;
+  a price from a thousand up as "4.2k"; degrees with their sign ("9°"); of words the shortest ("NTFS"). A number that could be read two ways ("1.012") and a whole number of four digits are never shortened. On two lines a
+  value breaks at its own mark, which never begins a line but for "/". The least statement is measured as its kind's widest where the
+  least card holds that, else as it is now. Tests `TileFormsTests.S20708_`.
+- **[S-20709]** **Without a reading** ("--") the least cards show the item's lead, greyed as it is, instead of two dashes. Test `TileFormsTests.S20709_`.
 - **[S-19408]** *(Retired 2026-12-23, WR-156, by [S-20600]: a tile's card is any size.)* A single item's tile kept its 110:100 shape as it was resized. Its parts
   still scale together, centred in the card (`TileLayout.Centred`, [S-18685]).
 - **[S-18690]** **The controls part** (owner, 2026-12-11, WR-59 and WR-63: "you dont have to follow the perfect base design, you

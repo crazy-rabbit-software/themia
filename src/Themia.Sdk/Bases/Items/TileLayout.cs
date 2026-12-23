@@ -40,6 +40,15 @@ public static class TileLayout
     /// <summary>[S-18646] The tile on <paramref name="grid"/>: its natural in whole cells (110 × 100 on the default grid).</summary>
     public static (double Width, double Height) Size(ItemGrid grid) => (ItemSize.Optimal(Width, grid), ItemSize.Optimal(Natural, grid));
 
+    /// <summary>[S-18685] How much larger than its own box the tile is drawn in a natural card <paramref name="width"/> × <paramref name="height"/>, inside the family's inset (a Transparent one's view is that much larger).</summary>
+    public static double Scale(double width, double height)
+    {
+        var across = (width - (2 * FamilySpace.Inset)) / (Width - (2 * FamilySpace.Inset));
+        var down = (height - (2 * FamilySpace.Inset)) / (Natural - (2 * FamilySpace.Inset));
+        var scale = Math.Min(across, down);
+        return double.IsFinite(scale) && scale > 0 ? scale : 1;
+    }
+
     /// <summary>
     /// Where a tile drawn <paramref name="scale"/> times its size stands in <paramref name="width"/> ×
     /// <paramref name="height"/>: its own box (110 × 100, the inset kept) centred in the card (WR-90: "On stretched screens it

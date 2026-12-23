@@ -85,7 +85,7 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   On the tile the glyph gives way where the widest time does not fit the band beside it at the tile's smallest value step (a
   12-hour time with its meridiem: "10:42 AM" was cut to "10:42..."), so the time takes the band's whole width
   (`ClockItem.Lead`); a 24-hour tile keeps it. The item has its glyph either way: the tile's other shapes draw it beside or over
-  the time, and its least card draws it alone ([S-20700]). Tests `ClockItemTests.S6026_`.
+  the time, and its least card says the hour alone ([S-20708]). Tests `ClockItemTests.S6026_`.
 - **[S-6027]** **A base style's card is the base's own** (`ClockItem.Sizing` over `BaseStyles.Sizing`): a thin row 30 and a row
   60 tall, 220..520 wide and never narrower than its title, its widest subtitle (the furthest offset its mode writes) and its
   widest time, held whole (WR-10, WR-18); the tile 110 × 100 scaled as one. None of the clock's own sizing applies there.
