@@ -811,8 +811,24 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   spacing between the items or widgets are already good and well though out. this should not be thrown away."
   My reading, not his words: the theme, the fences' and the lists' look and the spacing between items and between widgets
   stay; what changes is what stands inside an item or a card (which facts, their order, their sizes, which icons), and
-  what a larger card shows. The direction is being worked out with him; until then no further polish of the present
-  forms.
+  what a larger card shows.
+  Then, the go-ahead: "go ahead and build this. do it with multiple agents, paralellize as much as possible. create
+  different approaches for the designs and then grade them on what you like or not like so that you can pick the ones
+  that are good. create multiple ideas and then pick the best ones for every widget. work on your own now"
+- **WR-171 Design rules in place of shared bases, the list widgets excepted.** 2026-12-23: "the idea with the base style
+  should be forgotten as well. (except for the list widget ones.) but it should be realized more by having design rules
+  that all of the widgets adhere too, not all have to have the same layout on all levels though."
+  Supersedes WR-101 and the 2026-12-16 move of every widget onto the bases, for every kind that is not a list.
+- **WR-172 The system readings get the lists' title bar.** 2026-12-23: "cpu gpu and these similar widgets can also get a
+  header again, the same as the list widgets and similar ones have"
+- **WR-173 A style exists only where it makes sense and differs enough.** 2026-12-23: "you can leave out types / styles
+  as you may. you dont have to implement all of them. they should just be there if they make sense and are different
+  enougth."
+- **WR-174 List items: more in them, equal side paddings, an icon never the part that grows most.** 2026-12-23: "most
+  of the list items i like. but for the contact ones for example there is just not enough information density in them.
+  also the paddings on the sides are not equal everywhere as well so it look off to some extent. here it is the items
+  themselves that maybe should get an overhaul. also the icons are just very large when you have large items, the icon
+  is basically the thing that scales the most, which i dont like."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
