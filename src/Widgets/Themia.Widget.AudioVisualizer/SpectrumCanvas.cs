@@ -39,7 +39,7 @@ internal sealed partial class SpectrumCanvas : Canvas
 
     // Dots: a pool of cells that only grows, and how many each column has lit.
     private readonly List<Rectangle> _cells = [];
-    private readonly int[] _lit = new int[Spectrum.Bands];
+    private readonly int[] _lit = new int[VisualizerLayout.MostBars];
 
     // Wave: one filled area and one line over it, sharing the same control points.
     private readonly Path? _area;
@@ -245,6 +245,12 @@ internal sealed partial class SpectrumCanvas : Canvas
                 continue;
             }
 
+            if (plan.Flat)
+            {
+                Open(plan, i, band, radius);
+                continue;
+            }
+
             var angle = VisualizerLayout.SpokeAngle(band, plan.Bars, left: i >= Spectrum.Bands);
             var radians = angle * Math.PI / 180;
             var baseX = plan.CenterX + (plan.Radius * Math.Sin(radians));
@@ -263,6 +269,23 @@ internal sealed partial class SpectrumCanvas : Canvas
             SetTop(bar, baseY - plan.Length);
             bar.Visibility = Visibility.Visible;
         }
+    }
+
+    /// <summary>[S-20888] A bar of the ring opened to a line: scaled about the middle line, turned where the line runs down the card.</summary>
+    private void Open(VisualizerPlan plan, int index, int band, double radius)
+    {
+        var bar = _bars[index];
+        var offset = VisualizerLayout.OpenedOffset(plan, band) * (index >= Spectrum.Bands ? -1 : 1);
+        bar.Width = plan.Thickness;
+        bar.Height = plan.Length;
+        bar.RadiusX = radius;
+        bar.RadiusY = radius;
+        bar.RenderTransformOrigin = new Point(0.5, 0.5);
+        bar.RenderTransform = plan.Upright ? new TransformGroup { Children = { _scales[index], new RotateTransform { Angle = 90 } } } : _scales[index];
+        _scales[index].ScaleX = 1;
+        SetLeft(bar, plan.CenterX + (plan.Upright ? 0 : offset) - (plan.Thickness / 2));
+        SetTop(bar, plan.CenterY + (plan.Upright ? offset : 0) - (plan.Length / 2));
+        bar.Visibility = Visibility.Visible;
     }
 
     private void ArrangeCells(VisualizerPlan plan)
