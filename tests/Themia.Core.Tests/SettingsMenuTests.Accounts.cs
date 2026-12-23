@@ -562,4 +562,40 @@ public sealed partial class SettingsMenuTests
         masked[0].Wipe!();
         Assert.False(fake.Menu.Imap.HasPassword);
     }
+
+    /// <summary>[S-20650] A service of a brand states its logo, a protocol none; every logo key is drawn from shapes on its square.</summary>
+    [Fact]
+    public void S20650_every_provider_of_a_brand_has_a_logo_that_is_drawn()
+    {
+        // A provider that signs in at a service of its own is a brand's; one with a password form is a protocol's.
+        foreach (var provider in ProviderCatalog.All)
+        {
+            Assert.True(provider.SignIn.Members.Count > 0 == provider.Logo is not null, provider.Id.Value);
+            Assert.True(provider.Logo is not { } logo || BrandLogos.Of(logo)?.Name == provider.Label.Text(), provider.Id.Value);
+        }
+
+        foreach (var picture in Enum.GetValues<MenuPicture>().Where(p => p is not (MenuPicture.ThemiaLogo or MenuPicture.Lometics)))
+        {
+            var logo = BrandLogos.Of(picture);
+            Assert.True(logo is { Box: > 0, Shapes.Count: > 0 }, picture.ToString());
+            Assert.All(logo!.Shapes, s => Assert.Matches("^#[0-9A-F]{6}$", s.Fill));
+            Assert.All(logo.Shapes, s => Assert.Matches("^M[0-9.]+ [0-9.]+.*z$", s.Path));
+        }
+    }
+
+    /// <summary>[S-20650] The logo stands on the account's card and on the card that adds one; a warning in its place while it needs signing in.</summary>
+    [Fact]
+    public void S20650_an_account_wears_its_services_logo_unless_it_needs_signing_in()
+    {
+        var accounts = new FakeAccounts();
+        accounts.List.Add(new AccountInfo("ms", HostProviders.Microsoft, "alex@contoso.example", "Alex", null, null, null));
+        accounts.List.Add(new AccountInfo("out", HostProviders.Microsoft, "sam@contoso.example", "Sam", null, null, "Signed out"));
+        accounts.List.Add(new AccountInfo("imap", HostProviders.Imap, "alex@fabrikam.example", "Alex", null, null, null));
+        var lines = SettingsMenu.Accounts(new FakeHost { Accounts = accounts }).Lines.OfType<SettingsSubmenu>().ToDictionary(l => l.Key);
+
+        Assert.Equal(MenuPicture.MicrosoftLogo, lines[SettingsMenu.AccountKey("ms")].Picture);
+        Assert.Equal((null, Themia.App.Shell.Glyphs.Warning), (lines[SettingsMenu.AccountKey("out")].Picture, lines[SettingsMenu.AccountKey("out")].Glyph));
+        Assert.Equal((null, Themia.App.Shell.Glyphs.Mail), (lines[SettingsMenu.AccountKey("imap")].Picture, lines[SettingsMenu.AccountKey("imap")].Glyph));
+        Assert.Equal(MenuPicture.MicrosoftLogo, lines[SettingsMenu.Keys.AddAccount + "/microsoft"].Picture);
+    }
 }

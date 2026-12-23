@@ -17,6 +17,9 @@ public interface IProviderModule
     /// <summary>What settings › Accounts and an account's subtitle call it.</summary>
     LocalText Label { get; }
 
+    /// <summary>[S-20650] Its brand's logo, shown wherever an account of it has an icon; null for one that is a protocol (a server's kind), whose glyph shows.</summary>
+    Core.Settings.MenuPicture? Logo => null;
+
     /// <summary>[S-502] What its accounts can feed a widget.</summary>
     FeatureSet Features { get; }
 

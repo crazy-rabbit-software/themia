@@ -1,6 +1,8 @@
+using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Themia.Core.Diagnostics;
@@ -14,7 +16,7 @@ namespace Themia.App.Shell;
 /// [S-3581] The pictures a menu line shows in its icon column instead of a glyph, drawn from the
 /// files beside <c>Themia.exe</c> at the column's size: Themia's mark (decoded logically, so a 16-DIP
 /// picture is 32 pixels at 200 % and sharp) and the studio's (its SVG rasterised for the display).
-/// Each is named for a screen reader.
+/// [S-20650] A service's logo is drawn from its shapes instead. Each is named for a screen reader.
 /// </summary>
 internal static class MenuPictures
 {
@@ -23,6 +25,11 @@ internal static class MenuPictures
     /// <summary>The picture for <paramref name="picture"/>, <see cref="Fluent.IconSize"/> square.</summary>
     public static UIElement Create(MenuPicture picture)
     {
+        if (BrandLogos.Of(picture) is { } logo)
+        {
+            return Draw(logo);
+        }
+
         var (file, name) = picture switch
         {
             MenuPicture.ThemiaLogo => ("themia-logo.png", Str.Shell_About_ThemiaLogo),
@@ -56,5 +63,16 @@ internal static class MenuPictures
         };
         AutomationProperties.SetName(image, name.Text());
         return image;
+    }
+
+    /// <summary>[S-20650] A logo's shapes scaled from its square to the icon column's; its fills are its own.</summary>
+    private static Viewbox Draw(BrandLogo logo)
+    {
+        var shapes = string.Concat(logo.Shapes.Select(s => $"<Path Fill=\"{s.Fill}\" Data=\"{s.Path}\"/>"));
+        var drawn = (Viewbox)XamlReader.Load(string.Create(CultureInfo.InvariantCulture,
+            $"<Viewbox xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><Canvas Width=\"{logo.Box}\" Height=\"{logo.Box}\">{shapes}</Canvas></Viewbox>"));
+        (drawn.Width, drawn.Height) = (Fluent.IconSize, Fluent.IconSize);
+        AutomationProperties.SetName(drawn, logo.Name);
+        return drawn;
     }
 }
