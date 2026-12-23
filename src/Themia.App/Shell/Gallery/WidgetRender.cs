@@ -37,14 +37,14 @@ internal static class WidgetRender
     private const string Scope = "widget-render";
 
     /// <summary>What follows <c>--render widget</c>.</summary>
-    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--trend none|arrow] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
+    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps|matrix] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--trend none|arrow] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "widget",
         Usage,
         """
-        one widget in a real card on a preview host [S-1917]: at its min, natural and max side by side, or at w h, or --sizes (range, steps: cell by cell round its natural)
+        one widget in a real card on a preview host [S-1917]: at its min, natural and max side by side, or at w h, or --sizes (range, steps: cell by cell round its natural, matrix: the review's set of boxes)
         --state: a preview state (a wrong one prints the kind's states; --render states <Kind>); --style: a styled kind's look [S-6006]
         --design border=dashed,radius=4,preset=Midnight,vibrancy=1,...: any look token by its key [S-2142]; --chart/--detail: a graph's chart look [S-6752]
         --trend/--span: a single metric drawing that trend (the arrow; its graph is a --style, graphBehind or graphBelow), its graph over that span [S-19400]; --config <json>: a config fragment over the kind's default [S-14962]
@@ -511,15 +511,31 @@ internal static class WidgetRender
         (page.Width, page.Height) = PageSize(tiers);
     }
 
-    /// <summary>Where each size's label stands (its card under it), left to right.</summary>
+    /// <summary>[S-20606] How wide the page may be before its next card starts a new row: a matrix's sheet wraps, any other page is one row.</summary>
+    private static double _wrap = double.PositiveInfinity;
+
+    private const double MatrixWidth = 1560;
+
+    /// <summary>The room a matrix's label keeps over a card narrower than it.</summary>
+    private const double LabelWidth = 110;
+
+    /// <summary>Where each size's label stands (its card under it), left to right, a matrix's in rows.</summary>
     private static List<(double Left, double Top)> Positions(List<CheckedSize> tiers)
     {
         var at = new List<(double, double)>();
-        var x = Gap;
+        var (x, y, tallest) = (Gap, Gap, 0.0);
         foreach (var tier in tiers)
         {
-            at.Add((x, Gap));
-            x += tier.Width + Gap;
+            // A label is wider than a tiny card: it keeps its own room.
+            var width = Math.Max(tier.Width, _wrap < double.PositiveInfinity ? LabelWidth : 0);
+            if (x > Gap && x + width + Gap > _wrap)
+            {
+                (x, y, tallest) = (Gap, y + LabelHeight + tallest + Gap, 0);
+            }
+
+            at.Add((x, y));
+            x += width + Gap;
+            tallest = Math.Max(tallest, tier.Height);
         }
 
         return at;
@@ -633,7 +649,11 @@ internal static class WidgetRender
     }
 
     internal static (double Width, double Height) PageSize(List<CheckedSize> tiers)
-        => (tiers.Sum(t => t.Width + Gap) + Gap, Gap + LabelHeight + tiers.Max(t => t.Height) + Gap);
+    {
+        var at = Positions(tiers);
+        return (at.Select((p, i) => p.Left + Math.Max(tiers[i].Width, _wrap < double.PositiveInfinity ? LabelWidth : 0)).Max() + Gap,
+            at.Select((p, i) => p.Top + LabelHeight + tiers[i].Height).Max() + Gap);
+    }
 
     /// <summary>An optional "w h" pair right after the output path.</summary>
     private static (double Width, double Height)? Size(string[] args, int at)
@@ -660,6 +680,7 @@ internal static class WidgetRender
             return null;
         }
 
+        _wrap = double.PositiveInfinity;
         var tiers = new List<CheckedSize>();
         foreach (var item in list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
@@ -673,6 +694,14 @@ internal static class WidgetRender
             if (item.Equals("steps", StringComparison.OrdinalIgnoreCase))
             {
                 tiers.AddRange(SizeFit.CheckedCells(sizing));
+                continue;
+            }
+
+            // [S-20606] The review's one set of boxes, on a sheet that wraps.
+            if (item.Equals("matrix", StringComparison.OrdinalIgnoreCase))
+            {
+                tiers.AddRange(SizeFit.CheckedMatrix(sizing));
+                _wrap = MatrixWidth;
                 continue;
             }
 
