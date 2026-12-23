@@ -19,7 +19,8 @@ public static class ListFade
 
     /// <summary>
     /// A row's opacity: 1 when nothing is below the viewport or the row's middle is at least
-    /// <paramref name="depth"/> above its bottom; down to <see cref="Floor"/> at (or past) the edge.
+    /// <paramref name="depth"/> above its bottom; down to <see cref="Floor"/> at (or past) the edge, and none where a third
+    /// of it or less shows.
     /// </summary>
     /// <param name="rowTop">The row's top in the list's own coordinates.</param>
     /// <param name="rowBottom">The row's bottom in the list's own coordinates.</param>
@@ -31,6 +32,12 @@ public static class ListFade
         if (!moreBelow || !double.IsFinite(rowTop) || !double.IsFinite(rowBottom) || !double.IsFinite(viewBottom))
         {
             return 1;
+        }
+
+        // [S-20852] A sliver of a row says nothing and looks like dirt on the card's edge: it is not drawn, its room stays free.
+        if (rowBottom > viewBottom && viewBottom - rowTop is > 0 and var shows && shows <= ((rowBottom - rowTop) / 3) + LayoutMath.Tolerance)
+        {
+            return 0;
         }
 
         var distance = viewBottom - ((rowTop + rowBottom) / 2);

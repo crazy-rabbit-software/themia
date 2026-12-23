@@ -6116,6 +6116,13 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   (`BarHold`): the glide passes every height between, whose forms are not the card's. Tests `BarHoldTests.S20841_`.
 - **[S-20846]** **The bottom fade reaches a third of a short list** (`ListFade.DepthIn`, 48 from a viewport of 144 up as before): the one
   or two rows a small card shows are not dimmed as if they were off. Tests `MailDriveLayoutTests.S20846_`.
+- **[S-20849]** **A list of files with no room for a named one shows their icons** (`MarkForms`, `MarksView`; a folder and a fence alike), 16 in
+  cells of a row's side: a line or more of them under the title bar; alone, at least four, in a narrow tall card (and, where the user
+  has hidden the title bar, in a low or a small one); from 200 across in a card too low for a title bar, in one line between the list's name and its
+  count. In a fence the last cell says how many more there are ("+4"). An icon's tooltip is its name, a double click opens it.
+  Tests `FolderFormsTests`, `FenceFormsTests`.
+- **[S-20852]** **A sliver of a row is not drawn** (`ListFade.Opacity`, every list that fades at its foot): where a third or less of the last row
+  shows, its few DIPs stay free. More of it stays, faded as before (WR-4). Tests `MailDriveLayoutTests.S20852_`.
 - **[S-2438]** A kind states its size as a pure function of its config (`WidgetDescriptor.Sizing`, a `WidgetSizing`): `Natural`
   (`SizeDip`, a width and a height), what a new card gets, in DIPs of the card's box at widget scale 1 (`WidgetSizing.Of`). `Min`
   and `Max` are the shared ones ([S-20601]), a desktop icon's its natural. A size is fitted axis by axis (`WidgetSizing.Fit`);
@@ -15143,12 +15150,15 @@ module's `FenceTests`.
   the displays' metrics are real) snaps the fence's rect to the grid (`FenceCells.Snap`: whole cells, [S-20845], never held to whole icon boxes; a new one is made on whole boxes, `FenceCells.Boxed`) and stands each item's icon on its cell in the fence's order (reading order,
   as many to a row as the body holds, `FenceGrid.Layout`, the one layout). There is no layout of a fence's items of its own.
   Tests `FenceGridTests.S13040_`, `FenceRulesTests.S13040_`.
-- **[S-20844]** **A small fence** (`FenceForms`, [S-20840]; its icons keep the size the user picked): its title bar and whole icon
-  boxes; the boxes alone where the bar and one box do not both fit; under one box the fence as one item (`ItemFace`): its glyph, name
-  and count, an empty one its message. Rolled up it is its title bar at every width. One function answers for the host, which
-  stands the icons (`FenceCells.Form`, `FenceCells.Of`), and for the view (`FenceView.Forms.cs`), so they never disagree. As one item its
-  icons are hidden and it takes an icon let go anywhere on it, at the end of its items, lit as a title bar is ([S-20461]).
-  Tests `FenceFormsTests.S20844_`.
+- **[S-20844]** **A small fence** (`FenceForms`, [S-20840]; its icons keep the size the user picked), the richest first: its title bar and whole
+  icon boxes, one at least; the title bar and the items' small icons ([S-20849]); the icons alone in a narrow tall card, or in one line
+  with the name and the count; under that the fence as one item (`ItemFace`): its glyph, name and count, an empty one its message. Icon
+  boxes without a title bar stand only where the user has hidden it, so an item is never read as the card's name. Rolled up it is its title bar at every
+  width. One function answers for the host, which stands the icons (`FenceCells.Form`, `FenceCells.Of`), and for the view
+  (`FenceView.Forms.cs`), so they never disagree. In every form without icon boxes the desktop's icons are hidden and the fence takes an icon
+  let go anywhere on it, at the end of its items, lit as a title bar is ([S-20461]). Tests `FenceFormsTests.S20844_`.
+- **[S-20850]** **A fence's scroll thumb is never in a round corner of the card**: where no title bar stands at an end of its track the track
+  ends the corner's radius before the edge. On a Transparent card it stands along the last column's edge, not the card's.
 - **[S-20845]** **A fence takes every whole cell** ([S-14501], [S-20600]): the lay holds its box to the grid's cells, never to whole icon boxes
   (`FenceCells.Snap`), so a resize lands where it was let go. A new fence is made on whole icon boxes (`FenceCells.Boxed`). On
   another screen it is scaled as any card is ([S-20891]). Changing a fence's item size or ground no longer changes its box. Tests `FenceFormsTests.S20845_`.
