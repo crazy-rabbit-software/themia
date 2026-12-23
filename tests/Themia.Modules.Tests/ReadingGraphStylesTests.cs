@@ -24,34 +24,6 @@ public sealed class ReadingGraphStylesTests
         return (config, kind.Sizing(config));
     }
 
-    /// <summary>[S-17702] The Stocks widget in each subject (its presets), one item: a stock and an exchange rate.</summary>
-    public static TheoryData<string> Markets() => ["stock/stock", "stock/exchangeRate"];
-
-    [Theory]
-    [MemberData(nameof(Markets))]
-    public void S17702_a_stock_and_a_rate_draw_the_readings_three_styles_as_the_gpu_does(string key)
-    {
-        // Owner, 2026-12-08: "same graph design should be done for the stocks and exchange rates widget"; "in the end the stock
-        // widget is just a base design with a different datasource": the same styles, sizes and plot as the gpu's, to the DIP.
-        Assert.True(WidgetPick.TryParse(key, out var pick));
-        var gpu = ModuleCatalog.Of(new WidgetId("gpu"));
-        var styles = ((IStyled)pick.CreateConfig()).Styles;
-        // [S-18686] A reading's Value is the stock's Row, its choice of the item alone in the row item beside Thin row and Tile.
-        Assert.Equal(["row", "thinRow", "tile", "graphBehind", "graphBelow"], styles.Select(s => s.Name));
-        Assert.Equal(["Row", "Thin row", "Tile", "Graph behind", "Graph below"], styles.Select(s => s.Label.Text()));
-        Assert.Equal(0, ((IStyled)pick.CreateConfig()).StyleValue);
-
-        foreach (var (name, reads) in new[] { ("row", "number"), ("graphBehind", "graphBehind"), ("graphBelow", "graphBelow") })
-        {
-            var config = pick.CreateConfig();
-            var styled = (IStyled)config;
-            styled.StyleValue = styled.Styles.Single(s => s.Name == name).Value;
-            var sizing = pick.Descriptor.Sizing(config);
-            var (_, reading) = Styled(gpu, reads);
-            Assert.Equal(reading.Natural.Height, sizing.Natural.Height);
-        }
-    }
-
     [Theory]
     [MemberData(nameof(Kinds))]
     public void S17603_a_readings_three_styles_draw_the_same_items_in_a_new_card(string id, int items)
@@ -75,8 +47,8 @@ public sealed class ReadingGraphStylesTests
         Assert.Equal(new SizeDip(value.Natural.Width, rows + 60), below.Natural);
     }
 
-    /// <summary>[S-17720] Every widget on the item base's graph: the readings and the Stocks widget.</summary>
-    public static TheoryData<string> Graphed() => ["gpu", "ping", "stock"];
+    /// <summary>[S-17720] Every widget on the item base's graph: the readings.</summary>
+    public static TheoryData<string> Graphed() => ["gpu", "ping"];
 
     [Theory]
     [MemberData(nameof(Graphed))]

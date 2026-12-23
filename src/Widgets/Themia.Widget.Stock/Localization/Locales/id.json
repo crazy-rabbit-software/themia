@@ -1,8 +1,6 @@
 {
   "online.rates.desc": "Kurs acuan dari Bank Sentral Eropa",
-  "online.rates.fix": "ECB, {date}",
   "online.rates.fixTooltip": "Kurs acuan {date} dari Bank Sentral Eropa",
-  "online.rates.perBase": "per {code}",
   "widget.stocks.label": "Saham",
   "widgetsA.catalog.stocks.description": "Saham dan kripto, dengan grafik mini",
   "widgetsC.stocks.holding.amount": "{amount} dimiliki",

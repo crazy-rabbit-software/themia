@@ -40,10 +40,10 @@ public sealed class SharedSettingsTests
         ["screenTimePeriod"] = ["screenTime", "screenTimeApps"],
         // [S-17330] The lists on the item base's one row.
         ["listDensity"] = ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fileQuery", "folder", "habitTracker", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
-        // [S-18645] The single items on the item bases; [S-18686] the stock's is a choice of its Style picker, never this line.
+        // [S-18645] The single items on the item bases.
         // [S-20293] Every kind with a head; how it rolls up is the fence's by default, the others hold it once it is on.
-        ["headPlace"] = ["airQuality", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "recentFiles", "rss", "scratchpad", "screenTimeApps", "tasks", "topProcesses", "weatherForecast"],
-        ["headRollUp"] = ["airQuality", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "recentFiles", "rss", "scratchpad", "screenTimeApps", "tasks", "topProcesses", "weatherForecast"],
+        ["headPlace"] = ["airQuality", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "recentFiles", "rss", "scratchpad", "screenTimeApps", "stock", "tasks", "topProcesses", "weatherForecast"],
+        ["headRollUp"] = ["airQuality", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "recentFiles", "rss", "scratchpad", "screenTimeApps", "stock", "tasks", "topProcesses", "weatherForecast"],
         ["headPeek"] = ["fence"],
         ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "recycleBin", "weatherNow"],
         ["hideWhenIdle"] = ["music"],
@@ -54,8 +54,8 @@ public sealed class SharedSettingsTests
         ["refresh/accounts"] = ["calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "email", "meeting", "meetings", "tasks"],
         // [S-21973] Every one-fact kind whose service sends it by the hour.
         ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
-        // [S-17720] A meter's and a stock's only while its style draws the graph, which no new one does.
-        ["chartType"] = [],
+        // [S-17720] A meter's only while its style draws the graph, which no new one does; a stock's always.
+        ["chartType"] = ["stock"],
         // [S-20965] The meters on the shared card.
         ["timeSpan"] = ["cpu", "disk", "diskRead", "diskWrite", "memory", "network", "networkDownload", "networkUpload"],
     };
@@ -99,7 +99,13 @@ public sealed class SharedSettingsTests
     private static void OtherChart(WidgetConfig from, WidgetConfig to)
     {
         var (a, b) = ((IChartLooks)from, (IChartLooks)to);
-        a.Chart = a.ChartTypes.Intersect(b.ChartTypes).First(t => t != ChartLooks.Effective(b));
+        var both = a.ChartTypes.Intersect(b.ChartTypes).ToList();
+        a.Chart = both.FirstOrDefault(t => t != ChartLooks.Effective(b), both[0]);
+        if (a.Chart == ChartLooks.Effective(b))
+        {
+            // One type in common (the stock's line): the other starts from another of its own.
+            b.Chart = b.ChartTypes.First(t => t != a.Chart);
+        }
     }
 
     /// <summary>[S-17705] Every kind new and every preset of it new (the Stocks widget holds a pair only as its Exchange rate).</summary>

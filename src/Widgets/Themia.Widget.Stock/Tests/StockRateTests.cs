@@ -1,15 +1,13 @@
-using Themia.App.Shell;
+using Themia.Core.Localization;
 using Themia.Core.Model;
-using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
-using Themia.Sdk.Items;
 using Xunit;
 
 namespace Themia.Widget.Stock.Tests;
 
 /// <summary>
-/// [S-5143] [S-5144] [S-5146] [S-17701] The Stocks widget showing an exchange rate: its pair's defaults and repair, its item.
+/// [S-5143] [S-5144] [S-5146] [S-21109] The Stocks widget showing an exchange rate: its pair's defaults and repair, its facts.
 /// </summary>
 public sealed class StockRateTests
 {
@@ -62,27 +60,40 @@ public sealed class StockRateTests
         Assert.Empty(Rate().Repair());
     }
 
-    [Fact]
-    public void S5146_the_rate_is_the_reading_s_item_its_pair_its_change_in_its_role_and_the_rate_over_its_quote_currency()
+    private static StockFacts Facts(double[] history)
     {
-        var rising = new PairRate("CHF", "EUR", 1.0675, 0.21, [], new DateOnly(2026, 12, 4));
-        var item = StockLayout.Rate(rising, "ECB, 4 December");
-        Assert.Equal("EUR per CHF", item.Title);
-        Assert.Equal(Glyphs.CurrencyExchange, item.Lead!.Glyph);
-        Assert.Equal(StockLayout.Change(0.21), item.Subtitle);
-        Assert.Equal(ColourRole.TextSecondary, item.SubtitleRole);
+        var last = new DateOnly(2026, 12, 22);
+        var days = history.Select((_, i) => last.AddDays(i - history.Length + 1)).ToList();
+        var rate = new PairRate("CHF", "EUR", history[^1], history.Length > 1 ? MarketQuote.PercentChange(history[^1], history[^2]) : null, history, last) { Days = days };
+        return StockFactRules.Rate(Locale.En, rate, Themia.Sdk.Samples.SampleRates.Table().Value!);
+    }
 
-        // [S-17701] WR-21: the rate alone at the end, the quote currency small under it, as a price's currency.
-        Assert.Equal((ItemEndKind.Reading, ExchangeRules.Format(1.0675), "EUR"), (item.End!.Kind, item.End.Value, item.End.Unit));
-        Assert.Null(item.Bar);
+    [Fact]
+    public void S5146_S21109_the_rate_is_what_one_of_the_base_buys_with_its_change_over_the_table_s_days()
+    {
+        var facts = Facts([1.05, 1.06, 1.0675]);
+        Assert.Equal(("1 CHF", "1 CHF in EUR", "CHF to EUR"), (facts.Title, facts.Heading, facts.Bar));
+        Assert.Equal((ExchangeRules.Format(1.0675), "EUR"), (facts.Figure, facts.Unit));
+        Assert.StartsWith("Rate of ", facts.State);
+        Assert.Equal(("+1.67%", ColourRole.Gain), (facts.Change.Percent, facts.Change.Role));
 
-        Assert.Equal(ColourRole.Critical, StockLayout.Rate(rising with { ChangePercent = -0.08 }, "x").SubtitleRole);
+        // The day's own move is a named fact, never the change.
+        Assert.StartsWith("Since ", Assert.Single(facts.Facts).Name);
+        Assert.StartsWith("1 EUR = ", facts.Detail);
+        Assert.Equal(4, facts.Others.Count);
+        Assert.DoesNotContain(facts.Others, o => o.Name is "Euro" or "Swiss franc");
+    }
 
-        // No earlier day: the rate's day is its line.
-        Assert.Equal("ECB, 4 December", StockLayout.Rate(rising with { ChangePercent = null }, "ECB, 4 December").Subtitle);
+    [Fact]
+    public void S21109_a_rate_that_hardly_moved_says_so_and_one_day_alone_has_no_change_and_no_graph()
+    {
+        var still = Facts([1.0675, 1.0680, 1.0676]);
+        Assert.Equal((ColourRole.TextSecondary, string.Empty), (still.Change.Role, still.Change.Percent));
+        Assert.NotEmpty(still.Change.Instead);
 
-        // [S-12813] No rate: the face stays, "--" over the quote currency and why.
-        var nothing = StockLayout.Nothing(StockShows.ExchangeRate, StockLayout.Pair("CHF", "EUR"), "EUR", "No network");
-        Assert.Equal(("EUR per CHF", "--", "EUR", "No network", Glyphs.CurrencyExchange), (nothing.Title, nothing.End!.Value, nothing.End.Unit, nothing.Subtitle, nothing.Lead!.Glyph));
+        var one = Facts([1.0675]);
+        Assert.Equal(StockChange.None, one.Change);
+        Assert.False(one.History.Draws);
+        Assert.Empty(one.Facts);
     }
 }

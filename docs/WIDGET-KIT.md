@@ -2946,7 +2946,7 @@ type: there is no second ramp (`FluentType` is folded into `FamilyType`, [S-6748
 
 Rules: what is read is primary (a fact's value, a list item's name); the accent is on/selected, the
 one main action, charts and meters, never text; success green (`Gain`)
-is a rising price's graph only ([S-20691]), a healthy reading elsewhere the accent; a count is neutral; a missing part
+is a rising price's graph and change only ([S-20691]), a healthy reading elsewhere the accent; a count is neutral; a missing part
 is `TextDisabled` (`UnavailableLook`).
 
 ### 16.2 The seven blocks (`Themia.Sdk.WinUI.Kit`; rules in `Themia.Sdk.Kit`)
@@ -3066,7 +3066,7 @@ family has no token for, the shell's alone (the guard fails on a module or a blo
 | fixed colours | `ShellColours`: `Shadow`, `None`, `WindowsAccent`, the motion palettes (`Phosphor`, `Space`, `Star`) | colours no role or data gives; with `HexBrush` (data, the user's design, `Wash`, `Ink`) the only places a colour is made from numbers |
 
 The card's fault and waiting states and the Set up row are the Status block ([S-6714]); a notice's
-severity is the accent, Caution or Critical (never `Gain`, which is a price's graph's only, [S-20691]).
+severity is the accent, Caution or Critical (never `Gain`, which is a price's only, [S-20691]).
 
 ## 17. Sizing: every size, a few forms
 

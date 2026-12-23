@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Stock;
 
@@ -16,7 +17,7 @@ using Themia.Widget.Stock;
 namespace Themia.Widget.Stock;
 
 /// <summary>
-/// [S-17700] A stock's price or a pair's exchange rate as the item base's item, with the readings' graph styles; offered as
+/// [S-17700] A stock's price or a pair's exchange rate with its history, in one arrangement for every size ([S-21120]); offered as
 /// two widgets, Stock and Exchange rate (its presets). SPEC.md beside this file.
 /// </summary>
 public sealed class StockModule : IWidgetModule
@@ -66,21 +67,24 @@ public sealed class StockModule : IWidgetModule
         Label = StockStr.Widget_Stocks_Label.Local(),
         Description = StockStr.WidgetsA_Catalog_Stocks_Description.Local(),
         Glyph = Glyphs.Stocks,
-        Sizing = c => StockLayout.Sizing((StockConfig)c), // [S-17701] the item base's items, [S-17702] its graph
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Of([LinkTopicId.HoveredInstant], [LinkTopicId.HoveredInstant]), // [S-17707] a graph's moments, as its charts'
+        Sizing = c => Sizing((StockConfig)c),
+        Links = LinkUse.Of([LinkTopicId.HoveredInstant], [LinkTopicId.HoveredInstant]), // [S-17707] its graph's moments
         Add = new(AddFolderId.Markets, 0, 0),
         Presets = Presets,
     };
+
+    /// <summary>[S-21100] A new card: its body under the lists' title bar.</summary>
+    internal static WidgetSizing Sizing(StockConfig config)
+        => HeadLayout.Over(WidgetSizing.Of(StockForms.NaturalWidth, StockForms.NaturalHeight), config.Head);
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         StockMenu.Lines(menu, (StockConfig)config);
 
-        // [S-17720] The graph's type, while its style draws the graph. [S-18686] The item base is a choice of its Style
-        // picker (Row, Thin row, Tile), never a second line called Style.
-        if (((StockConfig)config).GraphAt is not null)
+        // [S-17702] The graph's type, where there are candles to choose.
+        if (((StockConfig)config).HasPeriods)
         {
             ChartMenuLines.Add(menu, (StockConfig)config);
         }

@@ -135,10 +135,15 @@
           "scale": 1,
           "config": {
             "kind": "stock",
-            "base": "Row",
-            "chart": "Area",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "chart": "Line",
             "shows": "exchangeRate",
-            "style": "number",
             "symbol": "",
             "market": "Listed",
             "displayName": "",
@@ -167,10 +172,15 @@
           "scale": 1,
           "config": {
             "kind": "stock",
-            "base": "Row",
-            "chart": "Area",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "chart": "Line",
             "shows": "stock",
-            "style": "number",
             "symbol": "bitcoin",
             "market": "Crypto",
             "displayName": "Bitcoin",

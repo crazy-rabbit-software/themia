@@ -27,30 +27,14 @@
               "x": 0,
               "y": 0,
               "w": 27,
-              "h": 6
+              "h": 13
             },
             {
               "pick": "stock/exchangeRate",
               "x": 0,
-              "y": 10,
+              "y": 17,
               "w": 27,
-              "h": 6
-            },
-            {
-              "pick": "stock/stock",
-              "style": "thinRow",
-              "x": 0,
-              "y": 20,
-              "w": 27,
-              "h": 3
-            },
-            {
-              "pick": "stock/exchangeRate",
-              "style": "thinRow",
-              "x": 0,
-              "y": 27,
-              "w": 27,
-              "h": 3
+              "h": 13
             }
           ]
         }
@@ -63,33 +47,29 @@
           "widgets": [
             {
               "pick": "stock/stock",
-              "style": "graphBehind",
               "x": 0,
               "y": 0,
               "w": 27,
               "h": 6
             },
             {
-              "pick": "stock/stock",
-              "style": "graphBelow",
+              "pick": "stock/exchangeRate",
               "x": 0,
               "y": 10,
               "w": 27,
-              "h": 12
+              "h": 6
             },
             {
               "pick": "stock/stock",
-              "style": "tile",
               "x": 0,
-              "y": 26,
+              "y": 20,
               "w": 11,
               "h": 10
             },
             {
               "pick": "stock/exchangeRate",
-              "style": "tile",
               "x": 13,
-              "y": 26,
+              "y": 20,
               "w": 11,
               "h": 10
             }

@@ -1,8 +1,6 @@
 {
   "online.rates.desc": "Taxas de referência do Banco Central Europeu",
-  "online.rates.fix": "BCE, {date}",
   "online.rates.fixTooltip": "Taxas de referência de {date} do Banco Central Europeu",
-  "online.rates.perBase": "por {code}",
   "widget.stocks.label": "Ações",
   "widgetsA.catalog.stocks.description": "Ações e cripto, com minigráfico",
   "widgetsC.stocks.holding.amount": "{amount} em carteira",

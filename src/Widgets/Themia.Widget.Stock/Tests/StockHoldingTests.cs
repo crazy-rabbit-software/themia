@@ -157,9 +157,7 @@ public sealed class StockHoldingTests
         // A fall keeps its sign, as the percent does ([S-2775]).
         var fall = StockHolding.Change(10, 380, -5, "USD")!.Value;
         Assert.True(fall.Value < 0);
-        Assert.Equal("-200.00", StockHolding.SignedSum(Locale.En, fall));
-        Assert.Equal("+200.00", StockHolding.SignedSum(Locale.En, new Money(200, "USD")));
-        Assert.Equal("0.00", StockHolding.SignedSum(Locale.En, new Money(0.001, "USD")));
+        Assert.Equal(-200, fall.Value);
     }
 
     [Fact]
@@ -173,14 +171,12 @@ public sealed class StockHoldingTests
     // ---- [S-2777] where it shows -------------------------------------------------------------
 
     [Fact]
-    public void S2777_the_holding_names_the_amount_held_its_worth_and_its_move()
+    public void S2777_the_holding_names_the_amount_held_and_its_worth()
     {
         var worth = new Money(4202.70, "USD");
-        var move = new Money(82.95, "USD");
 
         Assert.Equal("10 held", StockHolding.Held(Locale.En, 10));
         Assert.Equal("0.5 held", StockHolding.Held(Locale.En, 0.5));
         Assert.Equal("4,202.70 USD", StockHolding.Sum(Locale.En, worth));
-        Assert.Equal("+82.95", StockHolding.SignedSum(Locale.En, move));
     }
 }

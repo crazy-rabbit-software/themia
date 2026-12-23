@@ -376,9 +376,9 @@ internal static partial class EditBarRender
     {
         PropsCard[] clock = [new(new WidgetId("clock"), 140, 160, 300, 200, true, "flip", "#2A3248", 1.25, "#FFFFFF")];
         PropsCard[] clockBare = [new(new WidgetId("clock"), 140, 160, 300, 200, true, "flip", Background: FillChoice.Transparent())];
-        PropsCard[] stockCard = [new(new WidgetId("stock"), 140, 160, 300, 60, true)];
+        PropsCard[] stockCard = [new(new WidgetId("stock"), 140, 160, 300, 130, true)];
         PropsCard[] stockBare = [.. stockCard.Select(c => c with { Background = FillChoice.Transparent() })];
-        PropsCard[] groundMixed = [clock[0] with { H = 160 }, new(new WidgetId("stock"), 140, 400, 300, 60, true, Background: FillChoice.Transparent())];
+        PropsCard[] groundMixed = [clock[0] with { H = 160 }, new(new WidgetId("stock"), 140, 400, 300, 130, true, Background: FillChoice.Transparent())];
         PropsCard[] covered = [new(new WidgetId("clock"), 700, 140, 300, 200, true, "flip", "#2A3248", 1.0, "#FFFFFF")];
         PropsCard[] coveredGroup =
         [

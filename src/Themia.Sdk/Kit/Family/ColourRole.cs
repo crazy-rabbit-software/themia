@@ -84,8 +84,8 @@ public enum ColourRole
     Scrim,
 
     /// <summary>
-    /// [S-20691] A price's graph while the price is up (WR-168), opposite <see cref="Critical"/> for one that is down. Only a
-    /// graph's: a good or healthy reading stays <see cref="Accent"/> and a rising change's text secondary ([S-6706]).
+    /// [S-20691] A price's graph and its change while the price is up (WR-168), opposite <see cref="Critical"/> for one that is
+    /// down. Only a price's: a good or healthy reading stays <see cref="Accent"/> ([S-6706]).
     /// </summary>
     Gain,
 
