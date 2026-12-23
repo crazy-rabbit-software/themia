@@ -87,6 +87,9 @@ public static class NoteSearch
         return first ?? string.Empty;
     }
 
+    /// <summary>[S-20847] The first line of <paramref name="text"/> with words in it, without its markdown marks; empty for a note with none.</summary>
+    public static string FirstLine(string? text) => Line(text ?? string.Empty, []);
+
     /// <summary>A line's words without its markdown marks.</summary>
     private static string Plain(string source)
         => string.Concat(NoteMarkdown.Parse(source)[0].Spans.Where(s => !s.Has(NoteSpanStyle.Marker) && !s.Has(NoteSpanStyle.Box)).Select(s => s.Text)).Trim();
