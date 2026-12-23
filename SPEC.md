@@ -12524,6 +12524,10 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   text wrapped, with its line under and its lead or mark; the lead or mark leaves first where it is under 12, the line under where it is
   under 9; then the whole text turned a quarter ([S-20762]); then the text cut at a word at the floor, 9, on as many lines as stand there; in a
   card no word is read in, the widget's glyph. Never cut while the whole text stands at 9. Tests `TextFormsTests.S20761_`.
+- **[S-20766]** **From its own card up a face keeps its parts** (`TextRules.Natural`, `TextForms`; WR-157): a text with a part beside it (a quote and
+  its author, a title and its caption) in a card at least as large as the kind's new one draws every part, none smaller than there; a text
+  too long for that is cut at a word at its own size, in the lines the card holds. Only a smaller card shrinks it or lets a part go. A title
+  without a caption is the exception: it shrinks and wraps ([S-14949]).
 - **[S-20762]** **A column turns its words** (`Turned`): in a card narrower than 48 a text that is twice as large along the card's length is
   written from the top down, as on a book's spine; a wider card turns only a text it cannot hold upright. The card's own box is turned, so
   its insets, its alignment and its fit are the same rule on the other axis.

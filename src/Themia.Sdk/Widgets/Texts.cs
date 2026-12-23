@@ -83,6 +83,12 @@ public sealed record TextFace(int Lines = 1, bool Lead = true)
         return new TextFace(kind.Lines, kind.Lead);
     }
 
+    /// <summary>
+    /// [S-20766] The kind's own new card where the config's may be larger (a quote longer than the bundled ones, added to a card that
+    /// keeps its size): the smaller of the two counts as the face's own (<see cref="TextRules.Natural"/>); zero: the config's.
+    /// </summary>
+    public (double Width, double Height) Card { get; init; }
+
     /// <summary>Whether it adds a part to its kind's line (a line under, a mark, a set width).</summary>
     public bool HasParts => Under || Mark is not null || Set > 0;
 }
@@ -201,8 +207,28 @@ public static class TextRules
     public static double Pad(TextFace face)
     {
         ArgumentNullException.ThrowIfNull(face);
-        var strip = (2 * face.Band) + (face.Type?.Step ?? Step).FontSize;
+        var strip = Strip(face);
         return face.Band > 0 ? Math.Max(0, face.Band - FamilySpace.InsetAt(strip)) : 0;
+    }
+
+    /// <summary>[S-14948] The height of the strip <paramref name="face"/>'s band stands in: its line's size, and its line under.</summary>
+    private static double Strip(TextFace face) => (2 * face.Band) + (face.Type?.Step ?? Step).FontSize + (face.Under ? UnderStepOf(face).LineHeight : 0);
+
+    /// <summary>
+    /// [S-20766] <paramref name="face"/>'s own card where it has parts beside its text: from there up each is drawn, none smaller;
+    /// zero for a line alone.
+    /// </summary>
+    public static (double Width, double Height) Natural(TextFace face)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        if (!face.HasParts)
+        {
+            return default;
+        }
+
+        var natural = Sizing(face).Natural;
+        var (width, height) = (natural.Width, face.Band > 0 ? Strip(face) : natural.Height);
+        return face.Card.Width > 0 ? (Math.Min(width, face.Card.Width), Math.Min(height, face.Card.Height)) : (width, height);
     }
 
     /// <summary>

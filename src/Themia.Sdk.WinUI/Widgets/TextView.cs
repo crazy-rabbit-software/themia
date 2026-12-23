@@ -404,6 +404,7 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
             Held = _faceParts.Set,
             Hold = _faceParts.Keeps ? TextRules.KeepLine : TextForms.Hold,
             Pad = TextRules.Pad(_faceParts),
+            Natural = TextRules.Natural(_faceParts),
         };
     }
 
@@ -584,8 +585,13 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         _fit.Align = plan.Form.Shape == TextShape.Glyph ? ContentAlign.Center : _align;
         _text.MaxLines = plan.Lines;
         _text.MaxWidth = plan.Set > 0 ? plan.Set : 1;
-        if (plan.Form.Under)
+        if (plan.Form is { Under: true, Cuts: true })
         {
+            (_under.MaxLines, _under.TextTrimming, _under.MaxWidth) = (1, TextTrimming.WordEllipsis, plan.Set + (plan.Form.Lead ? TextRules.LeadRoom(_faceParts) : 0));
+        }
+        else if (plan.Form.Under)
+        {
+            (_under.MaxLines, _under.TextTrimming) = (0, TextTrimming.None);
             _under.MaxWidth = Math.Max(Wrapped.Longest(_underProbe, _under.Text), plan.Set + (plan.Form.Lead ? TextRules.LeadRoom(_faceParts) : 0));
         }
 

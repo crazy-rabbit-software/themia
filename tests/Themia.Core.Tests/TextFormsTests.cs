@@ -126,6 +126,22 @@ public sealed class TextFormsTests
         }
     }
 
+    [Theory]
+    [InlineData("Focus")]
+    [InlineData(Long)]
+    [InlineData(Long + " " + Long + " " + Long)]
+    public void S20766_from_its_own_card_up_a_face_keeps_every_part_and_its_size(string text)
+    {
+        var measure = Of(text, under: true, lead: 28) with { Natural = (240, 120) };
+        foreach (var (width, height) in new[] { (240.0, 120.0), (240.0, 200.0), (400.0, 120.0), (400.0, 400.0), (2000.0, 2000.0) })
+        {
+            var plan = TextForms.Fit(measure, width, height);
+            Assert.True(plan.Form is { Under: true, Lead: true, Turned: false }, $"{width}x{height}: {plan}");
+            Assert.True(plan.Scale >= 0.97, $"{width}x{height}: {plan}");
+            Assert.True(!plan.Form.Cuts || plan.Lines >= 3, $"{width}x{height}: {plan}");
+        }
+    }
+
     [Fact]
     public void S20761_a_card_with_room_draws_the_lead_and_the_line_under_and_the_least_neither()
     {
