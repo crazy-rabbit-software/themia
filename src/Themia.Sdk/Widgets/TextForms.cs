@@ -46,6 +46,9 @@ public sealed record TextMeasure(TypeStep Step, double Under, bool Mark, double 
     /// <summary>The width its own card sets its lines at, kept while the text is about as large there; 0: one line.</summary>
     public double Held { get; init; }
 
+    /// <summary>[S-20611] Whether it stands on a transparent card, which takes its inset back.</summary>
+    public bool Bare { get; init; }
+
     /// <summary>The share of the largest size at which <see cref="Held"/> is kept.</summary>
     public double Hold { get; init; } = TextForms.Hold;
 
@@ -126,7 +129,7 @@ public static class TextForms
         var line = text.Step.FontSize;
         forms.Add((new TextForm(TextShape.Cut), default, new FormNeed(1, CutLeast / floor, line, line)));
         forms.Add((new TextForm(TextShape.CutTurned), default, new FormNeed(1, line, CutLeast / floor, line)));
-        forms.Add((new TextForm(TextShape.Glyph), default, new FormNeed(0, line, line, 0) { Centred = true }));
+        forms.Add((new TextForm(TextShape.Glyph), default, new FormNeed(0, line, line, 0) { Centred = !text.Bare }));
 
         var chosen = FormFit.Fit([.. forms.Select(f => f.Need)], width, height);
         var (picked, lines, need) = forms[chosen.Index];

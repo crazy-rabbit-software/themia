@@ -80,7 +80,7 @@ public static class ClockForms
     public static TypeStep LineStep => FamilyType.Unit(ClockFace.Step);
 
     /// <summary>The form of <paramref name="figure"/> in a card; <paramref name="words"/>: its sentence is legible in it, with its line under or not.</summary>
-    public static ClockFit Fit(ClockFigure figure, double width, double height, ClockForm? words = null)
+    public static ClockFit Fit(ClockFigure figure, double width, double height, ClockForm? words = null, bool bare = false)
     {
         if (words is { } sentence)
         {
@@ -91,7 +91,7 @@ public static class ClockForms
         double Drawn(ClockForm form) => Need(figure, form) is var need ? Math.Min(width / need.Width, height / need.Height) : 0;
         double Alone(ClockForm form) => Drawn(form with { Shape = ClockShape.Row, Under = false });
         var forms = Of(figure).Where(f => f.Shape != ClockShape.Line || Drawn(f) >= LineHold * Alone(f)).ToList();
-        var needs = forms.Select(f => Need(figure, f)).ToList();
+        var needs = forms.Select(f => Need(figure, f).On(bare)).ToList();
         var chosen = FormFit.Fit(needs, width, height);
         var need = needs[chosen.Index];
         return new ClockFit(forms[chosen.Index], chosen.Scale, need.InsetAt(width), need.InsetAt(height));

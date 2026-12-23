@@ -6095,14 +6095,17 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   parts the same way, from nothing on, so no size makes it jump. Tests `RowFormsTests.S20608_`.
 - **[S-20609]** **A lone row's text is cut only at its natural size** (WR-157): larger, the block is drawn as large as its whole texts
   fit, or they run over more than one line (wrapped at 96, 144, 192 or the longest word, whichever is drawn larger), under the value or beside it;
+  a text too long even so takes the lines the height leaves, the name first (two at most, `RowFit.Lines`);
   smaller, a second line that has no room at its natural size leaves with its form; a name alone in a card too small for all of it is cut to its start. Tests `RowFormsTests.S20609_`.
 - **[S-20610]** **A single item holds its reading's room to its kind's widest value** (`ItemFace.Show`, from `ITileValue.TileWidest`) where it
   states one and the view passes none: 99 to 100 is no other form. A reading that is not there ("--") holds none. A countdown
   and a price hold the figures they have at the moment, at their widest. A second line of figures holds the widest it was while its
   words stay the same.
-- **[S-20611]** **A transparent card takes back no more padding than its view keeps** at its size (`FamilySpace.TakenAt`, an eighth of the
-  side, the family's 12 from 96 on; `CardContent.Margins`, laid again as the card is resized), so nothing on a small one passes its edge.
-  Test `RowFormsTests.S20611_`.
+- **[S-20611]** **A transparent card takes back exactly the padding its view keeps**, at every size: `FamilySpace.TakenAt` is
+  `FamilySpace.InsetAt` solved for the card (the family's 12 from a side of 30 on, less under it; `CardContent.Margins`, laid again as the
+  card is resized), so the content's edge lies on the card's, neither short of it nor past it. There is one inset to take back: a form in
+  the middle of its card keeps that one too on a transparent card (`WidgetArea.Bare`, `FormNeed.On`), and its smaller one ([S-20603]) on
+  a card. A row's room over and under its line stays, which is its height ([S-20055]). Tests `RowFormsTests.S20611_`.
 - **[S-20612]** **The status mark (stale, failed) is one of the parts a single row's form is picked with** (`RowForms.Fit`'s `mark`):
   before the value on the row's line, in the card's top end corner over a stack. A card that has no room for it beside its icon and
   value, or under whose corner a part stands, does not draw it (`KitStatus.Holds`). A second line under a name is cut to no less

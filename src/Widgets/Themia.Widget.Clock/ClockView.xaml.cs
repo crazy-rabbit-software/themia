@@ -242,7 +242,7 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
         _underStep = FamilyType.Under(style == ClockStyle.Word ? ClockFace.Words : ClockFace.Step);
         var line = wantsLine ? Math.Max(1, Drawn(WholeLine(Now, Strings.Current) ?? string.Empty)) : 0;
         var figure = new ClockFigure(style, _config.DrawsSeconds, Meridiem, line);
-        _fitted = ClockForms.Fit(figure, width, height, style == ClockStyle.Word ? WordsForm(width, height, line) : null);
+        _fitted = ClockForms.Fit(figure, width, height, style == ClockStyle.Word ? WordsForm(width, height, line) : null, _area.Bare);
         var form = _fitted.Form;
         _fit.Margin = new Thickness(_fitted.InsetX, _fitted.InsetY, _fitted.InsetX, _fitted.InsetY);
         _secondsDrawn = form.Seconds || (form.HasDial && _config.DrawsSeconds);

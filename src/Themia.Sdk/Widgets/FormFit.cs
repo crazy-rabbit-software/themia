@@ -23,6 +23,9 @@ public readonly record struct FormNeed(int Detail, double Width, double Height, 
     /// <summary>The inset it keeps at both ends of an axis <paramref name="length"/> long.</summary>
     public double InsetAt(double length) => Centred ? FamilySpace.CentredInsetAt(length) : FamilySpace.InsetAt(length);
 
+    /// <summary>[S-20611] The form as it stands in its card, or on a transparent one (<paramref name="bare"/>): there the card takes the inset back, which is the same for every form.</summary>
+    public FormNeed On(bool bare) => bare ? this with { Centred = false } : this;
+
     /// <summary>The size of what the widget is about at scale 1 (its value's text): of two forms of one detail the one that draws this larger wins. 0: <see cref="Text"/>.</summary>
     public double Reads { get; init; }
 }

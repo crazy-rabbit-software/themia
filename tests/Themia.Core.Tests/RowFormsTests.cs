@@ -362,19 +362,47 @@ public sealed class RowFormsTests
     public void S20607_the_start_of_a_reading(string value, string start) => Assert.Equal(start, string.Join('|', RowForms.Least(value)));
 
     [Fact]
-    public void S20611_a_transparent_card_takes_back_no_more_than_its_view_keeps()
+    public void S20611_a_transparent_card_takes_back_exactly_what_its_view_keeps()
     {
-        for (var length = 20.0; length <= 400; length += 10)
+        for (var length = 20.0; length <= 800; length += 0.5)
         {
             var taken = Themia.Sdk.Kit.FamilySpace.TakenAt(length);
-            Assert.True(taken <= Themia.Sdk.Kit.FamilySpace.CentredInsetAt(length + (2 * taken)) + 0.001, $"{length}");
-            Assert.True(taken <= Themia.Sdk.Kit.FamilySpace.InsetAt(length + (2 * taken)) + 0.001, $"{length}");
+            Assert.Equal(taken, Themia.Sdk.Kit.FamilySpace.InsetAt(length + (2 * taken)), 9);
         }
 
-        // The family's whole inset from 96 on, as before.
+        // The family's whole inset from 30 on.
         Assert.Equal((-12.0, 0.0, -12.0, 0.0), CardContent.Margins(true, ContentInset.Rows, bare: true, 300, 30));
-        Assert.Equal((-2.5, 0.0, -2.5, 0.0), CardContent.Margins(true, ContentInset.Rows, bare: true, 20, 20));
+        Assert.Equal((-5.0, 0.0, -5.0, 0.0), CardContent.Margins(true, ContentInset.Rows, bare: true, 20, 20));
         Assert.Equal((0.0, 0.0, 0.0, 0.0), CardContent.Margins(true, ContentInset.Rows, bare: false, 20, 20));
+    }
+
+    [Theory]
+    [MemberData(nameof(Walked))]
+    public void S20611_a_row_on_a_transparent_card_stands_on_its_edges(string name)
+    {
+        var parts = Walk(name) with { Bare = true };
+        for (var width = 20.0; width <= 600; width += 10)
+        {
+            var taken = Themia.Sdk.Kit.FamilySpace.TakenAt(width);
+            foreach (var height in new[] { 20.0, 30, 60, 100, 240 })
+            {
+                var fit = RowForms.Fit(parts, width + (2 * taken), height);
+                Assert.Equal(taken, fit.Inset.X, 9);
+                var need = fit.Need.Cut > 0 ? Math.Min(fit.Need.Cut, fit.Need.Width) : fit.Need.Width;
+                Assert.True(need * fit.Scale <= width + 0.01, $"{width}x{height} {fit}");
+
+                // The same card with its ground: no less than there, having the padding as well.
+                Assert.True(fit.Need.Detail >= RowForms.Fit(parts with { Bare = false }, width, height).Need.Detail, $"{width}x{height} {fit}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S20611_a_form_in_the_middle_of_a_transparent_card_keeps_the_inset_the_card_takes_back()
+    {
+        var centred = new FormNeed(1, 10, 10, 9) { Centred = true };
+        Assert.Equal(3, centred.On(false).InsetAt(30));
+        Assert.Equal(5, centred.On(true).InsetAt(30));
     }
 
     [Fact]
@@ -398,4 +426,13 @@ public sealed class RowFormsTests
     [InlineData("--", "--")]
     [InlineData(null, "")]
     public void S20604_the_figure_alone(string? value, string figure) => Assert.Equal(figure, RowForms.Number(value));
+
+    [Theory]
+    [InlineData(0, RowForm.Full, 1, 1)]
+    [InlineData(19, RowForm.Full, 1, 2)]
+    [InlineData(20, RowForm.Full, 2, 1)]
+    [InlineData(60, RowForm.Full, 2, 3)]
+    [InlineData(60, RowForm.FullStack, 1, 1)]
+    public void S20609_the_height_left_goes_to_a_name_too_long_then_to_its_second_line(double spare, RowForm form, int title, int subtitle)
+        => Assert.Equal((title, subtitle), new RowFit(form, 1) { Spare = spare }.Lines);
 }

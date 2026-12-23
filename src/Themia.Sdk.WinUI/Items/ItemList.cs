@@ -636,6 +636,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         Divide(lay);
         for (var i = 0; i < _views.Count; i++)
         {
+            _views[i].Bare = _area.Bare;
             _views[i].Measure(LoneRow ? Fitted(_views[i], sizes[i]) : sizes[i]);
         }
 

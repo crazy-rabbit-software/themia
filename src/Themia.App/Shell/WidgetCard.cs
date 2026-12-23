@@ -847,7 +847,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     /// <summary>[S-663] [S-12830] The slot the view hears: <paramref name="width"/> × <paramref name="height"/> of its own DIPs on this card's grid.</summary>
     private WidgetArea AreaOf(double width, double height)
-        => new(width, height, CellPitch, XamlRoot?.RasterizationScale ?? 1);
+        => new(width, height, CellPitch, XamlRoot?.RasterizationScale ?? 1) { Bare = _bare && !_apart };
 
     /// <summary>
     /// [S-2460] A step of the selection's resize as a block: the card shows <paramref name="rect"/>, nothing stored until the
