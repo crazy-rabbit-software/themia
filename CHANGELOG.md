@@ -42,6 +42,7 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 
 ### Changed
 
+- A stock's graph is green while the price is up and red while it is down; an exchange rate's graph does the same.
 - Mail, Meetings and Notifications as a Grid show their entries as icons the size of desktop icons, with Item style and Item size on the Layout tab, as Contacts does.
 - Mail, contacts, tasks, calendars and meetings share one way to choose accounts, and show all of them unless you pick some.
 - The General settings are in tabs: General, Updates, Themia Pro, Data, Versions and About. Nothing is folded away, and texts that only explained are gone.
