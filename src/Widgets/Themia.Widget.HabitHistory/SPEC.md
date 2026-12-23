@@ -35,17 +35,17 @@ Tests: `Tests/HabitHistoryTests.cs` (run by `tests/Themia.Modules.Tests`).
   a new card's height and as many as the card reaches after ([S-14500]; no setting, root [S-20190]). A
   wider card is a longer calendar. Never under the message base's least ([S-18674], `MessageLayout.Holding`). Tests
   `HabitHistoryTests.S19222_`.
-- **[S-19223]** **The cells are items of one fixed size** (WR-1..WR-6; the tracker's [S-15770] before): a cell's box is its
+- **[S-19223]** *(A taller card shows more weeks, whole blocks only: [S-20832].)* **The cells are items of one fixed size** (WR-1..WR-6; the tracker's [S-15770] before): a cell's box is its
   mark and the 2 gap in whole grid cells (`HabitHeatmap.BoxOf`: 12 + 2 → 20 for the list's grid, 8 + 2 → 10 for a
   habit's, on the default grid), at every size of the card; the boxes touch (the gap is the padding inside them), the
   first row on the card's top edge (`ListEdge`). A taller card draws nothing larger: under the list's grid the room stays
   empty; a grid per habit is a block (its name row, a Body line in whole cells, over its seven rows) touching the next,
   every block the card reaches shown, the last cut by its foot (`HabitHeatmap.Blocks`). Each box is an item (`ItemMark`).
   Tests `HabitHistoryTests.S19223_`, `S19222_S19223_`.
-- **[S-19224]** **The weeks stand from the left edge, the next week cut by the right** (WR-4; the tracker's [S-15787]
+- **[S-19224]** *(Whole weeks only, none cut by the right: [S-20832].)* **The weeks stand from the left edge, the next week cut by the right** (WR-4; the tracker's [S-15787]
   before): the history's whole weeks the width holds (`HabitHeatmapPlan.History`) with the current period's the last of
   them, and where the width reaches a part of one more, the next week's column, its periods still to come drawn as empty
-  tracks that say and tick nothing, is cut by the right edge. Tests `HabitHistoryTests.S19224_`.
+  tracks that say and tick nothing, is cut by the right edge. Test `HabitHistoryTests.S19222_S19223_`.
 - **[S-19225]** **View links** (`HoveredDate`, published and followed): under a daily cadence the cells of the list's one
   grid publish their day and stay whole for the day pointed at, the others at 0.6; a habit's own grid takes no part
   ([S-11924], [S-11926], [S-11965]).
@@ -60,6 +60,12 @@ Tests: `Tests/HabitHistoryTests.cs` (run by `tests/Themia.Modules.Tests`).
   `HabitHeatmapPlan.Tall`): a box as many cells across and down as where the view was made, each stretched, the weeks the
   same; its mark the box's shorter side less the gap, centred; each box from its edge on whole device pixels to
   the next one's, so boxes of a stretched length still touch. Tests `HabitHistoryTests.S19332_`.
+
+- **[S-20832]** **The history at every size** (WR-156, WR-157): its cells keep their size and a card shows as many whole weeks as it
+  holds, three at least; a taller one the weeks before them in more bands of seven rows, 10 apart, the newest band first; a
+  card too low or too narrow for three weeks the last days in rows, today's the last, seven at least; under that how many
+  habits are done ([S-20830]). A grid per habit shows whole blocks only. A larger card never shows fewer periods. Tests
+  `HabitHistoryTests.S20832_`, `S19223_S20832_`.
 
 Needs a manual pass: its min, natural and max on the live desktop (showcase views, [S-1810]); a tick in the tracker seen
 in the grid at once, and a tap on a habit's current cell seen in the tracker.
