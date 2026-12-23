@@ -99,8 +99,8 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   letters, then the title from about 100 x 20; buttons alone the music glyph, then play alone, centred, from 30 x 30,
   all three from 99 x 30; the progress alone the music glyph, then the slider from 68 x 20, its times beside it from there
   as the width allows. Tests `MusicFormsTests.S20879_`, `.S20881_`.
-- **[S-20882]** **Nothing playing in Stacked and Full art** is said in the title's place, "Nothing playing" with a player or without
-  one, no "--" before it ([S-16508]'s stays the Side's and the Strip's); the reason is the tooltip. Tests
+- **[S-20882]** **Nothing playing, in every style,** is said in the title's place, "Nothing playing" with a player or without
+  one, no "--" before it; the reason is the tooltip. Tests
   `MusicFormsTests.S20882_`.
 - **[S-20875]** **A cover that is missing** is the music glyph, as large as its box asks (32 at the natural size), in the middle, or
   higher where Full art's foot would cover it (`MusicForms.GlyphLift`); where only the
@@ -152,8 +152,7 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   a lone `musicCover` card becomes ([S-16513]); the picture base with no item (`PictureSpec.Bare`). Tests `MusicFaceTests.S16507_`.
 - **[S-16508]** **Nothing playing keeps the face** (WR-10, owner 2026-11-19: "it should show the default values"; the
   audit of 2026-11-22: the idle card had swapped its face for "Nothing playing" filling the card): the title's place says
-  "--" (disabled) and the line under it why, in its Body ("Nothing playing", "Nothing is playing on this PC", "Reading
-  the media session"); without that line why stands in the title's place. Both times say "-:--", the bar is empty, every
+  so ([S-20882], disabled). Both times say "-:--", the bar is empty, every
   button is there, disabled; the cover is the placeholder (the music glyph on the control fill). A stream with no end shows
   "-:--" for its length. `MusicWords`. Tests `MusicConfigTests.S16508_`.
 - **[S-16509]** **The hover lights what opens** (WR-13; the audit of 2026-11-22: the hover lit nothing): the face is one

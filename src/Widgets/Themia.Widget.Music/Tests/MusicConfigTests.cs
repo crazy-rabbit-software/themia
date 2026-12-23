@@ -106,20 +106,20 @@ public sealed class MusicConfigTests
     [Fact]
     public void S16508_the_texts_say_the_track_with_the_artist_and_album_that_show()
     {
-        Assert.Equal(("Northern Lights", "Aurora Quartet · Long Winter"), MusicWords.Lines(Track, artist: true, album: true, subtitleShown: true));
-        Assert.Equal(("Northern Lights", "Aurora Quartet"), MusicWords.Lines(Track, artist: true, album: false, subtitleShown: true));
-        Assert.Equal(("Northern Lights", "Long Winter"), MusicWords.Lines(Track, artist: false, album: true, subtitleShown: true));
+        Assert.Equal(("Northern Lights", "Aurora Quartet · Long Winter"), MusicWords.Lines(Track, artist: true, album: true));
+        Assert.Equal(("Northern Lights", "Aurora Quartet"), MusicWords.Lines(Track, artist: true, album: false));
+        Assert.Equal(("Northern Lights", "Long Winter"), MusicWords.Lines(Track, artist: false, album: true));
         Assert.Equal(("1:14", "3:42"), MusicWords.Times(Track, TimeSpan.FromSeconds(74)));
         Assert.Equal(("1:14", MusicWords.NoTime), MusicWords.Times(Track with { Timeline = new TrackTimeline(TimeSpan.FromSeconds(74), TimeSpan.Zero) }, TimeSpan.FromSeconds(74)));
     }
 
     [Fact]
-    public void S16508_with_nothing_to_play_the_face_stays_with_dashes_and_says_why_in_one_line()
+    public void S16508_with_nothing_to_play_the_face_stays_and_says_so_in_one_line()
     {
-        // WR-10 (owner, 2026-11-19): "its reading as '--'" and "says why in a compact line".
+        // WR-10 (owner, 2026-11-19): "its reading as '--'" (the times) and "says why in a compact line" (the title, [S-20882]).
         var idle = NowPlaying.Of(MusicState.Idle);
-        Assert.Equal((MusicWords.NoReading, MusicRules.StatusMessage(MusicState.Idle)), MusicWords.Lines(idle, true, true, subtitleShown: true));
-        Assert.Equal((MusicRules.StatusMessage(MusicState.NoSession), string.Empty), MusicWords.Lines(NowPlaying.Of(MusicState.NoSession), false, false, subtitleShown: false));
+        Assert.Equal((MusicRules.StatusMessage(MusicState.Idle), string.Empty), MusicWords.Lines(idle, true, true));
+        Assert.Equal((MusicRules.StatusMessage(MusicState.Idle), string.Empty), MusicWords.Lines(NowPlaying.Of(MusicState.NoSession), false, false));
         Assert.Equal((MusicWords.NoTime, MusicWords.NoTime), MusicWords.Times(idle, TimeSpan.Zero));
 
         // The template holds "-:--" as it holds every time.

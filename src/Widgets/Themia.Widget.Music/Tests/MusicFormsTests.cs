@@ -231,7 +231,7 @@ public sealed class MusicFormsTests
     public void S20882_nothing_playing_is_said_in_the_title_without_a_reading_before_it(MusicState state)
     {
         var act = new MusicActions(() => { }, () => { }, () => { }, _ => { }, _ => { });
-        foreach (var style in new[] { MusicStyle.Stacked, MusicStyle.FullArt })
+        foreach (var style in Enum.GetValues<MusicStyle>())
         {
             var item = MusicFace.Item(style, All, NowPlaying.Of(state), TimeSpan.Zero, false, act);
             Assert.Equal(MusicRules.StatusMessage(MusicState.Idle), item.Title);

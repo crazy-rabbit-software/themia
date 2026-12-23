@@ -10,18 +10,14 @@ namespace Themia.Widget.Music;
 /// <summary>[S-16508] What Now playing's texts and times say, pure: the track's, or its face kept with nothing to play (WR-10).</summary>
 public static class MusicWords
 {
-    /// <summary>[S-16508] A reading it does not have (WR-10: "its reading as '--'").</summary>
-    public const string NoReading = "--";
-
     /// <summary>[S-16508] A time it does not have, in a time's own shape.</summary>
     public const string NoTime = "-:--";
 
     /// <summary>
     /// [S-16508] The title and the line under it: the track's title and its artist and album, whichever of the two shows; with
-    /// no track "--" in the title's place and why in the line under it (WR-10: "says why in a compact line"), or why in the
-    /// title's place where no line under it shows.
+    /// no track that nothing plays, in the title's place ([S-20882]), the line under it empty.
     /// </summary>
-    public static (string Title, string Subtitle) Lines(NowPlaying now, bool artist, bool album, bool subtitleShown)
+    public static (string Title, string Subtitle) Lines(NowPlaying now, bool artist, bool album)
     {
         if (now.HasTrack)
         {
@@ -29,8 +25,7 @@ public static class MusicWords
             return (now.Title, sub);
         }
 
-        var why = MusicRules.StatusMessage(now.State);
-        return subtitleShown ? (NoReading, why) : (why, string.Empty);
+        return (Nothing(now.State), string.Empty);
     }
 
     /// <summary>[S-20882] Nothing playing in a title's room: with a player or without one the same short words; else what it is doing.</summary>
