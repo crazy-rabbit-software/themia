@@ -805,8 +805,14 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   should be professional, icons should not just be used as fillers. the data shown needs to have a purpose. they also
   have to fit in in the whole scheme, not just every widget individually. brainstorm with me. you have a lot of
   flexibility in terms of design and creativity, given by me"
-  My reading, not his words: the direction is being worked out with him; until he has picked one, no further polish of
-  the present look.
+  The same evening, after seeing mock-ups in another look: "i mean all in all i liked the theming and styling of the
+  widgets. just not the layout and contents inside." and "i would like you to keep the overall theme. for example i love
+  how the fences and list widgets look like (to some extent, for the list widgets the items could be redesigned.) but the
+  spacing between the items or widgets are already good and well though out. this should not be thrown away."
+  My reading, not his words: the theme, the fences' and the lists' look and the spacing between items and between widgets
+  stay; what changes is what stands inside an item or a card (which facts, their order, their sizes, which icons), and
+  what a larger card shows. The direction is being worked out with him; until then no further polish of the present
+  forms.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
