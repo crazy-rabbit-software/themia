@@ -53,6 +53,8 @@ public sealed class ListLayoutTests
         public DesktopIconSize IconSize { get; set; }
 
         public bool ShowsValue => true;
+
+        public IReadOnlyList<DesktopIconLayout> IconLayouts { get; init; } = [DesktopIconLayout.Below, DesktopIconLayout.Beside];
     }
 
     /// <summary>A list of the kit's rows: the one kind, a density, its card's rows.</summary>
@@ -215,6 +217,41 @@ public sealed class ListLayoutTests
         var broken = new OnTheBase { Density = (ItemDensity)9, IconLayout = (DesktopIconLayout)9, IconSize = (DesktopIconSize)9, PartOrder = [ItemPart.Title, ItemPart.Title] };
         Assert.Equal(4, ListLayouts.Repair(broken, "x", ItemDensity.Compact).Count);
         Assert.Equal((ItemDensity.Compact, DesktopIconLayout.Below, DesktopIconSize.Medium, 1), (broken.Density, broken.IconLayout, broken.IconSize, broken.PartOrder.Count));
+    }
+
+    [Fact]
+    public void S22482_a_kind_offers_the_item_styles_that_say_something_and_a_stored_one_it_does_not_is_repaired()
+    {
+        string[] Options(IListLayout config)
+        {
+            var menu = new WidgetMenuLines(() => _saves++);
+            ListLayoutLines.Add(menu, config);
+            return [.. menu.StyleLines.OfType<SettingsChoice>().First(l => l.Text == Str.Items_ItemStyle.Text()).Options.Select(o => o.Text)];
+        }
+
+        // All three unless the kind says fewer.
+        var (below, beside, alone) = (Str.Items_ItemStyle_Below.Text(), Str.Items_ItemStyle_Beside.Text(), Str.Items_ItemStyle_IconOnly.Text());
+        Assert.Equal([below, beside, alone], Options(new OnTheBase { Style = ItemStyle.Grid }));
+        Assert.Equal([below, beside], Options(new OfValues { ListKind = ItemStyle.Grid }));
+
+        // One style is no choice: its size alone.
+        Assert.Equal([Str.Items_ItemSize.Text()], Lines(new OfValues { ListKind = ItemStyle.Grid, IconLayouts = [DesktopIconLayout.Beside] }));
+
+        // On load: the name below, said once; what is offered stays, and so does the icon alone of a kind that offers it.
+        var stored = new OfValues { ListKind = ItemStyle.Grid, IconLayout = DesktopIconLayout.IconOnly };
+        Assert.Contains("retired", Assert.Single(ListLayouts.Repair(stored, "drives")), StringComparison.Ordinal);
+        Assert.Equal(DesktopIconLayout.Below, stored.IconLayout);
+        Assert.Empty(ListLayouts.Repair(stored, "drives"));
+        Assert.Empty(ListLayouts.Repair(new OfValues { IconLayout = DesktopIconLayout.Beside }, "drives"));
+        Assert.Empty(ListLayouts.Repair(new OnTheBase { IconLayout = DesktopIconLayout.IconOnly }, "contacts"));
+
+        // A kind without the name below: its first, one note for an unknown value too.
+        foreach (var gone in new[] { DesktopIconLayout.IconOnly, (DesktopIconLayout)9 })
+        {
+            var one = new OfValues { IconLayout = gone, IconLayouts = [DesktopIconLayout.Beside] };
+            Assert.Single(ListLayouts.Repair(one, "x"));
+            Assert.Equal(DesktopIconLayout.Beside, one.IconLayout);
+        }
     }
 
     [Fact]

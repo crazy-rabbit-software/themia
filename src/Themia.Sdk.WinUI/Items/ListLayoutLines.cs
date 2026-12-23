@@ -30,7 +30,11 @@ public static class ListLayoutLines
         var shows = parts is null ? null : config as IItemParts;
         if (config.StandsIcons() && config is IListIcons icons)
         {
-            lines.Add(ItemMenuLines.IconLayout(menu, icons.IconLayout, value => icons.IconLayout = value));
+            if (icons.IconLayouts.Count > 1)
+            {
+                lines.Add(ItemMenuLines.IconLayout(menu, icons.IconLayouts, icons.IconLayout, value => icons.IconLayout = value));
+            }
+
             lines.Add(ItemMenuLines.IconSize(menu, icons.IconSize, value => icons.IconSize = value));
         }
         else if (config.ListKind == ItemStyle.Table)

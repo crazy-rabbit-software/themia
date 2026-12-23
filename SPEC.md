@@ -17269,6 +17269,10 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-19928]** **A stored layout repaired** (`ListLayouts.Repair`): a density, item style or item size this build does not
   know is a new widget's, a note each; on the item base its shared keys with it (`ItemOrder.Repair`). Tests
   `ListLayoutTests.S19928_`.
+- **[S-22482]** **A kind says which item styles it offers** (`IListIcons.IconLayouts`; all three unless it says fewer): one whose icon alone says
+  nothing leaves Icon only out, and Item style has no such option; with one style there is no line. A stored style the kind no longer
+  offers is repaired on load with one note, as a retired style is ([S-21330]): the name below, or the kind's first where it has none
+  (`ListLayouts.Repair`). Test `ListLayoutTests.S22482_`.
 
 **The list item.** The owner, 2026-12-23, of the lists: "for the contact ones for example there is just not enough information density in them. also the paddings on
 the sides are not equal everywhere as well so it look off to some extent"; "also the icons are just very large when you have large items, the

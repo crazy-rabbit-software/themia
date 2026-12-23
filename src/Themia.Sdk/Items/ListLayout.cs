@@ -34,6 +34,12 @@ public interface IListIcons
     /// <summary>The line "Item style": the name below the icon, beside it, or the icon alone.</summary>
     DesktopIconLayout IconLayout { get; set; }
 
+    /// <summary>
+    /// [S-22482] The item styles it offers, in the line's order; all three unless the kind says fewer: one whose icon alone says nothing (a drive, a
+    /// network adapter, a process) leaves the icon alone out.
+    /// </summary>
+    IReadOnlyList<DesktopIconLayout> IconLayouts => ListLayouts.IconLayouts;
+
     /// <summary>The line "Item size": Small, Medium or Large.</summary>
     DesktopIconSize IconSize { get; set; }
 
@@ -99,6 +105,9 @@ public interface IItemListLayout : IItemList, IListLayout, IListDensity, IListIc
 /// <summary>[S-19925] What a list's stored layout draws, and its repair: one rule for every list widget.</summary>
 public static class ListLayouts
 {
+    /// <summary>[S-19902] Every item style, in the line's order: what a kind offers unless it says fewer (<see cref="IListIcons.IconLayouts"/>).</summary>
+    public static IReadOnlyList<DesktopIconLayout> IconLayouts { get; } = [DesktopIconLayout.Below, DesktopIconLayout.Beside, DesktopIconLayout.IconOnly];
+
     /// <summary>
     /// [S-21607] The kind of list drawn for a <paramref name="stored"/> one that is not among <paramref name="kinds"/>: a Horizontal list reads as the
     /// Grid where there is one, everything else as the List. What is no kind of list at all stays what it is, so the load repairs it.
@@ -142,10 +151,14 @@ public static class ListLayouts
 
         if (config is IListIcons icons)
         {
-            if (!Enum.IsDefined(icons.IconLayout))
+            // [S-22482] One this build does not know, or one the kind no longer offers: the name below, or the kind's first where it has none.
+            if (!icons.IconLayouts.Contains(icons.IconLayout))
             {
-                notes.Add($"{kind}: item style {(int)icons.IconLayout} is unknown; using {DesktopIconLayout.Below}");
-                icons.IconLayout = DesktopIconLayout.Below;
+                var successor = icons.IconLayouts.Contains(DesktopIconLayout.Below) ? DesktopIconLayout.Below : icons.IconLayouts[0];
+                notes.Add(Enum.IsDefined(icons.IconLayout)
+                    ? $"{kind}: item style {icons.IconLayout} retired; using {successor}"
+                    : $"{kind}: item style {(int)icons.IconLayout} is unknown; using {successor}");
+                icons.IconLayout = successor;
             }
 
             if (!Enum.IsDefined(icons.IconSize))
