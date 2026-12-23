@@ -24,7 +24,8 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     private readonly FolderHistory _history = new(string.Empty);
-    private readonly DispatcherQueue? _queue = DispatcherQueue.GetForCurrentThread();
+    /// <summary>The UI thread it is run on, which a watcher's change comes back to.</summary>
+    private DispatcherQueue? _queue;
 
     private Ticker? _ticker;
 
@@ -79,7 +80,7 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
     /// <summary>Whether the setting names a folder at all.</summary>
     public bool IsValid => _resolved.IsValid;
 
-    public override string Message(FolderListingStatus status) => FolderFormatting.StatusMessage(status, _resolved.Problem);
+    protected override string Reason(FolderListingStatus status) => FolderFormatting.StatusMessage(status, _resolved.Problem);
 
     /// <summary>[S-1321] The Folder's own search: keywords split at commas, any of them.</summary>
     public override IReadOnlyList<FolderEntry> Found(string search) => FolderFilter.Apply(_snapshot.Entries, search);
@@ -113,6 +114,7 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
     public override bool Run(Ticker? ticker)
     {
         _ticker = ticker;
+        _queue ??= DispatcherQueue.GetForCurrentThread();
         if (Resubscribe())
         {
             return true;

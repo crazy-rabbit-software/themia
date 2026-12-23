@@ -31,8 +31,8 @@ internal sealed partial class RecentSource(IWidgetHost host) : FileListSource(ho
 
     public override string Nothing => FolderStr.RecentFiles_Empty.Text();
 
-    public override string Message(FolderListingStatus status)
-        => status == FolderListingStatus.Failed ? FolderStr.RecentFiles_Unreadable.Text() : base.Message(status);
+    protected override string Reason(FolderListingStatus status)
+        => status == FolderListingStatus.Failed ? FolderStr.RecentFiles_Unreadable.Text() : base.Reason(status);
 
     public override (string Text, Action? Open)? More(int more) => null;
 

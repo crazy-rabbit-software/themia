@@ -46,11 +46,14 @@ internal abstract partial class FileListSource(IWidgetHost host)
     /// <summary>What the head says beside the title, and its tooltip; null for nothing.</summary>
     public virtual (string Text, string Tip)? Note => null;
 
-    /// <summary>What an empty list says.</summary>
+    /// <summary>What a list without a file says: a folder's sentence, or the source's own.</summary>
     public virtual string Nothing => Str.WidgetsB_Folder_Status_Empty.Text();
 
-    /// <summary>What a list in <paramref name="status"/> says in place of its files.</summary>
-    public virtual string Message(FolderListingStatus status) => FolderFormatting.StatusMessage(status);
+    /// <summary>[S-1334] What a list in <paramref name="status"/> says in place of its files: an empty one its source's <see cref="Nothing"/>, for every kind.</summary>
+    public string Message(FolderListingStatus status) => status == FolderListingStatus.Empty ? Nothing : Reason(status);
+
+    /// <summary>Why a list that is not read says so, in <paramref name="status"/>; an empty one never asks it.</summary>
+    protected virtual string Reason(FolderListingStatus status) => FolderFormatting.StatusMessage(status);
 
     /// <summary>Take the config: true when it lists something else now (the selection and the search are let go).</summary>
     public abstract bool Apply(FileListConfig config);
