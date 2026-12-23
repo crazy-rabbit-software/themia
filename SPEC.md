@@ -6602,7 +6602,8 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
 - **[S-21005]** **A part stands where the rule says** (`PlacedPanel`, `TextRuler`): the rule gives boxes in whole DIPs, a part without one is not
   drawn, and every "if it fits" measures the translated text. A text stands on whole pixels of the display with the edge
   it is read from held (`CardPixels`): one at the end of its line never passes the inset at 125 or 150 %, and none loses room.
-  The rule is asked on a new size, a new type or new data, never for a pass that only measures again.
+  The rule is asked on a new size, a new type or text size or new data, never for a pass that only measures again: a card says new
+  data through `PlacedPanel.Again`, and none on it invalidates its measure itself. Tests `PlacedPanelGuardTests.S21005_`.
   The ruler counts every space of a text, those at its end too (`RuledText`), which a text block leaves out of its width.
 - **[S-21006]** **Two marks, two meanings**: a slider with a thumb is dragged (`LevelSlider`), a bar without one is only read (`ChartBar`). A
   reading never moves a held thumb. It moves by a percent, or by the `Step` its card states (a track's 0.1).
