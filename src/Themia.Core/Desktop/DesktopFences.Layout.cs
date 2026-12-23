@@ -293,7 +293,7 @@ public static partial class DesktopFences
             }
 
             // [S-20844] A fence that shows no icon takes one anywhere on it, at the end of its items, as a title bar does.
-            if (IsAlone(on, screen))
+            if (HidesIcons(on, screen))
             {
                 if (On(on.Widget.Rect, px, py))
                 {
@@ -317,9 +317,9 @@ public static partial class DesktopFences
         return null;
     }
 
-    /// <summary>[S-20844] Whether <paramref name="on"/> stands as one item now, none of its icons drawn, though it is not rolled up.</summary>
-    private static bool IsAlone(FenceOn on, ScreenMetrics screen)
-        => !RollUps.IsUp(on.Fence) && FenceCells.Form(on.Widget.Rect, on.Fence, screen) == FenceForm.Alone;
+    /// <summary>[S-20844] Whether <paramref name="on"/> stands in a form too small for icon boxes now, none of its icons on the desktop, though it is not rolled up.</summary>
+    private static bool HidesIcons(FenceOn on, ScreenMetrics screen)
+        => !RollUps.IsUp(on.Fence) && !FenceForms.HoldsIcons(FenceCells.Form(on.Widget.Rect, on.Fence, screen));
 
     private static bool On(FracRect box, double x, double y) => x >= box.X && x < box.X + box.W && y >= box.Y && y < box.Y + box.H;
 
@@ -360,7 +360,7 @@ public static partial class DesktopFences
             }
 
             // [S-20844] One that shows no icon takes it as a title bar does, all of it.
-            return IsAlone(on, screen) ? (on, true)
+            return HidesIcons(on, screen) ? (on, true)
                 : on.Fence.Head is { RolledUp: true } && RollUps.Rolls(on.Fence.Head) ? (on, OnHead(on, x, y, screen)) : null;
         }
 

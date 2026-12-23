@@ -12,8 +12,17 @@ public enum FenceForm
     /// <summary>The title bar and whole icon boxes under it.</summary>
     Titled,
 
-    /// <summary>Whole icon boxes alone: the box holds one, and an icon goes before the bar.</summary>
+    /// <summary>The title bar and the items' icons at 16, without their names.</summary>
+    TitledMarks,
+
+    /// <summary>Whole icon boxes alone, of a fence whose title bar the user has hidden.</summary>
     Items,
+
+    /// <summary>The items' icons at 16 alone.</summary>
+    Marks,
+
+    /// <summary>The fence's name, the items' icons and their count in one line.</summary>
+    Strip,
 
     /// <summary>The fence as one item: its name and how many it holds.</summary>
     Alone,
@@ -21,7 +30,7 @@ public enum FenceForm
 
 /// <summary>
 /// [S-20844] The forms of a fence (<see cref="FenceForm"/>), over <see cref="FormFit"/>. Its icon boxes keep the one size the user
-/// picked, so a fence too small for its title bar and one box gives up the bar, then the box. The host, which stands the
+/// picked, so one too small for its title bar and one box shows small icons in the boxes' place ([S-20849]), then itself as one item. The host, which stands the
 /// desktop's icons on the boxes, and the fence's view, which draws what is round them, both ask here, each with its own numbers for
 /// the same display, so they never disagree. Pure.
 /// </summary>
@@ -42,20 +51,41 @@ public static class FenceForms
             return FenceForm.Titled;
         }
 
-        var forms = Enum.GetValues<FenceForm>();
-        return forms[Math.Max(0, FormFit.Fit([.. forms.Select(form => Need(fence, form, title, box))], width, height).Index)];
+        var forms = Forms(fence, title, box).ToArray();
+        return forms[Math.Max(0, FormFit.Fit([.. forms.Select(f => f.Need)], width, height).Index)].Form;
     }
 
-    /// <summary>What <paramref name="form"/> needs of the fence's box.</summary>
-    public static FormNeed Need(IHoldsDesktopItems fence, FenceForm form, double title, SizeDip box)
+    /// <summary>Whether the desktop's icons stand in the fence in <paramref name="form"/>; in the others its view draws what there is of them.</summary>
+    public static bool HoldsIcons(FenceForm form) => form is FenceForm.Titled or FenceForm.Items;
+
+    /// <summary>Whether the title bar stands in <paramref name="form"/>.</summary>
+    public static bool HasBar(FenceForm form) => form <= FenceForm.TitledMarks;
+
+    /// <summary>What each form needs of the fence's box.</summary>
+    private static IEnumerable<(FenceForm Form, FormNeed Need)> Forms(IHoldsDesktopItems fence, double title, SizeDip box)
     {
         var across = BoxLeast(fence, box);
-        return form switch
+        if (title > 0)
         {
-            FenceForm.Titled => OneSize.Need(2, title > 0 ? Math.Max(across, OneSize.BarLeast) : across, (title + box.Height) * Slack),
-            FenceForm.Items => OneSize.Need(1, across, box.Height * Slack),
-            _ => new FormNeed(0, 0, 0, 0),
-        };
+            yield return (FenceForm.Titled, OneSize.Need(5, across, (title + box.Height) * Slack));
+            yield return (FenceForm.TitledMarks, MarkForms.Titled(4, title * Slack, title * Slack));
+        }
+        else
+        {
+            yield return (FenceForm.Items, OneSize.Need(3, across, box.Height * Slack));
+        }
+
+        foreach (var marks in MarkForms.Alone(2, bare: !(title > 0), FamilyShape.Row1))
+        {
+            yield return (FenceForm.Marks, marks);
+        }
+
+        if (title > 0)
+        {
+            yield return (FenceForm.Strip, MarkForms.Strip(1));
+        }
+
+        yield return (FenceForm.Alone, new FormNeed(0, 0, 0, 0));
     }
 
     /// <summary>The narrowest an item still reads in: a whole icon box, or a List's icon and the start of its name.</summary>

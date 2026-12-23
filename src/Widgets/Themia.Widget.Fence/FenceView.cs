@@ -179,6 +179,9 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
     private CornerRadius _corners;
 
+    /// <summary>[S-20850] How far a round corner of the card reaches along its edges.</summary>
+    private double Corner => Math.Max(_corners.TopRight, _corners.BottomRight);
+
     /// <summary>[S-20291] Where the body starts in the fence: under its title bar, or on its top edge with the bar at the foot or hidden.</summary>
     private double BodyTop => _config.Head.Place == HeadPlace.Bottom ? 0 : Bar;
 
@@ -190,8 +193,8 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         List<DipRect>? grounds = null;
         if (Apart)
         {
-            // [S-20844] As one item it is one card, all of it.
-            grounds = _form == FenceForm.Alone ? [new DipRect(0, 0, Math.Max(0, ActualWidth), Math.Max(0, ActualHeight))] : [.. boxes];
+            // [S-20844] In a form without icon boxes it is one card, all of it.
+            grounds = !FenceForms.HoldsIcons(_form) ? [new DipRect(0, 0, Math.Max(0, ActualWidth), Math.Max(0, ActualHeight))] : [.. boxes];
             if (count == 0 && !RollUps.IsUp(_config) && layout.Rows > 0)
             {
                 grounds.Add(new DipRect(0, BodyTop, layout.Width, layout.CellHeight));
@@ -489,7 +492,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
         if (_taken is { } light)
         {
-            light.Height = _form == FenceForm.Alone ? ActualHeight : Cells.Title;
+            light.Height = !FenceForms.HoldsIcons(_form) ? ActualHeight : Cells.Title;
             light.VerticalAlignment = _config.Head.Place == HeadPlace.Bottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
             light.CornerRadius = _corners;
             light.Visibility = taken ? Visibility.Visible : Visibility.Collapsed;
@@ -522,7 +525,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     private FenceGrid.Layout CellLayout(int count, int scroll = 0)
     {
         var cells = Cells;
-        return FenceGrid.Body(ItemLook.Kind, 0, 0, Math.Max(0, ActualWidth), _form == FenceForm.Alone || RollUps.IsUp(_config) ? 0 : Math.Max(0, ActualHeight - Bar), cells.Box.Width, cells.Box.Height, scroll, cells.Gap.Width, cells.Gap.Height)
+        return FenceGrid.Body(ItemLook.Kind, 0, 0, Math.Max(0, ActualWidth), !FenceForms.HoldsIcons(_form) || RollUps.IsUp(_config) ? 0 : Math.Max(0, ActualHeight - Bar), cells.Box.Width, cells.Box.Height, scroll, cells.Gap.Width, cells.Gap.Height)
             .Clamped(count);
     }
 
@@ -563,6 +566,11 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         var oneLine = ItemLook.IsRow && _empty.DesiredSize.Width <= ActualWidth;
         _empty.MaxLines = oneLine ? 1 : 0;
         _emptyRow.Height = ItemLook.IsRow && !oneLine ? Math.Min(layout.Height, 2 * layout.CellHeight) : layout.CellHeight;
+        if (!FenceForms.HoldsIcons(_form))
+        {
+            _emptyRow.Height = Math.Max(0, ActualHeight - Bar);
+        }
+
         _canvas.Width = Math.Max(0, ActualWidth);
         _canvas.Height = Math.Max(0, layout.Height);
         _canvas.Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, _canvas.Width, _canvas.Height) };
@@ -570,14 +578,21 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         var steps = layout.Steps(count);
         if (layout.Rows > 0 && steps > layout.Page)
         {
-            // [S-19958] Down the right edge over the rows it shows; a Horizontal list's along the foot of its line.
-            var track = layout.Line ? (layout.Columns * layout.PitchX) - layout.GapX : (layout.Rows * layout.PitchY) - layout.GapY;
+            // [S-19958] Down the right edge over the rows it shows; a Horizontal list's along the foot of its line. [S-20850] Never in a
+            // round corner of the card: clear of it at each end no title bar stands at, and beside the boxes where no card is under them.
+            var along = layout.Line ? (layout.Columns * layout.PitchX) - layout.GapX : (layout.Rows * layout.PitchY) - layout.GapY;
+            var (clearStart, clearEnd) = Apart ? (0, 0) : layout.Line
+                ? (BodyTop + layout.CellHeight > ActualHeight - Corner ? Corner : 0, along > ActualWidth - Corner ? Corner : 0)
+                : (BodyTop > 0 ? 0 : Corner, Math.Max(0, Corner - Math.Max(0, ActualHeight - BodyTop - along)));
+            var track = Math.Max(FamilySpace.S3, along - clearStart - clearEnd);
             var length = Math.Max(FamilySpace.S3, track * layout.Page / steps);
-            var at = (track - length) * layout.Scroll / Math.Max(1, steps - layout.Page);
+            var at = clearStart + ((track - length) * layout.Scroll / Math.Max(1, steps - layout.Page));
             (_thumb.Width, _thumb.Height) = layout.Line ? (length, FamilySpace.S1) : (FamilySpace.S1, length);
-            _thumb.HorizontalAlignment = layout.Line ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            var beside = Apart && !layout.Line;
+            _thumb.HorizontalAlignment = layout.Line || beside ? HorizontalAlignment.Left : HorizontalAlignment.Right;
             _thumb.VerticalAlignment = VerticalAlignment.Top;
-            _thumb.Margin = layout.Line ? new Thickness(at, layout.CellHeight - FamilySpace.S1, 0, 0) : new Thickness(0, at, 0, 0);
+            _thumb.Margin = layout.Line ? new Thickness(at, layout.CellHeight - FamilySpace.S1, 0, 0)
+                : new Thickness(beside ? Math.Max(0, (layout.Columns * layout.PitchX) - layout.GapX - FamilySpace.S1) : 0, at, 0, 0);
             _thumb.Visibility = Visibility.Visible;
         }
         else

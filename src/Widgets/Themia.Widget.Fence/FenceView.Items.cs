@@ -139,6 +139,9 @@ internal sealed partial class FenceView
         DesktopCellLayout.Arrange(cell.Tile.Stack, look);
         Family.Step(cell.Name, look.NameType);
         cell.Name.MaxLines = look.NameLines(2);
+
+        // One line is cut by letters, as every list's row is; by words it would lose what still fits.
+        cell.Name.TextWrapping = look.IsRow ? TextWrapping.NoWrap : TextWrapping.WrapWholeWords;
         var beside = layout == DesktopIconLayout.Beside;
         cell.Name.TextAlignment = DesktopCellLayout.NameAlignment(layout);
         cell.Name.HorizontalAlignment = beside ? HorizontalAlignment.Left : HorizontalAlignment.Center;

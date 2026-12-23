@@ -71,12 +71,12 @@ public static class FenceCells
         var form = Form(fence, config, screen);
         var title = form == FenceForm.Titled ? TitleHeight(config, screen) : 0;
         var top = config.Head.Place == HeadPlace.Bottom ? 0 : title;
-        return FenceGrid.Body(DesktopLook.Of(config).Kind, fence.X, fence.Y + top, fence.W, form == FenceForm.Alone || RollUps.IsUp(config) ? 0 : Math.Max(0, fence.H - title), box.W, box.H, Math.Max(0, config.Scroll), gap.W, gap.H);
+        return FenceGrid.Body(DesktopLook.Of(config).Kind, fence.X, fence.Y + top, fence.W, !FenceForms.HoldsIcons(form) || RollUps.IsUp(config) ? 0 : Math.Max(0, fence.H - title), box.W, box.H, Math.Max(0, config.Scroll), gap.W, gap.H);
     }
 
     /// <summary>
-    /// [S-20844] How the fence at <paramref name="fence"/> stands on <paramref name="screen"/>: with its title bar, its icon boxes alone,
-    /// or as one item, its icons then drawn by no surface (its body has no height).
+    /// [S-20844] How the fence at <paramref name="fence"/> stands on <paramref name="screen"/>: with whole icon boxes
+    /// (<see cref="FenceForms.HoldsIcons"/>) or in a form its view draws, its icons then drawn by no surface (its body has no height).
     /// </summary>
     public static FenceForm Form(FracRect fence, IHoldsDesktopItems config, ScreenMetrics screen)
     {
