@@ -24,13 +24,13 @@ internal static partial class EditBarRender
 
         (string Name, string Key, bool Animations, Action<DesignState> Shape)[] cases =
         [
-            ("glass", a + "/cards/glass", true, Glass),
-            ("glass-blur-off", a + "/cards/edge", true, d => { Glass(d); d.BlurBehind = false; }),
+            ("glass", a + "/cards/glass/dividerOpacity", true, Glass),
+            ("glass-blur-off", a + "/cards/edge/shadowStrength", true, d => { Glass(d); d.BlurBehind = false; }),
             ("no-border", a + "/cards/border", true, d => (d.Material, d.BorderStyle) = (CardMaterial.Solid, WidgetBorderStyle.None)),
             ("opaque", a + "/theme/blur", true, d => d.Background = FillChoice.Of("#204060", 1)),
             ("blur-off", a + "/theme/blur", true, d => d.BlurBehind = false),
             ("vibrant-items", a + "/surfaces/innerSurface", true, Vibrant),
-            ("motion-none", SettingsMenu.Keys.Motion + "/startup", true, d => d.IntroAnimation = IntroAnimation.None),
+            ("motion-none", SettingsMenu.Keys.Motion + "/unlock/style", true, d => d.IntroAnimation = IntroAnimation.None),
             ("motion-off", SettingsMenu.Keys.Motion + "/smoothGraphs", false, _ => { }),
         ];
         foreach (var (name, key, animations, shape) in cases)
