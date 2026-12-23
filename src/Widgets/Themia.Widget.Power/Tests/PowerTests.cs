@@ -146,4 +146,20 @@ public sealed class PowerTests
             Assert.DoesNotContain("style", JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig), StringComparison.Ordinal);
         }
     }
+
+    [Theory]
+    [InlineData("tile")]
+    [InlineData("round")]
+    [InlineData("thin")]
+    public void S21060_a_state_whose_power_button_names_a_style_or_size_it_once_had_loads_with_nothing_to_repair(string style)
+    {
+        var json = $$"""
+            { "schemaVersion": 4, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
+              { "id": "w1", "config": { "kind": "power", "action": "sleep", "style": "{{style}}", "size": "large" } } ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w1", "column": 100, "row": 200, "columns": 50, "rows": 50 } ] } } ] }
+            """;
+        var result = StateDocument.Parse(json);
+
+        Assert.Equal(PowerAction.Sleep, Assert.IsType<PowerButtonConfig>(Assert.Single(result.State!.Views[0].Widgets).Config).Action);
+        Assert.DoesNotContain(result.Repairs, r => r.Contains("w1", StringComparison.Ordinal));
+    }
 }

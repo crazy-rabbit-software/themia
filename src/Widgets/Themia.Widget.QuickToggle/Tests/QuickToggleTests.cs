@@ -270,18 +270,29 @@ public sealed class QuickToggleTests
 
     // ---- [S-21048] [S-21054] the styles and sizes ------------------------------------------------------------------
 
-    [Fact]
-    public void S21048_a_saved_toggle_naming_the_removed_tile_loads_as_the_round_button_and_that_is_said()
+    /// <summary>Every style name a build ever wrote for a toggle, under this kind and the thirteen before it.</summary>
+    [Theory]
+    [InlineData("quickToggle", "tile", QuickToggleStyle.Round, true)]
+    [InlineData("quickToggle", "round", QuickToggleStyle.Round, false)]
+    [InlineData("quickToggle", "switch", QuickToggleStyle.Switch, false)]
+    [InlineData("bluetoothToggle", "tile", QuickToggleStyle.Round, true)]
+    [InlineData("bluetoothToggle", "round", QuickToggleStyle.Round, false)]
+    [InlineData("bluetoothToggle", "switch", QuickToggleStyle.Switch, false)]
+    public void S21330_every_style_a_toggle_ever_had_loads_as_its_successor_and_never_as_unknown(string kind, string style, QuickToggleStyle successor, bool retired)
     {
-        const string Json = """
+        // With the Size line an old build wrote beside it: read by nothing, and nothing to repair.
+        var json = $$"""
             { "schemaVersion": 4, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
-              { "id": "w1", "config": { "kind": "quickToggle", "target": "bluetooth", "style": "tile" } } ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w1", "column": 100, "row": 200, "columns": 50, "rows": 50 } ] } } ] }
+              { "id": "w1", "config": { "kind": "{{kind}}", "target": "bluetooth", "style": "{{style}}", "size": "large" } } ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w1", "column": 100, "row": 200, "columns": 50, "rows": 50 } ] } } ] }
             """;
-        var result = StateDocument.Parse(Json);
+        var result = StateDocument.Parse(json);
 
         var config = Assert.IsType<QuickToggleConfig>(Assert.Single(result.State!.Views[0].Widgets).Config);
-        Assert.Equal((QuickToggle.Bluetooth, QuickToggleStyle.Round), (config.Target, config.Style));
-        Assert.Contains(result.Repairs, r => r.Contains("w1", StringComparison.Ordinal) && r.Contains("style", StringComparison.Ordinal));
+        Assert.Equal((QuickToggle.Bluetooth, successor), (config.Target, config.Style));
+
+        // The one line a retired style is given, once: saved, it has its successor's name.
+        Assert.Equal(retired ? ["widget 'w1': quickToggle style retired; round"] : [], result.Repairs.Where(r => r.Contains("style", StringComparison.Ordinal) || r.Contains("size", StringComparison.Ordinal)));
+        Assert.Contains($"\"style\":\"{WidgetStyles.WireName(successor)}\"", JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig), StringComparison.Ordinal);
     }
 
     [Fact]
