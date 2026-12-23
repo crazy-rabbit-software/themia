@@ -6,6 +6,7 @@ using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Items;
@@ -36,6 +37,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
     /// <summary>[S-21603] The one phrase at the line's end.</summary>
     private readonly TextBlock _phrase = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
+    private ItemFact? _phraseSaid;
 
     /// <summary>Everything between the title and the search icon: the overview or the kind's parts, then the chevron.</summary>
     private readonly StackPanel _tail = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -191,17 +193,23 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>
     /// [S-21603] One phrase in Caption at the line's end, before its buttons ("3 of 8 done", "42.8 GB free"): the kind's answer over its items, at most
     /// one; whole or not at all, it leaves before the title is cut. None while the search is open, the widget rolled up or a message in the body's
-    /// place; empty for none.
+    /// place; null for none. [S-22480] A plain text is <see cref="ItemFact.Of"/>'s one quiet run; several parts, one of them wrong ("1 late · 1 today"),
+    /// are <see cref="HeadPhrase.Of"/>'s, each in its own role.
     /// </summary>
-    public string Phrase
+    public ItemFact? Phrase
     {
-        get => _phrase.Text;
+        get => _phraseSaid;
         set
         {
-            var words = value ?? string.Empty;
-            if (_phrase.Text != words)
+            if (!Equals(_phraseSaid, value))
             {
-                _phrase.Text = words;
+                _phraseSaid = value;
+                _phrase.Inlines.Clear();
+                foreach (var run in value?.Runs ?? [])
+                {
+                    _phrase.Inlines.Add(Family.Run(FamilyType.Caption with { SemiBold = run.Strong }, run.Role, run.Text));
+                }
+
                 InvalidateMeasure();
             }
         }
@@ -964,8 +972,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
         // [S-21603] The phrase stands whole beside the whole title, or leaves.
         var parted = _trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } some && (some is not LineParts told || told.Any);
         var follows = parted || chevron > 0 || search > 0 || _statusRoom > 0;
-        var phrased = _phrase.Text.Length > 0 && !_mute && _box is null && _rolled != true && line.Title
-            && HeadForms.Phrase(free, TitleWidth(), _trailWide, ItemRuler.Measure.Wide(_phrase.Text, FamilyType.Caption), follows);
+        var phrased = _phraseSaid is not null && !_mute && _box is null && _rolled != true && line.Title
+            && HeadForms.Phrase(free, TitleWidth(), _trailWide, ItemRuler.Measure.Of(_phraseSaid, FamilyType.Caption), follows);
         Shown(_phrase, phrased);
         var phraseAt = new Thickness(HeadForms.PhraseGap, 0, follows ? HeadForms.PhraseEnd : 0, 0);
         if (_phrase.Margin != phraseAt)

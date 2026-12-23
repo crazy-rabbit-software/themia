@@ -565,6 +565,34 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S22480_a_phrase_is_its_parts_in_their_own_roles_and_stands_whole_or_not_at_all()
+    {
+        var phrase = HeadPhrase.Of(ItemFact.Of("1 late", ColourRole.Critical), ItemFact.Of("1 today"))!;
+        Assert.Equal([new ItemRun("1 late", ColourRole.Critical), new ItemRun(" · "), new ItemRun("1 today")], phrase.Runs);
+
+        // The theme's own critical brush, no colour of ours: red in light and in dark; the rest is quiet.
+        Assert.Equal(["SystemFillColorCriticalBrush", "Themia.Family/TextFillColorSecondaryBrush", "Themia.Family/TextFillColorSecondaryBrush"],
+            phrase.Runs.Select(r => ColourRoles.WidgetKey(r.Role)));
+
+        // Two wrong parts: the separator stays quiet.
+        Assert.Equal(ColourRole.TextSecondary, HeadPhrase.Of(ItemFact.Of("2 late", ColourRole.Critical), ItemFact.Of("1 low", ColourRole.Critical))!.Runs[1].Role);
+
+        // A part that is nothing leaves no separator, and nothing at all is no phrase.
+        Assert.Equal(ItemFact.Of("1 today"), HeadPhrase.Of(null, ItemFact.Of("1 today")));
+        Assert.Equal(ItemFact.Of("1 late", ColourRole.Critical), HeadPhrase.Of(ItemFact.Of("1 late", ColourRole.Critical), ItemFact.Of(" "), new ItemFact(string.Empty)));
+        Assert.Null(HeadPhrase.Of(null, ItemFact.Of(string.Empty)));
+        Assert.Null(HeadPhrase.Of());
+
+        // Its width is all its runs': one DIP short of the whole of it and none of it stands.
+        var wide = Measure.Of(phrase, FamilyType.Caption);
+        Assert.Equal(phrase.Runs.Sum(r => Measure.Wide(r.Text, FamilyType.Caption)), wide);
+        var room = 100 + HeadForms.PhraseGap + wide + HeadForms.PhraseEnd;
+        Assert.True(HeadForms.Phrase(room, 100, 0, wide, follows: true));
+        Assert.False(HeadForms.Phrase(room - 1, 100, 0, wide, follows: true));
+        Assert.True(HeadForms.Phrase(room - 1, 100, 0, Measure.Of(ItemFact.Of("1 late"), FamilyType.Caption), follows: true));
+    }
+
+    [Fact]
     public void S21593_an_age_a_share_and_a_length_of_time_are_worded_by_the_apps_one_formatter()
     {
         var now = new DateTimeOffset(2026, 12, 23, 18, 0, 0, TimeSpan.Zero);
