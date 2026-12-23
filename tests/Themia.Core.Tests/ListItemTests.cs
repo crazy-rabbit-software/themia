@@ -593,6 +593,26 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S22481_a_graphs_key_of_two_values_stands_whole_beside_the_peak_or_not_at_all()
+    {
+        // Six DIPs a letter: "Read" 24, "Write" 30, "1 hour" 36, the peak 42.
+        var key = new ListGraphKey("Read", "Write");
+        Assert.Equal(8 + 4 + 24 + 12 + 8 + 4 + 30, key.Wide(Measure));
+        Assert.Equal(key.Wide(Measure) + 12 + 36, (key with { Span = "1 hour" }).Wide(Measure));
+
+        var least = 12 + 90 + 12 + 42 + 12;
+        Assert.True(key.Stands(least, "48 MB/s", Measure));
+        Assert.False(key.Stands(least - 1, "48 MB/s", Measure));
+        Assert.True(key.Stands(least - 42, string.Empty, Measure));
+
+        // The span is part of the whole: the key never stands without it.
+        Assert.False((key with { Span = "1 hour" }).Stands(least, "48 MB/s", Measure));
+
+        // Once it stands, every wider graph has it.
+        Assert.All(Enumerable.Range(20, 781), w => Assert.Equal(w >= least, key.Stands(w, "48 MB/s", Measure)));
+    }
+
+    [Fact]
     public void S21593_an_age_a_share_and_a_length_of_time_are_worded_by_the_apps_one_formatter()
     {
         var now = new DateTimeOffset(2026, 12, 23, 18, 0, 0, TimeSpan.Zero);
