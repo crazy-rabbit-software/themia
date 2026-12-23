@@ -32,9 +32,9 @@ public enum QuickToggle
 
 /// <summary>
 /// [S-3916] The looks every quick setting shares: one enum for all thirteen targets. The first
-/// is the default; an unknown stored name is repaired to it ([S-6004]), the removed <c>tile</c> among them ([S-21048]).
+/// is the default; an unknown stored name is repaired to it ([S-6004]); the removed <c>tile</c> names its successor ([S-21048]).
 /// </summary>
-[JsonConverter(typeof(StyleJsonConverter<QuickToggleStyle>))]
+[JsonConverter(typeof(StyleJsonConverter<QuickToggleStyle, QuickToggleRetired>))]
 public enum QuickToggleStyle
 {
     /// <summary>[S-3917] A round button holding the icon, accent-filled while on, the name and its fact beside or under it.</summary>
@@ -42,6 +42,13 @@ public enum QuickToggleStyle
 
     /// <summary>[S-3918] The name and its fact, and Windows' own switch at the end; no glyph.</summary>
     Switch = 1,
+}
+
+/// <summary>[S-21330] The tile, the first style until it went ([S-21048]): the round button took its place.</summary>
+public sealed class QuickToggleRetired : IRetiredStyles<QuickToggleStyle>
+{
+    public static IReadOnlyDictionary<string, QuickToggleStyle> Retired { get; } =
+        new Dictionary<string, QuickToggleStyle>(StringComparer.OrdinalIgnoreCase) { ["tile"] = QuickToggleStyle.Round };
 }
 
 /// <summary>
