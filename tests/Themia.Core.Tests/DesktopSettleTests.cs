@@ -93,12 +93,12 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
         home.AddRange(HomeWidgets.Select((r, k) => new WidgetInstance { Id = "card" + k, Config = new CardConfig(), Rect = r }));
         home.AddRange(HomeIcons.Select(i => new WidgetInstance { Id = i.Id, Config = new DeskIconFake { Target = "shell:" + i.Id }, Rect = Dip(60, i.Y, 48, 64) }));
 
-        var shown = new DesktopShownView(home.OnlyLayout(), Owner);
+        var shown = new DesktopShownView(home.Design, Owner);
         var plan = DesktopDisplays.Plan(state, ["main"], [shown], shown, [], (76, 100));
         DesktopDisplays.Apply(state, plan, (76, 100), (_, _) => throw new InvalidOperationException("no stand-in here"));
 
         // One column at x = 60, in the order the icons stood, each 100 under the one above.
-        var column = home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).OrderBy(w => w.Rect.Y).ToList();
+        var column = home.Design.Widgets.Where(w => w.Config is IDesktopItemConfig).OrderBy(w => w.Rect.Y).ToList();
         Assert.Equal(["d0f1d9", "e4a75f", "1939c5", "1b1d88", "f8486c", "6e6e8c", "9d05e4"], column.Select(w => w.Id));
         for (var k = 0; k < column.Count; k++)
         {

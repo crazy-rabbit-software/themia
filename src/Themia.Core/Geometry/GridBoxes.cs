@@ -3,9 +3,9 @@ using Themia.Core.Widgets;
 namespace Themia.Core.Geometry;
 
 /// <summary>
-/// [S-19620] A layout's grid and its boxes as whole cells of it: the one place a box becomes cells (<see cref="Cells"/>)
-/// and is put on a grid's lines (<see cref="OnLines"/>). A layout's grid is whole 10-DIP cells of a screen
-/// ([S-19621]); its boxes are fractions of that screen on its lines, stored as cells ([S-19601]).
+/// [S-19620] An arrangement's grid and its boxes as whole cells of it: the one place a box becomes cells (<see cref="Cells"/>)
+/// and is put on a grid's lines (<see cref="OnLines"/>). The grid is whole 10-DIP cells of a screen
+/// ([S-19621]); its boxes are fractions of that screen on its lines, stored as cells ([S-20890]).
 /// </summary>
 public static class GridBoxes
 {
@@ -29,7 +29,7 @@ public static class GridBoxes
     public static FracRect OnLines(FracRect box, GridSpace grid) => grid.Frac(Cells(box, grid).Box);
 
     /// <summary>
-    /// [S-19601] <paramref name="box"/> as whole cells of <paramref name="grid"/> (each edge on its nearest line, at least one
+    /// [S-20890] <paramref name="box"/> as whole cells of <paramref name="grid"/> (each edge on its nearest line, at least one
     /// cell each way), and whether it was on them already (every edge within float noise of its line, the size a cell or more).
     /// </summary>
     public static (CellBox Box, bool Whole) Cells(FracRect box, GridSpace grid)

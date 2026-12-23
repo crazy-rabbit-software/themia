@@ -397,7 +397,7 @@ internal static class MenuRender
         /// <summary>[S-12951] Lock widgets as the render shows it: its line checked or not.</summary>
         public bool WidgetsLocked { get; set; }
 
-        public Arrangement? LayoutForCards => view.Layouts.Single();
+        public Arrangement? LayoutForCards => view.Design;
 
         public bool CanPaste => _canPaste;
 

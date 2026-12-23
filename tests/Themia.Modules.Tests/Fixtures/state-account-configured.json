@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "views": [
     {
       "id": "v00",
@@ -594,128 +594,126 @@
           }
         }
       ],
-      "layouts": [
-        {
-          "grid": {
-            "columns": 1000,
-            "rows": 1000
+      "arrangement": {
+        "grid": {
+          "columns": 1000,
+          "rows": 1000
+        },
+        "boxes": [
+          {
+            "id": "w00",
+            "column": 20,
+            "row": 50,
+            "columns": 160,
+            "rows": 200
           },
-          "boxes": [
-            {
-              "id": "w00",
-              "column": 20,
-              "row": 50,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w01",
-              "column": 220,
-              "row": 50,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w02",
-              "column": 420,
-              "row": 50,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w03",
-              "column": 620,
-              "row": 50,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w04",
-              "column": 20,
-              "row": 270,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w05",
-              "column": 220,
-              "row": 270,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w06",
-              "column": 420,
-              "row": 270,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w07",
-              "column": 620,
-              "row": 270,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w08",
-              "column": 20,
-              "row": 490,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w09",
-              "column": 220,
-              "row": 490,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w10",
-              "column": 420,
-              "row": 490,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w11",
-              "column": 620,
-              "row": 490,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w12",
-              "column": 20,
-              "row": 710,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w13",
-              "column": 220,
-              "row": 710,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w14",
-              "column": 420,
-              "row": 710,
-              "columns": 160,
-              "rows": 200
-            },
-            {
-              "id": "w15",
-              "column": 620,
-              "row": 710,
-              "columns": 160,
-              "rows": 200
-            }
-          ]
-        }
-      ]
+          {
+            "id": "w01",
+            "column": 220,
+            "row": 50,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w02",
+            "column": 420,
+            "row": 50,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w03",
+            "column": 620,
+            "row": 50,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w04",
+            "column": 20,
+            "row": 270,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w05",
+            "column": 220,
+            "row": 270,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w06",
+            "column": 420,
+            "row": 270,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w07",
+            "column": 620,
+            "row": 270,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w08",
+            "column": 20,
+            "row": 490,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w09",
+            "column": 220,
+            "row": 490,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w10",
+            "column": 420,
+            "row": 490,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w11",
+            "column": 620,
+            "row": 490,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w12",
+            "column": 20,
+            "row": 710,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w13",
+            "column": 220,
+            "row": 710,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w14",
+            "column": 420,
+            "row": 710,
+            "columns": 160,
+            "rows": 200
+          },
+          {
+            "id": "w15",
+            "column": 620,
+            "row": 710,
+            "columns": 160,
+            "rows": 200
+          }
+        ]
+      }
     }
   ],
   "activeViewId": "v00",

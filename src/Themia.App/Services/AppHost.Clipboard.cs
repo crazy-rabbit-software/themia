@@ -15,14 +15,14 @@ internal sealed partial class AppHost
     private ViewState? SelectionView => Selection.IsEmpty ? null : State.FindView(Selection.ViewId);
 
     /// <summary>
-    /// [S-19601] The surface the selection is on: the first live display that shows the selection's view (a selection is made
+    /// [S-20890] The surface the selection is on: the first live display that shows the selection's view (a selection is made
     /// on one), else that view as no display shows it (no metrics, not settled).
     /// </summary>
     private SurfaceMetrics SelectionSurface
         => _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.CurrentViewId, Selection.ViewId, StringComparison.Ordinal))?.Surface
             ?? new SurfaceMetrics(Selection.ViewId ?? string.Empty, default, 1, Settled: false);
 
-    /// <summary>[S-19601] The layout the selection is in: the one its surface shows (<see cref="SelectionSurface"/>), or null with nothing selected.</summary>
+    /// <summary>[S-20890] The arrangement the selection is in: the one its surface shows (<see cref="SelectionSurface"/>), or null with nothing selected.</summary>
     private Arrangement? SelectionLayout => SelectionView is { } view ? ShownArrangement(view, SelectionSurface) : null;
 
     /// <summary>[S-72] Snapshot the selection onto the clipboard.</summary>
@@ -84,7 +84,7 @@ internal sealed partial class AppHost
         {
             foreach (var view in state.Views)
             {
-                // The rest first; then each fence, whose items stay where it showed them on each layout.
+                // The rest first; then each fence, whose items stay where it showed them on each screen.
                 var fences = view.Widgets.Where(w => gone.Contains(w.Id) && w.Config is IHoldsDesktopItems).Select(w => w.Id).ToList();
                 view.RemoveAll(w => gone.Contains(w.Id) && w.Config is not IHoldsDesktopItems);
                 foreach (var fence in fences)
@@ -116,7 +116,7 @@ internal sealed partial class AppHost
 
         Mutate(state =>
         {
-            // [S-19604] The drawing order is the layout's: a preview is saved by it.
+            // [S-20895] The drawing order is the arrangement's, one for every screen.
             if (EditArrangement(view, surface) is not { } layout)
             {
                 return;

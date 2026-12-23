@@ -88,25 +88,25 @@ public sealed class FenceItemLookTests
         var large = Fence("large", 90, 10, DesktopIconSize.Large, DesktopIconLayout.Beside, "c", "d");
         var view = View(small, large);
 
-        Assert.True(DesktopFences.Lay(view.OnlyLayout(), Screen));
+        Assert.True(DesktopFences.Lay(view.Design, Screen));
 
         foreach (var (fence, names) in new[] { (small, new[] { "a", "b" }), (large, ["c", "d"]) })
         {
             var look = DesktopLook.Of((FenceFake)fence.Config);
             var box = DesktopGrid.IconSize(look.Cell, Screen);
-            Assert.Equal(FenceCells.Snap(fence.Rect, Screen, (FenceFake)fence.Config), fence.Rect);
+            Assert.Equal(FenceCells.Snap(fence.Rect, Screen), fence.Rect);
             for (var i = 0; i < names.Length; i++)
             {
-                Assert.Equal(FenceCells.Cell(CellsOf(fence), i), RectOf(view.OnlyLayout(), names[i]));
-                Assert.Equal(box, (RectOf(view.OnlyLayout(), names[i]).W, RectOf(view.OnlyLayout(), names[i]).H));
+                Assert.Equal(FenceCells.Cell(CellsOf(fence), i), RectOf(view.Design, names[i]));
+                Assert.Equal(box, (RectOf(view.Design, names[i]).W, RectOf(view.Design, names[i]).H));
             }
         }
 
         // Laid once it stands; another size of its own lays it again.
-        Assert.False(DesktopFences.Lay(view.OnlyLayout(), Screen));
+        Assert.False(DesktopFences.Lay(view.Design, Screen));
         ((FenceFake)small.Config).IconSize = DesktopIconSize.Large;
-        Assert.True(DesktopFences.Lay(view.OnlyLayout(), Screen));
-        Assert.Equal(FenceCells.Cell(CellsOf(small), 1), RectOf(view.OnlyLayout(), "b"));
+        Assert.True(DesktopFences.Lay(view.Design, Screen));
+        Assert.Equal(FenceCells.Cell(CellsOf(small), 1), RectOf(view.Design, "b"));
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public sealed class FenceItemLookTests
     {
         var fence = Fence("fence", 40, 10, size, layout, "a", "b", "c", "d", "e");
         var view = View(fence);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         var x = Icon("x", new FracRect(0, 0, FreeBox.W, FreeBox.H));
         view.Add(x);
         var moving = new HashSet<string>([x.Id], StringComparer.Ordinal);
@@ -151,14 +151,14 @@ public sealed class FenceItemLookTests
             // Its centre over the cell's: the move puts its corner on that cell, and asked again the answer is the same.
             var cell = FenceCells.Cell(cells, slot);
             var over = new FracRect(cell.X + ((cell.W - FreeBox.W) / 2), cell.Y + ((cell.H - FreeBox.H) / 2), FreeBox.W, FreeBox.H);
-            var landing = DesktopFences.DropCell(view.OnlyLayout(), over, Screen, moving);
+            var landing = DesktopFences.DropCell(view.Design, over, Screen, moving);
             Assert.Equal((cell.X, cell.Y), (landing.X, landing.Y));
 
             var shown = over with { X = landing.X, Y = landing.Y };
-            Assert.Equal(cell, DesktopFences.DropCell(view.OnlyLayout(), shown, Screen, moving));
+            Assert.Equal(cell, DesktopFences.DropCell(view.Design, shown, Screen, moving));
 
             x.Rect = shown;
-            DesktopFences.Land(view.OnlyLayout(), [x.Id], x.Id, Screen, FreeBox);
+            DesktopFences.Land(view.Design, [x.Id], x.Id, Screen, FreeBox);
             Assert.Equal(slot, ((FenceFake)fence.Config).Items.IndexOf(Desk + "x"));
             DesktopFences.TakeOut(view, [Desk + "x"]);
         }
@@ -170,18 +170,8 @@ public sealed class FenceItemLookTests
     {
         var fence = Fence("fence", 100, 10, size, layout, "a", "b", "c");
         var view = View(fence);
-        var other = new ScreenMetrics(1280, 720);
-        var second = new Arrangement(view);
-        second.Bind(GridGeometry.GridDims(other));
-        foreach (var widget in view.Widgets)
-        {
-            second.Place(new WidgetInstance(widget) { Rect = ReferenceEquals(widget, fence.Widget) ? second.Grid.Frac(new Themia.Core.Widgets.CellBox(60, 10, 60, 40)) : new FracRect(0, 0, 0, 0) });
-        }
-
-        view.AddLayout(second);
-        var first = view.Layouts[0];
+        var first = view.Design;
         DesktopFences.Lay(first, Screen);
-        DesktopFences.Lay(second, other);
 
         // One: its corner where it was let go.
         var a = first.Find("icon-a")!;
@@ -196,12 +186,6 @@ public sealed class FenceItemLookTests
         Assert.Empty(((FenceFake)fence.Config).Items);
         Assert.Equal((Grid.X(10), Grid.Y(30)), (b.Rect.X, b.Rect.Y));
         AssertFreeBoxes([a.Rect, b.Rect, c.Rect]);
-
-        // On the other layout: free spots at the desktop's box there.
-        var there = DesktopGrid.IconSize(FreeCell, other);
-        var spots = new[] { "a", "b", "c" }.Select(n => RectOf(second, n)).ToList();
-        Assert.All(spots, r => Assert.Equal((there.W, there.H), (Math.Round(r.W, 9), Math.Round(r.H, 9)), new Near()));
-        Assert.False(Lattice.Overlaps(spots[0], spots[1]) || Lattice.Overlaps(spots[0], spots[2]) || Lattice.Overlaps(spots[1], spots[2]));
     }
 
     [Theory]
@@ -211,13 +195,13 @@ public sealed class FenceItemLookTests
         var names = Enumerable.Range(0, 14).Select(i => $"f{i}").ToArray();
         var fence = Fence("fence", 60, 20, size, layout, names);
         var view = View(fence);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
-        var first = RectOf(view.OnlyLayout(), "f0");
+        DesktopFences.Lay(view.Design, Screen);
+        var first = RectOf(view.Design, "f0");
 
-        Assert.Equal(0, DesktopFences.PutBack(view, fence.Id, _ => Screen, FreeCell));
+        Assert.Equal(0, DesktopFences.PutBack(view, fence.Id, Screen, FreeCell));
 
-        AssertFreeBoxes([.. names.Select(n => RectOf(view.OnlyLayout(), n))]);
-        Assert.Equal((first.X, first.Y), (RectOf(view.OnlyLayout(), "f0").X, RectOf(view.OnlyLayout(), "f0").Y));
+        AssertFreeBoxes([.. names.Select(n => RectOf(view.Design, n))]);
+        Assert.Equal((first.X, first.Y), (RectOf(view.Design, "f0").X, RectOf(view.Design, "f0").Y));
     }
 
     /// <summary>A fence of <paramref name="kind"/> at (20, 10), 40 x 40 grid cells, laid with <paramref name="names"/> in it.</summary>
@@ -227,7 +211,7 @@ public sealed class FenceItemLookTests
         (((FenceFake)fence.Config).Style, ((FenceFake)fence.Config).Density) = (kind, density);
         fence.Rect = Grid.Frac(new Themia.Core.Widgets.CellBox(20, 10, 40, 40));
         var view = View(fence);
-        DesktopFences.Lay(view.OnlyLayout(), Screen);
+        DesktopFences.Lay(view.Design, Screen);
         return (fence, view);
     }
 
@@ -245,14 +229,14 @@ public sealed class FenceItemLookTests
         Assert.Equal(40, OnGrid(fence.Rect).W);
         foreach (var (name, i) in new[] { "a", "b", "c" }.Select((n, i) => (n, i)))
         {
-            Assert.Equal((20, 10 + FenceGrid.TitleCells + (i * cells), 40, cells), OnGrid(RectOf(view.OnlyLayout(), name)));
+            Assert.Equal((20, 10 + FenceGrid.TitleCells + (i * cells), 40, cells), OnGrid(RectOf(view.Design, name)));
         }
 
         // Any whole grid cells are a width of it, and its rows follow.
         fence.Rect = fence.Rect with { W = 33.0 / Grid.Cols };
-        Assert.True(DesktopFences.Lay(view.OnlyLayout(), Screen));
+        Assert.True(DesktopFences.Lay(view.Design, Screen));
         Assert.Equal(33, OnGrid(fence.Rect).W);
-        Assert.Equal(33, OnGrid(RectOf(view.OnlyLayout(), "c")).W);
+        Assert.Equal(33, OnGrid(RectOf(view.Design, "c")).W);
 
         // Its icons wear the row; a Grid's no density, so two Grids look alike whatever density they store.
         Assert.True(DesktopFences.Dress(view));
@@ -268,7 +252,7 @@ public sealed class FenceItemLookTests
     public void S19957_S19958_a_free_icon_lands_on_the_place_the_move_showed_and_out_again_takes_the_desktops_box(ItemStyle kind)
     {
         var (fence, view) = Kind(kind, ItemDensity.Compact, "a", "b", "c");
-        var layout = view.OnlyLayout();
+        var layout = view.Design;
         var x = Icon("x", new FracRect(0, 0, FreeBox.W, FreeBox.H));
         view.Add(x);
         var moving = new HashSet<string>([x.Id], StringComparer.Ordinal);
@@ -286,7 +270,7 @@ public sealed class FenceItemLookTests
         Assert.Equal(1, DesktopFences.Land(layout, [x.Id], x.Id, Screen, FreeBox));
         AssertFreeBoxes([x.Rect]);
 
-        Assert.Equal(0, DesktopFences.PutBack(view, fence.Id, _ => Screen, FreeCell));
+        Assert.Equal(0, DesktopFences.PutBack(view, fence.Id, Screen, FreeCell));
         AssertFreeBoxes([.. new[] { "a", "b", "c", "x" }.Select(n => RectOf(layout, n))]);
     }
 
@@ -296,7 +280,7 @@ public sealed class FenceItemLookTests
         // 40 grid cells hold five boxes of 8; its body is tall enough for more lines than one.
         var names = Enumerable.Range(0, 9).Select(i => $"f{i}").ToArray();
         var (fence, view) = Kind(ItemStyle.RowList, ItemDensity.Compact, names);
-        var layout = view.OnlyLayout();
+        var layout = view.Design;
         var cells = CellsOf(fence);
         Assert.Equal((5, 1, 4), (cells.Columns, cells.Rows, cells.MaxScroll(9)));
         Assert.Equal(names.Skip(5).Select(n => "icon-" + n), DesktopFences.Hidden(layout, Screen).Order(StringComparer.Ordinal));

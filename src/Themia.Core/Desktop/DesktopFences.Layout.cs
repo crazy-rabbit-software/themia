@@ -67,7 +67,7 @@ public static partial class DesktopFences
     /// [S-13040] [S-13042] [S-13043] Every fence of <paramref name="layout"/> laid on the widget grid of
     /// <paramref name="screen"/>, each at the icon box of its own item size and style ([S-19950], <see cref="FenceCells.Box"/>):
     /// an item whose icon has left the view (hidden, deleted, cut, moved to another display) leaves its fence; the fence's
-    /// rect is its title bar's grid rows and whole boxes under it (<see cref="FenceCells.Snap(WidgetInstance, IHoldsDesktopItems, ScreenMetrics)"/>), [S-20210] a block between two on a Transparent fence; its scroll (the view's, never
+    /// rect is whole cells, whole boxes in it under its title bar (<see cref="FenceCells.Snap(FracRect, ScreenMetrics)"/>), [S-20210] a block between two on a Transparent fence; its scroll (the view's, never
     /// written here) is shown between the top and its last row there; and each item's icon stands on its cell, in the fence's order, where the body shows it, or
     /// tucked in the fence's corner where it does not (scrolled away, rolled up: drawn by no surface, <see cref="Hidden"/>).
     /// A search fence holds nothing. Runs in every change of the state (the host's). Returns whether anything changed.
@@ -91,14 +91,14 @@ public static partial class DesktopFences
                 continue;
             }
 
-            var snapped = FenceCells.Snap(on.Widget, on.Fence, screen);
+            var snapped = FenceCells.Snap(on.Widget.Rect, screen);
             if (!Lattice.Same(snapped, on.Widget.Rect))
             {
                 on.Widget.Rect = snapped;
                 changed = true;
             }
 
-            // [S-19610] The scroll is the view's: each layout shows it clamped to what its own box scrolls, and writes it not.
+            // The scroll is the fence's own: each display shows it clamped to what its box there scrolls, and writes it not.
             foreach (var (key, rect, _) in Stand(on, on.Fence.Items, screen, shows))
             {
                 var icon = icons[key];
@@ -369,7 +369,7 @@ public static partial class DesktopFences
     /// </summary>
     /// <param name="searched">[S-18810] The fences whose head's search holds words: they take no drop while it does.</param>
     /// <param name="pointer">[S-20461] Where the pointer let go, as a fraction of the screen; null where none holds the icon.</param>
-    public static int Land(Arrangement layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, Func<Arrangement, ArrangementMetrics>? metricsOf = null, IReadOnlySet<string>? searched = null, (double X, double Y)? pointer = null)
+    public static int Land(Arrangement layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string>? searched = null, (double X, double Y)? pointer = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(moved);
@@ -396,33 +396,8 @@ public static partial class DesktopFences
 
         var after = Places(layout, keyed.Select(KeyOf));
 
-        // [S-19610] Membership is the view's: an icon that left its fence here is free on every other layout too, where it
-        // stood on that fence's cell; there it takes a free spot by the arrival rule. One that went in is laid by the fence
-        // there (the caller lays every layout's fences).
-        var left = keyed.Where(w => before[KeyOf(w)].Fence is not null && after[KeyOf(w)].Fence is null).Select(w => w.Id).ToHashSet(StringComparer.Ordinal);
-        if (left.Count > 0)
-        {
-            foreach (var other in layout.View.Layouts.Where(l => !ReferenceEquals(l, layout)))
-            {
-                var there = ArrangementScreens.WriteScreen(other, metricsOf);
-                DesktopArrivals.StandFree(other, left, there, BoxOn(box, screen, there));
-            }
-        }
-
         return icons.Count(w => Changed(w) || !Lattice.Same(rects[w.Id], w.Rect));
         bool Changed(WidgetInstance w) => KeyOf(w).Length > 0 && before[KeyOf(w)] != after[KeyOf(w)];
-    }
-
-    /// <summary>The icon box <paramref name="box"/> of <paramref name="screen"/> on <paramref name="other"/>: as many whole grid cells there.</summary>
-    private static (double W, double H) BoxOn((double W, double H) box, ScreenMetrics screen, ScreenMetrics other)
-    {
-        if (!screen.IsUsable || !other.IsUsable)
-        {
-            return box;
-        }
-
-        var (here, there) = (GridGeometry.GridDims(screen), GridGeometry.GridDims(other));
-        return (Math.Round(box.W * here.Cols) / there.Cols, Math.Round(box.H * here.Rows) / there.Rows);
     }
 
     /// <summary>[S-16463] Whether <paramref name="rect"/>'s centre stands on a fence of <paramref name="fences"/> that does not move (its title bar or body).</summary>

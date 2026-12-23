@@ -153,7 +153,7 @@ internal sealed partial class AppHost : IDesktopDesk
     private bool DressFenced(IReadOnlyList<string>? previewed = null, FillChoice? items = null)
     {
         var fenced = new Dictionary<string, FenceItemInk>(StringComparer.Ordinal);
-        foreach (var fences in State.Views.SelectMany(v => v.Layouts).Select(FencesOf))
+        foreach (var fences in State.Views.Select(v => v.Arrangement).Select(FencesOf))
         {
             var inks = fences.Fences.ToDictionary(on => on.Widget.Id, on => ItemLook.OnFence(State.Design, on.Widget, previewed?.Contains(on.Widget.Id, StringComparer.Ordinal) == true ? items : null), StringComparer.Ordinal);
             foreach (var (id, member) in fences.Members)
@@ -792,7 +792,7 @@ internal sealed partial class AppHost : IDesktopDesk
             return widgetId;
         }
 
-        foreach (var layout in State.Views.SelectMany(v => v.Layouts))
+        foreach (var layout in State.Views.Select(v => v.Arrangement))
         {
             if (layout.Find(widgetId)?.Config is IDesktopItemConfig { Item.Length: > 0 } icon && DesktopFences.Holding(layout, icon.Item) is { } fence)
             {
@@ -1093,7 +1093,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
         Mutate(state =>
         {
-            // [S-19604] On the layout the target display shows (a preview saved by the drop).
+            // [S-20895] On what the target display shows.
             if (EditArrangement(targetView, target.Surface) is not { } layout)
             {
                 return;
@@ -1119,8 +1119,7 @@ internal sealed partial class AppHost : IDesktopDesk
                     targetView.RemoveAll(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, itemKey));
                 }
 
-                // [S-19606] At its spot on the layout it was dropped on; spread to the view's others.
-                targetView.Add(new WidgetInstance(widget.Widget) { Rect = spots[i] }, layout, ArrangementMetricsOf);
+                targetView.Add(new WidgetInstance(widget.Widget) { Rect = spots[i] });
             }
 
             // [S-13041] [S-16461] Into a fence or out of one, all of them by where the held icon lands; one that left its view
@@ -1255,7 +1254,7 @@ internal sealed partial class AppHost : IDesktopDesk
             // [S-5596] The sort is remembered: its line carries the dot.
             state.Desktop.Sort = by;
 
-            // [S-19604] On the layout the display shows: a preview is saved by the sort (the same object, its icons the ones sorted).
+            // [S-20895] On what the display shows.
             if (EditArrangement(layout.View, surface.Surface) is not { } edit)
             {
                 return;

@@ -169,14 +169,13 @@ public sealed class ArrangementScaleTests
     }
 
     [Fact]
-    public void S20891_a_fence_takes_whole_icon_boxes_and_a_rolled_up_head_keeps_its_height()
+    public void S20891_a_rolled_up_head_keeps_its_height()
     {
-        var fence = new ScaleItem(new CellBox(20, 10, 40, 31), 8, 13) { Across = new CellPitch(0, 8), Down = new CellPitch(4, 9) };
+        var open = Card(20, 10, 40, 31);
         var rolled = new ScaleItem(new CellBox(100, 10, 40, 4), 2, 2) { KeepsHeight = true };
         foreach (var to in Sizes.Select(s => Screen(s.W, s.H)))
         {
-            var boxes = ArrangementScale.Boxes([fence, rolled], Screen(2560, 1440), to);
-            Assert.Equal((0, 0), (boxes[0].W % 8, (boxes[0].H - 4) % 9));
+            var boxes = ArrangementScale.Boxes([open, rolled], Screen(2560, 1440), to);
             Assert.Equal(4, boxes[1].H);
         }
     }

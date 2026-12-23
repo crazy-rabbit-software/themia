@@ -43,7 +43,7 @@ internal sealed partial class SnapGridOverlay : Grid
     /// </summary>
     public void Draw(ScreenMetrics metrics, double scale)
     {
-        // The layout's grid drawn over the display: its lines on the display's own DIPs.
+        // The arrangement's grid drawn over the display: its lines on the display's own DIPs.
         var (cols, rows) = GridGeometry.GridDims(metrics);
         var (width, height) = (metrics.Width, metrics.Height);
         Draw(

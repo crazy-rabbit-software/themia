@@ -48,7 +48,7 @@ public sealed class ReadyMadePlacementTests
         var plan = payload.Plan(0.5, 0.5, screen, gridSizes ? new PlacementSizes(1) : null);
         Assert.Equal(recipe.Widgets.Count, plan.NetAdded(state));
 
-        state.ApplyPlacement(plan, state.Views[0].Id, v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(plan, state.Views[0].Id, v => v.Design);
 
         // [S-2475] Loose widgets like any others, every one of them what the placement selects.
         var view = state.Views[0];
@@ -56,7 +56,7 @@ public sealed class ReadyMadePlacementTests
         Assert.Equal(recipe.Widgets.Select(w => w.Kind), view.Widgets.Select(w => Themia.Sdk.WidgetPick.Of(w.Config).Key));
         Assert.Equal(view.Widgets.Select(w => w.Id), plan.Roots);
         Assert.Empty(StateRepair.Repair(state));
-        Assert.All(view.OnlyLayout().Widgets, w => Assert.True(w.Rect.IsFinite && w.Rect.W > 0 && w.Rect.H > 0, $"{id}: {w.Kind.Value} has no box"));
+        Assert.All(view.Design.Widgets, w => Assert.True(w.Rect.IsFinite && w.Rect.W > 0 && w.Rect.H > 0, $"{id}: {w.Kind.Value} has no box"));
         var written = Themia.Core.Storage.SettingsTransfer.Serialize(state);
         Assert.DoesNotContain("\"group\":", written, StringComparison.Ordinal);
         Assert.DoesNotContain("\"groups\":", written, StringComparison.Ordinal);
@@ -64,7 +64,7 @@ public sealed class ReadyMadePlacementTests
         // Selected together, their page is several widgets': what they share and their look.
         var selection = new WidgetSelection();
         selection.Replace(view.Id, plan.Roots);
-        var page = SelectionPage.Of(state, selection, view.OnlyLayout());
+        var page = SelectionPage.Of(state, selection, view.Design);
         Assert.NotNull(page);
         Assert.Equal(SelectionKind.Several, page.Kind);
     }

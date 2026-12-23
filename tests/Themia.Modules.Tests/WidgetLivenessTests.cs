@@ -156,13 +156,13 @@ public class WidgetLivenessTests
     public void S1882_a_view_switch_releases_every_old_card_and_builds_every_new_one()
     {
         var (_, left, right, _) = ThreeViews();
-        var cards = left.OnlyLayout().Widgets.Select(w => new Card(w)).ToList();
+        var cards = left.Design.Widgets.Select(w => new Card(w)).ToList();
 
-        var change = WidgetLiveness.Reconcile(cards, c => c.Model, right.OnlyLayout().Widgets);
+        var change = WidgetLiveness.Reconcile(cards, c => c.Model, right.Design.Widgets);
 
         Assert.Equal(cards, change.Release);
         Assert.All(change.Slots, s => Assert.Null(s.Existing));
-        Assert.Equal(right.OnlyLayout().Widgets, change.Slots.Select(s => s.Model));
+        Assert.Equal(right.Design.Widgets, change.Slots.Select(s => s.Model));
     }
 
     [Fact]
@@ -189,7 +189,7 @@ public class WidgetLivenessTests
     [Fact]
     public void S19602_a_card_is_kept_for_another_placement_of_the_same_widget()
     {
-        // A display that comes to show another layout of its view (a preview saved, made again, the size changed) shows
+        // A display that comes to show another arrangement of its view (its own, one scaled, the size changed) shows
         // the same widgets placed there: their cards stay and are rebound to the new placements.
         var shown = Clock();
         var cards = new List<Card> { new(shown) };
@@ -206,9 +206,9 @@ public class WidgetLivenessTests
     public void S1882_nothing_changes_when_the_same_view_is_laid_out_again()
     {
         var (_, left, _, _) = ThreeViews();
-        var cards = left.OnlyLayout().Widgets.Select(w => new Card(w)).ToList();
+        var cards = left.Design.Widgets.Select(w => new Card(w)).ToList();
 
-        var change = WidgetLiveness.Reconcile(cards, c => c.Model, left.OnlyLayout().Widgets);
+        var change = WidgetLiveness.Reconcile(cards, c => c.Model, left.Design.Widgets);
 
         Assert.Empty(change.Release);
         Assert.Equal(cards, change.Slots.Select(s => s.Existing));

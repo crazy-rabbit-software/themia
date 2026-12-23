@@ -45,7 +45,7 @@ public sealed class FenceIndexTests
     public void S15666_the_fences_looked_up_once_answer_as_the_view_walked()
     {
         var view = Desktop();
-        var index = FenceIndex.Of(view.OnlyLayout());
+        var index = FenceIndex.Of(view.Design);
 
         Assert.Equal(["first", "second"], index.Fences.Select(f => f.Widget.Id));
         Assert.Equal("first", index.FenceAt("first")?.Widget.Id);
@@ -68,14 +68,14 @@ public sealed class FenceIndexTests
         // The view-walking rules answer the same.
         foreach (var widget in view.Widgets)
         {
-            Assert.Equal(index.FenceAt(widget.Id)?.Widget.Id, DesktopFences.FenceAt(view.OnlyLayout(), widget.Id)?.Widget.Id);
+            Assert.Equal(index.FenceAt(widget.Id)?.Widget.Id, DesktopFences.FenceAt(view.Design, widget.Id)?.Widget.Id);
             if (widget.Config is IDesktopItemConfig item)
             {
-                Assert.Equal(DesktopFences.Holding(view.OnlyLayout(), item.Item)?.Widget.Id, index.Holding(item.Item)?.Widget.Id);
+                Assert.Equal(DesktopFences.Holding(view.Design, item.Item)?.Widget.Id, index.Holding(item.Item)?.Widget.Id);
             }
         }
 
-        Assert.Equal(DesktopFences.PaintOrder(view.OnlyLayout()).Select(w => w.Id), DesktopFences.PaintOrder(index).Select(w => w.Id));
+        Assert.Equal(DesktopFences.PaintOrder(view.Design).Select(w => w.Id), DesktopFences.PaintOrder(index).Select(w => w.Id));
     }
 
     [Fact]
@@ -137,8 +137,8 @@ public sealed class FenceIndexTests
         Assert.NotNull(stamp);
 
         // A widget or an icon moved, a card's config: nothing a collect reads.
-        view.OnlyLayout().Find("card")!.X = 0.4;
-        view.OnlyLayout().Find("icon-d")!.Y = 0.6;
+        view.Design.Find("card")!.X = 0.4;
+        view.Design.Find("icon-d")!.Y = 0.6;
         Assert.Equal(stamp, DesktopFences.CollectStamp(state));
 
         // An item taken out by hand, the rules, the source and the fences' order: what a collect reads.
@@ -152,9 +152,9 @@ public sealed class FenceIndexTests
         Assert.NotEqual(taken, ruled);
 
         // [S-19610] The fences' order is the view's (no layout's drawing order): the first taken out and added again is last.
-        view.OnlyLayout().SendToBack("second");
+        view.Design.SendToBack("second");
         Assert.Equal(ruled, DesktopFences.CollectStamp(state));
-        var fence = view.OnlyLayout().Find("first")!;
+        var fence = view.Design.Find("first")!;
         view.Remove(fence.Id);
         view.Add(fence);
         Assert.NotEqual(ruled, DesktopFences.CollectStamp(state));

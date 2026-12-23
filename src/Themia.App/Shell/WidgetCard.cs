@@ -466,7 +466,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     public WidgetInstance Model { get; private set; }
 
     /// <summary>
-    /// [S-19602] Show another placement of the same widget (another layout of the view on this display, a preview saved or
+    /// [S-19602] Show another placement of the same widget (the view's own arrangement or one scaled to this display, made or
     /// made again): the view keeps running, only the box it stands in is another's.
     /// </summary>
     internal void Rebind(WidgetInstance model)
@@ -844,7 +844,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// <summary>
     /// [S-2445] [S-14500] Where a grip's drag of (<paramref name="dxFrac"/>, <paramref name="dyFrac"/>) from
     /// <paramref name="start"/> puts this card: the moved edge on a whole cell of the grid, stopped at the sizing's Min and Max.
-    /// The one step of a grip's resize (the pointer's, and the grid-lock check's, [S-19623]).
+    /// The one step of a grip's resize (the pointer's, and a check's, [S-20898]).
     /// </summary>
     internal FracRect GripTo(FracRect start, ResizeHandle handle, double dxFrac, double dyFrac, ScreenMetrics metrics)
         => GridGeometry.Settle(GridGeometry.Resize(start, handle, dxFrac, dyFrac, metrics), metrics, handle, Limits);

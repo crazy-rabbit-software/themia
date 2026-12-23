@@ -268,12 +268,12 @@ public sealed class ShellKeyboardTests
         // View order is b, c, a; reading order is a (top), then b (left), then c.
         var view = View(At("b", 0.1, 0.5), At("c", 0.6, 0.5), At("a", 0.8, 0.1));
 
-        Assert.Equal("a", SelectionRules.Cycle(view.OnlyLayout(), null, backwards: false));
-        Assert.Equal("b", SelectionRules.Cycle(view.OnlyLayout(), "a", backwards: false));
-        Assert.Equal("c", SelectionRules.Cycle(view.OnlyLayout(), "b", backwards: false));
-        Assert.Equal("a", SelectionRules.Cycle(view.OnlyLayout(), "c", backwards: false));
-        Assert.Equal("c", SelectionRules.Cycle(view.OnlyLayout(), "a", backwards: true));
-        Assert.Equal("c", SelectionRules.Cycle(view.OnlyLayout(), null, backwards: true));
+        Assert.Equal("a", SelectionRules.Cycle(view.Design, null, backwards: false));
+        Assert.Equal("b", SelectionRules.Cycle(view.Design, "a", backwards: false));
+        Assert.Equal("c", SelectionRules.Cycle(view.Design, "b", backwards: false));
+        Assert.Equal("a", SelectionRules.Cycle(view.Design, "c", backwards: false));
+        Assert.Equal("c", SelectionRules.Cycle(view.Design, "a", backwards: true));
+        Assert.Equal("c", SelectionRules.Cycle(view.Design, null, backwards: true));
     }
 
     [Fact]
@@ -281,9 +281,9 @@ public sealed class ShellKeyboardTests
     {
         var view = View(At("a", 0.1, 0.1), At("b", 0.2, 0.1), At("c", 0.3, 0.1));
 
-        Assert.Equal("c", SelectionRules.Cycle(view.OnlyLayout(), "a", false, new HashSet<string> { "b" }));
-        Assert.Equal("a", SelectionRules.Cycle(view.OnlyLayout(), "gone", false));
-        Assert.Null(SelectionRules.Cycle(View().OnlyLayout(), null, false));
+        Assert.Equal("c", SelectionRules.Cycle(view.Design, "a", false, new HashSet<string> { "b" }));
+        Assert.Equal("a", SelectionRules.Cycle(view.Design, "gone", false));
+        Assert.Null(SelectionRules.Cycle(View().Design, null, false));
     }
 
     // ---- [S-1978] type-ahead ---------------------------------------------------------------------

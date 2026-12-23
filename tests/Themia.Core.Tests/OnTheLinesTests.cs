@@ -289,7 +289,7 @@ public sealed class OnTheLinesTests
 
         Assert.Equal(8, notes.Count);
         Assert.Contains("'t0'", notes[0], StringComparison.Ordinal);
-        Assert.All(view.OnlyLayout().Widgets.Take(8), w => OnLines(w.Rect, Owners));
+        Assert.All(view.Design.Widgets.Take(8), w => OnLines(w.Rect, Owners));
         Assert.Equal(new FracRect(0.1, 0.0066, 0.0234375, 0.0625), icon.Rect);
         Assert.False(GridSettle.Waits(state, settled));
         Assert.Empty(GridSettle.Apply(state, settled));

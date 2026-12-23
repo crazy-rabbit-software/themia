@@ -362,9 +362,9 @@ public static class QuickSet
     private static List<WidgetInstance> Selected(ViewState view, IEnumerable<string> ids)
     {
         var picked = new HashSet<string>(ids, StringComparer.Ordinal);
-        // In the drawing order of the view's first saved layout (ViewState.FirstLayout: no display decides a setting): the
+        // In the drawing order of the view's arrangement: the
         // first of them is the one a single choice names.
-        return [.. view.FirstLayout.Widgets.Where(w => picked.Contains(w.Id))];
+        return [.. view.Arrangement.Widgets.Where(w => picked.Contains(w.Id))];
     }
 
     private static int Apply(ViewState view, IEnumerable<string> ids, Func<WidgetInstance, bool> change)

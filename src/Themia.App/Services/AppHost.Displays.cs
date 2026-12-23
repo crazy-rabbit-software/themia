@@ -55,22 +55,18 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-19623] Debug checks only: a stand-in display gone, as the display pass closes the surface of a display no longer
-    /// reported: the surface closed and dropped, the previews made again, what waited for the displays settled.
+    /// [S-20898] Debug checks only: a stand-in display gone, as the display pass closes the surface of a display no longer
+    /// reported: the surface closed and dropped, what waited for the displays settled.
     /// </summary>
     internal void RetireSurfaceForCheck(DesktopWindow window)
     {
         window.CloseSurface();
         _windows.Remove(window);
         ForgetMetrics();
-        RefreshPreviews();
         SettleSurfaces();
     }
 
-    /// <summary>[S-19623] Debug checks only: whether <paramref name="layout"/> is a preview the host holds (never to be stored).</summary>
-    internal bool HoldsPreviewForCheck(Arrangement layout) => _previews.IsPreview(layout);
-
-    /// <summary>[S-19623] Debug checks only: a read of the desktop that lists <paramref name="items"/>, as the shell's listing hands it on.</summary>
+    /// <summary>[S-20898] Debug checks only: a read of the desktop that lists <paramref name="items"/>, as the shell's listing hands it on.</summary>
     internal void ListDesktopForCheck(IReadOnlyList<Themia.Sdk.DesktopItem> items)
     {
         Files.HostDesktopItems.Instance.AdoptForCheck(items);
@@ -250,9 +246,6 @@ internal sealed partial class AppHost
 
         ForgetMetrics();
 
-        // [S-19602] [S-19608] A display of another size shows its size's layout or a preview: nothing is written.
-        RefreshPreviews();
-
         // [S-849] Every surface is checked against its monitor whether or not the monitor changed: a
         // DPI change resizes the window to the rect Windows suggests, and that is not the monitor.
         foreach (var window in _windows)
@@ -264,6 +257,7 @@ internal sealed partial class AppHost
         // [S-20080] A surface this pass closed no longer holds the start open.
         NoteSurfaces();
 
+        // [S-20896] A display of another size, or with another work area, shows its view scaled to it: nothing is written.
         // [S-5560]..[S-5562] A display gone or back, a work area changed: the desktop's items follow;
         // [S-854] on settled metrics only (a new surface settles when its root has loaded).
         SettleSurfaces();

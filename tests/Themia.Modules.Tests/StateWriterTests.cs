@@ -76,12 +76,12 @@ public sealed class StateWriterTests : IDisposable
             view.Add(WidgetInstance.Create(Clock, new FracRect(0.5, 0.5, 0.1, 0.1)));
         }
 
-        view.RemoveAll(w => view.OnlyLayout().Find(w.Id)!.X < 0.15);
-        var kept = view.OnlyLayout().Widgets.ToList();
+        view.RemoveAll(w => view.Design.Find(w.Id)!.X < 0.15);
+        var kept = view.Design.Widgets.ToList();
         view.RemoveAll(_ => true);
         view.AddRange(kept);
-        view.OnlyLayout().Widgets[0].X = 0.7;
-        view.OnlyLayout().Widgets[0].Y = 0.8;
+        view.Design.Widgets[0].X = 0.7;
+        view.Design.Widgets[0].Y = 0.8;
         writer.SaveSoon();
         writer.SaveNow();
 
@@ -100,9 +100,9 @@ public sealed class StateWriterTests : IDisposable
         var writer = Writer(state, store);
 
         writer.SaveSoon();
-        state.Views[0].OnlyLayout().Widgets[0].X = 0.5;
+        state.Views[0].Design.Widgets[0].X = 0.5;
         writer.SaveSoon();
-        state.Views[0].OnlyLayout().Widgets[0].X = 0.6;
+        state.Views[0].Design.Widgets[0].X = 0.6;
         writer.SaveSoon();
 
         Assert.Equal(3, _armed);
@@ -146,7 +146,7 @@ public sealed class StateWriterTests : IDisposable
         writer.StartHistory();
         var history = writer.History!;
 
-        writer.Write(s => s.Views[0].OnlyLayout().Widgets[0].X = 0.5, UndoAction.Move);
+        writer.Write(s => s.Views[0].Design.Widgets[0].X = 0.5, UndoAction.Move);
         writer.SaveNow();
         await store.FlushAsync();
 
@@ -162,10 +162,10 @@ public sealed class StateWriterTests : IDisposable
             s =>
             {
                 s.Views[0].Remove(s.Views[0].Widgets[1].Id);
-                s.Views[0].OnlyLayout().Widgets[0].X = 0.9;
+                s.Views[0].Design.Widgets[0].X = 0.9;
                 s.Views[0].Widgets[0].Scale = 2;
                 ((ClockConfig)s.Views[0].Widgets[2].Config).HiddenParts = [];
-                var kept = s.Views[0].OnlyLayout().Widgets.ToList();
+                var kept = s.Views[0].Design.Widgets.ToList();
                 s.Views[0].RemoveAll(_ => true);
                 s.Views[0].AddRange(kept);
                 s.Views.Add(ViewState.Create("Half made"));
@@ -190,7 +190,7 @@ public sealed class StateWriterTests : IDisposable
 
         // And the history is whole: the step before the throw is still the one Ctrl+Z takes back.
         Assert.Equal(UndoAction.Move, history.Undo(state));
-        Assert.Equal(0, state.Views[0].OnlyLayout().Widgets[0].X);
+        Assert.Equal(0, state.Views[0].Design.Widgets[0].X);
     }
 
     [Fact]
@@ -202,7 +202,7 @@ public sealed class StateWriterTests : IDisposable
         var json = JsonSerializer.Serialize(state, StateJson.AppState);
 
         var written = writer.Write(
-            s => s.Views[0].OnlyLayout().Widgets[0].X = 0.4,
+            s => s.Views[0].Design.Widgets[0].X = 0.4,
             UndoAction.Move,
             settle: () => throw new InvalidOperationException("a refit's bug"));
 

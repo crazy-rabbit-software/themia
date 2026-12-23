@@ -35,12 +35,12 @@ public sealed class SettledMetricsTests
         widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.1, 370 / 2560.0, 130 / 1440.0)));
         state.Views.Add(new ViewState { Id = "home", Name = "Home" }.Holding(widgets));
 
-        // [S-19602] His layout of the 2560 x 1440 display, the boxes as they are.
-        state.Views[0].OnlyLayout().KeyFrom(GridGeometry.GridDims(Real.Screen), bound: true);
+        // Made on the 2560 x 1440 display, the boxes as they are.
+        state.Views[0].Design.MadeOn(GridGeometry.GridDims(Real.Screen));
         return state;
     }
 
-    private static List<FracRect> Rects(AppState state) => [.. state.Views[0].OnlyLayout().Widgets.Select(w => w.Rect)];
+    private static List<FracRect> Rects(AppState state) => [.. state.Views[0].Design.Widgets.Select(w => w.Rect)];
 
     private static void Arrange(AppState state, SurfaceMetrics surface)
     {
@@ -68,7 +68,7 @@ public sealed class SettledMetricsTests
         Arrange(ungated, Provisional with { Settled = true });
         Assert.NotEqual(Rects(alone), Rects(ungated));
 
-        // [S-19602] A display of another size never arranges this layout: it shows a preview of it.
+        // [S-20891] A display of another size never arranges the design: it shows it scaled.
         var other = Home();
         Arrange(other, OtherSize);
         Assert.Equal(Rects(Home()), Rects(other));

@@ -16,14 +16,14 @@ public sealed class ShellSettingsTests : IDisposable
     /// <summary>A small valid state file that the repair tests edit into a corrupt one.</summary>
     private const string StateFile = """
         {
-          "schemaVersion": 3,
+          "schemaVersion": 4,
           "views": [
             {
               "id": "v1",
               "name": "Desktop",
               "widgets": [
                 { "id": "w1", "kind": "Clock", "config": { "kind": "clock" } }
-              ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w1", "column": 100, "row": 100, "columns": 200, "rows": 200 } ] } ]
+              ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w1", "column": 100, "row": 100, "columns": 200, "rows": 200 } ] }
             }
           ],
           "activeViewId": "v1",

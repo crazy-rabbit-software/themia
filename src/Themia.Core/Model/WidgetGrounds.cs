@@ -68,7 +68,7 @@ public static class WidgetGrounds
     {
         ArgumentNullException.ThrowIfNull(state);
         var appWide = state.Design.Background;
-        return appWide.Kind != FillKind.Transparent || state.Views.Any(v => v.FirstLayout.Widgets.Any(w => PaintsCard(appWide, w)));
+        return appWide.Kind != FillKind.Transparent || state.Views.Any(v => v.Arrangement.Widgets.Any(w => PaintsCard(appWide, w)));
     }
 
     /// <summary>

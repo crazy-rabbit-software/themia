@@ -26,8 +26,8 @@ public sealed class GraphMergeTests
         var root = JsonNode.Parse(Fixture())!.AsObject();
         var widgets = root["views"]![0]!["widgets"]!.AsArray();
         var widget = widgets.Single(w => (string?)w!["id"] == "w00")!;
-        var box = root["views"]![0]!["layouts"]![0]!["boxes"]!.AsArray().Single(b => (string?)b!["id"] == "w00")!;
-        // [S-19601] Cells of the fixture's grid of 1000 x 1000: a quarter across, half down.
+        var box = root["views"]![0]!["arrangement"]!["boxes"]!.AsArray().Single(b => (string?)b!["id"] == "w00")!;
+        // [S-20890] Cells of the fixture's grid of 1000 x 1000: a quarter across, half down.
         box["column"] = 250;
         box["row"] = 500;
         widget["config"] = JsonNode.Parse(config);
@@ -37,7 +37,7 @@ public sealed class GraphMergeTests
     private static WidgetInstance Merged(ParseResult result)
     {
         Assert.Equal(ParseRefusal.None, result.Refusal);
-        return Assert.Single(result.State!.Views[0].OnlyLayout().Widgets, w => w.Id == "w00");
+        return Assert.Single(result.State!.Views[0].Design.Widgets, w => w.Id == "w00");
     }
 
     [Fact]

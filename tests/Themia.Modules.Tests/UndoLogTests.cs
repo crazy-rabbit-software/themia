@@ -145,7 +145,7 @@ public sealed class UndoLogTests
     public void S885_undo_a_delete_brings_the_widget_back_with_its_config_and_place()
     {
         var (state, view, _) = Desk();
-        var notes = view.OnlyLayout().Widgets[1];
+        var notes = view.Design.Widgets[1];
         ((NotesConfig)notes.Config).NoteId = "keep me";
         var history = new LayoutHistory(state);
 
@@ -154,8 +154,8 @@ public sealed class UndoLogTests
 
         Assert.Equal(UndoAction.Delete, history.Undo(state));
 
-        var back = Assert.Single(state.Views[0].OnlyLayout().Widgets, w => w.Id == notes.Id);
-        Assert.Equal(1, state.Views[0].OnlyLayout().Widgets.ToList().IndexOf(back));
+        var back = Assert.Single(state.Views[0].Design.Widgets, w => w.Id == notes.Id);
+        Assert.Equal(1, state.Views[0].Design.Widgets.ToList().IndexOf(back));
         Assert.Equal(notes.Rect, back.Rect);
         Assert.Equal("keep me", ((NotesConfig)back.Config).NoteId);
     }
@@ -191,10 +191,10 @@ public sealed class UndoLogTests
         history.Commit(state, UndoAction.Move);
 
         history.Undo(state);
-        Assert.Equal(0.1, view.OnlyLayout().Widgets[0].X);
+        Assert.Equal(0.1, view.Design.Widgets[0].X);
 
         Assert.Equal(UndoAction.Move, history.Redo(state));
-        Assert.Equal(0.6, view.OnlyLayout().Widgets[0].X);
+        Assert.Equal(0.6, view.Design.Widgets[0].X);
         Assert.False(history.CanRedo);
     }
 
@@ -214,7 +214,7 @@ public sealed class UndoLogTests
 
         history.Undo(state);
 
-        Assert.Equal(0.1, view.OnlyLayout().Widgets[0].X);
+        Assert.Equal(0.1, view.Design.Widgets[0].X);
         Assert.Equal("written after the move", ((NotesConfig)view.Widgets[1].Config).NoteId);
     }
 
@@ -228,7 +228,7 @@ public sealed class UndoLogTests
         history.Commit(state, UndoAction.Move);
         history.Undo(state);
 
-        Assert.Same(clock, state.Views[0].OnlyLayout().Widgets[0]);
+        Assert.Same(clock, state.Views[0].Design.Widgets[0]);
         Assert.Same(view, state.Views[0]);
     }
 
@@ -316,15 +316,15 @@ public sealed class UndoLogTests
     {
         var (state, view, clock) = Desk();
         var history = new LayoutHistory(state);
-        var before = view.OnlyLayout().Widgets.Select(w => w.Id).ToList();
+        var before = view.Design.Widgets.Select(w => w.Id).ToList();
 
-        Assert.True(view.OnlyLayout().BringToFront(clock.Id));
+        Assert.True(view.Design.BringToFront(clock.Id));
         history.Commit(state, UndoAction.Arrange);
-        Assert.NotEqual(before, view.OnlyLayout().Widgets.Select(w => w.Id));
+        Assert.NotEqual(before, view.Design.Widgets.Select(w => w.Id));
 
         history.Undo(state);
 
-        Assert.Equal(before, view.OnlyLayout().Widgets.Select(w => w.Id));
+        Assert.Equal(before, view.Design.Widgets.Select(w => w.Id));
     }
 
     [Fact]
@@ -341,7 +341,7 @@ public sealed class UndoLogTests
 
         history.Undo(state);
 
-        Assert.Same(clock, state.Views[0].OnlyLayout().Widgets[0]);
+        Assert.Same(clock, state.Views[0].Design.Widgets[0]);
         Assert.Empty(state.Views[1].Widgets);
     }
 

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "views": [
     {
       "id": "v00",
@@ -145,44 +145,42 @@
           }
         }
       ],
-      "layouts": [
-        {
-          "grid": {
-            "columns": 1000,
-            "rows": 1000
+      "arrangement": {
+        "grid": {
+          "columns": 1000,
+          "rows": 1000
+        },
+        "boxes": [
+          {
+            "id": "w00",
+            "column": 20,
+            "row": 50,
+            "columns": 140,
+            "rows": 250
           },
-          "boxes": [
-            {
-              "id": "w00",
-              "column": 20,
-              "row": 50,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w01",
-              "column": 220,
-              "row": 50,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w02",
-              "column": 420,
-              "row": 50,
-              "columns": 140,
-              "rows": 250
-            },
-            {
-              "id": "w03",
-              "column": 620,
-              "row": 50,
-              "columns": 140,
-              "rows": 250
-            }
-          ]
-        }
-      ]
+          {
+            "id": "w01",
+            "column": 220,
+            "row": 50,
+            "columns": 140,
+            "rows": 250
+          },
+          {
+            "id": "w02",
+            "column": 420,
+            "row": 50,
+            "columns": 140,
+            "rows": 250
+          },
+          {
+            "id": "w03",
+            "column": 620,
+            "row": 50,
+            "columns": 140,
+            "rows": 250
+          }
+        ]
+      }
     }
   ],
   "activeViewId": "v00",

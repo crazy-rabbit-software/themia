@@ -24,11 +24,11 @@ public sealed class WeatherNowFoldTests
     {
         var root = JsonNode.Parse(Fixture())!.AsObject();
         var widgets = root["views"]![0]!["widgets"]!.AsArray();
-        var boxes = root["views"]![0]!["layouts"]![0]!["boxes"]!.AsArray();
+        var boxes = root["views"]![0]!["arrangement"]!["boxes"]!.AsArray();
         foreach (var (id, kind, x, y, w, h) in added)
         {
             widgets.Add(JsonNode.Parse($$"""{ "id": "{{id}}", "config": { "kind": "{{kind}}", {{Place}} } }"""));
-            // [S-19601] Cells of the fixture's grid of 1000 x 1000.
+            // [S-20890] Cells of the fixture's grid of 1000 x 1000.
             boxes.Add(JsonNode.Parse($$"""{ "id": "{{id}}", "column": {{Cell(x)}}, "row": {{Cell(y)}}, "columns": {{Cell(w)}}, "rows": {{Cell(h)}} }"""));
         }
 
@@ -47,14 +47,14 @@ public sealed class WeatherNowFoldTests
             ("2fb5", "weatherForecast", 0.852, 0.063, 0.125, 0.278));
 
         Assert.Equal(ParseRefusal.None, result.Refusal);
-        var widgets = result.State!.Views[0].OnlyLayout().Widgets;
+        var widgets = result.State!.Views[0].Design.Widgets;
         Assert.DoesNotContain(widgets, w => w.Id.StartsWith("f287-weather", StringComparison.Ordinal) && w.Id != "f287-weatherSky");
 
         var summary = Assert.Single(widgets, w => w.Id == "f287-weatherSky");
         Assert.Equal("weatherNow", summary.Kind.Value);
         Assert.IsType<WeatherNowConfig>(summary.Config);
         Assert.Equal((47.3615, 9.45356), (((WeatherConfig)summary.Config).Latitude, ((WeatherConfig)summary.Config).Longitude));
-        // [S-19601] The owner's boxes to the thousandth: whole cells of the fixture's grid of 1000 x 1000.
+        // [S-20890] The owner's boxes to the thousandth: whole cells of the fixture's grid of 1000 x 1000.
         Assert.Equal((0.852, 0.007, 0.125, 0.056), (Math.Round(summary.Rect.X, 4), Math.Round(summary.Rect.Y, 4), Math.Round(summary.Rect.W, 4), Math.Round(summary.Rect.H, 4)));
 
         // The forecast under it is not a part: it stays as it was.
@@ -76,7 +76,7 @@ public sealed class WeatherNowFoldTests
     {
         var result = Load(("c", "weatherCondition", 0.5, 0.5, 0.1, 0.03));
 
-        var summary = Assert.Single(result.State!.Views[0].OnlyLayout().Widgets, w => w.Id == "c");
+        var summary = Assert.Single(result.State!.Views[0].Design.Widgets, w => w.Id == "c");
         Assert.Equal("weatherNow", summary.Kind.Value);
         Assert.Equal((0.5, 0.5), (summary.Rect.X, summary.Rect.Y));
     }

@@ -81,10 +81,10 @@ internal sealed partial class AppHost
         }
 
         var to = DeskCellDip;
-        foreach (var saved in State.Views.SelectMany(v => v.Layouts))
+        foreach (var saved in State.Views.Select(v => v.Arrangement))
         {
-            // [S-854] A layout on a display whose metrics are provisional rescales nothing. [S-19602] Every saved layout, each
-            // on its own metrics (a preview is made again from them at the new box).
+            // [S-854] One on a display whose metrics are provisional rescales nothing. Each view as the change works on it, on
+            // its own metrics.
             if (ArrangementMetricsOf(saved) is not { Writable: true } metrics)
             {
                 continue;
@@ -188,7 +188,6 @@ internal sealed partial class AppHost
             var files = deleted is null ? FileStepOf(plan, spots) : null;
             IUndoEffect? effect = deleted is not null ? deleted : files;
             UndoAction? step = deleted is not null ? UndoAction.DeleteDesktopItems : files is not null ? UndoAction.DesktopFiles : null;
-            // [S-19604] A drop on a display showing a preview saves it in this change (one step with the drop's, where it is one).
             Mutate(state => ReconcileDesktop(state, plan, spots, drops: true), undo: step, effect: effect);
         }
 
@@ -245,8 +244,8 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// [S-5520] [S-5521] [S-5526] Apply a plan: new items land in every view that shows all desktop icons, at its next free cells.
-    /// [S-19604] With <paramref name="drops"/> (a read of the desktop, not an undo's reconcile) an arrival dropped on a display
-    /// showing a preview saves that preview and lands at the drop there (<see cref="DropLayout"/>).
+    /// With <paramref name="drops"/> (a read of the desktop, not an undo's reconcile) the views are worked on as the
+    /// displays dropped on show them ([S-20895]), so an arrival lands at the drop.
     /// </summary>
     private void ReconcileDesktop(AppState state, DesktopPlan plan, IReadOnlyList<DesktopLandingSpot?> spots, bool drops = false)
     {
@@ -256,6 +255,16 @@ internal sealed partial class AppHost
         }
 
         var screen = DeskPrimaryScreen;
+        if (drops)
+        {
+            foreach (var spot in spots.OfType<DesktopLandingSpot>())
+            {
+                if (state.FindView(spot.ViewId) is { } view && SurfacesNow().FirstOrDefault(s => string.Equals(s.ViewId, view.Id, StringComparison.Ordinal) && s.Grid == spot.Grid) is { } surface)
+                {
+                    _ = EditArrangement(view, surface); // ignore: where it may not be written the arrival takes the first free spot
+                }
+            }
+        }
 
         // [S-5591] A drop's, a paste's or New ›'s arrivals land where they were expected (spots).
         var made = new Dictionary<string, string>(DesktopItemKeys.Comparer);
@@ -267,7 +276,7 @@ internal sealed partial class AppHost
                 made[item.Key] = widget.Id;
                 return widget;
             },
-            spots, MetricsOf, drops ? DropLayout : null);
+            spots, MetricsOf);
 
         // [S-5552] New ›'s arrival, if it landed, is renamed once this change is applied.
         for (var i = 0; i < spots.Count && i < plan.Arrivals.Count; i++)
@@ -282,16 +291,6 @@ internal sealed partial class AppHost
             Log.Info(Scope, $"{unplaced.Count} new desktop item(s) found no free cell; Add widget lists them");
         }
     }
-
-    /// <summary>
-    /// [S-19604] The layout a drop on <paramref name="grid"/> lands on where the display of that grid showing
-    /// <paramref name="view"/> shows a preview: that preview, saved by this change (<see cref="EditArrangement"/>); null when no such
-    /// display is there or it may not write.
-    /// </summary>
-    private Arrangement? DropLayout(ViewState view, GridSpace grid)
-        => SurfacesNow().FirstOrDefault(s => string.Equals(s.ViewId, view.Id, StringComparison.Ordinal) && s.Grid == grid) is { } surface
-            ? EditArrangement(view, surface)
-            : null;
 
     /// <summary>
     /// [S-5560]..[S-5562] The item widgets against the displays as they are: stand-ins for the items of an
@@ -318,19 +317,19 @@ internal sealed partial class AppHost
         var shown = surfaces.Where(s => State.FindView(s.ViewId) is not null)
             .Select(s => new DesktopShownView(ShownArrangement(State.FindView(s.ViewId)!, s), s.Screen)).ToList();
 
-        // [S-19602] A stand-in joins a saved layout: the primary's where it shows one, else its view's first, on its metrics.
+        // A stand-in joins the primary's view as a change works on it.
         DesktopShownView? primary = null;
         if (alive.FirstOrDefault(w => w.Monitor.IsPrimary) is { } main && State.FindView(main.CurrentViewId) is { } mainView)
         {
-            var layout = ShownArrangement(mainView, main.Surface);
-            primary = mainView.Layouts.Contains(layout) ? new DesktopShownView(layout, main.Metrics) : new DesktopShownView(mainView.FirstLayout, ArrangementMetricsOf(mainView.FirstLayout).Screen);
+            var (on, screen) = WorkedOn(mainView);
+            primary = new DesktopShownView(on, screen);
         }
 
         var plan = DesktopDisplays.Plan(State, [.. _displays.Select(d => d.Id)], shown, primary, HostDesktopItems.Instance.Items, (DeskCellDip.Width, DeskCellDip.Height));
         if (plan.Changes(State))
         {
             Log.Info(Scope, $"desktop items on the displays: +{plan.Adds.Count} stand-in(s), -{plan.Removes.Count}, {plan.Moves.Count} moved into the work area");
-            Mutate(state => DesktopDisplays.Apply(state, plan, (DeskCellDip.Width, DeskCellDip.Height), (item, rect) => NewItemWidget(kind.Id, item, rect), ArrangementMetricsOf), undo: null);
+            Mutate(state => DesktopDisplays.Apply(state, plan, (DeskCellDip.Width, DeskCellDip.Height), (item, rect) => NewItemWidget(kind.Id, item, rect)), undo: null);
         }
 
     }
@@ -343,39 +342,16 @@ internal sealed partial class AppHost
     /// </summary>
     public void AutoArrangeDesktopIcons()
     {
-        if (DesktopGrid.Packs(State, SurfacesNow(), DeskCellDip, ShownOn) is not { Count: > 0 } planned)
+        var packed = 0;
+        Mutate(state =>
         {
-            return;
-        }
-
-        Log.Info(Scope, $"{planned.Count} desktop icon(s) packed (Auto arrange icons)");
-        Mutate(_ =>
-        {
-            var surfaces = SurfacesNow();
-            var moves = DesktopGrid.Packs(State, surfaces, DeskCellDip, ShownOn);
-
-            // [S-19604] A layout the arrange moves icons on is saved where it is a preview (the same object: the moves stand).
-            foreach (var surface in surfaces)
+            foreach (var (widget, rect) in DesktopGrid.Packs(state, SurfacesNow(), DeskCellDip))
             {
-                if (ShownOn(surface) is { } shown && moves.Exists(m => shown.Widgets.Contains(m.Widget)) && EditArrangement(shown.View, surface) is null)
-                {
-                    moves.RemoveAll(m => shown.Widgets.Contains(m.Widget));
-                }
+                widget.Rect = rect;
+                packed++;
             }
-
-            MoveDesktopIcons(moves);
         }, undo: UndoAction.Move);
-    }
-
-    /// <summary>[S-19602] The layout <paramref name="surface"/> shows of its view (a preview included), or null for no view.</summary>
-    private Arrangement? ShownOn(SurfaceMetrics surface) => State.FindView(surface.ViewId) is { } view ? ShownArrangement(view, surface) : null;
-
-    private static void MoveDesktopIcons(List<(WidgetInstance Widget, FracRect Rect)> moves)
-    {
-        foreach (var (widget, rect) in moves)
-        {
-            widget.Rect = rect;
-        }
+        Log.Info(Scope, $"{packed} desktop icon(s) packed (Auto arrange icons)");
     }
 
     /// <summary>[S-5600] A new item widget: preset to its item (transparent and headerless by its kind's traits).</summary>
@@ -413,17 +389,12 @@ internal sealed partial class AppHost
 
         var block = UnplacedItems.Block(items.Count, DeskIconSize(screen));
         var widgets = items.Select((item, i) => NewItemWidget(kind.Id, item, block[i])).ToList();
-        // [S-19340] Laid on the layout of the view placing them: carried onto another view's as any copy.
-        var holder = new ViewState { Id = "desktop-item", Name = string.Empty };
-        holder.FirstLayout.Bind(GridGeometry.GridDims(screen));
-        foreach (var widget in widgets)
-        {
-            // The holder's one layout, no display's: nothing to spread to.
-            holder.Add(widget, holder.FirstLayout, ArrangementScreens.Unshown);
-        }
+        // [S-19340] Laid on the grid of the display placing them: carried onto another view's as any copy.
+        var holder = ViewState.Create(string.Empty, GridGeometry.GridDims(screen));
+        holder.AddRange(widgets);
 
         // [S-13710] Named by the icons' own names: the hint says what is placed.
-        if (PlacementPayload.ForIcons(holder.Layouts.Single(), [.. items.Select(i => i.Name)]) is { } payload)
+        if (PlacementPayload.ForIcons(holder.Design, [.. items.Select(i => i.Name)]) is { } payload)
         {
             BeginPlacement(payload);
         }

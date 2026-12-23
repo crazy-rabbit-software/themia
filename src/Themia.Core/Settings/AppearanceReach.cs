@@ -22,7 +22,7 @@ internal sealed class AppearanceReach
         _design = state.Design;
         _tokens = _design.Tokens ?? new LookTokens();
         var appWide = _design.Background;
-        var widgets = state.Views.SelectMany(v => v.FirstLayout.Widgets).ToList();
+        var widgets = state.Views.SelectMany(v => v.Arrangement.Widgets).ToList();
 
         Cards = WidgetGrounds.PaintsCards(state);
         Glass = _design.Material == CardMaterial.LiquidGlass;

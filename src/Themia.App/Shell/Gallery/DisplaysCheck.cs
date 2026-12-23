@@ -9,6 +9,7 @@ using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Storage;
+using Themia.Core.Widgets;
 using Themia.Sdk;
 
 namespace Themia.App.Shell.Gallery;
@@ -30,9 +31,10 @@ namespace Themia.App.Shell.Gallery;
 /// ([S-19104]), and a widget placed at either far edge lands clear of both taskbars. Writes
 /// <c>displays.txt</c> (PASS or FAIL per check) and <c>display-left.png</c> / <c>display-right.png</c> (the first view,
 /// the dragged widgets over the taskbars) and <c>display-left-work.png</c> / <c>display-right-work.png</c> (the second),
-/// each taskbar's strip tinted. Nothing reaches the real displays or the user's state. The screen sizes' scenarios (a
-/// layout per size, the previews, what a display change stores, the seed) are the grid-lock check's ([S-19623],
-/// <see cref="LayoutsCheck"/>).
+/// each taskbar's strip tinted. [S-20891] [S-20895] At the end a view laid on the left display is shown on a coarser and on a
+/// finer one: showing stores nothing, every card there on that display's grid lines, a widget dragged there lands exactly where it was
+/// dropped with nothing else moved there, one undo takes it back, and a display gone stores nothing
+/// (<c>display-coarser.png</c>, <c>display-finer.png</c>). Nothing reaches the real displays or the user's state.
 /// </summary>
 internal static class DisplaysCheck
 {
@@ -57,7 +59,8 @@ internal static class DisplaysCheck
         one view on two stand-in displays, the taskbar left on one and right on the other, through a real host and surfaces:
         the layout begun at each display's visible corner, every card clear of both taskbars, placement at the far edges, a
         widget dragged over each taskbar staying there (the visible minimum kept), a view shown on the other display with
-        nothing stored moved, PASS or FAIL [S-855] [S-19100] [S-19104]
+        nothing stored moved; then a view on a coarser and a finer display: shown scaled with nothing stored, edited there,
+        undone, PASS or FAIL [S-855] [S-19100] [S-19104] [S-20898]
         """,
         run => RunAsync(run.PathArg(0)));
 
@@ -274,6 +277,8 @@ internal static class DisplaysCheck
             {
                 await Picture(surface, Path.Combine(outDir, $"display-{name}-work.png")).ConfigureAwait(true);
             }
+
+            await OtherSizesAsync(stand, left, outDir, Say, Check).ConfigureAwait(true);
         }
         catch (Exception ex)
         {
@@ -285,6 +290,91 @@ internal static class DisplaysCheck
         }
 
         return await report.FinishAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>[S-20891] [S-20895] A view laid on <paramref name="left"/> shown on a coarser and on a finer display, and edited on each.</summary>
+    private static async Task OtherSizesAsync(StandInDesktop stand, DesktopWindow left, string outDir, Action<string> say, Action<bool, string> check)
+    {
+        var host = stand.Host;
+
+        host.StartHistoryForCheck();
+        var made = ScaleScreen.Of(left.Metrics);
+        var view = ViewState.Create("Scaled", made.Grid, made.Area);
+        foreach (var (kind, box) in new (string, CellBox)[]
+        {
+            ("clock", new(2, 3, 41, 17)), ("notes", new(43, 3, 31, 40)), ("notes", new(75, 3, 31, 40)), ("clock", new(106, 3, 41, 17)),
+            ("calendar", new(11, 47, 47, 37)), ("header", new(120, 70, 29, 13)),
+        })
+        {
+            ScratchViews.Place(view, WidgetInstance.Create(new WidgetId(kind), made.Grid.Frac(box)));
+        }
+
+        host.Mutate(s => { s.Views.Add(view); s.ShowViewOn(LeftId, view.Id); }, undo: null);
+        await stand.ReadyAsync("the view of other sizes").ConfigureAwait(true);
+        host.SettleSurfaces();
+
+        string Stored()
+        {
+            var design = host.State.FindView(view.Id)!.Design;
+            return $"{design.Grid} {design.Area}: {string.Join("; ", design.Widgets.Select(w => $"{w.Id} {GridBoxes.Cells(w.Rect, design.Grid)}"))}";
+        }
+
+        foreach (var (name, width, height) in new[] { ("coarser", 1366, 768), ("finer", 1920, 1080) })
+        {
+            var stored = Stored();
+            var id = "displays-check-" + name;
+            host.Mutate(s => s.ShowViewOn(id, view.Id), undo: null);
+            var surface = stand.AddAtHundred(StandInDesktop.Display(id, StandInDesktop.OffScreen(width, height, left: 6000)));
+            stand.Show(surface);
+            await stand.ReadyAsync($"the {name} display").ConfigureAwait(true);
+            host.SettleSurfaces();
+            await stand.ReadyAsync($"the {name} display settled").ConfigureAwait(true);
+
+            Arrangement Shown() => host.ShownArrangement(host.State.FindView(view.Id)!, surface.Surface);
+            say($"  a view of {made.Grid.Cols} x {made.Grid.Rows} cells on a {name} display of {Shown().Grid.Cols} x {Shown().Grid.Rows}:");
+            check(Stored() == stored, $"  {name}: showing it stores nothing");
+            OnLines(name + ", shown", surface, Shown(), check);
+
+            // The third card to a free place there, as a drag lands.
+            var before = Shown().Widgets.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
+            var moved = Shown().Widgets[^1];
+            var (cells, _) = GridBoxes.Cells(moved.Rect, Shown().Grid);
+            var to = Shown().Grid.Frac(cells with { X = Shown().Grid.Cols - cells.W - 3, Y = cells.Y - 9 });
+            host.Land(surface, [new Landing(moved.Id, to)], UndoAction.Move);
+            host.SettleSurfaces();
+            await stand.ReadyAsync($"a widget moved on the {name} display").ConfigureAwait(true);
+            check(Shown().Find(moved.Id)!.Rect == to, $"  {name}: the widget stands exactly where it was dropped");
+            check(Shown().Widgets.All(w => w.Id == moved.Id || w.Rect == before[w.Id]), $"  {name}: nothing else moved there");
+            check(Stored() != stored, $"  {name}: the move is stored, on {host.State.FindView(view.Id)!.Design.Grid}");
+            OnLines(name + ", edited", surface, Shown(), check);
+            OnLines("left, following", left, host.ShownArrangement(host.State.FindView(view.Id)!, left.Surface), check);
+            await Picture(surface, Path.Combine(outDir, $"display-{name}.png")).ConfigureAwait(true);
+
+            host.Undo();
+            await stand.ReadyAsync($"the move undone on the {name} display").ConfigureAwait(true);
+            check(Stored() == stored, $"  {name}: one undo brings the stored arrangement back");
+            check(Shown().Widgets.All(w => w.Rect == before[w.Id]), $"  {name}: and what the display shows");
+            OnLines(name + ", undone", surface, Shown(), check);
+
+            stand.Remove(surface);
+            host.SettleSurfaces();
+            await stand.ReadyAsync($"the {name} display gone").ConfigureAwait(true);
+            check(Stored() == stored, $"  {name}: the display gone stores nothing");
+        }
+    }
+
+    /// <summary>Every card of <paramref name="surface"/> painted on the pixels of its box's grid lines, whole cells of the display's grid.</summary>
+    private static void OnLines(string name, DesktopWindow surface, Arrangement shown, Action<bool, string> check)
+    {
+        var scale = surface.Monitor.Bounds.Width / surface.Metrics.Display.Width;
+        var off = shown.Widgets.Where(w =>
+        {
+            var cell = GridGeometry.PaintedCell(w.Rect, surface.Metrics, scale);
+            return !GridBoxes.Cells(w.Rect, shown.Grid).Whole || surface.CardFor(w.Id) is not { } card
+                || Math.Abs(Canvas.GetLeft(card) - cell.X) > 0.01 || Math.Abs(Canvas.GetTop(card) - cell.Y) > 0.01
+                || Math.Abs(card.Width - cell.Width) > 0.01 || Math.Abs(card.Height - cell.Height) > 0.01;
+        }).Select(w => w.Kind.Value).ToList();
+        check(shown.Grid == GridGeometry.GridDims(surface.Metrics) && off.Count == 0, $"  {name}: every card on its grid lines{(off.Count > 0 ? ", but " + string.Join(", ", off) : string.Empty)}");
     }
 
     /// <summary>The display's own work area in the surface's DIPs.</summary>
@@ -350,7 +440,7 @@ internal static class DisplaysCheck
         return null;
     }
 
-    /// <summary>The surface drawn, its taskbar's strip tinted: what the display shows outside it is cut away by the region (the layouts check's pictures too).</summary>
+    /// <summary>The surface drawn, its taskbar's strip tinted: what the display shows outside it is cut away by the region.</summary>
     internal static async Task Picture(DesktopWindow surface, string path)
     {
         var work = WorkDips(surface);

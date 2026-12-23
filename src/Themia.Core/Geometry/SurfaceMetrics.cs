@@ -13,7 +13,7 @@ public readonly record struct SurfaceMetrics(string ViewId, ScreenMetrics Screen
     /// <summary>[S-19301] Whether the surface is the primary display's: what a view shown on several first takes its made-on screen from.</summary>
     public bool Primary { get; init; }
 
-    /// <summary>[S-19601] The widget grid of <see cref="Screen"/> in whole cells: the key of the layout a surface shows.</summary>
+    /// <summary>[S-20890] The widget grid of <see cref="Screen"/> in whole cells: which says whether a surface shows its view's design or it scaled.</summary>
     public GridSpace Grid => GridGeometry.GridDims(Screen);
 
     /// <summary>[S-854] Geometry may be written by these metrics: they are settled and usable.</summary>

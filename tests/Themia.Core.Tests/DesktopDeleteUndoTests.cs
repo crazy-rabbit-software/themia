@@ -183,7 +183,7 @@ public sealed class DesktopDeleteUndoTests
         var come = DesktopReconcile.Plan(state, [new DesktopItem(Desk + "a.txt", "a.txt", DesktopItemKind.File)], []);
         Assert.Empty(come.Arrivals);
         Assert.Empty(come.Gone);
-        Assert.Equal(spot, home.OnlyLayout().Widgets[0].Rect);
+        Assert.Equal(spot, home.Design.Widgets[0].Rect);
 
         // Without the wait it would have gone.
         Assert.Equal(["w"], DesktopReconcile.Plan(state, [], []).Gone);

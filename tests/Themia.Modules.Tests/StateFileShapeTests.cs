@@ -9,8 +9,7 @@ using Xunit;
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-44] [S-19600] The state file's shape, byte for byte (Fixtures/state-shape.json, written once by the build before the
-/// model held a view's layouts apart from its widgets): two views, one with every view property and widgets with every
+/// [S-44] [S-19600] The state file's shape, byte for byte (Fixtures/state-shape.json): two views, one with every view property and widgets with every
 /// look property set, one empty. A refactor of the model leaves the file as it was: what is read writes back the same
 /// bytes, and the same state built in memory writes them too.
 /// </summary>
@@ -45,7 +44,7 @@ public sealed class StateFileShapeTests
             Color = "#336699",
             DesktopIcons = ViewDesktopIcons.Chosen,
         };
-        home.OnlyLayout().Bind(new GridSpace(200, 100));
+        home.Design.MadeOn(new GridSpace(200, 100));
         home.Add(clock);
         home.Add(note);
 

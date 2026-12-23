@@ -29,8 +29,8 @@ public static class ViewOps
         copy.Color = source.Color;
         copy.DesktopIcons = source.DesktopIcons;
 
-        // [S-19612] Every widget under a fresh id, then every layout copied whole through the old ids' new ones: its grid
-        // ([S-19620]: a design's mark too), each box and the drawing order.
+        // [S-19612] Every widget under a fresh id, then the arrangement copied whole through the old ids' new ones: its grid,
+        // each box and the drawing order.
         var widgets = source.Widgets.Select(w => w.Clone()).ToList();
         var copies = new Dictionary<ViewWidget, ViewWidget>(ReferenceEqualityComparer.Instance);
         foreach (var (was, made) in source.Widgets.Zip(widgets))
@@ -38,14 +38,9 @@ public static class ViewOps
             copies[was] = made;
         }
 
-        var layouts = source.Layouts.Select(layout =>
-        {
-            var made = new Arrangement(copy);
-            made.KeyFrom(layout.Grid, layout.Bound);
-            made.Hold(layout.Widgets.Select(placed => new WidgetInstance(copies[placed.Widget]) { Rect = placed.Rect }));
-            return made;
-        }).ToList();
-        copy.Arrange(widgets, layouts);
+        copy.Arrange(widgets);
+        copy.Design.MadeOn(source.Design.Grid, source.Design.Area);
+        copy.Design.Hold(source.Design.Widgets.Select(placed => new WidgetInstance(copies[placed.Widget]) { Rect = placed.Rect }));
 
         state.Views.Insert(index + 1, copy);
         return copy;

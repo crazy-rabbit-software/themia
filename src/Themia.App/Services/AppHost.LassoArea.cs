@@ -85,11 +85,11 @@ internal sealed partial class AppHost
         Mutate(
             state =>
             {
-                // [S-19604] [S-19606] Laid on the layout the display edits (a preview saved by it); spread to the view's others.
+                // [S-20895] Laid on what the display shows.
                 var view = state.FindView(viewId) ?? state.ActiveView();
-                if (EditArrangement(view, surface.Surface) is { } layout)
+                if (EditArrangement(view, surface.Surface) is not null)
                 {
-                    view.Add(widget, layout, ArrangementMetricsOf);
+                    view.Add(widget);
                 }
             },
             undo: UndoAction.Add);

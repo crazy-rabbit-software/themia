@@ -38,8 +38,8 @@ internal sealed partial class DesktopWindow
     private ViewState ViewForThisMonitor(AppState state) => state.ViewForMonitor(_monitor.Id);
 
     /// <summary>
-    /// [S-19601] [S-19602] The layout this display shows of its view (<see cref="AppHost.ShownArrangement"/>): the view's layout of
-    /// this display's size, or a preview of one. The cards are its widgets, in its drawing order, at its boxes.
+    /// [S-20891] What this display shows of its view (<see cref="AppHost.ShownArrangement"/>): the view's arrangement, scaled to
+    /// this display where it was made on another grid. The cards are its widgets, in its drawing order, at its boxes.
     /// </summary>
     internal Arrangement Layout => _host.ShownArrangement(ViewForThisMonitor(_host.State), Surface);
 
@@ -294,7 +294,7 @@ internal sealed partial class DesktopWindow
         {
             if (existing is not null)
             {
-                // [S-19602] The same widget placed on another layout of the view: the card shows that placement now.
+                // [S-19602] The same widget placed on another arrangement of the view (its own, or scaled to this display): the card shows that placement now.
                 if (!ReferenceEquals(existing.Model, model))
                 {
                     existing.Rebind(model);

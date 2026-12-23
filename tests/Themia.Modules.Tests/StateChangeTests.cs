@@ -39,7 +39,7 @@ public sealed class StateChangeTests
         var writer = Writer(state);
         var id = state.Views[0].Widgets[2].Id;
 
-        Assert.True(writer.Write(s => s.Views[0].OnlyLayout().Widgets[2].X = 0.6, UndoAction.Move));
+        Assert.True(writer.Write(s => s.Views[0].Design.Widgets[2].X = 0.6, UndoAction.Move));
         var change = writer.TakeChange();
 
         Assert.Equal([id], change.Moved);
@@ -123,7 +123,7 @@ public sealed class StateChangeTests
     {
         var state = Desk();
         var writer = Writer(state);
-        var (moved, changed) = (state.Views[0].OnlyLayout().Widgets[0], state.Views[0].OnlyLayout().Widgets[1]);
+        var (moved, changed) = (state.Views[0].Design.Widgets[0], state.Views[0].Design.Widgets[1]);
 
         // A write whose owner drew nothing (relayout: false), then another.
         Assert.True(writer.Write(_ => moved.Y = 0.4));
@@ -160,7 +160,7 @@ public sealed class StateChangeTests
         writer.StartHistory();
         var history = writer.History!;
 
-        Assert.True(writer.Write(s => s.Views[0].OnlyLayout().Widgets[0].X = 0.5, UndoAction.Move));
+        Assert.True(writer.Write(s => s.Views[0].Design.Widgets[0].X = 0.5, UndoAction.Move));
         var version = history.Version;
 
         Assert.True(writer.Write(s => s.Design.CornerRadiusPx = 2));
@@ -168,6 +168,6 @@ public sealed class StateChangeTests
 
         Assert.Equal(version, history.Version);
         Assert.Equal(UndoAction.Move, history.Undo(state));
-        Assert.Equal(0, state.Views[0].OnlyLayout().Widgets[0].X);
+        Assert.Equal(0, state.Views[0].Design.Widgets[0].X);
     }
 }

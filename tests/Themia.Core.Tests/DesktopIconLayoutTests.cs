@@ -238,13 +238,13 @@ public sealed class DesktopIconLayoutTests
         var row = Enumerable.Range(0, 4).Select(k => Icon($"r{k}", Dip(700 + (k * 80), 900, 80, 100))).ToList();
         view.AddRange(column);
         view.AddRange(row);
-        var origin = view.OnlyLayout().Widgets.Select(w => InDip(w.Rect)).ToList();
+        var origin = view.Design.Widgets.Select(w => InDip(w.Rect)).ToList();
 
         var from = DesktopIconLayout.Below;
         foreach (var to in new[] { DesktopIconLayout.Beside, DesktopIconLayout.IconOnly, DesktopIconLayout.Beside, DesktopIconLayout.Below })
         {
             var box = DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
-            DesktopGrid.Rebox(view.OnlyLayout(), DesktopCell.Grid(DesktopIconSize.Medium, from), DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
+            DesktopGrid.Rebox(view.Design, DesktopCell.Grid(DesktopIconSize.Medium, from), DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
 
             // Every icon at the new box, none on another, none on the clock, all on the display.
             var icons = column.Concat(row).ToList();
@@ -267,11 +267,11 @@ public sealed class DesktopIconLayoutTests
         }
 
         // Back at text below: where they began.
-        Assert.Equal(origin, view.OnlyLayout().Widgets.Select(w => InDip(w.Rect)));
+        Assert.Equal(origin, view.Design.Widgets.Select(w => InDip(w.Rect)));
 
         // The same cell both ways moves nothing.
         var cell = DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below);
-        Assert.False(DesktopGrid.Rebox(view.OnlyLayout(), cell, cell, Owner));
+        Assert.False(DesktopGrid.Rebox(view.Design, cell, cell, Owner));
     }
 
     [Fact]
@@ -281,7 +281,7 @@ public sealed class DesktopIconLayoutTests
         var icons = Enumerable.Range(0, 5).Select(k => Icon($"c{k}", Dip(10, 10 + (k * 100), 80, 100))).ToList();
         view.AddRange(icons);
 
-        Assert.True(DesktopGrid.Rebox(view.OnlyLayout(), DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Large, DesktopIconLayout.Beside), Owner));
+        Assert.True(DesktopGrid.Rebox(view.Design, DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Large, DesktopIconLayout.Beside), Owner));
 
         var box = DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Large, DesktopIconLayout.Beside), Owner);
         Assert.All(icons, i => Assert.Equal((box.W, box.H), (i.Rect.W, i.Rect.H)));
@@ -311,15 +311,15 @@ public sealed class DesktopIconLayoutTests
         // Free icons in a row right under the fence, and laid as text below has them.
         var free = Enumerable.Range(0, 4).Select(k => Icon($"r{k}", Dip(400 + (k * 80), 430, 80, 100))).ToList();
         view.AddRange(free);
-        DesktopFences.Lay(view.OnlyLayout(), Owner);
-        var before = view.OnlyLayout().Widgets.Except(free).Select(w => w.Rect).ToList();
+        DesktopFences.Lay(view.Design, Owner);
+        var before = view.Design.Widgets.Except(free).Select(w => w.Rect).ToList();
 
-        DesktopGrid.Rebox(view.OnlyLayout(), DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
-        Assert.False(DesktopFences.Lay(view.OnlyLayout(), Owner));
+        DesktopGrid.Rebox(view.Design, DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
+        Assert.False(DesktopFences.Lay(view.Design, Owner));
 
         // [S-19950] The fence has its own item size and style: its box and its icons' are the ones they were.
         var box = below;
-        Assert.Equal(before, view.OnlyLayout().Widgets.Except(free).Select(w => w.Rect));
+        Assert.Equal(before, view.Design.Widgets.Except(free).Select(w => w.Rect));
         var config = (FenceFake)fence.Config;
         Assert.Equal(Math.Round(fence.W / box.W), fence.W / box.W, 9);
         Assert.Equal(Math.Round((fence.H - title) / box.H), (fence.H - title) / box.H, 9);

@@ -115,7 +115,7 @@ public static class ShowcaseViews
                         WidgetStyles.Set(widget.Config, style.Value);
                     }
                     // A new view's one layout, which no display shows yet: nothing to spread to.
-                    view.Add(widget, view.FirstLayout, ArrangementScreens.Unshown);
+                    view.Add(widget);
                 }
 
                 views.Add(view);

@@ -193,18 +193,6 @@ public sealed class SettingOwnershipTests
         {
             // ignore: the ownership guard only reads the lines.
         }
-
-        public Themia.Core.Geometry.GridSpace? Grid(string displayId) => null;
-
-        public void DeleteLayout(string viewId, Themia.Core.Geometry.GridSpace grid)
-        {
-            // ignore: a command, not a setting.
-        }
-
-        public void RemakeLayout(string viewId, Themia.Core.Geometry.GridSpace grid, Themia.Core.Geometry.GridSpace from)
-        {
-            // ignore: a command, not a setting.
-        }
     }
 
     /// <summary>The words of every setting the bar's menus and the card's own rows set: what a widget's line may not be called.</summary>

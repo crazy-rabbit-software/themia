@@ -44,10 +44,9 @@ internal static partial class EditBarRender
         "editbar",
         "<outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow|indents] [--case name] [--raster 100]",
         """
-        the edit bar (editbar-*: nothing, one, several selected, problems, an entry open, Add widget lit, a preview's
-        words (-preview), the layout's words gone first (-layout-narrow), narrow), placing [S-19611];
-        every page's flyout with its pickers open (page-*-general*, -accounts*, -display*, -views* with a view's layouts
-        (-views-layouts, -remake, -layout-delete), -appearance*);
+        the edit bar (editbar-*: nothing, one, several selected, problems, an entry open, Add widget lit,
+        narrow), placing;
+        every page's flyout with its pickers open (page-*-general*, -accounts*, -display*, -views*, -appearance*);
         the selection's page beside real cards (select-*) [S-2328]; the edit marks (marks-*) and a block resized by the
         selection's frame (marks-*-block*, [S-2460]); a flyout following its page as a card opens and closes (-follow-*, [S-2350]);
         each flyout's hit probe and press check said beside its picture [S-2346]. There is no settings window [S-3585]
@@ -152,31 +151,19 @@ internal static partial class EditBarRender
         var mixed = new BarSelection(Str.Shell_Views_WidgetCount.Plural(3), Glyphs.Apps);
         var wide = ScreenWidth - (2 * ShellMetricsBarTop);
 
-        // [S-19611] The bar on a display with its own layout (2,560 × 1,440) says so; the -preview shot on one of 1,920 × 1,080
-        // showing a preview from it.
-        var view = Core.Model.ViewState.Create("Desk", new Core.Geometry.GridSpace(256, 144));
-        var own = Core.Model.LayoutNames.Status(view, new Core.Geometry.GridSpace(256, 144));
-        var preview = Core.Model.LayoutNames.Status(view, new Core.Geometry.GridSpace(192, 108));
-
-        await Shot(screen, Bar(new EditBarState(null, 0, null, false, wide) { Layout = own }), outDir, $"editbar-{theme}.png").ConfigureAwait(true);
-        // The preview's words are longer: on this 1,280-DIP stand-in they are the first to go, so its picture is a 1,440-DIP display's.
-        await Shot(screen, Bar(new EditBarState(null, 0, null, false, 1440 - (2 * ShellMetricsBarTop)) { Layout = preview }), outDir, $"editbar-{theme}-preview.png", room: 1440).ConfigureAwait(true);
-        await Shot(screen, Bar(new EditBarState(clock, 0, null, true, wide) { Layout = own }), outDir, $"editbar-{theme}-widget.png").ConfigureAwait(true);
-        await Shot(screen, Bar(new EditBarState(two, 0, null, false, wide) { Layout = own }), outDir, $"editbar-{theme}-many.png").ConfigureAwait(true);
-        await Shot(screen, Bar(new EditBarState(mixed, 0, null, false, wide) { Layout = own }), outDir, $"editbar-{theme}-mixed.png").ConfigureAwait(true);
-        await Shot(screen, Bar(new EditBarState(clock, 2, null, false, wide) { Layout = preview }), outDir, $"editbar-{theme}-errors.png").ConfigureAwait(true);
-        await Shot(screen, Bar(new EditBarState(null, 0, SettingsPageId.General, false, wide) { Layout = own }), outDir, $"editbar-{theme}-open.png").ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(null, 0, null, false, wide)), outDir, $"editbar-{theme}.png").ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(clock, 0, null, true, wide)), outDir, $"editbar-{theme}-widget.png").ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(two, 0, null, false, wide)), outDir, $"editbar-{theme}-many.png").ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(mixed, 0, null, false, wide)), outDir, $"editbar-{theme}-mixed.png").ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(clock, 2, null, false, wide)), outDir, $"editbar-{theme}-errors.png").ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(null, 0, SettingsPageId.General, false, wide)), outDir, $"editbar-{theme}-open.png").ConfigureAwait(true);
         var longName = new BarSelection("Weather in San Francisco and the Bay Area", ModuleCatalog.Of(new WidgetId("weatherNow")).Glyph);
 
-        // [S-19611] One DIP short of the bar with the preview's words: they go first, nothing else changes.
-        var full = Bar(new EditBarState(longName, 0, null, true, double.PositiveInfinity) { Layout = preview }).BarWidth;
-        var room = Math.Ceiling(full - 1 + (2 * ShellMetricsBarTop));
-        await Shot(screen, Bar(new EditBarState(longName, 0, null, true, full - 1) { Layout = preview }), outDir, $"editbar-{theme}-layout-narrow.png", room: room).ConfigureAwait(true);
-        await Shot(screen, Bar(new EditBarState(longName, 0, null, true, 900 - (2 * ShellMetricsBarTop)) { Layout = preview }), outDir, $"editbar-{theme}-narrow.png", room: 900).ConfigureAwait(true);
-        await Shot(screen, Bar(new EditBarState(longName, 0, null, true, 640 - (2 * ShellMetricsBarTop)) { Layout = preview }), outDir, $"editbar-{theme}-narrowest.png", room: 640).ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(longName, 0, null, true, 900 - (2 * ShellMetricsBarTop))), outDir, $"editbar-{theme}-narrow.png", room: 900).ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(longName, 0, null, true, 640 - (2 * ShellMetricsBarTop))), outDir, $"editbar-{theme}-narrowest.png", room: 640).ConfigureAwait(true);
 
         // [S-16728] Add widget lit: the widget gallery open under it.
-        await Shot(screen, Bar(new EditBarState(null, 0, null, false, wide) { AddOpen = true, Layout = own }), outDir, $"editbar-{theme}-gallery.png").ConfigureAwait(true);
+        await Shot(screen, Bar(new EditBarState(null, 0, null, false, wide) { AddOpen = true }), outDir, $"editbar-{theme}-gallery.png").ConfigureAwait(true);
 
         var hint = new TextBlock
         {

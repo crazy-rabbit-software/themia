@@ -1,6 +1,5 @@
 using Themia.App.Shell;
 using Themia.Core.Desktop;
-using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Shell;
@@ -51,18 +50,6 @@ public interface IViewsMenuHost
 
     /// <summary>[S-5527] Show a desktop item on a view (at its first free spot) or hide it from that view, one undo step.</summary>
     void ShowDesktopItem(string viewId, string key, bool shown);
-
-    /// <summary>
-    /// [S-19601] [S-19611] The grid a connected display shows its view's layout of (its size in DIPs in whole cells,
-    /// <c>SurfaceMetrics.Grid</c>); null where Themia has no surface on it or its size is not known yet.
-    /// </summary>
-    GridSpace? Grid(string displayId);
-
-    /// <summary>[S-19611] Delete a view's layout of a grid (never its only one), one undo step; a display of that size then shows a preview.</summary>
-    void DeleteLayout(string viewId, GridSpace grid);
-
-    /// <summary>[S-19611] Lay a view's layout of <paramref name="grid"/> again as the fit from its layout of <paramref name="from"/>, one undo step.</summary>
-    void RemakeLayout(string viewId, GridSpace grid, GridSpace from);
 }
 
 /// <summary>
@@ -70,7 +57,7 @@ public interface IViewsMenuHost
 /// <c>LayoutsRows</c>, docs/widgets.md §585, §595): under "Your views" every view in the user's order, each a card
 /// that opens (a thing): its mark in its colour, its name, where it is shown and how many widgets it holds under
 /// it, Show on this display, Duplicate and Delete at its head's end, dragged or Ctrl+Up / Down into order; opened, its
-/// Name, Icon and Colour, its Desktop icons and its Layouts. Then "Add a view". Nothing here acts on "the selected view": every line is
+/// Name, Icon and Colour, and its Desktop icons. Then "Add a view". Nothing here acts on "the selected view": every line is
 /// one view's. Which view a display shows is that display's (the Display page, [S-2314]); Show on this display
 /// is a command, as the view bar's chip is. Keys hold the views' ids, so a rename, a language switch or a move
 /// keeps what is open open.
@@ -104,7 +91,7 @@ public static class ViewsMenu
 
     /// <summary>
     /// [S-2313] One view's card: its head (mark, name, where it is shown and its widgets, Show on this display, Duplicate and
-    /// Delete), and opened its Name, Icon, Colour, Desktop icons and Layouts.
+    /// Delete), and opened its Name, Icon, Colour and Desktop icons.
     /// </summary>
     private static SettingsSubmenu View(IViewsMenuHost host, ViewState view, SettingsOrder order)
     {
@@ -143,18 +130,10 @@ public static class ViewsMenu
             .. DesktopIcons(host, view),
         ];
 
-        // [S-19611] Its layouts: one per screen size it was edited on, and the connected displays showing a preview of it.
-        if (Layouts(host, view) is { } layouts)
-        {
-            lines.Add(layouts);
-        }
-
         return new SettingsSubmenu(key, view.Name, Mark(view), lines)
         {
             Card = true,
 
-            // [S-3729] It opens in its card though it holds a section that opens (its layouts).
-            Inline = true,
             GlyphColour = view.Color,
             Caption = string.Join(" · ", Where(host, id), widgets),
             Order = order,
@@ -228,95 +207,6 @@ public static class ViewsMenu
     }
 
     /// <summary>
-    /// [S-19611] [S-20336] A view's Layouts, a section of its card, at its end its one layout's name or how many there are: one
-    /// row per saved layout in the view's order (the order they were saved in), its name and which connected displays show it
-    /// now, Delete at its end (asked first in place, [S-2351]; not on a view's only layout) and a step in under it "Remake from
-    /// 2,560 × 1,440", a command for each of the view's other saved layouts; then a row without commands for each size a
-    /// connected display shows a preview of it at, "1,920 × 1,080 · Preview from 2,560 × 1,440". A design, bound to no screen
-    /// yet, has none and no section.
-    /// </summary>
-    private static SettingsSubmenu? Layouts(IViewsMenuHost host, ViewState view)
-    {
-        var id = view.Id;
-        var state = host.State;
-        var saved = LayoutCommands.Saved(view);
-        if (saved.Count == 0)
-        {
-            return null;
-        }
-
-        var lines = new List<SettingsLine>();
-
-        // The connected displays showing the view (Themia on them), each with the grid it shows.
-        var showing = host.Displays
-            .Where(d => !state.DisabledMonitors.Contains(d.Id) && ShownOn(state, d.Id) == id)
-            .Select(d => (Display: d, Grid: host.Grid(d.Id)))
-            .Where(s => s.Grid is not null)
-            .Select(s => (s.Display, Grid: s.Grid!.Value))
-            .ToList();
-
-        foreach (var layout in saved)
-        {
-            var grid = layout.Grid;
-            var name = LayoutNames.Of(grid);
-            IReadOnlyList<SettingsTool> tools = LayoutCommands.CanDelete(layout)
-                ?
-                [
-                    new SettingsTool(Keys.LayoutDelete(id, grid), Glyphs.Delete, Str.SettingsPages_Layouts_Delete.Text(), SettingsToolKey.Delete)
-                    {
-                        Confirm = new SettingsConfirm(
-                            Str.SettingsPages_Layouts_DeleteQuestion.Format(("size", name)),
-                            Str.Common_Delete.Text(),
-                            () => host.DeleteLayout(id, grid),
-                            Str.SettingsPages_Layouts_DeleteDetail.Text(),
-                            Danger: true),
-                    },
-                ]
-                : [];
-            lines.Add(new SettingsItem(Keys.Layout(id, grid), name, Glyphs.Display, tools)
-            {
-                Caption = ShownBy([.. showing.Where(s => s.Grid == grid).Select(s => s.Display)]),
-            });
-
-            lines.AddRange(LayoutCommands.RemakeSources(layout).Select(source =>
-            {
-                var from = source.Grid;
-                return new SettingsCommand(Keys.Remake(id, grid, from), Str.SettingsPages_Layouts_RemakeFrom.Format(("size", LayoutNames.Of(from))), Glyphs.Refresh, () => host.RemakeLayout(id, grid, from)) { Inset = true };
-            }));
-        }
-
-        // [S-19603] Each size a connected display shows a preview of the view at, once, in Windows' order of the displays.
-        foreach (var size in showing.Where(s => LayoutPreviews.Saved(view, s.Grid) is null).GroupBy(s => s.Grid))
-        {
-            var source = LayoutNames.Of(LayoutPreviews.Source(view, size.Key)) ?? string.Empty;
-            lines.Add(new SettingsItem(Keys.Preview(id, size.Key), Str.SettingsPages_Layouts_PreviewRow.Format(("size", LayoutNames.Of(size.Key)), ("source", source)), Glyphs.Preview, [])
-            {
-                Caption = ShownBy([.. size.Select(s => s.Display)]),
-            });
-        }
-
-        return new SettingsSubmenu(Keys.Layouts(id), Str.SettingsPages_Layouts_Heading.Text(), Glyphs.Grid, lines)
-        {
-            Value = saved.Count == 1 ? LayoutNames.Of(saved[0].Grid) : LocaleFormat.Integer(saved.Count),
-        };
-    }
-
-    /// <summary>
-    /// [S-19611] Which connected displays show a layout, under its name: "Shown on DELL U2723QE at 3,840 × 2,160" (each by its
-    /// name and resolution as the Display page says them), or that no connected display has its size.
-    /// </summary>
-    private static string ShownBy(IReadOnlyList<MenuDisplay> displays)
-        => displays.Count == 0
-            ? Str.SettingsPages_Layouts_NoDisplay.Text()
-            : Str.SettingsPages_Views_ShownOn.Format(("displays", string.Join(", ", displays.Select(d => Str.SettingsPages_Layouts_Display.Format(
-                ("name", d.Name),
-                ("width", LocaleFormat.Integer((long)Math.Round(d.Info.Bounds.Width))),
-                ("height", LocaleFormat.Integer((long)Math.Round(d.Info.Bounds.Height))))))));
-
-    /// <summary>[S-19611] A grid in a key: "256x144", the same in every language.</summary>
-    private static string GridKey(GridSpace grid) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{grid.Cols}x{grid.Rows}");
-
-    /// <summary>
     /// [S-2313] Where a view is shown, under its name: "Shown on this display, DELL U2720Q" (the page's own display
     /// named so, the others by their names, in Windows' order; a display Themia is off on not counted), or that no
     /// display shows it.
@@ -388,20 +278,5 @@ public static class ViewsMenu
 
         /// <summary>[S-5529] One item's switch in that list, by its key.</summary>
         public static string ChosenIcon(string viewId, string itemKey) => ChosenIcons(viewId) + "/" + itemKey;
-
-        /// <summary>[S-19611] A view's Layouts, a section of its card.</summary>
-        public static string Layouts(string viewId) => View(viewId) + "/layouts";
-
-        /// <summary>[S-19611] One saved layout's row, by its grid.</summary>
-        public static string Layout(string viewId, GridSpace grid) => Layouts(viewId) + "/" + GridKey(grid);
-
-        /// <summary>[S-19611] A layout's Delete, at its row's end.</summary>
-        public static string LayoutDelete(string viewId, GridSpace grid) => Layout(viewId, grid) + "/delete";
-
-        /// <summary>[S-19611] A layout's Remake from the layout of <paramref name="from"/>, under its row.</summary>
-        public static string Remake(string viewId, GridSpace grid, GridSpace from) => Layout(viewId, grid) + "/remake-" + GridKey(from);
-
-        /// <summary>[S-19611] The row of a size a connected display shows a preview of the view at.</summary>
-        public static string Preview(string viewId, GridSpace grid) => Layouts(viewId) + "/preview-" + GridKey(grid);
     }
 }

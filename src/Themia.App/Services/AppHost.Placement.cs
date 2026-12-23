@@ -128,7 +128,7 @@ internal sealed partial class AppHost
             return false;
         }
 
-        Mutate(state => state.ApplyPlacement(plan, viewId, view => EditArrangement(view, target.Surface), ArrangementMetricsOf), undo: undo);
+        Mutate(state => state.ApplyPlacement(plan, viewId, view => EditArrangement(view, target.Surface)), undo: undo);
 
         var landedIn = State.FindView(viewId)?.Id ?? State.ActiveView().Id;
         SelectMany(landedIn, plan.Roots);

@@ -39,7 +39,7 @@ public sealed class KindMergesTests
         { "views": [ { "name": "Main", "widgets": [
             { "id": "w01", "config": {{config}} },
             { "id": "w02", "config": { "kind": "other" } }
-        ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w01", "column": 200, "row": 400, "columns": 400, "rows": 200 }, { "id": "w02", "column": 0, "row": 0, "columns": 100, "rows": 100 } ] } ] } ] }
+        ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w01", "column": 200, "row": 400, "columns": 400, "rows": 200 }, { "id": "w02", "column": 0, "row": 0, "columns": 100, "rows": 100 } ] } } ] }
         """)!.AsObject();
 
     private static JsonArray Widgets(JsonObject document) => document["views"]![0]!["widgets"]!.AsArray();

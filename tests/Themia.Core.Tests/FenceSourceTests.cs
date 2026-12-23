@@ -50,7 +50,7 @@ public sealed class FenceSourceTests
         var released = DesktopFences.Collect(state, listing);
         Assert.Equal(["b.txt"], Names(fence.Items));
         var (releasedLayout, keys) = Assert.Single(released);
-        Assert.Same(view.OnlyLayout(), releasedLayout);
+        Assert.Same(view.Design, releasedLayout);
         Assert.Equal(["a.png", "c.jpg"], Names(keys).Order());
     }
 
@@ -85,29 +85,7 @@ public sealed class FenceSourceTests
         Assert.Empty(fence.Items);
         Assert.Equal(["a.png"], Names(Assert.Single(released).Keys));
         Assert.Null(DesktopFences.Route(view, File("b.png")));
-        Assert.Equal(0, DesktopFences.MoveIn(view.OnlyLayout(), "search", [Desk + "a.png"], 0));
-    }
-
-    [Fact]
-    public void S19610_a_new_item_routes_to_the_first_fence_in_the_views_order_whatever_layout_is_first_or_how_each_draws()
-    {
-        var view = ViewState.Create("Home", new GridSpace(192, 108));
-        var (first, _) = Fence("first", FenceSource.Desktop, FenceFileType.Images);
-        var (second, _) = Fence("second", FenceSource.Desktop, FenceFileType.Images);
-        view.AddRange([first, second]);
-        var other = new Arrangement(view);
-        other.Bind(new GridSpace(128, 72));
-        foreach (var placed in view.Layouts[0].Widgets)
-        {
-            other.Place(new WidgetInstance(placed.Widget) { Rect = placed.Rect });
-        }
-
-        // The other layout first in the list, drawing the second fence under the first.
-        Assert.True(other.SendToBack("second"));
-        view.Arrange([.. view.Widgets], [other, view.Layouts[0]]);
-        Assert.Empty(view.CheckInvariants());
-
-        Assert.Equal("first", DesktopFences.Route(view, File("b.png")));
+        Assert.Equal(0, DesktopFences.MoveIn(view.Design, "search", [Desk + "a.png"], 0));
     }
 
     // ---- the search's query ([S-13023]) ----------------------------------------------------------------------------

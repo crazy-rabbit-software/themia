@@ -18,8 +18,8 @@ public sealed class EditBarLayoutTests
 
     private static readonly double[] Pages = [52, 60, 48, 40, 76];
 
-    private static EditBarPlan Lay(double? selection = null, bool errors = false, double widest = double.PositiveInfinity, double? layout = null)
-        => EditBarLayout.Lay(Pages, selection, errors, layout, 80, 20, widest);
+    private static EditBarPlan Lay(double? selection = null, bool errors = false, double widest = double.PositiveInfinity)
+        => EditBarLayout.Lay(Pages, selection, errors, 80, 20, widest);
 
     [Fact]
     public void S16728_add_widget_is_the_one_button_before_done_no_gallery_nor_unplaced_entry()
@@ -28,7 +28,7 @@ public sealed class EditBarLayoutTests
         // the normal Add widget page should also be removed. the widget gallery will be the new add widget page". The five
         // pages, then Add widget (it opens the gallery), then Done: no gallery button, no Unplaced icons entry, at every width.
         Assert.DoesNotContain(Settings.SettingsPageId.DesktopItems, Settings.SettingsPages.Entries);
-        Assert.Equal(["Page", "Divider", "Selection", "Errors", "Layout", "Add", "Done"], Enum.GetNames<BarPartKind>());
+        Assert.Equal(["Page", "Divider", "Selection", "Errors", "Add", "Done"], Enum.GetNames<BarPartKind>());
 
         foreach (var plan in new[] { Lay(), Lay(selection: 100, errors: true), Lay(selection: 100, widest: Lay(selection: 100).Width - 1) })
         {
@@ -94,45 +94,6 @@ public sealed class EditBarLayoutTests
         var narrower = Lay(selection: 100, widest: compact.Width - 50);
         Assert.Equal(B.Selection - 50, narrower.SelectionRoom);
         Assert.Equal(compact.Width - 50, narrower.Width);
-    }
-
-    [Fact]
-    public void S19611_the_open_layouts_words_stand_between_the_errors_room_and_add()
-    {
-        var plan = Lay(selection: 40, errors: true, layout: 120);
-
-        var errors = plan.Of(BarPartKind.Errors)!.Value;
-        var layout = plan.Of(BarPartKind.Layout)!.Value;
-        var add = plan.Of(BarPartKind.Add)!.Value;
-        Assert.Equal((errors.Right + B.EntryGap, EditBarLayout.EntryWidth(120), false), (layout.X, layout.Width, layout.IconOnly));
-        Assert.Equal(layout.Right + B.EntryGap, add.X);
-
-        // One width whatever is selected and whether there are errors; the words widen it by an entry of theirs and its gap.
-        Assert.Equal(plan.Width, Lay(layout: 120).Width);
-        Assert.Equal(Lay().Width + EditBarLayout.EntryWidth(120) + B.EntryGap, plan.Width);
-
-        // Nothing to say (a design not bound yet): no part.
-        Assert.Null(Lay(selection: 40).Of(BarPartKind.Layout));
-    }
-
-    [Fact]
-    public void S19611_a_narrow_display_takes_the_layouts_words_first_then_the_pages_words()
-    {
-        var full = Lay(selection: 100, layout: 120);
-        var bare = Lay(selection: 100);
-
-        // One DIP short: the layout's words go and nothing else changes.
-        var narrow = Lay(selection: 100, layout: 120, widest: full.Width - 1);
-        Assert.Null(narrow.Of(BarPartKind.Layout));
-        Assert.False(narrow.Compact);
-        Assert.Equal(bare, narrow with { Parts = bare.Parts });
-        Assert.Equal(bare.Parts, narrow.Parts);
-
-        // Shorter than the bar without them: then the pages' icons alone, as before, never the layout's words back.
-        var narrower = Lay(selection: 100, layout: 120, widest: bare.Width - 1);
-        Assert.True(narrower.Compact);
-        Assert.Null(narrower.Of(BarPartKind.Layout));
-        Assert.Equal(Lay(selection: 100, widest: bare.Width - 1).Parts, narrower.Parts);
     }
 
     [Fact]

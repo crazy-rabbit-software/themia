@@ -101,7 +101,7 @@ public sealed class NoGroupsTests
 
     [Fact]
     public void S1581_the_lasso_takes_what_it_touches_and_no_neighbour()
-        => Assert.Equal(["a"], SelectionRules.Lasso(Sample().OnlyLayout(), new FracRect(0.12, 0.12, 0.02, 0.02)));
+        => Assert.Equal(["a"], SelectionRules.Lasso(Sample().Design, new FracRect(0.12, 0.12, 0.02, 0.02)));
 
     [Fact]
     public void S1973_tab_cycles_widgets_one_by_one_and_escape_clears()
@@ -109,9 +109,9 @@ public sealed class NoGroupsTests
         var view = Sample();
         var selection = new WidgetSelection();
 
-        Assert.True(selection.Cycle(view.OnlyLayout(), backwards: false));
+        Assert.True(selection.Cycle(view.Design, backwards: false));
         Assert.Equal(["a"], selection.Ids);
-        Assert.True(selection.Cycle(view.OnlyLayout(), backwards: false));
+        Assert.True(selection.Cycle(view.Design, backwards: false));
         Assert.Equal(["b"], selection.Ids); // the next in reading order, alone: touching "a" makes no unit of the two
         Assert.True(selection.Clear());
         Assert.True(selection.IsEmpty);
@@ -121,7 +121,7 @@ public sealed class NoGroupsTests
     public void S1584_several_selected_move_as_one_block_by_one_translation()
     {
         var view = Sample();
-        var rects = SelectionRules.InView(view.OnlyLayout(), ["c", "a"]).Select(id => view.OnlyLayout().Find(id)!.Rect).ToList();
+        var rects = SelectionRules.InView(view.Design, ["c", "a"]).Select(id => view.Design.Find(id)!.Rect).ToList();
 
         var delta = BlockGeometry.Move(rects, 0.05, 0.1, Screen);
         var moved = rects.Select(r => BlockGeometry.Apply(r, delta, Screen)).ToList();
@@ -134,10 +134,10 @@ public sealed class NoGroupsTests
     public void S1588_widgets_copied_together_land_as_loose_widgets()
     {
         var state = State(Sample());
-        var payload = PlacementPayload.FromView(state.Views[0].OnlyLayout(), ["a", "b"], PlacementMode.Copy)!;
+        var payload = PlacementPayload.FromView(state.Views[0].Design, ["a", "b"], PlacementMode.Copy)!;
 
         var plan = payload.Plan(0.5, 0.8, Screen);
-        state.ApplyPlacement(plan, "v", v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(plan, "v", v => v.Design);
 
         Assert.Equal(6, state.Views[0].Widgets.Count);
         Assert.DoesNotContain("\"group\":", SettingsTransfer.Serialize(state), StringComparison.Ordinal);

@@ -59,6 +59,7 @@ internal sealed partial class AppHost : IDisposable
         _saveTimer.IsRepeating = false;
         _saveTimer.Tick += OnSaveTimer;
         _writer = new StateWriter(state, store, ArmSave);
+        _scaled = new ScaledArrangements(() => FenceShows);
         Ticker = new Ticker(dispatcher);
 
         // [S-2500] One hub for every system widget, for the app's lifetime, on the shared ticker.

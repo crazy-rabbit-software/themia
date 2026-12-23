@@ -244,7 +244,7 @@ public sealed class NetworkAdapterTests
         var selection = new WidgetSelection();
         selection.Replace(view.Id, ["local", "down", "meter", "public"]);
 
-        var row = Assert.Single(SelectionPage.Of(state, selection, view.OnlyLayout())!.Shared, r => r.Setting == SharedSettings.NetworkAdapter);
+        var row = Assert.Single(SelectionPage.Of(state, selection, view.Design)!.Shared, r => r.Setting == SharedSettings.NetworkAdapter);
         Assert.Equal(["local", "down", "meter"], row.Holders);
         Assert.False(row.Mixed);
 

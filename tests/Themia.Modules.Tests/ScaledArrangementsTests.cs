@@ -1,0 +1,579 @@
+using System.Text.Json;
+using Themia.Core.Desktop;
+using Themia.Core.Geometry;
+using Themia.Core.Model;
+using Themia.Core.Storage;
+using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
+using Xunit;
+
+namespace Themia.Modules.Tests;
+
+/// <summary>
+/// [S-20891] [S-20893] [S-20895] [S-20896] A view of real widgets shown on displays of other grids and edited there: what is
+/// shown stands on that display's grid and stores nothing; an edit lands exactly where it was made and moves nothing else
+/// there; the view stores one arrangement. The sweeps run what the host runs round a change (<see cref="World.Change"/>).
+/// </summary>
+public sealed class ScaledArrangementsTests
+{
+    private static readonly WidgetId Clock = new("clock");
+    private static readonly WidgetId Notes = new("notes");
+    private static readonly SizeDip IconCell = new(76, 86);
+
+    private static readonly ScreenMetrics Qhd = Screen(2560, 1440);
+    private static readonly ScreenMetrics Full = Screen(1920, 1080);
+
+    private static readonly (int W, int H)[] Sizes =
+        [(2560, 1440), (1920, 1080), (1536, 864), (1366, 768), (3440, 1440), (1080, 1920), (3840, 2160), (1920, 1200), (1280, 800), (2560, 1600)];
+
+    /// <summary>A display of <paramref name="width"/> × <paramref name="height"/> DIPs, a taskbar of 48 at its foot.</summary>
+    private static ScreenMetrics Screen(double width, double height) => new(width, height) { Allowed = new FracRect(0, 0, 1, Math.Floor((height - 48) / 10) * 10 / height) };
+
+    /// <summary>One view on one display or several, and what the host does round a change.</summary>
+    private sealed class World
+    {
+        public World(ViewState view, params ScreenMetrics[] displays)
+        {
+            State = new AppState { Views = [view], ActiveViewId = view.Id };
+            Surfaces = [.. displays.Select((d, i) => new SurfaceMetrics(view.Id, d, 1, Settled: true) { Primary = i == 0 })];
+        }
+
+        public AppState State { get; }
+
+        public ViewState View => State.Views[0];
+
+        public List<SurfaceMetrics> Surfaces { get; set; }
+
+        public ScaledArrangements Scaled { get; } = new();
+
+        public Arrangement On(int display) => Scaled.On(View, new ArrangementMetrics(Surfaces[display].Screen, 1, Surfaces[display].Settled));
+
+        public IReadOnlyList<(ViewState View, WrittenBack How)> Change(Action<Arrangement> edit, int display = 0)
+        {
+            Scaled.Open(State, Surfaces);
+            edit(Scaled.Edit(State, View, Surfaces[display]));
+            Settle();
+            var written = Scaled.Close(State);
+            if (written.Count > 0)
+            {
+                Settle();
+            }
+
+            Refresh();
+            Assert.Empty(View.CheckInvariants());
+            return written;
+        }
+
+        public void Settle()
+        {
+            GridSettle.Apply(State, Surfaces);
+            WorkAreaSettle.Apply(State, Surfaces);
+            DesktopFences.Lay(View.Arrangement, ArrangementScreens.Of(View.Arrangement, Surfaces).Screen);
+        }
+
+        public void Refresh() => Scaled.Refresh(State, a => Surfaces.Where(s => ArrangementScreens.Shows(s, a)).Select(s => new ArrangementMetrics(s.Screen, 1, s.Settled)).FirstOrDefault());
+    }
+
+    private static CellBox Cells(WidgetInstance widget, GridSpace grid)
+    {
+        var (box, whole) = GridBoxes.Cells(widget.Rect, grid);
+        Assert.True(whole, $"{widget.Id} is off the cells of {grid}: {widget.Rect}");
+        return box;
+    }
+
+    private static Dictionary<string, CellBox> Boxes(Arrangement arrangement) => arrangement.Widgets.ToDictionary(w => w.Id, w => Cells(w, arrangement.Grid), StringComparer.Ordinal);
+
+    private static WidgetInstance Card(WidgetId kind, string id, GridSpace grid, CellBox box)
+    {
+        var widget = WidgetInstance.Create(kind, grid.Frac(box));
+        widget.Id = id;
+        return widget;
+    }
+
+    private static WidgetInstance Icon(string name, GridSpace grid, int x, int y, ScreenMetrics screen)
+    {
+        var (w, h) = DesktopGrid.IconSize(IconCell, screen);
+        var icon = Card(new WidgetId("desktopItem"), "icon-" + name, grid, new CellBox(x, y, grid.Col(w), grid.Row(h)));
+        ((IDesktopItemConfig)icon.Config).Item = @"C:\Users\a\Desktop\" + name;
+        return icon;
+    }
+
+    /// <summary>
+    /// A view made on <paramref name="screen"/>: cards of three kinds laid apart or touching, some rolled up, two fences with
+    /// items or none, a few free icons in columns; every box as the host would store it.
+    /// </summary>
+    private static ViewState Random(Random random, ScreenMetrics screen, bool fences = true, bool icons = true)
+    {
+        var made = ScaleScreen.Of(screen);
+        var grid = made.Grid;
+        var view = ViewState.Create("Desk", grid, made.Area);
+        var taken = new List<CellBox>();
+        CellBox? Room(int w, int h)
+        {
+            for (var i = 0; i < 40; i++)
+            {
+                var near = taken.Count > 0 && random.Next(2) == 0 ? taken[random.Next(taken.Count)] : (CellBox?)null;
+                var box = near is { } by
+                    ? random.Next(2) == 0 ? new CellBox(by.Right, by.Y, w, h) : new CellBox(by.X, by.Bottom, w, h)
+                    : new CellBox(random.Next(Math.Max(1, made.Area.Cols - w)), random.Next(Math.Max(1, made.Area.Rows - h)), w, h);
+                if (box.Right <= made.Area.Cols && box.Bottom <= made.Area.Rows && !taken.Exists(t => t.Overlaps(box)))
+                {
+                    taken.Add(box);
+                    return box;
+                }
+            }
+
+            return null;
+        }
+
+        for (var i = 0; i < 2 + random.Next(6); i++)
+        {
+            var kind = random.Next(3) switch { 0 => Clock, 1 => Notes, _ => new WidgetId("header") };
+            if (Room(8 + random.Next(28), 6 + random.Next(24)) is { } box)
+            {
+                var card = Card(kind, $"card-{i}", grid, box);
+                if (kind == Notes && random.Next(3) == 0)
+                {
+                    RollUps.Roll(((IHeaded)card.Config).Head, true);
+                }
+
+                view.Add(card);
+            }
+        }
+
+        for (var i = 0; fences && i < random.Next(3); i++)
+        {
+            var fence = WidgetInstance.Create(new WidgetId("fence"), new FracRect(0, 0, 0.1, 0.1));
+            fence.Id = $"fence-{i}";
+            var asked = new CellBox(0, 0, 20 + random.Next(24), 16 + random.Next(20));
+
+            // Made on whole icon boxes, or of a size the user gave it since.
+            var laid = random.Next(2) == 0 ? asked : GridBoxes.Cells(FenceCells.Boxed(grid.Frac(asked), screen, (IHoldsDesktopItems)fence.Config), grid).Box;
+            if (Room(laid.W, laid.H) is not { } box)
+            {
+                continue;
+            }
+
+            fence.Rect = grid.Frac(box);
+            view.Add(fence);
+            for (var k = 0; k < random.Next(5); k++)
+            {
+                var held = Icon($"held-{i}-{k}", grid, 0, 0, screen);
+                view.Add(held);
+                ((IHoldsDesktopItems)fence.Config).Items.Add(((IDesktopItemConfig)held.Config).Item);
+            }
+        }
+
+        var (iconW, iconH) = DesktopGrid.IconSize(IconCell, screen);
+        for (var i = 0; icons && i < random.Next(8); i++)
+        {
+            if (Room(grid.Col(iconW), grid.Row(iconH)) is { } box)
+            {
+                view.Add(Icon($"{i}", grid, box.X, box.Y, screen));
+            }
+        }
+
+        DesktopFences.Lay(view.Design, screen);
+        return view;
+    }
+
+    private static bool Held(ViewState view, WidgetInstance widget) => widget.Config is IDesktopItemConfig { Item: var item } && DesktopFences.Held(view).Contains(item);
+
+    [Fact]
+    public void S20891_a_view_shown_on_any_other_display_stands_inside_it_on_its_cells_and_stores_nothing()
+    {
+        var random = new Random(20891);
+        for (var run = 0; run < 400; run++)
+        {
+            var (mw, mh) = Sizes[random.Next(Sizes.Length)];
+            var (tw, th) = Sizes[random.Next(Sizes.Length)];
+            var world = new World(Random(random, Screen(mw, mh)), Screen(tw, th));
+            var before = JsonSerializer.Serialize(world.State, StateJson.AppState);
+
+            var shown = world.On(0);
+            var boxes = Boxes(shown);
+            var area = ScaleScreen.Of(world.Surfaces[0].Screen).Area;
+            foreach (var widget in shown.Widgets.Where(w => !Held(world.View, w)))
+            {
+                var stands = GridBoxes.Cells(FenceCells.Standing(widget, shown.Grid), shown.Grid).Box;
+                Assert.True(stands.X >= 0 && stands.Y >= 0 && stands.Right <= area.Cols && stands.Bottom <= area.Rows, $"run {run}: {mw}x{mh} to {tw}x{th}: {widget.Id} at {stands} leaves {area}");
+            }
+
+            // What the host runs after any change finds nothing to do there, and nothing is stored.
+            Assert.Empty(world.Change(_ => { }));
+            Assert.Equal(boxes, Boxes(world.On(0)));
+            Assert.Equal(before, JsonSerializer.Serialize(world.State, StateJson.AppState));
+        }
+    }
+
+    [Fact]
+    public void S20895_an_edit_on_any_display_lands_exactly_there_moves_nothing_else_there_and_one_arrangement_is_stored()
+    {
+        var random = new Random(20895);
+        var coarser = new Dictionary<WrittenBack, int>();
+        for (var run = 0; run < 1200; run++)
+        {
+            var (mw, mh) = Sizes[random.Next(Sizes.Length)];
+            var (tw, th) = Sizes[random.Next(Sizes.Length)];
+            var world = new World(Random(random, Screen(mw, mh)), Screen(tw, th));
+            if (world.View.Design.Grid == GridGeometry.GridDims(world.Surfaces[0].Screen) || world.View.Widgets.Count == 0)
+            {
+                continue;
+            }
+
+            for (var step = 0; step < 3; step++)
+            {
+                var foreign = world.View.Design.Grid != GridGeometry.GridDims(world.Surfaces[0].Screen);
+                var finer = world.On(0).Grid.Cols >= world.View.Design.Grid.Cols && world.On(0).Grid.Rows >= world.View.Design.Grid.Rows;
+                Dictionary<string, CellBox> after = [];
+                string? edited = null;
+                var before = Boxes(world.On(0));
+                var written = world.Change(on =>
+                {
+                    edited = Edit(random, on, world.Surfaces[0].Screen, run * 10 + step);
+                    DesktopFences.Lay(on, world.Surfaces[0].Screen);
+                    after = Boxes(on);
+                });
+
+                var now = Boxes(world.On(0));
+                Assert.Equal(after.Count, now.Count);
+                foreach (var (id, box) in after)
+                {
+                    Assert.True(now[id] == box, $"run {run}.{step}: {mw}x{mh} edited on {tw}x{th} ({edited}): {id} was left at {box}, shows at {now[id]}");
+                    if (id != edited && before.TryGetValue(id, out var was) && !(edited!.StartsWith("fence", StringComparison.Ordinal) && id.StartsWith("icon-held", StringComparison.Ordinal)))
+                    {
+                        Assert.True(now[id] == was, $"run {run}.{step}: {id} moved with the edit of {edited}");
+                    }
+                }
+
+                if (foreign)
+                {
+                    var took = written.Count == 0 ? WrittenBack.Nothing : written[0].How;
+                    if (!finer)
+                    {
+                        coarser[took] = coarser.GetValueOrDefault(took) + 1;
+                    }
+                }
+            }
+        }
+
+// The design keeps its finer grid in most edits made on a coarser display; the rest move it there whole.
+        Assert.True(coarser[WrittenBack.OnItsGrid] > 3 * coarser[WrittenBack.OnThatGrid], string.Join(", ", coarser));
+    }
+
+    /// <summary>One edit as a gesture leaves it, on whole cells inside the display: a move, a resize, a widget placed, one deleted, a head rolled.</summary>
+    private static string Edit(Random random, Arrangement on, ScreenMetrics screen, int serial)
+    {
+        var area = ScaleScreen.Of(screen).Area;
+        var movable = on.Widgets.Where(w => !Held(on.View, w)).ToList();
+        var widget = movable.Count > 0 ? movable[random.Next(movable.Count)] : null;
+        var act = widget is null ? 2 : random.Next(6);
+        if (act == 2)
+        {
+            var added = Card(Clock, $"new-{serial}", on.Grid, new CellBox(random.Next(area.Cols - 20), random.Next(area.Rows - 12), 20, 12));
+            on.View.Add(added);
+            return added.Id;
+        }
+
+        var stands = GridBoxes.Cells(FenceCells.Standing(widget!, on.Grid), on.Grid).Box;
+        var box = Cells(widget!, on.Grid);
+        if (act == 3)
+        {
+            on.View.Remove(widget!.Id);
+            return widget.Id;
+        }
+
+        if (act == 4 && widget!.Config is IHeaded and not IHoldsDesktopItems)
+        {
+            RollUps.Roll(((IHeaded)widget.Config).Head, !RollUps.IsUp(widget.Config));
+            return widget.Id;
+        }
+
+        if (act == 5 && widget!.Config is not IDesktopItemConfig && !RollUps.IsUp(widget.Config) && area.Cols - box.X >= 8 && area.Rows - box.Y >= 6)
+        {
+            widget.Rect = on.Grid.Frac(box with { W = Math.Clamp(box.W + random.Next(-3, 9), 8, area.Cols - box.X), H = Math.Clamp(box.H + random.Next(-3, 9), 6, area.Rows - box.Y) });
+            return widget.Id;
+        }
+
+        widget!.Rect = on.Grid.Frac(box with { X = random.Next(Math.Max(1, area.Cols - stands.W)), Y = random.Next(Math.Max(1, area.Rows - stands.H)) + box.Y - stands.Y });
+        return widget.Id;
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public void S20893_an_arrangement_of_a_coarse_display_edited_on_a_finer_one_and_put_back_shows_on_the_coarse_one_as_before(bool icons, int percent)
+    {
+        // Cards come back exactly. An icon keeps its size on every grid, so one wedged against cards may come back a cell or
+        // two off, seldom.
+        var random = new Random(20893);
+        var (runs, off) = (600, new List<int>());
+        for (var run = 0; run < runs; run++)
+        {
+            var view = Random(random, Full, fences: false, icons);
+            var world = new World(view, Full);
+            if (view.Widgets.Count == 0)
+            {
+                continue;
+            }
+
+            var made = Boxes(world.On(0));
+            world.Surfaces = [world.Surfaces[0] with { Screen = Qhd }];
+            var moved = view.Design.Widgets[random.Next(view.Design.Widgets.Count)].Id;
+            FracRect was = default;
+            world.Change(on =>
+            {
+                was = on.Find(moved)!.Rect;
+                on.Find(moved)!.Rect = was with { X = 0 };
+            });
+            world.Change(on => on.Find(moved)!.Rect = was);
+            world.Surfaces = [world.Surfaces[0] with { Screen = Full }];
+            world.Refresh();
+
+            var now = Boxes(world.On(0));
+            var most = made.Max(pair => Math.Max(
+                Math.Max(Math.Abs(now[pair.Key].X - pair.Value.X), Math.Abs(now[pair.Key].Y - pair.Value.Y)),
+                Math.Max(Math.Abs(now[pair.Key].Right - pair.Value.Right), Math.Abs(now[pair.Key].Bottom - pair.Value.Bottom))));
+            if (most > 0)
+            {
+                off.Add(most);
+            }
+        }
+
+        Assert.True(off.Count * 100 <= percent * runs && off.All(cells => cells <= 2), $"{off.Count} of {runs} came back otherwise: {string.Join(", ", off)}");
+    }
+
+    [Fact]
+    public void S20891_a_display_of_the_designs_grid_shows_the_design_itself_and_displays_of_one_size_share_one()
+    {
+        var world = new World(Random(new Random(1), Qhd), Qhd, Full, Full);
+
+        Assert.Same(world.View.Design, world.On(0));
+        Assert.NotSame(world.View.Design, world.On(1));
+        Assert.Same(world.On(1), world.On(2));
+        Assert.True(world.Scaled.IsScaled(world.On(1)));
+    }
+
+    [Fact]
+    public void S20891_a_refresh_follows_the_design_in_place_and_drops_what_no_display_shows()
+    {
+        var world = new World(Random(new Random(2), Qhd), Qhd, Full);
+        var shown = world.On(1);
+        var cards = shown.Widgets.ToList();
+        var first = world.View.Design.Widgets[0].Id;
+
+        world.Change(on => on.Find(first)!.Rect = on.Find(first)!.Rect with { X = 0, Y = 0 });
+
+        Assert.Same(shown, world.On(1));
+        Assert.All(cards, card => Assert.Same(card, shown.Find(card.Id)));
+        Assert.Equal((0, 0), (Boxes(shown)[first].X, Boxes(shown)[first].Y));
+
+        world.Surfaces = [world.Surfaces[0]];
+        world.Refresh();
+        Assert.Empty(world.Scaled.Held);
+    }
+
+    [Fact]
+    public void S20891_a_taskbar_that_hides_and_comes_back_moves_nothing_on_a_scaled_display()
+    {
+        var world = new World(Random(new Random(3), Qhd), Full);
+        var before = Boxes(world.On(0));
+
+        world.Surfaces = [world.Surfaces[0] with { Screen = new ScreenMetrics(1920, 1080) }];
+        world.Refresh();
+
+        Assert.Equal(before, Boxes(world.On(0)));
+    }
+
+    [Fact]
+    public void S854_metrics_not_settled_yet_leave_no_narrower_area_behind()
+    {
+        var view = Random(new Random(3), Qhd);
+        var alone = Boxes(new World(view, Full).On(0));
+        var world = new World(view, Full);
+        world.Surfaces = [world.Surfaces[0] with { Screen = new ScreenMetrics(1920, 1080) { Allowed = new FracRect(0, 0, 0.7, 0.5) }, Settled = false }];
+        _ = world.On(0); // ignore: made on the provisional metrics
+
+        world.Surfaces = [world.Surfaces[0] with { Screen = Full, Settled = true }];
+        world.Refresh();
+
+        Assert.Equal(alone, Boxes(world.On(0)));
+    }
+
+    [Fact]
+    public void S20895_an_edit_on_a_display_of_the_designs_grid_is_stored_as_it_is_and_the_other_display_follows()
+    {
+        var view = ViewState.Create("Desk", ScaleScreen.Of(Qhd).Grid, ScaleScreen.Of(Qhd).Area);
+        view.Add(Card(Clock, "a", view.Design.Grid, new CellBox(100, 20, 40, 20)));
+        var world = new World(view, Qhd, Full);
+
+        Assert.Empty(world.Change(on => on.Find("a")!.Rect = on.Grid.Frac(new CellBox(216, 20, 40, 20))));
+
+        Assert.Equal(new CellBox(216, 20, 40, 20), Boxes(view.Design)["a"]);
+        Assert.Equal(192, Boxes(world.On(1))["a"].Right);
+    }
+
+    [Fact]
+    public void S20895_an_edit_on_a_coarser_display_keeps_the_finer_grid_and_the_lines_it_left_alone()
+    {
+        var view = ViewState.Create("Desk", ScaleScreen.Of(Qhd).Grid, ScaleScreen.Of(Qhd).Area);
+        view.Add(Card(Clock, "a", view.Design.Grid, new CellBox(11, 13, 41, 21)));
+        view.Add(Card(Clock, "b", view.Design.Grid, new CellBox(52, 13, 41, 21)));
+        view.Add(Card(Clock, "c", view.Design.Grid, new CellBox(150, 80, 40, 20)));
+        var world = new World(view, Full);
+
+        var how = Assert.Single(world.Change(on => on.Find("c")!.Rect = on.Find("c")!.Rect with { X = on.Find("b")!.Rect.Right, Y = on.Find("b")!.Rect.Y })).How;
+
+        Assert.Equal(WrittenBack.OnItsGrid, how);
+        Assert.Equal(new GridSpace(256, 144), view.Design.Grid);
+        var stored = Boxes(view.Design);
+        Assert.Equal((new CellBox(11, 13, 41, 21), new CellBox(52, 13, 41, 21)), (stored["a"], stored["b"]));
+
+        // It meets b in the design too, for it was dropped against it.
+        Assert.Equal((93, 13), (stored["c"].X, stored["c"].Y));
+    }
+
+    [Fact]
+    public void S20895_an_edit_on_a_finer_display_moves_the_design_to_its_grid()
+    {
+        var view = ViewState.Create("Desk", ScaleScreen.Of(Full).Grid, ScaleScreen.Of(Full).Area);
+        view.Add(Card(Clock, "a", view.Design.Grid, new CellBox(10, 10, 40, 20)));
+        view.Add(Card(Clock, "b", view.Design.Grid, new CellBox(100, 50, 40, 20)));
+        var world = new World(view, Qhd);
+
+        Assert.Equal(WrittenBack.OnThatGrid, Assert.Single(world.Change(on => on.Find("a")!.Rect = on.Grid.Frac(new CellBox(3, 5, 47, 23)))).How);
+
+        Assert.Equal((ScaleScreen.Of(Qhd).Grid, ScaleScreen.Of(Qhd).Area), (view.Design.Grid, view.Design.Area));
+        Assert.Equal(new CellBox(3, 5, 47, 23), Boxes(view.Design)["a"]);
+        Assert.Same(view.Design, world.On(0));
+    }
+
+    [Fact]
+    public void S20895_an_empty_view_is_made_on_the_display_its_first_widget_is_placed_on()
+    {
+        var view = ViewState.Create("Desk");
+        var world = new World(view, Full);
+
+        world.Change(on => on.View.Add(Card(Clock, "a", on.Grid, new CellBox(10, 10, 40, 20))));
+
+        Assert.Equal(ScaleScreen.Of(Full).Grid, view.Design.Grid);
+        Assert.Equal(new CellBox(10, 10, 40, 20), Boxes(view.Design)["a"]);
+    }
+
+    [Fact]
+    public void S20895_an_edit_on_a_second_display_of_another_size_lands_there_and_the_view_still_stores_one()
+    {
+        var random = new Random(4);
+        var world = new World(Random(random, Qhd), Screen(1366, 768), Full);
+        var first = world.View.Design.Widgets[0].Id;
+
+        world.Change(on => on.Find(first)!.Rect = on.Grid.Frac(new CellBox(7, 9, 31, 17)), display: 1);
+
+        Assert.Equal(new CellBox(7, 9, 31, 17), Boxes(world.On(1))[first]);
+        Assert.NotNull(JsonSerializer.SerializeToNode(world.State, StateJson.AppState)!["views"]![0]!["arrangement"]!["boxes"]);
+    }
+
+    [Fact]
+    public void S20895_a_change_that_threw_leaves_nothing_open_and_an_unasked_move_is_named()
+    {
+        var world = new World(Random(new Random(5), Qhd), Full);
+        var stored = Boxes(world.View.Design);
+        world.Scaled.Open(world.State, world.Surfaces);
+        Assert.NotSame(world.View.Design, world.View.Arrangement);
+        world.View.Arrangement.Widgets[0].Rect = new FracRect(0, 0, 0.1, 0.1);
+        world.Scaled.Drop();
+        world.Refresh();
+        Assert.Same(world.View.Design, world.View.Arrangement);
+        Assert.Equal(stored, Boxes(world.View.Design));
+
+        var marks = world.Scaled.Marks();
+        Assert.Empty(world.Scaled.Moved(marks));
+        world.On(0).Widgets[0].Rect = new FracRect(0, 0, 0.1, 0.1);
+        Assert.Contains("'Desk' on 192 x 108", Assert.Single(world.Scaled.Moved(marks)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S5560_a_stand_in_given_on_a_scaled_display_is_recorded_on_the_design_and_one_the_user_moves_is_his_own()
+    {
+        var view = ViewState.Create("Home", ScaleScreen.Of(Qhd).Grid, ScaleScreen.Of(Qhd).Area);
+        view.Add(Card(Clock, "a", view.Design.Grid, new CellBox(100, 20, 40, 20)));
+        var away = ViewState.Create("Away", ScaleScreen.Of(Qhd).Grid);
+        away.Add(Icon("x", away.Design.Grid, 5, 5, Qhd));
+        var world = new World(view, Full);
+        world.State.Views.Add(away);
+        world.State.MonitorViews["main"] = view.Id;
+        world.State.MonitorViews["gone"] = away.Id;
+        var listing = new[] { new DesktopItem(@"C:\Users\a\Desktop\x", "x", DesktopItemKind.File) };
+        DesktopDisplayPlan Plan() => DesktopDisplays.Plan(world.State, ["main"], [new DesktopShownView(world.On(0), world.Surfaces[0].Screen)], new DesktopShownView(world.On(0), world.Surfaces[0].Screen), listing, (IconCell.Width, IconCell.Height));
+
+        var plan = Plan();
+        Assert.Single(plan.Adds);
+        world.Change(on => DesktopDisplays.Apply(world.State, plan, (IconCell.Width, IconCell.Height), (item, rect) =>
+        {
+            var icon = WidgetInstance.Create(new WidgetId("desktopItem"), rect);
+            ((IDesktopItemConfig)icon.Config).Item = item.Key;
+            return icon;
+        }));
+
+        var record = Assert.Single(world.State.Desktop.Fallbacks!);
+        Assert.Equal((view.Design.Grid.Cols, view.Design.Grid.Rows, view.Design.Find(record.Widget)!.Rect), (record.Columns, record.Rows, record.Rect));
+        Assert.Single(Plan().Kept);
+
+        // Another widget edited: still a stand-in. The icon moved: the user's own.
+        world.Change(on => on.Find("a")!.Rect = on.Grid.Frac(new CellBox(120, 60, 40, 20)));
+        Assert.Single(Plan().Kept);
+        world.Change(on => on.Find(record.Widget)!.Rect = on.Find(record.Widget)!.Rect with { X = 0.5 });
+        Assert.Empty(Plan().Kept);
+    }
+
+    [Fact]
+    public void S20891_the_ready_made_views_shown_on_common_displays_stand_apart_and_store_nothing()
+    {
+        var said = new List<string>();
+        foreach (var made in AppState.CreateDefault().Views)
+        {
+            foreach (var (w, h) in Sizes.Append((1024, 600)).Append((640, 480)))
+            {
+                var world = new World(made, Screen(w, h));
+                var before = JsonSerializer.Serialize(world.State, StateJson.AppState);
+                var cells = Boxes(world.On(0));
+                said.AddRange(from a in cells from b in cells where string.CompareOrdinal(a.Key, b.Key) < 0 && a.Value.Overlaps(b.Value) select $"{made.Name} {w}x{h}: {made.Find(a.Key)!.Kind.Value} {a.Value} over {made.Find(b.Key)!.Kind.Value} {b.Value}");
+                var how = world.Change(_ => { });
+                if (how.Count > 0 || before != JsonSerializer.Serialize(world.State, StateJson.AppState))
+                {
+                    said.Add($"{made.Name} {w}x{h}: stored {string.Join(",", how.Select(x => x.How))}; {string.Join("; ", cells.Select(c => (made.Find(c.Key)!.Kind.Value, c.Value, Boxes(world.On(0))[c.Key])).Where(c => c.Item2 != c.Item3))}");
+                }
+            }
+        }
+
+        Assert.True(said.Count == 0, string.Join(" | ", said));
+    }
+
+    [Fact]
+    public void S20896_a_display_that_settles_after_it_was_first_shown_stores_nothing()
+    {
+        // Seen: the ready-made Home on 640 x 480 took that display's grid, its meters moved off a taskbar the first metrics did not know.
+        var said = new List<string>();
+        foreach (var made in AppState.CreateDefault().Views)
+        {
+            foreach (var (w, h) in Sizes.Append((1024, 600)).Append((640, 480)))
+            {
+                var settled = Screen(w, h);
+                var world = new World(made, settled);
+                var before = JsonSerializer.Serialize(world.State, StateJson.AppState);
+                world.Surfaces = [world.Surfaces[0] with { Screen = new ScreenMetrics(w, h), Settled = false }];
+                _ = world.On(0); // ignore: made on the metrics before the first layout
+                world.Surfaces = [world.Surfaces[0] with { Screen = settled, Settled = true }];
+
+                var how = world.Change(_ => { });
+                if (how.Count > 0 || before != JsonSerializer.Serialize(world.State, StateJson.AppState))
+                {
+                    said.Add($"{made.Name} {w}x{h}: {string.Join(",", how.Select(x => x.How))}");
+                }
+            }
+        }
+
+        Assert.True(said.Count == 0, string.Join(" | ", said));
+    }
+}

@@ -204,7 +204,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         get
         {
 #if DEBUG
-            // [S-19623] A stand-in display of the grid-lock check at the scale it stands in for.
+            // [S-20898] A stand-in display of a check at the scale it stands in for.
             if (_scaleForCheck is { } standIn)
             {
                 return standIn;

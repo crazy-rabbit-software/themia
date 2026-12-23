@@ -86,7 +86,7 @@ public sealed class DesktopFencesTests
         // Set to All: what it lacks is laid in, never the fenced item a second time.
         home.DesktopIcons = ViewDesktopIcons.Chosen;
         DesktopViews.Set(home, ViewDesktopIcons.All);
-        Assert.Empty(DesktopViews.Fill(home.OnlyLayout(), [File("a.txt"), File("b.txt")], Screen, (90, 100), Create));
+        Assert.Empty(DesktopViews.Fill(home.Design, [File("a.txt"), File("b.txt")], Screen, (90, 100), Create));
         Assert.Equal(["b.txt"], FreeKeys(home));
     }
 
@@ -115,7 +115,7 @@ public sealed class DesktopFencesTests
         home.AddRange([target, other, Icon("a.txt", new FracRect(0, 0, 0.09, 0.125))]);
         work.Add(Icon("a.txt", new FracRect(0, 0, 0.09, 0.125)));
 
-        var added = DesktopFences.MoveIn(home.OnlyLayout(), "f", [Desk + "a.txt", Desk + "b.txt"], 1, Make);
+        var added = DesktopFences.MoveIn(home.Design, "f", [Desk + "a.txt", Desk + "b.txt"], 1, Make);
 
         Assert.Equal(2, added);
         Assert.Equal(["x.txt", "a.txt", "b.txt", "y.txt"], Names(target));
@@ -137,13 +137,13 @@ public sealed class DesktopFencesTests
         home.Add(fence);
 
         // "a" dropped before "d" (index 3 of the order as shown): it goes between c and d.
-        Assert.Equal(0, DesktopFences.MoveIn(home.OnlyLayout(), "f", [Desk + "a"], 3, Make));
+        Assert.Equal(0, DesktopFences.MoveIn(home.Design, "f", [Desk + "a"], 3, Make));
         Assert.Equal(["b", "c", "a", "d"], Names(fence));
 
         // To the end, and to the front.
-        DesktopFences.MoveIn(home.OnlyLayout(), "f", [Desk + "b"], 99, Make);
+        DesktopFences.MoveIn(home.Design, "f", [Desk + "b"], 99, Make);
         Assert.Equal(["c", "a", "d", "b"], Names(fence));
-        DesktopFences.MoveIn(home.OnlyLayout(), "f", [Desk + "d"], -5, Make);
+        DesktopFences.MoveIn(home.Design, "f", [Desk + "d"], -5, Make);
         Assert.Equal(["d", "c", "a", "b"], Names(fence));
     }
 
@@ -153,7 +153,7 @@ public sealed class DesktopFencesTests
         var home = ViewState.Create("Home");
         home.Add(Icon("a.txt", new FracRect(0, 0, 0.09, 0.125)));
 
-        Assert.Equal(0, DesktopFences.MoveIn(home.OnlyLayout(), "nope", [Desk + "a.txt"], 0));
+        Assert.Equal(0, DesktopFences.MoveIn(home.Design, "nope", [Desk + "a.txt"], 0));
         Assert.Equal(["a.txt"], FreeKeys(home));
     }
 
@@ -167,12 +167,12 @@ public sealed class DesktopFencesTests
         home.Add(fence);
 
         var left = DesktopFences.TakeOut(home, [Desk + "a.txt"]);
-        var unplaced = DesktopFences.LayFree(home.OnlyLayout(), [File("a.txt")], 0.2, 0.5, Screen, (90, 100), Create);
+        var unplaced = DesktopFences.LayFree(home.Design, [File("a.txt")], 0.2, 0.5, Screen, (90, 100), Create);
 
         Assert.Equal([Desk + "a.txt"], left);
         Assert.Empty(unplaced);
         Assert.Equal(["b.txt"], Names(fence));
-        var icon = Assert.Single(home.OnlyLayout().Widgets, w => w.Config is IDesktopItemConfig);
+        var icon = Assert.Single(home.Design.Widgets, w => w.Config is IDesktopItemConfig);
 
         // [S-11876] Centred on the point on the grid: its box round (200, 400) DIPs.
         Assert.InRange((icon.Rect.X + (icon.Rect.W / 2)) * Screen.Width, 190, 210);
@@ -190,10 +190,10 @@ public sealed class DesktopFencesTests
         home.Add(wall);
         home.Remove(fence.Id);
 
-        var unplaced = DesktopFences.LayFree(home.OnlyLayout(), [File("a.txt"), File("b.txt"), File("c.txt")], fence.X + 0.045, fence.Y + 0.0625, Screen, (90, 100), Create);
+        var unplaced = DesktopFences.LayFree(home.Design, [File("a.txt"), File("b.txt"), File("c.txt")], fence.X + 0.045, fence.Y + 0.0625, Screen, (90, 100), Create);
 
         Assert.Empty(unplaced);
-        var icons = home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
+        var icons = home.Design.Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
         Assert.Equal(3, icons.Count);
         Assert.All(icons, i => Assert.False(Overlaps(i.Rect, wall.Rect)));
         Assert.All(icons, i => Assert.True(i.Rect.X >= 0.45 - 1e-9));

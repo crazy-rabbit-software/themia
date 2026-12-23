@@ -12,13 +12,13 @@ public sealed class GpuMergeTests
     public void S17471_a_placed_gpu_engines_widget_becomes_the_gpu_reading_on_its_adapter_where_it_stood()
     {
         var json = """
-            { "schemaVersion": 3, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
+            { "schemaVersion": 4, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
               { "id": "e", "config": { "kind": "gpuEngines", "adapter": 1 } },
-              { "id": "z", "config": { "kind": "gpuEngines" } } ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "e", "column": 100, "row": 200, "columns": 150, "rows": 100 }, { "id": "z", "column": 400, "row": 200, "columns": 150, "rows": 100 } ] } ] } ] }
+              { "id": "z", "config": { "kind": "gpuEngines" } } ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "e", "column": 100, "row": 200, "columns": 150, "rows": 100 }, { "id": "z", "column": 400, "row": 200, "columns": 150, "rows": 100 } ] } } ] }
             """;
         var result = StateDocument.Parse(json);
 
-        var widgets = result.State!.Views[0].OnlyLayout().Widgets;
+        var widgets = result.State!.Views[0].Design.Widgets;
         Assert.Equal(["e", "z"], widgets.Select(w => w.Id));
         Assert.All(widgets, w => Assert.Equal(new WidgetId("gpu"), w.Kind));
         Assert.Equal([1, 0], widgets.Select(w => Assert.IsType<GpuConfig>(w.Config).Adapter));

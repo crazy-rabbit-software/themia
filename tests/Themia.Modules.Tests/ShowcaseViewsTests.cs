@@ -53,7 +53,7 @@ public sealed class ShowcaseViewsTests
 
         foreach (var view in ShowcaseViews.Build(AllKinds(), screen))
         {
-            var cells = view.OnlyLayout().Widgets.Select(w => Dips(w, screen)).ToList();
+            var cells = view.Design.Widgets.Select(w => Dips(w, screen)).ToList();
             for (var i = 0; i < cells.Count; i++)
             {
                 var c = cells[i];
@@ -65,7 +65,7 @@ public sealed class ShowcaseViewsTests
                 }
             }
 
-            Assert.All(view.OnlyLayout().Widgets, w => Assert.True(w.X >= 0 && w.Y >= 0 && w.X + w.W <= 1 + 1e-9 && w.Y + w.H <= 1 + 1e-9));
+            Assert.All(view.Design.Widgets, w => Assert.True(w.X >= 0 && w.Y >= 0 && w.X + w.W <= 1 + 1e-9 && w.Y + w.H <= 1 + 1e-9));
         }
     }
 
@@ -92,7 +92,7 @@ public sealed class ShowcaseViewsTests
 
             foreach (var tier in checkedAt)
             {
-                var widget = Assert.Single(view.OnlyLayout().Widgets, w => w.Id == ShowcaseViews.WidgetId(kinds[k].Kind, tier));
+                var widget = Assert.Single(view.Design.Widgets, w => w.Id == ShowcaseViews.WidgetId(kinds[k].Kind, tier));
 
                 // The painted card is the whole cell ([S-11884]): exactly the size.
                 var painted = GridGeometry.PaintedCell(widget.Rect, screen, 1);
@@ -107,7 +107,7 @@ public sealed class ShowcaseViewsTests
     {
         var view = ShowcaseViews.Build([new(Notes, "Notes", "x")], FullHd, contentScale: 1.25).First();
         var min = SizeFit.CheckedAt(SizeFit.Of(Notes))[0];
-        var cell = Dips(view.OnlyLayout().Widgets.Single(w => w.Id == ShowcaseViews.WidgetId(Notes, min)), FullHd);
+        var cell = Dips(view.Design.Widgets.Single(w => w.Id == ShowcaseViews.WidgetId(Notes, min)), FullHd);
 
         Assert.Equal(CheckedSize.Min, min.Name);
         Assert.Equal(min.Width * 1.25, cell.Width, 3);
@@ -156,7 +156,7 @@ public sealed class ShowcaseViewsTests
         Assert.Equal(3, view.Widgets.Count);
         foreach (var tier in range)
         {
-            var widget = Assert.Single(view.OnlyLayout().Widgets, w => w.Id == ShowcaseViews.WidgetId(clock, tier));
+            var widget = Assert.Single(view.Design.Widgets, w => w.Id == ShowcaseViews.WidgetId(clock, tier));
             var painted = GridGeometry.PaintedCell(widget.Rect, FullHd, 1);
             Assert.Equal(tier.Width, painted.Width, 3);
             Assert.Equal(tier.Height, painted.Height, 3);
@@ -171,7 +171,7 @@ public sealed class ShowcaseViewsTests
 
         foreach (var tier in SizeFit.CheckedAt(SizeFit.Of(facts)))
         {
-            var widget = Assert.Single(view.OnlyLayout().Widgets, w => w.Id == ShowcaseViews.WidgetId(facts, tier));
+            var widget = Assert.Single(view.Design.Widgets, w => w.Id == ShowcaseViews.WidgetId(facts, tier));
             var laidOut = SizeFit.Of(widget);
             Assert.Equal(tier.Height, laidOut.Fit(new SizeDip(tier.Width, tier.Height)).Height);
         }
@@ -196,7 +196,7 @@ public sealed class ShowcaseViewsTests
         var work = GridGeometry.AllowedDips(Tiny.Local());
 
         Assert.Equal(3, views.Sum(v => v.Widgets.Count));
-        Assert.All(views.SelectMany(v => v.OnlyLayout().Widgets), w =>
+        Assert.All(views.SelectMany(v => v.Design.Widgets), w =>
         {
             var c = Dips(w, Tiny);
             Assert.True(c.X + c.Width <= work.X + work.Width + 1e-6 && c.Y + c.Height <= work.Y + work.Height + 1e-6);

@@ -186,7 +186,7 @@ public sealed class QuickToggleTests
         Assert.Equal(Str.Shell_Views_WidgetCount.Plural(2), Words("wifi", "bluetooth"));
 
         var (_, one, _) = Selected("gameMode");
-        var payload = PlacementPayload.FromView(one.OnlyLayout(), [one.Widgets[0].Id], PlacementMode.Copy)!;
+        var payload = PlacementPayload.FromView(one.Design, [one.Widgets[0].Id], PlacementMode.Copy)!;
         Assert.Equal(QuickToggleStr.Toggles_GameMode_Label.Text(), payload.SinglePick!.Value.Name);
     }
 

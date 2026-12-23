@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "views": [
     {
       "id": "fixture",
@@ -746,11 +746,11 @@
                 "author": "Benjamin Franklin"
               },
               {
-                "text": "What we know is a drop, what we don’t know is an ocean.",
+                "text": "What we know is a drop, what we don\u2019t know is an ocean.",
                 "author": "Isaac Newton"
               },
               {
-                "text": "It always seems impossible until it’s done.",
+                "text": "It always seems impossible until it\u2019s done.",
                 "author": "Nelson Mandela"
               },
               {
@@ -758,7 +758,7 @@
                 "author": "Steve Jobs"
               },
               {
-                "text": "Whether you think you can or you can’t, you’re right.",
+                "text": "Whether you think you can or you can\u2019t, you\u2019re right.",
                 "author": "Henry Ford"
               },
               {
@@ -775,7 +775,7 @@
               },
               {
                 "text": "Perfection is achieved when there is nothing left to take away.",
-                "author": "Antoine de Saint-Exupéry"
+                "author": "Antoine de Saint-Exup\u00E9ry"
               },
               {
                 "text": "First, solve the problem. Then, write the code.",
@@ -1624,415 +1624,413 @@
           }
         }
       ],
-      "layouts": [
-        {
-          "grid": {
-            "columns": 1000,
-            "rows": 1000
+      "arrangement": {
+        "grid": {
+          "columns": 1000,
+          "rows": 1000
+        },
+        "boxes": [
+          {
+            "id": "w00",
+            "column": 0,
+            "row": 0,
+            "columns": 200,
+            "rows": 200
           },
-          "boxes": [
-            {
-              "id": "w00",
-              "column": 0,
-              "row": 0,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w01",
-              "column": 10,
-              "row": 0,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w02",
-              "column": 20,
-              "row": 0,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w03",
-              "column": 30,
-              "row": 0,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w04",
-              "column": 40,
-              "row": 0,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w05",
-              "column": 50,
-              "row": 0,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w06",
-              "column": 60,
-              "row": 0,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w07",
-              "column": 70,
-              "row": 0,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w08",
-              "column": 80,
-              "row": 0,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w09",
-              "column": 90,
-              "row": 0,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w10",
-              "column": 0,
-              "row": 10,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w11",
-              "column": 10,
-              "row": 10,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w12",
-              "column": 20,
-              "row": 10,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w13",
-              "column": 30,
-              "row": 10,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w14",
-              "column": 40,
-              "row": 10,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w15",
-              "column": 50,
-              "row": 10,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w16",
-              "column": 60,
-              "row": 10,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w17",
-              "column": 70,
-              "row": 10,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w18",
-              "column": 80,
-              "row": 10,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w19",
-              "column": 90,
-              "row": 10,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w20",
-              "column": 0,
-              "row": 20,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w21",
-              "column": 10,
-              "row": 20,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w22",
-              "column": 20,
-              "row": 20,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w23",
-              "column": 30,
-              "row": 20,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w24",
-              "column": 40,
-              "row": 20,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w25",
-              "column": 50,
-              "row": 20,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w26",
-              "column": 60,
-              "row": 20,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w27",
-              "column": 70,
-              "row": 20,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w28",
-              "column": 80,
-              "row": 20,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w29",
-              "column": 90,
-              "row": 20,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w30",
-              "column": 0,
-              "row": 30,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w37",
-              "column": 70,
-              "row": 30,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w38",
-              "column": 80,
-              "row": 30,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w39",
-              "column": 90,
-              "row": 30,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w40",
-              "column": 0,
-              "row": 40,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w41",
-              "column": 10,
-              "row": 40,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w42",
-              "column": 20,
-              "row": 40,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w43",
-              "column": 30,
-              "row": 40,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w44",
-              "column": 40,
-              "row": 40,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w45",
-              "column": 50,
-              "row": 40,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w46",
-              "column": 60,
-              "row": 40,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w47",
-              "column": 70,
-              "row": 40,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w48",
-              "column": 80,
-              "row": 40,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w51",
-              "column": 10,
-              "row": 50,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w64",
-              "column": 40,
-              "row": 60,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w65",
-              "column": 50,
-              "row": 60,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w66",
-              "column": 60,
-              "row": 60,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w67",
-              "column": 70,
-              "row": 60,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w68",
-              "column": 80,
-              "row": 60,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w69",
-              "column": 90,
-              "row": 60,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w70",
-              "column": 0,
-              "row": 70,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w72",
-              "column": 20,
-              "row": 70,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w73",
-              "column": 30,
-              "row": 70,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w74",
-              "column": 40,
-              "row": 70,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w75",
-              "column": 50,
-              "row": 70,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w76",
-              "column": 60,
-              "row": 70,
-              "columns": 200,
-              "rows": 200
-            },
-            {
-              "id": "w78",
-              "column": 80,
-              "row": 70,
-              "columns": 200,
-              "rows": 200
-            }
-          ]
-        }
-      ]
+          {
+            "id": "w01",
+            "column": 10,
+            "row": 0,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w02",
+            "column": 20,
+            "row": 0,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w03",
+            "column": 30,
+            "row": 0,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w04",
+            "column": 40,
+            "row": 0,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w05",
+            "column": 50,
+            "row": 0,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w06",
+            "column": 60,
+            "row": 0,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w07",
+            "column": 70,
+            "row": 0,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w08",
+            "column": 80,
+            "row": 0,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w09",
+            "column": 90,
+            "row": 0,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w10",
+            "column": 0,
+            "row": 10,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w11",
+            "column": 10,
+            "row": 10,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w12",
+            "column": 20,
+            "row": 10,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w13",
+            "column": 30,
+            "row": 10,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w14",
+            "column": 40,
+            "row": 10,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w15",
+            "column": 50,
+            "row": 10,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w16",
+            "column": 60,
+            "row": 10,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w17",
+            "column": 70,
+            "row": 10,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w18",
+            "column": 80,
+            "row": 10,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w19",
+            "column": 90,
+            "row": 10,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w20",
+            "column": 0,
+            "row": 20,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w21",
+            "column": 10,
+            "row": 20,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w22",
+            "column": 20,
+            "row": 20,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w23",
+            "column": 30,
+            "row": 20,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w24",
+            "column": 40,
+            "row": 20,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w25",
+            "column": 50,
+            "row": 20,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w26",
+            "column": 60,
+            "row": 20,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w27",
+            "column": 70,
+            "row": 20,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w28",
+            "column": 80,
+            "row": 20,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w29",
+            "column": 90,
+            "row": 20,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w30",
+            "column": 0,
+            "row": 30,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w37",
+            "column": 70,
+            "row": 30,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w38",
+            "column": 80,
+            "row": 30,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w39",
+            "column": 90,
+            "row": 30,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w40",
+            "column": 0,
+            "row": 40,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w41",
+            "column": 10,
+            "row": 40,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w42",
+            "column": 20,
+            "row": 40,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w43",
+            "column": 30,
+            "row": 40,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w44",
+            "column": 40,
+            "row": 40,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w45",
+            "column": 50,
+            "row": 40,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w46",
+            "column": 60,
+            "row": 40,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w47",
+            "column": 70,
+            "row": 40,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w48",
+            "column": 80,
+            "row": 40,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w51",
+            "column": 10,
+            "row": 50,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w64",
+            "column": 40,
+            "row": 60,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w65",
+            "column": 50,
+            "row": 60,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w66",
+            "column": 60,
+            "row": 60,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w67",
+            "column": 70,
+            "row": 60,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w68",
+            "column": 80,
+            "row": 60,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w69",
+            "column": 90,
+            "row": 60,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w70",
+            "column": 0,
+            "row": 70,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w72",
+            "column": 20,
+            "row": 70,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w73",
+            "column": 30,
+            "row": 70,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w74",
+            "column": 40,
+            "row": 70,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w75",
+            "column": 50,
+            "row": 70,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w76",
+            "column": 60,
+            "row": 70,
+            "columns": 200,
+            "rows": 200
+          },
+          {
+            "id": "w78",
+            "column": 80,
+            "row": 70,
+            "columns": 200,
+            "rows": 200
+          }
+        ]
+      }
     }
   ],
   "activeViewId": "fixture",

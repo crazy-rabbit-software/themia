@@ -19,7 +19,7 @@ public class WidgetTransferTests
         }
         var right = ViewState.Create("Second");
         state.Views.Add(right);
-        return (state, left, right, left.OnlyLayout().Widgets[0]);
+        return (state, left, right, left.Design.Widgets[0]);
     }
 
     // ---- hand-off decision ------------------------------------------------------------------
@@ -53,23 +53,23 @@ public class WidgetTransferTests
     // ---- moving between views: a Move placement ---------------------------------------------
 
     private static PastePlan MovePlan(ViewState from, string id, double x = 0.5, double y = 0.5)
-        => PlacementPayload.FromView(from.OnlyLayout(), [id], PlacementMode.Move)!.Plan(x, y, Screen);
+        => PlacementPayload.FromView(from.Design, [id], PlacementMode.Move)!.Plan(x, y, Screen);
 
     private static PastePlan CopyPlan(ViewState from, string id, double x = 0.5, double y = 0.5)
-        => PlacementPayload.FromView(from.OnlyLayout(), [id], PlacementMode.Copy)!.Plan(x, y, Screen);
+        => PlacementPayload.FromView(from.Design, [id], PlacementMode.Copy)!.Plan(x, y, Screen);
 
     [Fact]
     public void S1590_moving_a_widget_transfers_it_without_duplicating_it()
     {
         var (state, left, right, widget) = TwoViews();
 
-        state.ApplyPlacement(MovePlan(left, widget.Id), right.Id, v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(MovePlan(left, widget.Id), right.Id, v => v.Design);
 
         Assert.Empty(left.Widgets);
         Assert.Single(right.Widgets);
 
         // [S-19602] The same widget (its id and config, one ViewWidget) placed on the other view's layout.
-        Assert.Same(widget.Widget, right.OnlyLayout().Widgets[0].Widget);
+        Assert.Same(widget.Widget, right.Design.Widgets[0].Widget);
     }
 
     [Fact]
@@ -81,9 +81,9 @@ public class WidgetTransferTests
         // Changed after the snapshot was taken: the live widget is what lands.
         ((ClockConfig)widget.Config).HiddenParts = [];
         widget.ItemTextColor = "#123456";
-        state.ApplyPlacement(plan, right.Id, v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(plan, right.Id, v => v.Design);
 
-        var moved = right.OnlyLayout().Widgets[0];
+        var moved = right.Design.Widgets[0];
         Assert.Equal(widget.Id, moved.Id);
         Assert.Equal("#123456", moved.ItemTextColor);
         Assert.True(((ClockConfig)moved.Config).DrawsSeconds);
@@ -95,9 +95,9 @@ public class WidgetTransferTests
         var (state, left, right, widget) = TwoViews();
         var plan = MovePlan(left, widget.Id, 0.3, 0.4);
 
-        state.ApplyPlacement(plan, right.Id, v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(plan, right.Id, v => v.Design);
 
-        Assert.Equal(plan.Added[0].Rect, right.OnlyLayout().Widgets[0].Rect);
+        Assert.Equal(plan.Added[0].Rect, right.Design.Widgets[0].Rect);
     }
 
     [Fact]
@@ -107,9 +107,9 @@ public class WidgetTransferTests
         // either lose the widget or leave two.
         var (state, left, _, widget) = TwoViews();
 
-        state.ApplyPlacement(MovePlan(left, widget.Id, 0.7, 0.7), left.Id, v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(MovePlan(left, widget.Id, 0.7, 0.7), left.Id, v => v.Design);
 
-        Assert.Same(widget, Assert.Single(left.OnlyLayout().Widgets));
+        Assert.Same(widget, Assert.Single(left.Design.Widgets));
     }
 
     [Fact]
@@ -121,10 +121,10 @@ public class WidgetTransferTests
         // The widget went to the other view by some other route before this move landed.
         left.Remove(widget.Id);
         right.Add(widget);
-        state.ApplyPlacement(plan, left.Id, v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(plan, left.Id, v => v.Design);
 
         Assert.Empty(right.Widgets);
-        Assert.Same(widget.Widget, Assert.Single(left.OnlyLayout().Widgets).Widget);
+        Assert.Same(widget.Widget, Assert.Single(left.Design.Widgets).Widget);
     }
 
     // ---- paste across views -----------------------------------------------------------------
@@ -134,7 +134,7 @@ public class WidgetTransferTests
     {
         var (state, left, right, widget) = TwoViews();
 
-        state.ApplyPlacement(CopyPlan(left, widget.Id), right.Id, v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(CopyPlan(left, widget.Id), right.Id, v => v.Design);
 
         Assert.Single(left.Widgets);
         Assert.Single(right.Widgets);
@@ -148,7 +148,7 @@ public class WidgetTransferTests
         var plan = CopyPlan(left, widget.Id);
         state.Views.Remove(right);
 
-        state.ApplyPlacement(plan, right.Id, v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(plan, right.Id, v => v.Design);
 
         Assert.Equal(2, state.ActiveView().Widgets.Count);
     }
@@ -162,7 +162,7 @@ public class WidgetTransferTests
         // The source view is gone by the time the paste happens.
         state.Views.Remove(left);
         state.ActiveViewId = right.Id;
-        state.ApplyPlacement(plan, right.Id, v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(plan, right.Id, v => v.Design);
 
         Assert.Equal(widget.Id, Assert.Single(right.Widgets).Id);
     }
@@ -171,7 +171,7 @@ public class WidgetTransferTests
     public void A_transferred_state_still_passes_validation()
     {
         var (state, left, right, widget) = TwoViews();
-        state.ApplyPlacement(MovePlan(left, widget.Id), right.Id, v => v.OnlyLayout(), ArrangementScreens.Unshown);
+        state.ApplyPlacement(MovePlan(left, widget.Id), right.Id, v => v.Design);
 
         var repairs = Themia.Core.Storage.StateRepair.Repair(state);
 
