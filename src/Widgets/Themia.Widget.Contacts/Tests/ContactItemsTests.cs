@@ -22,14 +22,87 @@ public sealed class ContactItemsTests
         Assert.True(ContactItems.Nobody("why").Muted);
     }
 
+    /// <summary>Half a letter's size each: what matters is the rule, not the font.</summary>
+    private static readonly ItemMeasure Measure = new((text, step) => Math.Ceiling(text.Length * step.FontSize * 0.5), step => step.LineHeight * 0.75);
+
+    /// <summary>The words of <paramref name="contact"/>'s item in a row <paramref name="width"/> wide, by where they stand.</summary>
+    private static Dictionary<ItemPieceAt, string> Says(Contact contact, ItemDensity density, double width, params ItemPart[] hidden)
+    {
+        var config = new ContactsConfig { Density = density, HiddenParts = [.. hidden] };
+        var item = ContactItems.Item(contact, config);
+        return ItemRows.Lay(item, item.Lines!, density, width, ItemLayout.RowNatural(density), Measure, hidden).Pieces.ToDictionary(p => p.At, p => p.Words.Text);
+    }
+
+    [Fact]
+    public void S16972_a_larger_item_says_more_of_a_person_and_every_size_says_their_number()
+    {
+        var compact = Says(Ana, ItemDensity.Compact, 380);
+        Assert.Equal(("Ana Silva", "Lumen Labs", "+41 44 555 01 14"), (compact[ItemPieceAt.Name], compact[ItemPieceAt.Also], compact[ItemPieceAt.End]));
+        Assert.DoesNotContain(ItemPieceAt.Also, Says(Ana, ItemDensity.Compact, 379).Keys);
+
+        var dense = Says(Ana, ItemDensity.Dense, 400);
+        Assert.Equal(("+41 44 555 01 14", "Design lead · Lumen Labs", "ana@lumen.example"), (dense[ItemPieceAt.End], dense[ItemPieceAt.Second], dense[ItemPieceAt.SecondEnd]));
+
+        var regular = Says(Ana, ItemDensity.Regular, 300);
+        Assert.Equal(("+41 44 555 01 14", "Design lead · Lumen Labs", "ana@lumen.example"), (regular[ItemPieceAt.End], regular[ItemPieceAt.Second], regular[ItemPieceAt.Third]));
+    }
+
+    [Fact]
+    public void S16972_beside_the_whole_address_stands_what_fits_whole_the_company_before_the_job_else_the_address_alone()
+    {
+        // Text from 52 to the right inset, the address 102 wide, 12 between.
+        Assert.Equal("Lumen Labs", Says(Ana, ItemDensity.Dense, 300)[ItemPieceAt.Second]);
+        Assert.Equal("Clerk", Says(Ana with { JobTitle = "Clerk", Company = "The Northwind Traders Association" }, ItemDensity.Dense, 300)[ItemPieceAt.Second]);
+        var alone = Says(Ana with { JobTitle = "Principal product designer", Company = "The Northwind Traders Association" }, ItemDensity.Dense, 240);
+        Assert.DoesNotContain(ItemPieceAt.Second, alone.Keys);
+        Assert.Equal("ana@lumen.example", alone[ItemPieceAt.SecondEnd]);
+    }
+
+    [Fact]
+    public void S16972_under_240_what_is_called_or_written_stands_under_the_name_once()
+    {
+        var dense = Says(Ana, ItemDensity.Dense, 239);
+        Assert.Equal(["Ana Silva", "+41 44 555 01 14"], dense.Values);
+        Assert.Equal(["Ana Silva", "ana@lumen.example"], Says(Ana with { Phone = null }, ItemDensity.Dense, 239).Values);
+        Assert.Equal(["Ana Silva", "Lumen Labs", "+41 44 555 01 14"], Says(Ana, ItemDensity.Regular, 239).Values);
+        Assert.Equal(["Ana Silva", "Design lead", "+41 44 555 01 14"], Says(Ana with { Company = null }, ItemDensity.Regular, 239).Values);
+    }
+
+    [Fact]
+    public void S16972_a_part_left_out_stands_nowhere_and_a_person_with_a_name_alone_has_no_empty_line()
+    {
+        foreach (var density in ItemDensities.All)
+        {
+            foreach (var width in new[] { 200.0, 300, 500 })
+            {
+                var words = Says(Ana, density, width, ItemPart.End, ItemPart.Note, ItemPart.Subtitle).Values;
+                Assert.Equal(["Ana Silva"], words);
+                Assert.Equal(["Bo"], Says(new Contact { Id = "2", Name = "Bo" }, density, width).Values);
+            }
+        }
+    }
+
+    [Fact]
+    public void S21606_a_table_says_the_company_and_the_role_in_columns_of_their_own_after_the_number_and_the_address()
+    {
+        var item = ContactItems.Item(Ana, new ContactsConfig { Style = ItemStyle.Table });
+        Assert.Equal(["Lumen Labs", "Design lead"], item.Cells.Select(c => c.Text));
+        Assert.Equal([ItemPart.Title, ItemPart.End, ItemPart.Note, ItemPart.Subtitle, ItemPart.Subtitle], ContactItems.Fields(Themia.Core.Localization.Locale.En).Select(f => f.Part));
+
+        // A cell's one fact is whom they are with; the largest cell says what they do first.
+        Assert.Equal("Lumen Labs", ContactItems.Item(Ana, new ContactsConfig { Style = ItemStyle.Grid }).Facts![0].Text);
+        Assert.Equal("Design lead", ContactItems.Item(Ana, new ContactsConfig { Style = ItemStyle.Grid, IconSize = DesktopIconSize.Large }).Facts![0].Text);
+    }
+
     [Fact]
     public void S16972_S18830_the_list_is_the_item_bases_with_the_head_over_it()
     {
         var config = new ContactsConfig();
-        Assert.Equal([ItemPart.End], config.HiddenParts);
+        Assert.Empty(config.HiddenParts);
+        Assert.Equal([ItemPart.End], new ContactConfig().HiddenParts);
         var sizing = new ContactsModule().Descriptor.Sizing(config);
 
-        // [S-17470] [S-19911] A new List is Dense: the 24 monogram beside two lines, 40 a person, five ([S-19929]), under the head's band
+        // [S-17470] [S-19911] A new List is Dense: the 32 monogram beside two lines, 40 a person, five ([S-19929]), under the head's band
         // of 30 (root [S-18801]: least, natural and most); Regular 60.
         Assert.Equal((ItemStyle.List, ItemStyle.DenseList), (config.Style, ((IItemList)config).Arrangement));
         var body = ItemLayout.Sizing(config, ContactItems.Parts);

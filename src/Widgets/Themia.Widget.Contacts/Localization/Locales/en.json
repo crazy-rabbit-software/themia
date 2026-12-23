@@ -2,6 +2,7 @@
   "$englishOnly": [
     "contacts.head.people",
     "contacts.part.role",
+    "contacts.part.company",
     "contacts.pick",
     "contacts.single.label",
     "contacts.single.desc",
@@ -22,6 +23,7 @@
   "contacts.setup.sentence": "Add an account to show your contacts",
   "contacts.setup.person": "Choose a person",
   "contacts.part.role": "Role",
+  "contacts.part.company": "Company",
   "contacts.pick": "No one picked",
   "contacts.single.label": "Contact",
   "contacts.single.desc": "One person you pick, to write or call",

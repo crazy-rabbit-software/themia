@@ -20,10 +20,15 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
 `Tests/ContactsMenuTests.cs`.
 
 - **[S-16972]** **Contacts on the item base** (owner, 2026-11-23: "same should be done for email and contacts too, although
-  contacts has the search box that should be kept"): a person is an item (`ContactItems.Item`): their monogram the lead
-  ([S-586]; the people glyph in a 16 slot, where two initials do not read), their name, their role ("Engineer · Contoso")
-  under it, their address the note, their number at the end (left out by default); the kinds of list [S-19910] names
-  (a Table's columns Name, Role, Email, Phone in the parts' order under their titles), its
+  contacts has the search box that should be kept"; 2026-12-23: "there is just not enough information density in them. also the
+  paddings on the sides are not equal everywhere"): a person is an item (`ContactItems.Item`, its lines the scheme's, root [S-21592]): the
+  number at the right of the name in every size, **Compact** their company behind the name from 380 wide; **Dense** a second line, "job · company",
+  else the company, else the job, the first that stands whole beside their whole address at its right, none: the address alone; **Regular** job and
+  company, then the address on a line of its own. Under 240 wide there is no picture and what is called stands under the name (the address
+  where there is no number), in Regular the company, else the job, between them. Their initials are 32 (absent in Compact), every text and
+  every number 12 from its edge. A cell says the company, else the job; the large one job, company and number. A **Table** has the columns
+  Name, Phone, Email, Company, Role, given room in that order ([S-21606]), no initials. Every part shows on a new list; the user leaves out Role
+  (company and job), Email or Phone. The kinds of list [S-19910] names, its
   items under the head ([S-18830]) (`ContactsModule.Sizing`: the base's sizing and the head's band of 30). Every person is
   listed and the card decides how many are seen, a new one five; the last is cut by its foot and the rest scroll in (root
   [S-19929], WR-124: the Rows and People settings are gone). A click writes to them, else calls them ([S-1277]); the keys are the item base's
@@ -37,7 +42,7 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   no styles any more (a stored one is repaired to List, [S-6004]). `ContactsConfig` is the reference of every item list's
   layout (`IItemListLayout`, root [S-19925]). Tests `ContactsMenuTests.S19910_`.
 - **[S-19911]** **A List's density** (WR-114): `ContactsConfig.Density`, its own setting, Dense on a new list (40 tall, the
-  monogram 24), Regular 60, Compact 30 on one line; the item base draws the density's arrangement
+  monogram 32), Regular 60, Compact 30 on one line; the item base draws the density's arrangement
   (`IItemList.Arrangement`: `ItemDensities.Style`). Offered for a List alone (`IListDensity.OffersDensity`); a value that is
   no density is repaired to Dense. Tests `ContactsMenuTests.S19911_`.
 - **[S-19912]** **A Grid's and a Horizontal list's item style** (WR-117: "the item style, like Icon only"): `ContactsConfig.IconLayout`, the
