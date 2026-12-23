@@ -173,6 +173,6 @@ public static class CountdownLayout
         }
 
         var reading = CountdownFormatter.Read(target, now, config.Format, locale);
-        return new GaugeFill(Progress(config, now), reading.Text, Title: Name(config, locale), ValueRole: reading.Elapsed ? ColourRole.Critical : null) { Mark = Themia.App.Shell.Glyphs.Countdown };
+        return new GaugeFill(Progress(config, now), reading.Text, Title: Name(config, locale), ValueRole: reading.Elapsed ? ColourRole.Critical : null) { Mark = Themia.App.Shell.Glyphs.Countdown, Own = true };
     }
 }

@@ -134,6 +134,6 @@ public static class PomodoroFace
             from = to;
         }
 
-        return new GaugeFill(share, PomodoroCycle.Clock(remaining), Title: PomodoroCycle.Caption(locale, phases, at), Segments: segments.Count > 1 ? segments : null) { Mark = GlyphOf(phases[at].Kind) };
+        return new GaugeFill(share, PomodoroCycle.Clock(remaining), Title: PomodoroCycle.Caption(locale, phases, at), Segments: segments.Count > 1 ? segments : null) { Mark = GlyphOf(phases[at].Kind), Short = GaugeForms.First(locale, PomodoroCycle.Clock(remaining)) };
     }
 }
