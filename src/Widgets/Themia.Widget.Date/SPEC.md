@@ -26,13 +26,11 @@ context), `DateConfig.cs` (`DateWidgetStyle`, the config), `DateLayout.cs` (the 
 - **[S-10803]** **It fills its card** (root [S-12804]): the form its card holds ([S-20770]) is laid at its steps, held to the language's widest day
   ([S-15804]), and scaled as one to the card (`ReadingFit`, uniform), so the widest day's line reaches the sides where the width stops
   it, today's standing in its box by the widget's alignment ([S-6581], centred by default).
-- **[S-20770]** **The date's forms** (WR-156, WR-157; `DateForms`, data over `FormFit`, root [S-20602]), each style's own. The day of the month is the
-  one thing; the weekday, the month and the year are details. **Long** and **Short**: on one line; the weekday over the day; the weekday,
-  the number and the month under each other, whichever draws the words larger; then with the language's short names; then without the
-  weekday; then the number. **Numbers**: on one line; the day and the year under each other (the year first where the language
-  writes it so); without the year; the number. **Page**: its three lines; in a strip the number with the weekday over the month beside it;
-  with the short names; the number over the month; the number. Every part is held to its widest over two years, so neither the form nor the size
-  changes with the day. Tests `DateFormsTests.S20770_`.
+- **[S-20770]** **The date's forms** (WR-156, WR-157; `DateForms`, data over `FormGrowth`, root [S-20767]), each style's own. The day of the month is
+  the one thing; the month joins it, then the weekday, then the long names (**Numbers**: the month, then the year), each where the day is about as large with it, and
+  stays. A style says the same on one line, over two or three lines, or beside its number, whichever draws the day largest; a card of a new one's height
+  keeps the line (`DateForms.Capped`). **Page** keeps its three lines and, in a strip, the number with the weekday over the month beside it. Every part is held to its widest over two
+  years, so neither the form nor the size changes with the day. Tests `DateFormsTests.S20770_`.
 - **[S-15804]** **The date never changes size with the day** (WR-15, owner 2026-11-20: "the clock right now changes its
   layout depending on the time that it shows"). Each line is held to its template, the language's widest text of it over
   two whole years (`DateLayout.HeldLine`, `HeldPage`: the widest weekday, day number and month for the page): today's

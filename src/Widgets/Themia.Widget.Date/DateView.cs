@@ -8,6 +8,7 @@ using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
@@ -25,13 +26,14 @@ namespace Themia.Widget.Date;
 /// [S-10805] The Thin row, Row and Tile styles draw no face of the date's: its one item on that base (<see cref="DateItem"/>), in
 /// the base's own view (<see cref="ItemFace"/>), which lays it out.
 /// </summary>
-internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware
+internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
 {
     private readonly ReadingFit _fit = new() { Margin = default };
 
     /// <summary>[S-20770] The lines of the form the card holds, top to bottom, and the page's number before them on a wide card.</summary>
     private readonly List<(DatePart Part, Held Line)> _lines = [];
     private DateForm? _form;
+    private bool _bare;
     private DateConfig _config = new();
     private ContentAlign _align = ContentAlign.Center;
     private WidgetArea _area;
@@ -50,6 +52,21 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
     {
         _host = host;
         Children.Add(_fit);
+    }
+
+    /// <summary>[S-20768] Transparent, the date's own face is given the card's whole box and stands in all of it (WR-127); an item on a base keeps its base's edges.</summary>
+    public ContentInset Inset => OwnsTopEdge ? ContentInset.None : ContentInset.Of(_config);
+
+    public bool OwnsTopEdge => _bare && _config.OnBase is null;
+
+    public void ApplyGround(WidgetGround ground)
+    {
+        var bare = ground == WidgetGround.Transparent;
+        if (bare != _bare)
+        {
+            _bare = bare;
+            Lay();
+        }
     }
 
     public void Attach(Ticker ticker, WidgetConfig config)
@@ -137,9 +154,11 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
         // [S-20770] The form the card holds, from its top edge: the face stands over the inset the card gives.
         var locale = Strings.Current;
         var natural = DateLayout.Sizing(_config, locale).Natural;
-        var (width, height) = _area.IsMeasured ? (_area.Width, _area.Height + FamilySpace.Inset) : (natural.Width, natural.Height);
-        var plan = DateForms.Fit(_config.Style, locale, width, height, _area.Bare);
-        _fit.Margin = new Thickness(plan.InsetX, plan.InsetY - FamilySpace.Inset, plan.InsetX, plan.InsetY);
+        var given = _bare ? 0 : FamilySpace.Inset;
+        var (width, height) = _area.IsMeasured ? (_area.Width, _area.Height + given) : (natural.Width, natural.Height);
+        var plan = DateForms.Fit(_config.Style, locale, width, height, _bare ? FormGrowth.NoInset : FormGrowth.InsetAt, Drawn);
+        _fit.Most = plan.Held ? plan.Scale : double.PositiveInfinity;
+        _fit.Margin = new Thickness(plan.InsetX, plan.InsetY - given, plan.InsetX, plan.InsetY);
         _fit.Align = _align;
         if (_form != plan.Form)
         {
@@ -155,6 +174,22 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
 
         Render();
     }
+
+    /// <summary>[S-20770] The width of <paramref name="text"/> on <paramref name="step"/> as it is drawn, so a form is as large as it is counted.</summary>
+    private double Drawn(string text, TypeStep step)
+    {
+        if (!_widths.TryGetValue((text, step), out var width))
+        {
+            Family.Step(_probe, step);
+            width = Wrapped.Measure(_probe, text, double.PositiveInfinity).Width;
+            _widths[(text, step)] = width;
+        }
+
+        return width;
+    }
+
+    private readonly TextBlock _probe = new();
+    private readonly Dictionary<(string, TypeStep), double> _widths = [];
 
     /// <summary>[S-20770] The parts of <paramref name="form"/>: each line a part of the fit; a number before its words one part with them, on their middle.</summary>
     private void Compose(DateForm form)
