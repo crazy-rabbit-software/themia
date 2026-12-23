@@ -6588,7 +6588,7 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
   under 60 one Body line, under 100 wide a stack in the middle, then a tile or block on the inset (a pressed card's under 160 wide from 90
   high, a level's under 260 from 100, `BlockReach`), else the 60 high line with rows under it, from 600 wide in two halves with an inset
   each, the right one's first row 7 down. Larger text (`CardForms.Grown`) grows every length that holds a line and moves the table's steps
-  with it. On a transparent card the sides have no inset (WR-127).
+  with it. On a transparent card the sides have no inset (WR-127); two halves keep the room of theirs between them.
 - **[S-21001]** **The 60 high line** (`TopLine`): a mark at the inset, the name (Body) over its context (Caption), centred on the 60, a part
   at the end. Every larger card keeps it at its top unmoved.
 - **[S-21002]** **The running line** (`RunningLine`, `RunningLineView`): 2 high, in by the inset (6 under 30 high), 8 over the card's foot (4
