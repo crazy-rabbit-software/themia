@@ -415,7 +415,7 @@ public sealed class ItemBaseTests
         Assert.Equal(24, ItemLayout.EndSlot(DeviceItems.Shape([ItemPart.Bar])));
 
         // The list and the face are rows of 60; the bar takes no width of its own (it lies in the value's block).
-        Assert.Equal(new[] { 0.0, 60.0, 120.0, 180.0 }, Lay(ItemStyle.List, 5, 300, 200, shape: device).Boxes.Select(b => b.Y));
+        Assert.Equal(new[] { 0.0, 60.0, 120.0, 180.0 }, Lay(ItemStyle.List, 5, 300, 210, shape: device).Boxes.Select(b => b.Y));
         var face = ItemLayout.Face(device, 400, ItemLayout.ReadingWidth);
 
         // A bar left out leaves the same row; the meetings and the forecast keep theirs under.

@@ -18,11 +18,17 @@ public enum HeadForm
 
 /// <summary>
 /// [S-20791] The room the body needs to be worth drawing: one item. <paramref name="Column"/>: the width in which its lines still
-/// stand as a column of their marks, two of them at least (0: they do not). <paramref name="Own"/>: the body has its own forms for a smaller box (a
+/// stand as a column of their marks, <see cref="HeadForms.Marks"/> of them at least (0: they do not). <paramref name="Single"/>: the width
+/// from which one alone says more than the headline would, its name and what stands at its end; narrower, two at least (0: any). <paramref name="Own"/>: the body has its own forms for a smaller box (a
 /// curve down to today alone, a month down to its day), so it is drawn there instead of the headline: the room is that of its
 /// smallest form worth a title bar over it.
 /// </summary>
-public readonly record struct HeadItem(double Width, double Height, double Column = 0, bool Own = false);
+public readonly record struct HeadItem(double Width, double Height, double Column = 0, bool Own = false, double Single = 0)
+{
+    /// <summary>A list's row <paramref name="named"/> wide with the start of its name, down to its lead where it has one that tells it apart.</summary>
+    public static HeadItem Row(double named, double height, bool lead)
+        => new(named, height, lead ? FamilyShape.Icon + (2 * FamilySpace.LeastInset) : 0, Single: named + (4 * FamilySpace.S3));
+}
 
 /// <summary>[S-20792] What stands in the title bar's one line: its search, its chevron, the overview (rolled up), and the title's type.</summary>
 public readonly record struct HeadLine(bool Search, bool Chevron, bool Overview, bool Title, double Type);
@@ -38,6 +44,9 @@ public static class HeadForms
     /// <summary>[S-20791] The least of a title worth a bar: about seven letters at the smallest type; a shorter one its whole width.</summary>
     public const double LeastTitle = 3 * FamilySpace.Inset;
 
+    /// <summary>[S-20791] The fewest marks that read as a column of them: fewer say less than the headline.</summary>
+    public const int Marks = 3;
+
     /// <summary>
     /// The form of a box <paramref name="width"/> by <paramref name="height"/>: the bar <paramref name="band"/> high (0: hidden) with
     /// a title <paramref name="title"/> wide at its natural type, over a body whose one item is <paramref name="item"/>.
@@ -46,7 +55,7 @@ public static class HeadForms
     {
         var wide = width + LayoutMath.Tolerance >= item.Width;
         var column = item.Column > 0 && width + LayoutMath.Tolerance >= item.Column;
-        var least = wide ? item.Height : 2 * item.Height;
+        var least = !wide ? Marks * item.Height : width + LayoutMath.Tolerance >= item.Single ? item.Height : 2 * item.Height;
         if (!(wide || column) || height + LayoutMath.Tolerance < least)
         {
             return item.Own ? HeadForm.Body : HeadForm.Headline;

@@ -110,5 +110,8 @@ What Next meeting and After this said that still holds, and what went:
   *(Retired by [S-16960]..[S-16964]: the meeting block, its lines giving way, its countdown over Join and its sizes are the
   item base's item now; Join stands at the item's end.)*
 
+- **[S-20800]** **Its headline** (root [S-20793]) is the next meeting that is not over: its subject and when it starts, at the least the
+  calendar's glyph.
+
 Needs a live pass: a signed-in Microsoft and Google account with a Teams, Zoom and Meet meeting (Join opening the app), a
 declined invitation, past meetings, and the hover link with a calendar on the view.

@@ -30,16 +30,17 @@ public sealed class RowNarrowTests
 
     [Theory]
     [InlineData(180, RowKeep.All)]
-    [InlineData(160, RowKeep.Plain)]
+    [InlineData(160, RowKeep.Slim)]
     [InlineData(120, RowKeep.Name)]
     [InlineData(60, RowKeep.Mark)]
     public void S20794_a_values_bar_leaves_before_the_value(double width, RowKeep keep) => Assert.Equal(keep, RowNarrow.Fit(width, Process));
 
     [Theory]
     [InlineData(300, RowKeep.All)]
-    [InlineData(180, RowKeep.Plain)]
+    [InlineData(200, RowKeep.Slim)]
+    [InlineData(170, RowKeep.Plain)]
     [InlineData(120, RowKeep.Name)]
-    public void S20794_buttons_and_slider_leave_first(double width, RowKeep keep) => Assert.Equal(keep, RowNarrow.Fit(width, Channel));
+    public void S20794_the_slider_leaves_then_the_buttons(double width, RowKeep keep) => Assert.Equal(keep, RowNarrow.Fit(width, Channel));
 
     [Fact]
     public void S20794_growing_never_takes_away()
@@ -69,10 +70,14 @@ public sealed class RowNarrowTests
     {
         Assert.Equal(6, Kept(400).Length);
         Assert.DoesNotContain(ItemPart.Note, Kept(230));
-        Assert.Equal([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End], Kept(180));
+        Assert.Equal([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End], Kept(200));
         Assert.Equal([ItemPart.Lead, ItemPart.Title, ItemPart.End], Kept(130));
         Assert.Equal([ItemPart.Lead, ItemPart.Title], Kept(80));
         Assert.Equal([ItemPart.Lead], Kept(16));
+        // Even shares of 136 are too narrow for a wide end: the name and the end stay, fitted.
+        (ItemPart, double)[] device = [(ItemPart.Lead, 0), (ItemPart.Title, 100), (ItemPart.Subtitle, 60), (ItemPart.End, 58)];
+        Assert.Equal([ItemPart.Lead, ItemPart.Title, ItemPart.End], ItemTable.Fit(device, 136, even: true).Select(c => c.Part));
+        Assert.Equal([new ItemColumn(ItemPart.Lead, 10, 16)], ItemTable.Columns([(ItemPart.Lead, 0)], 36, even: true));
         var last = 0;
         for (var inner = 16.0; inner < 500; inner++)
         {
@@ -103,7 +108,8 @@ public sealed class RowNarrowTests
     }
 
     [Theory]
-    [InlineData(100, 4)]
+    [InlineData(100, 3)]
+    [InlineData(102, 4)]
     [InlineData(92, 3)]
     [InlineData(68, 2)]
     [InlineData(20, 1)]
@@ -112,7 +118,7 @@ public sealed class RowNarrowTests
         var shape = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.End], []);
         Assert.Equal(rows, ItemLayout.Lay(ItemStyle.ColumnList, 9, 300, height, WidgetGround.Card, shape, ItemCells.Base, Grid).Boxes.Count);
         double[] bottoms = [30, 60, 90, 120];
-        Assert.Equal(height is 92 or 68 ? Math.Floor(height / 30) * 30 : height, KitChecks.ViewEnd(bottoms, height));
+        Assert.Equal(height is 100 or 92 or 68 ? Math.Floor(height / 30) * 30 : height, KitChecks.ViewEnd(bottoms, height));
     }
 
     [Fact]

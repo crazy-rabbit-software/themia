@@ -69,3 +69,5 @@ and its apps, the keys through the lease), never in a render or a test, which tr
   search, "Screen time apps" its title until renamed. Rolled up, its overview is the icons of the period's five busiest apps
   (`ScreenTimeAppItems.Overview`), nothing without a history. The head's band is counted in every size. Tests
   `ScreenTimeAppsTests.S20414_`.
+- **[S-20798]** **Its headline** (root [S-20793]) is the app the most time went to, with its time. The day's line leaves before the rows do.
+  A card of one row names that app too, never "Other" with the whole time.

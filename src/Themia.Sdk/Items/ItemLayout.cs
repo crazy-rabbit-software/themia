@@ -455,8 +455,8 @@ public static class ItemLayout
 
             // [S-20795] A cell, a column and a table's row stand whole or not at all, but for the only one; a list's last row is cut
             // ([S-14810]) unless only a sliver of it would show.
-            var shows = header + viewport - start + LayoutMath.Tolerance;
-            if (line > first && shows < (whole ? length - (grid.Pitch * ItemGrid.Slack) : length * ItemSize.Sliver))
+            var shows = header + viewport - start;
+            if (line > first && (whole ? shows + LayoutMath.Tolerance < length - (grid.Pitch * ItemGrid.Slack) : ItemSize.IsSliver(shows, length)))
             {
                 break;
             }

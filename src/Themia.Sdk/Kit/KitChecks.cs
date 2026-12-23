@@ -87,7 +87,7 @@ public static class KitChecks
         }
 
         // [S-20795] Nor in a sliver of a row.
-        var sliver = last > 0 && room - lastTop + LayoutMath.Tolerance < (top - lastTop) * ItemSize.Sliver;
+        var sliver = last > 0 && ItemSize.IsSliver(room - lastTop, top - lastTop);
         return sliver || (last >= 0 && headings is not null && last < headings.Count && headings[last]) ? lastTop : room;
     }
 

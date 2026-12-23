@@ -65,13 +65,14 @@ public static class ScreenTimeRules
 
     /// <summary>
     /// [S-3351] How many apps a list of <paramref name="rows"/> rows names: all of them when they fit,
-    /// else all but the last row, which is "Other" — so the rows always add up to the total.
+    /// else all but the last row, which is "Other" — so the rows always add up to the total. [S-20798] One row alone names the
+    /// busiest app: "Other" with the whole time says nothing.
     /// </summary>
     public static int ListNamed(int rows, int appCount)
     {
         var apps = Math.Max(0, appCount);
         var shown = Math.Max(0, rows);
-        return apps <= shown ? apps : Math.Max(0, shown - 1);
+        return apps <= shown ? apps : Math.Max(Math.Min(1, shown), shown - 1);
     }
 
     /// <summary>[S-3321] An unknown period from a hand-edited file reads as a day.</summary>

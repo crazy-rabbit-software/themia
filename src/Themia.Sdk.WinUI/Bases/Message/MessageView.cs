@@ -167,8 +167,8 @@ public sealed partial class MessageView : Panel
         var lay = MessageLayout.Lay(width, height, Measured);
         Laid = lay;
 
-        // [S-20790] A failed load whose words do not fit says so with the warning mark, not with its kind's glyph.
-        _glyph.Glyph = lay.Form == MessageForm.Icon && _state.Kind == StatusKind.Problem ? Glyphs.Warning : _state.Glyph;
+        // [S-20790] Alone, the glyph says what the words did, not which kind it is.
+        _glyph.Glyph = lay.Form == MessageForm.Icon ? MessageRules.Mark(_state.Kind) : _state.Glyph;
         _grown.ScaleX = _grown.ScaleY = lay.Scale;
         if (lay.GlyphSize > 0)
         {
