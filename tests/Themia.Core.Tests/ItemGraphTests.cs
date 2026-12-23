@@ -21,28 +21,9 @@ public sealed class ItemGraphTests
         Assert.Equal(Face.Natural.Width, under.Natural.Width);
         Assert.Equal(120.0, under.Natural.Height);
 
-        // Whole grid cells: a plot's least, natural and most.
-
         // Two items (the network's): the plot under both.
         var two = ItemGraphs.Sizing(ItemLayout.Face(ItemShape.Device, 100, ItemLayout.ReadingWidth, count: 2), ItemGraphAt.Under);
         Assert.Equal(180.0, two.Natural.Height);
-    }
-
-    [Fact]
-    public void S17601_a_graphs_box_behind_is_its_items_row_and_under_the_room_past_the_rows()
-    {
-        Assert.Equal((0.0, 60.0), ItemGraphs.Plot(ItemGraphAt.Behind, 0, 1, 60, 60));
-        Assert.Equal((0.0, 60.0), ItemGraphs.Plot(ItemGraphAt.Behind, 0, 2, 60, 120));
-        Assert.Equal((60.0, 60.0), ItemGraphs.Plot(ItemGraphAt.Behind, 1, 2, 60, 120));
-
-        // The last item's reaches the card's foot.
-        Assert.Equal((60.0, 64.0), ItemGraphs.Plot(ItemGraphAt.Behind, 1, 2, 60, 124));
-
-        Assert.Equal((60.0, 60.0), ItemGraphs.Plot(ItemGraphAt.Under, 0, 1, 60, 120));
-        Assert.Equal((120.0, 180.0), ItemGraphs.Plot(ItemGraphAt.Under, 0, 2, 60, 300));
-
-        // A card cut shorter than the rows has no plot, never a negative one.
-        Assert.Equal((50.0, 0.0), ItemGraphs.Plot(ItemGraphAt.Under, 0, 1, 60, 50));
     }
 
     [Fact]

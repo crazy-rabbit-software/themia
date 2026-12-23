@@ -1439,7 +1439,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   arrows), shaded spans, the days' hairlines, now, the figures (`ChartMark`), a value's words, the times and the
   window's two ends (`Ends`, written at the foot when Simple). Its geometry is `ChartPlot`'s, tested: the outline (a
   line, or the line closed down to the foot for its wash), the runs (a gap breaks the line, a lone sample a dot when
-  asked), the worse role of a piece's two ends, a column's width (60 % of its slot's cell, the stroke to half a large icon, never wider than the cell, [S-20100])
+  asked), the worse role of a piece's two ends, a column's width (60 % of its slot's cell, the stroke to half a large icon or a quarter of a wide cell, never wider than the cell, [S-20100], [S-20741])
   and the candles. **The types** (`ChartType`, owner: "more configuration options like area like now or just line
   graph", "a candle stick chart type for stock widgets"): **Area** (the stroke over the 16 % wash), **Line** (the
   stroke alone), **Bars** (a round column per sample from the foot; with none over 0 the foot's Track hairline) and
@@ -17019,15 +17019,29 @@ view (current bluetooth))". The device items below became the item base; their r
   peak, else the mean, [S-1121]), a gap left out, under two values the plot at its baseline (WR-10); columns (the bars chart)
   stand on their slots edge to edge, the first's left side on the plot's left edge and the last's right side on its right,
   each whole (`ChartPlot.BarX`; the chart stands a column against the edge rather than cut it). Where it stands is
-  `ItemGraphAt`: **Behind** the items, each item's history its own row's box edge to edge (the last to the card's foot),
-  drawn at `ItemGraphs.BehindStrength` (0.3 of the chart's own line and wash) so every word and number in front reads in
+  `ItemGraphAt`: **Behind** the item, the card's box edge to edge, drawn at `ItemGraphs.BehindStrength` (0.3 of the chart's own line and wash) so every word and number in front reads in
   both themes (owner, 2026-12-09, asked "Graph behind: may the line run under the item's text?": "Yes, keep it"; not read
-  against WR-20); **Under** the item rows, one plot from their foot to the card's foot and both edges (owner, 2026-11-19:
-  "Plot edge to edge"). The face is `ItemGraphFace` (the one `ItemList` and an `ItemGraphView` per graph); nothing of the
-  items moves, grows or goes for the graph (WR-18). Tests `ItemGraphTests.S17601_`.
+  against WR-20); **Under** the item, a plot from its foot to the card's foot and both edges (owner, 2026-11-19:
+  "Plot edge to edge"). The face is `ItemGraphFace` (the one `ItemList` with its lone item and an `ItemGraphView`); in a new card
+  nothing of the item moves, grows or goes for the graph (WR-18), at other sizes the two share the card by [S-20740]. Tests `ItemGraphTests.S17601_`.
 - **[S-17602]** **A graph's sizes**: behind, the items' own sizing (`ItemGraphs.Sizing`); under, the item rows and a plot of
-  60 in a new card (one item: a reading's card 120), the width the items' own; a taller card makes the plot
-  taller, nothing else. Tests `ItemGraphTests.S17602_`.
+  60 in a new card (one item: a reading's card 120), the width the items' own. Tests `ItemGraphTests.S17602_`.
+- **[S-20740]** **An item and its graph at every size** (owner, 2026-12-23, WR-157; `GraphForms`): a graph has no scale, so a larger card
+  shows a larger plot and, where the data has them, more points; the item is a lone row in its box and takes the forms of
+  [S-20604] there.
+  **Graph below** stands three ways. *Under*: the item on top, the plot to the foot, in any card of 70 and taller; the item takes
+  60 in a new card (120), at least 48 in a smaller one (every part of a row still reads there, so the plot costs it none), and
+  a quarter of the height a card has over its natural, less where its width stops it first: what it leaves is the plot's, so
+  the plot is never the smaller half. *Beside*: the item at the start in the width it fills, at most half or its whole row's, and the plot to the
+  card's end, in a card four times as wide as tall or too low for a plot under the item, wide enough for the whole row at its
+  natural size and a plot of 80. *Alone*: the item without a plot in what is left.
+  **Graph behind** keeps the item over the whole card and its plot at every size but the least: under 22 tall or 40 wide a line
+  behind the figure is noise, unless the card is a strip or a column with room past it. The least heights are said once
+  (`GraphForms.PlotLeast`, `ItemLeast`). A larger card never loses the plot nor a part of the item. Tests `GraphFormsTests.S20740_`.
+- **[S-20741]** **Columns on a narrow and on a wide plot**: a graph's columns have slots of 4 at least, twice a line's, more
+  neighbours folded into one where the plot is narrower, so a gap stays between two and a tall narrow plot is no block; a
+  few columns on a wide plot grow with it, a quarter of their cell once that is over half a large icon (16), sticks no
+  more and no slabs (`ChartPlot.BarWidth`). Tests `GraphFormsTests.S20741_`, `WeatherGraphsTests.S14220_`.
 - **[S-17603]** **The readings' graph styles**: CPU, GPU, Memory, Disk, Ping and Network offer Value (the item alone, the
   default, stored `number`), Graph behind (`graphBehind`) and Graph below (`graphBelow`) before their other styles
   (`MeterLook.GraphBehind`, `MeterLook.GraphUnder`, `MeterSizing.Item(look)`), the labels shared (`styles.reading.*`). The
