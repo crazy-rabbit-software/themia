@@ -1704,7 +1704,7 @@ One frame for the cards that answer a question from data over time (the weather,
 - **[S-21184]** The graph stands on the card's foot from edge to edge, on a card (clipped by its corners) and Transparent alike, while the words keep
   the inset on a card and stand at the edge Transparent. It is at most 170 high.
 - **[S-21185]** Between the block and the graph stand rows of facts of 30, as many as leave the graph its least (74); one column, two from 560 wide,
-  three from 760, 24 between them; a row is the shared one ([S-21003]). Under 260 wide the figure is the first row. Room left over stays empty over the graph.
+  three from 760, 24 between them, and fewer groups of facts share the whole width; a row is the shared one ([S-21003]). Under 260 wide the figure is the first row. Room left over stays empty over the graph.
 - **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph, in a row the same two at its end, in a
   tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture); a smaller card says it in its tooltip.
 - **[S-21187]** With nothing held the sentence is "--", secondary, its line why (loading, no network), with no figure, fact or graph. A real error is
