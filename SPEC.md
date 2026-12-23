@@ -6537,6 +6537,31 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
 - **[S-17101]** *(Retired 2026-12-23, WR-156, by [S-20600]: `KeepsHeight` and `KeepsWidth` are gone.)* Content of a fixed extent kept it.
 - **[S-17102]** *(Retired 2026-12-23, WR-156, by [S-20600]: the stretch rooms are gone, every kind is free on both axes.)* Content that grows with the card stayed relaxed.
 
+### The controls' cards (CARDS)
+
+What the toggles, the power buttons, brightness, volume, the mixer and the music share (WR-170, WR-171: rules in place of a base). Owning
+files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (their drawing); tests `CardPartsTests`.
+
+- **[S-21000]** **One table picks a card's form from its box** (`CardForms.For`): under 30 high a strip (one Caption line or one mark),
+  under 60 one Body line, under 100 wide a stack in the middle, then a tile or block on the inset (a pressed card's under 160 wide from 90
+  high, a level's under 260 from 100, `BlockReach`), else the 60 high line with rows under it, from 600 wide in two halves with an inset
+  each, the right one's first row 7 down. Larger text (`CardForms.Grown`) grows every length that holds a line and moves the table's steps
+  with it. On a transparent card the sides have no inset (WR-127).
+- **[S-21001]** **The 60 high line** (`TopLine`): a mark at the inset, the name (Body) over its context (Caption), centred on the 60, a part
+  at the end. Every larger card keeps it at its top unmoved.
+- **[S-21002]** **The running line** (`RunningLine`, `RunningLineView`): 2 high, in by the inset (6 under 30 high), 8 over the card's foot (4
+  under 60 high, 2 under 30); a share, or a time that runs out, moved by the compositor.
+- **[S-21003]** **A row of facts** (`FactRow`, `FactRows`, `FactRowsView`): 30 high, the name secondary at the start (primary where the row is
+  about it), the value at the end, its figures primary, its unit and the words round it secondary; it says the longest way that fits beside
+  its whole name. A bar before the value is 60 wide from 260 on, 32 under that and only without a figure. Rows stand whole or not at all;
+  they are no list: no fade, no scrolling.
+- **[S-21004]** **What plays, in words** (`PlayingApps`): the apps sounding and not muted, by name, Windows' own sounds never: "Microsoft Edge
+  and 2 more", "Edge and 2 more", "3 apps", the first that fits; a narrow card says the count.
+- **[S-21005]** **A part stands where the rule says** (`PlacedPanel`, `TextRuler`): the rule gives boxes in whole DIPs, a part without one is not
+  drawn, and every "if it fits" measures the translated text.
+- **[S-21006]** **Two marks, two meanings**: a slider with a thumb is dragged (`LevelSlider`), a bar without one is only read (`ChartBar`). A
+  reading never moves a held thumb. The square button of a line is 22 (`CardParts.Square`).
+
 ## Responsive layout (shared foundation)
 
 *Retired by [S-11800] (2026-11-12): content decides a widget's size ([S-2438]..[S-2449]); no size decides

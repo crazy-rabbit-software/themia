@@ -1,0 +1,53 @@
+using Microsoft.UI.Xaml.Controls;
+using Themia.Core.Widgets;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Kit;
+using Windows.Foundation;
+
+namespace Themia.Sdk.WinUI.Cards;
+
+/// <summary>
+/// [S-21005] How wide a text is on a step, whole: what every "if it fits" of a card asks before a part is chosen. It measures the drawn letters
+/// in a text of its own, never in the tree, so measuring invalidates nothing; the widths are kept while the type stays the same.
+/// </summary>
+public sealed class TextRuler
+{
+    /// <summary>The most widths kept: a card says few texts, and a reading's figures come round again.</summary>
+    private const int Most = 256;
+
+    private readonly TextBlock _text = Family.Text(FamilyType.Caption);
+    private readonly Dictionary<(string Text, TypeStep Step), double> _widths = [];
+    private object? _type;
+
+    public TextRuler()
+    {
+        Family.Figures(_text);
+    }
+
+    /// <summary>The width of <paramref name="text"/> on <paramref name="step"/>, with the figures all of one width.</summary>
+    public double Wide(string text, TypeStep step)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return 0;
+        }
+
+        if (!ReferenceEquals(_type, FamilyLook.Type) || _widths.Count >= Most)
+        {
+            _type = FamilyLook.Type;
+            _widths.Clear();
+        }
+
+        if (_widths.TryGetValue((text, step), out var known))
+        {
+            return known;
+        }
+
+        Family.Step(_text, step);
+
+        // A space at an end is measured too: a unit starts with the one before it.
+        _text.Text = text.Replace(' ', '\u00A0');
+        _text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return _widths[(text, step)] = Math.Ceiling(_text.DesiredSize.Width);
+    }
+}

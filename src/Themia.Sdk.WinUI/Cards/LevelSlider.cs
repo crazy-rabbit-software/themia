@@ -1,0 +1,136 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Kit;
+
+namespace Themia.Sdk.WinUI.Cards;
+
+/// <summary>
+/// [S-21006] The mark that is dragged: the family's slider (<see cref="ControlsBlock.RowSlider"/>), 22 high with its rail on the middle and as wide
+/// as its box. A thumb means it can be set; a level that is only read is a <see cref="ChartBar"/>, which has none. A reading never moves a held
+/// thumb and never raises <see cref="Moved"/>. Its colour can change while it is held (a muted level set free by the hand), so its value and thumb
+/// have a brush of their own that follows the role's.
+/// </summary>
+public sealed partial class LevelSlider : Grid
+{
+    /// <summary>Its height: the thumb's with its ring.</summary>
+    public const double Band = ControlsRules.SliderThumb;
+
+    private readonly Slider _slider;
+    private readonly SolidColorBrush _fill = new();
+    private ColourRole _role = ColourRole.Accent;
+    private SolidColorBrush? _followed;
+    private long _following;
+    private bool _echoing;
+
+    public LevelSlider()
+    {
+        Height = Band;
+        _slider = ControlsBlock.RowSlider(0, 100, 0);
+        _slider.StepFrequency = 1;
+        _slider.IsTabStop = false;
+        foreach (var state in new[] { string.Empty, "PointerOver", "Pressed" })
+        {
+            _slider.Resources["SliderTrackValueFill" + state] = _fill;
+            _slider.Resources["SliderThumbBackground" + state] = _fill;
+        }
+
+        _slider.ValueChanged += (_, args) =>
+        {
+            if (!_echoing)
+            {
+                Moved?.Invoke(args.NewValue);
+            }
+        };
+
+        // Handled events too: the slider marks its own pointer events handled; the pointer can leave without a release.
+        var grab = new PointerEventHandler((_, _) => Hold(true));
+        var release = new PointerEventHandler((_, _) => Hold(false));
+        _slider.AddHandler(PointerPressedEvent, grab, true);
+        _slider.AddHandler(PointerReleasedEvent, release, true);
+        _slider.AddHandler(PointerCaptureLostEvent, release, true);
+        _slider.AddHandler(PointerCanceledEvent, release, true);
+        Children.Add(_slider);
+        Loaded += (_, _) => Follow();
+        Unloaded += (_, _) => Unfollow();
+        Follow();
+    }
+
+    /// <summary>The hand moved it: 0..100.</summary>
+    public event Action<double>? Moved;
+
+    /// <summary>The thumb was taken (true) or let go.</summary>
+    public event Action<bool>? HeldChanged;
+
+    /// <summary>Whether the hand is on it.</summary>
+    public bool Held { get; private set; }
+
+    /// <summary>Stand at <paramref name="percent"/> (0..100) in <paramref name="role"/>, unless the hand is on it: then only its colour follows.</summary>
+    public void Show(double percent, ColourRole role = ColourRole.Accent, string name = "")
+    {
+        AutomationProperties.SetName(_slider, name);
+        if (role != _role)
+        {
+            _role = role;
+            Follow();
+        }
+
+        if (Held)
+        {
+            return;
+        }
+
+        _echoing = true;
+        try
+        {
+            _slider.Value = double.IsFinite(percent) ? Math.Clamp(percent, 0, 100) : 0;
+        }
+        finally
+        {
+            _echoing = false;
+        }
+    }
+
+    private void Hold(bool held)
+    {
+        if (held != Held)
+        {
+            Held = held;
+            HeldChanged?.Invoke(held);
+        }
+    }
+
+    /// <summary>Take the role's colour now and on every change of the theme or the accent (the role's brush is recoloured in place).</summary>
+    private void Follow()
+    {
+        Unfollow();
+        if (Family.Brush(_role) is not SolidColorBrush role)
+        {
+            return;
+        }
+
+        _followed = role;
+        Copy();
+        _following = role.RegisterPropertyChangedCallback(SolidColorBrush.ColorProperty, (_, _) => Copy());
+    }
+
+    private void Unfollow()
+    {
+        if (_followed is { } role)
+        {
+            role.UnregisterPropertyChangedCallback(SolidColorBrush.ColorProperty, _following);
+            _followed = null;
+        }
+    }
+
+    private void Copy()
+    {
+        if (_followed is { } role)
+        {
+            (_fill.Color, _fill.Opacity) = (role.Color, role.Opacity);
+        }
+    }
+}
