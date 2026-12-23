@@ -19,7 +19,10 @@ namespace Themia.Core.Model;
 public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests, IChoosesAccounts, IItemParts
 {
     /// <summary>[S-1862] What its Set up says it waits for.</summary>
-    public virtual string? SetupSentence => ContactsStr.Contacts_Setup_Sentence.Text();
+    string? ISetupRule.SetupSentence => SetupLine;
+
+    /// <summary>The sentence of its kind; never a public property, which the state file would store ([S-44]).</summary>
+    protected virtual string? SetupLine => ContactsStr.Contacts_Setup_Sentence.Text();
 
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests) => interests.Of<ContactsInterest>().Add(new ContactsInterest([.. AccountIds]));
@@ -28,7 +31,10 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
     public virtual bool NeedsSetup(FeatureSet signedIn) => !signedIn.Has(HostFeatures.Contacts);
 
     /// <summary>[S-1881] Whether its view says so itself; by default the card's Set up message stands in place of the face.</summary>
-    public virtual bool SetsUpInPlace => false;
+    bool ISetupRule.SetsUpInPlace => InPlace;
+
+    /// <summary>Whether its kind's view says so itself; not a public property, for the same reason ([S-44]).</summary>
+    protected virtual bool InPlace => false;
 
     /// <summary>The accounts to show; empty means every contacts account.</summary>
     [JsonConverter(typeof(LenientIdListConverter))]
@@ -90,7 +96,7 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeade
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
 
     /// <summary>[S-15785] The list says so in its own state under its head, as the calendar does: no message of the card's over it.</summary>
-    public override bool SetsUpInPlace => true;
+    protected override bool InPlace => true;
 
     /// <summary>[S-18830] The head's title as the user renamed it; empty: the kind's own word (root [S-18802]).</summary>
     public string Title { get; set; } = string.Empty;
@@ -168,7 +174,7 @@ public sealed class ContactConfig : ContactsBaseConfig, Themia.Sdk.Bases.IItemBa
     public override bool NeedsSetup(FeatureSet signedIn) => Person.Length == 0 || base.NeedsSetup(signedIn);
 
     /// <summary>[S-20521] What is missing first: the person, else the account.</summary>
-    public override string? SetupSentence => Person.Length == 0 ? ContactsStr.Contacts_Setup_Person.Text() : base.SetupSentence;
+    protected override string? SetupLine => Person.Length == 0 ? ContactsStr.Contacts_Setup_Person.Text() : base.SetupLine;
 
     public override IReadOnlyList<string> Repair() => RepairShared("contact");
 
