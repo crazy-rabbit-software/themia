@@ -26,14 +26,11 @@ using Themia.Widget.Meetings;
 namespace Themia.Widget.Meetings;
 
 /// <summary>
-/// [S-16960] The Meeting: one meeting on the item base's face, the next one or one picked, with Join. A placed Next meeting
+/// [S-16960] The Meeting: one meeting on a card of its own, the next one or one picked, with Join. A placed Next meeting
 /// becomes it in place ([S-16964]). SPEC.md beside this file.
 /// </summary>
 public sealed class MeetingModule : IWidgetModule
 {
-    /// <summary>[S-16960] The end's room: Join's button.</summary>
-    internal const double EndWidth = 96;
-
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()
     {
@@ -46,7 +43,7 @@ public sealed class MeetingModule : IWidgetModule
         Label = MeetingsStr.Meetings_Single_Label.Local(),
         Description = MeetingsStr.Meetings_Single_Desc.Local(),
         Glyph = Glyphs.Meeting,
-        Sizing = c => Themia.Sdk.Bases.ItemBases.Face(((MeetingConfig)c).Base, ItemShape.Of(MeetingItems.Parts, ((MeetingConfig)c).HiddenParts, action: true), ItemLayout.WidestLine(["in 18 min · 11:00 AM – 11:45 AM", "Tomorrow · 9:30 AM – 10:00 AM"]), EndWidth),
+        Sizing = static _ => WidgetSizing.Of(300, 60),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Both(LinkTopicId.HoveredEvent),
         Add = new(AddFolderId.CalendarMail, 0, 1),
@@ -109,8 +106,7 @@ internal static class MeetingsSeen
 /// <summary>
 /// [S-16960]..[S-16962] The meeting widgets' lines: the calendar accounts and calendars every calendar widget chooses,
 /// without their colours ([S-4826]); a Meeting's which meeting, a list's show, order, how far and the next one left out, and
-/// on its Layout tab every list's lines ([S-20002]); the item base's parts, the place and the organiser its details' card
-/// ([S-19012]).
+/// on its Layout tab every list's lines ([S-20002]); the place and the organiser the details' card of both ([S-19012]).
 /// </summary>
 internal static class MeetingsMenu
 {
@@ -126,9 +122,7 @@ internal static class MeetingsMenu
             menu.Lines.Add(Which(menu, config, locale));
         }
 
-        menu.Lines.Add(ItemMenuLines.Parts(menu, config, MeetingItems.Parts, p => MeetingItems.PartName(p, locale)));
         Themia.Sdk.WinUI.Parts.PartLines.Add<MeetingDetail, MeetingDetails>(menu, config);
-        menu.Lines.Add(ItemMenuLines.Base(menu, config));
     }
 
     /// <summary>[S-16960] Which meeting: the next one, or one of the ones coming up that a meeting widget read last.</summary>

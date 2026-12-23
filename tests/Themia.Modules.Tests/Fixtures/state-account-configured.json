@@ -352,15 +352,9 @@
           "scale": 1,
           "config": {
             "kind": "meeting",
-            "base": "Row",
             "pick": "Next",
             "chosen": "",
             "hiddenDetails": [],
-            "hiddenParts": [
-              "lead",
-              "bar"
-            ],
-            "partOrder": [],
             "accountIds": [
               "work-graph-id"
             ],
@@ -389,15 +383,9 @@
           "scale": 1,
           "config": {
             "kind": "meeting",
-            "base": "Row",
             "pick": "Next",
             "chosen": "",
             "hiddenDetails": [],
-            "hiddenParts": [
-              "lead",
-              "bar"
-            ],
-            "partOrder": [],
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},
