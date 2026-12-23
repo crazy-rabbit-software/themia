@@ -562,7 +562,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         _empty.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
         var oneLine = ItemLook.IsRow && _empty.DesiredSize.Width <= ActualWidth;
         _empty.MaxLines = oneLine ? 1 : 0;
-        _emptyRow.Height = ItemLook.IsRow && !oneLine ? layout.Height : layout.CellHeight;
+        _emptyRow.Height = ItemLook.IsRow && !oneLine ? Math.Min(layout.Height, 2 * layout.CellHeight) : layout.CellHeight;
         _canvas.Width = Math.Max(0, ActualWidth);
         _canvas.Height = Math.Max(0, layout.Height);
         _canvas.Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, _canvas.Width, _canvas.Height) };

@@ -26,7 +26,7 @@ internal sealed partial class NotesView
     {
         if (_area is { } area)
         {
-            var form = NoteForms.Fit(_config.Head, area.Width, area.Height + FamilySpace.Inset);
+            var form = NoteForms.Fit(_config.Head, area.Width, area.Height);
             _tools.NameGivesWayFirst = area.Width >= NoteForms.ButtonsLeast;
             _form = _hold.Holds(_config.Head, room: form == NoteForm.Titled) ? NoteForm.Titled : form;
         }
@@ -82,6 +82,8 @@ internal sealed partial class NotesView
 
         _face.Visibility = Visibility.Visible;
         _face.Show(new Item("note", NoteSearch.FirstLine(_editor.Text), new ItemLead(Glyphs.Note)), new ItemDraw([], default));
-        _face.Size(area);
+
+        // A face takes the area of a view under the card's top inset.
+        _face.Size(area with { Height = Math.Max(1, area.Height - FamilySpace.Inset) });
     }
 }
