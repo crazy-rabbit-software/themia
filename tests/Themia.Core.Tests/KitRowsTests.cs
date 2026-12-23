@@ -135,14 +135,32 @@ public sealed class KitRowsTests
                 var reach = ItemSize.Rows(area.Height, lines, area.Grid());
                 Assert.Equal(reach.Pitch, plan.RowHeight, 6);
                 Assert.True(plan.RowHeight >= area.Grid().Whole(FamilyShape.RowHeight(lines)) - 1e-6);
-                // [S-12834] A heading is one of the rows that tile the list: as tall as they are, whole cells (WR-6: "all items
-                // of a widget are the same size"), so the rows under it start right under it and touch it (WR-2).
-                Assert.Equal(plan.RowHeight, plan.HeadingHeight, 6);
+                // [S-21609] A heading is 30 whatever its rows are.
+                Assert.Equal(30, plan.HeadingHeight, 6);
             }
         }
 
         // A schedule that names no rows of its own is the kit's default rows: one column too ([S-11580]).
         Assert.Equal(1, KitPlanner.Plan(new WidgetArea(900, 700), schedule, KitShow.None).Columns);
+    }
+
+    [Theory]
+    [InlineData(ItemDensity.Compact, 30)]
+    [InlineData(ItemDensity.Dense, 40)]
+    [InlineData(ItemDensity.Regular, 60)]
+    public void S21609_a_heading_is_30_in_every_item_size_and_the_rows_after_it_touch_it(ItemDensity density, double row)
+    {
+        var spec = new KitSpec(KitRowLook.Check, KitShow.None, () => "Untitled", () => "Empty");
+        var plan = KitPlanner.Plan(new WidgetArea(300, 400), spec, new KitChoices(KitShow.None) { Rows = KitRowsChoice.Of(5, density) });
+        var heights = new KitHeights(plan, [true, false, false, true, false]);
+        Assert.Equal([30, row, row, 30, row], Enumerable.Range(0, 5).Select(heights.Height));
+        Assert.Equal(60 + (2 * row), heights.Start(4), 6);
+        Assert.Equal(60 + (3 * row), heights.Total, 6);
+
+        // On a display whose pixels do not fall on them, every edge is on a whole one all the same.
+        var raster = plan.With(plan.Reach with { Scale = 1.25 });
+        var fine = new KitHeights(raster with { RowHeight = row + 0.3 }, [true, false, false]);
+        Assert.All(Enumerable.Range(0, 4), line => Assert.Equal(Math.Round(fine.Start(line) * 1.25), fine.Start(line) * 1.25, 6));
     }
 
     /// <summary>[S-17332] A list in a density: its rows the item base's row (Regular 60, Compact 30), their lines following it.</summary>

@@ -334,6 +334,71 @@ public sealed class ListItemTests
         Assert.Equal(588, wide[ItemPieceAt.End]!.Box.X + wide[ItemPieceAt.End]!.Box.Width);
     }
 
+    [Fact]
+    public void S21601_a_text_on_two_lines_keeps_them_across_600()
+    {
+        var words = new ItemFact(string.Join(' ', Enumerable.Repeat("The meeting moved to the large room", 6)));
+        var note = new Item("n", "Design review", null, End: ItemEnd.Text("3m"))
+        {
+            Lines = new ItemLines { Second = new ItemLine(words) { Rows = 2 }, Before = ItemLines.Context("Outlook"), Wide = new ItemWide(words, new ItemFact("Outlook")) },
+        };
+        Assert.Equal(2, Lay(note, ItemDensity.Regular, 590)[ItemPieceAt.Second]!.Lines);
+        Assert.Equal(2, Lay(note, ItemDensity.Regular, 600)[ItemPieceAt.Text]!.Lines);
+        Assert.Equal(1, Lay(note, ItemDensity.Dense, 600)[ItemPieceAt.Text]!.Lines);
+        Assert.All(Lay(note, ItemDensity.Regular, 600).Pieces, p => Assert.InRange(p.Box.Y + p.Box.Height, 0, 60));
+
+        // The app stands under the name there, so it is not said before the end as well.
+        Assert.NotNull(Lay(note, ItemDensity.Regular, 590)[ItemPieceAt.Before]);
+        Assert.Null(Lay(note, ItemDensity.Regular, 600)[ItemPieceAt.Before]);
+        Assert.NotNull(Lay(note, ItemDensity.Compact, 600)[ItemPieceAt.Before]);
+    }
+
+    [Fact]
+    public void S21612_a_context_stands_whole_before_the_end_while_the_name_keeps_96()
+    {
+        Item Of(string app) => new Item("n", "A title that is as long as a title of a message can be in a list", null, End: ItemEnd.Text("3m")) { Lines = new ItemLines { Before = ItemLines.Context(app) } };
+        var lay = Lay(Of("Contoso Chat"), ItemDensity.Dense, 300);
+        var (name, before, end) = (lay[ItemPieceAt.Name]!.Box, lay[ItemPieceAt.Before]!, lay[ItemPieceAt.End]!.Box);
+        Assert.Equal("Contoso Chat ·", before.Words.Text);
+        Assert.Equal((288.0, 4.0), (end.X + end.Width, end.X - (before.Box.X + before.Box.Width)));
+        Assert.True(name.Width >= 96 && name.X + name.Width + 12 <= before.Box.X);
+
+        // Too long, too narrow, nothing to say: the end stays where it was.
+        foreach (var without in new[] { Lay(Of(new string('w', 40)), ItemDensity.Dense, 300), Lay(Of("Contoso Chat"), ItemDensity.Dense, 230), Lay(Of(" "), ItemDensity.Dense, 300) })
+        {
+            Assert.Null(without[ItemPieceAt.Before]);
+            Assert.NotNull(without[ItemPieceAt.End]);
+        }
+    }
+
+    [Fact]
+    public void S21613_a_readings_arrow_leads_it_quiet_and_is_no_word_of_it()
+    {
+        var end = ItemEnd.Reading("3.4", "MB/s");
+        var plain = ItemRows.EndFact(end)!;
+        var fact = ItemRows.EndFact(end with { Arrow = "x" })!;
+        Assert.True(fact.Runs[0] is { Icon: true, Role: ColourRole.TextSecondary, Strong: false });
+        Assert.Equal(plain.Text, fact.Text);
+        Assert.True(ItemRows.EndWide(end with { Arrow = "x" }, Measure) >= ItemRows.EndWide(end, Measure) + 14);
+
+        // No way known yet: no room, the figure stands on the right all the same.
+        Assert.Equal(plain, ItemRows.EndFact(end with { Arrow = "" }));
+    }
+
+    [Fact]
+    public void S21594_every_part_stands_once_and_an_item_ends_one_way()
+    {
+        foreach (var (name, density, width, item) in Every())
+        {
+            var lay = Lay(item, density, width);
+            Assert.True(lay.Pieces.Select(p => (p.At, p.Index)).Distinct().Count() == lay.Pieces.Count, $"{name} {density} {width}: a part twice");
+            if (item.End is { } end && width >= ItemRows.Narrow)
+            {
+                Assert.True((lay[ItemPieceAt.End] is null) == (end.Kind == ItemEndKind.Action) && (lay.Button is null) == (end.Kind != ItemEndKind.Action), $"{name} {density} {width}: its end");
+            }
+        }
+    }
+
     [Theory]
     [InlineData(240 + 79, 0)]
     [InlineData(240 + 80, 80)]
@@ -384,6 +449,29 @@ public sealed class ListItemTests
         Assert.DoesNotContain(ItemTable.Choose([.. fields.Take(3), (new(ItemPart.Subtitle), 0)], Rank, 700, false), c => c.Part == ItemPart.Subtitle);
     }
 
+    [Fact]
+    public void S21614_a_column_that_may_be_cut_stands_from_its_least_and_takes_the_room_before_the_gaps()
+    {
+        (ItemField Field, double Widest)[] fields =
+        [
+            (new(ItemPart.Title), 110), (new(ItemPart.Subtitle) { Least = 120 }, 400), (new(ItemPart.End, Right: true), 40), (new(ItemPart.Note) { Least = 160 }, 600),
+        ];
+        int Rank(ItemField f) => Array.FindIndex(fields, x => x.Field == f);
+        IReadOnlyList<ItemColumn> At(double inner) => ItemTable.Choose(fields, Rank, inner, lead: false);
+        double Wide(double inner, ItemPart part) => At(inner).Where(c => c.Part == part).Select(c => c.Width).FirstOrDefault();
+
+        Assert.Equal((0.0, 40.0), (Wide(241, ItemPart.Subtitle), Wide(241, ItemPart.End)));
+        Assert.Equal(120, Wide(242 + 52, ItemPart.Subtitle));
+        Assert.Equal((220.0, 0.0), (Wide(394, ItemPart.Subtitle), Wide(394, ItemPart.Note)));
+        Assert.Equal((120.0, 160.0), (Wide(294 + 172, ItemPart.Subtitle), Wide(294 + 172, ItemPart.Note)));
+        Assert.Equal((400.0, 180.0), (Wide(466 + 300, ItemPart.Subtitle), Wide(466 + 300, ItemPart.Note)));
+        foreach (var columns in Enumerable.Range(60, 1300).Select(w => (Inner: (double)w, Columns: At(w))))
+        {
+            Assert.True(columns.Columns.Count == 1 || columns.Columns[^1].Right == columns.Inner);
+            Assert.All(columns.Columns.Zip(columns.Columns.Skip(1)), p => Assert.True(p.Second.X - p.First.Right >= 12));
+        }
+    }
+
     [Theory]
     [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below)]
     [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Below)]
@@ -426,6 +514,41 @@ public sealed class ListItemTests
         Assert.Equal(ItemStyle.List, ListLayouts.Nearest(Offers(ItemStyle.List, ItemStyle.Table), ItemStyle.Grid));
 
         static StyleOption[] Offers(params ItemStyle[] kinds) => [.. kinds.Select(k => new StyleOption((int)k, $"{k}", default, 0))];
+    }
+
+    [Fact]
+    public void S21604_a_cells_fact_that_stands_whole_goes_before_one_that_would_be_cut()
+    {
+        var cell = ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below, value: false).Icon!;
+        ItemFact[] Shown(params string[] facts)
+            => [.. ItemRows.Cell(new Item("p", "Ana", new ItemLead("", Monogram: "A")) { Facts = [.. facts.Select(f => new ItemFact(f))] }, cell, 80, 100, Measure).Pieces.Where(p => p.At == ItemPieceAt.Fact).Select(p => p.Words)];
+
+        Assert.Equal("Contoso", Assert.Single(Shown("Contoso", "Engineer")).Text);
+        Assert.Equal("Engineer", Assert.Single(Shown("Northwind Traders International", "Engineer")).Text);
+        Assert.Equal("Northwind Traders International", Assert.Single(Shown("Northwind Traders International", "Principal product designer")).Text);
+    }
+
+    [Fact]
+    public void S21606_a_table_of_people_has_no_column_of_leads_and_one_of_files_has()
+    {
+        var person = new Item("p", "Ana", new ItemLead("", Monogram: "A"));
+        Assert.False(ItemLeads.InTable([person, person]));
+        Assert.True(ItemLeads.InTable([new Item("f", "Notes", new ItemLead("", Key: "f"))]));
+        Assert.False(ItemLeads.InTable([new Item("f", "Notes")]));
+    }
+
+    [Theory]
+    [InlineData(ItemDensity.Dense)]
+    [InlineData(ItemDensity.Regular)]
+    public void S21592_a_narrow_item_whose_lines_say_the_end_draws_it_once_at_the_left(ItemDensity density)
+    {
+        var slim = new ItemLines { Second = new ItemLine(new ItemFact("+1 555 010")), SaysEnd = true };
+        var item = new Item("p", "Ana", End: ItemEnd.Text("+1 555 010")) { Lines = new ItemLines { Slim = slim } };
+
+        var narrow = Lay(item, density, 200);
+        Assert.Null(narrow[ItemPieceAt.End]);
+        Assert.Equal(12, narrow[ItemPieceAt.Second]!.Box.X);
+        Assert.NotNull(Lay(item, density, 240)[ItemPieceAt.End]);
     }
 
     [Fact]

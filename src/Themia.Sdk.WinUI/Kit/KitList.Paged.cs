@@ -67,6 +67,9 @@ public sealed partial class KitList
         }
     }
 
+    /// <summary>[S-21609] Where the lines of a page's column stand: its rows, and its headings.</summary>
+    private KitHeights Heights(StackPanel column) => new(_plan, [.. column.Children.Select(c => c is not Border)]);
+
     private void BuildPage(KitDraw draw)
     {
         var now = draw.Now;
@@ -108,7 +111,6 @@ public sealed partial class KitList
             {
                 var item = _items[i];
                 draw.Index = i;
-                draw.Line = stack.Children.Count;
                 if (KitPages.HeadingBefore(keys, at, i, firstHeading: true))
                 {
                     var group = item.Group ?? new KitGroup(string.Empty);
@@ -119,8 +121,7 @@ public sealed partial class KitList
                     }
 
                     stack.Children.Add(head);
-                    draw.Line = stack.Children.Count;
-                }
+                    }
 
                 var row = Item(_look.Draw(item, draw), item, i);
                 stack.Children.Add(row);
@@ -131,11 +132,10 @@ public sealed partial class KitList
             // foot: its heading where its group starts there, else its row (the next page's item: a click on it is that item's,
             // the cursor reaching it turns to its page).
             var next = at + count;
-            if (c == _plan.Columns - 1 && next < _items.Count && KitPages.Room(box, stack.Children.Count, _plan.RowAt) > LayoutMath.Tolerance)
+            if (c == _plan.Columns - 1 && next < _items.Count && KitPages.Room(box, stack.Children.Count, Heights(stack).Height) > LayoutMath.Tolerance)
             {
                 var item = _items[next];
                 draw.Index = next;
-                draw.Line = stack.Children.Count;
                 if (KitPages.HeadingBefore(keys, at, next, firstHeading: true))
                 {
                     stack.Children.Add(_look.Heading(item.Group ?? new KitGroup(string.Empty), draw));
@@ -147,9 +147,10 @@ public sealed partial class KitList
             }
 
             // [S-14810] Each line of the page its one fixed size on whole device pixels; a page is whole lines, the next one cut by the foot.
+            var heights = Heights(stack);
             for (var k = 0; k < stack.Children.Count; k++)
             {
-                var height = _plan.RowAt(k);
+                var height = heights.Height(k);
                 switch (stack.Children[k])
                 {
                     case Border { Child: RowBlock line }:

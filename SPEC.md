@@ -11305,8 +11305,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   filling the band (its words on the line's top, `SectionHeading.Fill`), so the rows under it start right under it on
   a grid line; a kind's sizing counts `LineRules.NaturalBand`. A state or a Set up is the message base in place of the
   face ([S-18670]); its compact line on the card's top edge (`StatusBlock`) is gone (2026-12-10, WR-44). A
-  **section heading** (`SectionHeading`, [S-12812]) is one of its list's rows: as tall as they are (`KitPlan.HeadingHeight`
-  = the rows' pitch) and an item of the list's, so a section's rows touch it. A widget's **search field** over its
+  **section heading** (`SectionHeading`, [S-12812]) is 30 tall ([S-21609]) and an item of the list's, so a section's rows touch it. A widget's **search field** over its
   rows is the family's control of 28 grown to a grid line (`SearchBox.Fill`, `LineRules.Under`), the rows right under it;
   the search opened on a tool line stands in the label's whole box ([S-13950]); one opened in a list's first line is
   that line (an item, a row's height). The **add row** stands right under the last row ([S-3850], [S-14811]). A list of
@@ -17270,7 +17269,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   a lead that is missing: a **mark** (an outline glyph, a task's ring, a swatch) 16 in every size, on line 1; a **picture** (a file's or a program's
   icon, a drive's) 16, and 32 in Regular; a **person** (a photo, initials) 32, absent in Compact. 32 stands centred in the item. The text starts
   at 12, 36 or 52. A picture missing beside others is its glyph, in Regular in a disc of 32; **where no item of a list has a picture there is no
-  lead**: "icons should not just be used as fillers". Marks and people always lead.
+  lead**: "icons should not just be used as fillers". Marks and people always lead. The lead's box is never rounded but as a disc, so nothing in it is clipped.
 - **[S-21592]** **What an item says on its lines** (`ItemLines`): Compact the name and one fact 8 behind it, whole or not at all (a text, as a mail's
   subject, may be cut where 96 of it shows); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
   its line, or a sentence on two lines over its line. The lines touch and stand in the item's middle; a line nobody has something to say on
@@ -17286,26 +17285,37 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21596]** **A narrow card.** Under 240 wide the lead leaves (a ring, a file's and a program's icon stay, at 16), the bar and every other right part
   leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. Under 160: the name and the left of
   its second line. The heights stay. A kind may say other facts there (`ItemLines.Slim`).
+  A kind whose narrow lines say the end themselves states it (`ItemLines.SaysEnd`: a phone number under the name, at the left).
 - **[S-21597]** **A button** (a meeting's Join) stands at the right inset in the item's middle; the lines end 12 before it.
 - **[S-21600]** **Columns from 600** (`ItemLayout.Columns`, `ItemFlow`): a List of short items stands in `floor(width / 300)` equal columns, across and then
   down, no gap and no line between them; one line of items is one step of the wheel and of the fade; a heading spans them. How many items there
   are never counts. The kit's lists (`KitSpec.Flow`) and the file lists the same. A sentence (a mail, a notification, a headline) keeps one
   column.
-- **[S-21601]** **A sentence in a wide card** (`ItemWide`): from 600 its name stands in a column of its own, 160 wide (200 from 720), its text 16 after it.
+- **[S-21601]** **A sentence in a wide card** (`ItemWide`): from 600 its name stands in a column of its own, 160 wide (200 from 720), its text 16 after it. A text on two
+  lines keeps them there: a larger card never says less.
 - **[S-21602]** **The forecast's days run down** each column (`ItemFlow.Down`), the same whole number in each, and nothing scrolls.
 - **[S-21603]** **A phrase in the title bar** (`Head.Phrase`): one Caption line at its right ("3 of 8 done"), 8 before the first button and 12 after the
   title, whole or not at all, gone before the title is cut and while the bar searches, waits or is rolled up. **A block over the list**
   (`HeadFrame.Block`): an answer that is none of its items (the bin's size), under the title bar, never scrolled, while one item stands whole
-  under it (`HeadLayout.Block`).
+  under it (`HeadLayout.Block`). It stands beside the frame's body: the body's rows are the kind's own (the file lists' path, titles and items).
+  Check `--check list-draw` (a folder's rows end on the card's foot).
 - **[S-21604]** **A cell of a Grid or a Horizontal list** (`ItemRows.Cell`): the desktop icon's cell, its picture 32, 32 and 48, never more. Below: the
   name in Caption (Body in Large) on up to two lines, then a figure or facts as its size has room. Beside: the name with one, two or four facts.
+  A fact that stands whole goes before one that would be cut.
   Icon only is offered where the picture says enough (people, files). A glyph stands as itself, no disc.
 - **[S-21605]** **A graph under a list** (`ItemList.Graph`, `ItemLayout.GraphRoom`): a List in one column whose items all stand whole, with 80 or more
   left under the last; at most 170, at the card's foot, edge to edge.
 - **[S-21606]** **A table's columns** (`ItemTable.Choose`, `ItemField`): in the kind's order of importance each stands only where its longest value and its
-  title fit whole beside those before it; one too wide is skipped, never cut; only the name is cut. The room left is shared between the columns,
+  title fit whole beside those before it; one too wide is skipped, never cut; only the name is cut. No people's initials lead: 16 cannot hold them. The room left is shared between the columns,
   the last on the right inset. Numbers, dates and phone numbers stand right with their titles. The name is Body, every other cell Caption on
   its base line, a reading Body with its bar 40 before it.
+- **[S-21609]** **A heading in a list is 30 tall** in every item size (`KitPlanner.Heading`, `KitHeights`), whole cells, the items after it touching it.
+- **[S-21612]** **A context before the end** (`ItemLines.Before`: "Contoso Chat · 3m"): on line 1 from 240 wide, whole or not at all, gone where the
+  name would keep less than 96, and in a card of 600 and more where the item says it under its name. The end is never cut for it.
+- **[S-21613]** **A reading's arrow** (`ItemEnd.Arrow`) stands before its figure, secondary; one whose way is not known yet takes no room.
+- **[S-21614]** **A table's column that may be cut** (`ItemField.Least`: a mail's subject from 120, words from 160) stands from that width and takes the
+  spare room before the gaps share it. **A held column** (`ItemField.Hold`) is as wide as its wording whether or not a value stands in it, so none
+  comes and goes with a tick.
 - **[S-21607]** **A stored item size or list type a kind no longer offers** draws the nearest it does (`ItemDensities.Nearest`, `ListLayouts.Nearest`) and stays in the
   file until the user picks. A kind of one item size has no line for it.
 

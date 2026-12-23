@@ -155,7 +155,8 @@ public sealed partial class ItemView
         }
 
         var name = lay[ItemPieceAt.Name];
-        return lay[ItemPieceAt.End] is { } end && name is not null && end.Box.Y < name.Box.Y + name.Step.LineHeight ? _end
+        return lay[ItemPieceAt.End] is { } end && name is not null && end.Box.Y < name.Box.Y + name.Step.LineHeight
+            ? lay[ItemPieceAt.Before] is null ? _end : _pieces[(ItemPieceAt.Before, 0)]
             : lay.Button is not null ? _action : null;
     }
 
@@ -208,7 +209,7 @@ public sealed partial class ItemView
         {
             var element = Piece(piece.At, piece.Index, piece.Glyph is not null);
             Stand(element, true);
-            if (_written.TryGetValue(element, out var was) && was with { Box = piece.Box } == piece && (element as TextBlock)?.Text is var now && (now is null || now == piece.Words.Text))
+            if (_written.TryGetValue(element, out var was) && was with { Box = piece.Box } == piece && (element as TextBlock)?.Text is var now && (now is null || now == piece.Words.Drawn))
             {
                 continue;
             }
@@ -271,7 +272,13 @@ public sealed partial class ItemView
             text.Inlines.Clear();
             foreach (var run in runs)
             {
-                text.Inlines.Add(Family.Run(piece.Step with { SemiBold = run.Strong }, run.Role, run.Text));
+                var words = Family.Run(piece.Step with { SemiBold = run.Strong }, run.Role, run.Text);
+                if (run.Icon)
+                {
+                    words.FontFamily = Family.IconFont;
+                }
+
+                text.Inlines.Add(words);
             }
         }
 

@@ -42,7 +42,7 @@ public sealed partial class KitList
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (!Checked && !Paged && double.IsFinite(availableSize.Height) && _plan.RowHeight > 0)
+        if (!Checked && !Paged && !_lines.Contains(true) && double.IsFinite(availableSize.Height) && _plan.RowHeight > 0)
         {
             // [S-20795] A sliver of a row at the foot is not drawn; the check look caps its own viewport.
             var whole = Math.Floor((availableSize.Height + LayoutMath.Tolerance) / _plan.RowHeight);

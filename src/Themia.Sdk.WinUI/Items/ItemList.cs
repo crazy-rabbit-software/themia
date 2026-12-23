@@ -529,7 +529,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         double Widest(ItemField field)
         {
-            var widest = _items.Select(item => Cell(item, field)).DefaultIfEmpty(0).Max();
+            var held = field.Hold.Length == 0 ? 0 : measure.Wide(field.Hold, field is { Part: ItemPart.End, Cell: < 0 } ? FamilyType.BodyStrong : FamilyType.Caption);
+            var widest = Math.Max(held, _items.Select(item => Cell(item, field)).DefaultIfEmpty(0).Max());
 
             // The column titles are part of their column's widest, where the card has room for them over a row.
             return widest > 0 && over && PartTitle is { } title ? Math.Max(widest, ItemRuler.Measure.Wide(field.Title ?? title(field.Part), FamilyType.Caption)) : widest;
@@ -559,7 +560,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         // In the user's order of the parts; what one part has several of, in the kind's.
         var shown = all.Where(f => _parts.Contains(f.Part)).OrderBy(f => Array.IndexOf(order, f.Part)).Select(f => (f, Widest(f))).ToList();
-        var lead = _parts.Contains(ItemPart.Lead) && !_draw.Hidden.Contains(ItemPart.Lead) && ItemLeads.OfList(_items) != ItemLeadKind.None;
+        var lead = _parts.Contains(ItemPart.Lead) && !_draw.Hidden.Contains(ItemPart.Lead) && ItemLeads.InTable(_items);
         return ItemTable.Choose(shown, f => all.IndexOf(f), inner, lead);
     }
 

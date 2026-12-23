@@ -6,16 +6,15 @@ namespace Themia.Sdk.WinUI.Kit;
 
 /// <summary>
 /// [S-12812] A section's heading inside a card (a day of the agenda, the schedule or the week planner, a list's done
-/// group): one row of its list's rows' size ([S-14810]), BodyStrong in the secondary role (primary for the current
+/// group): BodyStrong in the secondary role (primary for the current
 /// one: today, the chosen day), the row's side inset. One part, so every list heads its sections alike.
-/// [S-12834] The heading is one of the rows that tile its list (owner, WR-6: "all items of a widget are the same size"):
-/// as tall as its list's rows (<c>KitPlan.HeadingHeight</c>, whole grid cells), an item of the list's (<c>ItemMark</c>),
+/// [S-21609] The heading is 30 tall in every item size (<c>KitPlan.HeadingHeight</c>, whole grid cells), an item of the list's (<c>ItemMark</c>),
 /// its title's box filling it with the words centred, so the rows under it touch it (WR-1, WR-2, WR-5: no space over a
 /// section's first row, none between a heading and its rows).
 /// </summary>
 public static class SectionHeading
 {
-    /// <summary>A heading saying <paramref name="text"/>, <paramref name="height"/> tall (a row's pitch), <paramref name="current"/> in the primary role.</summary>
+    /// <summary>A heading saying <paramref name="text"/>, <paramref name="height"/> tall, <paramref name="current"/> in the primary role.</summary>
     public static Grid Make(string text, double height, bool current = false)
     {
         var title = Family.Text(FamilyType.BodyStrong, current ? ColourRole.TextPrimary : ColourRole.TextSecondary, text);

@@ -181,7 +181,7 @@ public sealed record KitSpec(
 /// <param name="ColumnHeader">[S-7034] The table's column titles over its rows.</param>
 /// <param name="Table">[S-7034] The table's columns at their widths, in the user's order; null for any other look.</param>
 /// <param name="RowHeight">The rows' one height: <see cref="FamilyShape.RowHeight"/> of <see cref="Lines"/> in whole cells, its one fixed size ([S-14810], <see cref="KitPlanner.Reach"/>).</param>
-/// <param name="HeadingHeight">[S-7035] [S-12834] A group heading's height: one of the rows that tile the list, as tall as they are (whole cells, WR-6).</param>
+/// <param name="HeadingHeight">[S-7035] [S-12834] [S-21609] A group heading's height: 30 in whole cells, whatever its rows' (<see cref="KitPlanner.Heading"/>).</param>
 public readonly record struct KitPlan(
     KitRowLook Look,
     int Columns,
@@ -214,7 +214,7 @@ public readonly record struct KitPlan(
 
     /// <summary>
     /// [S-14810] The rows as laid (<see cref="ItemSize.Rows"/>): their one fixed size, how many the room reaches (the last
-    /// cut by its end), the room and the raster their edges fall on (<see cref="RowAt"/>).
+    /// cut by its end), the room and the raster their edges fall on (<see cref="KitHeights"/>).
     /// </summary>
     public RowReach Reach { get; init; }
 
@@ -223,15 +223,6 @@ public readonly record struct KitPlan(
 
     /// <summary>[S-12807] [S-14810] The plan's rows laid as <paramref name="reach"/> says: their pitch, touching, the add row under them.</summary>
     public KitPlan With(RowReach reach) => this with { RowHeight = reach.Pitch, Reach = reach };
-
-    /// <summary>
-    /// [S-14810] Line <paramref name="index"/>'s height down the list: the rows' one fixed size, its edges on whole device
-    /// pixels (<see cref="RowReach.Height"/>); the plan's pitch before it is laid.
-    /// </summary>
-    public double RowAt(int index) => Reach.Pitch > 0 ? Reach.Height(index) : RowHeight;
-
-    /// <summary>[S-14810] Where line <paramref name="index"/> starts down the list: the lines before it, as <see cref="RowAt"/> lays them.</summary>
-    public double LineStart(int index) => Reach.Pitch > 0 ? Reach.Start(index) : Math.Max(0, index) * RowHeight;
 }
 
 /// <summary>
@@ -278,6 +269,9 @@ public static class KitPlanner
             _ => Rows(area, spec, choices),
         };
     }
+
+    /// <summary>[S-21609] A group heading's height in <paramref name="area"/>: one Compact row, in every item size.</summary>
+    public static double Heading(WidgetArea area) => area.IsMeasured ? ItemSize.Optimal(FamilyShape.Row1, area.Grid()) : FamilyShape.Row1;
 
     /// <summary>
     /// [S-12807] [S-12815] The height a list has for its rows in <paramref name="area"/>: from the card's top edge
@@ -335,7 +329,7 @@ public static class KitPlanner
         // [S-17332] A Regular row's one second line holds the preview too, after the subtitle: no third line, no third height.
         var preview = has(KitShow.Preview) && (rows.Density is Items.ItemDensity.Regular or Items.ItemDensity.Dense || lines >= (subtitle ? 3 : 2));
         var columns = ColumnsOf(area, spec, rows);
-        return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, lines, has(KitShow.Lead), subtitle, preview, has(KitShow.When), has(KitShow.Badges) && subtitle) { Density = rows.Density }
+        return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, lines, has(KitShow.Lead), subtitle, preview, has(KitShow.When), has(KitShow.Badges) && subtitle, HeadingHeight: Heading(area)) { Density = rows.Density }
             .With(rows.Density is null ? Reach(area, lines) : Reach(area, rows));
     }
 
@@ -418,6 +412,6 @@ public static class KitPlanner
         // second) at every size; the pages hold the rows its height was made for.
         var chosen = KitSizing.ClampLines(choices.Rows.Lines);
         var reach = Reach(area, chosen);
-        return new KitPlan(KitRowLook.Schedule, 1, Math.Max(0, area.Width), chosen, true, chosen >= 2, false, true, HeadingHeight: reach.Pitch).With(reach);
+        return new KitPlan(KitRowLook.Schedule, 1, Math.Max(0, area.Width), chosen, true, chosen >= 2, false, true, HeadingHeight: Heading(area)).With(reach);
     }
 }

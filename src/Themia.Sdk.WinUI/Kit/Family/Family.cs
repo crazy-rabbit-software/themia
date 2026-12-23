@@ -67,6 +67,11 @@ public static class Family
         Style(block, typed);
     }
 
+    /// <summary>The icon font as the theme names it, for a glyph in a line of text ([S-21613]).</summary>
+    public static FontFamily IconFont { get; } = Application.Current.Resources.TryGetValue("SymbolThemeFontFamily", out var font) && font is FontFamily family
+        ? family
+        : new FontFamily("Segoe Fluent Icons");
+
     /// <summary>A run on <paramref name="step"/>'s size and weight in <paramref name="role"/> (a unit, a delta); [S-2135] its weight and tracking the design's, as a block's.</summary>
     public static Microsoft.UI.Xaml.Documents.Run Run(TypeStep step, ColourRole role, string text)
     {

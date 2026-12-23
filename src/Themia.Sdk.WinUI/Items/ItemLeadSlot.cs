@@ -118,8 +118,10 @@ public sealed partial class ItemLeadSlot : Grid
     /// <summary>[S-21591] The disc of a picture that does not exist, filled as the initials' is; none under a picture that came.</summary>
     private void Disc()
     {
-        CornerRadius = Family.Round(_side, _side);
         var fill = _disc && _glyph.Visibility == Visibility.Visible;
+
+        // Round only as a disc: a rounded grid clips what stands in it, a glyph's and a picture's sides with it.
+        CornerRadius = fill ? Family.Round(_side, _side) : default;
         if (fill != _filled)
         {
             _filled = fill;
