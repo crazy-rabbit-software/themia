@@ -17317,6 +17317,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-22480]** **A phrase of several parts** (`HeadPhrase.Of`, an `ItemFact`): "1 late · 1 today", each part in its own role, so only the part that is
   wrong is coloured; the separator is always quiet, a part that is nothing is left out with it, and all parts stand or none ([S-21603]). A plain
   text is one quiet run (`ItemFact.Of`). Test `ListItemTests.S22480_`.
+- **[S-22483]** **One baseline in the title bar** (`HeadForms.OntoBaseline`): the phrase and a text among the bar's parts (the calendar's "2h 45m to
+  come") are of a smaller step than the title and stand on its baseline, as the fonts measure both, by whole device pixels. The title's aside is
+  a run of the title's own text and shares its baseline. Test `ListItemTests.S22483_`.
 - **[S-21604]** **A cell of a Grid or a Horizontal list** (`ItemRows.Cell`): the desktop icon's cell, its picture 32, 32 and 48, never more. Below: the
   name in Caption (Body in Large) on up to two lines, then a figure or facts as its size has room. Beside: the name with one, two or four facts.
   A fact that stands whole goes before one that would be cut.

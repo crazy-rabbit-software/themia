@@ -96,6 +96,14 @@ public static class HeadForms
         => phrase > 0 && title + PhraseGap + phrase + (follows ? PhraseEnd : 0) + Math.Max(0, parts) <= room + LayoutMath.Tolerance;
 
     /// <summary>
+    /// [S-22483] How far a text of another step on the title's line moves down (up is negative) to stand on the title's baseline, in whole device
+    /// pixels at <paramref name="scale"/>: a line of two steps shares its baseline, not its middle or its top. Each text is where its box's top is
+    /// in the bar, with its baseline as its own font measures it; 0 while either is not measured.
+    /// </summary>
+    public static double OntoBaseline(double titleTop, double titleBaseline, double top, double baseline, double scale)
+        => titleBaseline > 0 && baseline > 0 ? ItemSize.OnPixels(titleTop + titleBaseline, scale) - ItemSize.OnPixels(top + baseline, scale) : 0;
+
+    /// <summary>
     /// [S-20792] What stands on the bar's line in <paramref name="room"/>, the title <paramref name="title"/> wide at its natural type
     /// and the kind's parts <paramref name="parts"/>: the search leaves first, then the chevron, then a rolled-up bar's overview
     /// (<paramref name="overview"/>: its number or one icon; 0: none), then the title's type goes down to the floor and it is cut.
