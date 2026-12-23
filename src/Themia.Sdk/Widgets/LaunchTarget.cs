@@ -203,6 +203,15 @@ public static class LaunchTargets
         return ClassifyPath(value);
     }
 
+    /// <summary>
+    /// [S-6913] The folder a target starts in: a file's own, as Explorer starts it, so a program that looks for
+    /// its files beside itself finds them (issue #206; it started in Themia's folder). A shortcut's own
+    /// "Start in" still wins, that is the shell's doing. Empty, no folder of its own, for everything that is
+    /// not a path to something in a folder.
+    /// </summary>
+    public static string StartFolder(string target)
+        => Path.IsPathFullyQualified(target) ? Path.GetDirectoryName(target) ?? string.Empty : string.Empty;
+
     /// <summary>A sentence for a refusal, shown under the box that produced it.</summary>
     public static string RefusalMessage(LaunchRefusal refusal, Locale? locale = null)
     {

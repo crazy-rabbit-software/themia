@@ -142,6 +142,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - An empty Recent files list says "Nothing opened recently" and a File query without a match says "No file matches", instead of "This folder is empty."
 - Tasks over all accounts shows each task's list name in small type after its title.
 - Japanese mail in the older ISO-2022-JP encoding shows its text instead of signs such as "$B%[%C".
+- A program opened from a desktop icon, a fence, a folder or a shortcut starts in its own folder, as it does from Explorer.
 
 ### Removed
 
