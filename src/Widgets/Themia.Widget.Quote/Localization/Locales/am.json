@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "እንደገና ቀላቅል",
   "widgetsC.quote.settings.cadence.manual": "ጠቅ ሲደረግ ብቻ",
   "widgetsC.quote.settings.cadence.hourly": "በየሰዓቱ",
-  "widgetsC.quote.settings.cadence.daily": "በየቀኑ",
-  "styles.quote.plain": "ቀላል",
-  "styles.quote.marks": "ትላልቅ የጥቅስ ምልክቶች"
+  "widgetsC.quote.settings.cadence.daily": "በየቀኑ"
 }

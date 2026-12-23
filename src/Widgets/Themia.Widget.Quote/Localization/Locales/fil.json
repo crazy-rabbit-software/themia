@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "I-shuffle ulit",
   "widgetsC.quote.settings.cadence.manual": "Kapag ini-click lang",
   "widgetsC.quote.settings.cadence.hourly": "Kada oras",
-  "widgetsC.quote.settings.cadence.daily": "Araw-araw",
-  "styles.quote.plain": "Payak",
-  "styles.quote.marks": "Malalaking panipi"
+  "widgetsC.quote.settings.cadence.daily": "Araw-araw"
 }

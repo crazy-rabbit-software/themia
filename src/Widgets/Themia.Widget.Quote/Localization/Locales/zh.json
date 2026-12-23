@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "重新洗牌",
   "widgetsC.quote.settings.cadence.manual": "仅在单击时",
   "widgetsC.quote.settings.cadence.hourly": "每小时",
-  "widgetsC.quote.settings.cadence.daily": "每天",
-  "styles.quote.plain": "简洁",
-  "styles.quote.marks": "大引号"
+  "widgetsC.quote.settings.cadence.daily": "每天"
 }

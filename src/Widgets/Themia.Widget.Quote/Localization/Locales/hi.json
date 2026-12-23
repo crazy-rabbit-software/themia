@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "फिर से शफ़ल करें",
   "widgetsC.quote.settings.cadence.manual": "केवल क्लिक पर",
   "widgetsC.quote.settings.cadence.hourly": "हर घंटे",
-  "widgetsC.quote.settings.cadence.daily": "हर दिन",
-  "styles.quote.plain": "सादा",
-  "styles.quote.marks": "बड़े उद्धरण चिह्न"
+  "widgetsC.quote.settings.cadence.daily": "हर दिन"
 }

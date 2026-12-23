@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Przetasuj ponownie",
   "widgetsC.quote.settings.cadence.manual": "Tylko po kliknięciu",
   "widgetsC.quote.settings.cadence.hourly": "Co godzinę",
-  "widgetsC.quote.settings.cadence.daily": "Codziennie",
-  "styles.quote.plain": "Prosty",
-  "styles.quote.marks": "Duży cudzysłów"
+  "widgetsC.quote.settings.cadence.daily": "Codziennie"
 }

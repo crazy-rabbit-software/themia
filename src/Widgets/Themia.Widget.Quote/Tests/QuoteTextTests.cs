@@ -1,103 +1,97 @@
-using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk;
-using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Widget.Quote.Tests;
 
-/// <summary>
-/// The quote mapped to the text base ([S-11306]): its face (lines, author, mark, set for its list) and its card, its
-/// punctuation.
-/// </summary>
+/// <summary>[S-21290]..[S-21294] What the quote's card says: the quote in its language's marks, who said it, and which quote comes when.</summary>
 public class QuoteTextTests
 {
-    private const string Tree = "The best time to plant a tree was 20 years ago. The second best is now.";
+    private static readonly DateTimeOffset Wednesday = new(2026, 5, 6, 10, 42, 0, TimeSpan.Zero);
 
-    private static QuoteConfig Of(params (string Text, string Author)[] quotes)
-        => new() { Quotes = [.. quotes.Select(q => new QuoteItem { Text = q.Text, Author = q.Author })] };
+    private static QuoteConfig Four(QuoteCadence cadence = QuoteCadence.Daily) => new()
+    {
+        Cadence = cadence,
+        Quotes = [.. new[] { ("One", "Ann Ahn"), ("Two", "Leonardo da Vinci"), ("Three", ""), ("Four", "Plato"), ("Five", "Eve Ek") }.Select(q => new QuoteItem { Text = q.Item1, Author = q.Item2 })],
+    };
 
-    // -----------------------------------------------------------------------------------------
-    // [S-11306] the face on the text base
-    // -----------------------------------------------------------------------------------------
+    /// <summary>A full hour as the app writes it, in this PC's 12 or 24 hours.</summary>
+    private static string Clock(int hour) => LocaleFormat.Time(Locale.En, new TimeOnly(hour, 0));
+
+    private static QuoteWords Said(QuoteConfig config) => QuoteText.Said(config, 0, 0, Wednesday, Locale.En);
 
     [Fact]
-    public void S11306_S2449_retired_the_quote_is_the_text_base_on_title_with_no_size_and_no_lead()
+    public void S21290_it_says_the_quote_in_the_languages_marks_and_who_said_it_without_a_dash()
     {
-        Assert.Equal(FamilyType.Title, TextRules.Step);
-        Assert.Null(typeof(QuoteConfig).GetProperty("Size"));
-        Assert.False(QuoteText.Kind.Lead);
-        Assert.Null(QuoteText.Kind.Opens);
+        var said = Said(Four());
+
+        Assert.Equal(("“One”", "“", "Ann Ahn", "Ahn"), (said.Quote, said.Mark, said.Author, said.Surname));
+        Assert.Null(said.Foot);
     }
 
     [Fact]
-    public void S11306_its_author_is_the_line_under_while_its_part_shows()
+    public void S21294_the_quotes_to_come_are_the_rotations_each_with_its_day_and_its_author()
     {
-        var shown = Of((Tree, "Chinese Proverb"));
-        var hidden = Of((Tree, "Chinese Proverb"));
-        hidden.HiddenParts = [QuotePart.Author];
+        var next = Said(Four()).Next;
 
-        Assert.True(QuoteText.Face(shown, Locale.En).Under);
-        Assert.False(QuoteText.Face(hidden, Locale.En).Under);
-        Assert.Equal(16, TextRules.Sizing(QuoteText.Face(shown, Locale.En)).Natural.Height - TextRules.Sizing(QuoteText.Face(hidden, Locale.En)).Natural.Height);
-        Assert.Equal("— Chinese Proverb", QuoteText.Shown(new QuoteLine(Tree, "Chinese Proverb"), QuoteStyle.Plain, Locale.En).Under);
+        Assert.Equal(["Two", "Three", "Four"], next.Select(n => n.Text));
+        Assert.Equal(["Tomorrow, Leonardo da Vinci", "Friday", "Saturday, Plato"], next.Select(n => n.Line));
+        Assert.Equal("Tomorrow, da Vinci", next[0].Short);
     }
 
     [Fact]
-    public void S6405_S11306_the_marks_style_puts_the_base_mark_over_the_quote()
+    public void S21294_an_hourly_one_names_its_hours_and_one_on_click_only_the_next()
     {
-        var plain = Of((Tree, "Chinese Proverb"));
-        var marks = Of((Tree, "Chinese Proverb"));
-        marks.Style = QuoteStyle.Marks;
-
-        Assert.Null(QuoteText.Face(plain, Locale.En).Mark);
-        Assert.Equal(Glyphs.Quote, QuoteText.Face(marks, Locale.En).Mark);
-        Assert.Equal(
-            TextRules.MarkSize + TextRules.MarkGap,
-            TextRules.Sizing(QuoteText.Face(marks, Locale.En)).Natural.Height - TextRules.Sizing(QuoteText.Face(Of((Tree, "Chinese Proverb")), Locale.En) with { Mark = null }).Natural.Height,
-            6);
+        Assert.Equal([$"At {Clock(11)}, Leonardo da Vinci", $"At {Clock(12)}", $"At {Clock(13)}, Plato"], Said(Four(QuoteCadence.Hourly)).Next.Select(n => n.Line));
+        Assert.Equal(["Next, Leonardo da Vinci", "", "Plato"], Said(Four(QuoteCadence.Manual)).Next.Select(n => n.Line));
     }
 
     [Fact]
-    public void S11306_WR15_the_card_is_set_for_its_whole_list_so_it_never_changes_from_quote_to_quote()
+    public void S21294_with_what_comes_next_off_it_says_when_it_turns_and_nothing_on_click_only()
     {
-        var list = Of(("Less is more.", "Mies"), (Tree, "Chinese Proverb"));
-        var tree = Of((Tree, "Chinese Proverb"));
+        QuoteWords Off(QuoteCadence cadence)
+        {
+            var config = Four(cadence);
+            config.HiddenParts = [QuotePart.Next];
+            return Said(config);
+        }
 
-        Assert.Equal(QuoteText.Face(tree, Locale.En), QuoteText.Face(list, Locale.En));
-        Assert.Equal(3, QuoteText.Face(list, Locale.En).Lines);
+        Assert.Equal(("Next one at midnight", 0), (Off(QuoteCadence.Daily).Foot, Off(QuoteCadence.Daily).Next.Count));
+        Assert.Equal($"Next one at {Clock(11)}", Off(QuoteCadence.Hourly).Foot);
+        Assert.Null(Off(QuoteCadence.Manual).Foot);
     }
 
     [Fact]
-    public void S11306_its_lines_are_the_most_a_quote_takes_a_list_of_short_ones_is_one_line_tall()
+    public void S21294_a_single_quote_has_nothing_to_come_and_two_never_say_the_one_up_again()
     {
-        var shorts = Of(("Less is more.", "Mies"), ("Done.", string.Empty));
+        var one = new QuoteConfig { Quotes = [new() { Text = "Only" }] };
+        Assert.Empty(Said(one).Next);
+        Assert.Null(Said(one).Foot);
 
-        Assert.Equal(1, QuoteText.Face(shorts, Locale.En).Lines);
-        Assert.Equal(12 + 28 + 16 + 12, QuoteText.Sizing(shorts).Natural.Height);
+        var two = new QuoteConfig { Quotes = [new() { Text = "First" }, new() { Text = "Second" }] };
+        Assert.Equal(["Second"], Said(two).Next.Select(n => n.Text));
     }
 
     [Fact]
-    public void S11306_a_quote_longer_than_its_lines_at_the_widest_card_is_cut_at_its_lines()
+    public void S11306_a_hidden_author_is_said_nowhere()
     {
-        var config = Of((string.Join(' ', Enumerable.Repeat("everything", 80)), "Anyone"));
-        var face = QuoteText.Face(config, Locale.En);
+        var config = Four();
+        config.HiddenParts = [QuotePart.Author];
+        var said = Said(config);
 
-        Assert.Equal(3, face.Lines);
-        Assert.Equal(TextRules.MaxWidth - 24, face.Set);
+        Assert.Equal(string.Empty, said.Author);
+        Assert.Equal(["Tomorrow", "Friday", "Saturday"], said.Next.Select(n => n.Line));
     }
 
-    [Fact]
-    public void S11306_WR14_its_block_scales_as_one_down_to_the_author_at_the_floor()
-    {
-        var sizing = QuoteText.Sizing(new QuoteConfig());
-
-        // The bundled list's natural: the widest of the sixteen on its three lines (the tree proverb), its author under.
-        Assert.Equal(12 + (3 * 28) + 16 + 12, sizing.Natural.Height);
-        Assert.Empty(sizing.Problems());
-    }
+    [Theory]
+    [InlineData("Leonardo da Vinci", "da Vinci")]
+    [InlineData("Antoine de Saint-Exupéry", "de Saint-Exupéry")]
+    [InlineData("Steve Jobs", "Jobs")]
+    [InlineData("Plato", "Plato")]
+    [InlineData("", "")]
+    public void S21292_a_surname_keeps_the_small_words_before_it(string author, string surname)
+        => Assert.Equal(surname, QuoteText.Surname(author));
 
     // -----------------------------------------------------------------------------------------
     // Punctuation
@@ -124,15 +118,4 @@ public class QuoteTextTests
     [InlineData("   ")]
     public void Nothing_is_not_quoted_as_an_empty_pair_of_marks(string? text)
         => Assert.Equal(string.Empty, QuoteText.Quoted(Locale.De, text));
-
-    [Fact]
-    public void An_attribution_is_em_dashed()
-        => Assert.Equal("— Mark Twain", QuoteText.Attribution("  Mark Twain "));
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("  ")]
-    public void An_anonymous_quote_gets_no_dash_with_nothing_after_it(string? author)
-        => Assert.Equal(string.Empty, QuoteText.Attribution(author));
 }

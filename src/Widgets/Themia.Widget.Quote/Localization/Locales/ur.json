@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "دوبارہ بے ترتیب کریں",
   "widgetsC.quote.settings.cadence.manual": "صرف کلک پر",
   "widgetsC.quote.settings.cadence.hourly": "ہر گھنٹے",
-  "widgetsC.quote.settings.cadence.daily": "ہر دن",
-  "styles.quote.plain": "سادہ",
-  "styles.quote.marks": "بڑے اقتباسی نشان"
+  "widgetsC.quote.settings.cadence.daily": "ہر دن"
 }

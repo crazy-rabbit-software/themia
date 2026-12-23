@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "আবার এলোমেলো করুন",
   "widgetsC.quote.settings.cadence.manual": "শুধু ক্লিক করলে",
   "widgetsC.quote.settings.cadence.hourly": "প্রতি ঘণ্টায়",
-  "widgetsC.quote.settings.cadence.daily": "প্রতিদিন",
-  "styles.quote.plain": "সাদামাটা",
-  "styles.quote.marks": "বড় উদ্ধৃতি চিহ্ন"
+  "widgetsC.quote.settings.cadence.daily": "প্রতিদিন"
 }

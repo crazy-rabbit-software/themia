@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Opnieuw schudden",
   "widgetsC.quote.settings.cadence.manual": "Alleen bij klikken",
   "widgetsC.quote.settings.cadence.hourly": "Elk uur",
-  "widgetsC.quote.settings.cadence.daily": "Elke dag",
-  "styles.quote.plain": "Eenvoudig",
-  "styles.quote.marks": "Grote aanhalingstekens"
+  "widgetsC.quote.settings.cadence.daily": "Elke dag"
 }

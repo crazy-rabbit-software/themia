@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Перемешать",
   "widgetsC.quote.settings.cadence.manual": "Только по щелчку",
   "widgetsC.quote.settings.cadence.hourly": "Каждый час",
-  "widgetsC.quote.settings.cadence.daily": "Каждый день",
-  "styles.quote.plain": "Простой",
-  "styles.quote.marks": "Крупные кавычки"
+  "widgetsC.quote.settings.cadence.daily": "Каждый день"
 }

@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Volver a mezclar",
   "widgetsC.quote.settings.cadence.manual": "Solo al hacer clic",
   "widgetsC.quote.settings.cadence.hourly": "Cada hora",
-  "widgetsC.quote.settings.cadence.daily": "Cada día",
-  "styles.quote.plain": "Sencillo",
-  "styles.quote.marks": "Comillas grandes"
+  "widgetsC.quote.settings.cadence.daily": "Cada día"
 }

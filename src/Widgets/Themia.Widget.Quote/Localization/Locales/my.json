@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "ပြန်ရောမွှေ",
   "widgetsC.quote.settings.cadence.manual": "နှိပ်မှသာ",
   "widgetsC.quote.settings.cadence.hourly": "နာရီတိုင်း",
-  "widgetsC.quote.settings.cadence.daily": "နေ့တိုင်း",
-  "styles.quote.plain": "ရိုးရိုး",
-  "styles.quote.marks": "ကြီးမားသော ကိုးကားအမှတ်များ"
+  "widgetsC.quote.settings.cadence.daily": "နေ့တိုင်း"
 }

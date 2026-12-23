@@ -12,7 +12,7 @@ namespace Themia.App.Shell.Config;
 /// <summary>
 /// [S-1502] The quote widget's options, all on its page ([S-3719]): Appearance
 /// ([S-3723]), the list it turns over (each quote's text and author, its place, Remove, Add), the
-/// author switch, and with two quotes or more the shuffle and how often it turns. It has no settings
+/// author's and what comes next's switches, and with two quotes or more the shuffle and how often it turns. It has no settings
 /// page.
 /// <para>
 /// There is nothing here about a source, a feed or an account, because there is no network in this
@@ -34,7 +34,7 @@ internal static class QuoteMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        // [S-19003] Its parts: who said it.
+        // [S-19003] Its parts: who said it, and with two quotes or more what comes next ([S-21294]).
         PartLines.Add<QuotePart, QuoteParts>(menu, config);
 
         menu.Lines.Add(WidgetMenuLines.SetsUp(Quotes(menu, config)));

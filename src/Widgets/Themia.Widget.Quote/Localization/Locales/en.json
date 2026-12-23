@@ -1,6 +1,13 @@
 {
   "$englishOnly": [
-    "widgetsC.quote.menu.author"
+    "widgetsC.quote.menu.author",
+    "quote.next",
+    "quote.copy",
+    "quote.day",
+    "quote.at",
+    "quote.click",
+    "quote.midnight",
+    "quote.hour"
   ],
   "widgetsA.catalog.quote.label": "Quote",
   "widgetsA.catalog.quote.description": "A line worth rereading",
@@ -18,6 +25,11 @@
   "widgetsC.quote.settings.cadence.manual": "On click only",
   "widgetsC.quote.settings.cadence.hourly": "Every hour",
   "widgetsC.quote.settings.cadence.daily": "Every day",
-  "styles.quote.plain": "Plain",
-  "styles.quote.marks": "Large quotation marks"
+  "quote.next": "What comes next",
+  "quote.copy": "Copy quote",
+  "quote.day": "{when}, {author}",
+  "quote.at": "At {time}",
+  "quote.click": "Next",
+  "quote.midnight": "Next one at midnight",
+  "quote.hour": "Next one at {time}"
 }

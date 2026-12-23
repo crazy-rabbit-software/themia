@@ -769,7 +769,6 @@
           "scale": 1,
           "config": {
             "kind": "quote",
-            "style": "plain",
             "quotes": [
               {
                 "text": "The secret of getting ahead is getting started.",

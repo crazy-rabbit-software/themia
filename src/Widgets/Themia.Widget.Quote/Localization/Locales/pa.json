@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "ਮੁੜ ਸ਼ਫ਼ਲ ਕਰੋ",
   "widgetsC.quote.settings.cadence.manual": "ਸਿਰਫ਼ ਕਲਿੱਕ ਕਰਨ ਉੱਤੇ",
   "widgetsC.quote.settings.cadence.hourly": "ਹਰ ਘੰਟੇ",
-  "widgetsC.quote.settings.cadence.daily": "ਹਰ ਰੋਜ਼",
-  "styles.quote.plain": "ਸਾਦਾ",
-  "styles.quote.marks": "ਵੱਡੇ ਹਵਾਲਾ ਚਿੰਨ੍ਹ"
+  "widgetsC.quote.settings.cadence.daily": "ਹਰ ਰੋਜ਼"
 }

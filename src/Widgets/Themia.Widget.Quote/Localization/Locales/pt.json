@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Embaralhar de novo",
   "widgetsC.quote.settings.cadence.manual": "Somente ao clicar",
   "widgetsC.quote.settings.cadence.hourly": "A cada hora",
-  "widgetsC.quote.settings.cadence.daily": "Todos os dias",
-  "styles.quote.plain": "Simples",
-  "styles.quote.marks": "Aspas grandes"
+  "widgetsC.quote.settings.cadence.daily": "Todos os dias"
 }

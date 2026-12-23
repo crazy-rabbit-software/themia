@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Trộn lại",
   "widgetsC.quote.settings.cadence.manual": "Chỉ khi nhấp",
   "widgetsC.quote.settings.cadence.hourly": "Mỗi giờ",
-  "widgetsC.quote.settings.cadence.daily": "Mỗi ngày",
-  "styles.quote.plain": "Đơn giản",
-  "styles.quote.marks": "Dấu ngoặc kép lớn"
+  "widgetsC.quote.settings.cadence.daily": "Mỗi ngày"
 }

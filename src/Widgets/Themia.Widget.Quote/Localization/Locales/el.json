@@ -13,7 +13,5 @@
   "widgetsC.quote.settings.reshuffle.label": "Ανακάτεμα",
   "widgetsC.quote.settings.cadence.manual": "Μόνο με κλικ",
   "widgetsC.quote.settings.cadence.hourly": "Κάθε ώρα",
-  "widgetsC.quote.settings.cadence.daily": "Κάθε μέρα",
-  "styles.quote.plain": "Απλό",
-  "styles.quote.marks": "Μεγάλα εισαγωγικά"
+  "widgetsC.quote.settings.cadence.daily": "Κάθε μέρα"
 }
