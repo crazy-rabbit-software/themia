@@ -447,14 +447,13 @@ public static class ShellMetrics
         public const double StyleRim = 2;
 
         /// <summary>
-        /// [S-2317] A thing put in order's handle at its row's start (Karpo's §551 <c>Handle</c>, <c>HandleIn</c>,
-        /// <c>HandleLead</c>): 16 wide, 4 in, its icon and name 12 further in.
+        /// [S-2317] A thing put in order's handle at its row's start (Karpo's §551 <c>Handle</c>): 16 wide.
+        /// [S-20641] At the card's edge, before the icon: its thing's icon and name stand where
+        /// every row's do, so what the thing opens is one step in from its name as everywhere.
         /// </summary>
         public const double Handle = 16;
 
-        public const double HandleIn = 4;
-
-        public const double HandleLead = 12;
+        public const double HandleIn = 0;
     }
 
     /// <summary>

@@ -31,15 +31,14 @@ internal static class RowFrame
     /// <summary>
     /// [S-2305] A row's three columns: its icon at 16, its name at 48 (a caption under it makes the row
     /// 60 tall), its control ending 16 from the card's end; [S-2317] a thing put in order its handle
-    /// (<paramref name="lead"/>) 4 in at its start, its icon and name 12 further in (Karpo's §551).
+    /// (<paramref name="lead"/>) before its icon, which with its name stands where every row's does ([S-20641]).
     /// </summary>
     public static Grid Lay(PageRow row, UIElement? end, string? caption, bool critical = false, string? text = null, FrameworkElement? lead = null)
     {
-        var further = lead is null ? 0 : P.HandleLead;
         var grid = new Grid
         {
             MinHeight = SettingsRows.Height(caption is { Length: > 0 } || row.ForAll is not null),
-            Padding = new Thickness(P.IconAt + further + P.Indent(row.Level), 0, P.EndInset, 0),
+            Padding = new Thickness(P.IconAt + P.Indent(row.Level), 0, P.EndInset, 0),
             ColumnSpacing = 0,
             ColumnDefinitions =
             {
@@ -53,7 +52,7 @@ internal static class RowFrame
         {
             lead.HorizontalAlignment = HorizontalAlignment.Left;
             lead.VerticalAlignment = VerticalAlignment.Center;
-            lead.Margin = new Thickness(P.HandleIn - P.IconAt - further, 0, 0, 0);
+            lead.Margin = new Thickness(P.HandleIn - P.IconAt, 0, 0, 0);
             grid.Children.Add(lead);
         }
 

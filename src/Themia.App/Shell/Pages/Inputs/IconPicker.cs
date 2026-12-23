@@ -111,7 +111,7 @@ internal sealed partial class IconPicker : Grid
 
         // [S-13608] Nothing matching is said in the one status line, where the grid stood.
         _empty = SearchBox.Status(string.Empty);
-        _empty.Margin = new Thickness(Fluent.Space1, Fluent.Space2, Fluent.Space1, 0);
+        _empty.Margin = new Thickness(0, Fluent.Space2, 0, 0);
         _empty.VerticalAlignment = VerticalAlignment.Top;
         _empty.Visibility = Visibility.Collapsed;
 

@@ -36,9 +36,11 @@ internal static class ChoiceField
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         }
 
+        // [S-20640] One option with an icon, and every name stands after an icon's room.
+        var pictured = radios.Exists(r => r.Icon is not null);
         for (var i = 0; i < radios.Count; i++)
         {
-            var radio = Option(radios[i]);
+            var radio = Option(radios[i], pictured);
             radio.Margin = new Thickness(0);
             radio.GroupName = group;
             Grid.SetColumn(radio, i / perColumn);
@@ -61,13 +63,20 @@ internal static class ChoiceField
         return stack;
     }
 
-    /// <summary>[S-2308] An option standing open: a radio row 36 tall, its icon (a view's mark) before its words.</summary>
-    public static RadioButton Option(PageRow row)
+    /// <summary>
+    /// [S-2308] An option standing open: a radio row 36 tall, its icon (a view's mark) before its words; without one, where
+    /// others of its choice are <paramref name="pictured"/>, that room is kept ([S-20640]).
+    /// </summary>
+    public static RadioButton Option(PageRow row, bool pictured = false)
     {
         var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space2 };
         if (row.Icon?.Invoke() is { } icon)
         {
             content.Children.Add(IconSlot(icon));
+        }
+        else if (pictured)
+        {
+            content.Children.Add(new Border { Width = P.IconSlot, Height = P.IconSlot });
         }
 
         content.Children.Add(BodyText(row.Text));

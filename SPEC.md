@@ -2413,6 +2413,15 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   whatever it is: a choice's and a lookup's options (the dot where the level's words start), a colour's swatches and mixer,
   the font and the icon picker, a line of text or a question asked in place; never at the card's edge. Its ground, the
   secondary fill, still runs across the card. Tests `SettingsMenuTests.S20120_`.
+- **[S-20640]** **The first mark of what a row opens stands one step in from that row's name** (owner, 2026-12-23, WR-160: "the
+  indents of the select boxes are wrong at some places. fix everywhere."): 28, at every level, whether the row has an icon or
+  none: a radio's circle, a ticked line's check (or its empty room), a box, a font's name, a row's words. The names of one
+  choice's options stand in one column: where some of them have an icon and some have none, the ones without keep its room.
+  A ground that shows under the pointer runs a button's room before the mark (`FootAt`, `FootPad`). Test `SettingsMenuTests.S20640_`.
+- **[S-20641]** **A handle moves nothing**: the grip of a thing put in order ([S-2317]) stands at its card's edge, before the
+  icon; the icon stays at 16 and the name at 48, as on every card, so what the thing opens is one step in from its name.
+- **[S-20642]** Debug's `--render editbar <dir> --only indents` opens every row that opens on every page (the app's, every widget
+  kind's and style's, several widgets', the layout editor's), measures it as laid out and fails where [S-20640] does not hold.
 - **[S-20121]** **An input is one component, a file each** (owner, 2026-12-22, WR-128: "creating reusable components and use
   them instead of implementing it new everywhere. do this for all the settings inputs. all of them."): `Shell/Pages/Inputs/`
   draws every row kind of the row model ([S-2302]), one component a file (`SwitchField`, `NumberField`, `TextField`, `ChoiceField`,
@@ -2594,7 +2603,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   display's resolution), what it holds at its end in Caption, open as shut ([S-20467]),
   its icon buttons (`Tools`: a view's Duplicate and Delete, an account's Sign out; their keys work while the head
   has the keyboard) and, where it is put in order (`Order`), Windows' gripper at its head's start (Karpo's §551
-  handle, its icon and name 12 further in): the whole card dragged by it, or
+  handle, moving nothing, [S-20641]): the whole card dragged by it, or
   Ctrl+Up / Down on its head. Opened, its rows one level in ([S-2303]); a picker inside is folded ([S-2348]).
   Nothing on a page acts on "the selected" view, display or account.
 - **[S-2311]** The Appearance's **preview** (Karpo's §592, §613, §671; `AppearancePreview`): first on the page and
@@ -2658,7 +2667,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   | picker head (`PickerHead`) | `HeadEnd` | value in Body, secondary, 12 before the chevron's room (36); picture 8 before |
   | expander (`Expander`) | `HeadEnd` | shut: value in **Caption** 12 before its buttons or the chevron's room; open: none |
   | thing's buttons (`Tools`) | `ToolButton` | 32 squares, 4 apart, ending at the chevron's room |
-  | handle (§551 `Handle`) | `Grip` in `Lay`'s lead | 16 × 32, 4 in; icon and name 12 further in |
+  | handle (§551 `Handle`) | `Grip` in `Lay`'s lead | 16 × 32, at the card's edge; icon and name as on every card ([S-20641]) |
   | chevron (`ChevronIn`) | `ChevronOf` | 12 glyph, its middle 20 in from the control's end |
   | link (`Link`) | `LinkRow` | value in Caption before the chevron |
   | note / reading with a picture (§579) | `NoteRow` | name in Body over its Caption line, value in Caption at the end |
