@@ -115,7 +115,7 @@ internal sealed partial class DiskView : Grid, IWidgetView, IWidgetOpens, IWidge
         else
         {
             // [S-15745] The card lights as one (its click opens something): the list's own light is off.
-            _list = new ItemList(_host) { LightsItems = false };
+            _list = new ItemList(_host) { LightsItems = false, Alone = true };
             _shown = _list;
         }
 

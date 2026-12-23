@@ -57,6 +57,7 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
             Render);
 
         _face = new ItemFace(host) { Visibility = Visibility.Collapsed };
+        _face.List.Alone = true;
         _gauge.Use(AirLayout.Gauge);
         Children.Add(_gauge);
         Children.Add(_face);
