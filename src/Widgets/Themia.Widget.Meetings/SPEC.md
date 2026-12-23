@@ -70,14 +70,23 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   most never under it; the List (in every density) and the Grid keep the item base's. Tests `MeetingsTests.S16965_`.
 - **[S-20000]** **The kinds of list** (owner, 2026-12-22, WR-117, WR-122: "now go ahead and apply this to all the other list
   widgets as well."): `MeetingsConfig` is an `IItemListLayout` (root [S-19925]); **List type** (root [S-19926]) offers
-  **List** (a new one), **Grid** and **Table**. No Horizontal list: it draws desktop icon cells only, and a meeting is text
-  and a time, not an icon with a name; for the same reason a Grid keeps the item base's tiles, without Item style and Item
-  size. The Column list is no kind any more, it is the List's Compact density; a stored one is repaired to List ([S-6004]).
-  Tests `MeetingsTests.S20000_`.
+  **List** (a new one), **Grid** ([S-20540]) and **Table**; the Horizontal list is not offered. The Column list is no kind
+  any more, it is the List's Compact density; a stored one is repaired to List ([S-6004]). Tests `MeetingsTests.S20000_`.
+- **[S-20540]** **A Grid's meetings stand in desktop icon cells** (WR-116: "the grid items should be redesigned, the should have
+  the same size as the desktop icons (including the size selector that the ones on the desktop have as well)"; decided
+  2026-12-23, until then they were the item base's 110 x 100 tiles): the shared cells (`ListLayouts.Cells`, root [S-19900])
+  at the config's **Item size** (`IconSize`: Small, Medium, Large; a new one Medium) and **Item style** (`IconLayout`: name
+  below, name beside, icon only; a new one below). The icon is the meeting's lead glyph ([S-16963]), drawn there also while
+  Each item shows leaves the icon out of a List; the name is its subject, one under way strong, one over secondary. Its time
+  is not in the cell: the shared value under a name is an item's end ([S-19941]), and a meeting's end is Join; the tooltip
+  says the subject, when, the place and the organiser. A cell has no Join button: a click opens the meeting in its calendar
+  and its menu holds Join. The card's sizes follow the cell (Medium, name below: 160 x 130 least, 240 x 130 natural). The
+  Meeting is one item, no Grid, and keeps its looks. Renders `--style grid --config {"iconSize":"small"}`,
+  `{"iconLayout":"beside"}`. Tests `MeetingsTests.S20540_`.
 - **[S-20001]** **A List's density** (WR-114): Regular on a new list (60 a meeting, the rows it always drew), Dense 40, Compact
   30 on one line; an unknown one is repaired to Regular. Tests `MeetingsTests.S20001_`.
 - **[S-20002]** **Its page**: the Layout tab holds, under List type, a List's **Density** and **Each item shows**, a Grid's
-  **Each item shows**, a Table's **Columns** and **Column titles** (`ListLayoutLines.Add`, root [S-19927]), then the
+  **Item style** and **Item size** ([S-20540]), a Table's **Columns** and **Column titles** (`ListLayoutLines.Add`, root [S-19927]), then the
   **Details** card ([S-19012]); the other tab **Show**, **Order**, **Time span**, **Leave out the next meeting** (not for the
   past), the accounts and calendars ([S-4826]). Tests `MeetingsTests.S20002_`.
 

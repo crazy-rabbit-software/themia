@@ -179,12 +179,12 @@ public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Bases.IItemBa
 /// list of meetings that you can also filter by account, order, have them show past meetings, have them show future meetings,
 /// etc. same component as the bluetooth one as well. also with spacing capability"): those coming up, past or both, how far
 /// (today to two weeks), soonest or latest first, the next one left out where it stands under a Meeting; every item list's
-/// layout (<see cref="IItemListLayout"/>, [S-20000]): the kind of list, a List's density and the parts. It lists
+/// layout (<see cref="IItemListLayout"/>, [S-20000]): the kind of list, a List's density, a Grid's item style and item size and the parts. It lists
 /// every meeting of its time; its card decides how many are seen (root [S-19929]), a new one three. A placed After this becomes it, coming up, the next one left out ([S-16964]).
 /// </summary>
 public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLayout, IHeaded
 {
-    /// <summary>[S-18649] Its tiles carry no reading (WR-51): their end is the Join button.</summary>
+    /// <summary>[S-18649] Its items carry no reading (WR-51): their end is the Join button.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
 
     private static readonly IReadOnlyList<StyleOption> ListKinds = ItemStyles.Of(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table);
@@ -216,20 +216,17 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
     /// <summary>[S-20001] A List's density: Regular on a new one, the rows a List has always drawn; Compact is what the Column list was.</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Regular;
 
-    /// <summary>[S-19925] The shared layout's item style; no kind of this list stands icon cells (<see cref="IListIcons.OffersIcons"/>).</summary>
+    /// <summary>[S-20540] A Grid's item style, the desktop's icon layouts: the name below the icon on a new one.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
-    /// <summary>[S-19925] The shared layout's item size, as <see cref="IconLayout"/>.</summary>
+    /// <summary>[S-20540] A Grid's item size, the desktop's choice (WR-116): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 
     /// <summary>[S-16952] A table's column titles.</summary>
     public bool ColumnTitles { get; set; } = true;
 
-    /// <summary>[S-20000] No Horizontal list: it draws desktop icon cells only, and a meeting is text and a time, not an icon with a name.</summary>
+    /// <summary>[S-20000] List, Grid and Table: the Horizontal list is not offered.</summary>
     IReadOnlyList<StyleOption> IItemListLayout.Kinds => ListKinds;
-
-    /// <summary>[S-20000] A Grid's meetings are the item base's tiles, never icon cells.</summary>
-    bool IListIcons.OffersIcons => false;
 
     /// <summary>[S-19929] A new card stands three meetings.</summary>
     int IKitRows.Rows => ItemLayout.DefaultRows;
