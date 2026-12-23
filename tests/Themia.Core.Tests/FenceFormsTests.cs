@@ -17,13 +17,14 @@ public sealed class FenceFormsTests
 
     [Theory]
     [InlineData(20, 20, FenceForm.Alone)]
-    [InlineData(600, 20, FenceForm.Alone)]
-    [InlineData(60, 160, FenceForm.Alone)]
-    [InlineData(300, 100, FenceForm.Items)]
-    [InlineData(80, 400, FenceForm.Items)]
+    [InlineData(100, 30, FenceForm.Alone)]
+    [InlineData(600, 20, FenceForm.Strip)]
+    [InlineData(60, 160, FenceForm.Marks)]
+    [InlineData(300, 100, FenceForm.TitledMarks)]
+    [InlineData(80, 400, FenceForm.Titled)]
     [InlineData(110, 130, FenceForm.Titled)]
     [InlineData(800, 800, FenceForm.Titled)]
-    public void S20844_the_bar_goes_before_an_icon_and_the_icons_before_the_fence_itself(double w, double h, FenceForm form)
+    public void S20844_the_icon_boxes_go_before_the_name_and_the_icons_before_the_fence_itself(double w, double h, FenceForm form)
         => Assert.Equal(form, FenceForms.Fit(new FenceFake(), w, h, 30, Box));
 
     [Fact]
@@ -37,9 +38,9 @@ public sealed class FenceFormsTests
     [Fact]
     public void S20844_a_larger_fence_never_has_a_poorer_form()
     {
-        for (var w = 20; w <= 400; w += 10)
+        for (var w = 20; w <= 800; w += 10)
         {
-            for (var h = 20; h <= 400; h += 10)
+            for (var h = 20; h <= 800; h += 10)
             {
                 var here = FenceForms.Fit(new FenceFake(), w, h, 30, Box);
                 Assert.True(FenceForms.Fit(new FenceFake(), w + 10, h, 30, Box) <= here, $"wider than {w} x {h}");
