@@ -144,6 +144,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Japanese mail in the older ISO-2022-JP encoding shows its text instead of signs such as "$B%[%C".
 - A program opened from a desktop icon, a fence, a folder or a shortcut starts in its own folder, as it does from Explorer.
 - iCloud and other CalDAV accounts list all their calendars by name, where only one with a cryptic name was offered.
+- Shift+click in a note you are writing extends the text's selection. It used to select the widget, and the arrow keys then moved the desktop's selection.
 
 ### Removed
 
