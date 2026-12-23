@@ -81,7 +81,7 @@ internal sealed partial class MeterPanel : PlacedPanel
                     Put(bar, track.Box);
                     break;
                 case MeterRule rule:
-                    Put(Next(_rules, ref rules, static () => new Border { Background = Family.Brush(ColourRole.Divider), IsHitTestVisible = false }), rule.Box);
+                    Put(Next(_rules, ref rules, static () => new Border { Background = Family.Brush(ColourRole.Track), IsHitTestVisible = false }), rule.Box);
                     break;
                 case MeterLines lines:
                     var list = Next(_lists, ref lists, static () => new Listed());
