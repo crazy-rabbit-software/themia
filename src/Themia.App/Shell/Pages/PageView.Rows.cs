@@ -25,10 +25,9 @@ namespace Themia.App.Shell;
 internal sealed partial class PageView
 {
     /// <summary>A row: its body in a border that carries its key (a deep link lights it).</summary>
-    private FrameworkElement RowOf(PageRow row, int level, bool first)
+    private FrameworkElement RowOf(PageRow row, int level, bool inside, bool first)
     {
-        var inside = level > 0;
-        row = row with { Level = level };
+        row = row with { Level = level, Inside = inside };
 
         // [S-2317] A card's own lines carry no glyph of their setting, as Karpo's (§644): their names stand where every
         // row's does; a mark or a picture of their own stays.
@@ -142,7 +141,7 @@ internal sealed partial class PageView
         {
             Orientation = Orientation.Horizontal,
             Spacing = Fluent.Space2,
-            Padding = first ? new Thickness(row.Level > 0 ? P.WordsAt(row.Level) : P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space3) : new Thickness(P.WordsAt(row.Level), 0, P.EndInset, Fluent.Space3),
+            Padding = first ? new Thickness(row.Inside ? P.WordsAt(row.Level) : P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space3) : new Thickness(P.WordsAt(row.Level), 0, P.EndInset, Fluent.Space3),
         };
         if (row.Busy)
         {
@@ -179,7 +178,7 @@ internal sealed partial class PageView
     {
         var words = Fluent.Text(FamilyType.BodyStrong);
         words.Text = row.Text;
-        words.Margin = new Thickness(row.Level > 0 ? P.WordsAt(row.Level) : P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space1);
+        words.Margin = new Thickness(row.Inside ? P.WordsAt(row.Level) : P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space1);
         return words;
     }
 

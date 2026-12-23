@@ -120,7 +120,7 @@ internal sealed class LookupField
         var list = new StackPanel { Height = (row.Ticks ? Math.Max(1, row.Rows?.Count ?? 0) : I.Found) * I.Option };
         foreach (var result in shown)
         {
-            var found = Found(result with { Level = level });
+            var found = Found(result with { Level = level, Inside = true });
             if (found is RadioButton r)
             {
                 r.GroupName = row.Key + "#found";

@@ -181,7 +181,7 @@ internal sealed partial class PageView
                     continue;
                 }
 
-                rows.Children.Add(RowOf(inner[i], levels[i], first: i == 0 || inner[i - 1].Kind == SettingsRowKind.Break));
+                rows.Children.Add(RowOf(inner[i], levels[i], inside: true, first: i == 0 || inner[i - 1].Kind == SettingsRowKind.Break));
             }
 
             return rows;

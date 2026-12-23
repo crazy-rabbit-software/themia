@@ -144,7 +144,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
     void IInputPage.Redraw(Action? after) => Redraw(after);
 
     /// <inheritdoc/>
-    FrameworkElement IInputPage.RowOf(PageRow row, int level, bool first) => RowOf(row, level, first);
+    FrameworkElement IInputPage.RowOf(PageRow row, int level, bool first) => RowOf(row, level, inside: true, first);
 
     /// <inheritdoc/>
     void IInputPage.UseTool(PageRow row, PageTool tool, bool inside) => UseTool(row, tool, inside);
@@ -625,7 +625,7 @@ internal sealed partial class PageView : ContentControl, IInputPage
         var stack = new StackPanel();
         for (var i = 0; i < rows.Count; i++)
         {
-            stack.Children.Add(RowOf(rows[i], inside ? 1 : 0, i == 0));
+            stack.Children.Add(RowOf(rows[i], 0, inside, i == 0));
         }
 
         var card = new Border
