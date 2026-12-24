@@ -136,7 +136,8 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   change, the graph from edge to edge to the foot. Where that fact does not stand whole beside the headline it has a line of its own under the
   change, and in a card under 240 high the headline is then at 20. Nothing is scaled: a part steps down to the
   next type, and what does not fit whole is left out. Every place is a whole DIP, no part stands over another, and a larger card
-  never says less; walked over every size to 800 (tests `S21120_`). Lengths that hold text grow with Windows' text size.
+  never says less; walked over every size to 800 (tests `S21120_`). Lengths that hold text grow with Windows' text size. The title bar
+  stands from 123 high and three short lines' graph from 95, so a new card and a small one keep them at a widget scale of 1.05.
 - **[S-21121]** **The graph** is the shared chart: from 190 high its highest and lowest with a dot each (their times from 340 wide),
   from 280 high or 560 wide a dashed line at what the change counts from and the times along the foot (3, from 500 wide 5). Over a small row
   and beside the words of a wide, low card it is the line without its wash. In a larger card it is never lower, but for the title bar's 30 and for a
