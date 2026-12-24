@@ -225,7 +225,7 @@ public static partial class MeterLayout
         /// </summary>
         private string Now(string text)
             => text.Length == 0 || f.Instead.Count == 0 ? text
-                : First(f.Instead, new[] { f.SmallContexts, f.Contexts, f.BesideContexts ?? [], f.LegendContexts ?? [], .. f.Rows.Select(r => r.Line ?? []) }.SelectMany(c => c).Where(c => c.Text == text).Select(c => Held(c)).DefaultIfEmpty(Wide(text, MeterStep.Caption)).Max()) is { Length: > 0 } instead ? instead : text;
+                : First(f.Instead, new[] { f.SmallContexts, f.Contexts, f.BesideContexts ?? [], f.LegendContexts ?? [] }.Concat(f.Rows.Select(r => r.Line ?? [])).SelectMany(c => c).Where(c => c.Text == text).Select(c => Held(c)).DefaultIfEmpty(Wide(text, MeterStep.Caption)).Max()) is { Length: > 0 } instead ? instead : text;
 
         /// <summary>The room a figure is held: at its widest value and unit, whatever it is now.</summary>
         private double Held(IEnumerable<MeterWord> words, MeterStep step, MeterStep? unit = null)
