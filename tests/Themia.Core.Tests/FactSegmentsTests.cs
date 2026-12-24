@@ -48,7 +48,7 @@ public sealed class FactSegmentsTests
             // 44: the width a card 60 wide leaves.
             for (var width = 44; width <= 800; width++)
             {
-                var bars = FactPictures.LaySmall(steps, 0, 0, width, ColourRole.Caution).OfType<FactShape>().ToList();
+                var bars = FactPictures.LaySmall(steps, 0, 0, width, FactPictures.Small(steps, width), ColourRole.Caution).OfType<FactShape>().ToList();
                 Assert.Equal(steps.Words.Count, bars.Count);
                 Assert.All(bars, b => Assert.Equal((FamilyShape.Track, Math.Round(b.Box.X), Math.Round(b.Box.Width)), (b.Box.Height, b.Box.X, b.Box.Width)));
                 Assert.All(bars.Zip(bars.Skip(1)), p => Assert.Equal(FamilyShape.Stroke, p.Second.Box.X - p.First.Box.X - p.First.Box.Width));
@@ -67,7 +67,7 @@ public sealed class FactSegmentsTests
         {
             for (var width = 76; width <= 800; width++)
             {
-                var parts = FactPictures.Lay(steps, 0, 0, width, ColourRole.Accent, FactPlans.Measure);
+                var parts = FactPictures.Lay(steps, 0, 0, width, ColourRole.Accent, FactPlans.Measure, text => FactPlans.Measure(text, FamilyType.Caption));
                 var words = parts.OfType<FactText>().OrderBy(t => t.Box.X).ToList();
                 Assert.Contains(words, t => t.Text == steps.Words[steps.Now] && t.Runs[0].Role == ColourRole.TextPrimary);
                 Assert.All(words, t => Assert.True(t.Box.X >= 0 && t.Box.X + t.Box.Width <= width));
@@ -76,6 +76,6 @@ public sealed class FactSegmentsTests
         }
 
         // None in the air lights nothing.
-        Assert.DoesNotContain(FactPictures.LaySmall(FactSegments.Pollen(En, PollenType.Grass, 0.2), 0, 0, 60, ColourRole.Accent).OfType<FactShape>(), s => s.Role == ColourRole.Accent);
+        Assert.DoesNotContain(FactPictures.LaySmall(FactSegments.Pollen(En, PollenType.Grass, 0.2), 0, 0, 60, FactPictures.Small(FactSegments.Pollen(En, PollenType.Grass, 0.2), 60), ColourRole.Accent).OfType<FactShape>(), s => s.Role == ColourRole.Accent);
     }
 }

@@ -362,7 +362,7 @@ public static class MoonTimeRules
     private static string In(int days) => days == 1 ? Str.FactsSky_Tomorrow.Text() : LocaleFormat.Relative(Strings.Current, RelativeUnit.Day, days);
 
     /// <summary>"15d".</summary>
-    private static string Days(int days) => Str.Timers_Short_Days.Format(("days", LocaleFormat.Integer(Strings.Current, days)));
+    private static string Days(int days) => Formatting.Duration(Strings.Current, TimeSpan.FromDays(days), 1);
 
     /// <summary>A time to go in whole minutes, rounded down; the last minute is one, never none.</summary>
     private static TimeSpan Whole(TimeSpan span) => TimeSpan.FromMinutes(Math.Max(1, Math.Floor(span.TotalMinutes)));
