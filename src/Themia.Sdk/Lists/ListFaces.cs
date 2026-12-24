@@ -515,13 +515,18 @@ public static class ListFaces
         const double inset = FamilySpace.Inset;
         var (left, right) = (inset, width - inset);
         var ends = right - status;
-        var room = height - (2 * (tile ? inset : Least));
         var pieces = new List<ListFacePiece>();
         var first = face.First;
 
+        // A sentence is small where it has little width; from a line's 200 it is as large as the line says it, so a taller card never sets it smaller.
+        var type = first?.Sentence == true && width < LineFrom ? small : FamilyType.Body;
+
+        // The larger sentence takes its 4 more from the edges of the lowest card, or the second line a narrower one says would go.
+        var room = height - (tile ? 2 * inset : first?.Sentence == true && width >= LineFrom ? Least : 2 * Least);
+
         // The end stands on its item's line: beside a count it would read as the count's age.
         var end = first?.End is { } said && width >= EndFrom(first, measure.Of(said, small)) ? measure.Of(said, small) : 0;
-        var drop = first?.Sentence == true ? 0 : Math.Round(measure.Baseline(strong) - measure.Baseline(small));
+        var drop = Math.Round(measure.Baseline(type) - measure.Baseline(small));
         var y = 0.0;
         void End(double edge)
             => pieces.Add(new ListFacePiece(ListFaceAt.End, new GraphBox(edge - end, y + drop, end, Tall(small)), first!.End, small, Align: InkAlign.End));
@@ -542,7 +547,7 @@ public static class ListFaces
         }
 
         // An answer over two lines leaves the lowest strip no line for the item.
-        if (first is not null && y + Tall(first.Sentence ? small : FamilyType.Body) <= room)
+        if (first is not null && y + Tall(type) <= room)
         {
             // A picture leaves where a mark over the corner would take the name's room, or it the room of a second line that is never cut.
             const double pictured = FamilyShape.IconLarge + FamilySpace.GlyphGap;
@@ -552,7 +557,7 @@ public static class ListFaces
             var lead = person ? FamilyShape.IconLarge : first.Lead is ItemLeadKind.Mark or ItemLeadKind.Picture ? FamilyShape.Icon : 0;
             var text = left + (lead > 0 ? lead + FamilySpace.GlyphGap : 0);
             var bold = first.Strong && face.Answer is null;
-            var step = (first.Sentence ? small : FamilyType.Body) with { SemiBold = bold };
+            var step = type with { SemiBold = bold };
             var nameRight = face.Answer is null ? ends : right;
             if (end > 0 && nameRight - end - FamilySpace.ColumnGap - text >= RowNarrow.NameLeast)
             {
@@ -565,7 +570,7 @@ public static class ListFaces
             var kept = first.Second is not null && y + Tall(step) + Tall(small) <= room ? Tall(small) : 0;
             var second = Holds(right - text) ? kept : 0;
             var needs = measure.Breaks(first.Name, step, nameRight - text) ? 1 : measure.Wide(first.Name, step) / Math.Max(1, nameRight - text);
-            var others = tile ? Others(face, height, y + Tall(step) + kept, room, step) : 0;
+            var others = tile ? Others(face, height, y + Tall(step) + kept, room, step) : After(face, first, y, kept, room, step);
             var free = Math.Floor((room - y - kept - (others * Tall(step))) / Tall(step));
             var lines = (int)Math.Clamp(needs <= 1 ? 1 : needs <= 1.7 ? 2 : 3, 1, Math.Clamp(free, 1, first.Sentence ? 3 : 2));
             var tall = lines * Tall(step);
@@ -611,6 +616,19 @@ public static class ListFaces
         var rows = (int)Math.Floor((height - HeadRoom - face.Foot) / Math.Max(1, face.Row));
         var free = (int)Math.Floor((room - used) / Tall(step));
         return Math.Clamp(Math.Min(rows - 1, free), 0, face.Others.Count);
+    }
+
+    /// <summary>
+    /// How many items after the first a strip names, so that a low card's foot is not left empty: one at most, where the lowest tile and the lowest list name it
+    /// too, and only under the lines a long name has without it. A picture as tall as two lines stands beside its own item alone.
+    /// </summary>
+    private static int After(ListFace face, ListFaceItem first, double used, double kept, double room, TypeStep step)
+    {
+        var lines = step.LineHeight < FamilyType.Body.LineHeight ? 3 : 2;
+        var tile = used + (face.Answer is null ? 0 : FamilySpace.S1) + Tall(step) + kept;
+        return first.Lead == ItemLeadKind.Person || used + (lines * Tall(step)) + kept + Tall(step) > room
+            ? 0
+            : Others(face, TileTall, tile, TileTall - (2 * FamilySpace.Inset), step);
     }
 
     /// <summary>How many items the next wider form of that height names: the narrowest tile, or the list.</summary>
