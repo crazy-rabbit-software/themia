@@ -50,10 +50,14 @@ public sealed partial class SampleMomentTests
         Assert.Matches(@"if \(!_still\)\s*\{\s*foreach \(var subscription in _subscriptions", ticker);
     }
 
-    /// <summary>[S-22452] The sample PC's readings are of the sample day's moment.</summary>
+    /// <summary>[S-22452] The sample PC's readings are of the sample day's moment, and its totals since a moment of that day.</summary>
     [Fact]
     public void S22452_the_sample_machine_reads_at_the_sample_moment()
-        => Assert.Contains("override DateTimeOffset Now => SampleDay.Now;", Code("SampleMachine.cs"), StringComparison.Ordinal);
+    {
+        var machine = Code("SampleMachine.cs");
+        Assert.Contains("override DateTimeOffset Now => SampleDay.Now;", machine, StringComparison.Ordinal);
+        Assert.Contains("override DateTimeOffset Started => SampleDay.Now.AddHours(-7);", machine, StringComparison.Ordinal);
+    }
 
     /// <summary>
     /// [S-22452] What says a time from a system reading asks the hub for its moment, or its card says this PC's time in a sample picture.

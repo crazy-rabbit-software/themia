@@ -111,11 +111,10 @@ internal sealed partial class NetworkMetricPart(string key) : SystemMetricPart
     private readonly WatchSlot<ThroughputSample?> _throughput = new();
     private readonly WatchSlot<IReadOnlyDictionary<string, string>> _addresses = new();
     private readonly WatchSlot<PublicAddressReading> _public = new();
+    private ISystemFeeds? _hub;
     private ISystemMetricHost? _host;
     private IHoldsAdapter? _adapter;
     private FactSeries? _hour;
-
-    private static readonly DateTime Started = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime();
 
     /// <summary>Whether <paramref name="key"/> is an amount moved, whose last hour the card says.</summary>
     public static bool Counts(string key) => key is "received" or "sent";
@@ -125,6 +124,7 @@ internal sealed partial class NetworkMetricPart(string key) : SystemMetricPart
 
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
     {
+        _hub = hub;
         _host = host;
         var own = config as NetworkMetricConfig;
         _adapter = config as IHoldsAdapter;
@@ -149,7 +149,7 @@ internal sealed partial class NetworkMetricPart(string key) : SystemMetricPart
 
     private void Show()
     {
-        if (_host is not { } host || !_throughput.HasValue)
+        if (_host is not { } host || _hub is not { } hub || !_throughput.HasValue)
         {
             return;
         }
@@ -159,7 +159,7 @@ internal sealed partial class NetworkMetricPart(string key) : SystemMetricPart
             ? new PublicAddressReading(PublicAddressState.Off)
             : _public.HasValue ? _public.Value : new PublicAddressReading(PublicAddressState.Checking);
 
-        host.Present(NetworkCards.Of(Strings.Current, key, new NetworkRead(_throughput.Value, addresses, publicAddress, _adapter?.Adapter, _adapter?.AdapterName) { Span = _hour?.Span, Running = DateTime.UtcNow - Started }));
+        host.Present(NetworkCards.Of(Strings.Current, key, new NetworkRead(_throughput.Value, addresses, publicAddress, _adapter?.Adapter, _adapter?.AdapterName) { Span = _hour?.Span, Running = hub.Now - hub.Started }));
     }
 
     public override void Detach()
@@ -168,6 +168,7 @@ internal sealed partial class NetworkMetricPart(string key) : SystemMetricPart
         _public.Release();
         _addresses.Release();
         _hour?.Release();
+        _hub = null;
         _host = null;
         _adapter = null;
     }
