@@ -6773,6 +6773,10 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
 - **[S-20964]** **A kind writes its source and its config** (`MeterCard` over `MeterFeed`; a kind of another source holds a `MeterFrame`, which lights the card where a click opens something, [S-15745]): `MeterSource.Say` maps the reading, the spans
   (`SpanCount`, `SpanValue`) and the programs (`UsedBy`) onto facts. The process list is read on its own cadence ([S-2503]) and only while a
   row of it stands; Windows' own programs have names that say what they do (`MeterPrograms`).
+- **[S-20968]** **An old reading** (`MeterStale`, `MeterFacts.Stale`): where a source answered and then fails without saying why, the last
+  reading goes on standing in the tertiary level, the graph ends where the readings end, and the title bar says since when with the warning
+  mark ([S-21186]); without a bar a line, a row and a narrow card say it in words. A reason (a drive gone, no connection, no answer) is said
+  instead of it, with a capital. Tests `MeterLayoutTests.S20968_`.
 - **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): 1, 5, 15, 30 or 60 minutes, an
   hour by default: what the graph, the peak, the average and the amount moved are of. A stored span none of these becomes the nearest, said.
 - **[S-21387]** **No answer stands at the graph's foot** (`MeterPlot.Missed`, `MeterSpan.Missed`): parts of the span asked in vain, with
