@@ -249,7 +249,7 @@ public static class BinCard
 
         if (card.HeldDigits(number) > room)
         {
-            var mark = Math.Min(MarkSide, Math.Min(card.Width, card.Height));
+            var mark = Math.Min(MarkSide, Math.Min(card.Width, card.Height) - (2 * FamilySpace.S1));
             return [new BinPlace(BinPart.Mark, new GraphBox(CardForms.Middle(card.Width, mark), CardForms.Middle(card.Height, mark), mark, mark))];
         }
 
