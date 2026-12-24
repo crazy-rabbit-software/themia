@@ -197,6 +197,18 @@ public sealed class PomodoroCardTests
         Assert.True(moves.Count == 0, $"{moves.Count}: {string.Join("; ", moves.Take(12))}");
     }
 
+    [Theory]
+    [InlineData(200, 130, false)]
+    [InlineData(200, 129.6, false)]
+    [InlineData(199.6, 130, false)]
+    [InlineData(200, 120, true)]
+    [InlineData(190, 130, true)]
+    public void S21569_a_height_rounded_to_the_displays_pixels_is_still_the_cards(double width, double height, bool titled)
+    {
+        Assert.Equal(titled, PomodoroCard.Titled(bar: false, width, height));
+        Assert.True(PomodoroCard.Titled(bar: true, width, height));
+    }
+
     public static TheoryData<string> States => ["focus", "ready", "paused", "break", "last", "last, once"];
 
     [Theory]

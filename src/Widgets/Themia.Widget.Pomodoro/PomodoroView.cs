@@ -109,8 +109,9 @@ internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAw
 
     private WidgetArea _area;
 
-    /// <summary>[S-21569] The card has its title bar, or is too small for one; one not measured yet counts as such.</summary>
-    private bool Titled => PomodoroCard.Titled(_config.Head.Place != HeadPlace.Hidden, _area.Width, _area.Height);
+    /// <summary>[S-21569] The card has its title bar, or is too small for one; one not measured yet counts as such.
+    /// The area begins one inset under the card's top edge, which the frame's negative margin takes back: the card is that much taller.</summary>
+    private bool Titled => PomodoroCard.Titled(_config.Head.Place != HeadPlace.Hidden, _area.Width, _area.Height - _frame.Head.Margin.Top);
 
     private void ApplyPhases()
     {
