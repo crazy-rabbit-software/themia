@@ -4,29 +4,44 @@ using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Tests;
 using Xunit;
 
 namespace Themia.Widget.SunTimes.Tests;
 
-/// <summary>[S-11115] [S-14690] The sun's times, a single metric each: their values, their place.</summary>
+/// <summary>[S-11115] [S-14690] [S-22445] The sun's times, a single metric each: their records, their place.</summary>
 public sealed class SunMetricTests
 {
     /// <summary>Zurich at the summer solstice's midday (UTC+2).</summary>
     private static readonly DateTimeOffset Noon = new(2026, 6, 21, 12, 0, 0, TimeSpan.FromHours(2));
 
-    [Fact]
-    public void S11115_each_time_is_worked_out_from_the_sky_and_the_next_of_rise_and_set_is_known()
-    {
-        var rows = SunTimeRules.For([SunTimeKind.Dusk, SunTimeKind.Sunset, SunTimeKind.Sunrise], Noon, 47.37, 8.54);
+    private static readonly TimeZoneInfo Zone = TimeZoneInfo.CreateCustomTimeZone("+2", TimeSpan.FromHours(2), null, null);
 
-        Assert.Equal([SunTimeKind.Dusk, SunTimeKind.Sunset, SunTimeKind.Sunrise], rows.Select(r => r.Kind));
-        Assert.Equal([false, true, false], rows.Select(r => r.Next));
-        Assert.All(rows, r => Assert.NotEqual("—", r.Value));
+    [Fact]
+    public void S11115_each_time_is_worked_out_from_the_sky_and_is_a_card_of_its_own()
+    {
+        var cards = Enum.GetValues<SunTimeKind>().Select(k => SunTimeRules.Card(k, Noon, 47.37, 8.54, Zone)).ToList();
+
+        Assert.All(cards, c => Assert.Null(c.Off));
+        Assert.All(cards, c => Assert.True(char.IsDigit(c.Figures[0].Text[0]), c.Figures[0].Text));
+        Assert.Equal(cards.Count, cards.Select(c => c.Names[0]).Distinct().Count());
+        Assert.Equal(cards.Count, cards.Select(c => c.Figures[0].Text).Distinct().Count());
     }
 
     [Fact]
-    public void S11115_inside_the_polar_circle_a_rise_or_set_that_does_not_happen_is_the_dash()
-        => Assert.Equal(["—", "—"], SunTimeRules.For([SunTimeKind.Sunrise, SunTimeKind.Sunset], Noon, 78.2, 15.6).Select(r => r.Value));
+    public void S11115_inside_the_polar_circle_a_rise_or_set_that_does_not_happen_is_no_reading_with_its_reason()
+        => Assert.All([SunTimeKind.Sunrise, SunTimeKind.Sunset], k => Assert.Equal("light all day", Assert.Single(SunTimeRules.Card(k, Noon, 78.2, 15.6, Zone).Off!).Ways[0]));
+
+    [Fact]
+    public void S22445_every_time_holds_in_every_box_and_only_daylight_has_a_year()
+    {
+        foreach (var kind in Enum.GetValues<SunTimeKind>())
+        {
+            var card = SunTimeRules.Card(kind, Noon, 47.37, 8.54, Zone, year: true);
+            FactPlans.Hold(card);
+            Assert.Equal(kind == SunTimeKind.Daylight, card.Graph is not null);
+        }
+    }
 
     [Fact]
     public void S14690_a_time_card_keeps_its_place()
