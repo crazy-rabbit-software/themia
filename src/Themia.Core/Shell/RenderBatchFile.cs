@@ -42,6 +42,29 @@ public static partial class RenderBatchFile
         }
     }
 
+    /// <summary>
+    /// The arguments of every job of <paramref name="json"/> that can be read as one, however wrong the rest of the file: what an earlier batch
+    /// left at their paths is removed before the first is drawn, and where the file is refused too.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<string>> Readable(string json)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("jobs", out var jobs) && jobs.ValueKind == JsonValueKind.Array
+                    ? [.. jobs.EnumerateArray().Where(j => j.ValueKind == JsonValueKind.Object && j.TryGetProperty("args", out var a) && a.ValueKind == JsonValueKind.Array)
+                        .Select(j => (IReadOnlyList<string>)[.. j.GetProperty("args").EnumerateArray().Select(a => a.ValueKind == JsonValueKind.String ? a.GetString()! : string.Empty)])]
+                    : [];
+        }
+        catch (JsonException)
+        {
+            // ignore: Parse says that the file is no JSON
+            return [];
+        }
+    }
+
     /// <summary>The exit code of a batch that came to its end: <see cref="RenderCommandLine.BatchFailed"/> when a job failed.</summary>
     public static int ExitCode(IReadOnlyList<(string Id, bool Drawn)> results)
         => results.All(r => r.Drawn) ? RenderCommandLine.Passed : RenderCommandLine.BatchFailed;

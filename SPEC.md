@@ -7652,8 +7652,14 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
   in-between sizes on one page (with `range`, the min, natural and max as well). It exits 0 when it wrote its PNG and
   1 when it did not ([S-14340]). A state or a style the kind does not have is a usage error (exit 64) that names the kind, what was
   asked for and what it has (the list `--render states <Kind>` prints), and so is a value an option cannot read (`--background blue`):
-  a picture never claims a look it does not show. In a batch it fails that job with the same line. Tests
-  `RenderCommandLineTests.S1917_`.
+  a picture never claims a look it does not show. In a batch it fails that job with the same line. The one state every kind has is
+  `sample`: where a kind lists none of that name it draws the card as it stands without a state, a system kind on the sample
+  machine as with its own `sample` ([S-15744]), and says nothing, so a caller may always ask for it. The same usage error: an option the command does not have or
+  a word no option takes, a `--sizes` item that is no size, a `--design` pair that cannot be read (each names what is wrong and what
+  is allowed; `RenderArguments`). A render removes what an earlier one left at its paths (the PNG, its popups, its tree and layout)
+  before it draws, and one that is refused, fails, times out or throws on the UI thread leaves nothing there: a file that is there is
+  this render's. A batch does so for all its jobs before the first. Tests `RenderCommandLineTests.S1917_`,
+  `RenderArgumentsTests.S1917_`.
 - **[S-14340]** **Many renders in one process** (owner, 2026-11-20: "right now all the checks take a long time. try to
   optimize the checks and the usage of them as well. you dont have to test everything everytime"). Debug:
   `Themia.exe --render widget-batch <jobs.json> [--theme light|dark] [--timeout s]` draws a list of jobs

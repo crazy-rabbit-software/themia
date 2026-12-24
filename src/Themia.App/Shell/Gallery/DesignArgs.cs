@@ -7,7 +7,7 @@ namespace Themia.App.Shell.Gallery;
 /// Debug renders only: <c>--design key=value,...</c> sets appearance values on the design a render
 /// draws its cards with, so a border, radius or fill can be looked at without settings › Appearance. The
 /// text is read by <see cref="DesignText"/> (its keys are listed there); a pair it cannot read is
-/// printed and skipped.
+/// printed and skipped (<c>--render widget</c> refuses it before, <see cref="Themia.Core.Shell.RenderArguments"/>).
 /// </summary>
 internal static class DesignArgs
 {

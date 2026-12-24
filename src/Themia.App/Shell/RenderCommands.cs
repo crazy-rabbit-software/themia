@@ -70,6 +70,9 @@ internal static partial class RenderCommands
     /// <summary>How often the UI thread threw something nobody caught while the command ran. Counted on the UI thread alone.</summary>
     private static int _unhandled;
 
+    /// <summary><see cref="_unhandled"/>, for a render that asks whether anything was thrown while it drew.</summary>
+    public static int UnhandledCount => _unhandled;
+
     /// <summary>Every command of this build.</summary>
     public static IReadOnlyList<RenderCommand> All { get; } = [.. Shipped(), .. Gallery()];
 

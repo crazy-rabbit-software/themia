@@ -28,6 +28,16 @@ public sealed class RenderBatchFileTests
     }
 
     [Fact]
+    public void S14340_the_jobs_of_a_refused_file_are_still_known_so_their_older_pictures_go()
+    {
+        const string json = """{"jobs": [{"id": "a", "args": ["clock", "a.png", "--theme", "dark"]}, {"id": "b"}, 7, {"args": ["cpu", "b.png"]}]}""";
+        Assert.NotNull(Problem(json));
+        Assert.Equal(["a.png", "b.png"], RenderBatchFile.Readable(json).Select(a => a[1]));
+        Assert.Empty(RenderBatchFile.Readable("no json"));
+        Assert.Empty(RenderBatchFile.Readable("[]"));
+    }
+
+    [Fact]
     public void S14340_a_jobs_options_are_the_usages_without_the_processs()
         => Assert.Equal(["--state", "--own-item-text", "--transparent"], Options);
 
