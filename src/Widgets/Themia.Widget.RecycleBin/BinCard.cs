@@ -221,8 +221,8 @@ public static class BinCard
     }
 
     /// <summary>
-    /// The size alone in its shortest whole form: as it is, in two digits, those over their unit, those. One too wide says only that
-    /// there is one: a cut figure would be another figure.
+    /// The size alone in its shortest whole form: as it is, in two digits, those over their unit, those. Where larger text leaves no room
+    /// for these either, the bin's glyph: a cut figure would be another figure.
     /// </summary>
     private static List<BinPlace> Least(Card card, TypeStep step)
     {
@@ -242,9 +242,15 @@ public static class BinCard
         }
 
         var number = card.HeldDigits(Strong(caption)) <= room ? Strong(caption) : caption;
-        if (words.Least.Length == 0 || card.Wide(words.Least, number) > room)
+        if (words.Least.Length == 0)
         {
             return [One(BinPart.Number, "…", string.Empty, caption)];
+        }
+
+        if (card.HeldDigits(number) > room)
+        {
+            var mark = Math.Min(MarkSide, Math.Min(card.Width, card.Height));
+            return [new BinPlace(BinPart.Mark, new GraphBox(CardForms.Middle(card.Width, mark), CardForms.Middle(card.Height, mark), mark, mark))];
         }
 
         var (unit, line) = (words.LeastUnit.Trim(), High(caption));
