@@ -9,12 +9,10 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Readings;
 
@@ -60,7 +58,6 @@ public sealed class MeterFeed : IMeterFeed
     private ISeriesWatch? _watch;
     private SeriesInterest? _series;
     private MeterReading? _last;
-    private int _capacity = 60;
 
     // [S-1941] The history drawn in the series' place: the empty plot of a thing not on this machine.
     private Func<int, IReadOnlyList<SeriesPoint>>? _standIn;
@@ -122,9 +119,6 @@ public sealed class MeterFeed : IMeterFeed
     /// <summary>[S-1123] [S-6706] The role a reading paints in.</summary>
     public ColourRole Role(MeterReading reading) => MeterPlan.Role(Source.PressureOf(reading), reading.Absent);
 
-    /// <summary>[S-1161] A reading's tooltip: what it is about while available, why not while it waits; none for a thing not here (the card says it).</summary>
-    public string? Tip(MeterReading reading) => reading.Available ? Source.ReadingTip : reading.Absent ? null : reading.Reason;
-
     /// <summary>[S-1167] Keep the surface: its edit mode and its links.</summary>
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
@@ -152,9 +146,7 @@ public sealed class MeterFeed : IMeterFeed
             card.Key = Source.DriveOf(_config);
         }
 
-        // [S-1121] The span at the series' spacing ([S-2512]: a ping point is five seconds).
         var series = Source.Series(_config);
-        _capacity = MeterTiming.Points(MeterTiming.SpanChoices[0], series.Key.PeriodSeconds);
         _tracks = null;
         if (!Rewatch(series) && _last is { } last)
         {
@@ -180,9 +172,6 @@ public sealed class MeterFeed : IMeterFeed
         _tracks = null;
         Source.Unwatch();
     }
-
-    /// <inheritdoc />
-    public IReadOnlyList<SeriesPoint> Recent => _standIn is not null ? [] : (IReadOnlyList<SeriesPoint>?)_watch?.History(_capacity) ?? [];
 
     /// <summary>[S-2510] A read outside the cadence (Refresh). Not while detached.</summary>
     public void SampleNow()
@@ -214,45 +203,6 @@ public sealed class MeterFeed : IMeterFeed
         {
             Present(_watch?.Latest ?? Source.Waiting);
         }
-    }
-
-    /// <summary>
-    /// [S-17603] The reading's history as the item base's graph: its series' points the hub holds over the span (the
-    /// stand-in line for a thing not here, [S-1941]), one series a reading ([S-17721]) or two readings in their shades ([S-20103]), against the kind's own scale
-    /// ([S-1124]), in the type the config says ([S-17720]).
-    /// </summary>
-    public ItemGraph Graph(ColourRole role)
-    {
-        var span = _capacity;
-        var points = _standIn is { } still ? still(span) : (IReadOnlyList<SeriesPoint>?)_watch?.History(span) ?? [];
-        var added = _standIn is not null ? points.Count : _watch?.Added ?? points.Count;
-        var values = points.Select(Source.GraphValue).ToArray();
-        var second = _standIn is not null ? null : points.Select(Source.GraphSecond).ToArray();
-        var type = _config is IChartLooks looks ? ChartLooks.Effective(looks) : ChartType.Area;
-        return new ItemGraph(values, second, 0, Source.Scale.Ceiling(values, []), ItemGraphScale.Fixed, role, span, added, type);
-    }
-
-    /// <summary>
-    /// [S-17190] [S-11912] The items at a moment: the first (the network's download) with its value then and its time in the
-    /// detail's place; null where the reading has none.
-    /// </summary>
-    public IReadOnlyList<Item>? Items(string value, string caption)
-    {
-        var items = Source.Items(Last, ColourRole.Accent);
-        if (items.Count == 0)
-        {
-            return null;
-        }
-
-        var split = ReadoutRules.Split(value);
-        return [items[0] with { End = ItemEnd.Reading(split.Value, split.Unit), Subtitle = caption }, .. items.Skip(1)];
-    }
-
-    /// <summary>[S-17190] The item base's draw of <paramref name="items"/>: the device item, its bar where one has a share, even columns for two.</summary>
-    public static ItemDraw Draw(IReadOnlyList<Item> items)
-    {
-        ArgumentNullException.ThrowIfNull(items);
-        return new ItemDraw([], ItemShape.Device with { Bar = items.Any(i => i.Bar is not null) });
     }
 
     // ---- [S-20964] the reading as facts --------------------------------------------------------------
