@@ -1699,7 +1699,8 @@ One frame for the cards that answer a question from data over time (the weather,
   stands without that name, so a wider strip loses neither.
 - **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture before it, 32 from 200 wide and 16 under that, the figure over
   its line at its right end from 260, the one limit of a strip, a row and a block. A wording is chosen by its measured width: every one on Title, every one on Strong, the same with the figure gone,
-  then the kind's last resort (`AnswerElse` on Strong, a line's `Else` on the line's steps). Nothing ends in an ellipsis. A sentence never stands on a lower step
+  then the kind's last resort (`AnswerElse` on Strong, a line's `Else` on the line's steps). In a row and a block a line's `LineWhole` goes down to the legible floor before a wording that says less; a
+  strip's sentence gives a word for its line unless the kind keeps it (`StripKeepsAnswer`). Nothing ends in an ellipsis. A sentence never stands on a lower step
   in a box that contains one where it stood on a higher: a short form stands on Title only where the line under it says all it leaves out, else on Strong, and a
   sentence that has no room on Title beside its figure where that first comes has Strong before it, too. Whether a wording fits is asked of the
   widest that could stand in its place (`AnswerText.Holding`: the seven weekdays, every band, the coldest reading), so a card never changes its form

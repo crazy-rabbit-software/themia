@@ -98,6 +98,12 @@ public sealed record AnswerSheet
     /// <summary>The line under the sentence: each wording the same thing said shorter, never another one, for what stands beside it is judged by the shortest.</summary>
     public required IReadOnlyList<AnswerText> Line { get; init; }
 
+    /// <summary>[S-21182] The wording of <see cref="Line"/> (or of <see cref="LineOver"/>) that says all of it the shortest: in a row and a block down to the legible floor before one that says less; none: each at Caption.</summary>
+    public AnswerText? LineWhole { get; init; }
+
+    /// <summary>[S-21182] In a strip the sentence stands before its line: it is never said shorter to make that room.</summary>
+    public bool StripKeepsAnswer { get; init; }
+
     public IReadOnlyList<AnswerText>? BarLine { get; init; }
 
     /// <summary>[S-21182] The line under the short sentence: what that leaves out, first its end ("Until tonight").</summary>
