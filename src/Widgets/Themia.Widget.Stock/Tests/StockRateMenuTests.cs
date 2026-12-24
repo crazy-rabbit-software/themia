@@ -48,9 +48,6 @@ public sealed class StockRateMenuTests
             [Str.Online_Rates_Settings_Base_Label.Text(), Str.Online_Rates_Settings_Quote_Label.Text()],
             lines.Lines.Where(l => l.Search is not null).Select(l => l.Text));
         Assert.True(lines.Lines[^1].Note);
-
-        // [S-17702] One arrangement: no style and no item base to choose.
-        Assert.DoesNotContain(lines.Lines, l => l.Shares == SharedSettings.ItemBase.Key);
     }
 
     [Fact]

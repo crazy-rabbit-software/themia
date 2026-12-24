@@ -49,15 +49,6 @@ public sealed record QuickSetOffer(
     public WidgetPick? CommonPick { get; init; }
 
     /// <summary>
-    /// [S-2378] [S-18645] The one kind whose look is its single item's base (<see cref="Themia.Sdk.Bases.IItemBase"/>, offered
-    /// now): every selected widget is of it. Null where they differ, or the kind's look is a style (<see cref="StyleKind"/>).
-    /// </summary>
-    public WidgetId? BaseKind { get; init; }
-
-    /// <summary>[S-2378] The base <see cref="BaseKind"/>'s widgets are drawn in, or null when they differ.</summary>
-    public Themia.Sdk.Bases.ItemBase? Base { get; init; }
-
-    /// <summary>
     /// [S-19926] Every selected widget is of one kind and lists items (<see cref="Themia.Sdk.Items.IListLayout"/>): its Layout
     /// tab is a list's, the kinds of list a dropdown in place of the pictures.
     /// </summary>
@@ -77,8 +68,8 @@ public sealed record QuickSetOffer(
     /// <summary>[S-6007] The Style choice shows.</summary>
     public bool HasStyle => StyleKind is not null;
 
-    /// <summary>[S-2378] The selection has looks to choose: a style, or its single item's base. The page's Layout tab shows.</summary>
-    public bool HasLooks => HasStyle || BaseKind is not null;
+    /// <summary>[S-2378] The selection has looks to choose: they stand on the page's Layout tab.</summary>
+    public bool HasLooks => HasStyle;
 
     /// <summary>Whether the group shows at all.</summary>
     public bool Shows => Count > 0;
@@ -141,13 +132,6 @@ public static class QuickSet
             : (WidgetId?)null;
         var style = styleKind is null ? null : Common(widgets.Select(w => WidgetStyles.Current(w.Config) ?? 0));
 
-        // [S-2378] Where the look is the single item's base, offered now by every one of one kind, that is the look to choose.
-        var bases = styleKind is null && widgets.TrueForAll(w => w.Kind == kind && w.Config is Themia.Sdk.Bases.IItemBase { OffersBase: true })
-            ? widgets.Select(w => ((Themia.Sdk.Bases.IItemBase)w.Config).Base).ToList()
-            : null;
-        var baseKind = bases is null ? (WidgetId?)null : kind;
-        var itemBase = bases is null ? null : Common(bases);
-
         // [S-19926] A list widget's looks are its kinds of list, chosen from a dropdown.
         var isList = widgets.TrueForAll(w => w.Kind == kind && w.Config is Themia.Sdk.Items.IListLayout);
 
@@ -176,10 +160,10 @@ public static class QuickSet
         if (widgets.Count == 1)
         {
             var only = widgets[0];
-            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, kind, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = pick, BaseKind = baseKind, Base = itemBase, IsList = isList };
+            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, kind, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = pick, IsList = isList };
         }
 
-        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, samePick is not null ? kind : null, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = samePick, BaseKind = baseKind, Base = itemBase, IsList = isList };
+        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, samePick is not null ? kind : null, canScale) { Ground = ground, PaintsCard = painting.Count > 0, CommonPick = samePick, IsList = isList };
     }
 
     /// <summary>

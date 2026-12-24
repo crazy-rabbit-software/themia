@@ -228,7 +228,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     }
 
     /// <summary>
-    /// [S-18685] Whether its items are a single item's face drawn alone (<see cref="ItemFace.InBase"/>): in the tile they stand
+    /// [S-18685] Whether its items are a single item's face drawn alone (<see cref="ItemFace"/>): in the tile they stand
     /// side by side across the whole card and scale as one (WR-60, <see cref="Themia.Sdk.Bases.TileLayout.Alone"/>); a list's
     /// tiles keep their fixed cells (false, the default).
     /// </summary>

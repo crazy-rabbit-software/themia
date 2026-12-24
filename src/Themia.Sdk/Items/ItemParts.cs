@@ -17,7 +17,7 @@ public sealed class ItemParts : IPartTable<ItemPart>
 
     /// <summary>
     /// [S-20370] The parts of <paramref name="offered"/> the item draws as <paramref name="config"/> has it now, so the ones its page
-    /// offers: no Bar in the one-line row (a list's Compact density, the thin row), which draws none
+    /// offers: no Bar in the one-line row (a list's Compact density), which draws none
     /// (<see cref="ItemLayout.DrawsBar"/>). What is stored of the bar stays for when it is drawn again.
     /// </summary>
     public static IReadOnlyList<ItemPart> Drawn(IReadOnlyList<ItemPart> offered, IItemParts config)
@@ -27,12 +27,11 @@ public sealed class ItemParts : IPartTable<ItemPart>
         return [.. offered.Where(part => bar || part != ItemPart.Bar)];
     }
 
-    /// <summary>The arrangement the item stands in now: a list's, a single item's base's, else the row item's.</summary>
+    /// <summary>The arrangement the item stands in now: a list's, else the row item's.</summary>
     private static ItemStyle Arrangement(IItemParts config) => config switch
     {
         IItemList list => list.Arrangement,
         IListLayout { ListKind: { } kind } and IListDensity dense => ListLayouts.Arrangement(kind, dense.Drawn()),
-        Themia.Sdk.Bases.IItemBase { OnBase: { } itemBase } => Themia.Sdk.Bases.ItemBases.Style(itemBase),
         _ => ItemStyle.List,
     };
 

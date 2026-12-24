@@ -506,12 +506,11 @@ internal static partial class EditBarRender
             (coveredGroup, "covered-two", null, null, null),
             (under, "under-another", null, null, null),
             // [S-2378] [S-2380] The Layout tab: this widget in every look, the one held marked, what it draws under them; a
-            // timer's bases, a list's arrangements, a single item's base, several of one kind; a kind of one look what it stands on.
+            // timer's looks, a list's arrangements, several of one kind; a kind of one look what it stands on.
             (clock, "style", "tab:style", null, null),
             (clock, "style-end", "tab:style", null, null),
             (stopwatch, "styletab-stopwatch", "tab:style", null, null),
             (drives, "styletab-list", "tab:style", null, null),
-            (bluetoothDevice, "styletab-base", "tab:style", null, null),
             (two, "styletab-several", "tab:style", null, null),
             (header, "styletab-none", "tab:style", null, null),
             (clock, "background", "background", null, null),

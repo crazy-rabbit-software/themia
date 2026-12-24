@@ -3020,25 +3020,21 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   should show a preview of how the style would look for the specific widget. style should be the second tab"): every
   widget has it, second (`SelectionPage.Sections`), its first line what it stands on ([S-20067]). A widget with looks to
   choose has them on it, and only those do (`QuickSetOffer.HasLooks`): a kind
-  whose config is `IStyled` with two styles or more ([S-6007]), or a single-item kind whose look is its item's base
-  (`IItemBase.OffersBase`, [S-18645]: Row, Thin row, Tile; `QuickSetOffer.BaseKind`). A kind with one look
+  whose config is `IStyled` with two styles or more ([S-6007]). A kind with one look
   has what its look draws there, no pictures. For a kind with looks, every look as a picture of **this widget** in it
   ([S-2380]), its name under it, the look held
-  marked; a click picks it, written exactly as the Style picker wrote it (`SelectionCommands.SetStyle`, the same refit;
-  the base through the module's own base line, `ItemMenuLines.Base`). Under the pictures the lines that stood under the
+  marked; a click picks it, written exactly as the Style picker wrote it (`SelectionCommands.SetStyle`, the same refit). Under the pictures the lines that stood under the
   Style picker (`StyleLines`: what the look held draws), unchanged. The Style picker and its lines are on the Layout tab
-  alone, never on Content as well ([S-3590]): Content holds the widget's own lines, the base line taken out of them.
+  alone, never on Content as well ([S-3590]): Content holds the widget's own lines.
   Tests `EditBarLayoutTests.S2378_`. A list widget has a dropdown in place of the pictures ([S-19926]).
 - **[S-2379]** **Style on the page of several** ([S-11754]): the Layout tab has the looks where every widget selected is of
-  one kind with looks (`QuickSetOffer.StyleKind`, `.BaseKind`), and a pick sets every one of them; several kinds have only
+  one kind with looks (`QuickSetOffer.StyleKind`), and a pick sets every one of them; several kinds have only
   what they stand on there ([S-20051]; a look means one thing for one kind only, [S-6007]). The pictures are the first
   selected widget's; none is marked while
-  they differ (Mixed). Their item base, a setting they share, is the Layout tab's then (`SelectionModel.BaseRow`, written
-  through the shared line on every holder, [S-11751]), never under For all of them as well; for several kinds that share
-  it, it stays under For all of them. Tests `EditBarLayoutTests.S2379_`, `SharedSettingsTests.S2379_`.
+  they differ (Mixed). Tests `EditBarLayoutTests.S2379_`.
 - **[S-2380]** **The pictures of the looks** (`StyleGallery`): each look is a real card of the widget (`WidgetCard` on a
   `PreviewCardHost`, its kind's sample through `SampleCards`, [S-11850], the reads of the sample PC through `SampleWorld`)
-  over its own config with only the style (or the base) swapped, at that look's natural size on the display's grid
+  over its own config with only the style swapped, at that look's natural size on the display's grid
   (`SizeFit`), scaled down as one to fit its cell (never up, never stretched), centred, in the design as it stands. The
   cells are a wrapping grid of fixed cells (two across the 580 page; a gap at the end of a short row, never stretched),
   Windows' secondary card fill, the look's name under the picture; the held one an accent rim and its name strong. They
@@ -3046,7 +3042,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   when another tab is drawn or the page closes; they never tick (their ticker held), take no keys or pointer of their
   own and write nothing (no store, clipboard or config of the user's: the cards are previews). Keys: Tab reaches the
   pictures, the arrows move between them, Enter or Space picks, as the page's other pickers. Renders
-  `select-<theme>-styletab-clock`, `-styletab-stopwatch`, `-styletab-list`, `-styletab-base`, `-styletab-several`,
+  `select-<theme>-styletab-clock`, `-styletab-stopwatch`, `-styletab-list`, `-styletab-several`,
   `-styletab-none` (no Layout tab).
 - **[S-2346]** **Every press on a flyout is the flyout's, and lands** (owner, 2026-11-15: "sometimes i cannot open a
   section in the configuration when a widget is behind it ... the mouse click does not reach the component"). The
@@ -6135,7 +6131,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   fit, or they run over more than one line (wrapped at 96, 144, 192 or the longest word, whichever is drawn larger), under the value or beside it;
   a text too long even so takes the lines the height leaves, the name first (two at most, `RowFit.Lines`);
   smaller, a second line that has no room at its natural size leaves with its form; a name alone in a card too small for all of it is cut to its start. Tests `RowFormsTests.S20609_`.
-- **[S-20610]** **A single item holds its reading's room to its kind's widest value** (`ItemFace.Show`, from `ITileValue.TileWidest`) where it
+- **[S-20610]** **A single item holds its reading's room to its kind's widest value** (`ItemDraw.Held`) where it
   states one and the view passes none: 99 to 100 is no other form. A reading that is not there ("--") holds none. A countdown
   and a price hold the figures they have at the moment, at their widest. A second line of figures holds the widest it was while its
   words stay the same.
@@ -10143,12 +10139,10 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   `DesignEngineTests.S17250_`.
 - **[S-20055]** **A transparent widget has no padding at all** (owner, 2026-12-22, WR-127: *"the clock widget does not respect the
   no padding rule when showing with transparent background yet"*): what its content keeps is one value, `ContentInset` (side,
-  top, foot), and the card takes exactly that back. It is read from the config (`ContentInset.Of`): an item on a row base
-  keeps its sides, on a tile, a gauge or a face of the kind's own (`IItemBase.OnBase` null) all round, any other kind its sides
-  (rows). A view says otherwise with `IWidgetInset`; one whose fill reaches the card's edges (`IWidgetCorners`) and says
+  top, foot), and the card takes exactly that back: a kind's sides (`ContentInset.Rows`) unless its view says otherwise. A view says it with `IWidgetInset` (a face all round, `ContentInset.Face`); one whose fill reaches the card's edges (`IWidgetCorners`) and says
   nothing keeps none. Until then such a view counted as having none though its face stood 12 in, which was the clock's, every
   single metric's, text's and icon's padding. A row keeps the room over and under its line, which is the row's height, not
-  padding. Tests `ContentInsetTests.S20055_`, `DesignEngineTests.S17250_`.
+  padding. Tests `DesignEngineTests.S17250_`.
 - **[S-20056]** **A graph stays edge to edge**: on a transparent card the plot keeps the card's box, both ends whole, and only the
   words over it move out to the edges (`GraphEdges`); a gauge's face takes its own margin back over its graph
   (`GaugeView.ApplyGround`). Such a view is told what it stands on (`IWidgetGroundAware`).
@@ -12375,9 +12369,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   (`IScreenTimePeriod`: Screen time and Screen time apps); the history span (`ISpansHistory`: the
   eight history atoms and the cores); a list's
   lines per row where they are the user's (`IKitRows.OffersLines`), shared only
-  among lists, and its density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); the item base a single item is drawn in (`IItemBase`, while its look draws the item:
-  Battery, Weather summary's Standard, [S-18645]; the stock holds it but offers it in its
-  Style picker, [S-18686]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
+  among lists, and its density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
   shared: the units and formats, which the widgets follow ([S-3590]); how often a source is asked is shared by every widget
   it feeds (`IInterests.Cadence`, one entry a cadence, [S-20660]); a list's own source (a feed, a folder, a task list).
 - **[S-11753]** Each shared setting's standard line marks the setting it sets (`ItemMenuEntry.Shares`,
@@ -17927,21 +17919,12 @@ item base's machinery above draws them; what each base is stands in one place, t
   item down, the Grid the tile in whole cells (`ItemBases.Style`, `ItemBases.Of`); the Dense list's two-line row is a
   density, the Row list a kind's own columns (the forecast's days, [S-16942]) and the Table the special case (each part a
   column across every row). An item of a list and the same item alone are one size and one look (WR-19).
-- **[S-18645]** **A single item picks its base.** Every single-item kind (Battery,
-  Weather summary, the stock and the exchange rate; the single metrics in their own Style picker, [S-19400]) holds one shared setting, **Style** ([S-18686]; `IItemBase`, `itemBase`,
-  `ItemMenuLines.Base`, the same line on every kind but the stock, whose one Style picker holds it): Row (the default), Thin row, Tile (a stored base that is none of them,
-  the removed Column and Narrow column, is repaired to the default on load). Its face is
-  `ItemFace` in that base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card
-  one item tall (60, 30), 220..520 wide; the tile's at least and at first its one tile, 110 × 100, larger scaled as one,
-  [S-18685]); the stock is one item in each too, whatever it holds ([S-20090]). A look that draws a face of its
-  own keeps it and offers no base line (`IItemBase.OffersBase`): the stock's graphs (the graph behind or below stays on the row item, its plot measured against the row). Tests
-  `ItemBasesTests.S18645_`, `SharedSettingsTests`.
-- **[S-18686]** **The base's line is called Style** (owner, 2026-12-11, WR-60: "right now it is called "Item" in the
-  settings. it should be called the same way it is called everywhere else"; the session lead's call on WR-60): the line reads
-  the Style picker's own word (`Str.Styles_Label`; the `items.base` label is gone), its options keep theirs (Row, Thin row,
-  Tile). A page never holds two lines called Style: a kind with a Style picker folds its base into that picker instead of
-  adding the line (`IItemBase.OffersBase` false, so the page of several never adds the shared line for it either). Tests
-  `OneStyleLineTests.S18686_` (every kind in every style).
+- **[S-18645]** *(Retired 2026-12-24: no kind picks an item base any more; every single item has one design whose forms follow its card (WR-171), so
+  `IItemBase`, the shared setting `itemBase`, `ItemMenuLines.Base` and the page's base pictures are gone.)* An item base stays a layout
+  (`ItemBases`): a list's rows and tiles, the picture base's item. Tests `ItemBasesTests.S18645_` (its card's size).
+- **[S-18686]** **A page never holds two lines called Style** (owner, 2026-12-11, WR-60: "it should be called the same way it is called
+  everywhere else"): a kind's looks are its one Style. The base's own line went with [S-18645]. Tests `OneStyleLineTests.S18686_` (every kind in
+  every style).
 - **[S-19405]** **A reading may lead its figure with an arrow.** The value block's reading has one optional part more, the
   trend arrow (`ItemEnd.Arrow`: up, down or flat, the 16 glyph in the secondary role before the figure on its line, its gap
   after it); an empty arrow keeps its room blank so the figure never moves when one arrives (WR-15), none takes no room. A
@@ -17979,7 +17962,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   size. for example the weather summary is now not able to change its size, this should not be."; the session lead's call
   on WR-60's choice: the tile itself scales, for every single-item kind on the tile base, no weather style of its own): a
   single item drawn in the tile (Battery, the stock's Number, Weather
-  summary; `ItemFace.InBase`, `ItemList.Alone`) is no fixed card. Its natural box is its tiles at 110 × 100 (the
+  summary; `ItemList.Alone`) is no fixed card. Its natural box is its tiles at 110 × 100 (the
   stock's two side by side 220 × 100); in a larger card its tiles share the width alike and each takes the
   whole height (`TileLayout.Alone`); a tile's parts inside the inset scale as one, glyph, value, name and bar together, by
   the smaller of the inset's width and height over the tile's (`TileLayout.Scale`, down to `TileLayout.Least`), laid in its
@@ -18081,7 +18064,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   Tile, and Gauge. The four style options are one set (`BaseStyles.Row`,
   `Thin`, `Tile`, `Gauge`: one label and glyph each), the card is the base's (`BaseStyles.Sizing`: the item's widest line,
   its value width and the room its controls take beside it on the Row's slot and the thin row; the gauge's own sizing),
-  and the view is one `ItemFace` that shows the item or the gauge (`ItemFace.In`, `InGauge`, `ShowGauge`). Their old faces
+  and the view is one `ItemFace`. Their old faces
   and styles are gone without a migration: an unknown stored style is repaired at load ([S-6004]). The kinds:
   stopwatch [S-18701], [S-18702]; pomodoro [S-18704]; focus session [S-18706].
   Tests `BaseStylesTests.S18700_`.
@@ -18135,7 +18118,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   Tests `ItemSlidersTests.S19791_`.
 - **[S-18649]** **A tile's value has one size per kind** (owner, 2026-12-10, WR-51, shown a tile whose "3.4 MB/s" drew smaller
   than its neighbours, asked what a tile does with a value too wide for it: "One size per kind"): every kind whose items can
-  stand as tiles (an `IItemBase`, an `IItemList`: both are `ITileValue`, so none can leave it out) states its widest value
+  stand as tiles (an `IItemList`, which is an `ITileValue`, so none can leave it out) states its widest value
   once, the widest text its formatter can give (`TileValues`: a percentage "100 %", a size "1023 MB", a rate "1023 MB/s", a
   temperature "-129 °F", a price "99,999.99 USD"; none where its end is a text, a time or a button). Every tile of the kind
   draws its value at the largest step that widest fits beside the lead at the tile's one width (`TileLayout.ValueStep`: the

@@ -25,19 +25,6 @@ public enum ItemBase
     Tile = 3,
 }
 
-/// <summary>[S-18645] A single-item widget whose item is drawn in one of the item bases: the one shared setting <c>itemBase</c>.</summary>
-public interface IItemBase : ITileValue
-{
-    /// <summary>The base its item is drawn in.</summary>
-    ItemBase Base { get; set; }
-
-    /// <summary>The base it draws on now; null for a gauge or a face of its own, whose <see cref="Base"/> is only what a pick starts from.</summary>
-    ItemBase? OnBase => Base;
-
-    /// <summary>Whether the base is the user's to choose now (a look that draws its own face, a graph, keeps the row item).</summary>
-    bool OffersBase => true;
-}
-
 /// <summary>
 /// [S-18640]..[S-18644] What each item base is, in one place: the arrangement of the item base's machinery that draws it
 /// (the WinUI <c>ItemView</c>'s face), its size on a grid and a single item's sizing. Pure.

@@ -28,7 +28,7 @@ public sealed class TileValueTests
         {
             var kind = module.Descriptor.Id.Value;
             var config = module.Descriptor.CreateDefault();
-            if (config is not (IItemBase or IItemList))
+            if (config is not IItemList)
             {
                 continue;
             }

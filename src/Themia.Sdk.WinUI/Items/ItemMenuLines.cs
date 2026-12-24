@@ -224,31 +224,4 @@ public static class ItemMenuLines
             [(ItemClickMode.Double, Str.Items_OpenWith_Double.Text()), (ItemClickMode.Single, Str.Items_OpenWith_Single.Text())],
             mode, set);
     }
-
-    /// <summary>
-    /// [S-18645] The base a single item is drawn in, the one shared setting every single-item kind holds (owner, 2026-12-09: "also
-    /// add a thinner version of the "row item/normal item""; WR-40: "remove the column design"): Row (the default), Thin row,
-    /// Tile. The card takes the base's size. [S-18686] Named "Style" as the Style picker is everywhere else (WR-60); a styled
-    /// kind folds its base into its one Style picker instead of adding this line (the stock).
-    /// </summary>
-    public static SettingsLine Base(WidgetMenuLines menu, IItemBase config)
-    {
-        ArgumentNullException.ThrowIfNull(menu);
-        ArgumentNullException.ThrowIfNull(config);
-        var options = ItemBases.All.Select(b => ((int)b, BaseName(b))).ToList();
-        return WidgetMenuLines.Shared(SharedSettings.ItemBase, menu.Choice(
-            Glyphs.View,
-            Str.Styles_Label.Text(),
-            options,
-            (int)config.Base,
-            v => config.Base = Enum.IsDefined((ItemBase)v) ? (ItemBase)v : ItemBase.Row));
-    }
-
-    /// <summary>[S-18645] A base's words.</summary>
-    public static string BaseName(ItemBase itemBase) => (itemBase switch
-    {
-        ItemBase.Thin => Str.Items_Base_Thin,
-        ItemBase.Tile => Str.Items_Base_Tile,
-        _ => Str.Items_Base_Row,
-    }).Text();
 }

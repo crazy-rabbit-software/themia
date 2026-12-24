@@ -40,12 +40,10 @@ public sealed class SharedSettingsTests
         ["screenTimePeriod"] = ["screenTime", "screenTimeApps"],
         // [S-17330] The lists on the item base's one row.
         ["listDensity"] = ["bluetooth", "calendarAgenda", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fileQuery", "folder", "habitTracker", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
-        // [S-18645] The single items on the item bases.
         // [S-20293] Every kind with a head; how it rolls up is the fence's by default, the others hold it once it is on.
         ["headPlace"] = ["airQuality", "alarm", "battery", "bluetooth", "bluetoothDevice", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "countdown", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drive", "drives", "email", "fence", "fileQuery", "focusSession", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "pomodoro", "rainNextHour", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTime", "screenTimeApps", "stock", "stopwatch", "tasks", "topProcesses", "videoStream", "weatherForecast", "weatherNow"],
         ["headRollUp"] = ["airQuality", "alarm", "battery", "bluetooth", "bluetoothDevice", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "countdown", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drive", "drives", "email", "fence", "fileQuery", "focusSession", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "pomodoro", "rainNextHour", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTime", "screenTimeApps", "stock", "stopwatch", "tasks", "topProcesses", "videoStream", "weatherForecast", "weatherNow"],
         ["headPeek"] = ["fence"],
-        ["itemBase"] = [],
         ["hideWhenIdle"] = ["music"],
         // [S-20660] What each cadence feeds; contacts and exchange rates are asked at fixed intervals.
         ["refresh/weather"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airPollen", "airQuality", "airRagweed", "airUv", "rainNextHour", "weatherCloudCover", "weatherFeelsLike", "weatherForecast", "weatherGusts", "weatherHighLow", "weatherHumidity", "weatherNow", "weatherPrecipitation", "weatherPressure", "weatherSunrise", "weatherSunset", "weatherTemperature", "weatherUv", "weatherWind"],
@@ -85,7 +83,6 @@ public sealed class SharedSettingsTests
         ["screenTimePeriod"] = c => ((IScreenTimePeriod)c).Period = ScreenTimePeriod.Month,
         ["listLines"] = c => ((IKitRows)c).Lines = 3,
         ["listDensity"] = c => ((Themia.Sdk.Items.IListDensity)c).Density = ((Themia.Sdk.Items.IListDensity)c).Density == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular,
-        ["itemBase"] = c => ((Themia.Sdk.Bases.IItemBase)c).Base = Themia.Sdk.Bases.ItemBase.Tile,
         ["headPlace"] = c => ((IHeaded)c).Head.Place = HeadPlace.Bottom,
         ["headPeek"] = c => ((IHeaded)c).Head.HoverPeek = false,
         ["hideWhenIdle"] = c =>((IHidesWhenIdle)c).HideWhenIdle = MusicHideWhenIdle.NotPlaying,
