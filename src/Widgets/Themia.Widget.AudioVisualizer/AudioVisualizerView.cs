@@ -209,7 +209,6 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         {
             says = VisualizerQuiet.Line;
         }
-
         else if (says == VisualizerQuiet.Sentence && WidthOf(_quiet) > room)
         {
             _quiet.Text = AudioVisualizerStr.Styles_AudioVisualizer_Quiet.Text();
@@ -238,8 +237,10 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         var was = text.Visibility;
         text.Visibility = Visibility.Visible;
         text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        // Read while it is visible: a collapsed element's desired size is 0.
+        var wide = Math.Ceiling(text.DesiredSize.Width);
         text.Visibility = was;
-        return Math.Ceiling(text.DesiredSize.Width);
+        return wide;
     }
 
     private static void Place(TextBlock text, VisualizerBox box)
