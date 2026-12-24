@@ -65,7 +65,10 @@ internal static class WidgetBatch
         return RenderBatchFile.ExitCode(results);
     }
 
-    /// <summary>One job, as its own <c>--render widget</c> would draw it: a usage error fails the job, never the batch.</summary>
+    /// <summary>
+    /// One job, as its own <c>--render widget</c> would draw it. A usage error only the build can tell (a kind, state or style there
+    /// is none of, a value an option cannot read) fails the job with the same line, never the batch's other pictures.
+    /// </summary>
     private static async Task<bool> Job(RenderRun run, IReadOnlyList<string> jobArgs)
     {
         try

@@ -96,6 +96,27 @@ public sealed class RenderCommandLineTests
     }
 
     [Fact]
+    public void S1917_a_state_or_style_a_kind_does_not_have_is_refused_with_those_it_has()
+    {
+        string[] has = ["sample", "busy"];
+        Assert.Equal("cpu has no state 'stale' (has: sample, busy)", RenderCommandLine.Unlisted("cpu", "state", "stale", has, StringComparer.Ordinal));
+        Assert.Equal("divider has no state 'sample' (has: none)", RenderCommandLine.Unlisted("divider", "state", "sample", [], StringComparer.Ordinal));
+        Assert.Null(RenderCommandLine.Unlisted("cpu", "state", "busy", has, StringComparer.Ordinal));
+        Assert.NotNull(RenderCommandLine.Unlisted("cpu", "state", "Busy", has, StringComparer.Ordinal));
+        Assert.Null(RenderCommandLine.Unlisted("cpu", "style", "Busy", has, StringComparer.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void S1917_a_value_an_option_cannot_read_is_refused()
+    {
+        string? Asked(params string[] args) => RenderCommandLine.Refusal(args, "--background", v => v == "default", "default or #RRGGBB");
+        Assert.Null(Asked("cpu", "a.png"));
+        Assert.Null(Asked("cpu", "a.png", "--background", "default"));
+        Assert.Equal("--background cannot be 'blue' (takes default or #RRGGBB)", Asked("cpu", "a.png", "--background", "blue"));
+        Assert.Equal("--background has no value (takes default or #RRGGBB)", Asked("cpu", "a.png", "--background"));
+    }
+
+    [Fact]
     public void S69_a_run_whose_UI_thread_threw_something_nobody_caught_is_crashed_whatever_it_drew()
     {
         Assert.Equal(RenderCommandLine.Passed, RenderCommandLine.Outcome(RenderCommandLine.Passed, unhandled: 0));

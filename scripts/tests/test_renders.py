@@ -41,6 +41,12 @@ print('batch: finished', len(jobs))
 '''
 
 
+class Arguments(unittest.TestCase):
+    def test_S1917_a_job_asks_for_the_state_its_kind_has_and_no_other(self):
+        self.assertEqual('stale', renders.Job('email', state='stale').args('a.png')[-1])
+        self.assertNotIn('--state', renders.Job('divider').args('a.png'))
+
+
 class Batches(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

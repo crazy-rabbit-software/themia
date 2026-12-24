@@ -103,6 +103,30 @@ public static class RenderCommandLine
     }
 
     /// <summary>
+    /// [S-1917] Why <paramref name="args"/> are refused for the option <paramref name="name"/>, or null when it is absent or its
+    /// value is one it <paramref name="reads"/>: a picture never claims a look it does not have. <paramref name="takes"/> says what it takes.
+    /// </summary>
+    public static string? Refusal(IReadOnlyList<string> args, string name, Func<string, bool> reads, string takes)
+    {
+        ArgumentNullException.ThrowIfNull(reads);
+        return !Has(args, name) ? null
+            : Option(args, name) is not { } value ? $"{name} has no value (takes {takes})"
+            : reads(value) ? null
+            : $"{name} cannot be '{value}' (takes {takes})";
+    }
+
+    /// <summary>
+    /// [S-1917] Why <paramref name="asked"/> is refused as a <paramref name="what"/> (a state, a style) of <paramref name="kind"/>,
+    /// naming those it <paramref name="has"/>; null when it is one of them.
+    /// </summary>
+    public static string? Unlisted(string kind, string what, string asked, IReadOnlyList<string> has, StringComparer comparer)
+    {
+        ArgumentNullException.ThrowIfNull(has);
+        return has.Contains(asked, comparer) ? null
+            : $"{kind} has no {what} '{asked}' (has: {(has.Count == 0 ? "none" : string.Join(", ", has))})";
+    }
+
+    /// <summary>
     /// The application theme a render command asks for with <c>--theme light|dark</c> (it can only be chosen before the
     /// resources load), or null: no render command, no option, or another word.
     /// </summary>
