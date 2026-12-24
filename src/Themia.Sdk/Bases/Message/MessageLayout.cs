@@ -38,6 +38,12 @@ public readonly record struct MessageLabel(double Wide, double Small);
 /// </summary>
 public sealed record MessageMeasure(IReadOnlyList<MessageWords> Wordings, double Detail = 0, IReadOnlyList<MessageLabel>? Labels = null, bool ActionGlyph = false)
 {
+    /// <summary>[S-22530] The first wording is the sentence with the widget's name before it, the sentence the second.</summary>
+    public bool Named { get; init; }
+
+    /// <summary>The place of the sentence among the wordings.</summary>
+    public int Whole => Named ? 1 : 0;
+
     /// <summary>The width of the button that says <paramref name="label"/> (under 0: the glyph button).</summary>
     public double Action(int label, bool small)
         => label < 0 ? MessageLayout.SmallActionHeight : small ? Labels![label].Small : Labels![label].Wide;
@@ -54,7 +60,7 @@ public sealed record MessageLay(MessageForm Form, double GlyphSize, DipRect Glyp
     /// <summary>How much it says: its level's place, the mark alone 0.</summary>
     public int Says { get; init; }
 
-    /// <summary>The wording drawn, the sentence 0; under 0: none.</summary>
+    /// <summary>The wording drawn, its place among <see cref="MessageMeasure.Wordings"/>; under 0: none.</summary>
     public int Wording { get; init; } = -1;
 
     /// <summary>The words are on the Caption step (else Body).</summary>
@@ -86,7 +92,7 @@ public sealed record MessageLay(MessageForm Form, double GlyphSize, DipRect Glyp
 
 /// <summary>
 /// [S-22520]..[S-22527] The message base's one layout, pure. What it says grows by one ladder: the mark, the reason in its shortest
-/// wording up to the whole sentence, the action's glyph, its words, the picture, the detail line. Every level holds all of the one
+/// wording up to the whole sentence, the action's glyph, its words, the widget's name, the picture, the detail line. Every level holds all of the one
 /// before, so a larger card never says less. A level has a few arrangements in one order (the stack, a line, a tighter stack), all
 /// at the family's own sizes; the richest level with one that fits is drawn (<see cref="FormFit"/>), centred, with bare room round it
 /// in a large card. Only under the least of them do the shortest words, or the mark, shrink with the card.
@@ -134,7 +140,7 @@ public static class MessageLayout
         var levels = Levels(m);
         for (var n = levels.Count - 1; n >= 0; n--)
         {
-            foreach (var parts in Arrangements(levels[n]))
+            foreach (var parts in Arrangements(levels[n], m.Named && levels[n].Wording == 0))
             {
                 if (FormFit.ScaleOf(Need(parts, m), width, height) >= 1 - Noise && Stands(parts, m, height))
                 {
@@ -157,7 +163,7 @@ public static class MessageLayout
     private static List<Level> Levels(MessageMeasure m)
     {
         var levels = new List<Level>();
-        levels.AddRange(Shorter([.. m.Wordings.Select(w => w.Caption.Width)]).Select(w => new Level(w)));
+        levels.AddRange(Shorter([.. m.Wordings.Skip(m.Whole).Select(w => w.Caption.Width)]).Select(w => new Level(w + m.Whole)));
         if (levels.Count == 0)
         {
             return levels;
@@ -167,10 +173,15 @@ public static class MessageLayout
         {
             if (m.ActionGlyph)
             {
-                levels.Add(new Level(0, Acts: true));
+                levels.Add(new Level(m.Whole, Acts: true));
             }
 
-            levels.AddRange(Shorter([.. labels.Select(l => l.Small)]).Select(l => new Level(0, Acts: true, l)));
+            levels.AddRange(Shorter([.. labels.Select(l => l.Small)]).Select(l => new Level(m.Whole, Acts: true, l)));
+        }
+
+        if (m.Named)
+        {
+            levels.Add(levels[^1] with { Wording = 0 });
         }
 
         levels.Add(levels[^1] with { Picture = true });
@@ -187,8 +198,11 @@ public static class MessageLayout
         => Enumerable.Range(0, widths.Count).Where(i => widths.Take(i).All(w => widths[i] < w)).Reverse();
 
     /// <summary>[S-22525] The arrangements of a level at the family's own sizes, the preferred first.</summary>
-    private static IEnumerable<Parts> Arrangements(Level level)
+    private static IEnumerable<Parts> Arrangements(Level level, bool named)
     {
+        // [S-22530] The name never costs the sentence its step, nor makes a column of it.
+        var most = named ? PictureLines : MostLines;
+
         // The glyph button has the one size; a level without an action no button.
         bool[] buttons = level is { Acts: true, Label: >= 0 } ? [false, true] : [true];
         if (level.Picture)
@@ -199,7 +213,7 @@ public static class MessageLayout
                 yield return new Parts(level, MessageForm.Stack, false, lines, Glyph, buttons[0]);
             }
 
-            for (var lines = 1; lines <= MostLines; lines++)
+            for (var lines = 1; lines <= most; lines++)
             {
                 // Beside a picture three lines are a column of words out of the card's middle.
                 foreach (var form in lines <= BesideLines ? new[] { MessageForm.Line, MessageForm.Stack } : [MessageForm.Stack])
@@ -214,9 +228,9 @@ public static class MessageLayout
             yield break;
         }
 
-        foreach (var caption in new[] { false, true })
+        foreach (var caption in named ? new[] { false } : [false, true])
         {
-            for (var lines = 1; lines <= MostLines; lines++)
+            for (var lines = 1; lines <= most; lines++)
             {
                 if (!level.Acts)
                 {

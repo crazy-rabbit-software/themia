@@ -1,4 +1,5 @@
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Bases.Message;
@@ -49,8 +50,15 @@ public static class MessageRules
         _ => Themia.App.Shell.Glyphs.Info,
     };
 
-    /// <summary>[S-22529] The picture over a message: the kind's own (<paramref name="kind"/>), or without a network the network's.</summary>
-    public static string Picture(string kind, bool offline) => offline ? Themia.App.Shell.Glyphs.Network : kind;
+    /// <summary>[S-22529] The picture beside a message's words: the state's own, or its tone's; never the kind's (D3).</summary>
+    public static string Picture(ItemListState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return state.Picture ?? Mark(state.Kind);
+    }
+
+    /// <summary>[S-22529] A load's own picture: without a network the network's; null: its tone's.</summary>
+    public static string? Picture(bool offline) => offline ? Themia.App.Shell.Glyphs.Network : null;
 
     /// <summary>
     /// The case of a widget whose one source last answered <paramref name="status"/>, holding data from before

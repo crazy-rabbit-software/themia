@@ -331,7 +331,7 @@ internal static class ItemDump
                     // The space a line breaks at is not drawn.
                     var text = lay.Caption ? words.Caption : words.Body;
                     w.WriteBoolean("sentenceCut", (lay.Sentence.Width * lay.SentenceLines) + 0.5 < (text.Width - ((lay.SentenceLines - 1) * text.Space)) * lay.Scale);
-                    w.WriteString("says", message.State?.Wordings[lay.Wording]);
+                    w.WriteString("says", message.Said[lay.Wording]);
                     w.WriteNumber("step", (lay.Caption ? FamilyType.Caption : FamilyType.Body).FontSize * lay.Scale);
                 }
                 else

@@ -83,6 +83,9 @@ public sealed record KitScreen(KitScreenKind Kind, string Sentence, bool OffersA
     /// <summary>[S-22529] Nothing could be loaded for want of a network: the message has the network's picture.</summary>
     public bool Offline { get; init; }
 
+    /// <summary>[S-22530] The sentence names no source and no widget ("No network"): <see cref="Themia.Sdk.Items.ItemListState.Nameless"/>.</summary>
+    public bool Nameless { get; init; }
+
     /// <summary>[S-22523] <see cref="Shorter"/>, or for a screen whose widget gave none the shared words of its kind ("Nothing", "Failed").</summary>
     public IReadOnlyList<string> ShorterIn(Locale locale) => Shorter.Count > 0 ? Shorter : Kind switch
     {
@@ -176,6 +179,7 @@ public static class KitScreens
             Grant = refused ? grantPage : null,
             Details = problems,
             Offline = failed.All(o => o.Status == FetchStatus.Offline),
+            Nameless = failed is [{ Owner: null or "" }],
             Shorter = failed.Select(o => o.Status).Distinct().ToList() is [var one]
                 ? FetchState.Wordings(locale, one)
                 : [Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)],

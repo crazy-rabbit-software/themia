@@ -1,3 +1,5 @@
+using Themia.Core.Localization;
+using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 
 // The message base's record keeps the namespace its users read it from (files moved keep theirs).
@@ -17,11 +19,23 @@ public sealed record ItemStateAction(string Label, Action Run)
 /// WR-44, WR-46, WR-47 (owner, 2026-12-10): the message base's record, what a widget with an error, not set up, or a list with
 /// nothing to show (no radio, the radio off, a failed read, reading, nothing plugged in, no mail) says in place of its face. Its
 /// tone (<see cref="Kind"/>: a problem in the caution role; set up neutral with the accent action; empty, turned off and loading
-/// quiet, no warning look), the kind's own glyph, the sentence, its one action where it has one, and the lines behind the
+/// quiet, no warning look), the kind's own glyph (never drawn, [S-22529]: the picture is the state's), the sentence, its one action where it has one, and the lines behind the
 /// sentence (several sources' problems): with more than one they are its detail line, and the tooltip holds them whole.
 /// </summary>
 public sealed record ItemListState(StatusKind Kind, string Glyph, string Sentence, ItemStateAction? Action = null, IReadOnlyList<string>? Details = null)
 {
+    /// <summary>[S-22529] The state's own picture (no network, waiting for the location, paused); null: its tone's (<c>MessageRules.Mark</c>).</summary>
+    public string? Picture { get; init; }
+
+    /// <summary>[S-22530] The sentence says what went wrong and not with what ("Can't reach the service"): a card without a title bar says its name too.</summary>
+    public bool Nameless { get; init; }
+
+    /// <summary>[S-22530] Every wording on a card that says <paramref name="subject"/> nowhere else (null: its title bar does): the sentence with it first, where it is <see cref="Nameless"/>.</summary>
+    public IReadOnlyList<string> Said(Locale locale, string? subject)
+        => Nameless && !string.IsNullOrWhiteSpace(subject) && Wordings is [var sentence, ..] all
+            ? [Strings.Format(locale, Str.Kit_OwnerProblem, ("name", subject.Trim()), ("reason", sentence)), .. all]
+            : Wordings;
+
     /// <summary>[S-22523] The sentence said shorter, longest first ("No answer", "Failed"), for a card without the room for it.</summary>
     public IReadOnlyList<string> Shorter { get; init; } = [];
 

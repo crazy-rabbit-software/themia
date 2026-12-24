@@ -154,6 +154,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
         if (shown)
         {
             _ways ??= new KitStatePanel(Glyphs.Contact, _host) { Retry = Refresh };
+            _message.Subject = ContactsStr.Contacts_Single_Label.Text();
             _message.Show(_ways.Stated(screen));
         }
         else

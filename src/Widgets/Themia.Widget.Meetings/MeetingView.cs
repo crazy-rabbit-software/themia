@@ -161,6 +161,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         if (shown)
         {
             _ways ??= new KitStatePanel(Glyphs.Meeting, _host) { Retry = () => _ = _feed.RefreshAsync(force: true) };
+            _message.Subject = MeetingsStr.Meetings_Single_Label.Text();
             _message.Show(_ways.Stated(screen));
         }
         else
