@@ -12,6 +12,7 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Facts;
 
 namespace Themia.Widget.GpuFacts;
 
@@ -69,16 +70,20 @@ public abstract class GpuMetricConfig(string key) : MetricConfig, IReadsSystem, 
 
 /// <summary>
 /// [S-2430]..[S-2432] [S-14620] One adapter's figures for one fact, from the GPU meter's own hub feed (one query a due
-/// tick for every GPU widget). An adapter that is gone shows the first.
+/// tick for every GPU widget). An adapter that is gone shows the first. [S-22244] Its load's last hour is held only while the card's box
+/// may show it.
 /// </summary>
 internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
 {
     private readonly WatchSlot<GpuSnapshot> _gpu = new();
+    private readonly FactSeries _load = new();
+    private ISystemFeeds? _hub;
     private GpuMetricConfig? _config;
     private ISystemMetricHost? _host;
 
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
     {
+        _hub = hub;
         _host = host;
         _config = config as GpuMetricConfig;
 
@@ -89,28 +94,37 @@ internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
 
     private void Show()
     {
-        if (_host is not { } host || !_gpu.HasValue)
+        if (_host is not { } host || _hub is not { } hub)
         {
+            return;
+        }
+
+        if (!_gpu.HasValue)
+        {
+            host.Present(GpuCards.Unread(Strings.Current, key, Strings.Get(Strings.Current, Str.Facts_Reading)));
             return;
         }
 
         var snapshot = _gpu.Value;
         if (snapshot.Details.Count == 0)
         {
-            host.Present(MetricRules.Plain(GpuKinds.Of(key), GpuDetailRules.Absent(Strings.Current, GpuFactsStr.Details_Gpu_None.Text())));
+            host.Present(GpuCards.Unread(Strings.Current, key, GpuFactsStr.Details_Gpu_None.Text()));
             return;
         }
 
         // [S-2431] An adapter that is gone (a removed eGPU) shows the first one rather than nothing.
         var adapter = _config?.Adapter ?? 0;
-        var detail = snapshot.Details[adapter < snapshot.Details.Count ? adapter : 0];
-        host.Present(MetricRules.Plain(GpuKinds.Of(key), GpuDetailRules.Sheet(Strings.Current, detail)));
+        var shown = adapter < snapshot.Details.Count ? adapter : 0;
+        _load.Hold(hub, GpuInterests.Of(shown).Series[0], GpuCards.Loads(key) && host.Reach.Other, Show);
+        host.Present(GpuCards.Of(Strings.Current, key, snapshot.Details[shown], several: snapshot.Details.Count > 1, _load.Span));
     }
 
     public override void Detach()
     {
         _gpu.Release();
+        _load.Release();
         _host = null;
+        _hub = null;
     }
 }
 
