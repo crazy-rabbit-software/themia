@@ -187,7 +187,7 @@ public static class EventRowLayout
     /// <param name="join">Whether the list has Join at all.</param>
     /// <param name="folds">
     /// The one event a card is about, or the rows of a narrow card that has room under them, and no list's: in a box of three lines a long name
-    /// takes a second line, and Join comes where it stands beside a whole name; under 260 wide the time stands over the name, which then has the whole
+    /// takes a second line where no line holds it, and Join comes where it stands beside a name of the held measure; under 260 wide the time stands over the name, which then has the whole
     /// width. In a box of one line, from 260 wide, it says how long until whatever its name: that is what the card has the line for. Of an entry of whole
     /// days: the rows beside it have their time over the name.
     /// </param>
@@ -242,14 +242,22 @@ public static class EventRowLayout
 
         // [S-21872] By the row's width alone: rows of one list have the same parts, however long their names are.
         var over = join && row.Joins && card >= (three ? from.Join : from.JoinLow);
-        var button = over ? Button(wide) : 0;
         var step = NameStep(row);
-
-        // Only where it would cut the name it goes under it, at the end of the facts where those stand whole beside it, or leaves.
-        var low = over && !folds && !Fits(row.Name, step, end - button - FamilySpace.ColumnGap - x, wide);
-        if (low && !(three && Full(row, end - button - FamilySpace.ColumnGap - x, wide)))
+        var low = false;
+        if (over)
         {
-            (over, low, button) = (false, false, 0);
+            var (shows, under) = Stands(row, end - Button(wide) - FamilySpace.ColumnGap - x, three, wide);
+
+            // A card's one event has two lines for a name that not even the whole line holds, and Join beside those.
+            (over, low) = folds ? (true, under && Fits(row.Name, step, end - x, wide)) : (shows, under);
+        }
+
+        var button = over ? Button(wide) : 0;
+        var facing = end - (low ? button + FamilySpace.ColumnGap : 0) - x;
+        if (over && three && !Full(row, facing, wide) && Full(row.WithoutService, facing, wide))
+        {
+            // The button says what the service's name says.
+            row = row.WithoutService;
         }
 
         var tall = CardForms.Of(JoinHeight);
@@ -350,6 +358,22 @@ public static class EventRowLayout
             : new GraphBox(side + times + BarBefore, CardForms.Middle(height, CardForms.Of(16)), BarWide, CardForms.Of(16));
         var joinTop = low ? CardForms.Of(30) : three ? CardForms.Of(2) : CardForms.Middle(height, tall);
         return new EventRowFit(texts, bar, over ? new GraphBox(end - button, joinTop, button, tall) : default);
+    }
+
+    /// <summary>
+    /// Whether a row has Join, and under its name, with <paramref name="room"/> beside the button. Only where it would cut the name it goes under it, at the
+    /// end of the facts where those stand whole beside it, without the service's name if need be, or leaves. A list decides by its first row with a
+    /// link: where that one has none no row has, and where that one has it under the name so has every other, or none.
+    /// </summary>
+    private static (bool Shows, bool Low) Stands(EventRow row, double room, bool three, Func<string, TypeStep, double> wide)
+    {
+        var beside = Fits(row.Name, NameStep(row), room, wide);
+        var under = three && (Full(row, room, wide) || Full(row.WithoutService, room, wide));
+        var lead = row.Lead is { } first ? Stands(first, room, three, wide) : (Shows: true, Low: false);
+        return !lead.Shows ? (false, false)
+            : lead.Low ? (under, under)
+            : beside ? (true, false)
+            : (under, under);
     }
 
     /// <summary>Whether both lines of facts of a row of three lines say in <paramref name="room"/> all they ever say.</summary>

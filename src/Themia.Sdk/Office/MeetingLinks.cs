@@ -38,6 +38,25 @@ public static partial class MeetingLinks
 
     private static readonly string[] Schemes = ["https", "http", "msteams", "zoommtg"];
 
+    /// <summary>What each service calls itself where a place names it, "Microsoft Teams Meeting" and "Microsoft Teams-Besprechung" with it.</summary>
+    private static readonly (MeetingService Service, string Name)[] ServiceNames =
+    [
+        (MeetingService.Teams, "Microsoft Teams"), (MeetingService.Teams, "Teams"),
+        (MeetingService.Zoom, "Zoom"),
+        (MeetingService.Meet, "Google Meet"),
+        (MeetingService.Webex, "Cisco Webex"), (MeetingService.Webex, "Webex"),
+    ];
+
+    /// <summary>What may stand behind a service's name in a place that is no more than the service.</summary>
+    private static readonly string[] Kinds = ["", " Meeting", "-Meeting", "-Besprechung"];
+
+    /// <summary>[S-21870] Whether <paramref name="place"/> only names the service <paramref name="link"/> opens; any of them where the link's host is none we know.</summary>
+    public static bool IsServiceName(string place, string link)
+    {
+        var service = Recognise(link);
+        return ServiceNames.Any(n => (service == MeetingService.Other || n.Service == service) && Kinds.Any(k => string.Equals(place, n.Name + k, StringComparison.OrdinalIgnoreCase)));
+    }
+
     /// <summary>[S-4822] The join link for an event: the first usable explicit one, else one found in the texts.</summary>
     /// <param name="explicitLinks">Links the provider named as the meeting's, best first.</param>
     /// <param name="texts">Free text to search, in order (location, then the body).</param>
