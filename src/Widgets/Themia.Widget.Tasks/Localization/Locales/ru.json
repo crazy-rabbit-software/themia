@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Добавить задачу",
   "widgetsC.tasks.allDone": "Открытых задач нет. Все сделано.",
   "widgetsC.tasks.completedHeading": "Выполнено · {count}",
+  "tasks.heading.done": "Готово · {count}",
   "widgetsC.tasks.dueOn": "Срок: {date}",
   "widgetsC.tasks.dueOnOverdue": "Срок: {date} (просрочено)",
   "widgetsC.tasks.error.forbidden": "Эта учетная запись не разрешает Themia читать задачи. Войдите снова, чтобы предоставить доступ.",

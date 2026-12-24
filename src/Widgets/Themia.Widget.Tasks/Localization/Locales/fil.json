@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Magdagdag ng gawain",
   "widgetsC.tasks.allDone": "Walang bukas. Tapos na lahat.",
   "widgetsC.tasks.completedHeading": "Tapos na · {count}",
+  "tasks.heading.done": "Tapos · {count}",
   "widgetsC.tasks.dueOn": "Takdang petsa {date}",
   "widgetsC.tasks.dueOnOverdue": "Takdang petsa {date} (lampas na)",
   "widgetsC.tasks.error.forbidden": "Hindi pinapayagan ng account na ito ang Themia na basahin ang mga gawain nito. Mag-sign in ulit para payagan ito.",

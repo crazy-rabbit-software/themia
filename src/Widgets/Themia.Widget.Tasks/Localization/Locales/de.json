@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Aufgabe hinzufügen",
   "widgetsC.tasks.allDone": "Nichts offen. Alles erledigt.",
   "widgetsC.tasks.completedHeading": "Erledigt · {count}",
+  "tasks.heading.done": "Fertig · {count}",
   "widgetsC.tasks.dueOn": "Fällig: {date}",
   "widgetsC.tasks.dueOnOverdue": "Fällig: {date} (überfällig)",
   "widgetsC.tasks.error.forbidden": "Dieses Konto erlaubt Themia nicht, seine Aufgaben zu lesen. Melde dich erneut an, um den Zugriff zu gewähren.",

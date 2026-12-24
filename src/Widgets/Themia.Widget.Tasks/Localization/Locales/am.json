@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "ተግባር ያክሉ",
   "widgetsC.tasks.allDone": "ምንም ክፍት የለም። ሁሉም ተከናውኗል።",
   "widgetsC.tasks.completedHeading": "የተጠናቀቁ · {count}",
+  "tasks.heading.done": "ያለቁ · {count}",
   "widgetsC.tasks.dueOn": "የማብቂያ ቀን {date}",
   "widgetsC.tasks.dueOnOverdue": "የማብቂያ ቀን {date} (ጊዜው ያለፈበት)",
   "widgetsC.tasks.error.forbidden": "ይህ መለያ Themia ተግባራቱን እንዲያነብ አይፈቅድም። ፈቃድ ለመስጠት እንደገና ይግቡ።",

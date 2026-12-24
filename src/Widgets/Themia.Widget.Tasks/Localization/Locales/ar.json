@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "إضافة مهمة",
   "widgetsC.tasks.allDone": "لا شيء مفتوح. اكتمل كل شيء.",
   "widgetsC.tasks.completedHeading": "المكتملة · {count}",
+  "tasks.heading.done": "تمت · {count}",
   "widgetsC.tasks.dueOn": "تستحق {date}",
   "widgetsC.tasks.dueOnOverdue": "تستحق {date} (متأخرة)",
   "widgetsC.tasks.error.forbidden": "لا يسمح هذا الحساب لـ Themia بقراءة مهامه. سجّل الدخول مرة أخرى لمنح الإذن.",

@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "ಕಾರ್ಯ ಸೇರಿಸು",
   "widgetsC.tasks.allDone": "ಬಾಕಿ ಏನೂ ಇಲ್ಲ. ಎಲ್ಲವೂ ಮುಗಿದಿದೆ.",
   "widgetsC.tasks.completedHeading": "ಪೂರ್ಣಗೊಂಡವು · {count}",
+  "tasks.heading.done": "ಮುಗಿದವು · {count}",
   "widgetsC.tasks.dueOn": "{date} ರಂದು ಬಾಕಿ",
   "widgetsC.tasks.dueOnOverdue": "{date} ರಂದು ಬಾಕಿ (ಗಡುವು ಮೀರಿದೆ)",
   "widgetsC.tasks.error.forbidden": "ಈ ಖಾತೆ Themia ಗೆ ತನ್ನ ಕಾರ್ಯಗಳನ್ನು ಓದಲು ಅನುಮತಿಸುವುದಿಲ್ಲ. ಅನುಮತಿ ನೀಡಲು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡು.",

@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Ṣàfikún iṣẹ́",
   "widgetsC.tasks.allDone": "Kò sí ohun tó kù. Gbogbo rẹ̀ ti parí.",
   "widgetsC.tasks.completedHeading": "Ó ti parí · {count}",
+  "tasks.heading.done": "Ó parí · {count}",
   "widgetsC.tasks.dueOn": "Ọjọ́ ìparí {date}",
   "widgetsC.tasks.dueOnOverdue": "Ọjọ́ ìparí {date} (ó ti kọjá)",
   "widgetsC.tasks.error.forbidden": "Àkáǹtì yìí kò gba Themia láàyè láti ka àwọn iṣẹ́ rẹ̀. Tún wọlé láti fún un ní ààyè.",

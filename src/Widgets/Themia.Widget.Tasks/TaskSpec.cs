@@ -1,3 +1,4 @@
+using System.Globalization;
 using Themia.Core.Localization;
 using Themia.Core.Tasks;
 using Themia.Core.Widgets;
@@ -5,6 +6,7 @@ using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Lists;
+using Themia.Sdk.Readings;
 
 namespace Themia.Widget.Tasks;
 
@@ -37,8 +39,8 @@ public static class TaskSpec
     /// </summary>
     /// <param name="listName">The list it is from, for Today's rows; null otherwise.</param>
     /// <param name="merged">[S-18856] The row is one of a list over every account: its list's name is small.</param>
-    /// <param name="doneCount">How many finished tasks the list shows, for the heading.</param>
-    public static KitItem Item(TaskItem task, DateOnly today, bool showDueDate, string? listName, bool merged, int doneCount)
+    /// <param name="doneHeading">The heading over the finished tasks (<see cref="DoneHeading"/>).</param>
+    public static KitItem Item(TaskItem task, DateOnly today, bool showDueDate, string? listName, bool merged, string doneHeading)
     {
         ArgumentNullException.ThrowIfNull(task);
 
@@ -54,10 +56,46 @@ public static class TaskSpec
             Lead: KitLead.Check(task.Completed, late && showDueDate ? KitTone.Critical : KitTone.Neutral),
             Tone: late ? KitTone.Critical : KitTone.Neutral,
             Emphasis: task.Important,
-            Group: task.Completed ? new KitGroup(DoneGroup, TasksStr.WidgetsC_Tasks_CompletedHeading.Format(("count", doneCount))) : null,
+            Group: task.Completed ? new KitGroup(DoneGroup, doneHeading) : null,
             Tooltip: Tooltip(task, due),
             Due: words,
             SmallSubtitle: merged);
+    }
+
+    /// <summary>
+    /// [S-22086] The heading over the finished tasks in <paramref name="room"/>: "Completed · 2", else the shorter "Done · 2", else that word cut.
+    /// The count is a figure: it stands whole in every width.
+    /// </summary>
+    /// <param name="wide">A text's width as the heading draws it.</param>
+    public static string DoneHeading(Locale locale, int count, double room, Func<string, double> wide)
+    {
+        ArgumentNullException.ThrowIfNull(wide);
+        var said = LocaleFormat.Integer(locale, count);
+        var full = TasksStr.WidgetsC_Tasks_CompletedHeading.Format(locale, ("count", said));
+        if (wide(full) <= room)
+        {
+            return full;
+        }
+
+        var brief = TasksStr.Tasks_Heading_Done.Format(locale, ("count", said));
+        if (wide(brief) <= room)
+        {
+            return brief;
+        }
+
+        // By whole letters as the reader sees them: a mark is never parted from its letter.
+        var at = brief.LastIndexOf(ReadingTexts.Separator, StringComparison.Ordinal);
+        var letters = new StringInfo(brief[..Math.Max(0, at)]);
+        for (var kept = letters.LengthInTextElements - 1; kept > 0; kept--)
+        {
+            var cut = letters.SubstringByTextElements(0, kept).TrimEnd() + "\u2026" + brief[at..];
+            if (wide(cut) <= room)
+            {
+                return cut;
+            }
+        }
+
+        return said;
     }
 
     /// <summary>
@@ -106,6 +144,26 @@ public static class TaskSpec
             ?? new ItemFact(TasksStr.Tasks_Phrase_Open.Format(locale, ("count", LocaleFormat.Integer(locale, tasks.Count(t => !t.Completed)))));
     }
 
+    /// <summary>
+    /// [S-22087] What the title bar says rolled up: the open card's phrase in its own words and colours, and what it says in a narrower bar
+    /// (root [S-22485]), longest first: "1 late · 1 today", "1 late", "1".
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<MeterRun>> Rolled(ItemFact phrase)
+        => [.. HeadPhrase.Wordings(phrase).Words.Select(w => (IReadOnlyList<MeterRun>)[.. w.Runs.Select(r => new MeterRun(r.Text, MeterStep.Caption, r.Role))])];
+
+    /// <summary>
+    /// [S-22087] The one number of a rolled-up bar with no room for a word: the tasks due today or late where there is one, else the open ones;
+    /// <c>Words</c> its tip.
+    /// </summary>
+    public static (int Number, Func<int, string> Words) RolledNumber(Locale locale, IReadOnlyList<TaskItem> tasks, DateOnly today, TimeZoneInfo viewer, bool dueDates)
+    {
+        ArgumentNullException.ThrowIfNull(tasks);
+        var due = dueDates ? TaskRules.DueCount(tasks, today, viewer) : 0;
+        return due > 0
+            ? (due, n => TasksStr.Tasks_Head_Due.Format(locale, ("count", LocaleFormat.Integer(locale, n))))
+            : (tasks.Count(t => !t.Completed), n => TasksStr.Tasks_Phrase_Open.Format(locale, ("count", LocaleFormat.Integer(locale, n))));
+    }
+
     /// <summary>How many open tasks are past their day and how many are due today; none where due dates are not shown.</summary>
     private static (int Late, int Today) Dues(IEnumerable<TaskItem> tasks, DateOnly today, TimeZoneInfo viewer, bool shown)
     {
@@ -114,29 +172,32 @@ public static class TaskSpec
     }
 
     /// <summary>
-    /// [S-22085] What the list's small forms say (root [S-22110]): "1 late", else "2 today", else "4 open"; the first open task with when it is
-    /// due, its list in Dense; the open ones after it.
+    /// [S-22085] What the list's small forms say (root [S-22110]): "1 late", else "2 today", else "4 open"; the first task of those it
+    /// counts, whatever the list's order, with when it is due, its list in Dense; the other open ones after it.
     /// </summary>
     /// <param name="tasks">The whole list, whatever a search finds.</param>
-    /// <param name="items">Its rows as shown, in their order.</param>
+    /// <param name="items">Its rows, in their order.</param>
     public static ListFace Face(Locale locale, IReadOnlyList<TaskItem> tasks, IReadOnlyList<KitItem> items, DateOnly today, TimeZoneInfo viewer, bool dueDates, ItemDensity density, bool adds)
     {
         ArgumentNullException.ThrowIfNull(tasks);
         ArgumentNullException.ThrowIfNull(items);
         var (late, now) = Dues(tasks, today, viewer, dueDates);
         var open = items.Where(i => !i.Lead.IsDone).ToList();
+
+        // The task named is one the count is of: "1 late" never stands over a task due tomorrow.
+        var first = open.Find(i => late > 0 ? i.Tone == KitTone.Critical : now == 0 || i.Due is { Urgent: true }) ?? open.FirstOrDefault();
         return new ListFace
         {
             Answer = late > 0 ? Said(late, n => TasksStr.Tasks_Phrase_Late.Format(locale, ("count", n)), ColourRole.Critical)
                 : now > 0 ? Said(now, n => TasksStr.Tasks_Phrase_Today.Format(locale, ("count", n)))
                 : Said(tasks.Count(t => !t.Completed), n => TasksStr.Tasks_Phrase_Open.Format(locale, ("count", n))),
-            First = open.Count == 0 ? null : new ListFaceItem(open[0].Title)
+            First = first is null ? null : new ListFaceItem(first.Title)
             {
-                End = ItemFact.Of(open[0].Due?.Short, open[0].Tone == KitTone.Critical ? ColourRole.Critical : ColourRole.TextSecondary),
+                End = ItemFact.Of(first.Due?.Short, first.Tone == KitTone.Critical ? ColourRole.Critical : ColourRole.TextSecondary),
                 EndFrom = density == ItemDensity.Compact ? ItemRows.Narrow : ItemRows.Slim,
-                Second = density == ItemDensity.Compact ? null : ItemFact.Of(open[0].Subtitle, ColourRole.TextTertiary),
+                Second = density == ItemDensity.Compact ? null : ItemFact.Of(first.Subtitle, ColourRole.TextTertiary),
             },
-            Others = [.. open.Skip(1).Select(i => i.Title)],
+            Others = [.. open.Where(i => !ReferenceEquals(i, first)).Select(i => i.Title)],
             Row = density == ItemDensity.Compact ? 30 : 40,
             Foot = adds ? 30 : 0,
         };

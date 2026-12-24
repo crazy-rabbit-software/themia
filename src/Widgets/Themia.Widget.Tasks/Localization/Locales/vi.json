@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Thêm tác vụ",
   "widgetsC.tasks.allDone": "Không còn gì. Đã xong hết.",
   "widgetsC.tasks.completedHeading": "Đã hoàn thành · {count}",
+  "tasks.heading.done": "Xong · {count}",
   "widgetsC.tasks.dueOn": "Hạn {date}",
   "widgetsC.tasks.dueOnOverdue": "Hạn {date} (quá hạn)",
   "widgetsC.tasks.error.forbidden": "Tài khoản này không cho Themia đọc tác vụ. Hãy đăng nhập lại để cấp quyền.",

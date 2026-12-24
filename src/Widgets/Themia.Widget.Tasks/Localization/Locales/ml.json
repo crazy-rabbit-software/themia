@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "ഒരു ടാസ്‌ക് ചേർക്കുക",
   "widgetsC.tasks.allDone": "തുറന്നതൊന്നുമില്ല. എല്ലാം പൂർത്തിയായി.",
   "widgetsC.tasks.completedHeading": "പൂർത്തിയായവ · {count}",
+  "tasks.heading.done": "കഴിഞ്ഞവ · {count}",
   "widgetsC.tasks.dueOn": "അവസാന തീയതി {date}",
   "widgetsC.tasks.dueOnOverdue": "അവസാന തീയതി {date} (കഴിഞ്ഞു)",
   "widgetsC.tasks.error.forbidden": "ഈ അക്കൗണ്ട് അതിന്റെ ടാസ്‌ക്കുകൾ വായിക്കാൻ Themia-യെ അനുവദിക്കുന്നില്ല. അനുമതി നൽകാൻ വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.",

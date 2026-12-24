@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "کام شامل کریں",
   "widgetsC.tasks.allDone": "کچھ باقی نہیں۔ سب مکمل۔",
   "widgetsC.tasks.completedHeading": "مکمل · {count}",
+  "tasks.heading.done": "مکمل · {count}",
   "widgetsC.tasks.dueOn": "آخری تاریخ {date}",
   "widgetsC.tasks.dueOnOverdue": "آخری تاریخ {date} (تاخیر)",
   "widgetsC.tasks.error.forbidden": "یہ اکاؤنٹ Themia کو اپنے کام پڑھنے کی اجازت نہیں دیتا۔ اجازت دینے کے لیے دوبارہ سائن ان کریں۔",

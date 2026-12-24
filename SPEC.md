@@ -18299,8 +18299,8 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   icons go one by one, always whole, and a number goes as a whole; the title is cut only once the overview is gone.
   (Until 2026-12-22 it was cut to 48 to keep three icons: "Screen time ap…".) Tests `RollUpsTests.S20453_`.
 - **[S-20166]** **What each says**: a fence, a folder, the recent files and a file query the icons of what they hold, in their order; notes how many this PC keeps; a calendar how many events today has; the scratchpad nothing; mail the unread messages of its
-  list; contacts the people it lists; tasks those due (not completed, due today or overdue on the viewer's day, `TaskRules.DueCount`; a local list
-  has no due days and says nothing); Bluetooth how many of its devices are connected; the feed how many headlines it holds; Device
+  list; contacts the people it lists; tasks the late and today's ones, else how many are open, in the words of the open
+  card's bar (its module's [S-22087]); Bluetooth how many of its devices are connected; the feed how many headlines it holds; Device
   batteries how many are low ([S-20410]); Drives how many there are ([S-20411]); Network adapters how many have an address ([S-20412]);
   Top processes nothing; Screen time apps the icons of the five busiest, none without time ([S-20414]); the mixer how many
   apps are playing ([S-20415]); the forecast the skies of the next five days it has a reading for, today first ([S-20416]);

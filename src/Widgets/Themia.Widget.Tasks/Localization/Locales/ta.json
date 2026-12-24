@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "பணியைச் சேர்",
   "widgetsC.tasks.allDone": "திறந்தது எதுவும் இல்லை. அனைத்தும் முடிந்தது.",
   "widgetsC.tasks.completedHeading": "முடிந்தவை · {count}",
+  "tasks.heading.done": "முடிந்தவை · {count}",
   "widgetsC.tasks.dueOn": "{date} க்குள்",
   "widgetsC.tasks.dueOnOverdue": "{date} க்குள் (காலம் கடந்தது)",
   "widgetsC.tasks.error.forbidden": "இந்தக் கணக்கு அதன் பணிகளைப் படிக்க Themia ஐ அனுமதிக்கவில்லை. அனுமதி வழங்க மீண்டும் உள்நுழையவும்.",

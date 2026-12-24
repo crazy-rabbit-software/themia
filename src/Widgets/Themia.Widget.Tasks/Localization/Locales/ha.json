@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Ƙara aiki",
   "widgetsC.tasks.allDone": "Babu abin da ke buɗe. An gama duka.",
   "widgetsC.tasks.completedHeading": "An kammala · {count}",
+  "tasks.heading.done": "An gama · {count}",
   "widgetsC.tasks.dueOn": "Wa'adi {date}",
   "widgetsC.tasks.dueOnOverdue": "Wa'adi {date} (lokaci ya wuce)",
   "widgetsC.tasks.error.forbidden": "Wannan asusu bai bari Themia ta karanta ayyukansa ba. Sake shiga don ba da izini.",

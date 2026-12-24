@@ -566,11 +566,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         var today = DateOnly.FromDateTime(DateTime.Now);
         var all = Rows(today);
 
-        // [S-20166] Rolled up, the head says how many of the tasks listed are due today or late and not done.
-        Head.Overview(Glyphs.Task, all is null ? null : TaskRules.DueCount(all, today, TimeZoneInfo.Local), static n => TasksStr.Tasks_Head_Due.Format(("count", LocaleFormat.Integer(n))));
-
         // [S-22082] Its phrase counts the whole list, not what a search or a filter's screen leaves.
         Head.Phrase = all is { Count: > 0 } ? TaskSpec.Phrase(Strings.Current, all, today, TimeZoneInfo.Local, PartRules.Shows(_config, TasksPart.DueDate)) : null;
+        RollUp(all, today);
 
         // [S-18850] The head's search: the tasks whose title holds every word typed (root [S-18804]), in their order.
         var rows = all is null ? null : HeadSearch.Filter(all, Head.Query, t => [t.Title]);
@@ -590,9 +588,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         _displayed = rows;
         var plan = Plan(rows.Count);
         _drawnPlan = plan;
-        var items = Items(rows, today);
+        var items = Items(rows, today, plan);
         _list.Show(items, plan, _area, DateTimeOffset.Now);
-        _small.Show(TaskSpec.Face(Strings.Current, all!, items, today, TimeZoneInfo.Local, PartRules.Shows(_config, TasksPart.DueDate), _config.RowsShown.Density ?? Themia.Sdk.Items.ItemDensity.Compact, CanAdd));
+        _small.Show(TaskSpec.Face(Strings.Current, all!, rows.Count == all!.Count ? items : Items(all, today, plan), today, TimeZoneInfo.Local, PartRules.Shows(_config, TasksPart.DueDate), _config.RowsShown.Density ?? Themia.Sdk.Items.ItemDensity.Compact, CanAdd));
 
         UpdateStatus();
 
@@ -604,6 +602,27 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         {
             _state.Hide();
         }
+    }
+
+    /// <summary>
+    /// [S-20166] [S-22087] Rolled up, the head says the open card's phrase; a bar with no room for a title's letters stands on its glyph and its number.
+    /// </summary>
+    private void RollUp(IReadOnlyList<TaskItem>? all, DateOnly today)
+    {
+        if (Head.Phrase is { } phrase && all is not null)
+        {
+            if (_area.Width <= 0 || _area.Width >= HeadForms.LeastTitle + (2 * FamilySpace.Inset))
+            {
+                Head.Overview(TaskSpec.Rolled(phrase));
+                return;
+            }
+
+            var (number, words) = TaskSpec.RolledNumber(Strings.Current, all, today, TimeZoneInfo.Local, PartRules.Shows(_config, TasksPart.DueDate));
+            Head.Overview(Glyphs.Task, number, words);
+            return;
+        }
+
+        Head.Overview(Glyphs.Task, null, static _ => string.Empty);
     }
 
     /// <summary>[S-780] [S-7037] The kit's check ladder for the slot the card gave this view, and the rows there are to show.</summary>

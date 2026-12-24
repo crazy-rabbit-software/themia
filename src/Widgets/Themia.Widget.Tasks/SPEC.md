@@ -39,7 +39,13 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
 - **[S-22084]** **Show completed is on in a new widget**: a task ticked off by mistake is still there. A stored choice stays. Test
   `TasksConfigTests.S22084_`.
 - **[S-22085]** **Its small forms** (root [S-22110], `TaskSpec.Face`) say "1 late" in the critical colour, else "2 today", else "4 open" ("0 open" with nothing
-  left); the first open task, when it is due and, in Dense, its list; the open ones after it. Test `TaskSpecTests.S22085_`.
+  left); the first task of those it counts, whatever the list's order and a search, when it is due and, in Dense, its list; the other open ones
+  after it. Test `TaskSpecTests.S22085_`.
+- **[S-22086]** **The finished tasks' heading keeps its count** (`TaskSpec.DoneHeading`): "Completed · 2", in a column too narrow for it
+  "Done · 2", then that word cut; the count stands whole in every width. Test `TaskSpecTests.S22086_`.
+- **[S-22087]** **Rolled up** (root [S-20166]) the bar says the open card's phrase ([S-22082]) in its words and colours, shorter where the title
+  leaves less: "1 late · 1 today", "1 late", "1"; a bar too narrow for a title's letters its glyph and one number, the due ones where there is
+  one, else the open ones; an empty list nothing. Test `TaskSpecTests.S22087_`.
 - **[S-6400]** Retired (2026-12-08): Tasks has no styles; its List and Compact are the list's Density ([S-602]).
 - **[S-605]** Retired (the app is unreleased: no hearth-era config is read). Nulls a hand edit leaves in
   a Tasks config's strings, an unknown source, layout or due filter, a text filter over 100

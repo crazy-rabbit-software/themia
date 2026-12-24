@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "添加任务",
   "widgetsC.tasks.allDone": "没有未完成的任务。全部完成。",
   "widgetsC.tasks.completedHeading": "已完成 · {count}",
+  "tasks.heading.done": "完成 · {count}",
   "widgetsC.tasks.dueOn": "截止：{date}",
   "widgetsC.tasks.dueOnOverdue": "截止：{date}（已逾期）",
   "widgetsC.tasks.error.forbidden": "此帐户不允许 Themia 读取其任务。请重新登录以授予权限。",

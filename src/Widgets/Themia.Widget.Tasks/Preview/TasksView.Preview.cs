@@ -135,7 +135,7 @@ internal sealed partial class TasksView : IWidgetPreviewState
             _ = ShowSampleAsync();
             if (state == "renaming" && _displayed.Count > 0)
             {
-                _list.BeginRename(Items(_displayed, DateOnly.FromDateTime(DateTime.Now))[0]);
+                _list.BeginRename(Items(_displayed, DateOnly.FromDateTime(DateTime.Now), Plan(_displayed.Count))[0]);
             }
             else
             {
