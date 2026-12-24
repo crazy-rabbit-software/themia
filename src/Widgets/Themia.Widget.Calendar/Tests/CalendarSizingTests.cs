@@ -36,7 +36,7 @@ public sealed class CalendarSizingTests
         => Assert.Equal(new SizeDip(300, height), Of(new CalendarAgendaConfig { Density = density }).Natural);
 
     [Fact]
-    public void S11540_settings_out_of_range_are_repaired_and_a_copy_keeps_them()
+    public void S21898_settings_out_of_range_are_repaired_and_a_copy_keeps_them()
     {
         var agenda = new CalendarAgendaConfig { Density = (ItemDensity)9 };
         Assert.NotEmpty(agenda.Repair());

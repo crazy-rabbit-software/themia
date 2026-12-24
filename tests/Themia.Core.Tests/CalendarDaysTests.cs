@@ -169,7 +169,7 @@ public sealed class CalendarDaysTests
     }
 
     [Fact]
-    public void S2717_the_agenda_columns_height_counts_rows_and_headings_at_one_line()
+    public void S7035_a_columns_height_counts_rows_and_headings_at_one_line()
     {
         DateOnly[] days = [Today, Today, Today.AddDays(1), Today.AddDays(1), Today.AddDays(3)];
         Assert.Equal(32 + 40 + 40, KitPages.ColumnHeight(K(days), 0, 2, 32, 40, firstHeading: true));

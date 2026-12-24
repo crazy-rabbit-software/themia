@@ -301,10 +301,9 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   columns keep their chips at every size they stand in ([S-20824]).
 - **[S-17795]** **The year's days light** (WR-13): what acts on a click in the year is a day (it selects it, [S-3620]). A plain numbered day lights under
   the pointer; a square, today and a day in its event's colour keep their face; a month's name and the room round it do nothing on a click and light nothing.
-- **[S-17796]** **The agenda's least is its first item; its state's glyph stands in the heading row** (WR-14: "a list's least
+- **[S-17796]** *(Retired by [S-21895], [S-21896], [S-21898].)* **The agenda's least is its first item; its state's glyph stands in the heading row** (WR-14: "a list's least
   is one item"; WR-20): the agenda's least height is the first day's heading and one event's row (60 with one-line rows)
-  under the head, 90; a stale sync's warning stands in the head ([S-20230]), the heading row whole. Test
-  `CalendarSizingTests.S11540_S14500_S17796_`.
+  under the head, 90; a stale sync's warning stands in the head ([S-20230]), the heading row whole.
 
 ## Every size ([S-20600])
 
@@ -324,7 +323,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 - **[S-20826]** *(Retired 2026-12-24: a small card's words are its board's ([S-21883], [S-21895]) or its card's ([S-21820]).)*
 - **[S-20827]** **A failed sync has its glyph on every card** but one of 20 x 20 or 40 x 20, in a place of its own that covers no
   day: under a head there ([S-20230]); on bare rows at the first one's end; on a month, a year or a strip in the corner their parts stand clear of, else
-  in room those leave it at their end or top (`CalendarForms.MarkAt`); on a board from 100 x 100 at the end of its headline's line (`BoardSheet.Mark`), where nothing drawn meets it. Tests `BoardTests.S20827_`; without a card ([S-20055]) a board under 100 high keeps the form of its real height, a higher one gives its top and foot back (`BoardSheet.Over`), and no letters stand past the card: `BoardTests.S20055_`, `CalendarFormsTests.S20827_`.
+  in room those leave it at their end or top (`CalendarForms.MarkAt`); on a board from 100 x 100 at the end of its headline's line (`BoardSheet.Mark`), where nothing drawn meets it. Tests `BoardTests.S20827_`; without a card ([S-20055]) a board under 100 high keeps the form of its real height, a higher one gives its top and foot back (`BoardSheet.Over`), and no letters stand past the card: `BoardTests.S20827_a_low_transparent_`, `CalendarFormsTests.S20827_`.
 - **[S-20828]** *(Retired 2026-12-24 by [S-21836] and [S-21890]: no calendar is a column of seven small days.)*
 - **[S-20829]** *(Retired 2026-12-24: what a row shows at its width is the event row's rule, [S-21872].)*
 - **[S-20833]** *(Retired 2026-12-24 by [S-21836].)*
@@ -390,7 +389,7 @@ free? The week: when is there room? The agenda: what comes next? The event row, 
   keys), in Compact, Dense (new) or Regular: 30, 40, 60 high, the next event too. Today has no heading, every later day has one (30 high); from 360 high the free
   time between today's events stands between them ("45m free", 20 high, no item). With nothing left today the first heading is "Nothing until Thu, Dec 24".
   Back and forward go to the first item of the day before and after (from the middle of a day back is its own first). A search's finds stand in the same list, today's under its
-  heading too. Join, on the row and in its menu, opens the meeting; a double-click opens the event. A new one stands five items: 300 by 180, 230 or 330.
+  heading too. Join, on the row and in its menu, opens the meeting; a double-click opens the event. A new one stands five items: 300 by 180, 230 or 330. A day selected on the view takes the list to its first item, or the first after it ([S-3622]).
 - **[S-21896]** Its title bar says the day, "Today, Dec 23", and "**4 left** · 2h 45m".
 
 ## The month, the year and the week strip (CAL-CARDS)
@@ -404,6 +403,7 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
   has its own room at the end or the top ([S-20827]), the card laid in the rest. **A card that contains another never says less than it**, with the bar or without: what a small
   one says as words a larger one says there, in its bar or as its rows; what a larger one cannot hold a smaller one does not say. Lines of words begin at
   the inset, bare room is at the foot; only a figure in a box under 60 wide and the day's page stand in the middle. Tests `CalendarCardsTests.S21820_`, `CalendarSizingTests.S21820_`.
+  On Transparent the smallest forms reach the edges of the card that is not drawn, and stand nowhere past them (root [S-20611], `CardBar.OnNoCard`).
 - **[S-21821]** **The month.** From a day to a month: the day's number; the date; the date and when the next event starts; the day in the largest step under its weekday and month,
   with the month as squares beside it, its weeks where they stand; the month over the chosen day's events (today's without one) and the days after it; from
   690 wide, where their names, lengths and Join have room, the events beside the month and under it, from 980 beside those, what comes that lasts whole days. A larger card never says less. Tests

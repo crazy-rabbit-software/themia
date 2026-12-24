@@ -537,7 +537,7 @@ public sealed class BoardTests
     [InlineData("day")]
     [InlineData("tracks")]
     [InlineData("agenda")]
-    public void S20055_a_low_transparent_board_draws_nothing_past_its_card(string kind)
+    public void S20827_a_low_transparent_board_draws_nothing_past_its_card(string kind)
     {
         var failures = new List<string>();
         foreach (var facts in new[] { Real(), Real([], born: false), Real(locale: Locale.De) })
@@ -828,7 +828,7 @@ public sealed class BoardTests
     }
 
     [Fact]
-    public void S3622_a_selected_day_is_the_first_item_on_or_after_it()
+    public void S21898_a_selected_day_is_the_first_item_on_or_after_it()
     {
         var list = Listed();
         Assert.Equal(0, list.First(Today.AddDays(-4)));
