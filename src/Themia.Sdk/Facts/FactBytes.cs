@@ -13,9 +13,6 @@ public static class FactBytes
 {
     private const double Step = 1024;
 
-    /// <summary>From here a part has one decimal in the whole's unit ("1.0"); under it two.</summary>
-    private const double Tenths = 0.95;
-
     /// <summary>Stands for the part while a language's sentence is taken apart round it.</summary>
     private const string Mark = "\u0001";
 
@@ -69,9 +66,7 @@ public static class FactBytes
 
     /// <summary>The part before "of", in the whole's unit: "2.2", "0.87".</summary>
     private static string Part(Locale locale, double part, double whole)
-        => part > 0 && part / Unit(whole) is < Tenths and var small && Unit(whole) > 1
-            ? LocaleFormat.Number(locale, small, small < 0.005 ? 1 : 2)
-            : Formatting.BytesOf(locale, part, whole).Part;
+        => Formatting.BytesOf(locale, part, whole).Part;
 
     private static string Whole(Locale locale, double whole) => Formatting.BytesOf(locale, 0, whole).Whole;
 
