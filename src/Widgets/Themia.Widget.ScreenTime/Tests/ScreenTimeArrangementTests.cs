@@ -657,7 +657,7 @@ public sealed class ScreenTimeLanguageTests
     [Theory]
     [InlineData(Locale.De)]
     [InlineData(Locale.Fa)]
-    public void S21143_in_a_long_language_the_level_never_runs_through_a_time(Locale locale)
+    public void S21155_in_a_long_language_the_level_never_runs_through_a_time(Locale locale)
         => In(locale, () =>
         {
             var shown = ScreenTimeShown.Of(FaceChecks.Sample(), ScreenTimePeriod.Week, null, null);

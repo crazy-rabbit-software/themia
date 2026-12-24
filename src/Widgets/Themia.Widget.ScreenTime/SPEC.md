@@ -61,6 +61,8 @@ All boxes are the whole card's, in DIP at the text size 100 %; a larger text siz
   the program glyph, so all names start alike. Holds for `screenTimeApps` too. Tests `ScreenTimeArrangementTests.S21153_`, `ScreenTimeAppsTests.S21153_`.
 - **[S-21154]** **A chart takes the room that is left**, to the card's foot or to the apps that stand there; never taller than three times its own width (`ScreenTimeBars.Tallest`),
   past which its bars read as stripes. Tests `ScreenTimeArrangementTests.S21154_`.
+- **[S-21155]** **A window's level line ([S-21143]) never runs through a time**, in a long language neither: it is open where a day's time stands, the first and last day's too, which are moved inside the chart.
+  Tests `ScreenTimeArrangementTests.S21155_`.
 - On a transparent card ([S-20056]) the content reaches the card's sides; nothing else changes. Tests `ScreenTimeArrangementTests.S21144_`.
 
 *(Retired 2026-12-23 with the styles: [S-3331], [S-3333], [S-15774], [S-17410], [S-19240], [S-19241], [S-19242]. Retired before:
