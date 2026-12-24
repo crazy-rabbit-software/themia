@@ -380,6 +380,19 @@ public sealed class BoardTests
         Assert.True(failures.Count == 0, $"{failures.Count}:\n" + string.Join("\n", failures.Take(120)));
     }
 
+    [Fact]
+    public void S20827_a_time_of_the_12_hour_clock_stands_clear_of_the_mark()
+    {
+        // As wide as "11:00 AM" is: 61 on the strong Body.
+        var facts = Real() with { Marked = true, Wide = (text, step) => text.StartsWith("11:00", StringComparison.Ordinal) ? Math.Ceiling(step.FontSize * 61 / 14) : Near(text, step) };
+        for (var width = 100.0; width < 180; width++)
+        {
+            var time = AgendaBoard.Of(facts, facts.Lines(Today, Today.AddDays(7), new EventListing()), width, 100).OfType<BoardText>().First();
+            Assert.StartsWith("11:00", time.Pieces[0].Text, StringComparison.Ordinal);
+            Assert.True(time.Box.X + facts.Wide(time.Pieces[0].Text, time.Step) + 4 <= BoardSheet.Mark(width).X, $"{width}: {time.Step.FontSize}");
+        }
+    }
+
     [Theory]
     [InlineData("day")]
     [InlineData("tracks")]
