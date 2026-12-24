@@ -188,7 +188,8 @@ public static class EventRowLayout
     /// <param name="folds">
     /// The one event a card is about, or the rows of a narrow card that has room under them, and no list's: in a box of three lines a long name
     /// takes a second line, and Join comes where it stands beside a whole name; under 260 wide the time stands over the name, which then has the whole
-    /// width. In a box of one line, from 260 wide, it says how long until whatever its name: that is what the card has the line for.
+    /// width. In a box of one line, from 260 wide, it says how long until whatever its name: that is what the card has the line for. Of an entry of whole
+    /// days: the rows beside it have their time over the name.
     /// </param>
     /// <param name="bare">In a box without the insets (an item of a list keeps its own; a transparent card has none): what it says is a card's as wide as the box and both insets.</param>
     public static EventRowFit Of(EventRow row, double width, double height, double times, Func<string, TypeStep, double> wide, bool join = true, bool bare = false, bool folds = false)
@@ -210,8 +211,11 @@ public static class EventRowLayout
         }
 
         var from = Arrivals(times, wide);
-        times = Column(card, height, times, wide);
-        return row.AllDay ? Whole(row, width, card, height, times, side, bare, wide) : Timed(row, width, card, height, times, from, side, bare, join, folds, wide);
+
+        // The one line about a card's next event says how long until whatever its name, so the whole time waits for the room of all three.
+        var beside = folds && height < Dense && card >= JoinFrom && row.Soon.Length > 0 ? Math.Ceiling(wide(row.Soon, CaptionStrong)) + Slack + FamilySpace.ColumnGap : 0;
+        times = Column(card - beside, height, times, wide);
+        return row.AllDay ? Whole(row, width, card, height, times, side, bare, folds, wide) : Timed(row, width, card, height, times, from, side, bare, join, folds, wide);
     }
 
     private static double Body => Math.Ceiling(FamilyType.Body.LineHeight);
@@ -464,25 +468,27 @@ public static class EventRowLayout
     }
 
     /// <summary>An entry of whole days, or a birthday: one line in the middle of its row, "all day" in the time column where it fits, else the bar at the inset.</summary>
-    private static EventRowFit Whole(EventRow row, double width, double card, double height, double times, double side, bool bare, Func<string, TypeStep, double> wide)
+    private static EventRowFit Whole(EventRow row, double width, double card, double height, double times, double side, bool bare, bool over, Func<string, TypeStep, double> wide)
     {
         var step = height < Compact ? FamilyType.Caption : FamilyType.Body;
         var line = Math.Ceiling(step.LineHeight);
         var texts = new List<EventText>();
-        var timed = card >= JoinFrom || height >= Compact;
+        var timed = (card >= JoinFrom && !over) || height >= Compact;
         var word = Str.Schedule_AllDay.Text();
         if (timed && wide(word, FamilyType.Caption) <= times + BarBefore)
         {
             texts.Add(Plain(EventPart.Start, new GraphBox(side, CardForms.Middle(height, Caption), times + BarBefore, Caption), FamilyType.Caption, word, Second(row)));
         }
 
-        // In a list its text starts where every item's does; the small quiet line under a picture stands at the inset on a narrow card.
+        // In a list its text starts where every item's does; the small quiet line under a picture stands at the inset on a narrow card, and among rows
+        // with their time over the name, where it says "all day" behind its own.
         var bar = timed ? side + times + BarBefore : side;
         var x = timed ? TextStart(times, bare) : side + BarWide + BarAfter;
 
         // It has no place to say: the second line is its last day's, whole. A name is one line, as a timed event's beside it.
         var room = Math.Max(0, width - side - x);
-        var both = row.Until.Length > 0 ? row.Name + ScheduleWords.Dot + row.Until : row.Name;
+        var more = row.Until.Length > 0 ? row.Until : !timed && card >= JoinFrom ? word : string.Empty;
+        var both = more.Length > 0 ? row.Name + ScheduleWords.Dot + more : row.Name;
         var one = Fits(both, step, room, wide);
         var under = !one && height >= line + Caption && row.Until.Length > 0 && Fits(row.Until, FamilyType.Caption, room, wide);
         var tops = CardForms.Middle(height, under ? line + Caption : line);
