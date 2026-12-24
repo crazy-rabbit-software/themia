@@ -6760,7 +6760,8 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   Rows are added, never one for another. In a line a level without a graph has its bar where another has its graph.
 - **[S-20960]** **The card's form**: the lead at 28 with its share at the end, one line of what it means and its peak, then as the room
   under them grows: the graph from 28, its legend from 72, a row from 92, two from 112, more from 200, the programs last. Rolled up, the bar says
-  the figure in the longest wording that is whole beside the title, of two directions at least the first.
+  the figure in the longest wording that is whole beside the title, of two directions at least the first. A part of the line leaves it only for a row that stands and says it: each row states the line that
+  goes with it and those before it (`MeterRow.Line`).
 - **[S-20961]** **Flat cards**: with less than 28 under the headline the graph stands beside it from 190 wide.
 - **[S-20962]** **Wide cards**: from 560 the headline and rows in a column of 276 beside the graph, or from 300 high two columns over it.
 - **[S-20963]** **The ladder of two directions** (`MeterLayout.Pair.cs`): side by side with a hairline between them, one under the other in a

@@ -345,7 +345,7 @@ public sealed class MeterFeed : IMeterFeed
             Contexts = [caption],
             BesideContexts = null,
             LegendContexts = null,
-            RowsContexts = null,
+            Rows = [.. facts.Rows.Select(r => r with { Line = null })],
             Asides = [],
         };
     }
