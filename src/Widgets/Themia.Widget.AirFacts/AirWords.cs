@@ -18,11 +18,11 @@ public static class AirWords
 
     // ---- names -----------------------------------------------------------------------------------------
 
-    /// <summary>What a card calls itself, the longest first; the index by the scale its number is on, so the number never stands without it.</summary>
+    /// <summary>What a card calls itself, the longest first; the index by the scale its number is on where there is room for it.</summary>
     public static IReadOnlyList<string> Names(AirFactKind kind, AirQualityScale scale) => kind switch
     {
-        AirFactKind.Index => [AirFactsStr.AirFacts_Name_IndexOn.Format(("index", Scale(scale))), AirFactsStr.AirFacts_Name_IndexOnShort.Format(("index", Scale(scale))), Scale(scale)],
-        AirFactKind.Uv => [AirFactsStr.Online_Air_Uv.Text()],
+        AirFactKind.Index => [AirFactsStr.AirFacts_Name_IndexOn.Format(("index", Scale(scale))), Air(scale)],
+        AirFactKind.Uv => [AirFactsStr.Online_Air_Uv.Text(), AirFactsStr.AirFacts_Tag_Uv.Text()],
         AirFactKind.Pm25 => [AirFactsStr.AirFacts_Name_Pm25.Text(), AirFactsStr.Online_Air_Pm25.Text()],
         AirFactKind.Pm10 => [AirFactsStr.AirFacts_Name_Pm10.Text(), AirFactsStr.Online_Air_Pm10.Text()],
         AirFactKind.Ozone => [AirFactsStr.Online_Air_Ozone.Text()],
@@ -33,8 +33,8 @@ public static class AirWords
     /// <summary>The same in a word or two, for a card under 100 wide.</summary>
     public static IReadOnlyList<string> Tags(AirFactKind kind, AirQualityScale scale) => kind switch
     {
-        AirFactKind.Index => [Scale(scale), (scale == AirQualityScale.Us ? AirFactsStr.AirFacts_Tag_IndexUs : AirFactsStr.AirFacts_Tag_IndexEu).Text()],
-        AirFactKind.Uv => [AirFactsStr.Online_Air_Uv.Text(), AirFactsStr.AirFacts_Tag_Uv.Text()],
+        AirFactKind.Index => [Air(scale), AirFactsStr.AirFacts_Tag_Index.Text()],
+        AirFactKind.Uv => [AirFactsStr.AirFacts_Tag_Uv.Text()],
         AirFactKind.Ozone or AirFactKind.Pollen => Names(kind, scale),
         _ => [Names(kind, scale)[^1]],
     };
@@ -50,14 +50,27 @@ public static class AirWords
         _ => AirFactsStr.Online_Air_PollenType_Ragweed,
     }).Text();
 
+    /// <summary>The air by the scale it is told on: "EU air".</summary>
+    private static string Air(AirQualityScale scale) => (scale == AirQualityScale.Us ? AirFactsStr.AirFacts_Tag_IndexUs : AirFactsStr.AirFacts_Tag_IndexEu).Text();
+
     /// <summary>What the index's number is, as the air card names it: "EU index", "US index".</summary>
     public static string Scale(AirQualityScale scale) => (scale == AirQualityScale.Us ? AirFactsStr.AirFacts_Say_IndexUs : AirFactsStr.AirFacts_Say_IndexEu).Text();
 
     // ---- days and hours --------------------------------------------------------------------------------
 
-    /// <summary>An hour of the forecast in a sentence: "7 PM", "19:00"; its time where the clock is not on the hour.</summary>
+    /// <summary>An hour of the forecast in a sentence, as the weather says it: "7 PM", "19:00", "noon", "midnight"; its time where the clock is not on the hour.</summary>
     public static string Time(Locale locale, DateTimeOffset at)
-        => at.Minute == 0 ? LocaleFormat.HourSaid(locale, at.Hour) : LocaleFormat.Time(locale, TimeOnly.FromDateTime(at.DateTime));
+        => at.Minute != 0 ? LocaleFormat.Time(locale, TimeOnly.FromDateTime(at.DateTime))
+            : at.Hour switch
+            {
+                0 => AirFactsStr.AirFacts_Say_Midnight.Text(locale),
+                12 => AirFactsStr.AirFacts_Say_Noon.Text(locale),
+                _ => LocaleFormat.HourSaid(locale, at.Hour),
+            };
+
+    /// <summary>The widest <see cref="Time"/>s on the hour: the widest number, the widest word.</summary>
+    public static IReadOnlyList<string> WidestHours
+        => [HeldTime.HourSaid(Strings.Current), HeldTime.Widest([AirFactsStr.AirFacts_Say_Midnight.Text(), AirFactsStr.AirFacts_Say_Noon.Text()])];
 
     /// <summary>A coming day by name, as a row's: "Tomorrow", "Friday".</summary>
     public static string Day(DateOnly day, DateOnly today) => day.DayNumber - today.DayNumber == 1 ? Str.Common_Tomorrow.Text() : Weekday(day, NameWidth.Wide);

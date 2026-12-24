@@ -43,7 +43,10 @@ public sealed class AirMetricTests
     public void S14685_the_index_and_the_pollutants_have_the_days_ahead()
     {
         Assert.Equal([AirFactKind.Pm25, AirFactKind.Pm10, AirFactKind.Ozone, AirFactKind.Index], AirFactRules.All.Where(AirFactRules.HasHours));
-        Assert.All(AirFactRules.All, fact => Assert.Equal(AirFactRules.HasHours(fact), AirKinds.Of(fact.ToString()).Hours is not null));
+        Assert.All(AirFactRules.All.Where(fact => fact != AirFactKind.Uv), fact => Assert.Equal(AirFactRules.HasHours(fact) ? MetricHours.Air : null, AirKinds.Of(fact.ToString()).Hours));
+
+        // [S-22407] The UV's hours are the weather's.
+        Assert.Same(MetricHours.Weather, AirKinds.Of("Uv").Hours);
         Assert.Equal(7.7, AirFactRules.Hourly(AirFactKind.Pm25, new AirHour(DateTimeOffset.UnixEpoch) { Pm25 = 7.7 }));
     }
 
@@ -53,7 +56,7 @@ public sealed class AirMetricTests
         var pm = new AirPm25Config { Latitude = 47.37, Longitude = 8.54 };
         Assert.Equal(new AirInterest(47.37, 8.54, OnlineCadence.Air(UpdateCadence.Current)), AirInterests.For(pm));
         Assert.Equal(new AirHoursInterest(47.37, 8.54, TimeSpan.FromHours(1)), pm.HoursInterest(TimeSpan.FromHours(1)));
-        Assert.Null(new AirUvConfig { Latitude = 47.37, Longitude = 8.54 }.HoursInterest(TimeSpan.FromHours(1)));
+        Assert.Null(new AirBirchConfig { Latitude = 47.37, Longitude = 8.54 }.HoursInterest(TimeSpan.FromHours(1)));
         Assert.Null(AirInterests.For(new AirPm25Config()));
         Assert.Null(new AirPm25Config().HoursInterest(TimeSpan.FromHours(1)));
     }
