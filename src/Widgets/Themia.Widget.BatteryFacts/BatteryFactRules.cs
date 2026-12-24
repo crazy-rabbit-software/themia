@@ -562,7 +562,7 @@ internal static class BatteryFactRules
             {
                 Kind = FigureKind.Text,
                 Glyph = Glyphs.Battery,
-                Context = Said(read.Pack?.Chemistry is { } type ? (FactWords)type : null, NewSaid),
+                Context = Said(read.Pack?.Chemistry is { } type ? new FactWords(type) { AsIs = true } : null, NewSaid),
                 Rows = Rows("type", "new", "cycles"),
             };
     }
