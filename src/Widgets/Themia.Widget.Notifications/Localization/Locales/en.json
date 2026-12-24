@@ -5,7 +5,9 @@
     "notifications.part.subtitle",
     "notifications.part.note",
     "notifications.part.end",
-    "notifications.head.count"
+    "notifications.head.count",
+    "notifications.head.new",
+    "notifications.group.more"
   ],
   "panels.notifications.allow": "Allow",
   "panels.notifications.clearAll": "Clear all",
@@ -27,5 +29,7 @@
   "notifications.head.count": {
     "one": "{count} notification",
     "other": "{count} notifications"
-  }
+  },
+  "notifications.head.new": "{count} new",
+  "notifications.group.more": "{count} more"
 }

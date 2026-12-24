@@ -13,6 +13,7 @@ using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Lists;
 using Themia.Sdk.Items;
 using Themia.Widget.Notifications;
 
@@ -43,6 +44,20 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     /// <summary>[S-20436] The head (its title, the search over the notifications) and the list beside it.</summary>
     private readonly HeadFrame _frame = new();
 
+    /// <summary>[S-22066] What a card too small for the list says.</summary>
+    private readonly ListFaceView _small = new();
+
+    /// <summary>[S-22062] The senders Windows has no icon for, as found while this view stands.</summary>
+    private readonly HashSet<string> _iconless = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>[S-22062] The sample's stand-in for an app's icon, which no preview may read; null: the bell.</summary>
+    private Func<string, string?> _glyphOf = static _ => null;
+
+    /// <summary>[S-22067] The apps whose notifications the user opened, by id; the rows of the last read, by id; the list's height.</summary>
+    private readonly HashSet<string> _open = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, NotificationRow> _rows = [];
+    private double _height;
+
     private NotificationsConfig _config = new();
     private IWidgetSurface? _surface;
     private bool _attached;
@@ -54,7 +69,9 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         var kit = new ItemKit(host, Map, NotificationsSpec.Parts, () => _config)
         {
             CanOpen = () => !Inert,
+            Flow = ItemFlow.One,
         };
+        kit.List.Fields = NotificationsSpec.Fields;
         kit.List.Lead = (lead, side) => lead.Key is { Length: > 0 } app ? AppIcon(app, side) : null;
         kit.List.PartTitle = part => NotificationsSpec.PartName(part, Strings.Current);
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
@@ -67,13 +84,18 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         _frame.Head.PickFirst = () => kit.List.Point(0);
         _frame.Titled(static () => NotificationsStr.Panels_Notifications_Label.Text());
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
-        _frame.BodySized = _binding.Size;
+        _frame.BodySized = SizeList;
         _frame.Over(kit.List);
         _frame.Message(_binding.State);
+        _frame.SmallFace(_small, static size => !Themia.Sdk.Bases.Head.HeadForms.IsList(size.Width, size.Height));
+        _binding.Drawn += ShowSmall;
         Children.Add(_frame);
 
+        // [S-22065] The title bar's phrase: how many there are, whatever the search finds.
+        _binding.Drawn += () => _frame.Head.Phrase = ItemFact.Of(NotificationsSpec.Phrase(_source.Count));
+
         // [S-20436] Rolled up, the head says how many there are, whatever the search finds.
-        _binding.Drawn += () => _frame.Head.Overview(NotificationsModule.Glyph, _binding.Last.Items.Count, static n => NotificationsStr.Notifications_Head_Count.Plural(n));
+        _binding.Drawn += () => _frame.Head.Overview(NotificationsModule.Glyph, _source.Count, static n => NotificationsStr.Notifications_Head_Count.Plural(n));
         _binding.Status.Place(this);
     }
 
@@ -83,12 +105,42 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
+    /// <summary>[S-22066] The small card's words from the notifications in the list's order; before Windows answers, or where it does not let them be read, the glyph alone.</summary>
+    private void ShowSmall()
+    {
+        var snapshot = _source.Snapshot;
+        if (snapshot.Access != NotificationAccess.Allowed)
+        {
+            _small.Show(new Themia.Sdk.Lists.ListFace { Glyph = NotificationsModule.Glyph });
+            return;
+        }
+
+        var now = _binding.Clock();
+        IReadOnlyList<Item> items = [.. NotificationsSpec.Ordered(snapshot.Items, _config.ByApp).Select(n => NotificationsSpec.Item(n, _config, now, Strings.Current, _iconless.Contains(n.AppId)))];
+        var app = items.Count > 0 ? items[0].Lead?.Key : null;
+        _small.Show(NotificationsSpec.Face(items, _config, Strings.Current), app is null ? null : side => AppIcon(app, side), app);
+    }
+
     /// <summary>[S-16640] While they stand apart, every notification's box (beside the head).</summary>
     public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_binding.Arranged!.List.Grounds);
 
     /// <summary>[S-16970] A notification as its item, at the draw's moment.</summary>
     private Item Map(KitItem item, DateTimeOffset now)
-        => _source.Of(item.Id) is { } notification ? NotificationsSpec.Item(notification, now, Strings.Current, _config.StandsIcons()) : new Item(item.Id, item.Title);
+        => _rows.GetValueOrDefault(item.Id) switch
+        {
+            { Notification: { } notification } row => NotificationsSpec.Item(notification, _config, now, Strings.Current, _iconless.Contains(notification.AppId), row.Heading),
+            { Opens: { } app } row => NotificationsSpec.Opener(row, _iconless.Contains(app)),
+            _ => new Item(item.Id, item.Title),
+        };
+
+    /// <summary>[S-22067] The list's rows, kept for their items.</summary>
+    private IReadOnlyList<KitItem> Rows(IReadOnlyList<NotificationItem> items, Locale locale)
+    {
+        var height = ((IItemList)_config).Arrangement == ItemStyle.Table ? double.PositiveInfinity : _height;
+        var rows = NotificationsSpec.Rows(items, _config.ByApp, _open, height, _binding.Query, locale);
+        _rows = rows.ToDictionary(r => r.Kit.Id);
+        return [.. rows.Select(r => r.Kit)];
+    }
 
     /// <summary>[S-4402] [S-12481] The head's own, and Clear all while Windows allows reading and there is something to clear.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
@@ -104,7 +156,6 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _config = config as NotificationsConfig ?? new NotificationsConfig();
-        _binding.Arranged!.List.Cells = _config.Cells();
         _attached = true;
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
@@ -129,7 +180,6 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as NotificationsConfig ?? new NotificationsConfig();
-        _binding.Arranged!.List.Cells = _config.Cells();
         _frame.Show(_config.Head);
         if (_attached)
         {
@@ -137,7 +187,14 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         }
     }
 
-    public void ApplySize(WidgetArea area) => _binding.Size(_frame.Size(area));
+    public void ApplySize(WidgetArea area) => SizeList(_frame.Size(area));
+
+    /// <summary>The list's box: by app, its height says whether each app stands with its notifications ([S-22067]).</summary>
+    private void SizeList(WidgetArea area)
+    {
+        _height = area.Height;
+        _binding.Size(area);
+    }
 
     private void OnLanguage(Locale locale) => _frame.Relabel();
 
@@ -170,6 +227,16 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     {
         if (Inert)
         {
+            return;
+        }
+
+        if (action.Id == NotificationsSpec.ShowId)
+        {
+            if (_rows.GetValueOrDefault(item.Id)?.Opens is { } app && _open.Add(app))
+            {
+                _source.Redraw();
+            }
+
             return;
         }
 
@@ -241,32 +308,50 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         }
     }
 
-    /// <summary>[S-4405] The sender's icon at the lead's side: the bell until one comes, and where none does ([S-20545] in an icon cell at the cell's glyph size).</summary>
+    /// <summary>[S-4405] The sender's icon at the lead's side: the bell until one comes, and where none does.</summary>
     private Grid AppIcon(string appId, double side)
     {
         var host = new Grid { Width = side, Height = side, VerticalAlignment = VerticalAlignment.Center };
-        var fallback = Family.Glyph(NotificationsModule.Glyph, _config.Cells().Icon?.IconSide ?? Math.Min(side, FamilyShape.IconLarge));
+        var fallback = Family.Glyph(_glyphOf(appId) ?? NotificationsModule.Glyph, Math.Min(side, FamilyShape.Icon));
+        if (side > FamilyShape.Icon)
+        {
+            // [S-21591] A picture that does not exist: the glyph at its own size in a disc of the picture's.
+            (host.Background, host.CornerRadius) = (Family.Brush(ColourRole.Subtle), Family.Round(side, side));
+        }
+
         host.Children.Add(fallback);
 
         if (_source.Live && NotificationRules.AppTarget(appId) is { } target)
         {
-            _ = LoadIconAsync(host, fallback, target, side);
+            _ = LoadIconAsync(host, fallback, appId, target, side);
         }
 
         return host;
     }
 
-    private async Task LoadIconAsync(Grid host, FontIcon fallback, string target, double side)
+    private async Task LoadIconAsync(Grid host, FontIcon fallback, string appId, string target, double side)
     {
         try
         {
             var image = await AppIconSource.GetAsync(target, (int)Math.Ceiling(side * Math.Max(2, XamlRoot?.RasterizationScale ?? 2)), AppIconSource.ThemeOf(this)).ConfigureAwait(true);
-            if (image is null || !_attached)
+            if (!_attached)
             {
                 return;
             }
 
+            if (image is null)
+            {
+                // [S-22062] Its app has no picture: said to the list, whose column of pictures goes where no app has one.
+                if (_iconless.Add(appId))
+                {
+                    _source.Redraw();
+                }
+
+                return;
+            }
+
             host.Children.Remove(fallback);
+            (host.Background, host.CornerRadius) = (null, default);
             host.Children.Add(new Image { Source = image, Width = side, Height = side, Stretch = Stretch.Uniform });
         }
         catch (Exception ex)
@@ -325,7 +410,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
             {
                 // Not answered yet: the loading row, never a wrong "nothing" (§11).
                 NotificationAccess.Pending => new KitRead([], []),
-                NotificationAccess.Allowed => new KitRead(NotificationsSpec.Items(snapshot.Items, owner._config.ByApp), [new KitOutcome(null, FetchStatus.Ok)]),
+                NotificationAccess.Allowed => new KitRead(owner.Rows(snapshot.Items, locale), [new KitOutcome(null, FetchStatus.Ok)]),
                 NotificationAccess.Denied => new KitRead([], [], Stated: new KitStated(NotificationsStr.Panels_Notifications_Denied.Text(locale))
                 {
                     Fix = new KitFix(NotificationsStr.Panels_Notifications_OpenSettings.Text(locale), owner.OpenAccessPage),
@@ -337,6 +422,9 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
                 _ => new KitRead([], [], Stated: new KitStated(NotificationsStr.Panels_Notifications_Unsupported.Text(locale), Problem: false)),
             };
         }
+
+        /// <summary>How many there are, whatever a search or an app's fold leaves out.</summary>
+        public int Count => Snapshot is { Access: NotificationAccess.Allowed } all ? all.Items.Count : 0;
 
         public NotificationItem? Of(string id) => Snapshot.Items.FirstOrDefault(n => NotificationsSpec.Id(n) == id);
 
@@ -372,6 +460,9 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
 
             Hold(_preview with { Items = [] });
         }
+
+        /// <summary>The same notifications, drawn again.</summary>
+        public void Redraw() => Changed?.Invoke();
 
         /// <summary>[S-11850] A sample's or a render's notifications.</summary>
         public void Hold(NotificationSnapshot snapshot)

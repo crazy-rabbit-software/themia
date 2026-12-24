@@ -16,6 +16,7 @@ internal sealed partial class NotificationsView : IWidgetPreviewState
     {
         if (_source.Pending)
         {
+            _glyphOf = SampleGlyph;
             _source.Hold(new NotificationSnapshot(NotificationAccess.Allowed, Sample(5)));
         }
     }
