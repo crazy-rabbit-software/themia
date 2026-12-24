@@ -168,7 +168,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
             DropCourse();
 
             // [S-16657] WR-46: nothing to show ("Nothing plugged in", "No network drive", "No drive to show"): the message base.
-            _list.ShowState(new ItemListState(StatusKind.Empty, Kind.Glyph, Kind.Nothing(locale)));
+            _list.ShowState(Kind.Nothing(locale));
         }
     }
 

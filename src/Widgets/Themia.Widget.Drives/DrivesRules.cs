@@ -5,6 +5,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Drives;
 
@@ -23,7 +24,7 @@ public sealed record DriveListKind(
     string Glyph,
     IReadOnlyList<string> Keywords,
     int Rank,
-    Func<Locale, string> Nothing,
+    Func<Locale, ItemListState> Nothing,
     IReadOnlyList<MergeFrom> Merges);
 
 /// <summary>[S-16650] [S-17423] What a drive list shows: the PC's drives, the USB sticks, the network drives.</summary>
@@ -32,18 +33,21 @@ public static class DriveListKinds
     public static DriveListKind Drives { get; } = new(
         DrivesShows.Local, "drives", [DriveGroup.Local], DrivesStr.Drives_List_Label.Local(), DrivesStr.Drives_List_Desc.Local(), Glyphs.Disk,
         ["drives", "disks", "storage", "free space", "ssd", "hdd", "disc"], 1,
-        locale => DrivesStr.Drives_List_None.Text(locale), []);
+        locale => Empty(Glyphs.Disk, DrivesStr.Drives_List_None.Text(locale), DrivesStr.Drives_List_Short.Text(locale)), []);
 
     /// <summary>[S-16656] [S-17424] A placed Removable drives widget becomes this list in place (owner, 2026-11-23).</summary>
     public static DriveListKind UsbSticks { get; } = new(
         DrivesShows.UsbSticks, "usbSticks", [DriveGroup.External], DrivesStr.Drives_Sticks_Label.Local(), DrivesStr.Drives_Sticks_Desc.Local(), Glyphs.Usb,
         ["usb", "usb sticks", "flash drive", "sd card", "memory card", "external disk", "eject", "safely remove"], 3,
-        locale => DrivesStr.Drives_Nothing.Text(locale), [new MergeFrom("removableDrives") { Fold = MergeFold.Alone, Sets = ("shows", "usbSticks") }]);
+        locale => Empty(Glyphs.Usb, DrivesStr.Drives_Nothing.Text(locale), Strings.Get(locale, Str.Message_Nothing)), [new MergeFrom("removableDrives") { Fold = MergeFold.Alone, Sets = ("shows", "usbSticks") }]);
 
     public static DriveListKind NetworkDrives { get; } = new(
         DrivesShows.NetworkDrives, "networkDrives", [DriveGroup.Network], DrivesStr.Drives_Shares_Label.Local(), DrivesStr.Drives_Shares_Desc.Local(), Glyphs.NetworkDrive,
         ["network drives", "mapped drives", "nas", "shares", "server"], 5,
-        locale => DrivesStr.Drives_Shares_None.Text(locale), []);
+        locale => Empty(Glyphs.NetworkDrive, DrivesStr.Drives_Shares_None.Text(locale), DrivesStr.Drives_List_Short.Text(locale)), []);
+
+    /// <summary>[S-16657] WR-46: nothing to show, the message base's quiet state; <paramref name="less"/> in a card too small for the sentence ([S-22523]).</summary>
+    private static ItemListState Empty(string glyph, string sentence, string less) => new(StatusKind.Empty, glyph, sentence) { Shorter = [less] };
 
     /// <summary>Every choice, in the add page's order.</summary>
     public static IReadOnlyList<DriveListKind> All { get; } = [Drives, UsbSticks, NetworkDrives];

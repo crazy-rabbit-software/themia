@@ -70,6 +70,17 @@ public sealed class DriveFaceTests
     }
 
     [Fact]
+    public void S16657_a_list_without_a_drive_says_so_in_a_small_card_too()
+    {
+        foreach (var kind in new[] { DriveListKinds.Drives, DriveListKinds.UsbSticks, DriveListKinds.NetworkDrives })
+        {
+            var state = kind.Nothing(Locale.En);
+            Assert.Equal((StatusKind.Empty, kind.Glyph, 2), (state.Kind, state.Glyph, state.Wordings.Count));
+            ListWalk.Message(state);
+        }
+    }
+
+    [Fact]
     public void S22160_a_list_with_its_graph_stays_one_column_so_a_wider_card_never_loses_it()
     {
         static int Columns(bool graph, ItemStyle style) => DriveRows.Shape([], style, graph) is var shape ? ItemLayout.Columns(800, shape.Flow, shape.ColumnLeast) : 0;
