@@ -135,7 +135,7 @@ public sealed class ScreenTimeArrangementTests
 
     /// <summary>What a face says, how often and in which letters, and the parts it draws.</summary>
     private static string Form(ScreenTimeFace face)
-        => string.Join(", ", face.Texts.GroupBy(t => (t.Says, t.Step.FontSize)).Select(g => $"{g.Count()} {g.Key.Says} {g.Key.FontSize}")
+        => string.Join(", ", face.Texts.GroupBy(t => (t.Says, Size: FaceChecks.Size(t))).Select(g => $"{g.Count()} {g.Key.Says} {g.Key.Size}")
             .Concat(face.Fills.GroupBy(f => f.Says).Select(g => $"{g.Count()} bars {g.Key}"))
             .Concat(face.Charts.Select(c => $"chart {c.Width}x{c.Height}")).Append($"{face.Icons.Count} icons").Order(StringComparer.Ordinal));
 
@@ -312,7 +312,7 @@ public sealed class ScreenTimeArrangementTests
     public void S21144_the_smallest_cards_say_the_time(int width, int height, string words)
         => Assert.Equal(words, Card(Shown(), width, height).Face.Texts.Single(t => t.Says == FaceSay.Figure).Words);
 
-    /// <summary>Never "1..." for 109 hours: the smallest card with its letters enlarged draws them at their own size before it cuts one.</summary>
+    /// <summary>Never "1..." for 109 hours: the smallest card with its letters enlarged draws them at their own size, or at 9, before one is cut or touches the rim.</summary>
     [Theory]
     [InlineData(1, 109, "109")]
     [InlineData(1.05, 109, "109")]
@@ -326,8 +326,8 @@ public sealed class ScreenTimeArrangementTests
         var caption = FamilyType.StepsAt(scale).First(s => !s.SemiBold && Math.Abs(s.FontSize - (12 * scale)) < 0.01);
         var (said, step) = ScreenTimeArrangement.Smallest(ScreenTimeShown.Forms((hours * 3600) + 60), 20, caption, scale, (w, s) => FaceChecks.Measure(w, s));
         Assert.Equal(words, said);
-        Assert.True(FaceChecks.Measure(words, step) <= 20.5, $"{words} at {step.FontSize}");
-        Assert.True(step.FontSize >= 11.99, $"{step.FontSize}");
+        Assert.True(Math.Ceiling(FaceChecks.Measure(words, step)) <= 17, $"{words} at {step.FontSize}");
+        Assert.True(hours == 109 ? step.FontSize == 9 : step.FontSize >= 11.99, $"{step.FontSize}");
     }
 
     /// <summary>A widget scale leaves the least card a narrower body, 19 at 105 % and 16 at 125 %, and "109" stood there as "1...": the figure is whole or the glyph is there.</summary>
@@ -359,14 +359,14 @@ public sealed class ScreenTimeArrangementTests
 
                 var said = Assert.Single(face.Texts);
                 Assert.Contains(said.Words, shown.Figures);
-                Assert.True(Math.Ceiling(FaceChecks.Measure(said.Words, said.Step)) <= said.Box.Width && said.Box.X >= 0 && said.Box.X + said.Box.Width <= w, $"{what}: {said.Words} at {said.Step.FontSize}");
+                Assert.True(Math.Ceiling(FaceChecks.Measure(said.Words, said.Step)) <= w - 3 && said.Box.X >= 0 && said.Box.X + said.Box.Width <= w, $"{what}: {said.Words} at {said.Step.FontSize}");
                 Assert.True(said.Step.FontSize is 9 or >= 12, $"{what}: {said.Step.FontSize}");
             }
         }
 
-        // 109 hours: at 100 % in the letters of every card, at 125 % in the least there are, at 200 % the glyph; at 105 % it is a hair either way.
+        // 109 hours with 1.5 free at each side: 20 wide at 9, in the body of 16 or 10 the glyph; 30 wide in the letters of every card.
         var month = ScreenTimeArrangement.Arrange(ScreenTimeShown.Of(new EvenDays(218 * 60), ScreenTimePeriod.Month, null, null), w, h, false, false, FaceChecks.Measure);
-        double[] sizes = (width, scale) switch { (20, 1.05) => [9, 12], (20, 1.25) => [9], (20, 2) => [0], _ => [12] };
+        double[] sizes = (width, scale) switch { (20, 1 or 1.05) => [9], (20, _) => [0], _ => [12] };
         Assert.Contains(month.Texts.Select(t => t.Step.FontSize).SingleOrDefault(), sizes);
     }
 
@@ -650,7 +650,7 @@ public sealed class ScreenTimeLanguageTests
                 Sizes(ScreenTimeArrangement.Arrange(some, width, height, false, false, FaceChecks.Measure)),
                 Sizes(ScreenTimeArrangement.Arrange(most, width, height, false, false, FaceChecks.Measure))));
 
-            static string Sizes(ScreenTimeFace face) => string.Join(", ", face.Texts.Where(t => t.Says != FaceSay.Label).Select(t => $"{t.Says} {t.Step.FontSize}"));
+            static string Sizes(ScreenTimeFace face) => string.Join(", ", face.Texts.Where(t => t.Says != FaceSay.Label).Select(t => $"{t.Says} {FaceChecks.Size(t)}"));
         });
 
     /// <summary>The line of a window's level is open where a day's time stands, the outer days' long ones too, which are moved inside the chart.</summary>

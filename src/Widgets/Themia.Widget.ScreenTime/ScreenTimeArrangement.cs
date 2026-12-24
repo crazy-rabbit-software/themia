@@ -105,6 +105,9 @@ public static class ScreenTimeArrangement
         return draw.Done();
     }
 
+    /// <summary>[S-21144] What a figure keeps free at both sides together, 1.5 at each: nearer, it touches the card's rim.</summary>
+    private const double Clear = 3;
+
     /// <summary>
     /// [S-21144] The time in the least cards, where no form has the room of its widest: the first of <paramref name="forms"/> that fits whole now, its
     /// unit before a bare number, then nearer the edges, then in plain letters, then in the family's least (9), and none where a number would be cut
@@ -118,7 +121,7 @@ public static class ScreenTimeArrangement
         var least = new TypeStep(ScaleFloor.Text, 12, false);
 
         // Whole DIP, as the drawing rounds them.
-        var fits = new (TypeStep Step, double Room)[] { (strong, width - FamilySpace.S1), (strong, width), (caption, width), (own, width), (least, width) }
+        var fits = new (TypeStep Step, double Room)[] { (strong, width - FamilySpace.S1), (strong, width - Clear), (caption, width - Clear), (own, width - Clear), (least, width - Clear) }
             .SelectMany(t => forms.Where(f => Math.Ceiling(wide(f, t.Step)) <= t.Room).Select(f => (Words: f, t.Step)))
             .ToList();
         if (fits.Count == 0)

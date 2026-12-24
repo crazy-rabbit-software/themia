@@ -39,6 +39,10 @@ internal static class FaceChecks
         Assert.True(wrong.Count == 0, $"{wrong.Count} cards: {string.Join(" | ", wrong.Take(12))}");
     }
 
+    /// <summary>A text's size for comparing the forms of two times: under 24 wide a figure of three digits stands at 9 where a shorter one has 12, as it is its words that fit there.</summary>
+    public static double Size(FaceText text) => text.Says == FaceSay.Figure && text.Step.FontSize == 9 ? 12 : text.Step.FontSize;
+
+    /// <summary>Every part inside the card and none over another; 9 is the size of the least card's figure alone.</summary>
     public static void Whole(ScreenTimeFace face, double width, double height, string at, params double[] icons)
     {
         ArgumentNullException.ThrowIfNull(face);
@@ -46,7 +50,7 @@ internal static class FaceChecks
         foreach (var text in face.Texts)
         {
             var what = $"{at}: \"{text.Words}\" at {text.Box}";
-            if (!steps.Contains((text.Step.FontSize, text.Step.LineHeight)))
+            if (!steps.Contains((text.Step.FontSize, text.Step.LineHeight)) && !(width < 24 && text.Says == FaceSay.Figure && text.Step.FontSize == 9))
             {
                 Assert.Fail($"{what} is on no step");
             }
