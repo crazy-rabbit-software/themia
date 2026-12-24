@@ -18,7 +18,14 @@ namespace Themia.Widget.RecycleBin;
 /// <param name="Cause">What the size comes from ("Lisbon offsite is half of it"), else the oldest; empty where the items are not known.</param>
 /// <param name="Oldest">"Oldest from Nov 12"; empty where the items are not known.</param>
 /// <param name="Rows">How many items there are to list.</param>
-public sealed record BinWords(string Name, string Short, string Value, string Unit = "", string Count = "", string Least = "", string LeastUnit = "", string Cause = "", string Oldest = "", int Rows = 0, bool Quiet = false);
+public sealed record BinWords(string Name, string Short, string Value, string Unit = "", string Count = "", string Least = "", string LeastUnit = "", string Cause = "", string Oldest = "", int Rows = 0, bool Quiet = false)
+{
+    /// <summary>The widest these become as the bin fills: a form is chosen by it, so none changes with the figure.</summary>
+    public BinWidest Widest { get; init; } = new([], [], string.Empty);
+}
+
+/// <summary>[S-21694] The widest figures with their units, whole and for the least boxes, and the widest count; empty for a word in the size's place.</summary>
+public sealed record BinWidest(IReadOnlyList<ReadoutText> Sizes, IReadOnlyList<ReadoutText> Leasts, string Count);
 
 /// <summary>
 /// [S-21692] [S-21693] The Recycle Bin's facts, pure: how much and how many, what makes it so large, which items are the largest and
@@ -26,6 +33,9 @@ public sealed record BinWords(string Name, string Short, string Value, string Un
 /// </summary>
 public static class BinFacts
 {
+    /// <summary>A megabyte, the widest unit's.</summary>
+    private const double Mega = 1024 * 1024;
+
     /// <summary>The shares of the whole from which one item is "most", "half" and "a third" of it.</summary>
     public const double Most = 0.6, Half = 0.45, Third = 1.0 / 3;
 
@@ -57,11 +67,27 @@ public static class BinFacts
             least.Unit,
             Cause(locale, known, bin.Bytes) ?? oldest,
             oldest,
-            known.Count);
+            known.Count)
+        {
+            Widest = Widest(locale),
+        };
     }
 
-    /// <summary>The size in at most two digits: three ("640 MB") are said in the next unit ("0.6 GB").</summary>
-    private static (string Value, string Unit) Least(Locale locale, long bytes)
+    /// <summary>The widest of each unit: 1023 of it whole; two digits, and one with a decimal, in the least boxes.</summary>
+    private static BinWidest Widest(Locale locale)
+    {
+        long[] units = [1024, 1024 * 1024, 1024L * 1024 * 1024];
+        return new BinWidest(
+            [.. units.Select(u => ReadoutRules.Split(Formatting.Bytes(locale, 1023 * u)))],
+            [.. units.SelectMany(u => new[] { 99 * u, (long)(9.9 * u) }).Select(b => Least(locale, b))],
+            RecycleBinStr.RecycleBin_Items.Plural(locale, 9999));
+    }
+
+    /// <summary>
+    /// The size in at most two digits: three ("640 MB") are said in the next unit ("0.6 GB"), and the widest unit has whole ones ("5 MB"), so
+    /// the unit stands beside the figure in 40 wide.
+    /// </summary>
+    private static ReadoutText Least(Locale locale, long bytes)
     {
         var unit = 1024d;
         while (bytes >= unit * 1024)
@@ -74,11 +100,11 @@ public static class BinFacts
         if (bytes >= own * 99.5)
         {
             var next = own * 1024;
-            return (LocaleFormat.Number(locale, Math.Max(0.1, Math.Round(bytes / next, 1, MidpointRounding.AwayFromZero)), 1), ReadoutRules.Split(Formatting.Bytes(locale, next)).Unit);
+            return new ReadoutText(LocaleFormat.Number(locale, Math.Max(0.1, Math.Round(bytes / next, 1, MidpointRounding.AwayFromZero)), 1), ReadoutRules.Split(Formatting.Bytes(locale, next)).Unit);
         }
 
         var size = ReadoutRules.Split(Formatting.Bytes(locale, bytes));
-        return (size.Value, size.Unit);
+        return own == Mega ? size with { Value = LocaleFormat.Integer(locale, (long)Math.Round(bytes / Mega)) } : size;
     }
 
     /// <summary>"Lisbon offsite is half of it", for the largest item from a third of the whole up; null where none is, or where the bin holds one item.</summary>

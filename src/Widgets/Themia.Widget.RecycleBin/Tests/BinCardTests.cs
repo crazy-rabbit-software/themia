@@ -50,13 +50,34 @@ public sealed class BinCardTests
         Assert.Equal([BinPart.Figure], Parts(40, 20));
 
         var strip = Lay(80, 20, Full);
-        Assert.Equal([BinPart.Name, BinPart.Figure], strip.Select(p => p.Part));
-        Assert.Equal("Bin", strip[0].Text);
+        Assert.Equal([BinPart.Mark, BinPart.Figure], strip.Select(p => p.Part));
+        Assert.Equal("Bin", Lay(100, 20, Full)[0].Text);
         Assert.Equal((5d, 75d), (strip[0].Box.X, strip[1].Box.X + strip[1].Box.Width));
 
         Assert.Equal([BinPart.Name, BinPart.Figure], Parts(60, 60));
         Assert.Equal((12d, 28d), (Part(60, 60, BinPart.Name).Box.Y, Part(60, 60, BinPart.Figure).Box.Y));
         Assert.Equal(12, Part(60, 300, BinPart.Name).Box.Y);
+    }
+
+    [Fact]
+    public void S21694_no_form_changes_with_the_figure()
+    {
+        var other = new List<string>();
+        BinWords[] bins = [.. new[] { 1_288_490_189, 640L << 20, 1023L << 20, 5 << 20, 700, 99L << 30 }
+            .Select(b => BinFacts.Words(Locale.En, new RecycleBinState(b % 9999, b), [], Themia.Sdk.Samples.SampleDay.Now))];
+        for (var width = 20; width <= 800; width += 5)
+        {
+            for (var height = 20; height <= 300; height += 5)
+            {
+                var forms = bins.Select(b => string.Join(", ", Lay(width, height, b).Select(p => $"{p.Part} {p.Step.FontSize} {p.Step.SemiBold}"))).Distinct().ToList();
+                if (forms.Count > 1)
+                {
+                    other.Add($"{width} x {height}: {string.Join(" | ", forms)}");
+                }
+            }
+        }
+
+        Assert.True(other.Count == 0, $"{other.Count}: {string.Join("; ", other.Take(12))}");
     }
 
     [Fact]
@@ -84,8 +105,8 @@ public sealed class BinCardTests
     public void S21694_a_tile_stands_on_the_inset_name_size_count()
     {
         Assert.Equal([BinPart.Name, BinPart.Figure, BinPart.Count], Parts(110, 100));
-        Assert.Equal((12d, 28d, 68d), (Part(110, 100, BinPart.Name).Box.Y, Part(110, 100, BinPart.Figure).Box.Y, Part(110, 100, BinPart.Count).Box.Y));
-        Assert.Equal(FamilyType.Big28, Part(110, 100, BinPart.Figure).Step);
+        Assert.Equal((12d, 28d, 60d), (Part(110, 100, BinPart.Name).Box.Y, Part(110, 100, BinPart.Figure).Box.Y, Part(110, 100, BinPart.Count).Box.Y));
+        Assert.Equal((FamilyType.Title, FamilyType.Big28), (Part(110, 100, BinPart.Figure).Step, Part(130, 100, BinPart.Figure).Step));
     }
 
     [Fact]
@@ -192,7 +213,7 @@ public sealed class BinCardTests
                         var at = $"{part} in {width} x {height}, bare {bare}: {box}";
                         Assert.True(box.X == Math.Floor(box.X) && box.Y == Math.Floor(box.Y) && box.Width == Math.Floor(box.Width) && box.Height == Math.Floor(box.Height), at);
                         Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width && box.Y + box.Height <= room, at);
-                        if (part is not (BinPart.Largest or BinPart.Last))
+                        if (part is not (BinPart.Largest or BinPart.Last or BinPart.Mark))
                         {
                             Assert.True(steps.Contains(step.FontSize), at);
                         }
@@ -253,6 +274,7 @@ public sealed class BinCardTests
         {
             // The title bar says the name.
             BinPart.Name => barred || card.Any(p => p.Part == BinPart.Name && p.Text.Length >= place.Text.Length),
+            BinPart.Mark => barred || Has(BinPart.Mark, 0) || Has(BinPart.Name, 0),
             BinPart.Number => Has(BinPart.Number, 0) || Has(BinPart.Figure, 0),
             BinPart.Unit => Has(BinPart.Unit, 0) || Has(BinPart.Figure, 0),
             _ => Has(place.Part, place.Step.FontSize),
