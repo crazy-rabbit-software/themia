@@ -422,7 +422,7 @@ public static class WeatherFactCards
             ShortFigures = [FactFigure.Of(level.Word!) with { Held = [.. FactLevels.UvWords(locale).Select(w => FactFigure.Of(w))] }],
             Dot = FactFigure.Of(Number(now)),
             Level = new FactLevel(null, level.Colour),
-            SmallPicture = new FactSteps(FactLevels.UvWords(locale), (int)FactLevels.UvStep(now)),
+            SmallPicture = FactSegments.Uv(locale, now),
             Rows = DaysAfter(sky, sky.Day, DayUv),
         };
         if (sky.Day > 0)
