@@ -191,6 +191,9 @@ public static class ItemRows
     /// <summary>[S-21618] The most of the row a name takes before a slider: a kind that has a shorter wording for a name measures it against this.</summary>
     public const double NameShare = 0.4;
 
+    /// <summary>How wide a text in Caption is of what it is in Body at most: its letters are drawn a little wider than their size.</summary>
+    private const double CaptionShare = 0.9;
+
     /// <summary>The room over and under a bar between two lines.</summary>
     private const double BarBand = 6;
 
@@ -448,10 +451,13 @@ public static class ItemRows
         }
 
         // [S-21618] One line with a slider: the name, what it is doing in a column of its own, the slider to the right; every row's at one place.
-        // Under 260 the name over a bar that says the level, for the slider would have no travel worth it.
+        // Under 260 the name over a bar that says the level, for the slider would have no travel worth it. A slider comes, up to 380, only where its column holds
+        // the list's widest name as whole as the line over the bar did: there in Caption, in Body once that holds it.
         void Slides(double y)
         {
-            if (width < SliderFrom)
+            var widest = Math.Max(names, measure.Of(name, nameStep));
+            var share = Whole(width * NameShare);
+            if (width < SliderFrom || (width < StateFrom && Math.Ceiling(widest * CaptionShare) > share))
             {
                 var over = Whole((height - caption.LineHeight - FamilySpace.LeastInset - FamilyShape.Track) / 2);
                 pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, over, Math.Max(0, first - start), caption.LineHeight), name, caption with { SemiBold = item.Strong }));
@@ -459,9 +465,10 @@ public static class ItemRows
                 return;
             }
 
-            var column = Whole(Math.Min(Math.Max(names, measure.Of(name, nameStep)), width * NameShare));
+            var small = widest > share;
+            var column = small ? share : Whole(widest);
             var x = start + column + Gap;
-            pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, y, column, body.LineHeight), name, nameStep));
+            pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, small ? y + Drop() : y, column, small ? caption.LineHeight : body.LineHeight), name, small ? caption with { SemiBold = item.Strong } : nameStep));
             if (width >= StateFrom && hold > 0)
             {
                 var state = Math.Max(StateColumn, hold);

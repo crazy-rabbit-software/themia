@@ -17403,7 +17403,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   at the card's top.
 - **[S-21618]** **An item with a slider** (the mixer): on one line (Compact) the name in a column as wide as the longest name shown, at most 40 % of the row, from
   380 the word for its state in a column of its own (48), the slider in the rest, 12 between them, so every row's slider starts and ends at one place; under
-  260 the name in Caption over a bar with the level, no slider. In Regular the state stands at the slider's right end on the name's line. Its button is 22
+  260 the name in Caption over a bar with the level, no slider; up to 380 the slider waits until 40 % of the row holds the longest name shown in Caption, and the names
+  are Body where it holds that: a name whole over its bar is not cut for a slider. In Regular the state stands at the slider's right end on the name's line. Its button is 22
   square. A slider's colour is a role (`ItemSlider.Role`): a muted app's is quiet.
 - **[S-21612]** **A context before the end** (`ItemLines.Before`: "Contoso Chat · 3m"): on line 1, whole or not at all, by the width alone
   and in every row of a list or in none: from where a name of 32 letters stands whole beside the list's widest context and end (`ItemRows.NameWhole`, 224), so a longer
