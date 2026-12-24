@@ -279,9 +279,10 @@ public sealed class ShowcaseViewsTests
         Assert.Single(views, v => v.Id == ShowcaseViews.ViewId(plain));
 
         // Every kind and style its first view; a style whose large check takes a second work area its next ([S-1812]: the
-        // month's Events style, 1820 × 1080 large).
+        // month's Events style, 1820 × 1080 large, and the week's Hours style, 770 × 430 natural and 1540 × 860 large:
+        // under 770 wide its seven hour columns become the tracks, so it cannot be narrower).
         Assert.All(catalog, k => Assert.Single(views, v => v.Id == ShowcaseViews.ViewId(k.Kind, style: k.Style?.Name)));
-        Assert.True(views.Count - catalog.Count <= 1, $"{views.Count - catalog.Count} overflow views");
+        Assert.True(views.Count - catalog.Count <= 2, $"{views.Count - catalog.Count} overflow views");
         var ids = views.SelectMany(v => v.Widgets).Select(w => w.Id).Concat(views.Select(v => v.Id)).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
     }
