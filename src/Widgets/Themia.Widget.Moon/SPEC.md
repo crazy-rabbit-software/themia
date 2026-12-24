@@ -1,43 +1,47 @@
 # Moon (SKY-SPLIT)
 
-The module `moon` ([S-6911]): the moon where the observer is, as a **reading** (how much of it is lit
-and its phase). An atom ([S-11170]..[S-11172]): its rise, set and next full and
-new moon are the `moonTimes` atom, the old card the ready-made group "Moon"; its id stays `moon`. Its
-tags are this file's alone; the root `SPEC.md` holds the pair's shared rules (the astronomy
-[S-160]..[S-169], the shared place [S-3100], [S-3101]; styles [S-6000]).
+The module `moon` ([S-6911]): the moon where the observer is: when it is full, and whether it is up tonight. Its single times are
+the `moonTimes` atom's; its id stays `moon`. Its tags are this file's alone; the root `SPEC.md` holds the weather group's frame
+([S-21180]..) and the pair's shared rules (the astronomy [S-160]..[S-169], a body's track [S-21270], the shared place [S-3100],
+[S-3101]).
 
-Owning files: everything in this folder: `MoonModule.cs` (descriptor, view factory, menu lines,
-JSON context), `MoonConfig.cs`, `MoonLayout.cs` (its item and size), `MoonForms.cs` (what another card holds), `MoonView.cs`, `MoonMenu.cs` (the shared place line, `SkyPlaceRows`), `Preview/` (Debug
-renders), `Localization/Locales/` (its own `MoonStr`). Tests: `Tests/MoonTests.cs`, `Tests/MoonMenuTests.cs`.
+Owning files: everything in this folder: `MoonModule.cs` (descriptor, view factory, menu lines, JSON context), `MoonConfig.cs`,
+`MoonLayout.cs` (its size), `MoonSky.cs` (what is so at a moment), `MoonWords.cs` (what the card says of it), `MoonCard.cs` (which
+words the frame gets), `MoonView.cs` (the disc and the path), `MoonMenu.cs` (the shared place line, `SkyPlaceRows`), `Preview/`
+(Debug renders), `Localization/Locales/` (its own `MoonStr`). Tests: `Tests/MoonWordsTests.cs`, `Tests/MoonTests.cs`,
+`Tests/MoonMenuTests.cs`.
 
-- **[S-3105]** *(Retired by [S-11120]: no rows and no ladder; the rows are the moon times' atom, [S-11125].)*
-- **[S-11120]** **What it shows** in a card of a row's shape (another's is [S-20780]): one item of the item
-  base ([S-16957]; owner, 2026-12-08: "Same anatomy as the device widgets: icon, name + detail line, big value right ...
-  Fixed sizes, no giant icons"; `MoonLayout.Item`, drawn by `ItemFace` as the battery's): its lead the moon drawn at its
-  phase (`SkyMoonDisc`, [S-169]: mirrored for a southern observer, a role lower while below the horizon) at the item's
-  glyph size, the widget's own picture through the lead's key (`MoonLayout.LeadKey`); its name the kind's own ("Moon",
-  `MoonLayout.Title`; the owner's single readings: "the kind's own name as the title over one detail line"); its line the
-  phase's name ("Waxing gibbous") before the next full or new moon, whichever comes first, on its day where the observer is
-  ("Waxing gibbous · Full moon · Dec 24", `MoonLayout.Next`, [S-1491]); at its end how much of it is lit ("23%"), and that share as its bar under the disc
-  (`MoonLayout.BarAt`, the one place to move it). A Header widget over it
-  names it ([S-12481]); in a group it stands against a side a mate joins ([S-12483]). It takes no content
-  alignment ([S-6581]): the item's parts stand where the item base puts them. The card opens
-  nothing, so the item stays at rest under the pointer (WR-92, [S-16939]).
-- **[S-11121]** **Sizes** (`MoonLayout.Sizing`): the item base's one face (`ItemLayout.Face`: one item tall,
-  a taller card leaving room under it (root [S-20191]), a new one 300 wide, its least holding the moon, the line's start and "100%").
-- **[S-20780]** **The moon's forms** (WR-156, WR-157; `MoonForms`, data over `FormGrowth`, root [S-20767]): the moon drawn at its phase is the one thing. The share joins it, then the phase's
-  name, then the next full or new moon, and stay; beside it, under it or on one line after it, whichever draws the moon largest. A card of its new one's shape is the
-  item ([S-11120]), which stands apart from that growth. A next event of the phase's own name (the days before a full moon) stands as its day alone, on the item too
-  (`MoonLayout.Upcoming`). Tests `MoonFormsTests.S20780_`.
-- **[S-6050]** *(Retired 2026-12-09, owner: "moon phase month should be removed" (WR-28): the moon has one look, the disc's item, and no Style choice.)*
-- **[S-15673]** *(Retired by [S-15805]: the month's discs no longer stand on a fixed pitch whose box was its ink; its
-  cells are the card's grid.)*
-- **[S-15805]** *(Retired 2026-12-09, owner: "moon phase month should be removed" (WR-28): the moon has one look, the disc's item, and no Style choice.)*
-- **[S-15810]** *(Retired by [S-11120]: the Disc is an item, which takes no alignment.)*
-- **[S-15811]** *(Retired 2026-12-09, owner: "moon phase month should be removed" (WR-28): the moon has one look, the disc's item, and no Style choice.)*
-- **[S-3108]** Every option is on the properties menu ([S-3719]); there is no settings page: Appearance
-  ([S-3723]), then behind a divider **Location**, the sky's shared search ([S-3101], as the Sun's
-  [S-3107]). It has no Style choice ([S-6050] retired).
-- **[S-6051]** *(Retired 2026-12-09, owner: "moon phase month should be removed" (WR-28): the moon has one look, the disc's item, and no Style choice.)*
+- **[S-21260]** **What it shows** (WR-170..174): the moon drawn at its phase beside the weather group's answer, the phase and the
+  next full or new moon; under it whether the moon is up tonight; at the right end the days to the next full or new moon; then the facts
+  ([S-21264]) and the coming pass at the foot ([S-21263]). All of it is computed on the PC (`MoonSky.Of`, pure), again every minute;
+  nothing is fetched. No month of discs (WR-28): the coming phases are rows. One look, no Style choice. The box alone chooses the
+  form (the frame's, `AnswerPlan`). Tests `MoonTests.S21260_` walk every box from 20 to 800.
+- **[S-21261]** **Its words** (`MoonWords`, pure, every sentence a whole translatable pattern): "Full moon tomorrow", on any other
+  day the phase and the next of the two; under a title bar "Full tomorrow", as the bar names the moon. The smallest forms say
+  "Full" or how much is lit, and no larger one drops it: it leads the line beside or under the phase, unless a
+  row says it (`MoonTests.S21260_`). A form and a wording are chosen by the widest time, weekday, share and count of days
+  (`MoonWords.Widest`, [S-22444]), so the card stands still from one night to the next (`MoonTests.S21261_`). Dates, shares and "in 15 days" are the app's one formatter's (`LocaleFormat`,
+  `Formatting.Percent`). Tests `MoonWordsTests.S21261_`.
+- **[S-21262]** **The days round a full or new moon** are said by day where the observer is: yesterday, today, tomorrow, in two days
+  by its weekday. Outside them the moon is waxing or waning, whatever the eight names still call it ([S-164]). Tests
+  `MoonWordsTests.S21262_`.
+- **[S-21263]** **Tonight, and the path**: up now until its set, up tonight from its rise, or "Not up tonight" with its next rise
+  where the whole pass is by day; where it does not set or does not rise the line says so and there is no path. The path is the
+  pass's real one from its rise at the card's left edge to its set at the right (`SkyTrack.Points`): the accent over its wash where
+  the sky is dark (the sun under the civil 6°), quiet where it is light, a dot at now while the moon is up. Its axis says Rise, from
+  180 wide Midnight, and Set, from 260 wide with its time; "Up all night" stands in a graph of 70 or higher when the moon is up from
+  dusk to dawn. Tests `MoonWordsTests.S21263_`.
+- **[S-21264]** **The facts**: the coming full and new moons the answer does not name, each led by its own small disc, how much is lit
+  now, the hours of dark sky and the set. Beside each other tonight's facts are the first column and the coming phases the second, never
+  mixed. What still grows is never "100%": only the day of the full moon is. Tests `MoonWordsTests.S21264_`.
+- **[S-21265]** **The disc** (`SkyMoonDisc`, root [S-169]) is the only picture and is never larger than the frame's (32): a larger card
+  says more, it does not draw a larger moon. Every box has it but one: from 40 wide a box too small for both has the reading alone,
+  which says what the disc shows. Tests `MoonTests.S21265_`.
+- **[S-21266]** **The title bar** is the lists' own (`IHeaded`, root [S-20160]..), over a card of at least 160 by 130; its settings are
+  the lists' lines.
+- **[S-21267]** **Size**: a new one 300 by 160 with its bar, 300 by 130 without (`MoonLayout.Sizing`); any other box is the card's.
+  Tests `MoonTests.S21267_`.
+- **[S-3108]** Every option is on the properties menu ([S-3719]); there is no settings page: Appearance ([S-3723]) and the title bar's
+  lines, then behind a divider **Location**, the sky's shared search ([S-3101], as the Sun's [S-3107]).
 
-Needs a manual pass: the item at min, natural and max on the live desktop (showcase views, [S-1810]).
+Needs a manual pass: the card while the moon is up on the live desktop (showcase views, [S-1810]).
