@@ -20,14 +20,17 @@ from the card's size, so nothing below is asked of it; what it shows at that siz
 (scripts/size-check.py). So is the one item over or beside a graph: its size is its form's. For every group of items it judges:
 
 - WR-3 edge to edge: the items of a column (a list) run from the card's left edge to its right edge; the items of a
+  list beside its picture or in one of a wide card's halves runs to what stands beside it; the items of a
   row (a strip, a week's days) start on the card's left edge (WR-4: the last one its right edge reaches is cut by it,
   fewer leave the room past the last empty); a grid's rows do both. A reading with its graph beside it ends on the graph.
-- WR-2 touching: along the axis they repeat, each item starts where the one before it ends (no gap, no overlap).
+- WR-2 touching: along the axis they repeat, each item starts where the one before it ends (no gap, no overlap). Neither this nor
+  one size is asked of a day's blocks on its hours (`TIMED`), which are as high as they last.
 - WR-1 / WR-5 nothing above the first item: the first item of a column stands on the card's top edge, or directly
-  under what stands over it in the card (a tool line, a search box: the ink outside the items right over it). A list's
+  under what stands over it in the card (a tool line, a search box: the ink outside the items right over it), at most the
+  family's small gap of 4 under it. A list's
   add row is its foot, not a first item (WR-110, 2026-12-17: "add task should be sticked to the bottom"): one item alone
   under a list's items, on the card's foot; the room over it is the list's.
-- WR-4 / WR-6 one fixed size (owner, 2026-11-20: "the widget items should actually have a fixed size. then when you
+- WR-4 / WR-6 one fixed size, rows, headings and the lines between rows each among themselves (owner, 2026-11-20: "the widget items should actually have a fixed size. then when you
   change the height of a widget the items should not grow or shrink to fit all the way from the top to the bottom, they
   should just keep their size and the last item will be cutoff to some extent then."): the items of a group are alike,
   to a device pixel (a cut item by its whole box, the dump's `fw`/`fh`); a family row (its optimal dumped as `o`: its
@@ -66,6 +69,8 @@ import sizing
 TOL = sizing.TOL
 PX = 1.0 + TOL  # DIP: items on whole pixels at a fractional scale differ by a pixel at most
 SIZES = ['matrix', 'steps', 'range']
+# Kinds whose items are blocks on a day's hours. The dump does not say that an item stands on a time axis, so the kind's name has to.
+TIMED = {'calendarDay'}
 
 
 def near(a, b):
@@ -110,7 +115,9 @@ def judge_column(items, card, ink, found, sliver=0.0, foot=False):
     short = sizing.scaled(w) if len(items) == 1 else TOL
     for i in items:
         end = i['x'] + i['w']
-        if i['x'] > TOL or end < w - short - sliver and not any(near(end, x) for x in beside):
+        starts = i['x'] <= TOL or bounded(items, ink, 'left')
+        ends = end >= w - short - sliver or any(near(end, x) for x in beside) or bounded(items, ink, 'right') or near(i['w'], w / 2)
+        if not starts or not ends:
             found.append(f"WR-3 not edge to edge: {i['t']} spans {i['x']:.1f}..{i['x'] + i['w']:.1f} of {w:.1f}")
             break
     for a, b in zip(items, items[1:]):
@@ -122,17 +129,49 @@ def judge_column(items, card, ink, found, sliver=0.0, foot=False):
     if first['y'] > TOL and not foot:
         over = [k for k in ink if k['y'] + k['h'] <= first['y'] + TOL and k['x'] < first['x'] + first['w'] and k['x'] + k['w'] > first['x']]
         under = max((k['y'] + k['h'] for k in over), default=0.0)
-        if first['y'] - under > TOL:
+        # Under a line of words or a picture the list keeps the family's small gap; over nothing it starts at the top.
+        if first['y'] - under > (sizing.SMALL_INSET + PX if over else TOL):
             found.append(f"WR-1 space of {first['y'] - under:.1f} above the first item")
-    sizes = [full_h(i) for i in items]
-    if max(sizes) - min(sizes) > PX:
-        found.append(f"WR-6 items unlike: {min(sizes):.1f}..{max(sizes):.1f}")
+    # A list's rows are alike, its headings, its column titles and the lines between two rows (free time) each among themselves.
+    for part in dict.fromkeys(i['t'] for i in items):
+        sizes = [full_h(i) for i in items if i['t'] == part]
+        if max(sizes) - min(sizes) > PX:
+            found.append(f"WR-6 items unlike: {min(sizes):.1f}..{max(sizes):.1f}")
+            break
     if len(items) > 1 or not card.get('plots'):
         optimal(items, found)
     cut(items, card, found)
     last = items[-1]
     if last['y'] + last['h'] > h + TOL:
         found.append(f"item past the card's foot ({last['y'] + last['h']:.1f} of {h:.1f})")
+
+
+def bounded(items, others, side):
+    """Whether something else of the card (words, a picture, another list) stands beside a list on this side: a list beside its picture,
+    or one of two halves, runs to it as to the card's edge (the design's wide forms)."""
+    # Under a title bar the two halves start at the bar, however low the list in one of them does.
+    top = next((o['y'] + o['h'] for o in others if o['t'] == 'HeadView'), min(i['y'] for i in items))
+    foot = max(i['y'] + i['h'] for i in items)
+    level = [o for o in others if min(o['y'] + o['h'], foot) - max(o['y'], top) > 1]
+    if side == 'left':
+        return any(o['x'] + o['w'] <= items[0]['x'] + TOL for o in level)
+    return any(o['x'] >= items[0]['x'] + items[0]['w'] - TOL for o in level)
+
+
+def lined(items, card):
+    """A list's items with the lines of words between its rows (a free hour) as wide as the rows they part: they stand on the rows'
+    text edge, not in a column of their own."""
+    rows = [i for i in items if i['t'] != 'TextBlock']
+    if len(rows) == len(items) or not rows or any(not near(i['x'], rows[0]['x']) or not near(i['w'], rows[0]['w']) for i in rows):
+        return items
+    return [i if i['t'] != 'TextBlock' else dict(i, x=rows[0]['x'], w=rows[0]['w']) for i in items]
+
+
+def judge_day(items, card, ink, found):
+    """The blocks of a day on its hours: each as high as it lasts, the free time between them, so only their sides and cut are asked."""
+    every = []
+    judge_column(items, card, ink, every)
+    found += [f for f in every if f.startswith('WR-3')]
 
 
 def optimal(items, found):
@@ -237,11 +276,14 @@ def judge(card, kind=None):
         out.append({'group': 'picture', 'axis': '-', 'items': len(base_items(card, foot)), 'findings': judge_picture(card, base, foot)})
     for g, items in sorted(groups.items()):
         found = []
+        items = lined(items, card)
         axis = axis_of(items)
         sliver = sliver_of(card, kind)
         # What stands over a group: the ink outside the items and the other groups' items (a list over its add row).
         over = card.get('ink', []) + [i for k, v in groups.items() if k != g for i in v]
-        if axis == 'column':
+        if kind in TIMED:
+            judge_day(items, card, over, found)
+        elif axis == 'column':
             judge_column(items, card, over, found, sliver=sliver[0], foot=footed(items, card, groups, g))
         elif axis == 'row':
             judge_row(items, card, found, sliver=sliver[0])
@@ -380,6 +422,10 @@ def self_test():
     def row(y, h=30.0, o=30.0, w=300.0, **k):
         return dict({'t': 'RowBlock', 'g': 0, 'x': 0.0, 'y': y, 'w': w, 'h': h, 'o': o}, **k)
 
+    def day(kind):
+        blocks = [dict(row(0, h=60), t='Border'), dict(row(90), t='Border')]
+        return not [f for g in judge(card(blocks), kind) for f in g['findings']]
+
     def col(x, w=60.0, **k):
         return dict({'t': 'Border', 'g': 0, 'x': x, 'y': 0.0, 'w': w, 'h': 100.0}, **k)
 
@@ -398,6 +444,15 @@ def self_test():
         ('a list scrolled: the first row cut at its top, the last whole', card([row(0, h=20, fh=30, cut=True), row(20), row(50), row(80)]), True),
         ('a row in the middle cut', card([row(0), row(30, h=20, fh=30, cut=True), row(50)]), False),
         ('a space over the first row', card([row(10), row(40)]), False),
+        # The redesign's lists: a line of free time between two rows, headings of their own height, a list beside its picture.
+        ('a free hour between two rows', card([row(0), dict(row(30, h=20, o=20), t='TextBlock', x=86.0, w=48.0), row(50), row(80)]), True),
+        ('a heading higher than the rows', card([dict(row(0, h=20, o=20), t='Grid'), row(20), row(50)]), True),
+        ('rows of two heights', card([row(0), row(30, h=40, o=40), row(70)]), False),
+        ('a list beside its picture', dict(card([row(0, w=180, x=120.0), row(30, w=180, x=120.0)]),
+                                           ink=[{'t': 'Rectangle', 'x': 12.0, 'y': 12.0, 'w': 90.0, 'h': 60.0}]), True),
+        ('a list short of the left edge, nothing beside it', card([row(0, w=180, x=120.0), row(30, w=180, x=120.0)]), False),
+        ('a list 4 under its words', dict(card([row(40), row(70)]), ink=[{'t': 'TextBlock', 'x': 12.0, 'y': 12.0, 'w': 90.0, 'h': 24.0}]), True),
+        ('a list 12 under its words', dict(card([row(48), row(78)]), ink=[{'t': 'TextBlock', 'x': 12.0, 'y': 12.0, 'w': 90.0, 'h': 24.0}]), False),
         ('a gap between rows', card([row(0), row(34)]), False),
         ('columns of 60 from the left edge, the last cut by the right edge',
          dict(card([col(x) for x in (0.0, 60.0, 120.0, 180.0, 240.0)] + [col(300.0, w=30.0, fw=60.0, cut=True)]), w=330.0), True),
@@ -485,6 +540,9 @@ def self_test():
             failed += 1
             print(f'FAIL {name}: {got}')
     cases += picture_cases
+    if not day('calendarDay') or day('tasks'):
+        failed += 1
+        print('FAIL a day\'s blocks on its hours')
     count, bad = messages.self_test()
     failed += bad
     print(f'item-check self-test: {len(cases) + 2 + count - failed} of {len(cases) + 2 + count} passed')

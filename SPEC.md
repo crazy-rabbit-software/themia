@@ -6502,6 +6502,9 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   card, or over or beside a graph, takes its form from the card ([S-20604]) and is asked none of it. `scripts/gap-check.py` leaves the foot band of a card with items to it, as before,
   and a text in an item over a cut last item has that item under it, not the inset. Tests: the checks' own cases
   (`python scripts/item-check.py --self-test`, `python scripts/gap-check.py --self-test`).
+  *Amended 2026-12-24 (WR-171, the redesign's lists):* a list beside its picture or in one half of a wide card runs to what stands beside it;
+  it may keep 4 under the words over it; rows, headings and the lines between rows (free time) are each alike among themselves; a day's
+  blocks on its hours are as high as they last.
 - **[S-14814]** **The checks draw every style** (owner, 2026-11-21: "the weather forecast widget grid view items do not
   go from edge to edge, they have space everywhere. same for the columns view and maybe also other styles."). The shared
   render pass (`scripts/renders.py`, `Renders.looks`) gives the item check, the gap check and the widget audit every
