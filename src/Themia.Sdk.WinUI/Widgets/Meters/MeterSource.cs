@@ -56,6 +56,11 @@ public abstract class MeterSource
     /// </summary>
     public virtual MeterReading? AbsentReading => null;
 
+    /// <summary>[S-1917] Debug renders: a share is made up ("caution", "critical"), after the source let its watches go; what else the kind says of it is to agree with it.</summary>
+    public virtual void MakeUp(double share)
+    {
+    }
+
     /// <summary>
     /// [S-1917] Debug renders: states a kind makes up whole, by name: the reading and the points before it, the newest last
     /// (the first samples of a start, a rate at its widest); none by default.

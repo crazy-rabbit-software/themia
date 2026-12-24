@@ -100,7 +100,16 @@ internal sealed class NetworkMeter(NetworkRole role) : MeterSource
     public override MeterFacts Say(MeterTold told)
     {
         var sample = _samples is { HasValue: true, Value: { } all } ? NetworkAdapterRules.Narrow(all, _adapter) : null;
-        return Say(told.Locale, role, Titles[0], told.Reading, told.Spans, sample, told.Now);
+        var facts = Say(told.Locale, role, Titles[0], told.Reading, told.Spans, sample, told.Now);
+        if (role == NetworkRole.Both)
+        {
+            return facts;
+        }
+
+        // [S-1194] Download and Upload stand side by side: one box, one form.
+        var other = role == NetworkRole.Upload ? NetworkRole.Download : NetworkRole.Upload;
+        var names = new NetworkMeter(other) { _adapter = _adapter, _adapterName = _adapterName }.Titles;
+        return facts with { ShortTitles = [.. Titles.Skip(1)], Twin = Say(told.Locale, other, names[0], told.Reading, told.Spans, sample, told.Now) with { ShortTitles = [.. names.Skip(1)] } };
     }
 
     /// <summary>[S-1193] [S-1194] The facts of a throughput: both directions, or the one the kind is about.</summary>
@@ -119,6 +128,9 @@ internal sealed class NetworkMeter(NetworkRole role) : MeterSource
         {
             Directions = [Side(locale, new Way(locale, false, reading, sample), spans[0], others, now), Side(locale, new Way(locale, true, reading, sample), spans[1], others, now)],
             OthersTitle = NetworkStr.Styles_Network_ByConnection.Text(locale),
+
+            // The one connection that carries all of it, where the title does not name it; of several none is said for the sum.
+            Contexts = others is [{ Name: { Length: > 0 } name }] && !title.EndsWith($"({name})", StringComparison.Ordinal) ? [name] : [],
         };
     }
 

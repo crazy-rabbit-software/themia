@@ -11,7 +11,9 @@ Owning files: everything in this folder: `CpuModule.cs` (descriptor, sizing, JSO
 - **[S-1140]** CPU: percent of all cores (`GetSystemTimes` delta, shared per tick [S-643]). It leads with the load; under it how busy the
   span was and how warm the processor runs ("Average 30%, 52 °C"), at the end its peak; then what uses it most, by program ([S-20964]),
   and its facts: the temperature, the speed now beside the base speed, how long the PC has been running ("2d 5h", [S-22030]). What Windows does
-  not report is not said. Tests `CpuTests.S1140_`.
+  not report is not said. A departure from the design (2026-12-24): the line never names the program that keeps the processor busy, however
+  much it takes. It would have every small card read all processes at each tick; programs are named by the rows of a larger card and by the
+  Top processes list. Tests `CpuTests.S1140_`.
 - **[S-6311]** *(Retired 2026-12-23 by [S-20959], WR-171: its styles Value, Graph behind, Graph below, Gauge and Gauge with graph are gone; the
   box decides. A saved one loads as it is now, said in the log.)*
 - Its options are on the properties menu ([S-3719]): the time span ([S-20965]), the title bar's and the card's.

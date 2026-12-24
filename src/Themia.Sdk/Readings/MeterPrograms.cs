@@ -39,7 +39,8 @@ public static class MeterPrograms
         var self = string.IsNullOrWhiteSpace(own) || (own.StartsWith("Microsoft", StringComparison.Ordinal) && own.EndsWith("Operating System", StringComparison.Ordinal)) ? plain : own;
         return plain.ToUpperInvariant() switch
         {
-            "DWM" => (Say(Str.Readings_AppDwm), null),
+            "DWM" => (Say(Str.Readings_AppDwm), Say(Str.Readings_AppDwmShort)),
+            "MEMORY COMPRESSION" => (Say(Str.Readings_AppCompression), Say(Str.Readings_AppCompressionShort)),
             "SVCHOST" => (Counted(Str.Readings_AppServices), Counted(Str.Readings_AppServicesShort)),
             "SEARCHHOST" => (Say(Str.Readings_AppSearch), null),
             "EXPLORER" => (self, Say(Str.Readings_AppExplorerShort)),

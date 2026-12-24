@@ -51,6 +51,12 @@ public sealed class NetworkTests
         Assert.Equal(["352 MB", "100 KB/s", "638 MB"], facts.Directions[1].Rows.Select(r => r.Fact.Values[0].Text));
         Assert.Empty(facts.SmallContexts);
 
+        // The connection that carries all of it is said under the name; one the title names is not, nor one of several.
+        Assert.Equal("Wi-Fi", Assert.Single(facts.Contexts).Text);
+        Assert.Empty(NetworkMeter.Say(Locale.En, NetworkRole.Both, "Network (Wi-Fi)", Reading(Mb, Mb), [Hour(Mb), Hour(Mb)], Sample, DateTimeOffset.Now).Contexts);
+        var two = Sample with { Interfaces = [.. Sample.Interfaces.Select(i => i with { SessionDown = 1 })] };
+        Assert.Empty(NetworkMeter.Say(Locale.En, NetworkRole.Both, "Network", Reading(Mb, Mb), [Hour(Mb), Hour(Mb)], two, DateTimeOffset.Now).Contexts);
+
         // [S-1193] A connection nothing went over is not listed.
         Assert.Equal([("Wi-Fi", "286 KB/s")], facts.Directions[1].Others.Select(r => (r.Fact.Name, r.Fact.Values[0].Text)));
     }
@@ -68,6 +74,26 @@ public sealed class NetworkTests
         var track = new MeterSpanTrack(3600, 1, MeterWords.AtRest);
         track.Take([.. Enumerable.Repeat(5e6, 200), .. Enumerable.Repeat(100.0, 200)], 400);
         Assert.Equal(["Quiet for 3m", "Quiet"], Say(NetworkRole.Download, Reading(100, 0), track.Read()).Instead.Select(c => c.Text));
+    }
+
+    /// <summary>Side by side they are one design: the same parts in the same places in every box, whichever is wider.</summary>
+    [Fact]
+    public void S1194_download_and_upload_take_one_form_in_one_box()
+    {
+        static double Wide(string text, MeterStep step) => text.Sum(c => c is 'i' or 'l' or '.' or ' ' or ',' ? 3.4 : char.IsDigit(c) ? 6.5 : char.IsUpper(c) ? 7.8 : 6.2) * MeterSteps.Of(step).FontSize / 12;
+        MeterFacts One(NetworkRole role) => Say(role, Reading(3.4 * Mb, 286 * 1024), Hour(2 * Mb)) with { Title = role == NetworkRole.Upload ? "Upload" : "Download", ShortTitles = [role == NetworkRole.Upload ? "Up" : "Down"] };
+        var (down, up) = (One(NetworkRole.Download), One(NetworkRole.Upload));
+        var pair = new[] { down with { Twin = up }, up with { Twin = down } };
+        static string Form(MeterFace face) => string.Join(" ", face.Parts.Select(p => p is MeterText t ? $"{t.Runs[0].Step}@{t.Box.Y}" : $"{p.GetType().Name} {p.Box}"));
+        for (var w = 20.0; w <= 800; w += 10)
+        {
+            for (var h = 20.0; h <= 600; h += 10)
+            {
+                var room = new MeterRoom(w, h, w >= 100 && h >= 90 ? 32 : 0);
+                var forms = pair.Select(f => Form(MeterLayout.Fit(f, room, Wide))).ToList();
+                Assert.True(forms[0] == forms[1], $"{w}x{h}: {forms[0]} <> {forms[1]}");
+            }
+        }
     }
 
     [Fact]

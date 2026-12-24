@@ -2,7 +2,10 @@
   "$comment": "[S-20956] What the system meters say of their span: its words, the peak and when it was, the average. A sentence is whole here, its figure and its length of time ({time}) handed in.",
   "$englishOnly": [
     "readings.and",
+    "readings.appCompression",
+    "readings.appCompressionShort",
     "readings.appDwm",
+    "readings.appDwmShort",
     "readings.appExplorerShort",
     "readings.appSearch",
     "readings.appServices",
@@ -30,7 +33,10 @@
     "readings.waiting"
   ],
   "readings.and": "{first}, {second}",
+  "readings.appCompression": "Memory Compression",
+  "readings.appCompressionShort": "Compressed",
   "readings.appDwm": "Desktop Window Manager",
+  "readings.appDwmShort": "Desktop",
   "readings.appExplorerShort": "Explorer",
   "readings.appSearch": "Search",
   "readings.appServices": "Windows services ({count})",

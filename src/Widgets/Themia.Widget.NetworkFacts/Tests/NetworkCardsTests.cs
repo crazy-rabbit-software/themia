@@ -52,7 +52,7 @@ public sealed class NetworkCardsTests
     public void S22321_an_amount_moved_is_every_adapter_s_so_none_is_named_but_a_chosen_one()
     {
         var all = Card("received", Read(span: Hour(3600, Mb)));
-        Assert.Equal(("7.0 GB", "3.5 GB last hour"), (all.Figures[0].Text, all.Note!.Ways[0]));
+        Assert.Equal(("7.0 GB", "3.5 GB in 1h"), (all.Figures[0].Text, all.Note!.Ways[^1]));
         Assert.Equal("since Themia started", Assert.Single(all.Context).Ways[0]);
         Assert.Equal(["In the last hour: 3.5 GB", "Download now: 3.3 MB/s", "Sent: 638 MB"], Rows(all));
         var graph = Assert.IsType<FactHistory>(all.Graph);
@@ -66,7 +66,7 @@ public sealed class NetworkCardsTests
     [Fact]
     public void S22321_since_a_start_it_claims_no_more_than_there_is()
     {
-        Assert.Equal("720 MB last 12m", Card("received", Read(span: Hour(720, Mb))).Note!.Ways[0]);
+        Assert.Equal("720 MB in 12m", Card("received", Read(span: Hour(720, Mb))).Note!.Ways[^1]);
 
         // All of it was moved in that time: how fast it moves now stands there, not the same amount again.
         var fresh = Card("received", Read(Sample() with { SessionDown = 720 * Mb }, span: Hour(720, Mb)));

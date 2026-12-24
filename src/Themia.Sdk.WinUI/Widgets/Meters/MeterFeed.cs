@@ -347,6 +347,13 @@ public sealed class MeterFeed : IMeterFeed
     private IReadOnlyList<MeterRow> Programs(ProcessSort by)
     {
         var samples = _programs is { HasValue: true, Value: { } read } ? read : null;
+#if DEBUG
+        if (_made is { } share && samples is { Count: > 0 } && samples.Sum(s => s.Cpu) is > 0 and var sum)
+        {
+            // The programs of a made-up load add up to most of it.
+            samples = [.. samples.Select(s => s with { Cpu = s.Cpu * share * 0.95 / sum })];
+        }
+#endif
         var paths = new List<string>();
         var rows = MeterPrograms.Rows(Strings.Current, samples, by, s =>
         {
@@ -452,6 +459,12 @@ public sealed class MeterFeed : IMeterFeed
             _watch = null;
             Source.Unwatch();
             _tracks = null;
+            if (reading.Available && reading.Fraction is { } full)
+            {
+                _made = full;
+                Source.MakeUp(full);
+            }
+
             Present(reading);
             if (reading.Available && reading.Fraction is { } share)
             {
@@ -462,6 +475,9 @@ public sealed class MeterFeed : IMeterFeed
             }
         }
     }
+
+    /// <summary>The share a state makes up; null: none does.</summary>
+    private double? _made;
 
     /// <summary>The "critical" state's share: near the top of the scale.</summary>
     private const double Critical = 0.97;

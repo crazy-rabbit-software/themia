@@ -220,6 +220,12 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>Its two directions, in place of everything above but the titles; empty: one figure.</summary>
     public IReadOnlyList<MeterDirection> Directions { get; init; } = [];
 
+    /// <summary>
+    /// [S-20959] The kind made to stand beside this one (Upload beside Download), with the same facts in the same order: both take the form the wider
+    /// of the two has room for, so they are one design in one box. Null: none.
+    /// </summary>
+    public MeterFacts? Twin { get; init; }
+
     /// <summary>"Other drives", "By connection".</summary>
     public string OthersTitle { get; init; } = string.Empty;
 

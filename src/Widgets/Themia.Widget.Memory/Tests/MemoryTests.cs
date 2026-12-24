@@ -31,7 +31,7 @@ public sealed class MemoryTests
         var facts = Say(MeterSpan.Empty, new MemorySnapshot(32 * Gb, 15 * Gb), null);
         Assert.Equal([new MeterWord("15", " GB free", Held: "888")], facts.Lead);
         Assert.Equal([new MeterWord("15", " GB", Held: "888")], facts.ShortLead);
-        Assert.Equal("free, 52% used", facts.ShortLeadContexts[0].Text);
+        Assert.Equal(["free, 52% used", "free"], facts.ShortLeadContexts.Select(c => c.Text));
         Assert.Equal(("52", "%", true), (facts.Figure.Value, facts.Figure.Unit, facts.FigureAtEnd));
         Assert.Equal(["of 32 GB"], facts.Contexts.Select(c => c.Text));
         Assert.Equal("52% of 32 GB used", facts.BesideContexts![0].Text);
@@ -52,7 +52,7 @@ public sealed class MemoryTests
     {
         double[] rising = [.. Enumerable.Range(0, 3600).Select(i => 0.3 + (0.22 * i / 3600))];
         Assert.Equal("Highest in the last hour", Say(Track(rising), null, null).Asides[0].Text);
-        Assert.Equal("Highest now", Say(Track(rising), null, null).LegendEnds[0].Text);
+        Assert.Equal(["Highest now", "Highest now"], Say(Track(rising), null, null).LegendEnds.Select(e => e.Text));
         Assert.StartsWith("Peak 52% in the last hour", Say(Track([.. rising.Reverse()]), null, null).Asides[0].Text, StringComparison.Ordinal);
     }
 

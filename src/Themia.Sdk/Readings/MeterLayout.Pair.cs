@@ -138,13 +138,13 @@ public static partial class MeterLayout
             var brief = false;
             List<MeterRun> One(MeterDirection d) => [new(Mark(d), word, ColourRole.TextSecondary), .. Rate(d, step, brief)];
             double WideOf(MeterDirection d) => Wide(Mark(d), word) + gap + HeldRate(d, step, brief);
-            double Drawn(MeterDirection d) => Wide(Mark(d), word) + gap + Wide(Rate(d, step, brief));
+            double DrawnOf(MeterDirection d) => Wide(Mark(d), word) + gap + Wide(Rate(d, step, brief));
             var y = Math.Floor((_h - line) / 2);
             void Put(MeterDirection d, double x)
             {
                 var runs = One(d);
                 Text([runs[0]], x, y, line);
-                TextAtEnd(runs[1..], x + Drawn(d), y, line);
+                TextAtEnd(runs[1..], x + DrawnOf(d), y, line);
             }
 
             var shown = f.Directions;
@@ -166,11 +166,11 @@ public static partial class MeterLayout
             if (name.Length == 0)
             {
                 // Nothing beside them: in the middle as they are now.
-                var middle = Math.Max(0, Math.Floor((_w - shown.Sum(d => Drawn(d)) - ((shown.Count - 1) * Between)) / 2));
+                var middle = Math.Max(0, Math.Floor((_w - shown.Sum(DrawnOf) - ((shown.Count - 1) * Between)) / 2));
                 foreach (var d in shown)
                 {
                     Put(d, middle);
-                    middle += Drawn(d) + Between;
+                    middle += DrawnOf(d) + Between;
                 }
 
                 return;
@@ -180,7 +180,7 @@ public static partial class MeterLayout
             var x = _w - side - held;
             foreach (var d in shown)
             {
-                Put(d, x + WideOf(d) - Drawn(d));
+                Put(d, x + WideOf(d) - DrawnOf(d));
                 x += WideOf(d) + Between;
             }
         }
@@ -213,18 +213,46 @@ public static partial class MeterLayout
         /// <summary>What a row of two needs beside the whole name: a column of both rates, or each in a cell of its own from 260 wide.</summary>
         private bool Beside(int cells) => Wide(Longest, MeterStep.BodyStrong) + Side + (cells * G(80)) + ((cells - 1) * Between) <= _w - (2 * _side);
 
+        /// <summary>The narrowest a row's graph stands.</summary>
+        private const double GraphLeast = 40;
+
+        /// <summary>One graph of both directions in the middle of the height, on one scale, each in its shade.</summary>
+        private void Shared(double x, double wide)
+        {
+            var top = f.Directions.Max(d => Math.Max(d.Plot!.Span.Highest, d.Plot.Floor));
+            for (var i = 0; i < 2; i++)
+            {
+                Graph(f.Directions[i].Plot! with { Top = top }, x, Math.Floor(_h / 2) - 16, wide, 32, second: i > 0);
+            }
+        }
+
+        /// <summary>Whether a graph stands beside each rate in a half this wide.</summary>
+        private bool OwnGraph(double half, MeterStep step) => f.Directions.All(d => HeldRate(d, step) + Gap + GraphLeast <= half);
+
         private void PairRow()
         {
-            var narrow = _w < G(260) || !Beside(2);
             var width = _w - (2 * _side);
+            var plotted = room.Named && f.Directions.All(d => d.Plot is not null);
+            var named = Wide(Longest, MeterStep.BodyStrong);
+
+            // The graph between the name and the rates: it never leaves again, so the rates change over to cells of their own only where it stays.
+            double Free(double rates) => width - named - Gap - Side - rates;
+            var narrow = _w < G(260) || !Beside(2) || (plotted && Free((2 * G(80)) + Between) < GraphLeast);
             var line = MeterSteps.Line(MeterStep.BodyStrong);
 
-            // [S-20968] An old reading's row says since when under the name, where that is whole beside the rates.
+            // [S-20968] Under the name what carries it, where the graph keeps its least beside that; an old reading's row says since when, whole beside the rates.
             var rates = narrow ? room.Named ? Math.Min(width, G(80)) : width : (2 * G(80)) + Between;
-            var since = f.Stale is null ? string.Empty : First(Since, width - Side - rates);
+            var graph = plotted && Free(rates) >= GraphLeast;
+            var since = f.Stale is not null ? First(Since, width - Side - rates) : room.Named ? First(f.Contexts, Math.Max(named, width - rates - Side - (graph ? Gap + GraphLeast : 0))) : string.Empty;
             var y = Math.Floor((_h - line - (since.Length > 0 ? Small : 0)) / 2);
             Text(Longest, MeterStep.BodyStrong, ColourRole.TextPrimary, _side, y);
             Text(since, MeterStep.Caption, ColourRole.TextSecondary, _side, y + line);
+            var from = _side + Math.Max(named, Wide(since, MeterStep.Caption)) + Gap;
+            if (graph && _w - _side - rates - Side - from is >= GraphLeast and var free)
+            {
+                Shared(from, free);
+            }
+
             for (var i = 0; i < 2; i++)
             {
                 var d = f.Directions[i];
@@ -279,9 +307,24 @@ public static partial class MeterLayout
                 return;
             }
 
-            if (_w < G(190))
+            // A card too low for graphs under the rates keeps the graph of the row it grew from: one of both beside a column of the rates, and from
+            // where a half has room for it one beside each rate.
+            var low = room.Bar > 0 && _w >= G(190) && f.Directions.All(d => d.Plot is not null) && _h - Head - Headline < GraphRoom;
+            if (_w < G(190) || (low && !OwnGraph(Math.Floor(_w / 2) - (2 * Side), MeterStep.Title)))
             {
                 var width = _w - (2 * _side);
+                if (low)
+                {
+                    var free = width - Side - (f.Directions.Max(d => Wide(d.Name, MeterStep.Caption)) + Side + f.Directions.Max(d => HeldRate(d, MeterStep.Title)));
+                    if (free >= GraphLeast)
+                    {
+                        Shared(_side, free);
+                    }
+
+                    width -= free + Side;
+                }
+
+                var start = _w - _side - width;
                 var each = Math.Min(MeterSteps.Line(MeterStep.Title), Math.Floor(_h / 2));
                 var y = Math.Floor(Math.Min(Gap, (_h - (2 * each)) / 2));
                 var band = _h >= G(100) ? Math.Floor(_h / 2) : each;
@@ -297,10 +340,10 @@ public static partial class MeterLayout
                     var label = top + Math.Floor((each - Small) / 2) + 2;
                     if (dots)
                     {
-                        Dotted(_side, label, i);
+                        Dotted(start, label, i);
                     }
 
-                    Text(words ? d.Name : d.Mark, MeterStep.Caption, ColourRole.TextSecondary, _side + (dots ? DotRoom : 0), label);
+                    Text(words ? d.Name : d.Mark, MeterStep.Caption, ColourRole.TextSecondary, start + (dots ? DotRoom : 0), label);
                     TextAtEnd(Rate(d, step), _w - _side, top + Math.Floor((each - line) / 2), line);
                     if (band > each)
                     {
@@ -327,15 +370,22 @@ public static partial class MeterLayout
             // Both directions are asked with the narrower one's room, so they say the same.
             var shared = Math.Min(width, Math.Floor(_w / 2) >= wide ? wide - (2 * Side) : width);
             var tall = foot - top;
-            var step = f.Directions.All(o => HeldRate(o, MeterStep.Big) <= shared) ? MeterStep.Big : MeterStep.Title;
+            var aside = room.Bar > 0 && wide < _w && d.Plot is not null && tall - Head - Headline < GraphRoom && OwnGraph(shared, MeterStep.Title);
+            var step = f.Directions.All(o => HeldRate(o, MeterStep.Big) <= shared) && (!aside || OwnGraph(shared, MeterStep.Big)) ? MeterStep.Big : MeterStep.Title;
             var line = MeterSteps.Line(step);
             Text(Rate(d, step), x + left, top + Head + Math.Floor((Lead - line) / 2), line);
+
+            if (aside)
+            {
+                var from = f.Directions.Max(o => HeldRate(o, step)) + Gap;
+                Graph(d.Plot, x + left + from, top + Head + 2, width - from, Lead - 4, second: index > 0);
+            }
 
             var beside = wide < _w;
             var (rows, others) = Under(shared, tall, beside);
             var legend = Legended(shared, tall, rows, others);
             var peak = f.Directions.All(o => Wide(f.LegendStart, MeterStep.Caption) + Between + Held(o.PeakAt) <= shared);
-            var said = Told(shared, legend, d.Plot is not null && tall - Head - Headline >= GraphRoom);
+            var said = Told(shared, legend, aside || (d.Plot is not null && tall - Head - Headline >= GraphRoom));
             var context = top + Head + Lead;
             if (said >= 0)
             {

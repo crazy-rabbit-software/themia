@@ -6778,6 +6778,7 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
 - **[S-20959]** **The ladder.** Natural 300 x 130. A name is never shortened and a unit never dropped by a larger figure or a part that
   comes later. Under 60 wide the figure alone (at 9 where three digits at 12 would reach the edge: 20 wide), its name over it, no graph; under 50 high a line; under 100 wide the name over the figure, a
   share's track only from 120 high; under 90 high a row. A larger card never has a smaller figure nor fewer rows,
+  two kinds made to stand side by side take one form in one box (`MeterFacts.Twin`),
   and a box that holds another never says less than it: not the name, the figure, the context, the peak and its time, the span, a row nor the graph.
   Where the whole name has no room beside the figure of a low row, what stands in its brackets goes under the rest of it ("Ping" over "1.1.1.1").
   Rows are added, never one for another. In a line a level without a graph has its bar where another has its graph. A long name pushes out neither the
@@ -6791,7 +6792,7 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   under them grows: the graph from 28, its legend from 72, a row from 92, two from 112, more from 200, the programs last. Rolled up, the bar says
   the figure in the longest wording that is whole beside the title, of two directions at least the first; its brief unit ("3.4 M")
   stands only where the whole one has no room even without the chevron, and a shorter name stands where the figure has no room beside the
-  longer one (`MeterLayout.RolledTitle`, held at the figure's widest; "Ping" for "Ping (1.1.1.1)", which the open bar cuts). A part of the line leaves it only for a row that stands and says it: each row states the line that
+  longer one (`MeterLayout.RolledTitle`, held at the figure's widest, as its wording is, `MeterLayout.Widest`; "Ping" for "Ping (1.1.1.1)", which the open bar cuts). A part of the line leaves it only for a row that stands and says it: each row states the line that
   goes with it and those before it (`MeterRow.Line`). A share beside what is free says whose it is in every box and in the rolled-up bar ("52% used",
   `MeterFacts.ShareName`): after it, or under it; where that has no room one of the two is not said. Alone it needs no name ("RAM 52%").
 - **[S-20961]** **Flat cards**: with less than 28 under the headline the graph stands beside it from 190 wide.
@@ -6799,14 +6800,15 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
 - **[S-20963]** **The ladder of two directions** (`MeterLayout.Pair.cs`): side by side with a hairline between them, one under the other in a
   card from 300 high whose half has no room for all a direction can say, both always on the same step, in the same wording and with the same rows;
   an amount stands only where the legend says its span, and the peak's time joins the legend where both have room;
-  where one alone fits, the busier. The second's graph is the accent's other step ([S-20954]) and from 100 wide a dot before each label wears its graph's shade.
+  where one alone fits, the busier. In a row the room between the name and the rates holds one graph of both, on one scale, each in its shade; under
+  the name stands what carries them (`MeterFacts.Contexts`) where the graph keeps 40 beside it. The second's graph is the accent's other step ([S-20954]) and from 100 wide a dot before each label wears its graph's shade.
 - **[S-20967]** **A card without a reading says why once** (`MeterFacts.Bare`): the reason in its longest whole wording in the figure's place, at 14 in a card, 12 under
   its name in a smaller one, beside it in a line; the "--" stands only where no wording is whole, so no size is blank.
 - **[S-20964]** **A kind writes its source and its config** (`MeterCard` over `MeterFeed`; a kind of another source holds a `MeterFrame`, which lights the card where a click opens something, [S-15745]): `MeterSource.Say` maps the reading, the spans
   (`SpanCount`, `SpanValue`) and the programs (`UsedBy`) onto facts. The process list is read on its own cadence ([S-2503]) and only while a
   row of it stands; Windows' own programs have names that say what they do (`MeterPrograms`).
 - **[S-20968]** **An old reading** (`MeterStale`, `MeterFacts.Stale`): where a source answered and then fails without saying why, the last
-  reading goes on standing in the tertiary level, the graph ends where the readings end, and the title bar says since when with the warning
+  reading goes on standing in the tertiary level, its unit with it, the graph ends where the readings end, and the title bar says since when with the warning
   mark ([S-21186]); the name outlasts the words: without room for both the mark stands alone and says it on hover (`MeterStale.Bar`). Without a bar a line, a row and a narrow card say it in words,
   or by the time alone ("10:42 AM") where those have no room; where neither has, the dimmed figure and the hover do. A reason (a drive gone, no connection, no answer) is said
   instead of it, with a capital. Tests `MeterLayoutTests.S20968_`.

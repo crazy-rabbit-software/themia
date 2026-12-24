@@ -40,11 +40,15 @@ internal sealed class MemoryMeter : MeterSource
 
     public override MeterFacts Say(MeterTold told)
     {
+        var read = _memory is { HasValue: true, Value: { } memory } ? memory : (MemorySnapshot?)null;
+#if DEBUG
+        read = _made ?? read;
+#endif
         return Say(
             told.Locale,
             told.Reading,
             told.Span,
-            _memory is { HasValue: true, Value: { } memory } ? memory : null,
+            read,
             _counts is { HasValue: true, Value.Figures: { } counts } ? counts : null,
             told.Programs,
             told.Now);
@@ -79,7 +83,7 @@ internal sealed class MemoryMeter : MeterSource
             {
                 Lead = [MeterWord.In(free, size) with { Held = held }],
                 ShortLead = [MeterWord.Of(size) with { Held = held }],
-                ShortLeadContexts = [Shared(MemoryStr.Styles_Memory_FreeUsed), Shared(MemoryStr.Styles_Memory_FreeShare), MemoryStr.Styles_Memory_FreeAlone.Text(locale)],
+                ShortLeadContexts = [Shared(MemoryStr.Styles_Memory_FreeUsed), MemoryStr.Styles_Memory_FreeAlone.Text(locale)],
                 FigureAtEnd = true,
                 ShareName = MemoryStr.Styles_Memory_UsedAlone.Text(locale),
                 SmallContexts = [new MeterWording(free, MemoryStr.Styles_Memory_Free.Format(locale, ("size", largest)))],
@@ -99,7 +103,7 @@ internal sealed class MemoryMeter : MeterSource
         return facts with
         {
             Asides = span.PeakIsNow ? [.. MeterWords.During(locale, span, peak).Where(w => w.Span), new MeterWording(Strings.Format(locale, Str.Readings_Now, ("what", peak.Text)), peak.Held)] : MeterWords.During(locale, span, peak),
-            LegendEnds = MeterWords.LegendEnds(locale, span, peak, now),
+            LegendEnds = span.PeakIsNow ? [MeterWords.LegendEnds(locale, span, peak, now)[0], new MeterWording(Strings.Format(locale, Str.Readings_Now, ("what", peak.Text)), peak.Held)] : MeterWords.LegendEnds(locale, span, peak, now),
             Plot = new MeterPlot(span, 1),
         };
     }
@@ -137,4 +141,11 @@ internal sealed class MemoryMeter : MeterSource
         _counts?.Dispose();
         (_memory, _counts) = (null, null);
     }
+
+#if DEBUG
+    private MemorySnapshot? _made;
+
+    /// <summary>[S-1917] A PC of 32 GB with so much of it in use.</summary>
+    public override void MakeUp(double share) => _made = new MemorySnapshot(32UL << 30, (ulong)((1 - share) * (32UL << 30)));
+#endif
 }

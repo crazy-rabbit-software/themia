@@ -73,7 +73,7 @@ public sealed partial class MeterFrame : Grid
         Lay(facts.Plate);
         _panel.Show(facts);
         var (words, brief) = MeterLayout.Overview(facts);
-        _frame.Head.Overview(words, brief);
+        _frame.Head.Overview(words, brief, MeterLayout.Overview(MeterLayout.Widest(facts)).Words);
         _facts = facts;
         if (RollUps.IsUp(_head) || facts.Stale != _sign?.From)
         {
