@@ -50,6 +50,17 @@ public sealed class ScreenTimeAppsLanguageTests
     public void S21166_in_a_long_language_a_wider_card_never_cuts_a_name_a_narrower_one_has_whole(Locale locale)
         => In(locale, () => new ScreenTimeAppsTests().S21166_a_wider_card_never_cuts_a_name_a_narrower_one_has_whole());
 
+    [Theory]
+    [InlineData(Locale.De)]
+    [InlineData(Locale.Fa)]
+    [InlineData(Locale.Ru)]
+    public void S21166_in_a_long_language_from_60_to_200_wide_a_wider_card_never_shows_less_of_a_name(Locale locale)
+        => In(locale, () =>
+        {
+            new ScreenTimeAppsTests().S21166_from_60_to_200_wide_a_wider_card_never_shows_less_of_a_name(false);
+            new ScreenTimeAppsTests().S21166_from_60_to_200_wide_a_wider_card_never_shows_less_of_a_name(true);
+        });
+
     private static void InGerman(Action check) => In(Locale.De, check);
 
     private static void In(Locale locale, Action check)
