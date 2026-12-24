@@ -59,17 +59,18 @@ internal static class GpuFacts
     }
 
     /// <summary>
-    /// [S-21391] The line under the load, longest wording first: "2.2 of 8 GB memory, 53 °C", "2.2 of 8 GB memory", "2.2 of 8 GB", each a part
-    /// of the one before it, so a wider card only adds; with no memory read <paramref name="average"/> takes its place.
+    /// [S-21391] The line under the load, longest wording first: "2.2 of 8 GB memory, 53 °C", "2.2 of 8 GB memory", each a part of the
+    /// one before it, so a wider card only adds; never the amount alone, which under a load says not of what. With no memory read
+    /// <paramref name="average"/> takes its place.
     /// </summary>
     public static IReadOnlyList<MeterWording> Context(Locale locale, GpuDetail? detail, MeterWording? average)
     {
-        var lines = new List<MeterWording>(3);
+        var lines = new List<MeterWording>(2);
         if (detail is not null && Own(detail) is var (used, total))
         {
             MeterWording memory = new(UsedOf(locale, used, total), Widest(locale, total));
             string Said(string text) => GpuStr.Gpu_Context_Memory.Format(locale, ("memory", text));
-            lines.AddRange([new MeterWording(Said(memory.Text), Said(memory.Held)), memory]);
+            lines.Add(new MeterWording(Said(memory.Text), Said(memory.Held)));
         }
         else if (average is { } load)
         {
