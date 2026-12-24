@@ -35,8 +35,9 @@ public sealed record DeskThingPicture(string Glyph, DriveEntry? Drive = null, De
 /// <param name="Text">What is drawn.</param>
 /// <param name="Measure">What its room is measured with: a battery's figure as 100, so the wording never changes while it runs down.</param>
 /// <param name="Bolt">The charging bolt stands after it: the wording has no word for it.</param>
+/// <param name="Small">Drawn at the least type size: the shortest wording where it does not fit at the cell's own.</param>
 /// <param name="OwnLine">Only for a line of its own, never beside a name ("419 GB free of 931 GB").</param>
-public readonly record struct DeskThingWord(string Text, string Measure, bool Bolt = false, bool OwnLine = false)
+public readonly record struct DeskThingWord(string Text, string Measure, bool Bolt = false, bool OwnLine = false, bool Small = false)
 {
     public DeskThingWord(string text)
         : this(text, text)
@@ -212,8 +213,8 @@ public static class DeskThings
             var full = DriveRules.Pressure(drive) == MeterPressure.Critical;
             var percent = Formatting.Percent(locale, used);
             IReadOnlyList<DeskThingWord> words = drive.Free == 0 ? [new(Strings.Get(locale, Str.Desktop_Thing_Full))]
-                : full ? [new(Say(locale, Str.Desktop_Thing_OnlyFree, "free", free)), new(Say(locale, Str.Desktop_Thing_Only, "free", free)), new(free)]
-                : [new(DriveRules.SpaceLine(locale, drive)) { OwnLine = true }, new(Say(locale, Str.Desktop_Thing_Free, "free", free)), new(free)];
+                : full ? [new(Say(locale, Str.Desktop_Thing_OnlyFree, "free", free)), new(Say(locale, Str.Desktop_Thing_Free, "free", free))]
+                : [new(DriveRules.SpaceLine(locale, drive)) { OwnLine = true }, new(Say(locale, Str.Desktop_Thing_Free, "free", free))];
             return new(DeskThingState.Here, DriveRules.Title(locale, drive), shown, words,
                 [
                     Strings.Format(locale, Str.Desktop_Thing_Tip_Free, ("free", free), ("total", Formatting.Bytes(locale, drive.Total))),
@@ -406,6 +407,25 @@ public static class DeskThings
 
         var maker = Array.Find(Makers, m => name.Length > m.Length + 1 && name.StartsWith(m + " ", StringComparison.OrdinalIgnoreCase));
         return maker is null ? [name] : [name, name[(maker.Length + 1)..]];
+    }
+
+    /// <summary>
+    /// [S-21765] The answer's longest wording that fits <paramref name="room"/> whole, else its shortest at the least type size,
+    /// else none: a figure never stands without what it counts, and nothing is cut.
+    /// </summary>
+    public static DeskThingWord? Answer(IReadOnlyList<DeskThingWord> forms, double room, Func<DeskThingWord, double> measure)
+    {
+        ArgumentNullException.ThrowIfNull(forms);
+        ArgumentNullException.ThrowIfNull(measure);
+        foreach (var form in forms)
+        {
+            if (measure(form) <= room)
+            {
+                return form;
+            }
+        }
+
+        return forms.Count > 0 && forms[^1] with { Small = true } is var small && measure(small) <= room ? small : null;
     }
 
     /// <summary>[S-21765] The longest wording that fits <paramref name="room"/> whole, as <paramref name="measure"/> has it; the last where none does.</summary>

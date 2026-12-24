@@ -20,7 +20,7 @@ public sealed partial class IconFacts : Canvas
     private const double Quiet = 0.77;
 
     private readonly Grid _line = new();
-    private readonly StackPanel _words = new() { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1 };
+    private readonly StackPanel _words = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Spacing = FamilySpace.S1 };
     private readonly WallpaperLabel _answer = new(FamilyType.Caption) { Wraps = false };
     private readonly WallpaperGlyph _bolt = new(Glyphs.ChargingBolt, FamilyType.CaptionSize) { Visibility = Visibility.Collapsed };
 
@@ -57,7 +57,7 @@ public sealed partial class IconFacts : Canvas
         if (word is { } said && places.Answer is { } line)
         {
             _answer.Text = said.Text;
-            _answer.Step(_alarm ? FamilyType.Caption with { SemiBold = true } : FamilyType.Caption);
+            _answer.Step(Step(said, _alarm));
             _bolt.Visibility = said.Bolt ? Visibility.Visible : Visibility.Collapsed;
             _words.HorizontalAlignment = atEnd ? HorizontalAlignment.Right : fromStart ? HorizontalAlignment.Left : HorizontalAlignment.Center;
             Put(_line, line);
@@ -98,6 +98,10 @@ public sealed partial class IconFacts : Canvas
 
     /// <summary>[S-21770] While the icon is renamed the box stands over the answer; the level stays.</summary>
     public void Hide(bool answer) => _words.Visibility = answer ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>[S-21765] [S-21771] The type of a wording: the cell's own, the least size for a small one, semibold where it warns.</summary>
+    public static TypeStep Step(DeskThingWord word, bool alarm)
+        => word.Small ? FamilyType.Fitted(ScaleFloor.Text, alarm) : FamilyType.Caption with { SemiBold = alarm };
 
     private static void Put(FrameworkElement part, DipRect at)
     {

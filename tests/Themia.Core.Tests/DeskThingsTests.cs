@@ -36,7 +36,7 @@ public sealed class DeskThingsTests
 
         Assert.Equal(DeskThingState.Here, face.State);
         Assert.Equal("Photos (E:)", face.Name);
-        Assert.Equal([DriveRules.SpaceLine(Locale.En, Stick()), $"{free} free", free], face.Words.Select(w => w.Text));
+        Assert.Equal([DriveRules.SpaceLine(Locale.En, Stick()), $"{free} free"], face.Words.Select(w => w.Text));
         Assert.Equal([$"Free: {free} of {Formatting.Bytes(Locale.En, 128 * Gb)}", "Used: 68%"], face.Tip);
         Assert.False(face.Alarm);
         Assert.Equal(87.0 / 128, face.Level!.Value, 6);
@@ -50,7 +50,7 @@ public sealed class DeskThingsTests
     public void S21762_sizes_percents_and_reasons_are_the_texts_the_cards_and_lists_write(Locale locale)
     {
         var (stick, full) = (Stick(), Stick(free: 4 * Gb));
-        Assert.Contains(Formatting.Bytes(locale, stick.Free), DeskThings.Drive(locale, DeskThings.Of(locale, stick), [stick], read: true).Words.Select(w => w.Text));
+        Assert.Contains(Formatting.Bytes(locale, stick.Free), DeskThings.Drive(locale, DeskThings.Of(locale, stick), [stick], read: true).Words[^1].Text, StringComparison.Ordinal);
         var almost = DeskThings.Drive(locale, DeskThings.Of(locale, full), [full], read: true);
         Assert.Contains(Formatting.Bytes(locale, full.Free), almost.Fact, StringComparison.Ordinal);
         Assert.Contains(Formatting.Percent(locale, full.UsedFraction!.Value), almost.Tip[1], StringComparison.Ordinal);
@@ -78,6 +78,7 @@ public sealed class DeskThingsTests
         Assert.Equal(ColourRole.Critical, face.LevelRole);
         Assert.True(face.Alarm);
         Assert.StartsWith("Only ", face.Fact, StringComparison.Ordinal);
+        Assert.All(face.Words, w => Assert.EndsWith(" free", w.Text, StringComparison.Ordinal));
         Assert.Equal(["Full"], Drive(DeskThings.Of(Locale.En, full), full with { Free = 0 }).Words.Select(w => w.Text));
     }
 
