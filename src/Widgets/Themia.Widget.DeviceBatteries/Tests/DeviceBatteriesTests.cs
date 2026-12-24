@@ -119,10 +119,10 @@ public sealed class DeviceBatteriesTests
     [Fact]
     public void S10003_S22140_at_or_below_the_threshold_it_is_low_and_under_it_only_where_it_is()
     {
-        Assert.Equal((true, "Low", "Low, under 20 %"), (Facts(18).Low, Facts(18).State, Facts(18).StateLong));
+        Assert.Equal((true, "Low", "Low, under 20%"), (Facts(18).Low, Facts(18).State, Facts(18).StateLong));
         Assert.Equal((true, "Low", "Low"), (Facts(20).Low, Facts(20).State, Facts(20).StateLong));
         Assert.Equal((false, "", ""), (Facts(21).Low, Facts(21).State, Facts(21).StateLong));
-        Assert.Equal("Low, under 30 %", Facts(21, threshold: 30).StateLong);
+        Assert.Equal("Low, under 30%", Facts(21, threshold: 30).StateLong);
         Assert.Contains(ItemRows.EndFact(ItemEnd.Percent(Locale.De, 0.2))!.Text, Facts(18, locale: Locale.De).StateLong, StringComparison.Ordinal);
 
         var items = new[] { 20, 21 }.Select(p => BatteryItems.Of(Facts(p), ItemStyle.List, [], Locale.En)).ToList();

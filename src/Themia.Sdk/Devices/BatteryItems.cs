@@ -16,7 +16,7 @@ public sealed record BatteryFacts(string Id, string Name, DeviceKind Kind, strin
     /// <summary>The one thing to know of it past its battery ("Low", else "Charging", else "Weak signal"); empty for nothing.</summary>
     public string State { get; init; } = string.Empty;
 
-    /// <summary><see cref="State"/> where a line of its own has room for more ("Low, under 20 %"); empty: the same.</summary>
+    /// <summary><see cref="State"/> where a line of its own has room for more ("Low, under 20%"); empty: the same.</summary>
     public string StateLong { get; init; } = string.Empty;
 
     /// <summary>"Not connected"; empty while it is connected. It stands in the figure's place (a table's, in the state's), whatever parts are left out.</summary>
