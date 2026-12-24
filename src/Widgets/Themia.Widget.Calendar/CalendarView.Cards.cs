@@ -96,12 +96,6 @@ internal sealed partial class CalendarView
                 _content.Margin = new Thickness(0, top, end, 0);
             }
         }
-        else if (headed && _config.Head.Place == Themia.Core.Model.HeadPlace.Bottom)
-        {
-            // Under a bar the face begins 6 below its line; over one it keeps the card's inset from the edge.
-            _content.Margin = new Thickness(0, CalendarBar.Lead, 0, 0);
-            band += CalendarBar.Lead;
-        }
 
         var panel = new CardPanel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(at, 0, 0, 0), Width = width, Height = Math.Max(0, headed ? whole - band : height) };
         var all = headed ? whole : height;
