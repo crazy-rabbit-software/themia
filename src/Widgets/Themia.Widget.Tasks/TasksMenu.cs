@@ -134,7 +134,7 @@ internal static class TasksMenu
 
     /// <summary>
     /// [S-592] [S-596] [S-20040] What stands under an account: its Lists, a switch each after Today (every list's tasks due
-    /// today or overdue), read through the service's cache ([S-3746]); [S-621] and why a read-only account's tasks have no
+    /// today or late), read through the service's cache ([S-3746]); [S-621] and why a read-only account's tasks have no
     /// check, rename, delete or add row.
     /// </summary>
     private static IReadOnlyList<SettingsLine> AccountLists(WidgetMenuLines menu, TasksConfig config, ITaskSource service, TaskAccount account)
@@ -305,7 +305,7 @@ internal static class TasksMenu
             lines.Add(menu.Choice(null, TasksStr.WidgetsC_Tasks_Settings_DueFilter_Label.Text(),
                 [
                     (TaskDueFilter.Any, TasksStr.WidgetsC_Tasks_Settings_DueFilter_Any.Text()),
-                    (TaskDueFilter.Overdue, Str.WidgetsC_Tasks_Overdue.Text()),
+                    (TaskDueFilter.Overdue, TasksStr.WidgetsC_Tasks_Settings_DueFilter_Late.Text()),
                     (TaskDueFilter.Today, Str.Common_Today.Text()),
                     (TaskDueFilter.ThisWeek, TasksStr.WidgetsC_Tasks_Settings_DueFilter_ThisWeek.Text()),
                     (TaskDueFilter.NoDate, TasksStr.WidgetsC_Tasks_Settings_DueFilter_NoDate.Text()),

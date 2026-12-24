@@ -38,6 +38,7 @@
     "other": "\"{name}\" ಮತ್ತು ಅದರ {count} ಕಾರ್ಯಗಳನ್ನು ಈ PC ಯಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಆಗುವುದಿಲ್ಲ."
   },
   "widgetsC.tasks.settings.dueFilter.any": "ಯಾವುದೇ ಸಮಯ",
+  "widgetsC.tasks.settings.dueFilter.late": "ಗಡುವು ಮೀರಿದೆ",
   "widgetsC.tasks.settings.dueFilter.label": "ಗಡುವು",
   "widgetsC.tasks.settings.dueFilter.noDate": "ಗಡುವಿನ ದಿನಾಂಕವಿಲ್ಲ",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "ಈ ವಾರ",

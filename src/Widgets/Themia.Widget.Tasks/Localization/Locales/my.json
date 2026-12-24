@@ -37,6 +37,7 @@
     "other": "\"{name}\" နှင့် ၎င်း၏ လုပ်ငန်းတာဝန် {count} ခုကို ဤ PC မှ ဖျက်မည်။ ပြန်ပြင်၍ မရပါ။"
   },
   "widgetsC.tasks.settings.dueFilter.any": "မည်သည့်အချိန်မဆို",
+  "widgetsC.tasks.settings.dueFilter.late": "ရက်လွန်",
   "widgetsC.tasks.settings.dueFilter.label": "ပြီးရမည့်ရက်",
   "widgetsC.tasks.settings.dueFilter.noDate": "ပြီးရမည့်ရက် မရှိ",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "ဤရက်သတ္တပတ်",

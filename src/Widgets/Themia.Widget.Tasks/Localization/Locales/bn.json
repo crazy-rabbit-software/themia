@@ -38,6 +38,7 @@
     "other": "\"{name}\" ও এর {count}টি কাজ এই PC থেকে মুছে ফেলা হবে। এটি আর ফেরানো যাবে না।"
   },
   "widgetsC.tasks.settings.dueFilter.any": "যেকোনো সময়",
+  "widgetsC.tasks.settings.dueFilter.late": "সময় পেরিয়েছে",
   "widgetsC.tasks.settings.dueFilter.label": "নির্ধারিত তারিখ",
   "widgetsC.tasks.settings.dueFilter.noDate": "কোনো নির্ধারিত তারিখ নেই",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "এই সপ্তাহ",

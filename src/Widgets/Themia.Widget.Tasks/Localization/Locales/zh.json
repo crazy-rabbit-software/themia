@@ -37,6 +37,7 @@
     "other": "“{name}”及其中的 {count} 个任务将从此电脑中删除。此操作无法撤销。"
   },
   "widgetsC.tasks.settings.dueFilter.any": "任何时间",
+  "widgetsC.tasks.settings.dueFilter.late": "已逾期",
   "widgetsC.tasks.settings.dueFilter.label": "截止日期",
   "widgetsC.tasks.settings.dueFilter.noDate": "无截止日期",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "本周",

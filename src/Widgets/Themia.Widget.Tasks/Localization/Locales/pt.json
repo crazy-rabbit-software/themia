@@ -38,6 +38,7 @@
     "other": "\"{name}\" e suas {count} tarefas serão excluídas deste PC. Esta ação não pode ser desfeita."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Qualquer data",
+  "widgetsC.tasks.settings.dueFilter.late": "Atrasada",
   "widgetsC.tasks.settings.dueFilter.label": "Vencimento",
   "widgetsC.tasks.settings.dueFilter.noDate": "Sem data de vencimento",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Esta semana",

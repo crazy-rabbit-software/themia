@@ -38,6 +38,7 @@
     "other": "« {name} » et ses {count} tâches seront supprimées de ce PC. Cette action est irréversible."
   },
   "widgetsC.tasks.settings.dueFilter.any": "N’importe quand",
+  "widgetsC.tasks.settings.dueFilter.late": "En retard",
   "widgetsC.tasks.settings.dueFilter.label": "Échéance",
   "widgetsC.tasks.settings.dueFilter.noDate": "Sans échéance",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Cette semaine",

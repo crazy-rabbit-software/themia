@@ -38,6 +38,7 @@
     "other": "\"{name}\"-ഉം അതിലെ {count} ടാസ്‌ക്കുകളും ഈ PC-യിൽ നിന്ന് ഇല്ലാതാക്കും. ഇത് പഴയപടിയാക്കാനാവില്ല."
   },
   "widgetsC.tasks.settings.dueFilter.any": "ഏത് സമയവും",
+  "widgetsC.tasks.settings.dueFilter.late": "കാലാവധി കഴിഞ്ഞു",
   "widgetsC.tasks.settings.dueFilter.label": "അവസാന തീയതി",
   "widgetsC.tasks.settings.dueFilter.noDate": "അവസാന തീയതിയില്ല",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "ഈ ആഴ്ച",

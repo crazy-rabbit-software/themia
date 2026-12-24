@@ -42,6 +42,7 @@
     "other": "ستُحذف «{name}» و{count} مهمة فيها من هذا الكمبيوتر. لا يمكن التراجع عن ذلك."
   },
   "widgetsC.tasks.settings.dueFilter.any": "أي وقت",
+  "widgetsC.tasks.settings.dueFilter.late": "متأخرة",
   "widgetsC.tasks.settings.dueFilter.label": "الاستحقاق",
   "widgetsC.tasks.settings.dueFilter.noDate": "بلا تاريخ استحقاق",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "هذا الأسبوع",

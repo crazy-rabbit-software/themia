@@ -38,6 +38,7 @@
     "other": "\"{name}\" आणि तिची {count} कार्ये या PC वरून हटवली जातील. हे पूर्ववत करता येणार नाही."
   },
   "widgetsC.tasks.settings.dueFilter.any": "कधीही",
+  "widgetsC.tasks.settings.dueFilter.late": "मुदत उलटली",
   "widgetsC.tasks.settings.dueFilter.label": "देय तारीख",
   "widgetsC.tasks.settings.dueFilter.noDate": "देय तारीख नाही",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "या आठवड्यात",

@@ -38,6 +38,7 @@
     "other": "\"{name}\" మరియు దాని {count} పనులు ఈ PC నుండి తొలగించబడతాయి. దీన్ని రద్దు చేయడం సాధ్యం కాదు."
   },
   "widgetsC.tasks.settings.dueFilter.any": "ఎప్పుడైనా",
+  "widgetsC.tasks.settings.dueFilter.late": "గడువు దాటింది",
   "widgetsC.tasks.settings.dueFilter.label": "గడువు",
   "widgetsC.tasks.settings.dueFilter.noDate": "గడువు తేదీ లేదు",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "ఈ వారం",

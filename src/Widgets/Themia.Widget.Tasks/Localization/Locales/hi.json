@@ -38,6 +38,7 @@
     "other": "\"{name}\" और इसके {count} कार्य इस PC से हटा दिए जाएँगे। इसे पूर्ववत नहीं किया जा सकता।"
   },
   "widgetsC.tasks.settings.dueFilter.any": "कभी भी",
+  "widgetsC.tasks.settings.dueFilter.late": "अतिदेय",
   "widgetsC.tasks.settings.dueFilter.label": "नियत तिथि",
   "widgetsC.tasks.settings.dueFilter.noDate": "कोई नियत तिथि नहीं",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "इस सप्ताह",

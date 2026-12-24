@@ -38,6 +38,7 @@
     "other": "\"{name}\" dan {count} tugasannya akan dipadam daripada PC ini. Ini tidak boleh dibuat asal."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Bila-bila masa",
+  "widgetsC.tasks.settings.dueFilter.late": "Lewat tarikh",
   "widgetsC.tasks.settings.dueFilter.label": "Tarikh akhir",
   "widgetsC.tasks.settings.dueFilter.noDate": "Tiada tarikh akhir",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Minggu ini",

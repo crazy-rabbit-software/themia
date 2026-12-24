@@ -38,6 +38,7 @@
     "other": "\"{name}\" ve içindeki {count} görev bu bilgisayardan silinecek. Bu işlem geri alınamaz."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Herhangi bir zaman",
+  "widgetsC.tasks.settings.dueFilter.late": "Gecikmiş",
   "widgetsC.tasks.settings.dueFilter.label": "Son tarih",
   "widgetsC.tasks.settings.dueFilter.noDate": "Son tarihi yok",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Bu hafta",

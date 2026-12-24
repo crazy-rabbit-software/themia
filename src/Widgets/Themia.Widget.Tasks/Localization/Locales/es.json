@@ -38,6 +38,7 @@
     "other": "«{name}» y sus {count} tareas se eliminarán de este equipo. No se puede deshacer."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Cualquier momento",
+  "widgetsC.tasks.settings.dueFilter.late": "Vencida",
   "widgetsC.tasks.settings.dueFilter.label": "Vencimiento",
   "widgetsC.tasks.settings.dueFilter.noDate": "Sin fecha de vencimiento",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Esta semana",

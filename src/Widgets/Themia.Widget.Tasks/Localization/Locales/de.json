@@ -38,6 +38,7 @@
     "other": "„{name}“ und {count} Aufgaben darin werden von diesem PC gelöscht. Dies kann nicht rückgängig gemacht werden."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Jederzeit",
+  "widgetsC.tasks.settings.dueFilter.late": "Überfällig",
   "widgetsC.tasks.settings.dueFilter.label": "Fällig",
   "widgetsC.tasks.settings.dueFilter.noDate": "Kein Fälligkeitsdatum",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Diese Woche",

@@ -37,6 +37,7 @@
     "other": "A ó pa \"{name}\" àti iṣẹ́ {count} rẹ̀ rẹ́ kúrò lórí PC yìí. A kò lè mú èyí padà."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Àkókò èyíkéyìí",
+  "widgetsC.tasks.settings.dueFilter.late": "Ó ti pẹ́",
   "widgetsC.tasks.settings.dueFilter.label": "Ọjọ́ ìparí",
   "widgetsC.tasks.settings.dueFilter.noDate": "Kò sí ọjọ́ ìparí",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Ọ̀sẹ̀ yìí",

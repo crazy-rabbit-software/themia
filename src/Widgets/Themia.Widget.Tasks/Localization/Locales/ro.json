@@ -39,6 +39,7 @@
     "other": "„{name}” și cele {count} de activități ale ei vor fi șterse de pe acest PC. Acțiunea nu poate fi anulată."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Oricând",
+  "widgetsC.tasks.settings.dueFilter.late": "Restante",
   "widgetsC.tasks.settings.dueFilter.label": "Scadență",
   "widgetsC.tasks.settings.dueFilter.noDate": "Fără dată scadentă",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Săptămâna aceasta",

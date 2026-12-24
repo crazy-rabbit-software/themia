@@ -38,6 +38,7 @@
     "other": "\"{name}\" na kazi zake {count} vitafutwa kwenye Kompyuta hii. Hili haliwezi kutenduliwa."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Wakati wowote",
+  "widgetsC.tasks.settings.dueFilter.late": "Imechelewa",
   "widgetsC.tasks.settings.dueFilter.label": "Tarehe ya mwisho",
   "widgetsC.tasks.settings.dueFilter.noDate": "Hakuna tarehe ya mwisho",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Wiki hii",

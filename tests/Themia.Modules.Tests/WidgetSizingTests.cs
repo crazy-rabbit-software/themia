@@ -138,15 +138,15 @@ public sealed class WidgetSizingTests
     {
         // Owner, 2026-12-08: "One row component with two densities ... Each list picks a sensible default; user can switch."
         var compact = new TasksConfig();
-        var regular = new TasksConfig { Density = Themia.Sdk.Items.ItemDensity.Regular };
+        var dense = new TasksConfig { Density = Themia.Sdk.Items.ItemDensity.Dense };
 
         Assert.Equal(Themia.Sdk.Items.ItemDensity.Compact, compact.Density);
         Assert.Equal(1, compact.RowsShown.Lines);
-        Assert.Equal(2, regular.RowsShown.Lines);
+        Assert.Equal(2, dense.RowsShown.Lines);
         var tasks = ModuleCatalog.Of(new WidgetId("tasks"));
         // [S-18850] Under the head's band of 30, the add row of 30 under the rows.
         Assert.Equal(30 + (TasksConfig.NaturalItems * 30) + 30, tasks.Sizing(compact).Natural.Height);
-        Assert.Equal(30 + (TasksConfig.NaturalItems * 60) + 30, tasks.Sizing(regular).Natural.Height);
+        Assert.Equal(30 + (TasksConfig.NaturalItems * 40) + 30, tasks.Sizing(dense).Natural.Height);
     }
 
     [Fact]

@@ -40,6 +40,7 @@
     "other": "„{name}“ a jeho {count} úkolů budou odstraněny z tohoto počítače. Nejde to vrátit zpět."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Kdykoli",
+  "widgetsC.tasks.settings.dueFilter.late": "Po termínu",
   "widgetsC.tasks.settings.dueFilter.label": "Termín",
   "widgetsC.tasks.settings.dueFilter.noDate": "Bez termínu",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Tento týden",

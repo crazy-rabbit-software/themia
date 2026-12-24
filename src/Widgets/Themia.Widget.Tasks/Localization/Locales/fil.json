@@ -38,6 +38,7 @@
     "other": "Buburahin sa PC na ito ang \"{name}\" at ang {count} gawain nito. Hindi na ito maa-undo."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Anumang oras",
+  "widgetsC.tasks.settings.dueFilter.late": "Lampas na",
   "widgetsC.tasks.settings.dueFilter.label": "Takdang petsa",
   "widgetsC.tasks.settings.dueFilter.noDate": "Walang takdang petsa",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Ngayong linggo",

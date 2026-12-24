@@ -18220,7 +18220,7 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-20793]** **The headline** (WR-157): the one thing a list says in a box under one item, as a lone item through the rows'
   forms ([S-20604]): what its rolled-up title bar says ([S-20166]), or its kind's own (`HeadFrame.Headline`): the next meeting and
   its start, the next task and how many are due (none due: open), today's high under its sky, the process and the app that take the
-  most. `HeadlineItem`; tests `HeadFormsTests.S20793_`, `RowNarrowTests.S20793_`.
+  most. `HeadlineItem`; tests `HeadFormsTests.S20793_`.
 - **[S-20794]** **A narrow list's rows** (WR-157; a row keeps its height, [S-14810]): what leaves first is [S-21596]'s; under the
   room of some five letters the lead stands alone in the middle, at most the card's width. The first row in sight is never faded. An add
   row leaves where no row stands whole over it; its words are never cut: a narrow one says "Add", one too narrow for that is its + alone

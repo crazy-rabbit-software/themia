@@ -40,6 +40,7 @@
     "other": "«{name}» і його {count} завдання буде видалено з цього ПК. Це не можна скасувати."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Будь-коли",
+  "widgetsC.tasks.settings.dueFilter.late": "Прострочено",
   "widgetsC.tasks.settings.dueFilter.label": "Термін",
   "widgetsC.tasks.settings.dueFilter.noDate": "Без терміну",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Цього тижня",
