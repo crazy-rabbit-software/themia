@@ -1506,7 +1506,6 @@
           "scale": 1,
           "config": {
             "kind": "brightness",
-            "style": "thin",
             "screens": "All"
           }
         },

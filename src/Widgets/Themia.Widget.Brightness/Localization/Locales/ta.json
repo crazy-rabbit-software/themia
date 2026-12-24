@@ -2,7 +2,6 @@
   "panels.brightness.all": "எல்லாத் திரைகளும்",
   "panels.brightness.desc": "திரை ஒளிர்வுக்கு ஒரு ஸ்லைடர்",
   "panels.brightness.label": "ஒளிர்வு",
-  "panels.brightness.level": "ஒளிர்வு {level}",
   "panels.brightness.none": "அமைக்கக்கூடிய திரை ஒளிர்வு இல்லை",
   "panels.brightness.own": "அது உள்ள திரை மட்டும்",
   "panels.brightness.ownNone": "இந்தத் திரையின் ஒளிர்வை அமைக்க முடியாது",
