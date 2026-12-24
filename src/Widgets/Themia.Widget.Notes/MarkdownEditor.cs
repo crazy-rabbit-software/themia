@@ -52,7 +52,10 @@ internal sealed class MarkdownEditor
     private const string Scope = "notes-editor";
 
     /// <summary>A monospace face every Windows install has.</summary>
-    private const string MonoFont = "Consolas";
+    internal const string MonoFont = "Consolas";
+
+    /// <summary>RichEdit's lengths are points, the note's DIPs: 72 and 96 to the inch.</summary>
+    private const double Points = 72.0 / 96;
 
     /// <summary>VK_PROCESSKEY: a key an input method editor is consuming. Never intercepted.</summary>
     private const int ImeProcessKey = 0xE5;
@@ -164,7 +167,7 @@ internal sealed class MarkdownEditor
     /// <summary>Raised after every edit the user made (typing, a command, undo, paste) — never for <see cref="Load"/>.</summary>
     public event Action<string>? TextEdited;
 
-    /// <summary>Base text size in DIPs; headings are drawn larger than this.</summary>
+    /// <summary>The text's size in DIPs, a heading's too ([S-21722]: it is told by its weight).</summary>
     public double FontSize
     {
         get => _fontSize;
@@ -180,27 +183,6 @@ internal sealed class MarkdownEditor
             Restyle();
         }
     }
-
-    /// <summary>[S-20853] The room the text shows in, for its headings to hold their words in and to leave some of it to the rest; 0: not known.</summary>
-    public (double Width, double Height) Room
-    {
-        set
-        {
-            if (Math.Abs(value.Width - _room.Width) < 0.5 && Math.Abs(value.Height - _room.Height) < 0.5)
-            {
-                return;
-            }
-
-            var before = _lines.Where(IsTitle).Select(TitleSize).ToList();
-            _room = value;
-            if (!before.SequenceEqual(_lines.Where(IsTitle).Select(TitleSize)))
-            {
-                Restyle();
-            }
-        }
-    }
-
-    private (double Width, double Height) _room;
 
     public bool Wrap
     {
@@ -263,6 +245,84 @@ internal sealed class MarkdownEditor
         Box.Document.Selection.SetRange(0, 0);
         Commit(record: false, raise: false);
     }
+
+    /// <summary>
+    /// [S-21722] Tick the task on the source line <paramref name="line"/>, or untick it, as an edit of the user's: one step of undo, one
+    /// <see cref="TextEdited"/>. False where that line is no task (any more).
+    /// </summary>
+    public bool Tick(int line)
+    {
+        if (_readOnly || _detached || line < 0 || line >= _lines.Count || NoteEditing.ToggleTaskLine(_text, line) is not { } toggled)
+        {
+            return false;
+        }
+
+        var (start, end) = Selection();
+        Apply(new NoteEdit(toggled, start, end));
+        return true;
+    }
+
+    /// <summary>Put the caret at <paramref name="offset"/> of the note.</summary>
+    public void PlaceCaret(int offset)
+    {
+        var at = Math.Clamp(offset, 0, _text.Length);
+        Box.Document.Selection.SetRange(at, at);
+    }
+
+    /// <summary>The caret's place in the note, and the source line it is on.</summary>
+    public (int Offset, int Line) Caret
+    {
+        get
+        {
+            var (_, end) = Selection();
+            return (end, NoteEditing.LineIndexAt(_text, end));
+        }
+    }
+
+    /// <summary>
+    /// The baseline of the first text line of the source line <paramref name="line"/> as laid out now, in DIPs from the top of the text's room and
+    /// from the text's own top however far it is scrolled; null before it was laid out.
+    /// </summary>
+    public double? BaselineOf(int line)
+    {
+        if (line < 0 || line >= _lineStarts.Length || Scroller is not { } scroll)
+        {
+            return null;
+        }
+
+        Box.Document.GetRange(_lineStarts[line], _lineStarts[line]).GetPoint(HorizontalCharacterAlignment.Left, VerticalCharacterAlignment.Baseline, PointOptions.ClientCoordinates, out var point);
+        return point.Y + scroll.VerticalOffset;
+    }
+
+    /// <summary>The text's own scroller, which its template makes; null before that.</summary>
+    public ScrollViewer? Scroller => _scroller ??= Find(Box);
+
+    private ScrollViewer? _scroller;
+
+    private static ScrollViewer? Find(DependencyObject at)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(at); i++)
+        {
+            var child = VisualTreeHelper.GetChild(at, i);
+            if ((child as ScrollViewer ?? Find(child)) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// [S-21722] The keys left the text for one of its own menus: it is still being written in. <see cref="MenuLeft"/> says when that is over
+    /// without the keys coming back.
+    /// </summary>
+    public bool InMenu => _menuOpen || (Box.XamlRoot is { } root && FocusManager.GetFocusedElement(root) is DependencyObject focused && InPopup(root, focused));
+
+    /// <summary>The text's menu closed.</summary>
+    public event Action? MenuLeft;
+
+    private bool _menuOpen;
 
     /// <summary>[S-1359] Run a format on the selection, focusing the note first so the caret lands where the command left it.</summary>
     public void Run(NoteCommand command)
@@ -478,9 +538,11 @@ internal sealed class MarkdownEditor
         var line = _lines[index];
         var at = _lineStarts[index];
 
-        // [S-6700] The line is its step's exactly: a title's 28, a body line's 20 (RichEdit's spacing is in points).
-        var paragraph = Box.Document.GetRange(at, at + line.Spans.Sum(s => s.Text.Length));
-        paragraph.ParagraphFormat.SetLineSpacing(LineSpacingRule.Exactly, (float)(LineOf(line) * 0.75));
+        // [S-6700] [S-21722] Every line is Body's exactly, with the half gap over and under it a line of a list has where it is read
+        // (RichEdit's lengths are in points).
+        var paragraph = Box.Document.GetRange(at, at + line.Spans.Sum(s => s.Text.Length)).ParagraphFormat;
+        paragraph.SetLineSpacing(LineSpacingRule.Exactly, (float)(FamilyType.Body.LineHeight * Points));
+        paragraph.SpaceBefore = paragraph.SpaceAfter = (float)(NoteReading.Half * Points);
 
         foreach (var span in line.Spans)
         {
@@ -495,31 +557,8 @@ internal sealed class MarkdownEditor
         }
     }
 
-    /// <summary>
-    /// [S-6700] A note's title (a first-level heading) is Title, 20 on its 28 line; every other line is
-    /// Body, 14 on 20, a lower heading in BodyStrong. On a compact width the title is BodyStrong too
-    /// ([S-1363]): there a heading half as large again wraps its marker onto a line of its own.
-    /// </summary>
-    private bool IsTitle(NoteLine line) => line.Kind == NoteLineKind.Heading1;
-
-    /// <summary>The line a note's line stands on, in DIPs: the title's or the body's, at the note's text size.</summary>
-    private double LineOf(NoteLine line)
-        => IsTitle(line) ? TitleSize(line) * FamilyType.Title.LineHeight / FamilyType.Title.FontSize : _fontSize * FamilyType.Body.LineHeight / FamilyType.Body.FontSize;
-
-    /// <summary>[S-20853] A title's size: its step, less where its mark and first word, or its longest word, would not stand on one line, or all of it would take most of the card.</summary>
-    private double TitleSize(NoteLine line)
-    {
-        var text = line.Source;
-        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var ems = words.Length < 2 ? 0 : Math.Max(HeroFit.Ems(words[0] + " " + words[1]), HeroFit.Ems(NoteGlance.LongestWord(text)));
-        var size = NoteForms.HeadingSize(_room.Width, ems, _fontSize * FamilyType.Title.FontSize / FamilyType.Body.FontSize, _fontSize);
-        return NoteForms.HeadingSizeIn(_room.Width, _room.Height, HeroFit.Ems(text), size, _fontSize);
-    }
-
     private FormatKey KeyFor(NoteLine line, NoteSpan span)
     {
-        var size = IsTitle(line) ? TitleSize(line) : _fontSize;
-
         // [S-6700] Two weights: a heading and a bold span are 600, everything else 400.
         var heading = line.Kind is NoteLineKind.Heading1 or NoteLineKind.Heading2 or NoteLineKind.Heading3;
         var weight = span.Has(NoteSpanStyle.Bold) || heading ? FontWeights.SemiBold.Weight : FontWeights.Normal.Weight;
@@ -530,8 +569,7 @@ internal sealed class MarkdownEditor
             : line.Kind is NoteLineKind.Code or NoteLineKind.Quote || (line.Kind == NoteLineKind.Task && line.Checked) ? Ink.Secondary
             : Ink.Primary;
 
-        // RichEdit sizes are points; the note's size is DIPs (96 per inch, 72 points per inch).
-        return new FormatKey((float)(size * 0.75), weight, span.Has(NoteSpanStyle.Italic), span.Has(NoteSpanStyle.Strike), mono, ink);
+        return new FormatKey((float)(_fontSize * Points), weight, span.Has(NoteSpanStyle.Italic), span.Has(NoteSpanStyle.Strike), mono, ink);
     }
 
     private ITextCharacterFormat Format(FormatKey key)
@@ -843,6 +881,8 @@ internal sealed class MarkdownEditor
             {
                 _bar = null;
             }
+
+            MenuLeft?.Invoke();
         });
         _bar = shown;
     }
@@ -913,8 +953,14 @@ internal sealed class MarkdownEditor
     /// </summary>
     private void BuildMenu()
     {
+        _menu.Closed += (_, _) =>
+        {
+            _menuOpen = false;
+            MenuLeft?.Invoke();
+        };
         _menu.Opening += (_, _) =>
         {
+            _menuOpen = true;
             CloseBar();
             ItemMenu.Fill(_menu, Entries(NoteMenuOpening.Context));
         };

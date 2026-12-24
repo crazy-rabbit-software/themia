@@ -66,15 +66,16 @@ internal sealed partial class NotesView
         OpenPicker(_pool.Notes, _shownId);
     }
 
-    /// <summary>[S-1364] [S-20236] The picker's menu under it: every note (the shown one checked), then New note.</summary>
+    /// <summary>[S-1364] [S-20236] The picker's menu under it: every note with when it was written (the shown one checked), then New note.</summary>
     private void OpenPicker(IReadOnlyList<NoteMeta> notes, string? shownId)
     {
+        var now = Now;
         var entries = new List<ItemMenuEntry>();
-        foreach (var pick in NoteMenus.Picker(notes, shownId, NotesStr.Notes_NamePlaceholder.Text(), NotesStr.Notes_NewNote.Text()))
+        foreach (var pick in NoteMenus.Picker(notes, shownId, NotesStr.Notes_NamePlaceholder.Text(), NotesStr.Notes_NewNote.Text(), at => NotePhrase.Written(at) is { } written ? NotePhrase.When(Strings.Current, written, now) : null))
         {
             if (pick.Id is { } id)
             {
-                entries.Add(new ItemMenuEntry(null, pick.Title, () => Pick(id), Checked: pick.Shown));
+                entries.Add(new ItemMenuEntry(null, pick.Title, () => Pick(id), Checked: pick.Shown, Detail: pick.Written));
             }
             else
             {
@@ -83,7 +84,8 @@ internal sealed partial class NotesView
             }
         }
 
-        ItemMenu.Open(_picker, entries);
+        // A small card has no bar: the menu stands at what it says.
+        ItemMenu.Open(Barred && _picker.Visibility == Visibility.Visible ? _picker : this, entries);
     }
 
     /// <summary>
@@ -141,10 +143,7 @@ internal sealed partial class NotesView
         // What was just typed in the note is searched too.
         Flush();
         UpdateBody();
-        if (!Finding)
-        {
-            FitLinesSoon();
-        }
+        UpdatePhrase();
     }
 
     /// <summary>
@@ -217,7 +216,7 @@ internal sealed partial class NotesView
 
         if (_state == NoteState.Ready)
         {
-            _editor.Box.Focus(FocusState.Programmatic);
+            Write(0, null);
         }
     }
 

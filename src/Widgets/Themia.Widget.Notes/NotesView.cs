@@ -33,33 +33,28 @@ namespace Themia.App.Widgets;
 /// rather than quietly showing another ([S-1347]).
 /// </para>
 /// <para>
-/// The editing itself is <see cref="MarkdownEditor"/> (its formats are the text's own menus, [S-14772]); this view binds it to
-/// the pool, saves on a debounce and on blur and detach, and draws the head ([S-20235]: the note's name,
-/// its picker and "…", the search icon, the problem glyph while a write failed) over the text alone (<see cref="NotesLayout"/>).
+/// The note stands to be read (<see cref="NoteReadView"/>, or <see cref="NoteSmallView"/> in a small card) until its words are clicked; then
+/// <see cref="MarkdownEditor"/> has its place until the keys leave it ([S-21722]; its formats are the text's own menus, [S-14772]). This view
+/// binds both to the pool, saves on a debounce, on a tick and on blur and detach, and draws the head ([S-20235]: the note's name,
+/// what is left of its tasks, its picker and "…", the search icon, the problem glyph while a write failed) over the text alone.
 /// A note it cannot show is a message under the head. It shows the one note at every size; another is picked or searched for in
 /// the head, never from a list beside the text.
 /// </para>
 /// </summary>
 internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware, IWidgetContextActions, IWidgetKeys
 {
-    /// <summary>[S-20055] The editor pads all four sides itself ([S-14770]); the edge the head stands on has the head, not the editor's
-    /// padding ([S-20296]). By the config alone, never the form: the card asks once, not at every size.</summary>
-    public ContentInset Inset => _config.Head.Place switch
-    {
-        HeadPlace.Top => ContentInset.Face with { Top = 0 },
-        HeadPlace.Bottom => ContentInset.Face with { Foot = 0 },
-        _ => ContentInset.Face,
-    };
+    /// <summary>[S-21710] The text keeps its own insets, none on a Transparent card (<see cref="NoteForms.PageInset"/>): the card moves nothing.</summary>
+    public ContentInset Inset => ContentInset.None;
 
     /// <summary>[S-20167] The head's hairline follows what the note stands on.</summary>
     public void ApplyGround(WidgetGround ground)
     {
         _frame.Ground = ground;
+        _found.Ground = ground;
         _bare = ground == WidgetGround.Transparent;
-        if (_glance is { Visibility: Visibility.Visible })
-        {
-            UpdateBody();
-        }
+        _frame.Apart = _bare;
+        PadText();
+        Lay();
     }
 
     /// <summary>[S-20164] The card menu's lines: the head's own.</summary>
@@ -125,6 +120,9 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     /// <summary>A box in the head (the search's, the name's) has the keys.</summary>
     private bool _headFocused;
 
+    /// <summary>[S-21723] "Edited 18 minutes ago" grows older.</summary>
+    private IDisposable? _clock;
+
     private bool _detached;
 
     public NotesView(IWidgetHost host)
@@ -146,6 +144,10 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _editor.Box.SizeChanged += (_, _) => FitLinesSoon();
         _editor.Box.GotFocus += OnEditorGotFocus;
         _editor.Box.LostFocus += OnEditorLostFocus;
+        _editor.MenuLeft += OnMenuLeft;
+        _reader.Ticked += OnTicked;
+        _reader.Picked += OnPicked;
+        _small.Tapped += OnSmallTapped;
 
         // The dispatcher timer is the debounce. Where there is no dispatcher queue (a design-time or
         // test host) the note is still handed over on blur and on detach; only save-as-you-type is lost.
@@ -179,10 +181,12 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         };
 
         _frame.Least(static () => OneSize.FormsDecide);
+        _frame.Add(_reader);
         _frame.Add(_editor.Box);
         _frame.Add(_found);
         _frame.Add(_message);
         Children.Add(_frame);
+        Children.Add(_small);
         _status.Place(this);
     }
 
@@ -226,9 +230,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         box.CornerRadius = Family.Radius;
 
         // [S-14770] [S-14303] The field is the card's whole box under the head, edge to edge and to its foot (WR-3: "the inset is padding
-        // inside the item, never a margin round the items"); the words stand in the inset, [S-20847] under the head
-        // where a list's first line does (StandHead).
-        box.Padding = new Thickness(FamilySpace.Inset);
+        // inside the item, never a margin round the items"); the words stand in the insets of the note as it is read (PadText).
         box.Margin = default;
         box.MinHeight = 0;
         box.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -245,7 +247,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
-        // Nothing to tick: a note changes when it is typed in, not when time passes.
+        // A note changes when it is typed in, not when time passes; how long ago that was does.
+        _clock = ticker.Subscribe(TimeSpan.FromMinutes(1), UpdatePhrase);
         _pool = _host.Notes;
 
         if (_pool is not null)
@@ -274,7 +277,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _config = config as NotesConfig ?? new NotesConfig();
         StandHead();
 
-        // [S-6700] The note is Body (its title Title) at the text size every widget follows: no size of its own.
+        // [S-6700] The note is Body at the text size every widget follows: no size of its own.
         _editor.FontSize = FamilyType.Body.FontSize;
         _editor.Wrap = true;
 
@@ -383,7 +386,9 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         if (newDocument)
         {
+            StopWriting();
             _editor.Reset(text ?? string.Empty);
+            _reader.ToTop();
         }
         else if (!_dirty && text is not null)
         {
@@ -392,51 +397,55 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             // write wins.
             _editor.Load(text);
         }
-
     }
 
     /// <summary>The note can be typed in: a real note, or a preview's draft that is never saved.</summary>
     private bool Editable => _state is NoteState.Ready or NoteState.Unbound;
 
     /// <summary>
-    /// The body under the head: what the search found while it has words in it ([S-20237]), else the note, or [S-1347] [S-6714]
-    /// what the widget says when it cannot show one: the note's glyph for a note that is gone or a PC with no notes, the
-    /// warning for a note whose file could not be read.
+    /// The body under the head: what the search found while it has words in it ([S-20237]), else the note, to read or, while it is written in, its
+    /// text ([S-21722]); or [S-1347] [S-6714] what the widget says when it cannot show one: the note's glyph for a note that is gone or a PC with
+    /// no notes, the warning for a note whose file could not be read. A small card has the note's words alone ([S-21721]).
     /// </summary>
     private void UpdateBody()
     {
-        _found.Visibility = Finding ? Visibility.Visible : Visibility.Collapsed;
-        if (Finding)
-        {
-            _message.Hide();
-            _editor.Box.Visibility = Visibility.Collapsed;
-            ShowGlance([]);
-            ShowFound();
-            return;
-        }
-
-        var lines = _form == NoteForm.Glance ? NoteGlance.LinesOf(_editor.Text) : [];
         var sentence = _state switch
         {
-            NoteState.Deleted => NotesStr.Notes_NoteGone.Text(),
+            NoteState.Deleted => NotesStr.Notes_Deleted.Text(),
             NoteState.Unreadable => NotesStr.WidgetsC_Notes_Unreadable.Text(),
             NoteState.Unavailable => NotesStr.WidgetsC_Notes_Unavailable.Text(),
-            // [S-20847] The hint an empty note's text field gives, where the card has no room for the field.
-            _ when _form == NoteForm.Glance && lines.Count == 0 => NotesStr.Notes_Placeholder.Text(),
             _ => null,
         };
 
-        ShowGlance(sentence is null ? lines : []);
-        if (sentence is null)
+        var note = !Finding && sentence is null;
+        var small = note && Small;
+        _found.Visibility = Seen(Finding);
+        _small.Visibility = Seen(small);
+        _frame.Visibility = Seen(!small);
+        _reader.Visibility = Seen(note && !small && !_writing);
+        _editor.Box.Visibility = Seen(note && !small && _writing);
+        if (note || Finding)
         {
             _message.Hide();
-            _editor.Box.Visibility = Visibility.Visible;
-            return;
+        }
+        else
+        {
+            // [S-1347] A deleted note's own way on: the picker, from the message too.
+            var pick = _state == NoteState.Deleted ? NotesStr.Notes_Pick.Text() : null;
+            _message.Show(_state == NoteState.Unreadable ? StatusKind.Problem : StatusKind.Empty, Glyphs.Note, sentence!, pick, pick is null ? null : OnPickerClick);
         }
 
-        _message.Show(_state == NoteState.Unreadable ? StatusKind.Problem : StatusKind.Empty, Glyphs.Note, sentence);
-        _editor.Box.Visibility = Visibility.Collapsed;
+        if (Finding)
+        {
+            ShowFound();
+        }
+        else if (note && !_writing)
+        {
+            Read();
+        }
     }
+
+    private static Visibility Seen(bool seen) => seen ? Visibility.Visible : Visibility.Collapsed;
 
     private void OnPoolChanged(string? id)
     {
@@ -463,6 +472,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private void OnTextEdited(string text)
     {
+        UpdatePhrase();
         if (_detached || _state != NoteState.Ready)
         {
             // A preview's draft has nowhere to go.
@@ -500,13 +510,17 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             return;
         }
 
-        var inset = FamilySpace.Inset;
-        var room = box.ActualHeight - TextTop - inset;
-        var foot = inset + NotesLayout.CutLine(room, _editor.LineBottoms(room));
+        StandLine();
+        var room = box.ActualHeight - TextTop - TextFoot;
+        var bottoms = _editor.LineBottoms(room);
+        var foot = TextFoot + (bottoms.Count > 0 && bottoms[^1] > room + 0.5 ? NotesLayout.CutLine(room, bottoms)
+            : NotesLayout.LeadFoot(room, bottoms.Count > 0 ? bottoms[^1] : 0, _lead));
         if (Math.Abs(box.Padding.Bottom - foot) > 0.01)
         {
-            box.Padding = new Thickness(inset, TextTop, TextEnd, foot);
+            box.Padding = box.Padding with { Bottom = foot };
         }
+
+        ScrollToLead();
     }
 
     /// <summary>
@@ -524,7 +538,10 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _editorFocused = false;
         Flush();
         UpdateKeyboard();
-        StopWriting();
+        if (!_editor.InMenu)
+        {
+            StopWriting();
+        }
     }
 
     /// <summary>Typing asks for the keyboard: the editor, and the head's boxes.</summary>
@@ -571,16 +588,17 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private void ShowUnsaved(bool unsaved)
     {
-        var words = unsaved ? NotesStr.WidgetsC_Notes_NotSaved.Text() : string.Empty;
+        var words = unsaved ? NotesStr.Notes_NotSavedTrying.Text() : string.Empty;
         var changed = words != _unsaved;
         _unsaved = words;
 
-        // [S-20854] Where the words are drawn without the text they have the mark in a place of its own.
-        _status.Show(unsaved && _form != NoteForm.Glance ? [words] : [], busy: false, false);
+        // [S-21721] A small card has the mark in the count's place.
+        _status.Show(unsaved && !Small ? [words] : [], busy: false, false);
         if (changed)
         {
             PadText();
             UpdateBody();
+            UpdatePhrase();
         }
     }
 
@@ -601,6 +619,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _tools.Want(_more, NoteMenus.More(_state is NoteState.Ready or NoteState.Unbound).Count > 0);
         UpdateBody();
         UpdateStatus();
+        UpdatePhrase();
     }
 
     /// <summary>[S-20236] "…": what acts on the note shown (<see cref="NoteMenus.More"/>), as a menu under it.</summary>
@@ -655,6 +674,9 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _editor.TextEdited -= OnTextEdited;
         _editor.Box.GotFocus -= OnEditorGotFocus;
         _editor.Box.LostFocus -= OnEditorLostFocus;
+        _editor.MenuLeft -= OnMenuLeft;
+        _clock?.Dispose();
+        _clock = null;
         _editor.Detach();
         _surface?.RequestTextInput(false);
     }

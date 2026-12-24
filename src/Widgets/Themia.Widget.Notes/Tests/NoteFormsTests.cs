@@ -1,112 +1,228 @@
 using Themia.Core.Model;
 using Themia.Core.Notes;
+using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Widget.Notes.Tests;
 
-/// <summary>[S-20847] What a note shows at every size.</summary>
+/// <summary>[S-21721] The forms of a note by its card.</summary>
 public sealed class NoteFormsTests
 {
+    private const string Hint = "Type your notes here…";
+
+    /// <summary>A text's width near enough for a rule: half its size a letter.</summary>
+    private static double Wide(string text, TypeStep step) => Math.Ceiling(text.Length * step.FontSize / 2);
+
+    private static NoteSaid Said(string note = "- [x] Oat milk\n- [ ] Coffee beans\n- [ ] Flowers for Mia\n- [ ] Bread", string name = "Groceries", bool unsaved = false)
+        => NoteSaid.Of(name, NoteReading.Of(note, name), unsaved, Hint);
+
+    private static NotePlan Lay(double w, double h, NoteSaid? said = null, bool bare = false, Func<string, TypeStep, double>? wide = null)
+        => NoteForms.Lay(NoteForms.Fit(new HeadConfig(), w, h), said ?? Said(), w, h, bare, wide ?? Wide);
+
     [Theory]
-    [InlineData(20, 20, NoteForm.Glance)]
-    [InlineData(600, 20, NoteForm.Glance)]
-    [InlineData(60, 160, NoteForm.Glance)]
-    [InlineData(160, 60, NoteForm.Glance)]
-    [InlineData(120, 240, NoteForm.Glance)]
-    [InlineData(160, 80, NoteForm.Glance)]
-    [InlineData(160, 120, NoteForm.Titled)]
-    [InlineData(300, 230, NoteForm.Titled)]
-    public void S20847_a_card_too_small_to_write_in_shows_the_notes_words(double w, double h, NoteForm form)
-        => Assert.Equal(form, NoteForms.Fit(new HeadConfig(), w, h));
+    [InlineData(20, 20, NoteForm.Count)]
+    [InlineData(40, 600, NoteForm.Count)]
+    [InlineData(80, 20, NoteForm.Line)]
+    [InlineData(150, 50, NoteForm.Line)]
+    [InlineData(300, 30, NoteForm.Line)]
+    [InlineData(60, 60, NoteForm.Pile)]
+    [InlineData(90, 400, NoteForm.Pile)]
+    [InlineData(110, 60, NoteForm.Row)]
+    [InlineData(300, 60, NoteForm.Row)]
+    [InlineData(110, 100, NoteForm.Tile)]
+    [InlineData(160, 90, NoteForm.Page)]
+    [InlineData(800, 800, NoteForm.Page)]
+    public void S21721_the_form_is_the_cards_shape(double w, double h, NoteForm form) => Assert.Equal(form, NoteForms.Fit(new HeadConfig(), w, h));
 
     [Fact]
-    public void S20847_a_larger_note_never_goes_back_to_words_to_read()
+    public void S21721_a_small_card_says_the_name_what_is_left_and_the_open_tasks()
     {
-        for (var w = 20.0; w <= 800; w += 10)
+        Assert.Equal(["3"], Words(Lay(20, 20)));
+        Assert.Equal(["3 left"], Words(Lay(40, 20)));
+        Assert.Equal(["Groceries", "3"], Words(Lay(80, 20)));
+        Assert.Equal(["3 left", "Coffee beans"], Words(Lay(60, 60)));
+        Assert.Equal(["Groceries", "3 left", "Coffee beans", "Flowers for Mia"], Words(Lay(120, 90)));
+        Assert.Equal(["Groceries", "3", "Coffee beans"], Words(Lay(80, 60)));
+        Assert.Equal(["Groceries", "Coffee beans, Flowers for Mia, Bread", "3 left"], Words(Lay(300, 30)));
+        Assert.Equal(["3 left", "Groceries", "Coffee beans, Flowers for Mia, Bread"], Words(Lay(300, 60)));
+    }
+
+    [Fact]
+    public void S21721_a_note_without_tasks_shows_its_first_lines_and_no_count()
+    {
+        var said = Said("The key hangs in the shed.\nMarch");
+        Assert.Equal(["G"], Words(Lay(20, 20, said)));
+        Assert.Equal(["Groceries", "The key hangs in the shed.", "March"], Words(Lay(110, 100, said)));
+    }
+
+    [Fact]
+    public void S21721_a_name_too_long_to_be_known_by_gives_its_place_to_what_is_left()
+    {
+        var said = Said(name: "Refurbishment");
+        Assert.Equal(["3 left"], Words(Lay(60, 20, said)));
+        Assert.Equal(["Refurbishment", "3"], Words(Lay(80, 20, said)));
+        Assert.Equal(["Coffee beans"], Words(Lay(60, 60, Said("Coffee beans", "WWWWWWWWWWWWWWW"), wide: (t, s) => t.Contains('W', StringComparison.Ordinal) ? 200 : Wide(t, s))));
+    }
+
+    [Fact]
+    public void S21721_a_task_is_whole_on_as_many_lines_as_it_needs_while_the_card_reaches()
+    {
+        var plan = Lay(110, 200, Said("- [ ] Mend the gate by the compost heap\n- [ ] Bread"));
+        var mend = plan.Texts.Single(t => t.Words.StartsWith("Mend", StringComparison.Ordinal));
+        Assert.Equal((3, 48), (mend.Rows, mend.Box.Height));
+        Assert.Equal(mend.Box.Y + 52, plan.Texts[^1].Box.Y);
+        Assert.Equal(2, Lay(110, 90, Said("- [ ] Mend the gate by the compost heap")).Texts[^1].Rows);
+    }
+
+    [Theory]
+    [InlineData("Groceries", "- [x] Oat milk\n- [ ] Coffee beans\n- [ ] Flowers for Mia\n- [ ] Bread")]
+    [InlineData("Things to do before we go", "- [ ] Coffee beans\n- [ ] Flowers for Mia")]
+    [InlineData("Allotment", "- [ ] Mend the gate by the compost heap\n- [ ] Ask about the shared mower")]
+    [InlineData("Plumber", "The plumber comes on Thursday between eight and ten.\nThe key is with the neighbours.")]
+    [InlineData("Plumber", "")]
+    public void S21721_a_larger_card_keeps_every_word_a_smaller_one_says(string name, string note)
+    {
+        foreach (var (unsaved, bare) in new[] { (false, false), (true, false), (false, true), (true, true) })
         {
-            for (var h = 20.0; h <= 800; h += 10)
+            var said = Said(note, name, unsaved);
+            HashSet<string> Says(double w, double h)
             {
-                var here = NoteForms.Fit(new HeadConfig(), w, h);
-                Assert.True(NoteForms.Fit(new HeadConfig(), w + 10, h) <= here && NoteForms.Fit(new HeadConfig(), w, h + 10) <= here, $"{w}x{h}");
+                var plan = Lay(w, h, said, bare);
+                var facts = said.Words.Where(line => plan.Texts.Any(t => t.Words.Contains(line, StringComparison.Ordinal))).Take(1).ToHashSet(StringComparer.Ordinal);
+                if (plan.Texts.Any(t => t.Words == name))
+                {
+                    facts.Add("the name");
+                }
+
+                if (plan.Warning.Width > 0 || plan.Texts.Any(t => t.Words.Split(' ')[0] == $"{said.Left}"))
+                {
+                    facts.Add("what is left, or the warning");
+                }
+
+                return facts;
+            }
+
+            for (var w = 20.0; w <= 800; w += 10)
+            {
+                for (var h = 20.0; h <= 800; h += 10)
+                {
+                    var small = Says(w, h);
+                    foreach (var (lw, lh) in new[] { (w + 10, h), (w, h + 10) }.Where(b => NoteForms.Fit(new HeadConfig(), b.Item1, b.Item2) != NoteForm.Page))
+                    {
+                        Assert.True(small.IsSubsetOf(Says(lw, lh)), $"{name} {w}x{h} [{string.Join(", ", small)}] then {lw}x{lh} [{string.Join(", ", Says(lw, lh))}]");
+                    }
+                }
             }
         }
     }
 
     [Fact]
-    public void S20853_a_heading_shrinks_to_its_longest_word_and_never_under_the_text()
+    public void S21721_a_done_task_is_never_told_as_one_to_do_and_an_empty_note_gives_its_hint()
     {
-        Assert.Equal(20, NoteForms.HeadingSize(276, 8, 20, 14));
-        Assert.Equal(16.5, NoteForms.HeadingSize(116, 7, 20, 14));
-        Assert.Equal(14, NoteForms.HeadingSize(60, 8, 20, 14));
-        Assert.Equal(20, NoteForms.HeadingSize(0, 8, 20, 14));
+        Assert.Equal(["Groceries"], Words(Lay(110, 100, Said("- [x] Oat milk"))));
+        Assert.Equal(["Groceries", Hint], Words(Lay(110, 100, Said(""))));
     }
 
     [Fact]
-    public void S20853_a_long_heading_shrinks_in_a_low_card_and_a_short_one_does_not()
+    public void S21721_the_warning_stands_in_the_counts_place()
     {
-        Assert.Equal(20, NoteForms.HeadingSizeIn(216, 73, 7, 20, 14));
-        Assert.Equal(14, NoteForms.HeadingSizeIn(216, 73, 30, 20, 14));
-        Assert.Equal(20, NoteForms.HeadingSizeIn(276, 400, 30, 20, 14));
-        Assert.Equal(20, NoteForms.HeadingSizeIn(0, 0, 30, 20, 14));
+        foreach (var (w, h) in new[] { (20.0, 20.0), (80, 20), (60, 60), (110, 60), (110, 100), (300, 30), (300, 60) })
+        {
+            var plan = Lay(w, h, Said(unsaved: true));
+            Assert.Equal((16, 16), (plan.Warning.Width, plan.Warning.Height));
+            Assert.DoesNotContain(plan.Texts, t => t.Words is "3" or "3 left");
+            Assert.All(plan.Texts, t => Assert.False(Meet(t.Box, plan.Warning), $"{w}x{h}"));
+        }
     }
 
     [Theory]
-    [InlineData(20, 20, false, GlanceWay.Letter, GlanceMark.None)]
-    [InlineData(20, 80, false, GlanceWay.Turned, GlanceMark.None)]
-    [InlineData(600, 20, false, GlanceWay.Row, GlanceMark.None)]
-    [InlineData(100, 60, false, GlanceWay.Lines, GlanceMark.None)]
-    [InlineData(20, 20, true, GlanceWay.Letter, GlanceMark.Alone)]
-    [InlineData(40, 40, true, GlanceWay.Row, GlanceMark.Under)]
-    [InlineData(40, 120, false, GlanceWay.Turned, GlanceMark.None)]
-    [InlineData(20, 80, true, GlanceWay.Letter, GlanceMark.Under)]
-    [InlineData(600, 20, true, GlanceWay.Row, GlanceMark.Beside)]
-    public void S20854_the_words_stand_as_the_card_lets_them_and_the_mark_beside_them(double w, double h, bool unsaved, GlanceWay way, GlanceMark mark)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21721_at_every_size_the_parts_stand_whole_inside_apart_and_on_the_type_steps(bool bare)
     {
-        var plan = NoteGlance.Plan(w, h, 5, unsaved);
-        Assert.Equal((way, mark), (plan.Way, plan.Mark));
-        Assert.InRange(plan.Size, 9, 14);
-    }
-
-    [Fact]
-    public void S20854_a_larger_card_never_holds_fewer_letters()
-    {
-        for (var w = 20.0; w <= 800; w += 10)
+        foreach (var said in new[] { Said(), Said("Just words"), Said(name: "A name far longer than any small card is wide, by a good deal"), Said("") })
         {
-            for (var h = 20.0; h <= 800; h += 10)
+            for (var w = 20.0; w <= 800; w += 10)
             {
-                Assert.True(Letters(w + 10, h) >= Letters(w, h) - 0.001 && Letters(w, h + 10) >= Letters(w, h) - 0.001, $"{w}x{h}");
+                for (var h = 20.0; h <= 800; h += 10)
+                {
+                    var plan = Lay(w, h, said, bare);
+                    var at = $"{plan.Form} {w}x{h}";
+                    if (plan.Form == NoteForm.Page)
+                    {
+                        Assert.Empty(plan.Texts);
+                        continue;
+                    }
+
+                    Assert.True(plan.Texts.Count > 0, at);
+                    foreach (var text in plan.Texts)
+                    {
+                        var box = text.Box;
+                        Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= w && box.Y + box.Height <= h, at);
+                        Assert.True(box is { Width: > 0, Height: > 0 } && Whole(box.X) && Whole(box.Y) && Whole(box.Width), at);
+                        Assert.Contains(text.Step.FontSize, new[] { 12.0, 14 });
+                        Assert.All(plan.Texts.Where(o => o != text), o => Assert.False(Meet(box, o.Box), at));
+                    }
+
+                    // The same air at both sides.
+                    if (plan.Form != NoteForm.Count)
+                    {
+                        Assert.Equal(plan.Texts.Min(t => t.Box.X), bare ? 0 : plan.Texts.Min(t => t.Box.X));
+                        Assert.True(plan.Texts.Max(t => t.Box.X + t.Box.Width) <= w - plan.Texts.Min(t => t.Box.X), at);
+                    }
+                }
             }
         }
+    }
 
-        // A first line of one long word: the letters of it in one line at the size it is set in, capped at the part of it that is worth a line.
-        static double Letters(double w, double h)
+    [Fact]
+    public void S21721_within_a_form_a_larger_card_never_says_less_nor_smaller()
+    {
+        for (var w = 20.0; w <= 300; w += 10)
         {
-            var plan = NoteGlance.Plan(w, h, 5.5, unsaved: false);
-            var room = plan.Way == GlanceWay.Turned ? h - (2 * plan.Over) : w - (2 * plan.Side);
-            return plan.Way == GlanceWay.Letter ? 0 : Math.Min(5.5 * 0.85, room / plan.Size);
+            for (var h = 20.0; h <= 300; h += 10)
+            {
+                var plan = Lay(w, h);
+                foreach (var larger in new[] { Lay(w + 10, h), Lay(w, h + 10) }.Where(p => p.Form == plan.Form && p.Form != NoteForm.Page))
+                {
+                    Assert.True(larger.Texts.Count >= plan.Texts.Count, $"{plan.Form} {w}x{h}");
+                    // A narrow card's name and number are a line's, once both stand.
+                    Assert.True(plan.Form == NoteForm.Pile || larger.Texts.Max(t => t.Step.FontSize) >= plan.Texts.Max(t => t.Step.FontSize), $"{plan.Form} {w}x{h}");
+                }
+            }
         }
     }
 
     [Fact]
-    public void S20854_a_line_with_a_word_too_long_is_cut_at_its_end_and_never_inside_the_word()
+    public void S21722_the_text_stands_in_one_inset_whether_read_or_written()
     {
-        GlanceLine[] note = [new("Oat milk", false, false), new("Donaudampfschiff", false, false)];
-        Assert.True(NoteGlance.Wraps(note, 1, 12, 60));
-        Assert.False(NoteGlance.Wraps(note, 2, 12, 60));
+        Assert.Equal((12, 4), NoteForms.PageInset(new HeadConfig(), bar: true, bare: false));
+        Assert.Equal((0, 4), NoteForms.PageInset(new HeadConfig(), bar: true, bare: true));
+        Assert.Equal((12, 10), NoteForms.PageInset(new HeadConfig { Place = HeadPlace.Hidden }, bar: false, bare: false));
     }
 
-    [Fact]
-    public void S20854_the_words_are_the_notes_without_its_marks()
-        => Assert.Equal(
-            [new GlanceLine("Groceries", true, false), new GlanceLine("Oat milk", false, true), new GlanceLine("Bread", false, false)],
-            NoteGlance.LinesOf("\n# **Groceries**\n- [x] Oat milk\n\n- [ ] Bread"));
+    [Theory]
+    // A text of seven lines read from its second: the foot takes one line's pitch so the text can scroll by it.
+    [InlineData(196, 168, 24, 52)]
+    [InlineData(196, 168, 0, 0)]
+    [InlineData(100, 168, 24, 0)]
+    public void S21722_a_short_text_scrolls_by_what_was_left_out_over_it(double room, double content, double lead, double foot)
+        => Assert.Equal(foot, NotesLayout.LeadFoot(room, content, lead));
 
     [Fact]
-    public void S20847_the_text_starts_where_a_list_does_under_a_bar_and_in_the_inset_without_one()
+    public void S21723_the_bars_words_stand_whole_or_not_at_all()
     {
-        Assert.Equal(5, NoteForms.TopOf(new HeadConfig(), bar: true));
-        Assert.Equal(12, NoteForms.TopOf(new HeadConfig(), bar: false));
-        Assert.Equal(12, NoteForms.TopOf(new HeadConfig { Place = HeadPlace.Bottom }, bar: true));
+        Assert.True(NoteForms.Holds(300, false, 62, 32, 3));
+        Assert.False(NoteForms.Holds(180, false, 62, 32, 3));
+        Assert.False(NoteForms.Holds(300, false, 200, 32, 3));
     }
+
+    private static IEnumerable<string> Words(NotePlan plan) => plan.Texts.Select(t => t.Words);
+
+    private static bool Whole(double value) => Math.Abs(value - Math.Round(value)) < 0.001;
+
+    private static bool Meet(GraphBox a, GraphBox b) => a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
 }
