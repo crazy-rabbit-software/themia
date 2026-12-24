@@ -17389,7 +17389,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   `HeadGuardTests.S21610_`.
 - **[S-21615]** **Groups** (`Item.Heading`, `Item.After`, `ItemStack`): a List or a Table draws a heading (30, across the card, its words strong, behind them a
   quieter unit, at its right what is under it: "Tomorrow", "Thu, Dec 24", "3 events") over the item that starts a group and a quiet line (20, Caption,
-  tertiary, from the items' text start: "45m free") under an item. Neither is an item: the keys pass over them, nothing lights. A turn of the wheel
+  tertiary, from the items' text start: "45m free") under an item. Where all its items have the one lead (an app's icon) the heading can carry it
+  (`ItemHeading.Lead`), 16 before its words from 160 wide, and they carry none. Neither is an item: the keys pass over them, nothing lights. A turn of the wheel
   is one line, the last turn stands the last item whole at the foot, an item walked to from below comes with its heading, no heading stands alone at the
   foot, and no divider stands right under one. A heading's unit and its end stand whole or not at all, the end leaving first (`ItemHeading.Says`): a date is
   never cut, only the words are. A Grid and a Horizontal list draw neither.

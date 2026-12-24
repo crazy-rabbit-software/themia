@@ -12,17 +12,22 @@ namespace Themia.Sdk.Items;
 /// <param name="Current">The group the widget has chosen (today): in the primary colour.</param>
 public sealed record ItemHeading(string Text, string Unit = "", string End = "", bool Current = false)
 {
+    /// <summary>[S-21615] What leads its words where its items all have the one lead (an app's icon): 16 at the card's inset, and the items then carry none; null for none.</summary>
+    public ItemLead? Lead { get; init; }
+
     /// <summary>The unit as it is drawn behind the words, its gap before it.</summary>
     public string Behind => Unit.Length == 0 ? string.Empty : "  " + Unit;
 
     /// <summary>
     /// [S-21615] What of it stands in <paramref name="room"/> beside its words, whole or not at all: first the end goes, then the unit (a date is never cut);
-    /// the words alone may end in an ellipsis.
+    /// the words alone may end in an ellipsis. Its lead leaves under 160, as an item's does; its room is counted at every width, so nothing goes where it comes.
     /// </summary>
-    public (bool Unit, bool End) Says(double room, ItemMeasure measure)
+    public (bool Lead, bool Unit, bool End) Says(double room, ItemMeasure measure)
     {
+        var lead = Lead is not null && room >= ItemRows.Slim - (2 * FamilySpace.Inset);
+        room -= Lead is null ? 0 : FamilyShape.Icon + FamilySpace.GlyphGap;
         var words = measure.Wide(Text, FamilyType.BodyStrong) + (Unit.Length == 0 ? 0 : measure.Wide(Behind, FamilyType.Caption));
-        return (Unit.Length > 0 && words <= room, End.Length > 0 && words + FamilySpace.ColumnGap + measure.Wide(End, FamilyType.Caption) <= room);
+        return (lead, Unit.Length > 0 && words <= room, End.Length > 0 && words + FamilySpace.ColumnGap + measure.Wide(End, FamilyType.Caption) <= room);
     }
 }
 
