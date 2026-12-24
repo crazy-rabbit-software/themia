@@ -267,6 +267,18 @@ public sealed class MixerItemsTests
         Assert.Equal("3", MixerCard.Trail(110, "Mixer", 3, PlacedParts.Wide));
         Assert.Equal("3", MixerCard.Trail(200, "The mixer in the living room", 3, PlacedParts.Wide));
         Assert.Equal(string.Empty, MixerCard.Trail(300, "Mixer", 0, PlacedParts.Wide));
+
+        // A line that has the words beside the name keeps them once it is high enough for the title bar.
+        foreach (var heard in new[] { 1, 3, 12 })
+        {
+            for (var width = 100.0; width <= 800; width += 10)
+            {
+                if (Words(Small(width, 30, heard)) == "Mixer|" + MixerCard.Says(heard))
+                {
+                    Assert.Equal(MixerCard.Says(heard), MixerCard.Trail(width, "Mixer", heard, PlacedParts.Wide));
+                }
+            }
+        }
     }
 
     [Fact]
