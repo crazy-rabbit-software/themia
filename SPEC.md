@@ -17357,7 +17357,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21601]** **A sentence in a wide card** (`ItemWide`): from 600 its name stands in a column of its own, 160 wide (200 from 720), its text 16 after it. A text on two
   lines keeps them there: a larger card never says less.
 - **[S-21602]** **The forecast's days run down** each column (`ItemFlow.Down`), the same whole number in each, and nothing scrolls.
-- **[S-21603]** **A phrase in the title bar** (`Head.Phrase`): one Caption line at its right ("3 of 8 done"), 8 before the first button and 12 after the
+- **[S-21603]** **A phrase in the title bar** (`Head.Phrase`): one Caption line at its right ("3 of 8 done"), 8 before the first button (the parts' own gap counted in it) and 12 after the
   title, whole or not at all, gone before the title is cut and while the bar searches, waits or is rolled up. **A block over the list**
   (`HeadFrame.Block`): an answer that is none of its items (the bin's size), under the title bar, never scrolled, while one item stands whole
   under it (`HeadLayout.Block`). It stands beside the frame's body: the body's rows are the kind's own (the file lists' path, titles and items).
