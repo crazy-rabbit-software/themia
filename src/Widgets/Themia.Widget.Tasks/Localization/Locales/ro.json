@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Adaugă o activitate",
   "widgetsC.tasks.allDone": "Nimic deschis. Totul e gata.",
   "widgetsC.tasks.completedHeading": "Finalizate · {count}",
+  "tasks.heading.done": "Gata · {count}",
   "widgetsC.tasks.dueOn": "Scadentă {date}",
   "widgetsC.tasks.dueOnOverdue": "Scadentă {date} (restantă)",
   "widgetsC.tasks.error.forbidden": "Acest cont nu-i permite Themia să-i citească activitățile. Conectează-te din nou ca să acorzi permisiunea.",

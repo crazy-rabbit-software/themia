@@ -48,7 +48,7 @@ public sealed class TaskSpecTests
     [Fact]
     public void S18856_a_merged_row_says_its_lists_name_small()
     {
-        KitItem Row(bool merged) => TaskSpec.Item(Open, new DateOnly(2026, 12, 23), showDueDate: true, "Work", merged, doneCount: 0);
+        KitItem Row(bool merged) => TaskSpec.Item(Open, new DateOnly(2026, 12, 23), showDueDate: true, "Work", merged, doneHeading: string.Empty);
 
         Assert.Equal(("Work", true), (Row(true).Subtitle, Row(true).SmallSubtitle));
         Assert.False(Row(false).SmallSubtitle);
@@ -86,7 +86,7 @@ public sealed class TaskSpecTests
     }
 
     private static KitItem Row(int? days, string? list = "Work", bool shows = true)
-        => TaskSpec.Item(Open with { DueRaw = days is { } d ? Raw(d) : null }, Today, shows, list, merged: true, doneCount: 0);
+        => TaskSpec.Item(Open with { DueRaw = days is { } d ? Raw(d) : null }, Today, shows, list, merged: true, doneHeading: string.Empty);
 
     [Fact]
     public void S22080_compact_has_the_list_behind_the_title_dense_the_list_and_the_date_under_it()
@@ -123,7 +123,7 @@ public sealed class TaskSpecTests
         Themia.Sdk.Lists.ListFace Of(ItemDensity density, params int?[] days)
         {
             var tasks = days.Select((d, i) => Open with { Id = $"t{i}", Title = $"Task {i}", DueRaw = d is { } day ? Raw(day) : null }).ToList();
-            return TaskSpec.Face(Locale.En, tasks, [.. tasks.Select(t => TaskSpec.Item(t, Today, true, "Work", merged: true, doneCount: 0))], Today, TimeZoneInfo.Utc, dueDates: true, density, adds: true);
+            return TaskSpec.Face(Locale.En, tasks, [.. tasks.Select(t => TaskSpec.Item(t, Today, true, "Work", merged: true, doneHeading: string.Empty))], Today, TimeZoneInfo.Utc, dueDates: true, density, adds: true);
         }
 
         Assert.Equal(("1 late", "1", "late", ColourRole.Critical), Of(ItemDensity.Compact, -1, 0).Answer is { } a ? (a.Said, a.Figure, a.Word, a.Role) : default);
@@ -132,10 +132,55 @@ public sealed class TaskSpecTests
         var none = Of(ItemDensity.Compact);
         Assert.Equal(("0 open", null), (none.Answer!.Said, none.First));
 
+        // The task named is one the count is of, whatever the list's order; the others keep theirs.
+        var late = Of(ItemDensity.Compact, 4, null, -1, -3);
+        Assert.Equal(("2 late", "Task 2", "1 day late"), (late.Answer!.Said, late.First!.Name, late.First.End!.Text));
+        Assert.Equal(["Task 0", "Task 1", "Task 3"], Of(ItemDensity.Compact, 4, null, -1, 0).Others);
+        Assert.Equal("Task 1", Of(ItemDensity.Compact, 4, 0, null).First!.Name);
+        Assert.Equal("Task 0", Of(ItemDensity.Compact, 4, null).First!.Name);
+
         var compact = Of(ItemDensity.Compact, -1, 0);
         Assert.Equal(("Task 0", "1 day late", null, 30d), (compact.First!.Name, compact.First.End!.Text, compact.First.Second, compact.Row));
         Assert.Equal(["Task 1"], compact.Others);
         Assert.Equal("Work", Of(ItemDensity.Dense, -1).First!.Second!.Text);
+    }
+
+    [Fact]
+    public void S22086_the_done_heading_keeps_its_count_in_every_width_and_shortens_its_word()
+    {
+        string In(double room, int count = 2) => TaskSpec.DoneHeading(Locale.En, count, room, static text => text.Length);
+
+        Assert.Equal(["Completed \u00b7 2", "Done \u00b7 2", "Do\u2026 \u00b7 2", "D\u2026 \u00b7 2", "2"], [In(13), In(12), In(7), In(6), In(3)]);
+        Assert.Equal("Done \u00b7 14", In(13, 14));
+
+        // Every language's two headings end in the count, so its word can be cut before it.
+        foreach (var locale in LanguageResolver.All)
+        {
+            var said = LocaleFormat.Integer(locale, 12);
+            foreach (var room in new[] { 100d, 12, 8, 6 })
+            {
+                Assert.EndsWith(said, TaskSpec.DoneHeading(locale, 12, room, static text => text.Length), StringComparison.Ordinal);
+            }
+        }
+    }
+
+    [Fact]
+    public void S22087_rolled_up_the_bar_says_the_open_cards_phrase_and_shortens_to_its_figure()
+    {
+        TaskItem At(int days) => Open with { DueRaw = Raw(days) };
+        IReadOnlyList<IReadOnlyList<Themia.Sdk.Readings.MeterRun>> Of(params TaskItem[] tasks) => TaskSpec.Rolled(TaskSpec.Phrase(Locale.En, tasks, Today, TimeZoneInfo.Utc, dueDates: true));
+        static string[] Said(IReadOnlyList<IReadOnlyList<Themia.Sdk.Readings.MeterRun>> words) => [.. words.Select(w => string.Concat(w.Select(r => r.Text)))];
+
+        Assert.Equal(["1 late \u00b7 1 today", "1 late", "1"], Said(Of(At(-1), At(0), At(4))));
+        Assert.Equal([ColourRole.Critical, ColourRole.TextSecondary, ColourRole.TextSecondary], Of(At(-1), At(0))[0].Select(r => r.Role));
+        Assert.Equal(["2 today", "2"], Said(Of(At(0), At(0))));
+        Assert.Equal(["2 open", "2"], Said(Of(At(4), Open)));
+
+        // With no room for a word: the due ones as one number, else the open ones.
+        (int, string) Number(bool dueDates, params TaskItem[] tasks) => TaskSpec.RolledNumber(Locale.En, tasks, Today, TimeZoneInfo.Utc, dueDates) is var (n, words) ? (n, words(n)) : default;
+        Assert.Equal((2, "2 due today or late"), Number(true, At(-1), At(0), Open));
+        Assert.Equal((2, "2 open"), Number(true, At(4), Open));
+        Assert.Equal((2, "2 open"), Number(false, At(-1), Open));
     }
 
     [Fact]

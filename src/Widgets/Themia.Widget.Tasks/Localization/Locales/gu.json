@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "કાર્ય ઉમેરો",
   "widgetsC.tasks.allDone": "કંઈ બાકી નથી. બધું પૂર્ણ.",
   "widgetsC.tasks.completedHeading": "પૂર્ણ · {count}",
+  "tasks.heading.done": "પૂર્ણ · {count}",
   "widgetsC.tasks.dueOn": "{date} સુધીમાં",
   "widgetsC.tasks.dueOnOverdue": "{date} સુધીમાં (મુદત વીતી ગઈ)",
   "widgetsC.tasks.error.forbidden": "આ એકાઉન્ટ Themia ને તેનાં કાર્યો વાંચવા દેતું નથી. મંજૂરી આપવા ફરીથી સાઇન ઇન કરો.",

@@ -14,6 +14,7 @@
   "widgetsC.tasks.addTask": "Přidat úkol",
   "widgetsC.tasks.allDone": "Nic otevřeného. Všechno hotovo.",
   "widgetsC.tasks.completedHeading": "Dokončené · {count}",
+  "tasks.heading.done": "Hotovo · {count}",
   "widgetsC.tasks.dueOn": "Termín {date}",
   "widgetsC.tasks.dueOnOverdue": "Termín {date} (po termínu)",
   "widgetsC.tasks.error.forbidden": "Tento účet nedovoluje Themia číst jeho úkoly. Přihlas se znovu a povol to.",

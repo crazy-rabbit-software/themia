@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "လုပ်ငန်းတာဝန် ထည့်ရန်",
   "widgetsC.tasks.allDone": "ဖွင့်ထားသည် မရှိ။ အားလုံး ပြီးပါပြီ။",
   "widgetsC.tasks.completedHeading": "ပြီးဆုံး · {count}",
+  "tasks.heading.done": "ပြီးဆုံး · {count}",
   "widgetsC.tasks.dueOn": "{date} ပြီးရမည်",
   "widgetsC.tasks.dueOnOverdue": "{date} ပြီးရမည် (ရက်လွန်)",
   "widgetsC.tasks.error.forbidden": "ဤအကောင့်က Themia ကို ၎င်း၏ လုပ်ငန်းတာဝန်များ ဖတ်ခွင့် မပေးပါ။ ခွင့်ပေးရန် ထပ်မံ ဝင်ရောက်ပါ။",

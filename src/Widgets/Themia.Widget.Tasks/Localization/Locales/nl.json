@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Een taak toevoegen",
   "widgetsC.tasks.allDone": "Niets open. Alles klaar.",
   "widgetsC.tasks.completedHeading": "Voltooid · {count}",
+  "tasks.heading.done": "Klaar · {count}",
   "widgetsC.tasks.dueOn": "Uiterlijk {date}",
   "widgetsC.tasks.dueOnOverdue": "Uiterlijk {date} (te laat)",
   "widgetsC.tasks.error.forbidden": "Dit account staat Themia niet toe de taken te lezen. Meld je opnieuw aan om toestemming te geven.",

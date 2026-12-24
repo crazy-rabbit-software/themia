@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Görev ekle",
   "widgetsC.tasks.allDone": "Açık görev yok. Hepsi tamamlandı.",
   "widgetsC.tasks.completedHeading": "Tamamlanan · {count}",
+  "tasks.heading.done": "Biten · {count}",
   "widgetsC.tasks.dueOn": "Son tarih: {date}",
   "widgetsC.tasks.dueOnOverdue": "Son tarih: {date} (gecikmiş)",
   "widgetsC.tasks.error.forbidden": "Bu hesap Themia'nın görevlerini okumasına izin vermiyor. İzin vermek için yeniden oturum açın.",

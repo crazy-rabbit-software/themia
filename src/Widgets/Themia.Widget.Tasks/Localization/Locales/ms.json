@@ -14,6 +14,7 @@
   "widgetsC.tasks.addTask": "Tambah tugasan",
   "widgetsC.tasks.allDone": "Tiada yang terbuka. Semua selesai.",
   "widgetsC.tasks.completedHeading": "Selesai · {count}",
+  "tasks.heading.done": "Selesai · {count}",
   "widgetsC.tasks.dueOn": "Tarikh akhir {date}",
   "widgetsC.tasks.dueOnOverdue": "Tarikh akhir {date} (lewat)",
   "widgetsC.tasks.error.forbidden": "Akaun ini tidak membenarkan Themia membaca tugasannya. Daftar masuk semula untuk memberikannya.",

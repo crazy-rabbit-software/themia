@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "ਕਾਰਜ ਜੋੜੋ",
   "widgetsC.tasks.allDone": "ਕੁਝ ਵੀ ਬਾਕੀ ਨਹੀਂ। ਸਭ ਪੂਰਾ।",
   "widgetsC.tasks.completedHeading": "ਪੂਰੇ ਹੋਏ · {count}",
+  "tasks.heading.done": "ਪੂਰੇ · {count}",
   "widgetsC.tasks.dueOn": "ਨਿਯਤ {date}",
   "widgetsC.tasks.dueOnOverdue": "ਨਿਯਤ {date} (ਮਿਆਦ ਲੰਘੀ)",
   "widgetsC.tasks.error.forbidden": "ਇਹ ਖਾਤਾ Themia ਨੂੰ ਆਪਣੇ ਕਾਰਜ ਪੜ੍ਹਨ ਨਹੀਂ ਦਿੰਦਾ। ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।",

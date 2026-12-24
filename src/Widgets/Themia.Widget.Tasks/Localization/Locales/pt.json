@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Adicionar uma tarefa",
   "widgetsC.tasks.allDone": "Nada pendente. Tudo pronto.",
   "widgetsC.tasks.completedHeading": "Concluídas · {count}",
+  "tasks.heading.done": "Feitas · {count}",
   "widgetsC.tasks.dueOn": "Vence: {date}",
   "widgetsC.tasks.dueOnOverdue": "Vence: {date} (atrasada)",
   "widgetsC.tasks.error.forbidden": "Esta conta não permite que o Themia leia suas tarefas. Entre novamente para conceder o acesso.",

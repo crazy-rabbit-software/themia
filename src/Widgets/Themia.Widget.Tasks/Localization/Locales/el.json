@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Προσθήκη εργασίας",
   "widgetsC.tasks.allDone": "Τίποτα ανοιχτό. Όλα έγιναν.",
   "widgetsC.tasks.completedHeading": "Ολοκληρωμένες · {count}",
+  "tasks.heading.done": "Έγιναν · {count}",
   "widgetsC.tasks.dueOn": "Λήξη {date}",
   "widgetsC.tasks.dueOnOverdue": "Λήξη {date} (εκπρόθεσμη)",
   "widgetsC.tasks.error.forbidden": "Αυτός ο λογαριασμός δεν επιτρέπει στο Themia να διαβάζει τις εργασίες του. Συνδέσου ξανά για να δώσεις άδεια.",

@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "タスクを追加",
   "widgetsC.tasks.allDone": "未完了のタスクはありません。すべて完了です。",
   "widgetsC.tasks.completedHeading": "完了 · {count}",
+  "tasks.heading.done": "完了 · {count}",
   "widgetsC.tasks.dueOn": "期限: {date}",
   "widgetsC.tasks.dueOnOverdue": "期限: {date} (期限切れ)",
   "widgetsC.tasks.error.forbidden": "このアカウントは Themia にタスクの読み取りを許可していません。許可するには再度サインインしてください。",

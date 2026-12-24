@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Dodaj zadanie",
   "widgetsC.tasks.allDone": "Nic otwartego. Wszystko zrobione.",
   "widgetsC.tasks.completedHeading": "Ukończone · {count}",
+  "tasks.heading.done": "Gotowe · {count}",
   "widgetsC.tasks.dueOn": "Termin: {date}",
   "widgetsC.tasks.dueOnOverdue": "Termin: {date} (zaległe)",
   "widgetsC.tasks.error.forbidden": "To konto nie pozwala Themii czytać zadań. Zaloguj się ponownie, aby udzielić dostępu.",

@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Tambah tugas",
   "widgetsC.tasks.allDone": "Tidak ada yang terbuka. Semua selesai.",
   "widgetsC.tasks.completedHeading": "Selesai · {count}",
+  "tasks.heading.done": "Selesai · {count}",
   "widgetsC.tasks.dueOn": "Jatuh tempo {date}",
   "widgetsC.tasks.dueOnOverdue": "Jatuh tempo {date} (terlambat)",
   "widgetsC.tasks.error.forbidden": "Akun ini tidak mengizinkan Themia membaca tugasnya. Masuk lagi untuk memberikan izin.",

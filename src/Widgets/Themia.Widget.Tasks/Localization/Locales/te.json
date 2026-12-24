@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "పనిని జోడించు",
   "widgetsC.tasks.allDone": "తెరిచి ఉన్నవి ఏవీ లేవు. అన్నీ పూర్తయ్యాయి.",
   "widgetsC.tasks.completedHeading": "పూర్తయినవి · {count}",
+  "tasks.heading.done": "అయినవి · {count}",
   "widgetsC.tasks.dueOn": "గడువు {date}",
   "widgetsC.tasks.dueOnOverdue": "గడువు {date} (దాటింది)",
   "widgetsC.tasks.error.forbidden": "ఈ ఖాతా దాని పనులను చదవడానికి Themiaను అనుమతించదు. అనుమతి ఇవ్వడానికి మళ్లీ సైన్ ఇన్ చేయండి.",

@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "افزودن کار",
   "widgetsC.tasks.allDone": "کار بازی نیست. همه انجام شد.",
   "widgetsC.tasks.completedHeading": "انجام‌شده · {count}",
+  "tasks.heading.done": "انجام‌شده · {count}",
   "widgetsC.tasks.dueOn": "سررسید {date}",
   "widgetsC.tasks.dueOnOverdue": "سررسید {date} (گذشته)",
   "widgetsC.tasks.error.forbidden": "این حساب به Themia اجازه خواندن کارهایش را نمی‌دهد. برای دادن اجازه دوباره وارد شوید.",

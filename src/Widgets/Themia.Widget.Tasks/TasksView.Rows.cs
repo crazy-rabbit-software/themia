@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Tasks;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Tasks;
 using Themia.Sdk.Parts;
 using Themia.Core.Model;
@@ -31,9 +32,11 @@ internal sealed partial class TasksView
     };
 
     /// <summary>[S-616] [S-18856] The kit items for the rows, in order: the done ones under their heading, Today's and merged ones with their lists.</summary>
-    private List<KitItem> Items(IReadOnlyList<TaskItem> rows, DateOnly today)
+    private List<KitItem> Items(IReadOnlyList<TaskItem> rows, DateOnly today, KitPlan plan)
     {
-        var done = rows.Count(t => t.Completed);
+        // [S-22086] The heading's words in its column, as SectionHeading draws them.
+        var room = plan.ColumnWidth > 0 ? plan.ColumnWidth - (2 * FamilySpace.Inset) : double.PositiveInfinity;
+        var done = TaskSpec.DoneHeading(Strings.Current, rows.Count(t => t.Completed), room, static text => ItemRuler.Measure.Wide(text, FamilyType.BodyStrong));
         return [.. rows.Select(t => TaskSpec.Item(t, today, PartRules.Shows(_config, TasksPart.DueDate), ListName(t), Merged, done))];
     }
 

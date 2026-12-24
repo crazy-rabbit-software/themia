@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Aggiungi un'attività",
   "widgetsC.tasks.allDone": "Niente in sospeso. Tutto fatto.",
   "widgetsC.tasks.completedHeading": "Completate · {count}",
+  "tasks.heading.done": "Fatte · {count}",
   "widgetsC.tasks.dueOn": "Scadenza: {date}",
   "widgetsC.tasks.dueOnOverdue": "Scadenza: {date} (scaduta)",
   "widgetsC.tasks.error.forbidden": "Questo account non consente a Themia di leggere le sue attività. Accedi di nuovo per concederlo.",

@@ -13,6 +13,7 @@
   "widgetsC.tasks.addTask": "Додати завдання",
   "widgetsC.tasks.allDone": "Нічого не відкрито. Усе виконано.",
   "widgetsC.tasks.completedHeading": "Виконані · {count}",
+  "tasks.heading.done": "Готово · {count}",
   "widgetsC.tasks.dueOn": "Термін {date}",
   "widgetsC.tasks.dueOnOverdue": "Термін {date} (прострочено)",
   "widgetsC.tasks.error.forbidden": "Цей обліковий запис не дозволяє Themia читати завдання. Увійди знову, щоб надати дозвіл.",
