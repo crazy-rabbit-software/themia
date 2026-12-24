@@ -206,10 +206,9 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         if (Habits.Count == 0)
         {
             // [S-19227] The habit widgets' one sentence in the message base, in place of the grid.
-            var (problem, sentence) = HabitStates.Empty(_pool, _habitList, _config.ListId);
             _card.Facts = null;
             _card.Clear();
-            _state.Show(sentence, offerAccounts: false, problem: problem);
+            HabitStates.Show(_state, _pool, _habitList, _config.ListId);
         }
         else
         {

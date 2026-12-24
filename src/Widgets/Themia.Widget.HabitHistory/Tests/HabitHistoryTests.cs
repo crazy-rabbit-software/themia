@@ -68,10 +68,17 @@ public sealed class HabitHistoryTests
     public void S19227_no_pool_no_list_or_no_habit_say_why_in_the_habit_widgets_one_sentence()
     {
         var pool = new MemoryHabitLists([new HabitList("a", "Gym", [])]);
-        Assert.Equal((false, Str.WidgetsB_Habits_Unavailable.Text()), HabitStates.Empty(null, null, "a"));
-        Assert.Equal((true, Str.WidgetsB_Habits_ListDeleted.Text().Replace('\n', ' ')), HabitStates.Empty(pool, null, "gone"));
-        Assert.Equal((false, Str.WidgetsB_Habits_Empty.Text()), HabitStates.Empty(pool, pool.Find("a"), "a"));
+        Assert.Equal((false, Str.WidgetsB_Habits_Unavailable.Text(), null), HabitStates.Empty(null, null, "a"));
+        Assert.Equal((true, Str.WidgetsB_Habits_ListDeleted.Text().Replace('\n', ' '), null), HabitStates.Empty(pool, null, "gone"));
+        Assert.Equal((false, Str.WidgetsB_Habits_Empty.Text(), Str.WidgetsB_Habits_EmptyShort.Text()), HabitStates.Empty(pool, pool.Find("a"), "a"));
     }
+
+    /// <summary>[S-19227] A message of one sentence has no closing stop, in any language.</summary>
+    [Fact]
+    public void S19227_a_message_of_one_sentence_has_no_closing_stop()
+        => Assert.All(LanguageResolver.All, locale => Assert.All(
+            new[] { Str.WidgetsB_Habits_Empty, Str.WidgetsB_Habits_EmptyShort, Str.WidgetsB_Habits_Unavailable, Str.WidgetsB_Habits_Unreadable },
+            text => Assert.DoesNotContain(Strings.Get(locale, text)[^1], ".。।۔။")));
 
     /// <summary>[S-21940] The share, the days it is over, and the thirty before only where there are thirty before.</summary>
     [Fact]

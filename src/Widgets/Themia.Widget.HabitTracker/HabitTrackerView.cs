@@ -443,8 +443,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
         if (habits.Count == 0)
         {
-            var (problem, sentence) = HabitStates.Empty(_pool, _habitList, _config.ListId);
-            _state.Show(sentence, offerAccounts: false, problem: problem);
+            HabitStates.Show(_state, _pool, _habitList, _config.ListId);
         }
         else
         {
