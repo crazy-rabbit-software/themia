@@ -39,8 +39,11 @@ public static class PomodoroCard
         return FigureTemplateOf(PomodoroCycle.Clock(longest));
     }
 
-    /// <summary>What the frame shows.</summary>
-    public static TimeShown Shown(Locale locale, PomodoroPlan plan, TimeZoneInfo zone, PomodoroActs acts)
+    /// <summary>[S-21569] Whether the phase and its round stand over the figure: in the title bar, or as the name of a card too small for one. Else the facts say them.</summary>
+    public static bool Titled(bool bar, double width, double height) => bar || width < TimeFrameLayout.PanelWidth || height < TimeFrameLayout.PanelHeight;
+
+    /// <summary>What the frame shows. <paramref name="titled"/>: <see cref="Titled"/>.</summary>
+    public static TimeShown Shown(Locale locale, PomodoroPlan plan, TimeZoneInfo zone, PomodoroActs acts, bool titled = true)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(acts);
@@ -61,9 +64,11 @@ public static class PomodoroCard
             Short = two,
             Line = new TimePair(new TimeWord(PomodoroWords.Least(locale, plan)), two),
             Mini = new TimePair(new TimeWord(names[^1]), two),
-            Context = context,
+
+            // Under a figure with no name over it one line would say what is next and not what is now: the facts stay.
+            Context = titled ? context : [],
             LineContext = [context[^1]],
-            Facts = [.. PomodoroWords.Facts(locale, plan, zone).Select(f => new TimeFact(f.Label, f.Value))],
+            Facts = [.. PomodoroWords.Facts(locale, plan, zone, titled).Select(f => new TimeFact(f.Label, f.Value))],
             Actions = [.. Actions(locale, plan, acts).Select(a => a.Action)],
             Strip = _ => new TimeStrip(cycle, Labels(locale, plan, zone)),
             Foot = cycle,

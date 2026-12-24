@@ -86,6 +86,9 @@ from the tests that pinned them under those numbers, which are the root's geomet
 - **[S-21567]** From 300 by 130 on, in every state, the card has its facts and its strip. Tests `PomodoroCardTests.S21567_`.
 - **[S-21568]** **A larger card never says less**: at every box from 20 to 800, with its title bar, without it and transparent, in every state,
   one step wider or higher it keeps its name, its figure, what that means and its button, and no text is cut. Tests `PomodoroCardTests.S21568_`.
+- **[S-21569]** **The phase and its round are always said**: with the title bar hidden, where the card is large enough to have one, the first fact says them
+  ("Focus 2 of 4", "to 10:51 AM"; standing "Focus 2 of 4", "Paused"). Focus or a break, running or not: the box alone decides the card's form. Tests
+  `PomodoroCardTests.S21569_`.
 - **[S-1466]** The time left `M:SS`, never coloured; its step is picked from the longest phase's widest time, "88:88" at least (`PomodoroCard.Widest`). Skip loads the next phase in full,
   silently, keeping the running state ([S-8114] at the cycle's end).
 - **[S-11304]** *(Retired 2026-11-20: the Size setting (Small, Medium, Large) is gone, owner: "the size

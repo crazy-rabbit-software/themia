@@ -158,6 +158,45 @@ public sealed class PomodoroCardTests
         }
     }
 
+    [Fact]
+    public void S21569_without_its_title_bar_every_card_says_the_phase_and_its_round()
+    {
+        var faults = new List<string>();
+        foreach (var plan in new[] { Plan(), Plan(running: false), Plan(running: false, index: 0, remaining: 1500), Plan(index: 3, remaining: 192, length: 300), Plan(index: 7, remaining: 665, length: 900) })
+        {
+            var shown = PomodoroCard.Shown(Locale.En, plan, TimeZoneInfo.Utc, Acts, titled: false);
+            for (var width = 200; width <= 800; width += 10)
+            {
+                for (var height = 130; height <= 800; height += 10)
+                {
+                    var laid = TimeFrameLayout.Lay(shown, width, height, new TimeMeasures(TimerWalk.Wide));
+                    if (!laid.Texts.Any(t => t.Text == shown.Name))
+                    {
+                        faults.Add($"{shown.Name} {width}x{height}: {string.Join(", ", laid.Texts.Select(t => t.Text))}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(faults.Count == 0, $"{faults.Count}: {string.Join("; ", faults.Take(12))}");
+        Assert.Equal("Ends", Shown(Plan()).Facts[0].Label);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21569_the_box_alone_decides_the_form_whatever_the_phase(bool hidden)
+    {
+        Func<int, int, TimeShown> Of(PomodoroPlan plan)
+        {
+            var (titled, untitled) = (Shown(plan), PomodoroCard.Shown(Locale.En, plan, TimeZoneInfo.Utc, Acts, titled: false));
+            return (width, height) => PomodoroCard.Titled(!hidden, width, height) ? titled : untitled;
+        }
+
+        var moves = TimerWalk.Moves(hidden, ("focus", Of(Plan())), ("paused", Of(Plan(running: false))), ("ready", Of(Plan(running: false, index: 0, remaining: 1500))), ("break", Of(Plan(index: 3, remaining: 192, length: 300))));
+        Assert.True(moves.Count == 0, $"{moves.Count}: {string.Join("; ", moves.Take(12))}");
+    }
+
     public static TheoryData<string> States => ["focus", "ready", "paused", "break", "last", "last, once"];
 
     [Theory]

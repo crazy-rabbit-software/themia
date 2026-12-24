@@ -96,7 +96,21 @@ internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAw
         Render();
     }
 
-    public void ApplySize(WidgetArea area) => _frame.Size(area);
+    public void ApplySize(WidgetArea area)
+    {
+        var titled = Titled;
+        _area = area;
+        _frame.Size(area);
+        if (_ticker is not null && titled != Titled)
+        {
+            Render();
+        }
+    }
+
+    private WidgetArea _area;
+
+    /// <summary>[S-21569] The card has its title bar, or is too small for one; one not measured yet counts as such.</summary>
+    private bool Titled => PomodoroCard.Titled(_config.Head.Place != HeadPlace.Hidden, _area.Width, _area.Height);
 
     private void ApplyPhases()
     {
@@ -272,7 +286,7 @@ internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAw
 
         // The title is the phase, not a name of the widget: nobody renames it.
         _frame.Head.Head.Title = PomodoroWords.Name(locale, plan);
-        _frame.Show(PomodoroCard.Shown(locale, plan, TimeZoneInfo.Local, _acts), PomodoroWords.Round(locale, plan));
+        _frame.Show(PomodoroCard.Shown(locale, plan, TimeZoneInfo.Local, _acts, Titled), PomodoroWords.Round(locale, plan));
     }
 
     private void List(TimeRowsPlan? room)
