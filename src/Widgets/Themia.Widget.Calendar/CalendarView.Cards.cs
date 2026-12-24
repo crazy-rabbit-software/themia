@@ -376,8 +376,8 @@ internal sealed partial class CalendarView
         return (head, HeadingHeight);
     }
 
-    /// <summary>[S-21828] The events of <paramref name="from"/> and the days after it, each <paramref name="row"/> high, in a list <paramref name="width"/> wide; what lasts whole days after it up to <paramref name="wholeTo"/> stands in a list of its own.</summary>
-    private List<(FrameworkElement Line, double Height)> EventLines(double width, double row, DateOnly from, DateOnly until, bool gaps, bool heading, DateOnly? wholeTo = null, bool days = true)
+    /// <summary>[S-21828] The events of <paramref name="from"/> and the days after it, each <paramref name="row"/> high, in a list <paramref name="width"/> wide; what lasts whole days after it up to <paramref name="wholeTo"/> stands in a list of its own. Where the card itself has <paramref name="told"/> how today stands, an empty list of today says nothing.</summary>
+    private List<(FrameworkElement Line, double Height)> EventLines(double width, double row, DateOnly from, DateOnly until, bool gaps, bool heading, DateOnly? wholeTo = null, bool days = true, bool told = false)
     {
         var scope = CardScope();
         var said = EventRows.Lines(Events, Birthdays, from, until, scope, new EventListing(TodayHeading: heading, Gaps: gaps), most: 40)
@@ -411,7 +411,7 @@ internal sealed partial class CalendarView
             }
         }
 
-        if (lines.Count == 0)
+        if (lines.Count == 0 && !(told && from == Today))
         {
             lines.Add(Nothing(from == Today));
         }
