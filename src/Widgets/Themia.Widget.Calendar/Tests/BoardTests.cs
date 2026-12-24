@@ -489,6 +489,54 @@ public sealed class BoardTests
     }
 
     [Fact]
+    public void S21895_a_countdown_is_whole_in_20_by_20_at_every_widget_scale()
+    {
+        foreach (var size in new[] { 16.0, 19, 20, 25 })
+        {
+            foreach (var (hour, minute) in new[] { (0, 5), (8, 30), (10, 0), (10, 25), (10, 42), (10, 55) })
+            {
+                var facts = Real(now: At(23, hour, minute));
+                var said = Assert.Single(AgendaBoard.Of(facts, facts.Lines(Today, Today.AddDays(7), new EventListing()), size, size).OfType<BoardText>());
+
+                Assert.True(said.Pieces.Sum(p => Near(p.Text, said.Step with { SemiBold = p.Strong })) <= size, $"{size}: {said.Text}");
+                Assert.True(said.Step.FontSize >= 8, $"{size}: {said.Text} in {said.Step.FontSize}");
+                Assert.Contains(said.Text, c => !char.IsDigit(c));
+            }
+        }
+    }
+
+    [Fact]
+    public void S21892_the_mark_of_now_runs_into_no_letters()
+    {
+        var failures = new List<string>();
+        foreach (var hour in Enumerable.Range(8, 12))
+        {
+            var facts = Real(now: At(23, hour, 20));
+            foreach (var width in Wides.Where(w => w >= 100))
+            {
+                foreach (var height in Highs.Where(h => h >= 100))
+                {
+                    var parts = WeekBoard.Of(facts, Sunday, hours: false, width, height, figured: false);
+                    foreach (var track in parts.OfType<BoardTrack>().Where(t => t.Track.Now is not null))
+                    {
+                        var x = track.Box.X + (track.Track.Now!.Value * track.Box.Width);
+                        var (top, foot) = (track.Box.Y, track.Box.Y + track.Mark + (2 * track.Over));
+                        failures.AddRange(parts.OfType<BoardText>().Where(t =>
+                        {
+                            var air = (t.Step.LineHeight - t.Step.FontSize) / 2;
+                            var said = t.Lines > 1 ? t.Box.Width : Math.Min(t.Box.Width, t.Pieces.Sum(p => Near(p.Text, t.Step with { SemiBold = p.Strong })));
+                            var from = t.Box.X + ((t.Box.Width - said) * (t.Align switch { BoardAlign.End => 1, BoardAlign.Centre => 0.5, _ => 0 }));
+                            return x + 1 > from && x - 1 < from + said && top < t.Box.Y + t.Box.Height - air && foot > t.Box.Y + air;
+                        }).Select(t => $"{width}x{height} {hour}: {t.Pieces[0].Text}"));
+                    }
+                }
+            }
+        }
+
+        Assert.True(failures.Count == 0, $"{failures.Count}:\n" + string.Join("\n", failures.Take(40)));
+    }
+
+    [Fact]
     public void S21895_the_agendas_own_row_takes_a_second_line_for_the_name()
         => Assert.All(new[] { 180.0, 200, 240 }, width => Assert.True(Assert.Single(AgendaBoard.Of(Real(), Real().Lines(Today, Today.AddDays(7), new EventListing()), width, 60).OfType<BoardRow>()).Folds));
 

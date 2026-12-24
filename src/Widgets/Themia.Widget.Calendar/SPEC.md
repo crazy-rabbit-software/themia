@@ -381,9 +381,11 @@ free? The week: when is there room? The agenda: what comes next? The event row, 
   track tells: whole names; on a day too full what is there every day at the same time leaves first, then the last, counted "+2". In a taller card whole
   days stand as rows under the week, the next event among them; a listed day has no names under its track. A today with nothing timed to come is not listed and keeps its names. Test `S21880_a_card_says_…`.
   Where the days stand too close for it, today is strong without its pill, so the mark of now never meets it.
+  Where the days stand close, the mark of now keeps to its track: it never runs into a day's name, number or hours.
 - **[S-21893]** **The hours**, from 770 wide and 320 high without the title bar (in a smaller card the tracks): from the first event's hour, 32 to 80 high; today and
   a day with an overlap 1.4 wide, a past day 0.75. Each day's head says its booked time, the last line the next event, from 440 high on three lines with Join. What starts below the foot is counted: "+1 later".
-- **[S-21895]** **The agenda** (300 by 230 new) is its list from 180 by 90. Smaller: "in 18m", its time, its name; at 20 by 20 "18′".
+- **[S-21895]** **The agenda** (300 by 230 new) is its list from 180 by 90. Smaller: "in 18m", its time, its name; at 20 by 20 "18′",
+  written smaller where a larger widget scale leaves it no room, never cut and never without its unit.
   In 20 by 20 an event that runs is "now", or "0′" where a language's word has no room. The one row from 180 wide takes a second line for its name.
 - **[S-21898]** **The agenda's list** (`AgendaLines` on the item base, `ItemList`) scrolls, one column at every width, and every event is an item of the lists' (focus, menu,
   keys), in Compact, Dense (new) or Regular: 30, 40, 60 high, the next event too. Today has no heading, every later day has one (30 high); from 360 high the free
