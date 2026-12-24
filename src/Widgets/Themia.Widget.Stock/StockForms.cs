@@ -711,8 +711,9 @@ public static class StockForms
             var beside = wide && (card < Of(260) || W * (H - under) < (W - side - column - FamilySpace.S6) * (H - FamilySpace.S1));
             var text = beside ? column : wide && all.Count > 0 ? W - (2 * side) - column - FamilySpace.S6 : W - (2 * side);
 
-            // The fact stands whole at the headline's end, else on a line of its own under the change; in a card under 240 high the headline is
-            // smaller with that, so the graph keeps the height it had before the title bar came.
+            // The fact stands whole at the headline's end, else on a line of its own under the change. In a card under 240 high, too low for that line
+            // under the large headline, a long company is cut at the headline's end; only where there is no room for that either (and for what is
+            // held, whose figures are never cut) the headline is smaller over the line.
             StockWords[] more = facts.Detail.Length > 0 ? Detail : Say(facts.Name, FamilyType.Caption, Second);
             StockWords[] Large(TypeStep step) => First(text, Figures(step)) ?? Rounded(CaptionStrong);
 
@@ -720,7 +721,10 @@ public static class StockForms
             bool Beside(StockWords[] headline) => more.Length > 0 && (!wide || beside || all.Count == 0) && Room(headline) + FamilySpace.S3 + Room(more) <= text;
             var (type, figure) = (FamilyType.Big28, Large(FamilyType.Big28));
             var aside = Beside(figure);
-            if (!wide && card < Of(240) && more.Length > 0 && !aside)
+            var low = !wide && card < Of(240) && more.Length > 0 && !aside;
+            var rest = Math.Floor(text - Room(figure) - FamilySpace.S3);
+            var cut = low && facts.Detail.Length == 0 && rest >= Known(facts.Name, FamilyType.Caption);
+            if (low && !cut)
             {
                 (type, figure) = (FamilyType.Title, Large(FamilyType.Title));
             }
@@ -728,9 +732,14 @@ public static class StockForms
             var y = FamilySpace.S1;
             var headline = y + Line(type) - Tall(figure);
             Put(figure, side, headline);
+            var level = headline + Baseline(figure.MaxBy(f => f.Step.FontSize).Step) - Baseline(FamilyType.Caption);
             if (aside)
             {
-                Put(more, side + text - Wide(more), headline + Baseline(figure.MaxBy(f => f.Step.FontSize).Step) - Baseline(FamilyType.Caption));
+                Put(more, side + text - Wide(more), level);
+            }
+            else if (cut)
+            {
+                Name(facts.Name, FamilyType.Caption, Second, side + text - rest, level, rest);
             }
 
             y += Line(type);
@@ -740,7 +749,7 @@ public static class StockForms
             var change = First(text - (2 * Pad), changes.Where(Whole)) ?? First(text - (2 * Pad), changes);
             PutChange(change, side, y + CardForms.Middle(Body, Tall(change)));
             y += Body;
-            if (!aside && more.Length > 0 && (facts.Detail.Length == 0 || Room(more) <= text))
+            if (!aside && !cut && more.Length > 0 && (facts.Detail.Length == 0 || Room(more) <= text))
             {
                 y += wide ? FamilySpace.S1 : 0;
                 Name(more[0].Text, FamilyType.Caption, Second, side, y, text);

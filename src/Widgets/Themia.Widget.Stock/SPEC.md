@@ -135,14 +135,15 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   line between them), **a small card** (under 130 high or 180 wide: name, headline, change, graph) and, under the title bar from 180 x 130, **the
   panel**: the headline at 28 with one more fact at its end on its baseline (what is held at which price, a rate the other way round, else the company), the
   change, the graph from edge to edge to the foot. Where that fact does not stand whole beside the headline, or named facts stand at the card's end, it has a line of its own under the
-  change, and in a card under 240 high the headline is then at 20. Nothing is scaled: a part steps down to the
+  change; in a card under 240 high, too low for that under 28, a long company is cut at the headline's end instead, and where 72 are not left for it, or it is what is
+  held (never cut), the headline is at 20 over the line. The headline never falls in type as the card grows. Nothing is scaled: a part steps down to the
   next type, and what does not fit whole is left out. Every place is a whole DIP, no part stands over another, and a larger card
   never says less; walked over every size to 800 (tests `S21120_`). Lengths that hold text grow with Windows' text size. The title bar
   stands from 123 high and three short lines' graph from 95, so a new card and a small one keep them at a widget scale of 1.05.
 - **[S-21121]** **The graph** is the shared chart: from 190 high its highest and lowest with a dot each (their times from 340 wide),
   from 280 high or 560 wide a dashed line at what the change counts from and the times along the foot (3, from 500 wide 5). Over a small row
   and beside the words of a wide, low card it is the line without its wash. In a larger card it is never lower, but for the title bar's 30 and for a
-  named fact that joined; from 560 wide it stands beside the words or under them, wherever it is larger. (Tests `S21121_`.)
+  named fact or a long company's own line that joined; from 560 wide it stands beside the words or under them, wherever it is larger. (Tests `S21121_`.)
 - **[S-21122]** **A wide, low card has two columns**: the words' 240 from the inset, the graph's
   from 24 after them to the card's end. **The named facts** are the shared rows: at the end of a card from 560 wide and 260 high (higher where the graph would be smaller so), a rate's currencies always first, under the headline of one from
   340 high (a rate's currencies from 280, in two columns from 340 wide once every one stands whole in half the width), beside the graph of a wide, low one. No row takes the
@@ -167,8 +168,8 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-21128]** **On no card a coloured change lies on a plate** of its colour's own ground (`ColourRole.GainGround`, [S-21126], `CriticalGround`), 4 wider at
   each side: green or red is never on a bare wallpaper. The room for it is kept whatever the change's colour is. A named gain is primary there, its
   sign says which. (Test `S21128_`.)
-- **[S-21129]** **Without shares the company stands in the body** at every size that has it, with the title bar over it too: cut before it is left out, and
-  never given up for the bar's state. (Test `S21129_`.)
+- **[S-21129]** **Without shares the company stands in the body** at every size that has it, with the title bar over it too: cut before it is left out or a new card's
+  headline gets smaller for it, and never given up for the bar's state. (Tests `S21129_`.)
 
 ## A stock
 
