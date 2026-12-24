@@ -109,6 +109,26 @@ public sealed class BatteryTests
         MeterWalk.NeverSaysLess(Facts(null, read: false), Wide, ("name", ["Battery"]), ("nothing", ["--", "Loading"]), ("why", ["Loading"]));
     }
 
+    /// <summary>The time is what the card is about: the word "charge" goes first, then the name. In one line it has room beside the share from 100 wide.</summary>
+    [Fact]
+    public void S21446_the_small_forms_say_the_charge_and_how_long()
+    {
+        foreach (var (facts, share, time) in new[] { (Draining, "78", "3h 41m"), (Charging, "64", "1h 2m") })
+        {
+            for (var width = 60; width <= 800; width += 10)
+            {
+                for (var height = width < 100 ? 40 : 20; height <= 800; height += 10)
+                {
+                    foreach (var bar in width >= 100 && height >= 90 ? new[] { 0.0, 32 } : [0.0])
+                    {
+                        string[] said = [.. MeterLayout.Fit(facts, new MeterRoom(width, height, bar), Wide).Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text)))];
+                        Assert.True(said.Any(t => t.Contains(share, StringComparison.Ordinal)) && said.Any(t => t.Contains(time, StringComparison.Ordinal)), $"{width}x{height}: {string.Join(" | ", said)}");
+                    }
+                }
+            }
+        }
+    }
+
     [Fact]
     public void S21446_its_form_never_follows_the_time_left()
     {

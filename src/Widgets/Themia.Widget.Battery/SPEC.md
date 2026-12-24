@@ -33,7 +33,8 @@ hour behind says), `BatteryFacts.cs` (all of it as the card's facts), `BatteryVi
 - **[S-21446]** **Its card** (`BatteryFacts`): the time leads in Big 28 ("3h 41m left"), the charge at its end, "Lasts until 14:23" and "13% used in the
   last hour" (shorter "13% used in 1h", without its span only under a legend) under it, the graph at the foot (0 to 100 %, a dot at now, the way ahead dashed; its legend "Last hour" and "Empty" or "Full").
   Without an estimate, and in the forms with one figure (under 90 high, under 100 wide), the charge leads and the time is the line beside
-  the name; such a row has the track in the graph's place. The two never stand large together. Without a charge: why, nothing else.
+  the name; such a row has the track in the graph's place. The two never stand large together. In those forms both are said wherever they
+  have room (from 60 wide in two lines, from about 90 in one): the word "charge" goes first, in a low card the name too, then the words round the time ("3h 41m"). Without a charge: why, nothing else.
   Its first two rows stand from 200 high, before the graph grows. Every live figure is held at its widest (`BatteryWords.Widest`, a time's parts at two digits, "25m" and "3h" as wide as both parts), so the card's form never follows the time left.
   300 × 130 on a new card; its name has no short form: where it does not fit, the figure stands alone. Its page has the **Time span** ([S-20965]) and no style.
 - **[S-21447]** **Its rows**, each only where the pack says it: Power drawn now (Power taken now while charging), whole watts from 10 on, Energy left (Energy while charging)

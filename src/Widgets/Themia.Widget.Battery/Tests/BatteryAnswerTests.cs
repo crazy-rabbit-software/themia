@@ -64,7 +64,7 @@ public sealed class BatteryAnswerTests
         Assert.Equal("78%", words.Share);
         Assert.Equal(["Lasts until 14:23", "Until 14:23"], words.Context);
         Assert.Equal(["78%, until 14:23", "78%"], words.Beside);
-        Assert.Equal(["3h 41m left"], words.Small);
+        Assert.Equal(["3h 41m left", "3h 41m"], words.Small);
         Assert.Equal("Empty", words.End);
     }
 
@@ -76,7 +76,7 @@ public sealed class BatteryAnswerTests
         Assert.Equal(["to full, 64%", "64%", "to full"], words.Under);
         Assert.Equal(["Full at 11:44", "Full 11:44"], words.Context);
         Assert.Equal(["64%, full 11:44", "64%"], words.Beside);
-        Assert.Equal(["Full in 1h 2m"], words.Small);
+        Assert.Equal(["Full in 1h 2m", "1h 2m"], words.Small);
         Assert.Equal("Full", words.End);
     }
 
