@@ -1,12 +1,21 @@
 {
   "$englishOnly": [
+    "styles.network.byConnection",
+    "styles.network.connection",
+    "styles.network.down",
+    "styles.network.over",
     "styles.network.received",
+    "styles.network.receivedAlone",
     "styles.network.sent",
-    "styles.network.downUp",
-    "widgetsA.catalog.networkDownload.label",
+    "styles.network.sentAlone",
+    "styles.network.short",
+    "styles.network.since",
+    "styles.network.sinceShort",
+    "styles.network.up",
     "widgetsA.catalog.networkDownload.description",
-    "widgetsA.catalog.networkUpload.label",
-    "widgetsA.catalog.networkUpload.description"
+    "widgetsA.catalog.networkDownload.label",
+    "widgetsA.catalog.networkUpload.description",
+    "widgetsA.catalog.networkUpload.label"
   ],
   "widgetsA.catalog.network.description": "Bytes per second across the active adapters",
   "widgetsA.catalog.network.label": "Network",
@@ -14,7 +23,16 @@
   "widgetsA.catalog.networkDownload.description": "How fast data comes in now",
   "widgetsA.catalog.networkUpload.label": "Upload speed",
   "widgetsA.catalog.networkUpload.description": "How fast data goes out now",
+  "styles.network.byConnection": "By connection",
+  "styles.network.connection": "Connection",
+  "styles.network.down": "Down",
+  "styles.network.over": "Over",
   "styles.network.received": "{size} received",
+  "styles.network.receivedAlone": "Received",
   "styles.network.sent": "{size} sent",
-  "styles.network.downUp": "↓ {down} · ↑ {up}"
+  "styles.network.sentAlone": "Sent",
+  "styles.network.short": "Net",
+  "styles.network.since": "Since Themia started",
+  "styles.network.sinceShort": "Since start",
+  "styles.network.up": "Up"
 }

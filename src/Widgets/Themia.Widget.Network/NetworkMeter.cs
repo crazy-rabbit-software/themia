@@ -1,151 +1,215 @@
 using Themia.App.Services;
 using Themia.App.Services.SystemData;
-using Themia.App.Shell;
-using Themia.Core.Localization;
 using Themia.Core.Links;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Items;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
+using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Network;
 
 namespace Themia.App.Widgets.Meters;
 
-/// <summary>
-/// [S-1193] [S-1194] What the three network readings share: the throughput's series (download first, upload second, of the
-/// chosen adapter or every counted one), its rate scale, its styles and what a click opens. Each says what of a point it reads.
-/// </summary>
-internal abstract class NetworkPart : MeterSource
+/// <summary>[S-1193] [S-1194] What a network reading says of the throughput.</summary>
+internal enum NetworkRole
 {
+    /// <summary>Download and upload, each for itself.</summary>
+    Both,
+
+    Download,
+
+    Upload,
+}
+
+/// <summary>
+/// [S-1193] [S-1194] The three network readings as the meters' facts: how fast is it going, and what goes over which connection. One source for
+/// the three kinds, their role handed in; the throughput's series (download first, upload second) is the chosen adapter's or every counted one's.
+/// </summary>
+internal sealed class NetworkMeter(NetworkRole role) : MeterSource
+{
+    private IFeedWatch<ThroughputSample?>? _samples;
+    private string? _adapter;
+    private string? _adapterName;
+
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
     public override LinkTopic<InstantLink>? Instant => LinkTopics.HoveredInstant;
 
-    /// <summary>[S-11912] [S-1195] A point as the reading writes it: the rate the kind reads of it.</summary>
-    public override string? ValueAt(SeriesPoint point) => GraphValue(point) is var value && double.IsFinite(value) ? Formatting.Rate(value) : null;
-
     /// <inheritdoc />
-    public override CardOpen? Opens(WidgetConfig config) => NetworkModule.Opens;
+    public override CardOpen? Opens(WidgetConfig config) => NetworkReadingModule.Opens;
 
-    /// <summary>[S-1124] [S-17603] A rate: its graphs stand against the span's peak, never under 1 KB/s, as the hub's series says.</summary>
+    public override WidgetId Kind => new(role switch
+    {
+        NetworkRole.Download => "networkDownload",
+        NetworkRole.Upload => "networkUpload",
+        _ => "network",
+    });
+
+    /// <summary>[S-1124] A rate stands against its own peak, never under 1 KB/s, as the hub's series says.</summary>
     public override ChartScale Scale => ChartScale.Peak(Sources.NetworkChartFloor);
 
-    /// <summary>"1023 KB/s": the widest a rate is written.</summary>
-    public override ReadoutText Reading => Worst;
+    public override bool CountsBytes => true;
 
-    /// <summary>"1023 KB/s", the sizing's widest rate too.</summary>
-    internal static ReadoutText Worst => ReadoutRules.Split(Formatting.Rate(1023 * 1024));
-
-    /// <summary>[S-1193] One item; [S-17603] with its history behind or under it.</summary>
-    public override MeterLook Look(WidgetConfig config) => Look((config as NetworkReadingConfig)?.Style ?? NetworkStyle.Number);
-
-    /// <summary>[S-17603] The drawing a style is.</summary>
-    internal static MeterLook Look(NetworkStyle style) => style switch
+    /// <summary>"Network", "Download", "Upload": what it measures, not the add page's longer name.</summary>
+    public override string ReadingName => role switch
     {
-        NetworkStyle.GraphBehind => MeterLook.GraphBehind,
-        NetworkStyle.GraphBelow => MeterLook.GraphUnder,
-        _ => MeterLook.Item,
+        NetworkRole.Download => Str.Details_Network_Download.Text(),
+        NetworkRole.Upload => Str.Details_Network_Upload.Text(),
+        _ => base.ReadingName,
     };
 
-    /// <summary>[S-1193] Download and upload together; an upload not read is the download alone. A download not read is a gap.</summary>
-    internal static double Total(double down, double up) => double.IsFinite(up) ? down + up : down;
-
-    /// <summary>[S-14960] The chosen adapter's id (null: Automatic, every counted adapter together).</summary>
-    protected string? Adapter { get; private set; }
-
-    private string? _adapterName;
-
-    /// <summary>[S-18905] The chosen adapter in the item's title, "Network (Wi-Fi)" (WR-77); none on Automatic.</summary>
-    public override string? Thing => AdapterThing(Adapter, _adapterName);
+    /// <summary>[S-18905] The chosen adapter in the title, "Network (Wi-Fi)" (WR-77); none on Automatic.</summary>
+    public override string? Thing => AdapterThing(_adapter, _adapterName);
 
     /// <summary>[S-18905] The adapter's name as last seen where one is chosen; null on Automatic or without a name.</summary>
     internal static string? AdapterThing(string? adapter, string? name)
         => NetworkAdapterRules.Normalise(adapter) is null || string.IsNullOrWhiteSpace(name) ? null : name.Trim();
 
-    public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
-        => (Adapter, _adapterName) = config is NetworkReadingConfig reading ? (reading.Adapter, reading.AdapterName) : (null, null);
-}
-
-/// <summary>
-/// [S-1193] Network throughput across the active adapters (or the chosen one) as one item, as the disk's reads and writes
-/// (owner, 2026-12-08: "the up and download should be combined like the read and write of the disk is"): the kind's glyph, its
-/// name, download and upload apart in its detail ("↓ 4.2 MB/s · ↑ 310 KB/s"), both together at its end; no bar, a rate is no share.
-/// </summary>
-internal sealed class NetworkMeter : NetworkPart
-{
-    public override WidgetId Kind => new WidgetId("network");
-
-    /// <summary>[S-1195] Its graph draws download and upload together.</summary>
-    public override double GraphValue(SeriesPoint point) => Total(point.First, point.Second);
-
-    /// <summary>[S-20104] The upload's part of the total: its graph draws the two directions in two shades.</summary>
-    public override double GraphSecond(SeriesPoint point) => point.Second;
-
-    /// <summary>[S-1193] Download and upload apart, from the reading itself (the chosen adapter's, as the series is).</summary>
-    public override string Detail(MeterReading reading)
-        => reading.Value is { } down && double.IsFinite(down)
-            ? NetworkStr.Styles_Network_DownUp.Format(("down", Formatting.Rate(down)), ("up", reading.Second is { } up && double.IsFinite(up) ? Formatting.Rate(up) : "--"))
-            : string.Empty;
-
-    /// <summary>[S-1193] One item: its value the total ("--" without a reading, why in the detail's place, WR-10).</summary>
-    public override IReadOnlyList<Item> Items(MeterReading reading, ColourRole role)
-    {
-        var total = reading is { Available: true, Value: { } down } && double.IsFinite(down) ? Formatting.Rate(Total(down, reading.Second ?? double.NaN)) : "--";
-        var detail = reading.Available ? Detail(reading) : reading.Reason ?? string.Empty;
-        return [ReadingItem(Kind.Value, ReadingName, Badge(reading) ?? string.Empty, total, detail, null, role)];
-    }
-}
-
-/// <summary>
-/// [S-1194] The download or the upload alone, a widget each (owner, 2026-12-08: "there should be separate widgets as well for
-/// upload, download"): its arrow, its name ("Download", "Upload") over what it has moved since Themia started ("6.9 GB received",
-/// "638 MB sent"; the chosen adapter's where there is one), its rate at the end, no bar; its graph its own of the series' two.
-/// </summary>
-internal sealed class NetworkDirectionMeter(bool upload) : NetworkPart
-{
-    private IFeedWatch<ThroughputSample?>? _samples;
-
-    public override WidgetId Kind => new(upload ? "networkUpload" : "networkDownload");
-
-    /// <summary>[S-1195] The series' first value is the download, its second the upload.</summary>
-    public override double GraphValue(SeriesPoint point) => upload ? point.Second : point.First;
-
-    /// <summary>[S-1194] "Download", "Upload": what the item measures, not the add page's longer name.</summary>
-    public override string ReadingName => (upload ? Str.Details_Network_Upload : Str.Details_Network_Download).Text();
-
-    /// <summary>
-    /// [S-1194] [S-18905] What it has moved since Themia started and the other direction's rate now ("6.9 GB received · ↑ 310 KB/s"),
-    /// of the chosen adapter where there is one; nothing before the first read.
-    /// </summary>
-    public override string Detail(MeterReading reading)
-    {
-        if (_samples is not { HasValue: true, Value: { } all } || NetworkAdapterRules.Narrow(all, Adapter) is not { } sample)
+    public override IReadOnlyList<string> Titles =>
+    [
+        ReadingTitle,
+        .. Thing is null ? Array.Empty<string>() : [ReadingName],
+        (role switch
         {
-            return string.Empty;
+            NetworkRole.Download => NetworkStr.Styles_Network_Down,
+            NetworkRole.Upload => NetworkStr.Styles_Network_Up,
+            _ => NetworkStr.Styles_Network_Short,
+        }).Text(),
+    ];
+
+    public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
+        => (_adapter, _adapterName) = config is NetworkReadingConfig reading ? (reading.Adapter, reading.AdapterName) : (null, null);
+
+    /// <summary>[S-1195] The download's and the upload's span, out of the one series; the one span of a single direction.</summary>
+    public override int SpanCount => role == NetworkRole.Both ? 2 : 1;
+
+    public override double SpanValue(SeriesPoint point, int index) => role == NetworkRole.Upload || index == 1 ? point.Second : point.First;
+
+    /// <summary>[S-1195] The rate its chart stands for: a single direction's own, the faster of the two for both.</summary>
+    public override double GraphValue(SeriesPoint point) => role switch
+    {
+        NetworkRole.Upload => point.Second,
+        NetworkRole.Both when point.Second > point.First => point.Second,
+        _ => point.First,
+    };
+
+    /// <summary>[S-11912] A point as the reading writes it.</summary>
+    public override string? ValueAt(SeriesPoint point) => GraphValue(point) is var value && double.IsFinite(value) ? MeterWords.Rate(value) : null;
+
+    public override MeterFacts Say(MeterTold told)
+    {
+        var sample = _samples is { HasValue: true, Value: { } all } ? NetworkAdapterRules.Narrow(all, _adapter) : null;
+        return Say(told.Locale, role, Titles[0], told.Reading, told.Spans, sample, told.Now);
+    }
+
+    /// <summary>[S-1193] [S-1194] The facts of a throughput: both directions, or the one the kind is about.</summary>
+    internal static MeterFacts Say(Locale locale, NetworkRole role, string title, MeterReading reading, IReadOnlyList<MeterSpan> spans, ThroughputSample? sample, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(spans);
+        InterfaceRate[] busy = [.. (sample?.Interfaces ?? []).OrderByDescending(i => i.Total).ThenByDescending(i => i.SessionDown + i.SessionUp)];
+        var carrier = busy.Length > 0 ? busy[0] : (InterfaceRate?)null;
+        if (role != NetworkRole.Both)
+        {
+            return One(locale, new Way(locale, role == NetworkRole.Upload, reading, sample), title, reading, spans[0], carrier, now);
         }
 
-        return Values(Strings.Current, upload, sample, upload ? reading.Value : reading.Second);
+        InterfaceRate[] others = [.. busy.Where(i => i.Total >= MeterWords.AtRest || i.SessionDown + i.SessionUp > 0)];
+        return new MeterFacts(title, MeterWord.Of(MeterWords.Rate(locale, reading.Value ?? 0)))
+        {
+            Directions = [Side(locale, new Way(locale, false, reading, sample), spans[0], others, now), Side(locale, new Way(locale, true, reading, sample), spans[1], others, now)],
+            OthersTitle = NetworkStr.Styles_Network_ByConnection.Text(locale),
+        };
     }
 
-    /// <summary>[S-18905] The direction's values (WR-77): its session total, then the other direction's rate where it is read.</summary>
-    internal static string Values(Locale locale, bool upload, ThroughputSample sample, double? other)
+    /// <summary>One direction's words and numbers.</summary>
+    private readonly record struct Way(Locale Locale, bool Up, MeterReading Reading, ThroughputSample? Sample)
     {
-        ArgumentNullException.ThrowIfNull(sample);
-        var moved = upload
-            ? NetworkStr.Styles_Network_Sent.Format(locale, ("size", Formatting.Bytes(locale, (ulong)Math.Max(0, sample.SessionUp))))
-            : NetworkStr.Styles_Network_Received.Format(locale, ("size", Formatting.Bytes(locale, (ulong)Math.Max(0, sample.SessionDown))));
-        var rate = other is { } r && double.IsFinite(r) ? upload ? NetworkDetailRules.DownRate(locale, r) : NetworkDetailRules.UpRate(locale, r) : null;
-        return ReadingTexts.Values(moved, rate);
+        public double Rate => (Up ? Reading.Second : Reading.Value) ?? double.NaN;
+
+        public string Name => (Up ? NetworkStr.Styles_Network_Up : NetworkStr.Styles_Network_Down).Text(Locale);
+
+        public string Verb => (Up ? NetworkStr.Styles_Network_SentAlone : NetworkStr.Styles_Network_ReceivedAlone).Text(Locale);
+
+        public MeterWording Moved(double bytes) => new(Amount(MeterWords.Amount(Locale, bytes)), Amount(MeterWords.AmountHeld(Locale)));
+
+        private string Amount(string size) => (Up ? NetworkStr.Styles_Network_Sent : NetworkStr.Styles_Network_Received).Format(Locale, ("size", size));
+
+        public double? Session => Sample is { } s ? Math.Max(0, Up ? s.SessionUp : s.SessionDown) : null;
+
+        public MeterRow? Since => Session is { } bytes
+            ? MeterRow.Of(NetworkStr.Styles_Network_Since.Text(Locale), MeterWords.Amount(Locale, bytes), NetworkStr.Styles_Network_SinceShort.Text(Locale)) with { Held = MeterWords.AmountHeld(Locale) }
+            : null;
     }
 
-    /// <summary>[S-1194] One item: its value its own rate ("--" without one, why in the detail's place, WR-10).</summary>
-    public override IReadOnlyList<Item> Items(MeterReading reading, ColourRole role)
+    private static MeterDirection Side(Locale locale, Way way, MeterSpan span, IReadOnlyList<InterfaceRate> others, DateTimeOffset now)
     {
-        var rate = upload ? reading.Second : reading.Value;
-        var value = reading.Available && rate is { } r && double.IsFinite(r) ? Formatting.Rate(r) : "--";
-        var detail = reading.Available ? Detail(reading) : reading.Reason ?? Detail(reading);
-        return [ReadingItem(Kind.Value, ReadingName, Badge(reading) ?? string.Empty, value, detail, null, role)];
+        List<MeterRow> rows = [];
+        if (span.HasReadings)
+        {
+            rows.Add(MeterRow.Of(way.Verb, MeterWords.Amount(locale, span.Moved)) with { Held = MeterWords.AmountHeld(locale) });
+            rows.Add(MeterWords.AverageRow(locale, MeterWords.Rate(locale, span.Average), MeterWords.RateHeld(locale)));
+        }
+
+        if (way.Since is { } since)
+        {
+            rows.Add(since);
+        }
+
+        return new MeterDirection(way.Name, way.Up ? "↑" : "↓", way.Rate, double.IsFinite(way.Rate) ? MeterWords.RateFigure(locale, way.Rate) : new MeterWord("--"))
+        {
+            Contexts = MeterWords.Direction(locale, span, way.Name, MeterWords.Rate(locale, span.Highest), MeterWords.RateHeld(locale)),
+            Rows = rows,
+            Others = [.. others.Select(i => MeterRow.Thing(i.Name, MeterWords.Rate(locale, way.Up ? i.Up : i.Down)))],
+            Plot = span.HasReadings ? new MeterPlot(span) { Floor = Sources.NetworkChartFloor } : null,
+            PeakAt = span.HasReadings ? MeterWords.PeakAt(locale, span, now) : string.Empty,
+        };
+    }
+
+    private static MeterFacts One(Locale locale, Way way, string title, MeterReading reading, MeterSpan span, InterfaceRate? carrier, DateTimeOffset now)
+    {
+        var other = new Way(locale, !way.Up, reading, way.Sample);
+        List<MeterRow> rows = [];
+        if (span.HasReadings)
+        {
+            rows.Add(MeterWords.AverageRow(locale, MeterWords.Rate(locale, span.Average), MeterWords.RateHeld(locale)));
+        }
+
+        if (double.IsFinite(other.Rate))
+        {
+            rows.Add(MeterRow.Of(Strings.Format(locale, Str.Readings_Now, ("what", Strings.Get(locale, other.Up ? Str.Details_Network_Upload : Str.Details_Network_Download))), MeterWords.Rate(locale, other.Rate), other.Name) with { Held = MeterWords.RateHeld(locale) });
+        }
+
+        if (way.Since is { } since)
+        {
+            rows.Add(since);
+        }
+
+        if (carrier is { } c)
+        {
+            MeterWording value = c.Name;
+            rows.Add(MeterRow.Of(
+                NetworkStr.Styles_Network_Connection.Text(locale),
+                c.LinkBitsPerSecond > 0 ? MeterWords.And(locale, value, NetworkDetailRules.LinkSpeed(locale, c.LinkBitsPerSecond)).Text : c.Name,
+                NetworkStr.Styles_Network_Over.Text(locale)));
+        }
+
+        var facts = new MeterFacts(title, double.IsFinite(way.Rate) ? MeterWords.RateFigure(locale, way.Rate) : new MeterWord("--")) { Rows = rows };
+        if (!span.HasReadings)
+        {
+            return facts;
+        }
+
+        var peak = MeterWords.Peak(locale, MeterWords.Rate(locale, span.Highest), MeterWords.RateHeld(locale));
+        var moved = MeterWords.During(locale, span, way.Moved(span.Moved));
+        return facts with
+        {
+            Contexts = moved,
+            Instead = MeterWords.Quiet(locale, span),
+            Asides = MeterWords.During(locale, span, peak),
+            LegendEnds = MeterWords.LegendEnds(locale, span, peak, now),
+            Plot = new MeterPlot(span) { Floor = Sources.NetworkChartFloor },
+        };
     }
 
     public override void Watch(ISystemFeeds hub, IMeterFeed host)

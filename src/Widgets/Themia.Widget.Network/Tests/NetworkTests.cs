@@ -1,119 +1,118 @@
 using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.App.Widgets.Meters;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Xunit;
 
 namespace Themia.Widget.Network.Tests;
 
 /// <summary>
-/// [S-1193] [S-1194] [S-1195] The network readings (owner, 2026-12-08: "for both the up and download should be combined like the
-/// read and write of the disk is, not that there are two header lines for them. there should be separate widgets as well for
-/// upload, download, read and write, and the combined ones that are read/write and up/download."): Network one item of both
-/// together, Download and Upload a widget each.
+/// [S-1193] [S-1194] [S-1195] The network readings (owner, 2026-12-08: "there should be separate widgets as well for upload, download, read
+/// and write, and the combined ones that are read/write and up/download."): one source in three roles, never a sum of the two directions.
 /// </summary>
 public sealed class NetworkTests
 {
     private static readonly string[] Kinds = ["network", "networkDownload", "networkUpload"];
 
+    private const double Mb = 1024 * 1024;
+
     private static MeterReading Reading(double down, double up) => new(0.4, Formatting.Rate(down), true, Value: down, Second: up);
 
-    [Fact]
-    public void S1193_network_is_one_item_its_value_both_together_its_detail_each_apart_without_a_bar()
+    private static MeterSpan Hour(double value)
     {
-        var item = Assert.Single(new NetworkMeter().Items(Reading(4.2 * 1024 * 1024, 310 * 1024), ColourRole.Accent));
-        Assert.Equal("network", item.Id);
-        Assert.Equal("Network", item.Title);
-        Assert.Equal(Glyphs.Network, item.Lead!.Glyph);
-        Assert.Null(item.Bar);
-        Assert.Equal(ReadoutRules.Split(Formatting.Rate((4.2 * 1024 * 1024) + (310 * 1024))).Value, item.End!.Value);
-        Assert.Equal($"↓ {Formatting.Rate(4.2 * 1024 * 1024)} · ↑ {Formatting.Rate(310 * 1024)}", item.Subtitle);
+        var track = new MeterSpanTrack(3600, 1, MeterWords.AtRest);
+        track.Take([.. Enumerable.Repeat(value, 3600)], 3600);
+        return track.Read();
+    }
 
-        // No upload read: the download alone is the total, the upload "--".
-        var half = Assert.Single(new NetworkMeter().Items(new MeterReading(0.4, Formatting.Rate(2048), true, Value: 2048), ColourRole.Accent));
-        Assert.Equal(ReadoutRules.Split(Formatting.Rate(2048)).Value, half.End!.Value);
-        Assert.Equal($"↓ {Formatting.Rate(2048)} · ↑ --", half.Subtitle);
+    private static readonly ThroughputSample Sample = new(
+        3.4 * Mb,
+        286 * 1024,
+        [new("lan", "Ethernet", 0, 0, 0, 0), new("wifi", "Wi-Fi", 3.4 * Mb, 286 * 1024, 7L << 30, 638L << 20, LinkBitsPerSecond: 1_200_000_000)],
+        7L << 30,
+        638L << 20);
 
-        // No reading: "--", the line saying why (WR-10).
-        var none = Assert.Single(new NetworkMeter().Items(MeterReading.Unavailable("Not connected"), ColourRole.Accent));
-        Assert.Equal(("--", "Not connected"), (none.End!.Value, none.Subtitle));
+    private static MeterFacts Say(NetworkRole role, MeterReading reading, params MeterSpan[] spans)
+        => NetworkMeter.Say(Locale.En, role, "Title", reading, spans, Sample, DateTimeOffset.Now);
+
+    [Fact]
+    public void S1193_network_says_each_direction_for_itself_with_its_own_peak_and_the_same_rows()
+    {
+        var facts = Say(NetworkRole.Both, Reading(3.4 * Mb, 286 * 1024), Hour(2 * Mb), Hour(100 * 1024));
+        Assert.Equal([("Down", "↓", "3.4", " MB/s"), ("Up", "↑", "286", " KB/s")], facts.Directions.Select(d => (d.Name, d.Mark, d.Figure.Value, d.Figure.Unit)));
+        Assert.Equal(["Down, peak 2.0 MB/s in the last hour", "Up, peak 100 KB/s in the last hour"], facts.Directions.Select(d => d.Contexts[0].Text));
+        Assert.Equal(["Received", "Average", "Since Themia started"], facts.Directions[0].Rows.Select(r => r.Fact.Name));
+        Assert.Equal(["7.0 GB", "2.0 MB/s", "7.0 GB"], facts.Directions[0].Rows.Select(r => r.Fact.Values[0].Text));
+        Assert.Equal(["352 MB", "100 KB/s", "638 MB"], facts.Directions[1].Rows.Select(r => r.Fact.Values[0].Text));
+        Assert.Empty(facts.SmallContexts);
+
+        // [S-1193] A connection nothing went over is not listed.
+        Assert.Equal([("Wi-Fi", "286 KB/s")], facts.Directions[1].Others.Select(r => (r.Fact.Name, r.Fact.Values[0].Text)));
     }
 
     [Fact]
-    public void S1194_download_and_upload_are_one_item_each_their_arrow_their_name_and_their_own_rate()
+    public void S1194_one_direction_says_what_it_moved_and_the_other_as_a_row()
     {
-        var reading = Reading(3.4 * 1024 * 1024, 286 * 1024);
-        var down = Assert.Single(new NetworkDirectionMeter(upload: false).Items(reading, ColourRole.Accent));
-        var up = Assert.Single(new NetworkDirectionMeter(upload: true).Items(reading, ColourRole.Accent));
+        var facts = Say(NetworkRole.Upload, Reading(3.4 * Mb, 286 * 1024), Hour(100 * 1024));
+        Assert.Equal(("286", " KB/s"), (facts.Figure.Value, facts.Figure.Unit));
+        Assert.Equal(["352 MB sent in the last hour", "352 MB sent"], facts.Contexts.Select(c => c.Text));
+        Assert.Equal(
+            [("Average", "100 KB/s"), ("Download now", "3.4 MB/s"), ("Since Themia started", "638 MB"), ("Connection", "Wi-Fi, 1.2 Gbps")],
+            facts.Rows.Select(r => (r.Fact.Name, r.Fact.Values[0].Text)));
 
-        Assert.Equal(("networkDownload", "Download", Glyphs.Download), (down.Id, down.Title, down.Lead!.Glyph));
-        Assert.Equal(("networkUpload", "Upload", Glyphs.Upload), (up.Id, up.Title, up.Lead!.Glyph));
-        Assert.Equal(ReadoutRules.Split(Formatting.Rate(3.4 * 1024 * 1024)).Value, down.End!.Value);
-        Assert.Equal(ReadoutRules.Split(Formatting.Rate(286 * 1024)).Value, up.End!.Value);
-        Assert.Null(down.Bar);
-        Assert.Null(up.Bar);
-
-        var none = Assert.Single(new NetworkDirectionMeter(upload: true).Items(MeterReading.Unavailable("Not connected"), ColourRole.Accent));
-        Assert.Equal(("--", "Not connected"), (none.End!.Value, none.Subtitle));
+        var track = new MeterSpanTrack(3600, 1, MeterWords.AtRest);
+        track.Take([.. Enumerable.Repeat(5e6, 200), .. Enumerable.Repeat(100.0, 200)], 400);
+        Assert.Equal(["Quiet for 3m", "Quiet"], Say(NetworkRole.Download, Reading(100, 0), track.Read()).Instead.Select(c => c.Text));
     }
 
     [Fact]
-    public void S1195_each_graph_draws_what_its_reading_is_and_a_moment_reads_the_same()
+    public void S1194_an_upload_not_read_is_no_figure()
+        => Assert.Equal("--", Say(NetworkRole.Upload, new MeterReading(0.4, "2 KB/s", true, Value: 2048), MeterSpan.Empty).Figure.Value);
+
+    [Fact]
+    public void S1195_each_span_and_each_moment_is_what_its_reading_is()
     {
-        var point = new SeriesPoint(3000, 1000);
-        var downOnly = new SeriesPoint(3000);
-        var total = new NetworkMeter();
-        var down = new NetworkDirectionMeter(upload: false);
-        var up = new NetworkDirectionMeter(upload: true);
-
-        // [S-20104] Network's upload is its part of the total; one direction alone is one reading.
-        Assert.Equal(1000d, total.GraphSecond(point));
-        Assert.All(new MeterSource[] { down, up }, one => Assert.True(double.IsNaN(one.GraphSecond(point))));
-        Assert.Equal((4000d, 3000d, 1000d), (total.GraphValue(point), down.GraphValue(point), up.GraphValue(point)));
-        Assert.Equal((Formatting.Rate(4000), Formatting.Rate(3000), Formatting.Rate(1000)), (total.ValueAt(point), down.ValueAt(point), up.ValueAt(point)));
-
-        // An upload not read: the total is the download, the upload's graph a gap and its moment nothing.
-        Assert.Equal(3000d, total.GraphValue(downOnly));
-        Assert.True(double.IsNaN(up.GraphValue(downOnly)));
-        Assert.Null(up.ValueAt(downOnly));
-        Assert.Null(total.ValueAt(new SeriesPoint(double.NaN, 1000)));
-    }
-
-    [Theory]
-    [InlineData("number")]
-    [InlineData("graphBehind")]
-    [InlineData("graphBelow")]
-    public void S1193_S1194_each_network_reading_is_memorys_card_in_every_style(string style)
-    {
-        var memory = ModuleCatalog.Of(new WidgetId("memory"));
-        var expected = memory.Sizing(Styled(memory, style));
-        foreach (var id in Kinds)
-        {
-            var kind = ModuleCatalog.Of(new WidgetId(id));
-            Assert.Equal(expected.Natural, kind.Sizing(Styled(kind, style)).Natural);
-        }
+        var point = new SeriesPoint(300_000, 100_000);
+        var (both, down, up) = (new NetworkMeter(NetworkRole.Both), new NetworkMeter(NetworkRole.Download), new NetworkMeter(NetworkRole.Upload));
+        Assert.Equal((2, 1, 1), (both.SpanCount, down.SpanCount, up.SpanCount));
+        Assert.Equal((300_000d, 100_000d, 300_000d, 100_000d), (both.SpanValue(point, 0), both.SpanValue(point, 1), down.SpanValue(point, 0), up.SpanValue(point, 0)));
+        Assert.Equal(("293 KB/s", "98 KB/s"), (down.ValueAt(point), up.ValueAt(point)));
+        Assert.Null(up.ValueAt(new SeriesPoint(3000)));
+        Assert.Null(both.ValueAt(new SeriesPoint(double.NaN, 1000)));
     }
 
     [Fact]
-    public void S1194_download_and_upload_are_whole_widgets_under_system_with_the_readings_settings()
+    public void S18905_a_chosen_adapter_is_bracketed_automatic_is_not()
+    {
+        Assert.Equal("Wi-Fi", NetworkMeter.AdapterThing("{11111111-2222-3333-4444-555555555555}", " Wi-Fi "));
+        Assert.Null(NetworkMeter.AdapterThing(null, "Wi-Fi"));
+        Assert.Null(NetworkMeter.AdapterThing(" ", "Wi-Fi"));
+        Assert.Null(NetworkMeter.AdapterThing("{11111111-2222-3333-4444-555555555555}", null));
+    }
+
+    [Fact]
+    public void S1194_the_three_are_whole_widgets_under_system_with_the_same_design_and_settings()
     {
         foreach (var id in Kinds)
         {
             var kind = ModuleCatalog.Of(new WidgetId(id));
             Assert.Equal(AddFolderId.System, kind.Add.Shelf);
-            Assert.Equal(["number", "graphBehind", "graphBelow"], WidgetStyles.For(kind.Id).Select(s => s.Name));
+            Assert.False(WidgetStyles.Offers(kind.Id));
             var config = Assert.IsAssignableFrom<NetworkReadingConfig>(kind.CreateDefault());
+            var natural = kind.Sizing(config).Natural;
+            Assert.Equal((300d, 130d), (natural.Width, natural.Height));
             Assert.Equal(SystemInterests.Chart(SystemSource.Network).Series, SystemInterests.For(config, @"C:\").Series);
 
-            // A copy keeps the adapter, the style and the graph's type.
-            (config.Adapter, config.AdapterName, config.Style, config.Chart) = ("{11111111-2222-3333-4444-555555555555}", "Ethernet", NetworkStyle.GraphBelow, ChartType.Bars);
+            // A copy keeps the adapter and the span.
+            (config.Adapter, config.AdapterName, config.SpanSeconds) = ("{11111111-2222-3333-4444-555555555555}", "Ethernet", 300);
             var copy = Assert.IsAssignableFrom<NetworkReadingConfig>(config.Clone());
             Assert.Equal(kind.ConfigType, copy.GetType());
-            Assert.Equal((config.Adapter, config.AdapterName, config.Style, config.Chart), (copy.Adapter, copy.AdapterName, copy.Style, copy.Chart));
+            Assert.Equal((config.Adapter, config.AdapterName, config.SpanSeconds), (copy.Adapter, copy.AdapterName, copy.SpanSeconds));
         }
 
         Assert.Equal("Download speed", ModuleCatalog.Of(new WidgetId("networkDownload")).Label.Text());
@@ -123,13 +122,5 @@ public sealed class NetworkTests
         var categories = WidgetGallery.Of(AddPage.Of([.. ModuleCatalog.Widgets.Select(w => w.Id)], ReadyMadeGroups.Offered()));
         var system = Assert.Single(categories, c => c.Id == AddFolderId.System);
         Assert.All(Kinds, id => Assert.Contains(system.Pieces, p => p.Kind == new WidgetId(id)));
-    }
-
-    private static WidgetConfig Styled(WidgetDescriptor kind, string name)
-    {
-        var config = kind.CreateDefault();
-        var styled = (IStyled)config;
-        styled.StyleValue = styled.Styles.Single(s => s.Name == name).Value;
-        return config;
     }
 }
