@@ -138,6 +138,37 @@ public sealed class DriveTests
         }
     }
 
+    /// <summary>More room never says fewer letters of the name: it goes beside the figure, and the bar comes, only where it keeps those it had.</summary>
+    [Theory]
+    [InlineData(@"\\archive-server\photographs and recordings")]
+    [InlineData(@"\\nas\media")]
+    [InlineData(@"\\nas\pictures 2026")]
+    public void S21454_a_wider_card_never_says_fewer_letters_of_the_name(string share)
+    {
+        var facts = Facts(new DriveEntry("P:\\", VolumeKind.Network, DriveState.Ready, string.Empty, "NTFS", 3726 * Gb, 1201 * Gb, share), Pc);
+        string[] names = [facts.Title, .. facts.ShortTitles];
+        foreach (MeterRuler ruler in new MeterRuler[] { Segoe, static (text, step) => HeroFit.Ems(text) * MeterSteps.Of(step).FontSize })
+        {
+            for (var height = 20; height <= 200; height += 5)
+            {
+                var (letters, track, before) = (0, false, string.Empty);
+                for (var width = 20; width <= 800; width += 5)
+                {
+                    double bar = width >= 100 && height >= 90 ? 32 : 0;
+                    var face = MeterLayout.Fit(facts, new MeterRoom(width, height, bar), ruler);
+                    var name = bar > 0
+                        ? MeterNames.Fit(names, width - 24, t => ruler(t, MeterStep.BodyStrong)) ?? string.Empty
+                        : face.Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text))).FirstOrDefault(t => t.EndsWith("P:", StringComparison.Ordinal) || t.EndsWith("(P:)", StringComparison.Ordinal)) ?? string.Empty;
+                    var now = name == facts.Title ? int.MaxValue : name.Replace("…", string.Empty, StringComparison.Ordinal).Length;
+                    var drawn = face.Parts.Any(p => p is MeterTrack);
+                    Assert.True(now >= letters, $"{width}x{height}: \"{name}\" after \"{before}\"");
+                    Assert.True(drawn || !track, $"{width}x{height}: no bar after one");
+                    (letters, track, before) = (now, drawn, name);
+                }
+            }
+        }
+    }
+
     /// <summary>The title bar of the natural card: 300 less its insets.</summary>
     [Fact]
     public void S21454_the_title_bar_cuts_the_name_and_keeps_the_letter()

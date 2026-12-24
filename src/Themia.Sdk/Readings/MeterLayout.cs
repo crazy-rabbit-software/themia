@@ -193,12 +193,9 @@ public static partial class MeterLayout
         /// <summary>The name's wordings, longest first; none where nothing may name the card.</summary>
         private IReadOnlyList<string> Names => room.Named ? [f.Title, .. f.ShortTitles] : [];
 
-        private string Longest => _cut ?? (Names.Count > 0 ? Names[0] : string.Empty);
+        private string Longest => Names.Count > 0 ? Names[0] : string.Empty;
 
         private string Shortest => Names.Count > 0 ? Names[^1] : string.Empty;
-
-        /// <summary>[S-20959] The name as a row cuts it, where whole it would push a figure out; null: it is whole.</summary>
-        private string? _cut;
 
         /// <summary>The name for so much room; null: not even the shortest is whole.</summary>
         private string? Name(double width, MeterStep step) => MeterNames.Fit(Names, width, t => Wide(t, step));
@@ -335,6 +332,12 @@ public static partial class MeterLayout
         /// <summary>The room of a name over its figure, the same whichever form puts it there.</summary>
         private double NameRoom => _w < G(60) ? Math.Min(_w - 4, G(60) - (2 * Math.Min(Gap, _side))) : _w - (2 * NarrowSide);
 
+        /// <summary>[S-20959] The insets of the forms that hold a cut name: they grow slower than the card, so a wider one always has more room for it.</summary>
+        private double KeptLineSide => Math.Min(_side, _w < CardWidth ? 3 : 3 + Math.Floor((_w - CardWidth) / 4));
+
+        private double KeptSide => Math.Min(_side, _w < G(90) ? FamilySpace.S1
+            : _w < CardWidth ? Math.Min(Gap, FamilySpace.S1 + Math.Floor((_w - G(90)) / 2)) : Gap + Math.Floor((_w - CardWidth) / 4));
+
         /// <summary>A narrow card's sides: under 90 wide 4, or a rate of three digits and its unit have no room.</summary>
         private double NarrowSide => _w < CardWidth ? Math.Min(_w < G(90) ? FamilySpace.S1 : Gap, _side) : _side;
 
@@ -452,7 +455,7 @@ public static partial class MeterLayout
         {
             var side = LineSide;
             var (room, gap) = (_w - (2 * side), _w < Legible ? FamilySpace.S1 : Side);
-            if (Keeps && HeldLine(side, room, gap))
+            if (Keeps && HeldLine())
             {
                 return;
             }
@@ -529,8 +532,12 @@ public static partial class MeterLayout
         /// The line of both figures: the whole name with them, from 40 high the words under the two; else the name cut, then shorter, then none
         /// where the kind says so. False: the words have no room, and the line is the name and the figure.
         /// </summary>
-        private bool HeldLine(double side, double room, double gap)
+        private bool HeldLine()
         {
+            // The gaps grow slower than the line, as its inset does.
+            var side = KeptLineSide;
+            var room = _w - (2 * side);
+            var gap = Math.Clamp(FamilySpace.S1 + Math.Floor((_w - Legible) / 8), FamilySpace.S1, Side);
             var words = SmallWords();
             double Figure(MeterStep step, double between) => between + Held([f.Figure], step == MeterStep.Caption ? MeterStep.CaptionStrong : step);
             double Named(string name, MeterStep step, double between) => name.Length > 0 ? Wide(name, step) + between : 0;
@@ -539,7 +546,7 @@ public static partial class MeterLayout
 
             // Whole, at 14 where that costs no bar.
             var whole = steps.SelectMany(s => gaps.Select(g => (Step: s, Gap: g))).Where(t => Named(Longest, t.Step, t.Gap) + Held(words, 0) + Figure(t.Step, t.Gap) <= room).ToList();
-            if (whole.Count > 0)
+            if (whole.Count > 0 && _h < G(50))
             {
                 var barred = whole.FindIndex(t => Bar(Longest, t.Step, t.Gap, words[0]) is not null);
                 var (step, between) = whole[Math.Max(barred, 0)];
@@ -569,6 +576,12 @@ public static partial class MeterLayout
                 }
 
                 Text(Now(under), MeterStep.Caption, ColourRole.TextSecondary, side, top + Small);
+                if (Barred && Share is { } used)
+                {
+                    var from = side + Held(words, 0) + Side;
+                    Track(used, f.Role, from, top + Small + (Small / 2) - 2, _w - side - from);
+                }
+
                 return true;
             }
 
@@ -637,15 +650,18 @@ public static partial class MeterLayout
 
         public void Narrow()
         {
-            if (Keeps && _h < G(60) && HeldLine(LineSide, _w - (2 * LineSide), _w < Legible ? FamilySpace.S1 : Side))
+            if (Keeps && _h < G(60) && HeldLine())
             {
                 return;
             }
 
             // The second figure whole comes before the card's full inset.
-            var side = Keeps ? Math.Min(NarrowSide, Math.Max(LineSide, Math.Floor((_w - Held(SmallWords(), 0)) / 2))) : NarrowSide;
+            var side = Keeps ? Math.Min(KeptSide, Math.Max(KeptLineSide, Math.Floor((_w - Held(SmallWords(), 0)) / 2))) : NarrowSide;
             var width = _w - (2 * side);
-            var name = Names.Count == 0 ? string.Empty : Name(width, MeterStep.Caption) ?? Shortest;
+
+            // From 90 high the next wider card has its name in the title bar, at 14: no more letters here than there.
+            var titled = Keeps && _w < CardWidth && _h >= G(90) ? width - (CardWidth - (2 * _side)) : double.NegativeInfinity;
+            var name = Names.Count == 0 ? string.Empty : MeterNames.Fit(Names, width, t => Math.Max(Wide(t, MeterStep.Caption), Wide(t, MeterStep.BodyStrong) + titled)) ?? Shortest;
             var state = f.State is { } word && Wide(word, MeterStep.Caption) <= width ? word : null;
             var tall = _h >= G(110);
             var top = name.Length > 0 ? Head + Small : Side;
@@ -705,6 +721,12 @@ public static partial class MeterLayout
                 foot += Small;
             }
 
+            if (Keeps && Barred && _h < G(90) && Share is { } level)
+            {
+                var from = side + Math.Max(Held(SmallWords(), 0), Held([f.Figure], MeterStep.Title, MeterStep.Caption) + Naming(Whose)) + Side;
+                Track(level, f.Role, from, Math.Floor((y + foot) / 2) - 2, _w - side - from);
+            }
+
             // The track has its place where the graph of a kind that has one stands: a card with the title bar has none lower than that.
             if (_h >= G(120) && Plot is null && Share is { } share)
             {
@@ -722,14 +744,12 @@ public static partial class MeterLayout
         /// <summary>A row where the whole name stands beside the figure, else the name over it: a wider card never shortens the name.</summary>
         public void InARowOrNarrow()
         {
-            Shorten();
             if (RowHolds)
             {
                 InARow();
                 return;
             }
 
-            _cut = null;
             if (_h < G(70) && !Keeps && f.State is null && InBrackets is { } parts && Beside(MeterStep.Title, Math.Max(Wide(parts.Name, MeterStep.BodyStrong), Wide(parts.Thing, MeterStep.Caption))))
             {
                 var line = MeterSteps.Line(MeterStep.BodyStrong);
@@ -748,33 +768,20 @@ public static partial class MeterLayout
         private (string Name, string Thing)? InBrackets
             => Longest.EndsWith(')') && Longest.LastIndexOf(" (", StringComparison.Ordinal) is > 0 and var at ? (Longest[..at], Longest[(at + 2)..^1]) : null;
 
-        private bool RowHolds => Beside(MeterStep.Title, Math.Max(Wide(Longest, MeterStep.BodyStrong), Keeps ? Held(SmallWords(), 0) : 0));
+        private bool RowHolds => Beside(MeterStep.Title, Math.Max(Wide(Longest, MeterStep.BodyStrong), Keeps ? Held(SmallWords(), 0) : 0)) && !BarGoes;
 
-        /// <summary>A name that would push the figure, the amount or the bar out of the row is cut to what they leave it.</summary>
-        private void Shorten()
+        /// <summary>Whether the row would lose the bar the form with the name over the figure has from 280 wide: a name that came whole into a narrower row stays in it.</summary>
+        private bool BarGoes
         {
-            var width = _w - (2 * _side);
-            double Leaves(MeterStep figure) => width - Held([f.Figure], figure) - Side;
-            var middle = _w >= G(280) && Share is not null;
-            var room = middle ? width - G(104) - Gap - 40 : Leaves(MeterStep.Title);
-
-            // A name that is whole in a row too narrow for a bar stays whole in a wider one.
-            if (Wide(Longest, MeterStep.BodyStrong) <= Math.Max(room, middle ? Leaves(MeterStep.Title) - _w + G(280) : 0))
+            get
             {
-                return;
+                var (width, name) = (_w - (2 * _side), Wide(Longest, MeterStep.BodyStrong));
+                return Keeps && Barred && name > width - G(104) - Gap - 40 && name > G(280) - (2 * _side) - Held([f.Figure], MeterStep.Title) - Side;
             }
-
-            // Over the figure a name has more room than beside it: under a bar's width it is cut in a row only where most of it is left.
-            if (!middle && (room < G(100) || Wide(Longest, MeterStep.Caption) <= width))
-            {
-                return;
-            }
-
-            // Cut in any case, it leaves the figure its larger step where the amount has room beside that too.
-            var large = Math.Min(room, Leaves(MeterStep.Big));
-            string? Cut(double most) => MeterNames.Cut(Names, most, t => Wide(t, MeterStep.BodyStrong));
-            _cut = (Keeps && Held(SmallWords(), 0) > large ? null : Cut(large)) ?? Cut(room);
         }
+
+        /// <summary>Wide enough for a bar beside the figures under the name.</summary>
+        private bool Barred => _w >= G(280) && _h >= G(50) && Share is not null;
 
         /// <summary>Whether so much stands whole before the figure in that step, in a row.</summary>
         private bool Beside(MeterStep figure, double wide) => wide + Side + Held([f.Figure], figure) <= _w - (2 * _side);
