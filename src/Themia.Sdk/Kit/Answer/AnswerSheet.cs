@@ -122,6 +122,12 @@ public sealed record AnswerSheet
     /// <summary>A mark the kind draws at a row's end (small bars, a band): under the row's figure where one is given, else in the figure's place.</summary>
     public (double Width, double Height) RowMark { get; init; }
 
+    /// <summary>
+    /// [S-21182] A line of marks the kind draws right under the answer, this high (0: none): in a row whose end does not hold its
+    /// <see cref="RowMark"/>, a block and a panel. It stands before the graph.
+    /// </summary>
+    public double MarkLine { get; init; }
+
     /// <summary>The kind has a picture (the sky, the moon): from 160 wide, 16 in a strip and in every card under 200, else 32.</summary>
     public bool Picture { get; init; }
 
@@ -140,19 +146,66 @@ public sealed record AnswerSheet
     /// <summary>[S-21186] The reading is old: "From 8:12 AM"; null: it is not.</summary>
     public string? Stale { get; init; }
 
-    /// <summary>[S-21187] Nothing is held yet: "--" in the reading's place and <c>why</c> its line; no figure, no fact, no graph.</summary>
-    public static AnswerSheet Nothing(string why)
+    /// <summary>
+    /// [S-21182] This sheet with every wording's room held by <paramref name="hold"/> (<see cref="AnswerText.HoldingFor"/>): a kind says once what in
+    /// its words changes with the day.
+    /// </summary>
+    public AnswerSheet Holding(Func<AnswerText, AnswerText> hold)
     {
+        ArgumentNullException.ThrowIfNull(hold);
+        IReadOnlyList<AnswerText> Texts(IReadOnlyList<AnswerText> texts) => [.. texts.Select(hold)];
+        IReadOnlyList<AnswerText>? Maybe(IReadOnlyList<AnswerText>? texts) => texts is null ? null : Texts(texts);
+        AnswerText? One(AnswerText? text) => text is null ? null : hold(text);
+        IReadOnlyList<AnswerLine> Lines(IReadOnlyList<AnswerLine> lines) => [.. lines.Select(l => l with { Wordings = Texts(l.Wordings), Else = Texts(l.Else) })];
+        return this with
+        {
+            Dot = Texts(Dot),
+            Tag = Texts(Tag),
+            PairName = Texts(PairName),
+            PairValue = Texts(PairValue),
+            Stack = Lines(Stack),
+            StackMore = Lines(StackMore),
+            TwoLines = TwoLines is null ? null : Lines(TwoLines),
+            Tile = Lines(Tile),
+            TileMore = Lines(TileMore),
+            Answer = Texts(Answer),
+            AnswerElse = Texts(AnswerElse),
+            BarAnswer = Maybe(BarAnswer),
+            NarrowAnswer = Maybe(NarrowAnswer),
+            Line = Texts(Line),
+            BarLine = Maybe(BarLine),
+            NarrowLine = Maybe(NarrowLine),
+            LineOver = LineOver is { } over ? rows => Texts(over(rows)) : null,
+            RowLine = Maybe(RowLine),
+            StripLine = Maybe(StripLine),
+            Figure = One(Figure),
+            FigureLines = Texts(FigureLines),
+            StripFigure = One(StripFigure),
+            RowFigure = One(RowFigure),
+        };
+    }
+
+    /// <summary>
+    /// [S-21187] Nothing is held yet: what the card is about (<paramref name="name"/>, longest first) over why
+    /// (<paramref name="why"/>, longest first); under a title bar, which names it, "--" over why. No figure, no fact, no graph.
+    /// </summary>
+    public static AnswerSheet Nothing(IReadOnlyList<AnswerText> name, IReadOnlyList<AnswerText> why)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(why);
         var none = AnswerText.In("--", ColourRole.TextSecondary);
+        AnswerLine[] lines = [AnswerLine.Caption(name), AnswerLine.Strong(why) with { Role = ColourRole.TextSecondary, Else = [none] }];
         return new AnswerSheet
         {
             Dot = [none],
             Tag = [none],
-            PairValue = [none],
-            Stack = [AnswerLine.Strong(none), AnswerLine.Caption(why)],
-            Tile = [AnswerLine.Title(none), AnswerLine.Caption(why)],
-            Answer = [none],
-            Line = [why],
+            PairName = name,
+            PairValue = [.. why, none],
+            Stack = lines,
+            Tile = lines,
+            Answer = name,
+            BarAnswer = [none],
+            Line = why,
         };
     }
 }

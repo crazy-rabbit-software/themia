@@ -13,8 +13,8 @@ namespace Themia.Sdk.WinUI.Cards;
 /// </summary>
 public sealed class TextRuler
 {
-    /// <summary>The most widths kept: a card says few texts, and a reading's figures come round again.</summary>
-    private const int Most = 256;
+    /// <summary>The most widths kept: a card says few texts, asks for what else could stand in each ([S-21182]), and a reading's figures come round again.</summary>
+    private const int Most = 2048;
 
     private readonly TextBlock _text = Family.Text(FamilyType.Caption);
     private readonly Dictionary<(string Text, TypeStep Step), double> _widths = [];

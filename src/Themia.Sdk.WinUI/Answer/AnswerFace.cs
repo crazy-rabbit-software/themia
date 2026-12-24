@@ -12,7 +12,7 @@ namespace Themia.Sdk.WinUI.Kit;
 /// <summary>
 /// [S-21181] An <see cref="AnswerPlan"/> drawn on the shared panel of placed parts ([S-21005]): its words, its picture, the shared rows of facts
 /// ([S-21003]) and its graph. What only the kind can draw it hands in (<see cref="Picture"/>, <see cref="Graph"/>, <see cref="RowMark"/>,
-/// <see cref="TileFoot"/>), asked again for every reading and size.
+/// <see cref="MarkLine"/>, <see cref="TileFoot"/>), asked again for every reading and size.
 /// </summary>
 public sealed partial class AnswerFace : PlacedPanel
 {
@@ -34,6 +34,9 @@ public sealed partial class AnswerFace : PlacedPanel
 
     /// <summary>The mark at a row's end, in its box.</summary>
     public Func<double, double, FrameworkElement>? RowMark { get; set; }
+
+    /// <summary>The line of marks under the answer, in its box (<see cref="AnswerSheet.MarkLine"/>).</summary>
+    public Func<double, double, FrameworkElement>? MarkLine { get; set; }
 
     /// <summary>The small graph at a tile's foot, in its box.</summary>
     public Func<double, double, FrameworkElement>? TileFoot { get; set; }
@@ -104,6 +107,9 @@ public sealed partial class AnswerFace : PlacedPanel
                     break;
                 case AnswerPart.RowMark:
                     Hold(_mark, RowMark?.Invoke(piece.Width, piece.Height), box);
+                    break;
+                case AnswerPart.MarkLine:
+                    Hold(_mark, MarkLine?.Invoke(piece.Width, piece.Height), box);
                     break;
                 case AnswerPart.TileFoot:
                     Hold(_mark, TileFoot?.Invoke(piece.Width, piece.Height), box);

@@ -161,6 +161,176 @@ public sealed class AnswerPlanTests
         Assert.All(new[] { (160, 160), (240, 160), (200, 100), (120, 90), (120, 240), (160, 60) }, box => Assert.True(Shows(box.Item1, box.Item2), $"{box}"));
     }
 
+    private static readonly string[] Days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+    private static readonly string[] Bands = ["Good", "Fair", "Moderate", "Poor", "Very poor", "Hazardous"];
+
+    /// <summary>A sheet with every part the air card has, on a day and in a band; each wording holds its room for every other day and band.</summary>
+    private static AnswerSheet Air(string day, string band, bool good = true, bool hours = true)
+    {
+        AnswerText Say(Func<string, string, string> words) => ((AnswerText)words(day, band)).Holding([.. Days.SelectMany(d => Bands.Select(b => words(d, b))).Distinct(StringComparer.Ordinal).Select(w => (AnswerText)w)]);
+        var ends = new[] { Say((d, _) => $"Until {d} evening"), Say((d, _) => $"Until {d}"), Say((d, _) => $"Until {d[..3]}") };
+        return new AnswerSheet
+        {
+            Dot = ["25"],
+            Tag = [Say((_, b) => b + " 25"), "25"],
+            PairName = ["Air"],
+            PairValue = [Say((_, b) => b + " 25"), "25"],
+            Stack = [AnswerLine.Caption("Air"), AnswerLine.Strong("25"), AnswerLine.Caption(Say((_, b) => b))],
+            StackMore = [AnswerLine.Caption("Until"), AnswerLine.Caption(Say((d, _) => d), Say((d, _) => d[..3]))],
+            TwoLines = [AnswerLine.Caption("Air quality", "Air"), AnswerLine.Strong("25"), AnswerLine.Caption(Say((_, b) => b))],
+            Tile = [AnswerLine.Caption("Air quality", "Air"), AnswerLine.Title(Say((_, b) => b)) with { Else = ["25"] }, AnswerLine.Caption(ends)],
+            TileFoot = 16,
+            Answer = [Say((d, b) => $"Air is {b.ToLowerInvariant()} until {d}")],
+            AnswerElse = [Say((_, b) => b)],
+            BarAnswer = [Say((d, b) => $"{b} until {d}")],
+            NarrowAnswer = [Say((_, b) => "Air is " + b.ToLowerInvariant()), Say((_, b) => b + " air")],
+            Line = [Say((d, _) => $"Risky on {d} evening"), "Then risky"],
+            NarrowLine = good ? [Say((d, _) => $"Risky on {d} evening"), Say((d, _) => $"Risky on {d}"), Say((d, _) => $"Risky on {d[..3]}")] : ends,
+            Figure = "25",
+            FigureLine = "EU index",
+            RowFigure = new AnswerText(new AnswerRun("25"), new AnswerRun(" EU index", ColourRole.TextSecondary, false, AnswerType.Caption)),
+            RowMark = (80, 12),
+            MarkLine = 12,
+            KeepsFigure = true,
+            FigureFacts = [new FactRow("EU index", FactValue.Plain("25"))],
+            Facts = columns => columns == 1 ? [[.. Rows(6)]] : [[.. Rows(3)], [.. Rows(3)]],
+            Graph = hours,
+        };
+    }
+
+    public static TheoryData<string, bool, bool, bool, double> Airs
+    {
+        get
+        {
+            var airs = new TheoryData<string, bool, bool, bool, double>();
+            foreach (var bar in new[] { 30.0, 0 })
+            {
+                foreach (var stale in new[] { false, true })
+                {
+                    airs.Add("Fair", true, true, stale, bar);
+                    airs.Add("Hazardous", true, true, stale, bar);
+                    airs.Add("Hazardous", false, true, stale, bar);
+                    airs.Add("Fair", true, false, stale, bar);
+                }
+            }
+
+            return airs;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Airs))]
+    public void S21181_a_card_with_every_part_never_loses_one_as_it_grows(string band, bool good, bool hours, bool stale, double bar)
+    {
+        var sheet = Air("Friday", band, good, hours) with { Stale = stale ? "From 8:12 AM" : null };
+        var parts = new Dictionary<(int Width, int Height), (Dictionary<string, int> Has, string Said)>();
+        for (var width = 20; width <= 800; width += 10)
+        {
+            for (var height = 20; height <= 800; height += 10)
+            {
+                var barred = AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? bar : 0;
+                var plan = AnswerPlan.Lay(sheet, new AnswerBox(width, height, barred), Measure);
+                var facts = plan.Pieces.SelectMany(p => p.Facts).ToList();
+                List<string> words = [.. plan.Pieces.Where(p => p.Text is not null).Select(p => p.Text!.Words), .. facts.Select(f => $"{f.Name} {f.Values[0].Text}")];
+                int Says(string part) => words.Any(w => w.Contains(part, StringComparison.OrdinalIgnoreCase)) ? 1 : 0;
+                int Draws(params AnswerPart[] any) => plan.Pieces.Any(p => any.Contains(p.Part)) ? 1 : 0;
+                parts[(width, height)] = (new()
+                {
+                    ["subject"] = barred > 0 || words.Any(w => w.StartsWith("Air", StringComparison.Ordinal) || w.EndsWith(" air", StringComparison.Ordinal)) ? 1 : 0,
+                    ["band"] = Says(band),
+                    ["end"] = Says("Fri"),
+                    ["what follows"] = Says("Risky"),
+                    ["figure"] = Math.Max(Says("25"), Draws(AnswerPart.TileFoot)),
+                    ["figure's name"] = Says("EU index"),
+                    ["marks"] = Draws(AnswerPart.MarkLine, AnswerPart.RowMark, AnswerPart.TileFoot),
+                    ["graph"] = Draws(AnswerPart.Graph),
+                    ["age"] = !stale || barred > 0 ? 1 : Draws(AnswerPart.Stale),
+                    ["rows"] = facts.Count(f => f.Name != "EU index"),
+                }, string.Join(" / ", words));
+            }
+        }
+
+        var lost = new List<string>();
+        foreach (var (box, (had, said)) in parts)
+        {
+            foreach (var larger in new[] { (box.Width + 10, box.Height), (box.Width, box.Height + 10) }.Where(parts.ContainsKey))
+            {
+                lost.AddRange(had.Where(h => parts[larger].Has[h.Key] < h.Value).Select(h => $"{box.Width}x{box.Height} ({said}) to {larger.Item1}x{larger.Item2} ({parts[larger].Said}): {h.Key}"));
+            }
+        }
+
+        Assert.True(lost.Count == 0, $"{lost.Count}: " + string.Join("\n", lost.Take(12)));
+    }
+
+    [Fact]
+    public void S21182_a_card_has_one_form_on_every_day_and_in_every_band()
+    {
+        foreach (var (day, band) in new[] { ("Wednesday", "Fair"), ("Friday", "Hazardous") })
+        {
+            var (one, other) = (Air("Friday", "Fair"), Air(day, band));
+            string Told(AnswerSheet sheet, AnswerBox box, string on, string of) => string.Join(" / ", AnswerPlan.Lay(sheet, box, Measure).Pieces.Select(p => $"{p.Part} {p.Y} {p.Step.FontSize} {p.Text?.Words}"
+                .Replace(on, "DAY", StringComparison.Ordinal).Replace(on[..3], "SHORT", StringComparison.Ordinal).Replace(of, "BAND", StringComparison.OrdinalIgnoreCase)));
+            foreach (var bar in new[] { 30, 0 })
+            {
+                foreach (var stale in new[] { null, "From 8:12 AM" })
+                {
+                    for (var width = 20; width <= 800; width += 10)
+                    {
+                        for (var height = 20; height <= 800; height += 10)
+                        {
+                            var box = new AnswerBox(width, height, AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? bar : 0);
+                            Assert.Equal(Told(one with { Stale = stale }, box, "Friday", "Fair"), Told(other with { Stale = stale }, box, day, band));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21182_a_text_holds_its_room_for_what_could_stand_in_a_part_of_it()
+    {
+        var text = AnswerText.Marked("Rain on Friday, 8°", "Friday").HoldingFor("Friday", "Wednesday", "Sunday").HoldingFor("8°", "-88°").HoldingFor("Monday", "Tuesday");
+        Assert.Equal(["Rain on Wednesday, 8°", "Rain on Sunday, 8°", "Rain on Friday, -88°", "Rain on Wednesday, -88°", "Rain on Sunday, -88°"], text.Held.Select(h => h.Words));
+        Assert.Equal("Rain on Friday, 8°", text.Words);
+        Assert.Equal(Math.Ceiling(Measure("Rain on Wednesday, -88°", AnswerType.Caption)), AnswerType.Room(text, AnswerType.Caption, Measure));
+
+        var wide = Math.Ceiling(Measure("Rain on Wednesday, -88°", AnswerType.Caption));
+        Assert.Null(AnswerType.Fit([text], wide - 1, [AnswerType.Caption], Measure));
+        Assert.Equal(Math.Ceiling(Measure(text, AnswerType.Caption)), AnswerType.Fit([text], wide, [AnswerType.Caption], Measure)?.Width);
+
+        var both = ((AnswerText)"Fri").HoldingFor("Fri", "Wed").Then(((AnswerText)" 8°").HoldingFor("8°", "-88°"));
+        Assert.Equal(["Fri -88°", "Wed 8°", "Wed -88°"], both.Held.Select(h => h.Words));
+
+        var sheet = (Full with { Line = ["Until Friday"], LineOver = _ => ["Until Friday"] }).Holding(t => t.HoldingFor("Friday", "Wednesday"));
+        Assert.All(new[] { sheet.Line[0], sheet.LineOver!([])[0] }, line => Assert.Equal("Until Wednesday", Assert.Single(line.Held).Words));
+    }
+
+    [Fact]
+    public void S21182_the_marks_stand_before_the_graph()
+    {
+        bool Has(double width, double height, AnswerPart part, double bar = 0) => AnswerPlan.Lay(Air("Friday", "Fair"), new AnswerBox(width, height, bar), Measure).Pieces.Any(p => p.Part == part);
+        foreach (var (height, bar, graph) in new[] { (100, 0, false), (120, 0, false), (130, 0, true), (130, 30, false), (150, 30, false), (160, 30, true) })
+        {
+            Assert.True(Has(300, height, AnswerPart.MarkLine, bar));
+            Assert.Equal(graph, Has(300, height, AnswerPart.Graph, bar));
+        }
+    }
+
+    [Fact]
+    public void S21181_a_tiles_small_graph_follows_its_words()
+    {
+        var tile = Lay(120, 240, Air("Friday", "Fair", hours: false)).Pieces;
+        var foot = tile.Single(p => p.Part == AnswerPart.TileFoot);
+        Assert.Equal(tile.Where(p => p.Part == AnswerPart.Text).Max(p => p.Bottom) + 8, foot.Y);
+        Assert.Equal(240, Lay(120, 240, Air("Friday", "Fair", hours: false) with { TileFootEdge = true }).Pieces.Single(p => p.Part == AnswerPart.TileFoot).Bottom);
+    }
+
+    [Fact]
+    public void S21181_a_box_60_high_holds_three_lines()
+        => Assert.Equal(["Air quality", "25", "Hazardous"], Lay(110, 60, Air("Friday", "Hazardous")).Pieces.Select(p => p.Text!.Words));
+
     /// <summary>The sheets the walk below draws: each part a kind may have, and what of it is looked for in the words.</summary>
     private static Dictionary<string, (AnswerSheet Sheet, string? End, string? Figure, string? Line)> Walked => new()
     {
@@ -581,16 +751,24 @@ public sealed class AnswerPlanTests
     }
 
     [Fact]
-    public void S21187_nothing_held_says_two_dashes_and_why_and_nothing_else()
+    public void S21187_nothing_held_says_what_the_card_is_about_and_why_and_nothing_else()
     {
-        var nothing = AnswerSheet.Nothing("Loading");
-        for (var width = 20; width <= 800; width += 20)
+        string[] said = ["Air quality", "Air", "No network", "Offline", "--"];
+        var nothing = AnswerSheet.Nothing(["Air quality", "Air"], ["No network", "Offline"]);
+        foreach (var bar in new[] { 30, 0 })
         {
-            for (var height = 20; height <= 800; height += 20)
+            for (var width = 20; width <= 800; width += 10)
             {
-                var plan = Lay(width, height, nothing);
-                Assert.Contains(plan.Pieces, p => p.Text?.Words == "--");
-                Assert.All(plan.Pieces, p => Assert.True(p.Part == AnswerPart.Text && p.Text!.Words is "--" or "Loading"));
+                for (var height = 20; height <= 800; height += 10)
+                {
+                    var barred = AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? bar : 0;
+                    var words = AnswerPlan.Lay(nothing, new AnswerBox(width, height, barred), Measure).Pieces.Select(p => p.Part == AnswerPart.Text ? p.Text!.Words : "?").ToList();
+                    Assert.All(words, w => Assert.Contains(w, said));
+                    var small = width < 60 || (width < 80 && height < 56);
+                    Assert.True(small || barred > 0 || words.Any(w => w.StartsWith("Air", StringComparison.Ordinal)), $"{width}x{height}: {string.Join(" / ", words)}");
+                    Assert.True(width < 100 || words.Any(w => w is "No network" or "Offline"), $"{width}x{height}: {string.Join(" / ", words)}");
+                    Assert.Equal(barred > 0 || small, words.Contains("--"));
+                }
             }
         }
     }
