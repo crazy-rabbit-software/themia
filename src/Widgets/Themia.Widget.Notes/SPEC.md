@@ -45,7 +45,8 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   character clicked and its line where it stood: what the reading view leaves out over it (the name, blank lines) is scrolled away
   (`NotesLayout.LeadFoot` gives a short text the room to scroll), a text that starts higher stands lower by the difference. It goes when the keys leave it
   for anything but its own menus, and the note is read again with the caret's line where it was. A click on a ring is an edit as any:
-  that line's one letter, written at once, a step of the text's undo (`MarkdownEditor.Tick`). Tests `NoteReadingTests.S21722_`,
+  that line's one letter, written at once, a step of the text's undo (`MarkdownEditor.Tick`). The lines are drawn again once the
+  text is on show: the control puts its own face on all of it as it is first laid out (`MarkdownEditor.Shown`). Tests `NoteReadingTests.S21722_`, `NoteEditorTests.S21722_`,
   `NoteFormsTests.S21722_`; render `--state writing`.
 - **[S-21723]** **What the bar says beside the name** (`NotePhrase`): "3 left", nothing while no task is open; from 400 wide also when the note was
   last written, "3 left · Edited yesterday"; "Not saved, trying again" in its place from 280 wide ([S-1362]). It is the head's phrase ([S-21603]): it stands
@@ -192,6 +193,5 @@ a find opened, Escape), the selection's bar after a drag and a double-click and 
 a click and Escape, a format from it landing on the selection, the right-click and Shift+F10 menus, Clear and Delete with
 their questions, an IME
 composition, the properties menu's notes; G3: no border or accent line on hover and focus now that only the
-border's thickness is cleared, [S-3962]; the marks tertiary and a done task secondary on a light card, which the
-light renders draw in the primary role although the roles' opaque colours are right, [S-1363]), never in a
+border's thickness is cleared, [S-3962]; the marks tertiary and a done task secondary on a light card, [S-1363]), never in a
 render or a test, which save nothing.

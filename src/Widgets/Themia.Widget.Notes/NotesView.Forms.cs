@@ -206,6 +206,7 @@ internal sealed partial class NotesView
         (_lead, _drop) = (0, 0);
         StandHead();
         UpdateBody();
+        _editor.Shown();
         _editor.PlaceCaret(at);
         _clicked = clicked;
         FitLinesSoon();

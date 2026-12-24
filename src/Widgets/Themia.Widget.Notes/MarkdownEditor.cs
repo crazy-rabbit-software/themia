@@ -127,6 +127,16 @@ internal sealed class MarkdownEditor
     /// <summary>The text control. The view places it and gives it its chrome.</summary>
     public RichEditBox Box { get; }
 
+    /// <summary>
+    /// The text is on show: lay it out and draw every line once more. The control puts its own face on the whole text the first time
+    /// it is laid out, so code drawn while it was hidden lost its face ([S-7067]).
+    /// </summary>
+    public void Shown()
+    {
+        Box.UpdateLayout();
+        Restyle();
+    }
+
     /// <summary>The note as it stands, with <c>\n</c> line endings.</summary>
     public string Text => _text;
 
