@@ -59,7 +59,7 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
     private string Widest => LocaleFormat.Integer(Said, Kind == AirFactKind.Uv ? 10 : 200);
 
     private FactCard Plain(FigureKind figure, params IReadOnlyList<FactFigure> figures)
-        => new(Class(Kind), AirWords.Names(Kind, Scale), figures) { Tags = AirWords.Tags(Kind, Scale), Kind = figure };
+        => new(Class(Kind), AirWords.Names(Kind, Scale), figures) { Tags = AirWords.Tags(Kind, Scale), Kind = figure, Ages = true };
 
     /// <summary>
     /// [S-22402] A step and its number: the word is the figure and the number stands beside it ("Fair 25"); in a box too narrow for both the

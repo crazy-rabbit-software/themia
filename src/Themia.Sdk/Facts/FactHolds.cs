@@ -11,11 +11,14 @@ public static class FactHolds
     {
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(widest);
+
+        // Two figures of the card that are one stay one.
+        var figures = new Dictionary<FactFigure, FactFigure>();
         return card with
         {
-            Figures = Each(card.Figures, widest, c => c.Figures, Hold)!,
-            ShortFigures = Each(card.ShortFigures, widest, c => c.ShortFigures, Hold)!,
-            Dot = card.Dot is { } dot ? Hold(dot, [.. widest.Select(c => c.Dot).OfType<FactFigure>()]) : null,
+            Figures = Each(card.Figures, widest, c => c.Figures, Figure)!,
+            ShortFigures = Each(card.ShortFigures, widest, c => c.ShortFigures, Figure)!,
+            Dot = card.Dot is { } dot ? Figure(dot, [.. widest.Select(c => c.Dot).OfType<FactFigure>()]) : null,
             Note = One(card.Note, widest, c => c.Note),
             Context = Each(card.Context, widest, c => c.Context, Hold)!,
             ContextTall = Each(card.ContextTall, widest, c => c.ContextTall, Hold),
@@ -24,6 +27,16 @@ public static class FactHolds
                 : card.Picture,
             Rows = Each(card.Rows, widest, c => c.Rows, Hold)!,
         };
+
+        FactFigure Figure(FactFigure figure, IReadOnlyList<FactFigure> widest)
+        {
+            if (!figures.TryGetValue(figure, out var held))
+            {
+                figures[figure] = held = figure with { Held = [.. figure.Held, .. widest.SelectMany(w => w.Held.Prepend(w))] };
+            }
+
+            return held;
+        }
     }
 
     private static FactWords? One(FactWords? words, IReadOnlyList<FactCard> widest, Func<FactCard, FactWords?> of)
@@ -40,11 +53,9 @@ public static class FactHolds
         return [.. items.Select((item, i) => hold(item, [.. alike.Select(other => other[i])]))];
     }
 
-    private static FactFigure Hold(FactFigure figure, IReadOnlyList<FactFigure> widest) => figure with { Held = widest };
-
     private static FactWords Hold(FactWords words, IReadOnlyList<FactWords> widest)
-        => new(words.Ways) { AsIs = words.AsIs, Held = [.. widest.Where(w => w.Ways.Count == words.Ways.Count)] };
+        => new(words.Ways) { AsIs = words.AsIs, Alone = words.Alone, Held = [.. words.Held, .. widest.Where(w => w.Ways.Count == words.Ways.Count)] };
 
     private static FactLine Hold(FactLine line, IReadOnlyList<FactLine> widest)
-        => line with { Held = widest.Where(w => w.Row.Name == line.Row.Name).Select(w => w.Row.Values[0].Text).MaxBy(t => t.Length) };
+        => line with { Held = widest.Where(w => w.Row.Name == line.Row.Name).Select(w => w.Held ?? w.Row.Values[0].Text).Append(line.Held).OfType<string>().MaxBy(t => t.Length) };
 }

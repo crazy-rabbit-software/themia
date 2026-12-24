@@ -12472,7 +12472,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   figure that takes its place have fewer digits.
   Of a figure in words the longest that fits stands, and only the whole one in a larger type.
 - **[S-21964]** **The context** is a line of pieces joined by commas, each once: a piece the card has said already (its figure, its note,
-  the level's word in "Fair 25") is left out, so is a partner row with the figure's own text (`FactLine.Keeps` for another fact that reads alike).
+  the level's word in "Fair 25") is left out, so is a partner row with the figure's own text (`FactLine.Keeps` for another fact that reads alike). A piece that is a
+  sentence of its own (`FactWords.Alone`) shares its line with no other.
 - **[S-21965]** **Seven pictures**, one slot of 34 under the head and one of 60 wide under the figure: the rail, the scale with its two levels,
   the steps, the day or week track, the moon's cycle, the ping's ticks and probes (`FactPictures`). A picture answers something the words do
   not; a kind has one, or none.
@@ -12497,10 +12498,13 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   file, a long one with a shorter one. A colour is only ever past a level, and its word goes before the limit and
   before a longer name, so no colour stands alone where a line has room. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
 - **[S-21969]** **States.** Not read yet, not here, offline: "--" and the reason as the only context, no picture, rows or graph. An old reading
-  kept: the figure stays and "From 8:12 AM" with the warning mark takes the note's place; on one line from 260 wide the time, else the mark alone, goes before a longer name. A real error with nothing held is the message base
-  ([S-18673]). The pointer's words say everything the card would.
+  kept (`FactCard.Stale`): nothing moves and nothing is added but its mark. The figure is secondary text, its unit tertiary, a level's word keeps its
+  colour; the warning mark stands behind the name on the first line, beside the figure where the name fills that, from 60 wide; where neither has
+  room, and under 60, the quieter figure alone says it. A kind whose reading can get old (`FactCard.Ages`) keeps the mark's place on a new reading too.
+  The time it was read is the pointer's words'. A real error with nothing held is the message base ([S-18673]). The pointer's words say everything the card would.
 - **[S-21976]** **A card is laid by its widest value, never by the present one**, so its form, its lines and its wordings stay while the
-  value moves. A figure, a phrase and a row say how wide they can get (`Held`, and `HeldNames`
+  value moves. A family hands its kind's fullest card with it (`FactCard.Held`: the longest figure in each place, every part a state may lack):
+  the form, the figure's step and side, and the places of a graph and of causes are that card's in every state. A figure, a phrase and a row say how wide they can get (`Held`, and `HeldNames`
   for a name that holds a day), a level's word has the room of every word its reading can get
   (`FactLevels`); the present text is written in that room. Without it a text is as wide as it is. Tests `FactCardPlanTests.S21976_`.
   The words at a rail's or a strip's ends are held too, and a held wording that opens a line is measured with its capital.

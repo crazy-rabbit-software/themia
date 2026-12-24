@@ -38,6 +38,7 @@ internal static class FactPlans
     public static void Hold(FactCard card, bool gauge = false, bool turns = false)
     {
         NeverLess(card, gauge, turns);
+        Aged(card, gauge);
         foreach (var (width, height) in Sizes)
         {
             foreach (var bare in new[] { false, true })
@@ -103,6 +104,35 @@ internal static class FactPlans
             Assert.False(plan.Shows(FactSpot.Picture) || plan.Shows(FactSpot.Graph), $"{where}: a constant with a picture or a graph");
             Assert.All(plan.Parts.OfType<FactText>().SelectMany(t => t.Runs), r => Assert.True((height >= CardForms.Of(88) || r.Step.FontSize <= FamilyType.Body.FontSize) && !r.Step.SemiBold, $"{where}: {r}"));
         }
+    }
+
+    /// <summary>
+    /// [S-21969] An old reading changes no part of its card but the colour of its figure, and adds its mark: from 100 wide on every card of a
+    /// kind that can get old, but where name and figure fill one line.
+    /// </summary>
+    public static void Aged(FactCard card, bool gauge = false)
+    {
+        if (card.Off is not null)
+        {
+            return;
+        }
+
+        var old = card with { Stale = new TimeOnly(8, 12) };
+        foreach (var (width, height) in Sizes)
+        {
+            foreach (var bare in new[] { false, true })
+            {
+                var where = $"{card.Names[0]} at {width}x{height}{(bare ? " bare" : "")}";
+                var marks = Of(old, width, height, bare, gauge).Parts.OfType<FactGlyph>().Count(IsMark);
+                Assert.Equal(Drawn(card with { Stale = null }), Drawn(old));
+                Assert.True(marks <= (width < CardForms.Of(60) ? 0 : 1) && (marks == 1 || !card.Ages || width < CardForms.Of(100) || (width < CardForms.Of(260) && height < CardForms.Of(50))), $"{where}: {marks} marks of an old reading, {string.Join(" | ", Of(old, width, height, bare, gauge).Parts.Take(4).Select(p => $"{p.Spot} {p.Box.X} {p.Box.Y} {p.Box.Width} {p.Box.Height}"))}");
+
+                string Drawn(FactCard drawn) => where + "\n" + string.Join('\n', Of(drawn, width, height, bare, gauge).Parts.Where(p => !(p is FactGlyph g && IsMark(g)))
+                    .Select(p => p is FactText t ? $"{t.Spot} {t.Box} {t.Text} {string.Join(' ', t.Runs.Select(r => r.Step.FontSize))}" : $"{p.GetType().Name} {p.Spot} {p.Box}"));
+            }
+        }
+
+        static bool IsMark(FactGlyph glyph) => glyph.Spot == FactSpot.Note && glyph.Role == ColourRole.Caution;
     }
 
     /// <summary>Where a card turns into another form or gains a part, and one DIP before.</summary>
@@ -270,11 +300,6 @@ internal static class FactPlans
         if (plan.Shows(FactSpot.Name))
         {
             said.Add("the name");
-        }
-
-        if (card.FromShort is { } from && Has(from))
-        {
-            said.Add("how old it is");
         }
 
         // A phrase in one of its wordings is the phrase: what a longer one adds counts as said, so a row it stands for does too.
