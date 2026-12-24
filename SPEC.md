@@ -6175,8 +6175,10 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   (`BarHold`): the glide passes every height between, whose forms are not the card's. Tests `BarHoldTests.S20841_`.
 - **[S-20846]** **The bottom fade reaches a third of a short list** (`ListFade.DepthIn`, 48 from a viewport of 144 up as before): the one
   or two rows a small card shows are not dimmed as if they were off. Tests `MailDriveLayoutTests.S20846_`.
-- **[S-21608]** **Only a row the edge cuts is faded** (`ListFade.Opacity`): the last row that stands whole is drawn plain, whether or not more
-  follow; the title bar's count says that they do. Test `MailDriveLayoutTests.S21608_`.
+- **[S-21608]** **Only a row the edge cuts is faded, and every one that is** (`ListFade.Opacity`, `Reach`, `Cut`): the last row that stands whole is drawn plain,
+  whether or not more follow; the title bar's count says that they do. A cut one fades by what is hidden of it and at least as if that were a line of Caption
+  (16), so a tall cell that loses two pixels of its last line does not look chopped; the first row in sight and the items of a list that runs across, which do
+  not fade by their place ([S-20794]), fade by that least. Test `MailDriveLayoutTests.S21608_`.
 - **[S-22110]** **One face for every list's small forms** (`ListFaces`, `ListFace`): from 160 x 100, or 110 x 200, a list is its title bar and
   items; a Horizontal list, whose items stand beside one another, from 160 wide alone (`ListFace.Across`);
   under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
@@ -17277,10 +17279,10 @@ every list, one height a size: a larger size buys lines, never size. What stands
   18 apart (`ItemRows.HeadlinePitch`), so two of them are as tall as a name and its fact and the first line stands at one height in both; a long name ends in
   an ellipsis, and items with the same facts show the same parts. An item that states none is mapped the plainest way: its subtitle and its note.
 - **[S-21593]** **Every line has two ends.** The end stands on line 1 at the right inset, never cut, 12 after the name: a reading's figure Body Strong
-  (in its warning's colour) with its unit secondary, an age or a time in Caption on the name's base line. A line of facts shows the longest of its
+  (in its warning's colour) with its unit secondary ("95%", "13°", "13 MB/s", by `ReadoutRules.Behind` alone), an age or a time in Caption on the name's base line. A line of facts shows the longest of its
   left part's wordings that stands whole beside its right part, else the shortest, cut; the right part is never cut, 8 after the left, and keeps the right edge in every row; a running figure is laid by the widest it can become
   (`ItemFact.Hold`, an end's `ItemEnd.Hold`; a share holds
-  "100 %", an age the widest it gets in the language, `KitText.CompactWidest`), so nothing beside it flips. The hold decides whether a part stands and the room kept free; what stands beside a text
+  "100%", an age the widest it gets in the language, `KitText.CompactWidest`), so nothing beside it flips. The hold decides whether a part stands and the room kept free; what stands beside a text
   (a context, the next fact) is placed by the words drawn. 12 left and 12 right at every size and width. An age, a
   length of time and a share are worded by the app's one formatter (`ItemEnd.Age`, `.Length`, `.Percent`).
 - **[S-21594]** **Whole DIPs, and the display's own pixels** (`ItemRows.Lay`, `ItemRowPanel`): nothing overlaps from 20 to 800 wide; what stands at the right
@@ -17290,7 +17292,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21596]** **A narrow card.** Under 240 wide the lead leaves (a ring, a file's and a program's icon stay, at 16), the bar and every other right part
   leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. Beside words of a sentence item (a subject, a
   message) it comes only where they keep the room they have at 160 (`ItemRows.EndFrom`): a wider card cuts no word to say an age. Under 160: the name and the left of
-  its second line, and still a task's ring, for it is what ticks the task (the words are cut instead); a reading stays, as on the card's tile: in Compact where 32 are left for the name (so "100 %" from 110; judged by the list's
+  its second line, and still a task's ring, for it is what ticks the task (the words are cut instead); a reading stays, as on the card's tile: in Compact where 32 are left for the name, then a Caption 8 before it until Body has 96 (so "100%" from 110; judged by the list's
   widest reading, never by a status word beside it), else on the last line, before what
   stands there if that does not fit whole beside it. The heights stay. A kind may say other facts there (`ItemLines.Slim`): it keeps that form past 240 as long
   as the list's widest end beside the name would leave less than 96 for it (`ItemRows.IsNarrow`), so a wider card never cuts a name.

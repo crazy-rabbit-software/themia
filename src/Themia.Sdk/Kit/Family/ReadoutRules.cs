@@ -179,6 +179,16 @@ public static class ReadoutRules
         return runs;
     }
 
+    /// <summary>
+    /// [S-21593] A reading's unit as it stands behind its figure, the one place that decides the space between them: "%" (the Arabic one too) and "°" touch the figure ("95%", "13°")
+    /// and a unit of letters stands a space off ("13 MB/s"). A space the language's own wording has (German "95 %") stays as it is, so a row says what a card says.
+    /// </summary>
+    public static string Behind(string? unit)
+    {
+        var word = unit?.Trim() ?? string.Empty;
+        return word.Length == 0 ? string.Empty : IsSpace(unit![0]) ? unit[0] + word : word[0] is '%' or '\u066A' or '°' ? word : " " + word;
+    }
+
     private static bool IsSeparator(char c) => c is '.' or ',' or '٫' or '٬';
 
     private static bool IsSpace(char c) => c is ' ' or ' ' or ' ' or ' ';

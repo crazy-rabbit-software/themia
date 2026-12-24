@@ -107,7 +107,7 @@ public static class TopProcessesRules
     public static string HeldEnd(Locale locale, ProcessSort figure)
     {
         var split = ReadoutRules.Split(Held(locale, figure));
-        return split.Unit.Trim() is { Length: > 0 } unit ? $"{split.Value} {unit}" : split.Value;
+        return split.Value + ReadoutRules.Behind(split.Unit);
     }
 
     /// <summary>[S-22181] A table's columns in the order they matter: Program, the ranked figure, the other one, and grouped how many processes it is. The ranked

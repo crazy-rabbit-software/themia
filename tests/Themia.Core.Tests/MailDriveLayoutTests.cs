@@ -101,6 +101,22 @@ public sealed class MailDriveLayoutTests
     }
 
     [Fact]
+    public void S21608_whatever_the_edge_cuts_fades_by_a_line_of_caption_at_least_and_a_whole_row_never()
+    {
+        Assert.Equal([0.0, 16, 16, 16, 20], new[] { 0.0, 1, 2, 8, 20 }.Select(ListFade.Reach));
+        foreach (var row in new[] { 30.0, 60, 110, 150 })
+        {
+            Assert.Equal((1, 1), (ListFade.Opacity(300 - row, 300, 300, moreBelow: true), ListFade.Cut(300, 300)));
+            foreach (var hidden in new[] { 1.0, 2, 8, 20 }.Where(h => !ItemSize.IsSliver(row - h, row)))
+            {
+                var bottom = 300 + hidden;
+                Assert.InRange(ListFade.Opacity(bottom - row, bottom, 300, moreBelow: true), ListFade.Floor, 0.79);
+                Assert.InRange(ListFade.Cut(bottom, 300), 0.7, 0.79);
+            }
+        }
+    }
+
+    [Fact]
     public void S1281_rows_fade_toward_the_bottom_only_while_more_is_below()
     {
         Assert.Equal(1, ListFade.Opacity(0, 40, 200, moreBelow: true));

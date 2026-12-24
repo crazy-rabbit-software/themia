@@ -79,7 +79,7 @@ public sealed partial class ItemList
             element.Visibility = Visibility.Visible;
             element.Measure(new Size(width, line.Height));
             element.Arrange(new Rect(0, line.Y, width, line.Height));
-            element.Opacity = line.Y > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(line.Y, line.Y + line.Height, foot, more) : 1;
+            element.Opacity = line.Y > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(line.Y, line.Y + line.Height, foot, more) : ListFade.Cut(line.Y + line.Height, foot);
         }
 
         foreach (var (key, (element, _, _)) in _lines)

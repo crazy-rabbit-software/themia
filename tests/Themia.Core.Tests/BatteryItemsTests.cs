@@ -72,7 +72,7 @@ public sealed class BatteryItemsTests
             var lay = Lay(Pen, density, width);
             Assert.Null(lay.Lead);
             Assert.Null(lay.Bar);
-            Assert.Equal(("18 %", ColourRole.Critical), (At(lay, ItemPieceAt.End), lay[ItemPieceAt.End]!.Words.Runs[0].Role));
+            Assert.Equal(("18%", ColourRole.Critical), (At(lay, ItemPieceAt.End), lay[ItemPieceAt.End]!.Words.Runs[0].Role));
             Assert.True(lay[ItemPieceAt.End]!.Box.Y > lay[ItemPieceAt.Name]!.Box.Y);
             Assert.EndsWith("Low", lay.Pieces.Single(p => p.At is ItemPieceAt.Second or ItemPieceAt.Third).Words.Text, StringComparison.Ordinal);
         }
@@ -263,11 +263,11 @@ public sealed class BatteryItemsTests
         var widest = ItemRows.EndWide(Of(Phone, ItemStyle.ColumnList).End, Measure);
         for (var width = 110; width <= 800; width += 10)
         {
-            Assert.Equal("18 %", At(ItemRows.Lay(item, item.Lines!, ItemDensity.Compact, width, 30, Measure, held: widest), ItemPieceAt.End));
+            Assert.Equal("18%", At(ItemRows.Lay(item, item.Lines!, ItemDensity.Compact, width, 30, Measure, held: widest), ItemPieceAt.End));
         }
     }
 
-    /// <summary>[S-22121] The facts beside a battery keep their wording from "8 %" to "100 %".</summary>
+    /// <summary>[S-22121] The facts beside a battery keep their wording from "8%" to "100%".</summary>
     [Theory]
     [InlineData(ItemDensity.Dense)]
     [InlineData(ItemDensity.Regular)]

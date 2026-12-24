@@ -253,7 +253,7 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     public string? Arrow { get; init; }
 
     /// <summary>
-    /// [S-21593] The widest it can become as it is drawn ("100 %", "999.9 MB/s"; an arrow's room is its own): the item's parts stand by it, not by today's
+    /// [S-21593] The widest it can become as it is drawn ("100%", "999.9 MB/s"; an arrow's room is its own): the item's parts stand by it, not by today's
     /// digits; empty: the value itself. Several forms stand one a line, the widest counts.
     /// A share holds 100 (<see cref="Percent"/>), an age the widest it gets (<see cref="Age"/>).
     /// </summary>
@@ -275,7 +275,7 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     public static ItemEnd Percent(Locale locale, double fraction)
     {
         var (split, full) = (ReadoutRules.Split(Formatting.Percent(locale, fraction)), ReadoutRules.Split(Formatting.Percent(locale, 1)));
-        return Reading(split.Value, split.Unit) with { Hold = full.Unit.Trim() is { Length: > 0 } unit ? $"{full.Value} {unit}" : full.Value };
+        return Reading(split.Value, split.Unit) with { Hold = full.Value + ReadoutRules.Behind(full.Unit) };
     }
 
     /// <summary>[S-21593] How long ago something was, or its date ("4m", "3h", "Dec 14"), in the app's one wording of an age (<see cref="KitText.Compact"/>).</summary>

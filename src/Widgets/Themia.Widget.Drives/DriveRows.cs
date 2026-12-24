@@ -78,7 +78,7 @@ public static class DriveRows
         return DeviceItems.Without(
             item with
             {
-                End = style == ItemStyle.List ? ItemEnd.Reading(worded.Value, worded.Unit) with { Hold = $"{widest.Value} {widest.Unit.Trim()}" } : item.End,
+                End = style == ItemStyle.List ? ItemEnd.Reading(worded.Value, worded.Unit) with { Hold = widest.Value + ReadoutRules.Behind(widest.Unit) } : item.End,
                 Bar = disc ? item.Bar! with { Role = ColourRole.Accent } : item.Bar,
                 Facts = [.. new[] { brief, activity }.OfType<ItemFact>()],
                 Lines = lines with { Lead = ItemLeadKind.Picture },

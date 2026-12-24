@@ -251,6 +251,49 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S21593_a_percent_and_a_degree_touch_their_figure_and_a_unit_of_letters_stands_a_space_off()
+    {
+        string Said(string value, string unit) => ItemRows.EndFact(ItemEnd.Reading(value, unit))!.Text;
+        Assert.Equal(["95%", "13\u00B0", "13 MB/s", "4.1 GB", "4.1 GB", "42"], new[] { Said("95", "%"), Said("13", "\u00B0"), Said("13", "MB/s"), Said("4.1", " GB"), Said("4.1", "GB"), Said("42", "") });
+
+        // A row words a share as a card does, in every language, and holds the room of its widest in the same words.
+        foreach (var locale in Enum.GetValues<Locale>())
+        {
+            var end = ItemEnd.Percent(locale, 0.95);
+            Assert.Equal(Formatting.Percent(locale, 0.95), ItemRows.EndFact(end)!.Text);
+            Assert.Equal(Formatting.Percent(locale, 1), end.Hold);
+        }
+    }
+
+    [Fact]
+    public void S21596_a_name_beside_a_reading_in_a_narrow_line_is_a_caption_where_body_would_cut_it()
+    {
+        ItemRowLay At(double width) => Lay(new Item("p", "explorer", null, "", ItemEnd.Reading("6.1", "%") with { Hold = "88.8%" }), ItemDensity.Compact, width);
+        foreach (var width in Enumerable.Range(12, 12).Select(w => w * 10.0))
+        {
+            var lay = At(width);
+            var (name, end) = (lay[ItemPieceAt.Name]!, lay[ItemPieceAt.End]!);
+            Assert.True(Measure.Of(name.Words, name.Step) <= name.Box.Width, $"cut at {width}");
+            Assert.True(name.Box.X + name.Box.Width + 8 <= end.Box.X);
+            Assert.Equal(name.Box.Y + Measure.Baseline(name.Step), end.Box.Y + Measure.Baseline(end.Step), 1.0);
+        }
+
+        Assert.Equal((FamilyType.Caption, FamilyType.Body), (At(120)[ItemPieceAt.Name]!.Step, At(230)[ItemPieceAt.Name]!.Step));
+    }
+
+    [Fact]
+    public void S21604_a_name_a_hair_wider_than_its_cell_stands_on_one_line_with_nothing_empty_under_it()
+    {
+        var cell = ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below, value: false).Icon!;
+        var room = ItemRows.Cell(new Item("a", "A"), cell, 80, 100, Measure)[ItemPieceAt.Name]!.Box;
+        var hair = new ItemMeasure((text, step) => text == "Jonas Weber" ? room.Width + 1 : Measure.Wide(text, step), Measure.Baseline);
+        var name = ItemRows.Cell(new Item("a", "Jonas Weber"), cell, 80, 100, hair)[ItemPieceAt.Name]!;
+        Assert.Equal((1, room.X - 1, room.Width + 2), (name.Lines, name.Box.X, name.Box.Width));
+        var wider = new ItemMeasure((text, step) => text == "Jonas Weber" ? room.Width + 2 : Measure.Wide(text, step), Measure.Baseline);
+        Assert.Equal(2, ItemRows.Cell(new Item("a", "Jonas Weber"), cell, 80, 100, wider)[ItemPieceAt.Name]!.Lines);
+    }
+
+    [Fact]
     public void S21592_a_word_is_never_broken_inside()
     {
         bool Breaks(string text, double room) => Measure.Breaks(text, FamilyType.Body, room);
@@ -345,7 +388,7 @@ public sealed class ListItemTests
                 foreach (var figure in new[] { "18", "100" })
                 {
                     var pen = Lay(new Item("p", "Pen", new ItemLead(""), "2 h left", ItemEnd.Reading(figure, "%")), density, width);
-                    Assert.Equal($"{figure} %", pen[ItemPieceAt.End]?.Words.Text);
+                    Assert.Equal($"{figure}%", pen[ItemPieceAt.End]?.Words.Text);
                     Assert.True(pen[ItemPieceAt.Name]!.Box.Width >= ItemRows.ReadingLeast);
                 }
             }

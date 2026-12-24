@@ -129,10 +129,10 @@ public sealed partial class KitRowsPanel : Panel
             var child = Children[_order[slot]];
             var line = places[slot].Line;
 
-            // [S-20794] The first line is never the faded one: in a card of one row it is all there is.
+            // [S-20794] The first line does not fade by its place: in a card of one row it is all there is.
             if (ReferenceEquals(child, _lifted) || line == 0 || line >= _lineBottoms.Count)
             {
-                child.Opacity = 1;
+                child.Opacity = line == 0 && _lineBottoms.Count > 0 && !ReferenceEquals(child, _lifted) ? ListFade.Cut(_lineBottoms[0], viewBottom) : 1;
                 continue;
             }
 
