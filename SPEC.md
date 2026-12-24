@@ -12579,6 +12579,10 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 - **[S-21971]** **A card reads what its box shows.** `FactReach.Of(class, width, height)` is the most a box may show; the view hands it to the family
   when it changes, which holds the feeds of that and lets go of the rest, never faster than before. A place's hours are asked by the card
   as soon as it says a sentence ("up to 13° at 3 PM"): one cached request a place, never by the background sync.
+- **[S-22240]** **A part of a whole in bytes** is said one way everywhere on a card (`FactBytes`): the figure "2.2 of 8 GB", its short form "2.2 GB", its
+  limit "of 8 GB", what is left of it and a partner row. Beside its whole the part is in the whole's unit, with one decimal under 10 and two under
+  0.95: "0.87 of 931 GB", "0.04 of 1.8 TB", so the whole beside itself is as wide as the pair gets, and its form never follows the digits. Alone,
+  as the rest is, it has its own unit: "38 GB", "888 MB". Tests `FactBytesTests.S22240_`.
 - **[S-21972]** **The styles that went** (thin row, row, tile, graph behind, graph below) load as Card in the box they were saved with, logged
   (`MetricStyles`, [S-21330]); on a kind without a style the key itself, a stored trend and chart type are unknown keys, dropped loudly. Tests
   `MetricFitTests.S21972_`.
