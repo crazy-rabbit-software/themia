@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Sdk;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -16,9 +17,8 @@ namespace Themia.App.Widgets;
 /// [S-1499] Full screen: the same pad, the same drawing, over the whole display, for when the tile
 /// is too small to draw in. The pad itself moves into a popup that covers the display and back
 /// again, so the strokes, the undo history and a gesture's handlers are the one pad's; nothing is
-/// copied. It keeps the tile's shape (the drawing is in pad units, so another shape would stretch
-/// it), as large as the display holds, under a toolbar of the bar's inks, nibs and eraser and the
-/// header's undo, clear and the way back.
+/// copied. It is the paper the card shows ([S-21713]; a card that is not drawn on: a new pad's), enlarged as one to what the
+/// display holds, under a toolbar of the inks, the nibs, the eraser, undo, clear and the way back.
 /// <para>
 /// A windowed popup rather than one inside the surface: a window of its own over the display,
 /// whatever the surface under it shows ([S-851]: the surface itself stops at the work area).
@@ -29,27 +29,12 @@ internal sealed partial class ScratchpadView
     private Popup? _full;
     private Grid? _fullLayer;
     private Border? _sheet;
-    private StackPanel? _fullTools;
-    private Border? _fullUndo;
-    private Border? _fullClear;
-    private Size _sheetShape;
+    private readonly ToolSet _fullSet = new();
+
+    /// <summary>[S-21713] While full screen: the paper it shows, in the drawing's own DIPs.</summary>
+    private SizeDip? _paper;
 
     private bool IsFullScreen => _full is not null;
-
-    private string FullScreenTip()
-        => IsFullScreen ? ScratchpadStr.WidgetsC_Scratchpad_ExitFullScreen.Text() : ScratchpadStr.WidgetsC_Scratchpad_FullScreen.Text();
-
-    private void ToggleFullScreen()
-    {
-        if (IsFullScreen)
-        {
-            ExitFullScreen();
-        }
-        else
-        {
-            EnterFullScreen();
-        }
-    }
 
     private void EnterFullScreen()
     {
@@ -62,39 +47,55 @@ internal sealed partial class ScratchpadView
         CommitStroke();
         ReleaseCapture();
 
-        _sheetShape = _pad.ActualWidth > 0 && _pad.ActualHeight > 0 ? new Size(_pad.ActualWidth, _pad.ActualHeight) : new Size(4, 3);
+        _paper = PadFrame.Paper(
+            _plan.Draws ? new SizeDip(_pad.ActualWidth, _pad.ActualHeight) : null,
+            _shown.Scale,
+            PadFrame.Reach(_config.Strokes, PadFrame.Made(_config)));
+        _padHost.Children.Remove(_pad);
 
-        _barRow.Children.Remove(_bar);
-        Body.Children.Remove(_pad);
+        // Always all of them, whatever Show tools says: they hold the way back.
+        Border clear = null!;
+        var clears = GlyphMark(Glyphs.Delete, static () => ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(clear), () => _config.Strokes.Count > 0);
+        clear = clears.Button;
+        var exit = GlyphMark(Glyphs.BackToWindow, static () => ScratchpadStr.WidgetsC_Scratchpad_ExitFullScreen.Text(), ExitFullScreen, static () => true);
+        var inks = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1 };
+        for (var i = 0; i < InkPalette.Inks.Count; i++)
+        {
+            inks.Children.Add(Make(_fullSet, PadTool.Ink, i));
+        }
 
-        // The bar's inks, nibs and eraser, then the header's undo, clear and the way back, always all
-        // shown whatever Show tools says: they hold the way back.
-        _fullUndo = GlyphTool(Glyphs.Reset, ScratchpadStr.WidgetsC_Scratchpad_Undo.Text(), Undo);
-        _fullClear = GlyphTool(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(_fullClear!));
-        var exit = GlyphTool(Glyphs.BackToWindow, ScratchpadStr.WidgetsC_Scratchpad_ExitFullScreen.Text(), ExitFullScreen);
+        var nibs = new StackPanel { Orientation = Orientation.Horizontal };
+        for (var i = 0; i < InkPalette.Widths.Count; i++)
+        {
+            nibs.Children.Add(Make(_fullSet, PadTool.Nib, i));
+        }
 
-        _fullTools = new StackPanel
+        var tools = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = FamilySpace.S3,
             Children =
             {
-                _bar,
+                inks,
+                nibs,
+                Make(_fullSet, PadTool.Eraser, 0),
                 Divider(),
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 0, Children = { _fullUndo, _fullClear, exit } },
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { Make(_fullSet, PadTool.Undo, 0), clear, exit.Button } },
             },
         };
+        _fullSet.Marks.Add(clears);
+        _fullSet.Marks.Add(exit);
 
         var toolbar = new Border
         {
-            Child = _fullTools,
+            Child = tools,
             Padding = new Thickness(FamilySpace.S2, FamilySpace.S1, FamilySpace.S2, FamilySpace.S1),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Top,
         };
         ChromeFrame.Apply(toolbar);
 
-        // The pad at the tile's shape: a hairline in the track's role round it, the family's radius
+        // The paper: a hairline in the track's role round it, the family's radius
         // (the card's own brushes are the card's, not a widget's to name).
         _sheet = new Border
         {
@@ -141,8 +142,7 @@ internal sealed partial class ScratchpadView
         root.Changed += OnRootChanged;
         _full.IsOpen = true;
 
-        ApplyFullScreenButton();
-        UpdateCommands();
+        UpdateTools();
     }
 
     private void ExitFullScreen()
@@ -164,10 +164,8 @@ internal sealed partial class ScratchpadView
         full.Child = null;
         _full = null;
 
-        _fullTools?.Children.Clear();
-        _fullTools = null;
-        _fullUndo = null;
-        _fullClear = null;
+        _fullSet.Marks.Clear();
+        _paper = null;
 
         if (_sheet is not null)
         {
@@ -177,41 +175,21 @@ internal sealed partial class ScratchpadView
 
         _fullLayer = null;
 
-        // Back where each came from: the pad under the hint, the bar in its row.
-        Body.Children.Insert(0, _pad);
-        _pad.Width = double.NaN;
-        _pad.Height = double.NaN;
-        _barRow.Children.Add(_bar);
-
-        ApplyFullScreenButton();
-        LayBar();
+        _padHost.Children.Add(_pad);
+        Stand();
     }
 
-    /// <summary>Full screen's undo and clear, greyed when there is nothing to undo or clear.</summary>
-    private void UpdateFullScreenTools()
-    {
-        if (_fullUndo is not null)
-        {
-            ToolLine.SetEnabled(_fullUndo, _undo.Count > 0);
-        }
-
-        if (_fullClear is not null)
-        {
-            ToolLine.SetEnabled(_fullClear, _config.Strokes.Count > 0);
-        }
-    }
-
-    /// <summary>The pad at the tile's shape, as large as the room under the toolbar holds.</summary>
+    /// <summary>The paper, as large as the room under the toolbar holds.</summary>
     private void FitSheet(Size room)
     {
-        if (_sheet is null || !(room.Width > 0) || !(room.Height > 0))
+        if (_sheet is null || _paper is not { } paper || !(room.Width > 0) || !(room.Height > 0))
         {
             return;
         }
 
-        var scale = Math.Min(room.Width / _sheetShape.Width, room.Height / _sheetShape.Height);
-        _sheet.Width = Math.Floor(_sheetShape.Width * scale);
-        _sheet.Height = Math.Floor(_sheetShape.Height * scale);
+        var scale = Math.Min(room.Width / paper.Width, room.Height / paper.Height);
+        _sheet.Width = Math.Floor(paper.Width * scale);
+        _sheet.Height = Math.Floor(paper.Height * scale);
     }
 
     /// <summary>The display changed size or scale: the layer covers it again.</summary>
@@ -221,20 +199,6 @@ internal sealed partial class ScratchpadView
         {
             _fullLayer.Width = sender.Size.Width;
             _fullLayer.Height = sender.Size.Height;
-        }
-    }
-
-    private void ApplyFullScreenButton()
-    {
-        if (_fullButton.Child is FontIcon glyph)
-        {
-            glyph.Glyph = IsFullScreen ? Glyphs.BackToWindow : Glyphs.FullScreen;
-        }
-
-        ToolLine.Retip(_fullButton, FullScreenTip());
-        if (IsFullScreen)
-        {
-            LayBar();
         }
     }
 

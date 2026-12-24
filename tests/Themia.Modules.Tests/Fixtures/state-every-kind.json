@@ -724,6 +724,7 @@
             "kind": "scratchpad",
             "strokes": [],
             "shape": 0,
+            "across": 0,
             "penColor": "#0078D4",
             "penWidth": 3,
             "hiddenParts": [],

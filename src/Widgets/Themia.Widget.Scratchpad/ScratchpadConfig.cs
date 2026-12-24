@@ -48,10 +48,9 @@ public sealed class InkStroke
 /// a PNG can only be replaced.
 /// </para>
 /// <para>
-/// The <i>path</i> is normalised to the unit square of the pad it was drawn on, whose proportions are kept beside it
-/// (<see cref="Shape"/>), so it scales with the widget as one and is never stretched; the pen
-/// <i>width</i> stays in pixels, because a pen has a nib and a wider widget should show more
-/// drawing rather than a fatter line.
+/// The <i>path</i> is normalised to the unit square of the pad it was drawn on, whose proportions
+/// and width are kept beside it (<see cref="Shape"/>, <see cref="Across"/>), so it is shown as large as it was made, smaller where
+/// the card is too small for it and never stretched; the pen <i>width</i> is in pixels.
 /// </para>
 /// </summary>
 public sealed class ScratchpadConfig : WidgetConfig, IHeaded, IHasParts<ScratchpadPart>
@@ -63,8 +62,11 @@ public sealed class ScratchpadConfig : WidgetConfig, IHeaded, IHasParts<Scratchp
     /// <summary>The drawing, oldest stroke first. Drawing order is paint order.</summary>
     public List<InkStroke> Strokes { get; set; } = [];
 
-    /// <summary>[S-20855] The width over the height of the pad the drawing's unit square is; 0: a new pad's.</summary>
+    /// <summary>[S-21713] The width over the height of the pad the drawing's unit square is; 0: a new pad's.</summary>
     public double Shape { get; set; }
+
+    /// <summary>[S-21713] How wide that pad was, in DIPs, so the drawing is never shown larger than it was made; 0: not kept (<see cref="PadFrame.Made"/>).</summary>
+    public double Across { get; set; }
 
     /// <summary>The ink colour, as <c>#RRGGBB</c>.</summary>
     public string PenColor { get; set; } = DefaultPenColor;
@@ -106,6 +108,7 @@ public sealed class ScratchpadConfig : WidgetConfig, IHeaded, IHasParts<Scratchp
         var copy = new ScratchpadConfig
         {
             Shape = Shape,
+            Across = Across,
             PenColor = PenColor,
             PenWidth = PenWidth,
             HiddenParts = [.. HiddenParts ?? []],
@@ -126,11 +129,11 @@ public sealed class ScratchpadConfig : WidgetConfig, IHeaded, IHasParts<Scratchp
 /// <summary>[S-19000] A part of the scratchpad's face that can be left out.</summary>
 public enum ScratchpadPart
 {
-    /// <summary>[S-1501] The ink bar: the inks, the nibs, the eraser, undo and full screen.</summary>
+    /// <summary>[S-1501] The tools: the inks, the nibs, the eraser, undo and full screen.</summary>
     Tools = 0,
 }
 
-/// <summary>[S-19001] The scratchpad's part table: its ink bar is its controls.</summary>
+/// <summary>[S-19001] The scratchpad's part table: its tools are its controls.</summary>
 public sealed class ScratchpadParts : IPartTable<ScratchpadPart>
 {
     private ScratchpadParts()

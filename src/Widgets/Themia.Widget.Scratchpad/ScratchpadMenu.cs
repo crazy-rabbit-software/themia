@@ -12,7 +12,7 @@ namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-1501] The scratchpad's options, all on its page ([S-3719]): Appearance ([S-3723]),
-/// the pen's colour and size, and apart from the pen whether the tools ride in the widget's header. It has no settings page.
+/// the pen's colour and size, and apart from the pen whether its tools are shown. It has no settings page.
 /// <para>
 /// Clearing the drawing is <b>not</b> here. It lives on the pad itself, behind a confirmation,
 /// because that is where the drawing is and because two ways to destroy the same thing is one too
@@ -23,7 +23,7 @@ internal static class ScratchpadMenu
 {
     /// <summary>
     /// The inks the pen offers first: six that read on the pad in either theme ([S-1497]), the same
-    /// as the ink bar's. Any other colour is one "Custom colour" away.
+    /// as the tools'. Any other colour is one "Custom colour" away.
     /// </summary>
     private static ColorPreset[] PenColors() =>
         [.. InkPalette.Inks];

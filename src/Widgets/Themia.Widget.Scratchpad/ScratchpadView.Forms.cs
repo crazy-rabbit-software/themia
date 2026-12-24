@@ -1,26 +1,80 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Themia.App.Shell;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Parts;
+using Themia.Sdk.WinUI.Cards;
+using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Scratchpad;
 
 namespace Themia.App.Widgets;
 
-/// <summary>[S-20848] The forms a small scratchpad takes (<see cref="PadForms"/>): the ink bar, then the title bar, give way to the pad; and where the drawing stands on it ([S-20855]).</summary>
+/// <summary>[S-21711] The card as <see cref="PadLayout"/> plans it, and where the drawing stands on its pad (<see cref="PadFrame"/>).</summary>
 internal sealed partial class ScratchpadView
 {
     private readonly BarHold _hold = new();
+    private readonly TextRuler _ruler = new();
+    private readonly Face _face;
     private WidgetArea? _area;
-    private PadForm _form = PadForm.Whole;
+    private bool _bare;
+    private PadPlan _plan = new() { Titled = true, Draws = true };
 
-    /// <summary>The bars of the card's size.</summary>
+    /// <summary>Everything under the title bar, each part in its planned box.</summary>
+    private sealed partial class Face(ScratchpadView view) : PlacedPanel
+    {
+        public void Refresh() => Again();
+
+        protected override void Lay(double width, double height)
+        {
+            var plan = view._plan;
+            Put(view._padHost, plan.Pad);
+            if (view.Blank)
+            {
+                if (plan.Draws)
+                {
+                    var line = Math.Min(plan.Pad.Height, Math.Ceiling(FamilyType.Body.LineHeight));
+                    Put(view._hint, new GraphBox(plan.Pad.X, plan.Pad.Y + Math.Round((plan.Pad.Height - line) / 2), plan.Pad.Width, line));
+                }
+                else if (plan.Pencil)
+                {
+                    Put(view._pencil, plan.Pad);
+                }
+            }
+
+            Put(view._name, plan.Name);
+            foreach (var tool in plan.Tools)
+            {
+                Put(view.RowTool(tool.Tool, tool.Index), tool.Box);
+            }
+        }
+    }
+
+    /// <summary>Nothing is drawn, nor is a stroke under way.</summary>
+    private bool Blank => _config.Strokes.Count == 0 && _current.Count == 0;
+
+    /// <summary>[S-21711] Plan the card for its size, its ground, its tools and what is drawn.</summary>
     private void Stand()
     {
+        var name = _config.Head.Title is { Length: > 0 } own ? own : ScratchpadStr.Widget_Scratchpad_Label.Text();
+        var tools = PartRules.Shows(_config, ScratchpadPart.Tools);
         if (_area is { } area)
         {
-            var form = PadForms.Fit(_config, area.Width, area.Height, InkPalette.Inks.Count, InkPalette.Widths.Count);
-            _form = _hold.Holds(_config.Head, room: form != PadForm.Pad) && form == PadForm.Pad ? PadForm.Titled : form;
+            var ask = new PadAsk(
+                area.Width, area.Height, _bare, tools,
+                HeadLayout.Height(area.Grid(), _config.Head.Place), HeadStays: false,
+                PadFrame.Ink(_config.Strokes, PadFrame.Made(_config)) is { IsUsable: true } ink ? ink.Width / ink.Height : 0,
+                InkPalette.Inks.Count, InkPalette.Widths.Count,
+                (_ruler.Wide(name, FamilyType.BodyStrong), _ruler.Wide(name, FamilyType.Caption with { SemiBold = true })));
+            var plan = PadLayout.Lay(ask);
+            _plan = _hold.Holds(_config.Head, room: plan.Titled) && !plan.Titled ? PadLayout.Lay(ask with { HeadStays = true }) : plan;
         }
 
-        if (_form != PadForm.Pad || _config.Head.Place == HeadPlace.Hidden)
+        // The head's place is the user's; a card too small for a title bar has none.
+        if (_plan.Titled || _config.Head.Place == HeadPlace.Hidden)
         {
             _frame.Show(_config.Head);
         }
@@ -31,52 +85,66 @@ internal sealed partial class ScratchpadView
             _frame.Show(hidden);
         }
 
-        LayBar();
-        if (_alone != (_form == PadForm.Pad))
+        foreach (var button in _headButtons)
         {
-            _alone = !_alone;
-            RenderAll();
+            _headTools.Want(button, tools);
         }
+
+        Family.Step(_name, _plan.Strip ? FamilyType.Caption with { SemiBold = true } : FamilyType.BodyStrong);
+        _name.Text = _plan.SaysDraw ? ScratchpadStr.WidgetsC_Scratchpad_Draw.Text() : name;
+
+        // A hidden eraser must not leave the pad in erase mode with no way out of it.
+        if (!IsFullScreen && !_plan.Tools.Any(t => t.Tool == PadTool.Eraser))
+        {
+            SetEraser(false);
+        }
+
+        UpdateTools();
+        _face.Refresh();
+        RenderAll();
     }
 
-    /// <summary>Whether the pad was the whole card when it was last drawn.</summary>
-    private bool _alone;
+    /// <summary>What a stroke can be drawn in now.</summary>
+    private PadBox Room => new(0, 0, _pad.ActualWidth, _pad.ActualHeight);
 
-    /// <summary>What a stroke can be drawn in now, and where the drawing stands in it.</summary>
-    private PadBox Room => PadFrame.Room(_pad.ActualWidth, _pad.ActualHeight, _alone && !IsFullScreen);
+    /// <summary>[S-21713] Where the drawing stood when it was last drawn: strokes, the eraser and the next stroke all go by it.</summary>
+    private PadView _shown = new(default, 1);
 
-    private PadBox Frame => PadFrame.Fit(Room, Shape);
-
-    /// <summary>The drawing's proportions: a new pad's where none were kept.</summary>
-    private double Shape => _config.Shape > 0 ? _config.Shape : PadFrame.NaturalShape(InkPalette.Inks.Count, InkPalette.Widths.Count);
+    /// <summary>Where the drawing stands on the pad's size now.</summary>
+    private PadView Placed()
+    {
+        var made = PadFrame.Made(_config);
+        var room = Room;
+        return _paper is { } paper ? PadFrame.Zoomed(made, room.Width / paper.Width)
+            : _plan.Draws ? PadFrame.Drawn(_config.Strokes, made, room.Width, room.Height)
+            : PadFrame.Cropped(_config.Strokes, made, room.Width, room.Height);
+    }
 
     /// <summary>
-    /// [S-20855] A stroke was drawn on the pad: the drawing is of the pad's shape from now on, every point of it where it was, those of the
-    /// strokes an undo can bring back too. Whether anything moved in its unit square.
+    /// [S-21714] A stroke was drawn, its points in the pad's unit square: keep them in the drawing's, which grows to the pad where the stroke
+    /// reaches past it, every point where it was, those of the strokes an undo can bring back too.
     /// </summary>
-    private bool TakeShape()
+    private List<double> Kept(IReadOnlyList<InkPoint> points)
     {
-        var (from, to) = (Frame, Room);
-        if (!to.IsUsable)
+        var (room, frame) = (Room, _shown.Frame);
+        var kept = _config.Strokes.Concat(_undo.SelectMany(change => change.Removed).Select(r => r.Stroke)).Distinct().ToList();
+        if (room.IsUsable && (kept.Count == 0 || !points.All(p => frame.Holds(room.At(p)))))
         {
-            return false;
+            var grown = PadFrame.Grown(frame, room, kept.Count == 0);
+            foreach (var stroke in kept)
+            {
+                stroke.Points = PadFrame.Moved(stroke.Points, frame, grown);
+            }
+
+            _config.Shape = grown.Width / grown.Height;
+            _config.Across = grown.Width / _shown.Scale;
+            _shown = _shown with { Frame = grown };
         }
 
-        var had = Shape;
-        _config.Shape = to.Width / to.Height;
-        if (from == to && Math.Abs(had - _config.Shape) < 1e-9)
-        {
-            return false;
-        }
-
-        foreach (var stroke in _config.Strokes.Concat(_undo.SelectMany(change => change.Removed).Select(r => r.Stroke)).Distinct())
-        {
-            stroke.Points = PadFrame.Moved(stroke.Points, from, to);
-        }
-
-        return true;
+        return PadFrame.Moved(InkGeometry.Pack(points), room, _shown.Frame);
     }
 
-    /// <summary>A line of <paramref name="width"/> as the drawing's size draws it, never under the thinnest pen.</summary>
-    private double Drawn(double width) => Math.Max(Math.Min(width, InkGeometry.ThinnestPen), width * PadForms.InkScale(Frame.Width, Frame.Height));
+    /// <summary>[S-21713] A line of <paramref name="width"/> as the drawing's scale draws it: never thicker than its pen, never too thin to see.</summary>
+    private double Drawn(double width)
+        => Math.Max(Math.Min(width, _plan.Draws || IsFullScreen ? InkGeometry.ThinnestPen : PadFrame.ThinnestShown), width * Math.Min(1, _shown.Scale));
 }

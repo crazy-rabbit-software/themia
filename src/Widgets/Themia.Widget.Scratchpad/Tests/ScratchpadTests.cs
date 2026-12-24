@@ -8,7 +8,7 @@ using Xunit;
 namespace Themia.Widget.Scratchpad.Tests;
 
 /// <summary>
-/// [S-1497] The scratchpad: the ink bar's presets, and a drawing through the real state file (where
+/// [S-1497] The scratchpad: its presets, and a drawing through the real state file (where
 /// a drawing would quietly be lost). Moved with the widget from Core's DeskParityTests and
 /// DeskSketchConfigTests, unchanged in what they assert.
 /// </summary>
@@ -52,16 +52,10 @@ public sealed class ScratchpadTests
     }
 
     [Fact]
-    public void S11205_a_free_range_never_narrower_than_the_whole_ink_bar_while_it_is_on()
+    public void S21717_a_new_pad_is_300_by_230_with_its_title_bar_and_without_its_tools_too()
     {
-        // The inks (6 x 28), 8, the eraser, then 8 and the nibs (3 x 28), then 8, undo and full screen: 360 in the 12 insets.
-        Assert.Equal(360, ScratchpadLayout.BarWidth(6, 3));
-        var on = ScratchpadLayout.Sizing(new ScratchpadConfig(), 6, 3);
-        // [S-20240] The pad's own 160, 260 and 600, the head's 30 over them.
-        Assert.Equal(new SizeDip(384, 290), on.Natural);
-
-        var off = ScratchpadLayout.Sizing(new ScratchpadConfig { HiddenParts = [Themia.Core.Model.ScratchpadPart.Tools] }, 6, 3);
-        Assert.Empty(off.Problems());
+        Assert.Equal(new SizeDip(300, 230), ScratchpadLayout.Sizing(new ScratchpadConfig()).Natural);
+        Assert.Equal(new SizeDip(300, 230), ScratchpadLayout.Sizing(new ScratchpadConfig { HiddenParts = [Themia.Core.Model.ScratchpadPart.Tools] }).Natural);
     }
 
     [Fact]
@@ -71,6 +65,8 @@ public sealed class ScratchpadTests
         {
             PenColor = "#F43F5E",
             PenWidth = 6,
+            Shape = 1.5,
+            Across = 480,
             HiddenParts = [Themia.Core.Model.ScratchpadPart.Tools],
             Strokes =
             [
@@ -83,6 +79,7 @@ public sealed class ScratchpadTests
 
         Assert.Equal("#F43F5E", reloaded.PenColor);
         Assert.Equal(6, reloaded.PenWidth);
+        Assert.Equal((1.5, 480.0), (reloaded.Shape, reloaded.Across));
         Assert.False(Themia.Sdk.Parts.PartRules.Shows(reloaded, Themia.Core.Model.ScratchpadPart.Tools));
         Assert.Equal(2, reloaded.Strokes.Count);
         Assert.Equal("#0078D4", reloaded.Strokes[0].Color);

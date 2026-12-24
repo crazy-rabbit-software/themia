@@ -14,7 +14,7 @@ using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Bases.Head;
-using Themia.Sdk.WinUI.Bases.Message;
+using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk;
@@ -66,20 +66,22 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// <summary>How many steps back the pad remembers. Enough to undo a bad minute, not a session.</summary>
     private const int UndoDepth = 32;
 
-    /// <summary>[S-651] The ink bar's last two tools, Undo and Full screen.</summary>
-    private readonly Border _undoButton;
-    private readonly Border _fullButton;
-
     /// <summary>[S-20240] The head and the body beside it (root [S-18800], [S-20290]).</summary>
     private readonly HeadFrame _frame = new(ownsTopEdge: true);
 
-    /// <summary>All of the card but the head: the pad, its hint, the ink bar.</summary>
-    private Grid Body => _frame.Body;
-
     private readonly Canvas _pad = new();
 
-    /// <summary>[S-6714] "Draw here": the Status row at the top of an empty pad.</summary>
-    private readonly MessageView _hint = new();
+    /// <summary>What holds the pad in the card; empty while the pad is full screen.</summary>
+    private readonly Grid _padHost = new();
+
+    /// <summary>[S-21715] "Draw here", in the middle of an empty pad.</summary>
+    private readonly TextBlock _hint = Family.Text(FamilyType.Body, ColourRole.TextTertiary);
+
+    /// <summary>[S-21711] The pencil an empty pad too small for words is.</summary>
+    private readonly FontIcon _pencil = Family.Glyph(ScratchpadModule.Glyph);
+
+    /// <summary>[S-21711] The pad's name beside the drawing of a low card.</summary>
+    private readonly TextBlock _name = Family.Text(FamilyType.BodyStrong);
 
     /// <summary>One visual per committed stroke, in the same order, so an erase can remove both together.</summary>
     private readonly List<UIElement> _visuals = [];
@@ -102,17 +104,12 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// <summary>The gesture is a pen's eraser end: it erases whatever tool is chosen.</summary>
     private bool _penEraser;
 
-    /// <summary>[S-1498] The eraser is the chosen tool (the ink bar's, or full screen's).</summary>
+    /// <summary>[S-1498] The eraser is the chosen tool (the row's, or full screen's).</summary>
     private bool _eraserOn;
 
     public ScratchpadView()
     {
-        Body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         FillHead();
-
-        // [S-651] Undo and full screen are the ink bar's last group.
-        _undoButton = GlyphTool(Glyphs.Reset, ScratchpadStr.WidgetsC_Scratchpad_Undo.Text(), Undo);
-        _fullButton = GlyphTool(Glyphs.FullScreen, ScratchpadStr.WidgetsC_Scratchpad_FullScreen.Text(), ToggleFullScreen);
 
         // The clear role rather than no brush: a panel with a null background is not hit-testable at
         // all, and the pad would never see a pointer. The card does the same thing for its own drag area.
@@ -121,17 +118,20 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         // [S-14303] The pad is the card's free field: its strokes stand where they were drawn.
         FieldMark.Mark(_pad);
 
-        _hint.Show(StatusKind.Empty, ScratchpadModule.Glyph, ScratchpadStr.Scratchpad_DrawHere.Text());
+        // [S-07] The hint never intercepts the pointer: the first stroke has to land on the pad even when it starts on the words.
+        foreach (var words in new FrameworkElement[] { _hint, _pencil, _name })
+        {
+            words.IsHitTestVisible = false;
+        }
 
-        // [S-07] The hint never intercepts the pointer: the first stroke has to land on the pad
-        // even when it starts on top of the words.
-        _hint.IsHitTestVisible = false;
-
-        // [S-14267] On the pad's top edge: no inset over it to stand into.
-        _hint.Margin = default;
-
-        Body.Children.Add(_pad);
-        Body.Children.Add(_hint);
+        _hint.Text = ScratchpadStr.Scratchpad_DrawHere.Text();
+        _hint.TextAlignment = TextAlignment.Center;
+        _hint.TextTrimming = _name.TextTrimming = TextTrimming.CharacterEllipsis;
+        _hint.TextWrapping = _name.TextWrapping = TextWrapping.NoWrap;
+        _padHost.Children.Add(_pad);
+        _face = new Face(this);
+        _face.Tapped += OnFaceTapped;
+        _frame.Add(_face);
 
         _pad.PointerPressed += OnPointerPressed;
         _pad.PointerMoved += OnPointerMoved;
@@ -140,10 +140,6 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         _pad.PointerCanceled += OnPointerCaptureLost;
 
         _pad.SizeChanged += OnPadSizeChanged;
-
-        // [S-1498] The eraser is the bar's tool (and full screen's, which shows the bar).
-        _barEraser = GlyphTool(Glyphs.EraseTool, ScratchpadStr.WidgetsC_Scratchpad_EraseStrokes.Text(), () => SetEraser(!_eraserOn));
-        BuildBar();
     }
 
     // -----------------------------------------------------------------------------------------
@@ -157,6 +153,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         _frame.Least(static () => OneSize.FormsDecide);
         _frame.Head.Searchable = false;
         _frame.Titled(static () => ScratchpadStr.Widget_Scratchpad_Label.Text());
+        BuildHeadTools();
         Children.Add(_frame);
     }
 
@@ -168,8 +165,24 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         _frame.Size(area);
     }
 
-    /// <summary>[S-20167] The head's hairline follows what the pad stands on.</summary>
-    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+    /// <summary>[S-20167] [S-21716] What the pad stands on: Transparent, the head and the tools run edge to edge and the head has no hairline.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        _bare = ground == WidgetGround.Transparent;
+        _frame.Ground = ground;
+        _frame.Apart = _bare;
+        Stand();
+    }
+
+    /// <summary>[S-21711] A press on a drawing that is not drawn on opens it full screen.</summary>
+    private void OnFaceTapped(object sender, TappedRoutedEventArgs args)
+    {
+        if (!_plan.Draws)
+        {
+            args.Handled = true;
+            EnterFullScreen();
+        }
+    }
 
     /// <summary>
     /// Clearing throws away work that has no other copy, so it asks first, through the widgets' one
@@ -200,10 +213,10 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         {
             List<WidgetAction> actions = [.. _frame.Actions];
 
-            // [S-20856] A pad without its ink bar has all its tools there.
-            if (_form > PadForm.Inks)
+            // [S-21711] A card without the button has it here.
+            if (!PartRules.Shows(_config, ScratchpadPart.Tools) || (!_plan.Titled && !_plan.Tools.Any(t => t.Tool == PadTool.FullScreen)))
             {
-                actions.Add(new(Glyphs.FullScreen, ScratchpadStr.WidgetsC_Scratchpad_FullScreen.Text(), ToggleFullScreen));
+                actions.Add(new(Glyphs.FullScreen, ScratchpadStr.WidgetsC_Scratchpad_FullScreen.Text(), EnterFullScreen));
             }
 
             if (_config.Strokes.Count > 0)
@@ -234,11 +247,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     private void OnLanguage(Locale locale)
     {
         _frame.Relabel();
-        ToolLine.Retip(_undoButton, ScratchpadStr.WidgetsC_Scratchpad_Undo.Text());
-        ToolLine.Retip(_fullButton, FullScreenTip());
-        _hint.Show(StatusKind.Empty, ScratchpadModule.Glyph, ScratchpadStr.Scratchpad_DrawHere.Text());
-        ApplyBarTips();
-        UpdateCommands();
+        _hint.Text = ScratchpadStr.Scratchpad_DrawHere.Text();
+        Stand();
     }
 
     public void ApplyConfig(WidgetConfig config)
@@ -255,10 +265,6 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
             _config = incoming;
         }
 
-        // [S-1501] Show tools: the ink bar, undo and full screen its last group. Full screen keeps its own toolbar.
-
-        RenderAll();
-        UpdateCommands();
         Stand();
     }
 
@@ -280,6 +286,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
         ReleaseCapture();
 
+        _face.Tapped -= OnFaceTapped;
         _pad.PointerPressed -= OnPointerPressed;
         _pad.PointerMoved -= OnPointerMoved;
         _pad.PointerReleased -= OnPointerReleased;
@@ -298,7 +305,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         // Left button (or a pen's tip or eraser end) only: a right press opens the card's context
         // menu and must not paint.
         var properties = args.GetCurrentPoint(_pad).Properties;
-        if (_detached || !(properties.IsLeftButtonPressed || properties.IsEraser))
+        if (_detached || !(_plan.Draws || IsFullScreen) || !(properties.IsLeftButtonPressed || properties.IsEraser))
         {
             return;
         }
@@ -430,7 +437,11 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         }
 
         _live.Points.Add(ToPixels(point, Room));
-        _hint.Visibility = Visibility.Collapsed;
+        if (_live.Points.Count == 1)
+        {
+            // The hint goes as the first line comes.
+            _face.Refresh();
+        }
     }
 
     /// <summary>
@@ -442,7 +453,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// </summary>
     private void Erase(InkPoint probe)
     {
-        var (room, frame) = (Room, Frame);
+        var (room, frame) = (Room, _shown.Frame);
         if (!room.IsUsable)
         {
             return;
@@ -495,6 +506,9 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
             Remember(_erasing);
             _erasing = null;
             changed = true;
+
+            // Less ink may stand larger now.
+            RenderAll();
         }
 
         if (_current.Count > 0)
@@ -506,22 +520,15 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
                 // were offered.
                 Log.Warn(Scope, $"the pad is full at {InkGeometry.MaxStrokes} strokes; the last one was not kept");
                 AbandonStroke();
-                UpdateCommands();
+                UpdateTools();
                 return;
-            }
-
-            // [S-20855] The stroke may stand beside the drawing: the drawing is as wide as the pad now.
-            if (TakeShape())
-            {
-                RemoveLive();
-                RenderAll();
             }
 
             var stroke = new InkStroke
             {
                 Color = _config.EffectivePenColor,
                 Width = _config.EffectivePenWidth,
-                Points = InkGeometry.Pack(_current),
+                Points = Kept(_current),
             };
 
             _config.Strokes.Add(stroke);
@@ -545,8 +552,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
             _surface?.RequestSave();
         }
 
-        UpdateHint();
-        UpdateCommands();
+        UpdateTools();
+        _face.Refresh();
     }
 
     /// <summary>Throw away a gesture that was never ours — a widget drag, a press with the wrong button.</summary>
@@ -632,8 +639,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
                 break;
         }
 
-        RenderAll();
-        UpdateCommands();
+        Stand();
         _surface?.RequestSave();
     }
 
@@ -647,8 +653,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         Remember(new Change(ChangeKind.Clear));
         _config.Strokes.Clear();
 
-        RenderAll();
-        UpdateCommands();
+        Stand();
         _surface?.RequestSave();
     }
 
@@ -663,16 +668,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         // Switching tool mid-gesture would otherwise finish a pen stroke as an erase.
         AbandonStroke();
         _eraserOn = on;
-        UpdateCommands();
-    }
-
-    private void UpdateCommands()
-    {
-        // A tool with nothing to do now is drawn in the disabled role and ignores a tap.
-        ToolLine.SetEnabled(_undoButton, _undo.Count > 0, ColourRole.TextSecondary);
-        UpdateFullScreenTools();
-        ToolLine.Retip(_barEraser, _eraserOn ? ScratchpadStr.WidgetsC_Scratchpad_Draw.Text() : ScratchpadStr.WidgetsC_Scratchpad_EraseStrokes.Text());
-        UpdateBar();
+        UpdateTools();
     }
 
     // -----------------------------------------------------------------------------------------
@@ -682,7 +678,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// <summary>
     /// The pad is an inner drawing host, so it re-plots on its own size: the drawing is in pad units,
     /// so a resize is a re-plot, not a resample — the whole reason the strokes are geometry. The
-    /// widget's own layout (the head, the ink bar) comes from its config.
+    /// widget's own layout is <see cref="PadLayout"/>'s.
     /// </summary>
     private void OnPadSizeChanged(object sender, SizeChangedEventArgs args) => RenderAll();
 
@@ -709,13 +705,12 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         _pad.Children.Clear();
         _visuals.Clear();
         _live = null;
+        _shown = Placed();
 
         foreach (var stroke in _config.Strokes)
         {
             _visuals.Add(Draw(stroke));
         }
-
-        UpdateHint();
     }
 
     /// <summary>Put one stroke on the pad and hand back its visual, so an erase can take it off again.</summary>
@@ -737,7 +732,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
                 Fill = brush,
             };
 
-            var centre = ToPixels(points[0], Frame);
+            var centre = ToPixels(points[0], _shown.Frame);
             Canvas.SetLeft(dot, centre.X - (width / 2));
             Canvas.SetTop(dot, centre.Y - (width / 2));
             _pad.Children.Add(dot);
@@ -748,7 +743,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
         foreach (var point in points)
         {
-            line.Points.Add(ToPixels(point, Frame));
+            line.Points.Add(ToPixels(point, _shown.Frame));
         }
 
         _pad.Children.Add(line);
@@ -775,12 +770,6 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     }
 
     private static Point ToPixels(InkPoint point, PadBox box) => box.At(point) is var at ? new Point(at.X, at.Y) : default;
-
-    /// <summary>[S-07] The hint is shown only on a pad with nothing on it.</summary>
-    private void UpdateHint()
-        => _hint.Visibility = _config.Strokes.Count == 0 && _current.Count == 0
-            ? Visibility.Visible
-            : Visibility.Collapsed;
 
     // -----------------------------------------------------------------------------------------
 
