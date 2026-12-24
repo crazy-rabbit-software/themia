@@ -3,70 +3,138 @@ using Themia.App.Services.SystemData;
 using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
+using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Memory;
 
 namespace Themia.App.Widgets.Meters;
 
-/// <summary>[S-1130] Physical memory in use, coloured by how full it is; its styles [S-6315].</summary>
+/// <summary>[S-1130] Physical memory as the meters' facts: am I running out, and what holds it.</summary>
 internal sealed class MemoryMeter : MeterSource
 {
+    private IFeedWatch<MemorySnapshot?>? _memory;
+    private IFeedWatch<PerformanceSnapshot>? _counts;
+
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
     public override LinkTopic<InstantLink>? Instant => LinkTopics.HoveredInstant;
 
     /// <inheritdoc />
     public override CardOpen? Opens(WidgetConfig config) => MemoryModule.Opens;
 
-    public override WidgetId Kind => new WidgetId("memory");
+    public override WidgetId Kind => new("memory");
 
+    /// <summary>[S-1123] Caution from 70 %, Critical from 90 %.</summary>
     public override MeterPressure PressureOf(MeterReading reading)
         => MeterPressures.For(PressureScale.Usage, reading.Available ? reading.Fraction : null);
 
-    /// <summary>[S-18662] Memory in use on its gauge: neutral to 70 %, Caution to 90 %, Critical to the end, as its pressure.</summary>
     public override IReadOnlyList<Themia.Sdk.Bases.Gauge.GaugeSegment> Sections => MeterPressures.Sections(PressureScale.Usage);
 
-    public override MeterLook Look(WidgetConfig config) => Look((config as MemoryConfig)?.Style ?? MemoryStyle.Number);
+    /// <summary>[S-20964] What holds the most of it.</summary>
+    public override ProcessSort? UsedBy => ProcessSort.Memory;
 
-    /// <summary>[S-6315] The drawing a style is.</summary>
-    internal static MeterLook Look(MemoryStyle style) => style switch
+    public override IReadOnlyList<string> Titles => [ReadingName, MemoryStr.Styles_Memory_Short.Text()];
+
+    public override MeterFacts Say(MeterTold told)
     {
+        return Say(
+            told.Locale,
+            told.Reading,
+            told.Span,
+            _memory is { HasValue: true, Value: { } memory } ? memory : null,
+            _counts is { HasValue: true, Value.Figures: { } counts } ? counts : null,
+            told.Programs,
+            told.Now);
+    }
 
-        MemoryStyle.Gauge => MeterLook.Gauge,
-        MemoryStyle.GaugeGraphBehind => MeterLook.GaugeGraphBehind,
-        MemoryStyle.GraphBehind => MeterLook.GraphBehind,
-        MemoryStyle.GraphBelow => MeterLook.GraphUnder,
-        _ => MeterLook.Item,
-    };
+    /// <summary>[S-1130] The facts of a share in use, what its span did, the memory there is and Windows' own counts.</summary>
+    internal static MeterFacts Say(Locale locale, MeterReading reading, MeterSpan span, MemorySnapshot? memory, PerformanceFigures? counts, IReadOnlyList<MeterRow> programs, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(span);
+        var most = Formatting.Percent(locale, 1);
+        var share = Formatting.Percent(locale, reading.Fraction ?? 0);
+        var facts = new MeterFacts(MemoryStr.WidgetsA_Catalog_Memory_Label.Text(locale), MeterWords.ShareFigure(locale, reading.Fraction ?? 0))
+        {
+            Share = reading.Fraction,
+            Rows = [.. Rows(locale, span, counts)],
+            RowsFirst = counts is { CommitLimit: > 0 } ? 1 : 0,
+            Programs = programs,
+            ProgramsTitles = [MemoryStr.Styles_Memory_HoldingMost.Text(locale)],
+        };
 
-    private IFeedWatch<MemorySnapshot?>? _memory;
+        if (memory is { Total: > 0 } there)
+        {
+            var size = Formatting.Bytes(locale, there.Available);
+            var total = Formatting.Bytes(locale, there.Total);
+            var free = MemoryStr.Styles_Memory_Free.Format(locale, ("size", size));
 
-    /// <summary>[S-17190] Memory in use is a share of the memory there is: the bar under its glyph.</summary>
-    public override bool Shares => true;
+            // Held at three digits, a computer's memory from nothing free to all of it, and at a whole share.
+            var largest = Formatting.Bytes(locale, 888.0 * (1L << 30));
+            var held = MeterWord.Of(largest).Value;
+            MeterWording Shared(MemoryStr sentence) => new(sentence.Format(locale, ("percent", share), ("total", total)), sentence.Format(locale, ("percent", most), ("total", total)));
+            facts = facts with
+            {
+                Lead = [MeterWord.In(free, size) with { Held = held }],
+                ShortLead = [MeterWord.Of(size) with { Held = held }],
+                ShortLeadContexts = [Shared(MemoryStr.Styles_Memory_FreeUsed), Shared(MemoryStr.Styles_Memory_FreeShare), MemoryStr.Styles_Memory_FreeAlone.Text(locale)],
+                FigureAtEnd = true,
+                ShareName = MemoryStr.Styles_Memory_UsedAlone.Text(locale),
+                SmallContexts = [new MeterWording(free, MemoryStr.Styles_Memory_Free.Format(locale, ("size", largest)))],
+                Contexts = [MemoryStr.Styles_Memory_Of.Format(locale, ("total", total))],
+                BesideContexts = [Shared(MemoryStr.Styles_Memory_UsedOf), MemoryStr.Styles_Memory_Of.Format(locale, ("total", total))],
+            };
+        }
 
-    /// <summary>[S-17190] [S-18904] What is in use of what there is and what is free ("16.6 GB of 32 GB · 15.4 GB free"), from the snapshot the reading comes from.</summary>
-    public override string Detail(MeterReading reading)
-        => _memory is { HasValue: true, Value: { } snapshot } ? Values(Strings.Current, snapshot) : string.Empty;
+        if (!span.HasReadings)
+        {
+            return facts;
+        }
 
-    /// <summary>[S-18904] The memory item's values (WR-77): in use of the total, then what is available; empty without a total.</summary>
-    internal static string Values(Locale locale, MemorySnapshot snapshot)
-        => snapshot.Total > 0
-            ? ReadingTexts.Values(
-                MemoryStr.Styles_Memory_UsedOf.Format(locale, ("used", Formatting.Bytes(locale, MemoryFigures.Used(snapshot))), ("total", Formatting.Bytes(locale, snapshot.Total))),
-                MemoryStr.Styles_Memory_Free.Format(locale, ("size", Formatting.Bytes(locale, snapshot.Available))))
-            : string.Empty;
+        MeterWording peak = span.PeakIsNow
+            ? new MeterWording(Strings.Get(locale, Str.Readings_Highest), MeterWords.Peak(locale, most, most).Held)
+            : MeterWords.Peak(locale, Formatting.Percent(locale, span.Highest), most);
+        return facts with
+        {
+            Asides = span.PeakIsNow ? [MeterWords.During(locale, span, peak)[0], new MeterWording(Strings.Format(locale, Str.Readings_Now, ("what", peak.Text)), peak.Held)] : MeterWords.During(locale, span, peak),
+            LegendEnds = MeterWords.LegendEnds(locale, span, peak, now),
+            Plot = new MeterPlot(span, 1),
+        };
+    }
+
+    private static IEnumerable<MeterRow> Rows(Locale locale, MeterSpan span, PerformanceFigures? counts)
+    {
+        if (counts is { CommitLimit: > 0 } c)
+        {
+            var used = Math.Min(c.CommitTotal, c.CommitLimit);
+            yield return MeterRow.Of(Strings.Get(locale, Str.Details_Memory_Committed), MeterWords.Of(locale, used, c.CommitLimit), share: (double)used / c.CommitLimit);
+        }
+
+        if (counts is { SystemCache: > 0 } cached)
+        {
+            yield return MeterRow.Of(MemoryStr.Styles_Memory_CachedFreed.Text(locale), Formatting.Bytes(locale, cached.SystemCache), Strings.Get(locale, Str.Details_Memory_Cached));
+        }
+
+        if (span.HasReadings)
+        {
+            yield return MeterWords.AverageRow(locale, Formatting.Percent(locale, span.Average), Formatting.Percent(locale, 1));
+        }
+    }
 
     public override void Watch(ISystemFeeds hub, IMeterFeed host)
     {
         ArgumentNullException.ThrowIfNull(hub);
-        _memory?.Dispose();
+        Unwatch();
         _memory = hub.Watch(Sources.Memory, _ => { });
+        _counts = hub.Watch(Sources.Performance, _ => { });
     }
 
     public override void Unwatch()
     {
         _memory?.Dispose();
-        _memory = null;
+        _counts?.Dispose();
+        (_memory, _counts) = (null, null);
     }
 }

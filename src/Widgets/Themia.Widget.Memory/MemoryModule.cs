@@ -9,15 +9,18 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Memory;
 
 [assembly: ThemiaWidget("memory", typeof(MemoryModule))]
 
 namespace Themia.Widget.Memory;
 
-/// <summary>[S-1130] Physical memory in use: the reading alone, the number, the used share against the free, or a gauge ([S-6315]). SPEC.md beside this file.</summary>
+/// <summary>[S-1130] Physical memory, on the meters' card ([S-20950]). SPEC.md beside this file.</summary>
 public sealed class MemoryModule : IWidgetModule
 {
     /// <summary>[S-2012] A click on the card opens Task Manager.</summary>
@@ -35,20 +38,19 @@ public sealed class MemoryModule : IWidgetModule
         Description = MemoryStr.WidgetsA_Catalog_Memory_Description.Local(),
         Glyph = Glyphs.Memory,
         Sizing = c => Sizing((MemoryConfig)c),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.None,
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.System, 0, 1),
     };
 
-    /// <summary>[S-1130] [S-11001] The reading's sizing in its drawing: the number one height, the bar one row under it, the gauge as its dial.</summary>
-    internal static WidgetSizing Sizing(MemoryConfig config)
-        => MeterSizing.Reading(MemoryMeter.Look(config.Style), ReadoutRules.Split(Formatting.Percent(1)));
+    /// <summary>[S-20959] The meters' one design at every size, under its title bar.</summary>
+    internal static WidgetSizing Sizing(MemoryConfig config) => HeadLayout.Over(MeterLayout.Natural, config.Head);
 
-    /// <summary>[S-3719] Nothing to set but the style and the card's look.</summary>
+    /// <summary>[S-20965] The span its graph, its peak and its average are of.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => MeterMenuLines.Graph(menu, (MemoryConfig)config);
+        => MeterMenuLines.Span(menu, (MemoryConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new MemoryView(host);
+    public FrameworkElement CreateView(IWidgetHost host) => new MeterCard(host, new MemoryMeter());
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

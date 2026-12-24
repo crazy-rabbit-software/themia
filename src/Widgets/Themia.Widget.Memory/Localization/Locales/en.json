@@ -1,11 +1,26 @@
 {
   "$englishOnly": [
-    "styles.memory.usedOf",
-    "styles.memory.free"
+    "styles.memory.cachedFreed",
+    "styles.memory.free",
+    "styles.memory.freeAlone",
+    "styles.memory.usedAlone",
+    "styles.memory.freeShare",
+    "styles.memory.freeUsed",
+    "styles.memory.holdingMost",
+    "styles.memory.of",
+    "styles.memory.short",
+    "styles.memory.usedOf"
   ],
-  "styles.memory.gauge": "Gauge",
   "widgetsA.catalog.memory.description": "Physical memory in use",
   "widgetsA.catalog.memory.label": "Memory",
-  "styles.memory.usedOf": "{used} of {total}",
-  "styles.memory.free": "{size} free"
+  "styles.memory.cachedFreed": "Cached, freed when needed",
+  "styles.memory.free": "{size} free",
+  "styles.memory.usedAlone": "used",
+  "styles.memory.freeAlone": "free",
+  "styles.memory.freeShare": "free, {percent}",
+  "styles.memory.freeUsed": "free, {percent} used",
+  "styles.memory.holdingMost": "Holding the most",
+  "styles.memory.of": "of {total}",
+  "styles.memory.short": "RAM",
+  "styles.memory.usedOf": "{percent} of {total} used"
 }
