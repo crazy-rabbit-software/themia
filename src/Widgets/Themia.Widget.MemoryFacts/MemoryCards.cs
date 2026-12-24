@@ -110,12 +110,16 @@ internal static class MemoryCards
         };
     }
 
+    /// <summary>The level of what is <paramref name="used"/>, the worst with a shorter word for a small card.</summary>
+    private static FactLevel? Level(Locale locale, double used, MemoryFactsStr worst)
+        => FactLevels.Memory(locale, used) is { Colour: ColourRole.Critical } level ? level with { Short = worst.Text(locale) } : FactLevels.Memory(locale, used);
+
     private static FactCard Available(Locale locale, MetricKind kind, PerformanceFigures f)
     {
         var (free, total) = (Free(f), f.PhysicalTotal);
         return Part(locale, kind, free, total, MemoryFactsStr.MemoryFacts_Free.Format(locale, ("amount", Share(locale, free, total)))) with
         {
-            Level = FactLevels.Memory(locale, (double)(total - free) / total) is { Colour: ColourRole.Critical } worst ? worst with { Short = MemoryFactsStr.MemoryFacts_Low.Text(locale) } : FactLevels.Memory(locale, (double)(total - free) / total),
+            Level = Level(locale, (double)(total - free) / total, MemoryFactsStr.MemoryFacts_Low),
             Context = [MemoryFactsStr.MemoryFacts_InUse.Format(locale, ("amount", FactBytes.Amount(locale, total - free, total)))],
             Rows = Rows(CachedRow(locale, f), CommittedRow(locale, f)),
         };
@@ -134,7 +138,7 @@ internal static class MemoryCards
         var left = MemoryFactsStr.MemoryFacts_Left.Format(locale, ("amount", rest));
         return Part(locale, kind, used, limit, Used(locale, share)) with
         {
-            Level = FactLevels.Memory(locale, share),
+            Level = Level(locale, share, MemoryFactsStr.MemoryFacts_Full),
 
             // Without a page file the limit is the memory alone.
             Context = [new FactWords(MemoryFactsStr.MemoryFacts_BelowLimit.Format(locale, ("amount", rest)), left),

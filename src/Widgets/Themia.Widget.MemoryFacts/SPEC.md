@@ -20,7 +20,7 @@ Tests: `Tests/MemoryCardsTests.cs`, `Tests/MemoryMetricTests.cs`.
   - `memoryPageFile`: "0.31 of 4.5 GB", alone "318 MB" (without its unit "0.31", as its neighbours are), the rail; "4.2 GB free", "memory moved to disk"; "7% used"; committed, in use.
   - `memoryPagedPool`, `memoryNonPagedPool`, constants: "912 MB"; "Windows and drivers", "can go to disk" or "stays in memory"; the other pool, in use.
 
-  Available and committed are Tight from 70 % used, Nearly full from 90 (short for what is available: "Low"); the others have no level. Tests `MemoryCardsTests.S22250_`.
+  Available and committed are Tight from 70 % used, Nearly full from 90 (short: "Low" for what is available, "Full" for what is committed); the others have no level. Tests `MemoryCardsTests.S22250_`.
 - **[S-22251]** **States**: "Reading…" before the first read; "Not reported" for a limit or page files Windows did not say; without a page file its figure is
   "None" (its glyph in the least box), "Windows keeps no page file" where that fits whole, no rail. Tests `MemoryCardsTests.S22251_`.
 - **[S-22252]** **The available memory's last hour**, to all there is, names its lowest ("Lowest 14 GB"). The programs that use the most memory stand after the

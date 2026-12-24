@@ -84,7 +84,7 @@ public sealed class MemoryCardsTests
         foreach (var key in new[] { "available", "committed" })
         {
             var card = Card(key, read);
-            Assert.Equal((word, colour, colour == ColourRole.Critical && key == "available" ? "Low" : null), (card.Level?.Word, card.Level?.Colour, card.Level?.Short));
+            Assert.Equal((word, colour, colour != ColourRole.Critical ? null : key == "available" ? "Low" : "Full"), (card.Level?.Word, card.Level?.Colour, card.Level?.Short));
             Assert.Equal((key == "available" ? 100 - used : used) / 100.0, Assert.IsType<FactRail>(card.Picture).To, 3);
         }
 
