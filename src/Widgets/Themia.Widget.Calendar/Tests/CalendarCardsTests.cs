@@ -111,6 +111,20 @@ public sealed class CalendarCardsTests
         }
     }
 
+    [Fact]
+    public void S21820_a_small_page_keeps_its_words_off_its_sides_and_its_list_off_its_date()
+    {
+        foreach (var width in new[] { 60, 70, 80, 90 })
+        {
+            var weekday = Assert.Single(Month(width, 80).Parts, p => p.Part == MonthPart.Weekday).Box;
+            Assert.True(weekday.X >= 4 && weekday.X + weekday.Width <= width - 4, $"{width}");
+        }
+
+        var page = Month(120, 240).Parts;
+        var date = Assert.Single(page, p => p.Part == MonthPart.Day).Box;
+        Assert.True(Assert.Single(page, p => p.Part == MonthPart.Events).Box.Y >= date.Y + date.Height + 8);
+    }
+
     [Theory]
     [InlineData(false, true)]
     [InlineData(false, false)]

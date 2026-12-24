@@ -120,7 +120,7 @@ internal sealed partial class CalendarView
         if (next is null || CalendarRules.StartDay(next, zone) > today)
         {
             var free = CalendarStr.Calendar_FreeToday.Text();
-            return next is null ? Fitting(FamilyType.Caption, room, CalendarStr.Calendar_NothingPlanned.Text(), free)
+            return next is null ? free
                 : Fitting(FamilyType.Caption, room, CalendarStr.Calendar_NothingUntil.Format(("day", LocaleFormat.Date(locale, CalendarRules.StartDay(next, zone), DateStyle.MonthDayShort))), free);
         }
 

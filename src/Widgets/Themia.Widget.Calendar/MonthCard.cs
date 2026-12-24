@@ -138,7 +138,7 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
         else if (w < 100)
         {
             var top = Middle(h, 44);
-            card.Words(MonthPart.Weekday, 0, top, w, FamilyType.Caption, PartSide.Middle);
+            card.Words(MonthPart.Weekday, FamilySpace.S1, top, w - (2 * FamilySpace.S1), FamilyType.Caption, PartSide.Middle);
             card.Words(MonthPart.Day, 0, top + 16, w, FamilyType.Title, PartSide.Middle);
         }
         else if (h < 48)
@@ -220,7 +220,8 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
 
         if (!beside && h >= 200)
         {
-            card.Room(MonthPart.Events, 0, 68, w, h - 68);
+            const double Under = 26 + 36 + FamilySpace.S2;
+            card.Room(MonthPart.Events, 0, Under, w, h - Under);
             return new MonthCard(card.Parts, null);
         }
 
