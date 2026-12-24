@@ -2113,7 +2113,8 @@ The shared parts a list widget is built from, and the rules they keep (design an
 - The kit's conformance checks over source (`KitConformanceTests`), each from an explicit list of
   today's offenders that may only shrink:
   - **[S-7066]** The kit's parts name no colour at all.
-  - **[S-7067]** No view sets a literal font size or family beyond today's four.
+  - **[S-7067]** No view sets a literal font size or family beyond today's four. Code in a text takes the family's one face of fixed
+    columns (`FamilyType.CodeFont`, `Family.CodeFont`: Consolas, which every Windows has).
   - **[S-7068]** No view or kit part shows a literal sentence (an example web address in a
     placeholder and a preview's sample data aside; none today).
   - **[S-7069]** A kit widget's view (its config an `IKitConfig` or a kit list's rows, `IKitRows`) builds no list

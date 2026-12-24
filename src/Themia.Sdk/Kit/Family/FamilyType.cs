@@ -86,6 +86,12 @@ public static class FamilyType
 
     public const int StrongWeight = 600;
 
+    /// <summary>
+    /// [S-7067] The one face of fixed columns, for code in a text: what every Windows has, and a single name, which a text box
+    /// needs (it takes no list to fall back on), so a text is drawn alike read and written.
+    /// </summary>
+    public const string CodeFont = "Consolas";
+
     /// <summary>The unscaled sizes and their lines, in order: what <see cref="Sizes"/> lists.</summary>
     public const double CaptionSize = 12, CaptionLine = 16;
 
