@@ -184,16 +184,18 @@ public static class FolderLayout
     public static readonly SizeDip Least = new(220, 160);
 
     /// <summary>
-    /// [S-11203] The details table's least width: the insets, the lead, a name of 120 and every chosen
-    /// column with its gap: narrower, columns leave ([S-20843]). [S-11203] A new card is at least this, in whole cells
-    /// (<see cref="Sizing"/>).
+    /// [S-11203] A new details table's width: the insets, the lead, a name of <see cref="NameNatural"/> and every chosen column with its gap, in
+    /// whole cells (<see cref="Sizing"/>). Narrower, names are cut and columns leave ([S-20843]).
     /// </summary>
-    public static double DetailsLeast(FileListConfig config)
+    public static double DetailsWidth(FileListConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return (2 * FamilySpace.Inset) + NameStart + FolderColumns.NameMinWidth
+        return (2 * FamilySpace.Inset) + NameStart + NameNatural
             + config.DetailColumns.Sum(column => FolderColumns.Width(column) + FolderColumns.Gap);
     }
+
+    /// <summary>[S-11203] A name of some two dozen letters stands whole in a new table.</summary>
+    private const double NameNatural = 160;
 
     /// <summary>
     /// [S-11203] One item's pitch down on <paramref name="grid"/>, the one fixed size the view lays them at: a list's row
@@ -236,7 +238,7 @@ public static class FolderLayout
         var grid = ItemGrid.Default();
         var leastWidth = config.Style switch
         {
-            FolderStyle.Details => Math.Max(Least.Width, grid.Whole(DetailsLeast(config))),
+            FolderStyle.Details => Math.Max(Least.Width, grid.Whole(DetailsWidth(config))),
 
             // [S-19962] As every grid of icon cells: at least the fence's fewest across, whole.
             FolderStyle.Grid => Math.Max(Least.Width, FenceGrid.MinAcross(Look(config).Cell) * grid.Whole(Look(config).Cell.Width)),

@@ -45,5 +45,8 @@ public sealed class FileListMessageTests
 
         Assert.Equal(FolderStr.RecentFiles_Unreadable.Text(), Of("recentFiles").Message(FolderListingStatus.Failed));
         Assert.Equal(Str.Shell_Place_Searching.Text(), Of("fileQuery").Message(FolderListingStatus.Loading));
+
+        // Recent files are no folder that is read.
+        Assert.Equal(Str.Shell_Fetch_Loading.Text(), Of("recentFiles").Message(FolderListingStatus.Loading));
     }
 }

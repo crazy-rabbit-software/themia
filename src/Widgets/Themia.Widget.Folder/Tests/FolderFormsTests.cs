@@ -33,6 +33,21 @@ public sealed class FolderFormsTests
         => from w in Enumerable.Range(2, 79) from h in Enumerable.Range(2, (int)(tallest / 10) - 1) where HeadForms.IsList(w * 10, h * 10) select (w * 10.0, h * 10.0);
 
     [Fact]
+    public void S11203_a_new_table_is_wide_enough_for_its_names()
+    {
+        Assert.Equal(410, FolderLayout.Sizing(new FolderConfig { Style = FolderStyle.Details }).Natural.Width);
+        Assert.Equal(480, FolderLayout.Sizing(new RecentFilesConfig { Style = FolderStyle.Details }).Natural.Width);
+    }
+
+    [Theory]
+    [InlineData(ItemDensity.Dense, 590, 1)]
+    [InlineData(ItemDensity.Dense, 600, 2)]
+    [InlineData(ItemDensity.Compact, 790, 1)]
+    [InlineData(ItemDensity.Compact, 800, 2)]
+    public void S22200_a_wide_list_stands_in_columns(ItemDensity density, double width, int lanes)
+        => Assert.Equal(lanes, FolderLayout.Plan(new WidgetArea(width, 300), new FolderConfig { Density = density }, 8, true, false, false).Lanes);
+
+    [Fact]
     public void S20842_the_titles_go_before_the_path_and_the_path_before_the_files()
     {
         var config = new FolderConfig { Style = FolderStyle.Details, HiddenParts = [] };

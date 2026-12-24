@@ -59,6 +59,7 @@ internal sealed partial class FileQuerySource
             _held = SampleDay.Now.ToLocalTime();
             _snapshot = FolderSnapshot.Of(status);
             RaiseChanged();
+            RaiseNoted();
             return;
         }
 

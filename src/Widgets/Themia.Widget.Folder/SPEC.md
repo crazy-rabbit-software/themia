@@ -74,7 +74,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   kinds do not offer it), both in the Details card over it ([S-19017]), and in Details **Column
   titles** (on). Each style states its own natural size and least: the
   list and the grid 300 wide (a grid of wider cells its one cell at least), Details as wide as the insets, the 16
-  lead, a name of 120 and every chosen column with its 12 need in whole cells, 300 at least (370 for Cloud, Size, Modified); a new
+  lead, a name of 160 and every chosen column with its 12 need in whole cells, 300 at least (410 for Cloud, Size, Modified); a new
   one's height what stands over the items (`FolderLayout.OverOf`, whole cells) and the whole items at their pitch
   (`FolderLayout.ItemPitch`: a row of 30, a Regular row of 60, a new Grid's cell of 90) nearest 280 (the list 270,
   the grid 300); its least height what stands over the items and one item. Every size of
@@ -277,8 +277,8 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
 ## What the lists say
 
 - **[S-22200]** **A file as the one list item** (`FileItems`, root [S-21590]). A folder's: Compact the name and when it was changed (its size from 400
-  wide); Dense the size or the item count under the name, "Online only" at that line's end; Regular the name on two lines, the size and the date
-  last. Under 160 wide, where an item has no end, the date stands in the size's place. Files from several folders (recent files, a query): Compact the name and its age (its folder from 400); Dense the folder under the name (its path
+  wide); Dense the size or the item count under the name, "Online only" at that line's end; Regular the name, the size and the date under it, beside
+  the larger picture. Under 160 wide, where an item has no end, the date stands in the size's place. Files from several folders (recent files, a query): Compact the name and its age (its folder from 400); Dense the folder under the name (its path
   from 400) and the size; Regular the path, then the size and the clock time. A folder says "14 items", "Empty" or "999+ items", counted off the
   UI thread and written in when it comes: its line is held, so nothing moves. The first item stands at 600 where the list is the last opened first.
   Columns stand from 600, but each 400 wide where an item says more from there (`FileItems.Columns`): no item says less for a second column.
@@ -288,8 +288,8 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
   the date before it. Which parts of an item stand goes by the widest age, date and size there can be, never by one file's.
 - **[S-22203]** **A query's title** (`QueryTitle`): the kind of file where it looks for one ending ("PowerPoint files", ".blend files"), else the
   patterns as typed; its own label until it is set up.
-- **[S-22204]** **The title bar's phrase** (`FilePhrases`): a folder's "7 changed today", none on a day without a change, the git badge in its place
-  where that shows; a query's "8 in 3 folders", "8+" at its bound; recent files none. None while the list is read or has nothing.
+- **[S-22204]** **The title bar's phrase** (`FilePhrases`): a folder's "7 changed today", none on a day without a change and none in a bar too
+  narrow for the words ([S-22488]: a "7" alone reads as its files), the git badge in its place where that shows; a query's "8 in 3 folders", "8+" at its bound; recent files none. None while the list is read or has nothing.
 - **[S-22205]** **Ages go on** (`FileListSource.Aged`): on the source's own tick the rows whose words read otherwise are written again, with the phrase;
   nothing is built, moved or loaded, and never while a name is being edited.
 - **[S-22206]** **The table's columns** (`FolderColumns.Lay` over `ItemTable`): each as wide as its longest value or title needs, whole or not there,
@@ -299,7 +299,7 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
   downloaded for it.
 - **[S-22208]** **A list that is read** shows its title bar alone for a second, then says that it loads. One
   without files says why, in a small card in a word ("Empty", "Nothing", "Missing", "Failed"; `FileMessages`); a folder that is not there offers
-  to choose another ([S-22211]).
+  to choose another: its settings open at the folder's line ([S-22211]). Tests `FileQueryListTests.S22208_`.
 
 ## Recent files
 

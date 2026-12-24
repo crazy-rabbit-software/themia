@@ -69,7 +69,9 @@ public static class FileItems
             {
                 ItemDensity.Compact => lines with { Also = size, AlsoFrom = PathFrom },
                 ItemDensity.Dense => lines with { Second = Line(new ItemLine(size, online)) },
-                _ => lines with { Third = Line(new ItemLine(Joined(size, online))), Sentence = true, EndLast = true },
+
+                // The name on one line: a file's is short, and a second line kept for a long one stands empty in every other row.
+                _ => lines with { Second = Line(new ItemLine(Joined(size, online))), EndLast = true },
             };
         }
 

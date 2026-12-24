@@ -129,7 +129,8 @@ internal partial class FolderView
         };
         SetRow(_columnHeader, 1);
 
-        _items = new StackPanel();
+        _items = new LanePanel();
+
         // [S-6629] The layer a selected tile's full name is laid on, over the items.
         _overlay = new Canvas { IsHitTestVisible = false };
         _fullName = new SelectionLabel(_overlay);
@@ -352,7 +353,10 @@ internal partial class FolderView
 
     /// <summary>[S-22204] The title bar's phrase, over the whole list and not what a search keeps of it.</summary>
     private void ApplyPhrase(bool shows)
-        => Head.Phrase = shows && _source.Snapshot.Status == FolderListingStatus.Ok ? ItemFact.Of(_source.Phrase(Listed())) : null;
+    {
+        Head.PhraseFigure = _source.PhraseFigure;
+        Head.Phrase = shows && _source.Snapshot.Status == FolderListingStatus.Ok ? ItemFact.Of(_source.Phrase(Listed())) : null;
+    }
 
     /// <summary>A line button that cannot act now (no way back, at the root): its glyph in the disabled role ([S-1940]).</summary>
     private static void Enable(Border button, bool can)
@@ -603,12 +607,12 @@ internal partial class FolderView
     }
 
     /// <summary>
-    /// [S-1334] [S-6714] [S-15779] The kit's state row where the first item would be (the folder's glyph for a plain state, the
+    /// [S-1334] [S-6714] [S-15779] The kit's state row where the first item would be (the kind's glyph for a plain state, the
     /// warning for a problem), the list's rows under it kept empty at their one size: the face stays, why in one line (WR-10).
     /// </summary>
     private void ShowMessage(StatusKind kind, string text, IReadOnlyList<string> shorter, ItemStateAction? way = null)
     {
-        _status.Show(new ItemListState(kind, Glyphs.Folder, text, way) { Shorter = shorter });
+        _status.Show(new ItemListState(kind, ModuleCatalog.Of(_config.Kind).Glyph, text, way) { Shorter = shorter });
         _scroll.Visibility = Visibility.Collapsed;
         _columnHeader.Visibility = Visibility.Collapsed;
         _itemsKey = string.Empty;
@@ -883,7 +887,8 @@ internal partial class FolderView
         }
 
         var now = _source.Now;
-        _nameWidth = Widest(_shown.Select(FileNamesDisplay), FamilyType.Body);
+        // A spare DIP: a text is laid on whole pixels, and at 1.5 a box of its own width can round to less than it needs.
+        _nameWidth = Widest(_shown.Select(FileNamesDisplay), FamilyType.Body) + 1;
         foreach (var column in _config.DetailColumns)
         {
             var title = _ruler.Wide(TitleOf(column), FamilyType.Caption);
