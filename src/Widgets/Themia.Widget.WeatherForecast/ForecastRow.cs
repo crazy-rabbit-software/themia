@@ -34,6 +34,12 @@ public sealed record ForecastCell(ForecastCellKind Kind, GraphBox Box, bool End 
 /// <summary>[S-21212] The widest each part is over all held days: every row's columns stand at one place, whatever is scrolled to.</summary>
 public sealed record ForecastWidths(double Name, double SmallName, double Both, double SmallBoth, double SmallHigh, double SmallLow, double Chance, double Amount, double Low, double High, double Coldest, double Warmest)
 {
+    /// <summary>[S-21211] The rows under a stack, the days after today: the name and the high on Caption.</summary>
+    public (double Name, double High) Next { get; init; }
+
+    /// <summary>[S-21211] The same on the legible floor, for the narrowest card.</summary>
+    public (double Name, double High) Least { get; init; }
+
     /// <summary>The columns' least: "Today", "75%", "2.6 mm", "-6°", "13°".</summary>
     public const double NameLeast = 40, ChanceLeast = 36, AmountLeast = 48, LowLeast = 24, HighLeast = 26;
 
@@ -56,11 +62,28 @@ public sealed record ForecastWidths(double Name, double SmallName, double Both, 
             Widest(d => WeatherReport.Degrees(d.Low), FamilyType.Body, LowLeast),
             Widest(d => WeatherReport.Degrees(d.High), AnswerType.Strong, HighLeast),
             coldest,
-            warmest);
+            warmest)
+        {
+            Next = Stacked(AnswerType.Caption, AnswerType.CaptionStrong),
+            Least = Stacked(QuietLeast, AnswerType.Least),
+        };
+
+        (double, double) Stacked(TypeStep name, TypeStep high) => (
+            week.Days.Skip(1).Select(d => Math.Ceiling(measure(ForecastRow.Name(week, d), name))).DefaultIfEmpty(0).Max(),
+            Widest(d => WeatherReport.Degrees(d.High), high));
     }
 
     /// <summary>[S-21211] Whether a narrow card <paramref name="width"/> wide holds a day's name beside its high.</summary>
-    public bool Stacks(double width, bool bare) => SmallName + FamilySpace.S1 + SmallHigh <= width - (2 * ForecastRow.StackSide(bare)) + LayoutMath.Tolerance;
+    public bool Stacks(double width, bool bare) => Holds(Next, width, bare) || Holds(Least, width, bare);
+
+    /// <summary>The steps and the widths of a narrow card's rows: Caption, else the legible floor.</summary>
+    public (TypeStep Name, TypeStep High, double NameWidth, double HighWidth) Rows(double width, bool bare)
+        => Holds(Next, width, bare) ? (AnswerType.Caption, AnswerType.CaptionStrong, Next.Name, Next.High) : (QuietLeast, AnswerType.Least, Least.Name, Least.High);
+
+    private static TypeStep QuietLeast => AnswerType.Least with { SemiBold = false };
+
+    private static bool Holds((double Name, double High) row, double width, bool bare)
+        => row.Name + FamilySpace.S1 + row.High <= width - (2 * ForecastRow.StackSide(bare)) + LayoutMath.Tolerance;
 }
 
 /// <summary>[S-21212] [S-21214] A day's parts in each form: which its width holds and where they stand. Pure; whole DIPs.</summary>
@@ -93,7 +116,7 @@ public static class ForecastRow
         var lay = new Layer(week, day, width, height, widths, measure);
         switch (form)
         {
-            case ForecastForm.Stack: lay.Stack(StackSide(bare)); break;
+            case ForecastForm.Stack: lay.Stack(StackSide(bare), widths.Rows(width, bare)); break;
             case ForecastForm.Narrow: lay.Narrow(CardForms.Side(bare)); break;
             case ForecastForm.Table: lay.Table(CardForms.Side(bare)); break;
             case ForecastForm.Grid: lay.Cell(); break;
@@ -120,10 +143,10 @@ public static class ForecastRow
 
         private double Middle(double size) => CardForms.Middle(height, size);
 
-        public void Stack(double side)
+        public void Stack(double side, (TypeStep Name, TypeStep High, double NameWidth, double HighWidth) row)
         {
-            Text(Name(week, day), AnswerType.Caption, ColourRole.TextSecondary, side, widths.SmallName);
-            Text(WeatherReport.Degrees(day.High), AnswerType.CaptionStrong, ColourRole.TextPrimary, width - side - widths.SmallHigh, widths.SmallHigh, end: true);
+            Text(Name(week, day), row.Name, ColourRole.TextSecondary, side, row.NameWidth);
+            Text(WeatherReport.Degrees(day.High), row.High, ColourRole.TextPrimary, width - side - row.HighWidth, row.HighWidth, end: true);
         }
 
         public void Narrow(double side)
