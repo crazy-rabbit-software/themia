@@ -24,7 +24,6 @@
   "widgetsB.gallery.status.loadingPhoto": "Günün fotoğrafı yükleniyor…",
   "widgetsB.gallery.status.loading": "Resimler yükleniyor…",
   "widgetsB.gallery.status.pictureGone": "Bu resim artık orada değil.",
-  "widgetsB.gallery.status.folderGone": "Bu klasör artık orada değil",
   "widgetsB.gallery.status.notAPicture": "Bu dosya, bu uygulamanın gösterebileceği bir resim değil.",
   "widgetsB.gallery.status.offline": "Çevrimdışı. Ağ geri geldiğinde günün fotoğrafı yüklenir.",
   "widgetsB.gallery.status.unavailable": "Günün fotoğrafı yüklenemedi.",

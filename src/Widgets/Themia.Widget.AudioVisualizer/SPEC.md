@@ -22,7 +22,7 @@ drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|longn
   Wave, each said once in the log at load. Their names still find the widget in search ([S-943]).
 - **[S-21333]** **The arrangement is one pure rule** (`VisualizerArrangement.For`): from 100 wide and 60 high (a ring: 150 high) the
   track's name stands over the graph (Strong; Caption under 140 wide), the artist after it on its line from 300 wide in a card under
-  100 high, in the room the name leaves, under it from 100 high; from 400 × 200 (a ring: 400 × 300) Title and Body.
+  100 high where all of it or eight of its letters stand in the room the name leaves, under it from 100 high; from 400 × 200 (a ring: 400 × 300) Title and Body.
   A larger step is taken only where the name stands whole on it, held for a title of 32 letters as Music's: a longer one keeps Strong until
   Title holds it whole, and Caption until Strong does or holds 32 letters.
   A lower card has the name beside the graph from 220 × 20, in every style; any other the graph alone. The album follows the artist
@@ -33,7 +33,9 @@ drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|longn
   card, never fewer than a smaller one has), each the wash with a 2 line at its level. A point or bar is the loudest band of its group; a bad level is silence.
 - **[S-21335]** **Ring**: spokes from half its radius outwards, the bass at the top, the left half the right's mirror; 12 under 30
   across, 24 under 120, 48 from there. Under its words it stands one gap below them, as large as the card leaves, the bare room at
-  the foot. Beside them (under 150 high) it stands at the left at the card's height, at most 80; the words' room comes from the
+  the foot. **In a card more than twice as wide as high its words stand beside it**, 24 from it in the card's middle, the ring at the left as large as
+  the height leaves: Strong and Caption, Title and Body from 600 × 200, wherever a name of 32 letters, and this one, stands whole there; else they stay over it. From 300 high
+  the large words alone stand beside it. Beside them (under 150 high) it stands at the left at the card's height, at most 80; the words' room comes from the
   width alone, one line under 60 high. Alone in the middle: also in a card 100 to 219 wide and under 150 high, which has no name
   on purpose. Over the ring the name would make it smaller than in a smaller card, beside it there is no room, and the name is the
   lesser fact here. A larger card never has a smaller ring.

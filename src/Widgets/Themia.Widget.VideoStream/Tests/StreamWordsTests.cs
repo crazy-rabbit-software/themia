@@ -34,16 +34,33 @@ public sealed class StreamWordsTests
     public void S21346_live_is_said_of_an_open_stream_alone()
     {
         Assert.Equal(["Live"], Say(StreamState.Live, TimeSpan.FromSeconds(3)));
-        Assert.Equal(["40 s ago"], Say(StreamState.Live, TimeSpan.FromSeconds(40), every: 60));
+        Assert.Equal(["40 s ago", "40s"], Say(StreamState.Live, TimeSpan.FromSeconds(40), every: 60));
     }
 
     [Fact]
     public void S21346_a_dropped_stream_says_how_long_the_longest_first()
     {
         var words = Say(StreamState.Dropped, TimeSpan.FromSeconds(250));
-        Assert.Equal(["No picture for 4m", "4 min. ago", "4m"], words);
+        Assert.Equal(["No picture for 4m", "No picture", "4m"], words);
         Assert.Equal(["Reconnecting"], Say(StreamState.Dropped, null));
         Assert.Contains(Formatting.Duration(Locale.De, TimeSpan.FromSeconds(250), 1), StreamWords.Of(Locale.De, StreamState.Dropped, TimeSpan.FromSeconds(250), Now, 0));
+    }
+
+    /// <summary>No state's shortest words need more than the room the name's place is held for.</summary>
+    [Fact]
+    public void S21345_every_state_over_a_picture_has_words_as_short_as_the_least()
+    {
+        foreach (var locale in new[] { Locale.En, Locale.De })
+        {
+            var least = StreamWords.Least(locale).Max(w => w.Length);
+            foreach (var state in Enum.GetValues<StreamState>())
+            {
+                foreach (var minutes in new[] { 0.5, 4, 59, 75, 3000 })
+                {
+                    Assert.True(StreamWords.Of(locale, state, TimeSpan.FromMinutes(minutes), Now, 60)[^1].Length <= least, $"{locale} {state} {minutes}");
+                }
+            }
+        }
     }
 
     [Fact]

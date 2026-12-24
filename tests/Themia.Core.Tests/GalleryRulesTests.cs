@@ -1,3 +1,4 @@
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Xunit;
@@ -103,4 +104,12 @@ public sealed class GalleryRulesTests
     [InlineData(GalleryStatus.Loading, GallerySource.Bing, "today's photo")]
     public void S761_each_source_names_its_own_empty_state(GalleryStatus status, GallerySource source, string expected)
         => Assert.Contains(expected, GalleryFormatting.StatusMessage(status, FolderPathProblem.None, source), StringComparison.Ordinal);
+
+    /// <summary>A folder that is gone is said as the folder's own widget says it: named, and "Missing" where that has no room.</summary>
+    [Fact]
+    public void S779_a_folder_that_is_gone_is_named()
+    {
+        Assert.Equal("The folder Archive was not found", GalleryFormatting.StatusMessage(Locale.En, GalleryStatus.NotFound, FolderPathProblem.None, GallerySource.Folder, @"D:\Pictures\Archive"));
+        Assert.Equal(["Missing"], GalleryFormatting.Shorter(Locale.En, GalleryStatus.NotFound));
+    }
 }

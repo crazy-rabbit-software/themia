@@ -40,6 +40,7 @@ internal sealed partial class GalleryView : IWidgetPreviewState
             _watch?.Dispose();
             _watch = null;
             _config = new GalleryConfig { Source = GallerySource.Folder, Path = PreviewFolder };
+            _resolved = FolderPath.Validate(PreviewFolder);
             _scan = GalleryScan.Of(state switch { "empty" => GalleryStatus.NoImages, "missing" => GalleryStatus.NotFound, _ => GalleryStatus.Failed });
             _pictures = [];
             Lay();

@@ -24,7 +24,6 @@
   "widgetsB.gallery.status.loadingPhoto": "Ładowanie dzisiejszego zdjęcia…",
   "widgetsB.gallery.status.loading": "Ładowanie obrazów…",
   "widgetsB.gallery.status.pictureGone": "Tego obrazu już nie ma.",
-  "widgetsB.gallery.status.folderGone": "Tego folderu już nie ma",
   "widgetsB.gallery.status.notAPicture": "Ten plik nie jest obrazem, który ta aplikacja może pokazać.",
   "widgetsB.gallery.status.offline": "Offline. Dzisiejsze zdjęcie załaduje się po powrocie sieci.",
   "widgetsB.gallery.status.unavailable": "Nie można załadować dzisiejszego zdjęcia.",

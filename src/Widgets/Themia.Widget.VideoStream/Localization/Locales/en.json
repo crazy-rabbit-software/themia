@@ -1,6 +1,7 @@
 {
   "$englishOnly": [
     "videoStream.noPicture",
+    "videoStream.noPictureShort",
     "videoStream.noStream",
     "videoStream.pausedAt",
     "videoStream.reconnecting",
@@ -10,6 +11,7 @@
   "videoStream.connecting": "Connecting",
   "videoStream.fitStretch": "Stretch",
   "videoStream.noPicture": "No picture for {time}",
+  "videoStream.noPictureShort": "No picture",
   "videoStream.noStream": "No stream",
   "videoStream.pause": "Pause stream",
   "videoStream.paused": "Paused",

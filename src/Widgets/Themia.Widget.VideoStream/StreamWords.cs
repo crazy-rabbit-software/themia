@@ -47,6 +47,7 @@ public enum StreamButton
     Pause,
     Play,
     Refresh,
+    Rotate,
 }
 
 /// <summary>[S-21346] The stream's state, its mark, its button and its words. Pure.</summary>
@@ -89,7 +90,9 @@ public static class StreamWords
         switch (state)
         {
             case StreamState.Live:
-                return [every > VideoStreamRules.LiveRefreshSeconds && age is { } since ? Age(locale, since) : VideoStreamStr.WidgetsC_VideoStream_Status_Live.Text(locale)];
+                return every > VideoStreamRules.LiveRefreshSeconds && age is { } since
+                    ? [Age(locale, since), Formatting.Duration(locale, since, 1)]
+                    : [VideoStreamStr.WidgetsC_VideoStream_Status_Live.Text(locale)];
             case StreamState.Paused:
                 var paused = VideoStreamStr.VideoStream_Paused.Text(locale);
 
@@ -102,17 +105,33 @@ public static class StreamWords
                 return
                 [
                     VideoStreamStr.VideoStream_NoPicture.Format(locale, ("time", lasted)),
-                    Age(locale, gone),
+                    VideoStreamStr.VideoStream_NoPictureShort.Text(locale),
                     lasted,
                 ];
             case StreamState.Dropped:
                 return [VideoStreamStr.VideoStream_Reconnecting.Text(locale)];
             case StreamState.Connecting:
-                return [VideoStreamStr.VideoStream_Connecting.Text(locale)];
+                return [VideoStreamStr.VideoStream_Connecting.Text(locale), .. Kept(locale, age)];
             default:
-                return [VideoStreamStr.VideoStream_Refused.Text(locale), Strings.Get(locale, Str.Message_Refused)];
+                return [VideoStreamStr.VideoStream_Refused.Text(locale), Strings.Get(locale, Str.Message_Refused), .. Kept(locale, age)];
         }
     }
+
+    /// <summary>The age of the picture that stayed, the shortest thing to say beside the state's mark; none without one.</summary>
+    private static IReadOnlyList<string> Kept(Locale locale, TimeSpan? age) => age is { } old ? [Formatting.Duration(locale, old, 1)] : [];
+
+    /// <summary>[S-21345] The shortest words of every state a picture can stand in: beside room for the widest of them the name stands in all.</summary>
+    public static IReadOnlyList<string> Least(Locale locale) =>
+    [
+        VideoStreamStr.WidgetsC_VideoStream_Status_Live.Text(locale),
+        VideoStreamStr.VideoStream_Paused.Text(locale),
+        Formatting.Duration(locale, TimeSpan.FromMinutes(59), 1),
+        Formatting.Duration(locale, TimeSpan.FromSeconds(59), 1),
+    ];
+
+    /// <summary>[S-21345] The buttons over the picture, the context menu's: Pause or Resume, Rotate, Refresh.</summary>
+    public static IReadOnlyList<StreamButton> Over(StreamState state)
+        => [state == StreamState.Paused ? StreamButton.Play : StreamButton.Pause, StreamButton.Rotate, StreamButton.Refresh];
 
     /// <summary>[S-21346] The longest of <see cref="Of"/> with an age of two figures in it: the room the state is held, so what stands beside it stays as an age grows.</summary>
     public static string Held(Locale locale, StreamState state, TimeSpan? age, DateTime now, int every)

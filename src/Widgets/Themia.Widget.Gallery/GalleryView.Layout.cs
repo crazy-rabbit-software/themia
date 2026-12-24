@@ -72,7 +72,7 @@ internal sealed partial class GalleryView
 
         if (_scan.Status != GalleryStatus.Ok || _pictures.Count == 0)
         {
-            ShowMessage(_scan.Status, GalleryFormatting.StatusMessage(_scan.Status, _resolved.Problem, _config.Source));
+            ShowMessage(_scan.Status, GalleryFormatting.StatusMessage(_scan.Status, _resolved.Problem, _config.Source, _resolved.Path));
             return;
         }
 

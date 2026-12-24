@@ -24,7 +24,6 @@
   "widgetsB.gallery.status.loadingPhoto": "Chargement de la photo du jour…",
   "widgetsB.gallery.status.loading": "Chargement des images…",
   "widgetsB.gallery.status.pictureGone": "Cette image n’existe plus.",
-  "widgetsB.gallery.status.folderGone": "Ce dossier n’existe plus",
   "widgetsB.gallery.status.notAPicture": "Ce fichier n’est pas une image que cette application peut afficher.",
   "widgetsB.gallery.status.offline": "Hors ligne. La photo du jour se chargera au retour du réseau.",
   "widgetsB.gallery.status.unavailable": "Impossible de charger la photo du jour.",

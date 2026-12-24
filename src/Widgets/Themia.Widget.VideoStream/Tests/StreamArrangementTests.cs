@@ -21,8 +21,19 @@ public sealed class StreamArrangementTests
     /// <summary>About the width of a text as the card measures it.</summary>
     private static double Wide(string text, TypeStep step) => Math.Ceiling(text.Length * step.FontSize * 0.5);
 
+    private sealed record Drawn(bool Bar, bool Button, bool BarSays, StreamFace Face, IReadOnlyList<string> Words, StreamButton Asked)
+    {
+        /// <summary>Which of the state's words stand, in the bar or on the plate; -1: none.</summary>
+        public int Rung => BarSays ? 0 : Face.Said;
+
+        /// <summary>Resume or Retry in sight, in the bar or at the plate's end.</summary>
+        public bool InSight => Button || Face.Button.Width > 0;
+
+        public IReadOnlyList<StreamButton> Over(StreamState state) => StreamArrangement.Over(Face, StreamWords.Over(state), Asked, Button);
+    }
+
     /// <summary>A card with a picture as the view draws it: what its bar says, and its panel's face.</summary>
-    private static (bool Bar, bool Button, bool BarSays, StreamFace Face, IReadOnlyList<string> Words) Card(double width, double height, StreamState state, double minutes, string name, bool hidden = false)
+    private static Drawn Card(double width, double height, StreamState state, double minutes, string name, bool hidden = false)
     {
         var age = TimeSpan.FromMinutes(minutes);
         var words = StreamWords.Of(Locale.En, state, age, Now, 0);
@@ -31,14 +42,19 @@ public sealed class StreamArrangementTests
         var bar = !hidden && width >= StreamArrangement.BarWide && height >= StreamArrangement.BarFrom;
         var title = Wide(name, FamilyType.BodyStrong);
         var says = bar && StreamArrangement.BarSays(width, title, mark, held);
+        var asked = StreamWords.Button(state, addressValid: true);
+        var button = bar && asked != StreamButton.None && StreamArrangement.BarHasButton(width, title);
         var face = StreamArrangement.For(width, height - (bar ? HeadLayout.NaturalBand : 0), new StreamSay(
+            bar || hidden ? 0 : title,
             bar || hidden ? 0 : Wide(name, FamilyType.Caption),
             mark,
+            StreamWords.Least(Locale.En).Max(w => Wide(w, FamilyType.Caption)),
             held,
             says ? [] : [.. words.Select(w => Wide(w, FamilyType.Caption))],
-            bar || hidden ? 0 : title,
-            bar));
-        return (bar, bar && StreamArrangement.BarHasButton(width, title), says, face, words);
+            bar,
+            !button,
+            asked is StreamButton.Play or StreamButton.Refresh && !button));
+        return new Drawn(bar, button, says, face, words, asked);
     }
 
     [Fact]
@@ -72,7 +88,7 @@ public sealed class StreamArrangementTests
                     BoxWalk.Contain($"{state}, {name}, {minutes} min, hidden {hidden}", (width, height) =>
                     {
                         var card = Card(width, height, state, minutes, name, hidden);
-                        var said = card.BarSays ? 0 : card.Face.Said;
+                        var said = card.Rung;
                         List<string> facts = [];
                         if (said >= 0 || card.Face.Glyph.Width > 0)
                         {
@@ -90,8 +106,12 @@ public sealed class StreamArrangementTests
                             facts.Add("the name");
                         }
 
-                        // A line's Retry or Resume is the picture's own from the height it has one.
-                        if (card.Button)
+                        if (card.Bar || card.Face.Large)
+                        {
+                            facts.Add("the name at 14");
+                        }
+
+                        if (state != StreamState.Live && card.InSight)
                         {
                             facts.Add("the button");
                         }
@@ -101,6 +121,86 @@ public sealed class StreamArrangementTests
                 }
             }
         }
+    }
+
+    /// <summary>The box alone says whether the name stands and at which type: every state shows it as the live one does.</summary>
+    [Fact]
+    public void S21345_no_state_takes_the_name_away_and_longer_words_wait_for_it()
+    {
+        foreach (var name in new[] { Name, "Front door", "Garden and back entrance camera" })
+        {
+            for (var width = 20; width <= 800; width += 2)
+            {
+                foreach (var height in new[] { 20, 24, 50, 60, 90, 99 })
+                {
+                    var live = Card(width, height, StreamState.Live, 0, name).Face;
+                    foreach (var state in Enum.GetValues<StreamState>())
+                    {
+                        foreach (var minutes in new[] { 0.5, 4, 59, 75 })
+                        {
+                            var face = Card(width, height, state, minutes, name).Face;
+                            Assert.True((face.Named, face.Large) == (live.Named, live.Large), $"{state} {minutes} min {name} {width}x{height}: {face}");
+                            Assert.False(state is StreamState.Paused or StreamState.Dropped && face.Said == 0 && !face.Named, $"{state} {width}x{height}: the longest words without the name");
+                        }
+                    }
+                }
+            }
+        }
+
+        // The name and what can be done about the state stand together.
+        foreach (var state in new[] { StreamState.Paused, StreamState.Dropped })
+        {
+            Assert.True(Card(230, 90, state, 4, Name) is { Face.Named: true, InSight: true });
+        }
+    }
+
+    /// <summary>Resume and Retry never go behind the pointer again once a box has them in sight.</summary>
+    [Fact]
+    public void S21345_the_states_button_stays_in_sight_from_the_line_to_the_bar()
+    {
+        foreach (var state in new[] { StreamState.Paused, StreamState.Dropped, StreamState.Refused })
+        {
+            foreach (var hidden in new[] { false, true })
+            {
+                for (var width = 130; width <= 800; width += 10)
+                {
+                    for (var height = 24; height <= 300; height += 4)
+                    {
+                        var card = Card(width, height, state, 4, Name, hidden);
+                        Assert.True(card.InSight, $"{state} {width}x{height} hidden {hidden}");
+                        Assert.False(card.Button && card.Face.Button.Width > 0, $"{state} {width}x{height}: twice");
+                    }
+                }
+            }
+        }
+
+        Assert.False(Card(300, 90, StreamState.Live, 0, Name).InSight);
+    }
+
+    /// <summary>One path: a button in the title bar or on the plate is not over the picture as well, and none there stands on the plate's own.</summary>
+    [Fact]
+    public void S21345_the_buttons_under_the_pointer_are_never_one_that_is_in_sight()
+    {
+        foreach (var state in Enum.GetValues<StreamState>())
+        {
+            foreach (var hidden in new[] { false, true })
+            {
+                for (var width = 30; width <= 800; width += 10)
+                {
+                    foreach (var height in new[] { 60, 90, 100, 130, 200, 400 })
+                    {
+                        var card = Card(width, height, state, 4, Name, hidden);
+                        var over = card.Over(state);
+                        Assert.False(card.InSight && over.Contains(card.Asked), $"{state} {width}x{height}: {card.Asked} twice");
+                        Assert.False(card.Face.Button.Width > 0 && over.Count > 0 && StreamArrangement.Meets(card.Face, over.Count), $"{state} {width}x{height}: on the plate's button");
+                    }
+                }
+            }
+        }
+
+        Assert.Equal([StreamButton.Rotate, StreamButton.Refresh], Card(300, 200, StreamState.Live, 0, Name).Over(StreamState.Live));
+        Assert.Equal([StreamButton.Pause, StreamButton.Rotate], Card(300, 200, StreamState.Dropped, 4, Name).Over(StreamState.Dropped));
+        Assert.Equal([StreamButton.Pause, StreamButton.Rotate, StreamButton.Refresh], Card(300, 60, StreamState.Live, 0, Name).Over(StreamState.Live));
     }
 
     [Fact]
@@ -136,7 +236,7 @@ public sealed class StreamArrangementTests
         for (var width = 20; width <= 800; width++)
         {
             var face = Card(width, 40, StreamState.Dropped, 4, Name).Face;
-            Assert.True(face.Button.Width <= 0 || (face.Named && face.Plate.X + face.Plate.Width <= face.Button.X), $"{width}");
+            Assert.True(face.Button.Width <= 0 || (face.Said >= 0 && face.Plate.X + face.Plate.Width <= face.Button.X), $"{width}");
         }
     }
 

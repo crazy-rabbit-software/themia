@@ -28,15 +28,18 @@ releases everything.
 - **[S-21345]** **The picture fills the card under the title bar every list has** (`StreamArrangement`, `HeadFrame`, root [S-20290]): a
   new card is 300 × 200, its picture 16:9 under the bar and edge to edge; any size after that. From 100 wide and high the bar stands. The
   picture has all of the rest, cropped to fill it (or whole or stretched, by Fit), and nothing beside it: a larger card never has a smaller
-  picture, but for the bar's own height where it arrives. What the bar does not say stands on a plate at the picture's foot, 8 from its left corner: the state's mark and the
-  longest of its words that fit the width, and in a card too low for a bar the name before them where all of it fits. **Under 60 high the card is a line**, without a picture: the
-  name and the state after it, the state alone where both do not fit, and from 24 high Retry or Resume at its end where that leaves them whole; from 60 high the picture has them under the pointer. Too narrow for
-  any word, the mark alone in the middle; a live picture has none. With the bar hidden the plate says the state alone. The plate gives way
-  while the buttons stand on it. Under the pointer Pause, Rotate and Refresh (root [S-21341]). A picture under the bar
+  picture, but for the bar's own height where it arrives. What the bar does not say stands on a plate at the picture's foot, 8 from its left corner; **under 60 high the card is a line**
+  of the same words, without a picture. What stands there comes from the width alone, each with its room in every state, in this order: the state's
+  mark and its shortest words, **Retry or Resume in sight** at the end (from 24 high; not where the bar has it), in a card without a bar the name at 12 strong,
+  the name at 14 strong, the state's longer words. So no state takes the name away, and the longest words wait until the name stands with them;
+  with the bar hidden, or a bar over the plate, there is no name to wait for. Too narrow for
+  any word, the mark alone in the middle; a live picture has none. Under the pointer Pause, Rotate and Refresh (root [S-21341]), without the one
+  the bar or the plate has already; the plate gives way while they stand on it, but one with a button of its own keeps its place and they
+  stay away. A picture under the bar
   parts itself from it; a message under it has the bar's hairline. Tests `StreamArrangementTests.S21345_`.
 - **[S-21346]** **Every card says what the stream is doing** (`StreamWords`), in the longest words that fit:
   "Live" with the accent's dot, or with a refresh interval the picture's age; "Paused at 10:38", "Paused" with the pause; "No picture for
-  4m", "4 min. ago", "4m" with the caution's glyph. The bar says it only where the mark, the longest words (an age held at two figures) and the button all
+  4m", "No picture", "4m" with the caution's glyph; "Connecting" and a refusal over a picture that stayed end in its age. The bar says it only where the mark, the longest words (an age held at two figures) and the button all
   leave the name whole, else the plate does; so the name's type follows the card and never the state. The bar's button is Pause, Play while paused,
   Refresh over a last picture, from 200 wide beside the whole name. Rolled up the bar has the mark at every width, in one room for every state, and the words where they fit. **The stream's
   address is never drawn**: a stream without a name is "Video stream", and a reason that holds anything like an address gives way to a
@@ -74,7 +77,7 @@ releases everything.
 - **[S-1313]** **A picture's age is said again only while it can change** (`StreamWords.Tick`): each second in its first minute, then
   four times a minute, through the shared ticker; never for a stream held open (it is "Live"), never on a still or a card
   that is not seen. An open stream's frames draw no words. Test `StreamWordsTests.S1313_`.
-- **[S-1314]** Debug renders draw stills only, never a camera: `--state sample|hover|paused|dropped|connecting|unavailable|refused`
+- **[S-1314]** Debug renders draw stills only, never a camera: `--state sample|hover|paused|dropped|connecting|unavailable|refused|named|namedrefused`
   (a made-up picture, no address reached).
 
 Needs a live pass: a real MJPEG camera, a snapshot endpoint on an interval, an MP4 and an HLS stream
