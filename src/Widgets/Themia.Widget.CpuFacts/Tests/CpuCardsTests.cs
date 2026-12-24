@@ -110,7 +110,7 @@ public sealed class CpuCardsTests
             string Figure(string key) => CpuCards.Of(key, Read(Figures)).Figures[0].Text;
             Assert.Equal(CpuDetailRules.Celsius(locale, 62), Figure("temperature"));
             Assert.Equal(CpuDetailRules.Gigahertz(locale, 4870), Figure("speed"));
-            Assert.Equal(CpuRules.Uptime(locale, Figures.Uptime!.Value), Figure("uptime"));
+            Assert.Equal(Formatting.Duration(locale, Figures.Uptime!.Value, 2), Figure("uptime"));
             Assert.Equal(LocaleFormat.Integer(locale, 148_320), Figure("handles"));
             var temperature = CpuCards.Of("temperature", Read(Figures));
             Assert.Contains(temperature.Rows, r => r.Row.Values.Any(v => v.Text == Formatting.Percent(locale, 0.34)));
