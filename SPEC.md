@@ -17910,11 +17910,12 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   alike): the type's glyph a mark of 16 at every size, the name, the battery the figure and the bar, Critical while low, and one word of
   its state ("Low", else what the kind has to say). Not connected: the name secondary, the glyph tertiary, "Not connected" in Caption in
   the figure's place, no figure and no bar; with the percentage left out it stands on the line of facts (in Compact behind the name, [S-22121]).
+  An icon's cell says the words whole or the type in their place, never their start.
   Connected without a battery: "Connected" in the figure's place, no bar. An unknown type and a type that repeats the name are not said.
 - **[S-22121]** Its lines: Compact name, state else type | battery; Dense name | battery, then "Pen · Low" | the bar; Regular name | battery,
   the bar, then type | state in its longer wording. Compact says its fact from 380 wide, whatever the name's length, and splits into columns only where
   each has that ([S-21600]). Under 240 wide the battery stands
-  at the right of the last line ([S-21596]) with the facts together at its left: Dense the state, else the type, Regular "Pen · Low". The narrowest list says
+  at the right of the last line ([S-21596]) with the facts together at its left: Dense the state, else the type, Regular "Pen · Low". "Not connected" stands on that line at the left ("Phone · Not connected", too narrow for both without the type). The narrowest list says
   what the small forms do. A larger card never says less of a device.
 - **[S-22122]** Its order (`BatteryItems.Order`): connected ones by their battery, the emptiest first, then those that tell none, last
   those not connected.

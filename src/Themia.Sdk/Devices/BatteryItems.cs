@@ -70,12 +70,15 @@ public static class BatteryItems
         var percent = away ? null : facts.Percent;
         var table = style == ItemStyle.Table;
         var connected = percent is null && !away ? facts.Connected : string.Empty;
-        var end = away ? ItemEnd.Text(facts.Away)
+
+        // An icon's cell is too narrow for the words in most sizes: they are a fact there, whole or not at all.
+        var cell = style is ItemStyle.Grid or ItemStyle.RowList;
+        var end = away ? cell ? null : ItemEnd.Text(facts.Away)
             : percent is { } read ? ItemEnd.Percent(locale, read / 100.0)
             : connected.Length > 0 && !table ? ItemEnd.Text(connected) : null;
 
         // With the figure left out, why there is none still stands: on the line of facts.
-        var why = away && hidden.Contains(ItemPart.End) ? facts.Away : string.Empty;
+        var why = away && (cell || hidden.Contains(ItemPart.End)) ? facts.Away : string.Empty;
         var details = !hidden.Contains(ItemPart.Subtitle);
         var (type, state) = details ? (facts.Type, away ? string.Empty : facts.State) : (string.Empty, string.Empty);
         var own = string.Equals(type, facts.Name, StringComparison.CurrentCultureIgnoreCase) ? string.Empty : type;
@@ -89,8 +92,8 @@ public static class BatteryItems
             Tooltip: facts.Tooltip,
             Muted: away)
         {
-            Lines = Lines(own, state, details && facts.StateLong.Length > 0 && !away ? facts.StateLong : state, why, ItemDensities.Of(style), percent is not null && !hidden.Contains(ItemPart.Bar)),
-            Facts = [.. new[] { why, state, own }.Select(t => ItemFact.Of(t)).OfType<ItemFact>()],
+            Lines = Lines(own, away ? facts.Away : string.Empty, state, details && facts.StateLong.Length > 0 && !away ? facts.StateLong : state, why, ItemDensities.Of(style), percent is not null && !hidden.Contains(ItemPart.Bar)),
+            Facts = [.. new[] { ItemFact.Of(why) is { } reason ? reason with { Uncut = true } : null, ItemFact.Of(state), ItemFact.Of(own) }.OfType<ItemFact>()],
             Cells = table ? [new(state.Length > 0 ? state : details ? facts.Connected : string.Empty), new(type)] : [],
         };
     }
@@ -99,12 +102,20 @@ public static class BatteryItems
     /// [S-22121] What stands on the lines of a List's item: one fact in Compact, all of them on line 2 in Dense, the state at the right under a Regular's
     /// bar. Under <see cref="ItemRows.Narrow"/> the battery takes the last line's right, so the facts stand together at its left.
     /// </summary>
-    private static ItemLines Lines(string type, string state, string stateLong, string why, ItemDensity density, bool bar)
+    private static ItemLines Lines(string type, string away, string state, string stateLong, string why, ItemDensity density, bool bar)
     {
         var lines = new ItemLines { Lead = ItemLeadKind.Mark };
         if (density == ItemDensity.Compact)
         {
             return lines with { Also = ItemFact.Of(why) ?? ItemFact.Of(state) ?? ItemFact.Of(type), AlsoFrom = FactFrom };
+        }
+
+        if (away.Length > 0)
+        {
+            // Narrow, the words have no room at the right: they stand on the line, and the type goes before them.
+            IReadOnlyList<ItemFact> said = [.. new[] { ItemFact.Join(type, away), type.Length > 0 ? ItemFact.Of(away) : null }.OfType<ItemFact>()];
+            var own = why.Length == 0 && type.Length == 0 ? null : new ItemLine(ItemFact.Of(type), ItemFact.Of(why));
+            return lines with { Second = own, Slim = lines with { Second = new ItemLine(said), SaysEnd = true } };
         }
 
         // Too narrow for both, the state stands and the type goes.
