@@ -552,6 +552,17 @@ public sealed class WeatherFactCardsTests
     }
 
     [Fact]
+    public void S22373_a_week_s_days_stand_together_or_not_at_all()
+    {
+        foreach (var fact in new[] { WeatherFactKind.CloudCover, WeatherFactKind.Precipitation })
+        {
+            var rows = Full(fact).Rows.Where(r => r.HeldNames.Count > 0).ToList();
+            Assert.Single(rows.Select(r => r.Held).Distinct());
+            Assert.All(rows, r => Assert.True(HeroFit.Ems(r.Held!) >= HeroFit.Ems(r.Row.Values[^1].Text) - 1e-9, $"{fact}: {r.Row.Values[^1].Text} is wider than {r.Held}"));
+        }
+    }
+
+    [Fact]
     public void S22373_a_day_ahead_s_time_has_the_room_of_the_clock_s_widest()
     {
         CurrentWeather Sets(TimeOnly at) => Reading with { Days = [.. Reading.Days.Select(d => d with { Sunset = at })] };

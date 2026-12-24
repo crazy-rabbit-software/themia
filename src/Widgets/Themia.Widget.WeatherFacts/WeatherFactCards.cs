@@ -326,7 +326,7 @@ public static class WeatherFactCards
         {
             Tags = [word],
             Dot = Bare(figure),
-            Rows = DaysAfter(sky, sky.Day, DayRain),
+            Rows = [.. DaysAfter(sky, sky.Day, DayRain).Select(r => r with { Held = WeatherFactHeld.Rain(locale) })],
         };
         var fallen = amount.Length > 0 && chance.Length > 0 ? new FactWords(amount) : null;
         if (sky.Day > 0)
@@ -470,6 +470,7 @@ public static class WeatherFactCards
                     })
                 {
                     Keeps = true,
+                    Held = WeatherFactHeld.Sky(sky.Locale),
                     HeldNames = DayRoom(sky, d.Day),
                     Lead = new FactGlyphLead(WeatherGlyph.Of(WeatherReport.Look(d.Code))),
                 }),
