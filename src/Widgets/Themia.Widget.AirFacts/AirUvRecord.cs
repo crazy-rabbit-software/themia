@@ -87,6 +87,7 @@ public sealed record AirUvRecord(CurrentWeather Reading, WeatherHours? Hours, Da
             Rows = rows,
             Graph = Course(clocked, now, new FactLimit(Cream, words[(int)UvLevel.Moderate], Warns: true)),
             Awaits = Hours is null ? FactAwaits.Graph : FactAwaits.None,
+            Ages = true,
             Stale = Stale,
         };
     }
