@@ -31,6 +31,12 @@ public sealed class HeldTimeTests
     }
 
     [Fact]
+    public void S22444_no_full_hour_of_a_sentence_is_wider()
+        => Assert.All(Enum.GetValues<Locale>(), locale => Assert.All(
+            Enumerable.Range(0, 24),
+            h => Assert.True(Wide(LocaleFormat.HourSaid(locale, h)) <= HeroFit.Ems(HeldTime.HourSaid(locale)), $"{locale}: {LocaleFormat.HourSaid(locale, h)}")));
+
+    [Fact]
     public void S22444_no_weekday_month_or_date_of_a_year_is_wider()
     {
         foreach (var locale in Enum.GetValues<Locale>())

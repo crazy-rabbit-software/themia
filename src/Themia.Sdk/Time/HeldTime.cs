@@ -18,6 +18,12 @@ public static class HeldTime
     public static string Clock(Locale locale, HourCycle cycle = HourCycle.Locale, bool seconds = false)
         => Widest(Clocks.Select(t => LocaleFormat.Time(locale, seconds ? t.Add(TimeSpan.FromSeconds(48)) : t, cycle, seconds)));
 
+    /// <summary>The full hour, 0 to 23, that is said widest in a sentence (<see cref="LocaleFormat.HourSaid(Locale, int)"/>).</summary>
+    public static int HourSaidOf(Locale locale) => Enumerable.Range(0, 24).MaxBy(h => HeroFit.Ems(LocaleFormat.HourSaid(locale, h)));
+
+    /// <summary>The widest full hour as a sentence says it, on the clock in use: "10 AM", "10:00".</summary>
+    public static string HourSaid(Locale locale) => LocaleFormat.HourSaid(locale, HourSaidOf(locale));
+
     /// <summary>The weekday with the widest name: "Wednesday", "Wed".</summary>
     public static DayOfWeek WeekdayOf(Locale locale, NameWidth width = NameWidth.Wide)
         => Enum.GetValues<DayOfWeek>().MaxBy(d => HeroFit.Ems(LocaleFormat.WeekdayName(locale, d, width)));
