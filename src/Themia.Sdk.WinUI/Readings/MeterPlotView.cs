@@ -10,13 +10,14 @@ using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace Themia.Sdk.WinUI.Readings;
 
-/// <summary>[S-20951] A meter's graph drawn: the wash up to the peaks, the line of the means over it, the peak's mark where a legend names it; the way ahead dashed from now's dot ([S-20966]). Always the accent, of two directions the second in its second shade.</summary>
+/// <summary>[S-20951] A meter's graph drawn: the wash up to the peaks, the line of the means over it, the peak's mark where a legend names it; the way ahead dashed from now's dot ([S-20966]). Always the accent, of two directions the second in its second shade; the stretches without an answer Critical along the foot ([S-21387]).</summary>
 public sealed partial class MeterPlotView : Panel
 {
     private readonly Path _wash = new() { Fill = Family.Brush(ColourRole.Accent), Opacity = FamilyShape.Wash };
     private readonly Path _line = new() { Stroke = Family.Brush(ColourRole.Accent), StrokeThickness = FamilyShape.Stroke, StrokeLineJoin = PenLineJoin.Round };
     private readonly Ellipse _mark = new() { Fill = Family.Brush(ColourRole.Accent), Stretch = Stretch.Fill };
     private readonly Line _ahead = new() { Stroke = Family.Brush(ColourRole.Accent), StrokeThickness = FamilyShape.Stroke, Opacity = MeterPlots.AheadShade, StrokeDashArray = [MeterPlots.Dash / FamilyShape.Stroke, MeterPlots.Dash / FamilyShape.Stroke] };
+    private readonly Path _missed = new() { Fill = Family.Brush(ColourRole.Critical) };
     private MeterPlot? _plot;
     private bool _marked;
     private Size _drawn;
@@ -29,6 +30,7 @@ public sealed partial class MeterPlotView : Panel
         Children.Add(_line);
         Children.Add(_ahead);
         Children.Add(_mark);
+        Children.Add(_missed);
     }
 
     /// <param name="second">Whether it is the second of two directions.</param>
@@ -63,6 +65,7 @@ public sealed partial class MeterPlotView : Panel
             var curve = MeterPlots.Curve(plot, finalSize.Width, finalSize.Height);
             _wash.Data = Geometry(curve.Wash, finalSize.Height);
             _line.Data = Geometry(curve.Line, null);
+            _missed.Data = Foot(curve.Missed, finalSize.Height);
             if (curve.Ahead is { } ahead)
             {
                 (_ahead.X1, _ahead.Y1, _ahead.X2, _ahead.Y2) = (ahead.Now.X, ahead.Now.Y, ahead.End.X, ahead.End.Y);
@@ -79,6 +82,7 @@ public sealed partial class MeterPlotView : Panel
         _wash.Arrange(all);
         _line.Arrange(all);
         _ahead.Arrange(all);
+        _missed.Arrange(all);
         _mark.Arrange(_dot);
         return finalSize;
     }
@@ -86,6 +90,18 @@ public sealed partial class MeterPlotView : Panel
     private Rect _dot;
 
     private static Rect Round(ChartPoint at, double radius) => new(at.X - radius, at.Y - radius, 2 * radius, 2 * radius);
+
+    /// <summary>[S-21387] The stretches along the foot, as thick as the line.</summary>
+    private static GeometryGroup Foot(IReadOnlyList<(double From, double To)> stretches, double height)
+    {
+        var group = new GeometryGroup();
+        foreach (var (from, to) in stretches)
+        {
+            group.Children.Add(new RectangleGeometry { Rect = new Rect(from, height - FamilyShape.Stroke, to - from, FamilyShape.Stroke) });
+        }
+
+        return group;
+    }
 
     /// <summary>The stretches as lines, or closed down to <paramref name="foot"/> as a filled area.</summary>
     private static PathGeometry Geometry(IReadOnlyList<IReadOnlyList<ChartPoint>> stretches, double? foot)

@@ -1,3 +1,4 @@
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 
 namespace Themia.Sdk.Readings;
@@ -44,6 +45,32 @@ public sealed record MeterSpan(int Seconds, IReadOnlyList<double> Means, IReadOn
     public TimeSpan Filled { get; init; }
 
     public bool HasReadings => PeakPart >= 0;
+
+    /// <summary>How many readings of the series one part holds.</summary>
+    public int PartReadings { get; init; } = 1;
+
+    /// <summary>
+    /// [S-21387] Which parts were asked in vain: one flag a part, set where a probe went unanswered and none was answered. A part nobody
+    /// asked in (the PC slept) is a gap, not a miss.
+    /// </summary>
+    /// <param name="points">The newest points of the series, oldest first.</param>
+    /// <param name="added">How many points the series ever had, the newest one counted.</param>
+    public IReadOnlyList<bool> Missed(IReadOnlyList<SeriesPoint> points, long added)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        var (missed, answered) = (new bool[Means.Count], new bool[Means.Count]);
+        for (var i = 0; i < points.Count; i++)
+        {
+            var part = ((added - points.Count + i) / PartReadings) - Last + Means.Count - 1;
+            if (part >= 0 && part < Means.Count)
+            {
+                missed[part] |= points[i].Missed;
+                answered[part] |= points[i].Answer is { } value && double.IsFinite(value);
+            }
+        }
+
+        return [.. missed.Zip(answered, static (m, a) => m && !a)];
+    }
 }
 
 /// <summary>
@@ -171,11 +198,12 @@ public sealed class MeterSpanTrack
 
         if (top is null)
         {
-            return new MeterSpan(_seconds, means, peaks, last);
+            return new MeterSpan(_seconds, means, peaks, last) { PartReadings = _size };
         }
 
         return new MeterSpan(_seconds, means, peaks, last)
         {
+            PartReadings = _size,
             Average = sum / count,
             Highest = top.Top,
             Lowest = low,

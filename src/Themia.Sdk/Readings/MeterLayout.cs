@@ -358,12 +358,14 @@ public static partial class MeterLayout
             var side = NarrowSide;
             var width = _w - (2 * side);
             var name = Names.Count == 0 ? string.Empty : First(Names, width, MeterStep.Caption) ?? Shortest;
-            var one = Held([f.Figure], MeterStep.Title, MeterStep.Caption) <= width;
+            var state = f.State is { } word && Wide(word, MeterStep.Caption) <= width ? word : null;
+            var one = state is null && Held([f.Figure], MeterStep.Title, MeterStep.Caption) <= width;
             var tall = _h >= G(110);
             var top = name.Length > 0 ? Head + Small : Side;
-            var own = f.Bare ? _h >= top + MeterSteps.Line(MeterStep.Title) + Small ? First(f.Contexts, width) : string.Empty : tall ? First(SmallWords(), width) : string.Empty;
+            var own = state is not null ? string.Empty : f.Bare ? _h >= top + MeterSteps.Line(MeterStep.Title) + Small ? First(f.Contexts, width) : string.Empty : tall ? First(SmallWords(), width) : string.Empty;
             var whole = one || Held([f.Figure], MeterStep.BodyStrong, MeterStep.Caption) <= width;
-            var two = !whole && f.Figure.Unit.Length > 0 && _h >= top + (2 * Small) + 4;
+            var under = state ?? (whole ? string.Empty : f.Figure.Unit.Trim());
+            var two = under.Length > 0 && _h >= top + (2 * Small) + 4;
             if (!whole && !two && Held([f.Figure], MeterStep.CaptionStrong) <= _w - 3)
             {
                 // Its unit whole over a larger figure without it.
@@ -392,7 +394,7 @@ public static partial class MeterLayout
 
             if (two)
             {
-                Text(f.Figure.Unit.Trim(), MeterStep.Caption, ColourRole.TextSecondary, side, y + 2 + MeterSteps.Line(MeterStep.BodyStrong));
+                Text(under, MeterStep.Caption, ColourRole.TextSecondary, side, y + 2 + MeterSteps.Line(MeterStep.BodyStrong));
                 foot += Side + 2;
             }
 

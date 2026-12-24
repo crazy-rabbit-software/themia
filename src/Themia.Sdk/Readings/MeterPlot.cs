@@ -12,6 +12,9 @@ public sealed record MeterPlot(MeterSpan Span, double? Top = null)
 
     /// <summary>What is still to come (a battery's way to empty or to full); null: the plot ends now.</summary>
     public MeterAhead? Ahead { get; init; }
+
+    /// <summary>[S-21387] The parts of the span that were asked in vain (<see cref="MeterSpan.Missed"/>), said at the graph's foot; null: none can be.</summary>
+    public IReadOnlyList<bool>? Missed { get; init; }
 }
 
 /// <summary>[S-20966] The way ahead of a graph: the past ends where now stands, from there a dashed line runs to the plot's end.</summary>
@@ -25,6 +28,9 @@ public sealed record MeterCurve(IReadOnlyList<IReadOnlyList<ChartPoint>> Line, I
 {
     /// <summary>[S-20966] Now and the plot's end, the dashed line between them; null: the plot ends now.</summary>
     public (ChartPoint Now, ChartPoint End)? Ahead { get; init; }
+
+    /// <summary>[S-21387] The stretches without an answer, from and to along the width.</summary>
+    public IReadOnlyList<(double From, double To)> Missed { get; init; } = [];
 }
 
 /// <summary>[S-20951] A meter's graph laid in a box. Pure.</summary>
@@ -68,9 +74,15 @@ public static class MeterPlots
             };
         }
 
-        if (span.Means.Count < 2 || width <= 0 || height <= 2 * Air || !span.HasReadings)
+        if (span.Means.Count < 2 || width <= 0 || height <= 2 * Air)
         {
             return new MeterCurve([], [], null);
+        }
+
+        var missed = Misses(plot.Missed ?? [], width);
+        if (!span.HasReadings)
+        {
+            return new MeterCurve([], [], null) { Missed = missed };
         }
 
         var top = Math.Max(plot.Top ?? span.Highest, plot.Floor);
@@ -81,7 +93,31 @@ public static class MeterPlots
         return new MeterCurve(
             Stretches(span.Means, span.Last, width, LineStep, static v => v.Average(), Y, span.Now),
             Stretches(span.Peaks, span.Last, width, WashStep, static v => v.Max(), Y, double.NaN),
-            peak);
+            peak) { Missed = missed };
+    }
+
+    /// <summary>[S-21387] The runs of missed parts, each over the whole gap it leaves in the line: from the last answer before it to the first after it.</summary>
+    private static List<(double From, double To)> Misses(IReadOnlyList<bool> parts, double width)
+    {
+        var runs = new List<(double From, double To)>();
+        double At(int part) => Math.Clamp(part, 0, parts.Count - 1) * width / (parts.Count - 1);
+        for (var i = 0; i < parts.Count; i++)
+        {
+            if (!parts[i])
+            {
+                continue;
+            }
+
+            var first = i;
+            while (i + 1 < parts.Count && parts[i + 1])
+            {
+                i++;
+            }
+
+            runs.Add((At(first - 1), At(i + 1)));
+        }
+
+        return runs;
     }
 
     /// <summary>The parts joined until each stands <paramref name="step"/> wide, by their absolute numbers; the last one is <paramref name="now"/> where that is read.</summary>
