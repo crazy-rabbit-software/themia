@@ -11,6 +11,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Facts;
 
 namespace Themia.Widget.BatteryFacts;
 
@@ -35,8 +36,10 @@ public abstract class BatteryMetricConfig(string key) : MetricConfig, IReadsSyst
     /// <inheritdoc />
     protected override MetricKind Metric => BatteryKinds.Of(Key);
 
-    /// <summary>[S-2513] The charge and what the battery itself reports.</summary>
-    public SystemInterests SystemWants(string systemRoot) => SystemInterests.Read(SystemSource.Battery, SystemSource.BatteryPack);
+    /// <summary>[S-2513] The charge and what the battery itself reports; [S-22283] the charge's hour for the kinds that draw it.</summary>
+    public SystemInterests SystemWants(string systemRoot) => BatteryKinds.Charted(Key)
+        ? new([FeedKey.Create(SystemSource.Battery), FeedKey.Create(SystemSource.BatteryPack)], SystemInterests.Chart(SystemSource.Battery).Series)
+        : SystemInterests.Read(SystemSource.Battery, SystemSource.BatteryPack);
 
     public override WidgetConfig Clone()
     {
@@ -62,13 +65,15 @@ public abstract class BatteryShareConfig(string key) : BatteryMetricConfig(key),
 
 /// <summary>
 /// [S-2423]..[S-2425] [S-14660] One of the battery's facts: its charge and status (the battery meter's own hub feed) and
-/// what the battery reports through the battery class driver; a machine without a battery shows its "--" dimmed, why the
-/// tooltip ([S-1942]). The device is asked only while Windows says there is a battery.
+/// what the battery reports through the battery class driver, said by <see cref="BatteryFactRules"/>; a machine without a battery shows its
+/// "--" and why ([S-1942]). The device is asked only while Windows says there is a battery, the charge's hour only while the card has room for
+/// its graph ([S-21971]).
 /// </summary>
 internal sealed partial class BatteryMetricPart(string key) : SystemMetricPart
 {
     private readonly WatchSlot<BatteryPower?> _power = new();
     private readonly WatchSlot<BatteryPack?> _pack = new();
+    private readonly FactSeries _hour = new();
     private ISystemFeeds? _hub;
     private ISystemMetricHost? _host;
 
@@ -77,43 +82,40 @@ internal sealed partial class BatteryMetricPart(string key) : SystemMetricPart
         _hub = hub;
         _host = host;
         _power.Hold(hub, Sources.Battery, _ => Show());
+        _hour.Hold(hub, SystemInterests.Chart(SystemSource.Battery).Series[0], BatteryKinds.Charted(key) && host.Reach.Graph, Show);
         Show();
     }
 
     private void Show()
     {
-        if (_host is not { } host || _hub is not { } hub || !_power.HasValue)
+        if (_host is not { } host || _hub is not { } hub)
         {
             return;
         }
 
-        var kind = BatteryKinds.Of(key);
-        if (_power.Value is not { } power)
-        {
-            _pack.Release();
-            host.Present(MetricRules.Unread(kind, Str.Shell_Meter_Unavailable.Text()));
-            return;
-        }
-
-        if (power.HasBattery)
+        if (_power is { HasValue: true, Value.HasBattery: true })
         {
             // Read in the same pass when the battery first shows up ([S-2506]); presents again then.
             _pack.Hold(hub, Sources.BatteryPack, _ => Show());
         }
-        else
+        else if (_power.HasValue)
         {
             _pack.Release();
         }
 
-        var pack = power.HasBattery && _pack.HasValue ? _pack.Value : null;
-        var card = MetricRules.Plain(kind, BatteryDetailRules.Sheet(Strings.Current, power, pack));
-
-        // The health is a share of what the battery held new: its rail, and its gauge's arc.
-        host.Present(kind.Gauge && card.Off is null && pack is { } known && BatteryDetailRules.Health(known) is { } health ? card with { SmallPicture = new FactRail(health), Picture = new FactRail(health) } : card);
+        host.Present(BatteryFactRules.Of(Strings.Current, BatteryKinds.Of(key), new BatteryRead(DateTimeOffset.Now, TimeZoneInfo.Local)
+        {
+            Said = _power.HasValue,
+            Power = _power.Value,
+            PackSaid = _pack.HasValue,
+            Pack = _pack.Value,
+            Hour = _hour.Span,
+        }));
     }
 
     public override void Detach()
     {
+        _hour.Release();
         _pack.Release();
         _power.Release();
         _hub = null;
