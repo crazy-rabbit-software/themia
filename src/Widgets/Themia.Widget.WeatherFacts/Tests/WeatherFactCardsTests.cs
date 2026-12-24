@@ -370,6 +370,20 @@ public sealed class WeatherFactCardsTests
     }
 
     [Fact]
+    public void S21977_a_card_keeps_its_graph_s_place_until_the_hours_are_here()
+    {
+        foreach (var fact in Kinds)
+        {
+            var (before, after) = (Card(fact, Sky()), Full(fact));
+            Assert.Equal(after.Graph is null ? FactAwaits.None : FactAwaits.Graph, before.Awaits);
+            Assert.Equal(FactAwaits.None, after.Awaits);
+            Assert.Equal(FactAwaits.None, Card(fact, Sky() with { Day = WeatherFactRules.TakesDay(fact) ? 2 : 0, Hours = Hours() }).Awaits);
+        }
+
+        Assert.Equal(FactAwaits.None, Card(WeatherFactKind.Uv, Sky() with { Day = 2 }).Awaits);
+    }
+
+    [Fact]
     public void S22361_an_answer_kept_over_midnight_starts_with_today()
     {
         var card = Card(WeatherFactKind.Today, Sky(now: Now.AddDays(1)) with { ReadAt = Now });

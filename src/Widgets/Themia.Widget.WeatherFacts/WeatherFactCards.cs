@@ -45,8 +45,11 @@ public static class WeatherFactCards
             card = WeatherFactHeld.Hold(card, wides, fact switch { WeatherFactKind.Uv => "88", WeatherFactKind.Pressure => "8888", _ => "888" });
         }
 
+        // [S-21977] The hours are asked for only where a sentence has room: until they are here the graph's place is kept.
+        var awaits = sky.Day == 0 && sky.Hours is null && WeatherFactRules.HasHours(fact) ? FactAwaits.Graph : FactAwaits.None;
+
         // The sun keeps its times: an old answer's are as true as a new one's.
-        return card with { Stale = sun ? null : sky.Stale, Where = sky.Place, HeldNames = sky.Day > 0 ? HeldNames(card, sky) : [] };
+        return card with { Awaits = awaits, Stale = sun ? null : sky.Stale, Where = sky.Place, HeldNames = sky.Day > 0 ? HeldNames(card, sky) : [] };
     }
 
     /// <summary>[S-22373] A day ahead's names, each with the widest day it can have in the day's place.</summary>
