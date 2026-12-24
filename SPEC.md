@@ -16285,6 +16285,9 @@ gallery ([S-1863]).
   hidden under it (owner, 2026-12-10, WR-44: "it should show a separate base design of the error message or of the setup
   prompt"). A kind waiting for setup is never under the message's least ([S-18674]). Before 2026-12-10 it was one compact line
   on the card's top edge over the kept face (`SetupOver`, `SetupUnder`: gone).
+- **[S-22211]** A view reaches the same place through `IWidgetSurface.RequestSetup()`, for a message whose way out is a setting of the
+  widget's own ("The folder Projects was not found": Choose a folder). The card hands it to its host as its Set up button does; a
+  preview does nothing. Tests `SurfaceSetupTests`.
 
 - **[S-1863]** There is no widget gallery: no `--gallery` window, no `--render gallery` render, no
   toolbar entry, and no `#if DEBUG` sample data inside widget views or services. A widget's layout at

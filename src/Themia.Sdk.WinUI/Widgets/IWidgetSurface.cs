@@ -93,6 +93,15 @@ public interface IWidgetSurface
     }
 
     /// <summary>
+    /// [S-22211] Go where this widget is set up, as its Set up button does ([S-1862]): its page, at the line its module marks with
+    /// <c>WidgetMenuLines.SetsUp</c>. For a message whose one way out is a setting of the widget's own (a folder that is gone).
+    /// </summary>
+    void RequestSetup()
+    {
+        // ignore: a host without a desktop (a debug render) has no page to open
+    }
+
+    /// <summary>
     /// [S-873] Paint nothing, or paint again: the card drops its fill, border and content, so the
     /// wallpaper shows where it stood. For a widget that has nothing
     /// to show right now (music with nothing playing). Edit mode always shows it, so a hidden widget

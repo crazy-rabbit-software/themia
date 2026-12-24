@@ -1577,6 +1577,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     void IWidgetSurface.Peek(bool open) => _host.Peek(this, open);
 
     /// <inheritdoc />
+    void IWidgetSurface.RequestSetup() => _host.RequestSetup(this);
+
+    /// <inheritdoc />
     void IWidgetSurface.SetHidden(bool hidden)
     {
         if (_hidden == hidden)
