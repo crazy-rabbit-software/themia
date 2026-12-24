@@ -32,7 +32,8 @@ public static class MixerLayout
     public static int Whole(double height) => Math.Max(MinRows, (int)Math.Floor((height + LayoutMath.Tolerance) / Line));
 
     /// <summary>
-    /// [S-21023] The order of the rows: the apps that are heard, then the others, each by name, the system sounds last. While a hand is on the
+    /// [S-21023] The order of the rows: the apps that can be heard, then what plays at 0 %, then the muted, then the silent, each by name, the
+    /// system sounds last. While a hand is on the
     /// list its rows stand as they did (<paramref name="held"/>, their keys in order; empty: none is), what is new after them: an app muted or dragged
     /// free never leaves from under the pointer.
     /// </summary>
@@ -44,12 +45,13 @@ public static class MixerLayout
         return
         [
             .. rows.OrderBy(r => place.GetValueOrDefault(r.Key, int.MaxValue))
-                .ThenBy(r => r is { Active: true, Muted: false, IsSystem: false } ? 0 : 1)
-                .ThenBy(r => r.IsSystem)
+                .ThenBy(Rank)
                 .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(r => r.Key, StringComparer.Ordinal),
         ];
     }
+
+    private static int Rank(MixerRow row) => row.IsSystem ? 4 : !row.Active ? 3 : row.Muted ? 2 : MixerRules.DisplayPercent(row) <= 0 ? 1 : 0;
 
     /// <summary>
     /// [S-1228] The quiet apps shown under <paramref name="playing"/> playing ones in a card of <paramref name="rows"/> rows: the

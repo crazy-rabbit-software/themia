@@ -21,14 +21,19 @@ namespace Themia.Widget.Mixer;
 /// </summary>
 public static class MixerItems
 {
-    /// <summary>[S-19760] An app item's parts: the lead, the title, the slider and the mute; the word for its state as the end; no value ([S-2771]), no bar. In columns they run down ([S-21021]): the apps that are heard stand under each other.</summary>
+    /// <summary>[S-19760] An app item's parts: the lead, the title, the slider and the mute; the word for its state as the end; no value ([S-2771]), no bar.</summary>
     public static ItemShape Shape { get; } = new(Lead: true, Subtitle: false, End: true, Bar: false, Note: false, Slider: true, Controls: 1) { ColumnLeast = ItemRows.StateFrom, Flow = ItemFlow.Down };
 
-    /// <summary>[S-19760] How its items are drawn: every part.</summary>
-    public static ItemDraw Draw { get; } = new([], Shape);
+    /// <summary>
+    /// [S-19760] How its items are drawn: every part, without a lead where no app shown has a picture (<paramref name="led"/>, [S-21021]: a column
+    /// of one glyph tells nothing). They run down the columns while all of them stand in the card; where some are a scroll away they run
+    /// across (<paramref name="flow"/>, <see cref="Flow"/>), so the first of the order are the ones in sight.
+    /// </summary>
+    public static ItemDraw Draw(bool led, ItemFlow flow) => new([], Shape with { Lead = led, Flow = flow });
 
-    /// <summary>[S-21021] The same without a lead: no app shown has a picture, and a column of one glyph tells nothing.</summary>
-    public static ItemDraw Unled { get; } = new([], Shape with { Lead = false });
+    /// <summary>[S-21021] How <paramref name="apps"/> items run in a list this large: down its columns, or across where they do not all stand whole.</summary>
+    public static ItemFlow Flow(ItemStyle style, int apps, double width, double height, WidgetGround ground)
+        => ItemLayout.Lay(style, apps, width, height, ground, Shape, ItemCells.Base, ItemGrid.Default()).LastFirst == 0 ? ItemFlow.Down : ItemFlow.Across;
 
     /// <summary>
     /// [S-21021] The title of an app in a row <paramref name="width"/> wide: its name, without the publisher's leading word where the whole
@@ -50,26 +55,31 @@ public static class MixerItems
     /// [S-19761] An app's item: the app's own icon as the lead where <paramref name="led"/> (none in a list with no picture at all, [S-21021]; the glyph for an app, the bell for
     /// the system sounds, until it is read; [S-441]), never replaced and never a button; its name ("System sounds", "Unknown
     /// app"); its slider; its mute, an icon button whose glyph is the level's band, crossed out while muted ([S-2771]), the
-    /// slider quiet at the level it goes back to ([S-21021]). Quiet (<paramref name="dimmed"/>, [S-1228]) or not heard (muted, [S-21021]) its name in the secondary role. <paramref name="says"/> whether it says what it is doing, one word at its end. The tooltip says its name
+    /// slider quiet at the level it goes back to ([S-21021]); one at 0 % plays and is drawn as muted. Quiet (<paramref name="dimmed"/>, [S-1228]) or not heard (muted, [S-21021]) its name in the secondary role. <paramref name="says"/> whether it says what it is doing, one word at its end. The tooltip says its name
     /// and what it is doing ([S-1624]).
     /// </summary>
     public static Item Item(MixerRow row, bool dimmed, bool led, bool says, Action mute, Action<double> set, Action<bool> held)
     {
         ArgumentNullException.ThrowIfNull(row);
         var name = Name(row);
+        var silenced = row.Muted || MixerRules.DisplayPercent(row) <= 0;
         return new Item(
             row.Key,
             name,
             led ? new ItemLead(row.IsSystem ? Glyphs.Bell : Glyphs.Apps, Key: row.IsSystem ? null : row.Path) : null,
             End: says ? ItemEnd.Text(Word(row)) : null,
             Tooltip: dimmed ? MixerStr.WidgetsB_Mixer_NotPlaying.Format(("name", name)) : $"{name} · {MixerFill.Detail(row)}",
-            Muted: dimmed || !(row.IsSystem || PlayingApps.IsHeard(row with { Name = name })))
+            Muted: dimmed || silenced || !(row.IsSystem || PlayingApps.IsHeard(row with { Name = name })))
         {
-            Slider = new ItemSlider(MixerRules.DisplayPercent(row with { Muted = false }), set, Name: name) { Held = held, Role = row.Muted ? ColourRole.TextTertiary : ColourRole.Accent },
+            Slider = new ItemSlider(MixerRules.DisplayPercent(row with { Muted = false }), set, Name: name) { Held = held, Role = silenced ? ColourRole.TextTertiary : ColourRole.Accent },
             Lines = new ItemLines { Lead = led ? ItemLeadKind.Picture : ItemLeadKind.None, KeepsLead = true },
             Controls = [new ItemControl(AudioLook.OutputGlyph(row.Level, row.Muted), (row.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text(), mute) { Quiet = true }],
         };
     }
+
+    /// <summary>[S-19762] What the mixer says while a device has no app to list: the message base's, as with no device.</summary>
+    public static ItemListState Empty()
+        => new(StatusKind.Empty, MixerStr.Mixer_Empty.Text()) { Shorter = [MixerStr.Mixer_NoneShort.Text(), MixerStr.Mixer_NoSound.Text()], Nameless = true };
 
     /// <summary>
     /// [S-19762] What the mixer says where there is no device to list the apps of (null: there is one): the message base's, its reason a ladder of

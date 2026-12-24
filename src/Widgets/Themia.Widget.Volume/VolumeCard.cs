@@ -1,4 +1,5 @@
 using Themia.App.Services;
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
@@ -14,7 +15,7 @@ namespace Themia.Widget.Volume;
 /// <param name="Output">The device the level is of.</param>
 /// <param name="Outputs">The outputs connected, the one in use first.</param>
 /// <param name="Heard">The apps that are heard, in the mixer's order; empty also while they have not been read.</param>
-/// <param name="Missing">[S-1221] What to say of a chosen device that is not connected.</param>
+/// <param name="Missing">[S-1221] The name of a chosen device that is not connected.</param>
 public sealed record ShownVolume(AudioStatus? Status, double Level, bool Muted, bool CanSet, string Output, IReadOnlyList<AudioDevice> Outputs, IReadOnlyList<MixerRow> Heard, string Missing = "");
 
 /// <summary>
@@ -39,7 +40,7 @@ public static class VolumeCard
     /// <summary>[S-21015] Whether a card of this size can say what is playing with <paramref name="outputs"/> connected: what it reads the sessions for.</summary>
     public static bool ReadsApps(double width, double height, int outputs)
     {
-        var form = CardForms.For(width, height, BlockReach.Level);
+        var form = LevelCard.Shape(width, height);
         if (form is CardForm.Strip or CardForm.Line or CardForm.Stack)
         {
             return false;
@@ -48,22 +49,43 @@ public static class VolumeCard
         return form == CardForm.Halves || outputs < LeastOutputs || RowsHold(form, width, height, outputs);
     }
 
-    /// <summary>The card.</summary>
+    /// <summary>
+    /// [S-21016] What the card says where there is no level to set (null: there is one, or no answer yet): the message base's, its reason a ladder of
+    /// wordings, the mixer's own.
+    /// </summary>
+    public static ItemListState? State(ShownVolume shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        static ItemListState Says(StatusKind kind, string sentence, VolumeStr shorter)
+            => new(kind, sentence) { Shorter = [shorter.Text()], Nameless = true };
+
+        return shown.Status switch
+        {
+            null or AudioStatus.Ready => null,
+            AudioStatus.NoDevice => Says(StatusKind.Empty, VolumeStr.WidgetsC_Volume_NoDevice.Text(), VolumeStr.Volume_NoOutput),
+            AudioStatus.DeviceMissing => Says(StatusKind.Empty, VolumeStr.WidgetsC_Volume_NotConnected.Format(("device", shown.Missing)), VolumeStr.Volume_NotConnected),
+            _ => Says(StatusKind.Problem, VolumeStr.WidgetsC_Volume_Unavailable.Text(), VolumeStr.Volume_NotAvailable),
+        };
+    }
+
+    /// <summary>The card of a level there is, or of one not answered yet.</summary>
     public static LevelPlan Of(double width, double height, TextWidth wide, bool bare, ShownVolume shown)
     {
         ArgumentNullException.ThrowIfNull(shown);
         var said = Said(shown);
         var form = LevelCard.Form(width, height, said, wide, bare);
-        if (said.State is LevelState.None or LevelState.Pending || form is CardForm.Strip or CardForm.Line or CardForm.Stack)
+
+        // [S-21013] From 600 wide the level has the left half whatever plays, so its slider and its button never move under the hand.
+        var halved = form == CardForm.Halves;
+        var (left, right) = halved ? CardForms.Halves(width, height, bare) : (new GraphBox(0, 0, width, height), default);
+        if (said.State == LevelState.Pending || form is CardForm.Strip or CardForm.Line or CardForm.Stack)
         {
-            return new LevelPlan([LevelCard.First(form, width, height, said, wide, bare)], [], []);
+            return new LevelPlan([LevelCard.First(form, left.Width, height, said, wide, bare)], [], []);
         }
 
         // An app's icon tells it from the others; with none known a column of one glyph tells nothing, and the names start on the inset.
         var pictured = shown.Heard.Any(a => a.Path is { Length: > 0 });
         var apps = shown.Heard.Select(a => new FactRow(a.Name) { Share = a.Level, Main = true, Led = pictured }).ToList();
-        var halved = form == CardForm.Halves && apps.Count > 0;
-        var (left, right) = halved ? CardForms.Halves(width, height, bare) : (new GraphBox(0, 0, width, height), default);
         var from = form == CardForm.Block ? LevelCard.BlockFoot : CardForms.Head;
         var listed = Listed(height - from, shown.Outputs.Count);
         var rest = Left(form, height, shown.Outputs.Count);
@@ -85,13 +107,13 @@ public static class VolumeCard
             rows.Add(new LevelRows(Outputs, new GraphBox(0, from, left.Width, listed * CardForms.Row), [.. shown.Outputs.Take(listed).Select(d => new FactRow(d.Name) { Main = true, Led = true })]));
         }
 
-        if (halved)
+        if (halved && apps.Count > 0)
         {
             // Its text stands level with the name in the left half, and its rows with the rows there.
             var fit = FactRows.Count(apps.Count, height - CardForms.Row - LevelCard.Foot);
             if (fit < Math.Min(apps.Count, LeastApps))
             {
-                rows.Add(One(shown, right.X, CardForms.HalfTop, right.Width));
+                rows.Add(One(shown, right.X, CardForms.HalfTop + LevelCard.Top(height), right.Width));
             }
             else
             {
@@ -158,7 +180,6 @@ public static class VolumeCard
         var state = shown.Status switch
         {
             null => LevelState.Pending,
-            not AudioStatus.Ready => LevelState.None,
             _ when shown.Muted => LevelState.Muted,
             _ => shown.CanSet ? LevelState.Set : LevelState.Fixed,
         };
@@ -167,19 +188,6 @@ public static class VolumeCard
             MutedWord = Str.WidgetsB_Mixer_Detail_Muted.Text(),
             Button = shown.CanSet,
             Drags = shown.CanSet,
-            Reason = Reason(shown),
-        };
-    }
-
-    /// <summary>[S-21016] Why there is no level.</summary>
-    private static (string Line, string Word, string Why, string Whole) Reason(ShownVolume shown)
-    {
-        var none = VolumeStr.Volume_NoneWord.Text();
-        return shown.Status switch
-        {
-            AudioStatus.DeviceMissing => (VolumeStr.Volume_NotConnected.Text(), none, VolumeStr.Volume_NotConnected.Text(), shown.Missing),
-            AudioStatus.NoDevice => (VolumeStr.Volume_NoOutput.Text(), none, VolumeStr.WidgetsC_Volume_NoDevice.Text(), VolumeStr.Volume_NoOutputConnected.Text()),
-            _ => (VolumeStr.Volume_NoSound.Text(), none, VolumeStr.Volume_NotAvailable.Text(), VolumeStr.WidgetsC_Volume_Unavailable.Text()),
         };
     }
 }

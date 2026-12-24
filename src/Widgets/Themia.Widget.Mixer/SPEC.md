@@ -13,7 +13,7 @@ JSON context), `MixerConfig.cs` (the device, what the list holds, how much an it
 the bases, its menu), `MixerCard.cs` (the
 card too small for the list, pure), `MixerSmallView.cs` (that card drawn), `MixerView.cs` (an `ItemList` over the shared `AudioFeed`; the app's icon
 through the host's `AppIconSource`), `MixerLayout.cs` (its sizing and the quiet rows), `MixerMenu.cs` (its properties-menu
-lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `empty`, `unavailable`), `Localization/Locales/`
+lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `icons`, `empty`, `unavailable`), `Localization/Locales/`
 (its own `MixerStr`). Tests: its device choice beside the volume's is the module host's `AudioHostTests`, its menu
 `Tests/MixerMenuTests.cs`, its items `Tests/MixerItemsTests.cs`.
 
@@ -26,17 +26,18 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
   300 x 180 with its title bar. Tests `MixerItemsTests.S21022_`.
 - **[S-21021]** **What an app is doing**: Playing, Silent or Muted, in the list item's own column ([S-21618]): on a Compact row from 380 wide, on a
   Regular one at the slider's end from 260 wide always, narrower only when it is not simply playing. A second column comes where each still says
-  it (two from 760, three from 1140), so a wider card never says less; the apps run down the first column, then on in the next ([S-21602]), all of them. A name that does not fit, in either form, goes without "Microsoft " first. Where no app shown has an icon (App
+  it (two from 760, three from 1140), so a wider card never says less; the apps run down the first column, then on in the next ([S-21602]), while all of them stand in the card; where some are a scroll away they run
+  across (`MixerItems.Flow`), so the first of the order are the ones in sight and a higher card never drops an app that a lower one showed. A name that does not fit, in either form, goes without "Microsoft " first. Where no app shown has an icon (App
   icons off too) there is no lead column. An app that is heard (playing and not muted) has its name in the primary text, any other in
-  the secondary; muted, its slider stands quiet at the level it goes back to. The title bar says how many are heard, "3 playing", in words from the width a 30 high card has them beside the name, under it the number alone ([S-22485]).
+  the secondary; muted, its slider stands quiet at the level it goes back to. An app at 0 % plays (playing is what its session does, not its level) and is drawn as a muted one. The title bar says how many are heard, "3 playing", in words from the width a 30 high card has them beside the name, under it the number alone ([S-22485]).
   A card under 100 high keeps to the apps that are heard (to all when none is), as Compact lines, as many as stand whole; one under 150 wide
   draws Compact lines too, whatever was chosen. Tests `MixerItemsTests.S21021_`.
-- **[S-21023]** **The apps that are heard come first**, then the others, each by name, the system sounds last (`MixerLayout.Ordered`), so a
+- **[S-21023]** **The apps that are heard come first**, then what plays at 0 %, then the muted, then the silent, each by name, the system sounds last (`MixerLayout.Ordered`), so a
   higher card only adds under them. While the pointer, a held thumb or the keyboard's cursor is on the list its rows stand as they did, and what is
   new comes after them: an app muted or dragged free never leaves from under the hand ([S-443]'s reason). Tests `MixerItemsTests.S21023_`.
-- **[S-21020]** **A card too small for the title bar and an app** (under 60 high or 100 wide) says how many apps are heard: in 20 x 20 the
-  first one's icon, in 40 x 20 two (their number where none has an icon to show), then "3 playing", as a small square "3" over "playing", as a line "Mixer" with "3 playing" at its end and
-  from 260 wide up to three icons before it. It is the frame's small face ([S-21610]), so from there on the title bar always stands over the list and its count is never lost; none: the speaker, "No sound" (beside the name from where both stand), "No app is playing"; no device is [S-19762]'s message. Tests `MixerItemsTests.S21020_`.
+- **[S-21020]** **A card too small for the title bar and an app** (under 100 wide, or so low that the app's button does not stand whole under the bar: 56) says how many apps are heard: in 20 x 20 the
+  first one's icon, in 40 x 20 two (where none has an icon to show the mixer's glyph, then the glyph and their number: a number never stands without what it counts), then "3 playing", as a small square "3" over "playing", at 12 or 9 as they fit, as a line "Mixer" with "3 playing" at its end and
+  from 260 wide up to three icons before it. It is the frame's small face ([S-21610]), so from there on the title bar always stands over the list and its count is never lost; none: the speaker, "No sound" (beside the name, whose sides give way to 4 for it), "No app is playing". It stands on a plate on every ground, so its words keep the inset on a transparent one too; no device is [S-19762]'s message. Tests `MixerItemsTests.S21020_`.
 - **[S-19761]** **An app's item** (`MixerItems.Item`): the lead its own icon (App icons on, [S-19003]) or the glyph (an app's,
   the system sounds' bell), never replaced and never a button; the mute's glyph the level's band, crossed out while muted, the
   slider then at the level it goes back to ([S-21021]); a quiet app's name in the secondary role, "(not playing)" in its tooltip ([S-1228]). Dragged
@@ -44,7 +45,8 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
   `MixerItemsTests.S2771_`.
 - **[S-19762]** **Nothing to list says why.** No device (none, the chosen one not connected, Core Audio not answering) is the message base
   ([S-18670]) in every size, its reason the shorter the smaller the card ("No output device", "No output", the mark; `MixerItems.State`),
-  never the words of a mixer that only has nothing to play. A device with no app playing is one line where the first app would stand: "No app is playing audio" ("No sound" under 180 wide). The title bar stays. No item,
+  never the words of a mixer that only has nothing to play. A device with no app to list says so on the message base too under the title bar: "No app is playing audio", "No app is playing", "No sound" (`MixerItems.Empty`); a
+  card too small for the list says it beside the mixer's name ([S-21020]). The title bar stays. No item,
   key, menu or write. No master or device row ([S-3251]). Renders `--state empty|unavailable`.
 - [S-448] (the stand-in System sounds row in place of no device) and [S-449] (the family's Row block) retired by
   [S-19760]..[S-19762].
@@ -65,7 +67,8 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
   playing apps, the rest a scroll away; the quiet apps fill the rows left ([S-1228], `MixerLayout.Quiet`). Its Rows setting is
   retired by [S-20025]. Tests `MixerItemsTests.S11309_`. The keyboard's cursor is the
   list's ring; an item has the item layer's hover. Render `--state sample` (five apps, Edge's two sessions grouped, Discord
-  silent, Steam muted), `one`, `three` (62, 100 and 0 %), `six` (one of them muted), `long` (a name past its room).
+  silent, Steam muted), `one`, `three` (62, 100 and 0 %), `six` (one of them muted), `long` (a name past its room),
+  `icons` (the six and an unknown app, with made-up icons).
 - **[S-1235]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Appearance ([S-3723]), then in groups behind dividers: **Output device**
   (the shared search of [S-1222]; only where there is a choice, [S-1236]); which rows the list

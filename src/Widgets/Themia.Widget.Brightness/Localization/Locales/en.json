@@ -9,7 +9,6 @@
     "brightness.night",
     "brightness.noScreen",
     "brightness.noScreenToDim",
-    "brightness.noneWord",
     "brightness.otherLevel",
     "brightness.others",
     "brightness.screen",
@@ -26,7 +25,6 @@
   "brightness.night": "Night",
   "brightness.noScreen": "No screen",
   "brightness.noScreenToDim": "No screen to dim",
-  "brightness.noneWord": "None",
   "brightness.otherLevel": "{screen} {level}",
   "brightness.others": {
     "one": "{count} other",

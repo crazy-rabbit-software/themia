@@ -15,11 +15,11 @@ public static class PlayingApps
     /// <summary>The apps heard among <paramref name="sessions"/>, one a program, in the mixer's order ([S-443]); one with no name is left out.</summary>
     public static IReadOnlyList<MixerRow> Heard(IEnumerable<AudioSessionInfo> sessions) => Heard(MixerRules.Group(sessions, grouped: true));
 
-    /// <summary>The ones heard among <paramref name="rows"/>, in their order.</summary>
+    /// <summary>The ones heard among <paramref name="rows"/>, in their order; one that plays at 0 % after those that can be heard.</summary>
     public static IReadOnlyList<MixerRow> Heard(IReadOnlyList<MixerRow> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        return [.. rows.Where(IsHeard)];
+        return [.. rows.Where(IsHeard).OrderBy(r => MixerRules.DisplayPercent(r) <= 0)];
     }
 
     /// <summary>Whether a mixer's row is an app that is heard now.</summary>

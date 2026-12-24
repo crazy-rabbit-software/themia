@@ -51,8 +51,8 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <summary>[S-21021] "3 playing", at the title bar's end.</summary>
     private readonly TextBlock _count = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
 
-    /// <summary>[S-19762] Why there is no app to list, one line where the first would stand.</summary>
-    private readonly TextBlock _none = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
+    /// <summary>An app's picture by its path at a side; a render of made-up apps draws made-up ones.</summary>
+    private Func<ItemLead, string?, double, FrameworkElement> _picture = AppIcon;
 
     private readonly TextRuler _ruler = new();
     private WidgetGround _ground;
@@ -88,7 +88,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             Menu = item => _unavailable is null && !_host.IsPreview && _shown.TryGetValue(item.Id, out var shown)
                 ? MixerItems.Menu(shown.Row, () => OnMute(item.Id), () => OnReset(item.Id))
                 : MixerItems.NoMenu,
-            Lead = (lead, side) => lead.Key is { Length: > 0 } path ? AppIcon(lead, path, side) : null,
+            Lead = (lead, side) => lead.Key is { Length: > 0 } path ? _picture(lead, path, side) : null,
             Decorate = LinkItem,
             Redrawing = ForgetItems,
             CursorMoved = PointCursor,
@@ -103,10 +103,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         _frame.Over(_list);
         _frame.BodySized = Sized;
         _frame.Head.Trail = _count;
-        _none.VerticalAlignment = VerticalAlignment.Top;
-        _none.Visibility = Visibility.Collapsed;
-        _frame.Add(_none);
-        _small = new MixerSmallView(row => AppIcon(new ItemLead(Glyphs.Apps), row.Path, FamilyShape.Icon));
+        _small = new MixerSmallView(row => _picture(new ItemLead(Glyphs.Apps), row.Path, FamilyShape.Icon));
         _frame.SmallFace(_small, static size => MixerCard.IsSmall(size.Width, size.Height));
         Children.Add(_frame);
     }
@@ -233,7 +230,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     /// <summary>
     /// [S-449] [S-11309] The items: the apps that are heard, then the others ([S-21023]), the quiet ones while the card's rows are left; no device or
-    /// nothing playing, one line saying so ([S-19762], [S-1940]).
+    /// nothing playing, the message base ([S-19762], [S-1940]).
     /// </summary>
     private void Show()
     {
@@ -298,22 +295,25 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         _shown = shown;
         _order = [.. shown.Keys];
         var pictures = PartRules.Shows(_config, MixerPart.Icons) && shown.Values.Any(s => s.Row.Path is { Length: > 0 });
-        _small.Show(_unavailable is null ? PlayingApps.Heard(snapshot.Sessions) : [], title, _ground == WidgetGround.Transparent, pictures);
-        var none = _unavailable is null && shown.Count == 0;
-        _none.Visibility = none ? Visibility.Visible : Visibility.Collapsed;
-        _list.Visibility = none ? Visibility.Collapsed : Visibility.Visible;
+        _small.Show(_unavailable is null ? PlayingApps.Heard(snapshot.Sessions) : [], title, pictures);
         if (_unavailable is { } state)
         {
             _list.ShowState(state);
             return;
         }
 
-        if (none)
+        if (shown.Count == 0)
         {
-            // [S-19762] One line where the first app would stand.
-            _none.Text = (_area.Width >= CardForms.Of(180) ? MixerStr.Mixer_Empty : MixerStr.Mixer_NoSound).Text();
-            _none.Margin = new Thickness(CardForms.Side(_ground == WidgetGround.Transparent), CardForms.Middle(CardForms.Row, FamilyType.Body.LineHeight), CardForms.Side(_ground == WidgetGround.Transparent), 0);
-            _list.Show([], MixerItems.Draw);
+            // [S-19762] A card too small for the list says it beside the mixer's name (its small face), every larger one as it says that there is no device.
+            if (_card.IsMeasured && MixerCard.IsSmall(_card.Width, _card.Height))
+            {
+                _list.Show([], MixerItems.Draw(led: false, ItemFlow.Down));
+            }
+            else
+            {
+                _list.ShowState(MixerItems.Empty());
+            }
+
             return;
         }
 
@@ -325,7 +325,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             return item with { Title = MixerItems.Title(item.Title, wide, pictures, _ruler.Wide, density == ItemDensity.Regular, item.End?.Value) };
         }
 
-        _list.Show([.. shown.Values.Select(s => Row(s.Row, s.Dimmed))], pictures ? MixerItems.Draw : MixerItems.Unled);
+        _list.Show([.. shown.Values.Select(s => Row(s.Row, s.Dimmed))], MixerItems.Draw(pictures, MixerItems.Flow(_list.Arrangement, shown.Count, _area.Width, _area.Height, _ground)));
     }
 
     /// <summary>

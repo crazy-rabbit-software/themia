@@ -1,4 +1,5 @@
 using Themia.App.Services.Brightness;
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -63,20 +64,15 @@ public static class BrightnessCard
     /// <summary>[S-21012] Whether a card of this size has room for a row of facts with <paramref name="screens"/> on it: what it reads them for.</summary>
     public static bool HasRows(double width, double height, int screens)
     {
-        if (height < CardForms.Head || width < CardForms.Narrow || screens == 0)
+        var form = LevelCard.Shape(width, height);
+        if (screens == 0 || !LevelCard.HoldsRows(form, width))
         {
             return false;
         }
 
-        if (width >= CardForms.Wide)
+        if (form == CardForm.Halves)
         {
             return screens == 1 || FactRows.Count(1, height - CardForms.Head - LevelCard.Foot) > 0;
-        }
-
-        var form = CardForms.For(width, height, BlockReach.Level);
-        if (!LevelCard.HoldsRows(form, width))
-        {
-            return false;
         }
 
         var block = form == CardForm.Block;
@@ -84,22 +80,34 @@ public static class BrightnessCard
         return lines == screens - 1 && FactRows.Count(1, height - end - LevelCard.Foot) > 0;
     }
 
-    /// <summary>The card.</summary>
+    /// <summary>[S-4445] What the card says where no screen can be dimmed (null: one can, or they have not been looked at): the message base's, its reason a ladder of wordings.</summary>
+    public static ItemListState? State(ShownBrightness shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        return shown.Pending || shown.Screens.Count > 0 ? null
+            : new ItemListState(StatusKind.Empty, (shown.OnlyOwn ? BrightnessStr.Panels_Brightness_OwnNone : BrightnessStr.Panels_Brightness_None).Text())
+            {
+                Shorter = [BrightnessStr.Brightness_NoScreenToDim.Text(), BrightnessStr.Brightness_NoScreen.Text()],
+            };
+    }
+
+    /// <summary>The card of the screens there are, or of ones not looked at yet.</summary>
     public static LevelPlan Of(double width, double height, TextWidth wide, bool bare, ShownBrightness shown)
     {
         ArgumentNullException.ThrowIfNull(shown);
         var said = Said(shown.Screens.FirstOrDefault(), BrightnessStr.Panels_Brightness_Label.Text(), BrightnessStr.Brightness_Screen.Text(), shown);
         var form = LevelCard.Form(width, height, said, wide, bare);
-        if (shown.Screens.Count == 0 || form is CardForm.Strip or CardForm.Line or CardForm.Stack)
+        if (form == CardForm.Halves)
+        {
+            return Wide(width, height, wide, bare, shown, said);
+        }
+
+        if (shown.Pending || form is CardForm.Strip or CardForm.Line or CardForm.Stack)
         {
             return new LevelPlan([LevelCard.First(form, width, height, said, wide, bare)], [], []);
         }
 
         var others = shown.Screens.Skip(1).ToList();
-        if (form == CardForm.Halves && Wide(width, height, wide, bare, shown, said, others) is { } wideCard)
-        {
-            return wideCard;
-        }
 
         var block = form == CardForm.Block;
         var (lines, end) = Lines(block, height, others.Count);
@@ -114,26 +122,31 @@ public static class BrightnessCard
         return new LevelPlan(levels, [], [.. Rows(Under, 0, end, width, facts, count, wide, bare)]);
     }
 
-    /// <summary>[S-21011] Two halves: the first screen left, the others right, a fact under each; null where the right one would be empty.</summary>
-    private static LevelPlan? Wide(double width, double height, TextWidth wide, bool bare, ShownBrightness shown, LevelSaid said, List<ShownScreen> others)
+    /// <summary>[S-21011] Two halves: the first screen left, the others right, a fact under each. The right one is empty with one screen and no fact: a slider never moves because the PC is unplugged.</summary>
+    private static LevelPlan Wide(double width, double height, TextWidth wide, bool bare, ShownBrightness shown, LevelSaid said)
     {
         var (left, right) = CardForms.Halves(width, height, bare);
-        var facts = Facts(shown.Facts, right.Width).ToList();
-        if (others.Count == 0 && facts.Count == 0)
+        var top = LevelCard.Top(height);
+        if (shown.Pending)
         {
-            return null;
+            return new LevelPlan([LevelCard.Line(0, top, left.Width, said, wide, bare)], [], []);
         }
 
-        var lines = Math.Min(others.Count, (int)Math.Floor(height / CardForms.Head));
-        var first = LevelCard.Line(0, 0, left.Width, At(said, shown.Screens, lines), wide, bare);
+        var others = shown.Screens.Skip(1).ToList();
+        var facts = Facts(shown.Facts, right.Width).ToList();
+
+        // One at least: a card a little lower than a line has it as the first screen's.
+        var lines = Math.Min(others.Count, Math.Max(1, (int)Math.Floor(height / CardForms.Head)));
+        var first = LevelCard.Line(0, top, left.Width, At(said, shown.Screens, lines), wide, bare);
         if (others.Count == 0)
         {
-            var stand = FactRows.Count(facts.Count, height - CardForms.HalfTop);
-            return new LevelPlan([first], [], [.. Rows(Beside, right.X, CardForms.HalfTop, right.Width, facts, stand, wide, bare)]);
+            var from = CardForms.HalfTop + top;
+            var stand = FactRows.Count(facts.Count, height - from);
+            return new LevelPlan([first], [], [.. Rows(Beside, right.X, from, right.Width, facts, stand, wide, bare)]);
         }
 
         var levels = new List<LevelPart> { first };
-        levels.AddRange(others.Take(lines).Select((s, i) => LevelCard.Line(right.X, i * CardForms.Head, right.Width, Said(s, s.Name, s.Short, shown), wide, bare)));
+        levels.AddRange(others.Take(lines).Select((s, i) => LevelCard.Line(right.X, top + (i * CardForms.Head), right.Width, Said(s, s.Name, s.Short, shown), wide, bare)));
         var rows = new List<LevelRows>();
         if (facts.Count > 0 && FactRows.Count(1, height - CardForms.Head - LevelCard.Foot) > 0)
         {
@@ -160,16 +173,9 @@ public static class BrightnessCard
 
     private static LevelSaid Said(ShownScreen? screen, string name, string brief, ShownBrightness shown)
     {
-        var state = shown.Pending ? LevelState.Pending : screen is null ? LevelState.None : LevelState.Set;
+        var state = shown.Pending ? LevelState.Pending : LevelState.Set;
         var level = Math.Clamp(screen?.Level ?? 0, 0, 100);
-        return new LevelSaid(name, brief, state, level, Percent(level), Percent(100))
-        {
-            Reason = (
-                BrightnessStr.Brightness_NoScreen.Text(),
-                BrightnessStr.Brightness_NoneWord.Text(),
-                BrightnessStr.Brightness_NoScreenToDim.Text(),
-                (shown.OnlyOwn ? BrightnessStr.Panels_Brightness_OwnNone : BrightnessStr.Panels_Brightness_None).Text()),
-        };
+        return new LevelSaid(name, brief, state, level, Percent(level), Percent(100));
     }
 
     /// <summary>The first screen's level with its context; whether that stands is measured with the other level at its widest.</summary>
