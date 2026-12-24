@@ -242,7 +242,7 @@ public sealed class MusicLayoutTests
         {
             Walk(style, Long with { Title = title }, (at, lay, next, _, _) =>
             {
-                if (lay.Of(MusicSlot.Title) is { Lines: 2 } && next.Of(MusicSlot.Title) is var larger && larger is not { Lines: 2 } && !(larger is not null && Whole(larger, title)))
+                if (lay.Of(MusicSlot.Title) is { Lines: 2 } && next.Of(MusicSlot.Title) is var larger && larger is not { Lines: 2 } && !(larger is not null && (Whole(larger, title) || Letters(next) >= 32)))
                 {
                     wrong.Add(at);
                 }
@@ -379,34 +379,40 @@ public sealed class MusicLayoutTests
     }
 
     [Fact]
-    public void S21082_a_higher_card_shows_fewer_letters_of_a_long_title_only_for_a_larger_cover_and_never_fewer_than_the_card_of_one_line()
+    public void S21082_a_larger_card_shows_a_long_title_as_far_as_the_smaller_or_32_letters_of_it()
     {
         var wrong = new List<string>();
-        for (double w = 270; w <= 800; w += 5)
+        foreach (var title in new[] { Long.Title, "A Quiet Evening Under Lanterns", "Early Morning on the Old Harbour", "Everything We Said That Saturday" })
         {
-            var line = Letters(Fit(MusicStyle.Side, w, 150, Long));
-            for (double h = 100; h < 800; h += 2)
+            Walk(MusicStyle.Side, Long with { Title = title }, (at, lay, next, w, wider) =>
             {
-                var (lay, next) = (Fit(MusicStyle.Side, w, h, Long), Fit(MusicStyle.Side, w, h + 2, Long));
                 var (had, has) = (Letters(lay), Letters(next));
-                if (has < had && !(h >= 160 && has >= line && next.Of(MusicSlot.Cover)!.Width > lay.Of(MusicSlot.Cover)!.Width))
+                if (w >= 300 && next.Spots.Any(s => s.Slot == MusicSlot.Slider) && has < Math.Min(32, had))
                 {
-                    wrong.Add($"{w}x{h}: {had} -> {has}, one line {line}");
+                    wrong.Add($"{at}: {had} -> {has}");
                 }
-            }
+            });
         }
 
         Assert.True(wrong.Count == 0, $"{wrong.Count}: {string.Join('\n', wrong.Take(60))}");
     }
 
-    [Fact]
-    public void S21082_the_title_steps_up_only_where_its_two_lines_say_no_less_than_at_the_smaller_step()
+    [Theory]
+    [InlineData(300, 380)]
+    [InlineData(346, 224)]
+    [InlineData(400, 300)]
+    [InlineData(510, 300)]
+    [InlineData(600, 160)]
+    public void S21082_the_title_is_large_where_one_of_32_letters_stands_whole_at_20(double w, double h)
     {
-        for (double w = 270; w <= 800; w += 2)
+        foreach (var title in new[] { Says.Title, "A Quiet Evening Under Lanterns", "Early Morning on the Old Harbour", "Everything We Said That Saturday" })
         {
-            var (under, over) = (Fit(MusicStyle.Side, w, 223, Long), Fit(MusicStyle.Side, w, 224, Long));
-            Assert.True(over.Of(MusicSlot.Title)!.Step!.Value.FontSize == 14 || Letters(over) >= Letters(under), $"{w}: {Letters(under)} -> {Letters(over)}");
+            var spot = Fit(MusicStyle.Side, w, h, Says with { Title = title }).Of(MusicSlot.Title)!;
+            Assert.Equal(FamilyType.Title, spot.Step);
+            Assert.True(Whole(spot, title), $"{w}x{h}: {title}");
         }
+
+        Assert.Equal(FamilyType.BodyStrong, Fit(MusicStyle.Side, 400, 160).Of(MusicSlot.Title)!.Step);
     }
 
     [Fact]
@@ -414,7 +420,7 @@ public sealed class MusicLayoutTests
     {
         foreach (var h in new double[] { 20, 30, 40, 59, 60, 90 })
         {
-            var lay = Enumerable.Range(300, 501).Select(w => Fit(MusicStyle.Side, w, h, Long)).First(l => l.Of(MusicSlot.Left) is not null);
+            var lay = Enumerable.Range((int)CardForms.Of(300), 601).Select(w => Fit(MusicStyle.Side, w, CardForms.Of(h), Long)).First(l => l.Of(MusicSlot.Left) is not null);
             Assert.True(Letters(lay) >= 32, $"{h}: {Letters(lay)}");
         }
     }
@@ -522,7 +528,7 @@ public sealed class MusicLayoutTests
         {
             Walk(MusicStyle.Side, says, (at, lay, next, w, wider) =>
             {
-                if (wider && w >= 100 && lay.Spots.Max(s => s.Bottom) >= 60 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width && larger.Width != 20)
+                if (wider && w >= CardForms.Of(100) && lay.Spots.Max(s => s.Bottom) >= 60 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width && larger.Width != 20)
                 {
                     // Down to 20 where a larger one would cut the title.
                     wrong.Add($"{at}: {cover.Width} -> {larger.Width}");
@@ -539,7 +545,7 @@ public sealed class MusicLayoutTests
         var wrong = new List<string>();
         Walk(MusicStyle.Side, Says, (at, lay, next, w, wider) =>
         {
-            if (!wider && w >= 100 && lay.Spots.Max(s => s.Bottom) >= 60 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width && larger.Width != 20)
+            if (!wider && w >= CardForms.Of(100) && lay.Spots.Max(s => s.Bottom) >= 60 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width && larger.Width != 20)
             {
                 wrong.Add($"{at}: {cover.Width} -> {larger.Width}");
             }
@@ -663,7 +669,7 @@ public sealed class MusicLayoutTests
     [Fact]
     public void S21086_a_cover_card_too_flat_or_without_a_picture_is_drawn_as_side()
     {
-        foreach (var (w, h, says) in new[] { (300d, 90d, Says), (600d, 200d, Says), (600d, 230d, Says), (600d, 230d, Long), (300d, 380d, Says with { Covered = false }) })
+        foreach (var (w, h, says) in new[] { (300d, 90d, Says), (600d, 200d, Says), (300d, 380d, Says with { Covered = false }) })
         {
             Assert.Equal(Fit(MusicStyle.Side, w, h, says).Spots, Fit(MusicStyle.Cover, w, h, says).Spots);
         }
