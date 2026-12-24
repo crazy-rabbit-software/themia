@@ -8,7 +8,7 @@ frame it stands on [S-21180]..[S-21188]).
 Owning files: everything in this folder: `RainNextHourModule.cs` (descriptor, view factory, JSON context), `RainNextHourConfig.cs` (its place and
 its title bar), `RainSay.cs` (its answers in words per form, its facts), `RainBars.cs` (its bars, laid out), `RainNextHourView.cs` (it reads the
 nowcast and the days through `IWidgetHost.Weather` and draws the bars), `RainNextHourMenu.cs` (its properties-menu lines), `Samples/`, `Preview/`
-(Debug renders: `--state sample|now|on|heavy|dry|noDays|stale|loading|offline|failed`), `Localization/Locales/` (its own `RainNextHourStr`).
+(Debug renders: `--state sample|now|on|heavy|dry|noDays|stale|loading|offline|failed|noPlace`), `Localization/Locales/` (its own `RainNextHourStr`).
 Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the nowcast's own tests stay Core's (`OnlineWidgetsTests`, `S5122_`..`S5124_`).
 
 - **[S-5120]** Rain in the next two hours at a place, a weather-family config like [S-5100], no setting beyond the place, the location name and its
@@ -20,7 +20,8 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the nowcast's own tests s
   Tests `RainNextHourTests.S21200_`.
 - **[S-21201]** **Its answer** (`RainSay.Sheet`) reads the window's quarters ([S-5123], [S-5124]): rain on its way ("Rain in 15m", under it how hard,
   from when to when), raining ("Rain stops in 45m", or "Dry in 45m", until when; rain that comes back in the window is named instead), rain for
-  the whole window ("Rain for 2h"; an end is named only where the quarter after it is known to be dry; every length is `Formatting.Duration`'s), dry ("Dry for 2h", under it the next wet day, or that none is in sight). The line never
+  the whole window ("Rain for 2h"; an end is named only where the quarter after it is known to be dry; every length is `Formatting.Duration`'s), dry ("Dry for 2h", under it the next wet day, or that none is in sight). How hard it rains outranks
+  how much: the line goes smaller before it leaves the word out, and a row has its bars from where the whole line stands beside them. The minutes have their unit in every form but the Dot. A full hour is "11 AM", any other time "11:30 AM" (`RainSay.Clock`). The line never
   says what a row under it says. Rain that the day still holds is named, never denied. Beside a wet answer the rain that comes in one go, in mm, over the hour's chance. A window too short to speak
   for the hour says "Rain" and that it is not up to date. Every wording keeps the room of the longest span, time, word and weekday ([S-21182]). Tests `RainNextHourTests.S21201_`.
 - **[S-21202]** **Its facts**: what follows the rain ("Dry until Monday"), the heaviest quarters of rain on its way, then the coming wet days
@@ -28,7 +29,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the nowcast's own tests s
   Tests `RainNextHourTests.S21202_`.
 - **[S-21203]** **Its bars** (`RainBars`): eight equal slots over the card's width, a bar a wet quarter, at most 24 wide, on a fixed scale of 3 mm/h that
   only heavier rain raises, so a drizzle never draws as a downpour; a dry quarter a dash. From 74 high a hairline says where moderate rain begins
-  (2.5 mm/h). A time stands under the bar it is the start of. Dry, the graph keeps 44 at least. The same bars stand small at a row's end and a tile's foot.
+  (2.5 mm/h); its word stands over that line where the bars are as low, at the drier end first, else over bars little higher, never on one; where neither has room, neither line nor word. A time stands under the bar it is the start of. Dry, the graph is 44 high in every card, right under the words. The same bars stand small at a row's end and a tile's foot.
   Tests `RainNextHourTests.S21203_`.
 - **[S-16435]** **The card lights under the pointer** (WR-13, [S-15745]): it is one item that opens the forecast on a click
   ([S-2037]), so the item layer's hover fill lights it whole under the pointer and its pressed fill pressed, never in edit mode or while it has no place.

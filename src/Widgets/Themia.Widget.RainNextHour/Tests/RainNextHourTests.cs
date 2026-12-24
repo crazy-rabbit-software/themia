@@ -77,11 +77,11 @@ public sealed class RainNextHourTests
     {
         var sheet = Sheet(Sky(Coming));
         Assert.Equal(["Rain in 15m"], Words(sheet.Answer));
-        Assert.Equal(["Light, 11:00 AM to 12:30 PM", "Light, until 12:30 PM", "Until 12:30 PM"], Words(sheet.Line).Select(w => w));
+        Assert.Equal(["Light, 11 AM to 12:30 PM", "Light, until 12:30 PM", "Until 12:30 PM"], Words(sheet.Line).Select(w => w));
         Assert.Equal(("15", "15m", "Rain", "15m"), (sheet.Dot[0].Words, sheet.Tag[0].Words, sheet.PairName[0].Words, sheet.PairValue[0].Words));
         Assert.Equal(("2.6 mm", "75% chance"), (sheet.Figure!.Words, sheet.FigureLine!.Words));
         Assert.Equal("Light, 2.6 mm until 12:30 PM", sheet.RowLine![0].Words);
-        Assert.Equal(["Rain in", "15m", "Until 12:30 PM"], sheet.Tile.Select(l => l.Wordings[0].Words));
+        Assert.Equal(["Rain in", "15m", "Until 12:30 PM", "Light"], sheet.Tile.Select(l => l.Wordings[0].Words));
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class RainNextHourTests
     {
         var facts = RainSay.Facts(Sky(Ending), 1)[0];
         Assert.Equal(["After that", "Heaviest", "Monday"], facts.Select(f => f.Name));
-        Assert.Equal(["Dry until Monday", "11:30 AM to 12:00 PM, still light", "Light showers, 5.8 mm, 85%"], facts.Select(f => f.Values[0].Text));
+        Assert.Equal(["Dry until Monday", "11:30 AM to 12 PM, still light", "Light showers, 5.8 mm, 85%"], facts.Select(f => f.Values[0].Text));
         Assert.Equal([["After that", "Heaviest"], ["Monday"]], RainSay.Facts(Sky(Ending), 2).Select(c => c.Select(f => f.Name).ToArray()));
         Assert.Equal(["Heaviest"], RainSay.Facts(Sky(Ending, []), 1)[0].Select(f => f.Name));
         Assert.Empty(RainSay.Facts(Sky(None, []), 1));
@@ -188,7 +188,7 @@ public sealed class RainNextHourTests
     [InlineData(800)]
     public void S21203_eight_bars_on_a_fixed_scale_each_over_its_own_time(double width)
     {
-        var plot = RainBars.Of(Sky(Coming), width, 74, 53);
+        var plot = RainBars.Of(Sky(Coming), width, 74, 53, 48, 12);
         Assert.Equal(8, plot.Bars.Count);
         var slot = width / 8;
         Assert.All(plot.Bars.Select((b, i) => (b, i)), p =>
@@ -197,7 +197,7 @@ public sealed class RainNextHourTests
             Assert.True(p.b.Width <= RainBars.Widest && slot - p.b.Width >= RainBars.Gap && p.b.Height <= 53);
         });
         Assert.Equal([true, true, false, false, false, false, false, false], plot.Bars.Select(b => b.Dry));
-        Assert.Equal(width < 260 ? ["Now", "11:30 AM"] : ["Now", "11:00 AM", "11:30 AM", "12:00 PM"], plot.Labels.Select(l => l.Text));
+        Assert.Equal(width < 260 ? ["Now", "11:30 AM"] : ["Now", "11 AM", "11:30 AM", "12 PM"], plot.Labels.Select(l => l.Text));
         Assert.All(plot.Labels, l => Assert.Contains(plot.Bars, b => Math.Abs(b.Left + (b.Width / 2) - l.At) < 0.001));
 
         // Moderate rain's line stands over light bars, with its word's whole line under the graph's top.
@@ -206,13 +206,71 @@ public sealed class RainNextHourTests
     }
 
     [Fact]
+    public void S21203_the_word_of_moderate_rain_never_stands_on_a_bar()
+    {
+        double[] heavy = [0, 0, 0.8, 2.4, 3.1, 1.9, 0.4, 0];
+        foreach (var amounts in new[] { Coming, Now, On, heavy, [2, 2, 0, 0, 0, 0, 0, 2.5], [0.7, 0, 0, 0, 0, 0, 0, 0] })
+        {
+            foreach (var (width, height) in from w in new[] { 100, 110, 160, 200, 300, 800 } from h in new[] { 74, 100, 200, 400 } select (w, h))
+            {
+                var (foot, at) = (height - 21.0, $"{string.Join(' ', amounts)} {width}x{height}");
+                var plot = RainBars.Of(Sky(amounts), width, height, foot, 52, 12);
+                var (left, top) = plot.Word;
+                if (plot.Moderate is not { } line)
+                {
+                    Assert.True(amounts.Max() >= 2, at);
+                    continue;
+                }
+
+                // It names its line, never a height far over it.
+                Assert.True(line - (top + AnswerType.Caption.LineHeight) <= foot / 4, at);
+                Assert.True(left >= 0 && left + 52 <= width && top >= 0, at);
+                Assert.All(plot.Bars.Where(b => b.Left < left + 52 && b.Left + b.Width > left), b => Assert.True(foot - b.Height >= top + AnswerType.Caption.LineHeight - 1, $"{at}: {b}"));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(Locale.En)]
+    [InlineData(Locale.De)]
+    public void S21201_every_strip_names_what_its_minutes_are_of_and_gives_them_their_unit(Locale locale)
+    {
+        foreach (var (amounts, minutes) in new[] { (Coming, 15), (Now, 45) })
+        {
+            var sheet = Sheet(Sky(amounts, locale: locale));
+            var whole = Formatting.Duration(locale, TimeSpan.FromMinutes(minutes));
+            for (var width = 60; width <= 800; width += 10)
+            {
+                foreach (var height in new[] { 20, 30 })
+                {
+                    var said = AnswerPlan.Lay(sheet, new AnswerBox(width, height), AnswerWalk.Measure).Pieces.Where(p => p.Text is not null).Select(p => p.Text!.Words).ToList();
+                    Assert.True(said.Any(w => w.Contains(whole, StringComparison.Ordinal)), $"{width}x{height}: {string.Join(" / ", said)}");
+                    Assert.True(width < 160 || said[0] != whole, $"{width}x{height}: {string.Join(" / ", said)}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21203_a_dry_window_s_dashes_stay_with_the_words()
+    {
+        var sheet = Sheet(Sky(None));
+        foreach (var (width, height) in new[] { (110, 300), (200, 400), (300, 200), (400, 700), (800, 600) })
+        {
+            var pieces = AnswerPlan.Lay(sheet, new AnswerBox(width, height, width >= 160 ? 30 : 0), AnswerWalk.Measure).Pieces;
+            var graph = pieces.Single(p => p.Part == AnswerPart.Graph);
+            Assert.True(graph.Height == RainSay.DryGraph && graph.Y - pieces.Where(p => p != graph).Max(p => p.Bottom) <= FamilySpace.S2, $"{width}x{height}: {graph}");
+        }
+    }
+
+    [Fact]
     public void S21203_a_drizzle_stays_low_a_downpour_raises_the_scale_and_a_dry_window_has_no_line()
     {
-        double Most(params double[] amounts) => RainBars.Of(Sky(amounts), 300, 120, 99).Bars.Max(b => b.Height);
+        double Most(params double[] amounts) => RainBars.Of(Sky(amounts), 300, 120, 99, 48, 12).Bars.Max(b => b.Height);
         Assert.True(Most(0.1, 0.1, 0, 0, 0, 0, 0, 0) < Most(0.6, 0.6, 0, 0, 0, 0, 0, 0));
         Assert.InRange(Most(8, 2, 0, 0, 0, 0, 0, 0), 60, 99);
-        Assert.Null(RainBars.Of(Sky(None), 300, 120, 99).Moderate);
-        Assert.Null(RainBars.Of(Sky(Coming), 300, 60, 39).Moderate);
+        Assert.Null(RainBars.Of(Sky(None), 300, 120, 99, 48, 12).Moderate);
+        Assert.Null(RainBars.Of(Sky(Coming), 300, 60, 39, 48, 12).Moderate);
         Assert.All(RainBars.Small(Sky(Coming).Outlook, 88, 32), b => Assert.True(b.Height <= 32 && b.Left >= 0 && b.Left + b.Width <= 88));
     }
 
@@ -228,6 +286,7 @@ public sealed class RainNextHourTests
         [
             .. AnswerWalk.Losses(Sheet(Sky(Coming, locale: locale)), "15", amount, end),
             .. AnswerWalk.Losses(Sheet(Sky(Coming[..8], locale: locale)), "15", amount),
+            .. AnswerWalk.Losses(Sheet(Sky(Coming)), "ight"),
             .. AnswerWalk.Losses(Sheet(Sky(Now, locale: locale)), "45", WeatherWords.Millimetres(locale, 2.4), stops),
             .. AnswerWalk.Losses(RainSay.Sheet(Sky(Coming, locale: locale), "From 8:12"), "15"),
         ];

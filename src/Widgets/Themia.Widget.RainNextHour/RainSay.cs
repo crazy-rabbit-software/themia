@@ -28,7 +28,7 @@ public static class RainSay
     /// <summary>The small bars at a row's end and at a tile's foot.</summary>
     public const double MarkWidth = 88, MarkHeight = 32, FootHeight = 16;
 
-    /// <summary>[S-21203] The least a dry window's dashes keep: they say one thing.</summary>
+    /// <summary>[S-21203] The height of a dry window's dashes, no more in a higher card: they say one thing.</summary>
     public const double DryGraph = 44;
 
     /// <summary>[S-21201] The rain a wording keeps the room of: a tenth is written under ten only.</summary>
@@ -91,10 +91,10 @@ public static class RainSay
 
         var sheet = sky.Outlook.Headline switch
         {
-            RainHeadline.StartsIn => Coming(sky),
-            RainHeadline.StopsIn => Raining(sky),
-            RainHeadline.Continues => Lasting(sky),
-            _ => Dry(sky),
+            RainHeadline.StartsIn => Coming(sky, stale is not null),
+            RainHeadline.StopsIn => Raining(sky, stale is not null),
+            RainHeadline.Continues => Lasting(sky, stale is not null),
+            _ => Dry(sky, stale is not null),
         };
         return sheet.Holding(text => Held(sky, text)) with
         {
@@ -118,7 +118,7 @@ public static class RainSay
             .HoldingFor(WeatherReport.Chance(locale, outlook.Chance), WeatherReport.Chance(locale, 100));
         if (Run(outlook) is { } run)
         {
-            string At(DateTimeOffset moment) => LocaleFormat.Time(locale, sky.At(moment));
+            string At(DateTimeOffset moment) => Clock(locale, sky.At(moment));
             var again = Again(outlook, run);
             foreach (var time in new[] { At(outlook.Steps[run.First].Start), At(outlook.Steps[run.Last].End), again < 0 ? string.Empty : At(outlook.Steps[again].Start) }.Distinct(StringComparer.Ordinal))
             {
@@ -132,6 +132,9 @@ public static class RainSay
 
         return sky.WetDays.Count == 0 ? text : WeatherWords.OnAnyDay(locale, text, sky.WetDays[0].Day, sky.Today);
     }
+
+    /// <summary>[S-21878] A clock time as the group writes it: a full hour "11 AM", any other "11:30 AM".</summary>
+    public static string Clock(Locale locale, TimeOnly at) => at.Minute == 0 ? LocaleFormat.HourSaid(locale, at.Hour) : LocaleFormat.Time(locale, at);
 
     /// <summary>What the pointer reads of a card too small for its words.</summary>
     public static string Tooltip(AnswerSheet sheet)
@@ -159,18 +162,18 @@ public static class RainSay
             new AnswerRun(whole[(at + number.Length)..], ColourRole.TextSecondary, false));
     }
 
-    private static AnswerSheet Coming(RainSky sky)
+    private static AnswerSheet Coming(RainSky sky, bool old)
     {
         var (locale, run) = (sky.Locale, Run(sky.Outlook)!.Value);
         var (number, whole) = Minutes(sky);
         var word = Word(locale, Peak(sky, run));
         var amount = WeatherWords.Millimetres(locale, run.Millimetres);
         var steps = sky.Outlook.Steps;
-        var end = LocaleFormat.Time(locale, sky.At(steps[run.Last].End));
+        var end = Clock(locale, sky.At(steps[run.Last].End));
         var until = RainNextHourStr.Rain_Until.Format(locale, ("time", end));
         var on = RainNextHourStr.Rain_NoEnd.Text(locale);
         IReadOnlyList<AnswerText> brief = run.Ends
-            ? [RainNextHourStr.Rain_WordAmountUntil.Format(locale, ("word", word), ("amount", amount), ("time", end)), RainNextHourStr.Rain_AmountUntil.Format(locale, ("amount", amount), ("time", end)), until]
+            ? [RainNextHourStr.Rain_WordAmountUntil.Format(locale, ("word", word), ("amount", amount), ("time", end)), RainNextHourStr.Rain_WordUntil.Format(locale, ("word", word), ("time", end)), RainNextHourStr.Rain_AmountUntil.Format(locale, ("amount", amount), ("time", end)), until]
             : [RainNextHourStr.Rain_WordAmount.Format(locale, ("word", word), ("amount", amount)), word];
         return Wet(sky, run) with
         {
@@ -178,63 +181,65 @@ public static class RainSay
             Tag = [Quiet(whole, number), number],
             PairName = [RainNextHourStr.Rain_Word.Text(locale)],
             PairValue = [whole],
-            Stack = [AnswerLine.Caption(RainNextHourStr.Rain_In.Text(locale)), AnswerLine.Strong(whole)],
+            Stack = [AnswerLine.Caption(RainNextHourStr.Rain_In.Text(locale)), AnswerLine.Strong(whole).Aged(old)],
             StackMore = run.Ends
                 ? [AnswerLine.Caption(word), AnswerLine.Caption(RainNextHourStr.Rain_UntilWord.Text(locale)) with { Refers = true }, AnswerLine.Caption(end) with { Refers = true }]
                 : [AnswerLine.Caption(word)],
-            Tile = [AnswerLine.Caption(RainNextHourStr.Rain_In.Text(locale)), AnswerLine.Title(Quiet(whole, number)), run.Ends ? AnswerLine.Caption(until, RainNextHourStr.Rain_To.Format(locale, ("time", end))) : AnswerLine.Caption(word)],
+            Tile = [AnswerLine.Caption(RainNextHourStr.Rain_In.Text(locale)), AnswerLine.Title(Quiet(whole, number)).Aged(old), .. run.Ends ? [AnswerLine.Caption(until, RainNextHourStr.Rain_To.Format(locale, ("time", end)))] : Array.Empty<AnswerLine>(), AnswerLine.Caption(word)],
             Answer = [RainNextHourStr.Rain_InSpan.Format(locale, ("span", whole))],
             Line = run.Ends
                 ?
                 [
-                    RainNextHourStr.Rain_Span.Format(locale, ("word", word), ("from", LocaleFormat.Time(locale, sky.At(steps[run.First].Start))), ("to", end)),
+                    RainNextHourStr.Rain_Span.Format(locale, ("word", word), ("from", Clock(locale, sky.At(steps[run.First].Start))), ("to", end)),
                     RainNextHourStr.Rain_WordUntil.Format(locale, ("word", word), ("time", end)),
                     until,
                 ]
                 : [RainNextHourStr.Rain_WordNoEnd.Format(locale, ("word", word)), on, word],
-            RowLine = run.Ends ? [.. brief.SkipLast(1)] : brief,
+            RowLine = [brief[0]],
+            LineWhole = run.Ends ? [RainNextHourStr.Rain_WordUntil.Format(locale, ("word", word), ("time", end)), brief[0]] : [],
 
             // Where the amount has no place at the end, the line says it.
             NarrowLine = brief,
         };
     }
 
-    private static AnswerSheet Raining(RainSky sky)
+    private static AnswerSheet Raining(RainSky sky, bool old)
     {
         var (locale, run) = (sky.Locale, Run(sky.Outlook)!.Value);
         var (number, whole) = Minutes(sky);
         var word = Word(locale, Now(sky));
         var amount = WeatherWords.Millimetres(locale, run.Millimetres);
-        var end = LocaleFormat.Time(locale, sky.At(sky.Outlook.Steps[run.Last].End));
+        var end = Clock(locale, sky.At(sky.Outlook.Steps[run.Last].End));
         var until = RainNextHourStr.Rain_Until.Format(locale, ("time", end));
         var now = RainNextHourStr.Rain_WordNow.Format(locale, ("word", word));
-        var again = Again(sky.Outlook, run) is var next and >= 0 ? RainNextHourStr.Rain_Again.Format(locale, ("time", LocaleFormat.Time(locale, sky.At(sky.Outlook.Steps[next].Start)))) : null;
+        var again = Again(sky.Outlook, run) is var next and >= 0 ? RainNextHourStr.Rain_Again.Format(locale, ("time", Clock(locale, sky.At(sky.Outlook.Steps[next].Start)))) : null;
         var dry = RainNextHourStr.Rain_DryIn.Text(locale);
         IReadOnlyList<AnswerText> ends = [RainNextHourStr.Rain_WordUntil.Format(locale, ("word", word), ("time", end)), until];
         IReadOnlyList<AnswerText> brief = again is not null
             ? [again]
-            : [RainNextHourStr.Rain_WordAmountUntil.Format(locale, ("word", word), ("amount", amount), ("time", end)), RainNextHourStr.Rain_AmountUntil.Format(locale, ("amount", amount), ("time", end)), until];
+            : [RainNextHourStr.Rain_WordAmountUntil.Format(locale, ("word", word), ("amount", amount), ("time", end)), RainNextHourStr.Rain_WordUntil.Format(locale, ("word", word), ("time", end)), RainNextHourStr.Rain_AmountUntil.Format(locale, ("amount", amount), ("time", end)), until];
         return Wet(sky, run) with
         {
             Dot = [number],
             Tag = [Quiet(whole, number), number],
             PairName = [RainNextHourStr.Rain_Stops.Text(locale)],
             PairValue = [whole],
-            Stack = [AnswerLine.Caption(dry), AnswerLine.Strong(whole)],
+            Stack = [AnswerLine.Caption(dry), AnswerLine.Strong(whole).Aged(old)],
             StackMore = [AnswerLine.Caption(word)],
-            Tile = [AnswerLine.Caption(dry), AnswerLine.Title(Quiet(whole, number)), AnswerLine.Caption(again is null ? [now, word] : [again, now, word])],
+            Tile = [AnswerLine.Caption(dry), AnswerLine.Title(Quiet(whole, number)).Aged(old), AnswerLine.Caption(again is null ? [now, word] : [again, now, word])],
             Answer = [RainNextHourStr.Rain_StopsInSpan.Format(locale, ("span", whole)), RainNextHourStr.Rain_DryInSpan.Format(locale, ("span", whole))],
 
             // Rain that comes back in the window is worth more than how hard it falls now.
             Line = again is null ? ends : [again],
             LineOver = rows => again is null || rows.Any(r => r.Name == RainNextHourStr.Rain_After.Text(locale)) ? ends : [again],
-            RowLine = again is null ? [.. brief.SkipLast(1)] : brief,
+            RowLine = [brief[0]],
+            LineWhole = again is null ? [ends[0], brief[0]] : [],
             NarrowLine = brief,
             StripLine = again is null ? [now] : [again, now],
         };
     }
 
-    private static AnswerSheet Lasting(RainSky sky)
+    private static AnswerSheet Lasting(RainSky sky, bool old)
     {
         var (locale, run) = (sky.Locale, Run(sky.Outlook)!.Value);
         var span = Window(sky);
@@ -246,17 +251,17 @@ public static class RainSay
             Tag = [RainNextHourStr.Rain_Word.Text(locale)],
             PairName = [title],
             PairValue = [span],
-            Stack = [AnswerLine.Caption(title), AnswerLine.Strong(span)],
+            Stack = [AnswerLine.Caption(title), AnswerLine.Strong(span).Aged(old)],
             StackMore = [AnswerLine.Caption(word)],
-            Tile = [AnswerLine.Caption(title), AnswerLine.Title(span), AnswerLine.Caption(RainNextHourStr.Rain_WordNow.Format(locale, ("word", word)), word)],
+            Tile = [AnswerLine.Caption(title), AnswerLine.Title(span).Aged(old), AnswerLine.Caption(RainNextHourStr.Rain_WordNow.Format(locale, ("word", word)), word)],
             Answer = [RainNextHourStr.Rain_ForSpan.Format(locale, ("span", span))],
             Line = run.Ends
-                ? [RainNextHourStr.Rain_WordUntil.Format(locale, ("word", word), ("time", LocaleFormat.Time(locale, sky.At(sky.Outlook.Steps[run.Last].End)))), word]
+                ? [RainNextHourStr.Rain_WordUntil.Format(locale, ("word", word), ("time", Clock(locale, sky.At(sky.Outlook.Steps[run.Last].End)))), word]
                 : [RainNextHourStr.Rain_WordNoEnd.Format(locale, ("word", word)), RainNextHourStr.Rain_NoEnd.Text(locale), word],
         };
     }
 
-    private static AnswerSheet Dry(RainSky sky)
+    private static AnswerSheet Dry(RainSky sky, bool old)
     {
         var locale = sky.Locale;
         var span = Window(sky);
@@ -268,8 +273,8 @@ public static class RainSay
             Tag = [RainNextHourStr.Rain_Dry.Text(locale)],
             PairName = [title],
             PairValue = [span],
-            Stack = [AnswerLine.Caption(title), AnswerLine.Strong(span)],
-            Tile = [AnswerLine.Caption(title), AnswerLine.Title(span), AnswerLine.Caption([.. tile.Select(t => (AnswerText)t)])],
+            Stack = [AnswerLine.Caption(title), AnswerLine.Strong(span).Aged(old)],
+            Tile = [AnswerLine.Caption(title), AnswerLine.Title(span).Aged(old), AnswerLine.Caption([.. tile.Select(t => (AnswerText)t)])],
             Answer = [RainNextHourStr.Rain_DryForSpan.Format(locale, ("span", span))],
             AnswerElse = [RainNextHourStr.Rain_Dry.Text(locale)],
             Line = [.. line.Select(t => (AnswerText)t)],
@@ -278,7 +283,10 @@ public static class RainSay
             // The next wet day's amount is its row's to say.
             LineOver = rows => [.. (rows.Count > 0 ? inBar : line).Select(t => (AnswerText)t)],
             NoStripFigure = true,
+
+            // Nothing to plot: the dashes stay right under the words, one block with them.
             GraphLeast = DryGraph,
+            GraphMost = DryGraph,
         };
     }
 
@@ -376,7 +384,7 @@ public static class RainSay
         FactRow Row(params IReadOnlyList<FactValue> says) => new(RainNextHourStr.Rain_After.Text(locale), says) { Shorter = [RainNextHourStr.Rain_AfterShort.Text(locale)] };
         if (Again(sky.Outlook, run) is var again and >= 0)
         {
-            return Row(FactValue.Plain(RainNextHourStr.Rain_Again.Format(locale, ("time", LocaleFormat.Time(locale, sky.At(sky.Outlook.Steps[again].Start))))));
+            return Row(FactValue.Plain(RainNextHourStr.Rain_Again.Format(locale, ("time", Clock(locale, sky.At(sky.Outlook.Steps[again].Start))))));
         }
 
         // Rain of today's that the window does not hold is still to come, or fell already: nothing is promised.
@@ -412,13 +420,13 @@ public static class RainSay
             last++;
         }
 
-        var span = RainNextHourStr.Rain_Times.Format(locale, ("from", LocaleFormat.Time(locale, sky.At(steps[first].Start))), ("to", LocaleFormat.Time(locale, sky.At(steps[last].End))));
+        var span = RainNextHourStr.Rain_Times.Format(locale, ("from", Clock(locale, sky.At(steps[first].Start))), ("to", Clock(locale, sky.At(steps[last].End))));
         var hard = (RainRules.Intensity(most) switch
         {
             RainIntensity.Heavy => RainNextHourStr.Rain_SpanHeavy,
             RainIntensity.Moderate => RainNextHourStr.Rain_SpanModerate,
             _ => RainNextHourStr.Rain_SpanLight,
         }).Format(locale, ("span", span));
-        return new FactRow(RainNextHourStr.Rain_Heaviest.Text(locale), FactValue.Plain(hard), FactValue.Plain(span), FactValue.Plain(LocaleFormat.Time(locale, sky.At(steps[first].Start))));
+        return new FactRow(RainNextHourStr.Rain_Heaviest.Text(locale), FactValue.Plain(hard), FactValue.Plain(span), FactValue.Plain(Clock(locale, sky.At(steps[first].Start))));
     }
 }

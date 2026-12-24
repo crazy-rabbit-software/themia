@@ -115,7 +115,8 @@ internal sealed partial class RainNextHourView : AnswerView
             return;
         }
 
-        var plot = RainBars.Of(sky, graph.Width, graph.Height, graph.Foot);
+        var moderate = RainNextHourStr.Rain_Moderate.Text(sky.Locale);
+        var plot = RainBars.Of(sky, graph.Width, graph.Height, graph.Foot, graph.Wide(moderate), graph.Inset);
         if (plot.Moderate is { } line)
         {
             graph.Rule(line);
@@ -126,15 +127,9 @@ internal sealed partial class RainNextHourView : AnswerView
             graph.Bar(bar.Left, bar.Width, bar.Height, bar.Dry ? ColourRole.TextDisabled : ColourRole.Accent);
         }
 
-        if (plot.Moderate is { } moderate)
+        if (plot.Moderate is not null)
         {
-            // The word stands where the bars are low: at the right end while it rains now.
-            var right = sky.Outlook.Headline is RainHeadline.StopsIn or RainHeadline.Continues;
-            graph.Words(
-                RainNextHourStr.Rain_Moderate.Text(sky.Locale),
-                right ? graph.Width - graph.Inset : graph.Inset,
-                moderate - AnswerType.Caption.LineHeight,
-                anchor: right ? AnswerAnchor.End : AnswerAnchor.Start);
+            graph.Words(moderate, plot.Word.Left, plot.Word.Top, anchor: AnswerAnchor.Start);
         }
 
         graph.Axis(plot.Labels);
