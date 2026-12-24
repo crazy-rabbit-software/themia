@@ -13691,6 +13691,8 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 - **[S-21057]** **A name is a list of ways** (`PressNames`), ranked by how much each says: a larger card never draws one of a higher rank, and a fact stands
   only with one that says all of it. Every form a box can hold is planned and the one that says the most drawn (`PressPlan.Most`), the box's own form
   first; a small card says no more than the narrowest tile that contains it, so a tile's size is always a tile.
+- **[S-21059]** On a Transparent card an armed power button lies on a plate of its own ([S-21058]) with a card's corners and inset: its red text is never on a
+  bare wallpaper.
 - **[S-21051]** The forms, by the table the controls share ([S-21000]): **under 30 high** the button and the name in Caption, or the button alone,
   round in its middle; **under 60** one Body line: the glyph (its button 20), the name, the short fact at the right inset; **under 100 wide**
   the only centred one: glyph (its button 28) over the name, on two lines where one does not hold it, the short fact under it; a **tile** the glyph (its button 32) at the inset, the

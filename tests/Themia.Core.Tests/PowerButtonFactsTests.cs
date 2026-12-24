@@ -97,6 +97,17 @@ public sealed class PowerButtonFactsTests
     }
 
     [Fact]
+    public void S21062_on_its_way_it_says_so_and_keeps_its_rows()
+    {
+        var running = Card(PowerAction.Shutdown, PowerLook.Running).Facts;
+        Assert.Equal(("Working", "Working", 2), (running.Long, running.Short, running.Rows.Count));
+    }
+
+    [Fact]
+    public void S21066_a_reason_never_ends_in_the_air()
+        => Assert.Equal("This account is not allowed to do it", PowerActionRules.FailureReason(Locale.En, new PowerOutcome(PowerFailure.NotAllowed, 0)));
+
+    [Fact]
     public void S21062_where_it_cannot_it_says_so_with_no_rows()
     {
         var off = Card(PowerAction.Hibernate, PowerLook.Unavailable);

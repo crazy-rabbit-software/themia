@@ -26,7 +26,8 @@ internal enum DiscLook
 }
 
 /// <summary>[S-21053] What a pressed card's parts are drawn with; where they stand is the plan's.</summary>
-internal sealed record PressInk(string Glyph, ColourRole GlyphRole, DiscLook Disc = DiscLook.None, ColourRole Name = ColourRole.TextPrimary, ColourRole Fact = ColourRole.TextSecondary, bool? SwitchOn = null);
+/// <param name="Plate">[S-21059] On a Transparent card this state lies on a plate of its own: its text is in a colour no wallpaper is sure to carry.</param>
+internal sealed record PressInk(string Glyph, ColourRole GlyphRole, DiscLook Disc = DiscLook.None, ColourRole Name = ColourRole.TextPrimary, ColourRole Fact = ColourRole.TextSecondary, bool? SwitchOn = null, bool Plate = false);
 
 /// <summary>
 /// [S-21050] Draws a pressed card's plan (<see cref="PressPlan"/>): the kind's own layout says where its parts stand, asked with the drawn
@@ -40,6 +41,7 @@ internal sealed partial class PressFace : PlacedPanel
     /// <summary>[S-21053] The switch's outline while its state is not read yet.</summary>
     private const double WaitingOutline = 0.45;
 
+    private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius) };
     private readonly Border _disc = new();
     private readonly FontIcon _glyph = Family.Glyph(string.Empty);
     private readonly TextBlock _name = Family.Text(FamilyType.Caption);
@@ -68,6 +70,7 @@ internal sealed partial class PressFace : PlacedPanel
     };
 
     private readonly TextRuler _ruler = new();
+    private bool _bare;
     private Func<double, double, PressMeasures, PressPlan>? _layout;
     private (double Width, double Height, PressPlan Plan)? _laid;
     private PressInk _ink = new(string.Empty, ColourRole.TextPrimary);
@@ -79,22 +82,26 @@ internal sealed partial class PressFace : PlacedPanel
 
         // Whichever of the two is shown first: the glyph stands on its button.
         Canvas.SetZIndex(_glyph, 1);
+        Canvas.SetZIndex(_plate, -1);
     }
 
     /// <summary>[S-20055] Whether the card is Transparent: nothing keeps an inset then.</summary>
     public bool Bare
     {
-        get => _rows.Bare;
+        get => _bare;
         set
         {
-            if (value != _rows.Bare)
+            if (value != _bare)
             {
-                _rows.Bare = value;
+                _bare = value;
                 _laid = null;
                 Again();
             }
         }
     }
+
+    /// <summary>[S-21059] The plate is a ground: on it the parts keep a card's inset.</summary>
+    private bool Plated => _bare && _ink.Plate;
 
     /// <summary>Draw what <paramref name="layout"/> plans for the box, with <paramref name="ink"/>.</summary>
     public void Show(Func<double, double, PressMeasures, PressPlan> layout, PressInk ink)
@@ -120,11 +127,16 @@ internal sealed partial class PressFace : PlacedPanel
 
         // The parts are written on a new size or new words only, else placed: writing in every pass would ask for the next one.
         var fresh = _laid is not { } laid || laid.Width != width || laid.Height != height;
-        var plan = fresh ? layout(width, height, new PressMeasures(Wide, Bare)) : _laid!.Value.Plan;
+        var plan = fresh ? layout(width, height, new PressMeasures(Wide, _bare && !Plated)) : _laid!.Value.Plan;
         _laid = (width, height, plan);
         if (fresh)
         {
             Write(plan);
+        }
+
+        if (Plated)
+        {
+            Put(_plate, new GraphBox(0, 0, width, height));
         }
 
         if (plan.Mark is { } mark)
@@ -148,6 +160,11 @@ internal sealed partial class PressFace : PlacedPanel
     /// <summary>What the parts say and how they are coloured.</summary>
     private void Write(PressPlan plan)
     {
+        if (Plated)
+        {
+            _plate.Background = Family.Brush(ColourRole.CriticalGround);
+        }
+
         if (plan.Mark is { } mark)
         {
             Paint(mark);
@@ -164,6 +181,7 @@ internal sealed partial class PressFace : PlacedPanel
 
         if (plan.Rows is not null)
         {
+            _rows.Bare = _bare && !Plated;
             _rows.Show(plan.RowsShown);
         }
     }
