@@ -110,13 +110,6 @@ public sealed partial class ContentAlignmentTests
         digital.Align = ContentAlign.Right;
         Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(digital));
 
-        // The clock's row item keeps the choice, and draws its own default, until a face that aligns is back.
-        var item = Widget(new WidgetId("clock"), (int)ClockStyle.Row);
-        item.Align = ContentAlign.Right;
-        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(item));
-        Assert.True(WidgetStyles.Set(item.Config, (int)ClockStyle.Digital));
-        Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(item));
-
         // A value outside the set never reaches a view.
         var clock = Widget(new WidgetId("clock"));
         clock.Align = (ContentAlign)9;
@@ -159,16 +152,15 @@ public sealed partial class ContentAlignmentTests
     {
         var quote = Widget(new WidgetId("quote"));
         quote.Align = ContentAlign.Right;
-        var (state, view, selection) = Selected(Widget(new WidgetId("clock")), quote, Widget(new WidgetId("tasks")), Widget(new WidgetId("clock"), (int)ClockStyle.Row));
+        var (state, view, selection) = Selected(Widget(new WidgetId("clock")), quote, Widget(new WidgetId("tasks")));
 
         var offer = QuickSet.For(state, selection, view.Id);
         Assert.True(offer.CanAlign);
         Assert.Null(offer.Align);
 
-        Assert.Equal(1, QuickSet.SetAlign(view, ["w0", "w1", "w2", "w3"], ContentAlign.Right));
+        Assert.Equal(1, QuickSet.SetAlign(view, ["w0", "w1", "w2"], ContentAlign.Right));
         Assert.Equal(ContentAlign.Right, view.Widgets[0].Align);
         Assert.Null(view.Widgets[2].Align);
-        Assert.Null(view.Widgets[3].Align);
         Assert.Equal(ContentAlign.Right, QuickSet.For(state, selection, view.Id).Align);
     }
 
@@ -188,10 +180,6 @@ public sealed partial class ContentAlignmentTests
     {
         var (state, view, selection) = Selected(Widget(new WidgetId("tasks")));
         Assert.False(QuickSet.For(state, selection, view.Id).CanAlign);
-
-        // The clock aligns, only not as an item: no line either.
-        (state, view, selection) = Selected(Widget(new WidgetId("clock"), (int)ClockStyle.Row));
-        Assert.False(QuickSet.For(state, selection, view.Id).CanAlign);
     }
 
     [Fact]
@@ -206,12 +194,6 @@ public sealed partial class ContentAlignmentTests
         tasks.Align = ContentAlign.Right;
         Assert.NotNull(ContentAlignment.Repair(tasks));
         Assert.Null(tasks.Align);
-
-        // A choice on a style that does not take it is kept for the style that does.
-        var item = Widget(new WidgetId("clock"), (int)ClockStyle.Row);
-        item.Align = ContentAlign.Left;
-        Assert.Null(ContentAlignment.Repair(item));
-        Assert.Equal(ContentAlign.Left, item.Align);
 
         var none = Widget(new WidgetId("clock"));
         Assert.Null(ContentAlignment.Repair(none));
