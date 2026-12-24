@@ -67,12 +67,12 @@ public static class OfficeScreens
                 return new KitScreen(KitScreenKind.NoAccounts, string.Empty, false, []);
 
             case OfficeLoadState.AccountsGone:
-                return new KitScreen(KitScreenKind.AccountsGone, OfficeProblems.Message(FetchStatus.NotConfigured, subject, locale), true, []);
+                return new KitScreen(KitScreenKind.AccountsGone, OfficeProblems.Message(FetchStatus.NotConfigured, subject, locale), true, []) { Shorter = [Strings.Get(locale, Str.Message_SignedOut)] };
         }
 
         if (!load.AnyData && Worst(load.Problems) is { } worst)
         {
-            return new KitScreen(KitScreenKind.Problem, OfficeProblems.Message(worst.Status, subject, locale), OfficeProblems.NeedsUser(worst.Status), []);
+            return new KitScreen(KitScreenKind.Problem, OfficeProblems.Message(worst.Status, subject, locale), OfficeProblems.NeedsUser(worst.Status), []) { Shorter = FetchState.Wordings(locale, worst.Status) };
         }
 
         return new KitScreen(KitScreenKind.Items, string.Empty, load.Problems.Any(p => OfficeProblems.NeedsUser(p.Status)), []);

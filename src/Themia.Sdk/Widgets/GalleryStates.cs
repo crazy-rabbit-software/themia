@@ -82,6 +82,18 @@ public static class GalleryFormatting
         _ => StatusKind.Problem,
     };
 
+    /// <summary>[S-22523] What <see cref="StatusMessage(GalleryStatus, FolderPathProblem, GallerySource)"/> says, shorter, longest first.</summary>
+    public static IReadOnlyList<string> Shorter(Locale locale, GalleryStatus status) => status switch
+    {
+        GalleryStatus.NoFolder or GalleryStatus.NoFile => [],
+        GalleryStatus.Loading => [FetchState.Message(locale, FetchStatus.Loading)],
+        GalleryStatus.Ok or GalleryStatus.NoImages => [Strings.Get(locale, Str.Message_NoPictures), Strings.Get(locale, Str.Message_Nothing)],
+        GalleryStatus.Offline => FetchState.Wordings(locale, FetchStatus.Offline),
+        GalleryStatus.NotFound => FetchState.Wordings(locale, FetchStatus.NotFound),
+        GalleryStatus.AccessDenied => FetchState.Shorter(locale, FetchStatus.Forbidden),
+        _ => [Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)],
+    };
+
     /// <summary>
     /// [S-6714] Whether the Status row offers Retry: only where reading again can help (a read that failed,
     /// Bing that did not answer), never for a path, a refusal or a file that only an edit or the user mends.

@@ -1,59 +1,171 @@
 using Themia.Core.Geometry;
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Bases.Message;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-18670]..[S-18673] The message base: its one layout (WR-52) and its one data rule (WR-53, WR-54).</summary>
+/// <summary>[S-18670]..[S-18673] [S-22520]..[S-22528] The message base: its one layout (WR-52) and its one data rule (WR-53, WR-54).</summary>
 public sealed class MessageBaseTests
 {
-    /// <summary>"Couldn't reach the weather service" on one Body line, and a Retry button.</summary>
-    private static readonly MessageMeasure Failed = new(Sentence: 230, Action: 64, SmallAction: 44);
+    private const string Reach = "Can't reach the service";
 
-    /// <summary>A quiet one: a sentence alone.</summary>
-    private static readonly MessageMeasure Quiet = new(Sentence: 150);
+    private static readonly MessageLabel Retry = new(59, 47);
 
-    /// <summary>With a detail line under the sentence.</summary>
-    private static readonly MessageMeasure Detailed = new(Sentence: 180, Detail: 120, Action: 64, SmallAction: 44);
+    /// <summary>A failed load: its ladder and Retry.</summary>
+    private static readonly MessageMeasure Failed = Said([Reach, "No answer", "Failed"], action: true);
 
-    /// <summary>The same as words, as the view measures them.</summary>
-    private static readonly MessageMeasure Worded = Failed with { Words = [52, 38, 24, 48, 48], Space = 5 };
+    /// <summary>A quiet one: a sentence alone, with nothing shorter.</summary>
+    private static readonly MessageMeasure Quiet = Said(["Drag desktop icons here"]);
 
-    private static readonly double[] Widths = [20, 30, 40, 60, 80, 100, 110, 160, 200, 240, 300, 440, 600, 800];
+    /// <summary>A long sentence, a shorter one and two labels.</summary>
+    private static readonly MessageMeasure Long = Said(["These accounts did not allow this widget to read this.", "Not allowed", "Denied"]) with
+    {
+        Labels = [new(170, 140), new(59, 45)], ActionGlyph = true,
+    };
 
-    private static readonly double[] Heights = [20, 30, 40, 60, 80, 100, 130, 160, 240, 400, 800];
+    private static readonly Dictionary<string, MessageMeasure> Every = new()
+    {
+        ["failed"] = Failed,
+        ["failed, two sources"] = Failed with { Detail = 220 },
+        ["failed, no glyph for its action"] = Failed with { ActionGlyph = false },
+        ["quiet"] = Quiet,
+        ["quiet with a detail"] = Quiet with { Detail = 90 },
+        ["loading"] = Said(["Loading"]),
+        ["long"] = Long,
+        ["long with a detail"] = Long with { Detail = 420 },
+        ["words nobody measured"] = new([new(new(230), new(197))], 120, [Retry]),
+    };
+
+    /// <summary>Text as the view measures it: about 0.44 em a letter, broken between its words.</summary>
+    private static MessageText Text(string text, double size)
+        => new(Math.Ceiling(text.Length * size * 0.44), [.. text.Split(' ').Select(w => Math.Ceiling(w.Length * size * 0.44))], size * 0.3);
+
+    private static MessageMeasure Said(string[] wordings, bool action = false)
+        => new([.. wordings.Select(w => new MessageWords(Text(w, FamilyType.BodySize), Text(w, FamilyType.CaptionSize)))], 0, action ? [Retry] : [], action);
+
+    /// <summary>What a message drawn so says: every wording from the drawn one down, since a longer one says the shorter.</summary>
+    private static IEnumerable<string> Facts(MessageLay lay, MessageMeasure m)
+    {
+        if (Drawn(lay).Any())
+        {
+            yield return "that something is the matter";
+        }
+
+        if (lay.Sentence.Width > 0)
+        {
+            for (var n = lay.Wording; n < m.Wordings.Count; n++)
+            {
+                yield return $"wording {n}";
+            }
+
+            if (lay.Glyph.Width > 0)
+            {
+                yield return "the picture";
+            }
+        }
+
+        if (lay.Detail.Width > 0)
+        {
+            yield return "the detail";
+        }
+
+        if (lay.Action.Width > 0)
+        {
+            yield return "the action";
+            for (var n = lay.Label; n >= 0 && n < m.Labels!.Count; n++)
+            {
+                yield return $"label {n}";
+            }
+        }
+    }
 
     [Fact]
-    public void S20790_every_part_stands_inside_every_card_centred_legible_and_apart()
+    public void S22522_a_larger_card_never_says_less()
     {
-        foreach (var m in new[] { Failed, Quiet, Detailed, Worded })
+        foreach (var (state, m) in Every)
         {
-            foreach (var width in Widths)
+            BoxWalk.Contain(state, (w, h) => Facts(MessageLayout.Lay(w, h, m), m));
+        }
+    }
+
+    /// <summary>The bar stands by the box, whatever the body says: under it the message takes the wording that fits there.</summary>
+    [Fact]
+    public void S22528_under_a_title_bar_the_message_says_what_the_body_holds()
+    {
+        var band = HeadLayout.NaturalBand;
+        foreach (var item in new[] { HeadItem.Row(60, FamilyShape.Row1, lead: true), new HeadItem(60, 40, Own: true) })
+        {
+            HeadForm Form(double w, double h) => HeadForms.Fit(w, h, band, 90, item);
+            MessageLay At(double w, double h, MessageMeasure m) => MessageLayout.Lay(w, Form(w, h) == HeadForm.Bar ? h - band : h, m);
+            foreach (var (state, m) in Every)
             {
-                foreach (var height in Heights)
+                // Two cards alike in their bar: the larger says all the smaller does.
+                foreach (var bar in new[] { true, false })
                 {
-                    var lay = MessageLayout.Lay(width, height, m);
-                    var at = $"{width}x{height} {lay}";
-                    var boxes = Drawn(lay).ToList();
-                    Assert.NotEmpty(boxes);
-                    foreach (var box in boxes)
+                    var said = new Dictionary<(double W, double H), HashSet<string>>();
+                    for (var w = 20.0; w <= 800; w += 10)
                     {
-                        Assert.True(box.X >= FamilySpace.CentredInsetAt(width) - 0.01 && box.Right <= width - FamilySpace.CentredInsetAt(width) + 0.01, at);
-                        Assert.True(box.Y >= FamilySpace.CentredInsetAt(height) - 0.01 && box.Bottom <= height - FamilySpace.CentredInsetAt(height) + 0.01, at);
+                        for (var h = 20.0; h <= 800; h += 10)
+                        {
+                            if (Form(w, h) == HeadForm.Bar == bar)
+                            {
+                                said[(w, h)] = [.. Facts(At(w, h, m), m)];
+                            }
+                        }
                     }
 
-                    var block = lay.Block;
-                    Assert.Equal(width - block.Right, block.X, 3);
-                    Assert.Equal(height - block.Bottom, block.Y, 3);
-                    Assert.True(lay.GlyphSize is 0 or >= ScaleFloor.Glyph - LayoutMath.Tolerance, at);
-                    Assert.True(lay.SentenceLines == 0 || FamilyType.Body.FontSize * lay.Scale >= ScaleFloor.Text - LayoutMath.Tolerance, at);
-                    Assert.True(lay.Detail.Width <= 0 || FamilyType.Caption.FontSize * lay.Scale >= ScaleFloor.Text - LayoutMath.Tolerance, at);
-                    Assert.True(lay.Scale is > 0 and <= MessageLayout.MostScale, at);
+                    Assert.NotEmpty(said);
+                    foreach (var ((w, h), facts) in said)
+                    {
+                        Assert.True(facts.Count > 0, $"{state} {w}x{h} is empty");
+                        foreach (var next in new[] { (w + 10, h), (w, h + 10) })
+                        {
+                            Assert.True(!said.TryGetValue(next, out var more) || facts.IsSubsetOf(more), $"{state}: {w}x{h} says more than {next}");
+                        }
+                    }
+                }
+            }
+        }
 
-                    // The button never stands without the words that say what it does.
-                    Assert.True(lay.Action.Width <= 0 || lay.Sentence.Width > 0, at);
+        var under = MessageLayout.Lay(200, 100 - band, Failed);
+        Assert.Equal((HeadForm.Bar, 0, true), (HeadForms.Fit(200, 100, band, 90, new HeadItem(60, 40, Own: true)), under.Wording, under.Action.Width > 0));
+    }
+
+    [Fact]
+    public void S22524_every_part_stands_inside_every_card_centred_on_a_step_and_apart()
+    {
+        foreach (var (state, m) in Every)
+        {
+            for (var width = 20.0; width <= 800; width += 10)
+            {
+                for (var height = 20.0; height <= 800; height += height < 200 ? 10 : 100)
+                {
+                    var lay = MessageLayout.Lay(width, height, m);
+                    var at = $"{state} {width}x{height} {lay}";
+                    var boxes = Drawn(lay).ToList();
+                    Assert.True(boxes.Count > 0, at);
+                    var (across, down) = (FamilySpace.CentredInsetAt(width) - 0.01, FamilySpace.CentredInsetAt(height) - 0.01);
+                    Assert.True(boxes.All(b => b.X >= across && b.Right <= width - across && b.Y >= down && b.Bottom <= height - down), at);
+
+                    var block = lay.Block;
+                    Assert.True(Math.Abs(width - block.Right - block.X) < 0.01 && Math.Abs(height - block.Bottom - block.Y) < 0.01, at);
+
+                    // One of the family's sizes; under them only the shortest words, or the mark.
+                    Assert.True(lay.Scale is > 0 and <= 1, at);
+                    Assert.True(lay.Scale >= 0.999 || lay is { Form: MessageForm.Icon or MessageForm.Text, Says: <= 1 }, at);
+                    Assert.True(lay.GlyphSize is 0 or 16 or 32 || lay.Form == MessageForm.Icon, at);
+                    Assert.True(lay.Form != MessageForm.Icon || lay.GlyphSize is >= ScaleFloor.Glyph and <= 16, at);
+                    Assert.True(lay.Form == MessageForm.Icon || (lay.Caption ? 12 : 14) * lay.Scale >= ScaleFloor.Text - LayoutMath.Tolerance, at);
+
+                    // The picture beside the sentence alone, at its own step; the button beside it too.
+                    Assert.True(lay.Form == MessageForm.Icon || lay.GlyphSize == 0 || lay is { Wording: 0, Caption: false }, at);
+                    Assert.True(lay.Action.Width <= 0 || lay.Wording == 0, at);
+                    Assert.True(lay.Action.Width <= 0 || Math.Abs(lay.Action.Width - m.Action(lay.Label, lay.Small)) < 0.01, at);
                     for (var i = 0; i < boxes.Count; i++)
                     {
                         for (var j = i + 1; j < boxes.Count; j++)
@@ -67,77 +179,112 @@ public sealed class MessageBaseTests
         }
     }
 
-    [Fact]
-    public void S20790_a_larger_card_never_says_less()
+    /// <summary>The boxes the reviews found blank, low or with a lone large glyph.</summary>
+    [Theory]
+    [InlineData(20, 20, MessageForm.Icon, -1)]
+    [InlineData(40, 20, MessageForm.Text, 2)]
+    [InlineData(80, 20, MessageForm.Text, 1)]
+    [InlineData(200, 20, MessageForm.Text, 0)]
+    [InlineData(300, 30, MessageForm.Line, 0)]
+    [InlineData(300, 60, MessageForm.Line, 0)]
+    [InlineData(110, 100, MessageForm.Stack, 0)]
+    [InlineData(300, 160, MessageForm.Stack, 0)]
+    [InlineData(800, 800, MessageForm.Stack, 0)]
+    public void S22522_a_failed_load_says_so_in_words_from_40_wide_up(double width, double height, MessageForm form, int wording)
     {
-        foreach (var m in new[] { Failed, Quiet, Detailed, Worded })
+        var lay = MessageLayout.Lay(width, height, Failed);
+        Assert.True((form, wording) == (lay.Form, lay.Wording), lay.ToString());
+    }
+
+    [Fact]
+    public void S22521_the_mark_stands_alone_only_where_no_wording_does()
+    {
+        Assert.Equal(16, MessageLayout.Lay(20, 20, Failed).GlyphSize);
+        foreach (var (state, m) in Every)
         {
-            for (var width = 20.0; width < 800; width += 10)
+            for (var width = 20.0; width <= 100; width += 10)
             {
-                foreach (var height in Heights)
+                for (var height = 20.0; height <= 100; height += 10)
                 {
-                    var here = MessageLayout.Lay(width, height, m).Says;
-                    Assert.True(MessageLayout.Lay(width + 10, height, m).Says >= here, $"{width}x{height}, wider");
-                    Assert.True(MessageLayout.Lay(width, height + 10, m).Says >= here, $"{width}x{height}, taller");
+                    var least = m.Wordings.Min(w => w.Caption.Width) * ScaleFloor.Text / FamilyType.CaptionSize;
+                    var fits = least <= width - (2 * FamilySpace.CentredInsetAt(width));
+                    Assert.True(!fits || MessageLayout.Lay(width, height, m).Form != MessageForm.Icon, $"{state} {width}x{height}");
                 }
             }
         }
     }
 
-    [Theory]
-    [InlineData(20, 20, MessageForm.Icon)]
-    [InlineData(40, 20, MessageForm.Icon)]
-    [InlineData(30, 400, MessageForm.Icon)]
-    [InlineData(600, 20, MessageForm.Line)]
-    [InlineData(300, 30, MessageForm.Line)]
-    [InlineData(110, 100, MessageForm.Stack)]
-    [InlineData(800, 60, MessageForm.Row)]
-    [InlineData(400, 400, MessageForm.Stack)]
-    public void S20790_the_parts_leave_in_one_order(double width, double height, MessageForm form)
-    {
-        var lay = MessageLayout.Lay(width, height, Worded);
-        Assert.True(form == lay.Form, lay.ToString());
-    }
-
     [Fact]
-    public void S18671_it_stacks_at_its_type_where_the_card_holds_the_stack_and_lies_as_a_centred_row_where_it_does_not()
+    public void S22525_it_stacks_where_the_card_holds_the_stack_and_lies_in_a_line_where_it_does_not()
     {
-        // Owner, 2026-12-10, WR-52: "V3 Stacked centred".
+        // Owner, 2026-12-10, WR-52: "V3 Stacked centred ... but it switches to the row form whenever the card is under about 100 tall".
         var stack = MessageLayout.Lay(300, 200, Failed);
-        Assert.Equal((MessageForm.Stack, 1.0, MessageLayout.Glyph), (stack.Form, stack.Scale, stack.GlyphSize));
+        Assert.Equal((MessageForm.Stack, 1.0, MessageLayout.Glyph, false), (stack.Form, stack.Scale, stack.GlyphSize, stack.Small));
         Assert.True(stack.Glyph.Bottom <= stack.Sentence.Y && stack.Sentence.Bottom <= stack.Action.Y, "glyph over sentence over action");
-        Assert.Equal(MessageLayout.ActionHeight, stack.Action.Height, 6);
 
-        // Under about 100 tall: the row, as wide as its parts, centred.
-        var row = MessageLayout.Lay(440, 60, Failed);
-        Assert.Equal((MessageForm.Row, 1.0), (row.Form, row.Scale));
-        Assert.Equal(Failed.Sentence, row.Sentence.Width, 6);
+        var line = MessageLayout.Lay(300, 60, Failed);
+        Assert.Equal((MessageForm.Line, MessageLayout.SmallGlyph, 1, false), (line.Form, line.GlyphSize, line.SentenceLines, line.Caption));
+        Assert.True(line.Glyph.Right <= line.Sentence.X && line.Sentence.Right <= line.Action.X, "glyph, sentence, action");
+        Assert.True(MessageLayout.Lay(300, 30, Failed) is { Form: MessageForm.Line, Small: true });
     }
 
     [Fact]
-    public void S20790_a_large_card_grows_the_message_gently()
+    public void S22524_a_large_card_does_not_grow_the_message()
     {
-        Assert.Equal(1, MessageLayout.Lay(400, 400, Failed).Scale);
-        Assert.InRange(MessageLayout.Lay(800, 800, Quiet).Scale, 1.01, MessageLayout.MostScale);
-        Assert.Equal(MessageLayout.MostScale, MessageLayout.Lay(3000, 3000, Quiet).Scale);
+        var natural = MessageLayout.Lay(300, 200, Failed);
+        var large = MessageLayout.Lay(3000, 3000, Failed);
+        Assert.Equal((natural.Block.Width, natural.Block.Height), (large.Block.Width, large.Block.Height));
     }
 
     [Fact]
-    public void S20790_the_sentence_wraps_between_its_words_and_no_line_is_cut()
+    public void S22526_the_action_takes_a_shorter_label_then_its_glyph_and_is_never_cut()
     {
-        Assert.Equal(Worded.Sentence, MessageLayout.Wrapped(Worded, 1));
+        MessageLay At(double width) => MessageLayout.Lay(width, 400, Long);
+        Assert.Equal((0, true), (At(400).Label, At(400).Action.Width > 0));
+        Assert.Equal((1, true), (At(120).Label, At(120).Action.Width > 0));
+
+        // No room for a word of it, but for a square.
+        var glyph = MessageLayout.Lay(60, 400, Failed with { Labels = [new(90, 80)] });
+        Assert.Equal((-1, MessageLayout.SmallActionHeight), (glyph.Label, glyph.Action.Width));
+        Assert.Equal(default, MessageLayout.Lay(60, 400, Failed with { Labels = [new(90, 80)], ActionGlyph = false }).Action);
+    }
+
+    [Fact]
+    public void S22523_a_wording_no_shorter_than_the_one_before_is_never_drawn()
+    {
+        // A language whose sentence is shorter than the short word: the sentence stands at every size.
+        var m = Said(["Kein Netz", "Not connected"]);
+        for (var width = 40.0; width <= 300; width += 10)
+        {
+            Assert.True(MessageLayout.Lay(width, 60, m).Wording is 0 or -1, $"{width}");
+        }
+    }
+
+    [Fact]
+    public void S22523_every_shared_state_says_itself_shorter()
+    {
+        foreach (var status in Enum.GetValues<FetchStatus>().Where(s => s != FetchStatus.Ok))
+        {
+            var words = FetchState.Wordings(Locale.En, status);
+            Assert.All(words, w => Assert.False(string.IsNullOrWhiteSpace(w)));
+            Assert.True(words.Zip(words.Skip(1)).All(p => p.Second.Length < p.First.Length), string.Join(" / ", words));
+            Assert.True(words[^1].Length <= 7, $"{status}: {words[^1]}");
+        }
+
+        Assert.Equal(["Can't reach the service", "No answer", "Failed"], FetchState.Wordings(Locale.En, FetchStatus.Unreachable));
+        var state = new ItemListState(StatusKind.Empty, "g", "No pictures here.\nPick another.") { Shorter = ["No pictures", ""] };
+        Assert.Equal(["No pictures here. Pick another.", "No pictures"], state.Wordings);
+    }
+
+    [Fact]
+    public void S22525_the_sentence_wraps_between_its_words_and_no_line_is_cut()
+    {
+        var text = new MessageText(230, [52, 38, 24, 48, 48], 5);
+        Assert.Equal(text.Width, MessageLayout.Wrapped(text, 1));
 
         // "Couldn't reach the" 124, "weather service" 101: a spare one for the text's own rounding.
-        Assert.InRange(MessageLayout.Wrapped(Worded, 2), 124, 127);
-        Assert.True(MessageLayout.Wrapped(Worded, 8) >= Worded.Words!.Max());
-    }
-
-    [Fact]
-    public void S18671_a_parts_absence_takes_no_room()
-    {
-        var lay = MessageLayout.Lay(320, 240, Quiet);
-        Assert.Equal(default, lay.Action);
-        Assert.Equal(default, lay.Detail);
+        Assert.InRange(MessageLayout.Wrapped(text, 2), 124, 127);
+        Assert.True(MessageLayout.Wrapped(text, 8) >= text.Words!.Max());
     }
 
     [Theory]
@@ -218,14 +365,6 @@ public sealed class MessageBaseTests
         Assert.Equal(MessageCase.Quiet, MessageRules.Of(Screen(KitScreenKind.Loading)));
     }
 
-    [Fact]
-    public void S18670_a_line_holds_its_small_action_whole()
-    {
-        var lay = MessageLayout.Lay(400, 30, Failed);
-        Assert.True(lay is { Form: MessageForm.Line, Small: true }, lay.ToString());
-        Assert.Equal(Failed.SmallAction * lay.Scale, lay.Action.Width, 3);
-    }
-
     private static IEnumerable<DipRect> Drawn(MessageLay lay)
         => new[] { lay.Glyph, lay.Sentence, lay.Detail, lay.Action }.Where(b => b.Width > 0 && b.Height > 0);
 
@@ -234,18 +373,18 @@ public sealed class MessageBaseTests
     [InlineData(100, 0)]
     [InlineData(0, 60)]
     [InlineData(0, 0)]
-    public void S20790_no_room_is_no_message_and_no_NaN(double width, double height)
+    public void S22520_no_room_is_no_message_and_no_NaN(double width, double height)
     {
-        var lay = MessageLayout.Lay(width, height, new MessageMeasure(120, 0, 80, 60));
+        var lay = MessageLayout.Lay(width, height, Failed);
         Assert.Equal((1.0, 0.0, 0.0), (lay.Scale, lay.GlyphSize, lay.Sentence.Width));
     }
 
     /// <summary>A card with room for the sentence on one line once broke it into three, for a scale it did not use.</summary>
     [Fact]
-    public void S20790_a_sentence_with_room_for_one_line_keeps_it()
-        => Assert.Equal((1, 1.0), MessageLayout.Lay(240, 120, new MessageMeasure(138, 0, 58, 48) { Words = [36, 37, 21, 44], Space = 4 }) is var lay ? (lay.SentenceLines, lay.Scale) : default);
+    public void S22525_a_sentence_with_room_for_one_line_keeps_it()
+        => Assert.Equal((1, 1.0), MessageLayout.Lay(240, 120, Failed) is var lay ? (lay.SentenceLines, lay.Scale) : default);
 
     [Fact]
-    public void S20790_alone_the_mark_says_what_is_missing()
+    public void S22521_alone_the_mark_says_what_is_missing()
         => Assert.Equal(3, Enum.GetValues<StatusKind>().Select(MessageRules.Mark).Distinct().Count());
 }

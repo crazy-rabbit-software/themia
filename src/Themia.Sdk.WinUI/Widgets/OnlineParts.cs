@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Themia.App.Services.Web;
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Message;
@@ -98,7 +99,10 @@ public static class OnlineParts
         }
 
         var retries = @case == MessageCase.Problem && (FetchState.Look(status).OffersRetry || status == FetchStatus.Offline);
-        return new ItemListState(MessageRules.Tone(@case), glyph, FetchState.Message(status), retries ? new ItemStateAction(Str.Common_Retry.Text(), retry) : null);
+        return new ItemListState(MessageRules.Tone(@case), glyph, FetchState.Message(status), retries ? new ItemStateAction(Str.Common_Retry.Text(), retry) { Glyph = Glyphs.Refresh } : null)
+        {
+            Shorter = FetchState.Shorter(status),
+        };
     }
 
     /// <summary>

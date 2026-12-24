@@ -115,12 +115,4 @@ public sealed class HeadFormsTests
             most = parts;
         }
     }
-
-    [Theory]
-    [InlineData(160, 60, HeadForm.Body)] // the sentence, not a title over a plus
-    [InlineData(60, 160, HeadForm.Body)]
-    [InlineData(20, 20, HeadForm.Body)]
-    [InlineData(110, 100, HeadForm.Bar)]
-    public void S20791_a_messages_words_come_before_the_title_bar(double width, double height, HeadForm form)
-        => Assert.Equal(form, HeadForms.Fit(width, height, 30, 90, HeadForms.Message));
 }

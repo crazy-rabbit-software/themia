@@ -68,9 +68,16 @@ public sealed record KitStated(string Sentence, bool Problem = true)
     /// <summary>Only the user can mend it in ⚙ › Accounts: the state row's way out is the Accounts link.</summary>
     public bool OffersAccounts { get; init; }
 
+    /// <summary>[S-22523] The sentence said shorter, longest first, for a card without the room for it.</summary>
+    public IReadOnlyList<string> Shorter { get; init; } = [];
+
     /// <summary>The one action the state row offers, or null.</summary>
     public KitFix? Fix { get; init; }
 }
 
 /// <summary>[S-7040] A state row's one way out: its words and what it does.</summary>
-public sealed record KitFix(string Label, Action Run);
+public sealed record KitFix(string Label, Action Run)
+{
+    /// <summary>[S-22526] What its button shows where its words have no room; null: it waits for the room of its words.</summary>
+    public string? Glyph { get; init; }
+}

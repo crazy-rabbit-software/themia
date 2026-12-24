@@ -77,6 +77,9 @@ public sealed record KitScreen(KitScreenKind Kind, string Sentence, bool OffersA
     /// </summary>
     public IReadOnlyList<string> Details { get; init; } = [];
 
+    /// <summary>[S-22523] The sentence said shorter, longest first, for a card without the room for it; empty where only the sentence says it.</summary>
+    public IReadOnlyList<string> Shorter { get; init; } = [];
+
     /// <summary>The screen offers the grant page.</summary>
     public bool OffersGrant => Grant is not null;
 
@@ -87,7 +90,7 @@ public sealed record KitScreen(KitScreenKind Kind, string Sentence, bool OffersA
     public static KitScreen Of(KitStated stated)
     {
         ArgumentNullException.ThrowIfNull(stated);
-        return new(stated.Problem ? KitScreenKind.Problem : KitScreenKind.Empty, stated.Sentence, stated.OffersAccounts, []) { Fix = stated.Fix };
+        return new(stated.Problem ? KitScreenKind.Problem : KitScreenKind.Empty, stated.Sentence, stated.OffersAccounts, []) { Fix = stated.Fix, Shorter = stated.Shorter };
     }
 }
 
@@ -147,8 +150,8 @@ public static class KitScreens
         if (outcomes.All(o => o.Status is FetchStatus.Empty or FetchStatus.Ok))
         {
             return noMatchSentence is not null && outcomes.Any(o => o.Status == FetchStatus.Ok)
-                ? new KitScreen(KitScreenKind.NoMatch, noMatchSentence, false, [])
-                : new KitScreen(KitScreenKind.Empty, emptySentence, false, []);
+                ? new KitScreen(KitScreenKind.NoMatch, noMatchSentence, false, []) { Shorter = FetchState.Shorter(locale, FetchStatus.Empty) }
+                : new KitScreen(KitScreenKind.Empty, emptySentence, false, []) { Shorter = FetchState.Shorter(locale, FetchStatus.Empty) };
         }
 
         // [S-9919] Every source refused or missing: the user widens what the account may read there.
@@ -157,6 +160,9 @@ public static class KitScreens
         {
             Grant = refused ? grantPage : null,
             Details = problems,
+            Shorter = failed.Select(o => o.Status).Distinct().ToList() is [var one]
+                ? FetchState.Wordings(locale, one)
+                : [Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)],
         };
     }
 
@@ -174,6 +180,9 @@ public static class KitScreens
 
         return screen.Kind == KitScreenKind.AccountsGone && chosen.Any(switchedOff.Contains)
             ? new KitScreen(KitScreenKind.AccountsGone, Strings.Get(locale, Str.Kit_CategoryOff), true, [])
+            {
+                Shorter = [Strings.Get(locale, Str.Message_SwitchedOff), Strings.Get(locale, Str.Message_Off)],
+            }
             : screen;
     }
 
@@ -202,7 +211,7 @@ public static class KitScreens
         var targets = Targets(accounts, chosen);
         if (targets.Count == 0)
         {
-            return new KitScreen(KitScreenKind.AccountsGone, Strings.Get(locale, Str.Kit_AccountsGone), true, []);
+            return new KitScreen(KitScreenKind.AccountsGone, Strings.Get(locale, Str.Kit_AccountsGone), true, []) { Shorter = [Strings.Get(locale, Str.Message_SignedOut)] };
         }
 
         if (targets.All(a => a.State == KitAccountState.SignInRequired))
@@ -210,12 +219,12 @@ public static class KitScreens
             var text = targets.Count == 1
                 ? Strings.Format(locale, Str.Kit_SignInAgain, ("account", targets[0].Label))
                 : Strings.Get(locale, Str.Kit_AllSignInAgain);
-            return new KitScreen(KitScreenKind.SignInRequired, text, true, []);
+            return new KitScreen(KitScreenKind.SignInRequired, text, true, []) { Shorter = FetchState.Wordings(locale, FetchStatus.SignInRequired) };
         }
 
         if (targets.All(a => a.State != KitAccountState.Ok))
         {
-            return new KitScreen(KitScreenKind.Forbidden, Strings.Get(locale, Str.Kit_Forbidden), true, []);
+            return new KitScreen(KitScreenKind.Forbidden, Strings.Get(locale, Str.Kit_Forbidden), true, []) { Shorter = FetchState.Wordings(locale, FetchStatus.Forbidden) };
         }
 
         return null;

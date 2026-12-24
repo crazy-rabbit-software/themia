@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Message;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Bases.Picture;
@@ -324,9 +325,18 @@ internal static class ItemDump
                     }
                 }
 
-                var natural = (lay.Small ? m.SmallAction : m.Action) * lay.Scale;
-                w.WriteBoolean("actionCut", lay.Action.Width > 0 && lay.Action.Width + 0.5 < natural);
-                w.WriteBoolean("sentenceCut", lay.Says > 0 && (lay.Sentence.Width * lay.SentenceLines) + 0.5 < m.Sentence * lay.Scale);
+                w.WriteBoolean("actionCut", lay.Action.Width > 0 && lay.Action.Width + 0.5 < m.Action(lay.Label, lay.Small) * lay.Scale);
+                if (lay.Wording >= 0 && m.Wordings[lay.Wording] is var words)
+                {
+                    w.WriteBoolean("sentenceCut", (lay.Sentence.Width * lay.SentenceLines) + 0.5 < (lay.Caption ? words.Caption : words.Body).Width * lay.Scale);
+                    w.WriteString("says", message.State?.Wordings[lay.Wording]);
+                    w.WriteNumber("step", (lay.Caption ? FamilyType.Caption : FamilyType.Body).FontSize * lay.Scale);
+                }
+                else
+                {
+                    w.WriteBoolean("sentenceCut", false);
+                }
+
                 w.WriteNumber("lines", lay.SentenceLines);
                 w.WriteEndObject();
             }

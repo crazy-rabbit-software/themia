@@ -14,10 +14,10 @@ using Windows.Foundation;
 namespace Themia.Sdk.WinUI.Bases.Message;
 
 /// <summary>
-/// [S-18670] [S-18671] The message base's view (owner, 2026-12-10, WR-44: "it should show a separate base design of the error
+/// [S-18670] [S-22520] The message base's view (owner, 2026-12-10, WR-44: "it should show a separate base design of the error
 /// message or of the setup prompt"; WR-52: "V3 Stacked centred"). In place of a widget's face, never beside it: the kind's glyph,
-/// the sentence, its detail line, its one action, laid by <see cref="MessageLayout"/> in the whole card (the stack, the row, the
-/// line), the sentence and its lines whole in the tooltip. Its tone is the record's kind: a problem's glyph in the caution role, a
+/// the reason in the longest wording the card holds, its detail line, its one action, each where <see cref="MessageLayout"/> puts
+/// it, the sentence and its lines whole in the tooltip. Its tone is the record's kind: a problem's glyph in the caution role, a
 /// set-up's action the accent main action, a quiet one (empty, turned off, loading) neither. It stands on the card's top edge
 /// (<see cref="ListEdge"/>) and keeps the inset inside itself, so it is laid in the card's whole box; the renders' layout JSON
 /// names it by its type ([S-18675]). A widget hands it an <see cref="ItemListState"/>.
@@ -27,8 +27,13 @@ public sealed partial class MessageView : Panel
     private readonly FontIcon _glyph = Family.Glyph(string.Empty, MessageLayout.Glyph, ColourRole.TextTertiary);
     private readonly TextBlock _sentence = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
     private readonly TextBlock _detail = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
-    private Button? _action;
-    private Button? _small;
+
+    /// <summary>The action's buttons, one a label and size (label under 0: its glyph); only the one the layout uses shows.</summary>
+    private readonly List<(Button Button, int Label, bool Small)> _buttons = [];
+
+    /// <summary>Never drawn: every width is read off it, so measuring writes nothing the card shows.</summary>
+    private readonly TextBlock _probe = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
+
     private ItemListState? _state;
 
     public MessageView()
@@ -40,13 +45,6 @@ public sealed partial class MessageView : Panel
 
         // The tooltip over the whole message; only the action takes a press.
         Background = Family.Brush(ColourRole.Clear);
-        foreach (var text in new[] { _sentence, _detail })
-        {
-            text.TextTrimming = TextTrimming.CharacterEllipsis;
-            text.TextWrapping = TextWrapping.NoWrap;
-            text.MaxLines = 1;
-        }
-
         Children.Add(_glyph);
         Children.Add(_sentence);
         Children.Add(_detail);
@@ -60,22 +58,25 @@ public sealed partial class MessageView : Panel
     public MessageLay? Laid { get; private set; }
 
     /// <summary>What the last measure read of the parts' natural widths (the renders' layout JSON judges the cuts by it).</summary>
-    public MessageMeasure Measured { get; private set; }
+    public MessageMeasure Measured { get; private set; } = new([]);
 
     /// <summary>Say <paramref name="state"/> in place of the face.</summary>
     public void Show(ItemListState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        var same = _state is { } was && was.Kind == state.Kind && was.Glyph == state.Glyph && was.Sentence == state.Sentence
-            && was.Detail == state.Detail && was.Action?.Label == state.Action?.Label;
+        var same = _state is { } was && was.Kind == state.Kind && was.Glyph == state.Glyph && was.Wordings.SequenceEqual(state.Wordings)
+            && was.Detail == state.Detail && was.Action?.Label == state.Action?.Label && was.Action?.Shorter == state.Action?.Shorter
+            && was.Action?.Glyph == state.Action?.Glyph;
         _state = state;
         if (!same)
         {
             var look = StatusRules.Look(state.Kind);
-            _glyph.Glyph = state.Glyph;
+            _parts = null;
             _glyph.Foreground = Family.Brush(look.Glyph);
-            _sentence.Text = state.Sentence;
             _sentence.Foreground = Family.Brush(state.Kind == StatusKind.Empty ? ColourRole.TextSecondary : ColourRole.TextPrimary);
+
+            // However short the card says it, it is read out whole.
+            AutomationProperties.SetName(_sentence, state.Sentence);
             _detail.Text = state.Detail ?? string.Empty;
             Buttons(state, look.MainAction);
         }
@@ -86,9 +87,12 @@ public sealed partial class MessageView : Panel
         Tell(this);
     }
 
-    /// <summary>Say <paramref name="sentence"/> as a <paramref name="kind"/> message led by <paramref name="glyph"/>, with its one action when it has one.</summary>
-    public void Show(StatusKind kind, string glyph, string sentence, string? action = null, Action? run = null, IReadOnlyList<string>? details = null)
-        => Show(new ItemListState(kind, glyph, sentence, action is not null && run is not null ? new ItemStateAction(action, run) : null, details));
+    /// <summary>
+    /// Say <paramref name="sentence"/> as a <paramref name="kind"/> message led by <paramref name="glyph"/>, with its one action when it
+    /// has one; <paramref name="shorter"/>: the sentence said shorter, longest first.
+    /// </summary>
+    public void Show(StatusKind kind, string glyph, string sentence, string? action = null, Action? run = null, IReadOnlyList<string>? details = null, IReadOnlyList<string>? shorter = null)
+        => Show(new ItemListState(kind, glyph, sentence, action is not null && run is not null ? new ItemStateAction(action, run) : null, details) { Shorter = shorter ?? [] });
 
     /// <summary>Whether a message stands in place of the face.</summary>
     public bool Shown => _state is not null && Visibility == Visibility.Visible;
@@ -117,40 +121,60 @@ public sealed partial class MessageView : Panel
         }
     }
 
-    /// <summary>The action as the row's and the stack's button and as a line's small one; only the one the form uses shows.</summary>
+    /// <summary>The action's labels, the whole one first.</summary>
+    private static string[] Labels(ItemStateAction? action)
+        => action is null ? [] : action.Shorter is { Length: > 0 } shorter && shorter != action.Label ? [action.Label, shorter] : [action.Label];
+
     private void Buttons(ItemListState state, bool main)
     {
-        foreach (var gone in new[] { _action, _small })
+        foreach (var (gone, _, _) in _buttons)
         {
-            if (gone is not null)
-            {
-                Children.Remove(gone);
-            }
+            Children.Remove(gone);
         }
 
-        _action = null;
-        _small = null;
+        _buttons.Clear();
         if (state.Action is not { } action)
         {
             return;
         }
 
-        _action = ControlsBlock.TextButton(action.Label, main, () => _state?.Action?.Run());
-        _small = ControlsBlock.TextButton(action.Label, main, () => _state?.Action?.Run());
-        // [S-18648] A line's action is the thin row item's button (WR-45): one metric.
-        var small = ItemLayout.ActionButton(ItemStyle.ColumnList);
-        _small.Height = small.Height;
-        _small.Padding = new Thickness(small.Padding, 0, small.Padding, 0);
-        _small.FontSize = small.Type.FontSize;
-        if (_small.Content is TextBlock words)
+        var labels = Labels(action);
+        for (var n = 0; n < labels.Length; n++)
         {
-            Family.Step(words, small.Type);
+            _buttons.Add((ControlsBlock.TextButton(labels[n], main, Run), n, false));
+            _buttons.Add((SmallButton(labels[n], main), n, true));
         }
 
-        foreach (var button in new[] { _action, _small })
+        if (action.Glyph is { Length: > 0 } glyph)
         {
+            var button = ControlsBlock.IconButton(glyph, action.Label, Run, main);
+            button.Width = button.Height = MessageLayout.SmallActionHeight;
+            _buttons.Add((button, -1, true));
+        }
+
+        foreach (var (button, _, _) in _buttons)
+        {
+            AutomationProperties.SetName(button, action.Label);
             AutomationProperties.SetHelpText(button, state.Sentence);
             Children.Add(button);
+        }
+
+        void Run() => _state?.Action?.Run();
+
+        // [S-18648] The small action is the thin row item's button (WR-45): one metric.
+        Button SmallButton(string label, bool accent)
+        {
+            var made = ControlsBlock.TextButton(label, accent, Run);
+            var small = ItemLayout.ActionButton(ItemStyle.ColumnList);
+            made.Height = small.Height;
+            made.Padding = new Thickness(small.Padding, 0, small.Padding, 0);
+            made.FontSize = small.Type.FontSize;
+            if (made.Content is TextBlock words)
+            {
+                Family.Step(words, small.Type);
+            }
+
+            return made;
         }
     }
 
@@ -163,11 +187,11 @@ public sealed partial class MessageView : Panel
             return new Size(width, height);
         }
 
-        Measured = Measures();
+        Measured = Parts();
         var lay = MessageLayout.Lay(width, height, Measured);
         Laid = lay;
 
-        // [S-20790] Alone, the glyph says what the words did, not which kind it is.
+        // [S-22521] Alone, the glyph says what the words did, not which kind it is.
         _glyph.Glyph = lay.Form == MessageForm.Icon ? MessageRules.Mark(_state.Kind) : _state.Glyph;
         _grown.ScaleX = _grown.ScaleY = lay.Scale;
         if (lay.GlyphSize > 0)
@@ -177,17 +201,23 @@ public sealed partial class MessageView : Panel
 
         _glyph.Measure(Of(lay.Glyph, lay.Scale));
 
-        var centred = lay.Form is MessageForm.Stack or MessageForm.Text;
+        var middle = lay.Form == MessageForm.Line ? TextAlignment.Left : TextAlignment.Center;
+        _sentence.Text = lay.Wording >= 0 ? _state.Wordings[lay.Wording] : string.Empty;
+        Family.Step(_sentence, lay.Caption ? FamilyType.Caption : FamilyType.Body);
         _sentence.TextWrapping = lay.SentenceLines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
         _sentence.MaxLines = Math.Max(1, lay.SentenceLines);
-        _sentence.TextAlignment = centred ? TextAlignment.Center : TextAlignment.Left;
+        _sentence.TextAlignment = middle;
         _sentence.Measure(Of(lay.Sentence, lay.Scale));
 
-        _detail.TextAlignment = centred ? TextAlignment.Center : TextAlignment.Left;
+        Family.Step(_detail, FamilyType.Caption);
+        _detail.TextAlignment = middle;
         _detail.Measure(Of(lay.Detail, lay.Scale));
 
-        _action?.Measure(lay.Small ? default : Of(lay.Action, lay.Scale));
-        _small?.Measure(lay.Small ? Of(lay.Action, lay.Scale) : default);
+        foreach (var (button, label, small) in _buttons)
+        {
+            button.Measure(Stands(lay, label, small) ? Of(lay.Action, lay.Scale) : default);
+        }
+
         return new Size(width, height);
     }
 
@@ -198,26 +228,26 @@ public sealed partial class MessageView : Panel
             return finalSize;
         }
 
-        // Shown or not by opacity, never collapsed: the next measure reads every part's natural width.
         Stand(_glyph, lay.Glyph, lay.Scale);
         Stand(_sentence, lay.Sentence, lay.Scale);
         Stand(_detail, lay.Detail, lay.Scale);
-        Stand(_action, lay.Small ? default : lay.Action, lay.Scale);
-        Stand(_small, lay.Small ? lay.Action : default, lay.Scale);
+        foreach (var (button, label, small) in _buttons)
+        {
+            Stand(button, Stands(lay, label, small) ? lay.Action : default, lay.Scale);
+        }
+
         Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Rect(0, 0, finalSize.Width, finalSize.Height) };
         return finalSize;
     }
 
+    private static bool Stands(MessageLay lay, int label, bool small) => lay.Action.Width > 0 && lay.Label == label && lay.Small == small;
+
     /// <summary>The one scale every part is drawn at, from its own box's corner.</summary>
     private readonly Microsoft.UI.Xaml.Media.ScaleTransform _grown = new();
 
-    private void Stand(FrameworkElement? part, DipRect box, double scale)
+    /// <summary>Shown or not by opacity, never collapsed: a part collapsed in a measure would ask for another.</summary>
+    private void Stand(FrameworkElement part, DipRect box, double scale)
     {
-        if (part is null)
-        {
-            return;
-        }
-
         var shown = box.Width > 0 && box.Height > 0;
         part.Opacity = shown ? 1 : 0;
         part.IsHitTestVisible = shown;
@@ -225,64 +255,54 @@ public sealed partial class MessageView : Panel
         part.Arrange(new Rect(box.X, box.Y, Math.Max(0, box.Width / scale), Math.Max(0, box.Height / scale)));
     }
 
-    /// <summary>Each part on one line at its type, and the sentence's words, the way the layout reads them.</summary>
-    private MessageMeasure Measures()
+    /// <summary>
+    /// Every part's width at its step, the way the layout reads them: every wording at both steps and what it breaks
+    /// between, the detail, the action's buttons. Read again only for another state, text size or font.
+    /// </summary>
+    private MessageMeasure Parts()
     {
-        var sentence = Natural(_sentence, FamilyType.Body);
-        var detail = _detail.Text.Length > 0 ? Natural(_detail, FamilyType.Caption) : 0;
-        if (_wordsOf != (_sentence.Text, _sentence.FontSize))
+        Family.Step(_probe, FamilyType.Body);
+        var key = (FamilyType.TextScale, _probe.FontFamily?.Source, _probe.CharacterSpacing);
+        if (_parts is { } held && _partsOf == key)
         {
-            _wordsOf = (_sentence.Text, _sentence.FontSize);
-            Words();
+            return held;
         }
 
-        return new MessageMeasure(sentence, detail, ButtonWidth(_action), ButtonWidth(_small)) { Words = _words, Space = _space };
+        _partsOf = key;
+        var small = ItemLayout.ActionButton(ItemStyle.ColumnList);
+        return _parts = new MessageMeasure(
+            [.. (_state?.Wordings ?? []).Select(w => new MessageWords(Text(w, FamilyType.Body), Text(w, FamilyType.Caption)))],
+            _detail.Text.Length > 0 ? Wide(_detail.Text, FamilyType.Caption) : 0,
+            [.. Labels(_state?.Action).Select(l => new MessageLabel(
+                ButtonWide(l, FamilyType.Body, FamilyShape.ButtonPadding), ButtonWide(l, small.Type, small.Padding)))],
+            _state?.Action?.Glyph is { Length: > 0 });
     }
 
-    private (string Text, double Size) _wordsOf;
-    private IReadOnlyList<double> _words = [];
-    private double _space;
+    private MessageMeasure? _parts;
+    private (double Scale, string? Font, int Spacing) _partsOf;
 
-    /// <summary>The widths the sentence may break between: its words, or in a script that breaks without spaces its letters.</summary>
-    private void Words()
+    private double ButtonWide(string label, TypeStep step, double padding) => Math.Ceiling(Wide(label, step) + (2 * (padding + FamilyShape.Hairline)));
+
+    /// <summary>The widths the text may break between: its words, or in a script that breaks without spaces its letters.</summary>
+    private MessageText Text(string text, TypeStep step)
     {
-        var probe = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
-        double Wide(string text)
-        {
-            probe.Text = text;
-            return Natural(probe, FamilyType.Body);
-        }
-
         var words = new List<double>();
-        foreach (var word in _sentence.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var word in text.Split(' '))
         {
-            var wide = Wide(word);
+            var wide = Wide(word, step);
             var letters = word.Any(c => c is >= '\u2E80' or (>= '\u0E00' and <= '\u0EFF')) ? word.Length : 1;
             words.AddRange(Enumerable.Repeat(wide / letters, letters));
         }
 
-        _words = words;
-        _space = Math.Max(0, Wide("n n") - Wide("nn"));
+        return new MessageText(Wide(text, step), words, Math.Max(0, Wide("n n", step) - Wide("nn", step)));
     }
 
-    private static double Natural(TextBlock text, TypeStep step)
+    private double Wide(string text, TypeStep step)
     {
-        Family.Step(text, step);
-        text.TextWrapping = TextWrapping.NoWrap;
-        text.MaxLines = 1;
-        text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        return Math.Ceiling(text.DesiredSize.Width);
-    }
-
-    private static double ButtonWidth(Button? button)
-    {
-        if (button is null)
-        {
-            return 0;
-        }
-
-        button.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        return Math.Ceiling(button.DesiredSize.Width);
+        Family.Step(_probe, step);
+        _probe.Text = text;
+        _probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return Math.Ceiling(_probe.DesiredSize.Width);
     }
 
     private static Size Of(DipRect box, double scale) => new(Math.Max(0, box.Width / scale), Math.Max(0, box.Height / scale));

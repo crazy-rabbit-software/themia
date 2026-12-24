@@ -352,7 +352,7 @@ public sealed class KitTests
     [Fact]
     public void S7040_every_source_answering_with_nothing_is_the_specs_empty_sentence()
     {
-        Assert.Equal(new KitScreen(KitScreenKind.Empty, "No articles", false, []) with { HeaderProblems = [] }, Decide([new("A", FetchStatus.Empty)], 0) with { HeaderProblems = [] });
+        Assert.Equal(new KitScreen(KitScreenKind.Empty, "No articles", false, []), Decide([new("A", FetchStatus.Empty)], 0) with { HeaderProblems = [], Shorter = [] });
         Assert.Equal("No articles", Decide([new("A", FetchStatus.Empty), new("B", FetchStatus.Empty)], 0).Sentence);
     }
 
