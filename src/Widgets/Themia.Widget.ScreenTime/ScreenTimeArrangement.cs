@@ -42,6 +42,9 @@ public static class ScreenTimeArrangement
     /// <summary>The least room worth the days.</summary>
     private const double LeastDays = 40;
 
+    /// <summary>From this height the days stand under the text on the card's whole width, so no card names its days shorter than a smaller one.</summary>
+    private const double DaysUnder = 160;
+
     private const double Inset = FamilySpace.Inset;
 
     private static double Scaled(double length) => Math.Round(length * FamilyType.TextScale);
@@ -170,7 +173,7 @@ public static class ScreenTimeArrangement
             => [.. shown.Facts.Zip(_most.Facts, (f, most) => (f.Says, f.Words, Math.Max(draw.Wide(f.Words, _caption), draw.Wide(most.Words, _caption))))];
 
         /// <summary>The bars of the days in a box, where there are any and the box is worth it.</summary>
-        private bool Days(double x, double y, double width, double height, bool names = true, bool level = true, bool times = false)
+        private bool Days(double x, double y, double width, double height, bool names = true, bool level = true, bool times = false, double namesBy = double.PositiveInfinity)
         {
             if (shown.Days is not { } days || width < LeastDays || height < 24)
             {
@@ -178,7 +181,7 @@ public static class ScreenTimeArrangement
             }
 
             var tall = Math.Min(Math.Floor(height), ScreenTimeBars.Tallest(w));
-            ScreenTimeBars.Draw(draw, level ? days : days with { Level = null }, new DipRect(Math.Round(x), Math.Round(y), Math.Floor(width), tall), names: names, times: times);
+            ScreenTimeBars.Draw(draw, level ? days : days with { Level = null }, new DipRect(Math.Round(x), Math.Round(y), Math.Floor(width), tall), names: names, times: times, namesBy: namesBy);
             return true;
         }
 
@@ -234,7 +237,9 @@ public static class ScreenTimeArrangement
         /// <summary>A small square: the period over the time; a tall one the usual under them and the days at the foot.</summary>
         public void Small(double high)
         {
-            var side = bare ? 0 : w < 100 ? FamilySpace.S2 : Inset;
+            // The least cards let the whole time nearer the edges, as the lower ones do, rather than say its hours alone.
+            var spare = w - FormWide(0, CaptionStrong);
+            var side = bare ? 0 : w >= 100 ? Inset : spare >= 4 ? Math.Min(FamilySpace.S2, Math.Floor(spare / 2)) : FamilySpace.S2;
             var room = w - (2 * side);
             var tall = high >= 100;
             var line = _caption.LineHeight;
@@ -256,7 +261,7 @@ public static class ScreenTimeArrangement
                 }
             }
 
-            if (high >= 150)
+            if (high >= DaysUnder)
             {
                 var from = y + (3 * line) + _body.LineHeight + FamilySpace.S3;
                 var foot = h - (bare ? 0 : Inset);
@@ -319,9 +324,12 @@ public static class ScreenTimeArrangement
             {
                 var from = _side + Math.Max(Scaled(96), words + FamilySpace.S2);
                 var width = Math.Min(Scaled(364), End - from);
-                Days(End - width, top, width, foot - top);
+
+                // The names a panel this wide has room for beside its larger text: it is higher, and says no less.
+                var panel = Math.Max(FormWide(0, FamilyType.Big28), _most.Compare is { } usual ? draw.Wide(usual, _body) : 0);
+                Days(End - width, top, width, foot - top, namesBy: room - LowFrom(panel, room));
             }
-            else if (h >= Scaled(150))
+            else if (h >= Scaled(DaysUnder))
             {
                 var from = y + (2 * line) + Inset;
                 Days(_side, from, room, foot - from);
@@ -360,7 +368,7 @@ public static class ScreenTimeArrangement
             draw.Left(FaceSay.Compare, meant, _body, ColourRole.TextSecondary, _side, meansAt);
 
             // Low: the days beside the text, not under it; in the narrowest the time leaves them their room in smaller letters.
-            var low = !sideways && !columns && specH < (specW >= 280 ? 160 : 180);
+            var low = !sideways && !columns && specH < DaysUnder;
             var step = low && shown.Days is not null && !Leaves(big) && Leaves(FamilyType.Title) ? FamilyType.Title : big;
             draw.Left(FaceSay.Figure, Figure(step, headRoom), step, FigureRole, _side, meansAt - step.LineHeight);
             var figure = FigureRoom(step, headRoom);
@@ -380,7 +388,8 @@ public static class ScreenTimeArrangement
 
             if (low)
             {
-                Low(Math.Max(figure, said), meansAt + _body.LineHeight + FamilySpace.S2, foot, room);
+                // In a narrow one only the fact the card 160 high has room for as well.
+                Low(Math.Max(figure, said), meansAt + _body.LineHeight + FamilySpace.S2, foot, room, specW >= 280 || Fit(Facts().Take(1).ToList(), 0, said, End));
                 return;
             }
 
@@ -391,7 +400,7 @@ public static class ScreenTimeArrangement
             {
                 // Both ends of the lines are taken.
             }
-            else
+            else if (specW >= 280 || specH >= 180)
             {
                 for (var i = 0; i < all.Count; i++)
                 {
@@ -421,13 +430,9 @@ public static class ScreenTimeArrangement
         /// <summary>The facts right-aligned beside the figure's two lines, the last one on the line of what it means; false where they do not fit.</summary>
         private bool Beside(List<(FaceSay Says, string Words, double Wide)> facts, double text, double means, double meansAt, double right)
         {
-            var room = right - _side - Inset;
-            for (var i = 0; i < facts.Count; i++)
+            if (!Fit(facts, text, means, right))
             {
-                if (facts[i].Wide > room - (i == facts.Count - 1 ? means : text))
-                {
-                    return false;
-                }
+                return false;
             }
 
             for (var i = 0; i < facts.Count; i++)
@@ -438,14 +443,20 @@ public static class ScreenTimeArrangement
             return true;
         }
 
-        private void Low(double text, double under, double foot, double room)
+        private bool Fit(List<(FaceSay Says, string Words, double Wide)> facts, double text, double means, double right)
+            => !facts.Where((fact, i) => fact.Wide > right - _side - Inset - (i == facts.Count - 1 ? means : text)).Any();
+
+        /// <summary>Where the days start beside a text <paramref name="text"/> wide in a low panel.</summary>
+        private static double LowFrom(double text, double room)
+            => Math.Max(text + FamilySpace.S2, room - (Scaled(148) - Inset) >= Scaled(112) ? Scaled(148) - Inset : 0);
+
+        private void Low(double text, double under, double foot, double room, bool fact)
         {
             // The days start at 148, further where the text is longer, nearer where the card is too narrow for both.
             var (says, words, wide) = Facts().FirstOrDefault();
-            var column = Scaled(148) - Inset;
-            var from = Math.Max(text + FamilySpace.S2, room - column >= Scaled(112) ? column : 0);
+            var from = LowFrom(text, room);
             var drawn = Days(_side + from, Inset, room - from, foot - Inset);
-            if (wide > 0 && wide <= (drawn ? from - FamilySpace.S2 : room))
+            if (fact && wide > 0 && wide <= (drawn ? from - FamilySpace.S2 : room))
             {
                 draw.Left(says, words, _caption, ColourRole.TextSecondary, _side, under);
             }

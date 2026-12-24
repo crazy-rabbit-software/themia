@@ -217,6 +217,55 @@ public sealed class ScreenTimeArrangementTests
         Assert.Equal([0, 1, 2], rungs.SelectMany(r => r).Distinct().Order());
     }
 
+    /// <summary>The days' names as a rung: all in full 3, all short 2, the outer ones 1, none 0.</summary>
+    private static int Named(ScreenTimeShown shown, ScreenTimeFace face)
+    {
+        var labels = face.Texts.Where(t => t.Says == FaceSay.Label).Select(t => t.Words).ToHashSet();
+        var bars = shown.Days!.Bars;
+        return bars.All(b => labels.Contains(b.Day)) ? 3 : bars.All(b => labels.Contains(b.Initial)) ? 2 : bars.Any(b => labels.Contains(b.Day)) ? 1 : 0;
+    }
+
+    [Theory]
+    [InlineData(ScreenTimePeriod.Day, false)]
+    [InlineData(ScreenTimePeriod.Day, true)]
+    [InlineData(ScreenTimePeriod.Week, false)]
+    [InlineData(ScreenTimePeriod.Week, true)]
+    public void S21143_a_larger_card_never_names_fewer_days_nor_shorter(ScreenTimePeriod period, bool hidden)
+    {
+        var shown = ScreenTimeShown.Of(new EvenDays((3 * 3600) + (12 * 60)), period, null, null);
+        var lengths = Enumerable.Range(10, 71).Select(i => i * 10).Concat(FaceChecks.Lengths.Where(l => l > 100)).Distinct().Order().ToList();
+        var rungs = lengths.Select(w => lengths.Select(h => Named(shown, Card(shown, w, h, hidden).Face)).ToList()).ToList();
+        var lost = new List<string>();
+        for (var w = 0; w < lengths.Count; w++)
+        {
+            for (var h = 0; h < lengths.Count; h++)
+            {
+                if ((w > 0 && rungs[w][h] < rungs[w - 1][h]) || (h > 0 && rungs[w][h] < rungs[w][h - 1]))
+                {
+                    lost.Add($"{lengths[w]}x{lengths[h]}: {rungs[w][h]}");
+                }
+            }
+        }
+
+        Assert.True(lost.Count == 0, $"{lost.Count}: {string.Join(" | ", lost.Take(30))}");
+        Assert.Contains(3, rungs.SelectMany(r => r));
+    }
+
+    [Theory]
+    [InlineData(ScreenTimePeriod.Day)]
+    [InlineData(ScreenTimePeriod.Week)]
+    [InlineData(ScreenTimePeriod.Month)]
+    public void S21144_a_card_that_says_the_whole_time_says_it_in_every_larger_one(ScreenTimePeriod period)
+    {
+        var shown = ScreenTimeShown.Of(new EvenDays((3 * 3600) + (12 * 60)), period, null, null);
+        var lengths = FaceChecks.Lengths.Where(l => l <= 260).ToList();
+        bool Says(int w, int h) => Card(shown, w, h).Face.Texts.Any(t => t.Words == shown.Figures[0]);
+        var lost = lengths.SelectMany(w => lengths.Select(h => (w, h))).Where(c => Says(c.w, c.h))
+            .SelectMany(c => lengths.Where(l => l > c.w).Take(1).Select(w => (w, c.h)).Concat(lengths.Where(l => l > c.h).Take(1).Select(h => (c.w, h))))
+            .Where(c => !Says(c.Item1, c.Item2)).Distinct().Select(c => $"{c.Item1}x{c.Item2}").ToList();
+        Assert.True(lost.Count == 0, string.Join(" | ", lost.Take(30)));
+    }
+
     [Fact]
     public void S21144_the_left_padding_is_the_right_ones()
     {
@@ -251,7 +300,7 @@ public sealed class ScreenTimeArrangementTests
     [InlineData(40, 20, "2h")]
     [InlineData(60, 20, "2h 7m")]
     [InlineData(80, 60, "2h 7m")]
-    [InlineData(60, 60, "2h")]
+    [InlineData(60, 60, "2h 7m")]
     public void S21144_the_smallest_cards_say_the_time(int width, int height, string words)
         => Assert.Equal(words, Card(Shown(), width, height).Face.Texts.Single(t => t.Says == FaceSay.Figure).Words);
 
