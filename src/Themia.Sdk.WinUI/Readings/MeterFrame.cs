@@ -29,6 +29,7 @@ public sealed partial class MeterFrame : Grid
     private readonly OpensLight? _light;
     private IWidgetSurface? _surface;
     private string? _stale;
+    private MeterFacts? _facts;
     private WidgetGround _ground;
     private ColourRole? _plated;
     private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
@@ -70,6 +71,12 @@ public sealed partial class MeterFrame : Grid
         _panel.Show(facts);
         var (words, brief) = MeterLayout.Overview(facts);
         _frame.Head.Overview(words, brief);
+        _facts = facts;
+        if (RollUps.IsUp(_head))
+        {
+            _frame.Retitle();
+        }
+
         if (facts.Stale != _stale)
         {
             _stale = facts.Stale;
@@ -156,7 +163,14 @@ public sealed partial class MeterFrame : Grid
     private string Title()
     {
         var titles = _titles();
-        var room = _area.IsMeasured ? _area.Width - (2 * HeadLayout.SideInset(_edgeless)) - (_head.RollUp ? FamilyShape.LineButton : 0) : double.PositiveInfinity;
+        var line = _area.IsMeasured ? _area.Width - (2 * HeadLayout.SideInset(_edgeless)) : double.PositiveInfinity;
+        if (_facts is { } facts && RollUps.IsUp(_head))
+        {
+            // [S-20960] The chevron leaves before the figure does.
+            return MeterLayout.RolledTitle(titles, facts, line, (2 * HeadLayout.PartGap) - HeadLayout.ButtonOverhang, (text, step) => _ruler.Wide(text, MeterSteps.Of(step)));
+        }
+
+        var room = line - (_head.RollUp ? FamilyShape.LineButton : 0);
         return titles.FirstOrDefault(t => _ruler.Wide(t, FamilyType.BodyStrong) <= room) ?? titles[0];
     }
 }
