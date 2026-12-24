@@ -85,7 +85,7 @@ public static class WeatherWords
     public static AnswerText AtAnyHour(Locale locale, AnswerText text, string said)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return text.HoldingFor(said, HeldTime.Widest(HeldTime.Clocks.Select(t => LocaleFormat.HourSaid(locale, t.Hour))));
+        return text.HoldingFor(said, HeldTime.HourSaid(locale));
     }
 
     /// <summary>"Today", "Tomorrow", then the weekday; from the seventh day on "Wed, Dec 30".</summary>
