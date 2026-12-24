@@ -270,6 +270,9 @@ public sealed class DeviceFaceTests
 
         Assert.Equal(["Pen", "Low"], DeviceFace.Fit(facts, Room(110, 100), CardBoxes.Wide).OfType<CardText>().Where(t => !t.Text.StartsWith("18", StringComparison.Ordinal)).Select(t => t.Text));
         Assert.Contains(DeviceFace.Fit(facts, Room(130, 70), CardBoxes.Wide).OfType<CardText>(), t => t.Text == facts.Name && t.Cut);
+
+        // Narrower there, a name would keep two letters beside the figure: what it is stands over it, as on every narrower card.
+        Assert.Equal("Pen", Assert.IsType<CardText>(DeviceFace.Fit(facts, Room(100, 60), CardBoxes.Wide)[0]).Text);
     }
 
     [Fact]

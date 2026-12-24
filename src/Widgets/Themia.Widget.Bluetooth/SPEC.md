@@ -122,7 +122,7 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   dropped on load and said in the log ([S-1050]).
 - **[S-21673]** **The forms**, each with the mark of what it is at 16 beside the name, never larger:
   under 60 high one line (the percentage alone under 80 wide; then the mark; then the name and the connection), in Caption under 30 high;
-  under 100 wide the type, the percentage and the bar under one another, from 72 high its state in a word under them;
+  under 100 wide (under 130 where it is lower than 80, too narrow for a name beside the percentage) the type, the percentage and the bar under one another, from 72 high its state in a word under them;
   to 100 high the name and the percentage (20, from 80 high 28) on one line over the bar, under it the type and at the end the connection; from 80 high
   a name that is not whole beside the percentage stands over it, at 20;
   larger the percentage at 28 under the name, the bar, that line, then the other devices.
