@@ -83,9 +83,7 @@ internal static class SelectionRows
         var offer = model.Offer;
         var widget = offer.TitleWidgetId is { } one ? commands.WidgetLines?.Invoke(one) : null;
 
-        // [S-2378] [S-3590] The base line, where the item's base is the look, is the Layout tab's alone: out of the widget's lines.
-        var baseLine = offer.BaseKind is null ? null : widget?.Lines.OfType<SettingsChoice>().FirstOrDefault(l => l.Shares == SharedSettings.ItemBase.Key);
-        var own = widget is null ? [] : Without(widget.Lines, baseLine);
+        IReadOnlyList<SettingsLine> own = widget?.Lines ?? [];
         var sections = new List<PageSection>();
         var shown = SelectionPage.Sections(model, own.Any(l => l is not SettingsSeparator));
         foreach (var section in shown)
@@ -98,7 +96,7 @@ internal static class SelectionRows
                 SelectionSection.Style =>
                 [
                     PageRows.Of(SelectionPage.Ground(offer, ground => commands.SetGround?.Invoke(ground))),
-                    .. offer.HasLooks ? Style(model, commands, widget, baseLine) : PageRows.Of(widget?.StyleLines ?? [], "style/w"),
+                    .. offer.HasLooks ? Style(offer, commands, widget) : PageRows.Of(widget?.StyleLines ?? [], "style/w"),
                 ],
                 _ => Appearance(offer, commands),
             };
@@ -116,33 +114,6 @@ internal static class SelectionRows
     }
 
     private static string KeyOf(SelectionSection section) => section.ToString().ToLowerInvariant();
-
-    /// <summary><paramref name="lines"/> without <paramref name="gone"/>, a separator it leaves at an end or twice in a row gone with it.</summary>
-    private static List<SettingsLine> Without(IReadOnlyList<SettingsLine> lines, SettingsLine? gone)
-    {
-        if (gone is null)
-        {
-            return [.. lines];
-        }
-
-        var kept = new List<SettingsLine>(lines.Count);
-        foreach (var line in lines)
-        {
-            if (ReferenceEquals(line, gone) || (line is SettingsSeparator && (kept.Count == 0 || kept[^1] is SettingsSeparator)))
-            {
-                continue;
-            }
-
-            kept.Add(line);
-        }
-
-        if (kept.Count > 0 && kept[^1] is SettingsSeparator)
-        {
-            kept.RemoveAt(kept.Count - 1);
-        }
-
-        return kept;
-    }
 
     /// <summary>[S-2340] [S-11754] The header card: the kind, the name, its tools (their words with their keys).</summary>
     private static PageHeader HeaderCard(SelectionModel model, SelectionCommands commands, IReadOnlyList<WidgetPick> kinds)
@@ -216,13 +187,11 @@ internal static class SelectionRows
 
     /// <summary>
     /// [S-2378] [S-2379] [S-2380] Style: every look as a picture of the widget in it (<see cref="StyleGallery"/>), its option
-    /// row picking it as the Style picker did (the style through <see cref="SelectionCommands.SetStyle"/>; the base through
-    /// the module's own base line, or the shared one setting every holder); under them what the look held draws ([S-3719]).
+    /// row picking it as the Style picker did (<see cref="SelectionCommands.SetStyle"/>); under them what the look held draws ([S-3719]).
     /// [S-19926] A list widget's looks are its kinds of list: the dropdown "List type" in place of the pictures.
     /// </summary>
-    private static List<PageRow> Style(SelectionModel model, SelectionCommands commands, WidgetMenuLines? widget, SettingsChoice? baseLine)
+    private static List<PageRow> Style(QuickSetOffer offer, SelectionCommands commands, WidgetMenuLines? widget)
     {
-        var offer = model.Offer;
         if (offer.IsList)
         {
             List<SettingsLine> lines = [.. widget?.StyleLines ?? []];
@@ -257,20 +226,6 @@ internal static class SelectionRows
             {
                 var value = style.Value;
                 Add("style/" + value, style.Label.Text(), offer.Style == value, () => commands.SetStyle(value), config => WidgetStyles.Set(config, value));
-            }
-        }
-        else if (offer.BaseKind is not null)
-        {
-            // The base line's options are the bases' in their order (ItemMenuLines.Base): the one's own, or the several's shared.
-            var line = baseLine ?? (model.BaseRow is { } shared ? commands.SharedLines?.Invoke(shared).OfType<SettingsChoice>().FirstOrDefault(l => l.Shares == SharedSettings.ItemBase.Key) : null);
-            if (line is { } choice && choice.Options.Count == ItemBases.All.Count)
-            {
-                for (var i = 0; i < choice.Options.Count; i++)
-                {
-                    var itemBase = ItemBases.All[i];
-                    var radio = choice.Options[i];
-                    Add("style/" + itemBase, radio.Text, offer.Base == itemBase, radio.Pick, config => ((IItemBase)config).Base = itemBase);
-                }
             }
         }
 

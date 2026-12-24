@@ -6,11 +6,11 @@ using Themia.Sdk.Kit;
 namespace Themia.Sdk.Bases;
 
 /// <summary>
-/// [S-18649] A kind whose items can stand as tiles (a single item's Tile base, a list's Grid) states its tiles' widest value
+/// [S-18649] A kind whose items can stand as tiles (a list's Grid) states its tiles' widest value
 /// once (owner, 2026-12-10, WR-51: "One size per kind"): the widest text its formatter can give, the number and its unit, from
 /// which every tile of the kind draws its value at one size (<see cref="TileLayout.ValueStep"/>), whatever the value is now.
 /// Null where its items carry no reading (a text, a time, a button at the end): their end keeps its one Body size.
-/// Every <see cref="IItemBase"/> and <see cref="Items.IItemList"/> is one, so no tile kind can leave it out.
+/// Every <see cref="Items.IItemList"/> is one, so no tile kind can leave it out.
 /// </summary>
 public interface ITileValue
 {

@@ -508,7 +508,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         // [S-20062] Items standing apart each keep their padding inside their own card: none to take back.
         _apart = ItemsApart;
         var inset = _apart ? ContentInset.None
-            : (_view as IWidgetInset)?.Inset ?? (_view is IWidgetCorners ? ContentInset.None : ContentInset.Of(Model.Config));
+            : (_view as IWidgetInset)?.Inset ?? (_view is IWidgetCorners ? ContentInset.None : ContentInset.Rows);
         _taken = inset;
         LayEdges();
     }

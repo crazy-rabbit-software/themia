@@ -295,10 +295,6 @@ public sealed class EditBarLayoutTests
         // No lines of its own: no Content tab, the Layout tab first.
         Assert.Equal([SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: false)).Select(t => t.Tab));
 
-        // A single item's base is its look to choose ([S-18645]): a Layout tab too.
-        var based = new SelectionModel(SelectionKind.One, new QuickSetOffer(1, null, "w", Clock) { BaseKind = Clock }, []);
-        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(based, ownLines: true));
-
         // [S-20051] One look only: the tab all the same, for what the look draws and what the widget stands on.
         var plain = new SelectionModel(SelectionKind.One, new QuickSetOffer(1, null, "w", Clock), []);
         Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(plain, ownLines: true));

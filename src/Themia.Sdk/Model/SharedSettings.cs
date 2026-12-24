@@ -233,9 +233,6 @@ public static class SharedSettings
     /// <summary>[S-17330] How dense a list's rows are: Regular or Compact, held only while the list offers the choice.</summary>
     public static SharedSetting<Themia.Sdk.Items.IListDensity> ListDensity { get; } = new("listDensity", (a, b) => a.Density == b.Density, (from, to) => to.Density = from.Density, list => list.OffersDensity);
 
-    /// <summary>[S-18645] The item base a single item is drawn in (the row item, the thin row item, the column item), held while its look draws the item.</summary>
-    public static SharedSetting<Themia.Sdk.Bases.IItemBase> ItemBase { get; } = new("itemBase", (a, b) => a.Base == b.Base, (from, to) => to.Base = from.Base, held => held.OffersBase);
-
     /// <summary>[S-20293] Where a widget's head stands: Top, Bottom, Hidden.</summary>
     public static SharedSetting<IHeaded> HeadPlacement { get; } = new("headPlace", (a, b) => a.Head.Place == b.Head.Place, (from, to) => RollUps.Stand(to.Head, from.Head.Place));
 

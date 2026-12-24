@@ -153,25 +153,6 @@ public sealed class ListLayoutTests
     }
 
     [Fact]
-    public void S20370_a_single_items_thin_row_offers_no_bar()
-    {
-        Assert.DoesNotContain(ItemPart.Bar, ItemParts.Drawn([ItemPart.Title, ItemPart.Bar], new OneItem { Base = Themia.Sdk.Bases.ItemBase.Thin }));
-        Assert.Contains(ItemPart.Bar, ItemParts.Drawn([ItemPart.Title, ItemPart.Bar], new OneItem()));
-    }
-
-    /// <summary>A single item on a base.</summary>
-    private sealed class OneItem : IItemParts, Themia.Sdk.Bases.IItemBase
-    {
-        public Themia.Sdk.Bases.ItemBase Base { get; set; }
-
-        public List<ItemPart> HiddenParts { get; set; } = [];
-
-        public List<ItemPart> PartOrder { get; set; } = [];
-
-        public ReadoutText? TileWidest(Locale locale) => null;
-    }
-
-    [Fact]
     public void S19925_the_arrangement_and_the_cells_follow_the_kind()
     {
         var config = new OnTheBase { IconSize = DesktopIconSize.Large, IconLayout = DesktopIconLayout.Beside };

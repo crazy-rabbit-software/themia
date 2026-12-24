@@ -8,8 +8,7 @@ namespace Themia.Sdk.Bases;
 
 /// <summary>
 /// [S-18700] A single-item kind whose Style picker is its base (the timers, WR-59, WR-63): Row (the default), Thin row, Tile,
-/// and Gauge where an arc means something; one picker, no base line beside it ([S-18686]: <see cref="IItemBase.OffersBase"/>
-/// false). Its options' words and glyphs are the bases' own, so every such kind offers them alike.
+/// and Gauge where an arc means something; one picker. Its options' words and glyphs are the bases' own, so every such kind offers them alike.
 /// </summary>
 public static class BaseStyles
 {

@@ -1,4 +1,3 @@
-using Themia.Core.Model;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Bases;
@@ -22,17 +21,4 @@ public readonly record struct ContentInset(double Side, double Top, double Foot)
 
     /// <summary>A face or a tile: the inset all round.</summary>
     public static ContentInset Face => new(FamilySpace.Inset, FamilySpace.Inset, FamilySpace.Inset);
-
-    /// <summary>
-    /// [S-20055] What a widget with <paramref name="config"/> keeps unless its view says otherwise: a single item's by its base
-    /// (<see cref="Of(ItemBase?)"/>), everything else rows.
-    /// </summary>
-    public static ContentInset Of(WidgetConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        return config is IItemBase item ? Of(item.OnBase) : Rows;
-    }
-
-    /// <summary>What an item on <paramref name="itemBase"/> keeps: a row its sides', a tile all round; null, a gauge or a face of the kind's own, all round.</summary>
-    public static ContentInset Of(ItemBase? itemBase) => itemBase is ItemBase.Row or ItemBase.Thin ? Rows : Face;
 }

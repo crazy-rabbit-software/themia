@@ -79,14 +79,7 @@ public sealed record SharedRow(SharedSetting Setting, IReadOnlyList<string> Hold
 /// the header, the look) and the settings its widgets share. Several widgets' page shows no widget one by
 /// one ([S-11755]): what they share, and how they look.
 /// </summary>
-public sealed record SelectionModel(SelectionKind Kind, QuickSetOffer Offer, IReadOnlyList<SharedRow> Shared)
-{
-    /// <summary>
-    /// [S-2379] Several widgets of one kind whose look is their item's base: that shared setting, which their Layout tab sets
-    /// (never among <see cref="Shared"/> as well); null otherwise.
-    /// </summary>
-    public SharedRow? BaseRow { get; init; }
-}
+public sealed record SelectionModel(SelectionKind Kind, QuickSetOffer Offer, IReadOnlyList<SharedRow> Shared);
 
 /// <summary>
 /// [S-2340]..[S-2343] [S-11754] [S-11755] The selection's entry on the edit bar and its page, after
@@ -145,10 +138,7 @@ public static class SelectionPage
             return new SelectionModel(SelectionKind.One, offer, []);
         }
 
-        // [S-2379] Their look, the item base, stands on the Layout tab: one setting, one place ([S-3590]).
-        var shared = Shared(widgets);
-        var looks = offer.BaseKind is null ? null : shared.FirstOrDefault(r => r.Setting == SharedSettings.ItemBase);
-        return new SelectionModel(SelectionKind.Several, offer, [.. shared.Where(r => r != looks)]) { BaseRow = looks };
+        return new SelectionModel(SelectionKind.Several, offer, Shared(widgets));
     }
 
     /// <summary>[S-11751] The settings two or more of <paramref name="widgets"/> share, each with its holders and whether they disagree.</summary>
@@ -200,7 +190,7 @@ public static class SelectionPage
     /// <summary>
     /// [S-2342] [S-11754] The sections under the header card. One widget: What it shows where the widget has lines of its own
     /// (<paramref name="ownLines"/>); [S-2378] Style: [S-20067] first what it stands on ([S-20051]), which every widget has, so
-    /// every page has the section, then the looks it has to choose (a style, its item's base; [S-19926] a list's kinds of
+    /// every page has the section, then the looks it has to choose (a style; [S-19926] a list's kinds of
     /// list) and what its look draws with; Appearance. Several: For all of them where they share a setting, [S-2379] Style, Appearance ([S-3702]).
     /// [S-12480] No Header section: no card has a header; a title is a Header widget of its own.
     /// </summary>

@@ -2793,11 +2793,10 @@ Cut / Copy / Remove), then three tabs ([S-19920]): **Content** (What it shows: t
 ([S-2378]..[S-2380], [S-20051]), and **Appearance** (the card's
 own look). The Layout tab, from its top: **Background**, Card or Transparent ([S-20051], [S-20067]); then a list config (`IListLayout`) with two kinds of list or more has the dropdown
 **List type** (`SelectionPage.ListType`, [S-19926]); any other kind with looks to choose (an `IStyled` config with two styles
-or more, or a single item's base, `ItemMenuLines.Base`) has every look pictured as this widget's own card in it, the held
+or more) has every look pictured as this widget's own card in it, the held
 one marked, a click picks it; then the widget's `StyleLines` (a list's from `ListLayoutLines.Add`, [S-19927], its own layout
 lines after them). The host draws List type, the pictures and
-Background from the config alone: a module adds no style line, and its base line
-(marked `SharedSettings.ItemBase`) is taken out of its `Lines` onto the Layout tab. A row is 48 tall (60 with a caption); a
+Background from the config alone: a module adds no style line. A row is 48 tall (60 with a caption); a
 card opens one level inside it (a choice, a colour, a lookup, a group of lines), never a third; a line
 of text asked or an "are you sure?" opens in place in its own card, never a page of its own ([S-2351]). A
 widget writes lines, never a layout.

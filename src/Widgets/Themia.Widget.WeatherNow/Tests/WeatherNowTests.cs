@@ -50,7 +50,6 @@ public sealed class WeatherNowTests
     {
         var config = new WeatherNowConfig();
         Assert.IsNotAssignableFrom<IStyled>(config);
-        Assert.IsNotAssignableFrom<Themia.Sdk.Bases.IItemBase>(config);
         config.Head.Title = "Out";
         Assert.Equal("Out", ((WeatherNowConfig)config.Clone()).Head.Title);
         Assert.Equal((300, 200), (Kind.Sizing(config).Natural.Width, Kind.Sizing(config).Natural.Height));

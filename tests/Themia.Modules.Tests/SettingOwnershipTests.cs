@@ -259,9 +259,7 @@ public sealed class SettingOwnershipTests
     {
         foreach (var line in lines)
         {
-            // [S-18686] The item base's line is the card's own Style, on a kind without a Style picker (WR-60: called as everywhere
-            // else; OneStyleLineTests holds that a page never has both): no higher level's setting.
-            if (line.IsSeparator || line.Note || line.LinkTo is not null || line.Shares == Themia.Core.Model.SharedSettings.ItemBase.Key)
+            if (line.IsSeparator || line.Note || line.LinkTo is not null)
             {
                 continue;
             }
