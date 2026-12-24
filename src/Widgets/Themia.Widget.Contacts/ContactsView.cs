@@ -341,8 +341,9 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         _list.Visibility = Visibility.Visible;
         var first = _visible[0];
         _small.Show(ContactItems.Face(_visible, _config, _card.Width, ItemRuler.Measure), side => PersonLead(first, side), first.Id);
+        var common = ContactItems.Common.Of(_visible);
         _list.Show(
-            [.. _visible.Select(person => ContactItems.Item(person, _config))],
+            [.. _visible.Select(person => ContactItems.Item(person, _config, common))],
             _config,
             ContactItems.Parts,
             ItemShape.Of(ContactItems.Parts, _config.HiddenParts) with { ColumnLeast = ContactItems.ColumnLeast(ItemDensities.Of(((IItemListLayout)_config).Arrangement)) });

@@ -3,6 +3,7 @@ using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Widget.Contacts.Tests;
@@ -41,21 +42,107 @@ public sealed class ContactItemsTests
         Assert.DoesNotContain(ItemPieceAt.Also, Says(Ana, ItemDensity.Compact, 379).Keys);
 
         var dense = Says(Ana, ItemDensity.Dense, 400);
+        Assert.Equal(("+41 44 555 01 14", "ana@lumen.example"), (dense[ItemPieceAt.End], dense[ItemPieceAt.SecondEnd]));
+        dense = Says(Ana, ItemDensity.Dense, 420);
         Assert.Equal(("+41 44 555 01 14", "Design lead · Lumen Labs", "ana@lumen.example"), (dense[ItemPieceAt.End], dense[ItemPieceAt.Second], dense[ItemPieceAt.SecondEnd]));
 
         var regular = Says(Ana, ItemDensity.Regular, 300);
         Assert.Equal(("+41 44 555 01 14", "Design lead · Lumen Labs", "ana@lumen.example"), (regular[ItemPieceAt.End], regular[ItemPieceAt.Second], regular[ItemPieceAt.Third]));
     }
 
+    private static readonly Contact[] People =
+    [
+        new() { Id = "3", Name = "Alex Morgan", JobTitle = "Product designer", Company = "Lumen Labs", Email = "alex.morgan@lumen.example", Phone = "+41 44 555 01 10" },
+        Ana,
+        new() { Id = "4", Name = "Jonas Weber", JobTitle = "Teacher", Email = "jonas@mail.example", Phone = "+41 76 555 77 88" },
+        new() { Id = "5", Name = "Lena Fischer", Email = "lena.fischer@mail.example", Phone = "112" },
+        new() { Id = "6", Name = "Kim" },
+    ];
+
     [Fact]
-    public void S16972_beside_the_whole_address_stands_what_fits_whole_the_company_before_the_job_else_neither()
+    public void S16972_a_line_says_one_kind_of_fact_for_everybody_and_a_missing_one_leaves_its_place_empty()
     {
-        // Text from 52 to the right inset, the address 102 wide, 8 between.
-        Assert.Equal("Lumen Labs", Says(Ana, ItemDensity.Dense, 300)[ItemPieceAt.Second]);
-        Assert.Equal("Clerk", Says(Ana with { JobTitle = "Clerk", Company = "The Northwind Traders Association" }, ItemDensity.Dense, 300)[ItemPieceAt.Second]);
-        var cut = Says(Ana with { JobTitle = "Principal product designer", Company = "The Northwind Traders Association" }, ItemDensity.Dense, 280);
-        Assert.DoesNotContain(ItemPieceAt.Second, cut.Keys);
-        Assert.Equal("ana@lumen.example", cut[ItemPieceAt.SecondEnd]);
+        var list = ContactItems.Common.Of(People);
+        foreach (var density in new[] { ItemDensity.Dense, ItemDensity.Regular })
+        {
+            foreach (var width in Enumerable.Range(110, 700))
+            {
+                var kinds = new Dictionary<(ItemPieceAt, double), string>();
+                foreach (var person in People)
+                {
+                    var item = ContactItems.Item(person, new ContactsConfig { Density = density }, list);
+                    var lay = ItemRows.Lay(item, item.Lines!, density, width, ItemLayout.RowNatural(density), Measure, held: Measure.Wide(list.Number, FamilyType.Caption));
+                    foreach (var piece in lay.Pieces)
+                    {
+                        var text = piece.Words.Text;
+                        var kind = text == person.Name ? "name" : text == person.Phone ? "number" : text == person.Email ? "address" : text == person.Company ? "company" : "work";
+                        var at = (piece.Align == InkAlign.End ? ItemPieceAt.End : ItemPieceAt.Name, piece.Box.Y);
+                        Assert.True(kinds.TryAdd(at, kind) || kinds[at] == kind || (kinds[at], kind) is ("work", "company") or ("company", "work"), $"{density} at {width}: {kinds[at]} and {kind} of {person.Name}: {text}; {string.Join(" / ", lay.Pieces.Select(p => $"{p.At} {p.Box} {p.Align} {p.Words.Text}"))}");
+                    }
+                }
+
+                Assert.Single(kinds, k => k.Value == "name");
+            }
+        }
+    }
+
+    /// <summary>What a card says of the first person, whole: by its small face, or by the list as it lays its item or row there.</summary>
+    private static IEnumerable<string> Card(ContactsConfig config, double width, double height)
+    {
+        bool Stands(ItemFact words, TypeStep step, double wide, int lines) => Measure.Drawn(words, step) <= wide * lines;
+        var list = ContactItems.Common.Of(People);
+        if (!Themia.Sdk.Bases.Head.HeadForms.IsList(width, height))
+        {
+            return Themia.Sdk.Lists.ListFaces.Lay(ContactItems.Face(People, config, width, Measure), width, height, Measure)
+                .Where(p => p.Words is not null && p.At != Themia.Sdk.Lists.ListFaceAt.Other && Stands(p.Words, p.Step, p.Box.Width, p.Lines)).Select(p => p.Words!.Text);
+        }
+
+        var item = ContactItems.Item(People[0], config, list);
+        if (config.Style == ItemStyle.Table)
+        {
+            string[] Of(Contact p) => [p.Name, p.Phone ?? string.Empty, p.Company ?? string.Empty, p.Email ?? string.Empty, p.JobTitle ?? string.Empty];
+            (ItemField Field, double Widest)[] fields = [.. ContactItems.Fields(Themia.Core.Localization.Locale.En).Select((f, i) => (f, People.Max(p => Measure.Wide(Of(p)[i], i == 0 ? FamilyType.Body : FamilyType.Caption))))];
+            var columns = ItemTable.Choose(fields, f => Array.FindIndex(fields, x => x.Field == f), width - 24, lead: false);
+            return ItemRows.Table(item, columns, 30, Measure).Pieces.Where(p => Stands(p.Words, p.Step, p.Box.Width, p.Lines)).Select(p => p.Words.Text);
+        }
+
+        var density = config.Density;
+        var room = width / ItemLayout.Columns(width, ItemFlow.Across, ContactItems.ColumnLeast(density));
+        return ItemRows.Lay(item, item.Lines!, density, Math.Floor(room), ItemLayout.RowNatural(density), Measure, held: Measure.Wide(list.Number, FamilyType.Caption))
+            .Pieces.Where(p => Stands(p.Words, p.Step, p.Box.Width, p.Lines)).Select(p => p.Words.Text);
+    }
+
+    [Fact]
+    public void S16972_a_wider_or_a_higher_card_never_says_less_of_a_person()
+    {
+        ContactsConfig[] configs = [.. ItemDensities.All.Select(d => new ContactsConfig { Density = d }), new ContactsConfig { Style = ItemStyle.Table }];
+        foreach (var config in configs)
+        {
+            foreach (var width in Enumerable.Range(10, 71).Select(i => i * 10.0))
+            {
+                foreach (var height in Enumerable.Range(10, 71).Select(i => i * 10.0))
+                {
+                    var says = Card(config, width, height).ToList();
+                    foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10) })
+                    {
+                        var larger = Card(config, w, h).ToList();
+                        Assert.All(says, s => Assert.True(larger.Any(l => l.Contains(s, StringComparison.Ordinal)), $"{config.Style} {config.Density} from {width}x{height} to {w}x{h}: {s}"));
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S16972_the_smallest_tile_names_the_next_person_as_the_equal_of_the_first_in_every_type_and_size()
+    {
+        ContactsConfig[] configs = [.. ItemDensities.All.Select(d => new ContactsConfig { Density = d }), .. new[] { ItemStyle.Table, ItemStyle.Grid, ItemStyle.RowList }.Select(s => new ContactsConfig { Style = s })];
+        foreach (var config in configs)
+        {
+            var pieces = Themia.Sdk.Lists.ListFaces.Lay(ContactItems.Face(People, config, 110, Measure), 110, 100, Measure);
+            var (first, next) = (pieces.First(p => p.At == Themia.Sdk.Lists.ListFaceAt.Name), pieces.First(p => p.At == Themia.Sdk.Lists.ListFaceAt.Other));
+            Assert.Equal((first.Step, first.Words!.Runs[0].Role, "Ana Silva"), (next.Step, next.Words!.Runs[0].Role, next.Words.Text));
+        }
     }
 
     [Fact]
@@ -69,12 +156,9 @@ public sealed class ContactItemsTests
             Assert.Null(face(300).Answer);
             foreach (var width in Enumerable.Range(110, 400))
             {
-                var first = face(width).First!;
                 var says = Says(Ana, density, width).Values;
-                foreach (var fact in new[] { first.Second, width >= first.EndFrom ? first.End : null }.OfType<ItemFact>())
-                {
-                    Assert.Contains(says, s => s.Contains(fact.Text, StringComparison.Ordinal));
-                }
+                var laid = Themia.Sdk.Lists.ListFaces.Lay(face(width), width, 60, Measure);
+                Assert.All(laid.Where(p => p.At is Themia.Sdk.Lists.ListFaceAt.Second or Themia.Sdk.Lists.ListFaceAt.End), p => Assert.True(says.Any(s => s.Contains(p.Words!.Text, StringComparison.Ordinal)), $"{density} at {width}: {p.Words!.Text}"));
             }
         }
     }
@@ -111,7 +195,7 @@ public sealed class ContactItemsTests
     [Fact]
     public void S16972_a_number_to_call_is_never_cut_and_two_columns_say_what_one_said()
     {
-        Assert.Equal(["Ana Silva", "Lumen Labs"], Says(Ana, ItemDensity.Dense, 90).Values);
+        Assert.Equal(["Ana Silva"], Says(Ana, ItemDensity.Dense, 90).Values);
         Assert.Equal(["Ana Silva"], Says(Ana with { Company = null, JobTitle = null }, ItemDensity.Dense, 90).Values);
         foreach (var density in ItemDensities.All)
         {
@@ -135,11 +219,11 @@ public sealed class ContactItemsTests
     }
 
     [Fact]
-    public void S16972_a_table_says_the_company_and_the_role_in_columns_of_their_own_after_the_number_and_the_address()
+    public void S16972_a_table_says_the_company_and_the_role_in_columns_of_their_own_round_the_address()
     {
         var item = ContactItems.Item(Ana, new ContactsConfig { Style = ItemStyle.Table });
         Assert.Equal(["Lumen Labs", "Design lead"], item.Cells.Select(c => c.Text));
-        Assert.Equal([ItemPart.Title, ItemPart.End, ItemPart.Note, ItemPart.Subtitle, ItemPart.Subtitle], ContactItems.Fields(Themia.Core.Localization.Locale.En).Select(f => f.Part));
+        Assert.Equal([ItemPart.Title, ItemPart.End, ItemPart.Subtitle, ItemPart.Note, ItemPart.Subtitle], ContactItems.Fields(Themia.Core.Localization.Locale.En).Select(f => f.Part));
 
         // A cell's one fact is whom they are with; the largest cell says what they do first.
         Assert.Equal("Lumen Labs", ContactItems.Item(Ana, new ContactsConfig { Style = ItemStyle.Grid }).Facts![0].Text);
