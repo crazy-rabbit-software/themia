@@ -23,7 +23,9 @@ words the frame gets), `SunView.cs` (the path), `SunMenu.cs` (the shared place l
   contains another says all that one says (`SunTests.S21250_`). A form and a wording are chosen by the widest time and length
   (`SunWords.Widest`, [S-22444]: no span is longer than the day or the night it stands in), so nothing moves as the minutes run down
   (`SunTests.S21251_`). A row too narrow for a time drops its AM or PM, never cuts it. Spans, times and dates are the app's one
-  formatter's (`Formatting.Duration`, `LocaleFormat`). Tests `SunWordsTests.S21251_`.
+  formatter's (`Formatting.Duration`, `LocaleFormat`). The line over a small box's reading has wordings down to one word ("Sunrise 8:11 AM",
+  "Sunrise 8:11", "Rise 8:11", "Rise"; "Sunrise in", "Sunrise", "Rise"; "Light all day", "Light"), as the frame draws it whole or not at
+  all. Tests `SunWordsTests.S21251_`, `SunTests.S21251_`.
 - **[S-21252]** **The path** is the sun's real one between its rise at the card's left edge and its set at the right
   (`SkyTrack.Points`), its top the day's own noon: what has passed the accent over its wash, a dot at now, the rest quiet. After
   sunset it is the coming day's, quiet and with no dot. Its axis says Sunrise, Sunset, and from 260 wide the noon with its time. A

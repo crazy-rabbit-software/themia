@@ -35,11 +35,11 @@ public sealed record SunWords
     /// <summary>The name of <see cref="Stack"/> in a box too narrow for it; empty where the name is the reading.</summary>
     public required string Short { get; init; }
 
-    /// <summary>A small box of two lines: the event with its time, over the span to it.</summary>
+    /// <summary>A small box of two lines: the event with its time, the longest wordings first, over the span to it.</summary>
     public required (IReadOnlyList<string> Over, string Reading) TwoLines { get; init; }
 
-    /// <summary>A tile's caption, its span and the event's time.</summary>
-    public required (string Over, string Figure, string Under) Tile { get; init; }
+    /// <summary>A tile's caption, the longest wordings first, its span and the event's time.</summary>
+    public required (IReadOnlyList<string> Over, string Figure, string Under) Tile { get; init; }
 
     public required IReadOnlyList<string> Answer { get; init; }
 
@@ -91,6 +91,7 @@ public sealed record SunWords
         var time = At(next.At);
         var bare = Figures(time);
         var name = Name(locale, next.Kind);
+        var brief = (sunset ? SunStr.Sun_Short_Set : SunStr.Sun_Short_Rise).Text(locale);
         var length = sky.Pass is { } pass ? Long(pass.Length, pass.Length) : null;
         var otherTime = other is { } o ? At(o) : string.Empty;
         var otherName = Name(locale, sunset ? SunEventKind.Sunrise : SunEventKind.Sunset);
@@ -104,9 +105,16 @@ public sealed record SunWords
             Tag = sunset ? Around(SunStr.Sun_Left.Format(locale, ("span", hours)), hours) : Around(SunStr.Sun_DarkLeft.Format(locale, ("span", hours)), hours),
             Pair = ([(sunset ? SunStr.Sun_Tile_Sunset : SunStr.Sun_Tile_Sunrise).Text(locale), name], [span, hours]),
             Stack = [name, bare, span],
-            Short = (sunset ? SunStr.Sun_Short_Set : SunStr.Sun_Short_Rise).Text(locale),
-            TwoLines = ([.. new[] { time, bare }.Select(at => (sunset ? SunStr.Sun_At_Sunset : SunStr.Sun_At_Sunrise).Format(locale, ("time", at)))], span),
-            Tile = ((sunset ? SunStr.Sun_Tile_Sunset : SunStr.Sun_Tile_Sunrise).Text(locale), span, time),
+            Short = brief,
+            TwoLines =
+            (
+                [
+                    .. new[] { time, bare }.Select(at => (sunset ? SunStr.Sun_At_Sunset : SunStr.Sun_At_Sunrise).Format(locale, ("time", at))),
+                    (sunset ? SunStr.Sun_Short_SetAt : SunStr.Sun_Short_RiseAt).Format(locale, ("time", bare)),
+                    brief,
+                ],
+                span),
+            Tile = ([(sunset ? SunStr.Sun_Tile_Sunset : SunStr.Sun_Tile_Sunrise).Text(locale), name, brief], span, time),
             Answer =
             [
                 (sunset ? SunStr.Sun_Answer_Sunset : SunStr.Sun_Answer_Sunrise).Format(locale, ("span", span)),
@@ -165,8 +173,8 @@ public sealed record SunWords
             Pair = ([], [allDay, state]),
             Stack = [state, .. onDay],
             Short = string.Empty,
-            TwoLines = onDay.Length > 0 ? ([(sky.Light ? SunStr.Sun_LightUntil : SunStr.Sun_DarkUntil).Text(locale)], onDay[1]) : ([allDay], state),
-            Tile = (allDay, onDay.Length > 0 ? onDay[1] : state, onDay.Length > 0 ? onDay[0] : string.Empty),
+            TwoLines = onDay.Length > 0 ? ([(sky.Light ? SunStr.Sun_LightUntil : SunStr.Sun_DarkUntil).Text(locale), state], onDay[1]) : ([allDay], state),
+            Tile = (onDay.Length > 0 ? [allDay, state] : [allDay], onDay.Length > 0 ? onDay[1] : state, onDay.Length > 0 ? onDay[0] : string.Empty),
             Answer = [allDay, state],
             Line = back,
             LineWithTime = back,
