@@ -188,8 +188,8 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         var title = face.Title;
         if (face.OneLine)
         {
-            // One line: the artist at its right end, at most half of it, the name the rest.
-            room = Math.Min(WidthOf(_artist), Math.Floor(room / 2));
+            // One line: the artist at its right end, no wider than it is, the name the rest.
+            room = Math.Min(WidthOf(_artist), room);
             _artist.Visibility = Shown(room > 0);
             title = title with { Width = title.Width - (room > 0 ? room + FamilySpace.ColumnGap : 0) };
         }
