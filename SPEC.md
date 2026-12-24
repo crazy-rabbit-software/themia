@@ -9387,11 +9387,8 @@ Package SYS-P3. Both meters are modules (`src/Widgets/Themia.Widget.Battery`, `.
   not the plug. The no-battery decision is `BatteryRules.Read`'s (bit 7 of a known flag with no
   usable percentage; 255 is "unknown", not "none"); a machine with no battery shows an empty state.
 - **[S-1186]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
-- **[S-1187]** A meter's reading leads with its kind's glyph ([S-12801], `MeterSource.Badge`; the gauge names its kind instead, [S-17860]: the processor's,
-  the memory's, the disk's, the GPU's, the ping's) and the battery's with the Segoe Fluent battery glyph filled
-  to the nearest tenth, with a bolt while charging, at the reading's step in the secondary role, Caution or
-  Critical while the reading is ([S-1123]); the Battery and Ring looks draw the charge themselves and have no
-  glyph before it, the Numbers look its arrows.
+- **[S-1187]** The battery's glyph is the Segoe Fluent battery filled to the nearest tenth, with a bolt while charging
+  (`BatteryRules`). A meter's reading leads with no glyph of its kind any more: its card names it ([S-20959]).
 - **[S-1190]** Network throughput is per adapter (`ThroughputTracker`): a counter that falls is that
   adapter's reset (reads 0 once, re-baselines) and no longer zeroes every other adapter's traffic;
   a new adapter starts from a baseline. Read by the hub once per tick for every tile ([S-2501]).
@@ -9546,29 +9543,7 @@ single metric of its own (METRICS, [S-14604]). Tests: each atom's module tests.
   adapters (the CPU cores and GPU engines atoms are gone, [S-17479], [S-17471]). Every atom of a subject reads the subject's one series or feed from the hub ([S-2504]).
   Inside its range an atom shows the same parts, nothing appearing with size ([S-11800]).
 - **[S-11001]** *(Retired 2026-12-24: a reading is a card of its size, [S-20959]; the item of 60 and its other drawings are gone, `MeterSizing` with them.)*
-- **[S-17190]** **A system reading is the device item** (owner, 2026-12-08: "there are just too many different component
-  styles ... it is important that the components have the same look and feel ... use the same base components to create
-  the component compositions"; "the device and bluetooth widgets etc should be left alone more or less. i like them how
-  they are, you can orient yourself on those"; asked which look the single readings should share, his pick "A: device
-  item": "Same anatomy as the device widgets: icon, name + detail line, big value right, bar under icon where there is a
-  share. Fixed sizes, no giant icons."). The Number style of CPU, GPU, Memory, Disk, Ping and Network draws its reading as
-  List items of the item base: the
-  kind's glyph as the lead (36; Caution or Critical under pressure), its name as the title (the kind's own label, "Memory":
-  the owner's sample "Memory / 16.6 of 32 GB", so [S-12801] does not hold here), one detail under it from what the kind
-  reads already (`MeterPart.Detail`; since 2026-12-11 its live values and its thing in the title's brackets, [S-18900],
-  [S-18901]: memory "17 GB of 32 GB · 15 GB free", CPU its speed and temperature "3.41 GHz · 52 °C" from the
-  processor's figures, read only while this style is drawn, GPU its memory and temperature, Disk "R 13 MB/s · W 3.1 MB/s",
-  Ping its average and loss), its value at the end, its number over its unit ([S-17600]), and where the reading is a share (CPU, GPU,
-  memory: `MeterPart.Shares`) its bar standing at the item's side ([S-17180]) in the reading's role; a rate or a latency has no
-  bar. No reading yet or none: "--", the empty track where it has a bar, and why in the detail's place (WR-10). The
-  **network** is one item as the disk is, download and upload apart in its detail ("↓ 4.2 MB/s · ↑ 310 KB/s"), both together
-  its value; download and upload are widgets of their own (the Network widget's SPEC, [S-1193], [S-1194]; until 2026-12-08 it
-  drew two items, Download over Upload). The
-  face has the item's fixed sizes and never scales: a new one one item tall (60) and 300 wide, or as wide as
-  its glyph, the start of its texts and its widest value block take in the insets; more width is room between the texts and the value. The card lights
-  as the one item and a click opens what the kind opens ([S-15745]); a moment pointed at on a chart of its subject stands
-  in the first item's value, its time in the detail's place ([S-11912]). Tests: the kinds'
-  tests.
+- **[S-17190]** *(Retired 2026-12-24: the device item was the readings' look until their one card, [S-20959], which says the same facts by its size; `MeterSource.Items`, `Badge` and `MeterFeed.Graph` are gone.)*
 - **[S-18900]** **A reading's title names the thing it reads** (WR-77, owner 2026-12-11: "the disk widget should show the disk
   name (C:) after the Disk title in brackets"; "generally speaking apply the pattern: Disk (C:/) / Metric1 12B/s - Metric2
   15B/s - etc..."): an item of a system reading (and the gauge's name line, which is the same title) is its kind's name and,
@@ -17514,14 +17489,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   a history that rose to it. Tests `UnavailableTests.S20747_`.
 - **[S-20749]** **A short sentence for a narrow card** (`MetricView`, `MetricShown.TileName`): a read with a short title ([S-19846]) draws it in every
   card narrower than its natural width too, where the whole one would be cut.
-- **[S-17603]** **The readings' graph styles** (the meters have none since 2026-12-23: their one card, [S-20959]): a kind that has them (none now that Screen time is one design, [S-21150]) offers Value (the item alone, the
-  default, stored `number`), Graph behind (`graphBehind`) and Graph below (`graphBelow`) before their other styles,
-  the labels shared (`styles.reading.*`). The
-  graph is the history the hub already keeps for the meter's series over its span (60 points), on the meter's own scale
-  ([S-1124]: a share 0..100 %, a rate against the span's peak from its floor, doubled for the disk; the network now states
-  its rate scale, `ChartScale.Peak(NetworkChartFloor)`), in the reading's role (Caution, Critical; disabled and the stand-in
-  line for a thing not on this PC). The network's graph is download and upload together, the Download and Upload widgets'
-  each its own ([S-1195]).
+- **[S-17603]** *(Retired 2026-12-24: no reading has a graph style, its card draws its graph where the size has room, [S-20959]; the meters' went 2026-12-23, Screen time's with its one design, [S-21150].)*
 - **[S-18910]** *(Retired 2026-12-24 with the gauge base's view, [S-20720].)*
 - **[S-17720]** **A graph's type** (owner, 2026-12-08: "there should also be different graph types for the graph versions of
   the base widget. like bar graph, candlestick, filled area and the line one."): every graphed item (the readings) draws its graph as the filled **Area** (the default, the graph until now), the **Line** alone, **Bars** (a
@@ -17543,10 +17511,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
   slots), the samples there are fill the last of them, so a filling history's candles have a full one's cells and grow in
   from the right. Until then a few candles were spread over the whole plot and moved closer as it filled. Tests
   `ItemGraphTests.S20101_`.
-- **[S-17721]** **One series a reading**: a reading's graph draws what its kind reads of each point of its hub series
-  (`MeterPart.GraphValue`: the first value by default), so a reading of a point's other value (an upload) or of both
-  together (a total) draws that, on the meter's own scale; a total says its second reading's part too
-  (`MeterSource.GraphSecond`, [S-20103]).
+- **[S-17721]** **One series a reading**: a reading takes what its kind reads of each point of its hub series
+  (`MeterSource.GraphValue`: the first value by default), so a reading of a point's other value (an upload) or of both
+  together (a total) draws that, on the meter's own scale.
 - **[S-20103]** **Two readings in one graph have two shades** (WR-134, owner, 2026-12-22: "the disk graph should show the
   read and write in differnet shades for example so that you can actually see them. same for other graphs that show two
   values combined."): the reading named first in the item's line (the disk's read, the network's download) is the graph's

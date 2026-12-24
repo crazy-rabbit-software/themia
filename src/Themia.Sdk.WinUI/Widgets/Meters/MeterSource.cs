@@ -25,11 +25,7 @@ public interface IMeterFeed
     /// back (null): the meter is drawn absent, the reason on hover, and its series ignored meanwhile.
     /// </summary>
     void SetAbsent(string? reason);
-
-    /// <summary>[S-18901] The series' points over the reading's span, oldest first (none before the watch): what a kind's values over its window are read from (the ping's average and loss).</summary>
-    IReadOnlyList<SeriesPoint> Recent { get; }
 }
-
 
 /// <summary>
 /// [S-1762] [S-17862] One meter kind's reading, non-visual: which series it shows, how a reading is coloured, written and
@@ -46,13 +42,6 @@ public abstract class MeterSource
     protected const string Scope = "meter";
 
     public abstract WidgetId Kind { get; }
-
-    /// <summary>
-    /// [S-6702] The widest reading this kind can produce ("100%", German "100 %"), split as the Readout
-    /// draws it. The kind's worst case, never the live text, so the number does not change step between
-    /// two samples.
-    /// </summary>
-    public virtual ReadoutText Reading => ReadoutRules.Split(Formatting.Percent(1));
 
     /// <summary>[S-1124] What the top of the chart stands for.</summary>
     public virtual ChartScale Scale => ChartScale.Share;
@@ -86,19 +75,6 @@ public abstract class MeterSource
     /// so the gauge's arc takes the colour the item's bar has; none (the plain track, the arc in the kind's own role) by default.
     /// </summary>
     public virtual IReadOnlyList<GaugeSegment> Sections => [];
-
-    /// <summary>
-    /// [S-1187] [S-12801] The glyph drawn before the reading, in the pressure colour where it is under pressure: the
-    /// kind's own (what the reading measures: no word names it, a group's Header widget names the group), or a kind's
-    /// badge in its place (the battery's fill level).
-    /// </summary>
-    public virtual string? Badge(MeterReading reading) => ModuleCatalog.Of(Kind).Glyph;
-
-    /// <summary>
-    /// [S-1161] The reading's tooltip while it is available: what the reading is about (the disk
-    /// meter's drive), so a card whose header is switched off still says it; null for none.
-    /// </summary>
-    public virtual string? ReadingTip => null;
 
     /// <summary>[S-2001] What a click on the card opens for this config (Task Manager, a Settings page); null for nothing.</summary>
     public virtual CardOpen? Opens(WidgetConfig config) => null;
@@ -156,17 +132,10 @@ public abstract class MeterSource
         => Scale.FollowsWindow || !double.IsFinite(point.First) ? null : Formatting.Percent(Math.Clamp(point.First, 0, 1));
 
     /// <summary>
-    /// [S-17721] What one point of the series is on the reading's graph: its first value by default (a load, a rate); a kind
-    /// that reads another of the point's values draws that (an upload the second, a total both together). Not finite is a gap.
+    /// [S-17721] What one point of the series is to the reading: its first value by default (a load, a rate); a kind
+    /// that reads another of the point's values takes that (an upload the second, a total both together). Not finite is a gap.
     /// </summary>
     public virtual double GraphValue(SeriesPoint point) => point.First;
-
-    /// <summary>
-    /// [S-20103] The second reading's part of <see cref="GraphValue"/> where the graph draws two readings together (a disk's
-    /// writes in its total): the graph draws it in its own shade. Not finite (the default): the value is one reading.
-    /// </summary>
-    public virtual double GraphSecond(SeriesPoint point) => double.NaN;
-
 
     /// <summary>[S-20964] How many spans the kind says something of, all out of its one hub series: one, or a direction each (read and write).</summary>
     public virtual int SpanCount => 1;
@@ -201,7 +170,7 @@ public abstract class MeterSource
     }
 
     /// <summary>
-    /// [S-17190] The reading's name (owner, 2026-12-08, his sample "Memory / 16.6 of 32 GB"): the kind's own label.
+    /// [S-18900] The reading's name: the kind's own label.
     /// </summary>
     public virtual string ReadingName => ModuleCatalog.Of(Kind).Label.Text();
 
@@ -213,35 +182,4 @@ public abstract class MeterSource
 
     /// <summary>[S-18900] The item's title and the gauge's name line (WR-77): <see cref="ReadingName"/>, <see cref="Thing"/> in brackets after it.</summary>
     public string ReadingTitle => ReadingTexts.Title(ReadingName, Thing);
-
-    /// <summary>
-    /// [S-17190] [S-18901] The reading's live values under its name, from what the kind reads already, joined by
-    /// <see cref="ReadingTexts.Values"/> ("16.6 GB of 32 GB · 15.4 GB free", "3.42 GHz · 54 °C"), never a static name (WR-77);
-    /// empty for none. A reading not available says why instead (<see cref="MeterReading.Reason"/>).
-    /// </summary>
-    public virtual string Detail(MeterReading reading) => string.Empty;
-
-    /// <summary>[S-17190] Whether the reading is a share of something (a load, memory in use): its item has the bar at its side.</summary>
-    public virtual bool Shares => false;
-
-    /// <summary>
-    /// [S-17190] The reading as the item base's items (the Item look): one by default, its glyph, its name, its
-    /// detail (or why it has no reading), its value at the end ("--" without one) and, where it <see cref="Shares"/>, its bar
-    /// in <paramref name="role"/> (the empty track without a reading, WR-10). The network's are two.
-    /// </summary>
-    public virtual IReadOnlyList<Item> Items(MeterReading reading, ColourRole role)
-        => [ReadingItem(Kind.Value, ReadingTitle, Badge(reading) ?? string.Empty, reading.Available ? reading.Primary : "--", reading.Available ? Detail(reading) : reading.Reason ?? Detail(reading), Shares ? (reading.Available ? reading.Fraction ?? 0 : 0) : null, role)];
-
-    /// <summary>
-    /// [S-17190] One reading's item: <paramref name="glyph"/> leads in the secondary role (Caution or Critical under pressure, as
-    /// the reading's glyph took), <paramref name="primary"/> split into its figure and unit at the end, <paramref name="share"/>
-    /// the bar at the item's side (null: none).
-    /// </summary>
-    protected static Item ReadingItem(string id, string title, string glyph, string primary, string detail, double? share, ColourRole role)
-    {
-        var split = ReadoutRules.Split(primary);
-        var lead = new ItemLead(glyph, role is ColourRole.Caution or ColourRole.Critical ? role : ColourRole.TextSecondary);
-        var bar = share is { } fraction ? new ItemBar(Math.Clamp(fraction, 0, 1), 0, role is ColourRole.Caution or ColourRole.Critical ? role : ColourRole.Accent) : null;
-        return new Item(id, title, lead, detail, ItemEnd.Reading(split.Value, split.Unit), bar, Tooltip: detail.Length > 0 ? $"{title} · {primary} · {detail}" : $"{title} · {primary}");
-    }
 }
