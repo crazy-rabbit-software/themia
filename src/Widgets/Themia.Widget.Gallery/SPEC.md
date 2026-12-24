@@ -88,7 +88,8 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   it and no network for the photo of the day are plain (the gallery's glyph, tertiary); a path that
   cannot be, a folder or picture that is gone, refused or unreadable, a file that is not a picture and
   Bing not answering are problems (the caution warning), with Retry (reading again) only for a read
-  that failed and Bing not answering (`GalleryFormatting.Look`, `Retries`). The reason and its advice
+  that failed and Bing not answering, and "Choose a folder" or "Choose a picture" (its line in the settings) where what was chosen
+  is gone or is not one (`GalleryFormatting.Look`, `Retries`, `Chooses`). The reason and its advice
   are one sentence, cut with an ellipsis, all of it in the tooltip. Nothing chosen yet is the card's Set
   up row, whose sentence is the source's: "Choose a folder of pictures", or "Choose a picture" for one
   picture file (`GalleryConfig`'s `SetupSentence`, [S-1862]). A tile still decoding has the subtle
