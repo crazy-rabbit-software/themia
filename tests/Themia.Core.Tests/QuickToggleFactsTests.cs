@@ -86,6 +86,13 @@ public sealed class QuickToggleFactsTests
     }
 
     [Fact]
+    public void S21056_with_nothing_connected_each_radio_says_it_shorter_in_its_own_words()
+    {
+        Assert.Equal(["Not connected", "No network"], On(QuickToggle.Wifi, feeds: Network()).Words.Select(w => w.Text));
+        Assert.Equal(["Not connected", "No device"], On(QuickToggle.Bluetooth, feeds: new ToggleFeeds(Bluetooth: new(BluetoothStatus.Ok, []))).Words.Select(w => w.Text));
+    }
+
+    [Fact]
     public void S21046_energy_saver_says_the_charge_on_and_off_and_nothing_without_a_battery()
     {
         var battery = new ToggleFeeds(Battery: new BatteryPower(true, 78, false, false, TimeSpan.FromMinutes(221)));

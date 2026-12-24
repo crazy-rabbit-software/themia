@@ -13,7 +13,7 @@ public sealed partial class QuickToggleView : IWidgetPreviewState
     /// checks draw every target's glyph and name; any target in another state is <c>--config {"target":"…"}</c>.
     /// </summary>
     public IReadOnlyList<string> PreviewStates { get; } =
-        ["sample", "on", "off", "unavailable", "unknown", "hover", "pressed", "refused", .. QuickToggleRules.All.Skip(1).Select(QuickToggleRules.Key)];
+        ["sample", "on", "off", "unavailable", "docked", "turnedOff", "unknown", "hover", "pressed", "refused", .. QuickToggleRules.All.Skip(1).Select(QuickToggleRules.Key)];
 
     public Task ShowPreviewStateAsync(string state)
     {
@@ -35,6 +35,15 @@ public sealed partial class QuickToggleView : IWidgetPreviewState
 
             case "unavailable":
                 _preview = ToggleReading.Blocked(QuickToggleRules.Target(_toggle).Unavailable);
+                break;
+
+            // [S-21046] The two reasons no sample reaches by its target: Windows will not switch it now, or it is off on this PC.
+            case "docked":
+                _preview = ToggleReading.Blocked(ToggleBlock.NotNow);
+                break;
+
+            case "turnedOff":
+                _preview = ToggleReading.Blocked(ToggleBlock.TurnedOff);
                 break;
 
             case "unknown":

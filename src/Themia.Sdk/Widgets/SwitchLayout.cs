@@ -6,8 +6,8 @@ namespace Themia.Core.Widgets;
 
 /// <summary>
 /// [S-21055] The one arrangement of a quick toggle's Switch style: the name, one fact, Windows' own switch at the end; no glyph. A
-/// card too small for the switch is the Round style's (<see cref="PressLayout"/>). The lines, steps and rows are the same as
-/// there. Pure.
+/// card too small for the switch beside its whole name is the Round style's (<see cref="PressLayout"/>). The lines, steps and rows are the
+/// same as there, and so is the choice between the forms. Pure.
 /// </summary>
 public static class SwitchLayout
 {
@@ -22,20 +22,22 @@ public static class SwitchLayout
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(m);
         var form = CardForms.For(width, height, BlockReach.Tile);
-        if (form == CardForm.Strip || width < 60 || (refused && width < CardForms.Narrow))
+        var round = PressLayout.Of(card, width, height, m);
+        if (form == CardForm.Strip || width < CardForms.Head || (refused && width < CardForms.Narrow))
         {
-            return PressLayout.Of(card, width, height, m);
+            return round;
         }
 
-        var end = (able ? Width : 0) + (refused ? FamilyShape.Icon + FamilySpace.S3 : 0);
-        var plan = form switch
+        // Refused, the switch stands only with what Windows did beside it: until then the round form says it, its glyph the warning sign.
+        PressPlan? Own(PressPlan? plan) => refused && plan is not { Rung: not null } ? null : plan;
+        var stack = refused || form == CardForm.Line ? null : Stack(card, able, width, height, m);
+        return PressPlan.Most(form switch
         {
-            CardForm.Line => OneLine(card, able, refused, end, width, height, m),
-            CardForm.Stack => Stack(card, able, width, height, m),
-            CardForm.Block => Tile(card, able, refused, width, height, m),
-            _ => Wide(card, able, refused, end, width, height, m) ?? (refused ? null : Stack(card, able, width, height, m)),
-        };
-        return plan ?? PressLayout.Of(card, width, height, m);
+            CardForm.Line => [Own(OneLine(card, able, refused, width, height, m)), round],
+            CardForm.Stack => [stack, round],
+            CardForm.Block => [Own(Tile(card, able, refused, width, height, m)), stack, round],
+            _ => [Own(Wide(card, able, refused, width, height, m)), PressLayout.IsTall(height) ? Own(Tile(card, able, refused, width, height, m)) : null, stack, round],
+        })!;
     }
 
     private static GraphBox? SwitchAt(bool able, double x, double middle) => able ? new GraphBox(x, middle - (Height / 2), Width, Height) : null;
@@ -44,83 +46,77 @@ public static class SwitchLayout
 
     private static double SwitchX(double width, PressMeasures m) => width - m.Inset - Width;
 
-    private static PressPlan? OneLine(PressCard card, bool able, bool refused, double end, double width, double height, PressMeasures m)
-    {
-        var room = TopLine.Room(width, m.Inset, end, m.Bare);
-        var fact = card.Facts.Short;
-        var wide = fact.Length > 0 ? m.Width(fact, PressStep.Caption) : 0;
-        if (PressLayout.Named(card.Names, null, wide, FamilySpace.S3, room, m) is not { } name)
-        {
-            return null;
-        }
+    /// <summary>What stands at a line's end: the switch, and the warning sign before it.</summary>
+    private static double End(bool able, bool refused) => (able ? Width : 0) + (refused ? FamilyShape.Icon + FamilySpace.S3 : 0);
 
-        var said = m.Width(name, PressStep.Body);
+    private static PressPlan? OneLine(PressCard card, bool able, bool refused, double width, double height, PressMeasures m)
+    {
+        var room = TopLine.Room(width, m.Inset, End(able, refused), m.Bare);
         var middle = Math.Floor(height / 2);
-        return new PressPlan
-        {
-            Name = new PressText(name, PressStep.Body, new GraphBox(m.Inset, Math.Floor((height - PressMeasures.Body) / 2), said, PressMeasures.Body)),
-            Fact = wide > 0 && said + FamilySpace.S3 + wide <= room
-                ? new PressText(fact, PressStep.Caption, new GraphBox(m.Inset + room - wide, Math.Floor((height - PressMeasures.Caption) / 2), wide, PressMeasures.Caption))
-                : null,
-            Switch = SwitchAt(able, SwitchX(width, m), middle),
-            Warning = WarningAt(refused, SwitchX(width, m) - FamilySpace.S3 - FamilyShape.Icon, middle),
-        };
+        
+        // [S-21057] A shorter name with the switch would give way to the whole one without it in a larger card: the whole one or the round form.
+        return PressPlan.Most(card.Names.Ways.Where(way => way.Rank == 0).Select(way => PressLayout.InLine(way, card.Facts, m.Inset, room, FamilySpace.S3, height, m) is { } line
+            ? line with
+            {
+                Switch = SwitchAt(able, SwitchX(width, m), middle),
+                Warning = WarningAt(refused, SwitchX(width, m) - FamilySpace.S3 - FamilyShape.Icon, middle),
+            }
+            : null));
     }
 
-    private static PressPlan Stack(PressCard card, bool able, double width, double height, PressMeasures m)
+    private static PressPlan? Stack(PressCard card, bool able, double width, double height, PressMeasures m)
     {
         const double Gap = 6;
-        var name = m.First(PressStep.Caption, width - 6, card.Names.Name, card.Names.Small);
         var (wide, tall) = able ? (Width, Height) : (FamilyShape.Icon, FamilyShape.Icon);
-        var y = Math.Floor((height - tall - (name is null ? 0 : Gap + PressMeasures.Caption)) / 2);
-        var box = new GraphBox(Math.Floor((width - wide) / 2), y, wide, tall);
-        return new PressPlan
-        {
-            Mark = able ? null : box,
-            Switch = able ? box : null,
-            Name = name is null ? null : new PressText(name, PressStep.Caption, new GraphBox(0, y + tall + Gap, width, PressMeasures.Caption), Centred: true),
-        };
-    }
-
-    private static PressPlan Tile(PressCard card, bool able, bool refused, double width, double height, PressMeasures m)
-    {
-        var (inset, room) = (m.Inset, width - (2 * m.Inset));
-        var name = m.First(PressStep.Caption, room, card.Names.Name, card.Names.Small);
-        var top = height - inset - Height;
-        var fact = card.Facts.Short;
-        var under = inset + PressMeasures.Caption;
-        return new PressPlan
-        {
-            Name = new PressText(name ?? card.Names.Name, PressStep.Caption, new GraphBox(inset, inset, room, PressMeasures.Caption), Whole: name is not null),
-            Fact = fact.Length == 0 || under + PressMeasures.Caption > top ? null
-                : new PressText(fact, PressStep.Caption, new GraphBox(inset, under, room, PressMeasures.Caption), Whole: m.Width(fact, PressStep.Caption) <= room),
-            Switch = SwitchAt(able, inset, top + (Height / 2)),
-            Warning = WarningAt(refused, inset + Width + FamilySpace.S3, top + (Height / 2)),
-        };
-    }
-
-    private static PressPlan? Wide(PressCard card, bool able, bool refused, double end, double width, double height, PressMeasures m)
-    {
-        var half = width >= CardForms.Wide && card.Facts.Rows.Count > 0 ? CardForms.Halves(width, height, m.Bare).Left.Width : width;
-        if (PressLayout.Lined(card.Names, null, card.Facts, half, width, m, end: end, endHeight: Height) is not { } line)
+        if (PressLayout.Centred(card, tall, Gap, width, height, m, Tile(card, able, false, Math.Max(width, CardForms.Narrow), Math.Max(height, PressLayout.TileFrom), m)) is not var (words, top))
         {
             return null;
         }
 
+        var box = new GraphBox(Math.Floor((width - wide) / 2), top, wide, tall);
+        return words with { Mark = able ? null : box, Switch = able ? box : null };
+    }
+
+    /// <summary>A tile, everything on its left inset: the name, the brief fact, and the switch under them at the gap; what is left is empty at the foot.</summary>
+    private static PressPlan? Tile(PressCard card, bool able, bool refused, double width, double height, PressMeasures m)
+    {
+        var under = able ? FamilySpace.S3 + Height : 0;
+        if (PressLayout.Words(card, m.Inset, _ => m.Inset, width - (2 * m.Inset), height - Math.Max(m.Inset, FamilySpace.S1) - under, m) is not { } words)
+        {
+            return null;
+        }
+
+        var last = words.Fact?.Box ?? words.Name!.Box;
+        var middle = last.Y + last.Height + FamilySpace.S3 + (Height / 2);
+        return words with
+        {
+            Switch = SwitchAt(able, m.Inset, middle),
+            Warning = WarningAt(refused, m.Inset + Width + FamilySpace.S3, middle),
+        };
+    }
+
+    private static PressPlan? Wide(PressCard card, bool able, bool refused, double width, double height, PressMeasures m)
+    {
+        var half = PressLayout.Half(card, width, height, m);
+        var line = PressLayout.Lined(card, half, width, m, end: End(able, refused), endHeight: Height);
+
         // What Windows did is said in words before it is shown by the sign.
-        if (refused && line.Fact is null && PressLayout.Lined(card.Names, null, card.Facts, half, width, m, end: Width, endHeight: Height) is { Fact: not null } worded)
+        if (refused && line is not { Rung: not null } && PressLayout.Lined(card, half, width, m, end: Width, endHeight: Height) is { Rung: not null } worded)
         {
             (line, refused) = (worded, false);
         }
 
-        var middle = CardForms.Middle(CardForms.Head, 0);
-        var plan = new PressPlan
+        if (line is null)
         {
-            Name = line.Name,
-            Fact = line.Fact,
-            Switch = SwitchAt(able, SwitchX(half, m), middle),
-            Warning = WarningAt(refused, SwitchX(half, m) - FamilySpace.S3 - FamilyShape.Icon, middle),
-        };
-        return PressLayout.Rows(plan, card.Facts, width, height, m);
+            return null;
+        }
+
+        var middle = CardForms.Middle(CardForms.Head, 0);
+        return PressLayout.Rows(
+            line with { Switch = SwitchAt(able, SwitchX(half, m), middle), Warning = WarningAt(refused, SwitchX(half, m) - FamilySpace.S3 - FamilyShape.Icon, middle) },
+            card.Facts,
+            width,
+            height,
+            m);
     }
 }

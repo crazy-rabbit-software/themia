@@ -188,7 +188,7 @@ internal sealed partial class PressFace : PlacedPanel
         block.Foreground = Family.Brush(role);
         block.TextAlignment = text.Centred ? TextAlignment.Center : TextAlignment.Left;
         block.TextWrapping = TextWrapping.NoWrap;
-        block.TextTrimming = text.Whole ? TextTrimming.None : TextTrimming.CharacterEllipsis;
+        block.TextTrimming = TextTrimming.None;
         block.MaxLines = text.Lines;
     }
 

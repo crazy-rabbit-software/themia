@@ -217,16 +217,24 @@ public static class PowerActionRules
     public static string? FailureReason(Locale locale, PowerOutcome outcome)
         => Reason(locale, outcome) is { Length: > 0 } reason ? char.ToUpperInvariant(reason[0]) + reason[1..] : null;
 
-    /// <summary>[S-21066] <see cref="FailureReason"/> where only a few words fit; the reason itself where it is that short already.</summary>
-    public static string ShortReason(Locale locale, PowerOutcome outcome)
-        => (outcome.Failure, outcome.Win32Error) switch
+    /// <summary>[S-21066] <see cref="FailureReason"/> in fewer words, the longest first, for a box that holds only a few.</summary>
+    public static IReadOnlyList<string?> ShortReasons(Locale locale, PowerOutcome outcome)
+    {
+        string S(Str id) => Strings.Get(locale, id);
+        string? Short(Str id) => StringCatalog.Raw(locale, id);
+        return (outcome.Failure, outcome.Win32Error) switch
         {
-            (PowerFailure.HibernateUnavailable, _) => Strings.Get(locale, Str.WidgetsC_Power_OffHere),
-            (PowerFailure.NotAllowed, _) or (_, PrivilegeNotHeld or NotAllAssigned) => Strings.Get(locale, Str.WidgetsC_Power_Reason_NotAllowedShort),
-            (PowerFailure.SleepRefused, _) => Strings.Get(locale, Str.WidgetsC_Power_Reason_Refused),
-            (_, ShutdownInProgress) => Strings.Get(locale, Str.WidgetsC_Power_Reason_ShuttingDownShort),
-            _ => FailureReason(locale, outcome) ?? string.Empty,
+            (PowerFailure.HibernateUnavailable, _) => [S(Str.WidgetsC_Power_OffHere), Short(Str.WidgetsC_Power_OffHereShort)],
+            (PowerFailure.NotAllowed, _) or (_, PrivilegeNotHeld or NotAllAssigned) => [S(Str.WidgetsC_Power_Reason_NotAllowedShort)],
+            (PowerFailure.SleepRefused, _) or (_, 0) => [S(Str.WidgetsC_Power_Reason_Refused), Short(Str.WidgetsC_Power_Reason_RefusedShort)],
+            (_, AccessDenied) => [FailureReason(locale, outcome), Short(Str.WidgetsC_Power_Reason_AccessDeniedShort)],
+            (_, ShutdownInProgress) => [S(Str.WidgetsC_Power_Reason_ShuttingDownShort), Short(Str.WidgetsC_Power_Reason_ShuttingDownLeast)],
+            _ => [FailureReason(locale, outcome), Short(Str.WidgetsC_Power_Reason_WindowsErrorShort) is null ? null : Strings.Format(locale, Str.WidgetsC_Power_Reason_WindowsErrorShort, ("code", Code(outcome.Win32Error)))],
         };
+    }
+
+    /// <summary>An error code is an identifier, not a quantity: never digit-grouped.</summary>
+    private static string Code(int error) => error.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     private static string? Reason(Locale locale, PowerOutcome outcome)
         => outcome.Failure switch
@@ -241,9 +249,7 @@ public static class PowerActionRules
                 PrivilegeNotHeld or NotAllAssigned => Strings.Get(locale, Str.WidgetsC_Power_Reason_NotAllowed),
                 ShutdownInProgress => Strings.Get(locale, Str.WidgetsC_Power_Reason_ShuttingDown),
                 0 => Strings.Get(locale, Str.WidgetsC_Power_Reason_Refused),
-
-                // An error code is an identifier, not a quantity: never digit-grouped.
-                var code => Strings.Format(locale, Str.WidgetsC_Power_Reason_WindowsError, ("code", code.ToString(System.Globalization.CultureInfo.InvariantCulture))),
+                var code => Strings.Format(locale, Str.WidgetsC_Power_Reason_WindowsError, ("code", Code(code))),
             },
         };
 }

@@ -13681,14 +13681,19 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 - **[S-21050]** **A pressed card is planned, then drawn** (a quick toggle and a power button; owner, 2026-12-23, WR-171: design rules in place of
   the Tile block): `PressLayout` and `SwitchLayout` (pure) give a `PressPlan` for the card's box from the names, the facts and how wide
   each text is drawn; `PressFace` draws it. The glyph is 16 and the steps are the family's at every size: a larger card adds facts and never makes
-  one larger, and what is left stays empty at the foot. A name is drawn whole or a shorter one is ([S-21047]); a long fact that does
-  not fit is the short one, else none. Under a tile's width (160) the short one alone, and a name that would take the fact's place
-  waits until both stand. Tests `PressLayoutTests` walk every box from 20 to 800: whole DIPs, inside the card, nothing on another part,
-  never less said in a larger one. The card is one press and nothing on it an item, so its page has no lines for items (`WidgetTraits.HasItems` is gone
+  one larger, and what is left stays empty at the foot. Tests `PressLayoutTests` walk every box from 20 to 800: whole DIPs, inside the card,
+  nothing on another part, never less said in a larger one, in the words that are drawn. The card is one press and nothing on it an item, so its page has no lines for items (`WidgetTraits.HasItems` is gone
   from both kinds).
+- **[S-21056]** **No fixed word is cut** (a state, a reason, a consequence, a time, a row's label): a fact is a list of wordings (`CardFacts`), each saying the
+  same shorter; a tile gives it a second line where its height has one; where none fits it leaves whole. Only a name the PC gave (an output's) ends in
+  "…", the rest of its sentence whole. A wording stands by the widest it can get (`FactWording.Held`: "10:48 PM", "888.8 Mbps", "100%", "Not connected"), so no
+  live value changes a card's form. Under a tile's width (160), on a line and in a tile the short ones alone. Tests `PressLayoutTests.S21056_`.
+- **[S-21057]** **A name is a list of ways** (`PressNames`), ranked by how much each says: a larger card never draws one of a higher rank, and a fact stands
+  only with one that says all of it. Every form a box can hold is planned and the one that says the most drawn (`PressPlan.Most`), the box's own form
+  first; a small card says no more than the narrowest tile that contains it, so a tile's size is always a tile.
 - **[S-21051]** The forms, by the table the controls share ([S-21000]): **under 30 high** the button and the name in Caption, or the button alone,
   round in its middle; **under 60** one Body line: the glyph (its button 20), the name, the short fact at the right inset; **under 100 wide**
-  the only centred one: glyph (its button 28) over the name, on two lines where one does not hold it; a **tile** the glyph (its button 32) at the inset, the
+  the only centred one: glyph (its button 28) over the name, on two lines where one does not hold it, the short fact under it; a **tile** the glyph (its button 32) at the inset, the
   name (Caption, of the same weight as on a line) from 52 and the short fact under it; **larger** the 60 high line of glyph, name and long fact, which stays at the top of
   every larger card. Where no whole name fits a form the card takes the next smaller one. From 600 wide the line and the rows
   stand in two halves with the two insets between them, on a transparent card too.
