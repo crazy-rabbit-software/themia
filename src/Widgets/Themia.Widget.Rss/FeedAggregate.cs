@@ -11,9 +11,11 @@ namespace Themia.Core.Widgets;
 public sealed record FeedPart(string Url, FeedDocument? Document, FetchStatus Status, string? Detail, DateTimeOffset? HeldAt = null);
 
 /// <summary>The merged list a feed widget draws.</summary>
-/// <param name="Title">The header title the feeds themselves suggest, or empty for the catalogue name.</param>
 /// <param name="Entries">Every item, newest first, undated last.</param>
-public sealed record MergedFeed(string Title, IReadOnlyList<FeedEntry> Entries);
+public sealed record MergedFeed(IReadOnlyList<MergedEntry> Entries);
+
+/// <summary>[S-22096] An item and the name of the feed it is from (<see cref="FeedAggregate.Name"/>).</summary>
+public sealed record MergedEntry(FeedEntry Entry, string Feed);
 
 /// <summary>
 /// [S-1302] Several feeds into one list, as the original's <c>aggregateFeeds</c> (S-30/S-33/S-34).
@@ -30,14 +32,15 @@ public static class FeedAggregate
     {
         ArgumentNullException.ThrowIfNull(parts);
 
-        var merged = new List<(FeedEntry Entry, int Order)>();
+        var merged = new List<(FeedEntry Entry, string Feed, int Order)>();
         var order = 0;
 
         foreach (var part in parts)
         {
+            var name = Name(part);
             foreach (var entry in part.Document?.Entries ?? [])
             {
-                merged.Add((entry, order++));
+                merged.Add((entry, name, order++));
             }
         }
 
@@ -55,7 +58,7 @@ public static class FeedAggregate
             return byDate != 0 ? byDate : a.Order.CompareTo(b.Order);
         });
 
-        return new MergedFeed(Title(parts), [.. merged.Select(pair => pair.Entry)]);
+        return new MergedFeed([.. merged.Select(item => new MergedEntry(item.Entry, item.Feed))]);
     }
 
     /// <summary>[S-1302] [S-7040] How each feed last went, named after it, in the order the user listed them.</summary>
@@ -63,23 +66,6 @@ public static class FeedAggregate
     {
         ArgumentNullException.ThrowIfNull(parts);
         return [.. parts.Select(part => new KitOutcome(Name(part), part.Status, part.Detail, part.Document is null ? null : part.HeldAt))];
-    }
-
-    /// <summary>
-    /// The title the feeds suggest (S-04): one feed's own <c>&lt;title&gt;</c>; several feeds'
-    /// names joined with ", " so selecting two never collapses the header; empty when there is no
-    /// feed or nothing named.
-    /// </summary>
-    public static string Title(IReadOnlyList<FeedPart> parts)
-    {
-        ArgumentNullException.ThrowIfNull(parts);
-
-        if (parts.Count == 1)
-        {
-            return parts[0].Document?.Title.Trim() ?? string.Empty;
-        }
-
-        return string.Join(", ", parts.Select(Name).Where(name => name.Length > 0));
     }
 
     /// <summary>A feed's name: its own title, else its host without "www.".</summary>

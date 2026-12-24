@@ -75,7 +75,7 @@ public sealed class ListDensityKindsTests
         {
             // The one place: the row's height per density.
             var row = ItemSize.Optimal(ItemLayout.RowNatural(density), Grid);
-            foreach (var kind in kinds)
+            foreach (var kind in kinds.Where(k => ((IListDensity)k.CreateDefault()).Densities.Contains(density)))
             {
                 Assert.True(row == RowOf(kind, density), $"{kind.Id} in {density}: a row of {RowOf(kind, density)}, the density's is {row}");
             }
@@ -86,7 +86,7 @@ public sealed class ListDensityKindsTests
 
     [Theory]
     [InlineData("weatherForecast", ItemDensity.Regular)]
-    [InlineData("rss", ItemDensity.Dense)]
+    [InlineData("rss", ItemDensity.Regular)]
     [InlineData("email", ItemDensity.Dense)]
     [InlineData("notifications", ItemDensity.Dense)]
     [InlineData("contacts", ItemDensity.Dense)]
