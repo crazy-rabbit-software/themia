@@ -5557,8 +5557,10 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   with it. Tests `ScreenTimeRulesTests.S21142_`.
 - **[S-21143]** **The days as bars** (`ScreenTimeBars`), one drawing for both widgets: the first and last bar flush with the chart's sides,
   each 0.68 of its place (0.7 of a month's) and never wider than 28; the chosen day, or a window's last, in the full accent, the others at 0.45; the highest value fills
-  the height. A day's usual is a 2 high mark across its bar alone, without a word (the card says it in words); a window's average a dashed
-  hairline across all. The weekdays under the bars whole from 32 a place, their first letters from 15, else the first and the last; a month its two dates.
+  the height. A day's usual is a 2 high mark across its bar alone; a window's average a dashed
+  hairline across all. The mark has its word where a line that says the usual stands and has the room: the same mark leads that line ("Usually 4h 44m"), a legend that
+  never meets a bar; where none fits the mark still stands. The weekdays under the bars whole from 32 a place, their two letters from 19, else the first and the last,
+  judged by the widest two that follow each other in the week, never by the day shown; a month its two dates.
   Over a chart of seven every day has its time over its bar in one form, or none has, by the box alone: whole ("4h 44m") where "23h 59m" has the room over each,
   else short, whole hours or under an hour the minutes ("5h", "44m"), where "24h" and "59m" have it. Tests `ScreenTimeRulesTests.S21143_`, `ScreenTimeArrangementTests`.
 - **[S-3320]** Two kinds read the one tracker ([S-450], [S-458]) without a timer of their own: `screenTime` judges an amount (the day against

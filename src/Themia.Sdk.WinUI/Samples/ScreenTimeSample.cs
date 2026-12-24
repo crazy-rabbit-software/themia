@@ -10,7 +10,8 @@ namespace Themia.App.Widgets;
 /// <c>--render widget screenTime --state sample</c> draws what a month of tracking would. <c>hovered</c> and <c>selected</c> light an app
 /// through the render's one board ([S-3300]), so every card on the page shows the link.
 /// <c>packaged</c> lists the packaged (Store) apps running on this machine by their real executables,
-/// so their icons go through the one icon path ([S-3960]) as a tracked app's do.
+/// so their icons go through the one icon path ([S-3960]) as a tracked app's do. <c>12m</c>, <c>23h59m</c> and <c>168h</c> use every
+/// day that long (the last whole days, so a week of 168 hours): a card drawn by the longest words ([S-21144]) looks alike in all.
 /// </summary>
 public sealed class SampleScreenTime : IScreenTimeSource
 {
@@ -37,10 +38,14 @@ public sealed class SampleScreenTime : IScreenTimeSource
 
     private readonly LocalDay? _today;
 
+    /// <summary>What every day was used, in seconds; null: the sample's own amounts.</summary>
+    private readonly long? _even;
+
     /// <summary>The sample history up to <paramref name="today"/>, the sample day where none is given: its amounts differ from day to day.</summary>
     public SampleScreenTime(string state = "sample", LocalDay? today = null)
     {
         _today = today;
+        _even = state switch { "12m" => 12 * 60, "23h59m" => ScreenTimeRules.FullDay, "168h" => 24 * 3600, _ => null };
 
         // [S-11501] "empty": a recording with nothing in the window, for the chart's empty face.
         _apps = state == "packaged" ? RunningPackagedApps() : state == "empty" ? [] : SampleApps;
@@ -48,7 +53,7 @@ public sealed class SampleScreenTime : IScreenTimeSource
         _preferences = new ScreenTimePreferences();
     }
 
-    public static IReadOnlyList<string> States { get; } = ["sample", "hovered", "selected", "packaged"];
+    public static IReadOnlyList<string> States { get; } = ["sample", "hovered", "selected", "packaged", "12m", "23h59m", "168h"];
 
     /// <summary>[S-2050] The sample day.</summary>
     public LocalDay Today => _today ?? LocalDay.From(SampleDay.Now);
@@ -85,6 +90,13 @@ public sealed class SampleScreenTime : IScreenTimeSource
             app.Name,
             (long)(app.Minutes * 60 * scale * (0.8 + (0.4 * Math.Abs(Math.Cos((offset + i) * 0.9))))),
             app.Path))];
+
+        if (_even is { } even && apps.Sum(a => a.Seconds) is > 0 and var sum)
+        {
+            // The same shares of a day this long; what rounding leaves is the first app's.
+            apps = [.. apps.Select(a => a with { Seconds = a.Seconds * even / sum })];
+            apps[0] = apps[0] with { Seconds = apps[0].Seconds + even - apps.Sum(a => a.Seconds) };
+        }
 
         return new ScreenTimeDay(day.Key, apps.Sum(a => a.Seconds), apps, 40);
     }

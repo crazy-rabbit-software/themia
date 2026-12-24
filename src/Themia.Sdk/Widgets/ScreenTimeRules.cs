@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Time;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
@@ -198,6 +199,17 @@ public static partial class ScreenTimeRules
         ScreenTimeDayKind.Date when LocalDay.TryParse(pinned, out var day) => LocaleFormat.Date(locale, day.Date, DateStyle.WeekdayMonthDayShort),
         _ => Strings.Get(locale, Str.Common_Today),
     };
+
+    /// <summary>
+    /// [S-21144] The words a day period can stand under at their widest: a part measured by these keeps its place, and the day's steps
+    /// stay under the pointer, whichever day is shown.
+    /// </summary>
+    public static IReadOnlyList<string> HeldDays()
+        => [Str.Common_Today.Text(), Str.Common_Yesterday.Text(), HeldTime.Date(Strings.Current, DateStyle.WeekdayMonthDayShort)];
+
+    /// <summary>[S-21144] The same for the smallest cards, which say "Today" or the weekday alone.</summary>
+    public static IReadOnlyList<string> HeldWeekdays()
+        => [Str.Common_Today.Text(), .. Enum.GetValues<DayOfWeek>().Select(d => CalendarText.WeekdayShort(d))];
 
     /// <summary>[S-454] What a window period is called (the page's choice).</summary>
     /// [S-1115] The day count is a placeholder, so it is written in the language's own digits.
