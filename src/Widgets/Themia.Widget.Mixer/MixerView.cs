@@ -106,9 +106,9 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         _none.VerticalAlignment = VerticalAlignment.Top;
         _none.Visibility = Visibility.Collapsed;
         _frame.Add(_none);
-        Children.Add(_frame);
         _small = new MixerSmallView(row => AppIcon(new ItemLead(Glyphs.Apps), row.Path, FamilyShape.Icon));
-        Children.Add(_small);
+        _frame.SmallFace(_small, static size => MixerCard.IsSmall(size.Width, size.Height));
+        Children.Add(_frame);
     }
 
     /// <summary>[S-20056] The list and the small card keep their own sides.</summary>
@@ -120,8 +120,8 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-20054] Transparent, every app stands on a card of its own; none in a card too small for the list.</summary>
-    public IReadOnlyList<DipRect>? Grounds => _frame.Visibility == Visibility.Visible ? _frame.Grounds(_list.Grounds) : null;
+    /// <summary>[S-20054] Transparent, every app stands on a card of its own.</summary>
+    public IReadOnlyList<DipRect>? Grounds => _frame.Grounds(_list.Grounds);
 
     /// <summary>[S-20167] Transparent, the head has no hairline and the items stand apart.</summary>
     public void ApplyGround(WidgetGround ground)
@@ -213,20 +213,6 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
     }
 
-    /// <summary>Whether the small card was drawn when the card last heard of the grounds.</summary>
-    private bool _wasSmall;
-
-    /// <summary>The items' own cards go with the list and come with it.</summary>
-    private void Told()
-    {
-        var small = _small.Visibility == Visibility.Visible;
-        if (small != _wasSmall)
-        {
-            _wasSmall = small;
-            GroundsChanged?.Invoke();
-        }
-    }
-
     /// <summary>[S-21021] A card so low that it keeps to the apps that are heard.</summary>
     private bool Low => _card.IsMeasured && !RollUps.IsUp(_config.Head) && MixerCard.OnlyHeard(_card.Height);
 
@@ -256,8 +242,8 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             return;
         }
 
-        // [S-21021] A low card has room for the lines, not for the names over them.
-        var density = Low ? ItemDensity.Compact : _config.Density;
+        // [S-21021] A low or narrow card has room for the lines, not for the names over them.
+        var density = Low || MixerCard.OnlyLines(_area.Width) ? ItemDensity.Compact : _config.Density;
         _list.Arrangement = ItemDensities.Style(density);
         _unavailable = snapshot.Status switch
         {
@@ -318,17 +304,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         _shown = shown;
         _order = [.. shown.Keys];
         var pictures = PartRules.Shows(_config, MixerPart.Icons) && shown.Values.Any(s => s.Row.Path is { Length: > 0 });
-        var small = _card.IsMeasured && !RollUps.IsUp(_config.Head) && MixerCard.IsSmall(_card.Width, _card.Height);
-        _small.Visibility = small ? Visibility.Visible : Visibility.Collapsed;
-        _frame.Visibility = small ? Visibility.Collapsed : Visibility.Visible;
-        if (small)
-        {
-            _small.Show(_unavailable is null ? PlayingApps.Heard(snapshot.Sessions) : [], title, _ground == WidgetGround.Transparent, pictures);
-            Told();
-            return;
-        }
-
-        Told();
+        _small.Show(_unavailable is null ? PlayingApps.Heard(snapshot.Sessions) : [], title, _ground == WidgetGround.Transparent, pictures);
         var none = shown.Count == 0;
         _none.Visibility = none ? Visibility.Visible : Visibility.Collapsed;
         _list.Visibility = none ? Visibility.Collapsed : Visibility.Visible;
