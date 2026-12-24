@@ -126,11 +126,10 @@ public static class TileLayout
     /// </summary>
     public static IReadOnlyList<TypeStep> ValueSteps => [ItemLayout.ValueType, FamilyType.BodyStrong, ItemLayout.ValueTypeOf(ItemDensity.Dense)];
 
-    /// <summary>[S-18649] The value line of <paramref name="text"/> on <paramref name="step"/>: the number, a space and its unit at one size, estimated in DIPs.</summary>
+    /// <summary>[S-18649] The value line of <paramref name="text"/> on <paramref name="step"/>: the number and its unit at one size, estimated in DIPs.</summary>
     public static double LineWidth(TypeStep step, ReadoutText text)
     {
-        var unit = (text.Unit ?? string.Empty).Trim();
-        return Math.Ceiling((HeroFit.Ems(text.Value) + (unit.Length > 0 ? HeroFit.Ems(" " + unit) : 0)) * step.FontSize)
+        return Math.Ceiling((HeroFit.Ems(text.Value) + HeroFit.Ems(ReadoutRules.Behind(text.Unit))) * step.FontSize)
             + (text.Lead ? ItemLayout.ArrowRoom : 0);
     }
 

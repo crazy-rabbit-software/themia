@@ -69,14 +69,14 @@ public sealed class ItemIconCellTests
     {
         var asks = ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below, value: true).Icon!;
         var drive = new Item("C", "System (C:)", End: ItemEnd.Reading("55", "%"), Tooltip: "System (C:) · 419 GB free of 931 GB");
-        Assert.Equal("System (C:) · 419 GB free of 931 GB\n55 %", asks.TooltipOf(drive, []));
+        Assert.Equal("System (C:) · 419 GB free of 931 GB\n55%", asks.TooltipOf(drive, []));
         Assert.Equal(drive.Tooltip, asks.TooltipOf(drive, [ItemPart.End]));
         Assert.Equal(drive.Tooltip, asks.TooltipOf(drive with { End = null }, []));
         Assert.Equal(drive.Tooltip, ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below).Icon!.TooltipOf(drive, []));
 
         // Words that say it already, whatever their spaces, are left as they are; without words the name leads.
         Assert.Equal("Mouse · 85\u00A0%", asks.TooltipOf(drive with { Tooltip = "Mouse · 85\u00A0%", End = ItemEnd.Reading("85", "%") }, []));
-        Assert.Equal("System (C:)\n55 %", asks.TooltipOf(drive with { Tooltip = string.Empty }, []));
+        Assert.Equal("System (C:)\n55%", asks.TooltipOf(drive with { Tooltip = string.Empty }, []));
     }
 
     [Fact]

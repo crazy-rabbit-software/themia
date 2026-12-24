@@ -83,7 +83,7 @@ internal sealed partial class CardTableRows : Panel
             _parts[i].Arrange(new Rect(0, top, finalSize.Width, CardForms.Row));
 
             // The first row in sight is never the faded one, as in the lists.
-            _parts[i].Opacity = i == 0 ? 1 : ListFade.Opacity(top, top + CardForms.Row, foot, ListFade.MoreBelow(foot, _count * CardForms.Row), ListFade.DepthIn(_fit * CardForms.Row));
+            _parts[i].Opacity = i == 0 ? ListFade.Cut(top + CardForms.Row, foot) : ListFade.Opacity(top, top + CardForms.Row, foot, ListFade.MoreBelow(foot, _count * CardForms.Row), ListFade.DepthIn(_fit * CardForms.Row));
         }
 
         return finalSize;

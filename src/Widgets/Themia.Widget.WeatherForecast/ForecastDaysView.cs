@@ -113,7 +113,7 @@ internal sealed partial class ForecastDaysView : Panel
                 day.Arrange(new Rect(place.X, place.Y, place.Width, place.Height));
 
                 // [S-1281] The rows near the foot fade while more are below, as every list's.
-                day.Opacity = place.Y > 0 ? ListFade.Opacity(place.Y, place.Bottom, plan.Height, more) : 1;
+                day.Opacity = place.Y > 0 ? ListFade.Opacity(place.Y, place.Bottom, plan.Height, more) : ListFade.Cut(place.Bottom, plan.Height);
                 day.Follows(plan.Form is not (ForecastForm.Grid or ForecastForm.Stack) && place.Y > 0);
             }
         }

@@ -17,9 +17,24 @@ public static class ListFade
     /// <summary>The faintest a faded row gets: still legible, clearly "more below".</summary>
     public const double Floor = 0.35;
 
+    /// <summary>[S-21608] The least of a cut row that fades, however little of it is hidden: one line of Caption.</summary>
+    public const double Least = 16;
+
+    /// <summary>[S-21608] How much of a row the fade takes where <paramref name="hidden"/> of it is past the edge: that much, at least <see cref="Least"/>; none of a whole row.</summary>
+    public static double Reach(double hidden) => double.IsFinite(hidden) && hidden > LayoutMath.Tolerance ? Math.Max(Least, hidden) : 0;
+
     /// <summary>
-    /// A row's opacity: 1 when nothing is below the viewport, the row stands whole in it or its middle is at least
-    /// <paramref name="depth"/> above its bottom; down to <see cref="Floor"/> at (or past) the edge, and none where a third
+    /// [S-21608] The opacity of a row that ends at <paramref name="rowBottom"/> and never fades by its place: the first in sight ([S-20794]: in a card of one row it
+    /// is all there is) and one of a list that runs across. Whole it is plain; cut by the edge it fades by the least there is, so no letter looks chopped.
+    /// </summary>
+    public static double Cut(double rowBottom, double viewBottom) => Reach(rowBottom - viewBottom) > 0 ? Dimmed(Least) : 1;
+
+    /// <summary>What <paramref name="reach"/> of a row fading leaves of its opacity: nothing taken at 0, <see cref="Floor"/> at <see cref="Depth"/>.</summary>
+    private static double Dimmed(double reach) => 1 - ((1 - Floor) * Math.Clamp(reach / Depth, 0, 1));
+
+    /// <summary>
+    /// A row's opacity: 1 when nothing is below the viewport or the row stands whole in it; for one the edge cuts by how near its middle is to the edge, within
+    /// <paramref name="depth"/>, and always at least by what is hidden of it (<see cref="Reach"/>), so a tall row that loses two pixels fades too; down to <see cref="Floor"/> at (or past) the edge, and none where a third
     /// of it or less shows.
     /// </summary>
     /// <param name="rowTop">The row's top in the list's own coordinates.</param>
@@ -41,12 +56,7 @@ public static class ListFade
         }
 
         var distance = viewBottom - ((rowTop + rowBottom) / 2);
-        if (distance >= depth)
-        {
-            return 1;
-        }
-
-        return Floor + ((1 - Floor) * Math.Max(0, distance) / depth);
+        return Math.Min(Dimmed(Reach(rowBottom - viewBottom)), Floor + ((1 - Floor) * Math.Clamp(distance / depth, 0, 1)));
     }
 
     /// <summary>

@@ -740,10 +740,10 @@ public sealed partial class ItemView : Grid, IRuledRow
                 _figure.Visibility = Visibility.Visible;
                 _figure.Foreground = Family.Brush(end.Role);
                 Runs(_figure, end.Value, end.Unit, unit);
-                if (!unit && end.Unit.Trim() is { Length: > 0 } of)
+                if (!unit && Themia.Sdk.Kit.ReadoutRules.Behind(end.Unit) is { Length: > 0 } of)
                 {
                     // [S-18681] The unit the tile leaves out is in the value's tooltip.
-                    ToolTipService.SetToolTip(_figure, end.Value + " " + of);
+                    ToolTipService.SetToolTip(_figure, end.Value + of);
                 }
 
                 return;
@@ -759,7 +759,7 @@ public sealed partial class ItemView : Grid, IRuledRow
     }
 
     /// <summary>
-    /// [S-17730] A reading's runs on <paramref name="line"/>: its figure, then a space and its unit (where <paramref name="unit"/>)
+    /// [S-17730] A reading's runs on <paramref name="line"/>: its figure, then its unit as <see cref="Themia.Sdk.Kit.ReadoutRules.Behind"/> says (where <paramref name="unit"/>)
     /// regular and secondary; [S-19406] a reading of several figures ("3.4 GB / 7.8 GB") each figure so and each unit so (WR-11).
     /// </summary>
     private static void Runs(TextBlock line, string value, string unit, bool withUnit)
@@ -771,9 +771,9 @@ public sealed partial class ItemView : Grid, IRuledRow
             line.Inlines.Add(figure ? new Run { Text = text } : UnitRun(text));
         }
 
-        if (withUnit && unit.Trim() is { Length: > 0 } of)
+        if (withUnit && Themia.Sdk.Kit.ReadoutRules.Behind(unit) is { Length: > 0 } of)
         {
-            line.Inlines.Add(UnitRun(" " + of));
+            line.Inlines.Add(UnitRun(of));
         }
     }
 

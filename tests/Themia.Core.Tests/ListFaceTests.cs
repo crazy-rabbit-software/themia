@@ -392,6 +392,16 @@ public sealed class ListFaceTests
     }
 
     [Fact]
+    public void S22113_the_least_line_says_a_word_of_three_letters_whole_beside_its_figure_or_the_figure_alone()
+    {
+        // As wide as the system's font draws them: a word of three wide letters 27, "88.8%" 34.
+        var real = new ItemMeasure((text, step) => text switch { "dwm" => 27, "88.8%" => 34, "6.1%" => 26, _ => text.Length * 7 }, Measure.Baseline);
+        string[] Said(string name) => [.. ListFaces.Lay(new() { Reading = new(name, "6.1%", "6.1") { Hold = "88.8%" } }, 80, 20, real).Select(p => p.Words!.Text)];
+        Assert.Equal(["dwm", "6.1%"], Said("dwm"));
+        Assert.Equal(["6.1%"], Said("explorer"));
+    }
+
+    [Fact]
     public void S22113_no_part_comes_or_goes_as_a_reading_runs()
     {
         ListFace Of(string figure, string bare) => new() { Reading = new("Processor", figure, bare) { Hold = "100 %", Level = 0.5, Note = "Busy" }, Others = Names };

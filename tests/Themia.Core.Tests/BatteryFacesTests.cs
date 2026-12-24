@@ -24,7 +24,7 @@ public sealed class BatteryFacesTests
         var reading = face.Reading!;
         Assert.Equal(("Surface Slim Pen 2", "18", "Low", 0.18, ColourRole.Critical, ColourRole.Critical), (reading.Name, reading.Bare, reading.Note, reading.Level, reading.Role, reading.LevelRole));
         Assert.Equal(["Pen"], reading.Short);
-        Assert.Equal("100 %", reading.Hold);
+        Assert.Equal("100%", reading.Hold);
         Assert.StartsWith("18", reading.Figure, StringComparison.Ordinal);
         Assert.Equal((null, (ListFaceItem?)null, 40d), (face.Answer, face.First, face.Row));
         Assert.Equal(["MX Master 3S"], face.Others);

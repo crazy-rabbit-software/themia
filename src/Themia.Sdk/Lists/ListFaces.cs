@@ -213,7 +213,14 @@ public static class ListFaces
         var y = Middle(height, Tall(step));
         var side = Math.Max(edge, Math.Round(FamilySpace.CentredInsetAt(width)));
         var figure = Held(reading, step, measure);
-        var room = width - (2 * side) - figure - FamilySpace.S2;
+        double Room() => width - (2 * side) - figure - FamilySpace.S2;
+        if (Whole(reading.Name, reading.Short, Room(), FamilyType.Caption, measure) is null)
+        {
+            // A word that wants a few pixels more has them from the sides.
+            side = edge;
+        }
+
+        var room = Room();
         var name = Whole(reading.Name, reading.Short, room, FamilyType.Caption, measure) ?? (room >= RowNarrow.NameLeast ? reading.Name : null);
         if (width >= StampFrom && name is not null)
         {

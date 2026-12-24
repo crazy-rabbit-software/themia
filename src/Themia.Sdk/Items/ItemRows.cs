@@ -211,8 +211,8 @@ public static class ItemRows
             return (end.Second.Length == 0 ? new ItemFact(end.Value, end.Role) : new ItemFact([new ItemRun(end.Value, end.Role), new ItemRun("  " + end.Second)])) with { Hold = end.Hold };
         }
 
-        var unit = end.Unit.Trim();
-        var parts = unit.Length > 0 ? [(end.Value, true), (" " + unit, false)] : ReadoutRules.Parts(end.Value);
+        var unit = ReadoutRules.Behind(end.Unit);
+        var parts = unit.Length > 0 ? [(end.Value, true), (unit, false)] : ReadoutRules.Parts(end.Value);
         var words = parts.Select(p => p.Item2 ? new ItemRun(p.Item1, end.Role, true) : new ItemRun(p.Item1));
         return new ItemFact(end.Arrow is { Length: > 0 } arrow ? [new ItemRun(arrow) { Icon = true }, new ItemRun(" "), .. words] : [.. words]) { Hold = end.Hold };
     }
@@ -342,9 +342,12 @@ public static class ItemRows
         // The first line's right edge for the name: before the end, before the mark.
         var body = FamilyType.Body;
         var caption = FamilyType.Caption;
-        var first = right - (onFirst ? wideWords + Gap : 0) - Math.Max(0, mark);
+        // [S-21596] Beside a reading in a narrow card of one line the name is a Caption and 8 before it, by the width alone, where Body would leave it less than 96:
+        // eight letters or so are whole at 120, where they were four.
+        var brief = narrow && reads && onFirst && density == ItemDensity.Compact && right - start - alike - Gap < TextLeast;
+        var first = right - (onFirst ? wideWords + (brief ? FamilySpace.S2 : Gap) : 0) - Math.Max(0, mark);
         var name = Name(item);
-        var nameStep = body with { SemiBold = item.Strong };
+        var nameStep = (brief ? caption : body) with { SemiBold = item.Strong };
         var wide_ = !narrow && width >= WideFrom ? lines.Wide : null;
 
         // [S-21592] An item that is its words may take two lines of them in Regular: all its list's rows hold the room of both.
@@ -571,7 +574,8 @@ public static class ItemRows
         // The name, and the end on its base line.
         void FirstLine(double y, int most)
         {
-            pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, y, Math.Max(0, first - start), nameStep.LineHeight * most), name, nameStep, most));
+            var down = brief ? Whole(measure.Baseline(body) - measure.Baseline(nameStep)) : 0;
+            pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, y + down, Math.Max(0, first - start), nameStep.LineHeight * most), name, nameStep, most));
             if (onFirst)
             {
                 var step = EndStep(end!);
@@ -826,7 +830,10 @@ public static class ItemRows
 
         var nameStep = (beside ? small ? caption : large ? FamilyType.BodyStrong : body : large ? body : caption) is var step && item.Strong ? step with { SemiBold = true } : step;
         var name = Name(item) is var words && nameStep.SemiBold ? new ItemFact(words.Text, words.Runs[0].Role, true) : words;
-        var nameLines = !beside && measure.Of(name, nameStep) > room && !measure.Breaks(name.Text, nameStep, room) ? 2 : 1;
+
+        // A pixel more or less at another scale decides where a line of exactly the room breaks: one that is a hair over it stands on one line, 1 further out at each side.
+        var hair = !beside && measure.Of(name, nameStep) is var named && named > room && named <= room + 1 ? 1 : 0;
+        var nameLines = !beside && measure.Of(name, nameStep) > room + hair && !measure.Breaks(name.Text, nameStep, room) ? 2 : 1;
 
         var figure = cell.Value ? EndFact(EndOf(item, hidden)) : null;
         var figureStep = small || (beside && !large) ? caption : body;
@@ -867,7 +874,7 @@ public static class ItemRows
         used += shown.Count * caption.LineHeight;
 
         var y = beside || side <= 0 ? Whole(Math.Max(0, (height - used) / 2)) : top;
-        var pieces = new List<ItemPiece> { new(ItemPieceAt.Name, new GraphBox(x, y, room, nameStep.LineHeight * nameLines), name, nameStep, nameLines, align) };
+        var pieces = new List<ItemPiece> { new(ItemPieceAt.Name, new GraphBox(x - hair, y, room + (2 * hair), nameStep.LineHeight * nameLines), name, nameStep, nameLines, align) };
         y += nameStep.LineHeight * nameLines;
         if (figure is not null)
         {
