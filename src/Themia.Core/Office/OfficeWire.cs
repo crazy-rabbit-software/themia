@@ -488,13 +488,16 @@ public static class OfficeWire
         }
 
         var phone = FirstOf(item.BusinessPhones) ?? Blank(item.MobilePhone) ?? FirstOf(item.HomePhones);
+        var email = item.EmailAddresses?.Select(e => Blank(e?.Address)).FirstOrDefault(a => a is not null);
 
         return new Contact
         {
             Id = item.Id ?? name,
             Name = name,
-            Email = item.EmailAddresses?.Select(e => Blank(e?.Address)).FirstOrDefault(a => a is not null),
+            Email = email,
             Phone = phone,
+            OtherEmails = Contact.Others(item.EmailAddresses?.Select(e => e?.Address), email),
+            OtherPhones = Contact.Others([.. item.BusinessPhones ?? [], item.MobilePhone, .. item.HomePhones ?? []], phone),
             JobTitle = Blank(item.JobTitle),
             Company = Blank(item.CompanyName),
         };
@@ -508,13 +511,17 @@ public static class OfficeWire
         }
 
         var org = item.Organizations?.FirstOrDefault(o => o is not null);
+        var email = item.EmailAddresses?.Select(e => Blank(e?.Value)).FirstOrDefault(v => v is not null);
+        var phone = item.PhoneNumbers?.Select(p => Blank(p?.Value)).FirstOrDefault(v => v is not null);
 
         return new Contact
         {
             Id = item.ResourceName ?? name,
             Name = name,
-            Email = item.EmailAddresses?.Select(e => Blank(e?.Value)).FirstOrDefault(v => v is not null),
-            Phone = item.PhoneNumbers?.Select(p => Blank(p?.Value)).FirstOrDefault(v => v is not null),
+            Email = email,
+            Phone = phone,
+            OtherEmails = Contact.Others(item.EmailAddresses?.Select(e => e?.Value), email),
+            OtherPhones = Contact.Others(item.PhoneNumbers?.Select(p => p?.Value), phone),
             JobTitle = Blank(org?.Title),
             Company = Blank(org?.Name),
         };

@@ -68,8 +68,8 @@ public sealed class HeadedConfigTests
         Assert.Equal(At(HeadPlace.Top).Natural, At(HeadPlace.Bottom).Natural);
 
         // A folder browser's new card is one size whatever its bands: it holds any number of rows. The Recycle Bin's is one row, too
-        // low for a title bar ([S-21694]).
-        if (descriptor.CreateDefault() is not FileListConfig && kind != "recycleBin")
+        // low for a title bar ([S-21694]), and so is a Bluetooth device's ([S-21672]).
+        if (descriptor.CreateDefault() is not FileListConfig && kind is not ("recycleBin" or "bluetoothDevice"))
         {
             Assert.True(At(HeadPlace.Hidden).Natural.Height < At(HeadPlace.Top).Natural.Height, $"{kind}: hidden, its head still takes room");
         }

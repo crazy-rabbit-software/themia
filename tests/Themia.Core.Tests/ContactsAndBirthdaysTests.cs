@@ -208,6 +208,36 @@ public sealed class ContactsAndBirthdaysTests
         Assert.Null(OfficeWire.FromGoogle(Deserialize("""{"resourceName":"people/2","names":[]}""", OfficeJsonContext.Default.GooglePersonRecord)));
     }
 
+    [Fact]
+    public void S21660_every_address_and_number_of_a_person_is_kept_the_first_never_twice()
+    {
+        var graph = OfficeWire.FromGraph(Deserialize("""{"id":"c1","displayName":"Ann Lee","emailAddresses":[{"address":"ann@x.example"},null,{"address":"ANN@x.example"},{"address":" ann@home.example "}],"businessPhones":["+1 555 1",""],"mobilePhone":"+1 555 2","homePhones":["+1 555 1","+1 555 3"]}""", OfficeJsonContext.Default.GraphContact))!;
+        Assert.Equal(("ann@x.example", "+1 555 1"), (graph.Email, graph.Phone));
+        Assert.Equal(["ann@home.example"], graph.OtherEmails);
+        Assert.Equal(["+1 555 2", "+1 555 3"], graph.OtherPhones);
+
+        var google = OfficeWire.FromGoogle(Deserialize("""{"resourceName":"people/1","names":[{"displayName":"Bo Chen"}],"emailAddresses":[{"value":"bo@x.example"},{"value":"bo@home.example"}],"phoneNumbers":[{"value":"+1 555 4"}]}""", OfficeJsonContext.Default.GooglePersonRecord))!;
+        Assert.Equal(["bo@home.example"], google.OtherEmails);
+        Assert.Empty(google.OtherPhones);
+
+        var card = Assert.Single(VCards.Read("BEGIN:VCARD\r\nVERSION:4.0\r\nFN:Jo Doe\r\nEMAIL:old@x.example\r\nEMAIL;PREF=1:main@x.example\r\nTEL;VALUE=uri:tel:+1-555-5\r\nTEL:+1-555-6\r\nEND:VCARD")).Contact;
+        Assert.Equal("main@x.example", card.Email);
+        Assert.Equal(["old@x.example"], card.OtherEmails);
+        Assert.Equal(["+1-555-6"], card.OtherPhones);
+
+        // Kept offline too; a shelf written before them, or by hand, is made whole.
+        var back = Themia.Core.Sync.OfficeShelves.Restore(Themia.Core.Sync.OfficeShelves.Store(graph), "a");
+        Assert.Equal(graph.OtherEmails, back.OtherEmails);
+        Assert.Equal(graph.OtherPhones, back.OtherPhones);
+        var dropped = 0;
+        var shelf = Themia.Core.Sync.OfficeShelves.Validate(new Themia.Core.Sync.ContactsShelf { Owner = "a", Contacts = [new() { Id = "1", Name = "A", Email = "a@x.example", OtherEmails = ["a@x.example", " "] }, new() { Id = "2", Name = "B" }] }, ref dropped);
+        Assert.All(shelf.Contacts, c => Assert.Null(c.OtherEmails));
+        Assert.Empty(Themia.Core.Sync.OfficeShelves.Restore(shelf.Contacts[1], "a").OtherPhones);
+
+        // An unbounded book is bounded.
+        Assert.Equal(Contact.MostOthers, Contact.Others(Enumerable.Range(0, 40).Select(i => $"{i}@x.example"), "0@x.example").Count);
+    }
+
     private static T Deserialize<T>(string json, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> contract)
         => JsonSerializer.Deserialize(json, contract)!;
 }
