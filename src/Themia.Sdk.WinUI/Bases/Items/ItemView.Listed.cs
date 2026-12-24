@@ -476,7 +476,7 @@ internal sealed partial class ItemRowPanel(ItemView item) : Panel
 }
 
 /// <summary>[S-21594] The texts of every list measured as they are drawn: one ruler for all of them.</summary>
-internal static class ItemRuler
+public static class ItemRuler
 {
     private static readonly TextRuler Ruler = new();
     private static readonly Dictionary<TypeStep, double> Baselines = [];

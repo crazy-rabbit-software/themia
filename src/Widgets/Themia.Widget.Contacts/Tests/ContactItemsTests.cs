@@ -59,6 +59,27 @@ public sealed class ContactItemsTests
     }
 
     [Fact]
+    public void S16972_a_card_too_small_for_the_list_says_the_first_person_and_no_more_than_the_list_as_wide()
+    {
+        var people = new[] { Ana, Ana with { Id = "2", Name = "Bea Lindqvist" } };
+        foreach (var density in Enum.GetValues<ItemDensity>())
+        {
+            var face = (double width) => ContactItems.Face(people, new ContactsConfig { Density = density }, width, Measure);
+            Assert.Equal(("Ana Silva", "AS", "Bea Lindqvist"), (face(300).First!.Name, face(300).First!.Short[^1], Assert.Single(face(300).Others)));
+            Assert.Null(face(300).Answer);
+            foreach (var width in Enumerable.Range(110, 400))
+            {
+                var first = face(width).First!;
+                var says = Says(Ana, density, width).Values;
+                foreach (var fact in new[] { first.Second, width >= first.EndFrom ? first.End : null }.OfType<ItemFact>())
+                {
+                    Assert.True(says.Any(s => s.Contains(fact.Text, StringComparison.Ordinal)), $"{density} at {width}: {fact.Text}");
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void S16972_under_240_what_is_called_or_written_stands_under_the_name_once()
     {
         var dense = Says(Ana, ItemDensity.Dense, 239);
