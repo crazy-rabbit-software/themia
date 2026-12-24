@@ -12,17 +12,37 @@ namespace Themia.Core.Widgets;
 public static class MixerLayout
 {
     /// <summary>[S-20025] The fewest rows a card stands and a new mixer's.</summary>
-    public const int MinRows = 1, NewRows = 4;
+    public const int MinRows = 1, NewRows = 5;
 
     /// <summary>
-    /// [S-20025] [S-19760] The mixer's sizing: its style's list of items with a slider (<see cref="ItemLayout.Sizing(ItemStyle, int, ItemShape, ItemCells?, bool, WidgetGround)"/>):
-    /// one row at least, four a new one's natural height, the rows keeping their size ([S-14810]); never narrower
+    /// [S-20025] [S-19760] The mixer's sizing: its density's list of items with a slider (<see cref="ItemLayout.Sizing(ItemStyle, int, ItemShape, ItemCells?, bool, WidgetGround)"/>):
+    /// one row at least, five a new one's natural height, the rows keeping their size ([S-14810]); never narrower
     /// than an app's lead, the start of its name, the slider's least travel and "100 %" ([S-19744]).
     /// </summary>
     public static WidgetSizing Sizing(MixerConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         return ItemLayout.Sizing(config.Arrangement, NewRows, MixerItems.Shape);
+    }
+
+    /// <summary>
+    /// [S-21023] The order of the rows: the apps that are heard, then the others, each by name, the system sounds last. While a hand is on the
+    /// list its rows stand as they did (<paramref name="held"/>, their keys in order; empty: none is), what is new after them: an app muted or dragged
+    /// free never leaves from under the pointer.
+    /// </summary>
+    public static IReadOnlyList<MixerRow> Ordered(IEnumerable<MixerRow> rows, IReadOnlyList<string> held)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(held);
+        var place = held.Select((key, at) => (key, at)).ToDictionary(k => k.key, k => k.at, StringComparer.Ordinal);
+        return
+        [
+            .. rows.OrderBy(r => place.GetValueOrDefault(r.Key, int.MaxValue))
+                .ThenBy(r => r is { Active: true, Muted: false, IsSystem: false } ? 0 : 1)
+                .ThenBy(r => r.IsSystem)
+                .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(r => r.Key, StringComparer.Ordinal),
+        ];
     }
 
     /// <summary>

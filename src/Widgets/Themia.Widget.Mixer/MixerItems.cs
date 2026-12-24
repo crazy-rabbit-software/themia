@@ -4,6 +4,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Items;
@@ -19,37 +20,70 @@ namespace Themia.Widget.Mixer;
 /// </summary>
 public static class MixerItems
 {
-    /// <summary>[S-19760] An app item's parts: the lead, the title, the slider and the mute; no value ([S-2771]), no subtitle, no bar.</summary>
-    public static ItemShape Shape { get; } = new(Lead: true, Subtitle: false, End: false, Bar: false, Note: false, Slider: true, Controls: 1);
+    /// <summary>[S-19760] An app item's parts: the lead, the title, the slider and the mute; the word for its state as the end; no value ([S-2771]), no bar.</summary>
+    public static ItemShape Shape { get; } = new(Lead: true, Subtitle: false, End: true, Bar: false, Note: false, Slider: true, Controls: 1) { ColumnLeast = ItemRows.StateFrom };
 
     /// <summary>[S-19760] How its items are drawn: every part.</summary>
     public static ItemDraw Draw { get; } = new([], Shape);
 
+    /// <summary>[S-21021] The same without a lead: no app shown has a picture, and a column of one glyph tells nothing.</summary>
+    public static ItemDraw Unled { get; } = new([], Shape with { Lead = false });
+
     /// <summary>
-    /// [S-19761] An app's item: the app's own icon as the lead where <paramref name="icons"/> (the glyph for an app, the bell for
+    /// [S-21021] The title of an app in a Compact row <paramref name="width"/> wide: its name, without the publisher's leading word where the whole
+    /// does not stand in the name's room (so "Microsoft Edge" and "Microsoft Teams" are never cut to the same letters): the column of names
+    /// before the slider, on a narrow row the line over the bar ([S-21618]).
+    /// </summary>
+    public static string Title(string name, double width, bool led, TextWidth wide)
+    {
+        ArgumentNullException.ThrowIfNull(wide);
+        var slides = width >= ItemRows.SliderFrom;
+        var room = slides ? Math.Floor(width * ItemRows.NameShare)
+            : width - (2 * FamilySpace.Inset) - (led ? FamilyShape.Icon + FamilySpace.GlyphGap : 0) - FamilyShape.SmallButton - FamilySpace.ColumnGap;
+        return wide(name, slides ? FamilyType.Body : FamilyType.Caption) <= room ? name : PlayingApps.Short(name);
+    }
+
+    /// <summary>
+    /// [S-19761] An app's item: the app's own icon as the lead where <paramref name="led"/> (none in a list with no picture at all, [S-21021]; the glyph for an app, the bell for
     /// the system sounds, until it is read; [S-441]), never replaced and never a button; its name ("System sounds", "Unknown
     /// app"); its slider; its mute, an icon button whose glyph is the level's band, crossed out while muted ([S-2771]), the
-    /// slider then at 0. Quiet (<paramref name="dimmed"/>, [S-1228]) its name in the secondary role. The tooltip says its name
+    /// slider quiet at the level it goes back to ([S-21021]). Quiet (<paramref name="dimmed"/>, [S-1228]) or not heard (muted, [S-21021]) its name in the secondary role. <paramref name="says"/> whether it says what it is doing, one word at its end. The tooltip says its name
     /// and what it is doing ([S-1624]).
     /// </summary>
-    public static Item Item(MixerRow row, bool dimmed, bool icons, Action mute, Action<double> set, Action<bool> held)
+    public static Item Item(MixerRow row, bool dimmed, bool led, bool says, Action mute, Action<double> set, Action<bool> held)
     {
         ArgumentNullException.ThrowIfNull(row);
         var name = Name(row);
         return new Item(
             row.Key,
             name,
-            new ItemLead(row.IsSystem ? Glyphs.Bell : Glyphs.Apps, Key: icons && !row.IsSystem ? row.Path : null),
+            led ? new ItemLead(row.IsSystem ? Glyphs.Bell : Glyphs.Apps, Key: row.IsSystem ? null : row.Path) : null,
+            End: says ? ItemEnd.Text(Word(row)) : null,
             Tooltip: dimmed ? MixerStr.WidgetsB_Mixer_NotPlaying.Format(("name", name)) : $"{name} · {MixerFill.Detail(row)}",
-            Muted: dimmed)
+            Muted: dimmed || !(row.IsSystem || PlayingApps.IsHeard(row with { Name = name })))
         {
-            Slider = new ItemSlider(MixerRules.DisplayPercent(row), set, Name: name) { Held = held },
+            Slider = new ItemSlider(MixerRules.DisplayPercent(row with { Muted = false }), set, Name: name) { Held = held, Role = row.Muted ? ColourRole.TextTertiary : ColourRole.Accent },
+            Lines = new ItemLines { Lead = led ? ItemLeadKind.Picture : ItemLeadKind.None, KeepsLead = true },
             Controls = [new ItemControl(AudioLook.OutputGlyph(row.Level, row.Muted), (row.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text(), mute) { Quiet = true }],
         };
     }
 
-    /// <summary>[S-20415] How many apps are playing, whatever the list shows of them: an app's sessions are one, the system sounds none.</summary>
-    public static int Playing(IEnumerable<AudioSessionInfo> sessions) => MixerRules.Group(sessions, grouped: true).Count(row => row.Active && !row.IsSystem);
+    /// <summary>[S-21021] What an app is doing, one word: Playing, Silent or Muted.</summary>
+    private static string Word(MixerRow row)
+        => (row.Muted ? Str.WidgetsB_Mixer_Detail_Muted : row.Active ? Str.WidgetsB_Mixer_Detail_Playing : Str.WidgetsB_Mixer_Detail_Silent).Text();
+
+    /// <summary>
+    /// [S-21021] Whether an item <paramref name="width"/> wide says its word: a Regular one under 260 wide only where it is not simply playing, its
+    /// name needs the room. On a Compact row the item itself leaves it out where it has no column for it ([S-21618]).
+    /// </summary>
+    public static bool Says(MixerRow row, bool regular, double width)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return !regular || width >= CardForms.Of(260) || row.Muted || !row.Active;
+    }
+
+    /// <summary>[S-20415] How many apps are heard (playing and not muted), whatever the list shows of them: an app's sessions are one, the system sounds none.</summary>
+    public static int Playing(IEnumerable<AudioSessionInfo> sessions) => MixerRules.Group(sessions, grouped: true).Count(row => row is { Active: true, Muted: false, IsSystem: false });
 
     /// <summary>[S-441] An app's name: the system sounds', its own, or "Unknown app" where Windows gave none.</summary>
     public static string Name(MixerRow row)
@@ -57,14 +91,6 @@ public static class MixerItems
         ArgumentNullException.ThrowIfNull(row);
         return row.IsSystem ? MixerStr.Mixer_SystemSounds.Text() : row.Name.Length > 0 ? row.Name : MixerStr.Mixer_UnknownApp.Text();
     }
-
-    /// <summary>
-    /// [S-19762] What the mixer says in place of its items (the message base, WR-44, WR-46): no device to mix (none, the chosen
-    /// one not connected, Core Audio silent: a problem, <paramref name="unavailable"/> its sentence), or nothing playing.
-    /// </summary>
-    public static ItemListState State(string? unavailable) => unavailable is { } why
-        ? new ItemListState(StatusKind.Problem, Glyphs.Mixer, why)
-        : new ItemListState(StatusKind.Empty, Glyphs.Mixer, MixerStr.Mixer_Empty.Text());
 
     /// <summary>[S-447] No menu: no device, or a render.</summary>
     public static IReadOnlyList<ItemMenuEntry> NoMenu { get; } = [];

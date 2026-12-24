@@ -40,9 +40,9 @@ public sealed class MixerMenuTests
         Assert.NotNull(lines.Lines[0].Search);
         Assert.True(lines.Lines[^1].Note);
 
-        // [S-19003] Each app's icon is its part, in the Content card at the top.
-        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Content), lines.StyleLines[0].Text);
-        Assert.Equal([MixerStr.Mixer_Cfg_IconsLabel.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
+        // [S-21022] How much each item shows, in the lists' words; [S-19003] each app's icon is its part, in the Content card.
+        Assert.Equal(Str.Items_Parts.Text(), lines.StyleLines[0].Text);
+        Assert.Equal([MixerStr.Mixer_Cfg_IconsLabel.Text()], lines.StyleLines.Single(l => l.Text == Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Content)).Children!.Select(l => l.Text));
     }
 
     [Fact]

@@ -5451,7 +5451,8 @@ driver's sensors and the processes ([S-1762]).
   level, muted only when all are, active when any is (no session count is drawn, [S-2771]). Off: one
   row per session, keyed by its instance identifier.
 - **[S-443]** Rows are ordered by name, case-insensitively, system sounds last; never by activity, so
-  a row never slides out from under a dragged slider.
+  a row never slides out from under a dragged slider. The mixer's list puts the apps that are heard first and keeps its rows still under a hand
+  ([S-21023]).
 - **[S-444]** *(Retired: the mixer has no master row and no `ShowMaster` setting, [S-3251]. The
   `__master__` key stays as the volume tile's write key, which no session key can equal.)*
 - **[S-445]** `ShowSystemSounds` (default off) adds the system-sounds row; `OnlyActive` (default off)

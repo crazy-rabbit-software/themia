@@ -7,6 +7,7 @@ using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Mixer;
+using Themia.Sdk.Items;
 using Themia.Sdk.Parts;
 
 namespace Themia.App.Shell.Config;
@@ -41,6 +42,14 @@ internal static class MixerMenu
         lines.Add(menu.Toggle(Glyphs.Group, MixerStr.WidgetsB_Settings_Mixer_GroupByApp_Label.Text(), config.GroupByApp, on => config.GroupByApp = on));
         lines.Add(menu.Toggle(Glyphs.Play, MixerStr.Mixer_Cfg_ActiveLabel.Text(), config.OnlyActive, on => config.OnlyActive = on));
         lines.Add(menu.Toggle(Glyphs.Bell, MixerStr.Mixer_Cfg_SystemLabel.Text(), config.ShowSystemSounds, on => config.ShowSystemSounds = on));
+
+        // [S-21022] How much each item shows, in the lists' words; the mixer's own two.
+        menu.StyleLines.Add(menu.Choice(
+            Glyphs.Density,
+            Str.Items_Parts.Text(),
+            [(ItemDensity.Compact, Str.Kit_DensityCompact.Text()), (ItemDensity.Regular, Str.Kit_DensityRegular.Text())],
+            config.Density,
+            value => config.Density = value));
 
         // [S-446] [S-19003] What a row shows: its parts, each app's icon.
         PartLines.Add<MixerPart, MixerParts>(menu, config);

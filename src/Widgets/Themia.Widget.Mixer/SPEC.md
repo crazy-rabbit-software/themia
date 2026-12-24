@@ -9,34 +9,41 @@ names, grouping, order and writes, [S-1225] the keys, [S-1228] the quiet rows, [
 [S-3251] apps and nothing else, [S-1624] a row's second line).
 
 Owning files: everything in this folder: `MixerModule.cs` (descriptor, view factory, menu lines,
-JSON context), `MixerConfig.cs` (the device, what the list holds, its Style), `MixerItems.cs` (an app as an item of
-the bases, its menu, the message base's states), `MixerView.cs` (an `ItemList` over the shared `AudioFeed`; the app's icon
+JSON context), `MixerConfig.cs` (the device, what the list holds, how much an item shows), `MixerItems.cs` (an app as an item of
+the bases, its menu), `MixerCard.cs` (the
+card too small for the list, pure), `MixerSmallView.cs` (that card drawn), `MixerView.cs` (an `ItemList` over the shared `AudioFeed`; the app's icon
 through the host's `AppIconSource`), `MixerLayout.cs` (its sizing and the quiet rows), `MixerMenu.cs` (its properties-menu
 lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `empty`, `unavailable`), `Localization/Locales/`
 (its own `MixerStr`). Tests: its device choice beside the volume's is the module host's `AudioHostTests`, its menu
 `Tests/MixerMenuTests.cs`, its items `Tests/MixerItemsTests.cs`.
 
-- **[S-19760]** **A list of the Volume's item** (the session lead's design, told the owner 2026-12-09: "the Mixer is a list of
-  those items"), drawn as the mixer always was ([S-2771]): every app is one item of the bases (`MixerItems`) in an `ItemList`,
-  as the Drives and Bluetooth lists are: the app's icon as the lead, its name as the title, its slider part ([S-19740]) and its
-  mute as the item's one control at its end (`ItemControls`, the timers' icon button: the thin row's inline 22 square, the row
-  item's 28 slot square); no value part. Its Style picker (`MixerStyle`) offers **Thin row** (the default, nearest its one-line
-  look before: the name, the slider, the mute on one 30 line; a new mixer of four apps 300 x 120) and **Row** (the name over the
-  slider, 60 a row); the old **Lines** setting (one or two lines a row) is that Style now (one line the Thin row, two the Row;
-  the second line's words, what the app is doing, are the item's tooltip, [S-1624]). Not offered: the Tile and the Grid (no
-  slider on a tile, and the wheel scrolls a list, so a grid of apps could only mute), the Table and the Dense row (a row too
-  short for the slider's 22 thumb). Its sizing is the base's list's (`MixerLayout.Sizing`, `ItemLayout.Sizing`: the rows keep
-  their size, [S-14810]; never narrower than an app's lead, the start of its name, the slider's 80 and the mute, [S-19744]).
-  This replaces its one look before (the kit list of Row blocks, [S-449]; no style existed). Tests `MixerItemsTests.S19760_`.
+- **[S-19760]** **A list of the lists' items** (the session lead's design, told the owner 2026-12-09), drawn as the mixer always was
+  ([S-2771]): every app is one item (`MixerItems`) in an `ItemList`: the app's icon as the lead, its name, its slider ([S-19740]) and its mute
+  as the item's one control at its end; no value. Its sizing is the list's (`MixerLayout.Sizing`: the rows keep their size, [S-14810]).
+- **[S-21022]** **Each item shows** Compact (30 high, the default: icon, name, slider, mute on one line) or Regular (60: the name and what
+  the app is doing over the slider), the lists' own words (`ItemDensity`; no Dense: two lines and a slider do not stand in 40). It takes the
+  Style picker's place and is stored as that was (`"style": "thin"|"row"`), so a saved mixer keeps its look. A new one stands five apps,
+  300 x 180 with its title bar. Tests `MixerItemsTests.S21022_`.
+- **[S-21021]** **What an app is doing**: Playing, Silent or Muted, in the list item's own column ([S-21618]): on a Compact row from 380 wide, on a
+  Regular one at the slider's end from 260 wide always, narrower only when it is not simply playing. A second column comes where each still says
+  it (two from 760, three from 1140), so a wider card never says less. A name that does not fit goes without "Microsoft " first. Where no app shown has an icon (App
+  icons off too) there is no lead column. An app that is heard (playing and not muted) has its name in the primary text, any other in
+  the secondary; muted, its slider stands quiet at the level it goes back to. The title bar says how many are heard, "3 playing", the number alone where the words do not fit.
+  A card under 100 high keeps to the apps that are heard (to all when none is), as Compact lines, as many as stand whole. Tests `MixerItemsTests.S21021_`.
+- **[S-21023]** **The apps that are heard come first**, then the others, each by name, the system sounds last (`MixerLayout.Ordered`), so a
+  higher card only adds under them. While the pointer, a held thumb or the keyboard's cursor is on the list its rows stand as they did, and what is
+  new comes after them: an app muted or dragged free never leaves from under the hand ([S-443]'s reason). Tests `MixerItemsTests.S21023_`.
+- **[S-21020]** **A card too small for the title bar and an app** (under 60 high or 100 wide) says how many apps are heard: in 20 x 20 the
+  first one's icon, in 40 x 20 two (their number where none has an icon to show), then "3 playing", as a small square "3" over "playing", as a line "Mixer" with "3 playing" at its end and
+  from 260 wide up to three icons before it; none: a silent speaker, "No sound", "No app is playing". Tests `MixerItemsTests.S21020_`.
 - **[S-19761]** **An app's item** (`MixerItems.Item`): the lead its own icon (App icons on, [S-19003]) or the glyph (an app's,
   the system sounds' bell), never replaced and never a button; the mute's glyph the level's band, crossed out while muted, the
-  slider then at 0 ([S-2771]); a quiet app's name in the secondary role, "(not playing)" in its tooltip ([S-1228]). Dragged
+  slider then at the level it goes back to ([S-21021]); a quiet app's name in the secondary role, "(not playing)" in its tooltip ([S-1228]). Dragged
   above 0 a muted app unmutes ([S-447]). Its menu: Mute or Unmute, Reset to 100 %. Tests `MixerItemsTests.S19761_`,
   `MixerItemsTests.S2771_`.
-- **[S-19762]** **Nothing to list is the message base** (WR-44, WR-46): no device (none, the chosen one not connected, Core
-  Audio not answering) a problem with its reason ("No output device"); a device with no app playing "No app is playing audio".
-  No item, key, menu or write. No master or device row ([S-3251]). Renders `--state empty|unavailable`. Tests
-  `MixerItemsTests.S19762_`.
+- **[S-19762]** **Nothing to list is one line** where the first app would stand: no device (none, the chosen one not connected, Core Audio
+  not answering) its reason; a device with no app playing "No app is playing audio" ("No sound" under 180 wide). The title bar stays. No item,
+  key, menu or write. No master or device row ([S-3251]). Renders `--state empty|unavailable`.
 - [S-448] (the stand-in System sounds row in place of no device) and [S-449] (the family's Row block) retired by
   [S-19760]..[S-19762].
 - **[S-2771]** The mixer shows no volume number (user decision, [S-666]): a row is its icon, name,
@@ -46,11 +53,11 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
 - **[S-11805]** **Rows read as separate** (2026-11-12): the mute is a button smaller than its row, so the buttons of stacked
   rows stand apart. On the bases the button is the controls part's ([S-19760]): on the thin row (30) the 22 square, 4 over and
   under it, so stacked buttons stand 8 apart (were 4: a 24 button in a 28 row); on the row item (60) the 28 slot square. The
-  row keeps its height: its style decides it, never the control.
+  row keeps its height: its density decides it, never the control.
 - **[S-20025]** **The card decides how many apps are seen** (owner, 2026-12-22, WR-124: "the amount visible is always just
   dictated by the size of the container/widget."; root [S-19929]): the mixer has no Rows setting and stores none (an
-  `IKitRows`); a new one stands four apps. Its Style stays a picker of pictures and is no List type (root [S-19926]): a mixer
-  is one kind of list, a stack of sliders, and Thin row and Row are its item's looks ([S-19760]). Tests
+  `IKitRows`); a new one stands five apps. It has no List type (root [S-19926]): a mixer
+  is one kind of list, a stack of sliders. Tests
   `MixerItemsTests.S20025_`, `MixerMenuTests`.
 - **[S-11309]** **A list.** The card shows as many apps as it reaches and a resize stores none ([S-14500], [S-14502]): the
   playing apps, the rest a scroll away; the quiet apps fill the rows left ([S-1228], `MixerLayout.Quiet`). Its Rows setting is
@@ -61,7 +68,7 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
   has no settings page. Appearance ([S-3723]), then in groups behind dividers: **Output device**
   (the shared search of [S-1222]; only where there is a choice, [S-1236]); which rows the list
   holds, **One row per app** ([S-442]), **Only apps playing now** and **System sounds** ([S-445]);
-  what a row shows is its part `icons`, **App icons**, in the Content card at the top ([S-19003]); and, as a note, how the keys work ([S-1225]). Its look is the Style picker ([S-19760]); no Lines and no Rows line ([S-20025]).
+  what a row shows is its part `icons`, **App icons**, in the Content card at the top ([S-19003]); and, as a note, how the keys work ([S-1225]). How much an item shows is **Each item shows** ([S-21022]); no Lines and no Rows line ([S-20025]).
 - **[S-2026]** A click on the card ([S-2000]) opens Windows' Volume mixer page
   (`ms-settings:apps-volume`); the sliders and the mute buttons keep their presses ([S-2004]); the module
   decides it (`MixerModule.Opens`).
@@ -72,6 +79,6 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
 Needs a manual pass: the mixer on a live desktop (apps playing, one muted and dragged, a second
 output device chosen and unplugged, the keys), never in a render: a render's sliders are inert.
 - **[S-20415]** The mixer has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, "Mixer" its title until
-  renamed. Rolled up, its overview is how many apps are playing, each once however many sessions it has, the system sounds not
+  renamed. Rolled up, its overview is how many apps are playing, each once however many sessions it has, a muted one and the system sounds not
   among them (`MixerItems.Playing`); nothing without a device. The head's band is counted in every size. Tests
   `MixerItemsTests.S20415_`.
