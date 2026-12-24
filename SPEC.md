@@ -12497,6 +12497,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   not announce. **A box that contains another never says less than it** (`FactPlans.NeverLess`: every ten from 20 to 800 both ways, and one DIP
   either side of every turn): a form says only what the next larger one says too, and the first piece of a context that has no room ends it.
   Lines of words begin at the top inset and bare room stays at the foot; a time and a figure stand whole, only a name may end in an ellipsis.
+  The days of a week have one scale and one set of columns, and say their sky and their chance of rain all or none.
   A program's name may be cut with an ellipsis (`FactLine.Cuts`), so the first of a ranked list is never the one left out.
   A row too wide for the left half of a wide card stands in the right one; a phrase the narrowest head has no room for is on no head under 560.
   A row too wide for its card, a second line of context and a larger figure keep their place free, so none pushes a row out when it comes.

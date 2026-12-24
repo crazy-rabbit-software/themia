@@ -237,6 +237,53 @@ public sealed class FactCardPlanTests
         Assert.DoesNotContain(Names(cuts: false), n => n.StartsWith("Desktop", StringComparison.Ordinal));
     }
 
+    /// <summary>[S-21966] The days of a week say their sky all or none, on bars of one length and one left edge.</summary>
+    [Fact]
+    public void S21966_a_week_s_rows_are_alike()
+    {
+        FactLine Day(string name, string low, string high, string sky, string? chance) => FactLine.Of(name, low + " " + high) with { Range = new FactRange(low, high, 0.2, 0.7) { Said = sky, Chance = chance } };
+        var card = new FactCard(FactClass.Live, ["High and low"], [FactFigure.Of("13°", " 5°")])
+        {
+            Kind = FigureKind.Pair,
+            Rows = [Day("Friday", "5°", "13°", "Overcast", null), Day("Wednesday", "-11°", "-9°", "Thunderstorm", "80%"), Day("Sunday", "3°", "9°", "Clear", null)],
+        };
+        var spoken = new HashSet<int>();
+        for (var width = 300.0; width <= 520; width += 5)
+        {
+            var parts = FactPlans.Of(card, width, 260).Parts;
+            var said = parts.OfType<FactText>().Count(t => t.Text is "Overcast" or "Thunderstorm" or "Clear");
+            spoken.Add(said);
+            Assert.True(said is 0 or 3, $"{width}: {said} of 3 rows say their sky");
+            Assert.Single(parts.OfType<FactShape>().Where(s => s.Role == ColourRole.Track && s.Spot == FactSpot.Rows).Select(s => (s.Box.X, s.Box.Width)).Distinct());
+        }
+
+        Assert.Equal([0, 3], spoken.Order());
+    }
+
+    /// <summary>[S-21962] The least card says a number whole; a degree sign with no room for it goes.</summary>
+    [Fact]
+    public void S21962_the_least_card_never_cuts_a_degree_sign()
+    {
+        var card = new FactCard(FactClass.Live, ["Temperature"], [FactFigure.Of("-13", " °C")]) { Tags = ["Temp"], Dot = FactFigure.Of("-13°") };
+        string At(double width) => Assert.Single(FactPlans.Of(card, width, 20).Parts.OfType<FactText>()).Text;
+        Assert.Equal("-13", At(16));
+        Assert.Equal("-13°", At(30));
+    }
+
+    /// <summary>[S-21965] A track without room for its own moment's name says no other moment's instead.</summary>
+    [Fact]
+    public void S21965_a_track_names_its_own_moment_or_none()
+    {
+        var card = new FactCard(FactClass.Moment, ["Sunset"], [FactFigure.Of("21:26")])
+        {
+            Picture = new FactTrack([new FactStretch(0.2, 0.9, ColourRole.TextTertiary)], 0.4, new FactStop(0.88, "Sunset over the sea"), [new FactStop(0.2, "Sunrise")]),
+        };
+        IReadOnlyList<string> Named(double width) => [.. FactPlans.Of(card, width, 200).Parts.OfType<FactText>().Where(t => t.Spot == FactSpot.Picture).Select(t => t.Text)];
+        Assert.Empty(Named(110));
+        Assert.Contains("Sunset over the sea", Named(180));
+        FactPlans.Hold(card);
+    }
+
     /// <summary>[S-21979] Two wordings are one quantity by their digits, a share never an amount.</summary>
     [Fact]
     public void S21979_a_share_is_never_an_amount()

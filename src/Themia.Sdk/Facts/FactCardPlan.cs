@@ -893,6 +893,12 @@ public static class FactCardPlan
             }
 
             var figure = least ? card.Dot ?? fit ?? Least : fit ?? Least;
+            if (measure(figure.Text, FamilyType.Caption) > w)
+            {
+                // A degree sign with no room goes: a number is never cut, nor is half a sign shown.
+                figure = FactFigure.Of(figure.Text.TrimEnd('°'));
+            }
+
             var runs = Runs(figure, Cap);
             Middle(FactSpot.Figure, y, Wide(figure, Cap) > w - 1 ? [.. runs.Select(r => r with { Step = Regular(r.Step) })] : runs);
         }
@@ -1169,6 +1175,11 @@ public static class FactCardPlan
                 Shown(figure);
                 var beside = caption ? 0 : room - Wide(figure, step) - Apart;
                 var old = Stale && Aged(under ? room : beside);
+                if (old && !three && worded && !Word!.Ways.Any(figure.Says))
+                {
+                    // A wider card says the word there instead: the time alone does not come before it.
+                    old = false;
+                }
                 IEnumerable<FactWords> said = [.. Unit(figure), .. Limit(figure), .. about];
 
                 // Beside an old reading's figure stands its time or, where that is under it, its words: words that a wider card gave up for the time are not said.
@@ -1752,7 +1763,7 @@ public static class FactCardPlan
         private bool New(FactLine line) => line.Range is not null || line.Keeps || !line.Row.Values.Any(v => Repeats(v.Text));
 
         /// <summary>Whether a row stands whole in its shortest form.</summary>
-        private bool Stands(FactLine line, double room) => line.Range is not null ? room >= G(100)
+        private bool Stands(FactLine line, double room) => line.Range is not null ? room >= G(100) || Needs(line, line.Row.Names[^1], room) <= room
             : Needs(line, line.Row.Names[^1], room) <= room || (line.Cuts && room - Needs(line, string.Empty, room) >= CutName);
 
         /// <summary>The least room a name is cut in: less leaves a stub.</summary>
@@ -1802,6 +1813,8 @@ public static class FactCardPlan
                 => Named(line, way) is var name && line.Range is null && line.Cuts && Needs(line, name, room) > room ? Cut(name, room - Needs(line, string.Empty, room), WideBody) : name;
 
             shown = [.. shown.Select(r => r with { Row = r.Row with { Name = Fitted(r), Shorter = [], Led = r.Lead is not null } })];
+            // The stretches of one list have one scale and one set of columns, whichever of them a card has room for.
+            List<FactLine> ranges = [.. card.Rows.Where(r => r.Range is not null).Select(r => r with { Row = r.Row with { Name = Named(r, way) } })];
             var from = 0;
             while (from < count)
             {
@@ -1816,7 +1829,7 @@ public static class FactCardPlan
                 {
                     for (var i = from; i < to; i++)
                     {
-                        Range(spot, shown[i], x, y + (i * CardForms.Row), room);
+                        Range(spot, shown[i], ranges, x, y + (i * CardForms.Row), room);
                     }
                 }
                 else
@@ -1831,18 +1844,18 @@ public static class FactCardPlan
         }
 
         /// <summary>[S-21966] A day's row on the week's stretch: its name, the day in words, low, bar, high; with no room for the bar the two figures.</summary>
-        private void Range(FactSpot spot, FactLine line, double x, double y, double room)
+        private void Range(FactSpot spot, FactLine line, IReadOnlyList<FactLine> all, double x, double y, double room)
         {
             var range = line.Range!;
             var top = y + CardForms.Middle(CardForms.Row, Math.Ceiling(FamilyType.Body.LineHeight));
             var right = x + room;
-            var name = NameBody(line.Row.Name);
+            var name = all.Max(r => NameBody(r.Row.Name));
             void Text(double at, string text, TypeStep step, ColourRole role) => Write(spot, at, step == FamilyType.Caption ? y + CardForms.Middle(CardForms.Row, Line) : top, [new FactRun(text, step, role)]);
 
             Text(x, line.Row.Name, FamilyType.Body, ColourRole.TextSecondary);
             var from = x + name + Apart;
-            var column = Math.Max(G(28), measure(range.High, FamilyType.BodyStrong));
-            var lows = Math.Max(G(28), WideBody(range.Low));
+            var column = Math.Max(G(28), all.Max(r => measure(r.Range!.High, FamilyType.BodyStrong)));
+            var lows = Math.Max(G(28), all.Max(r => WideBody(r.Range!.Low)));
             var bar = Math.Min(G(120), Math.Floor(right - column - lows - (2 * FamilySpace.S2) - from));
             if (bar < 48)
             {
@@ -1870,14 +1883,20 @@ public static class FactCardPlan
                 return;
             }
 
-            if (range.Chance is { } chance && from + Wide(chance) <= until)
+            // The chance and the sky stand on every row that has one, or on none.
+            var chances = all.Max(r => r.Range!.Chance is { } c ? Wide(c) : 0);
+            if (chances > 0 && from + chances <= until)
             {
-                Text(until - Wide(chance), chance, FamilyType.Caption, ColourRole.TextSecondary);
-                until -= Wide(chance) + Apart;
+                if (range.Chance is { } chance)
+                {
+                    Text(until - Wide(chance), chance, FamilyType.Caption, ColourRole.TextSecondary);
+                }
+
+                until -= chances + Apart;
             }
 
             var words = Math.Max(from, x + G(84));
-            if (range.Said is { } said && words + Wide(said) <= until)
+            if (range.Said is { } said && words + all.Max(r => r.Range!.Said is { } s ? Wide(s) : 0) <= until)
             {
                 Text(words, said, FamilyType.Caption, ColourRole.TextSecondary);
             }
