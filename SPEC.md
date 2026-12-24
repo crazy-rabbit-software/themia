@@ -17418,7 +17418,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21609]** **A heading in a list is 30 tall** in every item size (`KitPlanner.Heading`, `KitHeights`), whole cells, the items after it touching it.
 - **[S-21610]** **From where a card is a list** (`HeadForms.IsList`): 160 wide and 100 tall, or 110 wide and 200 tall. A smaller one is the kind's own
   small face over the whole card (`HeadFrame.SmallFace`) in place of the title bar and the items; a message, a rolled-up widget, an open search and
-  a rename win over it.
+  a rename win over it. The frame tells it what the card stands on (`HeadFrame.Ground`), a kind does not. Test
+  `HeadGuardTests.S21610_`.
 - **[S-21615]** **Groups** (`Item.Heading`, `Item.After`, `ItemStack`): a List or a Table draws a heading (30, across the card, its words strong, behind them a
   quieter unit, at its right what is under it: "Tomorrow", "Thu, Dec 24", "3 events") over the item that starts a group and a quiet line (20, Caption,
   tertiary, from the items' text start: "45m free") under an item. Neither is an item: the keys pass over them, nothing lights. A turn of the wheel

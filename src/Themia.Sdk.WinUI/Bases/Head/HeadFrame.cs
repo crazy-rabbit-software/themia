@@ -289,12 +289,16 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         Retitle();
     }
 
-    /// <summary>[S-20167] [S-20054] What the widget stands on: the head's hairline and the item list's cards follow.</summary>
+    private WidgetGround _ground = WidgetGround.Card;
+
+    /// <summary>[S-20167] [S-20054] What the widget stands on: the head's hairline, the item list's cards and the small face ([S-21610]) follow.</summary>
     public WidgetGround Ground
     {
         set
         {
+            _ground = value;
             Head.Ground = value;
+            (_small as IWidgetGroundAware)?.ApplyGround(value);
             if (_items is { } items)
             {
                 items.Ground = value;

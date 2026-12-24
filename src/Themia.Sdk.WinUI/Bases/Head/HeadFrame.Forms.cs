@@ -67,6 +67,7 @@ public sealed partial class HeadFrame
         }
 
         (_small, _takes) = (face, takes);
+        (face as IWidgetGroundAware)?.ApplyGround(_ground);
         SetRowSpan(face, 2);
         Children.Add(face);
         Refit();
