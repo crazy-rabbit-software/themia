@@ -295,7 +295,12 @@ internal static class BatteryFactRules
         /// [S-22283] The charge's hour behind and, where there is an estimate, the straight way to empty or to full: time runs evenly over both.
         /// Null before the hour's first reading.
         /// </summary>
-        private FactHistory? Graph
+        private FactHistory? Graph => Course is { } course && Ahead is { } ahead
+            ? course with { Peak = Phrase(Clock(ahead), MostClock(ahead), t => T(_power.Charging ? BatteryFactsStr.BatteryFacts_Graph_FullAt : BatteryFactsStr.BatteryFacts_Graph_EmptyAt, "time", t)) }
+            : Course;
+
+        /// <summary>The graph without its end in words, for a card whose lines say when that is.</summary>
+        private FactHistory? Course
         {
             get
             {
@@ -304,8 +309,7 @@ internal static class BatteryFactRules
                     return null;
                 }
 
-                var end = Ahead is { } ahead ? Phrase(Clock(ahead), MostClock(ahead), t => T(_power.Charging ? BatteryFactsStr.BatteryFacts_Graph_FullAt : BatteryFactsStr.BatteryFacts_Graph_EmptyAt, "time", t)) : null;
-                return new FactHistory(plot, FactHistories.Label(locale, T(BatteryFactsStr.BatteryFacts_Row_Charge), hour), end) { Marked = false };
+                return new FactHistory(plot, FactHistories.Label(locale, T(BatteryFactsStr.BatteryFacts_Row_Charge), hour)) { Marked = false };
             }
         }
 
@@ -332,7 +336,7 @@ internal static class BatteryFactRules
                     Context = Said(Charged, Power),
                     Stack = Said(Charged, Until, Power),
                     Rows = Rows("power", "energy", "health"),
-                    Graph = Graph,
+                    Graph = Course,
                     Awaits = Awaits,
                 };
             }
@@ -381,7 +385,7 @@ internal static class BatteryFactRules
                     Note = Left,
                     Context = Said(Charged, Until),
                     Rows = Rows("energy", "charge", "health", "cycles"),
-                    Graph = Graph,
+                    Graph = Course,
                     Awaits = Awaits,
                 };
                 return rate < 0 ? card : card with { Names = [T(BatteryFactsStr.BatteryFacts_Name_Charging)], Tags = [T(BatteryFactsStr.BatteryFacts_Tag_Charge)] };
@@ -490,7 +494,7 @@ internal static class BatteryFactRules
             {
                 Note = HealthSaid,
                 Context = Said(Holds(BatteryFactsStr.BatteryFacts_Said_Holds)),
-                Rows = Rows("health", "full", "new"),
+                Rows = Rows("health", "temperature"),
             };
 
         /// <summary>"holds 66.5 of 70.0 Wh", then what it holds alone.</summary>
