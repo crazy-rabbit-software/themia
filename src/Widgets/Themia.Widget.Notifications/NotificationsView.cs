@@ -113,6 +113,12 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         if (snapshot.Access != NotificationAccess.Allowed)
         {
             _small.Show(new Themia.Sdk.Lists.ListFace { Glyph = NotificationsModule.Glyph });
+            if (NotificationsSpec.AsksAccess(snapshot.Access))
+            {
+                // [S-22068] A permission to give is set up: quiet words and the main button, which the kit's own state has no tone for.
+                _binding.State.Show(_binding.State.Stated(_binding.Screen) with { Kind = StatusKind.Setup });
+            }
+
             return;
         }
 
@@ -136,7 +142,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         => _rows.GetValueOrDefault(item.Id) switch
         {
             { Notification: { } notification } row => NotificationsSpec.Item(notification, _config, now, Strings.Current, _iconless.Contains(notification.AppId), row.Heading),
-            { Opens: { } app } row => NotificationsSpec.Opener(row, _iconless.Contains(app)),
+            { Opens: { } app } row => NotificationsSpec.Opener(row, _config, _iconless.Contains(app)),
             _ => new Item(item.Id, item.Title),
         };
 
@@ -422,15 +428,15 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
                 // Not answered yet: the loading row, never a wrong "nothing" (§11).
                 NotificationAccess.Pending => new KitRead([], []),
                 NotificationAccess.Allowed => new KitRead(owner.Rows(snapshot.Items, locale), [new KitOutcome(null, FetchStatus.Ok)]) { EmptyShorter = NotificationsSpec.EmptyShorter(locale) },
-                NotificationAccess.Denied => new KitRead([], [], Stated: new KitStated(NotificationsStr.Panels_Notifications_Denied.Text(locale))
+                var access => new KitRead([], [], Stated: NotificationsSpec.Stated(access, locale)! with
                 {
-                    Fix = new KitFix(NotificationsStr.Panels_Notifications_OpenSettings.Text(locale), owner.OpenAccessPage),
+                    Fix = access switch
+                    {
+                        NotificationAccess.Denied => new KitFix(NotificationsStr.Panels_Notifications_OpenSettings.Text(locale), owner.OpenAccessPage),
+                        NotificationAccess.Unspecified => new KitFix(NotificationsStr.Panels_Notifications_Allow.Text(locale), owner.Ask),
+                        _ => null,
+                    },
                 }),
-                NotificationAccess.Unspecified => new KitRead([], [], Stated: new KitStated(NotificationsStr.Panels_Notifications_Unspecified.Text(locale), Problem: false)
-                {
-                    Fix = new KitFix(NotificationsStr.Panels_Notifications_Allow.Text(locale), owner.Ask),
-                }),
-                _ => new KitRead([], [], Stated: new KitStated(NotificationsStr.Panels_Notifications_Unsupported.Text(locale), Problem: false)),
             };
         }
 

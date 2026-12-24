@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -83,6 +84,46 @@ public sealed class NotificationsTests
 
         // Without a message it keeps the wide form, so its title stands in the column of the others'.
         Assert.True(Drawn(Sample[1]).Lines!.Wide!.Text.IsEmpty);
+    }
+
+    /// <summary>One long name took the column that says what the item is about from every row, at the card's own natural width.</summary>
+    [Theory]
+    [InlineData(26, "in English")]
+    [InlineData(44, "in German")]
+    public void S22063_a_table_says_what_it_is_about_beside_the_longest_name(double end, string language)
+    {
+        var fields = NotificationsSpec.Fields;
+        double Widest(ItemField field) => field switch
+        {
+            { Part: ItemPart.Title } => 260,
+            { Part: ItemPart.End } => end,
+            { Part: ItemPart.Note } => 90,
+            _ => 400,
+        };
+        var before = 0;
+        for (var width = 300.0; width <= 800; width += 10)
+        {
+            var columns = ItemTable.Choose([.. fields.Select(f => (f, Widest(f)))], f => fields.ToList().IndexOf(f), width - 24, lead: true);
+            var says = columns.Where(c => c.Part != ItemPart.Lead).Select(c => c.Part).ToList();
+            Assert.True(says.Contains(ItemPart.Title) && says.Contains(ItemPart.End) && says.Contains(ItemPart.Subtitle), $"{width} {language}: {string.Join(", ", says)}");
+            Assert.True(columns.Single(c => c.Part == ItemPart.End).Width >= end, $"{width} {language}: the time is cut");
+            Assert.True(columns.First(c => c.Part == ItemPart.Subtitle).Width >= 96, $"{width} {language}: the text is a stub");
+            Assert.True(columns.Single(c => c.Part == ItemPart.Title).Width >= 60, $"{width} {language}: the name is a stub");
+            Assert.True(says.Count >= before, $"{width} {language}: a column left");
+            before = says.Count;
+        }
+    }
+
+    [Fact]
+    public void S22062_the_icon_stays_in_a_narrow_card_where_no_app_is_named()
+    {
+        foreach (var density in ItemDensities.All)
+        {
+            double Side(double width, bool byApp) => Drawn(Sample[0], new NotificationsConfig { Density = density, ByApp = byApp }).Lines! is var lines
+                ? ItemLeads.SideAt(lines.Lead, density, width, lines.KeepsLead) : 0;
+            Assert.Equal((0d, 16d, 16d), (Side(150, false), Side(160, false), Side(230, false)));
+            Assert.Equal(0, Side(230, true));
+        }
     }
 
     [Fact]
@@ -218,14 +259,15 @@ public sealed class NotificationsTests
         var rows = Rows(400);
         Assert.Equal(["1", "2", "3", "more:chat", "9"], rows.Select(r => r.Kit.Id));
         Assert.Equal([new ItemHeading("Chat", End: "5"), null, null, null, new ItemHeading("Outlook", End: "1")], rows.Select(r => r.Heading));
-        var more = NotificationsSpec.Opener(rows[3]);
+        var more = NotificationsSpec.Opener(rows[3], new NotificationsConfig());
         Assert.Equal(("chat", "2 more", true), (rows[3].Opens, more.Title, more.Control));
         Assert.Equal(NotificationsSpec.ShowId, NotificationsSpec.Actions(rows[3].Kit, null).Single().Id);
         Assert.Equal(["1", "2", "3", "4", "5", "9"], Rows(400, open: new HashSet<string> { "chat" }).Select(r => r.Kit.Id));
 
         // Too low for them: an item for each app, with how many it has.
         var tight = Rows(100);
-        Assert.Equal([("Chat", "5"), ("Outlook", "1")], tight.Select(r => NotificationsSpec.Opener(r)).Select(i => (i.Title, i.End!.Value)));
+        Assert.Equal([("Chat", "5", "Chat 1"), ("Outlook", "1", "Dana")], tight.Select(r => NotificationsSpec.Opener(r, new NotificationsConfig())).Select(i => (i.Title, i.End!.Value, i.Lines!.Second!.Left.Single().Text)));
+        Assert.Equal("Chat 1", NotificationsSpec.Opener(tight[0], new NotificationsConfig { Density = ItemDensity.Compact }).Lines!.Also!.Text);
         Assert.Equal(["1", "2", "3", "4", "5", "app:mail"], Rows(100, open: new HashSet<string> { "chat" }).Select(r => r.Kit.Id));
 
         // A search finds what a fold would hide, its heading over the first found.
@@ -275,6 +317,53 @@ public sealed class NotificationsTests
         config.Style = ItemStyle.Table;
         Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text()], Build(config).StyleLines.Select(l => l.Text));
         Assert.Equal([NotificationsStr.Notifications_ByApp.Text()], Build(config).Lines.Select(l => l.Text));
+    }
+
+    [Theory]
+    [InlineData(NotificationAccess.Denied, true, "Notification access is off for Themia", "No access", "Denied", "Off")]
+    [InlineData(NotificationAccess.Unspecified, true, "Let Themia read your notifications", "No access", "Allow")]
+    [InlineData(NotificationAccess.Unsupported, false, "This version of Windows has no notification list to read", "Not supported")]
+    public void S22068_a_card_says_what_is_missing_at_every_size(NotificationAccess access, bool asks, params string[] ladder)
+    {
+        // "Nothing" and "Failed" stood in the small cards.
+        var screen = KitScreen.Of(NotificationsSpec.Stated(access, Locale.En)!);
+        Assert.Equal<IEnumerable<string>>(ladder, new[] { screen.Sentence }.Concat(screen.ShorterIn(Locale.En)));
+        Assert.NotEqual(KitScreenKind.Problem, screen.Kind);
+        Assert.Equal(asks, NotificationsSpec.AsksAccess(access));
+
+        MessageText Wide(string text, double size) => new(Math.Ceiling(text.Length * size * 0.52), [.. text.Split(' ').Select(w => Math.Ceiling(w.Length * size * 0.52))], size * 0.26);
+        var measured = new MessageMeasure([.. ladder.Select(w => new MessageWords(Wide(w, FamilyType.BodySize), Wide(w, FamilyType.CaptionSize)))], 0, asks ? [new MessageLabel(100, 85)] : []);
+        foreach (var height in new[] { 20.0, 30, 60, 100, 130, 300 })
+        {
+            var last = int.MaxValue;
+            for (var width = 20.0; width <= 800; width += 10)
+            {
+                var wording = MessageLayout.Lay(width, height, measured).Wording;
+                Assert.True(wording >= 0 || last == int.MaxValue, $"{access} {width}x{height} says less than the narrower card");
+                Assert.True(wording < 0 || wording <= last, $"{access} {width}x{height} says it shorter than the narrower card");
+                last = wording < 0 ? last : wording;
+            }
+
+            Assert.True(last < ladder.Length, $"{access}: no words at any width {height} high");
+        }
+    }
+
+    [Fact]
+    public void S22068_the_missing_access_is_said_shorter_in_every_language()
+    {
+        foreach (var locale in Enum.GetValues<Locale>())
+        {
+            foreach (var access in new[] { NotificationAccess.Denied, NotificationAccess.Unspecified, NotificationAccess.Unsupported })
+            {
+                var stated = NotificationsSpec.Stated(access, locale)!;
+                Assert.True(stated.Shorter[0].Length < stated.Sentence.Length, $"{locale} {access}: {stated.Shorter[0]}");
+                Assert.DoesNotContain(Strings.Get(locale, Str.Message_Nothing), stated.Shorter);
+                Assert.DoesNotContain(Strings.Get(locale, Str.Message_Failed), stated.Shorter);
+            }
+        }
+
+        Assert.Null(NotificationsSpec.Stated(NotificationAccess.Pending, Locale.En));
+        Assert.Null(NotificationsSpec.Stated(NotificationAccess.Allowed, Locale.En));
     }
 
     [Fact]

@@ -62,12 +62,12 @@ public static class NotificationsSpec
     private static KitItem Kit(NotificationItem item)
         => new(Id(item), item.Title, When: KitWhen.Instant(item.Arrived), Search: $"{item.Title} {App(item)} {item.Body}");
 
-    /// <summary>[S-22067] The table of what a notification says there: its title, when, its message (cut from 120) and its app.</summary>
+    /// <summary>[S-22067] The table of what a notification says there: its title, when, its message (cut from 96; the title is cut to 60 before it leaves) and its app.</summary>
     public static IReadOnlyList<ItemField> Fields { get; } =
     [
-        new(ItemPart.Title),
+        new(ItemPart.Title) { Least = 60 },
         new(ItemPart.End, Right: true),
-        new(ItemPart.Subtitle) { Least = 120 },
+        new(ItemPart.Subtitle) { Least = 96 },
         new(ItemPart.Note),
     ];
 
@@ -104,7 +104,7 @@ public static class NotificationsSpec
         {
             if (section.Rows.Count == 0)
             {
-                rows.Add(new NotificationRow(new KitItem(AppRow + section.AppId, section.Heading, Value: section.Count), null) { Opens = section.AppId });
+                rows.Add(new NotificationRow(new KitItem(AppRow + section.AppId, section.Heading, Value: section.Count), null) { Opens = section.AppId, Newest = section.Newest });
                 continue;
             }
 
@@ -122,13 +122,25 @@ public static class NotificationsSpec
     /// <summary>What the ids of the two items that are no notification start with: an app alone, an app's rest.</summary>
     private const string AppRow = "app:", MoreRow = "more:";
 
-    /// <summary>[S-22067] An item that opens an app's notifications in place: the app with how many it has, or its "1 more", a control row ([S-21619]).</summary>
-    public static Item Opener(NotificationRow row, bool iconless = false)
+    /// <summary>
+    /// [S-22067] An item that opens an app's notifications in place: the app with how many it has and its newest's title and message, or its
+    /// "1 more", a control row ([S-21619]).
+    /// </summary>
+    public static Item Opener(NotificationRow row, NotificationsConfig config, bool iconless = false)
     {
         ArgumentNullException.ThrowIfNull(row);
+        ArgumentNullException.ThrowIfNull(config);
         if (!row.Kit.Id.StartsWith(AppRow, StringComparison.Ordinal))
         {
             return Themia.Sdk.Items.Item.ControlRow(row.Kit.Id, row.Kit.Title);
+        }
+
+        var lines = new ItemLines { Lead = ItemLeadKind.Picture, KeepsLead = true };
+        if (row.Newest is { } newest)
+        {
+            var title = ItemFact.Of(Title(newest));
+            var message = config.HiddenParts.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(Message(newest), ColourRole.TextTertiary);
+            lines = config.Drawn() == ItemDensity.Compact ? lines with { Also = title } : lines with { Second = new ItemLine(title) { After = message } };
         }
 
         return new Item(
@@ -137,7 +149,7 @@ public static class NotificationsSpec
             new ItemLead(Glyphs.Bell, Key: iconless || row.Opens is not { Length: > 0 } app ? null : app),
             End: row.Kit.Value is { } count ? ItemEnd.Text(count) : null)
         {
-            Lines = new ItemLines { Lead = ItemLeadKind.Picture },
+            Lines = lines,
         };
     }
 
@@ -172,15 +184,16 @@ public static class NotificationsSpec
             Note: config.ByApp ? string.Empty : app,
             Tooltip: NotificationsStr.Panels_Notifications_Open.Format(locale, ("app", app)))
         {
-            Lines = Lines(config.Drawn(), message, ItemFact.Of(named, ColourRole.TextTertiary)) with { Before = ItemLines.Context(named) },
+            Lines = Lines(config.Drawn(), message, ItemFact.Of(named, ColourRole.TextTertiary), config.ByApp) with { Before = ItemLines.Context(named) },
             Heading = heading,
         };
     }
 
     /// <summary>[S-22060] The lines of a notification in <paramref name="density"/>; [S-22061] in a wide card its message beside its title over its app.</summary>
-    private static ItemLines Lines(ItemDensity density, ItemFact? message, ItemFact? app)
+    private static ItemLines Lines(ItemDensity density, ItemFact? message, ItemFact? app, bool grouped)
     {
-        var lines = new ItemLines { Lead = ItemLeadKind.Picture, Wide = new ItemWide(message ?? new ItemFact(string.Empty), app) };
+        // [S-22062] In a narrow card no app is named, so its icon stays to tell a mail from a chat; under its heading it is named.
+        var lines = new ItemLines { Lead = ItemLeadKind.Picture, KeepsLead = !grouped, Wide = new ItemWide(message ?? new ItemFact(string.Empty), app) };
         return density switch
         {
             ItemDensity.Compact => lines with { Also = message },
@@ -202,6 +215,27 @@ public static class NotificationsSpec
     /// <summary>[S-22066] [S-22523] The empty list's sentence said shorter, longest first: "0 new", "0".</summary>
     public static IReadOnlyList<LocalText> EmptyShorter(Locale locale)
         => [LocalText.Fixed(NotificationsStr.Notifications_Head_New.Plural(locale, 0)), LocalText.Fixed(LocaleFormat.Integer(locale, 0))];
+
+    /// <summary>[S-22068] The list waits for the user to let Themia read it: set up, not something that failed.</summary>
+    public static bool AsksAccess(NotificationAccess access) => access is NotificationAccess.Denied or NotificationAccess.Unspecified;
+
+    /// <summary>
+    /// [S-22068] What stands in place of the list where Windows does not let it be read, and the same said shorter, longest first: what is
+    /// missing, never "Nothing" (which reads as no notifications) nor "Failed". Null where it is read or not answered yet.
+    /// </summary>
+    public static KitStated? Stated(NotificationAccess access, Locale locale)
+    {
+        (NotificationsStr Said, string[] Shorter)? words = access switch
+        {
+            NotificationAccess.Pending or NotificationAccess.Allowed => null,
+            NotificationAccess.Denied => (NotificationsStr.Panels_Notifications_Denied,
+                [NotificationsStr.Panels_Notifications_NoAccess.Text(locale), Strings.Get(locale, Str.Message_Denied), Strings.Get(locale, Str.Message_Off)]),
+            NotificationAccess.Unspecified => (NotificationsStr.Panels_Notifications_Unspecified,
+                [NotificationsStr.Panels_Notifications_NoAccess.Text(locale), NotificationsStr.Panels_Notifications_Allow.Text(locale)]),
+            _ => (NotificationsStr.Panels_Notifications_Unsupported, [NotificationsStr.Panels_Notifications_NotSupported.Text(locale)]),
+        };
+        return words is { } w ? new KitStated(w.Said.Text(locale), Problem: false) { Shorter = w.Shorter } : null;
+    }
 
     /// <summary>
     /// [S-22066] What the widget says in a card too small for its list (root [S-22110]): how many are new, then the list's first notification
@@ -256,7 +290,10 @@ public static class NotificationsSpec
             var opened = open.Contains(group.AppId);
             var (rows, more) = tight && !opened ? ([], 0) : NotificationRules.Fold(group, opened);
             return new NotificationSection(group.AppId, App(group.Items[0]), LocaleFormat.Integer(locale, group.Items.Count), rows,
-                more > 0 ? NotificationsStr.Notifications_Group_More.Format(locale, ("count", LocaleFormat.Integer(locale, more))) : string.Empty);
+                more > 0 ? NotificationsStr.Notifications_Group_More.Format(locale, ("count", LocaleFormat.Integer(locale, more))) : string.Empty)
+            {
+                Newest = group.Items[0],
+            };
         })];
     }
 
@@ -296,7 +333,11 @@ public static class NotificationsSpec
 /// <param name="Count">How many it has, at the heading's end.</param>
 /// <param name="Rows">The ones that stand under it.</param>
 /// <param name="More">The quiet item that opens the rest ("1 more"); empty where all stand.</param>
-public sealed record NotificationSection(string AppId, string Heading, string Count, IReadOnlyList<NotificationItem> Rows, string More);
+public sealed record NotificationSection(string AppId, string Heading, string Count, IReadOnlyList<NotificationItem> Rows, string More)
+{
+    /// <summary>Its newest, which its item says where it is one alone.</summary>
+    public NotificationItem? Newest { get; init; }
+}
 
 /// <summary>[S-22067] An item of the list: a notification, or one that opens an app's notifications in place.</summary>
 /// <param name="Kit">What the kit lists, searches and acts on.</param>
@@ -308,4 +349,7 @@ public sealed record NotificationRow(KitItem Kit, NotificationItem? Notification
 
     /// <summary>The app whose notifications it opens, by id; null for a notification.</summary>
     public string? Opens { get; init; }
+
+    /// <summary>Of an app that is one item: its newest notification.</summary>
+    public NotificationItem? Newest { get; init; }
 }
