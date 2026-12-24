@@ -48,7 +48,7 @@ public sealed class GpuFactsTests
     [Fact]
     public void S21392_a_larger_card_says_all_a_smaller_one_does() => MeterWalk.NeverLess(
         Load(0.14, 0.4, Card()) with { LegendStart = "Last hour" },
-        ("the load", ["14"]), ("its unit", ["%"]), ("the memory", ["2.0 of 8 GB"]), ("what the memory is", ["emory"]), ("the temperature", ["53 °C"]), ("the average", ["verage"]), ("the peak", ["Peak"]), ("the span", ["ast hour"]));
+        ("the load", ["14"]), ("its unit", ["%"]), ("the memory", ["2.0 of 8 GB"]), ("how full the memory is", ["emory"]), ("the temperature", ["53 °C"]), ("the average", ["verage"]), ("the peak", ["Peak"]), ("the span", ["ast hour"]));
 
     [Fact]
     public void S21390_a_live_figure_is_held_at_its_widest()
@@ -88,10 +88,11 @@ public sealed class GpuFactsTests
     public void S21391_the_line_under_the_load_is_its_memory_and_its_temperature_each_where_read()
     {
         MeterWording average = "Average 25%";
-        Assert.Equal(["2.0 of 8 GB memory, 53 °C", "2.0 of 8 GB memory"], Context(Card(), average));
-        Assert.Equal(["2.0 of 8 GB memory"], Context(Card(celsius: null), average));
+        Assert.Equal(["2.0 of 8 GB memory, 53 °C", "2.0 of 8 GB memory", "Memory 25%"], Context(Card(), average));
+        Assert.Equal(["2.0 of 8 GB memory", "Memory 25%"], Context(Card(celsius: null), average));
         Assert.Equal(["Average 25%, 53 °C", "Average 25%"], Context(Card(used: null), average));
         Assert.Equal(["Average 25%"], Context(null, average));
+        Assert.Equal([false, false, true], GpuFacts.Context(Locale.En, Card(), average).Select(w => w.LastResort));
         Assert.Empty(Context(null));
     }
 

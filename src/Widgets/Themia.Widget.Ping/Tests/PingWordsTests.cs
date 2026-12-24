@@ -138,7 +138,8 @@ public sealed class PingWordsTests
         Assert.Null(facts.Lead);
         Assert.Equal("Quick, none lost", facts.Contexts[0].Text);
         Assert.Null(facts.LegendContexts);
-        Assert.Equal(("Slowest 38 ms in the last hour", "Slowest 38 ms"), (Said(facts.Asides).First(), Said(facts.Asides).Last()));
+        Assert.Equal(["Slowest 38 ms in the last hour", "Slowest 38 ms in 1h", "Slowest 38 ms"], Said(facts.Asides));
+        Assert.True(facts.Asides[^1].OfGraph);
         Assert.Equal([$"Slowest 38 ms at {LocaleFormat.Time(Locale.En, new TimeOnly(10, 33)).Replace('\u202f', ' ')}", "Slowest 38 ms"], Said(facts.LegendEnds));
         Assert.Null(facts.Share);
         Assert.Null(facts.Plot!.Top);

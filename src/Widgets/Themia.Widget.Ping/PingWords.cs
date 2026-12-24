@@ -74,7 +74,7 @@ internal static class PingWords
     public static MeterWording Slowest(Locale locale, double ms)
     {
         string Said(double latency) => PingStr.Ping_Slowest.Format(locale, ("time", Formatting.Latency(locale, latency)));
-        return new(Said(ms), Said(888));
+        return new(Said(ms), Said(888)) { OfGraph = true };
     }
 
     /// <summary>
