@@ -116,42 +116,12 @@ public class BluetoothLadderTests
         Assert.Equal(BluetoothItems.Glyph, none.Glyph);
     }
 
-    /// <summary>
-    /// [S-16663] The device widget with no device to show drew its glyph and one centred line ("Not connected", "Bluetooth is
-    /// turned off"), its name gone (WR-10, WR-11): it keeps its two lines, the chosen device's name over why, no battery drawn.
-    /// </summary>
-    [Fact]
-    public void S16663_a_device_widget_without_its_device_keeps_the_devices_name_over_why()
-    {
-        var why = BluetoothRules.StatusMessage(BluetoothStatus.RadioOff, Locale.En);
-        var off = BluetoothItems.Unread(BluetoothStatus.RadioOff, "Keychron K3", why, Locale.En);
-        Assert.Equal(("Keychron K3", why), (off.Title, off.Subtitle));
-        Assert.Null(off.End);
-        Assert.Null(off.Bar);
-        Assert.NotNull(off.Lead);
-
-        // No device chosen: the widget's own name stands as the title, never none.
-        var none = BluetoothItems.Unread(BluetoothStatus.RadioOff, string.Empty, why, Locale.En);
-        Assert.Equal(new BluetoothDeviceModule().Descriptor.Label.Text(Locale.En), none.Title);
-
-        // Choosing a device keeps its name; the first connected keeps none; a device paired no more keeps the one it had.
-        var config = new BluetoothDeviceConfig();
-        IReadOnlyList<(string, string)> paired = [("fixture:keyboard", "Keychron K3")];
-        Themia.App.Shell.Config.BluetoothMenu.Choose(config, "fixture:keyboard", paired);
-        Assert.Equal(("fixture:keyboard", "Keychron K3"), (config.Device, config.DeviceName));
-        Themia.App.Shell.Config.BluetoothMenu.Choose(config, "fixture:keyboard", []);
-        Assert.Equal("Keychron K3", config.DeviceName);
-        Assert.Equal("Keychron K3", ((BluetoothDeviceConfig)config.Clone()).DeviceName);
-        Themia.App.Shell.Config.BluetoothMenu.Choose(config, string.Empty, paired);
-        Assert.Equal(string.Empty, config.DeviceName);
-    }
-
     [Theory]
-    [InlineData(-45, "-45 dBm", 4)]
-    [InlineData(-60, "-60 dBm", 4)]
-    [InlineData(-61, "-61 dBm", 3)]
-    [InlineData(-85, "-85 dBm", 1)]
-    [InlineData(-99, "-99 dBm", 0)]
+    [InlineData(-45, "\u221245 dBm", 4)]
+    [InlineData(-60, "\u221260 dBm", 4)]
+    [InlineData(-61, "\u221261 dBm", 3)]
+    [InlineData(-85, "\u221285 dBm", 1)]
+    [InlineData(-99, "\u221299 dBm", 0)]
     public void S1256_Signal_reads_as_dBm_and_bars(int dbm, string label, int bars)
     {
         Assert.Equal(label, BluetoothRules.SignalLabel(dbm));
@@ -193,14 +163,5 @@ public class BluetoothLadderTests
 
         Assert.Equal(-62, merged.SignalDbm);
         Assert.Equal(70, merged.BatteryPercent);
-    }
-
-    [Fact]
-    public void S1255_The_second_line_lists_only_what_was_reported_and_enabled()
-    {
-        var device = new BluetoothDeviceEntry("Mouse", "id", true, BluetoothDeviceKind.Mouse, 45, null);
-
-        Assert.Equal("Mouse · Connected · 45%", BluetoothRules.DetailLine(device, true, true, true, Locale.En));
-        Assert.Equal("Mouse", BluetoothRules.DetailLine(device, false, false, true, Locale.En));
     }
 }

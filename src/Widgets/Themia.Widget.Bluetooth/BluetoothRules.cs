@@ -38,12 +38,12 @@ public static class BluetoothRules
         => percent is >= 0 and <= 100 ? LocaleFormat.Percent(locale, percent.Value) : null;
 
     /// <summary>
-    /// [S-1256] The signal column, or null. Real RSSI sits between about -100 and -20 dBm; zero is
+    /// [S-1256] The signal in words, its minus a real one, or null. Real RSSI sits between about -100 and -20 dBm; zero is
     /// what a stack reports for "no reading", and anything outside the plausible range is a device or
     /// driver answering out of spec. Both become no column rather than a number nobody should read.
     /// </summary>
     public static string? SignalLabel(int? dbm)
-        => dbm is >= -127 and <= -1 ? $"{dbm} dBm" : null;
+        => dbm is >= -127 and <= -1 ? $"\u2212{-dbm} dBm" : null;
 
     /// <summary>
     /// [S-1256] Signal strength as 0..4 bars, the way Windows draws Wi-Fi: -60 dBm and better is
@@ -69,7 +69,7 @@ public static class BluetoothRules
     /// <summary>[S-22130] What a device is in a word; empty where nobody knows ("Device" says nothing).</summary>
     public static string TypeLabel(BluetoothDeviceKind kind, Locale locale) => kind == BluetoothDeviceKind.Unknown ? string.Empty : KindLabel(kind, locale);
 
-    /// <summary>[S-1255] What a device is, in words, for a two-line row's second line.</summary>
+    /// <summary>[S-1255] What a device is, in words.</summary>
     public static string KindLabel(BluetoothDeviceKind kind, Locale locale) => (kind switch
     {
         BluetoothDeviceKind.Audio => BluetoothStr.WidgetsA_Bluetooth_Kind_Audio,
@@ -81,32 +81,6 @@ public static class BluetoothRules
         BluetoothDeviceKind.Watch => BluetoothStr.WidgetsA_Bluetooth_Kind_Watch,
         _ => BluetoothStr.WidgetsA_Bluetooth_Kind_Device,
     }).Text(locale);
-
-    /// <summary>
-    /// [S-1255] A two-line row's second line: what the device is, then each enabled fact the device
-    /// actually reported ("Audio · Connected · 80%"). Nothing reported is left out, never "--".
-    /// </summary>
-    public static string DetailLine(BluetoothDeviceEntry device, bool showConnection, bool showBattery, bool showSignal, Locale locale)
-    {
-        var parts = new List<string>(4) { KindLabel(device.Kind, locale) };
-
-        if (showConnection)
-        {
-            parts.Add(ConnectionLabel(device.Connected, locale));
-        }
-
-        if (showBattery && BatteryLabel(device.BatteryPercent, locale) is { } battery)
-        {
-            parts.Add(battery);
-        }
-
-        if (showSignal && SignalLabel(device.SignalDbm) is { } signal)
-        {
-            parts.Add(signal);
-        }
-
-        return string.Join(" · ", parts);
-    }
 
     /// <summary>The connection state, in words. Carried by text as well as by the dot beside it.</summary>
     public static string ConnectionLabel(bool connected, Locale locale)

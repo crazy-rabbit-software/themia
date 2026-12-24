@@ -157,53 +157,45 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IHeaded, II
     }
 }
 
-/// <summary>[S-16662] One paired Bluetooth device's widget: which device and what its face says besides its battery.</summary>
-public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts, Themia.Sdk.Bases.IItemBase, Themia.Sdk.Parts.IHasDetails<BluetoothDetail>
+/// <summary>[S-16662] One paired Bluetooth device's widget: which device, and what its card says besides its battery.</summary>
+public sealed class BluetoothDeviceConfig : WidgetConfig, IHeaded, Themia.Sdk.Parts.IHasDetails<BluetoothDetail>
 {
-    /// <summary>[S-18649] Its tiles' widest value (WR-51): the device's battery, "100 %".</summary>
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
-
-    /// <summary>[S-18645] The item base its device is drawn in.</summary>
-    public Themia.Sdk.Bases.ItemBase Base { get; set; }
+    /// <summary>[S-21672] What its title bar remembers; the title is the device's name until the user gives it another.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-16662] The device's endpoint id; empty for the first connected one (else the first paired).</summary>
     public string Device { get; set; } = string.Empty;
 
     /// <summary>
-    /// [S-16663] The chosen device's name as it was when chosen: its item's title while the radio cannot name it (paired no
-    /// more, the radio off; WR-10: the item keeps its name). Empty with no device chosen.
+    /// [S-16663] The chosen device's name as it was when chosen: what its card is called while the radio cannot name it (paired no
+    /// more, the radio off; WR-10). Empty with no device chosen.
     /// </summary>
     public string DeviceName { get; set; } = string.Empty;
 
-    /// <summary>[S-16672] The parts its face leaves out (its percentage and bar both: no battery is read).</summary>
-    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<ItemPart> HiddenParts { get; set; } = [];
+    /// <summary>[S-21674] Whether a larger card lists the other paired devices too.</summary>
+    public bool OtherDevices { get; set; } = true;
 
-    /// <summary>[S-16950] The parts' order (a face has no columns).</summary>
-    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<ItemPart> PartOrder { get; set; } = [];
-
-    /// <summary>[S-19013] The details left out of its line: its connection word, its signal (a short LE scan a refresh; left out on a new card).</summary>
+    /// <summary>[S-19013] The details left out: its connection word, its signal (a short LE scan a refresh; left out on a new card).</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<BluetoothDetail>))]
     public List<BluetoothDetail> HiddenDetails { get; set; } = Themia.Sdk.Parts.PartRules.Initial<BluetoothDetail, BluetoothDetails>();
 
-    /// <summary>[S-16662] What its face says besides its name.</summary>
+    /// <summary>[S-16662] What its card says besides its name and its battery.</summary>
     [JsonIgnore]
     public Themia.Widget.Bluetooth.BluetoothShows Shows => new(
-        Themia.Widget.Bluetooth.BluetoothItems.ReadsBattery(HiddenParts),
+        true,
         Themia.Sdk.Parts.PartRules.Shows(this, BluetoothDetail.Connection),
         Themia.Sdk.Parts.PartRules.Shows(this, BluetoothDetail.Signal));
 
-    /// <summary>[S-19006] The stored details repaired.</summary>
-    public override IReadOnlyList<string> Repair() => Themia.Sdk.Parts.PartRules.Repair<BluetoothDetail, BluetoothDetails>(this, "bluetoothDevice");
+    /// <summary>[S-19006] [S-20160] The stored details and the title bar repaired.</summary>
+    public override IReadOnlyList<string> Repair()
+        => [.. Themia.Sdk.Parts.PartRules.Repair<BluetoothDetail, BluetoothDetails>(this, "bluetoothDevice"), .. Themia.Sdk.Bases.Head.RollUps.Repair(this, "bluetoothDevice")];
 
     public override WidgetConfig Clone() => new BluetoothDeviceConfig
     {
+        Head = Head.Clone(),
         Device = Device,
         DeviceName = DeviceName,
-        HiddenParts = [.. HiddenParts],
-        PartOrder = [.. PartOrder],
+        OtherDevices = OtherDevices,
         HiddenDetails = [.. HiddenDetails ?? []],
-        Base = Base,
     };
 }

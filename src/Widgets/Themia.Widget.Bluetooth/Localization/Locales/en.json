@@ -9,7 +9,9 @@
     "bluetooth.device.which",
     "bluetooth.device.first",
     "bluetooth.device.low",
-    "bluetooth.device.weak"
+    "bluetooth.device.weak",
+    "bluetooth.device.others",
+    "bluetooth.device.signal"
   ],
   "widgetsA.bluetooth.connected": "Connected",
   "widgetsA.bluetooth.kind.audio": "Audio",
@@ -40,6 +42,8 @@
   "bluetooth.device.first": "The first connected",
   "bluetooth.device.low": "Low",
   "bluetooth.device.weak": "Weak signal",
+  "bluetooth.device.others": "Other devices",
+  "bluetooth.device.signal": "Signal",
   "bluetooth.head.connected": "{count} connected",
   "bluetooth.head.connectedOf": "{count} of {total} connected",
   "bluetooth.head.low": "{count} low"
