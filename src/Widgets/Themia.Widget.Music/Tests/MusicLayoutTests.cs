@@ -198,7 +198,8 @@ public sealed class MusicLayoutTests
                     var next = facts[(w2, h2)];
                     // [S-21092] In the least boxes the cover stands in the title's place, the play button beside it: where the title comes, it has said what plays.
                     var named = !said.ContainsKey("title") && next.ContainsKey("title");
-                    var lost = said.Where(f => next.GetValueOrDefault(f.Key, -1) < f.Value && !(f.Key is "Cover" or "PlayPause" && named)).Select(f => f.Key).ToList();
+                    // [S-21087] A long line's album and player are counted by their letters, in a walk of their own.
+                    var lost = said.Where(f => next.GetValueOrDefault(f.Key, -1) < f.Value && !(state == "long" && f.Key is "album" or "player") && !(f.Key is "Cover" or "PlayPause" && named)).Select(f => f.Key).ToList();
                     if (lost.Count > 0)
                     {
                         wrong.Add($"{style} {state} {w}x{h} -> {w2}x{h2} loses {string.Join(',', lost)}");
@@ -758,13 +759,67 @@ public sealed class MusicLayoutTests
     }
 
     [Fact]
-    public void S21087_the_album_follows_the_artist_as_one_text_whether_it_fits_or_not()
+    public void S21087_the_album_follows_the_artist_only_where_eight_of_its_letters_stand()
     {
-        foreach (var says in new[] { Says, Long })
+        Assert.Equal($"{Says.Artist} · {Says.Album}", Fit(MusicStyle.Side, 330, 60).Of(MusicSlot.Byline)!.Text);
+        Assert.Equal(Says.Artist, Fit(MusicStyle.Side, 320, 60).Of(MusicSlot.Byline)!.Text);
+        foreach (var (w, h) in new[] { (330d, 60d), (270d, 258d), (300d, 280d) })
         {
-            Assert.Equal($"{says.Artist} · {says.Album}", Fit(MusicStyle.Side, 330, 60, says).Of(MusicSlot.Byline)!.Text);
-            Assert.Equal(says.Artist, Fit(MusicStyle.Side, 320, 60, says).Of(MusicSlot.Byline)!.Text);
+            // Under eight letters of it the album and its separator leave, and the artist stands.
+            Assert.Equal(Long.Artist, Fit(MusicStyle.Side, w, h, Long).Of(MusicSlot.Byline)!.Text);
+            Assert.Null(Fit(MusicStyle.Side, w, h, Long).Of(MusicSlot.Album));
         }
+
+        Assert.Equal(Long.Album, Fit(MusicStyle.Side, 340, 300, Long).Of(MusicSlot.Album)!.Text);
+        Assert.Equal($"{Long.Artist} · {Long.Album}", Fit(MusicStyle.Side, 600, 160, Long).Of(MusicSlot.Byline)!.Text);
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Side)]
+    [InlineData(MusicStyle.Cover)]
+    public void S21087_no_name_behind_another_is_a_stub_and_no_less_of_the_line_stands_in_no_less_room(MusicStyle style)
+    {
+        var wrong = new List<string>();
+        foreach (var says in new[] { Long, Says with { Artist = Long.Artist }, Says with { Album = Long.Album }, Long with { Album = "Nocturne" } })
+        {
+            Walk(style, says, (at, lay, next, w, _) =>
+            {
+                if (lay.Of(MusicSlot.Byline) is not { } line)
+                {
+                    return;
+                }
+
+                var had = Shown(line);
+                foreach (var name in new[] { says.Album, says.Player })
+                {
+                    var from = line.Text.IndexOf($" · {name}", StringComparison.Ordinal);
+                    if (from >= 0 && had < from + 3 + Math.Min(8, name.Length))
+                    {
+                        wrong.Add($"{at}: {had} letters of '{line.Text}'");
+                    }
+                }
+
+                // Which form a card has is its box's alone; with no less room for the line it says no less of it, unless the album has its own.
+                if (w >= 190 && next.Of(MusicSlot.Byline) is { } larger && next.Of(MusicSlot.Album) is null && Shown(larger) < had && larger.Width >= line.Width && larger.Step == line.Step)
+                {
+                    wrong.Add($"{at}: {had} -> {Shown(larger)}");
+                }
+            });
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count}: {string.Join('\n', wrong.Take(60))}");
+    }
+
+    /// <summary>How many letters of its one line a text shows before its ellipsis.</summary>
+    private static int Shown(MusicSpot spot)
+    {
+        var shown = spot.Text.Length;
+        while (shown > 0 && Measure(shown < spot.Text.Length ? spot.Text[..shown] + "…" : spot.Text, spot.Step!.Value) > spot.Width)
+        {
+            shown--;
+        }
+
+        return shown;
     }
 
     [Theory]
@@ -959,7 +1014,8 @@ public sealed class MusicLayoutTests
                 for (double h = 20; h <= 800; h += 10)
                 {
                     var bare = MusicLayout.FitBare(MusicStyle.Side, All, says, w, h, Measure).Spots;
-                    Assert.Equal(Facts(Fit(MusicStyle.Side, w, h, says), says).Order(Comparer<KeyValuePair<string, double>>.Create((a, b) => string.CompareOrdinal(a.Key, b.Key))), Facts(new MusicLay(bare, 0, 0, 0), says).Order(Comparer<KeyValuePair<string, double>>.Create((a, b) => string.CompareOrdinal(a.Key, b.Key))));
+                    string Said(MusicLay lay) => $"{w}x{h}: {string.Join(' ', Facts(lay, says).OrderBy(f => f.Key, StringComparer.Ordinal))}";
+                    Assert.Equal(Said(Fit(MusicStyle.Side, w, h, says)), Said(new MusicLay(bare, 0, 0, 0)));
                     // A button alone is centred as the one object it is.
                     Assert.True(!says.Track || bare.Count == 1 || bare.Min(s => s.X) <= 0, $"{w}x{h}: {bare.Min(s => s.X)}");
                 }

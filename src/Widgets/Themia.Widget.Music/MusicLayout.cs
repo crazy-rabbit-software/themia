@@ -297,6 +297,9 @@ public static class MusicLayout
         /// <summary>How much of a deck's room is the inset a transparent card took back: its form is judged without it.</summary>
         private double _taken = w - fw;
 
+        /// <summary>What a transparent card's names have more room than the card's own.</summary>
+        private double _wider = w - fw;
+
         /// <summary>[S-21086] A Cover card says its title on one line at every size: its band is the picture's foot, not a column.</summary>
         private bool _single;
 
@@ -868,11 +871,11 @@ public static class MusicLayout
             {
                 // The cover takes what a transparent card gains; the column is as wide as before.
                 var side = tallest + Math.Min(w - fw, h - fh);
-                _taken = 0;
+                (_taken, _wider) = (0, 0);
                 var x = side + (2 * Inset);
                 var column = w - x - Inset;
                 Spots.Add(new MusicSpot(MusicSlot.Cover, Inset, Inset, side, side));
-                var end = Words(x, Inset, column, h - (2 * Inset) - DeckHeight(column) - Follow, first, second, most, played, joins: fw >= AlbumJoins);
+                var end = Words(x, Inset, column, fh - (2 * Inset) - DeckHeight(column) - Follow, first, second, most, played, joins: fw >= AlbumJoins);
                 Deck(x, column, Named ? end + Follow : Inset);
                 return;
             }
@@ -893,9 +896,10 @@ public static class MusicLayout
                 {
                     Spots.Add(new MusicSpot(MusicSlot.Cover, Inset, Inset, side, side));
                     x += side + (side > Small ? Inset : Gap);
+                    _wider -= side - held;
                 }
 
-                content = Math.Max(Inset + side, Words(x, Inset, w - Inset - x, foot - Inset, first, second, most, played, joins: fw >= AlbumJoins));
+                content = Math.Max(Inset + side, Words(x, Inset, w - Inset - x, Under(fh) - Inset, first, second, most, played, joins: fw >= AlbumJoins));
             }
 
             Deck(Inset, room, content + Follow);
@@ -1025,6 +1029,7 @@ public static class MusicLayout
         {
             (Side, Top, Foot) = (Inset, Inset, LineFoot - Rail);
             var side = h - Inset - Gap - LineFoot;
+            _wider -= h - fh;
             var x = side + (2 * Inset);
             Spots.Add(new MusicSpot(MusicSlot.Cover, Inset, Inset, side, side));
             var full = fw >= Skips;
@@ -1284,11 +1289,42 @@ public static class MusicLayout
             Spots.Add(Text(MusicSlot.Title, Names[0], first, ColourRole.TextPrimary, x, y, room, lines));
             if (under.Count > 0)
             {
-                Spots.Add(Text(MusicSlot.Byline, Joined(under), Caption, ColourRole.TextSecondary, x, y + (lines * Tall(first)), room));
+                Spots.Add(Text(MusicSlot.Byline, Joined(under, Caption, room - _wider), Caption, ColourRole.TextSecondary, x, y + (lines * Tall(first)), room));
             }
         }
 
-        private static string Joined(IEnumerable<string> names) => string.Join(" · ", names);
+        /// <summary>
+        /// [S-21087] The names on one line, each after the first only where <see cref="Said"/> letters of it (or all of a shorter one) stand in
+        /// <paramref name="room"/>: one or two letters say nothing, so it leaves with its separator and the line ends with the name before it. A
+        /// transparent card asks with the card's own room, so it says the same.
+        /// </summary>
+        private string Joined(IEnumerable<string> names, TypeStep step, double room)
+        {
+            var line = string.Empty;
+            foreach (var name in names)
+            {
+                if (line.Length == 0)
+                {
+                    line = name;
+                    continue;
+                }
+
+                var next = $"{line} · {name}";
+                if (Fits(next, step, room))
+                {
+                    line = next;
+                    continue;
+                }
+
+                // Cut inside this name, so nothing stands after it.
+                return name.Length > Said && Fits($"{line} · {name[..Said]}…", step, room) ? next : line;
+            }
+
+            return line;
+        }
+
+        /// <summary>The fewest letters of a name behind another that still say it.</summary>
+        private const int Said = 8;
 
         /// <summary>
         /// [S-21087] The names under each other in <paramref name="tall"/>: the title, the artist, the album, the player. [S-21082] From
@@ -1318,7 +1354,7 @@ public static class MusicLayout
             y += Tall(first) * (two ? 2 : 1);
             for (var i = 1; i <= lines; i++)
             {
-                Spots.Add(Text(i == 1 ? MusicSlot.Byline : MusicSlot.Album, i == lines && joins ? Joined(Names.Skip(i)) : Names[i], second, ColourRole.TextSecondary, x, y, room));
+                Spots.Add(Text(i == 1 ? MusicSlot.Byline : MusicSlot.Album, i == lines && joins ? Joined(Names.Skip(i), second, room - _wider) : Names[i], second, ColourRole.TextSecondary, x, y, room));
                 y += Tall(second);
             }
 
