@@ -10161,7 +10161,7 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   edge over every row but the first of its list: inside the row's height, so no size changes ([S-20495]). `dividerOpacity` is a
   glass body's dividers' ([S-2123]).
 - **[S-20495]** **Row dividers reach every list of rows** (WR-136): one rule (`RowDividers`) and one drawing (`RowRule`) for the
-  kit's rows (`RowBlock`), the item base's list (`ItemList`) and the file lists' rows and details (`ItemView.Divided`): between
+  kit's rows (`RowBlock`), the item base's list (`ItemList`), the file lists' rows and details (`ItemView.Divided`) and a row a kind draws itself (`RuledRow`: the forecast's days): between
   the rows of a List of any density and of a Table, over every row but the first the card shows (none under a table's column
   titles). From inset to inset, or from the row's own text: past its lead, a table's from its title column; a kit row with an
   item for its face the same. None in a Grid or a Horizontal list, nor where List items stand side by side ([S-16633]) or
