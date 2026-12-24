@@ -51,7 +51,9 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
     public ItemDensity Density { get; set; } = ItemDensity.Dense;
 
     /// <summary>[S-22180] Compact and Dense: a program has no third thing to say. A stored Regular draws Dense.</summary>
-    IReadOnlyList<ItemDensity> IListDensity.Densities { get; } = [ItemDensity.Compact, ItemDensity.Dense];
+    IReadOnlyList<ItemDensity> IListDensity.Densities => DensitiesOffered;
+
+    private static readonly IReadOnlyList<ItemDensity> DensitiesOffered = [ItemDensity.Compact, ItemDensity.Dense];
 
     /// <summary>[S-19929] How many processes a new card stands: seven in a List, five else; its size alone decides how many are seen (WR-124).</summary>
     int IKitRows.Rows => ((IListLayout)this).ListKind == ItemStyle.List ? 7 : 5;
@@ -60,7 +62,9 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
     /// <summary>[S-22482] The name under the icon or beside it: an icon alone says nothing here.</summary>
-    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts { get; } = [DesktopIconLayout.Below, DesktopIconLayout.Beside];
+    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts => IconLayoutsOffered;
+
+    private static readonly IReadOnlyList<DesktopIconLayout> IconLayoutsOffered = [DesktopIconLayout.Below, DesktopIconLayout.Beside];
 
     /// <summary>[S-19901] Their item size (WR-116, WR-119): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;

@@ -117,6 +117,10 @@ public sealed class AdapterRowsTests
     }
 
     [Fact]
+    public void S22173_every_config_offers_the_same_list_of_kinds_and_not_a_copy_of_it()
+        => Assert.Same(((IItemListLayout)new NetworkAdaptersConfig()).Kinds, ((IItemListLayout)new NetworkAdaptersConfig()).Kinds);
+
+    [Fact]
     public void S22174_the_course_stacks_the_uploads_on_the_downloads()
     {
         var (total, up) = AdapterCourse.Of([new SeriesPoint(3, 1), new SeriesPoint(4)]);

@@ -38,7 +38,9 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
     int IKitRows.Rows => ItemLayout.DefaultRows;
 
     /// <summary>[S-22173] A List or a Table: two rates and an address do not fit an icon's cell, and an adapter has no picture.</summary>
-    IReadOnlyList<StyleOption> IItemListLayout.Kinds { get; } = ItemStyles.Of(ItemStyle.List, ItemStyle.Table);
+    IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
+
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Table);
 
     /// <summary>[S-22174] A List has the first adapter's graph under it.</summary>
     internal bool Charts => ((IListLayout)this).ListKind == ItemStyle.List;
@@ -56,7 +58,9 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
     /// <summary>[S-22482] The name under the icon or beside it: an icon alone says nothing here.</summary>
-    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts { get; } = [DesktopIconLayout.Below, DesktopIconLayout.Beside];
+    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts => IconLayoutsOffered;
+
+    private static readonly IReadOnlyList<DesktopIconLayout> IconLayoutsOffered = [DesktopIconLayout.Below, DesktopIconLayout.Beside];
 
     /// <summary>[S-19901] Their item size (WR-116, WR-119): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;

@@ -74,7 +74,9 @@ public sealed class DrivesConfig : WidgetConfig, IReadsSystem, IItemListLayout, 
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
     /// <summary>[S-22482] The name under the icon or beside it: an icon alone says nothing here.</summary>
-    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts { get; } = [DesktopIconLayout.Below, DesktopIconLayout.Beside];
+    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts => IconLayoutsOffered;
+
+    private static readonly IReadOnlyList<DesktopIconLayout> IconLayoutsOffered = [DesktopIconLayout.Below, DesktopIconLayout.Beside];
 
     /// <summary>[S-19901] Their item size (WR-116, WR-119): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
