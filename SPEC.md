@@ -18097,9 +18097,10 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-22521]** **Never an empty card**: from 20 x 20 up something legible stands. The mark (`MessageRules.Mark`: a failure's
   warning, a set-up's add, a quiet one's info; never the kind's own glyph; 16, down to 12) stands alone only where no wording does.
   Tests `MessageBaseTests.S22521_`.
-- **[S-22522]** **One ladder**: the mark, the reason from its shortest wording up to the whole sentence, the widget's name over it
-  ([S-22530]), the action, all of it on the Body step, the picture, the detail line. Each level says all the one before said, and the
-  richest that fits is drawn, so a card that contains another never says less, and never sets its words smaller: they are Body only where
+- **[S-22522]** **One ladder**: the mark, the reason in its shortest wording, the action, the widget's name over it ([S-22530]), the
+  longer wordings up to the whole sentence, all of it on the Body step, the picture, the detail line. Each level says all the one before said, and the
+  richest that fits is drawn, so a card that contains another never says less (but where its button first fits, for which the sentence
+  shortens, [S-22526]), and never sets its words smaller: they are Body only where
   everything they share the card with has room beside them. Tests `MessageBaseTests.S22522_` (every box from 20 to 800, both ways).
 - **[S-22523]** **A reason is a ladder of wordings**, longest first, each the same said shorter ("Can't reach the service", "No
   answer", "Failed"): `ItemListState.Shorter`, `KitScreen.Shorter`, `KitStated.Shorter`; without one the sentence is all of it. The
@@ -18119,7 +18120,10 @@ item base's machinery above draws them; what each base is stands in one place, t
   as fit, eight at most, broken between its words, never cut. A stack keeps the card's inset over and
   under it (12 from 54 high on). Tests `MessageBaseTests.S22525_`.
 - **[S-22526]** **The action's words are never cut**: its button, the thin row item's small one, a shorter label
-  (`ItemStateAction.Shorter`), then a square with its glyph (`Glyph`), and it stands only beside the whole sentence. Tests
+  (`ItemStateAction.Shorter`), then a square with its glyph (`Glyph`). **The action outranks every longer wording** (the coordinator's
+  ruling, 2026-12-24): from the box where the shortest wording and the button fit, beside each other or stacked, the button stands; the
+  sentence shortens first and the picture goes before the button does. Where not even that fits, a click on the card runs the action
+  (`MessageView.CardAction`), on a real desktop outside edit mode, as a click that opens ([S-2000]). Tests
   `MessageBaseTests.S22526_`.
 - **[S-22527]** **Loading is quiet**: the word at the secondary text level, no strong weight, never an ellipsis alone ([S-18672]).
 - **[S-22528]** **A title bar does not follow the state** (the coordinator's ruling, 2026-12-24): whether a card shows its bar is
@@ -18135,7 +18139,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   (`KitStatePanel.Retry`). `MessageRules.Picture`; tests `MessageBaseTests.S22529_`.
 - **[S-22530]** **A card without a title bar says what failed**: a failed load's shared sentence names nothing
   (`ItemListState.Nameless`), so the widget's title, or a single metric's name, stands over it in Caption wherever the card is high enough for
-  the two (`MessageMeasure.Name`), before it has a button; in a strip under that the sentence stands alone with its button. Under a
+  the two (`MessageMeasure.Name`) and for its button; in a strip under that the sentence stands alone with its button. Under a
   title bar, and where the sentence names its source ("Work: No network"), it is not said again; the screen reader has it always, before the
   sentence. `HeadFrame` tells its messages (`MessageView.Subject`). Tests `MessageBaseTests.S22530_`.
 - **[S-22531]** **A trouble has a ground**: on a Transparent card the message of a failure stands on a plate of the caution colour's ground

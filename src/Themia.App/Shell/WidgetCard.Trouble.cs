@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
@@ -12,29 +13,42 @@ namespace Themia.App.Shell;
 /// </summary>
 internal sealed partial class WidgetCard : IGroundsMessage
 {
-    private readonly HashSet<MessageView> _troubles = [];
+    private readonly HashSet<MessageView> _messages = [];
+    private bool _troubled;
     private Border? _plate;
 
     /// <summary>Whether the view has no ground: the card draws none and no plate stands in for it.</summary>
-    private bool Bare => _bare && _troubles.Count == 0;
+    private bool Bare => _bare && !_troubled;
 
-    void IGroundsMessage.Trouble(MessageView message, bool shown)
+    void IGroundsMessage.Stands(MessageView message, bool shown)
     {
-        var was = _troubles.Count > 0;
-        if (shown ? _troubles.Add(message) : _troubles.Remove(message))
+        _ = shown ? _messages.Add(message) : _messages.Remove(message);
+        var troubled = _messages.Any(m => m.State is { Kind: StatusKind.Problem });
+        if (troubled != _troubled)
         {
-            if (was != _troubles.Count > 0)
-            {
-                // Told from inside the view's own change: its edges are laid after it.
-                DispatcherQueue.TryEnqueue(ApplyEdges);
-            }
+            _troubled = troubled;
+
+            // Told from inside the view's own change: its edges are laid after it.
+            DispatcherQueue.TryEnqueue(ApplyEdges);
         }
+    }
+
+    /// <summary>[S-22526] A click on a card whose message has an action and no room for its button is that button's; false: there is none.</summary>
+    private bool RunMessage()
+    {
+        if (_messages.Select(m => m.CardAction).FirstOrDefault(a => a is not null) is not { } run)
+        {
+            return false;
+        }
+
+        run();
+        return true;
     }
 
     /// <summary>The plate shown or not, as the edges are laid.</summary>
     private void ApplyPlate()
     {
-        var shown = _bare && _troubles.Count > 0;
+        var shown = _bare && _troubled;
         if (_plate is null)
         {
             if (!shown || Children.IndexOf(_surface) is not (>= 0 and var under))

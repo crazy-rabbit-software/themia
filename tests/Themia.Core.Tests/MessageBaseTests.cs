@@ -56,8 +56,17 @@ public sealed class MessageBaseTests
     private static MessageMeasure Said(string[] wordings, bool action = false)
         => new([.. wordings.Select(w => new MessageWords(Text(w, FamilyType.BodySize), Text(w, FamilyType.CaptionSize)))], 0, action ? [Retry] : [], action);
 
-    /// <summary>What a message drawn so says: every wording from the drawn one down, since a longer one says the shorter.</summary>
-    private static IEnumerable<string> Facts(MessageLay lay, MessageMeasure m)
+    /// <summary>
+    /// What a message drawn so says: every wording from the drawn one down, since a longer one says the shorter. Without the button it has, its
+    /// longer wordings and its name are left out: they give way to it ([S-22526]).
+    /// </summary>
+    private static IEnumerable<string> Facts(MessageLay lay, MessageMeasure m) => All(lay, m).Where(f => !Yields(lay, m) || !(f == "the name" || Longer(f)));
+
+    private static bool Yields(MessageLay lay, MessageMeasure m) => m.Labels is { Count: > 0 } && lay.Action.Width <= 0;
+
+    private static bool Longer(string fact) => fact.StartsWith("wording", StringComparison.Ordinal);
+
+    private static IEnumerable<string> All(MessageLay lay, MessageMeasure m)
     {
         if (Drawn(lay).Any())
         {
@@ -109,6 +118,25 @@ public sealed class MessageBaseTests
         foreach (var (state, m) in Every)
         {
             BoxWalk.Contain(state, (w, h) => Facts(MessageLayout.Lay(w, h, m), m));
+        }
+    }
+
+    [Fact]
+    public void S22526_without_its_button_a_larger_card_never_says_less_either()
+    {
+        foreach (var (state, m) in Every.Where(e => e.Value.Labels is { Count: > 0 }))
+        {
+            for (var width = 20.0; width <= 800; width += 10)
+            {
+                for (var height = 20.0; height <= 800; height += 10)
+                {
+                    var lay = MessageLayout.Lay(width, height, m);
+                    foreach (var next in new[] { MessageLayout.Lay(width + 10, height, m), MessageLayout.Lay(width, height + 10, m) }.Where(n => Yields(lay, m) && Yields(n, m)))
+                    {
+                        Assert.True(!All(lay, m).Except(All(next, m)).Any(), $"{state} {width}x{height}: {lay} then {next}");
+                    }
+                }
+            }
         }
     }
 
@@ -181,9 +209,8 @@ public sealed class MessageBaseTests
                     Assert.True(lay.Form != MessageForm.Icon || lay.GlyphSize is >= ScaleFloor.Glyph and <= 16, at);
                     Assert.True(lay.Form == MessageForm.Icon || lay.Scale >= 0.999 || Math.Abs((lay.Caption ? 12 : 14) * lay.Scale - ScaleFloor.Text) < 0.001, at);
 
-                    // The picture beside the sentence alone, at its own step; the button beside it too.
+                    // The picture beside the sentence alone, at its own step; the button beside every wording.
                     Assert.True(lay.Form == MessageForm.Icon || lay.GlyphSize == 0 || (lay.Wording == 0 && !lay.Caption), at);
-                    Assert.True(lay.Action.Width <= 0 || lay.Wording == 0, at);
                     Assert.True(lay.Action.Width <= 0 || Math.Abs(lay.Action.Width - m.Action(lay.Label, lay.Small)) < 0.01, at);
                     for (var i = 0; i < boxes.Count; i++)
                     {
@@ -442,7 +469,42 @@ public sealed class MessageBaseTests
     }
 
     [Fact]
-    public void S22530_a_card_high_enough_for_two_lines_has_no_button_before_the_name()
+    public void S22526_the_button_stands_from_the_box_its_shortest_words_and_it_fit()
+    {
+        foreach (var (state, m) in Every.Where(e => e.Value.Labels is { Count: > 0 }))
+        {
+            var word = m.Wordings.Min(w => w.Caption.Width);
+            var button = m.ActionGlyph ? MessageLayout.SmallActionHeight : m.Labels!.Min(l => l.Small);
+            for (var width = 20.0; width <= 400; width += 5)
+            {
+                for (var height = 20.0; height <= 200; height += 2)
+                {
+                    var (across, down) = (width - (2 * FamilySpace.CentredInsetAt(width)), height - (2 * FamilySpace.CentredInsetAt(height)));
+                    var beside = word + FamilySpace.ColumnGap + button <= across && down >= MessageLayout.SmallActionHeight;
+                    var under = Math.Max(word, button) <= across
+                        && FamilyType.Caption.LineHeight + FamilySpace.S1 + MessageLayout.SmallActionHeight <= height - (2 * FamilySpace.InsetAt(height));
+                    var lay = MessageLayout.Lay(width, height, m);
+                    Assert.True(lay.Action.Width > 0 || !(beside || under), $"{state} {width}x{height}: {lay}");
+                }
+            }
+        }
+    }
+
+    /// <summary>Two reviews' boxes: a set-up and a failed load stood in 110x100 and 160x90 without their button.</summary>
+    [Theory]
+    [InlineData(110, 100)]
+    [InlineData(160, 90)]
+    public void S22526_a_small_card_under_its_title_bar_keeps_the_button(double width, double height)
+    {
+        var note = Said(["This note was deleted", "Deleted"], action: true) with { Labels = [new(104, 86)], ActionGlyph = false, Pictured = false };
+        foreach (var m in new[] { note, Failed })
+        {
+            Assert.True(MessageLayout.Lay(width, height - HeadLayout.NaturalBand, m) is { Label: 0, Action.Width: > 0, Scale: 1 });
+        }
+    }
+
+    [Fact]
+    public void S22530_the_name_comes_before_the_longer_wordings()
     {
         for (var width = 20.0; width <= 800; width += 10)
         {
@@ -450,7 +512,7 @@ public sealed class MessageBaseTests
             {
                 var lay = MessageLayout.Lay(width, height, Named);
                 var strip = height - (2 * FamilySpace.CentredInsetAt(height)) < 36;
-                Assert.True(lay.Action.Width <= 0 || lay.Name.Width > 0 == !strip, $"{width}x{height}: {lay}");
+                Assert.True(strip ? lay.Name.Width <= 0 : lay.Name.Width > 0 || lay.Wording is -1 or 2, $"{width}x{height}: {lay}");
                 Assert.Equal(0, MessageLayout.Lay(width, height, Failed).Name.Width);
             }
         }
