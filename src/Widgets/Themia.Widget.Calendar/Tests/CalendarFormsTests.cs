@@ -86,15 +86,4 @@ public sealed class CalendarFormsTests
         Assert.Equal((0.0, 0.0), CalendarForms.MarkAt(20, 20));
         Assert.Equal((0.0, 0.0), CalendarForms.MarkAt(40, 20));
     }
-
-    [Theory]
-    [InlineData(100, 5, 90)]
-    [InlineData(109, 5, 109)]
-    [InlineData(99.9, 5, 90)]
-    [InlineData(100, 4, 90)]
-    [InlineData(90, 3, 90)]
-    [InlineData(100, 2, 100)]
-    [InlineData(20, 5, 20)]
-    public void S20834_a_last_row_of_which_less_than_a_third_would_show_is_not_drawn(double room, int rows, double held)
-        => Assert.Equal(held, CalendarSizing.Unslivered(room, 30, rows), 6);
 }

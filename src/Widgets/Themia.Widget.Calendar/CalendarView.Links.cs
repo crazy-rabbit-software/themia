@@ -20,13 +20,10 @@ internal sealed partial class CalendarView
     private readonly WidgetLinks _links = new();
 
     /// <summary>
-    /// [S-11923] The days drawn now (cells, heads, the agenda's headings): the day pointed at anywhere on the view lights.
+    /// [S-11923] The days drawn now (cells, heads): the day pointed at anywhere on the view lights.
     /// [S-11965] An event is never its day: its chip or row lights for the event alone.
     /// </summary>
     private readonly LinkLights<DateLink> _days;
-
-    /// <summary>[S-11923] The days lit on the agenda's headings, which the kit's list draws again on its own.</summary>
-    private readonly List<FrameworkElement> _rowDays = [];
 
     /// <summary>[S-3620] The selected day, this widget's or another's on the view; also the keys' cursor day ([S-3624]).</summary>
     private DateOnly? _selected;
@@ -34,7 +31,7 @@ internal sealed partial class CalendarView
     /// <summary>[S-3623] The event another widget's pointer is on.</summary>
     private EventLink? _linkedHover;
 
-    /// <summary>[S-3622] A day the agenda turns its page to on its next draw, once it knows its pages.</summary>
+    /// <summary>[S-3622] A day the agenda's list goes to once it is laid.</summary>
     private DateOnly? _agendaJump;
 
     /// <summary>Whether the selected day is in the period on screen.</summary>
@@ -102,7 +99,7 @@ internal sealed partial class CalendarView
 
     /// <summary>
     /// [S-3621] Bring the selected day into view: the month, week, day and year anchor on it (paging
-    /// only when it is in another period), the agenda turns to its page ([S-3622]).
+    /// only when it is in another period), the agenda's list goes to it ([S-3622]).
     /// </summary>
     private void Follow(DateOnly day)
     {
@@ -167,31 +164,16 @@ internal sealed partial class CalendarView
         element.PointerCaptureLost += (_, _) => Left();
     }
 
-    /// <summary>
-    /// [S-11923] An agenda heading for its day; forgotten when the kit's list draws its rows again. A click on it does nothing,
-    /// so it never lights under its own pointer (WR-92): it only publishes its day, and lights while that day is pointed at
-    /// in another widget.
-    /// </summary>
-    private void LinkRowDay(FrameworkElement element, DateOnly day)
-    {
-        _rowDays.Add(element);
-        _days.Row(element, new DateLink(day), publishes: false);
-        PublishDay(element, day);
-    }
-
-    /// <summary>The kit's list draws its rows again: the old rows' days are forgotten.</summary>
-    private void ForgetRowDays()
-    {
-        foreach (var element in _rowDays)
-        {
-            _days.Remove(element);
-        }
-
-        _rowDays.Clear();
-    }
-
     /// <summary>[S-3623] An event drawn: it lights the same event in the other calendars while pointed at, and dims when another is.</summary>
     private void LinkEvent(FrameworkElement element, CalendarEvent item)
+    {
+        DrawnEvent(element, item);
+        element.PointerEntered += (_, _) => PointAt(item);
+        element.PointerExited += (_, _) => PointAt(null);
+    }
+
+    /// <summary>An event's element stands: whole, or dimmed beside the one pointed at elsewhere.</summary>
+    private void DrawnEvent(FrameworkElement element, CalendarEvent item)
     {
         _eventElements.Add((element, item));
 
@@ -205,17 +187,17 @@ internal sealed partial class CalendarView
         {
             element.Opacity = EventStrength(_linkedHover, item);
         }
+    }
 
-        var key = CalendarShare.Key(item);
-        element.PointerEntered += (_, _) =>
+    /// <summary>The pointer is on <paramref name="item"/>'s element here (null: it left; [S-3304] only this widget's own hover goes with it).</summary>
+    private void PointAt(CalendarEvent? item)
+    {
+        _links.Set(LinkTopics.HoveredEvent, item is null ? null : CalendarShare.Key(item));
+        if (item is not null)
         {
-            // The pointer here replaces whatever another widget lit: nothing here stays dimmed by it.
-            _links.Set(LinkTopics.HoveredEvent, key);
+            // It replaces whatever another widget lit: nothing here stays dimmed by it.
             OnHoveredElsewhere(null);
-        };
-
-        // [S-3304] Only this widget's own hover is taken away by its pointer leaving.
-        element.PointerExited += (_, _) => _links.Set(LinkTopics.HoveredEvent, null);
+        }
     }
 
     private void OnHoveredElsewhere(EventLink? value)

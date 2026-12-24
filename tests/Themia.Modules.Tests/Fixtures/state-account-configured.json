@@ -146,7 +146,7 @@
             "kind": "calendarAgenda",
             "agendaCount": 40,
             "agendaDays": 7,
-            "lines": 1,
+            "density": "Dense",
             "accountIds": [
               "google:1234"
             ],

@@ -3,6 +3,7 @@ using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Calendar;
@@ -15,21 +16,18 @@ namespace Themia.Widget.Calendar;
 /// </summary>
 public static class CalendarSizing
 {
-    /// <summary>[S-20045] The agenda: the rows a new card stands.</summary>
-    public const int NaturalAgendaRows = 6;
+    /// <summary>[S-20045] The agenda: the items a new card stands.</summary>
+    public const int NaturalAgendaRows = 5;
 
     /// <summary>[S-11540] A new agenda's width.</summary>
     public const double AgendaWidth = 300;
 
-    /// <summary>[S-11540] The agenda's rows as drawn, in their lines.</summary>
-    public static KitRowsChoice AgendaShown(CalendarAgendaConfig config)
+    /// <summary>[S-21898] A new agenda: its title bar over five items of its size, 300 by 230 for a new one.</summary>
+    public static WidgetSizing AgendaSizing(CalendarAgendaConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return new KitRowsChoice(NaturalAgendaRows, KitSizing.ClampLines(config.Lines));
+        return WidgetSizing.Of(AgendaWidth, NaturalAgendaRows * ItemSize.Optimal(ItemLayout.RowNatural(config.Drawn()), ItemGrid.Default()));
     }
-
-    /// <summary>[S-11540] A new agenda: 300 by 240 with its title bar.</summary>
-    public static WidgetSizing AgendaSizing() => Card(AgendaWidth, 240);
 
     /// <summary>[S-17797] A line <paramref name="dips"/> thick on its nearest whole device pixel at <paramref name="scale"/>, never under one.</summary>
     public static double WholeLine(double dips, double scale)
@@ -58,21 +56,6 @@ public static class CalendarSizing
 
     // ---- lists and weeks ---------------------------------------------------------------------------
 
-    /// <summary>
-    /// [S-20834] The room of a list whose <paramref name="lines"/> lines, <paramref name="pitch"/> each, run past it, without the
-    /// sliver of a last line (<see cref="ItemSize.IsSliver"/>): that little stays free at the foot.
-    /// </summary>
-    public static double Unslivered(double room, double pitch, int lines)
-    {
-        if (!(pitch > 0) || !double.IsFinite(room) || (lines * pitch) <= room + LayoutMath.Tolerance)
-        {
-            return room;
-        }
-
-        var over = room % pitch;
-        return ItemSize.IsSliver(over, pitch) && room > pitch ? room - over : room;
-    }
-
     /// <summary>[S-17685] The week's days: always its seven ([S-3637]: from its first day or from today).</summary>
     public const int WeekDays = CalendarPeriod.WeekDefaultDays;
 
@@ -96,7 +79,7 @@ public static class CalendarSizing
     /// <summary>The kind's own sizing, its head aside.</summary>
     public static WidgetSizing BodySizing(CalendarKindConfig config) => config switch
     {
-        CalendarAgendaConfig => AgendaSizing(),
+        CalendarAgendaConfig agenda => AgendaSizing(agenda),
         CalendarYearConfig year => year.DrawsNumbers ? Card(NumbersYear.Width, NumbersYear.Height) : Card(330, 330),
         CalendarDayConfig => DaySizing(),
         CalendarWeekConfig week => WeekSizing(week),

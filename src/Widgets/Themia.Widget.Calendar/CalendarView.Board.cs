@@ -95,7 +95,7 @@ internal sealed partial class CalendarView
         {
             CalendarDayConfig => DayBoard.Of(facts, _anchor, laid, tall, Head.Visibility == Visibility.Visible ? double.PositiveInfinity : CalendarForms.Reach(_config, WidestTitle, _problems.Count > 0, _card.Width)),
             CalendarWeekConfig week => WeekBoard.Of(facts, Range().First, week.Style == WeekStyle.Hours, laid, tall, figured: _figure.Inlines.Count > 0),
-            _ => AgendaBoard.Of(facts, AgendaLines(facts), laid, tall),
+            _ => AgendaBoard.Of(facts, ComingLines(facts), laid, tall),
         };
         var panel = new BoardPanel(side, over);
         var blocks = new HashSet<object>(parts.OfType<BoardFill>().Select(f => f.Opens).OfType<object>(), ReferenceEqualityComparer.Instance);
@@ -126,7 +126,7 @@ internal sealed partial class CalendarView
     }
 
     /// <summary>The agenda's lines as its settings have them.</summary>
-    private IReadOnlyList<EventLine> AgendaLines(BoardFacts facts)
+    private IReadOnlyList<EventLine> ComingLines(BoardFacts facts)
     {
         var agenda = _config as CalendarAgendaConfig ?? new CalendarAgendaConfig();
         return EventRows.Lines(facts.Events, facts.Birthdays, facts.Today, facts.Today.AddDays(agenda.EffectiveAgendaDays - 1), facts.Scope, new EventListing(), agenda.EffectiveAgendaCount);

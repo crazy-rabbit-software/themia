@@ -67,7 +67,7 @@ internal sealed partial class CalendarView
     /// <summary>[S-20820] The card of the month, the year or the strip in <paramref name="width"/> by <paramref name="height"/>, its bar beside that.</summary>
     private void DrawCard(double width, double height)
     {
-        HideAgenda();
+        HideList();
         var whole = _card.Height + FamilySpace.ContentTop;
         var headed = _shape.Form == CalendarForm.Headed;
         var band = headed ? Math.Max(0, whole - height) : 0;

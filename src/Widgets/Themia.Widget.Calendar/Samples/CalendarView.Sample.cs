@@ -15,7 +15,6 @@ internal sealed partial class CalendarView : IWidgetSample
     /// <summary>The sample schedule at the sample moment (<paramref name="empty"/>: no event at all; <paramref name="stale"/>: the Work calendar's last sync failed; <paramref name="running"/>: two events under way).</summary>
     internal async Task HoldSampleAsync(bool empty, bool stale, bool running = false)
     {
-        _agendaPage = 0;
         var now = SampleDay.Now;
         _clock = () => now;
         UseData(new SampleCalendarData(empty: empty, stale: stale, running: running));

@@ -3,6 +3,7 @@ using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -24,23 +25,23 @@ public sealed class CalendarSizingTests
     private static WidgetSizing Of(CalendarKindConfig config) => KindOf(config).Sizing(config);
 
     [Fact]
-    public void S21895_the_agenda_is_300_by_240_new()
-        => Assert.Equal(new SizeDip(300, 240), Of(new CalendarAgendaConfig()).Natural);
+    public void S21895_the_agenda_is_300_by_230_new()
+        => Assert.Equal(new SizeDip(300, 230), Of(new CalendarAgendaConfig()).Natural);
 
-    [Fact]
-    public void S11540_the_agenda_plans_one_column_of_its_lines_at_every_width()
-    {
-        var choices = new KitChoices(KitShow.None) { Rows = CalendarSizing.AgendaShown(new CalendarAgendaConfig { Lines = 2 }) };
-        var plan = KitPlanner.Plan(new WidgetArea(900, 300), AgendaSpec.Spec, choices);
-        Assert.Equal((1, 2), (plan.Columns, plan.Lines));
-    }
+    [Theory]
+    [InlineData(ItemDensity.Compact, 180)]
+    [InlineData(ItemDensity.Dense, 230)]
+    [InlineData(ItemDensity.Regular, 330)]
+    public void S21898_a_new_agenda_stands_five_items_of_its_size_under_its_title_bar(ItemDensity density, double height)
+        => Assert.Equal(new SizeDip(300, height), Of(new CalendarAgendaConfig { Density = density }).Natural);
 
     [Fact]
     public void S11540_settings_out_of_range_are_repaired_and_a_copy_keeps_them()
     {
-        var agenda = new CalendarAgendaConfig { Lines = 3 };
+        var agenda = new CalendarAgendaConfig { Density = (ItemDensity)9 };
         Assert.NotEmpty(agenda.Repair());
-        Assert.Equal(2, agenda.Lines);
+        Assert.Equal(ItemDensity.Dense, agenda.Density);
+        Assert.Equal(ItemDensity.Regular, ((CalendarAgendaConfig)new CalendarAgendaConfig { Density = ItemDensity.Regular }.Clone()).Density);
 
         var copy = (CalendarStripConfig)new CalendarStripConfig { WeekFrom = WeekFirstDay.Today }.Clone();
         Assert.Equal(WeekFirstDay.Today, copy.WeekFrom);
