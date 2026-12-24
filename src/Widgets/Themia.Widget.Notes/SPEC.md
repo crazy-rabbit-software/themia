@@ -53,6 +53,10 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   only where the name, it and the buttons all stand whole; where the longer words do not, "3 left" alone may, asked of every wording an age can take, so that none comes or goes as the hours pass. Never while searching or without a note. The bar says how long ago in words
   (`LocaleFormat.Relative`, one unit; yesterday and the days before it by the calendar), the picker beside each note, at the line's end ([S-21724]), as
   every list says an age (`KitText.Compact`: "18m", "3h", "2d", then the day). Tests `NotePhraseTests`.
+- **[S-21725]** **The text control is made when the note is first written in** (`MarkdownEditor.Make`, from `NotesView.OpenText` alone), with nothing
+  waiting to be laid out. A `RichEditBox` runs the window's waiting layout inside its own constructor: made with each view, it laid out the
+  card placed before it while the next was being built, and two notes placed together at 125 % failed (E_FAIL). Until then the
+  editor holds the text itself: loaded, read, ticked and undone the same. Tests `NoteEditorTests.S21725_`.
 - **[S-21724]** A menu line can say a few words at its end, where another has its key (`ItemMenuEntry.Detail`, shared).
 - **[S-128]** The note is handed to the note pool on a 400 ms debounce and flushed on blur, on
   switching note and on detach; the debounce is a write-rate limit, not a correctness path. A change

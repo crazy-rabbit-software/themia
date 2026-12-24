@@ -60,7 +60,7 @@ internal sealed partial class NotesView : IWidgetPreviewState
         }
 
         // The card is laid out before anything opens against it.
-        for (var i = 0; i < 20 && (_editor.Box.XamlRoot is null || _editor.Box.ActualWidth <= 0); i++)
+        for (var i = 0; i < 20 && (XamlRoot is null || ActualWidth <= 0); i++)
         {
             await Task.Delay(50).ConfigureAwait(true);
         }
@@ -149,7 +149,15 @@ internal sealed partial class NotesView : IWidgetPreviewState
     }
 
     /// <summary>A render's cards take the keys from each other: this one's text stands all the same.</summary>
-    private void KeepWriting() => _editor.Box.LostFocus -= OnEditorLostFocus;
+    private void KeepWriting()
+    {
+        if (!_editor.Made)
+        {
+            BuildEditor();
+        }
+
+        _editor.Box.LostFocus -= OnEditorLostFocus;
+    }
 
     /// <summary>Select <paramref name="words"/> of the sample as the pointer would and say where it let go (the selection's end).</summary>
     private Windows.Foundation.Point SelectForPicture(string words)

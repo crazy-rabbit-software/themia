@@ -44,7 +44,8 @@ namespace Themia.App.Widgets;
 /// rules of <see cref="NoteMenus.Text"/>.
 /// </para>
 /// <para>
-/// A composition, not a subclass: the view places <see cref="Box"/>, and this class owns its behaviour.
+/// A composition, not a subclass: the view places <see cref="Box"/>, and this class owns its behaviour. The control is made when the note is
+/// first written in (<see cref="Make"/>): until then the text stands here alone, read, ticked and loaded without it.
 /// </para>
 /// </summary>
 internal sealed class MarkdownEditor
@@ -59,9 +60,6 @@ internal sealed class MarkdownEditor
 
     private readonly Dictionary<FormatKey, ITextCharacterFormat> _formats = [];
 
-    /// <summary>[S-14772] The text's menu (a right-click, Shift+F10, the Menu key): filled from the rules each time it opens.</summary>
-    private readonly CommandBarFlyout _menu = new() { AlwaysExpanded = true };
-
     /// <summary>[S-14772] The selection's bar while it is open, so typing or a click in the text closes it.</summary>
     private FlyoutBase? _bar;
 
@@ -74,7 +72,7 @@ internal sealed class MarkdownEditor
     /// Whether the control reports the story's final paragraph mark as text. Probed once rather than
     /// assumed, because a wrong guess either loses a trailing newline or invents one on every read.
     /// </summary>
-    private readonly bool _finalMark;
+    private bool _finalMark;
 
     private string? _baseFont;
     private double _fontSize = FamilyType.Body.FontSize;
@@ -90,7 +88,21 @@ internal sealed class MarkdownEditor
     {
         _pressed = OnPointerPressed;
         _released = OnPointerReleased;
-        Box = new RichEditBox
+    }
+
+    /// <summary>
+    /// Make the text control. Its constructor runs whatever layout the window has waiting, inside itself: made with a card's view, it laid out the
+    /// cards placed before it in the middle of building the next one, which failed at some scales (E_FAIL). So the caller has nothing
+    /// waiting (<c>UpdateLayout</c>), and no view makes it before its note is written in.
+    /// </summary>
+    public RichEditBox Make()
+    {
+        if (_box is { } made)
+        {
+            return made;
+        }
+
+        var box = new RichEditBox
         {
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
@@ -103,29 +115,42 @@ internal sealed class MarkdownEditor
         };
 
         // [S-1360] One undo stack, and it is ours.
-        Box.Document.UndoLimit = 0;
+        box.Document.UndoLimit = 0;
 
-        Box.Document.SetText(TextSetOptions.None, "a");
-        Box.Document.GetText(TextGetOptions.None, out var probe);
+        box.Document.SetText(TextSetOptions.None, "a");
+        box.Document.GetText(TextGetOptions.None, out var probe);
         _finalMark = probe.Length > 1;
-        Box.Document.SetText(TextSetOptions.None, string.Empty);
+        box.Document.SetText(TextSetOptions.None, string.Empty);
 
-        BuildMenu();
+        _box = box;
+        BuildMenu(box);
+        box.FontSize = _fontSize;
+        box.IsReadOnly = _readOnly;
+        ScrollViewer.SetHorizontalScrollBarVisibility(box, ScrollBarVisibility.Disabled);
+        WithWritable(() => Replace(_text));
+        box.Document.Selection.SetRange(0, 0);
+        Restyle();
 
-        Box.TextChanged += OnTextChanged;
-        Box.SelectionChanged += OnSelectionChanged;
-        Box.Paste += OnPaste;
-        Box.PreviewKeyDown += OnPreviewKeyDown;
-        Box.TextCompositionStarted += OnCompositionStarted;
-        Box.TextCompositionEnded += OnCompositionEnded;
-        Box.ActualThemeChanged += OnThemeChanged;
-        Box.LostFocus += OnLostFocus;
-        Box.AddHandler(UIElement.PointerPressedEvent, _pressed, handledEventsToo: true);
-        Box.AddHandler(UIElement.PointerReleasedEvent, _released, handledEventsToo: true);
+        box.TextChanged += OnTextChanged;
+        box.SelectionChanged += OnSelectionChanged;
+        box.Paste += OnPaste;
+        box.PreviewKeyDown += OnPreviewKeyDown;
+        box.TextCompositionStarted += OnCompositionStarted;
+        box.TextCompositionEnded += OnCompositionEnded;
+        box.ActualThemeChanged += OnThemeChanged;
+        box.LostFocus += OnLostFocus;
+        box.AddHandler(UIElement.PointerPressedEvent, _pressed, handledEventsToo: true);
+        box.AddHandler(UIElement.PointerReleasedEvent, _released, handledEventsToo: true);
+        return box;
     }
 
-    /// <summary>The text control. The view places it and gives it its chrome.</summary>
-    public RichEditBox Box { get; }
+    private RichEditBox? _box;
+
+    /// <summary>Whether the note was written in: the text control is there.</summary>
+    public bool Made => _box is not null;
+
+    /// <summary>The text control, once it is made (<see cref="Make"/>). The view places it and gives it its chrome.</summary>
+    public RichEditBox Box => _box ?? throw new InvalidOperationException("the text control is made when the note is written in");
 
     /// <summary>
     /// The text is on show: lay it out and draw every line once more. The control puts its own face on the whole text the first time
@@ -186,17 +211,11 @@ internal sealed class MarkdownEditor
             }
 
             _fontSize = value;
-            Box.FontSize = value;
-            Restyle();
-        }
-    }
-
-    public bool Wrap
-    {
-        set
-        {
-            Box.TextWrapping = value ? TextWrapping.Wrap : TextWrapping.NoWrap;
-            ScrollViewer.SetHorizontalScrollBarVisibility(Box, value ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto);
+            if (_box is not null)
+            {
+                _box.FontSize = value;
+                Restyle();
+            }
         }
     }
 
@@ -207,7 +226,11 @@ internal sealed class MarkdownEditor
         set
         {
             _readOnly = value;
-            Box.IsReadOnly = value;
+            if (_box is not null)
+            {
+                _box.IsReadOnly = value;
+            }
+
             if (value)
             {
                 CloseBar();
@@ -233,7 +256,7 @@ internal sealed class MarkdownEditor
         _history.Reset(clean);
 
         WithWritable(() => Replace(clean));
-        Box.Document.Selection.SetRange(Math.Min(start, clean.Length), Math.Min(end, clean.Length));
+        Select(Math.Min(start, clean.Length), Math.Min(end, clean.Length));
         Commit(record: false, raise: false);
     }
 
@@ -249,7 +272,7 @@ internal sealed class MarkdownEditor
         _history.Reset(clean);
 
         WithWritable(() => Replace(clean));
-        Box.Document.Selection.SetRange(0, 0);
+        Select(0, 0);
         Commit(record: false, raise: false);
     }
 
@@ -367,16 +390,21 @@ internal sealed class MarkdownEditor
         }
 
         _detached = true;
-        Box.TextChanged -= OnTextChanged;
-        Box.SelectionChanged -= OnSelectionChanged;
-        Box.Paste -= OnPaste;
-        Box.PreviewKeyDown -= OnPreviewKeyDown;
-        Box.TextCompositionStarted -= OnCompositionStarted;
-        Box.TextCompositionEnded -= OnCompositionEnded;
-        Box.ActualThemeChanged -= OnThemeChanged;
-        Box.LostFocus -= OnLostFocus;
-        Box.RemoveHandler(UIElement.PointerPressedEvent, _pressed);
-        Box.RemoveHandler(UIElement.PointerReleasedEvent, _released);
+        if (_box is not { } box)
+        {
+            return;
+        }
+
+        box.TextChanged -= OnTextChanged;
+        box.SelectionChanged -= OnSelectionChanged;
+        box.Paste -= OnPaste;
+        box.PreviewKeyDown -= OnPreviewKeyDown;
+        box.TextCompositionStarted -= OnCompositionStarted;
+        box.TextCompositionEnded -= OnCompositionEnded;
+        box.ActualThemeChanged -= OnThemeChanged;
+        box.LostFocus -= OnLostFocus;
+        box.RemoveHandler(UIElement.PointerPressedEvent, _pressed);
+        box.RemoveHandler(UIElement.PointerReleasedEvent, _released);
         CloseBar();
     }
 
@@ -387,13 +415,28 @@ internal sealed class MarkdownEditor
     /// <summary>The control's text in the note's terms: <c>\n</c> for its paragraph marks, no final mark.</summary>
     private string ReadControl()
     {
+        if (_box is null)
+        {
+            return _held;
+        }
+
         Box.Document.GetText(TextGetOptions.None, out var raw);
         raw = raw.Replace('\r', '\n');
         return _finalMark && raw.EndsWith('\n') ? raw[..^1] : raw;
     }
 
+    /// <summary>The text while no control holds it.</summary>
+    private string _held = string.Empty;
+
+    private void Select(int start, int end) => _box?.Document.Selection.SetRange(start, end);
+
     private (int Start, int End) Selection()
     {
+        if (_box is null)
+        {
+            return (0, 0);
+        }
+
         var selection = Box.Document.Selection;
         var start = Math.Clamp(selection.StartPosition, 0, _text.Length);
         var end = Math.Clamp(selection.EndPosition, 0, _text.Length);
@@ -403,6 +446,12 @@ internal sealed class MarkdownEditor
     /// <summary>Swap only what changed, so the scroll position and every untouched line's formatting stay.</summary>
     private void Replace(string next)
     {
+        if (_box is null)
+        {
+            _held = next;
+            return;
+        }
+
         var change = NoteText.Diff(ReadControl(), next);
         if (change.IsEmpty)
         {
@@ -415,6 +464,12 @@ internal sealed class MarkdownEditor
 
     private void WithWritable(Action action)
     {
+        if (_box is null)
+        {
+            action();
+            return;
+        }
+
         var locked = Box.IsReadOnly;
         Box.IsReadOnly = false;
 
@@ -432,8 +487,8 @@ internal sealed class MarkdownEditor
     private void Apply(NoteEdit edit)
     {
         Replace(edit.Text);
-        Box.Document.Selection.SetRange(edit.Start, edit.End);
-        Box.Document.Selection.ScrollIntoView(PointOptions.None);
+        Select(edit.Start, edit.End);
+        _box?.Document.Selection.ScrollIntoView(PointOptions.None);
         Commit(record: true, raise: true);
     }
 
@@ -510,7 +565,11 @@ internal sealed class MarkdownEditor
 
     private void Draw(IEnumerable<int> lines)
     {
-        var document = Box.Document;
+        if (_box?.Document is not { } document)
+        {
+            return;
+        }
+
         document.BatchDisplayUpdates();
 
         try
@@ -952,26 +1011,34 @@ internal sealed class MarkdownEditor
     }
 
     /// <summary>[S-1110] Re-read the texts this editor set once (the placeholder) after the language changed; the menus are built on every open.</summary>
-    public void RefreshTexts() => Box.PlaceholderText = NotesStr.Notes_Placeholder.Text();
+    public void RefreshTexts()
+    {
+        if (_box is not null)
+        {
+            _box.PlaceholderText = NotesStr.Notes_Placeholder.Text();
+        }
+    }
 
     /// <summary>
     /// [S-14772] The text's own menu, in place of the control's: that one carries Bold, Italic and Underline, which would put
     /// formatting into the note that its markdown does not hold. Opened by a right-click, Shift+F10 or the Menu key.
     /// </summary>
-    private void BuildMenu()
+    private void BuildMenu(RichEditBox box)
     {
-        _menu.Closed += (_, _) =>
+        // One with an icon row, whatever the note holds: Cut, Copy and Paste always stand in it (NoteMenus.Text).
+        var menu = (CommandBarFlyout)ItemMenu.Build(Entries(NoteMenuOpening.Context))!;
+        menu.Closed += (_, _) =>
         {
             _menuOpen = false;
             MenuLeft?.Invoke();
         };
-        _menu.Opening += (_, _) =>
+        menu.Opening += (_, _) =>
         {
             _menuOpen = true;
             CloseBar();
-            ItemMenu.Fill(_menu, Entries(NoteMenuOpening.Context));
+            ItemMenu.Fill(menu, Entries(NoteMenuOpening.Context));
         };
 
-        Box.ContextFlyout = _menu;
+        box.ContextFlyout = menu;
     }
 }
