@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "Žlutá",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Kalendář se nepodařilo načíst. Viz themia.log.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "Automaticky",
   "widgetsA.calendar.settings.colorOf": "Barva: {name}",
   "widgetsA.calendar.settings.colors": "Barvy kalendářů",

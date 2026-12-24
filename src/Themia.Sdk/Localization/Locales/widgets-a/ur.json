@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "پیلا",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "کیلنڈر پڑھا نہیں جا سکا۔ themia.log دیکھیں۔",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "خودکار",
   "widgetsA.calendar.settings.colorOf": "{name} کا رنگ",
   "widgetsA.calendar.settings.colors": "کیلنڈر کے رنگ",

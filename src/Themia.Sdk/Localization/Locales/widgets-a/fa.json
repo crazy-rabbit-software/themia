@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "زرد",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "تقویم خوانده نشد. themia.log را ببینید.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "خودکار",
   "widgetsA.calendar.settings.colorOf": "رنگ {name}",
   "widgetsA.calendar.settings.colors": "رنگ‌های تقویم",

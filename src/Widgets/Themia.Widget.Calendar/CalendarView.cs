@@ -433,7 +433,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>Whether the today button would do anything: today is off screen, or the agenda is scrolled.</summary>
     private bool AwayFromToday => Layout == CalendarStyle.Agenda ? _list.CanGoBack : !InView(Today);
 
-    /// <summary>[S-569] / [S-2709] One unit back or forward: the layout's period, or a day of the agenda or of what a search found ([S-20232]).</summary>
+    /// <summary>[S-569] / [S-21898] One unit back or forward: the layout's period, or a day of the agenda or of what a search found ([S-20232]).</summary>
     private void Navigate(int direction)
     {
         if (Finding || Layout == CalendarStyle.Agenda)
@@ -899,34 +899,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     };
 
     private static string Title(CalendarEvent item) => string.IsNullOrWhiteSpace(item.Subject) ? Str.Calendar_NoTitle.Text() : item.Subject;
-
-    /// <summary>
-    /// [S-2717] Whether a one-line text runs past <paramref name="width"/>: a title that would take a
-    /// second line if it had one. Measured as drawn (its step, weight and language).
-    /// </summary>
-    private static bool Overflows(TextBlock text, double width)
-    {
-        if (!(width > 0) || string.IsNullOrEmpty(text.Text))
-        {
-            return false;
-        }
-
-        var trimming = text.TextTrimming;
-        text.Language = UiLanguage.Tag(Strings.Current);
-        text.TextTrimming = TextTrimming.None;
-        text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        var wide = text.DesiredSize.Width > width + LayoutMath.Tolerance;
-        text.TextTrimming = trimming;
-        return wide;
-    }
-
-    /// <summary>[S-2717] A title given its second line: it wraps by word and ends in an ellipsis after it.</summary>
-    private static void WrapTitle(TextBlock text)
-    {
-        text.TextWrapping = TextWrapping.WrapWholeWords;
-        text.MaxLines = Themia.Sdk.Kit.KitPages.MaxTitleLines;
-        text.TextTrimming = TextTrimming.CharacterEllipsis;
-    }
 
     private static string Clock(DateTimeOffset moment) => Formatting.Clock24(moment);
 }

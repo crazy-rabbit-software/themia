@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "Κίτρινο",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Δεν ήταν δυνατή η ανάγνωση του ημερολογίου. Δες το themia.log.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "Αυτόματο",
   "widgetsA.calendar.settings.colorOf": "Χρώμα {name}",
   "widgetsA.calendar.settings.colors": "Χρώματα ημερολογίων",

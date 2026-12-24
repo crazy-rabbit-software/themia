@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "Geel",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Kan de agenda niet lezen. Zie themia.log.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "Automatisch",
   "widgetsA.calendar.settings.colorOf": "Kleur van {name}",
   "widgetsA.calendar.settings.colors": "Agendakleuren",

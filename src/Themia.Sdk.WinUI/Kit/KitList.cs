@@ -20,7 +20,7 @@ namespace Themia.Sdk.WinUI.Kit;
 /// family's Row block ([S-6711]); the list lays the rows for the plan (<see cref="KitPlanner.Plan"/>) at their one fixed
 /// size ([S-14810]), full-bleed with their own inset ([S-190]), no separators, in columns read left to right, a group's
 /// heading over its first row, as many as the card reaches under a scroll with the shared fade ([S-639], [S-1281]), their
-/// text reaching the view's top and the foot's inset ([S-12807]); or in pages ([S-7035]); or in the check layout
+/// text reaching the view's top and the foot's inset ([S-12807]); or in the check layout
 /// ([S-7037]).
 /// <para>
 /// One focus model, <see cref="RowFocus"/>: a click focuses a row, a double-click or Enter runs its primary action
@@ -106,7 +106,6 @@ public sealed partial class KitList : Grid, IStatusRoom
         _columnHeader.Visibility = Visibility.Collapsed;
         SetRow(_columnHeader, 0);
         SetRow(_scroll, 1);
-        SetRow(_page, 1);
         Children.Add(_columnHeader);
 
         if (Checked)
@@ -119,9 +118,14 @@ public sealed partial class KitList : Grid, IStatusRoom
             return;
         }
 
-        // [S-7035] A paged list draws its page in the slot; it never scrolls.
-        Children.Add(Paged ? _page : _scroll);
+        Children.Add(_scroll);
     }
+
+    /// <summary>A widget's own touch on a drawn row, in every look (a device's links).</summary>
+    public Action<KitItem, FrameworkElement>? Decorate { get; init; }
+
+    /// <summary>Called before the rows are drawn again, so a widget forgets what it touched on the old ones.</summary>
+    public Action? Redrawing { get; init; }
 
     /// <summary>The items shown, in order.</summary>
     public IReadOnlyList<KitItem> Items => _items;
@@ -139,7 +143,7 @@ public sealed partial class KitList : Grid, IStatusRoom
     public void Attach()
     {
         _detached = false;
-        if (!Paged && !Checked)
+        if (!Checked)
         {
             _fade ??= new ScrollFade(_scroll, _rows);
         }
@@ -179,7 +183,7 @@ public sealed partial class KitList : Grid, IStatusRoom
 
         // [S-12815] The rows stand on the card's top edge unless the table's column titles or a line of the widget's own
         // stand over them.
-        FrameworkElement part = Checked ? _checkHost! : Paged ? _page : _scroll;
+        FrameworkElement part = Checked ? _checkHost! : _scroll;
         if (plan.ColumnHeader || UnderLine)
         {
             part.Margin = default;
@@ -196,7 +200,7 @@ public sealed partial class KitList : Grid, IStatusRoom
             _cursorId = _cursorIndex >= 0 ? items[_cursorIndex].Id : null;
         }
 
-        if (Checked || Paged || !Rewrite(was, now))
+        if (Checked || !Rewrite(was, now))
         {
             BuildRows(now);
         }
@@ -266,10 +270,6 @@ public sealed partial class KitList : Grid, IStatusRoom
         {
             BuildChecks(draw);
         }
-        else if (Paged)
-        {
-            BuildPage(draw);
-        }
         else
         {
             BuildScroll(draw);
@@ -336,7 +336,6 @@ public sealed partial class KitList : Grid, IStatusRoom
                 var group = item.Group!.Value;
                 var heading = _look.Heading(group, draw);
                 heading.Height = _heights.Height(places[at].Line);
-                DecorateHeading?.Invoke(group, heading);
                 AddLine(heading, places[at++].Line, 0, columns);
             }
 
@@ -460,11 +459,6 @@ public sealed partial class KitList : Grid, IStatusRoom
             }
 
             return panel.ChildAt(panel.TopEnd()) as FrameworkElement;
-        }
-
-        if (Paged)
-        {
-            return _page.Children.Count > 0 && _page.Children[^1] is Panel { Children.Count: > 0 } column ? column.Children[0] as FrameworkElement : null;
         }
 
         // A heading over the first row stands in the corner.
@@ -664,7 +658,6 @@ public sealed partial class KitList : Grid, IStatusRoom
         _roomed = null;
         _checksByRow.Clear();
         _checks?.Children.Clear();
-        _page.Children.Clear();
         _rows.Children.Clear();
         _rows.ColumnDefinitions.Clear();
         _rows.RowDefinitions.Clear();
@@ -834,15 +827,6 @@ public sealed partial class KitList : Grid, IStatusRoom
             decision = decision with { Index = Math.Clamp(had + (key == WidgetKey.Down ? _plan.Columns : -_plan.Columns), 0, _items.Count - 1) };
         }
 
-        // [S-7035] [S-7020] With nothing focused a paged list's movement key lands on the page on
-        // screen: its first row, End its last.
-        if (Paged && had < 0 && decision.Command == KitKeyCommand.Focus)
-        {
-            var start = _pageStarts[Math.Clamp(_pageIndex, 0, _pageStarts.Count - 1)];
-            var end = _pageIndex + 1 < _pageStarts.Count ? _pageStarts[_pageIndex + 1] - 1 : _items.Count - 1;
-            decision = decision with { Index = key == WidgetKey.End ? end : start };
-        }
-
         switch (decision.Command)
         {
             case KitKeyCommand.Focus:
@@ -935,8 +919,6 @@ public sealed partial class KitList : Grid, IStatusRoom
         _cursorIndex = index;
         _cursorId = _items[index].Id;
 
-        // [S-7035] The cursor takes the page with it (a turned page is drawn with the cursor on it).
-        TurnTo(index);
         Mark(index, true);
         CursorMoved?.Invoke(_items[index]);
     }
