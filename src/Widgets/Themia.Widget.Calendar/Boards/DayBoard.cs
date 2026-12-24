@@ -205,9 +205,10 @@ public static class DayBoard
         /// <summary>One line from 100 wide: the headline, at the right until when the user is free.</summary>
         private void Line()
         {
-            var step = FamilyType.BodyStrong;
+            // The words are those of the higher line, whose letters are larger: a higher card never says less.
+            var step = BoardSheet.Lone(height) with { SemiBold = true };
             var room = width - (2 * Side);
-            var head = BoardWords.Pick(Headlines(), step, room, facts.Wide) ?? Headlines()[^1];
+            var head = BoardWords.Pick(Headlines(), FamilyType.BodyStrong, room, facts.Wide) ?? Headlines()[^1];
             sheet.Text(Side, (height - BoardSheet.LineOf(step)) / 2, room, step, head);
             AtEnd(head, (height - BoardSheet.Caption) / 2);
         }
