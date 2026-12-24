@@ -27,6 +27,9 @@ public sealed record DialPlan(double Side, double Rim, ColourRole RimRole, IRead
     /// <summary>The marks' distance from the rim, and the numerals' middle from it.</summary>
     private const double MarkInset = 4, NumeralInset = 25;
 
+    /// <summary>The minute hand ends this far from the rim at the least where there are numerals, so it covers none.</summary>
+    private const double HandInset = NumeralInset + 9;
+
     /// <summary>The dial of <paramref name="side"/>.</summary>
     public static DialPlan Of(double side)
     {
@@ -72,7 +75,7 @@ public sealed record DialPlan(double Side, double Rim, ColourRole RimRole, IRead
             marks,
             numerals,
             new(radius * 0.46, 0, hourHand),
-            new(radius * 0.7, 0, minuteHand),
+            new(Math.Min(radius * 0.7, Math.Max((Numbered / 2) - HandInset, radius - HandInset)), 0, minuteHand),
             new(radius * 0.78, radius * 0.12, 1.5),
             hub * 2);
     }

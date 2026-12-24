@@ -16,11 +16,12 @@ public sealed class DialPlanTests
             Assert.All(dial.Marks, m => Assert.All(new[] { m.X1, m.Y1, m.X2, m.Y2 }, at => Assert.InRange(at, 0, side)));
             Assert.All(dial.Numerals, n => Assert.True(n.X is > 10 && n.X < side - 10 && n.Y > 10 && n.Y < side - 10));
             Assert.All(new[] { dial.Hour, dial.Minute, dial.Second }, h => Assert.InRange(h.Reach, 1, side / 2.0));
+            Assert.All(dial.Numerals, n => Assert.True(Math.Sqrt(Math.Pow(n.X - (side / 2.0), 2) + Math.Pow(n.Y - (side / 2.0), 2)) - 8 >= dial.Minute.Reach, $"{side}: the minute hand covers {n.Hour}"));
             Assert.True(dial.Hour.Reach < dial.Minute.Reach && dial.Hour.Width > dial.Minute.Width);
             if (was is not null)
             {
                 Assert.True(dial.Marks.Count >= was.Marks.Count && dial.Numerals.Count >= was.Numerals.Count, $"{side}");
-                Assert.True(dial.Hour.Width >= was.Hour.Width && dial.Minute.Reach > was.Minute.Reach && dial.Hub >= was.Hub, $"{side}");
+                Assert.True(dial.Hour.Width >= was.Hour.Width && dial.Minute.Reach >= was.Minute.Reach && dial.Hub >= was.Hub, $"{side}");
             }
 
             was = dial;
