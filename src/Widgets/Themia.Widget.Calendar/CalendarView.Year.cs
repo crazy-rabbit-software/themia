@@ -1,158 +1,231 @@
-using System.Globalization;
-using Microsoft.UI;
-using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Documents;
-using Microsoft.UI.Xaml.Media;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
-using Themia.Sdk.WinUI;
+using Themia.Sdk.Schedule;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Widget.Calendar;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-2707] [S-11542] [S-15780] The year: twelve small months, as squares or the day numbers under the weekday letters,
-/// each in a cell of its one size, touching from the card's edges (<see cref="Themia.Widget.Calendar.CalendarSizing.YearCells"/>). A day that has something on it is marked (its
-/// first item's colour on a square, a strong number with a stripe under it); today is the accent.
-/// Each day's events are on its hover.
+/// [S-21834] [S-21835] The year: how far off the next trip, holiday or birthday is, over small months whose days are coloured where something
+/// lasts them whole; beside them in a wide card what comes after it and what is over. Where each part stands is <see cref="YearCard"/>'s.
 /// </summary>
 internal sealed partial class CalendarView
 {
-    /// <summary>[S-3653] Under this side a day's ring is a hairline: a stroke of 2 would fill the day.</summary>
-    private const double RingStrokeFrom = 10;
-
-    private void DrawYear(double width, double height)
+    private YearCard YearOf(double width, double height, double band)
     {
-        // [S-20825] Months with numbers where one stands whole, else as squares.
-        var fit = Themia.Widget.Calendar.CalendarSizing.Year(_config is Themia.Core.Model.CalendarYearConfig { DrawsNumbers: true });
-        var one = Themia.Widget.Calendar.CalendarSizing.YearCell(fit);
-        if (fit.Numbers && _area.IsMeasured && (width < one.Width || height < one.Height))
-        {
-            fit = Themia.Widget.Calendar.CalendarSizing.Year(numbers: false);
-        }
-
-        var start = _config.EffectiveWeekStart;
-        var today = Today;
-        var year = _anchor.Year;
-        var showColors = ShowColors;
-        var byDay = CalendarFit.ByDay(Events, Birthdays, new DateOnly(year, 1, 1), new DateOnly(year, 12, 31), TimeZoneInfo.Local);
-        var miniWidth = 7 * fit.DayCell;
-
-        // [S-15780] From the head's foot the months' cells at their one size,
-        // touching from its left edge, as many a line as the width reaches (the last cut by its right edge), the months in
-        // reading order, the last line the card reaches cut by its foot; each an item, its small month centred in its padding.
-        var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 0);
-        var reach = Themia.Widget.Calendar.CalendarSizing.YearCells(fit, width, height, cells);
-        var across = Themia.Widget.Calendar.CalendarSizing.YearAcross(reach.Columns, Math.Max(1, (int)Math.Floor((height + LayoutMath.Tolerance) / reach.Down.Pitch)));
-
-        // [S-20827] The mark of a failed sync at the card's top end, in the room beside the last month's name.
-        if (Marked)
-        {
-            MarkAt(width - KitStatus.Side - (width - (across * reach.Across.Pitch) >= KitStatus.Side ? FamilySpace.S1 : 0), across * reach.Across.Pitch + KitStatus.Side <= width ? FamilySpace.S2 : 0, width);
-        }
-
-        // [S-20825] Whole months only; where not all twelve stand, the ones today's (or the first) is among.
-        var lines = Math.Min((fit.Months + across - 1) / across, Math.Max(1, (int)Math.Floor((height + LayoutMath.Tolerance) / reach.Down.Pitch)));
-        var shown = Math.Min(fit.Months, across * lines);
-        var from = Themia.Widget.Calendar.CalendarSizing.YearFrom(shown, across, today.Year == year ? today.Month : 1);
-        var down = reach.Down with { Shown = lines };
-
-        var grid = new Grid { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
-        for (var c = 0; c < across; c++)
-        {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach.Across.Height(c)) });
-        }
-
-        for (var r = 0; r < lines; r++)
-        {
-            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(down.Height(r)) });
-        }
-
-        // The month's name as long as the small month is wide: "September", "Sep", "S".
-        var nameWidth = miniWidth >= FamilyType.EstimateWidth(FamilyType.Caption, 9) ? NameWidth.Wide
-            : miniWidth >= FamilyType.EstimateWidth(FamilyType.Caption, 3) ? NameWidth.Short
-            : NameWidth.Narrow;
-
-        for (var i = 0; i < shown; i++)
-        {
-            var month = from + i;
-            var mini = MiniMonth(year, month, start, fit, nameWidth, today, byDay, showColors, cells.Raster);
-            mini.VerticalAlignment = VerticalAlignment.Center;
-            var cell = new Border
-            {
-                Child = mini,
-                Padding = new Thickness(Themia.Widget.Calendar.CalendarSizing.YearPad),
-                Background = Family.Brush(ColourRole.Clear),
-            };
-            ItemMark.Mark(cell);
-            SetColumn(cell, i % across);
-            SetRow(cell, i / across);
-            grid.Children.Add(cell);
-        }
-
-        _content.Children.Add(grid);
+        var card = YearCard.Of(width, height, band, _config is CalendarYearConfig { DrawsNumbers: true });
+        return _corner is { } mark && CardBar.Beside(card.Parts, mark) is { } beside ? card with { Parts = beside } : card;
     }
 
-    /// <summary>One small month: its name, the weekday letters when there is room, and its six weeks of day cells.</summary>
-    private StackPanel MiniMonth(
-        int year,
-        int month,
-        Themia.Core.Model.WeekStartDay start,
-        YearFit fit,
-        NameWidth nameWidth,
-        DateOnly today,
-        IReadOnlyDictionary<DateOnly, IReadOnlyList<DayItem>> byDay,
-        bool showColors,
-        double scale)
+    private void DrawYear(CardPanel panel, double width, double height, double band)
     {
-        var current = today.Year == year && today.Month == month;
-        var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
+        var (locale, today) = (Strings.Current, Today);
+        var card = YearOf(width, height, band);
+        var coming = YearsDays();
 
-        // The month on view's name is primary (the accent never colours a text), the others secondary.
-        var name = Family.Text(FamilyType.Caption, current ? ColourRole.TextPrimary : ColourRole.TextSecondary, LocaleFormat.MonthName(Strings.Current, month, nameWidth));
-        name.FontWeight = FontWeights.SemiBold;
-        stack.Children.Add(name);
+        // A year gone by leads with what it ended on.
+        var gone = coming.Next is null && _anchor.Year < today.Year && coming.Earlier.Count > 0;
+        ComingItem? lead = gone ? coming.Earlier[0] : coming.Next;
+        var earlier = gone ? [.. coming.Earlier.Skip(1)] : coming.Earlier;
+        var parts = card.Parts.Select(p => p.Part).ToHashSet();
+        foreach (var part in card.Parts)
+        {
+            var room = part.Box.Width;
+            switch (part.Part)
+            {
+                case YearPart.When:
+                    Say(panel, part, WhenWords(lead, gone, part));
+                    break;
 
-        // [S-17797] Every day on whole device pixels: the cells one size, the squares one size, the gaps one size.
-        var on = Themia.Widget.Calendar.CalendarSizing.YearDayOn(Math.Floor(fit.DayCell), scale);
-        var cell = on.Cell;
-        var days = new Grid();
+                case YearPart.Name:
+                    var dated = !parts.Contains(YearPart.Dates) && !parts.Contains(YearPart.Bar) && height >= 30 * Unit;
+                    var name = lead is not { } item ? LeftInYear()
+                        : dated ? DatedName(item, room, part.Lines)
+                        : parts.Contains(YearPart.Dates) ? NameOf(item)
+                        : Fitting(part.Step!.Value, room, NameOf(item), LocaleFormat.Date(locale, item.First, DateStyle.MonthDayShort));
+                    name = part.Lines > 1 ? name : CardWords.Name(name, room, t => _ruler.Wide(t, part.Step!.Value));
+                    Say(panel, part, new Said(name, part.Step == FamilyType.Body ? ColourRole.TextPrimary : ColourRole.TextSecondary));
+                    break;
+
+                case YearPart.Dates:
+                    if (lead is { } days)
+                    {
+                        // Under a name that takes fewer lines than it may the days come right after it.
+                        var over = card.Parts.FirstOrDefault(p => p.Part == YearPart.Name);
+                        var said = CardWords.Lines(NameOf(days), over.Box.Width, t => _ruler.Wide(t, FamilyType.Caption));
+                        var under = over.Lines > 1 && said < over.Lines
+                            ? part with { Box = part.Box with { Y = over.Box.Y + (said * FamilyType.Caption.LineHeight) } } : part;
+                        Say(panel, under, new Said(Fitting(FamilyType.Caption, room, ComingRules.Dates(locale, days), LocaleFormat.Date(locale, days.First, DateStyle.MonthDayShort)), parts.Contains(YearPart.Name) ? ColourRole.TextPrimary : ColourRole.TextSecondary));
+                    }
+
+                    break;
+
+                case YearPart.Bar:
+                    if (lead is { } marked)
+                    {
+                        panel.Stand(Bar(MarkOf(marked.Item, ShowColors), 1), part.Box);
+                    }
+
+                    break;
+
+                case YearPart.Line:
+                    var when = Headline(lead, gone);
+                    var rest = lead is { } l ? NameOf(l) : LeftInYear();
+                    var left = room - _ruler.Wide(when, FamilyType.BodyStrong) - 8;
+                    if (lead is { } spoken)
+                    {
+                        rest = DatedName(spoken, left, 1);
+                    }
+
+                    rest = CardWords.Name(rest, left, t => _ruler.Wide(t, FamilyType.Caption));
+                    var line = Line(FamilyType.Body, PartSide.Start, 1, new Said(when, Strong: true));
+                    line.Inlines.Add(Family.Run(FamilyType.Caption, ColourRole.TextSecondary, "  " + rest));
+                    panel.Stand(line, part.Box);
+                    break;
+
+                case YearPart.Months:
+                    DrawMonths(panel, part.Box, card);
+                    break;
+
+                case YearPart.List:
+                    var all = ComingLines(room, (CalendarStr.Calendar_AfterThat.Text(), coming.After), (CalendarStr.Calendar_Earlier.Text(), earlier));
+                    if (all.Count > 0)
+                    {
+                        List(panel, part.Box, all);
+                    }
+
+                    break;
+
+                case YearPart.Rows:
+                    var rows = coming.After.Count > 0 ? coming.After : gone ? earlier : [];
+                    if (rows.Count > 0)
+                    {
+                        List(panel, part.Box, ComingLines(room, (null, rows)));
+                    }
+
+                    break;
+            }
+        }
+    }
+
+    /// <summary>[S-21830] What the year on view holds round today: this year's days and what comes after it, another year's its own.</summary>
+    private ComingDays YearsDays()
+    {
+        var today = Today;
+        if (_anchor.Year == today.Year)
+        {
+            return ComingRules.Of(Events, Birthdays, today);
+        }
+
+        var (first, last) = Range();
+        var own = Events.Where(e => e.AllDay && e.EndDay > first && e.FirstDay <= last);
+        return ComingRules.Of(own, _anchor.Year == today.Year + 1 ? Birthdays : [], today, Math.Max(0, last.DayNumber - today.DayNumber));
+    }
+
+    /// <summary>[S-21831] A name with its days in <paramref name="lines"/> lines: the days whole, else the first of them, else the name alone; never a cut date.</summary>
+    private string DatedName(ComingItem item, double room, int lines)
+    {
+        var name = NameOf(item);
+        foreach (var days in new[] { ComingRules.Dates(Strings.Current, item), LocaleFormat.Date(Strings.Current, item.First, DateStyle.MonthDayShort) })
+        {
+            var said = $"{name}, {days.Replace(' ', '\u00A0')}";
+            if (_ruler.Wide(name, FamilyType.Caption) <= room * lines && CardWords.Lines(said, room, t => _ruler.Wide(t, FamilyType.Caption)) <= lines && (lines > 1 || _ruler.Wide(said, FamilyType.Caption) <= room))
+            {
+                return said;
+            }
+        }
+
+        return name;
+    }
+
+    private string LeftInYear()
+        => _anchor.Year == Today.Year
+            ? CalendarStr.Calendar_LeftIn.Format(("left", CalendarStr.Calendar_DaysLeft.Plural(WeekOfYear.DaysLeft(Today))), ("year", Number(Today.Year)))
+            : string.Empty;
+
+    private string Headline(ComingItem? lead, bool gone)
+        => lead is not { } item ? CalendarStr.Calendar_NothingPlanned.Text()
+            : ComingRules.Headline(gone ? ComingRules.Ago(Strings.Current, item, Today) : WhenOf(item));
+
+    /// <summary>[S-21831] How far off, as much of it as its place holds: "In 3 days", "in <b>3 days</b>", "3 days", "3d".</summary>
+    private Said[] WhenWords(ComingItem? lead, bool gone, CardPart<YearPart> part)
+    {
+        var step = part.Step!.Value;
+        var strong = step with { SemiBold = true };
+        var room = part.Box.Width;
+        if (lead is not { } item)
+        {
+            return [new Said(Fitting(strong, room, CalendarStr.Calendar_NothingPlanned.Text(), ComingRules.Headline(CalendarStr.Calendar_Free.Text()), Number(0)), Strong: true)];
+        }
+
+        var headline = Headline(lead, gone);
+        if (step != FamilyType.Caption)
+        {
+            return [new Said(headline, Strong: true)];
+        }
+
+        var off = item.First.DayNumber - Today.DayNumber;
+        var said = gone ? headline : WhenOf(item);
+        if (off < 2 || gone)
+        {
+            return [new Said(Fitting(strong, room, said, Number(Math.Max(0, off))), Strong: true)];
+        }
+
+        var days = Str.Schedule_Days.Plural(off);
+        return room >= 52 * Unit && _ruler.Wide(said, strong) <= room
+            ? Figured(said, off < ScheduleWords.WeeksFrom ? days : said)
+            : [new Said(Fitting(strong, room, days, CalendarStr.Calendar_DaysShort.Format(("count", Number(off))), Number(off)), Strong: true)];
+    }
+
+    /// <summary>[S-21835] The small months, whole lines of them, today's the last of those shown where not all twelve stand.</summary>
+    private void DrawMonths(CardPanel panel, GraphBox box, YearCard card)
+    {
+        var today = Today;
+        var year = _anchor.Year;
+        var byDay = CalendarFit.ByDay(Events, Birthdays, new DateOnly(year, 1, 1), new DateOnly(year, 12, 31), TimeZoneInfo.Local);
+        var block = card.Block;
+        var from = YearCard.From(card.Shown, year == today.Year ? today.Month : null);
+        var (side, gap) = (Math.Round(block.Day * Unit), Math.Round(block.Gap * Unit));
+        for (var i = 0; i < card.Shown; i++)
+        {
+            var month = from + i;
+            var x = Math.Round(box.X + (i % card.Columns * block.PitchX * Unit));
+            var y = Math.Round(box.Y + (i / card.Columns * block.PitchY * Unit));
+            var current = year == today.Year && month == today.Month;
+            panel.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(LocaleFormat.MonthName(Strings.Current, month, NameWidth.Short), current ? ColourRole.TextPrimary : ColourRole.TextSecondary, current)),
+                x, y, block.Width * Unit, FamilyType.Caption.LineHeight);
+            if (block.Written)
+            {
+                Numbers(panel, year, month, x, y + Math.Round(18 * Unit), side, byDay);
+            }
+            else
+            {
+                Squares(panel, year, month, x, y + Math.Round(block.Under * Unit), side, gap, byDay);
+            }
+        }
+    }
+
+    /// <summary>[S-21835] A small month with its days' numbers under the weekday letters: what lasts whole days a stripe under its number, today in its round.</summary>
+    private void Numbers(CardPanel panel, int year, int month, double x, double y, double side, IReadOnlyDictionary<DateOnly, IReadOnlyList<DayItem>> byDay)
+    {
+        var today = Today;
+        var stripe = CalendarSizing.WholeLine(FamilyShape.Stroke, XamlRoot?.RasterizationScale ?? 1);
+        var order = CalendarRules.WeekdayOrder(_config.EffectiveWeekStart);
         for (var c = 0; c < 7; c++)
         {
-            days.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(cell) });
+            panel.Stand(Line(FamilyType.Caption, PartSide.Middle, 1, new Said(WeekdayText(order[c], WeekdayLabel.Narrow), ColourRole.TextTertiary)), x + (c * side), y, side, side);
         }
 
-        var row0 = 0;
-        if (fit.Weekdays)
-        {
-            days.RowDefinitions.Add(new RowDefinition { Height = new GridLength(cell) });
-            var order = CalendarRules.WeekdayOrder(start);
-            for (var c = 0; c < 7; c++)
-            {
-                var letter = Family.Text(FamilyType.Caption, ColourRole.TextTertiary);
-                letter.Text = WeekdayText(order[c], WeekdayLabel.Narrow);
-                letter.TextTrimming = TextTrimming.None;
-                letter.HorizontalAlignment = HorizontalAlignment.Center;
-                letter.VerticalAlignment = VerticalAlignment.Center;
-                SetColumn(letter, c);
-                days.Children.Add(letter);
-            }
-
-            row0 = 1;
-        }
-
-        for (var r = 0; r < 6; r++)
-        {
-            days.RowDefinitions.Add(new RowDefinition { Height = new GridLength(cell) });
-        }
-
-        var cells = CalendarFit.MiniMonth(year, month, start);
+        var cells = CalendarFit.MiniMonth(year, month, _config.EffectiveWeekStart);
         for (var i = 0; i < cells.Count; i++)
         {
             if (cells[i] is not { } day)
@@ -160,101 +233,29 @@ internal sealed partial class CalendarView
                 continue;
             }
 
-            var items = byDay.TryGetValue(day, out var list) ? list : [];
-            var element = fit.Numbers
-                ? YearNumber(day, day == today, day == _selected, items, cell, showColors, scale)
-                : YearSquare(day == today, day == _selected, items, on, showColors, scale);
-
-            if (items.Count > 0)
+            var items = byDay.TryGetValue(day, out var held) ? held : [];
+            var (left, top) = (x + (i % 7 * side), y + side + (i / 7 * side));
+            var entry = WholeDay(items);
+            panel.Stand(DayTarget(day, items, lit: day != today), left, top, side, side);
+            if (day == today)
             {
-                ToolTipService.SetToolTip(element, DayTooltip(day, items));
+                panel.Stand(new Border
+                {
+                    Child = Line(FamilyType.Caption, PartSide.Middle, 1, new Said(Number(day.Day), ColourRole.TextOnAccent, true)),
+                    Background = Accent(),
+                    CornerRadius = Family.Round(side, side),
+                    IsHitTestVisible = false,
+                }, left, top, side, side);
+                continue;
             }
 
-            // [S-3620] A click on a day selects it for the calendars on the view.
-            // [S-2004] The click is the widget's own: it never reaches the card.
-            element.Tapped += (_, args) =>
+            var quiet = day.Year < today.Year || day < today;
+            panel.Stand(Line(FamilyType.Caption, PartSide.Middle, 1, new Said(Number(day.Day), quiet ? ColourRole.TextTertiary : ColourRole.TextPrimary, entry is not null)), left, top, side, side);
+            if (entry is not null || (day > today && items.Any(b => b.IsBirthday)))
             {
-                args.Handled = true;
-                ToggleDay(day);
-            };
-            WidgetItems.Mark(element); // [S-814]
-
-            // [S-11923] A plain day takes the hover fill for the day pointed at; today's disc and a day in its
-            // event's colour keep their face and only publish.
-            if (day == today || (!fit.Numbers && items.Count > 0))
-            {
-                PublishDay(element, day);
+                var fill = entry is not null ? MarkOf(new DayItem(entry, null), ShowColors) : Family.Brush(ColourRole.TextSecondary);
+                panel.Stand(Bar(fill, quiet ? PastShade : 1, 0), left, top + side - stripe, side, stripe);
             }
-            else
-            {
-                LinkDay(element, day, fit.Numbers ? ItemRole.Row : ItemRole.Chip);
-            }
-
-            SetRow(element, row0 + (i / 7));
-            SetColumn(element, i % 7);
-            days.Children.Add(element);
         }
-
-        stack.Children.Add(days);
-        return stack;
-    }
-
-    /// <summary>A day with its number: today the accent disc, a day with something a strong number over a stripe of its first item's colour.</summary>
-    private Border YearNumber(DateOnly day, bool isToday, bool isSelected, IReadOnlyList<DayItem> items, double cell, bool showColors, double scale)
-    {
-        // [S-17797] The ring and the stripe in whole device pixels.
-        var hairline = Themia.Widget.Calendar.CalendarSizing.WholeLine(FamilyShape.Hairline, scale);
-        var stripe = Themia.Widget.Calendar.CalendarSizing.WholeLine(FamilyShape.Stroke, scale);
-
-        var number = Family.Text(FamilyType.Caption, isToday ? ColourRole.TextOnAccent : ColourRole.TextPrimary, day.Day.ToString(CultureInfo.InvariantCulture));
-        number.TextTrimming = TextTrimming.None;
-        number.HorizontalAlignment = HorizontalAlignment.Center;
-        number.VerticalAlignment = VerticalAlignment.Center;
-
-        if (items.Count > 0)
-        {
-            number.FontWeight = FontWeights.SemiBold;
-        }
-
-        // [S-3620] The selected day is ringed (a hairline): in the accent, or the text colour round today's disc.
-        var marked = items.Count > 0 && !isToday && !isSelected;
-        return new Border
-        {
-            Child = number,
-            Width = cell,
-            Height = cell,
-            CornerRadius = isToday || isSelected ? Family.Round(cell, cell) : new CornerRadius(0),
-            Background = isToday ? Accent() : Family.Brush(ColourRole.Clear),
-            BorderThickness = isSelected ? new Thickness(hairline) : new Thickness(0, 0, 0, marked ? stripe : 0),
-            BorderBrush = isSelected ? (isToday ? Family.Brush(ColourRole.TextPrimary) : Accent()) : marked ? MarkOf(items[0], showColors) : null,
-        };
-    }
-
-    /// <summary>A day too small for its number: a square, filled with its first item's colour when it has something, today ringed.</summary>
-    private Border YearSquare(bool isToday, bool isSelected, IReadOnlyList<DayItem> items, Themia.Widget.Calendar.YearDay on, bool showColors, double scale)
-    {
-        // [S-17797] The square from its cell's start, the gap after it: whole device pixels each, so no two squares differ.
-        var side = on.Side;
-        var ring = isToday || isSelected;
-        var square = new Border
-        {
-            Width = side,
-            Height = side,
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Top,
-            Background = items.Count > 0 ? MarkOf(items[0], showColors) : null,
-            BorderThickness = new Thickness(ring
-                ? Themia.Widget.Calendar.CalendarSizing.WholeLine(side >= RingStrokeFrom ? FamilyShape.Stroke : FamilyShape.Hairline, scale)
-                : 0),
-            BorderBrush = isSelected ? Accent() : isToday ? Family.Brush(ColourRole.TextPrimary) : null,
-        };
-
-        // [S-6513] An empty day is a chip of the item layer; a day with something is its colour.
-        if (items.Count == 0)
-        {
-            ItemFill.Paint(square, ItemRole.Chip);
-        }
-
-        return square;
     }
 }
