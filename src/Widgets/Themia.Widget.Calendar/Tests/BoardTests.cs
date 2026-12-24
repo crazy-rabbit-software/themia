@@ -374,6 +374,70 @@ public sealed class BoardTests
         Assert.True(failures.Count == 0, $"{failures.Count}:\n" + string.Join("\n", failures.Take(120)));
     }
 
+    [Theory]
+    [InlineData("day")]
+    [InlineData("tracks")]
+    [InlineData("hours")]
+    [InlineData("agenda")]
+    public void S20827_nothing_meets_the_mark_of_a_failed_sync(string kind)
+    {
+        CalendarKindConfig config = kind switch { "day" => new CalendarDayConfig(), "agenda" => new CalendarAgendaConfig(), _ => new CalendarWeekConfig { Style = kind == "hours" ? WeekStyle.Hours : WeekStyle.Tracks } };
+        var failures = new List<string>();
+        foreach (var facts in new[] { Real(), Real(now: At(23, 11, 20)), Real([], born: false), Real(now: At(23, 19)), Real(locale: Locale.De) }.Select(f => f with { Marked = true }))
+        {
+            foreach (var width in Wides.Where(w => w >= 100))
+            {
+                // A card without its title bar, by its setting or its size.
+                foreach (var height in Highs.Where(h => h >= 100 && !(kind == "agenda" && AgendaBoard.Lists(width, h))))
+                {
+                    var mark = BoardSheet.Mark(width);
+                    var parts = kind switch
+                    {
+                        "day" => DayBoard.Of(facts, Today, width, height, double.PositiveInfinity),
+                        "agenda" => AgendaBoard.Of(facts, facts.Lines(Today, Today.AddDays(7), new EventListing()), width, height),
+                        _ => WeekBoard.Of(facts, Sunday, hours: kind == "hours", width, height, figured: false),
+                    };
+                    bool Meets(double x, double y, double wide, double high) => x < mark.X + mark.Width && x + wide > mark.X && y < mark.Y + mark.Height && y + high > mark.Y;
+                    void Drawn(IReadOnlyList<EventPiece> pieces, TypeStep step, GraphBox box, int lines, double align, double x, double y)
+                    {
+                        var wide = lines > 1 ? box.Width : Math.Min(box.Width, pieces.Sum(p => Near(p.Text, step with { SemiBold = p.Strong })));
+                        if (wide > 0 && Meets(x + box.X + ((box.Width - wide) * align), y + box.Y, wide, box.Height))
+                        {
+                            failures.Add($"{width}x{height}: {string.Concat(pieces.Select(p => p.Text))}");
+                        }
+                    }
+
+                    foreach (var part in parts)
+                    {
+                        if (part is BoardText text)
+                        {
+                            Drawn(text.Pieces, text.Step, text.Box, text.Lines, text.Align switch { BoardAlign.End => 1, BoardAlign.Centre => 0.5, _ => 0 }, 0, 0);
+                        }
+                        else if (part is BoardRow row)
+                        {
+                            var fit = EventRowLayout.Of(row.Row, row.Box.Width, row.Box.Height, facts.Times, Near, row.Joins, folds: row.Folds);
+                            foreach (var t in fit.Texts)
+                            {
+                                Drawn(t.Pieces, t.Step, t.Box, t.Lines, t.AtEnd ? 1 : 0, row.Box.X, row.Box.Y);
+                            }
+
+                            if (fit.Join.Width > 0 && Meets(row.Box.X + fit.Join.X, row.Box.Y + fit.Join.Y, fit.Join.Width, fit.Join.Height))
+                            {
+                                failures.Add($"{width}x{height}: Join");
+                            }
+                        }
+                        else if (part is not BoardDay && Meets(part.Box.X, part.Box.Y, part.Box.Width, part.Box.Height))
+                        {
+                            failures.Add($"{width}x{height}: {part.GetType().Name} {part.Box}");
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(failures.Count == 0, $"{failures.Count}:\n" + string.Join("\n", failures.Distinct().Take(60)));
+    }
+
     [Fact]
     public void S21883_a_title_bar_never_cuts_its_date_nor_costs_the_search_for_its_figure()
     {

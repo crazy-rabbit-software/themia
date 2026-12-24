@@ -242,8 +242,9 @@ public static class DayBoard
             if (BoardWords.Pick(Count == 0 ? Headlines()[..1] : Headlines(), FamilyType.Title, room, facts.Wide) is null)
             {
                 // "Nothing today" on two lines: its words stay whole.
-                sheet.Text(Side, Of(6), room, FamilyType.Title, Headlines()[0], lines: 2);
-                y = Of(6) + (2 * BoardSheet.LineOf(FamilyType.Title));
+                var top = facts.Marked && height >= Of(100) ? Of(22) : Of(6); // under the mark of a failed sync
+                sheet.Text(Side, top, room, FamilyType.Title, Headlines()[0], lines: 2);
+                y = top + (2 * BoardSheet.LineOf(FamilyType.Title));
             }
             else
             {
@@ -442,7 +443,7 @@ public static class DayBoard
 
             if (beside > 0)
             {
-                BoardRows.Lay(sheet, facts, Lines(today: false), 0, new GraphBox(across, FamilySpace.S1, beside, height - FamilySpace.S2), Dense, counts: false);
+                BoardRows.Lay(sheet, facts, Lines(today: false), 0, new GraphBox(across, FamilySpace.S1, beside - (facts.Marked ? Of(WeekBoard.MarkRoom) : 0), height - FamilySpace.S2), Dense, counts: false);
             }
 
             return true;

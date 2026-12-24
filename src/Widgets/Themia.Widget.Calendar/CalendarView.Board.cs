@@ -107,7 +107,7 @@ internal sealed partial class CalendarView
         _content.Children.Add(panel);
     }
 
-    /// <summary>[S-20827] The mark of a failed sync where no title bar holds it: the card's top right corner, from 100 by 100.</summary>
+    /// <summary>[S-20827] The mark of a failed sync where no title bar holds it: at the headline's end (<see cref="BoardSheet.Mark"/>), from 100 by 100.</summary>
     private void MarkBoard(double width, double height)
     {
         if (!Marked)
@@ -117,7 +117,8 @@ internal sealed partial class CalendarView
 
         if (width >= BoardSheet.Of(100) && height >= BoardSheet.Of(100))
         {
-            MarkAt(width - BoardSheet.Side - KitStatus.Side, _bareGround ? 0 : BoardSheet.Side, width);
+            var mark = BoardSheet.Mark(width);
+            MarkAt(mark.X, _bareGround ? 0 : mark.Y, width);
         }
         else
         {
