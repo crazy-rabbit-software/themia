@@ -97,8 +97,8 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-21103]** **The change**: the money the holding moved, or one share without one, the percentage and the span it is over ("+62.27 ·
   +1.51% yesterday"), signed with a true minus, the percentage, the numbers, the times and "3 months ago" as the app writes them everywhere (`LocaleFormat`), in Gain up and Critical down, secondary where
   it reads 0.00%; the span always secondary. A day is named by the last trade's own day in the user's zone (today, yesterday,
-  Friday, a date after six days), in the word where the change stands whole with it, else as the short weekday ("Tue"; today stays
-  "today"): today is the word from the first trade of a session on; a coin's day is 24 hours; a longer timeframe is its length ("in 3 months"). (Tests `S21103_`.)
+  Friday, a date after six days), in the word where the change stands whole with it, else a weekday in its short form ("Fri"); yesterday and today have none, so one
+  change has one word in every card and the last trade says the same one: today is the word from the first trade of a session on; a coin's day is 24 hours; a longer timeframe is its length ("in 3 months"). (Tests `S21103_`.)
 - **[S-21104]** **The history**: the timeframe's closes, oldest first, or the pair's days; its highest and lowest with their times;
   what the change counts from ("Previous close 412.40", "3 months ago 398.10"): a day's only where the source sends the close before
   it, never its first bar; the times along the foot on full hours, days, months or years. Fewer than two bars: no graph. (Tests
