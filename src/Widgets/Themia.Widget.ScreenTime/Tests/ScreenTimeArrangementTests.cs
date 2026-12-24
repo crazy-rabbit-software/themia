@@ -1,4 +1,5 @@
 using Themia.App.Widgets;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
@@ -483,5 +484,33 @@ public sealed class ScreenTimeArrangementTests
         });
         Assert.Equal(["0m", "No activity yet"], Card(none, 600, 260).Face.Texts.Select(t => t.Words));
         Assert.Equal("No activity in this period", ScreenTimeShown.Of(new EvenDays(0), ScreenTimePeriod.Week, null, null).Reason);
+    }
+}
+
+/// <summary>[S-21144] The card in a language with longer times and dates; the language is one for the whole process, so this runs alone.</summary>
+[Collection(GlobalLocaleCollection.Name)]
+public sealed class ScreenTimeLanguageTests
+{
+    [Theory]
+    [InlineData(ScreenTimePeriod.Day)]
+    [InlineData(ScreenTimePeriod.Week)]
+    [InlineData(ScreenTimePeriod.Month)]
+    public void S21144_in_german_no_word_is_cut_and_nothing_stands_over_another(ScreenTimePeriod period)
+    {
+        try
+        {
+            Strings.SetLocale(Locale.De);
+            var shown = ScreenTimeShown.Of(FaceChecks.Sample(), period, null, null);
+            FaceChecks.Every((width, height) =>
+            {
+                var bar = HeadForms.Fit(width, height, HeadLayout.NaturalBand, 80, ScreenTimeArrangement.Least) == HeadForm.Bar;
+                var body = height - (bar ? HeadLayout.NaturalBand : 0);
+                FaceChecks.Whole(ScreenTimeArrangement.Arrange(shown, width, body, bar, false, FaceChecks.Measure), width, body, $"{period} {width}x{height}");
+            });
+        }
+        finally
+        {
+            Strings.SetLocale(Locale.En);
+        }
     }
 }

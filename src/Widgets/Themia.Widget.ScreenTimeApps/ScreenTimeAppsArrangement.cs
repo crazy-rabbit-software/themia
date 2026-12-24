@@ -190,9 +190,12 @@ public static class ScreenTimeAppsArrangement
             const double text = Inset + Icon + FamilySpace.S2;
             var (name, value) = high >= 30 && wide >= 240 ? (FamilyType.Body, FamilyType.BodyStrong) : (Caption, CaptionStrong);
             var top = (h - name.LineHeight) / 2;
-            draw.Icon(app.Key, app.Path, Inset, (h - Icon) / 2);
-            draw.Right(FaceSay.Figure, app.Times[0], value, ColourRole.TextPrimary, w - Inset, top);
             var taken = Held(draw, value);
+
+            // The least such card keeps both nearer its edges, as a narrower one does, before a long time meets the icon.
+            var edge = taken <= w - (2 * Inset) - Icon - FamilySpace.S1 ? Inset : FamilySpace.S1;
+            draw.Icon(app.Key, app.Path, edge, (h - Icon) / 2);
+            draw.Right(FaceSay.Figure, Time(draw, app, value, w - (2 * edge) - Icon - FamilySpace.S1), value, ColourRole.TextPrimary, w - edge, top);
             var left = w - Inset - taken - FamilySpace.S2 - text;
             if (left < NameLeast)
             {
