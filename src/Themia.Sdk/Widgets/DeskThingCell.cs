@@ -196,6 +196,13 @@ public static class DeskThingCell
         return (DeskThings.Fit(names, Share(places, answer(word)), name), word);
     }
 
+    /// <summary>[S-21771] The least fill of a level that warns.</summary>
+    private const double LeastFill = FamilySpace.S2;
+
+    /// <summary>[S-21771] How much of a level <paramref name="width"/> wide is filled: its share, where it warns at least 8 or a third, whichever is less.</summary>
+    public static double Fill(double share, double width, bool warns)
+        => warns && width > 0 ? Math.Max(share, Math.Min(LeastFill, width / 3) / width) : share;
+
     /// <summary>[S-21773] The name's room in a one-line row beside an answer <paramref name="answer"/> wide.</summary>
     public static double Share(DeskThingPlaces places, double answer) => Math.Max(DesktopCell.MinNameWidth, places.Name.Width - (answer > 0 ? answer + Apart : 0));
 }

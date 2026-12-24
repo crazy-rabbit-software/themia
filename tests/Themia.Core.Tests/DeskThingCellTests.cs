@@ -208,6 +208,15 @@ public sealed class DeskThingCellTests
         Assert.Equal("419 GB free", DeskThingCell.Say(Row(ItemDensity.Compact), places, names, Free, Six, Six).Answer!.Value.Text);
     }
 
+    [Theory]
+    [InlineData(0.05, 32, true, 8.0 / 32)]
+    [InlineData(0.18, 48, true, 0.18)]
+    [InlineData(0.02, 18, true, 1.0 / 3)]
+    [InlineData(0.05, 32, false, 0.05)]
+    [InlineData(0.95, 32, true, 0.95)]
+    public void S21771_a_level_that_warns_is_never_a_stub(double share, double width, bool warns, double fill)
+        => Assert.Equal(fill, DeskThingCell.Fill(share, width, warns), 6);
+
     [Fact]
     public void S21770_a_thing_with_no_answer_yet_draws_its_name_alone()
     {
