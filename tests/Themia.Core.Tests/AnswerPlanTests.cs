@@ -387,7 +387,8 @@ public sealed class AnswerPlanTests
                 int Draws(params AnswerPart[] any) => plan.Pieces.Any(p => any.Contains(p.Part)) ? 1 : 0;
                 parts[(width, height)] = (new()
                 {
-                    ["subject"] = barred > 0 || words.Any(w => w.StartsWith("Air", StringComparison.Ordinal) || w.EndsWith(" air", StringComparison.Ordinal)) ? 1 : 0,
+                    // In a pair the band and its index stand before the name.
+                    ["subject"] = barred > 0 || (plan.Form == AnswerForm.Pair && Says(band) > 0) || words.Any(w => w.StartsWith("Air", StringComparison.Ordinal) || w.EndsWith(" air", StringComparison.Ordinal)) ? 1 : 0,
                     ["band"] = Says(band),
                     ["end"] = Says("Fri"),
                     ["what follows"] = Says("Risky"),
@@ -407,6 +408,38 @@ public sealed class AnswerPlanTests
             foreach (var larger in new[] { (box.Width + 10, box.Height), (box.Width, box.Height + 10) }.Where(parts.ContainsKey))
             {
                 lost.AddRange(had.Where(h => parts[larger].Has[h.Key] < h.Value).Select(h => $"{box.Width}x{box.Height} ({said}) to {larger.Item1}x{larger.Item2} ({parts[larger].Said}): {h.Key}"));
+            }
+        }
+
+        Assert.True(lost.Count == 0, $"{lost.Count}: " + string.Join("\n", lost.Take(12)));
+    }
+
+    [Theory]
+    [InlineData(false, 30)]
+    [InlineData(false, 0)]
+    [InlineData(true, 30)]
+    [InlineData(true, 0)]
+    public void S21182_no_word_is_said_shorter_in_a_box_that_contains_one_where_it_stood_whole(bool stale, double bar)
+    {
+        string[] whole = ["Friday", "evening", "EU index"];
+        var lost = new List<string>();
+        foreach (var good in new[] { true, false })
+        {
+            var sheet = Air("Friday", "Fair", good) with { Stale = stale ? "From 8:12 AM" : null };
+            List<string> Words(int width, int height) => [.. AnswerPlan.Lay(sheet, new AnswerBox(width, height, AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? bar : 0), Measure)
+                .Pieces.SelectMany(p => p.Facts.Select(f => f.Name).Append(p.Text?.Words ?? string.Empty))];
+            for (var width = 100; width < 800; width += 10)
+            {
+                for (var height = 20; height < 300; height += 10)
+                {
+                    var here = Words(width, height);
+                    foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10) })
+                    {
+                        var there = Words(w, h);
+                        lost.AddRange(whole.Where(word => here.Any(s => s.Contains(word, StringComparison.Ordinal)) && !there.Any(s => s.Contains(word, StringComparison.Ordinal)))
+                            .Select(word => $"{good} {width}x{height} ({string.Join(" / ", here)}) to {w}x{h} ({string.Join(" / ", there)}): {word}"));
+                    }
+                }
             }
         }
 
@@ -925,7 +958,7 @@ public sealed class AnswerPlanTests
                 if (Figure(fresh) is { } was)
                 {
                     seen++;
-                    Assert.Equal(was, Figure(old));
+                    Assert.Equal(was with { Role = ColourRole.TextSecondary }, Figure(old));
                 }
             }
         }
