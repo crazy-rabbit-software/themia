@@ -41,7 +41,7 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
   then the day's track with its hours ([S-21866]).
 - **[S-21905]** **The meetings after it** stand under the rest in rows of 60 (they say the same in every width), from the second part of their room under their heading ("Then", "3 more
   today"). The card splits into two halves only where the left one is still the wide card and the right one holds a row with all its parts, the place in a
-  column of its own (`EventRowLayout.Arrivals`): from about 900 wide.
+  column of its own (`EventRowLayout.Arrivals`) and one DIP to spare for rounding to pixels: in English on the 12 hour clock from between 940 and 1000 wide.
 - **[S-21906]** **The heights** (`MeetingCard.Needs`): each part has the height it comes at, counted with every part before it and two lines of name; a narrower form
   never has one, nor more meetings after it, before the wider one of its height does. So the card only gains with its size.
 - **[S-21907]** **Two lines** (`MeetingCard.Card.Two`): a card as wide and under 70 high (under way 78), so the natural one, reads as a list's item: the name with
