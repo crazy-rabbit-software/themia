@@ -169,6 +169,16 @@ public sealed class DriveTests
         }
     }
 
+    /// <summary>Only a name that needs the room stands nearer to the edge.</summary>
+    [Fact]
+    public void S21454_a_name_that_is_whole_keeps_the_usual_inset()
+    {
+        static double Left(MeterFacts facts, double width) => MeterLayout.Fit(facts, new MeterRoom(width, 200, 0), Segoe).Parts.OfType<MeterText>().Min(t => t.Box.X);
+        Assert.Equal(8, Left(Facts(System, Pc), 90));
+        Assert.Equal(4, Left(Facts(System, Pc), 80));
+        Assert.Equal(4, Left(Facts(new DriveEntry("P:\\", VolumeKind.Network, DriveState.Ready, string.Empty, "NTFS", 3726 * Gb, 1201 * Gb, @"\\nas\photographs"), Pc), 90));
+    }
+
     /// <summary>Three lines in a low card: as much room over them as under them.</summary>
     [Fact]
     public void S21454_three_lines_in_a_low_card_stand_in_its_middle()
