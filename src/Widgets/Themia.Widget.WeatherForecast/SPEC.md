@@ -18,7 +18,7 @@ parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs` and `For
   sentence has shorter wordings, the one that fits is drawn. It gives way where fewer than four rows, or one line of cells, would stay under it; the
   curve always has it. Tests `ForecastSayTests.S21210_`.
 - **[S-21211]** **One arrangement** (`ForecastPlan`): a new card is 300 x 270 (the grid 320 x 290), its title bar in it. Under 100 wide it is today as a
-  stack with the next days as rows of 20 under it (from 110 high, where a name and its high fit), under 160 wide rows of day, sky, high and low (from
+  stack with the next days as rows of 20 under it (from 110 high, where a name and its high fit, on Caption or else all on the legible floor), under 160 wide rows of day, sky, high and low (from
   130 high), under 100 high today alone on the frame's small forms: the same in every style. A grid is one from 130 high, a curve from 160 x 200; below
   that both are the table. Tests `ForecastPlanTests.S21211_`.
 - **[S-21212]** **Table**: a row of 30 a day, touching, its parts in columns at one place on every row: the day (today strong), the sky, the chance of a

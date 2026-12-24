@@ -174,13 +174,8 @@ public sealed class ForecastPlanTests
     {
         for (var width = from; width < to; width += 5)
         {
-            // Too narrow for a name beside its high the card is today alone.
-            if (form == ForecastForm.Stack && !Widths.Stacks(width, bare: false))
-            {
-                continue;
-            }
-
-            foreach (var day in new[] { 0, 1 })
+            // A stack says today over its rows.
+            foreach (var day in form == ForecastForm.Stack ? new[] { 1, 2 } : [0, 1])
             {
                 var cells = Cells(form, width, height, day);
                 var at = $"{form} {width}";
