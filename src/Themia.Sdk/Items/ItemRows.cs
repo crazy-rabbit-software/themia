@@ -769,7 +769,14 @@ public static class ItemRows
         var beside = cell.Layout == DesktopIconLayout.Beside;
         var large = cell.Size == DesktopIconSize.Large;
         var small = cell.Size == DesktopIconSize.Small;
-        var (x, right) = beside ? (FamilySpace.Inset + side + FamilySpace.GlyphGap, width - FamilySpace.Inset) : (CellSide, width - CellSide);
+        if (beside)
+        {
+            // A card narrower than its cells keeps the words, not the picture: 32, then a mark, a person's picture gone, as in a narrow row.
+            var smallest = item.Lead?.Monogram is null ? Math.Min(side, FamilyShape.Icon) : 0;
+            side = new[] { side, Math.Min(side, FamilyShape.IconLarge), smallest }.First(p => p <= smallest || width - (2 * FamilySpace.Inset) - p - FamilySpace.GlyphGap >= TextLeast);
+        }
+
+        var (x, right) = beside ? (FamilySpace.Inset + (side > 0 ? side + FamilySpace.GlyphGap : 0), width - FamilySpace.Inset) : (CellSide, width - CellSide);
         var room = Math.Max(0, right - x);
         var align = beside ? InkAlign.Start : InkAlign.Center;
 
