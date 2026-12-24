@@ -146,10 +146,17 @@ public static class TaskSpec
 
     /// <summary>
     /// [S-22087] What the title bar says rolled up: the open card's phrase in its own words and colours, and what it says in a narrower bar
-    /// (root [S-22485]), longest first: "1 late · 1 today", "1 late", "1".
+    /// (root [S-22485]), longest first: "1 late · 1 today", "1 late", "2". A number without its word is every task due, as
+    /// <see cref="RolledNumber"/> has it; it is critical only where all of them are late.
     /// </summary>
-    public static IReadOnlyList<IReadOnlyList<MeterRun>> Rolled(ItemFact phrase)
-        => [.. HeadPhrase.Wordings(phrase).Words.Select(w => (IReadOnlyList<MeterRun>)[.. w.Runs.Select(r => new MeterRun(r.Text, MeterStep.Caption, r.Role))])];
+    /// <param name="number">The one number of a bar with no room for a word (<see cref="RolledNumber"/>).</param>
+    public static IReadOnlyList<IReadOnlyList<MeterRun>> Rolled(Locale locale, ItemFact phrase, int number)
+    {
+        ArgumentNullException.ThrowIfNull(phrase);
+        var words = HeadPhrase.Wordings(phrase, HeadPhrase.NoFigure).Words;
+        var role = words.Count == 1 ? phrase.Runs[0].Role : ColourRole.TextSecondary;
+        return [.. words.Append(new ItemFact(LocaleFormat.Integer(locale, number), role)).Select(w => (IReadOnlyList<MeterRun>)[.. w.Runs.Select(r => new MeterRun(r.Text, MeterStep.Caption, r.Role))])];
+    }
 
     /// <summary>
     /// [S-22087] The one number of a rolled-up bar with no room for a word: the tasks due today or late where there is one, else the open ones;

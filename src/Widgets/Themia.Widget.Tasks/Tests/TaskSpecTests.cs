@@ -168,10 +168,11 @@ public sealed class TaskSpecTests
     public void S22087_rolled_up_the_bar_says_the_open_cards_phrase_and_shortens_to_its_figure()
     {
         TaskItem At(int days) => Open with { DueRaw = Raw(days) };
-        IReadOnlyList<IReadOnlyList<Themia.Sdk.Readings.MeterRun>> Of(params TaskItem[] tasks) => TaskSpec.Rolled(TaskSpec.Phrase(Locale.En, tasks, Today, TimeZoneInfo.Utc, dueDates: true));
+        IReadOnlyList<IReadOnlyList<Themia.Sdk.Readings.MeterRun>> Of(params TaskItem[] tasks) => TaskSpec.Rolled(Locale.En, TaskSpec.Phrase(Locale.En, tasks, Today, TimeZoneInfo.Utc, dueDates: true), TaskSpec.RolledNumber(Locale.En, tasks, Today, TimeZoneInfo.Utc, dueDates: true).Number);
         static string[] Said(IReadOnlyList<IReadOnlyList<Themia.Sdk.Readings.MeterRun>> words) => [.. words.Select(w => string.Concat(w.Select(r => r.Text)))];
 
-        Assert.Equal(["1 late \u00b7 1 today", "1 late", "1"], Said(Of(At(-1), At(0), At(4))));
+        Assert.Equal(["1 late \u00b7 1 today", "1 late", "2"], Said(Of(At(-1), At(0), At(4))));
+        Assert.Equal((ColourRole.TextSecondary, ColourRole.Critical), (Of(At(-1), At(0))[^1][0].Role, Of(At(-1), At(-2))[^1][0].Role));
         Assert.Equal([ColourRole.Critical, ColourRole.TextSecondary, ColourRole.TextSecondary], Of(At(-1), At(0))[0].Select(r => r.Role));
         Assert.Equal(["2 today", "2"], Said(Of(At(0), At(0))));
         Assert.Equal(["2 open", "2"], Said(Of(At(4), Open)));
