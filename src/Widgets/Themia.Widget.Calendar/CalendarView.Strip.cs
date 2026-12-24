@@ -118,7 +118,7 @@ internal sealed partial class CalendarView
 
         var length = ScheduleWords.Length(locale, own);
         var whole = CardWords.BookedToday(locale, own);
-        return _ruler.Wide(whole, strong) <= room && room >= 48 * Unit
+        return _ruler.Wide(whole, strong) <= room && room >= 56 * Unit
             ? Figured(whole, length)
             : [new Said(Fitting(strong, room, length, CardWords.Hours(locale, own)), Strong: true)];
     }

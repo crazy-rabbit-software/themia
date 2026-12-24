@@ -406,7 +406,7 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
   the inset, bare room is at the foot; only a figure in a box under 60 wide and the day's page stand in the middle. Tests `CalendarCardsTests.S21820_`, `CalendarSizingTests.S21820_`.
 - **[S-21821]** **The month.** From a day to a month: the day's number; the date; the date and when the next event starts; the day in the largest step under its weekday and month,
   with the month as squares beside it, its weeks where they stand; the month over the chosen day's events (today's without one) and the days after it; from
-  620 wide, where they have the room of a new card, the events beside the month and under it, from 980 beside those, what comes that lasts whole days. A larger card never says less. Tests
+  690 wide, where their names, lengths and Join have room, the events beside the month and under it, from 980 beside those, what comes that lasts whole days. A larger card never says less. Tests
   `CalendarCardsTests.S21821_`.
 - **[S-21822]** **The days fill their room and their numbers grow with their cells** (WR-9: "Bigger numbers too"): Caption, Body and at most Title
   (20), the largest whose line and mark stand in the cell whole (`MonthCard.StepOf`); the letters and the weeks' numbers stay Caption. The room and
@@ -437,7 +437,7 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
   month said once where the language writes it first. Tests `ComingRulesTests.S21831_`.
 - **[S-21832]** **It asks for the days it speaks of**: the month and the year for 120 days from today besides those on view, the strip for 14; paged
   past those, or into the past, for the days on view alone. Tests `ComingRulesTests.S21832_`.
-- **[S-21834]** **The year leads with the next trip, holiday or birthday**: how far off it is, its name and its days, over the small months. From 560 wide
+- **[S-21834]** **The year leads with the next trip, holiday or birthday**: how far off it is, its name and its days, over the small months. From 600 wide
   a list stands beside them: what comes after it, then what is over; it neither moves nor resizes the months. A narrower card has the next ones under them once all twelve stand. A year gone by
   leads with what it ended on. With nothing to come it says so, and the days left in the year. A card of one line says the name where it
   stands whole with its first day, else the day alone. Tests `CalendarCardsTests.S21834_`.
@@ -445,7 +445,7 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
   at most, lines of equal length where all twelve stand. A card that holds fewer shows those up to today's month. The days are squares ([S-21824]) or, with Day numbers,
   numbers where one such month stands whole. Tests `CalendarCardsTests.S21835_`.
 - **[S-21836]** **The week strip is seven columns as high as their days are booked**, the busiest filling its column, parted by the calendars in their colours, under their
-  weekdays, numbers and hours ("3h", "free", "all day"; only today's where the seven do not stand). A day an event lasts whole is tinted in its colour. Under or, from 660 wide,
+  weekdays, numbers and hours ("3h", "free", "all day"; only today's where the seven do not stand). A day an event lasts whole is tinted in its colour. Under or, from 720 wide,
   beside them the chosen day's events ([S-21828]); a click on a day chooses it. A smaller card says today's booked hours, with the columns as soon as
   they stand. Tests `CalendarCardsTests.S21836_`.
 - **[S-21837]** **Every time and length in their sentences is the app's one wording** (`CardWords` over [S-21864]): "3h today", "12h booked", "Next at 11:00 AM".
