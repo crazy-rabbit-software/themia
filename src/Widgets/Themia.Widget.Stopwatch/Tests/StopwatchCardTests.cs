@@ -133,7 +133,7 @@ public sealed class StopwatchCardTests
     [InlineData(560, 130, true)]
     [InlineData(560, 400, false)]
     [InlineData(560, 400, true)]
-    public void S21519_its_facts_and_its_strip_stand_with_the_title_bar_and_without_it(double width, double height, bool hidden)
+    public void S21559_its_facts_and_its_strip_stand_with_the_title_bar_and_without_it(double width, double height, bool hidden)
     {
         foreach (var now in new[] { Now, T0 + TimeSpan.FromHours(1.03), T0 + TimeSpan.FromHours(3) })
         {

@@ -183,7 +183,7 @@ public sealed class PomodoroCardTests
     }
 
     [Fact]
-    public void S21519_with_its_title_bar_hidden_a_card_130_high_has_its_facts_beside_its_figure_and_its_strip()
+    public void S21567_with_its_title_bar_hidden_a_card_130_high_has_its_facts_beside_its_figure_and_its_strip()
     {
         foreach (var plan in new[] { Plan(), Plan(running: false), Plan(index: 3, remaining: 192, length: 300) })
         {
