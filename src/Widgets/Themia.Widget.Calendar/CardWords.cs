@@ -23,41 +23,6 @@ public static class CardWords
     public static string NextAt(Locale locale, DateTimeOffset start, TimeZoneInfo zone, bool brief = false)
         => (brief ? CalendarStr.Calendar_NextShort : CalendarStr.Calendar_NextAt).Format(locale, ("time", ScheduleWords.Clock(locale, start, zone)));
 
-    /// <summary>
-    /// A name in one line of <paramref name="room"/>: whole, else cut with an ellipsis, never right after a space or a hyphen: the word that would end so
-    /// goes whole ("Budget…", not "Budget check-…").
-    /// </summary>
-    public static string Name(string name, double room, Func<string, double> wide)
-    {
-        ArgumentNullException.ThrowIfNull(name);
-        ArgumentNullException.ThrowIfNull(wide);
-        if (wide(name) <= room)
-        {
-            return name;
-        }
-
-        const string Cut = "\u2026";
-        var ends = System.Globalization.StringInfo.ParseCombiningCharacters(name);
-        for (var i = ends.Length - 1; i > 0; i--)
-        {
-            var kept = name[..ends[i]];
-            if (wide(kept.TrimEnd() + Cut) > room)
-            {
-                continue;
-            }
-
-            if (kept[^1] is '-' or '\u2010' or '\u2011')
-            {
-                var word = kept.LastIndexOf(' ');
-                kept = word > 0 ? kept[..word] : kept.TrimEnd('-', '\u2010', '\u2011');
-            }
-
-            return kept.TrimEnd() + Cut;
-        }
-
-        return name;
-    }
-
     /// <summary>How many lines <paramref name="text"/> takes in <paramref name="room"/>, broken at its spaces alone (never at one that does not break); <paramref name="wide"/> measures.</summary>
     public static int Lines(string text, double room, Func<string, double> wide)
     {

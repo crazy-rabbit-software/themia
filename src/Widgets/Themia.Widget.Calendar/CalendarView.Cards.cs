@@ -125,6 +125,10 @@ internal sealed partial class CalendarView
 
     // ---- words -----------------------------------------------------------------------------------------
 
+    /// <summary>[S-21837] A name in one line of <paramref name="room"/>: whole where it stands, else cut as an event's row cuts one.</summary>
+    private string Named(string name, TypeStep step, double room)
+        => _ruler.Wide(name, step) <= room ? name : EventRowLayout.Cut(name, step, room, _ruler.Wide);
+
     /// <summary>The first of <paramref name="sayings"/> that stands whole in <paramref name="width"/> on <paramref name="step"/>, else the last.</summary>
     private string Fitting(TypeStep step, double width, params string[] sayings)
         => sayings.FirstOrDefault(s => _ruler.Wide(s, step) <= width) ?? sayings[^1];
@@ -476,7 +480,7 @@ internal sealed partial class CalendarView
 
         // How long it lasts stands whole after how far off it is, or not at all.
         var facts = item.Days > 1 ? Fitting(FamilyType.Caption, room, when + ScheduleWords.Dot + Str.Schedule_Days.Plural(item.Days), when) : when;
-        row.Stand(Line(FamilyType.Body, PartSide.Start, 1, new Said(CardWords.Name(name, room, t => _ruler.Wide(t, FamilyType.Body)), over ? ColourRole.TextTertiary : ColourRole.TextPrimary)), x, 2 * Unit, room, FamilyType.Body.LineHeight);
+        row.Stand(Line(FamilyType.Body, PartSide.Start, 1, new Said(Named(name, FamilyType.Body, room), over ? ColourRole.TextTertiary : ColourRole.TextPrimary)), x, 2 * Unit, room, FamilyType.Body.LineHeight);
         row.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(facts, over ? ColourRole.TextTertiary : ColourRole.TextSecondary)), x, 21 * Unit, room, FamilyType.Caption.LineHeight);
         var element = new Border { Child = row };
         ItemMark.Mark(element);

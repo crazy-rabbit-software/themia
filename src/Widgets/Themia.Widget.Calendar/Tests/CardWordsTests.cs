@@ -1,5 +1,7 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Schedule;
 using Xunit;
 
 namespace Themia.Widget.Calendar.Tests;
@@ -32,16 +34,20 @@ public sealed class CardWordsTests
     [InlineData("Budget check-in with Northwind")]
     [InlineData("Weekend in the mountains")]
     [InlineData("Mia Chen turns 32")]
-    public void S21837_a_cut_name_ends_in_a_word_at_every_width(string name)
+    public void S21837_a_name_is_cut_as_an_events_row_cuts_it_and_more_room_never_says_fewer_letters(string name)
     {
+        static double Wide(string text, TypeStep step) => text.Length;
+        var before = 0;
         for (var room = 3; room < name.Length; room++)
         {
-            var said = CardWords.Name(name, room, t => t.Length);
+            var said = EventRowLayout.Cut(name, FamilyType.Body, room, Wide);
             Assert.True(said.Length <= room && said[^1] == '\u2026' && said[^2] is not (' ' or '-'), $"{room}: {said}");
+            Assert.True(said.Length >= before, $"{room}: {said}");
+            before = said.Length;
         }
 
-        Assert.Equal(name, CardWords.Name(name, name.Length, t => t.Length));
-        Assert.Equal("Budget\u2026", CardWords.Name("Budget check-in", 14, t => t.Length));
+        Assert.Equal(name, EventRowLayout.Cut(name, FamilyType.Body, name.Length + 1, Wide));
+        Assert.Equal("Budget check\u2026", EventRowLayout.Cut("Budget check-in", FamilyType.Body, 14, Wide));
     }
 
     [Fact]
