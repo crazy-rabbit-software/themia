@@ -32,11 +32,16 @@ public class FormattingTests
     [InlineData(2, 7.99, "2.0", "8 GB")]
     [InlineData(21.4, 36.5, "21", "37 GB")]
     [InlineData(9.97, 16, "10", "16 GB")]
-    [InlineData(0.2, 16, "0.2", "16 GB")]
-    [InlineData(0.001, 16, "0.1", "16 GB")]
+    [InlineData(0.2, 16, "0.20", "16 GB")]
+    [InlineData(0.21, 16, "0.21", "16 GB")]
+    [InlineData(0.94, 16, "0.94", "16 GB")]
+    [InlineData(0.96, 16, "1.0", "16 GB")]
+    [InlineData(0.005, 16, "0.01", "16 GB")]
+    [InlineData(0.001, 16, "0.0", "16 GB")]
+    [InlineData(931, 931, "931", "931 GB")]
     [InlineData(0, 16, "0", "16 GB")]
-    [InlineData(0.5, 5.5, "0.5", "5.5 GB")]
-    [InlineData(512, 2048, "0.5", "2 TB")]
+    [InlineData(0.5, 5.5, "0.50", "5.5 GB")]
+    [InlineData(512, 2048, "0.50", "2 TB")]
     public void S21385_a_part_of_a_whole_is_written_in_the_wholes_unit(double part, double whole, string figure, string total)
         => Assert.Equal((figure, total), Formatting.BytesOf(Locale.En, part * (1L << 30), whole * (1L << 30)));
 

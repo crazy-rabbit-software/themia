@@ -104,9 +104,9 @@ internal static class GpuFacts
         return Strings.Format(locale, Str.Readings_Of, ("used", part), ("total", whole));
     }
 
-    /// <summary>The widest a part of <paramref name="total"/> is written, whatever it is now: the whole of it, or a part with a decimal ("8.8 of 16 GB").</summary>
+    /// <summary>The widest a part of <paramref name="total"/> is written, whatever it is now: the whole of it, or a part under one of its unit ("0.88 of 16 GB").</summary>
     private static string Widest(Locale locale, ulong total)
-        => FigureTemplate.Of(new[] { 1, 0.5, 0.25, 0.05, 0.005 }.Select(share => UsedOf(locale, (ulong)(total * share), total)).MaxBy(said => said.Length)!);
+        => FigureTemplate.Of(new[] { 1, 0.5, 0.25, 0.05, 0.005, 0.0005 }.Select(share => UsedOf(locale, (ulong)(total * share), total)).MaxBy(said => said.Length)!);
 
     private static double Share(ulong used, ulong total) => Math.Clamp((double)used / total, 0, 1);
 }

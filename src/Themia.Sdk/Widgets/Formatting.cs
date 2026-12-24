@@ -56,10 +56,10 @@ public static class Formatting
         => Strings.Format(locale, Str.WidgetsB_Units_PerSecond, ("value", Bytes(locale, bytesPerSecond)));
 
     /// <summary>
-    /// [S-21385] A part of a whole in the whole's one unit, for a line that writes the unit once ("2.2 of 8 GB", "0.2 of 16 GB"):
-    /// the part's figure alone and the whole with its unit. One decimal under 10, none from 10; the whole drops a decimal
-    /// that says nothing ("8 GB"), the part keeps it, so a live figure does not change its length as it passes a round one.
-    /// A part that is something never reads "0".
+    /// [S-21385] A part of a whole in the whole's one unit, for a line that writes the unit once ("2.2 of 8 GB", "0.21 of 16 GB"):
+    /// the part's figure alone and the whole with its unit. One decimal under 10, two under 0.95 of the unit, none from 10; the whole drops
+    /// a decimal that says nothing ("8 GB"), the part keeps it, so a live figure does not change its length as it passes a round one.
+    /// A part that is something never reads "0": under 0.005 it is "0.0".
     /// </summary>
     public static (string Part, string Whole) BytesOf(Locale locale, double part, double whole)
     {
@@ -73,8 +73,16 @@ public static class Formatting
         }
 
         var all = Math.Round(size / scale, 1, MidpointRounding.AwayFromZero);
-        var some = double.IsFinite(part) && part > 0 ? Math.Max(0.1, Math.Round(part / scale, 1, MidpointRounding.AwayFromZero)) : 0;
-        return (LocaleFormat.Number(locale, some, some is 0 or >= 10 ? 0 : 1), Unit(locale, unit, LocaleFormat.Number(locale, all, all >= 10 || all == Math.Floor(all) ? 0 : 1)));
+        var share = double.IsFinite(part) && part > 0 ? part / scale : 0;
+        var tenths = Math.Round(share, 1, MidpointRounding.AwayFromZero);
+        var some = share switch
+        {
+            0 => LocaleFormat.Number(locale, 0, 0),
+            < 0.005 => LocaleFormat.Number(locale, 0, 1),
+            < 0.95 => LocaleFormat.Number(locale, Math.Round(share, 2, MidpointRounding.AwayFromZero), 2),
+            _ => LocaleFormat.Number(locale, tenths, tenths >= 10 ? 0 : 1),
+        };
+        return (some, Unit(locale, unit, LocaleFormat.Number(locale, all, all >= 10 || all == Math.Floor(all) ? 0 : 1)));
     }
 
     private static string Unit(Locale locale, int unit, string value)

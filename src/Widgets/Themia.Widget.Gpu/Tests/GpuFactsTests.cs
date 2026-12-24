@@ -55,14 +55,14 @@ public sealed class GpuFactsTests
     {
         var facts = Load(0.03, 0.01, Card(used: 300UL << 20));
         Assert.Equal("888", facts.Figure.Held);
-        Assert.Equal(["8.8 of 8 GB", "888 °C", "8.8 of 88 GB", "8,888 RPM"], facts.Rows.Select(r => r.Held));
-        Assert.Equal("8.8 of 8 GB memory, 888 °C", facts.Contexts[0].Held);
+        Assert.Equal(["8.88 of 8 GB", "888 °C", "8.88 of 88 GB", "8,888 RPM"], facts.Rows.Select(r => r.Held));
+        Assert.Equal("8.88 of 8 GB memory, 888 °C", facts.Contexts[0].Held);
     }
 
     [Fact]
     public void S21390_the_facts_stand_in_the_order_a_larger_card_adds_them()
     {
-        Assert.Equal([("Memory", "2.0 of 8 GB"), ("Temperature", "53 °C"), ("Shared memory", "0.2 of 16 GB"), ("Fan", "2,150 RPM")], Rows(Card()));
+        Assert.Equal([("Memory", "2.0 of 8 GB"), ("Temperature", "53 °C"), ("Shared memory", "0.21 of 16 GB"), ("Fan", "2,150 RPM")], Rows(Card()));
         var rows = GpuFacts.Rows(Locale.En, Card(), MeterSpan.Empty);
         Assert.Equal([0.25, null, 214.0 / (16 * 1024), null], rows.Select(r => r.Fact.Share));
         Assert.Equal(["Shared"], rows[2].Fact.Shorter);

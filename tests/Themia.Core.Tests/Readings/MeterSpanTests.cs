@@ -205,7 +205,7 @@ public sealed class MeterSpanTests
     {
         const double gb = 1L << 30;
         Assert.Equal("21 of 37 GB", MeterWords.Of(Locale.En, 21 * gb, 37 * gb));
-        Assert.Equal("0.5 of 8 GB", MeterWords.Of(Locale.En, gb / 2, 8 * gb));
+        Assert.Equal("0.50 of 8 GB", MeterWords.Of(Locale.En, gb / 2, 8 * gb));
         Assert.Equal(new MeterWord("15", " GB free"), MeterWord.In("15 GB free", "15 GB"));
         Assert.Equal(new MeterWord("Free: 15 GB"), MeterWord.In("Free: 15 GB", "15 GB"));
     }
