@@ -30,17 +30,19 @@ public static class MixerItems
     public static ItemDraw Unled { get; } = new([], Shape with { Lead = false });
 
     /// <summary>
-    /// [S-21021] The title of an app in a Compact row <paramref name="width"/> wide: its name, without the publisher's leading word where the whole
+    /// [S-21021] The title of an app in a row <paramref name="width"/> wide: its name, without the publisher's leading word where the whole
     /// does not stand in the name's room (so "Microsoft Edge" and "Microsoft Teams" are never cut to the same letters): the column of names
-    /// before the slider, on a narrow row the line over the bar ([S-21618]).
+    /// before the slider, on a narrow row the line over the bar ([S-21618]),
+    /// on a <paramref name="regular"/> one the line over the slider, up to the word it <paramref name="says"/> (none: null).
     /// </summary>
-    public static string Title(string name, double width, bool led, TextWidth wide)
+    public static string Title(string name, double width, bool led, TextWidth wide, bool regular = false, string? says = null)
     {
         ArgumentNullException.ThrowIfNull(wide);
-        var slides = width >= ItemRows.SliderFrom;
+        var slides = !regular && width >= ItemRows.SliderFrom;
         var room = slides ? Math.Floor(width * ItemRows.NameShare)
-            : width - (2 * FamilySpace.Inset) - (led ? FamilyShape.Icon + FamilySpace.GlyphGap : 0) - FamilyShape.SmallButton - FamilySpace.ColumnGap;
-        return wide(name, slides ? FamilyType.Body : FamilyType.Caption) <= room ? name : PlayingApps.Short(name);
+            : width - (2 * FamilySpace.Inset) - (led ? (regular ? FamilyShape.IconLarge : FamilyShape.Icon) + FamilySpace.GlyphGap : 0) - FamilyShape.SmallButton - FamilySpace.ColumnGap
+                - (regular && says is not null ? wide(says, FamilyType.Caption) + FamilySpace.ColumnGap : 0);
+        return wide(name, regular || slides ? FamilyType.Body : FamilyType.Caption) <= room ? name : PlayingApps.Short(name);
     }
 
     /// <summary>
