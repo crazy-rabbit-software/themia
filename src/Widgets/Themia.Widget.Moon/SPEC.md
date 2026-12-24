@@ -17,22 +17,25 @@ words the frame gets), `MoonView.cs` (the disc and the path), `MoonMenu.cs` (the
   nothing is fetched. No month of discs (WR-28): the coming phases are rows. One look, no Style choice. The box alone chooses the
   form (the frame's, `AnswerPlan`). Tests `MoonTests.S21260_` walk every box from 20 to 800.
 - **[S-21261]** **Its words** (`MoonWords`, pure, every sentence a whole translatable pattern): "Full moon tomorrow", on any other
-  day the phase and the next of the two; under a title bar "Full tomorrow", as the bar names the moon. The smallest forms say
+  day the phase and the next of the two; under a title bar "Full tomorrow", as the bar names the moon, and
+  there "Full on Thu": each sentence holds its room for every other of the year, so all of them stand at one size in a box. The smallest forms say
   "Full" or how much is lit, and no larger one drops it: it leads the line beside or under the phase, unless a
   row says it (`MoonTests.S21260_`). A form and a wording are chosen by the widest time, weekday, share and count of days
   (`MoonWords.Widest`, [S-22444]), so the card stands still from one night to the next (`MoonTests.S21261_`). Dates, shares and "in 15 days" are the app's one formatter's (`LocaleFormat`,
   `Formatting.Percent`). Tests `MoonWordsTests.S21261_`.
 - **[S-21262]** **The days round a full or new moon** are said by day where the observer is: yesterday, today, tomorrow, in two days
-  by its weekday. Outside them the moon is waxing or waning, whatever the eight names still call it ([S-164]). Tests
+  by its weekday. A day with a name of its own is said by that name in the small boxes too ("Full today", "Full" over "Today"); yesterday's and
+  tomorrow's give way to the weekday where they do not fit, today's never. Outside them the moon is waxing or waning, whatever the eight names still call it ([S-164]). Tests
   `MoonWordsTests.S21262_`.
 - **[S-21263]** **Tonight, and the path**: up now until its set, up tonight from its rise, or "Not up tonight" with its next rise
   where the whole pass is by day; where it does not set or does not rise the line says so and there is no path. The path is the
   pass's real one from its rise at the card's left edge to its set at the right (`SkyTrack.Points`): the accent over its wash where
   the sky is dark (the sun under the civil 6°), quiet where it is light, a dot at now while the moon is up. Its axis says Rise, from
   180 wide Midnight, and Set, from 260 wide with its time; "Up all night" stands in a graph of 70 or higher when the moon is up from
-  dusk to dawn. Tests `MoonWordsTests.S21263_`.
+  dusk to dawn. It is never higher than half the card's width ([S-21270]). A small tile says "Up until 12:12" before it says "Until"
+  alone. Tests `MoonWordsTests.S21263_`.
 - **[S-21264]** **The facts**: the coming full and new moons the answer does not name, each led by its own small disc, how much is lit
-  now, the hours of dark sky and the set. Beside each other tonight's facts are the first column and the coming phases the second, never
+  now, the hours of dark sky, the set and a third coming phase. Beside each other tonight's facts are the first column and the coming phases the second, never
   mixed. What still grows is never "100%": only the day of the full moon is. Tests `MoonWordsTests.S21264_`.
 - **[S-21265]** **The disc** (`SkyMoonDisc`, root [S-169]) is the only picture and is never larger than the frame's (32): a larger card
   says more, it does not draw a larger moon. Every box has it but one: from 40 wide a box too small for both has the reading alone,

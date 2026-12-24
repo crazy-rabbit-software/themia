@@ -64,6 +64,22 @@ public sealed class MoonTests
         CardWalk.Same(At(27), At(29));
     }
 
+    /// <summary>The box alone gives the sentence its size: under the title bar a full moon today, a crescent and a half moon stand on one step.</summary>
+    [Fact]
+    public void S21261_the_sentence_has_one_size_on_every_day_of_a_month()
+    {
+        var sheets = Enumerable.Range(1, 30).Select(day => MoonCard.Sheet(
+            MoonWords.Of(Locale.En, MoonSky.Of(new DateTimeOffset(2026, 12, day, 20, 0, 0, TimeSpan.FromHours(1)), 47.37, 8.54, Zurich), Zurich), path: true)).ToList();
+        for (var width = 160; width <= 800; width += 10)
+        {
+            for (var height = 130; height <= 300; height += 10)
+            {
+                var steps = sheets.Select(sheet => CardWalk.Lay(sheet, width, height).Pieces.First(p => p.Part == AnswerPart.Text).Step.FontSize).Distinct().ToList();
+                Assert.True(steps.Count == 1 && (width < 320 || steps[0] == FamilyType.TitleSize), $"{width}x{height}: {string.Join(", ", steps)}");
+            }
+        }
+    }
+
     [Fact]
     public void S21265_the_disc_is_never_larger_than_the_blocks_picture()
     {
