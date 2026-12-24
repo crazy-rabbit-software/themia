@@ -215,7 +215,9 @@ public static class PowerActionRules
 
     /// <summary>[S-21066] A failure's second line, a sentence of its own: "Access denied". Null when it succeeded.</summary>
     public static string? FailureReason(Locale locale, PowerOutcome outcome)
-        => Reason(locale, outcome) is { Length: > 0 } reason ? char.ToUpperInvariant(reason[0]) + reason[1..] : null;
+        => Reason(locale, outcome) is not { Length: > 0 } reason ? null
+            : reason == Strings.Get(locale, Str.WidgetsC_Power_Reason_NotAllowed) && StringCatalog.Raw(locale, Str.WidgetsC_Power_Reason_NotAllowedLong) is { } whole ? whole
+            : char.ToUpperInvariant(reason[0]) + reason[1..];
 
     /// <summary>[S-21066] <see cref="FailureReason"/> in fewer words, the longest first, for a box that holds only a few.</summary>
     public static IReadOnlyList<string?> ShortReasons(Locale locale, PowerOutcome outcome)

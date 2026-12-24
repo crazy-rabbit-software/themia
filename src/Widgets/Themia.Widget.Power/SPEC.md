@@ -29,12 +29,13 @@ from the host's table, the kind's name and its Action line). Tests: `Tests/Power
   an unknown key: dropped on load, and that is logged. Test `PowerTests.S21060_`.
 - **[S-21062]** **What each state says** (`PowerButtonFacts`): at rest the name and what a press does, short on a tile ("Closes all apps",
   "Apps stay open", "Saves, then off", "A key wakes it"), whole on a line, with "needs 2 clicks" where it arms; armed [S-21064]; on
-  its way "Working", inert; failed [S-1915]; unavailable the name tertiary, "Off on this PC" or "Hibernation is turned off on this PC", no rows.
+  its way "Working", inert, its rows kept; failed [S-1915]; unavailable the name tertiary, "Off on this PC" or "Hibernation is turned off on this PC", no rows.
 - **[S-21063]** **The rows**: what stops playing (shut down, restart, sign out) or keeps playing (lock, display) by name ([S-21004]), how long the PC has
   run (shut down, restart), the battery and its time left (sleep, hibernate). A row with nothing to say is left out. The feeds are followed only while a
   row has room.
 - **[S-21064]** **Armed** the name is "Click again to shut down" where it fits, "Click again" on a tile with "to shut down" under it (a language
   without that phrase: the action's name), "Again?" where neither fits; the consequence stays under a line.
+  On a Transparent card it lies on a plate of its own ([S-21059]).
 - **[S-21066]** A failure is its title and its reason apart (`PowerActionRules.FailureTitle`, `FailureReason`), each a sentence of its own; a tile says the reason in fewer words (`ShortReasons`), and a card too
   small for the title the action's name, else "Failed".
 

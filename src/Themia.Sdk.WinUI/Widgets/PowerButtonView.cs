@@ -224,7 +224,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
 
         var locale = Strings.Current;
         var look = PowerButtonFacts.Look(button, DateTimeOffset.UtcNow);
-        Feed(rows: look is PowerLook.Rest or PowerLook.Armed or PowerLook.Failed && PressLayout.HasRows(_area.Width, _area.Height));
+        Feed(rows: look != PowerLook.Unavailable && PressLayout.HasRows(_area.Width, _area.Height));
         Run(button, look);
         var card = PowerButtonFacts.Card(locale, _action, look, button.Outcome, _feeds);
         _face.Show((width, height, measures) => PressLayout.Of(card, width, height, measures), Ink(look));
@@ -248,7 +248,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     /// <summary>[S-21062] What each state is drawn with; the glyph always bare.</summary>
     private PressInk Ink(PowerLook look) => look switch
     {
-        PowerLook.Armed => new PressInk(Glyph(_action), ColourRole.Critical, Name: ColourRole.Critical),
+        PowerLook.Armed => new PressInk(Glyph(_action), ColourRole.Critical, Name: ColourRole.Critical, Plate: true),
         PowerLook.Failed => new PressInk(Glyphs.Warning, ColourRole.Caution),
         PowerLook.Unavailable => new PressInk(Glyph(_action), ColourRole.TextDisabled, Name: ColourRole.TextTertiary),
         _ => new PressInk(Glyph(_action), ColourRole.TextPrimary),

@@ -83,7 +83,7 @@ public static class PowerButtonFacts
                 Disc: false,
                 WordFirst: true,
                 Runs: true),
-            PowerLook.Running => new PressCard(names, CardFacts.Of(Strings.Get(locale, Str.WidgetsC_Power_Working), Strings.Get(locale, Str.WidgetsC_Power_Working)), Disc: false, WordFirst: true),
+            PowerLook.Running => new PressCard(names, new CardFacts([new(Strings.Get(locale, Str.WidgetsC_Power_Working))], 0, consequence.Rows), Disc: false, WordFirst: true),
             PowerLook.Failed => new PressCard(
                 new PressNames([
                     new PressName(PowerActionRules.FailureTitle(locale, action)),
