@@ -25,6 +25,8 @@ public sealed class ListFaceTests
         yield return ("mail", new() { Answer = new("128 unread", "128", "unread"), First = new("Ada Lovelace") { End = Fact("Dec 14"), EndFrom = 160, Second = Fact("The engine is ready") }, Others = Names, Row = 40 });
         yield return ("clipboard", new() { First = new("Meet at the north gate at ten, bring the tickets") { End = Fact("2m"), Second = Fact("Ready to paste"), Sentence = true, Strong = true }, Glyph = "x" });
         yield return ("people", new() { First = new("Katherine Johnson-Whitfield") { Short = ["Katherine", "KJ"], End = Fact("+1 555 010 9988"), EndFrom = 240, Second = Fact("Northwind"), Lead = ItemLeadKind.Person }, Others = Names });
+        yield return ("phones", new() { First = new("Ada Lovelace") { Short = ["Ada", "AL"], End = Fact("now"), Second = Fact("+1 555 010 9988") with { Uncut = true }, Lead = ItemLeadKind.Person }, Others = Names });
+        yield return ("callers", new() { First = new("Ada Lovelace") { Short = ["Ada", "AL"], Second = Fact("555 0109") with { Uncut = true }, Lead = ItemLeadKind.Person }, Others = Names });
         yield return ("batteries", new() { Reading = new("Surface Slim Pen", "18 %", "18", ColourRole.Caution) { Short = ["Pen"], Level = 0.18, Note = "Low" }, Others = Names, Row = 60 });
         yield return ("no battery", new() { Answer = new("2 connected", "2", "connected"), Row = 60 });
         yield return ("drives", new() { Reading = new("D:", "95 %", "95") { Level = 0.95 }, Others = Names, Row = 40 });
@@ -104,7 +106,7 @@ public sealed class ListFaceTests
                 var (part, box) = (pieces[i], pieces[i].Box);
                 Assert.True(box == new GraphBox(Math.Round(box.X), Math.Round(box.Y), Math.Round(box.Width), Math.Round(box.Height)), $"{at}: {part.At} {box}");
                 Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width && box.Y + box.Height <= height, $"{at}: {part.At} {box} outside");
-                if (part.At is ListFaceAt.Answer or ListFaceAt.Figure or ListFaceAt.Word or ListFaceAt.End or ListFaceAt.Note)
+                if (part.At is ListFaceAt.Answer or ListFaceAt.Figure or ListFaceAt.Word or ListFaceAt.End or ListFaceAt.Note || part.Words is { Uncut: true })
                 {
                     Assert.True(Measure.Of(part.Words, part.Step) <= box.Width, $"{at}: {part.At} cut");
                 }
@@ -144,6 +146,18 @@ public sealed class ListFaceTests
         {
             Assert.All(pieces.Where(p => p.Box.Y < 20 && p.Words is not null), p => Assert.True(p.Box.X + p.Box.Width <= width - 24, $"{at}: {p.At} {p.Box}"));
         }
+    }
+
+    [Fact]
+    public void S22111_a_second_line_that_is_never_cut_stands_whole_or_not_at_all()
+    {
+        ListFace Of(bool uncut) => new() { First = new("Ada Lovelace") { Second = Fact("+1 555 010 9988") with { Uncut = uncut } } };
+        bool Said(bool uncut, double width) => ListFaces.Lay(Of(uncut), width, 60, Measure).Any(p => p.At == ListFaceAt.Second);
+        var whole = Measure.Of(Fact("+1 555 010 9988"), FamilyType.Caption) + 24;
+        Assert.True(whole > 110);
+        Assert.False(Said(true, whole - 1));
+        Assert.True(Said(false, whole - 1));
+        Assert.True(Said(true, whole));
     }
 
     [Fact]

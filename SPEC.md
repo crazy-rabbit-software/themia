@@ -6211,7 +6211,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   items after it, no more than the list of that height shows. A list with no answer (people, copied texts) says its first item. Tests `ListFaceTests.S22110_`.
 - **[S-22111]** **A box that contains another says all it says**, across the forms and into the list. A part comes at a
   box and stays; no length of a text takes it away: an answer keeps room for two digits, the end of an item stands only from the width its
-  list says it too, only a name may end in an ellipsis and never under 40. Words start on the inset of 12; the first line leaves the mark over the card's top end (a failed refresh) its room; a lone object
+  list says it too, only a name or a text may end in an ellipsis, a name never under 40; a second line that is never cut (`ItemFact.Uncut`: a phone
+  number, a figure) stands whole or not at all. Words start on the inset of 12; the first line leaves the mark over the card's top end (a failed refresh) its room; a lone object
   stands in the middle. Tests `ListFaceTests.S22111_`.
 - **[S-22113]** **A list whose answer is a reading** (`ListReading`: devices, drives, adapters, programs) hands over the first item's name, figure, level (a share
   and its colour) and word ("Low"). Under 60 wide the figure, bare where its unit does not fit; under 54 high the name and the figure at the end; a Stamp the
