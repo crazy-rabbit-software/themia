@@ -80,8 +80,8 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-1346]** A desktop widget with no `NoteId` creates a note of its own on first show (named after
   the widget's label, else "Note") and saves the id. A preview card (a debug render) creates nothing: it
   shows an empty draft that is never saved (original S-32).
-- **[S-1347]** A widget whose note was deleted (anywhere) says "This note was deleted" with the button "Pick a note" (the head's
-  picker; the title then "Choose a note", [S-20235]); it is never handed another note, and a pending edit to it is dropped (original S-36).
+- **[S-1347]** A widget whose note was deleted (anywhere) says "This note was deleted" ("Deleted" in a card without the room) as a set-up
+  message ([S-18672]) with the button "Choose a note" (the head's picker; the title says the same, [S-20235]); it is never handed another note, and a pending edit to it is dropped (original S-36).
 - **[S-1349]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Appearance ([S-3723]), then **Note** (the note shown at the end of its line;
   its submenu: a note when the shown note was deleted, the notes on this PC as a choice of one, each

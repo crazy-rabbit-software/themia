@@ -1,12 +1,12 @@
 {
   "$englishOnly": [
     "notes.deleted",
+    "notes.deletedShort",
     "notes.edited",
     "notes.editedYesterday",
     "notes.head.count",
     "notes.left",
     "notes.notSavedTrying",
-    "notes.pick",
     "widgetsC.notes.settings.clear.nothing",
     "widgetsC.notes.moreOptions"
   ],
@@ -14,10 +14,10 @@
   "common.paste": "Paste",
   "notes.deleteTitle": "Delete note",
   "notes.deleted": "This note was deleted",
+  "notes.deletedShort": "Deleted",
   "notes.edited": "Edited {when}",
   "notes.editedYesterday": "Edited yesterday",
   "notes.notSavedTrying": "Not saved, trying again",
-  "notes.pick": "Pick a note",
   "notes.namePlaceholder": "Note title",
   "notes.newName": "New note",
   "notes.newNote": "New note",

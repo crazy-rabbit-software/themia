@@ -434,9 +434,15 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         }
         else
         {
-            // [S-1347] A deleted note's own way on: the picker, from the message too.
-            var pick = _state == NoteState.Deleted ? NotesStr.Notes_Pick.Text() : null;
-            _message.Show(_state == NoteState.Unreadable ? StatusKind.Problem : StatusKind.Empty, Glyphs.Note, sentence!, pick, pick is null ? null : OnPickerClick);
+            // [S-1347] A deleted note's own way on: the picker, from the message too, in the title's words. It asks for a note as a set-up does.
+            var gone = _state == NoteState.Deleted;
+            _message.Show(
+                gone ? StatusKind.Setup : _state == NoteState.Unreadable ? StatusKind.Problem : StatusKind.Empty,
+                Glyphs.Note,
+                sentence!,
+                gone ? NotesStr.WidgetsC_Notes_ChooseNote.Text() : null,
+                gone ? OnPickerClick : null,
+                shorter: gone ? [NotesStr.Notes_DeletedShort.Text()] : null);
         }
 
         if (Finding)
