@@ -66,18 +66,30 @@ public static class DeviceBatteriesItems
 
     /// <summary>
     /// [S-10000] [S-16665] [S-16959] WR-10: no battery to show keeps the face: the list is in a state, the devices glyph and
-    /// why ("No connected device reports its battery", "Couldn't read the batteries" a problem, reading), said inside the first of the
-    /// list's placeholders ([S-16959]).
+    /// why ("No connected device reports its battery", "Couldn't read the batteries" a problem, loading). [S-22144] Said shorter where the
+    /// card has no room for the sentence; a failed read has <paramref name="retry"/>.
     /// </summary>
-    public static ItemListState State(DeviceBatteryStatus status, Locale locale)
+    public static ItemListState State(DeviceBatteryStatus status, Locale locale, Action retry)
     {
         var why = status switch
         {
             DeviceBatteryStatus.Failed => DeviceBatteriesStr.DeviceBatteries_Failed.Text(locale),
-            DeviceBatteryStatus.Loading => Strings.Get(locale, Str.Common_Loading),
+            DeviceBatteryStatus.Loading => Strings.Get(locale, Str.Shell_Fetch_Loading),
             _ => DeviceBatteriesStr.DeviceBatteries_Empty.Text(locale),
         };
-        return new ItemListState(status == DeviceBatteryStatus.Failed ? StatusKind.Problem : StatusKind.Empty, why);
+        var failed = status == DeviceBatteryStatus.Failed;
+        return new ItemListState(
+            failed ? StatusKind.Problem : StatusKind.Empty,
+            why,
+            failed ? new ItemStateAction(Strings.Get(locale, Str.Common_Retry), retry) { Glyph = Glyphs.Refresh } : null)
+        {
+            Shorter = status switch
+            {
+                DeviceBatteryStatus.Failed => [Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)],
+                DeviceBatteryStatus.Loading => [],
+                _ => [DeviceBatteriesStr.DeviceBatteries_None.Text(locale)],
+            },
+        };
     }
 
     /// <summary>[S-10005] A device's menu: Windows' Bluetooth &amp; devices page, [S-21767] Show as desktop icon (a device's), and Refresh.</summary>

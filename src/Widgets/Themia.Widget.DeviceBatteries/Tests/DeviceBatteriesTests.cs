@@ -188,10 +188,24 @@ public sealed class DeviceBatteriesTests
     [Fact]
     public void S10000_no_battery_to_show_is_a_state_of_the_list_with_why_and_a_failed_read_a_problem()
     {
-        var none = DeviceBatteriesItems.State(DeviceBatteryStatus.Ok, Locale.En);
+        var none = DeviceBatteriesItems.State(DeviceBatteryStatus.Ok, Locale.En, () => { });
         Assert.Equal((StatusKind.Empty, DeviceBatteriesStr.DeviceBatteries_Empty.Text(Locale.En)), (none.Kind, none.Sentence));
-        Assert.Equal(StatusKind.Problem, DeviceBatteriesItems.State(DeviceBatteryStatus.Failed, Locale.En).Kind);
-        Assert.Equal(StatusKind.Empty, DeviceBatteriesItems.State(DeviceBatteryStatus.Loading, Locale.En).Kind);
+        Assert.Equal(StatusKind.Problem, DeviceBatteriesItems.State(DeviceBatteryStatus.Failed, Locale.En, () => { }).Kind);
+        Assert.Equal(StatusKind.Empty, DeviceBatteriesItems.State(DeviceBatteryStatus.Loading, Locale.En, () => { }).Kind);
+    }
+
+    [Theory]
+    [InlineData(DeviceBatteryStatus.Ok, "No connected device reports its battery", "No batteries")]
+    [InlineData(DeviceBatteryStatus.Failed, "Couldn't read the batteries", "Could not load", "Failed")]
+    [InlineData(DeviceBatteryStatus.Loading, "Loading")]
+    public void S22144_every_state_says_itself_shorter_and_a_failed_read_has_retry(DeviceBatteryStatus status, params string[] wordings)
+    {
+        var tried = 0;
+        var state = DeviceBatteriesItems.State(status, Locale.En, () => tried++);
+        Assert.Equal(wordings, state.Wordings);
+        Assert.Equal(status == DeviceBatteryStatus.Failed, state.Action is { Label: "Retry", Glyph: not null });
+        state.Action?.Run();
+        Assert.Equal(status == DeviceBatteryStatus.Failed ? 1 : 0, tried);
     }
 
     [Fact]

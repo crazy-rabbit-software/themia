@@ -39,6 +39,8 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
 - **[S-22142]** **In a small card** (`DeviceBatteriesItems.Face`, root [S-22124]): the first device's battery, with "Low" while it is; with the
   percentage left out "1 low" over that device, its name alone while none is.
 - **[S-22143]** A stored Icon only is repaired to the name below the glyph (root [S-22125]): a glyph alone does not say which device it is.
+- **[S-22144]** **Why there is none, said shorter** (`DeviceBatteriesItems.State`, root [S-22523]): "No batteries", "Could not
+  load" then "Failed"; loading says "Loading". A failed read has Retry, which reads Windows again. Tests `DeviceBatteriesTests.S22144_`.
 - **[S-10004]** **Show charging devices** (on by default): off, a device whose source says it is
   charging is left out.
 - **[S-10005]** A click focuses a row; double-click or Enter opens Windows' Bluetooth & devices page
