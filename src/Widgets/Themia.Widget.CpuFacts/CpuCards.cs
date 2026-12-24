@@ -138,7 +138,7 @@ internal static class CpuCards
         DateTime[] days = [.. Enumerable.Range(0, 7).Select(d => new DateTime(2025, 12, 22 + d, 22, 58, 0))];
         FactWords near = new(Near(restart, up < TimeSpan.FromDays(7))) { Held = [.. days.Select(d => new FactWords(Near(d, week: true)))] };
         FactWords[] since = [Since(restart, up < TimeSpan.FromDays(7), [.. days.Select(d => Since(d, week: true))])];
-        var figure = FactFigure.Read(CpuRules.Uptime(locale, up)) with { Held = [FactFigure.Read(CpuRules.Uptime(locale, new TimeSpan(9, 23, 0, 0)))] };
+        var figure = FactFigure.Read(Formatting.Duration(locale, up, 2)) with { Held = [FactFigure.Read(Formatting.Duration(locale, new TimeSpan(9, 23, 0, 0), 2))] };
         return new FactCard(FactClass.Live, names, [figure])
         {
             Tags = tags,
