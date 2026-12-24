@@ -1,0 +1,219 @@
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>[S-22110] [S-22111] The small forms every list shares: which form a box takes, what stands in it, and that a larger one never says less.</summary>
+public sealed class ListFaceTests
+{
+    /// <summary>Half a letter's size each, a strong one a little more: what matters is the rule, not the font.</summary>
+    private static readonly ItemMeasure Measure = new(
+        (text, step) => Math.Ceiling(text.Length * step.FontSize * (step.SemiBold ? 0.54 : 0.5)),
+        step => step.LineHeight * 0.75);
+
+    private static readonly string[] Names = ["Sam Porter", "Bea", "Contoso Travel", "Noor Haddad", "Jo", "Kim", "Lee", "Max"];
+
+    private static ItemFact Fact(string text) => new(text);
+
+    /// <summary>One of each kind of list, by what it hands over.</summary>
+    private static IEnumerable<(string Kind, ListFace Face)> Kinds()
+    {
+        yield return ("tasks", new() { Answer = new("1 late", "1", "late", ColourRole.Critical), First = new("Send the invoice to the accountant before noon") { End = Fact("1 day late"), Lead = ItemLeadKind.Mark }, Others = Names, Foot = 30 });
+        yield return ("news", new() { Answer = new("5 today", "5", "today"), First = new("Harbour reopens after the storm as ferries resume their winter timetable") { End = Fact("6m"), EndFrom = 160, Second = Fact("World News"), Sentence = true }, Others = Names, Row = 60 });
+        yield return ("mail", new() { Answer = new("128 unread", "128", "unread"), First = new("Ada Lovelace") { End = Fact("Dec 14"), EndFrom = 160, Second = Fact("The engine is ready") }, Others = Names, Row = 40 });
+        yield return ("clipboard", new() { First = new("Meet at the north gate at ten, bring the tickets") { End = Fact("2m"), Second = Fact("Ready to paste"), Sentence = true, Strong = true }, Glyph = "x" });
+        yield return ("people", new() { First = new("Katherine Johnson-Whitfield") { Short = ["Katherine", "KJ"], End = Fact("+1 555 010 9988"), EndFrom = 240, Second = Fact("Northwind"), Lead = ItemLeadKind.Person }, Others = Names });
+        yield return ("batteries", new() { Reading = new("Surface Slim Pen", "18 %", "18", ColourRole.Caution) { Short = ["Pen"], Level = 0.18, Note = "Low" }, Others = Names, Row = 60 });
+        yield return ("no battery", new() { Answer = new("2 connected", "2", "connected"), Row = 60 });
+        yield return ("drives", new() { Reading = new("D:", "95 %", "95") { Level = 0.95 }, Others = Names, Row = 40 });
+        yield return ("adapters", new() { Reading = new("Wi-Fi", "3.4 MB/s", "3.4") { Note = "Down" }, Others = Names });
+        yield return ("a long reading", new() { Reading = new("Ethernet 2", "1,024.5 MB/s", "1k") { Level = 0.5, Note = "Down" }, Others = Names });
+        yield return ("another language", new() { Answer = new("12 überfällig", "12", "überfällig", ColourRole.Critical), First = new("Rechnung") { End = Fact("1 Tag zu spät"), EndFrom = 160, Second = Fact("Arbeit") }, Others = Names, Row = 40, Foot = 30 });
+        yield return ("programs", new() { Answer = new("10 new", "10", "new"), First = new("Outlook") { End = Fact("4m"), Second = Fact("Two messages"), Lead = ItemLeadKind.Picture }, Others = Names, Row = 60 });
+        yield return ("empty", new() { Answer = new("0 today", "0", "today") });
+        yield return ("nothing", new() { Glyph = "x" });
+    }
+
+    [Theory]
+    [InlineData(20, 20, ListFaceForm.Word)]
+    [InlineData(50, 400, ListFaceForm.Word)]
+    [InlineData(190, 50, ListFaceForm.Word)]
+    [InlineData(200, 50, ListFaceForm.Line)]
+    [InlineData(60, 60, ListFaceForm.Stamp)]
+    [InlineData(100, 800, ListFaceForm.Stamp)]
+    [InlineData(110, 60, ListFaceForm.Strip)]
+    [InlineData(800, 90, ListFaceForm.Strip)]
+    [InlineData(110, 100, ListFaceForm.Tile)]
+    [InlineData(150, 190, ListFaceForm.Tile)]
+    [InlineData(160, 100, ListFaceForm.List)]
+    [InlineData(110, 200, ListFaceForm.List)]
+    public void S22110_the_box_alone_picks_the_form(double width, double height, ListFaceForm form)
+        => Assert.Equal(form, ListFaces.Form(width, height));
+
+    /// <summary>What a card says by the names of its facts; in the list, all of the first item and the items its height shows whole.</summary>
+    private static IEnumerable<string> Says(ListFace face, double width, double height)
+    {
+        if (ListFaces.Form(width, height) == ListFaceForm.List)
+        {
+            return ["the answer", "its word", "the first", "its level", "its note", "its end", "its second line", .. Enumerable.Range(0, Math.Max(0, (int)((height - 30 - face.Foot) / face.Row) - 1)).Select(i => $"item {i}")];
+        }
+
+        return ListFaces.Lay(face, width, height, Measure).SelectMany(p => p.At switch
+        {
+            ListFaceAt.Answer => ["the answer", "its word"],
+            ListFaceAt.Figure => ["the answer"],
+            ListFaceAt.Word => ["its word"],
+            ListFaceAt.Name => ["the first"],
+            ListFaceAt.End => ["its end"],
+            ListFaceAt.Level => ["its level"],
+            ListFaceAt.Note => ["its note"],
+            ListFaceAt.Second => ["its second line"],
+            ListFaceAt.Other => [$"item {p.Index}"],
+            _ => (string[])[],
+        });
+    }
+
+    [Fact]
+    public void S22111_a_box_that_contains_another_says_all_of_it_across_the_forms_and_into_the_list()
+    {
+        foreach (var (kind, face) in Kinds())
+        {
+            BoxWalk.Contain(kind, (w, h) => Says(face, w, h));
+        }
+    }
+
+    private static IEnumerable<(string At, ListFace Face, double Width, double Height, IReadOnlyList<ListFacePiece> Pieces)> Every(double status)
+        => from kind in Kinds()
+           from width in Enumerable.Range(2, 79).Select(i => i * 10.0).Concat([59, 109, 159, 199])
+           from height in Enumerable.Range(2, 19).Select(i => i * 10.0).Concat([53, 54, 99])
+           let pieces = ListFaces.Lay(kind.Face, width, height, Measure, status)
+           select ($"{kind.Kind} {width}x{height} a mark {status}", kind.Face, width, height, pieces);
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(24)]
+    public void S22111_every_part_stands_whole_inside_its_card_over_nothing_else_and_only_a_name_is_cut(double status)
+    {
+        foreach (var (at, face, width, height, pieces) in Every(status))
+        {
+            Assert.True(pieces.Count > 0 || ListFaces.Form(width, height) == ListFaceForm.List, $"{at}: nothing");
+            for (var i = 0; i < pieces.Count; i++)
+            {
+                var (part, box) = (pieces[i], pieces[i].Box);
+                Assert.True(box == new GraphBox(Math.Round(box.X), Math.Round(box.Y), Math.Round(box.Width), Math.Round(box.Height)), $"{at}: {part.At} {box}");
+                Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width && box.Y + box.Height <= height, $"{at}: {part.At} {box} outside");
+                if (part.At is ListFaceAt.Answer or ListFaceAt.Figure or ListFaceAt.Word or ListFaceAt.End or ListFaceAt.Note)
+                {
+                    Assert.True(Measure.Of(part.Words, part.Step) <= box.Width, $"{at}: {part.At} cut");
+                }
+
+                if (part.At == ListFaceAt.Name && Measure.Of(part.Words, part.Step) > box.Width)
+                {
+                    Assert.True(box.Width >= RowNarrow.NameLeast, $"{at}: a stub of {box.Width}");
+                }
+
+                foreach (var other in pieces.Skip(i + 1).Where(p => p.Align == part.Align || part.Align != InkAlign.Center))
+                {
+                    var b = other.Box;
+                    Assert.False(box.X < b.X + b.Width && b.X < box.X + box.Width && box.Y < b.Y + b.Height && b.Y < box.Y + box.Height, $"{at}: {part.At} {box} over {other.At} {b}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S22111_words_start_at_the_inset_and_end_as_far_from_the_other_edge()
+    {
+        foreach (var (at, _, width, height, pieces) in Every(0).Where(e => ListFaces.Form(e.Width, e.Height) is ListFaceForm.Line or ListFaceForm.Strip or ListFaceForm.Tile && e.Pieces.All(p => p.At != ListFaceAt.Glyph)))
+        {
+            Assert.True(pieces.Min(p => p.Box.X) == 12, $"{at}: starts at {pieces.Min(p => p.Box.X)}");
+            Assert.All(pieces.Where(p => p.Align == InkAlign.End), p => Assert.True(p.Box.X + p.Box.Width == width - 12, at));
+            if (ListFaces.Form(width, height) == ListFaceForm.Tile)
+            {
+                Assert.True(pieces.Min(p => p.Box.Y) == 12, $"{at}: top at {pieces.Min(p => p.Box.Y)}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S22111_the_first_line_leaves_the_mark_over_the_cards_top_end_its_room()
+    {
+        foreach (var (at, _, width, height, pieces) in Every(24).Where(e => e.Width >= 110 && e.Height >= 30))
+        {
+            Assert.All(pieces.Where(p => p.Box.Y < 20 && p.Words is not null), p => Assert.True(p.Box.X + p.Box.Width <= width - 24, $"{at}: {p.At} {p.Box}"));
+        }
+    }
+
+    [Fact]
+    public void S22111_whether_a_part_stands_does_not_follow_the_length_of_a_name_or_a_count_of_one_or_two_digits()
+    {
+        ListFace Of(string name, string count) => new() { Answer = new($"{count} late", count, "late"), First = new(name) { End = Fact("2d"), Second = Fact("Work") }, Others = Names };
+        foreach (var width in Enumerable.Range(2, 79).Select(i => i * 10.0))
+        {
+            foreach (var height in Enumerable.Range(2, 18).Select(i => i * 10.0))
+            {
+                string Parts(ListFace face) => string.Join(",", ListFaces.Lay(face, width, height, Measure).Select(p => (p.At, p.Index)));
+                var one = Parts(Of("Water the plants", "1"));
+                Assert.True(one == Parts(Of("Water the plants on the balcony and in the hall before the holidays", "1")), $"{width}x{height}: the name");
+                Assert.True(one == Parts(Of("Water the plants", "28")), $"{width}x{height}: the count");
+            }
+        }
+    }
+
+    [Fact]
+    public void S22113_a_reading_has_its_bar_in_a_stamp_a_strip_and_a_tile()
+    {
+        var kinds = Kinds().ToDictionary(k => k.Kind, k => k.Face);
+        foreach (var (width, height) in new[] { (60, 60), (160, 60), (300, 60), (110, 100) })
+        {
+            Assert.Contains(ListFaces.Lay(kinds["drives"], width, height, Measure), p => p.At == ListFaceAt.Level && p.Box.Height == 4);
+        }
+
+        // The device lists' tile: the name, the figure at Title, the bar, the word.
+        var tile = ListFaces.Lay(kinds["batteries"], 110, 100, Measure);
+        Assert.Equal([(ListFaceAt.Name, 12.0), (ListFaceAt.Figure, 32), (ListFaceAt.Level, 64), (ListFaceAt.Note, 72)], tile.Select(p => (p.At, p.Box.Y)));
+        Assert.Equal(FamilyType.Title, tile[1].Step);
+    }
+
+    [Fact]
+    public void S22113_no_part_comes_or_goes_as_a_reading_runs()
+    {
+        ListFace Of(string figure, string bare) => new() { Reading = new("Processor", figure, bare) { Hold = "100 %", Level = 0.5, Note = "Busy" }, Others = Names };
+        foreach (var width in Enumerable.Range(2, 79).Select(i => i * 10.0))
+        {
+            foreach (var height in Enumerable.Range(2, 18).Select(i => i * 10.0))
+            {
+                string Parts(ListFace face) => string.Join(",", ListFaces.Lay(face, width, height, Measure).Select(p => (p.At, p.Index, p.Step)));
+                Assert.True(Parts(Of("6 %", "6")) == Parts(Of("100 %", "100")), $"{width}x{height}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S22110_the_least_boxes_say_the_longest_wording_that_stands_whole()
+    {
+        var kinds = Kinds().ToDictionary(k => k.Kind, k => k.Face);
+        string? Said(string kind, double width, double height) => string.Join("/", ListFaces.Lay(kinds[kind], width, height, Measure).Where(p => p.Words is not null).Select(p => p.Words!.Text));
+        Assert.Equal("1", Said("tasks", 20, 20));
+        Assert.Equal("1 late", Said("tasks", 80, 20));
+        Assert.Equal("1/late", Said("tasks", 60, 60));
+        Assert.Equal("18", Said("batteries", 20, 20));
+        Assert.Equal("18 %", Said("batteries", 40, 20));
+        Assert.Equal("Pen/18 %", Said("batteries", 80, 20));
+        Assert.Equal("Pen/18 %/Low", Said("batteries", 60, 60));
+        Assert.Equal("Surface Slim Pen/18 %/Low", Said("batteries", 110, 100)![..25]);
+        Assert.Equal("2/connected", Said("no battery", 80, 60));
+        Assert.Equal("2/connected", Said("no battery", 110, 60));
+        Assert.Equal("2 connected", Said("no battery", 130, 60));
+        Assert.Equal("D:/95 %", Said("drives", 80, 20));
+        Assert.Equal("KJ", Said("people", 20, 20));
+        Assert.Equal("Katherine", Said("people", 60, 60));
+        Assert.Equal("0 today", Said("empty", 300, 60));
+
+        // A text that does not stand whole leaves its place to the kind's glyph, never to a stub.
+        Assert.Equal(ListFaceAt.Glyph, Assert.Single(ListFaces.Lay(kinds["clipboard"], 20, 20, Measure)).At);
+        Assert.Equal(ListFaceAt.Name, Assert.Single(ListFaces.Lay(kinds["clipboard"], 80, 20, Measure)).At);
+    }
+}

@@ -6204,6 +6204,22 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   or two rows a small card shows are not dimmed as if they were off. Tests `MailDriveLayoutTests.S20846_`.
 - **[S-21608]** **Only a row the edge cuts is faded** (`ListFade.Opacity`): the last row that stands whole is drawn plain, whether or not more
   follow; the title bar's count says that they do. Test `MailDriveLayoutTests.S21608_`.
+- **[S-22110]** **One face for every list's small forms** (`ListFaces`, `ListFace`): from 160 x 100, or 110 x 200, a list is its title bar and
+  items; under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
+  figure alone, in the middle. Line (under 54 high): the answer, the first item, its end. Stamp (under 110 wide): the figure over its word,
+  or a picture over a name. Strip (under 100 high) and Tile (110 to 159 wide): the answer, the first item, its second line, in a tile the
+  items after it, no more than the list of that height shows. A list with no answer (people, copied texts) says its first item. Tests `ListFaceTests.S22110_`.
+- **[S-22111]** **A box that contains another says all it says**, across the forms and into the list. A part comes at a
+  box and stays; no length of a text takes it away: an answer keeps room for two digits, the end of an item stands only from the width its
+  list says it too, only a name may end in an ellipsis and never under 40. Words start on the inset of 12; the first line leaves the mark over the card's top end (a failed refresh) its room; a lone object
+  stands in the middle. Tests `ListFaceTests.S22111_`.
+- **[S-22113]** **A list whose answer is a reading** (`ListReading`: devices, drives, adapters, programs) hands over the first item's name, figure, level (a share
+  and its colour) and word ("Low"). Under 60 wide the figure, bare where its unit does not fit; under 54 high the name and the figure at the end; a Stamp the
+  name over the figure, then the word and the bar as far as the height holds them; a Strip the bar and the word under the line; a Tile the name, the figure
+  at Title, the bar, the word, the items after it. The figure is measured at the widest it can become (`Hold`), so no part comes or goes as it runs. Tests
+  `ListFaceTests.S22113_`.
+- **[S-22112]** Its view (`ListFaceView`, a `PlacedPanel`) draws those parts and decides nothing; a text is written on new words only, a lead is made
+  once for its item. The title bar's frame shows it in place of its headline.
 - **[S-20849]** **A list of files with no room for a named one shows their icons** (`MarkForms`, `MarksView`; a folder and a fence alike), 16 in
   cells of a row's side: a line or more of them under the title bar; alone, at least four, in a narrow tall card (and, where the user
   has hidden the title bar, in a low or a small one); from 200 across in a card too low for a title bar, in one line between the list's name and its
