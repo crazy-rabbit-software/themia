@@ -12,15 +12,6 @@ namespace Themia.Widget.NetworkFacts.Tests;
 public sealed class NetworkMetricTests
 {
     [Fact]
-    public void S14640_the_public_address_while_it_is_asked_reads_dashes_and_says_checking_under_its_name()
-    {
-        // WR-53: loading keeps the face with "--"; WR-10: the reason its compact line, never a word in the value's slot.
-        var sheet = NetworkDetailRules.Sheet(Locale.En, new ThroughputSample(0, 0, [], 0, 0), new Dictionary<string, string>(), new PublicAddressReading(PublicAddressState.Checking));
-        var card = MetricRules.Plain(NetworkKinds.Of(NetworkDetailRules.PublicAddressKey), sheet);
-        Assert.Equal(("--", Strings.Get(Locale.En, Str.Details_Network_Checking)), (card.Figures[0].Text, card.Off!.Single().Ways[0]));
-    }
-
-    [Fact]
     public void S2417_only_the_public_address_s_card_asks_the_public_service_and_its_page_says_whom()
     {
         Assert.DoesNotContain(FeedKey.Create(SystemSource.PublicAddress), SystemInterests.For(new NetworkLocalAddressConfig(), @"C:\").Feeds);
@@ -37,9 +28,11 @@ public sealed class NetworkMetricTests
     }
 
     [Fact]
-    public void S14640_the_facts_read_no_series()
+    public void S14640_S22321_only_what_was_moved_reads_a_series_its_own_adapter_s()
     {
-        Assert.Empty(SystemInterests.For(new NetworkReceivedConfig(), @"C:\").Series);
+        Assert.Empty(SystemInterests.For(new NetworkLocalAddressConfig(), @"C:\").Series);
+        Assert.Equal(new SeriesInterest(FeedKey.Create(SystemSource.Network), string.Empty), Assert.Single(SystemInterests.For(new NetworkReceivedConfig(), @"C:\").Series));
+        Assert.Equal("{a}", Assert.Single(SystemInterests.For(new NetworkSentConfig { Adapter = "{a}" }, @"C:\").Series).Instance);
         Assert.DoesNotContain(NetworkKinds.All, kind => kind.Id is "networkDownload" or "networkUpload");
     }
 

@@ -11,6 +11,7 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Facts;
 
 namespace Themia.Widget.NetworkFacts;
 
@@ -61,11 +62,14 @@ public abstract class NetworkMetricConfig(string key) : MetricConfig, IReadsSyst
     [JsonIgnore]
     public bool ShowsPublicAddress => Key == NetworkDetailRules.PublicAddressKey;
 
-    /// <summary>[S-2513] The addresses and the throughput; [S-2417] the public lookup only for the public address's card.</summary>
+    /// <summary>[S-2513] The addresses and the throughput; [S-2417] the public lookup only for the public address's card; [S-22321] the hour of what is counted.</summary>
     public SystemInterests SystemWants(string systemRoot)
-        => SystemInterests.Read(ShowsPublicAddress
+    {
+        var reads = SystemInterests.Read(ShowsPublicAddress
             ? [SystemSource.LocalAddresses, SystemSource.PublicAddress, SystemSource.Network]
             : [SystemSource.LocalAddresses, SystemSource.Network]);
+        return NetworkMetricPart.Counts(Key) ? reads with { Series = [NetworkMetricPart.Hour(this as IHoldsAdapter)] } : reads;
+    }
 
     public override WidgetConfig Clone()
     {
@@ -102,13 +106,20 @@ public abstract class NetworkAdapterMetricConfig(string key) : NetworkMetricConf
 /// and every card); the addresses are read before the throughput on a tick ([S-2501]), so the throughput's read is a
 /// new reading of one tick.
 /// </summary>
-internal sealed class NetworkMetricPart(string key) : SystemMetricPart
+internal sealed partial class NetworkMetricPart(string key) : SystemMetricPart
 {
     private readonly WatchSlot<ThroughputSample?> _throughput = new();
     private readonly WatchSlot<IReadOnlyDictionary<string, string>> _addresses = new();
     private readonly WatchSlot<PublicAddressReading> _public = new();
     private ISystemMetricHost? _host;
     private IHoldsAdapter? _adapter;
+    private FactSeries? _hour;
+
+    /// <summary>Whether <paramref name="key"/> is an amount moved, whose last hour the card says.</summary>
+    public static bool Counts(string key) => key is "received" or "sent";
+
+    /// <summary>[S-14963] The throughput's series of the chosen adapter, or of every counted one together.</summary>
+    public static SeriesInterest Hour(IHoldsAdapter? held) => new(FeedKey.Create(SystemSource.Network), NetworkAdapterRules.Normalise(held?.Adapter) ?? string.Empty);
 
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
     {
@@ -127,6 +138,9 @@ internal sealed class NetworkMetricPart(string key) : SystemMetricPart
             _public.Release();
         }
 
+        // [S-21971] The hour of an amount moved, while the box has room to say it; the throughput's read of the same tick shows it.
+        _hour ??= key == "sent" ? new FactSeries(static p => p.Second) : new FactSeries();
+        _hour.Hold(hub, Hour(_adapter), Counts(key) && (host.Reach.Context || host.Reach.Graph), static () => { });
         _throughput.Hold(hub, Sources.Network, _ => Show());
         Show();
     }
@@ -143,8 +157,7 @@ internal sealed class NetworkMetricPart(string key) : SystemMetricPart
             ? new PublicAddressReading(PublicAddressState.Off)
             : _public.HasValue ? _public.Value : new PublicAddressReading(PublicAddressState.Checking);
 
-        // [S-14963] The chosen adapter's own figures (Automatic: as always); one not there is "--" and why.
-        host.Present(MetricRules.Plain(NetworkKinds.Of(key), NetworkAdapterRules.Sheet(Strings.Current, _throughput.Value, addresses, publicAddress, _adapter)));
+        host.Present(NetworkCards.Of(Strings.Current, key, new NetworkRead(_throughput.Value, addresses, publicAddress, _adapter?.Adapter, _adapter?.AdapterName) { Span = _hour?.Span }));
     }
 
     public override void Detach()
@@ -152,6 +165,7 @@ internal sealed class NetworkMetricPart(string key) : SystemMetricPart
         _throughput.Release();
         _public.Release();
         _addresses.Release();
+        _hour?.Release();
         _host = null;
         _adapter = null;
     }
