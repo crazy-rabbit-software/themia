@@ -309,6 +309,10 @@ public static class BinCard
         return Stack(card);
     }
 
+    /// <summary>
+    /// Name, size and count one under the other. From 80 wide they begin at the left as the tile's do, on its inset or what the widest
+    /// size leaves of it; narrower boxes have no inset to begin on, and the lines stand in the middle.
+    /// </summary>
     private static List<BinPlace> Stack(Card card)
     {
         var step = Said(card, FamilyType.BodyStrong);
@@ -328,15 +332,22 @@ public static class BinCard
         var count = card.Words.Count.Length > 0 && card.Height >= CardForms.Of(76) && card.HeldCount <= room;
         var high = High(caption) + High(step) + (count ? High(caption) : 0);
         var top = Math.Min(FamilySpace.Inset, CardForms.Middle(card.Height, high));
-        var left = card.Side(BareSide);
+        var (left, side) = (card.Side(BareSide), BinSide.Middle);
+        if (card.Width >= CardForms.Of(80))
+        {
+            var widest = Math.Max(card.Held(step), Math.Max(card.Wide(name, caption), count ? card.HeldCount : 0));
+            (left, side) = (Math.Max(left, card.Side(Math.Min(FamilySpace.Inset, Math.Floor((card.Width - widest) / 2)))), BinSide.Left);
+            room = card.Width - (2 * left);
+        }
+
         var places = new List<BinPlace>
         {
-            new(BinPart.Name, new GraphBox(left, top, room, High(caption)), name, caption, BinSide.Middle),
-            new(BinPart.Figure, new GraphBox(left, top + High(caption), room, High(step)), card.Words.Value, step, BinSide.Middle, card.Words.Unit),
+            new(BinPart.Name, new GraphBox(left, top, room, High(caption)), name, caption, side),
+            new(BinPart.Figure, new GraphBox(left, top + High(caption), room, High(step)), card.Words.Value, step, side, card.Words.Unit),
         };
         if (count)
         {
-            places.Add(new BinPlace(BinPart.Count, new GraphBox(left, top + High(caption) + High(step), room, High(caption)), card.Words.Count, caption, BinSide.Middle));
+            places.Add(new BinPlace(BinPart.Count, new GraphBox(left, top + High(caption) + High(step), room, High(caption)), card.Words.Count, caption, side));
         }
 
         return places;
@@ -398,11 +409,11 @@ public static class BinCard
         var side = card.Side(FamilySpace.Inset);
         var words = card.Words;
 
-        // Empty: one sentence in the middle, in place of the block.
+        // Empty: the word in the middle, in place of the block; the whole sentence where no title bar names the bin.
         if (words.Quiet && words.Least.Length > 0)
         {
             var line = High(FamilyType.Body);
-            return [new BinPlace(BinPart.Message, new GraphBox(side, CardForms.Middle(card.Height, line), card.Width - (2 * side), line), string.Empty, FamilyType.Body, BinSide.Middle)];
+            return [new BinPlace(BinPart.Message, new GraphBox(side, CardForms.Middle(card.Height, line), card.Width - (2 * side), line), card.Height < height ? words.Value : string.Empty, FamilyType.Body, BinSide.Middle)];
         }
 
         var listed = height >= Listed && words.Rows > 0;

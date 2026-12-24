@@ -20,8 +20,8 @@ Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view
 - **[S-21692]** **What it says** (`BinFacts.Words`): the size ("1.2 GB") and the count ("37 items"); the oldest ("Oldest from Nov 12", another year's
   with its year); the cause, the largest item from a third of the whole up: "a third of it", from 45 % "half of it", from 60 %
   "most of it" (none among fewer than two items). The cause leads and the oldest stands after it where both
-  fit, under it in a block beside the rows; without a cause the oldest alone. Empty it is "Empty", under a title bar "The Recycle
-  Bin is empty" and no button, never "0 B"; before the first answer "Counting…". Not listed yet, it says no context.
+  fit, under it in a block beside the rows; without a cause the oldest alone. Empty it is "Empty", the title bar then
+  without its button, and "The Recycle Bin is empty" on a large card with no title bar, never "0 B"; before the first answer "Counting…". Not listed yet, it says no context.
 - **[S-21693]** **Which items** (`BinFacts.Largest`, `Latest`, `Split`): the largest first (alike: the one deleted last, then by name); in two
   columns the largest, as many as the column begins and at most half of all, and every other one by when it was deleted: no item
   in both. A folder counts with all it holds. A row (`BinRows`) is the shared list item in Dense: the file's own icon, its name
@@ -31,7 +31,8 @@ Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view
   changes with the figure: 20 x 20 the size's figure in two digits ("1.2", 640 MB as "0.6"; over its unit from 40 high; never cut: where larger
   text leaves it no room the bin's glyph; "…" while counting), 40 x 20 those with the unit, whole ones in MB ("5 MB"), then the whole size; 80 x 20 the bin's glyph and the size, from
   there on "Bin" and the size; from 30 high the name Strong, the count beside it where it fits, the size Strong at the end; under 100 wide a
-  stack in the middle, at the top of a higher box; from 60 high the name over the count, the size a Title at the end (Strong under 200 wide,
+  stack halfway down, at the top of a higher box, its lines
+  at the left as the tile's from 80 wide and centred in a narrower one; from 60 high the name over the count, the size a Title at the end (Strong under 200 wide,
   the name in Caption where that needs the room); 100 to 179 wide from 90 high a tile on the inset: name, size at Big 28 (a Title or Strong
   where it does not fit), count. From 180 by 90 the title bar, and under it the block, 60 high, which does not scroll: the size, the count on
   its base line (under it where the line is full), the context. Elsewhere the bin's glyph is the button's alone. A larger card never says less
