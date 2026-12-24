@@ -14,11 +14,11 @@ namespace Themia.App.Widgets;
 /// note's name being renamed; <c>selection</c>, "Coffee beans" selected and the selection's bar open where the pointer let go,
 /// and <c>context</c>, the text's menu opened there by a right-click ([S-14772]); <c>picker</c> and <c>more</c>, the head's
 /// two menus open over sample notes; <c>notsaved</c>, the head with the problem glyph ([S-1362]);
-/// <c>confirm</c>, the delete question open ([S-1500]); <c>long</c>, <c>empty</c> and <c>gone</c>, a note of many lines, of none, and one deleted; <c>writing</c>, the sample as a click on its third task leaves it, <c>clicked</c>, the same with the word after the caret marked ([S-21722]). Nothing is saved, deleted or renamed: there is no pool behind them.
+/// <c>confirm</c>, the delete question open ([S-1500]); <c>long</c>, <c>empty</c> and <c>gone</c>, a note of many lines, of none, and one deleted; <c>code</c>, a note with code in a sentence and lines of code, and <c>codeWriting</c>, the same opened to write in; <c>writing</c>, the sample as a click on its third task leaves it, <c>clicked</c>, the same with the word after the caret marked ([S-21722]). Nothing is saved, deleted or renamed: there is no pool behind them.
 /// </summary>
 internal sealed partial class NotesView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "title", "selection", "context", "picker", "more", "notsaved", "confirm", "long", "text", "empty", "gone", "writing", "clicked"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "title", "selection", "context", "picker", "more", "notsaved", "confirm", "long", "text", "empty", "gone", "code", "codeWriting", "writing", "clicked"];
 
     private const string LongNote = "# Notes from the allotment meeting on Saturday morning\n"
         + "The water is turned on again in the second week of March, and everyone checks their own tap before then.\n"
@@ -30,6 +30,10 @@ internal sealed partial class NotesView : IWidgetPreviewState
     private const string TextNote = "The plumber comes on Thursday between eight and ten. The key is with the neighbours on the second floor.\n\n"
         + "Ask him about the tap in the kitchen too.";
 
+    private const string CodeNote = "Start it with `serve --port 8080` and leave the window open.\n\n"
+        + "```\nplug     room      watts\nlamp     hall          9\nheater   kitchen    1500\n```\n\n"
+        + "- [ ] Write down what `heater` costs a month";
+
     public async Task ShowPreviewStateAsync(string state)
     {
         await ShowSampleAsync().ConfigureAwait(true);
@@ -39,12 +43,19 @@ internal sealed partial class NotesView : IWidgetPreviewState
         }
 
         // [S-21720] A long note, one of text only, one with nothing in it, and one that was deleted.
-        if (state is "long" or "text" or "empty" or "gone")
+        if (state is "long" or "text" or "empty" or "gone" or "code" or "codeWriting")
         {
             _state = state == "gone" ? NoteState.Deleted : NoteState.Unbound;
-            _pictureName = state == "gone" ? null : state switch { "long" => "Allotment", "text" => "Plumber", _ => "Ideas" };
-            _editor.Reset(state switch { "long" => LongNote, "text" => TextNote, _ => string.Empty });
+            _pictureName = state == "gone" ? null : state switch { "long" => "Allotment", "text" => "Plumber", "code" or "codeWriting" => "Home lab", _ => "Ideas" };
+            _editor.Reset(state switch { "long" => LongNote, "text" => TextNote, "code" or "codeWriting" => CodeNote, _ => string.Empty });
             Lay();
+            if (state == "codeWriting" && !Small)
+            {
+                KeepWriting();
+                OpenText(0, null);
+                await Task.Delay(300).ConfigureAwait(true);
+            }
+
             return;
         }
 
