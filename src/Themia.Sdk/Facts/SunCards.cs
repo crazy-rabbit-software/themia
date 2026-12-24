@@ -30,20 +30,20 @@ public static class SunCards
         var (at, day) = next;
         var until = Whole(at - days.Now);
         var tomorrow = days.Date(at) > days.Today;
-        var reason = FactSay.In(until);
+        var reason = FactHeld.Length(until, FactHeld.Day, FactSay.In);
         FactWords[] when = tomorrow ? [Str.FactsSky_Tomorrow.Text()] : [];
         var means = Means(moment, day, days);
-        return new FactCard(FactClass.Moment, names, [FactFigure.Of(days.Clock(at))])
+        return new FactCard(FactClass.Moment, names, [FactHeld.Time(days.Clock(at))])
         {
             Tags = tags ?? names,
             Dot = FactFigure.Of(tomorrow && until >= Long
                 ? Str.Timers_Short_Days.Format(("days", LocaleFormat.Integer(Strings.Current, 1)))
-                : ShortSpan.One(Strings.Current, until)),
+                : ShortSpan.One(Strings.Current, until)) with { Held = FactHeld.Short(until).Held },
             Note = reason,
             Context = means,
             Line = [.. when, reason],
             Tile = [reason, .. means],
-            Stack = [new FactWords(reason.Ways[0], Formatting.Duration(until)), .. when, .. means],
+            Stack = [FactHeld.Length(until, FactHeld.Day, u => new FactWords(FactSay.In(u).Ways[0], Formatting.Duration(u))), .. when, .. means],
             Picture = Track(day, days, (days.Clock(at), names[0])),
             Rows = [.. Partners(moment, day, days), .. Ahead(moment, at, days)],
         };
@@ -64,10 +64,10 @@ public static class SunCards
         var (note, close, until) = Left(day, days);
         FactWords[] reason = note is null ? [] : [note];
         FactWords[] near = close is null ? [] : [close];
-        FactWords[] end = until is { } set ? [FactSay.Until(set)] : [];
+        FactWords[] end = until is { } set ? [FactHeld.Time(set, FactSay.Until)] : [];
         FactWords[] change = Change(length, days) is { } words ? [words] : [];
-        var least = FactFigure.Of(ShortSpan.One(Strings.Current, length));
-        return new FactCard(FactClass.Moment, names, [FactFigure.Of(length)])
+        var least = FactHeld.Short(length);
+        return new FactCard(FactClass.Moment, names, [FactHeld.Length(length)])
         {
             Tags = tags ?? names,
             ShortFigures = [least],
@@ -107,9 +107,9 @@ public static class SunCards
             case SunMoment.Sunset when day.Twilight.Sunset is { } dusk:
                 return [Light(Str.FactsSky_LastLight_At, Str.FactsSky_LastLight_Short, days.Clock(dusk))];
             case SunMoment.Dawn when day.Sun.Sunrise is { } rise && day.Twilight.Sunrise is { } first:
-                return [new FactWords(Str.FactsSky_FirstLight_Before.Format(("span", Formatting.Duration(Whole(rise - first)))), Str.FactsSky_FirstLight.Text())];
+                return [FactHeld.Length(Whole(rise - first), FactHeld.Hour, s => new FactWords(Str.FactsSky_FirstLight_Before.Format(("span", Formatting.Duration(s))), Str.FactsSky_FirstLight.Text()))];
             case SunMoment.Dusk when day.Sun.Sunset is { } set && day.Twilight.Sunset is { } last:
-                return [new FactWords(Str.FactsSky_LastLight_After.Format(("span", Formatting.Duration(Whole(last - set)))), Str.FactsSky_LastLight.Text())];
+                return [FactHeld.Length(Whole(last - set), FactHeld.Hour, s => new FactWords(Str.FactsSky_LastLight_After.Format(("span", Formatting.Duration(s))), Str.FactsSky_LastLight.Text()))];
             case SunMoment.Dawn:
                 return [Str.FactsSky_FirstLight.Text()];
             case SunMoment.Dusk:
@@ -117,20 +117,26 @@ public static class SunCards
             case SunMoment.Noon when day.Sun.Polar == PolarState.Night:
                 return [Str.FactsSky_Dark.Text()];
             case SunMoment.Noon:
-                var degrees = LocaleFormat.Integer(Strings.Current, (int)Math.Round(day.Noon.AltitudeDegrees)) + "°";
-                return [new FactWords(Str.FactsSky_DegreesUp.Format(("degrees", degrees)), Str.FactsSky_DegreesUpShort.Format(("degrees", degrees)))];
+                return [FactHeld.Of(High((int)Math.Round(day.Noon.AltitudeDegrees)), High(88))];
             default:
                 return [];
         }
     }
 
-    /// <summary>"first light at 7:35 AM"; the shortest leaves AM or PM out: the figure over it has said it.</summary>
-    private static FactWords Light(Str whole, Str shorter, TimeOnly time)
+    /// <summary>"sun at its highest, 19° up".</summary>
+    private static FactWords High(int altitude)
     {
-        var said = LocaleFormat.Time(Strings.Current, time);
+        var degrees = LocaleFormat.Integer(Strings.Current, altitude) + "°";
+        return new FactWords(Str.FactsSky_DegreesUp.Format(("degrees", degrees)), Str.FactsSky_DegreesUpShort.Format(("degrees", degrees)));
+    }
+
+    /// <summary>"first light at 7:35 AM"; the shortest leaves AM or PM out: the figure over it has said it.</summary>
+    private static FactWords Light(Str whole, Str shorter, TimeOnly time) => FactHeld.Time(time, t =>
+    {
+        var said = LocaleFormat.Time(Strings.Current, t);
         var bare = FactFigure.Read(said).Parts[0].Number;
         return new FactWords(whole.Format(("time", said)), shorter.Format(("time", said)), shorter.Format(("time", bare)));
-    }
+    });
 
     /// <summary>The facts beside the moment: the day's other end and its length, named by their day where it is not the moment's.</summary>
     private static List<FactLine> Partners(SunMoment moment, SunDay day, SunDays days)
@@ -147,24 +153,24 @@ public static class SunCards
                     var (name, dated) = moment == SunMoment.Sunset
                         ? (Str.WidgetUi_Sunrise, today ? Str.FactsSky_Sunrise_Today : Str.FactsSky_Sunrise_Tomorrow)
                         : (Str.WidgetUi_Sunset, today ? Str.FactsSky_Sunset_Today : Str.FactsSky_Sunset_Tomorrow);
-                    rows.Add(date == own ? FactLine.Of(name.Text(), days.Clock(other.At)) : FactLine.Of(dated.Text(), days.Clock(other.At), name.Text()));
+                    rows.Add((date == own ? FactLine.Of(name.Text(), days.Clock(other.At)) : FactLine.Of(dated.Text(), days.Clock(other.At), name.Text())) with { Held = FactHeld.Time() });
                 }
 
                 if (SolarPosition.Daylight(day.Sun) is { } length)
                 {
                     var of = own == days.Today ? Str.FactsSky_Daylight_Today : Str.FactsSky_Daylight_Tomorrow;
-                    rows.Add(FactLine.Of(of.Text(), Minutes(length), Str.FactsSky_Daylight_Short.Text()));
+                    rows.Add(FactLine.Of(of.Text(), Minutes(length), Str.FactsSky_Daylight_Short.Text()) with { Held = Formatting.Duration(FactHeld.Day) });
                 }
 
                 break;
             case SunMoment.Noon when SolarPosition.Daylight(day.Sun) is { } light:
-                rows.Add(FactLine.Of(Str.FactsSky_HalfDay.Text(), Minutes(light / 2), Str.FactsSky_HalfDay_Short.Text()));
+                rows.Add(FactLine.Of(Str.FactsSky_HalfDay.Text(), Minutes(light / 2), Str.FactsSky_HalfDay_Short.Text()) with { Held = Formatting.Duration(FactHeld.Day) });
                 break;
             case SunMoment.Dawn when day.Sun.Sunrise is { } rise:
-                rows.Add(FactLine.Of(Str.WidgetUi_Sunrise.Text(), days.Clock(rise)));
+                rows.Add(FactLine.Of(Str.WidgetUi_Sunrise.Text(), days.Clock(rise)) with { Held = FactHeld.Time() });
                 break;
             case SunMoment.Dusk when day.Sun.Sunset is { } set:
-                rows.Add(FactLine.Of(Str.WidgetUi_Sunset.Text(), days.Clock(set)));
+                rows.Add(FactLine.Of(Str.WidgetUi_Sunset.Text(), days.Clock(set)) with { Held = FactHeld.Time() });
                 break;
         }
 
@@ -183,7 +189,7 @@ public static class SunCards
 
             var time = LocaleFormat.Time(Strings.Current, days.Clock(then));
             var later = compared ? days.Later(at, then) ?? 0 : 0;
-            yield return Row(names, time, later == 0 ? null : (later > 0 ? Str.FactsSky_Later : Str.FactsSky_Earlier).Format(("time", time), ("span", Span(later))));
+            yield return Row(names, time, later == 0 ? null : (later > 0 ? Str.FactsSky_Later : Str.FactsSky_Earlier).Format(("time", time), ("span", Span(later))), FactHeld.Time());
         }
     }
 
@@ -195,7 +201,7 @@ public static class SunCards
             yield return new FactLine(new FactRow(Str.FactsSky_RiseAndSet.Text(), FactValue.Plain(Str.FactsSky_RiseAndSet_Times.Format(("rise", Clock(rise)), ("set", Clock(set)))))
             {
                 Shorter = [Str.FactsSky_RiseAndSet_Short.Text()],
-            });
+            }) { Held = Str.FactsSky_RiseAndSet_Times.Format(("rise", FactHeld.Time()), ("set", FactHeld.Time())) };
         }
     }
 
@@ -205,22 +211,24 @@ public static class SunCards
         foreach (var (date, _, names) in Dates(days.Today).Skip(1))
         {
             var then = Minutes(days.On(date).Length);
-            if (then <= TimeSpan.Zero)
+
+            // A day without light has no length to say, and light all day is said once.
+            if (then <= TimeSpan.Zero || (then == today && today >= TimeSpan.FromDays(1)))
             {
                 continue;
             }
 
             var length = Formatting.Duration(then);
             var more = (int)(then - today).TotalMinutes;
-            yield return Row(names, length, more == 0 ? null : (more > 0 ? Str.FactsSky_Length_Longer : Str.FactsSky_Length_Shorter).Format(("length", length), ("span", Span(more))));
+            yield return Row(names, length, more == 0 ? null : (more > 0 ? Str.FactsSky_Length_Longer : Str.FactsSky_Length_Shorter).Format(("length", length), ("span", Span(more))), Formatting.Duration(FactHeld.Day));
         }
     }
 
     /// <summary>A day ahead: its figure, and before it the figure with what differs. It stands though the card says the same figure of today.</summary>
-    private static FactLine Row(string[] names, string value, string? longer)
+    private static FactLine Row(string[] names, string value, string? longer, string held)
     {
         FactValue[] values = longer is null ? [FactValue.Figure(value)] : [FactValue.Plain(longer), FactValue.Figure(value)];
-        return new FactLine(new FactRow(names[0], values) { Shorter = names[1..] }) { Keeps = true };
+        return new FactLine(new FactRow(names[0], values) { Shorter = names[1..] }) { Keeps = true, Held = held };
     }
 
     private static (DateOnly Date, bool Compared, string[] Names)[] Dates(DateOnly from) =>
@@ -242,19 +250,22 @@ public static class SunCards
 
         if (days.Now < rise)
         {
-            FactWords from = Str.FactsSky_From.Format(("time", LocaleFormat.Time(Strings.Current, days.Clock(rise))));
+            var from = FactHeld.Time(days.Clock(rise), t => Str.FactsSky_From.Format(("time", LocaleFormat.Time(Strings.Current, t))));
             return (from, from, days.Clock(set));
         }
 
         if (days.Now < set)
         {
             var left = Whole(set - days.Now);
-            var whole = Str.FactsSky_Left.Format(("span", Formatting.Duration(left)));
-            return (whole, new FactWords(whole, Str.FactsSky_Left.Format(("span", ShortSpan.One(Strings.Current, left)))), days.Clock(set));
+            string Left(string span) => Str.FactsSky_Left.Format(("span", span));
+            return (
+                FactHeld.Length(left, FactHeld.Day, s => Left(Formatting.Duration(s))),
+                FactHeld.Length(left, FactHeld.Day, s => new FactWords(Left(Formatting.Duration(s)), Left(ShortSpan.One(Strings.Current, s)))),
+                days.Clock(set));
         }
 
         var next = Minutes(days.On(days.Today.AddDays(1)).Length);
-        FactWords? tomorrow = next > TimeSpan.Zero ? new FactWords(Str.FactsSky_Tomorrow_Length.Format(("span", Formatting.Duration(next)))) : null;
+        FactWords? tomorrow = next > TimeSpan.Zero ? FactHeld.Length(next, FactHeld.Day, s => Str.FactsSky_Tomorrow_Length.Format(("span", Formatting.Duration(s)))) : null;
         return (tomorrow, tomorrow, null);
     }
 
@@ -264,10 +275,19 @@ public static class SunCards
         TimeSpan On(int ahead) => days.On(days.Today.AddDays(ahead)).Length;
         var day = (int)(On(0) - On(-1)).TotalMinutes;
         var weeks = (int)(Minutes(On(14)) - length).TotalMinutes;
-        var (more, longer, shorter) = day != 0
-            ? (day, Str.FactsSky_Longer_Yesterday, Str.FactsSky_Shorter_Yesterday)
-            : (weeks, Str.FactsSky_Longer_TwoWeeks, Str.FactsSky_Shorter_TwoWeeks);
-        return more == 0 ? null : new FactWords((more > 0 ? longer : shorter).Format(("span", Span(more))), (more > 0 ? Str.FactsSky_Growing : Str.FactsSky_Shrinking).Text());
+        var (more, yesterday) = day != 0 ? (day, true) : (weeks, false);
+        const int Widest = 48;
+        return more == 0 ? null : FactHeld.Of(Say(more, yesterday), Say(Widest, true), Say(-Widest, true), Say(Widest, false), Say(-Widest, false));
+
+        static FactWords Say(int more, bool yesterday) => new(
+            ((more > 0, yesterday) switch
+            {
+                (true, true) => Str.FactsSky_Longer_Yesterday,
+                (false, true) => Str.FactsSky_Shorter_Yesterday,
+                (true, false) => Str.FactsSky_Longer_TwoWeeks,
+                (false, false) => Str.FactsSky_Shorter_TwoWeeks,
+            }).Format(("span", Span(more))),
+            (more > 0 ? Str.FactsSky_Growing : Str.FactsSky_Shrinking).Text());
     }
 
     /// <summary>The length of every day of the coming year from yesterday on, the next longest or shortest day written at its point.</summary>
