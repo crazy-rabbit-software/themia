@@ -70,6 +70,9 @@ public static class Family
     /// <summary>The icon font as the theme names it, for a glyph in a line of text ([S-21613]).</summary>
     public static FontFamily IconFont { get; } = (FontFamily)Application.Current.Resources["SymbolThemeFontFamily"];
 
+    /// <summary>[S-7067] The family's face for code in a text (<see cref="FamilyType.CodeFont"/>).</summary>
+    public static FontFamily CodeFont { get; } = new(FamilyType.CodeFont);
+
     /// <summary>A run on <paramref name="step"/>'s size and weight in <paramref name="role"/> (a unit, a delta); [S-2135] its weight and tracking the design's, as a block's.</summary>
     public static Microsoft.UI.Xaml.Documents.Run Run(TypeStep step, ColourRole role, string text)
     {
