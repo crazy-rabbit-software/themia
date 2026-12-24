@@ -249,7 +249,8 @@ internal sealed partial class CalendarView
         var said = weeks.Select(week => Enumerable.Range(0, 7).Select(c => DaySaid(week.AddDays(c))).ToList()).ToList();
 
         // Every start of the month or none: a start never costs a name its room.
-        var wide = column - FamilySpace.S2 - 6;
+        // Whole units, as the ruler's widths are: a name counted on two lines is drawn on two.
+        var wide = Math.Floor(column - FamilySpace.S2 - 6);
         var timed = column >= MonthLines.TimesFrom * Unit
             && said.Select((days, r) => days.Select((day, c) => MonthLines.StandWhole([.. day.Select(s => LinesOf(s.Time + s.Name))], room - spans[r].Under[c])).All(whole => whole)).All(whole => whole);
 
@@ -278,7 +279,7 @@ internal sealed partial class CalendarView
                 var past = entry.EndDay <= today;
                 var face = new CardPanel();
                 face.Stand(Bar(MarkOf(bar.Item, showColors), past ? PastShade : 1), 0, 0, FamilyShape.Stroke, (lines * lineHeight) - 1);
-                face.Stand(Line(caption, PartSide.Start, lines, new Said(Title(entry), past ? ColourRole.TextTertiary : ColourRole.TextPrimary)), 6, 0, length - 8, lines * lineHeight);
+                face.Stand(Line(caption, PartSide.Start, lines, new Said(Title(entry), past ? ColourRole.TextTertiary : ColourRole.TextPrimary)), 6, 0, Named(bar), lines * lineHeight);
                 var chip = new Border { Child = face, Background = Family.Brush(ColourRole.Subtle) };
                 MakeOpenable(chip, entry);
                 panel.Stand(chip, X(bar.First), y + over + (at * lineHeight), length, (lines * lineHeight) - 1);
@@ -336,6 +337,9 @@ internal sealed partial class CalendarView
 
         double Length(LaneItem bar) => X(bar.Last + 1) - X(bar.First) - (bar.ContinuesAfter ? 0 : FamilySpace.S2);
 
+        // The room of a span's name, whole units too.
+        double Named(LaneItem bar) => Math.Floor(Length(bar) - 8);
+
         int LinesOf(string words) => CardWords.Lines(words, wide, t => _ruler.Wide(t, caption));
 
         // A week's spans with the line each starts on and the lines it takes, and the lines they take of each day.
@@ -346,7 +350,7 @@ internal sealed partial class CalendarView
             foreach (var bar in CalendarFit.Bars(Events.Where(e => e.AllDay && !e.Declined), [], week, 7, zone, singleTimed: false).OrderBy(b => b.Lane))
             {
                 var at = Enumerable.Range(bar.First, bar.Last - bar.First + 1).Max(c => under[c]);
-                var lines = _ruler.Wide(Title(bar.Item.Event!), caption) > Length(bar) - 10 && room - at > 1 ? 2 : 1;
+                var lines = _ruler.Wide(Title(bar.Item.Event!), caption) > Named(bar) && room - at > 1 ? 2 : 1;
                 if (at + lines > room)
                 {
                     continue;
