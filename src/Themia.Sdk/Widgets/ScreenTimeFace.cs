@@ -64,13 +64,13 @@ public sealed record FaceIcon(string App, string? Path, DipRect Box);
 public sealed record FaceFill(FaceSay Says, DipRect Box, ColourRole Role, double Opacity, double Radius);
 
 /// <summary>A level line across bars, dashed or not.</summary>
-public sealed record FaceLine(double X, double Y, double Length, double Thickness, bool Dashed);
+public sealed record FaceStroke(double X, double Y, double Length, double Thickness, bool Dashed);
 
 /// <summary>
 /// [S-21144] One screen-time face laid out: every part with its box in whole DIP of the card, decided without drawing it, so the
 /// view only draws what stands here.
 /// </summary>
-public sealed record ScreenTimeFace(IReadOnlyList<FaceText> Texts, IReadOnlyList<FaceIcon> Icons, IReadOnlyList<FaceFill> Fills, IReadOnlyList<FaceLine> Lines, IReadOnlyList<DipRect> Charts)
+public sealed record ScreenTimeFace(IReadOnlyList<FaceText> Texts, IReadOnlyList<FaceIcon> Icons, IReadOnlyList<FaceFill> Fills, IReadOnlyList<FaceStroke> Lines, IReadOnlyList<DipRect> Charts)
 {
     public static ScreenTimeFace Empty { get; } = new([], [], [], [], []);
 
@@ -86,7 +86,7 @@ public sealed class FaceDraw(FaceMeasure measure)
     private readonly List<FaceText> _texts = [];
     private readonly List<FaceIcon> _icons = [];
     private readonly List<FaceFill> _fills = [];
-    private readonly List<FaceLine> _lines = [];
+    private readonly List<FaceStroke> _lines = [];
     private readonly List<DipRect> _charts = [];
 
     public ScreenTimeFace Done() => new(_texts, _icons, _fills, _lines, _charts);
@@ -145,7 +145,7 @@ public sealed class FaceDraw(FaceMeasure measure)
     {
         if (length > 0)
         {
-            _lines.Add(new FaceLine(x, y, length, thickness, dashed));
+            _lines.Add(new FaceStroke(x, y, length, thickness, dashed));
         }
     }
 

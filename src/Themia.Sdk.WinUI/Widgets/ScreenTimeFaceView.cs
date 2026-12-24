@@ -101,7 +101,7 @@ public sealed partial class ScreenTimeFaceView : Canvas
         IsHitTestVisible = false,
     };
 
-    private static Line Draw(FaceLine line)
+    private static Line Draw(FaceStroke line)
     {
         var middle = line.Thickness / 2;
         var drawn = new Line { X1 = 0, X2 = line.Length, Y1 = middle, Y2 = middle, StrokeThickness = line.Thickness, Stroke = Family.Brush(ColourRole.TextSecondary), IsHitTestVisible = false };
