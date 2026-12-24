@@ -51,10 +51,13 @@ public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, I
     MetricKind IMetric.Kind => AirKinds.Of(Fact.ToString());
 
     /// <summary>[S-20660] The weather's shared cadence, hourly at the most ([S-5101]).</summary>
-    CadenceUse? IInterests.Cadence => OnlineCadence.AirUse;
+    CadenceUse? IInterests.Cadence => Use;
+
+    /// <summary>The cadence its answers are asked on.</summary>
+    protected virtual CadenceUse Use => OnlineCadence.AirUse;
 
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
-    public void AddInterests(InterestsBuilder interests)
+    public virtual void AddInterests(InterestsBuilder interests)
     {
         ArgumentNullException.ThrowIfNull(interests);
         var interval = OnlineCadence.Air(interests.Refresh);
@@ -69,7 +72,7 @@ public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, I
     /// card knows whether its box has the graph, so the card asks, never the background sync.
     /// </summary>
     public AirHoursInterest? HoursInterest(TimeSpan interval)
-        => AirKinds.Of(Fact.ToString()).Hours is not null && WebInput.AreCoordinates(Latitude, Longitude) ? new AirHoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
+        => AirFactRules.HasHours(Fact) && WebInput.AreCoordinates(Latitude, Longitude) ? new AirHoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
 
     /// <summary>[S-21973] A span its graph does not offer is the nearest it does, loudly.</summary>
     public override IReadOnlyList<string> Repair()

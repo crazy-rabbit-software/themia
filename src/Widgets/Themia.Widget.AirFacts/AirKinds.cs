@@ -60,10 +60,10 @@ internal static class AirKinds
 
     /// <summary>
     /// [S-21973] [S-14713] The kinds with an hour graph (the index and the pollutants), each standing in for the air graph that drew it
-    /// (its <c>measure</c>; the index and NO₂, which has no metric, the index's).
+    /// (its <c>measure</c>; the index and NO₂, which has no metric, the index's), and the UV, whose hours are the weather's ([S-22407]).
     /// </summary>
     private static IReadOnlyList<MetricKind> Graphed(IReadOnlyList<MetricKind> kinds)
-        => [.. kinds.Select(kind => !AirFactRules.HasHours(Enum.Parse<AirFactKind>(kind.Key)) ? kind : kind with
+        => [.. kinds.Select(kind => kind.Key == "Uv" ? kind with { Hours = MetricHours.Weather } : !AirFactRules.HasHours(Enum.Parse<AirFactKind>(kind.Key)) ? kind : kind with
         {
             Hours = MetricHours.Air,
             Merges = [kind.Key == "Index" ? new MergeFrom("airQualityGraph") : new MergeFrom("airQualityGraph") { When = ("measure", kind.Key) }],
@@ -77,11 +77,9 @@ internal static class AirKinds
 }
 
 // [S-14604] Each kind is its module and its config (a config's type is how it knows its id, [S-6902]); everything
-// else is the family's (AirMetricModule, AirMetricConfig, the view) over the single metric's base.
+// else is the family's (AirMetricModule, AirMetricConfig, the view; the UV's own, which are the weather's: AirUv.cs) over the single metric's base.
 
 public sealed class AirIndexModule() : AirMetricModule("Index");
-
-public sealed class AirUvModule() : AirMetricModule("Uv");
 
 public sealed class AirPm25Module() : AirMetricModule("Pm25");
 
@@ -104,8 +102,6 @@ public sealed class AirOliveModule() : AirMetricModule("Olive");
 public sealed class AirRagweedModule() : AirMetricModule("Ragweed");
 
 public sealed class AirIndexConfig() : AirMetricConfig("Index");
-
-public sealed class AirUvConfig() : AirMetricConfig("Uv");
 
 public sealed class AirPm25Config() : AirMetricConfig("Pm25");
 

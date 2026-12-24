@@ -49,8 +49,8 @@ public sealed class AirRecordTests
         var card = Card(AirFactKind.Index, Reading(index));
         Assert.Equal((figure, colour), (card.Figures[0].Text, card.Level!.Colour));
         Assert.Equal(card.Level.Word, ((FactSteps)card.SmallPicture!).Words[((FactSteps)card.SmallPicture).Now]);
-        Assert.Equal(["Air quality, EU index", "Air, EU index", "EU index"], card.Names);
-        Assert.Equal(["US index", "US air"], Card(AirFactKind.Index, Reading(index), scale: AirQualityScale.Us).Tags);
+        Assert.Equal(["Air quality, EU index", "EU air"], card.Names);
+        Assert.Equal(["US air", "Air"], Card(AirFactKind.Index, Reading(index), scale: AirQualityScale.Us).Tags);
     }
 
     [Fact]
@@ -63,7 +63,28 @@ public sealed class AirRecordTests
         }
     }
 
-    public static TheoryData<AirFactKind> Kinds() => [.. AirFactRules.All];
+    [Fact]
+    public void S22411_a_band_has_one_name_in_every_box()
+    {
+        var card = Card(AirFactKind.Index, Reading(118), Hours(96, i => i == 30 ? 210 : 118), AirQualityScale.Us);
+        var said = new HashSet<string>(StringComparer.Ordinal);
+        for (var width = 20; width <= 800; width += 20)
+        {
+            for (var height = 20; height <= 800; height += 20)
+            {
+                said.UnionWith(FactPlans.Texts(FactPlans.Of(card, width, height)));
+            }
+        }
+
+        Assert.Contains(said, t => t.StartsWith("Risky", StringComparison.Ordinal));
+        Assert.DoesNotContain(said, t => t.Contains("nhealthy", StringComparison.Ordinal));
+        Assert.Equal("Risky", ((FactCourse)card.Graph!).Limit!.Value.Label);
+        Assert.Equal(card.Level!.Word, ((FactSteps)card.SmallPicture!).Words[((FactSteps)card.SmallPicture).Now]);
+        Assert.Contains("Tomorrow: Very bad, 210", Rows(card));
+    }
+
+    /// <summary>Every kind but the UV, which is the weather's card (<see cref="AirUvTests"/>).</summary>
+    public static TheoryData<AirFactKind> Kinds() => [.. AirFactRules.All.Where(k => k != AirFactKind.Uv)];
 
     /// <summary>A kind's card with the hours ahead, kept without them, on the worst day there is, and with nothing in the air.</summary>
     internal static FactCard State(AirFactKind kind, string state) => state switch
@@ -107,7 +128,7 @@ public sealed class AirRecordTests
     {
         // 46 on Friday at 7 PM, 57 hours on; 30 each noon.
         var card = Card(AirFactKind.Index, Reading(25), Hours(96, i => i == 57 ? 46 : i % 24 == 2 ? 30 : 22));
-        Assert.Equal(["Highest index: 46 on Friday, 7 PM", "Tomorrow: Fair, up to 30", "Friday: Moderate, up to 46", "Saturday: Fair, up to 30"], Rows(card));
+        Assert.Equal(["Highest index: 46 on Friday, 7 PM", "Tomorrow: Fair, 30", "Friday: Moderate, 46", "Saturday: Fair, 30"], Rows(card));
         Assert.Equal(["46, Fri 7 PM", "46, Fri"], card.Rows[0].Row.Values.Skip(1).Select(v => v.Text));
         var course = Assert.IsType<FactCourse>(card.Graph);
         Assert.Equal((25.0, 0.0, 60.0), (course.Values[1], course.Low, course.High));
@@ -178,25 +199,12 @@ public sealed class AirRecordTests
     {
         var ozone = Card(AirFactKind.Ozone, Reading(ozone: 41), Hours(96, i => i == 3 ? 75 : i is > 8 and < 14 ? 30 : 50));
         Assert.Equal("75 at 1 PM", ozone.Note!.Ways[0]);
-        Assert.Equal(["Later today: Down to 30 at 7 PM", "Tomorrow: Up to 50 at 12 AM"], Rows(ozone).Take(2));
+        Assert.Equal(["Later today: Down to 30 at 7 PM", "Tomorrow: Up to 50 at midnight"], Rows(ozone).Take(2));
         Assert.Equal("Later today: Up to 9.8 at 7 PM", Rows(Card(AirFactKind.Pm25, Reading(), Hours(96, i => i == 57 ? 19 : i == 9 ? 9.8 : 8))).First());
 
         // An hour of a day not begun, and none left of today.
         var late = new AirRecord(AirFactKind.Pm25, Reading(), Hours(96, _ => 12), AirQualityScale.European, new DateTimeOffset(2026, 12, 23, 23, 30, 0, TimeSpan.Zero), TimeZoneInfo.Utc).Card();
         Assert.Equal(["Tomorrow", "Friday", "Saturday"], late.Rows.Select(r => r.Row.Name));
-    }
-
-    [Theory]
-    [InlineData(1.1, "Low 1", "no protection needed", "Sun cream and shade: From 3")]
-    [InlineData(2.5, "Moderate 3", "sun cream and shade", "Stay in the shade: From 8")]
-    [InlineData(7.4, "High 7", "sun cream and shade", "Stay in the shade: From 8")]
-    [InlineData(7.5, "Very high 8", "stay in the shade", "")]
-    [InlineData(11, "Extreme 11", "stay in the shade", "")]
-    public void S22407_the_uv_says_what_to_do_and_where_the_next_step_begins(double uv, string figure, string advice, string row)
-    {
-        var card = Card(AirFactKind.Uv, Reading(uv: uv));
-        Assert.Equal((figure, advice, row), (card.Figures[0].Text, card.Context[0].Ways[0], string.Join('|', Rows(card))));
-        Assert.Same(card.SmallPicture, card.Picture);
     }
 
     [Fact]
@@ -205,12 +213,13 @@ public sealed class AirRecordTests
         var grass = Card(AirFactKind.Grass, Reading(pollen: Grass));
         Assert.Equal("Moderate 12/m³", grass.Figures[0].Text);
         Assert.Equal("high from 50", grass.Context[^1].Ways[0]);
-        Assert.Equal(["Other pollen: None in the air", "Counts as moderate: From 10"], Rows(grass));
+        Assert.Equal(["Other pollen: None in the air"], Rows(grass));
 
         // Under one grain is none, and lights nothing.
         var mugwort = Card(AirFactKind.Mugwort, Reading(pollen: Grass));
         Assert.Equal(("None 0/m³", "0", true), (mugwort.Figures[0].Text, mugwort.Dot!.Text, ((FactSteps)mugwort.Picture!).Quiet));
-        Assert.Equal(["Other pollen: Grass, moderate", "Counts as moderate: From 10", "Counts as high: From 50"], Rows(mugwort));
+        Assert.Equal("moderate from 10", Assert.Single(mugwort.Context).Ways[0]);
+        Assert.Equal(["Other pollen: Grass, moderate", "Counts as high: From 50"], Rows(mugwort));
         Assert.Equal("Counts as high: From 20", Rows(Card(AirFactKind.Ragweed, Reading(pollen: Grass))).Last());
 
         var high = Card(AirFactKind.Birch, Reading(pollen: [(PollenType.Birch, 140), (PollenType.Grass, 22)]));
@@ -221,15 +230,19 @@ public sealed class AirRecordTests
     public void S22408_all_pollen_names_the_worst_then_the_next()
     {
         var one = Card(AirFactKind.Pollen, Reading(pollen: Grass));
-        Assert.Equal(("Moderate 12/m³", "only Grass"), (one.Figures[0].Text, one.Context[0].Ways[0]));
+        Assert.Equal(("Moderate 12/m³", "only grass"), (one.Figures[0].Text, one.Context[0].Ways[0]));
         Assert.Equal(["Grass: High from 50/m³", "All other pollen: None"], Rows(one));
 
         var two = Card(AirFactKind.Pollen, Reading(pollen: [(PollenType.Birch, 140), (PollenType.Grass, 22), (PollenType.Olive, 0)]));
-        Assert.Equal(("High 140/m³", "Birch, then Grass"), (two.Figures[0].Text, two.Context[0].Ways[0]));
+        Assert.Equal(("High 140/m³", "birch, then grass"), (two.Figures[0].Text, two.Context[0].Ways[0]));
         Assert.Equal(["Grass: Moderate, 22/m³", "All other pollen: None"], Rows(two));
 
         var none = Card(AirFactKind.Pollen, Reading(pollen: [(PollenType.Birch, 0)]));
-        Assert.Equal(("None 0/m³", "no pollen in the air"), (none.Figures[0].Text, none.Context[0].Ways[0]));
+        Assert.Equal("None 0/m³", none.Figures[0].Text);
+
+        // [S-22411] It is said once.
+        Assert.Empty(none.Context);
+        Assert.Empty(none.Rows);
     }
 
     private static readonly string[] Weekdays = [.. new[] { NameWidth.Wide, NameWidth.Short }
@@ -276,7 +289,7 @@ public sealed class AirRecordTests
     public void S22409_a_reading_the_service_does_not_send_says_why()
     {
         var air = Reading(null, null, null, null, null);
-        foreach (var kind in AirFactRules.All)
+        foreach (var kind in AirFactRules.All.Where(k => k != AirFactKind.Uv))
         {
             var card = Card(kind, air);
             var pollen = kind == AirFactKind.Pollen || AirFactRules.Pollen(kind) is not null;
@@ -296,6 +309,8 @@ public sealed class AirRecordTests
         Assert.Equal(LocaleFormat.Integer(locale, 10), AirFactRules.Number(locale, AirFactKind.Pm25, 9.96));
         Assert.Equal(LocaleFormat.Integer(locale, 1234), AirFactRules.Number(locale, AirFactKind.Pm10, 1234.4));
         Assert.Equal(LocaleFormat.HourSaid(locale, 19), AirWords.Time(locale, new DateTimeOffset(2026, 12, 23, 19, 0, 0, TimeSpan.Zero)));
+        Assert.Equal(AirFactsStr.AirFacts_Say_Midnight.Text(locale), AirWords.Time(locale, new DateTimeOffset(2026, 12, 23, 0, 0, 0, TimeSpan.Zero)));
+        Assert.Equal(AirFactsStr.AirFacts_Say_Noon.Text(locale), AirWords.Time(locale, new DateTimeOffset(2026, 12, 23, 12, 0, 0, TimeSpan.Zero)));
         Assert.Equal(LocaleFormat.Time(locale, new TimeOnly(19, 30)), AirWords.Time(locale, new DateTimeOffset(2026, 12, 23, 19, 30, 0, TimeSpan.Zero)));
     }
 }

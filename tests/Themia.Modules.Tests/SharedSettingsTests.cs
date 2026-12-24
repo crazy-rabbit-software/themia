@@ -51,7 +51,7 @@ public sealed class SharedSettingsTests
         ["refresh/feeds"] = ["rss"],
         ["refresh/accounts"] = ["calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "email", "meeting", "meetings", "tasks"],
         // [S-21973] Every one-fact kind whose service sends it by the hour.
-        ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
+        ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "airUv", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-17720] A meter's only while its style draws the graph, which no new one does; a stock's always.
         ["chartType"] = ["stock"],
         // [S-20965] The meters on the shared card.
