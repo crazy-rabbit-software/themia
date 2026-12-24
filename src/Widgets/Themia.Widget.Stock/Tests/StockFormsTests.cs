@@ -14,7 +14,7 @@ public sealed class StockFormsTests
     /// <summary>A little wider than Segoe UI writes: what fits by this fits there.</summary>
     private static double Measure(string text, TypeStep step) => text.Length * step.FontSize * 0.56;
 
-    private static StockFacts Stock(double? shares = 10, string stale = "", string name = "MSFT", ChartType chart = ChartType.Line, int hours = 19)
+    private static StockFacts Stock(double? shares = 10, string stale = "", string name = "MSFT", ChartType chart = ChartType.Line, int hours = 19, double change = 1.51)
     {
         var start = new DateTimeOffset(2026, 12, 21, 14, 30, 0, TimeSpan.Zero);
         double[] walk = [412.4, 413, 412.2, 410.5, 411.8, 414, 416.6, 415.2, 417, 419.4, 421.3, 420.1, 418.62];
@@ -25,7 +25,7 @@ public sealed class StockFormsTests
         ];
         var sessions = new TradingSessions(null, new SessionWindow(start.ToUnixTimeSeconds(), start.AddHours(6.5).ToUnixTimeSeconds()), null);
         var config = new StockConfig { Symbol = "MSFT", SharesOwned = shares, Chart = chart };
-        return StockFactRules.Stock(Locale.En, config, name, new TickerQuote("MSFT", "Microsoft", 418.62, 1.51, "USD", 2, bars, sessions), start.AddHours(hours), TimeZoneInfo.Utc, stale);
+        return StockFactRules.Stock(Locale.En, config, name, new TickerQuote("MSFT", "Microsoft", 418.62, change, "USD", 2, bars, sessions), start.AddHours(hours), TimeZoneInfo.Utc, stale);
     }
 
     private static StockFacts Rate()
@@ -169,6 +169,42 @@ public sealed class StockFormsTests
             // What the change counts from is a fact only while the graph has no place for its words: not one more.
             ["facts"] = plan.Rows.Sum(r => r.Facts.Count(f => f.Name != facts.History.BaseFact?.Name)),
         };
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S21125_a_wider_change_and_a_longer_day_leave_every_part_where_it_was(bool owned)
+    {
+        // Monday's session seen on Tuesday (yesterday, Mon) and on Wednesday (Monday, Mon), the change of one figure and of two.
+        double? shares = owned ? 10 : null;
+        StockFacts[] states = [Stock(shares, change: 0.4), Stock(shares, change: -11.37), Stock(shares, hours: 43, change: 9.99)];
+        foreach (var hidden in new[] { false, true })
+        {
+            for (var w = 20; w <= 800; w += 10)
+            {
+                for (var h = 20; h <= 800; h += 10)
+                {
+                    var parts = states.Select(f => Parts(f, Plan(f, w, h, hidden))).ToList();
+                    Assert.True(parts.All(p => p == parts[0]), $"{w}x{h} hidden={hidden}: {string.Join(" / ", parts)}");
+                }
+            }
+        }
+
+        static string Parts(StockFacts facts, StockPlan plan) => string.Join(
+            " ",
+            Said(facts, plan).Where(p => p.Value > 0).Select(p => $"{p.Key}={p.Value}")
+                .Append(plan.Trend is { } trend ? $"{trend.Box}" : "none")
+                .Append(string.Join(",", plan.Lines.SelectMany(l => l.Words).Select(p => p.Step.FontSize))));
+    }
+
+    [Fact]
+    public void S21122_a_rate_s_rows_split_only_where_each_stands_whole_in_half_the_width()
+    {
+        int Count(double width) => Plan(Rate(), width, 500).Rows.Sum(r => r.Facts.Count);
+        Assert.Equal(1, Plan(Rate(), 330, 500).Rows.Count);
+        Assert.True(Count(340) >= Count(330));
+        Assert.Equal(2, Plan(Rate(), 500, 500).Rows.Count);
     }
 
     [Fact]

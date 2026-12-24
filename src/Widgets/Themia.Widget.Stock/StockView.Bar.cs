@@ -9,6 +9,7 @@ using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Storage.Streams;
@@ -23,9 +24,8 @@ internal sealed partial class StockView
 {
     private const string LogoScope = "stocks";
 
-    private readonly StackPanel _end = new() { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
-    private readonly FontIcon _old = Family.Glyph(Glyphs.Warning, FamilyShape.Icon, ColourRole.Caution);
-    private readonly TextBlock _state = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
+    /// <summary>An old answer's glyph, at the bar's end after its age.</summary>
+    private readonly FontIcon _old = OldGlyph();
     private Uri? _logo;
 
     /// <summary>The bar's name while the user gave it none.</summary>
@@ -41,32 +41,21 @@ internal sealed partial class StockView
             return;
         }
 
-        if (_end.Children.Count == 0)
-        {
-            _state.VerticalAlignment = VerticalAlignment.Center;
-            Family.Figures(_state);
-            _end.Children.Add(_old);
-            _end.Children.Add(_state);
-        }
-
         _frame.Retitle();
         var own = _config.Head.Title.Length > 0;
         _frame.Head.More = own ? string.Empty : facts.Name;
         var stale = facts.Stale.Length > 0;
-        var words = stale ? facts.Stale : facts.State;
-        var room = _area.IsMeasured ? _area.Width - (2 * FamilySpace.Inset) : double.PositiveInfinity;
-        var taken = _face.Ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong)
-            + (_frame.Head.Lead is null ? 0 : FamilyShape.Icon + FamilySpace.GlyphGap)
-            + (stale ? FamilyShape.Icon + FamilySpace.S1 : 0);
-
-        // The end's words stand whole or not at all: the name is never cut for them.
-        var says = words.Length > 0 && taken + FamilySpace.ColumnGap + _face.Ruler.Wide(words, FamilyType.Caption) + (_config.Head.RollUp ? FamilyShape.LineButton : 0) <= room;
-        _state.Text = says ? words : string.Empty;
-        _state.Visibility = says ? Visibility.Visible : Visibility.Collapsed;
+        _frame.Head.Phrase = ItemFact.Of(stale ? facts.Stale : facts.State);
         _old.Visibility = stale ? Visibility.Visible : Visibility.Collapsed;
-        _end.Visibility = says || stale ? Visibility.Visible : Visibility.Collapsed;
         _frame.Head.Overview($"{facts.Figure} {facts.Unit}".TrimEnd(), ColourRole.TextSecondary);
         _frame.Head.InvalidateMeasure();
+    }
+
+    private static FontIcon OldGlyph()
+    {
+        var glyph = Family.Glyph(Glyphs.Warning, FamilyShape.Icon, ColourRole.Caution);
+        glyph.Visibility = Visibility.Collapsed;
+        return glyph;
     }
 
     /// <summary>[S-17708] The company's logo, round at 16 before the symbol, once it is in; none while it is not, and none for good where it does not come.</summary>
