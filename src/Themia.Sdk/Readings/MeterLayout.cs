@@ -529,7 +529,9 @@ public static partial class MeterLayout
                 room = Math.Floor(Math.Max(Math.Max(G(108), (_w * 0.4) - 24), contexts.Select((_, i) => Held(contexts, i)).FirstOrDefault(c => c <= most)));
             }
 
-            var name = First(Names, room, MeterStep.BodyStrong) ?? Shortest;
+            // The whole name has room in every row (RowHolds): the bar and the graph take what it leaves.
+            room = Math.Max(room, Wide(Longest, MeterStep.BodyStrong));
+            var name = Longest;
             var context = First(contexts, room);
             var line = MeterSteps.Line(MeterStep.BodyStrong);
             var y = Math.Floor((_h - line - (context.Length > 0 ? Small : 0)) / 2);

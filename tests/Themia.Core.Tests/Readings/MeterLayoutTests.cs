@@ -99,6 +99,14 @@ public sealed class MeterLayoutTests
         ProgramsTitles = ["Free on other drives", "Free elsewhere"],
     };
 
+    /// <summary>A drive on the network: a name as long as the user's, and other drives with names of their own.</summary>
+    private static readonly MeterFacts Shared = Drive with
+    {
+        Title = "media (\\\\nas) (Z:)",
+        ShortTitles = ["Z:"],
+        Programs = [MeterRow.Thing("Data (D:)", "1.2 TB", "D:", 0.4), MeterRow.Thing("Family photos (E:)", "80 GB", "E:", 0.9)],
+    };
+
     private static MeterDirection Way(string name, string mark, double now, MeterWord figure) => new(name, mark, now, figure)
     {
         Contexts = [.. Hour($"{name}, peak 8.9 MB/s", $"{name}, peak {RateHeld}"), name],
@@ -161,7 +169,7 @@ public sealed class MeterLayoutTests
         Plot = Plot with { Ahead = new(0.5, 0.78, 0) },
     };
 
-    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held"];
+    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held", "share"];
 
     public static TheoryData<string> Kinds => [.. All];
 
@@ -176,6 +184,7 @@ public sealed class MeterLayoutTests
         "disk" => Disk,
         "battery" => Battery,
         "held" => Held,
+        "share" => Shared,
         _ => None,
     };
 
@@ -267,7 +276,7 @@ public sealed class MeterLayoutTests
         "load" => [("the figure", ["31"]), ("the average", ["Average"]), ("the temperature", ["°C"]), ("the peak", ["Peak"])],
         "memory" => [("what is free", ["15 GB"]), ("the share", ["52"]), ("the whole", ["of 32 GB"]), ("the peak", ["Peak"])],
         "download" => [("the figure", ["286", "0.3"]), ("what was moved", ["4.1 GB"]), ("the peak", ["Peak"])],
-        "drive" => [("what is free", ["419 GB"]), ("the share", ["55"]), ("the whole", ["of 931 GB"]), ("what is used", ["512 GB used"])],
+        "drive" or "share" => [("what is free", ["419 GB"]), ("the share", ["55"]), ("the whole", ["of 931 GB"]), ("what is used", ["512 GB used"])],
         "battery" => [("the charge", ["78%"]), ("the time", ["3h 41m"]), ("until when", ["ntil 14:23"]), ("what went", ["22% used"])],
         "held" => [("the charge", ["78%"]), ("what it does", ["Plugged in"]), ("what went", ["22% used"])],
         "both" => [("down", ["3.4"]), ("up", ["286", "0.3"]), ("the peak", ["peak", "Peak"]), ("what was moved", ["4.1 GB"])],
