@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "Krzywa temperatury",
   "widgetsA.catalog.forecast.description": "Najbliższe dni",
-  "widgetsA.catalog.forecast.label": "Prognoza",
-  "widgetsC.weather.settings.showPrecipitation.label": "Pokaż opady"
+  "widgetsA.catalog.forecast.label": "Prognoza"
 }

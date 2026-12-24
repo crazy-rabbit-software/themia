@@ -35,36 +35,6 @@ public sealed class WeatherForecastMenuTests
     }
 
     [Fact]
-    public void S19016_the_precipitation_is_a_detail_its_switch_in_the_details_card_turns_it_the_other_way_the_grid_offers_none()
-    {
-        var config = new WeatherForecastConfig();
-        Assert.True(config.DrawsPrecipitation);
-        var card = Build(config).StyleLines.Single(l => l.Text == Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details));
-        card.Children!.Single(l => l.Text == WeatherForecastStr.WidgetsC_Weather_Settings_ShowPrecipitation_Label.Text()).Action!();
-
-        Assert.False(config.DrawsPrecipitation);
-        Assert.Equal([ForecastDetail.Precipitation], config.HiddenDetails);
-
-        // The grid's cells draw no rain: no card, and nothing drawn whatever is stored.
-        var grid = new WeatherForecastConfig { Style = ForecastStyle.Grid };
-        Assert.DoesNotContain(Build(grid).StyleLines, l => l.Text == Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details));
-        Assert.False(grid.DrawsPrecipitation);
-    }
-
-    [Fact]
-    public void S20021_the_layout_tab_holds_the_lines_of_the_kind_of_list_then_the_details()
-    {
-        string[] Layout(ForecastStyle style) => [.. Build(new WeatherForecastConfig { Style = style }).StyleLines.Select(l => l.Text)];
-        var (parts, details) = (Str.Items_Parts.Text(), Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details));
-
-        Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text(), details], Layout(ForecastStyle.Table));
-        Assert.Equal([Str.Kit_Density.Text(), parts, details], Layout(ForecastStyle.List));
-
-        // A day is no icon with a name: its own column and cell, no item style or size.
-        Assert.Equal([parts, details], Layout(ForecastStyle.RowList));
-        Assert.Equal([parts], Layout(ForecastStyle.Grid));
-
-        // The curve is no list: its detail alone.
-        Assert.Equal([details], Layout(ForecastStyle.Curve));
-    }
+    public void S21216_no_style_has_a_line_of_its_own_on_the_layout_tab()
+        => Assert.All(Enum.GetValues<ForecastStyle>(), style => Assert.Empty(Build(new WeatherForecastConfig { Style = style }).StyleLines));
 }

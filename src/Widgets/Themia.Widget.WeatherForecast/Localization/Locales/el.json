@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "Καμπύλη θερμοκρασίας",
   "widgetsA.catalog.forecast.description": "Οι επόμενες λίγες ημέρες",
-  "widgetsA.catalog.forecast.label": "Πρόγνωση",
-  "widgetsC.weather.settings.showPrecipitation.label": "Εμφάνιση υετού"
+  "widgetsA.catalog.forecast.label": "Πρόγνωση"
 }

@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "तापमान वक्र",
   "widgetsA.catalog.forecast.description": "अगले कुछ दिन",
-  "widgetsA.catalog.forecast.label": "पूर्वानुमान",
-  "widgetsC.weather.settings.showPrecipitation.label": "वर्षा दिखाएँ"
+  "widgetsA.catalog.forecast.label": "पूर्वानुमान"
 }

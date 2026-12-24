@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-16591] [S-16955] An item list scrolled to by whole items (the forecast's days first): the steps, the wheel's notches and the limits.</summary>
+/// <summary>[S-16955] An item list scrolled to by whole items (the forecast's days first): the steps, the wheel's notches and the limits.</summary>
 public sealed class ItemScrollTests
 {
     // Fourteen rows of 30 in a card 140 tall: four whole, the fifth cut by the foot.
@@ -12,7 +12,7 @@ public sealed class ItemScrollTests
     private const double Viewport = 140;
 
     [Fact]
-    public void S16591_the_last_step_stands_the_last_day_at_the_far_edge()
+    public void S16955_the_last_step_stands_the_last_day_at_the_far_edge()
     {
         // 420 of days in 140: 280 over, ten whole days of it rounded up (the last turn ends on the last day).
         Assert.Equal(10, ItemScroll.LastFirst(Days, Row, Viewport));
@@ -25,7 +25,7 @@ public sealed class ItemScrollTests
     }
 
     [Fact]
-    public void S16591_offsets_are_whole_days_kept_in_the_limits()
+    public void S16955_offsets_are_whole_days_kept_in_the_limits()
     {
         Assert.Equal(0, ItemScroll.Offset(0, Days, Row, Viewport));
         Assert.Equal(90, ItemScroll.Offset(3, Days, Row, Viewport));
@@ -39,7 +39,7 @@ public sealed class ItemScrollTests
     }
 
     [Fact]
-    public void S16591_a_wheel_notch_is_a_day_and_a_touchpad_adds_up_to_one()
+    public void S16955_a_wheel_notch_is_a_day_and_a_touchpad_adds_up_to_one()
     {
         // A notch down (negative, as Windows reports it) is the next day; up the day before.
         Assert.Equal((1, 0), ItemScroll.Wheel(0, 0, -120, Days, Row, Viewport));

@@ -230,10 +230,8 @@ public static class WeatherReport
 
     /// <summary>
     /// A precipitation amount as the bare number, for a column whose droplet says what it is
-    /// ("0.3"). Empty when dry, for the same reason <see cref="Precipitation(double?)"/> is. [S-727]
+    /// ("0.3"). Empty when dry, for the same reason <see cref="Precipitation(double?)"/> is.
     /// </summary>
-    public static string PrecipitationAmount(double? millimetres) => PrecipitationAmount(Strings.Current, millimetres);
-
     public static string PrecipitationAmount(Locale locale, double? millimetres)
     {
         if (millimetres is not { } value || !double.IsFinite(value) || value <= 0)

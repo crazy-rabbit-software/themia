@@ -60,31 +60,6 @@ public sealed class FixedItemKindsTests
     }
 
     [Fact]
-    public void S14810_the_forecast_shows_every_day_its_card_reaches_each_at_its_size()
-    {
-        foreach (var (screen, scale) in Displays)
-        {
-            var grid = SizeFit.Grid(screen, scale);
-            foreach (var hidden in new[] { new[] { Themia.Sdk.Items.ItemPart.Subtitle }, [] })
-            {
-                var config = new WeatherForecastConfig { HiddenParts = [.. hidden] };
-                foreach (var card in Heights(config, screen, scale))
-                {
-                    // [S-16974] The table: a row a day from the card's top edge, at its optimal, whole ([S-20795]), one at least.
-                    var shape = ForecastItems.Shape(config.Style, config.HiddenParts, config.DrawsPrecipitation);
-                    var lay = Themia.Sdk.Items.ItemLayout.Lay(Themia.Sdk.Items.ItemStyle.Table, WeatherForecastConfig.MostDays, 300, card, Themia.Core.Model.WidgetGround.Card, shape, ForecastItems.Cells, grid);
-                    var optimal = grid.Whole(FamilyShape.RowHeight(1));
-                    var why = $"{lay.Boxes.Count} days in {card:0.##} on {screen.Width}x{screen.Height} at {scale}";
-
-                    Assert.All(lay.Boxes, b => Assert.True(Math.Abs(b.Height - optimal) <= 1, why));
-                    Assert.True(lay.Boxes.Count == WeatherForecastConfig.MostDays || lay.Boxes[^1].Bottom + optimal > card, why);
-                    Assert.True(lay.Boxes.Count == 1 || lay.Boxes[^1].Bottom <= card + (grid.Pitch * ItemGrid.Slack) + 1, why);
-                }
-            }
-        }
-    }
-
-    [Fact]
     public void S14811_tasks_rows_and_add_row_keep_their_size_at_every_cell()
     {
         foreach (var (screen, scale) in Displays)
@@ -123,7 +98,8 @@ public sealed class FixedItemKindsTests
         var laid = ReadyMadeGroups.Laid(recipe, screen, new PlacementSizes(1));
         var at = recipe.Widgets.ToList().FindIndex(w => w.Kind == "weatherForecast");
 
-        Assert.True(laid[at].H * 1080 >= WeatherForecastConfig.DefaultDays * 30 - 1e-6);
+        // Five days of 30 under its title bar.
+        Assert.True(laid[at].H * 1080 >= (5 * 30) - 1e-6);
 
         // The card under it starts where it ends: no cell between them.
         var under = laid.Where((r, i) => i != at && Math.Abs(r.Y - laid[at].Bottom) < 1e-9).ToList();

@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "Temperatuurcurve",
   "widgetsA.catalog.forecast.description": "De komende dagen",
-  "widgetsA.catalog.forecast.label": "Weersvoorspelling",
-  "widgetsC.weather.settings.showPrecipitation.label": "Neerslag weergeven"
+  "widgetsA.catalog.forecast.label": "Weersvoorspelling"
 }

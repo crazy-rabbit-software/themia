@@ -2,6 +2,5 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "styles.forecast.curve": "Lengkung suhu",
   "widgetsA.catalog.forecast.description": "Beberapa hari akan datang",
-  "widgetsA.catalog.forecast.label": "Ramalan",
-  "widgetsC.weather.settings.showPrecipitation.label": "Tunjukkan kerpasan"
+  "widgetsA.catalog.forecast.label": "Ramalan"
 }

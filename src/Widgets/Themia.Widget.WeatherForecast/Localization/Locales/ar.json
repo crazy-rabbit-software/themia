@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "منحنى درجة الحرارة",
   "widgetsA.catalog.forecast.description": "الأيام القليلة القادمة",
-  "widgetsA.catalog.forecast.label": "التوقعات",
-  "widgetsC.weather.settings.showPrecipitation.label": "إظهار الهطول"
+  "widgetsA.catalog.forecast.label": "التوقعات"
 }

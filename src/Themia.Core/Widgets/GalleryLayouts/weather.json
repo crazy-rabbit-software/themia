@@ -42,21 +42,13 @@
               "y": 0,
               "w": 32,
               "h": 18
-            },
-            {
-              "pick": "weatherForecast",
-              "style": "rowList",
-              "x": 0,
-              "y": 22,
-              "w": 30,
-              "h": 22
             }
           ]
         }
       ]
     },
     {
-      "width": 30,
+      "width": 32,
       "sections": [
         {
           "widgets": [
@@ -73,8 +65,8 @@
               "style": "grid",
               "x": 0,
               "y": 27,
-              "w": 26,
-              "h": 23
+              "w": 32,
+              "h": 29
             }
           ]
         }

@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "Curva della temperatura",
   "widgetsA.catalog.forecast.description": "I prossimi giorni",
-  "widgetsA.catalog.forecast.label": "Previsioni",
-  "widgetsC.weather.settings.showPrecipitation.label": "Mostra precipitazioni"
+  "widgetsA.catalog.forecast.label": "Previsioni"
 }

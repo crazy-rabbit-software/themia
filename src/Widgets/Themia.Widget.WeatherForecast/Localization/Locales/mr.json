@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "तापमान वक्र",
   "widgetsA.catalog.forecast.description": "पुढील काही दिवस",
-  "widgetsA.catalog.forecast.label": "अंदाज",
-  "widgetsC.weather.settings.showPrecipitation.label": "पर्जन्य दाखवा"
+  "widgetsA.catalog.forecast.label": "अंदाज"
 }

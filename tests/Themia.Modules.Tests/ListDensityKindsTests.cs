@@ -34,14 +34,6 @@ public sealed class ListDensityKindsTests
     {
         var config = kind.CreateDefault();
         ((IListDensity)config).Density = density;
-        if (config is WeatherForecastConfig forecast)
-        {
-            // A new forecast is a table: its List holds the density, five days on a new card.
-            forecast.Style = ForecastStyle.List;
-            var days = kind.Sizing(config);
-            return (days.Natural.Height - HeadLayout.NaturalBand) / WeatherForecastConfig.DefaultDays;
-        }
-
         if (config is IHoldsDesktopItems fence)
         {
             // [S-19960] A fence's List: six rows naturally.
@@ -70,7 +62,7 @@ public sealed class ListDensityKindsTests
     {
         var kinds = Kinds();
         Assert.Equal(
-            ["bluetooth", "calendarAgenda", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "habitTracker", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses", "weatherForecast"],
+            ["bluetooth", "calendarAgenda", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "habitTracker", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
             kinds.Select(k => k.Id.Value));
 
         foreach (var density in Enum.GetValues<ItemDensity>())
@@ -87,7 +79,6 @@ public sealed class ListDensityKindsTests
     }
 
     [Theory]
-    [InlineData("weatherForecast", ItemDensity.Regular)]
     [InlineData("calendarAgenda", ItemDensity.Dense)]
     [InlineData("rss", ItemDensity.Regular)]
     [InlineData("email", ItemDensity.Dense)]
