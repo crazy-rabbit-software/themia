@@ -102,6 +102,8 @@ public sealed class TaskFreshnessTests
     {
         var screen = TaskFreshness.NoList(Locale.En, "Pick or start a list kept on this PC");
         Assert.Equal((KitScreenKind.Empty, "No list"), (screen.Kind, Assert.Single(screen.ShorterIn(Locale.En))));
+        var start = TaskFreshness.Start(Locale.En, () => { });
+        Assert.Equal(("Start a list", Themia.App.Shell.Glyphs.Add), (start.Label, start.Glyph));
         Assert.All(LanguageResolver.All, l => Assert.NotEqual(Strings.Get(l, Str.Message_Nothing), Assert.Single(TaskFreshness.NoList(l, "a sentence").ShorterIn(l))));
     }
 

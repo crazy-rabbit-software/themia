@@ -615,8 +615,10 @@ public static class ListFaces
         // A sentence is small where it has little width; from a line's 200 it is as large as the line says it, so a taller card never sets it smaller.
         var type = first?.Sentence == true && width < LineFrom ? small : FamilyType.Body;
 
-        // The larger sentence takes its 4 more from the edges of the lowest card, or the second line a narrower one says would go.
-        var room = height - (tile ? 2 * inset : first?.Sentence == true && width >= LineFrom ? Least : 2 * Least);
+        // The foot keeps the inset the first line has over it: a line that does not stand whole over it is not drawn. The answer and the item under it stand
+        // in the lowest strip too, in its middle.
+        var room = height - (2 * (tile ? inset : from));
+        var lowest = Math.Max(room, 2 * Tall(FamilyType.Body));
 
         // The end stands on its item's line: beside a count it would read as the count's age.
         var end = first?.End is { } said && width >= EndFrom(first, measure.Of(said, small)) ? measure.Of(said, small) : 0;
@@ -646,7 +648,7 @@ public static class ListFaces
         }
 
         // An answer over two lines leaves the lowest strip no line for the item.
-        if (first is not null && y + Tall(type) <= room)
+        if (first is not null && y + Tall(type) <= lowest)
         {
             // A picture leaves where a mark over the corner would take the name's room, or it the room of a second line that is never cut.
             const double pictured = FamilyShape.IconLarge + FamilySpace.GlyphGap;

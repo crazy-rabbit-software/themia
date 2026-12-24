@@ -53,6 +53,9 @@ public static class TaskFreshness
     /// <summary>[S-617] Asking again, in the one word every widget has for it, and its glyph where the word has no room (root [S-22526]).</summary>
     public static KitFix Retry(Locale locale, Action run) => new(Strings.Get(locale, Str.Common_Retry), run) { Glyph = Glyphs.Refresh };
 
+    /// <summary>[S-22088] Starting a list on this PC, its glyph where the words have no room (root [S-22526]).</summary>
+    public static KitFix Start(Locale locale, Action run) => new(TasksStr.WidgetsC_Tasks_StartList.Text(locale), run) { Glyph = Glyphs.Add };
+
     /// <summary>[S-22088] There is no list to show: in a small card "No list", never "Nothing", which reads as a list without tasks.</summary>
     public static KitScreen NoList(Locale locale, string sentence, KitFix? fix = null)
         => new(KitScreenKind.Empty, sentence, false, []) { Fix = fix, Shorter = [TasksStr.Tasks_NoList.Text(locale)] };

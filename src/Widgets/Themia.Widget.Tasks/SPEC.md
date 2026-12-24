@@ -46,7 +46,8 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
 - **[S-22087]** **Rolled up** (root [S-20166]) the bar says the open card's phrase ([S-22082]) in its words and colours, shorter where the title
   leaves less: "1 late · 1 today", "1 late", then every task due as one number, "2"; a bar too narrow for a title's letters its glyph and one number, the due ones where there is
   one, else the open ones; an empty list nothing. Test `TaskSpecTests.S22087_`.
-- **[S-22088]** **No list to show** (none picked on this PC, an account without any) is "No list" where its sentence has no room, never "Nothing"
+- **[S-22088]** **No list to show** (none picked on this PC, an account without any) is "No list" where its sentence has no room, never "Nothing"; "Start a list"
+  has its glyph where its words have none
   (`TaskFreshness.NoList`, root [S-22523]). A message of one sentence has no full stop. Tests `TaskFreshnessTests.S22088_`.
 - **[S-6400]** Retired (2026-12-08): Tasks has no styles; its List and Compact are the list's Density ([S-602]).
 - **[S-605]** Retired (the app is unreleased: no hearth-era config is read). Nulls a hand edit leaves in
