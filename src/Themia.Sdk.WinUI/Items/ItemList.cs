@@ -772,8 +772,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
             view.Arrange(new Rect(box.X, box.Y, box.Width, box.Height));
 
-            // [S-1281] The rows near the foot fade while more are below, as the kit's lists do.
-            view.Opacity = down && box.Y > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(box.Y, box.Bottom, viewBottom, more) : ListFade.Cut(box.Bottom, viewBottom);
+            // [S-1281] What the edge the list runs to cuts fades while more follow, as in the kit's lists: the foot, and a horizontal list's right edge.
+            var (from, to) = down ? (box.Y, box.Bottom) : (box.X, box.X + box.Width);
+            view.Opacity = from > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(from, to, viewBottom, more) : ListFade.Cut(to, viewBottom);
         }
 
         for (var i = 0; i < _views.Count; i++)

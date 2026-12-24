@@ -458,7 +458,6 @@ public static class ItemLayout
         first = Math.Clamp(first, 0, lay.LastFirst);
 
         var boxes = new List<ItemPlace>();
-        var whole = style is ItemStyle.RowList or ItemStyle.Grid;
         for (var line = first; line < lines; line++)
         {
             var at = line - first;
@@ -470,10 +469,10 @@ public static class ItemLayout
 
             var length = header + ItemSize.OnPixels((at * (pitch + g)) + pitch, raster) - start;
 
-            // [S-20795] A cell and a column stand whole or not at all, but for the only one; a list's and a table's last row is cut
-            // ([S-14810]) unless only a sliver of it would show.
+            // [S-20795] The last line of every kind is cut by the card's edge, a grid's row of cells and a horizontal list's item too ([S-14810], WR-4), unless
+            // only a sliver of it would show.
             var shows = header + viewport - start;
-            if (line > first && (whole ? shows + LayoutMath.Tolerance < length - (grid.Pitch * ItemGrid.Slack) : ItemSize.IsSliver(shows, length)))
+            if (line > first && ItemSize.IsSliver(shows, length))
             {
                 break;
             }
@@ -493,7 +492,7 @@ public static class ItemLayout
                 else if (style == ItemStyle.Grid)
                 {
                     var x = ItemSize.OnPixels(c * (w + g), raster);
-                    boxes.Add(new ItemPlace(index, x, start, ItemSize.OnPixels((c * (w + g)) + w, raster) - x, Reach(length, shows)));
+                    boxes.Add(new ItemPlace(index, x, start, ItemSize.OnPixels((c * (w + g)) + w, raster) - x, line == first ? Reach(length, shows) : length));
                 }
                 else
                 {

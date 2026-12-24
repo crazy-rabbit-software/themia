@@ -6177,8 +6177,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   or two rows a small card shows are not dimmed as if they were off. Tests `MailDriveLayoutTests.S20846_`.
 - **[S-21608]** **Only a row the edge cuts is faded, and every one that is** (`ListFade.Opacity`, `Reach`, `Cut`): the last row that stands whole is drawn plain,
   whether or not more follow; the title bar's count says that they do. A cut one fades by what is hidden of it and at least as if that were a line of Caption
-  (16), so a tall cell that loses two pixels of its last line does not look chopped; the first row in sight and the items of a list that runs across, which do
-  not fade by their place ([S-20794]), fade by that least. Test `MailDriveLayoutTests.S21608_`.
+  (16), so a tall cell that loses two pixels of its last line does not look chopped; the first row in sight, which does
+  not fade by its place ([S-20794]), fades by that least. A Horizontal list's items fade so at the card's right edge. Test `MailDriveLayoutTests.S21608_`.
 - **[S-22110]** **One face for every list's small forms** (`ListFaces`, `ListFace`): from 160 x 100, or 110 x 200, a list is its title bar and
   items; a Horizontal list, whose items stand beside one another, from 160 wide alone (`ListFace.Across`);
   under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
@@ -18138,8 +18138,9 @@ item base's machinery above draws them; what each base is stands in one place, t
   room of some five letters the lead stands alone in the middle, at most the card's width. The first row in sight is never faded. An add
   row leaves where no row stands whole over it; its words are never cut: a narrow one says "Add", one too narrow for that is its + alone
   (`KitChecks.AddWords`). `RowNarrow`, `ItemRows`; tests `ListItemTests.S21594_`, `S21596_`, `RowNarrowTests.S20794_`.
-- **[S-20795]** **Whole cells and a table's columns** (WR-157): a Grid's and a Horizontal list's items stand whole or not at
-  all (one at least); a list's and a Table's last row is cut, but one of which a third or less shows is not drawn (`ItemSize.IsSliver`). A table's columns stand by [S-21606], and its titles leave where no row stands whole under them.
+- **[S-20795]** **The last line is cut, and a table's columns** (WR-4): a List's and a Table's last row and a Grid's last row of cells are cut by the card's
+  foot, a Horizontal list's last item by its right edge, at their full size, on a card and on Transparent alike, and fade there ([S-21608]); one of which a
+  third or less shows is not drawn (`ItemSize.IsSliver`). Across, a Grid takes whole columns alone. A table's columns stand by [S-21606], and its titles leave where no row stands whole under them.
   `ItemLayout.Lay`, `KitChecks.ViewEnd`; tests `RowNarrowTests.S20795_`.
 - **[S-18672]** **One rule for a widget's data** (`MessageRules`, owner, 2026-12-10): data from before and a refresh that
   failed, for any reason, is the face from the old data with the small warning glyph in the card's corner (`KitStatus`, its

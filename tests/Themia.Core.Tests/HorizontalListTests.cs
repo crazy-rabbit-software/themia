@@ -89,10 +89,10 @@ public sealed class HorizontalListTests
     [Fact]
     public void S19940_it_never_wraps_the_line_stays_at_the_top_and_the_wheel_reaches_the_rest()
     {
-        // A box three cells tall: still one line, one cell high, whole cells only ([S-20795]), no item past them laid.
+        // A box three cells tall: still one line, one cell high, the last cell cut by the right edge ([S-20795]), no item past it laid.
         var lay = ItemLayout.Lay(ItemStyle.RowList, 10, 200, 300, WidgetGround.Card, Shape, Icons(), Grid);
         Assert.True(lay.Across);
-        Assert.Equal(new[] { 0, 1 }, lay.Boxes.Select(b => b.Index));
+        Assert.Equal(new[] { 0, 1, 2 }, lay.Boxes.Select(b => b.Index));
         Assert.All(lay.Boxes, b => Assert.Equal((0.0, 100.0), (b.Y, b.Height)));
 
         var end = ItemLayout.Lay(ItemStyle.RowList, 10, 200, 300, WidgetGround.Card, Shape, Icons(), Grid, first: 99);
