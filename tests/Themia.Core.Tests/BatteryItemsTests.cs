@@ -76,11 +76,33 @@ public sealed class BatteryItemsTests
             Assert.True(lay[ItemPieceAt.End]!.Box.Y > lay[ItemPieceAt.Name]!.Box.Y);
             Assert.EndsWith("Low", lay.Pieces.Single(p => p.At is ItemPieceAt.Second or ItemPieceAt.Third).Words.Text, StringComparison.Ordinal);
         }
+    }
 
-        Assert.Equal("Not connected", At(Lay(Phone, density, 200), ItemPieceAt.End));
+    /// <summary>[S-22121] A device not connected says so in the narrowest list, once, and keeps its type where both have room.</summary>
+    [Theory]
+    [InlineData(ItemDensity.Dense)]
+    [InlineData(ItemDensity.Regular)]
+    public void S22121_under_240_wide_not_connected_stands_on_the_line_under_the_name(ItemDensity density)
+    {
+        foreach (var hidden in new ItemPart[][] { [], [ItemPart.End] })
+        {
+            Assert.Equal([Phone.Name, "Not connected"], Lay(Phone, density, 110, hidden).Pieces.Select(p => p.Words.Text));
+            Assert.Equal([Phone.Name, "Phone · Not connected"], Lay(Phone, density, 200, hidden).Pieces.Select(p => p.Words.Text));
+        }
 
-        // With the percentage left out it is still said, before the type.
-        Assert.Contains(Lay(Phone, density, 200, ItemPart.End).Pieces, p => p.Words.Text == "Not connected");
+        Assert.Equal([Phone.Name, "Not connected"], Lay(Phone, density, 200, ItemPart.Subtitle).Pieces.Select(p => p.Words.Text));
+    }
+
+    /// <summary>[S-22120] A cell says "Not connected" whole or says the type: never the start of the words.</summary>
+    [Fact]
+    public void S22120_a_cell_never_cuts_not_connected()
+    {
+        foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
+        {
+            var item = Of(Phone, style);
+            Assert.Null(item.End);
+            Assert.Equal([("Not connected", true), ("Phone", false)], item.Facts!.Select(f => (f.Text, f.Uncut)));
+        }
     }
 
     [Theory]
