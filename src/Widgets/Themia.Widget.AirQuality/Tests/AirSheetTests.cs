@@ -53,6 +53,7 @@ public sealed class AirSheetTests
     [
         ("the index", (plan, air, _) => SaysIndex(plan, air)),
         ("how long", (plan, air, _) => SaysHowLong(plan, air)),
+        ("the part of the day", (plan, air, _) => air.End is { } end && Words(plan).Any(w => AirText.When(end).Split(' ') is [_, .., var part] && w.EndsWith(part, StringComparison.Ordinal))),
         ("what comes", (plan, air, _) => SaysWhatComes(plan, air)),
         // [S-21181] Where a pair has no room for all three the band and its index stand before the name.
         ("the subject", (plan, air, bar) => bar || (plan.Form == AnswerForm.Pair && Words(plan).Any(w => w.StartsWith(AirText.Short(air.Scale, air.Band), StringComparison.Ordinal))) || Words(plan).Any(w => w == AirQualityStr.Online_Air_Label.Text() || w.Split(' ').Contains("air", StringComparer.OrdinalIgnoreCase))),
@@ -185,6 +186,7 @@ public sealed class AirSheetTests
     [Theory]
     [InlineData("the index")]
     [InlineData("how long")]
+    [InlineData("the part of the day")]
     [InlineData("what comes")]
     [InlineData("the subject")]
     [InlineData("the index's name")]
