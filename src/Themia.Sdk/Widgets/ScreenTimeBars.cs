@@ -226,7 +226,11 @@ public static class ScreenTimeBars
                     Put(0, of(bars[0]));
                 }
 
-                Put(last, of(bars[last]));
+                // A date the least chart has no room for is its weekday; no name is ever cut.
+                if (new[] { of(bars[last]), bars[last].Day }.FirstOrDefault(n => Math.Ceiling(draw.Wide(n, strong)) <= box.Width) is { } name)
+                {
+                    Put(last, name);
+                }
             }
         }
     }

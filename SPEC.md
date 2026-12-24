@@ -5564,7 +5564,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   never meets a bar; where none fits the mark still stands. The weekdays under the bars whole from 32 a place, their two letters from 19, else the first and the last,
   judged by the widest two that follow each other in the week, never by the day shown; a month its two dates.
   Over a chart of seven every day has its time over its bar in one form, or none has, by the box alone: whole ("4h 44m") where "23h 59m" has the room over each,
-  else short, whole hours or under an hour the minutes ("5h", "44m"), where "24h" and "59m" have it. Tests `ScreenTimeRulesTests.S21143_`, `ScreenTimeArrangementTests`.
+  else short, whole hours or under an hour the minutes ("5h", "44m"), where "24h" and "59m" have it. A date the least chart has no room for is its weekday. Tests `ScreenTimeRulesTests.S21143_`, `ScreenTimeArrangementTests`.
 - **[S-3320]** Two kinds read the one tracker ([S-450], [S-458]) without a timer of their own: `screenTime` judges an amount (the day against
   what is usual, its days) and `screenTimeApps` splits it by app ([S-7400]). *(The chart and donut kinds of the split, `screenTimeChart` and
   `screenTimeDonut`, are no longer read, [S-17411].)*
