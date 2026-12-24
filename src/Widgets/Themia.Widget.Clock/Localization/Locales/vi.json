@@ -14,7 +14,7 @@
   "styles.clock.flip": "Lật",
   "styles.clock.words": "Chữ",
   "widget.clock.label": "Đồng hồ",
-  "widgetsA.catalog.clock.description": "Giờ và ngày, dạng số hoặc kim",
+  "widgetsA.catalog.clock.description": "Giờ, dạng số hoặc kim",
   "widgetsA.clock.offset.sameAsLocal": "trùng giờ địa phương",
   "widgetsA.clock.settings.offset.local": "So với giờ địa phương",
   "widgetsA.clock.settings.offset.utc": "So với UTC",

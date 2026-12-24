@@ -14,7 +14,7 @@
   "styles.clock.flip": "พลิก",
   "styles.clock.words": "ตัวหนังสือ",
   "widget.clock.label": "นาฬิกา",
-  "widgetsA.catalog.clock.description": "เวลาและวันที่ แบบดิจิทัลหรืออนาล็อก",
+  "widgetsA.catalog.clock.description": "เวลา แบบดิจิทัลหรืออนาล็อก",
   "widgetsA.clock.offset.sameAsLocal": "เท่ากับเวลาท้องถิ่น",
   "widgetsA.clock.settings.offset.local": "จากเวลาท้องถิ่น",
   "widgetsA.clock.settings.offset.utc": "จาก UTC",

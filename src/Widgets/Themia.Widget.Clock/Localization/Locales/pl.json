@@ -14,7 +14,7 @@
   "styles.clock.flip": "Klapkowy",
   "styles.clock.words": "Słownie",
   "widget.clock.label": "Zegar",
-  "widgetsA.catalog.clock.description": "Godzina i data, cyfrowo lub analogowo",
+  "widgetsA.catalog.clock.description": "Godzina, cyfrowo lub analogowo",
   "widgetsA.clock.offset.sameAsLocal": "jak czas lokalny",
   "widgetsA.clock.settings.offset.local": "Względem czasu lokalnego",
   "widgetsA.clock.settings.offset.utc": "Względem UTC",

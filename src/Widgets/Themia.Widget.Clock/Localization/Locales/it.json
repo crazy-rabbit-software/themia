@@ -14,7 +14,7 @@
   "styles.clock.flip": "Palette",
   "styles.clock.words": "In lettere",
   "widget.clock.label": "Orologio",
-  "widgetsA.catalog.clock.description": "Ora e data, digitale o analogica",
+  "widgetsA.catalog.clock.description": "Ora, digitale o analogica",
   "widgetsA.clock.offset.sameAsLocal": "come l’ora locale",
   "widgetsA.clock.settings.offset.local": "Rispetto all’ora locale",
   "widgetsA.clock.settings.offset.utc": "Rispetto a UTC",

@@ -14,7 +14,7 @@
   "styles.clock.flip": "फ़्लिप",
   "styles.clock.words": "शब्द",
   "widget.clock.label": "घड़ी",
-  "widgetsA.catalog.clock.description": "समय और दिनांक, डिजिटल या एनालॉग",
+  "widgetsA.catalog.clock.description": "समय, डिजिटल या एनालॉग",
   "widgetsA.clock.offset.sameAsLocal": "स्थानीय जैसा",
   "widgetsA.clock.settings.offset.local": "स्थानीय समय से",
   "widgetsA.clock.settings.offset.utc": "UTC से",

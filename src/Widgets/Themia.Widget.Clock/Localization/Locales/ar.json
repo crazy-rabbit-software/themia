@@ -14,7 +14,7 @@
   "styles.clock.flip": "قلّابة",
   "styles.clock.words": "كلمات",
   "widget.clock.label": "الساعة",
-  "widgetsA.catalog.clock.description": "الوقت والتاريخ، رقمية أو بعقارب",
+  "widgetsA.catalog.clock.description": "الوقت، رقمي أو بعقارب",
   "widgetsA.clock.offset.sameAsLocal": "مثل المحلي",
   "widgetsA.clock.settings.offset.local": "عن التوقيت المحلي",
   "widgetsA.clock.settings.offset.utc": "عن UTC",

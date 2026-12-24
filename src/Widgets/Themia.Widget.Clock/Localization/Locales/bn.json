@@ -14,7 +14,7 @@
   "styles.clock.flip": "ফ্লিপ",
   "styles.clock.words": "শব্দ",
   "widget.clock.label": "ঘড়ি",
-  "widgetsA.catalog.clock.description": "সময় ও তারিখ, ডিজিটাল বা অ্যানালগ",
+  "widgetsA.catalog.clock.description": "সময়, ডিজিটাল বা অ্যানালগ",
   "widgetsA.clock.offset.sameAsLocal": "স্থানীয় সময়ের মতো",
   "widgetsA.clock.settings.offset.local": "স্থানীয় সময় থেকে",
   "widgetsA.clock.settings.offset.utc": "UTC থেকে",

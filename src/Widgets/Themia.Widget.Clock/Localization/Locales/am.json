@@ -14,7 +14,7 @@
   "styles.clock.flip": "ገልባጭ",
   "styles.clock.words": "ቃላት",
   "widget.clock.label": "ሰዓት",
-  "widgetsA.catalog.clock.description": "ሰዓትና ቀን፣ ዲጂታል ወይም አናሎግ",
+  "widgetsA.catalog.clock.description": "ሰዓት፣ ዲጂታል ወይም አናሎግ",
   "widgetsA.clock.offset.sameAsLocal": "ከአካባቢው ጋር ተመሳሳይ",
   "widgetsA.clock.settings.offset.local": "ከአካባቢው ሰዓት",
   "widgetsA.clock.settings.offset.utc": "ከUTC",

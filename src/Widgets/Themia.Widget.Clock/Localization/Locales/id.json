@@ -14,7 +14,7 @@
   "styles.clock.flip": "Flip",
   "styles.clock.words": "Kata-kata",
   "widget.clock.label": "Jam",
-  "widgetsA.catalog.clock.description": "Waktu dan tanggal, digital atau analog",
+  "widgetsA.catalog.clock.description": "Waktu, digital atau analog",
   "widgetsA.clock.offset.sameAsLocal": "sama dengan lokal",
   "widgetsA.clock.settings.offset.local": "Dari waktu lokal",
   "widgetsA.clock.settings.offset.utc": "Dari UTC",

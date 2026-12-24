@@ -14,7 +14,7 @@
   "styles.clock.flip": "Răsturnare",
   "styles.clock.words": "Cuvinte",
   "widget.clock.label": "Ceas",
-  "widgetsA.catalog.clock.description": "Ora și data, digital sau analogic",
+  "widgetsA.catalog.clock.description": "Ora, digital sau analogic",
   "widgetsA.clock.offset.sameAsLocal": "la fel ca ora locală",
   "widgetsA.clock.settings.offset.local": "Față de ora locală",
   "widgetsA.clock.settings.offset.utc": "Față de UTC",

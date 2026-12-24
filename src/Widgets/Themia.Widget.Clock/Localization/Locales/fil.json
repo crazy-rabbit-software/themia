@@ -14,7 +14,7 @@
   "styles.clock.flip": "Flip",
   "styles.clock.words": "Salita",
   "widget.clock.label": "Orasan",
-  "widgetsA.catalog.clock.description": "Oras at petsa, digital o analog",
+  "widgetsA.catalog.clock.description": "Oras, digital o analog",
   "widgetsA.clock.offset.sameAsLocal": "kapareho ng lokal",
   "widgetsA.clock.settings.offset.local": "Mula sa lokal na oras",
   "widgetsA.clock.settings.offset.utc": "Mula sa UTC",

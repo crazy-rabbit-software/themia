@@ -14,7 +14,7 @@
   "styles.clock.flip": "Перекидной",
   "styles.clock.words": "Словами",
   "widget.clock.label": "Часы",
-  "widgetsA.catalog.clock.description": "Время и дата, цифровые или стрелочные",
+  "widgetsA.catalog.clock.description": "Время, цифровое или стрелочное",
   "widgetsA.clock.offset.sameAsLocal": "как местное",
   "widgetsA.clock.settings.offset.local": "От местного времени",
   "widgetsA.clock.settings.offset.utc": "От UTC",

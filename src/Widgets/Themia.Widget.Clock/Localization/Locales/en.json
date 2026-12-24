@@ -23,7 +23,7 @@
   "styles.clock.flip": "Flip",
   "styles.clock.words": "Words",
   "widget.clock.label": "Clock",
-  "widgetsA.catalog.clock.description": "Time and date, digital or analog",
+  "widgetsA.catalog.clock.description": "The time, digital or analog",
   "widgetsA.clock.offset.sameAsLocal": "same time as here",
   "widgetsA.clock.settings.offset.local": "From local time",
   "widgetsA.clock.settings.offset.utc": "From UTC",
