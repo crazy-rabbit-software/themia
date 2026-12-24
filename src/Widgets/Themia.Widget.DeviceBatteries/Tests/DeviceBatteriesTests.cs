@@ -113,15 +113,56 @@ public sealed class DeviceBatteriesTests
         Assert.Equal(string.Empty, DeviceBatteriesRules.DisplayName(null));
     }
 
-    [Fact]
-    public void S10003_S16665_at_or_below_the_threshold_the_bar_is_critical()
-    {
-        var low = DeviceBatteriesItems.Item(new DeviceBatteryRow("a", "Mouse", DeviceKind.Mouse, 20, null, DeviceBatterySource.DeviceContainer), 20, Locale.En);
-        var fine = DeviceBatteriesItems.Item(new DeviceBatteryRow("b", "Mouse", DeviceKind.Mouse, 21, null, DeviceBatterySource.DeviceContainer), 20, Locale.En);
+    private static BatteryFacts Facts(int percent, int threshold = 20, bool? charging = null, Locale? locale = null, DeviceKind kind = DeviceKind.Mouse)
+        => DeviceBatteriesItems.Facts(new DeviceBatteryRow("a", "MX Master 3S", kind, percent, charging, DeviceBatterySource.DeviceContainer), threshold, locale ?? Locale.En);
 
-        Assert.Equal(ColourRole.Critical, low.Bar!.Role);
-        Assert.Equal(ColourRole.Accent, fine.Bar!.Role);
-        Assert.Equal(("20", "%", (double?)0.2), (low.End!.Value, low.End.Unit, (double?)low.Bar!.To));
+    [Fact]
+    public void S10003_S22140_at_or_below_the_threshold_it_is_low_and_under_it_only_where_it_is()
+    {
+        Assert.Equal((true, "Low", "Low, under 20%"), (Facts(18).Low, Facts(18).State, Facts(18).StateLong));
+        Assert.Equal((true, "Low", "Low"), (Facts(20).Low, Facts(20).State, Facts(20).StateLong));
+        Assert.Equal((false, "", ""), (Facts(21).Low, Facts(21).State, Facts(21).StateLong));
+        Assert.Equal("Low, under 30%", Facts(21, threshold: 30).StateLong);
+        Assert.Contains(LocaleFormat.Percent(Locale.De, 20), Facts(18, locale: Locale.De).StateLong, StringComparison.Ordinal);
+
+        var items = new[] { 20, 21 }.Select(p => BatteryItems.Of(Facts(p), ItemStyle.List, [], Locale.En)).ToList();
+        Assert.Equal([ColourRole.Critical, ColourRole.Accent], items.Select(i => i.Bar!.Role));
+        Assert.Equal(("20", 0.2), (items[0].End!.Value, items[0].Bar!.To));
+    }
+
+    [Fact]
+    public void S22140_charging_is_said_where_its_source_says_so_and_low_comes_first()
+    {
+        Assert.Equal("Charging", Facts(64, charging: true).State);
+        Assert.Equal("Low", Facts(5, charging: true).State);
+        Assert.Equal("MX Master 3S · 5% · Mouse · Low · Charging", Facts(5, charging: true).Tooltip);
+        Assert.Equal(string.Empty, Facts(64, charging: false).State);
+        Assert.Equal(string.Empty, Facts(64).State);
+        Assert.Equal(string.Empty, Facts(64, kind: DeviceKind.Unknown).Type);
+    }
+
+    [Fact]
+    public void S22141_the_title_bar_says_how_many_are_low_and_nothing_while_none_is()
+    {
+        Assert.Equal(new ItemFact("2 low", ColourRole.Critical), DeviceBatteriesItems.Phrase([Facts(5), Facts(20), Facts(64)], Locale.En));
+        Assert.Null(DeviceBatteriesItems.Phrase([Facts(64)], Locale.En));
+        Assert.Null(DeviceBatteriesItems.Phrase([], Locale.En));
+    }
+
+    [Fact]
+    public void S22124_a_small_card_says_the_first_battery_and_with_the_percentage_left_out_how_many_are_low()
+    {
+        Assert.Equal(("5", "Low"), DeviceBatteriesItems.Face([Facts(5), Facts(64)], ItemStyle.List, [], Locale.En).Reading is { } read ? (read.Bare, read.Note) : default);
+        Assert.Equal("1 low", DeviceBatteriesItems.Face([Facts(5), Facts(64)], ItemStyle.List, [ItemPart.End], Locale.En).Answer!.Said);
+        Assert.Null(DeviceBatteriesItems.Face([Facts(64)], ItemStyle.List, [ItemPart.End], Locale.En).Answer);
+    }
+
+    [Fact]
+    public void S22125_a_stored_icon_only_is_the_name_below_the_glyph()
+    {
+        var config = new DeviceBatteriesConfig { IconLayout = DesktopIconLayout.IconOnly };
+        Assert.Single(config.Repair());
+        Assert.Equal(DesktopIconLayout.Below, config.IconLayout);
     }
 
     [Fact]
@@ -142,16 +183,6 @@ public sealed class DeviceBatteriesTests
 
         Assert.Equal(2, DeviceBatteriesRules.Arrange(readings, true).Count);
         Assert.Equal("Mouse", Assert.Single(DeviceBatteriesRules.Arrange(readings, false)).Name);
-    }
-
-    [Fact]
-    public void S10001_S16665_an_item_is_its_name_level_kind_glyph_and_charging_word()
-    {
-        var item = DeviceBatteriesItems.Item(new DeviceBatteryRow("pad", "Xbox Wireless Controller", DeviceKind.Gamepad, 64, true, DeviceBatterySource.GameController), 20, Locale.En);
-
-        Assert.Equal("Xbox Wireless Controller", item.Title);
-        Assert.Equal(DeviceItems.Glyph(DeviceKind.Gamepad), item.Lead!.Glyph);
-        Assert.Equal("Controller · Charging", item.Subtitle);
     }
 
     [Fact]
