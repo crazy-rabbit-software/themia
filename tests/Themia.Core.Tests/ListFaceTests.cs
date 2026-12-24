@@ -346,6 +346,21 @@ public sealed class ListFaceTests
     }
 
     [Fact]
+    public void S22111_the_second_line_stands_right_under_the_last_line_of_the_name()
+    {
+        // A strong letter is 6.48 wide in Caption, a plain one 6: 21 to a line of 126.
+        var face = new ListFace { First = new("aaaaaaaaaa bbbbbbbb cccccccccc dddddddd") { Second = Fact("World News"), Sentence = true } };
+        var pieces = ListFaces.Lay(face, 150, 90, Measure);
+        var (name, second) = (pieces.First(p => p.At == ListFaceAt.Name), pieces.First(p => p.At == ListFaceAt.Second));
+        Assert.Equal((2, name.Box.Y + (2 * 16)), (name.Lines, second.Box.Y));
+        Assert.Equal(1, ListFaces.Lay(face, 400, 90, Measure).First(p => p.At == ListFaceAt.Name).Lines);
+
+        // A line may end after a slash, and between the letters of a script without spaces.
+        int Lines(string name) => ListFaces.Lay(face with { First = face.First! with { Name = name } }, 150, 90, Measure).First(p => p.At == ListFaceAt.Name).Lines;
+        Assert.Equal((2, 2, 1), (Lines("lumen.example/onboarding/flow"), Lines(new string('\u6587', 30)), Lines(new string('a', 30))));
+    }
+
+    [Fact]
     public void S22110_a_narrow_tall_card_names_what_it_counts()
     {
         var mail = Kinds().First(k => k.Kind == "mail").Face;
