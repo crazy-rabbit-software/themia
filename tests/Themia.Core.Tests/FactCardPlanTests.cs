@@ -320,6 +320,70 @@ public sealed class FactCardPlanTests
         Assert.All(new[] { glyph.X, glyph.Y, inner - glyph.X - size, inner - glyph.Y - size }, inset => Assert.True(inset >= least, $"{inset} of {least}"));
     }
 
+    /// <summary>[S-21964] A piece that stands alone shares no line, before another or after it; on one line the first stands.</summary>
+    [Fact]
+    public void S21964_a_piece_that_stands_alone_shares_no_line()
+    {
+        FactCard Of(params IReadOnlyList<FactWords> context) => new(FactClass.Live, ["Daylight"], [FactFigure.Read("8h 27m")]) { Context = context };
+        FactWords longer = new("longer") { Alone = true };
+        IReadOnlyList<string> Said(FactCard card, double height) => [.. FactPlans.Of(card, 300, height).Parts.OfType<FactText>().Where(t => t.Spot == FactSpot.Context).Select(t => t.Text)];
+        Assert.Equal(["Longer", "Until 4:38 PM"], Said(Of(longer, "until 4:38 PM"), 200));
+        Assert.Equal(["Until 4:38 PM", "Longer"], Said(Of("until 4:38 PM", longer), 200));
+        Assert.Equal(["Longer"], Said(Of(longer, "until 4:38 PM"), 60));
+        Assert.Equal(["Until 4:38 PM"], Said(Of("until 4:38 PM", longer), 60));
+        FactPlans.Hold(Of(longer, "until 4:38 PM"));
+    }
+
+    /// <summary>[S-21969] An old reading is one level quieter in every box, its unit too, and its mark stands on the first line behind the name.</summary>
+    [Fact]
+    public void S21969_an_old_reading_is_quieter_and_marked_on_the_first_line()
+    {
+        var card = new FactCard(FactClass.Live, ["Wind"], [FactFigure.Read("14 km/h")]) { Tags = ["Wind"], Ages = true, Stale = new TimeOnly(8, 12) };
+        foreach (var (width, height) in FactPlans.Sizes)
+        {
+            var parts = FactPlans.Of(card, width, height).Parts;
+            if (parts.OfType<FactText>().FirstOrDefault(t => t.Spot == FactSpot.Figure) is not { Runs: var runs })
+            {
+                continue;
+            }
+
+            Assert.Equal(ColourRole.TextSecondary, runs[0].Role);
+            Assert.All(runs.Skip(1), r => Assert.Equal(ColourRole.TextTertiary, r.Role));
+            if (width >= 260 || (width >= 100 && height >= 50))
+            {
+                var (name, mark) = (parts.First(p => p.Spot == FactSpot.Name).Box, Assert.Single(parts.OfType<FactGlyph>(), g => g.Glyph == Glyphs.Warning).Box);
+                Assert.True(mark.X >= name.X + name.Width && mark.Y < name.Y + name.Height && mark.Y + mark.Height > name.Y, $"{width}x{height}: {mark} off the line of {name}");
+            }
+        }
+
+        FactPlans.Hold(card);
+    }
+
+    /// <summary>[S-21976] The kind's fullest card gives all of them their form and the size and side of the figure, whatever a state lacks.</summary>
+    [Fact]
+    public void S21976_the_fullest_card_types_every_state()
+    {
+        FactCard Of(string figure) => new(FactClass.Moment, ["Next full moon"], [FactFigure.Of(figure)]) { Kind = FigureKind.Text, Context = ["in 29d"] };
+        var full = Of("Wed, Sep 30");
+        var (soon, late) = (Of("Today") with { Held = full, Context = [] }, Of("Fri, Jan 22") with { Held = full });
+        var graphed = Full();
+        var plain = graphed with { Graph = null, Rows = [], Held = graphed };
+        foreach (var (width, height) in FactPlans.Sizes.Where(s => s.Width >= 60))
+        {
+            Assert.True(Type(soon, width, height) == Type(late, width, height), $"{width}x{height}: {Type(soon, width, height)} and {Type(late, width, height)}, {string.Join('|', FactPlans.Texts(FactPlans.Of(soon, width, height)))} and {string.Join('|', FactPlans.Texts(FactPlans.Of(late, width, height)))}");
+            Assert.True(Type(graphed, width, height) == Type(plain, width, height), $"{width}x{height}: {Type(graphed, width, height)} and {Type(plain, width, height)}");
+        }
+
+        FactPlans.Hold(soon);
+        FactPlans.Hold(plain);
+
+        static (double Size, bool Right) Type(FactCard card, double width, double height)
+        {
+            var figure = FactPlans.Of(card, width, height).Parts.OfType<FactText>().First(p => p.Spot == FactSpot.Figure);
+            return (figure.Runs[0].Step.FontSize, width >= 260 && figure.Box.X > 40);
+        }
+    }
+
     /// <summary>[S-21963] Of a figure in words the longest that fits stands: a larger card takes no shorter word to set it larger.</summary>
     [Fact]
     public void S21963_a_larger_card_keeps_the_longer_word()
@@ -367,14 +431,12 @@ public sealed class FactCardPlanTests
 
     /// <summary>[S-21969] A strip of 300 by 30 with an old reading says so: the time, else the sign alone, before a longer name.</summary>
     [Fact]
-    public void S21969_a_strip_shows_how_old_its_reading_is()
+    public void S21969_a_strip_marks_an_old_reading()
     {
-        static FactCard Old(string[] names, string word, string number, string unit) => Worded(word, number, unit) with { Names = names, Tags = [names[^1]], Stale = new TimeOnly(11, 45), Graph = null };
+        static FactCard Old(string[] names, string word, string number, string unit) => Worded(word, number, unit) with { Names = names, Tags = [names[^1]], Stale = new TimeOnly(11, 45), Ages = true, Graph = null };
         var uv = Old(["UV index"], "Low", "1", string.Empty);
         var pollen = Old(["Grass pollen", "Grass"], "Moderate", "12", "/m³");
         var index = Old(["Air quality, EU index", "EU index"], "Fair", "25", string.Empty);
-        Assert.Contains(FactPlans.Texts(FactPlans.Of(uv, 300, 30)), t => t.Contains("11:45", StringComparison.Ordinal));
-        Assert.Contains(FactPlans.Texts(FactPlans.Of(index, 300, 30)), t => t.Contains("11:45", StringComparison.Ordinal));
         Assert.All(new[] { uv, pollen, index }, card => Assert.Contains(FactPlans.Of(card, 300, 30).Parts, p => p is FactGlyph g && g.Glyph == Glyphs.Warning));
         Assert.All(new[] { uv, pollen, index }, card => FactPlans.Hold(card));
     }
@@ -708,7 +770,7 @@ public sealed class FactCardPlanTests
     }
 
     [Fact]
-    public void S21969_without_a_reading_the_card_says_why_and_draws_nothing_else_and_an_old_one_since_when()
+    public void S21969_without_a_reading_the_card_says_why_and_draws_nothing_else()
     {
         var off = FactCard.Unread(FactClass.Live, ["Wind"], [], "No connection");
         foreach (var (width, height) in FactPlans.Sizes)
@@ -719,7 +781,6 @@ public sealed class FactCardPlanTests
         }
 
         Assert.Contains("No connection", FactPlans.Texts(FactPlans.Of(off, 300, 60)));
-        Assert.Contains(FactPlans.Texts(FactPlans.Of(Full() with { Stale = new TimeOnly(8, 12) }, 300, 60)), t => t == AnswerSay.From(Strings.Current, new TimeOnly(8, 12)));
     }
 
     [Fact]

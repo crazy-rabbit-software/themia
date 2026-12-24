@@ -50,7 +50,7 @@ public static class WeatherFactCards
         var awaits = sky.Day == 0 && sky.Hours is null && WeatherFactRules.HasHours(fact) ? FactAwaits.Graph : FactAwaits.None;
 
         // The sun keeps its times: an old answer's are as true as a new one's.
-        return card with { Awaits = awaits, Stale = sun ? null : sky.Stale, Where = sky.Place, HeldNames = sky.Day > 0 ? HeldNames(card, sky) : [] };
+        return card with { Awaits = awaits, Ages = !sun, Stale = sun ? null : sky.Stale, Where = sky.Place, HeldNames = sky.Day > 0 ? HeldNames(card, sky) : [] };
     }
 
     /// <summary>[S-22373] A day ahead's names, each with the widest day it can have in the day's place.</summary>

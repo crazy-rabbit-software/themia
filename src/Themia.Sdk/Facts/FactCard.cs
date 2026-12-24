@@ -56,6 +56,9 @@ public sealed class FactWords
     /// <summary>It keeps its first letter at the start of a line too ("of 931 GB", a unit).</summary>
     public bool AsIs { get; init; }
 
+    /// <summary>[S-21964] It shares its line with no other piece: joined by a comma the two would read as one sentence.</summary>
+    public bool Alone { get; init; }
+
     /// <summary>
     /// [S-21976] The same phrase with the widest values it can have ("until Wednesday evening"), each in as many wordings, the longest first: the
     /// plan gives the phrase their room and writes the present one. None: the phrase is as wide as it is.
@@ -326,6 +329,15 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
     /// </summary>
     public FactAwaits Awaits { get; init; }
 
+    /// <summary>[S-21969] Its reading comes over the network and can get old: the first line keeps the place of the mark that says so, on a new one too.</summary>
+    public bool Ages { get; init; }
+
+    /// <summary>
+    /// [S-21976] The kind's fullest card, with the longest figure it can have and every part it ever shows, never drawn: the form, the figure's
+    /// size and side and the places of a graph and of causes are its, whatever this one's value or state. None: the card is its own measure.
+    /// </summary>
+    public FactCard? Held { get; init; }
+
     /// <summary>[S-21978] The plate it lies on where the card has no ground of its own: a figure that warns never stands on a bare wallpaper. Null: none.</summary>
     public ColourRole? Plate => Off is not null ? null
         : Level?.Colour switch { ColourRole.Critical => ColourRole.CriticalGround, ColourRole.Caution => ColourRole.CautionGround, _ => null };
@@ -343,14 +355,11 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
     /// <summary>[S-21969] Why there is no reading; not null: there is none, the figure is "--".</summary>
     public IReadOnlyList<FactWords>? Off { get; init; }
 
-    /// <summary>[S-21969] The time an old reading was taken, said as "From 8:12 AM"; null: it is a new one.</summary>
+    /// <summary>[S-21969] The time an old reading was taken, for the pointer's words; null: it is a new one.</summary>
     public TimeOnly? Stale { get; init; }
 
     /// <summary><see cref="Stale"/> in words.</summary>
     internal string? From => Stale is { } at ? AnswerSay.From(Strings.Current, at) : null;
-
-    /// <summary>The time alone, for a card with no room for the words: the sign beside it says the rest.</summary>
-    internal string? FromShort => Stale is { } at ? LocaleFormat.Time(Strings.Current, at) : null;
 
     /// <summary>What only the pointer's words say (the place of a sky's fact).</summary>
     public string? Where { get; init; }
