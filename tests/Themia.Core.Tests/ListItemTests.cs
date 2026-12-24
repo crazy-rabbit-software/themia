@@ -747,6 +747,22 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S22484_a_kinds_shorter_word_stands_before_the_title_is_made_smaller_or_cut()
+    {
+        // "Air quality" 80 wide, "Air" 24: whole down to its own width beside the parts, the short word under it.
+        Assert.False(HeadForms.Shortens(100, 80, 20, 24));
+        Assert.True(HeadForms.Shortens(99, 80, 20, 24));
+        Assert.Equal(new HeadLine(false, false, false, true, FamilyType.BodyStrong.FontSize), HeadForms.Bar(99, 24, 20, 0, 0));
+
+        // A kind without one, or one no shorter than the title, keeps the title.
+        Assert.False(HeadForms.Shortens(40, 80, 20, 0));
+        Assert.False(HeadForms.Shortens(40, 80, 20, 80));
+
+        // It never comes and goes: once the title is whole, every wider bar has it.
+        Assert.All(Enumerable.Range(20, 781), room => Assert.Equal(room < 100, HeadForms.Shortens(room, 80, 20, 24)));
+    }
+
+    [Fact]
     public void S22483_a_text_of_another_step_stands_on_the_titles_baseline()
     {
         // The calendar's "2h 45m to come": both boxes from the same top, the caption's baseline 2.5 over the title's.

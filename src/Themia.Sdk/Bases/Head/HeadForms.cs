@@ -96,6 +96,13 @@ public static class HeadForms
         => phrase > 0 && title + PhraseGap + phrase + (follows ? PhraseEnd : 0) + Math.Max(0, parts) <= room + LayoutMath.Tolerance;
 
     /// <summary>
+    /// [S-22484] Whether the kind's shorter word (<paramref name="shorter"/> wide; 0: it has none) stands for the title: once the search, the chevron and
+    /// the overview have left and the title still does not fit whole at its natural type. Before its type goes down and before it is cut.
+    /// </summary>
+    public static bool Shortens(double room, double title, double parts, double shorter)
+        => shorter > 0 && shorter < title && title > room - parts + LayoutMath.Tolerance;
+
+    /// <summary>
     /// [S-22483] How far a text of another step on the title's line moves down (up is negative) to stand on the title's baseline, in whole device
     /// pixels at <paramref name="scale"/>: a line of two steps shares its baseline, not its middle or its top. Each text is where its box's top is
     /// in the bar, with its baseline as its own font measures it; 0 while either is not measured.
