@@ -15317,7 +15317,8 @@ module's `FenceTests`.
   words say why and there is no level; the name and the words are never faded. A share out of reach has Windows' own crossed
   picture, at full strength.
 - **[S-21774]** **In a fence's List** the row is the list's: at 30 high the fact stands at its right end and the level from 360 wide,
-  in taller rows the fact is a second line and the level stands from 240 wide, its accent quieter than a warning. Tests
+  in taller rows the fact is a second line and the level stands from 240 wide, its accent quieter than a warning. The level arrives
+  only where the words the narrower row said still stand whole beside it, so a wider row never says less (`DeskThingCell.Draw`). Tests
   `DeskThingCellTests.S21774_`.
 - **[S-21775]** **A device's picture** is one of eight drawn ones (`Assets/devices`: headphones, mouse, keyboard, pen, controller, phone,
   watch) for what it is, not the user's model; one of no known kind has a plain device's (`device.svg`), drawn as the others, never a glyph on a plate. A picture or

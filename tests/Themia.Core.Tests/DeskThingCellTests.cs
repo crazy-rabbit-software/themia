@@ -62,13 +62,78 @@ public sealed class DeskThingCellTests
         Assert.Equal(316, places.Answer.Value.Right);
     }
 
+    private static readonly DeskThingWord[] Full = [new("Only 84 GB free"), new("84 GB free")];
+
+    private static readonly DeskThingWord[] Low = [new("Battery low, 18%", "Battery low, 100%"), new("Low, 18%", "Low, 100%"), new("18%", "100%")];
+
+    /// <summary>About as wide as the app's font draws them: a caption's letter 6.1, a body's 7.1.</summary>
+    private static double Body(string text) => text.Length * 7.1;
+
+    private static double Caption(DeskThingWord word) => word.Measure.Length * 6.1 * (word.Small ? 0.75 : 1);
+
+    private static (DeskThingPlaces Places, string Name, DeskThingWord? Answer) Drawn(ItemDensity density, double width, string name, DeskThingWord[] words)
+        => DeskThingCell.Draw(Row(density), width, density switch { ItemDensity.Compact => 30, ItemDensity.Dense => 40, _ => 60 }, level: true, [name], words, Body, Caption);
+
     [Theory]
-    [InlineData(ItemDensity.Compact, 359, 30, false)]
-    [InlineData(ItemDensity.Compact, 360, 30, true)]
-    [InlineData(ItemDensity.Dense, 239, 40, false)]
-    [InlineData(ItemDensity.Dense, 240, 40, true)]
-    public void S21774_a_narrow_row_draws_no_level(ItemDensity density, double width, double height, bool shows)
-        => Assert.Equal(shows, DeskThingCell.Of(Row(density), width, height, level: true).Level is not null);
+    [InlineData(ItemDensity.Compact, 360)]
+    [InlineData(ItemDensity.Dense, 240)]
+    [InlineData(ItemDensity.Regular, 240)]
+    public void S21774_a_row_draws_its_level_from_its_least_width_on(ItemDensity density, double from)
+    {
+        DeskThingWord[] words = [new("80%", "100%")];
+        Assert.Null(Drawn(density, from - 1, "Mouse", words).Places.Level);
+        Assert.NotNull(Drawn(density, from, "Mouse", words).Places.Level);
+    }
+
+    [Theory]
+    [InlineData(ItemDensity.Dense)]
+    [InlineData(ItemDensity.Regular)]
+    public void S21774_the_level_waits_for_the_words_a_narrower_row_said(ItemDensity density)
+    {
+        foreach (var width in new[] { 230, 240 })
+        {
+            Assert.Equal("419 GB free of 931 GB", Drawn(density, width, "System (C:)", Free).Answer!.Value.Text);
+        }
+
+        Assert.Null(Drawn(density, 240, "System (C:)", Free).Places.Level);
+        Assert.NotNull(Drawn(density, 280, "System (C:)", Free).Places.Level);
+    }
+
+    [Fact]
+    public void S21774_a_long_name_keeps_the_answer_the_narrower_row_had()
+    {
+        foreach (var width in new[] { 350, 360 })
+        {
+            var (places, name, answer) = Drawn(ItemDensity.Compact, width, "Seagate Expansion Drive (G:)", Full);
+            Assert.Equal(("Seagate Expansion Drive (G:)", "Only 84 GB free"), (name, answer!.Value.Text));
+            Assert.Null(places.Level);
+        }
+    }
+
+    [Fact]
+    public void S21774_a_wider_row_never_says_less()
+    {
+        foreach (var density in Enum.GetValues<ItemDensity>())
+        {
+            foreach (var name in new[] { "E:", "System (C:)", "Seagate Expansion Drive (G:)", "Noise cancelling headphones of the meeting room" })
+            {
+                foreach (var words in new[] { Free, Full, Low })
+                {
+                    var (last, whole, level) = (words.Length, false, false);
+                    for (var width = 100; width <= 600; width++)
+                    {
+                        var (places, _, answer) = Drawn(density, width, name, words);
+                        var at = answer is { Small: false } said ? Array.IndexOf(words, said) : words.Length;
+                        var stands = answer is { } drawn && Body(name) <= (density == ItemDensity.Compact ? DeskThingCell.Share(places, Caption(drawn)) : places.Name.Width);
+                        Assert.True(at <= last, $"{density} {name} {width}: {(answer is { } now ? now.Text : "nothing")}");
+                        Assert.True(stands || !whole, $"{density} {name} {width}: the name is cut again");
+                        Assert.True(places.Level is not null || !level, $"{density} {name} {width}: the level is gone again");
+                        (last, whole, level) = (at, stands, places.Level is not null);
+                    }
+                }
+            }
+        }
+    }
 
     [Fact]
     public void S21770_nothing_moves_as_the_thing_goes_away_and_the_level_never_leaves_the_box()

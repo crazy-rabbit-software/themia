@@ -42,7 +42,7 @@ internal sealed partial class DesktopItemView
         var facts = _cell.NeedFacts();
         facts.Visibility = Visibility.Visible;
         var cell = _look.CellOf(2);
-        var places = DeskThingCell.Of(_look, ActualWidth > 0 ? ActualWidth : cell.Width, ActualHeight > 0 ? ActualHeight : cell.Height, face.Level is not null);
+        var (width, height) = (ActualWidth > 0 ? ActualWidth : cell.Width, ActualHeight > 0 ? ActualHeight : cell.Height);
         var full = ShownName;
         var overhangs = DesktopCell.NameOverhangs(NamePlace);
         if (overhangs)
@@ -50,7 +50,7 @@ internal sealed partial class DesktopItemView
             // [S-13974] The plate on hover says both, the answer on a line of its own.
             _name.Wraps = true;
             _name.Text = face.Fact is { Length: > 0 } fact ? $"{full}\n{fact}" : full;
-            facts.Show(face, places, null, fromStart: false, atEnd: false);
+            facts.Show(face, DeskThingCell.Of(_look, width, height, face.Level is not null), null, fromStart: false, atEnd: false);
             return;
         }
 
@@ -58,7 +58,7 @@ internal sealed partial class DesktopItemView
         var names = _config.Label.Length > 0 ? [full] : DeskThings.Names(thing, full);
         double Answer(DeskThingWord word) => word.Measure.Length == 0 ? 0
             : Measured(word.Measure, IconFacts.Step(word, face.Alarm)) + (word.Bolt ? FamilySpace.S1 + FamilyType.CaptionSize : 0);
-        var (name, answer) = DeskThingCell.Say(_look, places, names, face.Words, text => Measured(text, _look.NameType), Answer);
+        var (places, name, answer) = DeskThingCell.Draw(_look, width, height, face.Level is not null, names, face.Words, text => Measured(text, _look.NameType), Answer);
         var oneLine = DeskThingCell.OneLine(_look);
 
         _name.Wraps = false;
