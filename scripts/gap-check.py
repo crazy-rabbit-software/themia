@@ -322,8 +322,8 @@ def judge(kind, card, layout, style='', natural=None):
         # fewer items than room leave it empty), judged by the item check.
         if items and side_by_side(items, layout['h']):
             right = 0.0
-        # Rows that leave the problem mark its room at the end run up to it.
-        end = min((m['x'] for m in (layout or {}).get('marks') or []), default=width)
+        # Rows that leave the problem mark its room at the end run up to it, a gap of 4 between.
+        end = min((m['x'] - sizing.SMALL_INSET for m in (layout or {}).get('marks') or []), default=width)
         if left > limit or right - (width - end) > limit:
             found.append(f'WR-3 sides {left:.1f}/{right:.1f}')
     return found
