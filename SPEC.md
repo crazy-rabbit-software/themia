@@ -17289,12 +17289,15 @@ every list, one height a size: a larger size buys lines, never size. What stands
   gives way to it down to half their room (a text, as a mail's subject, gives way first, down to 96); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
   its line, or a sentence on two lines over its line. The lines touch and stand in the item's middle; a line nobody has something to say on
   leaves none behind. **An item's parts follow its width, never how long its name is** (but a headline, an item that is its words, `ItemLines.Sentence`: in Regular
-  its second line stands in place of line 2's facts, whole, and its end stays on the line the width gives it): a long name ends in
+  its second line stands in place of line 2's facts, whole). The first line and the end stand at one height in every row of such a list: a headline's lines are
+  18 apart (`ItemRows.HeadlinePitch`), so two of them are as tall as a name and its fact, and a text of up to two lines holds the room of both: a long name ends in
   an ellipsis, and items with the same facts show the same parts. An item that states none is mapped the plainest way: its subtitle and its note.
 - **[S-21593]** **Every line has two ends.** The end stands on line 1 at the right inset, never cut, 12 after the name: a reading's figure Body Strong
   (in its warning's colour) with its unit secondary, an age or a time in Caption on the name's base line. A line of facts shows the longest of its
   left part's wordings that stands whole beside its right part, which is never cut; a running figure is laid by the widest it can become
-  (`ItemFact.Hold`, an end's `ItemEnd.Hold`; a share holds "100 %"), so nothing beside it flips. 12 left and 12 right at every size and width. An age, a
+  (`ItemFact.Hold`, an end's `ItemEnd.Hold`; a share holds
+  "100 %", an age every form of it), so nothing beside it flips. The hold decides whether a part stands and the room kept free; what stands beside a text
+  (a context, the next fact) is placed by the words drawn. 12 left and 12 right at every size and width. An age, a
   length of time and a share are worded by the app's one formatter (`ItemEnd.Age`, `.Length`, `.Percent`).
 - **[S-21594]** **Whole DIPs, and the display's own pixels** (`ItemRows.Lay`, `ItemRowPanel`): nothing overlaps from 20 to 800 wide; what stands at the right
   holds its right edge on a pixel at or before the inset (`CardPixels.On`, [S-21005]), so no text ends past it at 125 or 150 %.

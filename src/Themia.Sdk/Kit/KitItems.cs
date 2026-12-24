@@ -255,6 +255,16 @@ public static class KitText
         return MonthDay(at.ToOffset(now.Offset), locale);
     }
 
+    /// <summary>[S-21593] The widest forms <see cref="Compact"/> takes in the language, one a line: "now", "59m", "23h", "6d" and a day of each month.</summary>
+    public static string CompactForms(Locale locale) => WidestCompact.GetOrAdd(locale, static l =>
+    {
+        var now = new DateTimeOffset(2026, 12, 31, 12, 0, 0, TimeSpan.Zero);
+        TimeSpan[] ages = [TimeSpan.Zero, TimeSpan.FromMinutes(59), TimeSpan.FromHours(23), TimeSpan.FromDays(6)];
+        return string.Join('\n', ages.Select(a => now - a).Concat(Enumerable.Range(1, 12).Select(m => new DateTimeOffset(2025, m, 28, 12, 0, 0, TimeSpan.Zero))).Select(at => Compact(l, at, now)).Distinct());
+    });
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Locale, string> WidestCompact = new();
+
     /// <summary>[S-548] The clock time within a day, the short weekday within a week, then the short month-day.</summary>
     public static string Stamp(Locale locale, DateTimeOffset at, DateTimeOffset now)
     {

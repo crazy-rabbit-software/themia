@@ -254,7 +254,8 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
 
     /// <summary>
     /// [S-21593] The widest it can become as it is drawn ("100 %", "999.9 MB/s"; an arrow's room is its own): the item's parts stand by it, not by today's
-    /// digits; empty: the value itself. A share holds 100 (<see cref="Percent"/>).
+    /// digits; empty: the value itself. Several forms stand one a line, the widest counts.
+    /// A share holds 100 (<see cref="Percent"/>), an age every form it takes (<see cref="Age"/>).
     /// </summary>
     public string Hold { get; init; } = string.Empty;
 
@@ -278,7 +279,7 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     }
 
     /// <summary>[S-21593] How long ago something was, or its date ("4m", "3h", "Dec 14"), in the app's one wording of an age (<see cref="KitText.Compact"/>).</summary>
-    public static ItemEnd Age(Locale locale, DateTimeOffset at, DateTimeOffset now) => Text(KitText.Compact(locale, at, now));
+    public static ItemEnd Age(Locale locale, DateTimeOffset at, DateTimeOffset now) => Text(KitText.Compact(locale, at, now)) with { Hold = KitText.CompactForms(locale) };
 
     /// <summary>[S-21593] A length of time as a reading ("4h 20m"), in the app's one wording (<see cref="Formatting.Duration(Locale, TimeSpan)"/>).</summary>
     public static ItemEnd Length(Locale locale, TimeSpan span) => new(ItemEndKind.Reading, Formatting.Duration(locale, span), Role: ColourRole.TextPrimary) { Span = true };
