@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -53,16 +54,16 @@ public sealed class ClipboardTests
     }
 
     [Fact]
-    public void S11405_a_new_clipboard_is_seven_one_line_entries_with_marker_and_time()
+    public void S11405_a_new_clipboard_is_seven_one_line_entries_with_their_time()
     {
         var config = new ClipboardConfig();
         var choices = ((Themia.Sdk.Kit.IKitConfig)config).Choices;
         Assert.Equal(Themia.Sdk.Kit.KitRowsChoice.Of(7, Themia.Sdk.Items.ItemDensity.Compact), choices.Rows);
-        Assert.Equal(Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.Subtitle | Themia.Sdk.Kit.KitShow.When, choices.Shows);
+        Assert.Equal(Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.When, choices.Shows);
         Assert.Equal(new Themia.Sdk.SizeDip(300, HeadLayout.NaturalBand + (7 * 30)), new ClipboardModule().Descriptor.Sizing(config).Natural);
         Assert.Equal(2, ((Themia.Sdk.Kit.IKitConfig)new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }).Choices.Rows.Lines);
         Assert.Equal(HeadLayout.NaturalBand + (7 * 60), new ClipboardModule().Descriptor.Sizing(new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }).Natural.Height);
-        Assert.Equal(Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.Subtitle, new ClipboardConfig { HiddenParts = [Themia.Core.Model.ClipboardPart.Timestamp] }.Shows);
+        Assert.Equal(Themia.Sdk.Kit.KitShow.Lead, new ClipboardConfig { HiddenParts = [Themia.Core.Model.ClipboardPart.Timestamp] }.Shows);
     }
 
     [Fact]
@@ -83,9 +84,76 @@ public sealed class ClipboardTests
         // Failed first: a word past the row's 120 characters found nothing, and "characters" found every entry.
         var text = string.Concat(Enumerable.Repeat("lorem ipsum ", 80)) + "signature";
         var items = KitItems.Clean([ClipboardSpec.Item(new ClipboardEntry(text, DateTimeOffset.UnixEpoch), current: true, Locale.En)]);
-        Assert.Contains("characters", items[0].Subtitle, StringComparison.Ordinal);
+        Assert.Contains("characters", items[0].Tooltip, StringComparison.Ordinal);
         Assert.Single(KitSearch.Found(items, "signature"));
         Assert.Empty(KitSearch.Found(items, "characters"));
+    }
+
+    private static KitItem Entry(string text, bool current = false, ItemDensity density = ItemDensity.Compact)
+        => ClipboardSpec.Item(new ClipboardEntry(text, DateTimeOffset.UnixEpoch), current, Locale.En, density);
+
+    [Fact]
+    public void S22105_a_copied_text_keeps_one_column_at_every_width()
+        => Assert.Equal(1, ItemLayout.Columns(1400, ClipboardSpec.Spec.Flow, ClipboardSpec.Spec.ColumnLeast));
+
+    [Theory]
+    [InlineData("https://themia.app/download", "themia.app/download")]
+    [InlineData("http://nas.local/share", "http://nas.local/share")]
+    [InlineData("https://", "https://")]
+    [InlineData("see https://themia.app", "see https://themia.app")]
+    public void S22105_a_link_leaves_out_what_every_link_starts_with(string text, string said)
+        => Assert.Equal(said, Entry(text).Title);
+
+    [Fact]
+    public void S22105_compact_is_one_line_regular_the_texts_first_two()
+    {
+        const string Address = "Uferweg 12\r\n\r\n  8008 Zürich\nSwitzerland";
+        Assert.Equal(("Uferweg 12 8008 Zürich Switzerland", null), (Entry(Address).Title, Entry(Address).Preview));
+        var two = Entry(Address, density: ItemDensity.Regular);
+        Assert.Equal(("Uferweg 12", "8008 Zürich"), (two.Title, two.Preview));
+        var lines = ClipboardSpec.Lines(two, ItemDensity.Regular);
+        Assert.Equal((true, true, "8008 Zürich", null), (lines.Sentence, lines.EndLast, lines.Second!.Left[0].Text, lines.Third));
+        Assert.Null(ClipboardSpec.Lines(Entry("One line", density: ItemDensity.Regular), ItemDensity.Regular).Second);
+    }
+
+    [Fact]
+    public void S22105_only_the_entry_on_the_clipboard_now_says_it_is_ready_to_paste()
+    {
+        Assert.Equal("Ready to paste", ClipboardSpec.Lines(Entry("a", current: true), ItemDensity.Compact).Also?.Text);
+        Assert.Equal("Ready to paste", ClipboardSpec.Lines(Entry("a", current: true), ItemDensity.Regular).Third?.Left[0].Text);
+        Assert.Null(ClipboardSpec.Lines(Entry("a"), ItemDensity.Compact).Also);
+        Assert.Null(ClipboardSpec.Lines(Entry("a"), ItemDensity.Regular).Third);
+    }
+
+    [Fact]
+    public void S22105_a_stored_dense_draws_compact_and_stays_stored()
+    {
+        var config = new ClipboardConfig { Density = ItemDensity.Dense };
+        Assert.Empty(config.Repair());
+        Assert.Equal((ItemDensity.Dense, (ItemDensity?)ItemDensity.Compact), (config.Density, config.RowsShown.Density));
+    }
+
+    [Fact]
+    public void S22107_the_small_forms_say_the_text_on_the_clipboard_now_and_no_count()
+    {
+        var now = DateTimeOffset.UnixEpoch.AddMinutes(2);
+        var face = ClipboardSpec.Face(Locale.En, [Entry("Meet at ten", current: true), Entry("older")], now, ItemDensity.Regular, ages: true, "x");
+        Assert.Null(ClipboardSpec.Face(Locale.En, [Entry("Meet at ten", current: true)], now, ItemDensity.Compact, ages: true, "x").First!.Second);
+        Assert.Null(face.Answer);
+        Assert.Equal(("Meet at ten", "2m", "Ready to paste", true), (face.First!.Name, face.First.End!.Text, face.First.Second!.Text, face.First.Strong));
+        Assert.Equal(("older", "x"), (Assert.Single(face.Others), face.Glyph));
+        Assert.Null(ClipboardSpec.Face(Locale.En, [], now, ItemDensity.Compact, ages: true, "x").First);
+    }
+
+    [Fact]
+    public void S22106_only_a_colour_has_a_lead_also_when_it_is_the_current_one()
+    {
+        Assert.Equal((KitLeadKind.Icon, "colour:#60CDFF"), (Entry("#60cdff", current: true).Lead.Kind, Entry("#60cdff", current: true).Lead.Value));
+        Assert.Equal(ItemLeadKind.Mark, ClipboardSpec.Lines(Entry("#60cdff"), ItemDensity.Compact).Lead);
+        foreach (var text in new[] { "https://themia.app", "123", "hello", "two\nlines" })
+        {
+            Assert.Equal((KitLeadKind.None, ItemLeadKind.None), (Entry(text).Lead.Kind, ClipboardSpec.Lines(Entry(text), ItemDensity.Compact).Lead));
+        }
     }
 
     [Fact]

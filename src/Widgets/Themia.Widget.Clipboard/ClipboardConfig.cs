@@ -33,10 +33,13 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
     public HeadConfig Head { get; set; } = new();
 
     /// <summary>
-    /// [S-11405] [S-17330] The entries' density: Compact (one line: the preview, how much it is after it, the time) by default,
-    /// or Regular (the marker at 28, the preview over how much it is). It took the Lines per entry's place.
+    /// [S-11405] [S-22105] The entries' density: Compact (the text on one line, the time) by default, or Regular (up to two lines
+    /// of the text). A stored Dense draws Compact.
     /// </summary>
     public Themia.Sdk.Items.ItemDensity Density { get; set; } = Themia.Sdk.Items.ItemDensity.Compact;
+
+    /// <summary>[S-22105] One line of a text or two: a size between them would add no line of it.</summary>
+    IReadOnlyList<Themia.Sdk.Items.ItemDensity> Themia.Sdk.Items.IListDensity.Densities => [Themia.Sdk.Items.ItemDensity.Compact, Themia.Sdk.Items.ItemDensity.Regular];
 
     /// <summary>[S-17330] The lines follow the density: no Lines line, none shared.</summary>
     int Themia.Sdk.Kit.IKitRows.Lines
@@ -49,7 +52,7 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
 
     /// <summary>[S-11405] The rows as drawn, in their density.</summary>
     [JsonIgnore]
-    public Themia.Sdk.Kit.KitRowsChoice RowsShown => Themia.Sdk.Kit.KitRowsChoice.Of(NaturalItems, Density);
+    public Themia.Sdk.Kit.KitRowsChoice RowsShown => Themia.Sdk.Kit.KitRowsChoice.Of(NaturalItems, Themia.Sdk.Items.ItemDensities.Drawn(this));
 
     public override IReadOnlyList<string> Repair()
     {
@@ -58,9 +61,9 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
         return notes;
     }
 
-    /// <summary>[S-1441] The marker and how much it is always; when it was copied as its part says ([S-19000]).</summary>
+    /// <summary>[S-22106] A colour's swatch always; when it was copied as its part says ([S-19000]).</summary>
     [JsonIgnore]
-    public Themia.Sdk.Kit.KitShow Shows => Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.Subtitle | (PartRules.Shows(this, ClipboardPart.Timestamp) ? Themia.Sdk.Kit.KitShow.When : Themia.Sdk.Kit.KitShow.None);
+    public Themia.Sdk.Kit.KitShow Shows => Themia.Sdk.Kit.KitShow.Lead | (PartRules.Shows(this, ClipboardPart.Timestamp) ? Themia.Sdk.Kit.KitShow.When : Themia.Sdk.Kit.KitShow.None);
 
     /// <summary>[S-1440] How many entries to keep, 1 to 200 (default 50, as the original).</summary>
     public int Capacity { get; set; } = ClipboardHistory.DefaultCapacity;

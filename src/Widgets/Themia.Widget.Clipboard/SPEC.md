@@ -16,13 +16,10 @@ properties-menu lines), `Preview/` (Debug renders: `--state sample|search|search
 the host's history under its config is the module host's `ClipboardHostTests`.
 
 - **[S-1440]** Clipboard keeps 1–200 entries, default 50 (original `maxItems`), in steps of 1.
-- **[S-1441]** A row's preview is the entry on one line (`ClipboardFormatting.Preview`: whitespace and line
-  breaks collapsed, ending in an ellipsis), trimmed by the row; how much it is ("32 characters", "3
-  lines") is its second line ([S-1443]).
-- **[S-1442]** Each row is marked by what it looks like (`ClipboardLayout.Classify`), a lead in the
-  secondary role (16 in a Compact row, 28 in a Regular row's 36, [S-17332]): link (http/https/ftp), address, number (leading digit/sign), colour (`#hex`, `rgb()`,
-  `hsl()` → a 16 dot of it, a data colour, [S-6705]), several lines, else text; the entry on the clipboard
-  now keeps the tick and its preview in BodyStrong (no accent: [S-6706]). Display only, never opened.
+- **[S-1441]** An entry's text stands on one line (`ClipboardFormatting.Preview`: whitespace and line
+  breaks collapsed, ending in an ellipsis), trimmed by the row; how much it is ("32 characters", "3 lines") is its tooltip.
+- **[S-1442]** What an entry looks like it is (`ClipboardLayout.Classify`): link (http/https/ftp), address, number (leading digit/sign), colour (`#hex`, `rgb()`,
+  `hsl()`), several lines, else text. Display only, never opened. A colour is drawn ([S-22106]).
 - **[S-20430]** **The head** (owner, 2026-12-22, WR-149: "all the lists like bluetooth devices, device batteries, drives, etc. should
   get the header"; asked about the clipboard too: "yes"; root [S-18800], [S-20290]): "Clipboard" its title until the user
   renames it, its search, and rolled up how many entries it keeps ([S-1440]; nothing with none), whatever a search finds.
@@ -37,12 +34,17 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   compact lists' one natural (WR-19), and its size decides how many are seen; the last it reaches is cut by its foot and the
   rest scroll in. **Entries** ([S-1440]) is how many are kept, not how many show, and stays. Tests `ClipboardTests.S20010_`,
   `ClipboardMenuTests`.
-- **[S-11405]** **Its rows** ([S-2440]): entries in its **Density** ([S-17330], in the
-  Lines per entry's place): Compact by default (one line: the marker, the preview, how much it is after it where it fits,
-  when it was copied), or Regular (the item row: the marker at 28, the preview over how much it is, the time at its end);
-  the marker and the time at every width. 220..520 wide, a new one 300 × 240 (450 Regular), its head's 30 with it ([S-20430]), seven entries ([S-20010]); each keeps its one size and a resize stores none ([S-14500], [S-14502], [S-14810]).
-  Nothing appears or disappears with the size: [S-1443]'s ladder is gone, its other lines hold. Tests
-  `ClipboardTests.S11405_`, `ClipboardMenuTests`.
+- **[S-11405]** **Its rows** ([S-2440]): entries in its **Density** ([S-17330], in the Lines per entry's place): Compact by default, or Regular; a new one
+  300 x 240, its head's 30 with it ([S-20430]), seven entries ([S-20010]); each keeps its one size and a resize stores none ([S-14500], [S-14502],
+  [S-14810]). Tests `ClipboardTests.S11405_`, `ClipboardMenuTests`.
+- **[S-22105]** **What an entry says** (`ClipboardSpec.Lines`, on the list item of root [S-21592]). Compact, 30: its text, when it was copied. Regular, 60: up to
+  two lines of the text (of a text with line breaks its first two), the time at the last line's end. The entry on the clipboard now is Strong and
+  says "Ready to paste", behind its text (whole or absent) or on its last line. A link leaves out its "https://". Dense would add no line of a
+  text: a stored one draws Compact and stays stored (root [S-21607]). One column at every width, as any sentence (root [S-21600]). Tests `ClipboardTests.S22105_`.
+- **[S-22106]** **Only a colour has a lead**: a 16 disc of it (a data colour, [S-6705]); any other text starts on the inset, as a glyph for "text" says
+  nothing. Tests `ClipboardTests.S22106_`.
+- **[S-22107]** **Its small forms** (root [S-22110], `ClipboardSpec.Face`) have no count: the text on the clipboard now, its age, the texts after it; in Regular
+  "Ready to paste" too (a narrow Compact list has no room for it either); the widget's glyph where no text fits. Test `ClipboardTests.S22107_`.
 - **[S-1443]** *(Its ladder retired by [S-11405].)* Clipboard ladder (`ClipboardLayout.Plan`) on the family's rows ([S-6711], [S-6712]): one
   row per entry, the preview the name, when it was copied the value (when shown), how much it is on the
   second line from a regular tile (M, Tall, L, XL); the marker and the time from a column of 180; as

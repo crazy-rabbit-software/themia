@@ -5,10 +5,12 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Lists;
 using Themia.Widget.Clipboard;
 
 namespace Themia.App.Widgets;
@@ -40,6 +42,9 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
     /// <summary>[S-20430] The head (its title, the search over the entries) and the list beside it.</summary>
     private readonly HeadFrame _frame = new();
 
+    /// <summary>[S-22110] What the widget says where its card is too small for a list.</summary>
+    private readonly ListFaceView _small = new();
+
     private ClipboardConfig _config = new();
     private IWidgetSurface? _surface;
     private bool _attached;
@@ -50,7 +55,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
         _source = new HistorySource(() => _config);
         _binding = new KitBinding(host, ClipboardSpec.Spec, ClipboardModule.Glyph, item => ClipboardSpec.Actions(_source.TextOf(item.Id)), Run)
         {
-            Look = new KitRichLook { Lead = item => Marker(item.Lead.Value, FamilyShape.Icon), LeadAt = (item, size) => Marker(item.Lead.Value, size) },
+            Look = new KitRichLook { LeadAt = (item, size) => Marker(item.Lead.Value, size), Lines = ClipboardSpec.Lines },
         };
 
         _frame.Head.Searched += query => _binding.Query = query;
@@ -58,11 +63,21 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
         _frame.Titled(static () => ClipboardStr.WidgetsA_Catalog_Clipboard_Label.Text());
         _frame.BodySized = _binding.Size;
         _frame.Over(_binding.List);
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
         _frame.Message(_binding.State);
         Children.Add(_frame);
 
         // [S-20430] Rolled up, the head says how many entries it keeps, whatever the search finds; never a word of one.
-        _binding.Drawn += () => _frame.Head.Overview(ClipboardModule.Glyph, _binding.Last.Items.Count, static n => ClipboardStr.Clipboard_Head_Entries.Plural(n));
+        _binding.Drawn += () =>
+        {
+            _frame.Head.Overview(ClipboardModule.Glyph, _binding.Last.Items.Count, static n => ClipboardStr.Clipboard_Head_Entries.Plural(n));
+            var items = _binding.Last.Items;
+            var lead = items.Count == 0 ? null : items[0].Lead.Value;
+            _small.Show(
+                ClipboardSpec.Face(Strings.Current, items, _binding.Clock(), Themia.Sdk.Items.ItemDensities.Drawn(_config), (_config.Shows & KitShow.When) != 0, ClipboardModule.Glyph),
+                size => Marker(lead, size),
+                lead);
+        };
         _binding.Status.Place(this);
     }
 
@@ -130,20 +145,10 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
         }
     }
 
-    /// <summary>
-    /// [S-1442] What the entry looks like it is: the tick for what is on the clipboard now, a dot of a colour's own
-    /// colour (a data colour, [S-6705]), else its kind's glyph, all at the row's lead size (16; a Regular row's 28).
-    /// </summary>
-    private static FrameworkElement Marker(string? key, double size)
-    {
-        if (key == ClipboardSpec.Current)
-        {
-            return Family.Glyph(Glyphs.Done, size);
-        }
-
-        if (key?.StartsWith(ClipboardSpec.ColourLead, StringComparison.Ordinal) == true)
-        {
-            return new Border
+    /// <summary>[S-22106] A colour entry's swatch: a disc of the user's own colour (a data colour, [S-6705]); null for any other entry.</summary>
+    private static Border? Marker(string? key, double size)
+        => key?.StartsWith(ClipboardSpec.ColourLead, StringComparison.Ordinal) == true
+            ? new Border
             {
                 Width = size,
                 Height = size,
@@ -151,18 +156,8 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
 
                 // The user's own colour, which is the content here, not a design choice.
                 Background = Family.Data(key[ClipboardSpec.ColourLead.Length..]),
-            };
-        }
-
-        return Family.Glyph(Enum.TryParse<ClipboardContent>(key, out var kind) ? kind switch
-        {
-            ClipboardContent.Link => Glyphs.Link,
-            ClipboardContent.Email => Glyphs.Mail,
-            ClipboardContent.Number => Glyphs.Calculator,
-            ClipboardContent.Lines => Glyphs.Note,
-            _ => Glyphs.Copy,
-        } : Glyphs.Copy, size);
-    }
+            }
+            : null;
 
     private async Task ConfirmClearAsync()
     {
@@ -247,7 +242,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
                 return new KitRead([], [], Stated: new KitStated(ClipboardStr.WidgetsA_Clipboard_NoListener.Text(locale)));
             }
 
-            return new KitRead([.. entries.Select((entry, i) => ClipboardSpec.Item(entry, i == 0, locale))], [new KitOutcome(null, FetchStatus.Ok)]);
+            return new KitRead([.. entries.Select((entry, i) => ClipboardSpec.Item(entry, i == 0, locale, Themia.Sdk.Items.ItemDensities.Drawn(config())))], [new KitOutcome(null, FetchStatus.Ok)]);
         }
 
         /// <summary>The text of the entry shown under <paramref name="id"/>, or null for one no longer held.</summary>
