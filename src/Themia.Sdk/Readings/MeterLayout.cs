@@ -679,9 +679,9 @@ public static partial class MeterLayout
             var low = kept.Length > 0 && _h < top + MeterSteps.Line(MeterStep.Title) + Small + 2;
             var one = state is null && !low && Held([f.Figure], MeterStep.Title, MeterStep.Caption) <= width;
             var own = state is null && tall ? First(SmallWords(), width) : string.Empty;
-            if (state is null && !tall && _w >= CardWidth && _h >= top + MeterSteps.Line(MeterStep.Title) + Small + 2 && SmallWords() is [.., var last] && Held(last) <= Wide(Longest, MeterStep.BodyStrong))
+            if (state is null && !tall && _w >= CardWidth && _h >= top + MeterSteps.Line(MeterStep.Title) + Small + 2 && SmallWords() is [.., var last] && Held(last) <= Math.Min(width, Wide(Longest, MeterStep.BodyStrong)))
             {
-                // A name too long for the row does not push out what the row says under it.
+                // A name too long for the row does not push out what the row says under it, where that has the room at its widest.
                 own = last.Text;
             }
 
