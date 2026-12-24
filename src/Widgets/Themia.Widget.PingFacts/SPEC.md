@@ -19,22 +19,24 @@ host's prober, the JSON context), `PingWindow.cs` (the window's statistics), `Pi
 - **[S-22340]** **What the cards say** (`PingCards`, pure, over the newest probes): the statistic; the ping meter's word for an average
   ("Quick") or a jitter ("Steady"), for a fastest and a slowest the average; the span; the host. "Reading…" before a probe is
   back. A gap in the series (the PC slept) is no probe and no loss. A jitter has one decimal under 10 ms, and its word follows the
-  number written.
+  number written. A small card has a shorter name where the first leaves the figure no room ("Min", "Max", "OK").
 - **[S-22341]** **A host that does not answer**: no answer in the window is no reading, "1.1.1.1 does not answer"; two probes lost in a
   row at the end replace the word by "no answer now" (one alone is chance). A jitter over one answer reads while the window fills, then
   says "only one answer".
 - **[S-22342]** **The span** is what the probes held cover, in whole minutes, the rest cut ("last 5m"), under one in seconds
-  ("last 50s"): never more than there is.
+  ("last 50s"): never more than there is. On a small card a fastest and a slowest say it before the average.
 - **[S-22343]** **The graph** is the window's probes on their own peak (1 ms at least), the statistic dashed and named in the label
   ("Last 5m, average dashed"; none for a jitter), the slowest probe named at the right; on the slowest's own card that says when it
   was. A lost probe is a gap. On a wide card it is the last hour, and
-  its label says the time the statistic covers ("Last hour, 5m average dashed", "Last hour, jitter over 5m").
-- **[S-22344]** **Packet loss and pings answered**: nothing lost draws nothing and says so ("60 of 60 answered", "none lost"). A loss has
+  its label says the time the statistic covers ("Last hour, 5m average dashed", "Last hour of pings, jitter over 5m"). Under a jitter the
+  label names the pings ("Last 5m of pings"): the line is not the jitter.
+- **[S-22344]** **Packet loss and pings answered**: nothing lost draws nothing and says so ("60 of 60 answered", "none lost", a
+  narrow card the time and the host). A loss has
   its level ("3 lost", caution, critical from 5 %) and a tick a probe, on a wide card the hour's, a tick a minute, lost where any of its
   probes was.
 - **[S-22345]** **The rows** are the other statistics of the same window: latest or average, fastest to slowest (on a
-  fastest or a slowest the other end, first), jitter, and the loss only where there is one.
-- **[S-22346]** The least card writes whole milliseconds without the unit, and from a second on whole seconds with it ("2 s").
+  fastest or a slowest the other end, first), jitter; a loss, where there is one, before the range and the jitter.
+- **[S-22346]** The least card writes whole milliseconds without the unit, and from a second on whole seconds with it ("2 s"); a jitter under 10 ms keeps its decimal.
 - **[S-22347]** Every card holds the one card's rules in every box, state and language; every number is the app's formatters', and a
   card is laid by the widest answer it may say (888 ms), so its parts stay while the value moves.
 - **[S-2021]** A click on the card ([S-2000]) opens Windows' network status page (`ms-settings:network-status`); every kind declares it (`PingKinds`, `MetricKind.Opens`, [S-14706]), as do the card menu's first line and Enter ([S-14707]).
