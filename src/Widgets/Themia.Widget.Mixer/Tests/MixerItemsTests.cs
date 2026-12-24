@@ -224,8 +224,11 @@ public sealed class MixerItemsTests
         static MessageText Text(string words, TypeStep step) => new(PlacedParts.Wide(words, step), [.. words.Split(' ').Select(w => PlacedParts.Wide(w, step))], PlacedParts.Wide(" ", step));
         foreach (var subject in new[] { null, "Mixer" })
         {
-            var said = state.Said(Locale.En, subject);
-            var measure = new MessageMeasure([.. said.Select(w => new MessageWords(Text(w, FamilyType.Body), Text(w, FamilyType.Caption)))]) { Named = subject is not null };
+            var measure = new MessageMeasure([.. state.Wordings.Select(w => new MessageWords(Text(w, FamilyType.Body), Text(w, FamilyType.Caption)))])
+            {
+                Name = state.Name(subject) is { } name ? Text(name, FamilyType.Caption) : null,
+                Pictured = state.Kind == StatusKind.Problem,
+            };
             BoxWalk.Contain($"{status}, {subject}", (w, h) =>
             {
                 var lay = MessageLayout.Lay(w, h, measure);
