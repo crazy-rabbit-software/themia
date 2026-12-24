@@ -1,5 +1,6 @@
 using Themia.App.Services.Web;
 using Themia.App.Shell.Gallery;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Samples;
 
@@ -8,16 +9,24 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// Debug renders only ([S-1917], [S-2052]): <c>sample</c> is the sample (<see cref="ShowSampleAsync"/>);
 /// <c>stale</c> that reading through a failed refresh; <c>failed</c> is no reading and the service out of
-/// reach: the message ([S-6734]); <c>loading</c>, <c>offline</c> nothing held yet; <c>noHours</c> the reading alone; <c>night</c> a clear evening.
+/// reach: the message ([S-6734]); <c>loading</c>, <c>offline</c> nothing held yet; <c>noHours</c> the reading alone; <c>night</c> a clear evening;
+/// <c>noPlace</c> no place set: the message that asks for one.
 /// </summary>
 internal sealed partial class WeatherNowView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "stale", "loading", "offline", "failed", "noHours", "night"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "stale", "loading", "offline", "failed", "noHours", "night", "noPlace"];
+
+    /// <summary>The state's own config where it is one the card would set up (its place cleared).</summary>
+    public WidgetConfig? DrawnConfig { get; private set; }
 
     public Task ShowPreviewStateAsync(string state)
     {
         switch (state)
         {
+            case "noPlace":
+                ApplyConfig(DrawnConfig = new WeatherNowConfig());
+                break;
+
             case "sample":
                 return ShowSampleAsync();
 
