@@ -168,11 +168,11 @@ internal sealed partial class ScratchpadView
         });
     }
 
-    /// <summary>[S-21712] The inks or the nibs over the chosen one, in a popup of their own; a pick closes it.</summary>
+    /// <summary>[S-21712] The inks or the nibs over the chosen one, in a flyout inside the surface ([S-21]: one small line needs no window of its own); a pick closes it.</summary>
     private void OpenChoices(FrameworkElement at, PadTool tool, int count)
     {
         var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1 };
-        var flyout = new Flyout { Content = line, Placement = FlyoutPlacementMode.Top, ShouldConstrainToRootBounds = false };
+        var flyout = new Flyout { Content = line, Placement = FlyoutPlacementMode.Top };
         _flyoutSet.Marks.Clear();
         for (var i = 0; i < count; i++)
         {
