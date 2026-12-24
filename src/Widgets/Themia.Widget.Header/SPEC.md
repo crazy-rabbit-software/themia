@@ -43,12 +43,15 @@ Owning files: everything in this folder. Debug states: `sample`, `plain` (with a
 
 - **[S-21300]** **Three cells high it is the lists' title bar** (`HeaderArrangement.Bar`, 30): drawn by the head base itself (`HeadFrame`),
   so its height, type, inset and hairline are the lists' by construction; under 100 wide, or with a title too long for the bar's type, its
-  own line with the bar's hairline. From 40 high it is a heading a step up (20), without a line, from 100 a title of up to 28 in two
+  own line with the bar's hairline. A scaled card's box is its size divided by the scale: from 24 high it has the bar's form, from 36 the heading's
+  (`BarFrom`, `HeadingFrom`), so a step of the scale turns neither into the other. From 40 high it is a heading a step up (20), without a line, from 100 a title of up to 28 in two
   lines; it never grows past 28. One step down until the title stands whole; one too long for its line at 12 wraps from 40 high, and is cut
   after a word only where its lines do not fit.
 - **[S-21301]** **What goes with the title** (the place's city, then the caption) stands at the line's end where it stands whole, from 60
   high under the title, from 100 in the lines it takes.
-- **[S-21302]** **A picked icon** is 16 before the title, from 100 wide and where it costs no word; a new header has none. The lists' bar takes it too (`HeadView.Lead`).
+- **[S-21302]** **A picked icon** is 16 before the title from 130 wide, however long the title is, at every height; a narrower box keeps its title to the width it
+  has beside the glyph at 130, so the glyph's coming takes no word. To 40 wide it stands alone where the title does not stand whole. In a box under 20 it is
+  as much smaller, 2 off every edge. A new header has none. The lists' bar takes it too (`HeadView.Lead`).
 - **[S-21303]** **A name is written once.** That is data, never layout: a header hears of no neighbour. A ready-made group places no
   header where a member's own title bar says the group's title, the heading (40) where members have bars of their own and the lists' bar (30)
   where none has (`ReadyMadeGroup.Widgets`); the first-run desktop places none that repeats a widget's title. Tests `ReadyMadeGroupsTests.S21303_`.

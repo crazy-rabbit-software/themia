@@ -230,7 +230,8 @@ internal sealed class WordRuler
 {
     private const int Most = 1024;
 
-    private readonly TextRuler _line = new();
+    // The words are drawn with their figures as they are: measured all of one width, "14:00" was wider than it stands and lost its line.
+    private readonly TextRuler _line = new(figures: false);
     private readonly TextBlock _probe = Family.Text(FamilyType.Caption);
     private readonly Dictionary<(string Words, TypeStep Step, double Width), WordBox> _known = [];
     private object? _type;

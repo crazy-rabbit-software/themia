@@ -154,7 +154,7 @@ public static class QuoteArrangement
 
         /// <summary>
         /// [S-21291] A quote 12 does not hold: its opening words in as many whole lines as stand, who said it under them, in the lowest
-        /// boxes at the line's end. The surname is taken there for the fewest words alone, so the full name's coming costs none.
+        /// boxes after them. The surname is taken there for the fewest words alone, so the full name's coming costs none.
         /// </summary>
         private WordPlan? Opening()
         {
@@ -181,11 +181,11 @@ public static class QuoteArrangement
                 return null;
             }
 
-            var set = new Set(12, x, inner, Measure(words, step, inner).Lines, said, false);
+            var set = new Set(12, x, inner, Measure(words, step, inner).Lines, said, false, 0);
             return new WordPlan(Draw(set, H < 100 ? Middle(set.Height) : Top, words)) { LeftOut = true };
         }
 
-        /// <summary>[S-21292] One line: the quote, its author at the right end; null where they do not stand whole.</summary>
+        /// <summary>[S-21292] One line: the quote, its author after its words; null where they do not stand whole.</summary>
         private WordPlan? Line(string by)
         {
             var wide = by.Length > 0 ? Measure.Wide(by, Name(12)) + FamilySpace.ColumnGap : 0;
@@ -207,27 +207,36 @@ public static class QuoteArrangement
         {
             var name = Name(12);
             var wide = by.Length > 0 ? Measure.Wide(by, name) : 0;
-            var room = W - (2 * side) - (by.Length > 0 ? wide + FamilySpace.ColumnGap : 0);
-            List<WordPart> parts = [new(Quote, words, step, WordTone.Primary, side, Middle(step.LineHeight), room, step.LineHeight) { Align = Words.Align }];
-            if (by.Length > 0)
+            var inner = W - (2 * side);
+            if (by.Length == 0)
             {
-                parts.Add(new WordPart(Author, by, name, WordTone.Secondary, W - side - wide, Middle(name.LineHeight), wide, name.LineHeight));
+                return new WordPlan([new(Quote, words, step, WordTone.Primary, side, Middle(step.LineHeight), inner, step.LineHeight) { Align = Words.Align }]) { LeftOut = by != Words.Author };
             }
+
+            // The two stand at the alignment as one: the name on the side it has under the quote in every larger box, never pinned to the other.
+            var said = Math.Min(Measure.Wide(words, step), inner - wide - FamilySpace.ColumnGap);
+            var bare = inner - said - FamilySpace.ColumnGap - wide;
+            var x = side + (Words.Align switch { ContentAlign.Center => Math.Floor(bare / 2), ContentAlign.Right => bare, _ => 0 });
+            List<WordPart> parts =
+            [
+                new(Quote, words, step, WordTone.Primary, x, Middle(step.LineHeight), said, step.LineHeight),
+                new(Author, by, name, WordTone.Secondary, x + said + FamilySpace.ColumnGap, Middle(name.LineHeight), wide, name.LineHeight),
+            ];
 
             return new WordPlan(parts) { LeftOut = by != Words.Author };
         }
 
         /// <summary>A quote set in a box: its step and lines, its inset, and its author on a line of their own or at the end of its last line.</summary>
-        private readonly record struct Set(double Size, double X, double Width, int Lines, string By, bool AtEnd)
+        private readonly record struct Set(double Size, double X, double Width, int Lines, string By, bool AtEnd, double Last)
         {
             public double Height => (Lines * Step(Size).LineHeight) + (By.Length > 0 && !AtEnd ? Gap(Size) + Name(Size).LineHeight : 0);
         }
 
         /// <summary>
         /// [S-21291] [S-21292] The quote at the largest of <paramref name="sizes"/> on which it and <paramref name="by"/> stand whole in
-        /// <paramref name="tall"/>: the name on a line of its own, up to 14 also at the end of the last line.
+        /// <paramref name="tall"/>: the name on a line of its own, up to 14 else after the last line's words.
         /// </summary>
-        private Set? Fit(IEnumerable<double> sizes, IReadOnlyList<double> sides, double width, double tall, bool endFirst, string by)
+        private Set? Fit(IEnumerable<double> sizes, IReadOnlyList<double> sides, double width, double tall, string by)
         {
             foreach (var size in sizes)
             {
@@ -240,14 +249,10 @@ public static class QuoteArrangement
                         continue;
                     }
 
-                    var own = new Set(size, x, room, box.Lines, by, false);
+                    var own = new Set(size, x, room, box.Lines, by, false, Math.Ceiling(box.Last));
                     var name = by.Length > 0 ? Measure.Wide(by, Name(size)) : 0;
                     var ends = name > 0 && Words.Align == ContentAlign.Left && size <= 14 && box.Lines * Step(size).LineHeight <= tall
-                        && box.Last + FamilySpace.ColumnGap + name <= room;
-                    if (endFirst && ends)
-                    {
-                        return own with { AtEnd = true };
-                    }
+                        && Math.Ceiling(box.Last) + FamilySpace.ColumnGap + name <= room;
 
                     // A name wider than the box still takes its line: where it stands, a cell wider, the quote says no word less for it.
                     var missing = Said && by.Length == 0 ? Gap(size) + Name(size).LineHeight : 0;
@@ -266,9 +271,9 @@ public static class QuoteArrangement
             return null;
         }
 
-        /// <summary>[S-21292] A low box: the quote over the whole width in the middle, the author at the end of its last line where there is room.</summary>
+        /// <summary>[S-21292] A low box: the quote over the whole width in the middle, the author under it, or after its last line's words where only they have room.</summary>
         private WordPlan? Low(string by)
-            => Fit([14, 12], Sides, W, H - (2 * FamilySpace.S1), endFirst: true, by) is { } set
+            => Fit([14, 12], Sides, W, H - (2 * FamilySpace.S1), by) is { } set
                 ? new WordPlan(Draw(set, Middle(set.Height), Words.Quote)) { LeftOut = Short(set) }
                 : null;
 
@@ -291,7 +296,7 @@ public static class QuoteArrangement
             if (set.AtEnd)
             {
                 var own = Measure.Wide(set.By, name);
-                parts.Add(new WordPart(Author, set.By, name, WordTone.Secondary, set.X + set.Width - own, under - step.LineHeight + WordRules.OnBaseline(set.Size, 12), own, name.LineHeight));
+                parts.Add(new WordPart(Author, set.By, name, WordTone.Secondary, set.X + set.Last + FamilySpace.ColumnGap, under - step.LineHeight + WordRules.OnBaseline(set.Size, 12), own, name.LineHeight));
             }
             else
             {
@@ -355,7 +360,7 @@ public static class QuoteArrangement
                 var half = Math.Floor(W / 2);
                 var apart = Words.Bare ? FamilySpace.S3 : 0;
                 var sizes = WordRules.Sizes.Where(s => s <= (H < Coming ? Cap(W, H) : 28));
-                if (Fit(sizes, Sides, half - apart, tall, endFirst: false, by) is { } left)
+                if (Fit(sizes, Sides, half - apart, tall, by) is { } left)
                 {
                     var beside = Whole(W - half - apart - (2 * left.X), H - (Words.Bare ? 0 : FamilySpace.S4));
                     if (left.Size >= Math.Max(20, under.Size) && beside >= rows && (left.Size > under.Size || beside > rows || H < 300))
@@ -387,7 +392,7 @@ public static class QuoteArrangement
         }
 
         /// <summary>The quote and its name as they stand on 20, whichever step they take: what follows them is measured under this.</summary>
-        private Set? Charged(double tall) => Names.Select(by => Fit([20], [Sides[0]], W, tall, endFirst: false, by)).FirstOrDefault(s => s is not null);
+        private Set? Charged(double tall) => Names.Select(by => Fit([20], [Sides[0]], W, tall, by)).FirstOrDefault(s => s is not null);
 
         /// <summary>[S-21294] Whether the box says when it turns: whole on one line under the quote, were that on 20.</summary>
         private bool Turns(double tall)
@@ -407,14 +412,14 @@ public static class QuoteArrangement
             var foot = Turns(tall) ? FootRoom : 0;
             foreach (var size in WordRules.Sizes.Where(s => s <= cap && s > 20))
             {
-                if (Fit([size], Sides, W, tall - foot, endFirst: false, by) is { } large
+                if (Fit([size], Sides, W, tall - foot, by) is { } large
                     && (wanted == 0 || Whole(inner, tall + 2 - large.Height - Divider) == wanted))
                 {
                     return (large, wanted);
                 }
             }
 
-            if (Fit(WordRules.Sizes.Where(s => s <= Math.Min(cap, 20)), Sides, W, tall, endFirst: false, by) is not { } set)
+            if (Fit(WordRules.Sizes.Where(s => s <= Math.Min(cap, 20)), Sides, W, tall, by) is not { } set)
             {
                 return null;
             }

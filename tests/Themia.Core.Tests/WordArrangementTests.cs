@@ -247,6 +247,47 @@ public class WordArrangementTests
         }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S21284_a_narrow_box_never_draws_a_part_of_a_word_on_a_line_of_its_own(bool headline)
+    {
+        foreach (var first in new[] { "Birthday party", "Appointment at 9", "At the appointment", "Donaudampfschifffahrt" })
+        {
+            Walk(first, (w, h) =>
+            {
+                var plan = TextArrangement.Arrange(Words([first, "Bring the cake"], headline), w, h, Measure);
+                var lead = plan.Of("lead")!;
+                Assert.True(w >= 100 || lead.Lines == 1 || !Measure(lead.Text, lead.Step, lead.Width).Broken, $"{first} {w}x{h}: a word broken over two lines");
+
+                // The engine cuts a word only where the smaller inset does not hold it either.
+                var longest = first.Split(' ').Max(word => SegoeRuler.Wide(word, WordRules.Step(12, true)));
+                Assert.True(WordRules.Stands(lead, Measure) || lead.X == WordRules.Sides(w)[^1], $"{first} {w}x{h}: cut with room beside it");
+                Assert.True(WordRules.Stands(lead, Measure) || Math.Ceiling(longest) > w - (2 * WordRules.Sides(w)[^1]), $"{first} {w}x{h}: {lead.Text} is cut in {lead.Width}");
+                return plan;
+            });
+        }
+
+        Assert.Equal(("Birthday party", 2), (TextArrangement.Arrange(Words(["Birthday party"]), 60, 60, Measure).Of("lead")!.Text, TextArrangement.Arrange(Words(["Birthday party"]), 60, 60, Measure).Of("lead")!.Lines));
+        Assert.Equal("Back at 14:00", TextArrangement.Arrange(Words(Texts[2]), 80, 20, Measure).Of("lead")!.Text);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S21285_a_larger_box_never_loses_the_count_of_what_it_leaves_out(bool headline)
+    {
+        foreach (var lines in Texts)
+        {
+            Walk(lines[0], (w, h) => TextArrangement.Arrange(Words(lines, headline), w, h, Measure), (at, small, large) =>
+                Assert.True(small.Of("count") is null || large.Of("count") is not null || large.All("rest").Count() == lines.Length - 1 || large.All("rest").Count() > small.All("rest").Count(), $"{at}: the count went"));
+        }
+
+        // A tall narrow card says what it leaves out: no line's room stays bare for a count it does not draw.
+        Assert.Equal("2 more", TextArrangement.Arrange(Words(Texts[2]), 80, 100, Measure).Of("count")!.Text);
+        Assert.Equal("2 more", TextArrangement.Arrange(Words(Texts[2]), 100, 60, Measure).Of("count")!.Text);
+    }
+
     [Fact]
     public void S16431_the_request_for_words_never_stands_past_a_title_and_is_never_counted()
         => Walk("unset", (w, h) =>
@@ -430,6 +471,29 @@ public class WordArrangementTests
         }
     }
 
+    [Theory]
+    [InlineData(ContentAlign.Left)]
+    [InlineData(ContentAlign.Center)]
+    [InlineData(ContentAlign.Right)]
+    public void S21292_the_author_stands_on_the_quote_s_own_side_in_every_box(ContentAlign align)
+    {
+        foreach (var words in Quotes.Take(4))
+        {
+            Walk($"{words.Author} {align}", (w, h) =>
+            {
+                var plan = QuoteArrangement.Arrange(words with { Align = align }, w, h, Measure);
+                if (plan.Of("quote") is { } quote && plan.Of("author") is { } author)
+                {
+                    // Under the quote at its alignment, or right after its last word: never pinned to the other side.
+                    var follows = Math.Ceiling(Measure(quote.Text, quote.Step, quote.Width).Last) + 12;
+                    Assert.True(author.Y >= quote.Bottom ? author.Align == align : author.X == quote.X + follows, $"{w}x{h}: {author.X}, the words end at {quote.X + follows - 12}");
+                }
+
+                return plan;
+            });
+        }
+    }
+
     [Fact]
     public void S21291_what_stands_at_the_sizes_people_use()
     {
@@ -552,6 +616,59 @@ public class WordArrangementTests
     }
 
     [Fact]
+    public void S21300_a_place_or_a_caption_never_costs_the_title_a_letter()
+    {
+        foreach (var title in new[] { "Weather", "My day", "The weather where the family lives" })
+        {
+            foreach (var w in Sides)
+            {
+                foreach (var h in Sides)
+                {
+                    bool Whole(HeaderWords words) => HeaderArrangement.Arrange(words, w, h, Measure).Of("title") is { } part && part.Text == title && WordRules.Stands(part, Measure);
+                    if (Whole(new(title)))
+                    {
+                        Assert.True(Whole(new(title, "", "Zürich")), $"{title} {w}x{h}: cut beside a place");
+                        Assert.True(Whole(new(title, "", "", "Next three days")), $"{title} {w}x{h}: cut beside a caption");
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21302_the_glyph_follows_the_width_alone()
+    {
+        foreach (var header in Headers.Where(h => h.Glyph.Length > 0))
+        {
+            foreach (var w in Sides.Where(w => w >= 60))
+            {
+                foreach (var h in Sides)
+                {
+                    Assert.True(HeaderArrangement.Arrange(header, w, h, Measure).Glyph is not null == w >= HeaderArrangement.Glyphed, $"{header.Title} {w}x{h}");
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(1.05)]
+    [InlineData(1.1)]
+    [InlineData(1.25)]
+    [InlineData(0.95)]
+    [InlineData(0.9)]
+    public void S21300_a_step_of_the_scale_keeps_the_bar_a_bar_and_the_heading_a_heading(double scale)
+    {
+        var bar = HeaderArrangement.Arrange(Headers[0], 390 / scale, 30 / scale, Measure);
+        Assert.Equal(14, bar.Of("title")!.Step.FontSize);
+        Assert.InRange(bar.Rule!.Value.Y, (30 / scale) - 2, (30 / scale) - 1);
+        if (scale <= 1.1)
+        {
+            var heading = HeaderArrangement.Arrange(Headers[0], 390 / scale, 40 / scale, Measure);
+            Assert.Equal((20.0, true, false), (heading.Of("title")!.Step.FontSize, heading.Rule is null, heading.Bar));
+        }
+    }
+
+    [Fact]
     public void S21301_a_caption_wraps_under_the_title_where_the_box_has_the_room()
     {
         var facts = HeaderArrangement.Arrange(Headers[1], 100, 120, Measure).All("fact").ToList();
@@ -614,6 +731,25 @@ public class WordArrangementTests
             Assert.True(plan.Of("name") is not { } name || (plan.Glyph!.X >= least && name.X + SegoeRuler.Wide(name.Text, name.Step) <= w - least + 1), $"{w}x{h}: {plan.Glyph!.X}");
             return plan;
         }, centred: true);
+
+    [Theory]
+    [InlineData(1.05)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    public void S21310_a_scaled_card_keeps_the_glyph_off_its_edges(double scale)
+    {
+        foreach (var (w, h) in new[] { (20.0, 20.0), (40, 20), (60, 20), (20, 40), (100, 20) })
+        {
+            foreach (var plan in new[] { IconArrangement.Arrange("g", "", w / scale, h / scale, Measure), IconArrangement.Arrange("g", "Home", w / scale, h / scale, Measure), HeaderArrangement.Arrange(Headers[2], w / scale, h / scale, Measure) })
+            {
+                if (plan.Glyph is { } glyph)
+                {
+                    Assert.True(glyph.X >= 2 && glyph.Y >= 2 && glyph.Right <= (w / scale) - 1.5 && glyph.Bottom <= (h / scale) - 1.5, $"{w}x{h} at {scale}: {glyph}");
+                }
+            }
+        }
+    }
 
     [Fact]
     public void S21310_the_glyph_stops_growing_at_48()

@@ -33,11 +33,12 @@ Owning files: everything in this folder.
   card larger. It is cut at a word only where 12 does not hold it.
 - **[S-21283]** **The lines after it stand quieter under it**: 20 under a lead from 40, else 14 or 12; each typed line on lines of its own, a blank
   one a gap. A line is drawn whole or counted ([S-21285]), never cut, never squeezed,
-  and under 100 wide never split inside a word.
+  and under 100 wide never split inside a word (`TextArrangement.Breaks`); from there only a word 12 does not hold (a link).
 - **[S-21284]** **In a low box the lines stand side by side**, the lead first and as many after it as stand whole. A first line too long for the
-  line wraps from 50 high; what is still too long is cut after a word, never inside one.
-- **[S-21285]** **What does not fit is counted** ("3 more"), at the end of the last line shown or on a line of its own; from 100 wide, where
-  the first line leaves it room; else the tooltip alone says it.
+  line wraps from 50 high; what is still too long is cut after a word, never inside one. Under 100 wide a word wider than
+  the box is never broken over two lines: the words before it stand, or it alone in one line with the engine's ellipsis.
+- **[S-21285]** **What does not fit is counted** ("3 more"), at the end of the last line shown or on a line of its own; from 60 wide, where
+  the first line leaves it room; else the tooltip alone says it. The first line steps up only where the count, and every line shown, keeps its room.
 - **[S-21286]** **The least box** says the first word, or its beginning.
 - **[S-21289]** **It begins at the top inset**, the bare room under it; in the middle of a box under 100 on either side.
 - **[S-21287]** **First line as headline** is on by default; off, every line stands on one step in one tone, one under another, or

@@ -37,7 +37,7 @@ public static class IconArrangement
         }
 
         var (w, h) = (WordRules.Cells(width), WordRules.Cells(height));
-        return WordRules.Fitted(w, bare: false, side => In(glyph, name, w, h, side, measure));
+        return WordRules.Fitted(w, bare: false, measure, side => In(glyph, name, w, h, side, measure));
     }
 
     private static WordPlan In(string glyph, string name, double w, double h, double side, WordMeasure measure)
@@ -47,7 +47,7 @@ public static class IconArrangement
         var (wide, inner) = (name.Length > 0 ? measure.Wide(name, step) : 0, w - (2 * side));
 
         // A named glyph too low for its name under it is the small one, with the name beside it or alone: so the name's coming never shrinks it.
-        var low = h < Under ? FamilyShape.Icon : FamilyShape.IconLarge;
+        var low = WordRules.Glyph(h < Under ? FamilyShape.Icon : FamilyShape.IconLarge, w, h);
         if (name.Length > 0 && h < Beside && w >= BesideWidth && low + FamilySpace.GlyphGap + wide <= inner)
         {
             var x = Math.Round((w - low - FamilySpace.GlyphGap - wide) / 2);
@@ -69,7 +69,7 @@ public static class IconArrangement
             };
         }
 
-        var alone = name.Length > 0 && h < Under ? FamilyShape.Icon : Of(Sizes, Math.Min(w, h));
+        var alone = WordRules.Glyph(name.Length > 0 && h < Under ? FamilyShape.Icon : Of(Sizes, Math.Min(w, h)), w, h);
         return new WordPlan([]) { Glyph = new WordGlyph(glyph, alone, Math.Round((w - alone) / 2), Math.Round((h - alone) / 2)), LeftOut = name.Length > 0 };
     }
 

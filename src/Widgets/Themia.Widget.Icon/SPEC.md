@@ -25,7 +25,7 @@ Tests: `Tests/IconTests.cs` (run by `tests/Themia.Modules.Tests`).
 ## Its face
 
 - **[S-21310]** **The glyph stands on a step in the middle** (`IconArrangement`): 16, 32 or 48 by the box's short side, 80 square when new.
-  It stops at 48: a larger card is room round it.
+  It stops at 48: a larger card is room round it. In a box under 20 (the least card scaled up) it is as much smaller, 2 off every edge.
 - **[S-21311]** **Its name**, where the person gave one, stands under it at 12, as the names of the desktop's icons and of a fence's, cut after
   a word and whole in the tooltip.
 - **[S-21312]** **In a low box the name stands beside the glyph** where both stand whole, from 80 wide and under 70 high; else a low or narrow

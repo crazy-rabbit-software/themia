@@ -117,11 +117,24 @@ public static class WordRules
     /// <summary>[S-21281] A width's own inset.</summary>
     public static double Side(double width) => Sides(width)[0];
 
-    /// <summary>How much of the widget's words <paramref name="plan"/> says.</summary>
-    internal static int Said(WordPlan plan) => plan.Parts.Where(p => p.Role != "count").Sum(p => p.Text.TrimEnd('\u2026').Length);
+    /// <summary>How much of the widget's words <paramref name="plan"/> says: a text the engine would cut in its line, or break inside a word, is not said.</summary>
+    internal static int Said(WordPlan plan, WordMeasure measure)
+        => plan.Parts.Where(p => p.Role != "count" && Stands(p, measure)).Sum(p => p.Text.TrimEnd('\u2026').Length);
 
-    /// <summary>[S-21281] The face at the width's own inset, or at the smaller one where that says more words, or as many larger; on no card (<paramref name="bare"/>) at none.</summary>
-    internal static WordPlan Fitted(double width, bool bare, Func<double, WordPlan> at)
+    /// <summary>[S-21281] Whether a part is drawn as its text says: whole in its line, no word broken over two.</summary>
+    public static bool Stands(WordPart part, WordMeasure measure)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(measure);
+        return part.ByInk || (part.Lines == 1 ? measure.Wide(part.Text, part.Step) <= part.Width : !measure(part.Text, part.Step, part.Width).Broken);
+    }
+
+    /// <summary>[S-21310] A glyph of <paramref name="size"/> in a box: a card scaled up is a smaller box, and the glyph keeps the least inset on all sides of it.</summary>
+    internal static double Glyph(double size, double width, double height)
+        => Math.Max(1, Math.Min(size, Math.Floor(Math.Min(width, height)) - (2 * FamilySpace.LeastInset)));
+
+    /// <summary>[S-21281] The face at the width's own inset, or at the smaller one where that says more words, as many larger, or more letters of one cut at both; on no card (<paramref name="bare"/>) at none.</summary>
+    internal static WordPlan Fitted(double width, bool bare, WordMeasure measure, Func<double, WordPlan> at)
     {
         if (bare)
         {
@@ -131,7 +144,7 @@ public static class WordRules
         var plan = at(Side(width));
         foreach (var side in Sides(width).Skip(1))
         {
-            if (plan.LeftOut && at(side) is var tight && (!tight.LeftOut || Said(tight) > Said(plan) || (Said(tight) == Said(plan) && Leads(tight) > Leads(plan))))
+            if (plan.LeftOut && at(side) is var tight && (!tight.LeftOut || Said(tight, measure) > Said(plan, measure) || (Said(tight, measure) == Said(plan, measure) && (Leads(tight) > Leads(plan) || !plan.Parts.All(p => Stands(p, measure))))))
             {
                 plan = tight;
             }
@@ -178,7 +191,8 @@ public static class WordRules
 
     /// <summary>
     /// [S-21281] The one line <paramref name="text"/> takes in <paramref name="width"/>: whole, else its first whole words with an
-    /// ellipsis, else the first word alone; a first word wider than the line is left to the text engine's own ellipsis.
+    /// ellipsis, else the first word alone; a first word wider than the line stands by itself, left to
+    /// the text engine's own ellipsis.
     /// </summary>
     public static string OneLine(string text, TypeStep step, double width, WordMeasure measure)
     {
@@ -191,8 +205,7 @@ public static class WordRules
 
         var ends = Ends(text).ToList();
         return Longest(text, ends, 1, int.MaxValue, step, width, 1, measure) is var cut && measure.Wide(cut, step) <= width ? cut
-            : ends.Count > 0 && text[..ends[0]] is var first && measure.Wide(first, step) <= width ? first
-            : text;
+            : ends.Count > 0 ? text[..ends[0]] : text;
     }
 
     /// <summary>
@@ -230,6 +243,12 @@ public static class WordRules
         {
             var middle = (low + high + 1) / 2;
             (low, high) = measure(At(middle), step, width).Lines <= lines ? (middle, high) : (low, middle - 1);
+        }
+
+        // The ellipsis may make the last word wider than the line: the word before it ends the cut then, never a part of one.
+        while (low > least && measure(At(low), step, width).Broken && !measure(text[..ends[low - 1]], step, width).Broken)
+        {
+            low--;
         }
 
         return At(low);
