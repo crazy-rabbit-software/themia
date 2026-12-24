@@ -19,6 +19,9 @@ public sealed partial class IconFacts : Canvas
     /// <summary>[S-21774] The answer beside the name on a fence's ground: the same ink, as quiet as a secondary text; full where it warns.</summary>
     private const double Quiet = 0.77;
 
+    /// <summary>[S-21771] The strength of the warning on the level's whole track.</summary>
+    private const double Tint = 0.4;
+
     private readonly Grid _line = new();
     private readonly StackPanel _words = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Spacing = FamilySpace.S1 };
     private readonly WallpaperLabel _answer = new(FamilyType.Caption) { Wraps = false };
@@ -32,6 +35,9 @@ public sealed partial class IconFacts : Canvas
         BorderThickness = new Thickness(FamilyShape.Hairline),
         CornerRadius = new CornerRadius(FamilyShape.Track),
     };
+
+    /// <summary>[S-21771] A level that warns has its whole track in the warning's colour, so a nearly empty one is seen.</summary>
+    private readonly Border _tint = new() { CornerRadius = new CornerRadius(FamilyShape.Track / 2), Opacity = Tint };
 
     private readonly ChartBar _bar = new();
     private bool _alarm;
@@ -47,6 +53,7 @@ public sealed partial class IconFacts : Canvas
         _line.Children.Add(_words);
         Children.Add(_line);
         Children.Add(_bed);
+        Children.Add(_tint);
         Children.Add(_bar);
     }
 
@@ -72,7 +79,8 @@ public sealed partial class IconFacts : Canvas
             Put(_bar, level);
             const double Out = 2 * FamilyShape.Hairline;
             Put(_bed, new DipRect(level.X - Out, level.Y - Out, level.Width + (2 * Out), level.Height + (2 * Out)));
-            _bar.Show(share);
+            Put(_tint, level);
+            _bar.Show(DeskThingCell.Fill(share, level.Width, _alarm));
         }
     }
 
@@ -91,13 +99,16 @@ public sealed partial class IconFacts : Canvas
         _bolt.Ground(ink);
         _line.Opacity = onGround && !_alarm ? Quiet : 1;
         _bed.Visibility = !onGround && _bar.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
-        _bar.Bare(!onGround);
-        _bar.Role(onGround ? role : role switch
+        var drawn = onGround ? role : role switch
         {
             ColourRole.Critical => ColourRole.OnWallpaperCritical,
             ColourRole.Caution => ColourRole.OnWallpaperCaution,
             _ => ColourRole.OnWallpaperAccent,
-        });
+        };
+        _bar.Bare(!onGround || _alarm);
+        _bar.Role(drawn);
+        _tint.Background = Family.Brush(drawn);
+        _tint.Visibility = _alarm ? _bar.Visibility : Visibility.Collapsed;
         _bar.Strength(row && onGround && role == ColourRole.Accent ? FamilyShape.SecondShade : 1);
     }
 

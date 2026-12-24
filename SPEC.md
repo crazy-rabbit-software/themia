@@ -15308,7 +15308,9 @@ module's `FenceTests`.
   a list row right of the name or under it. While it is renamed neither the fact nor the level is drawn: the box stands there and holds the whole name. In a view of icons
   alone the fact is on the hover plate. Tests `DeskThingCellTests.S21770_`.
 - **[S-21771]** **A desktop icon warns by weight and level, a list widget's cell by the value's colour** ([S-19941]): coloured text dies
-  on a wallpaper, so a nearly full drive's and a low battery's words are semibold in the name's own ink.
+  on a wallpaper, so a nearly full drive's and a low battery's words are semibold in the name's own ink. It has no
+  plate on the wallpaper, as no icon has. The level that warns is seen at every icon size: its whole track is in the warning's colour,
+  faint, and its fill is never under 8 long, or a third of the track where that is less. Tests `DeskThingCellTests.S21771_`.
 - **[S-21772]** **The level** stands 2 under the words, 4 high, as wide as the picture (beside a name to 8 before the edge): a drive's
   what is used, a battery's what is left. On the wallpaper it brings its own ground, the same in either theme (a dark bed, a light
   hairline, the dark theme's accent, caution and critical); in a fence's cell it stands on the theme's rail. In a fence's Horizontal list it keeps 4 clear
