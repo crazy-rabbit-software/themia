@@ -31,7 +31,7 @@ public static class StopwatchLaps
     /// <summary>[S-21554] The most laps the strip shows, the last ones.</summary>
     public const int MostSegments = 12;
 
-    /// <summary>[S-21554] The narrowest segment with its number under it.</summary>
+    /// <summary>[S-21554] The least room a lap's number is given, laps counted alike: with less a lap, every second or third one has its number.</summary>
     public const double LeastNumbered = 20;
 
     private static readonly TimeSpan Tenth = TimeSpan.FromMilliseconds(100);
@@ -68,7 +68,8 @@ public static class StopwatchLaps
 
     /// <summary>
     /// [S-21554] The strip of a bar <paramref name="width"/> wide with <paramref name="gap"/> between two segments: the last
-    /// <see cref="MostSegments"/> laps, oldest first, each as long as the lap.
+    /// <see cref="MostSegments"/> laps, oldest first, each as long as the lap. Which laps have their number follows how many there are, never how long
+    /// one was: even steps back from the lap under way, so no number is missing in between.
     /// </summary>
     public static IReadOnlyList<LapSegment> Segments(StopwatchState state, TimeSpan now, double width, double gap)
     {
@@ -79,16 +80,11 @@ public static class StopwatchLaps
         }
 
         var total = laps.Sum(l => l.Length.TotalSeconds);
-        var room = Math.Max(0, width - ((laps.Count - 1) * gap));
+        var step = Math.Max(1, (int)Math.Ceiling(LeastNumbered * laps.Count / Math.Max(1, width + gap)));
         return
         [
-            .. laps.Select(lap =>
-            {
-                var share = total > 0 ? lap.Length.TotalSeconds / total : 1.0 / laps.Count;
-
-                // The lap under way keeps its number while it is still short: it says which lap this is.
-                return new LapSegment(share, lap.Number, lap.Running || share * room >= LeastNumbered, lap.Running);
-            }),
+            .. laps.Select((lap, i) => new LapSegment(
+                total > 0 ? lap.Length.TotalSeconds / total : 1.0 / laps.Count, lap.Number, (laps.Count - 1 - i) % step == 0, lap.Running)),
         ];
     }
 

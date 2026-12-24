@@ -49,7 +49,8 @@ key map `StopwatchKeys`), `StopwatchLaps.cs` (what the laps say), `StopwatchCard
   earlier one, of laps all alike none.
 - **[S-21553]** The average is the finished laps' alone.
 - **[S-21554]** **The lap strip** ([S-21514]): a segment a lap, as long as the lap, the last twelve; the finished ones faded, the one under way full; a lap's
-  number under its segment from 20 wide, the running one's always. Tests `StopwatchLapsTests`.
+  number under its segment, or every second or third lap's where they are too many for the width, counted back from the one under way: which one has its
+  number never follows a lap's length. One that would touch the next is left out. Tests `StopwatchLapsTests`.
 - **[S-21556]** **The lap table takes the strip's place** in a card from 200 high whose box has room for its heading and a row, and in a column of its own from
   560 wide. Never both, never neither. Tests `StopwatchCardTests.S21556_`.
 - **[S-21557]** Its columns ([S-21580]): the lap, a bar as long as its share, its time, the total, under a heading; from 340 wide "fastest" and "slowest" after
