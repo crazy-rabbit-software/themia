@@ -16,6 +16,7 @@ using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.Bases.Head;
 using Themia.Widget.HabitTracker;
 using Themia.Sdk.Parts;
+using Themia.Sdk.Readings;
 
 namespace Themia.App.Widgets;
 
@@ -123,7 +124,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _frame.Head.Trail = _figure;
         _line.VerticalAlignment = VerticalAlignment.Top;
         _line.Margin = new Thickness(FamilySpace.Inset, CardForms.Middle(CardForms.Row, FamilyType.Body.LineHeight), FamilySpace.Inset, 0);
-        _frame.Least(() => _typing ? new HeadItem(0, FamilyShape.Row1, Own: true) : HabitForms.Need);
+        _frame.Least(() => _typing ? new HeadItem(0, FamilyShape.Row1, Own: true) : HabitForms.Need(Habits.Count, NaturalRow));
         _frame.BodySized = slot =>
         {
             _area = slot;
@@ -203,7 +204,10 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
     /// <summary>[S-21950] The list, or a form of a card too small for it. The list also while a habit is renamed or added, at every size, rolled up and before the card is measured.</summary>
     private bool Listed => _typing || Barred || !_card.IsMeasured || RollUps.IsUp(_config.Head) || Habits.Count == 0
-        || HabitForms.Of(_card.Width, CardHeight) == HabitForm.List;
+        || HabitForms.Of(_card.Width, CardHeight, Habits.Count, NaturalRow) == HabitForm.List;
+
+    /// <summary>A habit's height by the density.</summary>
+    private double NaturalRow => ItemLayout.RowNatural(_config.Drawn());
 
     /// <summary>A habit is being renamed, or added from a small card (<see cref="_adding"/>): the list stands at every size, its box open.</summary>
     private bool _typing;
@@ -380,22 +384,23 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
         // The room under the title bar, or under the line that says its figure while the user hides it.
         var top = _line.Visibility == Visibility.Visible ? CardForms.Row : 0;
-        var width = _area.IsMeasured ? _area.Width : HabitListPlan.Sizing(ItemLayout.RowNatural(_config.Drawn())).Natural.Width;
+        var width = _area.IsMeasured ? _area.Width : HabitListPlan.Sizing(NaturalRow).Natural.Width;
         var room = _area.Height + FamilySpace.ContentTop - top;
         double Run(int count) => _ruler.Wide(LocaleFormat.Integer(locale, count), FamilyType.Body) + _ruler.Wide(Unit(cadence, count, locale), FamilyType.Caption);
         var run = record.Runs.Append(HabitColumns.LongRun).Max(Run);
         var (streaks, history) = (PartRules.Shows(_config, HabitTrackerPart.Streak), PartRules.Shows(_config, HabitTrackerPart.History));
-        var columns = HabitColumns.Of(width, streaks, history, run, HabitRecord.Year(cadence.Period) > 0);
-        var rows = new HabitRows(record, cadence, columns, _config.Drawn(), streaks, history);
-        _look.Rows = rows;
+        var longest = habits.Select(h => _ruler.Wide(HabitSpec.Name(h, locale), FamilyType.Body)).DefaultIfEmpty(0).Max();
+        var columns = HabitColumns.Of(width, streaks, history, run, HabitRecord.Year(cadence.Period) > 0, longest);
 
         // The rows' one height first: what stands beside them depends on it.
-        var natural = ItemLayout.RowNatural(_config.Drawn());
+        var natural = NaturalRow;
         var grid = _area.Grid();
         var row = ItemSize.Optimal(natural, grid);
         var list = _area.IsMeasured && !_typing
-            ? HabitListPlan.Of(room, CardHeight, habits.Count, row, columns.Dots > 0, Writable)
+            ? HabitListPlan.Of(room, CardHeight, habits.Count, row, columns.WantTitles, Writable)
             : new HabitListPlan(0, Writable && (_adding || !_typing), All: true);
+        var rows = new HabitRows(record, cadence, list.Titles > 0 ? columns : columns.Untitled(), _config.Drawn(), streaks, history);
+        _look.Rows = rows;
         var under = top + (listed ? list.Titles : 0);
         _list.Margin = new Thickness(0, under, 0, 0);
         _titles.Margin = new Thickness(0, top, 0, 0);
@@ -438,6 +443,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
         // After the list, whose items the small card's menus and keys act on.
         _small.Writable = Writable;
+        _small.ListRow = NaturalRow;
         _small.Show(listed ? null : record, cadence);
         _small.Focused = _focused;
 
@@ -454,7 +460,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     /// <summary>The word after a run's figure, its space with it.</summary>
     private static string Unit(HabitCadence cadence, int count, Locale locale) => string.Concat(HabitLook.Units(cadence, count, locale).Pieces.Where(p => p.Quiet).Select(p => p.Text));
 
-    /// <summary>[S-21950] Say how many are done: in the title bar whole beside the whole title ("3/5 today", with less room "3/5"), over the list with the subject while the user hides the bar.</summary>
+    /// <summary>[S-21950] Say how many are done: in the title bar whole beside the whole title ("3/5 today", with less room "3/5"), over the list with the subject while the user hides the bar; rolled up it is the bar's overview ([S-20439]).</summary>
     private void Say(HabitRecord? record, bool listed)
     {
         var barred = Barred;
@@ -473,12 +479,15 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
             said = ways.FirstOrDefault(way => HabitWriting.Wide(_ruler, way, step) + slack <= room);
         }
 
+        _frame.Head.Overview(record is null ? [] : Rolled(most: false), held: record is null ? [] : Rolled(most: true));
         _figure.Visibility = barred && said is not null ? Visibility.Visible : Visibility.Collapsed;
         _line.Visibility = !barred && listed && !_typing && said is not null && _card.IsMeasured ? Visibility.Visible : Visibility.Collapsed;
         if (said is not null)
         {
             HabitWriting.Write(barred ? _figure : _line, said, barred ? FamilyType.Caption : FamilyType.Body);
         }
+
+        IReadOnlyList<IReadOnlyList<MeterRun>> Rolled(bool most) => HabitSpec.Rolled(record, _config.Cadence, Strings.Current, most);
     }
 
     // ---- changes: every one goes through the pool ---------------------------------------------------

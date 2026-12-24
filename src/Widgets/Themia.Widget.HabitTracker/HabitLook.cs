@@ -20,11 +20,14 @@ namespace Themia.Widget.HabitTracker;
 /// <param name="History">The periods gone are shown.</param>
 internal sealed record HabitRows(HabitRecord Record, HabitCadence Cadence, HabitColumns Columns, ItemDensity Density, bool Streaks, bool History)
 {
+    /// <summary>[S-21951] The list is in its first period: "1 of 1" says nothing the check does not.</summary>
+    public bool Begun => Record.Held(HabitRecord.Window) <= 1;
+
     /// <summary>[S-21954] The one fact a higher row says under the name: the first that has no column in this card; null where all of them have one.</summary>
     public string? Second(int habit, Locale locale)
         => Density == ItemDensity.Compact ? null
             : Streaks && Columns.Best <= 0 ? HabitSpec.BestLine(Record, habit, Cadence, locale)
-            : History && Columns.Month <= 0 ? HabitSpec.Month(Record, habit, Cadence, locale)
+            : History && Columns.Month <= 0 && !Begun ? HabitSpec.Month(Record, habit, Cadence, locale)
             : null;
 }
 
@@ -160,7 +163,7 @@ internal sealed class HabitLook : IKitLook
         Column(columns.Best, FactValue.Plain(best > 0 ? LocaleFormat.Integer(locale, best) : string.Empty), run > 0 && run >= best ? ColourRole.TextPrimary : ColourRole.TextSecondary);
         var held = record.Held(HabitRecord.Window);
         var month = LocaleFormat.Integer(locale, record.DoneIn(index, held));
-        Column(columns.Month, FactValue.Of(HabitWords.Count(locale, record.DoneIn(index, held), held), month), ColourRole.TextSecondary);
+        Column(columns.Month, rows.Begun ? FactValue.Plain(string.Empty) : FactValue.Of(HabitWords.Count(locale, record.DoneIn(index, held), held), month), ColourRole.TextSecondary);
 
         // No year is said of a list younger than the thirty periods beside it.
         Column(columns.Year, FactValue.Plain(record.Since > HabitRecord.Window ? LocaleFormat.Percent(locale, record.Percent(index, HabitRecord.Year(rows.Cadence.Period))) : string.Empty), ColourRole.TextSecondary);
@@ -217,11 +220,19 @@ internal sealed partial class HabitTitles : Canvas
         var locale = Strings.Current;
         var (record, columns) = (rows.Record, rows.Columns);
         var x = width - FamilySpace.Inset - columns.Width;
+
+        // Over the dots there are: a list younger than they reach has no letter over an empty place.
+        var held = Math.Min(columns.Dots, Math.Max(1, record.Since));
         if (columns.Dots > 0 && rows.Cadence.Period == HabitPeriod.Daily)
         {
             for (var i = 0; i < columns.Dots; i++)
             {
                 var ago = columns.Dots - 1 - i;
+                if (ago >= held)
+                {
+                    continue;
+                }
+
                 var day = HabitPeriods.Day(record.Periods[ago], rows.Cadence.Period)!.Value;
                 var text = Title(LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Narrow), x + (i * HabitColumns.Pitch) - Spill, HabitColumns.Pitch + (2 * Spill), TextAlignment.Center);
                 if (ago == 0)
@@ -234,10 +245,11 @@ internal sealed partial class HabitTitles : Canvas
         else if (columns.Dots > 0)
         {
             // Whole over few dots too: the names' side of the line is free.
-            var room = columns.DotsWidth + HabitColumns.DotsGap;
-            var last = Title(HabitTrackerStr.HabitTracker_Last.Format(("units", HabitPeriods.Units(rows.Cadence.Period, columns.Dots))), x, double.NaN, TextAlignment.Left);
+            var room = (held * HabitColumns.Pitch) + HabitColumns.DotsGap;
+            var from = x + ((columns.Dots - held) * HabitColumns.Pitch);
+            var last = Title(HabitTrackerStr.HabitTracker_Last.Format(("units", HabitPeriods.Units(rows.Cadence.Period, held))), from, double.NaN, TextAlignment.Left);
             last.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            SetLeft(last, x - Math.Max(0, Math.Ceiling(last.DesiredSize.Width) - room));
+            SetLeft(last, from - Math.Max(0, Math.Ceiling(last.DesiredSize.Width) - room));
         }
 
         x += columns.Dots > 0 ? columns.DotsWidth + HabitColumns.DotsGap : 0;
@@ -252,7 +264,7 @@ internal sealed partial class HabitTitles : Canvas
 
         Column(columns.Run, HabitTrackerStr.HabitTracker_Run.Text());
         Column(columns.Best, HabitTrackerStr.HabitTracker_Best.Text());
-        Column(columns.Month, HabitPeriods.Units(rows.Cadence.Period, record.Held(HabitRecord.Window)));
+        Column(columns.Month, rows.Begun ? string.Empty : HabitPeriods.Units(rows.Cadence.Period, record.Held(HabitRecord.Window)));
         Column(columns.Year, HabitTrackerStr.HabitTracker_Year.Text());
     }
 

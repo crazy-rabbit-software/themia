@@ -18,10 +18,10 @@ public static class HabitHistoryWords
     public static string Span(Locale locale, HabitRecord record, HabitCadence cadence)
         => record.Held(HabitRecord.Window) == 1 ? HabitPeriods.CurrentNoun(locale, cadence.Period) : Window(locale, record, cadence);
 
-    /// <summary>"59 % in 30 days"; on a list's first day "50 % today".</summary>
-    public static FactValue Phrase(Locale locale, HabitRecord record, HabitCadence cadence)
+    /// <summary>"59 % in 30 days"; on a list's first day "50 % today". <paramref name="whole"/>: with everything done, as wide as it can become.</summary>
+    public static FactValue Phrase(Locale locale, HabitRecord record, HabitCadence cadence, bool whole = false)
     {
-        var share = Percent(locale, record.Percent());
+        var share = Percent(locale, whole ? 100 : record.Percent());
         return FactValue.Of(Phrase(locale, share, record.Held(HabitRecord.Window), cadence), share);
     }
 
@@ -50,16 +50,16 @@ public static class HabitHistoryWords
         return FactValue.Of(HabitHistoryStr.HabitHistory_Word.Format(locale, ("share", said.Text)), said.Pieces.First(p => !p.Quiet).Text);
     }
 
-    /// <summary>"59 % in 30 days, as in the 30 before", or with the share it was; the phrase alone while there is no window before.</summary>
-    public static FactValue Compared(Locale locale, HabitRecord record, HabitCadence cadence)
+    /// <summary>"59 % in 30 days, as in the 30 before", or with the share it was; the phrase alone while there is no window before. <paramref name="whole"/> as in <see cref="Phrase(Locale, HabitRecord, HabitCadence, bool)"/>.</summary>
+    public static FactValue Compared(Locale locale, HabitRecord record, HabitCadence cadence, bool whole = false)
     {
-        var share = Percent(locale, record.Percent());
+        var share = Percent(locale, whole ? 100 : record.Percent());
         var units = Window(locale, record, cadence);
         return record.Trend switch
         {
             HabitTrend.Same => FactValue.Of(HabitHistoryStr.HabitHistory_ShareSame.Format(locale, ("share", share), ("units", units), ("count", LocaleFormat.Integer(locale, HabitRecord.Window))), share),
             HabitTrend.Other => FactValue.Of(HabitHistoryStr.HabitHistory_ShareBefore.Format(locale, ("share", share), ("units", units), ("before", Percent(locale, record.Before!.Value))), share),
-            HabitTrend.None => Phrase(locale, record, cadence),
+            HabitTrend.None => Phrase(locale, record, cadence, whole),
         };
     }
 }

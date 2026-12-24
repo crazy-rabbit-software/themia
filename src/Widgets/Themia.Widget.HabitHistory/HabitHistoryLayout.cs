@@ -42,9 +42,60 @@ public readonly record struct HabitBarsFit(GraphBox Box, double Step, int Count)
 /// <summary>[S-21940] What the texts of a card need, each at its widest wording: the pure rule asks no text itself.</summary>
 /// <param name="Head">The figure's own ways.</param>
 /// <param name="Legend">The legend with its two words.</param>
-/// <param name="First">"Least first" on Caption.</param>
 /// <param name="Least">"Least:" on Caption with the room a name keeps after it.</param>
-public readonly record struct HistoryTexts(HabitTexts Head, double Legend, double First, double Least);
+public readonly record struct HistoryTexts(HabitTexts Head, double Legend, double Least);
+
+/// <summary>[S-21942] Where a habit's row has its parts, the same in every row; an empty box is not drawn. Pure.</summary>
+/// <param name="Two">The name stands over its bar and figure.</param>
+/// <param name="Brief">The figure is "10/30", not "10 of 30".</param>
+public readonly record struct HabitRowPlan(bool Two, bool Brief, GraphBox Name, GraphBox Bar, GraphBox Count, GraphBox Run, GraphBox Best, GraphBox Year)
+{
+    /// <summary>
+    /// A row <paramref name="width"/> wide and <paramref name="pitch"/> high (0: the titles' line). The bar takes the room between the names and the figure, and is never under
+    /// <see cref="HabitHistoryLayout.LeastBar"/>: with less room the longest name is cut. <paramref name="name"/>, <paramref name="count"/>, <paramref name="brief"/>: the
+    /// widest name and figure of all the rows; <paramref name="columns"/>: Run and Best stand, and with <paramref name="yearly"/> the year.
+    /// </summary>
+    public static HabitRowPlan Of(double width, double pitch, double name, double count, double brief, bool columns, bool yearly)
+    {
+        const double Side = FamilySpace.Inset;
+        var (body, caption) = (Math.Ceiling(FamilyType.Body.LineHeight), Math.Ceiling(FamilyType.Caption.LineHeight));
+        if (width < CardForms.Of(HabitHistoryLayout.OneLineRow))
+        {
+            var room = width - (2 * Side);
+            return new(true, true, new(Side, 2, room, caption), new(Side, 2 + caption + CardForms.Middle(caption, FamilyShape.Track), Math.Max(1, room - brief - FamilySpace.S2), FamilyShape.Track),
+                new(Side + room - brief, 2 + caption, brief, caption), default, default, default);
+        }
+
+        var end = width - Side;
+        GraphBox Column(bool stands, double wide)
+        {
+            if (!stands)
+            {
+                return default;
+            }
+
+            end -= wide;
+            var box = new GraphBox(end, pitch > 0 ? CardForms.Middle(pitch, caption) : 0, wide, caption);
+            end -= FamilySpace.S2;
+            return box;
+        }
+
+        var year = Column(columns && yearly, HabitHistoryLayout.YearWidth);
+        var best = Column(columns, HabitHistoryLayout.BestWidth);
+        var run = Column(columns, HabitHistoryLayout.RunWidth);
+        end -= columns ? Side - FamilySpace.S2 : 0;
+
+        double Bar(double said) => end - said - Side - name - (2 * FamilySpace.ColumnGap);
+        var shorter = Bar(count) < HabitHistoryLayout.LeastBar;
+        var wide = shorter ? brief : count;
+        var bar = Math.Max(HabitHistoryLayout.LeastBar, Bar(wide));
+        var at = end - wide - FamilySpace.ColumnGap - bar;
+        return new(false, shorter,
+            new(Side, CardForms.Middle(pitch, body), Math.Max(1, at - FamilySpace.ColumnGap - Side), body),
+            new(at, CardForms.Middle(pitch, FamilyShape.Track), bar, FamilyShape.Track),
+            pitch > 0 ? new(end - wide, CardForms.Middle(pitch, body), wide, body) : new(at, 0, end - at, caption), run, best, year);
+    }
+}
 
 /// <summary>[S-21943] A habit in the style Per habit: the top of its own line, and its weeks under it (<see cref="HabitWeeks.Weeks"/> 0: none).</summary>
 public readonly record struct HabitBlock(double Line, HabitWeeks Weeks);
@@ -67,18 +118,20 @@ public sealed record HabitHistoryPlan(HabitHistoryForm Form)
     /// <summary>The habit done least, by name: only while the habits themselves have no room.</summary>
     public GraphBox Least { get; init; }
 
-    /// <summary>What the rows' order is, once.</summary>
-    public GraphBox Order { get; init; }
-
-    /// <summary>The habits' rows, how many of them stand and the height of one.</summary>
+    /// <summary>The habits' rows, as high as all of them or as the card has room for: the last in sight is cut by the foot, the rest a scroll away.</summary>
     public GraphBox Rows { get; init; }
+
+    /// <summary>How many of them stand whole, and the height of one.</summary>
 
     public int Shown { get; init; }
 
     public double Pitch { get; init; }
 
-    /// <summary>[S-21942] The columns Run, Best and Year at the rows' right, their titles on the legend's line.</summary>
+    /// <summary>[S-21942] The columns Run, Best and Year at the rows' right, under their titles.</summary>
     public bool Columns { get; init; }
+
+    /// <summary>Where the columns' titles stand.</summary>
+    public double Titles { get; init; }
 
     /// <summary>[S-21943] The habits, each with its own line.</summary>
     public IReadOnlyList<HabitBlock> Blocks { get; init; } = [];
@@ -126,8 +179,14 @@ public static class HabitHistoryLayout
     /// <summary>[S-21943] A habit's own line.</summary>
     public const double HabitLine = 24;
 
-    /// <summary>[S-21942] The width from which the rows have their columns.</summary>
+    /// <summary>[S-21942] The width from which the rows under the weeks have their columns.</summary>
     public const double Wide = 560;
+
+    /// <summary>[S-21942] The least room beside a year of weeks that the rows stand in, and what they stand from it before their own inset.</summary>
+    public const double BesideWidth = 190, BesideGap = FamilySpace.Inset;
+
+    /// <summary>[S-21942] A row's bar at least, and from which width on it stands between the name and the figure.</summary>
+    public const double LeastBar = FactRows.Bar, OneLineRow = FactRows.Room;
 
     /// <summary>[S-21940] The size from which the title bar stands, and in the style Per habit from that height the habits.</summary>
     public const double TitledWidth = 220, TitledHeight = 170;
@@ -194,9 +253,8 @@ public static class HabitHistoryLayout
             return new(x, y, cell, gap, weeks, months, dated ? Side : 0);
         }
 
-        if (perHabit && height >= U(TitledHeight))
+        if (perHabit && height >= U(TitledHeight) && Habits(width, height, over, habits, dated, y => Grid(y, months: false)) is var blocks && (blocks.Blocks.Count >= habits || blocks.More.Width > 0))
         {
-            var blocks = Habits(width, height, over, habits, dated, y => Grid(y, months: false));
             foreach (var (cell, gap) in Larger)
             {
                 // As the list's one grid: larger only where a year still stands, and every habit's.
@@ -213,27 +271,61 @@ public static class HabitHistoryLayout
         }
 
         var names = FamilySpace.S1 + (dated ? Months : 0);
-        if (height < over + names + small + FamilySpace.S1)
-        {
-            return new(HabitHistoryForm.Weeks) { Head = head, Weeks = Grid(over - close, months: false) };
-        }
+        var named = height >= over + names + small + FamilySpace.S1;
+        HabitWeeks Squares(double cell, double gap) => named ? Grid(over + names, dated, cell, gap) : Grid(over - close, months: false, cell, gap);
 
-        var top = over + names;
-        var plan = Under(width, height, Grid(top, dated), habits, texts, perHabit);
-
-        // Larger squares only where every week still stands and every habit under them: they take room nothing else wants.
-        var most = WeeksIn(last - from, Cell + Gap, Gap, HabitRecord.MostWeeks);
-        foreach (var (cell, gap) in Larger)
+        // The habits under the weeks, or in the room a year of them leaves at its right: the one that names more of them, then the one with their columns, then the
+        // larger squares. Each stands in every larger card too, so none of the three ever leaves.
+        var plans = new List<HabitHistoryPlan> { Under(width, height, Squares(Cell, Gap), habits, texts, perHabit) };
+        foreach (var (cell, gap) in perHabit || habits <= 0 ? [] : Larger.Append((Cell, Gap)))
         {
-            if (!perHabit && habits > 0 && WeeksIn(last - from, cell + gap, gap, HabitRecord.MostWeeks) >= most
-                && Under(width, height, Grid(top, dated, cell, gap), habits, texts, perHabit) is var larger && larger.Shown == habits)
+            var year = (HabitRecord.MostWeeks * (cell + gap)) - gap;
+            if (year > last - from + LayoutMath.Tolerance)
             {
-                plan = larger;
-                break;
+                continue;
+            }
+
+            // Larger squares only where their legend stands with them.
+            var under = Under(width, height, Squares(cell, gap), habits, texts, perHabit);
+            if (cell > Cell && under.Legend.Width <= 0)
+            {
+                continue;
+            }
+
+            plans.Add(under);
+            if (Beside(width, height, over + Closer, from + year + end + BesideGap, under, habits) is { } beside)
+            {
+                plans.Add(beside);
             }
         }
 
-        return plan with { Head = head };
+        return plans.OrderByDescending(p => Math.Min(habits, p.Pitch > 0 ? p.Rows.Height / p.Pitch : 0)).ThenByDescending(p => p.Columns).ThenByDescending(p => p.Weeks.Cell).First() with { Head = head };
+    }
+
+    /// <summary>[S-21942] The habits at the right of a year's weeks, from <paramref name="x"/> on, their first row level with the card's first line under the figure; null: no room for one.</summary>
+    private static HabitHistoryPlan? Beside(double width, double height, double top, double x, HabitHistoryPlan weeks, int habits)
+    {
+        double U(double length) => CardForms.Of(length);
+        var room = width - x;
+        var pitch = room >= U(OneLineRow) ? CardForms.Row : U(NarrowRow);
+        if (room < U(BesideWidth) || Listed(height, top, pitch, habits) is not { Shown: > 0 } rows)
+        {
+            return null;
+        }
+
+        var plan = weeks with { Least = default, Rows = new(x, top, room, rows.Height), Shown = rows.Shown, Pitch = pitch, Columns = false };
+        var under = top + Line;
+        return room >= U(OneLineRow) + ColumnsWidth && Listed(height, under, pitch, habits) is var titled && titled.Shown >= habits
+            ? plan with { Rows = new(x, under, room, titled.Height), Shown = titled.Shown, Columns = true, Titles = top }
+            : plan;
+    }
+
+    /// <summary>The rows from <paramref name="top"/> to the card's foot: how many stand whole, and the height they are given.</summary>
+    private static (int Shown, double Height) Listed(double height, double top, double pitch, int habits)
+    {
+        var room = Math.Max(0, height - top);
+        var all = Math.Max(0, habits) * pitch;
+        return all + 2 <= room + LayoutMath.Tolerance ? (habits, all) : (Math.Min(habits, (int)Math.Floor((room + LayoutMath.Tolerance) / pitch)), room);
     }
 
     /// <summary>[S-21942] The legend and the habits under a grid.</summary>
@@ -250,24 +342,23 @@ public static class HabitHistoryLayout
         var worded = texts.Legend <= room;
         var legend = new GraphBox(Side, y, worded ? texts.Legend : room, Caption);
         var rest = worded ? room - texts.Legend - FamilySpace.ColumnGap : 0;
-        var columns = width >= U(Wide);
-        var pitch = width >= U(FactRows.Room) ? CardForms.Row : U(NarrowRow);
-        var beside = rest - (columns ? ColumnsWidth - Side : 0) >= texts.First;
-        var rows = y + (beside ? Line : 2 * Line);
-        var shown = Math.Clamp((int)Math.Floor((height - rows - 2 + LayoutMath.Tolerance) / pitch), 0, Math.Max(0, habits));
+        var pitch = width >= U(OneLineRow) ? CardForms.Row : U(NarrowRow);
+        var rows = y + Line;
+        var (shown, tall) = Listed(height, rows, pitch, habits);
         if (shown > 0)
         {
-            var wide = width - (columns ? ColumnsWidth : 0);
             return new(HabitHistoryForm.Weeks)
             {
                 Weeks = weeks,
                 Legend = legend,
                 Worded = worded,
-                Order = beside ? new(wide - Side - texts.First, y, texts.First, Caption) : new(Side, y + Line, room, Caption),
-                Rows = new(0, rows, wide, shown * pitch),
+                Rows = new(0, rows, width, tall),
                 Shown = shown,
                 Pitch = pitch,
-                Columns = columns,
+
+                // With every habit: a card that has not all of them has the next one before it has their columns.
+                Columns = shown >= habits && width >= U(Wide),
+                Titles = y,
             };
         }
 
@@ -291,8 +382,10 @@ public static class HabitHistoryLayout
         var (named, more) = (habits, false);
         if (open < 1)
         {
+            // "2 more" is a Caption line: it stands in what the last whole line leaves, or in that one's place.
             var lines = Math.Max(1, (int)Math.Floor((room - months - weeks) / line));
-            (open, named, more) = (1, lines == 1 ? 1 : Math.Min(habits, lines - 1), lines > 1);
+            var spare = room - months - weeks - (lines * line) >= Caption;
+            (open, named, more) = (1, Math.Min(habits, spare || lines == 1 ? lines : lines - 1), spare || lines > 1);
         }
 
         var y = top;
@@ -312,7 +405,7 @@ public static class HabitHistoryLayout
             blocks.Add(new HabitBlock(at, own));
         }
 
-        return new(HabitHistoryForm.Habits) { Blocks = blocks, More = more ? new(Side, y + CardForms.Middle(line, Caption), width - (2 * Side), Caption) : default };
+        return new(HabitHistoryForm.Habits) { Blocks = blocks, More = more ? new(Side, Math.Min(y + CardForms.Middle(line, Caption), height - 2 - Caption), width - (2 * Side), Caption) : default };
     }
 
     /// <summary>[S-21940] The last days as bars: beside the figure in words in a low card, under it in a higher one.</summary>

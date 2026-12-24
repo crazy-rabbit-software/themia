@@ -46,6 +46,17 @@ internal sealed partial class HabitSquares : Canvas
     /// <summary>[S-21932] One square's colour: a hairline round nothing for none, told apart on any ground, else the accent at the shade's strength.</summary>
     public static double Shade(Border square, int shade) => Shade(square, shade > 0, shade > 0 ? HabitShades.Strengths[shade] : 1);
 
+    /// <summary>[S-21943] A habit's own square: a day missed is the track its done days stand on, quieter than any of them.</summary>
+    private static void Own(Border square, bool done, bool running)
+    {
+        Shade(square, done, done && !running ? HabitShades.Quiet : 1);
+        if (!done)
+        {
+            square.Background = Family.Brush(ColourRole.Track);
+            square.BorderThickness = default;
+        }
+    }
+
     private static double Shade(Border square, bool filled, double strength)
     {
         square.Background = Family.Brush(filled ? ColourRole.Accent : ColourRole.Clear);
@@ -101,7 +112,7 @@ internal sealed partial class HabitSquares : Canvas
                 var done = record.Done(habit, ago);
                 // The run may end in the period before while the current one is still open.
                 var run = record.Runs[habit] + (record.Done(habit, 0) ? 0 : 1);
-                Shade(square, done, !done || ago < run ? 1 : HabitShades.Quiet);
+                Own(square, done, running: ago < run);
                 label = (done ? Str.WidgetsB_Habits_DotDone : Str.WidgetsB_Habits_DotNotDone).Format(("period", when));
             }
 

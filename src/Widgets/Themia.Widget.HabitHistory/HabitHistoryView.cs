@@ -228,18 +228,22 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         WeekStartDay.Saturday => DayOfWeek.Saturday,
     };
 
-    /// <summary>[S-21940] The title bar's figure: the longest way of saying it that stands whole beside the whole title; none beside that says nothing.</summary>
+    /// <summary>[S-21940] The title bar's figure: the longest way of saying it that stands whole beside the whole title; none beside that says nothing. Rolled up they are the bar's overview ([S-21940]).</summary>
     private void Say()
     {
         FactValue? said = null;
+        IReadOnlyList<FactValue> rolled = [], held = [];
         if (_card.Facts is { } facts && _area.IsMeasured)
         {
             var room = _area.Width - (2 * FamilySpace.Inset) - _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong) - FamilySpace.ColumnGap;
             FactValue[] ways = [HabitHistoryWords.Compared(Strings.Current, facts.Record, facts.Cadence), HabitHistoryWords.Phrase(Strings.Current, facts.Record, facts.Cadence), FactValue.Plain(HabitHistoryWords.Percent(Strings.Current, facts.Record.Percent()))];
             var slack = HabitWriting.Slack(_ruler, HabitHistoryWords.Percent(Strings.Current, facts.Record.Percent()), HabitHistoryWords.Percent(Strings.Current, 100), FamilyType.Caption);
+            rolled = ways;
+            held = [HabitHistoryWords.Compared(Strings.Current, facts.Record, facts.Cadence, whole: true), HabitHistoryWords.Phrase(Strings.Current, facts.Record, facts.Cadence, whole: true), FactValue.Plain(HabitHistoryWords.Percent(Strings.Current, 100))];
             said = ways.FirstOrDefault(way => HabitWriting.Wide(_ruler, way, FamilyType.Caption) + slack <= room);
         }
 
+        _frame.Head.Overview([.. rolled.Select(HabitFigure.Runs)], held: [.. held.Select(HabitFigure.Runs)]);
         _figure.Visibility = said is null ? Visibility.Collapsed : Visibility.Visible;
         if (said is not null)
         {
@@ -274,7 +278,7 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
 
         Strings.Changed -= OnLanguage;
         _tick.Dispose();
-        _card.Clear();
+        _card.Detach();
         _frame.Detach();
         _state.Detach();
         _ticker = null;

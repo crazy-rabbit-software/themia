@@ -13,7 +13,7 @@ public enum HabitForm
     /// <summary>The figure's own lines, at the end of a low one the names of the open habits.</summary>
     Lines,
 
-    /// <summary>The figure over the habits with their checks beside each other, as many as stand whole, the open ones first.</summary>
+    /// <summary>The figure over the habits with their checks beside each other, on as many lines as the card has, the open ones first.</summary>
     Strip,
 
     /// <summary>The figure over the habits with their checks under each other, the open ones first.</summary>
@@ -42,42 +42,52 @@ public static class HabitForms
     /// <summary>[S-21950] A row of the narrow card, its name on up to two Caption lines; of the strip.</summary>
     public const double TileRow = 32, StripRow = 30;
 
-    /// <summary>[S-21950] What the narrow card's rows stand closer to the figure's line: a row's own room is over its name.</summary>
+    /// <summary>[S-21950] What the narrow card's rows stand closer to the figure's one line: a row's own room is over its name.</summary>
     private const double Closer = 2;
 
-    /// <summary>[S-20439] The room under the title bar that is worth one.</summary>
-    public static HeadItem Need => new(CardForms.Of(ListWidth), CardForms.Of(ListHeight) - HeadLayout.NaturalBand, Own: true);
+    /// <summary>[S-21950] The habits a low card names at most: with five the list is the better answer.</summary>
+    public const int Most = HabitListPlan.Natural;
 
-    /// <summary>The form of a card <paramref name="width"/> by <paramref name="height"/>.</summary>
-    public static HabitForm Of(double width, double height)
+    /// <summary>
+    /// [S-21950] The height from which the title bar stands over the list of <paramref name="count"/> habits, each <paramref name="row"/> high: where that shows as
+    /// many of them whole as the lower card does beside each other, whatever the width, so neither a higher nor a wider card names fewer.
+    /// </summary>
+    public static double ListFrom(int count, double row) => Math.Max(CardForms.Of(ListHeight), HeadLayout.NaturalBand + (Math.Min(count, Most) * row));
+
+    /// <summary>[S-20439] The room under the title bar that is worth one.</summary>
+    public static HeadItem Need(int count, double row) => new(CardForms.Of(ListWidth), ListFrom(count, row) - HeadLayout.NaturalBand, Own: true);
+
+    /// <summary>The form of a card <paramref name="width"/> by <paramref name="height"/> with <paramref name="count"/> habits, each <paramref name="row"/> high in the list.</summary>
+    public static HabitForm Of(double width, double height, int count, double row)
     {
         double U(double length) => CardForms.Of(length);
-        return width >= U(ListWidth) && height >= U(ListHeight) ? HabitForm.List
+        return width >= U(ListWidth) && height + LayoutMath.Tolerance >= ListFrom(count, row) ? HabitForm.List
             : width < U(100) || height < U(RowsHeight) ? HabitForm.Lines
             : width < U(ListWidth) ? HabitForm.Tile
             : HabitForm.Strip;
     }
 
     /// <summary>
-    /// [S-21950] The parts of a small card. <paramref name="names"/>: how wide the habits' names are on Body, the open ones first, <paramref name="open"/> of them;
+    /// [S-21950] The parts of a small card; <paramref name="tall"/>: a habit's height in the list. <paramref name="names"/>: how wide the habits' names are on Body, the open ones first, <paramref name="open"/> of them;
     /// <paramref name="left"/>: "Left: " with all the open ones' on Caption; <paramref name="writable"/>: a habit can be added; <paramref name="bare"/>: a transparent card, which cuts what stands past the inset at its sides.
     /// </summary>
-    public static HabitCardPlan Plan(double width, double height, IReadOnlyList<double> names, int open, double left, HabitTexts texts, bool writable, bool bare = false)
+    public static HabitCardPlan Plan(double width, double height, IReadOnlyList<double> names, int open, double left, HabitTexts texts, bool writable, double tall, bool bare = false)
     {
         ArgumentNullException.ThrowIfNull(names);
         double U(double length) => CardForms.Of(length);
         const double Side = FamilySpace.Inset;
-        var form = Of(width, height);
+        var form = Of(width, height, names.Count, tall);
         var head = HabitLines.Of(width, height, texts, bare);
         var over = HabitLines.Over(width, texts);
         switch (form)
         {
             case HabitForm.Tile:
             {
-                var (top, row, foot) = (over - Closer, U(TileRow), CardForms.Row);
+                // Under the span's own line a name on two lines keeps the gap the habits have.
+                var (top, row, foot) = (over > U(HabitLines.OneLine) ? over + Closer : over - Closer, U(TileRow), CardForms.Row);
 
-                // As in the list: wherever its height is free under the habits, or under five of a longer list; never in a habit's place.
-                var add = writable && top + (Math.Min(names.Count, HabitListPlan.Natural) * row) + foot <= height + LayoutMath.Tolerance;
+                // As in the list: wherever its height is free under the habits, or in a longer list under as many as the card had without it; never in a habit's place.
+                var add = writable && top + (Math.Min(names.Count, HabitListPlan.Natural + 1) * row) + foot <= height + LayoutMath.Tolerance;
                 var shown = Math.Clamp((int)Math.Floor((height - top - (add ? foot : 0) + LayoutMath.Tolerance) / row), 0, names.Count);
                 return new(form, head, default, [.. Enumerable.Range(0, shown).Select(i => new GraphBox(0, top + (i * row), width, row))], add ? new(0, height - foot, width, foot) : default);
             }
@@ -85,7 +95,7 @@ public static class HabitForms
             case HabitForm.Strip:
             {
                 var row = U(StripRow);
-                return new(form, head, default, over + row > height + LayoutMath.Tolerance ? [] : Beside(width, names, over, row));
+                return new(form, head, default, Beside(width, names, over, row, (int)Math.Floor((height - over + LayoutMath.Tolerance) / row)));
             }
 
             default:
@@ -93,30 +103,45 @@ public static class HabitForms
                 // The names stand here only where the higher card has room for all of them too, and never a part of them.
                 var line = Math.Ceiling(FamilyType.Caption.LineHeight);
                 var said = open > 0 && height >= U(30) && head.Says == HabitSays.Phrase && left <= width - (2 * Side) - texts.Phrase - FamilySpace.ColumnGap
-                    && Beside(width, names, 0, 1).Count >= open;
+                    && Beside(width, names, 0, 1, lines: 1).Count >= open;
                 return new(form, head, said ? new(width - Side - left, CardForms.Middle(height, line), left, line) : default, []);
             }
         }
     }
 
-    /// <summary>The habits beside each other, each as wide as its name needs: the first always, the next while it stands whole.</summary>
-    private static IReadOnlyList<GraphBox> Beside(double width, IReadOnlyList<double> names, double y, double row)
+    /// <summary>
+    /// The habits beside each other on <paramref name="lines"/> lines, each as wide as its name needs: the first of a line always, the next while it stands whole. On more
+    /// than one line they stand under each other in columns, where those hold as many.
+    /// </summary>
+    private static IReadOnlyList<GraphBox> Beside(double width, IReadOnlyList<double> names, double y, double row, int lines)
     {
         var boxes = new List<GraphBox>();
-        var x = 0.0;
-        foreach (var name in names)
+        var (x, line) = (0.0, 0);
+        foreach (var name in names.Take(lines > 0 ? Most : 0))
         {
             var wide = HabitColumns.NameAt + name + FamilySpace.Inset;
             if (x > 0 && x + wide > width + LayoutMath.Tolerance)
             {
+                (x, line) = (0, line + 1);
+            }
+
+            if (line >= lines)
+            {
                 break;
             }
 
-            boxes.Add(new(x, y, Math.Min(wide, width - x), row));
+            boxes.Add(new(x, y + (line * row), Math.Min(wide, width - x), row));
             x += wide;
         }
 
-        return boxes;
+        if (line == 0 || boxes.Count == 0)
+        {
+            return boxes;
+        }
+
+        var cell = boxes.Max(b => b.Width);
+        var columns = (int)Math.Floor((width + LayoutMath.Tolerance) / cell);
+        return columns * lines < boxes.Count ? boxes : [.. boxes.Select((b, i) => new GraphBox(i % columns * cell, y + (i / columns * row), cell, row))];
     }
 }
 
@@ -134,13 +159,13 @@ public readonly record struct HabitColumns(int Dots, double Run, double Best, do
     /// <summary>[S-21951] The columns' widths, and between two of them.</summary>
     public const double RunWidth = 46, BestWidth = 28, MonthWidth = 60, YearWidth = 48, Gap = FamilySpace.S2;
 
-    /// <summary>[S-21951] The least row with the run: a name of twenty letters, whole in a narrower row, stays whole beside it.</summary>
+    /// <summary>[S-21951] The least row with the run.</summary>
     public const double RunFrom = 240;
 
     /// <summary>The dots' end before the next column.</summary>
     public const double DotsGap = 4;
 
-    /// <summary>[S-21951] The least a name keeps beside a long run, about fourteen letters: with less there are fewer dots.</summary>
+    /// <summary>[S-21951] The least a name keeps beside the columns, about fourteen letters, however short the list's names are.</summary>
     public const double NameRoom = 96;
 
     /// <summary>[S-21951] The run the columns keep room for, whatever the runs are today.</summary>
@@ -174,19 +199,21 @@ public readonly record struct HabitColumns(int Dots, double Run, double Best, do
     }
 
     /// <summary>
-    /// [S-21951] The columns of a row <paramref name="width"/> wide. By the width and the language: the run from 240, seven dots from 300, ten from 380, fourteen from 440, 21
-    /// from 570 and 30 from 760, fewer where the run's word is so long that a name would have less than <see cref="NameRoom"/>; the best run from 380, the last thirty periods from 570
-    /// and the year from 760, where the period has one.
-    /// <paramref name="run"/>: a run of <see cref="LongRun"/>, or the widest there is where that is wider.
+    /// [S-21951] The columns of a row <paramref name="width"/> wide. By the width, the language and the names: the run from 240, seven dots from 300, ten from 380, fourteen from 440, 21
+    /// from 570 and 30 from 760; the best run from 380, the last thirty periods from 570 and the year from 760, where the period has one. Each only where the list's longest
+    /// name stands whole beside it: a wider row never cuts a name a narrower one had whole.
+    /// <paramref name="run"/>: a run of <see cref="LongRun"/>, or the widest there is where that is wider. <paramref name="name"/>: the longest name.
     /// </summary>
-    public static HabitColumns Of(double width, bool streaks, bool history, double run, bool year)
+    public static HabitColumns Of(double width, bool streaks, bool history, double run, bool year, double name)
     {
         double U(double length) => CardForms.Of(length);
+        double Room(HabitColumns beside) => width - NameAt - FamilySpace.ColumnGap - beside.Width - FamilySpace.Inset - Math.Max(U(NameRoom), Math.Ceiling(name)) + LayoutMath.Tolerance;
+        int Dots(HabitColumns beside, int most) => Math.Min(most, (int)Math.Floor((Room(beside) - DotsGap) / Pitch));
+
         var columns = new HabitColumns(0, streaks && width >= U(RunFrom) ? Math.Max(U(RunWidth), Math.Ceiling(run)) : 0, 0, 0, 0);
-        int Dots(HabitColumns beside, int most)
+        if (Room(columns) < 0)
         {
-            var room = width - NameAt - FamilySpace.ColumnGap - beside.Width - DotsGap - FamilySpace.Inset - U(NameRoom);
-            return Math.Min(most, (int)Math.Floor((room + LayoutMath.Tolerance) / Pitch));
+            return default;
         }
 
         // One after the other: a column comes once the dots of the narrower rows stand beside it, and more dots only after it, so neither ever costs the other.
@@ -219,6 +246,12 @@ public readonly record struct HabitColumns(int Dots, double Run, double Best, do
             return Tiers.Where(t => width >= U(t.From) && t.From < next).Select(t => t.Dots).FirstOrDefault();
         }
     }
+
+    /// <summary>[S-21952] Some of them say nothing without a title over them: all but the run, whose word stands beside its figure.</summary>
+    public bool WantTitles => Dots > 0 || Best > 0 || Month > 0 || Year > 0;
+
+    /// <summary>[S-21952] What stands in a card with no line for the titles: the run in its word and the dots, no figure that needs a title to be read.</summary>
+    public HabitColumns Untitled() => this with { Best = 0, Month = 0, Year = 0 };
 }
 
 /// <summary>[S-21952] The list in the room under the title bar: whether its columns have titles, whether Add a habit stands, whether every habit does.</summary>
@@ -235,17 +268,18 @@ public readonly record struct HabitListPlan(double Titles, bool Add, bool All)
 
     /// <summary>
     /// [S-21952] <paramref name="room"/>: the height under the bar; <paramref name="row"/>: a habit's. A title or the add row never takes a
-    /// habit's place, nor a title the add row's: a narrower card, which has no titles, has it too. In a list longer than its card they stand while five habits do.
+    /// habit's place, nor a title the add row's: a narrower card, which has no titles, has it too. In a list longer than its card the add row stands once five habits and
+    /// half of the next do, which the card a step lower shows no more of, and the titles never: they stand where every habit does under them.
     /// </summary>
     public static HabitListPlan Of(double room, double card, int count, double row, bool titled, bool writable)
     {
         var add = CardForms.Row;
         var titles = CardForms.Of(TitlesHeight);
-        var least = Math.Clamp(count, 1, Natural) * row;
+        var all = Math.Max(1, count) * row;
         double Left(bool withTitles, bool withAdd) => room - (withTitles ? titles : 0) - (withAdd ? add : 0) + LayoutMath.Tolerance;
 
-        var heads = titled && count > 0 && card + LayoutMath.Tolerance >= CardForms.Of(170) && Left(true, writable) >= least;
-        var adds = writable && Left(heads, true) >= least;
+        var heads = titled && count > 0 && card + LayoutMath.Tolerance >= CardForms.Of(170) && Left(true, writable) >= all;
+        var adds = writable && Left(heads, true) >= Math.Min(all, (Natural + 0.5) * row);
         return new(heads ? titles : 0, adds, count * row <= Left(heads, adds));
     }
 
