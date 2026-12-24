@@ -80,4 +80,10 @@ public sealed class DesktopIconKindTests
         entries[1].Action!();
         Assert.Equal(1, shown);
     }
+
+    [Theory]
+    [InlineData("Themia.Widget.Drive", "DriveView.cs")]
+    [InlineData("Themia.Widget.Bluetooth", "BluetoothDeviceView.cs")]
+    public void S21767_the_card_of_one_drive_or_device_has_the_line_too(string module, string view)
+        => Assert.Contains("DeskThingLines.Action(", File.ReadAllText(Themia.Tests.RepoFiles.At("src", "Widgets", module, view)), StringComparison.Ordinal);
 }

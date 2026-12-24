@@ -10,6 +10,7 @@ using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Cards;
@@ -37,6 +38,9 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
     private IWidgetSurface? _surface;
     private BluetoothDeviceConfig _config = new();
     private DeviceFacts _facts = DeviceFacts.From(BluetoothSnapshot.Of(BluetoothStatus.Loading), new BluetoothDeviceConfig(), Strings.Current);
+
+    /// <summary>The device it shows now; null while there is none.</summary>
+    private BluetoothDeviceEntry? _device;
     private WidgetArea _area;
     private double _bar;
     private bool _bare;
@@ -76,7 +80,12 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
     public bool OwnsTopEdge => true;
 
     /// <summary>[S-20164] [S-1259] The title bar's own commands, then Refresh: read the radios again now.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh)];
+    public IReadOnlyList<WidgetAction> ContextActions =>
+    [
+        .. _frame.Actions,
+        .. _device is { Id.Length: > 0 } device ? [DeskThingLines.Action(_host, DeskThings.Of(device))] : Array.Empty<WidgetAction>(),
+        new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh),
+    ];
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
@@ -175,6 +184,7 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
         _facts = DeviceFacts.From(snapshot, _config, locale);
         var device = snapshot.Status == BluetoothStatus.Ok ? BluetoothItems.Pick(BluetoothRules.Arrange(snapshot.Devices, connectedOnly: false, locale), _config.Device) : null;
         ToolTipService.SetToolTip(this, _facts.Tooltip);
+        _device = device;
         Card.Key = device is { Id.Length: > 0 } read ? LinkKeys.DeviceOfEndpoint(read.Id) : null;
         _frame.Retitle();
         _frame.Head.Overview(_facts.Glyph, _facts.Percent, static percent => Formatting.Percent(Strings.Current, percent / 100.0));

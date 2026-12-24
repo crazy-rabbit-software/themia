@@ -15301,7 +15301,7 @@ module's `FenceTests`.
   picture): **Away** for a drive or a device that is not there, **Offline** for a share out of reach; the tip keeps the whole reason.
   Tests `DeskThingsTests.S21765_`.
 - **[S-21767]** **"Show as desktop icon"** (`DeskThingLines`) in the item menu of the lists of drives, Bluetooth devices and device
-  batteries: the thing's icon at the next free cell of the icon grid of the view that list is on, placed by the one placement
+  batteries, and in the menu of the card of one drive or one Bluetooth device: the thing's icon at the next free cell of the icon grid of the view that list is on, placed by the one placement
   path and undone as one step (`IDesktopItems.ShowThing`). Tests `DesktopIconKindTests.S21767_`.
 - **[S-21770]** **A thing's cell** (`DeskThingCell`, `IconFacts`) is a file icon's whose name takes one line and whose second line is
   the fact; box, picture, highlight and the name's first line are the file icon's own ([S-13970]), and nothing moves when the
