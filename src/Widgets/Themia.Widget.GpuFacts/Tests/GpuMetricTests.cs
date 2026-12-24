@@ -55,9 +55,9 @@ public sealed class GpuMetricTests
         => Assert.Equal(System.IO.Path.Combine(System.Environment.SystemDirectory, "Taskmgr.exe"), GpuKinds.All.Select(kind => kind.Opens!.Target(kind.Create())!.Value).Distinct().Single());
 
     [Fact]
-    public void S14620_no_adapter_is_a_dash_and_why()
+    public void S22243_no_adapter_is_a_dash_and_why()
     {
-        var card = MetricRules.Plain(GpuKinds.Of("temperature"), GpuDetailRules.Absent(Locale.En, "No graphics adapter"));
+        var card = GpuCards.Unread(Locale.En, "temperature", "No graphics adapter");
         Assert.Equal(("--", "No graphics adapter"), (card.Figures[0].Text, card.Off!.Single().Ways[0]));
     }
 }
