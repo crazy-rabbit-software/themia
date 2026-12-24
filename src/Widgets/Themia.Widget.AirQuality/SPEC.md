@@ -52,7 +52,7 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   sentence has said the whole moment ("until tonight") or no more fits. Air that stays as it is says how high its index goes ("Up to 30"),
   and nothing where it goes no higher than the reading.
   With no hours the line is the worst pollen, else the UV, and nothing over rows that say it. A sentence too narrow for its end
-  ("Air is fair", "Hazardous air": the subject stays) leaves it to the line: with fine air what comes and when, down to "Moderate on Fri" or "Fair, 11 AM", with bad
+  ("Air is fair", "Hazardous air": the subject stays) leaves it to the line: with fine air what comes and when, down to "Moderate on Fri" or "Fair, 11 AM", else "Until Fri" (not over an old reading), with bad
   air how long ("Until tonight"). In a card too narrow for one line its end
   stands on two ("Until / Fri", "Through / Sat"), both or neither;
   a taller one adds what comes ("Then / moderate"), then every fact of [S-21234], its name over its value, the days last, each from

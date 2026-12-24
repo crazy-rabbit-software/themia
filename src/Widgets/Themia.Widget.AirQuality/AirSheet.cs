@@ -76,7 +76,9 @@ public static class AirSheet
             BarAnswer = [AirText.Answer(air, named: false)],
             NarrowAnswer = [AirText.Bare(air, named: true), AirText.Least(air)],
             Line = coming,
-            NarrowLine = Texts(AirText.Narrow(air, reading)),
+
+            // The end alone where not even the shortest of what comes fits; an old reading's row would take it to have room for since when.
+            NarrowLine = Texts([.. AirText.Narrow(air, reading), .. stale is null ? ends.TakeLast(1) : []]),
 
             // [S-21238] Where the hours say nothing the line is the first of the facts: with a row that says it, it is not said twice.
             LineOver = air.End is null && AirText.Stays(air) is null ? shown => shown.Any(row => row.Name != indexName) ? [] : coming : null,
