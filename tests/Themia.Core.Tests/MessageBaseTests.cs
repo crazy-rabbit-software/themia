@@ -73,7 +73,7 @@ public sealed class MessageBaseTests
             yield return "that something is the matter";
         }
 
-        if (lay.Sentence.Width > 0)
+        if (lay.Sentence.Width > 0 && lay.Wording >= 0)
         {
             for (var n = lay.Wording; n < m.Wordings.Count; n++)
             {
@@ -137,6 +137,43 @@ public sealed class MessageBaseTests
                     }
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// A box that shows the button never loses it in a larger one. "Start a list" stood in 110x100 and in no 160x100 nor 200x50. Only where the
+    /// title bar comes between the two, which is the box's alone ([S-22528]), may what is left be too low for it: under 120 high, never above.
+    /// </summary>
+    [Fact]
+    public void S22526_a_box_that_shows_the_button_never_loses_it_in_a_larger_one()
+    {
+        var list = Said(["Pick or start a list kept on this PC", "No list"], action: true) with { Labels = [new(92, 76)], Pictured = false };
+        MessageMeasure[] kinds = [list, list with { ActionGlyph = false }, .. Every.Values.Where(m => m.Labels is { Count: > 0 })];
+        foreach (var item in new[] { HeadItem.Row(60, FamilyShape.Row1, lead: true), new HeadItem(60, 40, Own: true) })
+        {
+            var lost = new List<string>();
+            foreach (var m in kinds)
+            {
+                bool Bar(double w, double h) => HeadForms.Fit(w, h, HeadLayout.NaturalBand, 90, item) == HeadForm.Bar;
+                bool Acts(double w, double h) => MessageLayout.Lay(w, Bar(w, h) ? h - HeadLayout.NaturalBand : h, m).Action.Width > 0;
+                for (var w = 20.0; w <= 400; w += 5)
+                {
+                    for (var h = 20.0; h <= 300; h += 5)
+                    {
+                        if (Acts(w, h) && new[] { (W: w + 5, H: h), (W: w, H: h + 5) }.Any(n => !Acts(n.W, n.H) && (Bar(n.W, n.H) == Bar(w, h) || n.H >= 120)))
+                        {
+                            lost.Add($"{m.Wordings[^1].Caption.Width}/{m.Labels![^1].Small}/{m.ActionGlyph} {w}x{h}");
+                        }
+                    }
+                }
+            }
+
+            Assert.True(lost.Count == 0, $"{lost.Count}: {string.Join(", ", lost.Take(40))}");
+        }
+
+        foreach (var (w, h) in new[] { (110, 100), (160, 100), (200, 50) })
+        {
+            Assert.True(MessageLayout.Lay(w, h == 50 ? h : h - HeadLayout.NaturalBand, list).Action.Width > 0, $"{w}x{h}");
         }
     }
 
@@ -204,7 +241,7 @@ public sealed class MessageBaseTests
 
                     // One of the family's sizes; under them only the shortest words, or the mark.
                     Assert.True(lay.Scale is > 0 and <= 1, at);
-                    Assert.True(lay.Scale >= 0.999 || lay is { Form: MessageForm.Icon or MessageForm.Text, Says: <= 1 }, at);
+                    Assert.True(lay.Scale >= 0.999 || lay is { Form: MessageForm.Icon or MessageForm.Dash or MessageForm.Text, Says: <= 1 }, at);
                     Assert.True(lay.GlyphSize is 0 or 16 or 32 || lay.Form == MessageForm.Icon, at);
                     Assert.True(lay.Form != MessageForm.Icon || lay.GlyphSize is >= ScaleFloor.Glyph and <= 16, at);
                     Assert.True(lay.Form == MessageForm.Icon || lay.Scale >= 0.999 || Math.Abs((lay.Caption ? 12 : 14) * lay.Scale - ScaleFloor.Text) < 0.001, at);
@@ -265,7 +302,7 @@ public sealed class MessageBaseTests
         {
             var m = new MessageMeasure([new(new(word * 14 / 12), new(word))]);
             var inset = 2 * FamilySpace.CentredInsetAt(40);
-            Assert.Equal(word * 9 / 12 <= 40 - inset, MessageLayout.Lay(40, 20, m).Form != MessageForm.Icon);
+            Assert.Equal(word * 9 / 12 <= 40 - inset, MessageLayout.Lay(40, 20, m).Form == MessageForm.Text);
         }
     }
 
@@ -281,7 +318,7 @@ public sealed class MessageBaseTests
                 {
                     var least = m.Wordings.Min(w => w.Caption.Width) * ScaleFloor.Text / FamilyType.CaptionSize;
                     var fits = least <= width - (2 * FamilySpace.CentredInsetAt(width));
-                    Assert.True(!fits || MessageLayout.Lay(width, height, m).Form != MessageForm.Icon, $"{state} {width}x{height}");
+                    Assert.True(!fits || MessageLayout.Lay(width, height, m).Form is not (MessageForm.Icon or MessageForm.Dash), $"{state} {width}x{height}");
                 }
             }
         }
@@ -402,7 +439,8 @@ public sealed class MessageBaseTests
     [Fact]
     public void S22529_a_trouble_has_its_picture_and_never_the_kinds()
     {
-        Assert.Equal(MessageRules.Mark(StatusKind.Problem), MessageRules.Picture(new ItemListState(StatusKind.Problem, "Why.")));
+        Assert.NotNull(MessageRules.Mark(new ItemListState(StatusKind.Problem, "Why.")));
+        Assert.Equal(MessageRules.Mark(new ItemListState(StatusKind.Problem, "Why.")), MessageRules.Picture(new ItemListState(StatusKind.Problem, "Why.")));
         foreach (var tone in Enum.GetValues<StatusKind>())
         {
             Assert.Equal("own", MessageRules.Picture(new ItemListState(tone, "Why.") { Picture = "own" }));
@@ -416,25 +454,25 @@ public sealed class MessageBaseTests
         => Assert.Null(MessageRules.Picture(new ItemListState(tone, "Why.")));
 
     [Fact]
-    public void S22529_without_a_picture_only_the_least_form_has_a_glyph()
+    public void S22521_a_mark_stands_on_a_trouble_alone_at_every_size()
     {
+        // Two reviews found a grey (i) on "No habits yet." and on "No output device".
         foreach (var (state, m) in Every)
         {
-            var (glyphs, marks) = (0, 0);
+            var glyphs = 0;
             for (var width = 20.0; width <= 800; width += 10)
             {
                 for (var height = 20.0; height <= 400; height += 10)
                 {
                     var lay = MessageLayout.Lay(width, height, m);
-                    var plain = lay.Form != MessageForm.Icon;
-                    glyphs += plain && lay.Glyph.Width > 0 ? 1 : 0;
-                    marks += plain ? 0 : 1;
-                    Assert.True(plain || lay.Glyph.Width > 0, $"{state} {width}x{height}");
+                    glyphs += lay.Glyph.Width > 0 ? 1 : 0;
+                    Assert.True(lay.Form != (m.Pictured ? MessageForm.Dash : MessageForm.Icon), $"{state} {width}x{height}");
+                    Assert.True(lay.Form != MessageForm.Dash || lay is { Wording: -1, Sentence.Width: > 0, Action.Width: 0 }, $"{state} {width}x{height}");
                 }
             }
 
             Assert.True(glyphs > 0 == m.Pictured, $"{state}: {glyphs}");
-            Assert.True(marks > 0, state);
+            Assert.Equal(m.Pictured ? MessageForm.Icon : MessageForm.Dash, MessageLayout.Lay(20, 20, m).Form);
         }
     }
 
@@ -735,6 +773,13 @@ public sealed class MessageBaseTests
         => Assert.Equal((1, 1.0), MessageLayout.Lay(240, 120, Failed) is var lay ? (lay.SentenceLines, lay.Scale) : default);
 
     [Fact]
-    public void S22521_alone_the_mark_says_what_is_missing()
-        => Assert.Equal(3, Enum.GetValues<StatusKind>().Select(MessageRules.Mark).Distinct().Count());
+    public void S22521_only_a_trouble_has_a_mark()
+    {
+        Assert.Null(MessageRules.Mark(new ItemListState(StatusKind.Empty, "No habits yet")));
+        Assert.Null(MessageRules.Mark(new ItemListState(StatusKind.Setup, "No list")));
+
+        // Without a network it is a failure like any other where no word stands; a wait for the location keeps its own.
+        Assert.Equal(MessageRules.Mark(new ItemListState(StatusKind.Problem, "Why.")), MessageRules.Mark(new ItemListState(StatusKind.Problem, "No network") { Picture = "own" }));
+        Assert.Equal("own", MessageRules.Mark(new ItemListState(StatusKind.Empty, "Locating") { Picture = "own" }));
+    }
 }

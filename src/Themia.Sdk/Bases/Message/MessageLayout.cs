@@ -16,8 +16,11 @@ public enum MessageForm
     /// <summary>The words alone.</summary>
     Text,
 
-    /// <summary>The mark alone (<see cref="MessageRules.Mark"/>): a card in which no wording is legible.</summary>
+    /// <summary>A trouble's mark alone (<see cref="MessageRules.Mark"/>): a card in which no wording is legible.</summary>
     Icon,
+
+    /// <summary>[S-22521] <see cref="MessageLayout.Unsaid"/> alone: the same for a message that is no trouble, which has no mark.</summary>
+    Dash,
 }
 
 /// <summary>
@@ -41,8 +44,11 @@ public sealed record MessageMeasure(IReadOnlyList<MessageWords> Wordings, double
     /// <summary>[S-22530] The widget's name in Caption, over the sentence; null: the sentence or a title bar says it.</summary>
     public MessageText? Name { get; init; }
 
-    /// <summary>[S-22529] It has a picture beside its words; the mark alone stands without one too.</summary>
+    /// <summary>[S-22529] It has a picture beside its words, or alone; without one <see cref="Dash"/> stands where no word does.</summary>
     public bool Pictured { get; init; } = true;
+
+    /// <summary>The width of <see cref="MessageLayout.Unsaid"/> in Caption.</summary>
+    public double Dash { get; init; } = FamilyType.CaptionSize;
 
     /// <summary>The width of the button that says <paramref name="label"/> (under 0: the glyph button).</summary>
     public double Action(int label, bool small)
@@ -101,10 +107,13 @@ public sealed record MessageLay(MessageForm Form, double GlyphSize, DipRect Glyp
 /// wording, the action, the widget's name, the longer wordings up to the whole sentence, all of it on the Body step, the picture, the detail line. Every
 /// level holds all of the one before, so a larger card never says less nor sets its words smaller; for its button alone it says the sentence shorter. A level has a few arrangements in one order (the
 /// stack, a tighter stack, a line), all at the family's own sizes, chosen by the box and never by the kind; the richest level with one that fits is drawn (<see cref="FormFit"/>), centred, with bare room round it
-/// in a large card. Only under the least of them are the shortest words set at 9, and under that the mark stands.
+/// in a large card. Only under the least of them are the shortest words set at 9, and under that a trouble's mark, or the dash.
 /// </summary>
 public static class MessageLayout
 {
+    /// <summary>[S-22521] What stands for a message that is no trouble where not even its shortest words do, as for a value nobody knows.</summary>
+    public const string Unsaid = "--";
+
     /// <summary>The picture over a sentence, and the one beside it (and the mark alone).</summary>
     public const double Glyph = FamilyShape.IconLarge, SmallGlyph = FamilyShape.Icon;
 
@@ -161,14 +170,14 @@ public static class MessageLayout
             }
         }
 
-        // [S-22521] Too small for the family's sizes: the shortest wording at 9, else the mark.
+        // [S-22521] Too small for the family's sizes: the shortest wording at 9, else a trouble's mark, or the dash.
         // Judged without a tolerance: at 40 wide "Nothing" was drawn at 8.5.
-        var least = Leasts(m).Where(p => p.Form == MessageForm.Icon || p.Step.FontSize * FormFit.ScaleOf(Need(p, m), width, height) >= ScaleFloor.Text - Noise).ToList();
+        var least = Leasts(m).Where(p => p.Form is MessageForm.Icon or MessageForm.Dash || p.Step.FontSize * FormFit.ScaleOf(Need(p, m), width, height) >= ScaleFloor.Text - Noise).ToList();
         var chosen = FormFit.Fit([.. least.Select(p => Need(p, m))], width, height);
 
         // One least size for words, never one between it and Caption.
         var scale = chosen.Scale >= 1 ? 1 : least[chosen.Index].Form == MessageForm.Icon ? chosen.Scale : ScaleFloor.Text / least[chosen.Index].Step.FontSize;
-        return Place(least[chosen.Index], m, width, height, scale) with { Says = least[chosen.Index].Form == MessageForm.Icon ? 0 : 1 };
+        return Place(least[chosen.Index], m, width, height, scale) with { Says = least[chosen.Index].Form == MessageForm.Text ? 1 : 0 };
     }
 
     /// <summary>
@@ -310,7 +319,7 @@ public static class MessageLayout
             }
         }
 
-        yield return new Parts(new Level(-1), MessageForm.Icon, 0, SmallGlyph);
+        yield return m.Pictured ? new Parts(new Level(-1), MessageForm.Icon, 0, SmallGlyph) : new Parts(new Level(-1), MessageForm.Dash, 1);
     }
 
     /// <summary>The room an arrangement needs at its own size.</summary>
@@ -319,6 +328,11 @@ public static class MessageLayout
         if (p.Form == MessageForm.Icon)
         {
             return new FormNeed(0, p.Glyph, p.Glyph, 0, p.Glyph) { Centred = true };
+        }
+
+        if (p.Form == MessageForm.Dash)
+        {
+            return new FormNeed(0, m.Dash, p.Step.LineHeight, p.Step.FontSize, 0) { Centred = true };
         }
 
         var (actionWidth, actionHeight) = Action(p, m);
@@ -365,6 +379,11 @@ public static class MessageLayout
         if (p.Form == MessageForm.Icon)
         {
             return lay with { Glyph = At(0, 0, p.Glyph, p.Glyph) };
+        }
+
+        if (p.Form == MessageForm.Dash)
+        {
+            return lay with { Sentence = At(0, 0, m.Dash, p.Step.LineHeight) };
         }
 
         var (actionWidth, actionHeight) = Action(p, m);
