@@ -1,6 +1,10 @@
 using Themia.App.Services.Web;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Bases.Message;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Widget.VideoStream.Tests;
@@ -76,6 +80,43 @@ public sealed class StreamWordsTests
     [Fact]
     public void S21346_any_other_reason_stands_as_the_connection_said_it()
         => Assert.Equal("The camera answered 401 Unauthorized.", StreamWords.Refusal(Locale.En, "The camera answered 401 Unauthorized."));
+
+    [Fact]
+    public void S21348_a_stream_without_a_picture_says_why_the_longest_first()
+    {
+        Assert.Equal(["Stream unavailable. Reconnecting…", "Stream unavailable", "No stream"], StreamWords.Why(Locale.En, StreamState.Dropped, picture: false));
+        Assert.Equal(["Stream refused the connection", "Refused"], StreamWords.Why(Locale.En, StreamState.Refused, picture: false, detail: "cam:8080 is not allowed"));
+        Assert.Equal(["The camera answered 401 Unauthorized.", "Could not load", "Failed"], StreamWords.Why(Locale.En, StreamState.Refused, picture: false, detail: "The camera answered 401 Unauthorized."));
+        Assert.Equal(["Only http and https streams", "Not set up"], StreamWords.Why(Locale.En, StreamState.Refused, picture: false, problem: "Only http and https streams"));
+    }
+
+    [Fact]
+    public void S21348_a_picture_a_pause_and_a_first_connection_are_no_failure()
+    {
+        Assert.All(Enum.GetValues<StreamState>(), s => Assert.Empty(StreamWords.Why(Locale.En, s, picture: true)));
+        Assert.All([StreamState.Live, StreamState.Paused, StreamState.Connecting], s => Assert.Empty(StreamWords.Why(Locale.En, s, picture: false)));
+    }
+
+    /// <summary>Under the bar or in the whole card, every box says a reason in words, from 60 wide and 20 high on.</summary>
+    [Theory]
+    [InlineData(StreamState.Dropped)]
+    [InlineData(StreamState.Refused)]
+    public void S21348_every_card_says_why_and_a_larger_one_never_less(StreamState state)
+    {
+        MessageText Text(string text, double size) => new(Math.Ceiling(text.Length * size * 0.5), [.. text.Split(' ').Select(w => Math.Ceiling(w.Length * size * 0.5))], size * 0.3);
+        var said = StreamWords.Why(Locale.En, state, picture: false);
+        var measure = new MessageMeasure([.. said.Select(w => new MessageWords(Text(w, FamilyType.BodySize), Text(w, FamilyType.CaptionSize)))], 0, [new MessageLabel(59, 47)], ActionGlyph: true);
+        var item = new HeadItem(StreamArrangement.BarWide, StreamArrangement.BarFrom - HeadLayout.NaturalBand, Own: true);
+        BoxWalk.Contain($"{state}", (width, height) =>
+        {
+            var bar = HeadForms.Fit(width, height, HeadLayout.NaturalBand, 90, item) == HeadForm.Bar;
+            var lay = MessageLayout.Lay(width, bar ? height - HeadLayout.NaturalBand : height, measure);
+            Assert.True(lay.Sentence.Width > 0 || width < 60, $"{state} {width}x{height} says no reason");
+
+            // A bar takes its band from the message: the reason in some wording stands on both sides of that step.
+            return lay.Sentence.Width > 0 ? ["why"] : [];
+        });
+    }
 
     [Fact]
     public void S1313_an_age_is_said_each_second_for_a_minute_then_four_times_a_minute()

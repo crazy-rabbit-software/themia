@@ -17,6 +17,7 @@ using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
@@ -56,6 +57,9 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
 
     /// <summary>The title bar over the picture.</summary>
     private readonly HeadFrame _frame = new(ownsTopEdge: true);
+
+    /// <summary>[S-21348] Why there is no picture, in its place.</summary>
+    private readonly MessageView _message = new();
     private readonly StreamPanel _panel = new();
 
     /// <summary>[S-468] The picture as it is turned: the decoded frames, or Windows' player for a video.</summary>
@@ -124,6 +128,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
 
         // [S-21345] From 100 high the bar stands over the picture; a lower card has its own row.
         _frame.Add(_panel);
+        _frame.Message(_message);
         _frame.Least(static () => new HeadItem(StreamArrangement.BarWide, StreamArrangement.BarFrom - HeadLayout.NaturalBand, Own: true));
         _frame.BodySized = _ => Render();
         _frame.Titled(static () => VideoStreamStr.WidgetsA_Catalog_VideoStream_Label.Text());
@@ -660,15 +665,15 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
             words,
             age is { } old ? StreamWords.Age(Strings.Current, open ? TimeSpan.Zero : old) : null,
             Aspect,
-            _config.EffectiveFit,
-            Sentence(state, resolved));
+            _config.EffectiveFit);
 
         var bar = _frame.Head.Visibility == Visibility.Visible;
         _panel.Controls(Button, Over(state));
         _panel.Show(told, bar ? StreamRoom.UnderBar : _config.Head.Place == HeadPlace.Hidden ? StreamRoom.Bare : StreamRoom.Card);
+        var failed = SayWhy(state, resolved, age is not null);
         if (bar)
         {
-            RenderBar(told);
+            RenderBar(told, failed);
         }
 
         // A picture under the bar parts itself from it; on an empty card the hairline does.
@@ -678,11 +683,36 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _age.Set(_ticker, age is { } shown && !open && !_still && _shown is { IsShown: true } ? StreamWords.Tick(shown) : TimeSpan.Zero, Render);
     }
 
-    /// <summary>[S-21346] The mark, the longest words that leave the name whole, and the button, as the bar's width holds them.</summary>
-    private void RenderBar(StreamTold told)
+    /// <summary>[S-21348] Why there is no picture, as the message in its place; whether it stands.</summary>
+    private bool SayWhy(StreamState state, WebUrlResult resolved, bool picture)
     {
-        var mark = StreamWords.Mark(told.State);
-        var button = _area.Width >= StreamArrangement.ButtonFrom ? Button(StreamWords.Button(told.State, told.Usable)) : null;
+        var host = Uri.TryCreate(resolved.Url, UriKind.Absolute, out var uri) ? uri.Host : null;
+        var why = StreamWords.Why(Strings.Current, state, picture, resolved.IsValid ? null : Explain(resolved.Problem), _detail, host);
+        _panel.Visibility = why.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (why.Count == 0)
+        {
+            _message.Hide();
+            return false;
+        }
+
+        // An address that cannot be used is mended in the settings; anything else may answer when it is asked again.
+        var action = resolved.IsValid
+            ? new ItemStateAction(Str.Common_Retry.Text(), RefreshNow) { Glyph = Glyphs.Refresh }
+            : new ItemStateAction(Str.Shell_Setup_Button.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Settings };
+
+        // The kind's own name says no more than the sentence does; the user's says which camera it is.
+        _message.Show(new ItemListState(StatusKind.Problem, VideoStreamModule.Glyph, why[0], action) { Shorter = [.. why.Skip(1)], Nameless = _config.Head.Title.Length > 0 });
+        return true;
+    }
+
+    /// <summary>
+    /// [S-21346] The mark, the longest words that leave the name whole, and the button, as the bar's width holds them; over a message
+    /// (<paramref name="failed"/>) the name alone, the message has the rest.
+    /// </summary>
+    private void RenderBar(StreamTold told, bool failed)
+    {
+        var mark = failed ? StreamMark.None : StreamWords.Mark(told.State);
+        var button = !failed && _area.Width >= StreamArrangement.ButtonFrom ? Button(StreamWords.Button(told.State, told.Usable)) : null;
         var room = FamilySpace.Within(_area.Width)
             - _ruler.Wide(told.Name, FamilyType.BodyStrong)
             - (mark == StreamMark.None ? 0 : StreamMarkView.Wide(mark) + FamilySpace.S2)
@@ -708,15 +738,6 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     private double? Aspect => _size is { Width: > 0, Height: > 0 } size
         ? VideoStreamRules.IsSideways(_config.EffectiveRotation) ? (double)size.Height / size.Width : (double)size.Width / size.Height
         : null;
-
-    /// <summary>[S-21346] Why there is no picture, for the states that will not mend themselves in a moment.</summary>
-    private string? Sentence(StreamState state, WebUrlResult resolved) => state switch
-    {
-        StreamState.Refused when !resolved.IsValid => Explain(resolved.Problem),
-        StreamState.Refused => StreamWords.Refusal(Strings.Current, _detail, Uri.TryCreate(resolved.Url, UriKind.Absolute, out var uri) ? uri.Host : null),
-        StreamState.Dropped => VideoStreamStr.WidgetsC_VideoStream_UnavailableRetrying.Text(),
-        _ => null,
-    };
 
     private FrameworkElement? Button(StreamButton button) => button switch
     {
