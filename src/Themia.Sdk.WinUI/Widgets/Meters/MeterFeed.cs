@@ -243,8 +243,9 @@ public sealed class MeterFeed : IMeterFeed
         };
         if (old is not null)
         {
-            var since = AnswerSay.From(told.Locale, TimeOnly.FromDateTime(_readAt.LocalDateTime));
-            facts = facts with { Role = ColourRole.TextTertiary, Stale = since, Instead = [], Tooltip = ReadingTexts.Values([facts.Tooltip, since]) };
+            var at = TimeOnly.FromDateTime(_readAt.LocalDateTime);
+            var since = AnswerSay.From(told.Locale, at);
+            facts = facts with { Role = ColourRole.TextTertiary, Stale = since, StaleShort = LocaleFormat.Time(told.Locale, at), Instead = [], Tooltip = ReadingTexts.Values([facts.Tooltip, since]) };
         }
 
         return facts;

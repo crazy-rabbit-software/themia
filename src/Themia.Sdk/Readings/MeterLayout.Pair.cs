@@ -221,7 +221,7 @@ public static partial class MeterLayout
 
             // [S-20968] An old reading's row says since when under the name, where that is whole beside the rates.
             var rates = narrow ? room.Named ? Math.Min(width, G(80)) : width : (2 * G(80)) + Between;
-            var since = f.Stale is { } old ? First([old], width - Side - rates) : string.Empty;
+            var since = f.Stale is null ? string.Empty : First(Since, width - Side - rates);
             var y = Math.Floor((_h - line - (since.Length > 0 ? Small : 0)) / 2);
             Text(Longest, MeterStep.BodyStrong, ColourRole.TextPrimary, _side, y);
             Text(since, MeterStep.Caption, ColourRole.TextSecondary, _side, y + line);

@@ -190,6 +190,9 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// </summary>
     public string? Stale { get; init; }
 
+    /// <summary>[S-20968] The time of <see cref="Stale"/> alone ("8:12 AM"), where the whole has no room and no title bar says it.</summary>
+    public string StaleShort { get; init; } = string.Empty;
+
     /// <summary>How many of <see cref="Rows"/> stand before any program.</summary>
     public int RowsFirst { get; init; }
 

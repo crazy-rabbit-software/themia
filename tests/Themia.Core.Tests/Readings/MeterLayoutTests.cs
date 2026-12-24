@@ -709,6 +709,16 @@ public sealed class MeterLayoutTests
     }
 
     [Fact]
+    public void S20968_a_low_row_without_room_for_the_words_says_the_time_alone()
+    {
+        var old = Load with { Role = ColourRole.TextTertiary, Stale = "From 10:42 AM", StaleShort = "10:42 AM" };
+        var low = Said(MeterLayout.Fit(old, Room(160, 60), Ruler));
+        Assert.Contains("10:42 AM", low, StringComparison.Ordinal);
+        Assert.DoesNotContain("From", low, StringComparison.Ordinal);
+        Assert.Contains("From 10:42 AM", Said(MeterLayout.Fit(old, Room(220, 60), Ruler)), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void S20968_in_the_title_bar_the_name_outlasts_the_words()
     {
         string[] names = ["Disk read (C:)", "Read (C:)", "Read"];
