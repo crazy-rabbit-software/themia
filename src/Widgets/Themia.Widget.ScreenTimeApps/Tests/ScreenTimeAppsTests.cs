@@ -365,6 +365,38 @@ public sealed class ScreenTimeAppsTests
         Assert.True(lost.Count == 0, string.Join(" | ", lost.Take(30)));
     }
 
+    /// <summary>At 100 x 80 the time hung at the right edge with nothing beside it, where at 99 it stood at the left.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21166_the_time_goes_to_the_right_only_where_the_period_arrives(bool pictured)
+    {
+        foreach (var period in Enum.GetValues<ScreenTimePeriod>())
+        {
+            var shown = pictured ? Shown(period) : Bare(period);
+            foreach (var height in new[] { 60, 80, 100 })
+            {
+                var arrived = false;
+                for (var width = 60; width <= 200; width++)
+                {
+                    var face = Card(shown, width, height).Face;
+                    if (face.List is not null)
+                    {
+                        break;
+                    }
+
+                    var texts = face.Rows[0].Face.Texts;
+                    var time = texts.Single(t => t.Says == FaceSay.Figure);
+                    var beside = texts.Any(t => t.Says == FaceSay.Period && t.Box.Y < time.Box.Y + time.Box.Height && time.Box.Y < t.Box.Y + t.Box.Height);
+                    var left = time.Align == FaceTextAlign.Start && time.Box.X <= FamilySpace.Inset;
+                    Assert.True(left != beside, $"{period} {width}x{height}: the time at {time.Box.X}, the period beside it {beside}");
+                    Assert.True(beside || !arrived, $"{period} {width}x{height}: the period left again");
+                    arrived = beside;
+                }
+            }
+        }
+    }
+
     /// <summary>How much of a name a card shows: its part of the name's width in the letters it is set in; 1 whole, 0 not there.</summary>
     private static double Part(ScreenTimeAppsShown shown, ScreenTimeAppsFace face, string name)
     {

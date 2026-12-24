@@ -249,8 +249,16 @@ public static class ScreenTimeAppsArrangement
             }
 
             draw.Left(FaceSay.Subject, Top.Name, Caption, ColourRole.TextPrimary, text, y, w - Inset - text);
-            draw.Right(FaceSay.Figure, Time(draw, Top, value, value == FamilyType.BodyStrong ? w - Inset - FamilySpace.S1 : w - (2 * Inset)) ?? Top.Times[^1], value, ColourRole.TextPrimary, w - Inset, y + line);
-            draw.Left(FaceSay.Period, Said(draw, [Within, Period], w - Inset - Held(draw, value) - FamilySpace.S2 - text), Caption, ColourRole.TextSecondary, text, y + line + (value.LineHeight > Caption.LineHeight ? 3 : 0));
+            var time = Time(draw, Top, value, value == FamilyType.BodyStrong ? w - Inset - FamilySpace.S1 : w - (2 * Inset)) ?? Top.Times[^1];
+            if (Said(draw, [Within, Period], w - Inset - Held(draw, value) - FamilySpace.S2 - text) is not { } period)
+            {
+                // Alone on its line it starts at the inset, as in a narrower and in a higher card.
+                draw.Left(FaceSay.Figure, time, value, ColourRole.TextPrimary, Inset, y + line);
+                return;
+            }
+
+            draw.Right(FaceSay.Figure, time, value, ColourRole.TextPrimary, w - Inset, y + line);
+            draw.Left(FaceSay.Period, period, Caption, ColourRole.TextSecondary, text, y + line + (value.LineHeight > Caption.LineHeight ? 3 : 0));
         }
 
         /// <summary>A small square: the icon and the period over the time, the name under it.</summary>
