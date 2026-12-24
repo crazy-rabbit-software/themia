@@ -55,13 +55,14 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   ("Air is fair", "Hazardous air": the subject stays) leaves it to the line: with fine air what comes and when, down to "Moderate on Fri" or "Fair, 11 AM", with bad
   air how long ("Until tonight"). In a card too narrow for one line its end
   stands on two ("Until / Fri", "Through / Sat"), both or neither;
-  a taller one adds what comes ("Then / moderate"), the worst pollen and the UV from where a panel as high has the row that says it. Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
+  a taller one adds what comes ("Then / moderate"), then every fact of [S-21234], its name over its value, the days last, each from
+  where a panel as high has the row that says it. The band's word is written down to the legible floor before it goes, and its end with it. Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
   word (Hazardous on both indexes, Risky, Very bad), the official name in the tooltip alone. The room of a wording is held for the longest
   weekday, part of the day and hour of the language (`AirText.Held`, [S-21182]): the card's form is the same on every day of the week.
 - **[S-21233]** The figure's name is "EU index" or "US index", never "EAQI" nor a range; "EU" or "US" under the figure where the line
   beside it needs the room.
 - **[S-21234]** **The facts** (`AirFacts`), the most useful first: the worst pollen, the UV, the highest index ahead with its word and its
-  time (its day said shorter, "Moderate, 46, Fri 7 PM", before its word goes), the second pollen; then each of four days' worst ("Moderate, up to 46"). Days that all say one thing are not listed, nor a peak its line says. What the answer does not hold is left out and the
+  time (shorter "Moderate, 46, Fri 7 PM", down to "Moderate": when goes before how bad, for the days' rows say when), the second pollen; then each of four days' worst ("Moderate, up to 46"). Days that all say one thing are not listed, nor a peak its line says. What the answer does not hold is left out and the
   rest move up: outside Europe there is no pollen. A name of two words has one of one word for a narrow row ("Highest", "Grass"), so no
   name is cut. A forecast that names none says "None in the air", last.
 - **[S-21235]** In one column the days follow what holds now; in two or three what holds now is the first (its order as above), the days the second; without days what is

@@ -205,6 +205,18 @@ public sealed class AirSheetTests
     }
 
     [Theory]
+    [InlineData(60, 60)]
+    [InlineData(60, 160)]
+    [InlineData(100, 80)]
+    public void S21238_the_worst_levels_word_stands_before_the_cards_name(double width, double height)
+    {
+        foreach (var stale in new[] { null, "From 10:30 AM" })
+        {
+            Assert.Contains("Hazardous", Said(Plan(Bad(130), width, height, stale)), StringComparison.Ordinal);
+        }
+    }
+
+    [Theory]
     [InlineData(60, 160)]
     [InlineData(200, 20)]
     public void S21238_an_old_reading_is_marked_in_a_stack_and_in_a_strip(double width, double height)
@@ -265,9 +277,12 @@ public sealed class AirSheetTests
     [Fact]
     public void S21238_a_tall_narrow_card_says_what_comes_and_what_else_the_reading_holds()
     {
-        Assert.EndsWith("Then / moderate / Grass / Moderate / UV / Low, 1", Said(Plan(Air(25), 60, 300)), StringComparison.Ordinal);
-        Assert.EndsWith("Then moderate / Grass moderate / UV Low, 1", Said(Plan(Air(25), 110, 300)), StringComparison.Ordinal);
-        Assert.EndsWith("Grass moderate / UV Low, 1", Said(Plan(Air(25, hours: false), 110, 300)), StringComparison.Ordinal);
+        Assert.EndsWith("Then / moderate / Grass / Moderate / UV / Low, 1 / Highest / Moderate", Said(Plan(Air(25), 60, 300)), StringComparison.Ordinal);
+        Assert.EndsWith("Then moderate / Grass pollen / Moderate / UV / Low, 1 / Highest index / Moderate, 46", Said(Plan(Air(25), 110, 300)), StringComparison.Ordinal);
+        Assert.EndsWith("Grass pollen / Moderate / UV / Low, 1 / Mugwort pollen / Low", Said(Plan(Air(25, hours: false), 110, 300)), StringComparison.Ordinal);
+
+        // The coming days one under the other, to the foot of a very tall one.
+        Assert.Contains("Today / Moderate / Thu / Fair / Fri / Fair", Said(Plan(Bad(45), 60, 500)), StringComparison.Ordinal);
     }
 
     [Fact]

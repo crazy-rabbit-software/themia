@@ -175,7 +175,7 @@ public sealed class AirOutlookTests
             }
         }
 
-        Assert.All(AirText.Worst(AirQualityScale.Us, 118), said => Assert.StartsWith("Risky, ", said, StringComparison.Ordinal));
+        Assert.All(AirText.Worst(AirQualityScale.Us, 118), said => Assert.StartsWith("Risky", said, StringComparison.Ordinal));
         Assert.Equal("Unhealthy for sensitive groups", AirText.Band(AirQualityScale.Us, AirBand.Third));
     }
 
@@ -183,10 +183,10 @@ public sealed class AirOutlookTests
     public void S21234_the_peak_says_its_word_its_index_and_when()
     {
         var air = Look(25, Hours((25, 58), (46, 4), (30, 40)));
-        Assert.Equal("Moderate, 46 on Friday, 7 PM | Moderate, 46, Fri 7 PM | 46 on Friday, 7 PM | 46, Fri 7 PM | 46, Fri", Said(AirText.Highest(air, air.Highest!.Value)));
+        Assert.Equal("Moderate, 46 on Friday, 7 PM | Moderate, 46, Fri 7 PM | Moderate, 46, Fri | Moderate, 46 | Moderate", Said(AirText.Highest(air, air.Highest!.Value)));
 
         var today = Look(25, Hours((25, 5), (30, 1), (25, 90)));
-        Assert.Equal("Fair, 30 today, 2 PM | Fair, 30, 2 PM | 30 today, 2 PM | 30, 2 PM | 30 today", Said(AirText.Highest(today, today.Highest!.Value)));
+        Assert.Equal("Fair, 30 today, 2 PM | Fair, 30, 2 PM | Fair, 30 | Fair", Said(AirText.Highest(today, today.Highest!.Value)));
     }
 
     [Fact]

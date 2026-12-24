@@ -260,13 +260,8 @@ public static class AirText
     }
 
     /// <summary>What the reading says beside the index: its worst pollen, else its UV; nothing where it holds neither.</summary>
-    private static IReadOnlyList<string> Aside(AirReading reading) => Besides(reading).FirstOrDefault() ?? [];
-
-    /// <summary>[S-21232] Everything the reading says beside the index, a line each: "Grass pollen moderate", "UV Low, 1".</summary>
-    public static IReadOnlyList<IReadOnlyList<string>> Besides(AirReading reading)
+    private static IReadOnlyList<string> Aside(AirReading reading)
     {
-        ArgumentNullException.ThrowIfNull(reading);
-        List<IReadOnlyList<string>> lines = [];
         if (AirQualityRules.Pollen(reading) is [var worst, ..])
         {
             var says = worst.Level switch
@@ -275,15 +270,10 @@ public static class AirText
                 PollenLevel.Moderate => AirQualityStr.Online_Air_PollenSay_Moderate,
                 _ => AirQualityStr.Online_Air_PollenSay_Low,
             };
-            lines.Add([says.Format(("pollen", Pollen(worst.Type))), says.Format(("pollen", PollenShort(worst.Type)))]);
+            return [says.Format(("pollen", Pollen(worst.Type))), says.Format(("pollen", PollenShort(worst.Type)))];
         }
 
-        if (reading.Uv is { } uv)
-        {
-            lines.Add([AirQualityStr.Online_Air_Say_Uv.Format(("level", Uv(uv)))]);
-        }
-
-        return lines;
+        return reading.Uv is { } uv ? [AirQualityStr.Online_Air_Say_Uv.Format(("level", Uv(uv)))] : [];
     }
 
     // ---- the facts --------------------------------------------------------------------------------------
@@ -332,40 +322,34 @@ public static class AirText
         _ => AirQualityStr.Online_Air_Fact_NoPollen,
     }).Text();
 
-    /// <summary>[S-21234] The highest index ahead and when: "Moderate, 46 on Friday, 7 PM", then shorter: the day before the band, down to its number and day.</summary>
+    /// <summary>[S-21234] The highest index ahead and when: "Moderate, 46 on Friday, 7 PM", then shorter; its word goes last, for the day's own row says when.</summary>
     public static IReadOnlyList<string> Highest(AirOutlook air, AirPoint top)
     {
         ArgumentNullException.ThrowIfNull(air);
         var day = DateOnly.FromDateTime(top.At);
         var away = day.DayNumber - DateOnly.FromDateTime(air.Now).DayNumber;
         var (band, index, time) = (Short(air.Scale, AirQualityRules.Band(air.Scale, top.Index)), Index(top.Index), Time(top.At));
-        return away switch
+        IReadOnlyList<string> least = [AirQualityStr.Online_Air_Fact_DayWorstShort.Format(("band", band), ("index", index)), band];
+        if (away == 0)
         {
-            0 =>
+            return
             [
                 AirQualityStr.Online_Air_Fact_HighestLongToday.Format(("band", band), ("index", index), ("time", time)),
                 AirQualityStr.Online_Air_Fact_HighestBandToday.Format(("band", band), ("index", index), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestToday.Format(("index", index), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestTime.Format(("index", index), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestLeastToday.Format(("index", index)),
-            ],
-            1 =>
-            [
-                AirQualityStr.Online_Air_Fact_HighestLongTomorrow.Format(("band", band), ("index", index), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestBand.Format(("band", band), ("index", index), ("day", Weekday(day, NameWidth.Short)), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestTomorrow.Format(("index", index), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestShort.Format(("index", index), ("day", Weekday(day, NameWidth.Short)), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestLeast.Format(("index", index), ("day", Weekday(day, NameWidth.Short))),
-            ],
-            _ =>
-            [
-                AirQualityStr.Online_Air_Fact_HighestLong.Format(("band", band), ("index", index), ("day", Weekday(day)), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestBand.Format(("band", band), ("index", index), ("day", Weekday(day, NameWidth.Short)), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestDay.Format(("index", index), ("day", Weekday(day)), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestShort.Format(("index", index), ("day", Weekday(day, NameWidth.Short)), ("time", time)),
-                AirQualityStr.Online_Air_Fact_HighestLeast.Format(("index", index), ("day", Weekday(day, NameWidth.Short))),
-            ],
-        };
+                .. least,
+            ];
+        }
+
+        var brief = Weekday(day, NameWidth.Short);
+        return
+        [
+            away == 1
+                ? AirQualityStr.Online_Air_Fact_HighestLongTomorrow.Format(("band", band), ("index", index), ("time", time))
+                : AirQualityStr.Online_Air_Fact_HighestLong.Format(("band", band), ("index", index), ("day", Weekday(day)), ("time", time)),
+            AirQualityStr.Online_Air_Fact_HighestBand.Format(("band", band), ("index", index), ("day", brief), ("time", time)),
+            AirQualityStr.Online_Air_Fact_HighestBandDay.Format(("band", band), ("index", index), ("day", brief)),
+            .. least,
+        ];
     }
 
     /// <summary>[S-21234] A day by name: "Today", "Tomorrow", "Friday".</summary>
@@ -379,7 +363,7 @@ public static class AirText
     /// <summary>[S-21234] The same shorter: "Fri"; today has no shorter word.</summary>
     public static string? DayShort(DateOnly day, DateTime now) => day == DateOnly.FromDateTime(now) ? null : Weekday(day, NameWidth.Short);
 
-    /// <summary>[S-21234] A day's worst: "Moderate, up to 46", "Moderate, 46".</summary>
+    /// <summary>[S-21234] A day's worst: "Moderate, up to 46", "Moderate, 46", "Moderate".</summary>
     public static IReadOnlyList<string> Worst(AirQualityScale scale, double index)
     {
         var band = AirQualityRules.Band(scale, index);
@@ -387,6 +371,7 @@ public static class AirText
         [
             AirQualityStr.Online_Air_Fact_DayWorst.Format(("band", Short(scale, band)), ("index", Index(index))),
             AirQualityStr.Online_Air_Fact_DayWorstShort.Format(("band", Short(scale, band)), ("index", Index(index))),
+            Short(scale, band),
         ];
     }
 
