@@ -177,6 +177,17 @@ public sealed partial class ToolLine : Grid, IInked
         return element;
     }
 
+    /// <summary>[S-22487] A tool on a card's edge: its box ends there (nothing is drawn past a card), its glyph at the box's end instead of its middle.</summary>
+    public static void Flush(Border tool, bool flush)
+    {
+        ArgumentNullException.ThrowIfNull(tool);
+        var at = flush ? HorizontalAlignment.Right : HorizontalAlignment.Center;
+        if (tool.Child is FrameworkElement content && content.HorizontalAlignment != at)
+        {
+            content.HorizontalAlignment = at;
+        }
+    }
+
     /// <summary>[S-6706] A toggled tool: on is the accent's fill with its glyph on it; the hover fills leave it be.</summary>
     public static void SetOn(Border tool, bool on)
     {
@@ -330,6 +341,9 @@ public sealed partial class LineParts : StackPanel
     /// <summary>Whether every part that has something to say stands: none is folded away.</summary>
     public bool Whole => _parts.TrueForAll(p => _unwanted.Contains(p.Element) || p.Element.Visibility == Visibility.Visible);
 
+    /// <summary>[S-22486] Whether a button that has something to do is folded away.</summary>
+    public bool ButtonLeft => _parts.Exists(p => p.Kind == LinePartKind.Button && !_unwanted.Contains(p.Element) && p.Element.Visibility != Visibility.Visible);
+
     /// <summary>
     /// Whether a last button reaches past the inset (its glyph on the inset, the line's own end). [S-18800] Off in a head,
     /// whose search icon stands after the parts and ends the row.
@@ -413,12 +427,15 @@ public sealed partial class LineParts : StackPanel
 
     private readonly HashSet<FrameworkElement> _unwanted = [];
 
-    /// <summary>Show the parts that fit a line <paramref name="width"/> wide whose label needs <paramref name="nameWidth"/>.</summary>
-    public void Fold(double width, double nameWidth)
+    /// <summary>
+    /// Show the parts that fit a line <paramref name="width"/> wide whose label needs <paramref name="nameWidth"/>; [S-22486] in a line whose name
+    /// gives way first, a label only where all of it stands in <paramref name="labels"/>.
+    /// </summary>
+    public void Fold(double width, double nameWidth, double labels = double.PositiveInfinity)
     {
         // Only the wanted parts are folded: one with nothing to say takes no room and no gap.
         var wanted = _parts.Select(p => !_unwanted.Contains(p.Element)).ToList();
-        var shown = LineRules.Shown(width, NameGivesWayFirst ? 0 : nameWidth, [.. _parts.Select((p, i) => new LinePart(p.Kind, wanted[i] ? Measured(p.Element) : 0, ButtonsPaired && p.Kind == LinePartKind.Button))], wanted);
+        var shown = LineRules.Shown(width, nameWidth, [.. _parts.Select((p, i) => new LinePart(p.Kind, wanted[i] ? Measured(p.Element) : 0, ButtonsPaired && p.Kind == LinePartKind.Button))], wanted, NameGivesWayFirst, labels);
         var any = false;
         for (var i = 0; i < _parts.Count; i++)
         {
@@ -440,6 +457,19 @@ public sealed partial class LineParts : StackPanel
         }
 
         Space();
+    }
+
+    /// <summary>[S-22487] The last button's glyph at its box's end (the line ends on a card's edge) or in its middle, as every other's.</summary>
+    public void EndsFlush(bool flush)
+    {
+        var last = _parts.FindLast(p => p.Element.Visibility == Visibility.Visible);
+        foreach (var (kind, element) in _parts)
+        {
+            if (kind == LinePartKind.Button && element is Border button)
+            {
+                ToolLine.Flush(button, flush && ReferenceEquals(element, last.Element));
+            }
+        }
     }
 
     /// <summary>The gaps between the shown parts, and the last button's glyph on the inset.</summary>

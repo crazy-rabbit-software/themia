@@ -151,6 +151,23 @@ public static class LineRules
         return shown;
     }
 
+    /// <summary>
+    /// [S-22486] <see cref="Shown(double, double, IReadOnlyList{LinePart}, IReadOnlyList{bool})"/> in a line whose name gives way before its buttons
+    /// (<paramref name="nameFirst"/>): the name takes no room from them, but a label stands only where the name and every part stand whole in
+    /// <paramref name="labels"/>; an aid never cuts the name.
+    /// </summary>
+    public static bool[] Shown(double width, double nameWidth, IReadOnlyList<LinePart> parts, IReadOnlyList<bool> wanted, bool nameFirst, double labels)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        ArgumentNullException.ThrowIfNull(wanted);
+        if (nameFirst && Needs(nameWidth, parts, wanted) > labels)
+        {
+            wanted = [.. wanted.Select((w, i) => w && parts[i].Kind != LinePartKind.Label)];
+        }
+
+        return Shown(width, nameFirst ? 0 : nameWidth, parts, wanted);
+    }
+
     /// <summary>The width the line needs with the parts <paramref name="shown"/>: its label, the parts and their gaps.</summary>
     public static double Needs(double nameWidth, IReadOnlyList<LinePart> parts, IReadOnlyList<bool> shown)
     {
