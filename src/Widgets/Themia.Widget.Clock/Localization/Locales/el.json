@@ -14,7 +14,7 @@
   "styles.clock.flip": "Αναδιπλούμενο",
   "styles.clock.words": "Με λέξεις",
   "widget.clock.label": "Ρολόι",
-  "widgetsA.catalog.clock.description": "Ώρα και ημερομηνία, ψηφιακά ή αναλογικά",
+  "widgetsA.catalog.clock.description": "Ώρα, ψηφιακά ή αναλογικά",
   "widgetsA.clock.offset.sameAsLocal": "ίδια με την τοπική",
   "widgetsA.clock.settings.offset.local": "Από την τοπική ώρα",
   "widgetsA.clock.settings.offset.utc": "Από UTC",

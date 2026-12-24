@@ -14,7 +14,7 @@
   "styles.clock.flip": "ورقی",
   "styles.clock.words": "کلمات",
   "widget.clock.label": "ساعت",
-  "widgetsA.catalog.clock.description": "ساعت و تاریخ، دیجیتال یا عقربه‌ای",
+  "widgetsA.catalog.clock.description": "ساعت، دیجیتال یا عقربه‌ای",
   "widgetsA.clock.offset.sameAsLocal": "همانند محلی",
   "widgetsA.clock.settings.offset.local": "نسبت به زمان محلی",
   "widgetsA.clock.settings.offset.utc": "نسبت به UTC",

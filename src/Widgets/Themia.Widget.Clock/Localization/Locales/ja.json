@@ -14,7 +14,7 @@
   "styles.clock.flip": "フリップ",
   "styles.clock.words": "言葉",
   "widget.clock.label": "時計",
-  "widgetsA.catalog.clock.description": "時刻と日付 (デジタルまたはアナログ)",
+  "widgetsA.catalog.clock.description": "時刻 (デジタルまたはアナログ)",
   "widgetsA.clock.offset.sameAsLocal": "現地時刻と同じ",
   "widgetsA.clock.settings.offset.local": "現地時刻との差",
   "widgetsA.clock.settings.offset.utc": "UTC との差",

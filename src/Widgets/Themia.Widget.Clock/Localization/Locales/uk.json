@@ -14,7 +14,7 @@
   "styles.clock.flip": "Перекидний",
   "styles.clock.words": "Словами",
   "widget.clock.label": "Годинник",
-  "widgetsA.catalog.clock.description": "Час і дата, цифрові або стрілкові",
+  "widgetsA.catalog.clock.description": "Час, цифровий або стрілковий",
   "widgetsA.clock.offset.sameAsLocal": "як місцевий",
   "widgetsA.clock.settings.offset.local": "Від місцевого часу",
   "widgetsA.clock.settings.offset.utc": "Від UTC",

@@ -14,7 +14,7 @@
   "styles.clock.flip": "Çevirmeli",
   "styles.clock.words": "Kelimeler",
   "widget.clock.label": "Saat",
-  "widgetsA.catalog.clock.description": "Saat ve tarih, dijital veya analog",
+  "widgetsA.catalog.clock.description": "Saat, dijital veya analog",
   "widgetsA.clock.offset.sameAsLocal": "yerel saatle aynı",
   "widgetsA.clock.settings.offset.local": "Yerel saate göre",
   "widgetsA.clock.settings.offset.utc": "UTC'ye göre",

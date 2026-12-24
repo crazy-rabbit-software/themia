@@ -14,7 +14,7 @@
   "styles.clock.flip": "Tarjetas",
   "styles.clock.words": "En palabras",
   "widget.clock.label": "Reloj",
-  "widgetsA.catalog.clock.description": "Hora y fecha, digital o analógica",
+  "widgetsA.catalog.clock.description": "Hora, digital o analógica",
   "widgetsA.clock.offset.sameAsLocal": "igual que la local",
   "widgetsA.clock.settings.offset.local": "Respecto a la hora local",
   "widgetsA.clock.settings.offset.utc": "Respecto a UTC",

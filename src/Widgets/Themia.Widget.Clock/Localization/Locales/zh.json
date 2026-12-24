@@ -14,7 +14,7 @@
   "styles.clock.flip": "翻页",
   "styles.clock.words": "文字",
   "widget.clock.label": "时钟",
-  "widgetsA.catalog.clock.description": "时间和日期，数字或模拟",
+  "widgetsA.catalog.clock.description": "时间，数字或模拟",
   "widgetsA.clock.offset.sameAsLocal": "与本地相同",
   "widgetsA.clock.settings.offset.local": "相对本地时间",
   "widgetsA.clock.settings.offset.utc": "相对 UTC",

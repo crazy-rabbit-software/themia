@@ -15,7 +15,7 @@
   "styles.clock.flip": "Překlápěcí",
   "styles.clock.words": "Slovy",
   "widget.clock.label": "Hodiny",
-  "widgetsA.catalog.clock.description": "Čas a datum, digitálně nebo analogově",
+  "widgetsA.catalog.clock.description": "Čas, digitálně nebo analogově",
   "widgetsA.clock.offset.sameAsLocal": "stejné jako místní",
   "widgetsA.clock.settings.offset.local": "Od místního času",
   "widgetsA.clock.settings.offset.utc": "Od UTC",

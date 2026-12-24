@@ -14,7 +14,7 @@
   "styles.clock.flip": "ஃபிளிப்",
   "styles.clock.words": "சொற்கள்",
   "widget.clock.label": "கடிகாரம்",
-  "widgetsA.catalog.clock.description": "நேரமும் தேதியும், டிஜிட்டல் அல்லது அனலாக்",
+  "widgetsA.catalog.clock.description": "நேரம், டிஜிட்டல் அல்லது அனலாக்",
   "widgetsA.clock.offset.sameAsLocal": "உள்ளூர் நேரம் போலவே",
   "widgetsA.clock.settings.offset.local": "உள்ளூர் நேரத்திலிருந்து",
   "widgetsA.clock.settings.offset.utc": "UTC இலிருந்து",

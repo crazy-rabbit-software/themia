@@ -14,7 +14,7 @@
   "styles.clock.flip": "ఫ్లిప్",
   "styles.clock.words": "పదాలు",
   "widget.clock.label": "గడియారం",
-  "widgetsA.catalog.clock.description": "సమయం మరియు తేదీ, డిజిటల్ లేదా అనలాగ్",
+  "widgetsA.catalog.clock.description": "సమయం, డిజిటల్ లేదా అనలాగ్",
   "widgetsA.clock.offset.sameAsLocal": "స్థానిక సమయమే",
   "widgetsA.clock.settings.offset.local": "స్థానిక సమయం నుండి",
   "widgetsA.clock.settings.offset.utc": "UTC నుండి",

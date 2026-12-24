@@ -14,7 +14,7 @@
   "styles.clock.flip": "Klappzahlen",
   "styles.clock.words": "In Worten",
   "widget.clock.label": "Uhr",
-  "widgetsA.catalog.clock.description": "Uhrzeit und Datum, digital oder analog",
+  "widgetsA.catalog.clock.description": "Uhrzeit, digital oder analog",
   "widgetsA.clock.offset.sameAsLocal": "wie Ortszeit",
   "widgetsA.clock.settings.offset.local": "Zur Ortszeit",
   "widgetsA.clock.settings.offset.utc": "Zu UTC",

@@ -14,7 +14,7 @@
   "styles.clock.flip": "플립",
   "styles.clock.words": "글자",
   "widget.clock.label": "시계",
-  "widgetsA.catalog.clock.description": "디지털 또는 아날로그 시간 및 날짜",
+  "widgetsA.catalog.clock.description": "디지털 또는 아날로그 시간",
   "widgetsA.clock.offset.sameAsLocal": "현지 시간과 같음",
   "widgetsA.clock.settings.offset.local": "현지 시간 기준",
   "widgetsA.clock.settings.offset.utc": "UTC 기준",
