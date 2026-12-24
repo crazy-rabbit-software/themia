@@ -260,6 +260,10 @@ public sealed class ScreenTimeAppsTests
         Assert.Equal((null, false), ScreenTimeAppsArrangement.Bar(Shown(), 160, 130, FaceChecks.Measure));
         Assert.Equal(("Today", true), ScreenTimeAppsArrangement.Bar(Shown(ScreenTimePeriod.Day), 280, 110, FaceChecks.Measure));
 
+        // Without the room for a date and its steps the day is still said.
+        Assert.Equal(("Today", false), ScreenTimeAppsArrangement.Bar(Shown(ScreenTimePeriod.Day), 200, 110, FaceChecks.Measure));
+        Assert.Equal(("Mon", false), ScreenTimeAppsArrangement.Bar(Shown(ScreenTimePeriod.Day, "2026-12-21"), 200, 110, FaceChecks.Measure));
+
         // Whichever day is shown: a step back never takes the steps away.
         string?[] days = [null, "2026-12-22", "2026-12-21", "2026-11-25"];
         Assert.All(FaceChecks.Lengths, width => Assert.Single(

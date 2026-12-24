@@ -30,7 +30,7 @@ sample|hovered|selected|packaged|12m|23h59m|168h|empty|off`), `Localization/Loca
   stepped. Tests `ScreenTimeAppsTests.S21161_`.
 - **[S-21162]** **The title bar and the list from 160 x 100** (WR-4): from 100 x 130 the apps are the shared list's items (`ItemList`, [S-21591]..[S-21608]);
   it scrolls all of them, the card's foot cuts the last one, which fades; no line for the rest, no foot line. At the title bar's end one phrase, "7 days, 23h 8m",
-  narrower "7 days", narrower none; for a day its two steps from 240 wide, where the widest day has room beside them ([S-454]). A new card is 300 x 330: ten items. Tests
+  narrower "7 days", narrower none; a day without room for its date is "Today" or its weekday, "Mon"; for a day its two steps from 240 wide, where the widest day has room beside them ([S-454]). A new card is 300 x 330: ten items. Tests
   `ScreenTimeAppsTests.S21162_`, `S3351_`.
 - **[S-21163]** **One height for a list** (the lists' density): Compact 30, a new one's, or Regular 60. No Dense: a stored one is kept and
   drawn Compact. Compact: the icon at 16, the name, from 300 wide the bar of its share, 40 wide, and the time at the end. Under 240 wide, in either density, the

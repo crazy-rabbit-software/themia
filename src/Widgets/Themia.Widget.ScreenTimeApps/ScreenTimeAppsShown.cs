@@ -27,7 +27,7 @@ public sealed record ScreenTimeAppShown(
 /// <param name="Beside">Its time today or its usual time: "23h 59m".</param>
 /// <param name="BesideWords">"23h 59m today".</param>
 /// <param name="Share">"100%".</param>
-/// <param name="Phrases">The title bar's: "7 days, 167h 59m", "7 days".</param>
+/// <param name="Phrases">The title bar's: "7 days, 167h 59m", "7 days"; for a day its weekday alone too.</param>
 /// <param name="Period">A day at its widest, "Wed, Nov 25"; a window's own words.</param>
 /// <param name="Within">The same inside a phrase.</param>
 public sealed record ScreenTimeAppsLongest(string Whole, IReadOnlyList<string> Short, string Beside, string BesideWords, string Share, IReadOnlyList<string> Phrases, string Period, string Within);
@@ -38,7 +38,7 @@ public sealed record ScreenTimeAppsLongest(string Whole, IReadOnlyList<string> S
 /// </summary>
 /// <param name="Period">"7 days", "Today", "Mon 21 Dec".</param>
 /// <param name="Total">All the apps' time together.</param>
-/// <param name="Phrases">What the title bar says at its end, longest first: "7 days, 23h 8m", "7 days".</param>
+/// <param name="Phrases">What the title bar says at its end, longest first: "7 days, 23h 8m", "7 days"; for a day "Tue, Dec 22", then "Tue".</param>
 /// <param name="Within">The period inside a phrase: "in 7 days", "today".</param>
 /// <param name="BesideTitle">The title over the column of <see cref="ScreenTimeAppShown.Beside"/>: "Today", "Usually".</param>
 /// <param name="Days">The days of the app picked, else of the busiest; null for a day.</param>
@@ -86,13 +86,16 @@ public sealed record ScreenTimeAppsShown(
         var back = day.DaysUntil(today);
         var words = data.Window ? Str.Kit_UnitDays.Plural(data.Days) : ScreenTimeRules.DayLabel(pinned, today);
         var held = data.Window ? words : HeldTime.Widest(ScreenTimeRules.HeldDays());
+
+        // A narrow card's bar has no room for a date: today, or the weekday alone.
+        IReadOnlyList<string> brief = data.Window ? [] : [back > 0 ? CalendarText.WeekdayShort(day.DayOfWeek) : words];
         var apps = data.Apps.Where(a => a.Seconds > 0).ToList();
         if (apps.Count == 0)
         {
             return Off(period) with
             {
                 Period = words,
-                Phrases = [words],
+                Phrases = [words, .. brief],
                 Steps = !data.Window,
                 Reason = (data.Window ? Str.WidgetsC_ScreenTime_NoActivityPeriod : Str.Screentime_NoActivity).Text(),
             };
@@ -106,7 +109,7 @@ public sealed record ScreenTimeAppsShown(
         return new ScreenTimeAppsShown(
             words,
             total,
-            [Str.WidgetsC_ScreenTime_PeriodTotal.Format(("period", words), ("value", total)), words],
+            [Str.WidgetsC_ScreenTime_PeriodTotal.Format(("period", words), ("value", total)), words, .. brief],
             data.Window ? Str.WidgetsC_ScreenTime_WithinDays.Format(("count", data.Days)) : back == 0 ? Str.WidgetsC_ScreenTime_WithinToday.Text() : words,
             (data.Window ? Str.Common_Today : Str.WidgetsC_ScreenTime_UsuallyWord).Text(),
             [.. apps.Select(App)],
@@ -125,7 +128,7 @@ public sealed record ScreenTimeAppsShown(
             var (whole, one) = (ScreenTimeRules.Length(most), ScreenTimeRules.Length(ScreenTimeRules.FullDay));
             return new ScreenTimeAppsLongest(
                 whole, [ScreenTimeRules.ShortLength(most), ScreenTimeRules.Length(59 * 60)], one, BesideOf(one), ScreenTimeLook.Percent(1, 1),
-                [Str.WidgetsC_ScreenTime_PeriodTotal.Format(("period", held), ("value", whole)), held],
+                [Str.WidgetsC_ScreenTime_PeriodTotal.Format(("period", held), ("value", whole)), held, .. data.Window ? [] : new[] { HeldTime.Widest(ScreenTimeRules.HeldWeekdays()) }],
                 held, data.Window ? Str.WidgetsC_ScreenTime_WithinDays.Format(("count", data.Days)) : held);
         }
 
