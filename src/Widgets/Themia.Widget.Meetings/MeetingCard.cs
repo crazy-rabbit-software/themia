@@ -337,7 +337,8 @@ public static class MeetingCard
             var named = _held + Math.Max(_join, FamilySpace.ColumnGap + Whens.Take(2).Min(w => Width(w.Widest, FamilyType.BodyStrong))) + (2 * side);
             WideFrom = Math.Max(Math.Max(CardForms.Of(260), Math.Min(named, CardForms.Of(300))), Math.Min(needs[0], Math.Max(CardForms.Of(300), needs.Min())));
             _half = Math.Max(WideFrom, needs[0]);
-            _rows = EventRowLayout.Arrivals(EventRowLayout.TimeColumn(Strings.Current, wide), wide).Place;
+            // One more than the row asks for: rounded to the display's pixels a box may be drawn narrower than it is planned.
+            _rows = EventRowLayout.Arrivals(EventRowLayout.TimeColumn(Strings.Current, wide), wide).Place + 1;
         }
 
         /// <summary>The width from which the card is the wide one.</summary>

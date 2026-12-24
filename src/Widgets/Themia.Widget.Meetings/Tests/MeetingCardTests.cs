@@ -436,8 +436,8 @@ public sealed class MeetingCardTests
     public void S21905_a_card_splits_only_where_the_right_half_holds_a_row_with_all_its_parts()
     {
         var said = Of("next").Said;
-        var whole = EventRowLayout.Arrivals(EventRowLayout.TimeColumn(Strings.Current, Wide), Wide).Place;
-        foreach (var w in Steps.Where(w => w >= 300).Concat([900, 1000, 1200]))
+        var whole = EventRowLayout.Arrivals(EventRowLayout.TimeColumn(Strings.Current, Wide), Wide).Place + 1;
+        foreach (var w in Steps.Where(w => w >= 300).Concat([900, 1000, 1100, 1200]))
         {
             foreach (var h in Steps)
             {
