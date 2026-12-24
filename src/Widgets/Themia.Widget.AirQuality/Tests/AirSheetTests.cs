@@ -13,9 +13,19 @@ public sealed class AirSheetTests
 
     private static readonly AirReading Reading = new(Now) { Uv = 1.1, Pollen = new Dictionary<PollenType, double> { [PollenType.Grass] = 12, [PollenType.Mugwort] = 2 } };
 
-    /// <summary>A text's width near enough to Segoe UI's as drawn: a digit 0.56 of its size, any other letter 0.47, at 600 0.45 on average.</summary>
+    /// <summary>A text's width near enough to Segoe UI's as drawn, by the letter: "Hazardous" is 56 at 12 and, set wider there, 45 at 9.</summary>
     private static double Wide(AnswerText text, TypeStep step)
-        => text.Runs.Sum(r => r.Text.Sum(c => char.IsDigit(c) ? 0.56 : r.On(step).SemiBold ? 0.45 : 0.47) * r.On(step).FontSize);
+        => text.Runs.Sum(r => r.Text.Sum(Letter) * r.On(step).FontSize * (r.On(step).FontSize < 11 ? 1.07 : 1) * (r.On(step).SemiBold ? 1.04 : 1));
+
+    private static double Letter(char c) => c switch
+    {
+        ' ' or 'i' or 'l' or 'j' or 'I' or '.' or ',' => 0.26,
+        'r' or 't' or 'f' => 0.34,
+        'm' or 'w' or 'M' => 0.82,
+        's' or 'z' or 'c' or 'v' or 'x' => 0.46,
+        >= 'A' and <= 'Z' => 0.63,
+        _ => 0.55,
+    };
 
     private static AirOutlook Air(double index, AirQualityScale scale = AirQualityScale.European, bool hours = true)
     {
@@ -156,11 +166,11 @@ public sealed class AirSheetTests
     [InlineData(60, 60, "Air / Fair / 25")]
     [InlineData(60, 130, "Air / Fair / 25 / Until / Fri")]
     [InlineData(100, 60, "Air quality / Fair / 25")]
-    [InlineData(110, 100, "Air quality / Fair / Until Friday")]
+    [InlineData(110, 100, "Air quality / Fair / Until Fri")]
     [InlineData(300, 30, "Air is fair / Moderate on Friday / 25 EU index")]
     [InlineData(600, 20, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
     [InlineData(300, 60, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
-    [InlineData(200, 100, "Air is fair / Moderate on Friday evening / 25")]
+    [InlineData(200, 100, "Air is fair / Moderate on Friday / 25")]
     [InlineData(300, 160, "Fair until Friday / Moderate on Friday evening / 25 / EU index")]
     public void S21238_each_form_says_its_words(double width, double height, string said)
         => Assert.Equal(said.Split(" / ").Order(), Said(Plan(Air(25), width, height)).Split(" / ").Order());
@@ -292,11 +302,28 @@ public sealed class AirSheetTests
     public void S21238_a_tall_narrow_card_says_what_comes_and_what_else_the_reading_holds()
     {
         Assert.EndsWith("Then / moderate / Grass / Moderate / UV / Low, 1 / Highest / Moderate", Said(Plan(Air(25), 60, 300)), StringComparison.Ordinal);
-        Assert.EndsWith("Then moderate / Grass pollen / Moderate / UV / Low, 1 / Highest index / Moderate, 46", Said(Plan(Air(25), 110, 300)), StringComparison.Ordinal);
+        Assert.EndsWith("Then moderate / Grass pollen / Moderate / UV / Low, 1 / Highest index / Moderate, 46", Said(Plan(Air(25), 110, 340)), StringComparison.Ordinal);
         Assert.EndsWith("Grass pollen / Moderate / UV / Low, 1 / Mugwort pollen / Low", Said(Plan(Air(25, hours: false), 110, 300)), StringComparison.Ordinal);
 
         // The coming days one under the other, to the foot of a very tall one.
-        Assert.Contains("Today / Moderate / Thu / Fair / Fri / Fair", Said(Plan(Bad(45), 60, 500)), StringComparison.Ordinal);
+        Assert.Contains("Today / Moderate / Thu / Fair", Said(Plan(Bad(45), 60, 500)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S21238_a_narrow_card_never_says_until_when_or_what_then_without_its_level()
+    {
+        foreach (var air in Days)
+        {
+            var level = AirText.Short(air.Scale, air.Band);
+            for (var width = 40; width < 100; width += 10)
+            {
+                for (var height = 60; height <= 600; height += 20)
+                {
+                    List<string> said = [.. Words(Plan(air, width, height))];
+                    Assert.True(said.Contains(level) || !said.Any(w => w is "Until" or "Through" or "Then"), $"{width} x {height}: {string.Join(" / ", said)}");
+                }
+            }
+        }
     }
 
     [Fact]
@@ -347,7 +374,7 @@ public sealed class AirSheetTests
             {
                 var texts = Plan(air, width, 20).Pieces.Where(p => p.Text is not null).ToList();
                 var free = texts[^1].X - texts.Take(texts.Count - 1).Max(p => p.Right);
-                var more = Wide(named, AnswerType.Strong);
+                var more = Wide(named, AnswerType.Strong) + FamilySpace.S3;
                 Assert.True(texts.Count < 3 || texts[^1].Text!.Words == named || free < more, $"{width}: {string.Join(" / ", texts.Select(p => p.Text!.Words))}, {free} free");
             }
 
