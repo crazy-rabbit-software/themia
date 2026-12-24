@@ -1,5 +1,8 @@
 {
-  "$englishOnly": [],
+  "$englishOnly": [
+    "widgetsC.visualizer.unavailableShort",
+    "widgetsC.visualizer.unavailableLeast"
+  ],
   "styles.audioVisualizer.bars": "Bars",
   "styles.audioVisualizer.desc": "Whatever this PC plays, as a moving wave, bars or a ring",
   "styles.audioVisualizer.label": "Audio visualizer",
@@ -7,5 +10,7 @@
   "styles.audioVisualizer.ring": "Ring",
   "styles.audioVisualizer.showPlaying": "What is playing",
   "styles.audioVisualizer.wave": "Wave",
-  "widgetsC.visualizer.unavailable": "Audio output unavailable"
+  "widgetsC.visualizer.unavailable": "Audio output unavailable",
+  "widgetsC.visualizer.unavailableShort": "No audio output",
+  "widgetsC.visualizer.unavailableLeast": "No audio"
 }

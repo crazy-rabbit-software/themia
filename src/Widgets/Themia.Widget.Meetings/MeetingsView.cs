@@ -273,7 +273,7 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
                     return new KitRead([], [new KitOutcome(null, FetchStatus.Loading)]);
 
                 case not KitScreenKind.Items:
-                    return new KitRead([], [], Stated: new KitStated(screen.Sentence) { OffersAccounts = screen.OffersAccounts });
+                    return new KitRead([], [], Stated: new KitStated(screen.Sentence) { OffersAccounts = screen.OffersAccounts, Shorter = screen.Shorter });
             }
 
             if (_view._surface is not { IsPreview: true })

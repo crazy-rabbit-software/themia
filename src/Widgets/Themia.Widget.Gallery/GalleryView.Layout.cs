@@ -230,11 +230,11 @@ internal sealed partial class GalleryView
         var sentence = text.Replace('\n', ' ');
         if (GalleryFormatting.Retries(status))
         {
-            _view.Say(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence, Str.Common_Retry.Text(), RefreshNow);
+            _view.Say(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence, Str.Common_Retry.Text(), RefreshNow, GalleryFormatting.Shorter(Strings.Current, status));
         }
         else
         {
-            _view.Say(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence);
+            _view.Say(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence, shorter: GalleryFormatting.Shorter(Strings.Current, status));
         }
     }
 
