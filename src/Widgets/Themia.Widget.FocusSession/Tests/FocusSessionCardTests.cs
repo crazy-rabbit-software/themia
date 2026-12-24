@@ -63,6 +63,11 @@ public sealed class FocusSessionCardTests
         Assert.Equal([null, Glyphs.Warning], shown.Facts.Select(f => f.Warning));
         Assert.Equal("Off", shown.Facts[1].Value);
 
+        // The least card with a title bar has room for one line: it says the refusal, as the tile does, never the end alone.
+        var least = TimeFrameLayout.Lay(shown, 200, 100, new TimeMeasures(TimerWalk.Wide, Barred: true, Band: 30));
+        Assert.Contains(least.Texts, t => t.Text.EndsWith("not muted", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(least.Texts, t => t.Text == Glyphs.Warning);
+
         // Switched off by the person it is no fault, and before the start it is not known.
         Assert.Null(Shown(Running(ToggleReading.Of(false))).ContextWarning);
         Assert.Null(Shown(Idle).ContextWarning);
