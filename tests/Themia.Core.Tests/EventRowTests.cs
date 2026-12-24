@@ -126,7 +126,8 @@ public sealed class EventRowTests
         double Real(string text, TypeStep step) => text.Length * step.FontSize * 0.45;
         string[] Said(double width, double height) => [.. EventRowLayout.Of(row, width, height, 60, Real).Texts.Where(t => t.Part != EventPart.Start).Select(t => t.Text).Order(StringComparer.Ordinal)];
         Assert.Equal(["Weekend in the…"], Said(200, 30));
-        Assert.Equal(["Weekend in the…", "until Sun"], Said(200, 40));
+        Assert.Equal(["Weekend in the mountains"], Said(200, 40)); // under "all day · until Sun"
+        Assert.Equal("all day · until Sun", EventRowLayout.Of(row, 200, 40, 60, Real).Of(EventPart.Start)!.Text);
         Assert.Equal(["Weekend in the mountains", "until Sun"], Said(280, 40));
         Assert.Equal(["Weekend in the mountains"], Said(280, 30));
         Assert.Equal(["Weekend in the mountains · until Sun"], Said(400, 30));
@@ -280,8 +281,8 @@ public sealed class EventRowTests
         foreach (var height in new[] { 40.0, 60 })
         {
             Assert.Equal(
-                ["in 18m", "in 18m · Room 4.12", "in 18m · Room 4.12 · Microsoft Teams"],
-                Enumerable.Range(180, 400).Select(w => Facts(w, height)).Distinct().Where(t => t?.Contains("Ana", StringComparison.Ordinal) != true));
+                ["in 18m · Room 4.12", "in 18m · Room 4.12 · Microsoft Teams"],
+                Enumerable.Range((int)EventRowLayout.Arrivals(60, Wide).Times, 400).Select(w => Facts(w, height)).Distinct().Where(t => t?.Contains("Ana", StringComparison.Ordinal) != true));
         }
     }
 
@@ -349,5 +350,95 @@ public sealed class EventRowTests
     {
         Assert.Equal(40, EventRowLayout.TimeColumn(Locale.De, Wide));
         Assert.Equal(60, EventRowLayout.TimeColumn(Locale.En, (t, _) => t.Length * 7));
+    }
+
+    /// <summary>What a row says, fact by fact, whatever part says it.</summary>
+    private static HashSet<string> Facts(EventRow row, EventRowFit fit)
+    {
+        var said = string.Join('|', fit.Texts.Select(t => t.Text));
+        HashSet<string> facts = [.. row.Places.SelectMany(p => p.Split(" · ")).Append(row.Organizer).Append(row.Soon).Where(f => f.Length > 0 && said.Contains(f, StringComparison.Ordinal))];
+        if (said.Contains(row.Start, StringComparison.Ordinal))
+        {
+            facts.Add("start");
+        }
+
+        if (row.Clash.Length > 0 && said.Contains("verlaps", StringComparison.Ordinal))
+        {
+            facts.Add("overlaps");
+        }
+
+        if (fit.Join.Width > 0)
+        {
+            facts.Add("join");
+        }
+
+        var name = fit.Of(EventPart.Name)!;
+        if (row.Name.Length <= EventRowLayout.HeldName.Length && name.Text.StartsWith(row.Name, StringComparison.Ordinal))
+        {
+            facts.Add("name");
+        }
+
+        return facts;
+    }
+
+    [Theory]
+    [InlineData(40, "16:00", 0.475)]
+    [InlineData(60, "4:00 PM", 0.475)]
+    [InlineData(40, "16:00", 0.52)]
+    [InlineData(60, "4:00 PM", 0.52)]
+    public void S21872_a_wider_or_a_higher_row_never_says_less(double times, string start, double em)
+    {
+        double Real(string text, TypeStep step) => Math.Ceiling(text.Length * step.FontSize * (step.SemiBold ? em + 0.02 : em));
+        var next = Row(1) with { Organizer = "Ana Silva" };
+        var rows = new[]
+        {
+            next, next with { Places = ["Microsoft Teams"] }, next with { Soon = "Now, 25m left", Places = ["Microsoft Teams"] }, next with { Soon = "Now, 1h 25m left" }, next with { Next = false, Soon = string.Empty },
+            next with { Next = false, Soon = string.Empty, Places = ["Microsoft Teams"] },
+            Row(2) with { Organizer = "Jonas Weber", Places = ["Microsoft Teams"] }, Row(2), next with { Clash = "Northwind status call", ClashStart = start }, Row(7) with { Organizer = "Lena Hofer", Places = ["Room 3.02"] },
+        };
+        double[] heights = [30, 40, 60];
+        var lost = new List<string>();
+        foreach (var row in rows.Select(r => r with { Start = start, End = start, Range = $"{start}–{start}" }))
+        {
+            foreach (var folds in new[] { false, true })
+            {
+                var said = new Dictionary<(double W, double H), HashSet<string>>();
+                foreach (var height in heights)
+                {
+                    for (var width = 100.0; width <= 900; width += 5)
+                    {
+                        said[(width, height)] = Facts(row, EventRowLayout.Of(row, width, height, times, Real, folds: folds));
+                        foreach (var smaller in new[] { (width - 5, height), (width, height == 60 ? 40 : 30) })
+                        {
+                            if (said.TryGetValue(smaller, out var had) && smaller != (width, height))
+                            {
+                                var joins = said[(width, height)].Contains("join") && !had.Contains("join");
+                                if (height == 40 && joins)
+                                {
+                                    // [S-21872] Join comes into two lines at 300: beside it the facts keep how long until and the room, and leave the call and who first.
+                                    had = [.. had.Except(["Microsoft Teams", "Ana Silva"])];
+                                }
+
+                                if (height == 30 && (width == 180 || width == 260))
+                                {
+                                    // One line has one place beside the name: the time from 180, and how long until in a card from 260.
+                                    had = [.. had.Except(["name"])];
+                                }
+
+                                if (width < 210 && said[(width, height)].Contains(row.Soon))
+                                {
+                                    // In a column how long until takes the time's one line, where both do not fit.
+                                    had = [.. had.Except(["start"])];
+                                }
+
+                                lost.AddRange(had.Except(said[(width, height)]).Select(f => $"{(folds ? "folds " : "")}{row.Soon}/{row.Places.FirstOrDefault()}: '{f}' at {smaller}, not at {width}x{height}"));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(lost.Count == 0, $"{lost.Count}:\n" + string.Join("\n", lost.Take(90)));
     }
 }
