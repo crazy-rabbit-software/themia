@@ -73,9 +73,14 @@
           "scale": 1,
           "config": {
             "kind": "battery",
-            "base": "Row",
-            "hiddenParts": [],
-            "partOrder": []
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "spanSeconds": 3600
           }
         },
         {

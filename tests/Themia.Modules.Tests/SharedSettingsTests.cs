@@ -42,10 +42,10 @@ public sealed class SharedSettingsTests
         ["listDensity"] = ["bluetooth", "calendarAgenda", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fileQuery", "folder", "habitTracker", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
         // [S-18645] The single items on the item bases.
         // [S-20293] Every kind with a head; how it rolls up is the fence's by default, the others hold it once it is on.
-        ["headPlace"] = ["airQuality", "alarm", "bluetooth", "bluetoothDevice", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "countdown", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "rainNextHour", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTime", "screenTimeApps", "stock", "tasks", "topProcesses", "videoStream", "weatherForecast", "weatherNow"],
-        ["headRollUp"] = ["airQuality", "alarm", "bluetooth", "bluetoothDevice", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "countdown", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "rainNextHour", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTime", "screenTimeApps", "stock", "tasks", "topProcesses", "videoStream", "weatherForecast", "weatherNow"],
+        ["headPlace"] = ["airQuality", "alarm", "battery", "bluetooth", "bluetoothDevice", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "countdown", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "rainNextHour", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTime", "screenTimeApps", "stock", "tasks", "topProcesses", "videoStream", "weatherForecast", "weatherNow"],
+        ["headRollUp"] = ["airQuality", "alarm", "battery", "bluetooth", "bluetoothDevice", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "countdown", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "rainNextHour", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTime", "screenTimeApps", "stock", "tasks", "topProcesses", "videoStream", "weatherForecast", "weatherNow"],
         ["headPeek"] = ["fence"],
-        ["itemBase"] = ["battery"],
+        ["itemBase"] = [],
         ["hideWhenIdle"] = ["music"],
         // [S-20660] What each cadence feeds; contacts and exchange rates are asked at fixed intervals.
         ["refresh/weather"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airPollen", "airQuality", "airRagweed", "airUv", "rainNextHour", "weatherCloudCover", "weatherFeelsLike", "weatherForecast", "weatherGusts", "weatherHighLow", "weatherHumidity", "weatherNow", "weatherPrecipitation", "weatherPressure", "weatherSunrise", "weatherSunset", "weatherTemperature", "weatherUv", "weatherWind"],
@@ -57,7 +57,7 @@ public sealed class SharedSettingsTests
         // [S-17720] A meter's only while its style draws the graph, which no new one does; a stock's always.
         ["chartType"] = ["stock"],
         // [S-20965] The meters on the shared card.
-        ["timeSpan"] = ["cpu", "disk", "diskRead", "diskWrite", "gpu", "memory", "network", "networkDownload", "networkUpload", "ping"],
+        ["timeSpan"] = ["battery", "cpu", "disk", "diskRead", "diskWrite", "gpu", "memory", "network", "networkDownload", "networkUpload", "ping"],
     };
 
     /// <summary>A value of each setting no kind starts with: written on one config, it differs from every default.</summary>
@@ -281,42 +281,6 @@ public sealed class SharedSettingsTests
         Assert.False(place.Mixed);
         Assert.Equal("4 widgets", SelectionPage.Words(model, k => ModuleCatalog.Of(k).Name));
         Assert.Equal(Themia.App.Shell.Glyphs.Apps, SelectionPage.Glyph(model));
-    }
-
-    [Fact]
-    public void S2379_the_item_base_is_the_style_tabs_for_one_kind_and_shared_for_several_kinds()
-    {
-        var view = ViewState.Create("v");
-        view.AddRange([Widget("battery", "b1"), Widget("battery", "b2"), Widget("weatherNow", "other"), Widget("clock", "c1"), Widget("clock", "c2")]);
-        ((Themia.Sdk.Bases.IItemBase)view.Find("b2")!.Config).Base = Themia.Sdk.Bases.ItemBase.Tile;
-        var state = new AppState { Views = [view] };
-
-        // One widget whose item base is its look: the Layout tab holds it, read as the widget holds it.
-        var one = SelectionPage.Of(state, Selecting(view, "b1"), view.Design)!;
-        Assert.Equal(new WidgetId("battery"), one.Offer.BaseKind);
-        Assert.Equal(Themia.Sdk.Bases.ItemBase.Row, one.Offer.Base);
-        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(one, ownLines: true));
-
-        // Several of that kind: the base on the Layout tab (Mixed while they differ), not under For all of them.
-        var two = SelectionPage.Of(state, Selecting(view, "b1", "b2"), view.Design)!;
-        Assert.Null(two.Offer.Base);
-        Assert.Equal(SharedSettings.ItemBase, two.BaseRow?.Setting);
-        Assert.True(two.BaseRow!.Mixed);
-        Assert.DoesNotContain(two.Shared, r => r.Setting == SharedSettings.ItemBase);
-        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(two, ownLines: true));
-
-        // Several kinds that share it: the base one of what they share, never a look on the Layout tab.
-        var kinds = SelectionPage.Of(state, Selecting(view, "b1", "other"), view.Design)!;
-        Assert.Null(kinds.Offer.BaseKind);
-        Assert.Null(kinds.BaseRow);
-        Assert.Contains(kinds.Shared, r => r.Setting == SharedSettings.ItemBase);
-        Assert.False(kinds.Offer.HasLooks);
-
-        // A styled kind's style is its look; a style and a base are never both offered.
-        var clocks = SelectionPage.Of(state, Selecting(view, "c1", "c2"), view.Design)!;
-        Assert.True(clocks.Offer.HasStyle);
-        Assert.Null(clocks.Offer.BaseKind);
-        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(clocks, ownLines: false));
     }
 
     [Fact]

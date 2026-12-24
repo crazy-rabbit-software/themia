@@ -864,8 +864,8 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   their own states stay), and the properties menu (its options stay hidden where they change nothing).
   As built: Brightness [S-4445], Volume ([S-21016]), Mixer ([S-19762]), Battery details and GPU
   details ([S-1942]), GPU [S-433], Audio visualizer [S-14265], the quick-setting toggles ([S-3904]: their
-  own item in its disabled state) and the power buttons (already so). The Battery is a device item: no battery is its
-  line saying so, no reading ([S-17182]).
+  own item in its disabled state) and the power buttons (already so). The Battery without a battery says so,
+  no graph and no track ([S-21446]).
 - **[S-1941]** What the content stands at (`Unavailable`): a level part (a slider's thumb, a battery's
   fill, a ring's sweep, a gauge) at the middle, `Share` 0.5 (`Percent` 50 on a
   slider), claiming neither empty nor full; a number is never made up: the figure reads "--" ([S-82]).
@@ -2668,7 +2668,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   cards of 1 × 1, 2 × 1 and 2 × 2 cells packed with no hole and no overlap: Clock and Calendar (the month) on top, a
   power button and the Wi-Fi toggle tile under the clock, Tasks, the network history graph and Music (now playing) under
   them, down the right the weather station joined (Weather summary, its humidity ([S-13900]), the forecast: one join's tiles split the gap
-  between them and meet, so they draw as one panel, [S-2240]), and under it the Battery item across both columns ([S-17182]). Each
+  between them and meet, so they draw as one panel, [S-2240]), and under it the Battery across both columns ([S-21446]). Each
   box holds its kind's least size; a kind whose size follows a count shows what its box holds ([S-2442]). The bento
   stands in the display's middle on its grid lines, placed as the desktop places cards so their frost is the
   desktop's, and the cards join by the desktop's own path. The card draws them in the design as it stands: each
@@ -17142,7 +17142,7 @@ Moved with the widget into its module: `src/Widgets/Themia.Widget.Stopwatch/SPEC
   and medium) on the family's icon sizes (16, 32, 48, [S-6704]); the kind's glyph (`DriveRules.Glyph`,
   secondary) until it is in, always for a share (never asked for a picture: that is a question to the
   server), and in a render, whose drives are not this PC's (`DriveIcon`). A disconnected share says so
-  in words ([S-4671]); its picture wears no badge.
+  in words ([S-21452]); its picture wears no badge.
 - **[S-4660]** Which drives are removable (`DriveRules.IsRemovable`, Eject's rule): a stick or a card (removable), a disc
   (optical) and an external disk (hot-plug fixed) that is there; an empty reader is not. (Removable drives, the widget that
   listed them, is the USB sticks' list since 2026-11-23, [S-16656].)
@@ -17151,7 +17151,7 @@ Moved with the widget into its module: `src/Widgets/Themia.Widget.Stopwatch/SPEC
 - **[S-4670]** Drive (add menu: Devices & power, [S-3511]): one drive (`drive`, a root; empty for the system drive; anything
   else is repaired to the system drive at load). A drive that is not there keeps its card, "Not
   connected".
-- [S-4671], [S-4675], [S-4672], [S-4673], [S-6274], [S-4674]: moved with the Drive widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Drive/`).
+- [S-4674]: moved with the Drive widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Drive/`).
 
 ### The item base and device items (ITEMS, DEVICES)
 

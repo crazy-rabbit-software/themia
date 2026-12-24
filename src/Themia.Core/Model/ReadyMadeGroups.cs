@@ -245,8 +245,7 @@ public static class ReadyMadeGroups
     ]) { Title = Str.Groups_Recipe_Ping };
 
     /// <summary>
-    /// [S-11090] Battery: the charge (the battery widget has no graph of its own; the old charge metric that drew one is
-    /// gone, WR-58).
+    /// [S-11090] Battery: how long it lasts, in the card's one row ([S-21446]).
     /// </summary>
     public static ReadyMadeGroup Battery { get; } = new("battery", Str.Groups_Recipe_Battery, Str.Groups_Recipe_BatteryAbout, Glyphs.Battery, AddFolderId.Devices,
     [

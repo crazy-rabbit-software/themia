@@ -22,19 +22,6 @@ public sealed class SystemStateFixtureTests
     private static string Fixture([CallerFilePath] string here = "")
         => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "Fixtures", "state-system-configured.json"));
 
-    [Fact]
-    public void S17183_a_placed_battery_of_the_old_styles_keeps_its_card_and_drops_its_style_loudly()
-    {
-        // The Battery widget became a device item ([S-17182]): a card that still holds its Number/Battery/Ring style loads
-        // as the battery item, the old key dropped with one repair line, nothing else of the file touched.
-        var old = Fixture().Replace("\"kind\": \"battery\",", "\"kind\": \"battery\",\n            \"style\": \"ring\",", StringComparison.Ordinal);
-        var parsed = StateDocument.Parse(old);
-
-        Assert.IsType<BatteryConfig>(Assert.Single(parsed.State!.Views).Widgets[2].Config);
-        var repair = Assert.Single(parsed.Repairs);
-        Assert.Contains("style", repair, StringComparison.Ordinal);
-    }
-
     [Theory]
     [InlineData("number")]
     [InlineData("graphBehind")]
@@ -78,8 +65,7 @@ public sealed class SystemStateFixtureTests
         var cpu = Assert.IsType<CpuConfig>(configs[0]);
         Assert.Equal((HeadPlace.Top, 3600), (cpu.Head.Place, cpu.SpanSeconds));
         Assert.IsType<MemoryConfig>(configs[1]);
-        // [S-17182] The battery is a device item now: its parts, no style.
-        Assert.Empty(Assert.IsType<BatteryConfig>(configs[2]).HiddenParts);
+        Assert.IsType<BatteryConfig>(configs[2]);
         var disk = Assert.IsType<DiskConfig>(configs[3]);
         Assert.Equal((DiskScope.OneDrive, "D:\\"), (disk.Scope, disk.Drive));
         Assert.IsType<NetworkConfig>(configs[4]);
