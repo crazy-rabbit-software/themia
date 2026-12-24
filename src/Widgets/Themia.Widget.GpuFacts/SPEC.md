@@ -16,11 +16,11 @@ over the hub's GPU feed, the menu's adapter line, the JSON context), `Localizati
 - **[S-22242]** **What each says** (`GpuCards.Of`; the figure, the one reason under it, the context, the picture, the partner rows). Only what is read is said:
   a load, a fan or a clock the driver does not report leaves its piece and its row out.
   - `gpuDedicatedMemory`: "2.2 of 8 GB", the rail; "5.8 GB free", the adapter (with several adapters it comes first); "28% used"; load, temperature, shared
-    memory. Tight from 70 % used, Nearly full from 90.
-  - `gpuSharedMemory`: "0.21 of 16 GB", alone "214 MB", the rail; "16 GB free", "part of the PC's memory"; "1% used"; GPU memory, load. No level.
+    memory. Tight from 70 % used, Nearly full (short "Full") from 90. Its short name is "VRAM"; "GPU" is the temperature's and the clock's, as "CPU" is the processor's.
+  - `gpuSharedMemory`: "0.21 of 16 GB", alone "214 MB" (without its unit "0.21", as the GPU memory beside it), the rail; "16 GB free", "part of the PC's memory"; "1% used"; GPU memory, load. No level.
   - `gpuTemperature`: "53 °C", its word; load, fan; the scale from 20 to 105 °C with a mark where Warm and Hot begin: the driver's own warning and
     maximum ([S-22241]), else 80 and 90 °C; clock, GPU memory.
-  - `gpuFan`: "2,150 RPM", "Off" while it stands still; "load 14%"; "GPU at 53 °C"; load, clock, GPU memory.
+  - `gpuFan`: "2,150 RPM", never rounded nor in thousands (the number alone where its unit has no room, its glyph where that has none), "Off" while it stands still; "load 14%"; "GPU at 53 °C"; load, clock, GPU memory.
   - `gpuClock`: "1,605 MHz", small "1.6 GHz"; "load 14%"; "GPU at 53 °C"; load, memory clock, fan.
   - `gpuMemoryClock`, a constant: "8,001 MHz"; "2.2 of 8 GB used", load; clock, GPU memory, load.
 

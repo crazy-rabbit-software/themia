@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 
 namespace Themia.Widget.GpuFacts;
@@ -34,7 +35,7 @@ internal static class GpuCards
             Sensors = detail.Sensors with
             {
                 Celsius = detail.Sensors.Celsius is null ? null : 100,
-                FanRpm = detail.Sensors.FanRpm is null ? null : 8888,
+                FanRpm = Turning(detail, 8888),
                 CoreMhz = detail.Sensors.CoreMhz is null ? null : 8888,
                 MemoryMhz = detail.Sensors.MemoryMhz is null ? null : 88888,
             },
@@ -43,14 +44,17 @@ internal static class GpuCards
         yield return wide with { DedicatedUsed = Used(detail.DedicatedUsed, detail.DedicatedTotal, t => FactBytes.WidestAlone(t)), SharedUsed = Used(detail.SharedUsed, detail.SharedTotal, t => FactBytes.WidestAlone(t)) };
         yield return wide with { DedicatedUsed = Used(detail.DedicatedUsed, detail.DedicatedTotal, t => t - FactBytes.WidestAlone(t)), SharedUsed = Used(detail.SharedUsed, detail.SharedTotal, t => t - FactBytes.WidestAlone(t)) };
 
-        // A fan that turns slowly has three digits in the least card ("888"), a quick one two signs ("9k").
+        // A fan that turns slowly has three digits.
         yield return wide with
         {
-            Sensors = wide.Sensors with { FanRpm = detail.Sensors.FanRpm is null ? null : 888 },
+            Sensors = wide.Sensors with { FanRpm = Turning(detail, 888) },
             DedicatedUsed = Used(detail.DedicatedUsed, detail.DedicatedTotal, t => t),
             SharedUsed = Used(detail.SharedUsed, detail.SharedTotal, t => t),
         };
     }
+
+    /// <summary>A fan that turns, at <paramref name="rpm"/>; one that stands is in another state, with no other value to hold a place for.</summary>
+    private static double? Turning(GpuDetail detail, double rpm) => detail.Sensors.FanRpm is { } now && Math.Round(now) > 0 ? rpm : detail.Sensors.FanRpm;
 
     private static FactCard Read(Locale locale, string key, GpuDetail detail, bool several, MeterSpan? load)
     {
@@ -117,6 +121,7 @@ internal static class GpuCards
 
     private static IReadOnlyList<string> Tags(Locale locale, string key) => [(key switch
     {
+        "dedicated" => GpuFactsStr.GpuFacts_Tag_Dedicated,
         "shared" => GpuFactsStr.GpuFacts_Tag_Shared,
         "fan" => GpuFactsStr.GpuFacts_Tag_Fan,
         "memoryClock" => GpuFactsStr.GpuFacts_Tag_MemoryClock,
@@ -147,7 +152,7 @@ internal static class GpuCards
         return Card(locale, kind, FactBytes.Figures(locale, used, total)) with
         {
             Limit = FactBytes.Limit(locale, total),
-            Level = FactLevels.Memory(locale, share),
+            Level = FactLevels.Memory(locale, share) is { Colour: ColourRole.Critical } level ? level with { Short = GpuFactsStr.GpuFacts_Full.Text(locale) } : FactLevels.Memory(locale, share),
             SmallPicture = new FactRail(share),
             Picture = new FactRail(share, Used(locale, share)),
 
@@ -172,6 +177,7 @@ internal static class GpuCards
         {
             Names = integrated ? [GpuFactsStr.GpuFacts_SharedOnly.Text(locale), .. card.Names.Skip(1)] : card.Names,
             Limit = FactBytes.Limit(locale, total),
+            Dot = FactFigure.Of(card.Figures[0].Parts[0].Number) with { StandIn = true },
             SmallPicture = new FactRail(share),
             Picture = new FactRail(share, Used(locale, share)),
             Context = [Free(locale, used, total), integrated
@@ -215,7 +221,8 @@ internal static class GpuCards
         return card with
         {
             Kind = stands ? FigureKind.Text : FigureKind.Number,
-            Dot = stands ? null : FactFigure.Of(rpm < 1000 ? LocaleFormat.Integer(locale, (long)Math.Round(rpm)) : GpuFactsStr.GpuFacts_Thousands.Format(locale, ("value", LocaleFormat.Number(locale, rpm / 1000, 0)))),
+            // Off is said in letters wherever it fits.
+            Glyph = stands ? null : kind.Glyph,
             Note = LoadNote(locale, detail),
             Context = Pieces(TemperaturePiece(locale, detail)),
             Rows = Rows(LoadRow(locale, detail), ClockRow(locale, detail), MemoryRow(locale, detail)),
