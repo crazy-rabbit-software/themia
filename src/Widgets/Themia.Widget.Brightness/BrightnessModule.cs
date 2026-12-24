@@ -15,7 +15,7 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Brightness;
 
-/// <summary>[S-4440] [S-19755] The display brightness: one item of the bases, the sun, the title over the slider, the level; every display together or the one it is on. SPEC.md beside this file.</summary>
+/// <summary>[S-4440] [S-21010] The display brightness: a slider at every size, one a screen on a larger card, the battery and night light under them. SPEC.md beside this file.</summary>
 public sealed class BrightnessModule : IWidgetModule
 {
     /// <summary>[S-2027] What a click on the card opens ([S-2000]).</summary>
@@ -32,7 +32,7 @@ public sealed class BrightnessModule : IWidgetModule
         Label = BrightnessStr.Panels_Brightness_Label.Local(),
         Description = BrightnessStr.Panels_Brightness_Desc.Local(),
         Glyph = Glyphs.Brightness,
-        Sizing = c => BrightnessFace.Sizing((BrightnessConfig)c),
+        Sizing = _ => WidgetSizing.Of(300, 60),
         Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Devices, 1, 0),
     };

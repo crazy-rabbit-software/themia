@@ -1,11 +1,47 @@
 {
-  "$englishOnly": [],
+  "$englishOnly": [
+    "brightness.battery",
+    "brightness.batteryLeft",
+    "brightness.builtIn",
+    "brightness.monitor",
+    "brightness.monitorNumber",
+    "brightness.night",
+    "brightness.noScreen",
+    "brightness.noScreenToDim",
+    "brightness.noneWord",
+    "brightness.otherLevel",
+    "brightness.others",
+    "brightness.screen",
+    "brightness.screens",
+    "brightness.warm",
+    "brightness.warmSince"
+  ],
+  "brightness.battery": "Battery",
+  "brightness.batteryLeft": "{time} left",
+  "brightness.builtIn": "Built-in",
+  "brightness.monitor": "Monitor",
+  "brightness.monitorNumber": "Monitor {number}",
+  "brightness.night": "Night",
+  "brightness.noScreen": "No screen",
+  "brightness.noScreenToDim": "No screen to dim",
+  "brightness.noneWord": "None",
+  "brightness.otherLevel": "{screen} {level}",
+  "brightness.others": {
+    "one": "{count} other",
+    "other": "{count} others"
+  },
+  "brightness.screen": "Screen",
+  "brightness.screens": {
+    "one": "{count} screen",
+    "other": "{count} screens"
+  },
+  "brightness.warm": "Warm",
+  "brightness.warmSince": "Warm since {time}",
   "panels.brightness.all": "All screens",
   "panels.brightness.desc": "One slider for the display brightness",
   "panels.brightness.label": "Brightness",
-  "panels.brightness.level": "Brightness {level}",
-  "panels.brightness.none": "No display brightness to set",
+  "panels.brightness.none": "No screen here can be dimmed",
   "panels.brightness.own": "Only the screen it's on",
-  "panels.brightness.ownNone": "This display's brightness can't be set",
+  "panels.brightness.ownNone": "This screen cannot be dimmed",
   "panels.brightness.screensLabel": "Screens it dims"
 }
