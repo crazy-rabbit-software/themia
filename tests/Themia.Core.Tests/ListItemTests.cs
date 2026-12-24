@@ -827,7 +827,7 @@ public sealed class ListItemTests
                 bool?[] order =
                 [
                     more > 0 ? said.More : null, said.Line.Search, chevron > 0 ? said.Line.Chevron : null, said.Phrase == 0,
-                    lead ? said.Lead : null, !said.Short, said.Line.Type >= 14,
+                    lead ? said.Lead : null, shorter is null ? null : !said.Short, said.Line.Type >= 14,
                 ];
                 Assert.True(order.OfType<bool>().SkipWhile(stands => !stands).All(stands => stands), $"{width}: {string.Join(' ', order)}");
 
@@ -876,7 +876,8 @@ public sealed class ListItemTests
         // "Air quality" 80 wide, "Air" 24: whole down to its own width beside the parts, the short word under it.
         Assert.False(HeadForms.Shortens(100, 80, 20, 24));
         Assert.True(HeadForms.Shortens(99, 80, 20, 24));
-        Assert.Equal(new HeadLine(false, false, false, true, FamilyType.BodyStrong.FontSize), HeadForms.Bar(99, 24, 20, 0, 0));
+        var under = HeadForms.Up(99, 80, 24, 20, 28, 24, 0, mark: true, lead: false);
+        Assert.Equal((true, new HeadLine(false, false, false, true, FamilyType.BodyStrong.FontSize)), (under.Short, under.Line));
 
         // A kind without one, or one no shorter than the title, keeps the title.
         Assert.False(HeadForms.Shortens(40, 80, 20, 0));
@@ -884,6 +885,29 @@ public sealed class ListItemTests
 
         // It never comes and goes: once the title is whole, every wider bar has it.
         Assert.All(Enumerable.Range(20, 781), room => Assert.Equal(room < 100, HeadForms.Shortens(room, 80, 20, 24)));
+    }
+
+    [Fact]
+    public void S22484_a_rolled_up_bar_brings_nothing_back_as_it_gets_narrower()
+    {
+        // Title 80, a count of 40, the search 28, the chevron 24; with and without a mark and a shorter word.
+        foreach (var (lead, shorter) in new[] { (false, 0.0), (true, 0), (false, 30), (true, 30) })
+        {
+            HeadSaid? before = null;
+            for (var room = 10; room <= 400; room++)
+            {
+                var said = HeadForms.Up(room, 80, shorter, 0, 28, 24, 40, mark: true, lead);
+                if (before is { Line.Title: true } less)
+                {
+                    Assert.True(said.Line.Title && said.Line.Type >= less.Line.Type && (less.Short || !said.Short) && (said.Lead || !less.Lead)
+                        && (said.Line.Overview || !less.Line.Overview) && (said.Line.Chevron || !less.Line.Chevron) && (said.Line.Search || !less.Line.Search), $"{room} says less than {room - 1}");
+                }
+
+                before = said;
+            }
+
+            Assert.Equal((new HeadLine(true, true, true, true, 14), false, lead), (before!.Value.Line, before.Value.Short, before.Value.Lead));
+        }
     }
 
     [Fact]

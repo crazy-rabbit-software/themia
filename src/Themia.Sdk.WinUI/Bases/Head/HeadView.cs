@@ -1245,23 +1245,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
         else
         {
-            var alone = _box is null;
-            (_worded, _mores) = (-1, false);
-            HeadLine At(double wide) => HeadForms.Bar(wide, NaturalTitle(), trail, search, chevron, OverviewLeast(), alone);
-            line = At(room - (marked ? HeadForms.LeadRoom : 0));
-            _leads = marked && line.Title && line.Type >= FamilyType.BodyStrong.FontSize;
-            if (marked && !_leads)
-            {
-                // The mark leaves before the title gives anything up; what left before it stays gone.
-                line = HeadForms.Bar(room, NaturalTitle(), trail, 0, 0, 0, alone);
-            }
-
-            // [S-22484] The kind's shorter word before the type goes down: what already left stays gone, so a narrower bar never says more.
-            shorter = HeadForms.Shortens(room, NaturalTitle(), trail, little) ? word : null;
-            if (shorter is not null)
-            {
-                line = HeadForms.Bar(room, little, trail, 0, 0, 0, alone);
-            }
+            var said = HeadForms.Up(room, NaturalTitle(), little, trail, search, chevron, OverviewLeast(), _box is null, marked);
+            (line, _worded, shorter, _leads, _mores) = (said.Line, said.Phrase, said.Short ? word : null, said.Lead, said.More);
         }
 
         if (_shortened != shorter)
