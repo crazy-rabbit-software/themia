@@ -56,9 +56,8 @@ internal sealed partial class DesktopItemView
 
         // [S-21771] A name the user gave is only ever cut.
         var names = _config.Label.Length > 0 ? [full] : DeskThings.Names(thing, full);
-        var answerStep = face.Alarm ? FamilyType.Caption with { SemiBold = true } : FamilyType.Caption;
         double Answer(DeskThingWord word) => word.Measure.Length == 0 ? 0
-            : Measured(word.Measure, answerStep) + (word.Bolt ? FamilySpace.S1 + FamilyType.CaptionSize : 0);
+            : Measured(word.Measure, IconFacts.Step(word, face.Alarm)) + (word.Bolt ? FamilySpace.S1 + FamilyType.CaptionSize : 0);
         var (name, answer) = DeskThingCell.Say(_look, places, names, face.Words, text => Measured(text, _look.NameType), Answer);
         var oneLine = DeskThingCell.OneLine(_look);
 

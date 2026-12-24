@@ -17,9 +17,9 @@ public sealed class DeskThingCellTests
     /// <summary>A character is six wide: the forms' lengths decide.</summary>
     private static double Six(string text) => text.Length * 6;
 
-    private static double Six(DeskThingWord word) => Six(word.Measure);
+    private static double Six(DeskThingWord word) => Six(word.Measure) * (word.Small ? 0.75 : 1);
 
-    private static readonly DeskThingWord[] Free = [new("419 GB free of 931 GB") { OwnLine = true }, new("419 GB free"), new("419 GB")];
+    private static readonly DeskThingWord[] Free = [new("419 GB free of 931 GB") { OwnLine = true }, new("419 GB free")];
 
     [Theory]
     [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below, 60, 90, 40, 56, 52, 14, 74, 32)]
@@ -96,23 +96,23 @@ public sealed class DeskThingCellTests
     }
 
     [Theory]
-    [InlineData(52, "419 GB")]
+    [InlineData(50, "419 GB free", true)]
+    [InlineData(49, null)]
     [InlineData(68, "419 GB free")]
     [InlineData(122, "419 GB free")]
     [InlineData(132, "419 GB free of 931 GB")]
-    [InlineData(20, "419 GB")]
-    public void S21765_the_longest_wording_that_fits_whole_is_drawn(double room, string drawn)
+    public void S21765_the_longest_wording_that_fits_whole_is_drawn_else_the_shortest_small_and_never_a_bare_figure(double room, string? drawn, bool small = false)
     {
         var places = new DeskThingPlaces(new(0, 0, 200, 16), new(0, 16, room, 16), null);
         var (name, answer) = DeskThingCell.Say(Cell(DesktopIconSize.Medium, DesktopIconLayout.Below), places, ["System (C:)"], Free, Six, Six);
 
-        Assert.Equal(("System (C:)", drawn), (name, answer!.Value.Text));
+        Assert.Equal(("System (C:)", drawn, small), (name, answer?.Text, answer?.Small == true));
     }
 
     [Theory]
     [InlineData(160, "System (C:)", "419 GB free")]
-    [InlineData(120, "System (C:)", "419 GB")]
-    [InlineData(102, "System C:", "419 GB")]
+    [InlineData(144, "System (C:)", "419 GB free")]
+    [InlineData(132, "System C:", "419 GB free")]
     public void S21774_in_a_one_line_row_the_answer_gives_way_to_the_whole_name(double room, string name, string answer)
     {
         // Never the wording with the size, however wide the row is: it reads as a sentence of its own.

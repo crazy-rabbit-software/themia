@@ -15294,7 +15294,8 @@ module's `FenceTests`.
   `DeskThingsTests.S21763_`, `DesktopCommandsTests.S21763_`.
 - **[S-21765]** **The words that fit**: a face gives its fact in several wordings, the longest first, and the cell draws the longest
   that fits whole (`DeskThings.Fit`), measured, so it holds in every language; a battery is measured as if it were full, so its
-  wording never changes while it runs down. A name too long loses a drive's brackets, then its letter leads and is never cut; a
+  wording never changes while it runs down. An amount stands with its word at every size ("38 GB free", never "38 GB"); where the
+  shortest wording does not fit at 12 it is drawn at 9, and where not even that fits the level stands alone with the name. A name too long loses a drive's brackets, then its letter leads and is never cut; a
   device's loses its maker. A name the user gave is only ever cut. The short words, where the reason does not fit (80 wide, below the
   picture): **Away** for a drive or a device that is not there, **Offline** for a share out of reach; the tip keeps the whole reason.
   Tests `DeskThingsTests.S21765_`.

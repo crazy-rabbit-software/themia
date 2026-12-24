@@ -130,7 +130,7 @@ public static class DeskThingCell
         ArgumentNullException.ThrowIfNull(answer);
         if (!OneLine(look))
         {
-            return (DeskThings.Fit(names, places.Name.Width, name), places.Answer is { } line && words.Count > 0 ? DeskThings.Fit(words, line.Width, answer) : null);
+            return (DeskThings.Fit(names, places.Name.Width, name), places.Answer is { } line ? DeskThings.Answer(words, line.Width, answer) : null);
         }
 
         List<DeskThingWord> forms = [.. words.Where(w => !w.OwnLine)];
