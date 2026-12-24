@@ -350,8 +350,9 @@ internal partial class FolderView
     /// <summary>[S-22204] The title bar's phrase, over the whole list and not what a search keeps of it.</summary>
     private void ApplyPhrase(bool shows)
     {
-        Head.PhraseFigure = _source.PhraseFigure;
-        Head.Phrase = shows && _source.Snapshot.Status == FolderListingStatus.Ok ? ItemFact.Of(_source.Phrase(Listed())) : null;
+        var phrase = shows && _source.Snapshot.Status == FolderListingStatus.Ok ? ItemFact.Of(_source.Phrase(Listed())) : null;
+        Head.PhraseFigure = _source.PhraseFigure(phrase);
+        Head.Phrase = phrase;
     }
 
     /// <summary>A line button that cannot act now (no way back, at the root): its glyph in the disabled role ([S-1940]).</summary>

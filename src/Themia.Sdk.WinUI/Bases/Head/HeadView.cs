@@ -290,9 +290,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
     private ItemFact? _phraseFigure;
 
     /// <summary>
-    /// [S-22485] The phrase's figure where its first number alone is not the answer ("23h 8m" of "7 days, 23h 8m", "42.8 GB" of "42.8 GB free"):
-    /// what still stands in a narrow bar. Null: the first number. [S-22488] <see cref="HeadPhrase.NoFigure"/>: the phrase has none and leaves before the
-    /// title gives anything up.
+    /// [S-22485] The phrase's figure ("23h 8m" of "7 days, 23h 8m", "42.8 GB" of "42.8 GB free"): what still stands in a narrow bar; a count's is
+    /// <see cref="CountPhrase"/>'s. [S-22488] Null or <see cref="HeadPhrase.NoFigure"/>: the phrase has none, whatever numbers are in it, and leaves
+    /// before the title gives anything up.
     /// </summary>
     public ItemFact? PhraseFigure
     {
@@ -305,6 +305,13 @@ public sealed partial class HeadView : Grid, IStatusRoom
                 Reword();
             }
         }
+    }
+
+    /// <summary>[S-22485] A <paramref name="phrase"/> that opens with its count ("3 unread"): that number is its figure (<see cref="HeadPhrase.Count"/>).</summary>
+    public void CountPhrase(ItemFact? phrase)
+    {
+        PhraseFigure = HeadPhrase.Count(phrase);
+        Phrase = phrase;
     }
 
     /// <summary>The phrase's wordings, fullest first, whether the last is a figure, and which stands now (-1: none).</summary>

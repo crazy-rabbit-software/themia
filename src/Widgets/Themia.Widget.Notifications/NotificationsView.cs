@@ -93,7 +93,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         Children.Add(_frame);
 
         // [S-22065] The title bar's phrase: how many there are, whatever the search finds.
-        _binding.Drawn += () => _frame.Head.Phrase = ItemFact.Of(NotificationsSpec.Phrase(_source.Count));
+        _binding.Drawn += () => _frame.Head.CountPhrase(ItemFact.Of(NotificationsSpec.Phrase(_source.Count)));
 
         // [S-20436] Rolled up, the head says how many there are, whatever the search finds.
         _binding.Drawn += () => _frame.Head.Overview(NotificationsModule.Glyph, _source.Count, static n => NotificationsStr.Notifications_Head_Count.Plural(n));

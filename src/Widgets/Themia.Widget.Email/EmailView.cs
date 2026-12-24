@@ -87,7 +87,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
         Strings.Changed += OnLanguage;
 
         // [S-22047] The title bar's phrase: what the list is asked first. Nothing unread says nothing.
-        _binding.Drawn += () => _frame.Head.Phrase = ItemFact.Of(MailSpec.Phrase((int?)_binding.Last.Count));
+        _binding.Drawn += () => _frame.Head.CountPhrase(ItemFact.Of(MailSpec.Phrase((int?)_binding.Last.Count)));
 
         // [S-20166] Rolled up, the head says how many of the messages listed are unread.
         _binding.Drawn += () => _frame.Head.Overview(Glyphs.Mail, (int?)_binding.Last.Count, static n => EmailStr.Email_Head_Unread.Plural(n));

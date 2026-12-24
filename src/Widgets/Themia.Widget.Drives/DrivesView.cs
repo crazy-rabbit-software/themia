@@ -149,7 +149,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
 
         // [S-20411] Rolled up, the head says how many there are.
         _frame.Head.Overview(Kind.Glyph, drives.Count, static n => DrivesStr.Drives_Head_Count.Plural(n));
-        _frame.Head.Phrase = DriveRows.Phrase(locale, drives);
+        _frame.Head.CountPhrase(DriveRows.Phrase(locale, drives));
         _list.PartTitle = ItemMenuLines.DevicePartName;
         _list.Fields = DriveRows.Fields(locale, _config.Shows != DrivesShows.NetworkDrives);
         var shape = DriveRows.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement, _config.Charts);

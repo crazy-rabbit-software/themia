@@ -567,7 +567,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         var all = Rows(today);
 
         // [S-22082] Its phrase counts the whole list, not what a search or a filter's screen leaves.
-        Head.Phrase = all is { Count: > 0 } ? TaskSpec.Phrase(Strings.Current, all, today, TimeZoneInfo.Local, PartRules.Shows(_config, TasksPart.DueDate)) : null;
+        Head.CountPhrase(all is { Count: > 0 } ? TaskSpec.Phrase(Strings.Current, all, today, TimeZoneInfo.Local, PartRules.Shows(_config, TasksPart.DueDate)) : null);
         RollUp(all, today);
 
         // [S-18850] The head's search: the tasks whose title holds every word typed (root [S-18804]), in their order.

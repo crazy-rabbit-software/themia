@@ -98,7 +98,7 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
         {
             _frame.Head.Overview(Glyphs.Calendar, _source.LeftToday, static n => MeetingsStr.Meetings_Head_Today.Format(("count", LocaleFormat.Integer(n))));
             _frame.Head.Phrase = ItemFact.Of(_source.Phrase);
-            _frame.Head.PhraseFigure = ItemFact.Of(_source.PhraseFigure);
+            _frame.Head.PhraseFigure = ItemFact.Of(_source.PhraseFigure) ?? HeadPhrase.Count(_frame.Head.Phrase);
             _small.Show(_source.Face);
         };
         _binding.Status.Place(this);

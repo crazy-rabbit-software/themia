@@ -73,7 +73,7 @@ and on a system process for the notice).
   `ProcessItemsTests.S22181_`.
 - **[S-22182]** Ranked by processor only programs from 0.1 % on are listed, the busiest always; by memory every one. Tests
   `ProcessItemsTests.S22182_`.
-- **[S-22183]** **The title bar's phrase** is the whole: "31% CPU", ranked by memory "16.6 of 32 GB" (`SystemSource.Cpu`,
+- **[S-22183]** **The title bar's phrase** is the whole: "31% CPU", ranked by memory "17 of 32 GB", in a narrow bar "31%" and "17 GB" (`SystemSource.Cpu`,
   `SystemSource.Memory`, the one it needs); nothing until it is read. Tests `ProcessItemsTests.S22183_`.
 - **[S-22184]** **In a card too small for its title bar and items** (`ProcessFace`; the shared small forms, [S-22110]): the heaviest program and the figure
   it is ranked by, in Dense the other figure under them; a larger card never says less of it ([S-22111]). No title bar says what the percentage is of, so the

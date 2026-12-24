@@ -161,8 +161,9 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
     /// <summary>[S-22183] [S-22185] The phrase as it is now, and what the bar says rolled up.</summary>
     private void Say()
     {
-        var phrase = _shown.Count == 0 ? null
-            : TopProcessesRules.Phrase(Strings.Current, _config.SortBy, _load.HasValue ? _load.Value.Fraction : null, _memory.HasValue ? _memory.Value : null);
+        MemorySnapshot? memory = _memory.HasValue ? _memory.Value : null;
+        var phrase = _shown.Count == 0 ? null : TopProcessesRules.Phrase(Strings.Current, _config.SortBy, _load.HasValue ? _load.Value.Fraction : null, memory);
+        _frame.Head.PhraseFigure = TopProcessesRules.PhraseFigure(Strings.Current, _config.SortBy, phrase, memory);
         _frame.Head.Phrase = phrase;
         _frame.Head.Overview(TopProcessesRules.Rolled(Strings.Current, _ranked, _config.SortBy, phrase));
     }
