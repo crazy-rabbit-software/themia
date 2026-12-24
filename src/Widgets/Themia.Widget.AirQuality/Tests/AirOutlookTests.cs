@@ -69,7 +69,15 @@ public sealed class AirOutlookTests
         Assert.Equal("Fair" + how, AirText.Answer(air, named: false));
         Assert.Equal("Air is fair" + how, AirText.Answer(air, named: true));
         Assert.Equal(day is null ? "" : day == "all week" ? "All week" : "Through " + day, AirText.Ends(air).FirstOrDefault() ?? "");
-        Assert.Equal(day is null ? "" : "Up to 25", Said(AirText.Coming(air, Clean)));
+        Assert.Empty(AirText.Coming(air, Clean));
+    }
+
+    [Fact]
+    public void S21232_steady_air_says_how_high_it_goes_only_where_that_is_over_the_reading()
+    {
+        Assert.Equal("Up to 30", Said(AirText.Coming(Look(25, Hours((25, 40), (30, 58))), Clean)));
+        Assert.Empty(AirText.Coming(Look(25, Hours((25, 40), (25.4, 58))), Clean));
+        Assert.Empty(AirText.Coming(Look(25, Hours((20, 98))), Clean));
     }
 
     [Fact]

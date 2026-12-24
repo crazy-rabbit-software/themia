@@ -192,14 +192,17 @@ public static class AirText
     /// <summary>
     /// [S-21232] The sentence's line, one wording in every form: what comes and when ("Moderate on Friday evening"), only what where the
     /// sentence has said the whole moment ("until tonight") or no more fits ("Then moderate"); air that stays as it is how high its index
-    /// goes ("Up to 30"); with no hours to say either the worst pollen, else the UV.
+    /// goes ("Up to 30"), nothing where it goes no higher than now; with no hours to say either the worst pollen, else the UV.
     /// </summary>
     public static IReadOnlyList<string> Coming(AirOutlook air, AirReading reading)
     {
         ArgumentNullException.ThrowIfNull(air);
         if (air.End is not { } end)
         {
-            return Stays(air) is { } top ? [AirQualityStr.Online_Air_Say_UpTo.Format(("index", Index(top)))] : Aside(reading);
+            // An index that never leaves the reading's is on the card already.
+            return Stays(air) is not { } top ? Aside(reading)
+                : Math.Round(top, MidpointRounding.AwayFromZero) > Math.Round(air.Index, MidpointRounding.AwayFromZero) ? [AirQualityStr.Online_Air_Say_UpTo.Format(("index", Index(top)))]
+                : [];
         }
 
         var then = AirQualityStr.Online_Air_Say_Then.Format(("band", Within(air.Scale, air.Next)));
