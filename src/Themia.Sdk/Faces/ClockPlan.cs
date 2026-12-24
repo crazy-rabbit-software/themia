@@ -4,7 +4,11 @@ using Themia.Sdk.Kit;
 namespace Themia.Sdk.Faces;
 
 /// <summary>[S-21474] The city of a clock of another zone: its name and what it says beside it, the longest wording first (none: the name alone).</summary>
-public sealed record ClockCity(string Name, IReadOnlyList<string> Relations);
+public sealed record ClockCity(string Name, IReadOnlyList<string> Relations)
+{
+    /// <summary>Shorter ways to say <see cref="Name"/>, the longest first, where it is a sentence of the app's: the first that fits is said, or none. A city has none: its name alone may be cut.</summary>
+    public IReadOnlyList<string> Shorter { get; init; } = [];
+}
 
 /// <summary>[S-21473] The time in words: the sentence now, every sentence of the day (the step holds the longest) and how many of its first words lead every one ("It's").</summary>
 public sealed record ClockWords(string Now, IReadOnlyList<string> Day, int Lead);
@@ -61,14 +65,26 @@ public static class ClockFace
     /// <summary>The largest dial.</summary>
     private const double DialMost = 300;
 
-    /// <summary>A card this much wider than high has its time beside the dial.</summary>
+    /// <summary>The least dial that shares its card with the time in figures.</summary>
+    private const double DialLeast = 48;
+
+    /// <summary>The largest dial beside figures of 20 and more is the card's width in this many parts, whatever its height, so the figures keep their room as the card grows.</summary>
     private const double DialWide = 1.8;
 
-    /// <summary>A card this much higher than wide has its time under the dial.</summary>
-    private const double DialTall = 1.5;
+    /// <summary>The figures beside a dial are at most this share of the card's height; those under it have a dial this many times their size over them.</summary>
+    private const double DialFigures = 0.4, DialOver = 6;
 
-    /// <summary>The figures beside a dial are at most this share of the card's height.</summary>
-    private const double DialFigures = 0.4;
+    /// <summary>Where a dial is as large either way, the time stands beside it in a card this much wider than high.</summary>
+    private const double BesideFrom = 1.5;
+
+    /// <summary>From here a card holds two lines.</summary>
+    private const double TwoLines = 60;
+
+    /// <summary>What a city says joins under a dial that keeps this share of the card's height.</summary>
+    private const double DialKeeps = 0.7;
+
+    /// <summary>The most that stands over and under a dial with the time under it.</summary>
+    private const double DialUnder = 110;
 
     /// <summary>A flip clock's leaf, in its figures' step.</summary>
     private const double LeafWide = 1.4, LeafHigh = 1.3;
@@ -90,7 +106,7 @@ public static class ClockFace
     public static ClockPlan Digital(ClockSays says, double width, double height, bool bare, Func<string, TypeStep, double> measure, FacePlace place = FacePlace.Middle)
         => new Laying(says, width, height, bare, measure, place).Digital(FamilyType.Hero136);
 
-    /// <summary>[S-21473] The dial, its time beside or under it where the card is far from square.</summary>
+    /// <summary>[S-21473] The dial, its time beside or under it wherever a dial of 48 has the room for it.</summary>
     public static ClockPlan Analog(ClockSays says, double width, double height, bool bare, Func<string, TypeStep, double> measure, FacePlace place = FacePlace.Middle)
         => new Laying(says, width, height, bare, measure, place).Analog();
 
@@ -112,7 +128,7 @@ public static class ClockFace
 
         /// <summary>What the forms depend on besides the card: the widest texts and how wide the font writes them, never the time itself.</summary>
         private object Face(string look) => (look, bare, measure(says.Widest + "AM", FamilyType.Hero136), says.Widest + says.Between, says.WidestMeridiem, says.Second is not null,
-            says.City is { } city ? city.Name + "\n" + string.Join('\n', city.Relations) : null, look == "words" ? string.Join('\n', says.Words?.Day ?? []) : null);
+            says.City is { } city ? city.Name + "\n" + string.Join('\n', city.Relations.Concat(city.Shorter)) : null, look == "words" ? string.Join('\n', says.Words?.Day ?? []) : null);
 
         /// <summary>
         /// How far down the clock's own order of facts a form says all: the city, AM or PM, the day there, how far ahead, the seconds. Null: it says a
@@ -214,8 +230,37 @@ public static class ClockFace
                 return new Laying(says with { City = city with { Relations = [] } }, w, h, bare, measure, place).Digital(most);
             }
 
-            var form = FaceGrowth.Pick(Face("figures" + most.FontSize), Most, w, h, (x, y) => At(x, y).Figures().Where(f => f.Step.FontSize <= most.FontSize))!;
+            var form = Pick("figures" + most.FontSize, laying => laying.Figures().Where(f => f.Step.FontSize <= most.FontSize))!;
             return new(ClockShown.Figures, form.Step.FontSize, form.Lay(), null, []) { Seconds = form.Seconds };
+        }
+
+        /// <summary>
+        /// The form of the card. The seconds are a setting, not the time: they join in a card that draws the rest no smaller for them, and stay in every
+        /// larger one; where they do not stand, the form is the one of a clock without them.
+        /// </summary>
+        private FaceForm? Pick(string look, Func<Laying, IEnumerable<FaceForm>> forms)
+        {
+            var face = Face(look);
+            return FaceGrowth.Pick(face, Most, w, h, (x, y) => says.Second is null ? forms(At(x, y))
+                : forms(At(x, y)).Where(f => !f.Seconds || FaceGrowth.Since(face, x, y, Joins)));
+
+            // Smaller figures with their seconds would hold the time down in the cards beside them that have none; a strip asks the card it grows into.
+            bool Joins(double x, double y) => Free(x, Math.Max(y, TwoLines), FamilyType.Big28.FontSize) && Free(x, y, 0) && Free(x, Math.Max(y, FaceRules.Strip), 0);
+
+            bool Free(double x, double y, double least)
+            {
+                FaceForm? full = null, rest = null;
+                foreach (var form in forms(At(x, y)))
+                {
+                    ref var best = ref form.Seconds ? ref full : ref rest;
+                    if (best is null || form.Detail > best.Detail || (form.Detail == best.Detail && form.Step.FontSize > best.Step.FontSize))
+                    {
+                        best = form;
+                    }
+                }
+
+                return full is not null && full.Step.FontSize >= Math.Max(least, rest?.Step.FontSize ?? 0);
+            }
         }
 
         private IEnumerable<FaceForm> Figures()
@@ -256,7 +301,7 @@ public static class ClockFace
         /// <summary>One line: a city, what it says beside it, then its time; in the smallest text in a card under 30 high, the name alone.</summary>
         private IEnumerable<(int? Detail, TypeStep Step, bool Seconds, Func<List<FaceLine>> Lay)> Ends(ClockCity city)
         {
-            foreach (var (step, name, side, from) in new[] { (FamilyType.BodyStrong, FamilyType.Body, FamilySpace.Inset, FaceRules.Strip), (FaceRules.CaptionStrong, FamilyType.Caption, FamilySpace.S1, 0) })
+            foreach (var (step, body, side, from) in new[] { (FamilyType.BodyStrong, FamilyType.Body, FamilySpace.Inset, FaceRules.Strip), (FaceRules.CaptionStrong, FamilyType.Caption, FamilySpace.S1, 0) })
             {
                 var row = from > 0;
                 if (h < from || w < (row ? FaceRules.Narrow : Beside))
@@ -266,25 +311,39 @@ public static class ClockFace
 
                 var edge = bare ? 0 : side;
                 var room = Math.Floor(w - (2 * edge));
-                var named = Math.Min(measure(city.Name, name), Math.Floor(room / 2));
+
+                // A name too long for its place in Body is said in Caption before it is cut.
+                var name = measure(city.Name, body) + FamilySpace.S2 + Line(step, false, false).Held <= room ? body : FamilyType.Caption;
+                if (Called(city, name, Math.Floor(room / 2)) is not { } said)
+                {
+                    continue;
+                }
+
+                var named = Math.Min(measure(said, name), Math.Floor(room / 2));
                 foreach (var (time, seconds, meridiem) in Rich(step, room - named - FamilySpace.S2))
                 {
                     var left = room - time.Held - FamilySpace.S2;
+                    if ((seconds || meridiem) && measure(said, name) > left)
+                    {
+                        // A name is not cut for what the time says beside itself.
+                        continue;
+                    }
+
                     for (var i = 0; i <= city.Relations.Count; i++)
                     {
-                        var said = i < city.Relations.Count ? city.Relations[i] : null;
-                        if (said is not null && (!row || measure(said, FamilyType.Caption) > left - named - FamilySpace.S2))
+                        var relation = i < city.Relations.Count ? city.Relations[i] : null;
+                        if (relation is not null && (!row || measure(relation, FamilyType.Caption) > left - named - FamilySpace.S2))
                         {
                             continue;
                         }
 
                         yield return (Detail(true, meridiem, city.Relations.Count - i, seconds), step, seconds, () =>
                         {
-                            var wide = said is null ? Math.Min(left, measure(city.Name, name)) : named;
-                            List<FaceLine> lines = FaceRules.Column([new("city", [new(city.Name, name, row ? ColourRole.TextPrimary : ColourRole.TextSecondary)], wide)], edge, wide, h, FacePlace.Start);
-                            if (said is not null)
+                            var wide = relation is null ? Math.Min(left, measure(said, name)) : named;
+                            List<FaceLine> lines = FaceRules.Column([new("city", [new(said, name, row ? ColourRole.TextPrimary : ColourRole.TextSecondary)], wide)], edge, wide, h, FacePlace.Start);
+                            if (relation is not null)
                             {
-                                lines.AddRange(FaceRules.Column([new("relation", [new(said, FamilyType.Caption, ColourRole.TextSecondary)], measure(said, FamilyType.Caption))], edge + named + FamilySpace.S2, left - named - FamilySpace.S2, h, FacePlace.Start));
+                                lines.AddRange(FaceRules.Column([new("relation", [new(relation, FamilyType.Caption, ColourRole.TextSecondary)], measure(relation, FamilyType.Caption))], edge + named + FamilySpace.S2, left - named - FamilySpace.S2, h, FacePlace.Start));
                             }
 
                             return FaceRules.Row(lines, time, edge, room, h);
@@ -388,12 +447,13 @@ public static class ClockFace
         /// <summary>The city's name over its time: a small card.</summary>
         private IEnumerable<(int? Detail, TypeStep Step, bool Seconds, Func<List<FaceLine>> Lay)> Over(ClockCity city)
         {
-            foreach (var step in h >= FaceRules.Strip ? new[] { FamilyType.Title, FamilyType.BodyStrong } : [])
+            var said = Called(city, FamilyType.Caption, _inner);
+            foreach (var step in said is not null && h >= FaceRules.Strip ? new[] { FamilyType.Title, FamilyType.BodyStrong } : [])
             {
                 var title = step == FamilyType.Title;
                 foreach (var (time, seconds, meridiem) in Rich(step, _inner - (title ? FamilySpace.S2 : 0), title ? 6 : FamilySpace.S1))
                 {
-                    FaceItem[] items = [new("city", [new(city.Name, FamilyType.Caption, ColourRole.TextSecondary)], Math.Min(_inner, measure(city.Name, FamilyType.Caption))), time];
+                    FaceItem[] items = [new("city", [new(said!, FamilyType.Caption, ColourRole.TextSecondary)], Math.Min(_inner, measure(said!, FamilyType.Caption))), time];
                     if (FaceRules.Height(items) <= h - (2 * (bare ? 0 : FamilySpace.S1)))
                     {
                         yield return (Detail(true, meridiem, 0, seconds), step, seconds, () => FaceRules.Column(items, _side, _inner, h, place));
@@ -405,15 +465,16 @@ public static class ClockFace
         /// <summary>A low wide card: the city over what it says, its time beside them.</summary>
         private IEnumerable<(int? Detail, TypeStep Step, bool Seconds, Func<List<FaceLine>> Lay)> Sided(ClockCity city)
         {
-            var named = measure(city.Name, FamilyType.Body);
-            foreach (var step in w >= 260 ? new[] { FamilyType.Big28, FamilyType.Title } : w >= 160 ? [FamilyType.Title] : [])
+            var said = Called(city, FamilyType.Body, _inner / 2);
+            var named = said is null ? 0 : measure(said, FamilyType.Body);
+            foreach (var step in said is null || named > _inner / 2 ? [] : w >= 260 ? new[] { FamilyType.Big28, FamilyType.Title } : w >= 160 ? [FamilyType.Title] : [])
             {
-                foreach (var (time, seconds, meridiem) in Rich(step, _inner - Math.Min(named, _inner / 2) - Gap))
+                foreach (var (time, seconds, meridiem) in Rich(step, _inner - named - Gap))
                 {
                     var left = _inner - time.Held - Gap;
                     for (var i = 0; i <= city.Relations.Count; i++)
                     {
-                        List<FaceItem> words = [new("city", [new(city.Name, FamilyType.Body)], Math.Min(left, named))];
+                        List<FaceItem> words = [new("city", [new(said!, FamilyType.Body)], Math.Min(left, named))];
                         if (i < city.Relations.Count)
                         {
                             words.Add(new("relation", [new(city.Relations[i], FamilyType.Caption, ColourRole.TextSecondary)], measure(city.Relations[i], FamilyType.Caption)));
@@ -435,7 +496,8 @@ public static class ClockFace
             var step = FamilyType.Big28;
             var small = FamilyType.Caption;
             var named = measure(city.Name, FamilyType.Body) <= _inner ? FamilyType.Body : small;
-            foreach (var seconds in says.Second is null ? new[] { false } : [true, false])
+            var called = Called(city, named, _inner);
+            foreach (var seconds in called is null ? [] : says.Second is null ? new[] { false } : [true, false])
             {
                 // Its AM stands in the line under, before what the city says.
                 var time = Line(step, seconds, false, gap: 6);
@@ -449,7 +511,7 @@ public static class ClockFace
                     var said = i < city.Relations.Count ? city.Relations[i] : null;
                     var after = !Twelve ? said : said is null ? says.Meridiem : $"{says.Meridiem}, {said}";
                     var held = after is null ? 0 : measure(!Twelve ? said! : said is null ? says.WidestMeridiem! : $"{says.WidestMeridiem}, {said}", small);
-                    List<FaceItem> items = [new("city", [new(city.Name, named)], Math.Min(_inner, measure(city.Name, named))), time];
+                    List<FaceItem> items = [new("city", [new(called!, named)], Math.Min(_inner, measure(called!, named))), time];
                     if (after is not null)
                     {
                         items.Add(new("relation", [new(after, small, ColourRole.TextSecondary)], held, 6));
@@ -478,7 +540,7 @@ public static class ClockFace
             foreach (var step in h >= FaceRules.Tall ? new[] { FamilyType.Body, FamilyType.Caption } : [FamilyType.Caption])
             {
                 // A name that fits in Caption alone is not cut in Body.
-                if (step == FamilyType.Body && measure(city.Name, step) > _inner)
+                if ((step == FamilyType.Body && measure(city.Name, step) > _inner) || Called(city, step, _inner) is not { } name)
                 {
                     continue;
                 }
@@ -487,17 +549,17 @@ public static class ClockFace
                 for (var i = 0; i < city.Relations.Count; i++)
                 {
                     var (said, most) = (city.Relations[i], city.Relations.Count - i);
-                    if (measure(city.Name, step) + measure(Point + said, step) <= _inner)
+                    if (measure(name, step) + measure(Point + said, step) <= _inner)
                     {
-                        all.Add(([Named(city, step, _inner, i, gap)], gap + step.LineHeight, most));
+                        all.Add(([Named(name, step, _inner, said, gap)], gap + step.LineHeight, most));
                     }
                     else if (measure(said, step) <= _inner)
                     {
-                        all.Add(([Named(city, step, _inner, -1, gap), new FaceItem("relation", [new(said, step, ColourRole.TextSecondary)], measure(said, step))], gap + (2 * step.LineHeight), most));
+                        all.Add(([Named(name, step, _inner, null, gap), new FaceItem("relation", [new(said, step, ColourRole.TextSecondary)], measure(said, step))], gap + (2 * step.LineHeight), most));
                     }
                 }
 
-                all.Add(([Named(city, step, _inner, -1, gap)], gap + step.LineHeight, 0));
+                all.Add(([Named(name, step, _inner, null, gap)], gap + step.LineHeight, 0));
             }
 
             return all;
@@ -505,12 +567,16 @@ public static class ClockFace
 
         private const string Point = " · ";
 
-        private FaceItem Named(ClockCity city, TypeStep step, double room, int at, double gap)
+        /// <summary>What a card calls the city in <paramref name="room"/>: its name, cut where it must be; of a sentence the longest wording that stands whole, null where none does.</summary>
+        private string? Called(ClockCity city, TypeStep step, double room)
+            => city.Shorter.Count == 0 ? city.Name : city.Shorter.Prepend(city.Name).FirstOrDefault(n => measure(n, step) <= room);
+
+        private FaceItem Named(string name, TypeStep step, double room, string? relation, double gap)
         {
-            List<FaceRun> runs = [new(city.Name, step)];
-            if (at >= 0)
+            List<FaceRun> runs = [new(name, step)];
+            if (relation is not null)
             {
-                runs.Add(new(Point + city.Relations[at], step, ColourRole.TextSecondary));
+                runs.Add(new(Point + relation, step, ColourRole.TextSecondary));
             }
 
             return new FaceItem("city", runs, Math.Min(room, FaceRules.Wide(runs, measure)), gap);
@@ -539,132 +605,211 @@ public static class ClockFace
             }
 
             var second = says.Second is not null;
-            var alone = Math.Min(DialMost, Math.Min(Room(w), Room(h)));
-            if (city is not null)
+            if (city is not null && Math.Min(w, h) < 60)
             {
                 // The name has its room from 60 on: a smaller dial waits at the size it has there.
-                var small = Math.Min(w, h) < 60;
-                alone = small ? Math.Min(alone, 36) : Math.Min(DialMost, Math.Min(Room(w), Math.Max(Math.Min(Room(h) - 16, 68), Room(h) - 32)));
-                if (small)
-                {
-                    return Dialled(alone, second, []);
-                }
+                return Dialled(Math.Min(36, Math.Min(Room(w), Room(h))), second, []);
             }
 
-            if (DialRow(alone) is { } row)
+            var fit = Fit();
+            var side = FaceGrowth.Hold(Face("dial"), w, h, (x, y) => At(x, y).Fit().Side, (x, y) => Math.Min(DialMost, Math.Min(x, y)) - DialUnder);
+            var items = DialItems(fit);
+            if (items.Count == 0)
             {
-                return row;
+                return Dialled(side, second, []);
             }
 
-            List<FaceItem> under = [];
-            var left = _high - alone;
-            if (h >= DialTall * w && w >= 160)
+            if (fit.Beside)
             {
-                var time = Line(FamilyType.Big40, false, Twelve);
-                if (time.Held <= _inner && FamilySpace.S6 + time.Height <= left - (city is null ? 0 : FamilySpace.S6 + FamilyType.Body.LineHeight))
-                {
-                    under.Add(time with { Gap = FamilySpace.S6 });
-                    left -= FamilySpace.S6 + time.Height;
-                }
+                var words = Math.Ceiling(items.Max(i => i.Held));
+                var x = FaceRules.Begin(_side, _inner, side + FamilySpace.S6 + words, place);
+                return Dialled(side, second, FaceRules.Column(items, x + side + FamilySpace.S6, words, h, FacePlace.Start), x: x);
             }
 
-            if (city is not null)
-            {
-                var full = Room(h) - (alone + under.Sum(u => u.Gap + u.Height));
-                var at = DialSays(city);
-                var step = full >= FamilyType.Body.LineHeight + Gap && Said(city, at, FamilyType.Body) <= _inner ? FamilyType.Body : FamilyType.Caption;
-                under.Add(Named(city, step, _inner, at, Math.Clamp(Math.Floor(full - step.LineHeight), 0, under.Count > 0 ? FamilySpace.S6 : Gap)));
-            }
-
-            var height = alone + under.Sum(u => u.Gap + u.Height);
-            var y = Math.Floor((h - height) / 2);
-            var lines = under.Count == 0 ? [] : FaceRules.Column(under, _side, _inner, FaceRules.Height(under), place, y + alone + under[0].Gap);
-            return Dialled(alone, second, lines, y: y);
+            var height = side + items.Sum(i => i.Gap + i.Height);
+            var y = Math.Max(Math.Floor((h - Room(h)) / 2), Math.Floor((h - height) / 2));
+            return Dialled(side, second, FaceRules.Column(items, _side, _inner, FaceRules.Height(items), place, y + side + items[0].Gap), y: y);
         }
 
-        /// <summary>The room beside the largest dial of this width: what stands there is the same however high the card is.</summary>
-        private double Aside => _inner - FamilySpace.S6 - Math.Min(DialMost, Math.Floor(w / DialWide) - (2 * _side));
+        /// <summary>
+        /// What a dial's card holds: the size of the time in figures (0: none), which of the city's relations (-1: none), the dial's side and whether the
+        /// words stand beside it.
+        /// </summary>
+        private readonly record struct DialFit(int Detail, double Size, int At, double Side, bool Beside);
 
-        /// <summary>What a dial's city says after its name: what the room beside the dial holds, wherever the name stands, so it stays as the dial moves.</summary>
-        private int DialSays(ClockCity city)
-            => Enumerable.Range(0, city.Relations.Count).FirstOrDefault(i => measure(city.Relations[i], FamilyType.Caption) <= Aside && Said(city, i, FamilyType.Caption) <= _inner, -1);
-
-        /// <summary>The width of a city's name with what it says after it; -1: the name alone.</summary>
-        private double Said(ClockCity city, int at, TypeStep step) => measure(city.Name, step) + (at < 0 ? 0 : measure(Point + city.Relations[at], step));
-
-        /// <summary>The time beside the dial, its city under it, in a card far wider than high; null where the card is not, or the dial would be smaller for it.</summary>
-        private ClockPlan? DialRow(double alone)
+        /// <summary>
+        /// The time stands wherever a dial of 48 has the room for it beside or over it, never by the card's shape, so it stands in every larger card too; then
+        /// what the city says, then the figures' step. Beside or under: whichever leaves the larger dial.
+        /// </summary>
+        private DialFit Fit()
         {
-            var wide = w >= DialWide * h;
-            var most = Math.Floor(w / DialWide) - (2 * _side);
-            var side = Math.Min(DialMost, Math.Min(Room(h), Math.Min(most, _inner - FamilySpace.S6 - Line(FamilyType.BodyStrong, false, Twelve).Held)));
-            if (side < alone || (!wide && side <= alone) || side < 20)
+            var alone = Math.Min(DialMost, Math.Min(Room(w), says.City is null ? Room(h) : Math.Max(Math.Min(Room(h) - FamilyType.Caption.LineHeight, 68), Room(h) - (2 * FamilyType.Caption.LineHeight))));
+            var best = new DialFit(0, 0, -1, alone, false);
+            var count = says.City?.Relations.Count ?? 0;
+            foreach (var step in DialSteps)
             {
-                return null;
-            }
-
-            // The figures have the room the largest dial of this width leaves, so they stay as the card grows down and the dial with it.
-            var room = _inner - FamilySpace.S6 - Math.Min(DialMost, Math.Max(most, side));
-            var free = _inner - FamilySpace.S6 - side;
-
-            // What the city says has a line of its own where it is too long for the name's and the least time leaves it the room: a larger time never takes it.
-            var at = says.City is { } there ? DialSays(there) : -1;
-            var caption = FamilyType.Caption.LineHeight;
-            var own = at >= 0 && Said(says.City!, at, FamilyType.Caption) > free && FaceRules.Cap(FamilyType.BodyStrong) + FamilySpace.S2 + (2 * caption) <= _high;
-            var under = says.City is null ? 0 : FamilySpace.S2 + (own ? 2 * caption : caption);
-            FaceItem? time = null;
-            foreach (var step in FaceRules.Figures.Skip(1).Append(FamilyType.BodyStrong))
-            {
-                var line = Line(step, false, Twelve);
-                if (line.Height <= DialFigures * h && line.Held <= Math.Max(room, step == FamilyType.BodyStrong ? free : 0) && line.Height + under <= _high)
+                foreach (var at in Enumerable.Range(0, count).Append(-1))
                 {
-                    time = line;
-                    break;
+                    foreach (var beside in new[] { false, true })
+                    {
+                        if ((beside ? BesideIt(step, at) : UnderIt(step, at)) is { } side)
+                        {
+                            var fit = new DialFit(at < 0 ? 1 : 1 + count - at, step.FontSize, at, side, beside);
+                            var more = (fit.Detail, fit.Size, fit.Side).CompareTo((best.Detail, best.Size, best.Side));
+                            best = more > 0 || (more == 0 && w >= BesideFrom * h) ? fit : best;
+                        }
+                    }
                 }
             }
 
-            if (time is null)
+            return best;
+        }
+
+        /// <summary>The steps of the figures at a dial.</summary>
+        private static IEnumerable<TypeStep> DialSteps => FaceRules.Figures.Skip(1).Append(FamilyType.BodyStrong);
+
+        /// <summary>The room beside the largest dial a card of this width has, however high it is: figures of 20 and more, and what a city says, stand in it alone.</summary>
+        private double Aside => _inner - FamilySpace.S6 - DialAcross;
+
+        private double DialAcross => Math.Min(DialMost, Math.Floor(w / DialWide) - (2 * _side));
+
+        /// <summary>The side of a dial with the time on <paramref name="step"/> beside it; null: they do not fit.</summary>
+        private double? BesideIt(TypeStep step, int at)
+        {
+            var time = Line(step, false, Twelve);
+            var least = step == FamilyType.BodyStrong;
+            if (time.Height > DialFigures * h && !least)
             {
                 return null;
             }
 
-            List<FaceItem> items = [time];
+            var (wide, high) = (time.Held, time.Height);
             if (says.City is { } city)
             {
-                var step = h >= FaceRules.Tall && (at < 0 || measure(city.Relations[at], FamilyType.Body) <= free) ? FamilyType.Body : FamilyType.Caption;
-                double over = h >= FaceRules.Tall ? FamilySpace.S4 : FamilySpace.S2;
-                if (at >= 0 && Said(city, at, step) > free)
+                if (Called(city, FamilyType.Caption, Math.Max(Aside, time.Held)) is not { } name || (at >= 0 && measure(city.Relations[at], FamilyType.Caption) > Aside))
                 {
-                    // On a line of its own, where the card is high enough for it.
-                    items.Add(Named(city, step, free, -1, over));
-                    items.Add(new("relation", [new(city.Relations[at], step, ColourRole.TextSecondary)], measure(city.Relations[at], step)));
-                }
-                else
-                {
-                    items.Add(Named(city, step, free, at, over));
+                    return null;
                 }
 
-                if (items.Count > 2 && FaceRules.Height(items) > _high)
+                wide = Math.Max(wide, measure(name, FamilyType.Caption));
+                high += FamilySpace.S2 + FamilyType.Caption.LineHeight;
+
+                // A line of its own for what the city says is asked of the largest figures a card this high may have, so they never take it away.
+                if (at >= 0 && Said(name, at, FamilyType.Caption) > Aside)
                 {
-                    items.RemoveAt(2);
+                    high = (DialFigures * h) + FamilySpace.S2 + (2 * FamilyType.Caption.LineHeight);
                 }
             }
 
-            var words = Math.Min(free, Math.Ceiling(items.Max(i => i.Held)));
-            var x = FaceRules.Begin(_side, _inner, side + FamilySpace.S6 + words, place);
-            return Dialled(side, says.Second is not null, FaceRules.Column(items, x + side + FamilySpace.S6, words, h, FacePlace.Start), x: x);
+            if (high > _high || (wide > Aside && !least))
+            {
+                return null;
+            }
+
+            var side = Math.Min(DialMost, Math.Min(Room(h), wide <= Aside ? DialAcross : Math.Floor(_inner - FamilySpace.S6 - wide)));
+            return side >= DialLeast ? side : null;
         }
+
+        /// <summary>The side of a dial with the time on <paramref name="step"/> under it; null: they do not fit.</summary>
+        private double? UnderIt(TypeStep step, int at)
+        {
+            var time = Line(step, false, Twelve);
+            var name = says.City is { } city ? Called(city, FamilyType.Caption, _inner) : string.Empty;
+            if (time.Held > _inner || name is null || (at >= 0 && Said(name, at, FamilyType.Caption) > _inner))
+            {
+                return null;
+            }
+
+            // What joins is asked of the room under the least text, so neither the figures nor what the city says takes the other's place.
+            var line = (CityStep(name, at, _inner) ?? FamilyType.Caption).LineHeight;
+            var room = h - Math.Ceiling((h - Room(h)) / 2) - FaceRules.FootOf(h, bare) - DialGap - (name.Length > 0 ? CityGap + FamilyType.Caption.LineHeight : 0);
+            var most = Math.Min(DialMost, Room(w));
+            var side = Math.Floor(Math.Min(most, room - time.Height - (name.Length > 0 ? line - FamilyType.Caption.LineHeight : 0)));
+            var small = step == FamilyType.BodyStrong || BesideIt(step, -1) is not null;
+            return side < DialLeast || (!small && Math.Min(most, room - time.Height) < DialOver * FamilyType.BaseOf(step))
+                || (at >= 0 && room - FaceRules.Cap(FamilyType.BodyStrong) < DialKeeps * Room(h)) ? null : side;
+        }
+
+        private double DialGap => h >= 260 ? FamilySpace.S4 : h >= FaceRules.Tall ? FamilySpace.S3 : FamilySpace.S1;
+
+        private double CityGap => h >= FaceRules.Tall ? FamilySpace.S3 : FamilySpace.S2;
+
+        /// <summary>Body for a city's line in a card from 130 high that holds it whole; null: Caption.</summary>
+        private TypeStep? CityStep(string name, int at, double room) => h >= FaceRules.Tall && Said(name, at, FamilyType.Body) <= room ? FamilyType.Body : null;
+
+        /// <summary>The lines at a dial: the time, then the city with what it says, on a line of its own where one does not hold both.</summary>
+        private List<FaceItem> DialItems(DialFit fit)
+        {
+            List<FaceItem> items = [];
+            if (fit.Size > 0)
+            {
+                items.Add(Line(DialSteps.First(s => s.FontSize == fit.Size), false, Twelve, gap: DialGap));
+            }
+
+            if (says.City is not { } city)
+            {
+                return items;
+            }
+
+            // Beside the dial there is what the largest one leaves, or the time's own width where that is more.
+            var room = fit.Beside ? Math.Max(Aside, items[0].Held) : _inner;
+            if (Called(city, FamilyType.Caption, room) is not { } name)
+            {
+                return items;
+            }
+
+            room = fit.Beside ? Math.Max(room, measure(name, FamilyType.Caption)) : room;
+
+            var relation = fit.At < 0 ? null : city.Relations[fit.At];
+            if (relation is not null && fit.Beside && Said(name, fit.At, FamilyType.Caption) > room)
+            {
+                var own = CityStep(name, -1, room) is { } large && measure(relation, large) <= room && items[0].Height + CityGap + (2 * large.LineHeight) <= _high ? large : FamilyType.Caption;
+                items.Add(Named(name, own, room, null, own == FamilyType.Caption ? FamilySpace.S2 : CityGap));
+                items.Add(new("relation", [new(relation, own, ColourRole.TextSecondary)], measure(relation, own)));
+                return items;
+            }
+
+            var step = CityStep(name, fit.At, room) ?? FamilyType.Caption;
+            var gap = items.Count > 0 ? (fit.Beside && step == FamilyType.Caption ? FamilySpace.S2 : CityGap)
+                : Math.Clamp(Math.Floor(Room(h) - fit.Side - step.LineHeight), 0, Gap);
+            items.Add(Named(name, step, room, relation, gap));
+            return items;
+        }
+
+        /// <summary>The width of a city's name with what it says after it; -1: the name alone.</summary>
+        private double Said(string name, int at, TypeStep step) => measure(name, step) + (at < 0 ? 0 : measure(Point + says.City!.Relations[at], step));
 
         // ---------------------------------------------------------------- the flip clock
 
         public ClockPlan Flip()
         {
             // The figures before the first leaves are no larger than the leaves are.
-            var form = FaceGrowth.Pick(Face("flip"), Most, w, h, (x, y) => At(x, y).Leaved().Select(l => l.Form));
+            var form = Pick("flip", laying => laying.Leaved().Select(l => l.Form));
             return form is null ? Digital(FamilyType.Big28, style: false) : Leaved().First(l => l.Form.Detail == form.Detail && l.Form.Step == form.Step).Plan();
         }
 
-        /// <summary>The leaves in a row or one under the other, on every step but the least.</summary>
+        /// <summary>Leaves on <paramref name="step"/>: a leaf's box, the room they take together with AM or PM, and that.</summary>
+        private (double Wide, double Tall, double Across, double Down, FaceItem? Meridiem) Block(TypeStep step, bool stacked, int count)
+        {
+            var (wide, tall) = (Math.Round(LeafWide * step.FontSize), 2 * Math.Round(LeafHigh * step.FontSize / 2));
+            var gap = FamilySpace.S2;
+            var unit = stacked ? FamilyType.Regular(FamilyType.Title) : UnitOf(step);
+            var meridiem = Twelve ? new FaceItem("after", [new(says.Meridiem!, unit, ColourRole.TextSecondary)], measure(says.WidestMeridiem!, unit), Gap, Figure: true) : null;
+            return stacked ? (wide, tall, wide, (count * tall) + ((count - 1) * gap) + (meridiem is null ? 0 : Gap + meridiem.Height), meridiem)
+                : (wide, tall, (count * wide) + ((count - 1) * gap) + (meridiem is null ? 0 : Gap + meridiem.Held), tall, meridiem);
+        }
+
+        /// <summary>Whether the card has room for the hours' and the minutes' leaves of a clock that says nothing else.</summary>
+        private bool Holds(bool stacked)
+        {
+            var (_, _, across, down, meridiem) = Block(FamilyType.Big28, stacked, 2);
+            return across <= _inner && down <= _high && !(meridiem?.Held > _inner);
+        }
+
+        /// <summary>
+        /// The leaves in a row or one under the other. On the least step only for a city's name: a card that holds the leaves of a clock without one
+        /// holds them with it too, so the leaves come by the card alone.
+        /// </summary>
         private IEnumerable<(FaceForm Form, Func<ClockPlan> Plan)> Leaved()
         {
             if (w < Mark || h < FaceRules.OneLine)
@@ -672,19 +817,21 @@ public static class ClockFace
                 yield break;
             }
 
-            string[] texts = says.Second is { } second ? [says.Hour, says.Minute, second] : [says.Hour, says.Minute];
             var labels = Labels();
-            foreach (var step in FaceRules.Figures.SkipLast(1))
+            var plain = says.City is not null && (Holds(false) || Holds(true));
+            foreach (var step in FaceRules.Figures.SkipLast(plain ? 0 : 1))
             {
-                foreach (var stacked in new[] { false, true })
+                foreach (var (stacked, seconds) in new[] { (false, true), (true, true), (false, false), (true, false) })
                 {
-                    var (wide, tall) = (Math.Round(LeafWide * step.FontSize), 2 * Math.Round(LeafHigh * step.FontSize / 2));
+                    if (seconds && says.Second is null)
+                    {
+                        continue;
+                    }
+
+                    string[] texts = seconds ? [says.Hour, says.Minute, says.Second!] : [says.Hour, says.Minute];
                     var gap = FamilySpace.S2;
-                    var unit = stacked ? FamilyType.Regular(FamilyType.Title) : UnitOf(step);
-                    var meridiem = Twelve ? new FaceItem("after", [new(says.Meridiem!, unit, ColourRole.TextSecondary)], measure(says.WidestMeridiem!, unit), Gap, Figure: true) : null;
                     var count = texts.Length;
-                    var across = stacked ? wide : (count * wide) + ((count - 1) * gap) + (meridiem is null ? 0 : Gap + meridiem.Held);
-                    var down = stacked ? (count * tall) + ((count - 1) * gap) + (meridiem is null ? 0 : Gap + meridiem.Height) : tall;
+                    var (wide, tall, across, down, meridiem) = Block(step, stacked, count);
                     if (across > _inner || meridiem?.Held > _inner)
                     {
                         continue;
@@ -692,9 +839,12 @@ public static class ClockFace
 
                     foreach (var (items, lab, said) in labels)
                     {
-                        if (down + lab <= _high && Detail(items.Count > 0, Twelve, said, true) is { } detail)
+                        // The least leaves stand closer, as a name over its time does.
+                        var tight = items.Count > 0 && step == FamilyType.Title ? items[0].Gap - FamilySpace.S1 : 0;
+                        var room = tight > 0 ? h - (2 * (bare ? 0 : FamilySpace.S1)) : _high;
+                        if (down + lab - tight <= room && Detail(items.Count > 0, Twelve, said, seconds) is { } detail)
                         {
-                            yield return (new FaceForm(detail, step, 1, count == 3, () => []), () => Leaves(items, lab));
+                            yield return (new FaceForm(detail, step, 1, seconds, () => []), () => Leaves(tight > 0 ? [items[0] with { Gap = FamilySpace.S1 }, .. items.Skip(1)] : items, lab - tight));
                         }
                     }
 
@@ -721,7 +871,7 @@ public static class ClockFace
                             lines.AddRange(FaceRules.Column(items, _side, _inner, FaceRules.Height(items), place, y + down + items[0].Gap));
                         }
 
-                        return new(ClockShown.Leaves, step.FontSize, lines, null, leaves) { Seconds = count == 3 };
+                        return new(ClockShown.Leaves, step.FontSize, lines, null, leaves) { Seconds = seconds };
                     }
                 }
             }
@@ -758,12 +908,15 @@ public static class ClockFace
             }
         }
 
+        /// <summary>A space between two words: measured before a letter, for a text block leaves it out at its end.</summary>
+        private double Space(TypeStep step) => measure(" n", step) - measure("n", step);
+
         private static List<string> Tokens(string text) => [.. text.Split(' ', StringSplitOptions.RemoveEmptyEntries)];
 
         /// <summary>How many lines a sentence takes on <paramref name="step"/>; more than any card holds where a word alone does not fit.</summary>
         private int Count(string text, TypeStep step)
         {
-            var (count, used) = (1, 0.0);
+            var (count, used, space) = (1, 0.0, Space(step));
             foreach (var word in Tokens(text))
             {
                 var wide = measure(word, step);
@@ -772,7 +925,7 @@ public static class ClockFace
                     return int.MaxValue;
                 }
 
-                var with = used > 0 ? used + measure(" ", step) + wide : wide;
+                var with = used > 0 ? used + space + wide : wide;
                 (count, used) = with <= _inner ? (count, with) : (count + 1, wide);
             }
 
@@ -784,7 +937,7 @@ public static class ClockFace
         {
             var tokens = Tokens(words.Now);
             var count = Count(words.Now, step);
-            var space = measure(" ", step);
+            var space = Space(step);
             double Span(int from, int to) => Enumerable.Range(from, to - from).Sum(i => measure(tokens[i], step)) + ((to - from - 1) * space);
 
             // best[n][i]: the least widest line of the first i words on n lines, and where its last line begins.
@@ -819,12 +972,12 @@ public static class ClockFace
                 var lead = Math.Clamp(words.Lead - from, 0, end - from);
                 if (lead > 0)
                 {
-                    runs.Add(new(string.Join(' ', tokens.Skip(from).Take(lead)) + (lead < end - from ? " " : string.Empty), FamilyType.Regular(step), ColourRole.TextSecondary));
+                    runs.Add(new(string.Join(' ', tokens.Skip(from).Take(lead)), FamilyType.Regular(step), ColourRole.TextSecondary));
                 }
 
                 if (lead < end - from)
                 {
-                    runs.Add(new(string.Join(' ', tokens.Skip(from + lead).Take(end - from - lead)), step));
+                    runs.Add(new((lead > 0 ? " " : string.Empty) + string.Join(' ', tokens.Skip(from + lead).Take(end - from - lead)), step));
                 }
 
                 items.Insert(0, new FaceItem(n == 1 ? "time" : "words" + n.ToString(System.Globalization.CultureInfo.InvariantCulture), runs, Math.Min(_inner, FaceRules.Wide(runs, measure))));

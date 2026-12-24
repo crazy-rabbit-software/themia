@@ -1,6 +1,7 @@
 using System.Globalization;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Time;
 using Themia.Sdk.Faces;
 using Themia.Sdk.Kit;
 using Themia.Widget.Clock;
@@ -51,10 +52,7 @@ public static class ClockFormatter
     /// and clipped a tall clock while the ladder still counted it as two letters.
     /// </summary>
     public static string WidestMeridiem(Locale locale)
-    {
-        var (am, pm) = (LocaleFormat.Am(locale), LocaleFormat.Pm(locale));
-        return HeroFit.Ems(pm) > HeroFit.Ems(am) ? pm : am;
-    }
+        => HeldTime.Widest([LocaleFormat.Am(locale), LocaleFormat.Pm(locale)]);
 
     /// <summary>[S-6013] The word clock's sentence for this instant, in the clock's zone and <paramref name="locale"/>.</summary>
     public static string Words(DateTimeOffset utcNow, ClockConfig config, Locale locale)
@@ -81,13 +79,17 @@ public static class ClockFormatter
     /// <summary>
     /// [S-15802] [S-21474] The city of a world clock (<see cref="Label"/>) with what its line says of it (<see cref="Relations"/>); for a
     /// zone chosen that this Windows does not resolve, why the face tells local time, in the city's place (WR-10: the face stays and
-    /// says why). Null for a clock on this PC's own zone: it has no such line.
+    /// says why, in the longest wording that stands whole). Null for a clock on this PC's own zone: it has no such line.
     /// </summary>
     public static ClockCity? City(DateTimeOffset utcNow, ClockConfig config, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(config);
         return Label(config) is { } city ? new ClockCity(city, Relations(utcNow, config.ResolveTimeZone(), TimeZoneInfo.Local, config.OffsetMode, locale))
-            : config.ZoneMissing ? new ClockCity(ClockStr.Clock_ZoneMissing.Text(locale), []) : null;
+            : config.ZoneMissing ? new ClockCity(ClockStr.Clock_ZoneMissing.Text(locale), [])
+            {
+                Shorter = [ClockStr.Clock_ZoneMissingShort.Text(locale), ClockStr.Clock_ZoneMissingShortest.Text(locale)],
+            }
+            : null;
     }
 
     /// <summary>

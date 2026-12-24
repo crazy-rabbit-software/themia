@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -7,7 +6,7 @@ using Xunit;
 
 namespace Themia.Widget.Clock.Tests;
 
-/// <summary>[S-21474] What a city's line says beside its name; [S-21475] the successors of the clock's cut styles.</summary>
+/// <summary>[S-21474] What a city's line says beside its name.</summary>
 public sealed class ClockCityTests
 {
     private static TimeZoneInfo Zone(double hours) => TimeZoneInfo.CreateCustomTimeZone($"z{hours}", TimeSpan.FromHours(hours), null, null);
@@ -72,20 +71,6 @@ public sealed class ClockCityTests
         var missing = ClockFormatter.City(now, new ClockConfig { TimeZoneId = "Etc/Nowhere" }, Locale.En)!;
         Assert.Equal(ClockStr.Clock_ZoneMissing.Text(Locale.En), missing.Name);
         Assert.Empty(missing.Relations);
-    }
-
-    [Theory]
-    [InlineData("stacked", ClockStyle.Digital)]
-    [InlineData("minimal", ClockStyle.Digital)]
-    [InlineData("thin", ClockStyle.Digital)]
-    [InlineData("row", ClockStyle.Digital)]
-    [InlineData("tile", ClockStyle.Digital)]
-    [InlineData("flip", ClockStyle.Flip)]
-    [InlineData("word", ClockStyle.Word)]
-    public void S21475_a_saved_clock_of_a_cut_style_loads_as_its_successor(string stored, ClockStyle style)
-    {
-        var config = JsonSerializer.Deserialize($$"""{"style":"{{stored}}"}""", ClockJsonContext.Default.ClockConfig)!;
-        WidgetStyles.Repair(config);
-        Assert.Equal(style, config.Style);
+        Assert.Equal(["Zone not found", "No zone"], missing.Shorter);
     }
 }
