@@ -141,6 +141,32 @@ public sealed class ListFaceTests
     }
 
     [Fact]
+    public void S22111_the_mark_of_a_failed_refresh_stands_beside_the_answer_at_every_size_that_has_room_for_one()
+    {
+        foreach (var (kind, face) in Kinds().Where(k => k.Face is { Answer: not null, First: not null }))
+        {
+            for (var width = 110; width < 160; width += 5)
+            {
+                for (var height = 60; height <= 160; height += 10)
+                {
+                    Assert.True(ListFaces.Mark(face, width, height, Measure, 24) is not null, $"{kind} {width}x{height}");
+
+                    // What it takes is a step of type or the answer's word, never the figure, the item or the items after it.
+                    var (with, without) = (ListFaces.Lay(face, width, height, Measure, 24), ListFaces.Lay(face, width, height, Measure));
+                    Assert.Contains(with, p => p.At is ListFaceAt.Answer or ListFaceAt.Figure);
+                    Assert.Equal(without.Count(p => p.At is ListFaceAt.Name or ListFaceAt.Other), with.Count(p => p.At is ListFaceAt.Name or ListFaceAt.Other));
+                }
+            }
+        }
+
+        // 62 wide beside the mark: "10 unread" is 69 in Body and 59 in Caption.
+        var mail = new ListFace { Answer = new("10 unread", "10", "unread"), First = new("Ada Lovelace"), Others = Names };
+        var answer = ListFaces.Lay(mail, 110, 60, Measure, 24).Single(p => p.At == ListFaceAt.Answer);
+        Assert.Equal(FamilyType.Caption.FontSize, answer.Step.FontSize);
+        Assert.Equal(FamilyType.BodyStrong.FontSize, ListFaces.Lay(mail, 110, 60, Measure).Single(p => p.At == ListFaceAt.Answer).Step.FontSize);
+    }
+
+    [Fact]
     public void S22110_a_list_that_runs_across_is_a_tile_until_two_of_its_items_stand_beside_one_another()
     {
         Assert.Equal((ListFaceForm.Tile, ListFaceForm.List), (ListFaces.Form(120, 240, across: true), ListFaces.Form(120, 240)));
@@ -183,7 +209,8 @@ public sealed class ListFaceTests
     {
         foreach (var (kind, face) in Kinds())
         {
-            BoxWalk.Contain(kind, (w, h) => Says(face, w, h, status));
+            // The mark may take the count's word where an item stands under it, never the count.
+            BoxWalk.Contain(kind, (w, h) => Says(face, w, h, status).Where(s => status == 0 || s != "its word"));
         }
     }
 
@@ -305,7 +332,10 @@ public sealed class ListFaceTests
             foreach (var (width, height) in from w in Enumerable.Range(2, 79) from h in Enumerable.Range(2, 19) select (w * 10.0, h * 10.0))
             {
                 var (without, with) = (ListFaces.Lay(face, width, height, Measure, 0, bare), ListFaces.Lay(face, width, height, Measure, 24, bare));
-                Assert.True(Told(without).SetEquals(Told(with)), $"{kind} {width}x{height}: {string.Join(",", Told(without))} became {string.Join(",", Told(with))}");
+
+                // The count's word alone goes, where the card names the item under it.
+                var gone = Told(without).Except(Told(with)).ToList();
+                Assert.True(Told(with).IsSubsetOf(Told(without)) && (gone.Count == 0 || (gone is ["Word0"] && Told(with).Contains("Name0"))), $"{kind} {width}x{height}: {string.Join(",", Told(without))} became {string.Join(",", Told(with))}");
                 Assert.All(with.Where(p => p.Words is not null && p.At is not (ListFaceAt.Name or ListFaceAt.Second or ListFaceAt.Other)), p => Assert.True(Measure.Of(p.Words, p.Step) <= p.Box.Width, $"{kind} {width}x{height}: {p.At} cut"));
             }
         }
