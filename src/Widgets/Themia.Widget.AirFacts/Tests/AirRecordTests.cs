@@ -53,6 +53,16 @@ public sealed class AirRecordTests
         Assert.Equal(["US index", "US air"], Card(AirFactKind.Index, Reading(index), scale: AirQualityScale.Us).Tags);
     }
 
+    [Fact]
+    public void S22402_the_least_box_says_the_number_as_the_larger_ones_do()
+    {
+        var card = Card(AirFactKind.Pm25, Reading());
+        foreach (var (width, height) in new[] { (20.0, 20.0), (60, 60), (110, 100), (300, 60) })
+        {
+            Assert.Contains(FactPlans.Texts(FactPlans.Of(card, width, height)), t => t.StartsWith("7.7", StringComparison.Ordinal));
+        }
+    }
+
     public static TheoryData<AirFactKind> Kinds() => [.. AirFactRules.All];
 
     /// <summary>A kind's card with the hours ahead, kept without them, on the worst day there is, and with nothing in the air.</summary>
