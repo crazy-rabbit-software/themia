@@ -132,7 +132,7 @@ public static class TimeStripLayout
 
         var segments = Boxes(strip.Segments, width, Gap);
         var laid = strip.Labels.Select(l => Lay(l, segments, width, m)).ToList();
-        if (laid.Exists(l => l.Count > 0 && Clear(l, Apart, width)))
+        if (laid.Exists(l => Clear(l, Apart, width)))
         {
             return true;
         }

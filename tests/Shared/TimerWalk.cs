@@ -53,6 +53,31 @@ internal static class TimerWalk
         return faults;
     }
 
+    /// <summary>[S-21549] Every row in which a wider one calls the card by a shorter name with no more of its words beside it. From 110 wide: under 100 the name has a line of its own.</summary>
+    public static IReadOnlyList<string> Shortened(TimeShown shown, bool bare = false)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        List<string> faults = [];
+        foreach (var height in new[] { 30, 40, 50, 60, 80 })
+        {
+            (string Name, string Beside) before = (string.Empty, string.Empty);
+            for (var width = 110; width <= Most; width++)
+            {
+                var plan = TimeFrameLayout.Lay(shown, width, height, new TimeMeasures(Wide, Edgeless: bare));
+                var now = (Of(TimePart.Name), Of(TimePart.Context));
+                if (plan.Texts.All(t => t.Part != TimePart.Sentence) && now.Item1.Length < before.Name.Length && now.Item2.Length <= before.Beside.Length)
+                {
+                    faults.Add($"{width}x{height} says {now}, one narrower {before}");
+                }
+
+                before = now;
+                string Of(TimePart part) => string.Concat(plan.Texts.Where(t => t.Part == part).Select(t => t.Text));
+            }
+        }
+
+        return faults;
+    }
+
     /// <summary>
     /// [S-21512] Every box in which one of <paramref name="phases"/> stands in another form than the first one does: the box alone decides the form,
     /// where the figure, the facts, the strip, the rows and the buttons stand, never the phase or the value of the moment.
@@ -74,16 +99,16 @@ internal static class TimerWalk
         return moves;
     }
 
-    /// <summary>Where a card's parts stand, with nothing of what they say nor how many rows there are; a phase may have no word that fits a narrow row, so its name stands alone there.</summary>
+    /// <summary>Where a card's parts stand, with nothing of what they say nor how many rows there are.</summary>
     private static string Stands(TimePlan plan)
     {
         var facts = string.Join(',', plan.Texts.Where(t => t.Part == TimePart.FactLabel).Select(t => $"{t.Box.X}/{t.Box.Y}"));
         var strip = plan.Bars.Where(b => b.Part == TimePart.Strip).Select(b => (double?)b.Box.Y).FirstOrDefault();
 
-        // In a row the larger figure and the buttons wait until the words stand whole beside them, and those are the phase's own.
+        // A row's words are as long as the phase makes them; its figure's step, its height and its buttons are the box's alone.
         if (plan.Form is TimeForm.Row or TimeForm.Thin)
         {
-            return $"{plan.Form}";
+            return $"{plan.Form} {plan.Size} buttons {plan.Buttons.Count}";
         }
 
         return $"{plan.Form} {plan.Size} facts {facts} strip {strip} foot {plan.Running.Y > 0 || plan.Bars.Any(b => b.Part == TimePart.Foot)} rows {plan.Rows?.Box.X}/{plan.Rows?.Box.Y} buttons {string.Join(',', plan.Buttons.Select(b => b.Box.X))}";

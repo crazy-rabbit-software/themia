@@ -126,6 +126,29 @@ public sealed class StopwatchCardTests
         Assert.Equal((rows, true), (plan.Rows?.Count ?? 0, plan.Bars.Any(b => b.Part == TimePart.Strip)));
     }
 
+    [Theory]
+    [InlineData(300, 130, false)]
+    [InlineData(300, 130, true)]
+    [InlineData(560, 130, false)]
+    [InlineData(560, 130, true)]
+    [InlineData(560, 400, false)]
+    [InlineData(560, 400, true)]
+    public void S21519_its_facts_and_its_strip_stand_with_the_title_bar_and_without_it(double width, double height, bool hidden)
+    {
+        foreach (var now in new[] { Now, T0 + TimeSpan.FromHours(1.03), T0 + TimeSpan.FromHours(3) })
+        {
+            foreach (var state in new[] { Lapped(Laps), Lapped(Laps).Pause(now) })
+            {
+                var plan = Laid(StopwatchCard.Shown(Locale.En, new StopwatchConfig(), state, now, () => { }, () => { }, () => { }, titled: false), width, height, barred: !hidden);
+                Assert.Equal(2, plan.Texts.Count(t => t.Part == TimePart.FactValue));
+                Assert.Contains(plan.Bars, b => b.Part == TimePart.Strip);
+
+                // From 560 wide the facts stand beside the figure, whatever a lap's length: the first column is as wide as they need.
+                Assert.True(width < 560 || plan.Texts.Where(t => t.Part == TimePart.FactValue).All(t => t.Box.X > plan.Figure.X + plan.Figure.Width), $"{width}x{height}");
+            }
+        }
+    }
+
     private static TimePlan Laid(TimeShown shown, double width, double height, bool barred)
         => TimeFrameLayout.Lay(shown, width, height - (barred ? 30 : 0), new TimeMeasures((text, size, strong) => text.Sum(c => char.IsLetterOrDigit(c) ? strong ? 0.55 : 0.5 : 0.22) * size, Barred: barred, Band: barred ? 30 : 0));
 
@@ -142,18 +165,18 @@ public sealed class StopwatchCardTests
                 var state = Lapped(Enumerable.Range(0, laps).Select(i => 61.0 + (i % 3)));
                 var now = T0 + TimeSpan.FromSeconds((laps * 63) + 31);
                 var shown = Shown(paused ? state.Pause(now) : state, now);
-                var seen = new Dictionary<(int, int), (int Marks, bool Table)>();
+                var seen = new Dictionary<(int, int), (int Marks, int Rows)>();
                 for (var width = 200; width <= 800; width += 10)
                 {
                     for (var height = 130; height <= 800; height += 10)
                     {
                         var plan = TimeFrameLayout.Lay(shown, width, hidden ? height : height - 30, new TimeMeasures(TimerWalk.Wide, Barred: !hidden, Band: hidden ? 0 : 30));
-                        var at = (plan.Bars.Count(b => b.Part == TimePart.Strip && !b.Fill), plan.Rows is not null);
+                        var at = (plan.Bars.Count(b => b.Part == TimePart.Strip && !b.Fill), plan.Rows?.Count ?? 0);
                         seen[(width, height)] = at;
                         foreach (var smaller in new[] { (width - 10, height), (width, height - 10) })
                         {
-                            // The strip is the last twelve laps; the table has the others a scroll away.
-                            if (seen.TryGetValue(smaller, out var before) && (at.Item1 < before.Marks || (before.Table && !at.Item2)))
+                            // The strip is the last twelve laps; the table has the others a scroll away, and never fewer in sight.
+                            if (seen.TryGetValue(smaller, out var before) && (at.Item1 < before.Marks || at.Item2 < before.Rows))
                             {
                                 faults.Add($"{laps} laps {width}x{height} {at}, {smaller} {before}");
                             }
@@ -180,6 +203,20 @@ public sealed class StopwatchCardTests
             var moves = TimerWalk.Moves(hidden, ("running", (w, _) => At(state, Now, w)), ("paused", (w, _) => At(state.Pause(Now), Now, w)), ("an hour", (w, _) => At(state, hour, w)), ("an hour, paused", (w, _) => At(state.Pause(hour), hour, w)));
             Assert.True(moves.Count == 0, $"{moves.Count}: {string.Join("; ", moves.Take(12))}");
         }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21559_a_row_has_the_same_figure_and_buttons_before_a_lap_and_after(bool hidden)
+    {
+        var fresh = StopwatchState.Start(T0);
+        (string Phase, Func<int, int, TimeShown> Shown)[] rows = [.. new[] { ("running", fresh, Now), ("idle", StopwatchState.None, Now), ("paused", fresh.Pause(Now), Now), ("laps", Lapped(Laps), Now), ("laps, paused", Lapped(Laps).Pause(Now), Now), ("an hour", Lapped(Laps), T0 + TimeSpan.FromHours(2)) }
+            .Select(p => (p.Item1, Row(Shown(p.Item2, p.Item3))))];
+        var moves = TimerWalk.Moves(hidden, rows).Where(m => m.Contains(": Row", StringComparison.Ordinal) || m.Contains(": Thin", StringComparison.Ordinal)).ToList();
+        Assert.True(moves.Count == 0, $"{moves.Count}: {string.Join("; ", moves.Take(12))}");
+
+        static Func<int, int, TimeShown> Row(TimeShown shown) => (_, _) => shown;
     }
 
     [Fact]
@@ -239,10 +276,13 @@ public sealed class StopwatchCardTests
             for (var width = 20; width <= 800; width += 10)
             {
                 var titled = !hidden && TimeFrameLayout.BarAside(TimeFrameLayout.BarRoom(width, apart: false, chevron: false), title, TimerWalk.Wide(aside, 14, false), TimeFrameLayout.GlyphsWide(3));
-                var shown = StopwatchCard.Shown(Locale.En, new StopwatchConfig(), paused, Now, () => { }, () => { }, () => { }, titled);
+                var (said, unsaid) = (Of(titled), Of(false));
+                TimeShown Of(bool aside) => StopwatchCard.Shown(Locale.En, new StopwatchConfig(), paused, Now, () => { }, () => { }, () => { }, aside);
                 for (var height = 20; height <= 800; height += 10)
                 {
+                    // A card too low for the title bar has nothing that says it but the card.
                     var barred = !hidden && width >= TimeFrameLayout.PanelWidth && height >= TimeFrameLayout.PanelHeight;
+                    var shown = barred ? said : unsaid;
                     var plan = TimeFrameLayout.Lay(shown, width, barred ? height - 30 : height, new TimeMeasures(TimerWalk.Wide, Barred: barred, Band: barred ? 30 : 0));
                     var under = plan.Texts.Any(t => t.Part is TimePart.Context or TimePart.FactValue or TimePart.Sentence or TimePart.StripLabel);
                     if (under && !(barred && titled) && !plan.Texts.Any(t => t.Text.StartsWith("Paused", StringComparison.Ordinal)))
@@ -285,7 +325,7 @@ public sealed class StopwatchCardTests
             _ => Shown(lapped.Pause(ten), ten),
         };
 
-        var faults = TimerWalk.Faults(shown);
+        IReadOnlyList<string> faults = [.. TimerWalk.Faults(shown), .. TimerWalk.Shortened(shown), .. TimerWalk.Shortened(shown, bare: true)];
         Assert.True(faults.Count == 0, $"{faults.Count}: {string.Join("; ", faults.Take(12))}");
     }
 }

@@ -126,6 +126,19 @@ public sealed class FocusSessionCardTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21576_the_box_alone_decides_the_form_whatever_the_session_does(bool hidden)
+    {
+        // The line at the foot is the time gone: at rest there is none.
+        var foot = Shown(Running(ToggleReading.Of(true))).Foot;
+        var moves = TimerWalk.Moves(hidden, new[] { ("running", Running(ToggleReading.Of(true))), ("at rest", Idle), ("switched off", Running(ToggleReading.Of(false))), ("refused", Running(ToggleReading.Blocked(ToggleBlock.NoSwitch))) }.Select(p => (p.Item1, Of(Shown(p.Item2)))).ToList());
+        Assert.True(moves.Count == 0, $"{moves.Count}: {string.Join("; ", moves.Take(12))}");
+
+        Func<int, int, TimeShown> Of(TimeShown shown) => (_, _) => shown with { Foot = foot };
+    }
+
     public static TheoryData<string> States => ["idle", "running", "long", "do not disturb left alone", "do not disturb refused", "by Windows"];
 
     [Theory]
@@ -143,7 +156,7 @@ public sealed class FocusSessionCardTests
             _ => Shown(Idle with { WindowsFocus = true }),
         };
 
-        var faults = TimerWalk.Faults(shown);
+        IReadOnlyList<string> faults = [.. TimerWalk.Faults(shown), .. TimerWalk.Shortened(shown), .. TimerWalk.Shortened(shown, bare: true)];
         Assert.True(faults.Count == 0, $"{faults.Count}: {string.Join("; ", faults.Take(12))}");
     }
 }
