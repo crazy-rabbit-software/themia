@@ -94,4 +94,17 @@ public sealed class RenderCommandLineTests
         Assert.Equal(0, RenderCommandLine.Passed);
         Assert.Equal(64, RenderCommandLine.UsageError);
     }
+
+    [Fact]
+    public void S69_a_run_whose_UI_thread_threw_something_nobody_caught_is_crashed_whatever_it_drew()
+    {
+        Assert.Equal(RenderCommandLine.Passed, RenderCommandLine.Outcome(RenderCommandLine.Passed, unhandled: 0));
+        Assert.Equal(RenderCommandLine.Failed, RenderCommandLine.Outcome(RenderCommandLine.Failed, unhandled: 0));
+        Assert.Equal(RenderCommandLine.Crashed, RenderCommandLine.Outcome(RenderCommandLine.Passed, unhandled: 1));
+        Assert.Equal(RenderCommandLine.Crashed, RenderCommandLine.Outcome(RenderCommandLine.Failed, unhandled: 3));
+        Assert.Equal(RenderCommandLine.Crashed, RenderCommandLine.Outcome(RenderCommandLine.Crashed, unhandled: 1));
+
+        // A wrong command line ran nothing: it stays a wrong command line.
+        Assert.Equal(RenderCommandLine.UsageError, RenderCommandLine.Outcome(RenderCommandLine.UsageError, unhandled: 1));
+    }
 }

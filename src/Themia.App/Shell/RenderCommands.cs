@@ -64,6 +64,12 @@ internal static partial class RenderCommands
 {
     private const string Scope = "render";
 
+    /// <summary>True from the moment this process took a render command: it runs that and exits.</summary>
+    private static bool _running;
+
+    /// <summary>How often the UI thread threw something nobody caught while the command ran. Counted on the UI thread alone.</summary>
+    private static int _unhandled;
+
     /// <summary>Every command of this build.</summary>
     public static IReadOnlyList<RenderCommand> All { get; } = [.. Shipped(), .. Gallery()];
 
@@ -90,12 +96,29 @@ internal static partial class RenderCommands
             return true;
         }
 
+        _running = true;
         _ = dispatcher.TryEnqueue(async () =>
         {
-            Environment.ExitCode = await RunAsync(app, dispatcher, asked).ConfigureAwait(true);
+            Environment.ExitCode = RenderCommandLine.Outcome(await RunAsync(app, dispatcher, asked).ConfigureAwait(true), _unhandled);
             app.Exit();
         });
         return true;
+    }
+
+    /// <summary>
+    /// [S-69] The UI thread threw <paramref name="thrown"/> and nobody caught it. While a render or check runs it is said on
+    /// stdout, with the command's own lines, and the run exits as crashed (<see cref="RenderCommandLine.Outcome"/>); in the
+    /// app itself this does nothing.
+    /// </summary>
+    public static void Unhandled(Exception thrown)
+    {
+        if (!_running)
+        {
+            return;
+        }
+
+        _unhandled++;
+        Console.WriteLine($"render: unhandled on the UI thread: {thrown.GetType().Name}: {thrown.Message.ReplaceLineEndings(" ").Trim()}");
     }
 
     /// <summary>
