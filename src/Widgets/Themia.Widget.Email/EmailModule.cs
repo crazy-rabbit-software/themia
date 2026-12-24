@@ -23,16 +23,11 @@ namespace Themia.Widget.Email;
 public sealed class EmailModule : IWidgetModule
 {
     /// <summary>
-    /// [S-22046] [S-18840] A new card: 300 by 250 with the head's band (root [S-18801]), five messages and the half of a sixth, which says
-    /// that there are more; on a transparent card, whose items stand apart, the item base's own five.
+    /// [S-22046] [S-18840] A new card on the item base: five messages in the item size it holds under the head's band (root [S-18801]), a
+    /// Dense list 300 by 230 as every list of five; on a transparent card, whose items stand apart, with the blocks between them.
     /// </summary>
     internal static WidgetSizing Sizing(EmailConfig config, WidgetGround ground = WidgetGround.Card)
-        => Themia.Sdk.Bases.Head.HeadLayout.Over(
-            ground == WidgetGround.Transparent ? ItemLayout.Sizing(config, MailSpec.Parts, ground: ground) : WidgetSizing.Of(ItemLayout.NaturalWidth, NaturalBody),
-            config.Head);
-
-    /// <summary>[S-22046] The messages' room on a new card: five and a half in Dense, a new list's size.</summary>
-    private const double NaturalBody = 220;
+        => Themia.Sdk.Bases.Head.HeadLayout.Over(ItemLayout.Sizing(config, MailSpec.Parts, ground: ground), config.Head);
 
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()

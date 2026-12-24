@@ -130,12 +130,13 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   its own; with one account it is never drawn ([S-12801]). Its box in Each item shows leaves it out. Tests `EmailItemTests.S22044_`.
 - **[S-22045]** **The first words are shown on a new list**; their switch ([S-20116]) takes them away in every size. Tests
   `EmailItemTests.S22045_`.
-- **[S-22046]** **A new card** is 300 by 250: the title bar, five messages and the half of a sixth. Tests `EmailItemTests.S22046_`.
+- **[S-22046]** **A new card** is the item base's (`ItemLayout.Sizing`): the title bar and five messages in the item size it holds, 300 by 230 in Dense, 180 in Compact,
+  330 in Regular. Tests `EmailItemTests.S22046_`.
 - **[S-22047]** **The title bar's phrase** (root [S-21603]) is how many of the messages listed are unread, "3 unread", in every language and
   its plural forms; with none unread it says nothing. Tests `EmailItemTests.S22047_`.
 - **[S-22048]** **In a card too small for the list** (root [S-22110], `MailSpec.Face`): how many are unread, then the list's first message
   (sender, subject, age), then who wrote the ones after it; "0 unread" with none, also in place of the sentence "No messages in Inbox"
-  under 110 wide and under 200 by 54, where only the sentence's glyph would fit (`MailSpec.CountsNone`). Tests `EmailItemTests.S22048_`.
+  under 110 wide and under 200 by 54, where only the sentence's glyph would fit (`MailSpec.CountsNone`), and wherever else the sentence has no room (`MailSpec.EmptyShorter`, root [S-22523]). Tests `EmailItemTests.S22048_`.
 - **[S-22050]** **A stored style that is no longer offered** draws the List: a kind of list Mail had is drawn as it, anything else is repaired on
   the load ([S-6004]). Test `EmailItemTests.S22050_`.
 

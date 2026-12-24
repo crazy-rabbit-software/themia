@@ -1,4 +1,5 @@
 using Themia.App.Services.Mail;
+using Themia.Core.Localization;
 using Themia.Core.Mail;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -136,6 +137,7 @@ internal sealed class MailKitSource : IKitSource, IDisposable
             Chosen: config.EffectiveAccountIds)
         {
             Count = unread > 0 ? unread : null,
+            EmptyShorter = MailSpec.EmptyShorter(Strings.Current),
             Notes = notes,
             SwitchedOff = _switchedOff(),
         };

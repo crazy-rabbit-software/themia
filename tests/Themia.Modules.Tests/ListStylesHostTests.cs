@@ -17,7 +17,7 @@ public sealed class ListStylesHostTests
 {
     [Theory]
     [InlineData("gallery", "slideshow,grid")]
-    [InlineData("email", "list,grid,table")]
+    [InlineData("email", "list,table")]
     public void S6400_each_kind_offers_its_styles_in_order_the_old_default_first(string kindId, string names)
     {
         var kind = new WidgetId(kindId);

@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Mail;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Lists;
@@ -120,6 +121,10 @@ public static class MailSpec
     /// <paramref name="height"/>: the sentence "No messages in Inbox" has no room there and would leave its glyph alone.
     /// </summary>
     public static bool CountsNone(double width, double height) => ListFaces.Form(width, height) is ListFaceForm.Word or ListFaceForm.Stamp;
+
+    /// <summary>[S-22048] [S-22523] An empty folder's sentence said shorter, longest first: "0 unread", "0".</summary>
+    public static IReadOnlyList<LocalText> EmptyShorter(Locale locale)
+        => [LocalText.Fixed(EmailStr.Email_Head_Unread.Plural(locale, 0)), LocalText.Fixed(LocaleFormat.Integer(locale, 0))];
 
     /// <summary>
     /// [S-22048] What the widget says in a card too small for its list (root [S-22110]): how many are unread, then the list's first message as
