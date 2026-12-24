@@ -114,6 +114,22 @@ public sealed class MemoryCardsTests
         Assert.Null(Card("committed", Read(limitGb: 0), users: Users()).Causes);
     }
 
+    [Theory]
+    [InlineData("available", FactAwaits.Causes | FactAwaits.Graph)]
+    [InlineData("committed", FactAwaits.Causes)]
+    [InlineData("cached", FactAwaits.None)]
+    [InlineData("pagedPool", FactAwaits.None)]
+    public void S22252_the_head_and_the_picture_stay_when_the_hour_and_the_programs_come(string key, FactAwaits awaits)
+    {
+        var (waiting, read) = (Card(key), Card(key, available: Hour(), users: Users(5)));
+        Assert.Equal(awaits, waiting.Awaits);
+        foreach (var (width, height) in new[] { (300.0, 200.0), (400.0, 300.0), (600.0, 300.0), (160.0, 260.0) })
+        {
+            var rest = FactPlans.Of(read, width, height).Parts.Where(p => p.Spot is not (FactSpot.Graph or FactSpot.Causes or FactSpot.Rows)).Select(p => (p.Spot, p.Box));
+            Assert.Equal(rest, FactPlans.Of(waiting, width, height).Parts.Where(p => p.Spot != FactSpot.Rows).Select(p => (p.Spot, p.Box)));
+        }
+    }
+
     [Fact]
     public void S22252_only_what_is_available_has_a_graph_and_it_names_its_lowest()
     {
