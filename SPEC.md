@@ -17386,11 +17386,12 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21597]** **A button** (a meeting's Join) stands at the right inset in the item's middle; the lines end 12 before it.
 - **[S-21600]** **Columns** (`ItemLayout.Columns`, `ItemFlow`): a List of short items stands in as many equal columns as the card holds of the kind's least
   (`ItemShape.ColumnLeast`, `KitSpec.ColumnLeast`: 300, so from 600; more where an item says more in a wider row, so no column says less than one
-  column did just before; `--check list-columns` compares every list kind's items on both sides), across and then
+  column did just before; `--check list-columns` compares every list kind's items on both sides, and at 750 and 760 ([S-21601]),), across and then
   down, no gap and no line between them; one line of items is one step of the wheel and of the fade; a heading spans them. How many items there
   are never counts. The kit's lists (`KitSpec.Flow`) and the file lists the same. A sentence (a mail, a notification, a headline) keeps one
   column.
-- **[S-21601]** **A sentence in a wide card** (`ItemWide`): from 600 its name stands in a column of its own, 160 wide (200 from 720), its text 16 after it. A text on two
+- **[S-21601]** **A sentence in a wide card** (`ItemWide`): from 760 its name stands in a column of its own, 200 wide, its text 16 after it: only
+  where 480 are left for the text (`ItemRows.WideText`), so what a line under the name said whole at 750 is whole beside it. A text on two
   lines keeps them there: a larger card never says less.
 - **[S-21602]** **The forecast's days run down** each column (`ItemFlow.Down`), the same whole number in each, and nothing scrolls.
 - **[S-21603]** **A phrase in the title bar** (`Head.Phrase`): one Caption line at its right ("3 of 8 done"), 8 before the first button (the parts' own gap counted in it) and 12 after the

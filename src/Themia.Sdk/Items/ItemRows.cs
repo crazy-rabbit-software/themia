@@ -126,8 +126,14 @@ public static class ItemRows
     /// <summary>From it a bar on line 2 is twice as long.</summary>
     public const double Roomy = 400;
 
-    /// <summary>[S-21601] From it a sentence item has a column for its name, from <see cref="WiderFrom"/> a wider one.</summary>
-    public const double WideFrom = 600, WiderFrom = 720, WideColumn = 160, WiderColumn = 200;
+    /// <summary>[S-21601] A sentence item's name column in a wide card, and the least its text keeps beside it: some eighty letters, a mail's first words whole.</summary>
+    public const double WideColumn = 200, WideText = 480;
+
+    /// <summary>
+    /// [S-21601] From it a sentence item has a column for its name: where <see cref="WideText"/> is left beside a person and it, so what one line under the name said whole
+    /// is not cut in the narrower column.
+    /// </summary>
+    public const double WideFrom = (2 * FamilySpace.Inset) + FamilyShape.IconLarge + FamilySpace.GlyphGap + WideColumn + FamilySpace.S4 + WideText;
 
     /// <summary>The least of a cut text worth drawing behind another, and what a name keeps before its end leaves.</summary>
     public const double TextLeast = 96;
@@ -511,7 +517,7 @@ public static class ItemRows
         }
 
         // Where a wide sentence item's text starts, after its name's column.
-        double AsideText() => start + (width >= WiderFrom ? WiderColumn : WideColumn) + FamilySpace.S4;
+        double AsideText() => start + WideColumn + FamilySpace.S4;
 
         // How far under the name's line a Caption line starts so that both stand on one base line.
         double Drop() => Whole(measure.Baseline(nameStep) - measure.Baseline(caption));
@@ -578,7 +584,6 @@ public static class ItemRows
         // [S-21601] A sentence item in a wide card.
         void Aside(ItemWide aside, double edge)
         {
-            var column = width >= WiderFrom ? WiderColumn : WideColumn;
             var text = AsideText();
             var compact = density == ItemDensity.Compact;
             var tail = onLast ? right - wideWords - Gap : right;
@@ -591,11 +596,11 @@ public static class ItemRows
                 : aside.Words is not null ? body.LineHeight + (caption.LineHeight * (density == ItemDensity.Regular ? 2 : 1))
                 : headline ? 2 * HeadlinePitch : body.LineHeight + (aside.Under is null ? 0 : caption.LineHeight);
             var y = Whole((height - tall) / 2);
-            pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, y, column, nameStep.LineHeight), name, nameStep));
+            pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, y, WideColumn, nameStep.LineHeight), name, nameStep));
             pieces.Add(new ItemPiece(ItemPieceAt.Text, new GraphBox(text, y, Math.Max(0, (onFirst ? edge : right - Math.Max(0, mark) - (onLast && compact ? wideWords + Gap : 0)) - text), words2.LineHeight * (sentence ? 2 : 1)), aside.Text, words2, sentence ? 2 : 1));
             if (!compact && aside.Under is { } under)
             {
-                pieces.Add(new ItemPiece(ItemPieceAt.Second, new GraphBox(start, y + body.LineHeight, column, caption.LineHeight), under, caption));
+                pieces.Add(new ItemPiece(ItemPieceAt.Second, new GraphBox(start, y + body.LineHeight, WideColumn, caption.LineHeight), under, caption));
             }
 
             if (!compact && aside.Words is { } words_)
