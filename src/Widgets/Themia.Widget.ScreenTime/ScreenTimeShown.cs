@@ -60,6 +60,9 @@ public sealed record ScreenTimeShown(
     /// <summary>[S-21152] <paramref name="Reason"/> said shorter, longest first, for a card without its room.</summary>
     public IReadOnlyList<string> ShortReasons { get; init; } = [];
 
+    /// <summary>[S-21152] It records, only nothing was used: the card says of which day or days, then the reason. False where nothing records.</summary>
+    public bool Idle { get; init; }
+
     /// <summary>[S-21153] Whether any app has a picture: a list where none has starts with the names, not with a column of one glyph.</summary>
     public bool Pictured => Apps.Any(a => a.Path is not null);
 
@@ -110,6 +113,7 @@ public sealed record ScreenTimeShown(
                 ShortPeriod = ShortLabel(),
                 Phrase = label,
                 Steps = !data.Window,
+                Idle = true,
                 Reason = (data.Window || back > 0 ? Str.WidgetsC_ScreenTime_NoActivityPeriod : Str.Screentime_NoActivity).Text(),
                 ShortReasons = [Str.Screentime_NoActivity.Text()],
                 Longest = data.Window ? null : new ScreenTimeSaid(ScreenTimeRules.HeldDays(), ScreenTimeRules.HeldWeekdays(), [ScreenTimeRules.Length(0)], null, string.Empty, [], []),

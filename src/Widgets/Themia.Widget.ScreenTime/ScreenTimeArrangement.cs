@@ -179,10 +179,10 @@ public static class ScreenTimeArrangement
             return (null, 0);
         }
 
-        /// <summary>What the period is called in <paramref name="room"/>, by the widest it can be, and what that takes; for a card with nothing to show, why.</summary>
+        /// <summary>What the period is called in <paramref name="room"/>, by the widest it can be, and what that takes; for a card that records nothing, why.</summary>
         private (string? Words, double Wide) Named(TypeStep step, double room, bool whole = true)
         {
-            if (shown.Reason is { } reason && draw.Fit([reason, .. shown.ShortReasons], step, room) is { } why)
+            if (!shown.Idle && shown.Reason is { } reason && draw.Fit([reason, .. shown.ShortReasons], step, room) is { } why)
             {
                 return (why, draw.Wide(why, step));
             }
@@ -254,7 +254,12 @@ public static class ScreenTimeArrangement
                     var named = draw.Left(FaceSay.Subject, shown.Name, name, ColourRole.TextPrimary, side, top, w - (2 * side) - taken - Inset);
 
                     // The caption stands on the body's baseline, a DIP under the middle.
-                    draw.Left(FaceSay.Period, large ? Meant(body).Words : shown.App is null ? small : null, _caption, ColourRole.TextSecondary, side + named + Inset, name == _body ? y + 1 : y);
+                    var at = name == _body ? y + 1 : y;
+                    var told = draw.Left(FaceSay.Period, large ? Meant(body).Words : shown.App is null ? small : null, _caption, ColourRole.TextSecondary, side + named + Inset, at);
+
+                    // By the larger letters at either height, as the period is.
+                    var spared = Math.Max(0, draw.Wide(shown.Name, _body) - named) + Math.Max(0, draw.Wide(Figure(_strong, w / 2), _strong) - taken);
+                    Idle(side + named + Inset + told, at, w - side - taken - Inset - spared);
                     return;
                 }
             }
@@ -280,6 +285,16 @@ public static class ScreenTimeArrangement
         {
             var phrase = shown.Reason is null ? Say([(shown.Phrase, _most.Phrase)], _caption, room) : default;
             return phrase.Words is null ? Named(_caption, room) : phrase;
+        }
+
+        /// <summary>[S-21152] Why an idle card shows nothing, on the period's line behind it, where both have the room up to <paramref name="end"/>.</summary>
+        private void Idle(double period, double y, double end)
+        {
+            var from = period + Inset;
+            if (shown.Idle && shown.Reason is { } reason && draw.Fit([reason, .. shown.ShortReasons], _caption, end - from) is { } why)
+            {
+                draw.Left(FaceSay.Reason, why, _caption, ColourRole.TextSecondary, from, y);
+            }
         }
 
         /// <summary>
@@ -315,7 +330,7 @@ public static class ScreenTimeArrangement
             }
 
             var under = y + line + _strong.LineHeight;
-            if (titled && shown.Reason is { } reason)
+            if (titled && !shown.Idle && shown.Reason is { } reason)
             {
                 draw.Block(FaceSay.Reason, reason, _caption, ColourRole.TextSecondary, side, under, room, 3);
                 return;
@@ -325,6 +340,13 @@ public static class ScreenTimeArrangement
             {
                 draw.Left(FaceSay.Period, Named(_caption, room).Words, _caption, ColourRole.TextSecondary, side, under);
                 under += line;
+                if (shown.Idle && shown.Reason is { } idle)
+                {
+                    // The least such card has two lines left, which the shortest sentence takes.
+                    var lines = Math.Min(3, (int)((h - under) / line));
+                    draw.Block(FaceSay.Reason, lines < 3 ? shown.ShortReasons[^1] : idle, _caption, ColourRole.TextSecondary, side, under, room, lines);
+                    return;
+                }
             }
 
             // Judged by the wider inset, which starts at 100 wide: a wider card never loses these lines to it.
@@ -365,7 +387,7 @@ public static class ScreenTimeArrangement
                 (phrase, said) = Named(_caption, room);
             }
 
-            draw.Left(FaceSay.Period, phrase, _caption, ColourRole.TextSecondary, _side, top + _body.LineHeight);
+            Idle(_side + draw.Left(FaceSay.Period, phrase, _caption, ColourRole.TextSecondary, _side, top + _body.LineHeight), top + _body.LineHeight, _side + room);
             draw.Right(FaceSay.Figure, figure, _strong, FigureRole, End, (h - _strong.LineHeight) / 2);
             var free = Math.Min(120, w - (2 * _side) - Math.Max(named, said) - wide - (2 * Inset));
             if (free >= 48)
@@ -390,7 +412,15 @@ public static class ScreenTimeArrangement
             if (shown.Reason is { } reason)
             {
                 draw.Left(FaceSay.Subject, shown.Name, _caption, ColourRole.TextSecondary, _side, top, room);
-                draw.Block(FaceSay.Reason, reason, _caption, ColourRole.TextSecondary, _side, y, room, 2);
+                if (shown.Idle)
+                {
+                    draw.Left(FaceSay.Period, Named(_caption, room).Words, _caption, ColourRole.TextSecondary, _side, y);
+                    y += line;
+                }
+
+                // One line in the least card, which the shortest sentence has.
+                var lines = Math.Min(2, (int)((foot - y) / line));
+                draw.Block(FaceSay.Reason, lines < 2 && shown.Idle ? draw.Fit([reason, .. shown.ShortReasons], _caption, room) ?? shown.ShortReasons[^1] : reason, _caption, ColourRole.TextSecondary, _side, y, room, Math.Max(1, lines));
                 return;
             }
 
@@ -434,6 +464,12 @@ public static class ScreenTimeArrangement
             if (shown.Reason is { } reason)
             {
                 draw.Left(FaceSay.Figure, shown.Figures[0], big, FigureRole, _side, top);
+                if (!bar && shown.Idle)
+                {
+                    draw.Left(FaceSay.Period, Named(_body, room).Words, _body, ColourRole.TextSecondary, _side, meansAt);
+                    meansAt += _body.LineHeight;
+                }
+
                 draw.Block(FaceSay.Reason, reason, _body, ColourRole.TextSecondary, _side, meansAt, room, 2);
                 return;
             }
