@@ -40,7 +40,7 @@ public static class ContactItems
     /// <summary>
     /// [S-16972] A person as an item of the list, saying what the config's item size, cell or table has room for (the scheme of 2026-12-23; owner: "for the
     /// contact ones for example there is just not enough information density in them"): their number at the end of line 1 in every size;
-    /// Compact their company behind the name; Dense their job and company, else the one that stands whole, with their address at the right;
+    /// Compact their company behind the name; Dense their job and company, else the one that stands whole, else the shorter cut, with their address at the right;
     /// Regular their address on a line of its own. Under 240 wide what is written or called stands under the name.
     /// </summary>
     public static Item Item(Contact contact, IItemListLayout config)
@@ -71,7 +71,7 @@ public static class ContactItems
             ItemDensity.Dense => new ItemLines
             {
                 Lead = ItemLeadKind.Person,
-                Second = Line(new ItemLine(work, mail) { Whole = true }),
+                Second = Line(new ItemLine(work, mail)),
                 Slim = new ItemLines { SaysEnd = true, Second = Line(new ItemLine(phone is null ? One(mail ?? company ?? job) : [phone, .. One(company ?? job)])) },
             },
             _ => new ItemLines

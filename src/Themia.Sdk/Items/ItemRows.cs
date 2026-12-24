@@ -536,13 +536,8 @@ public static class ItemRows
                     return new LaidFact(null, 0, tail, tailWide, false, null, 0, caption.LineHeight, true);
                 }
 
-                if (line.Whole && tail is not null && !moved)
-                {
-                    // None of them stands whole beside the right part: that alone, at the left.
-                    return new LaidFact(null, 0, tail, Math.Min(tailWide, right - start), true, null, 0, caption.LineHeight, false);
-                }
-
-                left = room >= RowNarrow.NameLeast && !line.Left[^1].Uncut ? line.Left[^1] : null;
+                // None stands whole: the shortest is cut, so the right part keeps its place in every row of the list.
+                left = room >= RowNarrow.NameLeast ? line.Left.Where(f => !f.Uncut).MinBy(f => measure.Of(f, caption)) : null;
             }
 
             if (left is null && tail is not null && line.Left.Count == 0 && !moved && !withBar)
