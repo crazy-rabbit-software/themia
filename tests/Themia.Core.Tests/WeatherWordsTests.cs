@@ -62,4 +62,20 @@ public sealed class WeatherWordsTests
         Assert.Equal(["0 mm"], WeatherWords.AmountChance(Locale.En, 0, null));
         Assert.Equal("--", WeatherWords.Millimetres(Locale.En, null));
     }
+
+    [Fact]
+    public void S21189_a_wording_keeps_the_room_of_the_longest_weekday_and_the_widest_hour()
+    {
+        var today = new DateOnly(2026, 12, 23);
+        var friday = today.AddDays(2);
+        Assert.Equal("Dry from Friday", WeatherWords.OnAnyDay(Locale.En, "Dry from Friday", friday, today).Words);
+        Assert.Contains("Dry from Wednesday", WeatherWords.OnAnyDay(Locale.En, "Dry from Friday", friday, today).Held.Select(h => h.Words));
+        Assert.Contains("Dry from Wed", WeatherWords.OnAnyDay(Locale.En, "Dry from Fri", friday, today).Held.Select(h => h.Words));
+        Assert.Contains("Trocken ab Donnerstag", WeatherWords.OnAnyDay(Locale.De, "Trocken ab Freitag", friday, today).Held.Select(h => h.Words));
+        Assert.Empty(WeatherWords.OnAnyDay(Locale.En, "Dry all week", friday, today).Held);
+        Assert.Contains("Rain from 10 AM", WeatherWords.AtAnyHour(Locale.En, "Rain from 9 AM", "9 AM").Held.Select(h => h.Words));
+
+        var day = new ForecastDay(today, 3, 6, 13, 0);
+        Assert.Equal((WeatherWords.HighLow(day), "-88° -88°"), (WeatherWords.HeldHighLow(day), Assert.Single(WeatherWords.HeldHighLow(day).Held).Words));
+    }
 }
