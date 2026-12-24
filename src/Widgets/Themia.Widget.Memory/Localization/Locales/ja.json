@@ -1,5 +1,4 @@
 {
-  "styles.memory.gauge": "ゲージ",
   "widgetsA.catalog.memory.description": "使用中の物理メモリ",
   "widgetsA.catalog.memory.label": "メモリ"
 }

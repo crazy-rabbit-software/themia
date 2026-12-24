@@ -1,5 +1,4 @@
 {
-  "styles.memory.gauge": "仪表",
   "widgetsA.catalog.memory.description": "已用物理内存",
   "widgetsA.catalog.memory.label": "内存"
 }

@@ -1,5 +1,4 @@
 {
-  "styles.memory.gauge": "게이지",
   "widgetsA.catalog.memory.description": "사용 중인 실제 메모리",
   "widgetsA.catalog.memory.label": "메모리"
 }
