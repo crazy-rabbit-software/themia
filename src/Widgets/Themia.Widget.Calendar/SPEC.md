@@ -409,8 +409,10 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
   edge. Every length that holds words grows with the user's text size (`CardForms.Grown`), and so do the sizes the forms change at. A failed sync's mark on a card without a bar
   has its own room at the end or the top ([S-20827]), the card laid in the rest. **A card that contains another never says less than it**, with the bar or without: what a small
   one says as words a larger one says there, in its bar or as its rows; what a larger one cannot hold a smaller one does not say. The names of events are
-  held within a form: among the months, and among the columns under 180 wide, a containing card never names fewer events. A column may name events the month
-  that contains it does not, since the month is the card's subject (owner, WR-9); no card ever shows fewer days, weeks or months. Lines of words begin at
+  held within a form: among the months, among the columns under 180 wide, and among the Events style's months with names in their days, a containing card
+  never names fewer events. A column may name events the month
+  that contains it does not, since the month is the card's subject (owner, WR-9), and a month with a list beside it names days of the next month that the names in the
+  days of one month do not; no card ever shows fewer days, weeks or months. Lines of words begin at
   the inset, bare room is at the foot; only a figure in a box under 60 wide and the day's page stand in the middle. Tests `CalendarCardsTests.S21820_`, `CalendarSizingTests.S21820_`.
   On Transparent the smallest forms reach the edges of the card that is not drawn, and stand nowhere past them (root [S-20611], `CardBar.OnNoCard`).
 - **[S-21821]** **The month.** From a day to a month: the day's number; the date; the date and when the next event starts; the day in the largest step under its weekday and month,
