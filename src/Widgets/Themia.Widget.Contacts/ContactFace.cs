@@ -151,7 +151,7 @@ public static class ContactFace
     {
         var strong = height < CardForms.Row ? CardFace.CaptionStrong : FamilyType.BodyStrong;
         var middle = width < CardForms.Of(80);
-        var side = middle || bare ? 0 : FamilySpace.S2;
+        var side = middle || bare ? 0 : width < CardForms.Narrow ? FamilySpace.S2 : FamilySpace.Inset;
         var room = width - (2 * (middle ? 2 : side));
         var step = FamilyType.Caption;
         string? said = null;
