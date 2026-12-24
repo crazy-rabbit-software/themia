@@ -510,10 +510,10 @@ public sealed class MeterFeed : IMeterFeed
             _ => null,
         };
 
-        if (state is "waiting" or "filling")
+        if (state is "waiting" or "filling" or "stale")
         {
-            // [S-20964] A start: nothing read yet, or the newest twelve minutes alone.
-            var kept = state == "waiting" ? [] : (IReadOnlyList<SeriesPoint>?)_watch?.History(MeterTiming.Points(720, (int)Period.TotalSeconds)) ?? [];
+            // [S-20964] A start: nothing read yet, or the newest twelve minutes alone; [S-20968] a source that answered and then failed.
+            var kept = state == "waiting" ? [] : (IReadOnlyList<SeriesPoint>?)_watch?.History(MeterTiming.Points(state == "stale" ? 3600 : 720, (int)Period.TotalSeconds)) ?? [];
             _watch?.Dispose();
             _watch = null;
             if (state == "waiting")
@@ -522,7 +522,7 @@ public sealed class MeterFeed : IMeterFeed
                 (_read, _tracks) = (null, null);
             }
 
-            Present(state == "waiting" ? Source.Waiting : Last);
+            Present(state switch { "waiting" => Source.Waiting, "stale" => MeterReading.Unavailable(Str.Shell_Meter_Unavailable.Text()), _ => Last });
             _standIn = _ => kept;
             _tracks = null;
             _face.Show(Last, Role(Last));
