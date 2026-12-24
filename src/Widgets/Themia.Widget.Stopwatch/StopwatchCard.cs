@@ -59,6 +59,7 @@ public static class StopwatchCard
         var stand = Stand(locale, state);
         var under = Context(locale, state, laps);
         var lapped = laps.Count > 0;
+        var phases = new Lazy<IReadOnlyList<TimeShown>>(() => Phases(locale, name, Widest(state, now), laps.Count));
         return new TimeShown
         {
             Name = name,
@@ -81,7 +82,45 @@ public static class StopwatchCard
 
             // The lap under way stands beside the figure: the table has the others.
             Rows = lapped ? _ => TimeRows.Own(laps.Count - 1) : null,
+            Phases = () => phases.Value,
         };
+    }
+
+    /// <summary>[S-21559] The words of every state at their widest: before a lap and with laps, running and paused, a lap past an hour.</summary>
+    private static IReadOnlyList<TimeShown> Phases(Locale locale, string name, string widest, int laps)
+    {
+        var number = laps < 10 ? 8 : laps < 100 ? 88 : 888;
+        var n = LocaleFormat.Integer(locale, number);
+        var time = LocaleFormat.Digits(locale, "8:88:88");
+        var average = new TimeFact(StopwatchStr.Stopwatch_Average.Text(locale), time);
+        var paused = StopwatchStr.Stopwatch_Paused.Text(locale);
+        return
+        [
+            .. new[] { StopwatchStr.Stopwatch_Running, StopwatchStr.Stopwatch_Ready, StopwatchStr.Stopwatch_Paused }.Select(stand => Phase([stand.Text(locale)], [])),
+            Phase([StopwatchStr.Stopwatch_LapTime.Format(locale, ("n", n), ("time", time)), Lap(locale, number)], [new TimeFact(Lap(locale, number), time), average]),
+            Phase([StopwatchStr.Stopwatch_PausedLapTime.Format(locale, ("n", n), ("time", time)), PausedLap(locale, number), paused], [new TimeFact(PausedLap(locale, number), time), average]),
+        ];
+
+        TimeShown Phase(IReadOnlyList<string> says, IReadOnlyList<TimeFact> facts)
+        {
+            var word = new TimeWord(string.Empty);
+            return new TimeShown
+            {
+                Name = name,
+                ShortName = StopwatchStr.Stopwatch_Total.Text(locale),
+                Figure = widest,
+                Widest = widest,
+                Tiny = word,
+                Short = word,
+                Line = new TimePair(new TimeWord(StopwatchStr.Stopwatch_Total.Text(locale)), word),
+                Mini = new TimePair(new TimeWord(StopwatchStr.Stopwatch_Total.Text(locale)), word),
+                Context = says,
+                Facts = facts,
+                Actions = Actions(locale, StopwatchState.None, () => { }, () => { }, () => { }),
+                Strip = facts.Count > 0 ? _ => new TimeStrip([.. Enumerable.Repeat(new TimeSegment(1), StopwatchLaps.MostSegments)], []) : _ => TimeStrip.Line(StopwatchStr.Stopwatch_NoLaps.Text(locale)),
+                Rows = facts.Count > 0 ? _ => TimeRows.Own(1) : null,
+            };
+        }
     }
 
     /// <summary>[S-4601] Start, Pause or Resume (the main one while nothing runs), Lap, Reset; greyed in their place where they do nothing.</summary>

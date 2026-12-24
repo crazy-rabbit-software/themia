@@ -47,6 +47,28 @@ public static class PomodoroCard
     public static TimeShown Shown(Locale locale, PomodoroPlan plan, TimeZoneInfo zone, PomodoroActs acts, bool titled = true)
     {
         ArgumentNullException.ThrowIfNull(plan);
+        var phases = new Lazy<IReadOnlyList<TimeShown>>(() => [.. Phases(plan, zone).Select(p => One(locale, p, zone, acts, titled))]);
+        return One(locale, plan, zone, acts, titled) with { Phases = () => phases.Value };
+    }
+
+    /// <summary>[S-21569] Every phase of the cycle, running, paused and ready, with times as wide as the clock's get.</summary>
+    private static IEnumerable<PomodoroPlan> Phases(PomodoroPlan plan, TimeZoneInfo zone)
+    {
+        // Late in the evening: two digits for the hour in either clock.
+        var late = new DateTime(2026, 12, 23, 22, 48, 0, DateTimeKind.Unspecified);
+        var ends = new DateTimeOffset(late, zone.GetUtcOffset(late));
+        foreach (var index in Enumerable.Range(0, plan.Phases.Count))
+        {
+            var seconds = PomodoroCycle.Seconds(plan.Phases[index]);
+            yield return plan with { Index = index, Remaining = seconds, Length = seconds, Ends = ends };
+            yield return plan with { Index = index, Remaining = seconds, Length = seconds, Ends = null };
+            yield return plan with { Index = index, Remaining = Math.Max(0, seconds - 1), Length = seconds, Ends = null };
+        }
+    }
+
+    private static TimeShown One(Locale locale, PomodoroPlan plan, TimeZoneInfo zone, PomodoroActs acts, bool titled)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(acts);
         var left = TimeSpan.FromSeconds(plan.Remaining);
         var names = PomodoroWords.Names(locale, plan);

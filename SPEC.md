@@ -6660,20 +6660,20 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
 - **[S-21511]** **The figure is one translated sentence** (`TimeFigure`): what holds a digit is the figure, the words round it its unit,
   smaller and secondary, a narrow space after the digits. A card with nothing to count says one sentence whole instead
   (`TimeShown.Says`), its buttons beside it in a row and under it in a higher card.
-- **[S-21512]** **One table of steps** (`TimeSteps`): 14 in a thin row, 20 in a row, 28 in a tile, 40 in a panel, 68 from 400 by 300 or from
-  800 by 180; picked from the widest text the figure can have, the next smaller where that does not fit. A larger panel never draws the
+- **[S-21512]** **One table of steps** (`TimeSteps`): 14 in a thin row, 20 in a row, 28 in a tile, 40 in a panel, 68 from 400 by 300 (a card that
+  has a table in any phase: only once the table has a column of its own, so a larger card never shows fewer of its rows) or from 800 by 180; picked from the widest text the figure can have, the next smaller where that does not fit. A larger panel never draws the
   figure smaller and never loses its facts or its strip to a larger one; a card of any form says all that a smaller one it holds says:
   the name, the figure, when that is (every word of it: where not every fact has a line, one line says them all), a button (a ring's answers come before its words).
   A line and a figure's name take the longer of the kind's two short words where it is whole, the shorter one before none.
 - **[S-21513]** **Its buttons** (`TimeAction`): in the title bar at the bar's size; in a row at the end from 260 wide, where they cost
   the name no letter and the words beside it nothing (the figure takes its smaller step first), in a tile on the first
-  line (one under 160 wide, and until the whole name stands beside them all), 22 square, with the bar hidden at the end of the figure's line. A switch keeps its one size. What must be
+  line (one under 160 wide, and until the whole name stands beside them all), 22 square, with the bar hidden at the end of the figure's line, the facts between the two where they fit. A switch keeps its one size. What must be
   answered (`Answers`) takes the strip's place in a panel, the end of a row, the foot of a tile, as words, there under what the card says of the moment once it is high enough for both, up to 8 apart from it by half of the height left. In the title bar all glyph
   buttons stand (three too), or the first alone, or none (`TimeFrameLayout.BarButtons`): more than one never costs the title a letter.
 - **[S-21514]** **The strip shows the whole span** (`TimeStrip`): segments 4 high, 4 apart, past ones the accent at 45 %, the present one the
   accent, what is to come the track, what is set but off grey; its labels take the longest wording that stays 6 apart, else those in the
   way go and never the last. A sentence may stand in its place. In rows, tiles and a panel with no room for it the span is the running
-  line ([S-21002]). Either stands 12 under the last line over it at every size, less only where the card ends: bare room is under the
+  line ([S-21002]). Either stands 12 under the last line over it at every size, 8 only where the card ends before: bare room is under the
   strip, never over it. In a panel a fact that leaves the running line no 8 clear goes; a row too low for text and line has no line.
   A tile draws it too from 150 by 138 where one line says every fact (else from 180 high), its last line from 230: the heights at which a
   panel has them, whose facts give way to that one line first.
@@ -6682,7 +6682,8 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   On a card's edge the last glyph stands as the title bar's own does ([S-22487]).
 - **[S-21516]** **Rows under the strip** are facts ([S-21003]) or the kind's own table: whole ones, facts never a single one and with a caption over
   them once three fit, a table from its heading and one row; from 560 wide
-  in a column of their own.
+  in a column of their own. The first column is then as wide as the figure with its facts beside it (264 at least), where that leaves the
+  rows a column of 236.
 - **[S-21517]** **The frame's words** (`TimeWords`): the time until a moment is `Formatting.Duration`'s in two units ([S-22030]), a begun minute counted whole; "in 20h 3m";
   "Today", "Tomorrow", else the weekday; "Friday, Dec 25"; two letters of a weekday. Tests `TimeWordsTests`.
 - **[S-21518]** **What warns has a ground** (`TimeShown.Plate`): on a Transparent card an alarm that rings lies on the plate of [S-20969], the
@@ -6692,6 +6693,10 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   or after them where it is too low; else the strip after its own line of words, on that line; a ring's words beside the figure, its answers
   under both. Each stands whole or not at all, and none that the panel would not have. A panel too low for the strip under its facts stands
   it after the figure.
+- **[S-21549]** **The box alone decides the form, never the phase** (`TimeShown.Phases`): a kind hands the frame its card in every phase in its
+  widest words (paused, a break, past an hour, refused), and a look stands only where it keeps them all: the figure's step, the buttons, the
+  facts' width, the strip. A row of such a card has its buttons once the name in full and a word of the phase stand beside them; a word
+  button is as wide as the widest word any phase has there. Walked for every kind by `TimerWalk.Moves` and `TimerWalk.Shortened`.
 - **[S-21550]** **A timer's time in the smallest boxes** (`ShortSpan`): alone in a box 20 wide "5′" (whole minutes begun), "1h" from an hour, "42″" under a
   minute; in one 40 wide "5:47", from an hour "1:02h", the seconds gone. Tests `ShortSpanTests`.
 - **[S-21661]** **A card drawn whole from one pure rule** (`CardFace`, `CardPart`; `CardFaceView`): for a box the rule gives a list of parts, a

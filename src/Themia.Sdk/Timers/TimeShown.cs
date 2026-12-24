@@ -153,6 +153,12 @@ public sealed record TimeShown
     /// <summary>The last line under the strip: what stands at its start and at its end.</summary>
     public Func<TimeRoom, (string Start, string End)?>? Tail { get; init; }
 
+    /// <summary>
+    /// [S-21549] The same card in every phase of the kind, in their widest words (paused, a break, past an hour): a look stands only where it keeps
+    /// every phase's words, so the box alone decides where a part stands. Null: its own words are all there is.
+    /// </summary>
+    public Func<IReadOnlyList<TimeShown>>? Phases { get; init; }
+
     /// <summary>What the pointer and a screen reader are told.</summary>
     public string Tooltip { get; init; } = string.Empty;
 }

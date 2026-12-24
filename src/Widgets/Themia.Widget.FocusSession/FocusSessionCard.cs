@@ -33,6 +33,23 @@ public static class FocusSessionCard
     /// <summary>What the frame shows.</summary>
     public static TimeShown Shown(Locale locale, FocusSessionConfig config, FocusSessionPlan plan, TimeZoneInfo zone, Action toggle)
     {
+        var phases = new Lazy<IReadOnlyList<TimeShown>>(() => [.. Phases(plan, zone).Select(p => One(locale, config, p, zone, toggle))]);
+        return One(locale, config, plan, zone, toggle) with { Phases = plan.ByWindows ? null : () => phases.Value };
+    }
+
+    /// <summary>[S-21575] At rest and running with every answer of do not disturb, with an end as wide as the clock's gets; a session that leaves it as it is has no word of it in either.</summary>
+    private static IEnumerable<FocusSessionPlan> Phases(FocusSessionPlan plan, TimeZoneInfo zone)
+    {
+        // Late in the evening: two digits for the hour in either clock.
+        var late = new DateTime(2026, 12, 23, 22, 48, 0, DateTimeKind.Unspecified);
+        var until = new DateTimeOffset(late, zone.GetUtcOffset(late));
+        var held = plan with { From = until - plan.Length, Until = until };
+        IEnumerable<FocusQuiet> answers = plan.Quiet == FocusQuiet.Unchanged ? [FocusQuiet.Unchanged] : [FocusQuiet.TurnsOn, FocusQuiet.On, FocusQuiet.Off, FocusQuiet.Refused];
+        return answers.Select(quiet => held with { Running = true, Quiet = quiet }).Prepend(held with { Running = false, Quiet = plan.Quiet == FocusQuiet.Unchanged ? FocusQuiet.Unchanged : FocusQuiet.TurnsOn });
+    }
+
+    private static TimeShown One(Locale locale, FocusSessionConfig config, FocusSessionPlan plan, TimeZoneInfo zone, Action toggle)
+    {
         ArgumentNullException.ThrowIfNull(config);
         var names = FocusSessionWords.Names(locale);
         var name = HeadLayout.Title(config.Head.Title, names[0]);

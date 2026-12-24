@@ -182,6 +182,19 @@ public sealed class PomodoroCardTests
         Assert.Equal("Ends", Shown(Plan()).Facts[0].Label);
     }
 
+    [Fact]
+    public void S21519_with_its_title_bar_hidden_a_card_130_high_has_its_facts_beside_its_figure_and_its_strip()
+    {
+        foreach (var plan in new[] { Plan(), Plan(running: false), Plan(index: 3, remaining: 192, length: 300) })
+        {
+            var laid = TimeFrameLayout.Lay(PomodoroCard.Shown(Locale.En, plan, TimeZoneInfo.Utc, Acts, titled: false), 560, 130, new TimeMeasures(TimerWalk.Wide));
+            var values = laid.Texts.Where(t => t.Part == TimePart.FactValue).ToList();
+            Assert.Equal(2, values.Count);
+            Assert.True(values.TrueForAll(t => t.Box.X > laid.Figure.X + laid.Figure.Width));
+            Assert.Contains(laid.Bars, b => b.Part == TimePart.Strip);
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -194,6 +207,9 @@ public sealed class PomodoroCardTests
         }
 
         var moves = TimerWalk.Moves(hidden, ("focus", Of(Plan())), ("paused", Of(Plan(running: false))), ("ready", Of(Plan(running: false, index: 0, remaining: 1500))), ("break", Of(Plan(index: 3, remaining: 192, length: 300))));
+
+        // The cycle's last phase has no list ([S-21564]), running and paused alike.
+        moves = [.. moves, .. TimerWalk.Moves(hidden, ("long break", Of(Plan(index: 7, remaining: 665, length: 900))), ("long break, paused", Of(Plan(running: false, index: 7, remaining: 665, length: 900))))];
         Assert.True(moves.Count == 0, $"{moves.Count}: {string.Join("; ", moves.Take(12))}");
     }
 
@@ -225,7 +241,8 @@ public sealed class PomodoroCardTests
             _ => Plan(index: 7, remaining: 665, length: 900, config: new PomodoroConfig { Repeat = false }),
         };
 
-        var faults = TimerWalk.Faults(Shown(plan));
+        var shown = Shown(plan);
+        IReadOnlyList<string> faults = [.. TimerWalk.Faults(shown), .. TimerWalk.Shortened(shown), .. TimerWalk.Shortened(shown, bare: true)];
         Assert.True(faults.Count == 0, $"{faults.Count}: {string.Join("; ", faults.Take(12))}");
     }
 }
