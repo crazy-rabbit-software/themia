@@ -218,6 +218,28 @@ public sealed class DeskThingCellTests
         => Assert.Equal(fill, DeskThingCell.Fill(share, width, warns), 6);
 
     [Fact]
+    public void S21765_a_larger_icon_size_never_says_less()
+    {
+        foreach (var layout in new[] { DesktopIconLayout.Below, DesktopIconLayout.Beside })
+        {
+            foreach (var words in new[] { Free, Full, Low })
+            {
+                var last = words.Length + 1;
+                foreach (var size in new[] { DesktopIconSize.Small, DesktopIconSize.Medium, DesktopIconSize.Large })
+                {
+                    var look = Cell(size, layout);
+                    var box = look.CellOf(2);
+                    var said = DeskThingCell.Draw(look, box.Width, box.Height, level: true, ["System (C:)"], words, Six, Caption).Answer;
+                    var at = said is not { } word ? words.Length + 1 : word.Small ? words.Length : Array.IndexOf(words, word);
+                    Assert.True(at <= last, $"{layout} {size}: {said?.Text}");
+                    Assert.NotNull(said);
+                    last = at;
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void S21770_a_thing_with_no_answer_yet_draws_its_name_alone()
     {
         var places = DeskThingCell.Of(Cell(DesktopIconSize.Medium, DesktopIconLayout.Below), 80, 100, level: false);
