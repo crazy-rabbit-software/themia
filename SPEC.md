@@ -12526,6 +12526,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   not; a kind has one, or none.
 - **[S-22400]** **The level segments** (`FactSegments`): one a band of an index (five of the UV, six of the air on either scale, four of a pollen),
   4 high, 2 apart, all as wide as each other, only the present one lit, in the accent or past a level in its colour; no pollen in the air is grey.
+  One that is not lit has the role of a meter's track (`ColourRole.Track`), as every part not reached has in the family.
   Bands, words and which one holds are the table's ([S-21968]), so segment, word and colour never disagree. The weather's UV and the air's share them.
 - **[S-21966]** **The ladder**: the head, then the picture, then the fact's own graph or its partner rows, then its causes; from 560 wide the
   rows stand in a column of their own that ends at the inset. In this order each has its place, and nothing stands before all ahead of it has:
