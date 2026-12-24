@@ -6696,12 +6696,12 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
 - **[S-21864]** **One form of words** (`ScheduleWords`): times by the region's clock (`LocaleFormat`), "45m", "1h 30m" (`Formatting.Duration`), "in 18m" by the
   clock's minutes, "now", "ended", a range "11:00–11:45 AM" (the half of the day once where both are in it), another day "Tomorrow", "in 3 days", from 28 days "in 6 weeks"; a birthday "Mia Chen turns 32", without a year
   "Jonas Weber's birthday".
-- **[S-21865]** **A day's hours** (`DaySpan.Of`): 08 to 20 (no working day is known to the app), widened to whole hours round the earliest and
-  latest event of all the days one card shows, so no event is held at an edge.
+- **[S-21865]** **A day's hours** (`DaySpan.Of`): 08 to 20 (no working day is known to the app), widened round the earliest and
+  latest event of all the days one card shows, so no event is held at an edge; widened, it starts and ends on every fourth hour.
 - **[S-21866]** **The day track** (`DayTrack`, `DayTrackView`): a rail 4 high; events 8 high at their true place and length, at least 2 wide, 1 free
   before the next, ended ones at 0.45; an all-day entry colours the rail (0.3, past 0.2); now a mark 2 wide standing 3 over and under, only on
   today and inside the hours.
-- **[S-21867]** **Its hours**: the two ends and up to two whole hours between at their own places; one with no room is left out.
+- **[S-21867]** **Its hours**: the two ends and between them every fourth hour, else every eighth or twelfth, where those stand clear of each other: always even steps.
 - **[S-21870]** **An event is said one way** (`EventRow`): start, end, length, name, place (shorter by whole parts from its end), organiser, else
   "Home calendar"; the next event (`NextMeetingRules.Pick`) strong with "in 18m", a running one "Now, 25m left"; a declined one struck and
   quiet, never next.
@@ -16334,6 +16334,8 @@ samples and previews read them; tests `SampleDayTests`.
   three events on a workday, one or two at the weekend); a weekend in the mountains, an offsite in
   Lisbon, a conference and holidays run over several days, an all-hands falls on each month's first
   Tuesday, a night train crosses midnight; Mia's birthday is today.
+- **[S-21899]** **Every case is in the sample schedule whatever day it is**: the first day after today without a trip has two events that overlap, one declined
+  and an entry of one whole day; yesterday overlaps too. In the state `running` two events are under way at the sample moment. Test `S21899_`.
 - **[S-2055]** One errands list: `SampleTasks`, ten tasks; the tasks widget shows them and the week
   planner the ones due by today, overdue first.
 - **[S-2056]** Lists fill a large card: mail ten messages over the last day (two accounts where the

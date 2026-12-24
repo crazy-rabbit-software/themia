@@ -1,4 +1,5 @@
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
@@ -148,8 +149,6 @@ public sealed class BoardTests
         => a.X + a.Width > b.X + 1 && b.X + b.Width > a.X + 1 && a.Y + a.Height > b.Y + 4 && b.Y + b.Height > a.Y + 4;
 
     [Theory]
-    [InlineData("day")]
-    [InlineData("tracks")]
     [InlineData("agenda")]
     public void S21880_a_larger_card_never_says_less(string kind)
     {
@@ -191,6 +190,241 @@ public sealed class BoardTests
         }
 
         Assert.True(failures.Count == 0, string.Join("\n", failures));
+    }
+
+    // ---- a larger card never says less, and nothing but a name is cut ([S-21880]) -------------------------------------------
+
+    private const string Review = "Design review: new onboarding";
+
+    /// <summary>A day and a week as full as a real one, the names as long; the widths near the drawn ones.</summary>
+    private static readonly CalendarEvent[] Full =
+    [
+        Timed("Brunch with Jonas", 20, 11, 0, 90), Timed("Standup", 21, 9, 0, 15, "Microsoft Teams"), Timed("Sprint planning", 21, 10, 0, 60), Timed("Climbing", 21, 18, 30, 90),
+        Timed("Standup", 22, 9, 0, 15), Timed("Design crit", 22, 13, 30, 60), Timed("Yoga", 22, 18, 0, 60),
+        Timed("Standup", 23, 9, 0, 15), Timed(Review, 23, 11, 0, 45, "Room 4.12 · Microsoft Teams", join: true) with { Organizer = "Ana Silva" }, Timed("Lunch with Lena", 23, 12, 30, 60, "Café am See"),
+        Timed("1:1 with Sam", 23, 14, 0, 30, "Room 3.02"), Timed("Budget check-in with Northwind", 23, 16, 0, 30, "Microsoft Teams", join: true), Timed("Standup", 24, 9, 0, 15),
+        Timed("Northwind status call", 24, 14, 0, 60, join: true), Timed("Release check", 24, 14, 30, 30), Timed("Vendor demo", 24, 16, 0, 30) with { Declined = true },
+        Timed("Standup", 25, 9, 0, 15), Timed("Retro", 25, 15, 0, 60), CalendarEvent.AllDayEvent("trip", "Weekend in the mountains", new DateOnly(2026, 12, 26), new DateOnly(2026, 12, 28)),
+    ];
+
+    private static double Near(string text, TypeStep step) => Math.Ceiling(text.Length * step.FontSize * (step.SemiBold ? 0.495 : 0.475));
+
+    private static BoardFacts Real(IReadOnlyList<CalendarEvent>? events = null, DateTimeOffset? now = null, Locale locale = Locale.En, bool born = true)
+        => new(events ?? Full, born ? Born : [], new EventScope(now ?? At(23, 10, 42), Zone, locale, _ => "#4F6BED", _ => "Work"), Near);
+
+    private static readonly double[] Wides = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 440, 480, 520, 560, 600, 640, 680, 700, 740, 760, 780, 800, 900, 960];
+    private static readonly double[] Highs = [20, 30, 40, 50, 60, 80, 90, 100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300, 340, 380, 400, 420, 440, 460, 500, 540, 580, 620, 660, 700, 750, 800];
+
+    /// <summary>A whole card as the view stacks it: its title bar where <see cref="CalendarForms"/> says so, the board under it. What it says as facts, and every text that is cut.</summary>
+    private static (HashSet<string> Said, List<string> Cut) Card(CalendarKindConfig config, BoardFacts facts, DateOnly day, double width, double height, bool marked)
+    {
+        var title = Near(config is CalendarDayConfig ? "Wed, Dec 30" : "Dec 27 – Jan 2", FamilyType.BodyStrong);
+        var headed = CalendarForms.Of(config, width, height, title, marked).Form == CalendarForm.Headed;
+        var figure = Near(ScheduleWords.ToCome(facts.Locale, new TimeSpan(23, 45, 0)), FamilyType.Caption);
+        var figured = headed && CalendarForms.Figured(width, title, figure, marked);
+        var body = height - (headed ? 30 : 0);
+        facts = facts with { Marked = marked && !headed };
+        var parts = config is CalendarDayConfig
+            ? DayBoard.Of(facts, day, width, body, headed ? double.PositiveInfinity : CalendarForms.Reach(config, title, marked, width))
+            : WeekBoard.Of(facts, Sunday, hours: config is CalendarWeekConfig { Style: WeekStyle.Hours }, width, body, figured);
+
+        HashSet<string> said = [];
+        List<string> cut = [];
+        if (figured && config is CalendarWeekConfig)
+        {
+            said.Add("figure");
+        }
+
+        void Text(string text, double wide, TypeStep step, IReadOnlyList<EventPiece> pieces, int lines, bool named, bool folds = true)
+        {
+            var needs = lines == 1 ? pieces.Sum(p => Near(p.Text, step with { SemiBold = p.Strong })) : lines == 2 ? BoardWords.OnTwoLines(text, step, Near) - 1 : 0;
+            var whole = needs <= wide && !text.EndsWith('…');
+            if (!whole && !named)
+            {
+                cut.Add($"'{text}' {needs} in {wide}");
+            }
+
+            foreach (var item in facts.Events.Select(e => e.Subject).Append("Mia Chen turns 32").Distinct())
+            {
+                if (text.StartsWith(item, StringComparison.Ordinal) || (text.EndsWith('…') && text.Length > 4 && item.StartsWith(text[..^1], StringComparison.Ordinal)))
+                {
+                    said.Add("named " + item);
+                    // In a row of one line or two a name over the held measure gives Join its room ([S-21872]).
+                    if (whole && folds && item == Review)
+                    {
+                        said.Add("whole " + item);
+                    }
+                }
+            }
+
+            var soon = ScheduleWords.When(facts.Locale, Full.First(e => e.Subject == Review), facts.Scope.Now, Zone);
+            foreach (var (fact, word) in new[] { ("soon", soon), ("room", "Room 4.12"), ("who", "Ana Silva"), ("left", " left"), ("free until", "11:00"), ("done at", "one at"), ("gap", "45m free"), ("figure", "to come"), ("today", "Today") })
+            {
+                if (text.Contains(word, StringComparison.Ordinal) && (fact != "free until" || text.StartsWith("Free", StringComparison.Ordinal)))
+                {
+                    said.Add(fact);
+                }
+            }
+        }
+
+        var hours = 0;
+        var tracks = parts.OfType<BoardTrack>().Any();
+        var columns = !tracks && parts.OfType<BoardDay>().Any();
+        foreach (var part in parts)
+        {
+            switch (part)
+            {
+                case BoardText text:
+                    Text(text.Text, text.Box.Width, text.Step, text.Pieces, text.Lines, text.Opens is not null && !text.Pieces[0].Text.StartsWith("in ", StringComparison.Ordinal));
+                    hours += (tracks || columns) && System.Text.RegularExpressions.Regex.IsMatch(text.Text, @"^(\d+h( \d+m)?|\d+m|free|all day)$") ? 1 : 0;
+                    if (text.Text == "23" && text.Pieces[0].Strong)
+                    {
+                        said.Add("today");
+                    }
+
+                    break;
+
+                case BoardRow row:
+                    var fit = EventRowLayout.Of(row.Row, row.Box.Width, row.Box.Height, facts.Times, Near, row.Joins, folds: row.Folds);
+                    foreach (var text in fit.Texts)
+                    {
+                        Text(text.Text, text.Box.Width, text.Step, text.Pieces, text.Lines, text.Part == EventPart.Name, folds: row.Folds && row.Box.Height >= EventRowLayout.Regular);
+                    }
+
+                    if (fit.Join.Width > 0 && row.Row.Next)
+                    {
+                        said.Add("join");
+                    }
+
+                    break;
+
+                case BoardJoin:
+                    said.Add("join");
+                    break;
+            }
+        }
+
+        if (config is CalendarWeekConfig)
+        {
+            var days = Math.Max(parts.OfType<BoardDay>().Count(), parts.OfType<BoardTrack>().Count());
+            said.UnionWith(days >= 7 ? ["seven days"] : []);
+            // A column of the hours without blocks is a free day by itself: it has no word for it.
+            said.UnionWith(hours >= 1 || columns ? ["hours"] : []);
+            said.UnionWith(hours >= 5 || columns ? ["every day's hours"] : []);
+        }
+
+        return (said, cut);
+    }
+
+    public static TheoryData<string, string> Walks() => new(
+        from kind in new[] { "day", "tracks", "hours" }
+        from state in new[] { "sample", "other day", "empty", "done", "running", "stale", "german" }
+        select (kind, state));
+
+    [Theory]
+    [MemberData(nameof(Walks))]
+    public void S21880_a_card_says_all_that_every_smaller_one_inside_it_says_and_cuts_only_names(string kind, string state)
+    {
+        CalendarKindConfig config = kind == "day" ? new CalendarDayConfig() : new CalendarWeekConfig { Style = kind == "hours" ? WeekStyle.Hours : WeekStyle.Tracks };
+        var facts = state switch
+        {
+            "empty" => Real([], born: false),
+            "done" => Real(now: At(23, 19)),
+            "running" => Real(now: At(23, 11, 20)),
+            "german" => Real(locale: Locale.De),
+            _ => Real(),
+        };
+        var day = state == "other day" ? Today.AddDays(3) : Today;
+        var cards = new Dictionary<(double W, double H), HashSet<string>>();
+        var failures = new List<string>();
+        foreach (var width in Wides)
+        {
+            foreach (var height in Highs)
+            {
+                var (said, cut) = Card(config, facts, day, width, height, marked: state == "stale");
+                cards[(width, height)] = said;
+                failures.AddRange(cut.Select(c => $"cut at {width} x {height}: {c}"));
+            }
+        }
+
+        // A loss once, at its smallest card, with the smallest card that says it.
+        foreach (var fact in cards.Values.SelectMany(s => s).Distinct().Order(StringComparer.Ordinal))
+        {
+            if (kind == "hours" && (fact == "left" || fact.StartsWith("named ", StringComparison.Ordinal)))
+            {
+                // [S-21893] The hours are another picture than the tracks of the smaller cards: they count the names under their last line, and
+                // neither what the user declined nor how many are left is theirs.
+                continue;
+            }
+
+            var sayers = cards.Where(c => c.Value.Contains(fact)).Select(c => c.Key).OrderBy(c => c.W * c.H).ToList();
+            var losers = cards.Keys.Where(c => !cards[c].Contains(fact) && sayers.Any(s => s.W <= c.W && s.H <= c.H)).ToList();
+            failures.AddRange(losers.GroupBy(c => c.H).Select(g => $"'{fact}' missing at {string.Join(',', g.Select(c => c.W))} x {g.Key}: said at {sayers.First(s => s.W <= g.First().W && s.H <= g.Key)}"));
+        }
+
+        Assert.True(failures.Count == 0, $"{failures.Count}:\n" + string.Join("\n", failures.Take(120)));
+    }
+
+    [Fact]
+    public void S21883_a_title_bar_never_cuts_its_date_nor_costs_the_search_for_its_figure()
+    {
+        foreach (var width in Wides)
+        {
+            Assert.False(CalendarForms.Of(new CalendarWeekConfig(), width, 400, 95, marked: true).Form == CalendarForm.Headed && width < 95 + 24 + 20, $"{width}");
+            Assert.True(!CalendarForms.Figured(width, 95, 95, false) || CalendarForms.Of(new CalendarWeekConfig(), width, 400, 95).Search, $"{width}");
+        }
+
+        Assert.True(CalendarForms.Figured(300, 85, 95, false));
+    }
+
+    [Fact]
+    public void S21885_another_day_counts_what_it_has_and_has_no_next_event()
+    {
+        // Saturday has the trip alone; Monday's first event is not the next one, which is today's.
+        var facts = Real([.. Full, Timed("Standup", 28, 9, 0, 15)]);
+        Assert.Contains("1 event", Texts(Day(300, 400, facts, Today.AddDays(3))));
+        Assert.DoesNotContain("No events", Texts(Day(300, 400, facts, Today.AddDays(3))));
+        var rows = Day(700, 400, facts, Today.AddDays(3)).OfType<BoardRow>().ToList();
+        Assert.Contains(rows, r => r.Row.Name == "Standup");
+        Assert.DoesNotContain(rows, r => r.Row.Next || r.Row.Soon.Length > 0);
+        Assert.All(rows, r => Assert.Equal(700, r.Box.Width)); // without a field the rows have the whole card
+        Assert.Equal("No events", Texts(Day(300, 400, Real([], born: false), Today.AddDays(3)))[0]);
+    }
+
+    [Fact]
+    public void S21886_the_field_says_of_the_next_event_what_its_block_has_no_room_for()
+    {
+        var parts = Day(300, 310, Real());
+        Assert.Contains("in 18m · Room 4.12 · Ana Silva", Texts(parts));
+        Assert.Single(parts.OfType<BoardJoin>());
+        Assert.Contains(parts.OfType<BoardText>(), t => t.Text == Review && Near(Review, FamilyType.BodyStrong) <= t.Box.Width);
+
+        // On a block of the least height the letters stand on its middle.
+        var block = parts.OfType<BoardFill>().First(f => f.Opens?.Subject == "1:1 with Sam" && f.Paint == BoardPaint.Role);
+        Assert.Equal(16, block.Box.Height);
+        Assert.Equal(block.Box.Y - 3, parts.OfType<BoardText>().First(t => t.Text == "1:1 with Sam").Box.Y);
+    }
+
+    [Fact]
+    public void S21892_a_day_listed_under_the_week_has_no_names_under_its_track()
+    {
+        for (var height = 400; height <= 1100; height += 20)
+        {
+            var parts = Tracks(500, height, Real());
+            var listed = parts.OfType<BoardRow>().Where(r => r.Row.Event is not null && !(r.Box.Height == 30 && r.Row.Next)).Select(r => r.Row.Event!.Id).ToHashSet();
+            Assert.DoesNotContain(parts.OfType<BoardText>(), t => t.Opens is { } e && listed.Contains(e.Id));
+        }
+
+        Assert.Contains(Tracks(500, 1100, Real()).OfType<BoardRow>(), r => r.Row.Name == "Retro");
+    }
+
+    [Fact]
+    public void S21893_the_hours_say_the_next_event_and_each_days_hours()
+    {
+        var parts = WeekBoard.Of(Real(), Sunday, hours: true, 770, 400, figured: true);
+        Assert.Contains(parts.OfType<BoardRow>(), r => r.Row is { Next: true, Soon: "in 18m" });
+        Assert.Contains("2h 45m", Texts(WeekBoard.Of(Real([.. Full.Where(e => e.Subject != "Standup")]), Sunday, hours: true, 770, 400, figured: true)));
+        Assert.Contains("all day", Texts(WeekBoard.Of(Real(), Sunday, hours: false, 300, 200, figured: true)));
     }
 
     // ---- the day ([S-21884]..[S-21887]) -------------------------------------------------------------------------
@@ -248,7 +482,7 @@ public sealed class BoardTests
 
     [Fact]
     public void S21887_a_wide_day_and_a_tall_narrow_one_load_the_week_the_others_tomorrow()
-        => Assert.Equal((1, 6, 6, 6), (DayBoard.DaysAhead(300, 340), DayBoard.DaysAhead(560, 200), DayBoard.DaysAhead(200, 400), DayBoard.DaysAhead(300, 800)));
+        => Assert.Equal((1, 6, 6, 6), (DayBoard.DaysAhead(300, 280), DayBoard.DaysAhead(640, 200), DayBoard.DaysAhead(200, 400), DayBoard.DaysAhead(300, 800)));
 
     // ---- the week ([S-21890]..[S-21894]) ------------------------------------------------------------------------
 
@@ -268,7 +502,7 @@ public sealed class BoardTests
     [Fact]
     public void S21890_the_week_is_seven_tracks_over_the_same_hours()
     {
-        var parts = Tracks(300, 200);
+        var parts = WeekBoard.Of(Facts(), Sunday, hours: false, 300, 200, figured: true);
         var tracks = parts.OfType<BoardTrack>().ToList();
         Assert.Equal(7, tracks.Count);
         Assert.Single(tracks.Select(t => (t.Box.X, t.Box.Width, t.Track.Span)).Distinct());
@@ -279,8 +513,8 @@ public sealed class BoardTests
     [Fact]
     public void S21892_a_day_too_full_leaves_out_what_is_there_every_day_and_counts_it()
     {
-        var texts = Texts(Tracks(460, 400));
-        Assert.Contains("11:00 AM Design review", texts);
+        var texts = Texts(Tracks(230, 480));
+        Assert.Contains("Design review", texts);
         Assert.Contains(texts, t => t.StartsWith('+'));
     }
 

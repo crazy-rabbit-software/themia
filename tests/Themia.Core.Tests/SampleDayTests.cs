@@ -1,4 +1,5 @@
 using Themia.Core.Astronomy;
+using Themia.Core.Office;
 using Themia.Sdk.Samples;
 using Themia.Tests;
 using Xunit;
@@ -103,6 +104,29 @@ public class SampleDayTests
 
         Assert.Equal(events.Count, events.Select(e => e.Id).Distinct().Count());
         Assert.True(trips.Count(t => t.EndDay.DayNumber - t.FirstDay.DayNumber > 1 && Math.Abs(t.FirstDay.DayNumber - Day.DayNumber) < 31) >= 3, "the month keeps a few trips of several days");
+    }
+
+    [Fact]
+    public void S21899_every_case_is_in_the_sample_whatever_day_it_is()
+    {
+        var zone = TimeZoneInfo.Local;
+        for (var i = 0; i < 7; i++)
+        {
+            var today = Day.AddDays(i);
+            var now = SampleDay.On(today, zone);
+            var events = SampleSchedule.Events(today, zone);
+            var week = CalendarRules.StartDay(events.First(e => e.Id == SampleSchedule.NextMeetingId), zone);
+            bool Near(Themia.Core.Office.CalendarEvent e) => Math.Abs(CalendarRules.StartDay(e, zone).DayNumber - week.DayNumber) <= 3;
+            var overlaps = Themia.Sdk.Schedule.BusyTime.Overlaps(events).Where(o => Near(o.Later)).ToList();
+            Assert.Contains(overlaps, o => o.Later.Start > now);
+
+            // In the week shown, whichever day it starts on: yesterday or the days after today.
+            Assert.Contains(overlaps, o => Math.Abs(CalendarRules.StartDay(o.Later, zone).DayNumber - today.DayNumber) == 1);
+            Assert.Contains(events, e => e.Declined && Near(e));
+            Assert.Contains(events, e => e.AllDay && e.EndDay.DayNumber - e.FirstDay.DayNumber == 1 && e.FirstDay > today && Near(e));
+            Assert.DoesNotContain(events, e => !e.AllDay && e.Start <= now && e.End > now);
+            Assert.Equal(2, SampleSchedule.Events(today, zone, running: true).Count(e => !e.AllDay && e.Start <= now && e.End > now));
+        }
     }
 
     [Fact]

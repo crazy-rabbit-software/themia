@@ -14,6 +14,7 @@ public readonly record struct DaySpan(int First, int End)
     /// <summary>
     /// [S-21865] The hours for <paramref name="days"/> together: <paramref name="usual"/>, widened to whole hours round their earliest and latest
     /// timed event (a declined one widens nothing), so every event stands at its own place and none is held at an edge.
+    /// Widened, it starts and ends on every fourth hour (04, 08, 12, 16, 20, 24): the hours under it are then even steps.
     /// </summary>
     public static DaySpan Of(IEnumerable<CalendarEvent> events, IEnumerable<DateOnly> days, TimeZoneInfo zone, DaySpan? usual = null)
     {
@@ -30,8 +31,11 @@ public readonly record struct DaySpan(int First, int End)
             }
         }
 
-        return span;
+        return span == (usual ?? Usual) ? span : new DaySpan(span.First / Step * Step, Math.Min(24, (span.End + Step - 1) / Step * Step));
     }
+
+    /// <summary>The hours between two that are written under a day.</summary>
+    internal const int Step = 4;
 
     /// <summary>The hour of <paramref name="day"/> a moment stands at on the wall clock, 0 to 24: before the day 0, after it 24.</summary>
     public static double Hour(DateTimeOffset moment, DateOnly day, TimeZoneInfo zone)
@@ -106,8 +110,8 @@ public sealed record DayTrack(DaySpan Span, IReadOnlyList<TrackMark> Marks, Trac
     }
 
     /// <summary>
-    /// [S-21867] The hours written under a track <paramref name="width"/> wide: both ends and up to two between, whole hours a regular step apart,
-    /// one too near the last left out. <paramref name="label"/> is the room one hour's text needs with its gap.
+    /// [S-21867] The hours written under a track <paramref name="width"/> wide: both ends, and between them every fourth hour, or every eighth or
+    /// twelfth where those stand clear of each other: always even steps. <paramref name="label"/> is the room one hour's text needs with its gap.
     /// </summary>
     public static IReadOnlyList<TrackHour> Hours(DaySpan span, double width, double label, Locale locale)
     {
@@ -116,18 +120,14 @@ public sealed record DayTrack(DaySpan Span, IReadOnlyList<TrackMark> Marks, Trac
             return [];
         }
 
-        var step = (int)Math.Ceiling(span.Hours / 3.0);
-        var hours = new List<TrackHour> { new(0, LocaleFormat.Hour(locale, span.First)) };
-        for (var hour = span.First + step; hour < span.End; hour += step)
+        // The first and the last stand inside the track's ends, so their neighbours need half a text more.
+        var step = new[] { DaySpan.Step, 2 * DaySpan.Step, 3 * DaySpan.Step }.FirstOrDefault(s => span.Hours % s == 0 && width * s / span.Hours >= 1.5 * label, span.Hours);
+        var hours = new List<TrackHour>();
+        for (var hour = span.First; hour <= span.End; hour += step)
         {
-            var at = span.At(hour);
-            if (at * width >= 1.5 * label && (1 - at) * width >= 1.5 * label && (at - hours[^1].At) * width >= label)
-            {
-                hours.Add(new TrackHour(at, LocaleFormat.Hour(locale, hour)));
-            }
+            hours.Add(new TrackHour(span.At(hour), LocaleFormat.Hour(locale, hour)));
         }
 
-        hours.Add(new TrackHour(1, LocaleFormat.Hour(locale, span.End)));
         return hours;
     }
 }

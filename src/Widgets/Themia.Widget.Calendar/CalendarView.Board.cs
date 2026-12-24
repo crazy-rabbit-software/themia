@@ -28,12 +28,6 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class CalendarView
 {
-    /// <summary>[S-21888] The least title bar's width with a figure in it.</summary>
-    private const double FigureFrom = 260;
-
-    /// <summary>[S-21891] The least title bar's width with the week's overlap in it.</summary>
-    private const double OverlapFrom = 460;
-
     private readonly TextRuler _ruler = new();
 
     private bool _bareGround;
@@ -51,25 +45,28 @@ internal sealed partial class CalendarView
             TimeZoneInfo.Local,
             Strings.Current,
             e => showColors ? MarkOf(e) : null,
-            e => names is not null && names.TryGetValue(e.AccountId, out var name) ? name : string.Empty), _ruler.Wide);
+            e => names is not null && names.TryGetValue(e.AccountId, out var name) ? name : string.Empty), _ruler.Wide) { Marked = Marked };
     }
 
-    /// <summary>[S-21888] The title bar's figure, there from a bar <see cref="FigureFrom"/> wide; the first to give way in it.</summary>
+    /// <summary>[S-21888] The title bar's figure, there where it stands beside the title and every button; a week's overlap before it where that fits too.</summary>
     private IReadOnlyList<EventPiece> BoardFigure()
     {
-        if (_card.Width < BoardSheet.Of(FigureFrom))
+        if (_shape.Form != CalendarForm.Headed)
         {
             return [];
         }
 
+        // By the widest a figure gets, so that it does not come and go with the hours.
         var facts = Facts();
-        return _config switch
+        var most = _ruler.Wide(ScheduleWords.ToCome(Strings.Current, new TimeSpan(23, 45, 0)), FamilyType.Caption);
+        double Wide(IReadOnlyList<EventPiece> pieces) => Math.Max(most, pieces.Sum(p => _ruler.Wide(p.Text, FamilyType.Caption with { SemiBold = p.Strong })));
+        IReadOnlyList<IReadOnlyList<EventPiece>> wordings = _config switch
         {
-            CalendarDayConfig => DayBoard.Figure(facts, _anchor),
-            CalendarWeekConfig => WeekBoard.Figure(facts, Range().First, _card.Width >= BoardSheet.Of(OverlapFrom)),
-            CalendarAgendaConfig => AgendaBoard.Figure(facts),
-            _ => [],
+            CalendarDayConfig => [DayBoard.Figure(facts, _anchor)],
+            CalendarWeekConfig => [WeekBoard.Figure(facts, Range().First, overlap: true), WeekBoard.Figure(facts, Range().First, overlap: false)],
+            _ => [AgendaBoard.Figure(facts)],
         };
+        return wordings.FirstOrDefault(w => CalendarForms.Figured(_card.Width, WidestTitle, Wide(w), _problems.Count > 0)) ?? [];
     }
 
     /// <summary>Draw the kind's board into the body; while its first events are read, that.</summary>
@@ -90,14 +87,14 @@ internal sealed partial class CalendarView
         // [S-20055] A transparent card took its sides back: the view stands over the card by them, so a board that keeps none (a small one,
         // whose line is centred) is laid in the card itself. Without a head it stands over its top and foot by what a board keeps there.
         var taken = Math.Max(0, -Margin.Left);
-        var small = width - (2 * taken) < BoardSheet.Of(100) || height < BoardSheet.Of(30);
+        var small = width - (2 * taken) < BoardSheet.Of(100) || height < BoardSheet.Of(30) || (_config is CalendarWeekConfig && WeekBoard.Small(width, height));
         var side = small ? taken : 0;
         var over = _bareGround && !small && Head.Visibility != Visibility.Visible ? BoardSheet.Of(6) : 0;
         var (laid, tall) = (width - (2 * side), height + (2 * over));
         var parts = _config switch
         {
-            CalendarDayConfig => DayBoard.Of(facts, _anchor, laid, tall),
-            CalendarWeekConfig week => WeekBoard.Of(facts, Range().First, week.Style == WeekStyle.Hours, laid, tall),
+            CalendarDayConfig => DayBoard.Of(facts, _anchor, laid, tall, Head.Visibility == Visibility.Visible ? double.PositiveInfinity : CalendarForms.Reach(_config, WidestTitle, _problems.Count > 0, _card.Width)),
+            CalendarWeekConfig week => WeekBoard.Of(facts, Range().First, week.Style == WeekStyle.Hours, laid, tall, figured: _figure.Inlines.Count > 0),
             _ => AgendaBoard.Of(facts, AgendaLines(facts), laid, tall),
         };
         var panel = new BoardPanel(side, over);
@@ -181,6 +178,9 @@ internal sealed partial class CalendarView
             case BoardRow row:
                 return RowOf(row);
 
+            case BoardJoin join:
+                return ScheduleParts.Join(join.Row.Near, () => Join(join.Row));
+
             case BoardDay day:
                 var room = new Border { Background = Family.Brush(ColourRole.Clear) };
                 ChoosesDay(room, day.Day, CalendarRules.DayItems(facts.Events, facts.Birthdays, day.Day, facts.Scope.Zone));
@@ -198,7 +198,7 @@ internal sealed partial class CalendarView
     /// <summary>[S-21872] An event's row: the click on it opens it, its Join the meeting.</summary>
     private Border RowOf(BoardRow row)
     {
-        var view = new EventRowView();
+        var view = new EventRowView { Folds = row.Folds };
         view.Show(row.Row, row.Joins ? Join : null);
         var element = new Border { Child = view, Background = Family.Brush(ColourRole.Clear), CornerRadius = new CornerRadius(FamilyShape.Radius) };
         if (row.Row.Event is { } item)

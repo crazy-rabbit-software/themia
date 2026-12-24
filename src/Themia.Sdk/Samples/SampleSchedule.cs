@@ -59,7 +59,7 @@ public static class SampleSchedule
     private const string JoinUrl = "https://teams.microsoft.com/l/meetup-join/19%3ameeting_sample%40thread.v2/0";
 
     /// <summary>One timed event of a day: which calendar (0 Work, 1 Home), a key for its id, and what it is.</summary>
-    private readonly record struct Slot(int Calendar, string Key, string Subject, int Hour, int Minute, int Minutes, string? Location = null, string? Organizer = null, bool Joins = false);
+    private readonly record struct Slot(int Calendar, string Key, string Subject, int Hour, int Minute, int Minutes, string? Location = null, string? Organizer = null, bool Joins = false, bool Declined = false);
 
     /// <summary>Today's events, the sample moment between the standup and the design review.</summary>
     private static readonly Slot[] TodaySlots =
@@ -69,6 +69,20 @@ public static class SampleSchedule
         new(1, "lunch-lena", "Lunch with Lena", 12, 30, 60, "Café am See"),
         new(0, "one-on-one", "1:1 with Sam", 14, 0, 30, "Room 3.02", SampleCast.Owner.Name),
         new(0, "budget", "Budget check-in with Northwind", 16, 0, 30, Teams, SampleCast.Bea.Name, Joins: true),
+    ];
+
+    /// <summary>[S-21899] The day after today (after a trip that starts then): two that overlap and one declined, whatever weekday it is.</summary>
+    private static readonly Slot[] TomorrowSlots =
+    [
+        .. Weekday(DayOfWeek.Thursday),
+        new(0, "vendor", "Vendor demo", 16, 0, 30, Teams, SampleCast.Liam.Name, Declined: true),
+    ];
+
+    /// <summary>[S-21899] What runs at the sample moment in the state that shows it, and what runs into it.</summary>
+    private static readonly Slot[] RunningSlots =
+    [
+        new(0, "focus", "Release planning", 10, 15, 45, "Room 3.02", SampleCast.Dana.Name),
+        new(0, "vendor-call", "Vendor call", 10, 30, 30, Teams, SampleCast.Liam.Name, Joins: true),
     ];
 
     /// <summary>Every other day, by its weekday.</summary>
@@ -116,9 +130,11 @@ public static class SampleSchedule
 
     /// <summary>
     /// The events from a year before <paramref name="today"/> to a year after, in no order. With
-    /// <paramref name="freeToday"/> today has nothing on it (the week planner's free day).
+    /// <paramref name="freeToday"/> today has nothing on it (the week planner's free day); with <paramref name="running"/>
+    /// two events are under way. [S-21899] Every case is there whatever day it is: yesterday or the next day without a trip has an overlap, the
+    /// latter one declined, and an entry of one whole day.
     /// </summary>
-    public static IReadOnlyList<CalendarEvent> Events(DateOnly today, TimeZoneInfo zone, bool freeToday = false)
+    public static IReadOnlyList<CalendarEvent> Events(DateOnly today, TimeZoneInfo zone, bool freeToday = false, bool running = false)
     {
         ArgumentNullException.ThrowIfNull(zone);
         var events = new List<CalendarEvent>();
@@ -143,12 +159,18 @@ public static class SampleSchedule
 
         bool Away(DateOnly day) => trips.Any(t => day >= t.First && day < t.First.AddDays(t.Days));
 
+        var next = Enumerable.Range(1, Reach).First(o => !Away(today.AddDays(o)));
         for (var offset = -Reach; offset <= Reach; offset++)
         {
             var day = today.AddDays(offset);
-            Slot[] slots = offset == 0 ? (freeToday ? [] : TodaySlots) : Away(day) ? [] : Weekday(day.DayOfWeek);
+            Slot[] slots = offset == 0 ? (freeToday ? [] : running ? [.. TodaySlots, .. RunningSlots] : TodaySlots)
+                : Away(day) ? [] : offset == next ? TomorrowSlots : offset == -1 ? Weekday(DayOfWeek.Thursday) : Weekday(day.DayOfWeek);
             events.AddRange(slots.Select(slot => Timed(slot, day, offset, zone)));
         }
+
+        // One whole day, on the first day after today without a trip.
+        events.Add(CalendarEvent.AllDayEvent($"close-{next}", "Quarter close", today.AddDays(next), today.AddDays(next + 1))
+            with { AccountId = Targets[0].AccountId, CalendarId = Targets[0].CalendarId, SourceIndex = 0 });
 
         // An overnight train home after the offsite, across midnight.
         var train = weekend.AddDays(11);
@@ -159,7 +181,7 @@ public static class SampleSchedule
         {
             var first = new DateOnly(today.Year, today.Month, 1).AddMonths(month);
             var tuesday = first.AddDays(((int)DayOfWeek.Tuesday - (int)first.DayOfWeek + 7) % 7);
-            if (!Away(tuesday) && tuesday != today)
+            if (!Away(tuesday) && tuesday != today && tuesday != today.AddDays(next))
             {
                 events.Add(Timed(new Slot(0, "all-hands", "All-hands", 16, 30, 60, Teams, Joins: true), tuesday, tuesday.DayNumber - today.DayNumber, zone));
             }
@@ -189,6 +211,7 @@ public static class SampleSchedule
             Organizer = slot.Organizer,
             OrganizerAddress = SampleCast.Contacts.Append(SampleCast.Owner).FirstOrDefault(p => p.Name == slot.Organizer)?.Email,
             JoinUrl = slot.Joins ? JoinUrl : null,
+            Declined = slot.Declined,
             AccountId = Targets[slot.Calendar].AccountId,
             CalendarId = Targets[slot.Calendar].CalendarId,
             SourceIndex = slot.Calendar,
@@ -199,9 +222,9 @@ public static class SampleSchedule
 /// <summary>
 /// The sample day ([S-11850], [S-2054]): <see cref="SampleSchedule"/> as a calendar widget's data seam, for
 /// the calendar, the week planner and the next meeting. <c>empty</c> holds no event, <c>freeToday</c>
-/// nothing today, <c>stale</c> the Work calendar's last sync failed (no network) twenty minutes ago.
+/// nothing today, <c>stale</c> the Work calendar's last sync failed (no network) twenty minutes ago; <c>running</c> two events under way.
 /// </summary>
-public sealed class SampleCalendarData(bool empty = false, bool freeToday = false, bool stale = false) : ICalendarData
+public sealed class SampleCalendarData(bool empty = false, bool freeToday = false, bool stale = false, bool running = false) : ICalendarData
 {
     public event Action? Changed
     {
@@ -217,7 +240,7 @@ public sealed class SampleCalendarData(bool empty = false, bool freeToday = fals
     {
         var today = SampleDay.Today;
         var (from, to) = CalendarRules.FetchWindow(first, last, zone);
-        IReadOnlyList<CalendarEvent> events = empty ? [] : [.. SampleSchedule.Events(today, zone, freeToday)
+        IReadOnlyList<CalendarEvent> events = empty ? [] : [.. SampleSchedule.Events(today, zone, freeToday, running)
             .Where(e => e.AllDay ? e.FirstDay <= last && e.EndDay > first : e.Start < to && e.End > from)];
         IReadOnlyList<(string Account, FetchStatus Status, DateTimeOffset? At)> problems = stale
             ? [(SampleSchedule.WorkAccount, FetchStatus.Offline, SampleDay.MinutesAgo(20))]
