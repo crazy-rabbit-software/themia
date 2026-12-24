@@ -2,12 +2,13 @@ using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Time;
 using Themia.Core.Widgets;
 
 namespace Themia.Widget.ScreenTimeApps;
 
 /// <summary>[S-3350] One app of the list in words.</summary>
-/// <param name="Times">Its time over the period: "7h 40m", and its hours alone for the smallest card: "7h".</param>
+/// <param name="Times">Its time over the period: "7h 40m", and its rounded hours for the smallest card: "8h".</param>
 /// <param name="Part">Its part of all the period's time, 0..1: what its bar fills.</param>
 /// <param name="Share">The same in words: "33%".</param>
 /// <param name="Beside">Its time today in a window ("47m"), or what is usual for it on such a day; null: nothing to compare with yet.</param>
@@ -18,15 +19,18 @@ public sealed record ScreenTimeAppShown(
     string Key, string Name, string? Path, IReadOnlyList<string> Times, double Part, string Share, string? Beside, string? BesideWords, string? Before, long Seconds);
 
 /// <summary>
-/// [S-21162] The widest the running words of a period get, which every form is chosen by: no card changes its form with the time that passes.
+/// [S-21162] The widest the running words of a period get, which every form is chosen by: no card changes its form with the time that passes or
+/// the day shown.
 /// </summary>
 /// <param name="Whole">An app's time: "167h 59m".</param>
-/// <param name="Short">Its short forms: "167h", "59m".</param>
+/// <param name="Short">Its short forms: "168h", "59m".</param>
 /// <param name="Beside">Its time today or its usual time: "23h 59m".</param>
 /// <param name="BesideWords">"23h 59m today".</param>
 /// <param name="Share">"100%".</param>
 /// <param name="Phrases">The title bar's: "7 days, 167h 59m", "7 days".</param>
-public sealed record ScreenTimeAppsLongest(string Whole, IReadOnlyList<string> Short, string Beside, string BesideWords, string Share, IReadOnlyList<string> Phrases);
+/// <param name="Period">A day at its widest, "Wed, Nov 25"; a window's own words.</param>
+/// <param name="Within">The same inside a phrase.</param>
+public sealed record ScreenTimeAppsLongest(string Whole, IReadOnlyList<string> Short, string Beside, string BesideWords, string Share, IReadOnlyList<string> Phrases, string Period, string Within);
 
 /// <summary>
 /// [S-3350] [S-21160] Everything the app list can say, in words, busiest app first and every app there is; what of it stands in a
@@ -81,6 +85,7 @@ public sealed record ScreenTimeAppsShown(
         var day = !data.Window && pinned is not null && LocalDay.TryParse(pinned, out var chosen) && chosen < today ? chosen : today;
         var back = day.DaysUntil(today);
         var words = data.Window ? Str.Kit_UnitDays.Plural(data.Days) : ScreenTimeRules.DayLabel(pinned, today);
+        var held = data.Window ? words : HeldTime.Widest(ScreenTimeRules.HeldDays());
         var apps = data.Apps.Where(a => a.Seconds > 0).ToList();
         if (apps.Count == 0)
         {
@@ -119,13 +124,12 @@ public sealed record ScreenTimeAppsShown(
             var most = data.Days * ScreenTimeRules.FullDay;
             var (whole, one) = (ScreenTimeRules.Length(most), ScreenTimeRules.Length(ScreenTimeRules.FullDay));
             return new ScreenTimeAppsLongest(
-                whole, [Hours(most), ScreenTimeRules.Length(59 * 60)], one, BesideOf(one), ScreenTimeLook.Percent(1, 1),
-                [Str.WidgetsC_ScreenTime_PeriodTotal.Format(("period", words), ("value", whole)), words]);
+                whole, [ScreenTimeRules.ShortLength(most), ScreenTimeRules.Length(59 * 60)], one, BesideOf(one), ScreenTimeLook.Percent(1, 1),
+                [Str.WidgetsC_ScreenTime_PeriodTotal.Format(("period", held), ("value", whole)), held],
+                held, data.Window ? Str.WidgetsC_ScreenTime_WithinDays.Format(("count", data.Days)) : held);
         }
 
         string BesideOf(string time) => (data.Window ? Str.WidgetsC_ScreenTime_ValueToday : Str.WidgetsC_ScreenTime_UsuallyAfter).Format(("value", time));
-
-        static string Hours(long seconds) => Str.WidgetsB_Time_HoursCompact.Format(("count", seconds / 3600));
 
         ScreenTimeAppShown App(ScreenTimeApp app)
         {
@@ -137,7 +141,7 @@ public sealed record ScreenTimeAppsShown(
                 app.App,
                 app.Name,
                 app.Path,
-                app.Seconds >= 3600 ? [whole, Hours(app.Seconds)] : [whole],
+                app.Seconds >= 3600 ? [whole, ScreenTimeRules.ShortLength(app.Seconds)] : [whole],
                 ScreenTimeRules.Share(app.Seconds, data.Total),
                 ScreenTimeLook.Percent(app.Seconds, data.Total),
                 time,

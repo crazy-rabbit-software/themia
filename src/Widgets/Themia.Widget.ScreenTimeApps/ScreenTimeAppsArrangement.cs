@@ -1,6 +1,7 @@
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Time;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -87,10 +88,10 @@ public static class ScreenTimeAppsArrangement
         ArgumentNullException.ThrowIfNull(shown);
         var draw = new FaceDraw(measure);
         var room = width - (2 * Inset) - title - Inset;
-        var steps = shown.Steps && width >= Scaled(240) && draw.Wide(shown.Period, Caption) + FamilySpace.S2 + (2 * FamilyShape.LineButton) <= room;
+        var steps = shown.Steps && width >= Scaled(240) && Math.Max(draw.Wide(shown.Period, Caption), draw.Wide(shown.Longest?.Period ?? HeldTime.Widest(ScreenTimeRules.HeldDays()), Caption)) + FamilySpace.S2 + (2 * FamilyShape.LineButton) <= room;
         room -= steps ? FamilySpace.S2 + (2 * FamilyShape.LineButton) : 0;
 
-        // By the longest the total gets, so the phrase never comes and goes with the minutes.
+        // By the longest the total and the day get, so the phrase never comes and goes with the minutes or a step.
         var held = shown.Longest?.Phrases ?? shown.Phrases;
         return (shown.Phrases.Where((_, i) => draw.Wide(held[i], Caption) <= room).FirstOrDefault(), steps);
     }
@@ -106,6 +107,14 @@ public static class ScreenTimeAppsArrangement
 
         /// <summary>The room an app's whole time keeps, whatever it is now.</summary>
         private double Held(FaceDraw draw, TypeStep step) => draw.Wide(Most.Whole, step);
+
+        /// <summary>The first of the period's <paramref name="forms"/> whose widest has the room.</summary>
+        private string? Said(FaceDraw draw, IEnumerable<(string Words, string Most)> forms, double room)
+            => forms.Where(f => Math.Max(draw.Wide(f.Words, Caption), draw.Wide(f.Most, Caption)) <= room).Select(f => f.Words).FirstOrDefault();
+
+        private (string Words, string Most) Within => (shown.Within, Most.Within);
+
+        private (string Words, string Most) Period => (shown.Period, Most.Period);
 
         /// <summary>An app's time in <paramref name="room"/>: whole where its longest has it, else its hours or minutes, else none.</summary>
         private string? Time(FaceDraw draw, ScreenTimeAppShown app, TypeStep step, double room)
@@ -188,7 +197,7 @@ public static class ScreenTimeAppsArrangement
             }
 
             // By the larger letters at either height, so a higher card says no less.
-            var period = draw.Wide(shown.Within, Caption) + Inset;
+            var period = Math.Max(draw.Wide(shown.Within, Caption), draw.Wide(Most.Within, Caption)) + Inset;
             var within = w - Inset - Held(draw, FamilyType.BodyStrong) - Inset - text - period >= NameKeeps;
             var named = draw.Left(FaceSay.Subject, app.Name, name, ColourRole.TextPrimary, text, top, left - (within ? period : 0));
             if (within)
@@ -212,7 +221,7 @@ public static class ScreenTimeAppsArrangement
             draw.Icon(Top.Key, Top.Path, Inset, y);
             draw.Left(FaceSay.Subject, Top.Name, Caption, ColourRole.TextPrimary, text, y, w - Inset - text);
             draw.Right(FaceSay.Figure, Top.Times[0], CaptionStrong, ColourRole.TextPrimary, w - Inset, y + line);
-            draw.Left(FaceSay.Period, draw.Fit([shown.Within, shown.Period], Caption, w - Inset - Held(draw, CaptionStrong) - FamilySpace.S2 - text), Caption, ColourRole.TextSecondary, text, y + line);
+            draw.Left(FaceSay.Period, Said(draw, [Within, Period], w - Inset - Held(draw, CaptionStrong) - FamilySpace.S2 - text), Caption, ColourRole.TextSecondary, text, y + line);
         }
 
         /// <summary>A small square: the icon and the period over the time, the name under it.</summary>
@@ -220,7 +229,7 @@ public static class ScreenTimeAppsArrangement
         {
             var room = w - (2 * Inset);
             draw.Icon(Top.Key, Top.Path, Inset, Inset);
-            draw.Right(FaceSay.Period, draw.Fit([shown.Period], Caption, room - Icon - FamilySpace.S1), Caption, ColourRole.TextSecondary, w - Inset, Inset);
+            draw.Right(FaceSay.Period, Said(draw, [Period], room - Icon - FamilySpace.S1), Caption, ColourRole.TextSecondary, w - Inset, Inset);
             var y = Inset + Caption.LineHeight;
             
             // The whole time in smaller letters rather than its hours alone: a lower card has it whole.
@@ -273,7 +282,7 @@ public static class ScreenTimeAppsArrangement
         {
             var still = new FaceDraw(measure);
             var said = still.Left(FaceSay.Period, shown.Period, Caption, ColourRole.TextSecondary, Inset, Inset, w - (2 * Inset));
-            still.Right(FaceSay.Sum, Held(still, Caption) <= w - (2 * Inset) - said - FamilySpace.S2 ? shown.Total : null, Caption, ColourRole.TextSecondary, w - Inset, Inset);
+            still.Right(FaceSay.Sum, Held(still, Caption) <= w - (2 * Inset) - Math.Max(said, still.Wide(Most.Period, Caption)) - FamilySpace.S2 ? shown.Total : null, Caption, ColourRole.TextSecondary, w - Inset, Inset);
             return List(still, Inset + Math.Round(Caption.LineHeight) + FamilySpace.S1, w, h, ItemDensity.Dense, [Whole]);
         }
 
@@ -342,17 +351,17 @@ public static class ScreenTimeAppsArrangement
             draw.Fill(FaceSay.App, text, bar, Math.Max(2, Math.Round((right - text) * app.Part)), Track, ColourRole.Accent, ScreenTimeBars.Faint, Track / 2);
             var under = bar + Track + 6;
             var room = right - text;
-            var share = draw.Wide(Of(Most.Share, Most.Whole), Caption);
+            var share = draw.Wide(Of(Most.Share, Most.Whole, Most.Within), Caption);
             if (app.BesideWords is { } words && share + Inset + draw.Wide(Most.BesideWords, Caption) <= room)
             {
                 draw.Right(FaceSay.Compare, words, Caption, ColourRole.TextSecondary, right, under);
             }
 
             var whole = share <= room;
-            draw.Left(FaceSay.Period, whole ? Of(app.Share, shown.Total) : draw.Fit([shown.Within], Caption, room), Caption, ColourRole.TextSecondary, text, under);
+            draw.Left(FaceSay.Period, whole ? Of(app.Share, shown.Total, shown.Within) : Said(draw, [Within], room), Caption, ColourRole.TextSecondary, text, under);
         }
 
-        private string Of(string share, string total) => Str.WidgetsC_ScreenTime_ShareOfTotal.Format(("share", share), ("total", total), ("within", shown.Within));
+        private static string Of(string share, string total, string within) => Str.WidgetsC_ScreenTime_ShareOfTotal.Format(("share", share), ("total", total), ("within", within));
 
         /// <summary>Where the name starts: after its picture, or on the inset where no app has one.</summary>
         private double Lead(double side) => shown.Pictured ? Inset + side + FamilySpace.S2 : Inset;

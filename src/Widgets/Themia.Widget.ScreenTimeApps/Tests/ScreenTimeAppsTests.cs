@@ -178,7 +178,7 @@ public sealed class ScreenTimeAppsTests
     public void S21163_under_240_wide_the_time_stands_under_the_name()
     {
         Assert.Equal(["Visual Studio Code", "33%", "7h 40m"], Says(Shown(), Card(Shown(), 200, 330).Face));
-        Assert.Equal(["Visual Studio Code", "7h 40m"], Says(Shown(), Card(Shown(), 130, 330).Face));
+        Assert.Equal(["Visual Studio Code", "7h 40m"], Says(Shown(), Card(Shown(), 112, 330).Face));
     }
 
     [Fact]
@@ -243,7 +243,7 @@ public sealed class ScreenTimeAppsTests
         static IEnumerable<string> Words(double w, double h) => Card(Shown(), w, h).Face.Rows[0].Face.Texts.Select(t => t.Words);
         Assert.Empty(Words(20, 20));
         Assert.Empty(Words(40, 20));
-        Assert.Equal(["7h"], Words(60, 20));
+        Assert.Equal(["8h"], Words(60, 20));
         Assert.Equal(["7h 40m"], Words(90, 20));
         Assert.Equal(["7h 40m", "Visual Studio Code"], Words(200, 20));
         Assert.Equal(["7h 40m", "Visual Studio Code", "in 7 days"], Words(300, 30));
@@ -258,7 +258,12 @@ public sealed class ScreenTimeAppsTests
         Assert.Equal(("7 days, 23h 8m", false), ScreenTimeAppsArrangement.Bar(Shown(), 300, 110, FaceChecks.Measure));
         Assert.Equal(("7 days", false), ScreenTimeAppsArrangement.Bar(Shown(), 200, 110, FaceChecks.Measure));
         Assert.Equal((null, false), ScreenTimeAppsArrangement.Bar(Shown(), 160, 130, FaceChecks.Measure));
-        Assert.Equal(("Today", true), ScreenTimeAppsArrangement.Bar(Shown(ScreenTimePeriod.Day), 260, 110, FaceChecks.Measure));
+        Assert.Equal(("Today", true), ScreenTimeAppsArrangement.Bar(Shown(ScreenTimePeriod.Day), 280, 110, FaceChecks.Measure));
+
+        // Whichever day is shown: a step back never takes the steps away.
+        string?[] days = [null, "2026-12-22", "2026-12-21", "2026-11-25"];
+        Assert.All(FaceChecks.Lengths, width => Assert.Single(
+            days.Select(d => ScreenTimeAppsArrangement.Bar(Shown(ScreenTimePeriod.Day, d), width, 110, FaceChecks.Measure)).Select(b => (b.Words is null, b.Steps)).Distinct()));
     }
 
     [Fact]

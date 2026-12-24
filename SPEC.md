@@ -5620,7 +5620,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   The theme is in the cache key of a packaged icon only; the screen-time, mixer and process rows ask
   again when their theme changes.
 - **[S-3351]** A list of apps that does not scroll (`screenTime`'s app column, [S-21148]) names as many as it has lines; when apps are left over its
-  last line is Other, so the lines add up to the total (`ScreenTimeRules.ListNamed`). `screenTimeApps` scrolls and has no such line.
+  last line is "6 more apps" and their time, so the lines add up to the total (`ScreenTimeRules.ListNamed`). `screenTimeApps` scrolls and has no such line.
 - **[S-2272]** *(Retired 2026-12-11: the stacked bars, the ring and the list's dots it coloured are gone; an app is its icon,
   [S-3350].)* **One palette: the apps of a period are a ramp of the accent by rank**
   (`ScreenTimeRules.Ramp`, `Tones`, `ToneOf`, `ScreenTimeTone`): the app with the most time among what
