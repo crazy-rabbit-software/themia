@@ -113,6 +113,7 @@ GRAPHS = set()
 # squares of one fixed size ([S-21941]), never a plot.
 NOT_GRAPHS = {'habitHistory'}
 EDGE = 0.5  # DIP: layout rounding
+PIXELS = 1.4  # DIP: two pixels at 150 %, a letter's blurred side
 SMALL_FACE = 100  # DIP: under this wide a lone button stands in the middle
 
 
@@ -358,12 +359,18 @@ def placed(kind, layout, measured, w, h, plot):
     found = []
     if transport_alone(kind, layout) and w >= SMALL_FACE:
         return [] if right <= sizing.inset_at(w) + TOLERANCE else [f'reading off the end {left:.1f}/{right:.1f}']
-    if top > sizing.inset_at(h) + TOLERANCE and not (plot and foot <= EDGE) and not alike(top, foot, h):
+    # Laid by its lines and glyph buttons, not by its letters: a line of 20 has its letters 5 under its top, a glyph its disc 8 round it.
+    laid = [(i, 8.0 if i['t'] == 'FontIcon' else 0.0) for k in ('ink', 'texts') for i in (layout or {}).get(k) or [] if i['t'] in ('TextBlock', 'FontIcon')]
+    first, last = (top, foot), (left, right)
+    if laid:
+        first = min(top, min(i['y'] - d for i, d in laid)), min(foot, min(h - i['y'] - i['h'] - d for i, d in laid))
+        last = min(left, min(i['x'] - d for i, d in laid)), min(right, min(w - i['x'] - i['w'] - d for i, d in laid))
+    if first[0] > sizing.inset_at(h) + TOLERANCE and not (plot and foot <= EDGE) and not alike(top, foot, h) and not alike(*first, h):
         found.append(f'content neither from the top nor in the middle {top:.1f}/{foot:.1f}')
     align = layout.get('align', 'center') if layout else 'center'
     if align != 'center':  # [S-6583] the alignment its person set
-        found += across(left, right, align, sizing.inset_at(w) + TOLERANCE, w)
-    elif left > sizing.inset_at(w) + TOLERANCE and not alike(left, right, w):
+        found += across(last[0] if align == 'left' else left, last[1] if align == 'right' else right, align, sizing.inset_at(w) + TOLERANCE, w)
+    elif last[0] > sizing.inset_at(w) + TOLERANCE and not alike(left, right, w) and not alike(*last, w):
         found.append(f'content neither from the left nor in the middle {left:.1f}/{right:.1f}')
     return found
 
@@ -569,7 +576,7 @@ def with_rings(card, layout):
 def inset_findings(w, h, inks):
     """[S-14312] The texts' ink boxes (left, top, right, bottom in the card's DIPs) that stand inside the inset of their side:
     the least the design lets a box of this size have (sizing.least_inset, the size check's), less what the measure may be off by."""
-    across, down = (inset - max(0.75, inset / 6) for inset in sizing.least_inset(w, h))
+    across, down = (inset - max(min(PIXELS, inset / 3), inset / 6) for inset in sizing.least_inset(w, h))
     floors = {'left': across, 'top': down, 'right': across, 'foot': down}
     found = []
     for l, t, r, b, *rest in inks:
@@ -650,6 +657,9 @@ def self_test():
         ('bars between the inset and the edge', card(300, 100, 12, 12, 12, 6, plots=[{'x': 110, 'y': 12, 'w': 184, 'h': 76}]), [], True),
         ('a graph over the labels under it', card(300, 160, 12, 8, 0, 0, plots=[{'x': 0, 'y': 100, 'w': 300, 'h': 38}],
                                                   ink=[{'t': 'TextBlock', 'x': 12, 'y': 140, 'w': 30, 'h': 16}]), [], False),
+        ('a line from the inset, its letters 5 under its top', card(240, 120, 17.3, 72, 12, 90,
+                                                                    ink=[{'t': 'TextBlock', 'x': 12, 'y': 12, 'w': 90, 'h': 20}]), [], False),
+        ('a glyph in its faint disc', card(240, 120, 20, 76, 20, 130, ink=[{'t': 'FontIcon', 'x': 20, 'y': 20, 'w': 16, 'h': 16}]), [], False),
         ('content low in its card', card(300, 100, 40, 12, 12, 40), [], True),
         ('content off its left', card(300, 100, 12, 12, 80, 12), [], True),
         ('a graph a gap under its item', card(300, 120, 12, 0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 300, 'h': 60}],
