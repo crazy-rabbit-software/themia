@@ -460,7 +460,7 @@ internal static partial class EditBarRender
         PropsCard[] meetings = [new(new WidgetId("meetings"), 140, 160, 320, 200, true)];
         PropsCard[] meeting = [new(new WidgetId("meeting"), 140, 160, 320, 60, true)];
         PropsCard[] email = [new(new WidgetId("email"), 140, 160, 320, 220, true, Config: """{ "density": "Regular" }""")];
-        PropsCard[] emailGrid = [new(new WidgetId("email"), 140, 160, 330, 230, true, Style: "grid")];
+        PropsCard[] emailTable = [new(new WidgetId("email"), 140, 160, 500, 230, true, Style: "table")];
         PropsCard[] bluetooth = [new(new WidgetId("bluetooth"), 140, 160, 300, 180, true)];
         // [S-20480] A folder that is on no PC: the card draws the sample day's files (Samples).
         PropsCard[] folder = [new(new WidgetId("folder"), 140, 160, 300, 240, true, Config: """{ "path": "C:\\Users\\Robin\\Documents" }""")];
@@ -550,9 +550,9 @@ internal static partial class EditBarRender
             (habitHistory, "habithistory", null, null, null),
             (meetings, "details-meetings", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (meeting, "details-meeting", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
-            // [S-20116] Mail's Each item shows, the preview under the subject; [S-20117] a Grid's, without it.
+            // [S-20116] Mail's Each item shows, the preview under the subject; [S-22042] a Table's Columns, the preview one of them.
             (email, "shows-email", "tab:style" + TabThen + "style/w/" + Str.Items_Parts.Text(), null, null),
-            (emailGrid, "shows-email-grid", "tab:style" + TabThen + "style/w/" + Str.Items_Parts.Text(), null, null),
+            (emailTable, "shows-email-table", "tab:style" + TabThen + "style/w/" + Str.Items_Columns.Text(), null, null),
             (bluetooth, "details-bluetooth", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (fileQuery, "file-query", "tab:content", null, null),
             (folder, "content-folder", "tab:content", null, null),
