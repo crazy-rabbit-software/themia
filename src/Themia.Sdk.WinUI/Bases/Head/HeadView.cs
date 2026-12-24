@@ -1085,7 +1085,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
         // [S-20295] Without the search icon the last part ends the row, a button's glyph on the inset as the icon's would be.
         // A status that is not drawn (a bar that gave something up) takes no room.
         var status = _held ? _statusRoom : 0;
-        var tail = new Thickness(0, 0, status > 0 || search > 0 || !endsInButton ? status : -overhang, 0);
+        // [S-22487] On the card's edge the chevron, a glyph without a plate, reaches as far past it as on the inset; a button keeps its box and moves its glyph.
+        var past = _edgeToEdge && _chevron.Visibility == Visibility.Visible ? HeadLayout.ButtonOverhang : overhang;
+        var tail = new Thickness(0, 0, status > 0 || search > 0 || !endsInButton ? status : -past, 0);
         if (_tail.Margin != tail)
         {
             _tail.Margin = tail;
@@ -1110,7 +1112,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
         {
             // The parts end before the search icon, not on the inset: a last button keeps the padding a tool line lets run past
             // it, a last label the gap before the icon, both the overhang; uncounted, the title was cut beside a part that stayed.
-            parts.Fold(Math.Max(0, free - HeadLayout.ButtonOverhang - _phraseLeast), TitleWidth() + _phraseMore);
+            // [S-22486] Never more than the line was decided with: a part that left does not come back into the room of a button that left after it.
+            parts.Fold(Math.Max(1, Math.Min(_folds.Width, free - HeadLayout.ButtonOverhang - _phraseLeast)), NaturalTitle() + _phraseMore, _folds.Labels);
         }
 
         // [S-22485] The wording the line has room for (Line). The parts bring a gap of their own to what stands before them: it counts towards the
@@ -1143,6 +1146,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
         {
             _more.Margin = moreAt;
         }
+
+        ToolLine.Flush(_search, _edgeToEdge);
+        (Trail as LineParts)?.EndsFlush(_edgeToEdge && search <= 0 && chevron <= 0 && status <= 0);
 
         // The chevron stands in a line button's box, right beside the icon as a button does.
         var afterButton = _rolled is not null || Trail is LineParts { EndsInButton: true };
@@ -1212,21 +1218,21 @@ public sealed partial class HeadView : Grid, IStatusRoom
         _phraseLeast = phrase.Length > 0 && _figured ? HeadForms.PhraseGap + phrase[^1] + HeadForms.PhraseEnd + HeadForms.LeastLetters : 0;
         _phraseMore = phrase.Length > 0 ? HeadForms.PhraseGap + phrase[0] + HeadForms.PhraseEnd - _phraseLeast : 0;
         var room = double.IsFinite(width) ? Math.Max(0, width - Padding.Left - Padding.Right) : double.PositiveInfinity;
+        var search = _searchable ? FamilyShape.LineButton - overhang + HeadLayout.PartGap - HeadLayout.ButtonOverhang : 0;
+        var chevron = _rolled is null ? 0 : FamilyShape.LineButton;
         var trail = 0.0;
         if (_trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } part)
         {
-            var button = FamilyShape.LineButton - overhang;
             if (part is LineParts parts && double.IsFinite(room))
             {
-                parts.Fold(Math.Max(0, room - button - HeadLayout.ButtonOverhang - _phraseLeast), NaturalTitle() + _phraseMore);
+                _folds = HeadForms.Folds(room, _phraseLeast, search, chevron, _searchable ? FamilyShape.LineButton - overhang : 0, _lead.Child is not null, parts.NameGivesWayFirst);
+                parts.Fold(_folds.Width, NaturalTitle() + _phraseMore, _folds.Labels);
             }
 
             part.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             trail = part.DesiredSize.Width;
         }
 
-        var search = _searchable ? FamilyShape.LineButton - overhang + HeadLayout.PartGap - HeadLayout.ButtonOverhang : 0;
-        var chevron = _rolled is null ? 0 : FamilyShape.LineButton;
         var word = _shorter?.Invoke(_name) is { Length: > 0 } given ? given : null;
         var little = word is null ? 0 : Natural(word);
         var marked = _lead.Child is not null;
@@ -1237,7 +1243,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         {
             var more = _box is null && Trail is not LineParts { Whole: false } ? ItemRuler.Measure.Wide(_more.Text, FamilyType.Body) : 0;
             var beside = PartsStand ? trail - (phrase.Length > 0 ? PartsGap : 0) : 0;
-            var said = HeadForms.Say(room, NaturalTitle(), little, beside, search, chevron, phrase, _figured, marked, more);
+            var said = HeadForms.Say(room, NaturalTitle(), little, beside, search, chevron, phrase, _figured, marked, more, Trail is LineParts { NameGivesWayFirst: true, ButtonLeft: true });
             (line, _worded, shorter, _leads, _mores) = (said.Line, said.Phrase, said.Short ? word : null, said.Lead, said.More);
 
             // The status comes and goes: beside a phrase it is drawn only where the whole line stands with its room to spare.
@@ -1277,6 +1283,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
     /// <summary>Whether the status is drawn over this width.</summary>
     private bool _held = true;
+
+    /// <summary>[S-22486] The room the parts were folded to (<see cref="HeadForms.Folds"/>).</summary>
+    private (double Width, double Labels) _folds;
 
     /// <summary>[S-22485] What the parts leave the phrase whatever they are, and how much more the whole of it takes.</summary>
     private double _phraseLeast, _phraseMore;

@@ -888,6 +888,70 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S22486_a_part_never_takes_the_place_of_a_button_a_narrower_bar_has()
+    {
+        LinePart back = new(LinePartKind.Button, 24, Paired: true);
+        LinePart[][] lines =
+        [
+            [], [new(LinePartKind.Label, 78), back, back], [back, back], [new(LinePartKind.Label, 60)],
+            [new(LinePartKind.Label, 40), new(LinePartKind.Button, 24), new(LinePartKind.Button, 24)], [new(LinePartKind.Count, 20)],
+        ];
+        foreach (var parts in lines)
+        {
+            foreach (var nameFirst in new[] { false, true })
+            {
+                foreach (var title in new[] { "Today, Dec 24", "Notes", "A list its owner gave a very long name" })
+                {
+                    foreach (var phrase in new[] { null, "4 open · 1 today", "No meetings" })
+                    {
+                        foreach (var (search, chevron, lead) in new[] { (true, false, false), (true, true, false), (false, true, false), (true, true, true), (false, false, false) })
+                        {
+                            Walk(parts, nameFirst, title, phrase, search, chevron, lead);
+                        }
+                    }
+                }
+            }
+        }
+
+        static void Walk(LinePart[] parts, bool nameFirst, string title, string? words, bool searches, bool rolls, bool lead)
+        {
+            var name = Measure.Wide(title, FamilyType.BodyStrong);
+            var (said, figured) = HeadPhrase.Wordings(words is null ? null : ItemFact.Of(words));
+            double[] phrase = [.. said.Select(w => Measure.Of(w, FamilyType.Caption))];
+            var (search, chevron) = (searches ? 24.0 : 0, rolls ? 24.0 : 0);
+            var least = phrase.Length > 0 && figured ? HeadForms.PhraseGap + phrase[^1] + HeadForms.PhraseEnd + HeadForms.LeastLetters : 0;
+            var more = phrase.Length > 0 ? HeadForms.PhraseGap + phrase[0] + HeadForms.PhraseEnd - least : 0;
+            var all = parts.Select(_ => true).ToArray();
+            bool[]? before = null;
+            for (var width = 110; width <= 700; width++)
+            {
+                var room = width - (2 * HeadLayout.Side);
+                var folds = HeadForms.Folds(room, least, search, chevron, searches ? 20 : 0, lead, nameFirst);
+                var shown = LineRules.Shown(folds.Width, name + more, parts, all, nameFirst, folds.Labels);
+                var trail = shown.Contains(true) ? LineRules.Needs(0, parts, shown) + (parts[Array.LastIndexOf(shown, true)].Kind == LinePartKind.Button ? LineRules.ButtonOverhang : 0) : 0;
+                var bar = HeadForms.Say(room, name, 0, trail - (trail > 0 && phrase.Length > 0 ? HeadForms.PhraseEnd : 0), search, chevron, phrase, figured, lead, let: nameFirst && parts.Where((p, i) => p.Kind == LinePartKind.Button && !shown[i]).Any());
+                bool[] stands = [.. shown, bar.Line.Search, bar.Line.Chevron, bar.Lead, .. phrase.Select((_, i) => bar.Phrase >= 0 && bar.Phrase <= i), bar.Line.Type >= 14];
+
+                // [S-16232] Where the name gives way first, a button that comes takes the title's letters.
+                if (before is not null && nameFirst && !before.Take(parts.Length).SequenceEqual(shown))
+                {
+                    before[^1] = false;
+                }
+
+                if (before is not null)
+                {
+                    Assert.True(before.Zip(stands).All(p => !p.First || p.Second), $"{title} · {words} · {string.Join(',', parts.Select(p => p.Kind))} · name first {nameFirst} · search {searches} chevron {rolls} lead {lead}: {width} lost what {width - 1} had: {string.Join(' ', stands)}");
+                }
+
+                before = stands;
+            }
+
+            Assert.All(before!.Take(parts.Length), Assert.True);
+            Assert.Equal((searches, rolls, lead), (before![parts.Length], before[parts.Length + 1], before[parts.Length + 2]));
+        }
+    }
+
+    [Fact]
     public void S22484_a_rolled_up_bar_brings_nothing_back_as_it_gets_narrower()
     {
         // Title 80, a count of 40, the search 28, the chevron 24; with and without a mark and a shorter word.

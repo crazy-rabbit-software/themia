@@ -107,16 +107,22 @@ public static class HeadForms
     /// left stays gone in every narrower bar, so a wider one never says less.
     /// </summary>
     /// <param name="parts">The kind's parts, without the gap they bring to a phrase before them; 0: none.</param>
-    public static HeadSaid Say(double room, double title, double shorter, double parts, double search, double chevron, IReadOnlyList<double> phrase, bool figure, bool lead = false, double more = 0)
+    /// <param name="let">[S-22486] A button of the kind's own has left: all that leaves before it stays gone, its room is the title's.</param>
+    public static HeadSaid Say(double room, double title, double shorter, double parts, double search, double chevron, IReadOnlyList<double> phrase, bool figure, bool lead = false, double more = 0, bool let = false)
     {
         ArgumentNullException.ThrowIfNull(phrase);
+        if (let)
+        {
+            (search, chevron, lead, more) = (0, 0, false, 0);
+        }
+
         var natural = FamilyType.BodyStrong.FontSize;
         var plain = new HeadLine(false, false, false, true, natural);
         var mark = lead ? LeadRoom : 0;
         var last = phrase.Count - 1;
         bool Holds(double needed) => needed <= room + LayoutMath.Tolerance;
         double Needs(int wording, bool button) => parts + (wording < 0 ? 0 : PhraseGap + phrase[wording] + (button || parts > 0 ? PhraseEnd : 0));
-        var full = Math.Min(0, last);
+        var full = let ? last : Math.Min(0, last);
 
         var whole = mark + title + Needs(full, search + chevron > 0) + search + chevron;
         if (Holds(whole))
@@ -213,6 +219,20 @@ public static class HeadForms
         return !mark || type / natural <= scale || left + LayoutMath.Tolerance >= LeastTitle
             ? new HeadLine(false, false, false, true, type)
             : new HeadLine(false, false, true, false, natural);
+    }
+
+    /// <summary>
+    /// [S-22486] The room the kind's parts fold to beside the title and the phrase. A part stands only where the search and the chevron stand beside it
+    /// too: else it would take their place in a wider bar and give it back in a narrower one. In a line whose name gives way first
+    /// (<paramref name="nameFirst"/>, the calendar's) the buttons stand before the title's letters and only its labels (<c>Labels</c>) wait for that room.
+    /// </summary>
+    /// <param name="least">What is the phrase's whatever the parts are.</param>
+    /// <param name="search">The search with its gap, <paramref name="button"/> without it; 0: none.</param>
+    public static (double Width, double Labels) Folds(double room, double least, double search, double chevron, double button, bool lead, bool nameFirst)
+    {
+        // Never 0: that is a line not measured, whose parts all stand.
+        var all = Math.Max(1, room - (lead ? LeadRoom : 0) - search - chevron - HeadLayout.ButtonOverhang - least);
+        return (nameFirst ? Math.Max(1, room - (least > 0 ? 0 : button) - HeadLayout.ButtonOverhang - least) : all, all);
     }
 
     /// <summary>

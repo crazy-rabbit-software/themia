@@ -17459,6 +17459,13 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-22483]** **One baseline in the title bar** (`HeadForms.OntoBaseline`): the phrase and a text among the bar's parts (the calendar's "2h 45m to
   come") are of a smaller step than the title and stand on its baseline, as the fonts measure both, by whole device pixels. The title's aside is
   a run of the title's own text and shares its baseline. Test `ListItemTests.S22483_`.
+- **[S-22486]** **A part of the title bar never takes a button's place** (`HeadForms.Folds`, `LineRules.Shown`): the kind's parts stand only where the
+  search and the chevron stand beside them, so what a narrower bar shows a wider one does too. Where the name gives way before the buttons
+  (`LineParts.NameGivesWayFirst`, the calendar) the buttons stand first and its label is the first to go; once a button has left, all that
+  leaves before it stays gone. Test `ListItemTests.S22486_`, every
+  width from 110 to 700.
+- **[S-22487]** **The last glyph on a card's edge** (`ToolLine.Flush`): where the bar runs edge to edge ([S-19904]) the title's first letter and the last
+  glyph stand on the card's edges alike; a button's box ends there, its glyph at the box's end, since a card cuts what is past it.
 - **[S-22484]** **A title's shorter word** (`HeadView.ShortTitle`, `HeadForms.Shortens`): a kind may say one for its own title ("Air" for "Air
   quality"); it stands where the title does not fit whole, after the search and the chevron have left and before the type goes down
   ([S-20792]). A name the user gave has none. In a rolled-up bar (`HeadForms.Up`) what left stays gone: neither the shorter word nor the
