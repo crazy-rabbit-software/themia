@@ -29,6 +29,9 @@ public sealed partial class MeterFrame : Grid
     private readonly OpensLight? _light;
     private IWidgetSurface? _surface;
     private string? _stale;
+    private WidgetGround _ground;
+    private ColourRole? _plated;
+    private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
     /// <param name="host">The widget's host.</param>
     /// <param name="titles">Its name, then its shorter wordings: the title bar says the longest that is whole.</param>
@@ -42,6 +45,7 @@ public sealed partial class MeterFrame : Grid
         _frame.Least(static () => MeterLayout.Body, host);
         _frame.BodySized = Stand;
         _frame.Add(_panel);
+        Children.Add(_plate);
         Children.Add(_frame);
         if (opens is not null)
         {
@@ -62,6 +66,7 @@ public sealed partial class MeterFrame : Grid
     public void Show(MeterFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
+        Lay(facts.Plate);
         _panel.Show(facts);
         _frame.Head.Overview(MeterLayout.Overview(facts));
         if (facts.Stale != _stale)
@@ -94,13 +99,37 @@ public sealed partial class MeterFrame : Grid
     {
         set
         {
-            _edgeless = value == WidgetGround.Transparent;
-            _frame.Ground = value;
-            _frame.Apart = _edgeless;
-            if (_area.IsMeasured)
-            {
-                Stand(_frame.Size(_area));
-            }
+            _ground = value;
+            Grounded();
+        }
+    }
+
+    /// <summary>[S-20969] A figure that warns on a transparent card brings its own plate; on it everything stands as on a card.</summary>
+    private void Lay(ColourRole? plate)
+    {
+        if (plate != _plated)
+        {
+            _plated = plate;
+            Grounded();
+        }
+    }
+
+    private void Grounded()
+    {
+        var bare = _ground == WidgetGround.Transparent;
+        _plate.Visibility = bare && _plated is not null ? Visibility.Visible : Visibility.Collapsed;
+        if (_plated is { } role)
+        {
+            _plate.Background = Family.Brush(role);
+        }
+
+        _edgeless = bare && _plated is null;
+        _frame.Ground = _edgeless ? WidgetGround.Transparent : WidgetGround.Card;
+        _frame.Apart = _edgeless;
+        if (_area.IsMeasured)
+        {
+            _frame.Retitle();
+            Stand(_frame.Size(_area));
         }
     }
 

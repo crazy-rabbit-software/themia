@@ -24,7 +24,7 @@ internal static class TreeDump
         "TextFillColorPrimaryBrush", "TextFillColorSecondaryBrush", "TextFillColorTertiaryBrush", "TextFillColorDisabledBrush",
         "AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush", "AccentFillColorDisabledBrush", "ThemiaAccentSecondBrush",
         "AccentTextFillColorPrimaryBrush", "AccentTextFillColorTertiaryBrush", "TextOnAccentFillColorPrimaryBrush", "TextOnAccentFillColorSecondaryBrush",
-        "SystemFillColorCriticalBrush", "SystemFillColorCautionBrush", "SystemFillColorSuccessBrush", "SystemFillColorCriticalBackgroundBrush",
+        "SystemFillColorCriticalBrush", "SystemFillColorCautionBrush", "SystemFillColorSuccessBrush", "SystemFillColorCriticalBackgroundBrush", "SystemFillColorCautionBackgroundBrush",
         "SubtleFillColorTransparentBrush", "SubtleFillColorSecondaryBrush", "SubtleFillColorTertiaryBrush",
         "ControlFillColorDefaultBrush", "ControlFillColorSecondaryBrush", "ControlAltFillColorSecondaryBrush", "ControlAltFillColorTertiaryBrush",
         "ControlStrokeColorDefaultBrush", "ControlStrongStrokeColorDefaultBrush", "DividerStrokeColorDefaultBrush", "CardStrokeColorDefaultBrush",
