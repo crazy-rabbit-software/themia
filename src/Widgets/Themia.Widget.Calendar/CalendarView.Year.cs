@@ -184,7 +184,9 @@ internal sealed partial class CalendarView
         var said = gone ? headline : WhenOf(item);
         if (off < 2 || gone)
         {
-            return [new Said(Fitting(strong, room, said, Number(Math.Max(0, off))), Strong: true)];
+            // The least box says the unit with the figure wherever both stand: "1d"; what is on now is "now".
+            var far = gone ? Today.DayNumber - item.Last.DayNumber : off;
+            return [new Said(far <= 0 ? Fitting(strong, room, said, Str.Schedule_Now.Text()) : Fitting(strong, room, said, CalendarStr.Calendar_DaysShort.Format(("count", Number(far))), Number(far)), Strong: true)];
         }
 
         var days = Str.Schedule_Days.Plural(off);
