@@ -209,6 +209,21 @@ public sealed class DeskThingsTests
     }
 
     [Fact]
+    public void S21777_a_thing_nothing_watches_yet_has_the_picture_it_is_remembered_by()
+    {
+        var stick = new DeskThing { Kind = DeskThingKind.Drive, Id = @"E:\", Volume = VolumeKind.Removable };
+        var share = new DeskThing { Kind = DeskThingKind.Drive, Id = @"Z:\", Volume = VolumeKind.Network };
+        var mouse = new DeskThing { Kind = DeskThingKind.Bluetooth, Id = "mouse", Device = DeviceKind.Mouse };
+
+        Assert.Equal(DriveStockIcon.Removable, DriveRules.StockIcon(DeskThings.Remembered(stick).Drive!));
+        Assert.Equal(DriveStockIcon.Network, DriveRules.StockIcon(DeskThings.Remembered(share).Drive!));
+        Assert.Equal(DeviceKind.Mouse, DeskThings.Remembered(mouse).Device);
+        mouse.Picture = DeviceKind.Audio;
+        Assert.Equal(DeviceKind.Audio, DeskThings.Remembered(mouse).Device);
+        Assert.Null(DeskThings.Remembered(new DeskThing { Kind = DeskThingKind.Battery }).Device);
+    }
+
+    [Fact]
     public void S21761_a_name_is_one_line_of_at_most_sixty_four()
     {
         var sixty = new string('n', 60);

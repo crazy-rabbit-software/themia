@@ -15324,7 +15324,9 @@ module's `FenceTests`.
 - **[S-21765]** **The words that fit**: a face gives its fact in several wordings, the longest first, and the cell draws the longest
   that fits whole (`DeskThings.Fit`), measured, so it holds in every language; a battery is measured as if it were full, so its
   wording never changes while it runs down. A name too long loses a drive's brackets, then its letter leads and is never cut; a
-  device's loses its maker. A name the user gave is only ever cut. Tests `DeskThingsTests.S21765_`.
+  device's loses its maker. A name the user gave is only ever cut. The short words, where the reason does not fit (80 wide, below the
+  picture): **Away** for a drive or a device that is not there, **Offline** for a share out of reach; the tip keeps the whole reason.
+  Tests `DeskThingsTests.S21765_`.
 - **[S-21766]** **Drive icon and Device icon in the gallery**: two tiles of the one kind `desktopItem` (its presets, beside the
   shortcut's), each made waiting for its thing, whose page (`ThingMenu`) asks which: the drives Windows lists, or every paired
   Bluetooth device and those whose battery Windows reports that are not among them. A chosen one that is not there stays offered.
@@ -15354,6 +15356,9 @@ module's `FenceTests`.
   an emoji the user gave wins. A drive has the shell's own icon.
 - **[S-21776]** **An own icon's glyph over the wallpaper** (a web address, a layout, an icon with nothing chosen, a refused target) has the
   shadow its name has ([S-6733], `WallpaperGlyph`), so a white one reads on a light wallpaper; on a fence's ground it has none ([S-21750]).
+- **[S-21777]** **A fence rolled up since Themia started** has not drawn its icons, so nothing watches their things: its title bar draws a
+  drive's stock icon and a device's picture by what the icon remembers (`DeskThings.Remembered`), never a file's glyph and never
+  crossed or faded, for nothing is known yet. Tests `DeskThingsTests.S21777_`.
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
   how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style

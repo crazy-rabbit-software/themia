@@ -1,4 +1,3 @@
-using Microsoft.UI.Xaml.Media;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -130,30 +129,6 @@ internal sealed partial class DesktopItemView
         DeskThingKind.Bluetooth => DeskThings.KindOf(thing, _host.Bluetooth.Last),
         _ => DeskThings.KindOf(thing, _host.DeviceBatteries.Last),
     };
-
-    /// <summary>
-    /// [S-21762] A drive's picture: the shell's own icon of a local drive that is there, as every drive list draws it, else its
-    /// kind's stock icon (a share is never asked for one). [S-21775] A device's is drawn for its kind.
-    /// </summary>
-    private async Task<ImageSource?> ThingPictureAsync(DeskThingFace face, int pixels)
-    {
-        if (face.Picture.Device is { } device)
-        {
-            return await DevicePictures.GetAsync(device, pixels, PictureAsync).ConfigureAwait(true);
-        }
-
-        if (face.Picture.Drive is not { } drive)
-        {
-            return null;
-        }
-
-        if (drive is { State: DriveState.Ready, Kind: not VolumeKind.Network } && !_host.IsPreview && !_fixture.On)
-        {
-            return await AppIconSource.GetAsync(drive.Root, pixels, AppIconSource.ThemeOf(this), $"{drive.Label}|{drive.Total}").ConfigureAwait(true);
-        }
-
-        return DriveRules.StockIcon(drive) is { } stock ? await _host.FileIcons.DriveIconAsync(stock, pixels).ConfigureAwait(true) : null;
-    }
 
     /// <summary>[S-21762] The tip of a thing: its name where the cell does not say it whole, then its facts, a line each; null when there is neither.</summary>
     private string? ThingTip(string name, bool cut)

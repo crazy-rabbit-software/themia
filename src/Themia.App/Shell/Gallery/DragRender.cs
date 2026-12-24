@@ -11,6 +11,7 @@ using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
@@ -546,7 +547,7 @@ internal static class DragRender
                 (ItemStyle.Grid, ItemDensity.Regular, new CellBox(1, 1, 62, 39), 10), (ItemStyle.RowList, ItemDensity.Regular, new CellBox(1, 42, 62, 22), 10),
                 (ItemStyle.List, ItemDensity.Compact, new CellBox(65, 1, 38, 32), 10), (ItemStyle.List, ItemDensity.Compact, new CellBox(105, 1, 24, 32), 10),
                 (ItemStyle.List, ItemDensity.Dense, new CellBox(65, 35, 38, 24), 5), (ItemStyle.List, ItemDensity.Regular, new CellBox(105, 35, 24, 34), 5),
-                (ItemStyle.Grid, ItemDensity.Regular, new CellBox(1, 68, 62, 3), 10),
+                (ItemStyle.Grid, ItemDensity.Regular, new CellBox(1, 68, 62, 3), 0),
             })
             {
                 var fence = WidgetInstance.Create(new WidgetId("fence"), grid.Frac(box));
@@ -563,6 +564,29 @@ internal static class DragRender
                     held.Items.Add(((IDesktopItemConfig)icon.Config).Item);
                 }
             }
+
+            // [S-21777] The rolled-up fence draws no icon of its own: its title bar has the drives' and devices' pictures as remembered.
+            var rolled = (IHoldsDesktopItems)fences[^1].Config;
+            var things = new Dictionary<string, DeskThing>(DesktopItemKeys.Comparer);
+            foreach (var thing in new[]
+            {
+                new DeskThing { Kind = DeskThingKind.Drive, Id = @"D:\", Name = "Games (D:)", Volume = VolumeKind.Fixed },
+                new DeskThing { Kind = DeskThingKind.Drive, Id = @"E:\", Name = "Photos (E:)", Volume = VolumeKind.Removable },
+                new DeskThing { Kind = DeskThingKind.Bluetooth, Id = "render headphones", Name = "Headphones", Device = DeviceKind.Audio },
+                new DeskThing { Kind = DeskThingKind.Battery, Id = "render mouse", Name = "Travel mouse", Device = DeviceKind.Mouse },
+            })
+            {
+                var icon = WidgetInstance.Create(new WidgetId("desktopItem"), fences[^1].Rect);
+                var config = (IDesktopItemConfig)icon.Config;
+                config.Thing = thing;
+                ScratchViews.Place(view, icon);
+                things[DesktopItemKeys.Of(config)] = thing;
+                rolled.Items.Add(DesktopItemKeys.Of(config));
+            }
+
+            Services.Files.HostDesktopItems.Instance.OwnPictures = (key, pixels) => things.TryGetValue(key, out var thing)
+                ? ThingPictures.GetAsync(DeskThings.Remembered(thing), pixels, LogoTheme.Dark, shell: false, Services.Files.HostFileIcons.Instance)
+                : Task.FromResult<ImageSource?>(null);
 
             DesktopFences.Dress(view);
             DesktopFences.Lay(view.Design, metrics);
@@ -587,6 +611,7 @@ internal static class DragRender
             await RenderHarness.SaveAsync(screen, System.IO.Path.Combine(outDir, name), "drag").ConfigureAwait(true);
         }
 
+        Services.Files.HostDesktopItems.Instance.OwnPictures = null;
         Services.Files.HostDesktopItems.Instance.Fenced = new Dictionary<string, FenceItemInk>(StringComparer.Ordinal);
     }
 
