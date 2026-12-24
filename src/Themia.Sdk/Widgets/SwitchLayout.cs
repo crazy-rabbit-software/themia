@@ -43,7 +43,13 @@ public static class SwitchLayout
         return PressPlan.Most(low
             // The name alone until the switch has its place: a fact there would give way to it in a wider card.
             ? [Own(OneLine(card, able, refused, width, height, m)), refused || !able ? round : round with { Fact = null, Rung = null }]
-            : [width < PressLayout.TileEnd ? null : Own(Wide(card, able, refused, width, height, m)), Own(Tile(card, able, refused, width, height, m)), round])!;
+            : [width < PressLayout.TileEnd ? Own(Tile(card, able, refused, width, height, m))
+                : PressLayout.LineOrTile(
+                    card,
+                    PressLayout.LineRoom(PressLayout.Half(card, width, height, m), 0, End(able, refused: false), m),
+                    () => Own(Wide(card, able, refused, width, height, m)),
+                    () => Own(Tile(card, able, refused, width, height, m)),
+                    m), round])!;
     }
 
     private static GraphBox? SwitchAt(bool able, double x, double middle) => able ? new GraphBox(x, middle - (Height / 2), Width, Height) : null;

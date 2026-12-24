@@ -49,7 +49,8 @@ public static class PressLayout
         var over = height >= (card.Runs ? CardForms.Head : LowDisc + FamilySpace.S1 + PressMeasures.Caption + (2 * Edge));
         var plan = !over ? Low(card, width, height, m)
             : width < TileEnd ? width < CardForms.Narrow ? Small(card, width, height, m) : Tile(card, width, height, m)
-            : PressPlan.Most([height < CardForms.Head ? Low(card, width, height, m) : Wide(card, width, height, m), Tile(card, width, height, m)])!;
+            : height < CardForms.Head ? PressPlan.Most([Low(card, width, height, m), Tile(card, width, height, m)])!
+            : LineOrTile(card, LineRoom(Half(card, width, height, m), Disc, 0, m), () => Wide(card, width, height, m), () => Tile(card, width, height, m), m)!;
 
         // [S-21065] A low card has no room for a word and a line under it.
         return card.Runs && (height >= CardForms.Row || plan.Name is null) ? plan with { Run = RunningLine.Box(width, height, m.Bare) } : plan;
@@ -377,6 +378,27 @@ public static class PressLayout
     private static GraphBox Head(PressCard card, double x, double y)
         => card.Disc ? new GraphBox(x, y, Disc, Disc) : new GraphBox(x, y + ((Disc - FamilyShape.Icon) / 2), FamilyShape.Icon, FamilyShape.Icon);
 
+    /// <summary>
+    /// [S-21068] The 60 high line or the tile: whichever says more, and for a kind with several labels the line from the box on that holds every one of
+    /// them whole beside its button, so all of them change over at one width.
+    /// </summary>
+    internal static PressPlan? LineOrTile(PressCard card, double room, Func<PressPlan?> line, Func<PressPlan?> tile, PressMeasures m)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(tile);
+        return card.Peers.Count == 1 ? PressPlan.Most([line(), tile()])
+            : WholeIn(card, PressStep.Caption, room, m) ? line() ?? tile()
+            : tile();
+    }
+
+    /// <summary>What a 60 high line leaves its words, beside a mark and what stands at its end.</summary>
+    internal static double LineRoom(double half, double mark, double end, PressMeasures m)
+    {
+        ArgumentNullException.ThrowIfNull(m);
+        return TopLine.Room(half, m.Inset + (mark > 0 ? mark + FamilySpace.S2 : 0), end, m.Bare);
+    }
+
     /// <summary>The 60 high line and its rows, under it or in the right half; null where no name fits it whole.</summary>
     private static PressPlan? Wide(PressCard card, double width, double height, PressMeasures m)
         => Lined(card, Half(card, width, height, m), m, card.Disc ? Disc : FamilyShape.Icon) is { } line ? Rows(line, card.Facts, width, height, m) : null;
@@ -397,7 +419,7 @@ public static class PressLayout
     {
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(m);
-        var room = TopLine.Room(half, m.Inset + (mark > 0 ? mark + FamilySpace.S2 : 0), end, m.Bare);
+        var room = LineRoom(half, mark, end, m);
 
         // One step for every label the kind can have; a card that is its only one says as much as it can in either.
         PressStep? one = card.Peers.Count == 1 ? null : WholeIn(card, PressStep.Body, room, m) ? PressStep.Body : StepIn(card, room, 2, m);
