@@ -1,29 +1,20 @@
 using System.Globalization;
 using Themia.Core.Localization;
+using Themia.Core.Widgets;
 
 namespace Themia.Sdk.Timers;
 
 /// <summary>[S-21517] The lengths of time and the days the alarm and the timers say, as whole translated sentences. Pure.</summary>
 public static class TimeWords
 {
-    /// <summary>"3 d 5 h", "20 h 3 min", "8 min": the two units that say most, the smaller one left out where it is none; under a minute one minute.</summary>
-    public static string Length(Locale locale, TimeSpan span)
-    {
-        var s = Whole(span);
-        return s.Days > 0 ? s.Hours > 0 ? Strings.Format(locale, Str.Timers_Dh, ("days", s.Days), ("hours", s.Hours)) : Strings.Format(locale, Str.Timers_D, ("days", s.Days))
-            : s.Hours > 0 && s.Minutes > 0 ? Strings.Format(locale, Str.Timers_Hm, ("hours", s.Hours), ("minutes", s.Minutes))
-            : Largest(locale, s);
-    }
+    /// <summary>"3d 5h", "20h 3m", "8m": the time until a moment in the app's one wording ([S-22030]), the two units that say most.</summary>
+    public static string Length(Locale locale, TimeSpan span) => Formatting.Duration(locale, Whole(span), 2);
 
-    /// <summary>"3 d", "20 h", "8 min": the largest unit alone.</summary>
-    public static string Largest(Locale locale, TimeSpan span)
-    {
-        var s = Whole(span);
-        return s.Days > 0 ? Strings.Format(locale, Str.Timers_D, ("days", s.Days)) : s.Hours > 0 ? Strings.Format(locale, Str.Timers_H, ("hours", s.Hours)) : Strings.Format(locale, Str.Timers_Min, ("minutes", s.Minutes));
-    }
+    /// <summary>"3d", "20h", "8m": the largest unit alone.</summary>
+    public static string Largest(Locale locale, TimeSpan span) => Formatting.Duration(locale, Whole(span), 1);
 
-    /// <summary>"in 20 h 3 min".</summary>
-    public static string In(Locale locale, string length) => Strings.Format(locale, Str.Timers_In, ("time", length));
+    /// <summary>"in 20h 3m".</summary>
+    public static string In(Locale locale, string length) => Strings.Format(locale, Str.Timers_In, ("duration", length));
 
     /// <summary>"Today", "Tomorrow", else the weekday.</summary>
     public static string Day(Locale locale, DateOnly day, DateOnly today) => (day.DayNumber - today.DayNumber) switch
@@ -51,6 +42,6 @@ public static class TimeWords
         return time.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(w => w.Any(char.IsDigit)) ?? time;
     }
 
-    /// <summary>To the next whole minute: a moment ahead is never "0 min".</summary>
+    /// <summary>To the next whole minute: a moment ahead is never "0m".</summary>
     private static TimeSpan Whole(TimeSpan span) => TimeSpan.FromMinutes(Math.Max(1, Math.Ceiling(span.TotalMinutes)));
 }
