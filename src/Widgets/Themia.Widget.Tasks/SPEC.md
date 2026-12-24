@@ -44,7 +44,7 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
 - **[S-22086]** **The finished tasks' heading keeps its count** (`TaskSpec.DoneHeading`): "Completed · 2", in a column too narrow for it
   "Done · 2", then that word cut; the count stands whole in every width. Test `TaskSpecTests.S22086_`.
 - **[S-22087]** **Rolled up** (root [S-20166]) the bar says the open card's phrase ([S-22082]) in its words and colours, shorter where the title
-  leaves less: "1 late · 1 today", "1 late", "1"; a bar too narrow for a title's letters its glyph and one number, the due ones where there is
+  leaves less: "1 late · 1 today", "1 late", then every task due as one number, "2"; a bar too narrow for a title's letters its glyph and one number, the due ones where there is
   one, else the open ones; an empty list nothing. Test `TaskSpecTests.S22087_`.
 - **[S-22088]** **No list to show** (none picked on this PC, an account without any) is "No list" where its sentence has no room, never "Nothing"
   (`TaskFreshness.NoList`, root [S-22523]). A message of one sentence has no full stop. Tests `TaskFreshnessTests.S22088_`.

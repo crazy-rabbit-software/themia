@@ -611,13 +611,13 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     {
         if (Head.Phrase is { } phrase && all is not null)
         {
+            var (number, words) = TaskSpec.RolledNumber(Strings.Current, all, today, TimeZoneInfo.Local, PartRules.Shows(_config, TasksPart.DueDate));
             if (_area.Width <= 0 || _area.Width >= HeadForms.LeastTitle + (2 * FamilySpace.Inset))
             {
-                Head.Overview(TaskSpec.Rolled(phrase));
+                Head.Overview(TaskSpec.Rolled(Strings.Current, phrase, number));
                 return;
             }
 
-            var (number, words) = TaskSpec.RolledNumber(Strings.Current, all, today, TimeZoneInfo.Local, PartRules.Shows(_config, TasksPart.DueDate));
             Head.Overview(Glyphs.Task, number, words);
             return;
         }
