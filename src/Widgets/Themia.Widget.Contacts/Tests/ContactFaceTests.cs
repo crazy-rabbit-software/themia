@@ -123,6 +123,17 @@ public sealed class ContactFaceTests
         }
     }
 
+    /// <summary>Before, a place that was not whole beside the time was not said at all.</summary>
+    [Fact]
+    public void S21667_a_place_too_long_for_the_line_says_its_first_part_until_it_has_a_line_of_its_own()
+    {
+        var facts = Of("about") with { Meeting = Meeting with { Place = "Room 4.12 · Microsoft Teams" } };
+        IEnumerable<string> Said(double height) => ContactFace.Fit(facts, 300, height, bare: false, CardBoxes.Wide).OfType<CardText>().Select(t => t.Text);
+        Assert.Contains("in 18m · 11:00 · Room 4.12", Said(210));
+        Assert.Contains("in 18m · 11:00", Said(300));
+        Assert.Contains("Room 4.12 · Microsoft Teams", Said(300));
+    }
+
     [Fact]
     public void S21665_what_could_not_be_read_again_is_marked_on_one_line_too()
         => Assert.Contains(Fit("stale", 300, 30).OfType<CardGlyph>(), g => g.Role == ColourRole.Caution);

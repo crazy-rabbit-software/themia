@@ -96,7 +96,8 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   all day; the newest mail from them. Both are joined by any of the person's addresses, case aside, from what the calendar and mail widgets
   have loaded (root [S-21662]) and looked at again each minute; nothing is asked for, so without those widgets, or without a match, the
   rows are not there. The meeting is its name, on one line with how long until it at the end, on two over "in 18m · 11:00 AM · Room 4.12" in the
-  schedule's words (`ScheduleWords`), the place on a third line where both are not whole on one. The mail's age stands at the end of its line, on a narrow card of its label's. Tests `ContactFaceTests.S21667_`.
+  schedule's words (`ScheduleWords`), the place on a third line where both are not whole on one, its first part ("Room 4.12") on
+  the second while there is no third. The mail's age stands at the end of its line, on a narrow card of its label's. Tests `ContactFaceTests.S21667_`.
 - **[S-20521]** **A Contact with no one picked is not set up** (WR-44: "when there is an error or the widget is not properly setup
   it should not show the individual items anymore"; WR-47: single items too): the card's Set up message (root [S-1862]) stands
   in place of the face, "Choose a person" and Set up, which opens its page at Person; while no account brings people there is
