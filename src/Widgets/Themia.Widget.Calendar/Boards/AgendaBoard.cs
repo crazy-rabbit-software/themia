@@ -123,7 +123,13 @@ public static class AgendaBoard
     {
         var (side, caption) = (BoardSheet.Side, BoardSheet.Caption);
         var room = width - (2 * side);
-        sheet.Text(side, BoardSheet.Of(8), room, FamilyType.BodyStrong, row.Start);
+
+        // Beside the mark of a failed sync "11:00 AM" is small where it would touch it, and "11:00" at the least.
+        var clear = facts.Marked ? BoardSheet.Mark(width).X - side - FamilySpace.S1 : room;
+        var (start, step) = facts.Wide(row.Start, FamilyType.BodyStrong) <= clear ? (row.Start, FamilyType.BodyStrong)
+            : facts.Wide(row.Start, BoardWords.Strong) <= clear ? (row.Start, BoardWords.Strong)
+            : (row.Brief, FamilyType.BodyStrong);
+        sheet.Text(side, BoardSheet.Of(8) + ((BoardSheet.LineOf(FamilyType.Body) - BoardSheet.LineOf(step)) / 2), room, step, start);
         sheet.Text(side, BoardSheet.Of(28), room, BoardWords.Strong, [new EventPiece(when, ColourRole.TextPrimary, true)]);
         var named = Math.Clamp((int)Math.Floor((height - BoardSheet.Of(44) - FamilySpace.S1) / caption), 1, 3);
         named = Math.Min(named, (int)Math.Max(1, Math.Ceiling(facts.Wide(row.Name, FamilyType.Caption) * 1.2 / Math.Max(1, room))));
