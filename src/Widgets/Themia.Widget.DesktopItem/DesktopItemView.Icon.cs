@@ -171,7 +171,7 @@ internal sealed partial class DesktopItemView
         {
             // [S-21775] Its kind's picture, laid in at once where it was drawn before.
             _cell.Icon.Reset(null);
-            _cell.Icon.Show(DevicePictures.Known(device, IconPixels()));
+            _cell.Icon.Show(ThingPictures.Known(device, IconPixels()));
         }
         else
         {
@@ -283,7 +283,7 @@ internal sealed partial class DesktopItemView
 
             if (source is null && _face is { } face)
             {
-                source = await ThingPictureAsync(face, pixels).ConfigureAwait(true);
+                source = await ThingPictures.GetAsync(face.Picture, pixels, AppIconSource.ThemeOf(this), shell: !_host.IsPreview && !_fixture.On, _host.FileIcons).ConfigureAwait(true);
             }
 
             if (source is null && config.IsLayout)

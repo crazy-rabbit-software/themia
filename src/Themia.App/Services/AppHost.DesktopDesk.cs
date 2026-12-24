@@ -11,6 +11,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
 using Themia.Core.Storage;
@@ -106,6 +107,7 @@ internal sealed partial class AppHost : IDesktopDesk
     private void StartDesk()
     {
         HostDesktopItems.Instance.Desk = this;
+        HostDesktopItems.Instance.OwnPictures = OwnPictureAsync;
         DressFenced();
         HostDesktopItems.Instance.Changed += OnDeskListingChanged;
         HostFileClipboard.Instance.Changed += RepaintDesk;
@@ -122,6 +124,7 @@ internal sealed partial class AppHost : IDesktopDesk
         StateChanged -= OnDeskStateChanged;
         HostFileClipboard.Instance.Changed -= RepaintDesk;
         HostDesktopItems.Instance.Changed -= OnDeskListingChanged;
+        HostDesktopItems.Instance.OwnPictures = null;
         HostDesktopItems.Instance.Desk = null;
     }
 
@@ -1280,16 +1283,24 @@ internal sealed partial class AppHost : IDesktopDesk
 
     /// <summary>
     /// [S-21750] An own icon's picture where its fence draws it small (its marks, the rolled-up title bar): the one its view on
-    /// the desktop keeps ([S-5564]), else the shell's icon of a local target; a network path is never looked at ([S-9504]).
+    /// the desktop keeps ([S-5564]), else a drive's or a device's as
+    /// it is remembered ([S-21777]: a fence rolled up since the start drew none of its icons), else the shell's icon of a local
+    /// target; a network path is never looked at ([S-9504]).
     /// </summary>
-    public async Task<ImageSource?> OwnPictureAsync(string key, int pixels)
+    private async Task<ImageSource?> OwnPictureAsync(string key, int pixels)
     {
         if (Surfaces.Select(s => s.PictureOf(key)).FirstOrDefault(p => p is not null) is { } picture)
         {
             return AppIcons.ToBitmap(picture);
         }
 
-        return OwnIconOf(key) is { Layout: null, Thing: null } own && LaunchTargets.Classify(own.Target) is { Kind: LaunchKind.LocalPath or LaunchKind.ShellNamespace } target && LaunchTargets.MayProbe(target)
+        var icon = OwnIconOf(key);
+        if (icon?.Thing is { } thing)
+        {
+            return await ThingPictures.GetAsync(DeskThings.Remembered(thing), pixels, LogoTheme.Dark, shell: false, HostFileIcons.Instance).ConfigureAwait(true);
+        }
+
+        return icon is { Layout: null } own && LaunchTargets.Classify(own.Target) is { Kind: LaunchKind.LocalPath or LaunchKind.ShellNamespace } target && LaunchTargets.MayProbe(target)
             ? await AppIconSource.GetAsync(target.Value, pixels, LogoTheme.Dark).ConfigureAwait(true)
             : null;
     }

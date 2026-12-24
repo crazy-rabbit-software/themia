@@ -64,9 +64,6 @@ internal interface IDesktopDesk
 
     /// <summary>[S-13000] The fences' side of the desktop.</summary>
     IDesktopFences Fences { get; }
-
-    /// <summary>[S-21750] The picture of the own icon under <paramref name="key"/> at <paramref name="pixels"/>, or null when it has none.</summary>
-    Task<ImageSource?> OwnPictureAsync(string key, int pixels);
 }
 
 /// <summary>
@@ -119,6 +116,9 @@ internal sealed class HostDesktopItems : IDesktopItems
 
     /// <summary>The host's side of the gestures, installed at start; null in a debug render.</summary>
     public IDesktopDesk? Desk { get; set; }
+
+    /// <summary>[S-21750] The picture of the own icon under a key at so many pixels, null when it has none: set by the host at start, and by a render of fences.</summary>
+    public Func<string, int, Task<ImageSource?>>? OwnPictures { get; set; }
 
     /// <inheritdoc />
     public DesktopItem? Find(string? key) => key is not null && _byKey.TryGetValue(key, out var item) ? item : null;
@@ -281,7 +281,7 @@ internal sealed class HostDesktopItems : IDesktopItems
         ArgumentNullException.ThrowIfNull(item);
         if (DesktopItemKeys.IsOwn(item.Key))
         {
-            return Desk?.OwnPictureAsync(item.Key, pixels) ?? Task.FromResult<ImageSource?>(null);
+            return OwnPictures?.Invoke(item.Key, pixels) ?? Task.FromResult<ImageSource?>(null);
         }
 
         return LoadWatch.Of(_icons.GetAsync(IconKey(item, pixels), () => AppIcons.LoadOverlaidAsync(item.Key, item.Name, item.Kind, pixels)));

@@ -160,6 +160,22 @@ public static class DeskThings
         return true;
     }
 
+    /// <summary>
+    /// [S-21777] The picture of <paramref name="thing"/> by what is remembered of it, claiming nothing of whether it is there:
+    /// for a rolled-up fence whose icons were not drawn yet, so nothing watches the thing.
+    /// </summary>
+    public static DeskThingPicture Remembered(DeskThing thing)
+    {
+        ArgumentNullException.ThrowIfNull(thing);
+        if (thing.Kind != DeskThingKind.Drive)
+        {
+            return thing.Chosen ? PictureOf(thing, thing.Device) : new(Glyphs.Devices);
+        }
+
+        var drive = new DriveEntry(thing.Id, thing.Volume ?? VolumeKind.Fixed, DriveState.Pending);
+        return thing.Chosen ? new(DriveRules.Glyph(drive), drive) : new(Glyphs.Disk);
+    }
+
     // ---- the faces ---------------------------------------------------------------------------------
 
     /// <summary>
