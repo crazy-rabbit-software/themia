@@ -1,3 +1,4 @@
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
@@ -30,11 +31,11 @@ public sealed class AirSheetTests
         return AirOutlook.Of(scale, index, new AirHours([.. Enumerable.Range(0, 98).Select(i => new AirHour(at.AddHours(i)) { EuropeanAqi = i < 9 ? index : 30, UsAqi = i < 9 ? index : 60 })]), Now, TimeZoneInfo.Utc);
     }
 
-    /// <summary>The same air in every coming hour.</summary>
+    /// <summary>The same band in every coming hour, its index a little higher.</summary>
     private static AirOutlook Steady(double index)
     {
         var at = new DateTimeOffset(2026, 12, 23, 9, 0, 0, TimeSpan.Zero);
-        return AirOutlook.Of(AirQualityScale.European, index, new AirHours([.. Enumerable.Range(0, 98).Select(i => new AirHour(at.AddHours(i)) { EuropeanAqi = index })]), Now, TimeZoneInfo.Utc);
+        return AirOutlook.Of(AirQualityScale.European, index, new AirHours([.. Enumerable.Range(0, 98).Select(i => new AirHour(at.AddHours(i)) { EuropeanAqi = index + 5 })]), Now, TimeZoneInfo.Utc);
     }
 
     /// <summary>The days the boxes are walked with: both indexes, fine and bad, with a change ahead, with none, with no hours.</summary>
@@ -47,6 +48,20 @@ public sealed class AirSheetTests
     private static AnswerPlan Plan(AirOutlook air, double width, double height, string? stale = null, bool bar = true)
         => AnswerPlan.Lay(AirSheet.Of(air, Reading, stale), new AnswerBox(width, height, bar && width >= 160 && height >= 130 ? 30 : 0), Wide);
 
+    /// <summary>What a box can say that every box holding it has to say too.</summary>
+    private static readonly IReadOnlyList<(string What, Func<AnswerPlan, AirOutlook, bool, bool> Says)> Kept =
+    [
+        ("the index", (plan, air, _) => SaysIndex(plan, air)),
+        ("how long", (plan, air, _) => SaysHowLong(plan, air)),
+        ("what comes", (plan, air, _) => SaysWhatComes(plan, air)),
+        ("the subject", (plan, _, bar) => bar || Words(plan).Any(w => w.Split(' ').Contains("air", StringComparer.OrdinalIgnoreCase))),
+        ("the index's name", (plan, air, _) => Words(plan).Any(w => w.Contains(AirText.IndexName(air.Scale), StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name == AirText.IndexName(air.Scale)))),
+        ("the band marks", (plan, _, _) => plan.Pieces.Any(p => p.Part is AnswerPart.RowMark or AnswerPart.MarkLine or AnswerPart.TileFoot)),
+        ("that it is old", (plan, _, bar) => bar || plan.Pieces.Any(p => p.Part == AnswerPart.Stale)),
+    ];
+
+    private static IEnumerable<string> Words(AnswerPlan plan) => plan.Pieces.Where(p => p.Text is not null).Select(p => p.Text!.Words);
+
     private static bool SaysIndex(AnswerPlan plan, AirOutlook air)
     {
         var number = AirText.Index(air.Index);
@@ -55,54 +70,58 @@ public sealed class AirSheetTests
 
     /// <summary>The end is said by its word or by its moment: "Until Fri", "Moderate on Friday".</summary>
     private static bool SaysHowLong(AnswerPlan plan, AirOutlook air)
-        => plan.Pieces.Any(p => p.Text is { } text && (text.Words.Contains("ntil", StringComparison.Ordinal) || text.Words.Contains("hrough", StringComparison.Ordinal)
-            || (air.End is { } end && text.Words.Contains(AirText.WhenShort(end, NameWidth.Short), StringComparison.Ordinal))));
+        => Words(plan).Any(w => w.Contains("ntil", StringComparison.Ordinal) || w.Contains("hrough", StringComparison.Ordinal)
+            || (air.End is { } end && w.Contains(AirText.WhenShort(end, NameWidth.Short), StringComparison.Ordinal)));
 
     /// <summary>What comes after fine air; bad air's shortened sentence keeps its end alone.</summary>
     private static bool SaysWhatComes(AnswerPlan plan, AirOutlook air)
         => air.End is not null && AirQualityRules.Tone(air.Band) == AirTone.Good
-            && plan.Pieces.Any(p => p.Text?.Words.Contains(AirText.Short(air.Scale, air.Next), StringComparison.OrdinalIgnoreCase) ?? false);
+            && Words(plan).Any(w => w.Contains(AirText.Short(air.Scale, air.Next), StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>What a box says every box that contains it says too: walked by tens over both sides, with and without the title bar.</summary>
-    private static void NeverLost(string what, Func<AnswerPlan, AirOutlook, bool> says)
+    /// <summary>One look walked by tens over both sides, with and without the title bar: every step to a wider or a taller box that loses something.</summary>
+    private static IEnumerable<(string What, string Lost)> Walk(AirOutlook air, string? stale)
     {
-        foreach (var air in Days)
+        foreach (var bar in new[] { true, false })
         {
-            foreach (var bar in new[] { true, false })
+            var said = new int[81, 81];
+            for (var i = 0; i < 81 * 81; i++)
             {
-                List<string> lost = [];
-                var said = new bool[81, 81];
-                for (var i = 0; i < 81 * 81; i++)
+                var (w, h) = (i / 81 * 10, i % 81 * 10);
+                if (w >= 20 && h >= 20)
                 {
-                    said[i / 81, i % 81] = i / 81 >= 2 && i % 81 >= 2 && says(Plan(air, i / 81 * 10, i % 81 * 10, bar: bar), air);
+                    var plan = Plan(air, w, h, stale, bar);
+                    var barred = bar && w >= 160 && h >= 130;
+                    said[i / 81, i % 81] = Enumerable.Range(0, Kept.Count).Where(k => Kept[k].Says(plan, air, barred)).Sum(k => 1 << k);
                 }
+            }
 
-                bool At(int w, int h) => said[w / 10, h / 10];
-                for (var width = 20; width <= 800; width += 10)
+            for (var i = 0; i < 81 * 81; i++)
+            {
+                var (w, h) = (i / 81, i % 81);
+                foreach (var (wide, tall) in new[] { (w + 1, h), (w, h + 1) })
                 {
-                    for (var height = 20; height <= 800; height += 10)
+                    if (wide > 80 || tall > 80)
                     {
-                        if (!At(width, height))
-                        {
-                            continue;
-                        }
+                        continue;
+                    }
 
-                        if (width < 800 && !At(width + 10, height))
+                    var gone = said[w, h] & ~said[wide, tall];
+                    for (var k = 0; k < Kept.Count; k++)
+                    {
+                        if ((gone & (1 << k)) != 0)
                         {
-                            lost.Add($"{width} x {height} says it, {width + 10} x {height} does not: {Said(Plan(air, width + 10, height, bar: bar))}");
-                        }
-
-                        if (height < 800 && !At(width, height + 10))
-                        {
-                            lost.Add($"{width} x {height} says it, {width} x {height + 10} does not: {Said(Plan(air, width, height + 10, bar: bar))}");
+                            yield return (Kept[k].What, $"{air.Scale} {air.Index}{(stale is null ? "" : " old")}, bar {bar}, {w * 10} x {h * 10} says it, {wide * 10} x {tall * 10} does not: {Said(Plan(air, wide * 10, tall * 10, stale, bar))}");
                         }
                     }
                 }
-
-                Assert.True(lost.Count == 0, $"{what}, {air.Scale} {air.Index}, bar {bar}: {lost.Count}\n{string.Join('\n', lost.Take(8))}");
             }
         }
     }
+
+    private static readonly Lazy<ILookup<string, string>> Losses = new(() =>
+        Days.SelectMany(air => Walk(air, null))
+            .Concat(new[] { Air(25), Bad(130), Bad(118, AirQualityScale.Us) }.SelectMany(air => Walk(air, "From 10:30 AM")))
+            .ToLookup(l => l.What, l => l.Lost, StringComparer.Ordinal));
 
     private static string Said(AnswerPlan plan) => string.Join(" / ", plan.Pieces.Where(p => p.Text is not null).Select(p => p.Text!.Words));
 
@@ -111,12 +130,14 @@ public sealed class AirSheetTests
     [InlineData(40, 20, "25")]
     [InlineData(80, 20, "Air / Fair 25")]
     [InlineData(60, 60, "Air / Fair / 25")]
-    [InlineData(60, 110, "Air / Fair / 25 / Until / Friday")]
+    [InlineData(60, 130, "Air / Fair / 25 / Until / Friday")]
+    [InlineData(100, 60, "Air quality / Fair / 25")]
     [InlineData(110, 100, "Air quality / Fair / Until Friday")]
     [InlineData(300, 30, "Air is fair until Friday / Then moderate / 25")]
+    [InlineData(600, 20, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
     [InlineData(300, 60, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
     [InlineData(200, 100, "Air is fair / Moderate on Friday / 25 / EU index")]
-    [InlineData(300, 160, "Fair until Friday evening / Then moderate for a few hours / 25 / EU index")]
+    [InlineData(300, 160, "Fair until Friday / Moderate on Friday evening / 25 / EU index")]
     public void S21238_each_form_says_its_words(double width, double height, string said)
         => Assert.Equal(said.Split(" / ").Order(), Said(Plan(Air(25), width, height)).Split(" / ").Order());
 
@@ -138,14 +159,44 @@ public sealed class AirSheetTests
         Assert.All(sheet.FigureFacts.Concat(sheet.Facts(2).SelectMany(c => c)), row => Assert.DoesNotContain(' ', row.Names[^1]));
     }
 
-    [Fact]
-    public void S21238_a_box_that_contains_another_never_loses_the_index() => NeverLost("the index", SaysIndex);
+    [Theory]
+    [InlineData("the index")]
+    [InlineData("how long")]
+    [InlineData("what comes")]
+    [InlineData("the subject")]
+    [InlineData("the index's name")]
+    [InlineData("the band marks")]
+    [InlineData("that it is old")]
+    public void S21238_a_box_that_contains_another_never_loses_what_it_says(string what) => None(what, Losses.Value[what]);
 
     [Fact]
-    public void S21238_a_box_that_contains_another_never_loses_how_long_the_air_holds() => NeverLost("how long", SaysHowLong);
+    public void S21232_the_form_is_the_same_on_every_day_of_the_week()
+    {
+        // The same air, its end on each of five weekdays: every box places the same parts in the same rows.
+        string Form(int ahead, double width, double height)
+        {
+            var at = Now;
+            var hours = Enumerable.Range(0, 160).Select(i => new AirHour(at.AddHours(i)) { EuropeanAqi = i < (ahead * 24) + 9 ? 25 : 46 });
+            var air = AirOutlook.Of(AirQualityScale.European, 25, new AirHours([.. hours]), Now, TimeZoneInfo.Utc);
+            Assert.True(air.End is { DaysAway: >= 2 }, $"{ahead}: {air.End}");
+            return string.Join(' ', Plan(air, width, height).Pieces.Where(p => p.Part is not AnswerPart.Facts).Select(p => $"{p.Part}@{p.Y}"));
+        }
 
-    [Fact]
-    public void S21238_a_box_that_contains_another_never_loses_what_comes_after_fine_air() => NeverLost("what comes", SaysWhatComes);
+        foreach (var (width, height) in new[] { (60.0, 160.0), (110, 100), (160, 60), (200, 40), (240, 100), (260, 160), (300, 60), (300, 160), (400, 30) })
+        {
+            Assert.Single(new[] { 2, 3, 4, 5, 6 }.Select(d => Form(d, width, height)).Distinct());
+        }
+    }
+
+    /// <summary>No loss, or the first of them and how many.</summary>
+    internal static void None(string what, IEnumerable<string> losses)
+    {
+        List<string> lost = [.. losses];
+        Assert.True(lost.Count == 0, $"{what}: {lost.Count}\n{string.Join('\n', lost.Where((_, i) => i % Math.Max(1, lost.Count / 12) == 0).Take(12))}");
+    }
+
+    /// <summary>The same in the language in force: ordinary fair air and the worst.</summary>
+    internal static ILookup<string, string> LossesNow() => new[] { Air(25), Bad(130) }.SelectMany(air => Walk(air, null)).ToLookup(l => l.What, l => l.Lost, StringComparer.Ordinal);
 
     [Theory]
     [InlineData(200, 100, false)]
@@ -251,5 +302,32 @@ public sealed class AirSheetTests
         var copy = Assert.IsType<AirQualityConfig>(config.Clone());
         Assert.NotSame(config.Head, copy.Head);
         Assert.Equal(HeadPlace.Hidden, copy.Head.Place);
+    }
+}
+
+/// <summary>The app's language is one for the whole process: a test that sets it runs alone.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class AirLanguageCollection
+{
+    public const string Name = "Air language";
+}
+
+/// <summary>[S-21238] The card in a language with longer words and a 24-hour clock.</summary>
+[Collection(AirLanguageCollection.Name)]
+public sealed class AirSheetLanguageTests
+{
+    [Fact]
+    public void S21238_in_german_a_box_that_contains_another_never_says_less()
+    {
+        Strings.SetLocale(Locale.De);
+        try
+        {
+            var lost = AirSheetTests.LossesNow();
+            AirSheetTests.None("German", lost.SelectMany(l => l.Select(line => $"{l.Key}: {line}")));
+        }
+        finally
+        {
+            Strings.SetLocale(Locale.En);
+        }
     }
 }

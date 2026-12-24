@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Time;
 using Themia.Core.Widgets;
 
 namespace Themia.Widget.AirQuality;
@@ -104,33 +105,70 @@ public static class AirText
         _ => Weekday(moment.Day, width),
     };
 
+    /// <summary>
+    /// [S-21232] What in the card's words changes with the day alone, each with the widest that could stand there, the longest part first: the
+    /// moment for the longest part of the longest weekday, the weekday, its short name, an hour. The card's form is chosen by those
+    /// (<see cref="Sdk.Kit.AnswerText.Held"/>), so it is the same on a Friday and on a Wednesday.
+    /// </summary>
+    public static IReadOnlyList<(string Part, string Widest)> Held(AirOutlook air)
+    {
+        ArgumentNullException.ThrowIfNull(air);
+        var locale = Strings.Current;
+        if (air.End is { Part: AirDayPart.Time } hour)
+        {
+            return [(When(hour), HeldTime.HourSaid(locale))];
+        }
+
+        if ((air.End?.Day ?? air.Through) is not { } day || air.End is { Part: AirDayPart.Tonight })
+        {
+            return [];
+        }
+
+        AirDayPart[] parts = [AirDayPart.Morning, AirDayPart.Afternoon, AirDayPart.Evening, AirDayPart.Night];
+        List<(string, string)> held = [];
+        if (air.End is { } end)
+        {
+            var longest = end.DaysAway == 1 ? day : Enumerable.Range(0, 7).Select(day.AddDays).First(d => d.DayOfWeek == HeldTime.WeekdayOf(locale));
+            held.Add((When(end), HeldTime.Widest(parts.Select(part => When(end with { Day = longest, Part = part })))));
+        }
+
+        if (day.DayNumber - DateOnly.FromDateTime(air.Now).DayNumber != 1)
+        {
+            held.Add((Weekday(day), HeldTime.Weekday(locale)));
+            held.Add((Weekday(day, NameWidth.Short), HeldTime.Weekday(locale, NameWidth.Short)));
+        }
+
+        return held;
+    }
+
     // ---- the sentence and its line ----------------------------------------------------------------------
 
     /// <summary>
-    /// [S-21232] The answer, longest wording first: "Fair until Friday evening", "Fair until Friday", "Fair through Saturday".
-    /// <paramref name="named"/>: no title bar says what it is about, so the sentence does ("Air is fair until Friday"). Every wording holds
-    /// how long; the band alone is <see cref="Bare"/>.
+    /// [S-21232] The answer: how the air is and to which day ("Fair until Friday", "Fair through Saturday"); the time of day is its line's
+    /// (<see cref="Coming"/>). <paramref name="named"/>: no title bar says what it is about, so the sentence does ("Air is fair until Friday").
     /// </summary>
-    public static IReadOnlyList<string> Answer(AirOutlook air, bool named)
+    public static string Answer(AirOutlook air, bool named)
     {
         ArgumentNullException.ThrowIfNull(air);
         var band = named ? Within(air.Scale, air.Band) : Short(air.Scale, air.Band);
-        if (air.End is { } end)
-        {
-            return Distinct(new[] { When(end), WhenShort(end) }
-                .Select(when => (named ? AirQualityStr.Online_Air_Say_AirUntil : AirQualityStr.Online_Air_Say_Until).Format(("band", band), ("when", when))));
-        }
-
-        return air.Week ? [(named ? AirQualityStr.Online_Air_Say_AirWeek : AirQualityStr.Online_Air_Say_Week).Format(("band", band))]
-            : air.Through is { } day ? [(named ? AirQualityStr.Online_Air_Say_AirThrough : AirQualityStr.Online_Air_Say_Through).Format(("band", band), ("when", DayWithin(day, air.Now)))]
+        return air.End is { } end ? (named ? AirQualityStr.Online_Air_Say_AirUntil : AirQualityStr.Online_Air_Say_Until).Format(("band", band), ("when", WhenShort(end)))
+            : air.Week ? (named ? AirQualityStr.Online_Air_Say_AirWeek : AirQualityStr.Online_Air_Say_Week).Format(("band", band))
+            : air.Through is { } day ? (named ? AirQualityStr.Online_Air_Say_AirThrough : AirQualityStr.Online_Air_Say_Through).Format(("band", band), ("when", DayWithin(day, air.Now)))
             : Bare(air, named);
     }
 
     /// <summary>[S-21232] The answer without how long it holds: "Air is fair"; under a title bar "Fair".</summary>
-    public static IReadOnlyList<string> Bare(AirOutlook air, bool named)
+    public static string Bare(AirOutlook air, bool named)
     {
         ArgumentNullException.ThrowIfNull(air);
-        return [named ? AirQualityStr.Online_Air_Say_Air.Format(("band", Within(air.Scale, air.Band))) : Short(air.Scale, air.Band)];
+        return named ? AirQualityStr.Online_Air_Say_Air.Format(("band", Within(air.Scale, air.Band))) : Short(air.Scale, air.Band);
+    }
+
+    /// <summary>[S-21232] The shortest sentence that names its subject, for a long band beside its figure: "Hazardous air".</summary>
+    public static string Least(AirOutlook air)
+    {
+        ArgumentNullException.ThrowIfNull(air);
+        return AirQualityStr.Online_Air_Say_AirLeast.Format(("band", Short(air.Scale, air.Band)));
     }
 
     /// <summary>[S-21232] How long, as a line of its own: "Until Friday evening", "Until Friday", "Until Fri", "Through Saturday", "All week"; none where nothing says so.</summary>
@@ -147,28 +185,21 @@ public static class AirText
     private static string DayWithin(DateOnly day, DateTime now, NameWidth width = NameWidth.Wide)
         => day.DayNumber - DateOnly.FromDateTime(now).DayNumber == 1 ? AirQualityStr.Online_Air_When_Tomorrow.Text() : Weekday(day, width);
 
-    /// <summary>[S-21232] What follows: "Then moderate for a few hours", "Then moderate"; without a change the worst pollen, else the UV.</summary>
-    public static IReadOnlyList<string> Follows(AirOutlook air, AirReading reading)
-    {
-        ArgumentNullException.ThrowIfNull(air);
-        if (air.Until is null)
-        {
-            return Aside(reading);
-        }
-
-        var next = Within(air.Scale, air.Next);
-        var then = AirQualityStr.Online_Air_Say_Then.Format(("band", next));
-        return air.Brief ? [AirQualityStr.Online_Air_Say_ThenBrief.Format(("band", next)), then] : [then];
-    }
-
-    /// <summary>[S-21232] What follows and when, for a line under a sentence that only names the day: "Moderate on
-    /// Friday evening". While the air is bad the sentence itself ends with the better hours: only what they are ("Then moderate").</summary>
+    /// <summary>
+    /// [S-21232] The sentence's line, one wording in every form: what comes and when ("Moderate on Friday evening"), only what where the
+    /// sentence has said the whole moment ("until tonight") or no more fits ("Then moderate"); air that stays as it is how high its index
+    /// goes ("Up to 30"); with no hours to say either the worst pollen, else the UV.
+    /// </summary>
     public static IReadOnlyList<string> Coming(AirOutlook air, AirReading reading)
     {
         ArgumentNullException.ThrowIfNull(air);
-        return air.End is null ? Aside(reading)
-            : FineUntil(air) is { } end ? Turns(air, end, [When(end), WhenShort(end)])
-            : [.. Follows(air, reading).TakeLast(1)];
+        if (air.End is not { } end)
+        {
+            return Stays(air) is { } top ? [AirQualityStr.Online_Air_Say_UpTo.Format(("index", Index(top)))] : Aside(reading);
+        }
+
+        var then = AirQualityStr.Online_Air_Say_Then.Format(("band", Within(air.Scale, air.Next)));
+        return When(end) == WhenShort(end) ? [then] : [Turns(air, end, When(end)), then];
     }
 
     /// <summary>
@@ -178,23 +209,29 @@ public static class AirText
     public static IReadOnlyList<string> Narrow(AirOutlook air, AirReading reading)
     {
         ArgumentNullException.ThrowIfNull(air);
-        return FineUntil(air) is { } end ? Turns(air, end, [When(end), WhenShort(end), WhenShort(end, NameWidth.Short)])
+        return air.End is { } end && AirQualityRules.Tone(air.Band) == AirTone.Good
+                ? Distinct(new[] { When(end), WhenShort(end), WhenShort(end, NameWidth.Short) }.Select(when => Turns(air, end, when)))
             : Ends(air) is { Count: > 0 } ends ? ends
             : Coming(air, reading);
     }
 
-    /// <summary>The moment fine air ends; null while it is bad or no end is in sight.</summary>
-    private static AirMoment? FineUntil(AirOutlook air) => AirQualityRules.Tone(air.Band) == AirTone.Good ? air.End : null;
+    /// <summary>The highest index of hours that say the air stays as it is for days; null where it changes, or they reach no further than today.</summary>
+    public static double? Stays(AirOutlook air)
+    {
+        ArgumentNullException.ThrowIfNull(air);
+        return air.End is null && (air.Week || air.Through is not null) ? air.Highest?.Index : null;
+    }
 
-    private static IReadOnlyList<string> Turns(AirOutlook air, AirMoment end, IEnumerable<string> whens)
+    /// <summary>What comes and when, <paramref name="when"/> being how <paramref name="end"/> is said: "Fair at 3 PM", "Moderate tonight", "Moderate on Friday".</summary>
+    private static string Turns(AirOutlook air, AirMoment end, string when)
     {
         var band = Short(air.Scale, air.Next);
-        return Distinct(whens.Select(when => end switch
+        return end switch
         {
             { Part: AirDayPart.Time } => AirQualityStr.Online_Air_Say_AtTime.Format(("band", band), ("time", when)),
             { Part: AirDayPart.Tonight } or { DaysAway: 1 } => AirQualityStr.Online_Air_Say_Soon.Format(("band", band), ("when", when)),
             _ => AirQualityStr.Online_Air_Say_OnDay.Format(("band", band), ("when", when)),
-        }));
+        };
     }
 
     /// <summary>What the reading says beside the index: its worst pollen, else its UV; nothing where it holds neither.</summary>

@@ -46,8 +46,12 @@ internal sealed partial class AirQualityView : AnswerView
             Render);
         Face.Graph = Draw;
         Face.RowMark = Marks;
+        Face.MarkLine = Marks;
         Face.TileFoot = Foot;
     }
+
+    /// <summary>[S-21187] What a card with nothing to say is about: "Air quality", "Air".</summary>
+    protected override IReadOnlyList<string> Subject => [AirQualityStr.Online_Air_Label.Text(), AirQualityStr.Online_Air_Short.Text()];
 
     /// <summary>[S-730] Refresh: the network now, both answers.</summary>
     protected override IReadOnlyList<WidgetAction> Lines =>
