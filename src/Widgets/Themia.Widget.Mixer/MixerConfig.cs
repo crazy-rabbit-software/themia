@@ -4,6 +4,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Parts;
 using Themia.Widget.Mixer;
 
@@ -16,36 +17,30 @@ namespace Themia.Core.Model;
 /// there is no poll for a setting to tune.
 /// </para>
 /// </summary>
-public sealed class MixerConfig : WidgetConfig, IHeaded, IAudioOutput, Themia.Sdk.Kit.IKitRows, IHasParts<MixerPart>, IStyled
+public sealed class MixerConfig : WidgetConfig, IHeaded, IAudioOutput, Themia.Sdk.Kit.IKitRows, IHasParts<MixerPart>
 {
-    private static readonly StyleOption[] MixerStyles =
-    [
-        Themia.Sdk.Bases.BaseStyles.Thin(MixerStyle.Thin),
-        Themia.Sdk.Bases.BaseStyles.Row(MixerStyle.Row),
-    ];
-
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
 
-    /// <summary>[S-20025] A new card stands four apps; how many are seen is its size's alone (WR-124), never a setting.</summary>
+    /// <summary>[S-20025] A new card stands five apps; how many are seen is its size's alone (WR-124), never a setting.</summary>
     int Themia.Sdk.Kit.IKitRows.Rows => MixerLayout.NewRows;
 
-    /// <summary>[S-19760] Its items' base: the Thin row (the default, nearest its one-line look before) or the Row item, each app's slider in it.</summary>
+    /// <summary>[S-21022] How much each item shows, as it is stored (<c>"style"</c>, the name it always had): the thin row, or the row with its app's name over its slider.</summary>
     public MixerStyle Style { get; set; } = MixerStyle.Thin;
 
-    IReadOnlyList<StyleOption> IStyled.Styles => MixerStyles;
-
-    int IStyled.StyleValue
+    /// <summary>[S-21022] The lists' own words for it: Compact (the default) or Regular. A mixer has no Dense: two lines and a slider do not stand in 40.</summary>
+    [JsonIgnore]
+    public ItemDensity Density
     {
-        get => (int)Style;
-        set => Style = (MixerStyle)value;
+        get => Style == MixerStyle.Row ? ItemDensity.Regular : ItemDensity.Compact;
+        set => Style = value == ItemDensity.Regular ? MixerStyle.Row : MixerStyle.Thin;
     }
 
-    /// <summary>[S-19760] The items' arrangement: a list of row items, or of thin rows.</summary>
+    /// <summary>[S-21022] The items' arrangement: the density's.</summary>
     [JsonIgnore]
-    public Themia.Sdk.Items.ItemStyle Arrangement => Style == MixerStyle.Thin ? Themia.Sdk.Items.ItemStyle.ColumnList : Themia.Sdk.Items.ItemStyle.List;
+    public ItemStyle Arrangement => ItemDensities.Style(Density);
 
-    /// <summary>[S-19760] An item's lines are its base's (the style): no Lines to choose.</summary>
+    /// <summary>[S-19760] An item's lines are its base's (the density): no Lines to choose.</summary>
     [JsonIgnore]
     bool Themia.Sdk.Kit.IKitRows.OffersLines => false;
 
@@ -55,7 +50,7 @@ public sealed class MixerConfig : WidgetConfig, IHeaded, IAudioOutput, Themia.Sd
         get => 1;
         set
         {
-            // ignore: an item's lines are its style's base; the menu offers no lines.
+            // ignore: an item's lines are its density's; the menu offers no lines.
         }
     }
 
@@ -99,6 +94,13 @@ public sealed class MixerConfig : WidgetConfig, IHeaded, IAudioOutput, Themia.Sd
         var repairs = new List<string>();
         repairs.AddRange(PartRules.Repair<MixerPart, MixerParts>(this, "mixer"));
         repairs.AddRange(RollUps.Repair(this, "mixer"));
+        if (!Enum.IsDefined(Style))
+        {
+            // [S-6004] A name this build does not know: a new mixer's.
+            Style = MixerStyle.Thin;
+            repairs.Add("mixer style is unknown; thin");
+        }
+
         if (DeviceId is not null && string.IsNullOrWhiteSpace(DeviceId))
         {
             DeviceId = null;
@@ -110,14 +112,14 @@ public sealed class MixerConfig : WidgetConfig, IHeaded, IAudioOutput, Themia.Sd
     }
 }
 
-/// <summary>[S-19760] The mixer's look: its apps as a list of one base's items, each with its slider.</summary>
+/// <summary>[S-21022] How much each of the mixer's items shows, as it is stored.</summary>
 [JsonConverter(typeof(StyleJsonConverter<MixerStyle>))]
 public enum MixerStyle
 {
-    /// <summary>Thin rows: the app's icon, its name, its slider and its mute on one line.</summary>
+    /// <summary>Compact, 30 high: the app's icon, its name, its slider and its mute on one line.</summary>
     Thin = 0,
 
-    /// <summary>Row items: the app's icon, its name over its slider, its mute.</summary>
+    /// <summary>Regular, 60 high: the app's icon, its name and what it is doing over its slider, its mute.</summary>
     Row = 1,
 }
 

@@ -2,45 +2,47 @@ using Themia.Sdk.Bases.Head;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Widget.Mixer.Tests;
 
-/// <summary>[S-19760]..[S-19762] [S-11309] The mixer as a list of the Volume's item: its styles' cards, an app's item, its states.</summary>
+/// <summary>[S-19760] [S-19761] [S-21020]..[S-21022] [S-11309] The mixer as a list: its densities' cards, an app's item, the card too small for the list.</summary>
 public sealed class MixerItemsTests
 {
     private static readonly MixerRow Spotify = new("s", "Spotify", @"C:\Spotify.exe", 0.62, false, true, false, 1);
 
-    private static Item Of(MixerRow row, bool dimmed = false, bool icons = true, Action? mute = null)
-        => MixerItems.Item(row, dimmed, icons, mute ?? (() => { }), _ => { }, _ => { });
+    private static Item Of(MixerRow row, bool dimmed = false, bool icons = true, bool says = false, Action? mute = null)
+        => MixerItems.Item(row, dimmed, icons, says, mute ?? (() => { }), _ => { }, _ => { });
 
     [Fact]
-    public void S19760_thin_rows_by_default_or_row_items_their_rows_their_bases_heights()
+    public void S21022_compact_rows_by_default_or_regular_ones_their_rows_the_lists_heights()
     {
-        Assert.Equal(MixerStyle.Thin, new MixerConfig().Style);
+        Assert.Equal(ItemDensity.Compact, new MixerConfig().Density);
         Assert.Equal(ItemStyle.ColumnList, new MixerConfig().Arrangement);
-        Assert.Equal(ItemStyle.List, new MixerConfig { Style = MixerStyle.Row }.Arrangement);
+        Assert.Equal(ItemStyle.List, new MixerConfig { Density = ItemDensity.Regular }.Arrangement);
 
         var thin = MixerLayout.Sizing(new MixerConfig());
-        var row = MixerLayout.Sizing(new MixerConfig { Style = MixerStyle.Row });
+        var row = MixerLayout.Sizing(new MixerConfig { Density = ItemDensity.Regular });
 
-        // A new mixer of four apps is 300 x 120, as it was.
-        Assert.Equal((300.0, 120.0), (thin.Natural.Width, thin.Natural.Height));
-        Assert.Equal(240.0, row.Natural.Height);
+        // A new mixer of five apps is 300 x 180 with its title bar.
+        Assert.Equal((300.0, 150.0), (thin.Natural.Width, thin.Natural.Height));
+        Assert.Equal(300.0, row.Natural.Height);
 
         // [S-19744] Never narrower than an app's lead, the start of its name, the slider's least travel and the mute; no value.
-        Assert.False(MixerItems.Shape.End);
+        Assert.False(MixerItems.Shape.Subtitle);
         Assert.Equal(1, MixerItems.Shape.Controls);
         Assert.Empty(row.Problems());
         Assert.Empty(thin.Problems());
 
         // [S-20415] The head over them.
         var card = new MixerModule().Descriptor.Sizing(new MixerConfig());
-        Assert.Equal(HeadLayout.NaturalBand + 120, card.Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + 150, card.Natural.Height);
     }
 
     [Fact]
@@ -54,7 +56,7 @@ public sealed class MixerItemsTests
             new("4", "chat", "Chat", null, 1, false, false, false),
             new("5", "system", "", null, 1, false, true, true),
         ];
-        Assert.Equal(2, MixerItems.Playing(sessions));
+        Assert.Equal(1, MixerItems.Playing(sessions));
         Assert.Equal(0, MixerItems.Playing([]));
     }
 
@@ -69,13 +71,13 @@ public sealed class MixerItemsTests
     }
 
     [Fact]
-    public void S19760_the_style_is_copied_and_offers_no_lines()
+    public void S21022_the_density_is_copied_and_offers_no_lines()
     {
-        var copy = (MixerConfig)new MixerConfig { Style = MixerStyle.Row }.Clone();
+        var copy = (MixerConfig)new MixerConfig { Density = ItemDensity.Regular }.Clone();
 
-        Assert.Equal(MixerStyle.Row, copy.Style);
+        Assert.Equal(ItemDensity.Regular, copy.Density);
         Assert.False(((IKitRows)copy).OffersLines);
-        Assert.Equal(2, ((IStyled)copy).Styles.Count);
+        Assert.Empty(WidgetStyles.For(new WidgetId("mixer")));
     }
 
     [Fact]
@@ -99,19 +101,19 @@ public sealed class MixerItemsTests
         button.Run();
         Assert.Equal(1, muted);
 
-        // App icons off: the glyph leads, still no button.
-        Assert.Null(Of(Spotify, icons: false).Lead!.Key);
-        Assert.Null(Of(Spotify, icons: false).Lead!.Press);
+        // [S-21021] No picture in the whole list (App icons off): no lead at all.
+        Assert.Null(Of(Spotify, icons: false).Lead);
     }
 
     [Fact]
-    public void S2771_muted_the_mute_is_crossed_out_the_slider_at_0_and_the_icon_stays()
+    public void S21021_muted_the_mute_is_crossed_out_the_slider_at_the_level_it_goes_back_to_and_the_icon_stays()
     {
         var item = Of(Spotify with { Muted = true });
 
         Assert.Equal(Glyphs.Apps, item.Lead!.Glyph);
         Assert.Equal(@"C:\Spotify.exe", item.Lead.Key);
-        Assert.Equal(0, item.Slider!.Percent);
+        Assert.Equal((62, ColourRole.TextTertiary), (item.Slider!.Percent, item.Slider.Role));
+        Assert.True(item.Muted);
         Assert.Equal((Glyphs.Mute, Str.Mixer_Unmute.Text()), (item.Controls[0].Glyph, item.Controls[0].Name));
         Assert.Null(item.End);
     }
@@ -136,13 +138,6 @@ public sealed class MixerItemsTests
     }
 
     [Fact]
-    public void S19762_no_device_is_a_problem_nothing_playing_is_empty()
-    {
-        Assert.Equal((StatusKind.Problem, "No output device"), (MixerItems.State("No output device").Kind, MixerItems.State("No output device").Sentence));
-        Assert.Equal((StatusKind.Empty, MixerStr.Mixer_Empty.Text()), (MixerItems.State(null).Kind, MixerItems.State(null).Sentence));
-    }
-
-    [Fact]
     public void S11309_the_quiet_apps_fill_the_rows_left_and_none_while_nothing_plays()
     {
         Assert.Equal(2, MixerLayout.Quiet(4, 2, 5));
@@ -155,7 +150,193 @@ public sealed class MixerItemsTests
     public void S20025_the_rows_are_the_cards_no_setting_holds_them()
     {
         IKitRows rows = new MixerConfig();
-        Assert.Equal(4, rows.Rows);
+        Assert.Equal(5, rows.Rows);
         Assert.DoesNotContain("\"rows\"", System.Text.Json.JsonSerializer.Serialize((MixerConfig)rows), StringComparison.OrdinalIgnoreCase);
     }
+
+    [Theory]
+    [InlineData("""{"kind":"mixer"}""", ItemDensity.Compact)]
+    [InlineData("""{"kind":"mixer","style":"thin"}""", ItemDensity.Compact)]
+    [InlineData("""{"kind":"mixer","style":"row"}""", ItemDensity.Regular)]
+    [InlineData("""{"kind":"mixer","style":"strips"}""", ItemDensity.Compact)]
+    public void S21022_a_saved_mixer_keeps_how_much_its_items_show(string json, ItemDensity density)
+    {
+        var config = Assert.IsType<MixerConfig>(ConfigJson.Read("mixer", json));
+        config.Repair();
+        Assert.Equal(density, config.Density);
+    }
+
+    [Theory]
+    [InlineData(false, 300, false, true)]
+    [InlineData(true, 260, false, true)]
+    [InlineData(true, 200, false, false)]
+    [InlineData(true, 200, true, true)]
+    public void S21021_an_item_says_what_its_app_does_where_there_is_room(bool regular, double width, bool silent, bool says)
+        => Assert.Equal(says, MixerItems.Says(Spotify with { Active = !silent }, regular, width));
+
+    [Fact]
+    public void S21021_the_word_is_the_items_end_and_an_app_that_is_heard_is_primary()
+    {
+        Assert.Equal((Str.WidgetsB_Mixer_Detail_Playing.Text(), false), (Of(Spotify, says: true).End!.Value, Of(Spotify, says: true).Muted));
+        Assert.Equal((Str.WidgetsB_Mixer_Detail_Silent.Text(), true), (Of(Spotify with { Active = false }, says: true).End!.Value, Of(Spotify with { Active = false }).Muted));
+    }
+
+    private static MixerSmallPlan Small(double width, double height, int heard = 3, bool pictures = true) => MixerCard.Small(width, height, PlacedParts.Wide, false, "Mixer", heard, pictures);
+
+    private static string Words(MixerSmallPlan plan) => string.Join('|', plan.Texts.Select(t => t.Says.Text));
+
+    [Theory]
+    [InlineData(20, 20, "", 1)]
+    [InlineData(40, 20, "", 2)]
+    [InlineData(80, 20, "3 playing", 0)]
+    [InlineData(60, 60, "3|playing", 0)]
+    [InlineData(20, 80, "", 1)]
+    [InlineData(130, 30, "Mixer|3 playing", 0)]
+    [InlineData(300, 30, "Mixer|3 playing", 3)]
+    public void S21020_a_card_too_small_for_the_list_says_how_many_apps_play(double width, double height, string words, int icons)
+        => Assert.Equal((words, icons), (Words(Small(width, height)), Small(width, height).Icons.Count));
+
+    [Theory]
+    [InlineData(20, 20, "")]
+    [InlineData(80, 20, "No sound")]
+    [InlineData(60, 60, "No sound")]
+    [InlineData(300, 30, "Mixer|No app is playing")]
+    public void S21020_and_that_none_does(double width, double height, string words)
+    {
+        var plan = Small(width, height, 0);
+        Assert.Equal((words, 0), (Words(plan), plan.Icons.Count));
+        Assert.Equal(words.Length == 0, plan.Glyph.Width > 0);
+    }
+
+    [Theory]
+    [InlineData(20, 20, "3")]
+    [InlineData(40, 20, "3")]
+    [InlineData(300, 30, "Mixer|3 playing")]
+    public void S21020_without_a_picture_the_count_is_said_and_no_glyphs(double width, double height, string words)
+        => Assert.Equal((words, 0), (Words(Small(width, height, pictures: false)), Small(width, height, pictures: false).Icons.Count));
+
+    [Fact]
+    public void S21021_a_column_still_has_room_for_the_word_so_a_wider_card_never_says_less()
+    {
+        Assert.Equal([1, 1, 2, 3], new[] { 600.0, 759, 760, 1140 }.Select(w => ItemLayout.Columns(w, least: MixerItems.Shape.ColumnLeast)));
+        Assert.Equal((ItemLeadKind.Picture, true), (Of(Spotify).Lines!.Lead, Of(Spotify).Lines!.KeepsLead));
+        Assert.Equal(ItemLeadKind.None, Of(Spotify, icons: false).Lines!.Lead);
+    }
+
+    [Fact]
+    public void S21021_the_title_bar_always_says_how_many_play()
+    {
+        Assert.Equal("3 playing", MixerCard.Trail(300, "Mixer", 3, PlacedParts.Wide));
+        Assert.Equal("3", MixerCard.Trail(110, "Mixer", 3, PlacedParts.Wide));
+        Assert.Equal("3", MixerCard.Trail(200, "The mixer in the living room", 3, PlacedParts.Wide));
+        Assert.Equal(string.Empty, MixerCard.Trail(300, "Mixer", 0, PlacedParts.Wide));
+    }
+
+    [Fact]
+    public void S21021_a_name_that_does_not_fit_goes_without_the_publishers_word()
+    {
+        static double Wide(string text, TypeStep step) => text.Length * step.FontSize / 2;
+        Assert.Equal("Microsoft Edge", MixerItems.Title("Microsoft Edge", 400, false, Wide));
+        Assert.Equal(["Edge", "Teams"], new[] { "Microsoft Edge", "Microsoft Teams" }.Select(n => MixerItems.Title(n, 150, true, Wide)));
+        Assert.Equal("Discord", MixerItems.Title("Discord", 110, true, Wide));
+    }
+
+    [Fact]
+    public void S21020_the_small_cards_parts_stay_inside_on_whole_dips()
+    {
+        foreach (var heard in new[] { 0, 1, 3, 12 })
+        {
+            foreach (var (width, height) in PlacedParts.Boxes().Where(b => MixerCard.IsSmall(b.Width, b.Height)))
+            {
+                var plan = Small(width, height, heard);
+                var boxes = plan.Texts.Select(t => t.Box).Concat(plan.Icons).Append(plan.Glyph).Where(b => b.Width > 0).ToList();
+                Assert.NotEmpty(boxes);
+                foreach (var b in boxes)
+                {
+                    Assert.True(b.X >= 0 && b.Y >= 0 && b.X + b.Width <= width && b.Y + b.Height <= height, $"{width}x{height} {heard}: {b}");
+                    Assert.Equal((Math.Floor(b.X), Math.Floor(b.Y)), (b.X, b.Y));
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21020_a_card_that_contains_another_never_says_less()
+    {
+        foreach (var bare in new[] { false, true })
+        {
+            foreach (var pictures in new[] { false, true })
+            {
+                foreach (var heard in new[] { 0, 1, 3, 12 })
+                {
+                    BoxWalk.Contain($"{heard} heard, bare {bare}, pictures {pictures}", (w, h) => Facts(w, h, bare, heard, pictures));
+                }
+            }
+        }
+    }
+
+    /// <summary>What the mixer says in a box, read from what it draws: apps are heard or none is, how many, that they play, whose card it is. An icon alone says that an app is heard; the list says the rest.</summary>
+    private static IEnumerable<string> Facts(double width, double height, bool bare, int heard, bool pictures)
+    {
+        if (!MixerCard.IsSmall(width, height))
+        {
+            var trail = MixerCard.Trail(width, "Mixer", heard, PlacedParts.Wide);
+            return heard == 0 ? ["heard or none", "name"] : ["heard or none", "name", .. trail.Contains(heard.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal) ? new[] { "how many", "playing" } : []];
+        }
+
+        var plan = MixerCard.Small(width, height, PlacedParts.Wide, bare, "Mixer", heard, pictures);
+        var words = Words(plan);
+        List<string> facts = [];
+        if (words.Contains("Mixer", StringComparison.Ordinal))
+        {
+            facts.Add("name");
+        }
+
+        if (heard > 0 && words.Contains(heard.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal))
+        {
+            facts.Add("how many");
+        }
+
+        if (heard > 0 && words.Contains("playing", StringComparison.Ordinal))
+        {
+            facts.Add("playing");
+        }
+
+        if (plan.Icons.Count > 0 || plan.Glyph.Width > 0 || words.Length > 0)
+        {
+            facts.Add("heard or none");
+        }
+
+        return facts;
+    }
+
+    [Fact]
+    public void S21023_the_apps_that_are_heard_come_first_each_part_by_name_the_system_sounds_last()
+    {
+        MixerRow[] rows =
+        [
+            Spotify with { Key = "sys", Name = "", IsSystem = true },
+            Spotify with { Key = "steam", Name = "Steam", Muted = true },
+            Spotify,
+            Spotify with { Key = "discord", Name = "Discord", Active = false },
+            Spotify with { Key = "edge", Name = "Edge" },
+        ];
+        Assert.Equal(["edge", "s", "discord", "steam", "sys"], MixerLayout.Ordered(rows, []).Select(r => r.Key));
+
+        // A higher card shows more of the same order, so no app that is heard is lost to it.
+        Assert.All(MixerLayout.Ordered(rows, []).Take(2), r => Assert.True(PlayingApps.IsHeard(r)));
+    }
+
+    [Fact]
+    public void S21023_under_a_hand_the_rows_stand_still_and_a_new_one_comes_after_them()
+    {
+        MixerRow[] rows = [Spotify, Spotify with { Key = "edge", Name = "Edge", Muted = true }, Spotify with { Key = "chat", Name = "Chat" }];
+        Assert.Equal(["edge", "s", "chat"], MixerLayout.Ordered(rows, ["edge", "gone", "s"]).Select(r => r.Key));
+        Assert.Equal(["chat", "s", "edge"], MixerLayout.Ordered(rows, []).Select(r => r.Key));
+    }
+
+    [Theory]
+    [InlineData(99, true)]
+    [InlineData(100, false)]
+    public void S21021_a_card_under_100_high_keeps_to_the_apps_that_are_heard(double height, bool heard) => Assert.Equal(heard, MixerCard.OnlyHeard(height));
 }

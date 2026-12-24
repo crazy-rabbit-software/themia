@@ -2,13 +2,18 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Shell;
+using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Mixer;
@@ -28,7 +33,7 @@ namespace Themia.App.Widgets;
 /// shown again in place for whichever app stands in its place, so a slider under the pointer survives every snapshot.
 /// </para>
 /// </summary>
-internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetGroundAware
+internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetTopEdge, IWidgetInset, IWidgetGrounds
 {
     /// <inheritdoc />
     public CardOpen? Opens => MixerModule.Opens;
@@ -38,8 +43,20 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     private readonly ItemList _list;
 
     /// <summary>[S-20415] The head and the apps beside it; a list of a few apps searches nothing.</summary>
-    private readonly HeadFrame _frame = new();
+    private readonly HeadFrame _frame = new(ownsTopEdge: true);
 
+    /// <summary>[S-21020] The card too small for the title bar and an app under it.</summary>
+    private readonly MixerSmallView _small;
+
+    /// <summary>[S-21021] "3 playing", at the title bar's end.</summary>
+    private readonly TextBlock _count = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
+
+    /// <summary>[S-19762] Why there is no app to list, one line where the first would stand.</summary>
+    private readonly TextBlock _none = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
+
+    private readonly TextRuler _ruler = new();
+    private WidgetGround _ground;
+    private WidgetArea _card;
     private MixerConfig _config = new();
     private IWidgetSurface? _surface;
     private WidgetArea _area;
@@ -76,19 +93,42 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             Redrawing = ForgetItems,
             CursorMoved = PointCursor,
         };
+        _list.PointerEntered += (_, _) => _over = true;
+        _list.PointerExited += OnListLeft;
         _frame.Head.Searchable = false;
         _frame.Titled(static () => MixerStr.WidgetsA_Catalog_Mixer_Label.Text());
 
-        // A part of the body, not the frame's own list: its items touch on every ground, so it never hears of it.
-        _list.Margin = default;
-        _frame.Add(_list);
-        _frame.Lists(_list);
+        _list.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.Over(_list);
         _frame.BodySized = Sized;
+        _frame.Head.Trail = _count;
+        _none.VerticalAlignment = VerticalAlignment.Top;
+        _none.Visibility = Visibility.Collapsed;
+        _frame.Add(_none);
         Children.Add(_frame);
+        _small = new MixerSmallView(row => AppIcon(new ItemLead(Glyphs.Apps), row.Path, FamilyShape.Icon));
+        Children.Add(_small);
     }
 
-    /// <summary>[S-20167] Transparent, the head has no hairline.</summary>
-    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+    /// <summary>[S-20056] The list and the small card keep their own sides.</summary>
+    public ContentInset Inset => ContentInset.None;
+
+    /// <inheritdoc />
+    public bool OwnsTopEdge => true;
+
+    /// <inheritdoc />
+    public event Action? GroundsChanged;
+
+    /// <summary>[S-20054] Transparent, every app stands on a card of its own; none in a card too small for the list.</summary>
+    public IReadOnlyList<DipRect>? Grounds => _frame.Visibility == Visibility.Visible ? _frame.Grounds(_list.Grounds) : null;
+
+    /// <summary>[S-20167] Transparent, the head has no hairline and the items stand apart.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        _frame.Ground = _ground = ground;
+        Show();
+    }
 
     public void Bind(IWidgetSurface surface)
     {
@@ -122,21 +162,18 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     public void ApplySize(WidgetArea area)
     {
+        _card = area;
         Sized(_frame.Size(area));
     }
 
     /// <summary>The slot beside the head.</summary>
     private void Sized(WidgetArea body)
     {
-        var rows = Rows(_area);
         _area = body;
         _list.Size(_area);
 
-        // [S-1228] More rows hold more of the quiet apps.
-        if (_attached && Rows(_area) != rows)
-        {
-            Show();
-        }
+        // The size decides which form it takes, which apps stand in it and what each says.
+        Show();
     }
 
     /// <inheritdoc />
@@ -176,7 +213,24 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
     }
 
-    /// <summary>The rows a card of <paramref name="area"/> holds (a new one's before it is measured).</summary>
+    /// <summary>Whether the small card was drawn when the card last heard of the grounds.</summary>
+    private bool _wasSmall;
+
+    /// <summary>The items' own cards go with the list and come with it.</summary>
+    private void Told()
+    {
+        var small = _small.Visibility == Visibility.Visible;
+        if (small != _wasSmall)
+        {
+            _wasSmall = small;
+            GroundsChanged?.Invoke();
+        }
+    }
+
+    /// <summary>[S-21021] A card so low that it keeps to the apps that are heard.</summary>
+    private bool Low => _card.IsMeasured && !RollUps.IsUp(_config.Head) && MixerCard.OnlyHeard(_card.Height);
+
+    /// <summary>The apps a card of <paramref name="area"/> holds (a new one's before it is measured).</summary>
     private int Rows(WidgetArea area)
     {
         if (!area.IsMeasured)
@@ -185,12 +239,15 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
 
         var row = MixerLayout.Sizing(_config).Min.Height;
-        return Math.Max(MixerLayout.MinRows, (int)Math.Ceiling(area.Height / Math.Max(1, row)));
+        return Math.Max(MixerLayout.MinRows, (int)Math.Ceiling(area.Height / Math.Max(1, row))) * Columns(area);
     }
 
+    /// <summary>[S-21600] The columns its items stand in.</summary>
+    private static int Columns(WidgetArea area) => ItemLayout.Columns(area.Width, least: MixerItems.Shape.ColumnLeast);
+
     /// <summary>
-    /// [S-449] [S-11309] The items: the playing apps, then the quiet ones under them while the card's rows are left; no device or
-    /// nothing playing, the message base ([S-19762], [S-1940]).
+    /// [S-449] [S-11309] The items: the apps that are heard, then the others ([S-21023]), the quiet ones while the card's rows are left; no device or
+    /// nothing playing, one line saying so ([S-19762], [S-1940]).
     /// </summary>
     private void Show()
     {
@@ -199,7 +256,9 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             return;
         }
 
-        _list.Arrangement = _config.Arrangement;
+        // [S-21021] A low card has room for the lines, not for the names over them.
+        var density = Low ? ItemDensity.Compact : _config.Density;
+        _list.Arrangement = ItemDensities.Style(density);
         _unavailable = snapshot.Status switch
         {
             AudioStatus.Ready => null,
@@ -209,7 +268,11 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         };
 
         // [S-20415] Rolled up, the head says how many apps are playing.
-        _frame.Head.Overview(Glyphs.Mixer, _unavailable is null ? MixerItems.Playing(snapshot.Sessions) : null, static n => MixerStr.Mixer_Head_Playing.Plural(n));
+        var playing = _unavailable is null ? MixerItems.Playing(snapshot.Sessions) : 0;
+        _frame.Head.Overview(Glyphs.Mixer, _unavailable is null ? playing : null, static n => MixerStr.Mixer_Head_Playing.Plural(n));
+        var title = HeadLayout.Title(_config.Head.Title, MixerStr.WidgetsA_Catalog_Mixer_Label.Text());
+        _count.Text = MixerCard.Trail(_area.Width, title, playing, _ruler.Wide);
+        _count.Visibility = _count.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         var shown = new Dictionary<string, (MixerRow Row, bool Dimmed)>(StringComparer.Ordinal);
         if (_unavailable is null)
         {
@@ -233,6 +296,19 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             {
                 shown[row.Key] = (row, true);
             }
+
+            // [S-21023] The heard apps first, so a higher card only adds under them.
+            var held = Held;
+            shown = MixerLayout.Ordered(shown.Values.Select(s => s.Row), held).ToDictionary(r => r.Key, r => shown[r.Key], StringComparer.Ordinal);
+
+            // [S-21021] A low card keeps to the apps that are heard, unless none is, as many as stand whole in it.
+            if (Low)
+            {
+                var heard = shown.Values.Any(s => PlayingApps.IsHeard(s.Row));
+                shown = shown.Where(s => !heard || PlayingApps.IsHeard(s.Value.Row) || held.Contains(s.Key))
+                    .Take(Math.Max(MixerLayout.MinRows, (int)Math.Floor(_area.Height / FamilyShape.Row1)) * Columns(_area))
+                    .ToDictionary(StringComparer.Ordinal);
+            }
         }
         else
         {
@@ -240,21 +316,47 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
 
         _shown = shown;
-        if (shown.Count == 0)
+        _order = [.. shown.Keys];
+        var pictures = PartRules.Shows(_config, MixerPart.Icons) && shown.Values.Any(s => s.Row.Path is { Length: > 0 });
+        var small = _card.IsMeasured && !RollUps.IsUp(_config.Head) && MixerCard.IsSmall(_card.Width, _card.Height);
+        _small.Visibility = small ? Visibility.Visible : Visibility.Collapsed;
+        _frame.Visibility = small ? Visibility.Collapsed : Visibility.Visible;
+        if (small)
         {
-            _list.ShowState(MixerItems.State(_unavailable));
+            _small.Show(_unavailable is null ? PlayingApps.Heard(snapshot.Sessions) : [], title, _ground == WidgetGround.Transparent, pictures);
+            Told();
             return;
         }
 
-        var icons = PartRules.Shows(_config, MixerPart.Icons);
-        _list.Show([.. shown.Values.Select(s => MixerItems.Item(s.Row, s.Dimmed, icons, () => OnMute(s.Row.Key), v => OnLevel(s.Row.Key, MixerRules.ClampLevel(v / 100)), h => OnHeld(s.Row.Key, h)))], MixerItems.Draw);
+        Told();
+        var none = shown.Count == 0;
+        _none.Visibility = none ? Visibility.Visible : Visibility.Collapsed;
+        _list.Visibility = none ? Visibility.Collapsed : Visibility.Visible;
+        if (none)
+        {
+            // [S-19762] One line where the first app would stand.
+            _none.Text = _unavailable ?? (_area.Width >= CardForms.Of(180) ? MixerStr.Mixer_Empty : MixerStr.Mixer_NoSound).Text();
+            _none.Margin = new Thickness(CardForms.Side(_ground == WidgetGround.Transparent), CardForms.Middle(CardForms.Row, FamilyType.Body.LineHeight), CardForms.Side(_ground == WidgetGround.Transparent), 0);
+            _list.Show([], MixerItems.Draw);
+            return;
+        }
+
+        // In columns an item is as wide as its own.
+        var wide = _area.Width / Columns(_area);
+        Item Row(MixerRow row, bool dimmed)
+        {
+            var item = MixerItems.Item(row, dimmed, pictures, MixerItems.Says(row, density == ItemDensity.Regular, wide), () => OnMute(row.Key), v => OnLevel(row.Key, MixerRules.ClampLevel(v / 100)), h => OnHeld(row.Key, h));
+            return density == ItemDensity.Compact ? item with { Title = MixerItems.Title(item.Title, wide, pictures, _ruler.Wide) } : item;
+        }
+
+        _list.Show([.. shown.Values.Select(s => Row(s.Row, s.Dimmed))], pictures ? MixerItems.Draw : MixerItems.Unled);
     }
 
     /// <summary>
     /// [S-441] The app's own icon at the slot's side over its glyph, the glyph standing until the icon is extracted
     /// (<see cref="AppIconLead"/>; a packaged app's logo per theme, [S-3965]).
     /// </summary>
-    private static Grid AppIcon(ItemLead lead, string path, double side)
+    private static Grid AppIcon(ItemLead lead, string? path, double side)
     {
         var fallback = Family.Glyph(lead.Glyph, Math.Min(side, FamilyShape.IconLarge), lead.Role);
         var holder = new Grid { Width = side, Height = side };
@@ -308,11 +410,40 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
     }
 
+    // ---- the rows' order ([S-21023]) -----------------------------------------------------------
+
+    /// <summary>Whether the pointer is on the list, and whether a thumb is held: the rows stand still meanwhile.</summary>
+    private bool _over, _drags;
+
+    /// <summary>The rows in the order they stand while a hand or the keyboard's cursor is on the list; none otherwise.</summary>
+    private IReadOnlyList<string> Held => _over || _drags || _cursor is not null ? _order : [];
+
+    /// <summary>The keys of the rows on screen, in order.</summary>
+    private IReadOnlyList<string> _order = [];
+
+    private void OnListLeft(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        // From one item to the next the pointer is still on the list.
+        var at = e.GetCurrentPoint(_list).Position;
+        if (at.X >= 0 && at.Y >= 0 && at.X < _list.ActualWidth && at.Y < _list.ActualHeight)
+        {
+            return;
+        }
+
+        _over = false;
+        if (!_drags)
+        {
+            Show();
+        }
+    }
+
     // ---- writes -------------------------------------------------------------------------------
 
     /// <summary>[S-19740] A thumb taken or let go; let go, the items show what Windows holds now (a dragged level stays until confirmed).</summary>
     private void OnHeld(string key, bool held)
     {
+        _drags = held;
+
         // A held thumb is the base's to keep still; let go, the item catches up.
         if (!held && _shown.ContainsKey(key))
         {
