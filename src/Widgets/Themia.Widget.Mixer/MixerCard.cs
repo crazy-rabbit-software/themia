@@ -43,8 +43,8 @@ public static class MixerCard
     /// <summary>"3 playing"; none: "No app is playing".</summary>
     public static string Says(int heard) => heard == 0 ? MixerStr.Mixer_NoneShort.Text() : MixerStr.Mixer_CountPlaying.Plural(heard);
 
-    /// <summary>The small card with <paramref name="heard"/> apps heard, <paramref name="title"/> the mixer's name (its own, once renamed), <paramref name="pictures"/> whether an app shown has an icon: without one the count is said, never a row of one glyph.</summary>
-    public static MixerSmallPlan Small(double width, double height, TextWidth wide, bool bare, string title, int heard, bool pictures)
+    /// <summary>The small card with <paramref name="heard"/> apps heard, <paramref name="title"/> the mixer's name (its own, once renamed), <paramref name="pictures"/> whether an app shown has an icon: without one the count is said, never a row of one glyph; <paramref name="problem"/> why there is no sound to list (no device), said where it stands whole.</summary>
+    public static MixerSmallPlan Small(double width, double height, TextWidth wide, bool bare, string title, int heard, bool pictures, string? problem = null)
     {
         ArgumentNullException.ThrowIfNull(wide);
         var (caption, strong) = (FamilyType.Caption, FamilyType.BodyStrong);
@@ -53,7 +53,9 @@ public static class MixerCard
         LevelText Middle(double y, string text, TypeStep step, ColourRole role)
             => new(new GraphBox(0, y, width, Math.Ceiling(step.LineHeight)), FactValue.Plain(text), step, role, TextSide.Centre);
 
-        var words = heard == 0 ? MixerStr.Mixer_NoSound.Text() : Says(heard);
+        // The reason stands from the width in which the line has it beside the name: said in a lower card it would be lost in a higher one.
+        var why = problem is not null && (2 * CardForms.Side(bare)) + wide(title, strong) + FamilySpace.GlyphGap + wide(problem, caption) <= width;
+        var words = heard > 0 ? Says(heard) : why ? problem! : MixerStr.Mixer_NoSound.Text();
         if (height >= CardForms.Head)
         {
             // The one centred stack: the count over its word, or the two words of none.
@@ -77,7 +79,7 @@ public static class MixerCard
         {
             var side = CardForms.Side(bare);
             var line = Math.Ceiling(strong.LineHeight);
-            var says = Says(heard);
+            var says = problem is null ? Says(heard) : words;
             var (name, count) = (wide(title, strong), wide(says, caption));
             var middle = CardForms.Middle(height, line);
             if (width >= CardForms.Of(120) && (2 * side) + name + FamilySpace.GlyphGap + count <= width)

@@ -36,7 +36,7 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
   new comes after them: an app muted or dragged free never leaves from under the hand ([S-443]'s reason). Tests `MixerItemsTests.S21023_`.
 - **[S-21020]** **A card too small for the title bar and an app** (under 60 high or 100 wide) says how many apps are heard: in 20 x 20 the
   first one's icon, in 40 x 20 two (their number where none has an icon to show), then "3 playing", as a small square "3" over "playing", as a line "Mixer" with "3 playing" at its end and
-  from 260 wide up to three icons before it. It is the frame's small face ([S-21610]), so from there on the title bar always stands over the list and its count is never lost; none: a silent speaker, "No sound", "No app is playing". Tests `MixerItemsTests.S21020_`.
+  from 260 wide up to three icons before it. It is the frame's small face ([S-21610]), so from there on the title bar always stands over the list and its count is never lost; none: a silent speaker, "No sound", "No app is playing", or why (no output device) where that stands whole. Tests `MixerItemsTests.S21020_`.
 - **[S-19761]** **An app's item** (`MixerItems.Item`): the lead its own icon (App icons on, [S-19003]) or the glyph (an app's,
   the system sounds' bell), never replaced and never a button; the mute's glyph the level's band, crossed out while muted, the
   slider then at the level it goes back to ([S-21021]); a quiet app's name in the secondary role, "(not playing)" in its tooltip ([S-1228]). Dragged
