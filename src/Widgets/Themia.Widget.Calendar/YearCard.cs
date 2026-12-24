@@ -101,6 +101,12 @@ public sealed record YearCard(IReadOnlyList<CardPart<YearPart>> Parts, int Colum
             {
                 card.Words(YearPart.When, s, Middle(h, 20), inner, FamilyType.BodyStrong);
             }
+            else if (w < SentenceWidth)
+            {
+                // The name with its day needs the quiet text's room, as in a lower card.
+                card.Words(YearPart.Name, s, Middle(h, 16), inner - 72, FamilyType.Caption);
+                card.Words(YearPart.When, w - s - 68, Middle(h, 16), 68, FamilyType.Caption, PartSide.End);
+            }
             else
             {
                 card.Room(YearPart.Bar, s, Middle(h, 16), FamilyShape.Stroke, 16);
@@ -180,12 +186,9 @@ public sealed record YearCard(IReadOnlyList<CardPart<YearPart>> Parts, int Colum
         var most = numbers ? 4 : 6;
         if (w >= LowWidth && card.Whole < 300 && block.Across(w - LowList - s - s, most) >= 4)
         {
-            // As low as this the large headline would cost the rows a name the narrower card's list shows.
-            var small = card.Whole < 244;
-            card.Words(YearPart.When, s, 6, LowList - s, small ? FamilyType.BodyStrong : FamilyType.Title);
-            card.Words(YearPart.Name, s, small ? 26 : 34, LowList - s, FamilyType.Caption, lines: small ? 1 : 2);
-            var rows = small ? 44 : 72;
-            card.Room(YearPart.Rows, 0, rows, LowList, h - rows);
+            // One line, as over the months of a narrower low card: the rows have the room its list has under its heading.
+            card.Words(YearPart.Line, s, 6, LowList - s, FamilyType.BodyStrong);
+            card.Room(YearPart.Rows, 0, 32, LowList, h - 32);
             var (across, down) = Even(block.Across(w - LowList - s - s, most), block.Down(h - 8));
             Months(card, block, LowList + s, 8, across, down);
             return new YearCard(card.Parts, across, down, block);

@@ -46,6 +46,9 @@ internal sealed partial class CalendarView
                     Say(panel, part, WhenWords(lead, gone, part));
                     break;
 
+                case YearPart.Name when lead is null && LeftOnBar:
+                    break;
+
                 case YearPart.Name:
                     // One line says the days before the name: a smaller card says them too.
                     var oneLine = height < 48 * Unit;
@@ -54,8 +57,11 @@ internal sealed partial class CalendarView
                         : dated ? DatedName(item, room, part.Lines)
                         : parts.Contains(YearPart.Dates) ? NameOf(item)
                         : Fitting(part.Step!.Value, room, NamedWith(item, ComingRules.Dates(locale, item)), NamedWith(item, FirstDay(item)), FirstDay(item));
-                    name = part.Lines > 1 ? name : Named(name, part.Step!.Value, room);
-                    Say(panel, part, new Said(name, part.Step == FamilyType.Body ? ColourRole.TextPrimary : ColourRole.TextSecondary));
+                    // Without a colour before it the name starts at the edge.
+                    var bare = lead is null && parts.Contains(YearPart.Bar);
+                    var named = !bare ? part : part with { Box = part.Box with { X = FamilySpace.Inset, Width = room + part.Box.X - FamilySpace.Inset } };
+                    name = part.Lines > 1 ? name : Named(name, part.Step!.Value, named.Box.Width);
+                    Say(panel, named, new Said(name, part.Step == FamilyType.Body ? ColourRole.TextPrimary : ColourRole.TextSecondary));
                     break;
 
                 case YearPart.Dates:
@@ -82,7 +88,7 @@ internal sealed partial class CalendarView
 
                 case YearPart.Line:
                     var when = Headline(lead, gone);
-                    var rest = lead is { } l ? NameOf(l) : LeftInYear();
+                    var rest = lead is { } l ? NameOf(l) : LeftOnBar ? string.Empty : LeftInYear();
                     var left = room - _ruler.Wide(when, FamilyType.BodyStrong) - 8;
                     if (lead is { } spoken)
                     {
@@ -154,6 +160,9 @@ internal sealed partial class CalendarView
 
     private static string FirstDay(ComingItem item) => LocaleFormat.Date(Strings.Current, item.First, DateStyle.MonthDayShort);
 
+    /// <summary>[S-21827] The title bar says the days left in the year.</summary>
+    private bool LeftOnBar => _shape.Form == CalendarForm.Headed && Head.Phrase is not null;
+
     private string LeftInYear()
         => _anchor.Year == Today.Year
             ? CalendarStr.Calendar_LeftIn.Format(("left", CalendarStr.Calendar_DaysLeft.Plural(WeekOfYear.DaysLeft(Today))), ("year", Number(Today.Year)))
@@ -171,7 +180,7 @@ internal sealed partial class CalendarView
         var room = part.Box.Width;
         if (lead is not { } item)
         {
-            return [new Said(Fitting(strong, room, CalendarStr.Calendar_NothingPlanned.Text(), ComingRules.Headline(CalendarStr.Calendar_Free.Text()), Number(0)), Strong: true)];
+            return [new Said(Fitting(strong, room, CalendarStr.Calendar_NothingPlanned.Text(), ComingRules.Headline(CalendarStr.Calendar_Free.Text()), Number(Today.Day)), Strong: true)];
         }
 
         var headline = Headline(lead, gone);
@@ -184,15 +193,15 @@ internal sealed partial class CalendarView
         var said = gone ? headline : WhenOf(item);
         if (off < 2 || gone)
         {
-            // The least box says the unit with the figure wherever both stand: "1d"; what is on now is "now".
+            // The least box says the unit with its figure, "1d", and where that does not stand today's date; what is on now is "now".
             var far = gone ? Today.DayNumber - item.Last.DayNumber : off;
-            return [new Said(far <= 0 ? Fitting(strong, room, said, Str.Schedule_Now.Text()) : Fitting(strong, room, said, CalendarStr.Calendar_DaysShort.Format(("count", Number(far))), Number(far)), Strong: true)];
+            return [new Said(far <= 0 ? Fitting(strong, room, said, Str.Schedule_Now.Text()) : Fitting(strong, room, said, CalendarStr.Calendar_DaysShort.Format(("count", Number(far))), Number(Today.Day)), Strong: true)];
         }
 
         var days = Str.Schedule_Days.Plural(off);
         return room >= 52 * Unit && _ruler.Wide(said, strong) <= room
             ? Figured(said, off < ScheduleWords.WeeksFrom ? days : said)
-            : [new Said(Fitting(strong, room, days, CalendarStr.Calendar_DaysShort.Format(("count", Number(off))), Number(off)), Strong: true)];
+            : [new Said(Fitting(strong, room, days, CalendarStr.Calendar_DaysShort.Format(("count", Number(off))), Number(Today.Day)), Strong: true)];
     }
 
     /// <summary>[S-21835] The small months, whole lines of them, today's the last of those shown where not all twelve stand.</summary>

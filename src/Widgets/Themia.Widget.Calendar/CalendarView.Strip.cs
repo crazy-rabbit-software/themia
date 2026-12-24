@@ -113,7 +113,7 @@ internal sealed partial class CalendarView
         var room = part.Box.Width;
         if (own <= TimeSpan.Zero)
         {
-            return [new Said(Fitting(strong, room, CalendarStr.Calendar_FreeToday.Text(), ComingRules.Headline(CalendarStr.Calendar_Free.Text()), Number(0)), Strong: true)];
+            return [new Said(Fitting(strong, room, CalendarStr.Calendar_FreeToday.Text(), ComingRules.Headline(CalendarStr.Calendar_Free.Text()), Str.WidgetsB_Units_Hours.Format(("hours", 0L))), Strong: true)];
         }
 
         var length = ScheduleWords.Length(locale, own);
