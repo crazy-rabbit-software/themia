@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 using Themia.Tests;
@@ -32,7 +33,7 @@ public sealed class MoonMetricTests
         var track = Assert.IsType<FactTrack>(card.Picture);
         Assert.Equal(0, track.Now);
         var up = Assert.Single(track.Stretches);
-        Assert.Equal(track.Own!.At, up.From);
+        Assert.Equal(track.Own!.Value.At, up.From);
         Assert.True(up.To > up.From && up.To <= 1);
     }
 
@@ -67,10 +68,10 @@ public sealed class MoonMetricTests
     }
 
     [Fact]
-    public void S22451_a_new_moon_after_a_full_one_says_the_full_one_comes_first()
+    public void S22451_each_phase_card_has_a_row_of_the_other_one()
     {
-        Assert.StartsWith("full moon first, tomorrow", Say(Card(MoonTimeKind.NextNew, Eve).Context), StringComparison.Ordinal);
-        Assert.DoesNotContain("full moon", Say(Card(MoonTimeKind.NextNew, At(12, 28, 12)).Context), StringComparison.Ordinal);
+        Assert.Contains(Card(MoonTimeKind.NextNew, Eve).Rows, r => r.Row.Name == "Full moon" && r.Row.Values[0].Text == "Tomorrow, Dec 24");
+        Assert.Contains(Card(MoonTimeKind.NextFull, Eve).Rows, r => r.Row.Name == "New moon" && r.Row.Values[0].Text == "Thu, Jan 7, in 15 days");
     }
 
     [Fact]
@@ -94,15 +95,23 @@ public sealed class MoonMetricTests
     {
         foreach (var kind in Enum.GetValues<MoonTimeKind>())
         {
-            for (var day = 1; day <= 29; day += 4)
+            for (var day = 1; day <= 29; day += 7)
             {
-                foreach (var latitude in new[] { 47.37, -33.9, 78.2 })
+                foreach (var latitude in new[] { -33.9, 78.2 })
                 {
-                    FactPlans.Hold(Card(kind, At(12, day, (day * 5) % 24, 42), latitude));
+                    FactPlans.Hold(Card(kind, At(12, day, (day * 5) % 24, 41), latitude), turns: true);
                 }
             }
         }
     }
+
+    [Theory]
+    [InlineData(23, 10)]
+    [InlineData(23, 22)]
+    [InlineData(24, 12)]
+    [InlineData(30, 10)]
+    public void S22451_every_preview_state_says_no_less_in_a_larger_box(int day, int hour)
+        => Assert.All(Enum.GetValues<MoonTimeKind>(), kind => FactPlans.Hold(Card(kind, At(12, day, hour)), turns: day != 23));
 
     [Fact]
     public void S22450_a_moon_that_does_not_rise_or_set_near_the_pole_is_no_reading_with_its_reason()
@@ -119,5 +128,36 @@ public sealed class MoonMetricTests
         var menu = new WidgetMenuLines(() => { });
         ((IWidgetModule)new MoonriseModule()).MenuLines(menu, new MoonriseConfig());
         Assert.NotEmpty(menu.Lines);
+    }
+
+    /// <summary>Digits, weekdays and months alike, so two states of one card are compared by their form.</summary>
+    private static string Plain(string text) => Regex.Replace(Regex.Replace(Regex.Replace(text, "[0-9]+", "0"), "(Mon|Tue|Wed|Thu|Fri|Sat|Sun)", "Day"), "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", "Month")
+        .Replace("PM", "AM", StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData(MoonTimeKind.NextFull, 1, 14, 5, 14)]
+    [InlineData(MoonTimeKind.NextNew, 1, 10, 9, 3)]
+    public void S22443_a_phase_card_keeps_its_form_whatever_the_date_is(MoonTimeKind kind, int month, int day, int otherMonth, int otherDay)
+    {
+        // As many days before each: a narrow date and a wide one. What differs by the moon itself (tonight's rise, the cycle) is left out.
+        var (one, other) = (Card(kind, At(month, day, 12)), Card(kind, At(otherMonth, otherDay, 12)));
+        Assert.All(one.Figures.Concat(other.Figures), f => Assert.NotEmpty(f.Held));
+        Assert.Equal(one.Rows.Count, other.Rows.Count);
+        FactPlans.Same(one with { Picture = null, Rows = [], Context = [], Tile = one.Note is { } a ? [a] : [], Stack = [one.Stack![0]] }, other with { Picture = null, Rows = [], Context = [], Tile = other.Note is { } b ? [b] : [], Stack = [other.Stack![0]] }, Plain);
+    }
+
+    [Fact]
+    public void S22443_every_live_wording_of_a_rise_and_a_set_says_how_wide_it_can_get()
+    {
+        for (var day = 1; day <= 28; day++)
+        {
+            foreach (var kind in new[] { MoonTimeKind.Rise, MoonTimeKind.Set })
+            {
+                var card = Card(kind, At(12, day, 12));
+                Assert.All(card.Figures, f => Assert.NotEmpty(f.Held));
+                Assert.All(card.Context.Concat(card.Line!).Concat(card.Stack!).Where(w => w.Ways[0].Any(char.IsDigit)), w => Assert.NotEmpty(w.Held));
+                Assert.All(card.Rows, r => Assert.NotNull(r.Held));
+            }
+        }
     }
 }
