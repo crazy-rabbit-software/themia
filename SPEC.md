@@ -1690,7 +1690,7 @@ One frame for the cards that answer a question from data over time (the weather,
   its line of marks counted.
   A line that says something of the one over it (`AnswerLine.Refers`: "Until tonight" of "Hazardous") never stands without it: that one is written down
   to the legible floor first, then both go; lines that refer go down as far, and those of one row stand together;
-  a row that goes on from the lines over it (`AnswerLine.Continues`: "Then very poor") goes with them. A stack stands 8 from its sides, and 4 only where one of its words is not whole on 8 down to that floor and is on 4. A small form's reading is said whatever its room, a word over it only where it stands whole; a Pair with no room
+  a row that goes on from the lines over it (`AnswerLine.Continues`: "Then very poor") goes with them. A stack stands 8 from its sides, and 4 only where one of its words is not whole on 8 (under the reading down to that floor) and is on 4. A small form's reading is said whatever its room, a word over it only where it stands whole; a Pair with no room
   for that word has the kind's picture before the reading, where it has one, and a value that outranks the card's name (`PairValueFirst`: the band
   and its index) is whole before that name stands, down to the legible floor. What stands under a small form's reading goes down to the legible floor before it goes.
   A Dot that is a picture has it 4 from every edge, 16 at most.
