@@ -120,8 +120,8 @@ public sealed partial class ScreenTimeFaceView : Canvas
         block.IsHitTestVisible = false;
         block.TextAlignment = text.Align switch
         {
-            FaceAlign.Centre => TextAlignment.Center,
-            FaceAlign.End => TextAlignment.Right,
+            FaceTextAlign.Centre => TextAlignment.Center,
+            FaceTextAlign.End => TextAlignment.Right,
             _ => TextAlignment.Left,
         };
         if (text.Lines > 1)

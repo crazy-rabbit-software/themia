@@ -57,6 +57,9 @@ public static class ScreenTimeAppsArrangement
     /// <summary>The body's room under the title bar from which the card keeps one.</summary>
     public static HeadItem Least => new(Scaled(ListWidth), Scaled(ListHeight) - HeadLayout.NaturalBand, Own: true);
 
+    /// <summary>[S-21163] An item's height: the density's, whatever stands in it.</summary>
+    public static double RowHeight(ItemDensity density) => density == ItemDensity.Regular ? 60 : 30;
+
     private static double Scaled(double length) => Math.Round(length * FamilyType.TextScale);
 
     /// <summary>

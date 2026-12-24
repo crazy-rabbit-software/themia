@@ -47,7 +47,7 @@ public enum FaceSay
 }
 
 /// <summary>Where words stand in their box.</summary>
-public enum FaceAlign
+public enum FaceTextAlign
 {
     Start,
     Centre,
@@ -55,7 +55,7 @@ public enum FaceAlign
 }
 
 /// <summary>Words on a type step in their box. <paramref name="Lines"/>: how many they may take; words wider than their box end in an ellipsis.</summary>
-public sealed record FaceText(FaceSay Says, string Words, TypeStep Step, ColourRole Role, DipRect Box, FaceAlign Align = FaceAlign.Start, int Lines = 1);
+public sealed record FaceText(FaceSay Says, string Words, TypeStep Step, ColourRole Role, DipRect Box, FaceTextAlign Align = FaceTextAlign.Start, int Lines = 1);
 
 /// <summary>An app's own icon.</summary>
 public sealed record FaceIcon(string App, string? Path, DipRect Box);
@@ -103,11 +103,11 @@ public sealed class FaceDraw(FaceMeasure measure)
 
     /// <summary>Words from <paramref name="x"/>, cut at <paramref name="most"/>; returns the width they take.</summary>
     public double Left(FaceSay says, string? words, TypeStep step, ColourRole role, double x, double y, double most = double.PositiveInfinity)
-        => Put(says, words, step, role, x, y, most, FaceAlign.Start);
+        => Put(says, words, step, role, x, y, most, FaceTextAlign.Start);
 
     /// <summary>Words that end at <paramref name="right"/>; returns the width they take.</summary>
     public double Right(FaceSay says, string? words, TypeStep step, ColourRole role, double right, double y)
-        => string.IsNullOrEmpty(words) ? 0 : Put(says, words, step, role, right - Wide(words, step), y, double.PositiveInfinity, FaceAlign.End);
+        => string.IsNullOrEmpty(words) ? 0 : Put(says, words, step, role, right - Wide(words, step), y, double.PositiveInfinity, FaceTextAlign.End);
 
     /// <summary>Words centred on <paramref name="middle"/>, kept between <paramref name="from"/> and <paramref name="to"/>.</summary>
     public double Centre(FaceSay says, string? words, TypeStep step, ColourRole role, double middle, double y, double from, double to)
@@ -118,7 +118,7 @@ public sealed class FaceDraw(FaceMeasure measure)
         }
 
         var wide = Math.Min(Wide(words, step), Math.Floor(to - from));
-        return Put(says, words, step, role, Math.Max(from, Math.Min(to - wide, middle - (wide / 2))), y, wide, FaceAlign.Centre);
+        return Put(says, words, step, role, Math.Max(from, Math.Min(to - wide, middle - (wide / 2))), y, wide, FaceTextAlign.Centre);
     }
 
     /// <summary>Words on up to <paramref name="lines"/> lines in <paramref name="width"/>.</summary>
@@ -128,7 +128,7 @@ public sealed class FaceDraw(FaceMeasure measure)
 
         // Words break at a space, not where the width ends: one line more than the letters alone take.
         var tall = Math.Min(lines, taken > 1 ? taken + 1 : 1);
-        _texts.Add(new FaceText(says, words, step, role, new DipRect(Math.Round(x), Math.Round(y), Math.Floor(width), Math.Round(tall * step.LineHeight)), FaceAlign.Start, tall));
+        _texts.Add(new FaceText(says, words, step, role, new DipRect(Math.Round(x), Math.Round(y), Math.Floor(width), Math.Round(tall * step.LineHeight)), FaceTextAlign.Start, tall));
     }
 
     public void Icon(string app, string? path, double x, double y, double side = FamilyShape.Icon) => _icons.Add(new FaceIcon(app, path, new DipRect(Math.Round(x), Math.Round(y), side, side)));
@@ -151,7 +151,7 @@ public sealed class FaceDraw(FaceMeasure measure)
 
     public void Chart(DipRect box) => _charts.Add(box);
 
-    private double Put(FaceSay says, string? words, TypeStep step, ColourRole role, double x, double y, double most, FaceAlign align)
+    private double Put(FaceSay says, string? words, TypeStep step, ColourRole role, double x, double y, double most, FaceTextAlign align)
     {
         if (string.IsNullOrEmpty(words) || most <= 0)
         {
