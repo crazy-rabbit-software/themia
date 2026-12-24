@@ -420,9 +420,11 @@ public static class ListFaces
         // An answer over two lines leaves the lowest strip no line for the item.
         if (first is not null && y + Tall(first.Sentence ? small : FamilyType.Body) <= room)
         {
-            
-            // A picture leaves where a mark over the corner would take the name's room.
-            var person = first.Lead == ItemLeadKind.Person && face.Answer is null && !tile && ends - left - FamilyShape.IconLarge - FamilySpace.GlyphGap >= RowNarrow.NameLeast;
+            // A picture leaves where a mark over the corner would take the name's room, or it the room of a second line that is never cut.
+            const double pictured = FamilyShape.IconLarge + FamilySpace.GlyphGap;
+            bool Holds(double wide) => first.Second is { } fact && (!fact.Uncut || measure.Of(fact, small) <= wide);
+            var person = first.Lead == ItemLeadKind.Person && face.Answer is null && !tile && ends - left - pictured >= RowNarrow.NameLeast
+                && Holds(right - left) == Holds(right - left - pictured);
             var lead = person ? FamilyShape.IconLarge : first.Lead is ItemLeadKind.Mark or ItemLeadKind.Picture ? FamilyShape.Icon : 0;
             var text = left + (lead > 0 ? lead + FamilySpace.GlyphGap : 0);
             var bold = first.Strong && face.Answer is null;
@@ -434,11 +436,13 @@ public static class ListFaces
                 nameRight = ends - end - FamilySpace.ColumnGap;
             }
 
-            // The second line keeps its place; the name takes the lines that are left, as many as it needs.
-            var second = first.Second is not null && y + Tall(step) + Tall(small) <= room ? Tall(small) : 0;
+            // The second line keeps its place, also where a figure or a number in it does not fit and is not said, so that a wider tile names no
+            // item less; the name takes the lines that are left, as many as it needs.
+            var kept = first.Second is not null && y + Tall(step) + Tall(small) <= room ? Tall(small) : 0;
+            var second = Holds(right - text) ? kept : 0;
             var needs = measure.Wide(first.Name, step) / Math.Max(1, nameRight - text);
-            var others = tile ? Others(face, height, y + Tall(step) + second, room) : 0;
-            var free = Math.Floor((room - y - second - (others * Tall(small))) / Tall(step));
+            var others = tile ? Others(face, height, y + Tall(step) + kept, room) : 0;
+            var free = Math.Floor((room - y - kept - (others * Tall(small))) / Tall(step));
             var lines = (int)Math.Clamp(needs <= 1 ? 1 : needs <= 1.7 ? 2 : 3, 1, Math.Clamp(free, 1, first.Sentence ? 3 : 2));
             var tall = lines * Tall(step);
             if (lead > 0)
