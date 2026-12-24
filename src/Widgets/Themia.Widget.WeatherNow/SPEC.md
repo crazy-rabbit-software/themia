@@ -24,7 +24,9 @@ properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|s
   "Dry today", from six in the evening "Dry until morning". Rain already under way or an hour already begun says "soon", never a time that has passed.
   Without hours the day speaks ("Rain today, 75%"). Tests `WeatherNowTests.S21191_`.
 - **[S-21192]** The sentence is the temperature and the sky ("9 °C, overcast"), its line the news, then how it feels; beside it today's high and low,
-  under 260 wide its first fact. In the narrowest boxes high and low stand in one line ("13° 6°"). Tests `WeatherNowTests.S21192_`.
+  under 260 wide its first fact. In the narrowest boxes high and low stand in one line ("13° 6°"). Where only the news or the
+  sky has room, rain and snow go before the sky, which the picture shows, and the sky before any other news; how it feels is written smaller, down to the legible
+  floor, before the line leaves it out. Tests `WeatherNowTests.S21192_`.
 - **[S-21193]** **Its facts**, in the order they join: tomorrow and how it differs, the wind with its strongest gust, today's rain, the UV index in
   words, the next sunset or sunrise, how it feels at its warmest. None says what the news over it says: the wind leaves out a gust that is the news,
   tomorrow its change, today's rain its chance, and how it feels goes from the line where its row stands. From 560 wide what holds today is the first group and the next five days the second. Tests `WeatherNowTests.S21193_`.
