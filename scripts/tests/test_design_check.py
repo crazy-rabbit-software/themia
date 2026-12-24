@@ -6,6 +6,8 @@ import re
 import sys
 import unittest
 
+import numpy as np
+
 SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SCRIPTS)
 
@@ -65,6 +67,13 @@ class Steps(unittest.TestCase):
     def test_S20606_every_step_passes(self):
         self.assertEqual([], check.steps('cpu', card(*[text('31%', fs=s) for s in (12, 14, 20, 28, 40)])))
 
+    def test_S20606_a_least_form_under_caption(self):
+        wide = text('Reading', x=4, w=30, fs=10)
+        self.assertEqual([], check.steps('cpu', card(wide, w=40.0, h=20.0)))
+        self.assertEqual(STEP, whats(check.steps('cpu', card(wide, w=100.0, h=60.0))))  # Caption fits there
+        self.assertEqual(STEP, whats(check.steps('cpu', card(dict(wide, fs=8.5), w=40.0, h=20.0))))
+        self.assertEqual([], check.steps('airAlder', card(text('Low', fs=68)), one_fact=True))
+
     def test_S20606_off_a_step(self):
         found = check.steps('cpu', card(text('31%', fs=17.3, set=14), text('CPU', fs=12)))
         self.assertEqual(STEP, whats(found))
@@ -101,12 +110,11 @@ class Icons(unittest.TestCase):
         # Alone it is no filler, and beside a larger plot not the largest.
         self.assertEqual([], check.icons('cpu', card(glyph('E950', fs=48))))
         plot = {'x': 0, 'y': 50, 'w': 200, 'h': 50}
-        self.assertEqual([('icon', 'warning')], whats(check.icons('cpu', card(glyph('E950', fs=48), text('CPU', x=70), plots=[plot]))))
+        self.assertEqual([], check.icons('cpu', card(glyph('E950', fs=48), text('CPU', x=70), plots=[plot])))
 
-    def test_S20606_a_glyph_no_taller_than_the_line(self):
+    def test_S20606_a_glyph_beside_a_type_step_is_the_designs(self):
         self.assertEqual([], check.icons('weatherNow', card(glyph('E706', fs=48), text('18°', x=70, w=60, fs=40))))
-        found = check.icons('weatherNow', card(glyph('E706', fs=48), text('18° and sunny', x=70, w=120, fs=28)))
-        self.assertEqual([('icon', 'warning')], whats(found))
+        self.assertEqual([], check.icons('weatherNow', card(glyph('E706', fs=48), text('18° and sunny', x=70, w=120, fs=28))))
 
     def test_S20606_an_items_picture_and_its_text(self):
         rows = [{'t': 'ItemView', 'g': 0, 'x': 0.0, 'y': n * 60.0, 'w': 200.0, 'h': 60.0} for n in (0, 1)]
@@ -122,6 +130,9 @@ class Icons(unittest.TestCase):
         found = check.growth('cpu', [little, card(glyph('E950', fs=48), text('31%', fs=28), w=300.0)])
         self.assertEqual([(1, 'icon')], [(n, f['rule']) for n, f in found])
         self.assertEqual('16 to 48, the text 14 to 28, from 100x100', found[0][1]['value'])
+        # The note in a cover's place is the cover's.
+        cover = lambda fs, w: card(glyph('E950', fs=fs), text('Go', x=70), w=w, pictures=[{'x': 12, 'y': 12, 'w': fs * 2, 'h': fs * 2}])
+        self.assertEqual([], check.growth('music', [cover(16, 100.0), cover(32, 300.0)]))
         # A box that is not larger on both axes says nothing.
         self.assertEqual([], check.growth('cpu', [little, card(glyph('E950', fs=48), text('31%', fs=28), w=300.0, h=60.0)]))
 
@@ -134,13 +145,21 @@ class Inflate(unittest.TestCase):
         self.assertEqual([], check.inflated([self.natural(), big]))
 
     def test_S20606_more_than_a_step(self):
-        big = card(text('31%', fs=40), text('Chrome', y=70), w=400.0, h=400.0)
-        self.assertEqual(['the largest text more than a step over the natural size\'s'], said(check.inflated([self.natural(), big])))
+        # With something new it is the form's own step; with nothing it is inflated, but for a face and one fact alone.
+        self.assertEqual([], check.inflated([self.natural(), card(text('31%', fs=40), text('Chrome', y=70), w=400.0, h=400.0)]))
+        big = card(text('31%', fs=40), w=400.0, h=400.0)
+        self.assertEqual(['shows nothing the natural size does not, only larger'], said(check.over('cpu', [self.natural(), big])))
         self.assertEqual([], check.over('clock', [self.natural(), big]))
+        self.assertEqual([], check.over('airAlder', [self.natural(), big], one_fact=True))
+
+    def test_S20606_which_kinds_are_one_fact(self):
+        self.assertTrue(check.one_fact({'project': 'Themia.Widget.AirFacts'}))
+        self.assertFalse(check.one_fact({'project': 'Themia.Widget.Sun'}))
 
     def test_S20606_only_larger(self):
         self.assertEqual(['shows nothing the natural size does not, only larger'],
-                         said(check.inflated([self.natural(), card(text('31%', fs=28), w=400.0, h=400.0)])))
+                         said(check.inflated([self.natural(), card(text('31%', fs=40), w=400.0, h=400.0)])))
+        self.assertEqual([], check.inflated([self.natural(), card(text('31%', fs=28), w=400.0, h=400.0)]))
         self.assertEqual([], check.inflated([self.natural(), card(text('31%', fs=20), w=400.0, h=400.0)]))
         self.assertEqual([], check.inflated([self.natural(), card(text('31%', fs=28), w=400.0, h=400.0, plots=[{'x': 0, 'y': 200, 'w': 400, 'h': 200}])]))
         grown = card(text('31%', fs=20), glyph('E950', fs=48), w=400.0, h=400.0)
@@ -155,6 +174,19 @@ def line(w, left=12.0, end=12.0, **k):
 
 
 class Sides(unittest.TestCase):
+    def test_S20606_a_row_starts_with_its_stripe_and_ends_with_its_button(self):
+        ink = np.zeros((100, 200), bool)
+        ink[15:40, 12:15] = True
+        row = lambda **k: check.Card(card(text('Standup', x=22), text('Join', x=157, w=22), {'t': 'Button', 'x': 148.0, 'y': 16.0, 'w': 40.0, 'h': 24.0}, **k).card, ink, 1.0)
+        self.assertEqual((12.0, 22.0), row().left(row().body[0]))
+        self.assertEqual(12.0, row().right(row().body[1])[0])
+        # Over a graph the picture shows the graph's ink, not the row's.
+        self.assertEqual((22.0, 22.0), row(plots=[{'x': 0, 'y': 0, 'w': 200, 'h': 100}]).left(row().body[0]))
+
+    def test_S20606_two_widths_may_agree_by_chance(self):
+        at = lambda w, x: card(text('Windows Sonic', x=x, w=83.0), w=w)
+        self.assertEqual([], check.sides([at(160.0, 52.0), at(120.0, 12.0), at(240.0, 52.0)]))
+
     def test_S20606_equal_sides(self):
         self.assertEqual([], check.sides([line(200.0), line(300.0)]))
         self.assertEqual([], check.sides([line(200.0, end=13.0), line(300.0, end=13.0)]))
@@ -217,7 +249,7 @@ class Sides(unittest.TestCase):
 
 class Flip(unittest.TestCase):
     left = staticmethod(lambda **k: card(text('31%'), **k))
-    middle = staticmethod(lambda w=200.0, **k: card(text('31%', x=w / 2 - 20), w=w, **k))
+    middle = staticmethod(lambda w=200.0, **k: card(*(text(t, x=w / 2 - 20, y=y) for t, y in (('31%', 10), ('Chrome', 40), ('4 of 16 GB', 70))), w=w, **k))
 
     def test_S20606_one_alignment(self):
         self.assertEqual([], check.flips([self.left(tier='natural'), self.left(w=300.0)]))
@@ -227,6 +259,10 @@ class Flip(unittest.TestCase):
         found = check.flips([self.left(tier='natural'), self.middle(w=300.0), self.middle(w=400.0)])
         self.assertEqual([1, 2], [n for n, _ in found])
         self.assertIn('at natural', found[0][1]['value'])
+
+    def test_S20606_one_object_alone_stands_in_the_middle(self):
+        one = card(text('31%', x=80, fs=28), text('CPU', x=80, y=60))
+        self.assertEqual([], check.flips([self.left(tier='natural', w=300.0), one]))
 
     def test_S20606_the_smallest_forms_and_a_full_line_say_nothing(self):
         self.assertEqual([], check.flips([self.left(tier='natural'), self.middle(w=50.0), self.middle(w=300.0, h=30.0)]))
@@ -241,6 +277,8 @@ class Echo(unittest.TestCase):
     def test_S20606_the_titles_words_again(self):
         self.assertEqual([('echo', 'fault')], whats(check.echo(card(text('cpu', y=50), title='CPU'))))
         self.assertEqual([('echo', 'fault')], whats(check.echo(card(text('CPU 31%', y=50), title='CPU'))))
+        self.assertEqual([('echo', 'fault')], whats(check.echo(card(text('The Recycle Bin is empty', y=50), title='Recycle Bin'))))
+        self.assertEqual([], check.echo(card(text('Sun at noon', y=50), title='Sun')))  # another fact's name
         self.assertEqual([], check.echo(card(text('No tasks', y=50), title='Tasks', messages=[{'x': 0}])))
         items = [{'t': 'RowBlock', 'g': 1, 'x': 0.0, 'y': 30.0 + n * 30, 'w': 200.0, 'h': 30.0} for n in (0, 1)]
         self.assertEqual([], check.echo(card(text('Tasks for May', y=35), items=items, title='Tasks')))
