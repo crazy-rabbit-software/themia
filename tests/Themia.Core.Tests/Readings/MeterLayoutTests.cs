@@ -183,7 +183,10 @@ public sealed class MeterLayoutTests
         TwoRowsEarly = true,
     };
 
-    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held", "share", "gone", "adapter"];
+    /// <summary>The same with the card named in its title: longer than a card of 100 has room for, as its last resort is at its widest.</summary>
+    private static readonly MeterFacts Named = Adapter with { Title = "GPU (RTX 4070)", ShortTitles = ["GPU"] };
+
+    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held", "share", "gone", "adapter", "named"];
 
     public static TheoryData<string> Kinds => [.. All];
 
@@ -201,6 +204,7 @@ public sealed class MeterLayoutTests
         "share" => Shared,
         "gone" => Gone,
         "adapter" => Adapter,
+        "named" => Named,
         _ => None,
     };
 
@@ -290,7 +294,7 @@ public sealed class MeterLayoutTests
     private static (string Thing, string[] Ways)[] Things(string kind) => kind switch
     {
         "load" => [("the figure", ["31"]), ("the average", ["Average"]), ("the temperature", ["°C"]), ("the peak", ["Peak"])],
-        "adapter" => [("the figure", ["31"]), ("the memory", ["emory"]), ("the memory in two figures", ["2.3 of 8 GB"]), ("the peak", ["Peak"])],
+        "adapter" or "named" => [("the figure", ["31"]), ("the memory", ["emory"]), ("the memory in two figures", ["2.3 of 8 GB"]), ("the peak", ["Peak"])],
         "memory" => [("what is free", ["15 GB"]), ("the share", ["52"]), ("the whole", ["of 32 GB"]), ("the peak", ["Peak"])],
         "download" => [("the figure", ["286", "0.3"]), ("what was moved", ["4.1 GB"]), ("the peak", ["Peak"])],
         "drive" or "share" => [("what is free", ["419 GB"]), ("the share", ["55"]), ("the whole", ["of 931 GB"]), ("what is used", ["512 GB used"])],
