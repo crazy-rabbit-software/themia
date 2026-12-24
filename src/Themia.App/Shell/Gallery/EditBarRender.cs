@@ -456,7 +456,7 @@ internal static partial class EditBarRender
 
         // [S-11531] The habit tracker, a kind of one look (WR-85): its parts first on its Layout tab; the habit history's page.
         PropsCard[] habits = [new(new WidgetId("habitTracker"), 140, 160, 300, 150, true)];
-        PropsCard[] habitHistory = [new(new WidgetId("habitHistory"), 140, 160, 300, 140, true)];
+        PropsCard[] habitHistory = [new(new WidgetId("habitHistory"), 140, 160, 300, 200, true)];
 
         // [S-19010] An item base kind's details beside its checklist: the Details card (Contacts' search box: Controls) on the
         // Layout tab.

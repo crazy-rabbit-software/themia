@@ -118,7 +118,7 @@ TRANSPORT_RIGHT = {'music'}
 GRAPH = re.compile(r'(History|Graph)$')
 GRAPHS = set()
 # A kind whose name reads as a graph's but whose face is items, judged as any card's: the habit history is a grid of
-# item cells of one fixed size ([S-19223]), never a plot.
+# squares of one fixed size ([S-21941]), never a plot.
 NOT_GRAPHS = {'habitHistory'}
 # A kind that is a graph in some of its styles: the styles (the default '') whose face is its plot edge to edge. The rain
 # is a single metric ([S-19841]): its Graph below (the default) and Graph behind draw the plot WR-10 asks of it ("it should
