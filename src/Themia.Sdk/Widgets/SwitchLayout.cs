@@ -100,6 +100,13 @@ public static class SwitchLayout
             return able ? new PressPlan { Switch = SwitchAt(able, Math.Floor((width - Width) / 2), Math.Floor(height / 2)) } : null;
         }
 
+        // One that has no switch says why; where that has no place its glyph stands where the switch would, over the name.
+        if (!able && words.Fact is null)
+        {
+            var (name, over) = PressLayout.Over(card, Height, SmallGap, width, height, m, steady: true);
+            return name with { Mark = new GraphBox(m.Inset, over + ((Height - FamilyShape.Icon) / 2), FamilyShape.Icon, FamilyShape.Icon) };
+        }
+
         var last = words.Fact?.Box ?? words.Name!.Box;
         var middle = last.Y + last.Height + gap + (Height / 2);
         return words with

@@ -172,7 +172,7 @@ internal sealed partial class PressFace : PlacedPanel
             _glyph.Foreground = Family.Brush(_ink.GlyphRole);
 
             // A round button smaller than its least (a card of 20 at a larger widget scale) takes its glyph with it: neither is cut.
-            _glyph.FontSize = _glyph.Width = _glyph.Height = FamilyShape.Icon * Math.Min(1, Math.Min(mark.Width, mark.Height) / (_ink.Disc == DiscLook.None ? FamilyShape.Icon : PressLayout.LowDisc));
+            _glyph.FontSize = _glyph.Width = _glyph.Height = PressLayout.Glyph(mark, _ink.Disc != DiscLook.None);
         }
 
         Write(_name, plan.Name, _ink.Name);

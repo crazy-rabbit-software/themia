@@ -28,6 +28,13 @@ public static class PressLayout
     /// <summary>The room under a line for its first row: the row and 4 over the foot.</summary>
     private const double RowRoom = FamilySpace.S1;
 
+    /// <summary>The glyph in <paramref name="mark"/>: the icon's size, smaller with a button under the low one or a bare glyph's box under its own.</summary>
+    public static double Glyph(GraphBox mark, bool disc)
+    {
+        var whole = disc ? LowDisc : FamilyShape.Icon;
+        return FamilyShape.Icon * Math.Min(whole, Math.Min(mark.Width, mark.Height)) / whole;
+    }
+
     /// <summary>The width a tile ends at, and the height the whole tile begins at.</summary>
     internal static double TileEnd => CardForms.Of(BlockReach.Tile.Under);
 
