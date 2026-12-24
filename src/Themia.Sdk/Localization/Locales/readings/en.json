@@ -3,7 +3,6 @@
   "$englishOnly": [
     "readings.and",
     "readings.appDwm",
-    "readings.appDwmShort",
     "readings.appExplorerShort",
     "readings.appSearch",
     "readings.appServices",
@@ -31,7 +30,6 @@
   ],
   "readings.and": "{first}, {second}",
   "readings.appDwm": "Desktop Window Manager",
-  "readings.appDwmShort": "Desktop",
   "readings.appExplorerShort": "Explorer",
   "readings.appSearch": "Search",
   "readings.appServices": "Windows services ({count})",

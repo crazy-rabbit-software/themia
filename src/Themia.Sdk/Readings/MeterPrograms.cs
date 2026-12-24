@@ -28,7 +28,7 @@ public static class MeterPrograms
 
     /// <summary>
     /// What a program is called: what it calls itself, its image name where it says nothing or only that it is a part of Windows; for the
-    /// few of Windows' own everybody has, a name that says what they do. With a short one where there is one.
+    /// few of Windows' own everybody has, a name that says what they do. With a short one only where that is a name of its own: else it is cut.
     /// </summary>
     public static (string Name, string? Short) Names(Locale locale, string image, string? own, int count)
     {
@@ -39,7 +39,7 @@ public static class MeterPrograms
         var self = string.IsNullOrWhiteSpace(own) || (own.StartsWith("Microsoft", StringComparison.Ordinal) && own.EndsWith("Operating System", StringComparison.Ordinal)) ? plain : own;
         return plain.ToUpperInvariant() switch
         {
-            "DWM" => (Say(Str.Readings_AppDwm), Say(Str.Readings_AppDwmShort)),
+            "DWM" => (Say(Str.Readings_AppDwm), null),
             "SVCHOST" => (Counted(Str.Readings_AppServices), Counted(Str.Readings_AppServicesShort)),
             "SEARCHHOST" => (Say(Str.Readings_AppSearch), null),
             "EXPLORER" => (self, Say(Str.Readings_AppExplorerShort)),
