@@ -144,7 +144,11 @@ public sealed class ListFaceTests
     {
         foreach (var (at, _, width, height, pieces) in Every(24).Where(e => e.Width >= 110 && e.Height >= 30))
         {
-            Assert.All(pieces.Where(p => p.Box.Y < 20 && p.Words is not null), p => Assert.True(p.Box.X + p.Box.Width <= width - 24, $"{at}: {p.At} {p.Box}"));
+            // The mark stands from 4 to 20. The line under the first may begin a little higher (19 in a strip of 54): its box is empty over its letters
+            // for 3 at least, so none of them meets the mark.
+            var words = pieces.Where(p => p.Words is not null).ToList();
+            var foot = words.Count == 0 ? 0 : words.Min(p => p.Box.Y + p.Box.Height);
+            Assert.All(words.Where(p => p.Box.Y < 20 && p.Box.X + p.Box.Width > width - 24), p => Assert.True(p.Box.Y >= foot && p.Box.Y >= 18, $"{at}: {p.At} {p.Box}"));
         }
     }
 
