@@ -12,22 +12,46 @@ public sealed class PadFrameTests
 
     private static List<InkStroke> Ink(params double[] points) => [new InkStroke { Width = 4, Points = [.. points] }];
 
+    private static double Fits(List<InkStroke> strokes, double w, double h, bool draws = true) => PadFrame.Needs(strokes, Made).In(w, h, draws);
+
     [Fact]
-    public void S21713_a_drawing_is_never_larger_than_it_was_made_and_stands_at_the_top_left()
+    public void S21713_a_drawing_is_never_larger_than_it_was_made_and_stands_in_the_middle()
     {
+        var strokes = Ink(0.2, 0.2, 0.8, 0.8);
         foreach (var (w, h) in new[] { (300.0, 160.0), (800, 160), (300, 700), (800, 800) })
         {
-            Assert.Equal(new PadView(new PadBox(0, 0, 300, 160), 1), PadFrame.Drawn(Ink(0, 0, 1, 1), Made, w, h));
+            Assert.Equal(1, Fits(strokes, w, h));
+            Assert.Equal(new PadView(new PadBox((w - 300) / 2, (h - 160) / 2, 300, 160), 1), PadFrame.Drawn(strokes, Made, w, h, 1));
         }
     }
 
     [Fact]
     public void S21713_only_ink_that_does_not_fit_shrinks_it_and_as_one()
     {
-        Assert.Equal(0.5, PadFrame.Drawn(Ink(0, 0, 1, 1), Made, 150, 160).Scale);
-        Assert.Equal(1, PadFrame.Drawn(Ink(0, 0, 0.5, 0.5), Made, 162, 92).Scale);
-        Assert.Equal(0.5, PadFrame.Drawn(Ink(0, 0, 0.5, 0.5), Made, 81, 160).Scale);
-        Assert.Equal(1, PadFrame.Drawn([], Made, 20, 20).Scale);
+        Assert.Equal(0.5, Fits(Ink(0, 0, 1, 1), 150, 160));
+        Assert.Equal(1, Fits(Ink(0.4, 0.4, 0.6, 0.6), 88, 160));
+        Assert.Equal(0.5, Fits(Ink(0.4, 0.4, 0.6, 0.6), 44, 160));
+        Assert.Equal(1, Fits([], 20, 20));
+    }
+
+    [Fact]
+    public void S21713_the_ink_is_whole_in_every_pad_moved_no_further_than_it_must()
+    {
+        foreach (var strokes in new[] { Ink(0, 0, 0.2, 0.2), Ink(0.8, 0.7, 1, 1), Ink(0, 0, 1, 1), Ink(0.4, 0.1, 0.5, 0.9) })
+        {
+            var ink = PadFrame.Ink(strokes, Made);
+            for (var w = 20; w <= 800; w += 10)
+            {
+                for (var h = 20; h <= 400; h += 20)
+                {
+                    var view = PadFrame.Drawn(strokes, Made, w, h, Fits(strokes, w, h));
+                    var (left, top) = (view.Frame.X + (Math.Max(0, ink.X) * view.Scale), view.Frame.Y + (Math.Max(0, ink.Y) * view.Scale));
+                    var (right, bottom) = (view.Frame.X + (Math.Min(300, ink.X + ink.Width) * view.Scale), view.Frame.Y + (Math.Min(160, ink.Y + ink.Height) * view.Scale));
+                    Assert.True(left >= -1e-6 && top >= -1e-6 && right <= w + 1e-6 && bottom <= h + 1e-6, $"{w}x{h}");
+                    Assert.True(w < 300 || Math.Abs(view.Frame.X - ((w - (300 * view.Scale)) / 2)) < 1e-6, $"{w}x{h}");
+                }
+            }
+        }
     }
 
     [Fact]
@@ -36,23 +60,48 @@ public sealed class PadFrameTests
         var strokes = Ink(0.5, 0.5, 0.7, 0.5);
         var ink = PadFrame.Ink(strokes, Made);
         Assert.Equal(new PadBox(148, 78, 64, 4), ink);
-        var small = PadFrame.Cropped(strokes, Made, 32, 32);
-        Assert.Equal(0.5, small.Scale);
+        Assert.Equal(0.5, Fits(strokes, 32, 32, draws: false));
+        Assert.Equal(1, Fits(strokes, 700, 700, draws: false));
+        var small = PadFrame.Cropped(strokes, Made, 32, 32, 0.5);
         Assert.Equal(16, small.Frame.At(new InkPoint(0.6, 0.5)).X, 6);
         Assert.Equal(16, small.Frame.At(new InkPoint(0.6, 0.5)).Y, 6);
-        Assert.Equal(1, PadFrame.Cropped(strokes, Made, 700, 700).Scale);
+    }
+
+    /// <summary>A stroke drawn anywhere on a pad of any size leaves the drawing where it was as the pen is lifted.</summary>
+    [Theory]
+    [InlineData(600, 100)]
+    [InlineData(300, 160)]
+    [InlineData(250, 400)]
+    [InlineData(120, 90)]
+    public void S21714_a_stroke_to_the_pads_edges_moves_nothing(double w, double h)
+    {
+        var strokes = Ink(0.3, 0.3, 0.8, 0.6);
+        var room = new PadBox(0, 0, w, h);
+        var before = PadFrame.Drawn(strokes, Made, w, h, Fits(strokes, w, h));
+        var paper = PadFrame.Repapered(before.Frame, room, strokes);
+        Assert.Equal(room, paper);
+
+        var seen = InkGeometry.Unpack(strokes[0].Points).Select(before.Frame.At).ToList();
+        strokes[0].Points = PadFrame.Moved(strokes[0].Points, before.Frame, paper);
+        strokes.Add(new InkStroke { Width = 8, Points = [0, 0, 1, 1] });
+        var made = new SizeDip(paper.Width / before.Scale, paper.Height / before.Scale);
+        var scale = PadFrame.Needs(strokes, made).In(w, h, draws: true);
+        Assert.Equal(before.Scale, scale, 9);
+        var after = PadFrame.Drawn(strokes, made, w, h, scale);
+        foreach (var (was, now) in seen.Zip(InkGeometry.Unpack(strokes[0].Points).Select(after.Frame.At)))
+        {
+            // A point is kept to four places of the paper.
+            Assert.InRange(now.X, was.X - (w * 1e-4), was.X + (w * 1e-4));
+            Assert.InRange(now.Y, was.Y - (h * 1e-4), was.Y + (h * 1e-4));
+        }
     }
 
     [Fact]
-    public void S21714_a_stroke_past_the_drawing_grows_it_and_moves_nothing()
+    public void S21714_a_stroke_an_undo_can_bring_back_past_the_pad_keeps_its_place()
     {
-        var (frame, room) = (new PadBox(0, 0, 300, 160), new PadBox(0, 0, 600, 100));
-        var grown = PadFrame.Grown(frame, room, blank: false);
-        Assert.Equal(new PadBox(0, 0, 600, 160), grown);
-        var moved = InkGeometry.Unpack(PadFrame.Moved([0.5, 0.5, 1, 1], frame, grown));
-        Assert.Equal((150.0, 80.0), (grown.At(moved[0]).X, grown.At(moved[0]).Y));
-        Assert.Equal((300.0, 160.0), (grown.At(moved[1]).X, grown.At(moved[1]).Y));
-        Assert.Equal(room, PadFrame.Grown(frame, room, blank: true));
+        var frame = new PadBox(-50, 0, 300, 160);
+        Assert.Equal(new PadBox(-50, 0, 250, 160), PadFrame.Repapered(frame, new PadBox(0, 0, 200, 160), Ink(0, 0.5, 0.5, 0.5)));
+        Assert.Equal(new PadBox(0, 0, 200, 160), PadFrame.Repapered(frame, new PadBox(0, 0, 200, 160), []));
     }
 
     [Fact]
@@ -67,7 +116,15 @@ public sealed class PadFrameTests
     [Fact]
     public void S21713_full_screen_is_the_cards_paper_and_a_new_pads_for_a_card_not_drawn_on()
     {
-        Assert.Equal(new SizeDip(600, 400), PadFrame.Paper(new SizeDip(300, 200), 0.5, new SizeDip(600, 100)));
-        Assert.Equal(new SizeDip(365, 200), PadFrame.Paper(null, 0.1, new SizeDip(365, 100)));
+        var strokes = Ink(0.4, 0.4, 0.6, 0.6);
+        var shown = new PadView(new PadBox(20, -10, 150, 80), 0.5);
+        var (paper, at) = PadFrame.Paper(new SizeDip(300, 200), shown, strokes, Made);
+        Assert.Equal((new SizeDip(600, 400), new PadBox(40, -20, 300, 160)), (paper, at));
+        Assert.Equal(shown, PadFrame.Zoomed(at, 0.5));
+
+        // A new pad's, larger where the ink needs it, the drawing in its middle.
+        (paper, at) = PadFrame.Paper(null, new PadView(default, 0.1), strokes, Made);
+        Assert.Equal((new SizeDip(300, 200), new PadBox(0, 20, 300, 160)), (paper, at));
+        Assert.Equal(new SizeDip(500, 200), PadFrame.Paper(null, default, Ink(0, 0, 1, 1), new SizeDip(500, 100)).Paper);
     }
 }

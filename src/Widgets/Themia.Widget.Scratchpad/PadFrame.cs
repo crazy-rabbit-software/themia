@@ -20,12 +20,30 @@ public readonly record struct PadBox(double X, double Y, double Width, double He
     public bool Holds(InkPoint at) => at.X >= X && at.Y >= Y && at.X <= X + Width && at.Y <= Y + Height;
 }
 
+/// <summary>
+/// [S-21713] How large a drawing's ink is as made, and with the air it had round it (the inset at most, never past its paper): what a card needs to
+/// show it. The default: nothing is drawn.
+/// </summary>
+public readonly record struct PadInk(double Width, double Height, SizeDip Aired)
+{
+    public bool IsUsable => Width > 0 && Height > 0;
+
+    /// <summary>
+    /// The largest scale it is whole at in a pad <paramref name="width"/> by <paramref name="height"/>, never over 1: with its air where the pad is drawn
+    /// on, else the ink alone.
+    /// </summary>
+    public double In(double width, double height, bool draws)
+        => !IsUsable || !(width > 0) || !(height > 0) ? 1
+            : draws ? Math.Min(1, Math.Min(width / Aired.Width, height / Aired.Height))
+            : Math.Min(1, Math.Min(width / Width, height / Height));
+}
+
 /// <summary>[S-21713] Where a drawing's unit square stands on the pad, and the scale it is shown at (1: as made).</summary>
 public readonly record struct PadView(PadBox Frame, double Scale);
 
 /// <summary>
-/// [S-21713] Where a drawing stands on the card: from the pad's top left at the size it was drawn, never larger, shrunk as one where its ink
-/// does not fit; as an icon its ink alone, whole. Pure.
+/// [S-21713] Where a drawing stands on the card: its paper in the middle of the pad at the size it was drawn, never larger, shrunk as one where its
+/// ink does not fit; as an icon its ink alone, whole. Pure.
 /// </summary>
 public static class PadFrame
 {
@@ -42,20 +60,6 @@ public static class PadFrame
         var shape = double.IsFinite(config.Shape) && config.Shape > 0 ? config.Shape : ScratchpadLayout.Natural.Width / ScratchpadLayout.Natural.Height;
         var across = double.IsFinite(config.Across) && config.Across > 0 ? Math.Min(config.Across, Widest) : ScratchpadLayout.Natural.Width;
         return new SizeDip(across, across / shape);
-    }
-
-    /// <summary>How far the ink reaches on a pad of <paramref name="made"/> from its top left, the pens' width aside; empty: nothing is drawn.</summary>
-    public static SizeDip Reach(IEnumerable<InkStroke> strokes, SizeDip made)
-    {
-        ArgumentNullException.ThrowIfNull(strokes);
-        var (x, y) = (0.0, 0.0);
-        foreach (var point in strokes.SelectMany(s => InkGeometry.Unpack(s.Points)))
-        {
-            x = Math.Max(x, point.X * made.Width);
-            y = Math.Max(y, point.Y * made.Height);
-        }
-
-        return new SizeDip(x, y);
     }
 
     /// <summary>The ink's own box on a pad of <paramref name="made"/>, the pens' width in it; unusable: nothing is drawn.</summary>
@@ -78,42 +82,87 @@ public static class PadFrame
         return right > left ? new PadBox(left, top, right - left, bottom - top) : default;
     }
 
-    /// <summary>The drawing on paper <paramref name="width"/> by <paramref name="height"/> that is drawn on: as made, from the top left; shrunk where its ink reaches past the paper, with what air it had on its far sides, the inset at most.</summary>
-    public static PadView Drawn(IReadOnlyList<InkStroke> strokes, SizeDip made, double width, double height)
-    {
-        var reach = Reach(strokes, made);
-        var scale = Math.Min(1, Math.Min(Share(width, Aired(reach.Width, made.Width)), Share(height, Aired(reach.Height, made.Height))));
-        return Zoomed(made, scale);
-    }
-
-    private static double Aired(double reach, double made) => Math.Max(reach, Math.Min(made, reach + FamilySpace.Inset));
-
-    /// <summary>The drawing at <paramref name="scale"/> from the pad's top left.</summary>
-    public static PadView Zoomed(SizeDip made, double scale) => new(new PadBox(0, 0, made.Width * scale, made.Height * scale), scale);
-
-    /// <summary>The ink alone in the middle of a pad <paramref name="width"/> by <paramref name="height"/>, as large as it fits and never larger than made.</summary>
-    public static PadView Cropped(IReadOnlyList<InkStroke> strokes, SizeDip made, double width, double height)
+    /// <summary>What <paramref name="strokes"/> on a pad of <paramref name="made"/> need of a card.</summary>
+    public static PadInk Needs(IEnumerable<InkStroke> strokes, SizeDip made)
     {
         var ink = Ink(strokes, made);
-        var scale = ink.IsUsable ? Math.Min(1, Math.Min(Share(width, ink.Width), Share(height, ink.Height))) : 1;
+        var aired = Aired(ink, made);
+        return ink.IsUsable ? new PadInk(ink.Width, ink.Height, new SizeDip(aired.Width, aired.Height)) : default;
+    }
+
+    /// <summary>The ink with the air it had, as far as its paper reaches.</summary>
+    private static PadBox Aired(PadBox ink, SizeDip made)
+    {
+        var (x, y) = (Math.Max(0, ink.X - FamilySpace.Inset), Math.Max(0, ink.Y - FamilySpace.Inset));
+        return new PadBox(
+            x, y, Math.Max(0, Math.Min(made.Width, ink.X + ink.Width + FamilySpace.Inset) - x), Math.Max(0, Math.Min(made.Height, ink.Y + ink.Height + FamilySpace.Inset) - y));
+    }
+
+    /// <summary>
+    /// The drawing at <paramref name="scale"/> on a pad <paramref name="width"/> by <paramref name="height"/> that is drawn on: its paper in the middle, so
+    /// it stands where it was made, moved only as far as its ink and its air need to be whole.
+    /// </summary>
+    public static PadView Drawn(IReadOnlyList<InkStroke> strokes, SizeDip made, double width, double height, double scale)
+    {
+        var ink = Ink(strokes, made);
+        var seen = Aired(ink, made);
+        double At(double room, double paper, double from, double size)
+        {
+            var middle = (room - (paper * scale)) / 2;
+            var (least, most) = (-from * scale, room - ((from + size) * scale));
+            return !ink.IsUsable ? middle : least < most ? Math.Clamp(middle, least, most) : (least + most) / 2;
+        }
+
+        return new PadView(
+            new PadBox(At(width, made.Width, seen.X, seen.Width), At(height, made.Height, seen.Y, seen.Height), made.Width * scale, made.Height * scale), scale);
+    }
+
+    /// <summary><paramref name="view"/> as it is on its paper unscaled, and a drawing standing <paramref name="at"/> on paper shown at <paramref name="scale"/>.</summary>
+    public static PadBox Unscaled(PadView view) => Zoomed(view.Frame, 1 / view.Scale).Frame;
+
+    public static PadView Zoomed(PadBox at, double scale) => new(new PadBox(at.X * scale, at.Y * scale, at.Width * scale, at.Height * scale), scale);
+
+    /// <summary>The ink alone in the middle of a pad <paramref name="width"/> by <paramref name="height"/>, at <paramref name="scale"/>.</summary>
+    public static PadView Cropped(IReadOnlyList<InkStroke> strokes, SizeDip made, double width, double height, double scale)
+    {
+        var ink = Ink(strokes, made);
         return new PadView(
             new PadBox(((width - (ink.Width * scale)) / 2) - (ink.X * scale), ((height - (ink.Height * scale)) / 2) - (ink.Y * scale), made.Width * scale, made.Height * scale),
             scale);
     }
 
-    /// <summary>The paper full screen shows: what the card shows now (<paramref name="paper"/> at <paramref name="scale"/>), or for a card that is not drawn on a new pad's, as far as the ink reaches.</summary>
-    public static SizeDip Paper(SizeDip? paper, double scale, SizeDip reach)
-        => paper is { Width: > 0, Height: > 0 } shown && scale > 0
-            ? new SizeDip(shown.Width / scale, shown.Height / scale)
-            : new SizeDip(Math.Max(ScratchpadLayout.Natural.Width, reach.Width), Math.Max(ScratchpadLayout.Natural.Height, reach.Height));
+    /// <summary>
+    /// [S-1499] The paper full screen shows and where the drawing stands on it: what the card shows now (<paramref name="pad"/>, the drawing in it
+    /// as <paramref name="shown"/>), or for a card that is not drawn on (null) a new pad's, larger where the ink needs it.
+    /// </summary>
+    public static (SizeDip Paper, PadBox At) Paper(SizeDip? pad, PadView shown, IReadOnlyList<InkStroke> strokes, SizeDip made)
+    {
+        if (pad is { Width: > 0, Height: > 0 } card && shown.Scale > 0)
+        {
+            return (new SizeDip(card.Width / shown.Scale, card.Height / shown.Scale), Unscaled(shown));
+        }
 
-    /// <summary>[S-21714] The drawing's box once it holds the paper too: <paramref name="blank"/>, with nothing drawn yet, it is the paper.</summary>
-    public static PadBox Grown(PadBox frame, PadBox paper, bool blank)
-        => blank ? paper : new PadBox(0, 0, Math.Max(frame.Width, paper.Width), Math.Max(frame.Height, paper.Height));
+        var needs = Needs(strokes, made).Aired;
+        var paper = new SizeDip(Math.Max(ScratchpadLayout.Natural.Width, needs.Width), Math.Max(ScratchpadLayout.Natural.Height, needs.Height));
+        return (paper, Drawn(strokes, made, paper.Width, paper.Height, 1).Frame);
+    }
+
+    /// <summary>
+    /// [S-21714] The drawing's paper once a stroke is drawn on a pad <paramref name="room"/> while it stands at <paramref name="frame"/>: the pad, and what
+    /// of <paramref name="kept"/> stands past it. So nothing of it moves as the pen is lifted, wherever the stroke went.
+    /// </summary>
+    public static PadBox Repapered(PadBox frame, PadBox room, IEnumerable<InkStroke> kept)
+    {
+        var (left, top, right, bottom) = (room.X, room.Y, room.X + room.Width, room.Y + room.Height);
+        foreach (var at in kept.SelectMany(stroke => InkGeometry.Unpack(stroke.Points)).Select(frame.At))
+        {
+            (left, top, right, bottom) = (Math.Min(left, at.X), Math.Min(top, at.Y), Math.Max(right, at.X), Math.Max(bottom, at.Y));
+        }
+
+        return new PadBox(left, top, right - left, bottom - top);
+    }
 
     /// <summary><paramref name="points"/> of <paramref name="from"/>'s unit square in <paramref name="to"/>'s, each where it stood on the pad.</summary>
     public static List<double> Moved(IReadOnlyList<double> points, PadBox from, PadBox to)
         => InkGeometry.Pack([.. InkGeometry.Unpack(points).Select(p => to.Unit(from.At(p)))]);
-
-    private static double Share(double room, double need) => need > 0 && room > 0 ? room / need : 1;
 }
