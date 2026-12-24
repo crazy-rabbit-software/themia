@@ -6792,7 +6792,8 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   row of it stands; Windows' own programs have names that say what they do (`MeterPrograms`).
 - **[S-20968]** **An old reading** (`MeterStale`, `MeterFacts.Stale`): where a source answered and then fails without saying why, the last
   reading goes on standing in the tertiary level, the graph ends where the readings end, and the title bar says since when with the warning
-  mark ([S-21186]); the name outlasts the words: without room for both the mark stands alone and says it on hover (`MeterStale.Bar`). Without a bar a line, a row and a narrow card say it in words. A reason (a drive gone, no connection, no answer) is said
+  mark ([S-21186]); the name outlasts the words: without room for both the mark stands alone and says it on hover (`MeterStale.Bar`). Without a bar a line, a row and a narrow card say it in words,
+  or by the time alone ("10:42 AM") where those have no room; where neither has, the dimmed figure and the hover do. A reason (a drive gone, no connection, no answer) is said
   instead of it, with a capital. Tests `MeterLayoutTests.S20968_`.
 - **[S-20969]** **A figure that warns has a ground** (`MeterFacts.Plate`): on a Transparent card a Critical or Caution figure brings a plate of its
   colour's own ground under the whole card (`ColourRole.CriticalGround`, [S-21058], `CautionGround`), with a card's corners and sides; never

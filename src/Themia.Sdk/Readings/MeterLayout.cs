@@ -343,12 +343,15 @@ public static partial class MeterLayout
 
         private bool MayStandBeside => Plot is not null || (f.TrackInCard && !f.Bare);
 
+        /// <summary>[S-20968] Since when an old reading stands, whole and then the time alone; none for a live one.</summary>
+        private List<MeterWording> Since => f.Stale is not { } old ? [] : f.StaleShort.Length > 0 ? [old, f.StaleShort] : [old];
+
         /// <summary>The words of a line, a row and a narrow card: the kind's own for them, else the context, no longer than the next card up has room for.</summary>
         private List<MeterWording> SmallWords()
         {
-            if (f.Stale is { } old)
+            if (f.Stale is not null)
             {
-                return [old];
+                return Since;
             }
 
             if (f.SmallContexts.Count > 0)
