@@ -707,8 +707,12 @@ public static class WeekBoard
             {
                 var room = box.Width - Of(8);
                 var said = whole.Event is { } item ? EventRows.NameOf(facts.Locale, item) : whole.Name;
-                sheet.Add(new BoardFill(new GraphBox(box.X, head + Of(3), 2, Of(14)), whole.Birthday is null ? BoardPaint.Calendar : BoardPaint.Role, ColourRole.TextTertiary, whole.Colour, whole.Over ? DayTrack.OverShade : 1, 1));
-                sheet.Text(box.X + Of(6), head + Of(2), room, FamilyType.Caption, [new EventPiece(said, whole.Over ? ColourRole.TextTertiary : ColourRole.TextPrimary)], opens: whole.Event);
+
+                // A day with nothing booked has the line over it free: a long name starts there.
+                var folds = booked <= TimeSpan.Zero && facts.Wide(said, FamilyType.Caption) > room;
+                var over = folds ? BoardSheet.Caption : 0;
+                sheet.Add(new BoardFill(new GraphBox(box.X, head + Of(3) - over, 2, Of(14) + over), whole.Birthday is null ? BoardPaint.Calendar : BoardPaint.Role, ColourRole.TextTertiary, whole.Colour, whole.Over ? DayTrack.OverShade : 1, 1));
+                sheet.Text(box.X + Of(6), head + Of(2) - over, room, FamilyType.Caption, [new EventPiece(said, whole.Over ? ColourRole.TextTertiary : ColourRole.TextPrimary)], lines: folds ? 2 : 1, opens: whole.Event);
             }
 
             double At(DateTimeOffset moment) => box.Y + (Math.Max(0, DaySpan.Hour(moment, day, zone) - first) * hour);
