@@ -32,11 +32,11 @@ public static class MixerCard
     /// <summary>[S-21021] Whether a list <paramref name="width"/> wide draws Compact lines whatever was chosen: a name over a slider does not stand in it. Not measured yet: no.</summary>
     public static bool OnlyLines(double width) => width > 0 && width < CardForms.Of(150);
 
-    /// <summary>[S-21021] What the title bar of a card <paramref name="width"/> wide says at its end: how many apps play, in words where they stand beside the <paramref name="title"/>, else the number alone; none: nothing.</summary>
+    /// <summary>[S-21021] What the title bar of a card <paramref name="width"/> wide says at its end: how many apps play, in words where they stand beside the <paramref name="title"/>, from the width the line of a low card has them (<see cref="Small"/>), else the number alone; none: nothing.</summary>
     public static string Trail(double width, string title, int heard, TextWidth wide)
     {
         ArgumentNullException.ThrowIfNull(wide);
-        var room = width - (2 * FamilySpace.Inset) - wide(title, FamilyType.BodyStrong) - FamilySpace.ColumnGap;
+        var room = width - (2 * FamilySpace.Inset) - wide(title, FamilyType.BodyStrong) - FamilySpace.GlyphGap;
         return heard == 0 ? string.Empty : wide(Says(heard), FamilyType.Caption) <= room ? Says(heard) : LocaleFormat.Integer(heard);
     }
 
