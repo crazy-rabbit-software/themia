@@ -58,7 +58,7 @@ public sealed class SunWordsTests
         Assert.Equal(("9h", " dark"), words.Tag);
         Assert.Equal("Set 4:38 PM", words.Figure.Under);
         Assert.Equal("8h 27m of daylight tomorrow", words.Line[0]);
-        Assert.Equal(["First light", "Sunset, Jan 23", "Sun at noon"], words.Facts(1)[0].Select(f => f.Name));
+        Assert.Equal(["First light", "Sunset, Jan 23", "Sun at noon", "Sunset, Feb 23", "Sunset, Mar 23"], words.Facts(1)[0].Select(f => f.Name));
 
         // After midnight the sunrise is today's.
         Assert.Equal("8h 27m of daylight today", Say(At(12, 24, 2)).Words.Line[0]);
@@ -116,7 +116,7 @@ public sealed class SunWordsTests
     {
         var words = Say(At(12, 23, 10, 42)).Words;
 
-        Assert.Equal(["Last light", "Sunset, Jan 23", "First light tomorrow", "Sun at noon"], words.Facts(1)[0].Select(f => f.Name));
+        Assert.Equal(["Last light", "Sunset, Jan 23", "First light tomorrow", "Sun at noon", "Sunset, Feb 23", "Sunset, Mar 23"], words.Facts(1)[0].Select(f => f.Name));
         Assert.Equal("5:12 PM, 34m later", words.Facts(1)[0][1].Values[0]);
         Assert.Equal("5:12 PM", words.Facts(1)[0][1].Values[1]);
         Assert.Equal("First light", words.Facts(1)[0][2].Shorter);
