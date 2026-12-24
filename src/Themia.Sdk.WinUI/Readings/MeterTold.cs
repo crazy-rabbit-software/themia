@@ -14,6 +14,9 @@ public sealed record MeterTold(MeterReading Reading, IReadOnlyList<MeterSpan> Sp
     /// <summary>The first series' span.</summary>
     public MeterSpan Span => Spans.Count > 0 ? Spans[0] : MeterSpan.Empty;
 
+    /// <summary>[S-21389] The first series' points themselves, up to the longest span.</summary>
+    public MeterPoints Held { get; init; } = MeterPoints.None;
+
     /// <summary>The language the words are in.</summary>
     public Locale Locale { get; } = Strings.Current;
 }

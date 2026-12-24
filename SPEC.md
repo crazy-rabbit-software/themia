@@ -6776,6 +6776,9 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   lost probe among answers draws nothing. With no reading in the span at all the line stands alone. Tests `MeterSpanTests.S21387_`.
 - **[S-21388]** **A state in the narrow form** (`MeterFacts.State`): where the figure says nothing, one word stands under it from 60 x 60
   on ("--" over "Offline"). Tests `MeterLayoutTests.S21388_`.
+- **[S-21389]** **The points themselves** (`MeterTold.Held`, `MeterPoints`): the series' points as they were read, up to the longest span,
+  for what a mean over parts of the span no longer says (a ping's losses, its jitter, a silence); in a debug render a made-up state's own
+  points. Tests `MeterPointsTests.S21389_`.
 - **[S-20966]** **The way ahead** (`MeterPlot.Ahead`): where a graph knows what comes (a battery's way to empty or full), the past ends at
   now's place, a dot of radius 3 stands there, and a dashed line (4 on, 4 off, the accent at .45) runs to the plot's end. Without a past
   the dot and the line stand alone.

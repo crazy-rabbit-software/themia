@@ -302,7 +302,11 @@ public sealed class MeterFeed : IMeterFeed
     /// <summary>[S-20964] A reading as its kind's facts, with the figure's colour ([S-20955]) and what every kind says alike.</summary>
     public MeterFacts Facts(MeterReading reading)
     {
-        var told = new MeterTold(reading, Spans(), Source.UsedBy is { } by && reading.Available ? Programs(by) : [], DateTimeOffset.Now);
+        var spans = Spans();
+        var told = new MeterTold(reading, spans, Source.UsedBy is { } by && reading.Available ? Programs(by) : [], DateTimeOffset.Now)
+        {
+            Held = MeterPoints.Of(_watch, _standIn, MeterTiming.Points(MeterTiming.MaxSpanSeconds, (int)Period.TotalSeconds), _tracks is { Length: > 0 } tracks ? tracks[0].Added : 0),
+        };
         var facts = reading.Available ? Source.Say(told) : Source.SayMissing(told);
         var titles = Source.Titles;
         return facts with
