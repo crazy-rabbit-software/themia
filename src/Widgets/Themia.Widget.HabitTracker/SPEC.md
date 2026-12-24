@@ -96,7 +96,7 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   in every row: the last periods as dots, the run, the best run, the last thirty periods ("28/30"), the year's share. By the width: the run from 240, seven dots from 300, ten and the
   best run from 380, fourteen from 440, 21 and the thirty periods from 570, 30 and the year from 760. A dot is 6, one every 12, the current one ringed; done the accent, open
   the track, a missed one never a colour of its own, a period before the first tick no dot. The run is never cut and keeps the width of 888; fewer dots stand, at least four, where a name would have less than 96, whatever
-  the runs are today. A list no older than thirty periods says no year. Tests `HabitFormsTests.S21951_`.
+  the runs are today; there the best run, the thirty periods and the year come later, one after the other, each once the dots of the narrower rows stand beside it, so none costs a dot. A list no older than thirty periods says no year. Tests `HabitFormsTests.S21951_`.
 - **[S-21952]** **The list** (`HabitListPlan`, `HabitOrder`): from 170 high the columns have titles, the days' letters with today's strong (another period: "Last 10
   weeks"), Run, Best, "30 days", Year; "Add a habit" stands at the card's foot, from 100 wide on, wherever its 30 are free under the rows. Neither takes a habit's place: they stand where every habit does with them, in a longer list where
   five do, and the titles only where the add row does too, so a wider card never loses it. Where every habit stands whole they are in the user's order, else the open ones first; a drag there moves the one habit alone, to right after the one it was dropped under. The room under
@@ -104,7 +104,7 @@ module host's `HabitHostTests` and `SettingRulesTests`.
 - **[S-21953]** **The rows' height** is every list's one Density, of which a habit has two (root [S-21607]): Compact, 30, the name (a new card's); Dense, 40, under it the one fact
   that has no column in this card, "Best 16 days", then "28 of 30 days", else nothing: a row says a fact once. Tests `HabitFormsTests.S21953_`, `S21954_a_rows_second_line_`.
 - **[S-21954]** **The run in its period's words**: "7 days", "1 day", "3 weeks", the figure Body and the word Caption. A run as long as the best there was says so: the best stands
-  out beside it, the tooltip and a higher row say "the best run so far". Tests `HabitFormsTests.S21954_`.
+  out beside it, the tooltip says "the best run so far" and a higher row "The best so far", short enough for a name's room. Tests `HabitFormsTests.S21954_`.
 
 Needs a manual pass: the widget on a live desktop ([S-1425], [S-1428], [S-1429], [S-1430], [S-1621]:
 a tick seen in a second widget of the same list, adding, renaming and deleting a habit in place, a
