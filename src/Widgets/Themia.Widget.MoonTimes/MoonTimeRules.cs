@@ -1,10 +1,16 @@
 using System.Text.Json.Serialization;
 using Themia.Core.Astronomy;
 using Themia.Core.Localization;
+using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Facts;
+using Themia.Sdk.Kit;
+
+using RiseSet = Themia.Core.Astronomy.MoonTimes;
 
 namespace Themia.Widget.MoonTimes;
 
-/// <summary>[S-11125] One row the moon times can show; the order is the kind's own (what a taller card adds next).</summary>
+/// <summary>[S-11125] The moon's times a kind can be.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<MoonTimeKind>))]
 public enum MoonTimeKind
 {
@@ -15,62 +21,337 @@ public enum MoonTimeKind
 }
 
 /// <summary>
-/// One row as drawn: its kind, name, short name, value, the value without its weekday for a narrow row
-/// (a date's), whether it is the next rise or set (emphasised), and the phase its lead moon is drawn at.
-/// </summary>
-public readonly record struct MoonTime(MoonTimeKind Kind, string Name, string? ShortName, string Value, string? ShortValue, bool Next, double LeadPhase);
-
-/// <summary>
-/// [S-11125] The moon times' rows at an instant and a place, from the SDK's astronomy (the moon reading's
-/// own, so the two agree): the next moonrise and moonset ([S-3104], their day where it is not today, an em
-/// dash where there is none, [S-3106]), the next full moon and the next new moon ([S-1491]) as dates. The
-/// next of rise and set is emphasised.
+/// [S-11125] [S-22450] [S-22451] The record of each of the moon's times at an instant and a place, from the SDK's astronomy (the moon
+/// reading's own, so the two agree): the next moonrise or moonset with the time it is up, the next full or new moon by date. Pure.
 /// </summary>
 public static class MoonTimeRules
 {
-    public static IReadOnlyList<MoonTimeKind> All { get; } = Enum.GetValues<MoonTimeKind>();
+    /// <summary>From here on the hours to a moment tomorrow have no room in the least box, which then says the day.</summary>
+    private static readonly TimeSpan Long = TimeSpan.FromHours(10);
 
-    /// <summary>[S-11125] A new card's rows: moonrise, moonset and the next full moon.</summary>
-    public static IReadOnlyList<MoonTimeKind> Defaults { get; } = [MoonTimeKind.Rise, MoonTimeKind.Set, MoonTimeKind.NextFull];
+    /// <summary>Longer than any two rises stand apart where the moon rises daily.</summary>
+    private static readonly TimeSpan LunarDay = TimeSpan.FromHours(26);
 
-    public static string Name(MoonTimeKind kind) => kind switch
+    /// <summary>The phases the cycle shows: a whole month of them, the first again at its end.</summary>
+    private const int Phases = 5;
+
+    /// <summary>What <paramref name="kind"/> says at <paramref name="now"/> at the place, on <paramref name="zone"/>'s clock.</summary>
+    public static FactCard Card(MoonTimeKind kind, DateTimeOffset now, double latitude, double longitude, TimeZoneInfo zone)
     {
-        MoonTimeKind.Rise => MoonTimesStr.WidgetsC_Moon_Rise.Text(),
-        MoonTimeKind.Set => MoonTimesStr.WidgetsC_Moon_Set.Text(),
-        MoonTimeKind.NextFull => MoonPhase.Label(MoonPhaseName.FullMoon),
-        _ => MoonPhase.Label(MoonPhaseName.NewMoon),
-    };
-
-    private static string? ShortName(MoonTimeKind kind) => kind switch
-    {
-        MoonTimeKind.Rise => MoonTimesStr.WidgetsC_Moon_Short_Rise.Text(),
-        MoonTimeKind.Set => MoonTimesStr.WidgetsC_Moon_Short_Set.Text(),
-        _ => null,
-    };
-
-    /// <summary>[S-11125] The <paramref name="picked"/> rows at <paramref name="now"/> for an observer at the given place.</summary>
-    public static IReadOnlyList<MoonTime> For(IReadOnlyList<MoonTimeKind> picked, DateTimeOffset now, double latitude, double longitude)
-    {
-        ArgumentNullException.ThrowIfNull(picked);
-        var locale = Strings.Current;
-        var phase = MoonPhase.At(now).Phase;
-        var times = MoonPhase.NextRiseSet(now, latitude, longitude);
-        var riseNext = times.Next is { IsRise: true };
-        var setNext = times.Next is { IsRise: false };
-
-        string Date(MoonEvent major) => SkyText.ShortDate(locale, major.At.ToLocalTime());
-        string Day(MoonEvent major) => LocaleFormat.Date(locale, DateOnly.FromDateTime(major.At.ToLocalTime().DateTime), DateStyle.MonthDayShort);
-        var full = MoonPhase.NextFull(now);
-        var fresh = MoonPhase.NextNew(now);
-
-        MoonTime Row(MoonTimeKind kind) => kind switch
+        ArgumentNullException.ThrowIfNull(zone);
+        var sky = new Sky(now, latitude, longitude, zone);
+        return kind switch
         {
-            MoonTimeKind.Rise => new(kind, Name(kind), ShortName(kind), SkyText.EventTime(locale, times.Rise, now), null, riseNext, phase),
-            MoonTimeKind.Set => new(kind, Name(kind), ShortName(kind), SkyText.EventTime(locale, times.Set, now), null, setNext, phase),
-            MoonTimeKind.NextFull => new(kind, Name(kind), null, Date(full), Day(full), false, 0.5),
-            _ => new(kind, Name(kind), null, Date(fresh), Day(fresh), false, 0),
+            MoonTimeKind.Rise => Event(sky, rises: true),
+            MoonTimeKind.Set => Event(sky, rises: false),
+            _ => Phase(sky, kind == MoonTimeKind.NextFull),
+        };
+    }
+
+    /// <summary>What the moon does around now at the place.</summary>
+    private sealed class Sky(DateTimeOffset now, double latitude, double longitude, TimeZoneInfo zone)
+    {
+        public DateTimeOffset Now => now;
+
+        public bool Southern => latitude < 0;
+
+        public MoonInfo Moon { get; } = MoonPhase.At(now);
+
+        public RiseSet Coming { get; } = MoonPhase.NextRiseSet(now, latitude, longitude);
+
+        /// <summary>Whether it is up now: its set comes first, or with neither about it stands over the horizon.</summary>
+        public bool Up => Coming.Next is { } next
+            ? !next.IsRise
+            : SkyPath.PositionOf(MoonPhase.SublunarPoint(now), latitude, longitude).AltitudeDegrees >= MoonPhase.RiseAltitudeDegrees;
+
+        public RiseSet After(DateTimeOffset at) => MoonPhase.NextRiseSet(at.AddMinutes(1), latitude, longitude);
+
+        /// <summary>The rise that began the pass it is on; null: it has been up longer than a day of its own.</summary>
+        public DateTimeOffset? Rose
+        {
+            get
+            {
+                DateTimeOffset? last = null;
+                for (var from = now - LunarDay; MoonPhase.NextRiseSet(from, latitude, longitude).Rise is { } rise && rise <= now; from = rise.AddMinutes(1))
+                {
+                    last = rise;
+                }
+
+                return last;
+            }
+        }
+
+        public DateOnly Date(DateTimeOffset at) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(at, zone).DateTime);
+
+        public TimeOnly Clock(DateTimeOffset at) => TimeOnly.FromDateTime(TimeZoneInfo.ConvertTime(at, zone).DateTime);
+
+        /// <summary>Days of the calendar from today.</summary>
+        public int Days(DateTimeOffset at) => Date(at).DayNumber - Date(now).DayNumber;
+
+        /// <summary>The start of <paramref name="date"/>.</summary>
+        public DateTimeOffset Midnight(DateOnly date)
+        {
+            var start = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+            return new DateTimeOffset(start, zone.GetUtcOffset(start));
+        }
+
+        /// <summary>The next full or new moon, today's own until the day is over.</summary>
+        public DateTimeOffset Major(bool full)
+        {
+            var today = Midnight(Date(now)).AddSeconds(-1);
+            return (full ? MoonPhase.NextFull(today) : MoonPhase.NextNew(today)).At;
+        }
+
+        /// <summary>How much of it is lit: all or nothing of it only on the day it is full or new.</summary>
+        public string Lit
+        {
+            get
+            {
+                var turns = Days(Major(full: true)) == 0 || Days(Major(full: false)) == 0;
+                return Formatting.Percent(Strings.Current, turns ? Math.Round(Moon.Illumination) : Moon.Illumination);
+            }
+        }
+    }
+
+    // ---- moonrise and moonset -------------------------------------------------------------------------------
+
+    private static FactCard Event(Sky sky, bool rises)
+    {
+        IReadOnlyList<string> names = [(rises ? MoonTimesStr.WidgetsC_Moon_Rise : MoonTimesStr.WidgetsC_Moon_Set).Text()];
+        IReadOnlyList<string> tags = [names[0], (rises ? MoonTimesStr.MoonTimes_Tag_Rise : MoonTimesStr.MoonTimes_Tag_Set).Text()];
+        if ((rises ? sky.Coming.Rise : sky.Coming.Set) is not { } at)
+        {
+            var stays = sky.Coming.Next is null && sky.Up;
+            return FactCard.Unread(FactClass.Moment, names, tags, (stays ? MoonTimesStr.MoonTimes_UpAlways : MoonTimesStr.MoonTimes_NotToday).Text());
+        }
+
+        // The other end of the pass the event belongs to.
+        var other = rises ? sky.After(at).Set : sky.Up ? sky.Rose : sky.Coming.Rise;
+        var until = Whole(at - sky.Now);
+        var days = sky.Days(at);
+        var reason = FactSay.In(until);
+        FactWords[] when = days switch
+        {
+            0 => [],
+            1 => [Str.FactsSky_Tomorrow.Text()],
+            _ => [LocaleFormat.WeekdayName(Strings.Current, sky.Date(at).DayOfWeek, NameWidth.Short)],
+        };
+        FactWords[] pass = other is { } end ? [Pass(rises ? MoonTimesStr.MoonTimes_UpUntil : sky.Up ? MoonTimesStr.MoonTimes_UpSince : MoonTimesStr.MoonTimes_UpFrom, end)] : [];
+        FactWords[] means = [.. pass, MoonTimesStr.MoonTimes_Lit.Format(("share", sky.Lit))];
+        var rows = new List<FactLine>();
+        if (other is { } far)
+        {
+            rows.Add(FactLine.Of(MoonTimesStr.MoonTimes_UpFor.Text(), Whole((at - far).Duration())));
+        }
+
+        rows.AddRange(new[] { true, false }.OrderBy(sky.Major).Select(full => Dated(sky, full)));
+        return new FactCard(FactClass.Moment, names, [FactFigure.Of(sky.Clock(at))])
+        {
+            Tags = tags,
+            Dot = FactFigure.Of(days > 0 && until >= Long ? Days(1) : ShortSpan.One(Strings.Current, until)),
+            Note = reason,
+            Context = means,
+            Line = [.. when, reason],
+            Tile = [reason, .. means],
+            Stack = [new FactWords(reason.Ways[0], Formatting.Duration(until)), .. when, .. means],
+            Picture = Track(sky, at, rises),
+            Rows = rows,
         };
 
-        return [.. picked.Select(Row)];
+        FactWords Pass(MoonTimesStr words, DateTimeOffset end)
+        {
+            var time = LocaleFormat.Time(Strings.Current, sky.Clock(end));
+            return rises
+                ? new FactWords(words.Format(("time", time)), Str.Facts_Until.Format(("time", time)))
+                : new FactWords(words.Format(("time", time)), words.Format(("time", FactFigure.Read(time).Parts[0].Number)));
+        }
     }
+
+    /// <summary>[S-22450] The next 24 hours, now at their start: when it is up, the own event, the other one and midnight.</summary>
+    private static FactTrack Track(Sky sky, DateTimeOffset own, bool rises)
+    {
+        double At(DateTimeOffset at) => (at - sky.Now) / TimeSpan.FromDays(1);
+        var stretches = new List<FactStretch>();
+        var labels = new List<FactStop> { new(0, AnswerSay.Now(Strings.Current)) };
+        var (up, since, coming) = (sky.Up, 0.0, sky.Coming);
+        while (coming.Next is { } next && At(next.At) <= 1)
+        {
+            if (!next.IsRise)
+            {
+                stretches.Add(new FactStretch(since, At(next.At), ColourRole.TextTertiary));
+            }
+
+            (up, since) = (next.IsRise, At(next.At));
+            if (next.At != own)
+            {
+                labels.Add(new FactStop(since, Word(next.IsRise)));
+            }
+
+            coming = sky.After(next.At);
+        }
+
+        if (up)
+        {
+            stretches.Add(new FactStretch(since, 1, ColourRole.TextTertiary));
+        }
+
+        labels.Add(new FactStop(At(sky.Midnight(sky.Date(sky.Now).AddDays(1))), Str.FactsSky_Midnight.Text()));
+
+        // A set may be 25 hours off: past the line's end it has no mark.
+        return new FactTrack(stretches, 0, At(own) <= 1 ? new FactStop(At(own), Word(rises)) : null, labels);
+
+        static string Word(bool rise) => (rise ? MoonTimesStr.WidgetsC_Moon_Short_Rise : MoonTimesStr.WidgetsC_Moon_Short_Set).Text();
+    }
+
+    /// <summary>The next full or new moon as a row: "Tomorrow, Dec 24", "Thu, Jan 7, in 15 days".</summary>
+    private static FactLine Dated(Sky sky, bool full)
+    {
+        var at = sky.Major(full);
+        var days = sky.Days(at);
+        var date = LocaleFormat.Date(Strings.Current, sky.Date(at), DateStyle.MonthDayShort);
+        var whole = LocaleFormat.Date(Strings.Current, sky.Date(at), DateStyle.WeekdayMonthDayShort);
+        FactValue[] values = days switch
+        {
+            0 => [FactValue.Plain(Str.Common_Today.Text())],
+            1 => [Said(Str.Common_Tomorrow.Text(), date), FactValue.Plain(Str.Common_Tomorrow.Text())],
+            _ => [Said(whole, In(days)), FactValue.Plain(whole), FactValue.Plain(date)],
+        };
+        return new FactLine(new FactRow(Name(full), values)) { Lead = new FactMoonLead(full ? 0.5 : 0, sky.Southern), Keeps = true };
+
+        static FactValue Said(string day, string more) => FactValue.Plain(MoonTimesStr.MoonTimes_Dated.Format(("day", day), ("date", more)));
+    }
+
+    // ---- full and new moon ----------------------------------------------------------------------------------
+
+    private static FactCard Phase(Sky sky, bool full)
+    {
+        var at = sky.Major(full);
+        var days = sky.Days(at);
+        var date = sky.Date(at);
+        FactFigure[] figures = days == 0
+            ? [FactFigure.Of(Str.Common_Today.Text())]
+            : [FactFigure.Of(LocaleFormat.Date(Strings.Current, date, DateStyle.WeekdayMonthDayShort)), FactFigure.Of(LocaleFormat.Date(Strings.Current, date, DateStyle.MonthDayShort))];
+        FactWords[] note = days == 0 ? [] : [In(days)];
+        var lit = new FactWords(
+            (sky.Moon.Phase < 0.5 ? MoonTimesStr.MoonTimes_Lit_Growing : MoonTimesStr.MoonTimes_Lit_Shrinking).Format(("share", sky.Lit)),
+            MoonTimesStr.MoonTimes_Lit_Now.Format(("share", sky.Lit)),
+            MoonTimesStr.MoonTimes_Lit.Format(("share", sky.Lit)));
+        if (days == 0)
+        {
+            lit = MoonTimesStr.MoonTimes_Lit_Now.Format(("share", sky.Lit));
+        }
+
+        FactWords[] tonight = Tonight(sky) is { } up ? [up] : [];
+        var first = sky.Major(full: true);
+        FactWords[] means = !full && days > 0 && first < at
+            ? [new FactWords(
+                MoonTimesStr.MoonTimes_FullFirst_When.Format(("when", sky.Days(first) == 0 ? Str.FactsSky_Today.Text() : In(sky.Days(first)))),
+                MoonTimesStr.MoonTimes_FullFirst.Text(),
+                MoonTimesStr.MoonTimes_FullFirst_Short.Text()), lit]
+            : days <= 1 ? [.. tonight, lit] : [lit, .. tonight];
+        return new FactCard(FactClass.Moment, [Name(full)], figures)
+        {
+            Kind = FigureKind.Text,
+            Tags = [Name(full), Word(full)],
+            ShortFigures = days == 0 ? [] : [FactFigure.Read(Days(days))],
+            Dot = days == 0 ? null : days < 10 ? FactFigure.Read(Days(days)) : FactFigure.Of(LocaleFormat.Integer(Strings.Current, days)),
+            Note = note.FirstOrDefault(),
+            Context = means,
+            Line = days == 0 ? means : note,
+            Tile = [.. note, .. means],
+            Stack = days == 0 ? means : [new FactWords(In(days), MoonTimesStr.MoonTimes_Days.Plural(days)), .. means],
+            Picture = Cycle(sky, full),
+            Rows = Now(sky, days == 0),
+        };
+    }
+
+    /// <summary>What the moon is like now and when it is up tonight.</summary>
+    private static List<FactLine> Now(Sky sky, bool turns)
+    {
+        var share = FactValue.Figure(sky.Lit);
+        var rows = new List<FactLine>
+        {
+            new(new FactRow(MoonTimesStr.MoonTimes_LitNow.Text(), turns
+                ? [share]
+                : [FactValue.Plain((sky.Moon.Phase < 0.5 ? MoonTimesStr.MoonTimes_Growing : MoonTimesStr.MoonTimes_Shrinking).Format(("share", sky.Lit))), share])),
+        };
+        string? Clock(DateTimeOffset? at) => at is { } moment ? LocaleFormat.Time(Strings.Current, sky.Clock(moment)) : null;
+        FactValue[] values = [];
+        if (sky.Up && Clock(sky.Coming.Set) is { } set)
+        {
+            values = [FactValue.Plain(MoonTimesStr.MoonTimes_Tonight_Until.Format(("time", set)))];
+        }
+        else if (!sky.Up && Evening(sky) is { } rise)
+        {
+            var from = FactValue.Plain(MoonTimesStr.MoonTimes_Tonight_From.Format(("time", Clock(rise))));
+            values = Clock(sky.After(rise).Set) is { } until
+                ? [FactValue.Plain(MoonTimesStr.MoonTimes_Tonight_Range.Format(("from", Clock(rise)), ("to", until))), from]
+                : [from];
+        }
+
+        if (values.Length > 0)
+        {
+            rows.Add(new FactLine(new FactRow(MoonTimesStr.MoonTimes_Tonight.Text(), values) { Shorter = [MoonTimesStr.MoonTimes_Tonight_Short.Text()] }));
+        }
+
+        return rows;
+    }
+
+    /// <summary>"up until 8:53 AM" while it is up, "up tonight from 3:38 PM" before it rises in the afternoon or evening; null: not tonight.</summary>
+    private static FactWords? Tonight(Sky sky)
+    {
+        if (sky.Up)
+        {
+            return sky.Coming.Set is { } set
+                ? new FactWords(MoonTimesStr.MoonTimes_UpUntil.Format(("time", LocaleFormat.Time(Strings.Current, sky.Clock(set)))), FactSay.Until(sky.Clock(set)).Ways[0])
+                : MoonTimesStr.MoonTimes_UpAlways.Text();
+        }
+
+        if (Evening(sky) is not { } rise)
+        {
+            return null;
+        }
+
+        var time = LocaleFormat.Time(Strings.Current, sky.Clock(rise));
+        return new FactWords(MoonTimesStr.MoonTimes_UpTonight.Format(("time", time)), MoonTimesStr.MoonTimes_UpFrom.Format(("time", time)));
+    }
+
+    /// <summary>Its rise, where that is today from noon on: a moon that rises in the morning hours is no moon of tonight.</summary>
+    private static DateTimeOffset? Evening(Sky sky)
+        => sky.Coming.Rise is { } rise && sky.Days(rise) == 0 && sky.Clock(rise).Hour >= 12 ? rise : null;
+
+    /// <summary>[S-22451] The next five phases by date, the own one the first of its name.</summary>
+    private static FactCycle Cycle(Sky sky, bool full)
+    {
+        var fresh = MoonPhase.NextNew(sky.Now).At;
+        var quarter = (MoonPhase.NextNew(fresh.AddDays(1)).At - fresh) / 4;
+        var today = sky.Midnight(sky.Date(sky.Now));
+        var phases = Enumerable.Range(-4, 4 + Phases + 4).Select(k => (At: fresh + (k * quarter), Phase: ((k % 4) + 4) % 4 / 4.0)).Where(p => p.At >= today).Take(Phases).ToList();
+        var span = phases[^1].At - sky.Now;
+        var own = phases.FindIndex(p => p.Phase == (full ? 0.5 : 0));
+        return new FactCycle(
+            [
+                .. phases.Select((p, i) => new FactPhase(
+                    Math.Clamp((p.At - sky.Now) / span, 0, 1),
+                    p.Phase,
+                    i == own ? Word(full) : LocaleFormat.Date(Strings.Current, sky.Date(p.At), DateStyle.MonthDayShort),
+                    i == own)),
+            ],
+            sky.Southern);
+    }
+
+    // ---- words ----------------------------------------------------------------------------------------------
+
+    private static string Name(bool full) => (full ? MoonTimesStr.MoonTimes_FullMoon : MoonTimesStr.MoonTimes_NewMoon).Text();
+
+    private static string Word(bool full) => (full ? MoonTimesStr.MoonTimes_Full : MoonTimesStr.MoonTimes_New).Text();
+
+    /// <summary>"tomorrow", "in 15 days": the cycle is good to under a day, so never hours.</summary>
+    private static string In(int days) => days == 1 ? Str.FactsSky_Tomorrow.Text() : LocaleFormat.Relative(Strings.Current, RelativeUnit.Day, days);
+
+    /// <summary>"15d".</summary>
+    private static string Days(int days) => Str.Timers_Short_Days.Format(("days", LocaleFormat.Integer(Strings.Current, days)));
+
+    /// <summary>A time to go in whole minutes, rounded down; the last minute is one, never none.</summary>
+    private static TimeSpan Whole(TimeSpan span) => TimeSpan.FromMinutes(Math.Max(1, Math.Floor(span.TotalMinutes)));
 }

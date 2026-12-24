@@ -42,9 +42,9 @@ public abstract class MoonMetricConfig(string key) : SkyPlaceConfig, IMetric
 }
 
 /// <summary>
-/// [S-14695] One of the moon's times on the one card, from the SDK's astronomy (the moon reading's own): the
-/// next moonrise or moonset ([S-3104], its day where it is not today, an em dash where there is none, [S-3106]) or the
-/// date of the next full or new moon ([S-1491]), worked out again each minute.
+/// [S-14695] [S-22450] One of the moon's times on the one card, from the SDK's astronomy (the moon reading's own): the
+/// next moonrise or moonset ([S-3104]) or the date of the next full or new moon ([S-1491]), worked out again each minute on
+/// this PC's clock. What it says is <see cref="MoonTimeRules"/>'s.
 /// </summary>
 internal sealed partial class MoonMetricView : MetricView
 {
@@ -89,8 +89,7 @@ internal sealed partial class MoonMetricView : MetricView
 
     private void Render()
     {
-        var time = MoonTimeRules.For([_time], _now, _config.EffectiveLatitude, _config.EffectiveLongitude)[0];
-        Present(MetricRules.Plain(Kind, time.Value));
+        Present(MoonTimeRules.Card(_time, _now, _config.EffectiveLatitude, _config.EffectiveLongitude, TimeZoneInfo.Local) with { Where = _config.Place });
     }
 }
 
