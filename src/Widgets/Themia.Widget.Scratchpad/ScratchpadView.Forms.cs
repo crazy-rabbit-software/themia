@@ -125,7 +125,7 @@ internal sealed partial class ScratchpadView
         var made = PadFrame.Made(_config);
         var room = Room;
         return _paper is { } paper ? PadFrame.Zoomed(paper.At, room.Width > 0 ? room.Width / paper.Size.Width : 1)
-            : _plan.Draws ? PadFrame.Drawn(_config.Strokes, made, room.Width, room.Height, _plan.Scale)
+            : _plan.Draws ? PadFrame.Drawn(_config.Strokes, made, _plan)
             : PadFrame.Cropped(_config.Strokes, made, room.Width, room.Height, _plan.Scale);
     }
 

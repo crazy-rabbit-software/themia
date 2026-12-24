@@ -58,6 +58,9 @@ public sealed record PadPlan
     /// <summary>The words are on the small step, Caption.</summary>
     public bool Strip { get; init; }
 
+    /// <summary>[S-21713] What of the pad a drawing shown smaller than made keeps to, in the pad's own DIPs: the inset the tools stand on, at every edge of the card.</summary>
+    public PadBox Within { get; init; }
+
     /// <summary>"Draw here" after the name while nothing is drawn; empty: not in a line, or no room.</summary>
     public GraphBox Hint { get; init; }
 
@@ -113,7 +116,7 @@ public static class PadLayout
         var scale = (from w in Wides.Where(at => at > ask.Width).Prepend(ask.Width)
                      from h in Highs.Where(at => at > ask.Height).Prepend(ask.Height)
                      let there = Parts(ask with { Width = w, Height = h })
-                     select ask.Ink.In(there.Pad.Width, there.Pad.Height, there.Draws)).Min();
+                     select ask.Ink.In(there)).Min();
         plan = plan with { Scale = scale };
         if (plan.Draws || !plan.Line)
         {
@@ -219,18 +222,23 @@ public static class PadLayout
     /// <summary>The pad with its row of tools at the foot, in the <paramref name="h"/> the title bar leaves.</summary>
     private static PadPlan Block(PadAsk ask, double w, double h, bool titled)
     {
+        // The drawing keeps the card's inset at each of its edges, and its own small air from the bar.
+        var side = ask.Bare ? 0 : FamilySpace.Inset;
+        var over = titled ? FamilySpace.S1 : side;
+        PadBox Clear(double high, double under) => new(side, over, Math.Max(0, w - (2 * side)), Math.Max(0, high - over - under));
         if (!ask.Tools)
         {
-            return new PadPlan { Titled = titled, Draws = true, Pad = new(0, 0, w, h) };
+            return new PadPlan { Titled = titled, Draws = true, Pad = new(0, 0, w, h), Within = Clear(h, side) };
         }
 
         var top = h - FamilySpace.S2 - Tool;
-        var side = ask.Bare ? 0 : FamilySpace.Inset;
+        var pad = Math.Max(0, top - FamilySpace.S1);
         return new PadPlan
         {
             Titled = titled,
             Draws = true,
-            Pad = new(0, 0, w, Math.Max(0, top - FamilySpace.S1)),
+            Pad = new(0, 0, w, pad),
+            Within = Clear(pad, 0),
             Tools = top >= 0 ? Row(ask, w, side, top, titled) : [],
         };
     }

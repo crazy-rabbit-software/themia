@@ -29,13 +29,23 @@ public readonly record struct PadInk(double Width, double Height, SizeDip Aired)
     public bool IsUsable => Width > 0 && Height > 0;
 
     /// <summary>
-    /// The largest scale it is whole at in a pad <paramref name="width"/> by <paramref name="height"/>, never over 1: with its air where the pad is drawn
-    /// on, else the ink alone.
+    /// The largest scale it is whole at in <paramref name="plan"/>'s pad, never over 1. Where the pad is drawn on it stands as made while its air
+    /// does, else inside the card's inset; as a picture it fills its box.
     /// </summary>
-    public double In(double width, double height, bool draws)
-        => !IsUsable || !(width > 0) || !(height > 0) ? 1
-            : draws ? Math.Min(1, Math.Min(width / Aired.Width, height / Aired.Height))
+    public double In(PadPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        var (width, height) = plan.Draws ? (plan.Within.Width, plan.Within.Height) : (plan.Pad.Width, plan.Pad.Height);
+        return !IsUsable || !(width > 0) || !(height > 0) || (plan.Draws && AsMade(plan)) ? 1
             : Math.Min(1, Math.Min(width / Width, height / Height));
+    }
+
+    /// <summary>Whether it stands in <paramref name="plan"/>'s pad with the air it was made with.</summary>
+    public bool AsMade(PadPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return plan.Scale >= 1 && Aired.Width <= plan.Pad.Width && Aired.Height <= plan.Pad.Height;
+    }
 }
 
 /// <summary>[S-21713] Where a drawing's unit square stands on the pad, and the scale it is shown at (1: as made).</summary>
@@ -99,22 +109,27 @@ public static class PadFrame
     }
 
     /// <summary>
-    /// The drawing at <paramref name="scale"/> on a pad <paramref name="width"/> by <paramref name="height"/> that is drawn on: its paper in the middle, so
-    /// it stands where it was made, moved only as far as its ink and its air need to be whole.
+    /// The drawing on the pad of <paramref name="plan"/> that is drawn on: its paper in the middle, so it stands where it was made, moved only as far as
+    /// its ink needs to be whole, with its air as made or inside the card's inset.
     /// </summary>
-    public static PadView Drawn(IReadOnlyList<InkStroke> strokes, SizeDip made, double width, double height, double scale)
+    public static PadView Drawn(IReadOnlyList<InkStroke> strokes, SizeDip made, PadPlan plan)
     {
-        var ink = Ink(strokes, made);
-        var seen = Aired(ink, made);
-        double At(double room, double paper, double from, double size)
+        ArgumentNullException.ThrowIfNull(plan);
+        var (ink, scale) = (Ink(strokes, made), plan.Scale);
+        var pad = new PadBox(0, 0, plan.Pad.Width, plan.Pad.Height);
+        var (seen, clear) = Needs(strokes, made).AsMade(plan) ? (Aired(ink, made), pad) : (ink, plan.Within);
+        double At(double room, double paper, double from, double size, double start, double length)
         {
             var middle = (room - (paper * scale)) / 2;
-            var (least, most) = (-from * scale, room - ((from + size) * scale));
+            var (least, most) = (start - (from * scale), start + length - ((from + size) * scale));
             return !ink.IsUsable ? middle : least < most ? Math.Clamp(middle, least, most) : (least + most) / 2;
         }
 
         return new PadView(
-            new PadBox(At(width, made.Width, seen.X, seen.Width), At(height, made.Height, seen.Y, seen.Height), made.Width * scale, made.Height * scale), scale);
+            new PadBox(
+                At(pad.Width, made.Width, seen.X, seen.Width, clear.X, clear.Width), At(pad.Height, made.Height, seen.Y, seen.Height, clear.Y, clear.Height),
+                made.Width * scale, made.Height * scale),
+            scale);
     }
 
     /// <summary><paramref name="view"/> as it is on its paper unscaled, and a drawing standing <paramref name="at"/> on paper shown at <paramref name="scale"/>.</summary>
@@ -144,12 +159,13 @@ public static class PadFrame
 
         var needs = Needs(strokes, made).Aired;
         var paper = new SizeDip(Math.Max(ScratchpadLayout.Natural.Width, needs.Width), Math.Max(ScratchpadLayout.Natural.Height, needs.Height));
-        return (paper, Drawn(strokes, made, paper.Width, paper.Height, 1).Frame);
+        return (paper, Drawn(strokes, made, new PadPlan { Draws = true, Pad = new(0, 0, paper.Width, paper.Height) }).Frame);
     }
 
     /// <summary>
     /// [S-21714] The drawing's paper once a stroke is drawn on a pad <paramref name="room"/> while it stands at <paramref name="frame"/>: the pad, and what
-    /// of <paramref name="kept"/> stands past it. So nothing of it moves as the pen is lifted, wherever the stroke went.
+    /// of <paramref name="kept"/> stands past it. So nothing of it moves as the pen is lifted: only where the drawing is shown smaller than made does a
+    /// stroke into the card's inset make it smaller again.
     /// </summary>
     public static PadBox Repapered(PadBox frame, PadBox room, IEnumerable<InkStroke> kept)
     {

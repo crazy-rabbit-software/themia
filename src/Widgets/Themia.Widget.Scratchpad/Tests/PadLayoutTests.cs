@@ -1,4 +1,6 @@
+using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Items;
 using Xunit;
 
@@ -172,6 +174,48 @@ public sealed class PadLayoutTests
                     Assert.True(At(w, h + 10) >= here - 1e-9, $"{wide}/{aspect} {w}x{h} higher");
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// The drawing's ink from each edge of the card: the inset the tools stand on at least, and at the sides or over and under exactly that where it is
+    /// as large as the card alone lets it be; on a Transparent card the edges, as the title bar and the tools.
+    /// </summary>
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    public void S21713_the_drawing_stands_on_the_inset_of_the_tools(bool bare, bool tools)
+    {
+        var made = new SizeDip(300, 200);
+        foreach (var points in new double[][] { [0.1, 0.1, 0.9, 0.9], [0.1, 0.4, 0.9, 0.6], [0.4, 0.1, 0.6, 0.9], [0.1, 0.1, 0.3, 0.3] })
+        {
+            List<InkStroke> strokes = [new InkStroke { Width = 4, Points = [.. points] }];
+            var ink = PadFrame.Ink(strokes, made);
+            var tight = 0;
+            foreach (var (w, h) in Boxes())
+            {
+                var plan = PadLayout.Lay(Ask(w, h, bare, tools) with { Ink = PadFrame.Needs(strokes, made) });
+                if (!plan.Draws)
+                {
+                    continue;
+                }
+
+                var inset = tools ? plan.Tools[0].Box.X + PadLayout.Overhang : bare ? 0 : 12;
+                var body = h - (plan.Titled ? 30 : 0);
+                var view = PadFrame.Drawn(strokes, made, plan);
+                var (left, top) = (view.Frame.X + (ink.X * view.Scale), view.Frame.Y + (ink.Y * view.Scale));
+                var (right, bottom) = (w - left - (ink.Width * view.Scale), body - top - (ink.Height * view.Scale));
+                Assert.True(left >= inset - 1e-6 && right >= inset - 1e-6 && bottom >= inset - 1e-6 && top >= (plan.Titled ? 0 : inset) - 1e-6, $"{w}x{h} {left} {top} {right} {bottom}");
+                if (view.Scale < 1 && Math.Abs((ink.Width * view.Scale) - (w - (2 * inset))) < 1e-6)
+                {
+                    tight++;
+                    Assert.True(Math.Abs(left - inset) < 1e-6 && Math.Abs(right - inset) < 1e-6, $"{w}x{h} {left} {right}");
+                }
+            }
+
+            Assert.True(tight > 0 || ink.Width < 100);
         }
     }
 
