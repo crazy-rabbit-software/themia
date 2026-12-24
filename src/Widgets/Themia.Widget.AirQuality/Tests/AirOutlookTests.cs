@@ -183,10 +183,10 @@ public sealed class AirOutlookTests
     public void S21234_the_peak_says_its_word_its_index_and_when()
     {
         var air = Look(25, Hours((25, 58), (46, 4), (30, 40)));
-        Assert.Equal("Moderate, 46 on Friday, 7 PM | 46 on Friday, 7 PM | 46, Fri 7 PM | 46, Fri", Said(AirText.Highest(air, air.Highest!.Value)));
+        Assert.Equal("Moderate, 46 on Friday, 7 PM | Moderate, 46, Fri 7 PM | 46 on Friday, 7 PM | 46, Fri 7 PM | 46, Fri", Said(AirText.Highest(air, air.Highest!.Value)));
 
         var today = Look(25, Hours((25, 5), (30, 1), (25, 90)));
-        Assert.Equal("Fair, 30 today, 2 PM | 30 today, 2 PM | 30, 2 PM | 30 today", Said(AirText.Highest(today, today.Highest!.Value)));
+        Assert.Equal("Fair, 30 today, 2 PM | Fair, 30, 2 PM | 30 today, 2 PM | 30, 2 PM | 30 today", Said(AirText.Highest(today, today.Highest!.Value)));
     }
 
     [Fact]
@@ -194,9 +194,12 @@ public sealed class AirOutlookTests
     {
         var hours = Hours((25, 58), (46, 4), (30, 40));
         var europe = Clean with { Uv = 1.1, Pollen = new Dictionary<PollenType, double> { [PollenType.Grass] = 12, [PollenType.Mugwort] = 2, [PollenType.Olive] = 1 } };
-        IEnumerable<string> Names(AirHours? held, AirReading reading) => AirFacts.Of(Look(25, held), reading).Columns(1)[0].Select(f => f.Name);
+        IEnumerable<string> Names(AirHours? held, AirReading reading) => AirFacts.Of(Look(25, held), reading).Columns(2)[0].Select(f => f.Name);
         Assert.Equal(["Grass pollen", "UV", "Highest index", "Mugwort pollen"], Names(hours, europe));
-        Assert.Equal(["Grass pollen", "UV", "Mugwort pollen"], Names(null, europe));
+        Assert.Equal(["Grass pollen", "Mugwort pollen", "UV"], Names(null, europe).Concat(AirFacts.Of(Look(25, null), europe).Columns(2)[1].Select(f => f.Name)).Order());
+
+        // One column holds the days too, after what is known of now.
+        Assert.Equal(["Grass pollen", "UV", "Highest index", "Mugwort pollen", "Today", "Tomorrow", "Friday", "Saturday"], AirFacts.Of(Look(25, hours), europe).Columns(1)[0].Select(f => f.Name));
 
         // Outside Europe no pollen at all; in Europe with none in the air the good news comes last.
         Assert.Equal(["UV", "Highest index"], Names(hours, Clean with { Uv = 1.1 }));

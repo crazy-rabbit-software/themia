@@ -53,21 +53,23 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   and nothing where it goes no higher than the reading.
   With no hours the line is the worst pollen, else the UV, and nothing over rows that say it. A sentence too narrow for its end
   ("Air is fair", "Hazardous air": the subject stays) leaves it to the line: with fine air what comes and when, down to "Moderate on Fri" or "Fair, 11 AM", with bad
-  air how long ("Until tonight"). Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
+  air how long ("Until tonight"). In a card too narrow for one line its end
+  stands on two ("Until / Fri", "Through / Sat"), both or neither. Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
   word (Hazardous on both indexes, Risky, Very bad), the official name in the tooltip alone. The room of a wording is held for the longest
   weekday, part of the day and hour of the language (`AirText.Held`, [S-21182]): the card's form is the same on every day of the week.
 - **[S-21233]** The figure's name is "EU index" or "US index", never "EAQI" nor a range; "EU" or "US" under the figure where the line
   beside it needs the room.
 - **[S-21234]** **The facts** (`AirFacts`), the most useful first: the worst pollen, the UV, the highest index ahead with its word and its
-  time, the second pollen; then each of four days' worst ("Moderate, up to 46"). Days that all say one thing are not listed, nor a peak its line says. What the answer does not hold is left out and the
+  time (its day said shorter, "Moderate, 46, Fri 7 PM", before its word goes), the second pollen; then each of four days' worst ("Moderate, up to 46"). Days that all say one thing are not listed, nor a peak its line says. What the answer does not hold is left out and the
   rest move up: outside Europe there is no pollen. A name of two words has one of one word for a narrow row ("Highest", "Grass"), so no
   name is cut. A forecast that names none says "None in the air", last.
-- **[S-21235]** In two or three columns what holds now is the first (its order as above), the days the second; without days what is
+- **[S-21235]** In one column the days follow what holds now; in two or three what holds now is the first (its order as above), the days the second; without days what is
   known of now is dealt out side by side. Each column is cut from its foot, so a wider or a taller card holds every fact a smaller
   one does.
 - **[S-21236]** **The curve** (`AirCurve`): the index over the coming 88 hours, 64 under 260 wide, from edge to edge, each hour at its
   time. Its scale runs from an eighth of the last fine index to 1.3 times it, higher when the hours go higher. A hairline stands
-  where the fine bands end (40, on the US index 100), over it the word for what begins there, at the end the curve leaves free. The
+  where the fine bands end (40, on the US index 100) with the word for what begins there: over it, at the end the curve leaves free, or under
+  it where the curve is over it at both; with no room for the word there is no hairline, for a line without a name says nothing. The
   line is quiet over a faint wash, as every forecast course of the group, with one accent dot at now; only over that hairline it is
   Caution, past the fourth band Critical, cut exactly where it crosses. The course begins at the dot. On the axis
   "Now", and each midnight whose day's name has its room, with a tick; a tick without a name is not drawn.

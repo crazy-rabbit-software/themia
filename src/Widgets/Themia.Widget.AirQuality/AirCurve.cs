@@ -51,18 +51,32 @@ public sealed record AirCurve(double Width, double Base, IReadOnlyList<ChartPoin
         return (labels, [.. named.Where(m => labels.Contains(m.Label)).Select(m => m.X)]);
     }
 
-    /// <summary>What the limit's word keeps over its hairline.</summary>
-    public const double WordOver = 1;
+    /// <summary>What the limit's word keeps from its hairline.</summary>
+    public const double WordGap = 1;
 
     /// <summary>
-    /// [S-21236] The end of the limit's hairline its word (<paramref name="wide"/>) stands over: the start, the other end where the
-    /// curve is over the limit there, neither (null) where it is at both.
+    /// [S-21236] Where the limit's word (<paramref name="wide"/>) stands: over its hairline at the start, else at the end where the curve is
+    /// over the limit there, else under it the same way where the curve is over it at both; null: no room, and then no hairline either.
     /// </summary>
-    public AnswerAnchor? WordSide(double inset, double wide)
+    public (AnswerAnchor Side, double Top)? WordAt(double inset, double wide)
     {
-        bool Free(double from, double to) => Stretches.Where(s => s.Role != Course).All(s => s.Spots[^1].X <= from || s.Spots[0].X >= to);
+        var tall = AnswerType.Caption.LineHeight;
         var end = inset + wide + FamilyShape.Stroke;
-        return wide + (2 * inset) > Width ? null : Free(0, end) ? AnswerAnchor.Start : Free(Width - end, Width) ? AnswerAnchor.End : null;
+        if (wide + (2 * inset) > Width)
+        {
+            return null;
+        }
+
+        foreach (var (over, top) in new[] { (true, Limit - tall - WordGap), (false, Limit + WordGap) })
+        {
+            bool Free(double from, double to) => Stretches.Where(s => (s.Role != Course) == over).All(s => s.Spots[^1].X <= from || s.Spots[0].X >= to);
+            if (top >= 0 && top + tall <= Base && (Free(0, end) ? AnswerAnchor.Start : Free(Width - end, Width) ? AnswerAnchor.End : (AnswerAnchor?)null) is { } side)
+            {
+                return (side, top);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>The curve of <paramref name="hours"/> on <paramref name="scale"/>; null with fewer than two of them or no room.</summary>
