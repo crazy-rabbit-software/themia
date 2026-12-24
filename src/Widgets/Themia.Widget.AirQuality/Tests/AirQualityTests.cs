@@ -102,16 +102,8 @@ public sealed class AirQualityTests
     }
 
     [Fact]
-    public void S21239_a_saved_gauge_loads_as_the_one_look_and_the_log_says_so()
-    {
-        var config = Assert.IsType<AirQualityConfig>(System.Text.Json.JsonSerializer.Deserialize(
-            """{ "style": "gauge", "scale": "Us", "latitude": 1, "longitude": 2 }""", AirQualityJsonContext.Default.AirQualityConfig));
-
-        Assert.Equal("airQuality style retired; number", WidgetStyles.Repair(config));
-        Assert.Equal((AirQualityStyle.Number, AirQualityScale.Us), (config.Style, config.Scale));
-        Assert.Null(WidgetStyles.Repair(new AirQualityConfig()));
-        Assert.False(WidgetStyles.Offers(new Themia.Sdk.WidgetId("airQuality")));
-    }
+    public void S21239_it_has_one_look_and_offers_no_choice()
+        => Assert.Empty(WidgetStyles.For(new Themia.Sdk.WidgetId("airQuality")));
 
     [Theory]
     [InlineData(AirQualityScale.European, 0, 0.0)]

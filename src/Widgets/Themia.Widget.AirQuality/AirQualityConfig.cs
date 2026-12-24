@@ -8,27 +8,9 @@ using Themia.Widget.AirQuality;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-21239] The air widget's one look, so it is no <see cref="IStyled"/> kind and offers no choice. It has a name only so that a saved
-/// widget naming the gauge it once had is given this one ([S-21330]).
-/// </summary>
-[JsonConverter(typeof(StyleJsonConverter<AirQualityStyle, AirQualityRetired>))]
-public enum AirQualityStyle
-{
-    /// <summary>[S-21230] The answer, its facts and the coming days' curve.</summary>
-    Number = 0,
-}
-
-/// <summary>[S-21330] The gauge went: the one look took its place.</summary>
-public sealed class AirQualityRetired : IRetiredStyles<AirQualityStyle>
-{
-    public static IReadOnlyDictionary<string, AirQualityStyle> Retired { get; } =
-        new Dictionary<string, AirQualityStyle>(StringComparer.OrdinalIgnoreCase) { ["gauge"] = AirQualityStyle.Number };
-}
-
-/// <summary>
 /// [S-5100] Air quality, UV and pollen at a place. A weather-family widget: the same place picker and
 /// the same header rule ([S-728]), so it derives from <see cref="WeatherConfig"/>; the sync tells the
-/// kinds apart ([S-5101]).
+/// kinds apart ([S-5101]). It has one look, so it is no <see cref="IStyled"/> kind ([S-21239]).
 /// </summary>
 public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded
 {
@@ -63,9 +45,6 @@ public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded
     public AirHoursInterest? HoursInterest(TimeSpan interval)
         => WebInput.AreCoordinates(Latitude, Longitude) ? new AirHoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
 
-    /// <summary>[S-21239] Its one look, saved by name.</summary>
-    public AirQualityStyle Style { get; set; } = AirQualityStyle.Number;
-
     /// <summary>[S-21238] Its title bar, the lists' own.</summary>
     public HeadConfig Head { get; set; } = new();
 
@@ -74,7 +53,7 @@ public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded
 
     public override WidgetConfig Clone()
     {
-        var copy = new AirQualityConfig { Scale = Scale, Style = Style, Head = Head.Clone() };
+        var copy = new AirQualityConfig { Scale = Scale, Head = Head.Clone() };
         CopyTo(copy);
         return copy;
     }
