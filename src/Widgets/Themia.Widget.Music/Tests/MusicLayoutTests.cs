@@ -51,6 +51,19 @@ public sealed class MusicLayoutTests
     /// <summary>Segoe UI as it is drawn: a little under half an em a character (the sample title, 15 characters at 20, measures 143).</summary>
     private static double Measure(string text, TypeStep step) => text.Length * step.FontSize * 0.475;
 
+    /// <summary>The width of each letter of the walked titles in Segoe UI Semibold, in thousandths of an em: a wrapped line's letters are counted by it.</summary>
+    private static readonly Dictionary<char, int> LetterWidths = new()
+    {
+        [' '] = 275, ['A'] = 671, ['C'] = 621, ['E'] = 518, ['G'] = 697, ['H'] = 735, ['K'] = 611, ['L'] = 489, ['M'] = 924, ['O'] = 756, ['Q'] = 756, ['S'] = 544,
+        ['T'] = 552, ['U'] = 703, ['V'] = 642, ['W'] = 966, ['a'] = 522, ['b'] = 603, ['d'] = 603, ['e'] = 531, ['f'] = 345, ['g'] = 603, ['h'] = 582, ['i'] = 261,
+        ['l'] = 261, ['m'] = 886, ['n'] = 584, ['o'] = 597, ['p'] = 603, ['r'] = 370, ['s'] = 431, ['t'] = 361, ['u'] = 584, ['v'] = 507, ['y'] = 508, ['…'] = 813,
+    };
+
+    /// <summary>A title as the app draws it; any other text by <see cref="Measure"/>.</summary>
+    private static double Drawn(string text, TypeStep step) => step.SemiBold && text.All(LetterWidths.ContainsKey) ? text.Sum(c => LetterWidths[c]) * step.FontSize / 1000 : Measure(text, step);
+
+    private static MusicLay AsDrawn(MusicStyle style, double w, double h, MusicSays says) => MusicLayout.Fit(style, All, says, w, h, Drawn);
+
     private static MusicLay Fit(MusicStyle style, double w, double h, MusicSays? says = null, params MusicPart[] shown)
         => MusicLayout.Fit(style, shown.Length > 0 ? shown : All, says ?? Says, w, h, Measure);
 
@@ -212,14 +225,14 @@ public sealed class MusicLayoutTests
     }
 
     /// <summary>Every card from 20 to 800 in steps of 10, and the cards one step wider and one step higher.</summary>
-    private static void Walk(MusicStyle style, MusicSays says, Action<string, MusicLay, MusicLay, double, bool> check)
+    private static void Walk(MusicStyle style, MusicSays says, Action<string, MusicLay, MusicLay, double, bool> check, bool drawn = false)
     {
         var lays = new Dictionary<(double W, double H), MusicLay>();
         for (double w = 20; w <= 800; w += 10)
         {
             for (double h = 20; h <= 800; h += 10)
             {
-                lays[(w, h)] = Fit(style, w, h, says);
+                lays[(w, h)] = drawn ? AsDrawn(style, w, h, says) : Fit(style, w, h, says);
             }
         }
 
@@ -347,7 +360,7 @@ public sealed class MusicLayoutTests
         }
     }
 
-    /// <summary>How many letters of its title a card shows: a line cut in the middle of a word shows the ones before its ellipsis.</summary>
+    /// <summary>How many letters of its title a card shows: a title on one line is cut in the middle of a word, one on two at the end of the last whole word, as the app draws it.</summary>
     private static int Letters(MusicLay lay)
     {
         if (lay.Of(MusicSlot.Title) is not { } title)
@@ -361,7 +374,7 @@ public sealed class MusicLayoutTests
         {
             var words = left.Split(' ');
             var first = words.Length;
-            while (first > 1 && Measure(string.Join(' ', words.Take(first)), step) > title.Width)
+            while (first > 1 && Drawn(string.Join(' ', words.Take(first)), step) > title.Width)
             {
                 first--;
             }
@@ -370,12 +383,21 @@ public sealed class MusicLayoutTests
         }
 
         var shown = left.Length;
-        while (Measure(shown < left.Length ? left[..shown] + "…" : left, step) > title.Width)
+        while (shown > 0 && Drawn(shown < left.Length ? left[..shown] + "…" : left, step) > title.Width)
         {
-            shown--;
+            shown = title.Lines > 1 && left.LastIndexOf(' ', shown - 1) is > 0 and var word ? word : shown - 1;
         }
 
         return title.Text.Length - left.Length + shown;
+    }
+
+    [Fact]
+    public void S21082_the_walk_counts_the_letters_the_app_draws()
+    {
+        // As the pictures show them: two lines end at a whole word, one line in the middle of it.
+        Assert.Equal("Variations on a Theme That".Length, Letters(AsDrawn(MusicStyle.Side, 270, 220, Long)));
+        Assert.Equal("Variations on a Theme That Keeps".Length, Letters(AsDrawn(MusicStyle.Side, 400, 300, Long)));
+        Assert.Equal(Long.Title.Length, Letters(AsDrawn(MusicStyle.Side, 400, 160, Long)));
     }
 
     [Fact]
@@ -391,7 +413,7 @@ public sealed class MusicLayoutTests
                 {
                     wrong.Add($"{at}: {had} -> {has}");
                 }
-            });
+            }, drawn: true);
         }
 
         Assert.True(wrong.Count == 0, $"{wrong.Count}: {string.Join('\n', wrong.Take(60))}");
@@ -463,7 +485,7 @@ public sealed class MusicLayoutTests
     {
         foreach (var h in new double[] { 20, 30, 40, 59, 60, 90 })
         {
-            var lay = Enumerable.Range((int)CardForms.Of(300), 601).Select(w => Fit(MusicStyle.Side, w, CardForms.Of(h), Long)).First(l => l.Of(MusicSlot.Left) is not null);
+            var lay = Enumerable.Range((int)CardForms.Of(300), 601).Select(w => AsDrawn(MusicStyle.Side, w, CardForms.Of(h), Long)).First(l => l.Of(MusicSlot.Left) is not null);
             Assert.True(Letters(lay) >= 32, $"{h}: {Letters(lay)}");
         }
     }
