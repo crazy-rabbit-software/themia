@@ -112,8 +112,8 @@ public sealed partial class KitStatePanel : Grid
     public ItemListState Stated(string message, bool offerAccounts, Uri? grant = null, (string Label, Action Run)? action = null, bool problem = false, IReadOnlyList<string>? details = null)
         => Stated(message, offerAccounts, grant, action is { } own ? new ItemStateAction(own.Label, own.Run) : null, problem ? StatusKind.Problem : offerAccounts ? StatusKind.Setup : StatusKind.Empty, details) with
         {
-            // [S-22523] A sentence of the kind's own: the shared words of its tone under it; a quiet one may be anything.
-            Shorter = offerAccounts ? [Str.Message_NoAccount.Text(), Str.Message_SignIn.Text()] : problem ? [Str.Message_Failed.Text()] : [],
+            // [S-22523] A sentence of the kind's own: the shared words of its tone under it, never a second instruction; a quiet one may be anything.
+            Shorter = offerAccounts ? [Str.Message_NoAccount.Text()] : problem ? [Str.Message_Failed.Text()] : [],
         };
 
     private ItemListState Stated(string message, bool offerAccounts, Uri? grant, ItemStateAction? own, StatusKind tone, IReadOnlyList<string>? details)
