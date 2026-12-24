@@ -54,7 +54,7 @@ internal sealed partial class CalendarView
                         : dated ? DatedName(item, room, part.Lines)
                         : parts.Contains(YearPart.Dates) ? NameOf(item)
                         : Fitting(part.Step!.Value, room, NamedWith(item, ComingRules.Dates(locale, item)), NamedWith(item, FirstDay(item)), FirstDay(item));
-                    name = part.Lines > 1 ? name : CardWords.Name(name, room, t => _ruler.Wide(t, part.Step!.Value));
+                    name = part.Lines > 1 ? name : Named(name, part.Step!.Value, room);
                     Say(panel, part, new Said(name, part.Step == FamilyType.Body ? ColourRole.TextPrimary : ColourRole.TextSecondary));
                     break;
 
@@ -89,7 +89,7 @@ internal sealed partial class CalendarView
                         rest = DatedName(spoken, left, 1);
                     }
 
-                    rest = CardWords.Name(rest, left, t => _ruler.Wide(t, FamilyType.Caption));
+                    rest = Named(rest, FamilyType.Caption, left);
                     var line = Line(FamilyType.Body, PartSide.Start, 1, new Said(when, Strong: true));
                     line.Inlines.Add(Family.Run(FamilyType.Caption, ColourRole.TextSecondary, "  " + rest));
                     panel.Stand(line, part.Box);

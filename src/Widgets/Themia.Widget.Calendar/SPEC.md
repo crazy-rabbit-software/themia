@@ -456,7 +456,8 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
   they stand. Tests `CalendarCardsTests.S21836_`.
 - **[S-21837]** **Every time and length in their sentences is the app's one wording** (`CardWords` over [S-21864]): "3h today", "12h booked", "Next at 11:00 AM".
   A date or a range is said whole or not at all: a range that does not stand falls back to its first day. A name alone may be cut,
-  never right after a space or a hyphen. Tests `CardWordsTests.S21837_`.
+  as an event's row cuts it (`EventRowLayout.Cut`, [S-21872]): never right after a space or a hyphen, and more room never says fewer letters. Tests
+  `CardWordsTests.S21837_`.
 
 ## The calendar header (`calendarHeader`, retired)
 
