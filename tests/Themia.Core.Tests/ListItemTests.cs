@@ -291,9 +291,19 @@ public sealed class ListItemTests
         foreach (var width in Enumerable.Range(110, 490))
         {
             var (brief, full) = (Lay(news with { Title = new string('n', 7) }, ItemDensity.Regular, width), Lay(news with { Title = new string('n', 64) }, ItemDensity.Regular, width));
-            Assert.Equal((brief[ItemPieceAt.End]?.Words, brief[ItemPieceAt.End]?.Box.X, brief[ItemPieceAt.Third]?.Words), (full[ItemPieceAt.End]?.Words, full[ItemPieceAt.End]?.Box.X, full[ItemPieceAt.Third]?.Words));
+            Assert.Equal((brief[ItemPieceAt.End]?.Words, brief[ItemPieceAt.End]?.Box, brief[ItemPieceAt.Third]?.Words), (full[ItemPieceAt.End]?.Words, full[ItemPieceAt.End]?.Box, full[ItemPieceAt.Third]?.Words));
+            Assert.Equal((4.0, 4.0), (brief[ItemPieceAt.Name]!.Box.Y, full[ItemPieceAt.Name]!.Box.Y));
             Assert.Equal((1, true), (brief[ItemPieceAt.Name]!.Lines, brief[ItemPieceAt.Second] is not null));
             Assert.Equal(full[ItemPieceAt.Name]!.Lines == 1, full[ItemPieceAt.Second] is not null);
+        }
+
+        // A message's text on one line or two, the name and the end where they are; so in a wide card.
+        foreach (var width in new[] { 300.0, 590, 600, 800 })
+        {
+            var tops = new[] { 7, 300 }.SelectMany(letters => new ItemWide?[] { null, new(new ItemFact(new string('n', letters)), new ItemFact("Outlook")), new(new ItemFact("n"), new ItemFact("Outlook"), new ItemFact(new string('n', letters))) }
+                .Select((wide, i) => (Kind: i, Lay: Lay(new Item("m", "Ada", End: ItemEnd.Text("3m")) { Lines = new ItemLines { Second = new ItemLine(new ItemFact(new string('n', letters))) { Rows = 2 }, Wide = wide } }, ItemDensity.Regular, width))))
+                .GroupBy(l => l.Kind, l => (l.Lay[ItemPieceAt.Name]!.Box.Y, l.Lay[ItemPieceAt.End]!.Box.Y));
+            Assert.All(tops, t => Assert.Single(t.Distinct()));
         }
 
         // A cell's facts neither.
@@ -335,6 +345,27 @@ public sealed class ListItemTests
         // "Not connected" on another item is wider than the card can hold beside a name; the figure stands all the same.
         var pen = Pen(0.18);
         Assert.NotNull(ItemRows.Lay(pen, pen.Lines!, ItemDensity.Compact, 110, 30, Measure, held: 78, like: 37)[ItemPieceAt.End]);
+    }
+
+    [Fact]
+    public void S21593_a_context_joins_the_words_drawn_and_the_age_holds_its_widest_form()
+    {
+        var now = new DateTimeOffset(2026, 12, 24, 12, 0, 0, TimeSpan.Zero);
+        Item Mail(DateTimeOffset at) => new("m", "The engine is ready", End: ItemEnd.Age(Locale.En, at, now)) { Lines = new ItemLines { Before = ItemLines.Context("Outlook") } };
+        foreach (var width in Enumerable.Range(160, 300))
+        {
+            var (fresh, old) = (Lay(Mail(now.AddMinutes(-3)), ItemDensity.Dense, width), Lay(Mail(now.AddDays(-30)), ItemDensity.Dense, width));
+            Assert.Equal(old.Pieces.Select(p => p.At), fresh.Pieces.Select(p => p.At));
+            Assert.Equal(old[ItemPieceAt.Name]!.Box, fresh[ItemPieceAt.Name]!.Box);
+            foreach (var lay in new[] { fresh, old }.Where(l => l[ItemPieceAt.Before] is not null))
+            {
+                var (before, end) = (lay[ItemPieceAt.Before]!.Box, lay[ItemPieceAt.End]!);
+                Assert.Equal(FamilySpace.S1, end.Box.X + end.Box.Width - Measure.Drawn(end.Words, end.Step) - (before.X + before.Width));
+            }
+        }
+
+        Assert.NotNull(Lay(Mail(now), ItemDensity.Dense, 400)[ItemPieceAt.Before]);
+        Assert.Contains("Dec 28", ItemEnd.Age(Locale.En, now, now).Hold.Split('\n'));
     }
 
     [Fact]
