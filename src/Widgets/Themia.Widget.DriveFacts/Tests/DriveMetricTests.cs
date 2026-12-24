@@ -112,6 +112,22 @@ public sealed class DriveMetricTests
     }
 
     [Fact]
+    public void S22304_a_file_system_and_a_drives_name_keep_their_writing()
+    {
+        // A line opens with a capital, but never by changing a name: "exFAT", "media (\\nas)".
+        Assert.All(new[] { (260.0, 60.0), (300, 130), (300, 200), (400, 400) }, size =>
+        {
+            var texts = string.Join("|", new[] { Card(E, "free"), Card(E with { Label = "backup" }, "type"), Card(Share, "type") }.SelectMany(c => FactPlans.Texts(FactPlans.Of(c, size.Item1, size.Item2))));
+            Assert.Contains("exFAT", texts, StringComparison.Ordinal);
+            Assert.Contains("backup", texts, StringComparison.Ordinal);
+            Assert.Contains(@"media (\\nas)", texts, StringComparison.Ordinal);
+            Assert.DoesNotContain("ExFAT", texts, StringComparison.Ordinal);
+            Assert.DoesNotContain("Backup", texts, StringComparison.Ordinal);
+            Assert.DoesNotContain("Media", texts, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
     public void S22304_size_file_system_and_kind_say_their_partners()
     {
         Assert.Equal(("931 GB", "419 GB free · System · NTFS"), (Card(C, "capacity").Figures[0].Text, Said(Card(C, "capacity").Context)));

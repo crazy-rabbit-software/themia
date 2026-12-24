@@ -54,8 +54,8 @@ internal static class DriveFactRules
 
         private bool Named => drive.Label.Trim().Length > 0 || (drive.Kind == VolumeKind.Network && drive.Share.Length > 0);
 
-        /// <summary>The drive's own name without its letter, which the card's name says: "System", "media (\\nas)".</summary>
-        private FactWords? Label => Named ? new(drive.Label.Trim() is { Length: > 0 } label ? label : DriveRules.ShareLabel(drive.Share)) : null;
+        /// <summary>The drive's own name without its letter, which the card's name says: "System", "media (\\nas)", as it is written.</summary>
+        private FactWords? Label => Named ? new(drive.Label.Trim() is { Length: > 0 } label ? label : DriveRules.ShareLabel(drive.Share)) { AsIs = true } : null;
 
         private IReadOnlyList<string> Names => kind.Key switch
         {
@@ -95,7 +95,7 @@ internal static class DriveFactRules
 
         private FactWords? UsedSaid => drive.Known ? Held(Space(drive.Used), Most, s => T(DriveFactsStr.DriveFacts_Said_Used, "space", s)) : null;
 
-        private FactWords? Format => drive.FileSystem.Length > 0 ? new(drive.FileSystem) : null;
+        private FactWords? Format => drive.FileSystem.Length > 0 ? new(drive.FileSystem) { AsIs = true } : null;
 
         /// <summary>Explorer's word for the kind of drive; a drive that is gone has none ([S-14670]).</summary>
         private string? Word => drive.State == DriveState.Missing ? null : DriveRules.Description(locale, drive with { FileSystem = string.Empty });

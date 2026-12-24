@@ -23,7 +23,7 @@ the JSON context), `Samples/` (the sample PC's drives), `Preview/` (Debug render
 - **[S-22302]** From 70% used the figure and the bars take caution, from 90% critical, with "filling up" and "nearly full" ([S-21968], [S-4653]). Test `DriveMetricTests.S22302_`.
 - **[S-22303]** **Free (or used) on other drives**: a tall card lists the PC's other fixed disks, the fullest first, then by letter; sticks and shares are not listed.
   Test `DriveMetricTests.S22303_`.
-- **[S-22304]** Size, file system and kind say their partner facts; the kind is Explorer's word, on a small card its short one ("Local", "USB"). Before the
+- **[S-22304]** Size, file system and kind say their partner facts; the kind is Explorer's word, on a small card its short one ("Local", "USB"). A file system and a drive's own name keep their writing at the start of a line ("exFAT"). Before the
   first walk every kind says "Reading…", a drive without a file system "Not reported". Test `DriveMetricTests.S22304_`.
 - **[S-22305]** Every kind is held to the shared check of the card's plan ([S-21974]) in every state, in English and German, and keeps the room of the whole
   drive in every amount and of 100% in every share ([S-21976]). Tests `DriveMetricTests.S22305_`.
