@@ -1689,12 +1689,14 @@ One frame for the cards that answer a question from data over time (the weather,
   its line of marks counted.
   A line that says something of the one over it (`AnswerLine.Refers`: "Until tonight" of "Hazardous") never stands without it: that one is written down
   to the legible floor first, then both go; lines that refer go down as far, and those of one row stand together. A small form's reading is said whatever its room, a word over it only where it stands whole; a Pair with no room
-  for that word has the kind's picture before the reading, where it has one.
+  for that word has the kind's picture before the reading, where it has one, and a reading in two halves (`KeepsFigure`: the band and its index) is whole
+  before it has its name. What stands under a small form's reading goes down to the legible floor before it goes.
   A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9). In a Dot, a Tag, a Pair or a Strip too low
   for its line (larger text in a box 20 high) every text is written smaller by what the box lacks, so nothing is cut at the foot. A figure alone stands in the middle of its box.
   A kind whose figure is half of its reading (`KeepsFigure`, the air's index) has it in every form from the Strip on, before the longer words: a box
   that contains another never loses it. A tile's foot that holds it stays over the graph; a panel without room for a row has it in the block.
-  A strip writes the figure bare only where nothing else fits: with room left beside all else it is the row's figure ("25 EU index"), one card, one wording.
+  A strip writes the figure bare until its name ("25 EU index") stands beside the sentence and one of the line's two longest wordings; the longest never
+  stands without that name, so a wider strip loses neither.
 - **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture before it, 32 from 200 wide and 16 under that, the figure over
   its line at its right end from 260, the one limit of a strip, a row and a block. A wording is chosen by its measured width: every one on Title, every one on Strong, the same with the figure gone,
   then the kind's last resort (`AnswerElse` on Strong, a line's `Else` on the line's steps). Nothing ends in an ellipsis. A sentence never stands on a lower step
@@ -1703,11 +1705,12 @@ One frame for the cards that answer a question from data over time (the weather,
   widest that could stand in its place (`AnswerText.Holding`: the seven weekdays, every band, the coldest reading), so a card never changes its form
   with today's value; the wording is drawn as it is. The end of the sentence never goes while the
   figure stays: where it gives way to its short form beside a kept figure (with no bar `NarrowAnswer`, then `AnswerElse`), the line under it is `NarrowLine`
-  ("Air is poor  72 / Until tonight"). The whole sentence is tried first at every width; a strip and a block have the short one until the whole one's line fits
-  too (in a block beside the figure's name), for the two together say more. A row writes the figure's name into it only where a block that wide has room for the name, and then no second one under it: an end one
+  ("Air is poor  72 / Until tonight"). Under or beside a short sentence stands that line or none, for the usual one would hang on nothing. The whole sentence is tried first at every width;
+  a strip has the short one until the whole one's longest line and the figure's name fit too, a block until its line fits beside that name, for the two together say more. A row writes the figure's name into it only where a block that wide has room for the name, and then no second one under it: an end one
   line high leaves the line under the sentence the whole width. An old reading's glyph never costs the short form its subject: it goes to the end of the line under it. Wherever the figure does not stand (a strip, a row or a block under 260 or with no room beside the sentence, a
   panel with no room for a row) the line is `NarrowLine` first, which may say it, then the usual one. The figure's own line (`FigureLines`) is said shorter
-  before the line beside it is; it goes only for another line, never for none.
+  before the line beside it is; it goes only for another line, never for none. The name of a kept figure is
+  never said shorter and never costs that line a word: a row and a block have it from where the longest line stands beside it.
   A kind may draw a line of marks (`MarkLine`, 12 high in the air card) right under the answer: in a block and a panel, and in a row whose end has no
   room for its `RowMark`, which never costs the line beside it a figure. It stands before the graph, which comes from a body as high as a panel's least (130) on. So no box loses the marks a smaller one shows.
 - **[S-21183]** Every graph ends in the axis of `AnswerAxis`: a hairline over one Caption line, 21 high at the natural text size, "Now" secondary, the
@@ -1720,8 +1723,8 @@ One frame for the cards that answer a question from data over time (the weather,
   over them never says what one of them says: a kind whose line would is asked for it with the rows that stand (`LineOver`). What the rows leave is the graph's.
 - **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph, in a row at its end
   the glyph and the figure a fresh reading shows there, secondary, over the age. Too narrow for all of it the figure stays before the age, where there is
-  none the age before the glyph alone; in a tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture), before the figure where one stands
-  there: it takes its room from the sentence and never moves the figure; in a pair and a strip at the right end, in a stack and two lines at the end of
+  none the age before the glyph alone; in a tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture), before the figure where one stands,
+  which is secondary in every form: it takes its room from the sentence and never moves the figure; in a pair and a strip at the right end, in a stack and two lines at the end of
   the first line that leaves it room, else in a band under them. A Dot and a Tag, the bare figure, say it in their tooltip.
 - **[S-21187]** With nothing held a card says what it is about over why ("Air quality / Loading"; the short name and the shortest reason in a small
   form, "--" only where no reason fits); under its title bar "--", secondary, over why. No figure, fact or graph. A real error is
