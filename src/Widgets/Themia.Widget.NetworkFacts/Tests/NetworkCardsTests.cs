@@ -35,7 +35,7 @@ public sealed class NetworkCardsTests
     }
 
     private static NetworkRead Read(ThroughputSample? sample = null, string? adapter = null, MeterSpan? span = null, PublicAddressReading? address = null)
-        => new(sample ?? Sample(), Addresses, address ?? new PublicAddressReading(PublicAddressState.Known, "203.0.113.24"), adapter, adapter is null ? null : "Wi-Fi") { Span = span };
+        => new(sample ?? Sample(), Addresses, address ?? new PublicAddressReading(PublicAddressState.Known, "203.0.113.24"), adapter, adapter is null ? null : "Wi-Fi") { Span = span, Running = TimeSpan.FromHours(7) };
 
     private static FactCard Card(string key, NetworkRead read, Locale locale = Locale.En) => NetworkCards.Of(locale, key, read);
 
@@ -74,8 +74,24 @@ public sealed class NetworkCardsTests
         Assert.DoesNotContain(Rows(fresh), r => r.Contains("720", StringComparison.Ordinal));
         Assert.Null(Card("received", Read()).Graph);
 
+        // A flat line has no peak to name.
+        Assert.Null(Assert.IsType<FactHistory>(Card("received", Read(span: Hour(3600, 0))).Graph).Peak);
         var offline = Card("received", Read(new ThroughputSample(0, 0, [], 7 * Gb, 638 * Mb)));
         Assert.Equal(("7.0 GB", "No connection"), (offline.Figures[0].Text, offline.Note!.Ways[0]));
+    }
+
+    [Theory]
+    [InlineData("received")]
+    [InlineData("sent")]
+    public void S22321_a_small_card_says_since_when_before_anything_else_and_offline_that_it_is(string key)
+    {
+        var card = Card(key, Read(span: Hour(3600, Mb)));
+        var offline = Card(key, Read(new ThroughputSample(0, 0, [], 7 * Gb, 638 * Mb), span: Hour(3600, 0)));
+        Assert.All(new (double, double)[] { (110, 100), (160, 60) }, box =>
+        {
+            Assert.Contains(FactPlans.Texts(FactPlans.Of(card, box.Item1, box.Item2)), t => t.StartsWith("Since", StringComparison.Ordinal) || t == "In 7h");
+            Assert.Contains(FactPlans.Texts(FactPlans.Of(offline, box.Item1, box.Item2)), t => t is "No connection" or "Offline");
+        });
     }
 
     [Fact]
@@ -105,7 +121,7 @@ public sealed class NetworkCardsTests
     {
         var card = Card("publicAddress", Read());
         Assert.Equal(("203.0.113.24", "Wi-Fi"), (card.Figures[0].Text, card.Note!.Ways[0]));
-        Assert.Equal((string[])["Work VPN is on", "Work VPN"], Assert.Single(card.Context).Ways);
+        Assert.Equal("Work VPN is on", Assert.Single(Assert.Single(card.Context).Ways));
         Assert.Equal(["Local address: 192.168.1.42", "Work VPN: 10.8.0.12", "vEthernet (WSL): 172.27.240.1"], Rows(card));
         Assert.Equal("Reading…", Card("publicAddress", Read(address: new(PublicAddressState.Checking))).Off!.Single().Ways[0]);
         Assert.Equal(["no answer from the address service", "no answer"], Card("publicAddress", Read(address: new(PublicAddressState.Failed))).Off!.Single().Ways);
@@ -114,7 +130,7 @@ public sealed class NetworkCardsTests
     [Theory]
     [InlineData("203.0.113.24")]
     [InlineData("2001:db8:85a3:1f2:ae3:8a2e:370:7334")]
-    public void S22325_an_address_is_whole_or_absent_never_a_number_made_short(string address)
+    public void S22325_an_address_is_whole_or_its_two_ends_and_a_glyph_where_neither_stands(string address)
     {
         foreach (var key in new[] { "publicAddress", "localAddress" })
         {
@@ -122,7 +138,7 @@ public sealed class NetworkCardsTests
             foreach (var (width, height) in FactPlans.Sizes)
             {
                 var figure = string.Concat(FactPlans.Of(card, width, height).Parts.OfType<FactText>().Where(t => t.Spot == FactSpot.Figure).Select(t => t.Text));
-                Assert.True(figure.Length == 0 || figure == address || (figure[^1] == '…' && address.StartsWith(figure[..^1], StringComparison.Ordinal)), $"{key} at {width}x{height}: {figure}");
+                Assert.True(figure.Length == 0 || figure == address || (address.Contains(':', StringComparison.Ordinal) && figure is "2001:…:7334" or "…:7334"), $"{key} at {width}x{height}: {figure}");
             }
         }
     }

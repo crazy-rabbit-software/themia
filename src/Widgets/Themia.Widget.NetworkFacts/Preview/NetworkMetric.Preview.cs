@@ -11,13 +11,16 @@ internal sealed partial class NetworkMetricPart
 {
     private const long Mb = 1L << 20;
 
-    public override IReadOnlyList<PreviewRead> PreviewReads =>
+    public override IReadOnlyList<PreviewRead> PreviewReads => [.. States.Where(s => s.State != "gone" || key != NetworkDetailRules.PublicAddressKey)];
+
+    /// <summary>A public address has no adapter of its own to be gone.</summary>
+    private IReadOnlyList<PreviewRead> States =>
     [
         Shown("reading", () => new NetworkRead(null, new Dictionary<string, string>(), default)),
         Shown("offline", () => Made([]) with { Span = Hour(3600, 0) }),
         Shown("gone", () => Made([Wifi()]) with { Adapter = "dock", AdapterName = "Ethernet" }),
         Shown("noanswer", () => Made([Wifi() with { LinkBitsPerSecond = 0 }]) with { Addresses = new Dictionary<string, string>(), Public = new PublicAddressReading(PublicAddressState.Failed) }),
-        Shown("started", () => Made([Wifi() with { Down = 800 * 1024 }], (long)Hour(90, Mb).Moved) with { Span = Hour(90, Mb) }),
+        Shown("started", () => Made([Wifi() with { Down = 800 * 1024 }], (long)Hour(90, Mb).Moved) with { Span = Hour(90, Mb), Running = TimeSpan.FromSeconds(90) }),
         Shown("idle", () => Made([Wifi() with { Down = 0, Up = 0 }]) with { Span = Hour(3600, 0) }),
         Shown("slow", () => Made([Wifi() with { LinkBitsPerSecond = 6_500_000, Down = 700 * 1024 }]) with { Span = Hour(3600, 750 * 1024) }),
         Shown("busy", () => Made([Wifi() with { Down = 108 * Mb, Up = 888 * 1024 }], 888_888 * Mb) with { Span = Hour(3600, 108 * Mb), Public = new PublicAddressReading(PublicAddressState.Known, "2001:db8:85a3:1f2:ae3:8a2e:370:7334") }),
@@ -30,7 +33,7 @@ internal sealed partial class NetworkMetricPart
     private static NetworkRead Made(IReadOnlyList<InterfaceRate> adapters, long moved = 7000 * Mb) => new(
         new ThroughputSample(adapters.Sum(a => a.Down), adapters.Sum(a => a.Up), adapters, moved, moved / 11),
         new Dictionary<string, string> { ["wifi"] = "192.168.1.42" },
-        new PublicAddressReading(PublicAddressState.Known, "203.0.113.24"));
+        new PublicAddressReading(PublicAddressState.Known, "203.0.113.24")) { Running = TimeSpan.FromHours(7) };
 
     /// <summary>The last <paramref name="seconds"/> at <paramref name="rate"/> bytes a second.</summary>
     private static MeterSpan Hour(int seconds, double rate)
