@@ -11,11 +11,12 @@ namespace Themia.App.Widgets;
 /// <c>falling</c> the falling session (a stock); <c>stale</c> the sample through a failed refresh; <c>held</c> the stock's
 /// sample with ten shares held and what they cost; <c>extended</c> its sample with an after-hours print ([S-20093]); <c>opens</c> and <c>closes</c>
 /// ten shares held as the service answers with its hours and the previous close, before today's opening and inside the hours;
-/// <c>loading</c> no answer yet; <c>offline</c> none at all.
+/// <c>loading</c> no answer yet; <c>offline</c> none at all; <c>unset</c> no symbol chosen; <c>long</c> a long symbol of a
+/// company with a long name, down by a tenth. Its title bar hidden in any of them: <c>--config {"head":{"place":"Hidden"}}</c>.
 /// </summary>
 internal sealed partial class StockView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "falling", "stale", "held", "extended", "opens", "closes", "loading", "offline"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "falling", "stale", "held", "extended", "opens", "closes", "loading", "offline", "unset", "long"];
 
     /// <inheritdoc />
     public WidgetConfig? DrawnConfig { get; private set; }
@@ -49,6 +50,20 @@ internal sealed partial class StockView : IWidgetPreviewState
                 }
 
                 _quote.Preview(known with { Value = WithHours(known.Value, open: state == "closes") }, FetchStatus.Ok);
+                break;
+
+            case "unset":
+                _config = (StockConfig)_config.Clone();
+                (_config.Shows, _config.Symbol, _config.DisplayName) = (StockShows.Stock, string.Empty, string.Empty);
+                DrawnConfig = _config;
+                _quote.Preview(null, FetchStatus.NotConfigured);
+                break;
+
+            case "long":
+                var wide = SampleConfig(rising: false);
+                _config.Symbol = "NVRZE-PA.TO";
+                DrawnConfig = _config;
+                _quote.Preview(wide with { Value = wide.Value! with { Symbol = _config.Symbol, Name = "Northern Valley Renewable Zero Emission Holdings", ChangePercent = -12.34 } }, FetchStatus.Ok);
                 break;
 
             case "sample":
