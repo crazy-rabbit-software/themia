@@ -8,7 +8,7 @@ namespace Themia.Core.Model;
 /// [S-430] The graphics card: one adapter's load, its last hour and its facts, in the one design it has ([S-21400]). Two
 /// adapters are two widgets ([S-433]).
 /// </summary>
-public sealed class GpuConfig : ReadingConfig, IReadsSystem, IGpuAdapter
+public sealed class GpuConfig : MeterConfig, IReadsSystem, IGpuAdapter
 {
     /// <summary>
     /// [S-433] The adapter, as its position in DXGI's list (software adapters left out). DXGI lists
@@ -19,7 +19,7 @@ public sealed class GpuConfig : ReadingConfig, IReadsSystem, IGpuAdapter
     /// <summary>[S-2513] Every adapter's sample, and its adapter's series (the history's and the engines' too).</summary>
     public SystemInterests SystemWants(string systemRoot) => GpuInterests.Of(Adapter);
 
-    public override WidgetConfig Clone() => new GpuConfig { Adapter = Adapter };
+    public override WidgetConfig Clone() => With(new GpuConfig { Adapter = Adapter });
 
     /// <summary>[S-433] A position that is none (negative, hand-edited) is the first adapter, loudly.</summary>
     public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. GpuInterests.Repair(Kind, Adapter, a => Adapter = a)];

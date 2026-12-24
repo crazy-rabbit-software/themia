@@ -2,12 +2,13 @@ using Themia.App.Services;
 using Themia.App.Shell.Config;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Sdk.WinUI;
 using Xunit;
 
 namespace Themia.Widget.Gpu.Tests;
 
-/// <summary>[S-1200] [S-433] The GPU meter's options on its page: Appearance, the adapter with two or more, the span under Style.</summary>
+/// <summary>[S-1200] [S-433] The GPU meter's options on its page: the adapter with two or more, the time span.</summary>
 public sealed class GpuMenuTests
 {
     private static readonly GpuAdapter[] Two = [new(0, "NVIDIA GeForce RTX 4070", "a", 0, 0), new(1, "Intel UHD Graphics", "b", 0, 0)];
@@ -21,12 +22,19 @@ public sealed class GpuMenuTests
         return menu;
     }
 
+    /// <summary>The menu's lines but for the time span, which always ends them ([S-20965]).</summary>
+    private static List<SettingsLine> Own(WidgetMenuLines menu)
+    {
+        Assert.Equal(Str.Readings_TimeSpan.Text(), menu.Lines[^1].Text);
+        return [.. menu.Lines.SkipLast(1)];
+    }
+
     [Fact]
     public void S433_one_adapter_offers_no_choice()
     {
         var menu = Build(new GpuConfig(), [Two[0]]);
 
-        Assert.Empty(menu.Lines);
+        Assert.Empty(Own(menu));
         Assert.Empty(menu.StyleLines);
     }
 
@@ -35,7 +43,7 @@ public sealed class GpuMenuTests
     {
         var menu = Build(new GpuConfig(), Two);
 
-        var adapter = Assert.Single(menu.Lines);
+        var adapter = Assert.Single(Own(menu));
         Assert.Equal(Str.Details_Settings_Gpu_Adapter_Label.Text(), adapter.Text);
         Assert.Equal(Two.Select(a => a.Name), adapter.Children!.Select(c => c.Text));
         Assert.True(adapter.Children![0].Checked);
@@ -45,14 +53,14 @@ public sealed class GpuMenuTests
     public void S433_an_adapter_that_is_gone_shows_as_the_first_and_a_pick_is_stored_once()
     {
         var config = new GpuConfig { Adapter = 5 };
-        var adapter = Assert.Single(Build(config, Two).Lines);
+        var adapter = Assert.Single(Own(Build(config, Two)));
         Assert.True(adapter.Children![0].Checked);
 
         adapter.Children![1].Action!();
         Assert.Equal(1, config.Adapter);
         Assert.Equal(1, _saves);
 
-        Assert.Single(Build(config, Two).Lines).Children![1].Action!();
+        Assert.Single(Own(Build(config, Two))).Children![1].Action!();
         Assert.Equal(1, _saves);
     }
 }

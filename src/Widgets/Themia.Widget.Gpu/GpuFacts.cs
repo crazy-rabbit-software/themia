@@ -1,6 +1,7 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
-using Themia.Sdk.Cards;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 
 namespace Themia.Widget.Gpu;
 
@@ -12,57 +13,72 @@ internal static class GpuFacts
 {
     /// <summary>
     /// The facts in the order a larger card adds them: its memory, its temperature, the system memory it uses, its fan. An
-    /// integrated adapter has no memory of its own: the system memory it uses is its Memory, and is not said twice.
+    /// integrated adapter has no memory of its own: the system memory it uses is its Memory, and is not said twice. The row that
+    /// says the memory leaves the line the temperature, the one that says the temperature leaves it the average over <paramref name="span"/>.
     /// </summary>
-    /// <param name="narrow">Whether the rows are too narrow for the whole names: "Shared" for "Shared memory".</param>
-    public static IReadOnlyList<FactRow> Of(Locale locale, GpuDetail? detail, bool narrow = false)
+    public static IReadOnlyList<MeterRow> Rows(Locale locale, GpuDetail? detail, MeterSpan span)
     {
+        ArgumentNullException.ThrowIfNull(span);
         if (detail is null)
         {
             return [];
         }
 
-        var facts = new List<FactRow>(4);
+        var most = Formatting.Percent(locale, 1);
+        var average = span.HasReadings ? Formatting.Percent(locale, span.Average) : null;
+        IReadOnlyList<MeterWording> during = average is null ? [] : MeterWords.During(locale, span, MeterWords.Average(locale, average, most));
+        var heat = Temperature(locale, detail);
+        var rows = new List<MeterRow>(4);
         if (Own(detail) is var (used, total))
         {
-            facts.Add(new FactRow(GpuStr.Gpu_Facts_Memory.Text(locale), Value(locale, used, total)) { Share = Share(used, total) });
+            rows.Add(MeterRow.Of(GpuStr.Gpu_Facts_Memory.Text(locale), UsedOf(locale, used, total), share: Share(used, total)) with { Held = Widest(locale, total), Line = heat is { } still ? Still(still) : during });
         }
 
-        if (Temperature(locale, detail) is { } temperature)
+        if (heat is { } temperature)
         {
-            facts.Add(new FactRow(Strings.Get(locale, Str.Details_Gpu_Temperature), FactValue.Figure(temperature)));
+            rows.Add(MeterRow.Of(Strings.Get(locale, Str.Details_Gpu_Temperature), temperature.Text) with { Held = temperature.Held, Line = during });
         }
 
         if (detail is { DedicatedTotal: > 0, SharedTotal: > 0, SharedUsed: { } shared })
         {
-            facts.Add(new FactRow(narrow ? GpuStr.Gpu_Facts_SharedShort.Text(locale) : Strings.Get(locale, Str.Details_Gpu_Shared), Value(locale, shared, detail.SharedTotal)) { Share = Share(shared, detail.SharedTotal) });
+            rows.Add(MeterRow.Of(Strings.Get(locale, Str.Details_Gpu_Shared), UsedOf(locale, shared, detail.SharedTotal), GpuStr.Gpu_Facts_SharedShort.Text(locale), Share(shared, detail.SharedTotal)) with { Held = Widest(locale, detail.SharedTotal) });
         }
 
         if (detail.Sensors.FanRpm is { } rpm && double.IsFinite(rpm))
         {
-            facts.Add(new FactRow(Strings.Get(locale, Str.Details_Gpu_Fan), FactValue.Figure(Strings.Format(locale, Str.Details_Units_Rpm, ("value", LocaleFormat.Integer(locale, (long)Math.Round(rpm)))))));
+            rows.Add(MeterRow.Of(Strings.Get(locale, Str.Details_Gpu_Fan), Rpm(locale, rpm)) with { Held = Rpm(locale, 8888) });
         }
 
-        return facts;
+        return rows;
+
+        IReadOnlyList<MeterWording> Still(MeterWording temperature)
+        {
+            string With(string heat, string load) => GpuStr.Gpu_Context_Heat.Format(locale, ("temperature", heat), ("average", load));
+            return average is null ? [temperature] : [new MeterWording(With(temperature.Text, average), With(temperature.Held, most)), temperature];
+        }
     }
 
-    /// <summary>[S-21391] The line under the load, longest wording first: "2.2 of 8 GB memory, 53 °C", "2.2 of 8 GB memory"; what is not read is left out, none at all is empty.</summary>
-    public static IReadOnlyList<string> Context(Locale locale, GpuDetail? detail)
+    /// <summary>
+    /// [S-21391] The line under the load, longest wording first: "2.2 of 8 GB memory, 53 °C", "2.2 of 8 GB memory", "2.2 of 8 GB", each a part
+    /// of the one before it, so a wider card only adds; with no memory read <paramref name="average"/> takes its place.
+    /// </summary>
+    public static IReadOnlyList<MeterWording> Context(Locale locale, GpuDetail? detail, MeterWording? average)
     {
-        if (detail is null)
+        var lines = new List<MeterWording>(3);
+        if (detail is not null && Own(detail) is var (used, total))
         {
-            return [];
+            MeterWording memory = new(UsedOf(locale, used, total), Widest(locale, total));
+            string Said(string text) => GpuStr.Gpu_Context_Memory.Format(locale, ("memory", text));
+            lines.AddRange([new MeterWording(Said(memory.Text), Said(memory.Held)), memory]);
+        }
+        else if (average is { } load)
+        {
+            lines.Add(load);
         }
 
-        var temperature = Temperature(locale, detail);
-        if (Own(detail) is not var (used, total))
-        {
-            return temperature is null ? [] : [temperature];
-        }
-
-        var memory = UsedOf(locale, used, total);
-        var alone = GpuStr.Gpu_Context_Memory.Format(locale, ("memory", memory));
-        return temperature is null ? [alone] : [GpuStr.Gpu_Context_MemoryTemperature.Format(locale, ("memory", memory), ("temperature", temperature)), alone];
+        return detail is not null && lines.Count > 0 && Temperature(locale, detail) is { } temperature
+            ? [MeterWords.And(locale, lines[0], temperature), .. lines]
+            : lines;
     }
 
     /// <summary>The memory the adapter works in: its own, or the system's where it has none; null when it is not read.</summary>
@@ -73,18 +89,24 @@ internal static class GpuFacts
         _ => null,
     };
 
-    private static string? Temperature(Locale locale, GpuDetail detail)
-        => detail.Sensors.Celsius is { } celsius && double.IsFinite(celsius) ? CpuDetailRules.Celsius(locale, celsius) : null;
+    /// <summary>Held at three digits: a card laid for "53 °C" would change its form at 100.</summary>
+    private static MeterWording? Temperature(Locale locale, GpuDetail detail)
+        => detail.Sensors.Celsius is { } celsius && double.IsFinite(celsius)
+            ? new MeterWording(CpuDetailRules.Celsius(locale, celsius), FigureTemplate.Of(CpuDetailRules.Celsius(locale, 100)))
+            : default(MeterWording?);
 
-    /// <summary>What is used is what is read; what it is of is quiet.</summary>
-    private static FactValue Value(Locale locale, ulong used, ulong total)
-        => FactValue.Of(UsedOf(locale, used, total), Formatting.BytesOf(locale, used, total).Part);
+    private static string Rpm(Locale locale, double rpm)
+        => Strings.Format(locale, Str.Details_Units_Rpm, ("value", LocaleFormat.Integer(locale, (long)Math.Round(rpm))));
 
     private static string UsedOf(Locale locale, ulong used, ulong total)
     {
         var (part, whole) = Formatting.BytesOf(locale, used, total);
-        return GpuStr.Gpu_Facts_UsedOf.Format(locale, ("used", part), ("total", whole));
+        return Strings.Format(locale, Str.Readings_Of, ("used", part), ("total", whole));
     }
+
+    /// <summary>The widest a part of <paramref name="total"/> is written, whatever it is now: the whole of it, or a part with a decimal ("8.8 of 16 GB").</summary>
+    private static string Widest(Locale locale, ulong total)
+        => FigureTemplate.Of(new[] { 1, 0.5, 0.25, 0.05, 0.005 }.Select(share => UsedOf(locale, (ulong)(total * share), total)).MaxBy(said => said.Length)!);
 
     private static double Share(ulong used, ulong total) => Math.Clamp((double)used / total, 0, 1);
 }

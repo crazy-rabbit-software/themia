@@ -167,7 +167,15 @@
           "scale": 1,
           "config": {
             "kind": "gpu",
-            "adapter": 1
+            "adapter": 1,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "spanSeconds": 3600
           }
         },
         {
