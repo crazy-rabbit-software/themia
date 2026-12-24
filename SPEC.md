@@ -17678,7 +17678,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-20103]** **Two readings in one graph have two shades** (WR-134, owner, 2026-12-22: "the disk graph should show the
   read and write in differnet shades for example so that you can actually see them. same for other graphs that show two
   values combined."): the reading named first in the item's line (the disk's read, the network's download) is the graph's
-  own colour in full and stands on the foot; the second (write, upload) is the same colour at `FamilyShape.SecondShade`
+  own colour in full and stands on the foot; the second (write, upload) is the accent's other, opaque step ([S-20954]; beside another colour that colour at `FamilyShape.SecondShade`)
   (`ItemGraph.Second`, `ChartModel.Pair`). **Bars** stack the two in one column and an **Area** the two areas, each with its
   line (the washes add up under the first), so the top stays the total the item says. A **Line** has no fill to read a
   stack by: two lines, each at its own value, on the total's scale. **Candles** draw the total: a candle is one value's

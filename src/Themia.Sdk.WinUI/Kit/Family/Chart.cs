@@ -16,7 +16,7 @@ namespace Themia.Sdk.WinUI.Kit;
 /// rain's next two hours. Its box is the plot, the card's edge to edge (owner, 2026-11-19: "Plot edge to edge"): behind,
 /// the shaded spans, the days' hairlines and (Detailed) the value grid; then the series as its type says (the line at 2
 /// with its 16 % wash down to the foot, the line alone, round columns, or candles rising in the model's role (the accent, a price's Gain) and falling
-/// Critical), each piece in its role, the second series tertiary or, one of a pair, in the chart's role at its shade ([S-20103]); over it the moment now, the figures, and what it writes
+/// Critical), each piece in its role, the second series tertiary or, one of a pair, in the accent's other step ([S-20954]); over it the moment now, the figures, and what it writes
 /// inside the plot at the family's inset (<see cref="ChartPlot.Frame"/>): the values on the grid, the times (Detailed) or
 /// the window's ends (Simple) along the foot, the low and the high with their dots and the latest value's hairline and
 /// pill, and a caption. Its owner's parts over the plot (a reading, a top line, the wind's arrows) stand in the room the
@@ -112,6 +112,13 @@ public sealed partial class Chart : Grid
         }
 
         _role = role;
+        if (_model.Pair)
+        {
+            // Its second series has a colour that goes with the first's.
+            Draw();
+            return;
+        }
+
         var brush = Family.Brush(role);
         foreach (var (shape, bar, fill) in _roled)
         {
@@ -494,7 +501,7 @@ public sealed partial class Chart : Grid
             // [S-20103] Both together washed first: under the first reading the two washes add up, over it the second's stands alone.
             foreach (var run in SecondRuns(model, plot))
             {
-                Paint(new Path { Data = Figure(ChartPlot.Outline(run, type, h).Area, closed: true), Opacity = FamilyShape.Wash }, null, fill: true);
+                Paint(new Path { Data = Figure(ChartPlot.Outline(run, type, h).Area, closed: true), Opacity = FamilyShape.Wash }, ColourRoles.Second(_role).Role, fill: true);
             }
         }
 
@@ -505,9 +512,10 @@ public sealed partial class Chart : Grid
 
         if (model.Pair)
         {
+            var (second, strength) = ColourRoles.Second(_role);
             foreach (var run in SecondRuns(model, plot))
             {
-                Paint(new Path { Data = Figure(run, closed: false), StrokeThickness = FamilyShape.Stroke, StrokeLineJoin = PenLineJoin.Round, Opacity = FamilyShape.SecondShade }, null, fill: false);
+                Paint(new Path { Data = Figure(run, closed: false), StrokeThickness = FamilyShape.Stroke, StrokeLineJoin = PenLineJoin.Round, Opacity = strength }, second, fill: false);
             }
         }
         else
@@ -598,20 +606,21 @@ public sealed partial class Chart : Grid
             var height = Math.Max(least, share * plot.Room);
             if (pair)
             {
-                Column(sample, height, FamilyShape.SecondShade);
+                Column(sample, height, second: true);
                 height *= first / share;
             }
 
             if (height > 0)
             {
-                Column(sample, height, 1);
+                Column(sample, height, second: false);
             }
         }
 
-        void Column(ChartSample sample, double height, double shade)
+        void Column(ChartSample sample, double height, bool second)
         {
-            var bar = new Border { Width = width, Height = height, CornerRadius = Family.Round(width, height), Opacity = shade };
-            Paint(bar, sample.Role);
+            var (role, strength) = second ? ColourRoles.Second(sample.Role ?? _role) : (sample.Role, 1);
+            var bar = new Border { Width = width, Height = height, CornerRadius = Family.Round(width, height), Opacity = strength };
+            Paint(bar, role);
             Add(bar, Inside(sample.X), plot.Foot - height);
         }
 

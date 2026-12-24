@@ -67,8 +67,8 @@ public sealed partial class ListGraph : Grid
         _keyLine.Children.Clear();
         if (key is not null)
         {
-            _keyLine.Children.Add(Series(key.First, 1));
-            _keyLine.Children.Add(Series(key.Second, FamilyShape.SecondShade));
+            _keyLine.Children.Add(Series(key.First, ColourRole.Accent));
+            _keyLine.Children.Add(Series(key.Second, ColourRole.AccentSecond));
             if (!string.IsNullOrEmpty(key.Span))
             {
                 _keyLine.Children.Add(Family.Text(FamilyType.Caption, ColourRole.TextSecondary, key.Span));
@@ -86,16 +86,15 @@ public sealed partial class ListGraph : Grid
         return base.MeasureOverride(availableSize);
     }
 
-    /// <summary>A series' square, in the chart's colour at the shade the chart draws it in ([S-20103]), and its word.</summary>
-    private static StackPanel Series(string word, double shade)
+    /// <summary>A series' square, in the colour the chart draws it in ([S-20954]), and its word.</summary>
+    private static StackPanel Series(string word, ColourRole role)
     {
         var part = new StackPanel { Orientation = Orientation.Horizontal, Spacing = ListGraphKey.WordGap };
         part.Children.Add(new Rectangle
         {
             Width = ListGraphKey.Square,
             Height = ListGraphKey.Square,
-            Fill = Family.Brush(ColourRole.Accent),
-            Opacity = shade,
+            Fill = Family.Brush(role),
             VerticalAlignment = VerticalAlignment.Center,
         });
         var name = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, word);

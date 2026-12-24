@@ -151,6 +151,13 @@ public sealed class FamilyTokensTests
         => Assert.Equal("SystemFillColorCriticalBackgroundBrush", ColourRoles.Key(ColourRole.CriticalGround));
 
     [Fact]
+    public void S20954_a_second_series_beside_the_accent_is_opaque()
+    {
+        Assert.Equal((ColourRole.AccentSecond, 1d), ColourRoles.Second(ColourRole.Accent));
+        Assert.Equal((ColourRole.Critical, FamilyShape.SecondShade), ColourRoles.Second(ColourRole.Critical));
+    }
+
+    [Fact]
     public void S2220_a_rows_lines_get_even_room_above_and_below()
     {
         // One Body line in a 28 row: 4 over and under; two and three lines (Body, then Caption) 2 over and under.
