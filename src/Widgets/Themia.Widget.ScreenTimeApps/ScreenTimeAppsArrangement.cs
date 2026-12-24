@@ -51,8 +51,8 @@ public static class ScreenTimeAppsArrangement
     /// <summary>[S-21166] What a name has in the least list with a title bar, without an icon: larger letters and an icon never wait for more of it.</summary>
     private const double NameMost = ListWidth - (2 * Inset);
 
-    /// <summary>[S-21167] The room the days under the list need, and the most they take ([S-21605]).</summary>
-    private const double DaysLeast = 80, DaysMost = 170, DaysFrom = 280;
+    /// <summary>[S-21167] The room the days under the list need; all of it up to <see cref="DaysWhole"/>, past which they leave <see cref="DaysGap"/> under the list.</summary>
+    private const double DaysLeast = 80, DaysWhole = 170, DaysGap = FamilySpace.S6, DaysFrom = 280;
 
     private const double Inset = FamilySpace.Inset, Icon = FamilyShape.Icon, Track = FamilySpace.S1;
 
@@ -338,7 +338,8 @@ public static class ScreenTimeAppsArrangement
             // [S-21167] Under a list that is whole, the days of the app picked, else of the first.
             if (shown.Days is not null && wide >= DaysFrom && box.Height - used >= Scaled(DaysLeast))
             {
-                var tall = Math.Min(box.Height - used, Scaled(DaysMost));
+                var left = box.Height - used;
+                var tall = Math.Min(Math.Min(left, Math.Max(Scaled(DaysWhole), left - DaysGap)), DaysHead + ScreenTimeBars.Tallest(w - (2 * Inset)));
                 var days = new DipRect(0, h - tall, w, tall);
                 Days(still, days);
                 stand.Add(days);
@@ -355,6 +356,9 @@ public static class ScreenTimeAppsArrangement
             return new ScreenTimeAppsFace(still.Done(), [], new ScreenTimeAppsList(box, style, line, w >= Scaled(LedFrom) && Held(still, CaptionStrong) <= w - (2 * Inset) - Icon - FamilySpace.S2 && Named(w - (2 * Inset) - Icon - FamilySpace.S2), Held(still, FamilyType.BodyStrong) <= w - (2 * Inset), Held(still, Caption) <= w - (2 * Inset)), stand);
         }
 
+        /// <summary>What the days' box has over and under their bars.</summary>
+        private static double DaysHead => (2 * FamilySpace.S1) + Math.Round(Caption.LineHeight) + (Inset / 2);
+
         private void Days(FaceDraw draw, DipRect box)
         {
             var y = box.Y + FamilySpace.S1;
@@ -365,7 +369,7 @@ public static class ScreenTimeAppsArrangement
             var (says, title) = draw.Wide(shown.DaysTitle, Caption) <= room ? (FaceSay.Label, shown.DaysTitle) : (FaceSay.Subject, shown.DaysApp);
             draw.Left(says, title, Caption, ColourRole.TextSecondary, Inset, y, room);
             var from = Math.Round(y + Caption.LineHeight + FamilySpace.S1);
-            ScreenTimeBars.Draw(draw, shown.Days!, new DipRect(Inset, from, w - (2 * Inset), box.Y + box.Height - (Inset / 2) - from));
+            ScreenTimeBars.Draw(draw, shown.Days!, new DipRect(Inset, from, w - (2 * Inset), box.Y + box.Height - (Inset / 2) - from), times: true);
         }
 
         /// <summary>[S-21166] The Regular item alone: the icon 32 beside the name and the time, the bar, what all the time was and today's time under it.</summary>
